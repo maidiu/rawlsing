@@ -1316,7 +1316,7 @@ def current_historical_destination_options(packet,actor,rows):
     return out
 
 
-def historical_destination_fallback_view(packet):
+def historical_destination_fallback_view(packet,*,destinations=True,procurement=False):
     """Exclude implicit historical MOVE substitution, not native possibilities.
 
     The local actor heuristic reads the issued options. Scope the exclusion
@@ -1326,16 +1326,17 @@ def historical_destination_fallback_view(packet):
     issued=packet.get("options",[])
     flat=packet.get("practical_options",[])
     def historical(q):
-        return q.get("operation")=="MOVE" and q.get("grounds_status") in HISTORICAL_DESTINATION_GROUNDS
+        return ((destinations and q.get("operation")=="MOVE" and q.get("grounds_status") in HISTORICAL_DESTINATION_GROUNDS)
+                or (procurement and q.get("operation")=="INSPECT" and q.get("grounds_status")==PROCUREMENT_INQUIRY_GROUND))
     blocked={q.get("option_id") for q in flat if historical(q)}
-    blocked.update(q.get("option_id") for row in issued if row.get("action")=="MOVE"
+    blocked.update(q.get("option_id") for row in issued if row.get("action") in ("MOVE","INSPECT")
                    for q in row.get("practical_alternatives",[]) if historical(q))
     if not blocked:return packet
     def eligible(q):
         return not historical(q) and q.get("option_id") not in blocked
     options=[]
     for row in issued:
-        if row.get("action")!="MOVE" or not row.get("practical_alternatives"):
+        if row.get("action") not in ("MOVE","INSPECT") or not row.get("practical_alternatives"):
             options.append(row);continue
         alternatives=[q for q in row["practical_alternatives"] if eligible(q)]
         if alternatives:options.append({**row,"practical_alternatives":alternatives})
@@ -3078,6 +3079,7 @@ class ConditionalPolicy:
             return {"task":task,"pathway_id":chosen if chosen in eligible else None}
         if task=="actor_attempt":
             historical_destination_unmet=False
+            procurement_inquiry_unmet=False
             if retro and packet.get("requesting_actor") is None:
                 rows=[o for o in packet.get("private_rehearsal_options",[])
                       if o.get("memory_event_ref")==retro["objective_ref"] and o.get("affect_ref") is None]
@@ -3117,6 +3119,9 @@ class ConditionalPolicy:
                     # An unbound explicit source is not permission to replace
                     # it with an implicitly chosen different history.
                     historical_destination_unmet=True
+                if (action=="INSPECT" and rule.get("pool","practical_options")=="practical_options"
+                        and rule.get("option_match",{}).get("grounds_status")==PROCUREMENT_INQUIRY_GROUND):
+                    procurement_inquiry_unmet=True
                 if "received_course_match" in rule:
                     rows=current_received_course_options(packet,actor,action,rule["received_course_match"])
                     self.routes["checkpoint_received_course_"+("matched" if len(rows)==1 else "unmet")]+=1
@@ -3409,92 +3414,21 @@ class ConditionalPolicy:
             elif "surface" in expr:
                 self.routes["checkpoint_surface"]+=1
                 return {"task":task,"surface":expr["surface"]}
-        if task=="actor_attempt" and historical_destination_unmet:
+        if task=="actor_attempt" and (historical_destination_unmet or procurement_inquiry_unmet):
             # Keep fallback for unrelated issued actions. This is a local
             # policy view, not a change to the actor's native possibilities.
             # A later explicit rule could already have chosen another source.
-            fallback=historical_destination_fallback_view(packet)
+            fallback=historical_destination_fallback_view(packet,destinations=historical_destination_unmet,
+                                                         procurement=procurement_inquiry_unmet)
             if fallback is not packet:
-                self.routes["checkpoint_historical_destination_fallback_restricted"]+=1
-                require(bool(fallback["options"]),"GEN_HISTORICAL_DESTINATION_UNBOUND")
+                if historical_destination_unmet:self.routes["checkpoint_historical_destination_fallback_restricted"]+=1
+                if procurement_inquiry_unmet:self.routes["checkpoint_procurement_inquiry_fallback_restricted"]+=1
+                require(bool(fallback["options"]),"GEN_HISTORICAL_DESTINATION_UNBOUND" if historical_destination_unmet
+                        else "GEN_PROCUREMENT_INQUIRY_UNBOUND")
                 self.routes["existing_local_"+task]+=1
                 return self.local.propose(task,fallback)
         self.routes["existing_local_"+task]+=1
         return self.local.propose(task,packet)
-
-def separate_dynamic_election_sources(world,actors,days,active,explicit_refs,electors):
-    """Keep the existing continuity cut, but do not spend the same acquired
-    source as both its dynamically included routine and an elected course.
-    Native election remains the authority for the actual offered choices.
-    Explicit authored baseline is never silently removed.
-    """
-    from um_sorok_organism.release_course_election import (
-        release_course_options,company_course_options,ordinary_own_course_options)
-    domain=set()
-    for aid in electors:
-        for reader in (release_course_options,company_course_options,ordinary_own_course_options):
-            domain.update((aid,q["source_ref"]) for q in reader(world,actors[aid],days))
-    return [p for p in active if p["source_ref"] in explicit_refs
-            or (p["actor"],p["source_ref"]) not in domain]
-
-
-def project_actual_course_period(world,receipt,event):
-    """Analyst-only, compact projection of native election and settlement.
-    No retrospective actor receipt, psychological interpretation or new writer.
-    The existing native material-delivery reader distinguishes time allocated
-    from the actual delivery of food, wages and purchases.
-    """
-    from um_sorok_organism.prospective_course_selection import settle_policy_elections
-    from um_sorok_organism.prospective_course_statement import own_material_delivery
-    period=receipt["period"];elections=receipt["prospective_course_policy_elections"]
-    settled=receipt["prospective_course_material_settlements"]
-    payload=event["envelope"]["payload"]
-    require(event["kind"]=="COMPRESSED_ORDINARY_LIFE" and event["id"]==receipt["receipt"]
-            and event["clock"]==period["end"] and payload["period"]==period
-            and payload["prospective_course_policy_elections"]==elections
-            and payload["prospective_course_material_settlements"]==settled,
-            "GEN_COURSE_PERIOD_RECEIPT_DIVERGENCE")
-    require(settle_policy_elections(world,period,elections)==settled,
-            "GEN_COURSE_PERIOD_SETTLEMENT_DIVERGENCE")
-    by_actor={}
-    for e,q in zip(elections,settled):
-        aid=e["actor"]
-        require(aid==q["actor"] and aid not in by_actor
-                and q["policy_election_ref"]==e["id"],"GEN_COURSE_PERIOD_ACTOR_DIVERGENCE")
-        offers={row["option"]["option_id"]:row["option"] for row in e["issued_options"]}
-        rows=[]
-        for outcome in q["outcomes"]:
-            option=offers[outcome["option_id"]]
-            row={k:outcome[k] for k in ("option_id","source_ref","operation","scope","status",
-                  "effective_modeled_hours","withheld_family","release_time_use_ref",
-                  "supported_practice_ref","supported_practice_hours") if k in outcome}
-            row.update(project_ref=option["project_ref"],location=option["location"])
-            if outcome["status"]=="ELECTED_AND_ALLOCATED":
-                delivery=own_material_delivery(world,period,aid,outcome,option,ordinary=True)
-                if delivery is not None:row["actual_own_material_delivery"]=delivery
-            rows.append(row)
-        by_actor[aid]={"election_ref":e["id"],"settlement_ref":q["id"],
-                       "no_issued_courses":q["no_issued_courses"],"outcomes":rows}
-    return detached({"native_receipt":event["id"],"chain_hash":event["chain_hash"],
-        "period_ref":period["id"],"allocation_ref":period["qualified_material_time_allocation_ref"],
-        "start":period["start"],"end":period["end"],"by_actor":by_actor,
-        "analyst_only_not_experienced_occurrence":True})
-
-
-def checkpoint_course_afterlives(history):
-    """Derived from the exact preceding P2 journal, never actor-accessible."""
-    require(digest(history["records"])==history["history_hash"],"GEN_COURSE_HISTORY_DIVERGENCE")
-    events=[]
-    for record in history["records"]:
-        rows=record["objective"].get("interval_course_results_analyst_only",[])
-        if not rows:continue
-        require(all(q["chain_hash"] in record["readset"] for q in rows),
-                "GEN_COURSE_HISTORY_UNBOUND")
-        events.append({"event_id":record["event_id"],"periods":rows})
-    if not events:return None
-    return detached({"batch_id":history["batch_id"],"history_hash":history["history_hash"],
-        "events":events,"not_actor_access_or_observed_daily_occurrences":True})
-
 
 class ModernDevelopmentOwner:
     """Adapter to the existing modern runtime, not an independent state writer.

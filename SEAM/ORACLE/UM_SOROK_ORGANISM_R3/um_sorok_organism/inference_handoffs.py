@@ -1934,6 +1934,10 @@ def compile_wire(profile,task,packet,incumbent,body,cap,cap_field):
         from um_sorok_organism import practical_inquiry
         if callable(getattr(practical_inquiry,"public_destination_option",None)):
             instructions+="\nPublicly received destination selection uses grounds_status:PERSONALLY_INSPECTED_PUBLIC_DESTINATION, exact MOVE world_request, and received_destination_source:{notice_ref,destination_ref,exposure_ref?}. A current indexed selection binds its exact exposure; an explicitly conditional future rule may name the existing notice and destination without predicting a future receipt. Another notice, unbound source or mere remembered name does not substitute for it. Present access, route, consent and arrival remain unknown."
+    if task=="live_conditional_turn" or task=="developmental_checkpoint" and packet.get("mode")!="TERMINAL":
+        from um_sorok_organism import household_reproduction
+        if callable(getattr(household_reproduction,"_procurement_inquiry_option",None)):
+            instructions+="\nProcurement-formed inquiry: select INSPECT, grounds_status RECRUITED_PROCUREMENT_FORM_AND_PRESENT_PUBLIC_NOTICE, exact world_request for the present notice and procurement_form_source:{form_ref,course_ref}. The computer binds the actual recruited form and independently issued notice; no new public words, inferred motive, or automatic inquiry. If this specific source is unmet, a different historical procurement inquiry is not an implicit substitute. A separate generic inspection or other issued action is lawful without the historical attribution."
     if task=="live_conditional_turn" and profile.live_principal_scaffold:
         instructions+=live_principal_index_instructions(packet)
     # Transport grammar must survive terminal-only semantic prompt specialization.

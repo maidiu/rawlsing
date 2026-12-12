@@ -2,7 +2,7 @@
 import os,unittest
 from copy import deepcopy
 from unittest.mock import patch
-from modern_generation_port_r28 import ConditionalPolicy,current_procurement_inquiry_options
+from modern_generation_port_r28 import ConditionalPolicy,current_procurement_inquiry_options,RecursionRefusal
 from um_sorok_organism.inference_handoffs import expand_actor_attempt_selection,expand_live_principal_selection
 
 GROUND="RECRUITED_PROCUREMENT_FORM_AND_PRESENT_PUBLIC_NOTICE"
@@ -29,6 +29,13 @@ class ProcurementInference(unittest.TestCase):
             policies=expand_live_principal_selection({"principal":p["actor"]["id"],"principal_packet":p,"peer_tips":{}},
                 {"principal_selection":sel,"principal_policy":{}})["policies"]
             outer.assertEqual(ConditionalPolicy(policies).propose(task,p),result)
+            # A different explicit form/course cannot silently get this row.
+            wrong=deepcopy(policies);wrong[p["actor"]["id"]]["actions"][0]["option_match"]["procurement_form_source"]["course_ref"]="unissued"
+            fallback=ConditionalPolicy(wrong).propose(task,p)
+            outer.assertNotEqual(fallback.get("practical_option_id"),row["option_id"])
+            # A later explicit rule for the actual source is still lawful.
+            wrong[p["actor"]["id"]]["actions"]+=deepcopy(policies[p["actor"]["id"]]["actions"])
+            outer.assertEqual(ConditionalPolicy(wrong).propose(task,p),result)
             for cut in ("recruitment","notice","issued","clock","actor","duplicate","generic"):
                 q=deepcopy(p)
                 if cut=="recruitment":q["situated"]["recruited"]=[]

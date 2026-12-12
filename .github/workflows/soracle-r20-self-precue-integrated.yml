@@ -720,62 +720,35 @@ jobs:
           python -O -m unittest discover -s tests -p 'test_inference_public_destination.py' -v || optimized=$?
           test "$normal" = 0 && test "$optimized" = 0
 
-  ie-postcomposed-inquiry-current:
+  ie-current-composed-receiving:
     if: github.ref_name == 'agent/inference-economy-live-rosters-20261206-r1'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 1d550c378f6db0ebf161148e7926a275a2eaf9c8
+          ref: 31b0f0c6c274405e32b2ae2eae36282ac60150cd
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Actual postcomposition public destination and recruited procurement inquiry
+      - name: Exact joined IE receiving, all four native course suites, both modes
         working-directory: SEAM/ORACLE/UM_SOROK_ORGANISM_R3
         env:
           IE_REQUIRE_PUBLIC_DESTINATION: '1'
           IE_REQUIRE_PROCUREMENT: '1'
-        run: |
-          test "$(git rev-parse HEAD)" = "1d550c378f6db0ebf161148e7926a275a2eaf9c8"
-          test "$(git hash-object modern_generation_port_r28.py)" = "357a2a84d517018ae4885bf5da76962d65b396ad"
-          test "$(git hash-object um_sorok_organism/inference_handoffs.py)" = "8997b9aecdd694e9d58099b08e0cf918ba1116a7"
-          export PYTHONPATH="$PWD:$PWD/tests:$GITHUB_WORKSPACE/SEAM/NEIGHBORMULCH:$GITHUB_WORKSPACE/SEAM/NEIGHBORMULCH/tests:$GITHUB_WORKSPACE/WORKER_RETURNS/SOROK-P6-ONE-LIVING-HOUSE-R1"
-          normal=0; optimized=0
-          python -m unittest discover -s tests -p 'test_inference_public_destination.py' -v || normal=$?
-          python -m unittest discover -s tests -p 'test_inference_procurement_inquiry.py' -v || normal=$?
-          python -O -m unittest discover -s tests -p 'test_inference_public_destination.py' -v || optimized=$?
-          python -O -m unittest discover -s tests -p 'test_inference_procurement_inquiry.py' -v || optimized=$?
-          test "$normal" = 0 && test "$optimized" = 0
-
-  ie-contextual-multisite-current:
-    if: github.ref_name == 'agent/inference-economy-live-rosters-20261206-r1'
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: 5ef57909da3841d0246caab6accf82b42ff59d2a
-          persist-credentials: false
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - name: Native contextual histories and multiple lived sites
-        working-directory: SEAM/ORACLE/UM_SOROK_ORGANISM_R3
-        env:
           IE_REQUIRE_CONTEXTUAL_MEANING: '1'
         run: |
-          test "$(git rev-parse HEAD)" = "5ef57909da3841d0246caab6accf82b42ff59d2a"
-          test "$(git hash-object modern_generation_port_r28.py)" = "b807c3c809ac8bcab3bd0fd4b18f7734a395092d"
-          test "$(git hash-object um_sorok_organism/inference_handoffs.py)" = "85b20970646366126ff302bd3cc1d37e51da3671"
+          test "$(git rev-parse HEAD)" = "31b0f0c6c274405e32b2ae2eae36282ac60150cd"
+          test "$(git hash-object modern_generation_port_r28.py)" = "41e4029abaf2589638611184abeed4014121760b"
+          test "$(git hash-object um_sorok_organism/inference_handoffs.py)" = "bb3a40d5d386bfc16d31bb4fd76de5bbc98b671f"
           export PYTHONPATH="$PWD:$PWD/tests:$GITHUB_WORKSPACE/SEAM/NEIGHBORMULCH:$GITHUB_WORKSPACE/SEAM/NEIGHBORMULCH/tests:$GITHUB_WORKSPACE/WORKER_RETURNS/SOROK-P6-ONE-LIVING-HOUSE-R1"
-          normal=0; optimized=0
-          python -m unittest discover -s tests -p 'test_inference_contextual_meaning.py' -v || normal=$?
-          python -m unittest discover -s tests -p 'test_h356_stock_input_meaning.py' -v || normal=$?
-          python -O -m unittest discover -s tests -p 'test_inference_contextual_meaning.py' -v || optimized=$?
-          python -O -m unittest discover -s tests -p 'test_h356_stock_input_meaning.py' -v || optimized=$?
-          test "$normal" = 0 && test "$optimized" = 0
+          status=0
+          for suite in test_inference_public_destination.py test_inference_procurement_inquiry.py test_inference_contextual_meaning.py test_h356_stock_input_meaning.py; do
+            python -m unittest discover -s tests -p "$suite" -v || status=$?
+            python -O -m unittest discover -s tests -p "$suite" -v || status=$?
+          done
+          test "$status" = 0
 
   h16-r23:
     if: github.ref_name == 'agent/inference-economy-h16-r23-convergence-20261205-r1'
