@@ -1801,21 +1801,26 @@ def retain_stock_input_inspection(world,row,sign):
     rows.append(record)
 
 
-def qualified_stock_input_sign(world,actor,cue,location):
-    """A prior opening snapshot is not the now-current quantity after supply."""
+def _qualified_stock_input_occurrence(world,aid,cue,location):
+    """Historical objective inspection and exact authored opening snapshot.
+
+    Does not itself qualify personal reception or present sensory access.
+    """
     from .types import digest
-    from .material_objects import ordinary_actor_visual_access
     from .practical_inquiry import notices_present
     try:
-        aid=actor['id'];t=cue['clock'];row=cue['stock_input_inspection']
-        if (t!=world['clock'] or cue.get('private_to')!=aid or cue.get('source_actor')!=aid
-                or cue.get('location')!=location or not ordinary_actor_visual_access(world,actor,location)
+        t=cue['clock'];row=cue['stock_input_inspection']
+        if (type(t) is not int or not 1<=t<=world['clock']
+                or cue.get('private_to')!=aid or cue.get('source_actor')!=aid
+                or cue.get('location')!=location
                 or row.get('actor')!=aid or row.get('location')!=location or row.get('opening_clock')!=t-1
                 or row.get('outcome')!='LOCAL_STOCK_INPUT_INSPECTED' or row.get('status')!='PERFORMED'
                 or row.get('not_future_availability_title_or_causal_explanation') is not True
                 or cue.get('description')!=stock_input_description(row)
                 or cue.get('kind')!='performed_inspect' or cue.get('modality')!='visual'
                 or cue.get('tags')!=['inspect','public_notice','local_stock_input_inquiry']):return False
+        _quantity(row['available_input_units'],'HISTORICAL_STOCK_INPUT')
+        _quantity(row['nominal_detailed_work_input_units'],'HISTORICAL_STOCK_RATE',positive=True)
         desk=stock_input_desk(world,location)
         if desk is None or desk['id']!=row['notice_ref'] or desk not in notices_present(world,location,t-1):return False
         records=[q for q in world.get('stock_input_inspections',[]) if q.get('cue_ref')==cue['id']]
@@ -1828,6 +1833,99 @@ def qualified_stock_input_sign(world,actor,cue,location):
         return (q.get('inspection')==row and q.get('cue_digest')==digest(cue) and q.get('end_clock')==t
                 and q.get('id')==stable_id('stock_input_inspection',{k:v for k,v in q.items() if k!='id'}))
     except (KeyError,TypeError,ValueError,AttributeError):return False
+
+
+def qualified_stock_input_sign(world,actor,cue,location):
+    """Current visual access, not a persistent statement of now-current stock."""
+    from .material_objects import ordinary_actor_visual_access
+    try:
+        return (cue['clock']==world['clock'] and ordinary_actor_visual_access(world,actor,location)
+                and _qualified_stock_input_occurrence(world,actor['id'],cue,location))
+    except (KeyError,TypeError,ValueError,AttributeError):return False
+
+
+def personally_lived_stock_input_observation(world,actor,cue_ref):
+    """An earlier locally received quantity, not an explanation or current fact.
+
+    Reuse the same objective occurrence owner, then require the particular
+    actor's actual own evidence path, participation and genesis episode.
+    A current body/location change does not erase prior own reception.
+    """
+    from .types import digest
+    from .ordinary_occasions import _personally_lived_occurrence
+    try:
+        signs=[q for q in world.get('cues',[]) if q.get('id')==cue_ref]
+        if len(signs)!=1:return None
+        cue,=signs;aid=actor['id'];site=cue['location']
+        if not _qualified_stock_input_occurrence(world,aid,cue,site):return None
+        events=[q for q in world.get('public_history',[]) if q.get('primary_occurrence_cue_ref')==cue_ref]
+        if len(events)!=1:return None
+        own=_personally_lived_occurrence(world,actor,events[0],'INSPECT',site)
+        if own is None:return None
+        record,=[q for q in world['stock_input_inspections'] if q['cue_ref']==cue_ref]
+        row=cue['stock_input_inspection']
+        basis={'actor':aid,'site':site,'clock':cue['clock'],'observed_opening_clock':row['opening_clock'],
+               'notice_ref_as_received':row['notice_ref'],'received_cue_ref':cue_ref,
+               'available_input_units_as_received':row['available_input_units'],
+               'nominal_detailed_work_input_units_as_received':row['nominal_detailed_work_input_units'],
+               'objective_inspection_ref_analyst_only':record['id'],
+               'objective_inspection_digest_analyst_only':digest(record),**own,
+               'not_current_availability_or_understanding_or_motive':True,'grade':GRADE}
+        return {**basis,'id':stable_id('personally_lived_stock_input_observation',basis)}
+    except (KeyError,TypeError,ValueError,AttributeError,ArithmeticError):return None
+
+
+def actual_controllerless_input_grant(world,contract_ref,clock):
+    """A settled transfer into a particular feedstock pool, never a payment."""
+    from .types import digest
+    try:
+        if type(clock) is not int or not 1<=clock<=world['clock']:return None
+        contracts,seen=institutional_supply_contracts(world)
+        c=contracts.get(contract_ref);q=seen.get((contract_ref,clock))
+        if c is None or c['policy']!=SUPPLY_GRANT_POLICY or q is None:return None
+        return {'contract_ref':contract_ref,'settlement_ref':q['id'],'settlement_digest':digest(q),
+                'clock':clock,'supplier_site':c['supplier_site'],'recipient_site':c['buyer_site'],
+                'supplier':c['supplier'],'delivered_input_units':q['delivered_units'],
+                'not_worker_knowledge_or_title_or_automatic_later_work':True,'grade':GRADE}
+    except (KeyError,TypeError,ValueError,ArithmeticError,AttributeError):return None
+
+
+def feasible_stock_work_after_grant(world,actors,location,actor_ref,shortage_clock,grant_contract_ref,grant_clock,max_age):
+    """Actual prior material obstruction, a later delivery, and now open work.
+
+    Three facts in historical conjunction, not a claim that individual units
+    of the earlier grant remain in stock or that it supplies the actor's reason.
+    No time allocation, future act, motivation or perception is performed here.
+    """
+    from .organism import eligible
+    from .material_conjunction import evaluate_material_conjunction
+    from .types import digest
+    if (any(type(x) is not int for x in (shortage_clock,grant_clock,max_age))
+            or not 1<=max_age<=3650):
+        raise ValueError('STOCK_REOPENING_INVALID_CHRONOLOGY')
+    now=world['clock']
+    if not 1<=shortage_clock<grant_clock<=now or now-shortage_clock>max_age:return None
+    a=actors.get(actor_ref)
+    if (a is None or a.get('id')!=actor_ref or a.get('location')!=location
+            or not eligible(a['body'],'WORK')[0]):return None
+    shortage=actual_stock_shortage(world,actor_ref,location,shortage_clock)
+    grant=actual_controllerless_input_grant(world,grant_contract_ref,grant_clock)
+    if (shortage is None or grant is None or grant['recipient_site']!=location
+            or grant['delivered_input_units']<=0):return None
+    contract=controllerless_stock_opening(world,actor_ref,location)
+    if contract is None:return None
+    site=world['sites'][location]
+    input_units=_quantity(site['stock_production_input'],'STOCK_INPUT')
+    if input_units<=0:return None
+    gate=evaluate_material_conjunction(world,actor_ref,location,'WORK')
+    if gate['decision'] in ('BLOCKED','UNRESOLVED'):return None
+    rate=_quantity(contract['stock_units_per_detailed_act'],'DETAILED_STOCK_RATE',positive=True)
+    basis={'actor':actor_ref,'site':location,'clock':now,'shortage_ref':shortage['id'],
+           'shortage_digest':digest(shortage),'actual_grant':grant,'contract_digest':digest(contract),
+           'opening_input_units':float(input_units),'possible_stock_units':float(min(input_units,rate)),
+           'structural_gate_decision':gate['decision'],'structural_gate_readset':copy(gate['readset']),
+           'not_specific_grant_units_or_actor_reason_or_future_performance':True,'grade':GRADE}
+    return {**basis,'id':stable_id('feasible_stock_work_after_grant',basis)}
 
 
 def stock_shortage_opening(world,actor,location):

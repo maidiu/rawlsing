@@ -628,6 +628,22 @@ def _own_detailed_course_receipt(actor,event,world):
                 or e.get('id')!=stable_id('personally_lived_genesis_episode',{'actor':aid,'event':ref,'experience':q['ref']})
                 or e.get('received_sign_refs')!=refs):
             raise ValueError('LIVED_COURSE_DETAILED_EPISODE_DIVERGENCE')
+    # Preserve the particular quantity actually received in a detailed
+    # inspection, even after independent replenishment or later depletion.
+    # Use the existing historical objective and personal receipt join.
+    stock_observations={}
+    from .material_provisioning import personally_lived_stock_input_observation
+    for sign in signs:
+        if 'stock_input_inspection' not in sign:continue
+        source=personally_lived_stock_input_observation(world,actor,sign['id'])
+        if (source is None or source['clock']!=clock or source['event_ref']!=ref
+                or source['experience_ref']!=q['ref']
+                or source['available_input_units_as_received']!=sign['stock_input_inspection']['available_input_units']
+                or source['nominal_detailed_work_input_units_as_received']!=sign['stock_input_inspection']['nominal_detailed_work_input_units']):
+            raise ValueError('LIVED_COURSE_STOCK_OBSERVATION_DIVERGENCE')
+        stock_observations[sign['id']]={k:source[k] for k in (
+            'observed_opening_clock','notice_ref_as_received','available_input_units_as_received',
+            'nominal_detailed_work_input_units_as_received','not_current_availability_or_understanding_or_motive')}
     row={'kind':'OWN_DETAILED_RECEIPT','start_clock':clock-1,'end_clock':clock,
         'actor':aid,'location':q['location'],'ledger_event_ref':event['id'],
         'objective_ref':ref,'experience_ref':q['ref'],'experience_digest':digest(q),
@@ -637,6 +653,7 @@ def _own_detailed_course_receipt(actor,event,world):
         'received_sign_refs':refs,
         'received_sign_sources':[{'ref':c['id'],'kind':c.get('kind'),
             'source_actor':c.get('source_actor'),'modality':c.get('modality'),
+            **({'received_stock_input_snapshot':stock_observations[c['id']]} if c['id'] in stock_observations else {}),
             **({'received_material_change':{
                 'object_ref_as_received':c['material_object_ref'],
                 'act_ref_as_received':c['ordinary_object_act_ref'],
