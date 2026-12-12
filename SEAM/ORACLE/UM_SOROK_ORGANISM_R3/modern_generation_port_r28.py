@@ -832,6 +832,130 @@ def current_ordinary_course_trials(packet,actor,rows):
     return out
 
 
+def fresh_own_courses(packet,actor,rows,*,project_required=False):
+    """Existing native flat/nested/situated agreement, shared by typed guards."""
+    if packet.get("requesting_actor") is not None or packet.get("actor",{}).get("id")!=actor:return []
+    access=packet.get("accessible",{});situated=packet.get("situated",{})
+    clock=access.get("world_clock");location=access.get("location")
+    if (type(clock) is not int or access.get("actor")!=actor or situated.get("actor")!=actor
+            or situated.get("clock")!=clock or not text(location,512)):return []
+    flat=packet.get("practical_options",[]);currents=situated.get("currents",[])
+    if not isinstance(flat,list) or not isinstance(currents,list):return []
+    def exact_row(roster,q):
+        found=[a for o in roster if isinstance(o,dict) for a in o.get("practical_alternatives",[])
+               if isinstance(a,dict) and a.get("option_id")==q["option_id"]]
+        return len(found)==1 and found[0]==q
+    out=[]
+    for q in rows:
+        if (q.get("actor")!=actor or q.get("as_of_clock")!=clock or (project_required and not text(q.get("project_id"),512))
+                or not text(q.get("option_id"),512) or not text(q.get("operation"),80)):continue
+        same=[a for a in flat if isinstance(a,dict) and a.get("option_id")==q["option_id"]]
+        if (len(same)!=1 or same[0]!=q or not exact_row(packet.get("options",[]),q)
+                or not exact_row(situated.get("candidate_actions",[]),q)):continue
+        out.append(q)
+    return out
+
+
+
+def received_course_selector(row):
+    """Lower an actual native course alternative, not its entire past."""
+    b=row.get("received_course_continuation")
+    if type(b) is not dict:return None
+    kinds=[kind for field,kind in (("received_course","ORDINARY"),("interrupted_response_basis","INTERRUPTION"),
+                                   ("reentry_basis","REENTRY")) if type(b.get(field)) is dict and b[field]]
+    if len(kinds)!=1 or not text(b.get("expectation_ref"),512):return None
+    return {"course_kind":kinds[0],"expectation_ref":b["expectation_ref"],"object_ref":b.get("object_ref")}
+
+
+def current_received_course_options(packet,aid,op,match):
+    """Exact current native alternative and its actual historical recruitment.
+    Neither standing alone nor a restored material object proves availability.
+    """
+    from um_sorok_organism.types import stable_id
+    a=packet.get("accessible",{});rows=packet.get("practical_options",[])
+    if type(rows) is not list or op not in ("WAIT","TURN_OBJECT"):return []
+    obj=match["object_ref"]
+    choices=[q for q in rows if type(q) is dict and q.get("operation")==op
+             and q.get("project_id") is None and q.get("grounds_status")=="ACQUIRED_RECEIVED_COURSE_CONTINUATION"
+             and q.get("world_request")=={"operation":op,"addressed_party_ref":None,"material_object_ref":obj}
+             and received_course_selector(q)==match]
+    result=[]
+    for q in fresh_own_courses(packet,aid,choices):
+        b=q["received_course_continuation"]
+        if (b.get("actor")!=aid or b.get("location")!=a.get("location")
+                or b.get("as_of_clock")!=a.get("world_clock") or b.get("operation")!=op
+                or b.get("object_ref")!=obj or b.get("not_a_conscious_reason_or_current_permission") is not True
+                or q["option_id"]!=stable_id("received_course_practical_option",b)):continue
+        kind=("HISTORICALLY_ACQUIRED_INTERRUPTED_COURSE_CURRENT" if match["course_kind"]=="INTERRUPTION"
+              else "HISTORICALLY_ACQUIRED_RECEIVED_COURSE_CURRENT")
+        currents=[c for c in packet["situated"]["currents"] if type(c) is dict
+                  and c.get("kind") in ("HISTORICALLY_ACQUIRED_INTERRUPTED_COURSE_CURRENT",
+                                       "HISTORICALLY_ACQUIRED_RECEIVED_COURSE_CURRENT")
+                  and c.get("option_ref")==q["option_id"]]
+        if len(currents)!=1 or not subset(currents[0],{"kind":kind,"expectation_ref":b["expectation_ref"],
+               "operation":op,"possible_not_necessary_action":True}):continue
+        result.append(q)
+    return result
+
+
+
+HISTORICAL_DESTINATION_GROUNDS={
+    "HISTORICALLY_FAMILIAR_DESTINATION":("familiar_destination","familiar_destination_basis",
+        "PAST_SITE_EXPERIENCED_CURRENT_ACCESS_NOT_ESTABLISHED"),
+    "FICTIONAL_AGGREGATE_HISTORICAL_DESTINATION":("fictional_adult_destination","fictional_adult_destination_basis",
+        "CONSTRUCTED_PLACE_HISTORY_NOT_CURRENT_ACCESS"),
+}
+
+
+def current_historical_destination_options(packet,actor,rows):
+    """Bind the native own candidate; never infer a route, episode or access."""
+    from math import isfinite
+    from um_sorok_organism.types import stable_id
+    access=packet.get("accessible",{});clock=access.get("world_clock");here=access.get("location")
+    out=[]
+    for q in fresh_own_courses(packet,actor,rows):
+        spec=HISTORICAL_DESTINATION_GROUNDS.get(q.get("grounds_status"))
+        if spec is None:continue
+        namespace,field,binding=spec
+        b=q.get(field);w=q.get("world_request")
+        if type(b) is not dict or type(w) is not dict:continue
+        site=b.get("site")
+        if (q.get("operation")!="MOVE" or q.get("project_id") is not None
+                or q.get("binding_status")!=binding or q.get("not_actor_self_account") is not True
+                or q.get("not_world_outcome") is not True or not text(site,512) or site==here
+                or w!={"operation":"MOVE","addressed_party_ref":None,"material_object_ref":site}
+                or q.get("option_id")!=stable_id(namespace,{"actor":actor,"clock":clock,"source":b,"from":here})):
+            continue
+        if namespace=="familiar_destination":
+            if ("fictional_adult_destination_basis" in q or
+                    set(b)!={"site","episode_ref","event_ref","experience_ref","experienced_clock"}
+                    or not all(text(b.get(k),512) for k in ("episode_ref","event_ref","experience_ref"))
+                    or type(b["experienced_clock"]) is not int or not 0<=b["experienced_clock"]<clock
+                    or b["episode_ref"]!=stable_id("personally_lived_genesis_episode",
+                        {"actor":actor,"event":b["event_ref"],"experience":b["experience_ref"]})):continue
+        else:
+            sources=b.get("practice_sources")
+            if ("familiar_destination_basis" in q or
+                    set(b)!={"site","actor","practice_sources","basis_grade","not_observed_episode_or_conscious_recollection",
+                            "not_current_route_or_entry_permission"}
+                    or b.get("actor")!=actor or b.get("basis_grade")!="FICTIONAL_ABDUCTIVE_INITIALIZATION"
+                    or b.get("not_observed_episode_or_conscious_recollection") is not True
+                    or b.get("not_current_route_or_entry_permission") is not True
+                    or type(sources) is not list or not sources):continue
+            refs=[]
+            for row in sources:
+                if (type(row) is not dict or set(row)!={"practice_ref","practice_digest","operation","modeled_participation_days"}
+                        or not text(row.get("practice_ref"),512) or not row["practice_ref"].startswith("fictional_adult_practice_")
+                        or type(row.get("practice_digest")) is not str or len(row["practice_digest"])!=64
+                        or any(c not in "0123456789abcdef" for c in row["practice_digest"])
+                        or not text(row.get("operation"),80) or type(row.get("modeled_participation_days")) not in (int,float)
+                        or not isfinite(row["modeled_participation_days"]) or row["modeled_participation_days"]<=0):break
+                refs.append(row["practice_ref"])
+            if len(refs)!=len(sources) or refs!=sorted(set(refs)):continue
+        out.append(q)
+    return out
+
+
 def policy_check(policy):
     require(exact_keys(policy,(),("actions","formation","expression","private_rehearsal","private_comparison","nondeclarative_representation")),"GEN_POLICY_SHAPE")
     if "nondeclarative_representation" in policy:
@@ -851,8 +975,18 @@ def policy_check(policy):
     actions=policy.get("actions",[])
     require(isinstance(actions,list) and len(actions)<=MAX_POLICY_ITEMS,"GEN_ACTION_POLICY_SIZE")
     for rule in actions:
-        require(exact_keys(rule,("action",),("option_match","project_id","speech_intent","rank_by","pool","project_course_actions","current_match","exclude_affect","course_affect_matches","recruited_form_ref","received_care_offer","title_price_ceiling","ordinary_course_trial")) and
+        require(exact_keys(rule,("action",),("option_match","project_id","speech_intent","rank_by","pool","project_course_actions","current_match","exclude_affect","course_affect_matches","recruited_form_ref","received_care_offer","title_price_ceiling","ordinary_course_trial","received_course_match")) and
                 text(rule["action"],80),"GEN_ACTION_RULE")
+        if "received_course_match" in rule:
+            m=rule["received_course_match"]
+            require(set(rule)=={"action","received_course_match"} and rule["action"] in ("WAIT","TURN_OBJECT")
+                    and exact_keys(m,("course_kind","expectation_ref","object_ref"))
+                    and m["course_kind"] in ("ORDINARY","INTERRUPTION","REENTRY")
+                    and text(m["expectation_ref"],512)
+                    and (m["object_ref"] is None if rule["action"]=="WAIT" else text(m["object_ref"],512))
+                    and (rule["action"]!="WAIT" or m["course_kind"]=="ORDINARY"),
+                    "GEN_RECEIVED_COURSE_SELECTOR")
+            continue
         if rule["action"] in TITLE_OPERATIONS:
             o=rule.get("option_match",{})
             require(rule.get("pool","practical_options")=="practical_options"
@@ -921,6 +1055,14 @@ def policy_check(policy):
             require(isinstance(rule["option_match"],dict) and bool(rule["option_match"]) and
                     set(rule["option_match"])<= ACTION_OPTION_MATCH_FIELDS,
                     "GEN_ACTION_MATCH")
+            if rule["option_match"].get("grounds_status") in HISTORICAL_DESTINATION_GROUNDS:
+                m=rule["option_match"];w=m.get("world_request");spec=HISTORICAL_DESTINATION_GROUNDS[m["grounds_status"]]
+                require(rule["action"]=="MOVE" and rule.get("pool","practical_options")=="practical_options"
+                        and type(w) is dict and set(w)=={"operation","addressed_party_ref","material_object_ref"}
+                        and w["operation"]=="MOVE" and w["addressed_party_ref"] is None
+                        and text(w["material_object_ref"],512) and m.get("project_id") is None
+                        and m.get("binding_status",spec[2])==spec[2]
+                        and m.get("operation","MOVE")=="MOVE","GEN_HISTORICAL_DESTINATION_SELECTOR")
             food_fields={"selected_self_meal_source","selected_feeding_source"}&set(rule["option_match"])
             if food_fields:
                 spec=FOOD_SOURCE_ALTERNATIVES.get(rule["action"])
@@ -2199,6 +2341,11 @@ class ConditionalPolicy:
                 self.routes["private_rehearsal_absent_or_ambiguous"]+=1
             for rule in policy.get("actions",[]):
                 action=rule["action"]
+                if "received_course_match" in rule:
+                    rows=current_received_course_options(packet,actor,action,rule["received_course_match"])
+                    self.routes["checkpoint_received_course_"+("matched" if len(rows)==1 else "unmet")]+=1
+                    if len(rows)==1:return {"task":task,"practical_option_id":rows[0]["option_id"]}
+                    continue
                 if "recruited_form_ref" in rule:
                     forms=packet.get("situated",{}).get("recruited",[])
                     matches=[f for f in forms if type(f) is dict
@@ -2243,6 +2390,9 @@ class ConditionalPolicy:
                         return {"task":task,"action":"ORIENT",native:rows[0]["attention_id"]}
                     rows=[o for o in packet.get(pool,[])
                           if o.get("operation")==action and subset(o,rule["option_match"])]
+                    if action=="MOVE" and pool=="practical_options":
+                        rows=[q for q in rows if q.get("grounds_status") not in HISTORICAL_DESTINATION_GROUNDS
+                              or current_historical_destination_options(packet,actor,[q])==[q]]
                     if pool=="possible_end_trials":
                         # Typed ordinary trials must retain exact current owner
                         # identity even for ordinary legacy exact selectors.
@@ -2879,14 +3029,20 @@ def bind_checkpoint_expectation_sources(request,response,owner):
     identity, or standing/availability decision. The actual event still
     qualifies each recruited affect independently. Read each used actor once.
     """
-    refs={}
+    refs={};courses={}
     for event in response.get("prospective") or []:
         policies=event["circumstances"].get("policies",{})
         if not isinstance(policies,dict):continue
         for aid,policy in policies.items():
             if not isinstance(policy,dict) or not isinstance(policy.get("actions",[]),list):continue
             for rule in policy.get("actions",[]):
-                if not isinstance(rule,dict) or "course_affect_matches" not in rule:continue
+                if not isinstance(rule,dict):continue
+                if "received_course_match" in rule:
+                    policy_check(policy)
+                    match=rule["received_course_match"];ref=match["expectation_ref"]
+                    refs.setdefault(aid,set()).add(ref)
+                    courses.setdefault(aid,set()).add((ref,match["course_kind"]))
+                if "course_affect_matches" not in rule:continue
                 policy_check(policy)
                 for match in rule["course_affect_matches"]:
                     if "expectation_ref" in match:
@@ -2904,6 +3060,11 @@ def bind_checkpoint_expectation_sources(request,response,owner):
         own={row.get("id") for row in rows if isinstance(row,dict) and row.get("actor")==aid}
         require(all(counts[ref]==1 and ref in own for ref in needed),
                 "GEN_CHECKPOINT_EXPECTATION_NOT_ISSUED")
+        for ref,kind in courses.get(aid,set()):
+            row=next(q for q in rows if q.get("id")==ref)
+            expected=("PREPROJECT_RECEIVED_INTERRUPTION_RESPONSE" if kind=="INTERRUPTION"
+                      else "PREPROJECT_RECEIVED_ACTION_EFFECT_COURSE")
+            require(row.get("acquisition")==expected,"GEN_CHECKPOINT_RECEIVED_COURSE_NOT_ISSUED")
     return sum(len(needed) for needed in refs.values())
 
 

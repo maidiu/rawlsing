@@ -1727,6 +1727,15 @@ def expand_actor_attempt_selection(packet, response):
     operation = fixed_action if fixed_action is not None else row.get("operation")
     if type(operation) is not str or not operation.strip():
         raise ValueError("ACTOR_INDEX_OPERATION")
+    if name=="practical_options" and row.get("grounds_status")=="ACQUIRED_RECEIVED_COURSE_CONTINUATION":
+        from modern_generation_port_r28 import received_course_selector,current_received_course_options
+        m=received_course_selector(row)
+        if m is None or current_received_course_options(packet,packet.get("actor",{}).get("id"),operation,m)!=[row]:
+            raise ValueError("ACTOR_INDEX_RECEIVED_COURSE_UNBOUND")
+    if row.get("grounds_status") in ("HISTORICALLY_FAMILIAR_DESTINATION","FICTIONAL_AGGREGATE_HISTORICAL_DESTINATION"):
+        from modern_generation_port_r28 import current_historical_destination_options
+        if name!="practical_options" or current_historical_destination_options(packet,packet.get("actor",{}).get("id"),[row])!=[row]:
+            raise ValueError("ACTOR_INDEX_HISTORICAL_DESTINATION_UNBOUND")
     if operation=="USE_BODILY_SUPPORT":
         from modern_generation_port_r28 import current_bodily_support_options
         if name!="practical_options" or current_bodily_support_options(packet,packet.get("actor",{}).get("id"),[row])!=[row]:
@@ -1834,6 +1843,9 @@ def expand_live_principal_selection(request,response):
         if set(semantic)-{"selection","speech_intent"}:raise ValueError("LIVE_PRINCIPAL_PRACTICAL_CONTENT")
         m={k:copy(row[k]) for k in sorted(ACTION_OPTION_MATCH_FIELDS&set(row))}
         rule={"action":row["operation"],"pool":pool,"option_match":m}
+        if pool=="practical_options" and row.get("grounds_status")=="ACQUIRED_RECEIVED_COURSE_CONTINUATION":
+            from modern_generation_port_r28 import received_course_selector
+            rule={"action":row["operation"],"received_course_match":received_course_selector(row)}
         if "speech_intent" in semantic:rule["speech_intent"]=semantic["speech_intent"]
         if pool=="possible_end_trials":
             if row.get("ordinary_course_basis_ref"):
@@ -1862,6 +1874,10 @@ def compile_wire(profile,task,packet,incumbent,body,cap,cap_field):
     instructions,ids=prompt(profile,task,packet,incumbent)
     if task=="actor_attempt" and profile.actor_attempt_scaffold:
         instructions+=actor_attempt_index_instructions(packet)
+    if task=="live_conditional_turn" or task=="developmental_checkpoint" and packet.get("mode")!="TERMINAL":
+        instructions+="\nAcquired received material course: {action:WAIT|TURN_OBJECT,received_course_match:{course_kind:ORDINARY|INTERRUPTION|REENTRY,expectation_ref,object_ref}} binds one exact fresh native own continuation; WAIT ordinary with null object, TURN_OBJECT with particular object. Named expectation must already exist at checkpoint. Interrupted material absence and separately answered call differ from an actually returned object and fresh own reentry. No remembered intent, automatic recovery, compulsory resumption, or other mind. When the native owner offers historically_possible_received_course_anticipations, an optional exact nomination has empty augment; no offer or ambiguity remains unmet."
+    if task=="live_conditional_turn" or task=="developmental_checkpoint" and packet.get("mode")!="TERMINAL":
+        instructions+="\nFor an actual issued historical MOVE, use option_match with grounds_status:HISTORICALLY_FAMILIAR_DESTINATION or FICTIONAL_AGGREGATE_HISTORICAL_DESTINATION, and world_request:{operation:MOVE,addressed_party_ref:null,material_object_ref:site}. The former requires own lived receipt; the latter only fictional aggregate antecedent. Neither proves present entry, route, destination success, conscious memory or another's history. Do not substitute one source kind for the other. A later lived receipt can change the available source kind; an exact old rule then remains unmet."
     if task=="live_conditional_turn" and profile.live_principal_scaffold:
         instructions+=live_principal_index_instructions(packet)
     # Transport grammar must survive terminal-only semantic prompt specialization.
