@@ -222,6 +222,9 @@ def _adult_trial_actual_sources(world,actor,site,now):
                 and x.get('clock')==t and x.get('action')==op and x.get('status')=='PERFORMED']
         if len(events)!=1:continue
         outcome=events[0].get('outcome')
+        if op=='WORK' and outcome=='MATERIAL_STOCK_PRODUCED' and events[0].get('controllerless_stock_group_ref'):
+            from .material_provisioning import actual_controllerless_stock_beat
+            if actual_controllerless_stock_beat(world,aid,t) is None:continue
         if op=='EAT':
             outcome=_adult_trial_meal_outcome(world,actor,site,e,path,events[0])
             if outcome is None:continue
@@ -671,6 +674,9 @@ def _controllerless_work_anchors(world,actor,row):
         events=[e for e in world.get('public_history',[]) if e.get('actor')==aid and e.get('clock')==x['clock']
                 and e.get('action')=='WORK' and e.get('status')=='PERFORMED' and e.get('outcome')=='MATERIAL_STOCK_PRODUCED']
         if len(paths)!=1 or len(events)!=1:raise ValueError('STOCK_ROUTINE_ACTUAL_OWN_ANCHOR_MISSING')
+        if events[0].get('controllerless_stock_group_ref'):
+            from .material_provisioning import actual_controllerless_stock_beat
+            if actual_controllerless_stock_beat(world,aid,x['clock']) is None:raise ValueError('STOCK_ROUTINE_DETAILED_SETTLEMENT_DIVERGENCE')
         anchors.append({'event_ref':x['event_ref'],'clock':x['clock'],'experience_ref':x['experience_ref'],
                         'path_digest':digest(paths[0]),'public_event_digest':digest(events[0])})
     if [q['clock'] for q in anchors]!=sorted({q['clock'] for q in anchors}) or anchors[-1]['clock']!=row['admitted_clock']:
