@@ -356,6 +356,95 @@ def settle_household_action(world,actors,attempt,location):
     return {'status':'PERFORMED','outcome':kind+'_PERFORMED','receipt_ref':r['id']}
 
 
+def actual_household_market_diversion(world,household_ref,actor_ref,closed_market,failed_move_clock,supply_ref,purchase_ref):
+    """One actual blocked journey and later actual procurement at another market.
+
+    Validate closure, positive independent delivery, next actual crossing and
+    exact purchase. No inference that the closure was the sole cause of the
+    blocked MOVE, the shopper knew the institution's terms, or bought the
+    identical food unit that was delivered. This is objective history.
+    """
+    from .institutional_lifecycle import history as lifecycle_history,phase_at
+    from .ordinary_mobility import _network,route_available
+    from .material_provisioning import institutional_supply_contracts
+    cs,_,_,_,_=_history(world);c=cs.get(household_ref)
+    if (c is None or actor_ref not in c['shoppers'] or closed_market not in c['markets']
+            or type(failed_move_clock) is not int or not 1<=failed_move_clock<=world['clock']):
+        return None
+    phase=phase_at(world,closed_market,failed_move_clock-1)
+    rows=lifecycle_history(world)
+    if (phase is None or phase['phase']=='OPERATING' or not phase['restrict_entry']):return None
+    closure=[r for r in rows if r['site']==closed_market and r['transition_ref']==phase['transition_ref']]
+    if len(closure)!=1:raise ValueError('HOUSEHOLD_MARKET_CLOSURE_SOURCE_DIVERGENCE')
+    failures=[e for e in world.get('public_history',[]) if e.get('actor')==actor_ref
+              and e.get('action')=='MOVE' and e.get('object_ref')==closed_market
+              and e.get('clock')==failed_move_clock and e.get('status')=='BLOCKED']
+    if not failures:return None
+    if len(failures)!=1:raise ValueError('HOUSEHOLD_MARKET_FAILED_MOVE_AMBIGUOUS')
+    purchases=[q for q in world.get('household_support_history',[]) if q['id']==purchase_ref
+               and q['household']==household_ref and q['actor']==actor_ref and q['kind']=='BUY_HOUSEHOLD_FOOD']
+    if not purchases:return None
+    if len(purchases)!=1:raise ValueError('HOUSEHOLD_MARKET_PURCHASE_AMBIGUOUS')
+    purchase=purchases[0];destination=purchase['location']
+    if destination==closed_market or purchase['clock']<=failed_move_clock:return None
+    _,supplies=institutional_supply_contracts(world)
+    supply=[q for q in supplies.values() if q['id']==supply_ref and q['commodity']=='food'
+            and q['buyer_site']==destination and q['delivered_units']>0
+            and failed_move_clock<=q['clock']<purchase['clock']]
+    if not supply:return None
+    if len(supply)!=1:raise ValueError('HOUSEHOLD_MARKET_SUPPLY_AMBIGUOUS')
+    if _network(world) is None:return None
+    crossings=[q for q in world.get('ordinary_mobility_history',[])
+               if q['participant']==actor_ref or q.get('dependent')==actor_ref]
+    between=[q for q in crossings if failed_move_clock<q['clock']<purchase['clock']]
+    if len(between)!=1:return None
+    crossing=between[0]
+    if (crossing['participant']!=actor_ref or crossing['mode']!='ACTOR'
+            or crossing.get('dependent') is not None or crossing['destination']!=destination
+            or supply[0]['clock']>=crossing['clock']
+            or route_available(world,crossing['origin'],closed_market,'ACTOR',failed_move_clock-1)[0]):
+        return None
+    moves=[e for e in world['public_history'] if e.get('actor')==actor_ref
+           and e.get('clock')==crossing['clock'] and e.get('action')=='MOVE'
+           and e.get('object_ref')==destination and e.get('status')=='PERFORMED']
+    events=[e for e in world['public_history'] if e.get('actor')==actor_ref
+            and e.get('clock')==purchase['clock'] and e.get('action')=='BUY_HOUSEHOLD_FOOD'
+            and e.get('object_ref')==household_ref and e.get('status')=='PERFORMED']
+    if len(moves)!=1 or len(events)!=1:raise ValueError('HOUSEHOLD_MARKET_OCCURRENCE_DIVERGENCE')
+    basis={'household_ref':household_ref,'actor_ref':actor_ref,'closed_market':closed_market,
+           'actual_closure_ref':closure[0]['id'],'actual_closure_digest':digest(closure[0]),
+           'failed_move_clock':failed_move_clock,'failed_move_digest':digest(failures[0]),
+           'alternative_market':destination,'actual_supply_ref':supply_ref,'actual_supply_digest':digest(supply[0]),
+           'actual_crossing_ref':crossing['id'],'actual_crossing_digest':digest(crossing),
+           'actual_purchase_ref':purchase_ref,'actual_purchase_digest':digest(purchase),
+           'purchase_clock':purchase['clock'],'purchase_event_digest':digest(events[0]),
+           'not_exclusive_causal_reason_or_identical_food_unit_or_actor_knowledge':True,
+           'not_motive_or_future_repetition':True,'grade':GRADE}
+    return {**basis,'id':stable_id('actual_household_market_diversion',basis)}
+
+
+def read_lived_household_market_diversion(ledger,household_ref,actor_ref,closed_market,failed_move_clock,supply_ref,purchase_ref,*,world_id='w1'):
+    """Only the actor's exact own receipts from the actual objective course."""
+    from .ordinary_life import read_actor_lived_course
+    version,world=ledger.world(world_id)
+    actual=actual_household_market_diversion(world,household_ref,actor_ref,closed_market,
+                                            failed_move_clock,supply_ref,purchase_ref)
+    if actual is None:return None
+    own=read_actor_lived_course(ledger,actor_ref,failed_move_clock-1,actual['purchase_clock'],world_id=world_id)
+    if ledger.world(world_id)[0]!=version:raise ValueError('HOUSEHOLD_MARKET_READ_CUT_CHANGED')
+    rows=[r for r in own['timeline'] if r['kind']=='OWN_DETAILED_RECEIPT' and (
+          (r['end_clock']==failed_move_clock and r['own_attempted_operation']=='MOVE' and r['own_status']=='BLOCKED') or
+          (r['end_clock']==actual['purchase_clock'] and r['own_attempted_operation']=='BUY_HOUSEHOLD_FOOD'
+           and r['own_status']=='PERFORMED'))]
+    # Retain the actual actor receipt references only. The independent
+    # closure and supplier's history do not enter the personal source.
+    result={'actual_material_course_analyst_only':actual,'actor':actor_ref,'ledger_cut':own['ledger_cut'],
+            'qualified_own_receipts':[{'ref':r['id'],'experience_ref':r['experience_ref'],
+               'clock':r['end_clock'],'operation':r['own_attempted_operation'],'own_status':r['own_status']}
+               for r in rows],'not_actor_causal_explanation_or_acquired_destination':True,'grade':GRADE}
+    return {**result,'id':stable_id('lived_household_market_diversion',result)}
+
+
 def actual_household_delivery_and_feeding(world,household_ref,delivery_ref,feeding_ref):
     """Conserve two actual independent activities in the same household.
 
