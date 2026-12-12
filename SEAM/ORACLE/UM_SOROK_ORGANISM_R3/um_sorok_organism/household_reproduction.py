@@ -303,6 +303,59 @@ def settle_household_action(world,actors,attempt,location):
     return {'status':'PERFORMED','outcome':kind+'_PERFORMED','receipt_ref':r['id']}
 
 
+def actual_household_delivery_and_feeding(world,household_ref,delivery_ref,feeding_ref):
+    """Conserve two actual independent activities in the same household.
+
+    A delivered unit enters a fungible pool. The later shared-stock FEED
+    does not establish that this very unit was consumed. Neither operation
+    demonstrates the child's knowledge of the earlier reproduction chain.
+    """
+    cs,_,_,_,_=_history(world);c=cs.get(household_ref)
+    if c is None:return None
+    deliveries=[r for r in world.get('household_support_history',[])
+                if r['id']==delivery_ref and r['household']==household_ref
+                and r['kind']=='DELIVER_HOUSEHOLD_FOOD']
+    if not deliveries:return None
+    if len(deliveries)!=1:raise ValueError('HOUSEHOLD_DELIVERY_IDENTITY_DIVERGENCE')
+    delivery=deliveries[0]
+    events=[e for e in world.get('public_history',[]) if e.get('actor')==delivery['actor']
+           and e.get('clock')==delivery['clock'] and e.get('action')==delivery['kind']
+           and e.get('object_ref')==household_ref and e.get('status')=='PERFORMED']
+    if len(events)!=1:raise ValueError('HOUSEHOLD_DELIVERY_OCCURRENCE_DIVERGENCE')
+    feeds=[r for r in world.get('material_feeding_events',[]) if r.get('id')==feeding_ref]
+    if not feeds:return None
+    if len(feeds)!=1:raise ValueError('HOUSEHOLD_FEEDING_IDENTITY_DIVERGENCE')
+    feed=feeds[0];clock=feed.get('clock');giver=feed.get('giver');recipient=feed.get('recipient')
+    if (type(clock) is not int or not delivery['clock']<clock<=world['clock']
+            or feed.get('site')!=c['site'] or feed.get('food_source')!='SHARED_SITE_FOOD'
+            or giver not in c['members'] or recipient not in c['members'] or giver==recipient):
+        return None
+    expected=stable_id('independently_performed_feeding',{'world':world['id'],'clock':clock,
+                'giver':giver,'recipient':recipient,'origin':feed['food_source']})
+    ev=[e for e in world.get('public_history',[]) if e.get('material_feeding_ref')==feeding_ref
+         and e.get('actor')==giver and e.get('clock')==clock and e.get('action')=='FEED'
+         and e.get('target')==recipient and e.get('status')=='PERFORMED']
+    labor=[r for r in world.get('social_reproductive_labor',[])
+           if r.get('material_feed_ref')==feeding_ref and r.get('work_kind')=='DIRECT_MATERIAL_FEEDING'
+           and r.get('giver')==giver and r.get('recipient')==recipient and r.get('clock')==clock
+           and r.get('site')==c['site']]
+    before=_quantity(feed.get('nutrition_before'),'HOUSEHOLD_FEED_BEFORE')
+    after=_quantity(feed.get('nutrition_after'),'HOUSEHOLD_FEED_AFTER')
+    effect=_quantity(feed.get('nutrition_effect'),'HOUSEHOLD_FEED_EFFECT')
+    if (expected!=feeding_ref or len(ev)!=1 or len(labor)!=1 or feed.get('food_consumed')!=1
+            or not 0<=before<=after<=1 or after-before!=effect):
+        raise ValueError('HOUSEHOLD_FEEDING_ACTUAL_SOURCE_DIVERGENCE')
+    basis={'household_ref':household_ref,'site':c['site'],'charter_digest':digest(c),
+           'delivery_ref':delivery_ref,'delivery_digest':digest(delivery),'delivery_clock':delivery['clock'],
+           'shopper':delivery['actor'],'delivery_event_digest':digest(events[0]),
+           'feeding_ref':feeding_ref,'feeding_digest':digest(feed),'feeding_clock':clock,
+           'giver':giver,'recipient':recipient,'nutrition_effect':float(effect),
+           'feeding_event_digest':digest(ev[0]),'reproductive_labor_ref':labor[0]['id'],
+           'not_identical_food_unit_or_exclusive_causal_attribution':True,
+           'not_personal_reception_or_motive_or_knowledge_of_chain':True,'grade':GRADE}
+    return {**basis,'id':stable_id('actual_household_delivery_and_feeding',basis)}
+
+
 def personally_lived_household_activity(world,actor,household_ref):
     """Actual own household act with a retained personal occurrence receipt.
 

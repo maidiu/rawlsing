@@ -17,7 +17,8 @@ from um_sorok_organism.semantics import CallbackLLMProvider,ValidatingSemanticSe
 from um_sorok_organism.ordinary_occasions import history,drop_in_ref
 from um_sorok_organism.labor_dependency import SUPPLY_ARREARS_POLICY,actual_own_service_repayment
 from um_sorok_organism.household_reproduction import (POLICY,_history,feasible_household_cash_contribution,
-    personally_lived_household_activity,household_practical_alternatives)
+    personally_lived_household_activity,household_practical_alternatives,actual_household_delivery_and_feeding)
+from um_sorok_organism.material_provisioning import feasible_actor_feeding
 from um_sorok_organism.constitution import actor_access
 from um_sorok_organism.continuity_clock import qualify_contingent_world_notice
 
@@ -122,10 +123,39 @@ class WageHouseholdReproduction(unittest.TestCase):
                     self.assertFalse(household_practical_alternatives(w,b,actor_access(b,w),option))
                     self.assertEqual(verdict([delivery])['status'],bad)
                     w=r.ledger.world()[1];self.assertEqual(w['sites']['home']['food'],int(opt_in))
+                    feedq={'kind':'ACTOR_FEASIBLE_FEEDING','actor_ref':'b','recipient_ref':'nadia','food_source':'SHARED_SITE_FOOD'}
+                    self.assertEqual(verdict([feedq])['status'],good if opt_in else bad)
+                    self.assertEqual(verdict([{**feedq,'food_source':'GIVER_HELD_FOOD'}])['status'],bad)
+                    if opt_in:
+                        delivered=w['household_support_history'][-1]
+                        weak=deepcopy(r.ledger.actors());weak['b']['body']['rest']=0.
+                        self.assertIsNone(feasible_actor_feeding(w,weak,'home','b','nadia'))
                     before=r.ledger.actor('nadia')[1]['body']['nutrition']
                     self.assertEqual(step('b','FEED',target='nadia')['status'],'PERFORMED' if opt_in else 'BLOCKED')
                     w=r.ledger.world()[1];self.assertEqual(w['sites']['home']['food'],0)
-                    if opt_in:self.assertGreater(r.ledger.actor('nadia')[1]['body']['nutrition'],before)
+                    self.assertEqual(verdict([feedq])['status'],bad)
+                    if opt_in:
+                        self.assertGreater(r.ledger.actor('nadia')[1]['body']['nutrition'],before)
+                        feed=w['material_feeding_events'][-1]
+                        actual=actual_household_delivery_and_feeding(w,'family',delivered['id'],feed['id'])
+                        self.assertEqual(actual['nutrition_effect'],feed['nutrition_effect'])
+                        self.assertTrue(actual['not_identical_food_unit_or_exclusive_causal_attribution'])
+                        self.assertTrue(actual['not_personal_reception_or_motive_or_knowledge_of_chain'])
+                        q3={'kind':'RECENT_HOUSEHOLD_DELIVERY_AND_FEEDING','household_ref':'family',
+                            'delivery_ref':delivered['id'],'feeding_ref':feed['id'],'max_age':2}
+                        self.assertEqual(verdict([q3])['qualified_context_analyst_only'][0]['basis'],actual)
+                        self.assertEqual(verdict([{**q3,'delivery_ref':'not-actual'}])['status'],bad)
+                        broken=deepcopy(w);broken['social_reproductive_labor']=[]
+                        with self.assertRaises(ValueError):
+                            actual_household_delivery_and_feeding(broken,'family',delivered['id'],feed['id'])
+                        prior=r.ledger.actors()
+                        self.assertEqual(r.offer_contingent_world_notice(proposal(w,'home',[q3]))['status'],'ADMITTED_SOURCEFREE_NOTICE_ONLY')
+                        self.assertEqual(r.ledger.actors(),prior)
+                        w=r.ledger.world()[1]
+                        self.assertNotIn('nutrition_effect',w['cues'][-1])
+                        r.background(2);w=r.ledger.world()[1]
+                        self.assertEqual(verdict([q3])['status'],bad)
+                        self.assertEqual(actual_household_delivery_and_feeding(w,'family',delivered['id'],feed['id']),actual)
                     self.assertEqual(history(w)[4][window]['a'],original)
                     self.assertAlmostEqual(sum(w['accounts'].values()),cash)
                     self.assertFalse(r.ledger.actor('a')[1]['projects'])

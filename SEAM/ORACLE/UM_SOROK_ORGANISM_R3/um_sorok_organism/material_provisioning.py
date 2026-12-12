@@ -639,37 +639,8 @@ def settle_selected_self_meal(world,actor,location,source,selection_source):
     return "PERFORMED",outcome,receipt
 
 
-def perform_one_actual_feeding(world,actors,giver,recipient,location,
-                               actor_selection_source='UNKNOWN_NOT_ISSUED',
-                               *, qualified_human_offer_ref=None, selected_food_source=None):
-    """One independently authored, actual FEED transfers a full food unit.
-
-    No infant duty or assumed caregiver motive. This operation belongs to
-    the world action resolver, not to the simulated child's self-understanding.
-    """
-    human_offer=(qualified_human_offer_ref is not None)
-    if human_offer and (type(qualified_human_offer_ref) is not str
-            or not qualified_human_offer_ref or giver in actors
-            or not visitor_held_food_available(world,giver,location)):
-        return {"status":"BLOCKED","outcome":"NO_QUALIFIED_HUMAN_HELD_FOOD",
-                "material_feeding_ref":None}
-    if (recipient not in actors or giver==recipient
-            or location not in world.get("sites",{})
-            or (not human_offer and (giver not in actors
-                or world.get("positions",{}).get(giver)!=location
-                or actors[giver].get("location")!=location))
-            or world.get("positions",{}).get(recipient)!=location
-            or actors[recipient].get("location")!=location):
-        return {"status":"BLOCKED","outcome":"RECIPIENT_NOT_PRESENT",
-                "material_feeding_ref":None}
-    from .dependent_care import managed_care_permission
-    permission,grant=(True,None) if human_offer else managed_care_permission(world,giver,recipient,location)
-    if not permission:
-        return {'status':'BLOCKED','outcome':'MANAGED_DEPENDENT_CARE_NOT_AUTHORIZED','material_feeding_ref':None}
-    from .material_conjunction import evaluate_material_conjunction
-    gate=evaluate_material_conjunction(world,giver,location,'FEED',recipient_ref=recipient)
-    if gate['decision'] in ('BLOCKED','UNRESOLVED'):
-        return {"status":"BLOCKED","outcome":"FEED_GATE_NOT_ALLOWED","material_feeding_ref":None}
+def _feeding_material_opening(world,giver,location,human_offer,selected_food_source,actor_selection_source):
+    """The incumbent source priority, read without transferring food."""
     held=_quantity(world.get("holdings",{}).get(
         giver,{}).get("food",0),"GIVER_HELD_FOOD")
     if selected_food_source is not None:
@@ -715,6 +686,75 @@ def perform_one_actual_feeding(world,actors,giver,recipient,location,
                 raise ValueError("FEED_UNQUALIFIED_SHARED_MATERIAL_RULE")
             origin="SHARED_SITE_FOOD"
             next_food=site_food-Decimal(1)
+    return {"status":"QUALIFIED","food_source":origin,"next_food":next_food}
+
+
+def feasible_actor_feeding(world,actors,location,giver,recipient):
+    """Actual actor-side current FEED opening, distinct from successful care.
+
+    The independent material owner supplies its existing default priority.
+    This analyst read does not select a source, create food or establish
+    a person's awareness, consent, motive, or the child's experience.
+    """
+    from .organism import eligible
+    from .dependent_care import managed_care_permission
+    from .material_conjunction import evaluate_material_conjunction
+    if (giver==recipient or giver not in actors or recipient not in actors
+            or location not in world.get("sites",{})
+            or any(world["positions"].get(a)!=location or actors[a].get("location")!=location
+                   or actors[a].get("id")!=a for a in (giver,recipient))
+            or not eligible(actors[giver]["body"],"FEED")[0]):return None
+    permission,grant=managed_care_permission(world,giver,recipient,location)
+    if not permission:return None
+    gate=evaluate_material_conjunction(world,giver,location,"FEED",recipient_ref=recipient)
+    if gate["decision"] in ("BLOCKED","UNRESOLVED"):return None
+    opening=_feeding_material_opening(world,giver,location,False,None,"UNKNOWN_NOT_ISSUED")
+    if opening["status"]!="QUALIFIED":return None
+    nutrition=_quantity(actors[recipient]["body"]["nutrition"],"RECIPIENT_NUTRITION")
+    basis={"giver":giver,"recipient":recipient,"site":location,"opening_clock":world["clock"],
+           "default_qualified_food_source":opening["food_source"],
+           "food_units_available_at_opening":float(opening["next_food"]+Decimal(1)),
+           "recipient_nutrition_at_opening":float(nutrition),
+           "structural_gate_decision":gate["decision"],"structural_gate_readset":copy(gate["readset"]),
+           "managed_care_grant_ref":grant,"not_selected_or_performed_or_personal_knowledge":True,
+           "not_consent_or_motive_or_received_care":True,"grade":GRADE}
+    return {**basis,"id":stable_id("feasible_actor_feeding",basis)}
+
+
+def perform_one_actual_feeding(world,actors,giver,recipient,location,
+                               actor_selection_source='UNKNOWN_NOT_ISSUED',
+                               *, qualified_human_offer_ref=None, selected_food_source=None):
+    """One independently authored, actual FEED transfers a full food unit.
+
+    No infant duty or assumed caregiver motive. This operation belongs to
+    the world action resolver, not to the simulated child's self-understanding.
+    """
+    human_offer=(qualified_human_offer_ref is not None)
+    if human_offer and (type(qualified_human_offer_ref) is not str
+            or not qualified_human_offer_ref or giver in actors
+            or not visitor_held_food_available(world,giver,location)):
+        return {"status":"BLOCKED","outcome":"NO_QUALIFIED_HUMAN_HELD_FOOD",
+                "material_feeding_ref":None}
+    if (recipient not in actors or giver==recipient
+            or location not in world.get("sites",{})
+            or (not human_offer and (giver not in actors
+                or world.get("positions",{}).get(giver)!=location
+                or actors[giver].get("location")!=location))
+            or world.get("positions",{}).get(recipient)!=location
+            or actors[recipient].get("location")!=location):
+        return {"status":"BLOCKED","outcome":"RECIPIENT_NOT_PRESENT",
+                "material_feeding_ref":None}
+    from .dependent_care import managed_care_permission
+    permission,grant=(True,None) if human_offer else managed_care_permission(world,giver,recipient,location)
+    if not permission:
+        return {'status':'BLOCKED','outcome':'MANAGED_DEPENDENT_CARE_NOT_AUTHORIZED','material_feeding_ref':None}
+    from .material_conjunction import evaluate_material_conjunction
+    gate=evaluate_material_conjunction(world,giver,location,'FEED',recipient_ref=recipient)
+    if gate['decision'] in ('BLOCKED','UNRESOLVED'):
+        return {"status":"BLOCKED","outcome":"FEED_GATE_NOT_ALLOWED","material_feeding_ref":None}
+    opening=_feeding_material_opening(world,giver,location,human_offer,selected_food_source,actor_selection_source)
+    if opening["status"]!="QUALIFIED":return opening
+    origin=opening["food_source"];next_food=opening["next_food"]
     body=actors[recipient]["body"]
     nutrition=_quantity(body.get("nutrition"),"RECIPIENT_NUTRITION")
     proposed=min(Decimal(1),nutrition+Decimal("0.12"))

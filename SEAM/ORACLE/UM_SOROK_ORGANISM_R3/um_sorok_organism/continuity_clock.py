@@ -744,6 +744,8 @@ CONTEXT_FIELDS={
     'RECENT_CARE_MEDIATED_DROP_IN':{'kind','actor_ref','program_ref','window_ref','crossing_ref','max_age','max_crossing_gap'},
     'ACTOR_FEASIBLE_HOUSEHOLD_CASH':{'kind','actor_ref','household_ref'},
     'ACTOR_FEASIBLE_HOUSEHOLD_FOOD_STEP':{'kind','actor_ref','household_ref','operation'},
+    'ACTOR_FEASIBLE_FEEDING':{'kind','actor_ref','recipient_ref','food_source'},
+    'RECENT_HOUSEHOLD_DELIVERY_AND_FEEDING':{'kind','household_ref','delivery_ref','feeding_ref','max_age'},
     'RECENT_OWN_SERVICE_REPAYMENT':{'kind','actor_ref','employment_site','settlement_ref','max_age','minimum'},
 }
 
@@ -806,6 +808,12 @@ def qualify_notice_context_requirements(rows):
                     or not 0<=q['max_age']<=3650 or type(q['minimum']) not in (int,float)
                     or not math.isfinite(q['minimum']) or not 0<q['minimum']<=1000000):
                 raise ValueError('CONTINGENT_CONTEXT_INVALID_SETTLED_COURSE')
+        if kind=='ACTOR_FEASIBLE_FEEDING' and (q['actor_ref']==q['recipient_ref']
+                or q['food_source'] not in ('GIVER_HELD_FOOD','MUTUAL_AID_FOOD','SHARED_SITE_FOOD')):
+            raise ValueError('CONTINGENT_CONTEXT_INVALID_FEEDING_OPENING')
+        if kind=='RECENT_HOUSEHOLD_DELIVERY_AND_FEEDING' and (
+                type(q['max_age']) is not int or not 0<=q['max_age']<=32):
+            raise ValueError('CONTINGENT_CONTEXT_INVALID_HOUSEHOLD_FEEDING_HISTORY')
         if kind=='ACTOR_FEASIBLE_HOUSEHOLD_FOOD_STEP' and q['operation'] not in ('BUY_HOUSEHOLD_FOOD','DELIVER_HOUSEHOLD_FOOD'):
             raise ValueError('CONTINGENT_CONTEXT_INVALID_HOUSEHOLD_FOOD_STEP')
         if kind=='RECENT_OWN_SERVICE_REPAYMENT' and (
@@ -998,6 +1006,14 @@ def resolve_notice_context(world,actors,location,requirements):
         elif kind=='DISTINCT_FEASIBLE_DROP_IN_OPENINGS':
             from .ordinary_occasions import feasible_distinct_drop_in_openings
             basis=feasible_distinct_drop_in_openings(world,actors,location,q['actor_refs'],q['program_ref'],q['activity'])
+        elif kind=='ACTOR_FEASIBLE_FEEDING':
+            from .material_provisioning import feasible_actor_feeding
+            row=feasible_actor_feeding(world,actors,location,q['actor_ref'],q['recipient_ref'])
+            if row is not None and row['default_qualified_food_source']==q['food_source']:basis=row
+        elif kind=='RECENT_HOUSEHOLD_DELIVERY_AND_FEEDING':
+            from .household_reproduction import actual_household_delivery_and_feeding
+            row=actual_household_delivery_and_feeding(world,q['household_ref'],q['delivery_ref'],q['feeding_ref'])
+            if row is not None and row['site']==location and 0<=now-row['feeding_clock']<=q['max_age']:basis=row
         elif kind=='ACTOR_FEASIBLE_HOUSEHOLD_FOOD_STEP':
             from .household_reproduction import feasible_household_food_step
             basis=feasible_household_food_step(world,actors,location,q['actor_ref'],q['household_ref'],q['operation'])
