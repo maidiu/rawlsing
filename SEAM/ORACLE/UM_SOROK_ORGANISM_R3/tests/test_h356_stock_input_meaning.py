@@ -14,7 +14,7 @@ class StockInputMeaning(unittest.TestCase):
     def test_native_optional_formation_from_actual_changed_observations(self):
         for mode in ('accept','decline','unchanged','injected'):
             with self.subTest(mode=mode),TemporaryDirectory() as d:
-                stage={'read':True,'offers':[]};db=str(Path(d)/'life')
+                stage={'read':True,'offers':[],'packets':[]};db=str(Path(d)/'life')
                 notice=stock_input_notice_ref('workshop')
                 def policy(task,p):
                     if task=='actor_attempt':
@@ -24,6 +24,7 @@ class StockInputMeaning(unittest.TestCase):
                     if task=='development':
                         rows=p.get('historically_possible_stock_input_changes',[])
                         stage['offers'].extend(deepcopy(rows))
+                        if rows:stage['packets'].append(deepcopy(p))
                         if mode=='accept' and rows:
                             return {'task':task,'candidates':[{'kind':'ADD_FORM',
                                 'form':{'id':'changing-input','kind':'MEDIATOR','content':'The material available for work can change.',
@@ -58,6 +59,25 @@ class StockInputMeaning(unittest.TestCase):
                         offer,=stage['offers'];self.assertEqual(offer['prior_received_input_snapshot']['available_input_units_as_received'],0.)
                         self.assertEqual(offer['current_received_input_snapshot']['available_input_units_as_received'],2.)
                         self.assertNotIn('grant',str(offer))
+                        # Exact real native packet through both existing
+                        # profile formats, plain and indexed. No dispatch.
+                        from dataclasses import replace
+                        from test_inference_handoffs_r1 import SONNET,DEEP,system,body
+                        from um_sorok_organism.inference_handoffs import compile_wire
+                        packet,=stage['packets']
+                        for profile in (SONNET,DEEP):
+                            for indexed in (False,True):
+                                p=replace(profile,development_scaffold=indexed)
+                                data={'task':'development','actor_source_packet':packet}
+                                wire,_=compile_wire(p,'development',packet,'Native contract.',data,8192,'max_tokens')
+                                self.assertEqual(body(wire),data)
+                                self.assertIn('STOCK INPUT CHANGE:',system(wire))
+                                self.assertIn('complete exact supplied formation_basis',system(wire))
+                                self.assertIn('no tendencies or new undertaking',system(wire))
+                                empty=deepcopy(packet);empty.pop('historically_possible_stock_input_changes')
+                                other,_=compile_wire(p,'development',empty,'Native contract.',
+                                    {'task':'development','actor_source_packet':empty},8192,'max_tokens')
+                                self.assertNotIn('STOCK INPUT CHANGE:',system(other))
                     self.assertFalse(actor['projects'])
                     self.assertEqual('changing-input' in actor['forms'],mode=='accept')
                     if mode=='accept':

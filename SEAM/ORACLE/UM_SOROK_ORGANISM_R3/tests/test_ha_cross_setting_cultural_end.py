@@ -12,7 +12,7 @@ from tests.test_h122_open_ordinary_life import habitat
 from um_sorok_organism.runtime import ConstitutiveRuntime
 from um_sorok_organism.types import adult
 from um_sorok_organism.semantics import CallbackLLMProvider,ValidatingSemanticService
-from um_sorok_organism.ordinary_occasions import drop_in_ref
+from um_sorok_organism.ordinary_occasions import drop_in_ref,DROP_IN_POLICY,occasion_terms
 from um_sorok_organism.practical_inquiry import (
     PUBLIC_DESTINATION_GROUND,personally_lived_public_destination_arrivals,
     public_destination_arrival_standing)
@@ -66,13 +66,21 @@ class CrossSettingCulturalEnd(unittest.TestCase):
             if s['stage']=='read':
                 rows=[q for q in p['practical_options'] if q.get('grounds_status')=='ACTOR_ACCESSIBLE_UNREAD_PUBLIC_NOTICE'
                       and q['world_request']['material_object_ref']=='direction']
+            elif s['stage']=='read_local':
+                rows=[q for q in p['practical_options'] if q.get('operation')=='INSPECT'
+                      and q['world_request']['material_object_ref']=='hall-song-poster']
             elif s['stage']=='move':
                 rows=[q for q in p['practical_options'] if q.get('grounds_status')==PUBLIC_DESTINATION_GROUND]
             elif s['stage']=='trial':
                 rows=[q for q in p.get('possible_end_trials',[]) if q.get('ordinary_course_basis_ref')]
                 self.assertLessEqual(len(rows),1)
                 return {'task':task,'possible_end_trial_id':rows[0]['trial_id']} if rows else {'task':task,'action':'WAIT'}
-            elif s['stage'] in ('focal','takeup'):return {'task':task,'action':'SING'}
+            elif s['stage'] in ('focal','takeup'):
+                rows=[q for q in p['practical_options'] if q.get('operation')=='SING'
+                      and q.get('project_id') is None and q.get('grounds_status')=='EXPLORATORY_OR_UNRESOLVED_PROJECT_END'
+                      and q.get('world_request')=={'operation':'SING','addressed_party_ref':None,'material_object_ref':None}]
+                self.assertEqual(len(rows),1,'No independently available local solo vocal course')
+
             else:return {'task':task,'action':'WAIT'}
             self.assertLessEqual(len(rows),1)
             return {'task':task,'practical_option_id':rows[0]['option_id']} if rows else {'task':task,'action':'WAIT'}
@@ -84,8 +92,18 @@ class CrossSettingCulturalEnd(unittest.TestCase):
             world=habitat();world['sites']['hall']['access']='public'
             world['public_notices'].append({'id':'direction','location':'home','public':True,
                 'effective_from':0,'public_terms':['destination:hall'],'public_text':'The hall is a named destination.'})
+            # An independent local cultural occasion opens a current vocal
+            # possibility only after this actor has personally read its terms.
+            # Earlier singing elsewhere is NOT portable skill or present access.
+            charter={'id':'hall-song','policy':DROP_IN_POLICY,'source_ref':'fictional hall singing',
+                'site':'hall','activity':'SING','participants':['a','b','c'],'places':2,
+                'start':12,'end':40,'public_notice_ref':'hall-song-poster'}
+            world['ordinary_occasion_charters']['hall-song']=charter
+            world['public_notices'].append({'id':'hall-song-poster','location':'hall','public':True,
+                'effective_from':0,'effective_until':11,'public_text':'Local singing from 12 to 40.',
+                'public_terms':['singing','open participation'],'ordinary_occasion_terms':occasion_terms(charter)})
             if mode=='unreceived':world['sites']['hall']['ordinary_environment']={
-                'source_ref':'dark hall','origin_clock':0,'phases':[{'ticks':200,'light':'dark','sound_path':'audible'},
+                'source_ref':'dark hall','origin_clock':0,'phases':[{'ticks':8,'light':'dark','sound_path':'audible'},
                     {'ticks':200,'light':'lit','sound_path':'audible'}]}
             r.ledger.initialize(world,[adult(x,x.upper()) for x in ('a','b','c')])
             r.background(4)
@@ -98,6 +116,12 @@ class CrossSettingCulturalEnd(unittest.TestCase):
             self.assertEqual(w()['positions']['a'],'hall')
             arrivals=personally_lived_public_destination_arrivals(w(),a(),'hall')
             self.assertEqual(len(arrivals),int(mode not in ('injected','unreceived')))
+            # The earlier cross-setting source alone never issues SING.
+            self.assertFalse(any(o['action']=='SING' for o in r.situated('a')['candidate_actions']))
+            s['stage']='WAIT';self.assertEqual(r.step('a')['attempt'],'WAIT')
+            s['stage']='read_local';self.assertEqual(r.step('a')['attempt'],'INSPECT')
+            self.assertTrue(any(n.get('public_notice_ref')=='hall-song-poster' for n in a()['notice_exposures']))
+            self.assertLess(w()['clock'],12);r.background(12-w()['clock'])
             s['stage']='focal';self.assertEqual(r.step('a')['status'],'PERFORMED')
             positive=mode in ('accept','decline')
             self.assertEqual(len(s['offers']),int(positive))
