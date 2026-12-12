@@ -25,7 +25,7 @@ from .historical_cross_setting import possible_cross_setting_concerns
 from .historical_work_care import possible_work_care_concerns
 from .reflective_regulation import offer_private_rehearsals, perform_private_rehearsal, offer_private_comparisons
 from .historical_routine_reorganization import possible_exercised_method_sources, possible_regulatory_methods
-from .historical_formation import freeze_formation_courses, possible_exercised_formation_sources, possible_changed_formed_encounters, issue_world_backed_aggregate_practice_formations, possible_coenactment_formations
+from .historical_formation import freeze_formation_courses, world_qualified_exercised_formation_sources, require_world_qualified_formation_ancestry, possible_changed_formed_encounters, issue_world_backed_aggregate_practice_formations, possible_coenactment_formations
 from .expectation_afterlife import freeze_exercised_affect_candidates, possible_exercised_affect_sources
 from .historical_productive_source import possible_product_takeups
 from .historical_productive_reciprocity import possible_reciprocal_material_meanings
@@ -1940,11 +1940,20 @@ class ConstitutiveRuntime:
             # without inventing the counterfactual evidence they did not meet.
             collective_opening=received_collective_opening(actors[aid],experience,world,summary,objective_ref)
             autonomy=received_witnessed_autonomy(actors[aid],experience,objective_ref,summary)
-            formed_courses=[q for q in pre_event_formed_courses.get(aid,[])
+            formed_refs=own_selection.get('project_ids',[own_selection.get('project_id')])
+            formed_purpose=own_selection['status']
+            formed_selection=actor_attempt.practical_selection if personally_done and actor_attempt is not None else {}
+            plural_formed=(own=='WORK' and formed_purpose=='ACTOR_POLICY_SELECTED_MULTIPLE_PROJECT_COURSES'
+                and 2<=len(formed_refs)<=8 and len(set(formed_refs))==len(formed_refs)
+                and formed_selection.get('selected_project_refs')==formed_refs
+                and formed_selection.get('world_request')=={'operation':'WORK','addressed_party_ref':None,'material_object_ref':None}
+                and formed_selection.get('option_id')==stable_id('joint_practical_option',{'actor':aid,
+                    'clock':formed_selection.get('as_of_clock'),'action':'WORK','projects':sorted(formed_refs)}))
+            formed_courses=[({**q,'selected_project_refs':copy(formed_refs),'joint_option_ref':formed_selection['option_id']}
+                if plural_formed else q) for q in pre_event_formed_courses.get(aid,[])
                 if personally_done and personally_done.get('status')=='PERFORMED'
-                and own_selection['status']=='ACTOR_POLICY_SELECTED_PROJECT_COURSE'
-                and q['operation']==own and q['project_ref'] in own_selection.get('project_ids',
-                    [own_selection.get('project_id')])]
+                and (formed_purpose=='ACTOR_POLICY_SELECTED_PROJECT_COURSE' or plural_formed)
+                and q['operation']==own and q['project_ref'] in formed_refs]
             affect_sources=freeze_exercised_affect_candidates(experience.get('own_practical_selection') or {}) if personally_done and personally_done.get('status')=='PERFORMED' else []
             cultural_use=freeze_exercised_cultural_inquiry(actors[aid],experience)
             from .reflective_regulation import received_event_source
@@ -2271,7 +2280,7 @@ class ConstitutiveRuntime:
                 **({'historically_possible_aggregate_practice_formations':aggregate_sources}
                     if (aggregate_sources:=issue_world_backed_aggregate_practice_formations(world,actors[aid],experience,objective_ref)) else {}),
                 **({'historically_exercised_formation_sources':formation_sources}
-                    if (formation_sources:=possible_exercised_formation_sources(actors[aid],experience,objective_ref)) else {}),
+                    if (formation_sources:=world_qualified_exercised_formation_sources(world,actors[aid],experience,objective_ref)) else {}),
                 **({'historically_exercised_regulatory_method_sources':method_sources}
                     if (method_sources:=possible_exercised_method_sources(actors[aid],experience,objective_ref)) else {}),
                 **({'historically_qualified_symbolic_means_sources':symbolic_sources}
@@ -2447,6 +2456,7 @@ class ConstitutiveRuntime:
             developmental_candidates=copy(proposal['candidates'])
             require_regulation_admission_sources(world,actors[aid],developmental_candidates)
             require_vocal_livelihood_ancestry(world,actors[aid],developmental_candidates)
+            require_world_qualified_formation_ancestry(world,actors[aid],developmental_candidates)
             issued_trial=None
             if personally_done and actor_attempt is not None:
                 issued_trial=actor_attempt.practical_selection.get('possible_end_trial')

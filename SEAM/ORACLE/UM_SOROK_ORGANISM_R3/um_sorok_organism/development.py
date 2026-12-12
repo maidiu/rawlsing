@@ -419,6 +419,14 @@ def _admit_in_place(actor,experience,event_ref,candidates,*,issued_relation_revi
                     old['reconstitutive_revision']=qualify_reconstitutive_relation_revision(
                         actor,link,experience,event_ref,c,issued_relation_revisions)
                 except InvalidHistoricalFormation as exc:raise InvalidDevelopment(str(exc)) from exc
+                revision=old['reconstitutive_revision']
+                if 'shared_origin_contexts' in revision['basis']:
+                    site=experience['location']
+                    link.setdefault('contextual_revaluations',[]).append({**revision,
+                        'event_ref':event_ref,'experience_ref':experience['ref'],'location':site,
+                        'previous_relation':revision['basis']['previous_relation'],'admission_ordinal':idx,'grade':GRADE})
+                    report.append({'kind':op,'relation':ident,'status':'ADMITTED_CONTEXTUAL_RECONSTITUTIVE_RELATION_REVISION'})
+                    continue
             elif 'reconstitution_basis_ref' in c:
                 raise InvalidDevelopment('RECONSTITUTIVE_RELATION_REVISION_FOREIGN_EDGE')
             if 'lived_institutional_difference' in c:

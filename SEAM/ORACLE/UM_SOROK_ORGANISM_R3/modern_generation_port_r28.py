@@ -1863,7 +1863,8 @@ def rich_meaning_check(kind,v):
                 v["orientation"] in ("SUSTAIN","WITHHOLD","UNRESOLVED") and
                 text(v["personal_meaning"],1000),"GEN_RECIPROCAL_MATERIAL_MEANING")
     elif kind=="REGULATORY_METHOD":
-        require(exact_keys(v,("future_operation","recruitment_polarity","method_meaning")) and
+        require(exact_keys(v,("future_operation","recruitment_polarity","method_meaning"),("prior_method_disposition",)) and
+                ("prior_method_disposition" not in v or v["prior_method_disposition"] in ("RETAIN","SUPERSEDE")) and
                 text(v["future_operation"],80) and v["recruitment_polarity"] in ("APPROACH","WITHHOLD") and
                 text(v["method_meaning"],512),"GEN_REGULATORY_METHOD_MEANING")
     elif kind=="RECURRENT_ROUTINE":
@@ -2022,6 +2023,7 @@ def rich_candidate(kind,q,v,packet=None):
                 "reciprocal_material_basis_ref":q["basis_ref"],**v}
     if kind=="REGULATORY_METHOD":
         if v["future_operation"] not in q["possible_operations"]:return None
+        if "prior_method_disposition" in v and not q.get("prior_method_ref"):return None
         return {"kind":"ACQUIRE_REFLECTIVE_REGULATION","routine_reorganization_basis_ref":q["basis_ref"],
                 "historical_source_ref":q["historical_source_ref"],"perceived_cue_ref":q["perceived_cue_ref"],**v}
     if kind=="RECURRENT_ROUTINE":

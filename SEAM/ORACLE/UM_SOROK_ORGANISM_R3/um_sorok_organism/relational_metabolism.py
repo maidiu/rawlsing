@@ -910,8 +910,12 @@ def qualified_relation_links(actor):
             claimed=rev.get('basis',{}).get('previous_contextual_revaluation_event_ref')
             if claimed is not None and (not predecessor or claimed!=predecessor['event_ref']):continue
             if (predecessor is not None and event_order[predecessor['event_ref']]>=rank):continue
-            if (rev.get('previous_relation')==previous
-                    and care_authority_revision_standing(actor,link,rev)):
+            if 'shared_origin_contexts' in rev.get('basis',{}):
+                from .historical_formation import shared_reconstitutive_revision_standing
+                stands=shared_reconstitutive_revision_standing(actor,link,rev,previous,predecessor,event_order)
+            else:
+                stands=care_authority_revision_standing(actor,link,rev)
+            if rev.get('previous_relation')==previous and stands:
                 accepted.append(copy(rev));by_site[site]=rev
         row['contextual_revaluations']=accepted
         result.append(row)
