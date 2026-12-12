@@ -300,10 +300,11 @@ jobs:
           path: bundle/
           if-no-files-found: error
           retention-days: 7
-  r45-receiving-routes:
+
+  r46-native-candidate:
     if: github.event.pull_request.number == 1452 && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     permissions:
       contents: read
       actions: read
@@ -329,8 +330,15 @@ jobs:
           run-id: 48422989537
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: r45
-      - name: Read current native residuals and fresh-build inputs
+      - name: Build and cold-verify conserving R46 native candidate
         run: |
           set -euo pipefail
           P=SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1
-          python3 -B "apparatus/$P/NEIGHBOR-MINE/query_r45_receiving_routes.py" r45 "bootstrap/$P/FLEET_EVERGREENS/RUH_ROADMAP.json"
+          python3 -B "apparatus/$P/NEIGHBOR-MINE/apply_nahag_r46.py" r45 "bootstrap/$P/FLEET_EVERGREENS/RUH_ROADMAP.json" output "apparatus/$P/NEIGHBOR-MINE"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: neighbor-mine-r46-native-candidate
+          path: output/
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 30
