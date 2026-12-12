@@ -689,6 +689,33 @@ def _qualified_debts(world,regime,clock):
     return out,processed_sources
 
 
+def actual_own_service_repayment(world,who,site,settlement_ref):
+    """One actor's actual disbursement from a previously earned service debt.
+    
+    Read the incumbent repayment history, not a promise or an employer's
+    total revenue. Neither current unspent cash nor knowledge follows.
+    """
+    from decimal import Decimal
+    regime=_regime(world,site)
+    if regime is None or not service_program_records(regime):return None
+    debts,_=_qualified_debts(world,regime,world["clock"])
+    rows=[q for q in world.get("wage_arrears_settlements",[])
+          if q.get("regime_ref")==regime["id"] and q.get("id")==settlement_ref]
+    if not rows:return None
+    if len(rows)!=1:raise ValueError("R19_OWN_SERVICE_REPAYMENT_AMBIGUOUS")
+    row=rows[0]
+    payments=[copy(p) for p in row["payments"] if p["worker"]==who
+              and "material_claim_index" in debts[p["liability_ref"]]["debt"]]
+    if not payments:return None
+    basis={"actor_ref":who,"regime_ref":regime["id"],"employment_site":site,
+           "settlement_ref":row["id"],"settlement_digest":digest(row),
+           "clock":row["clock"],"sale_source_ref":row["sale_source_ref"],
+           "actual_own_paid":float(sum((Decimal(str(p["paid"])) for p in payments),Decimal(0))),
+           "own_payments":payments,"not_current_unspent_cash_or_earmark_or_actor_knowledge":True,
+           "grade":GRADE}
+    return {**basis,"id":stable_id("actual_own_service_repayment",basis)}
+
+
 def _service_contract_condition_at(world,regime,who,as_of):
     """A contract condition, not present bodily capacity, offered work or motive."""
     accepts=[e for e in world["public_history"] if e.get("actor")==who

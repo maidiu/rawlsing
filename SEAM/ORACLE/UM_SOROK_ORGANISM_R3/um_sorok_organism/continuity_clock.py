@@ -742,6 +742,8 @@ CONTEXT_FIELDS={
     'ACTOR_FEASIBLE_MARKING':{'kind','actor_ref','object_ref','form'},
     'ACTOR_DEPARTABLE_TO_FREE_DROP_IN':{'kind','actor_ref','destination_ref','program_ref','activity'},
     'RECENT_CARE_MEDIATED_DROP_IN':{'kind','actor_ref','program_ref','window_ref','crossing_ref','max_age','max_crossing_gap'},
+    'ACTOR_FEASIBLE_HOUSEHOLD_CASH':{'kind','actor_ref','household_ref'},
+    'RECENT_OWN_SERVICE_REPAYMENT':{'kind','actor_ref','employment_site','settlement_ref','max_age','minimum'},
 }
 
 
@@ -803,6 +805,11 @@ def qualify_notice_context_requirements(rows):
                     or not 0<=q['max_age']<=3650 or type(q['minimum']) not in (int,float)
                     or not math.isfinite(q['minimum']) or not 0<q['minimum']<=1000000):
                 raise ValueError('CONTINGENT_CONTEXT_INVALID_SETTLED_COURSE')
+        if kind=='RECENT_OWN_SERVICE_REPAYMENT' and (
+                type(q['max_age']) is not int or not 0<=q['max_age']<=3650
+                or type(q['minimum']) not in (int,float) or not math.isfinite(q['minimum'])
+                or not 0<q['minimum']<=1000000):
+            raise ValueError('CONTINGENT_CONTEXT_INVALID_SERVICE_REPAYMENT')
         if kind=='RECENT_CARE_MEDIATED_DROP_IN' and (
                 type(q['max_age']) is not int or not 0<=q['max_age']<=32
                 or type(q['max_crossing_gap']) is not int or not 1<=q['max_crossing_gap']<=32):
@@ -988,6 +995,15 @@ def resolve_notice_context(world,actors,location,requirements):
         elif kind=='DISTINCT_FEASIBLE_DROP_IN_OPENINGS':
             from .ordinary_occasions import feasible_distinct_drop_in_openings
             basis=feasible_distinct_drop_in_openings(world,actors,location,q['actor_refs'],q['program_ref'],q['activity'])
+        elif kind=='ACTOR_FEASIBLE_HOUSEHOLD_CASH':
+            from .household_reproduction import feasible_household_cash_contribution
+            basis=feasible_household_cash_contribution(world,actors,location,q['actor_ref'],q['household_ref'])
+        elif kind=='RECENT_OWN_SERVICE_REPAYMENT':
+            from .labor_dependency import actual_own_service_repayment
+            if q['actor_ref'] in actors and world['positions'].get(q['actor_ref'])==location:
+                row=actual_own_service_repayment(world,q['actor_ref'],q['employment_site'],q['settlement_ref'])
+                if (row is not None and 0<=now-row['clock']<=q['max_age']
+                        and row['actual_own_paid']>=q['minimum']):basis=row
         elif kind=='RECENT_CARE_MEDIATED_DROP_IN':
             from .ordinary_occasions import actual_care_mediated_drop_in
             if q['actor_ref'] in actors:

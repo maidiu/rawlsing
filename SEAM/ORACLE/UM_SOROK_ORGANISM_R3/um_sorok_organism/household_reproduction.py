@@ -156,6 +156,46 @@ def settle_household_boundary(world):
     world['accounts'].update(after);world.setdefault('household_support_history',[]).extend(result)
     return result
 
+def _cash_contribution_opening(world,c,actor,location):
+    """Same material opening used for qualification and actual debit."""
+    from .world import _exact_material_delta
+    if location!=c['site'] or actor not in c['contributors']:return None
+    amount=_quantity(c['cash_unit'],'HOUSEHOLD_CASH_UNIT')
+    owned=_quantity(world['accounts'].get(actor,0),'HOUSEHOLD_CONTRIBUTOR_CASH')
+    purse=_quantity(world['accounts'][c['purse']],'HOUSEHOLD_PURSE')
+    if owned<amount:return None
+    return {'cash_paid':float(amount),'personal_opening_cash':float(owned),
+        'purse_opening_cash':float(purse),
+        'personal_after_cash':_exact_material_delta(float(owned),-amount,'HOUSEHOLD_CASH_DEBIT'),
+        'purse_after_cash':_exact_material_delta(float(purse),amount,'HOUSEHOLD_CASH_CREDIT')}
+
+
+def feasible_household_cash_contribution(world,actors,location,actor_ref,household_ref):
+    """An objective opening, not an undertaking, obligation, or selection.
+    
+    Money is fungible: no particular wage or payment is attributed to the
+    subsequent household debit. This analyst read never enters the public cue.
+    """
+    from .organism import eligible
+    from .material_conjunction import evaluate_material_conjunction
+    cs,_,_,_,_=_history(world);c=cs.get(household_ref);a=actors.get(actor_ref)
+    if (c is None or a is None or a.get('id')!=actor_ref or a.get('role')!='adult'
+            or a.get('location')!=location or world['positions'].get(actor_ref)!=location
+            or not eligible(a['body'],'CONTRIBUTE_HOUSEHOLD_CASH')[0]):return None
+    gate=evaluate_material_conjunction(world,actor_ref,location,'CONTRIBUTE_HOUSEHOLD_CASH',
+                                       object_ref=household_ref,recipient_ref=None)
+    if gate['decision'] in ('BLOCKED','UNRESOLVED'):return None
+    opening=_cash_contribution_opening(world,c,actor_ref,location)
+    if opening is None:return None
+    row={'actor_ref':actor_ref,'household_ref':household_ref,'site':location,
+        'opening_clock':world['clock'],'charter_digest':digest(c),
+        'material_opening_analyst_only':opening,'structural_gate_decision':gate['decision'],
+        'structural_gate_readset':copy(gate['readset']),
+        'not_earmarked_income_or_personal_knowledge_or_intention':True,
+        'not_allocated_or_performed':True,'grade':GRADE}
+    return {**row,'id':stable_id('feasible_household_cash_contribution',row)}
+
+
 def settle_household_action(world,actors,attempt,location):
     """All six operations require the acting party's actual authored attempt."""
     cs,ps,ws,ds,cargo=_history(world);a=attempt.actor;kind=attempt.action;c=cs.get(attempt.object_ref) if type(attempt.object_ref) is str else None
@@ -171,10 +211,10 @@ def settle_household_action(world,actors,attempt,location):
         fields.update(first_due=clock+c['standing_interval'],last_due=clock+c['standing_interval']*c['standing_count'],not_current_payment=True)
     elif kind=='CONTRIBUTE_HOUSEHOLD_CASH':
         if location!=c['site'] or a not in c['contributors']:return blocked('HOUSEHOLD_CONTRIBUTION_UNAVAILABLE')
-        amount=_quantity(c['cash_unit'],'HOUSEHOLD_CASH_UNIT');owned=_quantity(world['accounts'].get(a,0),'HOUSEHOLD_CONTRIBUTOR_CASH')
-        if owned<amount:return blocked('HOUSEHOLD_INSUFFICIENT_PERSONAL_CASH')
-        after={a:_exact_material_delta(float(owned),-amount,'HOUSEHOLD_CASH_DEBIT'),c['purse']:_exact_material_delta(world['accounts'][c['purse']],amount,'HOUSEHOLD_CASH_CREDIT')}
-        world['accounts'].update(after);fields['cash_paid']=float(amount)
+        opening=_cash_contribution_opening(world,c,a,location)
+        if opening is None:return blocked('HOUSEHOLD_INSUFFICIENT_PERSONAL_CASH')
+        world['accounts'].update({a:opening['personal_after_cash'],c['purse']:opening['purse_after_cash']})
+        fields['cash_paid']=opening['cash_paid']
     elif kind=='CONTRIBUTE_HOUSEHOLD_FOOD':
         if location!=c['site'] or a not in c['contributors']:return blocked('HOUSEHOLD_CONTRIBUTION_UNAVAILABLE')
         held=_quantity(world.get('holdings',{}).get(a,{}).get('food',0),'HOUSEHOLD_PERSONAL_FOOD')
