@@ -53,7 +53,7 @@ class ReciprocalValuationReceiving(unittest.TestCase):
             snapshot=Path(d)/"actor.json"
             rows=self.court("mineb_deep_court.py",1,RECURSION,RECURSION_SHA,FIXTURE,snapshot)
             self.assertTrue(rows[0]["first_exercise_cut_restore"])
-            self.assertEqual(len(rows[0]["history"]),6)
+            self.assertEqual([x["count"] for x in rows[0]["history"]],[3,4,5,6])
             actor=json.loads(snapshot.read_text())
             from um_sorok_organism.types import digest
             self.assertEqual(digest(actor),rows[0]["state_digest"])

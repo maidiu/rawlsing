@@ -136,7 +136,7 @@ class AlternativeMarketCourse(unittest.TestCase):
             r.ledger.initialize(w,people)
             for who,op,obj in [('father','WORK',None),('father','MOVE','home'),
                                ('father','CONTRIBUTE_HOUSEHOLD_CASH','household'),
-                               ('mother',BUY,'household'),('mother','MOVE','home')]:
+                               ('mother','MOVE','workshop'),('mother',BUY,'household'),('mother','MOVE','home')]:
                 performed(who,op,obj)
             state['choose']='OWN_LIVED_HOUSEHOLD_PURCHASE_CONTINUATION'
             self.assertEqual(r.step('mother')['attempt'],DELIVER)

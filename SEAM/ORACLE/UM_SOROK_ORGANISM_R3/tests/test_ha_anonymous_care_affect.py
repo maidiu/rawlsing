@@ -54,7 +54,7 @@ class AnonymousCareAffect(unittest.TestCase):
                     # Light returns before the separate orientation.
                     w['sites']['home']['ordinary_environment']={'source_ref':'care illumination','origin_clock':0,
                          'phases':[{'ticks':12 if mode=='visible' else 2,'light':'lit' if mode=='visible' else 'dark','sound_path':'audible'},
-                                   {'ticks':12,'light':'lit','sound_path':'audible'}]}
+                                   {'ticks':12,'light':'dark' if mode=='visible' else 'lit','sound_path':'audible'}]}
                     if mode.startswith('touch'):
                         w['sites']['home']['direct_care_contact']={'policy':POLICY,
                              'source_ref':'ordinary contact','quality':'warm','threshold':.05}

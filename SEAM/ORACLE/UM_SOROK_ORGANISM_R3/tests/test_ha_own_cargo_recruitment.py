@@ -76,7 +76,7 @@ class OwnCargoRecruitment(unittest.TestCase):
                 self.assertFalse(recruited(projection()[1]))
                 for who,op,obj in [('father','WORK',None),('father','MOVE','home'),
                     ('father','CONTRIBUTE_HOUSEHOLD_CASH','household'),
-                    ('mother','BUY_HOUSEHOLD_FOOD','household')]:
+                    ('mother','MOVE','workshop'),('mother','BUY_HOUSEHOLD_FOOD','household')]:
                     self.assertEqual(step(who,op,obj)['status'],'PERFORMED')
                 self.assertFalse(recruited(projection()[1]))
                 self.assertEqual(step('mother','MOVE','home')['status'],'PERFORMED')

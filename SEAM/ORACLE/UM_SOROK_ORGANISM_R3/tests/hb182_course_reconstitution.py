@@ -31,7 +31,7 @@ rep("                if p['actor']['id']!='a':return {'task':task,'action':'WAIT
                     return {'task':task,'practical_option_id':(accepted or ordinary)[0]['option_id']}""")
 rep("                if p['actor']['id']!='a':return {'task':task,'candidates':[]}","""                if p['actor']['id']!='a':return {'task':task,'candidates':[]}
                 if stage['inspect_notice']:
-                    qs=p.get('historically_possible_course_affect_revisions',[]);reconstitution_offers.extend(deepcopy(qs));reconstitution_candidates.append(deepcopy(p))
+                    all_qs=p.get('historically_possible_course_affect_revisions',[]);qs=[q for q in all_qs if not q.get('related_exercised_affect_use')];reconstitution_offers.extend(deepcopy(qs));reconstitution_candidates.append(deepcopy(p))
                     self.assertEqual(len(qs),2 if pressure=='sanction' and mode=='affect' else 0)
                     if qs and reconstitution in ('accept','forged','other','repeat','missingissuer'):
                         target='UNPAID_SINGING' if reconstitution=='other' else 'REMUNERATED_SINGING'
@@ -41,7 +41,7 @@ rep("                if p['actor']['id']!='a':return {'task':task,'candidates':[
                         c={'kind':'REVISE_ACTIVITY_AFFECT','basis':q,'affect_name':'changed practical valuation','personal_sense':'A received institutional statement can make the earlier two meanings stand differently in relation to one another','course_orientation':'WITHHOLD' if reconstitution=='other' or stage.get('second_inspection') else 'APPROACH'}
                         if reconstitution=='forged':return {'task':task,'candidates':[c]}
                         from um_sorok_organism.inference_handoffs import expand_development_decisions
-                        field='historically_possible_course_affect_revisions';idx=qs.index(q);v={k:c[k] for k in ('affect_name','personal_sense','course_orientation')}
+                        field='historically_possible_course_affect_revisions';idx=all_qs.index(q);v={k:c[k] for k in ('affect_name','personal_sense','course_orientation')}
                         def lower(packet,augment):return expand_development_decisions(packet,{'task':'development','decisions':[{'offer':field,'index':idx,'construct':'COURSE_AFFECT_REVISION','augment':augment}]})['candidates']
                         self.assertEqual(lower(p,v),[c])
                         with self.assertRaises(ValueError):lower(p,{**v,'target_affect_ref':'invented'})

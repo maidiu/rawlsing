@@ -87,7 +87,7 @@ class ExercisedHouseholdMotif(unittest.TestCase):
                 if a['id']=='mother':a['projects']=[]
             r.ledger.initialize(w,people)
             for who,op,obj in [('father','WORK',None),('father','MOVE','home'),('father','CONTRIBUTE_HOUSEHOLD_CASH','household'),
-                               ('mother','BUY_HOUSEHOLD_FOOD','household'),('mother','MOVE','home')]:step(who,op,obj)
+                               ('mother','MOVE','workshop'),('mother','BUY_HOUSEHOLD_FOOD','household'),('mother','MOVE','home')]:step(who,op,obj)
             state['stage']='rest_origin';self.assertEqual(r.step('mother')['attempt'],'REST')
             self.assertIn('ordinary-rest',actor()['forms'])
             state['stage']='deliver';self.assertEqual(r.step('mother')['attempt'],'DELIVER_HOUSEHOLD_FOOD')
