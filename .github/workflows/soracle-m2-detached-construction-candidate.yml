@@ -17,28 +17,32 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 36133792a368667c71b67ae9129c45033999df26
-          fetch-depth: 2
+          ref: 1ab344e3654ab538382f670cd9aa588c95226452
+          fetch-depth: 4
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - name: exact inter-pool production and circulation candidate
         run: |
-          test "$(git rev-parse HEAD)" = 36133792a368667c71b67ae9129c45033999df26
-          test "$(git rev-parse HEAD^)" = e4abaa95e9cb6396d8a3c5601ee8bac05e400750
-          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/material_provisioning.py)" = 910b04739984e1c5f83b7f72afe7d8884c88cd2d
+          test "$(git rev-parse HEAD)" = 1ab344e3654ab538382f670cd9aa588c95226452
+          test "$(git rev-parse HEAD^)" = ace570f3725e17df557746e1631917b585d918e2
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/material_provisioning.py)" = 4ba91ab3f3beffaaae37702f625fcf47365bde2f
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h363_polycentric_stock.py)" = d14ca8ce46867bd15169efa7d2f27b722c9850d4
-          test "$(git rev-parse HEAD^2)" = 5d7f9061f7c75b3473a5ee32058f3e13525da853
-          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/continuity_clock.py)" = f1c8210ff93c3925fb746b90b1e015b283eb9eab
+          test "$(git rev-parse HEAD^^)" = 58bb1446ca4af92ce8abf7d1b886456a96cca47b
+          test "$(git rev-parse HEAD^^^)" = 36133792a368667c71b67ae9129c45033999df26
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/continuity_clock.py)" = 57da414e6b35aada2eb8948eae41d9b511b6addb
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h368_interpool_reproduction.py)" = 04911b9b930ec6544fa01d11f4c8f69fa047e22f
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py)" = 55686e958dd0604ad3fbb2ff7a05c30c0b6b5a1b
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h374_interpool_course.py)" = 231a3f9beee229c6e1d5ccd449844bf58d30fe4a
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h378_stock_interruption.py)" = bf6027234be28946367a9543d7da1380be3317ba
       - name: material boundary and inherited supply regression in both modes
         working-directory: SEAM/ORACLE/UM_SOROK_ORGANISM_R3
         env:
           PYTHONPATH: ".:tests"
         run: |
           set +e
-          tests=(tests.test_h368_interpool_reproduction tests.test_h363_polycentric_stock tests.test_h285_controllerless_stock tests.test_h38_m2_institutional_supply tests.test_h329_stock_circulation tests.test_h325_stock_household tests.test_h351_stock_reopening tests.test_h356_stock_input_meaning tests.test_h336_stock_inquiry tests.test_h137_originary_world tests.test_convergence_prospective_stock_means)
+          tests=(tests.test_h374_interpool_course tests.test_h378_stock_interruption tests.test_inference_lab_surface_r23 tests.test_h368_interpool_reproduction tests.test_h363_polycentric_stock tests.test_h285_controllerless_stock tests.test_h38_m2_institutional_supply tests.test_h329_stock_circulation tests.test_h325_stock_household tests.test_h351_stock_reopening tests.test_h356_stock_input_meaning tests.test_h336_stock_inquiry tests.test_h137_originary_world tests.test_convergence_prospective_stock_means)
           python -m unittest -v "${tests[@]}"
           normal=$?
           python -O -m unittest -v "${tests[@]}"
