@@ -933,6 +933,7 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
     from .ordinary_occasions import OPERATIONS as OCCASION_OPERATIONS,bound_activity,settle_action as settle_occasion
     bodily_support_receipt=None
     recovery_production_settled=False
+    controllerless_stock_group_ref=None
     dependent_care_receipt=None
     if partner_attempt:
         ok,why=eligible(actors[partner_attempt.actor]['body'],partner_attempt.action)
@@ -1135,7 +1136,11 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
         site=_site(world,aid);controller,unqualified=_effective_material_controller(world,loc,site)
         stock=_nonnegative_transfer_amount(site.get('stock',0),'INVALID_SITE_STOCK')
         production_model=material_conversion_contract(world,loc)
-        if unqualified:
+        from .material_provisioning import controllerless_stock_contract,settle_controllerless_detailed_stock
+        stock_contract=controllerless_stock_contract(world,loc)
+        if stock_contract is not None and (controller is not None or unqualified or production_model is not None):
+            status='BLOCKED';output='CONTROLLERLESS_STOCK_CONTROL_CONFLICT'
+        elif unqualified:
             # Neither a missing issuer nor a mismatched owner converts an
             # institutionally controlled worksite into unowned production.
             status='BLOCKED';output='MATERIAL_CONTROLLER_UNQUALIFIED'
@@ -1188,11 +1193,11 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
                     else 'PERFORMED_WORK_WITHOUT_AVAILABLE_PRODUCTION_INPUT')
         else:
             # No controller exists: this is not a wage relationship.
-            from .material_provisioning import controllerless_stock_contract,settle_controllerless_detailed_stock
-            if controllerless_stock_contract(world,loc) is not None:
+            if stock_contract is not None:
                 row=settle_controllerless_detailed_stock(world,aid,loc)
                 if row is None:status='BLOCKED';output='CONTROLLERLESS_STOCK_INPUT_OR_ACCESS_UNAVAILABLE'
-                else:output='MATERIAL_STOCK_PRODUCED'
+                else:
+                    output='MATERIAL_STOCK_PRODUCED';controllerless_stock_group_ref=row['id']
             else:
                 site['stock']=_exact_material_delta(stock,2,'INVALID_SITE_STOCK_DELTA')
                 output='MATERIAL_STOCK_PRODUCED'
@@ -1655,6 +1660,8 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
                         inspected_material_object['id']
                         if inspected_material_object else None),
                    'co_present_not_verified_witnessing':True}
+    if controllerless_stock_group_ref is not None:
+        event_summary['controllerless_stock_group_ref']=controllerless_stock_group_ref
     if oriented_ambient is not None and status=='PERFORMED':
         event_summary['ambient_feature_ref']=oriented_ambient['ambient_feature_ref']
         if 'ordinary_surface_object_ref' in oriented_ambient:
@@ -1735,6 +1742,10 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
     public_event={k:v for k,v in event_summary.items() if k not in ('selected_self_meal_receipt','material_purchase_basis','ensemble_contributions','coactor_material_effect','obligation_opportunity_ref','practice_opening_record_ref','ordinary_mobility_ref','household_support_ref','dependent_care_receipt_ref')}
     public_event['outcome']=perceptible_outcome
     world['public_history'].append(public_event)
+    if controllerless_stock_group_ref is not None:
+        from .material_provisioning import actual_controllerless_stock_beat
+        if actual_controllerless_stock_beat(world,aid,world['clock']) is None:
+            raise ValueError('STOCK_DETAILED_EVENT_SETTLEMENT_DIVERGENCE')
     if care_labor_receipt is not None:
         from .dependent_care import history as validate_dependent_care
         validate_dependent_care(world)

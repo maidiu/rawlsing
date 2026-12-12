@@ -15,7 +15,7 @@ SEAL_ID='originary_material_setting'
 REQUIRED={'policy','source_ref','sites','adult_locations'}
 OPTIONAL={'ordinary_route_network','ordinary_objects','public_notices','ordinary_occasions',
           'dependent_care_programs','institutions','institutional_lifecycle_charters',
-          'opening_holdings','opening_accounts'}
+          'opening_holdings','opening_accounts','institutional_supply_contracts'}
 SITE_FIELDS={'food','stock','access','admitted','shared_household_food','mutual_aid_food',
              'provisioning_rule','food_price','ordinary_environment','ordinary_surfaces',
              'ordinary_surface_limits','ordinary_surface_orientation','ordinary_lived_course',
@@ -101,6 +101,12 @@ def prepare_originary_world(world_id,spec,adult_ids):
     institutions=spec.get('institutions',{})
     if not _mapping(institutions,32):raise ValueError('ORIGINARY_INSTITUTIONS_UNQUALIFIED')
     for ident,row in institutions.items():_institution(world,ident,row,adult_ids)
+    from .material_provisioning import controllerless_stock_contract
+    from .world import _effective_material_controller
+    for loc in world['sites']:
+        if controllerless_stock_contract(world,loc) is not None:
+            controller,error=_effective_material_controller(world,loc,world['sites'][loc])
+            if error or controller is not None:raise ValueError('ORIGINARY_STOCK_CONTROL_CONFLICT')
     positions=spec['adult_locations']
     for aid,site in positions.items():
         if (not _text(site) or site not in world['sites']
@@ -168,6 +174,10 @@ def prepare_originary_world(world_id,spec,adult_ids):
         from .institutional_lifecycle import charters
         if not _mapping(spec['institutional_lifecycle_charters'],48):raise ValueError('ORIGINARY_LIFECYCLE_UNQUALIFIED')
         world['institutional_lifecycle_charters']=copy(spec['institutional_lifecycle_charters']);charters(world)
+    if 'institutional_supply_contracts' in spec:
+        from .material_provisioning import institutional_supply_contracts
+        world['institutional_supply_contracts']=copy(spec['institutional_supply_contracts'])
+        institutional_supply_contracts(world)
     # This is a source locator for the objective beginning, not the current
     # state after use, expenditure, change or actual institutional history.
     world['positions']={}
@@ -199,7 +209,7 @@ def originary_adult_context(world,spec,actor_id):
     # structural-history fields may have been added to the same opening.
     expected=prepare_originary_world(world['id'],spec,list(spec['adult_locations']))
     for k in ('sites','institutions','accounts','holdings','material_objects','public_notices',
-              'ordinary_route_network','ordinary_occasion_charters','dependent_care_programs','institutional_lifecycle_charters'):
+              'ordinary_route_network','ordinary_occasion_charters','dependent_care_programs','institutional_lifecycle_charters','institutional_supply_contracts'):
         actual=world.get(k);initial=expected.get(k)
         if k=='sites':
             if set(actual)!=set(initial):raise ValueError('ORIGINARY_CONTEXT_SETTING_DIVERGENCE')
@@ -214,7 +224,7 @@ def originary_adult_context(world,spec,actor_id):
     # not from direct keys to other persons' hidden histories.
     row=spec['sites'].get(loc)
     own_material={k:copy(site[k]) for k in ('food','stock','access','food_price','shared_household_food',
-                    'mutual_aid_food','ordinary_environment') if k in site}
+                    'mutual_aid_food','ordinary_environment','controllerless_stock_production','stock_production_input') if k in site}
     work=[{'institution_ref':k,'wage':v.get('wage'),'claims_output':v.get('claims_output')}
         for k,v in world['institutions'].items() if v.get('controls')==loc]
     routes=[{'route_ref':e['id'],'destination':e['destination'],'last_clock':e['last_clock']}

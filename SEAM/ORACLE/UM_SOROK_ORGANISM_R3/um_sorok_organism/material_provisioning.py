@@ -1423,3 +1423,211 @@ def actual_controllerless_stock_period(world,period_ref,source_ref):
         if 'requested_stock_units' in row and Decimal(str(row['requested_stock_units']))!=Decimal(q['requested_units']):return None
         return copy(row)
     except (KeyError,TypeError,ValueError,ArithmeticError):return None
+
+
+def actual_controllerless_stock_beat(world,actor,end_clock):
+    """Read actual detailed production, not mere WORK or a guessed quantity.
+
+    New events bind the exact group. Older detailed groups are conservable
+    by unique actor/clock and primary visual occurrence site, without
+    manufacturing an event reference in the old history.
+    """
+    from .types import digest
+    try:
+        if type(end_clock) is not int or not 1<=end_clock<=world['clock']:return None
+        events=[e for e in world.get('public_history',[]) if e.get('actor')==actor
+                and e.get('clock')==end_clock and e.get('action')=='WORK'
+                and e.get('status')=='PERFORMED' and e.get('outcome')=='MATERIAL_STOCK_PRODUCED']
+        groups=[g for g in world.get('controllerless_stock_history',[]) if g.get('mode')=='DETAILED_ACT'
+                and g.get('end_clock')==end_clock and any(q.get('actor')==actor for q in g.get('claims',[]))]
+        if len(events)!=1 or len(groups)!=1:return None
+        e,=events;g,=groups
+        if ('controllerless_stock_group_ref' in e and e['controllerless_stock_group_ref']!=g['id']):return None
+        if 'controllerless_stock_group_ref' not in e:
+            cues=[q for q in world.get('cues',[]) if q.get('id')==e.get('primary_occurrence_cue_ref')
+                  and q.get('clock')==end_clock and q.get('source_actor')==actor and q.get('location')==g['site']]
+            if len(cues)!=1:return None
+        if (g['id']!=stable_id('controllerless_stock_group',{k:v for k,v in g.items() if k!='id'})
+                or g['grade']!=GRADE or g['start_clock']!=end_clock-1
+                or g['contract_digest']!=digest(g['contract'])
+                or g['no_wage_or_actor_title_or_daily_chronology'] is not True
+                or len(g['claims'])!=1):return None
+        c=g['contract'];q,=g['claims'];loc=g['site']
+        if loc not in world['sites']:return None
+        staged={**world,'sites':{**world['sites'],loc:{**world['sites'][loc],
+                'controllerless_stock_production':c,'stock_production_input':g['opening_input'],'stock':g['opening_stock']}}}
+        controllerless_stock_contract(staged,loc)
+        claim={'id':stable_id('controllerless_stock_detailed',{'world':world['id'],'actor':actor,'site':loc,'clock':end_clock-1}),
+               'actor':actor,'requested_units':str(_quantity(c['stock_units_per_detailed_act'],'DETAILED_STOCK_RATE',positive=True))}
+        if _stock_group(staged,loc,c,[claim],end_clock-1,end_clock,'DETAILED_ACT')!=g:return None
+        if q['stock_units_produced']<=0:return None
+        return copy(g)
+    except (KeyError,TypeError,ValueError,AttributeError,ArithmeticError):return None
+
+
+def _controllerless_group_at_boundary(world,location,clock):
+    """A conservatively bounded actual group, not an inferred inventory lot.
+
+    The immediate boundary is the supported scope. Earlier production may
+    still matter, but intervening untracked mutations preclude this claim.
+    """
+    groups=[q for q in world.get('controllerless_stock_history',[])
+            if q.get('site')==location and q.get('end_clock')==clock]
+    if len(groups)!=1:return None
+    g,=groups
+    if g.get('mode')=='DETAILED_ACT':
+        if len(g.get('claims',[]))!=1:return None
+        return g if actual_controllerless_stock_beat(world,g['claims'][0]['actor'],clock)==g else None
+    if g.get('mode')!='AGGREGATE_PERIOD':return None
+    periods=[p for p in world.get('historical_periods',[]) if (p.get('start'),p.get('end'))==(g.get('start_clock'),clock)]
+    if len(periods)!=1:return None
+    p,=periods
+    rows=[q for q in world.get('controllerless_stock_periods',[]) if q.get('group_ref')==g.get('id')]
+    if not rows or len(rows)!=len(g.get('claims',[])):return None
+    if any(actual_controllerless_stock_period(world,p['id'],q['source_ref'])!=q for q in rows):return None
+    if {q['claim_ref'] for q in rows}!={q['id'] for q in g['claims']}:return None
+    return g
+
+
+def controllerless_material_use_basis(world,actor,location,operation,object_ref,units):
+    """Qualified collective material enabling, without assigning stock lots.
+
+    Since the last immediately preceding production boundary, at least
+    max(0, expenditure - pre-production stock) units must come from the new
+    group's output. A pooled lower/upper bound is not an allocation of the
+    actual pieces, a worker title, another actor's intention or perception.
+    No speculative attribution across untracked intervening periods.
+    """
+    if controllerless_stock_contract(world,location) is None:return None
+    if operation not in ('MAKE_OBJECT','REPAIR') or units!={'MAKE_OBJECT':2,'REPAIR':1}[operation]:
+        raise ValueError('STOCK_USE_OPERATION_SCOPE')
+    g=_controllerless_group_at_boundary(world,location,world['clock'])
+    if g is None:return None
+    stock=_quantity(world['sites'][location]['stock'],'STOCK_USE_OPENING')
+    if stock!=Decimal(str(g['closing_stock'])):return None
+    used=_quantity(units,'STOCK_USE_UNITS',positive=True)
+    if used>stock:raise ValueError('STOCK_USE_EXCEEDS_AVAILABLE')
+    return _controllerless_use_from_group(g,actor,operation,object_ref,used)
+
+
+def _controllerless_use_from_group(g,actor,operation,object_ref,used):
+    opening=_quantity(g['opening_stock'],'STOCK_USE_PREPRODUCTION')
+    closing=_quantity(g['closing_stock'],'STOCK_USE_OPENING')
+    output=closing-opening
+    if output<0 or used>closing:raise ValueError('STOCK_USE_UNQUALIFIED_GROUP')
+    by_actor={}
+    for q in g['claims']:
+        aid=q['actor'];by_actor[aid]=by_actor.get(aid,Decimal(0))+_quantity(q['stock_units_produced'],'STOCK_USE_GROUP_OUTPUT')
+    if sum(by_actor.values(),Decimal(0))!=output:raise ValueError('STOCK_USE_OUTPUT_NONCONSERVATION')
+    row={'group_ref':g['id'],'site':g['site'],'actor':actor,'operation':operation,
+         'object_ref':object_ref,'clock':g['end_clock']+1,'expenditure_units':float(used),
+         'opening_stock':float(closing),'preproduction_stock':float(opening),
+         'group_produced_units':float(output),
+         'minimum_group_output_used':float(max(Decimal(0),used-opening)),
+         'maximum_group_output_used':float(min(used,output)),
+         'producer_contribution_bounds':[{'actor':aid,'minimum_output_used':float(max(Decimal(0),used-(closing-n))),
+                'maximum_output_used':float(min(used,n))} for aid,n in sorted(by_actor.items())],
+         'not_unit_identification_title_knowledge_or_motive':True,'grade':GRADE}
+    row['id']=stable_id('controllerless_pooled_material_use',row)
+    return row
+
+
+def actual_controllerless_material_use(world,object_ref,clock):
+    """Re-read the native object labor and actual public operation.
+
+    This is an analytic world-side dependency, not a new sense datum or
+    actor-attributed gratitude. Independent artifact title stays with the
+    original artifact owner.
+    """
+    try:
+        obj=world['material_objects'][object_ref]
+        rows=[r for r in obj.get('objective_labor_history',[]) if r.get('clock')==clock and r.get('controllerless_pool_use_basis')]
+        if len(rows)!=1:return None
+        labor,=rows;b=labor['controllerless_pool_use_basis']
+        aid=labor['actor'];op=labor['operation'];site=b['site']
+        units={'MAKE_OBJECT':2,'REPAIR':1}.get(op)
+        if units is None or labor['material_stock_units']!=units:return None
+        events=[e for e in world.get('public_history',[]) if e.get('clock')==clock and e.get('actor')==aid
+             and e.get('action')==op and e.get('status')=='PERFORMED' and e.get('worked_material_object_ref')==object_ref
+             and e.get('outcome')==('MATERIAL_ARTIFACT_PRODUCED' if op=='MAKE_OBJECT' else 'MATERIAL_ARTIFACT_REPAIRED')]
+        if len(events)!=1:return None
+        g=_controllerless_group_at_boundary(world,site,clock-1)
+        if g is None or b!=_controllerless_use_from_group(g,aid,op,object_ref,Decimal(units)):return None
+        if (labor.get('site')!=site or labor.get('stock_before')!=g['closing_stock']
+                or Decimal(str(labor['stock_after']))!=Decimal(str(g['closing_stock']))-units):return None
+        claims=[c for c in world.get('material_claims',[]) if c.get('clock')==clock and c.get('worker')==aid
+                and c.get('object_ref')==object_ref and c.get('material_used')==units and c.get('controllerless_pool_use_basis')==b]
+        if len(claims)!=1:return None
+        return copy(b)
+    except (KeyError,ValueError,TypeError,ArithmeticError,AttributeError):return None
+
+
+PROSPECTIVE_STOCK_POLICY='SOURCEFREE_PROSPECTIVE_CONTROLLERLESS_STOCK_R1'
+
+
+def post_sourcefree_stock_contract(world,spec):
+    """Present independent material premise for an already continuing life.
+
+    This is not a migration of old acts into new receipts. Opening input
+    is explicitly reclassified from *existing* stock, not minted. An
+    independently authored future institutional grant may supply more.
+    Only a world transaction may call this; no actor or clock advancement,
+    private experience, new property right, or automatic course election.
+    """
+    from .types import digest
+    from .world import _effective_material_controller,_exact_material_delta
+    fields={'policy','source_ref','at_world_clock','location','stock_units_per_hour',
+            'stock_units_per_detailed_act','opening_input_from_existing_stock','future_input_grants'}
+    if type(spec) is not dict or set(spec)!=fields or spec['policy']!=PROSPECTIVE_STOCK_POLICY:
+        raise ValueError('PROSPECTIVE_STOCK_INVALID_CONTRACT')
+    loc=spec['location'];start=spec['at_world_clock'];now=world['clock']
+    if (type(loc) is not str or loc not in world['sites']
+            or type(spec['source_ref']) is not str or not spec['source_ref'].strip() or len(spec['source_ref'])>160
+            or type(start) is not int or start<0 or start>now):
+        raise ValueError('PROSPECTIVE_STOCK_INVALID_SOURCE')
+    rates={k:float(_quantity(spec[k],k,positive=True)) for k in ('stock_units_per_hour','stock_units_per_detailed_act')}
+    initial=_quantity(spec['opening_input_from_existing_stock'],'PROSPECTIVE_STOCK_INPUT')
+    contract={'policy':STOCK_POLICY,'source_ref':spec['source_ref'],**rates}
+    grants=spec['future_input_grants']
+    if (type(grants) is not list or len(grants)>16 or any(type(g) is not dict or g.get('policy')!=SUPPLY_GRANT_POLICY
+            or g.get('buyer_site')!=loc or type(g.get('first_due')) is not int or g['first_due']<=start
+            or type(g.get('id')) is not str for g in grants)
+            or len({g['id'] for g in grants})!=len(grants)):
+        raise ValueError('PROSPECTIVE_STOCK_INVALID_FUTURE_GRANTS')
+    prior=[q for q in world.get('posted_controllerless_stock_sources',[]) if q.get('location')==loc]
+    if prior:
+        if len(prior)!=1:raise ValueError('PROSPECTIVE_STOCK_DUPLICATE_SOURCE')
+        row,=prior
+        if (row.get('id')!=stable_id('prospective_controllerless_stock',{k:v for k,v in row.items() if k!='id'})
+                or row.get('spec_digest')!=digest(spec) or row.get('contract')!=contract
+                or row.get('at_world_clock')!=start or row.get('future_input_grants')!=grants
+                or controllerless_stock_contract(world,loc)!=contract
+                or any(world.get('institutional_supply_contracts',[]).count(g)!=1 for g in grants)):
+            raise ValueError('PROSPECTIVE_STOCK_CONFLICTING_REPLAY')
+        return {'status':'ALREADY_POSTED','source':copy(row)}
+    if start!=now:raise ValueError('PROSPECTIVE_STOCK_NOT_CURRENT_CUT')
+    site=world['sites'][loc];controller,error=_effective_material_controller(world,loc,site)
+    if (error or controller is not None or controllerless_stock_contract(world,loc) is not None
+            or material_conversion_contract(world,loc) is not None
+            or any(g.get('site')==loc for g in world.get('controllerless_stock_history',[]))):
+        raise ValueError('PROSPECTIVE_STOCK_EXISTING_OR_CONFLICTING_MATERIAL_OWNER')
+    before=_quantity(site.get('stock',0),'PROSPECTIVE_STOCK_OPENING')
+    if initial>before:raise ValueError('PROSPECTIVE_STOCK_INSUFFICIENT_EXISTING_INPUT')
+    after=_exact_material_delta(float(before),-initial,'PROSPECTIVE_STOCK_DELTA')
+    existing=world.get('institutional_supply_contracts',[])
+    if any(g['id'] in {q['id'] for q in existing} for g in grants):raise ValueError('PROSPECTIVE_STOCK_DUPLICATE_GRANT')
+    staged=copy(world)
+    staged['sites'][loc].update(stock=after,stock_production_input=float(initial),controllerless_stock_production=contract)
+    if grants:staged['institutional_supply_contracts']=copy(existing)+copy(grants)
+    controllerless_stock_contract(staged,loc);institutional_supply_contracts(staged)
+    row={'policy':PROSPECTIVE_STOCK_POLICY,'source_ref':spec['source_ref'],'at_world_clock':start,
+        'location':loc,'spec_digest':digest(spec),'contract':copy(contract),
+        'opening_stock_before':float(before),'opening_stock_after':after,'input_reclassified':float(initial),
+        'future_input_grants':copy(grants),'world_only_no_past_act_or_material_creation':True,'grade':GRADE}
+    row['id']=stable_id('prospective_controllerless_stock',row)
+    staged.setdefault('posted_controllerless_stock_sources',[]).append(row)
+    # Install only the separately qualified objective source and stock.
+    world['sites'][loc]=staged['sites'][loc]
+    if grants:world['institutional_supply_contracts']=staged['institutional_supply_contracts']
+    world['posted_controllerless_stock_sources']=staged['posted_controllerless_stock_sources']
+    return {'status':'POSTED_SOURCEFREE','source':copy(row)}

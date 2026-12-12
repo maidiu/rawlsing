@@ -488,6 +488,18 @@ class ConstitutiveRuntime:
                 'no_route_or_permission_or_perception_inferred':True,'grade':GRADE})
         return {**result,'receipt':committed['id'],'grade':GRADE}
 
+    def post_sourcefree_stock_contract(self,spec):
+        """Present world-only material premise; never retroactive work."""
+        from .material_provisioning import post_sourcefree_stock_contract
+        v,world=self.ledger.world(self.world_id)
+        result=post_sourcefree_stock_contract(world,spec)
+        if result['status']=='ALREADY_POSTED':return result
+        committed=self.ledger.commit(self.world_id,v,world,{}, {},
+            'SOURCEFREE_PROSPECTIVE_CONTROLLERLESS_STOCK',None,{
+                **result,'world_only_not_actor_experience':True,
+                'no_past_act_reclassification_or_material_creation':True,'grade':GRADE})
+        return {**result,'receipt':committed['id'],'grade':GRADE}
+
     def offer_contingent_world_notice(self,proposal):
         """Offer a common event *candidate* into this branch's existing world.
 
@@ -1833,6 +1845,8 @@ class ConstitutiveRuntime:
                         'status':row['status'],'recipient':chosen.target,
                         'world_audit_not_actor_knowledge':True}}
                     if row['action'] in ('CARE','FEED') else {}),
+                 **({'controllerless_stock_group_ref':summary['controllerless_stock_group_ref']}
+                    if row['actor']==actor_id and summary.get('controllerless_stock_group_ref') else {}),
                  **({'material_purchase_basis':copy(summary['material_purchase_basis'])}
                     if row['actor']==actor_id and summary.get('material_purchase_basis') else {})},
                 purpose_selection=chosen.purpose_selection)
