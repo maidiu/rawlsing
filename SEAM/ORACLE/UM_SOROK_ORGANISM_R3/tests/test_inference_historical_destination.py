@@ -57,8 +57,14 @@ class HistoricalDestination(unittest.TestCase):
                 self.assertEqual(current_historical_destination_options(bad,"a",[row]),[],cut)
                 with self.assertRaises(ValueError):expand_actor_attempt_selection(bad,{"task":"actor_attempt",**selection})
         for i,p in enumerate((packet(False),packet(True))):
-            self.assertNotEqual(ConditionalPolicy(policies[i]).propose("actor_attempt",p).get("practical_option_id"),
-                p["practical_options"][0]["option_id"])
+            # The selected conditional rule must not match another source family.
+            # A separate lawful local fallback can still independently choose it.
+            provider=ConditionalPolicy(policies[i])
+            actual=provider.propose("actor_attempt",p)
+            self.assertEqual(provider.routes["checkpoint_actor_selection"],0)
+            self.assertEqual(provider.routes["option_not_unique_or_absent"],1)
+            self.assertEqual(provider.routes["existing_local_actor_attempt"],1)
+            self.assertEqual(actual,provider.local.propose("actor_attempt",p))
     def test_actual_owner_constructor_and_independent_route_settlement(self):
         try:
             from test_convergence_adult_spatial_entrance import AdultSpatialEntrance
