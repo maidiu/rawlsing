@@ -262,3 +262,32 @@ jobs:
             tests.test_h237_household_standing_allocation \
             tests.test_h251_standing_rent_owner_compatibility \
             tests.test_h46_m2_residential_continuity
+  actual-convergence-work-obstruction:
+    if: github.event.pull_request.number == 1525 && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        interpreter: ['', '-O']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 2b834b1e5a2532a62e43d835927949acd998996d
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: exact fresh obstruction source not historical recovery
+        run: |
+          test "$(git rev-parse HEAD)" = 2b834b1e5a2532a62e43d835927949acd998996d
+          test "$(git rev-parse HEAD^)" = 5d74fd272b06cf38faa2e7cd8890085056a073ff
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/labor_dependency.py)" = fdadb5425c9aafa8361e642265d4fa4d3bde2f1d
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/world.py)" = 5e23ee024303a372ee2e421a820c72242ed36209
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/historical_vocal_livelihood.py)" = 9ae1c3ed235940b1ffbc4c2f0aa14e0c94e85d0d
+      - name: actual contract and sanction refusal, lived receipt, existing POD83 formation and decline
+        working-directory: SEAM/ORACLE/UM_SOROK_ORGANISM_R3
+        env:
+          PYTHONPATH: ".:tests"
+        run: |
+          python ${{ matrix.interpreter }} -m unittest -v tests.test_h264_actual_work_obstruction tests.test_labor_dependency_r19
