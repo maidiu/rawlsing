@@ -148,9 +148,17 @@ class RecurrentControllerlessStock(unittest.TestCase):
                 source,=w['routine_source_registry'].values()
                 self.assertEqual((source['kind'],source['evidence_class']),(STOCK_KIND,LIVED_CLASS))
                 self.assertEqual(len(source['controllerless_work_anchors']),3)
+                # Actual recovery between detailed work and compressed work.
+                from um_sorok_organism.organism import eligible
+                for _ in range(3):
+                    if eligible(r.ledger.actor('a')[1]['body'],'WORK')[0]:break
+                    self.assertEqual(r.step('a',requested_action='REST')['status'],'PERFORMED')
+                self.assertTrue(eligible(r.ledger.actor('a')[1]['body'],'WORK')[0])
+                w=r.ledger.world()[1]
                 before=deepcopy(w['public_history']);accounts=deepcopy(w['accounts'])
                 period=r.background(2,[],electing_actor_ids=['a'])['period']
                 w=r.ledger.world()[1];row=actual_controllerless_stock_period(w,period['id'],source['id'])
+                self.assertIsNotNone(row,repr(period))
                 self.assertEqual(row['stock_units_produced'],2.)
                 self.assertEqual(w['sites']['workshop']['stock'],8.)
                 self.assertEqual(w['sites']['workshop']['stock_production_input'],0.)
