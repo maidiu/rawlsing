@@ -216,3 +216,83 @@ class C83MaterialCulture(unittest.TestCase):
         # Exact per-selection response JSON bytes, not a whole-turn, token,
         # provider usage, cost saving or quality measurement.
         print("IE_C83_SELECTION_RESPONSE_BYTES",carrier_bytes,flush=True)
+
+    def test_actual_issued_option_projection_exact_and_guard_conserved(self):
+        from dataclasses import replace
+        from um_sorok_organism.inference_handoffs import compile_issued_option_projection,expand_issued_option_projection
+        from um_sorok_organism.live_psychological_llm import ExplicitJSONLLMProvider,expand_actor_wire_request
+        from um_sorok_organism.types import canonical
+        from test_inference_handoffs_r1 import SONNET,DEEP,opts,body,reply
+        from um_sorok_organism.semantics import ValidatingSemanticService
+        from tests import test_pod74_recurrent_restorative_affect as owner
+        original=ValidatingSemanticService.proposal;captured=[]
+        def capture(service,task,p):
+            if task=="actor_attempt":captured.append(deepcopy(p))
+            return original(service,task,p)
+        with patch.object(ValidatingSemanticService,"proposal",capture):
+            result=unittest.TestResult()
+            unittest.defaultTestLoader.loadTestsFromTestCase(owner.RecurrentAggregateRecovery).run(result)
+            self.assertTrue(result.wasSuccessful(),str(result.errors+result.failures))
+        self.assertTrue(captured)
+        sizes=[]
+        for packet in captured:
+            projected,descriptor,n=compile_issued_option_projection(packet)
+            if n:
+                self.assertEqual(canonical(expand_issued_option_projection(projected,descriptor)),canonical(packet))
+                sizes.append((len(canonical(packet).encode()),len(canonical({"packet":projected,"projection":descriptor}).encode())))
+        # Hermetic codec stress: distinct issued options, withheld action,
+        # changed and added fields, separately ordered alternatives. This is
+        # not the private FH2 source or a model-quality experiment.
+        from um_sorok_organism.inference_handoffs import _situated_pressures
+        def fixture(scale):
+            base=[{"action":op,"basis":[ch*scale],"support_currents":[{"detail":ch*scale}],
+                   "opposed_currents":[],"psychodynamic_status":"QUALIFIED","not_issued_field":"original"}
+                  for op,ch in (("SIGNAL","a"),("REST","b"),("WAIT","c"))]
+            for row in base:
+                row["practical_alternatives"]=[{"option_id":row["action"]+str(i),"recruitment_pressures":_situated_pressures(row)} for i in range(3)]
+            issued=[deepcopy(base[1]),deepcopy(base[0])]
+            issued[0].pop("not_issued_field");issued[0]["eligible"]=True
+            issued[1]["practical_alternatives"]=issued[1]["practical_alternatives"][1:]
+            return {"actor":{"id":"sourcefree-a"},"options":issued,"situated":{"candidate_actions":base},
+                    "practical_options":[q for o in issued for q in o["practical_alternatives"]],"possible_end_trials":[]}
+        packet=fixture(700);snap=deepcopy(packet)
+        projected,descriptor,n=compile_issued_option_projection(packet)
+        self.assertEqual(n,2);self.assertEqual(expand_issued_option_projection(projected,descriptor),packet)
+        self.assertEqual(packet,snap)
+        for cut in ("foreign","source","binding","action","duplicate","omit"):
+            bad=deepcopy(projected);d=deepcopy(descriptor)
+            if cut=="foreign":bad["actor"]["id"]="foreign"
+            elif cut=="source":bad["situated"]["candidate_actions"][0]["basis"]=["changed"]
+            elif cut=="binding":d["binding"]="stale"
+            elif cut=="action":d["rows"][0]["action"]="WAIT"
+            elif cut=="duplicate":d["rows"].append(deepcopy(d["rows"][0]))
+            else:d["rows"][0]["omit"].append("action")
+            with self.assertRaisesRegex(ValueError,"ISSUED_OPTION_PROJECTION"):
+                expand_issued_option_projection(bad,d)
+        self.assertEqual(compile_issued_option_projection({**packet,"options":[]})[2],0)
+        for original_profile in (SONNET,DEEP):
+            full=[];compact=[]
+            for reuse in (False,True):
+                profile=replace(original_profile,live_situated_reuse=reuse)
+                def mock(w):
+                    self.assertEqual(expand_actor_wire_request(body(w)),{"task":"actor_attempt","actor_source_packet":packet})
+                    (compact if reuse else full).append(len(canonical(w).encode()))
+                    return reply(profile,{"task":"actor_attempt","action":"REST"})
+                provider=ExplicitJSONLLMProvider(**opts(profile),transport=mock,compact_exact_packet=True,compact_structured_packet=True)
+                self.assertEqual(provider.propose("actor_attempt",packet),{"task":"actor_attempt","action":"REST"})
+                if reuse:
+                    receipt=provider.usage_snapshot()["receipts"][-1]
+                    self.assertEqual(receipt["packet_variant"],"ISSUED_OPTION_PROJECTION_EXACT")
+                    self.assertEqual(receipt["issued_option_reference_count"],2)
+                    self.assertIn("same_call_issued_options",receipt["wire_attribution"]["user_packet_sections"])
+                    oversized=fixture(3000)
+                    self.assertGreater(len(canonical(oversized).encode()),128000)
+                    diagnostic=provider.inspect_actor_wire("actor_attempt",oversized,diagnostic_max_source_bytes=512*1024)
+                    self.assertEqual(diagnostic["raw_operational_guard"],"REFUSED")
+                    self.assertEqual(diagnostic["transport_attempts"],0)
+                    with self.assertRaisesRegex(ValueError,"REMOTE_MODEL_SOURCE_PACKET_TOO_LARGE"):
+                        provider.propose("actor_attempt",oversized)
+                    self.assertEqual(provider.usage_snapshot()["receipts"][-1]["attempts"],0)
+            self.assertLess(compact[0],full[0])
+            print("IE_ISSUED_OPTION_WIRE",original_profile.family,full[0],compact[0],flush=True)
+        print("IE_NATIVE_ISSUED_OPTION_PROJECTION",len(captured),sizes,flush=True)

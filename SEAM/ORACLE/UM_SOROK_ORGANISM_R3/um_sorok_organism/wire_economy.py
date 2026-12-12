@@ -5,7 +5,7 @@ from .types import canonical
 TOP=frozenset(("context","previous","principal_packet","peer_tips","actor_source_packet",
     "checkpoint_context_references","checkpoint_situated_references","principal_exact_aliases","principal_reconstructed_fields",
     "same_call_exact_aliases","reconstructed_fields","principal_situated_rosters","same_call_situated_rosters",
-    "peer_situated_rosters","development_current_rosters"))
+    "peer_situated_rosters","development_current_rosters","same_call_issued_options"))
 CONTEXT=frozenset(("actor_contexts","selected_exact_analytic_reads","conditional_family_sources_analyst_only",
     "qualified_routine_windows","prior_generation_and_live_ancestry","period_refs"))
 ACTOR=frozenset(("current_situated","accessible_memories","projects","analyst_only_historical_orientations",

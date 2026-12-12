@@ -273,21 +273,23 @@ def _expand_structured_fields(task,packet,descriptions):
 
 
 def expand_actor_wire_request(wire):
-    from .inference_handoffs import expand_live_situated_rosters,expand_development_current_rosters
+    from .inference_handoffs import expand_live_situated_rosters,expand_development_current_rosters,expand_issued_option_projection
     if type(wire) is not dict or set(wire)-{
-            "task","actor_source_packet","same_call_situated_rosters",
+            "task","actor_source_packet","same_call_situated_rosters","same_call_issued_options",
             "same_call_exact_aliases","reconstructed_fields","development_current_rosters"}:
         raise ValueError("LIVE_ACTOR_WIRE_FIELDS")
     result=copy(wire);task=result.get("task")
     if task not in ("actor_attempt","development"):
         raise ValueError("LIVE_ACTOR_WIRE_TASK")
     if task=="development":
-        if "same_call_situated_rosters" in result:raise ValueError("DEVELOPMENT_CURRENT_PHASE")
+        if "same_call_situated_rosters" in result or "same_call_issued_options" in result:raise ValueError("DEVELOPMENT_CURRENT_PHASE")
         packet=expand_development_current_rosters(result["actor_source_packet"],
                     result.pop("development_current_rosters",{}))
     else:
         if "development_current_rosters" in result:raise ValueError("DEVELOPMENT_CURRENT_PHASE")
         packet=expand_live_situated_rosters(result["actor_source_packet"],result.pop("same_call_situated_rosters",{}))
+        if "same_call_issued_options" in result:
+            packet=expand_issued_option_projection(packet,result.pop("same_call_issued_options"))
     packet=_expand_exact_aliases(task,packet,result.pop("same_call_exact_aliases",{}))
     result["actor_source_packet"]=_expand_structured_fields(task,packet,result.pop("reconstructed_fields",{}))
     return result
@@ -921,7 +923,9 @@ class ExplicitJSONLLMProvider:
                         receipt["packet_variant"]="STRUCTURED_EXACT_EXPERIMENT"
                         receipt["structured_field_count"]=len(descriptions)
         if task=="actor_attempt" and self.inference_profile is not None and self.inference_profile.live_situated_reuse:
-            from .inference_handoffs import compile_live_situated_rosters, _LIVE_SITUATED_ROSTER_RULES
+            from .inference_handoffs import (compile_live_situated_rosters, _LIVE_SITUATED_ROSTER_RULES,
+                compile_issued_option_projection,_ISSUED_OPTION_PROJECTION_RULES)
+            base_body=copy(body);base_instructions=instructions
             projected,banks,count=compile_live_situated_rosters(body["actor_source_packet"])
             if count:
                 trial_body=copy(body)
@@ -934,6 +938,26 @@ class ExplicitJSONLLMProvider:
                     req=trial;body=trial_body;instructions+=_LIVE_SITUATED_ROSTER_RULES
                     if receipt is not None:
                         receipt["packet_variant"]="SITUATED_ROSTER_EXACT"
+                        receipt["situated_reference_count"]=count
+                        receipt["situated_bank_bytes"]=len(canonical(banks).encode("utf-8"))
+            projected,descriptor,option_count=compile_issued_option_projection(base_body["actor_source_packet"])
+            if option_count:
+                projected,banks,count=compile_live_situated_rosters(projected)
+                candidate=copy(base_body);candidate["actor_source_packet"]=projected
+                candidate["same_call_issued_options"]=descriptor
+                rules=base_instructions
+                if count:
+                    candidate["same_call_situated_rosters"]=banks
+                    rules+=_LIVE_SITUATED_ROSTER_RULES
+                rules+=_ISSUED_OPTION_PROJECTION_RULES
+                if canonical(expand_actor_wire_request(candidate))!=canonical({"task":task,"actor_source_packet":packet}):
+                    raise ValueError("ACTOR_ISSUED_OPTION_PROJECTION_NOT_REVERSIBLE")
+                trial=request(rules,candidate)
+                if len(canonical(trial).encode("utf-8"))<len(canonical(req).encode("utf-8")):
+                    req=trial;body=candidate;instructions=rules
+                    if receipt is not None:
+                        receipt["packet_variant"]="ISSUED_OPTION_PROJECTION_EXACT"
+                        receipt["issued_option_reference_count"]=option_count
                         receipt["situated_reference_count"]=count
                         receipt["situated_bank_bytes"]=len(canonical(banks).encode("utf-8"))
         if task=="development" and self.compact_structured_packet:
