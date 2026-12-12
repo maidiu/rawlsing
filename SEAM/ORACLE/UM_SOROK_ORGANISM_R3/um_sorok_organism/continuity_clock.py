@@ -740,6 +740,7 @@ CONTEXT_FIELDS={
     'RECENT_INDEPENDENT_MARK_ERASURE':{'kind','object_ref','origin_actor_ref','other_actor_ref',
         'origin_act_ref','erasure_act_ref','max_age'},
     'ACTOR_FEASIBLE_MARKING':{'kind','actor_ref','object_ref','form'},
+    'ACTOR_DEPARTABLE_TO_FREE_DROP_IN':{'kind','actor_ref','destination_ref','program_ref','activity'},
 }
 
 
@@ -801,6 +802,8 @@ def qualify_notice_context_requirements(rows):
                     or not 0<=q['max_age']<=3650 or type(q['minimum']) not in (int,float)
                     or not math.isfinite(q['minimum']) or not 0<q['minimum']<=1000000):
                 raise ValueError('CONTINGENT_CONTEXT_INVALID_SETTLED_COURSE')
+        if kind=='ACTOR_DEPARTABLE_TO_FREE_DROP_IN' and q['activity'] not in ('REST','SING','PRACTICE'):
+            raise ValueError('CONTINGENT_CONTEXT_INVALID_FREE_DROP_IN_ACTIVITY')
         if kind=='ACTOR_FEASIBLE_MARKING':
             from .material_objects import MARK_FORMS
             if q['form'] not in MARK_FORMS:
@@ -980,6 +983,10 @@ def resolve_notice_context(world,actors,location,requirements):
         elif kind=='DISTINCT_FEASIBLE_DROP_IN_OPENINGS':
             from .ordinary_occasions import feasible_distinct_drop_in_openings
             basis=feasible_distinct_drop_in_openings(world,actors,location,q['actor_refs'],q['program_ref'],q['activity'])
+        elif kind=='ACTOR_DEPARTABLE_TO_FREE_DROP_IN':
+            from .ordinary_occasions import departable_to_free_drop_in
+            basis=departable_to_free_drop_in(world,actors,location,q['actor_ref'],q['destination_ref'],
+                                            q['program_ref'],q['activity'])
         elif kind=='ACTOR_FEASIBLE_MARKING':
             from .material_objects import feasible_actor_marking
             basis=feasible_actor_marking(world,actors,location,q['actor_ref'],q['object_ref'],q['form'])

@@ -645,6 +645,62 @@ def feasible_drop_in_for_actor(world,actors,location,actor_ref,program_ref,activ
             'not_allocated_place_or_personal_knowledge_or_willingness':True}
 
 
+def departable_to_free_drop_in(world,actors,origin,actor_ref,destination,program_ref,activity):
+    """Actual current departure plus a distinct presently open cultural context.
+
+    A caregiver grant alone cannot release the person's movement: recruit
+    the existing actual-care handoff owner. Destination capacity and time
+    are read now, not reserved. We do NOT project an actor to the destination,
+    invent future care, or certify later participation after a real crossing.
+    """
+    from .organism import eligible
+    from .ordinary_mobility import route_available,departure_release
+    from .residential_tenure import residence_entry_allowed
+    from .world import _qualified_members
+    from .material_conjunction import evaluate_material_conjunction
+    actor=actors.get(actor_ref);now=world['clock']
+    if (actor is None or actor.get('id')!=actor_ref or actor.get('location')!=origin
+            or world['positions'].get(actor_ref)!=origin or origin==destination
+            or destination not in world['sites'] or activity not in ('REST','SING','PRACTICE')
+            or not eligible(actor['body'],'MOVE')[0] or not eligible(actor['body'],activity)[0]):
+        return None
+    ps,_,_,_,acts=history(world);p=ps.get(program_ref)
+    if (p is None or p['policy'] not in DROP_IN_POLICIES or p['site']!=destination
+            or p['activity']!=activity or 'paid_service_terms' in p
+            or not _drop_in_eligible_member(world,p,actor_ref)):
+        return None
+    ref=active_drop_in_ref(p,now)
+    if ref is None:return None
+    bounds=drop_in_window(p,ref);remaining=p['places']-len(acts.get(ref,{}))
+    if bounds[1]-now<2 or remaining<1 or actor_ref in acts.get(ref,{}):return None
+    notice=drop_in_publication(world,p,now)
+    if notice is None:return None
+    context=drop_in_material_context(world,p)
+    if material_context_requirements(p) and context is None:return None
+    site=world['sites'][destination]
+    if (not residence_entry_allowed(world,actor_ref,destination)
+            or (site.get('access')!='public' and actor_ref not in _qualified_members(
+                site,'admitted','INVALID_SITE_ADMISSION'))):return None
+    gate=evaluate_material_conjunction(world,actor_ref,origin,'MOVE',
+                                      object_ref=destination,recipient_ref=None)
+    if gate['decision'] in ('BLOCKED','UNRESOLVED'):return None
+    allowed,edge=route_available(world,origin,destination,'ACTOR')
+    if not allowed:return None
+    release=departure_release(world,actors,actor_ref,destination)
+    if release is None:return None
+    basis={'actor_ref':actor_ref,'origin':origin,'destination':destination,'activity':activity,
+        'opening_clock':now,'program_ref':program_ref,'charter_digest':digest(p),
+        'active_window_ref':ref,'active_window':list(bounds),'remaining_places':remaining,
+        'notice_ref':notice['id'],'notice_digest':digest(notice),
+        'route_ref':edge['id'] if edge else None,'route_digest':digest(edge) if edge else None,
+        'move_gate_decision':gate['decision'],'move_gate_readset':copy(gate['readset']),
+        'actual_departure_care_release':copy(release),
+        **({'destination_material_context':context} if context is not None else {}),
+        'not_arrival_or_future_body_or_destination_actor_gate_or_actual_attendance':True,
+        'not_reserved_capacity_personal_knowledge_or_desire':True,'grade':GRADE}
+    return {**basis,'id':stable_id('departable_to_free_drop_in',basis)}
+
+
 def feasible_distinct_drop_in_openings(world,actors,location,actor_refs,program_ref,activity):
     """A bounded, independently feasible plurality at one material cut.
 
