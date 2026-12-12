@@ -25235,5 +25235,26 @@
       "state": "QUEUED_AT_INSPECTION",
       "scope": "First exact-base execution; no output tuple asserted. Native receiving in existing carrier only."
     }
+  },
+  "ruh_native_r2_candidate": {
+    "state": "R2_CANDIDATE_SOURCE_PREPARED__NATIVE_NOT_EXECUTED",
+    "projection": "58f832ba275860fe66589dd89c8fcac706df7135",
+    "parent": "b07af8f9856059fd1ecf01b2eb9ee3c25ff5467d",
+    "counts": {
+      "r56": 18,
+      "r58": 10,
+      "total": 28,
+      "original_memberships": 49,
+      "expected_memberships": 77,
+      "movements": 24,
+      "hypothesis_edges": 31,
+      "zero_original_groups": 3,
+      "affected_hypotheses": 4
+    },
+    "scope": "Exact 28 prior proposals conserved; same graph candidate only. Three zero-original-anchor group status successors and four affected hypothesis pin successors planned to avoid misleading old held status and stale edges. R64 must execute/read back first. No active source change, no new authority.",
+    "blobs": {
+      "PLAN.json": "54a16a845f163e26e298cd1c3a9fc7ce7ba5112a",
+      "apply_ruh_r2.py": "d1c174862118724e141f523e0bb7e3fb1fa69b42"
+    }
   }
 }
