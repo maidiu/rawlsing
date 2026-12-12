@@ -27,7 +27,7 @@ class CulturalBoundary(unittest.TestCase):
                     w['accounts'].update(workshop_steward=10.,hall_board=0.)
                     w['institutional_supply_contracts']=[contract('ordinary-input',HALL,WORK,
                         units=2,first=12,last=12,interval=2)]
-                    r.ledger.initialize(w,[adult(a,a.upper()) for a in ('a','b')])
+                    r.ledger.initialize(w,[adult(a,a.upper()) for a in ('a','b','c')])
                     r.background(4);first=drop_in_ref('evening',4)
                     if attended:
                         self.assertEqual(r.step('a',requested_action='SING',object_ref=first)['status'],'PERFORMED')
@@ -72,4 +72,5 @@ class CulturalBoundary(unittest.TestCase):
                     self.assertEqual((r.ledger.world(),r.ledger.actors(),r.ledger.events()),snap)
                     self.assertTrue(r.verify()['valid'])
                 finally:r.close()
-        self.assertEqual(final[0],final[1])
+        self.assertEqual(len(final),2)
+        if len(final)==2:self.assertEqual(final[0],final[1])
