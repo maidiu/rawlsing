@@ -1,6 +1,6 @@
-# NEIGHBOR-MINE — live entry (R57 actual candidate, R45 selected)
+# NEIGHBOR-MINE — live entry (R58 actual candidate, R45 selected)
 
-Resolve [#1452](https://github.com/maidiu/rawlsing/pull/1452), [STATUS](STATUS.json), [A frontier](CURRENT_FRONTIER_A.md), [A](PROMPT_A.md) / [B](PROMPT_B.md). R56 exact hosted PASS; R57 native two-seed actual candidate, [permanent carrier](https://github.com/maidiu/rawlsing/commit/952ea6436d50c55517af05459dc950846d2f1c96), hosted readback pending. No selection or strategic adoption. Previous [entry](https://github.com/maidiu/rawlsing/blob/6ab77bd5d56d7d1fe0831394be9ba8cfc0dfa1bf/SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/00_START_HERE.md).
+Resolve [#1452](https://github.com/maidiu/rawlsing/pull/1452), [STATUS](STATUS.json), [A frontier](CURRENT_FRONTIER_A.md), [A](PROMPT_A.md) / [B](PROMPT_B.md). R58 native two-seed actual candidate, [permanent carrier](https://github.com/maidiu/rawlsing/commit/98c21c9d23186b766587cdcb326bc8b609d49bd7), hosted readback pending. Earlier H334 actual and later reader adverse separately preserved. No selection or strategic adoption. Previous [entry](https://github.com/maidiu/rawlsing/blob/b59307a72856eaaa1f2668fc9ec582dfe83b7e85/SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/00_START_HERE.md).
 
 ---
 
