@@ -768,10 +768,14 @@ CONTEXT_FIELDS={
     'ELAPSED_DROP_IN_RESULT':{'kind','program_ref','window_ref','activity','max_age','minimum','maximum'},
     'RECENT_INDEPENDENT_MARK_ERASURE':{'kind','object_ref','origin_actor_ref','other_actor_ref',
         'origin_act_ref','erasure_act_ref','max_age'},
+    'RECENT_HOUSEHOLD_STANDING_SETTLEMENT':{'kind','household_ref','settlement_ref','max_age','minimum','maximum'},
+    'RECENT_STANDING_RENT_EFFECT':{'kind','terms_ref','rent_ref','standing_ref','max_age','minimum'},
+    'ACTOR_FEASIBLE_RESIDENTIAL_APPLICATION':{'kind','actor_ref','terms_ref'},
 }
 
 
 def qualify_notice_context_requirements(rows):
+    import math
     from .organism import ACTIONS
     from .ordinary_occasions import DROP_IN_ACTIVITIES
     if type(rows) is not list or not 1<=len(rows)<=12:
@@ -792,6 +796,16 @@ def qualify_notice_context_requirements(rows):
                 or any(type(q[k]) is not int or not 0<=q[k]<=32 for k in ('minimum','maximum'))
                 or q['minimum']>q['maximum']):
             raise ValueError('CONTINGENT_CONTEXT_INVALID_ELAPSED_DROP_IN')
+        if kind=='RECENT_HOUSEHOLD_STANDING_SETTLEMENT' and (
+                type(q['max_age']) is not int or not 0<=q['max_age']<=3650
+                or any(type(q[k]) not in (int,float) or not math.isfinite(q[k]) or not 0<=q[k]<=1000000
+                       for k in ('minimum','maximum')) or q['minimum']>q['maximum']):
+            raise ValueError('CONTINGENT_CONTEXT_INVALID_HOUSEHOLD_STANDING_SETTLEMENT')
+        if kind=='RECENT_STANDING_RENT_EFFECT' and (
+                type(q['max_age']) is not int or not 0<=q['max_age']<=3650
+                or type(q['minimum']) not in (int,float) or not math.isfinite(q['minimum'])
+                or not 0<q['minimum']<=1000000):
+            raise ValueError('CONTINGENT_CONTEXT_INVALID_STANDING_RENT_EFFECT')
         ident=digest(q)
         if ident in seen:raise ValueError('CONTINGENT_CONTEXT_DUPLICATE_PREDICATE')
         seen.add(ident)
@@ -897,6 +911,19 @@ def resolve_notice_context(world,actors,location,requirements):
             if (actual is not None and 0<=now-actual['through_clock']<=q['max_age']
                     and q['minimum']<=actual['actual_performed_count']<=q['maximum']):
                 basis=actual
+        elif kind=='RECENT_HOUSEHOLD_STANDING_SETTLEMENT':
+            from .household_reproduction import actual_household_standing_settlement
+            row=actual_household_standing_settlement(world,q['household_ref'],q['settlement_ref'])
+            if (row is not None and row['site']==location and 0<=now-row['clock']<=q['max_age']
+                    and q['minimum']<=row['cash_paid']<=q['maximum']):basis=row
+        elif kind=='RECENT_STANDING_RENT_EFFECT':
+            from .residential_tenure import same_boundary_standing_support_and_rent
+            row=same_boundary_standing_support_and_rent(world,q['terms_ref'],q['rent_ref'],q['standing_ref'])
+            if (row is not None and row['site']==location and 0<=now-row['clock']<=q['max_age']
+                    and row['local_rent_payment_difference']>=q['minimum']):basis=row
+        elif kind=='ACTOR_FEASIBLE_RESIDENTIAL_APPLICATION':
+            from .residential_tenure import feasible_residential_application
+            basis=feasible_residential_application(world,actors,location,q['actor_ref'],q['terms_ref'])
         elif kind=='CURRENT_ENVIRONMENT':
             env=site_environment_at(world,location,now)
             if env is not None and (env['light'],env['sound_path'])==(q['light'],q['sound_path']):

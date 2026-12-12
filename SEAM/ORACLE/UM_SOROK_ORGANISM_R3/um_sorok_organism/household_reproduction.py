@@ -9,6 +9,8 @@ from .types import stable_id,digest,copy,GRADE
 from .material_provisioning import _quantity,_allocate
 
 POLICY='SOURCEFREE_FINITE_HOUSEHOLD_PURSE_R1'
+STANDING_ALLOCATION_POLICY='SOURCEFREE_SIMULTANEOUS_STANDING_HOUSEHOLD_ALLOCATION_R1'
+STANDING_ALLOCATION_FIELDS=frozenset(('standing_allocation_policy','standing_payer_opening','standing_claim_count','standing_allocation_ref'))
 OPERATIONS=frozenset(('CONTRIBUTE_HOUSEHOLD_CASH','CONTRIBUTE_HOUSEHOLD_FOOD',
     'BUY_HOUSEHOLD_FOOD','DELIVER_HOUSEHOLD_FOOD','PLEDGE_HOUSEHOLD_CASH','WITHDRAW_HOUSEHOLD_PLEDGE'))
 
@@ -44,7 +46,7 @@ def _charters(world):
 def _history(world):
     cs=_charters(world);rows=world.get('household_support_history',[]);seen=set();pledges={};withdrawals={};due={};cargo={}
     if type(rows) is not list:raise ValueError('HOUSEHOLD_INVALID_HISTORY')
-    prior_clock=-1
+    prior_clock=-1;purchase_indices=set()
     for r in rows:
         if type(r) is not dict:raise ValueError('HOUSEHOLD_INVALID_RECEIPT')
         c=cs.get(r.get('household'));base={k:v for k,v in r.items() if k!='id'}
@@ -82,12 +84,8 @@ def _history(world):
                 or q.get('household')!=c['id'] or q.get('purchaser')!=actor or q.get('site')!=r['location']
                 or q.get('price_paid')!=r.get('price_paid') or q.get('goods_transferred')!=1):
                 raise ValueError('HOUSEHOLD_PURCHASE_SOURCE_DIVERGENCE')
-            i=r.get('material_claim_index');claims=world.get('material_claims',[])
-            if (type(i) is not int or not 1<=i<=len(claims) or claims[i-1].get('kind')!='FOOD_PURCHASE'
-                    or claims[i-1].get('household')!=r['household'] or claims[i-1].get('purchaser')!=actor
-                    or claims[i-1].get('buyer')!=c['purse'] or claims[i-1].get('clock')!=r['clock']-1
-                    or claims[i-1].get('site')!=r['location'] or claims[i-1].get('price_paid')!=r.get('price_paid')
-                    or claims[i-1].get('goods_transferred')!=1):raise ValueError('HOUSEHOLD_PURCHASE_CLAIM_MISSING')
+            if index in purchase_indices:raise ValueError('HOUSEHOLD_PURCHASE_SOURCE_ALREADY_BOUND')
+            purchase_indices.add(index)
             cargo[key]=cargo.get(key,0)+1
         elif kind=='DELIVER_HOUSEHOLD_FOOD':
             if actor not in c['shoppers'] or r['location']!=c['site'] or r.get('food_units')!=1 or cargo.get(key,0)<1:raise ValueError('HOUSEHOLD_INVALID_DELIVERY')
@@ -100,7 +98,87 @@ def _history(world):
         else:raise ValueError('HOUSEHOLD_UNKNOWN_RECEIPT')
     # The cargo is derived from actual receipts; it cannot become personal
     # held food, be silently consumed, or appear at home ahead of delivery.
+    _qualified_standing_allocations(world,cs,rows)
     return cs,pledges,withdrawals,due,cargo
+
+def _standing_allocation_ref(world,actor,clock,opening,claims):
+    return stable_id('household_standing_allocation',{'world':world['id'],'actor':actor,'clock':clock,
+        'payer_opening':float(opening),'claims':sorted(claims,key=lambda x:x['id']),
+        'policy':STANDING_ALLOCATION_POLICY})
+
+
+def _qualified_standing_allocations(world,cs,rows):
+    """Replay one actual opening pool against all due authorizations.
+    
+    Legacy rows without allocation evidence retain their original narrow
+    scope; do not retroactively reconstruct their opening cash. New groups
+    cannot be partially qualified or allocate the same purse contribution
+    twice. This is accounting evidence, not a new obligation or daily act.
+    """
+    groups={};pledges={};withdrawals={}
+    for row in rows:
+        kind=row['kind']
+        if kind=='PLEDGE_HOUSEHOLD_CASH':pledges[row['id']]=row
+        elif kind=='WITHDRAW_HOUSEHOLD_PLEDGE':withdrawals[row['pledge_ref']]=row['clock']
+        elif kind=='STANDING_CASH_SETTLEMENT':
+            groups.setdefault((row['actor'],row['clock']),[]).append(row)
+        if kind!='STANDING_CASH_SETTLEMENT' and STANDING_ALLOCATION_FIELDS & set(row):
+            raise ValueError('HOUSEHOLD_STANDING_FIELDS_ON_NONSTANDING_ACT')
+    out={}
+    for (actor,clock),settlements in groups.items():
+        if not any(STANDING_ALLOCATION_FIELDS & set(row) for row in settlements):continue
+        if any(not STANDING_ALLOCATION_FIELDS<=set(row) for row in settlements):
+            raise ValueError('HOUSEHOLD_STANDING_ALLOCATION_INCOMPLETE_EVIDENCE')
+        claims=[]
+        for p in pledges.values():
+            if (p['actor']!=actor or not p['first_due']<=clock<=p['last_due']
+                    or clock>=withdrawals.get(p['id'],p['last_due']+1)):continue
+            charter=cs[p['household']]
+            if (clock-p['first_due'])%charter['standing_interval']==0:
+                claims.append({'id':p['id'],'requested_units':str(_quantity(charter['cash_unit'],'HOUSEHOLD_CASH_UNIT'))})
+        refs=[row['pledge_ref'] for row in settlements]
+        if sorted(refs)!=sorted(q['id'] for q in claims):
+            raise ValueError('HOUSEHOLD_STANDING_ALLOCATION_CLAIM_ESTATE')
+        opening=_quantity(settlements[0]['standing_payer_opening'],'HOUSEHOLD_STANDING_OPENING')
+        ident=_standing_allocation_ref(world,actor,clock,opening,claims)
+        allocated={q['id']:v for q,v in _allocate(opening,claims)}
+        for row in settlements:
+            if (row['standing_allocation_policy']!=STANDING_ALLOCATION_POLICY
+                    or _quantity(row['standing_payer_opening'],'HOUSEHOLD_STANDING_OPENING')!=opening
+                    or type(row['standing_claim_count']) is not int or row['standing_claim_count']!=len(claims)
+                    or row['standing_allocation_ref']!=ident
+                    or _quantity(row['cash_paid'],'HOUSEHOLD_STANDING_ACTUAL')!=allocated[row['pledge_ref']]):
+                raise ValueError('HOUSEHOLD_STANDING_ALLOCATION_DIVERGENCE')
+        out[ident]={'actor':actor,'clock':clock,'opening':float(opening),
+            'settlements':sorted(settlements,key=lambda x:x['pledge_ref'])}
+    return out
+
+
+def actual_household_standing_settlement(world,household_ref,settlement_ref):
+    """Qualified actual transfer or shortfall, distinct from a detailed act.
+    
+    Neither the recorded opening nor the amount paid establishes present
+    spendability, future debt, individual receipt, or purpose. Legacy
+    rows lacking a replayable pool remain unqualified for this narrower read.
+    """
+    cs,_,_,_,_=_history(world)
+    c=cs.get(household_ref)
+    if c is None:return None
+    groups=_qualified_standing_allocations(world,cs,world.get('household_support_history',[]))
+    matches=[(ident,group,row) for ident,group in groups.items() for row in group['settlements']
+        if row['id']==settlement_ref and row['household']==household_ref and row['clock']<=world['clock']]
+    if not matches:return None
+    if len(matches)!=1:raise ValueError('HOUSEHOLD_STANDING_SETTLEMENT_AMBIGUOUS')
+    ident,group,row=matches[0]
+    basis={'household_ref':household_ref,'site':c['site'],'actor_ref':row['actor'],'clock':row['clock'],
+           'pledge_ref':row['pledge_ref'],'settlement_ref':settlement_ref,'settlement_digest':digest(row),
+           'allocation_ref':ident,'allocation_count':len(group['settlements']),
+           'cash_requested':float(_quantity(c['cash_unit'],'HOUSEHOLD_CASH_UNIT')),
+           'cash_paid':row['cash_paid'],'cash_unfunded':row['cash_unfunded'],
+           'not_current_purse_balance_or_daily_act_or_future_debt':True,
+           'not_actor_receipt_or_purpose_or_collective_assent':True,'grade':GRADE}
+    return {**basis,'id':stable_id('actual_household_standing_settlement',basis)}
+
 
 def _active(p,withdrawals,clock):
     return p['clock']<=clock<=p['last_due'] and (p['id'] not in withdrawals or clock<withdrawals[p['id']])
@@ -145,14 +223,21 @@ def settle_household_boundary(world):
     delta={};result=[]
     for a,qs in sorted(claims.items()):
         cash=_quantity(world['accounts'].get(a,0),'HOUSEHOLD_PAYER_CASH')
+        allocation_ref=_standing_allocation_ref(world,a,now,cash,qs)
         for q,paid in _allocate(cash,qs):
             p,c=pmap[q['id']];requested=Decimal(q['requested_units'])
             delta[a]=delta.get(a,Decimal(0))-paid;delta[c['purse']]=delta.get(c['purse'],Decimal(0))+paid
             result.append(_row(world,c,a,'STANDING_CASH_SETTLEMENT',now,pledge_ref=p['id'],
                 cash_paid=float(paid),cash_unfunded=float(requested-paid),
+                standing_allocation_policy=STANDING_ALLOCATION_POLICY,standing_payer_opening=float(cash),
+                standing_claim_count=len(qs),standing_allocation_ref=allocation_ref,
                 no_daily_actor_act_or_recipient_assent_inferred=True))
     after={a:_exact_material_delta(_cash_amount(world['accounts'].get(a,0),'HOUSEHOLD_ACCOUNT'),v,'HOUSEHOLD_TRANSFER') for a,v in delta.items()}
     if sum(delta.values(),Decimal(0))!=0:raise ValueError('HOUSEHOLD_NONCONSERVATION')
+    # Requalify the complete new claim estate before any authoritative write.
+    staged={**world,'accounts':{**world['accounts'],**after},
+            'household_support_history':[*world.get('household_support_history',[]),*result]}
+    _history(staged)
     world['accounts'].update(after);world.setdefault('household_support_history',[]).extend(result)
     return result
 
