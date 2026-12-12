@@ -1017,3 +1017,154 @@ def possible_household_purchase_reorganization_formations(world,actor,experience
             'not_known_cause_or_required_formation':True})
         if len(out)>=4:break
     return out
+
+
+# HA XXIX: ordinary acquired meanings can furnish a differentiated inquiry.
+PROCUREMENT_INQUIRY_GROUND='RECRUITED_PROCUREMENT_FORM_AND_PRESENT_PUBLIC_NOTICE'
+
+
+def _procurement_form_source(actor,form,course,earlier):
+    """An ordinary formation actually cites the particular three-event course.
+
+    No new form kind, means, or world-backed admission authority is implied.
+    Caller has independently qualified the material course and form standing.
+    """
+    b=form.get('historical_formation') or {};q=course['purchase_receipt'];n=course['notice_source']
+    if (b.get('actor')!=actor or b.get('event')!=q['event_ref']
+            or b.get('experience_ref')!=q['experience_ref']
+            or b.get('retained_prior_episode_dependency') is not True
+            or b.get('retained_current_receipt_dependency') is not True
+            or course['earlier_blocked_attempt_ref']!=earlier['id']
+            or form.get('enables')!=[] or form.get('tendencies')
+            or b.get('new_undertaking_ref') or b.get('activity_refs')
+            or {x.get('ref') for x in b.get('prior_episodes',[])}!={earlier['episode_ref'],n['episode_ref']}
+            or {x.get('ref') for x in b.get('received_signs',[])}!={q['perceived_cue_ref']}):return None
+    return {'form_ref':form['id'],'formation_digest':digest(b),
+            'course_ref':course['id'],'origin_episode_ref':q['episode_ref'],
+            'earlier_notice_ref':n['notice_ref'],'origin_clock':q['clock'],
+            'origin_site':q['site']}
+
+
+def _procurement_form_sources(world,actor):
+    from .historical_formation import historical_form_standing
+    forms=[f for f in actor.get('forms',{}).values()
+           if (f.get('historical_formation') or {}).get('retained_prior_episode_dependency') is True
+           and (f.get('historical_formation') or {}).get('retained_current_receipt_dependency') is True
+           and f.get('enables')==[]]
+    if not forms or actor.get('role')!='adult' or not world.get('household_reproduction_charters'):return []
+    cs,_,_,_,_=_history(world);out=[]
+    for hid,c in sorted(cs.items()):
+        if actor['id'] not in c['shoppers']:continue
+        courses=personally_lived_selected_alternative_market_purchases(world,actor,hid)
+        earlier={q['id']:q for q in personally_lived_selected_purchase_attempts(world,actor,hid)}
+        for q in courses:
+            b=earlier.get(q['earlier_blocked_attempt_ref'])
+            if b is None:continue
+            for f in forms:
+                row=_procurement_form_source(actor['id'],f,q,b)
+                if row is not None and historical_form_standing(actor,f):out.append(row)
+    return sorted(out,key=lambda q:(q['origin_clock'],q['form_ref'],q['course_ref']))
+
+
+def _procurement_inquiry_option(actor,clock,site,source,base):
+    """Compose a recruited source with an independently issued notice option."""
+    ref=base['world_request']['material_object_ref']
+    if (source['origin_clock']>=clock or ref==source['earlier_notice_ref']
+            or not isinstance(ref,str) or not ref
+            or base.get('notice_presence_ref')!='public_notice_visible:'+ref+':'+str(clock)
+            or base['world_request']!={'operation':'INSPECT','addressed_party_ref':None,'material_object_ref':ref}
+            or base.get('actor')!=actor or base.get('as_of_clock')!=clock
+            or base.get('operation')!='INSPECT' or base.get('project_id') is not None
+            or base.get('grounds_status')!='ACTOR_ACCESSIBLE_UNREAD_PUBLIC_NOTICE'):return None
+    basis={'actor':actor,'clock':clock,'site':site,'source':source,'notice':base['notice_presence_ref']}
+    return {**copy(base),'option_id':stable_id('procurement_formed_inquiry',basis),
+            'grounds_status':PROCUREMENT_INQUIRY_GROUND,
+            'binding_status':'RECRUITED_FORM_AND_PRESENT_NOTICE_NOT_CAUSAL_REASON_OR_CONTENT',
+            'procurement_form_source':copy(source),'inquiry_site':site}
+
+
+def procurement_formed_inquiry_alternatives(world,actor,access,situated,notice_options):
+    """Only the surviving native INSPECT field receives this alternative.
+
+    A standing form without actual recruitment is insufficient. Public words
+    are not delivered before inspection; the new option is not a requirement
+    to investigate, nor proof of what the actor consciously intends.
+    """
+    if (actor['id']!=access.actor or access.world_clock!=world['clock']
+            or not any(q['action']=='INSPECT' for q in situated['candidate_actions'])):return []
+    active={f['id'] for f in situated['recruited']};out=[]
+    for source in reversed(_procurement_form_sources(world,actor)):
+        if source['form_ref'] not in active:continue
+        for base in notice_options:
+            row=_procurement_inquiry_option(actor['id'],world['clock'],access.location,source,base)
+            if row is not None:out.append(row)
+            if len(out)>=8:return out
+    return out
+
+
+def possible_procurement_formed_inquiry_formations(world,actor,experience,event_ref):
+    """A later actual elected inquiry may reconstitute the acquired meaning.
+
+    Requalify the exact selected source, pre-event recruitment, independent
+    performed inspection and own receipt. Offer the ordinary ADD_FORM
+    interface, not a new authority or a mandatory rational conclusion.
+    """
+    from .ordinary_occasions import _personally_lived_occurrence
+    aid=actor['id'];clock=experience.get('clock');site=experience.get('location')
+    if (experience.get('actor')!=aid or experience.get('own_action')!='INSPECT'
+            or experience.get('status')!='PERFORMED' or clock!=world['clock']):return []
+    paths=[p for p in actor.get('evidence_paths',[]) if p.get('event')==event_ref
+           and p.get('experience_ref')==experience.get('ref')]
+    if len(paths)!=1:return []
+    p=paths[0];sel=p.get('selected_procurement_formed_inquiry_analytic_only')
+    if not isinstance(sel,dict) or not isinstance(sel.get('procurement_form_source'),dict):return []
+    source=sel['procurement_form_source'];ref=(sel.get('world_request') or {}).get('material_object_ref')
+    if (source not in _procurement_form_sources(world,actor)
+            or source['form_ref'] not in p.get('pre_event_affective_recruitment_analytic_only',[])
+            or p.get('own_action')!='INSPECT' or p.get('selected_project_refs')!=[]
+            or p.get('purpose_status')!='ACTOR_POLICY_NO_ATTESTED_PROJECT_PURPOSE'
+            or p.get('practical_option_ref')!=sel.get('option_id')
+            or p.get('provisional_end_trial_ref_analytic_only')):return []
+
+    if not isinstance(ref,str) or not ref or type(clock) is not int or clock<1:return []
+    presence='public_notice_visible:'+ref+':'+str(clock-1)
+    # Reconstruct the incumbent notice option schema as it was at election,
+    # not a new visible option at the now advanced clock.
+    base={'option_id':stable_id('visible_notice_inspection',{'actor':aid,'clock':clock-1,'cue':presence}),
+        'actor':aid,'as_of_clock':clock-1,'operation':'INSPECT','project_id':None,
+        'grounds_status':'ACTOR_ACCESSIBLE_UNREAD_PUBLIC_NOTICE','binding_status':'EXACT_PRESENT_NOTICE_NOT_CONTENT_OR_SUCCESS',
+        'notice_presence_ref':presence,'world_request':{'operation':'INSPECT','addressed_party_ref':None,'material_object_ref':ref},
+        'anticipated_difference':None,'beneficiary_as_apprehended':None,'priority':None,
+        'not_actor_self_account':True,'not_world_outcome':True,'source_grade':GRADE}
+    if sel!=_procurement_inquiry_option(aid,clock-1,site,source,base):return []
+    events=[e for e in world.get('public_history',[]) if e.get('actor')==aid
+            and e.get('clock')==clock and e.get('action')=='INSPECT' and e.get('object_ref')==ref]
+    if len(events)!=1:return []
+    own=_personally_lived_occurrence(world,actor,events[0],'INSPECT',site)
+    if not own or own['event_ref']!=event_ref or own['experience_ref']!=experience['ref']:return []
+    signs=[q for q in experience.get('perceived_cues',[]) if q.get('id')==own['perceived_cue_ref']
+           and q.get('kind')=='performed_inspect' and q.get('source_actor')==aid
+           and q.get('public_notice_ref')==ref]
+    episodes=[e for e in actor.get('lived_genesis_episodes',[]) if e.get('id')==own['episode_ref']]
+    if (len(signs)!=1 or len(episodes)!=1 or episodes[0].get('selection_source')!='ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE'
+            or episodes[0].get('selected_practical_option_ref')!=sel['option_id']
+            or episodes[0].get('selected_project_refs')!=[] or episodes[0].get('selected_possible_end_trial_ref')
+            or episodes[0].get('selected_addressed_party_ref') is not None):return []
+    exposures=[n for n in actor.get('notice_exposures',[]) if n.get('event_ref')==event_ref
+               and n.get('experience_ref')==experience['ref'] and n.get('public_notice_ref')==ref
+               and n.get('received_cue_ref')==own['perceived_cue_ref']]
+    if len(exposures)!=1:return []
+    n=exposures[0];sign=signs[0]
+    if (n.get('id')!=stable_id('encountered_public_notice',{'actor':aid,'event':event_ref,'notice':ref,
+                    'received_cue':own['perceived_cue_ref']})
+            or n.get('inspected_at_clock')!=clock
+            or n.get('public_words_available')!=sign.get('tags')
+            or n.get('private_statement_not_public_content')):return []
+    return [{'kind':'ADD_FORM','source_form_ref':source['form_ref'],
+             'prior_own_procurement_site':source['origin_site'],'present_inquiry_site':site,
+             'personally_inspected_notice_ref':ref,
+             'formation_basis':{'experience_ref':experience['ref'],'cue_refs':[own['perceived_cue_ref']],
+                 'prior_episode_refs':[source['origin_episode_ref']],
+                 'source_form_refs':[source['form_ref']],
+                 'retain_named_prior_episode_witnesses':True,'retain_current_receipt_witness':True},
+             'not_exclusive_reason_truth_or_new_means':True,'optional_reconstitution':True}]

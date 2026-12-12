@@ -14,12 +14,15 @@ from um_sorok_organism.constitution import actor_access,materialize,compose
 from um_sorok_organism.household_reproduction import (
     NOTICE_MARKET_GROUND,_market_notice_words_match,household_practical_alternatives,
     qualifies_own_purchase_selection,personally_lived_household_purchase_reorganizations,
-    personally_lived_selected_alternative_market_purchases,_alternative_market_option)
+    personally_lived_selected_alternative_market_purchases,_alternative_market_option,
+    PROCUREMENT_INQUIRY_GROUND,_procurement_form_source,_procurement_inquiry_option,
+    procurement_formed_inquiry_alternatives,possible_procurement_formed_inquiry_formations)
 from um_sorok_organism.types import stable_id
 
 BUY='BUY_HOUSEHOLD_FOOD'
 DELIVER='DELIVER_HOUSEHOLD_FOOD'
 NOTICE='hall-market-offer'
+LATER_NOTICE='workshop-public-course'
 
 class MarketWordsCourt(unittest.TestCase):
     def test_exact_public_words(self):
@@ -77,23 +80,78 @@ class MarketWordsCourt(unittest.TestCase):
         self.assertIsNone(option(site='workshop'))
         self.assertIsNone(option(bs=[b,{**b,'id':'newer','clock':7,'own_status':'PERFORMED'}]))
 
+    def test_procurement_form_source_exactness(self):
+        q={'event_ref':'purchase-event','experience_ref':'purchase-ex','episode_ref':'purchase-ep',
+           'perceived_cue_ref':'buy-sign','clock':8,'site':'hall'}
+        c={'id':'course','purchase_receipt':q,'earlier_blocked_attempt_ref':'blocked',
+           'notice_source':{'notice_ref':'old','episode_ref':'read-ep'}}
+        e={'id':'blocked','episode_ref':'blocked-ep'}
+        b={'actor':'mother','event':'purchase-event','experience_ref':'purchase-ex',
+           'retained_prior_episode_dependency':True,'retained_current_receipt_dependency':True,
+           'prior_episodes':[{'ref':'blocked-ep'},{'ref':'read-ep'}],
+           'received_signs':[{'ref':'buy-sign'}],'activity_refs':[]}
+        f={'id':'form','enables':[],'historical_formation':b}
+        def source(f=f,c=c,e=e):return _procurement_form_source('mother',f,c,e)
+        s=source();self.assertIsNotNone(s)
+        for key,value in [('actor','father'),('event','another'),('experience_ref','other'),
+                          ('retained_prior_episode_dependency',False),('retained_current_receipt_dependency',False),
+                          ('prior_episodes',[{'ref':'blocked-ep'}]),('received_signs',[{'ref':'foreign'}]),
+                          ('new_undertaking_ref','project'),('activity_refs',['project'])]:
+            self.assertIsNone(source(f={**f,'historical_formation':{**b,key:value}}))
+        self.assertIsNone(source(f={**f,'enables':['INSPECT']}))
+        self.assertIsNone(source(f={**f,'tendencies':[{'action':'INSPECT'}]}))
+        self.assertIsNone(source(c={**c,'earlier_blocked_attempt_ref':'other'}))
+        base={'actor':'mother','as_of_clock':11,'operation':'INSPECT','project_id':None,
+              'grounds_status':'ACTOR_ACCESSIBLE_UNREAD_PUBLIC_NOTICE','notice_presence_ref':'public_notice_visible:new:11',
+              'world_request':{'operation':'INSPECT','addressed_party_ref':None,'material_object_ref':'new'}}
+        def option(s=s,b=base):return _procurement_inquiry_option('mother',11,'workshop',s,b)
+        row=option();self.assertIsNotNone(row)
+        self.assertEqual(row['world_request'],base['world_request'])
+        self.assertNotIn('public_words_available',row)
+        self.assertEqual(option(),row)
+        self.assertIsNone(option(s={**s,'origin_clock':11}))
+        self.assertIsNone(option(s={**s,'earlier_notice_ref':'new'}))
+        for key,value in [('actor','father'),('as_of_clock',10),('operation','MOVE'),('project_id','p'),
+                          ('grounds_status','UNISSUED'),('notice_presence_ref','forged')]:
+            self.assertIsNone(option(b={**base,key:value}))
+        self.assertIsNone(option(b={**base,'world_request':{**base['world_request'],'addressed_party_ref':'father'}}))
+
 class AlternativeMarketCourse(unittest.TestCase):
     def test_actual_inspection_then_optional_alternative_purchase(self):
         options=[]
-        for mode in ('unread','read_decline','read_unfunded','read_funded'):
+        for mode in ('unread','read_decline','read_unfunded','read_funded','read_funded_form'):
             with self.subTest(mode=mode),TemporaryDirectory() as d:
                 self.arm(Path(d)/'life',mode,options)
         # Funding changes after the same personal receipt; it is not part
         # of the option identity or semantic content.
         self.assertEqual(options[0],options[1])
+        self.assertEqual(options[0],options[2])
 
     def arm(self,db,mode,options):
-        state={'choose':None,'offers':[],'forms':[]}
+        state={'choose':None,'offers':[],'forms':[],'inquiries':[]}
         def cb(task,p):
             if task=='expression':return {'task':task,'surface':'Ordinary life.'}
             if task=='development':
                 if p['actor']['id']=='mother':
-                    state['forms'].extend(deepcopy(p.get('historically_possible_household_purchase_reorganizations',[])))
+                    offers=p.get('historically_possible_household_purchase_reorganizations',[])
+                    state['forms'].extend(deepcopy(offers))
+                    if mode=='read_funded_form' and offers:
+                        b=offers[0]['formation_basis']
+                        return {'task':task,'candidates':[{'kind':'ADD_FORM',
+                            'form':{'id':'procurement-meaning','kind':'MEDIATOR',
+                                'content':'A public notice can matter when an ordinary arrangement changes.',
+                                'cues':['public_notice'],'enables':[],
+                                'scope':{'locations':['hall','workshop']},'access':'tacit'},
+                            'formation_basis':b}]}
+                    inquiries=p.get('historically_possible_procurement_formed_inquiries',[])
+                    state['inquiries'].extend(deepcopy(inquiries))
+                    if mode=='read_funded_form' and inquiries:
+                        return {'task':task,'candidates':[{'kind':'ADD_FORM',
+                            'form':{'id':'later-inquiry-meaning','kind':'MEDIATOR',
+                                'content':'What is publicly written has to be considered in its own setting.',
+                                'cues':['public_notice'],'enables':[],
+                                'scope':{'locations':['workshop']},'access':'tacit'},
+                            'formation_basis':inquiries[0]['formation_basis']}]}
                 return {'task':task,'candidates':[]}
             if task!='actor_attempt':raise AssertionError(task)
             if p['actor']['id']!='mother':return {'task':task,'action':'WAIT'}
@@ -102,6 +160,8 @@ class AlternativeMarketCourse(unittest.TestCase):
             if kind=='ACTOR_ACCESSIBLE_UNREAD_PUBLIC_NOTICE':
                 rows=[q for q in rows if q['world_request']['material_object_ref']==NOTICE]
             if kind==NOTICE_MARKET_GROUND:state['offers']=deepcopy(rows)
+            if kind==PROCUREMENT_INQUIRY_GROUND:
+                rows=[q for q in rows if q['world_request']['material_object_ref']==LATER_NOTICE]
             self.assertLessEqual(len(rows),1)
             return {'task':task,'practical_option_id':rows[0]['option_id']} if rows else {'task':task,'action':'WAIT'}
         svc=ValidatingSemanticService(CallbackLLMProvider(cb))
@@ -129,6 +189,8 @@ class AlternativeMarketCourse(unittest.TestCase):
             w.setdefault('public_notices',[]).append({'id':NOTICE,'location':'hall','public':True,
                 'effective_from':0,'public_terms':['BUY_HOUSEHOLD_FOOD'],
                 'public_text':'Household purchases may be attempted here.'})
+            w['public_notices'].append({'id':LATER_NOTICE,'location':'workshop','public':True,
+                'effective_from':0,'public_terms':['WORK'],'public_text':'Ask about the next work session.'})
             for edge in w['ordinary_route_network']['edges']:edge['last_clock']=1000
             for a in people:
                 if a['id']=='mother':
@@ -154,7 +216,7 @@ class AlternativeMarketCourse(unittest.TestCase):
             x=r.step('mother');self.assertEqual((x['attempt'],x['status']),('INSPECT','PERFORMED'))
             self.assertEqual(len(offered()),1)
             # The independent contribution is deliberately after inspection.
-            performed('father','CONTRIBUTE_HOUSEHOLD_CASH','household') if mode=='read_funded' else performed('father','WAIT')
+            performed('father','CONTRIBUTE_HOUSEHOLD_CASH','household') if mode in ('read_funded','read_funded_form') else performed('father','WAIT')
             a=actor();e,_=field();rows=offered();self.assertEqual(len(rows),1);row=rows[0]
             self.assertEqual(row['binding_status'],'RECEIVED_PUBLIC_OFFER_NOT_PRESENT_PURCHASING_POWER')
             self.assertTrue(qualifies_own_purchase_selection(world(),a,e,BUY,row,row['option_id'],[],None,None))
@@ -177,7 +239,7 @@ class AlternativeMarketCourse(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'HOUSEHOLD_COURSE_CANNOT_BE_EXTERNALLY_REBOUND'):
                 r.plan('mother',object_ref='other')
             before=world()['sites']['hall']['food']
-            x=r.step('mother');funded=mode=='read_funded'
+            x=r.step('mother');funded=mode in ('read_funded','read_funded_form')
             self.assertEqual((x['attempt'],x['status']),(BUY,'PERFORMED' if funded else 'BLOCKED'))
             self.assertEqual(world()['sites']['hall']['food'],before-int(funded))
             a=actor()
@@ -209,6 +271,32 @@ class AlternativeMarketCourse(unittest.TestCase):
             performed('mother','MOVE','home')
             self.assertEqual(personally_lived_selected_alternative_market_purchases(world(),actor(),'household'),retained)
             self.assertEqual(DELIVER in field()[0].affordances,funded)
+            if mode=='read_funded_form':
+                from um_sorok_organism.historical_formation import historical_form_standing
+                from um_sorok_organism.world import visible_notice_alternatives
+                performed('mother','REST');performed('mother','MOVE','workshop')
+                a=actor();w=world();e=actor_access(a,w)
+                from dataclasses import asdict
+                def choices(a):
+                    e=actor_access(a,w);s=asdict(compose(materialize(a,w),e))
+                    return procurement_formed_inquiry_alternatives(w,a,e,s,visible_notice_alternatives(w,a,e))
+                self.assertTrue(historical_form_standing(a,a['forms']['procurement-meaning']))
+                self.assertEqual(len(choices(a)),1)
+                cut=deepcopy(a);cut['forms'].pop('procurement-meaning')
+                self.assertFalse(choices(cut))
+                cut=deepcopy(a);cut['notice_exposures']=[]
+                self.assertFalse(choices(cut))
+                self.assertTrue(visible_notice_alternatives(w,cut,actor_access(cut,w)))
+                state['choose']=None;self.assertEqual(r.step('mother')['attempt'],'WAIT')
+                self.assertFalse(state['inquiries'])
+                state['choose']=PROCUREMENT_INQUIRY_GROUND
+                x=r.step('mother');self.assertEqual((x['attempt'],x['status']),('INSPECT','PERFORMED'))
+                self.assertEqual(len(state['inquiries']),1)
+                a=actor();f=a['forms']['later-inquiry-meaning']
+                self.assertTrue(historical_form_standing(a,f))
+                self.assertEqual(f['historical_formation']['source_form_refs'],['procurement-meaning'])
+                cut=deepcopy(a);cut['forms'].pop('procurement-meaning')
+                self.assertFalse(historical_form_standing(cut,f))
             self.assertTrue(r.verify()['valid'])
         finally:r.close()
 

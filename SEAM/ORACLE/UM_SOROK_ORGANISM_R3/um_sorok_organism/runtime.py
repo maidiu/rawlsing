@@ -626,6 +626,9 @@ class ConstitutiveRuntime:
                     option={'action':'INSPECT','score':.045,'basis':['PRESENT_PUBLIC_NOTICE'],'project_courses':[],'practical_alternatives':[]}
                     options.append(option)
                 option.setdefault('practical_alternatives',[]).extend(rows)
+                from .household_reproduction import procurement_formed_inquiry_alternatives
+                option['practical_alternatives'].extend(
+                    procurement_formed_inquiry_alternatives(world,actor,e,situated,rows))
         if requesting_actor is not None:
             valid=COOPERATIVE.get(requesting_action,set())
             opts=[o for o in options if o['action'] in valid]
@@ -947,7 +950,7 @@ class ConstitutiveRuntime:
                         if a['project_id'] is None),None)
                 else:
                     selected_alternative=None
-            if (selected_alternative and selected_alternative.get('grounds_status') in ('ACTOR_ACCESSIBLE_UNREAD_PUBLIC_NOTICE','ACTOR_ACCESSIBLE_COURSE_STATEMENT_DESK','ACTOR_LOCAL_CARE_NOTICE_ENTRANCE')
+            if (selected_alternative and selected_alternative.get('grounds_status') in ('ACTOR_ACCESSIBLE_UNREAD_PUBLIC_NOTICE','ACTOR_ACCESSIBLE_COURSE_STATEMENT_DESK','ACTOR_LOCAL_CARE_NOTICE_ENTRANCE','RECRUITED_PROCUREMENT_FORM_AND_PRESENT_PUBLIC_NOTICE')
                     and option_id is None):selected_alternative=None
             from .residential_tenure import OPERATIONS as RESIDENCE_OPERATIONS
             if action=='USE_BODILY_SUPPORT' and (option_id is None or selected_alternative is None
@@ -1327,10 +1330,13 @@ class ConstitutiveRuntime:
                     'occasion_basis':selected_alternative.get('occasion_basis'),
                     'occasion_notice_ref':selected_alternative.get('occasion_notice_ref'),
                     'occasion_predecessor_ref':selected_alternative.get('occasion_predecessor_ref')}
-            if selected_alternative and selected_alternative.get('grounds_status')=='ACTOR_ACCESSIBLE_UNREAD_PUBLIC_NOTICE':
-                if (action!='INSPECT' or option_id!=selected_alternative['option_id'] or selected_refs or trial_choice is not None):
+            if selected_alternative and selected_alternative.get('grounds_status') in (
+                    'ACTOR_ACCESSIBLE_UNREAD_PUBLIC_NOTICE','RECRUITED_PROCUREMENT_FORM_AND_PRESENT_PUBLIC_NOTICE'):
+                if (action!='INSPECT' or option_id!=selected_alternative['option_id'] or selected_refs or trial_choice is not None or requesting_actor is not None):
                     raise ValueError('PUBLIC_NOTICE_EXACT_ACTOR_OPTION_REQUIRED')
                 practical['selected_public_notice_presence_ref']=selected_alternative['notice_presence_ref']
+                if selected_alternative['grounds_status']=='RECRUITED_PROCUREMENT_FORM_AND_PRESENT_PUBLIC_NOTICE':
+                    practical['selected_procurement_formed_inquiry_analytic_only']=copy(selected_alternative)
             if selected_alternative and selected_alternative.get('grounds_status') in ('ACTOR_ACCESSIBLE_COURSE_STATEMENT_DESK','ACTOR_LOCAL_CARE_NOTICE_ENTRANCE'):
                 desk=selected_alternative['grounds_status']=='ACTOR_ACCESSIBLE_COURSE_STATEMENT_DESK'
                 if action!='INSPECT' or option_id!=selected_alternative['option_id'] or selected_refs or trial_choice is not None:
@@ -2073,6 +2079,9 @@ class ConstitutiveRuntime:
                 **({'selected_own_market_notice_course_analytic_only':copy(
                     experience['own_practical_selection']['selected_own_market_notice_course_analytic_only'])}
                    if (experience.get('own_practical_selection') or {}).get('selected_own_market_notice_course_analytic_only') else {}),
+                **({'selected_procurement_formed_inquiry_analytic_only':copy(
+                    experience['own_practical_selection']['selected_procurement_formed_inquiry_analytic_only'])}
+                   if (experience.get('own_practical_selection') or {}).get('selected_procurement_formed_inquiry_analytic_only') else {}),
                 'event':objective_ref,'experience_ref':experience['ref'],
                 'own_action':own,'purpose_status':own_selection['status'],
                 'selected_project_ref':own_selection.get('project_id'),
@@ -2344,6 +2353,8 @@ class ConstitutiveRuntime:
             method_view=statement_method_world_view(world,actors[aid])
             from .household_reproduction import possible_household_purchase_reorganization_formations
             household_reorganizations=possible_household_purchase_reorganization_formations(world,actors[aid],experience,objective_ref)
+            from .household_reproduction import possible_procurement_formed_inquiry_formations
+            procurement_inquiries=possible_procurement_formed_inquiry_formations(world,actors[aid],experience,objective_ref)
             proposal=self.semantic.proposal('development',{'actor':{'id':aid,'role':actors[aid]['role'],
                 'body':copy(actors[aid]['body']),'location':actors[aid]['location']},
                 'clock':world['clock'],'experience':experience,
@@ -2351,6 +2362,7 @@ class ConstitutiveRuntime:
                 **({'historically_possible_reconstitutive_relation_revisions':copy(relation_revisions)} if relation_revisions else {}),
                 'actor_forms':copy(actors[aid]['forms']),
                 'historically_possible_lived_affects':copy(lived_affects),
+                **({'historically_possible_procurement_formed_inquiries':procurement_inquiries} if procurement_inquiries else {}),
                 **({'historically_possible_household_purchase_reorganizations':household_reorganizations}
                    if household_reorganizations else {}),
                 **({'historically_possible_material_cultural_reconstitutions':copy(material_reconstitutions)} if material_reconstitutions else {}),
