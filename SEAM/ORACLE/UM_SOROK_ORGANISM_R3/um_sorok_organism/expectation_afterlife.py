@@ -195,7 +195,10 @@ def _course_revision_prefix(owner,exp,aff):
 def project_course_affect(owner,exp,aff):
     prefix=_course_revision_prefix(owner,exp,aff)
     if not prefix:return aff
-    rev=prefix[-1]
+    return _project_course_revision(aff,prefix[-1])
+
+
+def _project_course_revision(aff,rev):
     return {**aff,'course_orientation':rev['course_orientation'],'personal_sense':rev['personal_sense'],
             'affect_name':rev['affect_name'],'origin_course_orientation':aff['course_orientation'],
             'course_reconstitution_ref':rev['id'],'not_rewriting_historical_affect':True}
@@ -992,9 +995,51 @@ def freeze_exercised_affect_candidates(selection):
     rows=[r for r in selection.get('selected_course_affects_analytic_only',[])
           if r.get('option_id')==selection['option_id'] and r.get('project_id')==selection.get('project_id')]
     if len(rows)!=1:return []
-    return [{'affect_ref':a['id'],'affect_digest':digest(a),'project_ref':rows[0]['project_id'],
+    frozen=[{'affect_ref':a['id'],'affect_digest':digest(a),'project_ref':rows[0]['project_id'],
              'option_ref':rows[0]['option_id']} for a in rows[0]['affects']
             if type(a.get('depth')) is int and a['depth']>=2 and a.get('basis',{}).get('formation_source') is None]
+    # The bounded HB182 branch: an already revised first-order singing
+    # valuation may be exercised in an exact, independently settled solo
+    # course. Neither an unrevised first-order affect nor a merely offered
+    # alternative is such an ingredient. The reader reconstructs the exact
+    # historical projection rather than substituting today's orientation.
+    ctx=selection.get('singing_course_context');pid=selection['project_id'];clock=selection.get('as_of_clock')
+    if (not isinstance(ctx,dict) or ctx.get('kind') not in ('REMUNERATED_SINGING','UNPAID_SINGING')
+            or selection.get('selected_project_refs')!=[pid] or type(clock) is not int
+            or selection.get('world_request')!={'operation':'SING','addressed_party_ref':None,'material_object_ref':None}):return frozen
+    for a in rows[0]['affects']:
+        if (type(a.get('depth')) is int and a['depth']==1 and a.get('actor')==selection.get('actor')
+                and a.get('project_ref')==pid and a.get('basis',{}).get('formation_source') is None
+                and a.get('basis',{}).get('singing_course_context')==ctx
+                and isinstance(a.get('course_reconstitution_ref'),str)
+                and a.get('not_rewriting_historical_affect') is True):
+            frozen.append({'affect_ref':a['id'],'affect_digest':digest(a),'project_ref':pid,'option_ref':selection['option_id'],
+                'course_revision_ref':a['course_reconstitution_ref'],'singing_course_context':copy(ctx),'at_choice_clock':clock})
+    return frozen
+
+
+def _exercised_course_revision(owner,exp,aff,ep,path,frozen):
+    ctx=frozen.get('singing_course_context');clock=ep.get('clock');pid=frozen.get('project_ref')
+    if (not isinstance(ctx,dict) or aff.get('depth')!=1 or ctx!=aff.get('basis',{}).get('singing_course_context')
+            or aff.get('basis',{}).get('formation_source') is not None
+            or ep.get('actor_felt_attempt')!='SING' or ep.get('selected_material_object_ref') is not None
+            or ep.get('selected_addressed_party_ref') is not None or ep.get('selected_project_refs')!=[pid]
+            or type(clock) is not int or frozen.get('at_choice_clock')!=clock-1
+            or not _singing_path(owner,path,pid,ctx)):return None
+    prefix=[r for r in _course_revision_prefix(owner,exp,aff) if r['basis']['clock']<clock]
+    if not prefix:return None
+    rev=prefix[-1]
+    if (rev['id']!=frozen.get('course_revision_ref')
+            or digest(_project_course_revision(aff,rev))!=frozen.get('affect_digest')):return None
+    kind='own_contribution_payment' if ctx['kind']=='REMUNERATED_SINGING' else 'performed_sing'
+    sign=_one([q for q in path.get('lived_affect_signs_analytic_only',[]) if q.get('kind')==kind
+              and q.get('source_actor')==aff.get('actor') and q.get('ref') in path.get('received_cue_refs',[])
+              and q.get('ref') in ep.get('received_sign_refs',[])])
+    if not sign:return None
+    return {'revision_ref':rev['id'],'revision_prefix_digest':digest(prefix),'singing_course_context':copy(ctx),
+            'received_course_sign_ref':sign['ref'],'as_of_exercise_clock':clock,
+            'not_current_orientation_or_payment_amount':True}
+
 
 
 def _joint_care_affect_receipts(owner,view,ep,path):
@@ -1090,9 +1135,14 @@ def exercised_affect_source_rows(owner, location, before_clock, episode_refs=Non
             if (not pair or w.get('project_ref')!=pid or (not plural and w.get('option_ref')!=path.get('practical_option_ref'))
                     or (plural and pair[1].get('basis',{}).get('singing_course_context') is not None)
                     or pair[1].get('project_ref')!=pid or type(pair[1].get('depth')) is not int
-                    or pair[1]['depth']<2 or digest(pair[1])!=w.get('affect_digest')
                     or pair[1]['basis'].get('location')!=location or not _affect_history(owner,*pair)):
                 continue
+            revised=None
+            if 'course_revision_ref' in w:
+                if plural:continue
+                revised=_exercised_course_revision(owner,*pair,ep,path,w)
+                if revised is None:continue
+            elif pair[1]['depth']<2 or digest(pair[1])!=w.get('affect_digest'):continue
             origin=_one([i for i,p in enumerate(paths) if p.get('event')==pair[1]['origin_event_ref']])
             index=next(i for i,p in enumerate(paths) if p is path)
             if origin is None or origin>=index:continue
@@ -1102,6 +1152,7 @@ def exercised_affect_source_rows(owner, location, before_clock, episode_refs=Non
                'episode_ref':ep['id'],'event_ref':ev,'experience_ref':ex,'operation':op,'location':location,
                'as_of_clock':before_clock,'episode_digest':digest(ep),'selection_digest':digest(w),
                'operational_receipt_digest':digest(own),'received_sign_refs':received,
+               **({'exercised_course_revision_receipt':revised} if revised is not None else {}),
                **({'joint_care_receipt':{'selected_project_refs':copy(ids),'joint_option_ref':w['joint_option_ref'],
                     'selected_addressed_courses':copy(roster),'recipient_ref':w['recipient_ref'],
                     'participation_digest':digest(part),'all_selected_course_receipts':[{
