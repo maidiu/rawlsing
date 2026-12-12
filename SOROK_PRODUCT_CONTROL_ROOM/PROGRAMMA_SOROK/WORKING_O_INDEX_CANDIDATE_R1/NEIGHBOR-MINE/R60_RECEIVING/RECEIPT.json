@@ -1,0 +1,80 @@
+{
+  "schema": "NAHAG_R60_EXACT_NATIVE_RECEIVING_SUMMARY_V1",
+  "state": "LOCALLY_EXECUTED_TWICE_IDENTICAL_CANDIDATE",
+  "base": {
+    "manifest": "c36196d5c682a58ff514c9455ce1c72188a0fc460083887f93cc2f713105ddc8",
+    "db": "ec12126a17fc194fc2cef8553b108fef1bac2c00fae8bcb4d4fef2a851b11bc6",
+    "archive": "cb9fccd0e086ad71c124f3c0bf51a024b96859facbccd04792036d87d40b1781",
+    "hosted_run": 49034789190,
+    "hosted_artifact": 16642499404,
+    "authentication": "All 1387 members hash/size, exact archive/manifest/database/receipt, CRC, integrity OK, FK zero verified locally; hosted job success."
+  },
+  "output": {
+    "archive_sha256": "e1d8fc4c125cba85e6c7efe105f5af06975d6a77f2ee992a3d04b63e19fcdff4",
+    "archive_bytes": 207426303,
+    "manifest": "4cfc2ce18ceb892810756845ba6c9be4ff39cea56fa1793d7954a7a498fbeabe",
+    "db": "a3ae4f5c15041af5ecbd7c46503959766c47ee7826667ef97e519cc6ba6823fc",
+    "receipt": "2bb3b57246c52f5ed6545549b23b3b9049125714735ff6199b6fbbb847767ecd",
+    "payloads": 1389,
+    "apply_sha256": "176159050cffc4fa63d0e0e3835e2a967415eae275407691e05c1d5c6f08cbcb"
+  },
+  "counts": {
+    "transformations_revised": 8,
+    "navigation_revised": 53,
+    "ruh_membership_rebounds": 8,
+    "versions": 25821,
+    "participants": 83413,
+    "objects": 19937,
+    "new_versions": 61,
+    "new_participants": 260,
+    "historical_bindings_conserved": 255,
+    "source_tables": 14,
+    "stale_refusals": 61,
+    "rollback_repeat": 61,
+    "direct": 3255,
+    "uncompared": 343,
+    "distribution": {
+      "joined_interconstitution": 104,
+      "bounded_local_realization": 83,
+      "partial": 85
+    },
+    "grade_promotions": 0
+  },
+  "decisions": {
+    "MINE_B30:expression_occurrence_binding": "145d262e7842f5855474e1f9e5608f2dec26f257c362fd049efe5155910222a5",
+    "B14:particular_other_symbolic_to_operative_material_activity": "10a13a5e66dab14948b81faeee433627f7717a5c520722a3b1abe62c088aed0c",
+    "CULTURAL_OBLIGATION:inquiry": "78be71afc8aeaf69bd29db576c178ec107d5ac81cd963417f90488efab8ad613",
+    "B18:private": "eab1f3aea8f04d8a0b7e4d9e05e422ace06613606f8618b330ff6cfefe1a8ddb",
+    "B19:memory": "5bf7e7182148ff6489a14a7a1adef57f2c3027db06dbddbfa3b4a1ea263a1939",
+    "GENERATIVE:private_operation_and_later_actual_behavior": "c69776e026d49a300749063acd7c27cb1c31e9be7dc3c749fd614d32dd79302e",
+    "MINE_B36:particular_other_models_and_retrospective_understanding": "34e71e2c671c743246cd820566e27854c0389513614e22f67cf3fdda495d6762",
+    "B06:operative_qualitative_possible_end": "420a04de8f85ec8f8fcdbd38911c56169300ee5316ac3153119173a33d01c08e"
+  },
+  "ruh": {
+    "source_revision": "RUH_NATIVE_R1",
+    "affected_movements": [
+      "RUH-04",
+      "RUH-06",
+      "RUH-07",
+      "RUH-11",
+      "RUH-13",
+      "RUH-22"
+    ],
+    "prior_pins_retained": true,
+    "strategic_hypothesis_edges": "NO_CHANGE",
+    "later_28_proposals": "HELD"
+  },
+  "carrier": {
+    "commit": "92a9ea0999ed210af6822365bf9b51a33abe950b",
+    "run": 49036731478,
+    "state": [
+      [
+        150833250755,
+        "in_progress",
+        null
+      ]
+    ],
+    "scope": "First-execution workflow is already committed; local known-output tuple established subsequently; hosted output must match before transport verification. R45 still selected."
+  },
+  "scope": "Both native R59-base seed17/31 executions completed; all 1389 payload hashes match byte-for-byte across outputs, both full native query checks pass. First attempt to package after second execution exceeded combined command timeout, incomplete ZIP rejected; separate packaging succeeded CRC and exact member set. No B organism or C integrated court rerun; current pre-offer source repair pending owner tests. No protected/grade/selection change or duplicate restricted archive publication."
+}
