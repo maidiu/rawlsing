@@ -24,7 +24,8 @@ class DependentTransportReception(unittest.TestCase):
                     w,people=mobility_world()
                     w['sites']['workshop']['ordinary_environment']={'source_ref':'independent destination light',
                         'origin_clock':0,'phases':[{'ticks':20,'light':'dark' if mode=='dark' else 'lit',
-                                                    'sound_path':'audible'}]}
+                                                    'sound_path':'audible'},
+                            {'ticks':20,'light':'lit' if mode=='dark' else 'dark','sound_path':'audible'}]}
                     if mode=='route_denied':w['ordinary_route_network']['edges'][0]['modes']=['ACTOR','HUMAN']
                     r.ledger.initialize(w,people);w=r.ledger.world()[1];actors=r.ledger.actors()
                     q={'kind':'ACTOR_FEASIBLE_DEPENDENT_TRANSPORT','actor_ref':'mother',
