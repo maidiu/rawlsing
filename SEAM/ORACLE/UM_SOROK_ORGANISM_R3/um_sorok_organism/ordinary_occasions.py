@@ -278,7 +278,7 @@ def _drop_in_receipt(world,p,t,a,ref,publication,material_context=None,object_ac
     return _receipt(world,p,t,a,p['activity'],ref,None,**occasion_terms(p,*bounds),
         public_notice_ref=publication['id'],public_notice_digest=digest(publication),
         **({'material_context_receipt':_qualified_historical_material_context(p,t,material_context)}
-           if material_context_requirements(p) else {}),
+           if 'required_material_context' in p else {}),
         **({'ordinary_object_act_ref':object_act_ref} if p['activity'] in MATERIAL_PLAY_ACTIVITIES else {}),
         **({'paid_service_basis':copy(service_basis)} if service_basis is not None else {}),
         no_independent_consent_or_attendance_inferred=True)
