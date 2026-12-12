@@ -68,6 +68,8 @@ class CrossSettingCulturalEnd(unittest.TestCase):
                       and q['world_request']['material_object_ref']=='direction']
             elif s['stage']=='read_local':
                 rows=[q for q in p['practical_options'] if q.get('operation')=='INSPECT'
+                      and q.get('grounds_status')=='ACTOR_LOCAL_PREPROJECT_ORDINARY_OCCASION'
+                      and q.get('occasion_basis')=='VISIBLE_PUBLIC_NOTICE_NOT_YET_READ'
                       and q['world_request']['material_object_ref']=='hall-song-poster']
             elif s['stage']=='move':
                 rows=[q for q in p['practical_options'] if q.get('grounds_status')==PUBLIC_DESTINATION_GROUND]
