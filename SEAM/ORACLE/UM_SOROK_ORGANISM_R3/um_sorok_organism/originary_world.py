@@ -107,6 +107,13 @@ def prepare_originary_world(world_id,spec,adult_ids):
         if controllerless_stock_contract(world,loc) is not None:
             controller,error=_effective_material_controller(world,loc,world['sites'][loc])
             if error or controller is not None:raise ValueError('ORIGINARY_STOCK_CONTROL_CONFLICT')
+            contract=world['sites'][loc]['controllerless_stock_production']
+            row={'location':loc,'contract':copy(contract),'contract_digest':digest(contract),
+                 'origin_spec_digest':digest({'category':SOURCE_CATEGORY,'content':spec}),
+                 'opening_input':world['sites'][loc]['stock_production_input'],'opening_stock':world['sites'][loc]['stock'],
+                 'not_actor_experience_or_empirical_law':True,'grade':GRADE}
+            row['id']=stable_id('originary_controllerless_stock',row)
+            world.setdefault('originary_controllerless_stock_sources',[]).append(row)
     positions=spec['adult_locations']
     for aid,site in positions.items():
         if (not _text(site) or site not in world['sites']
@@ -209,7 +216,7 @@ def originary_adult_context(world,spec,actor_id):
     # structural-history fields may have been added to the same opening.
     expected=prepare_originary_world(world['id'],spec,list(spec['adult_locations']))
     for k in ('sites','institutions','accounts','holdings','material_objects','public_notices',
-              'ordinary_route_network','ordinary_occasion_charters','dependent_care_programs','institutional_lifecycle_charters','institutional_supply_contracts'):
+              'ordinary_route_network','ordinary_occasion_charters','dependent_care_programs','institutional_lifecycle_charters','institutional_supply_contracts','originary_controllerless_stock_sources'):
         actual=world.get(k);initial=expected.get(k)
         if k=='sites':
             if set(actual)!=set(initial):raise ValueError('ORIGINARY_CONTEXT_SETTING_DIVERGENCE')

@@ -500,6 +500,18 @@ class ConstitutiveRuntime:
                 'no_past_act_reclassification_or_material_creation':True,'grade':GRADE})
         return {**result,'receipt':committed['id'],'grade':GRADE}
 
+    def post_sourcefree_stock_circulation(self,spec):
+        """Current-cut admission, with all future deliveries independently settled."""
+        from .material_provisioning import post_sourcefree_stock_circulation
+        v,world=self.ledger.world(self.world_id)
+        result=post_sourcefree_stock_circulation(world,spec)
+        if result['status']=='ALREADY_POSTED':return result
+        committed=self.ledger.commit(self.world_id,v,world,{}, {},
+            'SOURCEFREE_PROSPECTIVE_STOCK_CIRCULATION',None,{
+                **result,'world_only_not_actor_experience':True,
+                'no_delivery_title_or_wage_inferred':True,'grade':GRADE})
+        return {**result,'receipt':committed['id'],'grade':GRADE}
+
     def offer_contingent_world_notice(self,proposal):
         """Offer a common event *candidate* into this branch's existing world.
 

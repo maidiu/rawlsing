@@ -1026,6 +1026,15 @@ def institutional_supply_contracts(world, *, through=None):
     if not contracts and not history:return {},{}
     if type(contracts) is not list or not 1<=len(contracts)<=64 or type(history) is not list:
         raise ValueError('SUPPLY_INVALID_CONTRACT_ESTATE')
+    # Current-cut source admissions cannot be edited behind the settled
+    # circulation owner. Validate only the small source estate, not actor
+    # histories, on this read. Prior direct fixtures remain supported.
+    for r in world.get('posted_stock_circulation_sources',[]):
+        if (r.get('id')!=stable_id('prospective_stock_circulation',{k:v for k,v in r.items() if k!='id'})
+                or r.get('policy')!='SOURCEFREE_PROSPECTIVE_STOCK_CIRCULATION_R1'
+                or type(r.get('at_world_clock')) is not int or not 0<=r['at_world_clock']<=world['clock']
+                or any(contracts.count(c)!=1 for c in r.get('contracts',[]))):
+            raise ValueError('STOCK_CIRCULATION_SOURCE_DIVERGENCE')
     fields={'id','source_ref','policy','supplier_site','buyer_site','supplier','buyer','commodity',
             'first_due','last_due','interval','units_per_delivery','unit_price'}
     by_id={};counts={}
@@ -1247,7 +1256,9 @@ def controllerless_stock_contract(world,location):
     """
     site=world['sites'][location];c=site.get('controllerless_stock_production')
     if c is None:
-        if 'stock_production_input' in site:raise ValueError('STOCK_INPUT_WITHOUT_CONTRACT')
+        if ('stock_production_input' in site or any(r.get('location')==location for field in
+                ('posted_controllerless_stock_sources','originary_controllerless_stock_sources') for r in world.get(field,[]))):
+            raise ValueError('STOCK_INPUT_OR_SOURCE_WITHOUT_CONTRACT')
         return None
     if (type(c) is not dict or set(c)!={'policy','source_ref','stock_units_per_hour','stock_units_per_detailed_act'}
             or c['policy']!=STOCK_POLICY or type(c['source_ref']) is not str or not c['source_ref']):
@@ -1256,6 +1267,27 @@ def controllerless_stock_contract(world,location):
         _quantity(c[key],key,positive=True)
     _quantity(site.get('stock_production_input'),'STOCK_INPUT')
     _quantity(site.get('stock'),'STOCK_OUTPUT')
+    # These are immutable source locators, not a second inventory. Older
+    # explicit fixture contracts need no invented provenance record.
+    from .types import digest
+    posted=[r for r in world.get('posted_controllerless_stock_sources',[]) if r.get('location')==location]
+    origins=[r for r in world.get('originary_controllerless_stock_sources',[]) if r.get('location')==location]
+    if len(posted)+len(origins)>1:raise ValueError('STOCK_CONTRACT_MULTIPLE_SOURCE_OWNERS')
+    if posted:
+        r=posted[0]
+        if (r.get('id')!=stable_id('prospective_controllerless_stock',{k:v for k,v in r.items() if k!='id'})
+                or r.get('contract')!=c or r.get('source_ref')!=c['source_ref']
+                or type(r.get('at_world_clock')) is not int or not 0<=r['at_world_clock']<=world['clock']
+                or Decimal(str(r['opening_stock_before']))!=Decimal(str(r['opening_stock_after']))+Decimal(str(r['input_reclassified']))
+                or any(world.get('institutional_supply_contracts',[]).count(g)!=1 for g in r['future_input_grants'])):
+            raise ValueError('STOCK_POSTED_SOURCE_DIVERGENCE')
+    if origins:
+        r=origins[0]
+        if (r.get('id')!=stable_id('originary_controllerless_stock',{k:v for k,v in r.items() if k!='id'})
+                or r.get('contract')!=c or r.get('contract_digest')!=digest(c)
+                or (world.get('originary_material_setting') and
+                    r.get('origin_spec_digest')!=world['originary_material_setting']['source_digest'])):
+            raise ValueError('STOCK_ORIGINARY_SOURCE_DIVERGENCE')
     return c
 
 
@@ -1674,3 +1706,44 @@ def actual_controllerless_pool_allotment(world,contract_ref,clock):
         else:out['group_provenance']='UNKNOWN_NOT_EXACT_BOUNDARY'
         return out
     except (KeyError,TypeError,ValueError,ArithmeticError,AttributeError):return None
+
+
+PROSPECTIVE_STOCK_CIRCULATION_POLICY='SOURCEFREE_PROSPECTIVE_STOCK_CIRCULATION_R1'
+
+
+def post_sourcefree_stock_circulation(world,spec):
+    """Admit a future material relation at the current independent cutoff.
+
+    Existing production and supply owners retain the actual inventory and
+    schedule. Posting establishes neither a delivery nor the worker's assent.
+    Never modify the terms of an already settled or future existing charter.
+    """
+    from .types import digest
+    fields={'policy','source_ref','at_world_clock','contracts'}
+    if type(spec) is not dict or set(spec)!=fields or spec['policy']!=PROSPECTIVE_STOCK_CIRCULATION_POLICY:
+        raise ValueError('STOCK_CIRCULATION_INVALID_SPEC')
+    source=spec['source_ref'];start=spec['at_world_clock'];now=world['clock'];contracts=spec['contracts']
+    if (type(source) is not str or not source.strip() or len(source)>160 or type(start) is not int or not 0<=start<=now
+            or type(contracts) is not list or not 1<=len(contracts)<=16
+            or any(type(c) is not dict or c.get('policy') not in (SUPPLY_GRANT_POLICY,SUPPLY_POOL_RELEASE_POLICY)
+                   or type(c.get('id')) is not str or not c['id'] or type(c.get('first_due')) is not int
+                   or c['first_due']<=start for c in contracts)
+            or len({c['id'] for c in contracts})!=len(contracts)):
+        raise ValueError('STOCK_CIRCULATION_INVALID_TERMS')
+    row={'policy':PROSPECTIVE_STOCK_CIRCULATION_POLICY,'source_ref':source,'at_world_clock':start,
+         'spec_digest':digest(spec),'contracts':copy(contracts),'not_delivery_or_actor_assent':True,'grade':GRADE}
+    row['id']=stable_id('prospective_stock_circulation',row)
+    existing=world.get('institutional_supply_contracts',[])
+    prior=[r for r in world.get('posted_stock_circulation_sources',[]) if r.get('source_ref')==source]
+    if prior:
+        if prior!=[row] or any(existing.count(c)!=1 for c in contracts):
+            raise ValueError('STOCK_CIRCULATION_CONFLICTING_REPLAY')
+        institutional_supply_contracts(world)
+        return {'status':'ALREADY_POSTED','source':copy(row)}
+    if start!=now:raise ValueError('STOCK_CIRCULATION_NOT_CURRENT_CUT')
+    if {c['id'] for c in contracts}&{c['id'] for c in existing}:raise ValueError('STOCK_CIRCULATION_EXISTING_CHARTER')
+    staged={**world,'institutional_supply_contracts':copy(existing)+copy(contracts)}
+    institutional_supply_contracts(staged)
+    world['institutional_supply_contracts']=staged['institutional_supply_contracts']
+    world.setdefault('posted_stock_circulation_sources',[]).append(row)
+    return {'status':'POSTED_SOURCEFREE','source':copy(row)}
