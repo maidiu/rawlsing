@@ -389,6 +389,10 @@ def project_recursive_actor_sign(world, actor, cue, location):
     if cue.get('kind')=='care_bodily_contact':
         from .bodily_care_contact import project_direct_contact
         return project_direct_contact(world,actor,cue,location)
+    if ('own_service_wage_statement' in cue or any(isinstance(t,str) and t.startswith(
+            ('earned_service_wage:','received_service_wage_','performed_service_count:','service_contract_condition:','own_service_line_count:','omitted_earlier_service_count:')) for t in cue.get('tags',[]))):
+        from .labor_dependency import qualified_service_wage_sign
+        if not qualified_service_wage_sign(world,actor,cue,location):return None
     if 'own_course_statement' in cue:
         from .prospective_course_statement import qualified_course_sign
         if not qualified_course_sign(world,actor,cue,location):return None
@@ -1269,6 +1273,7 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
             world,actors,aid,loc,attempt.intention)
         status=institutional['status']
         output=institutional['outcome']
+        policy_receipt=institutional.get('contract_ref')
     elif attempt.action==WORK_POOL:
         institutional=fund_worker_relief(
             world,actors,aid,loc,attempt.intention)
@@ -1627,6 +1632,8 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
                (attempt.action=='SING' and output=='REMUNERATED_CONTRIBUTION_PERFORMED')) and last_claim and
                last_claim['worker']==aid and last_claim['clock']==world['clock']-1
                else None)
+    if occasion_receipt is not None and status=='PERFORMED' and occasion_receipt.get('paid_service_claim_index') is not None:
+        claim_ref=occasion_receipt['paid_service_claim_index']
     event_summary={'clock':world['clock'],'actor':aid,'action':attempt.action,
                    'target':target,'outcome':output,'status':status,
                    'coactor':partner_attempt.actor if partner_attempt else None,
@@ -1843,14 +1850,18 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
         # The source-bound inquiry is an actual own sensory receipt, not
         # the entire accounting archive or a public statement about income.
         event_summary['own_wage_statement_analyst_only']=copy(own_wage_statement)
-        sign=add_cue(world,'performed_inspect',
-            ['inspect','public_notice','own_wage_statement',
-             'repaid_arrears:'+own_wage_statement['repaid_arrears'],
-             'outstanding_arrears:'+own_wage_statement['outstanding_arrears']],
-            location=loc,modality='visual',private_to=aid,source_actor=aid,
-            description='Own wage statement: repaid arrears '+own_wage_statement['repaid_arrears']+
-                        '; outstanding arrears '+own_wage_statement['outstanding_arrears']+'.')
+        from .labor_dependency import service_wage_sign_surface
+        wage_tags,wage_description=service_wage_sign_surface(own_wage_statement)
+        sign=add_cue(world,'performed_inspect',wage_tags,location=loc,modality='visual',
+                     private_to=aid,source_actor=aid,description=wage_description)
         sign['public_notice_ref']=own_wage_statement['notice_ref']
+        if 'earned_service_wage' in own_wage_statement:
+            sign['own_service_wage_statement']={k:copy(own_wage_statement[k]) for k in
+                ('notice_ref','worker','as_of_clock','earned_service_wage',
+                 'received_service_wage_at_performance','received_service_wage_total',
+                 'performed_service_count','repaid_arrears','outstanding_arrears','service_contract_condition',
+                 'recent_own_service_lines','omitted_earlier_service_count')
+                 if k in own_wage_statement}
         sign['world_rule_truth_not_inferred_from_public_text']=True
     elif inspected_public_notice is not None:
         # The personally received cue contains only what the institution

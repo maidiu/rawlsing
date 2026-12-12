@@ -28,7 +28,7 @@ def charters(world):
     rows=world.get('ordinary_occasion_charters',{})
     if type(rows) is not dict:raise ValueError('OCCASION_INVALID_CHARTERS')
     for k,p in rows.items():
-        if (type(p) is not dict or set(p)-{'public_notice_ref','activity_object_ref','series_interval','series_occurrences','eligibility_policy','required_material_context','activity_mark_form'}!={'id','policy','source_ref','site','activity','participants','places','start','end'}
+        if (type(p) is not dict or set(p)-{'public_notice_ref','activity_object_ref','series_interval','series_occurrences','eligibility_policy','required_material_context','activity_mark_form','paid_service_terms'}!={'id','policy','source_ref','site','activity','participants','places','start','end'}
             or type(k) is not str or not k or p['id']!=k or p['policy'] not in ({POLICY,FLEX_POLICY}|DROP_IN_POLICIES)
             or type(p['source_ref']) is not str or not p['source_ref'] or p['site'] not in world['sites']
             or p['activity'] not in (DROP_IN_ACTIVITIES if p['policy'] in DROP_IN_POLICIES else LEGACY_ACTIVITIES) or type(p['participants']) is not list
@@ -71,6 +71,14 @@ def charters(world):
                 raise ValueError('OCCASION_MARK_FORM_NOT_QUALIFIED')
         if p['activity']!='MARK_OBJECT' and 'activity_mark_form' in p:
             raise ValueError('OCCASION_UNEXPECTED_MARK_FORM')
+        if 'paid_service_terms' in p:
+            import math
+            q=p['paid_service_terms']
+            if (p['policy'] not in DROP_IN_POLICIES or p['activity'] not in ('SING','PRACTICE')
+                    or type(q) is not dict or set(q)!={'work_regime_ref','wage_due'}
+                    or type(q['work_regime_ref']) is not str or not q['work_regime_ref']
+                    or type(q['wage_due']) not in (int,float) or not math.isfinite(q['wage_due'])
+                    or not 0<q['wage_due']<=1000000):raise ValueError('OCCASION_INVALID_PAID_SERVICE_TERMS')
     for k,p in rows.items():
         if p['policy']!=DROP_IN_POLICY or '@' not in k:continue
         program,_,at=k.rpartition('@');series=rows.get(program)
@@ -85,7 +93,8 @@ def occasion_terms(row,start=None,end=None):
             'end':row['end'] if end is None else end,
             **({'activity_object_ref':row['activity_object_ref']} if 'activity_object_ref' in row else {}),
             **({'activity_mark_form':row['activity_mark_form']} if 'activity_mark_form' in row else {}),
-            **({'required_material_context':copy(row['required_material_context'])} if 'required_material_context' in row else {}),
+                **({'paid_service_terms':copy(row['paid_service_terms'])} if 'paid_service_terms' in row else {}),
+        **({'required_material_context':copy(row['required_material_context'])} if 'required_material_context' in row else {}),
             **({'attendance_policy':'INDEPENDENT_DROP_IN', 'places':row['places']}
                if row.get('policy') in DROP_IN_POLICIES or row.get('attendance_policy')=='INDEPENDENT_DROP_IN' else {}),
             **({'eligibility_policy':OPEN_ROSTER_POLICY} if row.get('eligibility_policy')==OPEN_ROSTER_POLICY else {}),
@@ -263,14 +272,15 @@ def _qualified_historical_material_context(p,t,row):
     return copy(row)
 
 
-def _drop_in_receipt(world,p,t,a,ref,publication,material_context=None,object_act_ref=None):
+def _drop_in_receipt(world,p,t,a,ref,publication,material_context=None,object_act_ref=None,service_basis=None):
     bounds=drop_in_window(p,ref)
     if bounds is None:raise ValueError('OCCASION_INVALID_DROP_IN_WINDOW')
     return _receipt(world,p,t,a,p['activity'],ref,None,**occasion_terms(p,*bounds),
         public_notice_ref=publication['id'],public_notice_digest=digest(publication),
         **({'material_context_receipt':_qualified_historical_material_context(p,t,material_context)}
-           if 'required_material_context' in p else {}),
+           if material_context_requirements(p) else {}),
         **({'ordinary_object_act_ref':object_act_ref} if p['activity'] in MATERIAL_PLAY_ACTIVITIES else {}),
+        **({'paid_service_basis':copy(service_basis)} if service_basis is not None else {}),
         no_independent_consent_or_attendance_inferred=True)
 
 
@@ -420,7 +430,9 @@ def history(world,*,allow_due=False):
                     and q['operation']==op and q['target']==p.get('activity_mark_form') and q['after']['location']==p['site']]
                 if len(matches)!=1:raise ValueError('OCCASION_PHYSICAL_ACTIVITY_SOURCE_MISSING')
                 obj=material['id'];target=p.get('activity_mark_form')
-            expected=_drop_in_receipt(world,p,t,a,ref,publication,context,object_act_ref)
+            from .labor_dependency import historical_service_basis
+            service=historical_service_basis(world,p,r)
+            expected=_drop_in_receipt(world,p,t,a,ref,publication,context,object_act_ref,service)
             acts.setdefault(ref,{})[a]=r
         else:
             o=offers.get(ref)
@@ -464,6 +476,8 @@ def history(world,*,allow_due=False):
             if op=='INSPECT' and matches[0].get('inspected_material_object_ref')!=p['activity_object_ref']:raise ValueError('OCCASION_INSPECTED_OBJECT_DIVERGENCE')
             if op in MATERIAL_PLAY_ACTIVITIES and (matches[0].get('ordinary_object_act_ref')!=r['ordinary_object_act_ref']
                     or matches[0].get('ordinary_occasion_request_ref')!=ref):raise ValueError('OCCASION_PHYSICAL_ACTIVITY_DIVERGENCE')
+            if 'paid_service_basis' in r and matches[0].get('material_claim_ref')!=r['paid_service_basis']['claim_index']:
+                raise ValueError('OCCASION_PAID_SERVICE_OCCURRENCE_DIVERGENCE')
     if set(events)-seen:raise ValueError('OCCASION_RECEIPT_MISSING')
     for ref,o in offers.items():
         due=o['end'] if ref in accepted else o['start']
@@ -505,7 +519,7 @@ def bound_activity(world,attempt):
 def settle_action(world,actors,attempt,loc):
     ps,offers,accepted,closed,acts=history(world);a=attempt.actor;op=attempt.action;ref=attempt.object_ref;other=attempt.target;now=world['clock'];t=now+1
     def blocked(reason):return {'status':'BLOCKED','outcome':reason}
-    inspected=None;physical=None
+    inspected=None;physical=None;service_claim_index=None
     p=drop_in_program(ps,ref)
     if p is not None:
         if (op!=p['activity'] or other is not None or not _drop_in_eligible_member(world,p,a) or loc!=p['site']
@@ -526,8 +540,16 @@ def settle_action(world,actors,attempt,loc):
                 return blocked('OCCASION_MATERIAL_OBJECT_UNAVAILABLE')
             physical=settle_ordinary_object(world,a,'ACTOR',loc,op,p['activity_object_ref'],p.get('activity_mark_form'))
             if physical['status']!='PERFORMED':return blocked(physical['outcome'])
+        service=None
+        if 'paid_service_terms' in p:
+            from .labor_dependency import qualify_compensated_service
+            service=qualify_compensated_service(world,p,a)
+            if service is None:return blocked('OCCASION_PAID_SERVICE_CONTRACT_UNAVAILABLE')
         r=_drop_in_receipt(world,p,t,a,ref,publication,context,
-            physical['receipt']['id'] if physical else None)
+            physical['receipt']['id'] if physical else None,service['basis'] if service else None)
+        if service is not None:
+            from .labor_dependency import settle_compensated_service
+            service_claim_index=settle_compensated_service(world,p,r,service)
     elif op==OFFER:
         terms=_proposal_terms(ps,ref,offers,closed,a,other,t)
         if terms is None:return blocked('OCCASION_OFFER_UNAVAILABLE')
@@ -557,7 +579,8 @@ def settle_action(world,actors,attempt,loc):
             {'activity_object_ref':inspected['id']} if inspected is not None else {}))
     world.setdefault('ordinary_occasion_history',[]).append(r)
     return {'status':'PERFORMED','outcome':('SOLO_PRACTICE' if op in ('SING','PRACTICE') else 'BODY_RESTED' if op=='REST' else 'VISIBLE_MATERIAL_OBJECT_INSPECTED' if inspected is not None else 'ORDINARY_OCCASION_ACTIVITY_PERFORMED'),'receipt_ref':r['id'],**({'inspected_object':inspected} if inspected is not None else {}),
-            **({'ordinary_object_act':physical} if physical is not None else {})}
+            **({'ordinary_object_act':physical} if physical is not None else {}),
+            **({'paid_service_claim_index':service_claim_index} if service_claim_index is not None else {})}
 
 
 def _received(world,actor,access,row,event_field,kind):
