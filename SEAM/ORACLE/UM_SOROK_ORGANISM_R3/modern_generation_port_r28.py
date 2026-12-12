@@ -1550,6 +1550,46 @@ def current_nondeclarative_motif_basis(packet,b):
     return refs==b.get("source_forms") and all(text(f,512) for f in refs) and refs[0]!=refs[1]
 
 
+def current_exercised_recovery_basis(packet,b):
+    """Bind the issued restorative-affect offer to its current native receipts.
+    The owner alone reconstructs historical standing and admits the affect.
+    """
+    from um_sorok_organism.types import digest as native_digest, stable_id
+    e=packet.get("experience",{});a=packet.get("actor",{}).get("id")
+    path=packet.get("evidence_path",{});w=path.get("pre_world_operative_policy_witness_analytic_only")
+    source=b.get("preproject_recovery_exercise")
+    if type(w) is not dict or type(source) is not dict:return False
+    selected=w.get("particular_preproject_recovery");sign=b.get("current_cue_ref")
+    if (type(selected) is not dict or not text(sign,512)
+            or e.get("own_action")!="REST" or e.get("status")!="PERFORMED"
+            or e.get("participated") is not True or path.get("own_action")!="REST"
+            or path.get("experience_ref")!=e.get("ref") or b.get("path_digest")!=native_digest(path)
+            or b.get("object_affect_ref") is not None or b.get("private_comparison_ref") is not None
+            or w.get("policy_path")!="OFFLINE_PARTICULAR_PREPROJECT_RECOVERY"
+            or w.get("actor")!=a or w.get("chosen_operation")!="REST"
+            or w.get("selected_project_refs")!=[] or selected.get("actor")!=a
+            or selected.get("operation")!="REST" or selected.get("location")!=e.get("location")
+            or type(selected.get("as_of_clock")) is not int
+            or selected["as_of_clock"]!=w.get("as_of_clock") or selected["as_of_clock"]+1!=e.get("clock")
+            or selected.get("id")!=stable_id("particular_preproject_recovery",{k:v for k,v in selected.items() if k!="id"})
+            or source.get("selected_basis_ref")!=selected["id"]
+            or source.get("witness_digest")!=native_digest(w)
+            or source.get("restorative_expectation_ref")!=selected.get("expectation_ref")
+            or source.get("relational_suspensions",[])!=selected.get("relational_suspensions",[])
+            or source.get("not_a_required_affect_or_conscious_reason") is not True):return False
+    if (sign not in path.get("received_cue_refs",[])
+            or not any(type(c) is dict and c.get("id")==sign and c.get("kind")=="performed_rest"
+                       for c in e.get("perceived_cues",[]))):return False
+    rows=[q for q in packet.get("recent_personally_lived_genesis_witnesses_analyst_only",[])
+          if type(q) is dict and q.get("actor")==a and q.get("event_ref")==path.get("event")
+          and q.get("experience_ref")==e.get("ref") and q.get("id")==source.get("actual_rest_episode_ref")]
+    if len(rows)!=1:return False
+    episode=rows[0]
+    return (native_digest(episode)==source.get("actual_rest_episode_digest")==b.get("episode_digest")
+            and sign in episode.get("received_sign_refs",[])
+            and episode.get("received_relief",{}).get("rest",0)>0)
+
+
 def lived_relational_candidate(kind,q,v,packet):
     # Only binding of an actually issued owner offer. No reconstruction of
     # comparison, affect, historical standing, or current recruitment.
@@ -1680,6 +1720,8 @@ def lived_relational_candidate(kind,q,v,packet):
                     or b.get("object_affect_ref")!=objects[0]["form_ref"]
                     or not b.get("cue_terms")
                     or b["cue_terms"]!=objects[0].get("analyst_source_terms_not_actor_words")):return None
+        elif b.get("source_kind")=="EXERCISED_PREPROJECT_RECOVERY":
+            if not current_exercised_recovery_basis(packet,b):return None
         else:return None
         return {"kind":"ACQUIRE_ACTIVITY_AFFECT","basis":detached(b),**detached(v)}
     expected="ACQUIRE_RELATIONAL_MOTIF" if kind in ("AFFECTIVE_MOTIF","PRIVATE_MOTIF_MEMORY") else "REORGANIZE_RELATIONAL_MOTIF"
