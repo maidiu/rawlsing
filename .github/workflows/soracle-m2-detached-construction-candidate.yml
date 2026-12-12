@@ -194,3 +194,37 @@ jobs:
             tests.test_h179_compensated_cultural_contribution \
             tests.test_ag104r_remunerated_cultural_course \
             tests.test_labor_dependency_r19
+  actual-convergence-repayment-history:
+    if: github.event.pull_request.number == 1525 && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        interpreter: ['', '-O']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 8a3f7c7ea7adb22402d5dd7e10599c0a562a1471
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: exact independently settled repayment source
+        run: |
+          test "$(git rev-parse HEAD)" = 8a3f7c7ea7adb22402d5dd7e10599c0a562a1471
+          test "$(git rev-parse HEAD^)" = b52fc2e8255fe807b917b90df6ee04bec8a7a259
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/material_provisioning.py)" = 7918f5b82b637c6e11fb4903ea9062a82d343e76
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/world.py)" = 87a1e07fffe9d9f2dd2024fdb7e437ec13ccf051
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/ordinary_life.py)" = fbae4c553a7f5f35ba3db0069912f3349866f4af
+      - name: actual title supply and personal wage statement history
+        working-directory: SEAM/ORACLE/UM_SOROK_ORGANISM_R3
+        env:
+          PYTHONPATH: ".:tests"
+        run: |
+          python ${{ matrix.interpreter }} -m unittest -v \
+            tests.test_h179_compensated_cultural_contribution \
+            tests.test_h186_service_repayment_history \
+            tests.test_h209_artifact_sale_cultural_livelihood \
+            tests.test_h213_independent_supply_cultural_livelihood \
+            tests.test_h38_m2_institutional_supply.InstitutionalSupply.test_concurrent_network_cash_stock_and_no_cascade
