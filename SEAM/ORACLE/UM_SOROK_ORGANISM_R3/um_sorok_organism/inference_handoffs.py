@@ -1727,6 +1727,10 @@ def expand_actor_attempt_selection(packet, response):
     operation = fixed_action if fixed_action is not None else row.get("operation")
     if type(operation) is not str or not operation.strip():
         raise ValueError("ACTOR_INDEX_OPERATION")
+    if row.get("grounds_status") in ("HISTORICALLY_FAMILIAR_DESTINATION","FICTIONAL_AGGREGATE_HISTORICAL_DESTINATION"):
+        from modern_generation_port_r28 import current_historical_destination_options
+        if name!="practical_options" or current_historical_destination_options(packet,packet.get("actor",{}).get("id"),[row])!=[row]:
+            raise ValueError("ACTOR_INDEX_HISTORICAL_DESTINATION_UNBOUND")
     if operation=="USE_BODILY_SUPPORT":
         from modern_generation_port_r28 import current_bodily_support_options
         if name!="practical_options" or current_bodily_support_options(packet,packet.get("actor",{}).get("id"),[row])!=[row]:
@@ -1897,6 +1901,8 @@ def compile_wire(profile,task,packet,incumbent,body,cap,cap_field):
     instructions,ids=prompt(profile,task,packet,incumbent)
     if task=="actor_attempt" and profile.actor_attempt_scaffold:
         instructions+=actor_attempt_index_instructions(packet)
+    if task=="live_conditional_turn" or task=="developmental_checkpoint" and packet.get("mode")!="TERMINAL":
+        incumbent+="\nFor an actual issued historical MOVE, use option_match with grounds_status:HISTORICALLY_FAMILIAR_DESTINATION or FICTIONAL_AGGREGATE_HISTORICAL_DESTINATION, and world_request:{operation:MOVE,addressed_party_ref:null,material_object_ref:site}. The former requires own lived receipt; the latter only fictional aggregate antecedent. Neither proves present entry, route, destination success, conscious memory or another's history. Do not substitute one source kind for the other. A later lived receipt can change the available source kind; an exact old rule then remains unmet."
     if task=="live_conditional_turn" and profile.live_principal_scaffold:
         instructions+=live_principal_index_instructions(packet)
     # Transport grammar must survive terminal-only semantic prompt specialization.
