@@ -711,7 +711,7 @@ class HandoffCourt(unittest.TestCase):
     def test_compound_live_issued_options_and_peer_scope(self):
         from dataclasses import replace
         from um_sorok_organism.types import copy
-        from um_sorok_organism.inference_handoffs import _situated_pressures
+        from um_sorok_organism.inference_handoffs import _situated_pressures,compile_issued_option_projection,compile_live_peer_rosters
         def rows(a):
             result=[]
             for op in ("WAIT","REST","SIGNAL"):
@@ -733,6 +733,22 @@ class HandoffCourt(unittest.TestCase):
                  "accessible":{"cues":[{"id":"only-"+a}]},"not_principal_access_or_coactor_consent":True}
                  for a in ("b","c")}}
         before=copy(request)
+        # Direct witness of the new composition, regardless of whether this
+        # particular complete wire wins over the incumbent roster codec.
+        pp,desc,n=compile_issued_option_projection(request["principal_packet"])
+        self.assertEqual(n,2)
+        peers,banks,count=compile_live_peer_rosters(request["peer_tips"])
+        self.assertGreater(count,0)
+        wire={**copy(request),"principal_packet":pp,"principal_issued_options":desc,
+              "peer_tips":peers,"peer_situated_rosters":banks}
+        self.assertEqual(expand_live_wire_request(wire),request)
+        self.assertEqual(set(banks),{"b","c"})
+        bad=copy(wire);bad["principal_issued_options"]["actor"]="b"
+        with self.assertRaisesRegex(ValueError,"ISSUED_OPTION_PROJECTION"):
+            expand_live_wire_request(bad)
+        bad=copy(wire);bad["principal"]="b"
+        with self.assertRaisesRegex(ValueError,"LIVE_ISSUED_OPTION_PRINCIPAL"):
+            expand_live_wire_request(bad)
         proposal={"policies":{"a":{"actions":[{"action":"REST"}],"formation":{"base":"NONE","rules":[]}}}}
         for original in (SONNET,DEEP):
             sizes=[]
@@ -748,20 +764,35 @@ class HandoffCourt(unittest.TestCase):
                 receipt=provider.usage_snapshot()["receipts"][-1]
                 sizes.append(receipt["request_bytes"])
                 if reuse:
-                    self.assertEqual(receipt["issued_option_reference_count"],2)
                     self.assertGreater(receipt["peer_situated_reference_count"],0)
                     wire=body(seen[0])
-                    self.assertIn("principal_issued_options",wire)
-                    self.assertIn("principal_issued_options",receipt["wire_attribution"]["user_packet_sections"])
                     self.assertEqual(set(wire["peer_situated_rosters"]),{"b","c"})
-                    bad=copy(wire);bad["principal_issued_options"]["actor"]="b"
-                    with self.assertRaisesRegex(ValueError,"ISSUED_OPTION_PROJECTION"):
-                        expand_live_wire_request(bad)
-                    bad=copy(wire);bad["principal"]="b"
-                    with self.assertRaisesRegex(ValueError,"LIVE_ISSUED_OPTION_PRINCIPAL"):
-                        expand_live_wire_request(bad)
+                    if "principal_issued_options" in wire:
+                        self.assertEqual(receipt["issued_option_reference_count"],2)
+                        self.assertIn("principal_issued_options",receipt["wire_attribution"]["user_packet_sections"])
+                    else:
+                        self.assertEqual(receipt["issued_option_reference_count"],0)
             self.assertLess(sizes[1],sizes[0])
             print("IE_COMPOUND_LIVE_ISSUED_WIRE",original.family,*sizes,flush=True)
+            # A large literal shared field not expressible as a situated
+            # pressure bank makes the option-delta encoding advantageous.
+            winning=copy(request);p=winning["principal_packet"]
+            for row in p["situated"]["candidate_actions"]:
+                row["distinct_literal_context"]="historical-"+row["action"]*6000
+            for row in p["options"]:
+                row["distinct_literal_context"]=next(q["distinct_literal_context"] for q in p["situated"]["candidate_actions"] if q["action"]==row["action"])
+            profile=replace(original,live_situated_reuse=True);seen=[]
+            def transport(w):
+                self.assertEqual(expand_live_wire_request(body(w)),winning)
+                seen.append(w);return reply(profile,proposal)
+            provider=ExplicitLiveTurnProvider(**opts(profile),sourcefree_live_attested=True,transport=transport,
+                compact_exact_packet=True,compact_structured_packet=True)
+            self.assertEqual(provider.call(winning),proposal)
+            self.assertEqual(len(seen),1)
+            receipt=provider.usage_snapshot()["receipts"][-1]
+            self.assertEqual(receipt["issued_option_reference_count"],2)
+            self.assertIn("principal_issued_options",body(seen[0]))
+            self.assertIn("principal_issued_options",receipt["wire_attribution"]["user_packet_sections"])
 
     def test_peer_situated_rosters_exact_and_scoped(self):
         from dataclasses import replace
