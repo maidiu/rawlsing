@@ -773,6 +773,7 @@ CONTEXT_FIELDS={
     'ACTOR_FEASIBLE_RESIDENTIAL_APPLICATION':{'kind','actor_ref','terms_ref'},
     'ACTOR_FEASIBLE_STOCK_WORK_AFTER_GRANT':{'kind','actor_ref','shortage_clock','grant_contract_ref','grant_clock','max_age'},
     'RECENT_INTERPOOL_REPRODUCTION':{'kind','contract_ref','transfer_clock','production_end_clock','max_age','minimum'},
+    'RECENT_INTERPOOL_REPRODUCTION_COURSE':{'kind','contract_ref','transfer_clock','production_end_clock','max_age','minimum'},
     'ACTOR_FEASIBLE_DEPENDENT_TRANSPORT':{'kind','actor_ref','child_ref','destination_ref'},
     'DEPENDENT_ARRIVAL_OTHER_CULTURAL_OPENING':{'kind','child_ref','other_ref','crossing_ref','program_ref','activity','max_crossing_gap'},
 }
@@ -809,7 +810,7 @@ def qualify_notice_context_requirements(rows):
                 or any(type(q[k]) not in (int,float) or not math.isfinite(q[k]) or not 0<=q[k]<=1000000
                        for k in ('minimum','maximum')) or q['minimum']>q['maximum']):
             raise ValueError('CONTINGENT_CONTEXT_INVALID_HOUSEHOLD_STANDING_SETTLEMENT')
-        if kind=='RECENT_INTERPOOL_REPRODUCTION' and (
+        if kind in ('RECENT_INTERPOOL_REPRODUCTION','RECENT_INTERPOOL_REPRODUCTION_COURSE') and (
                 any(type(q[k]) is not int for k in ('transfer_clock','production_end_clock','max_age'))
                 or not 1<=q['transfer_clock']<q['production_end_clock'] or not 0<=q['max_age']<=3650
                 or type(q['minimum']) not in (int,float) or not math.isfinite(q['minimum'])
@@ -940,9 +941,10 @@ def resolve_notice_context(world,actors,location,requirements):
             row=same_boundary_standing_support_and_rent(world,q['terms_ref'],q['rent_ref'],q['standing_ref'])
             if (row is not None and row['site']==location and 0<=now-row['clock']<=q['max_age']
                     and row['local_rent_payment_difference']>=q['minimum']):basis=row
-        elif kind=='RECENT_INTERPOOL_REPRODUCTION':
-            from .material_provisioning import actual_interpool_reproduction
-            row=actual_interpool_reproduction(world,q['contract_ref'],q['transfer_clock'],q['production_end_clock'])
+        elif kind in ('RECENT_INTERPOOL_REPRODUCTION','RECENT_INTERPOOL_REPRODUCTION_COURSE'):
+            from .material_provisioning import actual_interpool_reproduction,actual_interpool_reproduction_course
+            reader=actual_interpool_reproduction if kind=='RECENT_INTERPOOL_REPRODUCTION' else actual_interpool_reproduction_course
+            row=reader(world,q['contract_ref'],q['transfer_clock'],q['production_end_clock'])
             if (row is not None and row['site']==location and 0<=now-row['clock']<=q['max_age']
                     and row['minimum_transferred_input_consumed']>=q['minimum']):basis=row
         elif kind=='ACTOR_FEASIBLE_STOCK_WORK_AFTER_GRANT':

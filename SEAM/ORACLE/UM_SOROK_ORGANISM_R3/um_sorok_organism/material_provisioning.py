@@ -1997,6 +1997,124 @@ def actual_interpool_reproduction(world,contract_ref,transfer_clock,production_e
     except (KeyError,ValueError,TypeError,ArithmeticError,AttributeError):return None
 
 
+def actual_interpool_reproduction_course(world,contract_ref,transfer_clock,through_clock):
+    """Bounded historical composition across successive actual input uses.
+
+    Preserve a particular transferred quantity as an interval in a mixed
+    input pool. No individual lots or FIFO assumption. Consumption precedes
+    supply at a shared end boundary. Other supplies dilute but do not erase
+    prior material dependence. A gap in conservation refuses the course.
+    Bounds on the particular source group are a separate nested interval.
+    The result is analyst-only, not a participant's historical knowledge.
+    """
+    from .types import digest
+    try:
+        if (type(transfer_clock) is not int or type(through_clock) is not int
+                or not 1<=transfer_clock<through_clock<=world['clock']
+                or through_clock-transfer_clock>3650):return None
+        transfer=actual_controllerless_pool_transfer(world,contract_ref,transfer_clock)
+        if transfer is None or 'recipient_closing_input' not in transfer:return None
+        loc=transfer['recipient_site']
+        stock=_quantity(transfer['recipient_closing_input'],'INTERPOOL_COURSE_OPENING')
+        delivered=_quantity(transfer['delivered_input_units'],'INTERPOOL_COURSE_DELIVERED')
+        if not 0<delivered<=stock:return None
+        source=None
+        if 'group_ref' in transfer:
+            source=(_quantity(transfer['minimum_group_output_transferred'],'INTERPOOL_COURSE_SOURCE_MIN'),
+                    _quantity(transfer['maximum_group_output_transferred'],'INTERPOOL_COURSE_SOURCE_MAX'))
+            if not 0<=source[0]<=source[1]<=delivered:return None
+        lo=hi=delivered
+        source_remaining=source
+        contracts,receipts=institutional_supply_contracts(world)
+        incoming={}
+        for (cid,t),row in receipts.items():
+            c=contracts[cid]
+            if (transfer_clock<t<=through_clock and c['buyer_site']==loc
+                    and _supply_destination_commodity(c)=='stock_production_input'):
+                incoming.setdefault(t,[]).append(row)
+        groups={}
+        for g in world.get('controllerless_stock_history',[]):
+            if g.get('site')!=loc:continue
+            start,end=g['start_clock'],g['end_clock']
+            if not transfer_clock<end<=through_clock:continue
+            if not transfer_clock<=start<end or end in groups:return None
+            exact=_controllerless_group_at_boundary(world,loc,end)
+            if exact!=g:return None
+            groups[end]=g
+        if not groups or through_clock not in groups:return None
+        # Require actual detailed group references and period claims to
+        # survive independently of the candidate's group list. Legacy
+        # unconfigured detailed work is never evidence of feedstock use.
+        group_ids={g['id'] for g in groups.values()}
+        for e in world.get('public_history',[]):
+            if not transfer_clock<e.get('clock',-1)<=through_clock:continue
+            ref=e.get('controllerless_stock_group_ref')
+            if ref is None:continue
+            candidates=[q for q in world.get('controllerless_stock_history',[]) if q.get('id')==ref]
+            if len(candidates)!=1:return None
+            if candidates[0]['site']==loc and ref not in group_ids:return None
+        for q in world.get('controllerless_stock_periods',[]):
+            if q.get('site')==loc and transfer_clock<q['end_clock']<=through_clock and q['group_ref'] not in group_ids:return None
+        out=[];used_total=Decimal(0);last=transfer_clock
+        for t in sorted(set(incoming)|set(groups)):
+            g=groups.get(t)
+            if g is not None:
+                start=g['start_clock']
+                if start<last or any(start<k<t for k in incoming):return None
+                if _quantity(g['opening_input'],'INTERPOOL_COURSE_GROUP_OPENING')!=stock:return None
+                after=_quantity(g['closing_input'],'INTERPOOL_COURSE_GROUP_CLOSING')
+                used=stock-after
+                if used<0:return None
+                row={'kind':'ACTUAL_PRODUCTION','start_clock':start,'clock':t,'group_ref':g['id'],
+                     'group_digest':digest(g),'mode':g['mode'],'input_consumed':float(used),
+                     'minimum_transfer_input_consumed':float(max(Decimal(0),used-(stock-lo))),
+                     'maximum_transfer_input_consumed':float(min(hi,used))}
+                lo=max(Decimal(0),lo-used);hi=min(hi,after)
+                if source_remaining is not None:
+                    slo,shi=source_remaining
+                    row.update(minimum_source_group_input_consumed=float(max(Decimal(0),used-(stock-slo))),
+                               maximum_source_group_input_consumed=float(min(shi,used)))
+                    source_remaining=(max(Decimal(0),slo-used),min(shi,after))
+                stock=after;used_total+=used;last=t
+                row.update(remaining_transfer_minimum=float(lo),remaining_transfer_maximum=float(hi),
+                           closing_input=float(stock))
+                out.append(row)
+            rows=incoming.get(t,[])
+            if rows:
+                addition=sum((_quantity(q['delivered_units'],'INTERPOOL_COURSE_NEW_INPUT') for q in rows),Decimal(0))
+                after=stock+addition
+                for q in rows:
+                    if _POOL_TRANSFER_BALANCE_FIELDS<=q.keys() and (
+                            _quantity(q['pool_transfer_recipient_opening_input'],'INTERPOOL_COURSE_RECEIPT_OPENING')!=stock
+                            or _quantity(q['pool_transfer_recipient_closing_input'],'INTERPOOL_COURSE_RECEIPT_CLOSING')!=after):return None
+                out.append({'kind':'ACTUAL_INCOMING_INPUT','clock':t,'opening_input':float(stock),
+                    'added_input':float(addition),'closing_input':float(after),
+                    'receipt_refs':[q['id'] for q in sorted(rows,key=lambda q:q['id'])],
+                    'receipt_digests':[digest(q) for q in sorted(rows,key=lambda q:q['id'])]})
+                stock=after;last=t
+        if used_total<=0 or not 0<=lo<=hi<=stock:return None
+        if through_clock==world['clock'] and stock!=_quantity(world['sites'][loc]['stock_production_input'],'INTERPOOL_COURSE_CURRENT_CLOSING'):return None
+        result={'transfer_contract_ref':contract_ref,'transfer_clock':transfer_clock,
+            'transfer_ref':transfer['settlement_ref'],'transfer_digest':digest(transfer),
+            'site':loc,'supplier_site':transfer['supplier_site'],'clock':through_clock,
+            'course':out,'total_input_consumed':float(used_total),'closing_input':float(stock),
+            'minimum_transferred_input_consumed':float(delivered-hi),
+            'maximum_transferred_input_consumed':float(delivered-lo),
+            'remaining_transferred_input_minimum':float(lo),'remaining_transferred_input_maximum':float(hi),
+            'not_lot_identity_additive_individual_credit_or_actor_knowledge':True,'grade':GRADE}
+        if source_remaining is not None:
+            slo,shi=source_remaining
+            # Starting source quantity itself is uncertain. These
+            # cumulative bounds need not attain together with each
+            # individual group's marginal bounds.
+            result.update(source_group_ref=transfer['group_ref'],
+                minimum_source_group_output_reconstituted=float(max(Decimal(0),source[0]-shi)),
+                maximum_source_group_output_reconstituted=float(min(source[1]-slo,used_total)))
+        else:result['source_group_provenance']='UNKNOWN_NOT_EXACT_BOUNDARY'
+        return {**result,'id':stable_id('actual_interpool_reproduction_course',result)}
+    except (KeyError,ValueError,TypeError,ArithmeticError,AttributeError):return None
+
+
 def actual_controllerless_input_grant(world,contract_ref,clock):
     """A settled institutional grant into a feedstock pool, never a payment."""
     from .types import digest
