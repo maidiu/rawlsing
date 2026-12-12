@@ -1701,3 +1701,138 @@ def post_sourcefree_stock_circulation(world,spec):
     world['institutional_supply_contracts']=staged['institutional_supply_contracts']
     world.setdefault('posted_stock_circulation_sources',[]).append(row)
     return {'status':'POSTED_SOURCEFREE','source':copy(row)}
+
+
+def stock_input_notice_ref(location):
+    return stable_id('posted_local_stock_input',{'site':location})
+
+
+def stock_input_desk(world,location):
+    """An explicit opt-in observable local surface; no private account access."""
+    site=world['sites'][location];ref=site.get('controllerless_stock_input_notice_ref')
+    if ref is None:return None
+    if ref!=stock_input_notice_ref(location) or controllerless_stock_contract(world,location) is None:
+        raise ValueError('STOCK_INPUT_DESK_UNQUALIFIED')
+    rows=[n for n in world.get('public_notices',[]) if n.get('id')==ref]
+    if (len(rows)!=1 or rows[0].get('location')!=location or rows[0].get('public') is not True
+            or rows[0].get('public_terms')!=['local_stock_input_inquiry']):
+        raise ValueError('STOCK_INPUT_DESK_NOTICE_DIVERGENCE')
+    return rows[0]
+
+
+def inspect_stock_input(world,actor,location,notice):
+    """Actual opening material quantity on a qualified observable surface."""
+    from .material_objects import ordinary_actor_visual_access
+    from .practical_inquiry import notices_present
+    desk=stock_input_desk(world,location)
+    if desk is None or notice.get('id')!=desk['id']:return None
+    if desk!=notice or desk not in notices_present(world,location,world['clock']):
+        raise ValueError('STOCK_INPUT_DESK_NOT_PRESENT')
+    if (actor.get('location')!=location or world['positions'].get(actor['id'])!=location
+            or not ordinary_actor_visual_access(world,actor,location)):
+        return {'status':'BLOCKED','outcome':'LOCAL_STOCK_INPUT_NOT_ACCESSIBLE'}
+    if controllerless_stock_opening(world,actor['id'],location) is None:
+        return {'status':'BLOCKED','outcome':'LOCAL_STOCK_INPUT_NOT_ACCESSIBLE'}
+    c=controllerless_stock_contract(world,location)
+    return {'status':'PERFORMED','outcome':'LOCAL_STOCK_INPUT_INSPECTED','notice_ref':desk['id'],
+            'actor':actor['id'],'location':location,'opening_clock':world['clock'],
+            'available_input_units':float(_quantity(world['sites'][location]['stock_production_input'],'STOCK_INPUT')),
+            'nominal_detailed_work_input_units':float(_quantity(c['stock_units_per_detailed_act'],'STOCK_WORK_RATE',positive=True)),
+            'not_future_availability_title_or_causal_explanation':True}
+
+
+def stock_input_description(row):
+    return 'Local work input: '+str(row['available_input_units'])+' modeled units present; ordinary work use '+str(row['nominal_detailed_work_input_units'])+' units.'
+
+
+def retain_stock_input_inspection(world,row,sign):
+    """The actual native read survives later independent material changes."""
+    from .types import digest
+    if (row.get('status')!='PERFORMED' or row.get('opening_clock')!=world['clock']-1
+            or sign.get('stock_input_inspection')!=row):
+        raise ValueError('STOCK_INPUT_INSPECTION_SETTLEMENT_DIVERGENCE')
+    record={'inspection':copy(row),'cue_ref':sign['id'],'cue_digest':digest(sign),
+            'end_clock':world['clock'],'not_automatic_comprehension':True,'grade':GRADE}
+    record['id']=stable_id('stock_input_inspection',record)
+    rows=world.setdefault('stock_input_inspections',[])
+    if any(r['cue_ref']==sign['id'] for r in rows):raise ValueError('STOCK_INPUT_INSPECTION_DUPLICATE')
+    rows.append(record)
+
+
+def qualified_stock_input_sign(world,actor,cue,location):
+    """A prior opening snapshot is not the now-current quantity after supply."""
+    from .types import digest
+    from .material_objects import ordinary_actor_visual_access
+    from .practical_inquiry import notices_present
+    try:
+        aid=actor['id'];t=cue['clock'];row=cue['stock_input_inspection']
+        if (t!=world['clock'] or cue.get('private_to')!=aid or cue.get('source_actor')!=aid
+                or cue.get('location')!=location or not ordinary_actor_visual_access(world,actor,location)
+                or row.get('actor')!=aid or row.get('location')!=location or row.get('opening_clock')!=t-1
+                or row.get('outcome')!='LOCAL_STOCK_INPUT_INSPECTED' or row.get('status')!='PERFORMED'
+                or row.get('not_future_availability_title_or_causal_explanation') is not True
+                or cue.get('description')!=stock_input_description(row)
+                or cue.get('kind')!='performed_inspect' or cue.get('modality')!='visual'
+                or cue.get('tags')!=['inspect','public_notice','local_stock_input_inquiry']):return False
+        desk=stock_input_desk(world,location)
+        if desk is None or desk['id']!=row['notice_ref'] or desk not in notices_present(world,location,t-1):return False
+        records=[q for q in world.get('stock_input_inspections',[]) if q.get('cue_ref')==cue['id']]
+        events=[q for q in world.get('public_history',[]) if q.get('actor')==aid and q.get('clock')==t
+                 and q.get('action')=='INSPECT' and q.get('status')=='PERFORMED'
+                 and q.get('outcome')=='LOCAL_STOCK_INPUT_INSPECTED' and q.get('primary_occurrence_cue_ref')==cue['id']
+                 and q.get('inspected_public_notice_ref')==desk['id']]
+        if len(records)!=1 or len(events)!=1:return False
+        q,=records
+        return (q.get('inspection')==row and q.get('cue_digest')==digest(cue) and q.get('end_clock')==t
+                and q.get('id')==stable_id('stock_input_inspection',{k:v for k,v in q.items() if k!='id'}))
+    except (KeyError,TypeError,ValueError,AttributeError):return False
+
+
+def stock_shortage_opening(world,actor,location):
+    """Distinguish exhausted means from bodily, wage or access refusal."""
+    c=controllerless_stock_opening(world,actor,location)
+    if c is None or _quantity(world['sites'][location]['stock_production_input'],'STOCK_INPUT')!=0:return None
+    return {'actor':actor,'location':location,'opening_clock':world['clock'],'contract':copy(c),
+            'opening_input':0.,'opening_stock':world['sites'][location]['stock'],
+            'reason_analyst_only':'NO_CONTROLLERLESS_WORK_INPUT_AT_ATTEMPT'}
+
+
+def retain_stock_shortage(world,opening,summary,sign):
+    from .types import digest
+    if (summary.get('actor')!=opening['actor'] or summary.get('action')!='WORK'
+            or summary.get('status')!='BLOCKED' or summary.get('outcome')!='CONTROLLERLESS_STOCK_INPUT_OR_ACCESS_UNAVAILABLE'
+            or world['clock']!=opening['opening_clock']+1):
+        raise ValueError('STOCK_SHORTAGE_SETTLEMENT_DIVERGENCE')
+    events=[e for e in world['public_history'] if e.get('primary_occurrence_cue_ref')==sign['id']]
+    if len(events)!=1:raise ValueError('STOCK_SHORTAGE_OCCURRENCE_DIVERGENCE')
+    row={'opening':copy(opening),'end_clock':world['clock'],'sign_ref':sign['id'],
+         'public_event_digest':digest(events[0]),'sign_digest':digest(sign),
+         'not_actor_knowledge_or_wage_refusal':True,'grade':GRADE}
+    row['id']=stable_id('controllerless_stock_shortage',row)
+    world.setdefault('controllerless_stock_shortages',[]).append(row)
+
+
+def actual_stock_shortage(world,actor,location,end_clock):
+    """Analyst-only actual obstruction, never a subject's reason by inference."""
+    from .types import digest
+    try:
+        rows=[r for r in world.get('controllerless_stock_shortages',[]) if r.get('end_clock')==end_clock
+              and r.get('opening',{}).get('actor')==actor and r['opening'].get('location')==location]
+        if len(rows)!=1:return None
+        r,=rows;o=r['opening']
+        events=[e for e in world.get('public_history',[]) if e.get('actor')==actor and e.get('clock')==end_clock
+                and e.get('action')=='WORK' and e.get('status')=='BLOCKED' and e.get('outcome')=='ATTEMPT_NOT_COMPLETED'
+                and e.get('primary_occurrence_cue_ref')==r['sign_ref'] and e.get('material_claim_ref') is None
+                and digest(e)==r['public_event_digest']]
+        cues=[q for q in world.get('cues',[]) if q.get('id')==r['sign_ref'] and q.get('clock')==end_clock
+              and q.get('location')==location and q.get('source_actor')==actor and q.get('kind')=='performed_work'
+              and q.get('description')=='ATTEMPT_NOT_COMPLETED' and digest(q)==r['sign_digest']]
+        if (len(events)!=1 or len(cues)!=1 or o['opening_clock']!=end_clock-1
+                or o['opening_input']!=0. or o['reason_analyst_only']!='NO_CONTROLLERLESS_WORK_INPUT_AT_ATTEMPT'
+                or r['id']!=stable_id('controllerless_stock_shortage',{k:v for k,v in r.items() if k!='id'})
+                or r['not_actor_knowledge_or_wage_refusal'] is not True
+                or controllerless_stock_contract(world,location)!=o['contract']):return None
+        if any(g.get('site')==location and g.get('end_clock')==end_clock and g.get('mode')=='DETAILED_ACT'
+               and any(q.get('actor')==actor for q in g.get('claims',[])) for g in world.get('controllerless_stock_history',[])):return None
+        return copy(r)
+    except (KeyError,ValueError,TypeError,AttributeError,ArithmeticError):return None

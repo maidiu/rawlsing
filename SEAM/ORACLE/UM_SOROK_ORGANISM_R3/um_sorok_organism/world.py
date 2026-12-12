@@ -389,6 +389,9 @@ def project_recursive_actor_sign(world, actor, cue, location):
     if cue.get('kind')=='care_bodily_contact':
         from .bodily_care_contact import project_direct_contact
         return project_direct_contact(world,actor,cue,location)
+    if 'stock_input_inspection' in cue:
+        from .material_provisioning import qualified_stock_input_sign
+        if not qualified_stock_input_sign(world,actor,cue,location):return None
     if 'own_course_statement' in cue:
         from .prospective_course_statement import qualified_course_sign
         if not qualified_course_sign(world,actor,cue,location):return None
@@ -913,6 +916,8 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
     oriented_ambient=None
     own_wage_statement=None
     work_obstruction=None
+    stock_shortage=None
+    stock_input_inspection=None
     own_care_statement=None
     own_care_time_statement=None
     own_course_statement=None
@@ -1195,7 +1200,10 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
             # No controller exists: this is not a wage relationship.
             if stock_contract is not None:
                 row=settle_controllerless_detailed_stock(world,aid,loc)
-                if row is None:status='BLOCKED';output='CONTROLLERLESS_STOCK_INPUT_OR_ACCESS_UNAVAILABLE'
+                if row is None:
+                    status='BLOCKED';output='CONTROLLERLESS_STOCK_INPUT_OR_ACCESS_UNAVAILABLE'
+                    from .material_provisioning import stock_shortage_opening
+                    stock_shortage=stock_shortage_opening(world,aid,loc)
                 else:
                     output='MATERIAL_STOCK_PRODUCED';controllerless_stock_group_ref=row['id']
             else:
@@ -1591,8 +1599,13 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
             if world['sites'][loc].get('prospective_course_statement_notice_ref') is not None:
                 from .prospective_course_statement import inspect_own_courses
                 own_course_statement=inspect_own_courses(world,actor,loc,inspected_public_notice)
-            if sum(x is not None for x in (own_care_statement,own_wage_statement,own_care_time_statement,own_course_statement))>1:raise ValueError('AMBIGUOUS_PRIVATE_STATEMENT_DESK')
-            if own_course_statement is not None:
+            from .material_provisioning import inspect_stock_input
+            stock_input_inspection=inspect_stock_input(world,actor,loc,inspected_public_notice)
+            if sum(x is not None for x in (own_care_statement,own_wage_statement,own_care_time_statement,own_course_statement,stock_input_inspection))>1:raise ValueError('AMBIGUOUS_PRIVATE_STATEMENT_DESK')
+            if stock_input_inspection is not None:
+                status=stock_input_inspection['status'];output=stock_input_inspection['outcome']
+                if status!='PERFORMED':inspected_public_notice=None
+            elif own_course_statement is not None:
                 status=own_course_statement['status'];output=own_course_statement['outcome']
                 if status!='PERFORMED':inspected_public_notice=None
             elif own_care_time_statement is not None:
@@ -1851,7 +1864,12 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
             source_actor=aid,description='Arrival in the present setting.')
         event_summary['own_arrival_cue_ref']=arrival_sign['id']
         public_event['own_arrival_cue_ref']=arrival_sign['id']
-    if own_course_statement is not None and status=='PERFORMED':
+    if stock_input_inspection is not None and status=='PERFORMED':
+        from .material_provisioning import stock_input_description
+        sign=add_cue(world,'performed_inspect',['inspect','public_notice','local_stock_input_inquiry'],
+            location=loc,modality='visual',private_to=aid,source_actor=aid,description=stock_input_description(stock_input_inspection))
+        sign.update(public_notice_ref=stock_input_inspection['notice_ref'],stock_input_inspection=copy(stock_input_inspection))
+    elif own_course_statement is not None and status=='PERFORMED':
         from .prospective_course_statement import description
         event_summary['own_course_statement_analyst_only']=copy(own_course_statement)
         sign=add_cue(world,'performed_inspect',['inspect','public_notice','own_course_inquiry'],
@@ -2055,6 +2073,12 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
     event_summary['primary_occurrence_cue_ref']=sign['id']
     public_event['primary_occurrence_cue_ref']=sign['id']
     if arrival_sign is not None:arrival_sign['departure_occurrence_cue_ref']=sign['id']
+    if stock_input_inspection is not None and status=='PERFORMED':
+        from .material_provisioning import retain_stock_input_inspection
+        retain_stock_input_inspection(world,stock_input_inspection,sign)
+    if stock_shortage is not None:
+        from .material_provisioning import retain_stock_shortage
+        retain_stock_shortage(world,stock_shortage,event_summary,sign)
     if work_obstruction is not None:
         from .labor_dependency import retain_work_obstruction
         retain_work_obstruction(world,work_obstruction,event_summary,sign)

@@ -19,7 +19,7 @@ OPTIONAL={'ordinary_route_network','ordinary_objects','public_notices','ordinary
 SITE_FIELDS={'food','stock','access','admitted','shared_household_food','mutual_aid_food',
              'provisioning_rule','food_price','ordinary_environment','ordinary_surfaces',
              'ordinary_surface_limits','ordinary_surface_orientation','ordinary_lived_course',
-             'controllerless_stock_production','stock_production_input'}
+             'controllerless_stock_production','stock_production_input','controllerless_stock_input_notice_ref'}
 
 
 def _text(x,limit=160):
@@ -166,6 +166,8 @@ def prepare_originary_world(world_id,spec,adult_ids):
             raise ValueError('ORIGINARY_NOTICE_UNQUALIFIED')
         seen.add(n['id'])
     world['public_notices']=copy(notices)
+    from .material_provisioning import stock_input_desk
+    for loc in world['sites']:stock_input_desk(world,loc)
     if 'ordinary_occasions' in spec:
         from .ordinary_occasions import charters,drop_in_publication,DROP_IN_POLICIES
         if not _mapping(spec['ordinary_occasions'],64):raise ValueError('ORIGINARY_OCCASIONS_UNQUALIFIED')
