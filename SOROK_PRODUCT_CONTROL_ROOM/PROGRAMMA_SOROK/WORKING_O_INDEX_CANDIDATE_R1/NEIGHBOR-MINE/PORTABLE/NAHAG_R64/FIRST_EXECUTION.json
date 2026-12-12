@@ -1,0 +1,19 @@
+{
+  "kind": "R64_FIRST_NATIVE_CANDIDATE_NOT_SELECTED",
+  "common_commit": "829d6d86237b5d1fd4f4516edae294cdb89d501d",
+  "plan_blob": "7199825baed7bc56c9132d807e913a915ac06928",
+  "generator_blob": "a732310da9d2e5cd34b7720dfb59d3d0a4cf6b21",
+  "source_apply_r63_sha256": "8d262b54c073f17517c62185bee0b5778833fd7847e4f0c77b2d703250e087c6",
+  "base": {
+    "archive_sha256": "14a71c339fdc2dba7a3010d51521c0e88f5bb790689d639d93e808fc0028d795",
+    "manifest": "c4dd58433a7e93093791b661c67a5948b0667023a8d3434d55662fe3afb2c72e",
+    "db": "7cb2053f5ff1897ce6e1091fd277f2e42427e93a4e340322c2d76b2faa40a113",
+    "payloads": 1395
+  },
+  "runtime": {
+    "python": "3.13.5",
+    "sqlite": "3.46.1",
+    "zlib": "1.3.1"
+  },
+  "scope": "Exact first R63-base execution; output tuple unknown until run. Only MINE native receipt revisions, not C runtime or grade/selection change."
+}
