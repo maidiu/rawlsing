@@ -30,7 +30,7 @@ from .historical_routine_reorganization import possible_exercised_method_sources
 from .historical_formation import annotate_project_free_formation_exercises, possible_exercised_material_concern_sources, freeze_formation_courses, world_qualified_exercised_formation_sources, require_world_qualified_formation_ancestry, possible_changed_formed_encounters, issue_world_backed_aggregate_practice_formations, possible_coenactment_formations
 from .expectation_afterlife import freeze_exercised_affect_candidates, possible_exercised_affect_sources
 from .historical_productive_source import possible_product_takeups
-from .historical_productive_reciprocity import possible_reciprocal_material_meanings
+from .historical_productive_reciprocity import possible_reciprocal_material_meanings, possible_own_product_reencounters
 from .functional_correspondence import possible_open_material_meanings
 from .attention_field import (offer_undertaking_attention, received_undertaking_attention,
     offer_correspondence_attention, settle_correspondence_attention, received_correspondence_attention,
@@ -2516,6 +2516,8 @@ class ConstitutiveRuntime:
                    if (open_material_meanings:=possible_open_material_meanings(actors[aid],experience,objective_ref)) else {}),
                 **({'historically_possible_reciprocal_material_meanings':reciprocal_meanings}
                    if (reciprocal_meanings:=possible_reciprocal_material_meanings(actors[aid],experience,objective_ref)) else {}),
+                **({'historically_possible_own_product_reencounters':product_reencounters}
+                   if (product_reencounters:=possible_own_product_reencounters(actors[aid],experience,objective_ref)) else {}),
                 'historically_possible_material_meanings':copy(
                     material_meaning_proposals),
                 **({'historically_possible_material_play_ends':copy(material_play_end_bases)}

@@ -442,7 +442,11 @@ def possible_material_play_reconstitutions(owner,obj,event_ref,experience_ref):
 
 
 def _revisable_material_basis(record):
-    b=record.get('material_revision_basis',record.get('open_material_basis'))
+    bases=[record[k] for k in ('material_revision_basis','open_material_basis',
+            'reciprocal_material_basis','own_product_reencounter_basis') if k in record]
+    if len(bases)!=1 or any(k in record for k in ('material_variation_basis',
+            'material_play_investment_basis','material_play_reconstitution_basis')):return None
+    b=bases[0]
     if not isinstance(b,dict):return None
     t=b.get('later_inspection') or {};clock=t.get('clock');site=b.get('location')
     return (site,clock) if isinstance(site,str) and type(clock) is int else None
@@ -594,6 +598,13 @@ def admit_material_investment(actor,experience,event_ref,candidate):
            x.get('event_ref')==event_ref]
     if not prior:
         raise ValueError('OBJECT_INVESTMENT_NO_ACTUAL_PERSONAL_SOURCE')
+    # Independently typed developmental sources must never be co-admitted
+    # as one investment. Untyped ordinary investments remain lawful.
+    typed=('material_variation_basis','material_play_investment_basis','material_play_reconstitution_basis',
+           'material_revision_basis_ref','open_material_basis_ref','reciprocal_material_basis_ref',
+           'own_product_reencounter_basis_ref')
+    if 'own_product_reencounter_basis_ref' in candidate and sum(k in candidate for k in typed)!=1:
+        raise ValueError('OWN_PRODUCT_REENCOUNTER_MIXED_BASIS')
     variation_basis=None
     if 'material_variation_basis' in candidate:
         if any(k in candidate for k in ('material_revision_basis_ref','open_material_basis_ref','reciprocal_material_basis_ref','personal_meaning')):
@@ -616,8 +627,11 @@ def admit_material_investment(actor,experience,event_ref,candidate):
         play_revision=candidate['material_play_reconstitution_basis']
         if type(play_revision) is not dict or play_revision not in possible_material_play_reconstitutions(actor,obj,event_ref,experience.get('ref')):
             raise ValueError('MATERIAL_PLAY_RECONSTITUTION_NOT_QUALIFIED')
-    reciprocal=None;open_basis=None;revision=None
-    if 'material_revision_basis_ref' in candidate:
+    reciprocal=None;open_basis=None;revision=None;reencounter=None
+    if 'own_product_reencounter_basis_ref' in candidate:
+        from .historical_productive_reciprocity import qualify_own_product_reencounter
+        reencounter=qualify_own_product_reencounter(actor,experience,event_ref,candidate)
+    elif 'material_revision_basis_ref' in candidate:
         revision=qualify_open_material_revision(actor,experience,event_ref,candidate)
     elif 'open_material_basis_ref' in candidate:
         from .functional_correspondence import qualify_open_material_meaning
@@ -646,6 +660,9 @@ def admit_material_investment(actor,experience,event_ref,candidate):
     }
     if reciprocal is not None:
         record.update(reciprocal_material_basis=reciprocal,personal_meaning=candidate['personal_meaning'],
+                      personal_meaning_not_verified_explanation=True)
+    if reencounter is not None:
+        record.update(own_product_reencounter_basis=reencounter,personal_meaning=candidate['personal_meaning'],
                       personal_meaning_not_verified_explanation=True)
     if open_basis is not None:
         record.update(open_material_basis=open_basis,personal_meaning=candidate['personal_meaning'],
@@ -686,6 +703,18 @@ def _local_material_investment_standing(owner, record):
                 or q['id']!=stable_id('object_experience',{'actor':aid,'event':ev,'cue':sign,'object':obj})
                 or not any(c.get('ref')==sign and c.get('kind')==q.get('source_kind')
                            for c in paths[0].get('lived_affect_signs_analytic_only',[]))):return False
+    if 'own_product_reencounter_basis' in record:
+        from .historical_productive_reciprocity import own_product_reencounter_standing
+        b=record['own_product_reencounter_basis'];meaning=record.get('personal_meaning')
+        if (any(k in record for k in ('material_revision_basis','open_material_basis','reciprocal_material_basis',
+                'material_variation_basis','material_play_investment_basis','material_play_reconstitution_basis'))
+                or not isinstance(b,dict) or not isinstance(meaning,str) or not meaning.strip()
+                or b.get('material_object_ref')!=obj or not isinstance(b.get('later_inspection'),dict)
+                or b['later_inspection'].get('event_ref')!=ev
+                or b['later_inspection'].get('experience_ref')!=ex
+                or b['later_inspection'].get('encounter_ref') not in refs
+                or not own_product_reencounter_standing(owner,b)):return False
+        return True
     if 'material_play_reconstitution_basis' in record:
         b=record['material_play_reconstitution_basis']
         if (type(b) is not dict or any(k in record for k in ('material_play_investment_basis','material_variation_basis',
@@ -721,7 +750,11 @@ def _local_material_investment_standing(owner, record):
     elif 'reciprocal_material_basis' in record or 'personal_meaning' in record:
         b=record.get('reciprocal_material_basis');meaning=record.get('personal_meaning')
         if (not isinstance(b,dict) or not isinstance(meaning,str) or not meaning.strip()
-                or b.get('material_object_ref')!=obj or not reciprocal_basis_standing(owner,b)):return False
+                or b.get('material_object_ref')!=obj or not isinstance(b.get('later_inspection'),dict)
+                or b['later_inspection'].get('event_ref')!=ev
+                or b['later_inspection'].get('experience_ref')!=ex
+                or b['later_inspection'].get('encounter_ref') not in refs
+                or not reciprocal_basis_standing(owner,b)):return False
     return True
 
 
@@ -776,7 +809,7 @@ def standing_material_investments(owner,present,location):
     read=_material_standing_reader(owner)
     admitted=[x for x in records if x.get('material_object_ref') in present and x.get('status')=='ACTIVE' and read(x)
               and all(k not in x or x[k].get('location')==location for k in
-                      ('reciprocal_material_basis','open_material_basis','material_revision_basis'))]
+                      ('reciprocal_material_basis','open_material_basis','material_revision_basis','own_product_reencounter_basis'))]
     replaced={r['material_revision_basis']['prior_investment_ref'] for r in admitted if 'material_revision_basis' in r}
     return [r for r in admitted if r['id'] not in replaced]
 
@@ -852,6 +885,10 @@ def annotate_material_alternatives(option,invested,constitution=None,access=None
                         'orientation':r['orientation'],'not_verified_causal_explanation':True}
                        for r in rows if 'open_material_basis' in r]
         if open_meanings:alt['acquired_open_material_meanings']=open_meanings
+        reencountered=[{'investment_ref':r['id'],'personal_meaning':r['personal_meaning'],
+                        'orientation':r['orientation'],'custody_and_cause_not_established':True}
+                       for r in rows if 'own_product_reencounter_basis' in r]
+        if reencountered:alt['acquired_own_product_reencounter_meanings']=reencountered
         revised=[{'investment_ref':r['id'],'prior_investment_ref':r['material_revision_basis']['prior_investment_ref'],
                   'personal_meaning':r['personal_meaning'],'orientation':r['orientation'],'not_verified_causal_explanation':True}
                  for r in rows if 'material_revision_basis' in r]
