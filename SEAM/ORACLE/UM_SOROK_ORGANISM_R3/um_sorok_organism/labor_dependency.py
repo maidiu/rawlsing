@@ -20,6 +20,7 @@ RELIEF_UNIT=.25
 SUSPENSION_TICKS=4
 ARREARS_POLICY="SOURCEFREE_PROPORTIONAL_ARREARS_FROM_ACTUAL_SALE_R1"
 TITLE_ARREARS_POLICY="SOURCEFREE_ARREARS_FROM_OWN_PRODUCED_TITLE_SALE_R1"
+SUPPLY_ARREARS_POLICY="SOURCEFREE_ARREARS_FROM_SETTLED_SUPPLY_BOUNDARY_R1"
 SERVICE_WAGE_FORMAT_R2="OWN_SERVICE_WAGE_AND_CONTRACT_CONDITION_R2"
 SERVICE_WAGE_FORMAT_R3="OWN_SERVICE_WAGE_AND_CONTRIBUTION_LINES_R3"
 SERVICE_WAGE_LINE_LIMIT=8
@@ -164,6 +165,10 @@ def register_work_regime(world,actors,spec):
     if "title_sale_arrears_policy" in spec and (
             title_repayment!=TITLE_ARREARS_POLICY or repayment!=ARREARS_POLICY):
         raise ValueError("R19_UNQUALIFIED_TITLE_ARREARS_POLICY")
+    supply_repayment=spec.get("institutional_supply_arrears_policy")
+    if "institutional_supply_arrears_policy" in spec and (
+            supply_repayment!=SUPPLY_ARREARS_POLICY or repayment!=ARREARS_POLICY):
+        raise ValueError("R19_UNQUALIFIED_SUPPLY_ARREARS_POLICY")
     site=spec.get("site")
     if type(site) is not str or site not in world.get("sites",{}):
         raise ValueError("R19_WORK_UNKNOWN_SITE")
@@ -255,6 +260,7 @@ def register_work_regime(world,actors,spec):
         "relief_policy":"EXPLICIT_SOURCEFREE_TEMPORARY_SUSPENSION_SUPPORT",
         **({"arrears_repayment_policy":repayment} if repayment is not None else {}),
         **({"title_sale_arrears_policy":title_repayment} if title_repayment is not None else {}),
+        **({"institutional_supply_arrears_policy":supply_repayment} if supply_repayment is not None else {}),
         "employer_ownership_not_the_delegates_personality":True,
         "not_yet_any_worker_consented":True,
         "grade":GRADE}
@@ -657,9 +663,11 @@ def _qualified_debts(world,regime,clock):
                 or ref!=stable_id("sale_funded_wage_arrears_settlement",
                                  {k:v for k,v in settlement.items() if k!="id"})):
             raise ValueError("R19_ARREARS_SETTLEMENT_IDENTITY")
-        sale,loc,sale_clock,revenue,actual_ref=_sale_basis(world,settlement.get("micro_claim_index"),settlement.get("purchase_period_ref"))
+        sale,loc,sale_clock,revenue,actual_ref=_sale_basis(world,settlement.get("micro_claim_index"),settlement.get("purchase_period_ref"),settlement.get("supply_boundary"))
         if sale.get("kind")=="ORDINARY_TITLE_ACT" and not _title_sale_revenue_eligible(regime,sale):
             raise ValueError("R19_ARREARS_TITLE_REVENUE_NOT_QUALIFIED")
+        if sale.get("kind")=="INSTITUTIONAL_SUPPLY_BOUNDARY_SALE" and not _supply_sale_revenue_eligible(regime,sale):
+            raise ValueError("R19_ARREARS_SUPPLY_REVENUE_NOT_QUALIFIED")
         if (source_ref!=actual_ref or loc!=regime["site"] or sale_clock!=settlement.get("clock")
                 or sale.get("seller")!=regime["controller"] or sale.get("buyer")==regime["controller"]
                 or revenue!=settlement.get("actual_sale_revenue") or settlement.get("policy")!=ARREARS_POLICY):
@@ -876,9 +884,16 @@ def _title_sale_revenue_eligible(regime,sale):
             and sale.get("buyer")!=regime["controller"])
 
 
-def _sale_basis(world, micro_claim_index, purchase_period_ref):
+def _supply_sale_revenue_eligible(regime,sale):
+    return (regime.get("institutional_supply_arrears_policy")==SUPPLY_ARREARS_POLICY
+            and sale.get("seller")==regime["controller"]
+            and sale.get("site")==regime["site"]
+            and regime["controller"] not in sale.get("buyer_refs",[]))
+
+
+def _sale_basis(world, micro_claim_index, purchase_period_ref, supply_boundary=None):
     """Read exact persisted sale identity, not a caller's declared revenue."""
-    if (micro_claim_index is None)==(purchase_period_ref is None):
+    if sum(x is not None for x in (micro_claim_index,purchase_period_ref,supply_boundary))!=1:
         raise ValueError("R19_ARREARS_EXACTLY_ONE_SALE_SOURCE")
     if micro_claim_index is not None:
         rows=world.get("material_claims",[])
@@ -907,6 +922,25 @@ def _sale_basis(world, micro_claim_index, purchase_period_ref):
                   "origin_site":origin["site"]}
             loc=sale["site"];clock=sale["clock"];value=row["price"]
         else:raise ValueError("R19_ARREARS_NOT_CURRENT_ACTUAL_SALE")
+    elif supply_boundary is not None:
+        from decimal import Decimal
+        from .material_provisioning import institutional_supply_contracts
+        if (type(supply_boundary) is not dict or set(supply_boundary)!={"site","clock"}
+                or type(supply_boundary["site"]) is not str or type(supply_boundary["clock"]) is not int
+                or not 1<=supply_boundary["clock"]<=world["clock"]):
+            raise ValueError("R19_ARREARS_INVALID_SUPPLY_BOUNDARY")
+        loc=supply_boundary["site"];clock=supply_boundary["clock"]
+        _,seen=institutional_supply_contracts(world)
+        rows=sorted((r for (ref,t),r in seen.items() if t==clock and r["supplier_site"]==loc),
+                    key=lambda r:r["id"])
+        sellers={r["supplier"] for r in rows}
+        if not rows or len(sellers)!=1:
+            raise ValueError("R19_ARREARS_UNKNOWN_SUPPLY_BOUNDARY")
+        value=float(sum((Decimal(str(_money(r["paid"],"SUPPLY_REVENUE"))) for r in rows),Decimal(0)))
+        sale={"kind":"INSTITUTIONAL_SUPPLY_BOUNDARY_SALE","site":loc,"clock":clock,
+              "seller":next(iter(sellers)),"buyer_refs":sorted({r["buyer"] for r in rows})}
+        source_ref=stable_id("institutional_supply_sale_boundary",{"world":world["id"],
+            "site":loc,"clock":clock,"receipts":[{"ref":r["id"],"digest":digest(r)} for r in rows]})
     else:
         rows=[r for r in world.get("material_purchase_periods",[]) if r.get("id")==purchase_period_ref]
         if len(rows)!=1:raise ValueError("R19_ARREARS_UNKNOWN_PERIOD_SALE")
@@ -918,7 +952,7 @@ def _sale_basis(world, micro_claim_index, purchase_period_ref):
     return sale,loc,clock,value,source_ref
 
 
-def settle_arrears_from_sale(world, *, micro_claim_index=None, purchase_period_ref=None):
+def settle_arrears_from_sale(world, *, micro_claim_index=None, purchase_period_ref=None,supply_boundary=None):
     """An opt-in employer's actual new revenue can fund older earned claims.
 
     One exact independently settled purchase is a finite budget, never an
@@ -929,14 +963,17 @@ def settle_arrears_from_sale(world, *, micro_claim_index=None, purchase_period_r
     from decimal import Decimal
     from .material_provisioning import _allocate
     from .world import _exact_material_delta
-    sale,loc,clock,value,source_ref=_sale_basis(world,micro_claim_index,purchase_period_ref)
+    sale,loc,clock,value,source_ref=_sale_basis(world,micro_claim_index,purchase_period_ref,supply_boundary)
     if (micro_claim_index is not None and sale["clock"]!=world["clock"] or
-            purchase_period_ref is not None and sale["start_clock"]!=world["clock"]):
+            purchase_period_ref is not None and sale["start_clock"]!=world["clock"] or
+            supply_boundary is not None and clock!=world["clock"]):
         raise ValueError("R19_ARREARS_NOT_CURRENT_SALE")
     regime=_regime(world,loc)
     if not regime or regime.get("arrears_repayment_policy")!=ARREARS_POLICY:return None
     employer=regime["controller"]
     if sale.get("kind")=="ORDINARY_TITLE_ACT" and not _title_sale_revenue_eligible(regime,sale):
+        return None
+    if sale.get("kind")=="INSTITUTIONAL_SUPPLY_BOUNDARY_SALE" and not _supply_sale_revenue_eligible(regime,sale):
         return None
     if sale.get("seller")!=employer or sale.get("buyer")==employer:
         raise ValueError("R19_ARREARS_SALE_CONTROLLER_MISMATCH")
@@ -964,6 +1001,7 @@ def settle_arrears_from_sale(world, *, micro_claim_index=None, purchase_period_r
     result={"regime_ref":regime["id"],"controller":employer,"site":loc,"clock":clock,
             "sale_source_ref":source_ref,"actual_sale_revenue":float(revenue),
             **({"micro_claim_index":micro_claim_index} if micro_claim_index is not None
+               else {"supply_boundary":copy(supply_boundary)} if supply_boundary is not None
                else {"purchase_period_ref":purchase_period_ref}),
             "paid_total":float(total),"payments":payments,"policy":ARREARS_POLICY,
             "no_additional_labor_or_actor_knowledge_inferred":True,"grade":GRADE}
