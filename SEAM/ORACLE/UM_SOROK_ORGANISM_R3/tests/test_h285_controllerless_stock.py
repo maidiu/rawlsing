@@ -181,3 +181,64 @@ class RecurrentControllerlessStock(unittest.TestCase):
             r=ConstitutiveRuntime(db,semantic=svc)
             try:self.assertEqual((r.ledger.world(),r.ledger.actors()),snap);self.assertTrue(r.verify()['valid'])
             finally:r.close()
+
+
+class IndependentInputGrant(unittest.TestCase):
+    def test_boundary_grant_competes_with_sale_and_only_enables_later_production(self):
+        from um_sorok_organism.material_provisioning import SUPPLY_GRANT_POLICY,SUPPLY_POLICY,institutional_supply_contracts,settle_institutional_supply
+        with TemporaryDirectory() as d:
+            svc=elected_service();db=str(Path(d)/'life')
+            a=construct_parent('a','A',{'answers':{'q':'yes'}},svc);a['location']='workshop'
+            w=blank_world();site=w['sites']['workshop'];site.pop('controller',None)
+            w['institutions']={k:v for k,v in w['institutions'].items() if v.get('controls')!='workshop'}
+            site.update(access='public',stock=0.,stock_production_input=2.,
+                ordinary_lived_course=LIVED_COURSE_POLICY,
+                controllerless_stock_production={'policy':STOCK_POLICY,'source_ref':'bounded conversion',
+                    'stock_units_per_hour':.5,'stock_units_per_detailed_act':2.})
+            w['sites']['hall']['stock']=2.
+            w['sites']['market']={'stock':0.,'controller':'merchant','access':'public'}
+            w['institutions']['merchant']={'controls':'market'}
+            w['accounts']['merchant']=2.
+            w['accounts']['hall_board']=0.
+            base={'source_ref':'independent institutional premise','supplier_site':'hall','supplier':'hall_board',
+                  'commodity':'stock','first_due':3,'last_due':3,'interval':1,'units_per_delivery':2.}
+            w['institutional_supply_contracts']=[
+                dict(base,id='grant',policy=SUPPLY_GRANT_POLICY,buyer_site='workshop',buyer=None,unit_price=0.),
+                dict(base,id='sale',policy=SUPPLY_POLICY,buyer_site='market',buyer='merchant',unit_price=1.)]
+            r=ConstitutiveRuntime(db,semantic=svc)
+            try:
+                r.ledger.initialize(w,[a])
+                self.assertEqual(r.step('a')['status'],'PERFORMED')
+                w=r.ledger.world()[1];self.assertEqual(w['clock'],1)
+                self.assertEqual(w['sites']['workshop']['stock_production_input'],0.)
+                before=deepcopy(w['public_history'])
+                period=r.background(2,[],electing_actor_ids=['a'])['period']
+                w=r.ledger.world()[1]
+                rows={q['contract_ref']:q for q in w['institutional_supply_history']}
+                grant=rows['grant'];sale=rows['sale']
+                self.assertEqual((grant['delivered_units'],sale['delivered_units']),(1.,1.))
+                self.assertEqual(grant['paid'],0.);self.assertNotIn('buyer_opening_cash',grant)
+                self.assertEqual((w['accounts']['merchant'],w['accounts']['hall_board']),(1.,1.))
+                self.assertEqual(w['sites']['hall']['stock'],0.)
+                self.assertEqual(w['sites']['workshop']['stock_production_input'],1.)
+                self.assertEqual(w['sites']['workshop']['stock'],2.)
+                q=next(p for p in period['processes'] if p.get('actor')=='a')
+                row=actual_controllerless_stock_period(w,period['id'],q['source_ref'])
+                self.assertEqual(row['stock_units_produced'],0.)
+                self.assertEqual(set(period['institutional_supply_boundary_refs']),{grant['id'],sale['id']})
+                institutional_supply_contracts(w)
+                replay=deepcopy(w);settle_institutional_supply(replay);self.assertEqual(replay,w)
+                bad=deepcopy(w);bad['institutional_supply_history'][0]['delivered_units']=2.
+                with self.assertRaises(ValueError):institutional_supply_contracts(bad)
+                period2=r.background(2,[],electing_actor_ids=['a'])['period'];w=r.ledger.world()[1]
+                q2=next(p for p in period2['processes'] if p.get('actor')=='a')
+                self.assertEqual(actual_controllerless_stock_period(w,period2['id'],q2['source_ref'])['stock_units_produced'],1.)
+                self.assertEqual(actual_controllerless_stock_period(w,period['id'],q['source_ref']),row)
+                self.assertEqual(w['sites']['workshop']['stock'],3.)
+                self.assertEqual(w['sites']['workshop']['stock_production_input'],0.)
+                self.assertFalse(w.get('wage_labor_periods'));self.assertEqual(w['public_history'],before)
+                self.assertTrue(r.verify()['valid']);snap=(r.ledger.world(),r.ledger.actors())
+            finally:r.close()
+            r=ConstitutiveRuntime(db,semantic=svc)
+            try:self.assertEqual((r.ledger.world(),r.ledger.actors()),snap);self.assertTrue(r.verify()['valid'])
+            finally:r.close()
