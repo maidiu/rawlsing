@@ -1423,3 +1423,43 @@ def actual_controllerless_stock_period(world,period_ref,source_ref):
         if 'requested_stock_units' in row and Decimal(str(row['requested_stock_units']))!=Decimal(q['requested_units']):return None
         return copy(row)
     except (KeyError,TypeError,ValueError,ArithmeticError):return None
+
+
+def actual_controllerless_stock_beat(world,actor,end_clock):
+    """Read actual detailed production, not mere WORK or a guessed quantity.
+
+    New events bind the exact group. Older detailed groups are conservable
+    by unique actor/clock and primary visual occurrence site, without
+    manufacturing an event reference in the old history.
+    """
+    from .types import digest
+    try:
+        if type(end_clock) is not int or not 1<=end_clock<=world['clock']:return None
+        events=[e for e in world.get('public_history',[]) if e.get('actor')==actor
+                and e.get('clock')==end_clock and e.get('action')=='WORK'
+                and e.get('status')=='PERFORMED' and e.get('outcome')=='MATERIAL_STOCK_PRODUCED']
+        groups=[g for g in world.get('controllerless_stock_history',[]) if g.get('mode')=='DETAILED_ACT'
+                and g.get('end_clock')==end_clock and any(q.get('actor')==actor for q in g.get('claims',[]))]
+        if len(events)!=1 or len(groups)!=1:return None
+        e,=events;g,=groups
+        if ('controllerless_stock_group_ref' in e and e['controllerless_stock_group_ref']!=g['id']):return None
+        if 'controllerless_stock_group_ref' not in e:
+            cues=[q for q in world.get('cues',[]) if q.get('id')==e.get('primary_occurrence_cue_ref')
+                  and q.get('clock')==end_clock and q.get('source_actor')==actor and q.get('location')==g['site']]
+            if len(cues)!=1:return None
+        if (g['id']!=stable_id('controllerless_stock_group',{k:v for k,v in g.items() if k!='id'})
+                or g['grade']!=GRADE or g['start_clock']!=end_clock-1
+                or g['contract_digest']!=digest(g['contract'])
+                or g['no_wage_or_actor_title_or_daily_chronology'] is not True
+                or len(g['claims'])!=1):return None
+        c=g['contract'];q,=g['claims'];loc=g['site']
+        if loc not in world['sites']:return None
+        staged={**world,'sites':{**world['sites'],loc:{**world['sites'][loc],
+                'controllerless_stock_production':c,'stock_production_input':g['opening_input'],'stock':g['opening_stock']}}}
+        controllerless_stock_contract(staged,loc)
+        claim={'id':stable_id('controllerless_stock_detailed',{'world':world['id'],'actor':actor,'site':loc,'clock':end_clock-1}),
+               'actor':actor,'requested_units':str(_quantity(c['stock_units_per_detailed_act'],'DETAILED_STOCK_RATE',positive=True))}
+        if _stock_group(staged,loc,c,[claim],end_clock-1,end_clock,'DETAILED_ACT')!=g:return None
+        if q['stock_units_produced']<=0:return None
+        return copy(g)
+    except (KeyError,TypeError,ValueError,AttributeError,ArithmeticError):return None

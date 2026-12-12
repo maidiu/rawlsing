@@ -1821,6 +1821,8 @@ class ConstitutiveRuntime:
                         'status':row['status'],'recipient':chosen.target,
                         'world_audit_not_actor_knowledge':True}}
                     if row['action'] in ('CARE','FEED') else {}),
+                 **({'controllerless_stock_group_ref':summary['controllerless_stock_group_ref']}
+                    if row['actor']==actor_id and summary.get('controllerless_stock_group_ref') else {}),
                  **({'material_purchase_basis':copy(summary['material_purchase_basis'])}
                     if row['actor']==actor_id and summary.get('material_purchase_basis') else {})},
                 purpose_selection=chosen.purpose_selection)
