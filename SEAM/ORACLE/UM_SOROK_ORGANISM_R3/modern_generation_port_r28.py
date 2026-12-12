@@ -1225,7 +1225,7 @@ def current_procurement_inquiry_options(packet,actor,rows):
     if not callable(constructor):return []
     access=packet.get("accessible",{});situated=packet.get("situated",{})
     clock=access.get("world_clock");here=access.get("location")
-    from um_sorok_organism.types import stable_id
+    from um_sorok_organism.types import stable_id,digest
     out=[]
     for row in rows:
         if row.get("grounds_status")!=PROCUREMENT_INQUIRY_GROUND or not current_postcomposed_course(packet,actor,row):continue
@@ -1239,10 +1239,19 @@ def current_procurement_inquiry_options(packet,actor,rows):
                 or not text(ref,512) or row.get("inquiry_site")!=here):continue
         recruited=[f for f in situated.get("recruited",[]) if type(f) is dict and f.get("id")==src["form_ref"]]
         if len(recruited)!=1:continue
+        form=recruited[0];formation=form.get("historical_formation")
+        # Bind the actual current recruited object, not just its ID. Native
+        # owner still qualifies the entire independent material history.
+        if (type(formation) is not dict or formation.get("actor")!=actor
+                or form.get("enables")!=[] or form.get("tendencies")
+                or formation.get("new_undertaking_ref") or formation.get("activity_refs")
+                or formation.get("retained_prior_episode_dependency") is not True
+                or formation.get("retained_current_receipt_dependency") is not True
+                or digest(formation)!=src["formation_digest"]):continue
         presence="public_notice_visible:"+ref+":"+str(clock)
         visible=[c for c in access.get("cues",[]) if type(c) is dict and c.get("id")==presence
                  and c.get("kind")=="public_notice_visible" and c.get("public_notice_ref")==ref
-                 and c.get("clock")==clock and c.get("location")==here
+                 and c.get("clock")==clock and c.get("location")==here and c.get("modality")=="visual"
                  and c.get("public_content_not_yet_experienced") is True]
         if len(visible)!=1:continue
         bases=[q for q in packet.get("practical_options",[]) if type(q) is dict

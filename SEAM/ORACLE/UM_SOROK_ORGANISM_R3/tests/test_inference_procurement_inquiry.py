@@ -8,6 +8,48 @@ from um_sorok_organism.inference_handoffs import expand_actor_attempt_selection,
 GROUND="RECRUITED_PROCUREMENT_FORM_AND_PRESENT_PUBLIC_NOTICE"
 
 class ProcurementInference(unittest.TestCase):
+    def test_current_recruited_form_digest_and_visible_notice(self):
+        from um_sorok_organism import household_reproduction as owner
+        from um_sorok_organism.types import digest,stable_id
+        constructor=getattr(owner,"_procurement_inquiry_option",None)
+        if not callable(constructor):
+            if os.getenv("IE_REQUIRE_PROCUREMENT")=="1":self.fail("missing native owner")
+            self.skipTest("exact procurement native owner required")
+        form={"id":"f","enables":[],"historical_formation":{"actor":"a",
+              "retained_prior_episode_dependency":True,"retained_current_receipt_dependency":True,
+              "event":"actual","experience_ref":"own-experience","prior_episodes":[{"ref":"prior"}]}}
+        source={"form_ref":"f","formation_digest":digest(form["historical_formation"]),
+                "course_ref":"course","origin_episode_ref":"episode","earlier_notice_ref":"earlier",
+                "origin_clock":3,"origin_site":"hall"}
+        presence="public_notice_visible:notice:9"
+        base={"actor":"a","as_of_clock":9,"operation":"INSPECT","project_id":None,
+              "grounds_status":"ACTOR_ACCESSIBLE_UNREAD_PUBLIC_NOTICE",
+              "notice_presence_ref":presence,"binding_status":"EXACT_PRESENT_NOTICE_NOT_CONTENT_OR_SUCCESS",
+              "world_request":{"operation":"INSPECT","addressed_party_ref":None,"material_object_ref":"notice"},
+              "option_id":stable_id("visible_notice_inspection",{"actor":"a","clock":9,"cue":presence})}
+        row=constructor("a",9,"workshop",source,base)
+        self.assertIsNotNone(row)
+        p={"actor":{"id":"a"},"accessible":{"actor":"a","world_clock":9,"location":"workshop",
+                "cues":[{"id":presence,"kind":"public_notice_visible","public_notice_ref":"notice",
+                         "clock":9,"location":"workshop","modality":"visual","public_content_not_yet_experienced":True}]},
+           "situated":{"actor":"a","clock":9,"recruited":[form],"candidate_actions":[{"action":"INSPECT"}]},
+           "options":[{"action":"INSPECT","practical_alternatives":[deepcopy(base),deepcopy(row)]}],
+           "practical_options":[deepcopy(base),deepcopy(row)]}
+        self.assertEqual(current_procurement_inquiry_options(p,"a",[row]),[row])
+        for cut in ("formation","owner","means","tendency","prior_dependency","current_dependency","modality","duplicate"):
+            q=deepcopy(p);f=q["situated"]["recruited"][0];b=f["historical_formation"]
+            if cut=="formation":b["event"]="changed"
+            elif cut=="owner":b["actor"]="foreign"
+            elif cut=="means":f["enables"]=["INSPECT"]
+            elif cut=="tendency":f["tendencies"]=[{"action":"INSPECT","polarity":"APPROACH"}]
+            elif cut=="prior_dependency":b["retained_prior_episode_dependency"]=False
+            elif cut=="current_dependency":b["retained_current_receipt_dependency"]=False
+            elif cut=="modality":q["accessible"]["cues"][0]["modality"]="auditory"
+            else:q["situated"]["recruited"].append(deepcopy(f))
+            self.assertEqual(current_procurement_inquiry_options(q,"a",[row]),[],cut)
+        # These fixtures isolate the compiler boundary, not world-backed
+        # formation standing or the currently adverse native market course.
+
     def test_actual_recruited_meaning_to_inquiry_to_further_formation(self):
         try:
             from test_ha_inspected_alternative_market import AlternativeMarketCourse
