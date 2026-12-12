@@ -1030,6 +1030,16 @@ def read_personally_received_cultural_contacts(ledger,actor_id,start_clock,end_c
             if p['policy'] in DROP_IN_POLICIES:
                 for basis in personally_lived_drop_in_participation(world,actor,pid):
                     own.setdefault(basis['window_ref'],[]).append(basis)
+        # Source-specific earlier participation across windows, not mere
+        # co-attendance. An identical mark made by somebody else is not own.
+        own_by_act={}
+        for performances in acts.values():
+            for row in performances.values():
+                if row['actor']!=actor_id or not row.get('ordinary_object_act_ref'):continue
+                matches=[b for b in own.get(row['offer_ref'],[])
+                         if b['settled_occasion_ref']==row['id']]
+                if len(matches)>1:raise ValueError('CULTURAL_CONTACT_OWN_SOURCE_AMBIGUOUS')
+                if matches:own_by_act[row['ordinary_object_act_ref']]=matches[0]
         contacts=[]
         for ref,performances in acts.items():
             for other,row in performances.items():
@@ -1057,6 +1067,22 @@ def read_personally_received_cultural_contacts(ledger,actor_id,start_clock,end_c
                         continue
                     received_material=copy(q)
                 earlier=[b['id'] for b in own.get(ref,[]) if b['clock']<row['clock']]
+                prior_mark=None
+                if row['operation']=='ERASE_OBJECT_MARK' and received_material is not None:
+                    from .material_objects import ordinary_erased_mark_origin
+                    lineage=ordinary_erased_mark_origin(world,received_material['object_ref_as_received'],
+                                                         row['ordinary_object_act_ref'])
+                    if (lineage is not None and lineage['origin_participant_kind']=='ACTOR'
+                            and lineage['origin_participant']==actor_id
+                            and lineage['erasure_participant_kind']=='ACTOR'
+                            and lineage['erasure_participant']==other
+                            and lineage['origin_act_ref'] in own_by_act):
+                        own_mark=own_by_act[lineage['origin_act_ref']]
+                        if own_mark['clock']!=lineage['origin_clock']:
+                            raise ValueError('CULTURAL_CONTACT_PRIOR_MARK_CLOCK_DIVERGENCE')
+                        prior_mark={'material_lineage':lineage,'own_prior_lived_participation_ref':own_mark['id'],
+                            'own_prior_settled_occasion_ref':own_mark['settled_occasion_ref'],
+                            'not_actor_recognition_of_own_mark_or_new_end':True}
                 contact={'actor':actor_id,'other_as_received':other,
                     'clock':row['clock'],'received_sign_ref':cue,
                     'received_modality':sign['modality'],'own_experience_ref':seg['experience_ref'],
@@ -1065,6 +1091,7 @@ def read_personally_received_cultural_contacts(ledger,actor_id,start_clock,end_c
                         'program_ref':row['program'],'window_ref':ref},
                     'prior_own_lived_participation_refs':earlier,
                     **({'received_material_change':received_material} if received_material is not None else {}),
+                    **({'own_prior_mark_erasure_basis_analyst_only':prior_mark} if prior_mark is not None else {}),
                     'not_shared_intention_affiliation_or_relation_formation':True,'grade':GRADE}
                 contact['id']=stable_id('personally_received_cultural_contact',contact)
                 contacts.append(contact)

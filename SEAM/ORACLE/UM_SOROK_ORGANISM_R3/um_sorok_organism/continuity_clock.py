@@ -737,6 +737,8 @@ CONTEXT_FIELDS={
     'ACTOR_FEASIBLE_DROP_IN':{'kind','actor_ref','program_ref','activity'},
     'DISTINCT_FEASIBLE_DROP_IN_OPENINGS':{'kind','actor_refs','program_ref','activity'},
     'ELAPSED_DROP_IN_RESULT':{'kind','program_ref','window_ref','activity','max_age','minimum','maximum'},
+    'RECENT_INDEPENDENT_MARK_ERASURE':{'kind','object_ref','origin_actor_ref','other_actor_ref',
+        'origin_act_ref','erasure_act_ref','max_age'},
 }
 
 
@@ -798,6 +800,10 @@ def qualify_notice_context_requirements(rows):
                     or not 0<=q['max_age']<=3650 or type(q['minimum']) not in (int,float)
                     or not math.isfinite(q['minimum']) or not 0<q['minimum']<=1000000):
                 raise ValueError('CONTINGENT_CONTEXT_INVALID_SETTLED_COURSE')
+        if kind=='RECENT_INDEPENDENT_MARK_ERASURE' and (
+                q['origin_actor_ref']==q['other_actor_ref'] or q['origin_act_ref']==q['erasure_act_ref']
+                or type(q['max_age']) is not int or not 0<=q['max_age']<=16):
+            raise ValueError('CONTINGENT_CONTEXT_INVALID_INDEPENDENT_MARK_ERASURE')
         if kind=='ELAPSED_DROP_IN_RESULT' and (
                 type(q['max_age']) is not int or not 0<=q['max_age']<=3650
                 or any(type(q[k]) is not int or not 0<=q[k]<=32 for k in ('minimum','maximum'))
@@ -969,6 +975,16 @@ def resolve_notice_context(world,actors,location,requirements):
         elif kind=='DISTINCT_FEASIBLE_DROP_IN_OPENINGS':
             from .ordinary_occasions import feasible_distinct_drop_in_openings
             basis=feasible_distinct_drop_in_openings(world,actors,location,q['actor_refs'],q['program_ref'],q['activity'])
+        elif kind=='RECENT_INDEPENDENT_MARK_ERASURE':
+            from .material_objects import ordinary_erased_mark_origin
+            if q['origin_actor_ref'] in actors and q['other_actor_ref'] in actors:
+                row=ordinary_erased_mark_origin(world,q['object_ref'],q['erasure_act_ref'])
+                if (row is not None and row['origin_participant_kind']==row['erasure_participant_kind']=='ACTOR'
+                        and row['origin_participant']==q['origin_actor_ref']
+                        and row['erasure_participant']==q['other_actor_ref']
+                        and row['origin_act_ref']==q['origin_act_ref'] and row['erasure_site']==location
+                        and 0<=now-row['erasure_clock']<=q['max_age']):
+                    basis=row
         elif kind=='ELAPSED_DROP_IN_RESULT':
             from .ordinary_occasions import elapsed_drop_in_result
             actual=elapsed_drop_in_result(world,q['program_ref'],q['window_ref'],location,q['activity'])
