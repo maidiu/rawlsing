@@ -204,6 +204,12 @@ class DetachedM2Consumers(unittest.TestCase):
         self.run_join(['h177_detached_ambient_orientation_consumer.patch','h190_detached_world_qualified_sound.patch',
                        'h178_detached_sound_standing.patch'],['h194_detached_acoustic_across_lived_places'])
 
+    def test_recovery_and_cultural_life_matched_h198(self):
+        self.run_join(['h141_detached_m2_ordinary_course_formation.patch','h150_detached_ordinary_course_takeup.patch',
+                       'h180_detached_compensated_project_choice.patch','h188_detached_compensated_project_revaluation.patch',
+                       'h196_detached_integrated_course_sound.patch'],['h198_detached_recovery_cultural_life'])
+
+
     def test_integrated_acoustic_and_cultural_livelihood_in_one_actor(self):
         self.run_join(['h141_detached_m2_ordinary_course_formation.patch','h150_detached_ordinary_course_takeup.patch',
                        'h180_detached_compensated_project_choice.patch','h188_detached_compensated_project_revaluation.patch',
