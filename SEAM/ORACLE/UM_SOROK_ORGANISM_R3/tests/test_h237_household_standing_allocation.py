@@ -81,7 +81,9 @@ class StandingHouseholdAllocation(unittest.TestCase):
                             for k in STANDING_ALLOCATION_FIELDS:a.pop(k)
                             a['id']=stable_id('household_support',{k:v for k,v in a.items() if k!='id'})
                     _history(legacy)
-                    self.assertIsNone(actual_household_standing_settlement(legacy,'household',row['id']))
+                    old=next(q for q in legacy['household_support_history']
+                             if q['kind']=='STANDING_CASH_SETTLEMENT' and q['household']=='household')
+                    self.assertIsNone(actual_household_standing_settlement(legacy,'household',old['id']))
                     self.assertEqual(step('MOVE','home')['status'],'PERFORMED')
                     self.assertEqual(step('MOVE','workshop')['status'],'PERFORMED')
                     self.assertEqual(step('BUY_HOUSEHOLD_FOOD','household')['status'],'PERFORMED' if opening else 'BLOCKED')

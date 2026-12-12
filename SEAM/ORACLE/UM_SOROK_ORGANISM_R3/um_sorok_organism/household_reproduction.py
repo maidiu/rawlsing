@@ -180,6 +180,50 @@ def actual_household_standing_settlement(world,household_ref,settlement_ref):
     return {**basis,'id':stable_id('actual_household_standing_settlement',basis)}
 
 
+def same_boundary_supply_repayment_and_standing_support(world,household_ref,household_settlement_ref,employment_site,wage_settlement_ref):
+    """The existing boundary order: actual supply/payroll, then standing cash.
+
+    The particular disbursement must be an actual own payment of earlier
+    service arrears at the same material boundary. Under the *fixed actual
+    group of claims*, quantify the difference to this standing allocation
+    if that one incoming payment were subtracted from the opening pool.
+    This is local accounting sensitivity, NOT a counterfactual life,
+    tracing of particular coins, an actor's knowledge or the payer's end.
+    """
+    from .labor_dependency import actual_own_service_repayment
+    support=actual_household_standing_settlement(world,household_ref,household_settlement_ref)
+    if support is None:return None
+    aid=support['actor_ref'];clock=support['clock']
+    repayment=actual_own_service_repayment(world,aid,employment_site,wage_settlement_ref)
+    if repayment is None or repayment['clock']!=clock:return None
+    rows=[r for r in world.get('wage_arrears_settlements',[]) if r.get('id')==wage_settlement_ref]
+    if len(rows)!=1:raise ValueError('HOUSEHOLD_BOUNDARY_REPAYMENT_SOURCE_DIVERGENCE')
+    if rows[0].get('supply_boundary')!={'site':employment_site,'clock':clock}:return None
+    cs=_charters(world)
+    groups=_qualified_standing_allocations(world,cs,world.get('household_support_history',[]))
+    group=groups.get(support['allocation_ref'])
+    if group is None:raise ValueError('HOUSEHOLD_BOUNDARY_STANDING_SOURCE_DIVERGENCE')
+    pool=_quantity(group['opening'],'HOUSEHOLD_BOUNDARY_OPENING')
+    incoming=_quantity(repayment['actual_own_paid'],'HOUSEHOLD_BOUNDARY_ACTUAL_REPAYMENT')
+    if incoming<=0:return None
+    if incoming>pool:raise ValueError('HOUSEHOLD_BOUNDARY_REPAYMENT_EXCEEDS_OPENING')
+    claims=[{'id':row['pledge_ref'],'requested_units':str(_quantity(cs[row['household']]['cash_unit'],
+             'HOUSEHOLD_CASH_UNIT'))} for row in group['settlements']]
+    lesser={q['id']:v for q,v in _allocate(pool-incoming,claims)}
+    paid=_quantity(support['cash_paid'],'HOUSEHOLD_BOUNDARY_PAID')
+    reduced=lesser[support['pledge_ref']]
+    if reduced>paid:raise ValueError('HOUSEHOLD_BOUNDARY_NONMONOTONE_ALLOCATION')
+    basis={'household_ref':household_ref,'site':support['site'],'actor_ref':aid,'clock':clock,
+           'actual_standing_support':support,'actual_own_service_repayment':repayment,
+           'actual_opening_cash':float(pool),'fixed_claim_count':len(claims),
+           'fixed_claim_pool_minus_this_repayment':float(pool-incoming),
+           'fixed_claim_allocation_minus_this_repayment':float(reduced),
+           'local_allocation_difference':float(paid-reduced),
+           'not_traced_coins_or_exclusive_cause_or_alternate_life':True,
+           'not_actor_knowledge_motive_or_new_personal_act':True,'grade':GRADE}
+    return {**basis,'id':stable_id('same_boundary_supply_repayment_standing_support',basis)}
+
+
 def _active(p,withdrawals,clock):
     return p['clock']<=clock<=p['last_due'] and (p['id'] not in withdrawals or clock<withdrawals[p['id']])
 

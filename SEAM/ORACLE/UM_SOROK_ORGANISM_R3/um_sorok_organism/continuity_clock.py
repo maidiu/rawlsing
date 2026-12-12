@@ -746,6 +746,7 @@ CONTEXT_FIELDS={
     'ACTOR_FEASIBLE_HOUSEHOLD_FOOD_STEP':{'kind','actor_ref','household_ref','operation'},
     'ACTOR_DEPARTABLE_HOUSEHOLD_MARKET':{'kind','actor_ref','household_ref','destination_ref'},
     'RECENT_HOUSEHOLD_STANDING_SETTLEMENT':{'kind','household_ref','settlement_ref','max_age','minimum','maximum'},
+    'RECENT_SUPPLY_REPAYMENT_STANDING_EFFECT':{'kind','household_ref','household_settlement_ref','employment_site','wage_settlement_ref','max_age','minimum'},
     'ACTOR_FEASIBLE_FEEDING':{'kind','actor_ref','recipient_ref','food_source'},
     'RECENT_HOUSEHOLD_DELIVERY_AND_FEEDING':{'kind','household_ref','delivery_ref','feeding_ref','max_age'},
     'RECENT_OWN_SERVICE_REPAYMENT':{'kind','actor_ref','employment_site','settlement_ref','max_age','minimum'},
@@ -813,6 +814,11 @@ def qualify_notice_context_requirements(rows):
         if kind=='ACTOR_FEASIBLE_FEEDING' and (q['actor_ref']==q['recipient_ref']
                 or q['food_source'] not in ('GIVER_HELD_FOOD','MUTUAL_AID_FOOD','SHARED_SITE_FOOD')):
             raise ValueError('CONTINGENT_CONTEXT_INVALID_FEEDING_OPENING')
+        if kind=='RECENT_SUPPLY_REPAYMENT_STANDING_EFFECT' and (
+                type(q['max_age']) is not int or not 0<=q['max_age']<=3650
+                or type(q['minimum']) not in (int,float) or not math.isfinite(q['minimum'])
+                or not 0<q['minimum']<=1000000):
+            raise ValueError('CONTINGENT_CONTEXT_INVALID_REPAYMENT_STANDING_EFFECT')
         if kind=='RECENT_HOUSEHOLD_STANDING_SETTLEMENT' and (
                 type(q['max_age']) is not int or not 0<=q['max_age']<=3650
                 or any(type(q[k]) not in (int,float) or not math.isfinite(q[k]) or not 0<=q[k]<=1000000
@@ -1021,6 +1027,12 @@ def resolve_notice_context(world,actors,location,requirements):
             from .household_reproduction import actual_household_delivery_and_feeding
             row=actual_household_delivery_and_feeding(world,q['household_ref'],q['delivery_ref'],q['feeding_ref'])
             if row is not None and row['site']==location and 0<=now-row['feeding_clock']<=q['max_age']:basis=row
+        elif kind=='RECENT_SUPPLY_REPAYMENT_STANDING_EFFECT':
+            from .household_reproduction import same_boundary_supply_repayment_and_standing_support
+            row=same_boundary_supply_repayment_and_standing_support(world,q['household_ref'],
+                    q['household_settlement_ref'],q['employment_site'],q['wage_settlement_ref'])
+            if (row is not None and row['site']==location and 0<=now-row['clock']<=q['max_age']
+                    and row['local_allocation_difference']>=q['minimum']):basis=row
         elif kind=='RECENT_HOUSEHOLD_STANDING_SETTLEMENT':
             from .household_reproduction import actual_household_standing_settlement
             row=actual_household_standing_settlement(world,q['household_ref'],q['settlement_ref'])
