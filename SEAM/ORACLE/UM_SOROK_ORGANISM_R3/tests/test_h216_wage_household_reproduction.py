@@ -149,7 +149,7 @@ class WageHouseholdReproduction(unittest.TestCase):
                         with self.assertRaises(ValueError):
                             actual_household_delivery_and_feeding(broken,'family',delivered['id'],feed['id'])
                         prior=r.ledger.actors()
-                        self.assertEqual(r.offer_contingent_world_notice(proposal(w,'home',[q3]))['status'],'ADMITTED_SOURCEFREE_NOTICE_ONLY')
+                        self.assertEqual(r.offer_contingent_world_notice({**proposal(w,'home',[q3]),'offer_id':'actual-household-feeding'})['status'],'ADMITTED_SOURCEFREE_NOTICE_ONLY')
                         self.assertEqual(r.ledger.actors(),prior)
                         w=r.ledger.world()[1]
                         self.assertNotIn('nutrition_effect',w['cues'][-1])

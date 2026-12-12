@@ -22,6 +22,7 @@ PINNED={
     'prospective_horizon.py':'2e216e3b19e051e64c89c26eef00cfc5c7479c84',
 }
 PATCHES={
+    'h235_detached_existing_secondary_sign_consumer.patch':'2fd26393e57dff7a6e41a3d0423e68c57560ae4d',
     'h196_detached_integrated_course_sound.patch':'046fbe1ab8be7419c5ccae7b4b28f2d96bb9c624',
     'h190_detached_world_qualified_sound.patch':'4655672855860a7fddd32833dc34c20943ec2e0c',
     'h188_detached_compensated_project_revaluation.patch':'3a95e6303b94614ad8b8e505f4a08ff0085b3882',
@@ -220,6 +221,10 @@ class DetachedM2Consumers(unittest.TestCase):
                        'h180_detached_compensated_project_choice.patch','h188_detached_compensated_project_revaluation.patch',
                        'h196_detached_integrated_course_sound.patch'],['h198_detached_recovery_cultural_life'])
 
+
+    def test_household_nourishment_existing_secondary_consumer_h235(self):
+        self.run_join(['h235_detached_existing_secondary_sign_consumer.patch'],
+                       ['h235_detached_household_nourishment_receipt'])
 
     def test_integrated_acoustic_and_cultural_livelihood_in_one_actor(self):
         self.run_join(['h141_detached_m2_ordinary_course_formation.patch','h150_detached_ordinary_course_takeup.patch',

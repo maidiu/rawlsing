@@ -10,11 +10,15 @@ import unittest
 from tests.test_h40_m2_household_reproduction import household_world
 from test_h37_m2_food_production_household import semantic
 from um_sorok_organism.runtime import ConstitutiveRuntime
-from um_sorok_organism.bodily_care_contact import FEED_POLICY
+from um_sorok_organism.bodily_care_contact import FEED_POLICY,FEED_KIND
+from um_sorok_organism.constitution import actor_access
 from um_sorok_organism.household_reproduction import read_household_nourishment_experience
 
 class HouseholdNourishmentReception(unittest.TestCase):
-    def test_same_food_transfer_different_receivable_history(self):
+    def test_same_food_transfer_bare_runtime_receipt_and_secondary_sign_gap(self):
+        self.matched_course(joined=False)
+
+    def matched_course(self,*,joined):
         material=[]
         for mode in ('lit','dark','contact'):
             with self.subTest(mode=mode),TemporaryDirectory() as d:
@@ -53,8 +57,22 @@ class HouseholdNourishmentReception(unittest.TestCase):
                         self.assertEqual([x['kind'] for x in signs],['OWN_RECEIVED_VISIBLE_FEEDING_ACT'])
                         self.assertEqual(signs[0]['source_actor_as_received'],'mother')
                     elif mode=='contact':
-                        self.assertEqual([x['kind'] for x in signs],['OWN_RECEIVED_SOURCE_ANONYMOUS_FEEDING_CONTACT'])
-                        self.assertIsNone(signs[0]['source_actor_as_received'])
+                        child=r.ledger.actor('nadia')[1]
+                        raw=[q for q in w['cues'] if q.get('feeding_contact_material_ref')==feed['id']]
+                        self.assertEqual(len(raw),1)
+                        accessible=[q for q in actor_access(child,w).cues if q['kind']==FEED_KIND]
+                        self.assertEqual([q['id'] for q in accessible],[raw[0]['id']])
+                        self.assertIsNone(accessible[0]['source_actor'])
+                        if joined:
+                            self.assertEqual([x['kind'] for x in signs],['OWN_RECEIVED_SOURCE_ANONYMOUS_FEEDING_CONTACT'])
+                            self.assertIsNone(signs[0]['source_actor_as_received'])
+                        else:
+                            # Executed adverse H227: bare runtime omits a
+                            # secondary accessible contact from the receipt.
+                            self.assertEqual(signs,[])
+                            self.assertIsNone(result['own_experience_ref'])
+                            self.assertEqual(result['personal_source_status'],
+                                'NO_QUALIFIED_PARTICULAR_RECEIVED_FEEDING_SIGN_NOT_NO_EXPERIENCE')
                     else:
                         self.assertEqual(signs,[])
                         self.assertIsNone(result['own_experience_ref'])

@@ -72,7 +72,8 @@ jobs:
           python -m unittest -v \
             tests.test_h139_detached_m2_consumers.DetachedM2Consumers.test_cultural_result_context_and_independent_circulation_h204 \
             tests.test_h139_detached_m2_consumers.DetachedM2Consumers.test_nourished_continuation_with_existing_neutral_other_h205 \
-            tests.test_h139_detached_m2_consumers.DetachedM2Consumers.test_recovery_and_cultural_life_matched_h198
+            tests.test_h139_detached_m2_consumers.DetachedM2Consumers.test_recovery_and_cultural_life_matched_h198 \
+            tests.test_h139_detached_m2_consumers.DetachedM2Consumers.test_household_nourishment_existing_secondary_consumer_h235
   actual-convergence-proposal:
     if: github.event.pull_request.number == 1525 && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
