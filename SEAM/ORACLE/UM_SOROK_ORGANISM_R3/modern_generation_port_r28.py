@@ -567,7 +567,11 @@ def title_price(v):
     return type(v) in (int,float) and isfinite(v) and v>=0
 
 def fresh_own_courses(packet,actor,rows,*,project_required=False):
-    """Existing native flat/nested/situated agreement, shared by typed guards."""
+    """Same exact current roster agreement; local linear read for many rows.
+
+    A duplicate in ANY owner roster remains disqualifying. No retained
+    index, actor state, previous-call reuse or new practical alternative.
+    """
     if packet.get("requesting_actor") is not None or packet.get("actor",{}).get("id")!=actor:return []
     access=packet.get("accessible",{});situated=packet.get("situated",{})
     clock=access.get("world_clock");location=access.get("location")
@@ -575,19 +579,32 @@ def fresh_own_courses(packet,actor,rows,*,project_required=False):
             or situated.get("clock")!=clock or not text(location,512)):return []
     flat=packet.get("practical_options",[]);currents=situated.get("currents",[])
     if not isinstance(flat,list) or not isinstance(currents,list):return []
-    def exact_row(roster,q):
-        found=[a for o in roster if isinstance(o,dict) for a in o.get("practical_alternatives",[])
-               if isinstance(a,dict) and a.get("option_id")==q["option_id"]]
-        return len(found)==1 and found[0]==q
-    out=[]
-    for q in rows:
-        if (q.get("actor")!=actor or q.get("as_of_clock")!=clock or (project_required and not text(q.get("project_id"),512))
-                or not text(q.get("option_id"),512) or not text(q.get("operation"),80)):continue
-        same=[a for a in flat if isinstance(a,dict) and a.get("option_id")==q["option_id"]]
-        if (len(same)!=1 or same[0]!=q or not exact_row(packet.get("options",[]),q)
-                or not exact_row(situated.get("candidate_actions",[]),q)):continue
-        out.append(q)
-    return out
+    candidates=[q for q in rows if q.get("actor")==actor and q.get("as_of_clock")==clock
+                and (not project_required or text(q.get("project_id"),512))
+                and text(q.get("option_id"),512) and text(q.get("operation"),80)]
+    if not candidates:return []
+    issued=packet.get("options",[]);wider=situated.get("candidate_actions",[])
+    def nested_rows(roster):
+        return (a for o in roster if isinstance(o,dict) for a in o.get("practical_alternatives",[])
+                if isinstance(a,dict))
+    needed={q["option_id"] for q in candidates}
+    if len(needed)==1:
+        # Single candidate: preserve the inexpensive direct equality path.
+        ident=candidates[0]["option_id"]
+        matches=[[a for a in roster if isinstance(a,dict) and a.get("option_id")==ident]
+                 for roster in (flat,nested_rows(issued),nested_rows(wider))]
+        if any(len(m)!=1 for m in matches):return []
+        return [q for q in candidates if all(m[0]==q for m in matches)]
+    def index(roster):
+        hits={}
+        for row in roster:
+            if not isinstance(row,dict):continue
+            ident=row.get("option_id")
+            if not isinstance(ident,str) or ident not in needed:continue
+            hits[ident]=None if ident in hits else row
+        return hits
+    indexes=[index(flat),index(nested_rows(issued)),index(nested_rows(wider))]
+    return [q for q in candidates if all(m.get(q["option_id"])==q for m in indexes)]
 
 
 def current_course_affects(packet,actor,rows,matches):
@@ -2915,8 +2932,11 @@ class ConditionalPolicy:
                     rows=[o for o in packet.get(pool,[])
                           if o.get("operation")==action and subset(o,rule["option_match"])]
                     if action=="MOVE" and pool=="practical_options":
-                        rows=[q for q in rows if q.get("grounds_status") not in HISTORICAL_DESTINATION_GROUNDS
-                              or current_historical_destination_options(packet,actor,[q])==[q]]
+                        historic=[q for q in rows if q.get("grounds_status") in HISTORICAL_DESTINATION_GROUNDS]
+                        if historic:
+                            qualified={q["option_id"] for q in current_historical_destination_options(packet,actor,historic)}
+                            rows=[q for q in rows if q.get("grounds_status") not in HISTORICAL_DESTINATION_GROUNDS
+                                  or q.get("option_id") in qualified]
                     if pool=="possible_end_trials":
                         rows=[q for q in rows if "ordinary_course_basis_ref" not in q
                               or current_ordinary_course_trials(packet,actor,[q])==[q]]
