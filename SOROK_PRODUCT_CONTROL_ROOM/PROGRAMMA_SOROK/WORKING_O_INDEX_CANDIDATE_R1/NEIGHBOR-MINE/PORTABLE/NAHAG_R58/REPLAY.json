@@ -1,0 +1,21 @@
+{
+  "kind": "EXACT_R58_CANDIDATE_REPLAY",
+  "predecessor": {
+    "archive_sha256": "fd53a8e7bbe45888f8960c5cebc88f2691780e72c177642c84f6917e1476a672",
+    "manifest_sha256": "9dd6c62f38483d759a232d474f35eb1cd1dfa39f24dfc2a44f9ce0c9702708de",
+    "db_sha256": "282d8a97024f68fe84c79ee8882906d48751cf1fc2d7665c25dafa46d1780fca"
+  },
+  "plan_sha256": "142a23a839117ae4c281b6a1cebf7f735beb99c37c3d1298aac1261e656422ec",
+  "output": {
+    "archive_bytes": 206949591,
+    "archive_sha256": "d27fc22e50c62b47d153cdd85f95a4be908b49a9d6a135e2dcb3c592ab46f3eb",
+    "manifest_sha256": "b1f02c0374d11c30d2595322ef7eba701edbbb3e895f0e17b5cec76817e61664",
+    "db_sha256": "932beb74870cabc287334f792afa3457ab38332e45337ce4d8e0f6e642c1d970",
+    "db_bytes": 164642816,
+    "payloads": 1382,
+    "receipt_sha256": "6aaf8b13a9dfb605cea45f52d6d805c0cfee2da12e82fa12e940905f50e7e282",
+    "apply_sha256": "4d2c0326e5f4c4632377ee908426e1dfd121862899b50919a6a74ba799ca69f6",
+    "apply_blob": "90bd220aec315dede7b48b32ff7bd64946840ac6"
+  },
+  "scope": "R58 actual two-seed native candidate; H334 earlier actual raw court, detached repair source and attributed HA/HB extracted scope; later repaired native execution not run. No grade or selected pointer change."
+}
