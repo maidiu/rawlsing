@@ -772,6 +772,7 @@ CONTEXT_FIELDS={
     'RECENT_STANDING_RENT_EFFECT':{'kind','terms_ref','rent_ref','standing_ref','max_age','minimum'},
     'ACTOR_FEASIBLE_RESIDENTIAL_APPLICATION':{'kind','actor_ref','terms_ref'},
     'ACTOR_FEASIBLE_DEPENDENT_TRANSPORT':{'kind','actor_ref','child_ref','destination_ref'},
+    'DEPENDENT_ARRIVAL_OTHER_CULTURAL_OPENING':{'kind','child_ref','other_ref','crossing_ref','program_ref','activity','max_crossing_gap'},
 }
 
 
@@ -788,6 +789,10 @@ def qualify_notice_context_requirements(rows):
                 or set(q)!=CONTEXT_FIELDS.get(q['kind'])):
             raise ValueError('CONTINGENT_CONTEXT_INVALID_PREDICATE')
         kind=q['kind']
+        if kind=='DEPENDENT_ARRIVAL_OTHER_CULTURAL_OPENING' and (q['child_ref']==q['other_ref']
+                or q['activity'] not in ('SING','PRACTICE','REST') or type(q['max_crossing_gap']) is not int
+                or not 1<=q['max_crossing_gap']<=32):
+            raise ValueError('CONTINGENT_CONTEXT_INVALID_DEPENDENT_CULTURAL_OPENING')
         if kind=='RECENT_INDEPENDENT_MARK_ERASURE' and (
                 q['origin_actor_ref']==q['other_actor_ref'] or q['origin_act_ref']==q['erasure_act_ref']
                 or type(q['max_age']) is not int or not 0<=q['max_age']<=16):
@@ -811,7 +816,7 @@ def qualify_notice_context_requirements(rows):
         if ident in seen:raise ValueError('CONTINGENT_CONTEXT_DUPLICATE_PREDICATE')
         seen.add(ident)
         for k,v in q.items():
-            if k in ('kind','glance_features','max_age','minimum','maximum'):continue
+            if k in ('kind','glance_features','max_age','minimum','maximum','max_crossing_gap'):continue
             if k in ('object_ref','recipient_ref') and kind=='BODY_AND_STRUCTURAL_GATE' and v is None:continue
             if type(v) is not str or not v.strip() or len(v)>160:
                 raise ValueError('CONTINGENT_CONTEXT_INVALID_REFERENCE')
@@ -922,6 +927,10 @@ def resolve_notice_context(world,actors,location,requirements):
             row=same_boundary_standing_support_and_rent(world,q['terms_ref'],q['rent_ref'],q['standing_ref'])
             if (row is not None and row['site']==location and 0<=now-row['clock']<=q['max_age']
                     and row['local_rent_payment_difference']>=q['minimum']):basis=row
+        elif kind=='DEPENDENT_ARRIVAL_OTHER_CULTURAL_OPENING':
+            from .ordinary_occasions import feasible_cultural_contact_after_dependent_arrival
+            basis=feasible_cultural_contact_after_dependent_arrival(world,actors,location,q['child_ref'],
+                q['other_ref'],q['crossing_ref'],q['program_ref'],q['activity'],q['max_crossing_gap'])
         elif kind=='ACTOR_FEASIBLE_DEPENDENT_TRANSPORT':
             from .ordinary_mobility import feasible_dependent_transport
             basis=feasible_dependent_transport(world,actors,location,q['actor_ref'],q['child_ref'],q['destination_ref'])

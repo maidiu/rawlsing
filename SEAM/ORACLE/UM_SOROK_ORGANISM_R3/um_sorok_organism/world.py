@@ -912,6 +912,7 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
     inspected_occasion_terms=None
     oriented_ambient=None
     own_wage_statement=None
+    work_obstruction=None
     own_care_statement=None
     own_care_time_statement=None
     own_course_statement=None
@@ -1128,6 +1129,8 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
             'NO_ADDITIONAL_CONTRACT_REGIME'):
         status='BLOCKED'
         output=work_permission(world,aid,loc)
+        from .labor_dependency import work_obstruction_opening
+        work_obstruction=work_obstruction_opening(world,aid,loc,output)
     elif attempt.action=='WORK':
         site=_site(world,aid);controller,unqualified=_effective_material_controller(world,loc,site)
         stock=_nonnegative_transfer_amount(site.get('stock',0),'INVALID_SITE_STOCK')
@@ -2022,6 +2025,9 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
     # Explicit source identity survives unrelated same-clock transport tails.
     event_summary['primary_occurrence_cue_ref']=sign['id']
     public_event['primary_occurrence_cue_ref']=sign['id']
+    if work_obstruction is not None:
+        from .labor_dependency import retain_work_obstruction
+        retain_work_obstruction(world,work_obstruction,event_summary,sign)
     witnesses=[a for a in actors if world['positions'].get(a)==loc]
     # World-level efficacy is NOT the actor's own explanatory model. Even an
     # independently authored coactor response does not make the principal's
