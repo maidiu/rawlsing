@@ -23507,4 +23507,138 @@
     "principal": "NONE for MINE-A",
     "next": "Receive R2j native, verify R47/R48 hosted replay, receive latest owner execution. G4 strategy transfer only; no selection/protected promotion."
   }
+,
+  "nahag_r49_native_receiving": {
+    "state": "EXECUTED_NATIVE_CANDIDATE_NOT_SELECTED",
+    "predecessor": {
+      "manifest": "9c65d15f1cdebfa7f3bfcdfdf70c6b9ee6ab12171f398fb703ec069704408385",
+      "archive": "9e821e0a31cc66feac9b8283d77c55bb4b2ace1c5f4676fde46de91113695e2a",
+      "carrier_commit": "28dd9feb66599df57a2d10887201c4a5b4267fc9",
+      "replay_pending_run": 48919640212
+    },
+    "replay_index_blob": "749f13c9386fab1477647b19b9d52631c0316c6f",
+    "output": {
+      "archive_sha256": "2fcb6599931230cabdd1a37ef4089f3acd4096e44c6175863ea9cf772a285c9d",
+      "archive_bytes": 205270494,
+      "manifest_sha256": "a80069922a89f3a26feb42920d2956290379258df80ec414127b04c6c8febcb4",
+      "db_sha256": "1a4f15776cf57e6cd5b9d7dc445cc3f9c0fd7343c2c3d189dccf8dc1a4bd4d41",
+      "db_bytes": 160448512,
+      "payloads": 1359
+    },
+    "inputs": [
+      {
+        "name": "apply_r49.py",
+        "blob": "1abd75d39444b4f086eae40c0ece430cb5328a52",
+        "bytes": 18147,
+        "sha256": "ea632d6f1f0bc30b311d683625c4a24e81ee4d9d58b96270ac8570c5121dd1e4"
+      },
+      {
+        "name": "NAHAG_R49_receipt.json",
+        "blob": "a2a852b6e2557e61af21362a78027693c4144051",
+        "bytes": 89766,
+        "sha256": "7999eabdda99bf2d3e582a995751842694d2eb2f105f5f03e12080ffa0184369"
+      },
+      {
+        "name": "MINE_B_R2J_REVISED_AFFECT_GENERATIVITY_EXECUTED.zip",
+        "blob": "ec826fa319c80d8ef8df9fc9f964905814c110f8",
+        "bytes": 32377,
+        "sha256": "c7d062bc205d0b450dba4cb771863a2032d91ccb3dd021bd99d22269c9bba16f"
+      }
+    ],
+    "counts": {
+      "objects": 19833,
+      "versions": 25236,
+      "participants": 80175,
+      "transformations": 272,
+      "new_versions": 31,
+      "new_participants": 230,
+      "transformation_successors": 6,
+      "navigation_successors": 25,
+      "other_historical_or_unadjudicated_bindings_preserved": 228,
+      "direct": 3255,
+      "uncompared": 343
+    },
+    "checks": {
+      "all_14_source_tables_conserved": true,
+      "all_prior_version_and_participant_rows_conserved": true,
+      "all_prior_meta_conserved": true,
+      "all_inherited_payloads_except_db_and_org_manifest_unchanged": true,
+      "stale_refusals": 31,
+      "rollback_repeat": 31,
+      "cold_build_impact_and_exact_navigation": "PASS",
+      "cross_seed_17_31_exact_db_manifest": "PASS",
+      "all_1359_archive_members_verified": true,
+      "grade_promotions": 0
+    },
+    "drive": {
+      "folder": "1UpCaOiHoNdLOJE-S5ycRXg8po8yG6Tsu",
+      "archive_sha256": "2fcb6599931230cabdd1a37ef4089f3acd4096e44c6175863ea9cf772a285c9d",
+      "bytes": 205270494,
+      "parts": [
+        {
+          "name": "NAHAG_R49_NATIVE.zip.part00",
+          "id": "10Uo36sVlxHhfaQfnBsThR1kjio_hUJwG",
+          "url": "https://drive.google.com/file/d/10Uo36sVlxHhfaQfnBsThR1kjio_hUJwG/view",
+          "bytes": 55000000,
+          "sha256": "259761a40fe5be924ce2bc82d34eff163c4a518d145c6f0a68da0e68800bf41f"
+        },
+        {
+          "name": "NAHAG_R49_NATIVE.zip.part01",
+          "id": "1E47TuXcnKUNHJohbTwYJr6g9ca-rqdDm",
+          "url": "https://drive.google.com/file/d/1E47TuXcnKUNHJohbTwYJr6g9ca-rqdDm/view",
+          "bytes": 55000000,
+          "sha256": "b653a3137e466e9dd186dff1a9991bf46f6c6ee989a170ab373b1113f4b22c1c"
+        },
+        {
+          "name": "NAHAG_R49_NATIVE.zip.part02",
+          "id": "1D-e53NXF2Pb7zFvL68MNPZEYFbFvmL0l",
+          "url": "https://drive.google.com/file/d/1D-e53NXF2Pb7zFvL68MNPZEYFbFvmL0l/view",
+          "bytes": 55000000,
+          "sha256": "ff33665074b8585e5b3e2e7810c06df284f148cec02330d4faac17945d14c8e0"
+        },
+        {
+          "name": "NAHAG_R49_NATIVE.zip.part03",
+          "id": "1ZTR3Gofy2VKL_hwi5M5_9ttVHO8wEr1-",
+          "url": "https://drive.google.com/file/d/1ZTR3Gofy2VKL_hwi5M5_9ttVHO8wEr1-/view",
+          "bytes": 40270494,
+          "sha256": "6984315849dbc322ad1958fb037c4fdcc0263f8d182fd028fcb9c285377b7ab8"
+        }
+      ],
+      "readback_scope": "Each remote metadata SHA256, bytes and parent verified. Local full archive all members authenticated; no remote byte re-download or external account access claim."
+    },
+    "r47_transport": {
+      "status": "EXACT_GITHUB_ONLY_REPLAY_PASS",
+      "run": 48917955700,
+      "job": 150449621010,
+      "artifact": 16592159364
+    },
+    "r2j": {
+      "scope": "B 36 controlled before/after histories, 50 copied cuts per mode, exact normal/-O, prior H25 and R2i outputs retained. Optional revised exercised SING source, historical standing through later contrary valuation, current recruitment still cue dependent. No live model or full suite."
+    },
+    "m2": {
+      "author_head": "cf8b39458d77d08845dbf5b291ae2c49aa359da3",
+      "checkout": "PR synthetic merge 1f16b14...",
+      "run": 48915634307,
+      "job": 150441776631,
+      "scope": "Named H216/H223 normal PASS, actual source tests inspected; 1029 full methods, 2 failures/9 errors, full optimized not reached. Actual externally requested household chain and owner-level project-free cargo option, not endogenous recruitment or further formation. H224–234 unexecuted owner proposals retained."
+    },
+    "later": {
+      "HA_XII_XIV": {
+        "comment": 7642450353,
+        "scope": "25 extracted cases per mode, 3 positive/22 adverse; exact full joined consumer untested. Separate equal-nourishment/named vs anonymous receipt child witness untested."
+      },
+      "IE105": {
+        "comment": 7642542634,
+        "scope": "Task-aware FH2 relay sourcefree local qualification; private execution pending, no native or strategic promotion."
+      },
+      "convergence": {
+        "head": "ccc2088ac1b9d25fd6998e53532adcca5e5463af",
+        "comment": 7642552279,
+        "source_receipt": 7642551862,
+        "scope": "R2h one-life/R2i/R2j three source banks received, 46 payloads, two production paths and 3 courts+wrapper, joined execution pending; not independent native selection."
+      }
+    },
+    "next": "R49 permanent replay, owner execution receiving, independent candidate selection only through competent scope. G4 freeze only strategic adoption.",
+    "principal": "NONE"
+  }
 }
