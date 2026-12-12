@@ -25201,5 +25201,32 @@
     "receipt": "10874f083b0e62cd24d7c39ce7fdd724b3bc18399f364c9a7e3a315bad6bc0ef",
     "payloads": 1391,
     "verification": "Raw R61_EXACT_REPLAY_PASS log and actual downloaded archive; full member set, CRC, all payload sizes and hashes, DB integrity and FK checks passed. Hosted different-seed full replay resolves prior second-local-cold-check timeout; previous timeout remains historical. R45 selection unchanged."
+  },
+  "nahag_r64_receiving_preparation": {
+    "state": "EXACT_R63_BASE_PLAN__NOT_EXECUTED",
+    "base": {
+      "archive_sha256": "14a71c339fdc2dba7a3010d51521c0e88f5bb790689d639d93e808fc0028d795",
+      "archive_bytes": 207948710,
+      "manifest": "c4dd58433a7e93093791b661c67a5948b0667023a8d3434d55662fe3afb2c72e",
+      "db": "7cb2053f5ff1897ce6e1091fd277f2e42427e93a4e340322c2d76b2faa40a113",
+      "receipt": "4e5397da659251e45282f9884e507b34db895b29fb8eb206214547c5d8cd86b5",
+      "payloads": 1395,
+      "apply_sha256": "8d262b54c073f17517c62185bee0b5778833fd7847e4f0c77b2d703250e087c6"
+    },
+    "transformation_pins": {
+      "B18:private": "eab1f3aea8f04d8a0b7e4d9e05e422ace06613606f8618b330ff6cfefe1a8ddb",
+      "B19:memory": "5bf7e7182148ff6489a14a7a1adef57f2c3027db06dbddbfa3b4a1ea263a1939",
+      "MINE_B40:historical_manner_and_plural_causes": "933c7483ab05b559639481c63948f8002d63e0ffe1a631f47de23097e6a46c35",
+      "MINE_B41:contextual_partition_and_higher_order_relations": "8525368aae5f793c9235d5df81d23d050020b285b3ab187d44d778e279b0f549",
+      "MINE_B30:generic_semantic_admission": "2f56427d5aa44293c35f8aebde604322d0edd7bf91089ae28695e2accd180492",
+      "ECONOMY:semantic_necessity_not_wire_economy": "47d60612345ba536700d9b582f089b61e545ab38773b42bad60441244d11fecd",
+      "B19:self": "31db3dbe2131ebaba9c89a129210f099106cd2233d17f742d5f5ce66ec238f1d"
+    },
+    "scope": "Source-qualified R64 candidate prepared, A independent extracted 4/4 each mode; HB/IE source only and attributed owner results. Previous R62/R63 hosted readback queued. No local R63 bytes present in new runtime; no current native mutation or selection. R45 unchanged.",
+    "source_blobs": {
+      "PLAN.json": "7199825baed7bc56c9132d807e913a915ac06928",
+      "generate_r64.py": "a732310da9d2e5cd34b7720dfb59d3d0a4cf6b21",
+      "extracted_current_court.py": "f6214e48cd4eb88da2d9cb8a49f7ae13240d1b32"
+    }
   }
 }
