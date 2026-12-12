@@ -1001,6 +1001,7 @@ def recovery_production_history(world):
 # boundaries settle the deliveries. No new scheduler or separate writer.
 SUPPLY_POLICY='SOURCEFREE_FINITE_INSTITUTIONAL_SUPPLY_R1'
 SUPPLY_GRANT_POLICY='SOURCEFREE_FINITE_CONTROLLERLESS_INPUT_GRANT_R1'
+SUPPLY_POOL_RELEASE_POLICY='SOURCEFREE_FINITE_CONTROLLERLESS_OUTPUT_ALLOTMENT_R1'
 
 
 def _supply_receipt_id(world,contract,clock):
@@ -1030,30 +1031,37 @@ def institutional_supply_contracts(world, *, through=None):
     by_id={};counts={}
     for c in contracts:
         grant=isinstance(c,dict) and c.get('policy')==SUPPLY_GRANT_POLICY
-        if (type(c) is not dict or set(c)!=fields or c.get('policy') not in (SUPPLY_POLICY,SUPPLY_GRANT_POLICY)
-                or any(type(c.get(k)) is not str or not c[k] for k in ('id','source_ref','supplier_site','buyer_site','supplier'))
+        release=isinstance(c,dict) and c.get('policy')==SUPPLY_POOL_RELEASE_POLICY
+        if (type(c) is not dict or set(c)!=fields or c.get('policy') not in (SUPPLY_POLICY,SUPPLY_GRANT_POLICY,SUPPLY_POOL_RELEASE_POLICY)
+                or any(type(c.get(k)) is not str or not c[k] for k in ('id','source_ref','supplier_site','buyer_site'))
                 or (grant and (c['buyer'] is not None or c['commodity']!='stock'))
                 or (not grant and (type(c['buyer']) is not str or not c['buyer']))
+                or (release and (c['supplier'] is not None or c['commodity']!='stock'))
+                or (not release and (type(c['supplier']) is not str or not c['supplier']))
                 or c['id'] in by_id or c['supplier_site']==c['buyer_site'] or c['supplier']==c['buyer']
                 or c['commodity'] not in ('stock','food','protective_stock','recovery_stock')
                 or any(type(c.get(k)) is not int for k in ('first_due','last_due','interval'))
                 or not 1<=c['first_due']<=c['last_due'] or c['last_due']-c['first_due']>3650
                 or not 1<=c['interval']<=3650):
             raise ValueError('SUPPLY_INVALID_CONTRACT')
-        for role in (('supplier',) if grant else ('supplier','buyer')):
+        for role in (('supplier',) if grant else ('buyer',) if release else ('supplier','buyer')):
             loc=c[role+'_site'];owner=c[role]
             if loc not in world['sites'] or owner not in world['institutions']:
                 raise ValueError('SUPPLY_MISSING_INDEPENDENT_INSTITUTION')
             controller,error=_effective_material_controller(world,loc,world['sites'][loc])
             if error or controller!=owner:raise ValueError('SUPPLY_CONTROLLER_UNQUALIFIED')
         amount=_quantity(c['units_per_delivery'],'SUPPLY_DELIVERY_UNITS',positive=True)
-        price=_quantity(c['unit_price'],'SUPPLY_UNIT_PRICE',positive=not grant)
-        if grant:
-            loc=c['buyer_site']
-            if price!=0 or loc not in world['sites']:raise ValueError('SUPPLY_GRANT_INVALID_DESTINATION')
+        price=_quantity(c['unit_price'],'SUPPLY_UNIT_PRICE',positive=not (grant or release))
+        if grant or release:
+            loc=c['buyer_site' if grant else 'supplier_site']
+            if price!=0 or loc not in world['sites']:raise ValueError('SUPPLY_NONCASH_INVALID_POOL')
             controller,error=_effective_material_controller(world,loc,world['sites'][loc])
             if error or controller is not None or controllerless_stock_contract(world,loc) is None:
-                raise ValueError('SUPPLY_GRANT_DESTINATION_UNQUALIFIED')
+                raise ValueError('SUPPLY_NONCASH_POOL_UNQUALIFIED')
+            # The actual authored allotment is a distinct material relation.
+            # It does not establish that any worker owns the pool or agreed
+            # to its appropriation, or that the recipient owes a wage.
+
         _quantity(float((amount*price).quantize(UNIT,rounding=ROUND_UP)),'SUPPLY_REQUEST_COST')
         by_id[c['id']]=c;counts[c['id']]=0
     seen={};by_boundary={}
@@ -1065,14 +1073,20 @@ def institutional_supply_contracts(world, *, through=None):
                 or (c['id'],t) in seen or any(row.get(k)!=c[k] for k in ('supplier','buyer','supplier_site','buyer_site','commodity'))):
             raise ValueError('SUPPLY_HISTORY_SOURCE_DIVERGENCE')
         request=_quantity(row.get('requested_units'),'SUPPLY_HISTORY_REQUEST')
-        if c['policy']==SUPPLY_GRANT_POLICY:
+        if c['policy'] in (SUPPLY_GRANT_POLICY,SUPPLY_POOL_RELEASE_POLICY):
+            grant=c['policy']==SUPPLY_GRANT_POLICY
+            claim_field='grant_delivery_claim_units' if grant else 'pool_allotment_claim_units'
+            commodity_field='grant_output_commodity' if grant else 'pool_allotment_output_commodity'
+            qualifier='no_cash_or_buyer' if grant else 'no_cash_or_supplier_owner'
+            other_fields=('pool_allotment_claim_units','pool_allotment_output_commodity','no_cash_or_supplier_owner') if grant else ('grant_delivery_claim_units','grant_output_commodity','no_cash_or_buyer')
             delivered=_quantity(row.get('delivered_units'),'SUPPLY_HISTORY_DELIVERED')
-            claim=_quantity(row.get('grant_delivery_claim_units'),'SUPPLY_GRANT_CLAIM')
+            claim=_quantity(row.get(claim_field),'SUPPLY_NONCASH_CLAIM')
             opening=_quantity(row.get('supplier_opening_stock'),'SUPPLY_HISTORY_OPENING')
             withheld=supply_withheld(world,c,t)
             if (request!=Decimal(str(c['units_per_delivery'])) or claim!=(Decimal(0) if withheld else request)
                     or delivered>min(claim,opening) or row.get('paid')!=0
-                    or row.get('grant_output_commodity')!='stock_production_input' or row.get('no_cash_or_buyer') is not True
+                    or row.get(commodity_field)!=('stock_production_input' if grant else 'stock') or row.get(qualifier) is not True
+                    or any(k in row for k in other_fields)
                     or row.get('stock_shortfall_units')!=float(claim-delivered)
                     or any(k in row for k in ('buyer_opening_cash','cash_claim_budget','affordable_units','cash_shortfall_units'))
                     or (withheld and (row.get('lifecycle_transition_refs')!=withheld or row.get('lifecycle_withheld_units')!=float(request)))
@@ -1081,7 +1095,7 @@ def institutional_supply_contracts(world, *, through=None):
             counts[c['id']]+=int(through is None or t<=through);seen[(c['id'],t)]=row
             by_boundary.setdefault(t,[]).append(row)
             continue
-        if any(k in row for k in ('grant_delivery_claim_units','grant_output_commodity','no_cash_or_buyer')):raise ValueError('SUPPLY_PAID_GRANT_MIX')
+        if any(k in row for k in ('grant_delivery_claim_units','grant_output_commodity','no_cash_or_buyer','pool_allotment_claim_units','pool_allotment_output_commodity','no_cash_or_supplier_owner')):raise ValueError('SUPPLY_PAID_NONCASH_MIX')
         budget=_quantity(row.get('cash_claim_budget'),'SUPPLY_HISTORY_CASH')
         affordable=_quantity(row.get('affordable_units'),'SUPPLY_HISTORY_AFFORDABILITY')
         delivered=_quantity(row.get('delivered_units'),'SUPPLY_HISTORY_DELIVERED')
@@ -1111,7 +1125,7 @@ def institutional_supply_contracts(world, *, through=None):
         buyer_groups={};seller_groups={}
         for row in rows:
             if row.get('lifecycle_transition_refs'):continue
-            if by_id[row['contract_ref']]['policy']!=SUPPLY_GRANT_POLICY:buyer_groups.setdefault(row['buyer'],[]).append(row)
+            if by_id[row['contract_ref']]['policy']==SUPPLY_POLICY:buyer_groups.setdefault(row['buyer'],[]).append(row)
             seller_groups.setdefault((row['supplier_site'],row['commodity']),[]).append(row)
         for groups,opening,requested,actual in ((buyer_groups,'buyer_opening_cash',None,'cash_claim_budget'),
                 (seller_groups,'supplier_opening_stock','affordable_units','delivered_units')):
@@ -1121,7 +1135,7 @@ def institutional_supply_contracts(world, *, through=None):
                 demands=[]
                 for x in group:
                     c=by_id[x['contract_ref']]
-                    units=(Decimal(str(c['units_per_delivery']))*Decimal(str(c['unit_price']))).quantize(UNIT,rounding=ROUND_UP) if requested is None else Decimal(str(x['grant_delivery_claim_units'] if c['policy']==SUPPLY_GRANT_POLICY else x[requested]))
+                    units=(Decimal(str(c['units_per_delivery']))*Decimal(str(c['unit_price']))).quantize(UNIT,rounding=ROUND_UP) if requested is None else Decimal(str(x['grant_delivery_claim_units'] if c['policy']==SUPPLY_GRANT_POLICY else x['pool_allotment_claim_units'] if c['policy']==SUPPLY_POOL_RELEASE_POLICY else x[requested]))
                     demands.append({'id':c['id'],'requested_units':str(units)})
                 plan={q['id']:float(v) for q,v in _allocate(pool,demands)}
                 if any(x[actual]!=plan.get(x['contract_ref'],0.) for x in group):
@@ -1167,16 +1181,17 @@ def settle_institutional_supply(world):
     cash={};stock={};claims={};buyers={};suppliers={}
     for c in due:
         grant=c['policy']==SUPPLY_GRANT_POLICY
+        noncash=c['policy']!=SUPPLY_POLICY
         for role in ('buyer','supplier'):
             owner=c[role];loc=c[role+'_site'];commodity='stock_production_input' if grant and role=='buyer' else c['commodity'];k=(loc,commodity)
-            if not grant:cash[owner]=Decimal(str(_cash_amount(world['accounts'].get(owner,0),'SUPPLY_ACCOUNT')))
+            if not noncash:cash[owner]=Decimal(str(_cash_amount(world['accounts'].get(owner,0),'SUPPLY_ACCOUNT')))
             stock[k]=_quantity(world['sites'][loc].get(commodity,0),'SUPPLY_INVENTORY')
         cid=c['id'];amount=Decimal(str(c['units_per_delivery']));price=Decimal(str(c['unit_price']))
         cost=(amount*price).quantize(UNIT,rounding=ROUND_UP)
         refs=supply_withheld(world,c,clock)
         claims[cid]={'contract':c,'request':amount,'price':price,'cost':cost,'lifecycle_transition_refs':refs}
         if refs:claims[cid].update(budget=Decimal(0),affordable=Decimal(0),delivered=Decimal(0))
-        elif grant:
+        elif noncash:
             claims[cid].update(budget=Decimal(0),affordable=amount)
             suppliers.setdefault((c['supplier_site'],c['commodity']),[]).append({'id':cid,'requested_units':str(amount)})
         else:buyers.setdefault(c['buyer'],[]).append({'id':cid,'requested_units':str(cost)})
@@ -1196,12 +1211,13 @@ def settle_institutional_supply(world):
         if paid>cl['budget']:raise ValueError('SUPPLY_PAYMENT_EXCEEDS_OPENING_BUDGET')
         grant=c['policy']==SUPPLY_GRANT_POLICY
         sk=(c['supplier_site'],c['commodity']);bk=(c['buyer_site'],'stock_production_input' if grant else c['commodity'])
-        if not grant:deltas_cash[c['buyer']]-=paid;deltas_cash[c['supplier']]+=paid
+        if c['policy']==SUPPLY_POLICY:deltas_cash[c['buyer']]-=paid;deltas_cash[c['supplier']]+=paid
         deltas_stock[sk]-=n;deltas_stock[bk]+=n
         receipts.append({'id':_supply_receipt_id(world,c,clock),'clock':clock,'contract_ref':cid,
             'contract_digest':digest(c),**{k:c[k] for k in ('supplier','buyer','supplier_site','buyer_site','commodity')},
             'requested_units':float(cl['request']),'delivered_units':float(n),'paid':float(paid),
-            **({'grant_delivery_claim_units':float(cl['affordable']),'grant_output_commodity':'stock_production_input','no_cash_or_buyer':True} if grant else {
+            **({'grant_delivery_claim_units':float(cl['affordable']),'grant_output_commodity':'stock_production_input','no_cash_or_buyer':True} if grant else
+               {'pool_allotment_claim_units':float(cl['affordable']),'pool_allotment_output_commodity':'stock','no_cash_or_supplier_owner':True} if c['policy']==SUPPLY_POOL_RELEASE_POLICY else {
                 'cash_claim_budget':float(cl['budget']),'affordable_units':float(cl['affordable']),
                 'cash_shortfall_units':0. if cl['lifecycle_transition_refs'] else float(cl['request']-cl['affordable']),
                 'buyer_opening_cash':float(cash[c['buyer']])}),
@@ -1631,3 +1647,30 @@ def post_sourcefree_stock_contract(world,spec):
     if grants:world['institutional_supply_contracts']=staged['institutional_supply_contracts']
     world['posted_controllerless_stock_sources']=staged['posted_controllerless_stock_sources']
     return {'status':'POSTED_SOURCEFREE','source':copy(row)}
+
+
+def actual_controllerless_pool_allotment(world,contract_ref,clock):
+    """Exact actual noncash allotment, with a conservative source bound.
+
+    If production and allotment share the end boundary, production already
+    completed its earlier work interval before the supply owner settled.
+    No incoming supply finances same-boundary resale; no specific piece,
+    consent, motive, title or nutrition inferred. If the preceding group
+    cannot be joined, actual transfer remains known, provenance unknown.
+    """
+    try:
+        contracts,seen=institutional_supply_contracts(world)
+        c=contracts.get(contract_ref);row=seen.get((contract_ref,clock))
+        if c is None or c['policy']!=SUPPLY_POOL_RELEASE_POLICY or row is None:return None
+        g=_controllerless_group_at_boundary(world,c['supplier_site'],clock)
+        out={'settlement_ref':row['id'],'contract_ref':contract_ref,'clock':clock,
+             'site':c['supplier_site'],'recipient_site':c['buyer_site'],'institution':c['buyer'],
+             'delivered_units':row['delivered_units'],'paid':0.,'not_worker_consent_title_or_wage':True,'grade':GRADE}
+        if g is not None and g['closing_stock']==row['supplier_opening_stock']:
+            used=Decimal(str(row['delivered_units']));opening=Decimal(str(g['opening_stock']))
+            produced=Decimal(str(g['closing_stock']))-opening
+            out.update(group_ref=g['id'],minimum_group_output_released=float(max(Decimal(0),used-opening)),
+                       maximum_group_output_released=float(min(used,produced)))
+        else:out['group_provenance']='UNKNOWN_NOT_EXACT_BOUNDARY'
+        return out
+    except (KeyError,TypeError,ValueError,ArithmeticError,AttributeError):return None
