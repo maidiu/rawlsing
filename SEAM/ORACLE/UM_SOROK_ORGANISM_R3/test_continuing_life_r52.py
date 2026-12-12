@@ -541,7 +541,7 @@ class ContinuingLifeCourt(unittest.TestCase):
                                         ("nadia",course(),5)])
                                 def move(site):
                                     return policy([action("MOVE",{"grounds_status":"HISTORICALLY_FAMILIAR_DESTINATION",
-                                        "world_request":{"material_object_ref":site}})])
+                                        "world_request":{"operation":"MOVE","addressed_party_ref":None,"material_object_ref":site}})])
                                 def shared(nominate_routine=False,refuse=False):
                                     out={}
                                     for a,peer in (("father","mother"),("mother","father")):
@@ -914,7 +914,13 @@ class ContinuingLifeCourt(unittest.TestCase):
                 rt.semantic=ValidatingSemanticService(ConditionalPolicy({"a":policy([action("MOVE")])}))
                 self.assertIsNone(rt.plan("a").object_ref)
                 pol=policy([action("MOVE",{"grounds_status":"HISTORICALLY_FAMILIAR_DESTINATION",
-                                           "world_request":{"material_object_ref":"hall"}})])
+                                           "world_request":{"operation":"MOVE","addressed_party_ref":None,"material_object_ref":"hall"}})])
+                from modern_generation_port_r28 import policy_check
+                policy_check(pol)
+                incomplete=policy([action("MOVE",{"grounds_status":"HISTORICALLY_FAMILIAR_DESTINATION",
+                                                   "world_request":{"material_object_ref":"hall"}})])
+                with self.assertRaisesRegex(RecursionRefusal,"GEN_HISTORICAL_DESTINATION_SELECTOR"):
+                    policy_check(incomplete)
                 rt.semantic=ValidatingSemanticService(ConditionalPolicy({"a":pol}))
                 out=rt.step("a")
                 self.assertEqual(out["attempt"],"MOVE")
