@@ -500,6 +500,18 @@ class ConstitutiveRuntime:
                 'no_route_or_permission_or_perception_inferred':True,'grade':GRADE})
         return {**result,'receipt':committed['id'],'grade':GRADE}
 
+    def post_sourcefree_stock_input_notice(self,spec):
+        """Current world-only inscription, not inspection or production."""
+        from .practical_inquiry import post_sourcefree_stock_input_notice
+        v,world=self.ledger.world(self.world_id)
+        result=post_sourcefree_stock_input_notice(world,spec)
+        if result['status']=='ALREADY_POSTED':return result
+        committed=self.ledger.commit(self.world_id,v,world,{}, {},
+            'SOURCEFREE_PROSPECTIVE_STOCK_INPUT_NOTICE',None,{
+                **result,'world_only_not_actor_experience':True,
+                'no_input_delivery_or_election_inferred':True,'grade':GRADE})
+        return {**result,'receipt':committed['id'],'grade':GRADE}
+
     def post_sourcefree_stock_circulation(self,spec):
         """Current-cut admission, with all future deliveries independently settled."""
         from .material_provisioning import post_sourcefree_stock_circulation

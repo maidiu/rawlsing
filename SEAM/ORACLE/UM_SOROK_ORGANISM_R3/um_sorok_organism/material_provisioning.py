@@ -1717,6 +1717,21 @@ def stock_input_desk(world,location):
     if (len(rows)!=1 or rows[0].get('location')!=location or rows[0].get('public') is not True
             or rows[0].get('public_terms')!=['local_stock_input_inquiry']):
         raise ValueError('STOCK_INPUT_DESK_NOTICE_DIVERGENCE')
+    sources=[q for q in world.get('posted_stock_input_sources',[]) if q.get('notice_ref')==ref]
+    if sources:
+        from .types import digest
+        from .practical_inquiry import POSTED_STOCK_INPUT_POLICY
+        n=rows[0]
+        if len(sources)!=1:raise ValueError('STOCK_INPUT_DESK_SOURCE_DIVERGENCE')
+        q=sources[0]
+        spec={'policy':POSTED_STOCK_INPUT_POLICY,'source_ref':q.get('source_ref'),
+              'at_world_clock':n.get('effective_from'),'id':ref,'location':location,
+              'public_text':n.get('public_text'),'public_terms':n.get('public_terms'),
+              'effective_until':n.get('effective_until')}
+        if (q.get('policy')!=POSTED_STOCK_INPUT_POLICY or q.get('notice_digest')!=digest(n)
+                or q.get('at_world_clock')!=n.get('effective_from')
+                or q.get('spec_digest')!=digest(spec)):
+            raise ValueError('STOCK_INPUT_DESK_SOURCE_DIVERGENCE')
     return rows[0]
 
 

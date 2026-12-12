@@ -15,48 +15,81 @@ from .organism import eligible
 POSTED_DESTINATION_POLICY='SOURCEFREE_PROSPECTIVE_PUBLIC_DESTINATION_R1'
 
 
-def post_sourcefree_destination_notice(world,spec):
-    """Independently authored inscription at this actual world cutoff.
+POSTED_STOCK_INPUT_POLICY='SOURCEFREE_PROSPECTIVE_LOCAL_STOCK_INPUT_R1'
 
-    No actor is advanced, no sensory reception fabricated, no route or
-    institutional permission established. Preserve the existing posted-notice
-    owner and ordinary INSPECT/MOVE qualification. Only destination terms
-    are authorized here, not specialized institutional or private statements.
+
+def post_sourcefree_destination_notice(world,spec):
+    """Preserve the destination-only incumbent API and provenance ABI."""
+    if type(spec) is not dict or spec.get('policy')!=POSTED_DESTINATION_POLICY:
+        raise ValueError('POSTED_DESTINATION_INVALID_CONTRACT')
+    return _post_sourcefree_notice(world,spec)
+
+
+def post_sourcefree_stock_input_notice(world,spec):
+    """One posted-notice owner, separately qualified material observation.
+
+    Establish the actual public observation surface on a present qualified
+    stock site. No inventory, actor reception, or productive act is created.
     """
+    if type(spec) is not dict or spec.get('policy')!=POSTED_STOCK_INPUT_POLICY:
+        raise ValueError('POSTED_STOCK_INPUT_INVALID_CONTRACT')
+    return _post_sourcefree_notice(world,spec)
+
+
+def _post_sourcefree_notice(world,spec):
+    """Shared append-only public inscription; each policy has its own scope."""
     from .types import digest
     fields={'policy','source_ref','at_world_clock','id','location',
             'public_text','public_terms','effective_until'}
-    if type(spec) is not dict or set(spec)!=fields or spec['policy']!=POSTED_DESTINATION_POLICY:
-        raise ValueError('POSTED_DESTINATION_INVALID_CONTRACT')
+    if type(spec) is not dict or set(spec)!=fields or spec['policy'] not in (
+            POSTED_DESTINATION_POLICY,POSTED_STOCK_INPUT_POLICY):
+        raise ValueError('POSTED_NOTICE_INVALID_CONTRACT')
     def text(v,n):
         return type(v) is str and bool(v.strip()) and len(v)<=n
     now=world['clock'];start=spec['at_world_clock'];end=spec['effective_until']
-    terms=spec['public_terms']
+    terms=spec['public_terms'];location=spec['location']
     if (not text(spec['id'],160) or not text(spec['source_ref'],160)
-            or not text(spec['location'],160) or spec['location'] not in world['sites']
+            or not text(location,160) or location not in world['sites']
             or not text(spec['public_text'],500) or type(start) is not int or start<0
             or (end is not None and (type(end) is not int or not start<=end<=start+3650))
             or type(terms) is not list or not 1<=len(terms)<=8
-            or any(not text(t,92) for t in terms)
-            or sorted(terms)!=['destination:'+t for t in public_destination_terms(['inspect','public_notice']+terms)]):
+            or any(not text(t,92) for t in terms)):
+        raise ValueError('POSTED_NOTICE_INVALID_TERMS')
+    stock=spec['policy']==POSTED_STOCK_INPUT_POLICY
+    site=world['sites'][location]
+    if stock:
+        from .material_provisioning import stock_input_notice_ref,controllerless_stock_contract
+        from .world import _effective_material_controller
+        controller,error=_effective_material_controller(world,location,site)
+        if (terms!=['local_stock_input_inquiry']
+                or spec['public_text']!='Local work input may be inspected.'
+                or spec['id']!=stock_input_notice_ref(location)
+                or controllerless_stock_contract(world,location) is None
+                or controller is not None or error):
+            raise ValueError('POSTED_STOCK_INPUT_NOT_QUALIFIED')
+    elif sorted(terms)!=['destination:'+t for t in public_destination_terms(['inspect','public_notice']+terms)]:
         raise ValueError('POSTED_DESTINATION_INVALID_TERMS')
-    notice={'id':spec['id'],'location':spec['location'],'public':True,
+    source_key='posted_stock_input_sources' if stock else 'posted_destination_sources'
+    notice={'id':spec['id'],'location':location,'public':True,
             'public_text':spec['public_text'],'public_terms':copy(terms),
             'effective_from':start,'effective_until':end}
     provenance={'notice_ref':notice['id'],'source_ref':spec['source_ref'],
                 'at_world_clock':start,'spec_digest':digest(spec),
-                'notice_digest':digest(notice),'policy':POSTED_DESTINATION_POLICY}
+                'notice_digest':digest(notice),'policy':spec['policy']}
     notices=[q for q in world.get('public_notices',[]) if q.get('id')==notice['id']]
-    sources=[q for q in world.get('posted_destination_sources',[]) if q.get('notice_ref')==notice['id']]
+    sources=[q for q in world.get(source_key,[]) if q.get('notice_ref')==notice['id']]
     if notices or sources:
-        if notices!=[notice] or sources!=[provenance] or start>now:
-            raise ValueError('POSTED_DESTINATION_CONFLICTING_REPLAY')
+        if (notices!=[notice] or sources!=[provenance] or start>now
+                or (stock and site.get('controllerless_stock_input_notice_ref')!=notice['id'])):
+            raise ValueError('POSTED_NOTICE_CONFLICTING_REPLAY')
         return {'status':'ALREADY_POSTED','notice_ref':notice['id'],'source':copy(provenance)}
-    if start!=now:raise ValueError('POSTED_DESTINATION_NOT_CURRENT_CUT')
+    if start!=now:raise ValueError('POSTED_NOTICE_NOT_CURRENT_CUT')
+    if stock and 'controllerless_stock_input_notice_ref' in site:
+        raise ValueError('POSTED_STOCK_INPUT_ALREADY_ESTABLISHED')
     world.setdefault('public_notices',[]).append(notice)
-    world.setdefault('posted_destination_sources',[]).append(provenance)
+    world.setdefault(source_key,[]).append(provenance)
+    if stock:site['controllerless_stock_input_notice_ref']=notice['id']
     return {'status':'POSTED_SOURCEFREE','notice_ref':notice['id'],'source':copy(provenance)}
-
 
 
 def notices_present(world, location, clock):
