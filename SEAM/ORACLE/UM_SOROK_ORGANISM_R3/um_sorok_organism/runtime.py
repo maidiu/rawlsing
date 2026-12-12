@@ -965,17 +965,36 @@ class ConstitutiveRuntime:
             if action in CARE_OPERATIONS and (option_id is None or selected_alternative is None
                     or selected_alternative.get('grounds_status')!='ACTOR_LOCAL_DEPENDENT_CARE_COURSE'):
                 raise ValueError('CARE_ARRANGEMENT_EXACT_ACTOR_OPTION_REQUIRED')
+            # A possible end and a personally read play occasion may
+            # jointly constitute one optional attempt. Bind before the
+            # ordinary object gate, preserving exact material settlement.
+            from .ordinary_occasions import MATERIAL_PLAY_ACTIVITIES
+            bound_material_play_trial=False
+            if trial_choice is not None and action in MATERIAL_PLAY_ACTIVITIES:
+                from .prospective_horizon import ordinary_material_play_trial_shape
+                if (not ordinary_material_play_trial_shape(trial_choice)
+                        or option_id is not None or selected_refs or requesting_actor is not None):
+                    raise ValueError('MATERIAL_PLAY_TRIAL_NOT_QUALIFIED')
+                matches=[q for q in alternatives
+                    if q.get('option_id')==trial_choice['selected_occasion_option_ref']
+                    and q.get('actor')==actor_id and q.get('as_of_clock')==world['clock']
+                    and q.get('operation')==action and q.get('project_id') is None
+                    and q.get('grounds_status')=='ACTOR_LOCAL_PREPROJECT_ORDINARY_OCCASION'
+                    and q.get('occasion_basis')=='OWN_INSPECTED_PUBLIC_TERMS'
+                    and q.get('world_request')==trial_choice['selected_occasion_world_request']
+                    and q.get('occasion_terms')==trial_choice['selected_occasion_terms']]
+                if len(matches)!=1:raise ValueError('MATERIAL_PLAY_TRIAL_OPTION_LOST')
+                selected_alternative=matches[0];bound_material_play_trial=True
             if action in ORDINARY_OBJECT_ACTIONS:
                 # Same incumbent material settlement, two exact actor-local
                 # entrances: direct object use or a personally read play window.
                 # Material play can use the latter and still must pass the
                 # existing occasion-specific and independent material gates.
-                from .ordinary_occasions import MATERIAL_PLAY_ACTIVITIES
                 physical_occasion=(action in MATERIAL_PLAY_ACTIVITIES and selected_alternative is not None
                     and selected_alternative.get('grounds_status')=='ACTOR_LOCAL_PREPROJECT_ORDINARY_OCCASION'
                     and selected_alternative.get('occasion_terms',{}).get('activity')==action
-                    and requesting_actor is None and trial_choice is None)
-                if (option_id is None or selected_alternative is None or selected_refs
+                    and requesting_actor is None and (trial_choice is None or bound_material_play_trial))
+                if ((option_id is None and not bound_material_play_trial) or selected_alternative is None or selected_refs
                         or not (selected_alternative.get('grounds_status')=='ACTOR_ACCESSIBLE_ORDINARY_OBJECT_COURSE'
                                 or physical_occasion)):
                     raise ValueError('ORDINARY_OBJECT_EXACT_ACTOR_OPTION_REQUIRED')
@@ -998,8 +1017,9 @@ class ConstitutiveRuntime:
                 raise ValueError('RECOVERY_EXACT_ACTOR_OPTION_REQUIRED')
             named_occasion=any(p.get('ordinary_occasion_program_ref') is not None
                 for p in actor.get('projects',[]) if p['id'] in selected_refs)
-            bound_occasion_trial=False
-            if trial_choice is not None and trial_choice.get('selected_occasion_option_ref') is not None:
+            bound_occasion_trial=bound_material_play_trial
+            if (trial_choice is not None and trial_choice.get('selected_occasion_option_ref') is not None
+                    and not bound_material_play_trial):
                 matches=[q for q in alternatives if q.get('option_id')==trial_choice['selected_occasion_option_ref']
                     and q.get('project_id') is None and q.get('grounds_status') in ('ACTOR_LOCAL_ORDINARY_OCCASION_COURSE','ACTOR_LOCAL_PREPROJECT_ORDINARY_OCCASION')
                     and q.get('world_request')==trial_choice.get('selected_occasion_world_request')
@@ -1077,8 +1097,8 @@ class ConstitutiveRuntime:
                         {**trial_choice,'source_material_object_ref':b['current_material_object_ref']})
                 if selected_alternative['option_id']!=b['current_option_ref']:
                     raise ValueError('OPEN_SITUATED_CORRESPONDENCE_OPTION_LOST')
-            if trial_choice is not None and trial_choice.get(
-                    'source_material_object_ref') is not None:
+            if (trial_choice is not None and trial_choice.get('source_material_object_ref') is not None
+                    and not bound_material_play_trial):
                 selected_alternative=_bind_actor_trial_particular_object(
                     alternatives,trial_choice)
             # A project-specific addressed means may not be selected via
@@ -2145,6 +2165,8 @@ class ConstitutiveRuntime:
                 actors[aid],experience,objective_ref)
             material_meaning_proposals=possible_object_investments(
                 actors[aid],experience)
+            from .material_investments import possible_material_play_end_bases
+            material_play_end_bases=possible_material_play_end_bases(actors[aid],experience,objective_ref)
             possible_incidental_goods=possible_unintended_goods(
                 actors[aid],experience,
                 (actor_attempt.practical_selection
@@ -2377,6 +2399,8 @@ class ConstitutiveRuntime:
                    if (reciprocal_meanings:=possible_reciprocal_material_meanings(actors[aid],experience,objective_ref)) else {}),
                 'historically_possible_material_meanings':copy(
                     material_meaning_proposals),
+                **({'historically_possible_material_play_ends':copy(material_play_end_bases)}
+                   if material_play_end_bases else {}),
                 'historically_possible_incidental_goods':copy(
                     possible_incidental_goods),
                 **({'historically_possible_cross_object_significance':copy(cross_object)}

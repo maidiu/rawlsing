@@ -129,6 +129,110 @@ def possible_object_investments(actor,experience):
     return proposals[:6]
 
 
+def _material_play_end_bases(owner,obj,event_ref,experience_ref,*,limit=12,pair=None):
+    """An actor's performed play and a later, independently made variation.
+
+    Reuse the personally received visual material course. A witnessing
+    actor need not have attempted anything in the second event, so do not
+    manufacture a personally lived attempt episode for that reception.
+    This is a qualified possible end, not proof of a new desire.
+    """
+    from .ordinary_occasions import MATERIAL_PLAY_ACTIVITIES
+    aid=owner['id'] if isinstance(owner,dict) else owner.actor
+    def rows(key):return owner.get(key,[]) if isinstance(owner,dict) else getattr(owner,key,[])
+    course=_material_variation_course(owner,obj,limit=limit)
+    if pair is not None:
+        course=[q for q in course if q['encounter_ref'] in pair]
+    ids=[q['encounter_ref'] for q in course]
+    if len(ids)!=len(set(ids)):return []
+    positions={ref:i for i,ref in enumerate(ids)}
+    encounters={}
+    for q in rows('object_encounters'):
+        rid=q.get('id')
+        if rid not in positions:continue
+        if rid in encounters:return []
+        encounters[rid]=q
+    current=[q for q in course if q['event_ref']==event_ref and q['experience_ref']==experience_ref]
+    earlier=[]
+    for q in course:
+        ev=q['event_ref'];ex=q['experience_ref'];v=q['received_material_variation']
+        if ev==event_ref:continue
+        op=q['own_attempt_as_felt'];enc=encounters[q['encounter_ref']]
+        if (type(op) is not str or op not in MATERIAL_PLAY_ACTIVITIES
+                or v.get('source_actor_as_received')!=aid
+                or enc.get('source_kind')!='performed_'+op.lower()):continue
+        cue=enc['perceived_cue_ref']
+        ps=[x for x in rows('participation_history') if x.get('id')==stable_id('participation',{
+            'actor':aid,'event':ev,'experience':ex,'operation':op})
+            and x.get('actor')==aid and x.get('event_ref')==ev and x.get('experience_ref')==ex
+            and x.get('own_attempted_operation')==op and x.get('own_status')=='PERFORMED'
+            and cue in x.get('received_cue_refs',[])]
+        es=[x for x in rows('lived_genesis_episodes') if x.get('id')==stable_id('personally_lived_genesis_episode',{
+            'actor':aid,'event':ev,'experience':ex})
+            and x.get('actor')==aid and x.get('event_ref')==ev and x.get('experience_ref')==ex
+            and x.get('actor_felt_attempt')==op and x.get('unfinished_own_activity') is False
+            and cue in x.get('received_sign_refs',[])]
+        if len(ps)!=1 or len(es)!=1 or ps[0].get('experienced_clock')!=es[0].get('clock'):continue
+        earlier.append((q,ps[0],es[0]))
+    out=[]
+    for later in current:
+        v=later['received_material_variation'];enc=encounters[later['encounter_ref']]
+        other=v.get('source_actor_as_received')
+        if (type(other) is not str or not other or other==aid
+                or enc.get('source_kind') not in {'performed_'+op.lower() for op in MATERIAL_PLAY_ACTIVITIES}):continue
+        for prior,part,episode in earlier:
+            # The receipt ledger order is historical order. The second
+            # event may be a pure observation, not an own attempted act.
+            if positions[prior['encounter_ref']]>=positions[later['encounter_ref']]:continue
+            prev=prior['received_material_variation']
+            if prev['act_ref']==v['act_ref'] or prev['surface']==v['surface']:continue
+            basis={'actor':aid,'material_object_ref':obj,'origin_event':event_ref,
+                'origin_experience_ref':experience_ref,'perceived_cue_ref':enc['perceived_cue_ref'],
+                'earlier_own_encounter':copy(prior),'earlier_participation_ref':part['id'],
+                'earlier_participation_digest':digest(part),'earlier_episode_ref':episode['id'],
+                'earlier_episode_digest':digest(episode),'later_other_encounter':copy(later),
+                'other_as_received':other,'not_shared_intention_or_world_permission':True}
+            out.append({'id':stable_id('material_play_end_basis',basis),**basis})
+    return out
+
+
+def possible_material_play_end_bases(actor,experience,event_ref):
+    if actor.get('id')!=experience.get('actor'):return []
+    received=[q for q in experience.get('perceived_cues',[]) if isinstance(q,dict)
+              and type(q.get('material_object_ref')) is str]
+    out=[]
+    for obj in sorted({q['material_object_ref'] for q in received}):
+        for b in _material_play_end_bases(actor,obj,event_ref,experience.get('ref')):
+            if any(q.get('id')==b['perceived_cue_ref'] and q.get('material_object_ref')==obj
+                   and q.get('source_actor')==b['other_as_received'] for q in received):
+                out.append(b)
+    return out[-12:]
+
+
+def material_play_end_standing(owner,end):
+    """Loss of either operative historical source does not erase the raw end."""
+    b=end.get('material_play_end_basis')
+    if type(b) is not dict:return False
+    obj=end.get('origin_material_object_ref')
+    if (type(obj) is not str or end.get('origin_event')!=b.get('origin_event')
+            or end.get('experience_ref')!=b.get('origin_experience_ref')
+            or end.get('actor_perceived_cue_ref')!=b.get('perceived_cue_ref')
+            or obj!=b.get('material_object_ref')):return False
+    from .ordinary_occasions import MATERIAL_PLAY_ACTIVITIES
+    means=end.get('possible_means')
+    if (type(means) is not list or not means or any(type(op) is not str or op not in MATERIAL_PLAY_ACTIVITIES for op in means)
+            or len(means)!=len(set(means)) or end.get('genesis_family') is not None
+            or any(end.get(k) is not None for k in ('ordinary_course_end_basis',
+                'incidental_object_end_basis','origin_ambient_feature_ref'))):return False
+    # Exact historical witnesses, not a moving last-N window, govern
+    # already acquired standing. The proposal projection alone is bounded.
+    a=b.get('earlier_own_encounter');z=b.get('later_other_encounter')
+    if type(a) is not dict or type(z) is not dict:return False
+    pair=(a.get('encounter_ref'),z.get('encounter_ref'))
+    if not all(type(x) is str and x for x in pair) or pair[0]==pair[1]:return False
+    return b in _material_play_end_bases(owner,obj,b['origin_event'],b['origin_experience_ref'],limit=None,pair=pair)
+
+
 def _revisable_material_basis(record):
     b=record.get('material_revision_basis',record.get('open_material_basis'))
     if not isinstance(b,dict):return None

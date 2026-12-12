@@ -36,6 +36,9 @@ def received_end_source_standing(owner,end):
     qualifiers. A severed source does not erase the raw historical record.
     Compaction requires its own qualified carrier.
     """
+    if 'material_play_end_basis' in end:
+        from .material_investments import material_play_end_standing
+        return material_play_end_standing(owner,end)
     if end.get('ordinary_course_end_basis') is not None:
         from .ordinary_course_formation import ordinary_course_end_matches
         if end.get('ordinary_course_source_unavailable') or not ordinary_course_end_matches(owner,end):return False
@@ -292,9 +295,68 @@ def project_trial_horizons(constitution, access, candidate_actions,
             'no_automatic_durable_project': True, 'grade': GRADE}
 
 
+def ordinary_material_play_trial_shape(trial):
+    """Exact same-object, personally read play occasion; never a permission.
+
+    The source material object and the independently opened occasion request
+    are different identities. Do not bind a different support by analogy.
+    """
+    from .ordinary_occasions import MATERIAL_PLAY_ACTIVITIES
+    if type(trial) is not dict:return False
+    op=trial.get('operation');request=trial.get('selected_occasion_world_request')
+    terms=trial.get('selected_occasion_terms');obj=trial.get('source_material_object_ref')
+    return (type(op) is str and op in MATERIAL_PLAY_ACTIVITIES
+            and type(obj) is str and bool(obj)
+            and trial.get('same_object_world_continuity_not_actor_concept') is True
+            and type(trial.get('selected_occasion_option_ref')) is str
+            and bool(trial['selected_occasion_option_ref'])
+            and type(request) is dict
+            and type(request.get('material_object_ref')) is str
+            and bool(request['material_object_ref'])
+            and request=={'operation':op,'addressed_party_ref':None,
+                         'material_object_ref':request['material_object_ref']}
+            and type(terms) is dict and terms.get('activity')==op
+            and terms.get('activity_object_ref')==obj
+            and all(trial.get(k) is None for k in (
+                'selected_offer_option_ref','selected_human_food_offer_ref',
+                'selected_ambient_option_ref','source_qualified_addressee_ref',
+                'functional_bridge_ref','open_situated_correspondence_basis')))
+
+
+def bind_ordinary_material_play_trials(option):
+    """Reuse the already issued provisional end and exact project-free offer.
+
+    No generic action ticket for a physical play act: each currently
+    available, personally read occasion has its own optional trial identity.
+    """
+    bound=[]
+    for trial in option.get('possible_end_trials',[]):
+        for q in option.get('practical_alternatives',[]):
+            if (q.get('project_id') is not None
+                    or q.get('operation')!=option['action']
+                    or q.get('operation')!=trial.get('operation')
+                    or q.get('grounds_status')!='ACTOR_LOCAL_PREPROJECT_ORDINARY_OCCASION'
+                    or q.get('occasion_basis')!='OWN_INSPECTED_PUBLIC_TERMS'
+                    or q.get('actor')!=trial.get('actor')
+                    or q.get('as_of_clock')!=trial.get('as_of_clock')):continue
+            ticket=copy(trial)
+            ticket.update(selected_occasion_option_ref=q['option_id'],
+                          selected_occasion_world_request=copy(q.get('world_request')),
+                          selected_occasion_terms=copy(q.get('occasion_terms')))
+            if not ordinary_material_play_trial_shape(ticket):continue
+            ticket['trial_id']=stable_id('end_trial_ordinary_material_play',{
+                'trial':trial['trial_id'],'option':q['option_id'],
+                'request':ticket['selected_occasion_world_request'],
+                'terms':ticket['selected_occasion_terms']})
+            bound.append(ticket)
+    option['possible_end_trials']=bound
+
+
 def bind_ordinary_offer_trials(option):
     """BG22: bind a prospective OFFER to one actual situated possibility."""
-    from .ordinary_occasions import OFFER
+    from .ordinary_occasions import OFFER,MATERIAL_PLAY_ACTIVITIES
+    if option.get('action') in MATERIAL_PLAY_ACTIVITIES:
+        bind_ordinary_material_play_trials(option);return
     if option.get('action')!=OFFER:return
     bound=[]
     for trial in option.get('possible_end_trials',[]):
@@ -378,6 +440,9 @@ def record_possible_end_trial(actor, experience, event_ref, proposal):
         raise ValueError('POSSIBLE_END_TRIAL_FOREIGN_ACTOR')
     if trial.get('operation') != experience.get('own_action'):
         raise ValueError('POSSIBLE_END_TRIAL_ACTION_NOT_EXPERIENCED')
+    from .ordinary_occasions import MATERIAL_PLAY_ACTIVITIES
+    if trial.get('operation') in MATERIAL_PLAY_ACTIVITIES and not ordinary_material_play_trial_shape(trial):
+        raise ValueError('POSSIBLE_END_TRIAL_MATERIAL_PLAY_NOT_QUALIFIED')
     felt = experience.get('felt_enactment') or {}
     if not experience.get('participated') or felt.get('attempted_operation') != trial['operation']:
         raise ValueError('POSSIBLE_END_TRIAL_NOT_ATTEMPTED')
@@ -387,6 +452,9 @@ def record_possible_end_trial(actor, experience, event_ref, proposal):
         raise ValueError('POSSIBLE_END_TRIAL_NO_LIVE_END')
     end = matches[0]
     if not received_end_source_standing(actor,end):raise ValueError('POSSIBLE_END_TRIAL_ORIGIN_SOURCE_NOT_STANDING')
+    if trial['operation'] in MATERIAL_PLAY_ACTIVITIES and (trial.get('source_material_object_ref')!=end.get('origin_material_object_ref')
+            or trial.get('origin_experience_ref')!=end.get('experience_ref')):
+        raise ValueError('POSSIBLE_END_TRIAL_MATERIAL_PLAY_ORIGIN_MISMATCH')
     if end.get('productive_vocal_basis',{}).get('source_route')=='ORDINARY_RESPONSIVE_COORDINATION_THEN_OWN_EXERCISE':
         from .psychic_genesis import ordinary_productive_vocal_end_standing
         if not ordinary_productive_vocal_end_standing(actor,end,experience.get('clock',-1)):
@@ -479,6 +547,12 @@ def record_possible_end_trial(actor, experience, event_ref, proposal):
     if trial.get('selected_occasion_option_ref') is not None:
         selected=experience.get('own_practical_selection') or {}
         occasion_course=selected.get('selected_ordinary_occasion_course') or {}
+        from .ordinary_occasions import MATERIAL_PLAY_ACTIVITIES
+        if trial['operation'] in MATERIAL_PLAY_ACTIVITIES and (
+                not ordinary_material_play_trial_shape(trial)
+                or selected.get('possible_end_trial')!=trial
+                or occasion_course.get('grounds_status')!='ACTOR_LOCAL_PREPROJECT_ORDINARY_OCCASION'):
+            raise ValueError('POSSIBLE_END_TRIAL_MATERIAL_PLAY_NOT_SELECTED')
         if (selected.get('option_id')!=trial['selected_occasion_option_ref']
                 or selected.get('world_request')!=trial.get('selected_occasion_world_request')
                 or occasion_course.get('occasion_terms')!=trial.get('selected_occasion_terms')):

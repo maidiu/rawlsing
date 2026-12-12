@@ -135,6 +135,11 @@ def admit(actor,experience,event_ref,candidates,*,issued_trial=None,issued_relat
             raise InvalidDevelopment('CURRENT_TRIAL_CANNOT_REORGANIZE_DURABLE_PROJECT')
         if any(c.get('kind')=='TAKE_UP_POSSIBLE_END' for c in candidates):
             raise InvalidDevelopment('CURRENT_TRIAL_NOT_MATURE_MOTIVE')
+        from .ordinary_occasions import MATERIAL_PLAY_ACTIVITIES
+        from .prospective_horizon import ordinary_material_play_trial_shape
+        if (issued_trial.get('operation') in MATERIAL_PLAY_ACTIVITIES
+                and not ordinary_material_play_trial_shape(issued_trial)):
+            raise InvalidDevelopment('UNISSUED_MATERIAL_PLAY_TRIAL')
         # The two inherited ticket identities are both real historical
         # issuers: R13 used "end"; R3's prospective horizon uses
         # "possible_end" plus an optional functional bridge. Keep the
@@ -169,14 +174,20 @@ def admit(actor,experience,event_ref,candidates,*,issued_trial=None,issued_relat
             selected=experience.get('own_practical_selection') or {}
             course=selected.get('selected_ordinary_occasion_course') or {}
             option=issued_trial['selected_occasion_option_ref'];request=issued_trial.get('selected_occasion_world_request');terms=issued_trial.get('selected_occasion_terms')
-            if (issued_trial.get('operation')!='OFFER_ORDINARY_OCCASION' or issued_trial.get('selected_offer_option_ref') is not None
+            material_play=ordinary_material_play_trial_shape(issued_trial)
+            if (issued_trial.get('operation')!='OFFER_ORDINARY_OCCASION' and not material_play
+                    or issued_trial.get('selected_offer_option_ref') is not None
                     or type(option) is not str or type(request) is not dict or type(terms) is not dict
                     or selected.get('option_id')!=option or selected.get('world_request')!=request
                     or course.get('occasion_terms')!=terms):
                 raise InvalidDevelopment('UNISSUED_POSSIBLE_END_ORDINARY_OFFER_TRIAL')
             base=stable_id('end_trial',{**identity,'possible_end':issued_trial.get('possible_end_ref'),
                     'functional_bridge':issued_trial.get('functional_bridge_ref')})
-            valid_ids={stable_id('end_trial_ordinary_offer',{'trial':base,'option':option,'request':request,'terms':terms})}
+            if material_play and (selected.get('possible_end_trial')!=issued_trial
+                    or course.get('grounds_status')!='ACTOR_LOCAL_PREPROJECT_ORDINARY_OCCASION'):
+                raise InvalidDevelopment('UNISSUED_MATERIAL_PLAY_TRIAL')
+            ticket_kind='end_trial_ordinary_material_play' if material_play else 'end_trial_ordinary_offer'
+            valid_ids={stable_id(ticket_kind,{'trial':base,'option':option,'request':request,'terms':terms})}
         if issued_trial.get('selected_ambient_option_ref') is not None:
             from .ambient_sensory import is_ambient_ref
             selected=experience.get('own_practical_selection') or {}
@@ -282,6 +293,7 @@ def _admit_in_place(actor,experience,event_ref,candidates,*,issued_relation_revi
         if op not in ALLOWED: raise InvalidDevelopment('UNKNOWN_PSYCHIC_OPERATION')
         if 'received_event_memory_ref' in c and op!='MEMORY':raise InvalidDevelopment('RECEIVED_EVENT_MEMORY_UNQUALIFIED')
         if 'ordinary_course_end_basis' in c and op!='NOTICE_POSSIBLE_END':raise InvalidDevelopment('ORDINARY_COURSE_END_REQUIRES_TYPED_ADMISSION')
+        if 'material_play_end_basis' in c and op!='NOTICE_POSSIBLE_END':raise InvalidDevelopment('MATERIAL_PLAY_END_REQUIRES_TYPED_ADMISSION')
         if 'ordinary_course_takeup_basis' in c and op!='TAKE_UP_POSSIBLE_END':raise InvalidDevelopment('ORDINARY_COURSE_TAKEUP_REQUIRES_TYPED_ADMISSION')
         if 'private_product_ref' in c and op!='MEMORY':raise InvalidDevelopment('PRIVATE_PRODUCT_MEMORY_UNQUALIFIED')
         if op=='NO_CHANGE':report.append({'kind':op,'status':'VALID_NO_CHANGE'});continue
@@ -736,6 +748,15 @@ def _admit_in_place(actor,experience,event_ref,candidates,*,issued_relation_revi
                     raise InvalidDevelopment('ORDINARY_COURSE_END_NOT_ISSUED')
                 end['ordinary_course_end_basis']=copy(basis)
                 end['origin_clock']=basis['origin_clock']
+            if 'material_play_end_basis' in c:
+                from .material_investments import possible_material_play_end_bases,material_play_end_standing
+                basis=c['material_play_end_basis']
+                if (type(basis) is not dict or basis not in possible_material_play_end_bases(actor,experience,event_ref)
+                        or any(c.get(k) is not None for k in ('ordinary_course_end_basis',
+                            'incidental_object_end_basis','origin_ambient_feature_ref'))):
+                    raise InvalidDevelopment('MATERIAL_PLAY_END_NOT_QUALIFIED')
+                end['material_play_end_basis']=copy(basis)
+                if not material_play_end_standing(actor,end):raise InvalidDevelopment('MATERIAL_PLAY_END_NOT_STANDING')
             actor.setdefault('possible_ends',[]).append(end)
             report.append({'kind':op,'possible_end':end_id,
                            'status':'ADMITTED_PROVISIONAL_END_NOT_YET_MOTIVE'})
@@ -804,6 +825,12 @@ def _admit_in_place(actor,experience,event_ref,candidates,*,issued_relation_revi
             from .prospective_horizon import received_end_source_standing
             if not received_end_source_standing(actor,end):
                 raise InvalidDevelopment('POSSIBLE_END_TAKEUP_ORIGIN_SOURCE_NOT_STANDING')
+            # Ordinary expressive exploration does not require a project.
+            # This typed end currently has only the exact preproject trial
+            # consumer; generic project admission cannot substitute for a
+            # distinct historically reinforced, operative later course.
+            if 'material_play_end_basis' in end:
+                raise InvalidDevelopment('MATERIAL_PLAY_END_DURABLE_TAKEUP_NOT_QUALIFIED')
             # The second episode must remain an independently experienced
             # event. An LLM may nominate WHICH actually received cue became
             # consequential, but cannot create or retrospectively access it.
