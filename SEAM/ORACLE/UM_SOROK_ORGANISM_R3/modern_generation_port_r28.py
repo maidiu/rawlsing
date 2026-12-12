@@ -194,7 +194,7 @@ def subset(row, match):
 # These are existing actor-local opportunity rosters, not new perception or
 # psychological authority. Match only stable, explicitly issued attributes.
 ACTION_OPTION_MATCH_FIELDS = frozenset({"project_id","world_request","binding_status",
-                                               "grounds_status","operation","source_material_object_ref","genesis_family","productive_witness_attention","cross_object_attention_analytic_only","acquired_object_orientations","possible_end_ref","private_rehearsal_ref","counter_due_clock","offered_price","own_care_source_ref","selected_self_meal_source","selected_feeding_source","ordinary_course_basis_ref","hypothesized_difference"})
+                                               "grounds_status","operation","received_destination_source","source_material_object_ref","genesis_family","productive_witness_attention","cross_object_attention_analytic_only","acquired_object_orientations","possible_end_ref","private_rehearsal_ref","counter_due_clock","offered_price","own_care_source_ref","selected_self_meal_source","selected_feeding_source","ordinary_course_basis_ref","hypothesized_difference"})
 ATTENTION_POLICY_POOLS = {
     "undertaking_attention_options": ("undertaking_attention_id",
         frozenset(("counterpart_ref","source_kind","source_event_ref","commitment_ref","location"))),
@@ -1132,7 +1132,36 @@ HISTORICAL_DESTINATION_GROUNDS={
         "PAST_SITE_EXPERIENCED_CURRENT_ACCESS_NOT_ESTABLISHED"),
     "FICTIONAL_AGGREGATE_HISTORICAL_DESTINATION":("fictional_adult_destination","fictional_adult_destination_basis",
         "CONSTRUCTED_PLACE_HISTORY_NOT_CURRENT_ACCESS"),
+    "PERSONALLY_INSPECTED_PUBLIC_DESTINATION":("public_destination_attempt","received_destination_source",
+        "PUBLICLY_NAMED_DESTINATION_NOT_ROUTE_OR_PERMISSION"),
 }
+
+
+def current_public_destination_option(actor,clock,here,row):
+    """Use the native pure constructor; its world-backed issuer remains owner."""
+    from um_sorok_organism import practical_inquiry as owner
+    from um_sorok_organism.types import stable_id
+    constructor=getattr(owner,"public_destination_option",None)
+    if not callable(constructor):return False
+    src=row.get("received_destination_source")
+    if type(src) is not dict:return False
+    refs=("notice_ref","exposure_ref","received_at_site","destination_ref","event_ref","experience_ref",
+          "perceived_cue_ref","participation_ref","episode_ref")
+    hashes=("exposure_digest","participation_digest","episode_digest")
+    if (set(src)!=set(refs)|set(hashes)|{"clock"} or not all(text(src[k],512) for k in refs)
+            or type(src["clock"]) is not int or not 0<src["clock"]<=clock
+            or any(type(src[k]) is not str or len(src[k])!=64 or
+                   any(c not in "0123456789abcdef" for c in src[k]) for k in hashes)):
+        return False
+    event=src["event_ref"];experience=src["experience_ref"]
+    if (src["exposure_ref"]!=stable_id("encountered_public_notice",{"actor":actor,"event":event,
+                "notice":src["notice_ref"],"received_cue":src["perceived_cue_ref"]})
+            or src["participation_ref"]!=stable_id("participation",{"actor":actor,"event":event,
+                "experience":experience,"operation":"INSPECT"})
+            or src["episode_ref"]!=stable_id("personally_lived_genesis_episode",{"actor":actor,
+                "event":event,"experience":experience})):
+        return False
+    return constructor(actor,clock,here,src)==row
 
 
 def current_historical_destination_options(packet,actor,rows):
@@ -1145,6 +1174,9 @@ def current_historical_destination_options(packet,actor,rows):
         spec=HISTORICAL_DESTINATION_GROUNDS.get(q.get("grounds_status"))
         if spec is None:continue
         namespace,field,binding=spec
+        if namespace=="public_destination_attempt":
+            if current_public_destination_option(actor,clock,here,q):out.append(q)
+            continue
         b=q.get(field);w=q.get("world_request")
         if type(b) is not dict or type(w) is not dict:continue
         site=b.get("site")
@@ -1354,6 +1386,14 @@ def policy_check(policy):
                         and text(w["material_object_ref"],512) and m.get("project_id") is None
                         and m.get("binding_status",spec[2])==spec[2]
                         and m.get("operation","MOVE")=="MOVE","GEN_HISTORICAL_DESTINATION_SELECTOR")
+            m=rule["option_match"]
+            if "received_destination_source" in m or m.get("grounds_status")=="PERSONALLY_INSPECTED_PUBLIC_DESTINATION":
+                b=m.get("received_destination_source")
+                require(m.get("grounds_status")=="PERSONALLY_INSPECTED_PUBLIC_DESTINATION"
+                        and exact_keys(b,("notice_ref","destination_ref"),("exposure_ref",))
+                        and all(text(v,512) for v in b.values())
+                        and b["destination_ref"]==m["world_request"]["material_object_ref"],
+                        "GEN_PUBLIC_DESTINATION_SOURCE_SELECTOR")
             food_fields={"selected_self_meal_source","selected_feeding_source"}&set(rule["option_match"])
             if food_fields:
                 spec=FOOD_SOURCE_ALTERNATIVES.get(rule["action"])

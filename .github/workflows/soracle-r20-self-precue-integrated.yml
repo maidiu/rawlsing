@@ -693,6 +693,33 @@ jobs:
           python -O -m unittest discover -s tests -p 'test_inference_contextual_meaning.py' -v || optimized=$?
           test "$normal" = 0 && test "$optimized" = 0
 
+  ie-public-destination-current:
+    if: github.ref_name == 'agent/inference-economy-live-rosters-20261206-r1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 2fcb92c0830f711969effbb532c42ec9794b5ec0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Exact current owner public notice source choice and independent MOVE settlement
+        working-directory: SEAM/ORACLE/UM_SOROK_ORGANISM_R3
+        env:
+          IE_REQUIRE_PUBLIC_DESTINATION: '1'
+        run: |
+          test "$(git rev-parse HEAD)" = "2fcb92c0830f711969effbb532c42ec9794b5ec0"
+          test "$(git hash-object modern_generation_port_r28.py)" = "54cc86dfa74bfc6da6b6e31ce3d9616c416b2ae6"
+          test "$(git hash-object um_sorok_organism/inference_handoffs.py)" = "14c45470073eeb547e6aa97b54e58ae49d00898e"
+          test "$(git hash-object tests/test_inference_public_destination.py)" = "8496eb30a2a0e93fef8930b49e743e547fe1c59e"
+          export PYTHONPATH="$PWD:$PWD/tests:$GITHUB_WORKSPACE/SEAM/NEIGHBORMULCH:$GITHUB_WORKSPACE/SEAM/NEIGHBORMULCH/tests:$GITHUB_WORKSPACE/WORKER_RETURNS/SOROK-P6-ONE-LIVING-HOUSE-R1"
+          normal=0; optimized=0
+          python -m unittest discover -s tests -p 'test_inference_public_destination.py' -v || normal=$?
+          python -O -m unittest discover -s tests -p 'test_inference_public_destination.py' -v || optimized=$?
+          test "$normal" = 0 && test "$optimized" = 0
+
   h16-r23:
     if: github.ref_name == 'agent/inference-economy-h16-r23-convergence-20261205-r1'
     runs-on: ubuntu-latest
