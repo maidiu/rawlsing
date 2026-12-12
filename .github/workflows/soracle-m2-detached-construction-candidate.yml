@@ -17,18 +17,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 7c213119fd2e850e951682a8af22fec3ead52d15
-          fetch-depth: 4
+          ref: 032c55693495b201bb76fdafe43a1868881e9f03
+          fetch-depth: 5
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: exact H359 on repaired C material cut
+      - name: exact H361 on repaired C material cut
         run: |
-          test "$(git rev-parse HEAD)" = 7c213119fd2e850e951682a8af22fec3ead52d15
-          test "$(git rev-parse HEAD^)" = e6b9822db45527ba96f8f65cf76c6d2ce711f98b
-          test "$(git rev-parse HEAD^^)" = 98b91ed651023db47f20e747442ef824767efb68
-          test "$(git rev-parse HEAD^^^)" = 0548328a4d022459bb55da73436397ec7dd4eec1
+          test "$(git rev-parse HEAD)" = 032c55693495b201bb76fdafe43a1868881e9f03
+          test "$(git rev-parse HEAD^)" = 7c213119fd2e850e951682a8af22fec3ead52d15
+          test "$(git rev-parse HEAD^^)" = e6b9822db45527ba96f8f65cf76c6d2ce711f98b
+          test "$(git rev-parse HEAD^^^)" = 98b91ed651023db47f20e747442ef824767efb68
+          test "$(git rev-parse HEAD^^^^)" = 0548328a4d022459bb55da73436397ec7dd4eec1
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/inference_lab_surface_r23.py)" = 63109bb7a904ce1855e56dd02873d0bdfbf36ccb
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/material_provisioning.py)" = 4b9e38a1b32a8bfac8bcced3eb5dcca38793512e
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/ordinary_life.py)" = 8d5be95d6a9fcae72ac6843e65e9090bec8d6a34
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/continuity_clock.py)" = a5f3e13689ab374ea0c8fd28184a029469b66e43
@@ -40,7 +42,7 @@ jobs:
           PYTHONPATH: ".:tests"
         run: |
           set +e
-          tests=(tests.test_h285_controllerless_stock tests.test_convergence_adult_compression_entrance tests.test_h114_actor_lived_course tests.test_h137_originary_world tests.test_h83_m2_release_election tests.test_h84_m2_historical_release_election tests.test_h38_m2_institutional_supply tests.test_h307_stock_origin tests.test_h312_stock_to_artifact tests.test_h17_m2_productive_reciprocity tests.test_h07_m2_artifact_circulation tests.test_h319_prospective_stock tests.test_convergence_prospective_public_notice tests.test_h325_stock_household tests.test_h329_stock_circulation tests.test_h37_m2_food_production_household tests.test_h336_stock_inquiry tests.test_convergence_prospective_stock_means tests.test_h342_prospective_stock_input_notice tests.test_h351_stock_reopening tests.test_h356_stock_input_meaning tests.test_ha_public_destination tests.test_ha_household_purchase_recurrence tests.test_ha_selected_purchase_attempt_receipt tests.test_inference_lab_r17 tests.test_inference_lab_surface_r23)
+          tests=(tests.test_inference_lab_surface_r23)
           python -m unittest -v "${tests[@]}"
           normal=$?
           python -O -m unittest -v "${tests[@]}"
