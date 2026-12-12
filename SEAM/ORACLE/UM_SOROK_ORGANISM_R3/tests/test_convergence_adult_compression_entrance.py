@@ -93,7 +93,7 @@ class AdultCompressionEntrance(unittest.TestCase):
                 self.assertEqual(len(offers),3)
                 self.assertTrue(all(q['project_ref'] is None for q in offers))
                 result=r.background(7,[],electing_actor_ids=['parent'])
-                self.assertTrue(result['period']['rest_recovery_period_refs'])
+                self.assertTrue(result['period']['rest_recovery_refs'])
                 self.assertEqual(r.ledger.actor('parent')[1]['projects'],a['projects'])
                 self.assertTrue(r.verify()['valid'])
             finally:r.close()
