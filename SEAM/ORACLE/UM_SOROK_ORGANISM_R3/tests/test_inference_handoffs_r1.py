@@ -777,6 +777,9 @@ class HandoffCourt(unittest.TestCase):
             # A large literal shared field not expressible as a situated
             # pressure bank makes the option-delta encoding advantageous.
             winning=copy(request);p=winning["principal_packet"]
+            # Keep this witness within the unchanged raw 512KiB limit.
+            for peer in winning["peer_tips"].values():
+                peer["candidate_actions"]=peer["candidate_actions"][:1]
             for row in p["situated"]["candidate_actions"]:
                 row["distinct_literal_context"]="historical-"+row["action"]*6000
             for row in p["options"]:
@@ -787,6 +790,7 @@ class HandoffCourt(unittest.TestCase):
                 seen.append(w);return reply(profile,proposal)
             provider=ExplicitLiveTurnProvider(**opts(profile),sourcefree_live_attested=True,transport=transport,
                 compact_exact_packet=True,compact_structured_packet=True)
+            self.assertLessEqual(len(canonical(winning).encode("utf-8")),512*1024)
             self.assertEqual(provider.call(winning),proposal)
             self.assertEqual(len(seen),1)
             receipt=provider.usage_snapshot()["receipts"][-1]
