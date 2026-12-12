@@ -524,6 +524,18 @@ class ConstitutiveRuntime:
                 'no_delivery_title_or_wage_inferred':True,'grade':GRADE})
         return {**result,'receipt':committed['id'],'grade':GRADE}
 
+    def post_sourcefree_stock_interruption(self,spec):
+        """World-only current-cut interruption of future circulation."""
+        from .material_provisioning import post_sourcefree_stock_interruption
+        v,world=self.ledger.world(self.world_id)
+        result=post_sourcefree_stock_interruption(world,spec)
+        if result['status']=='ALREADY_POSTED':return result
+        committed=self.ledger.commit(self.world_id,v,world,{}, {},
+            'SOURCEFREE_PROSPECTIVE_STOCK_INTERRUPTION',None,{
+                **result,'world_only_not_actor_experience':True,
+                'no_immediate_inventory_or_actor_effect':True,'grade':GRADE})
+        return {**result,'receipt':committed['id'],'grade':GRADE}
+
     def offer_contingent_world_notice(self,proposal):
         """Offer a common event *candidate* into this branch's existing world.
 

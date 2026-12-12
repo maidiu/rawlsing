@@ -1032,13 +1032,55 @@ def _supply_count(c,through):
     return max(0,(min(through,c['last_due'])-c['first_due'])//c['interval']+1)
 
 
+STOCK_INTERRUPTION_POLICY='SOURCEFREE_FINITE_STOCK_CIRCULATION_INTERRUPTION_R1'
+_INTERRUPTION_FIELDS=frozenset(('circulation_interruption_refs','circulation_withheld_units'))
+
+
+def _stock_interruption_sources(world,contracts):
+    """Immutable current-cut world sources, not modified supply charters."""
+    from .types import digest
+    rows=world.get('stock_circulation_interruptions',[])
+    if type(rows) is not list or len(rows)>128:raise ValueError('STOCK_INTERRUPTION_INVALID_ESTATE')
+    by_contract={};sources=set()
+    for row in rows:
+        if type(row) is not dict:raise ValueError('STOCK_INTERRUPTION_INVALID_SOURCE')
+        spec=row.get('spec')
+        if type(spec) is not dict or set(spec)!={'policy','source_ref','at_world_clock','contract_ref','first_withheld','last_withheld'}:
+            raise ValueError('STOCK_INTERRUPTION_INVALID_SPEC')
+        source=spec['source_ref'];start=spec['at_world_clock'];first=spec['first_withheld'];last=spec['last_withheld']
+        cid=spec['contract_ref']
+        if type(cid) is not str or not cid:raise ValueError('STOCK_INTERRUPTION_INVALID_CONTRACT')
+        c=contracts.get(cid)
+        if (spec['policy']!=STOCK_INTERRUPTION_POLICY or type(source) is not str or not source.strip() or len(source)>160
+                or source in sources or any(type(t) is not int for t in (start,first,last))
+                or not 0<=start<=world['clock'] or not start<first<=last
+                or c is None or c['policy'] not in _NONCASH_SUPPLY_FIELDS
+                or not c['first_due']<=first<=last<=c['last_due']
+                or _supply_count(c,last)==_supply_count(c,first-1)):
+            raise ValueError('STOCK_INTERRUPTION_UNQUALIFIED_TERMS')
+        basis={'spec':copy(spec),'spec_digest':digest(spec),'contract_digest':digest(c),
+               'not_actor_consent_or_stock_shortfall_or_contract_rewrite':True,'grade':GRADE}
+        if row!={**basis,'id':stable_id('stock_circulation_interruption',basis)}:
+            raise ValueError('STOCK_INTERRUPTION_SOURCE_DIVERGENCE')
+        prior=by_contract.setdefault(cid,[])
+        if any(not(last<q['spec']['first_withheld'] or first>q['spec']['last_withheld']) for q in prior):
+            raise ValueError('STOCK_INTERRUPTION_OVERLAPPING_TERMS')
+        prior.append(row);sources.add(source)
+    return by_contract
+
+
+def _stock_interruption_refs(sources,c,clock):
+    return sorted(q['id'] for q in sources.get(c['id'],[])
+                  if q['spec']['first_withheld']<=clock<=q['spec']['last_withheld'])
+
+
 def institutional_supply_contracts(world, *, through=None):
     from .types import digest
     from .institutional_lifecycle import supply_withheld
     from .world import _effective_material_controller
     contracts=world.get('institutional_supply_contracts',[])
     history=world.get('institutional_supply_history',[])
-    if not contracts and not history and not world.get('posted_stock_circulation_sources'):return {},{}
+    if not contracts and not history and not world.get('posted_stock_circulation_sources') and not world.get('stock_circulation_interruptions'):return {},{}
     if type(contracts) is not list or not 1<=len(contracts)<=64 or type(history) is not list:
         raise ValueError('SUPPLY_INVALID_CONTRACT_ESTATE')
     # Current-cut source admissions cannot be edited behind the settled
@@ -1089,6 +1131,7 @@ def institutional_supply_contracts(world, *, through=None):
 
         _quantity(float((amount*price).quantize(UNIT,rounding=ROUND_UP)),'SUPPLY_REQUEST_COST')
         by_id[c['id']]=c;counts[c['id']]=0
+    interruptions=_stock_interruption_sources(world,by_id)
     seen={};by_boundary={}
     for row in history:
         if type(row) is not dict:raise ValueError('SUPPLY_INVALID_HISTORY')
@@ -1111,7 +1154,10 @@ def institutional_supply_contracts(world, *, through=None):
             claim=_quantity(row.get(claim_field),'SUPPLY_NONCASH_CLAIM')
             opening=_quantity(row.get('supplier_opening_stock'),'SUPPLY_HISTORY_OPENING')
             withheld=supply_withheld(world,c,t)
-            if (request!=Decimal(str(c['units_per_delivery'])) or claim!=(Decimal(0) if withheld else request)
+            interrupted=_stock_interruption_refs(interruptions,c,t)
+            if (request!=Decimal(str(c['units_per_delivery'])) or claim!=(Decimal(0) if withheld or interrupted else request)
+                    or (interrupted and (row.get('circulation_interruption_refs')!=interrupted or row.get('circulation_withheld_units')!=float(request)))
+                    or (not interrupted and any(k in row for k in _INTERRUPTION_FIELDS))
                     or delivered>min(claim,opening) or row.get('paid')!=0
                     or row.get(commodity_field)!=destination or row.get(qualifier) is not True
                     or any(k in row for k in other_fields)
@@ -1123,7 +1169,7 @@ def institutional_supply_contracts(world, *, through=None):
             counts[c['id']]+=int(through is None or t<=through);seen[(c['id'],t)]=row
             by_boundary.setdefault(t,[]).append(row)
             continue
-        if any(k in row for k in _NONCASH_RECEIPT_FIELDS):raise ValueError('SUPPLY_PAID_NONCASH_MIX')
+        if any(k in row for k in _NONCASH_RECEIPT_FIELDS|_INTERRUPTION_FIELDS):raise ValueError('SUPPLY_PAID_NONCASH_MIX')
         budget=_quantity(row.get('cash_claim_budget'),'SUPPLY_HISTORY_CASH')
         affordable=_quantity(row.get('affordable_units'),'SUPPLY_HISTORY_AFFORDABILITY')
         delivered=_quantity(row.get('delivered_units'),'SUPPLY_HISTORY_DELIVERED')
@@ -1171,7 +1217,7 @@ def institutional_supply_contracts(world, *, through=None):
                     for q in group):raise ValueError('POOL_TRANSFER_BALANCE_NONCONSERVATION')
         buyer_groups={};seller_groups={}
         for row in rows:
-            if row.get('lifecycle_transition_refs'):continue
+            if row.get('lifecycle_transition_refs') or row.get('circulation_interruption_refs'):continue
             if by_id[row['contract_ref']]['policy']==SUPPLY_POLICY:buyer_groups.setdefault(row['buyer'],[]).append(row)
             seller_groups.setdefault((row['supplier_site'],row['commodity']),[]).append(row)
         for groups,opening,requested,actual in ((buyer_groups,'buyer_opening_cash',None,'cash_claim_budget'),
@@ -1225,6 +1271,7 @@ def settle_institutional_supply(world):
     if prior:
         if len(prior)!=len(due):raise ValueError('SUPPLY_PARTIAL_BOUNDARY_REPLAY')
         return prior
+    interruptions=_stock_interruption_sources(world,by_id)
     cash={};stock={};claims={};buyers={};suppliers={}
     for c in due:
         noncash=c['policy']!=SUPPLY_POLICY
@@ -1234,9 +1281,10 @@ def settle_institutional_supply(world):
             stock[k]=_quantity(world['sites'][loc].get(commodity,0),'SUPPLY_INVENTORY')
         cid=c['id'];amount=Decimal(str(c['units_per_delivery']));price=Decimal(str(c['unit_price']))
         cost=(amount*price).quantize(UNIT,rounding=ROUND_UP)
-        refs=supply_withheld(world,c,clock)
-        claims[cid]={'contract':c,'request':amount,'price':price,'cost':cost,'lifecycle_transition_refs':refs}
-        if refs:claims[cid].update(budget=Decimal(0),affordable=Decimal(0),delivered=Decimal(0))
+        refs=supply_withheld(world,c,clock);interrupts=_stock_interruption_refs(interruptions,c,clock)
+        claims[cid]={'contract':c,'request':amount,'price':price,'cost':cost,
+                     'lifecycle_transition_refs':refs,'circulation_interruption_refs':interrupts}
+        if refs or interrupts:claims[cid].update(budget=Decimal(0),affordable=Decimal(0),delivered=Decimal(0))
         elif noncash:
             claims[cid].update(budget=Decimal(0),affordable=amount)
             suppliers.setdefault((c['supplier_site'],c['commodity']),[]).append({'id':cid,'requested_units':str(amount)})
@@ -1268,6 +1316,7 @@ def settle_institutional_supply(world):
                 'buyer_opening_cash':float(cash[c['buyer']])}),
             'stock_shortfall_units':float(cl['affordable']-n),
             **({'lifecycle_withheld_units':float(cl['request']),'lifecycle_transition_refs':cl['lifecycle_transition_refs']} if cl['lifecycle_transition_refs'] else {}),
+            **({'circulation_withheld_units':float(cl['request']),'circulation_interruption_refs':cl['circulation_interruption_refs']} if cl['circulation_interruption_refs'] else {}),
             'supplier_opening_stock':float(stock[sk]),
             'not_same_boundary_resale_or_financing':True,'not_observed_transport_or_personal_consent':True,'grade':GRADE})
     if sum(deltas_cash.values(),Decimal(0))!=0 or sum(v for (loc,k),v in deltas_stock.items() if k in ('stock','stock_production_input'))!=0 or any(sum(v for (loc,k),v in deltas_stock.items() if k==commodity)!=0 for commodity in ('food','protective_stock','recovery_stock')):
@@ -1769,6 +1818,53 @@ def post_sourcefree_stock_circulation(world,spec):
     world['institutional_supply_contracts']=staged['institutional_supply_contracts']
     world.setdefault('posted_stock_circulation_sources',[]).append(row)
     return {'status':'POSTED_SOURCEFREE','source':copy(row)}
+
+
+def post_sourcefree_stock_interruption(world,spec):
+    """Prospectively withhold a finite noncash circulation interval.
+
+    Does not delete the original arrangement, execute a delivery, consume
+    stock, assert participant agreement, or alter the already lived past.
+    The existing boundary owner will retain each withheld due receipt.
+    """
+    from .types import digest
+    if type(spec) is not dict or set(spec)!={'policy','source_ref','at_world_clock','contract_ref','first_withheld','last_withheld'}:
+        raise ValueError('STOCK_INTERRUPTION_INVALID_SPEC')
+    contracts,_=institutional_supply_contracts(world)
+    cid=spec['contract_ref']
+    if type(cid) is not str or cid not in contracts:raise ValueError('STOCK_INTERRUPTION_INVALID_CONTRACT')
+    basis={'spec':copy(spec),'spec_digest':digest(spec),'contract_digest':digest(contracts[cid]),
+           'not_actor_consent_or_stock_shortfall_or_contract_rewrite':True,'grade':GRADE}
+    row={**basis,'id':stable_id('stock_circulation_interruption',basis)}
+    existing=world.get('stock_circulation_interruptions',[])
+    prior=[q for q in existing if q['spec']['source_ref']==spec['source_ref']]
+    if prior:
+        if prior!=[row]:raise ValueError('STOCK_INTERRUPTION_CONFLICTING_REPLAY')
+        return {'status':'ALREADY_POSTED','source':copy(row)}
+    if type(spec['at_world_clock']) is not int or spec['at_world_clock']!=world['clock']:
+        raise ValueError('STOCK_INTERRUPTION_NOT_CURRENT_CUT')
+    staged={**world,'stock_circulation_interruptions':copy(existing)+[row]}
+    institutional_supply_contracts(staged)
+    world['stock_circulation_interruptions']=staged['stock_circulation_interruptions']
+    return {'status':'POSTED_SOURCEFREE','source':copy(row)}
+
+
+def actual_stock_circulation_interruption(world,contract_ref,clock):
+    """Only a due and actually withheld delivery, not a future schedule."""
+    from .types import digest
+    try:
+        if type(clock) is not int or not 1<=clock<=world['clock']:return None
+        contracts,seen=institutional_supply_contracts(world)
+        c=contracts.get(contract_ref);row=seen.get((contract_ref,clock))
+        if c is None or row is None or not row.get('circulation_interruption_refs'):return None
+        sources=_stock_interruption_sources(world,contracts)
+        refs=_stock_interruption_refs(sources,c,clock)
+        return {'contract_ref':contract_ref,'clock':clock,'supplier_site':c['supplier_site'],
+                'recipient_site':c['buyer_site'],'settlement_ref':row['id'],'settlement_digest':digest(row),
+                'interruption_refs':refs,'withheld_units':row['circulation_withheld_units'],
+                'simultaneous_lifecycle_withholding':bool(row.get('lifecycle_transition_refs')),
+                'not_material_shortage_or_actor_refusal_or_personal_knowledge':True,'grade':GRADE}
+    except (KeyError,TypeError,ValueError,ArithmeticError,AttributeError):return None
 
 
 def stock_input_notice_ref(location):
