@@ -1010,7 +1010,8 @@ _NONCASH_SUPPLY_FIELDS={
     SUPPLY_POOL_RELEASE_POLICY:('pool_allotment_claim_units','pool_allotment_output_commodity','no_cash_or_supplier_owner','stock'),
     SUPPLY_POOL_TRANSFER_POLICY:('pool_transfer_claim_units','pool_transfer_output_commodity','no_cash_or_either_pool_owner','stock_production_input'),
 }
-_NONCASH_RECEIPT_FIELDS=frozenset(k for q in _NONCASH_SUPPLY_FIELDS.values() for k in q[:3])
+_POOL_TRANSFER_BALANCE_FIELDS=frozenset(('pool_transfer_recipient_opening_input','pool_transfer_recipient_closing_input'))
+_NONCASH_RECEIPT_FIELDS=frozenset(k for q in _NONCASH_SUPPLY_FIELDS.values() for k in q[:3])|_POOL_TRANSFER_BALANCE_FIELDS
 
 def _supply_destination_commodity(c):
     fields=_NONCASH_SUPPLY_FIELDS.get(c['policy'])
@@ -1100,6 +1101,12 @@ def institutional_supply_contracts(world, *, through=None):
         if c['policy'] in _NONCASH_SUPPLY_FIELDS:
             claim_field,commodity_field,qualifier,destination=_NONCASH_SUPPLY_FIELDS[c['policy']]
             other_fields=_NONCASH_RECEIPT_FIELDS-{claim_field,commodity_field,qualifier}
+            if c['policy']==SUPPLY_POOL_TRANSFER_POLICY:
+                other_fields=other_fields-_POOL_TRANSFER_BALANCE_FIELDS
+                present=_POOL_TRANSFER_BALANCE_FIELDS&row.keys()
+                if present and present!=_POOL_TRANSFER_BALANCE_FIELDS:
+                    raise ValueError('POOL_TRANSFER_PARTIAL_BALANCE')
+                for k in present:_quantity(row[k],'POOL_TRANSFER_RECIPIENT_BALANCE')
             delivered=_quantity(row.get('delivered_units'),'SUPPLY_HISTORY_DELIVERED')
             claim=_quantity(row.get(claim_field),'SUPPLY_NONCASH_CLAIM')
             opening=_quantity(row.get('supplier_opening_stock'),'SUPPLY_HISTORY_OPENING')
@@ -1143,6 +1150,25 @@ def institutional_supply_contracts(world, *, through=None):
     for t,rows in by_boundary.items():
         if len(rows)!=sum(_supply_due(c,t) for c in contracts):
             raise ValueError('SUPPLY_HISTORY_INCOMPLETE_BOUNDARY')
+        # New transfers retain the actual destination's input balance. An
+        # older explicit transfer without both fields conserves its delivery
+        # but cannot support a later composition claim. No partial or mixed
+        # balance receipts at one destination and boundary.
+        transfer_groups={}
+        for row in rows:
+            if by_id[row['contract_ref']]['policy']==SUPPLY_POOL_TRANSFER_POLICY:
+                transfer_groups.setdefault(row['buyer_site'],[]).append(row)
+        for loc,group in transfer_groups.items():
+            qualified=[q for q in group if _POOL_TRANSFER_BALANCE_FIELDS<=q.keys()]
+            if not qualified:continue
+            if len(qualified)!=len(group):raise ValueError('POOL_TRANSFER_MIXED_BALANCES')
+            opening=_quantity(group[0]['pool_transfer_recipient_opening_input'],'POOL_TRANSFER_OPENING_INPUT')
+            total=sum((_quantity(q['delivered_units'],'POOL_TRANSFER_INCOMING')
+                for q in rows if q['buyer_site']==loc and
+                _supply_destination_commodity(by_id[q['contract_ref']])=='stock_production_input'),Decimal(0))
+            if any(_quantity(q['pool_transfer_recipient_opening_input'],'POOL_TRANSFER_OPENING_INPUT')!=opening
+                    or _quantity(q['pool_transfer_recipient_closing_input'],'POOL_TRANSFER_CLOSING_INPUT')!=opening+total
+                    for q in group):raise ValueError('POOL_TRANSFER_BALANCE_NONCONSERVATION')
         buyer_groups={};seller_groups={}
         for row in rows:
             if row.get('lifecycle_transition_refs'):continue
@@ -1249,6 +1275,11 @@ def settle_institutional_supply(world):
     final_cash={k:_exact_material_delta(float(cash[k]),float(v),'SUPPLY_CASH_DELTA') for k,v in deltas_cash.items()}
     final_stock={k:_exact_material_delta(float(stock[k]),float(v),'SUPPLY_INVENTORY_DELTA') for k,v in deltas_stock.items()}
     for v in final_stock.values():_quantity(v,'SUPPLY_FINAL_INVENTORY')
+    for row in receipts:
+        if claims[row['contract_ref']]['contract']['policy']==SUPPLY_POOL_TRANSFER_POLICY:
+            key=(row['buyer_site'],'stock_production_input')
+            row.update(pool_transfer_recipient_opening_input=float(stock[key]),
+                       pool_transfer_recipient_closing_input=final_stock[key])
     for k,v in final_cash.items():world['accounts'][k]=v
     for (loc,commodity),v in final_stock.items():world['sites'][loc][commodity]=v
     world.setdefault('institutional_supply_history',[]).extend(receipts)
@@ -1902,6 +1933,9 @@ def actual_controllerless_pool_transfer(world,contract_ref,clock):
                 'clock':clock,'supplier_site':c['supplier_site'],'recipient_site':c['buyer_site'],
                 'delivered_input_units':row['delivered_units'],'paid':0.,
                 'not_title_wage_worker_consent_or_knowledge':True,'grade':GRADE}
+        if _POOL_TRANSFER_BALANCE_FIELDS<=row.keys():
+            result.update(recipient_opening_input=row['pool_transfer_recipient_opening_input'],
+                          recipient_closing_input=row['pool_transfer_recipient_closing_input'])
         g=_controllerless_group_at_boundary(world,c['supplier_site'],clock)
         if g is not None and g['closing_stock']==row['supplier_opening_stock']:
             used=_quantity(row['delivered_units'],'POOL_TRANSFER_DELIVERED')
@@ -1912,6 +1946,55 @@ def actual_controllerless_pool_transfer(world,contract_ref,clock):
         else:result['group_provenance']='UNKNOWN_NOT_EXACT_BOUNDARY'
         return result
     except (KeyError,TypeError,ValueError,ArithmeticError,AttributeError):return None
+
+
+def actual_interpool_reproduction(world,contract_ref,transfer_clock,production_end_clock):
+    """Conservative composition of an actual transfer and later conversion.
+
+    The receiving group must start at the delivery boundary with the
+    precisely retained post-delivery input balance. Unresolved intervening
+    changes, absent old balance witnesses, and zero production do not
+    qualify. This does not attribute particular material pieces or knowers.
+    """
+    from .types import digest
+    try:
+        if (type(transfer_clock) is not int or type(production_end_clock) is not int
+                or not 1<=transfer_clock<production_end_clock<=world['clock']):return None
+        transfer=actual_controllerless_pool_transfer(world,contract_ref,transfer_clock)
+        if transfer is None or 'recipient_closing_input' not in transfer:return None
+        loc=transfer['recipient_site']
+        g=_controllerless_group_at_boundary(world,loc,production_end_clock)
+        if g is None or g['start_clock']!=transfer_clock:return None
+        opening=_quantity(g['opening_input'],'INTERPOOL_GROUP_INPUT')
+        if opening!=_quantity(transfer['recipient_closing_input'],'INTERPOOL_DELIVERY_CLOSING'):return None
+        contracts,rows=institutional_supply_contracts(world)
+        if any(transfer_clock<t<production_end_clock and
+                c['buyer_site']==loc and _supply_destination_commodity(c)=='stock_production_input'
+                for (cid,t),q in rows.items() for c in (contracts[cid],)):return None
+        if any(q['site']==loc and q['id']!=g['id'] and
+                q['start_clock']<production_end_clock and q['end_clock']>transfer_clock
+                for q in world.get('controllerless_stock_history',[])):return None
+        delivered=_quantity(transfer['delivered_input_units'],'INTERPOOL_DELIVERED')
+        consumed=opening-_quantity(g['closing_input'],'INTERPOOL_REMAINING')
+        if not 0<consumed<=opening or delivered>opening:return None
+        minimum=max(Decimal(0),consumed-(opening-delivered))
+        maximum=min(consumed,delivered)
+        out={'transfer_contract_ref':contract_ref,'transfer_clock':transfer_clock,
+             'transfer_ref':transfer['settlement_ref'],'transfer_digest':digest(transfer),
+             'supplier_site':transfer['supplier_site'],'site':loc,'clock':production_end_clock,
+             'receiving_group_ref':g['id'],'receiving_group_digest':digest(g),
+             'receiving_mode':g['mode'],'receiving_input_consumed':float(consumed),
+             'minimum_transferred_input_consumed':float(minimum),'maximum_transferred_input_consumed':float(maximum),
+             'not_specific_lots_individual_credit_actor_knowledge_or_motive':True,'grade':GRADE}
+        if 'group_ref' in transfer:
+            lo=_quantity(transfer['minimum_group_output_transferred'],'INTERPOOL_SOURCE_MIN')
+            hi=_quantity(transfer['maximum_group_output_transferred'],'INTERPOOL_SOURCE_MAX')
+            out.update(source_group_ref=transfer['group_ref'],
+                       minimum_source_group_output_reconstituted=float(max(Decimal(0),minimum-(delivered-lo))),
+                       maximum_source_group_output_reconstituted=float(min(maximum,hi)))
+        else:out['source_group_provenance']='UNKNOWN_NOT_EXACT_BOUNDARY'
+        return {**out,'id':stable_id('actual_interpool_reproduction',out)}
+    except (KeyError,ValueError,TypeError,ArithmeticError,AttributeError):return None
 
 
 def actual_controllerless_input_grant(world,contract_ref,clock):
