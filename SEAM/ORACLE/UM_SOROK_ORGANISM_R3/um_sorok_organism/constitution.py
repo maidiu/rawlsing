@@ -330,10 +330,11 @@ def actor_access(actor,world):
     local=AccessibleEncounter(actor['id'],world['clock'],location,cues,sorted(set(env)),receipts,counted)
     env.extend(op for op in sorted(OC_OPS|OC_ACTS|{'INSPECT'})
                if preproject_occasion_alternatives(world,actor,local,op))
-    from .household_reproduction import own_cargo_household_refs,presently_received_household_delivery_refs
+    from .household_reproduction import own_cargo_household_refs,presently_received_household_delivery_refs,own_purchase_affordance
     cargo_refs=own_cargo_household_refs(world,actor,local)
     delivery_refs=presently_received_household_delivery_refs(world,actor,local)
     if cargo_refs:env.append('DELIVER_HOUSEHOLD_FOOD')
+    if own_purchase_affordance(world,actor,local):env.append('BUY_HOUSEHOLD_FOOD')
     return AccessibleEncounter(actor['id'],world['clock'],location,cues,sorted(set(env)),receipts,counted,
                                cargo_refs,delivery_refs)
 
@@ -949,6 +950,13 @@ def compose(constitution,access,limit=50):
             'action':'DELIVER_HOUSEHOLD_FOOD','score':.045,'basis':[],
             'opportunity':'OWN_LIVED_PURCHASE_CONTINUATION_NOT_ASSUMED_DUTY'})
         entry['basis'].append('PERSONALLY_QUALIFIED_OWN_CARGO_POSSIBILITY')
+    # A previously lived own purchase, not the current purse or stock,
+    # may enter the preproject field as a fallible recurrent attempt.
+    if (constitution.role=='adult' and 'BUY_HOUSEHOLD_FOOD' in access.affordances
+            and eligible(constitution.body,'BUY_HOUSEHOLD_FOOD')[0]):
+        entry=actions.setdefault('BUY_HOUSEHOLD_FOOD',{'action':'BUY_HOUSEHOLD_FOOD','score':.045,'basis':[],
+            'opportunity':'OWN_LIVED_MARKET_RECURRENCE_NOT_CURRENT_POWER'})
+        entry['basis'].append('PERSONALLY_QUALIFIED_OWN_PURCHASE_POSSIBILITY')
     # BG21: a particular received opportunity enters before inhibition.
     from .ordinary_occasions import OPERATIONS as OCCASION_OPERATIONS, ACTIVITIES as OCCASION_ACTIVITIES
     for action in sorted((OCCASION_OPERATIONS|OCCASION_ACTIVITIES|{'INSPECT'})&set(access.affordances)):

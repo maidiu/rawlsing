@@ -728,6 +728,10 @@ def _public_occasion_options(world,actor,access,operation,present):
                 'world_request':{'operation':operation,'addressed_party_ref':other,'material_object_ref':ref},
                 'anticipated_difference':None,'beneficiary_as_apprehended':None,'priority':None,
                 'not_actor_self_account':True,'not_world_outcome':True,'source_grade':GRADE})
+            if invested:
+                from .material_investments import play_material_exercise_choices
+                choices_for_play=play_material_exercise_choices(rows,out[-1])
+                if choices_for_play:out[-1]['material_exercise_choices']=choices_for_play
     return out[:24]
 
 

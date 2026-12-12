@@ -1239,14 +1239,21 @@ def _nondeclarative_record(owner,ref):
     return r if r and nondeclarative_representation_standing(a,r) else None
 
 
-def _lived_affect_basis(owner,receipt,kind,sign=None,comparison=None,parent=None,household_course=None):
+def _lived_affect_basis(owner,receipt,kind,sign=None,comparison=None,parent=None,household_course=None,motif_ref=None):
     a=_lived_owner(owner);p,e=receipt
     b={'formation_source':'LIVED_FORM_AFFECT','actor':a['id'],'current_event_ref':e['event_ref'],
        'current_experience_ref':e['experience_ref'],'clock':e['clock'],'location':e['location'],
        'path_digest':digest(p),'episode_digest':digest(e),'source_kind':kind,
        'current_cue_ref':sign,'private_comparison_ref':comparison,'object_affect_ref':parent,
        'not_conscious_reason_or_world_fact':True}
-    if kind in ('RECEIVED_SIGN','EXERCISED_PREPROJECT_RECOVERY','OWN_SELECTED_HOUSEHOLD_COURSE'):
+    if kind!='EXERCISED_LIVED_AFFECT_MOTIF' and motif_ref is not None:return None
+    if kind in ('RECEIVED_SIGN','EXERCISED_PREPROJECT_RECOVERY','OWN_SELECTED_HOUSEHOLD_COURSE','EXERCISED_LIVED_AFFECT_MOTIF'):
+        if kind=='EXERCISED_LIVED_AFFECT_MOTIF':
+            from .relational_metabolism import exercised_lived_affect_motif_sources
+            if not isinstance(motif_ref,str) or comparison is not None or parent is None:return None
+            rows=exercised_lived_affect_motif_sources(a,e['event_ref'],e['experience_ref'],motif_ref=motif_ref)
+            if len(rows)!=1 or rows[0]['source_forms'][0]!=parent or rows[0]['own_sign_ref']!=sign:return None
+            b['exercised_lived_affect_motif_source']=rows[0]
         if kind=='OWN_SELECTED_HOUSEHOLD_COURSE':
             from .household_reproduction import local_selected_cargo_course_standing
             if (comparison is not None or not isinstance(household_course,dict)
@@ -1386,7 +1393,8 @@ def lived_affect_standing(owner,form,seen=frozenset()):
     household=b.get('own_household_cargo_course')
     qualified=a.get('qualified_household_cargo_course_refs')
     if household is not None and qualified is not None and household.get('id') not in qualified:return False
-    fresh=_lived_affect_basis(a,receipt,b.get('source_kind'),b.get('current_cue_ref'),b.get('private_comparison_ref'),parent,household)
+    motif=(b.get('exercised_lived_affect_motif_source') or {}).get('motif_ref')
+    fresh=_lived_affect_basis(a,receipt,b.get('source_kind'),b.get('current_cue_ref'),b.get('private_comparison_ref'),parent,household,motif)
     return bool(fresh==b and rec.get('depth')==depth)
 
 
@@ -1415,6 +1423,14 @@ def possible_lived_affects(actor,experience,event_ref,selected=None,private_comp
             for parent in reversed(parents[-8:]):
                 append(_lived_affect_basis(actor,receipt,'OWN_SELECTED_HOUSEHOLD_COURSE',
                     sign=sign,parent=parent,household_course=course))
+    # The earlier motif was operative during a distinct actual activity.
+    # Offer a separate valuation, not a mandatory revision of that motif.
+    if experience.get('own_action')=='REST' and experience.get('status')=='PERFORMED':
+        from .relational_metabolism import exercised_lived_affect_motif_sources
+        for source in exercised_lived_affect_motif_sources(actor,event_ref,experience['ref']):
+            if source['source_forms'][0] in parents:
+                append(_lived_affect_basis(actor,receipt,'EXERCISED_LIVED_AFFECT_MOTIF',
+                    sign=source['own_sign_ref'],parent=source['source_forms'][0],motif_ref=source['motif_ref']))
     # The comparison is separately received private activity, not a new sign.
     if private_comparison and private_comparison.get('comparison_sources'):
         opts=[q['option'] for q in private_comparison['comparison_sources']]
@@ -1441,7 +1457,7 @@ def admit_lived_affect(actor,experience,event_ref,proposal,issued):
     if set(proposal)!={'kind','basis','affect_name','personal_sense','course_orientation'} or proposal['basis'] not in issued:
         raise ValueError('LIVED_AFFECT_UNISSUED_HISTORY')
     b=proposal['basis'];receipt=_lived_receipt(actor,event_ref,experience.get('ref'))
-    if not receipt or _lived_affect_basis(actor,receipt,b['source_kind'],b.get('current_cue_ref'),b.get('private_comparison_ref'),b.get('object_affect_ref'),b.get('own_household_cargo_course'))!=b:
+    if not receipt or _lived_affect_basis(actor,receipt,b['source_kind'],b.get('current_cue_ref'),b.get('private_comparison_ref'),b.get('object_affect_ref'),b.get('own_household_cargo_course'),(b.get('exercised_lived_affect_motif_source') or {}).get('motif_ref'))!=b:
         raise ValueError('LIVED_AFFECT_STALE_HISTORY')
     for k,limit in (('affect_name',80),('personal_sense',400)):
         v=proposal[k]

@@ -294,6 +294,8 @@ def _admit_in_place(actor,experience,event_ref,candidates,*,issued_relation_revi
         if 'received_event_memory_ref' in c and op!='MEMORY':raise InvalidDevelopment('RECEIVED_EVENT_MEMORY_UNQUALIFIED')
         if 'ordinary_course_end_basis' in c and op!='NOTICE_POSSIBLE_END':raise InvalidDevelopment('ORDINARY_COURSE_END_REQUIRES_TYPED_ADMISSION')
         if 'material_play_end_basis' in c and op!='NOTICE_POSSIBLE_END':raise InvalidDevelopment('MATERIAL_PLAY_END_REQUIRES_TYPED_ADMISSION')
+        if 'material_play_investment_basis' in c and op!='INVEST_MATERIAL_OBJECT':raise InvalidDevelopment('MATERIAL_PLAY_INVESTMENT_REQUIRES_TYPED_ADMISSION')
+        if 'material_play_reconstitution_basis' in c and op!='INVEST_MATERIAL_OBJECT':raise InvalidDevelopment('MATERIAL_PLAY_RECONSTITUTION_REQUIRES_TYPED_ADMISSION')
         if 'ordinary_course_takeup_basis' in c and op!='TAKE_UP_POSSIBLE_END':raise InvalidDevelopment('ORDINARY_COURSE_TAKEUP_REQUIRES_TYPED_ADMISSION')
         if 'private_product_ref' in c and op!='MEMORY':raise InvalidDevelopment('PRIVATE_PRODUCT_MEMORY_UNQUALIFIED')
         if op=='NO_CHANGE':report.append({'kind':op,'status':'VALID_NO_CHANGE'});continue

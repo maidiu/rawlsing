@@ -552,11 +552,14 @@ def lived_relational_instructions(task,packet,*,indexed=False):
     if not future and task!="development":return ""
     a="historically_possible_lived_affects";b="historically_possible_affective_motifs"
     briefs=[]
+    if future or packet.get("historically_possible_household_purchase_reorganizations"):
+        briefs.append("\nFor historically_possible_household_purchase_reorganizations optionally use full native ADD_FORM with the supplied formation_basis intact, including both retained-source flags. Construct a particular meaning of the earlier unfinished own purchase and later actual purchase elsewhere. Use a qualified received cue term and local scope, enables [], no tendencies or new undertaking. No inferred market cause, obligation, new capacity or compulsory change. Ordinary independent formation remains possible. ")
     if future or packet.get(a):
         briefs.append(a+': LIVED_FORM_AFFECT augment {affect_name,personal_sense,course_orientation:APPROACH|WITHHOLD|NO_DIRECT_TENDENCY}. '
             "A new valuation may arise through an actually received sign, qualified private comparison of earlier affect, relation, motif, or a single material investment, or an issued NONDECLARATIVE_REPRESENTATION of an earlier typed affect. "
             "An issued EXERCISED_PREPROJECT_RECOVERY basis may also occasion a new valuation through actual own restorative movement; preserve its entire recovery and relational history. Neither rest nor renewed care requires a new affect or certifies another person's motive. "
             "An exact issued OWN_SELECTED_HOUSEHOLD_COURSE basis joins this person's prior personally received purchase activity and later separately selected and performed delivery. The relation itself may become an ordinary, ambivalent, burdensome or welcome personal significance; no affect, duty, love, family motive, private finance, particular food-unit identity, or other person's knowledge follows from material success. Abstention is lawful. "
+            "An issued EXERCISED_LIVED_AFFECT_MOTIF basis concerns an earlier acquired relation actually operative during a separately selected, performed and personally received later REST. Its exact historical effect is not today's revision, a proved reason, or a grant of means. The new affect may be different or contradictory; neither changing the earlier motif nor forming another affect is required. "
             "Material investment valuation requires actual actor-limited private language and a distinct remembered source, and remains particular to the material object. Not a recollection of original conscious motive, new skill or an obligation to revise its object.")
     if future or packet.get(b):
         rows=packet.get(b,[])

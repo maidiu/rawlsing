@@ -56,6 +56,11 @@ class OwnCargoRecruitment(unittest.TestCase):
             r=ConstitutiveRuntime(str(db),semantic=svc)
             try:
                 w,people=household_world()
+                # H39's fixture closes home→workshop at clock 12. This
+                # continuing-life court intentionally holds that route open
+                # across both purchase courses; independent closure belongs
+                # to the separate H230 comparison, not an accidental fixture.
+                for edge in w['ordinary_route_network']['edges']:edge['last_clock']=1000
                 for a in people:
                     if a['id']=='mother':a['projects']=[]
                 r.ledger.initialize(w,people)
@@ -71,7 +76,7 @@ class OwnCargoRecruitment(unittest.TestCase):
                 self.assertFalse(recruited(projection()[1]))
                 for who,op,obj in [('father','WORK',None),('father','MOVE','home'),
                     ('father','CONTRIBUTE_HOUSEHOLD_CASH','household'),
-                    ('mother','MOVE','workshop'),('mother','BUY_HOUSEHOLD_FOOD','household')]:
+                    ('mother','BUY_HOUSEHOLD_FOOD','household')]:
                     self.assertEqual(step(who,op,obj)['status'],'PERFORMED')
                 self.assertFalse(recruited(projection()[1]))
                 self.assertEqual(step('mother','MOVE','home')['status'],'PERFORMED')

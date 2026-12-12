@@ -958,12 +958,12 @@ class ConstitutiveRuntime:
                     or selected_alternative.get('grounds_status')!='ACTOR_LOCAL_NAMED_RESIDENTIAL_COURSE'):
                 raise ValueError('RESIDENCE_EXACT_ACTOR_OPTION_REQUIRED')
             from .household_reproduction import (OPERATIONS as HOUSEHOLD_OPERATIONS,
-                                                 qualifies_own_cargo_selection)
+                                                 qualifies_own_cargo_selection,qualifies_own_purchase_selection)
             if action in HOUSEHOLD_OPERATIONS:
                 named=(option_id is not None and selected_alternative is not None
                        and selected_alternative.get('grounds_status')=='ACTOR_LOCAL_NAMED_HOUSEHOLD_COURSE')
-                if not named and not qualifies_own_cargo_selection(
-                        world,actor,e,action,selected_alternative,option_id,
+                gate=qualifies_own_purchase_selection if action=='BUY_HOUSEHOLD_FOOD' else qualifies_own_cargo_selection
+                if not named and not gate(world,actor,e,action,selected_alternative,option_id,
                         selected_refs,trial_choice,requesting_actor):
                     raise ValueError('HOUSEHOLD_EXACT_ACTOR_OPTION_REQUIRED')
             if action=='CARRY_CHILD' and (option_id is None or selected_alternative is None
@@ -1275,6 +1275,9 @@ class ConstitutiveRuntime:
                 # Preserve only its own actor-local basis, not a purse balance
                 # or a claim that the actor consciously recalled the purchase.
                 practical['selected_own_cargo_course_analytic_only']=copy(selected_alternative)
+            if (selected_alternative and selected_alternative.get('grounds_status')==
+                    'OWN_LIVED_HOUSEHOLD_MARKET_PURCHASE_RECURRENCE'):
+                practical['selected_own_purchase_recurrence_analytic_only']=copy(selected_alternative)
             if selected_alternative and selected_alternative.get('received_course_continuation'):
                 if proposed.get('practical_option_id')!=selected_alternative['option_id'] or selected_refs or trial_choice or requesting_actor:
                     raise ValueError('RECEIVED_COURSE_REQUIRES_EXACT_ELECTED_OPTION')
@@ -1292,10 +1295,17 @@ class ConstitutiveRuntime:
                        'defer_course_option_id','interactivity_relation_ref','speech_intent'))):
                 raise ValueError('MATERIAL_EXERCISE_REQUIRES_EXACT_UNADDRESSED_OPTION')
             if material_context:
-                b=freeze_open_material_exercise(actor,selected_alternative,e.location,world['clock'],
-                    selected_investment_ref=selected_material)
-                if explicit_material and not b:raise ValueError('UNISSUED_MATERIAL_EXERCISE_INVESTMENT')
-                if b:practical['selected_open_material_exercise_analytic_only']=b
+                if explicit_material and action in MATERIAL_PLAY_ACTIVITIES:
+                    from .material_investments import freeze_material_play_exercise
+                    b=freeze_material_play_exercise(actor,selected_alternative,e.location,world['clock'],
+                        selected_investment_ref=selected_material)
+                    if not b:raise ValueError('UNISSUED_MATERIAL_EXERCISE_INVESTMENT')
+                    practical['selected_material_play_exercise_analytic_only']=b
+                else:
+                    b=freeze_open_material_exercise(actor,selected_alternative,e.location,world['clock'],
+                        selected_investment_ref=selected_material)
+                    if explicit_material and not b:raise ValueError('UNISSUED_MATERIAL_EXERCISE_INVESTMENT')
+                    if b:practical['selected_open_material_exercise_analytic_only']=b
             if action in TITLE_OPERATIONS:
                 practical['selected_title_course']={k:copy(selected_alternative[k])
                     for k in ('option_id','binding_status','qualified_own_source_cue_ref','offered_price')
@@ -2045,6 +2055,18 @@ class ConstitutiveRuntime:
                 **({'selected_own_cargo_course_analytic_only':copy(
                     experience['own_practical_selection']['selected_own_cargo_course_analytic_only'])}
                    if (experience.get('own_practical_selection') or {}).get('selected_own_cargo_course_analytic_only') else {}),
+                **({'selected_material_play_exercise_analytic_only':copy(experience['own_practical_selection']['selected_material_play_exercise_analytic_only'])}
+                   if (experience.get('own_practical_selection') or {}).get('selected_material_play_exercise_analytic_only') else {}),
+                **({'selected_material_play_course_analytic_only':{
+                    'option_id':experience['own_practical_selection']['option_id'],
+                    'selection_status':experience['own_practical_selection']['status'],
+                    'occasion_terms':copy(experience['own_practical_selection']['selected_ordinary_occasion_course']['occasion_terms']),
+                    'world_request':copy(experience['own_practical_selection']['world_request'])}}
+                   if (experience.get('own_practical_selection') or {}).get('selected_ordinary_occasion_course',{}).get('grounds_status')=='ACTOR_LOCAL_PREPROJECT_ORDINARY_OCCASION'
+                   and own in ('TURN_OBJECT','MARK_OBJECT','ERASE_OBJECT_MARK') else {}),
+                **({'selected_own_purchase_recurrence_analytic_only':copy(
+                    experience['own_practical_selection']['selected_own_purchase_recurrence_analytic_only'])}
+                   if (experience.get('own_practical_selection') or {}).get('selected_own_purchase_recurrence_analytic_only') else {}),
                 'event':objective_ref,'experience_ref':experience['ref'],
                 'own_action':own,'purpose_status':own_selection['status'],
                 'selected_project_ref':own_selection.get('project_id'),
@@ -2314,6 +2336,8 @@ class ConstitutiveRuntime:
             material_reconstitutions=[b for b in possible_material_cultural_reconstitutions(actors[aid],experience,objective_ref)
                                      if world_material_cultural_reconstitution_standing(world,actors[aid],b)]
             method_view=statement_method_world_view(world,actors[aid])
+            from .household_reproduction import possible_household_purchase_reorganization_formations
+            household_reorganizations=possible_household_purchase_reorganization_formations(world,actors[aid],experience,objective_ref)
             proposal=self.semantic.proposal('development',{'actor':{'id':aid,'role':actors[aid]['role'],
                 'body':copy(actors[aid]['body']),'location':actors[aid]['location']},
                 'clock':world['clock'],'experience':experience,
@@ -2321,6 +2345,8 @@ class ConstitutiveRuntime:
                 **({'historically_possible_reconstitutive_relation_revisions':copy(relation_revisions)} if relation_revisions else {}),
                 'actor_forms':copy(actors[aid]['forms']),
                 'historically_possible_lived_affects':copy(lived_affects),
+                **({'historically_possible_household_purchase_reorganizations':household_reorganizations}
+                   if household_reorganizations else {}),
                 **({'historically_possible_material_cultural_reconstitutions':copy(material_reconstitutions)} if material_reconstitutions else {}),
                 **({'historically_possible_vocal_livelihood_sources':copy(vocal_livelihood)} if vocal_livelihood else {}),
                 **({'historically_possible_vocal_reproduction_sources':copy(vocal_reproduction)} if vocal_reproduction else {}),

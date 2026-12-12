@@ -118,6 +118,10 @@ def possible_object_investments(actor,experience):
             'actual_first_person_operations':[
                 x.get('personally_attempted_operation') for x in episodes[-12:]],
             'own_received_material_variation_course':_material_variation_course(actor,obj),
+            'historically_possible_play_trial_investments':material_play_investment_bases(actor,obj,
+                episodes[-1]['event_ref'],experience.get('ref'))[-12:],
+            'historically_possible_play_reconstitutions':possible_material_play_reconstitutions(actor,obj,
+                episodes[-1]['event_ref'],experience.get('ref')),
             'candidate_meanings':['SUSTAIN','WITHHOLD','UNRESOLVED',
                                   'NO_DURABLE_ACQUISITION'],
             'recipient_not_required_to_love_own_work':True,
@@ -231,6 +235,210 @@ def material_play_end_standing(owner,end):
     pair=(a.get('encounter_ref'),z.get('encounter_ref'))
     if not all(type(x) is str and x for x in pair) or pair[0]==pair[1]:return False
     return b in _material_play_end_bases(owner,obj,b['origin_event'],b['origin_experience_ref'],limit=None,pair=pair)
+
+
+def _performed_material_course(owner,variation,op,*,trial=None):
+    """Join actual personal operation, received variation and frozen selection."""
+    aid=owner['id'] if isinstance(owner,dict) else owner.actor
+    def rows(key):return owner.get(key,[]) if isinstance(owner,dict) else getattr(owner,key,[])
+    ev=variation['event_ref'];ex=variation['experience_ref']
+    matches=[q for q in rows('object_encounters') if q.get('id')==variation['encounter_ref']]
+    if len(matches)!=1:return None
+    enc=matches[0];cue=enc['perceived_cue_ref']
+    if (variation.get('own_attempt_as_felt')!=op
+            or variation['received_material_variation'].get('source_actor_as_received')!=aid
+            or enc.get('source_kind')!='performed_'+op.lower()):return None
+    paths=[p for p in rows('evidence_paths') if p.get('event')==ev and p.get('experience_ref')==ex]
+    ps=[q for q in rows('participation_history') if q.get('id')==stable_id('participation',{
+        'actor':aid,'event':ev,'experience':ex,'operation':op})
+        and q.get('actor')==aid and q.get('event_ref')==ev and q.get('experience_ref')==ex
+        and q.get('own_attempted_operation')==op and q.get('own_status')=='PERFORMED'
+        and cue in q.get('received_cue_refs',[])]
+    es=[q for q in rows('lived_genesis_episodes') if q.get('id')==stable_id('personally_lived_genesis_episode',{
+        'actor':aid,'event':ev,'experience':ex})
+        and q.get('actor')==aid and q.get('event_ref')==ev and q.get('experience_ref')==ex
+        and q.get('actor_felt_attempt')==op and q.get('unfinished_own_activity') is False
+        and cue in q.get('received_sign_refs',[])]
+    if len(paths)!=1 or len(ps)!=1 or len(es)!=1:return None
+    path=paths[0];part=ps[0];episode=es[0];clock=episode.get('clock')
+    if (type(clock) is not int or part.get('experienced_clock')!=clock
+            or path.get('own_action')!=op or path.get('selected_project_refs')!=[]
+            or episode.get('selected_project_refs')!=[]):return None
+    option=path.get('practical_option_ref')
+    if (type(option) is not str or episode.get('selected_practical_option_ref')!=option):return None
+    prior=path.get('provisional_end_trial_ref_analytic_only')
+    if trial is not None:
+        if (prior!=trial.get('original_situated_trial_ref') or not prior
+                or episode.get('selected_possible_end_trial_ref')!=prior
+                or option!=trial.get('selected_occasion_option_ref')
+                or cue not in trial.get('received_sign_refs',[])):return None
+        terms=trial.get('selected_occasion_terms')
+        request=trial.get('selected_occasion_world_request')
+    else:
+        if prior is not None or episode.get('selected_possible_end_trial_ref') is not None:return None
+        selected=path.get('selected_material_play_course_analytic_only')
+        if (type(selected) is not dict or selected.get('option_id')!=option
+                or selected.get('selection_status')!='ACTOR_POLICY_PRACTICAL_ATTEMPT'):return None
+        terms=selected.get('occasion_terms');request=selected.get('world_request')
+    if (type(terms) is not dict or terms.get('activity')!=op
+            or terms.get('activity_object_ref')!=enc.get('material_object_ref')
+            or type(request) is not dict or request.get('operation')!=op
+            or request.get('addressed_party_ref') is not None
+            or type(request.get('material_object_ref')) is not str):return None
+    return {'encounter':copy(variation),'cue_ref':cue,'clock':clock,'option_ref':option,
+        'occasion_terms':copy(terms),'world_request':copy(request),
+        'participation_ref':part['id'],'participation_digest':digest(part),
+        'episode_ref':episode['id'],'episode_digest':digest(episode)}
+
+
+def material_play_investment_bases(owner,obj,event_ref,experience_ref,*,limit=12):
+    """A real trial and a distinct later independent play can become value.
+
+    Earlier origin standing, actual attempted/received material act, and
+    present own selection are all necessary. None mandates a new attitude.
+    """
+    from .ordinary_occasions import MATERIAL_PLAY_ACTIVITIES
+    aid=owner['id'] if isinstance(owner,dict) else owner.actor
+    def rows(key):return owner.get(key,[]) if isinstance(owner,dict) else getattr(owner,key,[])
+    current=[q for q in _material_variation_course(owner,obj,limit=limit)
+             if q['event_ref']==event_ref and q['experience_ref']==experience_ref]
+    # Prior exact trials are never lost merely because later history grows.
+    all_rows=_material_variation_course(owner,obj,limit=None)
+    out=[]
+    for q in current:
+        op=q.get('own_attempt_as_felt')
+        if type(op) is not str or op not in MATERIAL_PLAY_ACTIVITIES:continue
+        later=_performed_material_course(owner,q,op)
+        if not later:continue
+        for end in rows('possible_ends'):
+            if (end.get('origin_material_object_ref')!=obj or not material_play_end_standing(owner,end)
+                    or op not in end.get('possible_means',[])):continue
+            for trial in end.get('trial_history',[]):
+                ev=trial.get('event_ref');ex=trial.get('experience_ref');tid=trial.get('original_situated_trial_ref')
+                if (trial.get('actor_experienced_status')!='PERFORMED' or ev in (event_ref,end['origin_event'])
+                        or trial.get('operation')!=op or trial.get('source_material_object_ref')!=obj
+                        or trial.get('eliciting_possible_end_ref')!=end.get('id')
+                        or trial.get('original_end_origin_event')!=end['origin_event']
+                        or type(tid) is not str or trial.get('id')!=stable_id('lived_end_trial',{
+                            'actor':aid,'possible_end':end['id'],'event':ev,'option':tid})):continue
+                for prior in all_rows:
+                    if prior['event_ref']!=ev or prior['experience_ref']!=ex:continue
+                    earlier=_performed_material_course(owner,prior,op,trial=trial)
+                    if (not earlier or earlier['clock']>=later['clock']
+                            or earlier['world_request']['material_object_ref']==later['world_request']['material_object_ref']
+                            or prior['received_material_variation']['act_ref']==q['received_material_variation']['act_ref']):continue
+                    basis={'actor':aid,'material_object_ref':obj,'origin_event':event_ref,
+                        'origin_experience_ref':experience_ref,'possible_end_ref':end['id'],
+                        'end_origin_basis_ref':end['material_play_end_basis']['id'],
+                        'trial_ref':trial['id'],'trial_digest':digest(trial),'prior_trial_course':earlier,
+                        'later_independent_course':later,'not_motive_fulfillment_or_world_permission':True}
+                    out.append({'id':stable_id('material_play_investment_basis',basis),**basis})
+    return out
+
+
+def play_material_exercise_choices(rows,alternative):
+    """Particular elected investment, not an explanation of why play occurs."""
+    from .ordinary_occasions import MATERIAL_PLAY_ACTIVITIES
+    terms=alternative.get('occasion_terms') or {};req=alternative.get('world_request') or {}
+    op=alternative.get('operation');obj=terms.get('activity_object_ref')
+    if (type(op) is not str or op not in MATERIAL_PLAY_ACTIVITIES
+            or alternative.get('grounds_status')!='ACTOR_LOCAL_PREPROJECT_ORDINARY_OCCASION'
+            or alternative.get('occasion_basis')!='OWN_INSPECTED_PUBLIC_TERMS'
+            or alternative.get('project_id') is not None or req.get('addressed_party_ref') is not None
+            or req.get('operation')!=op or type(req.get('material_object_ref')) is not str
+            or terms.get('activity')!=op or type(obj) is not str):return []
+    return [{'investment_ref':q['id'],'investment_digest':digest(q),'orientation':q['orientation'],
+             'not_resolution_of_other_investments':True}
+            for q in rows if q.get('actor')==alternative.get('actor')
+            and q.get('material_object_ref')==obj and q.get('status')=='ACTIVE'
+            and ('material_play_investment_basis' in q or 'material_play_reconstitution_basis' in q)]
+
+
+def freeze_material_play_exercise(actor,alternative,location,clock,*,selected_investment_ref):
+    if (type(selected_investment_ref) is not str or not selected_investment_ref
+            or alternative.get('actor')!=actor['id'] or alternative.get('as_of_clock')!=clock):return None
+    rows=[q for q in actor.get('material_investments',[]) if q.get('id')==selected_investment_ref]
+    if len(rows)!=1:return None
+    row=rows[0];choices=play_material_exercise_choices(rows,alternative)
+    if (len(choices)!=1 or choices[0] not in alternative.get('material_exercise_choices',[])
+            or row['id'] not in alternative.get('source_investment_refs',[])
+            or not material_investment_standing(actor,row)):return None
+    b={'actor':actor['id'],'material_object_ref':row['material_object_ref'],
+        'location':location,'as_of_clock':clock,'option_ref':alternative['option_id'],
+        'operation':alternative['operation'],'investment_ref':row['id'],'investment_digest':digest(row),
+        'orientation':row['orientation'],'world_request':copy(alternative['world_request']),
+        'occasion_terms':copy(alternative['occasion_terms']),
+        'not_a_causal_self_explanation':True}
+    return {'id':stable_id('selected_material_play_exercise',b),**b}
+
+
+def _material_play_reconstitution_pairs(owner,obj,event_ref,experience_ref,*,limit=12,expected=None):
+    """Exact local source pairs; parent standing is a separate iterative read.
+
+    Only a genuinely selected and performed exercise can support this route.
+    Later receipt of another's materially different act need not be own action.
+    The child investment coexists with its parent, even if they conflict.
+    """
+    aid=owner['id'] if isinstance(owner,dict) else owner.actor
+    def rows(k):return owner.get(k,[]) if isinstance(owner,dict) else getattr(owner,k,[])
+    from .ordinary_occasions import MATERIAL_PLAY_ACTIVITIES
+    course=_material_variation_course(owner,obj,limit=None)
+    ids=[q['encounter_ref'] for q in course]
+    if len(ids)!=len(set(ids)):return []
+    positions={ref:i for i,ref in enumerate(ids)}
+    current=[q for q in (course[-limit:] if limit is not None else course)
+             if q['event_ref']==event_ref and q['experience_ref']==experience_ref]
+    encounters={q['id']:q for q in rows('object_encounters') if q.get('id') in positions}
+    if sum(q.get('id') in positions for q in rows('object_encounters'))!=len(encounters):return []
+    out=[]
+    for path in rows('evidence_paths'):
+        selected=path.get('selected_material_play_exercise_analytic_only')
+        if type(selected) is not dict or (expected is not None and selected!=expected.get('selected_exercise')):continue
+        if (selected.get('id')!=stable_id('selected_material_play_exercise',{k:v for k,v in selected.items() if k!='id'})
+                or selected.get('actor')!=aid or selected.get('material_object_ref')!=obj
+                or selected.get('not_a_causal_self_explanation') is not True
+                or type(selected.get('as_of_clock')) is not int):continue
+        op=selected.get('operation')
+        if type(op) is not str or op not in MATERIAL_PLAY_ACTIVITIES:continue
+        parents=[q for q in rows('material_investments') if q.get('id')==selected.get('investment_ref')]
+        if len(parents)!=1:continue
+        parent=parents[0]
+        if (parent.get('actor')!=aid or parent.get('material_object_ref')!=obj or parent.get('status')!='ACTIVE'
+                or parent.get('orientation')!=selected.get('orientation') or digest(parent)!=selected.get('investment_digest')
+                or not any(k in parent for k in ('material_play_investment_basis','material_play_reconstitution_basis'))):continue
+        for prior in course:
+            if prior['event_ref']!=path.get('event') or prior['experience_ref']!=path.get('experience_ref'):continue
+            exercise=_performed_material_course(owner,prior,op)
+            if (not exercise or exercise['option_ref']!=selected.get('option_ref')
+                    or exercise['clock']!=selected['as_of_clock']+1
+                    or exercise['world_request']!=selected.get('world_request')
+                    or exercise['occasion_terms']!=selected.get('occasion_terms')
+                    or parent.get('origin_event')==prior['event_ref']):continue
+            episodes=[q for q in rows('lived_genesis_episodes') if q.get('id')==exercise['episode_ref']]
+            if len(episodes)!=1 or episodes[0].get('location')!=selected.get('location'):continue
+            parent_positions=[positions[q] for q in parent.get('source_personal_encounter_refs',[]) if q in positions]
+            if not parent_positions or max(parent_positions)>=positions[prior['encounter_ref']]:continue
+            for later in current:
+                v=later['received_material_variation'];prev=prior['received_material_variation']
+                other=v.get('source_actor_as_received');enc=encounters[later['encounter_ref']]
+                if (positions[later['encounter_ref']]<=positions[prior['encounter_ref']]
+                        or later['event_ref']==prior['event_ref'] or type(other) is not str or not other or other==aid
+                        or enc.get('source_kind') not in {'performed_'+x.lower() for x in MATERIAL_PLAY_ACTIVITIES}
+                        or v['act_ref']==prev['act_ref'] or v['surface']==prev['surface']):continue
+                b={'actor':aid,'material_object_ref':obj,'origin_event':event_ref,
+                    'origin_experience_ref':experience_ref,'prior_investment_ref':parent['id'],
+                    'prior_investment_digest':digest(parent),'selected_exercise':copy(selected),
+                    'actual_exercise':exercise,'later_other_encounter':copy(later),
+                    'other_as_received':other,'not_inferred_cause_or_necessary_revaluation':True}
+                basis={'id':stable_id('material_play_reconstitution_basis',b),**b}
+                if expected is None or basis==expected:out.append((basis,parent))
+    return out
+
+
+def possible_material_play_reconstitutions(owner,obj,event_ref,experience_ref):
+    read=_material_standing_reader(owner)
+    return [b for b,parent in _material_play_reconstitution_pairs(owner,obj,event_ref,experience_ref)
+            if read(parent)][-12:]
 
 
 def _revisable_material_basis(record):
@@ -392,6 +600,22 @@ def admit_material_investment(actor,experience,event_ref,candidate):
             raise ValueError('OBJECT_VARIATION_MIXED_BASIS')
         variation_basis=_qualified_variation(actor,obj,candidate['material_variation_basis'],event_ref,experience.get('ref'))
         if variation_basis is None:raise ValueError('OBJECT_VARIATION_NOT_ACTUALLY_RECEIVED')
+    play_basis=None
+    if 'material_play_investment_basis' in candidate:
+        if any(k in candidate for k in ('material_variation_basis','material_revision_basis_ref',
+                'open_material_basis_ref','reciprocal_material_basis_ref','personal_meaning')):
+            raise ValueError('MATERIAL_PLAY_INVESTMENT_MIXED_BASIS')
+        play_basis=candidate['material_play_investment_basis']
+        if type(play_basis) is not dict or play_basis not in material_play_investment_bases(actor,obj,event_ref,experience.get('ref'))[-12:]:
+            raise ValueError('MATERIAL_PLAY_INVESTMENT_NOT_QUALIFIED')
+    play_revision=None
+    if 'material_play_reconstitution_basis' in candidate:
+        if any(k in candidate for k in ('material_play_investment_basis','material_variation_basis',
+                'material_revision_basis_ref','open_material_basis_ref','reciprocal_material_basis_ref','personal_meaning')):
+            raise ValueError('MATERIAL_PLAY_RECONSTITUTION_MIXED_BASIS')
+        play_revision=candidate['material_play_reconstitution_basis']
+        if type(play_revision) is not dict or play_revision not in possible_material_play_reconstitutions(actor,obj,event_ref,experience.get('ref')):
+            raise ValueError('MATERIAL_PLAY_RECONSTITUTION_NOT_QUALIFIED')
     reciprocal=None;open_basis=None;revision=None
     if 'material_revision_basis_ref' in candidate:
         revision=qualify_open_material_revision(actor,experience,event_ref,candidate)
@@ -411,6 +635,8 @@ def admit_material_investment(actor,experience,event_ref,candidate):
         'experience_ref':experience.get('ref'),
         'source_personal_encounter_refs':[x['id'] for x in prior],
         **({'material_variation_basis':variation_basis} if variation_basis is not None else {}),
+        **({'material_play_investment_basis':copy(play_basis)} if play_basis is not None else {}),
+        **({'material_play_reconstitution_basis':copy(play_revision)} if play_revision is not None else {}),
         'self_understanding':'NOT_IMPUTED_BY_ANALYST',
         'actual_object_ownership':'WORLD_FACT_NOT_MODIFIED',
         'other_actor_investment':'UNKNOWN_AND_INDEPENDENT',
@@ -460,6 +686,17 @@ def _local_material_investment_standing(owner, record):
                 or q['id']!=stable_id('object_experience',{'actor':aid,'event':ev,'cue':sign,'object':obj})
                 or not any(c.get('ref')==sign and c.get('kind')==q.get('source_kind')
                            for c in paths[0].get('lived_affect_signs_analytic_only',[]))):return False
+    if 'material_play_reconstitution_basis' in record:
+        b=record['material_play_reconstitution_basis']
+        if (type(b) is not dict or any(k in record for k in ('material_play_investment_basis','material_variation_basis',
+                'material_revision_basis','open_material_basis','reciprocal_material_basis','personal_meaning'))
+                or b.get('origin_event')!=ev or b.get('origin_experience_ref')!=ex
+                or b.get('material_object_ref')!=obj):return False
+    if 'material_play_investment_basis' in record:
+        b=record['material_play_investment_basis']
+        if (type(b) is not dict or any(k in record for k in ('material_variation_basis','material_revision_basis',
+                'open_material_basis','reciprocal_material_basis','personal_meaning'))
+                or b not in material_play_investment_bases(owner,obj,ev,ex,limit=None)):return False
     if 'material_variation_basis' in record:
         b=record['material_variation_basis']
         if (any(k in record for k in ('material_revision_basis','open_material_basis','reciprocal_material_basis','personal_meaning'))
@@ -511,11 +748,16 @@ def _material_standing_reader(owner):
                 valid=memo[key];break
             seen.add(ref);chain.append(key)
             if not _local_material_investment_standing(owner,current):break
-            basis=current.get('material_revision_basis')
-            if basis is None:
-                valid=True;break
-            pairs=_open_material_revision_pairs(owner,current['origin_event'],current['experience_ref'],
-                investment_ref=basis['prior_investment_ref'],expected_basis=basis)
+            basis=current.get('material_play_reconstitution_basis')
+            if basis is not None:
+                pairs=_material_play_reconstitution_pairs(owner,current['material_object_ref'],
+                    current['origin_event'],current['experience_ref'],limit=None,expected=basis)
+            else:
+                basis=current.get('material_revision_basis')
+                if basis is None:
+                    valid=True;break
+                pairs=_open_material_revision_pairs(owner,current['origin_event'],current['experience_ref'],
+                    investment_ref=basis['prior_investment_ref'],expected_basis=basis)
             if len(pairs)!=1:break
             current=pairs[0][1]
         if use_memo:
