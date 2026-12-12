@@ -2009,6 +2009,8 @@ class ConstitutiveRuntime:
                     if actors[aid]['forms'].get(fid,{}).get('adult_historical_basis')]}
                    if personally_done and own_selection['status']=='ACTOR_POLICY_SELECTED_PROJECT_COURSE'
                    and any(f.get('adult_historical_basis') for f in actors[aid]['forms'].values()) else {}),
+                **({'material_cultural_relation_exercise':copy(experience['own_practical_selection']['interactivity_relation_analytic_only'])}
+                   if ((experience.get('own_practical_selection') or {}).get('interactivity_relation_analytic_only') or {}).get('course_relation_kind')=='MATERIAL_CULTURAL_USE_TIME' else {}),
                 **({'interactivity_deferral':copy(experience['own_practical_selection']['interactivity_deferral'])}
                    if (experience.get('own_practical_selection') or {}).get('interactivity_deferral') else {}),
                 **({'undertaking_attention':copy(attention_receipt)} if attention_receipt else {}),
@@ -2217,6 +2219,10 @@ class ConstitutiveRuntime:
                 if personally_done and actor_attempt is not None else None)
             from .historical_formation import possible_reconstitutive_relation_revisions
             relation_revisions=possible_reconstitutive_relation_revisions(actors[aid],experience,objective_ref,selected,private_rehearsal)
+            from .historical_vocal_livelihood import world_material_cultural_revision_standing
+            relation_revisions=[r for r in relation_revisions if any(
+                link.get('id')==r['basis']['relation_ref'] and world_material_cultural_revision_standing(world,actors[aid],link,r['basis'])
+                for link in actors[aid].get('links',[]))]
             from .expectation_afterlife import possible_lived_affects
             # Preserve the actual pre-action solicitation even when the selected focal sign
             # expires during the objective turn; the experience still needs its own receipt.
@@ -2229,11 +2235,16 @@ class ConstitutiveRuntime:
             from .ordinary_course_formation import possible_ordinary_course_end_bases,possible_ordinary_course_takeups
             course_end_bases=possible_ordinary_course_end_bases(world,actors[aid],experience,objective_ref)
             course_takeups=possible_ordinary_course_takeups(world,actors[aid],experience,objective_ref)
-            from .historical_vocal_livelihood import possible_vocal_livelihood_sources,world_vocal_livelihood_standing,require_vocal_livelihood_ancestry,possible_vocal_reproduction_sources,world_vocal_reproduction_standing
+            from .historical_vocal_livelihood import possible_vocal_livelihood_sources,world_vocal_livelihood_standing,require_vocal_livelihood_ancestry,possible_vocal_reproduction_sources,world_vocal_reproduction_standing,MATERIAL_CULTURAL_INTERACTIVITY,world_material_cultural_interactivity_standing,possible_material_cultural_reconstitutions,world_material_cultural_reconstitution_standing
             vocal_livelihood=[b for b in possible_vocal_livelihood_sources(actors[aid],experience,objective_ref)
                               if world_vocal_livelihood_standing(world,actors[aid],b)]
             vocal_reproduction=[b for b in possible_vocal_reproduction_sources(actors[aid],experience,objective_ref)
                                 if world_vocal_reproduction_standing(world,actors[aid],b)]
+            interactivity_relations=[b for b in possible_interactivity_relations(actors[aid],experience,objective_ref)
+                                    if b.get('course_relation_kind')!=MATERIAL_CULTURAL_INTERACTIVITY or world_material_cultural_interactivity_standing(world,actors[aid],b)]
+            material_cultural_interactivity=[b for b in interactivity_relations if b.get('course_relation_kind')==MATERIAL_CULTURAL_INTERACTIVITY]
+            material_reconstitutions=[b for b in possible_material_cultural_reconstitutions(actors[aid],experience,objective_ref)
+                                     if world_material_cultural_reconstitution_standing(world,actors[aid],b)]
             proposal=self.semantic.proposal('development',{'actor':{'id':aid,'role':actors[aid]['role'],
                 'body':copy(actors[aid]['body']),'location':actors[aid]['location']},
                 'clock':world['clock'],'experience':experience,
@@ -2241,6 +2252,7 @@ class ConstitutiveRuntime:
                 **({'historically_possible_reconstitutive_relation_revisions':copy(relation_revisions)} if relation_revisions else {}),
                 'actor_forms':copy(actors[aid]['forms']),
                 'historically_possible_lived_affects':copy(lived_affects),
+                **({'historically_possible_material_cultural_reconstitutions':copy(material_reconstitutions)} if material_reconstitutions else {}),
                 **({'historically_possible_vocal_livelihood_sources':copy(vocal_livelihood)} if vocal_livelihood else {}),
                 **({'historically_possible_vocal_reproduction_sources':copy(vocal_reproduction)} if vocal_reproduction else {}),
                 **({'historically_possible_ordinary_course_ends':copy(course_end_bases)} if course_end_bases else {}),
@@ -2383,8 +2395,7 @@ class ConstitutiveRuntime:
                     delayed_expectation_appraisals),
                 'historically_possible_expressive_practices':copy(
                     possible_expressive_practices(actors[aid],experience,objective_ref)),
-                'historically_possible_interactivity_relations':copy(
-                    possible_interactivity_relations(actors[aid],experience,objective_ref)),
+                'historically_possible_interactivity_relations':copy(interactivity_relations),
                 'historically_possible_activity_affects':copy(
                     possible_activity_affects(actors[aid],experience,objective_ref)),
                 **({'historically_possible_self_expression_affects':copy(self_affects)}
@@ -2470,7 +2481,7 @@ class ConstitutiveRuntime:
                     })
             developmental[aid]=admit(actors[aid],experience,objective_ref,
                                     developmental_candidates,
-                                    issued_trial=issued_trial,issued_relation_revisions=relation_revisions,issued_lived_affects=lived_affects,issued_affective_motifs=affective_motifs,issued_aggregate_practice_sources=aggregate_sources,issued_ordinary_course_end_bases=course_end_bases,issued_ordinary_course_takeups=course_takeups,issued_co_regulation=care_genesis,issued_plural_care=plural_care_genesis,issued_reopened_care=renewed_relational_possibility,issued_co_regulation_revision=care_revision,issued_exercised_coregulation_sources=coregulation_sources,issued_vocal_livelihood_sources=vocal_livelihood,issued_vocal_reproduction_sources=vocal_reproduction)
+                                    issued_trial=issued_trial,issued_relation_revisions=relation_revisions,issued_lived_affects=lived_affects,issued_affective_motifs=affective_motifs,issued_aggregate_practice_sources=aggregate_sources,issued_ordinary_course_end_bases=course_end_bases,issued_ordinary_course_takeups=course_takeups,issued_co_regulation=care_genesis,issued_plural_care=plural_care_genesis,issued_reopened_care=renewed_relational_possibility,issued_co_regulation_revision=care_revision,issued_exercised_coregulation_sources=coregulation_sources,issued_vocal_livelihood_sources=vocal_livelihood,issued_vocal_reproduction_sources=vocal_reproduction,issued_material_cultural_interactivity=material_cultural_interactivity,issued_material_cultural_reconstitutions=material_reconstitutions)
             for report in developmental[aid]:
                 if report.get('kind')=='ACQUIRE_RECURRENT_ROUTINE':
                     report['source_ref']=register_admitted_routine(world,actors[aid],report,objective_ref)

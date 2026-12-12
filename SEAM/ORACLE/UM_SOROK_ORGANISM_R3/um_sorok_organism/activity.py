@@ -906,20 +906,29 @@ def possible_interactivity_relations(actor,experience,event_ref):
     prior=(_addressed_interactivity_history(actor,choice,event_ref,experience)
            if choice.get('course_relation_kind')=='ADDRESSED_REPRODUCTIVE_USE_TIME'
            else _interactivity_history(actor,selected,deferred,event_ref))
-    if not prior:return []
+    material=None
+    if not prior:
+        from .historical_vocal_livelihood import material_cultural_interactivity_basis
+        material=material_cultural_interactivity_basis(actor,choice,event_ref,experience['ref'])
+        if not material:return []
     p=next(p for p in actor['projects'] if p['id']==selected)
     if any(x['basis']['deferred_project']==deferred and x['basis']['location']==choice['location']
            for x in p.get('interactivity_relations',[])):return []
+    if material:return [material]
     return [{**copy(choice),**prior,'actor':actor['id'],'origin_event':event_ref,
              'experience_ref':experience['ref'],'received_own_sign_ref':cues[0]['id'],'grade':GRADE}]
 
-def admit_interactivity_relation(actor,experience,event_ref,candidate):
+def admit_interactivity_relation(actor,experience,event_ref,candidate,issued_material_cultural_interactivity=()):
     if (set(candidate)!={'kind','basis','personal_sense'}
             or candidate['basis'] not in possible_interactivity_relations(actor,experience,event_ref)
             or type(candidate['personal_sense']) is not str
             or not 1<=len(candidate['personal_sense'].strip())<=400):
         raise ValueError('INTERACTIVITY_RELATION_UNQUALIFIED_HISTORY')
-    b=candidate['basis'];ident=stable_id('interactivity_relation',b)
+    b=candidate['basis']
+    from .historical_vocal_livelihood import MATERIAL_CULTURAL_INTERACTIVITY
+    if b.get('course_relation_kind')==MATERIAL_CULTURAL_INTERACTIVITY and b not in issued_material_cultural_interactivity:
+        raise ValueError('UNISSUED_WORLD_BACKED_MATERIAL_CULTURAL_INTERACTIVITY')
+    ident=stable_id('interactivity_relation',b)
     p=next(p for p in actor['projects'] if p['id']==b['selected_project'])
     p.setdefault('interactivity_relations',[]).append({'id':ident,'basis':copy(b),
         'personal_sense':candidate['personal_sense'],'status':'ACTIVE',
@@ -937,6 +946,8 @@ def annotate_interactivity_relations(constitution,access,options):
             if (rec.get('status')!='ACTIVE' or b.get('actor')!=constitution.actor
                     or b.get('selected_project')!=p['id'] or b.get('location')!=access.location
                     or rec.get('id')!=stable_id('interactivity_relation',b)):continue
+            from .historical_vocal_livelihood import material_cultural_interactivity_standing,MATERIAL_CULTURAL_INTERACTIVITY
+            if not material_cultural_interactivity_standing(constitution,b):continue
             addressed=b.get('course_relation_kind')=='ADDRESSED_REPRODUCTIVE_USE_TIME'
             def matches(x,which):
                 if (x.get('project_id')!=b[which+'_project']
@@ -955,7 +966,7 @@ def annotate_interactivity_relations(constitution,access,options):
                  **({'course_relation_kind':b['course_relation_kind'],
                      'selected_addressed_party_ref':b['selected_addressed_party_ref'],
                      'deferred_addressed_party_ref':b['deferred_addressed_party_ref']}
-                    if addressed else {}),
+                    if addressed else {'course_relation_kind':MATERIAL_CULTURAL_INTERACTIVITY} if b.get('course_relation_kind')==MATERIAL_CULTURAL_INTERACTIVITY else {}),
                  'not_an_automatic_deferral':True,'grade':GRADE}
             for x in left+right:x.setdefault('interactivity_currents',[]).append(copy(row))
             currents.append({'kind':'INTERACTIVITY_HISTORICAL_CURRENT',**copy(row)})

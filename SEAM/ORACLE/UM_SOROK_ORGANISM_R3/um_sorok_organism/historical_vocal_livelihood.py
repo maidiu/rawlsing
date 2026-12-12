@@ -121,9 +121,21 @@ def qualified_vocal_livelihood_source_refs(world,actor):
     refs=set()
     for f in actor.get('forms',{}).values():
         h=f.get('historical_formation') or {}
-        for key,qualify in (('vocal_livelihood_basis',world_vocal_livelihood_standing),('vocal_reproduction_basis',world_vocal_reproduction_standing)):
+        for key,qualify in (('vocal_livelihood_basis',world_vocal_livelihood_standing),('vocal_reproduction_basis',world_vocal_reproduction_standing),('material_cultural_reconstitution_basis',world_material_cultural_reconstitution_standing)):
             b=h.get(key)
             if isinstance(b,dict) and qualify(world,actor,b):refs.add(b['id'])
+    for project in actor.get('projects',[]):
+        for rec in project.get('interactivity_relations',[]):
+            b=rec.get('basis') or {}
+            if b.get('course_relation_kind')==MATERIAL_CULTURAL_INTERACTIVITY and world_material_cultural_interactivity_standing(world,actor,b):
+                refs.add(stable_id('interactivity_relation',b))
+    for link in actor.get('links',[]):
+        if not link.get('evidence',{}).get('material_cultural_reconstitution_basis'):continue
+        for old in link.get('relational_history',[]):
+            rev=old.get('reconstitutive_revision',{});basis=rev.get('basis',{})
+            if (rev.get('basis_ref')==stable_id('reconstitutive_relation_revision_basis',basis)
+                    and world_material_cultural_revision_standing(world,actor,link,basis)):
+                refs.add(rev['basis_ref'])
     return sorted(refs)
 
 
@@ -258,3 +270,219 @@ def vocal_reproduction_standing(owner,formation):
             and {b[k]['episode_ref'] for k in ('work','purchase','meal')}<={p['ref'] for p in formation.get('prior_episodes',[])}
             and b['vocal']['own_sign_ref'] in {s['ref'] for s in formation.get('received_signs',[])}
             and b in vocal_reproduction_sources(owner,formation.get('event'),formation.get('experience_ref')))
+
+
+MATERIAL_CULTURAL_INTERACTIVITY='MATERIAL_CULTURAL_USE_TIME'
+
+
+def material_cultural_interactivity_basis(owner,choice,event,experience):
+    """Two actual reverse allocations of co-offered disjoint activities.
+
+    Prior coexistence of projects is insufficient. Each selected operation
+    was performed, and the alternative was actually available and deferred
+    at that earlier selection. No foregone outcome or fixed priority inferred.
+    """
+    from .historical_formation import _receiving_exercise
+    try:
+        if {choice['selected_operation'],choice['deferred_operation']}!={'WORK','SING'}:return None
+        if choice.get('course_relation_kind') is not None:return None
+        a=_view(owner);aid=a['id'];site=choice['location']
+        current=_receiving_exercise(owner,event,experience)
+        if not current:return None
+        def receipt(path,selected):
+            b=path.get('interactivity_deferral') or {}
+            if (b!=selected or path.get('selected_project_refs')!=[b['selected_project']]
+                    or path.get('own_action')!=b['selected_operation'] or path.get('practical_option_ref')!=b['selected_option_ref']):return None
+            ep=_receiving_exercise(owner,path['event'],path['experience_ref'])
+            if not ep or ep.get('location')!=site or ep.get('selected_project_refs')!=[b['selected_project']]:return None
+            op=b['selected_operation']
+            r=_work_receipt(owner,path['event'],path['experience_ref']) if op=='WORK' else _vocal_receipt(owner,ep)
+            if not r:return None
+            return {'operation':op,'receipt':r,'deferral':copy(b),'path_digest':digest(path)}
+        path=_one([p for p in a.get('evidence_paths',[]) if p.get('event')==event and p.get('experience_ref')==experience])
+        if not path:return None
+        now=receipt(path,choice)
+        if not now:return None
+        work_project=choice['selected_project'] if choice['selected_operation']=='WORK' else choice['deferred_project']
+        vocal_project=choice['deferred_project'] if choice['selected_operation']=='WORK' else choice['selected_project']
+        project=_one([p for p in a.get('projects',[]) if p.get('id')==work_project])
+        if not project:return None
+        u=project.get('historical_undertaking_basis') or {};fid=u.get('form_ref');form=a.get('forms',{}).get(fid,{})
+        h=form.get('historical_formation') or {};original=h.get('vocal_livelihood_basis')
+        if (not original or original!=u.get('vocal_livelihood_basis') or original['vocal']['project_ref']!=vocal_project
+                or original['work']['location']!=site or not vocal_livelihood_standing(owner,h)):return None
+        previous=[]
+        for p in a.get('evidence_paths',[]):
+            b=p.get('interactivity_deferral') or {}
+            if (b.get('location')!=site or b.get('selected_project')!=choice['deferred_project']
+                    or b.get('deferred_project')!=choice['selected_project'] or b.get('selected_operation')!=choice['deferred_operation']
+                    or b.get('deferred_operation')!=choice['selected_operation']):continue
+            old=receipt(p,b)
+            if old and original['work']['clock']<old['receipt']['clock']<now['receipt']['clock']:previous.append(old)
+        if not previous:return None
+        old=max(previous,key=lambda r:(r['receipt']['clock'],r['receipt']['episode_ref']))
+        work,vocal=(now['receipt'],old['receipt']) if now['operation']=='WORK' else (old['receipt'],now['receipt'])
+        return {**copy(choice),'course_relation_kind':MATERIAL_CULTURAL_INTERACTIVITY,'actor':aid,
+                'origin_event':event,'experience_ref':experience,
+                'received_own_sign_ref':work['sign_ref'] if now['operation']=='WORK' else vocal['own_sign_ref'],
+                'livelihood_form_ref':fid,'livelihood_source_ref':original['id'],
+                'earlier_reverse_allocation':old,'current_allocation':now,'work':work,'vocal':vocal,
+                'not_proof_of_foregone_outcome_or_fixed_priority':True,'grade':GRADE}
+    except (KeyError,TypeError,ValueError):return None
+
+
+def material_cultural_interactivity_standing(owner,basis):
+    if basis.get('course_relation_kind')!=MATERIAL_CULTURAL_INTERACTIVITY:return True
+    refs=_get(owner,'qualified_vocal_livelihood_source_refs')
+    if refs is not None and stable_id('interactivity_relation',basis) not in refs:return False
+    choice=(basis.get('current_allocation') or {}).get('deferral')
+    return isinstance(choice,dict) and basis==material_cultural_interactivity_basis(owner,choice,basis.get('origin_event'),basis.get('experience_ref'))
+
+
+def world_material_cultural_interactivity_standing(world,actor,basis):
+    try:
+        original=actor['forms'][basis['livelihood_form_ref']]['historical_formation']['vocal_livelihood_basis']
+        return (original['id']==basis['livelihood_source_ref'] and world_vocal_livelihood_standing(world,actor,original)
+                and world_vocal_livelihood_standing(world,actor,{'actor':actor['id'],'work':basis['work'],'vocal':basis['vocal']}))
+    except (KeyError,TypeError,ValueError):return False
+
+
+def material_cultural_reconstitution_sources(owner,event,experience):
+    """An actual selected relation becomes material of a new directed form.
+
+    Merely seeing two options or their relation is not exercise. Retain the
+    selected occurrence and both earlier allocations; the relation's words do
+    not grant an operation or prove the reason for the act.
+    """
+    from .historical_formation import _receiving_exercise
+    a=_view(owner);ep=_receiving_exercise(owner,event,experience)
+    if not ep:return material_cultural_obstruction_sources(owner,event,experience)
+    path=_one([p for p in a.get('evidence_paths',[]) if p.get('event')==event and p.get('experience_ref')==experience])
+    row=(path or {}).get('material_cultural_relation_exercise')
+    if not isinstance(row,dict) or row.get('course_relation_kind')!=MATERIAL_CULTURAL_INTERACTIVITY:return []
+    rec=_one([r for p in a.get('projects',[]) for r in p.get('interactivity_relations',[]) if r.get('id')==row.get('relation_ref')])
+    if not rec:return []
+    b=rec.get('basis',{});op=ep.get('actor_felt_attempt')
+    if (rec.get('status')!='ACTIVE' or rec['id']!=stable_id('interactivity_relation',b)
+            or not material_cultural_interactivity_standing(owner,b) or ep.get('location')!=b.get('location')
+            or row.get('personal_sense')!=rec.get('personal_sense') or row.get('selected_project')!=b.get('selected_project')
+            or row.get('deferred_project')!=b.get('deferred_project') or ep['clock']<=b['current_allocation']['receipt']['clock']):return []
+    which='selected' if op==b['selected_operation'] else 'deferred' if op==b['deferred_operation'] else None
+    if not which or ep.get('selected_project_refs')!=[b[which+'_project']] or path.get('practical_option_ref')!=row.get(which+'_option_ref'):return []
+    receiving=_vocal_receipt(owner,ep) if op=='SING' else _work_receipt(owner,event,experience)
+    if not receiving:return []
+    original=a['forms'][b['livelihood_form_ref']]['historical_formation']['vocal_livelihood_basis']
+    source={'actor':a['id'],'relation_ref':rec['id'],'relation_basis':copy(b),'relation_sense':rec['personal_sense'],
+            'livelihood_form_ref':b['livelihood_form_ref'],'receiving_operation':op,'receiving':receiving,
+            'current_sign_ref':receiving['own_sign_ref'] if op=='SING' else receiving['sign_ref'],
+            'prior_episode_refs':sorted({original['work']['episode_ref'],b['work']['episode_ref'],b['vocal']['episode_ref']}),
+            'not_proof_of_deciding_motive_or_automatic_value_hierarchy':True,'grade':GRADE}
+    return [{'id':stable_id('material_cultural_reconstitution',source),**source}]
+
+
+def possible_material_cultural_reconstitutions(actor,experience,event):
+    if experience.get('actor')!=actor['id'] or experience.get('status') not in ('PERFORMED','BLOCKED'):return []
+    return [b for b in material_cultural_reconstitution_sources(actor,event,experience['ref'])
+            if b['current_sign_ref'] in {c['id'] for c in experience.get('perceived_cues',[])}]
+
+
+def world_material_cultural_reconstitution_standing(world,actor,b):
+    try:
+        if b.get('source_kind')=='LIVED_LIVELIHOOD_OBSTRUCTION':
+            from .labor_dependency import qualified_work_obstruction
+            original=actor['forms'][b['livelihood_form_ref']]['historical_formation']['vocal_livelihood_basis'];r=b['receiving']
+            return (original['id']==b['livelihood_source_ref'] and world_vocal_livelihood_standing(world,actor,original)
+                    and world_vocal_livelihood_standing(world,actor,{'actor':actor['id'],'work':b['prior_paid_work'],'vocal':original['vocal']})
+                    and qualified_work_obstruction(world,actor['id'],r['location'],r['clock'],r['sign_ref']) is not None)
+        prior=b['relation_basis']
+        if not world_material_cultural_interactivity_standing(world,actor,prior):return False
+        pair={'actor':actor['id'],'work':prior['work'],'vocal':prior['vocal']}
+        pair['vocal' if b['receiving_operation']=='SING' else 'work']=b['receiving']
+        return world_vocal_livelihood_standing(world,actor,pair)
+    except (KeyError,TypeError,ValueError):return False
+
+
+def material_cultural_reconstitution_standing(owner,formation):
+    b=formation.get('material_cultural_reconstitution_basis');ref=formation.get('material_cultural_reconstitution_ref')
+    if b is None and ref is None:return True
+    if not isinstance(b,dict) or b.get('id')!=ref:return False
+    refs=_get(owner,'qualified_vocal_livelihood_source_refs')
+    if refs is not None and ref not in refs:return False
+    return (b['livelihood_form_ref'] in formation.get('source_form_refs',[])
+            and set(b['prior_episode_refs'])<={p['ref'] for p in formation.get('prior_episodes',[])}
+            and b['current_sign_ref'] in {s['ref'] for s in formation.get('received_signs',[])}
+            and b in material_cultural_reconstitution_sources(owner,formation.get('event'),formation.get('experience_ref')))
+
+
+def material_cultural_revision_receipt(owner,link,current):
+    """Revaluation of this value edge must be a distinct actual local exercise.
+
+    This bounded family does not yet qualify private-only revaluation: its
+    new evidence is another own performed cultural or livelihood occurrence.
+    """
+    from .historical_formation import _receiving_exercise
+    try:
+        original=link['evidence']['material_cultural_reconstitution_basis'];b=original.get('relation_basis')
+        if not b:return None
+        ep=_receiving_exercise(owner,current['event'],current['experience_ref'])
+        if (not ep or ep['clock']<=original['receiving']['clock'] or ep['location']!=b['location']):return None
+        op=ep.get('actor_felt_attempt')
+        which='selected' if op==b['selected_operation'] else 'deferred' if op==b['deferred_operation'] else None
+        if not which or ep.get('selected_project_refs')!=[b[which+'_project']]:return None
+        r=_vocal_receipt(owner,ep) if op=='SING' else _work_receipt(owner,current['event'],current['experience_ref'])
+        if not r:return None
+        sign=r['own_sign_ref'] if op=='SING' else r['sign_ref']
+        if sign not in {q['ref'] for q in current['received_signs']}:return None
+        return {'operation':op,'receipt':r,'original_reconstitution_ref':original['id'],'not_proof_of_motive_or_permission':True}
+    except (KeyError,TypeError,ValueError):return None
+
+
+def world_material_cultural_revision_standing(world,actor,link,basis):
+    if not link.get('evidence',{}).get('material_cultural_reconstitution_basis'):return True
+    try:
+        original=link['evidence']['material_cultural_reconstitution_basis']
+        r=material_cultural_revision_receipt(actor,link,basis['current_receipt'])
+        if (not r or basis.get('material_cultural_revision_receipt')!=r
+                or not world_material_cultural_reconstitution_standing(world,actor,original)):return False
+        prior=original['relation_basis'];pair={'actor':actor['id'],'work':prior['work'],'vocal':prior['vocal']}
+        pair['vocal' if r['operation']=='SING' else 'work']=r['receipt']
+        return world_vocal_livelihood_standing(world,actor,pair)
+    except (KeyError,TypeError,ValueError):return False
+
+
+def material_cultural_obstruction_sources(owner,event,experience):
+    """Actual personally unfinished livelihood activity, not presumed cause."""
+    a=_view(owner);aid=a['id']
+    try:
+        failure=_one([r for r in a.get('labor_dependency_encounters',[]) if r.get('actor')==aid and r.get('world_event_ref')==event and r.get('experience_ref')==experience])
+        if not failure:return []
+        sign=failure['received_unfinished_sign_ref'];site=failure['location'];clock=failure['clock']
+        if failure['id']!=stable_id('lived_unfinished_wage_activity',{'actor':aid,'event':event,'cue':sign}):return []
+        ep=_one([r for r in a.get('lived_genesis_episodes',[]) if r.get('actor')==aid and r.get('event_ref')==event and r.get('experience_ref')==experience])
+        path=_one([r for r in a.get('evidence_paths',[]) if r.get('event')==event and r.get('experience_ref')==experience])
+        part=_one([r for r in a.get('participation_history',[]) if r.get('actor')==aid and r.get('event_ref')==event and r.get('experience_ref')==experience])
+        if (not ep or not path or not part or ep.get('id')!=stable_id('personally_lived_genesis_episode',{'actor':aid,'event':event,'experience':experience})
+                or ep.get('actor_felt_attempt')!='WORK' or ep.get('unfinished_own_activity') is not True or ep.get('clock')!=clock or ep.get('location')!=site
+                or ep.get('selection_source')!='ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE' or ep.get('selected_possible_end_trial_ref')
+                or ep.get('selected_addressed_party_ref') is not None or path.get('purpose_status')!='ACTOR_POLICY_SELECTED_PROJECT_COURSE'
+                or path.get('own_action')!='WORK' or part.get('own_attempted_operation')!='WORK' or part.get('own_status')!='BLOCKED'
+                or sign not in ep.get('received_sign_refs',[]) or sign not in path.get('received_cue_refs',[]) or sign not in part.get('received_cue_refs',[])
+                or not any(q.get('cue_ref')==sign and q.get('kind')=='performed_work' and q.get('source_actor')==aid for q in ep.get('personally_perceived_sign_sources',[]))):return []
+        ids=ep.get('selected_project_refs',[])
+        if len(ids)!=1 or path.get('selected_project_refs')!=ids or not path.get('practical_option_ref') or path['practical_option_ref']!=ep.get('selected_practical_option_ref'):return []
+        p=_one([p for p in a.get('projects',[]) if p.get('id')==ids[0]])
+        if not p or p.get('means')!=['WORK']:return []
+        u=p.get('historical_undertaking_basis') or {};fid=u.get('form_ref');h=a.get('forms',{}).get(fid,{}).get('historical_formation') or {};original=h.get('vocal_livelihood_basis')
+        if (not original or original!=u.get('vocal_livelihood_basis') or original['work']['location']!=site or not vocal_livelihood_standing(owner,h)):return []
+        works=[r for e in a.get('lived_genesis_episodes',[]) if e.get('selected_project_refs')==ids and e.get('location')==site
+               and original['work']['clock']<e.get('clock',-1)<clock and (r:=_work_receipt(owner,e['event_ref'],e['experience_ref']))]
+        if not works:return []
+        work=max(works,key=lambda r:(r['clock'],r['episode_ref']))
+        receiving={'episode_ref':ep['id'],'event_ref':event,'experience_ref':experience,'clock':clock,'location':site,'sign_ref':sign,
+                   'failure_ref':failure['id'],'failure_digest':digest(failure),'path_digest':digest(path),'episode_digest':digest(ep),'participation_digest':digest(part)}
+        b={'source_kind':'LIVED_LIVELIHOOD_OBSTRUCTION','actor':aid,'livelihood_form_ref':fid,'livelihood_source_ref':original['id'],
+           'receiving_operation':'WORK','receiving':receiving,'prior_paid_work':work,'current_sign_ref':sign,
+           'prior_episode_refs':sorted({original['work']['episode_ref'],original['vocal']['episode_ref'],work['episode_ref']}),
+           'not_proof_of_employer_motive_or_necessary_revaluation':True,'grade':GRADE}
+        return [{'id':stable_id('material_cultural_reconstitution',b),**b}]
+    except (KeyError,TypeError,ValueError):return []

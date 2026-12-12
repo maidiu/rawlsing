@@ -862,11 +862,17 @@ def _relation_revision_basis(actor, link, experience, event_ref, current, prior_
     elif not signs:return None
     witness=_relation_revision_witness(actor,receipt)
     if witness is None:return None
+    material_revision=None
+    if link.get('evidence',{}).get('material_cultural_reconstitution_basis'):
+        from .historical_vocal_livelihood import material_cultural_revision_receipt
+        material_revision=material_cultural_revision_receipt(actor,link,receipt)
+        if not material_revision:return None
     return {'actor':aid,'relation_ref':link_ref(link),'source_form_ref':link['source'],
             'target_form_ref':link['target'],'previous_relation':link['relation'],
             'contexts':copy(link['contexts']),'prior_revision_ref':prior_ref,
             'origin_receipt_digest':digest(link['evidence']),'current_receipt':receipt,
             'current_witness':witness,'situated_relation_witness':copy(current),
+            **({'material_cultural_revision_receipt':material_revision} if material_revision else {}),
             'not_conscious_reason_or_objective_world_fact':True}
 
 
@@ -928,6 +934,11 @@ def project_reconstitutive_relation_revisions(actor, link):
                 or rev.get('id')!=stable_id('reconstitutive_relation_revision',{'basis_ref':rev.get('basis_ref'),'new_relation':new})
                 or _relation_revision_witness(actor,current)!=b.get('current_witness')
                 or b.get('current_witness') is None):break
+        if link.get('evidence',{}).get('material_cultural_reconstitution_basis'):
+            from .historical_vocal_livelihood import material_cultural_revision_receipt
+            fresh=material_cultural_revision_receipt(actor,link,current)
+            refs=actor.get('qualified_vocal_livelihood_source_refs')
+            if not fresh or fresh!=b.get('material_cultural_revision_receipt') or (refs is not None and rev['basis_ref'] not in refs):break
         cw=b.get('situated_relation_witness',{})
         if cw.get('kind')=='RENEWED_NONDECLARATIVE_FORMATIVE_SOURCES' and _nondeclarative_relation_revision_current(actor,link,current,relation)!=cw:break
         accepted.append(copy(old));relation=new;prior=rev['id'];rank=new_rank
@@ -1350,7 +1361,8 @@ def historical_form_standing(owner, form, seen=frozenset()):
     if not exercised_coregulation_uses_standing(owner,formation):return False
     from .cultural_mediation import exercised_cultural_inquiry_uses_standing
     if not exercised_cultural_inquiry_uses_standing(owner,formation):return False
-    from .historical_vocal_livelihood import vocal_livelihood_standing,vocal_reproduction_standing
+    from .historical_vocal_livelihood import vocal_livelihood_standing,vocal_reproduction_standing,material_cultural_reconstitution_standing
+    if not material_cultural_reconstitution_standing(owner,formation):return False
     if not vocal_livelihood_standing(owner,formation) or not vocal_reproduction_standing(owner,formation):return False
     if not method_formation_sources_standing(owner,formation) or not exercised_formation_uses_standing(owner,formation) or not changed_encounter_standing(owner,formation):return False
     # Retain differentiated owners: no current access or activity status is
@@ -1394,11 +1406,11 @@ def historical_form_standing(owner, form, seen=frozenset()):
     return all(historical_form_standing(owner,forms[r],seen|{fid}) for r in refs)
 
 
-def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_aggregate_practice_sources=(),issued_exercised_coregulation_sources=(),issued_vocal_livelihood_sources=(),issued_vocal_reproduction_sources=()):
+def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_aggregate_practice_sources=(),issued_exercised_coregulation_sources=(),issued_vocal_livelihood_sources=(),issued_vocal_reproduction_sources=(),issued_material_cultural_reconstitutions=()):
     """Return exact derived basis and explicitly proposed native source links."""
     basis = candidate.get('formation_basis')
     required={'experience_ref','cue_refs','prior_episode_refs','source_form_refs'}
-    require(type(basis) is dict and required<=set(basis)<=required|{'exercised_form_source_refs','changed_encounter_basis_ref','exercised_affect_source_ref','exercised_coregulation_source_ref','exercised_cultural_inquiry_source_ref','vocal_livelihood_source_ref','vocal_livelihood_recruitment_mode','vocal_reproduction_source_ref','retain_named_prior_episode_witnesses','private_comparison_ref','nondeclarative_representation_ref','aggregate_practice_basis_ref','aggregate_recruitment_mode','coenactment_formation_basis_ref'},
+    require(type(basis) is dict and required<=set(basis)<=required|{'exercised_form_source_refs','changed_encounter_basis_ref','exercised_affect_source_ref','exercised_coregulation_source_ref','exercised_cultural_inquiry_source_ref','vocal_livelihood_source_ref','vocal_livelihood_recruitment_mode','vocal_reproduction_source_ref','material_cultural_reconstitution_ref','retain_named_prior_episode_witnesses','private_comparison_ref','nondeclarative_representation_ref','aggregate_practice_basis_ref','aggregate_recruitment_mode','coenactment_formation_basis_ref'},
             'BASIS_REQUIRED')
     require(basis['experience_ref'] == experience.get('ref') and
             experience.get('actor') == actor['id'], 'FOREIGN_EXPERIENCE')
@@ -1665,6 +1677,19 @@ def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_agg
                 and scope=={'locations':[experience['location']]} and not activity_refs and not links
                 and not symbolic and not private and not vocal_livelihood
                 and triggers<=set().union(*(terms(c) for c in selected)), 'VOCAL_REPRODUCTION_RECEIVING_MEANS')
+    material_reconstitution=None
+    if 'material_cultural_reconstitution_ref' in basis:
+        from .historical_vocal_livelihood import possible_material_cultural_reconstitutions
+        material_reconstitution=_unique([v for v in possible_material_cultural_reconstitutions(actor,experience,event_ref)
+            if v['id']==basis['material_cultural_reconstitution_ref'] and v['current_sign_ref'] in cue_refs
+            and set(v['prior_episode_refs'])<=set(prior_refs) and source_refs==[v['livelihood_form_ref']]])
+        require(material_reconstitution is not None,'UNQUALIFIED_MATERIAL_CULTURAL_RECONSTITUTION')
+        require(material_reconstitution in issued_material_cultural_reconstitutions,'UNISSUED_WORLD_BACKED_MATERIAL_CULTURAL_RECONSTITUTION')
+        require(form.get('kind') in ('TENSION','RELATIONAL_INVESTMENT') and not effects and not private and not symbolic
+                and not vocal_livelihood and not vocal_reproduction and not activity_refs and not new_undertaking
+                and len(directed)==len(links)==1 and directed[0]['source_form_ref']==material_reconstitution['livelihood_form_ref']
+                and scope=={'locations':[experience['location']]} and triggers<=set().union(*(terms(c) for c in selected)),
+                'MATERIAL_CULTURAL_RECONSTITUTION_REQUIRES_DIRECTED_LOCAL_VALUE_RELATION')
     aggregate=None
     recruitment_mode=basis.get('aggregate_recruitment_mode')
     require('aggregate_recruitment_mode' not in basis or (
@@ -1707,6 +1732,7 @@ def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_agg
         **({'exercised_cultural_inquiry_source_ref':cultural_use['id'],'exercised_cultural_inquiry_use':copy(cultural_use)} if cultural_use else {}),
         **({'vocal_livelihood_source_ref':vocal_livelihood['id'],'vocal_livelihood_basis':copy(vocal_livelihood),**({'vocal_livelihood_recruitment_mode':livelihood_mode} if livelihood_mode is not None else {})} if vocal_livelihood else {}),
         **({'vocal_reproduction_source_ref':vocal_reproduction['id'],'vocal_reproduction_basis':copy(vocal_reproduction)} if vocal_reproduction else {}),
+        **({'material_cultural_reconstitution_ref':material_reconstitution['id'],'material_cultural_reconstitution_basis':copy(material_reconstitution)} if material_reconstitution else {}),
         'qualified_operations':sorted(effects),
         **({'symbolic_means_basis':copy(symbolic)} if symbolic is not None else {}),
         'grade':GRADE,'meaning_is_fallible_analytic_hypothesis':True}

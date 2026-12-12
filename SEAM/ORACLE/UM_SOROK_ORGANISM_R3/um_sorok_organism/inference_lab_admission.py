@@ -31,6 +31,8 @@ ISSUED_FIELDS={
     "issued_exercised_coregulation_sources":"historically_exercised_coregulation_sources",
     "issued_vocal_livelihood_sources":"historically_possible_vocal_livelihood_sources",
     "issued_vocal_reproduction_sources":"historically_possible_vocal_reproduction_sources",
+    "issued_material_cultural_interactivity":"historically_possible_interactivity_relations",
+    "issued_material_cultural_reconstitutions":"historically_possible_material_cultural_reconstitutions",
 }
 
 def _issued_from_packet(packet):
@@ -39,6 +41,7 @@ def _issued_from_packet(packet):
         rows=packet.get(key,[])
         if type(rows) is not list or any(type(row) is not dict for row in rows):
             raise ValueError("LAB_ADMISSION_ISSUER_SHAPE")
+        if arg=='issued_material_cultural_interactivity':rows=[r for r in rows if r.get('course_relation_kind')=='MATERIAL_CULTURAL_USE_TIME']
         result[arg]=copy(rows)
     return result
 
@@ -72,6 +75,10 @@ def _recorded_issued(w,packet):
         actual["issued_vocal_livelihood_sources"]=[]
     if "issued_vocal_reproduction_sources" not in actual and not expected["issued_vocal_reproduction_sources"]:
         actual["issued_vocal_reproduction_sources"]=[]
+    if "issued_material_cultural_interactivity" not in actual and not expected["issued_material_cultural_interactivity"]:
+        actual["issued_material_cultural_interactivity"]=[]
+    if "issued_material_cultural_reconstitutions" not in actual and not expected["issued_material_cultural_reconstitutions"]:
+        actual["issued_material_cultural_reconstitutions"]=[]
     if actual!=expected:
         raise ValueError("LAB_ADMISSION_ISSUER_MISMATCH")
     return copy(expected)
@@ -97,7 +104,7 @@ class AdmissionCapture:
         self.max_bytes=max_bytes;self.bytes=0;self.failed=False
 
     def invoke(self,owner,actor,experience,event_ref,candidates,*,issued_trial=None,
-               issued_relation_revisions=(),issued_lived_affects=(),issued_affective_motifs=(),issued_aggregate_practice_sources=(),issued_ordinary_course_end_bases=(),issued_ordinary_course_takeups=(),issued_co_regulation=(),issued_plural_care=(),issued_reopened_care=(),issued_co_regulation_revision=(),issued_exercised_coregulation_sources=(),issued_vocal_livelihood_sources=(),issued_vocal_reproduction_sources=()):
+               issued_relation_revisions=(),issued_lived_affects=(),issued_affective_motifs=(),issued_aggregate_practice_sources=(),issued_ordinary_course_end_bases=(),issued_ordinary_course_takeups=(),issued_co_regulation=(),issued_plural_care=(),issued_reopened_care=(),issued_co_regulation_revision=(),issued_exercised_coregulation_sources=(),issued_vocal_livelihood_sources=(),issued_vocal_reproduction_sources=(),issued_material_cultural_interactivity=(),issued_material_cultural_reconstitutions=()):
         if self.failed:raise ValueError("LAB_ADMISSION_CAPTURE_INCOMPLETE")
         if not self.capture.rows:raise ValueError("LAB_ADMISSION_WITHOUT_SEMANTIC_CALL")
         r=self.capture.rows[-1];p=r["packet"]
@@ -120,7 +127,9 @@ class AdmissionCapture:
                 "issued_co_regulation_revision":issued_co_regulation_revision,
                 "issued_exercised_coregulation_sources":issued_exercised_coregulation_sources,
                 "issued_vocal_livelihood_sources":issued_vocal_livelihood_sources,
-                "issued_vocal_reproduction_sources":issued_vocal_reproduction_sources}
+                "issued_vocal_reproduction_sources":issued_vocal_reproduction_sources,
+                "issued_material_cultural_interactivity":issued_material_cultural_interactivity,
+                "issued_material_cultural_reconstitutions":issued_material_cultural_reconstitutions}
         try:
             if any(type(rows) not in (list,tuple) for rows in actual.values()):
                 raise ValueError("LAB_ADMISSION_ISSUER_SHAPE")
