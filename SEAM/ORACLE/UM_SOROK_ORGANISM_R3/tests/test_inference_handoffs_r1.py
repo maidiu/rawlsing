@@ -30,6 +30,117 @@ def opts(p):return dict(endpoint=p.endpoint,model=p.model,api_key="not-a-key",
     completion_limit_field="max_tokens",metrics_capacity=128)
 
 class HandoffCourt(unittest.TestCase):
+    def test_development_local_relay_exact_phase_and_bounded_inverse(self):
+        from copy import deepcopy
+        from um_sorok_organism.live_psychological_llm import (
+            prepare_actor_source_relay,verify_actor_source_relay,expand_actor_source_envelope)
+        from um_sorok_organism.inference_handoffs import _decode_current_roster
+        form={"id":"f","content":"meaning-"*5000}
+        rows=[{"kind":"MEDIATOR","object":"material-"*1600,"actor_access":"local","ref":str(i)}
+              for i in range(4)]
+        before=[{"kind":"MEDIATOR","object":"earlier-"*1400,"actor_access":"local","ref":str(i)}
+                for i in range(3)]
+        p={"actor":{"id":"a"},"actor_forms":{"f":form},
+           "selected_constitution":{"currents":rows,"recruited":[deepcopy(form)]},
+           "historical_psychodynamic_context":{"before_objective_transition":{"currents":before},
+               "after_world_before_formation":{"currents":deepcopy(rows)}},
+           "experience":{"actor":"a","ref":"experienced","status":"PERFORMED"}}
+        raw=deepcopy(p)
+        self.assertGreater(len(canonical(p).encode()),128000)
+        lock={"actor":"a","expanded_source_sha256":digest(p),"native_request_sha256":"a"*64,
+              "checkpoint_sha256":"b"*64,"owner_head":"c"*40,"task":"development"}
+        receipt=prepare_actor_source_relay(p,**lock);relay=receipt["relay"]
+        self.assertEqual(p,raw)
+        self.assertLessEqual(receipt["complete_relay_carrier_bytes"],128000)
+        self.assertEqual(receipt["transport_attempts"],0)
+        self.assertEqual(verify_actor_source_relay(relay,relay_sha256=receipt["relay_sha256"],**lock),p)
+        source=relay["source_envelope"]["source"]
+        self.assertEqual(source["task"],"development")
+        self.assertIn("same_call_exact_aliases",source)
+        self.assertIn("reconstructed_fields",source)
+        self.assertIn("development_current_rosters",source)
+        self.assertIn("original development semantic contract",relay["representation_instructions"])
+        with self.assertRaises(ValueError):
+            verify_actor_source_relay(relay,relay_sha256=receipt["relay_sha256"],**{**lock,"task":"actor_attempt"})
+        for field,value in (("actor","b"),("checkpoint_sha256","d"*64),
+                            ("native_request_sha256","d"*64),("owner_head","d"*40),
+                            ("expanded_source_sha256","d"*64)):
+            with self.assertRaises(ValueError):
+                verify_actor_source_relay(relay,relay_sha256=receipt["relay_sha256"],**{**lock,field:value})
+        for cut in ("actor_grammar","phase_alias","roster_digest","instructions","recruited_order"):
+            bad=deepcopy(relay);b=bad["source_envelope"]["source"]
+            if cut=="actor_grammar":b["same_call_issued_options"]={}
+            elif cut=="phase_alias":
+                b["same_call_exact_aliases"]["historical_psychodynamic_context.before_objective_transition.currents"]="selected_constitution.currents"
+            elif cut=="roster_digest":b["development_current_rosters"]["selected_constitution.currents"]="0"*64
+            elif cut=="instructions":bad["representation_instructions"]+=" changed"
+            else:b["reconstructed_fields"]["selected_constitution.recruited"]["recruited_form_ids"].append("f")
+            with self.assertRaises((ValueError,KeyError)):
+                verify_actor_source_relay(bad,relay_sha256=digest(bad),**lock)
+        with self.assertRaisesRegex(ValueError,"DEVELOPMENT_CURRENT_EXPANSION_LIMIT"):
+            _decode_current_roster({"groups":[{"kind":"MEDIATOR","object":"x"*10000}],
+                "rows":[[0,{"ref":str(i)}] for i in range(70)]},max_bytes=512*1024)
+        bad=deepcopy(relay["source_envelope"])
+        bad["source"]["reconstructed_fields"]["selected_constitution.recruited"]["recruited_form_ids"]=["f"]*20
+        with self.assertRaisesRegex(ValueError,"ACTOR_SOURCE_ENVELOPE_SOURCE_LIMIT"):
+            expand_actor_source_envelope(bad,task="development",diagnostic_max_source_bytes=512*1024)
+        for profile in (SONNET,DEEP):
+            provider=ExplicitJSONLLMProvider(**opts(profile),transport=lambda w:self.fail("unexpected transport"),
+                compact_exact_packet=True,compact_structured_packet=True)
+            with self.assertRaisesRegex(ValueError,"REMOTE_MODEL_SOURCE_PACKET_TOO_LARGE"):
+                provider.propose("development",p)
+            self.assertEqual(provider.usage_snapshot()["receipts"][-1]["attempts"],0)
+        # Existing actor caller needs no changed keyword or request format.
+        a={"actor":{"id":"a"},"options":[{"action":"WAIT"}]}
+        alock={**lock,"expanded_source_sha256":digest(a)};alock.pop("task")
+        old=prepare_actor_source_relay(a,**alock)
+        self.assertEqual(old,prepare_actor_source_relay(a,**alock,task="actor_attempt"))
+        self.assertEqual(verify_actor_source_relay(old["relay"],relay_sha256=old["relay_sha256"],**alock),a)
+        with self.assertRaisesRegex(ValueError,"ACTOR_RELAY_TASK"):
+            prepare_actor_source_relay(p,**{**lock,"task":"expression"})
+        print("IE_DEVELOPMENT_RELAY",receipt["expanded_source_bytes"],receipt["complete_relay_carrier_bytes"],flush=True)
+
+    def test_exact_model_context_and_expenditure_preflight(self):
+        from um_sorok_organism.inference_lab import assess_compiled_context,BudgetStop,BudgetedLiveProvider,LiveBudget
+        from um_sorok_organism.types import digest,canonical
+        from test_inference_handoffs_r1 import SONNET,opts
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        from unittest.mock import patch
+        packet={"actor":{"id":"sourcefree"},"options":[{"action":"WAIT"}]}
+        with TemporaryDirectory() as d:
+            budget=LiveBudget(journal=Path(d)/"budget",max_calls=1,max_wire_bytes=1000000,
+                input_token_ceiling=100,completion_token_limit=20,input_nanos_per_token=1,
+                output_nanos_per_token=1,max_budget_nanos=120,sourcefree_live_authorized=True)
+            options=opts(SONNET);options.pop("completion_token_limit")
+            def evidence(w):
+                return {"model":SONNET.model,"endpoint_sha256":digest(SONNET.endpoint),"request_sha256":digest(w),
+                    "input_tokens":91,"grade":"EXACT_MODEL_INPUT_TOKENS","count_source":"sourcefree-mock-counter"}
+            provider=BudgetedLiveProvider(**options,budget=budget,context_policy={"context_tokens":110,
+                "per_request_wire_limit":1000000,"count_source":"sourcefree-mock-counter"},context_evidence=evidence)
+            # Final compiled request's counted input plus full completion
+            # reservation cannot fit. No reservation or physical transport.
+            with patch.object(provider,"_request",side_effect=AssertionError("unexpected transport")):
+                with self.assertRaisesRegex(BudgetStop,"LAB_CONTEXT_WINDOW"):provider.propose("actor_attempt",packet)
+            self.assertEqual(budget.calls,0)
+            self.assertEqual(provider.usage_snapshot()["receipts"][-1]["attempts"],0)
+            self.assertEqual(provider.usage_snapshot()["receipts"][-1]["context_disposition"],"REFUSED")
+            wire=provider._compile_actor_wire("actor_attempt",packet,None)
+            kwargs={"model":SONNET.model,"endpoint":SONNET.endpoint,"context_tokens":110,
+                    "input_ceiling":100,"output_limit":20,"per_request_wire_limit":1000000,
+                    "completion_limit_field":"max_tokens"}
+            e={**evidence(wire),"input_tokens":90}
+            receipt=assess_compiled_context(wire,**kwargs,evidence=e)
+            self.assertEqual(receipt["context_remaining_after_reservation"],0)
+            for field,value in (("request_sha256","stale"),("endpoint_sha256","foreign"),("input_tokens",True)):
+                with self.assertRaisesRegex(BudgetStop,"LAB_CONTEXT_COUNT_UNQUALIFIED"):
+                    assess_compiled_context(wire,**kwargs,evidence={**e,field:value})
+            with self.assertRaisesRegex(BudgetStop,"LAB_CONTEXT_WIRE_LIMIT"):
+                assess_compiled_context(wire,**{**kwargs,"per_request_wire_limit":1},evidence=e)
+            with self.assertRaisesRegex(BudgetStop,"LAB_CONTEXT_INPUT_CEILING"):
+                assess_compiled_context(wire,**{**kwargs,"input_ceiling":89},evidence=e)
+            self.assertEqual(budget.calls,0)
+
     def test_inventory_and_every_dispatch_mode(self):
         self.assertEqual(len({r["id"] for r in inventory()}),len(inventory()))
         for row in inventory():
@@ -127,7 +238,8 @@ class HandoffCourt(unittest.TestCase):
         from um_sorok_organism.runtime import ConstitutiveRuntime
         import mii
         results=[]
-        for profile in (SONNET,DEEP):
+        from dataclasses import replace
+        for profile in (SONNET,DEEP,replace(SONNET,live_situated_reuse=True),replace(DEEP,live_situated_reuse=True)):
             with tempfile.TemporaryDirectory() as d:
                 folder=Path(d);db=folder/"life.sqlite"
                 rt,sid,catalog,constructors=joined.JoinedGenerationCourt.setup(self,db)
@@ -174,7 +286,8 @@ class HandoffCourt(unittest.TestCase):
                         "reported_fixture_input":sum(r["usage"]["input_tokens"] for r in receipts),
                         "age_days":170})
                 finally:life.close();rt.close()
-        self.assertEqual(results[0]["native"],results[1]["native"])
+        self.assertEqual(len({r["native"] for r in results}),1)
+        for i in (0,1):self.assertLessEqual(results[i+2]["wire_bytes"],results[i]["wire_bytes"])
         print("HANDOFF_ACTUAL_LIFE "+canonical(results))
 
 
@@ -442,6 +555,304 @@ class HandoffCourt(unittest.TestCase):
         self.assertEqual(e["peers"][0]["situated"]["antagonisms"],1)
         self.assertIsNone(e["principal"]["durable_domain_row_counts"])
 
+    def test_actor_attempt_indexed_selection_exact_native_lowering(self):
+        from dataclasses import replace
+        from um_sorok_organism.types import copy
+        from um_sorok_organism.inference_handoffs import (
+            expand_actor_attempt_selection, _ACTOR_SELECTION_ROSTERS)
+        packet={"options":[{"action":"WAIT"}],
+                "situated":{"candidate_actions":[{"action":"INSPECT"}]}}
+        for roster,(source,native,fixed) in _ACTOR_SELECTION_ROSTERS.items():
+            packet[roster]=[{source:"issued:"+roster,"operation":fixed or "INSPECT"}]
+        for original in (SONNET,DEEP):
+            profile=replace(original,actor_attempt_scaffold=True,live_situated_reuse=True)
+            for roster,(source,native,fixed) in _ACTOR_SELECTION_ROSTERS.items():
+                proposal={"task":"actor_attempt","selection":{"roster":roster,"index":0}}
+                if roster=="private_rehearsal_options":
+                    proposal["private_rehearsal_content"]="A remembered scene."
+                expected={k:v for k,v in proposal.items() if k!="selection"}
+                expected[native]="issued:"+roster
+                if fixed:expected["action"]=fixed
+                self.assertEqual(expand_actor_attempt_selection(packet,proposal),expected)
+                seen=[]
+                def transport(w):
+                    seen.append(w)
+                    self.assertIn("INDEXED ACTOR ATTEMPT",system(w))
+                    return reply(profile,proposal)
+                provider=ExplicitJSONLLMProvider(**opts(profile),transport=transport)
+                self.assertEqual(provider.propose("actor_attempt",packet),expected)
+                self.assertEqual(len(seen),1)
+                self.assertEqual(provider.usage_snapshot()["receipts"][-1]["actor_response_abi"],
+                                 "INDEXED_ACTOR_SELECTION_V1")
+        valid={"task":"actor_attempt","selection":{"roster":"possible_end_trials","index":0}}
+        for bad in (
+                {"roster":"situated.candidate_actions","index":0},
+                {"roster":"possible_end_trials","index":True},
+                {"roster":"possible_end_trials","index":-1},
+                {"roster":"possible_end_trials","index":1},
+                {"roster":"possible_end_trials","index":0,"actor":"other"}):
+            with self.assertRaises(ValueError):
+                expand_actor_attempt_selection(packet,{**valid,"selection":bad})
+        for bad in ({**valid,"action":"WAIT"},{**valid,"practical_option_id":"anything"}):
+            with self.assertRaises(ValueError):expand_actor_attempt_selection(packet,bad)
+        duplicated=copy(packet)
+        duplicated["ensemble_options"][0]["option_id"]=packet["practical_options"][0]["option_id"]
+        with self.assertRaises(ValueError):
+            expand_actor_attempt_selection(duplicated,{"task":"actor_attempt",
+                "selection":{"roster":"practical_options","index":0}})
+        def disabled_transport(w):return reply(SONNET,valid)
+        disabled=ExplicitJSONLLMProvider(**opts(SONNET),transport=disabled_transport)
+        with self.assertRaises(ValueError):disabled.propose("actor_attempt",packet)
+        direct={"task":"actor_attempt","action":"WAIT"}
+        self.assertEqual(expand_actor_attempt_selection(packet,direct),direct)
+
+    def test_private_after_settlement_profile_is_not_outward_surface(self):
+        from dataclasses import replace
+        from um_sorok_organism.inference_handoffs import expand_actor_attempt_selection
+        packet={"private_comparison_options":[{"rehearsal_id":"own:first"},{"rehearsal_id":"own:second"}]}
+        proposed={"task":"actor_attempt","selection":{"roster":"private_comparison_options","index":0,"companion_index":1},
+                  "private_rehearsal_realization":"ACTOR_LIMITED_SELF_LANGUAGE"}
+        native={"task":"actor_attempt","action":"WAIT","private_rehearsal_id":"own:first",
+                "private_rehearsal_companion_id":"own:second","private_rehearsal_realization":"ACTOR_LIMITED_SELF_LANGUAGE"}
+        self.assertEqual(expand_actor_attempt_selection(packet,proposed),native)
+        for bad in ({**proposed,"private_rehearsal_content":"prewritten"},
+                    {**proposed,"private_rehearsal_realization":"OUTWARD_SURFACE"},
+                    {**proposed,"selection":{"roster":"private_rehearsal_options","index":0}}):
+            with self.assertRaises(ValueError):expand_actor_attempt_selection(packet,bad)
+        settled={"expression_phase":"PRIVATE_SELF_LANGUAGE_AFTER_SETTLEMENT","remembered_contents":["one","two"]}
+        for original in (SONNET,DEEP):
+            profile=replace(original,actor_attempt_scaffold=True)
+            seen=[]
+            def transport(w):seen.append(w);return reply(profile,proposed)
+            self.assertEqual(ExplicitJSONLLMProvider(**opts(profile),transport=transport).propose("actor_attempt",packet),native)
+            self.assertEqual(len(seen),1)
+            for value in ("Perhaps these are different.",None):
+                expected={"task":"expression","private_self_language":value}
+                seen=[]
+                def articulate(w):seen.append(w);return reply(profile,expected)
+                provider=ExplicitJSONLLMProvider(**opts(profile),transport=articulate)
+                self.assertEqual(provider.propose("expression",settled),expected)
+                self.assertEqual(len(seen),1)
+                self.assertEqual(body(seen[0]),{"task":"expression","actor_source_packet":settled})
+                self.assertEqual(active_handoffs("expression",settled),("PRIVATE_SELF_LANGUAGE",))
+                self.assertEqual(provider.usage_snapshot()["receipts"][-1]["handoff_ids"],["PRIVATE_SELF_LANGUAGE"])
+            for bad in ({"task":"expression","surface":"Public."},
+                        {"task":"expression","private_self_language":" "},
+                        {"task":"expression","private_self_language":"x"*513},
+                        {"task":"expression","private_self_language":None,"speech":"Public."}):
+                with self.assertRaisesRegex(ValueError,"REMOTE_MODEL_BAD_PRIVATE_SELF_LANGUAGE"):
+                    ExplicitJSONLLMProvider(**opts(profile),transport=lambda w:reply(profile,bad)).propose("expression",settled)
+
+    def test_live_situated_rosters_compound(self):
+        from um_sorok_organism.types import copy
+        from um_sorok_organism.inference_handoffs import (
+            compile_live_situated_rosters, expand_live_situated_rosters, _situated_pressures)
+        from um_sorok_organism.live_psychological_llm import expand_actor_wire_request
+        def action(name, letter):
+            row={"action":name,"basis":[letter*700],
+                 "support_currents":[{"detail":letter*1200}],
+                 "opposed_currents":[],"psychodynamic_status":"QUALIFIED"}
+            row["practical_alternatives"]=[
+                {"option_id":str(i),"recruitment_pressures":_situated_pressures(row)}
+                for i in range(6)]
+            return row
+        issued=[action("WAIT","a")]
+        wider=[action("WAIT","b"),action("INSPECT","b")]
+        packet={"actor":{"id":"a"},"options":issued,
+                "situated":{"candidate_actions":wider},
+                "practical_options":copy(issued[0]["practical_alternatives"])}
+        projected,banks,count=compile_live_situated_rosters(packet)
+        self.assertGreater(count,0)
+        self.assertEqual(set(banks),{"options","situated.candidate_actions"})
+        self.assertEqual(expand_live_situated_rosters(projected,banks),packet)
+        self.assertNotEqual(packet["options"],packet["situated"]["candidate_actions"])
+        with self.assertRaises(ValueError):
+            expand_live_situated_rosters(projected,{"peer_tips":banks["options"]})
+        tampered=copy(projected)
+        tampered["options"][0]["practical_alternatives"][0]["recruitment_pressures"]={"$situated_value":999}
+        with self.assertRaises(ValueError):
+            expand_live_situated_rosters(tampered,banks)
+        collision=copy(packet);collision["user_text"]={"$situated_value":0}
+        self.assertEqual(compile_live_situated_rosters(collision),(collision,{},0))
+        actor_body={"task":"actor_attempt","actor_source_packet":projected,
+                    "same_call_situated_rosters":banks}
+        self.assertEqual(expand_actor_wire_request(actor_body)["actor_source_packet"],packet)
+        combined={"grade":"test","source":"test","principal":"a","principal_packet":projected,
+                  "peer_tips":{"b":{"body":"unchanged"}},"principal_situated_rosters":banks}
+        restored=expand_live_wire_request(combined)
+        self.assertEqual(restored["principal_packet"],packet)
+        self.assertEqual(restored["peer_tips"],combined["peer_tips"])
+        # Exercise both isolated provider codecs, including the preexisting
+        # ordered flat projection. Require an actual smaller full wire.
+        from dataclasses import replace
+        for original in (SONNET,DEEP):
+            sizes=[]
+            for compact in (False,True):
+                profile=replace(original,live_situated_reuse=compact)
+                seen=[]
+                proposal={"task":"actor_attempt","action":"WAIT"}
+                def transport(w):
+                    self.assertEqual(expand_actor_wire_request(body(w)),
+                                     {"task":"actor_attempt","actor_source_packet":packet})
+                    seen.append(w)
+                    return reply(profile,proposal)
+                provider=ExplicitJSONLLMProvider(**opts(profile),transport=transport,
+                    compact_exact_packet=True,compact_structured_packet=True)
+                self.assertEqual(provider.propose("actor_attempt",packet),proposal)
+                self.assertEqual(len(seen),1)
+                receipt=provider.usage_snapshot()["receipts"][-1]
+                sizes.append(receipt["request_bytes"])
+                self.assertEqual(receipt["request_bytes"],len(canonical(seen[0]).encode("utf-8")))
+                if compact:
+                    self.assertGreater(receipt["situated_reference_count"],0)
+                    self.assertIn("EXACT SAME-CALL SITUATED ROSTERS",system(seen[0]))
+            self.assertLess(sizes[1],sizes[0])
+
+    def test_compound_live_issued_options_and_peer_scope(self):
+        from dataclasses import replace
+        from um_sorok_organism.types import copy
+        from um_sorok_organism.inference_handoffs import _situated_pressures,compile_issued_option_projection,compile_live_peer_rosters
+        def rows(a):
+            result=[]
+            for op in ("WAIT","REST","SIGNAL"):
+                row={"action":op,"basis":[(a+op)*350],"support_currents":[{"detail":(a+op)*400}],
+                     "opposed_currents":[],"psychodynamic_status":"QUALIFIED","only_wider":"yes"}
+                row["practical_alternatives"]=[{"option_id":a+op+str(i),"recruitment_pressures":_situated_pressures(row)}
+                                               for i in range(4)]
+                result.append(row)
+            return result
+        wider=rows("principal")
+        issued=[copy(wider[1]),copy(wider[0])]
+        issued[0].pop("only_wider");issued[0]["project_courses"]=[]
+        issued[1]["practical_alternatives"]=issued[1]["practical_alternatives"][1:]
+        request={"grade":"SOURCEFREE_CONDITIONAL_LIVE_TURN_NOT_MODEL_ADEQUACY","source":"test",
+                 "principal":"a","principal_packet":{"actor":{"id":"a"},"options":issued,
+                 "situated":{"candidate_actions":wider},
+                 "practical_options":[copy(q) for o in issued for q in o["practical_alternatives"]]},
+                 "peer_tips":{a:{"actor":{"id":a},"candidate_actions":rows(a),
+                 "accessible":{"cues":[{"id":"only-"+a}]},"not_principal_access_or_coactor_consent":True}
+                 for a in ("b","c")}}
+        before=copy(request)
+        # Direct witness of the new composition, regardless of whether this
+        # particular complete wire wins over the incumbent roster codec.
+        pp,desc,n=compile_issued_option_projection(request["principal_packet"])
+        self.assertEqual(n,2)
+        peers,banks,count=compile_live_peer_rosters(request["peer_tips"])
+        self.assertGreater(count,0)
+        wire={**copy(request),"principal_packet":pp,"principal_issued_options":desc,
+              "peer_tips":peers,"peer_situated_rosters":banks}
+        self.assertEqual(expand_live_wire_request(wire),request)
+        self.assertEqual(set(banks),{"b","c"})
+        bad=copy(wire);bad["principal_issued_options"]["actor"]="b"
+        with self.assertRaisesRegex(ValueError,"ISSUED_OPTION_PROJECTION"):
+            expand_live_wire_request(bad)
+        bad=copy(wire);bad["principal"]="b"
+        with self.assertRaisesRegex(ValueError,"LIVE_ISSUED_OPTION_PRINCIPAL"):
+            expand_live_wire_request(bad)
+        proposal={"policies":{"a":{"actions":[{"action":"REST"}],"formation":{"base":"NONE","rules":[]}}}}
+        for original in (SONNET,DEEP):
+            sizes=[]
+            for reuse in (False,True):
+                profile=replace(original,live_situated_reuse=reuse);seen=[]
+                def transport(w):
+                    self.assertEqual(expand_live_wire_request(body(w)),request)
+                    seen.append(w);return reply(profile,proposal)
+                provider=ExplicitLiveTurnProvider(**opts(profile),sourcefree_live_attested=True,transport=transport,
+                     compact_exact_packet=True,compact_structured_packet=True)
+                self.assertEqual(provider.call(request),proposal)
+                self.assertEqual(len(seen),1);self.assertEqual(request,before)
+                receipt=provider.usage_snapshot()["receipts"][-1]
+                sizes.append(receipt["request_bytes"])
+                if reuse:
+                    self.assertGreater(receipt["peer_situated_reference_count"],0)
+                    wire=body(seen[0])
+                    self.assertEqual(set(wire["peer_situated_rosters"]),{"b","c"})
+                    if "principal_issued_options" in wire:
+                        self.assertEqual(receipt["issued_option_reference_count"],2)
+                        self.assertIn("principal_issued_options",receipt["wire_attribution"]["user_packet_sections"])
+                    else:
+                        self.assertEqual(receipt["issued_option_reference_count"],0)
+            self.assertLess(sizes[1],sizes[0])
+            print("IE_COMPOUND_LIVE_ISSUED_WIRE",original.family,*sizes,flush=True)
+            # A large literal shared field not expressible as a situated
+            # pressure bank makes the option-delta encoding advantageous.
+            winning=copy(request);p=winning["principal_packet"]
+            # Keep this witness within the unchanged raw 512KiB limit.
+            for peer in winning["peer_tips"].values():
+                peer["candidate_actions"]=peer["candidate_actions"][:1]
+            for row in p["situated"]["candidate_actions"]:
+                row["distinct_literal_context"]="historical-"+row["action"]*6000
+            for row in p["options"]:
+                row["distinct_literal_context"]=next(q["distinct_literal_context"] for q in p["situated"]["candidate_actions"] if q["action"]==row["action"])
+            profile=replace(original,live_situated_reuse=True);seen=[]
+            def transport(w):
+                self.assertEqual(expand_live_wire_request(body(w)),winning)
+                seen.append(w);return reply(profile,proposal)
+            provider=ExplicitLiveTurnProvider(**opts(profile),sourcefree_live_attested=True,transport=transport,
+                compact_exact_packet=True,compact_structured_packet=True)
+            self.assertLessEqual(len(canonical(winning).encode("utf-8")),512*1024)
+            self.assertEqual(provider.call(winning),proposal)
+            self.assertEqual(len(seen),1)
+            receipt=provider.usage_snapshot()["receipts"][-1]
+            self.assertEqual(receipt["issued_option_reference_count"],2)
+            self.assertIn("principal_issued_options",body(seen[0]))
+            self.assertIn("principal_issued_options",receipt["wire_attribution"]["user_packet_sections"])
+
+    def test_peer_situated_rosters_exact_and_scoped(self):
+        from dataclasses import replace
+        from um_sorok_organism.types import copy
+        from um_sorok_organism.inference_handoffs import (
+            compile_live_peer_rosters,expand_live_peer_rosters,_situated_pressures)
+        def peer(a,letter):
+            rows=[]
+            for op in ('WAIT','INSPECT','SING'):
+                row={'action':op,'basis':[letter*700],'support_currents':[{'detail':letter*1200}],
+                     'opposed_currents':[],'psychodynamic_status':'QUALIFIED'}
+                row['practical_alternatives']=[{'option_id':a+op+str(i),
+                    'recruitment_pressures':_situated_pressures(row)} for i in range(6)]
+                rows.append(row)
+            return {'actor':{'id':a},'candidate_actions':rows,'accessible':{'cues':[{'id':'private-'+a}]},
+                    'not_principal_access_or_coactor_consent':True}
+        peers={'b':peer('b','b'),'c':peer('c','c')};before=copy(peers)
+        projected,banks,count=compile_live_peer_rosters(peers)
+        self.assertGreater(count,0);self.assertEqual(peers,before)
+        self.assertEqual(expand_live_peer_rosters(projected,banks),peers)
+        self.assertEqual(projected['b']['accessible'],peers['b']['accessible'])
+        bad=copy(banks);bad['b'],bad['c']=bad['c'],bad['b']
+        with self.assertRaisesRegex(ValueError,'LIVE_PEER_ROSTER_DIGEST'):
+            expand_live_peer_rosters(projected,bad)
+        bad=copy(banks);bad['alien']=bad.pop('b')
+        with self.assertRaisesRegex(ValueError,'LIVE_PEER_ROSTER_SCOPE'):
+            expand_live_peer_rosters(projected,bad)
+        bad=copy(projected);bad['b']['actor']['id']='c'
+        with self.assertRaisesRegex(ValueError,'LIVE_PEER_ROSTER_BINDING'):
+            expand_live_peer_rosters(bad,banks)
+        collision=copy(peers);collision['b']['literal']={'$situated_value':0}
+        pp,bb,_=compile_live_peer_rosters(collision)
+        self.assertEqual(set(bb),{'c'});self.assertEqual(pp['b'],collision['b'])
+        self.assertEqual(expand_live_peer_rosters(pp,bb),collision)
+        request={'grade':'SOURCEFREE_CONDITIONAL_LIVE_TURN_NOT_MODEL_ADEQUACY',
+                 'source':'test','principal':'a','principal_packet':{'actor':{'id':'a'},'options':[{'action':'WAIT'}]},
+                 'peer_tips':peers}
+        proposal={'policies':{'a':{'actions':[{'action':'WAIT'}],'formation':{'base':'NONE','rules':[]}}}}
+        for original in (SONNET,DEEP):
+            sizes=[]
+            for compact in (False,True):
+                profile=replace(original,live_situated_reuse=compact)
+                seen=[]
+                def transport(w):
+                    self.assertEqual(expand_live_wire_request(body(w)),request)
+                    seen.append(w);return reply(profile,proposal)
+                provider=ExplicitLiveTurnProvider(**opts(profile),sourcefree_live_attested=True,transport=transport)
+                self.assertEqual(provider.call(request),proposal);self.assertEqual(len(seen),1)
+                receipt=provider.usage_snapshot()['receipts'][-1]
+                self.assertEqual(receipt['request_bytes'],len(canonical(seen[0]).encode('utf-8')))
+                sizes.append(receipt['request_bytes'])
+                if compact:
+                    self.assertGreater(receipt['peer_situated_reference_count'],0)
+                    self.assertIn('PEER-LOCAL EXACT ROSTERS',system(seen[0]))
+            self.assertLess(sizes[1],sizes[0])
+
     def test_situated_reference_strict_inverse_and_terminal_grammar(self):
         from dataclasses import replace
         from um_sorok_organism.inference_handoffs import (compile_checkpoint_situated_references,
@@ -514,6 +925,16 @@ class HandoffCourt(unittest.TestCase):
             for arm in ("native","sonnet","deep","abstain"):
                 profile=replace(SONNET if arm=="sonnet" else DEEP,development_scaffold=True)
                 state={"phase":"make","target":None};pending={};seen=[];fallback=HeuristicSemanticProvider()
+                attempt_wires=[];attempt_pending={}
+                from um_sorok_organism.live_psychological_llm import expand_actor_wire_request
+                attempt_profile=replace(profile,live_situated_reuse=True,actor_attempt_scaffold=True)
+                def attempt_transport(w):
+                    self.assertEqual(expand_actor_wire_request(body(w)),
+                                     {"task":"actor_attempt","actor_source_packet":attempt_pending["packet"]})
+                    attempt_wires.append(len(canonical(w).encode("utf-8")))
+                    return reply(attempt_profile,attempt_pending["proposal"])
+                attempt_provider=ExplicitJSONLLMProvider(**opts(attempt_profile),transport=attempt_transport,
+                    compact_exact_packet=True,compact_structured_packet=True)
                 def transport(w):
                     self.assertIn("ORDINARY OBJECT AFTERLIVES",system(w))
                     self.assertIn("ORDINARY_OBJECT_INVESTMENT",system(w))
@@ -529,8 +950,17 @@ class HandoffCourt(unittest.TestCase):
                             trials=[x for x in p.get("possible_end_trials",[])
                                     if x.get("source_material_object_ref")==state["target"]
                                     and x.get("operation")=="INSPECT"]
-                            if trials:return {"task":task,"possible_end_trial_id":trials[0]["trial_id"]}
-                            return {"task":task,"action":"WAIT"}
+                            proposal=({"task":task,"possible_end_trial_id":trials[0]["trial_id"]}
+                                      if trials else {"task":task,"action":"WAIT"})
+                            if arm in ("sonnet","deep"):
+                                model_proposal=({"task":task,"selection":{"roster":"possible_end_trials",
+                                    "index":p["possible_end_trials"].index(trials[0])}}
+                                    if trials else proposal)
+                                attempt_pending.update(packet=p,proposal=model_proposal)
+                                lowered=attempt_provider.propose(task,p)
+                                self.assertEqual(lowered,proposal)
+                                return lowered
+                            return proposal
                         return fallback.propose(task,p)
                     if task=="expression":return {"task":task,"surface":"Ordinary activity continues."}
                     self.assertEqual(task,"development")
@@ -589,12 +1019,13 @@ class HandoffCourt(unittest.TestCase):
                     self.assertTrue(rt.verify()["valid"])
                     results.append({"arm":arm,"attempt":out["attempt"],"actor":rt.snapshot("father"),
                         "world":rt.ledger.world(),"actors":rt.ledger.actors(),"events":rt.ledger.events(),
-                        "wire_bytes":sum(seen)})
+                        "wire_bytes":sum(seen),"attempt_wire_bytes":sum(attempt_wires)})
                 finally:rt.close()
             for result in results[1:3]:
                 for k in ("attempt","actor","world","actors","events"):
                     self.assertEqual(result[k],results[0][k],k)
                 self.assertGreater(result["wire_bytes"],0)
+                self.assertGreater(result["attempt_wire_bytes"],0)
             print("HANDOFF_R15_OBJECT_AFTERLIVES "+canonical([{"arm":x["arm"],"attempt":x["attempt"],
                 "wire_bytes":x["wire_bytes"],"actor_sha256":digest(x["actor"])} for x in results]))
 

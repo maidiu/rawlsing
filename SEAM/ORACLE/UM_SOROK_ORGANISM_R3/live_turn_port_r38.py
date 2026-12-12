@@ -8,6 +8,8 @@ historical developmental checkpoint cadence, native scientific authorization,
 or an assertion of actual model adequacy.
 """
 from collections import Counter
+from dataclasses import asdict
+from contextlib import contextmanager
 import fcntl
 import json
 from pathlib import Path
@@ -16,6 +18,7 @@ from time import perf_counter_ns
 
 from modern_generation_port_r28 import ConditionalPolicy, policy_check, require, canonical, digest, detached, exact_keys, text
 from um_sorok_organism.semantics import ValidatingSemanticService
+from um_sorok_organism.constitution import actor_access, materialize, compose
 
 GRADE="SOURCEFREE_CONDITIONAL_LIVE_TURN_NOT_MODEL_ADEQUACY"
 MAX_PEERS=8
@@ -63,11 +66,25 @@ class OneTurnPolicy:
         self.rt=runtime;self.provider=provider;self.custody=custody;self.source=source
         self.policy=None;self.started=False;self.principal=None
         self.grade=GRADE
+        self._current_native_read=None
+    @contextmanager
+    def _owner_current_peer_read(self,positions,people,read_projection):
+        """Private native planning stack only; release even on refusal."""
+        require(self._current_native_read is None and not self.started,"LIVE_PEER_READ_REENTRANT")
+        require(self.rt.ledger.latest_event()["chain_hash"]==self.source,"LIVE_PEER_SOURCE_CHANGED")
+        self._current_native_read=(positions,people,read_projection)
+        try:yield
+        finally:self._current_native_read=None
     def peer_tips(self,principal,packet):
-        people=self.rt.ledger.actors()
-        w=self.rt.ledger.world(self.rt.world_id)[1]
-        loc=w["positions"].get(principal)
-        relevant={a for a in people if a!=principal and w["positions"].get(a)==loc}
+        # Reuse only this occasion's native bodies, not any prior actor state.
+        require(self.rt.ledger.latest_event()["chain_hash"]==self.source,"LIVE_PEER_SOURCE_CHANGED")
+        if self._current_native_read is None:
+            people=self.rt.ledger.actors()
+            w=self.rt.ledger.world(self.rt.world_id)[1]
+            positions=w["positions"];read_projection=None
+        else:positions,people,read_projection=self._current_native_read
+        loc=positions.get(principal)
+        relevant={a for a in people if a!=principal and positions.get(a)==loc}
         for pool in ("practical_options","addressed_lexical_options"):
             for q in packet.get(pool,[]):
                 peer=q.get("world_request",{}).get("addressed_party_ref")
@@ -75,13 +92,20 @@ class OneTurnPolicy:
         require(len(relevant)<=MAX_PEERS,"LIVE_PEER_SCOPE_REQUIRES_EXPLICIT_QUALIFICATION")
         out={}
         for a in sorted(relevant):
-            tip=self.rt.situated(a);own=self.rt.see(a)
+            if read_projection is None:
+                const=materialize(people[a],w)
+                access=actor_access(people[a],w)
+                own=asdict(access)
+                tip=asdict(compose(const,access))
+            else:
+                own,tip=read_projection(a)
             out[a]={"actor":{"id":a,"role":people[a]["role"],"body":people[a]["body"]},
                     "accessible":{k:v for k,v in own.items() if k!="inaccessible_count"},
                     "candidate_actions":tip["candidate_actions"],"recruited":tip["recruited"],
                     "currents":tip["currents"],"inhibited":tip["inhibited"],
                     "antagonisms":tip["antagonisms"],
                     "not_principal_access_or_coactor_consent":True}
+        require(self.rt.ledger.latest_event()["chain_hash"]==self.source,"LIVE_PEER_SOURCE_CHANGED")
         return detached(out)
     def propose(self,task,packet):
         if self.policy is None:
@@ -89,7 +113,9 @@ class OneTurnPolicy:
             require(task=="actor_attempt" and packet.get("requesting_actor") is None,
                     "LIVE_NO_PRINCIPAL_SELECTION")
             self.principal=packet.get("actor",{}).get("id")
-            require(self.principal in self.rt.ledger.actors(),"LIVE_UNKNOWN_PRINCIPAL")
+            people=(self._current_native_read[1] if self._current_native_read is not None
+                    else self.rt.ledger.actors())
+            require(self.principal in people,"LIVE_UNKNOWN_PRINCIPAL")
             # Reserve before any paid call; on invalid context still conserve
             # the held selection occasion. No raw private packet in receipts.
             self.custody.reserve(self.source,{"source":self.source,"principal":self.principal,
@@ -113,7 +139,9 @@ class OneTurnPolicy:
                 policies=result["policies"]
                 require(self.principal in policies and set(policies)<={self.principal,*tips},
                         "LIVE_POLICY_FOREIGN_ACTOR")
-                for p in policies.values():policy_check(p)
+                for p in policies.values():
+                    policy_check(p)
+                    require("course_election" not in p,"LIVE_TURN_NO_HISTORICAL_INTERVAL_ELECTION")
                 rehearsal=None
                 if "private_rehearsal" in result:
                     r=result["private_rehearsal"]
@@ -143,7 +171,11 @@ class OneTurnPolicy:
                                  "allocation_basis","allocation_owner_head","allocation_qualification_digest",
                                  "allocation_identity","budget_identity","budget_request_sha256","envelope_decision","envelope_qualification_digest",
                                  "wire_packet_bytes","packet_variant",
-                                     "alias_count","structured_field_count","handoff_ids","inference_profile_sha256","prompt_sha256")}
+                                     "alias_count","structured_field_count","handoff_ids","inference_profile_sha256","prompt_sha256",
+                                     "request_sha256","wire_attribution","prompt_variant","situated_reference_count","situated_bank_bytes",
+                                     "peer_situated_reference_count","peer_situated_bank_bytes",
+                                     "live_response_abi","live_semantic_response_sha256","live_native_response_sha256",
+                                     "live_semantic_response_bytes","live_native_response_bytes")}
                 self.custody.update(self.source,**row)
         return self.policy.propose(task,packet)
 
@@ -163,7 +195,7 @@ class LiveTurnSession:
         require(runtime.verify()["valid"],"LIVE_NATIVE_CHAIN_INVALID")
         root=runtime.ledger.events(limit=1)[0]["chain_hash"]
         self.custody=LiveAttemptCustody(custody_path,root)
-    def _run(self,operation):
+    def _run(self,operation,*,native_segment=False):
         with self.custody.path.with_suffix(self.custody.path.suffix+".lock").open("a") as lock:
             fcntl.flock(lock,fcntl.LOCK_EX)
             before=self.rt.verify()
@@ -177,14 +209,36 @@ class LiveTurnSession:
                 require(after["valid"],"LIVE_NATIVE_CHAIN_INVALID")
                 count=after["events"]-before["events"]
                 require(count in (0,1),"LIVE_MULTIPLE_NATIVE_EVENTS")
-                if count==1:
+                if native_segment:
+                    # The existing mixed-history owner determines the segment,
+                    # not the provider. Each call is bounded to one native event.
+                    segments=result["segments"]
+                    require(len(segments)==count,"LIVE_MIXED_SEGMENT_COUNT")
+                    if count:
+                        evt=self.rt.ledger.latest_event();segment=segments[0]
+                        expected={"QUALIFIED_ORDINARY_INTERVAL":"COMPRESSED_ORDINARY_LIFE",
+                                  "CONDITIONAL_BIRTH":"FAMILY_CHILD_BORN",
+                                  "DUE_ACTOR_OCCASION":"ACTOR_LIFE_TRANSITION",
+                                  "INDEPENDENT_DETAIL":"ACTOR_LIFE_TRANSITION"}
+                        require(segment["receipt"]==evt["id"] and
+                                segment["through_clock"]==evt["clock"]==result["actual_modeled_clock"] and
+                                expected.get(segment["kind"])==evt["kind"],"LIVE_MIXED_SEGMENT_MISMATCH")
+                        require(p.started==(evt["kind"]=="ACTOR_LIFE_TRANSITION"),
+                                "LIVE_MIXED_SEMANTIC_BOUNDARY")
+                    result={**result,"provider_attempted":p.started,
+                            "native_segment_not_inferred_microhistory":True}
+                if count==1 and (not native_segment or p.started):
                     require(p.started and p.policy is not None,"LIVE_NATIVE_EVENT_WITHOUT_POLICY")
                     evt=self.rt.ledger.latest_event()
                     require(evt["kind"]=="ACTOR_LIFE_TRANSITION" and evt["actor_id"]==p.principal,
                             "LIVE_NATIVE_EVENT_MISMATCH")
                     self.custody.update(source,outcome="ACTUAL_TURN_COMMITTED",
                         native_receipt=evt["id"],after_hash=after["last_hash"],
-                        local_semantic_tasks=dict(p.policy.counts),conditional_routes=dict(p.policy.routes),
+                        local_semantic_tasks=dict(p.policy.counts),
+                        principal_local_semantic_tasks=dict(p.policy.actor_task_counts.get(p.principal,{})),
+                        other_local_semantic_tasks={a:dict(v) for a,v in p.policy.actor_task_counts.items() if a!=p.principal},
+                        unattributed_local_semantic_tasks=dict(p.policy.unattributed_task_counts),
+                        conditional_routes=dict(p.policy.routes),
                         local_packet_bytes=p.policy.packet_bytes)
                 else:require(not p.started,"LIVE_POLICY_WITHOUT_NATIVE_EVENT")
                 return result
@@ -207,6 +261,20 @@ class LiveTurnSession:
         return self._run(lambda:encounter.independent_actor_beat(actor))
     def continue_independent(self,*,interval_origin=None):
         return self._run(lambda:self.rt.continue_without_user(beats=1,interval_origin=interval_origin))
+    def continue_mixed_segment(self,target_clock,*,cadence_origin,ordinary_span,detail_beats,
+                               period_processes=None):
+        """One actual mixed-history segment, not a second scheduler.
+
+        Passive historical reproduction never needs a response. An actual
+        due or independently scheduled detail invokes the existing lazy
+        actor-specific provider at its own semantic boundary. No automatic
+        rescheduling, catch-up, additional allocation or remote retries.
+        """
+        return self._run(lambda:self.rt.continue_mixed_history(target_clock,
+            cadence_origin=cadence_origin,ordinary_span=ordinary_span,
+            detail_beats=detail_beats,max_segments=1,period_processes=period_processes),
+            native_segment=True)
+
     def bind_neighbor(self,user_id,*,mii_module=None):
         """Attach to the existing multi-beat owner without a second scheduler.
 

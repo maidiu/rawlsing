@@ -10,6 +10,7 @@ from inference_lab_cli import capture_course
 from um_sorok_organism.inference_lab_campaign import (
     build_plan, verify_plan, execute_plan, select_cases)
 from um_sorok_organism.inference_lab import WorkloadCapture
+from um_sorok_organism.live_psychological_llm import expand_actor_wire_request
 from um_sorok_organism.live_psychological_llm import (
     ExplicitJSONLLMProvider, _expand_exact_aliases, _expand_structured_fields)
 from um_sorok_organism.semantics import CallbackLLMProvider
@@ -59,9 +60,11 @@ class InferenceCampaignR19(unittest.TestCase):
             self.assertEqual(req["max_completion_tokens"],500)
             self.assertEqual(req["model"],"fixture-a" if expected["arm"]=="F" else "fixture-b")
             body=json.loads(req["messages"][1]["content"])
-            packet=_expand_exact_aliases(body["task"],body["actor_source_packet"],
-                                         body.get("same_call_exact_aliases",{}))
-            packet=_expand_structured_fields(body["task"],packet,body.get("reconstructed_fields",{}))
+            if body["task"] in ("actor_attempt","development"):
+                packet=expand_actor_wire_request(body)["actor_source_packet"]
+            else:
+                packet=_expand_exact_aliases(body["task"],body["actor_source_packet"],body.get("same_call_exact_aliases",{}))
+                packet=_expand_structured_fields(body["task"],packet,body.get("reconstructed_fields",{}))
             row=rows[expected["seq"]]
             self.assertEqual(digest(packet),row["packet_digest"])
             answer=copy(row["proposal"]);answer.setdefault("task",row["task"])

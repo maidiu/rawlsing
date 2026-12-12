@@ -253,7 +253,18 @@ class LivedRelationCourt(unittest.TestCase):
                             self.assertTrue(row["provider_called"])
                             self.assertEqual(row["transport_receipt"]["attempts"],1)
                             self.assertEqual(row["conditional_routes"]["private_comparison_selected"],1)
-                            self.assertEqual(row["local_semantic_tasks"]["development"],1)
+                            # Native owner develops separately for each affected
+                            # person. The principal's one development task is
+                            # not the total across all actual receiving Others.
+                            from collections import Counter
+                            self.assertEqual(row["principal_local_semantic_tasks"]["development"],1)
+                            other=row["other_local_semantic_tasks"]
+                            self.assertNotIn(aid,other)
+                            self.assertTrue(set(other)<=set(rt.ledger.actors())-{aid})
+                            tasks=Counter(row["principal_local_semantic_tasks"])
+                            tasks.update(row["unattributed_local_semantic_tasks"])
+                            for counts in other.values():tasks.update(counts)
+                            self.assertEqual(dict(tasks),row["local_semantic_tasks"])
                             self.assertEqual(sum(v for k,v in row["conditional_routes"].items() if k.startswith("typed_")),reservations[0][0])
                             calls.append({"phase":phase,"nominations":reservations[0][0],"wire_bytes":reservations[0][1],
                                 "saved_bytes":reservations[0][2],"comparison_shared":reservations[0][3]})
@@ -302,7 +313,7 @@ class LivedRelationCourt(unittest.TestCase):
         original=CallbackLLMProvider.propose;step=ConstitutiveRuntime.step
         field="historically_possible_reconstitutive_relation_revisions"
         for child,profile in ((False,SONNET),(True,DEEP)):
-            active=replace(profile,development_scaffold=True);pending={};nominations=[];actual=[]
+            active=replace(profile,development_scaffold=True);pending={};nominations=[];actual=[];recruited=[];comparisons=[]
             def transport(w):
                 self.assertIn("RECONSTITUTIVE_RELATION_REVISION",system(w))
                 self.assertEqual(body(w)["actor_source_packet"],pending["p"])
@@ -310,6 +321,38 @@ class LivedRelationCourt(unittest.TestCase):
             provider=ExplicitJSONLLMProvider(**opts(active),transport=transport)
             def bridge(self_provider,task,p):
                 native=original(self_provider,task,p)
+                if task=="actor_attempt":
+                    if native.get("private_rehearsal_id") is not None:
+                        rows=p.get("private_comparison_options",[])
+                        prim=next((q for q in rows if q["rehearsal_id"]==native["private_rehearsal_id"]),None)
+                        comp=next((q for q in rows if q["rehearsal_id"]==native.get("private_rehearsal_companion_id")),None)
+                        if prim and comp and prim.get("relation_object",{}).get("source_form_ref")=="meaning":
+                            obj=prim["relation_object"]
+                            pol={"private_comparison":{"primary":{"object_kind":"RELATION",
+                                "object_match":{k:obj[k] for k in ("relation_ref","source_form_ref","target_form_ref")}},
+                                "companion":{"object_kind":"ORDINARY_MEMORY","memory_ref":comp["memory_ref"]},
+                                "meaning":native["private_rehearsal_content"]}}
+                            policy_check(pol)
+                            qualified=ConditionalPolicy({p["actor"]["id"]:pol}).propose(task,p)
+                            self.assertEqual(qualified,native);comparisons.append(obj["relation_ref"])
+                            return qualified
+                    if actual and native.get("practical_option_id") is not None:
+                        rows=[q for q in p.get("practical_options",[]) if q.get("option_id")==native["practical_option_id"]]
+                        cs=[c for c in p["situated"]["currents"] if c.get("relation_ref")==actual[-1]
+                            and c.get("kind") in ("OPERATIVE_RELATION","INDIRECT_INHIBITED_RELATION")]
+                        if len(rows)==1 and cs:
+                            self.assertEqual(len(cs),1);self.assertEqual(cs[0]["relation"],"ACTIVATES")
+                            q=rows[0];guard={k:cs[0][k] for k in ("kind","relation_ref","relation","source_form_ref","target_form_ref")}
+                            def policy(g):
+                                return {"actions":[{"action":q["operation"],"option_match":{
+                                    k:q[k] for k in ("project_id","world_request","grounds_status") if k in q},
+                                    "current_match":g},{"action":"WAIT"}]}
+                            pol=policy(guard);policy_check(pol)
+                            self.assertEqual(ConditionalPolicy({p["actor"]["id"]:pol}).propose(task,p),native)
+                            old=policy({**guard,"relation":"RECRUITS"})
+                            self.assertEqual(ConditionalPolicy({p["actor"]["id"]:old}).propose(task,p),{"task":task,"action":"WAIT"})
+                            recruited.append(guard["relation_ref"])
+                    return native
                 if task!="development":return native
                 # Only the actual relation-object comparison, not its
                 # ordinary affect or motif counterpart.
@@ -322,21 +365,37 @@ class LivedRelationCourt(unittest.TestCase):
                 pending.update(p=p,response={"task":"development","decisions":[*({"candidate":c} for c in native["candidates"]),item]})
                 out=provider.propose(task,p)
                 self.assertEqual(out["candidates"][:-1],native["candidates"])
-                nominations.append((p["actor"]["id"],q["basis"]["relation_ref"]))
-                return out
+                b=q["basis"]
+                rule={"offer":field,"construct":"RECONSTITUTIVE_RELATION_REVISION",
+                      "match":{"basis":{k:b[k] for k in ("relation_ref","source_form_ref","target_form_ref","previous_relation")}},
+                      "augment":{"new_relation":"ACTIVATES"}}
+                pol={"formation":{"base":"NONE","rules":[rule]}};policy_check(pol)
+                compiled=ConditionalPolicy({p["actor"]["id"]:pol}).propose(task,p)
+                self.assertEqual(compiled["candidates"],out["candidates"][-1:])
+                bad=copy(p);bad[field]=[q,q]
+                self.assertEqual(ConditionalPolicy({p["actor"]["id"]:pol}).propose(task,bad)["candidates"],[])
+                nominations.append((p["actor"]["id"],b["relation_ref"]))
+                return {"task":task,"candidates":native["candidates"]+compiled["candidates"]}
             def observe(rt,aid,*a,**kw):
                 before=len(nominations);out=step(rt,aid,*a,**kw)
                 if len(nominations)>before:
                     who,ident=nominations[-1]
-                    owner=rt.snapshot(who);links=[l for l in owner["links"] if l.get("id")==ident]
+                    # project_reconstitutive_relation_revisions takes the
+                    # raw actor ledger (id, evidence paths, memories), not an
+                    # already materialized Constitution with actor key.
+                    owner=rt.ledger.actor(who)[1]
+                    links=[l for l in owner["links"] if l.get("id")==ident]
                     self.assertEqual(len(links),1)
                     self.assertEqual(project_reconstitutive_relation_revisions(owner,links[0])["relation"],"ACTIVATES")
                     self.assertEqual(links[0]["relational_history"][-1]["relation"],"RECRUITS")
+                    materialized=[l for l in rt.snapshot(who)["links"] if l.get("id")==ident]
+                    self.assertEqual(len(materialized),1)
+                    self.assertEqual(materialized[0]["relation"],"ACTIVATES")
                     actual.append(ident)
                 return out
             with tempfile.TemporaryDirectory() as d,patch.object(CallbackLLMProvider,"propose",bridge),patch.object(ConstitutiveRuntime,"step",observe):
                 RelationMotifAsAffect().arm(Path(d)/"revision",child,"abstain")
-            self.assertEqual(len(actual),1)
+            self.assertEqual(len(actual),1);self.assertEqual(comparisons,actual);self.assertEqual(recruited,actual)
             print("R24_RELATION_REVISION "+canonical({"child":child,"native_revisions":len(actual)}),flush=True)
 
     def test_private_reconstitution_semantic_only_source_binding(self):

@@ -319,6 +319,9 @@ def compose(constitution,access,limit=50):
         if not work_care_available(constitution,access,formation.get('work_care_basis')):return False
         basis=formation.get('symbolic_means_basis')
         return basis is None or symbolic_basis_available(constitution,access,basis)
+    # Same immutable materialized constitution/access for this entire composition.
+    # Qualify each form once; this set is not retained across occasions.
+    qualified=set()
     for fid,f in forms.items():
         if not source_available(f):
             dormant.append(fid);continue
@@ -327,6 +330,7 @@ def compose(constitution,access,limit=50):
         if f.get('body_min',0)>constitution.body['motor']:inhibited.append(fid);continue
         if not _form_in_scope(f,access):
             dormant.append(fid);continue
+        qualified.add(fid)
         match=set(str(x).lower() for x in f.get('cues',[]))
         # A source-qualified work/care organization recruits from the actual
         # particular social field, before lexical cue matching. The source
@@ -342,10 +346,6 @@ def compose(constitution,access,limit=50):
     # Keep R3's historically admitted PRE-A0 relations and extra relation
     # kinds; do not overwrite them with the older R18 constitution module.
     seed=set(active)
-    qualified={fid for fid,f in forms.items()
-        if f.get('lifecycle') not in ('ENDED','DORMANT')
-        and f.get('body_min',0)<=constitution.body['motor']
-        and _form_in_scope(f,access) and source_available(f)}
     valid_links=[link for link in situated_relation_links(constitution.links,access.location)
         if link.get('source') in forms and link.get('target') in forms
         and (not link.get('contexts') or access.location in link['contexts'])]

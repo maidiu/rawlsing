@@ -10,6 +10,7 @@ import unittest
 from unittest.mock import patch
 
 from um_sorok_organism.types import canonical, copy, digest
+from um_sorok_organism.live_psychological_llm import expand_actor_wire_request
 from um_sorok_organism.live_psychological_llm import (
     ExplicitJSONLLMProvider, _compile_structured_fields,
     _expand_structured_fields, _expand_exact_aliases,
@@ -61,9 +62,11 @@ class StructuredPacketEconomyR13(unittest.TestCase):
                 body=json.loads(req["messages"][1]["content"])
                 task=body["task"]
                 fields=body.get("reconstructed_fields",{})
-                p=_expand_exact_aliases(task,body["actor_source_packet"],
-                                       body.get("same_call_exact_aliases",{}))
-                p=_expand_structured_fields(task,p,fields)
+                if task in ("actor_attempt","development"):
+                    p=expand_actor_wire_request(body)["actor_source_packet"]
+                else:
+                    p=_expand_exact_aliases(task,body["actor_source_packet"],body.get("same_call_exact_aliases",{}))
+                    p=_expand_structured_fields(task,p,fields)
                 witnesses.append((task,digest(p)))
                 if fields:
                     self.assertIn("Do not add other forms",req["messages"][0]["content"])
