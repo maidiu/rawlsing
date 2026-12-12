@@ -324,6 +324,39 @@ class BudgetStop(RuntimeError):
     pass
 
 
+def assess_compiled_context(request,*,model,endpoint,context_tokens,input_ceiling,output_limit,
+                            per_request_wire_limit,completion_limit_field,evidence):
+    """Exact final-wire context preflight, not tokenization or cost proof.
+
+    Evidence comes from the caller's qualified model tokenizer/counting
+    mechanism; this code authenticates binding, not its external truth.
+    No byte-to-token guess, silent fallback or additional provider call.
+    """
+    if (type(request) is not dict or request.get("model")!=model
+            or type(model) is not str or not model or type(endpoint) is not str or not endpoint
+            or completion_limit_field not in ("max_tokens","max_completion_tokens")
+            or request.get(completion_limit_field)!=output_limit):
+        raise BudgetStop("LAB_CONTEXT_PROVIDER_BINDING")
+    for x in (context_tokens,input_ceiling,output_limit,per_request_wire_limit):
+        if type(x) is not int or x<=0:raise ValueError("LAB_CONTEXT_LIMIT")
+    if size(request)>per_request_wire_limit:raise BudgetStop("LAB_CONTEXT_WIRE_LIMIT")
+    if (type(evidence) is not dict or set(evidence)!={"model","endpoint_sha256","request_sha256",
+            "input_tokens","grade","count_source"} or evidence["model"]!=model
+            or evidence["endpoint_sha256"]!=digest(endpoint) or evidence["request_sha256"]!=digest(request)
+            or evidence["grade"] not in ("EXACT_MODEL_INPUT_TOKENS","CONSERVATIVE_MODEL_INPUT_TOKEN_UPPER_BOUND")
+            or type(evidence["count_source"]) is not str or not evidence["count_source"]
+            or type(evidence["input_tokens"]) is not int or evidence["input_tokens"]<0):
+        raise BudgetStop("LAB_CONTEXT_COUNT_UNQUALIFIED")
+    n=evidence["input_tokens"]
+    if n>input_ceiling:raise BudgetStop("LAB_CONTEXT_INPUT_CEILING")
+    if n+output_limit>context_tokens:raise BudgetStop("LAB_CONTEXT_WINDOW")
+    return {"grade":"DECLARED_MODEL_CONTEXT_PREFLIGHT_NOT_BILLING_GUARANTEE",
+            "request_sha256":digest(request),"model":model,"wire_bytes":size(request),
+            "count_grade":evidence["grade"],"input_tokens":n,"output_reservation_tokens":output_limit,
+            "context_tokens":context_tokens,"input_ceiling":input_ceiling,
+            "context_remaining_after_reservation":context_tokens-n-output_limit}
+
+
 class LiveBudget:
     """Single-process, single-use spend authorization with durable reservations.
 
@@ -452,8 +485,19 @@ class LiveBudget:
 
 class _BudgetedWireMixin:
     """One existing LiveBudget for ordinary, historical and one-response live wire dispatch."""
-    def __init__(self,*,budget,budget_profile=None,**kwargs):
+    def __init__(self,*,budget,budget_profile=None,context_policy=None,context_evidence=None,**kwargs):
         if not isinstance(budget,LiveBudget):raise TypeError("LAB_BUDGET_REQUIRED")
+        if (context_policy is None)!=(context_evidence is None):
+            raise ValueError("LAB_CONTEXT_POLICY_EVIDENCE_PAIR")
+        if context_policy is not None:
+            if (type(context_policy) is not dict or set(context_policy)!={"context_tokens","per_request_wire_limit","count_source"}
+                    or type(context_policy["count_source"]) is not str or not context_policy["count_source"]
+                    or not callable(context_evidence)):
+                raise ValueError("LAB_CONTEXT_POLICY")
+            _integer(context_policy["context_tokens"],1,10**7)
+            _integer(context_policy["per_request_wire_limit"],1,10**12)
+        self.context_policy=copy(context_policy);self.context_evidence=context_evidence
+        self._context_receipt=None
         if kwargs.get("transport") is not None:
             raise ValueError("LAB_LIVE_NO_TRANSPORT_OVERRIDE")
         if "completion_token_limit" in kwargs:
@@ -471,11 +515,23 @@ class _BudgetedWireMixin:
         if not self.budget.dispatch_lock.acquire(blocking=False):
             if receipt is not None:receipt.update(attempts=0,budget_disposition="CONCURRENT_REFUSED")
             raise BudgetStop("LAB_SHARED_BUDGET_CONCURRENT_DISPATCH")
-        before=self.budget.calls
+        before=self.budget.calls;self._context_receipt=None
         try:
+            if self.context_policy is not None:
+                p=self.budget.profile(self.budget_profile)
+                evidence=self.context_evidence(copy(payload))
+                if type(evidence) is not dict or evidence.get("count_source")!=self.context_policy["count_source"]:
+                    raise BudgetStop("LAB_CONTEXT_COUNT_SOURCE")
+                self._context_receipt=assess_compiled_context(payload,model=self.model,endpoint=self.endpoint,
+                    context_tokens=self.context_policy["context_tokens"],input_ceiling=p["input_ceiling"],
+                    output_limit=p["output_limit"],per_request_wire_limit=self.context_policy["per_request_wire_limit"],
+                    completion_limit_field=self.completion_limit_field,evidence=evidence)
             return super()._dispatch_wire(payload,receipt)
         finally:
             if receipt is not None:
+                if self.context_policy is not None:
+                    receipt["context_preflight"]=copy(self._context_receipt)
+                    if self._context_receipt is None:receipt["context_disposition"]="REFUSED"
                 n=self.budget.calls-before
                 receipt["attempts"]=n
                 receipt["budget_profile"]=self.budget_profile
@@ -866,6 +922,7 @@ class CombinedAllocationProvider:
                 "compact_structured_packet":p.compact_structured_packet,
                 "compact_task_prompt":p.compact_task_prompt,
                 "timeout_seconds":p.timeout_seconds,
+                **({"context_policy":p.context_policy} if p.context_policy is not None else {}),
                 "wire_contract":p.configured_wire_contract_identity()})
         self.envelope=demand_envelope;self.envelope_dispatch=sourcefree_envelope_dispatch
         if type(sourcefree_envelope_dispatch) is not bool or (sourcefree_envelope_dispatch and demand_envelope is None):
