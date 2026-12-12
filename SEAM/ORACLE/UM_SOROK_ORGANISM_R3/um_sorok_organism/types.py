@@ -74,6 +74,7 @@ class Constitution:
     object_encounters: list[dict] = field(default_factory=list)
     material_investments: list[dict] = field(default_factory=list)
     practice_exposures: list[dict] = field(default_factory=list)
+    fictional_practice_period_refs: list[str] = field(default_factory=list)
     undergone_care_periods: list[dict] = field(default_factory=list)
     co_regulation_orientations: list[dict] = field(default_factory=list)
     experienced_care_events: list[dict] = field(default_factory=list)

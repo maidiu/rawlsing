@@ -8,7 +8,7 @@ from .activity import eligible_activities, annotate_interactivity_relations
 from .psychodynamics import enact_currents
 from .relational_metabolism import derive_relational_metabolism, situated_relation_links, quarantine_pairs, qualified_relation_links, qualified_motifs
 from .plans import qualified_learned_compositions
-from .practical_difference import practical_alternatives, familiar_destination_rows
+from .practical_difference import practical_alternatives, familiar_destination_rows, fictional_adult_destination_rows
 from .historical_symbolic_means import symbolic_basis_available
 from .preproject_agency import recruit_preproject_anticipations
 from .prospective_horizon import project_trial_horizons
@@ -94,6 +94,7 @@ def materialize(actor,world):
         object_encounters=copy(actor.get('object_encounters',[])),
         material_investments=copy(actor.get('material_investments',[])),
         practice_exposures=copy(actor.get('practice_exposures',[])),
+        fictional_practice_period_refs=copy(actor.get('fictional_practice_period_refs',[])),
         qualified_aggregate_practice_world_refs=world_refs,
         qualified_household_cargo_course_refs=household_refs,
         qualified_vocal_livelihood_source_refs=vocal_refs,
@@ -1011,6 +1012,10 @@ def compose(constitution,access,limit=50):
         actions.setdefault('MOVE',{'action':'MOVE','score':.045,
             'basis':['ACTOR_LIVED_FAMILIAR_DESTINATION'],
             'opportunity':'POSSIBLE_RETURN_NOT_CURRENT_PERMISSION'})
+    if eligible(constitution.body,'MOVE')[0] and fictional_adult_destination_rows(constitution,access):
+        actions.setdefault('MOVE',{'action':'MOVE','score':.045,'basis':[],
+            'opportunity':'FICTIONAL_ANTECEDENT_PLACE_NOT_CURRENT_PERMISSION'})
+        actions['MOVE']['basis'].append('ACTOR_CONSTRUCTED_AGGREGATE_PLACE_HISTORY')
     # A retained actual own purchase can open delivery without a named
     # household undertaking. Enter BEFORE enact_currents; never restore a
     # suspended action at the practical-binding stage. The household owner

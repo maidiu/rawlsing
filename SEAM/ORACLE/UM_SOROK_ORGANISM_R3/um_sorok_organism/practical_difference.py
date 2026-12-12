@@ -87,6 +87,26 @@ def familiar_destination_rows(constitution,access):
     return list(found.values())
 
 
+def fictional_adult_destination_rows(constitution,access):
+    """A separate fictional antecedent, never an actual lived-site receipt."""
+    if constitution.actor!=access.actor:return []
+    from .bounded_adult_history import fictional_adult_practice_sources
+    from .types import digest
+    actual={r['site'] for r in familiar_destination_rows(constitution,access)}
+    groups={}
+    for r in fictional_adult_practice_sources(constitution):
+        site=r['location']
+        if site==access.location or site in actual:continue
+        groups.setdefault(site,[]).append({'practice_ref':r['id'],
+            'practice_digest':digest(r),'operation':r['operation'],
+            'modeled_participation_days':r['modeled_participation_days']})
+    return [{'site':site,'actor':constitution.actor,'practice_sources':sorted(rows,key=lambda r:r['practice_ref']),
+             'basis_grade':'FICTIONAL_ABDUCTIVE_INITIALIZATION',
+             'not_observed_episode_or_conscious_recollection':True,
+             'not_current_route_or_entry_permission':True}
+            for site,rows in sorted(groups.items())]
+
+
 def practical_alternatives(constitution,access,option):
     """A named option remains distinct beneath one executable operation.
 
@@ -294,6 +314,18 @@ def practical_alternatives(constitution,access,option):
                 'world_request':{'operation':act,'addressed_party_ref':None,
                                  'material_object_ref':site},
                 'familiar_destination_basis':copy(destination),
+                'anticipated_difference':None,'beneficiary_as_apprehended':None,
+                'priority':None,'not_actor_self_account':True,'not_world_outcome':True,
+                'source_grade':GRADE})
+        for destination in fictional_adult_destination_rows(constitution,access):
+            alts.append({'option_id':stable_id('fictional_adult_destination',{
+                'actor':actor,'clock':clock,'source':destination,'from':access.location}),
+                'actor':actor,'as_of_clock':clock,'operation':act,'project_id':None,
+                'grounds_status':'FICTIONAL_AGGREGATE_HISTORICAL_DESTINATION',
+                'binding_status':'CONSTRUCTED_PLACE_HISTORY_NOT_CURRENT_ACCESS',
+                'world_request':{'operation':act,'addressed_party_ref':None,
+                                 'material_object_ref':destination['site']},
+                'fictional_adult_destination_basis':copy(destination),
                 'anticipated_difference':None,'beneficiary_as_apprehended':None,
                 'priority':None,'not_actor_self_account':True,'not_world_outcome':True,
                 'source_grade':GRADE})
