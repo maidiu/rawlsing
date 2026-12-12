@@ -95,7 +95,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 4ed0a9ba7babf1f9370b4fde0c570db4e6f31e27
+          ref: 28ee2788194655353589dd18fea589deb0b3dd7a
           fetch-depth: 3
           persist-credentials: false
       - uses: actions/setup-python@v5
@@ -103,13 +103,13 @@ jobs:
           python-version: '3.12'
       - name: exact new controllerless stock source
         run: |
-          test "$(git rev-parse HEAD)" = 4ed0a9ba7babf1f9370b4fde0c570db4e6f31e27
-          test "$(git rev-parse HEAD^)" = 1fe42a9ad59ec1866ab75abeec5406bfb9acfe6d
-          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/material_provisioning.py)" = 0f598c464867cb02bd312930f063de2a95ee041d
+          test "$(git rev-parse HEAD)" = 28ee2788194655353589dd18fea589deb0b3dd7a
+          test "$(git rev-parse HEAD^)" = 4ed0a9ba7babf1f9370b4fde0c570db4e6f31e27
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/material_provisioning.py)" = 07ac91333706e77fa56dcd02769aa0c0a691e38a
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/routine_sources.py)" = a6184acb93c85f48c2657b78d37e8fb494b5709a
       - name: native actual elected stock period and incumbent adult entrance
         working-directory: SEAM/ORACLE/UM_SOROK_ORGANISM_R3
         env:
           PYTHONPATH: ".:tests"
         run: |
-          python ${{ matrix.interpreter }} -m unittest -v tests.test_h285_controllerless_stock tests.test_convergence_adult_compression_entrance tests.test_h114_actor_lived_course tests.test_h137_originary_world tests.test_h83_m2_release_election tests.test_h84_m2_historical_release_election
+          python ${{ matrix.interpreter }} -m unittest -v tests.test_h285_controllerless_stock tests.test_convergence_adult_compression_entrance tests.test_h114_actor_lived_course tests.test_h137_originary_world tests.test_h83_m2_release_election tests.test_h84_m2_historical_release_election tests.test_h38_m2_institutional_supply
