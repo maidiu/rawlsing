@@ -750,6 +750,7 @@ CONTEXT_FIELDS={
     'RECENT_STANDING_RENT_EFFECT':{'kind','terms_ref','rent_ref','standing_ref','max_age','minimum'},
     'ACTOR_FEASIBLE_RESIDENTIAL_APPLICATION':{'kind','actor_ref','terms_ref'},
     'ACTOR_FEASIBLE_DEPENDENT_TRANSPORT':{'kind','actor_ref','child_ref','destination_ref'},
+    'DEPENDENT_ARRIVAL_OTHER_CULTURAL_OPENING':{'kind','child_ref','other_ref','crossing_ref','program_ref','activity','max_crossing_gap'},
     'ACTOR_FEASIBLE_FEEDING':{'kind','actor_ref','recipient_ref','food_source'},
     'RECENT_HOUSEHOLD_DELIVERY_AND_FEEDING':{'kind','household_ref','delivery_ref','feeding_ref','max_age'},
     'RECENT_OWN_SERVICE_REPAYMENT':{'kind','actor_ref','employment_site','settlement_ref','max_age','minimum'},
@@ -814,6 +815,10 @@ def qualify_notice_context_requirements(rows):
                     or not 0<=q['max_age']<=3650 or type(q['minimum']) not in (int,float)
                     or not math.isfinite(q['minimum']) or not 0<q['minimum']<=1000000):
                 raise ValueError('CONTINGENT_CONTEXT_INVALID_SETTLED_COURSE')
+        if kind=='DEPENDENT_ARRIVAL_OTHER_CULTURAL_OPENING' and (q['child_ref']==q['other_ref']
+                or q['activity'] not in DROP_IN_ACTIVITIES or type(q['max_crossing_gap']) is not int
+                or not 1<=q['max_crossing_gap']<=32):
+            raise ValueError('CONTINGENT_CONTEXT_INVALID_DEPENDENT_CULTURAL_OPENING')
         if kind=='ACTOR_FEASIBLE_FEEDING' and (q['actor_ref']==q['recipient_ref']
                 or q['food_source'] not in ('GIVER_HELD_FOOD','MUTUAL_AID_FOOD','SHARED_SITE_FOOD')):
             raise ValueError('CONTINGENT_CONTEXT_INVALID_FEEDING_OPENING')
@@ -1030,6 +1035,10 @@ def resolve_notice_context(world,actors,location,requirements):
             from .household_reproduction import actual_household_delivery_and_feeding
             row=actual_household_delivery_and_feeding(world,q['household_ref'],q['delivery_ref'],q['feeding_ref'])
             if row is not None and row['site']==location and 0<=now-row['feeding_clock']<=q['max_age']:basis=row
+        elif kind=='DEPENDENT_ARRIVAL_OTHER_CULTURAL_OPENING':
+            from .ordinary_occasions import feasible_cultural_contact_after_dependent_arrival
+            basis=feasible_cultural_contact_after_dependent_arrival(world,actors,location,q['child_ref'],
+                q['other_ref'],q['crossing_ref'],q['program_ref'],q['activity'],q['max_crossing_gap'])
         elif kind=='ACTOR_FEASIBLE_DEPENDENT_TRANSPORT':
             from .ordinary_mobility import feasible_dependent_transport
             basis=feasible_dependent_transport(world,actors,location,q['actor_ref'],q['child_ref'],q['destination_ref'])
