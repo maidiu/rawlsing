@@ -798,6 +798,7 @@ def perform_one_actual_feeding(world,actors,giver,recipient,location,
 # supplies worker consent, title, an extra wage, a personally lived event or
 # a nutritional benefit merely because output exists.
 FOOD_PRODUCTION_POLICY = 'SOURCEFREE_FINITE_STOCK_TO_FOOD_R1'
+PROSPECTIVE_FOOD_PRODUCTION_POLICY='SOURCEFREE_PROSPECTIVE_STOCK_TO_FOOD_R1'
 RECOVERY_PRODUCTION_POLICY = 'SOURCEFREE_FINITE_STOCK_TO_RECOVERY_R1'
 
 
@@ -810,8 +811,9 @@ def food_production_contract(world, location):
                if r.get('site')==location and 'food_production' in r]
     histories += [r['food_production'] for r in world.get('wage_labor_periods',[])
                   if r.get('site')==location and 'food_production' in r]
+    posted=[q for q in world.get('posted_food_production_sources',[]) if q.get('location')==location]
     if model is None:
-        if histories:raise ValueError('FOOD_PRODUCTION_CHARTER_MISSING')
+        if histories or posted:raise ValueError('FOOD_PRODUCTION_CHARTER_MISSING')
         return None
     controller,error=_effective_material_controller(world,location,site)
     fields={'id','source_ref','controller','policy','effective_from','units_per_work_beat','units_per_work_hour'}
@@ -826,7 +828,60 @@ def food_production_contract(world, location):
             raise ValueError('FOOD_PRODUCTION_RATE_OUT_OF_BOUNDS')
     if any(row.get('charter_digest')!=digest(model) for row in histories):
         raise ValueError('FOOD_PRODUCTION_CHARTER_DIVERGENCE')
+    if posted:
+        if len(posted)!=1:raise ValueError('FOOD_PRODUCTION_MULTIPLE_POSTED_SOURCES')
+        q,=posted;spec=q.get('spec')
+        if (type(spec) is not dict or set(spec)!={'policy','source_ref','at_world_clock','location','contract'}
+                or spec['policy']!=PROSPECTIVE_FOOD_PRODUCTION_POLICY or spec['location']!=location
+                or spec['contract']!=model or spec['source_ref']!=model['source_ref']
+                or type(spec['at_world_clock']) is not int
+                or not 0<=spec['at_world_clock']<=min(world['clock'],model['effective_from'])
+                or model['effective_from']>spec['at_world_clock']+3650
+                or q.get('spec_digest')!=digest(spec) or q.get('contract_digest')!=digest(model)
+                or q.get('id')!=stable_id('posted_food_production',{k:v for k,v in q.items() if k!='id'})
+                or q.get('no_inventory_or_work_or_wage_right_inferred') is not True):
+            raise ValueError('FOOD_PRODUCTION_POSTED_SOURCE_DIVERGENCE')
     return model
+
+
+def post_sourcefree_food_production(world,spec):
+    """Current-cut entrance to the incumbent controlled food conversion.
+
+    Installs only explicit future/current production terms. Existing
+    controller, wage authority, food price, stock and food are unchanged.
+    No retroactive work, seller creation or input/output replenishment.
+    """
+    from .types import digest
+    fields={'policy','source_ref','at_world_clock','location','contract'}
+    if type(spec) is not dict or set(spec)!=fields or spec['policy']!=PROSPECTIVE_FOOD_PRODUCTION_POLICY:
+        raise ValueError('FOOD_PRODUCTION_INVALID_POSTING')
+    loc=spec['location'];start=spec['at_world_clock'];source=spec['source_ref'];contract=spec['contract']
+    if (type(loc) is not str or loc not in world['sites'] or type(start) is not int
+            or type(source) is not str or not source.strip() or len(source)>160
+            or type(contract) is not dict or contract.get('source_ref')!=source
+            or type(contract.get('effective_from')) is not int or not 0<=start<=contract['effective_from']<=start+3650):
+        raise ValueError('FOOD_PRODUCTION_INVALID_POSTING_TERMS')
+    basis={'location':loc,'spec':copy(spec),'spec_digest':digest(spec),'contract_digest':digest(contract),
+           'no_inventory_or_work_or_wage_right_inferred':True,'grade':GRADE}
+    row={**basis,'id':stable_id('posted_food_production',basis)}
+    prior=[q for q in world.get('posted_food_production_sources',[]) if q.get('location')==loc
+           or (q.get('spec') or {}).get('source_ref')==source]
+    if prior:
+        if prior!=[row] or food_production_contract(world,loc)!=contract:raise ValueError('FOOD_PRODUCTION_CONFLICTING_REPLAY')
+        return {'status':'ALREADY_POSTED','source':copy(row)}
+    if start!=world['clock']:raise ValueError('FOOD_PRODUCTION_NOT_CURRENT_CUT')
+    site=world['sites'][loc]
+    if (material_conversion_contract(world,loc) is not None or controllerless_stock_contract(world,loc) is not None
+            or 'food_production' in site or 'recovery_production' in site):
+        raise ValueError('FOOD_PRODUCTION_EXISTING_CONVERSION')
+    _quantity(site.get('stock',0),'POSTED_FOOD_OPENING_STOCK')
+    _quantity(site.get('food',0),'POSTED_FOOD_OPENING_FOOD')
+    staged={**world,'sites':{**world['sites'],loc:{**site,'food_production':copy(contract)}},
+            'posted_food_production_sources':copy(world.get('posted_food_production_sources',[]))+[row]}
+    if material_conversion_contract(staged,loc)!=contract:raise ValueError('FOOD_PRODUCTION_POSTING_UNQUALIFIED')
+    world['sites'][loc]['food_production']=copy(contract)
+    world.setdefault('posted_food_production_sources',[]).append(row)
+    return {'status':'POSTED_SOURCEFREE','source':copy(row)}
 
 
 def recovery_production_contract(world,location):
@@ -1003,12 +1058,14 @@ SUPPLY_POLICY='SOURCEFREE_FINITE_INSTITUTIONAL_SUPPLY_R1'
 SUPPLY_GRANT_POLICY='SOURCEFREE_FINITE_CONTROLLERLESS_INPUT_GRANT_R1'
 SUPPLY_POOL_RELEASE_POLICY='SOURCEFREE_FINITE_CONTROLLERLESS_OUTPUT_ALLOTMENT_R1'
 SUPPLY_POOL_TRANSFER_POLICY='SOURCEFREE_FINITE_CONTROLLERLESS_POOL_TRANSFER_R1'
+SUPPLY_SHARED_FOOD_ALLOTMENT_POLICY='SOURCEFREE_FINITE_SHARED_FOOD_ALLOTMENT_R1'
 
 # The same simultaneous supply owner governs each noncash relation.
 _NONCASH_SUPPLY_FIELDS={
     SUPPLY_GRANT_POLICY:('grant_delivery_claim_units','grant_output_commodity','no_cash_or_buyer','stock_production_input'),
     SUPPLY_POOL_RELEASE_POLICY:('pool_allotment_claim_units','pool_allotment_output_commodity','no_cash_or_supplier_owner','stock'),
     SUPPLY_POOL_TRANSFER_POLICY:('pool_transfer_claim_units','pool_transfer_output_commodity','no_cash_or_either_pool_owner','stock_production_input'),
+    SUPPLY_SHARED_FOOD_ALLOTMENT_POLICY:('food_allotment_claim_units','food_allotment_output_commodity','no_cash_or_household_title','food'),
 }
 _POOL_TRANSFER_BALANCE_FIELDS=frozenset(('pool_transfer_recipient_opening_input','pool_transfer_recipient_closing_input'))
 _NONCASH_RECEIPT_FIELDS=frozenset(k for q in _NONCASH_SUPPLY_FIELDS.values() for k in q[:3])|_POOL_TRANSFER_BALANCE_FIELDS
@@ -1099,26 +1156,41 @@ def institutional_supply_contracts(world, *, through=None):
         grant=isinstance(c,dict) and c.get('policy')==SUPPLY_GRANT_POLICY
         release=isinstance(c,dict) and c.get('policy')==SUPPLY_POOL_RELEASE_POLICY
         transfer=isinstance(c,dict) and c.get('policy')==SUPPLY_POOL_TRANSFER_POLICY
+        food_allotment=isinstance(c,dict) and c.get('policy')==SUPPLY_SHARED_FOOD_ALLOTMENT_POLICY
         if (type(c) is not dict or set(c)!=fields or c.get('policy') not in (SUPPLY_POLICY,*_NONCASH_SUPPLY_FIELDS)
                 or any(type(c.get(k)) is not str or not c[k] for k in ('id','source_ref','supplier_site','buyer_site'))
                 or ((grant or transfer) and (c['buyer'] is not None or c['commodity']!='stock'))
-                or (not (grant or transfer) and (type(c['buyer']) is not str or not c['buyer']))
+                or (food_allotment and (c['buyer'] is not None or c['commodity']!='food'
+                        or (c['supplier'] is not None and (type(c['supplier']) is not str or not c['supplier']))))
+                or (not (grant or transfer or food_allotment) and (type(c['buyer']) is not str or not c['buyer']))
                 or ((release or transfer) and (c['supplier'] is not None or c['commodity']!='stock'))
-                or (not (release or transfer) and (type(c['supplier']) is not str or not c['supplier']))
-                or c['id'] in by_id or c['supplier_site']==c['buyer_site'] or (not transfer and c['supplier']==c['buyer'])
+                or (not (release or transfer or food_allotment) and (type(c['supplier']) is not str or not c['supplier']))
+                or c['id'] in by_id or c['supplier_site']==c['buyer_site'] or (not (transfer or food_allotment) and c['supplier']==c['buyer'])
                 or c['commodity'] not in ('stock','food','protective_stock','recovery_stock')
                 or any(type(c.get(k)) is not int for k in ('first_due','last_due','interval'))
                 or not 1<=c['first_due']<=c['last_due'] or c['last_due']-c['first_due']>3650
                 or not 1<=c['interval']<=3650):
             raise ValueError('SUPPLY_INVALID_CONTRACT')
-        for role in (() if transfer else ('supplier',) if grant else ('buyer',) if release else ('supplier','buyer')):
+        for role in (() if transfer or food_allotment and c['supplier'] is None else ('supplier',) if grant or food_allotment else ('buyer',) if release else ('supplier','buyer')):
             loc=c[role+'_site'];owner=c[role]
             if loc not in world['sites'] or owner not in world['institutions']:
                 raise ValueError('SUPPLY_MISSING_INDEPENDENT_INSTITUTION')
             controller,error=_effective_material_controller(world,loc,world['sites'][loc])
             if error or controller!=owner:raise ValueError('SUPPLY_CONTROLLER_UNQUALIFIED')
         amount=_quantity(c['units_per_delivery'],'SUPPLY_DELIVERY_UNITS',positive=True)
-        price=_quantity(c['unit_price'],'SUPPLY_UNIT_PRICE',positive=not (grant or release or transfer))
+        price=_quantity(c['unit_price'],'SUPPLY_UNIT_PRICE',positive=not (grant or release or transfer or food_allotment))
+        if food_allotment:
+            origin=world['sites'].get(c['supplier_site']);destination=world['sites'].get(c['buyer_site'])
+            if price!=0 or origin is None or destination is None:
+                raise ValueError('SUPPLY_FOOD_ALLOTMENT_INVALID_POOLS')
+            issuer,error=_effective_material_controller(world,c['supplier_site'],origin)
+            recipient,error2=_effective_material_controller(world,c['buyer_site'],destination)
+            if (error or error2 or issuer!=c['supplier'] or recipient is not None
+                    or destination.get('shared_household_food') is not True
+                    or destination.get('provisioning_rule')!='PROPORTIONAL_DECLARED_CLAIMS_R1'):
+                raise ValueError('SUPPLY_FOOD_ALLOTMENT_UNQUALIFIED_EXISTING_ACCESS')
+            _quantity(origin.get('food'),'SUPPLY_FOOD_ALLOTMENT_SOURCE')
+            _quantity(destination.get('food'),'SUPPLY_FOOD_ALLOTMENT_DESTINATION')
         if grant or release or transfer:
             for loc in ([c['supplier_site'],c['buyer_site']] if transfer else [c['buyer_site' if grant else 'supplier_site']]):
                 if price!=0 or loc not in world['sites']:raise ValueError('SUPPLY_NONCASH_INVALID_POOL')
@@ -2010,6 +2082,20 @@ def personally_lived_stock_input_observation(world,actor,cue_ref):
                'not_current_availability_or_understanding_or_motive':True,'grade':GRADE}
         return {**basis,'id':stable_id('personally_lived_stock_input_observation',basis)}
     except (KeyError,TypeError,ValueError,AttributeError,ArithmeticError):return None
+
+
+def actual_shared_food_allotment(world,contract_ref,clock):
+    """Actual food delivery, not nutrition, family status or a private title."""
+    from .types import digest
+    try:
+        if type(clock) is not int or not 1<=clock<=world['clock']:return None
+        contracts,seen=institutional_supply_contracts(world)
+        c=contracts.get(contract_ref);row=seen.get((contract_ref,clock))
+        if c is None or c['policy']!=SUPPLY_SHARED_FOOD_ALLOTMENT_POLICY or row is None:return None
+        return {'contract_ref':contract_ref,'clock':clock,'supplier_site':c['supplier_site'],'recipient_site':c['buyer_site'],
+                'settlement_ref':row['id'],'settlement_digest':digest(row),'food_units_delivered':row['delivered_units'],
+                'paid':0.,'not_household_relation_title_or_feeding':True,'grade':GRADE}
+    except (KeyError,TypeError,ValueError,ArithmeticError,AttributeError):return None
 
 
 def actual_controllerless_pool_transfer(world,contract_ref,clock):
