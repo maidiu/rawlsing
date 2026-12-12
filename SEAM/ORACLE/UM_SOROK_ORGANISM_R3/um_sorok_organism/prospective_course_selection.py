@@ -25,8 +25,9 @@ def prospective_course_packet(world,actor,days):
                           ('ORDINARY_OWN',ordinary_own_course_options(world,actor,days))]:
         for q in options:
             o=surviving.get(q['operation'])
-            project_free_rest=(q.get('source_grade')==ADULT_TRIAL_CLASS and q['operation']=='REST' and q['project_ref'] is None)
-            if not o or (not project_free_rest and not any(p['project_id']==q['project_ref'] for p in o.get('project_courses',[]))):continue
+            project_free_maintenance=(scope=='ORDINARY_OWN' and q.get('source_grade')==ADULT_TRIAL_CLASS
+                                      and q['operation'] in ('REST','EAT') and q['project_ref'] is None)
+            if not o or (not project_free_maintenance and not any(p['project_id']==q['project_ref'] for p in o.get('project_courses',[]))):continue
             from .prospective_course_statement import received_course_history
             history=received_course_history(world,actor,q['location'],q['source_ref'])
             offered.append({'scope':scope,'option':copy(q),

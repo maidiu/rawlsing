@@ -81,7 +81,12 @@ def qualify_feeding(world,actors,process,start,days):
             actors[giver].get("location")!=loc or
             actors[recipient].get("location")!=loc):
         raise ValueError("PROVISION_NOT_COLOCATED")
-    if not any(p.get("status","active")=="active" and
+    # Only an exact independently elected adult trial may reproduce a
+    # project-free own meal. The source, allocator and stock gates remain.
+    project_free_meal=(self_meal and trial and process.get('routine_project_ref') is None
+                       and actors[giver].get('role')=='adult'
+                       and (process.get('ordinary_own_course_election_basis') or {}).get('operation')=='EAT')
+    if not project_free_meal and not any(p.get("status","active")=="active" and
                ("EAT" if self_meal else "CARE") in p.get("means",[]) and
                (self_meal or p.get("addressed_party_ref") in (None,recipient))
                for p in actors[giver].get("projects",[])):

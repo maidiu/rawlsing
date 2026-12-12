@@ -2054,7 +2054,22 @@ class ConstitutiveRuntime:
             from .relational_metabolism import freeze_situated_coactivation
             coactivation=freeze_situated_coactivation(actors[aid],pre_event_psychodynamics[aid],experience,objective_ref)
             from .expectation_afterlife import received_singing_context
+            # The world deliberately hides an explicitly chosen food pool from
+            # public history. Retain only the actor's own exact settled source,
+            # not pool balances or another person's access.
+            selected_meal=summary.get('selected_self_meal_receipt')
+            own_meal=None
+            if (aid==actor_id and personally_done and personally_done.get('status')=='PERFORMED'
+                    and own=='EAT' and selected_meal and selected_meal.get('actor')==aid
+                    and actor_attempt is not None
+                    and actor_attempt.practical_selection.get('selected_self_meal_source')==selected_meal.get('food_source')
+                    and actor_attempt.practical_selection.get('selected_self_meal_source_option_ref')==actor_attempt.practical_selection.get('option_id')
+                    and primary_cue_ref in [c['id'] for c in personal_cues]):
+                own_meal={'actor':aid,'clock':selected_meal['clock'],'location':selected_meal['location'],
+                    'food_source':selected_meal['food_source'],'receipt_ref':selected_meal['id'],
+                    'option_ref':actor_attempt.practical_selection['option_id']}
             actors[aid].setdefault('evidence_paths',[]).append({
+                **({'selected_self_meal_analytic_only':own_meal} if own_meal else {}),
                 **({'received_event_source_analytic_only':reception} if reception else {}),
                 **({'situated_coactivation_analytic_only':coactivation} if coactivation else {}),
                 **({'nondeclarative_representation_analytic_only':[q['rehearsal_id'] for q in actor_attempt.practical_selection['private_rehearsal']['nondeclarative_options']]}

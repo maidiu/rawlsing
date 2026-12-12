@@ -172,6 +172,33 @@ def verify_qualified_period_envelope(world,process,start_clock,days):
     }
 
 
+SELF_MEAL_OUTCOMES={'ATE_OWNED_FOOD':'GIVER_HELD_FOOD',
+    'ATE_INDEPENDENT_FOOD_COMMONS':'MUTUAL_AID_FOOD',
+    'ATE_SHARED_HOUSEHOLD_FOOD':'SHARED_SITE_FOOD'}
+
+
+def _adult_trial_meal_outcome(world,actor,site,e,path,event):
+    """Actual personally received own meal; no public inference of private stock."""
+    from .ordinary_occasions import _personally_lived_occurrence
+    aid=actor['id'];clock=e['clock']
+    own=_personally_lived_occurrence(world,actor,event,'EAT',site)
+    if (own is None or own['episode_ref']!=e['id']
+            or own['event_ref']!=path['event'] or own['experience_ref']!=path['experience_ref']):return None
+    outcome=event.get('outcome')
+    if outcome in SELF_MEAL_OUTCOMES:return outcome
+    if outcome!='ATE_FOOD':return None
+    selected=path.get('selected_self_meal_analytic_only')
+    if type(selected) is not dict:return None
+    origin=selected.get('food_source')
+    if (selected.get('actor')!=aid or selected.get('clock')!=clock
+            or selected.get('location')!=site or origin not in SELF_MEAL_OUTCOMES.values()
+            or selected.get('option_ref')!=path.get('practical_option_ref')
+            or not selected.get('option_ref')
+            or selected.get('receipt_ref')!=stable_id('selected_self_meal',{'world':world['id'],
+                'actor':aid,'clock':clock,'location':site,'source':origin})):return None
+    return next(k for k,v in SELF_MEAL_OUTCOMES.items() if v==origin)
+
+
 def _adult_trial_actual_sources(world,actor,site,now):
     """Existing own receipt and independent settlement; no three-event claim."""
     from .historical_symbolic_means import performed_episode
@@ -194,9 +221,13 @@ def _adult_trial_actual_sources(world,actor,site,now):
                 and x.get('clock')==t and x.get('action')==op and x.get('status')=='PERFORMED']
         if len(events)!=1:continue
         outcome=events[0].get('outcome')
-        if op=='REST' and path.get('purpose_status')=='ACTOR_POLICY_NO_ATTESTED_PROJECT_PURPOSE':
-            if outcome!='BODY_RESTED' or path.get('selected_project_ref') is not None:continue
-            project=None;origin=None;seller=None
+        if op=='EAT':
+            outcome=_adult_trial_meal_outcome(world,actor,site,e,path,events[0])
+            if outcome is None:continue
+        if op in ('REST','EAT') and path.get('purpose_status')=='ACTOR_POLICY_NO_ATTESTED_PROJECT_PURPOSE':
+            if path.get('selected_project_ref') is not None or path.get('selected_project_refs')!=[]:continue
+            if op=='REST' and outcome!='BODY_RESTED':continue
+            project=None;origin=SELF_MEAL_OUTCOMES.get(outcome) if op=='EAT' else None;seller=None
         else:
             row=path.get('routine_exercise_analytic_only')
             if (type(row) is not dict or any(row.get(k)!=v for k,v in
