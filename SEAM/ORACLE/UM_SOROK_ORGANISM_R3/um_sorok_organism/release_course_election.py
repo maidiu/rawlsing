@@ -6,7 +6,8 @@ owner independently qualifies every returned process against actual support.
 """
 from .types import copy,stable_id
 from .routine_sources import (LIVED_CLASS,REST_RECOVERY_KIND,
-    live_routine_situational_reason,realized_lived_process)
+    live_routine_situational_reason,realized_lived_process,ADULT_TRIAL_CLASS,
+    ADULT_TRIAL_MAX_DAYS,adult_trial_course_options,adult_trial_process,adult_trial_envelope_matches)
 from .artifact_activity import _received_path
 
 MAX_STATEMENT_AGE=30
@@ -63,7 +64,7 @@ def company_course_options(world,actor,days):
 def ordinary_own_course_options(world,actor,days):
     """Own acquired nonjoint activities can spend ordinary, not released, time."""
     if type(days) is not int or not 1<=days<=30:raise ValueError('RELEASE_ELECTION_HORIZON')
-    return _course_options(world,actor,days,ordinary_own=True)
+    return _course_options(world,actor,days,ordinary_own=True)+adult_trial_course_options(world,actor,days)
 
 
 def _known_company(process):
@@ -126,7 +127,9 @@ def _resolve(world,actor,days,selected_ids,*,release,ordinary_own=False):
     if any(x not in available for x in selected_ids):raise ValueError('RELEASE_ELECTION_UNAVAILABLE_OPTION')
     out=[];slots=set()
     for ref in selected_ids:
-        q=available[ref];p=copy(world['routine_source_registry'][q['source_ref']]['process']);slot=course_slot(p)
+        q=available[ref]
+        p=adult_trial_process(q) if q.get('source_grade')==ADULT_TRIAL_CLASS else copy(world['routine_source_registry'][q['source_ref']]['process'])
+        slot=course_slot(p)
         if slot in slots:raise ValueError('RELEASE_ELECTION_DUPLICATE_COURSE_SLOT')
         slots.add(slot);p.update(routine_window_application='SITUATED_CONDITIONAL_ROUTINE')
         if release:p.update(contingent_on_guardian_release=True,release_course_option_ref=ref)
@@ -167,6 +170,11 @@ def validate_ordinary_own_election(world,process,start,days):
     def fail():raise ValueError('ORDINARY_OWN_ELECTION_HISTORICAL_BASIS_DIVERGENCE')
     if type(q) is not dict or q.get('option_id')!=ref or ref!=stable_id('prospective_ordinary_own_course',{k:v for k,v in q.items() if k!='option_id'}):fail()
     source=world.get('routine_source_registry',{}).get(process['source_ref'],{});original=source.get('process',{})
+    if source.get('evidence_class')==ADULT_TRIAL_CLASS:
+        if (not adult_trial_envelope_matches(world,process) or (q.get('start_clock'),q.get('days'))!=(start,days)
+                or not 1<=days<=ADULT_TRIAL_MAX_DAYS
+                or (process.get('source_registry_confirmation') or {}).get('source_grade')!=ADULT_TRIAL_CLASS):fail()
+        return
     revs=[r for r in source.get('revisions',[]) if r['clock']<=start];dose=revs[-1]['effective_dose'] if revs else original
     if (source.get('evidence_class')!=LIVED_CLASS or not source['from_clock']<=start<start+days<=source['through_clock']
         or (q.get('actor'),q.get('location'),q.get('source_ref'),q.get('kind'),q.get('start_clock'),q.get('days'))!=(process['actor'],process['location'],process['source_ref'],process['kind'],start,days)

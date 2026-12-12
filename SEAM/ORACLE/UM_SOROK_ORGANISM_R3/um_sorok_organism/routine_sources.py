@@ -19,6 +19,8 @@ KINDS=frozenset({'QUALIFIED_ROUTINE_PRACTICE',
                  'QUALIFIED_OTHER_OBLIGATION'})
 SCENARIO_CLASS='EXPLICIT_SOURCEFREE_HISTORICAL_FIXTURE'
 LIVED_CLASS='SOURCEFREE_ACTOR_LIVED_ROUTINE_PROPOSAL'
+ADULT_TRIAL_CLASS='SOURCEFREE_ADULT_BOUNDED_PROSPECTIVE_TRIAL'
+ADULT_TRIAL_MAX_DAYS=7
 ROUTINE_OPS={'CARE':'QUALIFIED_REPRODUCTIVE_CARE','FEED':'QUALIFIED_MATERIAL_FEEDING',
              'WORK':'QUALIFIED_WAGE_LABOR','EAT':'QUALIFIED_SELF_MEAL','BUY_FOOD':'QUALIFIED_FOOD_PURCHASE',
              'PRACTICE':'QUALIFIED_ROUTINE_PRACTICE','SING':'QUALIFIED_ROUTINE_PRACTICE'}
@@ -109,7 +111,7 @@ def register_sourcefree_period_envelope(world,actors,spec):
 def verify_qualified_period_envelope(world,process,start_clock,days):
     source=world.get('routine_source_registry',{}).get(
         process.get('source_ref'))
-    if type(source) is not dict or source.get('evidence_class') not in (SCENARIO_CLASS,LIVED_CLASS):
+    if type(source) is not dict or source.get('evidence_class') not in (SCENARIO_CLASS,LIVED_CLASS,ADULT_TRIAL_CLASS):
         raise ValueError('HISTORICAL_PROCESS_UNREGISTERED_SOURCE_ENVELOPE')
     if (source.get('actor')!=process.get('actor')
             or source.get('kind')!=process.get('kind')
@@ -118,7 +120,7 @@ def verify_qualified_period_envelope(world,process,start_clock,days):
     if (start_clock<source['from_clock'] or
             start_clock+days>source['through_clock']):
         raise ValueError('HISTORICAL_PROCESS_SOURCE_TIME_OVERREACH')
-    if source['evidence_class']==LIVED_CLASS:
+    if source['evidence_class'] in (LIVED_CLASS,ADULT_TRIAL_CLASS):
         expected=source['process']
         actual={k:v for k,v in process.items() if k!='routine_window_application'}
         if actual!=expected:
@@ -164,9 +166,188 @@ def verify_qualified_period_envelope(world,process,start_clock,days):
         'source_recorded_at':source['registered_at_world_clock'],
         'author_permission':('ADMITTED_ACTOR_LOCAL_SOURCEFREE_PROPOSAL_ONLY'
                              if source['evidence_class']==LIVED_CLASS
+                             else 'ACTOR_ELECTED_ADULT_BOUNDED_TRIAL_ONLY' if source['evidence_class']==ADULT_TRIAL_CLASS
                              else 'EXPLICIT_SOURCEFREE_SCENARIO_ONLY'),
         'not_an_empirical_PYAT_warrant':True,
     }
+
+
+def _adult_trial_actual_sources(world,actor,site,now):
+    """Existing own receipt and independent settlement; no three-event claim."""
+    from .historical_symbolic_means import performed_episode
+    from .types import digest
+    aid=actor['id'];paths=actor.get('evidence_paths',[])
+    episodes=actor.get('lived_genesis_episodes',[])
+    for e in reversed(episodes):
+        op=e.get('actor_felt_attempt');t=e.get('clock')
+        if (e.get('actor')!=aid or e.get('location')!=site or op not in ('WORK','REST','EAT','BUY_FOOD')
+                or type(t) is not int or not 0<=t<=now
+                or e.get('selection_source')!='ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE'
+                or e.get('selected_addressed_party_ref') is not None or e.get('selected_possible_end_trial_ref')
+                or not performed_episode(actor,e)):continue
+        event=e.get('event_ref');exp=e.get('experience_ref')
+        if sum(x.get('event_ref')==event for x in episodes)!=1:continue
+        ps=[p for p in paths if p.get('event')==event and p.get('experience_ref')==exp]
+        if len(ps)!=1:continue
+        path=ps[0]
+        events=[x for x in world.get('public_history',[]) if x.get('actor')==aid
+                and x.get('clock')==t and x.get('action')==op and x.get('status')=='PERFORMED']
+        if len(events)!=1:continue
+        outcome=events[0].get('outcome')
+        if op=='REST' and path.get('purpose_status')=='ACTOR_POLICY_NO_ATTESTED_PROJECT_PURPOSE':
+            if outcome!='BODY_RESTED' or path.get('selected_project_ref') is not None:continue
+            project=None;origin=None;seller=None
+        else:
+            row=path.get('routine_exercise_analytic_only')
+            if (type(row) is not dict or any(row.get(k)!=v for k,v in
+                    {'actor':aid,'operation':op,'location':site,'clock':t,
+                     'event_ref':event,'experience_ref':exp}.items())
+                    or row.get('recipient') is not None or row.get('coactivity_partner') or row.get('coactivity_group')
+                    or path.get('purpose_status')!='ACTOR_POLICY_SELECTED_PROJECT_COURSE'
+                    or path.get('selected_project_ref')!=row.get('project_ref')):continue
+            project=row['project_ref']
+            matches=[p for p in actor.get('projects',[]) if p.get('id')==project]
+            if len(matches)!=1:continue
+            p=matches[0]
+            if p.get('status','active')!='active' or op not in p.get('means',[]):continue
+            from .bounded_adult_history import adult_basis_available
+            if not adult_basis_available(actor,p.get('adult_historical_basis')):continue
+            rows=[x for x in p.get('operational_history',[]) if x.get('event')==event
+                  and x.get('operation')==op and x.get('performed_status')=='PERFORMED'
+                  and x.get('intent_attribution')=='ACTOR_POLICY_SELECTED_PROJECT_COURSE'
+                  and x.get('objective_outcome')==outcome]
+            lived=[x for x in p.get('lived_attempt_history',[]) if x.get('event')==event and x.get('attempted_operation')==op]
+            if len(rows)!=1 or len(lived)!=1:continue
+            origin=row.get('food_origin');seller=row.get('market_seller')
+        if op=='WORK' and outcome!='PRODUCED_GOODS_CONTROLLED_BY_OTHER':continue
+        if op=='REST' and outcome!='BODY_RESTED':continue
+        if op=='EAT' and (origin not in ('GIVER_HELD_FOOD','MUTUAL_AID_FOOD','SHARED_SITE_FOOD') or {'ATE_OWNED_FOOD':'GIVER_HELD_FOOD','ATE_INDEPENDENT_FOOD_COMMONS':'MUTUAL_AID_FOOD',
+                'ATE_SHARED_HOUSEHOLD_FOOD':'SHARED_SITE_FOOD'}.get(outcome)!=origin):continue
+        if op=='BUY_FOOD' and (outcome!='FOOD_PURCHASED' or type(seller) is not str or seller==aid):continue
+        yield {'operation':op,'project_ref':project,'origin':origin,'seller':seller,
+               'source':{'kind':'ONE_ACTUAL_OWN_EXERCISE_NOT_RECURRENT_ROUTINE','event_ref':event,
+                    'experience_ref':exp,'episode_ref':e['id'],'path_digest':digest(path),
+                    'public_event_digest':digest(events[0]),'clock':t}}
+
+
+def adult_trial_course_options(world,actor,days):
+    """First compressed trial, from own actual or constructed antecedents.
+
+    Existing recurrent sources take precedence at the same local operation.
+    This is not a new acquired routine; the period writer owns actual material
+    results. The bounded hour alternatives are provisional research doses,
+    not inferred hours of past work or an empirical physiological law.
+    """
+    if type(days) is not int or not 1<=days<=ADULT_TRIAL_MAX_DAYS or actor.get('role')!='adult':return []
+    aid=actor['id'];now=world['clock'];site=world.get('positions',{}).get(aid)
+    if site not in world.get('sites',{}) or actor.get('location')!=site:return []
+    from .bounded_adult_history import fictional_adult_practice_sources,adult_basis_available
+    from .types import digest
+    from .world import _effective_material_controller
+    from .labor_dependency import work_permission
+    from .material_provisioning import current_feeding_sources
+    blocked_ops={r.get('operation') for r in world.get('routine_source_registry',{}).values()
+                 if r.get('evidence_class')==LIVED_CLASS and r.get('actor')==aid and r.get('location')==site
+                 and r['from_clock']<=now<r['through_clock']}
+    candidates={}
+    for row in _adult_trial_actual_sources(world,actor,site,now):
+        key=(row['operation'],row['project_ref'],row['origin'],row['seller'])
+        candidates.setdefault(key,row)
+    # Constructed aggregate WORK is a fictional antecedent, not a forged
+    # event. Only the present independently existing wage relation can fund it.
+    practice=[r for r in fictional_adult_practice_sources(actor) if r['operation']=='WORK' and r['location']==site]
+    if practice:
+        for p in actor.get('projects',[]):
+            if (p.get('status','active')=='active' and 'WORK' in p.get('means',[])
+                    and adult_basis_available(actor,p.get('adult_historical_basis'))):
+                candidates.setdefault(('WORK',p['id'],None,None),
+                    {'operation':'WORK','project_ref':p['id'],'origin':None,'seller':None,
+                     'source':{'kind':'CONSTRUCTED_AGGREGATE_ANTECEDENT_NOT_ACTUAL_EVENT',
+                        'practice_sources':[{'ref':r['id'],'digest':digest(r)} for r in practice]}})
+    out=[]
+    for row in candidates.values():
+        op=row['operation'];project=row['project_ref']
+        if op in blocked_ops or not eligible(actor['body'],op)[0]:continue
+        controller,error=_effective_material_controller(world,site,world['sites'][site])
+        if op=='WORK':
+            if (error or not controller or controller==aid or world['institutions'].get(controller,{}).get('controls')!=site
+                    or world['sites'][site].get('controller')!=controller
+                    or work_permission(world,aid,site) not in ('QUALIFIED_WORK_CONTRACT_ACTIVE','NO_ADDITIONAL_CONTRACT_REGIME')):continue
+        if op=='EAT' and row['origin'] not in current_feeding_sources(world,aid,site,self_meal=True):continue
+        if op=='BUY_FOOD' and (error or controller!=row['seller']):continue
+        hours=(1.,2.,4.) if op in ('WORK','REST') else (.5,1.)
+        for h in hours:
+            q={'actor':aid,'location':site,'operation':op,'project_ref':project,
+               'kind':ROUTINE_OPS[op],'start_clock':now,'days':days,
+               'hours_per_active_day':h,'provisional_exposure_fraction':1.,
+               'adult_trial_basis':copy(row['source']),
+               'ordinary_own_basis_status':'BOUNDED_ADULT_TRIAL_NOT_ACQUIRED_REPETITION',
+               'future_release_and_material_success_not_guaranteed':True,
+               'source_grade':ADULT_TRIAL_CLASS,
+               **({'supply_origin':row['origin'],'food_units_per_active_day':1.} if op in ('EAT','BUY_FOOD') else {}),
+               **({'market_seller':row['seller']} if op=='BUY_FOOD' else {})}
+            q['source_ref']=stable_id('adult_trial_source',q)
+            q['option_id']=stable_id('prospective_ordinary_own_course',q)
+            out.append(q)
+    return out
+
+
+def adult_trial_process(option):
+    q=option
+    p={'kind':q['kind'],'actor':q['actor'],'location':q['location'],'source_ref':q['source_ref'],
+       'routine_project_ref':q['project_ref'],'hours_per_active_day':q['hours_per_active_day'],
+       'provisional_exposure_fraction':q['provisional_exposure_fraction']}
+    for key in ('supply_origin','food_units_per_active_day','market_seller'):
+        if key in q:p[key]=q[key]
+    return p
+
+
+def register_elected_adult_trial(world,actor,days,process,receipt):
+    """Called only after all actors elect on the common immutable entry cut."""
+    ref=process.get('ordinary_own_course_option_ref')
+    options=[q for q in adult_trial_course_options(world,actor,days) if q['option_id']==ref]
+    if len(options)!=1 or receipt.get('actor')!=actor['id'] or ref not in receipt['selected_option_ids']:
+        raise ValueError('ADULT_TRIAL_UNISSUED_ELECTION')
+    q=options[0];p=adult_trial_process(q)
+    if (process!={**p,'routine_window_application':'SITUATED_CONDITIONAL_ROUTINE','ordinary_own_course_option_ref':ref}
+            or receipt.get('id')!=stable_id('prospective_policy_election',{k:v for k,v in receipt.items() if k!='id'})
+            or not any(o.get('scope')=='ORDINARY_OWN' and o.get('option')==q for o in receipt['issued_options'])):
+        raise ValueError('ADULT_TRIAL_ELECTION_DIVERGENCE')
+    registry=world.setdefault('routine_source_registry',{})
+    if q['source_ref'] in registry:raise ValueError('ADULT_TRIAL_DUPLICATE_SOURCE')
+    registry[q['source_ref']]={'id':q['source_ref'],'actor':q['actor'],'location':q['location'],
+        'kind':q['kind'],'operation':q['operation'],'from_clock':q['start_clock'],
+        'through_clock':q['start_clock']+q['days'],'max_hours_per_active_day':q['hours_per_active_day'],
+        'process':p,'adult_trial_option':copy(q),'policy_election_ref':receipt['id'],
+        'evidence_class':ADULT_TRIAL_CLASS,'registered_at_world_clock':world['clock'],
+        'not_observed_daily_events':True,'no_actual_history_until_qualified_period_executed':True,'grade':GRADE}
+
+
+def adult_trial_envelope_matches(world,process):
+    """The selected distinct trial source, never a LIVED_CLASS impersonation."""
+    src=world.get('routine_source_registry',{}).get(process.get('source_ref'),{})
+    q=process.get('ordinary_own_course_election_basis')
+    if (src.get('evidence_class')!=ADULT_TRIAL_CLASS or type(q) is not dict
+            or not {'kind','actor','location','source_ref','project_ref','operation','start_clock','days','hours_per_active_day','provisional_exposure_fraction'}<=set(q)
+            or type(q.get('start_clock')) is not int or type(q.get('days')) is not int or not 1<=q['days']<=ADULT_TRIAL_MAX_DAYS
+            or q.get('ordinary_own_basis_status')!='BOUNDED_ADULT_TRIAL_NOT_ACQUIRED_REPETITION'
+            or src.get('adult_trial_option')!=q or process.get('ordinary_own_course_option_ref')!=q.get('option_id')
+            or q.get('source_grade')!=ADULT_TRIAL_CLASS
+            or q.get('option_id')!=stable_id('prospective_ordinary_own_course',{k:v for k,v in q.items() if k!='option_id'})
+            or q.get('source_ref')!=stable_id('adult_trial_source',{k:v for k,v in q.items() if k not in ('source_ref','option_id')})
+            or src.get('id')!=q.get('source_ref') or src.get('process')!=adult_trial_process(q)
+            or type(src.get('policy_election_ref')) is not str
+            or src.get('registered_at_world_clock')!=q.get('start_clock')
+            or src.get('from_clock')!=q.get('start_clock')
+            or src.get('through_clock')!=q.get('start_clock')+q.get('days')
+            or any(process.get(k)!=v for k,v in src['process'].items() if k not in ('hours_per_active_day','provisional_exposure_fraction'))
+            or process.get('contingent_on_guardian_release') or process.get('release_course_option_ref')
+            or process.get('company_course_option_ref')):return False
+    actual=(process.get('hours_per_active_day'),process.get('provisional_exposure_fraction'))
+    expected=(q['hours_per_active_day'],q['provisional_exposure_fraction'])
+    if process.get('aggregate_work_capacity') and q['operation']=='WORK':
+        return all(type(v) in (int,float) and isfinite(v) and v>0 for v in actual) and actual[0]*actual[1]<=expected[0]*expected[1]
+    return actual==expected
 
 
 def routine_exercise_receipt(actor,experience,event_ref):

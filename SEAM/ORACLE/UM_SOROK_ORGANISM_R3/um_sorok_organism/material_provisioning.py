@@ -64,8 +64,11 @@ def qualify_feeding(world,actors,process,start,days):
     if process.get("kind") not in (PROVISION_KIND,SELF_MEAL_KIND):
         raise ValueError("PROVISION_INVALID_KIND")
     giver=process.get("actor");recipient=giver if self_meal else process.get("recipient")
+    from .routine_sources import ADULT_TRIAL_CLASS,adult_trial_envelope_matches
+    grade=(process.get("source_registry_confirmation") or {}).get("source_grade")
+    trial=grade==ADULT_TRIAL_CLASS and adult_trial_envelope_matches(world,process)
     if self_meal and (process.get("recipient") is not None or
-            (process.get("source_registry_confirmation") or {}).get("source_grade")!="SOURCEFREE_ACTOR_LIVED_ROUTINE_PROPOSAL"):
+            (grade!="SOURCEFREE_ACTOR_LIVED_ROUTINE_PROPOSAL" and not trial)):
         raise ValueError("SELF_MEAL_REQUIRES_ACTOR_LOCAL_SOURCE")
     loc=process.get("location");origin=process.get("supply_origin")
     if (type(giver) is not str or type(recipient) is not str or
@@ -392,8 +395,11 @@ def qualify_period_purchase(world,actors,process,start,days):
     """Exact actor-local market course; never an invented seller."""
     from .world import _effective_material_controller,_cash_amount
     a=process.get("actor");loc=process.get("location")
+    from .routine_sources import ADULT_TRIAL_CLASS,adult_trial_envelope_matches
+    grade=(process.get("source_registry_confirmation") or {}).get("source_grade")
+    trial=grade==ADULT_TRIAL_CLASS and adult_trial_envelope_matches(world,process)
     if (process.get("kind")!=PURCHASE_KIND
-            or (process.get("source_registry_confirmation") or {}).get("source_grade")!="SOURCEFREE_ACTOR_LIVED_ROUTINE_PROPOSAL"
+            or (grade!="SOURCEFREE_ACTOR_LIVED_ROUTINE_PROPOSAL" and not trial)
             or a not in actors or world.get("positions",{}).get(a)!=loc
             or actors[a].get("location")!=loc or loc not in world["sites"]
             or process.get("supply_origin")!="SITE_MARKET_PURCHASE"):

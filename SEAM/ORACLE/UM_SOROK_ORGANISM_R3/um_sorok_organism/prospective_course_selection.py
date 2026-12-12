@@ -10,6 +10,7 @@ from .release_course_election import (release_course_options, company_course_opt
     resolve_release_course_election, resolve_company_course_election,
     ordinary_own_course_options, resolve_ordinary_own_course_election)
 from .released_care_time import course_slot
+from .routine_sources import ADULT_TRIAL_CLASS,register_elected_adult_trial
 from .semantics import HeuristicSemanticProvider
 
 TASK='prospective_course_election'
@@ -24,7 +25,8 @@ def prospective_course_packet(world,actor,days):
                           ('ORDINARY_OWN',ordinary_own_course_options(world,actor,days))]:
         for q in options:
             o=surviving.get(q['operation'])
-            if not o or not any(p['project_id']==q['project_ref'] for p in o.get('project_courses',[])):continue
+            project_free_rest=(q.get('source_grade')==ADULT_TRIAL_CLASS and q['operation']=='REST' and q['project_ref'] is None)
+            if not o or (not project_free_rest and not any(p['project_id']==q['project_ref'] for p in o.get('project_courses',[]))):continue
             from .prospective_course_statement import received_course_history
             history=received_course_history(world,actor,q['location'],q['source_ref'])
             offered.append({'scope':scope,'option':copy(q),
@@ -96,10 +98,20 @@ def elect_period_courses(world,actors,days,baseline,actor_ids,semantic):
             and q['from_clock']<=world['clock']<q['through_clock'] and not q['process'].get('coactivity_partner') and not q['process'].get('coactivity_group')}
         if any(p['actor']==aid and p['kind']=='QUALIFIED_REPRODUCTIVE_CARE' and (p['location'],p.get('recipient')) in care_slots for p in rows):
             raise ValueError('PROSPECTIVE_BASELINE_DUPLICATES_ACQUIRED_CARE_SLOT')
+        trial_slots={course_slot(p) for p in chosen if any(q['option'].get('source_grade')==ADULT_TRIAL_CLASS and q['option']['source_ref']==p['source_ref'] for q in receipt['issued_options'])}
+        if any(course_slot(p) in trial_slots for p in rows):raise ValueError('ADULT_TRIAL_DUPLICATE_BASELINE_SLOT')
         for p in chosen:
             if p['source_ref'] in sources:raise ValueError('PROSPECTIVE_DUPLICATE_SOURCE')
             sources.add(p['source_ref']);rows.append(p)
         receipts.append(receipt)
+    # Register only after all elections used the same immutable entry cut.
+    for receipt in receipts:
+        for q in receipt['issued_options']:
+            opt=q['option']
+            if opt.get('source_grade')!=ADULT_TRIAL_CLASS or opt['option_id'] not in receipt['selected_option_ids']:continue
+            matches=[p for p in rows if p.get('ordinary_own_course_option_ref')==opt['option_id']]
+            if len(matches)!=1:raise ValueError('ADULT_TRIAL_ELECTION_CARDINALITY')
+            register_elected_adult_trial(world,actors[receipt['actor']],days,matches[0],receipt)
     return rows,receipts
 
 

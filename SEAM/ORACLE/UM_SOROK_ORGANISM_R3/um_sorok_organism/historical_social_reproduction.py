@@ -15,7 +15,8 @@ from decimal import Decimal
 from .types import GRADE, copy, stable_id
 from .routine_sources import (verify_qualified_period_envelope, live_routine_situational_reason,
                               LIVED_CLASS, lived_work_permission_boundaries,
-                              realized_lived_process, match_reciprocal_routine_claims, REST_RECOVERY_KIND)
+                              realized_lived_process, match_reciprocal_routine_claims, REST_RECOVERY_KIND,
+                              ADULT_TRIAL_CLASS,adult_trial_envelope_matches)
 from .organism import eligible
 from .mediated_efficacy import COMPONENTS, preproject_exercise_basis, qualified_project_exercise_basis
 from .material_conjunction import qualify_aggregate_material_gate
@@ -163,22 +164,25 @@ def qualify_period_allocation(world,actors,processes,start_clock,days):
         raw={**raw,'source_registry_confirmation':source_confirmation}
         if company_election_basis:raw.update(company_course_option_ref=company_election_basis['option_id'],company_course_election_basis=company_election_basis)
         if ordinary_own_basis:raw.update(ordinary_own_course_option_ref=ordinary_own_basis['option_id'],ordinary_own_course_election_basis=ordinary_own_basis)
+        trial_source=source_confirmation['source_grade']==ADULT_TRIAL_CLASS
+        if trial_source and (not ordinary_own_basis or not adult_trial_envelope_matches(world,raw)):
+            raise ValueError('ADULT_TRIAL_REQUIRES_EXACT_OWN_ELECTION')
         if release_choice and raw['kind']==PROVISION_KIND and source_confirmation['source_grade']!=LIVED_CLASS:
             raise ValueError('RELEASED_FEEDING_REQUIRES_OWN_LIVED_SOURCE')
-        if raw['kind']==REST_RECOVERY_KIND and source_confirmation['source_grade']!=LIVED_CLASS:
+        if raw['kind']==REST_RECOVERY_KIND and source_confirmation['source_grade']!=LIVED_CLASS and not trial_source:
             raise ValueError('REST_RECOVERY_REQUIRES_OWN_LIVED_SOURCE')
         a=raw['actor'];site=raw['location']
         conditional=raw.get('routine_window_application')
         if conditional not in (None,'SITUATED_CONDITIONAL_ROUTINE'):
             raise ValueError('HISTORICAL_TIME_UNKNOWN_ROUTINE_APPLICATION')
         lived_source=source_confirmation['source_grade']==LIVED_CLASS
-        if lived_source:
+        if lived_source or trial_source:
             if raw['source_ref'] in seen_lived:raise ValueError('LIVED_ROUTINE_DUPLICATE_ALLOCATION')
             seen_lived.add(raw['source_ref'])
         if raw['kind']=='QUALIFIED_WAGE_LABOR' and lived_work_permission_boundaries(
                 world,a,site,start_clock,start_clock+days-1):
             raise ValueError('LIVED_ROUTINE_SPLIT_AT_WORK_PERMISSION_CHANGE')
-        if lived_source and conditional!='SITUATED_CONDITIONAL_ROUTINE':
+        if (lived_source or trial_source) and conditional!='SITUATED_CONDITIONAL_ROUTINE':
             raise ValueError('LIVED_ROUTINE_REQUIRES_SITUATED_APPLICATION')
         if conditional:
             # The explicit aggregate premise is not unconditional conduct.
@@ -302,7 +306,7 @@ def qualify_period_allocation(world,actors,processes,start_clock,days):
         # labor even after moving away from the exposure. Existing legacy
         # background without qualified bodily history retains its old scope.
         vulnerable=any(x.get('actor')==a for x in world.get('bodily_material_history',[]))
-        if (lived_source or occupational or vulnerable or release_choice) and operation is not None:
+        if (lived_source or trial_source or occupational or vulnerable or release_choice) and operation is not None:
             ok,why=eligible(actors[a]['body'],operation)
             if not ok:
                 bodily_withheld.append({'input_index':i,'source_ref':raw['source_ref'],

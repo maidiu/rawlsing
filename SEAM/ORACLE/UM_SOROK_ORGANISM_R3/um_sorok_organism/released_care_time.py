@@ -283,7 +283,7 @@ def _validate_reciprocal_song(world,alloc,period,own,use):
 
 def _validate_provision_course(world,alloc,period,proc,claim_ref,hours):
     """Self and particular dependent provision remain distinct actual food claims."""
-    from .routine_sources import LIVED_CLASS
+    from .routine_sources import LIVED_CLASS,ADULT_TRIAL_CLASS,adult_trial_envelope_matches
     from .material_provisioning import _quantity,UNIT
     a=proc['actor'];ref=proc['source_ref'];site=proc['location'];start=period['start'];end=period['end'];days=end-start
     source=world.get('routine_source_registry',{}).get(ref,{})
@@ -294,7 +294,7 @@ def _validate_provision_course(world,alloc,period,proc,claim_ref,hours):
     rows=[r for r in world.get(table,[]) if r['source_ref']==ref and (r['start_clock'],r['end_clock'])==(start,end)]
     claims=[c for c in alloc['simultaneous_body_reserve_claims'] if c['id']==claim_ref]
     def fail():raise ValueError('GUARDIAN_TIME_USE_ACTUAL_MEAL' if own else 'GUARDIAN_TIME_USE_ACTUAL_FEEDING')
-    if (len(rows)!=1 or len(claims)!=1 or source.get('evidence_class')!=LIVED_CLASS
+    if (len(rows)!=1 or len(claims)!=1 or not (source.get('evidence_class')==LIVED_CLASS or (own and source.get('evidence_class')==ADULT_TRIAL_CLASS and adult_trial_envelope_matches(world,proc)))
             or source.get('operation')!=('EAT' if own else 'FEED') or source.get('process',{}).get('supply_origin')!=proc.get('supply_origin')
             or source.get('process',{}).get('recipient')!=(None if own else recipient) or (a==recipient)!=own):fail()
     row,c=rows[0],claims[0];hours=round(hours,5);origin=proc['supply_origin']
@@ -315,7 +315,7 @@ def _validate_provision_course(world,alloc,period,proc,claim_ref,hours):
 
 def _validate_purchase_course(world,alloc,period,proc,claim_ref,hours,*,basis_field='released_time_purchase_basis'):
     """A released-time market visit cannot spend future cash or create stock."""
-    from .routine_sources import LIVED_CLASS
+    from .routine_sources import LIVED_CLASS,ADULT_TRIAL_CLASS,adult_trial_envelope_matches
     from .material_provisioning import _quantity,_allocate,UNIT
     from .world import _cash_amount
     from decimal import ROUND_DOWN,ROUND_UP
@@ -324,7 +324,7 @@ def _validate_purchase_course(world,alloc,period,proc,claim_ref,hours,*,basis_fi
     pool=[r for r in world.get('material_purchase_periods',[]) if r['location']==site and (r['start_clock'],r['end_clock'])==(start,end)]
     rows=[r for r in pool if r['source_ref']==ref];claims=[c for c in alloc['simultaneous_body_reserve_claims'] if c['id']==claim_ref]
     def fail():raise ValueError('GUARDIAN_TIME_USE_ACTUAL_PURCHASE')
-    if (len(rows)!=1 or len(claims)!=1 or source.get('evidence_class')!=LIVED_CLASS or source.get('operation')!='BUY_FOOD'
+    if (len(rows)!=1 or len(claims)!=1 or not (source.get('evidence_class')==LIVED_CLASS or (basis_field=='ordinary_own_purchase_basis' and source.get('evidence_class')==ADULT_TRIAL_CLASS and adult_trial_envelope_matches(world,proc))) or source.get('operation')!='BUY_FOOD'
             or source.get('process',{}).get('market_seller')!=proc.get('market_seller') or proc.get('supply_origin')!='SITE_MARKET_PURCHASE'):fail()
     row,c=rows[0],claims[0];hours=round(hours,5);basis=row.get(basis_field)
     if type(basis) is not dict or set(basis)!={'opening_cash','cash_before_purchase_settlement','eligible_cash','remaining_stock_before_pool'}:fail()

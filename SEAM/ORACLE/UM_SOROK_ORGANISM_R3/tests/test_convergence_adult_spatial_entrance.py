@@ -6,7 +6,7 @@ from um_sorok_organism.parents import construct_parent
 from um_sorok_organism.runtime import ConstitutiveRuntime
 from um_sorok_organism.semantics import ValidatingSemanticService, CallbackLLMProvider
 from um_sorok_organism.types import copy
-from um_sorok_organism.world import blank_world
+from um_sorok_organism.types import blank_world
 from um_sorok_organism.ordinary_mobility import POLICY
 from um_sorok_organism.constitution import materialize, actor_access, compose
 from um_sorok_organism.practical_difference import fictional_adult_destination_rows,familiar_destination_rows

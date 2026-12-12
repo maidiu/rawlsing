@@ -125,14 +125,15 @@ def settle_rest_recovery(world,actors,allocation,reserve,allocation_ref):
     reserve already settled by commit_reserve. Only a subsequent period or
     situated action receives the changed body.
     """
-    from .routine_sources import REST_RECOVERY_KIND, LIVED_CLASS
+    from .routine_sources import REST_RECOVERY_KIND, LIVED_CLASS, ADULT_TRIAL_CLASS, adult_trial_envelope_matches
     start=allocation['start_clock'];days=allocation['days']
     if world['clock']!=start:raise ValueError('REST_RECOVERY_CLOCK_MISMATCH')
     rows={};seen=set()
     for proc in allocation['qualified']:
         if proc['kind']!=REST_RECOVERY_KIND:continue
         aid=proc['actor'];ref=proc['source_ref']
-        if ref in seen or (proc.get('source_registry_confirmation') or {}).get('source_grade')!=LIVED_CLASS:
+        grade=(proc.get('source_registry_confirmation') or {}).get('source_grade')
+        if ref in seen or not (grade==LIVED_CLASS or (grade==ADULT_TRIAL_CLASS and adult_trial_envelope_matches(world,proc))):
             raise ValueError('REST_RECOVERY_UNQUALIFIED_OR_DUPLICATE_SOURCE')
         seen.add(ref)
         eligible(actors[aid]['body'],'REST')
