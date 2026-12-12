@@ -77,10 +77,32 @@ jobs:
           python -O -m unittest discover -s tests -p 'test_inference_acquired_ordinary_life.py' -v
           python -m unittest discover -s tests -p 'test_inference_handoffs_r1.py' -v
           python -O -m unittest discover -s tests -p 'test_inference_handoffs_r1.py' -v
+          python -m unittest discover -s tests -p 'test_inference_received_course_r2g.py' -v
+          python -O -m unittest discover -s tests -p 'test_inference_received_course_r2g.py' -v
           python -m unittest discover -s tests -p 'test_inference_exercised_power_r16.py' -v
           python -O -m unittest discover -s tests -p 'test_inference_exercised_power_r16.py' -v
           python -m unittest discover -s tests -p 'test_inference_native_window_r19.py' -v
           python -O -m unittest discover -s tests -p 'test_inference_native_window_r19.py' -v
+      - uses: actions/checkout@v4
+        with:
+          ref: d00e6e8d17257404372e26d33663440d8d91a06c
+          path: ie-r2g-owner
+          persist-credentials: false
+      - name: R2g actual own material course interruption and reentry
+        working-directory: ie-r2g-owner/SEAM/ORACLE/UM_SOROK_ORGANISM_R3
+        env:
+          IE_REQUIRE_R2G: '1'
+        run: |
+          test "$(git rev-parse HEAD)" = "d00e6e8d17257404372e26d33663440d8d91a06c"
+          test "$(git hash-object tests/hb187_interruption.py)" = "e9c4b28acd9ebdcf0079f500441164f3b59c3927"
+          test "$(git hash-object tests/hb188_reentry.py)" = "47166079ccc2bdbc10d619f5b18e415b70c58c85"
+          root="$GITHUB_WORKSPACE/SEAM/ORACLE/UM_SOROK_ORGANISM_R3"
+          cp "$root/modern_generation_port_r28.py" modern_generation_port_r28.py
+          cp "$root/um_sorok_organism/inference_handoffs.py" um_sorok_organism/inference_handoffs.py
+          cp "$root/tests/test_inference_received_course_r2g.py" tests/test_inference_received_course_r2g.py
+          export PYTHONPATH="$PWD:$PWD/tests:$GITHUB_WORKSPACE/ie-r2g-owner/SEAM/NEIGHBORMULCH:$GITHUB_WORKSPACE/ie-r2g-owner/SEAM/NEIGHBORMULCH/tests:$GITHUB_WORKSPACE/ie-r2g-owner/WORKER_RETURNS/SOROK-P6-ONE-LIVING-HOUSE-R1"
+          python -m unittest discover -s tests -p 'test_inference_received_course_r2g.py' -v
+          python -O -m unittest discover -s tests -p 'test_inference_received_course_r2g.py' -v
       - uses: actions/checkout@v4
         with:
           ref: 53467ee463067c1bc8f88cd524e658f623c96eae

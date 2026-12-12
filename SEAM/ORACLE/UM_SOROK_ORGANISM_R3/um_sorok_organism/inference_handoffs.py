@@ -808,6 +808,8 @@ def prompt(profile, task, packet, incumbent):
         incumbent+="\nAdditional ACTOR_DOMAIN_SELECT domains: co_regulation_orientations equals id,actor,caregiver_ref,origin_event,experience_ref,status,scope_location,interpretation_phase; contains source_care_period_refs,source_lived_care_event_refs,response_history.id,response_history.event_ref,response_history.received_sign_ref,interpretation_history.event_ref,interpretation_history.changed_at_event,interpretation_history.new_lived_response_ref,interpretation_history.personally_lived_care_ref. material_investments equals id,actor,material_object_ref,orientation,origin_event,experience_ref,status,material_revision_basis.prior_investment_ref,material_revision_basis.later_inspection.event_ref,open_material_basis.later_inspection.event_ref; contains source_personal_encounter_refs. Return whole native records, including contradictory history; absence is exact query absence only, not absence of care or concern. No current recruitment, caregiver intent, conscious explanation or property rights inferred."
     if task=="live_conditional_turn" or task=="developmental_checkpoint" and packet.get("mode")!="TERMINAL":
         incumbent+="\nHistorical own solicitation: {action:SIGNAL,care_orientation_match:{caregiver_ref,orientation_ref?,reopened_after_actual_contradiction?}} selects one fresh native offer, never a predicted caregiver response. Named orientation must already exist. Actual revision/reopening can use a standing orientation even when not currently recruited."
+    if task=="live_conditional_turn" or task=="developmental_checkpoint" and packet.get("mode")!="TERMINAL":
+        incumbent+="\n Acquired received material course: {action:WAIT|TURN_OBJECT,received_course_match:{course_kind:ORDINARY|INTERRUPTION|REENTRY,expectation_ref,object_ref}} binds one exact fresh native own continuation; WAIT ordinary with null object, TURN_OBJECT with particular object. Named expectation must already exist at checkpoint. Interrupted material absence and separately answered call differ from an actually returned object and fresh own reentry. No remembered intent, automatic recovery, compulsory resumption, or other mind. When the native owner offers historically_possible_received_course_anticipations, an optional exact nomination has empty augment; no offer or ambiguity remains unmet."
     if nondecl_future or development_scaffold:
         incumbent+="\nFor AGGREGATE_PRACTICE_FORMATION only, C81 compact augment {form:{id,kind,content,access?,strength?},recruitment_mode?} may omit cues; derive the actually received performed sign. Explicit cues and aggregate_recruitment_mode remain supported; never combine both mode names. ORDINARY_COURSE_END may omit cue_terms, default []."
         incumbent+="\nCARE AFTERLIFE: CARE_ORIENTATION on historically_possible_co_regulation or historically_possible_plural_care, CARE_REVISION on historically_possible_co_regulation_revision, CARE_REOPENING on historically_possible_reopened_care. Empty augment only. Choose one fresh actual own offer; no caregiver intent, predicted response or new source. Native admission, independent response and actual later formation remain authoritative."
@@ -1737,6 +1739,11 @@ def expand_actor_attempt_selection(packet, response):
             m["activity_mark_form"]=row.get("occasion_terms",{}).get("activity_mark_form")
         if current_posted_occasion_options(packet,packet.get("actor",{}).get("id"),row["operation"],m)!=[row]:
             raise ValueError("ACTOR_INDEX_POSTED_OCCASION_UNBOUND")
+    if name=="practical_options" and row.get("grounds_status")=="ACQUIRED_RECEIVED_COURSE_CONTINUATION":
+        from modern_generation_port_r28 import received_course_selector,current_received_course_options
+        m=received_course_selector(row)
+        if m is None or current_received_course_options(packet,packet.get("actor",{}).get("id"),operation,m)!=[row]:
+            raise ValueError("ACTOR_INDEX_RECEIVED_COURSE_UNBOUND")
     if name=="practical_options" and row.get("grounds_status")=="HISTORICALLY_ACQUIRED_CO_REGULATION":
         from modern_generation_port_r28 import current_care_orientations
         m={"caregiver_ref":row["world_request"]["addressed_party_ref"],"orientation_ref":row["origin_orientation_ref"]}
@@ -1848,6 +1855,9 @@ def expand_live_principal_selection(request,response):
                   "occasion_basis":row["occasion_basis"],"request_ref":row["world_request"]["material_object_ref"]}}
             if row["operation"]=="MARK_OBJECT":
                 rule["posted_occasion_match"]["activity_mark_form"]=row["occasion_terms"]["activity_mark_form"]
+        elif pool=="practical_options" and row.get("grounds_status")=="ACQUIRED_RECEIVED_COURSE_CONTINUATION":
+            from modern_generation_port_r28 import received_course_selector
+            rule={"action":row["operation"],"received_course_match":received_course_selector(row)}
         elif pool=="practical_options" and row.get("grounds_status")=="HISTORICALLY_ACQUIRED_CO_REGULATION":
             rule={"action":"SIGNAL","care_orientation_match":{
                 "caregiver_ref":row["world_request"]["addressed_party_ref"],"orientation_ref":row["origin_orientation_ref"]}}
@@ -2148,6 +2158,7 @@ _EXACT_DEVELOPMENT_OFFERS=(
     "historically_possible_source_product_takeups",
     "historically_possible_care_practice_revisions",
     "historically_possible_relief_reconstitution",
+    "historically_possible_received_course_anticipations",
     "historically_possible_provisioning_reorganizations",
     "historically_possible_commons_provisioning_reorganizations",
     "historically_possible_memory_access_decreases",

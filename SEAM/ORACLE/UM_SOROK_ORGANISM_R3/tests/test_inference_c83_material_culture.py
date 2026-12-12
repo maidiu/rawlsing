@@ -224,7 +224,11 @@ class C83MaterialCulture(unittest.TestCase):
         from um_sorok_organism.types import canonical
         from test_inference_handoffs_r1 import SONNET,DEEP,opts,body,reply
         from um_sorok_organism.semantics import ValidatingSemanticService
-        from tests import test_pod74_recurrent_restorative_affect as owner
+        try:
+            from tests import test_pod74_recurrent_restorative_affect as owner
+        except ImportError:
+            if os.getenv("IE_REQUIRE_C83")=="1":raise
+            self.skipTest("exact C83 owner required; mandatory named overlay")
         original=ValidatingSemanticService.proposal;captured=[]
         def capture(service,task,p):
             if task=="actor_attempt":captured.append(deepcopy(p))
