@@ -2215,7 +2215,8 @@ def expand_development_decisions(packet,response):
         if kind!="EXACT":rule["construct"]=kind
         policy={"formation":{"base":"NONE","rules":[rule]}}
         policy_check(policy)
-        compiled=ConditionalPolicy({actor:policy}).propose("development",packet)["candidates"]
+        indexed_packet=({**packet,field:[row]} if kind=="COURSE_AFFECT_REVISION" else packet)
+        compiled=ConditionalPolicy({actor:policy}).propose("development",indexed_packet)["candidates"]
         if len(compiled)!=1:raise ValueError("DEVELOPMENT_INDEXED_OFFER_UNMET")
         candidates.append(compiled[0])
     from .types import copy

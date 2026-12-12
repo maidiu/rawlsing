@@ -35,7 +35,7 @@ rep("                if p['actor']['id']!='a':return {'task':task,'action':'WAIT
                     return {'task':task,'practical_option_id':accepted[0]['option_id']} if accepted else {'task':task,'action':'WAIT'}""")
 rep("                if p['actor']['id']!='a':return {'task':task,'candidates':[]}","""                if p['actor']['id']!='a':return {'task':task,'candidates':[]}
                 if stage['inspect_notice']:
-                    qs=p.get('historically_possible_course_affect_revisions',[]);reconstitution_offers.extend(deepcopy(qs));reconstitution_candidates.append(deepcopy(p))
+                    qs=[q for q in p.get('historically_possible_course_affect_revisions',[]) if not q.get('related_exercised_affect_use')];reconstitution_offers.extend(deepcopy(qs));reconstitution_candidates.append(deepcopy(p))
                     self.assertEqual(len(qs),2 if pressure=='sanction' and mode=='affect' else 0)
                     kinds={'paid':['REMUNERATED_SINGING'],'unpaid':['UNPAID_SINGING'],'unpaid_exercise':['UNPAID_SINGING'],'both':['REMUNERATED_SINGING','UNPAID_SINGING'],'reverse':['UNPAID_SINGING','REMUNERATED_SINGING'],'decline_descendant':['REMUNERATED_SINGING','UNPAID_SINGING'],'requested_receiving':['REMUNERATED_SINGING','UNPAID_SINGING'],'repeat':['REMUNERATED_SINGING','UNPAID_SINGING'],'missingissuer':['REMUNERATED_SINGING','UNPAID_SINGING'],'duplicate':['REMUNERATED_SINGING','REMUNERATED_SINGING']}.get(reconstitution,[])
                     if stage.get('second_inspection'):kinds=['REMUNERATED_SINGING']

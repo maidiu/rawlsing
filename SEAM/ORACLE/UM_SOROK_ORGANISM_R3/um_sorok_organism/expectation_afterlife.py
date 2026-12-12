@@ -13,6 +13,49 @@ a measured updating law, or an imported theory of conscious reflection.
 """
 from .types import GRADE, copy, stable_id, digest
 
+from contextvars import ContextVar
+from functools import wraps
+
+# Only these synchronous, actor-local historical reads participate. No
+# admissions, callbacks, ledger operations, or cross-call cache lifetime.
+# Arguments and owner are held strongly for the lifetime of the read; identity
+# is not a durable source locator and never replaces any standing predicate.
+_course_read_scope = ContextVar('course_revision_read_scope', default=None)
+
+
+def _course_read(memo=False):
+    def decorate(fn):
+        @wraps(fn)
+        def read(*args, **kw):
+            scope = _course_read_scope.get()
+            token = None
+            if scope is None:
+                scope = {}
+                token = _course_read_scope.set(scope)
+            try:
+                if not memo:
+                    return fn(*args, **kw)
+                def key(v):
+                    if type(v) in (str, int, bool, type(None)):
+                        return (type(v), v)
+                    # The only list-valued argument of these memoized readers
+                    # is the finite episode-ref selector. Its value matters.
+                    if type(v) is list and all(type(x) is str for x in v):
+                        return (list, tuple(v))
+                    return ('identity', id(v))
+                k = (fn, tuple(key(v) for v in args),
+                     tuple((n, key(v)) for n, v in sorted(kw.items())))
+                if k in scope:
+                    return scope[k][2]
+                value = fn(*args, **kw)
+                scope[k] = (args, kw, value)
+                return value
+            finally:
+                if token is not None:
+                    _course_read_scope.reset(token)
+        return read
+    return decorate
+
 
 def received_singing_context(actor,experience,project_ref):
     """The same selected undertaking can have distinct material courses.
@@ -77,6 +120,7 @@ def remove_singing_context(alt):
     else:alt.pop('prior_actor_appraisals',None)
 
 
+@_course_read(memo=False)
 def annotate_singing_context(owner,alt,location):
     """Project only actual standing affects of this particular available course."""
     ctx=alt.get('singing_course_context');pid=alt.get('project_id')
@@ -113,6 +157,7 @@ _COURSE_PRESSURE_WORDS=['inspect','public_notice','employment_suspension','incom
 _COURSE_ORIENTATIONS=('APPROACH','WITHHOLD','NO_DIRECT_TENDENCY')
 
 
+@_course_read(memo=True)
 def _course_pressure_receipt(owner,event,exposure_ref):
     from .historical_symbolic_means import performed_episode
     a=_lived_owner(owner)
@@ -135,6 +180,7 @@ def _course_pressure_receipt(owner,event,exposure_ref):
     return n,p,e
 
 
+@_course_read(memo=True)
 def _course_affect_pair(owner,target_ref,related_ref):
     if target_ref==related_ref:return None
     pairs=[(x,f) for x in _history(owner,'expectations') for f in x.get('affective_organizations',[]) if f.get('id') in (target_ref,related_ref)]
@@ -148,11 +194,29 @@ def _course_affect_pair(owner,target_ref,related_ref):
     return target,other
 
 
-def _course_reconstitution_basis(owner,target_ref,related_ref,event,exposure_ref,prior):
+@_course_read()
+def _course_reconstitution_basis(owner,target_ref,related_ref,event,exposure_ref,prior,related_use=None,before_clock=None):
+    if before_clock is not None:
+        receipt = _course_pressure_receipt(owner,event,exposure_ref)
+        if not receipt or receipt[2]['clock'] >= before_clock:return None
+    return _course_reconstitution_basis_checked(owner,target_ref,related_ref,event,exposure_ref,prior,related_use)
+
+
+@_course_read(memo=True)
+def _course_reconstitution_basis_checked(owner,target_ref,related_ref,event,exposure_ref,prior,related_use):
     pair=_course_affect_pair(owner,target_ref,related_ref);receipt=_course_pressure_receipt(owner,event,exposure_ref)
     if not pair or not receipt:return None
     (te,t),(re,r)=pair;n,p,e=receipt;site=e['location']
     if site!=t['basis']['location']:return None
+    if related_use is not None:
+        # Require the counterpart's actually exercised revision, not its
+        # present projected orientation, mere revision or shared occasion.
+        if (not isinstance(related_use,dict) or related_use.get('affect_ref')!=r['id']
+                or related_use.get('operation')!='SING' or related_use.get('project_ref')!=r['project_ref']
+                or not isinstance(related_use.get('episode_ref'),str)
+                or not related_use.get('exercised_course_revision_receipt')):return None
+        rows=exercised_affect_source_rows(owner,site,e['clock'],[related_use['episode_ref']])
+        if _one([q for q in rows if q==related_use]) is None:return None
     for f in (t,r):
         previous=_lived_receipt(owner,f['origin_event_ref'],f['basis']['current_experience_ref'])
         if not previous or previous[1]['clock']>=e['clock']:return None
@@ -167,6 +231,7 @@ def _course_reconstitution_basis(owner,target_ref,related_ref,event,exposure_ref
             'event_ref':event,'experience_ref':e['experience_ref'],'clock':e['clock'],
             'notice_exposure_ref':n['id'],'notice_exposure_digest':digest(n),'received_cue_ref':n['received_cue_ref'],
             'inspection_path_digest':digest(p),'inspection_episode_digest':digest(e),
+            **({'related_exercised_affect_use':copy(related_use)} if related_use is not None else {}),
             'not_subject_identity_or_hidden_cause_or_actor_comprehension':True}
 
 
@@ -176,7 +241,8 @@ def _revision_semantics(row):
                 for k,limit in (('affect_name',80),('personal_sense',400))))
 
 
-def _course_revision_prefix(owner,exp,aff):
+@_course_read(memo=True)
+def _course_revision_prefix(owner,exp,aff,before_clock=None):
     out=[]
     if aff.get('depth')!=1 or not aff.get('basis',{}).get('singing_course_context'):return out
     for rev in exp.get('course_value_revisions',[]):
@@ -185,7 +251,11 @@ def _course_revision_prefix(owner,exp,aff):
         if not isinstance(b,dict):break
         if b.get('target_affect_ref')!=aff.get('id'):continue
         if set(rev)!={'id','basis','affect_name','personal_sense','course_orientation'} or not _revision_semantics(rev):break
-        fresh=_course_reconstitution_basis(owner,aff['id'],b.get('related_affect_ref'),b.get('event_ref'),b.get('notice_exposure_ref'),out[-1] if out else None)
+        if before_clock is not None and (type(b.get('clock')) is not int or b['clock']>=before_clock):break
+        # The receiving occurrence and every nested exercise must be strictly
+        # earlier than the caller's actual clock. Same-event candidates remain
+        # independent; they cannot constitute each other's historical source.
+        fresh=_course_reconstitution_basis(owner,aff['id'],b.get('related_affect_ref'),b.get('event_ref'),b.get('notice_exposure_ref'),out[-1] if out else None,b.get('related_exercised_affect_use'),before_clock)
         if fresh is None or fresh!=b or rev['course_orientation']==fresh['previous_orientation']:break
         if rev['id']!=stable_id('course_affect_reconstitution',{k:v for k,v in rev.items() if k!='id'}):break
         out.append(rev)
@@ -204,6 +274,7 @@ def _project_course_revision(aff,rev):
             'course_reconstitution_ref':rev['id'],'not_rewriting_historical_affect':True}
 
 
+@_course_read(memo=False)
 def possible_course_affect_revisions(actor,experience,event_ref):
     if (experience.get('actor')!=actor['id'] or experience.get('own_action')!='INSPECT' or experience.get('status')!='PERFORMED'
             or experience.get('participated') is not True):return []
@@ -220,6 +291,23 @@ def possible_course_affect_revisions(actor,experience,event_ref):
             b=_course_reconstitution_basis(actor,t['id'],r['id'],event_ref,notices[0]['id'],prefix[-1] if prefix else None)
             if b:out.append(b)
             if len(out)>=8:return out
+    # Conserve existing original-pair offers first. A bounded extra option
+    # explicitly binds the most recent independently performed revision-use
+    # of the *other* carrier. No automatic dependency on latest valuation.
+    base=tuple(out)
+    if base:
+        rows=exercised_affect_source_rows(actor,experience['location'],experience['clock'])
+        for b in base:
+            use=next((q for q in rows if q.get('affect_ref')==b['related_affect_ref']
+                      and q.get('exercised_course_revision_receipt')),None)
+            if use is None:continue
+            pair=_course_affect_pair(actor,b['target_affect_ref'],b['related_affect_ref'])
+            if pair is None:continue
+            prefix=_course_revision_prefix(actor,*pair[0])
+            dep=_course_reconstitution_basis(actor,b['target_affect_ref'],b['related_affect_ref'],event_ref,
+                    notices[0]['id'],prefix[-1] if prefix else None,use)
+            if dep is not None:out.append(dep)
+            if len(out)>=8:break
     return out
 
 
@@ -1026,7 +1114,7 @@ def _exercised_course_revision(owner,exp,aff,ep,path,frozen):
             or ep.get('selected_addressed_party_ref') is not None or ep.get('selected_project_refs')!=[pid]
             or type(clock) is not int or frozen.get('at_choice_clock')!=clock-1
             or not _singing_path(owner,path,pid,ctx)):return None
-    prefix=[r for r in _course_revision_prefix(owner,exp,aff) if r['basis']['clock']<clock]
+    prefix=_course_revision_prefix(owner,exp,aff,before_clock=clock)
     if not prefix:return None
     rev=prefix[-1]
     if (rev['id']!=frozen.get('course_revision_ref')
@@ -1078,6 +1166,7 @@ def _joint_care_affect_receipts(owner,view,ep,path):
     return receipts,part
 
 
+@_course_read(memo=True)
 def exercised_affect_source_rows(owner, location, before_clock, episode_refs=None):
     from .historical_symbolic_means import performed_episode
     aid=owner.get('id') if isinstance(owner,dict) else owner.actor
