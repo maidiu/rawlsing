@@ -33,6 +33,9 @@ class AccessibleEncounter:
     affordances: list[str]
     access_receipts: list[str]
     inaccessible_count: int = 0
+    # Actor-local qualified practical openings, not added sensory receipts.
+    own_cargo_household_refs: list[str] = field(default_factory=list)
+    received_household_delivery_refs: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -89,6 +92,7 @@ class Constitution:
     vocal_coordination_practices: list[dict] = field(default_factory=list)
     # None is actor-only; materialize supplies the owner-side settled sources.
     qualified_aggregate_practice_world_refs: list[str] | None = None
+    qualified_household_cargo_course_refs: list[str] | None = None
     qualified_vocal_livelihood_source_refs: list[str] | None = None
     qualified_statement_method_revision_refs: list[str] | None = None
     qualified_statement_method_application_refs: list[str] | None = None

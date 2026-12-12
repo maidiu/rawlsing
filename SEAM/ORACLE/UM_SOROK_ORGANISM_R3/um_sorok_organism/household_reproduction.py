@@ -211,10 +211,181 @@ def settle_household_action(world,actors,attempt,location):
     return {'status':'PERFORMED','outcome':kind+'_PERFORMED','receipt_ref':r['id']}
 
 
+def personally_lived_household_activity(world,actor,household_ref):
+    """Actual own household act with a retained personal occurrence receipt.
+
+    Standing transfers are never fabricated as own detailed acts. Household
+    quantities and other actors' contributions remain objective material
+    history rather than the actor's experienced content.
+    """
+    from .ordinary_occasions import _personally_lived_occurrence
+    cs,_,_,_,_=_history(world)
+    if household_ref not in cs:return []
+    aid=actor['id'];out=[]
+    events={}
+    for ev in world.get('public_history',[]):
+        if (ev.get('actor')==aid and ev.get('object_ref')==household_ref
+                and ev.get('action') in OPERATIONS and ev.get('status')=='PERFORMED'):
+            events.setdefault((ev['clock'],ev['action']),[]).append(ev)
+    for row in world.get('household_support_history',[]):
+        if row['household']!=household_ref or row['actor']!=aid or row['kind'] not in OPERATIONS:continue
+        matches=events.get((row['clock'],row['kind']),[])
+        if len(matches)!=1:raise ValueError('HOUSEHOLD_ACTUAL_OWN_OCCURRENCE_DIVERGENCE')
+        own=_personally_lived_occurrence(world,actor,matches[0],row['kind'],row['location'])
+        if own is None:continue
+        basis={'actor':aid,'household_ref':household_ref,'operation':row['kind'],
+            'clock':row['clock'],'site':row['location'],**own,
+            'not_inferred_motive_or_other_member_knowledge':True,'grade':GRADE}
+        basis['id']=stable_id('personally_lived_household_activity',basis)
+        out.append(basis)
+    return sorted(out,key=lambda x:(x['clock'],x['id']))
+
+
+def _cargo_option(aid,clock,hid,refs):
+    return {'option_id':stable_id('own_household_cargo_continuation',{'actor':aid,'clock':clock,
+              'household':hid,'own_purchase_refs':refs}),
+         'actor':aid,'as_of_clock':clock,'operation':'DELIVER_HOUSEHOLD_FOOD',
+         'project_id':None,'grounds_status':'OWN_LIVED_HOUSEHOLD_PURCHASE_CONTINUATION',
+         'binding_status':'OWN_PURCHASE_NOT_MEAL_OR_NEW_END',
+         'own_purchase_refs':refs,'world_request':{'operation':'DELIVER_HOUSEHOLD_FOOD',
+             'addressed_party_ref':None,'material_object_ref':hid},
+         'anticipated_difference':None,'beneficiary_as_apprehended':None,'priority':None,
+         'not_actor_self_account':True,'not_world_outcome':True,'source_grade':GRADE}
+
+
+def _own_cargo_continuation(world,actor,access,option,cs,cargo):
+    """A personally enacted purchase may remain a material means for delivery.
+
+    No allocation of attention or new action: the shared owner must already
+    have recruited this operation. We don't identify fungible cargo units.
+    Refuse when actual deliveries could have exhausted all known purchases.
+    """
+    from .organism import eligible
+    aid=actor['id'];loc=access.location
+    if (option.get('action')!='DELIVER_HOUSEHOLD_FOOD' or aid!=access.actor
+            or access.world_clock!=world['clock'] or world['positions'].get(aid)!=loc
+            or actor.get('location')!=loc
+            or not eligible(actor['body'],'DELIVER_HOUSEHOLD_FOOD')[0]):return []
+    out=[]
+    for hid,c in sorted(cs.items()):
+        if loc!=c['site'] or aid not in c['shoppers'] or cargo.get((hid,aid),0)<1:continue
+        own=[q for q in personally_lived_household_activity(world,actor,hid)
+             if q['operation']=='BUY_HOUSEHOLD_FOOD']
+        delivered=sum(1 for q in world.get('household_support_history',[])
+                      if q['household']==hid and q['actor']==aid and q['kind']=='DELIVER_HOUSEHOLD_FOOD')
+        if len(own)<=delivered:continue
+        refs=[q['id'] for q in own[-8:]]
+        row=_cargo_option(aid,world['clock'],hid,refs)
+        out.append(row)
+    return out[:24]
+
+
+def own_cargo_household_refs(world,actor,access):
+    """Exact current own-course affordances, not subjective motives."""
+    if actor.get('role')!='adult' or not world.get('household_reproduction_charters'):
+        return []
+    if not any(isinstance(row,dict) and row.get('actor')==actor['id']
+               and row.get('kind')=='BUY_HOUSEHOLD_FOOD'
+               for row in world.get('household_support_history',[])):
+        return []
+    cs,_,_,_,cargo=_history(world)
+    rows=_own_cargo_continuation(world,actor,access,
+                                {'action':'DELIVER_HOUSEHOLD_FOOD'},cs,cargo)
+    return sorted({r['world_request']['material_object_ref'] for r in rows})
+
+
+def own_cargo_affordance(world,actor,access):
+    return bool(own_cargo_household_refs(world,actor,access))
+
+
+def presently_received_household_delivery_refs(world,actor,access):
+    """Join current visible own sign to retained own receipt and exact household.
+
+    This is an additional route for bounded direct affect recruitment after
+    settlement. No generic delivery word, foreign receipt, or balance is
+    sufficient. It deliberately returns none before actual receipt exists.
+    """
+    if actor.get('role')!='adult':return []
+    signs={c['id'] for c in access.cues if c.get('kind')=='performed_deliver_household_food'
+           and c.get('source_actor')==actor['id']}
+    if not signs:return []
+    rows=[e for e in world.get('public_history',[]) if e.get('actor')==actor['id']
+          and e.get('action')=='DELIVER_HOUSEHOLD_FOOD' and e.get('status')=='PERFORMED'
+          and e.get('primary_occurrence_cue_ref') in signs
+          and isinstance(e.get('object_ref'),str)]
+    result=set()
+    for hid in {e['object_ref'] for e in rows}:
+        if any(q['perceived_cue_ref'] in signs and q['site']==access.location
+               for q in personally_lived_household_activity(world,actor,hid)
+               if q['operation']=='DELIVER_HOUSEHOLD_FOOD'):
+            result.add(hid)
+    return sorted(result)
+
+
+def household_affect_solicited(form,access):
+    """Only the specific household's current own course or own receipt.
+
+    This supplies a direct seed, not a new tendency, selected purpose,
+    causal explanation, world permission or suppression of associative
+    recruitment of qualified forms in their existing local scope.
+    """
+    b=(form.get('lived_affect') or {}).get('basis',{})
+    course=b.get('own_household_cargo_course')
+    return bool(isinstance(course,dict) and course.get('actor')==access.actor
+                and b.get('location')==access.location
+                and course.get('household_ref') in (
+                    set(access.own_cargo_household_refs)|set(access.received_household_delivery_refs)))
+
+
+def household_affect_parent_compatible(actor,parent,course,episode,path):
+    """Local temporal and particularity gate, not full source standing.
+
+    Call only inside the lived-affect owner, which independently qualifies
+    both historical formations and the actual course. An equal operation or
+    common site does not identify the same household or former valuation.
+    """
+    if not isinstance(parent,str) or not parent:return False
+    old_form=actor.get('forms',{}).get(parent,{})
+    old=(old_form.get('lived_affect') or {}).get('basis',{})
+    prior=old.get('own_household_cargo_course')
+    if not isinstance(prior,dict) or not isinstance(course,dict):return False
+    return bool(old_form.get('id')==parent and old_form.get('actor')==actor.get('id')
+        and prior.get('actor')==course.get('actor')==actor.get('id')
+        and isinstance(course.get('household_ref'),str)
+        and prior.get('household_ref')==course['household_ref']
+        and old.get('location')==episode.get('location')
+        and type(old.get('clock')) is int and type(episode.get('clock')) is int
+        and old['clock']<episode['clock']
+        and isinstance(prior.get('id'),str) and isinstance(course.get('id'),str)
+        and prior['id']!=course['id']
+        and parent in path.get('pre_event_affective_recruitment_analytic_only',[]))
+
+
+def qualifies_own_cargo_selection(world, actor, access, action, selected,
+                                  option_id, selected_refs, trial_choice,
+                                  requesting_actor):
+    """Consume only an exact still-issued personal cargo continuation.
+
+    This is a selection gate, not an action recruiter, a project generator,
+    or a settlement override. Named household courses retain their old gate.
+    """
+    if (action!='DELIVER_HOUSEHOLD_FOOD' or type(selected) is not dict
+            or type(option_id) is not str or selected.get('option_id')!=option_id
+            or selected.get('project_id') is not None or selected_refs
+            or trial_choice is not None or requesting_actor is not None
+            or actor.get('role')!='adult'
+            or selected.get('grounds_status')!='OWN_LIVED_HOUSEHOLD_PURCHASE_CONTINUATION'):
+        return False
+    cs,_,_,_,cargo=_history(world)
+    issued=_own_cargo_continuation(world,actor,access,{'action':action},cs,cargo)
+    return sum(row==selected for row in issued)==1
+
+
 def household_practical_alternatives(world,actor,access,option):
     """Own named material undertaking, never generic membership as desire.
 
-    An explicit actor-local project identifies this association. Do not
+    An explicit actor-local project or personally enacted cargo purchase
+    identifies this association. Do not
     project the purse balance, other contributors' money, or hidden pledges.
     The action selection may lawfully fail at the independent world owner.
     """
@@ -236,4 +407,158 @@ def household_practical_alternatives(world,actor,access,option):
             option_id=stable_id('household_practical_course',{'base':base['option_id'],'household':h,'clock':world['clock']}),
             world_request={'operation':op,'addressed_party_ref':None,'material_object_ref':h})
         out.append(row)
-    return out[:24]
+    return (out+_own_cargo_continuation(world,actor,access,option,cs,cargo))[:24]
+
+
+def personally_lived_selected_cargo_courses(world,actor,household_ref):
+    """Qualified historical selected delivery, not its present feasibility.
+
+    A delivery can retain its own purchase-dependent history even after all
+    cargo has gone. Selection and actual receipt remain separate; an injected
+    delivery or a blocked attempt does not confer this particular standing.
+    No identity of fungible food units or exclusive causal motive is claimed.
+    """
+    if actor.get('role')!='adult':return []
+    own=personally_lived_household_activity(world,actor,household_ref)
+    aid=actor['id'];out=[]
+    purchases=[q for q in own if q['operation']=='BUY_HOUSEHOLD_FOOD']
+    world_rows=[q for q in world.get('household_support_history',[])
+                if q['actor']==aid and q['household']==household_ref]
+    for delivery in own:
+        if delivery['operation']!='DELIVER_HOUSEHOLD_FOOD':continue
+        paths=[p for p in actor.get('evidence_paths',[]) if
+               p.get('event')==delivery['event_ref'] and
+               p.get('experience_ref')==delivery['experience_ref'] and
+               p.get('own_action')=='DELIVER_HOUSEHOLD_FOOD']
+        if len(paths)!=1:continue
+        path=paths[0];selected=path.get('selected_own_cargo_course_analytic_only')
+        if not isinstance(selected,dict):continue
+        clock=delivery['clock']-1
+        prior=[q for q in purchases if q['clock']<=clock]
+        delivered=sum(q['kind']=='DELIVER_HOUSEHOLD_FOOD' and q['clock']<=clock
+                      for q in world_rows)
+        if len(prior)<=delivered:continue
+        refs=[q['id'] for q in prior[-8:]]
+        expected=_cargo_option(aid,clock,household_ref,refs)
+        option=expected['option_id']
+        if (selected!=expected or path.get('practical_option_ref')!=option
+                or path.get('selected_project_refs')!=[]):continue
+        # A raw selected row cannot create a previously unperformed event.
+        objective=[q for q in world_rows if q['kind']=='DELIVER_HOUSEHOLD_FOOD'
+                   and q['clock']==delivery['clock'] and q['location']==delivery['site']]
+        if len(objective)!=1 or objective[0].get('actual_attempt_authority')!=(
+                'ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE'):continue
+        episodes=[e for e in actor.get('lived_genesis_episodes',[]) if
+                  e.get('id')==delivery['episode_ref'] and
+                  e.get('selection_source')=='ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE'
+                  and e.get('selected_practical_option_ref')==option
+                  and e.get('selected_project_refs')==[]]
+        if len(episodes)!=1:continue
+        row={'actor':aid,'household_ref':household_ref,'delivery_ref':delivery['id'],
+             'option_ref':option,'own_purchase_refs':refs,
+             'own_delivery_event_ref':delivery['event_ref'],
+             'own_delivery_experience_ref':delivery['experience_ref'],
+             'selection_digest':digest(selected),'delivery_episode_digest':delivery['episode_digest'],
+             'own_purchase_receipts':copy(prior[-8:]),'own_delivery_receipt':copy(delivery),
+             'not_conscious_motive_or_cargo_unit_identity':True,'grade':GRADE}
+        out.append({'id':stable_id('personally_lived_selected_cargo_course',row),**row})
+    return out
+
+
+def _local_household_receipt_standing(actor,row,household,operation):
+    """Actor-local half of the existing occurrence join.
+
+    The household association itself is separately corroborated by the world
+    reader. No personal path is accepted solely from a copied world receipt.
+    """
+    from .historical_symbolic_means import performed_episode
+    try:
+        aid=actor['id'];ev=row['event_ref'];ex=row['experience_ref']
+        sign=row['perceived_cue_ref'];clock=row['clock'];site=row['site']
+        if (row['actor']!=aid or row['household_ref']!=household or row['operation']!=operation
+                or type(clock) is not int or row['id']!=stable_id(
+                    'personally_lived_household_activity',{k:v for k,v in row.items() if k!='id'})):return False
+        eps=[e for e in actor.get('lived_genesis_episodes',[]) if e.get('actor')==aid
+             and e.get('event_ref')==ev and e.get('experience_ref')==ex]
+        paths=[q for q in actor.get('evidence_paths',[]) if q.get('event')==ev
+               and q.get('experience_ref')==ex]
+        parts=[q for q in actor.get('participation_history',[]) if q.get('actor')==aid
+               and q.get('event_ref')==ev and q.get('experience_ref')==ex
+               and q.get('own_attempted_operation')==operation]
+        if not len(eps)==len(paths)==len(parts)==1:return False
+        e,path,part=eps[0],paths[0],parts[0]
+        return bool(e['id']==row['episode_ref']==stable_id('personally_lived_genesis_episode',
+                {'actor':aid,'event':ev,'experience':ex})
+            and part['id']==row['participation_ref']==stable_id('participation',
+                {'actor':aid,'event':ev,'experience':ex,'operation':operation})
+            and digest(e)==row['episode_digest'] and digest(part)==row['participation_digest']
+            and e.get('actor_felt_attempt')==operation and e.get('clock')==clock and e.get('location')==site
+            and part.get('experienced_clock')==clock and path.get('own_action')==operation
+            and performed_episode(actor,e) and sign in path.get('received_cue_refs',[])
+            and sign in part.get('received_cue_refs',[]) and sign in e.get('received_sign_refs',[])
+            and sum(s.get('cue_ref')==sign and s.get('source_actor')==aid
+                and s.get('kind')=='performed_'+operation.lower()
+                for s in e.get('personally_perceived_sign_sources',[]))==1)
+    except (KeyError,TypeError,ValueError):return False
+
+
+def local_selected_cargo_course_standing(actor,course):
+    """Local exact-source requalification for the incumbent affect owner.
+
+    This cannot certify objective household history without the independent
+    world reader. Full materialized constitution supplies that second half.
+    """
+    try:
+        aid=actor['id'];hid=course['household_ref'];delivery=course['own_delivery_receipt']
+        purchases=course['own_purchase_receipts'];refs=course['own_purchase_refs']
+        if (actor.get('role')!='adult' or course['actor']!=aid or not 1<=len(refs)<=8
+                or refs!=[q['id'] for q in purchases] or len(set(refs))!=len(refs)
+                or not _local_household_receipt_standing(actor,delivery,hid,'DELIVER_HOUSEHOLD_FOOD')
+                or any(not _local_household_receipt_standing(actor,q,hid,'BUY_HOUSEHOLD_FOOD')
+                       or q['clock']>=delivery['clock'] for q in purchases)
+                or purchases!=sorted(purchases,key=lambda q:(q['clock'],q['id']))):return False
+        ev,ex=delivery['event_ref'],delivery['experience_ref']
+        selected=_cargo_option(aid,delivery['clock']-1,hid,refs)
+        paths=[p for p in actor['evidence_paths'] if p.get('event')==ev and p.get('experience_ref')==ex]
+        eps=[e for e in actor['lived_genesis_episodes'] if e.get('id')==delivery['episode_ref']]
+        if len(paths)!=1 or len(eps)!=1:return False
+        path,e=paths[0],eps[0]
+        if (path.get('selected_own_cargo_course_analytic_only')!=selected
+                or path.get('practical_option_ref')!=selected['option_id']
+                or path.get('selected_project_refs')!=[]
+                or e.get('selection_source')!='ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE'
+                or e.get('selected_practical_option_ref')!=selected['option_id']
+                or e.get('selected_project_refs')!=[] or e.get('selected_possible_end_trial_ref')
+                or e.get('selected_addressed_party_ref') is not None):return False
+        expected={'actor':aid,'household_ref':hid,'delivery_ref':delivery['id'],
+             'option_ref':selected['option_id'],'own_purchase_refs':refs,
+             'own_delivery_event_ref':ev,'own_delivery_experience_ref':ex,
+             'selection_digest':digest(selected),'delivery_episode_digest':delivery['episode_digest'],
+             'own_purchase_receipts':purchases,'own_delivery_receipt':delivery,
+             'not_conscious_motive_or_cargo_unit_identity':True,'grade':GRADE}
+        return course=={'id':stable_id('personally_lived_selected_cargo_course',expected),**expected}
+    except (KeyError,TypeError,ValueError):return False
+
+
+def qualified_household_cargo_course_refs(world,actor):
+    """Ephemeral, owner-side world join; never a persisted authorization."""
+    bases=[f.get('lived_affect',{}).get('basis',{}).get('own_household_cargo_course')
+           for f in actor.get('forms',{}).values()]
+    bases=[b for b in bases if isinstance(b,dict) and local_selected_cargo_course_standing(actor,b)]
+    if not bases:return []
+    current={hid:personally_lived_selected_cargo_courses(world,actor,hid)
+             for hid in {b['household_ref'] for b in bases}}
+    return sorted({b['id'] for b in bases if b in current[b['household_ref']]})
+
+
+def current_selected_cargo_affect_sources(world,actor,experience,event):
+    """Optional current typed source, only after actual selected delivery."""
+    if (experience.get('actor')!=actor['id'] or experience.get('own_action')!='DELIVER_HOUSEHOLD_FOOD'
+            or experience.get('status')!='PERFORMED'):return []
+    sel=(experience.get('own_practical_selection') or {}).get('selected_own_cargo_course_analytic_only')
+    if not isinstance(sel,dict):return []
+    hid=(sel.get('world_request') or {}).get('material_object_ref')
+    if not isinstance(hid,str):return []
+    return [q for q in personally_lived_selected_cargo_courses(world,actor,hid)
+            if q['own_delivery_event_ref']==event and q['own_delivery_experience_ref']==experience.get('ref')
+            and local_selected_cargo_course_standing(actor,q)]

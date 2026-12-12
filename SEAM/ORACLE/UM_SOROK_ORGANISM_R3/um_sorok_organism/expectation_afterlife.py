@@ -1239,14 +1239,31 @@ def _nondeclarative_record(owner,ref):
     return r if r and nondeclarative_representation_standing(a,r) else None
 
 
-def _lived_affect_basis(owner,receipt,kind,sign=None,comparison=None,parent=None):
+def _lived_affect_basis(owner,receipt,kind,sign=None,comparison=None,parent=None,household_course=None):
     a=_lived_owner(owner);p,e=receipt
     b={'formation_source':'LIVED_FORM_AFFECT','actor':a['id'],'current_event_ref':e['event_ref'],
        'current_experience_ref':e['experience_ref'],'clock':e['clock'],'location':e['location'],
        'path_digest':digest(p),'episode_digest':digest(e),'source_kind':kind,
        'current_cue_ref':sign,'private_comparison_ref':comparison,'object_affect_ref':parent,
        'not_conscious_reason_or_world_fact':True}
-    if kind in ('RECEIVED_SIGN','EXERCISED_PREPROJECT_RECOVERY'):
+    if kind in ('RECEIVED_SIGN','EXERCISED_PREPROJECT_RECOVERY','OWN_SELECTED_HOUSEHOLD_COURSE'):
+        if kind=='OWN_SELECTED_HOUSEHOLD_COURSE':
+            from .household_reproduction import local_selected_cargo_course_standing
+            if (comparison is not None or not isinstance(household_course,dict)
+                    or not local_selected_cargo_course_standing(a,household_course)
+                    or household_course['own_delivery_event_ref']!=e['event_ref']
+                    or household_course['own_delivery_experience_ref']!=e['experience_ref']
+                    or household_course['own_delivery_receipt']['perceived_cue_ref']!=sign):return None
+            # All meanings remain hypotheses of the existing affect owner.
+            # World qualification is independently enforced by materialize.
+            b['own_household_cargo_course']=copy(household_course)
+            if parent is not None:
+                from .household_reproduction import household_affect_parent_compatible
+                if not household_affect_parent_compatible(a,parent,household_course,e,p):return None
+                # The earlier affect was situated when the distinct later
+                # course was elected. This is not proof it caused selection.
+                b['earlier_household_affect_recruited_not_exclusive_cause']=True
+        elif household_course is not None:return None
         if sign not in p.get('received_cue_refs',[]) or sign not in e.get('received_sign_refs',[]):return None
         s=_one([q for q in e.get('personally_perceived_sign_sources',[]) if q.get('cue_ref')==sign])
         if not s or s.get('kind') in ('coactor_present','material_object_present','public_notice_visible','visitor_vocal_partner'):return None
@@ -1366,11 +1383,14 @@ def lived_affect_standing(owner,form,seen=frozenset()):
         if not f or not f.get('lived_affect') or f['lived_affect']['basis']['clock']>=b.get('clock',-1):return False
         if not lived_affect_standing(a,f,seen|{fid}):return False
         depth=f['lived_affect']['depth']+1
-    fresh=_lived_affect_basis(a,receipt,b.get('source_kind'),b.get('current_cue_ref'),b.get('private_comparison_ref'),parent)
+    household=b.get('own_household_cargo_course')
+    qualified=a.get('qualified_household_cargo_course_refs')
+    if household is not None and qualified is not None and household.get('id') not in qualified:return False
+    fresh=_lived_affect_basis(a,receipt,b.get('source_kind'),b.get('current_cue_ref'),b.get('private_comparison_ref'),parent,household)
     return bool(fresh==b and rec.get('depth')==depth)
 
 
-def possible_lived_affects(actor,experience,event_ref,selected=None,private_comparison=None):
+def possible_lived_affects(actor,experience,event_ref,selected=None,private_comparison=None,*,household_courses=()):
     if experience.get('actor')!=actor['id']:return []
     receipt=_lived_receipt(actor,event_ref,experience.get('ref'))
     if not receipt:return []
@@ -1382,6 +1402,19 @@ def possible_lived_affects(actor,experience,event_ref,selected=None,private_comp
              and f['lived_affect']['basis']['clock']<e['clock'] and lived_affect_standing(actor,f)]
     def append(b):
         if b and not any(f.get('lived_affect',{}).get('basis')==b for f in actor['forms'].values()):offers.append(b)
+    # An independently settled, actually selected purchase/delivery relation
+    # may itself become affectively organized. This is not a second owner.
+    for course in household_courses:
+        if course['own_delivery_event_ref']==event_ref and course['own_delivery_experience_ref']==experience.get('ref'):
+            sign=course['own_delivery_receipt']['perceived_cue_ref']
+            append(_lived_affect_basis(actor,receipt,'OWN_SELECTED_HOUSEHOLD_COURSE',
+                sign=sign,household_course=course))
+            # Parallel optional valuation of the newly lived course in
+            # relation to an earlier actually recruited valuation. Preserve
+            # contrary meanings, and allow no second formation at all.
+            for parent in reversed(parents[-8:]):
+                append(_lived_affect_basis(actor,receipt,'OWN_SELECTED_HOUSEHOLD_COURSE',
+                    sign=sign,parent=parent,household_course=course))
     # The comparison is separately received private activity, not a new sign.
     if private_comparison and private_comparison.get('comparison_sources'):
         opts=[q['option'] for q in private_comparison['comparison_sources']]
@@ -1408,7 +1441,7 @@ def admit_lived_affect(actor,experience,event_ref,proposal,issued):
     if set(proposal)!={'kind','basis','affect_name','personal_sense','course_orientation'} or proposal['basis'] not in issued:
         raise ValueError('LIVED_AFFECT_UNISSUED_HISTORY')
     b=proposal['basis'];receipt=_lived_receipt(actor,event_ref,experience.get('ref'))
-    if not receipt or _lived_affect_basis(actor,receipt,b['source_kind'],b.get('current_cue_ref'),b.get('private_comparison_ref'),b.get('object_affect_ref'))!=b:
+    if not receipt or _lived_affect_basis(actor,receipt,b['source_kind'],b.get('current_cue_ref'),b.get('private_comparison_ref'),b.get('object_affect_ref'),b.get('own_household_cargo_course'))!=b:
         raise ValueError('LIVED_AFFECT_STALE_HISTORY')
     for k,limit in (('affect_name',80),('personal_sense',400)):
         v=proposal[k]

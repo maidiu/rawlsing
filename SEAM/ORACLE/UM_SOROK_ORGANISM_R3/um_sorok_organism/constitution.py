@@ -67,7 +67,10 @@ def materialize(actor,world):
     world_refs=aggregate_practice_world_refs(world,actor)
     vocal_refs=qualified_vocal_livelihood_source_refs(world,actor)
     care_orientations=projected_regulation_orientations(world,actor)
+    from .household_reproduction import qualified_household_cargo_course_refs
+    household_refs=qualified_household_cargo_course_refs(world,actor)
     projected={**actor,'qualified_aggregate_practice_world_refs':world_refs,
+               'qualified_household_cargo_course_refs':household_refs,
                'qualified_vocal_livelihood_source_refs':vocal_refs,
                'qualified_statement_method_revision_refs':statement_refs,
                'qualified_statement_method_application_refs':application_refs,
@@ -92,6 +95,7 @@ def materialize(actor,world):
         material_investments=copy(actor.get('material_investments',[])),
         practice_exposures=copy(actor.get('practice_exposures',[])),
         qualified_aggregate_practice_world_refs=world_refs,
+        qualified_household_cargo_course_refs=household_refs,
         qualified_vocal_livelihood_source_refs=vocal_refs,
         qualified_statement_method_revision_refs=statement_refs,
         qualified_statement_method_application_refs=application_refs,
@@ -326,7 +330,12 @@ def actor_access(actor,world):
     local=AccessibleEncounter(actor['id'],world['clock'],location,cues,sorted(set(env)),receipts,counted)
     env.extend(op for op in sorted(OC_OPS|OC_ACTS|{'INSPECT'})
                if preproject_occasion_alternatives(world,actor,local,op))
-    return AccessibleEncounter(actor['id'],world['clock'],location,cues,sorted(set(env)),receipts,counted)
+    from .household_reproduction import own_cargo_household_refs,presently_received_household_delivery_refs
+    cargo_refs=own_cargo_household_refs(world,actor,local)
+    delivery_refs=presently_received_household_delivery_refs(world,actor,local)
+    if cargo_refs:env.append('DELIVER_HOUSEHOLD_FOOD')
+    return AccessibleEncounter(actor['id'],world['clock'],location,cues,sorted(set(env)),receipts,counted,
+                               cargo_refs,delivery_refs)
 
 
 def _tokens(cues):
@@ -444,7 +453,14 @@ def compose(constitution,access,limit=50):
         # check above already requires independently accessible co-presence.
         work_care=(f.get('historical_formation') or {}).get('work_care_basis')
         from .historical_formation import inhabited_aggregate_context
-        if work_care or match & (cues|project_tags) or f.get('always_recruitable') or inhabited_aggregate_context(f,access) or inhabited_vocal_livelihood_context(f,access):
+        from .household_reproduction import household_affect_solicited
+        household=(f.get('lived_affect') or {}).get('basis',{}).get('own_household_cargo_course')
+        # Typed household valuation must not be directly seeded by another
+        # association's delivery word. Other qualified associative routes
+        # below remain intact; this is not a global suppression of affect.
+        direct=(household_affect_solicited(f,access) if household is not None
+                else bool(match & (cues|project_tags) or f.get('always_recruitable')))
+        if work_care or direct or inhabited_aggregate_context(f,access) or inhabited_vocal_livelihood_context(f,access):
             active[fid]=copy(f)
     # SOURCE-JOIN P012 (R15/R18 -> richer R3): an inhibitor that has
     # itself been defeated in an acyclic inhibition graph cannot veto the
@@ -923,6 +939,16 @@ def compose(constitution,access,limit=50):
         actions.setdefault('MOVE',{'action':'MOVE','score':.045,
             'basis':['ACTOR_LIVED_FAMILIAR_DESTINATION'],
             'opportunity':'POSSIBLE_RETURN_NOT_CURRENT_PERMISSION'})
+    # A retained actual own purchase can open delivery without a named
+    # household undertaking. Enter BEFORE enact_currents; never restore a
+    # suspended action at the practical-binding stage. The household owner
+    # requalifies exact cargo, receipt, location and body before selection.
+    if (constitution.role=='adult' and 'DELIVER_HOUSEHOLD_FOOD' in access.affordances
+            and eligible(constitution.body,'DELIVER_HOUSEHOLD_FOOD')[0]):
+        entry=actions.setdefault('DELIVER_HOUSEHOLD_FOOD',{
+            'action':'DELIVER_HOUSEHOLD_FOOD','score':.045,'basis':[],
+            'opportunity':'OWN_LIVED_PURCHASE_CONTINUATION_NOT_ASSUMED_DUTY'})
+        entry['basis'].append('PERSONALLY_QUALIFIED_OWN_CARGO_POSSIBILITY')
     # BG21: a particular received opportunity enters before inhibition.
     from .ordinary_occasions import OPERATIONS as OCCASION_OPERATIONS, ACTIVITIES as OCCASION_ACTIVITIES
     for action in sorted((OCCASION_OPERATIONS|OCCASION_ACTIVITIES|{'INSPECT'})&set(access.affordances)):

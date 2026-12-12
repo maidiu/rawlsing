@@ -957,10 +957,15 @@ class ConstitutiveRuntime:
             if action in RESIDENCE_OPERATIONS and (option_id is None or selected_alternative is None
                     or selected_alternative.get('grounds_status')!='ACTOR_LOCAL_NAMED_RESIDENTIAL_COURSE'):
                 raise ValueError('RESIDENCE_EXACT_ACTOR_OPTION_REQUIRED')
-            from .household_reproduction import OPERATIONS as HOUSEHOLD_OPERATIONS
-            if action in HOUSEHOLD_OPERATIONS and (option_id is None or selected_alternative is None
-                    or selected_alternative.get('grounds_status')!='ACTOR_LOCAL_NAMED_HOUSEHOLD_COURSE'):
-                raise ValueError('HOUSEHOLD_EXACT_ACTOR_OPTION_REQUIRED')
+            from .household_reproduction import (OPERATIONS as HOUSEHOLD_OPERATIONS,
+                                                 qualifies_own_cargo_selection)
+            if action in HOUSEHOLD_OPERATIONS:
+                named=(option_id is not None and selected_alternative is not None
+                       and selected_alternative.get('grounds_status')=='ACTOR_LOCAL_NAMED_HOUSEHOLD_COURSE')
+                if not named and not qualifies_own_cargo_selection(
+                        world,actor,e,action,selected_alternative,option_id,
+                        selected_refs,trial_choice,requesting_actor):
+                    raise ValueError('HOUSEHOLD_EXACT_ACTOR_OPTION_REQUIRED')
             if action=='CARRY_CHILD' and (option_id is None or selected_alternative is None
                     or selected_alternative.get('grounds_status')!='PERSONALLY_SITUATED_DEPENDENT_CARE_TRAVEL'):
                 raise ValueError('DEPENDENT_CARRY_EXACT_ACTOR_OPTION_REQUIRED')
@@ -1264,6 +1269,12 @@ class ConstitutiveRuntime:
                            selected_alternative.get('origin_orientation_ref')
                            if selected_alternative else None),
                        'material_object_not_automatically_owned_by_actor':True}
+            if (selected_alternative and selected_alternative.get('grounds_status')==
+                    'OWN_LIVED_HOUSEHOLD_PURCHASE_CONTINUATION'):
+                # The exact H223 gate has already requalified this election.
+                # Preserve only its own actor-local basis, not a purse balance
+                # or a claim that the actor consciously recalled the purchase.
+                practical['selected_own_cargo_course_analytic_only']=copy(selected_alternative)
             if selected_alternative and selected_alternative.get('received_course_continuation'):
                 if proposed.get('practical_option_id')!=selected_alternative['option_id'] or selected_refs or trial_choice or requesting_actor:
                     raise ValueError('RECEIVED_COURSE_REQUIRES_EXACT_ELECTED_OPTION')
@@ -1476,6 +1487,9 @@ class ConstitutiveRuntime:
             raise ValueError('OBJECT_INVITATION_CANNOT_BE_EXTERNALLY_REBOUND')
         if requested_action is None and attempt.action=='MAKE_OBJECT' and world['sites'].get(world['positions'].get(actor_id),{}).get('ordinary_product_forms') is not None and object_ref is not None and object_ref!=attempt.object_ref:
             raise ValueError('PRODUCTIVE_FORM_CANNOT_BE_EXTERNALLY_REBOUND')
+        from .household_reproduction import OPERATIONS as HOUSEHOLD_OPERATIONS
+        if requested_action is None and attempt.action in HOUSEHOLD_OPERATIONS and (target is not None or object_ref is not None):
+            raise ValueError('HOUSEHOLD_COURSE_CANNOT_BE_EXTERNALLY_REBOUND')
         from .residential_tenure import OPERATIONS as RESIDENCE_OPERATIONS
         if requested_action is None and attempt.action=='USE_BODILY_SUPPORT' and (target is not None or object_ref is not None):
             raise ValueError('BODILY_SUPPORT_CANNOT_BE_EXTERNALLY_REBOUND')
@@ -2028,6 +2042,9 @@ class ConstitutiveRuntime:
                    if (singing_context:=received_singing_context(actors[aid],experience,own_selection.get('project_id'))) else {}),
                 **({'selected_received_course_analytic_only':copy(experience['own_practical_selection']['selected_received_course_analytic_only'])}
                    if (experience.get('own_practical_selection') or {}).get('selected_received_course_analytic_only') else {}),
+                **({'selected_own_cargo_course_analytic_only':copy(
+                    experience['own_practical_selection']['selected_own_cargo_course_analytic_only'])}
+                   if (experience.get('own_practical_selection') or {}).get('selected_own_cargo_course_analytic_only') else {}),
                 'event':objective_ref,'experience_ref':experience['ref'],
                 'own_action':own,'purpose_status':own_selection['status'],
                 'selected_project_ref':own_selection.get('project_id'),
@@ -2273,7 +2290,12 @@ class ConstitutiveRuntime:
             # Preserve the actual pre-action solicitation even when the selected focal sign
             # expires during the objective turn; the experience still needs its own receipt.
             affective_selection={'recruited':[actors[aid]['forms'][fid] for fid in sorted(set(pre_event_psychodynamics[aid]['recruited_form_refs'])) if fid in actors[aid]['forms']]}
-            lived_affects=possible_lived_affects(care_view,experience,objective_ref,affective_selection,private_rehearsal)
+            from .household_reproduction import current_selected_cargo_affect_sources,qualified_household_cargo_course_refs
+            cargo_affect_sources=current_selected_cargo_affect_sources(world,actors[aid],experience,objective_ref)
+            affect_view={**care_view,'qualified_household_cargo_course_refs':
+                         qualified_household_cargo_course_refs(world,actors[aid])}
+            lived_affects=possible_lived_affects(affect_view,experience,objective_ref,affective_selection,private_rehearsal,
+                                                household_courses=cargo_affect_sources)
             from .reflective_regulation import possible_received_event_memories
             from .relational_metabolism import possible_affective_motifs, possible_coactivation_motifs, possible_coactivation_revisions
             coactivation_motifs=possible_coactivation_motifs(actors[aid],experience,objective_ref)
