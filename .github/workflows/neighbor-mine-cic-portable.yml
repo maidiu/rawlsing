@@ -261,6 +261,12 @@ jobs:
           set -euo pipefail
           code="apparatus/SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE"
           python -B "$code/neighbor_mine_actual.py" bundle actual_r87 b05_review "$code/actual_source_lock.json" --b06-review b06_review --b07-review b07_review
+      - name: Stage exact historical R87 full-slice evidence inputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          code="apparatus/SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE"
+          python -B "$code/stage_r87_full_slice.py" "$code" bundle
       - name: Materialize recursive organization and B03 source-anchored MULCH
         shell: bash
         run: |
