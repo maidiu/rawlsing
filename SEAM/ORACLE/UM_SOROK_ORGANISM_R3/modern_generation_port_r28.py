@@ -353,6 +353,7 @@ CONTEXTUAL_MEANING_OFFER_FIELDS={
     "PROCUREMENT_FORMED_INQUIRY":"historically_possible_procurement_formed_inquiries",
     "PUBLIC_DESTINATION_ARRIVAL":"historically_possible_public_destination_arrivals",
     "STOCK_INPUT_CHANGE":"historically_possible_stock_input_changes",
+    "STOCK_CIRCULATION_RESULT":"historically_possible_stock_circulation_results",
 }
 
 def contextual_meaning_operations():
