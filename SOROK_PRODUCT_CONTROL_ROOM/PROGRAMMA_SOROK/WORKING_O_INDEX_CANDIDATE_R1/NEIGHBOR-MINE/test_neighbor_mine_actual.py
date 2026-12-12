@@ -9,8 +9,15 @@ from neighbor_mine_org import validate,query,conn,current,participant_bindings
 from neighbor_mine_actual import view,source_id,PKG
 p=argparse.ArgumentParser();p.add_argument("bundle",type=Path);p.add_argument("--expected-lock-sha256",required=True);a=p.parse_args();root=a.bundle.resolve()
 m=validate(root,a.expected_lock_sha256);n=m["counts"]["actual_implementation"];D=sha((root/"MANIFEST.json").read_bytes())
-require(n["implementation_modules"]==77 and n["source_files"]==85 and n["actual_relation_witnesses"]==82 and n["specified_parent_comparisons"]==106 and n["specified_constituent_comparisons"]==297 and n["required_relation_objects"]==255 and n["actual_state_objects"]==4 and n["derived_proposed_transformations"]==33,"ACTUAL_DECLARED_SCOPE")
-c=conn(root/"neighbor_mine.sqlite");q=view(c);require(q["parents_with_this_proposed_correspondence"]==87 and q["constituents_with_this_proposed_correspondence"]==263 and q["objects_without_this_slice_witness"]>0,"ACTUAL_UNASSESSED_CONSERVATION");print("ACTUAL_R87_SCOPE",json.dumps({k:v for k,v in n.items() if k not in ("scope","execution")}),"SOURCE_OBJECTS",q["actual_source_objects"],"NO_NAMED_WITNESS",q["objects_without_this_slice_witness"],"BOUNDARY_ONLY",q["source_boundary_only_participants"],"NO_EITHER_RELATION",q["objects_without_either_relation_grade"])
+# Historical visitor-complete scope, plus exact later generative increment
+# (generative_population_receipt.json blob ec060f7f9a58ad3357f6bcd19e985e8def5e3efd).
+# Preserve the original baseline as a subtraction witness, rather than accepting
+# a missing optional-stage build or redefining a larger current estate as R87.
+g=n["generative"]
+require(all(g[k]==v for k,v in {"relations":7,"named":0,"local_positive_relations":4,"source_boundaries":3,"local_adverse_relations":0,"comparisons":10,"constituent_comparisons":49,"explicit_unassessed_or_non_equivalent":16,"required_relations":49,"reused_required_relations":0,"states":0,"transformations":4}.items()),"ACTUAL_GENERATIVE_EXACT_SCOPE")
+require(n["implementation_modules"]==77 and n["source_files"]==85 and n["actual_relation_witnesses"]-g["relations"]==82 and n["specified_parent_comparisons"]-g["comparisons"]==106 and n["specified_constituent_comparisons"]-g["constituent_comparisons"]==297 and n["required_relation_objects"]-g["required_relations"]==255 and n["actual_state_objects"]==4 and n["derived_proposed_transformations"]-g["transformations"]==33,"ACTUAL_DECLARED_SCOPE")
+# Full restored historical slice: 89/116/346/304/37; no current universal claim.
+c=conn(root/"neighbor_mine.sqlite");q=view(c);require(q["parents_with_this_proposed_correspondence"]==97 and q["constituents_with_this_proposed_correspondence"]==312 and q["objects_without_this_slice_witness"]>0,"ACTUAL_UNASSESSED_CONSERVATION");print("ACTUAL_R87_SCOPE",json.dumps({k:v for k,v in n.items() if k not in ("scope","execution")}),"SOURCE_OBJECTS",q["actual_source_objects"],"NO_NAMED_WITNESS",q["objects_without_this_slice_witness"],"BOUNDARY_ONLY",q["source_boundary_only_participants"],"NO_EITHER_RELATION",q["objects_without_either_relation_grade"])
 for i in ("CO-A:CO-A-R54","CO-B:B-CO-R075","NEIGHBOR-A:NEI-A-R052","NEIGHBOR-B:NB-R062"):
     ident="CORRESPONDENCE:R87:B05:"+i;v=current(c,ident,True);require(v["payload"]["adequacy"]=="PARTIAL_BOUNDED_NOT_FULLY_ADJUDICATED","ACTUAL_FALSE_PROMOTION")
     pins=participant_bindings(c,v["version"]);require(pins[0]["asserted_endpoint"]["id"]==i and all(x["disposition"]=="EXACT_PIN_CURRENT" for x in pins),"ACTUAL_EXACT_PARTICIPANTS")
