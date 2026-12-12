@@ -773,14 +773,16 @@ def prompt(profile, task, packet, incumbent):
                 (development_scaffold and packet.get(CONTEXTUAL_MEANING_OFFER_FIELDS[k]))]
     if contextual:
         incumbent+=("\nEXACT CONTEXTUAL MEANING. Optional {receipt_construct:CONTEXTUAL_MEANING_FORM,"
-            "match:{source_family,location?,prior_episode_ref?,source_form_ref?},"
-            "augment:{form:{id,content,cues,access,strength?}}} in formation.rules or indexed decisions. "
+            "match:{source_family,location?,prior_episode_ref?,source_form_ref?,prior_episode_count?},"
+            "augment:{form:{id,content,cues,access,strength?},locations?}} in formation.rules or indexed decisions. "
             "Available source families: "+", ".join(contextual)+". "
             "The computer binds exactly one current native offer and retains its complete prior and current "
             "formation_basis; no future source IDs, new means, tendency or undertaking. "
             "Construct particular fallible significance using actual received terms, not a proved motive, "
-            "independent material cause, route mastery or guaranteed future access. Local scope is the current "
-            "experienced site. Ambiguity or absent offer does not form; full native ADD_FORM remains available.")
+            "independent material cause, route mastery or guaranteed future access. Default scope is the current "
+            "experienced site; explicit locations may include only the current site and sites in the exact named prior witnesses. "
+            "Use prior_episode_count to distinguish different issued historical bases, never to invent one. "
+            "Ambiguity or absent offer does not form; full native ADD_FORM remains available.")
     material_experience=packet.get("experience",{})
     if material_future or (development_scaffold and material_experience.get("own_action") in ("INSPECT","TURN_OBJECT","MARK_OBJECT")
             and material_experience.get("status")=="PERFORMED"):
@@ -1789,6 +1791,10 @@ def expand_actor_attempt_selection(packet, response):
         from modern_generation_port_r28 import current_historical_destination_options
         if name!="practical_options" or current_historical_destination_options(packet,packet.get("actor",{}).get("id"),[row])!=[row]:
             raise ValueError("ACTOR_INDEX_HISTORICAL_DESTINATION_UNBOUND")
+    if row.get("grounds_status")=="RECRUITED_PROCUREMENT_FORM_AND_PRESENT_PUBLIC_NOTICE":
+        from modern_generation_port_r28 import current_procurement_inquiry_options
+        if name!="practical_options" or current_procurement_inquiry_options(packet,packet.get("actor",{}).get("id"),[row])!=[row]:
+            raise ValueError("ACTOR_INDEX_PROCUREMENT_INQUIRY_UNBOUND")
     if operation=="USE_BODILY_SUPPORT":
         from modern_generation_port_r28 import current_bodily_support_options
         if name!="practical_options" or current_bodily_support_options(packet,packet.get("actor",{}).get("id"),[row])!=[row]:
@@ -1898,6 +1904,9 @@ def expand_live_principal_selection(request,response):
         if row.get("grounds_status")=="PERSONALLY_INSPECTED_PUBLIC_DESTINATION":
             src=row["received_destination_source"]
             m["received_destination_source"]={k:src[k] for k in ("notice_ref","destination_ref","exposure_ref")}
+        if row.get("grounds_status")=="RECRUITED_PROCUREMENT_FORM_AND_PRESENT_PUBLIC_NOTICE":
+            src=row["procurement_form_source"]
+            m["procurement_form_source"]={k:src[k] for k in ("form_ref","course_ref")}
         rule={"action":row["operation"],"pool":pool,"option_match":m}
         if pool=="practical_options" and row.get("grounds_status")=="ACQUIRED_RECEIVED_COURSE_CONTINUATION":
             from modern_generation_port_r28 import received_course_selector
@@ -1940,6 +1949,10 @@ def compile_wire(profile,task,packet,incumbent,body,cap,cap_field):
         from um_sorok_organism import practical_inquiry
         if callable(getattr(practical_inquiry,"public_destination_option",None)):
             instructions+="\nPublicly received destination selection uses grounds_status:PERSONALLY_INSPECTED_PUBLIC_DESTINATION, exact MOVE world_request, and received_destination_source:{notice_ref,destination_ref,exposure_ref?}. A current indexed selection binds its exact exposure; an explicitly conditional future rule may name the existing notice and destination without predicting a future receipt. Another notice, unbound source or mere remembered name does not substitute for it. Present access, route, consent and arrival remain unknown."
+    if task=="live_conditional_turn" or task=="developmental_checkpoint" and packet.get("mode")!="TERMINAL":
+        from um_sorok_organism import household_reproduction
+        if callable(getattr(household_reproduction,"_procurement_inquiry_option",None)):
+            instructions+="\nProcurement-formed inquiry: select INSPECT, grounds_status RECRUITED_PROCUREMENT_FORM_AND_PRESENT_PUBLIC_NOTICE, exact world_request for the present notice and procurement_form_source:{form_ref,course_ref}. The computer binds the actual recruited form and independently issued notice; no new public words, inferred motive, or automatic inquiry. If this specific source is unmet, a different historical procurement inquiry is not an implicit substitute. A separate generic inspection or other issued action is lawful without the historical attribution."
     if task=="live_conditional_turn" and profile.live_principal_scaffold:
         instructions+=live_principal_index_instructions(packet)
     # Transport grammar must survive terminal-only semantic prompt specialization.

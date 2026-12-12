@@ -7,8 +7,9 @@ from modern_generation_port_r28 import (ConditionalPolicy,policy_check,Recursion
 from um_sorok_organism.inference_handoffs import expand_development_decisions
 
 def rule_for(family,form,**match):
-    return {"receipt_construct":"CONTEXTUAL_MEANING_FORM","match":{"source_family":family,**match},
-            "augment":{"form":{k:deepcopy(v) for k,v in form.items() if k in ("id","content","cues","access","strength")}}}
+    augment={"form":{k:deepcopy(v) for k,v in form.items() if k in ("id","content","cues","access","strength")}}
+    if "scope" in form:augment["locations"]=deepcopy(form["scope"]["locations"])
+    return {"receipt_construct":"CONTEXTUAL_MEANING_FORM","match":{"source_family":family,**match},"augment":augment}
 
 def lower(p,r):
     policy={"formation":{"base":"NONE","rules":[r]}}
@@ -53,6 +54,7 @@ class ContextualMeaning(unittest.TestCase):
         try:
             from test_ha_public_destination import PublicDestinationNative
             from test_ha_household_purchase_recurrence import HouseholdPurchaseRecurrence
+            from test_ha_inspected_alternative_market import AlternativeMarketCourse
             from um_sorok_organism.semantics import CallbackLLMProvider
         except ImportError:
             if os.getenv("IE_REQUIRE_CONTEXTUAL_MEANING")=="1":raise
@@ -71,10 +73,10 @@ class ContextualMeaning(unittest.TestCase):
                              q.get("formation_basis")==c.get("formation_basis") for q in p.get(field,[]))]
                 if not families:candidates.append(c);continue
                 outer.assertEqual(len(families),1);family=families[0];field=CONTEXTUAL_MEANING_OFFER_FIELDS[family]
-                rr=rule_for(family,c["form"]);prior=deepcopy(p)
+                rr=rule_for(family,c["form"],prior_episode_count=len(c["formation_basis"]["prior_episode_refs"]));prior=deepcopy(p)
                 outer.assertEqual(lower(p,rr),[c]);outer.assertEqual(indexed(p,rr),[c])
                 outer.assertEqual(p,prior)
-                for cut in ("actor","experience","receipt","duplicate","missing","wrong_kind","prior","source"):
+                for cut in ("actor","experience","receipt","duplicate","missing","wrong_kind","prior","source","scope","count"):
                     bad=deepcopy(p);br=deepcopy(rr)
                     if cut=="actor":bad["experience"]["actor"]="foreign"
                     elif cut=="experience":bad["experience"]["status"]="BLOCKED"
@@ -83,7 +85,9 @@ class ContextualMeaning(unittest.TestCase):
                     elif cut=="missing":bad.pop(field)
                     elif cut=="wrong_kind":br["match"]["source_family"]=next(k for k in CONTEXTUAL_MEANING_OFFER_FIELDS if k!=family)
                     elif cut=="prior":br["match"]["prior_episode_ref"]="unissued"
-                    else:br["match"]["source_form_ref"]="unissued"
+                    elif cut=="source":br["match"]["source_form_ref"]="unissued"
+                    elif cut=="scope":br["augment"]["locations"]=["foreign-site"]
+                    else:br["match"]["prior_episode_count"]=16
                     outer.assertEqual(lower(bad,br),[],cut)
                     with outer.assertRaisesRegex(ValueError,"DEVELOPMENT_RECEIPT_CONSTRUCT_UNMET"):indexed(bad,br)
                 candidates+=indexed(p,rr);seen.append(family)
@@ -91,7 +95,9 @@ class ContextualMeaning(unittest.TestCase):
         with patch.object(CallbackLLMProvider,"propose",bridge):
             PublicDestinationNative().test_unread_decline_block_arrive_and_form()
             HouseholdPurchaseRecurrence().test_same_personal_course_distinct_independent_purchasing_power()
+            AlternativeMarketCourse().test_actual_inspection_then_optional_alternative_purchase()
         self.assertIn("PUBLIC_DESTINATION_ARRIVAL",seen)
         self.assertIn("HOUSEHOLD_PURCHASE_REORGANIZATION",seen)
+        self.assertIn("PROCUREMENT_FORMED_INQUIRY",seen)
         print("IE_CONTEXTUAL_MEANING_ACTUAL",seen,flush=True)
 

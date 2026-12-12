@@ -180,7 +180,7 @@ def subset(row, match):
 # These are existing actor-local opportunity rosters, not new perception or
 # psychological authority. Match only stable, explicitly issued attributes.
 ACTION_OPTION_MATCH_FIELDS = frozenset({"project_id","world_request","binding_status",
-                                               "grounds_status","operation","received_destination_source","source_material_object_ref","genesis_family","productive_witness_attention","cross_object_attention_analytic_only","acquired_object_orientations","possible_end_ref","private_rehearsal_ref","counter_due_clock","offered_price","own_care_source_ref","selected_self_meal_source","selected_feeding_source","ordinary_course_basis_ref","hypothesized_difference"})
+                                               "grounds_status","operation","received_destination_source","procurement_form_source","source_material_object_ref","genesis_family","productive_witness_attention","cross_object_attention_analytic_only","acquired_object_orientations","possible_end_ref","private_rehearsal_ref","counter_due_clock","offered_price","own_care_source_ref","selected_self_meal_source","selected_feeding_source","ordinary_course_basis_ref","hypothesized_difference"})
 ATTENTION_POLICY_POOLS = {
     "undertaking_attention_options": ("undertaking_attention_id",
         frozenset(("counterpart_ref","source_kind","source_event_ref","commitment_ref","location"))),
@@ -363,10 +363,15 @@ def contextual_meaning_operations():
     return {k:operations[k] for k in CONTEXTUAL_MEANING_OFFER_FIELDS if k in operations}
 
 def contextual_meaning_check(v,m):
-    require(exact_keys(m,("source_family",),("location","prior_episode_ref","source_form_ref"))
+    require(exact_keys(m,("source_family",),("location","prior_episode_ref","source_form_ref","prior_episode_count"))
             and m["source_family"] in CONTEXTUAL_MEANING_OFFER_FIELDS
             and all(text(m[k],512) for k in ("location","prior_episode_ref","source_form_ref") if k in m)
-            and exact_keys(v,("form",)),"GEN_CONTEXTUAL_MEANING_MATCH")
+            and ("prior_episode_count" not in m or type(m["prior_episode_count"]) is int and 1<=m["prior_episode_count"]<=16)
+            and exact_keys(v,("form",),("locations",)),"GEN_CONTEXTUAL_MEANING_MATCH")
+    if "locations" in v:
+        sites=v["locations"]
+        require(type(sites) is list and 1<=len(sites)<=16 and all(text(x,512) for x in sites)
+                and len(set(sites))==len(sites),"GEN_CONTEXTUAL_MEANING_LOCATIONS")
     f=v["form"]
     require(exact_keys(f,("id","content","cues","access"),("strength",))
             and text(f["id"],120) and text(f["content"],1024)
@@ -393,13 +398,19 @@ def contextual_meaning_candidate(packet,v,m):
             or ("location" in m and m["location"]!=site)
             or path.get("experience_ref")!=e.get("ref") or not text(path.get("event"),512)):
         return None
-    issued=[]
-    for name,field in CONTEXTUAL_MEANING_OFFER_FIELDS.items():
-        rows=packet.get(field,[])
-        if type(rows) is not list:return None
-        for row in rows:
-            if type(row) is not dict or type(row.get("formation_basis")) is not dict:return None
-            issued.append({"source_family":name,"formation_basis":row["formation_basis"]})
+    issuer=getattr(owner,"contextual_meaning_issuers",None)
+    if callable(issuer):
+        try:issued=issuer(packet)
+        except ValueError:return None
+    else:
+        # Older exact owner cuts retain the original three-family issuer ABI.
+        issued=[]
+        for name,field in CONTEXTUAL_MEANING_OFFER_FIELDS.items():
+            rows=packet.get(field,[])
+            if type(rows) is not list:return None
+            for row in rows:
+                if type(row) is not dict or type(row.get("formation_basis")) is not dict:return None
+                issued.append({"source_family":name,"formation_basis":row["formation_basis"]})
     matches=[]
     for row in issued:
         if row["source_family"]!=family:continue
@@ -408,7 +419,8 @@ def contextual_meaning_candidate(packet,v,m):
                or len(set(b[k]))!=len(b[k]) for k in ("cue_refs","prior_episode_refs","source_form_refs")):
             continue
         if ("prior_episode_ref" in m and m["prior_episode_ref"] not in b["prior_episode_refs"]
-                or "source_form_ref" in m and m["source_form_ref"] not in b["source_form_refs"]):
+                or "source_form_ref" in m and m["source_form_ref"] not in b["source_form_refs"]
+                or "prior_episode_count" in m and m["prior_episode_count"]!=len(b["prior_episode_refs"])):
             continue
         matches.append(b)
     if len(matches)!=1:return None
@@ -417,7 +429,27 @@ def contextual_meaning_candidate(packet,v,m):
     cues=[q.get("id") for q in e.get("perceived_cues",[]) if type(q) is dict]
     if (type(received) is not list or any(cues.count(x)!=1 or x not in received for x in b["cue_refs"])):
         return None
-    form={**detached(v["form"]),"kind":"MEDIATOR","enables":[],"scope":{"locations":[site]}}
+    scope=detached(v.get("locations",[site]))
+    # Explicit cross-setting meaning must preserve the selected native historical
+    # basis. No expansion from standing form inventory or unrelated episodes.
+    if site not in scope:return None
+    qualified_sites={site}
+    rows=packet.get(CONTEXTUAL_MEANING_OFFER_FIELDS[family],[])
+    chosen=[q for q in rows if q.get("formation_basis")==b]
+    if len(chosen)!=1:return None
+    selected=chosen[0]
+    for key in ("prior_lived_site","prior_own_procurement_site"):
+        if text(selected.get(key),512):qualified_sites.add(selected[key])
+    from um_sorok_organism.types import stable_id
+    for ep in packet.get("recent_personally_lived_genesis_witnesses_analyst_only",[]):
+        if (type(ep) is dict and ep.get("actor")==a.get("id") and ep.get("id") in b["prior_episode_refs"]
+                and text(ep.get("event_ref"),512) and text(ep.get("experience_ref"),512)
+                and ep["id"]==stable_id("personally_lived_genesis_episode",{"actor":a["id"],
+                      "event":ep["event_ref"],"experience":ep["experience_ref"]})
+                and text(ep.get("location"),512)):
+            qualified_sites.add(ep["location"])
+    if not set(scope)<=qualified_sites:return None
+    form={**detached(v["form"]),"kind":"MEDIATOR","enables":[],"scope":{"locations":scope}}
     candidate={"kind":"ADD_FORM","form":form,"formation_basis":detached(b)}
     checked=owner.issued_contextual_meaning(a,e,path["event"],candidate,form,issued)
     if not checked or checked.get("source_family")!=family:return None
@@ -1006,6 +1038,69 @@ HISTORICAL_DESTINATION_GROUNDS={
 }
 
 
+PROCUREMENT_INQUIRY_GROUND="RECRUITED_PROCUREMENT_FORM_AND_PRESENT_PUBLIC_NOTICE"
+
+def current_postcomposed_course(packet,actor,row):
+    """Runtime adds these alternatives after compose, not in its earlier roster.
+
+    Require exact issued flat/nested identity and the original composed action.
+    A contradictory precomposition copy is not silently accepted.
+    """
+    access=packet.get("accessible",{});situated=packet.get("situated",{})
+    clock=access.get("world_clock");here=access.get("location");op=row.get("operation");ident=row.get("option_id")
+    if (packet.get("requesting_actor") is not None or packet.get("actor",{}).get("id")!=actor
+            or access.get("actor")!=actor or situated.get("actor")!=actor
+            or type(clock) is not int or situated.get("clock")!=clock or not text(here,512)
+            or row.get("actor")!=actor or row.get("as_of_clock")!=clock
+            or not text(ident,512) or row.get("project_id") is not None):
+        return False
+    def nested(roster):
+        return [(o.get("action"),q) for o in roster if type(o) is dict
+                for q in o.get("practical_alternatives",[]) if type(q) is dict and q.get("option_id")==ident]
+    flat=[q for q in packet.get("practical_options",[]) if type(q) is dict and q.get("option_id")==ident]
+    issued=nested(packet.get("options",[]));wider=situated.get("candidate_actions",[])
+    pre=nested(wider)
+    return (flat==[row] and issued==[(op,row)] and (not pre or pre==[(op,row)])
+            and sum(type(o) is dict and o.get("action")==op for o in wider)==1)
+
+def current_procurement_inquiry_options(packet,actor,rows):
+    """Exact native post-composed option, actually recruited source and present notice."""
+    from um_sorok_organism import household_reproduction as owner
+    constructor=getattr(owner,"_procurement_inquiry_option",None)
+    if not callable(constructor):return []
+    access=packet.get("accessible",{});situated=packet.get("situated",{})
+    clock=access.get("world_clock");here=access.get("location")
+    from um_sorok_organism.types import stable_id
+    out=[]
+    for row in rows:
+        if row.get("grounds_status")!=PROCUREMENT_INQUIRY_GROUND or not current_postcomposed_course(packet,actor,row):continue
+        src=row.get("procurement_form_source");w=row.get("world_request",{});ref=w.get("material_object_ref")
+        if (type(src) is not dict or set(src)!={"form_ref","formation_digest","course_ref","origin_episode_ref",
+                     "earlier_notice_ref","origin_clock","origin_site"}
+                or not all(text(src[k],512) for k in ("form_ref","course_ref","origin_episode_ref","earlier_notice_ref","origin_site"))
+                or type(src["formation_digest"]) is not str or len(src["formation_digest"])!=64
+                or any(c not in "0123456789abcdef" for c in src["formation_digest"])
+                or type(src["origin_clock"]) is not int or not 0<=src["origin_clock"]<clock
+                or not text(ref,512) or row.get("inquiry_site")!=here):continue
+        recruited=[f for f in situated.get("recruited",[]) if type(f) is dict and f.get("id")==src["form_ref"]]
+        if len(recruited)!=1:continue
+        presence="public_notice_visible:"+ref+":"+str(clock)
+        visible=[c for c in access.get("cues",[]) if type(c) is dict and c.get("id")==presence
+                 and c.get("kind")=="public_notice_visible" and c.get("public_notice_ref")==ref
+                 and c.get("clock")==clock and c.get("location")==here
+                 and c.get("public_content_not_yet_experienced") is True]
+        if len(visible)!=1:continue
+        bases=[q for q in packet.get("practical_options",[]) if type(q) is dict
+               and q.get("grounds_status")=="ACTOR_ACCESSIBLE_UNREAD_PUBLIC_NOTICE"
+               and q.get("notice_presence_ref")==presence]
+        if len(bases)!=1 or not current_postcomposed_course(packet,actor,bases[0]):continue
+        if (bases[0].get("option_id")!=stable_id("visible_notice_inspection",
+                {"actor":actor,"clock":clock,"cue":presence}) or constructor(actor,clock,here,src,bases[0])!=row):
+            continue
+        out.append(row)
+    return out
+
+
 def current_public_destination_option(actor,clock,here,row):
     """Use the native pure constructor; its world-backed issuer remains owner."""
     from um_sorok_organism import practical_inquiry as owner
@@ -1039,7 +1134,11 @@ def current_historical_destination_options(packet,actor,rows):
     from um_sorok_organism.types import stable_id
     access=packet.get("accessible",{});clock=access.get("world_clock");here=access.get("location")
     out=[]
-    for q in fresh_own_courses(packet,actor,rows):
+    public=[q for q in rows if q.get("grounds_status")=="PERSONALLY_INSPECTED_PUBLIC_DESTINATION"]
+    earlier=[q for q in rows if q.get("grounds_status")!="PERSONALLY_INSPECTED_PUBLIC_DESTINATION"]
+    qualified=fresh_own_courses(packet,actor,earlier)
+    qualified+= [q for q in public if current_postcomposed_course(packet,actor,q)]
+    for q in qualified:
         spec=HISTORICAL_DESTINATION_GROUNDS.get(q.get("grounds_status"))
         if spec is None:continue
         namespace,field,binding=spec
@@ -1129,7 +1228,7 @@ def current_historical_form_exercises(packet,actor,rows,source_form_ref):
     return out
 
 
-def historical_destination_fallback_view(packet):
+def historical_destination_fallback_view(packet,*,destinations=True,procurement=False):
     """Exclude implicit historical MOVE substitution, not native possibilities.
 
     The local actor heuristic reads the issued options. Scope the exclusion
@@ -1139,16 +1238,17 @@ def historical_destination_fallback_view(packet):
     issued=packet.get("options",[])
     flat=packet.get("practical_options",[])
     def historical(q):
-        return q.get("operation")=="MOVE" and q.get("grounds_status") in HISTORICAL_DESTINATION_GROUNDS
+        return ((destinations and q.get("operation")=="MOVE" and q.get("grounds_status") in HISTORICAL_DESTINATION_GROUNDS)
+                or (procurement and q.get("operation")=="INSPECT" and q.get("grounds_status")==PROCUREMENT_INQUIRY_GROUND))
     blocked={q.get("option_id") for q in flat if historical(q)}
-    blocked.update(q.get("option_id") for row in issued if row.get("action")=="MOVE"
+    blocked.update(q.get("option_id") for row in issued if row.get("action") in ("MOVE","INSPECT")
                    for q in row.get("practical_alternatives",[]) if historical(q))
     if not blocked:return packet
     def eligible(q):
         return not historical(q) and q.get("option_id") not in blocked
     options=[]
     for row in issued:
-        if row.get("action")!="MOVE" or not row.get("practical_alternatives"):
+        if row.get("action") not in ("MOVE","INSPECT") or not row.get("practical_alternatives"):
             options.append(row);continue
         alternatives=[q for q in row["practical_alternatives"] if eligible(q)]
         if alternatives:options.append({**row,"practical_alternatives":alternatives})
@@ -1280,6 +1380,17 @@ def policy_check(policy):
                         and all(text(v,512) for v in b.values())
                         and b["destination_ref"]==m["world_request"]["material_object_ref"],
                         "GEN_PUBLIC_DESTINATION_SOURCE_SELECTOR")
+            if "procurement_form_source" in m or m.get("grounds_status")==PROCUREMENT_INQUIRY_GROUND:
+                b=m.get("procurement_form_source");w=m.get("world_request")
+                require(rule["action"]=="INSPECT" and rule.get("pool","practical_options")=="practical_options"
+                        and m.get("grounds_status")==PROCUREMENT_INQUIRY_GROUND
+                        and exact_keys(b,("form_ref","course_ref"))
+                        and all(text(v,512) for v in b.values())
+                        and exact_keys(w,("operation","addressed_party_ref","material_object_ref"))
+                        and w["operation"]=="INSPECT" and w["addressed_party_ref"] is None
+                        and text(w["material_object_ref"],512) and m.get("project_id") is None
+                        and not ({"project_id","speech_intent","rank_by"}&set(rule)),
+                        "GEN_PROCUREMENT_INQUIRY_SELECTOR")
             food_fields={"selected_self_meal_source","selected_feeding_source"}&set(rule["option_match"])
             if food_fields:
                 spec=FOOD_SOURCE_ALTERNATIVES.get(rule["action"])
@@ -2639,6 +2750,7 @@ class ConditionalPolicy:
             return {"task":task,"pathway_id":chosen if chosen in eligible else None}
         if task=="actor_attempt":
             historical_destination_unmet=False
+            procurement_inquiry_unmet=False
             if retro and packet.get("requesting_actor") is None:
                 rows=[o for o in packet.get("private_rehearsal_options",[])
                       if o.get("memory_event_ref")==retro["objective_ref"] and o.get("affect_ref") is None]
@@ -2678,6 +2790,9 @@ class ConditionalPolicy:
                     # An unbound explicit source is not permission to replace
                     # it with an implicitly chosen different history.
                     historical_destination_unmet=True
+                if (action=="INSPECT" and rule.get("pool","practical_options")=="practical_options"
+                        and rule.get("option_match",{}).get("grounds_status")==PROCUREMENT_INQUIRY_GROUND):
+                    procurement_inquiry_unmet=True
                 if "received_course_match" in rule:
                     rows=current_received_course_options(packet,actor,action,rule["received_course_match"])
                     self.routes["checkpoint_received_course_"+("matched" if len(rows)==1 else "unmet")]+=1
@@ -2727,6 +2842,11 @@ class ConditionalPolicy:
                         return {"task":task,"action":"ORIENT",native:rows[0]["attention_id"]}
                     rows=[o for o in packet.get(pool,[])
                           if o.get("operation")==action and subset(o,rule["option_match"])]
+                    if action=="INSPECT" and pool=="practical_options":
+                        procurement=[q for q in rows if q.get("grounds_status")==PROCUREMENT_INQUIRY_GROUND]
+                        if procurement:
+                            valid={q["option_id"] for q in current_procurement_inquiry_options(packet,actor,procurement)}
+                            rows=[q for q in rows if q.get("grounds_status")!=PROCUREMENT_INQUIRY_GROUND or q.get("option_id") in valid]
                     if action=="MOVE" and pool=="practical_options":
                         historic=[q for q in rows if q.get("grounds_status") in HISTORICAL_DESTINATION_GROUNDS]
                         if historic:
@@ -2940,14 +3060,17 @@ class ConditionalPolicy:
             elif "surface" in expr:
                 self.routes["checkpoint_surface"]+=1
                 return {"task":task,"surface":expr["surface"]}
-        if task=="actor_attempt" and historical_destination_unmet:
+        if task=="actor_attempt" and (historical_destination_unmet or procurement_inquiry_unmet):
             # Keep fallback for unrelated issued actions. This is a local
             # policy view, not a change to the actor's native possibilities.
             # A later explicit rule could already have chosen another source.
-            fallback=historical_destination_fallback_view(packet)
+            fallback=historical_destination_fallback_view(packet,destinations=historical_destination_unmet,
+                                                         procurement=procurement_inquiry_unmet)
             if fallback is not packet:
-                self.routes["checkpoint_historical_destination_fallback_restricted"]+=1
-                require(bool(fallback["options"]),"GEN_HISTORICAL_DESTINATION_UNBOUND")
+                if historical_destination_unmet:self.routes["checkpoint_historical_destination_fallback_restricted"]+=1
+                if procurement_inquiry_unmet:self.routes["checkpoint_procurement_inquiry_fallback_restricted"]+=1
+                require(bool(fallback["options"]),"GEN_HISTORICAL_DESTINATION_UNBOUND" if historical_destination_unmet
+                        else "GEN_PROCUREMENT_INQUIRY_UNBOUND")
                 self.routes["existing_local_"+task]+=1
                 return self.local.propose(task,fallback)
         self.routes["existing_local_"+task]+=1
