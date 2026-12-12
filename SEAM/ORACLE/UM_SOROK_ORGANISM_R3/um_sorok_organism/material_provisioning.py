@@ -1560,3 +1560,74 @@ def actual_controllerless_material_use(world,object_ref,clock):
         if len(claims)!=1:return None
         return copy(b)
     except (KeyError,ValueError,TypeError,ArithmeticError,AttributeError):return None
+
+
+PROSPECTIVE_STOCK_POLICY='SOURCEFREE_PROSPECTIVE_CONTROLLERLESS_STOCK_R1'
+
+
+def post_sourcefree_stock_contract(world,spec):
+    """Present independent material premise for an already continuing life.
+
+    This is not a migration of old acts into new receipts. Opening input
+    is explicitly reclassified from *existing* stock, not minted. An
+    independently authored future institutional grant may supply more.
+    Only a world transaction may call this; no actor or clock advancement,
+    private experience, new property right, or automatic course election.
+    """
+    from .types import digest
+    from .world import _effective_material_controller,_exact_material_delta
+    fields={'policy','source_ref','at_world_clock','location','stock_units_per_hour',
+            'stock_units_per_detailed_act','opening_input_from_existing_stock','future_input_grants'}
+    if type(spec) is not dict or set(spec)!=fields or spec['policy']!=PROSPECTIVE_STOCK_POLICY:
+        raise ValueError('PROSPECTIVE_STOCK_INVALID_CONTRACT')
+    loc=spec['location'];start=spec['at_world_clock'];now=world['clock']
+    if (type(loc) is not str or loc not in world['sites']
+            or type(spec['source_ref']) is not str or not spec['source_ref'].strip() or len(spec['source_ref'])>160
+            or type(start) is not int or start<0 or start>now):
+        raise ValueError('PROSPECTIVE_STOCK_INVALID_SOURCE')
+    rates={k:float(_quantity(spec[k],k,positive=True)) for k in ('stock_units_per_hour','stock_units_per_detailed_act')}
+    initial=_quantity(spec['opening_input_from_existing_stock'],'PROSPECTIVE_STOCK_INPUT')
+    contract={'policy':STOCK_POLICY,'source_ref':spec['source_ref'],**rates}
+    grants=spec['future_input_grants']
+    if (type(grants) is not list or len(grants)>16 or any(type(g) is not dict or g.get('policy')!=SUPPLY_GRANT_POLICY
+            or g.get('buyer_site')!=loc or type(g.get('first_due')) is not int or g['first_due']<=start
+            or type(g.get('id')) is not str for g in grants)
+            or len({g['id'] for g in grants})!=len(grants)):
+        raise ValueError('PROSPECTIVE_STOCK_INVALID_FUTURE_GRANTS')
+    prior=[q for q in world.get('posted_controllerless_stock_sources',[]) if q.get('location')==loc]
+    if prior:
+        if len(prior)!=1:raise ValueError('PROSPECTIVE_STOCK_DUPLICATE_SOURCE')
+        row,=prior
+        if (row.get('id')!=stable_id('prospective_controllerless_stock',{k:v for k,v in row.items() if k!='id'})
+                or row.get('spec_digest')!=digest(spec) or row.get('contract')!=contract
+                or row.get('at_world_clock')!=start or row.get('future_input_grants')!=grants
+                or controllerless_stock_contract(world,loc)!=contract
+                or any(world.get('institutional_supply_contracts',[]).count(g)!=1 for g in grants)):
+            raise ValueError('PROSPECTIVE_STOCK_CONFLICTING_REPLAY')
+        return {'status':'ALREADY_POSTED','source':copy(row)}
+    if start!=now:raise ValueError('PROSPECTIVE_STOCK_NOT_CURRENT_CUT')
+    site=world['sites'][loc];controller,error=_effective_material_controller(world,loc,site)
+    if (error or controller is not None or controllerless_stock_contract(world,loc) is not None
+            or material_conversion_contract(world,loc) is not None
+            or any(g.get('site')==loc for g in world.get('controllerless_stock_history',[]))):
+        raise ValueError('PROSPECTIVE_STOCK_EXISTING_OR_CONFLICTING_MATERIAL_OWNER')
+    before=_quantity(site.get('stock',0),'PROSPECTIVE_STOCK_OPENING')
+    if initial>before:raise ValueError('PROSPECTIVE_STOCK_INSUFFICIENT_EXISTING_INPUT')
+    after=_exact_material_delta(float(before),-initial,'PROSPECTIVE_STOCK_DELTA')
+    existing=world.get('institutional_supply_contracts',[])
+    if any(g['id'] in {q['id'] for q in existing} for g in grants):raise ValueError('PROSPECTIVE_STOCK_DUPLICATE_GRANT')
+    staged=copy(world)
+    staged['sites'][loc].update(stock=after,stock_production_input=float(initial),controllerless_stock_production=contract)
+    if grants:staged['institutional_supply_contracts']=copy(existing)+copy(grants)
+    controllerless_stock_contract(staged,loc);institutional_supply_contracts(staged)
+    row={'policy':PROSPECTIVE_STOCK_POLICY,'source_ref':spec['source_ref'],'at_world_clock':start,
+        'location':loc,'spec_digest':digest(spec),'contract':copy(contract),
+        'opening_stock_before':float(before),'opening_stock_after':after,'input_reclassified':float(initial),
+        'future_input_grants':copy(grants),'world_only_no_past_act_or_material_creation':True,'grade':GRADE}
+    row['id']=stable_id('prospective_controllerless_stock',row)
+    staged.setdefault('posted_controllerless_stock_sources',[]).append(row)
+    # Install only the separately qualified objective source and stock.
+    world['sites'][loc]=staged['sites'][loc]
+    if grants:world['institutional_supply_contracts']=staged['institutional_supply_contracts']
+    world['posted_controllerless_stock_sources']=staged['posted_controllerless_stock_sources']
+    return {'status':'POSTED_SOURCEFREE','source':copy(row)}
