@@ -771,6 +771,7 @@ CONTEXT_FIELDS={
     'RECENT_HOUSEHOLD_STANDING_SETTLEMENT':{'kind','household_ref','settlement_ref','max_age','minimum','maximum'},
     'RECENT_STANDING_RENT_EFFECT':{'kind','terms_ref','rent_ref','standing_ref','max_age','minimum'},
     'ACTOR_FEASIBLE_RESIDENTIAL_APPLICATION':{'kind','actor_ref','terms_ref'},
+    'ACTOR_FEASIBLE_DEPENDENT_TRANSPORT':{'kind','actor_ref','child_ref','destination_ref'},
 }
 
 
@@ -921,6 +922,9 @@ def resolve_notice_context(world,actors,location,requirements):
             row=same_boundary_standing_support_and_rent(world,q['terms_ref'],q['rent_ref'],q['standing_ref'])
             if (row is not None and row['site']==location and 0<=now-row['clock']<=q['max_age']
                     and row['local_rent_payment_difference']>=q['minimum']):basis=row
+        elif kind=='ACTOR_FEASIBLE_DEPENDENT_TRANSPORT':
+            from .ordinary_mobility import feasible_dependent_transport
+            basis=feasible_dependent_transport(world,actors,location,q['actor_ref'],q['child_ref'],q['destination_ref'])
         elif kind=='ACTOR_FEASIBLE_RESIDENTIAL_APPLICATION':
             from .residential_tenure import feasible_residential_application
             basis=feasible_residential_application(world,actors,location,q['actor_ref'],q['terms_ref'])
