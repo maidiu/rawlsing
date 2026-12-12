@@ -194,7 +194,7 @@ def subset(row, match):
 # These are existing actor-local opportunity rosters, not new perception or
 # psychological authority. Match only stable, explicitly issued attributes.
 ACTION_OPTION_MATCH_FIELDS = frozenset({"project_id","world_request","binding_status",
-                                               "grounds_status","operation","received_destination_source","source_material_object_ref","genesis_family","productive_witness_attention","cross_object_attention_analytic_only","acquired_object_orientations","possible_end_ref","private_rehearsal_ref","counter_due_clock","offered_price","own_care_source_ref","selected_self_meal_source","selected_feeding_source","ordinary_course_basis_ref","hypothesized_difference"})
+                                               "grounds_status","operation","received_destination_source","procurement_form_source","source_material_object_ref","genesis_family","productive_witness_attention","cross_object_attention_analytic_only","acquired_object_orientations","possible_end_ref","private_rehearsal_ref","counter_due_clock","offered_price","own_care_source_ref","selected_self_meal_source","selected_feeding_source","ordinary_course_basis_ref","hypothesized_difference"})
 ATTENTION_POLICY_POOLS = {
     "undertaking_attention_options": ("undertaking_attention_id",
         frozenset(("counterpart_ref","source_kind","source_event_ref","commitment_ref","location"))),
@@ -1137,6 +1137,69 @@ HISTORICAL_DESTINATION_GROUNDS={
 }
 
 
+PROCUREMENT_INQUIRY_GROUND="RECRUITED_PROCUREMENT_FORM_AND_PRESENT_PUBLIC_NOTICE"
+
+def current_postcomposed_course(packet,actor,row):
+    """Runtime adds these alternatives after compose, not in its earlier roster.
+
+    Require exact issued flat/nested identity and the original composed action.
+    A contradictory precomposition copy is not silently accepted.
+    """
+    access=packet.get("accessible",{});situated=packet.get("situated",{})
+    clock=access.get("world_clock");here=access.get("location");op=row.get("operation");ident=row.get("option_id")
+    if (packet.get("requesting_actor") is not None or packet.get("actor",{}).get("id")!=actor
+            or access.get("actor")!=actor or situated.get("actor")!=actor
+            or type(clock) is not int or situated.get("clock")!=clock or not text(here,512)
+            or row.get("actor")!=actor or row.get("as_of_clock")!=clock
+            or not text(ident,512) or row.get("project_id") is not None):
+        return False
+    def nested(roster):
+        return [(o.get("action"),q) for o in roster if type(o) is dict
+                for q in o.get("practical_alternatives",[]) if type(q) is dict and q.get("option_id")==ident]
+    flat=[q for q in packet.get("practical_options",[]) if type(q) is dict and q.get("option_id")==ident]
+    issued=nested(packet.get("options",[]));wider=situated.get("candidate_actions",[])
+    pre=nested(wider)
+    return (flat==[row] and issued==[(op,row)] and (not pre or pre==[(op,row)])
+            and sum(type(o) is dict and o.get("action")==op for o in wider)==1)
+
+def current_procurement_inquiry_options(packet,actor,rows):
+    """Exact native post-composed option, actually recruited source and present notice."""
+    from um_sorok_organism import household_reproduction as owner
+    constructor=getattr(owner,"_procurement_inquiry_option",None)
+    if not callable(constructor):return []
+    access=packet.get("accessible",{});situated=packet.get("situated",{})
+    clock=access.get("world_clock");here=access.get("location")
+    from um_sorok_organism.types import stable_id
+    out=[]
+    for row in rows:
+        if row.get("grounds_status")!=PROCUREMENT_INQUIRY_GROUND or not current_postcomposed_course(packet,actor,row):continue
+        src=row.get("procurement_form_source");w=row.get("world_request",{});ref=w.get("material_object_ref")
+        if (type(src) is not dict or set(src)!={"form_ref","formation_digest","course_ref","origin_episode_ref",
+                     "earlier_notice_ref","origin_clock","origin_site"}
+                or not all(text(src[k],512) for k in ("form_ref","course_ref","origin_episode_ref","earlier_notice_ref","origin_site"))
+                or type(src["formation_digest"]) is not str or len(src["formation_digest"])!=64
+                or any(c not in "0123456789abcdef" for c in src["formation_digest"])
+                or type(src["origin_clock"]) is not int or not 0<=src["origin_clock"]<clock
+                or not text(ref,512) or row.get("inquiry_site")!=here):continue
+        recruited=[f for f in situated.get("recruited",[]) if type(f) is dict and f.get("id")==src["form_ref"]]
+        if len(recruited)!=1:continue
+        presence="public_notice_visible:"+ref+":"+str(clock)
+        visible=[c for c in access.get("cues",[]) if type(c) is dict and c.get("id")==presence
+                 and c.get("kind")=="public_notice_visible" and c.get("public_notice_ref")==ref
+                 and c.get("clock")==clock and c.get("location")==here
+                 and c.get("public_content_not_yet_experienced") is True]
+        if len(visible)!=1:continue
+        bases=[q for q in packet.get("practical_options",[]) if type(q) is dict
+               and q.get("grounds_status")=="ACTOR_ACCESSIBLE_UNREAD_PUBLIC_NOTICE"
+               and q.get("notice_presence_ref")==presence]
+        if len(bases)!=1 or not current_postcomposed_course(packet,actor,bases[0]):continue
+        if (bases[0].get("option_id")!=stable_id("visible_notice_inspection",
+                {"actor":actor,"clock":clock,"cue":presence}) or constructor(actor,clock,here,src,bases[0])!=row):
+            continue
+        out.append(row)
+    return out
+
+
 def current_public_destination_option(actor,clock,here,row):
     """Use the native pure constructor; its world-backed issuer remains owner."""
     from um_sorok_organism import practical_inquiry as owner
@@ -1170,7 +1233,11 @@ def current_historical_destination_options(packet,actor,rows):
     from um_sorok_organism.types import stable_id
     access=packet.get("accessible",{});clock=access.get("world_clock");here=access.get("location")
     out=[]
-    for q in fresh_own_courses(packet,actor,rows):
+    public=[q for q in rows if q.get("grounds_status")=="PERSONALLY_INSPECTED_PUBLIC_DESTINATION"]
+    earlier=[q for q in rows if q.get("grounds_status")!="PERSONALLY_INSPECTED_PUBLIC_DESTINATION"]
+    qualified=fresh_own_courses(packet,actor,earlier)
+    qualified+= [q for q in public if current_postcomposed_course(packet,actor,q)]
+    for q in qualified:
         spec=HISTORICAL_DESTINATION_GROUNDS.get(q.get("grounds_status"))
         if spec is None:continue
         namespace,field,binding=spec
@@ -1394,6 +1461,17 @@ def policy_check(policy):
                         and all(text(v,512) for v in b.values())
                         and b["destination_ref"]==m["world_request"]["material_object_ref"],
                         "GEN_PUBLIC_DESTINATION_SOURCE_SELECTOR")
+            if "procurement_form_source" in m or m.get("grounds_status")==PROCUREMENT_INQUIRY_GROUND:
+                b=m.get("procurement_form_source");w=m.get("world_request")
+                require(rule["action"]=="INSPECT" and rule.get("pool","practical_options")=="practical_options"
+                        and m.get("grounds_status")==PROCUREMENT_INQUIRY_GROUND
+                        and exact_keys(b,("form_ref","course_ref"))
+                        and all(text(v,512) for v in b.values())
+                        and exact_keys(w,("operation","addressed_party_ref","material_object_ref"))
+                        and w["operation"]=="INSPECT" and w["addressed_party_ref"] is None
+                        and text(w["material_object_ref"],512) and m.get("project_id") is None
+                        and not ({"project_id","speech_intent","rank_by"}&set(rule)),
+                        "GEN_PROCUREMENT_INQUIRY_SELECTOR")
             food_fields={"selected_self_meal_source","selected_feeding_source"}&set(rule["option_match"])
             if food_fields:
                 spec=FOOD_SOURCE_ALTERNATIVES.get(rule["action"])
@@ -3085,6 +3163,11 @@ class ConditionalPolicy:
                         return {"task":task,"action":"ORIENT",native:rows[0]["attention_id"]}
                     rows=[o for o in packet.get(pool,[])
                           if o.get("operation")==action and subset(o,rule["option_match"])]
+                    if action=="INSPECT" and pool=="practical_options":
+                        procurement=[q for q in rows if q.get("grounds_status")==PROCUREMENT_INQUIRY_GROUND]
+                        if procurement:
+                            valid={q["option_id"] for q in current_procurement_inquiry_options(packet,actor,procurement)}
+                            rows=[q for q in rows if q.get("grounds_status")!=PROCUREMENT_INQUIRY_GROUND or q.get("option_id") in valid]
                     if action=="MOVE" and pool=="practical_options":
                         historic=[q for q in rows if q.get("grounds_status") in HISTORICAL_DESTINATION_GROUNDS]
                         if historic:

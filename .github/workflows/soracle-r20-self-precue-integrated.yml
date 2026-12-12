@@ -720,6 +720,35 @@ jobs:
           python -O -m unittest discover -s tests -p 'test_inference_public_destination.py' -v || optimized=$?
           test "$normal" = 0 && test "$optimized" = 0
 
+  ie-postcomposed-inquiry-current:
+    if: github.ref_name == 'agent/inference-economy-live-rosters-20261206-r1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 1d550c378f6db0ebf161148e7926a275a2eaf9c8
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Actual postcomposition public destination and recruited procurement inquiry
+        working-directory: SEAM/ORACLE/UM_SOROK_ORGANISM_R3
+        env:
+          IE_REQUIRE_PUBLIC_DESTINATION: '1'
+          IE_REQUIRE_PROCUREMENT: '1'
+        run: |
+          test "$(git rev-parse HEAD)" = "1d550c378f6db0ebf161148e7926a275a2eaf9c8"
+          test "$(git hash-object modern_generation_port_r28.py)" = "357a2a84d517018ae4885bf5da76962d65b396ad"
+          test "$(git hash-object um_sorok_organism/inference_handoffs.py)" = "8997b9aecdd694e9d58099b08e0cf918ba1116a7"
+          export PYTHONPATH="$PWD:$PWD/tests:$GITHUB_WORKSPACE/SEAM/NEIGHBORMULCH:$GITHUB_WORKSPACE/SEAM/NEIGHBORMULCH/tests:$GITHUB_WORKSPACE/WORKER_RETURNS/SOROK-P6-ONE-LIVING-HOUSE-R1"
+          normal=0; optimized=0
+          python -m unittest discover -s tests -p 'test_inference_public_destination.py' -v || normal=$?
+          python -m unittest discover -s tests -p 'test_inference_procurement_inquiry.py' -v || normal=$?
+          python -O -m unittest discover -s tests -p 'test_inference_public_destination.py' -v || optimized=$?
+          python -O -m unittest discover -s tests -p 'test_inference_procurement_inquiry.py' -v || optimized=$?
+          test "$normal" = 0 && test "$optimized" = 0
+
   h16-r23:
     if: github.ref_name == 'agent/inference-economy-h16-r23-convergence-20261205-r1'
     runs-on: ubuntu-latest

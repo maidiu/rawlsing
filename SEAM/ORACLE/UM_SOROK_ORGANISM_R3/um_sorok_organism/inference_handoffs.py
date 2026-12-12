@@ -1746,6 +1746,10 @@ def expand_actor_attempt_selection(packet, response):
         from modern_generation_port_r28 import current_historical_destination_options
         if name!="practical_options" or current_historical_destination_options(packet,packet.get("actor",{}).get("id"),[row])!=[row]:
             raise ValueError("ACTOR_INDEX_HISTORICAL_DESTINATION_UNBOUND")
+    if row.get("grounds_status")=="RECRUITED_PROCUREMENT_FORM_AND_PRESENT_PUBLIC_NOTICE":
+        from modern_generation_port_r28 import current_procurement_inquiry_options
+        if name!="practical_options" or current_procurement_inquiry_options(packet,packet.get("actor",{}).get("id"),[row])!=[row]:
+            raise ValueError("ACTOR_INDEX_PROCUREMENT_INQUIRY_UNBOUND")
     if operation=="USE_BODILY_SUPPORT":
         from modern_generation_port_r28 import current_bodily_support_options
         if name!="practical_options" or current_bodily_support_options(packet,packet.get("actor",{}).get("id"),[row])!=[row]:
@@ -1878,6 +1882,9 @@ def expand_live_principal_selection(request,response):
         if row.get("grounds_status")=="PERSONALLY_INSPECTED_PUBLIC_DESTINATION":
             src=row["received_destination_source"]
             m["received_destination_source"]={k:src[k] for k in ("notice_ref","destination_ref","exposure_ref")}
+        if row.get("grounds_status")=="RECRUITED_PROCUREMENT_FORM_AND_PRESENT_PUBLIC_NOTICE":
+            src=row["procurement_form_source"]
+            m["procurement_form_source"]={k:src[k] for k in ("form_ref","course_ref")}
         rule={"action":row["operation"],"pool":pool,"option_match":m}
         if "speech_intent" in semantic:rule["speech_intent"]=semantic["speech_intent"]
         if (pool=="practical_options" and row.get("grounds_status")=="ACTOR_LOCAL_PREPROJECT_ORDINARY_OCCASION"

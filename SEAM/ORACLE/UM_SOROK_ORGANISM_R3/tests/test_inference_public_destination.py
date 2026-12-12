@@ -35,7 +35,7 @@ class PublicDestinationInference(unittest.TestCase):
         def packet(rows):
             return {"actor":{"id":"a"},"accessible":{"actor":"a","world_clock":9,"location":"home"},
                 "situated":{"actor":"a","clock":9,"currents":[],
-                            "candidate_actions":[{"action":"MOVE","practical_alternatives":deepcopy(rows)}]},
+                            "candidate_actions":[{"action":"MOVE","practical_alternatives":[]}]},
                 "options":[{"action":"MOVE","practical_alternatives":deepcopy(rows)},
                            {"action":"WAIT","practical_alternatives":[]}],"practical_options":deepcopy(rows)}
         one,two=row("notice-one","e1"),row("notice-two","e2")
