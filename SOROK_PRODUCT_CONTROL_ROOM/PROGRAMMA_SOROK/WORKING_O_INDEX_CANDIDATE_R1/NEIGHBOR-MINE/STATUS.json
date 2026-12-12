@@ -24987,7 +24987,14 @@
       "commit": "21acba06bb510ca2b08a10b899e457aa7c02c55a",
       "run": 49038920732,
       "state": "QUEUED_AT_INSPECTION",
-      "scope": "Permanent exact local known-output replay; R60 carrier strengthened with expected output guard; no hosted success claim."
+      "scope": "Permanent exact local known-output replay; R60 carrier strengthened with expected output guard; no hosted success claim.",
+      "latest_state": [
+        [
+          150840373276,
+          "in_progress",
+          null
+        ]
+      ]
     }
   },
   "nahag_r62_native_receiving": {
@@ -25057,6 +25064,47 @@
       "strategic_hypothesis_edges": "NO_CHANGE",
       "later_28_proposals": "HELD"
     },
-    "scope": "Seed17 complete native transaction, source/grade conservation, cold BUILD/IMPACT and all rebound navigation checks. Canonical archive CRC and exact members verified. No second run yet. H373/H386/H397/H404 exact owner logs and source inspected; no new owner runtime execution by A. H397 and H404 separate descendants of H385, no common joint C claim. R45 selection unchanged, protected and duplicate Drive held."
+    "scope": "Seed17 complete native transaction, source/grade conservation, cold BUILD/IMPACT and all rebound navigation checks. Canonical archive CRC and exact members verified. No second run yet. H373/H386/H397/H404 exact owner logs and source inspected; no new owner runtime execution by A. H397 and H404 separate descendants of H385, no common joint C claim. R45 selection unchanged, protected and duplicate Drive held.",
+    "carrier": {
+      "commit": "3a181e7e63dce0552ab725fd81ce7be6dba1058b",
+      "run": 49039697874,
+      "state": [
+        [
+          150842889163,
+          "queued",
+          null
+        ]
+      ],
+      "scope": "Exact known-output permanent replay; hosted readback pending."
+    }
+  },
+  "nahag_r60_hosted_verified_readback": {
+    "run": 49036731478,
+    "job": 150833250755,
+    "artifact": 16644137350,
+    "state": "HOSTED_SUCCESS_RAW_READBACK_IDENTICAL",
+    "archive_sha256": "e1d8fc4c125cba85e6c7efe105f5af06975d6a77f2ee992a3d04b63e19fcdff4",
+    "bytes": 207426303,
+    "payloads": 1389,
+    "manifest": "4cfc2ce18ceb892810756845ba6c9be4ff39cea56fa1793d7954a7a498fbeabe",
+    "db": "a3ae4f5c15041af5ecbd7c46503959766c47ee7826667ef97e519cc6ba6823fc",
+    "receipt": "2bb3b57246c52f5ed6545549b23b3b9049125714735ff6199b6fbbb847767ecd",
+    "scope": "Actual hosted candidate artifact outer/inner CRC, full manifest/member hash/size and exact archive bytes equal locally verified two-seed output; independent raw readback. R45 selection unchanged."
+  },
+  "r62_c_join_source_receiving": {
+    "head": "37e89d6db5fd85caddd12fce12bd7e14501549e9",
+    "comment": 7661887888,
+    "material": "0ac43f58e20d36ac4413b61a0c7d60e73494f8cb",
+    "runtime": "295488efb5f465a51a38c8da5a8c4d431c0a12be",
+    "h387": "b096beb39ffde7ce6e6493ea75d0de3f0673a3e3",
+    "h398": "52d6737673f0bba7f591efae9811e5bebbe7fb0d",
+    "cultural": "2d893b725c3e153c868afb6a1ce294f0a9408faf",
+    "psychodynamics": "c1d0ed3e2f86dde00edc22d332f2f52b7b9275d1",
+    "runs": [
+      49039519546,
+      49039519672,
+      49039519557
+    ],
+    "scope": "Live owner C head verified; H397 and H404 material and runtime source branches actually joined, both exact test blobs retained. Owner also received M1 and HA XLV source, relevant first-reader guard; joined execution pending. R62 plan preserves separately executed component evidence, not an assertion of absent joined code. R2u psychodynamics preimage still same, no repair execution claimed. Further M1/HA/IE/B owner reconciliation eligible."
   }
 }
