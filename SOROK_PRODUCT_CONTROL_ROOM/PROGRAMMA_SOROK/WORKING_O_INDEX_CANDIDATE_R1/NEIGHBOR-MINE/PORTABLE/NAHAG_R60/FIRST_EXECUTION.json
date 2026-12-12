@@ -1,0 +1,22 @@
+{
+  "kind": "R60_FIRST_EXECUTION_NOT_SELECTED",
+  "common_commit": "174d71a72725a3c94a22553f5fe791286c374baf",
+  "plan_blob": "5e664b28b8370b36469d1cd689443473fee5dab9",
+  "plan_sha256": "724f17dd25323aed6e4b0dfd1152c99e755465bb95f271a6668a4807d2655e4d",
+  "generator_blob": "dc517c0b9c234b6c21f89dbf52803698d81489b3",
+  "generator_sha256": "fdd0746cf542fdb6bb7c2a1703469f39c6a4799ab2b35cc5cb1d27de5c968ba1",
+  "source_apply_r58_sha256": "4d2c0326e5f4c4632377ee908426e1dfd121862899b50919a6a74ba799ca69f6",
+  "generated_apply_sha256": "176159050cffc4fa63d0e0e3835e2a967415eae275407691e05c1d5c6f08cbcb",
+  "base": {
+    "archive_sha256": "cb9fccd0e086ad71c124f3c0bf51a024b96859facbccd04792036d87d40b1781",
+    "manifest": "c36196d5c682a58ff514c9455ce1c72188a0fc460083887f93cc2f713105ddc8",
+    "db": "ec12126a17fc194fc2cef8553b108fef1bac2c00fae8bcb4d4fef2a851b11bc6",
+    "payloads": 1387
+  },
+  "runtime": {
+    "python": "3.13.5",
+    "sqlite": "3.46.1",
+    "zlib": "1.3.1"
+  },
+  "scope": "First exact R59-base candidate execution, not known-output replay or selected package. R2t bank authenticated separately; no private raw bytes exported, no authority/grade change. Current C repair source not execution."
+}
