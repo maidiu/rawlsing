@@ -765,6 +765,38 @@ def _personally_lived_occurrence(world,actor,ev,op,site):
         'participation_digest':digest(q),'episode_digest':digest(e)}
 
 
+def elapsed_drop_in_result(world,program_ref,window_ref,location,activity):
+    """Exact bounded institutional result, not a personal missed experience.
+
+    A previously published finite window can have zero or more independently
+    enacted contributions. Empty capacity does NOT establish that the occasion
+    remained physically available, that anyone knew of it, or why no one came.
+    No roster, synthetic absence event, actual-use inference or new scheduler.
+    """
+    ps,_,_,_,acts=history(world)
+    p=ps.get(program_ref)
+    if (p is None or p['policy'] not in DROP_IN_POLICIES
+            or p['site']!=location or p['activity']!=activity
+            or drop_in_program(ps,window_ref)!=p):
+        return None
+    bounds=drop_in_window(p,window_ref)
+    if bounds is None or world['clock']<bounds[1]:return None
+    # The public terms must have been issued by the actual opening, rather
+    # than reconstructed from a later publication or a present charter alone.
+    notice=drop_in_publication(world,p,bounds[0])
+    if notice is None:return None
+    rows=sorted(acts.get(window_ref,{}).values(),key=lambda r:(r['clock'],r['id']))
+    result={'program_ref':program_ref,'charter_digest':digest(p),
+        'window_ref':window_ref,'from_clock':bounds[0],'through_clock':bounds[1],
+        'site':location,'activity':activity,'notice_ref':notice['id'],
+        'notice_digest':digest(notice),'chartered_places':p['places'],
+        'actual_performed_count':len(rows),'unfilled_chartered_places':p['places']-len(rows),
+        'performed_receipts':[{'ref':r['id'],'digest':digest(r)} for r in rows],
+        'not_continuous_feasibility_or_personal_absence_or_refusal':True,
+        'not_motive_or_personal_reception':True,'grade':GRADE}
+    return {**result,'id':stable_id('elapsed_drop_in_result',result)}
+
+
 def personally_lived_drop_in_participation(world,actor,program_ref):
     """Join independently settled attendance to this actor's actual receipt."""
     ps,_,_,_,acts=history(world);p=ps.get(program_ref)
@@ -817,6 +849,16 @@ def read_personally_received_cultural_contacts(ledger,actor_id,start_clock,end_c
             if p['policy'] in DROP_IN_POLICIES:
                 for basis in personally_lived_drop_in_participation(world,actor,pid):
                     own.setdefault(basis['window_ref'],[]).append(basis)
+        # Source-specific earlier participation across windows, not mere
+        # co-attendance. An identical mark made by somebody else is not own.
+        own_by_act={}
+        for performances in acts.values():
+            for row in performances.values():
+                if row['actor']!=actor_id or not row.get('ordinary_object_act_ref'):continue
+                matches=[b for b in own.get(row['offer_ref'],[])
+                         if b['settled_occasion_ref']==row['id']]
+                if len(matches)>1:raise ValueError('CULTURAL_CONTACT_OWN_SOURCE_AMBIGUOUS')
+                if matches:own_by_act[row['ordinary_object_act_ref']]=matches[0]
         contacts=[]
         for ref,performances in acts.items():
             for other,row in performances.items():
@@ -844,6 +886,22 @@ def read_personally_received_cultural_contacts(ledger,actor_id,start_clock,end_c
                         continue
                     received_material=copy(q)
                 earlier=[b['id'] for b in own.get(ref,[]) if b['clock']<row['clock']]
+                prior_mark=None
+                if row['operation']=='ERASE_OBJECT_MARK' and received_material is not None:
+                    from .material_objects import ordinary_erased_mark_origin
+                    lineage=ordinary_erased_mark_origin(world,received_material['object_ref_as_received'],
+                                                         row['ordinary_object_act_ref'])
+                    if (lineage is not None and lineage['origin_participant_kind']=='ACTOR'
+                            and lineage['origin_participant']==actor_id
+                            and lineage['erasure_participant_kind']=='ACTOR'
+                            and lineage['erasure_participant']==other
+                            and lineage['origin_act_ref'] in own_by_act):
+                        own_mark=own_by_act[lineage['origin_act_ref']]
+                        if own_mark['clock']!=lineage['origin_clock']:
+                            raise ValueError('CULTURAL_CONTACT_PRIOR_MARK_CLOCK_DIVERGENCE')
+                        prior_mark={'material_lineage':lineage,'own_prior_lived_participation_ref':own_mark['id'],
+                            'own_prior_settled_occasion_ref':own_mark['settled_occasion_ref'],
+                            'not_actor_recognition_of_own_mark_or_new_end':True}
                 contact={'actor':actor_id,'other_as_received':other,
                     'clock':row['clock'],'received_sign_ref':cue,
                     'received_modality':sign['modality'],'own_experience_ref':seg['experience_ref'],
@@ -852,6 +910,7 @@ def read_personally_received_cultural_contacts(ledger,actor_id,start_clock,end_c
                         'program_ref':row['program'],'window_ref':ref},
                     'prior_own_lived_participation_refs':earlier,
                     **({'received_material_change':received_material} if received_material is not None else {}),
+                    **({'own_prior_mark_erasure_basis_analyst_only':prior_mark} if prior_mark is not None else {}),
                     'not_shared_intention_affiliation_or_relation_formation':True,'grade':GRADE}
                 contact['id']=stable_id('personally_received_cultural_contact',contact)
                 contacts.append(contact)

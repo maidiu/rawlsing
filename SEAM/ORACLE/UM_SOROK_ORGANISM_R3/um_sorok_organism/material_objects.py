@@ -808,6 +808,43 @@ def ordinary_object_state(world,obj):
 
 
 
+def ordinary_erased_mark_origin(world,object_ref,erasure_act_ref):
+    """Reconstruct the exact material trace an actual erasure removed.
+
+    Marks are ordered within a face by the incumbent push/pop transition.
+    Two identical forms have different act ancestry. Replaying these origins
+    does not add a second material state, infer a person's knowledge, or
+    attribute the eraser's intention to the author of the erased mark.
+    """
+    obj=world.get('material_objects',{}).get(object_ref)
+    if obj is None or ordinary_object_state(world,obj) is None:return None
+    contract=_ordinary_contract(world,obj)
+    if _marking_contract(contract) is None:return None
+    stacks=[[] for _ in contract['faces']]
+    for row in obj.get('ordinary_handling_history',[]):
+        op=row['operation']
+        if op not in MARK_ACTIONS:continue
+        face=row['before']['face']
+        if op=='MARK_OBJECT':
+            stacks[face].append(row)
+            continue
+        if not stacks[face]:raise ValueError('ORDINARY_MARK_ORIGIN_MISSING')
+        origin=stacks[face].pop()
+        if origin['target']!=row['before']['marks'][face][-1]:
+            raise ValueError('ORDINARY_MARK_ORIGIN_DIVERGENCE')
+        if row['id']!=erasure_act_ref:continue
+        basis={'object_ref':object_ref,'face_index':face,'erased_form':origin['target'],
+            'origin_act_ref':origin['id'],'origin_act_digest':digest(origin),
+            'origin_clock':origin['clock'],'origin_participant':origin['participant'],
+            'origin_participant_kind':origin['participant_kind'],
+            'erasure_act_ref':row['id'],'erasure_act_digest':digest(row),
+            'erasure_clock':row['clock'],'erasure_participant':row['participant'],
+            'erasure_participant_kind':row['participant_kind'],'erasure_site':row['after']['location'],
+            'not_intention_recognition_or_personal_reception':True,'grade':GRADE}
+        return {**basis,'id':stable_id('ordinary_erased_mark_origin',basis)}
+    return None
+
+
 def ordinary_surface_limits(world):
     """Authored objective finite capacity of existing ordinary surfaces.
 

@@ -765,6 +765,9 @@ CONTEXT_FIELDS={
     'AVAILABLE_MATERIAL_DROP_IN':{'kind','program_ref','activity','object_ref'},
     'CURRENT_ENVIRONMENT':{'kind','light','sound_path'},
     'BODY_AND_STRUCTURAL_GATE':{'kind','actor_ref','operation','object_ref','recipient_ref'},
+    'ELAPSED_DROP_IN_RESULT':{'kind','program_ref','window_ref','activity','max_age','minimum','maximum'},
+    'RECENT_INDEPENDENT_MARK_ERASURE':{'kind','object_ref','origin_actor_ref','other_actor_ref',
+        'origin_act_ref','erasure_act_ref','max_age'},
 }
 
 
@@ -779,11 +782,21 @@ def qualify_notice_context_requirements(rows):
         if (type(q) is not dict or type(q.get('kind')) is not str
                 or set(q)!=CONTEXT_FIELDS.get(q['kind'])):
             raise ValueError('CONTINGENT_CONTEXT_INVALID_PREDICATE')
-        kind=q['kind'];ident=digest(q)
+        kind=q['kind']
+        if kind=='RECENT_INDEPENDENT_MARK_ERASURE' and (
+                q['origin_actor_ref']==q['other_actor_ref'] or q['origin_act_ref']==q['erasure_act_ref']
+                or type(q['max_age']) is not int or not 0<=q['max_age']<=16):
+            raise ValueError('CONTINGENT_CONTEXT_INVALID_INDEPENDENT_MARK_ERASURE')
+        if kind=='ELAPSED_DROP_IN_RESULT' and (
+                q['activity'] not in DROP_IN_ACTIVITIES or type(q['max_age']) is not int or not 0<=q['max_age']<=3650
+                or any(type(q[k]) is not int or not 0<=q[k]<=32 for k in ('minimum','maximum'))
+                or q['minimum']>q['maximum']):
+            raise ValueError('CONTINGENT_CONTEXT_INVALID_ELAPSED_DROP_IN')
+        ident=digest(q)
         if ident in seen:raise ValueError('CONTINGENT_CONTEXT_DUPLICATE_PREDICATE')
         seen.add(ident)
         for k,v in q.items():
-            if k in ('kind','glance_features','max_age'):continue
+            if k in ('kind','glance_features','max_age','minimum','maximum'):continue
             if k in ('object_ref','recipient_ref') and kind=='BODY_AND_STRUCTURAL_GATE' and v is None:continue
             if type(v) is not str or not v.strip() or len(v)>160:
                 raise ValueError('CONTINGENT_CONTEXT_INVALID_REFERENCE')
@@ -868,6 +881,22 @@ def resolve_notice_context(world,actors,location,requirements):
                         'material_context_receipt':context,
                         **({'physical_context_receipt':physical} if physical is not None else {}),
                         'not_personal_entitlement_or_actual_attendance':True}
+        elif kind=='RECENT_INDEPENDENT_MARK_ERASURE':
+            from .material_objects import ordinary_erased_mark_origin
+            if q['origin_actor_ref'] in actors and q['other_actor_ref'] in actors:
+                row=ordinary_erased_mark_origin(world,q['object_ref'],q['erasure_act_ref'])
+                if (row is not None and row['origin_participant_kind']==row['erasure_participant_kind']=='ACTOR'
+                        and row['origin_participant']==q['origin_actor_ref']
+                        and row['erasure_participant']==q['other_actor_ref']
+                        and row['origin_act_ref']==q['origin_act_ref'] and row['erasure_site']==location
+                        and 0<=now-row['erasure_clock']<=q['max_age']):
+                    basis=row
+        elif kind=='ELAPSED_DROP_IN_RESULT':
+            from .ordinary_occasions import elapsed_drop_in_result
+            actual=elapsed_drop_in_result(world,q['program_ref'],q['window_ref'],location,q['activity'])
+            if (actual is not None and 0<=now-actual['through_clock']<=q['max_age']
+                    and q['minimum']<=actual['actual_performed_count']<=q['maximum']):
+                basis=actual
         elif kind=='CURRENT_ENVIRONMENT':
             env=site_environment_at(world,location,now)
             if env is not None and (env['light'],env['sound_path'])==(q['light'],q['sound_path']):
