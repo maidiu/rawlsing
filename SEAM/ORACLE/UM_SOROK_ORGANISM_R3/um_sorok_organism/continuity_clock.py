@@ -772,6 +772,7 @@ CONTEXT_FIELDS={
     'RECENT_STANDING_RENT_EFFECT':{'kind','terms_ref','rent_ref','standing_ref','max_age','minimum'},
     'ACTOR_FEASIBLE_RESIDENTIAL_APPLICATION':{'kind','actor_ref','terms_ref'},
     'ACTOR_FEASIBLE_STOCK_WORK_AFTER_GRANT':{'kind','actor_ref','shortage_clock','grant_contract_ref','grant_clock','max_age'},
+    'ACTOR_FEASIBLE_SHARED_MEAL_AFTER_ALLOTMENT':{'kind','actor_ref','attempt_clock','contract_ref','delivery_clock','max_age'},
     'RECENT_INTERPOOL_REPRODUCTION':{'kind','contract_ref','transfer_clock','production_end_clock','max_age','minimum'},
     'RECENT_INTERPOOL_REPRODUCTION_COURSE':{'kind','contract_ref','transfer_clock','production_end_clock','max_age','minimum'},
     'RECENT_STOCK_CIRCULATION_INTERRUPTION':{'kind','contract_ref','delivery_clock','max_age','minimum'},
@@ -823,6 +824,11 @@ def qualify_notice_context_requirements(rows):
                 or type(q['minimum']) not in (int,float) or not math.isfinite(q['minimum'])
                 or not 0<q['minimum']<=1000000):
             raise ValueError('CONTINGENT_CONTEXT_INVALID_STOCK_INTERRUPTION')
+        if kind=='ACTOR_FEASIBLE_SHARED_MEAL_AFTER_ALLOTMENT' and (
+                any(type(q[k]) is not int for k in ('attempt_clock','delivery_clock','max_age'))
+                or not 1<=q['attempt_clock']<q['delivery_clock']
+                or not 1<=q['max_age']<=3650):
+            raise ValueError('CONTINGENT_CONTEXT_INVALID_FOOD_REOPENING')
         if kind=='ACTOR_FEASIBLE_STOCK_WORK_AFTER_GRANT' and (
                 any(type(q[k]) is not int for k in ('shortage_clock','grant_clock','max_age'))
                 or not 1<=q['shortage_clock']<q['grant_clock']
@@ -837,7 +843,7 @@ def qualify_notice_context_requirements(rows):
         if ident in seen:raise ValueError('CONTINGENT_CONTEXT_DUPLICATE_PREDICATE')
         seen.add(ident)
         for k,v in q.items():
-            if k in ('kind','glance_features','max_age','minimum','maximum','max_crossing_gap','shortage_clock','grant_clock','transfer_clock','production_end_clock','delivery_clock'):continue
+            if k in ('kind','glance_features','max_age','minimum','maximum','max_crossing_gap','shortage_clock','grant_clock','transfer_clock','production_end_clock','delivery_clock','attempt_clock'):continue
             if k in ('object_ref','recipient_ref') and kind=='BODY_AND_STRUCTURAL_GATE' and v is None:continue
             if type(v) is not str or not v.strip() or len(v)>160:
                 raise ValueError('CONTINGENT_CONTEXT_INVALID_REFERENCE')
@@ -959,6 +965,10 @@ def resolve_notice_context(world,actors,location,requirements):
             row=actual_stock_circulation_interruption(world,q['contract_ref'],q['delivery_clock'])
             if (row is not None and location in (row['supplier_site'],row['recipient_site'])
                     and 0<=now-row['clock']<=q['max_age'] and row['withheld_units']>=q['minimum']):basis=row
+        elif kind=='ACTOR_FEASIBLE_SHARED_MEAL_AFTER_ALLOTMENT':
+            from .material_provisioning import feasible_shared_meal_after_allotment
+            basis=feasible_shared_meal_after_allotment(world,actors,location,q['actor_ref'],q['attempt_clock'],
+                q['contract_ref'],q['delivery_clock'],q['max_age'])
         elif kind=='ACTOR_FEASIBLE_STOCK_WORK_AFTER_GRANT':
             from .material_provisioning import feasible_stock_work_after_grant
             basis=feasible_stock_work_after_grant(world,actors,location,q['actor_ref'],q['shortage_clock'],

@@ -65,14 +65,14 @@ class SurfaceIntakeR23(unittest.TestCase):
             surface.LEGACY_EXPRESSION_PROFILES+surface.TYPED_RETROSPECTIVE_PROFILES)
         self.assertTrue(all(q not in surface.TYPED_RETROSPECTIVE_PROFILES for q in surface.LEGACY_EXPRESSION_PROFILES))
         self.assertEqual(surface.LEGACY_EXPRESSION_PROFILES,(surface.PINS,surface.JOINED_PINS,surface.COUNTER_PINS,surface.PURCHASE_PINS,surface.ENSEMBLE_PINS,surface.PLURAL_PINS,surface.PLURAL_OPT_IN_PINS,surface.H06_JOINED_PINS,surface.H16_JOINED_PINS,surface.C03_JOINED_PINS,surface.C07_JOINED_PINS,surface.C09_JOINED_PINS,surface.C13_JOINED_PINS,surface.C15_JOINED_PINS,surface.C16_JOINED_PINS,surface.C17_JOINED_PINS,surface.C19_JOINED_PINS,surface.C20_JOINED_PINS,surface.C24_JOINED_PINS,surface.C26_JOINED_PINS,surface.C28_JOINED_PINS,surface.C30_JOINED_PINS,surface.C32_JOINED_PINS,surface.C35_JOINED_PINS,surface.C38_JOINED_PINS,surface.C41_JOINED_PINS,surface.C42_JOINED_PINS,surface.C44_JOINED_PINS,surface.C48_JOINED_PINS,surface.C54_JOINED_PINS,surface.C54_CONSOLIDATED_PINS,surface.C54_CARE_RESPONSE_PINS,surface.C56_PROSPECTIVE_CARE_PINS,surface.C62_COACTIVATION_COENACTMENT_PINS,surface.C64_JOINT_AFTERLIFE_PINS,surface.C66_OPEN_MATERIAL_PINS,surface.C67_OPEN_SOCIAL_PINS,surface.C68_BIRTH_CARE_PINS,surface.C69_RECURSIVE_MATERIAL_PINS,))
-        self.assertEqual(surface.TYPED_RETROSPECTIVE_PROFILES,(surface.C71_RECEIVED_EVENT_PINS,surface.C72_ORIGINARY_CONTEXT_PINS,surface.C73_SELECTED_MATERIAL_PINS,surface.C77_ORDINARY_TAKEUP_PINS,surface.C80_MATERIAL_CARE_PINS,surface.C81_EXERCISED_CARE_PINS,surface.C82_RESTORATIVE_CARE_PINS,surface.C83_MATERIAL_VARIATION_PINS,surface.C86_VOCAL_LIVELIHOOD_PINS,surface.C87_REMUNERATED_CULTURAL_PINS,surface.C_R23_A193_PINS,surface.C_R23_C6B7_PINS,surface.C_R23_0972_PINS,surface.C_R23_7F58_PINS,surface.C_R23_6791_PINS,surface.C_R23_HA39_PINS,surface.M2_H359_PINS,surface.M2_H381_PINS,surface.M2_H395_PINS,))
+        self.assertEqual(surface.TYPED_RETROSPECTIVE_PROFILES,(surface.C71_RECEIVED_EVENT_PINS,surface.C72_ORIGINARY_CONTEXT_PINS,surface.C73_SELECTED_MATERIAL_PINS,surface.C77_ORDINARY_TAKEUP_PINS,surface.C80_MATERIAL_CARE_PINS,surface.C81_EXERCISED_CARE_PINS,surface.C82_RESTORATIVE_CARE_PINS,surface.C83_MATERIAL_VARIATION_PINS,surface.C86_VOCAL_LIVELIHOOD_PINS,surface.C87_REMUNERATED_CULTURAL_PINS,surface.C_R23_A193_PINS,surface.C_R23_C6B7_PINS,surface.C_R23_0972_PINS,surface.C_R23_7F58_PINS,surface.C_R23_6791_PINS,surface.C_R23_HA39_PINS,surface.M2_H359_PINS,surface.M2_H381_PINS,surface.M2_H395_PINS,surface.M2_H401_PINS,surface.M2_H408_PINS,))
         self.assertEqual(len({canonical(q) for q in surface.SOURCE_PROFILES}),len(surface.SOURCE_PROFILES))
 
     def test_successor_typed_expression_profiles(self):
         from unittest.mock import patch
         import inference_lab_surface_r23 as surface
         actual=surface.source_pins()
-        for target in (surface.C_R23_A193_PINS,surface.C_R23_C6B7_PINS,surface.C_R23_0972_PINS,surface.C_R23_7F58_PINS,surface.C_R23_6791_PINS,surface.M2_H359_PINS,surface.M2_H381_PINS,surface.M2_H395_PINS):
+        for target in (surface.C_R23_A193_PINS,surface.C_R23_C6B7_PINS,surface.C_R23_0972_PINS,surface.C_R23_7F58_PINS,surface.C_R23_6791_PINS,surface.M2_H359_PINS,surface.M2_H381_PINS,surface.M2_H395_PINS,surface.M2_H401_PINS,surface.M2_H408_PINS):
             self.assertEqual(set(target),set(surface.PINS))
             self.assertIn(target,surface.SOURCE_PROFILES)
             for key in target:
@@ -82,7 +82,7 @@ class SurfaceIntakeR23(unittest.TestCase):
                 with patch.object(surface.subprocess,"check_output",side_effect=hash_object):
                     with self.assertRaisesRegex(ValueError,"R23_INHERITED_SOURCE_DRIFT"):
                         surface.capture_surface(HEAD)
-        if actual in (surface.C_R23_A193_PINS,surface.C_R23_C6B7_PINS,surface.C_R23_0972_PINS,surface.C_R23_7F58_PINS,surface.M2_H359_PINS,surface.M2_H381_PINS,surface.M2_H395_PINS):
+        if actual in (surface.C_R23_A193_PINS,surface.C_R23_C6B7_PINS,surface.C_R23_0972_PINS,surface.C_R23_7F58_PINS,surface.M2_H359_PINS,surface.M2_H381_PINS,surface.M2_H395_PINS,surface.M2_H401_PINS,surface.M2_H408_PINS):
             doc,witness,report=surface.capture_surface(HEAD)
             self.assertEqual(witness["source_pins"],actual)
             for row in doc["payload"]["rows"]:

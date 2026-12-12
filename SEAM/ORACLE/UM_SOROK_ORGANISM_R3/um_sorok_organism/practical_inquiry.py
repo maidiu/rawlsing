@@ -115,7 +115,7 @@ def _stock_result_publication(world,spec):
         raise ValueError('POSTED_STOCK_RESULT_INVALID_TERMS')
     contracts,seen=institutional_supply_contracts(world)
     c=contracts.get(cid);row=seen.get((cid,t))
-    if c is None or c['policy'] not in _NONCASH_SUPPLY_FIELDS or row is None or loc not in (c['supplier_site'],c['buyer_site']):
+    if c is None or c['commodity']!='stock' or c['policy'] not in _NONCASH_SUPPLY_FIELDS or row is None or loc not in (c['supplier_site'],c['buyer_site']):
         raise ValueError('POSTED_STOCK_RESULT_NO_ACTUAL_LOCAL_SETTLEMENT')
     direction='incoming' if loc==c['buyer_site'] else 'outgoing'
     withheld=bool(row.get('circulation_interruption_refs') or row.get('lifecycle_transition_refs'))

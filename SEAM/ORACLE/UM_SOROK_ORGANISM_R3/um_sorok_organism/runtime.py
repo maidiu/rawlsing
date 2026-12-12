@@ -524,6 +524,18 @@ class ConstitutiveRuntime:
                 'no_delivery_title_or_wage_inferred':True,'grade':GRADE})
         return {**result,'receipt':committed['id'],'grade':GRADE}
 
+    def post_sourcefree_food_production(self,spec):
+        """Current-cut independent food conversion, no production or price write."""
+        from .material_provisioning import post_sourcefree_food_production
+        v,world=self.ledger.world(self.world_id)
+        result=post_sourcefree_food_production(world,spec)
+        if result['status']=='ALREADY_POSTED':return result
+        committed=self.ledger.commit(self.world_id,v,world,{}, {},
+            'SOURCEFREE_PROSPECTIVE_FOOD_PRODUCTION',None,{
+                **result,'world_only_not_actor_experience':True,
+                'no_inventory_or_actor_action_inferred':True,'grade':GRADE})
+        return {**result,'receipt':committed['id'],'grade':GRADE}
+
     def post_sourcefree_stock_interruption(self,spec):
         """World-only current-cut interruption of future circulation."""
         from .material_provisioning import post_sourcefree_stock_interruption
