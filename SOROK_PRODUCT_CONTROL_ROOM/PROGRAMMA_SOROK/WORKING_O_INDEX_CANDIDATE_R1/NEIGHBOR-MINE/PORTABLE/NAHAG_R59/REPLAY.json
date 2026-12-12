@@ -1,0 +1,25 @@
+{
+  "kind": "NAHAG_R59_EXACT_REPLAY",
+  "source_plan_blob": "8dd5a7a8a051a41db3e3d4148eee84e411c118b7",
+  "plan_sha256": "a72ace54f715443635c6cc1d41da049981fa977b4cfc28e11ac60d6cd32dc4dd",
+  "base": {
+    "manifest": "60dcc0490cdd8e76263319ef814d508e4d4283124c120c22a691cf875f96c501",
+    "db": "3c6e3f233d52f2e15b2028dd3ca5ed7b6a3d4493d14e97facbe027bf8071e22d",
+    "archive_sha256": "5c8f4cf66defde04f8852713a773705988dc1d314af482ec64337d26a1422c74"
+  },
+  "output": {
+    "archive_sha256": "cb9fccd0e086ad71c124f3c0bf51a024b96859facbccd04792036d87d40b1781",
+    "archive_bytes": 207248816,
+    "manifest_sha256": "c36196d5c682a58ff514c9455ce1c72188a0fc460083887f93cc2f713105ddc8",
+    "db_sha256": "ec12126a17fc194fc2cef8553b108fef1bac2c00fae8bcb4d4fef2a851b11bc6",
+    "receipt_sha256": "119f07f6f2e35cbf9936a266b1ad6111aab324cdaa90fc61840818e61d2fba88",
+    "payloads": 1387,
+    "apply_sha256": "aadb2bc9aab8ff0c144d7ce1e39e589a6ecb086595236be749389b3a5b874086"
+  },
+  "runtime": {
+    "python": "3.13.5",
+    "sqlite": "3.46.1",
+    "zlib": "1.3.1"
+  },
+  "scope": "R59 candidate from RŪḤ R1, twelve transformations, 28 navigation including four RŪḤ current memberships; historical pins and hypotheses unchanged. No selected or grade change."
+}
