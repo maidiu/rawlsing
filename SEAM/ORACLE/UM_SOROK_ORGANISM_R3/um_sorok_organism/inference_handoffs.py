@@ -555,7 +555,9 @@ def lived_relational_instructions(task,packet,*,indexed=False):
     briefs=[]
     if future or packet.get(a):
         briefs.append(a+': LIVED_FORM_AFFECT augment {affect_name,personal_sense,course_orientation:APPROACH|WITHHOLD|NO_DIRECT_TENDENCY}. '
-            "A new valuation may arise through an actually received sign or a qualified private comparison of earlier affect, relation, or motif. "
+            "A new valuation may arise through an actually received sign, a qualified private comparison of earlier affect, relation, or motif, "
+            "or an issued EXERCISED_PREPROJECT_RECOVERY basis for actual own restorative movement. Preserve its entire recovery and relational history; "
+            "neither rest nor renewed care requires a new affect or certifies another person's motive. "
             "Not a recollection of original conscious motive, new skill or an obligation to revise its object.")
     if future or packet.get(b):
         rows=packet.get(b,[])
