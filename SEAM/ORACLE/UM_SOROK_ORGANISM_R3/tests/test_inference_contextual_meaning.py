@@ -50,6 +50,41 @@ class ContextualMeaning(unittest.TestCase):
             self.assertEqual(out[0]["form"]["enables"],[])
             self.assertEqual(indexed(q,rr),out)
 
+    def test_current_index_distinguishes_same_length_histories(self):
+        from um_sorok_organism.inference_handoffs import development_offer_contract
+        if not contextual_meaning_operations():
+            if os.getenv("IE_REQUIRE_CONTEXTUAL_MEANING")=="1":self.fail("missing native contextual owner")
+            self.skipTest("exact contextual owner required")
+        family="PUBLIC_DESTINATION_ARRIVAL";field=CONTEXTUAL_MEANING_OFFER_FIELDS[family]
+        form={"id":"f","content":"A particular newly lived significance.","cues":["move"],"access":"tacit"}
+        rule=rule_for(family,form)
+        p={"actor":{"id":"a"},"experience":{"actor":"a","ref":"e","status":"PERFORMED","participated":True,
+             "own_action":"MOVE","location":"hall","felt_enactment":{"attempted_operation":"MOVE"},
+             "perceived_cues":[{"id":"cue","kind":"move"}]},
+           "evidence_path":{"experience_ref":"e","event":"current","received_cue_refs":["cue"]}}
+        basis={"experience_ref":"e","cue_refs":["cue"],"prior_episode_refs":["first","shared"],
+               "source_form_refs":[],"retain_named_prior_episode_witnesses":True,"retain_current_receipt_witness":True}
+        p[field]=[{"formation_basis":basis},{"formation_basis":{**deepcopy(basis),"prior_episode_refs":["second","shared"]}}]
+        self.assertIn("CONTEXTUAL_MEANING_FORM",development_offer_contract(p)[field])
+        self.assertEqual(lower(p,rule),[])
+        def select(q,i):
+            return expand_development_decisions(q,{"task":"development","decisions":[
+                {"offer":field,"index":i,"construct":"CONTEXTUAL_MEANING_FORM","augment":rule["augment"]}]})["candidates"]
+        before=deepcopy(p)
+        for i in (0,1):
+            result=select(p,i)
+            self.assertEqual(len(result),1)
+            self.assertEqual(result[0]["formation_basis"],p[field][i]["formation_basis"])
+            self.assertEqual(result[0]["form"]["enables"],[])
+        self.assertEqual(p,before)
+        bad=deepcopy(p);bad[field].append(deepcopy(bad[field][0]))
+        with self.assertRaisesRegex(ValueError,"DEVELOPMENT_AMBIGUOUS_OFFER"):select(bad,0)
+        bad=deepcopy(p);bad[field].append({"formation_basis":deepcopy(basis),"different_label":"not a new source"})
+        with self.assertRaisesRegex(ValueError,"DEVELOPMENT_INDEXED_OFFER_UNMET"):select(bad,0)
+        bad=deepcopy(p);bad["experience"]["actor"]="foreign"
+        with self.assertRaisesRegex(ValueError,"DEVELOPMENT_INDEXED_OFFER_UNMET"):select(bad,0)
+        with self.assertRaisesRegex(ValueError,"DEVELOPMENT_INDEXED_OFFER"):select(p,2)
+
     def test_actual_public_arrival_and_purchase_reorganization(self):
         try:
             from test_ha_public_destination import PublicDestinationNative

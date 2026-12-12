@@ -392,7 +392,7 @@ def contextual_meaning_check(v,m):
             and ("strength" not in f or type(f["strength"]) in (int,float)
                  and isfinite(f["strength"]) and 0<=f["strength"]<=1),"GEN_CONTEXTUAL_MEANING_FORM")
 
-def contextual_meaning_candidate(packet,v,m):
+def contextual_meaning_candidate(packet,v,m,*,selected_offer=None):
     """Exact source offer -> optional local no-means form, not admission.
 
     The existing owner qualifies its current and prior world-backed sources.
@@ -422,10 +422,20 @@ def contextual_meaning_candidate(packet,v,m):
             for row in rows:
                 if type(row) is not dict or type(row.get("formation_basis")) is not dict:return None
                 issued.append({"source_family":name,"formation_basis":row["formation_basis"]})
+    selected_basis=None
+    if selected_offer is not None:
+        # Only the current indexed response adapter supplies this argument.
+        # It cannot narrow the original issuer roster or hide duplicates.
+        original=packet.get(CONTEXTUAL_MEANING_OFFER_FIELDS[family],[])
+        if (type(selected_offer) is not dict or type(original) is not list
+                or sum(q==selected_offer for q in original)!=1
+                or type(selected_offer.get("formation_basis")) is not dict):return None
+        selected_basis=selected_offer["formation_basis"]
     matches=[]
     for row in issued:
         if row["source_family"]!=family:continue
         b=row["formation_basis"]
+        if selected_basis is not None and b!=selected_basis:continue
         if any(type(b.get(k)) is not list or not all(text(x,512) for x in b[k])
                or len(set(b[k]))!=len(b[k]) for k in ("cue_refs","prior_episode_refs","source_form_refs")):
             continue

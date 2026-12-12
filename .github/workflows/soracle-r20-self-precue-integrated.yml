@@ -731,7 +731,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ff5395c6350b859ea3189a5ea8d84851de4168c3
+          ref: 19308f048dcea43e7a9ff0a71c74b447b553babc
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
@@ -743,9 +743,9 @@ jobs:
           IE_REQUIRE_PROCUREMENT: '1'
           IE_REQUIRE_CONTEXTUAL_MEANING: '1'
         run: |
-          test "$(git rev-parse HEAD)" = "ff5395c6350b859ea3189a5ea8d84851de4168c3"
-          test "$(git hash-object modern_generation_port_r28.py)" = "9e54e4f2d42e7fd28906cfa26228ef18a6501a58"
-          test "$(git hash-object um_sorok_organism/inference_handoffs.py)" = "eaadfb49692108eb181697ef8b594006705975dc"
+          test "$(git rev-parse HEAD)" = "19308f048dcea43e7a9ff0a71c74b447b553babc"
+          test "$(git hash-object modern_generation_port_r28.py)" = "a1fee24bb5dcc9625194d8eeae1cc480e863a432"
+          test "$(git hash-object um_sorok_organism/inference_handoffs.py)" = "d8b03948f562806be236f6cbc96822fbb2196a68"
           export PYTHONPATH="$PWD:$PWD/tests:$GITHUB_WORKSPACE/SEAM/NEIGHBORMULCH:$GITHUB_WORKSPACE/SEAM/NEIGHBORMULCH/tests:$GITHUB_WORKSPACE/WORKER_RETURNS/SOROK-P6-ONE-LIVING-HOUSE-R1"
           status=0
           for suite in test_inference_public_destination.py test_inference_procurement_inquiry.py test_inference_contextual_meaning.py test_h356_stock_input_meaning.py test_inference_issued_projection_economy.py test_inference_material_trial_index_economy.py; do

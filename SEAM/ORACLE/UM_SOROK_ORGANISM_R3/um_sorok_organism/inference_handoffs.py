@@ -2222,7 +2222,8 @@ def development_offer_contract(packet):
     """Derive the available decision vocabulary from the *existing* compiler.
     This is only a wire schema, not proof that an offer will be admitted.
     """
-    from modern_generation_port_r28 import TYPED_FORMATION_OFFERS
+    from modern_generation_port_r28 import (TYPED_FORMATION_OFFERS,
+        CONTEXTUAL_MEANING_OFFER_FIELDS,contextual_meaning_operations)
     result={}
     for kind,fields in TYPED_FORMATION_OFFERS.items():
         # Requires a preceding same-dispatch affect nomination. Keep its
@@ -2235,6 +2236,11 @@ def development_offer_contract(packet):
         if (type(packet.get(field)) is list and packet[field] and
                 all(type(q) is dict and type(q.get("kind")) is str for q in packet[field])):
             result.setdefault(field,[]).append("EXACT")
+    for family,field in CONTEXTUAL_MEANING_OFFER_FIELDS.items():
+        rows=packet.get(field)
+        if (family in contextual_meaning_operations() and type(rows) is list and rows
+                and all(type(q) is dict and type(q.get("formation_basis")) is dict for q in rows)):
+            result.setdefault(field,[]).append("CONTEXTUAL_MEANING_FORM")
     return result
 
 def development_decision_instructions(packet):
@@ -2248,6 +2254,9 @@ def development_decision_instructions(packet):
         "Do not copy its source IDs into augment; use EXACT with empty augment only for a complete offered candidate. "
         "Do not use an index for cross-actor evidence, imagined outcomes, a different packet, or a future offer. "
         "Ambiguous identical offers are refused; an unavailable or inadmissible nomination is not an automatic fallback. "
+        "For CONTEXTUAL_MEANING_FORM, augment is {form:{id,content,cues,access,strength?},locations?}; "
+        "the exact selected source basis is preserved, with no new means. Default scope is the current lived site; "
+        "explicit sites must be qualified by the selected historical witnesses. "
         "For unlisted constructions, including new forms and source-bound affect memory, use the full candidate form. "
         "Preserve ordering when one new organization depends on another. "
         "Consider the same actual activity's contradictory meanings and the different senses it may acquire across settings. "
@@ -2298,11 +2307,21 @@ def expand_development_decisions(packet,response):
         if type(row) is not dict or sum(q==row for q in packet[field])!=1:
             raise ValueError("DEVELOPMENT_AMBIGUOUS_OFFER")
         if kind=="EXACT" and augment:raise ValueError("DEVELOPMENT_EXACT_AUGMENT")
+        if kind=="CONTEXTUAL_MEANING_FORM":
+            from modern_generation_port_r28 import (CONTEXTUAL_MEANING_OFFER_FIELDS,
+                contextual_meaning_check,contextual_meaning_candidate)
+            family=next(k for k,v in CONTEXTUAL_MEANING_OFFER_FIELDS.items() if v==field)
+            match={"source_family":family}
+            contextual_meaning_check(augment,match)
+            candidate=contextual_meaning_candidate(packet,augment,match,selected_offer=row)
+            if candidate is None:raise ValueError("DEVELOPMENT_INDEXED_OFFER_UNMET")
+            candidates.append(candidate);continue
         rule={"offer":field,"match":row,"augment":augment}
         if kind!="EXACT":rule["construct"]=kind
         policy={"formation":{"base":"NONE","rules":[rule]}}
         policy_check(policy)
-        compiled=ConditionalPolicy({actor:policy}).propose("development",packet)["candidates"]
+        indexed_packet=({**packet,field:[row]} if kind=="COURSE_AFFECT_REVISION" else packet)
+        compiled=ConditionalPolicy({actor:policy}).propose("development",indexed_packet)["candidates"]
         if len(compiled)!=1:raise ValueError("DEVELOPMENT_INDEXED_OFFER_UNMET")
         candidates.append(compiled[0])
     from .types import copy
