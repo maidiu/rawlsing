@@ -243,6 +243,10 @@ M2_H359_PINS={**C_R23_HA39_PINS,
 M2_H381_PINS={**M2_H359_PINS,
     R3+"/um_sorok_organism/runtime.py":"55686e958dd0604ad3fbb2ff7a05c30c0b6b5a1b"}
 
+# Exact H395 actual stock public-result and contextual formation runtime.
+M2_H395_PINS={**M2_H381_PINS,
+    R3+"/um_sorok_organism/runtime.py":"1b4423455bfa369017055edd8523b01e7b19319e"}
+
 # Each immutable source tuple is declared in exactly one expression ABI.
 # A new typed profile no longer needs a second independently updated list.
 LEGACY_EXPRESSION_PROFILES=(
@@ -305,6 +309,7 @@ TYPED_RETROSPECTIVE_PROFILES=(
     C_R23_HA39_PINS,
     M2_H359_PINS,
     M2_H381_PINS,
+    M2_H395_PINS,
 )
 SOURCE_PROFILES=LEGACY_EXPRESSION_PROFILES+TYPED_RETROSPECTIVE_PROFILES
 ARMS={"acquired":{},"unheard":{"visitor_hears":False},
