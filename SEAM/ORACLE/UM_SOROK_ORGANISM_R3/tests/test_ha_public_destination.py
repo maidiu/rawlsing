@@ -109,7 +109,7 @@ class PublicDestinationNative(unittest.TestCase):
             if mode=='unreceived':
                 w['sites']['hall']['ordinary_environment']={'source_ref':'dark hall','origin_clock':0,
                     'phases':[{'ticks':20,'light':'dark','sound_path':'audible'},
-                              {'ticks':20,'light':'dark','sound_path':'audible'}]}
+                              {'ticks':20,'light':'lit','sound_path':'audible'}]}
             w['public_notices']=[{'id':NOTICE,'location':'home','public':True,'effective_from':0,
                 'public_terms':['destination:hall'],'public_text':'The hall is a named destination.'},
                 {'id':NEXT_NOTICE,'location':'hall','public':True,'effective_from':0,

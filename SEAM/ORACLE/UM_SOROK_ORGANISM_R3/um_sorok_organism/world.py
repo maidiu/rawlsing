@@ -1829,11 +1829,15 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
         if acoustic is not None:
             event_summary['material_sound_cue_ref']=acoustic['id'];public_event['material_sound_cue_ref']=acoustic['id']
     # The public departure sign remains the primary MOVE occurrence.
-    # A successful crossing also presents a bounded, actor-private visual
-    # arrival sign at the actual destination. Sensory access is still
-    # independently filtered; no place recognition or route knowledge.
+    # A successful actor-elected public destination course presents a bounded
+    # private visual arrival sign. Conserve inherited MOVE semantics outside
+    # this exact scope, including externally injected movement.
     arrival_sign=None
+    arrival_selection=attempt.practical_selection.get('selected_public_destination_analytic_only')
     if (attempt.action=='MOVE' and status=='PERFORMED' and output=='MOVED'
+            and attempt.intention=='ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE'
+            and isinstance(arrival_selection,dict) and arrival_selection.get('actor')==aid
+            and arrival_selection.get('world_request')=={'operation':'MOVE','addressed_party_ref':None,'material_object_ref':attempt.object_ref}
             and world['positions'].get(aid)==attempt.object_ref and loc!=attempt.object_ref):
         arrival_sign=add_cue(world,'performed_move',['move','arrival'],
             location=attempt.object_ref,modality='visual',private_to=aid,

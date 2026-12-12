@@ -1639,6 +1639,7 @@ def _local_historical_form_standing(owner, form):
     formation=form.get('historical_formation') or {}
     if not reconstitutive_formation_standing(owner,form):return False
     if not explicit_current_formation_standing(owner,formation):return False
+    if not contextual_meaning_standing(owner,form,formation):return False
     if not exercised_material_concern_standing(owner,formation):return False
     if not particular_repair_standing(owner,formation):return False
     if not aggregate_practice_formation_standing(owner,formation):return False
@@ -1690,7 +1691,69 @@ def _local_historical_form_standing(owner, form):
     return True
 
 
-def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_aggregate_practice_sources=(),issued_exercised_coregulation_sources=(),issued_vocal_livelihood_sources=(),issued_vocal_reproduction_sources=(),issued_material_cultural_reconstitutions=(),issued_statement_method_uses=()):
+CONTEXTUAL_MEANING_OPERATIONS={
+    'HOUSEHOLD_PURCHASE_REORGANIZATION':'BUY_HOUSEHOLD_FOOD',
+    'PROCUREMENT_FORMED_INQUIRY':'INSPECT',
+    'PUBLIC_DESTINATION_ARRIVAL':'MOVE',
+}
+
+
+def issued_contextual_meaning(actor,experience,event_ref,candidate,form,issued):
+    """Bounded exact no-means form: native source offers, not a general bypass.
+
+    The world-backed issuers have already qualified their historical sources.
+    The common formation owner still checks current and prior receipts,
+    actual terms, local scope and source-form ancestry. No new authority.
+    """
+    if (candidate.get('kind')!='ADD_FORM' or set(candidate)!={'kind','form','formation_basis'}
+            or form.get('kind')!='MEDIATOR' or form.get('enables')!=[] or form.get('tendencies')
+            or not form.get('scope',{}).get('locations') or experience.get('location') not in form['scope']['locations']
+            or experience.get('actor')!=actor['id'] or experience.get('status')!='PERFORMED'
+            or experience.get('participated') is not True
+            or (experience.get('felt_enactment') or {}).get('attempted_operation')!=experience.get('own_action')):return None
+    b=candidate.get('formation_basis')
+    if (not isinstance(b,dict) or set(b)!={'experience_ref','cue_refs','prior_episode_refs','source_form_refs',
+            'retain_named_prior_episode_witnesses','retain_current_receipt_witness'}
+            or b.get('experience_ref')!=experience.get('ref') or not b.get('prior_episode_refs')
+            or not b.get('cue_refs') or b.get('retain_named_prior_episode_witnesses') is not True
+            or b.get('retain_current_receipt_witness') is not True):return None
+    hits=[row for row in issued if isinstance(row,dict)
+          and CONTEXTUAL_MEANING_OPERATIONS.get(row.get('source_family'))==experience.get('own_action')
+          and row.get('formation_basis')==b]
+    if len(hits)!=1:return None
+    return {'source_family':hits[0]['source_family'],'actor':actor['id'],'event':event_ref,
+            'operation':experience['own_action'],'formation_basis':copy(b),
+            'no_new_means_or_motive':True}
+
+
+def contextual_meaning_standing(owner,form,formation):
+    """Local meaning is recruited as a form, not a grant of means."""
+    row=formation.get('contextual_meaning_source')
+    if row is None:return True
+    if not isinstance(row,dict) or not isinstance(row.get('formation_basis'),dict):return False
+    b=row['formation_basis'];aid=_get(owner,'id',_get(owner,'actor'))
+    if (row.get('actor')!=aid or row.get('event')!=formation.get('event')
+            or CONTEXTUAL_MEANING_OPERATIONS.get(row.get('source_family'))!=row.get('operation')
+            or row.get('no_new_means_or_motive') is not True or form.get('kind')!='MEDIATOR'
+            or form.get('enables')!=[] or form.get('tendencies') or formation.get('qualified_operations')!=[]
+            or formation.get('activity_refs') or formation.get('new_undertaking_ref')
+            or formation.get('retained_prior_episode_dependency') is not True
+            or formation.get('retained_current_receipt_dependency') is not True
+            or b.get('retain_named_prior_episode_witnesses') is not True or b.get('retain_current_receipt_witness') is not True
+            or b.get('experience_ref')!=formation.get('experience_ref')
+            or b.get('cue_refs')!=[q['ref'] for q in formation.get('received_signs',[])]
+            or b.get('prior_episode_refs')!=[q['ref'] for q in formation.get('prior_episodes',[])]
+            or b.get('source_form_refs')!=formation.get('source_form_refs')):return False
+    eps=[e for e in _get(owner,'lived_genesis_episodes',[]) if e.get('event_ref')==row['event']
+         and e.get('experience_ref')==formation['experience_ref'] and e.get('actor')==aid]
+    if len(eps)!=1:return False
+    e=eps[0]
+    return (e.get('actor_felt_attempt')==row['operation'] and e.get('unfinished_own_activity') is False
+        and performed_episode({'id':aid,'evidence_paths':_get(owner,'evidence_paths',[]),
+                              'participation_history':_get(owner,'participation_history',[])},e))
+
+
+def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_aggregate_practice_sources=(),issued_exercised_coregulation_sources=(),issued_vocal_livelihood_sources=(),issued_vocal_reproduction_sources=(),issued_material_cultural_reconstitutions=(),issued_statement_method_uses=(),issued_contextual_meanings=()):
     """Return exact derived basis and explicitly proposed native source links."""
     basis = candidate.get('formation_basis')
     required={'experience_ref','cue_refs','prior_episode_refs','source_form_refs'}
@@ -1885,7 +1948,10 @@ def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_agg
                 'RECONSTITUTION_ACCESS')
         require(form.get('lifecycle','ACTIVE')=='ACTIVE','RECONSTITUTION_INACTIVE_GENESIS')
         retain_prior=bool(prior)
-    require((effects or directed) and effects <= operations, 'UNQUALIFIED_OPERATIVE_MEANS')
+    contextual_meaning=None
+    if not effects and not directed:
+        contextual_meaning=issued_contextual_meaning(actor,experience,event_ref,candidate,form,issued_contextual_meanings)
+    require((effects or directed or contextual_meaning) and effects <= operations, 'UNQUALIFIED_OPERATIVE_MEANS')
     cross_setting=any(u['location']!=experience['location'] for u in formation_uses)
     project_free_use=any(u.get('use_kind')=='EXPLICIT_PROJECT_FREE_FORM_EXERCISE' for u in formation_uses)
     if project_free_use:
@@ -2056,6 +2122,7 @@ def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_agg
         **({'vocal_livelihood_source_ref':vocal_livelihood['id'],'vocal_livelihood_basis':copy(vocal_livelihood),**({'vocal_livelihood_recruitment_mode':livelihood_mode} if livelihood_mode is not None else {})} if vocal_livelihood else {}),
         **({'vocal_reproduction_source_ref':vocal_reproduction['id'],'vocal_reproduction_basis':copy(vocal_reproduction)} if vocal_reproduction else {}),
         **({'material_cultural_reconstitution_ref':material_reconstitution['id'],'material_cultural_reconstitution_basis':copy(material_reconstitution)} if material_reconstitution else {}),
+        **({'contextual_meaning_source':copy(contextual_meaning)} if contextual_meaning else {}),
         'qualified_operations':sorted(effects),
         **({'symbolic_means_basis':copy(symbolic)} if symbolic is not None else {}),
         'grade':GRADE,'meaning_is_fallible_analytic_hypothesis':True}

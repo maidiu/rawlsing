@@ -85,7 +85,8 @@ class CrossSettingCulturalEnd(unittest.TestCase):
             world['public_notices'].append({'id':'direction','location':'home','public':True,
                 'effective_from':0,'public_terms':['destination:hall'],'public_text':'The hall is a named destination.'})
             if mode=='unreceived':world['sites']['hall']['ordinary_environment']={
-                'source_ref':'dark hall','origin_clock':0,'phases':[{'ticks':200,'light':'dark','sound_path':'audible'}]}
+                'source_ref':'dark hall','origin_clock':0,'phases':[{'ticks':200,'light':'dark','sound_path':'audible'},
+                    {'ticks':200,'light':'lit','sound_path':'audible'}]}
             r.ledger.initialize(world,[adult(x,x.upper()) for x in ('a','b','c')])
             r.background(4)
             self.assertEqual(r.step('a',requested_action='SING',
