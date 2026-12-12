@@ -249,7 +249,8 @@ class C83MaterialCulture(unittest.TestCase):
                    "opposed_currents":[],"psychodynamic_status":"QUALIFIED","not_issued_field":"original"}
                   for op,ch in (("SIGNAL","a"),("REST","b"),("WAIT","c"))]
             for row in base:
-                row["practical_alternatives"]=[{"option_id":row["action"]+str(i),"recruitment_pressures":_situated_pressures(row)} for i in range(3)]
+                row["practical_alternatives"]=[{"option_id":row["action"]+str(i),"recruitment_pressures":_situated_pressures(row),
+                    "world_request":{"material_object_ref":row["action"]+str(i)+("z"*scale)}} for i in range(3)]
             issued=[deepcopy(base[1]),deepcopy(base[0])]
             issued[0].pop("not_issued_field");issued[0]["eligible"]=True
             issued[1]["practical_alternatives"]=issued[1]["practical_alternatives"][1:]
@@ -282,9 +283,18 @@ class C83MaterialCulture(unittest.TestCase):
                 self.assertEqual(provider.propose("actor_attempt",packet),{"task":"actor_attempt","action":"REST"})
                 if reuse:
                     receipt=provider.usage_snapshot()["receipts"][-1]
-                    self.assertEqual(receipt["packet_variant"],"ISSUED_OPTION_PROJECTION_EXACT")
-                    self.assertEqual(receipt["issued_option_reference_count"],2)
-                    self.assertIn("same_call_issued_options",receipt["wire_attribution"]["user_packet_sections"])
+                    # Existing bank can be cheaper than the new encoding.
+                    # Compare with that actual baseline, not a forced winner.
+                    from unittest.mock import patch as mock_patch
+                    prior=ExplicitJSONLLMProvider(**opts(profile),transport=lambda w:reply(profile,{"task":"actor_attempt","action":"REST"}),
+                        compact_exact_packet=True,compact_structured_packet=True)
+                    with mock_patch("um_sorok_organism.inference_handoffs.compile_issued_option_projection",
+                                    side_effect=lambda p:(p,None,0)):
+                        prior.propose("actor_attempt",packet)
+                    self.assertLessEqual(receipt["request_bytes"],prior.usage_snapshot()["receipts"][-1]["request_bytes"])
+                    if receipt["packet_variant"]=="ISSUED_OPTION_PROJECTION_EXACT":
+                        self.assertEqual(receipt["issued_option_reference_count"],2)
+                        self.assertIn("same_call_issued_options",receipt["wire_attribution"]["user_packet_sections"])
                     oversized=fixture(3000)
                     self.assertGreater(len(canonical(oversized).encode()),128000)
                     diagnostic=provider.inspect_actor_wire("actor_attempt",oversized,diagnostic_max_source_bytes=512*1024)
@@ -312,10 +322,70 @@ class C83MaterialCulture(unittest.TestCase):
                             expand_actor_source_envelope(bad,diagnostic_max_source_bytes=512*1024)
                     with self.assertRaisesRegex(ValueError,"ACTOR_SOURCE_ENVELOPE_SOURCE_LIMIT"):
                         compile_actor_source_envelope(oversized,diagnostic_max_source_bytes=128000)
+                    from um_sorok_organism.live_psychological_llm import prepare_actor_source_relay,verify_actor_source_relay
+                    from um_sorok_organism.types import digest
+                    lock={"actor":oversized["actor"]["id"],"expanded_source_sha256":digest(oversized),
+                          "native_request_sha256":"a"*64,"checkpoint_sha256":"b"*64,"owner_head":"c"*40}
+                    # The exact local relay can refuse if its complete carrier
+                    # is still oversized. Test positive with a smaller but
+                    # still over-legacy-bound source (exactly equal rows).
+                    relay_packet=deepcopy(oversized)
+                    relay_packet["options"]=deepcopy(relay_packet["situated"]["candidate_actions"][:2])
+                    relay_packet["practical_options"]=[q for o in relay_packet["options"] for q in o["practical_alternatives"]]
+                    lock["expanded_source_sha256"]=digest(relay_packet)
+                    relay=prepare_actor_source_relay(relay_packet,**lock)
+                    self.assertEqual(verify_actor_source_relay(relay["relay"],relay_sha256=relay["relay_sha256"],**lock),relay_packet)
+                    self.assertLessEqual(relay["complete_relay_carrier_bytes"],128000)
+                    self.assertEqual(relay["transport_attempts"],0)
+                    self.assertEqual(relay["model_context_qualification"],"UNMEASURED")
+                    with self.assertRaisesRegex(ValueError,"ACTOR_RELAY_BINDING"):
+                        verify_actor_source_relay(relay["relay"],relay_sha256=relay["relay_sha256"],**{**lock,"checkpoint_sha256":"d"*64})
                     print("IE_EXACT_SOURCE_ABI_CANDIDATE",profile.family,candidate,flush=True)
+                    print("IE_LOCAL_RELAY_RESOURCE",relay["expanded_source_bytes"],relay["complete_relay_carrier_bytes"],flush=True)
                     with self.assertRaisesRegex(ValueError,"REMOTE_MODEL_SOURCE_PACKET_TOO_LARGE"):
                         provider.propose("actor_attempt",oversized)
                     self.assertEqual(provider.usage_snapshot()["receipts"][-1]["attempts"],0)
             self.assertLess(compact[0],full[0])
             print("IE_ISSUED_OPTION_WIRE",original_profile.family,full[0],compact[0],flush=True)
         print("IE_NATIVE_ISSUED_OPTION_PROJECTION",len(captured),sizes,flush=True)
+
+    def test_exact_model_context_and_expenditure_preflight(self):
+        from um_sorok_organism.inference_lab import assess_compiled_context,BudgetStop,BudgetedLiveProvider,LiveBudget
+        from um_sorok_organism.types import digest,canonical
+        from test_inference_handoffs_r1 import SONNET,opts
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        from unittest.mock import patch
+        packet={"actor":{"id":"sourcefree"},"options":[{"action":"WAIT"}]}
+        with TemporaryDirectory() as d:
+            budget=LiveBudget(journal=Path(d)/"budget",max_calls=1,max_wire_bytes=1000000,
+                input_token_ceiling=100,completion_token_limit=20,input_nanos_per_token=1,
+                output_nanos_per_token=1,max_budget_nanos=120,sourcefree_live_authorized=True)
+            options=opts(SONNET);options.pop("completion_token_limit")
+            def evidence(w):
+                return {"model":SONNET.model,"endpoint_sha256":digest(SONNET.endpoint),"request_sha256":digest(w),
+                    "input_tokens":91,"grade":"EXACT_MODEL_INPUT_TOKENS","count_source":"sourcefree-mock-counter"}
+            provider=BudgetedLiveProvider(**options,budget=budget,context_policy={"context_tokens":110,
+                "per_request_wire_limit":1000000,"count_source":"sourcefree-mock-counter"},context_evidence=evidence)
+            # Final compiled request's counted input plus full completion
+            # reservation cannot fit. No reservation or physical transport.
+            with patch.object(provider,"_request",side_effect=AssertionError("unexpected transport")):
+                with self.assertRaisesRegex(BudgetStop,"LAB_CONTEXT_WINDOW"):provider.propose("actor_attempt",packet)
+            self.assertEqual(budget.calls,0)
+            self.assertEqual(provider.usage_snapshot()["receipts"][-1]["attempts"],0)
+            self.assertEqual(provider.usage_snapshot()["receipts"][-1]["context_disposition"],"REFUSED")
+            wire=provider._compile_actor_wire("actor_attempt",packet,None)
+            kwargs={"model":SONNET.model,"endpoint":SONNET.endpoint,"context_tokens":110,
+                    "input_ceiling":100,"output_limit":20,"per_request_wire_limit":1000000,
+                    "completion_limit_field":"max_tokens"}
+            e={**evidence(wire),"input_tokens":90}
+            receipt=assess_compiled_context(wire,**kwargs,evidence=e)
+            self.assertEqual(receipt["context_remaining_after_reservation"],0)
+            for field,value in (("request_sha256","stale"),("endpoint_sha256","foreign"),("input_tokens",True)):
+                with self.assertRaisesRegex(BudgetStop,"LAB_CONTEXT_COUNT_UNQUALIFIED"):
+                    assess_compiled_context(wire,**kwargs,evidence={**e,field:value})
+            with self.assertRaisesRegex(BudgetStop,"LAB_CONTEXT_WIRE_LIMIT"):
+                assess_compiled_context(wire,**{**kwargs,"per_request_wire_limit":1},evidence=e)
+            with self.assertRaisesRegex(BudgetStop,"LAB_CONTEXT_INPUT_CEILING"):
+                assess_compiled_context(wire,**{**kwargs,"input_ceiling":89},evidence=e)
+            self.assertEqual(budget.calls,0)

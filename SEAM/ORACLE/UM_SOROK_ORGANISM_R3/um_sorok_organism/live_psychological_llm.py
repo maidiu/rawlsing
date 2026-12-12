@@ -381,6 +381,81 @@ def expand_actor_source_envelope(envelope,*,diagnostic_max_source_bytes):
     return restored
 
 
+# Source representation, local expansion, actual model request and expenditure
+# have different resource measures. These are finite engineering bounds for
+# the exact local relay ABI, not model token-window estimates or spend grants.
+ACTOR_SOURCE_RELAY_CARRIER_LIMIT=128000
+ACTOR_SOURCE_RELAY_EXPANDED_LIMIT=512*1024
+
+
+def prepare_actor_source_relay(packet,*,actor,expanded_source_sha256,native_request_sha256,
+                               checkpoint_sha256,owner_head):
+    """Prepare an exact LOCAL Browser relay candidate; never send or settle.
+
+    The owner must verify the original source lock and checkpoint externally.
+    Its existing raw packet remains the only native admission/replay input.
+    No credential, paid call, external disclosure or provider guard change.
+    """
+    from .types import digest
+    from .inference_handoffs import _ISSUED_OPTION_PROJECTION_RULES
+    if (type(actor) is not str or not actor or type(packet) is not dict
+            or type(packet.get("actor")) is not dict or packet["actor"].get("id")!=actor
+            or any(type(x) is not str or len(x)!=64 or any(c not in "0123456789abcdef" for c in x)
+                   for x in (expanded_source_sha256,native_request_sha256,checkpoint_sha256))
+            or type(owner_head) is not str or len(owner_head)!=40 or any(c not in "0123456789abcdef" for c in owner_head)):
+        raise ValueError("ACTOR_RELAY_SOURCE_LOCK_SHAPE")
+    if digest(packet)!=expanded_source_sha256:
+        raise ValueError("ACTOR_RELAY_SOURCE_LOCK_MISMATCH")
+    env=compile_actor_source_envelope(packet,diagnostic_max_source_bytes=ACTOR_SOURCE_RELAY_EXPANDED_LIMIT)
+    n=len(canonical(env).encode("utf-8"))
+    if n>ACTOR_SOURCE_RELAY_CARRIER_LIMIT:
+        raise ValueError("ACTOR_RELAY_CARRIER_LIMIT")
+    # The exact native request's own semantic instructions remain the
+    # authority; this supplement explains only the new representation.
+    rules=("The source field is an exact local encoding of the original actor_attempt packet. "
+           "Use the original actor_attempt semantic contract. The envelope is not a new actor or event. "
+           "Restore only its same-call source representation, never invent other access. "
+           +_ISSUED_OPTION_PROJECTION_RULES+_ALIAS_RULES+_STRUCTURED_RULES+_COMPARISON_STRUCTURED_RULES)
+    relay={"abi":"ACTOR_SOURCE_RELAY_LOCAL_V1","actor":actor,"owner_head":owner_head,
+           "native_request_sha256":native_request_sha256,"checkpoint_sha256":checkpoint_sha256,
+           "source_envelope":env,"representation_instructions":rules}
+    total=len(canonical(relay).encode("utf-8"))
+    if total>ACTOR_SOURCE_RELAY_CARRIER_LIMIT:raise ValueError("ACTOR_RELAY_COMPLETE_CARRIER_LIMIT")
+    if canonical(expand_actor_source_envelope(env,diagnostic_max_source_bytes=ACTOR_SOURCE_RELAY_EXPANDED_LIMIT))!=canonical(packet):
+        raise ValueError("ACTOR_RELAY_SOURCE_NOT_REVERSIBLE")
+    return {"grade":"LOCAL_EXACT_RELAY_CANDIDATE_NOT_DISPATCH_AUTHORIZATION",
+            "relay":relay,"relay_sha256":digest(relay),"expanded_source_sha256":expanded_source_sha256,
+            "expanded_source_bytes":len(canonical(packet).encode("utf-8")),"source_envelope_bytes":n,
+            "complete_relay_carrier_bytes":total,"expanded_limit_bytes":ACTOR_SOURCE_RELAY_EXPANDED_LIMIT,
+            "carrier_limit_bytes":ACTOR_SOURCE_RELAY_CARRIER_LIMIT,
+            "model_context_qualification":"UNMEASURED","expenditure_qualification":"NOT_AUTHORIZED",
+            "transport_attempts":0}
+
+
+def verify_actor_source_relay(relay,*,relay_sha256,actor,expanded_source_sha256,
+                              native_request_sha256,checkpoint_sha256,owner_head):
+    """Recover exact original native packet for owner replay, not dispatch."""
+    from .types import digest
+    if (type(relay) is not dict or set(relay)!={"abi","actor","owner_head","native_request_sha256",
+            "checkpoint_sha256","source_envelope","representation_instructions"}
+            or relay["abi"]!="ACTOR_SOURCE_RELAY_LOCAL_V1"
+            or relay["actor"]!=actor or relay["owner_head"]!=owner_head
+            or relay["native_request_sha256"]!=native_request_sha256
+            or relay["checkpoint_sha256"]!=checkpoint_sha256 or digest(relay)!=relay_sha256):
+        raise ValueError("ACTOR_RELAY_BINDING")
+    if len(canonical(relay).encode("utf-8"))>ACTOR_SOURCE_RELAY_CARRIER_LIMIT:
+        raise ValueError("ACTOR_RELAY_COMPLETE_CARRIER_LIMIT")
+    packet=expand_actor_source_envelope(relay["source_envelope"],
+                                          diagnostic_max_source_bytes=ACTOR_SOURCE_RELAY_EXPANDED_LIMIT)
+    if digest(packet)!=expanded_source_sha256 or packet["actor"]["id"]!=actor:
+        raise ValueError("ACTOR_RELAY_SOURCE_LOCK_MISMATCH")
+    # Canonical re-issue also binds the exact representation supplement.
+    issued=prepare_actor_source_relay(packet,actor=actor,expanded_source_sha256=expanded_source_sha256,
+        native_request_sha256=native_request_sha256,checkpoint_sha256=checkpoint_sha256,owner_head=owner_head)
+    if issued["relay_sha256"]!=relay_sha256:raise ValueError("ACTOR_RELAY_NOT_ISSUED")
+    return packet
+
+
 def _semantic_packet_profile(task,packet):
     """Bounded aggregate accounting, NOT a psychological demand estimator.
 
