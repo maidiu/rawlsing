@@ -1,0 +1,20 @@
+{
+  "kind": "EXACT_R54_CANDIDATE_REPLAY",
+  "predecessor": {
+    "archive_sha256": "cf4d6429ce346ea69dae5c66796147f684414b2ab4eef9d073580a8a4f3636e7",
+    "manifest_sha256": "12d41bdf0fa2d15e195d1099914081c206bf6dbb24c6642b0173dc06078ac2e5",
+    "db_sha256": "1b442a9e839b927d1652297edc725c10eb505b5a05b2d92973c7019658b50601"
+  },
+  "output": {
+    "archive_bytes": 206288177,
+    "archive_sha256": "1c4c04ffaea61eda218af44ada17661063cf7175f7119a6c5eb76806efda7dd5",
+    "manifest_sha256": "c24818bbb81ae0fc5d99ecd095075112b95c904e883b2099f8d5a9126c21b30a",
+    "db_sha256": "b8368aeded8567060698152c7c2f0bc9cf807f1ff632f76aeda5fc1928da0112",
+    "db_bytes": 162852864,
+    "payloads": 1374,
+    "receipt_sha256": "4475cc4c1dbe623f6ac1010a03c8f408c82289b142ecf19366c3292fe6eb45d4",
+    "apply_sha256": "f77c6ca7ef403fe2227d13930749dc5a4198c3a4d9e7d08e58111354c3d47b4a",
+    "apply_blob": "ec37e6623b6b7f9c89815ee4bcb038233197fe7d"
+  },
+  "scope": "R54 exact local two-seed execution. Detached B banks authenticated in authorized custody; no raw evidence export, no grade/selection promotion."
+}
