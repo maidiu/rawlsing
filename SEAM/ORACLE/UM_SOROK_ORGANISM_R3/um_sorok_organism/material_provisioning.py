@@ -2098,6 +2098,70 @@ def actual_shared_food_allotment(world,contract_ref,clock):
     except (KeyError,TypeError,ValueError,ArithmeticError,AttributeError):return None
 
 
+def present_shared_food_opening_after_allotment(world,actor,location):
+    """An independently provisioned setting can support first optional local eating.
+
+    The actual delivery qualifies the setting, not an actor's awareness of its
+    cause or the identity of present food lots. A current accessible shared
+    source and bodily possibility remain necessary. No new right or meal.
+    """
+    from .organism import eligible
+    from .material_conjunction import evaluate_material_conjunction
+    from .material_objects import ordinary_actor_visual_access
+    aid=actor['id']
+    if (actor.get('role')!='adult' or location!='home' or actor.get('location')!=location
+            or world['positions'].get(aid)!=location or not eligible(actor['body'],'EAT')[0]
+            or not ordinary_actor_visual_access(world,actor,location)
+            or 'SHARED_SITE_FOOD' not in current_feeding_sources(world,aid,location,self_meal=True)):
+        return False
+    gate=evaluate_material_conjunction(world,aid,location,'EAT')
+    if gate['decision'] in ('BLOCKED','UNRESOLVED'):return False
+    contracts,seen=institutional_supply_contracts(world)
+    return any(contracts[cid]['policy']==SUPPLY_SHARED_FOOD_ALLOTMENT_POLICY
+               and contracts[cid]['buyer_site']==location and row['delivered_units']>0
+               for (cid,t),row in seen.items() if t<=world['clock'])
+
+
+def feasible_shared_meal_after_allotment(world,actors,location,actor_ref,attempt_clock,contract_ref,delivery_clock,max_age):
+    """Conjoin an actual unfinished meal, actual later food delivery and present feasibility.
+
+    The public prior act does not distinguish bodily, institutional or material
+    causes. No causal attribution to the delivery, appetite, assent, selected
+    course or particular food lot follows. The ordinary meal owner still acts.
+    """
+    from .organism import eligible
+    from .material_conjunction import evaluate_material_conjunction
+    from .types import digest
+    if (any(type(x) is not int for x in (attempt_clock,delivery_clock,max_age))
+            or not 1<=max_age<=3650):raise ValueError('FOOD_REOPENING_INVALID_CHRONOLOGY')
+    now=world['clock']
+    if not 1<=attempt_clock<delivery_clock<=now or now-attempt_clock>max_age:return None
+    a=actors.get(actor_ref)
+    if (location!='home' or a is None or a.get('id')!=actor_ref or a.get('location')!=location
+            or not eligible(a['body'],'EAT')[0]):return None
+    events=[e for e in world.get('public_history',[]) if e.get('actor')==actor_ref
+            and e.get('clock')==attempt_clock and e.get('action')=='EAT'
+            and e.get('status')=='BLOCKED' and e.get('outcome')=='ATTEMPT_NOT_COMPLETED']
+    if len(events)!=1:return None
+    e,=events
+    signs=[q for q in world.get('cues',[]) if q.get('id')==e.get('primary_occurrence_cue_ref')
+            and q.get('clock')==attempt_clock and q.get('location')==location
+            and q.get('source_actor')==actor_ref and q.get('kind')=='performed_eat'
+            and q.get('description')=='ATTEMPT_NOT_COMPLETED']
+    if len(signs)!=1:return None
+    grant=actual_shared_food_allotment(world,contract_ref,delivery_clock)
+    if grant is None or grant['recipient_site']!=location or grant['food_units_delivered']<=0:return None
+    if 'SHARED_SITE_FOOD' not in current_feeding_sources(world,actor_ref,location,self_meal=True):return None
+    gate=evaluate_material_conjunction(world,actor_ref,location,'EAT')
+    if gate['decision'] in ('BLOCKED','UNRESOLVED'):return None
+    basis={'actor':actor_ref,'site':location,'clock':now,'earlier_unfinished_meal_clock':attempt_clock,
+           'earlier_public_event_digest':digest(e),'earlier_sign_ref':signs[0]['id'],'earlier_sign_digest':digest(signs[0]),
+           'actual_food_allotment':grant,'present_food_source':'SHARED_SITE_FOOD',
+           'structural_gate_decision':gate['decision'],'structural_gate_readset':copy(gate['readset']),
+           'not_prior_cause_specific_delivery_units_or_actor_motive_or_future_performance':True,'grade':GRADE}
+    return {**basis,'id':stable_id('feasible_shared_meal_after_allotment',basis)}
+
+
 def actual_controllerless_pool_transfer(world,contract_ref,clock):
     """Exact noncash inter-pool delivery and bounded source-output dependence.
 
