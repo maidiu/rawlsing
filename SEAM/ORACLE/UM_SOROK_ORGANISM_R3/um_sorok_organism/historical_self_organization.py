@@ -1018,12 +1018,98 @@ def _related_self_reentry_basis(actor,row,prior,event_ref,experience_ref,*,previ
             'not_automatic_reactivation_or_granted_work_permission':True}
 
 
+def _cross_context_self_revision_basis(actor,row,context,previous=None):
+    """A later own local course with a changed historical pressure state.
+
+    The earlier self stays its own acquired object. The current practice
+    does not mechanically revise that self, and co-recruitment is not a
+    proof of use. Preserve historical state at each actual cutoff.
+    """
+    if not _cross_context_self_standing(actor,row):return None
+    if previous is None:
+        prior=row['cross_context_self_basis']['receiving_context']
+        predecessor=None
+    else:
+        pb=previous.get('cross_context_self_revision_basis')
+        if type(pb) is not dict:return None
+        prior=pb['current_context'];predecessor=digest(previous)
+    if (context['clock']<=prior['clock'] or context['event_ref']==prior['event_ref']
+            or context['location']!=row['location'] or context['operation']!=row['operation']):return None
+    p=prior['particular_pressure'];c=context['particular_pressure']
+    if (p['orientation_ref']==c['orientation_ref']
+            and p['polarities']==c['polarities']):return None
+    return {'actor':actor['id'],'self_ref':row['id'],
+        'self_constitution_digest':_constituted_record_digest(row),
+        'prior_context_digest':digest(prior),'previous_revision_digest':predecessor,
+        'current_context':copy(context),'not_causal_self_knowledge_or_automatic_change':True}
+
+
+def _cross_context_revision_changes(row,prefix,mode):
+    before={**row,'revisions':prefix}
+    after={**row,'revisions':prefix+[{'mode':mode}]}
+    return _polarities(before)!=_polarities(after)
+
+
+def _qualified_cross_context_self_revisions(actor,row):
+    """Typed revisions are chronological source-dependent, generic ones independent."""
+    valid=[];typed=[];open_chain=True
+    for rev in row.get('revisions',[]):
+        b=rev.get('cross_context_self_revision_basis')
+        if 'cross_context_self_revision_basis' not in rev:
+            valid.append(rev);open_chain=False;continue
+        if not open_chain or type(b) is not dict:
+            open_chain=False;continue
+        context=b.get('current_context')
+        if type(context) is not dict:
+            open_chain=False;continue
+        path=_one_row([p for p in actor.get('evidence_paths',[])
+            if p.get('event')==rev.get('event') and p.get('experience_ref')==rev.get('experience_ref')])
+        mode=rev.get('mode')
+        source=rev.get('source') or {}
+        if (not path or context not in _qualified_pressure_contexts(actor,path)
+                or type(mode) is not str or mode not in REVISIONS
+                or type(source) is not dict or source.get('kind')!='ACTOR_FELT_OPERATION'
+                or source.get('operation')!=row['operation']
+                or not _cross_context_revision_changes(row,typed,mode)
+                or _cross_context_self_revision_basis(actor,row,context,typed[-1] if typed else None)!=b):
+            open_chain=False;continue
+        typed.append(rev);valid.append(rev)
+    return valid
+
+
+def _possible_cross_context_self_revisions(actor,experience,event_ref):
+    if (experience.get('actor')!=actor['id'] or experience.get('participated') is not True
+            or experience.get('status')!='PERFORMED'
+            or (experience.get('own_practical_selection') or {}).get('status')!='ACTOR_POLICY_PRACTICAL_ATTEMPT'):return []
+    path=_one_row([p for p in actor.get('evidence_paths',[])
+        if p.get('event')==event_ref and p.get('experience_ref')==experience.get('ref')])
+    if not path:return []
+    contexts=_qualified_pressure_contexts(actor,path)
+    out=[]
+    for row in actor.get('self_model',{}).get('operative',[])[-128:]:
+        if 'cross_context_self_basis' not in row:continue
+        revs=row.get('revisions',[])
+        if any('cross_context_self_revision_basis' not in v for v in revs):continue
+        if _qualified_cross_context_self_revisions(actor,row)!=revs:continue
+        for context in contexts:
+            b=_cross_context_self_revision_basis(actor,row,context,revs[-1] if revs else None)
+            if not b:continue
+            for mode in ('INHIBIT','OPPOSE','REINSTATE'):
+                if not _cross_context_revision_changes(row,revs,mode):continue
+                out.append({'kind':'REVISE_OPERATIVE_SELF_ORGANIZATION',
+                    'self_organization_ref':row['id'],'revision_mode':mode,
+                    'cross_context_self_revision_basis':b})
+                if len(out)>=8:return out
+    return out
+
+
 def _qualified_self_revisions(actor,row):
     """Read one ordered history. A broken typed edge cannot be jumped.
 
     A generic independent revision keeps its incumbent standing but does
     not license a later typed recurrence. No raw record is edited or erased.
     """
+    if 'cross_context_self_basis' in row:return _qualified_cross_context_self_revisions(actor,row)
     valid=[];prefix=[];open_chain=True
     for rev in row.get('revisions',[]):
         if not isinstance(rev,dict):
@@ -1098,7 +1184,7 @@ def possible_related_self_reconstitutions(actor,experience,event_ref,relief_offe
                             'revision_mode':'REINSTATE','perceived_cue_ref':b['current_work_sign_ref'],
                             'related_self_reentry_basis':b})
             if len(out)>=8:return out
-    return out
+    return (out+_possible_cross_context_self_revisions(actor,experience,event_ref))[:8]
 
 
 def project_qualified_self_model(actor):
@@ -1133,6 +1219,12 @@ def revise_operative_self(actor, experience, event_ref, proposal, issued_related
         raise ValueError('SELF_ORGANIZATION_INVALID_REVISION')
     revision={'event': event_ref, 'experience_ref': experience['ref'],
               'mode': mode, 'source': source,'previous_claim_not_erased': True, 'grade': GRADE}
+    if 'cross_context_self_revision_basis' in proposal:
+        if (proposal not in issued_related_self
+                or set(proposal)!={'kind','self_organization_ref','revision_mode','cross_context_self_revision_basis'}
+                or proposal not in _possible_cross_context_self_revisions(actor,experience,event_ref)):
+            raise ValueError('CROSS_CONTEXT_SELF_REVISION_UNQUALIFIED')
+        revision['cross_context_self_revision_basis']=copy(proposal['cross_context_self_revision_basis'])
     if 'related_self_relief_basis' in proposal:
         b=proposal['related_self_relief_basis'];relief=b.get('current_typed_relief_basis',{}) if isinstance(b,dict) else {}
         prior=row.get('revisions',[])

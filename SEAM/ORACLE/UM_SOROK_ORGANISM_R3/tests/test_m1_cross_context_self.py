@@ -13,7 +13,7 @@ from um_sorok_organism.development import InvalidDevelopment
 
 class SituatedCrossContextSelf(unittest.TestCase):
     def arm(self,db,mode):
-        state={'stage':'home_form','offers':[],'home_ref':None}
+        state={'stage':'home_form','offers':[],'home_ref':None,'work_ref':None,'revision_offers':[]}
         def policy(task,p):
             stage=state['stage']
             if task=='expression':return {'task':task,'surface':'Ordinary life.'}
@@ -26,6 +26,18 @@ class SituatedCrossContextSelf(unittest.TestCase):
             if stage=='revise_home':
                 return {'task':task,'candidates':[{'kind':'REVISE_HISTORICAL_ORIENTATION',
                     'orientation_ref':state['home_ref'],'revision_mode':'OPPOSE'}]}
+            if stage in ('oppose_work','reinstate_work'):
+                return {'task':task,'candidates':[{'kind':'REVISE_HISTORICAL_ORIENTATION',
+                    'orientation_ref':state['work_ref'],'revision_mode':'OPPOSE' if stage=='oppose_work' else 'REINSTATE'}]}
+            if stage in ('self_probe','self_decline','self_forge','self_inhibit','self_reinstate'):
+                rows=[q for q in p.get('historically_possible_related_self_reconstitutions',[])
+                      if 'cross_context_self_revision_basis' in q]
+                state['revision_offers']=deepcopy(rows)
+                if stage in ('self_forge','self_inhibit','self_reinstate'):
+                    wanted='REINSTATE' if stage=='self_reinstate' else 'INHIBIT'
+                    q=deepcopy(next(x for x in rows if x['revision_mode']==wanted))
+                    if stage=='self_forge':q['cross_context_self_revision_basis']['prior_context_digest']='invented'
+                    return {'task':task,'candidates':[q]}
             if stage=='receive':
                 rows=p.get('historically_possible_cross_context_self_organizations',[])
                 state['offers'].extend(deepcopy(rows))
@@ -55,7 +67,7 @@ class SituatedCrossContextSelf(unittest.TestCase):
             state['stage']='quiet'
             if mode!='same_context':step('MOVE',object_ref='workshop')
             state['stage']='work_form';step()
-            receiving=actor()['historical_orientations'][-1]['id']
+            receiving=actor()['historical_orientations'][-1]['id'];state['work_ref']=receiving
             state['stage']='receive'
             before=(rt.ledger.world(),rt.ledger.actors(),rt.verify()['events'])
             if mode=='forge':
@@ -106,6 +118,32 @@ class SituatedCrossContextSelf(unittest.TestCase):
                 state['stage']='revise_home';step()
                 self.assertEqual(project_qualified_self_model(actor()),actor()['self_model'])
                 self.assertEqual(len(actor()['historical_orientations'][0]['revisions']),1)
+                state['stage']='quiet';step('MOVE',object_ref='workshop')
+                state['stage']='self_probe';step();self.assertFalse(state['revision_offers'])
+                state['stage']='oppose_work';step()
+                state['stage']='self_probe';step('REST');self.assertFalse(state['revision_offers'])
+                state['stage']='self_decline';step()
+                self.assertTrue(state['revision_offers'])
+                self.assertFalse(actor()['self_model']['operative'][0]['revisions'])
+                state['stage']='self_forge';before=(rt.ledger.world(),rt.ledger.actors(),rt.verify()['events'])
+                with self.assertRaisesRegex(InvalidDevelopment,'CROSS_CONTEXT_SELF_REVISION_UNQUALIFIED'):rt.step('a')
+                self.assertEqual((rt.ledger.world(),rt.ledger.actors(),rt.verify()['events']),before)
+                state['stage']='self_inhibit';step()
+                self.assertEqual([x['mode'] for x in actor()['self_model']['operative'][0]['revisions']],['INHIBIT'])
+                self.assertFalse(any(x.get('ref') in refs for x in rt.situated('a')['currents']))
+                state['stage']='self_probe';step();self.assertFalse(state['revision_offers'])
+                state['stage']='reinstate_work';step()
+                state['stage']='self_reinstate';step()
+                aa=actor();rr=aa['self_model']['operative'][0]['revisions']
+                self.assertEqual([x['mode'] for x in rr],['INHIBIT','REINSTATE'])
+                self.assertEqual(project_qualified_self_model(aa),aa['self_model'])
+                for i,rev in enumerate(rr):
+                    cut=deepcopy(aa)
+                    cut['participation_history']=[x for x in cut['participation_history'] if x['event_ref']!=rev['event']]
+                    self.assertEqual(project_qualified_self_model(cut)['operative'][0]['revisions'],rr[:i])
+                    self.assertEqual(cut['self_model']['operative'][0]['revisions'],rr)
+                self.assertTrue(any(x.get('ref') in refs and x.get('polarity')=='WITHHOLD'
+                    for x in rt.situated('a')['currents']))
             self.assertTrue(rt.verify()['valid'])
         finally:rt.close()
 

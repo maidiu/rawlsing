@@ -292,6 +292,7 @@ def _admit_in_place(actor,experience,event_ref,candidates,*,issued_relation_revi
         op=c.get('kind')
         if op not in ALLOWED: raise InvalidDevelopment('UNKNOWN_PSYCHIC_OPERATION')
         if 'cross_context_self_basis' in c and op!='ACTOR_SELF_MODEL':raise InvalidDevelopment('CROSS_CONTEXT_SELF_REQUIRES_OPERATIVE_ADMISSION')
+        if 'cross_context_self_revision_basis' in c and op!='REVISE_OPERATIVE_SELF_ORGANIZATION':raise InvalidDevelopment('CROSS_CONTEXT_SELF_REVISION_UNQUALIFIED')
         if 'received_event_memory_ref' in c and op!='MEMORY':raise InvalidDevelopment('RECEIVED_EVENT_MEMORY_UNQUALIFIED')
         if 'ordinary_course_end_basis' in c and op!='NOTICE_POSSIBLE_END':raise InvalidDevelopment('ORDINARY_COURSE_END_REQUIRES_TYPED_ADMISSION')
         if 'material_play_end_basis' in c and op!='NOTICE_POSSIBLE_END':raise InvalidDevelopment('MATERIAL_PLAY_END_REQUIRES_TYPED_ADMISSION')
