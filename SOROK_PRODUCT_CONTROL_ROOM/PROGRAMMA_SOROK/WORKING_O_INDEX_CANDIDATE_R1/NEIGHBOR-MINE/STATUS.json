@@ -24780,6 +24780,24 @@
       "seed31": "identical manifest/db/receipt generated; command timed out before completed cold check"
     },
     "r59_run": 49034789190,
-    "scope": "R2t 17 payloads independently authenticated; no B rerun, no current R60 mutation. C5 source/consumer exact crosswalk not native slow attractor. Selected and grades unchanged. No raw B bank publication."
+    "scope": "R2t 17 payloads independently authenticated; no B rerun, no current R60 mutation. C5 source/consumer exact crosswalk not native slow attractor. Selected and grades unchanged. No raw B bank publication.",
+    "current_execution_plan": {
+      "blob": "5e664b28b8370b36469d1cd689443473fee5dab9",
+      "sha256": "724f17dd25323aed6e4b0dfd1152c99e755465bb95f271a6668a4807d2655e4d",
+      "generated_apply_sha256": "176159050cffc4fa63d0e0e3835e2a967415eae275407691e05c1d5c6f08cbcb",
+      "generated_apply_blob": "02ab0f237d237b3970afaee6e99fb77f4e35c72c",
+      "scope": "Current execution plan supersedes original R58 preview plan only in three C source evidence dispositions; old preview preserved; no changed machinery, exact R59 actual execution still pending."
+    },
+    "c_repair": {
+      "head": "e4abaa95e9cb6396d8a3c5601ee8bac05e400750",
+      "cultural_mediation_blob": "7ce235fa4be600d20aadb5ae085fe2d9bc768640",
+      "test_blob": "b4f5d022b41324a30cf8f49da1ce21bbf0bdd351",
+      "runs": [
+        49035974625,
+        49035974681,
+        49035974580
+      ],
+      "scope": "Exact owner source repair committed: _reference_ancestry before acquired INSPECT at clock+1, invalid same demonstration not relabelled; actual native source-cut test checks three cuts, no same-demo trial, generic exploratory INSPECT survives. All named execution pending at inspection; original adverse remains historical; no current executed closure."
+    }
   }
 }
