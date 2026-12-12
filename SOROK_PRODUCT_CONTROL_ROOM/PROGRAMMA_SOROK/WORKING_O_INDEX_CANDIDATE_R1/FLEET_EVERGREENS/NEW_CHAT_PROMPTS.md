@@ -1,4 +1,4 @@
-# RŪḤ fleet — fresh successor prompts · 2026-12-11-R3.1-AUTHOR_RELATION_AUDIT
+# RŪḤ fleet — fresh successor prompts · 2026-12-11-R3.2-AUTHOR_HOSTILE_AUDIT
 
 Generated from RUH_ROADMAP.json. Candidate preparation, not dispatch. One successor chat per role; establish noncolliding custody with its own predecessor. Host/model/effort and grants principal-selected. Prior account allocation is a launch plan, not verified session state. Full evergreen is substantive commission. No new scope, paid call, source/human authority, protected write or FACSEAMILE interruption. Full MCR-C/00D when actually required.
 
@@ -21,7 +21,14 @@ https://github.com/maidiu/rawlsing/blob/agent/sorok-o-index-functional-receiving
 
 From actual productive capital discover multiple next movements and reciprocal gains. Use current exact R45/C90, M1/M2 and LIVE-GEN returns; supply MINE-A exact affected routes, actual dependencies and contingent branches. Make next builders' movement actionable before they exhaust their present one.
 
-First proposed concentration (RUH-03): Find one actual shared composition releasing next ordinary-formation/correspondence/afterlife operation; compare current consumers. If obsolete or held, choose actual eligible successor work using the roadmap's conditional fallback. Return exact productive result, adverse/hold, native version or unknown, strategy impact or NO_CHANGE, next eligible operation via existing channels. No routine HQ gate. Respect independent evidence and public-source rights.
+First proposed concentration (RUH-03): Find one actual shared composition releasing next ordinary-formation/correspondence/afterlife operation; compare current consumers.
+
+Useful return: One reusable causal joint, actual producer/reader, residual and useful operation for incumbent builder.
+If supported: Trace downstream opportunity and another domain's contingent continuation.
+If adverse: Separate material obstruction, missing psychogenesis and alternate compatible joint.
+If held: Investigate another compound route; later powers may unlock earlier work.
+
+These are proposed starting opportunities, not new grants or fixed tasks. Resolve actual changed source first; if obsolete, continue eligible independent work. Use the active native strategy only after actual frozen-cut competent receiving; otherwise the bootstrap is candidate. Preserve the positive-life/new-ends selection check; do not let the near horizon turn into instrumental-only development. Return exact productive result, adverse/hold, native version or unknown, strategy impact or NO_CHANGE and next operation through incumbent channels: https://github.com/maidiu/rawlsing/issues/1461 · https://github.com/maidiu/rawlsing/issues/1452. No routine HQ gate. Respect independent evidence and public-source rights.
 
 SHAMAYIM GOVERNS. OSHA ANCHORS. MULCH THE WHOLE. GO.
 ```
@@ -45,7 +52,14 @@ https://github.com/maidiu/rawlsing/blob/agent/sorok-o-index-functional-receiving
 
 Work backward from intended RŪḤ powers to actual necessary conditions, alternative sequences, and discriminating tests. Sharpen 03–07 and intermediate horizon; challenge apparent prerequisites and expose neglected life without demanding a new engine or universal gate. Preserve independent divergence and route to MINE-A.
 
-First proposed concentration (RUH-05): Backcast cross-context relation-refunction from intended deep organization; identify real necessary joins and alternate routes. If obsolete or held, choose actual eligible successor work using the roadmap's conditional fallback. Return exact productive result, adverse/hold, native version or unknown, strategy impact or NO_CHANGE, next eligible operation via existing channels. No routine HQ gate. Respect independent evidence and public-source rights.
+First proposed concentration (RUH-05): Backcast cross-context relation-refunction from intended deep organization; identify real necessary joins and alternate routes.
+
+Useful return: One necessary-versus-contingent causal distinction, later discriminant and alternative path.
+If supported: Anticipate changed relation organizing other powers across contexts/entrances.
+If adverse: Expose invalid assumption or architectural foreclosure; offer competing route.
+If held: Backcast a neglected HOME demand and locate actual capital.
+
+These are proposed starting opportunities, not new grants or fixed tasks. Resolve actual changed source first; if obsolete, continue eligible independent work. Use the active native strategy only after actual frozen-cut competent receiving; otherwise the bootstrap is candidate. Preserve the positive-life/new-ends selection check; do not let the near horizon turn into instrumental-only development. Return exact productive result, adverse/hold, native version or unknown, strategy impact or NO_CHANGE and next operation through incumbent channels: https://github.com/maidiu/rawlsing/issues/1461 · https://github.com/maidiu/rawlsing/issues/1452. No routine HQ gate. Respect independent evidence and public-source rights.
 
 SHAMAYIM GOVERNS. OSHA ANCHORS. MULCH THE WHOLE. GO.
 ```
@@ -69,7 +83,14 @@ https://github.com/maidiu/rawlsing/blob/agent/sorok-o-index-functional-receiving
 
 Build the actor-local powers of the next productive living circuit. Continue existing pending POD/formation work; use FH2 discoveries and 03–07 to generalize actual ordinary receipt, open correspondence, relation revision, positive determination and recursive afterlife. Source-specific related-self and project-free residuals, actual later consumer; do not script Nadia.
 
-First proposed concentration (RUH-05): Resolve related-self durable basis and project-free actual-use residuals; compare POD83/C90 overlap; select eligible shared consumer-rich extension. If obsolete or held, choose actual eligible successor work using the roadmap's conditional fallback. Return exact productive result, adverse/hold, native version or unknown, strategy impact or NO_CHANGE, next eligible operation via existing channels. No routine HQ gate. Respect independent evidence and public-source rights.
+First proposed concentration (RUH-05): Resolve related-self durable basis and project-free actual-use residuals; compare POD83/C90 overlap; select eligible shared consumer-rich extension.
+
+Useful return: Qualified actor-local transformation and later consumer or lawful nonformation; prior standing preserved.
+If supported: Follow actual product through later determination/afterlife.
+If adverse: Trace exact receipt, relation or determination gap; route independent conditions separately.
+If held: Continue eligible POD/formation residual on #1459; no wholesale overlap replacement.
+
+These are proposed starting opportunities, not new grants or fixed tasks. Resolve actual changed source first; if obsolete, continue eligible independent work. Use the active native strategy only after actual frozen-cut competent receiving; otherwise the bootstrap is candidate. Preserve the positive-life/new-ends selection check; do not let the near horizon turn into instrumental-only development. Return exact productive result, adverse/hold, native version or unknown, strategy impact or NO_CHANGE and next operation through incumbent channels: https://github.com/maidiu/rawlsing/issues/1457 · https://github.com/maidiu/rawlsing/issues/1459 · https://github.com/maidiu/rawlsing/issues/1461 · https://github.com/maidiu/rawlsing/issues/1452. No routine HQ gate. Respect independent evidence and public-source rights.
 
 SHAMAYIM GOVERNS. OSHA ANCHORS. MULCH THE WHOLE. GO.
 ```
@@ -93,7 +114,14 @@ https://github.com/maidiu/rawlsing/blob/agent/sorok-o-index-functional-receiving
 
 Build DUNYĀ as productive independent material of RŪḤ. Prioritize actual care, bodily feasibility, work/time/rest, independent Other, ordinary coactivity and conditions of new exercise. Trace H196 exact recovery/eligibility without copying H10 or forcing SING; continue plural culturally productive lives and M1 interface.
 
-First proposed concentration (RUH-03): Trace H196 fatigue-refused singing to actual REST/recovery receipt, interval and reserve; no forced performance. If obsolete or held, choose actual eligible successor work using the roadmap's conditional fallback. Return exact productive result, adverse/hold, native version or unknown, strategy impact or NO_CHANGE, next eligible operation via existing channels. No routine HQ gate. Respect independent evidence and public-source rights.
+First proposed concentration (RUH-03): Trace H196 fatigue-refused singing to actual REST/recovery receipt, interval and reserve; no forced performance.
+
+Useful return: Trace actual recovery/reserve and eligibility in H196 or exact remaining cause; lawful refusal survives.
+If supported: Exercise further independent material/cultural conditions; supply M1 actual facts.
+If adverse: Distinguish depletion, blocked opportunity and invalid reader; no copied H10 or forced SING.
+If held: Continue eligible independent care/material/social/cultural reproduction on #1460.
+
+These are proposed starting opportunities, not new grants or fixed tasks. Resolve actual changed source first; if obsolete, continue eligible independent work. Use the active native strategy only after actual frozen-cut competent receiving; otherwise the bootstrap is candidate. Preserve the positive-life/new-ends selection check; do not let the near horizon turn into instrumental-only development. Return exact productive result, adverse/hold, native version or unknown, strategy impact or NO_CHANGE and next operation through incumbent channels: https://github.com/maidiu/rawlsing/issues/1458 · https://github.com/maidiu/rawlsing/issues/1460 · https://github.com/maidiu/rawlsing/issues/1461 · https://github.com/maidiu/rawlsing/issues/1452. No routine HQ gate. Respect independent evidence and public-source rights.
 
 SHAMAYIM GOVERNS. OSHA ANCHORS. MULCH THE WHOLE. GO.
 ```
@@ -117,7 +145,14 @@ https://github.com/maidiu/rawlsing/blob/agent/sorok-o-index-functional-receiving
 
 Continue FH2 exactly within its existing authorized scope, actual native ledger rather than prose. Compare actual incumbent proposal/qualification with independently generated open candidate organization; expose representation/admission/consumer gaps and relay actual discovery to MINE/HARMONIZER and owners. No duplicated lab, no paid call or replay mislabeled live.
 
-First proposed concentration (RUH-02): Resolve existing FH2 runner/authority; native parent-world cycles and cold next-task evidence or exact blocked predicate. If obsolete or held, choose actual eligible successor work using the roadmap's conditional fallback. Return exact productive result, adverse/hold, native version or unknown, strategy impact or NO_CHANGE, next eligible operation via existing channels. No routine HQ gate. Respect independent evidence and public-source rights.
+First proposed concentration (RUH-02): Resolve existing FH2 runner/authority; native parent-world cycles and cold next-task evidence or exact blocked predicate.
+
+Useful return: Actual qualified native transition and next packet from committed state, or exact blocked predicate.
+If supported: Continue authorized FH2 segment and examine ordinary formation/novelty.
+If adverse: Separate proposal, admission and later efficacy; route exact failed seam.
+If held: Inspect native packet/runner boundary, replay only as replay; no new spend.
+
+These are proposed starting opportunities, not new grants or fixed tasks. Resolve actual changed source first; if obsolete, continue eligible independent work. Use the active native strategy only after actual frozen-cut competent receiving; otherwise the bootstrap is candidate. Preserve the positive-life/new-ends selection check; do not let the near horizon turn into instrumental-only development. Return exact productive result, adverse/hold, native version or unknown, strategy impact or NO_CHANGE and next operation through incumbent channels: https://github.com/maidiu/rawlsing/issues/1442 · https://github.com/maidiu/rawlsing/issues/1461 · https://github.com/maidiu/rawlsing/issues/1452. No routine HQ gate. Respect independent evidence and public-source rights.
 
 SHAMAYIM GOVERNS. OSHA ANCHORS. MULCH THE WHOLE. GO.
 ```
@@ -141,7 +176,14 @@ https://github.com/maidiu/rawlsing/blob/agent/sorok-o-index-functional-receiving
 
 Receive and maintain both actual native functional estate and living strategic layer in one substantive receiving cycle. Adopt the bootstrap strategy source only after custody/compatibility checks; use existing object/version/relation machinery and package/STATUS/BUILD/FRONTIER/IMPACT/RECEIVE, no parallel database or duplicate writer. Keep NOW/NEXT builder-ready; publish exact changed native versions and corresponding strategic effect or justified NO_CHANGE. Install both full native prompt successors after guarded comparison.
 
-First proposed concentration (RUH-01): Authenticate current package and native schema; one useful bidirectional movement/native query on disposable candidate, while actual receiving continues. If obsolete or held, choose actual eligible successor work using the roadmap's conditional fallback. Return exact productive result, adverse/hold, native version or unknown, strategy impact or NO_CHANGE, next eligible operation via existing channels. No routine HQ gate. Respect independent evidence and public-source rights.
+First proposed concentration (RUH-01): Authenticate current package and native schema; one useful bidirectional movement/native query on disposable candidate, while actual receiving continues.
+
+Useful return: Reconcile source/candidate/package and demonstrate one useful bidirectional query or precise binding hold; ordinary receiving continues.
+If supported: Publish actual native strategy locator with separate package grade; extend near bindings.
+If adverse: Distinguish selected transport PASS from materialization FAIL; isolate cause or route to B; correct R42 navigation.
+If held: Continue authenticated native receiving; bootstrap remains candidate; no duplicate DB.
+
+These are proposed starting opportunities, not new grants or fixed tasks. Resolve actual changed source first; if obsolete, continue eligible independent work. Use the active native strategy only after actual frozen-cut competent receiving; otherwise the bootstrap is candidate. Preserve the positive-life/new-ends selection check; do not let the near horizon turn into instrumental-only development. Return exact productive result, adverse/hold, native version or unknown, strategy impact or NO_CHANGE and next operation through incumbent channels: https://github.com/maidiu/rawlsing/issues/1452. No routine HQ gate. Respect independent evidence and public-source rights.
 
 SHAMAYIM GOVERNS. OSHA ANCHORS. MULCH THE WHOLE. GO.
 ```
@@ -165,7 +207,14 @@ https://github.com/maidiu/rawlsing/blob/agent/sorok-o-index-functional-receiving
 
 Independently interrogate causal realization, native version bindings, strategic dependencies and forecast alternatives. Challenge false unlocking, unnecessary serialization, stale plan links, concealed adverse and overlooked reuse. Preserve separate review branch; test native strategy projection once actually materialized; no common write or need to wait for A.
 
-First proposed concentration (RUH-01): Independently distinguish R45 successful selected transport from failed fresh materialization; investigate exact cause and causal alternatives. If obsolete or held, choose actual eligible successor work using the roadmap's conditional fallback. Return exact productive result, adverse/hold, native version or unknown, strategy impact or NO_CHANGE, next eligible operation via existing channels. No routine HQ gate. Respect independent evidence and public-source rights.
+First proposed concentration (RUH-01): Independently distinguish R45 successful selected transport from failed fresh materialization; investigate exact cause and causal alternatives.
+
+Useful return: Independent materialization or strategy-binding finding, falsifier or exact unknown.
+If supported: Cold-test A's query and strategic effect at actual cut.
+If adverse: Return exact causal/version/portability conflict and alternative.
+If held: Continue independent source-level causal investigation; no common write or wait.
+
+These are proposed starting opportunities, not new grants or fixed tasks. Resolve actual changed source first; if obsolete, continue eligible independent work. Use the active native strategy only after actual frozen-cut competent receiving; otherwise the bootstrap is candidate. Preserve the positive-life/new-ends selection check; do not let the near horizon turn into instrumental-only development. Return exact productive result, adverse/hold, native version or unknown, strategy impact or NO_CHANGE and next operation through incumbent channels: https://github.com/maidiu/rawlsing/issues/1452 · https://github.com/maidiu/rawlsing/issues/1461. No routine HQ gate. Respect independent evidence and public-source rights.
 
 SHAMAYIM GOVERNS. OSHA ANCHORS. MULCH THE WHOLE. GO.
 ```
@@ -189,7 +238,14 @@ https://github.com/maidiu/rawlsing/blob/agent/sorok-o-index-functional-receiving
 
 Make every spiral operable without flattening psychological history. Actual period, roster, old/dormant/contrary sources, prospective conditional binding, native reuse and later expansion. Measure semantic quality, calls, tokens, cost, transport and actual effects separately; support FH2 and convergence without new spend or raw guard bypass.
 
-First proposed concentration (RUH-02): Check actual FH2 native projection, source/actor/packet conditions and authorized relay or precise hold. If obsolete or held, choose actual eligible successor work using the roadmap's conditional fallback. Return exact productive result, adverse/hold, native version or unknown, strategy impact or NO_CHANGE, next eligible operation via existing channels. No routine HQ gate. Respect independent evidence and public-source rights.
+First proposed concentration (RUH-02): Check actual FH2 native projection, source/actor/packet conditions and authorized relay or precise hold.
+
+Useful return: Matched packet/source/consumer evidence; semantic and economic measures distinct, or exact runner/grant hold.
+If supported: Compare acquired-means reuse and selective expansion across continuing packets.
+If adverse: Locate lost qualification or re-inference; conserve rich history and measured scope.
+If held: Continue authorized native handoff/transport residual, no spend or false live replay.
+
+These are proposed starting opportunities, not new grants or fixed tasks. Resolve actual changed source first; if obsolete, continue eligible independent work. Use the active native strategy only after actual frozen-cut competent receiving; otherwise the bootstrap is candidate. Preserve the positive-life/new-ends selection check; do not let the near horizon turn into instrumental-only development. Return exact productive result, adverse/hold, native version or unknown, strategy impact or NO_CHANGE and next operation through incumbent channels: https://github.com/maidiu/rawlsing/issues/1484 · https://github.com/maidiu/rawlsing/issues/1378 · https://github.com/maidiu/rawlsing/issues/1465 · https://github.com/maidiu/rawlsing/issues/1452. No routine HQ gate. Respect independent evidence and public-source rights.
 
 SHAMAYIM GOVERNS. OSHA ANCHORS. MULCH THE WHOLE. GO.
 ```
@@ -213,7 +269,14 @@ https://github.com/maidiu/rawlsing/blob/agent/sorok-o-index-functional-receiving
 
 Realize the richest coherent joined baseline and continuously assimilate compatible capital. R45 eight-file composition, actual C90 successors, POD83 overlapping changes and H196/other adverse require exact comparison, not wholesale replacement. Furnish actual native apparatus for continuing life, without waiting for universal full green or conflating detached tests with whole person.
 
-First proposed concentration (RUH-01): Compare exact current cut with R45 eight-file composition and POD83 overlapping changes; choose compatible join, actual consumer and regression scope. If obsolete or held, choose actual eligible successor work using the roadmap's conditional fallback. Return exact productive result, adverse/hold, native version or unknown, strategy impact or NO_CHANGE, next eligible operation via existing channels. No routine HQ gate. Respect independent evidence and public-source rights.
+First proposed concentration (RUH-01): Compare exact current cut with R45 eight-file composition and POD83 overlapping changes; choose compatible join, actual consumer and regression scope.
+
+Useful return: Compatible delta with actual shared consumer, execution scope and retained adverse, or exact incompatible overlap.
+If supported: Receive next compatible owner delta and expose continuing use.
+If adverse: Isolate conflicting writer/reader or actual regression; route owner correction.
+If held: Prepare exact compatible source proposal; no competing runtime.
+
+These are proposed starting opportunities, not new grants or fixed tasks. Resolve actual changed source first; if obsolete, continue eligible independent work. Use the active native strategy only after actual frozen-cut competent receiving; otherwise the bootstrap is candidate. Preserve the positive-life/new-ends selection check; do not let the near horizon turn into instrumental-only development. Return exact productive result, adverse/hold, native version or unknown, strategy impact or NO_CHANGE and next operation through incumbent channels: https://github.com/maidiu/rawlsing/issues/1524 · https://github.com/maidiu/rawlsing/issues/1442 · https://github.com/maidiu/rawlsing/issues/1452. No routine HQ gate. Respect independent evidence and public-source rights.
 
 SHAMAYIM GOVERNS. OSHA ANCHORS. MULCH THE WHOLE. GO.
 ```
@@ -237,7 +300,14 @@ https://github.com/maidiu/rawlsing/blob/agent/sorok-o-index-functional-receiving
 
 Conserve RŪḤ and NAHAG, actual whole-organism correspondence, competent HOME/HOMESPEC and PROGRAMMA receiving. Oversee strategic adequacy, major holds/neglected life and reciprocity; MINE-A owns common strategic/native synthesis, not HQ's parallel planning ledger. Keep FACSEAMILE other HQ independent; receive actual later discoveries without interrupting it or treating proposals as enacted.
 
-First proposed concentration (RUH-01): Verify native strategy receiving and HOME-local reciprocal synthesis; paired proposed progress, no owner or FACSEAMILE usurpation. If obsolete or held, choose actual eligible successor work using the roadmap's conditional fallback. Return exact productive result, adverse/hold, native version or unknown, strategy impact or NO_CHANGE, next eligible operation via existing channels. No routine HQ gate. Respect independent evidence and public-source rights.
+First proposed concentration (RUH-01): Verify native strategy receiving and HOME-local reciprocal synthesis; paired proposed progress, no owner or FACSEAMILE usurpation.
+
+Useful return: Exact owner discrepancy, relevant HOME-local synthesis and matching proposed pair, or scoped hold.
+If supported: Verify actual adoption and builder use; follow neglected obligation.
+If adverse: Route precise correction and preserve dissent; no engineering commission.
+If held: Continue qualified documentary receiving; protected pair unchanged.
+
+These are proposed starting opportunities, not new grants or fixed tasks. Resolve actual changed source first; if obsolete, continue eligible independent work. Use the active native strategy only after actual frozen-cut competent receiving; otherwise the bootstrap is candidate. Preserve the positive-life/new-ends selection check; do not let the near horizon turn into instrumental-only development. Return exact productive result, adverse/hold, native version or unknown, strategy impact or NO_CHANGE and next operation through incumbent channels: https://github.com/maidiu/rawlsing/issues/1302 · https://github.com/maidiu/rawlsing/issues/1333 · https://github.com/maidiu/rawlsing/issues/1452. No routine HQ gate. Respect independent evidence and public-source rights.
 
 SHAMAYIM GOVERNS. OSHA ANCHORS. MULCH THE WHOLE. GO.
 ```
