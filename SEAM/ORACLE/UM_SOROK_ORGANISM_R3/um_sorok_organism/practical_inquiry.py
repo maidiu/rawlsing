@@ -8,7 +8,7 @@ the original reason for refusal, or a counterfactual success.  Once a notice
 was personally encountered, that actor can recognize having inspected it,
 without assigning belief, agreement, or complete comprehension.
 """
-from .types import GRADE, stable_id, copy
+from .types import GRADE, stable_id, copy, digest
 from .organism import eligible
 
 
@@ -338,49 +338,123 @@ def own_move_arrival_event(world,actor,ev,origin,site):
     return {**ev,'primary_occurrence_cue_ref':arr}
 
 
-def possible_public_destination_arrival_formations(world,actor,experience,event_ref):
-    """A personally elected, actually reached destination may become history.
+def _arrival_get(owner,key):
+    return owner.get(key,[]) if isinstance(owner,dict) else getattr(owner,key,[])
 
-    Requalify the previous inscription and exact selected option at the
-    earlier election clock. A merely named or unsuccessfully approached
-    place is not treated as a lived arrival. Generic formation remains.
+
+def _arrival_local_receipt(owner,receipt,op,site,clock):
+    """Recheck the original local occurrence receipt; not world qualification."""
+    from .historical_symbolic_means import performed_episode
+    aid=owner['id'] if isinstance(owner,dict) else owner.actor
+    if not isinstance(receipt,dict) or type(clock) is not int:return None
+    ev=receipt.get('event_ref');ex=receipt.get('experience_ref');sign=receipt.get('perceived_cue_ref')
+    if not all(isinstance(x,str) and x for x in (ev,ex,sign)):return None
+    paths=[p for p in _arrival_get(owner,'evidence_paths') if p.get('event')==ev and p.get('experience_ref')==ex]
+    eps=[e for e in _arrival_get(owner,'lived_genesis_episodes') if e.get('event_ref')==ev and e.get('experience_ref')==ex]
+    parts=[q for q in _arrival_get(owner,'participation_history') if q.get('event_ref')==ev and q.get('experience_ref')==ex]
+    if len(paths)!=1 or len(eps)!=1 or len(parts)!=1:return None
+    p,e,q=paths[0],eps[0],parts[0]
+    if (p.get('own_action')!=op or sign not in p.get('received_cue_refs',[])
+            or e.get('actor')!=aid or e.get('location')!=site or e.get('clock')!=clock
+            or e.get('actor_felt_attempt')!=op or e.get('unfinished_own_activity') is not False
+            or e.get('id')!=receipt.get('episode_ref')
+            or e.get('id')!=stable_id('personally_lived_genesis_episode',{'actor':aid,'event':ev,'experience':ex})
+            or q.get('actor')!=aid or q.get('own_attempted_operation')!=op or q.get('own_status')!='PERFORMED'
+            or q.get('experienced_clock')!=clock or q.get('id')!=receipt.get('participation_ref')
+            or q.get('id')!=stable_id('participation',{'actor':aid,'event':ev,'experience':ex,'operation':op})
+            or digest(e)!=receipt.get('episode_digest') or digest(q)!=receipt.get('participation_digest')
+            or sign not in e.get('received_sign_refs',[]) or sign not in q.get('received_cue_refs',[])):return None
+    if not performed_episode({'id':aid,'evidence_paths':paths,'participation_history':parts},e):return None
+    return p,e
+
+
+def public_destination_arrival_standing(owner,basis):
+    """Actor-local historical selection, prior inscription and actual receipt.
+
+    World standing separately requalifies both independent occurrences and
+    their signs. This local reader does not infer present availability.
+    """
+    if not isinstance(basis,dict):return False
+    aid=owner['id'] if isinstance(owner,dict) else owner.actor
+    if (basis.get('actor')!=aid or basis.get('id')!=stable_id('lived_public_destination_arrival',
+            {k:v for k,v in basis.items() if k!='id'})):return False
+    sel=basis.get('selection');own=basis.get('arrival_receipt')
+    if not isinstance(sel,dict) or not isinstance(own,dict):return False
+    src=sel.get('received_destination_source')
+    clock=basis.get('clock');site=basis.get('location');origin=sel.get('departure_site')
+    if (not isinstance(src,dict) or type(clock) is not int or not isinstance(site,str)
+            or not isinstance(origin,str) or src.get('destination_ref')!=site
+            or type(src.get('clock')) is not int or not 0<src['clock']<clock
+            or sel!=public_destination_option(aid,clock-1,origin,src)):return False
+    prior=_arrival_local_receipt(owner,src,'INSPECT',src.get('received_at_site'),src['clock'])
+    arrival=_arrival_local_receipt(owner,own,'MOVE',site,clock)
+    if not prior or not arrival:return False
+    notices=[n for n in _arrival_get(owner,'notice_exposures') if n.get('id')==src.get('exposure_ref')]
+    if len(notices)!=1:return False
+    n=notices[0]
+    if (digest(n)!=src.get('exposure_digest') or n.get('public_notice_ref')!=src.get('notice_ref')
+            or n.get('event_ref')!=src.get('event_ref') or n.get('experience_ref')!=src.get('experience_ref')
+            or n.get('received_cue_ref')!=src.get('perceived_cue_ref') or n.get('inspected_at_clock')!=src['clock']
+            or n.get('private_statement_not_public_content')
+            or site not in public_destination_terms(n.get('public_words_available'))):return False
+    p,e=arrival
+    return (p.get('selected_public_destination_analytic_only')==sel
+            and p.get('selected_project_refs')==[] and p.get('purpose_status')=='ACTOR_POLICY_NO_ATTESTED_PROJECT_PURPOSE'
+            and p.get('practical_option_ref')==sel['option_id'] and not p.get('provisional_end_trial_ref_analytic_only')
+            and e.get('selection_source')=='ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE'
+            and e.get('selected_practical_option_ref')==sel['option_id'] and e.get('selected_project_refs')==[]
+            and not e.get('selected_possible_end_trial_ref') and e.get('selected_addressed_party_ref') is None)
+
+
+def personally_lived_public_destination_arrivals(world,actor,site,*,after_clock=-1,before_clock=None):
+    """Derived actual earlier arrivals at a place, not continuous residence.
+
+    Retain only exact independently settled and personally received arrivals
+    elected through the public destination route. No newly persisted store.
     """
     from .ordinary_occasions import _personally_lived_occurrence
+    if before_clock is None:before_clock=world['clock']+1
+    if type(after_clock) is not int or type(before_clock) is not int:return []
+    if not any(p.get('selected_public_destination_analytic_only') for p in actor.get('evidence_paths',[])):return []
+    aid=actor['id'];out=[]
+    for p in actor.get('evidence_paths',[]):
+        sel=p.get('selected_public_destination_analytic_only')
+        if not isinstance(sel,dict) or not isinstance(sel.get('received_destination_source'),dict):continue
+        src=sel['received_destination_source'];clock=sel.get('as_of_clock')
+        if (src.get('destination_ref')!=site or type(clock) is not int
+                or not after_clock<clock+1<before_clock or clock+1>world['clock']):continue
+        events=[e for e in world.get('public_history',[]) if e.get('actor')==aid
+            and e.get('action')=='MOVE' and e.get('object_ref')==site and e.get('clock')==clock+1]
+        if len(events)!=1:continue
+        arrival=own_move_arrival_event(world,actor,events[0],sel.get('departure_site'),site)
+        if arrival is None:continue
+        own=_personally_lived_occurrence(world,actor,arrival,'MOVE',site)
+        if not own or own['event_ref']!=p.get('event') or own['experience_ref']!=p.get('experience_ref'):continue
+        data={'actor':aid,'clock':clock+1,'location':site,'selection':copy(sel),
+              'arrival_receipt':own,'not_continuous_residence_or_motive':True,'grade':GRADE}
+        basis={'id':stable_id('lived_public_destination_arrival',data),**data}
+        if public_destination_arrival_standing(actor,basis) and src in public_destination_sources(world,actor,clock):
+            out.append(basis)
+    return sorted(out,key=lambda q:(q['clock'],q['id']))
+
+
+def possible_public_destination_arrival_formations(world,actor,experience,event_ref):
+    """The existing formation route now shares the historical arrival reader."""
     aid=actor['id'];clock=experience.get('clock');site=experience.get('location')
     if (experience.get('actor')!=aid or experience.get('own_action')!='MOVE'
             or experience.get('status')!='PERFORMED' or type(clock) is not int
             or clock!=world['clock'] or world['positions'].get(aid)!=site):return []
-    paths=[p for p in actor.get('evidence_paths',[]) if p.get('event')==event_ref
-           and p.get('experience_ref')==experience.get('ref')]
-    if len(paths)!=1:return []
-    p=paths[0];sel=p.get('selected_public_destination_analytic_only')
-    if not isinstance(sel,dict) or not isinstance(sel.get('received_destination_source'),dict):return []
-    source=sel['received_destination_source'];origin=sel.get('departure_site')
-    if (not isinstance(origin,str) or not origin or origin==site or source.get('destination_ref')!=site
-            or source not in public_destination_sources(world,actor,clock-1)
-            or sel!=public_destination_option(aid,clock-1,origin,source)
-            or p.get('own_action')!='MOVE' or p.get('selected_project_refs')!=[]
-            or p.get('purpose_status')!='ACTOR_POLICY_NO_ATTESTED_PROJECT_PURPOSE'
-            or p.get('practical_option_ref')!=sel['option_id']
-            or p.get('provisional_end_trial_ref_analytic_only')):return []
-    events=[e for e in world.get('public_history',[]) if e.get('actor')==aid
-            and e.get('action')=='MOVE' and e.get('object_ref')==site and e.get('clock')==clock]
-    if len(events)!=1:return []
-    arrival=own_move_arrival_event(world,actor,events[0],origin,site)
-    if arrival is None:return []
-    own=_personally_lived_occurrence(world,actor,arrival,'MOVE',site)
-    if not own or own['event_ref']!=event_ref or own['experience_ref']!=experience['ref']:return []
-    eps=[e for e in actor.get('lived_genesis_episodes',[]) if e.get('id')==own['episode_ref']]
-    if (len(eps)!=1 or eps[0].get('selection_source')!='ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE'
-            or eps[0].get('selected_practical_option_ref')!=sel['option_id']
-            or eps[0].get('selected_project_refs')!=[] or eps[0].get('selected_possible_end_trial_ref')
-            or eps[0].get('selected_addressed_party_ref') is not None):return []
-    signs=[s for s in experience.get('perceived_cues',[]) if s.get('id')==own['perceived_cue_ref']
-           and s.get('kind')=='performed_move' and s.get('source_actor')==aid]
-    if len(signs)!=1:return []
-    return [{'kind':'ADD_FORM','prior_received_notice_ref':source['notice_ref'],
+    out=[]
+    for basis in personally_lived_public_destination_arrivals(world,actor,site,after_clock=clock-1,before_clock=clock+1):
+        own=basis['arrival_receipt'];source=basis['selection']['received_destination_source']
+        if own['event_ref']!=event_ref or own['experience_ref']!=experience['ref']:continue
+        signs=[s for s in experience.get('perceived_cues',[]) if s.get('id')==own['perceived_cue_ref']
+               and s.get('kind')=='performed_move' and s.get('source_actor')==aid]
+        if len(signs)!=1:continue
+        out.append({'kind':'ADD_FORM','prior_received_notice_ref':source['notice_ref'],
              'actually_reached_site':site,
              'formation_basis':{'experience_ref':experience['ref'],'cue_refs':[own['perceived_cue_ref']],
                  'prior_episode_refs':[source['episode_ref']],'source_form_refs':[],
                  'retain_named_prior_episode_witnesses':True,'retain_current_receipt_witness':True},
-             'optional_formation_not_proof_of_comprehension_cause_or_new_means':True}]
+             'optional_formation_not_proof_of_comprehension_cause_or_new_means':True})
+    return out[:1]

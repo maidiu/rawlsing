@@ -77,6 +77,18 @@ def _own_focal(actor,experience,event_ref):
     if len(cues)!=1:return None
     return episode,cues[0]
 
+def cross_setting_course_relation(source,arrival,location,clock):
+    """Three actual chronological ingredients, not a transfer of skill.
+
+    Called only with independently qualified source and arrival rows.
+    The earlier practice and the later focal action remain distinct.
+    """
+    return bool(isinstance(arrival,dict) and source.get('source_kind')=='PERSONALLY_LIVED_DROP_IN'
+        and type(clock) is int and type(source.get('end_clock')) is int and type(arrival.get('clock')) is int
+        and isinstance(source.get('location'),str) and source['location']!=location
+        and arrival.get('location')==location and source['end_clock']<arrival['clock']<clock)
+
+
 def possible_ordinary_course_end_bases(world,actor,experience,event_ref):
     focal=_own_focal(actor,experience,event_ref)
     if focal is None:return []
@@ -88,15 +100,25 @@ def possible_ordinary_course_end_bases(world,actor,experience,event_ref):
     sources=supported_own_cultural_sources(world,actor,op)
     for period in reversed(world.get('historical_periods',[])[-32:]):
         if period['end']<clock:sources.extend(supported_own_practice_sources(world,actor,period['id'],op))
-    sources=[q for q in sources if q['location']==episode['location'] and q['end_clock']<clock]
-    sources.sort(key=lambda q:(q['end_clock'],digest(q)),reverse=True)
+    from .practical_inquiry import personally_lived_public_destination_arrivals
+    loc=episode['location']
+    arrivals=personally_lived_public_destination_arrivals(world,actor,loc,before_clock=clock) if any(
+        q.get('source_kind')=='PERSONALLY_LIVED_DROP_IN' and q['location']!=loc and q['end_clock']<clock for q in sources) else []
+    eligible=[]
+    for q in sources:
+        if q['end_clock']>=clock:continue
+        if q['location']==loc:eligible.append((q,None));continue
+        arrival=next((a for a in reversed(arrivals) if cross_setting_course_relation(q,a,loc,clock)),None)
+        if arrival is not None:eligible.append((q,arrival))
+    eligible.sort(key=lambda pair:(pair[0]['end_clock'],digest(pair[0])),reverse=True)
     out=[]
-    for source in sources[:8]:
+    for source,arrival in eligible[:8]:
         body={'actor':actor['id'],'source':source,'origin_event':event_ref,
             'origin_experience_ref':experience['ref'],'origin_clock':clock,
             'focal_episode_ref':episode['id'],'focal_episode_digest':digest(episode),
             'perceived_cue_ref':cue['id'],'operation':op,'location':episode['location'],
             'no_automatic_pleasure_preference_or_motive':True,'grade':GRADE}
+        if arrival is not None:body['cross_setting_arrival']=copy(arrival)
         body['id']=stable_id('ordinary_course_possible_end_basis',body)
         out.append(body)
     return out
@@ -107,9 +129,15 @@ def ordinary_course_end_standing(owner,basis):
             or basis.get('id')!=stable_id('ordinary_course_possible_end_basis',{k:v for k,v in basis.items() if k!='id'})):
         return False
     source=basis.get('source',{})
-    if (source.get('operation')!=basis['operation'] or source.get('location')!=basis.get('location')
+    if (source.get('operation')!=basis['operation']
             or type(source.get('end_clock')) is not int or type(basis.get('origin_clock')) is not int
             or source['end_clock']>=basis['origin_clock']):return False
+    arrival=basis.get('cross_setting_arrival')
+    if source.get('location')!=basis.get('location'):
+        from .practical_inquiry import public_destination_arrival_standing
+        if not cross_setting_course_relation(source,arrival,basis.get('location'),basis['origin_clock']):return False
+        if not public_destination_arrival_standing(owner,arrival):return False
+    elif arrival is not None:return False
     episodes=[q for q in _get(owner,'lived_genesis_episodes',[]) if q.get('id')==basis.get('focal_episode_ref')]
     if len(episodes)!=1:return False
     e=episodes[0];aid=_aid(owner)
@@ -164,7 +192,12 @@ def ordinary_course_world_standing(world,actor,basis):
     source=basis['source']
     try:
         if source.get('source_kind')=='PERSONALLY_LIVED_DROP_IN':
-            return source in supported_own_cultural_sources(world,actor,basis['operation'])
+            if source not in supported_own_cultural_sources(world,actor,basis['operation']):return False
+            arrival=basis.get('cross_setting_arrival')
+            if arrival is None:return True
+            from .practical_inquiry import personally_lived_public_destination_arrivals
+            return arrival in personally_lived_public_destination_arrivals(world,actor,basis['location'],
+                after_clock=source['end_clock'],before_clock=basis['origin_clock'])
         rows=[q for q in actor.get('practice_exposures',[]) if q.get('id')==source.get('practice_ref')]
         if len(rows)!=1:return False
         witness=settled_aggregate_practice_witness(world,actor,source['practice_ref'])
