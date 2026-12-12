@@ -24920,7 +24920,9 @@
       "db": "239e4f38e41e1569ad3e70ae831d20f6924f5100a044ba46017c50d110b3aad7",
       "receipt": "10874f083b0e62cd24d7c39ce7fdd724b3bc18399f364c9a7e3a315bad6bc0ef",
       "payloads": 1391,
-      "apply_sha256": "214477e77fb13c86377a09d4f408523f59b8e08b3172e4fbc0ab21f744dbd47c"
+      "apply_sha256": "214477e77fb13c86377a09d4f408523f59b8e08b3172e4fbc0ab21f744dbd47c",
+      "archive_sha256": "ae041b63233e97420eeef5a9d1fa196b73f4923bf5e105f54e80f95614a39b76",
+      "archive_bytes": 207627055
     },
     "source": {
       "plan_blob": "d5bbba7dfe1f54264f879720a708e4b6e09351d8",
@@ -24980,6 +24982,12 @@
       "strategic_hypothesis_edges": "NO_CHANGE",
       "later_28_proposals": "HELD"
     },
-    "scope": "Seed17 complete local native transaction and cold queries. Seed31 timed out after exact DB/manifest/receipt output, do not claim second cold pass; archive not yet emitted. R2u 41 source payloads and six paired digests authenticated, 14 regression log executions inspected; detached native not independently rerun. HB source-read and extracted evidence distinguished. No current C/HB joined execution or grade/selection/authority change. R45 selected. C5/MUST-018 slow consumer remains HOLD, R2u Stage R only. Existing author custody; raw B bank remains authorized Drive only."
+    "scope": "Seed17 complete local native transaction and cold queries. Seed31 timed out after exact DB/manifest/receipt output, do not claim second cold pass; archive not yet emitted. R2u 41 source payloads and six paired digests authenticated, 14 regression log executions inspected; detached native not independently rerun. HB source-read and extracted evidence distinguished. No current C/HB joined execution or grade/selection/authority change. R45 selected. C5/MUST-018 slow consumer remains HOLD, R2u Stage R only. Existing author custody; raw B bank remains authorized Drive only. Separate local packaging completed, CRC and exact member set verified; prior seed31 timeout unchanged. Duplicate Drive publication held.",
+    "carrier": {
+      "commit": "21acba06bb510ca2b08a10b899e457aa7c02c55a",
+      "run": 49038920732,
+      "state": "QUEUED_AT_INSPECTION",
+      "scope": "Permanent exact local known-output replay; R60 carrier strengthened with expected output guard; no hosted success claim."
+    }
   }
 }
