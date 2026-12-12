@@ -161,3 +161,36 @@ jobs:
           python -O -m unittest -v tests.test_h237_household_standing_allocation tests.test_h251_standing_rent_owner_compatibility tests.test_h46_m2_residential_continuity || b=$?
           echo "normal=$a optimized=$b"
           test "$a" = 0 && test "$b" = 0
+  actual-convergence-joint-remuneration:
+    if: github.event.pull_request.number == 1525 && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        interpreter: ['', '-O']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: b52fc2e8255fe807b917b90df6ee04bec8a7a259
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: exact detached source contract
+        run: |
+          test "$(git rev-parse HEAD)" = b52fc2e8255fe807b917b90df6ee04bec8a7a259
+          test "$(git rev-parse HEAD^)" = a193dff7bcac77cb448c9b026c1264810bb66415
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/labor_dependency.py)" = 138c7b087d5d9b55fe12fa0452c06741daad8853
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/ordinary_occasions.py)" = 2f754281b359459c262a86f3451df74cdc130a2c
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/world.py)" = 5e7d0cead19c8f1275572abb387b952a93c71b5d
+      - name: separate trained contribution and particular contracted service
+        working-directory: SEAM/ORACLE/UM_SOROK_ORGANISM_R3
+        env:
+          PYTHONPATH: ".:tests"
+        run: |
+          python ${{ matrix.interpreter }} -m unittest -v \
+            tests.test_h257_joint_remuneration_contract \
+            tests.test_h179_compensated_cultural_contribution \
+            tests.test_ag104r_remunerated_cultural_course \
+            tests.test_labor_dependency_r19
