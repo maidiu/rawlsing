@@ -351,6 +351,15 @@ def actor_access(actor,world):
                     'description':'A familiar local self-meal is presently practicable.',
                     'not_acquired_meal_purpose_or_success':True})
                 env.append('EAT')
+            else:
+                from .material_provisioning import present_shared_food_opening_after_allotment
+                if present_shared_food_opening_after_allotment(world,actor,location):
+                    cues.append({'id':'present_shared_food:'+actor['id']+':'+str(world['clock']),
+                        'clock':world['clock'],'kind':'present_shared_food','tags':['eat','present_shared_food'],
+                        'location':location,'modality':'practical','source_actor':actor['id'],
+                        'description':'A local shared-food meal is presently practicable.',
+                        'not_acquired_meal_purpose_or_success':True})
+                    env.append('EAT')
     if any(c.get('kind')=='coactor_present' for c in cues) and (
             held>=1 or shared or _nonnegative_transfer_amount(
                 site.get('mutual_aid_food',0),'INVALID_ACTOR_ACCESS_COMMONS_FOOD')>=1):
@@ -956,6 +965,12 @@ def compose(constitution,access,limit=50):
         actions.setdefault('EAT',{'action':'EAT','score':.045,
             'basis':['PERSONALLY_LIVED_SHARED_SELF_MEAL'],
             'opportunity':'RECURRENT_SELF_MEAL_NOT_ACQUIRED_PURPOSE'})
+    if (constitution.role=='adult' and 'EAT' in access.affordances
+            and eligible(constitution.body,'EAT')[0]
+            and any(c.get('kind')=='present_shared_food' for c in access.cues)):
+        actions.setdefault('EAT',{'action':'EAT','score':.045,
+            'basis':['PRESENT_QUALIFIED_SHARED_FOOD'],
+            'opportunity':'EXPLORATORY_SELF_MEAL_NOT_ACQUIRED_PURPOSE'})
     # An immature organism need not already possess an exercised power
     # to try moving its body. A first, unpurposed, physically eligible
     # exploration is an occasion for actual exercise, not installed skill.
