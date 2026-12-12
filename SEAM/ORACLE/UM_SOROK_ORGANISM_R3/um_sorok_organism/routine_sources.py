@@ -589,7 +589,7 @@ def effective_routine_dose(row):
                if row['operation'] in ('FEED','EAT','BUY_FOOD') else {})}
 
 
-def possible_routine_revisions(actor,experience,event_ref):
+def possible_routine_revisions(actor,experience,event_ref,*,local_replay=False):
     """Actual current lived occasion, optional reconstitution of own routine.
 
     No analyst-only absence, hidden resource fact or other person's motive
@@ -656,7 +656,7 @@ def possible_routine_revisions(actor,experience,event_ref):
             # without a fictional intermediate full-dose commitment.
             modes=['RETIRE','RESUME','RESIZE'] if dose['state']=='PAUSED' else ['PAUSE','RETIRE','RESIZE']
             from .historical_routine_reorganization import available_methods
-            methods=available_methods(actor,basis)
+            methods=available_methods(actor,basis,local_replay=local_replay)
             out.append({'kind':'REVISE_RECURRENT_ROUTINE','basis':basis,'allowed_modes':modes,
                         **({'historically_available_regulatory_methods':methods} if methods else {}),
                         'original_ceiling':effective_routine_dose({k:v for k,v in row.items() if k!='revisions'}),
@@ -665,8 +665,8 @@ def possible_routine_revisions(actor,experience,event_ref):
     return out[:16]
 
 
-def admit_routine_revision(actor,experience,event_ref,candidate):
-    offers=possible_routine_revisions(actor,experience,event_ref)
+def admit_routine_revision(actor,experience,event_ref,candidate,*,issued_statement_method_applications=()):
+    offers=possible_routine_revisions(actor,experience,event_ref,local_replay=True)
     q=next((x for x in offers if x['basis']==candidate.get('basis')),None)
     if q is None:raise ValueError('LIVED_ROUTINE_REVISION_UNQUALIFIED_BASIS')
     # Choosing the already acquired method can reproduce its retained meaning
@@ -679,6 +679,8 @@ def admit_routine_revision(actor,experience,event_ref,candidate):
         selected=next((m for m in q.get('historically_available_regulatory_methods',[])
                        if m['method_ref']==method),None)
         if selected is None:raise ValueError('LIVED_ROUTINE_REVISION_UNQUALIFIED_METHOD')
+        if selected.get('world_backed_statement_origin') and not any(x.get('basis')==q['basis'] and selected in x.get('historically_available_regulatory_methods',[]) for x in issued_statement_method_applications):
+            raise ValueError('LIVED_ROUTINE_REVISION_UNISSUED_STATEMENT_METHOD')
     original=candidate
     if 'reuse_application_ref' in candidate:
         if set(candidate)!={'kind','basis','regulatory_method_ref','reuse_application_ref'}:
@@ -759,6 +761,10 @@ def register_routine_revision(world,actor,report,event_ref):
     if rev.get('basis',{}).get('own_course_statement_basis') is not None:
         from .prospective_course_statement import statement_revision_standing
         if not statement_revision_standing(world,actor,rev):raise ValueError('LIVED_ROUTINE_OWN_STATEMENT_BASIS_DIVERGENCE')
+    if rev.get('regulatory_method_ref') is not None:
+        from .historical_routine_reorganization import method_world_standing
+        form=actor.get('forms',{}).get(rev['regulatory_method_ref'])
+        if not form or not method_world_standing(world,actor,form):raise ValueError('LIVED_ROUTINE_METHOD_WORLD_BASIS_DIVERGENCE')
     # This is internal analyst provenance, not a new visible actor cue.
     src.setdefault('revisions',[]).append(copy(rev))
     return src['id']

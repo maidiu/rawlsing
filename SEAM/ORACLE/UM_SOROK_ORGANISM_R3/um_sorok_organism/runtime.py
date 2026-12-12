@@ -25,7 +25,8 @@ from .historical_witnessed_autonomy import received_witnessed_autonomy, possible
 from .historical_cross_setting import possible_cross_setting_concerns
 from .historical_work_care import possible_work_care_concerns
 from .reflective_regulation import offer_private_rehearsals, perform_private_rehearsal, offer_private_comparisons
-from .historical_routine_reorganization import possible_exercised_method_sources, possible_regulatory_methods
+from .historical_routine_reorganization import statement_method_world_view
+from .historical_routine_reorganization import possible_exercised_method_sources, possible_regulatory_methods,statement_method_issuers
 from .historical_formation import freeze_formation_courses, world_qualified_exercised_formation_sources, require_world_qualified_formation_ancestry, possible_changed_formed_encounters, issue_world_backed_aggregate_practice_formations, possible_coenactment_formations
 from .expectation_afterlife import freeze_exercised_affect_candidates, possible_exercised_affect_sources
 from .historical_productive_source import possible_product_takeups
@@ -2289,6 +2290,7 @@ class ConstitutiveRuntime:
             material_cultural_interactivity=[b for b in interactivity_relations if b.get('course_relation_kind')==MATERIAL_CULTURAL_INTERACTIVITY]
             material_reconstitutions=[b for b in possible_material_cultural_reconstitutions(actors[aid],experience,objective_ref)
                                      if world_material_cultural_reconstitution_standing(world,actors[aid],b)]
+            method_view=statement_method_world_view(world,actors[aid])
             proposal=self.semantic.proposal('development',{'actor':{'id':aid,'role':actors[aid]['role'],
                 'body':copy(actors[aid]['body']),'location':actors[aid]['location']},
                 'clock':world['clock'],'experience':experience,
@@ -2338,7 +2340,7 @@ class ConstitutiveRuntime:
                 **({'historically_exercised_formation_sources':formation_sources}
                     if (formation_sources:=world_qualified_exercised_formation_sources(world,actors[aid],experience,objective_ref)) else {}),
                 **({'historically_exercised_regulatory_method_sources':method_sources}
-                    if (method_sources:=possible_exercised_method_sources(actors[aid],experience,objective_ref)) else {}),
+                    if (method_sources:=possible_exercised_method_sources(method_view,experience,objective_ref)) else {}),
                 **({'historically_qualified_symbolic_means_sources':symbolic_sources}
                     if (symbolic_sources:=symbolic_formation_sources(actors[aid],experience,objective_ref)) else {}),
                 'historically_possible_repair_techniques':copy(
@@ -2368,10 +2370,10 @@ class ConstitutiveRuntime:
                    if (routine_candidates:=possible_recurrent_routines(
                        actors[aid],experience,objective_ref)) else {}),
                 **({'historically_possible_regulatory_methods':regulatory_methods}
-                   if (regulatory_methods:=possible_regulatory_methods(actors[aid],experience,objective_ref)) else {}),
+                   if (regulatory_methods:=possible_regulatory_methods(method_view,experience,objective_ref)) else {}),
                 **({'historically_possible_routine_revisions':routine_revisions}
                    if (routine_revisions:=possible_routine_revisions(
-                       actors[aid],experience,objective_ref)) else {}),
+                       method_view,experience,objective_ref)) else {}),
                 **({'historically_possible_work_care_concerns':work_care_concerns}
                    if (work_care_concerns:=possible_work_care_concerns(actors[aid],experience,objective_ref)) else {}),
                 **({'historically_possible_cross_setting_concerns':cross_setting_concerns}
@@ -2533,7 +2535,7 @@ class ConstitutiveRuntime:
                     })
             developmental[aid]=admit(actors[aid],experience,objective_ref,
                                     developmental_candidates,
-                                    issued_trial=issued_trial,issued_relation_revisions=relation_revisions,issued_lived_affects=lived_affects,issued_course_affect_revisions=course_affect_revisions,issued_related_self=related_self,issued_received_courses=received_courses,issued_affective_motifs=affective_motifs,issued_aggregate_practice_sources=aggregate_sources,issued_ordinary_course_end_bases=course_end_bases,issued_ordinary_course_takeups=course_takeups,issued_co_regulation=care_genesis,issued_plural_care=plural_care_genesis,issued_reopened_care=renewed_relational_possibility,issued_co_regulation_revision=care_revision,issued_exercised_coregulation_sources=coregulation_sources,issued_vocal_livelihood_sources=vocal_livelihood,issued_vocal_reproduction_sources=vocal_reproduction,issued_material_cultural_interactivity=material_cultural_interactivity,issued_material_cultural_reconstitutions=material_reconstitutions)
+                                    issued_trial=issued_trial,issued_relation_revisions=relation_revisions,issued_lived_affects=lived_affects,issued_course_affect_revisions=course_affect_revisions,issued_related_self=related_self,issued_received_courses=received_courses,issued_affective_motifs=affective_motifs,issued_aggregate_practice_sources=aggregate_sources,issued_ordinary_course_end_bases=course_end_bases,issued_ordinary_course_takeups=course_takeups,issued_co_regulation=care_genesis,issued_plural_care=plural_care_genesis,issued_reopened_care=renewed_relational_possibility,issued_co_regulation_revision=care_revision,issued_exercised_coregulation_sources=coregulation_sources,issued_vocal_livelihood_sources=vocal_livelihood,issued_vocal_reproduction_sources=vocal_reproduction,issued_material_cultural_interactivity=material_cultural_interactivity,issued_material_cultural_reconstitutions=material_reconstitutions,**statement_method_issuers(regulatory_methods,routine_revisions,method_sources))
             for report in developmental[aid]:
                 if report.get('kind')=='ACQUIRE_RECURRENT_ROUTINE':
                     report['source_ref']=register_admitted_routine(world,actors[aid],report,objective_ref)

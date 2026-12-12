@@ -20,7 +20,7 @@ def _ref(name, value):
 
 
 def acquire_reflective_regulation(actor, experience, event_ref, proposal,
-                                  allowed_actions):
+                                  allowed_actions,*,issued_statement_methods=()):
     """Build a learned form after an actor's real enacted, experienced activity.
 
     Must depend on an actual earlier actor-owned practice or undertaking. A
@@ -72,7 +72,7 @@ def acquire_reflective_regulation(actor, experience, event_ref, proposal,
     method_basis=None
     if 'routine_reorganization_basis_ref' in proposal:
         from .historical_routine_reorganization import qualify_method
-        method_basis=qualify_method(actor,experience,event_ref,proposal)
+        method_basis=qualify_method(actor,experience,event_ref,proposal,issued_statement_methods=issued_statement_methods)
     disposition=proposal.get('prior_method_disposition','SUPERSEDE')
     if 'prior_method_disposition' in proposal and (method_basis is None or method_basis['prior_method_ref'] is None
             or type(disposition) is not str or disposition not in ('RETAIN','SUPERSEDE')):

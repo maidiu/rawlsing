@@ -46,6 +46,8 @@ def _issued_from_packet(packet):
             raise ValueError("LAB_ADMISSION_ISSUER_SHAPE")
         if arg=='issued_material_cultural_interactivity':rows=[r for r in rows if r.get('course_relation_kind')=='MATERIAL_CULTURAL_USE_TIME']
         result[arg]=copy(rows)
+    from .historical_routine_reorganization import statement_method_issuers
+    result.update(statement_method_issuers(packet.get('historically_possible_regulatory_methods',[]),packet.get('historically_possible_routine_revisions',[]),packet.get('historically_exercised_regulatory_method_sources',[])))
     return result
 
 def _recorded_issued(w,packet):
@@ -88,6 +90,12 @@ def _recorded_issued(w,packet):
         actual["issued_related_self"]=[]
     if "issued_received_courses" not in actual and not expected["issued_received_courses"]:
         actual["issued_received_courses"]=[]
+    if "issued_statement_methods" not in actual and not expected["issued_statement_methods"]:
+        actual["issued_statement_methods"]=[]
+    if "issued_statement_method_applications" not in actual and not expected["issued_statement_method_applications"]:
+        actual["issued_statement_method_applications"]=[]
+    if "issued_statement_method_uses" not in actual and not expected["issued_statement_method_uses"]:
+        actual["issued_statement_method_uses"]=[]
     if actual!=expected:
         raise ValueError("LAB_ADMISSION_ISSUER_MISMATCH")
     return copy(expected)
@@ -113,7 +121,7 @@ class AdmissionCapture:
         self.max_bytes=max_bytes;self.bytes=0;self.failed=False
 
     def invoke(self,owner,actor,experience,event_ref,candidates,*,issued_trial=None,
-               issued_relation_revisions=(),issued_lived_affects=(),issued_course_affect_revisions=(),issued_related_self=(),issued_received_courses=(),issued_affective_motifs=(),issued_aggregate_practice_sources=(),issued_ordinary_course_end_bases=(),issued_ordinary_course_takeups=(),issued_co_regulation=(),issued_plural_care=(),issued_reopened_care=(),issued_co_regulation_revision=(),issued_exercised_coregulation_sources=(),issued_vocal_livelihood_sources=(),issued_vocal_reproduction_sources=(),issued_material_cultural_interactivity=(),issued_material_cultural_reconstitutions=()):
+               issued_relation_revisions=(),issued_lived_affects=(),issued_course_affect_revisions=(),issued_related_self=(),issued_received_courses=(),issued_affective_motifs=(),issued_aggregate_practice_sources=(),issued_ordinary_course_end_bases=(),issued_ordinary_course_takeups=(),issued_co_regulation=(),issued_plural_care=(),issued_reopened_care=(),issued_co_regulation_revision=(),issued_exercised_coregulation_sources=(),issued_vocal_livelihood_sources=(),issued_vocal_reproduction_sources=(),issued_material_cultural_interactivity=(),issued_material_cultural_reconstitutions=(),issued_statement_methods=(),issued_statement_method_applications=(),issued_statement_method_uses=()):
         if self.failed:raise ValueError("LAB_ADMISSION_CAPTURE_INCOMPLETE")
         if not self.capture.rows:raise ValueError("LAB_ADMISSION_WITHOUT_SEMANTIC_CALL")
         r=self.capture.rows[-1];p=r["packet"]
@@ -141,7 +149,10 @@ class AdmissionCapture:
                 "issued_vocal_livelihood_sources":issued_vocal_livelihood_sources,
                 "issued_vocal_reproduction_sources":issued_vocal_reproduction_sources,
                 "issued_material_cultural_interactivity":issued_material_cultural_interactivity,
-                "issued_material_cultural_reconstitutions":issued_material_cultural_reconstitutions}
+                "issued_material_cultural_reconstitutions":issued_material_cultural_reconstitutions,
+                "issued_statement_methods":issued_statement_methods,
+                "issued_statement_method_applications":issued_statement_method_applications,
+                "issued_statement_method_uses":issued_statement_method_uses}
         try:
             if any(type(rows) not in (list,tuple) for rows in actual.values()):
                 raise ValueError("LAB_ADMISSION_ISSUER_SHAPE")
@@ -187,7 +198,13 @@ class AdmissionCapture:
         rows=copy(self.rows)
         for w in rows:
             e=events[w["event_ref"]];env=e["envelope"];aid=w["actor_before"]["id"]
-            if (env["payload"]["developmental_effects"][aid]!=w["effects"]
+            # Runtime adds the successful registration's exact own routine ref
+            # after native admit. Keep native effects unchanged for scratch replay.
+            # No arbitrary fields or source aliases are accepted.
+            committed_effects=[{**x,'source_ref':x['routine_ref']}
+                if x.get('kind') in ('ACQUIRE_RECURRENT_ROUTINE','REVISE_RECURRENT_ROUTINE')
+                else x for x in w['effects']]
+            if (env["payload"]["developmental_effects"][aid]!=committed_effects
                     or env["actor_digests"][aid]!=w["actor_after_digest"]
                     or digest(env["payload"]["private_actor_experience_receipts"][aid])!=w["experience_digest"]):
                 raise ValueError("LAB_ADMISSION_COMMITTED_STATE_MISMATCH")

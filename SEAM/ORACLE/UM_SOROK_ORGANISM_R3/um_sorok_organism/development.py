@@ -105,7 +105,7 @@ def validate_activity_priority(value):
     return value
 
 
-def admit(actor,experience,event_ref,candidates,*,issued_trial=None,issued_relation_revisions=(),issued_lived_affects=(),issued_course_affect_revisions=(),issued_related_self=(),issued_received_courses=(),issued_affective_motifs=(),issued_aggregate_practice_sources=(),issued_ordinary_course_end_bases=(),issued_ordinary_course_takeups=(),issued_co_regulation=(),issued_plural_care=(),issued_reopened_care=(),issued_co_regulation_revision=(),issued_exercised_coregulation_sources=(),issued_vocal_livelihood_sources=(),issued_vocal_reproduction_sources=(),issued_material_cultural_interactivity=(),issued_material_cultural_reconstitutions=()):
+def admit(actor,experience,event_ref,candidates,*,issued_trial=None,issued_relation_revisions=(),issued_lived_affects=(),issued_course_affect_revisions=(),issued_related_self=(),issued_received_courses=(),issued_affective_motifs=(),issued_aggregate_practice_sources=(),issued_ordinary_course_end_bases=(),issued_ordinary_course_takeups=(),issued_co_regulation=(),issued_plural_care=(),issued_reopened_care=(),issued_co_regulation_revision=(),issued_exercised_coregulation_sources=(),issued_vocal_livelihood_sources=(),issued_vocal_reproduction_sources=(),issued_material_cultural_interactivity=(),issued_material_cultural_reconstitutions=(),issued_statement_methods=(),issued_statement_method_applications=(),issued_statement_method_uses=()):
     """Atomic actor-owned admission; an issued trial cannot become its own motive.
 
     Preserve R3's one actual trial recorder and R13/R18's separate issuer
@@ -223,7 +223,7 @@ def admit(actor,experience,event_ref,candidates,*,issued_trial=None,issued_relat
             candidates=[{'kind':'RECORD_POSSIBLE_END_TRIAL',
                          'trial':copy(issued_trial)}]+candidates
     candidate_actor=copy(actor)
-    result=_admit_in_place(candidate_actor,experience,event_ref,candidates,issued_relation_revisions=issued_relation_revisions,issued_lived_affects=issued_lived_affects,issued_course_affect_revisions=issued_course_affect_revisions,issued_related_self=issued_related_self,issued_received_courses=issued_received_courses,issued_affective_motifs=issued_affective_motifs,issued_aggregate_practice_sources=issued_aggregate_practice_sources,issued_ordinary_course_end_bases=issued_ordinary_course_end_bases,issued_ordinary_course_takeups=issued_ordinary_course_takeups,issued_exercised_coregulation_sources=issued_exercised_coregulation_sources,issued_vocal_livelihood_sources=issued_vocal_livelihood_sources,issued_vocal_reproduction_sources=issued_vocal_reproduction_sources,issued_material_cultural_interactivity=issued_material_cultural_interactivity,issued_material_cultural_reconstitutions=issued_material_cultural_reconstitutions)
+    result=_admit_in_place(candidate_actor,experience,event_ref,candidates,issued_relation_revisions=issued_relation_revisions,issued_lived_affects=issued_lived_affects,issued_course_affect_revisions=issued_course_affect_revisions,issued_related_self=issued_related_self,issued_received_courses=issued_received_courses,issued_affective_motifs=issued_affective_motifs,issued_aggregate_practice_sources=issued_aggregate_practice_sources,issued_ordinary_course_end_bases=issued_ordinary_course_end_bases,issued_ordinary_course_takeups=issued_ordinary_course_takeups,issued_exercised_coregulation_sources=issued_exercised_coregulation_sources,issued_vocal_livelihood_sources=issued_vocal_livelihood_sources,issued_vocal_reproduction_sources=issued_vocal_reproduction_sources,issued_material_cultural_interactivity=issued_material_cultural_interactivity,issued_material_cultural_reconstitutions=issued_material_cultural_reconstitutions,issued_statement_methods=issued_statement_methods,issued_statement_method_applications=issued_statement_method_applications,issued_statement_method_uses=issued_statement_method_uses)
     actor.clear()
     actor.update(candidate_actor)
     return result
@@ -276,7 +276,7 @@ def possible_practice_memory_access_decrease(actor,experience,event_ref):
     return candidates
 
 
-def _admit_in_place(actor,experience,event_ref,candidates,*,issued_relation_revisions=(),issued_lived_affects=(),issued_course_affect_revisions=(),issued_related_self=(),issued_received_courses=(),issued_affective_motifs=(),issued_aggregate_practice_sources=(),issued_ordinary_course_end_bases=(),issued_ordinary_course_takeups=(),issued_exercised_coregulation_sources=(),issued_vocal_livelihood_sources=(),issued_vocal_reproduction_sources=(),issued_material_cultural_interactivity=(),issued_material_cultural_reconstitutions=()):
+def _admit_in_place(actor,experience,event_ref,candidates,*,issued_relation_revisions=(),issued_lived_affects=(),issued_course_affect_revisions=(),issued_related_self=(),issued_received_courses=(),issued_affective_motifs=(),issued_aggregate_practice_sources=(),issued_ordinary_course_end_bases=(),issued_ordinary_course_takeups=(),issued_exercised_coregulation_sources=(),issued_vocal_livelihood_sources=(),issued_vocal_reproduction_sources=(),issued_material_cultural_interactivity=(),issued_material_cultural_reconstitutions=(),issued_statement_methods=(),issued_statement_method_applications=(),issued_statement_method_uses=()):
     """Mutates only the stage copy; caller commits atomically with world.
 
     A proposal is admissible only after an event actually occurred to which the
@@ -311,7 +311,7 @@ def _admit_in_place(actor,experience,event_ref,candidates,*,issued_relation_revi
                 raise InvalidDevelopment('UNSUPPORTED_ACQUIRED_OPERATION')
             formation=None
             if 'formation_basis' in c or 'source_links' in c or 'new_undertaking' in c or 'witnessed_relation_model_ref' in c or 'relational_revaluation' in c or 'collective_opening_basis_ref' in c or 'resumed_care_basis_ref' in c or 'witnessed_autonomy_basis_ref' in c or 'cross_setting_concern_basis_ref' in c or 'work_care_basis_ref' in c or form['kind']=='TENSION' or form.get('tendencies'):
-                try:formation, source_links=qualify_formation(actor,experience,event_ref,c,form,issued_aggregate_practice_sources=issued_aggregate_practice_sources,issued_exercised_coregulation_sources=issued_exercised_coregulation_sources,issued_vocal_livelihood_sources=issued_vocal_livelihood_sources,issued_vocal_reproduction_sources=issued_vocal_reproduction_sources,issued_material_cultural_reconstitutions=issued_material_cultural_reconstitutions)
+                try:formation, source_links=qualify_formation(actor,experience,event_ref,c,form,issued_aggregate_practice_sources=issued_aggregate_practice_sources,issued_exercised_coregulation_sources=issued_exercised_coregulation_sources,issued_vocal_livelihood_sources=issued_vocal_livelihood_sources,issued_vocal_reproduction_sources=issued_vocal_reproduction_sources,issued_material_cultural_reconstitutions=issued_material_cultural_reconstitutions,issued_statement_method_uses=issued_statement_method_uses)
                 except InvalidHistoricalFormation as exc:raise InvalidDevelopment(str(exc)) from exc
                 if 'witnessed_relation_model_ref' in c:
                     from .historical_relational_formation import qualify_reconstitution
@@ -626,7 +626,7 @@ def _admit_in_place(actor,experience,event_ref,candidates,*,issued_relation_revi
             try:report.append(admit_recurrent_routine(actor,experience,event_ref,c))
             except ValueError as err:raise InvalidDevelopment(str(err)) from err
         elif op=='REVISE_RECURRENT_ROUTINE':
-            try:report.append(admit_routine_revision(actor,experience,event_ref,c))
+            try:report.append(admit_routine_revision(actor,experience,event_ref,c,issued_statement_method_applications=issued_statement_method_applications))
             except ValueError as err:raise InvalidDevelopment(str(err)) from err
         elif op=='REVISE_COSTLY_CARE_PRACTICE':
             try:
@@ -1049,7 +1049,7 @@ def _admit_in_place(actor,experience,event_ref,candidates,*,issued_relation_revi
                 raise InvalidDevelopment(str(error)) from error
         elif op=='ACQUIRE_REFLECTIVE_REGULATION':
             try:
-                receipt=acquire_reflective_regulation(actor,experience,event_ref,c,ACTIONS)
+                receipt=acquire_reflective_regulation(actor,experience,event_ref,c,ACTIONS,issued_statement_methods=issued_statement_methods)
                 # The new practice is read by the EXISTING recruitment and
                 # psychodynamic owners, not by a parallel will controller.
                 validate_tendencies(actor['forms'][receipt['form']])

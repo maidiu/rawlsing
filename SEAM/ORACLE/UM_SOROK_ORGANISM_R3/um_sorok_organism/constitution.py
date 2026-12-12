@@ -59,11 +59,19 @@ def materialize(actor,world):
     from .ordinary_life import projected_regulation_orientations
     from .historical_vocal_livelihood import qualified_vocal_livelihood_source_refs
     from .preproject_agency import project_received_course_expectations
+    from .historical_routine_reorganization import statement_method_world_view
+    statement_view=statement_method_world_view(world,actor)
+    statement_refs=statement_view['qualified_statement_method_revision_refs']
+    application_refs=statement_view['qualified_statement_method_application_refs']
+    course_refs=statement_view['qualified_statement_method_course_refs']
     world_refs=aggregate_practice_world_refs(world,actor)
     vocal_refs=qualified_vocal_livelihood_source_refs(world,actor)
     care_orientations=projected_regulation_orientations(world,actor)
     projected={**actor,'qualified_aggregate_practice_world_refs':world_refs,
                'qualified_vocal_livelihood_source_refs':vocal_refs,
+               'qualified_statement_method_revision_refs':statement_refs,
+               'qualified_statement_method_application_refs':application_refs,
+               'qualified_statement_method_course_refs':course_refs,
                'co_regulation_orientations':care_orientations}
     world_rels=[copy(v) for v in world['relations'].values() if actor['id'] in v.get('participants',[])]
     return Constitution(actor=actor['id'],clock=world['clock'],body=copy(actor['body']),
@@ -85,6 +93,9 @@ def materialize(actor,world):
         practice_exposures=copy(actor.get('practice_exposures',[])),
         qualified_aggregate_practice_world_refs=world_refs,
         qualified_vocal_livelihood_source_refs=vocal_refs,
+        qualified_statement_method_revision_refs=statement_refs,
+        qualified_statement_method_application_refs=application_refs,
+        qualified_statement_method_course_refs=course_refs,
         undergone_care_periods=copy(actor.get('undergone_care_periods',[])),
         co_regulation_orientations=care_orientations,
         experienced_care_events=copy(actor.get('experienced_care_events',[])),

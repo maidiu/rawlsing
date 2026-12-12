@@ -283,7 +283,8 @@ def world_qualified_formation_view(world,actor):
     """Analyst-side qualification only; never replace native actor history."""
     from .historical_vocal_livelihood import qualified_vocal_livelihood_source_refs
     from .ordinary_life import projected_regulation_orientations
-    return {**actor,
+    from .historical_routine_reorganization import statement_method_world_view
+    return {**statement_method_world_view(world,actor),
           'qualified_aggregate_practice_world_refs':aggregate_practice_world_refs(world,actor),
           'qualified_vocal_livelihood_source_refs':qualified_vocal_livelihood_source_refs(world,actor),
           'co_regulation_orientations':projected_regulation_orientations(world,actor)}
@@ -1406,7 +1407,7 @@ def historical_form_standing(owner, form, seen=frozenset()):
     return all(historical_form_standing(owner,forms[r],seen|{fid}) for r in refs)
 
 
-def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_aggregate_practice_sources=(),issued_exercised_coregulation_sources=(),issued_vocal_livelihood_sources=(),issued_vocal_reproduction_sources=(),issued_material_cultural_reconstitutions=()):
+def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_aggregate_practice_sources=(),issued_exercised_coregulation_sources=(),issued_vocal_livelihood_sources=(),issued_vocal_reproduction_sources=(),issued_material_cultural_reconstitutions=(),issued_statement_method_uses=()):
     """Return exact derived basis and explicitly proposed native source links."""
     basis = candidate.get('formation_basis')
     required={'experience_ref','cue_refs','prior_episode_refs','source_form_refs'}
@@ -1499,7 +1500,11 @@ def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_agg
             from .historical_routine_reorganization import exercised_method_source_rows
             uses=exercised_method_source_rows(actor,f,experience['location'],experience['clock'],prior_refs)
             require(bool(uses),'UNEXERCISED_REGULATORY_METHOD_SOURCE')
-            method_use=uses[0];method_uses.append(method_use)
+            method_use=uses[0]
+            from .historical_routine_reorganization import _statement_dependencies
+            if _statement_dependencies(actor,f['routine_reorganization_basis']):
+                require(any(q.get('method_ref')==fid and q.get('prior_episode_ref')==method_use['episode_ref'] and q.get('world_backed_statement_origin') is True for q in issued_statement_method_uses),'UNISSUED_STATEMENT_METHOD_EXERCISE')
+            method_uses.append(method_use)
         origins = set(f.get('origin', []))
         # A pre-world recruited adult form may constitute a selected project
         # whose actual result supplies a different sign. This is a source
