@@ -23990,4 +23990,153 @@
     "independent_receiving": "Frozen R51 candidate not selected; prior R50 verified transport; independent receiver may receive current candidate under existing authority, no duplicate campaign or principal gate.",
     "principal": "NONE"
   }
+,
+  "nahag_r52_native_receiving": {
+    "state": "EXECUTED_NATIVE_CANDIDATE_NOT_SELECTED",
+    "predecessor": {
+      "manifest": "9fe34a0db6ef3ef09245c0a42a107dcf7fbce5a317b94fccd8d79354b536849a",
+      "archive": "761357d5e29906d27356a988ee3a31b8593607653cf0bcdf19456f6822ed9fd7",
+      "carrier_commit": "84de905c12bc1460cef0843452353ce73359a40c",
+      "replay_verified_run": 48931645913
+    },
+    "replay_index_blob": "f102573b069f1b2d3a8ba82af32bd0c813b4901c",
+    "inputs": [
+      {
+        "name": "apply_r52.py",
+        "bytes": 27206,
+        "sha256": "2ab7909f0dbcaf0a55849fa749bcb2e27cab78aafc8745409a3fcc889eb1f7f8",
+        "blob": "071d45ec82644417d4470aef1df34fd4923f85aa"
+      },
+      {
+        "name": "NAHAG_R52_receipt.json",
+        "bytes": 178472,
+        "sha256": "5df1bcd0fb4525c92e9b1447b9323298f3a1e528a012849a49433016e57c56a8",
+        "blob": "f9b71176edbed71c9368ec3af8f06c20e555e1ca"
+      },
+      {
+        "name": "MINE_B_R2N_MATERIAL_HISTORICAL_ECONOMY_EXECUTED.zip",
+        "bytes": 66322,
+        "sha256": "baccf4993ac93f309c437beae6f41b74a1c1a86273b2429edae11a89536b8ed1",
+        "blob": "2a90f3b757310ce3b9b21a2280e5c0d67b3d3ffe"
+      },
+      {
+        "name": "MINE_B_R2O_MEAL_ENTRANCE_ADVERSE.zip",
+        "bytes": 16117,
+        "sha256": "9d860453413b9a68636c113e3d7cd415fe5610a26f6e2e6c0794185566c555de",
+        "blob": "bede41b9ed1fa8ec862c5908e7599cabf1bf14d6"
+      }
+    ],
+    "output": {
+      "archive_sha256": "745276302fd8bbf5e164d4abd964b6c6079373ee569c46e8acbb6904c0453975",
+      "archive_bytes": 206035582,
+      "manifest_sha256": "36a9e1de198aa0aa0abf8da8beb37b2b9abcb65edb018e5c6eba0f983a7ff4ed",
+      "db_sha256": "43470757aeb41c55fddf9bf380b2499aeb48cecb7173f038af6c2f9bce0951e9",
+      "db_bytes": 162156544,
+      "payloads": 1370
+    },
+    "runtime": {
+      "python": "3.13.5",
+      "sqlite": "3.46.1",
+      "zlib": "1.3.1"
+    },
+    "counts": {
+      "objects": 19833,
+      "versions": 25389,
+      "participants": 81191,
+      "transformations": 272,
+      "new_versions": 68,
+      "new_participants": 441,
+      "transformation_successors": 13,
+      "navigation_successors": 55,
+      "other_binding_occurrences_preserved": 454,
+      "direct": 3255,
+      "uncompared": 343,
+      "distribution": {
+        "bounded_local_realization": 83,
+        "joined_interconstitution": 104,
+        "partial": 85
+      }
+    },
+    "checks": {
+      "all_14_source_tables_conserved": true,
+      "all_prior_version_participant_and_meta_rows_conserved": true,
+      "stale_refusals": 68,
+      "rollback_repeat": 68,
+      "cold_build_impact_navigation": "PASS",
+      "cross_seed_17_31_exact_db_manifest_receipt": "PASS",
+      "all_1370_payloads_verified": true,
+      "all_91_B_bank_manifest_payloads_authenticated": true,
+      "grade_promotions": 0
+    },
+    "drive": {
+      "folder": "1UpCaOiHoNdLOJE-S5ycRXg8po8yG6Tsu",
+      "archive_sha256": "745276302fd8bbf5e164d4abd964b6c6079373ee569c46e8acbb6904c0453975",
+      "bytes": 206035582,
+      "parts": [
+        {
+          "name": "NAHAG_R52_NATIVE.zip.part00",
+          "id": "1b0H5kOkdN0HzWuU7HjjjzuFI34hwC62l",
+          "bytes": 55000000,
+          "sha256": "6271e23eae20775549cdd73e10abbef5df362fc847c796e96d549926979ba63b",
+          "url": "https://drive.google.com/file/d/1b0H5kOkdN0HzWuU7HjjjzuFI34hwC62l/view"
+        },
+        {
+          "name": "NAHAG_R52_NATIVE.zip.part01",
+          "id": "17uYnfaeBHVeWJT0FUIfoykv5ZESZ0dw3",
+          "bytes": 55000000,
+          "sha256": "4561c3503375d994c9d830a6ee0ea7dbc2fd1108c5c69792466a555ca2f84703",
+          "url": "https://drive.google.com/file/d/17uYnfaeBHVeWJT0FUIfoykv5ZESZ0dw3/view"
+        },
+        {
+          "name": "NAHAG_R52_NATIVE.zip.part02",
+          "id": "1D9c7RxzMhPWi1o1mwC2LVWVnvFshRi4d",
+          "bytes": 55000000,
+          "sha256": "c044fd1be74054f58ed82b8f51b64cb571422956f0bf952b228905b50e096577",
+          "url": "https://drive.google.com/file/d/1D9c7RxzMhPWi1o1mwC2LVWVnvFshRi4d/view"
+        },
+        {
+          "name": "NAHAG_R52_NATIVE.zip.part03",
+          "id": "1dFEhPdB2FW8NJQqyQXswmYqUfDk7EeNX",
+          "bytes": 41035582,
+          "sha256": "c142b5d5ca8337b02c87b03c58caabea748df9054c77724831e6de3d9db1a897",
+          "url": "https://drive.google.com/file/d/1dFEhPdB2FW8NJQqyQXswmYqUfDk7EeNX/view"
+        }
+      ],
+      "readback_scope": "Each remote metadata SHA256, bytes and parent checked. Local full archive checked; no external-account access claim."
+    },
+    "r51_replay": {
+      "run": 48931645913,
+      "job": 150495097918,
+      "status": "PASS_RAW_LOG_CHECKED"
+    },
+    "author_correction": "Initial execution produced DB but bytecode writes altered inherited pyc payload and prevented second base authentication. Discarded candidate, restored R51 from exact archive, reran with -B and PYTHONDONTWRITEBYTECODE=1 in both seeds; exact DB/manifest/receipt and all payload authentication. R52 rebind predicate checks eligible grade per occurrence, not only per endpoint. No pin/guard bypass.",
+    "new_evidence": {
+      "B_R2n": {
+        "comment": 7644691188,
+        "scope": "Twelve alternating actual revisions on maintained detached history; actual fatigue interruption ninth unmaintained; research-requested meals/rest; selected cache exact, prior optimized regressions now complete; artificial stack limit30 new adverse."
+      },
+      "B_R2o": {
+        "comment": 7644768675,
+        "scope": "Two normal adverse no project-free elective adult EAT; current C actual constitution and provisioning source inspected; no code or optimized proof."
+      },
+      "M2": {
+        "head": "71e26e68ed0e486f7175d798ffcc4546a0247f86",
+        "scope": "H216 replay repaired, H227 bare gap explicit and H236 detached consumer passes; H251 36 methods each mode native PASS, C recut both modes missing H155 fixture before two named witnesses."
+      },
+      "C": {
+        "head": "a193dff7bcac77cb448c9b026c1264810bb66415",
+        "job": 150498141061,
+        "scope": "Normal joined M1 two play tests, B two/three/further formation PASS; six encounter prefix FAIL, 1371 methods 16 failures/7 errors including HA household/CARE, HB186, R23, POD76. No optimized full pass."
+      },
+      "M1_HB": {
+        "comments": [
+          7644675318,
+          7644703240
+        ],
+        "scope": "M1 cross-object fixture failure both modes; diagnostic-only corrected overlay owner reports PASS; HB XXII–XXIV extracted scope only."
+      }
+    },
+    "next": "Permanent R52 transport; existing independent receiving for frozen candidate, R45 selected unchanged. Continue ordinary receiving and owner repairs; G4 strategic transfer separate.",
+    "principal": "NONE"
+  }
 }
