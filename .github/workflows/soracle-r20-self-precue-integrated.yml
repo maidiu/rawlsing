@@ -79,6 +79,8 @@ jobs:
           python -O -m unittest discover -s tests -p 'test_inference_handoffs_r1.py' -v
           python -m unittest discover -s tests -p 'test_inference_issued_projection_economy.py' -v
           python -O -m unittest discover -s tests -p 'test_inference_issued_projection_economy.py' -v
+          python -m unittest discover -s tests -p 'test_inference_material_trial_index_economy.py' -v
+          python -O -m unittest discover -s tests -p 'test_inference_material_trial_index_economy.py' -v
           python -m unittest discover -s tests -p 'test_inference_received_course_r2g.py' -v
           python -O -m unittest discover -s tests -p 'test_inference_received_course_r2g.py' -v
           python -m unittest discover -s tests -p 'test_inference_exercised_power_r16.py' -v

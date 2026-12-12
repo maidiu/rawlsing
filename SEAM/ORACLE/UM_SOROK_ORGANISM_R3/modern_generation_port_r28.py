@@ -859,6 +859,26 @@ FOOD_SOURCE_ALTERNATIVES={
 }
 FOOD_SOURCE_VALUES={"GIVER_HELD_FOOD","MUTUAL_AID_FOOD","SHARED_SITE_FOOD"}
 
+def _current_roster_unique_reader(roster,field,*,indexed):
+    """One-call exact singleton lookup. Duplicate identity is never qualified.
+
+    Keep the cheap original scan for a single requested candidate. For many
+    candidates, one index serves all reads; never retain it across a call.
+    Native IDs are strings, and no non-string row can match such an ID.
+    """
+    if not indexed:
+        return lambda ident:[x for x in roster if type(x) is dict and x.get(field)==ident]
+    hits={}
+    for x in roster:
+        if type(x) is not dict or type(x.get(field)) is not str:continue
+        ident=x[field]
+        hits[ident]=None if ident in hits else x
+    def read(ident):
+        row=hits.get(ident)
+        return [] if row is None else [row]
+    return read
+
+
 def current_food_source_options(packet,actor,rows):
     """Match a native material refinement, not a new appetitive or stock model.
     Refined rows are in the actual planning roster, whereas situated
@@ -873,6 +893,9 @@ def current_food_source_options(packet,actor,rows):
         return [q for o in options if type(o) is dict for q in o.get("practical_alternatives",[]) if type(q) is dict]
     flat=packet.get("practical_options",[])
     nested=alternatives(packet.get("options",[]));base=alternatives(s.get("candidate_actions",[]))
+    rows=list(rows);many=len(rows)>1
+    base_read=_current_roster_unique_reader(base,"option_id",indexed=many)
+    issued_reads=[_current_roster_unique_reader(roster,"option_id",indexed=many) for roster in (flat,nested)]
     out=[]
     for q in rows:
         spec=FOOD_SOURCE_ALTERNATIVES.get(q.get("operation"))
@@ -880,7 +903,7 @@ def current_food_source_options(packet,actor,rows):
         field,grounds,prefix=spec;source=q.get(field);ref=q.get("source_base_option_ref")
         if (source not in FOOD_SOURCE_VALUES or q.get("grounds_status")!=grounds
                 or q.get("actor")!=actor or q.get("as_of_clock")!=clock or not text(ref,512)):continue
-        originals=[x for x in base if x.get("option_id")==ref]
+        originals=base_read(ref)
         if len(originals)!=1:continue
         original=originals[0]
         if (original.get("actor")!=actor or original.get("as_of_clock")!=clock
@@ -898,7 +921,7 @@ def current_food_source_options(packet,actor,rows):
             basis["recipient"]=target
         ident=q.get("option_id")
         if ident!=stable_id(prefix,basis):continue
-        if all([x for x in roster if type(x) is dict and x.get("option_id")==ident]==[q] for roster in (flat,nested)):out.append(q)
+        if all(read(ident)==[q] for read in issued_reads):out.append(q)
     return out
 
 def current_course_statement_options(packet,actor,rows):
@@ -2870,6 +2893,8 @@ def current_ordinary_course_trials(packet,actor,rows):
             or type(clock) is not int or s.get("clock")!=clock or packet.get("requesting_actor") is not None):return []
     flat=packet.get("possible_end_trials",[])
     nested=[t for o in packet.get("options",[]) if type(o) is dict for t in o.get("possible_end_trials",[]) if type(t) is dict]
+    rows=list(rows);many=len(rows)>1
+    issued_reads=[_current_roster_unique_reader(roster,"trial_id",indexed=many) for roster in (flat,nested)]
     out=[]
     for q in rows:
         if (type(q) is not dict or q.get("actor")!=actor or q.get("as_of_clock")!=clock
@@ -2881,7 +2906,7 @@ def current_ordinary_course_trials(packet,actor,rows):
         ident=stable_id("end_trial",{"actor":actor,"clock":clock,"possible_end":q["possible_end_ref"],
                                    "operation":q["operation"],"functional_bridge":None})
         if q.get("trial_id")!=ident:continue
-        if all([x for x in roster if type(x) is dict and x.get("trial_id")==ident]==[q] for roster in (flat,nested)):out.append(q)
+        if all(read(ident)==[q] for read in issued_reads):out.append(q)
     return out
 
 
