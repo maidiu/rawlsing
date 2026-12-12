@@ -23418,4 +23418,93 @@
       "principal": "NONE for MINE-A"
     }
   }
+,
+  "nahag_r48_publication_fresh_pass": {
+    "fresh_r87": {
+      "status": "PASS_AT_EXACT_CORRECTED_SOURCE",
+      "source": "f1367b73f4a7c723309ac7775d11ca67de5cc0dd",
+      "run": 48918143091,
+      "job": 150450241453,
+      "artifact": 16592252696,
+      "scope": "Fresh historical R87 derivation, 12 input staging and strict generative successor counts; ORG, B04, ACTUAL_BOTH_DIRECTIONS_PASS. Not independent or current organism full acceptance."
+    },
+    "r48_transport": {
+      "carrier": "28dd9feb66599df57a2d10887201c4a5b4267fc9",
+      "run": 48919640212,
+      "status": "QUEUED_AT_INSPECTION",
+      "r47_replay": "48917955700 in progress",
+      "drive": {
+        "folder": "1UpCaOiHoNdLOJE-S5ycRXg8po8yG6Tsu",
+        "archive_sha256": "9e821e0a31cc66feac9b8283d77c55bb4b2ace1c5f4676fde46de91113695e2a",
+        "bytes": 205114760,
+        "join": "Concatenate part00,01,02,03 in order; verify all member and archive hashes.",
+        "parts": [
+          {
+            "name": "NAHAG_R48_NATIVE.zip.part00",
+            "id": "13ValtgsAwmznZOIkpJOqgbq5LP1D7sjx",
+            "url": "https://drive.google.com/file/d/13ValtgsAwmznZOIkpJOqgbq5LP1D7sjx/view",
+            "bytes": 55000000,
+            "sha256": "f98cf81114c2daadac3f68e093b8ee0f6b6b46ab1e0d4d762b3739328231fe14"
+          },
+          {
+            "name": "NAHAG_R48_NATIVE.zip.part01",
+            "id": "18SmWPW_eJ8Dn6jqlW7APlSBN_f6wkuMm",
+            "url": "https://drive.google.com/file/d/18SmWPW_eJ8Dn6jqlW7APlSBN_f6wkuMm/view",
+            "bytes": 55000000,
+            "sha256": "ba39625493fb7d606553a7387c583860bf9bb0c680c573a657d545dce7de3b6c"
+          },
+          {
+            "name": "NAHAG_R48_NATIVE.zip.part02",
+            "id": "1jEOKSAMge4rSwFMrYF9cpeESsVmE_1gN",
+            "url": "https://drive.google.com/file/d/1jEOKSAMge4rSwFMrYF9cpeESsVmE_1gN/view",
+            "bytes": 55000000,
+            "sha256": "69981bb34c96bcf2cb78da60d1849677a9d7e40c7afe7e3a3beefe608ecf3f05"
+          },
+          {
+            "name": "NAHAG_R48_NATIVE.zip.part03",
+            "id": "1XtbnK_KwxXRgxwupL0gysDOTg-1mwnyH",
+            "url": "https://drive.google.com/file/d/1XtbnK_KwxXRgxwupL0gysDOTg-1mwnyH/view",
+            "bytes": 40114760,
+            "sha256": "ecd76b4d401cadc1555a73cf296e359c5d017cb7cf59a7d00c4e5f7fce3a6e95"
+          }
+        ],
+        "readback_scope": "Each remote metadata size, SHA256 and parent matched; complete local archive authenticated. No remote-byte re-download or external account permission claim."
+      }
+    },
+    "r2j": {
+      "status": "AUTHENTICATED_SOURCE_RECEIVED_NATIVE_SUCCESSOR_PENDING",
+      "archive": "MINE_B_R2J_REVISED_AFFECT_GENERATIVITY_EXECUTED.zip",
+      "blob": "ec826fa319c80d8ef8df9fc9f964905814c110f8",
+      "drive": "1haXS1lQVMUjOH1-YJg2PPGE4IIQSEZea",
+      "bytes": 32377,
+      "sha256": "c7d062bc205d0b450dba4cb771863a2032d91ccb3dd021bd99d22269c9bba16f",
+      "manifest": "078fb4ee5cf1c6ca142d1ac13272cd8f3541a1056ded7f2bbf136c9b364f5679",
+      "payloads": 31,
+      "owner_comment": 7642379784,
+      "scope": "B detached actual before/after: revised first-order solo SING exact historical exercise and own received sign becomes further optional REST formation. New sanction changes current orientation but does not erase older exercised basis; fresh cue needed for later REST. 36 controlled histories, 50 copied cuts per mode, not live choice. A checked archive/manifest and all members; not A organism rerun. Next native route B18 affect, B35 opposed courses, B41 contextual/temporal source qualification."
+    },
+    "pending_routes": {
+      "household": {
+        "scope": "H216–223/HA VII-X source proposals, no owner execution received",
+        "pins": {
+          "WAGE:material_terms_and_household": "0ddec569e6f9e53ecfad2c6fd2e820ca7ec6faf9a3b6b0610cff0f4f328c0fdb",
+          "B18:material_life": "836fffe746e107ad7fee7a9e32417d4c0ce9515ba4ed001d430bcd97287d270a",
+          "MINE_B35:ordinary_noninstrumental_activity_and_open_ends": "0f4e08000804cab1ed2bbfcc9af4bc0897506035db87a293cf6bc5251018f783"
+        },
+        "meaning": "Actual own wage settlement, independent household expenditure, distinct own cargo purchase/delivery receipt and further optional meaning are separate; no project-free choice forced, no shared mind."
+      },
+      "HB_XIII_XVI": {
+        "scope": "Source/extracted scopes only",
+        "pins": {
+          "MINE_B24:relation_object_higher_order": "fb4539c0a3e76e568fd8bacfde1c3029600f1ce0ac3fc46ad4bb09c9672abd6a",
+          "MINE_B41:indirect_efficacy_and_source_qualification": "1feb2aef50841b4e24b431487c0e648c8fb9c3095f80c9da2b6ae8d0d6a51a19",
+          "B19:self": "1f410f7d9299390c247833ec039ee5e970b14f51739949782d036efb559ccec9",
+          "B18:material_object": "0d4286be3d2991c39f1853db4b3f648b8b528c92b28017d134e427f5e06011f1"
+        },
+        "meaning": "Pair distinctness, exact origin join, repeated typed self revision and own-product reencounter separate residuals. Old true child source does not license false parent origin; fresh independent failed work must anchor further reconstitution; complete custody not prerequisite for distinct own appearance meaning."
+      }
+    },
+    "principal": "NONE for MINE-A",
+    "next": "Receive R2j native, verify R47/R48 hosted replay, receive latest owner execution. G4 strategy transfer only; no selection/protected promotion."
+  }
 }
