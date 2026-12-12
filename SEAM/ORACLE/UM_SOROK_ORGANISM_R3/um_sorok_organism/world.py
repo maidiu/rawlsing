@@ -1188,8 +1188,14 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
                     else 'PERFORMED_WORK_WITHOUT_AVAILABLE_PRODUCTION_INPUT')
         else:
             # No controller exists: this is not a wage relationship.
-            site['stock']=_exact_material_delta(stock,2,'INVALID_SITE_STOCK_DELTA')
-            output='MATERIAL_STOCK_PRODUCED'
+            from .material_provisioning import controllerless_stock_contract,settle_controllerless_detailed_stock
+            if controllerless_stock_contract(world,loc) is not None:
+                row=settle_controllerless_detailed_stock(world,aid,loc)
+                if row is None:status='BLOCKED';output='CONTROLLERLESS_STOCK_INPUT_OR_ACCESS_UNAVAILABLE'
+                else:output='MATERIAL_STOCK_PRODUCED'
+            else:
+                site['stock']=_exact_material_delta(stock,2,'INVALID_SITE_STOCK_DELTA')
+                output='MATERIAL_STOCK_PRODUCED'
     elif attempt.action in ARTIFACT_LOAN_ACTIONS:
         artifact_custody=settle_artifact_custody(world,actors,attempt,loc)
         status=artifact_custody['status'];output=artifact_custody['outcome']

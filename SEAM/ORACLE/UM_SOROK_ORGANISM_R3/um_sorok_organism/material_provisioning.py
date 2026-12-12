@@ -20,6 +20,8 @@ UNIT = Decimal("0.00001")
 PROVISION_KIND="QUALIFIED_MATERIAL_FEEDING"
 SELF_MEAL_KIND="QUALIFIED_SELF_MEAL"
 PURCHASE_KIND="QUALIFIED_FOOD_PURCHASE"
+STOCK_KIND="QUALIFIED_CONTROLLERLESS_STOCK_PRODUCTION"
+STOCK_POLICY="SOURCEFREE_FINITE_CONTROLLERLESS_STOCK_R1"
 ORIGINS=frozenset(("SHARED_SITE_FOOD","GIVER_HELD_FOOD","MUTUAL_AID_FOOD"))
 CAP=Decimal("1000000")
 
@@ -1184,3 +1186,168 @@ def settle_institutional_supply(world):
     # The ledger transaction remains the only authoritative writer.
     institutional_supply_contracts(world)
     return receipts
+
+
+def controllerless_stock_contract(world,location):
+    """A world-owned fictional material conversion, not an hours estimate
+    extracted from a micro-act. One unit of independent feedstock becomes
+    one unit of output; distinct modeled hourly and detailed-act rates.
+    Missing contract leaves legacy detailed WORK alone, but never licenses
+    compressed stock production. No implicit material replenishment.
+    """
+    site=world['sites'][location];c=site.get('controllerless_stock_production')
+    if c is None:
+        if 'stock_production_input' in site:raise ValueError('STOCK_INPUT_WITHOUT_CONTRACT')
+        return None
+    if (type(c) is not dict or set(c)!={'policy','source_ref','stock_units_per_hour','stock_units_per_detailed_act'}
+            or c['policy']!=STOCK_POLICY or type(c['source_ref']) is not str or not c['source_ref']):
+        raise ValueError('STOCK_INVALID_CONTRACT')
+    for key in ('stock_units_per_hour','stock_units_per_detailed_act'):
+        _quantity(c[key],key,positive=True)
+    _quantity(site.get('stock_production_input'),'STOCK_INPUT')
+    _quantity(site.get('stock'),'STOCK_OUTPUT')
+    return c
+
+
+def controllerless_stock_opening(world,actor,location):
+    from .world import _effective_material_controller
+    from .institutional_lifecycle import entry_allowed
+    from .labor_dependency import work_permission
+    from .residential_tenure import residence_entry_allowed
+    site=world['sites'][location]
+    controller,error=_effective_material_controller(world,location,site)
+    if (error or controller is not None or world.get('positions',{}).get(actor)!=location
+            or not entry_allowed(world,location) or not residence_entry_allowed(world,actor,location)
+            or (site['access']!='public' and actor not in site.get('admitted',[]))
+            or work_permission(world,actor,location)!='NO_ADDITIONAL_CONTRACT_REGIME'):return None
+    c=controllerless_stock_contract(world,location)
+    if c is None or material_conversion_contract(world,location) is not None:return None
+    return c
+
+
+def _stock_group(world,location,c,claims,start,end,mode):
+    from .world import _exact_material_delta
+    from .types import digest
+    site=world['sites'][location]
+    opening=_quantity(site['stock_production_input'],'STOCK_INPUT')
+    stock=_quantity(site['stock'],'STOCK_OUTPUT')
+    if len({q['id'] for q in claims})!=len(claims):raise ValueError('STOCK_DUPLICATE_CLAIM')
+    amounts={q['id']:v for q,v in _allocate(opening,claims)}
+    rows=[{**q,'stock_units_produced':float(amounts.get(q['id'],Decimal(0))),
+           'input_units_consumed':float(amounts.get(q['id'],Decimal(0)))} for q in sorted(claims,key=lambda x:x['id'])]
+    total=sum(amounts.values(),Decimal(0))
+    after=_exact_material_delta(float(stock),total,'STOCK_OUTPUT_DELTA')
+    remaining=_exact_material_delta(float(opening),-total,'STOCK_INPUT_DELTA')
+    _quantity(after,'STOCK_OUTPUT_CLOSING')
+    basis={'site':location,'start_clock':start,'end_clock':end,'mode':mode,
+           'contract':copy(c),'contract_digest':digest(c),'opening_input':float(opening),
+           'closing_input':remaining,'opening_stock':float(stock),'closing_stock':after,
+           'claims':rows,'no_wage_or_actor_title_or_daily_chronology':True,'grade':GRADE}
+    basis['id']=stable_id('controllerless_stock_group',basis)
+    return basis
+
+
+def settle_controllerless_detailed_stock(world,actor,location):
+    """Optional explicit conversion in the existing detailed WORK owner."""
+    c=controllerless_stock_opening(world,actor,location)
+    if c is None:return None
+    start=world['clock']
+    claim={'id':stable_id('controllerless_stock_detailed',{'world':world['id'],'actor':actor,'site':location,'clock':start}),
+           'actor':actor,'requested_units':str(_quantity(c['stock_units_per_detailed_act'],'DETAILED_STOCK_RATE',positive=True))}
+    row=_stock_group(world,location,c,[claim],start,start+1,'DETAILED_ACT')
+    if row['claims'][0]['stock_units_produced']<=0:return None
+    world['sites'][location].update(stock=row['closing_stock'],stock_production_input=row['closing_input'])
+    world.setdefault('controllerless_stock_history',[]).append(row)
+    return row
+
+
+def settle_controllerless_stock_period(world,actors,allocation,reserve):
+    """Existing period allocator owns hours and simultaneous bodily reserve.
+    All site claims share opening input; no one receives a first mover's
+    advantage or spends stock produced in this unordered interval.
+    """
+    from .period_reserve import claim_key
+    from .types import digest
+    from .routine_sources import ADULT_TRIAL_CLASS,adult_trial_envelope_matches
+    start=allocation['start_clock'];end=start+allocation['days'];groups={}
+    for p in allocation['qualified']:
+        if p['kind']!=STOCK_KIND:continue
+        if ((p.get('source_registry_confirmation') or {}).get('source_grade')!=ADULT_TRIAL_CLASS
+                or not adult_trial_envelope_matches(world,p)):
+            raise ValueError('STOCK_PERIOD_REQUIRES_ELECTED_TRIAL')
+        aid=p['actor'];site=p['location'];c=controllerless_stock_opening(world,aid,site)
+        if c is None or c!=p['controllerless_stock_contract_basis']:
+            raise ValueError('STOCK_PERIOD_OPENING_DIVERGENCE')
+        key=claim_key(p);body=reserve['claims'][key]
+        hours=Decimal(str(body['modeled_hours']))
+        covered=hours*Decimal(str(body['reserve_coverage']))
+        requested=(covered*_quantity(c['stock_units_per_hour'],'STOCK_HOURLY_RATE',positive=True)).quantize(UNIT,rounding=ROUND_DOWN)
+        groups.setdefault(site,[]).append({'id':key,'actor':aid,'source_ref':p['source_ref'],
+            'process_digest':digest(p),'modeled_hours':float(hours),
+            'reserve_coverage':body['reserve_coverage'],'requested_units':str(requested)})
+    planned=[_stock_group(world,site,controllerless_stock_contract(world,site),rows,start,end,'AGGREGATE_PERIOD')
+             for site,rows in sorted(groups.items())]
+    out=[]
+    for group in planned:
+        world['sites'][group['site']].update(stock=group['closing_stock'],stock_production_input=group['closing_input'])
+        world.setdefault('controllerless_stock_history',[]).append(group)
+        for q in group['claims']:
+            row={'worker':q['actor'],'site':group['site'],'source_ref':q['source_ref'],
+                 'start_clock':start,'end_clock':end,'group_ref':group['id'],'claim_ref':q['id'],
+                 'modeled_labor_hours':q['modeled_hours'],'stock_units_produced':q['stock_units_produced'],
+                 'no_wage_or_title_or_detailed_occurrence':True,'grade':GRADE}
+            row['id']=stable_id('controllerless_stock_period',row)
+            out.append(row)
+    world.setdefault('controllerless_stock_periods',[]).extend(out) if out else None
+    return out
+
+
+def actual_controllerless_stock_period(world,period_ref,source_ref):
+    """Exact independently settled result, not an actor-facing explanation.
+    Requalify the original period, source, reserve, pooled allocation and
+    output/input conservation; never infer success from a work label.
+    """
+    from .types import digest
+    from .period_reserve import claim_key
+    from .routine_sources import adult_trial_envelope_matches
+    def one(rows):return rows[0] if len(rows)==1 else None
+    p=one([q for q in world.get('historical_periods',[]) if q['id']==period_ref])
+    if p is None:return None
+    alloc=one([q for q in world.get('historical_time_allocations',[]) if q['id']==p['qualified_material_time_allocation_ref']])
+    if alloc is None or alloc.get('controllerless_stock_period_refs',[])!=p.get('controllerless_stock_period_refs',[]):return None
+    proc=one([q for q in p['processes'] if q.get('source_ref')==source_ref and q.get('kind')==STOCK_KIND])
+    if proc is None or not adult_trial_envelope_matches(world,proc):return None
+    row=one([q for q in world.get('controllerless_stock_periods',[]) if q['source_ref']==source_ref and q['id'] in p['controllerless_stock_period_refs']])
+    if row is None:return None
+    group=one([q for q in world.get('controllerless_stock_history',[]) if q['id']==row['group_ref']])
+    if group is None:return None
+    try:
+        if (row['id']!=stable_id('controllerless_stock_period',{k:v for k,v in row.items() if k!='id'})
+                or group['id']!=stable_id('controllerless_stock_group',{k:v for k,v in group.items() if k!='id'})
+                or group['mode']!='AGGREGATE_PERIOD' or (group['start_clock'],group['end_clock'])!=(p['start'],p['end'])
+                or group['contract_digest']!=digest(group['contract']) or group['contract']!=proc['controllerless_stock_contract_basis']
+                or row['claim_ref']!=claim_key(proc) or row['worker']!=proc['actor'] or row['site']!=proc['location']
+                or row['site']!=group['site'] or (row['start_clock'],row['end_clock'])!=(p['start'],p['end'])):return None
+        claims=group['claims'];expected=[]
+        for q in claims:
+            pr=one([x for x in p['processes'] if x.get('source_ref')==q['source_ref'] and x.get('kind')==STOCK_KIND])
+            b=one([x for x in alloc['simultaneous_body_reserve_claims'] if x['id']==q['id']])
+            if (pr is None or b is None or not adult_trial_envelope_matches(world,pr)
+                    or pr['location']!=group['site'] or pr['actor']!=q['actor'] or digest(pr)!=q['process_digest']
+                    or claim_key(pr)!=q['id'] or pr['controllerless_stock_contract_basis']!=group['contract']
+                    or b['modeled_hours']!=q['modeled_hours'] or b['reserve_coverage']!=q['reserve_coverage']):return None
+            amount=(Decimal(str(q['modeled_hours']))*Decimal(str(q['reserve_coverage']))*
+                    _quantity(group['contract']['stock_units_per_hour'],'STOCK_HOURLY_RATE',positive=True)).quantize(UNIT,rounding=ROUND_DOWN)
+            if amount!=Decimal(q['requested_units']):return None
+            expected.append({'id':q['id'],'requested_units':str(amount)})
+        if len({q['id'] for q in claims})!=len(claims):return None
+        pool=_quantity(group['opening_input'],'STOCK_INPUT')
+        amounts={q['id']:v for q,v in _allocate(pool,expected)}
+        if any(Decimal(str(q['stock_units_produced']))!=amounts.get(q['id'],Decimal(0)) or q['input_units_consumed']!=q['stock_units_produced'] for q in claims):return None
+        total=sum(amounts.values(),Decimal(0))
+        if (Decimal(str(group['closing_input']))!=pool-total
+                or Decimal(str(group['closing_stock']))!=Decimal(str(group['opening_stock']))+total):return None
+        q=one([x for x in claims if x['id']==row['claim_ref']])
+        if q is None or q['stock_units_produced']!=row['stock_units_produced'] or q['modeled_hours']!=row['modeled_labor_hours']:return None
+        return copy(row)
+    except (KeyError,TypeError,ValueError,ArithmeticError):return None

@@ -18,7 +18,8 @@ OPTIONAL={'ordinary_route_network','ordinary_objects','public_notices','ordinary
           'opening_holdings','opening_accounts'}
 SITE_FIELDS={'food','stock','access','admitted','shared_household_food','mutual_aid_food',
              'provisioning_rule','food_price','ordinary_environment','ordinary_surfaces',
-             'ordinary_surface_limits','ordinary_surface_orientation','ordinary_lived_course'}
+             'ordinary_surface_limits','ordinary_surface_orientation','ordinary_lived_course',
+             'controllerless_stock_production','stock_production_input'}
 
 
 def _text(x,limit=160):
