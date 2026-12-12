@@ -17,7 +17,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 68a11fb6b2b5036eba73856b476c5cad0e8af748
+          ref: 36133792a368667c71b67ae9129c45033999df26
           fetch-depth: 2
           persist-credentials: false
       - uses: actions/setup-python@v5
@@ -25,17 +25,20 @@ jobs:
           python-version: '3.12'
       - name: exact inter-pool production and circulation candidate
         run: |
-          test "$(git rev-parse HEAD)" = 68a11fb6b2b5036eba73856b476c5cad0e8af748
-          test "$(git rev-parse HEAD^)" = 7598789ce798918a0647d8b217444518c1bdbbeb
-          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/material_provisioning.py)" = f38f3213563a9e991ea45526d1fa8cfdc2118367
+          test "$(git rev-parse HEAD)" = 36133792a368667c71b67ae9129c45033999df26
+          test "$(git rev-parse HEAD^)" = e4abaa95e9cb6396d8a3c5601ee8bac05e400750
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/material_provisioning.py)" = 910b04739984e1c5f83b7f72afe7d8884c88cd2d
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h363_polycentric_stock.py)" = d14ca8ce46867bd15169efa7d2f27b722c9850d4
+          test "$(git rev-parse HEAD^2)" = 5d7f9061f7c75b3473a5ee32058f3e13525da853
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/continuity_clock.py)" = f1c8210ff93c3925fb746b90b1e015b283eb9eab
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h368_interpool_reproduction.py)" = 04911b9b930ec6544fa01d11f4c8f69fa047e22f
       - name: material boundary and inherited supply regression in both modes
         working-directory: SEAM/ORACLE/UM_SOROK_ORGANISM_R3
         env:
           PYTHONPATH: ".:tests"
         run: |
           set +e
-          tests=(tests.test_h363_polycentric_stock tests.test_h285_controllerless_stock tests.test_h38_m2_institutional_supply tests.test_h329_stock_circulation tests.test_h325_stock_household tests.test_h351_stock_reopening tests.test_h356_stock_input_meaning tests.test_h336_stock_inquiry tests.test_h137_originary_world tests.test_convergence_prospective_stock_means)
+          tests=(tests.test_h368_interpool_reproduction tests.test_h363_polycentric_stock tests.test_h285_controllerless_stock tests.test_h38_m2_institutional_supply tests.test_h329_stock_circulation tests.test_h325_stock_household tests.test_h351_stock_reopening tests.test_h356_stock_input_meaning tests.test_h336_stock_inquiry tests.test_h137_originary_world tests.test_convergence_prospective_stock_means)
           python -m unittest -v "${tests[@]}"
           normal=$?
           python -O -m unittest -v "${tests[@]}"
