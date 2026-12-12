@@ -332,9 +332,11 @@ def actual_household_delivery_and_feeding(world,household_ref,delivery_ref,feedi
         return None
     expected=stable_id('independently_performed_feeding',{'world':world['id'],'clock':clock,
                 'giver':giver,'recipient':recipient,'origin':feed['food_source']})
+    from .bodily_care_contact import _actual_feeding
     ev=[e for e in world.get('public_history',[]) if e.get('material_feeding_ref')==feeding_ref
-         and e.get('actor')==giver and e.get('clock')==clock and e.get('action')=='FEED'
-         and e.get('target')==recipient and e.get('status')=='PERFORMED']
+         and e.get('clock')==clock and e.get('status')=='PERFORMED']
+    if len(ev)!=1 or _actual_feeding(world,ev[0],c['site'])!=feed:
+        raise ValueError('HOUSEHOLD_FEEDING_ACTUAL_OCCURRENCE_DIVERGENCE')
     labor=[r for r in world.get('social_reproductive_labor',[])
            if r.get('material_feed_ref')==feeding_ref and r.get('work_kind')=='DIRECT_MATERIAL_FEEDING'
            and r.get('giver')==giver and r.get('recipient')==recipient and r.get('clock')==clock
@@ -354,6 +356,59 @@ def actual_household_delivery_and_feeding(world,household_ref,delivery_ref,feedi
            'not_identical_food_unit_or_exclusive_causal_attribution':True,
            'not_personal_reception_or_motive_or_knowledge_of_chain':True,'grade':GRADE}
     return {**basis,'id':stable_id('actual_household_delivery_and_feeding',basis)}
+
+
+def read_household_nourishment_experience(ledger,household_ref,delivery_ref,feeding_ref,*,world_id='w1'):
+    """Join exact material history to the particular recipient's OWN ledger receipt.
+
+    No fabricated experience from bodily improvement. Actual visual reception
+    and source-anonymous tactile contact can differ for the same food transfer.
+    This is an analyst's source join, not an actor-facing reconstruction.
+    """
+    from .ordinary_life import read_actor_lived_course
+    from .bodily_care_contact import FEED_KIND
+    version,world=ledger.world(world_id)
+    actual=actual_household_delivery_and_feeding(world,household_ref,delivery_ref,feeding_ref)
+    if actual is None:return None
+    t=actual['feeding_clock'];aid=actual['recipient'];giver=actual['giver']
+    course=read_actor_lived_course(ledger,aid,t-1,t,world_id=world_id)
+    if ledger.world(world_id)[0]!=version:raise ValueError('HOUSEHOLD_NOURISHMENT_READ_CUT_CHANGED')
+    rows=[r for r in course['timeline'] if r['kind']=='OWN_DETAILED_RECEIPT'
+          and r['start_clock']==t-1 and r['end_clock']==t]
+    if len(rows)>1:raise ValueError('HOUSEHOLD_NOURISHMENT_OWN_RECEIPT_AMBIGUOUS')
+    row=rows[0] if rows else None
+    ev=next(e for e in world['public_history'] if e.get('material_feeding_ref')==feeding_ref)
+    primary=ev['primary_occurrence_cue_ref']
+    contact_refs={c['id'] for c in world.get('cues',[]) if c.get('feeding_contact_material_ref')==feeding_ref
+                  and c.get('kind')==FEED_KIND and c.get('private_to')==aid
+                  and c.get('clock')==t and c.get('location')==actual['site']}
+    received=[]
+    if row is not None and row['participated'] and row['location']==actual['site']:
+        expected=(row.get('undergone_effect_kind')=='RECEIVED_FEEDING' and row['own_attempted_operation'] is None
+                  if ev['action']=='FEED' else row['own_attempted_operation']=='SIGNAL')
+        if expected and row['felt_effect_not_objective_cause']=='SOMATIC_CARE_CANDIDATE':
+            for sign in row['received_sign_sources']:
+                if (sign['ref']==primary and ev['action']=='FEED' and sign['kind']=='performed_feed'
+                        and sign['source_actor']==giver and sign['modality']=='visual'):
+                    received.append({'cue_ref':sign['ref'],'kind':'OWN_RECEIVED_VISIBLE_FEEDING_ACT',
+                                     'source_actor_as_received':giver})
+                elif (ev['action']=='SIGNAL' and sign['ref'] in ev.get('coactor_contribution_cue_refs',[])
+                        and sign['kind']=='performed_feed' and sign['source_actor']==giver
+                        and sign['modality']=='visual'):
+                    received.append({'cue_ref':sign['ref'],'kind':'OWN_RECEIVED_VISIBLE_FEEDING_ACT',
+                                     'source_actor_as_received':giver})
+                elif (sign['ref'] in contact_refs and sign['kind']==FEED_KIND
+                        and sign['modality']=='tactile' and sign['source_actor'] is None):
+                    received.append({'cue_ref':sign['ref'],'kind':'OWN_RECEIVED_SOURCE_ANONYMOUS_FEEDING_CONTACT',
+                                     'source_actor_as_received':None})
+    result={'actual_material_relation_analyst_only':actual,'actor':aid,'ledger_cut':course['ledger_cut'],
+            'own_detailed_receipt_ref':row['id'] if received else None,
+            'own_experience_ref':row['experience_ref'] if received else None,
+            'qualified_received_feeding_signs':received,
+            'personal_source_status':('QUALIFIED_PARTICULAR_RECEIVED_FEEDING' if received
+                else 'NO_QUALIFIED_PARTICULAR_RECEIVED_FEEDING_SIGN_NOT_NO_EXPERIENCE'),
+            'not_known_material_ancestry_or_affection_or_formed_orientation':True,'grade':GRADE}
+    return {**result,'id':stable_id('household_nourishment_experience',result)}
 
 
 def personally_lived_household_activity(world,actor,household_ref):
