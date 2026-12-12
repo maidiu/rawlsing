@@ -589,7 +589,7 @@ def effective_routine_dose(row):
                if row['operation'] in ('FEED','EAT','BUY_FOOD') else {})}
 
 
-def possible_routine_revisions(actor,experience,event_ref,*,local_replay=False):
+def possible_routine_revisions(actor,experience,event_ref,*,local_replay=False,world=None):
     """Actual current lived occasion, optional reconstitution of own routine.
 
     No analyst-only absence, hidden resource fact or other person's motive
@@ -656,7 +656,13 @@ def possible_routine_revisions(actor,experience,event_ref,*,local_replay=False):
             # without a fictional intermediate full-dose commitment.
             modes=['RETIRE','RESUME','RESIZE'] if dose['state']=='PAUSED' else ['PAUSE','RETIRE','RESIZE']
             from .historical_routine_reorganization import available_methods
-            methods=available_methods(actor,basis,local_replay=local_replay)
+            current_statement_qualified=False
+            if statement_basis is not None and world is not None:
+                from .prospective_course_statement import statement_revision_standing
+                try:
+                    current_statement_qualified=statement_revision_standing(world,actor,{'basis':basis,'event_ref':event_ref,'clock':clock})
+                except (KeyError,ValueError,TypeError):pass
+            methods=available_methods(actor,basis,local_replay=local_replay,current_statement_qualified=current_statement_qualified)
             out.append({'kind':'REVISE_RECURRENT_ROUTINE','basis':basis,'allowed_modes':modes,
                         **({'historically_available_regulatory_methods':methods} if methods else {}),
                         'original_ceiling':effective_routine_dose({k:v for k,v in row.items() if k!='revisions'}),

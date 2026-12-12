@@ -2373,7 +2373,7 @@ class ConstitutiveRuntime:
                    if (regulatory_methods:=possible_regulatory_methods(method_view,experience,objective_ref)) else {}),
                 **({'historically_possible_routine_revisions':routine_revisions}
                    if (routine_revisions:=possible_routine_revisions(
-                       method_view,experience,objective_ref)) else {}),
+                       method_view,experience,objective_ref,world=world)) else {}),
                 **({'historically_possible_work_care_concerns':work_care_concerns}
                    if (work_care_concerns:=possible_work_care_concerns(actors[aid],experience,objective_ref)) else {}),
                 **({'historically_possible_cross_setting_concerns':cross_setting_concerns}

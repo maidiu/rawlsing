@@ -137,6 +137,11 @@ def _settled_method_uses(a, form, site, before_clock, *, original_applications_o
                     or rb.get('event_ref')!=rev.get('event_ref') or ro.get('status')!='PERFORMED'
                     or ep[1].get('selected_project_refs')!=ro.get('selected_project_refs')
                     or ro.get('operation') not in b['possible_operations']):continue
+            if not ro.get('selected_project_refs'):
+                if (not _statement_dependencies(a,b) or b['location']!=site
+                        or not _statement_origin_actor_standing(a,rev,*ep)):continue
+                revisions=_get(a,'qualified_statement_method_revision_refs')
+                if revisions is not None and rev['id'] not in revisions:continue
             if not _retained_application_standing(a,form,rev):continue
             if b['location']!=site:
                 transfer=cross_setting_method_basis(a,form,rb)
@@ -400,7 +405,7 @@ def qualified_statement_method_course_refs(world,actor,revision_refs):
         for q in r.get('modeled_course_receipts',[]) if _actual_course_receipt(world,actor,r,q)})
 
 
-def qualified_statement_method_application_refs(world,actor,course_refs):
+def qualified_statement_method_application_refs(world,actor,course_refs,revision_refs):
     """Join exact settled application independently of original acquisition."""
     from .routine_sources import resolve_routine_revision_material_application
     refs=[];standing=set(course_refs)
@@ -411,6 +416,7 @@ def qualified_statement_method_application_refs(world,actor,course_refs):
             f=actor.get('forms',{}).get((rev or {}).get('regulatory_method_ref'),{})
             if (not ref or _course_receipt_key(r['id'],digest(q)) not in standing
                     or not _statement_dependencies(actor,f.get('routine_reorganization_basis',{}))):continue
+            if rev.get('basis',{}).get('own_course_statement_basis') is not None and rev['id'] not in revision_refs:continue
             try:
                 app=resolve_routine_revision_material_application(world,actor,ref)
                 if app and app.get('disposition')=='REVISED_DOSE_SETTLED' and app.get('revision_ref')==rev['id']:refs.append(ref)
@@ -423,7 +429,7 @@ def statement_method_world_view(world,actor):
     courses=qualified_statement_method_course_refs(world,actor,revisions)
     return {**actor,'qualified_statement_method_revision_refs':revisions,
             'qualified_statement_method_course_refs':courses,
-            'qualified_statement_method_application_refs':qualified_statement_method_application_refs(world,actor,courses)}
+            'qualified_statement_method_application_refs':qualified_statement_method_application_refs(world,actor,courses,revisions)}
 
 
 def _statement_dependencies(a,b,seen=()):
@@ -568,10 +574,15 @@ def qualify_method(actor,experience,event_ref,proposal,*,issued_statement_method
                 if b['id']==offer['basis_ref'])
 
 
-def available_methods(actor,basis,*,local_replay=False):
+def available_methods(actor,basis,*,local_replay=False,current_statement_qualified=False):
     """Additional sources of interpretation, NOT a gate on ordinary offers."""
     own=basis.get('own_attempt') or {}
-    if own.get('status')!='PERFORMED' or not own.get('selected_project_refs'):return []
+    if own.get('status')!='PERFORMED':return []
+    project_free=not own.get('selected_project_refs')
+    if project_free:
+        if not (current_statement_qualified or local_replay):return []
+        ep=_episode(actor,basis.get('event_ref'),basis.get('experience_ref'),own.get('operation'),own.get('option_ref'))
+        if not ep or not _statement_origin_actor_standing(actor,{'basis':basis},*ep):return []
     out=[]
     for f in _get(actor,'forms',{}).values():
         b=f.get('routine_reorganization_basis')
@@ -580,6 +591,7 @@ def available_methods(actor,basis,*,local_replay=False):
                 or own.get('operation') not in b['possible_operations']
                 or not method_standing(actor,f) or not _statement_projection_allows(actor,b,local_replay=local_replay)):continue
         cross=b['location']!=basis.get('location')
+        if project_free and (cross or not _statement_dependencies(actor,b)):continue
         if cross and cross_setting_method_basis(actor,f,basis) is None:continue
         applications=reusable_method_applications(actor,f,basis)
         out.append({'method_ref':f['id'],'meaning_hypothesis':f['content'],

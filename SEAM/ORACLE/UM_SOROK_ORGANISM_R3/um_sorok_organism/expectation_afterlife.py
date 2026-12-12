@@ -943,8 +943,49 @@ def _affect_history(owner, expectation, aff):
     return _affect_history_digest(owner,expectation,aff) is not None
 
 
+def _joint_care_affect_selection(selection):
+    """Reuse native exact addressed selection, not merely available projects."""
+    ids=selection.get('selected_project_refs');actor=selection.get('actor')
+    clock=selection.get('as_of_clock');request=selection.get('world_request') or {}
+    recipient=request.get('addressed_party_ref');courses=selection.get('selected_addressed_courses')
+    if (selection.get('project_id') is not None or type(ids) is not list or not 2<=len(ids)<=8
+            or any(type(x) is not str or not x for x in ids) or len(set(ids))!=len(ids)
+            or type(actor) is not str or type(clock) is not int or type(recipient) is not str or not recipient
+            or recipient==actor or request!={'operation':'CARE','addressed_party_ref':recipient,'material_object_ref':None}
+            or selection.get('option_id')!=stable_id('joint_practical_option',{'actor':actor,'clock':clock,'action':'CARE','projects':sorted(ids)})
+            or type(courses) is not list or len(courses)!=len(ids)
+            or any(type(c) is not dict or set(c)!={'project_id','option_id','addressed_party_ref'}
+                   or type(c['option_id']) is not str or not c['option_id'] or c['addressed_party_ref']!=recipient for c in courses)
+            or [c['project_id'] for c in courses]!=ids or len({c['option_id'] for c in courses})!=len(ids)):
+        return None
+    return {'selected_project_refs':copy(ids),'joint_option_ref':selection['option_id'],
+            'selected_addressed_courses':copy(courses),'recipient_ref':recipient,'at_choice_clock':clock}
+
+
 def freeze_exercised_affect_candidates(selection):
-    """Only the explicitly selected alternative, not all offered courses."""
+    """Only explicitly selected alternatives, not all offered courses.
+
+    Keep H25 singular semantics; add only actual same-recipient CARE whose
+    native selection already binds each individual course and the joint act.
+    """
+    if (selection.get('status')=='ACTOR_POLICY_PRACTICAL_ATTEMPT'
+            and not selection.get('possible_end_trial') and selection.get('project_id') is None):
+        joint=_joint_care_affect_selection(selection)
+        if not joint:return []
+        result=[]
+        for course in joint['selected_addressed_courses']:
+            rows=[r for r in selection.get('selected_course_affects_analytic_only',[])
+                  if r.get('project_id')==course['project_id'] and r.get('option_id')==course['option_id']]
+            if len(rows)>1:return []
+            if not rows:continue
+            for a in rows[0]['affects']:
+                if (type(a.get('depth')) is int and a['depth']>=2
+                        and a.get('basis',{}).get('formation_source') is None
+                        and a.get('basis',{}).get('singing_course_context') is None
+                        and a.get('actor')==selection['actor'] and a.get('project_ref')==course['project_id']):
+                    result.append({'affect_ref':a['id'],'affect_digest':digest(a),'project_ref':course['project_id'],
+                                   'option_ref':course['option_id'],**copy(joint)})
+        return result
     if (selection.get('status')!='ACTOR_POLICY_PRACTICAL_ATTEMPT'
             or selection.get('possible_end_trial') or not selection.get('option_id')
             or not isinstance(selection.get('project_id'),str)):return []
@@ -954,6 +995,42 @@ def freeze_exercised_affect_candidates(selection):
     return [{'affect_ref':a['id'],'affect_digest':digest(a),'project_ref':rows[0]['project_id'],
              'option_ref':rows[0]['option_id']} for a in rows[0]['affects']
             if type(a.get('depth')) is int and a['depth']>=2 and a.get('basis',{}).get('formation_source') is None]
+
+
+def _joint_care_affect_receipts(owner,view,ep,path):
+    """Conserve all selected courses of ONE settled, personally received act."""
+    aid=view['id'];ev=ep['event_ref'];ex=ep['experience_ref'];clock=ep['clock']
+    ids=ep.get('selected_project_refs',[]);recipient=ep.get('selected_addressed_party_ref')
+    if (ep.get('actor_felt_attempt')!='CARE' or type(ids) is not list or not 2<=len(ids)<=8
+            or any(type(x) is not str or not x for x in ids) or len(set(ids))!=len(ids)
+            or type(recipient) is not str or not recipient or recipient==aid
+            or ep.get('selected_material_object_ref') is not None
+            or path.get('own_action')!='CARE' or path.get('provisional_end_trial_ref_analytic_only') is not None
+            or path.get('practical_option_ref')!=stable_id('joint_practical_option',{'actor':aid,'clock':clock-1,'action':'CARE','projects':sorted(ids)})):
+        return None
+    part=_one([q for q in view['participation_history'] if q.get('actor')==aid and q.get('event_ref')==ev
+               and q.get('experience_ref')==ex and q.get('own_attempted_operation')=='CARE'])
+    signs=[q['cue_ref'] for q in ep.get('personally_perceived_sign_sources',[]) if q.get('kind')=='performed_care'
+           and q.get('source_actor')==aid and q.get('cue_ref') in ep.get('received_sign_refs',[])
+           and q.get('cue_ref') in path.get('received_cue_refs',[])]
+    if (not part or part.get('own_status')!='PERFORMED' or part.get('own_selected_addressed_party_ref')!=recipient
+            or part.get('experienced_clock')!=clock or len(signs)!=1 or signs[0] not in part.get('received_cue_refs',[])
+            or part.get('id')!=stable_id('participation',{'actor':aid,'event':ev,'experience':ex,'operation':'CARE'})):
+        return None
+    receipts={}
+    for pid in ids:
+        p=_one([p for p in _history(owner,'projects') if p.get('id')==pid])
+        if not p:return None
+        own=_one([q for q in p.get('operational_history',[]) if q.get('event')==ev and q.get('operation')=='CARE'
+                  and q.get('project')==pid and q.get('performed_status')=='PERFORMED'
+                  and q.get('selected_at_actor_attempt') is True and q.get('intent_attribution')=='ACTOR_POLICY_SELECTED_MULTIPLE_PROJECT_COURSES'])
+        lived=_one([q for q in p.get('lived_attempt_history',[]) if q.get('event')==ev and q.get('project')==pid
+                    and q.get('attempted_operation')=='CARE' and q.get('felt')=='SOMATIC_ATTEMPT_ONLY'])
+        if (not own or not lived or signs[0] not in lived.get('accessible_cue_refs',[])
+                or own.get('object_transformation',{}).get('participant_settlement')!={'actor':aid,'operation':'CARE',
+                    'recipient':recipient,'status':'PERFORMED','world_audit_not_actor_knowledge':True}):return None
+        receipts[pid]=(own,lived)
+    return receipts,part
 
 
 def exercised_affect_source_rows(owner, location, before_clock, episode_refs=None):
@@ -973,25 +1050,45 @@ def exercised_affect_source_rows(owner, location, before_clock, episode_refs=Non
     for ep in _history(owner,'lived_genesis_episodes'):
         if (ep.get('event_ref') not in bearing or ep.get('actor')!=aid or ep.get('location')!=location or type(ep.get('clock')) is not int
                 or ep['clock']>=before_clock or ep.get('selection_source')!='ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE'
-                or ep.get('selected_possible_end_trial_ref') or len(ep.get('selected_project_refs',[]))!=1
+                or ep.get('selected_possible_end_trial_ref') or not ep.get('selected_project_refs')
                 or (episode_refs is not None and ep.get('id') not in episode_refs)):continue
-        ev=ep['event_ref'];ex=ep['experience_ref'];pid=ep['selected_project_refs'][0];op=ep.get('actor_felt_attempt')
+        ev=ep['event_ref'];ex=ep['experience_ref'];ids=ep['selected_project_refs'];op=ep.get('actor_felt_attempt')
         path=by_event.get(ev)
-        if (not path or path.get('experience_ref')!=ex or path.get('purpose_status')!='ACTOR_POLICY_SELECTED_PROJECT_COURSE'
-                or path.get('selected_project_refs')!=[pid] or path.get('practical_option_ref')!=ep.get('selected_practical_option_ref')
+        purpose=path.get('purpose_status') if path else None
+        plural=purpose=='ACTOR_POLICY_SELECTED_MULTIPLE_PROJECT_COURSES'
+        if (not path or path.get('experience_ref')!=ex
+                or (not plural and (purpose!='ACTOR_POLICY_SELECTED_PROJECT_COURSE' or len(ids)!=1))
+                or path.get('selected_project_refs')!=ids or path.get('practical_option_ref')!=ep.get('selected_practical_option_ref')
                 or not path.get('selected_exercised_affect_candidates_analytic_only') or not performed_episode(view,ep)):
             continue
         if ep.get('id')!=stable_id('personally_lived_genesis_episode',{'actor':aid,'event':ev,'experience':ex}):continue
-        project=_one([p for p in _history(owner,'projects') if p.get('id')==pid])
-        if not project:continue
-        own=_one([h for h in project.get('operational_history',[]) if h.get('event')==ev and h.get('operation')==op
-                  and h.get('project')==pid and h.get('performed_status')=='PERFORMED'
-                  and h.get('selected_at_actor_attempt') is True and h.get('intent_attribution')=='ACTOR_POLICY_SELECTED_PROJECT_COURSE'])
-        if not own:continue
+        joint=_joint_care_affect_receipts(owner,view,ep,path) if plural else None
+        if plural and not joint:continue
         for w in path['selected_exercised_affect_candidates_analytic_only']:
+            pid=w.get('project_ref') if plural else ids[0]
+            if plural:
+                receipts,part=joint
+                roster=w.get('selected_addressed_courses')
+                if (pid not in receipts or w.get('selected_project_refs')!=ids
+                        or w.get('joint_option_ref')!=path['practical_option_ref']
+                        or w.get('at_choice_clock')!=ep['clock']-1 or w.get('recipient_ref')!=ep.get('selected_addressed_party_ref')
+                        or _joint_care_affect_selection({'actor':aid,'as_of_clock':ep['clock']-1,
+                            'project_id':None,'selected_project_refs':ids,'option_id':path['practical_option_ref'],
+                            'world_request':{'operation':'CARE','addressed_party_ref':w['recipient_ref'],'material_object_ref':None},
+                            'selected_addressed_courses':roster}) is None
+                        or _one([q for q in roster if q['project_id']==pid and q['option_id']==w.get('option_ref')]) is None):continue
+                own=receipts[pid][0]
+            else:
+                project=_one([p for p in _history(owner,'projects') if p.get('id')==pid])
+                if not project:continue
+                own=_one([h for h in project.get('operational_history',[]) if h.get('event')==ev and h.get('operation')==op
+                          and h.get('project')==pid and h.get('performed_status')=='PERFORMED'
+                          and h.get('selected_at_actor_attempt') is True and h.get('intent_attribution')=='ACTOR_POLICY_SELECTED_PROJECT_COURSE'])
+                if not own:continue
             pair=_one([(e,a) for e in _history(owner,'expectations') for a in e.get('affective_organizations',[])
                        if a.get('id')==w.get('affect_ref')])
-            if (not pair or w.get('project_ref')!=pid or w.get('option_ref')!=path.get('practical_option_ref')
+            if (not pair or w.get('project_ref')!=pid or (not plural and w.get('option_ref')!=path.get('practical_option_ref'))
+                    or (plural and pair[1].get('basis',{}).get('singing_course_context') is not None)
                     or pair[1].get('project_ref')!=pid or type(pair[1].get('depth')) is not int
                     or pair[1]['depth']<2 or digest(pair[1])!=w.get('affect_digest')
                     or pair[1]['basis'].get('location')!=location or not _affect_history(owner,*pair)):
@@ -1005,6 +1102,10 @@ def exercised_affect_source_rows(owner, location, before_clock, episode_refs=Non
                'episode_ref':ep['id'],'event_ref':ev,'experience_ref':ex,'operation':op,'location':location,
                'as_of_clock':before_clock,'episode_digest':digest(ep),'selection_digest':digest(w),
                'operational_receipt_digest':digest(own),'received_sign_refs':received,
+               **({'joint_care_receipt':{'selected_project_refs':copy(ids),'joint_option_ref':w['joint_option_ref'],
+                    'selected_addressed_courses':copy(roster),'recipient_ref':w['recipient_ref'],
+                    'participation_digest':digest(part),'all_selected_course_receipts':[{
+                        'project_ref':p,'operational_digest':digest(receipts[p][0]),'lived_digest':digest(receipts[p][1])} for p in ids]}} if plural else {}),
                'not_causal_choice_or_new_means_grant':True,'grade':GRADE}
             rows.append((ep['clock'],{'id':stable_id('exercised_activity_affect_source',b),**b}))
     return [r for _,r in sorted(rows,key=lambda v:(v[0],v[1]['id']),reverse=True)]
