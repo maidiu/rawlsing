@@ -1,0 +1,2 @@
+# H223 owner-compatible detached proposal
+Base CONVERGENCE 5bf657179801aa5444c17cc0e5f5cee829f6f128, household blob 59f38346d304c0837502ca8f41e020934f9ec953. Exact isolated H221–222 slice only; no H216–220 dependencies. Reuses existing runtime household practical owner and ordinary occurrence read, does not add recruitment or circumvent inhibition. Native owner witness included separately. Actual selection by shared owner is not yet demonstrated. Source-matched unexecuted proposal, apply and test on a disposable cut, do not overwrite shared owner or infer receiving.
