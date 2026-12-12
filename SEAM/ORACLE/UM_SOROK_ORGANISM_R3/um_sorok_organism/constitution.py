@@ -630,6 +630,8 @@ def compose(constitution,access,limit=50):
                    if 'affective_motif_objects' in aff['basis'] else {}),
                 **({'material_investment_object':copy(aff['basis']['material_investment_object'])}
                    if 'material_investment_object' in aff['basis'] else {}),
+                **({'material_investment_objects':copy(aff['basis']['material_investment_objects'])}
+                   if 'material_investment_objects' in aff['basis'] else {}),
                 **({'material_affect_scope':copy(aff['basis']['material_affect_scope'])}
                    if 'material_affect_scope' in aff['basis'] else {}),
                 'not_public_self_knowledge':True,'grade':GRADE})

@@ -434,10 +434,110 @@ def _historical_relation_object(history, memory, relation_ref):
             'not_current_activation_or_objective_fact':True}
 
 
+def _historical_own_play_investment_object(history,memory,record,basis):
+    """Own selected play can become an object of reflection, not a new act.
+
+    Only the personally performed formation course qualifies this entrance.
+    A later investment formed through receiving another person's act needs
+    its own received-memory owner; it cannot impersonate an own episode.
+    """
+    from .material_investments import material_investment_standing,_performed_material_course
+    from .historical_new_direction import _view,_one
+    from .ordinary_occasions import MATERIAL_PLAY_ACTIVITIES
+    aid=_relation_actor(history);obj=record.get('material_object_ref')
+    ev=record.get('origin_event');ex=record.get('experience_ref')
+    if (not isinstance(basis,dict) or basis.get('actor')!=aid
+            or basis.get('material_object_ref')!=obj
+            or basis.get('origin_event')!=ev or basis.get('origin_experience_ref')!=ex):return None
+    later=basis.get('later_independent_course')
+    if not isinstance(later,dict):return None
+    encounter=later.get('encounter')
+    if not isinstance(encounter,dict):return None
+    op=encounter.get('own_attempt_as_felt');sign=later.get('cue_ref')
+    if (not isinstance(op,str) or op not in MATERIAL_PLAY_ACTIVITIES
+            or not isinstance(sign,str) or not sign
+            or encounter.get('event_ref')!=ev or encounter.get('experience_ref')!=ex
+            or encounter.get('encounter_ref') not in record.get('source_personal_encounter_refs',[])):return None
+    a=_view(history)
+    path=_one([p for p in a['evidence_paths'] if p.get('event')==ev and p.get('experience_ref')==ex])
+    if not path:return None
+    receipt=_one([s for s in path.get('lived_affect_signs_analytic_only',[])
+        if s.get('ref')==sign and s.get('kind')=='performed_'+op.lower() and s.get('source_actor')==aid])
+    terms=memory.get('cue_terms',[])
+    if not receipt or type(terms) is not list or not set(t for t in terms if isinstance(t,str))&set(receipt.get('tags',[])):return None
+    if _performed_material_course(history,encounter,op)!=later or not material_investment_standing(history,record):return None
+    origin={'event_ref':ev,'experience_ref':ex,'clock':later['clock'],'sign_ref':sign,
+            'operation':op,'encounter_ref':encounter['encounter_ref'],'episode_ref':later['episode_ref']}
+    return {'investment_ref':record['id'],'material_object_ref':obj,'investment_digest':digest(record),
+            'origin_own_material_play':origin,'not_current_activation_or_verified_self_explanation':True}
+
+
+def _historical_received_play_investment_object(history,memory,record,basis):
+    """Particular received Other's act, never an inferred own performance."""
+    from .material_investments import material_investment_standing
+    from .ordinary_occasions import MATERIAL_PLAY_ACTIVITIES
+    aid=_relation_actor(history);obj=record.get('material_object_ref')
+    ev=record.get('origin_event');ex=record.get('experience_ref')
+    w=memory.get('received_event_memory')
+    if (not isinstance(w,dict) or not received_event_memory_standing(history,aid,memory)
+            or basis.get('actor')!=aid or basis.get('material_object_ref')!=obj
+            or basis.get('origin_event')!=ev or basis.get('origin_experience_ref')!=ex
+            or not isinstance(obj,str) or not obj):return None
+    later=basis.get('later_other_encounter')
+    if not isinstance(later,dict):return None
+    ref=later.get('encounter_ref')
+    other=basis.get('other_as_received')
+    kinds={'performed_'+op.lower() for op in MATERIAL_PLAY_ACTIVITIES}
+    if (later.get('event_ref')!=ev or later.get('experience_ref')!=ex
+            or later.get('own_attempt_as_felt') is not None
+            or ref not in record.get('source_personal_encounter_refs',[])
+            or not isinstance(other,str) or not other or other==aid
+            or w.get('source_actor')!=other or w.get('sign_kind') not in kinds):return None
+    encounters=[q for q in _history_rows(history,'object_encounters') if q.get('id')==ref]
+    if len(encounters)!=1:return None
+    q=encounters[0];sign=w['sign_ref']
+    if (q.get('actor')!=aid or q.get('material_object_ref')!=obj
+            or q.get('event_ref')!=ev or q.get('experience_ref')!=ex
+            or q.get('personally_attempted_operation') is not None
+            or q.get('perceived_cue_ref')!=sign or q.get('source_kind')!=w['sign_kind']
+            or q.get('received_material_variation')!=later.get('received_material_variation')
+            or not isinstance(q.get('received_material_variation'),dict)
+            or q['received_material_variation'].get('source_actor_as_received')!=other
+            or digest(q)!=later.get('encounter_digest')):return None
+    path=_unique_origins(_history_rows(history,'evidence_paths'),'event',{ev}).get(ev)
+    signs=[s for s in (path or {}).get('lived_affect_signs_analytic_only',[]) if s.get('ref')==sign]
+    terms=memory.get('cue_terms',[])
+    if (len(signs)!=1 or type(terms) is not list
+            or not set(t for t in terms if isinstance(t,str))&set(signs[0].get('tags',[]))
+            or not material_investment_standing(history,record)):return None
+    origin={k:w[k] for k in ('event_ref','experience_ref','clock','location','sign_ref',
+                              'source_actor','sign_kind','received_source_digest')}
+    origin['encounter_ref']=ref
+    return {'investment_ref':record['id'],'material_object_ref':obj,'investment_digest':digest(record),
+            'origin_received_material_play':origin,'not_current_activation_or_verified_self_explanation':True}
+
+
+def received_play_reflection_sign(history,aid,option,origin):
+    """A selected received-memory option supplies its own exact outward sign."""
+    from .ordinary_occasions import MATERIAL_PLAY_ACTIVITIES
+    if not isinstance(origin,dict):return None
+    memories=[m for m in _history_rows(history,'memories') if m.get('id')==option.get('memory_ref')]
+    if len(memories)!=1:return None
+    m=memories[0];w=m.get('received_event_memory')
+    if (not isinstance(w,dict) or w!=option.get('received_event_memory')
+            or not received_event_memory_standing(history,aid,m)
+            or any(origin.get(k)!=w.get(k) for k in ('event_ref','experience_ref','clock','location',
+                    'sign_ref','source_actor','sign_kind','received_source_digest'))
+            or w.get('sign_kind') not in {'performed_'+op.lower() for op in MATERIAL_PLAY_ACTIVITIES}):return None
+    path=_unique_origins(_history_rows(history,'evidence_paths'),'event',{w['event_ref']}).get(w['event_ref'])
+    signs=[s for s in (path or {}).get('lived_affect_signs_analytic_only',[]) if s.get('ref')==w['sign_ref']]
+    return signs[0] if len(signs)==1 else None
+
+
 def _historical_material_investment_object(history, memory, investment_ref):
     """An exact previously acquired material concern as object of reflection.
 
-    A retained ordinary memory of the actual formative inspection is required.
+    Require a retained memory of the exact formative own act or received Other.
     This is an analytic object identity, never a report of conscious access to
     the underlying investment, its personal_meaning, or the object's true state.
     The independently settled historical source need not be currently recruited.
@@ -447,11 +547,23 @@ def _historical_material_investment_object(history, memory, investment_ref):
     aid=_relation_actor(history)
     rows=[r for r in _history_rows(history,'material_investments') if r.get('id')==investment_ref]
     if len(rows)!=1:return None
-    r=rows[0];b=r.get('material_revision_basis',r.get('open_material_basis'))
+    r=rows[0]
+    typed=[k for k in ('material_revision_basis','open_material_basis',
+                       'reciprocal_material_basis','own_product_reencounter_basis',
+                       'material_play_investment_basis','material_play_reconstitution_basis',
+                       'material_variation_basis') if k in r]
+    if len(typed)!=1:return None
+    b=r[typed[0]]
     if (r.get('actor')!=aid or not isinstance(b,dict)
-            or any(k in memory for k in ('received_event_memory','private_product_memory','private_motif_memory','ordinary_affect_memory'))
+            or any(k in memory for k in ('private_product_memory','private_motif_memory','ordinary_affect_memory'))
             or memory.get('origin')!=[r.get('origin_event')]
             or memory.get('experience')!=r.get('experience_ref')):return None
+    if typed[0]=='material_play_reconstitution_basis':
+        return _historical_received_play_investment_object(history,memory,r,b)
+    if 'received_event_memory' in memory:return None
+    if typed[0]=='material_play_investment_basis':
+        return _historical_own_play_investment_object(history,memory,r,b)
+    if typed[0]=='material_variation_basis':return None
     later=b.get('later_inspection');obj=r.get('material_object_ref')
     if (not isinstance(later,dict) or later.get('operation')!='INSPECT'
             or later.get('event_ref')!=r.get('origin_event')
@@ -471,7 +583,16 @@ def _historical_material_investment_object(history, memory, investment_ref):
     # Project-origin inspection requires its own independently received reader.
     if later.get('project_ref') is not None:return None
     own=_occurrence(a,later['event_ref'],later['experience_ref'],'INSPECT',obj,later.get('sign_ref'))
-    if not own or own!=later or not material_investment_standing(history,r):return None
+    if not own:return None
+    if typed[0] in ('reciprocal_material_basis','own_product_reencounter_basis'):
+        # These origins carry an enriched, independently qualified own
+        # occurrence. Recheck it in its native owner; keep the comparison's
+        # incumbent analytic projection, rather than exposing custody fields.
+        from .historical_productive_reciprocity import _receipt, _own
+        rec=_receipt(a,later.get('encounter_ref'),obj)
+        if not rec or _own(a,rec,'INSPECT')!=later:return None
+    elif own!=later:return None
+    if not material_investment_standing(history,r):return None
     return {'investment_ref':r['id'],'material_object_ref':obj,'investment_digest':digest(r),
             'origin_inspection':copy(own),'not_current_activation_or_verified_self_explanation':True}
 
@@ -500,7 +621,7 @@ def _comparison_source_witness(history, aid, option, *, product_validator=None):
     if received is not None or 'received_event_memory' in option:
         if (not received or received!=option.get('received_event_memory') or not received_event_memory_standing(history,aid,m)
                 or type(option.get('as_of_clock')) is not int or received['clock']>option['as_of_clock']
-                or option.get('affect_ref') is not None or any(k in option for k in ('relation_object','affective_motif_object','material_investment_object','lived_affect_object'))):return None
+                or option.get('affect_ref') is not None or any(k in option for k in ('relation_object','affective_motif_object','lived_affect_object'))):return None
     elif not ep or type(ep.get('clock')) is not int or type(option.get('as_of_clock')) is not int or ep['clock']>option['as_of_clock']:return None
     if m.get('ordinary_affect_memory') and not _ordinary_memory_origin_qualified(history,aid,m,option['as_of_clock']):return None
     # A later loss cannot erase a previously qualified comparison. A broken
@@ -616,7 +737,7 @@ def offer_private_comparisons(actor,clock,location,available_operations,*,body=N
     rows+=motifs
     material=[]
     for q in rows:
-        if (q.get('affect_ref') is not None or any(k in q for k in ('relation_object','lived_affect_object','affective_motif_object','private_motif_memory','private_product_memory','received_event_memory','ordinary_affect_memory'))):continue
+        if (q.get('affect_ref') is not None or any(k in q for k in ('relation_object','lived_affect_object','affective_motif_object','private_motif_memory','private_product_memory','ordinary_affect_memory'))):continue
         m=next(m for m in actor['memories'] if m['id']==q['memory_ref'])
         for investment in actor.get('material_investments',[]):
             if q['memory_event_ref']!=investment.get('origin_event'):continue

@@ -352,7 +352,41 @@ def possible_coactivation_motifs(actor, experience, event):
         prior=_coactivation_receipt(actor,path)
         if prior and (basis:=_coactivation_basis(actor,prior,now[0])):
             out.append(basis)
-            if len(out)>=8:break
+            if len(out)>=8:return out
+    # The incumbent recent receipt prefix is unchanged. Older conjunctions
+    # can fill spare slots only when their retained structural evidence
+    # could qualify against the current actual situated receipt.
+    current=now[0];older_checked=0
+    if len(paths)<=33:return out
+    # Standing refuses ambiguous retained receipt identities. Do not issue
+    # a new older offer whose exact source could not pass that reader.
+    seen=set();ambiguous=set()
+    for path in paths:
+        row=path.get('situated_coactivation_analytic_only')
+        ref=row.get('id') if isinstance(row,dict) else None
+        if not isinstance(ref,str):continue
+        if ref in seen:ambiguous.add(ref)
+        seen.add(ref)
+    if current['id'] in ambiguous:return out
+    for index in range(len(paths)-34,-1,-1):
+        path=paths[index]
+        row=path.get('situated_coactivation_analytic_only')
+        if (not isinstance(row,dict) or row.get('location')!=current['location']
+                or not isinstance(row.get('id'),str) or row['id'] in ambiguous):continue
+        clock=row.get('receipt_clock')
+        if type(clock) is not int or clock>current['pre_clock']:continue
+        origins=row.get('form_origin_digests')
+        if not isinstance(origins,dict):continue
+        shared={ref for ref,origin in current['form_origin_digests'].items() if origins.get(ref)==origin}
+        direct=row.get('direct_form_refs')
+        if len(shared)<2 or not isinstance(direct,list) or not all(isinstance(ref,str) for ref in direct):continue
+        if not shared.intersection(direct,current['direct_form_refs']):continue
+        prior=_coactivation_receipt(actor,path)
+        if not prior:continue
+        older_checked+=1
+        basis=_coactivation_basis(actor,prior,current)
+        if basis and basis not in out:out.append(basis)
+        if len(out)>=8 or older_checked>=32:break
     return out
 
 

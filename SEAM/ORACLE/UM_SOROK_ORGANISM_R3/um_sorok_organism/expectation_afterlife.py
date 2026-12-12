@@ -1344,6 +1344,69 @@ def _nondeclarative_record(owner,ref):
     return r if r and nondeclarative_representation_standing(a,r) else None
 
 
+def _material_comparison_terms(a,e,option):
+    """Exact historical sign terms; caller already qualified the comparison."""
+    obj=option.get('material_investment_object')
+    if not isinstance(obj,dict):return None
+    origins=[k for k in ('origin_inspection','origin_own_material_play','origin_received_material_play') if k in obj]
+    if len(origins)!=1:return None
+    origin=obj[origins[0]]
+    if (not isinstance(origin,dict) or type(origin.get('clock')) is not int
+            or origin['clock']>=e['clock']
+            or origin.get('event_ref')!=option.get('memory_event_ref')
+            or origin.get('experience_ref')!=option.get('memory_experience_ref')):return None
+    if origins[0]=='origin_received_material_play':
+        from .reflective_regulation import received_play_reflection_sign
+        sign_record=received_play_reflection_sign(a,a['id'],option,origin)
+        if not sign_record:return None
+        signs=[sign_record]
+    else:
+        if 'received_event_memory' in option:return None
+        if origins[0]=='origin_own_material_play':
+            from .ordinary_occasions import MATERIAL_PLAY_ACTIVITIES
+            op=origin.get('operation')
+            if not isinstance(op,str) or op not in MATERIAL_PLAY_ACTIVITIES:return None
+            kind_of_origin='performed_'+op.lower()
+        else:kind_of_origin='performed_inspect'
+        old=_lived_receipt(a,origin['event_ref'],origin['experience_ref'])
+        if not old:return None
+        signs=[s for s in old[0].get('lived_affect_signs_analytic_only',[])
+               if s.get('ref')==origin['sign_ref'] and s.get('kind')==kind_of_origin and s.get('source_actor')==a['id']]
+        if len(signs)!=1:return None
+    return {t.lower() for t in signs[0].get('tags',[]) if isinstance(t,str) and t}
+
+
+def _material_comparison_affect_basis(a,e,r,opts,b):
+    """The pair itself may be valued, without revising either investment."""
+    if len(opts)!=2:return None
+    selected=[q for q in opts if 'material_investment_object' in q]
+    if not selected:return None
+    material=[q['material_investment_object'] for q in selected]
+    if any(not isinstance(o,dict) for o in material):return None
+    terms=[_material_comparison_terms(a,e,q) for q in selected]
+    if not all(terms):return None
+    if len(material)==1:
+        b.update(comparison_digest=digest(r),relation_object=None,private_affect_object=None,
+                 material_investment_object=copy(material[0]),cue_terms=sorted(terms[0])[:16],
+                 not_automatic_material_revision_or_end=True)
+        return b
+    # Two separately constituted concerns about the same particular thing.
+    # No inference that their orientations agree, disagree or are resolved.
+    ids=[o.get('investment_ref') for o in material]
+    obj=material[0].get('material_object_ref')
+    if (any(not isinstance(ref,str) or not ref for ref in ids) or len(set(ids))!=2
+            or not isinstance(obj,str) or not obj or material[1].get('material_object_ref')!=obj
+            or selected[0].get('memory_event_ref')==selected[1].get('memory_event_ref')):return None
+    shared=sorted(terms[0]&terms[1])[:16]
+    if not shared:return None
+    b.update(comparison_digest=digest(r),relation_object=None,private_affect_object=None,
+             material_investment_objects=copy(material),
+             material_affect_scope={'material_object_ref':obj,'paired_investment_refs':copy(ids)},
+             cue_terms=shared,not_automatic_material_revision_or_end=True,
+             not_resolution_of_material_orientations=True)
+    return b
+
+
 def _lived_affect_basis(owner,receipt,kind,sign=None,comparison=None,parent=None,household_course=None,motif_ref=None):
     a=_lived_owner(owner);p,e=receipt
     b={'formation_source':'LIVED_FORM_AFFECT','actor':a['id'],'current_event_ref':e['event_ref'],
@@ -1400,27 +1463,13 @@ def _lived_affect_basis(owner,receipt,kind,sign=None,comparison=None,parent=None
         motif_objects=[q['affective_motif_object'] for q in opts if 'affective_motif_object' in q]
         material_objects=[q['material_investment_object'] for q in opts if 'material_investment_object' in q]
         if material_objects:
-            # A new valuation of a particular material concern is distinct
-            # from revising its orientation or acquiring another practical end.
-            # Require the actual actor-limited expression route, exactly one
-            # typed concern, and a distinct ordinary/private-product memory.
-            if (len(material_objects)!=1 or objects or affect_objects or motif_objects or parent is not None
+            # Actual actor-limited reflection on one particular concern or
+            # two separately constituted same-object concerns. No practical
+            # revision, other mind or new end follows from this source.
+            if (objects or affect_objects or motif_objects or parent is not None
                     or r.get('realization_mode')!='ACTOR_LIMITED_SELF_LANGUAGE'
                     or any(q.get('affect_ref') is not None for q in opts)):return None
-            obj=material_objects[0];origin=obj['origin_inspection']
-            old=_lived_receipt(a,origin['event_ref'],origin['experience_ref'])
-            if not old or origin['clock']>=e['clock']:return None
-            signs=[s for s in old[0].get('lived_affect_signs_analytic_only',[])
-                   if s.get('ref')==origin['sign_ref'] and s.get('kind')=='performed_inspect' and s.get('source_actor')==a['id']]
-            if len(signs)!=1:return None
-            # Exact same-object present access is separately checked in
-            # composition. These are only historically received cue terms.
-            terms=sorted({t.lower() for t in signs[0].get('tags',[]) if isinstance(t,str) and t})[:16]
-            if not terms:return None
-            b.update(comparison_digest=digest(r),relation_object=None,private_affect_object=None,
-                     material_investment_object=copy(obj),cue_terms=terms,
-                     not_automatic_material_revision_or_end=True)
-            return b
+            return _material_comparison_affect_basis(a,e,r,opts,b)
         pair=(len(motif_objects)==2 and not objects and not affect_objects
               and len({x['motif_ref'] for x in motif_objects})==2)
         if not pair and len(objects)+len(affect_objects)+len(motif_objects)!=1:return None
@@ -1478,29 +1527,41 @@ def _lived_affect_basis(owner,receipt,kind,sign=None,comparison=None,parent=None
 
 
 def lived_affect_standing(owner,form,seen=frozenset()):
-    rec=form.get('lived_affect')
-    if rec is None:return True
-    a=_lived_owner(owner);b=rec.get('basis',{});fid=form.get('id')
-    if (fid in seen or rec.get('id')!=fid or form.get('actor')!=a['id'] or rec.get('actor')!=a['id']
-        or form.get('origin')!=[b.get('current_event_ref')] or form.get('kind')!='MEDIATOR'
-        or form.get('enables')!=[] or form.get('tendencies') or form.get('cues')!=b.get('cue_terms')
-        or form.get('scope')!={'locations':[b.get('location')]} or form.get('content')!=rec.get('personal_sense')
-        or rec.get('course_orientation') not in ('APPROACH','WITHHOLD','NO_DIRECT_TENDENCY')
-        or fid!=stable_id('lived_form_affect',{'actor':a['id'],'basis':b})):return False
-    receipt=_lived_receipt(a,b.get('current_event_ref'),b.get('current_experience_ref'))
-    if not receipt:return False
-    parent=b.get('object_affect_ref');depth=1
-    if parent is not None:
+    """Read the explicit affect-parent spine without interpreter recursion.
+
+    Other typed source families still use their own exact readers. This is
+    only an ephemeral traversal of the historical affect ancestry.
+    """
+    a=_lived_owner(owner);chain=[];visited=set(seen);current=form
+    while True:
+        rec=current.get('lived_affect')
+        if rec is None:return not chain
+        b=rec.get('basis',{});fid=current.get('id')
+        if (fid in visited or rec.get('id')!=fid or current.get('actor')!=a['id'] or rec.get('actor')!=a['id']
+            or current.get('origin')!=[b.get('current_event_ref')] or current.get('kind')!='MEDIATOR'
+            or current.get('enables')!=[] or current.get('tendencies') or current.get('cues')!=b.get('cue_terms')
+            or current.get('scope')!={'locations':[b.get('location')]} or current.get('content')!=rec.get('personal_sense')
+            or rec.get('course_orientation') not in ('APPROACH','WITHHOLD','NO_DIRECT_TENDENCY')
+            or fid!=stable_id('lived_form_affect',{'actor':a['id'],'basis':b})):return False
+        visited.add(fid)
+        receipt=_lived_receipt(a,b.get('current_event_ref'),b.get('current_experience_ref'))
+        if not receipt:return False
+        parent=b.get('object_affect_ref')
+        chain.append((rec,b,receipt,parent))
+        if parent is None:break
         f=a.get('forms',{}).get(parent)
         if not f or not f.get('lived_affect') or f['lived_affect']['basis']['clock']>=b.get('clock',-1):return False
-        if not lived_affect_standing(a,f,seen|{fid}):return False
-        depth=f['lived_affect']['depth']+1
-    household=b.get('own_household_cargo_course')
+        current=f
+    # As in the original reader, qualify each actual source from root to tip;
+    # neither a raw depth label nor an intact child may substitute for ancestry.
     qualified=a.get('qualified_household_cargo_course_refs')
-    if household is not None and qualified is not None and household.get('id') not in qualified:return False
-    motif=(b.get('exercised_lived_affect_motif_source') or {}).get('motif_ref')
-    fresh=_lived_affect_basis(a,receipt,b.get('source_kind'),b.get('current_cue_ref'),b.get('private_comparison_ref'),parent,household,motif)
-    return bool(fresh==b and rec.get('depth')==depth)
+    for depth,(rec,b,receipt,parent) in enumerate(reversed(chain),1):
+        household=b.get('own_household_cargo_course')
+        if household is not None and qualified is not None and household.get('id') not in qualified:return False
+        motif=(b.get('exercised_lived_affect_motif_source') or {}).get('motif_ref')
+        fresh=_lived_affect_basis(a,receipt,b.get('source_kind'),b.get('current_cue_ref'),b.get('private_comparison_ref'),parent,household,motif)
+        if fresh!=b or rec.get('depth')!=depth:return False
+    return True
 
 
 def possible_lived_affects(actor,experience,event_ref,selected=None,private_comparison=None,*,household_courses=()):
@@ -1551,10 +1612,31 @@ def possible_lived_affects(actor,experience,event_ref,selected=None,private_comp
         if c.get('kind')=='performed_rest':append(_lived_affect_basis(actor,receipt,'EXERCISED_PREPROJECT_RECOVERY',sign=c['id']))
     for c in cues[:8]:
         append(_lived_affect_basis(actor,receipt,'RECEIVED_SIGN',sign=c['id']))
-    for parent in reversed(parents[-8:]):
-        for c in cues:
+    parent_order=list(reversed(parents[-8:]))
+    remaining=[]
+    for parent in parent_order:
+        for i,c in enumerate(cues):
             b=_lived_affect_basis(actor,receipt,'RECEIVED_SIGN',sign=c['id'],parent=parent)
-            if b:append(b);break
+            if b:
+                append(b)
+                remaining.append((parent,i+1))
+                break
+    # Preserve the entire incumbent prefix and its existing ceiling. Only
+    # otherwise unused offer slots can expose further distinct receipts.
+    # One additional eligible sign per parent per pass avoids filling every
+    # spare slot with variants of the first parent. No extra semantic call.
+    while len(offers)<17 and remaining:
+        next_round=[]
+        for parent,start in remaining:
+            for i in range(start,len(cues)):
+                b=_lived_affect_basis(actor,receipt,'RECEIVED_SIGN',sign=cues[i]['id'],parent=parent)
+                if not b or b in offers:continue
+                before=len(offers);append(b)
+                if len(offers)==before:continue
+                next_round.append((parent,i+1))
+                break
+            if len(offers)>=17:break
+        remaining=next_round
     return offers[:17]
 
 
