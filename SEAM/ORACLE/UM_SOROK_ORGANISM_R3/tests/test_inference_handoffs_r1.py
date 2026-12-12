@@ -597,6 +597,61 @@ class HandoffCourt(unittest.TestCase):
                     self.assertIn("EXACT SAME-CALL SITUATED ROSTERS",system(seen[0]))
             self.assertLess(sizes[1],sizes[0])
 
+    def test_compound_live_issued_options_and_peer_scope(self):
+        from dataclasses import replace
+        from um_sorok_organism.types import copy
+        from um_sorok_organism.inference_handoffs import _situated_pressures
+        def rows(a):
+            result=[]
+            for op in ("WAIT","REST","SIGNAL"):
+                row={"action":op,"basis":[(a+op)*350],"support_currents":[{"detail":(a+op)*400}],
+                     "opposed_currents":[],"psychodynamic_status":"QUALIFIED","only_wider":"yes"}
+                row["practical_alternatives"]=[{"option_id":a+op+str(i),"recruitment_pressures":_situated_pressures(row)}
+                                               for i in range(4)]
+                result.append(row)
+            return result
+        wider=rows("principal")
+        issued=[copy(wider[1]),copy(wider[0])]
+        issued[0].pop("only_wider");issued[0]["project_courses"]=[]
+        issued[1]["practical_alternatives"]=issued[1]["practical_alternatives"][1:]
+        request={"grade":"SOURCEFREE_CONDITIONAL_LIVE_TURN_NOT_MODEL_ADEQUACY","source":"test",
+                 "principal":"a","principal_packet":{"actor":{"id":"a"},"options":issued,
+                 "situated":{"candidate_actions":wider},
+                 "practical_options":[copy(q) for o in issued for q in o["practical_alternatives"]]},
+                 "peer_tips":{a:{"actor":{"id":a},"candidate_actions":rows(a),
+                 "accessible":{"cues":[{"id":"only-"+a}]},"not_principal_access_or_coactor_consent":True}
+                 for a in ("b","c")}}
+        before=copy(request)
+        proposal={"policies":{"a":{"actions":[{"action":"REST"}],"formation":{"base":"NONE","rules":[]}}}}
+        for original in (SONNET,DEEP):
+            sizes=[]
+            for reuse in (False,True):
+                profile=replace(original,live_situated_reuse=reuse);seen=[]
+                def transport(w):
+                    self.assertEqual(expand_live_wire_request(body(w)),request)
+                    seen.append(w);return reply(profile,proposal)
+                provider=ExplicitLiveTurnProvider(**opts(profile),sourcefree_live_attested=True,transport=transport,
+                     compact_exact_packet=True,compact_structured_packet=True)
+                self.assertEqual(provider.call(request),proposal)
+                self.assertEqual(len(seen),1);self.assertEqual(request,before)
+                receipt=provider.usage_snapshot()["receipts"][-1]
+                sizes.append(receipt["request_bytes"])
+                if reuse:
+                    self.assertEqual(receipt["issued_option_reference_count"],2)
+                    self.assertGreater(receipt["peer_situated_reference_count"],0)
+                    wire=body(seen[0])
+                    self.assertIn("principal_issued_options",wire)
+                    self.assertIn("principal_issued_options",receipt["wire_attribution"]["user_packet_sections"])
+                    self.assertEqual(set(wire["peer_situated_rosters"]),{"b","c"})
+                    bad=copy(wire);bad["principal_issued_options"]["actor"]="b"
+                    with self.assertRaisesRegex(ValueError,"ISSUED_OPTION_PROJECTION"):
+                        expand_live_wire_request(bad)
+                    bad=copy(wire);bad["principal"]="b"
+                    with self.assertRaisesRegex(ValueError,"LIVE_ISSUED_OPTION_PRINCIPAL"):
+                        expand_live_wire_request(bad)
+            self.assertLess(sizes[1],sizes[0])
+            print("IE_COMPOUND_LIVE_ISSUED_WIRE",original.family,*sizes,flush=True)
+
     def test_peer_situated_rosters_exact_and_scoped(self):
         from dataclasses import replace
         from um_sorok_organism.types import copy

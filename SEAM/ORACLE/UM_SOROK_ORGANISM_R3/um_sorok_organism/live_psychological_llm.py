@@ -1583,16 +1583,20 @@ def expand_live_wire_request(wire):
     """Strict inverse for exact transport checks, not actor cognition."""
     if type(wire) is not dict or set(wire)-{
             "grade","source","principal","principal_packet","peer_tips",
-            "principal_exact_aliases","principal_reconstructed_fields","principal_situated_rosters","peer_situated_rosters"}:
+            "principal_exact_aliases","principal_reconstructed_fields","principal_situated_rosters","peer_situated_rosters","principal_issued_options"}:
         raise ValueError("LIVE_WIRE_FIELDS")
     result=copy(wire)
     aliases=result.pop("principal_exact_aliases",{})
     descriptions=result.pop("principal_reconstructed_fields",{})
-    from .inference_handoffs import expand_live_situated_rosters, expand_live_peer_rosters
+    from .inference_handoffs import expand_live_situated_rosters, expand_live_peer_rosters, expand_issued_option_projection
     if "peer_situated_rosters" in result:
         result["peer_tips"]=expand_live_peer_rosters(result["peer_tips"],result.pop("peer_situated_rosters"))
     result["principal_packet"]=expand_live_situated_rosters(result["principal_packet"],
                                       result.pop("principal_situated_rosters",{}))
+    if "principal_issued_options" in result:
+        if result["principal_packet"].get("actor",{}).get("id")!=result["principal"]:
+            raise ValueError("LIVE_ISSUED_OPTION_PRINCIPAL")
+        result["principal_packet"]=expand_issued_option_projection(result["principal_packet"],result.pop("principal_issued_options"))
     result["principal_packet"]=_expand_structured_fields("actor_attempt",
         _expand_exact_aliases("actor_attempt",result["principal_packet"],aliases),descriptions)
     return result
@@ -1607,11 +1611,12 @@ class ExplicitLiveTurnProvider(ExplicitJSONLLMProvider):
     @staticmethod
     def wire_contract_identity():
         from .types import digest
-        from .inference_handoffs import _LIVE_SITUATED_ROSTER_RULES, _LIVE_PEER_ROSTER_RULES
+        from .inference_handoffs import _LIVE_SITUATED_ROSTER_RULES, _LIVE_PEER_ROSTER_RULES, _ISSUED_OPTION_PROJECTION_RULES
         return digest({"abi":"COMBINED_LIVE_V1","instructions":_LIVE_TURN_INSTRUCTIONS,
                        "exact_rules":_LIVE_EXACT_RULES,"alias_rules":_ALIAS_RULES,
                        "structured_rules":_STRUCTURED_RULES,"comparison_rules":_COMPARISON_STRUCTURED_RULES,
-                       "situated_rules":_LIVE_SITUATED_ROSTER_RULES,"peer_roster_rules":_LIVE_PEER_ROSTER_RULES})
+                       "situated_rules":_LIVE_SITUATED_ROSTER_RULES,"peer_roster_rules":_LIVE_PEER_ROSTER_RULES,
+                       "issued_option_rules":_ISSUED_OPTION_PROJECTION_RULES})
 
     def call(self,request):
         receipt={"task":"live_conditional_turn","transport":"MOCK" if self._transport is not None else "HTTPS",
@@ -1665,50 +1670,57 @@ class ExplicitLiveTurnProvider(ExplicitJSONLLMProvider):
                     receipt["structured_field_count"]=len(projection.get("principal_reconstructed_fields",{}))
             if self.inference_profile is not None and self.inference_profile.live_situated_reuse:
                 from .inference_handoffs import (compile_live_situated_rosters, _LIVE_SITUATED_ROSTER_RULES,
-                    compile_live_peer_rosters, _LIVE_PEER_ROSTER_RULES)
-                principal_candidates=[]
-                for seed in (request,projection):
+                    compile_live_peer_rosters, _LIVE_PEER_ROSTER_RULES,
+                    compile_issued_option_projection, _ISSUED_OPTION_PROJECTION_RULES)
+                # Enumerate compatible representations of the SAME native
+                # request; independently scoped peer banks never furnish
+                # principal content. Retain the smaller complete wire only.
+                seeds=[(request,0,0),(projection,0,0)]
+                for seed,_,_ in tuple(seeds):
+                    projected,descriptor,option_count=compile_issued_option_projection(seed["principal_packet"])
+                    if option_count:
+                        candidate=copy(seed);candidate["principal_packet"]=projected
+                        candidate["principal_issued_options"]=descriptor
+                        seeds.append((candidate,0,option_count))
+                for seed,_,option_count in tuple(seeds):
                     projected,banks,count=compile_live_situated_rosters(seed["principal_packet"])
-                    if not count:continue
-                    candidate=copy(seed)
-                    candidate["principal_packet"]=projected
-                    candidate["principal_situated_rosters"]=banks
-                    principal_candidates.append((candidate,count))
-                    if canonical(expand_live_wire_request(candidate))!=body:
-                        raise ValueError("LIVE_SITUATED_PROJECTION_NOT_REVERSIBLE")
-                    comparison_rules=(_COMPARISON_STRUCTURED_RULES if "private_comparison_options" in candidate.get("principal_reconstructed_fields",{}) else "")
-                    rules=_LIVE_TURN_INSTRUCTIONS+(_LIVE_EXACT_RULES if seed!=request else "")+comparison_rules+_LIVE_SITUATED_ROSTER_RULES
-                    trial=wire_req(candidate,rules)
-                    if len(canonical(trial).encode("utf-8"))<len(canonical(req).encode("utf-8")):
-                        req=trial
-                        receipt["packet_variant"]="ACTOR_TIPS_SITUATED_EXACT"
-                        receipt["wire_packet_bytes"]=len(canonical(candidate).encode("utf-8"))
-                        receipt["alias_count"]=len(candidate.get("principal_exact_aliases",{}))
-                        receipt["structured_field_count"]=len(candidate.get("principal_reconstructed_fields",{}))
-                        receipt["situated_reference_count"]=count
-                        receipt["situated_bank_bytes"]=len(canonical(banks).encode("utf-8"))
+                    if count:
+                        candidate=copy(seed);candidate["principal_packet"]=projected
+                        candidate["principal_situated_rosters"]=banks
+                        seeds.append((candidate,count,option_count))
                 peers,peer_banks,peer_count=compile_live_peer_rosters(request["peer_tips"])
                 if peer_count:
-                    for seed,principal_count in [(request,0),(projection,0),*principal_candidates]:
-                        candidate=copy(seed)
-                        candidate["peer_tips"]=peers
+                    for seed,count,option_count in tuple(seeds):
+                        candidate=copy(seed);candidate["peer_tips"]=peers
                         candidate["peer_situated_rosters"]=peer_banks
-                        if canonical(expand_live_wire_request(candidate))!=body:
-                            raise ValueError("LIVE_PEER_PROJECTION_NOT_REVERSIBLE")
-                        comparison_rules=(_COMPARISON_STRUCTURED_RULES if "private_comparison_options" in candidate.get("principal_reconstructed_fields",{}) else "")
-                        exact=_LIVE_EXACT_RULES if ("principal_exact_aliases" in candidate or "principal_reconstructed_fields" in candidate) else ""
-                        rules=_LIVE_TURN_INSTRUCTIONS+exact+comparison_rules+_LIVE_SITUATED_ROSTER_RULES+_LIVE_PEER_ROSTER_RULES
-                        trial=wire_req(candidate,rules)
-                        if len(canonical(trial).encode("utf-8"))<len(canonical(req).encode("utf-8")):
-                            req=trial
-                            receipt["packet_variant"]="ACTOR_TIPS_PEER_SITUATED_EXACT"
-                            receipt["wire_packet_bytes"]=len(canonical(candidate).encode("utf-8"))
-                            receipt["alias_count"]=len(candidate.get("principal_exact_aliases",{}))
-                            receipt["structured_field_count"]=len(candidate.get("principal_reconstructed_fields",{}))
-                            receipt["situated_reference_count"]=principal_count+peer_count
-                            receipt["situated_bank_bytes"]=len(canonical({"principal":candidate.get("principal_situated_rosters",{}),"peers":peer_banks}).encode("utf-8"))
-                            receipt["peer_situated_reference_count"]=peer_count
-                            receipt["peer_situated_bank_bytes"]=len(canonical(peer_banks).encode("utf-8"))
+                        seeds.append((candidate,count,option_count))
+                for candidate,count,option_count in seeds:
+                    has_peers="peer_situated_rosters" in candidate
+                    if not (count or option_count or has_peers):continue
+                    if canonical(expand_live_wire_request(candidate))!=body:
+                        raise ValueError("LIVE_COMPOUND_PROJECTION_NOT_REVERSIBLE")
+                    rules=_LIVE_TURN_INSTRUCTIONS
+                    if "principal_exact_aliases" in candidate or "principal_reconstructed_fields" in candidate:
+                        rules+=_LIVE_EXACT_RULES
+                    if "private_comparison_options" in candidate.get("principal_reconstructed_fields",{}):
+                        rules+=_COMPARISON_STRUCTURED_RULES
+                    if count or has_peers:rules+=_LIVE_SITUATED_ROSTER_RULES
+                    if option_count:rules+=_ISSUED_OPTION_PROJECTION_RULES
+                    if has_peers:rules+=_LIVE_PEER_ROSTER_RULES
+                    trial=wire_req(candidate,rules)
+                    if len(canonical(trial).encode("utf-8"))>=len(canonical(req).encode("utf-8")):continue
+                    req=trial
+                    receipt["packet_variant"]=("ACTOR_TIPS_ISSUED_OPTION_EXACT" if option_count else
+                        "ACTOR_TIPS_PEER_SITUATED_EXACT" if has_peers else "ACTOR_TIPS_SITUATED_EXACT")
+                    receipt["wire_packet_bytes"]=len(canonical(candidate).encode("utf-8"))
+                    receipt["alias_count"]=len(candidate.get("principal_exact_aliases",{}))
+                    receipt["structured_field_count"]=len(candidate.get("principal_reconstructed_fields",{}))
+                    receipt["issued_option_reference_count"]=option_count
+                    receipt["situated_reference_count"]=count+(peer_count if has_peers else 0)
+                    receipt["situated_bank_bytes"]=len(canonical({"principal":candidate.get("principal_situated_rosters",{}),
+                        "peers":peer_banks if has_peers else {}}).encode("utf-8"))
+                    receipt["peer_situated_reference_count"]=peer_count if has_peers else 0
+                    receipt["peer_situated_bank_bytes"]=len(canonical(peer_banks).encode("utf-8")) if has_peers else 0
             receipt["instruction_bytes"]=len((req["system"] if "system" in req else req["messages"][0]["content"]).encode("utf-8"))
             receipt["request_bytes"]=len(canonical(req).encode("utf-8"))
             self._record_profile_wire("live_conditional_turn",request,req,receipt)

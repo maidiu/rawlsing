@@ -1185,8 +1185,8 @@ def _live_roster_parent(packet, path):
 # of the wider situated roster. Share only same-action exact fields, not
 # arbitrary psychological subtrees, and retain every difference literally.
 _ISSUED_OPTION_PROJECTION_RULES = (
-    "\nEXACT ISSUED OPTION PROJECTION: same_call_issued_options is an ordered encoding of "
-    "actor_source_packet.options, not the wider situated.candidate_actions. "
+    "\nEXACT ISSUED OPTION PROJECTION: same_call_issued_options or principal_issued_options is an ordered encoding of "
+    "actor_source_packet.options (or principal_packet.options for principal_issued_options), not the wider situated.candidate_actions. "
     "First restore any situated roster bank. For each encoded row, literal means the complete issued row; "
     "otherwise copy situated.candidate_actions[source_index] with the stated action, "
     "remove only the named omit fields and replace/add the literal replace fields. "
