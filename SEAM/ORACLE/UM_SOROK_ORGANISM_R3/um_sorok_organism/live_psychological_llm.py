@@ -317,44 +317,60 @@ def compile_actor_source_envelope(packet,*,diagnostic_max_source_bytes,task="act
             or type(packet) is not dict or type(packet.get("actor")) is not dict
             or type(packet["actor"].get("id")) is not str or not packet["actor"]["id"]):
         raise ValueError("ACTOR_SOURCE_ENVELOPE_INPUT")
-    if len(canonical(packet).encode("utf-8"))>diagnostic_max_source_bytes:
+    source_text=canonical(packet)
+    if len(source_text.encode("utf-8"))>diagnostic_max_source_bytes:
         raise ValueError("ACTOR_SOURCE_ENVELOPE_SOURCE_LIMIT")
     aid=packet["actor"]["id"];sha=digest(packet)
     def envelope(body):
         return {"abi":"ACTOR_SOURCE_EXACT_CANDIDATE_V1","actor":aid,
                 "expanded_source_sha256":sha,"source":body}
-    candidates=[{"task":task,"actor_source_packet":copy(packet)}]
+    # Every distinct candidate is still exactly inverted. Identical bodies
+    # cannot improve the result, so do not repeatedly compile or invert them.
+    # Keep the predecessor's candidate order and first-minimum tie rule.
+    candidates=[];seen=set()
+    def add(body):
+        key=canonical(body)
+        if key not in seen:
+            seen.add(key);candidates.append(body)
+    literal={"task":task,"actor_source_packet":copy(packet)}
+    add(literal)
     projected,aliases=_compile_exact_aliases(task,packet)
-    _,fields=_compile_structured_fields(task,packet)
-    for projection,alias_map in ((copy(packet),{}),(projected,aliases)):
-        body={"task":task,"actor_source_packet":copy(projection)}
-        if alias_map:body["same_call_exact_aliases"]=alias_map
-        candidates.append(body)
+    structured,fields=_compile_structured_fields(task,packet)
+    for projection,alias_map in ((literal["actor_source_packet"],{}),)+(((projected,aliases),) if aliases else ()):
+        body=literal
+        if alias_map:
+            body={"task":task,"actor_source_packet":projection,"same_call_exact_aliases":alias_map}
+            add(body)
         if fields:
-            body=copy(body)
-            for field in fields:
-                path=tuple(field.split("."))
-                del _packet_field(body["actor_source_packet"],path[:-1])[path[-1]]
+            if alias_map:
+                body=copy(body)
+                for field in fields:
+                    path=tuple(field.split("."))
+                    del _packet_field(body["actor_source_packet"],path[:-1])[path[-1]]
+            else:
+                body={"task":task,"actor_source_packet":structured}
             body["reconstructed_fields"]=copy(fields)
-            candidates.append(body)
+            add(body)
         if task=="actor_attempt":
             projection,descriptor,count=compile_issued_option_projection(body["actor_source_packet"])
             if count:
-                candidates.append({**copy(body),"actor_source_packet":projection,
-                                   "same_call_issued_options":descriptor})
+                add({**copy(body),"actor_source_packet":projection,
+                     "same_call_issued_options":descriptor})
     if task=="development":
         for body in tuple(candidates):
             projection,bindings,count=compile_development_current_rosters(body["actor_source_packet"])
             if count:
-                candidates.append({**copy(body),"actor_source_packet":projection,
-                                   "development_current_rosters":bindings})
+                add({**copy(body),"actor_source_packet":projection,
+                     "development_current_rosters":bindings})
+    native=canonical({"task":task,"actor_source_packet":packet})
     for candidate in candidates:
-        if canonical(expand_actor_wire_request(candidate))!=canonical({"task":task,"actor_source_packet":packet}):
+        if canonical(expand_actor_wire_request(candidate))!=native:
             raise ValueError("ACTOR_SOURCE_ENVELOPE_NOT_REVERSIBLE")
     result=min((envelope(c) for c in candidates),key=lambda c:len(canonical(c).encode("utf-8")))
-    if canonical(expand_actor_source_envelope(result,diagnostic_max_source_bytes=diagnostic_max_source_bytes,task=task))!=canonical(packet):
+    if canonical(expand_actor_source_envelope(result,diagnostic_max_source_bytes=diagnostic_max_source_bytes,task=task))!=source_text:
         raise ValueError("ACTOR_SOURCE_ENVELOPE_NOT_REVERSIBLE")
     return result
+
 
 
 def expand_actor_source_envelope(envelope,*,diagnostic_max_source_bytes,task="actor_attempt"):
