@@ -218,10 +218,13 @@ def _structured_value(task,packet,field,descriptor,*,max_bytes=None):
         if (type(ids) is not list or any(type(i) is not str for i in ids)
                 or type(forms) is not dict):
             raise ValueError("INVALID_STRUCTURED_FORM_ROSTER")
-        result=[]
+        result=[];size=2
         for i in ids:
             if i not in forms or type(forms[i]) is not dict or forms[i].get("id")!=i:
                 raise ValueError("INVALID_STRUCTURED_FORM_ID")
+            if max_bytes is not None:
+                size+=len(canonical(forms[i]).encode("utf-8"))+bool(result)
+                if size>max_bytes:raise ValueError("ACTOR_SOURCE_ENVELOPE_SOURCE_LIMIT")
             result.append(forms[i])
         return result
     raise ValueError("INVALID_STRUCTURED_FIELD")
@@ -300,7 +303,7 @@ def expand_actor_wire_request(wire):
     return result
 
 
-def compile_actor_source_envelope(packet,*,diagnostic_max_source_bytes):
+def compile_actor_source_envelope(packet,*,diagnostic_max_source_bytes,task="actor_attempt"):
     """Local source-ABI candidate using the existing exact wire grammar.
 
     This is NOT a new dispatch route. The current raw source ceiling is
@@ -308,7 +311,8 @@ def compile_actor_source_envelope(packet,*,diagnostic_max_source_bytes):
     provider accepts this envelope as an alternative authorized source.
     """
     from .types import digest
-    from .inference_handoffs import compile_issued_option_projection
+    from .inference_handoffs import compile_issued_option_projection,compile_development_current_rosters
+    if task not in ("actor_attempt","development"):raise ValueError("ACTOR_SOURCE_ENVELOPE_TASK")
     if (type(diagnostic_max_source_bytes) is not int or not 1<=diagnostic_max_source_bytes<=512*1024
             or type(packet) is not dict or type(packet.get("actor")) is not dict
             or type(packet["actor"].get("id")) is not str or not packet["actor"]["id"]):
@@ -319,11 +323,11 @@ def compile_actor_source_envelope(packet,*,diagnostic_max_source_bytes):
     def envelope(body):
         return {"abi":"ACTOR_SOURCE_EXACT_CANDIDATE_V1","actor":aid,
                 "expanded_source_sha256":sha,"source":body}
-    candidates=[{"task":"actor_attempt","actor_source_packet":copy(packet)}]
-    projected,aliases=_compile_exact_aliases("actor_attempt",packet)
-    _,fields=_compile_structured_fields("actor_attempt",packet)
+    candidates=[{"task":task,"actor_source_packet":copy(packet)}]
+    projected,aliases=_compile_exact_aliases(task,packet)
+    _,fields=_compile_structured_fields(task,packet)
     for projection,alias_map in ((copy(packet),{}),(projected,aliases)):
-        body={"task":"actor_attempt","actor_source_packet":copy(projection)}
+        body={"task":task,"actor_source_packet":copy(projection)}
         if alias_map:body["same_call_exact_aliases"]=alias_map
         candidates.append(body)
         if fields:
@@ -333,33 +337,42 @@ def compile_actor_source_envelope(packet,*,diagnostic_max_source_bytes):
                 del _packet_field(body["actor_source_packet"],path[:-1])[path[-1]]
             body["reconstructed_fields"]=copy(fields)
             candidates.append(body)
-        projection,descriptor,count=compile_issued_option_projection(body["actor_source_packet"])
-        if count:
-            candidates.append({**copy(body),"actor_source_packet":projection,
-                               "same_call_issued_options":descriptor})
+        if task=="actor_attempt":
+            projection,descriptor,count=compile_issued_option_projection(body["actor_source_packet"])
+            if count:
+                candidates.append({**copy(body),"actor_source_packet":projection,
+                                   "same_call_issued_options":descriptor})
+    if task=="development":
+        for body in tuple(candidates):
+            projection,bindings,count=compile_development_current_rosters(body["actor_source_packet"])
+            if count:
+                candidates.append({**copy(body),"actor_source_packet":projection,
+                                   "development_current_rosters":bindings})
     for candidate in candidates:
-        if canonical(expand_actor_wire_request(candidate))!=canonical({"task":"actor_attempt","actor_source_packet":packet}):
+        if canonical(expand_actor_wire_request(candidate))!=canonical({"task":task,"actor_source_packet":packet}):
             raise ValueError("ACTOR_SOURCE_ENVELOPE_NOT_REVERSIBLE")
     result=min((envelope(c) for c in candidates),key=lambda c:len(canonical(c).encode("utf-8")))
-    if canonical(expand_actor_source_envelope(result,diagnostic_max_source_bytes=diagnostic_max_source_bytes))!=canonical(packet):
+    if canonical(expand_actor_source_envelope(result,diagnostic_max_source_bytes=diagnostic_max_source_bytes,task=task))!=canonical(packet):
         raise ValueError("ACTOR_SOURCE_ENVELOPE_NOT_REVERSIBLE")
     return result
 
 
-def expand_actor_source_envelope(envelope,*,diagnostic_max_source_bytes):
+def expand_actor_source_envelope(envelope,*,diagnostic_max_source_bytes,task="actor_attempt"):
     """Local inverse; exact source binding, not permission or budget receipt."""
     from .types import digest
+    if task not in ("actor_attempt","development"):raise ValueError("ACTOR_SOURCE_ENVELOPE_TASK")
     if (type(diagnostic_max_source_bytes) is not int or not 1<=diagnostic_max_source_bytes<=512*1024
             or type(envelope) is not dict or set(envelope)!={"abi","actor","expanded_source_sha256","source"}
             or envelope["abi"]!="ACTOR_SOURCE_EXACT_CANDIDATE_V1"
             or type(envelope["actor"]) is not str or not envelope["actor"]
-            or type(envelope["source"]) is not dict or envelope["source"].get("task")!="actor_attempt"):
+            or type(envelope["source"]) is not dict or envelope["source"].get("task")!=task):
         raise ValueError("ACTOR_SOURCE_ENVELOPE_SHAPE")
     # Accept only the grammar emitted by the source compiler. Situated
     # wire banks are a separate later transport representation.
     source=envelope["source"]
-    if set(source)-{"task","actor_source_packet","same_call_exact_aliases",
-                    "reconstructed_fields","same_call_issued_options"} or type(source.get("actor_source_packet")) is not dict:
+    allowed={"task","actor_source_packet","same_call_exact_aliases","reconstructed_fields"}
+    allowed.add("same_call_issued_options" if task=="actor_attempt" else "development_current_rosters")
+    if set(source)-allowed or type(source.get("actor_source_packet")) is not dict:
         raise ValueError("ACTOR_SOURCE_ENVELOPE_GRAMMAR")
     if len(canonical(envelope).encode("utf-8"))>diagnostic_max_source_bytes+4096:
         raise ValueError("ACTOR_SOURCE_ENVELOPE_CARRIER_LIMIT")
@@ -369,12 +382,15 @@ def expand_actor_source_envelope(envelope,*,diagnostic_max_source_bytes):
         return packet
     # Existing inverse operations in native order; bound intermediates
     # and incremental repeated comparison-row copies.
-    from .inference_handoffs import expand_issued_option_projection
+    from .inference_handoffs import expand_issued_option_projection,expand_development_current_rosters
     restored=bound(source["actor_source_packet"])
+    if "development_current_rosters" in source:
+        restored=bound(expand_development_current_rosters(restored,source["development_current_rosters"],
+                                                          max_bytes=diagnostic_max_source_bytes))
     if "same_call_issued_options" in source:
         restored=bound(expand_issued_option_projection(restored,source["same_call_issued_options"]))
-    restored=bound(_expand_exact_aliases("actor_attempt",restored,source.get("same_call_exact_aliases",{})))
-    restored=bound(_expand_structured_fields("actor_attempt",restored,source.get("reconstructed_fields",{}),
+    restored=bound(_expand_exact_aliases(task,restored,source.get("same_call_exact_aliases",{})))
+    restored=bound(_expand_structured_fields(task,restored,source.get("reconstructed_fields",{}),
                                              max_bytes=diagnostic_max_source_bytes))
     if restored.get("actor",{}).get("id")!=envelope["actor"] or digest(restored)!=envelope["expanded_source_sha256"]:
         raise ValueError("ACTOR_SOURCE_ENVELOPE_BINDING")
@@ -389,7 +405,7 @@ ACTOR_SOURCE_RELAY_EXPANDED_LIMIT=512*1024
 
 
 def prepare_actor_source_relay(packet,*,actor,expanded_source_sha256,native_request_sha256,
-                               checkpoint_sha256,owner_head):
+                               checkpoint_sha256,owner_head,task="actor_attempt"):
     """Prepare an exact LOCAL Browser relay candidate; never send or settle.
 
     The owner must verify the original source lock and checkpoint externally.
@@ -397,7 +413,8 @@ def prepare_actor_source_relay(packet,*,actor,expanded_source_sha256,native_requ
     No credential, paid call, external disclosure or provider guard change.
     """
     from .types import digest
-    from .inference_handoffs import _ISSUED_OPTION_PROJECTION_RULES
+    from .inference_handoffs import _ISSUED_OPTION_PROJECTION_RULES,_DEVELOPMENT_CURRENT_RULES
+    if task not in ("actor_attempt","development"):raise ValueError("ACTOR_RELAY_TASK")
     if (type(actor) is not str or not actor or type(packet) is not dict
             or type(packet.get("actor")) is not dict or packet["actor"].get("id")!=actor
             or any(type(x) is not str or len(x)!=64 or any(c not in "0123456789abcdef" for c in x)
@@ -406,7 +423,7 @@ def prepare_actor_source_relay(packet,*,actor,expanded_source_sha256,native_requ
         raise ValueError("ACTOR_RELAY_SOURCE_LOCK_SHAPE")
     if digest(packet)!=expanded_source_sha256:
         raise ValueError("ACTOR_RELAY_SOURCE_LOCK_MISMATCH")
-    env=compile_actor_source_envelope(packet,diagnostic_max_source_bytes=ACTOR_SOURCE_RELAY_EXPANDED_LIMIT)
+    env=compile_actor_source_envelope(packet,diagnostic_max_source_bytes=ACTOR_SOURCE_RELAY_EXPANDED_LIMIT,task=task)
     n=len(canonical(env).encode("utf-8"))
     if n>ACTOR_SOURCE_RELAY_CARRIER_LIMIT:
         raise ValueError("ACTOR_RELAY_CARRIER_LIMIT")
@@ -416,12 +433,20 @@ def prepare_actor_source_relay(packet,*,actor,expanded_source_sha256,native_requ
            "Use the original actor_attempt semantic contract. The envelope is not a new actor or event. "
            "Restore only its same-call source representation, never invent other access. "
            +_ISSUED_OPTION_PROJECTION_RULES+_ALIAS_RULES+_STRUCTURED_RULES+_COMPARISON_STRUCTURED_RULES)
+    if task=="development":
+        rules=("The source field is an exact local encoding of the original development packet. "
+               "Use the original development semantic contract, not actor_attempt or a new action. "
+               "Preserve the before-objective-transition and after-world-before-formation phases, "
+               "actual received experience and actor-local historical evidence. "
+               "Restore only these same-call references, never infer another actor's access. "
+               +(_DEVELOPMENT_CURRENT_RULES if "development_current_rosters" in env["source"] else "")
+               +_ALIAS_RULES+_STRUCTURED_RULES)
     relay={"abi":"ACTOR_SOURCE_RELAY_LOCAL_V1","actor":actor,"owner_head":owner_head,
            "native_request_sha256":native_request_sha256,"checkpoint_sha256":checkpoint_sha256,
            "source_envelope":env,"representation_instructions":rules}
     total=len(canonical(relay).encode("utf-8"))
     if total>ACTOR_SOURCE_RELAY_CARRIER_LIMIT:raise ValueError("ACTOR_RELAY_COMPLETE_CARRIER_LIMIT")
-    if canonical(expand_actor_source_envelope(env,diagnostic_max_source_bytes=ACTOR_SOURCE_RELAY_EXPANDED_LIMIT))!=canonical(packet):
+    if canonical(expand_actor_source_envelope(env,diagnostic_max_source_bytes=ACTOR_SOURCE_RELAY_EXPANDED_LIMIT,task=task))!=canonical(packet):
         raise ValueError("ACTOR_RELAY_SOURCE_NOT_REVERSIBLE")
     return {"grade":"LOCAL_EXACT_RELAY_CANDIDATE_NOT_DISPATCH_AUTHORIZATION",
             "relay":relay,"relay_sha256":digest(relay),"expanded_source_sha256":expanded_source_sha256,
@@ -433,9 +458,10 @@ def prepare_actor_source_relay(packet,*,actor,expanded_source_sha256,native_requ
 
 
 def verify_actor_source_relay(relay,*,relay_sha256,actor,expanded_source_sha256,
-                              native_request_sha256,checkpoint_sha256,owner_head):
+                              native_request_sha256,checkpoint_sha256,owner_head,task="actor_attempt"):
     """Recover exact original native packet for owner replay, not dispatch."""
     from .types import digest
+    if task not in ("actor_attempt","development"):raise ValueError("ACTOR_RELAY_TASK")
     if (type(relay) is not dict or set(relay)!={"abi","actor","owner_head","native_request_sha256",
             "checkpoint_sha256","source_envelope","representation_instructions"}
             or relay["abi"]!="ACTOR_SOURCE_RELAY_LOCAL_V1"
@@ -446,12 +472,12 @@ def verify_actor_source_relay(relay,*,relay_sha256,actor,expanded_source_sha256,
     if len(canonical(relay).encode("utf-8"))>ACTOR_SOURCE_RELAY_CARRIER_LIMIT:
         raise ValueError("ACTOR_RELAY_COMPLETE_CARRIER_LIMIT")
     packet=expand_actor_source_envelope(relay["source_envelope"],
-                                          diagnostic_max_source_bytes=ACTOR_SOURCE_RELAY_EXPANDED_LIMIT)
+                                          diagnostic_max_source_bytes=ACTOR_SOURCE_RELAY_EXPANDED_LIMIT,task=task)
     if digest(packet)!=expanded_source_sha256 or packet["actor"]["id"]!=actor:
         raise ValueError("ACTOR_RELAY_SOURCE_LOCK_MISMATCH")
     # Canonical re-issue also binds the exact representation supplement.
     issued=prepare_actor_source_relay(packet,actor=actor,expanded_source_sha256=expanded_source_sha256,
-        native_request_sha256=native_request_sha256,checkpoint_sha256=checkpoint_sha256,owner_head=owner_head)
+        native_request_sha256=native_request_sha256,checkpoint_sha256=checkpoint_sha256,owner_head=owner_head,task=task)
     if issued["relay_sha256"]!=relay_sha256:raise ValueError("ACTOR_RELAY_NOT_ISSUED")
     return packet
 

@@ -1416,11 +1416,11 @@ def _encode_current_roster(rows):
     return {"groups":groups,"rows":encoded},count
 
 
-def _decode_current_roster(encoded):
+def _decode_current_roster(encoded,*,max_bytes=None):
     if (type(encoded) is not dict or set(encoded)!={"groups","rows"}
             or type(encoded["groups"]) is not list or not encoded["groups"]
             or type(encoded["rows"]) is not list):raise ValueError("DEVELOPMENT_CURRENT_ROSTER_SHAPE")
-    groups=encoded["groups"];seen=set();counts=[0]*len(groups);rows=[]
+    groups=encoded["groups"];seen=set();counts=[0]*len(groups);rows=[];size=2
     for group in groups:
         kind=group.get("kind") if type(group) is dict else None
         if (type(kind) is not str or kind not in _CURRENT_SHARED_FIELDS or kind in seen
@@ -1429,12 +1429,19 @@ def _decode_current_roster(encoded):
         seen.add(kind)
     for row in encoded["rows"]:
         if type(row) is dict:
+            if max_bytes is not None:
+                size+=_situated_n(row)+bool(rows)
+                if size>max_bytes:raise ValueError("DEVELOPMENT_CURRENT_EXPANSION_LIMIT")
             rows.append(copy(row));continue
         if (type(row) is not list or len(row)!=2 or type(row[0]) is not int
                 or not 0<=row[0]<len(groups) or type(row[1]) is not dict
                 or set(row[1])&set(groups[row[0]])):
             raise ValueError("DEVELOPMENT_CURRENT_ROW")
-        i,fields=row;rows.append({**copy(groups[i]),**copy(fields)});counts[i]+=1
+        i,fields=row
+        if max_bytes is not None:
+            size+=_situated_n({**groups[i],**fields})+bool(rows)
+            if size>max_bytes:raise ValueError("DEVELOPMENT_CURRENT_EXPANSION_LIMIT")
+        rows.append({**copy(groups[i]),**copy(fields)});counts[i]+=1
     if any(n<2 for n in counts):raise ValueError("DEVELOPMENT_CURRENT_UNUSED_GROUP")
     return rows
 
@@ -1456,7 +1463,7 @@ def compile_development_current_rosters(packet):
     return projected,bindings,count
 
 
-def expand_development_current_rosters(packet,bindings):
+def expand_development_current_rosters(packet,bindings,*,max_bytes=None):
     if type(bindings) is not dict or set(bindings)-set(_DEVELOPMENT_CURRENT_PATHS):
         raise ValueError("DEVELOPMENT_CURRENT_PATH")
     restored=copy(packet);aid=restored.get("actor",{}).get("id")
@@ -1465,10 +1472,12 @@ def expand_development_current_rosters(packet,bindings):
         parent,key=_live_roster_parent(restored,path)
         if type(parent) is not dict or key not in parent or type(expected) is not str:
             raise ValueError("DEVELOPMENT_CURRENT_BINDING")
-        rows=_decode_current_roster(parent[key])
+        rows=_decode_current_roster(parent[key],max_bytes=max_bytes)
         if digest({"actor":aid,"path":path,"rows":rows})!=expected:
             raise ValueError("DEVELOPMENT_CURRENT_DIGEST")
         parent[key]=rows
+        if max_bytes is not None and _situated_n(restored)>max_bytes:
+            raise ValueError("DEVELOPMENT_CURRENT_EXPANSION_LIMIT")
     return restored
 
 
