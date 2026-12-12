@@ -16,7 +16,9 @@ from um_sorok_organism.types import adult,newborn
 from um_sorok_organism.semantics import CallbackLLMProvider,ValidatingSemanticService
 from um_sorok_organism.ordinary_occasions import history,drop_in_ref
 from um_sorok_organism.labor_dependency import SUPPLY_ARREARS_POLICY,actual_own_service_repayment
-from um_sorok_organism.household_reproduction import POLICY,_history,feasible_household_cash_contribution
+from um_sorok_organism.household_reproduction import (POLICY,_history,feasible_household_cash_contribution,
+    personally_lived_household_activity,household_practical_alternatives)
+from um_sorok_organism.constitution import actor_access
 from um_sorok_organism.continuity_clock import qualify_contingent_world_notice
 
 class WageHouseholdReproduction(unittest.TestCase):
@@ -101,7 +103,23 @@ class WageHouseholdReproduction(unittest.TestCase):
                     self.assertEqual(step('b','MOVE','home')['status'],'PERFORMED')
                     self.assertEqual(verdict([delivery])['status'],good if opt_in else bad)
                     self.assertEqual(verdict([{**delivery,'actor_ref':'a'}])['status'],bad)
+                    w=r.ledger.world()[1];b=r.ledger.actor('b')[1]
+                    own=personally_lived_household_activity(w,b,'family')
+                    self.assertEqual([q['operation'] for q in own],['BUY_HOUSEHOLD_FOOD'] if opt_in else [])
+                    option={'action':'DELIVER_HOUSEHOLD_FOOD','practical_alternatives':[]}
+                    alts=household_practical_alternatives(w,b,actor_access(b,w),option)
+                    self.assertEqual(len(alts),int(opt_in))
+                    if opt_in:
+                        self.assertEqual(alts[0]['own_purchase_refs'],[own[0]['id']])
+                        self.assertIsNone(alts[0]['project_id'])
+                        self.assertNotIn('cash_paid',str(alts[0]))
+                    stripped=deepcopy(b);stripped['evidence_paths']=[]
+                    self.assertFalse(household_practical_alternatives(w,stripped,actor_access(stripped,w),option))
+                    a=r.ledger.actor('a')[1]
+                    self.assertFalse(household_practical_alternatives(w,a,actor_access(a,w),option))
                     self.assertEqual(step('b','DELIVER_HOUSEHOLD_FOOD','family')['status'],'PERFORMED' if opt_in else 'BLOCKED')
+                    w=r.ledger.world()[1];b=r.ledger.actor('b')[1]
+                    self.assertFalse(household_practical_alternatives(w,b,actor_access(b,w),option))
                     self.assertEqual(verdict([delivery])['status'],bad)
                     w=r.ledger.world()[1];self.assertEqual(w['sites']['home']['food'],int(opt_in))
                     before=r.ledger.actor('nadia')[1]['body']['nutrition']

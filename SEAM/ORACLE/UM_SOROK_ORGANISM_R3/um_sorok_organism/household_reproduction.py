@@ -303,10 +303,76 @@ def settle_household_action(world,actors,attempt,location):
     return {'status':'PERFORMED','outcome':kind+'_PERFORMED','receipt_ref':r['id']}
 
 
+def personally_lived_household_activity(world,actor,household_ref):
+    """Actual own household act with a retained personal occurrence receipt.
+
+    Standing transfers are never fabricated as own detailed acts. Household
+    quantities and other actors' contributions remain objective material
+    history rather than the actor's experienced content.
+    """
+    from .ordinary_occasions import _personally_lived_occurrence
+    cs,_,_,_,_=_history(world)
+    if household_ref not in cs:return []
+    aid=actor['id'];out=[]
+    events={}
+    for ev in world.get('public_history',[]):
+        if (ev.get('actor')==aid and ev.get('object_ref')==household_ref
+                and ev.get('action') in OPERATIONS and ev.get('status')=='PERFORMED'):
+            events.setdefault((ev['clock'],ev['action']),[]).append(ev)
+    for row in world.get('household_support_history',[]):
+        if row['household']!=household_ref or row['actor']!=aid or row['kind'] not in OPERATIONS:continue
+        matches=events.get((row['clock'],row['kind']),[])
+        if len(matches)!=1:raise ValueError('HOUSEHOLD_ACTUAL_OWN_OCCURRENCE_DIVERGENCE')
+        own=_personally_lived_occurrence(world,actor,matches[0],row['kind'],row['location'])
+        if own is None:continue
+        basis={'actor':aid,'household_ref':household_ref,'operation':row['kind'],
+            'clock':row['clock'],'site':row['location'],**own,
+            'not_inferred_motive_or_other_member_knowledge':True,'grade':GRADE}
+        basis['id']=stable_id('personally_lived_household_activity',basis)
+        out.append(basis)
+    return sorted(out,key=lambda x:(x['clock'],x['id']))
+
+
+def _own_cargo_continuation(world,actor,access,option,cs,cargo):
+    """A personally enacted purchase may remain a material means for delivery.
+
+    No allocation of attention or new action: the shared owner must already
+    have recruited this operation. We don't identify fungible cargo units.
+    Refuse when actual deliveries could have exhausted all known purchases.
+    """
+    from .organism import eligible
+    aid=actor['id'];loc=access.location
+    if (option.get('action')!='DELIVER_HOUSEHOLD_FOOD' or aid!=access.actor
+            or access.world_clock!=world['clock'] or world['positions'].get(aid)!=loc
+            or actor.get('location')!=loc
+            or not eligible(actor['body'],'DELIVER_HOUSEHOLD_FOOD')[0]):return []
+    out=[]
+    for hid,c in sorted(cs.items()):
+        if loc!=c['site'] or aid not in c['shoppers'] or cargo.get((hid,aid),0)<1:continue
+        own=[q for q in personally_lived_household_activity(world,actor,hid)
+             if q['operation']=='BUY_HOUSEHOLD_FOOD']
+        delivered=sum(1 for q in world.get('household_support_history',[])
+                      if q['household']==hid and q['actor']==aid and q['kind']=='DELIVER_HOUSEHOLD_FOOD')
+        if len(own)<=delivered:continue
+        refs=[q['id'] for q in own[-8:]]
+        row={'option_id':stable_id('own_household_cargo_continuation',{'actor':aid,'clock':world['clock'],
+                  'household':hid,'own_purchase_refs':refs}),
+             'actor':aid,'as_of_clock':world['clock'],'operation':'DELIVER_HOUSEHOLD_FOOD',
+             'project_id':None,'grounds_status':'OWN_LIVED_HOUSEHOLD_PURCHASE_CONTINUATION',
+             'binding_status':'OWN_PURCHASE_NOT_MEAL_OR_NEW_END',
+             'own_purchase_refs':refs,'world_request':{'operation':'DELIVER_HOUSEHOLD_FOOD',
+                 'addressed_party_ref':None,'material_object_ref':hid},
+             'anticipated_difference':None,'beneficiary_as_apprehended':None,'priority':None,
+             'not_actor_self_account':True,'not_world_outcome':True,'source_grade':GRADE}
+        out.append(row)
+    return out[:24]
+
+
 def household_practical_alternatives(world,actor,access,option):
     """Own named material undertaking, never generic membership as desire.
 
-    An explicit actor-local project identifies this association. Do not
+    An explicit actor-local project or personally enacted cargo purchase
+    identifies this association. Do not
     project the purse balance, other contributors' money, or hidden pledges.
     The action selection may lawfully fail at the independent world owner.
     """
@@ -328,4 +394,4 @@ def household_practical_alternatives(world,actor,access,option):
             option_id=stable_id('household_practical_course',{'base':base['option_id'],'household':h,'clock':world['clock']}),
             world_request={'operation':op,'addressed_party_ref':None,'material_object_ref':h})
         out.append(row)
-    return out[:24]
+    return (out+_own_cargo_continuation(world,actor,access,option,cs,cargo))[:24]
