@@ -416,22 +416,125 @@ def _own_purchase_recurrence(world,actor,access,cs):
     return result[:24]
 
 
+NOTICE_MARKET_GROUND='OWN_LIVED_BLOCKED_PURCHASE_AND_INSPECTED_MARKET_NOTICE'
+
+
+def _market_notice_words_match(exposure,sign,notice,actor,site):
+    """The person's actual received words, not a true institutional promise."""
+    words=exposure.get('public_words_available')
+    terms=notice.get('public_terms',[])
+    clock=exposure.get('inspected_at_clock')
+    start=notice.get('effective_from',0);end=notice.get('effective_until')
+    return bool(type(clock) is int and clock>=1 and type(start) is int
+        and start<=clock-1 and (end is None or type(end) is int and clock-1<=end)
+        and notice.get('public') is True and notice.get('location')==site
+        and type(notice.get('id')) is str and notice['id']==exposure.get('public_notice_ref')==sign.get('public_notice_ref')
+        and sign.get('id')==exposure.get('received_cue_ref') and sign.get('source_actor')==actor
+        and sign.get('private_to')==actor and sign.get('location')==site
+        and sign.get('kind')=='performed_inspect' and sign.get('clock')==clock
+        and type(terms) is list and all(type(x) is str for x in terms)
+        and words==sign.get('tags')==['inspect','public_notice']+terms
+        and 'buy_household_food' in {x.casefold() for x in terms}
+        and 'own_wage_statement' not in terms
+        and not exposure.get('private_statement_not_public_content')
+        and exposure.get('id')==stable_id('encountered_public_notice',{
+            'actor':actor,'event':exposure.get('event_ref'),'notice':notice['id'],
+            'received_cue':sign['id']}))
+
+
+def _own_market_notice_sources(world,actor,site):
+    from .ordinary_occasions import _personally_lived_occurrence
+    aid=actor['id'];out=[]
+    for n in actor.get('notice_exposures',[]):
+        signs=[s for s in world.get('cues',[]) if s.get('id')==n.get('received_cue_ref')]
+        notices=[s for s in world.get('public_notices',[]) if s.get('id')==n.get('public_notice_ref')]
+        if len(signs)!=1 or len(notices)!=1 or not _market_notice_words_match(n,signs[0],notices[0],aid,site):continue
+        events=[e for e in world.get('public_history',[]) if e.get('primary_occurrence_cue_ref')==signs[0]['id']]
+        if len(events)!=1 or events[0].get('object_ref')!=notices[0]['id']:continue
+        own=_personally_lived_occurrence(world,actor,events[0],'INSPECT',site)
+        if own is None or own['event_ref']!=n.get('event_ref') or own['experience_ref']!=n.get('experience_ref'):continue
+        if not n['inspected_at_clock']<=world['clock']:continue
+        if sum(q.get('id')==n['id'] for q in actor.get('notice_exposures',[]))!=1:continue
+        out.append({'notice_exposure_ref':n['id'],'notice_ref':notices[0]['id'],
+                    'clock':n['inspected_at_clock'],'site':site,**own})
+    return sorted(out,key=lambda q:(q['clock'],q['notice_exposure_ref']))
+
+
+def _alternative_market_option(aid,clock,hid,loc,purchases,attempts,notices):
+    """Select the exact pre-event source, ignoring later independent events.
+
+    Input rows must already be qualified by their incumbent owners.
+    This is a historical composition function, not a source authorizer.
+    """
+    earlier=[q for q in attempts if q['clock']<=clock]
+    if not earlier:return None
+    blocked=max(earlier,key=lambda q:(q['clock'],q['id']))
+    if (blocked['own_status']!='BLOCKED' or blocked['site']==loc
+            or any(blocked['clock']<q['clock']<=clock for q in purchases)):return None
+    received=[q for q in notices if blocked['clock']<q['clock']<=clock]
+    if not received:return None
+    n=max(received,key=lambda q:(q['clock'],q['notice_exposure_ref']))
+    basis={'actor':aid,'clock':clock,'household':hid,'market':loc,
+           'earlier_attempt_ref':blocked['id'],'notice_source':n}
+    return {'option_id':stable_id('own_household_alternative_market',basis),
+        'actor':aid,'as_of_clock':clock,'operation':'BUY_HOUSEHOLD_FOOD','project_id':None,
+        'grounds_status':NOTICE_MARKET_GROUND,
+        'binding_status':'RECEIVED_PUBLIC_OFFER_NOT_PRESENT_PURCHASING_POWER',
+        'earlier_blocked_attempt_ref':blocked['id'],'earlier_own_market':blocked['site'],
+        'notice_source':copy(n),
+        'world_request':{'operation':'BUY_HOUSEHOLD_FOOD','addressed_party_ref':None,'material_object_ref':hid},
+        'anticipated_difference':None,'beneficiary_as_apprehended':None,'priority':None,
+        'not_actor_self_account':True,'not_world_outcome':True,'source_grade':GRADE}
+
+
+def _own_alternative_market_courses(world,actor,access,cs):
+    """Actual blocked own purchase + subsequently inspected local offer.
+
+    A bounded new practical possibility at a market already reached.
+    It supplies neither travel knowledge nor comprehension, present
+    availability, an institutional causal explanation, or a new project.
+    """
+    from .organism import eligible
+    aid=actor['id'];loc=access.location;clock=world['clock']
+    if (actor.get('role')!='adult' or aid!=access.actor or access.world_clock!=clock
+            or world['positions'].get(aid)!=loc or actor.get('location')!=loc
+            or not eligible(actor['body'],'BUY_HOUSEHOLD_FOOD')[0]):return []
+    if not any(aid in c['shoppers'] and loc in c['markets'] for c in cs.values()):return []
+    if not any(isinstance(q,dict) and q.get('selected_own_purchase_recurrence_analytic_only')
+               for q in actor.get('evidence_paths',[])):return []
+    if actor['body'].get('language',0)<.35:return []
+    notices=_own_market_notice_sources(world,actor,loc)
+    if not notices:return []
+    out=[]
+    for hid,c in sorted(cs.items()):
+        if aid not in c['shoppers'] or loc not in c['markets']:continue
+        purchases=[q for q in personally_lived_household_activity(world,actor,hid)
+                   if q['operation']=='BUY_HOUSEHOLD_FOOD']
+        attempts=personally_lived_selected_purchase_attempts(world,actor,hid)
+        row=_alternative_market_option(aid,clock,hid,loc,purchases,attempts,notices)
+        if row is not None:out.append(row)
+    return out[:24]
+
+
 def own_purchase_affordance(world,actor,access):
     if actor.get('role')!='adult' or not world.get('household_reproduction_charters'):return False
     if not any(isinstance(q,dict) and q.get('actor')==actor['id']
-               and q.get('kind')=='BUY_HOUSEHOLD_FOOD' and q.get('location')==access.location
+               and q.get('kind')=='BUY_HOUSEHOLD_FOOD'
                for q in world.get('household_support_history',[])):return False
     cs,_,_,_,_=_history(world)
-    return bool(_own_purchase_recurrence(world,actor,access,cs))
+    return bool(_own_purchase_recurrence(world,actor,access,cs)
+                or _own_alternative_market_courses(world,actor,access,cs))
 
 
 def qualifies_own_purchase_selection(world,actor,access,action,selected,option_id,selected_refs,trial_choice,requesting_actor):
     if (action!='BUY_HOUSEHOLD_FOOD' or type(selected) is not dict or type(option_id) is not str
             or selected.get('option_id')!=option_id or selected.get('project_id') is not None
             or selected_refs or trial_choice is not None or requesting_actor is not None
-            or selected.get('grounds_status')!='OWN_LIVED_HOUSEHOLD_MARKET_PURCHASE_RECURRENCE'):return False
+            or selected.get('grounds_status') not in ('OWN_LIVED_HOUSEHOLD_MARKET_PURCHASE_RECURRENCE',NOTICE_MARKET_GROUND)):return False
     cs,_,_,_,_=_history(world)
-    return sum(q==selected for q in _own_purchase_recurrence(world,actor,access,cs))==1
+    rows=(_own_alternative_market_courses(world,actor,access,cs) if selected['grounds_status']==NOTICE_MARKET_GROUND
+          else _own_purchase_recurrence(world,actor,access,cs))
+    return sum(q==selected for q in rows)==1
 
 
 def household_practical_alternatives(world,actor,access,option):
@@ -460,7 +563,7 @@ def household_practical_alternatives(world,actor,access,option):
             option_id=stable_id('household_practical_course',{'base':base['option_id'],'household':h,'clock':world['clock']}),
             world_request={'operation':op,'addressed_party_ref':None,'material_object_ref':h})
         out.append(row)
-    own=(_own_purchase_recurrence(world,actor,access,cs) if op=='BUY_HOUSEHOLD_FOOD'
+    own=(_own_purchase_recurrence(world,actor,access,cs)+_own_alternative_market_courses(world,actor,access,cs) if op=='BUY_HOUSEHOLD_FOOD'
          else _own_cargo_continuation(world,actor,access,option,cs,cargo))
     return (out+own)[:24]
 
@@ -732,6 +835,52 @@ def personally_lived_household_purchase_reorganizations(world,actor,household_re
         out.append({'id':stable_id('lived_household_purchase_reorganization',row),**row})
     return out
 
+def personally_lived_selected_alternative_market_purchases(world,actor,household_ref):
+    """Qualified actual successful election, preserving the as-of notice.
+
+    Independent settlement and the personal receipt are both necessary.
+    The possibility may later disappear; historical identity does not.
+    A failed alternative attempt still remains ordinary incomplete history.
+    """
+    if actor.get('role')!='adult':return []
+    cs,_,_,_,_=_history(world);c=cs.get(household_ref);aid=actor['id']
+    if c is None or aid not in c['shoppers']:return []
+    if not any(p.get('selected_own_market_notice_course_analytic_only')
+               for p in actor.get('evidence_paths',[])):return []
+    own=[q for q in personally_lived_household_activity(world,actor,household_ref)
+         if q['operation']=='BUY_HOUSEHOLD_FOOD']
+    attempts=personally_lived_selected_purchase_attempts(world,actor,household_ref)
+    out=[]
+    for q in own:
+        loc=q['site'];clock=q['clock'];ev=q['event_ref'];ex=q['experience_ref']
+        paths=[p for p in actor.get('evidence_paths',[]) if p.get('event')==ev and p.get('experience_ref')==ex]
+        eps=[e for e in actor.get('lived_genesis_episodes',[]) if e.get('event_ref')==ev and e.get('experience_ref')==ex]
+        if len(paths)!=1 or len(eps)!=1:continue
+        p,e=paths[0],eps[0];sel=p.get('selected_own_market_notice_course_analytic_only')
+        if not isinstance(sel,dict):continue
+        expected=_alternative_market_option(aid,clock-1,household_ref,loc,own,attempts,
+                                             _own_market_notice_sources(world,actor,loc))
+        if expected is None or sel!=expected:continue
+        if (p.get('practical_option_ref')!=sel['option_id'] or p.get('selected_project_refs')!=[]
+                or p.get('purpose_status')!='ACTOR_POLICY_NO_ATTESTED_PROJECT_PURPOSE'
+                or p.get('provisional_end_trial_ref_analytic_only')
+                or e.get('selection_source')!='ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE'
+                or e.get('selected_practical_option_ref')!=sel['option_id']
+                or e.get('selected_project_refs')!=[] or e.get('selected_possible_end_trial_ref')
+                or e.get('selected_addressed_party_ref') is not None
+                or not _local_household_receipt_standing(actor,q,household_ref,'BUY_HOUSEHOLD_FOOD')):continue
+        supports=[s for s in world.get('household_support_history',[]) if s.get('actor')==aid
+                  and s.get('household')==household_ref and s.get('kind')=='BUY_HOUSEHOLD_FOOD'
+                  and s.get('clock')==clock and s.get('location')==loc]
+        if len(supports)!=1 or supports[0].get('actual_attempt_authority')!='ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE':continue
+        b={'actor':aid,'household_ref':household_ref,'purchase_receipt':copy(q),
+           'earlier_blocked_attempt_ref':sel['earlier_blocked_attempt_ref'],
+           'notice_source':copy(sel['notice_source']),'selected_option_ref':sel['option_id'],
+           'selection_digest':digest(sel),'not_proof_of_motive_comprehension_or_cause':True,'grade':GRADE}
+        out.append({'id':stable_id('selected_alternative_market_purchase',b),**b})
+    return out
+
+
 def possible_household_purchase_reorganization_formations(world,actor,experience,event_ref):
     """Issue ordinary ADD_FORM ingredients, not a new typed admission owner.
 
@@ -748,6 +897,7 @@ def possible_household_purchase_reorganization_formations(world,actor,experience
             and q.get('clock')==world['clock'] and isinstance(q.get('object_ref'),str)]
     if len(events)!=1:return []
     hid=events[0]['object_ref'];out=[]
+    selected=personally_lived_selected_alternative_market_purchases(world,actor,hid)
     for row in reversed(personally_lived_household_purchase_reorganizations(world,actor,hid)):
         if (row['current_event_ref']!=event_ref or row['current_experience_ref']!=experience.get('ref')
                 or row['later_own_purchase']['site']!=experience.get('location')):continue
@@ -756,6 +906,23 @@ def possible_household_purchase_reorganization_formations(world,actor,experience
               and q.get('kind')=='performed_buy_household_food' and q.get('source_actor')==actor['id']]
         if len(cues)!=1:continue
         earlier=row['earlier_blocked_attempt']
+        matches=[s for s in selected if s['purchase_receipt']['event_ref']==event_ref
+                 and s['purchase_receipt']['experience_ref']==experience['ref']
+                 and s['earlier_blocked_attempt_ref']==earlier['id']]
+        # Preserve the old two-event formation possibility. Where the
+        # notice-grounded selection actually stands, offer a more specific
+        # alternative including the distinct personally inspected episode.
+        if len(matches)==1:
+            s=matches[0];n=s['notice_source']
+            out.append({'kind':'ADD_FORM','prior_own_status':'BLOCKED','current_own_status':'PERFORMED',
+                'prior_lived_site':earlier['site'],'current_lived_site':experience['location'],
+                'personally_inspected_notice_ref':n['notice_ref'],
+                'formation_basis':{'experience_ref':experience['ref'],'cue_refs':[sign],
+                    'prior_episode_refs':[row['prior_episode_ref'],n['episode_ref']],'source_form_refs':[],
+                    'retain_named_prior_episode_witnesses':True,'retain_current_receipt_witness':True},
+                'meaning_not_supplied':True,'no_new_means_or_required_project':True,
+                'not_known_cause_or_required_formation':True})
+            if len(out)>=4:break
         out.append({'kind':'ADD_FORM','prior_own_status':'BLOCKED','current_own_status':'PERFORMED',
             'prior_lived_site':earlier['site'],'current_lived_site':experience['location'],
             'formation_basis':{'experience_ref':experience['ref'],'cue_refs':[sign],

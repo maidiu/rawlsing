@@ -1278,6 +1278,9 @@ class ConstitutiveRuntime:
             if (selected_alternative and selected_alternative.get('grounds_status')==
                     'OWN_LIVED_HOUSEHOLD_MARKET_PURCHASE_RECURRENCE'):
                 practical['selected_own_purchase_recurrence_analytic_only']=copy(selected_alternative)
+            if (selected_alternative and selected_alternative.get('grounds_status')==
+                    'OWN_LIVED_BLOCKED_PURCHASE_AND_INSPECTED_MARKET_NOTICE'):
+                practical['selected_own_market_notice_course_analytic_only']=copy(selected_alternative)
             if selected_alternative and selected_alternative.get('received_course_continuation'):
                 if proposed.get('practical_option_id')!=selected_alternative['option_id'] or selected_refs or trial_choice or requesting_actor:
                     raise ValueError('RECEIVED_COURSE_REQUIRES_EXACT_ELECTED_OPTION')
@@ -2067,6 +2070,9 @@ class ConstitutiveRuntime:
                 **({'selected_own_purchase_recurrence_analytic_only':copy(
                     experience['own_practical_selection']['selected_own_purchase_recurrence_analytic_only'])}
                    if (experience.get('own_practical_selection') or {}).get('selected_own_purchase_recurrence_analytic_only') else {}),
+                **({'selected_own_market_notice_course_analytic_only':copy(
+                    experience['own_practical_selection']['selected_own_market_notice_course_analytic_only'])}
+                   if (experience.get('own_practical_selection') or {}).get('selected_own_market_notice_course_analytic_only') else {}),
                 'event':objective_ref,'experience_ref':experience['ref'],
                 'own_action':own,'purpose_status':own_selection['status'],
                 'selected_project_ref':own_selection.get('project_id'),
