@@ -227,6 +227,10 @@ C_R23_0972_PINS={**C_R23_C6B7_PINS,
 C_R23_7F58_PINS={**C_R23_C6B7_PINS,
     R3+"/um_sorok_organism/runtime.py":"640d1e75225f475218520205181b196bf38e7476"}
 
+# Exact current continuing-life world-only entrypoints; pending four-arm court.
+C_R23_6791_PINS={**C_R23_7F58_PINS,
+    R3+"/um_sorok_organism/runtime.py":"69be07260c087c13e421190bcd20624617e48a25"}
+
 # Each immutable source tuple is declared in exactly one expression ABI.
 # A new typed profile no longer needs a second independently updated list.
 LEGACY_EXPRESSION_PROFILES=(
@@ -285,6 +289,7 @@ TYPED_RETROSPECTIVE_PROFILES=(
     C_R23_C6B7_PINS,
     C_R23_0972_PINS,
     C_R23_7F58_PINS,
+    C_R23_6791_PINS,
 )
 SOURCE_PROFILES=LEGACY_EXPRESSION_PROFILES+TYPED_RETROSPECTIVE_PROFILES
 ARMS={"acquired":{},"unheard":{"visitor_hears":False},

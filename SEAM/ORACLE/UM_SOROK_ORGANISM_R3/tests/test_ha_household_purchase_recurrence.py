@@ -122,10 +122,10 @@ class HouseholdPurchaseRecurrence(unittest.TestCase):
                     self.assertFalse(personally_lived_household_purchase_reorganizations(w,a,'household'))
                     # Preserve the result of the actual attempt; the source
                     # of the possibility is not the acquisition of goods.
-                    for field in ('selected_own_purchase_recurrence_analytic_only','practical_option_ref'):
+                    for cut_field in ('selected_own_purchase_recurrence_analytic_only','practical_option_ref'):
                         cut=deepcopy(a)
                         for path in cut['evidence_paths']:
-                            if path['event']==receipt['event_ref']:path.pop(field,None)
+                            if path['event']==receipt['event_ref']:path.pop(cut_field,None)
                         self.assertFalse(personally_lived_selected_purchase_attempts(w,cut,'household'))
                     cut=deepcopy(a)
                     cut['participation_history']=[q for q in cut['participation_history']
