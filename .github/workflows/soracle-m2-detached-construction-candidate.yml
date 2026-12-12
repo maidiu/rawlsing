@@ -47,6 +47,7 @@ jobs:
             tests.test_h237_household_standing_allocation \
             tests.test_h240_supply_standing_reproduction \
             tests.test_h243_standing_rent_continuity \
+            tests.test_h251_standing_rent_owner_compatibility \
             tests.test_h46_m2_residential_continuity \
             tests.test_h40_m2_household_reproduction \
             tests.test_h179_compensated_cultural_contribution \
@@ -117,5 +118,45 @@ jobs:
           b=0
           python -m unittest -v tests.test_h199_elapsed_cultural_result tests.test_h200_independent_trace_history || a=$?
           python -O -m unittest -v tests.test_h199_elapsed_cultural_result tests.test_h200_independent_trace_history || b=$?
+          echo "normal=$a optimized=$b"
+          test "$a" = 0 && test "$b" = 0
+  actual-convergence-standing-rent:
+    if: github.event.pull_request.number == 1525 && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: candidate
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: a193dff7bcac77cb448c9b026c1264810bb66415
+          path: standing-rent-receiving
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: exact owner-preserving standing rent patch
+        working-directory: standing-rent-receiving
+        run: |
+          git rev-parse HEAD
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/household_reproduction.py)" = 676f8ea50b922a1920c92c94e18cb1cf68bb1bc2
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/residential_tenure.py)" = 164e6850a3567b369d172595c2b95b95d7b9ef47
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/continuity_clock.py)" = e46666e5ebd9d06bbed0a14d3730265ba51e589b
+          patch="../candidate/SEAM/NEIGHBORMULCH/tests/h251_detached_convergence_standing_rent.patch"
+          test "$(git hash-object "$patch")" = 8cb9fa96e089dbe6665079c23148a9d198dce0bc
+          git apply --check "$patch"
+          git apply "$patch"
+      - name: actual native owner compatibility witnesses
+        working-directory: standing-rent-receiving/SEAM/ORACLE/UM_SOROK_ORGANISM_R3
+        env:
+          PYTHONPATH: ".:tests"
+        run: |
+          a=0
+          b=0
+          python -m unittest -v tests.test_h237_household_standing_allocation tests.test_h251_standing_rent_owner_compatibility tests.test_h46_m2_residential_continuity || a=$?
+          python -O -m unittest -v tests.test_h237_household_standing_allocation tests.test_h251_standing_rent_owner_compatibility tests.test_h46_m2_residential_continuity || b=$?
           echo "normal=$a optimized=$b"
           test "$a" = 0 && test "$b" = 0
