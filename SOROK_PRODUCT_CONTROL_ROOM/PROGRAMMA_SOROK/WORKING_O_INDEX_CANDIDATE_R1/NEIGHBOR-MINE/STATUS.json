@@ -23825,4 +23825,160 @@
     },
     "principal": "NONE"
   }
+,
+  "nahag_r51_native_receiving": {
+    "state": "EXECUTED_NATIVE_CANDIDATE_NOT_SELECTED",
+    "predecessor": {
+      "manifest": "9bba2968f3eac314fc2dedba306605cf02a03f6b0eda78b98f0002c40b0af5fa",
+      "archive": "c79c2e83422cdd692fa8dd73c312a7296841e9215d586191389495d3ae50d177",
+      "carrier_commit": "f85151babfd57b34980c14115b14769cd9db7f61",
+      "replay_verified_run": 48926619398
+    },
+    "replay_index_blob": "b122a0e8f1a15e8636d57fe2875dc04b64d22df4",
+    "inputs": [
+      {
+        "name": "apply_r51.py",
+        "bytes": 27024,
+        "sha256": "7499b54670666aae8cb3d160b292ecfad69a77a3effdbfa75325fb089f918cd0",
+        "blob": "79bddd26a7bfd5f4967436870cfe826ef682c67c"
+      },
+      {
+        "name": "NAHAG_R51_receipt.json",
+        "bytes": 146248,
+        "sha256": "764f0086d8f3acaa66876b2a0b3d946c780ffc33d1602fed6e101dd9586d5dc1",
+        "blob": "b4dbcc8d18da860bee5380c196620b3ae00ee63a"
+      },
+      {
+        "name": "MINE_B_R2K_RECIPROCAL_VALUATION_EXECUTED.zip",
+        "bytes": 47796,
+        "sha256": "c5b7f99c985ed7b5015117795274020fad4583cfd8d0219ffa0532066bdb94f5",
+        "blob": "19f9db3d7446610aba4ee5344aa887c8f7bc8318"
+      },
+      {
+        "name": "MINE_B_R2L_RECIPROCAL_GENERATIVITY_EXECUTED.zip",
+        "bytes": 20701,
+        "sha256": "7a8eadff3796f24c6e5b43b1b14c598c29addd2772331c246e9c1a32473c5234",
+        "blob": "41847106235986615dd46b29fd3b34f460029351"
+      },
+      {
+        "name": "MINE_B_R2M_HISTORICAL_ECONOMY_EXECUTED.zip",
+        "bytes": 33109,
+        "sha256": "8b1b8faf27928f7935b23f5c2c3d89e37a563a4a8b0197dc6cf765f8362a95ed",
+        "blob": "bb0b400e288117c0bcf5d5f47021b61555ecc325"
+      }
+    ],
+    "output": {
+      "archive_sha256": "761357d5e29906d27356a988ee3a31b8593607653cf0bcdf19456f6822ed9fd7",
+      "archive_bytes": 205703479,
+      "manifest_sha256": "9fe34a0db6ef3ef09245c0a42a107dcf7fbce5a317b94fccd8d79354b536849a",
+      "db_sha256": "a8a4e10341af69ac276e8ec6049de958c3f05b621cd31c2d9a7dfdd688990cb2",
+      "db_bytes": 161398784,
+      "payloads": 1366
+    },
+    "runtime": {
+      "python": "3.13.5",
+      "sqlite": "3.46.1",
+      "zlib": "1.3.1"
+    },
+    "counts": {
+      "objects": 19833,
+      "versions": 25321,
+      "participants": 80750,
+      "transformations": 272,
+      "new_versions": 51,
+      "new_participants": 336,
+      "transformation_successors": 9,
+      "navigation_successors": 42,
+      "other_binding_occurrences_preserved": 366,
+      "direct": 3255,
+      "uncompared": 343,
+      "distribution": {
+        "bounded_local_realization": 83,
+        "joined_interconstitution": 104,
+        "partial": 85
+      }
+    },
+    "checks": {
+      "all_14_source_tables_conserved": true,
+      "all_prior_version_participant_and_meta_rows_conserved": true,
+      "stale_refusals": 51,
+      "rollback_repeat": 51,
+      "cold_build_impact_navigation": "PASS",
+      "cross_seed_17_31_exact_db_manifest_receipt": "PASS",
+      "all_1366_payloads_verified": true,
+      "all_73_B_bank_manifest_payloads_authenticated": true,
+      "grade_promotions": 0
+    },
+    "drive": {
+      "folder": "1UpCaOiHoNdLOJE-S5ycRXg8po8yG6Tsu",
+      "archive_sha256": "761357d5e29906d27356a988ee3a31b8593607653cf0bcdf19456f6822ed9fd7",
+      "bytes": 205703479,
+      "parts": [
+        {
+          "name": "NAHAG_R51_NATIVE.zip.part00",
+          "id": "1VsyoW9A9Hx6jF82ZCC8zrY-SlXtd5Hab",
+          "bytes": 55000000,
+          "sha256": "b3901e2e5a335158763bc0b3481d0171ea5e56d47960774fbce9e5db6256c86a",
+          "url": "https://drive.google.com/file/d/1VsyoW9A9Hx6jF82ZCC8zrY-SlXtd5Hab/view"
+        },
+        {
+          "name": "NAHAG_R51_NATIVE.zip.part01",
+          "id": "15p96T0IbnsSATx2ELbUdDLA3a8njZj9t",
+          "bytes": 55000000,
+          "sha256": "44bf270a13368eb76ca08e6cf049a445be7fcda947392223da4ac4c8eebf2b29",
+          "url": "https://drive.google.com/file/d/15p96T0IbnsSATx2ELbUdDLA3a8njZj9t/view"
+        },
+        {
+          "name": "NAHAG_R51_NATIVE.zip.part02",
+          "id": "1wyuQbI7EJsJ46QtgHhPqaIUWHQ6xZb5O",
+          "bytes": 55000000,
+          "sha256": "f11212a9588e9e636f4ef98e8e3084f0c86078382948b1168d507b036ae64650",
+          "url": "https://drive.google.com/file/d/1wyuQbI7EJsJ46QtgHhPqaIUWHQ6xZb5O/view"
+        },
+        {
+          "name": "NAHAG_R51_NATIVE.zip.part03",
+          "id": "1vXU2jF0Yds44E7Ca5i_V9n0HoQ2teGT8",
+          "bytes": 40703479,
+          "sha256": "0a694b87f935f01ca6920a75fc909e3e20786abd84c8f1874d975822d2f61d93",
+          "url": "https://drive.google.com/file/d/1vXU2jF0Yds44E7Ca5i_V9n0HoQ2teGT8/view"
+        }
+      ],
+      "readback_scope": "Each remote metadata SHA256, bytes and parent checked. Local full archive checked; no external-account access claim."
+    },
+    "r50_replay": {
+      "run": 48926619398,
+      "job": 150478563738,
+      "status": "PASS_RAW_LOG_CHECKED",
+      "artifact": 16595614273
+    },
+    "new_evidence": {
+      "B_R2k": {
+        "comment": 7643753938,
+        "scope": "Actual detached reciprocal three-encounter valuation, 30 new courts across modes; exact bank 36 files. R2j roster filter change and missing earlier nonoperative lock preserved."
+      },
+      "B_R2l": {
+        "comment": 7643801710,
+        "scope": "Five histories per mode, 24 copied cuts, dependent vs independent cold REST distinct ancestry, no new source; seven files."
+      },
+      "B_R2m": {
+        "comment": 7643993243,
+        "scope": "Six actual encounters, unchanged outputs and cutoff/cut restore; read-scoped cache call counts 500→108 singing,154→30 affect history,58→6 pair; normal R2k/l exact, optimized combined timeout, 30 files. Not production performance proof."
+      },
+      "M1": {
+        "head": "8d84980b86bb099b7205f56930730e3478900a70",
+        "comment": 7643716643,
+        "scope": "Attributed detached owner 112/112 module runs, 147 methods/mode, trial and recursive material investment, exact test source inspected not raw evidence bundle or independent rerun."
+      },
+      "HA_HB": {
+        "comments": [
+          7643908419,
+          7643849850,
+          7643932470
+        ],
+        "scope": "Attributed extracted synthetic source proposals, no joined execution; prior C source receiving a2f1d229 not adoption."
+      }
+    },
+    "next": "Permanent R51 transport; existing independent receiving for frozen R50/R51, R45 selected unchanged. Ordinary native receiving and compatible owner joins continue; G4 freeze distinct. R50 adverse retained.",
+    "principal": "NONE"
+  }
 }
