@@ -718,7 +718,33 @@ def freeze_historical_pressure_context(actor,prior,experience,event_ref):
     return {'id':stable_id('historical_pressure_context',b),**b}
 
 
-def _qualified_pressure_contexts(actor,path):
+def _received_pressure_social_field(actor,path,ep):
+    """Exact personally sensed company, not objective solitude or shared activity.
+
+    Older incomplete receipts remain usable for the existing place contrast,
+    never as evidence of an empty perceived social field.
+    """
+    signs=path.get('lived_affect_signs_analytic_only')
+    sources=ep.get('personally_perceived_sign_sources')
+    refs=path.get('received_cue_refs');ep_refs=ep.get('received_sign_refs')
+    if any(type(x) is not list for x in (signs,sources,refs,ep_refs)):return None
+    if not refs or any(type(x) is not str or not x for x in refs+ep_refs):return None
+    if len(refs)!=len(set(refs)) or len(ep_refs)!=len(set(ep_refs)) or set(refs)!=set(ep_refs):return None
+    if any(type(x) is not dict for x in signs+sources):return None
+    a=[(x.get('ref'),x.get('kind'),x.get('source_actor')) for x in signs]
+    b=[(x.get('cue_ref'),x.get('kind'),x.get('source_actor')) for x in sources]
+    if any(type(x[0]) is not str or not x[0] or type(x[1]) is not str for x in a+b):return None
+    if len(a)!=len(refs) or len(b)!=len(refs) or {x[0] for x in a}!=set(refs) or {x[0] for x in b}!=set(refs):return None
+    by_ref={x[0]:x[1:] for x in b}
+    if any(by_ref[x[0]]!=x[1:] for x in a):return None
+    company=[x for x in a if x[1]=='coactor_present']
+    if any(type(x[2]) is not str or not x[2] or x[2]==actor['id'] for x in company):return None
+    return {'perceived_other_refs':sorted({x[2] for x in company}),
+            'personally_received_presence_sign_refs':sorted(x[0] for x in company),
+            'not_objective_solitude_or_joint_activity':True}
+
+
+def _qualified_pressure_contexts(actor,path,*,include_social=False):
     from .historical_formation import _receiving_exercise
     r=path.get('historical_pressure_context_analytic_only')
     if type(r) is not dict or r.get('actor')!=actor['id']:return []
@@ -737,21 +763,30 @@ def _qualified_pressure_contexts(actor,path):
     rows=r.get('co_recruited_orientations')
     if (type(rows) is not list or any(type(b) is not dict or type(b.get('orientation_ref')) is not str for b in rows)
             or len({b['orientation_ref'] for b in rows})!=len(rows)):return []
+    social=_received_pressure_social_field(actor,path,ep) if include_social else None
+    if include_social and social is None:return []
     out=[]
     for b in rows:
         origin=_one_row([q for q in actor.get('historical_orientations',[]) if q.get('id')==b['orientation_ref']])
         if origin and _historical_pressure_source(actor,origin,loc,op,before)==b:
             out.append({'receipt_ref':r['id'],'receipt_digest':digest(r),'event_ref':ev,'experience_ref':ex,
                 'episode_ref':ep['id'],'episode_digest':digest(ep),'clock':clock,'location':loc,
-                'operation':op,'particular_pressure':copy(b)})
+                'operation':op,'particular_pressure':copy(b),
+                **({'received_social_field':copy(social)} if include_social else {})})
     return out
 
 
 def _cross_context_self_basis(actor,prior,current):
-    if (prior['clock']>=current['clock'] or prior['location']==current['location']
-            or prior['event_ref']==current['event_ref']
+    if prior['clock']>=current['clock'] or prior['event_ref']==current['event_ref']:return None
+    same_site=prior['location']==current['location']
+    if same_site:
+        a=prior.get('received_social_field');z=current.get('received_social_field')
+        if (not isinstance(a,dict) or not isinstance(z,dict) or prior['operation']!=current['operation']
+                or a.get('perceived_other_refs')==z.get('perceived_other_refs')):return None
+    elif ('received_social_field' in prior or 'received_social_field' in current
             or prior['particular_pressure']['orientation_ref']==current['particular_pressure']['orientation_ref']):return None
     b={'actor':actor['id'],'earlier_context':copy(prior),'receiving_context':copy(current),
+        **({'same_place_distinct_perceived_company':True} if same_site else {}),
         'not_shared_motive_or_global_self_trait':True}
     return {'id':stable_id('cross_context_operative_self_basis',b),**b}
 
@@ -781,6 +816,38 @@ def possible_cross_context_self_organizations(actor,experience,event_ref):
                 if key in seen:continue
                 seen.add(key);out.append(basis)
                 if len(out)>=8:return out
+    # Preserve every existing place contrast and its exact basis shape.
+    # Spare slots can express a distinct social situation at the same place.
+    # Use bounded distinct historical states, not one vote per repeated visit.
+    social_now=_qualified_pressure_contexts(actor,path,include_social=True)
+    if not social_now:return out
+    social_key=lambda c:(tuple(c['received_social_field']['perceived_other_refs']),
+                         c['particular_pressure']['orientation_ref'],
+                         c['particular_pressure']['revision_source_digest'])
+    social_seen=set()
+    inspected=0
+    for p in reversed(paths):
+        context=p.get('historical_pressure_context_analytic_only')
+        if (type(context) is not dict or context.get('location')!=now[0]['location']
+                or context.get('operation')!=now[0]['operation'] or p is path):continue
+        # Cheap discovery only; exact path/episode equality is still required
+        # by the qualified reader. Repeated current company must not exhaust
+        # the expensive contrast budget before an older different audience.
+        signs=p.get('lived_affect_signs_analytic_only')
+        if type(signs) is not list or any(type(x) is not dict for x in signs):continue
+        company=sorted({x['source_actor'] for x in signs
+            if x.get('kind')=='coactor_present' and type(x.get('source_actor')) is str})
+        if company==social_now[0]['received_social_field']['perceived_other_refs']:continue
+        if inspected>=32:break
+        inspected+=1
+        for a in _qualified_pressure_contexts(actor,p,include_social=True):
+            for b in social_now:
+                basis=_cross_context_self_basis(actor,a,b)
+                if not basis:continue
+                key=(social_key(a),social_key(b))
+                if key in social_seen:continue
+                social_seen.add(key);out.append(basis)
+                if len(out)>=8:return out
     return out
 
 
@@ -798,7 +865,8 @@ def _cross_context_self_standing(actor,row):
         if type(c) is not dict:return False
         path=_one_row([p for p in actor.get('evidence_paths',[]) if p.get('event')==c.get('event_ref')
                      and p.get('experience_ref')==c.get('experience_ref')])
-        if not path or c not in _qualified_pressure_contexts(actor,path):return False
+        if not path or c not in _qualified_pressure_contexts(actor,path,
+                include_social='received_social_field' in c):return False
         contexts.append(c)
     a,z=contexts
     return (_cross_context_self_basis(actor,a,z)==b and row.get('operation')==z['operation']
@@ -1035,6 +1103,13 @@ def _cross_context_self_revision_basis(actor,row,context,previous=None):
         prior=pb['current_context'];predecessor=digest(previous)
     if (context['clock']<=prior['clock'] or context['event_ref']==prior['event_ref']
             or context['location']!=row['location'] or context['operation']!=row['operation']):return None
+    # HB's same-place self is local to the actually received company. A
+    # different or unqualified company cannot revise that specific self by
+    # importing the place-only M1 basis.
+    if row['cross_context_self_basis'].get('same_place_distinct_perceived_company') is True:
+        expected=row['cross_context_self_basis']['receiving_context']['received_social_field']['perceived_other_refs']
+        if context.get('received_social_field',{}).get('perceived_other_refs')!=expected:return None
+    elif 'received_social_field' in context:return None
     p=prior['particular_pressure'];c=context['particular_pressure']
     if (p['orientation_ref']==c['orientation_ref']
             and p['polarities']==c['polarities']):return None
@@ -1066,7 +1141,8 @@ def _qualified_cross_context_self_revisions(actor,row):
             if p.get('event')==rev.get('event') and p.get('experience_ref')==rev.get('experience_ref')])
         mode=rev.get('mode')
         source=rev.get('source') or {}
-        if (not path or context not in _qualified_pressure_contexts(actor,path)
+        if (not path or context not in _qualified_pressure_contexts(actor,path,
+                include_social='received_social_field' in context)
                 or type(mode) is not str or mode not in REVISIONS
                 or type(source) is not dict or source.get('kind')!='ACTOR_FELT_OPERATION'
                 or source.get('operation')!=row['operation']
@@ -1085,13 +1161,18 @@ def _possible_cross_context_self_revisions(actor,experience,event_ref):
         if p.get('event')==event_ref and p.get('experience_ref')==experience.get('ref')])
     if not path:return []
     contexts=_qualified_pressure_contexts(actor,path)
+    social_contexts=None
     out=[]
     for row in actor.get('self_model',{}).get('operative',[])[-128:]:
         if 'cross_context_self_basis' not in row:continue
         revs=row.get('revisions',[])
         if any('cross_context_self_revision_basis' not in v for v in revs):continue
         if _qualified_cross_context_self_revisions(actor,row)!=revs:continue
-        for context in contexts:
+        current=contexts
+        if row['cross_context_self_basis'].get('same_place_distinct_perceived_company') is True:
+            if social_contexts is None:social_contexts=_qualified_pressure_contexts(actor,path,include_social=True)
+            current=social_contexts
+        for context in current:
             b=_cross_context_self_revision_basis(actor,row,context,revs[-1] if revs else None)
             if not b:continue
             for mode in ('INHIBIT','OPPOSE','REINSTATE'):
@@ -1294,6 +1375,16 @@ def pre_cue_pressures(constitution, access):
             continue
         if row.get('location') != access.location:
             continue
+        contextual_company=False
+        if family=='ACQUIRED_SELF_ORGANIZATION':
+            basis=row.get('cross_context_self_basis') or {}
+            if basis.get('same_place_distinct_perceived_company') is True:
+                contextual_company=True
+                expected=basis.get('receiving_context',{}).get('received_social_field',{}).get('perceived_other_refs')
+                perceived=sorted({c['source_actor'] for c in access.cues
+                    if type(c) is dict and c.get('kind')=='coactor_present'
+                    and type(c.get('source_actor')) is str and c['source_actor']!=constitution.actor})
+                if type(expected) is not list or perceived!=expected:continue
         if row.get('acquisition')=='LIVED_DIRECTED_MONITORING_PRACTICE':
             # Attention owner alone consumes this particular orientation.
             # It is not a general motive to ORIENT.
@@ -1338,7 +1429,9 @@ def pre_cue_pressures(constitution, access):
                         'source',{}).get('modality')),
                 'source_self_claim_not_causal_truth': family == 'ACQUIRED_SELF_ORGANIZATION',
                 'not_conscious_intent': True, 'not_a_new_project': True,
-                'no_present_cue_required': True, 'grade': GRADE,
+                'no_present_cue_required': not contextual_company,
+                **({'qualified_perceived_company_context':True} if contextual_company else {}),
+                'grade': GRADE,
             })
     return {'currents': currents, 'readset': readset, 'grade': GRADE}
 
