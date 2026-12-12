@@ -192,12 +192,22 @@ def cultural_object_alternatives(constitution,access,option):
               if type(c) is dict and c.get("kind")=="material_object_present"}
     proposals=[]
     already=set()
+    invalid_acquired_demonstrations=set()
     for record in reversed(getattr(constitution,
                                    "cultural_reference_practices",[])):
         obj=record.get("object_ref")
         if (record.get("status")!=ACQUIRED or
                 obj in already or obj not in available or
                 record.get("location")!=access.location):
+            continue
+        # The same ancestry reader already protects actual exercised
+        # cultural inquiry. Use it before issuing the acquired alternative,
+        # including a practice acquired at the just-settled current clock.
+        # Do not erase history or convert a severed acquisition into a
+        # purported first demonstration of the very same source.
+        if not _reference_ancestry(constitution,constitution.actor,
+                                   record.get("id"),constitution.clock+1):
+            invalid_acquired_demonstrations.add(record.get("source_demonstration_ref"))
             continue
         already.add(obj)
         proposals.append({
@@ -217,8 +227,9 @@ def cultural_object_alternatives(constitution,access,option):
             "grade":GRADE})
     for record in reversed(getattr(constitution,"cultural_demonstrations",[])):
         obj=record.get("object_ref")
-        if obj in already or obj not in available or (
-                record.get("location")!=access.location):
+        if (record.get("id") in invalid_acquired_demonstrations
+                or obj in already or obj not in available
+                or record.get("location")!=access.location):
             continue
         already.add(obj)
         proposals.append({
