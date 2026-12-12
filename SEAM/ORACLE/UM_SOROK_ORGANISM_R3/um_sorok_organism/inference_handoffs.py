@@ -732,6 +732,20 @@ def prompt(profile, task, packet, incumbent):
             "For indexed isolated decisions the receipt_construct item is another allowed item in decisions; "
             "future conditional policies put the same rule in formation.rules, without pre-issuing a future receipt.")
     material_future=task=="live_conditional_turn" or task=="developmental_checkpoint" and packet.get("mode")!="TERMINAL"
+    from modern_generation_port_r28 import CONTEXTUAL_MEANING_OFFER_FIELDS,contextual_meaning_operations
+    contextual_ops=contextual_meaning_operations()
+    contextual=[k for k in contextual_ops if material_future or
+                (development_scaffold and packet.get(CONTEXTUAL_MEANING_OFFER_FIELDS[k]))]
+    if contextual:
+        incumbent+=("\\nEXACT CONTEXTUAL MEANING. Optional {receipt_construct:CONTEXTUAL_MEANING_FORM,"
+            "match:{source_family,location?,prior_episode_ref?,source_form_ref?},"
+            "augment:{form:{id,content,cues,access,strength?}}} in formation.rules or indexed decisions. "
+            "Available source families: "+", ".join(contextual)+". "
+            "The computer binds exactly one current native offer and retains its complete prior and current "
+            "formation_basis; no future source IDs, new means, tendency or undertaking. "
+            "Construct particular fallible significance using actual received terms, not a proved motive, "
+            "independent material cause, route mastery or guaranteed future access. Local scope is the current "
+            "experienced site. Ambiguity or absent offer does not form; full native ADD_FORM remains available.")
     material_experience=packet.get("experience",{})
     if material_future or (development_scaffold and material_experience.get("own_action") in ("INSPECT","TURN_OBJECT","MARK_OBJECT")
             and material_experience.get("status")=="PERFORMED"):
