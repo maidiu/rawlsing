@@ -343,6 +343,64 @@ def _work_obstruction_occurrence(world,actor,site,clock,sign_ref):
     return e,c
 
 
+def _qualified_work_obstruction_opening(world,regime,o):
+    """Historical issuer and actual authorization ancestry, not current contract.
+    
+    A mutable contract dictionary by itself is not evidence of an actual
+    acceptance. A suspension row by itself is not evidence of an independently
+    financed act. Missing earlier native source withholds this new grade; it
+    need not undo the lawful present refusal in legacy/direct fixtures.
+    """
+    actor=o['actor'];site=o['site'];at=o['opening_clock'];ref=regime['id']
+    public=world.get('public_history',[])
+    accepts=[e for e in public if e.get('actor')==actor and e.get('action')==ACCEPT
+        and e.get('status')=='PERFORMED' and type(e.get('clock')) is int and e['clock']<=at
+        and e.get('institutional_policy_ref')==stable_id('accepted_wage_contract',{
+            'actor':actor,'site':site,'clock':e['clock'],'source':ref})]
+    contract=o['contract_at_opening']
+    if contract is None:
+        if accepts:return False
+    else:
+        accepted=contract['accepted_at_clock']
+        if (type(accepted) is not int or contract['id']!=stable_id('accepted_wage_contract',{
+                'actor':actor,'site':site,'clock':accepted,'source':ref})
+                or len([e for e in accepts if e['clock']==accepted])!=1
+                or max(e['clock'] for e in accepts)!=accepted):return False
+        withdrawals=[e for e in public if e.get('actor')==actor and e.get('action')==RESIGN
+            and e.get('status')=='PERFORMED' and accepted<e.get('clock',-1)<=at]
+        # An actual withdrawal is site-qualified via the primary occurrence.
+        withdrawals=[e for e in withdrawals if len([c for c in world.get('cues',[])
+            if c.get('id')==e.get('primary_occurrence_cue_ref') and c.get('location')==site
+            and c.get('source_actor')==actor and c.get('clock')==e['clock']])==1]
+        if contract['status']=='ACTIVE':
+            if withdrawals:return False
+        elif contract['status']=='WORKER_WITHDREW':
+            if len(withdrawals)!=1 or withdrawals[0]['clock']!=contract.get('end_clock'):return False
+        else:return False
+    active=[s for s in regime['suspensions'] if s.get('worker')==actor
+        and type(s.get('start_clock')) is int and type(s.get('through_clock')) is int
+        and s['start_clock']<=at<=s['through_clock']]
+    if o['active_suspensions']!=active:return False
+    for s in active:
+        clock=s['clock'];delegate=s['delegate'];provider=regime['enforcement_service_ref']
+        if (s['id']!=stable_id('work_suspension',{'worker':actor,'regime':ref,'clock':clock})
+                or s['start_clock']!=clock or s['through_clock']!=clock+SUSPENSION_TICKS-1
+                or delegate==actor or delegate not in regime['authorized_delegates']
+                or s['controller']!=regime['controller']):return False
+        events=[e for e in public if e.get('clock')==clock and e.get('actor')==delegate
+            and e.get('action')==SUSPEND and e.get('target')==actor
+            and e.get('status')=='PERFORMED' and e.get('institutional_policy_ref')==s['id']]
+        if len(events)!=1:return False
+        claims=[q for q in world.get('material_claims',[]) if q.get('clock')==clock
+            and q.get('kind')=='FINANCED_EMPLOYER_LABOR_SANCTION' and q.get('source_ref')==ref
+            and q.get('payer')==regime['controller'] and q.get('recipient')==provider
+            and q.get('amount')==SERVICE_COST and q.get('actor_selection_source')==s['actor_selection_source']]
+        if len(claims)!=1 or s['service_payment_ref']!=stable_id('sourcefree_labor_account_transfer',{
+            'payer':regime['controller'],'receiver':provider,'clock':clock,'amount':SERVICE_COST,
+            'kind':'FINANCED_EMPLOYER_LABOR_SANCTION'}):return False
+    return True
+
+
 def retain_work_obstruction(world,opening,summary,sign):
     """Persist only the actual native denial; never add cause to public signs."""
     actor=opening['actor'];site=opening['site'];clock=world['clock']
@@ -358,6 +416,11 @@ def retain_work_obstruction(world,opening,summary,sign):
            'not_actor_knowledge_or_motive_or_future_income':True,'grade':GRADE}
     row={'id':stable_id('actual_work_obstruction',basis),**basis}
     regime=_regime(world,site)
+    try:
+        qualified=_qualified_work_obstruction_opening(world,regime,opening)
+    except (KeyError,TypeError,ValueError,AttributeError):
+        qualified=False
+    if not qualified:return None
     rows=regime.setdefault('work_obstructions',[])
     if any(q.get('actor')==actor and q.get('clock')==clock for q in rows):
         raise ValueError('WORK_OBSTRUCTION_DUPLICATE')
@@ -403,6 +466,7 @@ def qualified_work_obstruction(world,actor,site,clock,sign_ref):
                 or contract.get('controller')!=regime['controller']
                 or contract.get('source_notice_ref')!=o['terms_notice_ref']
                 or contract.get('accepted_at_clock',clock)>clock-1):return None
+        if not _qualified_work_obstruction_opening(world,regime,o):return None
         occurrence=_work_obstruction_occurrence(world,actor,site,clock,sign_ref)
         if occurrence is None:return None
         e,c=occurrence
