@@ -698,7 +698,7 @@ def _ordinary_contract(world,obj):
     """
     c=obj.get('ordinary_handling')
     if c is None:return None
-    if (type(c) is not dict or set(c)-{'marking','handling_policy'}!={'source_ref','initial','faces','participants','destinations'}
+    if (type(c) is not dict or set(c)-{'marking','handling_policy','transporters'}!={'source_ref','initial','faces','participants','destinations'}
             or (obj.get('kind')!='ORDINARY_MATERIAL_OBJECT' and not (obj.get('kind')=='WORKED_MATERIAL_ARTIFACT' and 'ordinary_product_origin' in obj)) or obj.get('grade')!=GRADE
             or type(obj.get('owner')) is not str or 'custody_history' in obj
             or 'surface_features' in obj or type(c['source_ref']) is not str or not c['source_ref']
@@ -710,8 +710,18 @@ def _ordinary_contract(world,obj):
         if any(type(x) is not str or not x for x in vals) or len(vals)!=len(set(vals)):
             raise ValueError('INVALID_ORDINARY_OBJECT_CONTRACT')
     if 'handling_policy' in c and (c['handling_policy']!=OPEN_EXPLORATION_POLICY or c['participants']
-            or 'marking' in c or obj.get('kind')!='ORDINARY_MATERIAL_OBJECT'
-            or len(c['destinations'])!=1):
+            or 'marking' in c or obj.get('kind')!='ORDINARY_MATERIAL_OBJECT'):
+        raise ValueError('INVALID_OPEN_EXPLORATION_CONTRACT')
+    # H276: open LOCAL exploration is independent of the bounded right
+    # to remove the support. Existing one-site charters remain unchanged.
+    if 'transporters' in c:
+        ts=c['transporters']
+        if (c.get('handling_policy')!=OPEN_EXPLORATION_POLICY
+                or type(ts) is not list or not 1<=len(ts)<=32
+                or any(type(a) is not str or not a for a in ts)
+                or len(ts)!=len(set(ts)) or len(c['destinations'])<2):
+            raise ValueError('INVALID_OPEN_EXPLORATION_TRANSPORT_AUTHORITY')
+    elif c.get('handling_policy')==OPEN_EXPLORATION_POLICY and len(c['destinations'])!=1:
         raise ValueError('INVALID_OPEN_EXPLORATION_CONTRACT')
     _marking_contract(c)
     for face in c['faces']:_surface_features(face)
@@ -730,10 +740,11 @@ def _ordinary_contract(world,obj):
 
 def _ordinary_member(world,c,participant,operation,kind='ACTOR'):
     if c.get('handling_policy')!=OPEN_EXPLORATION_POLICY:return participant in c['participants']
-    # Open does not authorize a visitor, removal, marking, ownership or
-    # any future person before actual world entrance.
+    # Open local use never confers removal, marking, title or human authority.
+    # An independently qualified bounded carrier can actually move the object.
     return (kind=='ACTOR' and participant in world.get('positions',{})
-            and operation in ('TURN_OBJECT','PLACE_OBJECT'))
+            and (operation in ('TURN_OBJECT','PLACE_OBJECT')
+                 or operation=='CARRY_OBJECT' and participant in c.get('transporters',[])))
 
 
 def _ordinary_next(world,c,prior,operation,target):
@@ -961,7 +972,8 @@ def ordinary_object_options(world,obj,participant,location,*,known_sites=()):
             or not _ordinary_member(world,c,participant,'TURN_OBJECT') or not use_authorized(world,obj,participant)):return []
     options=[('TURN_OBJECT',None)]+[('PLACE_OBJECT',x) for x in _ordinary_surfaces(world,location)
             if x!=state['surface'] and ordinary_surface_room(world,location,x,obj['id'])]+[('CARRY_OBJECT',x) for x in c['destinations']
-            if x!=location and x in known_sites and ordinary_surface_room(world,x,_ordinary_surfaces(world,x)[0],obj['id'])]
+            if x!=location and x in known_sites and _ordinary_member(world,c,participant,'CARRY_OBJECT')
+            and ordinary_surface_room(world,x,_ordinary_surfaces(world,x)[0],obj['id'])]
     m=_marking_contract(c)
     if m is not None:
         marks=state['marks'][state['face']]
