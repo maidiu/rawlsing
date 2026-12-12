@@ -95,7 +95,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 2e5a2b0eaa53acbbeb072a3abd7c77e512504b40
+          ref: 4609cc35f18fdb2a286e4c38e139e4fb6ed3ffd3
           fetch-depth: 3
           persist-credentials: false
       - uses: actions/setup-python@v5
@@ -103,13 +103,13 @@ jobs:
           python-version: '3.12'
       - name: exact new controllerless stock source
         run: |
-          test "$(git rev-parse HEAD)" = 2e5a2b0eaa53acbbeb072a3abd7c77e512504b40
-          test "$(git rev-parse HEAD^)" = 28ee2788194655353589dd18fea589deb0b3dd7a
-          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/material_provisioning.py)" = 3866f2fa1a75014dee39864cde06e57c1ab48461
+          test "$(git rev-parse HEAD)" = 4609cc35f18fdb2a286e4c38e139e4fb6ed3ffd3
+          test "$(git rev-parse HEAD^)" = 2f13221b9e06bbedefd320bae023505ca96cafcb
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/material_provisioning.py)" = 56a3ee99a10a3b7f67abf078ed1780b2bc32d728
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/routine_sources.py)" = 98415f6ddf33c12aeb67e7dfde071a81f1be54c3
       - name: native actual elected stock period and incumbent adult entrance
         working-directory: SEAM/ORACLE/UM_SOROK_ORGANISM_R3
         env:
           PYTHONPATH: ".:tests"
         run: |
-          python ${{ matrix.interpreter }} -m unittest -v tests.test_h285_controllerless_stock tests.test_convergence_adult_compression_entrance tests.test_h114_actor_lived_course tests.test_h137_originary_world tests.test_h83_m2_release_election tests.test_h84_m2_historical_release_election tests.test_h38_m2_institutional_supply tests.test_h307_stock_origin
+          python ${{ matrix.interpreter }} -m unittest -v tests.test_h285_controllerless_stock tests.test_convergence_adult_compression_entrance tests.test_h114_actor_lived_course tests.test_h137_originary_world tests.test_h83_m2_release_election tests.test_h84_m2_historical_release_election tests.test_h38_m2_institutional_supply tests.test_h307_stock_origin tests.test_h312_stock_to_artifact tests.test_h17_m2_productive_reciprocity tests.test_h07_m2_artifact_circulation
