@@ -46,6 +46,8 @@ jobs:
             tests.test_h230_household_market_diversion \
             tests.test_h237_household_standing_allocation \
             tests.test_h240_supply_standing_reproduction \
+            tests.test_h243_standing_rent_continuity \
+            tests.test_h46_m2_residential_continuity \
             tests.test_h40_m2_household_reproduction \
             tests.test_h179_compensated_cultural_contribution \
             tests.test_h186_service_repayment_history \

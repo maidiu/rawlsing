@@ -11,6 +11,7 @@ from .household_reproduction import _charters
 from .material_provisioning import _quantity
 
 POLICY='SOURCEFREE_FINITE_RESIDENTIAL_TENURE_R1'
+RENT_TRANSFER_POLICY='SOURCEFREE_ALL_OR_NOTHING_ACTUAL_RENT_TRANSFER_R1'
 OPERATIONS=frozenset(('TAKE_RESIDENCE','RELEASE_RESIDENCE'))
 
 
@@ -95,18 +96,92 @@ def residence_history(world):
                 if r.get('rent_paid')!=0 or r.get('rent_unfunded')!=rent:raise ValueError('RESIDENCE_INVALID_RENT_SHORTFALL')
                 s.update(status='UNFUNDED_LAPSE',ended_clock=t)
         else:raise ValueError('RESIDENCE_UNKNOWN_RECEIPT')
+        if 'rent_transfer_basis' in r:
+            if k not in ('TAKE_RESIDENCE','RENT_PAID','RENT_UNFUNDED'):
+                raise ValueError('RESIDENCE_TRANSFER_BASIS_ON_NONPAYMENT')
+            q=r['rent_transfer_basis']
+            if type(q) is not dict:raise ValueError('RESIDENCE_INVALID_TRANSFER_BASIS')
+            expected=_rent_transfer_basis(h,c,q.get('payer_opening'),q.get('provider_opening'))
+            if q!=expected or r['rent_paid']!=q['rent_paid'] or r['rent_unfunded']!=q['rent_unfunded']:
+                raise ValueError('RESIDENCE_RENT_TRANSFER_DIVERGENCE')
         clock=t;seen.add(ident)
     return cs,state
 
 
-def _pay(world,h,c):
-    amount=_quantity(c['rent'],'RESIDENCE_RENT',positive=True)
-    payer=h['purse'];payee=c['provider'];cash=_quantity(world['accounts'][payer],'RESIDENCE_PAYER_CASH')
-    if cash<amount:return False
+def _rent_transfer_basis(h,c,payer_opening,provider_opening):
     from .world import _exact_material_delta
-    a=_exact_material_delta(float(cash),-amount,'RESIDENCE_RENT_DEBIT')
-    b=_exact_material_delta(world['accounts'][payee],amount,'RESIDENCE_RENT_CREDIT')
-    world['accounts'].update({payer:a,payee:b});return True
+    amount=_quantity(c['rent'],'RESIDENCE_RENT',positive=True)
+    cash=_quantity(payer_opening,'RESIDENCE_PAYER_CASH')
+    provider=_quantity(provider_opening,'RESIDENCE_PROVIDER_CASH')
+    paid=amount if cash>=amount else _quantity(0,'RESIDENCE_NO_PAYMENT')
+    return {'policy':RENT_TRANSFER_POLICY,'payer':h['purse'],'provider':c['provider'],
+            'payer_opening':float(cash),'provider_opening':float(provider),
+            'payer_closing':_exact_material_delta(float(cash),-paid,'RESIDENCE_RENT_DEBIT'),
+            'provider_closing':_exact_material_delta(float(provider),paid,'RESIDENCE_RENT_CREDIT'),
+            'rent_paid':float(paid),'rent_unfunded':float(amount-paid),
+            'not_actor_assent_or_future_debt':True}
+
+
+def _pay(world,h,c):
+    payer=h['purse'];payee=c['provider']
+    q=_rent_transfer_basis(h,c,world['accounts'][payer],world['accounts'][payee])
+    if q['rent_paid']>0:world['accounts'].update({payer:q['payer_closing'],payee:q['provider_closing']})
+    return q
+
+
+def actual_residential_rent_boundary(world,terms_ref,rent_ref):
+    """Exact funded or unfunded due boundary; no eviction or personal receipt.
+
+    A finite entitlement may be materially retained or lost without changing
+    anyone's physical position. Old receipts lacking the opening cash basis
+    do not acquire the new allocation grade retrospectively.
+    """
+    cs,_=residence_history(world);c=cs.get(terms_ref)
+    if c is None:return None
+    rows=[r for r in world.get('residential_tenure_history',[]) if r['id']==rent_ref
+          and r['terms_ref']==terms_ref and r['kind'] in ('RENT_PAID','RENT_UNFUNDED')]
+    if not rows:return None
+    if len(rows)!=1:raise ValueError('RESIDENCE_RENT_BOUNDARY_AMBIGUOUS')
+    row=rows[0];q=row.get('rent_transfer_basis')
+    if q is None:return None
+    basis={'terms_ref':terms_ref,'household_ref':row['household'],'site':row['site'],
+           'clock':row['clock'],'lease_ref':row['lease_ref'],'rent_ref':rent_ref,
+           'rent_digest':digest(row),'kind':row['kind'],'rent_required':float(c['rent']),
+           'actual_transfer_analyst_only':copy(q),
+           'material_entitlement_after_boundary':('ACTIVE' if row['kind']=='RENT_PAID' else 'UNFUNDED_LAPSE'),
+           'not_current_entitlement_or_eviction_or_personal_knowledge':True,'grade':GRADE}
+    return {**basis,'id':stable_id('actual_residential_rent_boundary',basis)}
+
+
+def same_boundary_standing_support_and_rent(world,terms_ref,rent_ref,standing_ref):
+    """Actual household allocation precedes rent in the existing clock hook.
+
+    Holding the actual opening and finite rent terms fixed, calculate the
+    consequence of subtracting one actual standing transfer from the purse.
+    This is local cash qualification, not traced money or a person's life
+    under a counterfactual history. Subsequent physical reentry is independent.
+    """
+    from .household_reproduction import actual_household_standing_settlement
+    rent=actual_residential_rent_boundary(world,terms_ref,rent_ref)
+    if rent is None:return None
+    support=actual_household_standing_settlement(world,rent['household_ref'],standing_ref)
+    if support is None or support['clock']!=rent['clock']:return None
+    actual=rent['actual_transfer_analyst_only']
+    opening=_quantity(actual['payer_opening'],'RESIDENCE_STANDING_OPENING')
+    contribution=_quantity(support['cash_paid'],'RESIDENCE_STANDING_PAID')
+    if contribution>opening:raise ValueError('RESIDENCE_STANDING_EXCEEDS_OPENING')
+    due=_quantity(rent['rent_required'],'RESIDENCE_RENT')
+    lesser=due if opening-contribution>=due else 0
+    paid=_quantity(actual['rent_paid'],'RESIDENCE_ACTUAL_RENT')
+    if lesser>paid:raise ValueError('RESIDENCE_STANDING_EFFECT_DIVERGENCE')
+    basis={'terms_ref':terms_ref,'household_ref':rent['household_ref'],'site':rent['site'],'clock':rent['clock'],
+           'actual_standing_support':support,'actual_rent_boundary':rent,
+           'fixed_purse_minus_this_transfer':float(opening-contribution),
+           'fixed_rent_payment_minus_this_transfer':float(lesser),
+           'local_rent_payment_difference':float(paid-lesser),
+           'not_exclusive_cause_or_traced_coins_or_alternate_life':True,
+           'not_current_entitlement_actual_eviction_or_actor_knowledge':True,'grade':GRADE}
+    return {**basis,'id':stable_id('same_boundary_standing_support_and_rent',basis)}
 
 
 def settle_residential_action(world,actors,attempt,location):
@@ -121,9 +196,10 @@ def settle_residential_action(world,actors,attempt,location):
         if 'terms_notice_ref' in c:
             from .labor_dependency import _was_inspected
             if not _was_inspected(actors[actor],c['terms_notice_ref'],world['clock']):return blocked('RESIDENTIAL_TERMS_NOT_PERSONALLY_INSPECTED')
-        if not _pay(world,h,c):return blocked('RESIDENTIAL_INITIAL_RENT_UNFUNDED')
+        transfer=_pay(world,h,c)
+        if not transfer['rent_paid']:return blocked('RESIDENTIAL_INITIAL_RENT_UNFUNDED')
         r=_receipt(c,h,attempt.action,t,actor=actor,application_site=location,end_clock=t+c['duration'],
-            rent_paid=float(c['rent']),rent_unfunded=0,actual_attempt_authority=attempt.intention)
+            rent_paid=float(c['rent']),rent_unfunded=0,rent_transfer_basis=transfer,actual_attempt_authority=attempt.intention)
     else:
         if s is None or s['status']!='ACTIVE' or s['lease']['actor']!=actor:return blocked('NO_ACTIVE_OWN_RESIDENTIAL_AUTHORIZATION')
         r=_receipt(c,h,attempt.action,t,actor=actor,lease_ref=s['lease']['id'],actual_attempt_authority=attempt.intention)
@@ -145,10 +221,13 @@ def settle_residential_boundary(world):
     for ref,s in sorted(state.items()):
         if s['status']!='ACTIVE' or s['next_due']!=now:continue
         c=cs[ref];h=_charters(world)[c['household']];rent=float(c['rent']);lease=s['lease']
+        transfer=None
         if now==lease['end_clock']:kind='TENURE_EXPIRED';paid=unfunded=0
-        elif _pay(world,h,c):kind='RENT_PAID';paid=rent;unfunded=0
-        else:kind='RENT_UNFUNDED';paid=0;unfunded=rent
+        else:
+            transfer=_pay(world,h,c);paid=transfer['rent_paid'];unfunded=transfer['rent_unfunded']
+            kind='RENT_PAID' if paid else 'RENT_UNFUNDED'
         out.append(_receipt(c,h,kind,now,lease_ref=lease['id'],rent_paid=paid,rent_unfunded=unfunded,
+            **({'rent_transfer_basis':transfer} if transfer else {}),
             no_daily_actor_act_or_debt_inferred=True))
     if out:world.setdefault('residential_tenure_history',[]).extend(out)
     return out
