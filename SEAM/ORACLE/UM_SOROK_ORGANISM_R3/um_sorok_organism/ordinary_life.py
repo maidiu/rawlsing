@@ -647,7 +647,7 @@ def _own_detailed_course_receipt(actor,event,world):
     stock_publications={}
     from .practical_inquiry import personally_lived_stock_result_notice,STOCK_RESULT_TERM
     for sign in signs:
-        if STOCK_RESULT_TERM not in sign.get('tags',[]):continue
+        if sign.get('kind')!='performed_inspect' or STOCK_RESULT_TERM not in sign.get('tags',[]):continue
         source=personally_lived_stock_result_notice(world,actor,sign['id'])
         if (source is None or source['clock']!=clock or source['event_ref']!=ref
                 or source['experience_ref']!=q['ref'] or source['words_as_received']!=sign.get('description')):

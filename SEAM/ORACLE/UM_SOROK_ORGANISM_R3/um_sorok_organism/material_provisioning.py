@@ -2327,13 +2327,6 @@ def possible_stock_input_change_formations(world,actor,experience,event_ref):
             or experience.get('status')!='PERFORMED' or experience.get('participated') is not True
             or type(clock) is not int or clock!=world['clock']
             or world['positions'].get(aid)!=site):return []
-    selection=experience.get('own_practical_selection') or {}
-    paths=[p for p in actor.get('evidence_paths',[]) if p.get('event')==event_ref
-           and p.get('experience_ref')==experience.get('ref')]
-    if len(paths)!=1:return []
-    path,=paths
-    if (path.get('purpose_status')!='ACTOR_POLICY_NO_ATTESTED_PROJECT_PURPOSE'
-            or path.get('selected_project_refs')!=[] or path.get('provisional_end_trial_ref_analytic_only')):return []
     current=[]
     for sign in experience.get('perceived_cues',[]):
         if 'stock_input_inspection' not in sign:continue
@@ -2341,15 +2334,8 @@ def possible_stock_input_change_formations(world,actor,experience,event_ref):
         if now is not None and now['event_ref']==event_ref and now['experience_ref']==experience['ref']:current.append(now)
     if len(current)!=1:return []
     now,=current;notice=now['notice_ref_as_received']
-    presence='public_notice_visible:'+notice+':'+str(clock-1)
-    opt=stable_id('visible_notice_inspection',{'actor':aid,'clock':clock-1,'cue':presence})
-    if (selection.get('option_id')!=opt or selection.get('selected_public_notice_presence_ref')!=presence
-            or path.get('practical_option_ref')!=opt
-            or (selection.get('world_request') or {}).get('material_object_ref')!=notice):return []
-    eps=[q for q in actor.get('lived_genesis_episodes',[]) if q.get('id')==now['episode_ref']]
-    if (len(eps)!=1 or eps[0].get('selection_source')!='ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE'
-            or eps[0].get('selected_practical_option_ref')!=opt or eps[0].get('selected_project_refs')!=[]
-            or eps[0].get('selected_possible_end_trial_ref') or eps[0].get('selected_addressed_party_ref') is not None):return []
+    from .practical_inquiry import selected_own_local_notice_receipt
+    if not selected_own_local_notice_receipt(world,actor,experience,event_ref,notice,now['episode_ref']):return []
     # Search bounded actual earlier inspection receipts, not all world stock
     # histories. The last qualified own observation at this desk controls.
     previous=[]

@@ -1696,6 +1696,7 @@ CONTEXTUAL_MEANING_OPERATIONS={
     'PROCUREMENT_FORMED_INQUIRY':'INSPECT',
     'PUBLIC_DESTINATION_ARRIVAL':'MOVE',
     'STOCK_INPUT_CHANGE':'INSPECT',
+    'STOCK_CIRCULATION_RESULT':'INSPECT',
 }
 
 CONTEXTUAL_MEANING_PACKET_FIELDS=(
@@ -1703,6 +1704,7 @@ CONTEXTUAL_MEANING_PACKET_FIELDS=(
     ('PROCUREMENT_FORMED_INQUIRY','historically_possible_procurement_formed_inquiries'),
     ('PUBLIC_DESTINATION_ARRIVAL','historically_possible_public_destination_arrivals'),
     ('STOCK_INPUT_CHANGE','historically_possible_stock_input_changes'),
+    ('STOCK_CIRCULATION_RESULT','historically_possible_stock_circulation_results'),
 )
 
 

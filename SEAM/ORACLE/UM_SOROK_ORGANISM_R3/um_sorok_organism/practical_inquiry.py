@@ -190,6 +190,72 @@ def personally_lived_stock_result_notice(world,actor,cue_ref):
     except (KeyError,ValueError,TypeError,ArithmeticError,AttributeError):return None
 
 
+def selected_own_local_notice_receipt(world,actor,experience,event_ref,notice,episode_ref):
+    """One exact actor-elected project-free local public inspection.
+    An imposed INSPECT can receive actual words without establishing this
+    particular actor-selected historical course."""
+    aid=actor['id'];clock=experience.get('clock');site=experience.get('location')
+    if (experience.get('actor')!=aid or experience.get('own_action')!='INSPECT'
+            or experience.get('status')!='PERFORMED' or experience.get('participated') is not True
+            or type(clock) is not int or clock!=world['clock']
+            or world['positions'].get(aid)!=site):return False
+    selection=experience.get('own_practical_selection') or {}
+    paths=[p for p in actor.get('evidence_paths',[]) if p.get('event')==event_ref
+           and p.get('experience_ref')==experience.get('ref')]
+    if len(paths)!=1:return False
+    path,=paths
+    if (path.get('purpose_status')!='ACTOR_POLICY_NO_ATTESTED_PROJECT_PURPOSE'
+            or path.get('selected_project_refs')!=[] or path.get('provisional_end_trial_ref_analytic_only')):return False
+    presence='public_notice_visible:'+notice+':'+str(clock-1)
+    opt=stable_id('visible_notice_inspection',{'actor':aid,'clock':clock-1,'cue':presence})
+    if (selection.get('option_id')!=opt or selection.get('selected_public_notice_presence_ref')!=presence
+            or path.get('practical_option_ref')!=opt
+            or (selection.get('world_request') or {}).get('material_object_ref')!=notice):return False
+    eps=[q for q in actor.get('lived_genesis_episodes',[]) if q.get('id')==episode_ref]
+    return (len(eps)==1 and eps[0].get('selection_source')=='ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE'
+            and eps[0].get('selected_practical_option_ref')==opt and eps[0].get('selected_project_refs')==[]
+            and not eps[0].get('selected_possible_end_trial_ref') and eps[0].get('selected_addressed_party_ref') is None)
+
+
+def possible_stock_result_contextual_formations(world,actor,experience,event_ref):
+    """Earlier own material observation and later own received public words.
+    Neither correct causal explanation, automatic agreement nor knowledge
+    of the actual supply archive is delivered to the model."""
+    from .material_provisioning import personally_lived_stock_input_observation
+    aid=actor['id'];clock=experience.get('clock');site=experience.get('location')
+    if (experience.get('actor')!=aid or experience.get('own_action')!='INSPECT'
+            or experience.get('status')!='PERFORMED' or experience.get('participated') is not True
+            or type(clock) is not int or clock!=world['clock']):return []
+    current=[]
+    for sign in experience.get('perceived_cues',[]):
+        if sign.get('kind')!='performed_inspect' or STOCK_RESULT_TERM not in sign.get('tags',[]):continue
+        row=personally_lived_stock_result_notice(world,actor,sign['id'])
+        if (row is not None and row['event_ref']==event_ref and row['experience_ref']==experience['ref']
+                and row['site']==site and 'circulation:incoming' in row['terms_as_received']):current.append(row)
+    if len(current)!=1:return []
+    now,=current
+    if not selected_own_local_notice_receipt(world,actor,experience,event_ref,now['notice_ref_as_received'],now['episode_ref']):return []
+    previous=[]
+    for n in actor.get('notice_exposures',[])[-64:]:
+        t=n.get('inspected_at_clock')
+        if type(t) is not int or not 0<t<clock:continue
+        row=personally_lived_stock_input_observation(world,actor,n.get('received_cue_ref'))
+        if (row is not None and row['site']==site and row['clock']==t
+                and row['experience_ref']==n.get('experience_ref') and row['event_ref']==n.get('event_ref')):previous.append(row)
+    if not previous:return []
+    previous.sort(key=lambda x:(x['clock'],x['id']))
+    prior=previous[-1]
+    if sum(x['clock']==prior['clock'] for x in previous)!=1:return []
+    return [{'kind':'ADD_FORM','actor':aid,'location':site,'as_of_clock':clock,
+             'prior_received_input_snapshot':{k:prior[k] for k in ('received_cue_ref','observed_opening_clock',
+                 'available_input_units_as_received','nominal_detailed_work_input_units_as_received')},
+             'current_received_public_words':{k:now[k] for k in ('notice_ref_as_received','words_as_received','terms_as_received')},
+             'formation_basis':{'experience_ref':experience['ref'],'cue_refs':[now['perceived_cue_ref']],
+                 'prior_episode_refs':[prior['episode_ref']],'source_form_refs':[],
+                 'retain_named_prior_episode_witnesses':True,'retain_current_receipt_witness':True},
+             'optional_local_meaning_not_causal_explanation_current_stock_or_new_means':True}]
+
+
 def notices_present(world, location, clock):
     out=[]
     for notice in world.get('public_notices',[]):
