@@ -52,6 +52,7 @@ def main():
         receipt=json.loads((r/'NAHAG_R60_receipt.json').read_bytes())
         need(len(receipt['decisions'])==8 and receipt['conservation']['grade_promotions']==0 and receipt['ruh_strategy']['current_membership_successors'],'PROPOSAL_SCOPE')
         o=dict(archive_bytes=a.stat().st_size,archive_sha256=fs(a),manifest_sha256=fs(r/'MANIFEST.json'),db_sha256=fs(r/'neighbor_mine.sqlite'),db_bytes=(r/'neighbor_mine.sqlite').stat().st_size,payloads=len(m['payloads']),receipt_sha256=fs(r/'NAHAG_R60_receipt.json'),counts=receipt['counts'],conservation=receipt['conservation'],navigation=len(receipt['navigation']),historical_bindings=len(receipt['historical_bindings_preserved']),ruh=receipt['ruh_strategy'],cross_seed='PASS')
+        need(all(o[k]==v for k,v in j['known_local_output'].items()),'LOCAL_EXPECTED_TUPLE')
         (out/'NAHAG_R60_receipt.json').write_bytes((r/'NAHAG_R60_receipt.json').read_bytes())
         (out/'FIRST_EXECUTION_RECEIPT.json').write_text(json.dumps(o,sort_keys=True,indent=2)+'\n')
     print('R60_FIRST_CANDIDATE_EXECUTION_PASS',json.dumps(o,sort_keys=True))

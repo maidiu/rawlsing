@@ -18,5 +18,13 @@
     "sqlite": "3.46.1",
     "zlib": "1.3.1"
   },
-  "scope": "First exact R59-base candidate execution, not known-output replay or selected package. R2t bank authenticated separately; no private raw bytes exported, no authority/grade change. Current C repair source not execution."
+  "scope": "First exact R59-base candidate execution, not known-output replay or selected package. R2t bank authenticated separately; no private raw bytes exported, no authority/grade change. Current C repair source not execution.",
+  "known_local_output": {
+    "archive_sha256": "e1d8fc4c125cba85e6c7efe105f5af06975d6a77f2ee992a3d04b63e19fcdff4",
+    "archive_bytes": 207426303,
+    "manifest_sha256": "4cfc2ce18ceb892810756845ba6c9be4ff39cea56fa1793d7954a7a498fbeabe",
+    "db_sha256": "a3ae4f5c15041af5ecbd7c46503959766c47ee7826667ef97e519cc6ba6823fc",
+    "receipt_sha256": "2bb3b57246c52f5ed6545549b23b3b9049125714735ff6199b6fbbb847767ecd",
+    "payloads": 1389
+  }
 }
