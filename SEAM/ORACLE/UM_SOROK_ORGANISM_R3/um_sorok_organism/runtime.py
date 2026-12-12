@@ -550,6 +550,11 @@ class ConstitutiveRuntime:
                     o['practical_alternatives']=household_practical_alternatives(world,actor,e,o)
             options=[o for o in options if o['action'] not in OPERATIONS or o['practical_alternatives']]
         if requested_action is None and requesting_actor is None:
+            from .practical_inquiry import public_destination_alternatives
+            for o in options:
+                if o['action']=='MOVE':
+                    o.setdefault('practical_alternatives',[]).extend(public_destination_alternatives(world,actor,e))
+        if requested_action is None and requesting_actor is None:
             from .ordinary_mobility import dependent_carry_alternatives
             from .practical_difference import familiar_destination_rows
             # Only a personally experienced destination and a presently
@@ -950,6 +955,10 @@ class ConstitutiveRuntime:
                         if a['project_id'] is None),None)
                 else:
                     selected_alternative=None
+            if selected_alternative and selected_alternative.get('grounds_status')=='PERSONALLY_INSPECTED_PUBLIC_DESTINATION':
+                from .practical_inquiry import qualifies_public_destination_selection
+                if not qualifies_public_destination_selection(world,actor,e,action,selected_alternative,option_id,selected_refs,trial_choice,requesting_actor):
+                    raise ValueError('PUBLIC_DESTINATION_EXACT_ACTOR_OPTION_REQUIRED')
             if (selected_alternative and selected_alternative.get('grounds_status') in ('ACTOR_ACCESSIBLE_UNREAD_PUBLIC_NOTICE','ACTOR_ACCESSIBLE_COURSE_STATEMENT_DESK','ACTOR_LOCAL_CARE_NOTICE_ENTRANCE','RECRUITED_PROCUREMENT_FORM_AND_PRESENT_PUBLIC_NOTICE')
                     and option_id is None):selected_alternative=None
             from .residential_tenure import OPERATIONS as RESIDENCE_OPERATIONS
@@ -1330,6 +1339,8 @@ class ConstitutiveRuntime:
                     'occasion_basis':selected_alternative.get('occasion_basis'),
                     'occasion_notice_ref':selected_alternative.get('occasion_notice_ref'),
                     'occasion_predecessor_ref':selected_alternative.get('occasion_predecessor_ref')}
+            if selected_alternative and selected_alternative.get('grounds_status')=='PERSONALLY_INSPECTED_PUBLIC_DESTINATION':
+                practical['selected_public_destination_analytic_only']=copy(selected_alternative)
             if selected_alternative and selected_alternative.get('grounds_status') in (
                     'ACTOR_ACCESSIBLE_UNREAD_PUBLIC_NOTICE','RECRUITED_PROCUREMENT_FORM_AND_PRESENT_PUBLIC_NOTICE'):
                 if (action!='INSPECT' or option_id!=selected_alternative['option_id'] or selected_refs or trial_choice is not None or requesting_actor is not None):
@@ -1502,6 +1513,8 @@ class ConstitutiveRuntime:
         if requested_action is None and attempt.action=='INSPECT' and (target is not None or object_ref is not None) and (
                 attempt.practical_selection.get('selected_public_notice_presence_ref') or is_posted_notice_ref(world,object_ref)):
             raise ValueError('PUBLIC_NOTICE_CANNOT_BE_EXTERNALLY_REBOUND')
+        if attempt.practical_selection.get('selected_public_destination_analytic_only') and (target is not None or object_ref is not None):
+            raise ValueError('PUBLIC_DESTINATION_CANNOT_BE_EXTERNALLY_REBOUND')
         if attempt.practical_selection.get('selected_historical_object_invitation') and (target is not None or object_ref is not None):
             raise ValueError('OBJECT_INVITATION_CANNOT_BE_EXTERNALLY_REBOUND')
         if requested_action is None and attempt.action=='MAKE_OBJECT' and world['sites'].get(world['positions'].get(actor_id),{}).get('ordinary_product_forms') is not None and object_ref is not None and object_ref!=attempt.object_ref:
@@ -1660,6 +1673,8 @@ class ConstitutiveRuntime:
         if requested_action is None and principal.action=='INSPECT' and (target is not None or object_ref is not None) and (
                 principal.practical_selection.get('selected_public_notice_presence_ref') or is_posted_notice_ref(world,object_ref)):
             raise ValueError('PUBLIC_NOTICE_CANNOT_BE_EXTERNALLY_REBOUND')
+        if principal.practical_selection.get('selected_public_destination_analytic_only') and (target is not None or object_ref is not None):
+            raise ValueError('PUBLIC_DESTINATION_CANNOT_BE_EXTERNALLY_REBOUND')
         if principal.practical_selection.get('selected_historical_object_invitation') and (target is not None or object_ref is not None):
             raise ValueError('OBJECT_INVITATION_CANNOT_BE_EXTERNALLY_REBOUND')
         from .household_reproduction import OPERATIONS as HOUSEHOLD_OPERATIONS
@@ -2082,6 +2097,9 @@ class ConstitutiveRuntime:
                 **({'selected_procurement_formed_inquiry_analytic_only':copy(
                     experience['own_practical_selection']['selected_procurement_formed_inquiry_analytic_only'])}
                    if (experience.get('own_practical_selection') or {}).get('selected_procurement_formed_inquiry_analytic_only') else {}),
+                **({'selected_public_destination_analytic_only':copy(
+                    experience['own_practical_selection']['selected_public_destination_analytic_only'])}
+                   if (experience.get('own_practical_selection') or {}).get('selected_public_destination_analytic_only') else {}),
                 'event':objective_ref,'experience_ref':experience['ref'],
                 'own_action':own,'purpose_status':own_selection['status'],
                 'selected_project_ref':own_selection.get('project_id'),
@@ -2355,6 +2373,8 @@ class ConstitutiveRuntime:
             household_reorganizations=possible_household_purchase_reorganization_formations(world,actors[aid],experience,objective_ref)
             from .household_reproduction import possible_procurement_formed_inquiry_formations
             procurement_inquiries=possible_procurement_formed_inquiry_formations(world,actors[aid],experience,objective_ref)
+            from .practical_inquiry import possible_public_destination_arrival_formations
+            arrival_formations=possible_public_destination_arrival_formations(world,actors[aid],experience,objective_ref)
             proposal=self.semantic.proposal('development',{'actor':{'id':aid,'role':actors[aid]['role'],
                 'body':copy(actors[aid]['body']),'location':actors[aid]['location']},
                 'clock':world['clock'],'experience':experience,
@@ -2363,6 +2383,7 @@ class ConstitutiveRuntime:
                 'actor_forms':copy(actors[aid]['forms']),
                 'historically_possible_lived_affects':copy(lived_affects),
                 **({'historically_possible_procurement_formed_inquiries':procurement_inquiries} if procurement_inquiries else {}),
+                **({'historically_possible_public_destination_arrivals':arrival_formations} if arrival_formations else {}),
                 **({'historically_possible_household_purchase_reorganizations':household_reorganizations}
                    if household_reorganizations else {}),
                 **({'historically_possible_material_cultural_reconstitutions':copy(material_reconstitutions)} if material_reconstitutions else {}),

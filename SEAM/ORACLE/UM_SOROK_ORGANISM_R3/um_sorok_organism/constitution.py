@@ -399,6 +399,8 @@ def actor_access(actor,world):
     delivery_refs=presently_received_household_delivery_refs(world,actor,local)
     if cargo_refs:env.append('DELIVER_HOUSEHOLD_FOOD')
     if own_purchase_affordance(world,actor,local):env.append('BUY_HOUSEHOLD_FOOD')
+    from .practical_inquiry import public_destination_alternatives
+    if public_destination_alternatives(world,actor,local):env.append('MOVE')
     return AccessibleEncounter(actor['id'],world['clock'],location,cues,sorted(set(env)),receipts,counted,
                                cargo_refs,delivery_refs)
 
@@ -1016,6 +1018,10 @@ def compose(constitution,access,limit=50):
         actions.setdefault('MOVE',{'action':'MOVE','score':.045,'basis':[],
             'opportunity':'FICTIONAL_ANTECEDENT_PLACE_NOT_CURRENT_PERMISSION'})
         actions['MOVE']['basis'].append('ACTOR_CONSTRUCTED_AGGREGATE_PLACE_HISTORY')
+    if eligible(constitution.body,'MOVE')[0] and 'MOVE' in access.affordances:
+        actions.setdefault('MOVE',{'action':'MOVE','score':.045,'basis':[],
+            'opportunity':'PUBLICLY_NAMED_DESTINATION_NOT_CURRENT_PERMISSION'})
+        actions['MOVE']['basis'].append('ACTOR_PERSONALLY_INSPECTED_PUBLIC_DESTINATION')
     # A retained actual own purchase can open delivery without a named
     # household undertaking. Enter BEFORE enact_currents; never restore a
     # suspended action at the practical-binding stage. The household owner
