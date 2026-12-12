@@ -8,7 +8,8 @@ from tests.test_h155_particular_material_contexts import proposal
 from um_sorok_organism.runtime import ConstitutiveRuntime
 from um_sorok_organism.ordinary_mobility import SUPERVISION_POLICY
 from um_sorok_organism.ordinary_occasions import (DROP_IN_POLICY,OPEN_ROSTER_POLICY,
-    occasion_terms,drop_in_ref,history,departable_to_free_drop_in)
+    occasion_terms,drop_in_ref,history,departable_to_free_drop_in,
+    actual_care_mediated_drop_in,personally_lived_care_mediated_drop_in)
 from um_sorok_organism.continuity_clock import qualify_contingent_world_notice
 
 class CareReleasesCulturalLife(unittest.TestCase):
@@ -67,6 +68,35 @@ class CareReleasesCulturalLife(unittest.TestCase):
                 self.assertEqual(w['positions']['neighbor'],'workshop')
                 self.assertEqual(set(history(w)[4][drop_in_ref('free-evening')]),{'mother'})
                 self.assertEqual(verdict()['status'],bad)
+                # H211/212: the exact causal release survives as worldly
+                # history; own singing receipt is separate from knowledge
+                # of why the departure was materially allowed.
+                window=drop_in_ref('free-evening')
+                actual=actual_care_mediated_drop_in(w,'mother','free-evening',window,4)
+                crossing=w['ordinary_mobility_history'][-1]
+                self.assertEqual(actual['crossing_ref'],crossing['id'])
+                self.assertEqual(actual['actual_departure_care_release'],basis['actual_departure_care_release'])
+                self.assertIsNone(actual_care_mediated_drop_in(w,'neighbor','free-evening',window,4))
+                own=personally_lived_care_mediated_drop_in(w,r.ledger.actor('mother')[1],'free-evening',window,4)
+                self.assertEqual(own['material_relation_analyst_only'],actual)
+                self.assertTrue(own['not_personally_received_care_or_formed_meaning'])
+                bare=deepcopy(r.ledger.actor('mother')[1]);bare['evidence_paths']=[]
+                self.assertIsNone(personally_lived_care_mediated_drop_in(w,bare,'free-evening',window,4))
+                q2={'kind':'RECENT_CARE_MEDIATED_DROP_IN','actor_ref':'mother','program_ref':'free-evening',
+                    'window_ref':window,'crossing_ref':crossing['id'],'max_age':2,'max_crossing_gap':4}
+                p2=proposal(w,'home',[q2])
+                self.assertEqual(qualify_contingent_world_notice(w,r.ledger.actors(),p2)['qualified_context_analyst_only'][0]['basis'],actual)
+                self.assertEqual(qualify_contingent_world_notice(w,r.ledger.actors(),proposal(w,'home',[{**q2,'crossing_ref':'wrong'}]))['status'],bad)
+                bad_world=deepcopy(w);bad_world['social_reproductive_labor']=[]
+                with self.assertRaises(ValueError):actual_care_mediated_drop_in(bad_world,'mother','free-evening',window,4)
+                before=r.ledger.actors()
+                self.assertEqual(r.offer_contingent_world_notice(p2)['status'],'ADMITTED_SOURCEFREE_NOTICE_ONLY')
+                self.assertEqual(r.ledger.actors(),before)
+                self.assertNotIn('actual_departure_care_release',r.ledger.world()[1]['cues'][-1])
+                r.background(2)
+                w=r.ledger.world()[1]
+                self.assertEqual(actual_care_mediated_drop_in(w,'mother','free-evening',window,4),actual)
+                self.assertEqual(qualify_contingent_world_notice(w,r.ledger.actors(),proposal(w,'home',[q2]))['status'],bad)
                 self.assertTrue(r.verify()['valid']);snap=(r.ledger.world(),r.ledger.actors())
             finally:r.close()
             r=ConstitutiveRuntime(str(db),semantic=semantic({}))

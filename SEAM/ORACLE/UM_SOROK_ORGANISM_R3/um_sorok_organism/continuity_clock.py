@@ -741,6 +741,7 @@ CONTEXT_FIELDS={
         'origin_act_ref','erasure_act_ref','max_age'},
     'ACTOR_FEASIBLE_MARKING':{'kind','actor_ref','object_ref','form'},
     'ACTOR_DEPARTABLE_TO_FREE_DROP_IN':{'kind','actor_ref','destination_ref','program_ref','activity'},
+    'RECENT_CARE_MEDIATED_DROP_IN':{'kind','actor_ref','program_ref','window_ref','crossing_ref','max_age','max_crossing_gap'},
 }
 
 
@@ -760,7 +761,7 @@ def qualify_notice_context_requirements(rows):
             raise ValueError('CONTINGENT_CONTEXT_INVALID_PREDICATE')
         kind=q['kind']
         for k,v in q.items():
-            if k in ('kind','glance_features','max_age','minimum','maximum','actor_refs'):continue
+            if k in ('kind','glance_features','max_age','minimum','maximum','actor_refs','max_crossing_gap'):continue
             if k in ('object_ref','recipient_ref') and kind=='BODY_AND_STRUCTURAL_GATE' and v is None:continue
             if type(v) is not str or not v.strip() or len(v)>160:
                 raise ValueError('CONTINGENT_CONTEXT_INVALID_REFERENCE')
@@ -802,6 +803,10 @@ def qualify_notice_context_requirements(rows):
                     or not 0<=q['max_age']<=3650 or type(q['minimum']) not in (int,float)
                     or not math.isfinite(q['minimum']) or not 0<q['minimum']<=1000000):
                 raise ValueError('CONTINGENT_CONTEXT_INVALID_SETTLED_COURSE')
+        if kind=='RECENT_CARE_MEDIATED_DROP_IN' and (
+                type(q['max_age']) is not int or not 0<=q['max_age']<=32
+                or type(q['max_crossing_gap']) is not int or not 1<=q['max_crossing_gap']<=32):
+            raise ValueError('CONTINGENT_CONTEXT_INVALID_CARE_CULTURAL_HISTORY')
         if kind=='ACTOR_DEPARTABLE_TO_FREE_DROP_IN' and q['activity'] not in ('REST','SING','PRACTICE'):
             raise ValueError('CONTINGENT_CONTEXT_INVALID_FREE_DROP_IN_ACTIVITY')
         if kind=='ACTOR_FEASIBLE_MARKING':
@@ -983,6 +988,13 @@ def resolve_notice_context(world,actors,location,requirements):
         elif kind=='DISTINCT_FEASIBLE_DROP_IN_OPENINGS':
             from .ordinary_occasions import feasible_distinct_drop_in_openings
             basis=feasible_distinct_drop_in_openings(world,actors,location,q['actor_refs'],q['program_ref'],q['activity'])
+        elif kind=='RECENT_CARE_MEDIATED_DROP_IN':
+            from .ordinary_occasions import actual_care_mediated_drop_in
+            if q['actor_ref'] in actors:
+                row=actual_care_mediated_drop_in(world,q['actor_ref'],q['program_ref'],q['window_ref'],q['max_crossing_gap'])
+                if (row is not None and row['crossing_ref']==q['crossing_ref'] and row['site']==location
+                        and 0<=now-row['performance_clock']<=q['max_age']):
+                    basis=row
         elif kind=='ACTOR_DEPARTABLE_TO_FREE_DROP_IN':
             from .ordinary_occasions import departable_to_free_drop_in
             basis=departable_to_free_drop_in(world,actors,location,q['actor_ref'],q['destination_ref'],

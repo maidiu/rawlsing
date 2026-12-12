@@ -1055,6 +1055,65 @@ def personally_lived_drop_in_participation(world,actor,program_ref):
 
 
 
+def actual_care_mediated_drop_in(world,actor_ref,program_ref,window_ref,max_crossing_gap):
+    """Exact enacted participation following the actor's care-released departure.
+
+    The preceding actual MOVE must be the last crossing before the cultural
+    act, its destination must be that occasion's site, and its recorded care
+    release must replay through the incumbent mobility owner. This qualifies
+    a material enabling relation at departure, NOT ongoing care after it or
+    the actor's felt causal explanation, purpose of moving, or new motive.
+    """
+    from .ordinary_mobility import _network
+    if type(max_crossing_gap) is not int or not 1<=max_crossing_gap<=32:
+        raise ValueError('CARE_CULTURAL_INVALID_CROSSING_GAP')
+    ps,_,_,_,acts=history(world)
+    p=ps.get(program_ref);row=acts.get(window_ref,{}).get(actor_ref)
+    if (p is None or p['policy'] not in DROP_IN_POLICIES or row is None
+            or row['program']!=program_ref):return None
+    if _network(world) is None:return None
+    prior=[r for r in world.get('ordinary_mobility_history',[])
+           if r['clock']<row['clock'] and (r['participant']==actor_ref or r.get('dependent')==actor_ref)]
+    if not prior:return None
+    crossing=max(prior,key=lambda r:r['clock'])
+    if (sum(r['clock']==crossing['clock'] for r in prior)!=1
+            or crossing['mode']!='ACTOR' or crossing['participant']!=actor_ref
+            or crossing.get('dependent') is not None or not crossing.get('care_release')
+            or crossing['destination']!=row['site']
+            or row['clock']-crossing['clock']>max_crossing_gap):return None
+    moves=[e for e in world.get('public_history',[]) if e.get('actor')==actor_ref
+           and e.get('clock')==crossing['clock'] and e.get('action')=='MOVE'
+           and e.get('status')=='PERFORMED' and e.get('object_ref')==crossing['destination']]
+    if len(moves)!=1:raise ValueError('CARE_CULTURAL_ACTUAL_MOVEMENT_SOURCE_DIVERGENCE')
+    basis={'actor_ref':actor_ref,'program_ref':program_ref,'window_ref':window_ref,
+           'site':row['site'],'operation':row['operation'],'performance_clock':row['clock'],
+           'settled_occasion_ref':row['id'],'settled_occasion_digest':digest(row),
+           'crossing_ref':crossing['id'],'crossing_digest':digest(crossing),
+           'crossing_clock':crossing['clock'],'actual_move_event_digest':digest(moves[0]),
+           'actual_departure_care_release':copy(crossing['care_release']),
+           'not_continuous_care_or_actor_knowledge_of_causal_mediation':True,
+           'not_motive_for_movement_or_attendance':True,'grade':GRADE}
+    return {**basis,'id':stable_id('actual_care_mediated_drop_in',basis)}
+
+
+def personally_lived_care_mediated_drop_in(world,actor,program_ref,window_ref,max_crossing_gap):
+    """Join own actual experience to the material relation, without transfer
+    of the analyst's knowledge of the care release into the person's psyche.
+    """
+    basis=actual_care_mediated_drop_in(world,actor['id'],program_ref,window_ref,max_crossing_gap)
+    if basis is None:return None
+    own=[q for q in personally_lived_drop_in_participation(world,actor,program_ref)
+         if q['settled_occasion_ref']==basis['settled_occasion_ref'] and q['window_ref']==window_ref]
+    if len(own)>1:raise ValueError('CARE_CULTURAL_OWN_RECEIPT_AMBIGUOUS')
+    if not own:return None
+    result={'actor':actor['id'],'own_participation_ref':own[0]['id'],
+            'own_participation_digest':digest(own[0]),'own_experience_ref':own[0]['experience_ref'],
+            'own_perceived_cue_ref':own[0]['perceived_cue_ref'],
+            'material_relation_analyst_only':basis,
+            'not_personally_received_care_or_formed_meaning':True,'grade':GRADE}
+    return {**result,'id':stable_id('personally_lived_care_mediated_drop_in',result)}
+
+
 def read_personally_received_cultural_contacts(ledger,actor_id,start_clock,end_clock,*,world_id='w1',maximum_segments=256):
     """Particular Other's enacted cultural contribution, personally received.
 
