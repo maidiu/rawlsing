@@ -10,4 +10,6 @@ R58 corrected hosted artifact 16636162579 authenticated locally in full (1382 pa
 
 **Concurrent C source successor:** e4abaa95 committed the R2t pre-offer ancestry guard and actual source-cut regression test, currently unexecuted. Do not duplicate the repair. [R59-base execution plan](R60_RECEIVING/PLAN_R59.json) supersedes the preview plan's three source dispositions; original preview remains exact and separate. Preserve old adverse until native test/current join. R59 hosted job now in progress.
 
+**R60 carrier:** [exact first candidate execution](https://github.com/maidiu/rawlsing/actions/runs/49036731478), carrier 92a9ea0999ed210af6822365bf9b51a33abe950b. R59 base exact guards and eight current pins; two-seed and strategy membership checks, no output hash yet. Do not promote or publish as current until raw readback. Original preview proof retained. R59 hosted run in progress. Additional work remains in B/IE/HARMONIZER returns and exact C5 owner qualification.
+
 **TO YOU:** YOUR ACTION NONE. MY STATE CONTINUE — NOT WAITING. A owns R1/R59 hosted readback, remaining precise routes and actual subsequent native receiving; B independently challenges, G4 redirects and owns competent protected pair. No principal relay/local checkout.
