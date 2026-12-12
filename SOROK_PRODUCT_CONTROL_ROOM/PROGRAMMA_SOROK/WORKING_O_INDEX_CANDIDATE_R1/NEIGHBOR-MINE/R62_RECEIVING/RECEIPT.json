@@ -1,0 +1,69 @@
+{
+  "schema": "NAHAG_R62_NATIVE_RECEIVING_SUMMARY_V1",
+  "state": "LOCALLY_EXECUTED_SEED17_PASS__HOSTED_PENDING",
+  "base": {
+    "manifest": "a9318ab48301dbaddec0d4838db98c172b418066ec54aaeca30e4e270abb82e9",
+    "db": "239e4f38e41e1569ad3e70ae831d20f6924f5100a044ba46017c50d110b3aad7",
+    "archive_sha256": "ae041b63233e97420eeef5a9d1fa196b73f4923bf5e105f54e80f95614a39b76"
+  },
+  "output": {
+    "archive_sha256": "bc69d2ac8739c7a64914e116d995ce31d74cdff407f50fcaf2d3b9b7fd099f6c",
+    "archive_bytes": 207808009,
+    "manifest": "3fca8538bc17941be109dc1ba93fdbac736975bf6d0421751790156e8005ef90",
+    "db": "323fa18c95bc3b82de67c09094e2cf88bb926587dc35edd98115ce7404e76b3c",
+    "receipt": "1bd978b016b12a678a00c94c03a23cf5d6bfae670bf13c977bdd663bbe65e7e6",
+    "payloads": 1393,
+    "apply_sha256": "53dc3477bff2e3126647271923babe37e69ba150da3c911ab2cfcc5c9639f55c"
+  },
+  "source": {
+    "plan_blob": "021d4b386e921c81597ff2faa3bd038f1ada0fe7",
+    "plan_sha256": "5aede3a05e0c5875611931ec09032cb212faa7cb8fce4774376ec62355fb5635",
+    "generator_blob": "c80451945fd7e614094ec64d04bd54107506af4c",
+    "generator_sha256": "5e759186109d6b52a26cfa380bef0121743834544355525a6d301505ea875f1c"
+  },
+  "counts": {
+    "transformations_revised": 10,
+    "navigation_revised": 34,
+    "ruh_membership_rebounds": 2,
+    "versions": 25919,
+    "participants": 84055,
+    "objects": 19937,
+    "new_versions": 44,
+    "new_participants": 285,
+    "historical_bindings_conserved": 243,
+    "source_tables": 14,
+    "stale_refusals": 44,
+    "rollback_repeat": 44,
+    "direct": 3255,
+    "uncompared": 343,
+    "distribution": {
+      "joined_interconstitution": 104,
+      "bounded_local_realization": 83,
+      "partial": 85
+    },
+    "grade_promotions": 0
+  },
+  "decisions": {
+    "B18:material_life": "ca6884aea3bfaf85e1103ed9f92a9e09c1c4cd20068741fdc3b313776b3ec0b1",
+    "MINE_B31:material_enforcement_and_labor_reproduction": "ab1d99ab2e1b710b9a6be65f89e9b4eb834d7ed7e993bd8a451d133ed4d09d47",
+    "MINE_B29:ordinary_intervals_distinct_processes": "b791ca5842a76c58a5d9de129b06bb0bc8608dc2e88b9a7720412ec0b6026483",
+    "REPRO:joined_contradictory_reproduction": "77163f414f40134f68ae854492726b41d753cad98473ccdb106c5ce61bbff9c2",
+    "MINE_B26:nutrition_and_actual_food": "0037cfc3a58742f1ec0e4b7080e673891c49453f45c7fae0bf72b37410f8610b",
+    "WAGE:material_terms_and_household": "e1f41679eabd6bbc9c79e19de9e4ff1025dd52f9bd3e77d8a430b49f5d7abcd9",
+    "B16:institutional_inquiry": "d199b009e60f9a79eb753055b88bbe5f67369477a4a14d4c764552f86af56986",
+    "B17:notice": "82baaa0051121f7008e197d547f7aeccae789e66546364c175b86adfbf9dc971",
+    "MINE_B30:generic_semantic_admission": "2f56427d5aa44293c35f8aebde604322d0edd7bf91089ae28695e2accd180492",
+    "ECONOMY:semantic_necessity_not_wire_economy": "47d60612345ba536700d9b582f089b61e545ab38773b42bad60441244d11fecd"
+  },
+  "ruh": {
+    "source_revision": "RUH_NATIVE_R1",
+    "affected_movements": [
+      "RUH-03",
+      "RUH-24"
+    ],
+    "prior_pins_retained": true,
+    "strategic_hypothesis_edges": "NO_CHANGE",
+    "later_28_proposals": "HELD"
+  },
+  "scope": "Seed17 complete native transaction, source/grade conservation, cold BUILD/IMPACT and all rebound navigation checks. Canonical archive CRC and exact members verified. No second run yet. H373/H386/H397/H404 exact owner logs and source inspected; no new owner runtime execution by A. H397 and H404 separate descendants of H385, no common joint C claim. R45 selection unchanged, protected and duplicate Drive held."
+}
