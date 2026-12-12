@@ -622,6 +622,7 @@ jobs:
           if [ "$MODE" = optimized ]; then opt=-O; else opt=; fi
           python $opt -m unittest discover -s tests -p 'test_inference_historical_destination.py' -v
           python $opt -m unittest discover -s tests -p 'test_inference_fresh_roster_economy.py' -v
+          python $opt -m unittest discover -s tests -p 'test_inference_relay_candidate_economy.py' -v
       - uses: actions/checkout@v4
         with:
           ref: d18354cee512434b07cf9887c120b2bad2989f08
@@ -644,6 +645,24 @@ jobs:
           python $opt -m unittest discover -s tests -p 'test_inference_historical_destination.py' -v
           python $opt -m unittest discover -s tests -p 'test_inference_fresh_roster_economy.py' -v
           python $opt -m unittest discover -s tests -p 'test_convergence_adult_spatial_entrance.py' -v
+
+      - uses: actions/checkout@v4
+        if: always()
+        with:
+          ref: 684e0ed17385327d068ecdc6ff9f253cca50064c
+          path: ie-relay-candidate-owner
+          persist-credentials: false
+      - name: Exact relay ABI predecessor differential at current owner
+        if: always()
+        working-directory: ie-relay-candidate-owner/SEAM/ORACLE/UM_SOROK_ORGANISM_R3
+        env:
+          MODE: ${{ matrix.mode }}
+        run: |
+          test "$(git rev-parse HEAD)" = "684e0ed17385327d068ecdc6ff9f253cca50064c"
+          test "$(git hash-object um_sorok_organism/live_psychological_llm.py)" = "8b83384c550ae32572d8b8d412710720f6b469f2"
+          test "$(git hash-object tests/test_inference_relay_candidate_economy.py)" = "991d6f68cb28fb9dbe41518550ac1fb4f8119450"
+          if [ "$MODE" = optimized ]; then opt=-O; else opt=; fi
+          python $opt -m unittest discover -s tests -p 'test_inference_relay_candidate_economy.py' -v
 
   h16-r23:
     if: github.ref_name == 'agent/inference-economy-h16-r23-convergence-20261205-r1'
