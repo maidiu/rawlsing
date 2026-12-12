@@ -28,7 +28,7 @@ def main():
         m=json.loads((r/'MANIFEST.json').read_bytes());a=out/'R58_NATIVE.zip'
         need(fs(r/'MANIFEST.json')==o['manifest_sha256'] and fs(r/'neighbor_mine.sqlite')==o['db_sha256'] and (r/'neighbor_mine.sqlite').stat().st_size==o['db_bytes'] and len(m['payloads'])==o['payloads'] and fs(r/'NAHAG_R58_receipt.json')==o['receipt_sha256'],'OUTPUT_TUPLE')
         with zipfile.ZipFile(a,'w',compression=zipfile.ZIP_DEFLATED,compresslevel=6) as z:
-            for n in sorted(['MANIFEST.json']+list(m['payloads'])):
+            for n in ['MANIFEST.json']+sorted(m['payloads']):
                 raw=(r/n).read_bytes()
                 if n!='MANIFEST.json':need(len(raw)==m['payloads'][n]['bytes'] and hashlib.sha256(raw).hexdigest()==m['payloads'][n]['sha256'],'PAYLOAD:'+n)
                 zi=zipfile.ZipInfo(n,(2026,12,12,0,0,0));zi.external_attr=0o100644<<16
