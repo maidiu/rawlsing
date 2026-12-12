@@ -196,6 +196,63 @@ def feasible_household_cash_contribution(world,actors,location,actor_ref,househo
     return {**row,'id':stable_id('feasible_household_cash_contribution',row)}
 
 
+def _household_purchase_opening(world,c,actor,location):
+    from .material_conjunction import evaluate_material_conjunction
+    from .world import _effective_material_controller
+    def blocked(reason):return {'status':'BLOCKED','outcome':reason}
+    if actor not in c['shoppers'] or location not in c['markets']:return blocked('HOUSEHOLD_MARKET_UNAVAILABLE')
+    gate=evaluate_material_conjunction(world,actor,location,'BUY_FOOD')
+    if gate['decision'] in ('BLOCKED','UNRESOLVED'):return blocked('HOUSEHOLD_MARKET_RIGHT_WITHHELD')
+    site=world['sites'][location];seller,error=_effective_material_controller(world,location,site)
+    if error or seller is None or seller==c['purse']:return blocked('HOUSEHOLD_NO_OBJECTIVE_SELLER')
+    stock=_quantity(site.get('food',0),'HOUSEHOLD_MARKET_STOCK')
+    cost=_quantity(site.get('food_price',1.),'HOUSEHOLD_MARKET_PRICE')
+    purse=_quantity(world['accounts'][c['purse']],'HOUSEHOLD_PURSE')
+    if stock<1 or purse<cost:return blocked('HOUSEHOLD_MARKET_MATERIAL_SHORTFALL')
+    return {'status':'QUALIFIED','seller':seller,'stock':float(stock),'cost':float(cost),
+            'purse':float(purse),'market_gate_readset':copy(gate['readset'])}
+
+
+def _household_delivery_opening(world,c,actor,location,cargo):
+    available=cargo.get((c['id'],actor),0)
+    if actor not in c['shoppers'] or location!=c['site'] or available<1:return None
+    stock=_quantity(world['sites'][location].get('food',0),'HOUSEHOLD_STORE')
+    return {'available_actual_cargo':available,'opening_household_food':float(stock),
+            'after_household_food':float(stock+1)}
+
+
+def feasible_household_food_step(world,actors,location,actor_ref,household_ref,operation):
+    """Separate materially possible shopping and cargo delivery.
+    
+    A purse is not the shopper's private money; cargo is not a meal. No
+    projection to a destination or replacement for actual actor activity.
+    """
+    from .organism import eligible
+    from .material_conjunction import evaluate_material_conjunction
+    if operation not in ('BUY_HOUSEHOLD_FOOD','DELIVER_HOUSEHOLD_FOOD'):
+        raise ValueError('HOUSEHOLD_INVALID_FOOD_STEP')
+    cs,_,_,_,cargo=_history(world);c=cs.get(household_ref);a=actors.get(actor_ref)
+    if (c is None or a is None or a.get('id')!=actor_ref or a.get('role')!='adult'
+            or a.get('location')!=location or world['positions'].get(actor_ref)!=location
+            or not eligible(a['body'],operation)[0]):return None
+    gate=evaluate_material_conjunction(world,actor_ref,location,operation,
+                                       object_ref=household_ref,recipient_ref=None)
+    if gate['decision'] in ('BLOCKED','UNRESOLVED'):return None
+    if operation=='BUY_HOUSEHOLD_FOOD':
+        opening=_household_purchase_opening(world,c,actor_ref,location)
+        if opening['status']!='QUALIFIED':return None
+    else:
+        opening=_household_delivery_opening(world,c,actor_ref,location,cargo)
+        if opening is None:return None
+    basis={'actor_ref':actor_ref,'household_ref':household_ref,'operation':operation,
+           'site':location,'opening_clock':world['clock'],'charter_digest':digest(c),
+           'material_opening_analyst_only':opening,'structural_gate_decision':gate['decision'],
+           'structural_gate_readset':copy(gate['readset']),
+           'not_personal_cash_or_personal_food_or_meal':True,
+           'not_allocated_or_selected_or_performed':True,'grade':GRADE}
+    return {**basis,'id':stable_id('feasible_household_food_step',basis)}
+
+
 def settle_household_action(world,actors,attempt,location):
     """All six operations require the acting party's actual authored attempt."""
     cs,ps,ws,ds,cargo=_history(world);a=attempt.actor;kind=attempt.action;c=cs.get(attempt.object_ref) if type(attempt.object_ref) is str else None
@@ -222,15 +279,10 @@ def settle_household_action(world,actors,attempt,location):
         stock=_quantity(world['sites'][location].get('food',0),'HOUSEHOLD_STORE')
         world['holdings'][a]['food']=float(held-1);world['sites'][location]['food']=float(stock+1);fields['food_units']=1
     elif kind=='BUY_HOUSEHOLD_FOOD':
-        if a not in c['shoppers'] or location not in c['markets']:return blocked('HOUSEHOLD_MARKET_UNAVAILABLE')
-        from .material_conjunction import evaluate_material_conjunction
-        gate=evaluate_material_conjunction(world,a,location,'BUY_FOOD')
-        if gate['decision'] in ('BLOCKED','UNRESOLVED'):return blocked('HOUSEHOLD_MARKET_RIGHT_WITHHELD')
-        site=world['sites'][location];seller,error=_effective_material_controller(world,location,site)
-        if error or seller is None or seller==c['purse']:return blocked('HOUSEHOLD_NO_OBJECTIVE_SELLER')
-        stock=_quantity(site.get('food',0),'HOUSEHOLD_MARKET_STOCK');cost=_quantity(site.get('food_price',1.),'HOUSEHOLD_MARKET_PRICE')
-        purse=_quantity(world['accounts'][c['purse']],'HOUSEHOLD_PURSE')
-        if stock<1 or purse<cost:return blocked('HOUSEHOLD_MARKET_MATERIAL_SHORTFALL')
+        opening=_household_purchase_opening(world,c,a,location)
+        if opening['status']!='QUALIFIED':return opening
+        site=world['sites'][location];seller=opening['seller']
+        stock=Decimal(str(opening['stock']));cost=Decimal(str(opening['cost']));purse=Decimal(str(opening['purse']))
         accounts=copy(world['accounts']);accounts.update({c['purse']:_exact_material_delta(float(purse),-cost,'HOUSEHOLD_PURSE_DEBIT'),seller:_exact_material_delta(_cash_amount(accounts.get(seller,0),'HOUSEHOLD_SELLER_CASH'),cost,'HOUSEHOLD_SELLER_CREDIT')})
         claim={'kind':'FOOD_PURCHASE','clock':world['clock'],'buyer':c['purse'],'household':c['id'],'purchaser':a,
             'site':location,'seller':seller,'price_paid':float(cost),'goods_transferred':1,'not_actor_psychic_motive':True}
@@ -244,9 +296,9 @@ def settle_household_action(world,actors,attempt,location):
         if settlement:world.setdefault('wage_arrears_settlements',[]).append(settlement)
         fields.update(food_units=1,price_paid=float(cost),material_claim_index=len(claims),cargo_not_personal_food=True)
     elif kind=='DELIVER_HOUSEHOLD_FOOD':
-        if a not in c['shoppers'] or location!=c['site'] or cargo.get(key,0)<1:return blocked('HOUSEHOLD_NO_PRESENT_CARGO')
-        stock=_quantity(world['sites'][location].get('food',0),'HOUSEHOLD_STORE')
-        world['sites'][location]['food']=float(stock+1);fields['food_units']=1
+        opening=_household_delivery_opening(world,c,a,location,cargo)
+        if opening is None:return blocked('HOUSEHOLD_NO_PRESENT_CARGO')
+        world['sites'][location]['food']=opening['after_household_food'];fields['food_units']=1
     r=_row(world,c,a,kind,clock,**fields);world.setdefault('household_support_history',[]).append(r)
     return {'status':'PERFORMED','outcome':kind+'_PERFORMED','receipt_ref':r['id']}
 

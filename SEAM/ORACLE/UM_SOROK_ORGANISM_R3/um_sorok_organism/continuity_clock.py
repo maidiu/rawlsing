@@ -743,6 +743,7 @@ CONTEXT_FIELDS={
     'ACTOR_DEPARTABLE_TO_FREE_DROP_IN':{'kind','actor_ref','destination_ref','program_ref','activity'},
     'RECENT_CARE_MEDIATED_DROP_IN':{'kind','actor_ref','program_ref','window_ref','crossing_ref','max_age','max_crossing_gap'},
     'ACTOR_FEASIBLE_HOUSEHOLD_CASH':{'kind','actor_ref','household_ref'},
+    'ACTOR_FEASIBLE_HOUSEHOLD_FOOD_STEP':{'kind','actor_ref','household_ref','operation'},
     'RECENT_OWN_SERVICE_REPAYMENT':{'kind','actor_ref','employment_site','settlement_ref','max_age','minimum'},
 }
 
@@ -805,6 +806,8 @@ def qualify_notice_context_requirements(rows):
                     or not 0<=q['max_age']<=3650 or type(q['minimum']) not in (int,float)
                     or not math.isfinite(q['minimum']) or not 0<q['minimum']<=1000000):
                 raise ValueError('CONTINGENT_CONTEXT_INVALID_SETTLED_COURSE')
+        if kind=='ACTOR_FEASIBLE_HOUSEHOLD_FOOD_STEP' and q['operation'] not in ('BUY_HOUSEHOLD_FOOD','DELIVER_HOUSEHOLD_FOOD'):
+            raise ValueError('CONTINGENT_CONTEXT_INVALID_HOUSEHOLD_FOOD_STEP')
         if kind=='RECENT_OWN_SERVICE_REPAYMENT' and (
                 type(q['max_age']) is not int or not 0<=q['max_age']<=3650
                 or type(q['minimum']) not in (int,float) or not math.isfinite(q['minimum'])
@@ -995,6 +998,9 @@ def resolve_notice_context(world,actors,location,requirements):
         elif kind=='DISTINCT_FEASIBLE_DROP_IN_OPENINGS':
             from .ordinary_occasions import feasible_distinct_drop_in_openings
             basis=feasible_distinct_drop_in_openings(world,actors,location,q['actor_refs'],q['program_ref'],q['activity'])
+        elif kind=='ACTOR_FEASIBLE_HOUSEHOLD_FOOD_STEP':
+            from .household_reproduction import feasible_household_food_step
+            basis=feasible_household_food_step(world,actors,location,q['actor_ref'],q['household_ref'],q['operation'])
         elif kind=='ACTOR_FEASIBLE_HOUSEHOLD_CASH':
             from .household_reproduction import feasible_household_cash_contribution
             basis=feasible_household_cash_contribution(world,actors,location,q['actor_ref'],q['household_ref'])

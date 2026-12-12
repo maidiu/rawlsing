@@ -82,12 +82,27 @@ class WageHouseholdReproduction(unittest.TestCase):
                     self.assertEqual(verdict([q])['status'],bad)
                     if opt_in:
                         self.assertEqual(verdict([p])['status'],good) # repayment persists, spendability does not
+                    food={'kind':'ACTOR_FEASIBLE_HOUSEHOLD_FOOD_STEP','actor_ref':'b','household_ref':'family',
+                          'operation':'BUY_HOUSEHOLD_FOOD'}
+                    delivery={**food,'operation':'DELIVER_HOUSEHOLD_FOOD'}
+                    self.assertEqual(verdict([food])['status'],bad) # not at market
+                    self.assertEqual(verdict([delivery])['status'],bad) # no cargo
                     self.assertEqual(step('b','MOVE','workshop')['status'],'PERFORMED')
+                    w=r.ledger.world()[1]
+                    buy=qualify_contingent_world_notice(w,r.ledger.actors(),proposal(w,'workshop',[food]))
+                    self.assertEqual(buy['status'],good if opt_in else bad)
+                    if opt_in:
+                        actual=buy['qualified_context_analyst_only'][0]['basis']['material_opening_analyst_only']
+                        self.assertEqual((actual['purse'],actual['cost']),(.25,.25))
                     self.assertEqual(step('b','BUY_HOUSEHOLD_FOOD','family')['status'],'PERFORMED' if opt_in else 'BLOCKED')
                     w=r.ledger.world()[1];self.assertEqual(w['sites']['home']['food'],0)
                     self.assertEqual(_history(w)[-1].get(('family','b'),0),int(opt_in))
+                    self.assertEqual(qualify_contingent_world_notice(w,r.ledger.actors(),proposal(w,'workshop',[delivery]))['status'],bad)
                     self.assertEqual(step('b','MOVE','home')['status'],'PERFORMED')
+                    self.assertEqual(verdict([delivery])['status'],good if opt_in else bad)
+                    self.assertEqual(verdict([{**delivery,'actor_ref':'a'}])['status'],bad)
                     self.assertEqual(step('b','DELIVER_HOUSEHOLD_FOOD','family')['status'],'PERFORMED' if opt_in else 'BLOCKED')
+                    self.assertEqual(verdict([delivery])['status'],bad)
                     w=r.ledger.world()[1];self.assertEqual(w['sites']['home']['food'],int(opt_in))
                     before=r.ledger.actor('nadia')[1]['body']['nutrition']
                     self.assertEqual(step('b','FEED',target='nadia')['status'],'PERFORMED' if opt_in else 'BLOCKED')
