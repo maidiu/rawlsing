@@ -119,7 +119,20 @@ class C83MaterialCulture(unittest.TestCase):
                    "reopened_after_actual_contradiction":q["reopened_after_actual_contradiction"]}
                 pol={"actions":[{"action":"SIGNAL","care_orientation_match":m},{"action":"WAIT"}]};policy_check(pol)
                 cp=ConditionalPolicy({aid:pol});out=cp.propose(task,p)
-                outer.assertEqual(out,{k:v for k,v in native.items() if k!="action"})
+                # Sourcefree heuristic annotates a selection; its analytic
+                # diagnostics are not a different operative attempt or motive.
+                diagnostic_keys={"selection_grade","sourcefree_historical_contrast",
+                                 "other_response_is_independently_settled","actor_moral_judgment_or_conscious_reason"}
+                outer.assertFalse(set(native)-({"task","practical_option_id","action","project_id"}|diagnostic_keys))
+                outer.assertEqual(native.get("action","SIGNAL"),"SIGNAL")
+                outer.assertIsNone(native.get("project_id"))
+                if diagnostic_keys.intersection(native):
+                    outer.assertEqual(native["selection_grade"],"SOURCEFREE_PLURAL_RELATIONAL_ATTEMPT")
+                    outer.assertIn(native["sourcefree_historical_contrast"],(
+                        "ONE_CURRENTLY_QUALIFIED_RELATION","DISTINCT_ACTOR_LIVED_RECENT_RESPONSE_NOT_GLOBAL_GOOD_PARENT"))
+                    outer.assertIs(native["other_response_is_independently_settled"],True)
+                    outer.assertEqual(native["actor_moral_judgment_or_conscious_reason"],"NOT_INFERRED")
+                outer.assertEqual(out,{"task":task,"practical_option_id":native["practical_option_id"]})
                 ix={"roster":"practical_options","index":p["practical_options"].index(q)}
                 compact={"task":task,"selection":ix}
                 outer.assertEqual(expand_actor_attempt_selection(p,compact),out)
@@ -192,9 +205,12 @@ class C83MaterialCulture(unittest.TestCase):
         self.assertEqual(care.count("CARE_ORIENTATION"),4)
         self.assertEqual(care.count("CARE_REVISION"),3)
         self.assertEqual(care.count("CARE_REOPENING"),3)
-        self.assertEqual(len(solicitations),2)
-        self.assertTrue(solicitations[0]["reopened_after_actual_contradiction"])
-        self.assertTrue(all(m["orientation_ref"]==solicitations[0]["orientation_ref"] for m in solicitations))
+        # Earlier provisional solicitations are also native selections. The
+        # recurrent arm explicitly issues two *new* calls after reopening.
+        renewed=[m for m in solicitations if m["reopened_after_actual_contradiction"]]
+        self.assertEqual(len(renewed),2)
+        self.assertTrue(any(not m["reopened_after_actual_contradiction"] for m in solicitations))
+        self.assertEqual(renewed[0]["orientation_ref"],renewed[1]["orientation_ref"])
         print("IE_C83_RESTORATIVE_AFFECT",seen,flush=True)
         print("IE_C83_RECURRENT_CARE_CHAIN",care,len(solicitations),flush=True)
         # Exact per-selection response JSON bytes, not a whole-turn, token,
