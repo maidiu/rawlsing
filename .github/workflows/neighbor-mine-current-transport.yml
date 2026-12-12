@@ -173,3 +173,20 @@ jobs:
           if-no-files-found: error
           retention-days: 30
           compression-level: 0
+
+      - name: Execute first R53 candidate from exact R52 replay (not selected)
+        if: ${{ hashFiles('SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R53/FIRST_EXECUTION.json') != '' }}
+        run: |
+          docker run --rm -v "$GITHUB_WORKSPACE:/repo:ro" -v "$RUNNER_TEMP:/out" debian:13-slim sh -ec '
+            apt-get update -qq
+            apt-get install -y -qq --no-install-recommends python3
+            python3 -B /repo/SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R53/first_execution.py /out/r52-candidate/R52_NATIVE.zip /out/r53-candidate
+          '
+      - uses: actions/upload-artifact@v4
+        if: ${{ hashFiles('SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R53/FIRST_EXECUTION.json') != '' }}
+        with:
+          name: neighbor-mine-r53-first-candidate
+          path: ${{ runner.temp }}/r53-candidate/
+          if-no-files-found: error
+          retention-days: 30
+          compression-level: 0

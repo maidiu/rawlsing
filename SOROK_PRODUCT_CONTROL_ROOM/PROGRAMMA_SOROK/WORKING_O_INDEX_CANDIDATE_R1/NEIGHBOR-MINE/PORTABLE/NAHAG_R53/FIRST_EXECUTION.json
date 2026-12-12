@@ -1,0 +1,17 @@
+{
+  "kind": "R53_FIRST_CANDIDATE_EXECUTION_NOT_SELECTED",
+  "common_commit": "760d1f0853a09fb49ba9b60978f9945aab19cbe2",
+  "apply_blob": "95b738f1958d6a3c8ac55bf891e5ecb91abc00cb",
+  "predecessor": {
+    "archive": "745276302fd8bbf5e164d4abd964b6c6079373ee569c46e8acbb6904c0453975",
+    "manifest": "36a9e1de198aa0aa0abf8da8beb37b2b9abcb65edb018e5c6eba0f983a7ff4ed",
+    "db": "43470757aeb41c55fddf9bf380b2499aeb48cecb7173f038af6c2f9bce0951e9",
+    "payloads": 1370
+  },
+  "runtime": {
+    "python": "3.13.5",
+    "sqlite": "3.46.1",
+    "zlib": "1.3.1"
+  },
+  "scope": "First execution only; output tuple unknown until raw readback. B attributed evidence and checked Drive metadata, no raw bank export, R45 selected unchanged."
+}
