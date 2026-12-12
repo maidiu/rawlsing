@@ -93,6 +93,28 @@ def freeze_operative_witness(actor_id,clock,options,chosen_action,proposal,provi
             recorded['situated_practice_opening_choice']={
                 'option_ref':m['option_id'],'source':copy(b),
                 'not_current_permission_or_conscious_reason':True}
+    if 'historical_form_exercise_ref' in proposal:
+        from .types import stable_id,copy
+        if (selected_projects or type(proposal.get('practical_option_id')) is not str
+                or set(proposal)-{'task','action','practical_option_id','historical_form_exercise_ref','semantic_grade'}):
+            raise ValueError('OPERATIVE_CONFLICTING_PROJECT_FREE_FORM_EXERCISE')
+        matches=[a for a in chosen[0].get('practical_alternatives',[]) if a.get('option_id')==proposal['practical_option_id']]
+        if len(matches)!=1:raise ValueError('OPERATIVE_UNISSUED_PROJECT_FREE_FORM_EXERCISE')
+        alt=matches[0];rows=[q for q in alt.get('historical_form_exercise_choices',[]) if q.get('id')==proposal['historical_form_exercise_ref']]
+        if (len(rows)!=1 or alt.get('project_id') is not None or alt.get('binding_status')!='UNATTRIBUTED_OPERATION'
+                or alt.get('world_request')!={'operation':chosen_action,'addressed_party_ref':None,'material_object_ref':None}
+                or alt.get('option_id')!=stable_id('practical_option',{'actor':actor_id,'clock':clock,'action':chosen_action,'project_ref':None})):
+            raise ValueError('OPERATIVE_UNISSUED_PROJECT_FREE_FORM_EXERCISE')
+        q=rows[0]
+        if (q.get('actor')!=actor_id or q.get('as_of_clock')!=clock or q.get('operation')!=chosen_action
+                or q.get('option_ref')!=alt['option_id'] or q.get('source_form_ref') not in chosen[0].get('basis',[])
+                or q.get('not_a_causal_self_explanation') is not True
+                or q.get('id')!=stable_id('project_free_formation_exercise',{k:v for k,v in q.items() if k!='id'})):
+            raise ValueError('OPERATIVE_UNQUALIFIED_PROJECT_FREE_FORM_EXERCISE')
+        recorded.update(policy_path='SEMANTIC_EXPLICIT_PROJECT_FREE_FORM_EXERCISE_NOT_CAUSAL_PROOF',
+            recruited_ground_refs_at_choice=[q['source_form_ref']],affected_option_refs=[q['option_ref']],
+            historical_form_exercise=copy(q))
+        return recorded
     if 'relational_coenactment_ref' in proposal:
         from .types import stable_id,copy
         from .psychodynamics import RELATIONAL_COENACTMENT_OPERATIONS

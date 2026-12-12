@@ -27,7 +27,7 @@ from .historical_work_care import possible_work_care_concerns
 from .reflective_regulation import offer_private_rehearsals, perform_private_rehearsal, offer_private_comparisons
 from .historical_routine_reorganization import statement_method_world_view
 from .historical_routine_reorganization import possible_exercised_method_sources, possible_regulatory_methods,statement_method_issuers
-from .historical_formation import freeze_formation_courses, world_qualified_exercised_formation_sources, require_world_qualified_formation_ancestry, possible_changed_formed_encounters, issue_world_backed_aggregate_practice_formations, possible_coenactment_formations
+from .historical_formation import annotate_project_free_formation_exercises, possible_exercised_material_concern_sources, freeze_formation_courses, world_qualified_exercised_formation_sources, require_world_qualified_formation_ancestry, possible_changed_formed_encounters, issue_world_backed_aggregate_practice_formations, possible_coenactment_formations
 from .expectation_afterlife import freeze_exercised_affect_candidates, possible_exercised_affect_sources
 from .historical_productive_source import possible_product_takeups
 from .historical_productive_reciprocity import possible_reciprocal_material_meanings
@@ -740,6 +740,7 @@ class ConstitutiveRuntime:
             for q in [*ensemble_options,*addressed_options,*[a for o in options for a in o.get('practical_alternatives',[])]]:
                 if q.get('singing_course_context') is not None and (requesting_actor is not None or q.get('grounds_status') not in ('AVAILABLE_SINGLE_PROJECT_COURSE','ACTOR_LOCAL_REMUNERATED_CONTRIBUTION')):
                     remove_singing_context(q)
+            if requesting_actor is None:annotate_project_free_formation_exercises(actor,situated,options,e.location)
             flat_alternatives=[copy(alt) for o in options
                                for alt in o.get('practical_alternatives',[])]
             flat_trials=[copy(t) for o in options for t in o.get('possible_end_trials',[])]
@@ -1515,6 +1516,8 @@ class ConstitutiveRuntime:
             raise ValueError('PUBLIC_NOTICE_CANNOT_BE_EXTERNALLY_REBOUND')
         if attempt.practical_selection.get('selected_public_destination_analytic_only') and (target is not None or object_ref is not None):
             raise ValueError('PUBLIC_DESTINATION_CANNOT_BE_EXTERNALLY_REBOUND')
+        if (attempt.practical_selection.get('operative_selection_witness') or {}).get('historical_form_exercise') and (target is not None or object_ref is not None):
+            raise ValueError('PROJECT_FREE_FORM_EXERCISE_CANNOT_BE_EXTERNALLY_REBOUND')
         if attempt.practical_selection.get('selected_historical_object_invitation') and (target is not None or object_ref is not None):
             raise ValueError('OBJECT_INVITATION_CANNOT_BE_EXTERNALLY_REBOUND')
         if requested_action is None and attempt.action=='MAKE_OBJECT' and world['sites'].get(world['positions'].get(actor_id),{}).get('ordinary_product_forms') is not None and object_ref is not None and object_ref!=attempt.object_ref:
@@ -1675,6 +1678,8 @@ class ConstitutiveRuntime:
             raise ValueError('PUBLIC_NOTICE_CANNOT_BE_EXTERNALLY_REBOUND')
         if principal.practical_selection.get('selected_public_destination_analytic_only') and (target is not None or object_ref is not None):
             raise ValueError('PUBLIC_DESTINATION_CANNOT_BE_EXTERNALLY_REBOUND')
+        if (principal.practical_selection.get('operative_selection_witness') or {}).get('historical_form_exercise') and (target is not None or object_ref is not None):
+            raise ValueError('PROJECT_FREE_FORM_EXERCISE_CANNOT_BE_EXTERNALLY_REBOUND')
         if principal.practical_selection.get('selected_historical_object_invitation') and (target is not None or object_ref is not None):
             raise ValueError('OBJECT_INVITATION_CANNOT_BE_EXTERNALLY_REBOUND')
         from .household_reproduction import OPERATIONS as HOUSEHOLD_OPERATIONS
@@ -2425,6 +2430,8 @@ class ConstitutiveRuntime:
                     if (joint_sources:=possible_coenactment_formations(actors[aid],experience,objective_ref)) else {}),
                 **({'historically_possible_aggregate_practice_formations':aggregate_sources}
                     if (aggregate_sources:=issue_world_backed_aggregate_practice_formations(world,actors[aid],experience,objective_ref)) else {}),
+                **({'historically_exercised_material_concern_sources':material_concern_sources}
+                    if (material_concern_sources:=possible_exercised_material_concern_sources(actors[aid],experience,objective_ref)) else {}),
                 **({'historically_exercised_formation_sources':formation_sources}
                     if (formation_sources:=world_qualified_exercised_formation_sources(world,actors[aid],experience,objective_ref)) else {}),
                 **({'historically_exercised_regulatory_method_sources':method_sources}

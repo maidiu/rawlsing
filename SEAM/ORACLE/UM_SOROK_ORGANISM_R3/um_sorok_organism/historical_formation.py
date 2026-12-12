@@ -161,6 +161,101 @@ def exercised_formation_source_rows(owner,form,location,before_clock,episode_ref
 
 
 
+def annotate_project_free_formation_exercises(actor,situated,options,location):
+    """Annotate only extant unaddressed options of actually recruited forms.
+
+    Election is a semantic course choice, not a reason explanation. Nothing
+    here admits a form, adds an operation, cancels a countercurrent, or
+    confers world access. Keep project and special material/Other owners.
+    """
+    aid=actor['id'];clock=situated['clock'];forms=actor.get('forms',{})
+    if situated.get('actor')!=aid:return
+    active={q['id']:q for q in situated.get('recruited',[]) if q.get('id') in forms}
+    for option in options:
+        op=option['action']
+        if op=='WAIT':continue
+        for alt in option.get('practical_alternatives',[]):
+            if (alt.get('actor')!=aid or alt.get('as_of_clock')!=clock or alt.get('operation')!=op
+                    or alt.get('project_id') is not None or alt.get('binding_status')!='UNATTRIBUTED_OPERATION'
+                    or alt.get('grounds_status')!='EXPLORATORY_OR_UNRESOLVED_PROJECT_END'
+                    or alt.get('world_request')!={'operation':op,'addressed_party_ref':None,'material_object_ref':None}
+                    or alt.get('option_id')!=stable_id('practical_option',{'actor':aid,'clock':clock,'action':op,'project_ref':None})):continue
+            rows=[]
+            for fid in sorted(set(option.get('basis',[]))&active.keys()):
+                form=forms[fid];basis=form.get('historical_formation') or {}
+                if (not basis or form.get('actor',aid)!=aid or form.get('lifecycle','ACTIVE')!='ACTIVE'
+                        or op not in form.get('enables',[]) or op not in basis.get('qualified_operations',[])
+                        or active[fid].get('historical_formation')!=basis):continue
+                b={'actor':aid,'as_of_clock':clock,'location':location,'operation':op,'option_ref':alt['option_id'],
+                    'source_form_ref':fid,'source_form_origin':copy(form.get('origin',[])),
+                    'formation_digest':digest(basis),'not_a_causal_self_explanation':True}
+                rows.append({'id':stable_id('project_free_formation_exercise',b),**b})
+            if rows:alt['historical_form_exercise_choices']=rows[:16]
+
+
+def project_free_formation_source_rows(owner,form,location,before_clock,episode_refs=None):
+    """Recover actual earlier elected nonproject use of a native formation.
+
+    Omitted election, externally requested acts, blocked or partial world
+    effects, mere recruitment, and actor attempts on another option are
+    distinct and cannot mint this receipt. Historical use does not imply
+    the source remains recruited today.
+    """
+    aid=_get(owner,'id',_get(owner,'actor'));formation=form.get('historical_formation')
+    if not formation or form.get('actor',aid)!=aid or type(before_clock) is not int:return []
+    fid=form['id'];paths=_get(owner,'evidence_paths',[]);parts=_get(owner,'participation_history',[])
+    view={'id':aid,'evidence_paths':paths,'participation_history':parts}
+    rows=[]
+    for ep in _get(owner,'lived_genesis_episodes',[]):
+        op=ep.get('actor_felt_attempt');ev=ep.get('event_ref');ex=ep.get('experience_ref');clock=ep.get('clock')
+        if (ep.get('actor')!=aid or ep.get('location')!=location or type(clock) is not int
+                or clock>=before_clock or ev==formation.get('event') or op not in formation.get('qualified_operations',[])
+                or ep.get('selection_source')!='ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE'
+                or ep.get('selected_project_refs')!=[] or ep.get('selected_possible_end_trial_ref')
+                or ep.get('selected_addressed_party_ref') is not None
+                or ep.get('id')!=stable_id('personally_lived_genesis_episode',{'actor':aid,'event':ev,'experience':ex})
+                or (episode_refs is not None and ep.get('id') not in episode_refs)):continue
+        path=_unique([q for q in paths if q.get('event')==ev and q.get('experience_ref')==ex])
+        if not path or path.get('selected_project_refs')!=[] or path.get('own_action')!=op:continue
+        w=path.get('pre_world_operative_policy_witness_analytic_only') or {}
+        use=w.get('historical_form_exercise')
+        opt=stable_id('practical_option',{'actor':aid,'clock':clock-1,'action':op,'project_ref':None})
+        if (not isinstance(use,dict) or w.get('policy_path')!='SEMANTIC_EXPLICIT_PROJECT_FREE_FORM_EXERCISE_NOT_CAUSAL_PROOF'
+                or w.get('actor')!=aid or w.get('as_of_clock')!=clock-1 or w.get('chosen_operation')!=op
+                or w.get('selected_project_refs')!=[] or w.get('recruited_ground_refs_at_choice')!=[fid]
+                or w.get('affected_option_refs')!=[opt]
+                or any(w.get(k) is not True for k in ('other_coexisting_currents_not_overwritten',
+                    'not_actor_self_knowledge','not_objective_world_cause'))
+                or ep.get('selected_practical_option_ref')!=opt or path.get('practical_option_ref')!=opt
+                or path.get('provisional_end_trial_ref_analytic_only') is not None):continue
+        expected={'actor':aid,'as_of_clock':clock-1,'location':location,'operation':op,'option_ref':opt,
+            'source_form_ref':fid,'source_form_origin':copy(form.get('origin',[])),
+            'formation_digest':digest(formation),'not_a_causal_self_explanation':True}
+        if use!={'id':stable_id('project_free_formation_exercise',expected),**expected}:continue
+        part=_unique([q for q in parts if q.get('actor')==aid and q.get('event_ref')==ev
+            and q.get('experience_ref')==ex and q.get('own_attempted_operation')==op and q.get('own_status')=='PERFORMED'])
+        if not part or not performed_episode(view,ep):continue
+        signs=sorted({s['cue_ref'] for s in ep.get('personally_perceived_sign_sources',[])
+            if s.get('kind')=='performed_'+op.lower() and s.get('source_actor')==aid
+            and isinstance(s.get('cue_ref'),str) and s['cue_ref'] in part.get('received_cue_refs',[])
+            and s['cue_ref'] in path.get('received_cue_refs',[]) and s['cue_ref'] in ep.get('received_sign_refs',[])})
+        if not signs:continue
+        b={'actor':aid,'source_form_ref':fid,'project_ref':None,'operation':op,'location':location,
+            'as_of_clock':before_clock,'episode_ref':ep['id'],'event_ref':ev,'experience_ref':ex,
+            'received_sign_refs':signs,'witness_digest':digest(use),'episode_digest':digest(ep),
+            'operational_receipt_digest':digest(part),'lived_receipt_digest':digest(path),
+            'use_kind':'EXPLICIT_PROJECT_FREE_FORM_EXERCISE','not_a_conscious_reason_or_new_means_grant':True,'grade':GRADE}
+        rows.append((clock,{'id':stable_id('exercised_formation_source',b),**b}))
+    return [q for _,q in sorted(rows,key=lambda x:(x[0],x[1]['id']),reverse=True)]
+
+
+def _formation_use_rows(owner,form,location,clock,episode_refs=None,*,receiving_operation=None):
+    project=exercised_formation_source_rows(owner,form,location,clock,episode_refs)
+    if receiving_operation is None:return project
+    return project+[q for q in project_free_formation_source_rows(owner,form,location,clock,episode_refs)
+                    if q['operation']!=receiving_operation]
+
+
 def qualified_exercised_occurrence(world,owner,use):
     """Optional common objective-occurrence witness for an existing own use.
 
@@ -172,8 +267,8 @@ def qualified_exercised_occurrence(world,owner,use):
     if not isinstance(use,dict):return None
     form=_get(owner,'forms',{}).get(use.get('source_form_ref'))
     if not form or not historical_form_standing(owner,form):return None
-    if use not in exercised_formation_source_rows(owner,form,use.get('location'),
-            use.get('as_of_clock'),[use.get('episode_ref')]):return None
+    reader=project_free_formation_source_rows if use.get('use_kind')=='EXPLICIT_PROJECT_FREE_FORM_EXERCISE' else exercised_formation_source_rows
+    if use not in reader(owner,form,use.get('location'),use.get('as_of_clock'),[use.get('episode_ref')]):return None
     aid=_get(owner,'id',_get(owner,'actor'));op=use['operation']
     ep=_unique([e for e in _get(owner,'lived_genesis_episodes',[]) if e.get('id')==use['episode_ref']])
     if not ep or not isinstance(op,str):return None
@@ -196,8 +291,8 @@ def _receiving_exercise(owner,event_ref,experience_ref):
     return _affect_receiving_episode(owner,event_ref,experience_ref)
 
 
-def _formation_ingredients(owner,form,location,clock,episode_refs=None,*,cross=False):
-    local=exercised_formation_source_rows(owner,form,location,clock,episode_refs)
+def _formation_ingredients(owner,form,location,clock,episode_refs=None,*,cross=False,receiving_operation=None):
+    local=_formation_use_rows(owner,form,location,clock,episode_refs,receiving_operation=receiving_operation)
     if not cross:return local
     # Discover other actual settings from this actor's own history, not a
     # world map, other actor's history, or the candidate's proposed scope.
@@ -205,7 +300,7 @@ def _formation_ingredients(owner,form,location,clock,episode_refs=None,*,cross=F
         if isinstance(e.get('location'),str) and e['location']!=location
         and (episode_refs is None or e.get('id') in episode_refs)})
     return local+[r for loc in locations for r in
-        exercised_formation_source_rows(owner,form,loc,clock,episode_refs)]
+        _formation_use_rows(owner,form,loc,clock,episode_refs,receiving_operation=receiving_operation)]
 
 
 def _receiving_basis(owner,formation):
@@ -252,21 +347,126 @@ def _receiving_basis(owner,formation):
     return result
 
 
+def _material_concern_uses(owner,event_ref,experience_ref,*,expected=None):
+    """Prior elected project-free concern -> distinct later own activity.
+
+    Reuse the actual material-investment owner and its performed receipt.
+    The earlier particular can inform new meanings without present access,
+    object equivalence, prior skill transfer, or a project. Current own
+    performance is necessary; the semantic interpretation remains optional.
+    This is a read, not a new psychological store or a causal self-report.
+    """
+    from .material_investments import (_material_variation_course,_performed_material_course,
+        material_investment_standing)
+    from .ordinary_occasions import MATERIAL_PLAY_ACTIVITIES
+    aid=_get(owner,'id',_get(owner,'actor'))
+    receiving=_receiving_exercise(owner,event_ref,experience_ref)
+    if (not receiving or receiving.get('selected_project_refs')!=[]
+            or type(receiving.get('clock')) is not int
+            or type(receiving.get('location')) is not str
+            or receiving.get('selected_addressed_party_ref') is not None):return []
+    op=receiving.get('actor_felt_attempt')
+    path=_unique([q for q in _get(owner,'evidence_paths',[]) if q.get('event')==event_ref and q.get('experience_ref')==experience_ref])
+    part=_unique([q for q in _get(owner,'participation_history',[]) if q.get('actor')==aid
+        and q.get('event_ref')==event_ref and q.get('experience_ref')==experience_ref
+        and q.get('own_attempted_operation')==op and q.get('own_status')=='PERFORMED'])
+    if not path or not part or path.get('selected_project_refs')!=[]:return []
+    signs=sorted({q['cue_ref'] for q in receiving.get('personally_perceived_sign_sources',[])
+        if q.get('kind')=='performed_'+str(op).lower() and q.get('source_actor')==aid
+        and isinstance(q.get('cue_ref'),str) and q['cue_ref'] in path.get('received_cue_refs',[])
+        and q['cue_ref'] in part.get('received_cue_refs',[]) and q['cue_ref'] in receiving.get('received_sign_refs',[])})
+    if not signs:return []
+    records=_get(owner,'material_investments',[]);episodes=_get(owner,'lived_genesis_episodes',[])
+    out=[]
+    for earlier_path in _get(owner,'evidence_paths',[]):
+        sel=earlier_path.get('selected_material_play_exercise_analytic_only')
+        if not isinstance(sel,dict) or (expected is not None and sel!=expected.get('selected_exercise')):continue
+        source=sel.get('material_object_ref');earlier_op=sel.get('operation')
+        if (sel.get('actor')!=aid or type(source) is not str or type(earlier_op) is not str
+                or earlier_op not in MATERIAL_PLAY_ACTIVITIES or earlier_op==op
+                or type(sel.get('as_of_clock')) is not int or sel['as_of_clock']>=receiving['clock']-1
+                or sel.get('not_a_causal_self_explanation') is not True
+                or sel.get('id')!=stable_id('selected_material_play_exercise',{k:v for k,v in sel.items() if k!='id'})):continue
+        parent=_unique([q for q in records if q.get('id')==sel.get('investment_ref')])
+        if (not parent or parent.get('actor')!=aid or parent.get('material_object_ref')!=source
+                or parent.get('orientation')!=sel.get('orientation') or digest(parent)!=sel.get('investment_digest')
+                or not any(k in parent for k in ('material_play_investment_basis','material_play_reconstitution_basis'))
+                or not material_investment_standing(owner,parent)):continue
+        for q in _material_variation_course(owner,source,limit=None):
+            if (q['event_ref']!=earlier_path.get('event') or q['experience_ref']!=earlier_path.get('experience_ref')
+                    or q['event_ref'] in (parent.get('origin_event'),event_ref)):continue
+            prior=_performed_material_course(owner,q,earlier_op)
+            if (not prior or prior['option_ref']!=sel.get('option_ref')
+                    or prior['clock']!=sel['as_of_clock']+1 or prior['clock']>=receiving['clock']
+                    or prior['world_request']!=sel.get('world_request') or prior['occasion_terms']!=sel.get('occasion_terms')):continue
+            ep=_unique([x for x in episodes if x.get('id')==prior['episode_ref']])
+            if not ep or ep.get('location')!=sel.get('location'):continue
+            origin=_unique([x for x in _get(owner,'object_encounters',[]) if x.get('id')==parent.get('source_personal_encounter_refs',[None])[-1]])
+            encounters=[x.get('id') for x in _get(owner,'object_encounters',[])]
+            if (not origin or len(encounters)!=len(set(encounters))
+                    or encounters.index(origin['id'])>=encounters.index(q['encounter_ref'])):continue
+            b={'actor':aid,'source_investment_ref':parent['id'],'source_investment_digest':digest(parent),
+                'source_material_object_ref':source,'orientation':parent['orientation'],
+                'selected_exercise':copy(sel),'source_exercise':prior,
+                'prior_episode_ref':prior['episode_ref'],'source_operation':earlier_op,
+                'source_location':sel['location'],'receiving_operation':op,'receiving_location':receiving['location'],
+                'receiving_event':event_ref,'receiving_experience_ref':experience_ref,
+                'receiving_episode_ref':receiving['id'],'receiving_episode_digest':digest(receiving),
+                'receiving_path_digest':digest(path),'receiving_participation_digest':digest(part),
+                'current_sign_refs':signs,'as_of_clock':receiving['clock'],
+                'not_transferred_skill_or_inferred_motive':True,'grade':GRADE}
+            row={'id':stable_id('exercised_material_concern',b),**b}
+            if expected is None or row==expected:out.append(row)
+    return sorted(out,key=lambda q:(q['source_exercise']['clock'],q['id']),reverse=True)
+
+
+def possible_exercised_material_concern_sources(actor,experience,event_ref):
+    sel=experience.get('own_practical_selection') or {}
+    if (experience.get('actor')!=actor['id'] or experience.get('status')!='PERFORMED'
+            or experience.get('participated') is not True or sel.get('status')!='ACTOR_POLICY_PRACTICAL_ATTEMPT'
+            or sel.get('selected_project_refs')!=[] or sel.get('possible_end_trial')):return []
+    rows=_material_concern_uses(actor,event_ref,experience['ref']);out=[];seen=set()
+    for q in rows:
+        if q['source_investment_ref'] in seen:continue
+        seen.add(q['source_investment_ref'])
+        out.append({k:copy(q[k]) for k in ('id','source_investment_ref','source_material_object_ref','orientation',
+            'prior_episode_ref','source_operation','source_location','receiving_operation','receiving_location',
+            'current_sign_refs','not_transferred_skill_or_inferred_motive','grade')})
+        if len(out)==8:break
+    return out
+
+
+def exercised_material_concern_standing(owner,formation):
+    claim=formation.get('exercised_material_concern_ref');use=formation.get('exercised_material_concern_use')
+    if claim is None and use is None:return True
+    if (type(claim) is not str or type(use) is not dict or claim!=use.get('id')
+            or use.get('prior_episode_ref') not in {q.get('ref') for q in formation.get('prior_episodes',[])}
+            or formation.get('qualified_operations')!=[use.get('receiving_operation')]
+            or not {q.get('ref') for q in formation.get('received_signs',[])}&set(use.get('current_sign_refs',[]))):return False
+    return len(_material_concern_uses(owner,formation.get('event'),formation.get('experience_ref'),expected=use))==1
+
+
 def possible_exercised_formation_sources(actor,experience,event_ref):
     if (experience.get('actor')!=actor['id'] or experience.get('status')!='PERFORMED'
             or not experience.get('participated') or not experience.get('own_practical_selection')):return []
     result=[];cross_result=[]
     receiving=_receiving_exercise(actor,event_ref,experience['ref'])
+    source_stands=historical_form_standing_reader(actor)
     for f in actor.get('forms',{}).values():
-        if not (f.get('historical_formation') or {}).get('new_undertaking_ref') and not (f.get('historical_formation') or {}).get('activity_refs'):continue
-        if not historical_form_standing(actor,f):continue
-        rows=_formation_ingredients(actor,f,experience['location'],experience['clock'],cross=receiving is not None)
+        if not f.get('historical_formation') or not source_stands(f):continue
+        rows=_formation_ingredients(actor,f,experience['location'],experience['clock'],cross=receiving is not None,
+            receiving_operation=receiving.get('actor_felt_attempt') if receiving else None)
+        # Preserve the previous project offer eligibility. The new route
+        # does not expose previously unoffered legacy project ancestry.
+        legacy_project=bool(f['historical_formation'].get('new_undertaking_ref') or
+                            f['historical_formation'].get('activity_refs'))
         seen_locations=set()
         for q in rows:
-            loc=q['location']
-            if loc in seen_locations:continue
-            seen_locations.add(loc)
-            offer={'source_form_ref':f['id'],'prior_episode_ref':q['episode_ref'],
+            if not legacy_project and q.get('use_kind')!='EXPLICIT_PROJECT_FREE_FORM_EXERCISE':continue
+            loc=q['location'];key=(loc,q.get('use_kind'))
+            if key in seen_locations:continue
+            seen_locations.add(key)
+            offer={**({'actual_use_kind':q['use_kind']} if 'use_kind' in q else {}),'source_form_ref':f['id'],'prior_episode_ref':q['episode_ref'],
                 'exercised_operation':q['operation'],'meaning_hypothesis':f['content'],
                 'optional_historical_ingredient_not_current_permission_or_self_account':True}
             if loc==experience['location']:result.append(offer)
@@ -405,9 +605,17 @@ def exercised_formation_uses_standing(owner,formation):
             # An exercised source must not survive loss of its receiving
             # episode, including removal of the optional cross-setting tag.
             return False
+    free=[u for u in uses if u.get('use_kind')=='EXPLICIT_PROJECT_FREE_FORM_EXERCISE']
+    if free or 'project_free_formation_receiving_receipt' in formation:
+        fresh=_receiving_basis(owner,formation)
+        if (not free or not fresh or fresh!=formation.get('project_free_formation_receiving_receipt')
+                or any(u['as_of_clock']!=fresh['clock'] or u['operation']==fresh['operation'] for u in free)
+                or not set(formation.get('qualified_operations',[]))<={fresh['operation']}
+                or not set(formation.get('activity_refs',[]))<=set(fresh['selected_project_refs'])):return False
     for u in uses:
         f=forms.get(u['source_form_ref'])
-        if (not f or u.get('episode_ref') not in prior or u not in exercised_formation_source_rows(
+        reader=project_free_formation_source_rows if u.get('use_kind')=='EXPLICIT_PROJECT_FREE_FORM_EXERCISE' else exercised_formation_source_rows
+        if (not f or u.get('episode_ref') not in prior or u not in reader(
                 owner,f,u.get('location'),u.get('as_of_clock'),[u.get('episode_ref')])):return False
     return True
 
@@ -1354,7 +1562,64 @@ def coenactment_formation_standing(owner,formation):
     return basis in coenactment_formation_sources(owner,formation.get('event'),formation.get('experience_ref'),prior_ref=basis.get('prior_episode_ref'))
 
 
+def _explicit_form_ancestry_standing(owner, form, local, verified, excluded=frozenset()):
+    """Iterative exact explicit ancestry; memo only completed nodes.
+
+    Caller owns a stable snapshot. No global cache or memo in actor state.
+    The source map's keys must identify their actual native form records.
+    Specialized readers remain independently responsible for their receipts.
+    """
+    forms=_get(owner,'forms',{})
+    active=set(excluded)
+    stack=[(form,False)]
+    while stack:
+        node,exiting=stack.pop()
+        if not isinstance(node,dict):return False
+        fid=node.get('id')
+        if fid is not None and not isinstance(fid,str):return False
+        if exiting:
+            if fid is not None:
+                active.remove(fid)
+                verified.add(fid)
+            continue
+        if fid is not None and fid in active:return False
+        if fid is not None and fid in verified:continue
+        if not local(owner,node):return False
+        formation=node.get('historical_formation') or {}
+        refs=formation.get('source_form_refs',[])
+        if (not isinstance(refs,list) or any(not isinstance(r,str) or r not in forms for r in refs)
+                or len(refs)!=len(set(refs))
+                or any(not isinstance(forms[r],dict) or forms[r].get('id')!=r for r in refs)):return False
+        if fid is not None:active.add(fid)
+        stack.append((node,True))
+        stack.extend((forms[r],False) for r in reversed(refs))
+    return True
+
+
+def historical_form_standing_reader(owner):
+    """One immutable composition/offer read; do not retain across mutations."""
+    forms=_get(owner,'forms',{})
+    verified=set()
+    def read(form):
+        fid=form.get('id') if isinstance(form,dict) else None
+        # An independent copied/counterfactual root must never borrow a
+        # canonical snapshot's earlier verdict merely by matching an ID.
+        cache=verified if isinstance(fid,str) and forms.get(fid) is form else set()
+        return _explicit_form_ancestry_standing(owner,form,_local_historical_form_standing,cache)
+    return read
+
+
 def historical_form_standing(owner, form, seen=frozenset()):
+    """Exact historical source standing, not present recruitment.
+
+    Explicit source_form_refs ancestry is traversed without Python call
+    depth growth or repeated evaluation of completed shared ancestors.
+    Specialized owner readers retain their exact validation and scope.
+    """
+    return _explicit_form_ancestry_standing(owner,form,_local_historical_form_standing,set(),seen)
+
+
+def _local_historical_form_standing(owner, form):
     """Common reader of existing historical owners, not a recruitment test.
 
     A form's source can stand when it is not currently recruited or its
@@ -1366,9 +1631,7 @@ def historical_form_standing(owner, form, seen=frozenset()):
     from .bounded_adult_history import adult_basis_available
     from .historical_routine_reorganization import method_standing, method_formation_sources_standing
     aid=owner.get('id') if isinstance(owner,dict) else owner.actor
-    forms=owner.get('forms',{}) if isinstance(owner,dict) else owner.forms
-    fid=form.get('id')
-    if form.get('actor',aid)!=aid or (fid is not None and fid in seen):return False
+    if form.get('actor',aid)!=aid:return False
     from .expectation_afterlife import lived_affect_standing
     if not lived_affect_standing(owner,form):return False
     if not adult_basis_available(owner,form.get('adult_historical_basis')):return False
@@ -1376,6 +1639,7 @@ def historical_form_standing(owner, form, seen=frozenset()):
     formation=form.get('historical_formation') or {}
     if not reconstitutive_formation_standing(owner,form):return False
     if not explicit_current_formation_standing(owner,formation):return False
+    if not exercised_material_concern_standing(owner,formation):return False
     if not particular_repair_standing(owner,formation):return False
     if not aggregate_practice_formation_standing(owner,formation):return False
     if not coenactment_formation_standing(owner,formation):return False
@@ -1421,20 +1685,16 @@ def historical_form_standing(owner, form, seen=frozenset()):
                          'projects','forms','activity_links'):
                 view[name]=getattr(owner,name,[])
         if not symbolic_basis_standing(view,b):return False
-    refs=formation.get('source_form_refs',[])
-    if (not isinstance(refs,list) or any(not isinstance(r,str) or r not in forms for r in refs)
-            or len(refs)!=len(set(refs))):return False
-    # Explicit historical ancestry is not identical to the associative graph:
-    # contradictory associative cycles remain lawful; formation cannot cite
-    # itself or a fabricated cyclic predecessor. Ended/dormant is not severed.
-    return all(historical_form_standing(owner,forms[r],seen|{fid}) for r in refs)
+    # Explicit ancestry is separately traversed by the common graph reader.
+    # Contrary associative edges and dormant life remain lawful.
+    return True
 
 
 def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_aggregate_practice_sources=(),issued_exercised_coregulation_sources=(),issued_vocal_livelihood_sources=(),issued_vocal_reproduction_sources=(),issued_material_cultural_reconstitutions=(),issued_statement_method_uses=()):
     """Return exact derived basis and explicitly proposed native source links."""
     basis = candidate.get('formation_basis')
     required={'experience_ref','cue_refs','prior_episode_refs','source_form_refs'}
-    require(type(basis) is dict and required<=set(basis)<=required|{'exercised_form_source_refs','changed_encounter_basis_ref','exercised_affect_source_ref','exercised_coregulation_source_ref','exercised_cultural_inquiry_source_ref','vocal_livelihood_source_ref','vocal_livelihood_recruitment_mode','vocal_reproduction_source_ref','material_cultural_reconstitution_ref','retain_named_prior_episode_witnesses','retain_current_receipt_witness','private_comparison_ref','nondeclarative_representation_ref','aggregate_practice_basis_ref','aggregate_recruitment_mode','coenactment_formation_basis_ref'},
+    require(type(basis) is dict and required<=set(basis)<=required|{'exercised_form_source_refs','changed_encounter_basis_ref','exercised_affect_source_ref','exercised_coregulation_source_ref','exercised_cultural_inquiry_source_ref','vocal_livelihood_source_ref','vocal_livelihood_recruitment_mode','vocal_reproduction_source_ref','material_cultural_reconstitution_ref','retain_named_prior_episode_witnesses','retain_current_receipt_witness','private_comparison_ref','nondeclarative_representation_ref','aggregate_practice_basis_ref','aggregate_recruitment_mode','coenactment_formation_basis_ref','exercised_material_concern_ref'},
             'BASIS_REQUIRED')
     require(basis['experience_ref'] == experience.get('ref') and
             experience.get('actor') == actor['id'], 'FOREIGN_EXPERIENCE')
@@ -1514,8 +1774,10 @@ def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_agg
         require(historical_form_standing(actor,f),'SEVERED_HISTORICAL_FORM_SOURCE')
         form_use=None
         if fid in exercised_refs:
+            receiving_episode=_receiving_exercise(actor,event_ref,experience['ref'])
             uses=_formation_ingredients(actor,f,experience['location'],experience['clock'],prior_refs,
-                cross=_receiving_exercise(actor,event_ref,experience['ref']) is not None)
+                cross=receiving_episode is not None,
+                receiving_operation=receiving_episode.get('actor_felt_attempt') if receiving_episode else None)
             require(bool(uses),'UNEXERCISED_FORMATION_SOURCE')
             form_use=uses[0];formation_uses.append(form_use)
         method_use=None
@@ -1625,6 +1887,15 @@ def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_agg
         retain_prior=bool(prior)
     require((effects or directed) and effects <= operations, 'UNQUALIFIED_OPERATIVE_MEANS')
     cross_setting=any(u['location']!=experience['location'] for u in formation_uses)
+    project_free_use=any(u.get('use_kind')=='EXPLICIT_PROJECT_FREE_FORM_EXERCISE' for u in formation_uses)
+    if project_free_use:
+        require(symbolic is None and 'new_undertaking' not in candidate
+                and effects<={experience.get('own_action')}
+                and scope.get('locations')==[experience['location']]
+                and (scope.get('counterpart') is None or scope['counterpart'] in {c.get('source_actor') for c in selected})
+                and triggers<=set().union(*(terms(c) for c in selected))
+                and all({t.casefold() for t in tnd.get('cue_terms',[])}<=set().union(*(terms(c) for c in selected)) for tnd in form.get('tendencies',[])),
+                'PROJECT_FREE_FORMATION_RECEIVING_MEANS')
     if cross_setting:
         # The earlier exercise supplies significance, not the local means,
         # target, cues, access or activity. A distinct local exercise may
@@ -1648,6 +1919,9 @@ def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_agg
     if cross_setting:
         require(set(activity_refs)<=set(current[0].get('selected_project_refs',[])), 'CROSS_SETTING_UNEXERCISED_RECEIVING_ACTIVITY')
         operations=local_ops
+    if project_free_use:
+        require(set(activity_refs)<=set(current[0].get('selected_project_refs',[])),'PROJECT_FREE_FORMATION_RECEIVING_ACTIVITY')
+        operations={experience['own_action']}
     require(set(activity_refs) <= selected_projects & projects.keys(), 'UNEXERCISED_ACTIVITY')
     for pid in activity_refs:
         p = projects[pid]
@@ -1662,6 +1936,23 @@ def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_agg
                         and any(l['source_form_ref']==fid and l['relation'] in ('REVALUES','CONTRADICTS') for l in links)):
                     require(changed is None,'AMBIGUOUS_CHANGED_ENCOUNTER');changed=b
         require(changed is not None,'UNQUALIFIED_CHANGED_ENCOUNTER')
+    material_concern=None
+    if 'exercised_material_concern_ref' in basis:
+        require(set(basis)<=required|{'exercised_material_concern_ref','retain_named_prior_episode_witnesses','retain_current_receipt_witness'},
+                'MATERIAL_CONCERN_MIXED_SPECIAL_BASIS')
+        offered=_unique([q for q in possible_exercised_material_concern_sources(actor,experience,event_ref)
+            if q['id']==basis['exercised_material_concern_ref'] and q['prior_episode_ref'] in prior_refs
+            and set(q['current_sign_refs'])&set(cue_refs)])
+        require(offered is not None,'UNQUALIFIED_EXERCISED_MATERIAL_CONCERN')
+        material_concern=_unique([q for q in _material_concern_uses(actor,event_ref,experience['ref'])
+            if q['id']==offered['id']])
+        require(material_concern is not None,'UNQUALIFIED_EXERCISED_MATERIAL_CONCERN')
+        require(effects=={material_concern['receiving_operation']} and scope=={'locations':[experience['location']]}
+                and triggers<=set().union(*(terms(c) for c in selected))
+                and all({t.casefold() for t in tnd.get('cue_terms',[])}<=set().union(*(terms(c) for c in selected))
+                        for tnd in form.get('tendencies',[]))
+                and private is None and symbolic is None and not source_refs and not links and not activity_refs
+                and not candidate.get('new_undertaking'),'MATERIAL_CONCERN_RECEIVING_MEANS')
     affect_use=None
     if 'exercised_affect_source_ref' in basis:
         from .expectation_afterlife import possible_exercised_affect_sources
@@ -1758,6 +2049,7 @@ def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_agg
         **({'regulatory_method_uses':copy(method_uses)} if method_uses else {}),
         **({'exercised_form_source_refs':copy(exercised_refs),'exercised_formation_uses':copy(formation_uses)} if exercised_refs else {}),
         **({'changed_encounter_basis_ref':changed['id'],'changed_encounter_basis':copy(changed)} if changed is not None else {}),
+        **({'exercised_material_concern_ref':material_concern['id'],'exercised_material_concern_use':copy(material_concern)} if material_concern else {}),
         **({'exercised_affect_source_ref':affect_use['id'],'exercised_affect_use':copy(affect_use)} if affect_use else {}),
         **({'exercised_coregulation_source_ref':coregulation_use['id'],'exercised_coregulation_use':copy(coregulation_use)} if coregulation_use else {}),
         **({'exercised_cultural_inquiry_source_ref':cultural_use['id'],'exercised_cultural_inquiry_use':copy(cultural_use)} if cultural_use else {}),
@@ -1767,6 +2059,10 @@ def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_agg
         'qualified_operations':sorted(effects),
         **({'symbolic_means_basis':copy(symbolic)} if symbolic is not None else {}),
         'grade':GRADE,'meaning_is_fallible_analytic_hypothesis':True}
+    if project_free_use:
+        receiving=_receiving_basis(actor,receipt)
+        require(receiving is not None,'PROJECT_FREE_FORMATION_RECEIVING_EPISODE')
+        receipt['project_free_formation_receiving_receipt']=receiving
     if cross_setting:
         receiving=_receiving_basis(actor,receipt)
         require(receiving is not None,'CROSS_SETTING_RECEIVING_EPISODE')

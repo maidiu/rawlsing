@@ -477,9 +477,10 @@ def compose(constitution,access,limit=50):
     from .historical_vocal_livelihood import inhabited_vocal_livelihood_context
     seed_projects=eligible_activities(constitution,(),access)
     project_tags=set(v.lower() for p in seed_projects for v in p.get('cue_terms',[]))
+    from .historical_formation import historical_form_standing_reader
+    historical_source_stands=historical_form_standing_reader(constitution)
     def source_available(f):
-        from .historical_formation import historical_form_standing
-        if not historical_form_standing(constitution,f):return False
+        if not historical_source_stands(f):return False
         formation=f.get('historical_formation') or {}
         affect_basis=(f.get('lived_affect') or {}).get('basis',{})
         material_affect=affect_basis.get('material_investment_object') or affect_basis.get('material_affect_scope')

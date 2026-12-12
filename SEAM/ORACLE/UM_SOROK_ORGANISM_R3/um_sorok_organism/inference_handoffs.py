@@ -463,7 +463,10 @@ def exercised_power_instructions(task,packet,*,indexed=False):
                   "native source_form_refs and exercised_form_source_refs name that same prior form. "
                   "Optional source_relation DERIVED_FROM (native source_links). For a cross-setting offer, "
                   "new enabled means and cues must be independently exercised and received in the current setting; "
-                  "current local scope only. Never transplant former counterpart, operations or permissions. ")
+                  "current local scope only. Never transplant former counterpart, operations or permissions. "
+                   "When actual_use_kind is EXPLICIT_PROJECT_FREE_FORM_EXERCISE, the receiving operation must differ; no new undertaking, current local independently exercised means only. ")
+    if any(kind=="EXERCISED_MATERIAL_CONCERN_FORMATION" for kind,_,_ in rows):
+        grammar+=("EXERCISED_MATERIAL_CONCERN_FORMATION uses prior_episode_ref (not episode_ref), offered id as exercised_material_concern_ref, and at least one actual current_sign_refs sign. Distinct receiving operation alone as enables, exact local scope, no new undertaking or transferred means. Optional PRACTICE as well as existing form kinds. ")
     return ("\nEXERCISED POWERS IN NEW ACTIVITY — "+listing+". "+carrier+grammar+
             "An earlier actually exercised affective, co-regulatory, cultural-inquiry or formed activity organization can contribute "
             "to a distinct new formation. Construct a particular meaning, not a restatement of the earlier power. "
@@ -675,6 +678,10 @@ def prompt(profile, task, packet, incumbent):
         incumbent+=("\nOptional TAKE_UP_POSSIBLE_END: copy one complete exact candidate from historically_possible_ordinary_course_takeups. A performed earlier provisional trial and a distinct later own selected performance qualify optional enduring project formation, not a retroactive original motive, automatic commitment, guaranteed skill or material right. Abstention remains lawful. Use full native candidate (candidate wrapper when indexed).")
     if task=="development" and packet.get("historically_possible_aggregate_practice_formations"):
         incumbent+=("\nAGGREGATE LIVED PRACTICE: optional full native ADD_FORM (candidate wrapper when indexed) using formation_basis.aggregate_practice_basis_ref from the actual current offer, its prior_episode_ref in prior_episode_refs and current_sign_ref in cue_refs. Use exact local scope and actually exercised receiving operation. Optional aggregate_recruitment_mode INHABITED_LOCAL_CONTEXT allows later local recruitment without repetition of the original sign; default SITUATED_SIGN is sign-bound. No automatic motive, recalled microepisode, skill, access or compulsory formation. Use the complete native candidate or AGGREGATE_PRACTICE_FORMATION with augment {form:{id,kind,content,access?,strength?},recruitment_mode?}; abstention lawful.")
+    if task=="actor_attempt" and any(type(a) is dict and a.get("historical_form_exercise_choices") for a in packet.get("practical_options",[])):
+        incumbent+=("\nPROJECT-FREE HISTORICAL FORM EXERCISE: full native exact practical_option_id and historical_form_exercise_ref from its issued nested choice; optional matching action only. Omission is lawful. Never infer performance or transparent motive.")
+    if task=="live_conditional_turn" or task=="developmental_checkpoint" and packet.get("mode")!="TERMINAL":
+        incumbent+=("\nCONDITIONAL PROJECT-FREE HISTORICAL FORM EXERCISE: optional action rule {action,pool:practical_options,option_match,historical_form_exercise_source_ref:<earlier actual form id>}. Resolve only a unique fresh current issued choice of the named recruited form on the exact project-free unaddressed object-free operation. Never predict the option or exercise id. No other selector, project or speech. Unavailable/ambiguous falls through.")
     incumbent+=ordinary_object_affordance_instructions(task,packet,indexed=development_scaffold)
     incumbent+=exercised_power_instructions(task,packet,indexed=development_scaffold)
     incumbent+=lived_relational_instructions(task,packet,indexed=development_scaffold)
@@ -1627,6 +1634,7 @@ def actor_attempt_index_instructions(packet):
         "mature_nondeclarative_companion_options>}. Choose at most one companion kind and no private_rehearsal_content, "
         "speech intent or other purpose. Only actual actor-local qualified sources; WAIT is the carrier, not conscious recollection."
         if nondecl else "")
+    exercise_rule=(" For an actual issued historical_form_exercise_choices row, use selection={roster:practical_options,index:<option>,exercise_index:<nested row index>}; no other selectors, speech, or project. This elects a particular native historical form for a project-free operation, not a cause report or performance. " if any(type(a) is dict and a.get("historical_form_exercise_choices") for a in packet.get("practical_options",[])) else "")
     return (
         "\nINDEXED ACTOR ATTEMPT: instead of transcribing the selected native ID, "
         "you may include selection={roster:<exact roster name>,index:<zero-based integer>} "
@@ -1641,7 +1649,7 @@ def actor_attempt_index_instructions(packet):
         "An index does not acquire a motive, imply another actor's participation, "
         "or perform an action. Action-only and original exact-ID responses remain "
         "valid. Explicitly choose any additional purpose or semantic content as "
-        "required by the existing instructions."+pair_rule+nondecl_rule
+        "required by the existing instructions."+pair_rule+nondecl_rule+exercise_rule
     )
 
 
@@ -1652,8 +1660,24 @@ def expand_actor_attempt_selection(packet, response):
     if response.get("task") != "actor_attempt":
         raise ValueError("ACTOR_INDEX_TASK")
     selection = response["selection"]
-    if "relational_coenactment_ref" in response or "material_exercise_investment_ref" in response:
+    if {"relational_coenactment_ref","material_exercise_investment_ref","historical_form_exercise_ref"}&set(response):
         raise ValueError("ACTOR_INDEX_MIXED_NATIVE_SELECTION")
+    if type(selection) is dict and "exercise_index" in selection:
+        from modern_generation_port_r28 import current_historical_form_exercises
+        if (set(selection)!={"roster","index","exercise_index"} or selection["roster"]!="practical_options"
+                or type(selection["index"]) is not int or type(selection["exercise_index"]) is not int
+                or set(response)-{"task","selection","action"}):raise ValueError("ACTOR_FORM_EXERCISE_INDEX_SHAPE")
+        rows=packet.get("practical_options",[]);i=selection["index"];j=selection["exercise_index"]
+        if type(rows) is not list or not 0<=i<len(rows) or type(rows[i]) is not dict:raise ValueError("ACTOR_FORM_EXERCISE_INDEX_UNISSUED")
+        alt=rows[i];choices=alt.get("historical_form_exercise_choices",[])
+        if type(choices) is not list or not 0<=j<len(choices) or type(choices[j]) is not dict:raise ValueError("ACTOR_FORM_EXERCISE_INDEX_UNISSUED")
+        q=choices[j]
+        if (current_historical_form_exercises(packet,packet.get("actor",{}).get("id"),[alt],q.get("source_form_ref"))!=[(alt,q)]
+                or response.get("action",alt.get("operation"))!=alt.get("operation")):
+            raise ValueError("ACTOR_FORM_EXERCISE_INDEX_UNQUALIFIED")
+        lowered=copy(response);lowered.pop("selection")
+        lowered.update(practical_option_id=alt["option_id"],historical_form_exercise_ref=q["id"])
+        return lowered
     if type(selection) is dict and selection.get("roster")=="nondeclarative_representation_options":
         from modern_generation_port_r28 import select_nondeclarative_representation
         if set(response)-{"task","selection","action"} or response.get("action","WAIT")!="WAIT":
@@ -1766,7 +1790,7 @@ def live_principal_index_instructions(packet):
     if not rosters:return ""
     return ("\nCURRENT PRINCIPAL SELECTION ABI (optional). For an actual currently issued "
         "principal option, you may instead return {principal_selection:{selection:{roster,index,"
-        "companion_index?,mature_companion_index?},speech_intent?,private_rehearsal_content?},principal_policy:{formation?,expression?},"
+        "companion_index?,mature_companion_index?,exercise_index?},speech_intent?,private_rehearsal_content?},principal_policy:{formation?,expression?},"
         "other_policies?:[{actor,policy}]}. All indices refer to the complete decoded principal_packet, "
         "never a peer's roster or future checkpoint. principal_policy must not contain an alternative "
         "action or private-selection rule. Supply separately chosen peer policies only for issued peer_tips "
@@ -1854,6 +1878,8 @@ def expand_live_principal_selection(request,response):
                 rule["ordinary_course_trial"]=True
                 rule["option_match"]={k:v for k,v in m.items() if k in ("operation","possible_end_ref","ordinary_course_basis_ref","hypothesized_difference")}
             else:m.pop("hypothesized_difference",None)
+        if "exercise_index" in select:
+            rule["historical_form_exercise_source_ref"]=row["historical_form_exercise_choices"][select["exercise_index"]]["source_form_ref"]
         policy["actions"]=[rule]
     policy_check(policy)
     policies={principal:policy}

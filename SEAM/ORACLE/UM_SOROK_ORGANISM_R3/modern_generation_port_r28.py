@@ -956,6 +956,50 @@ def current_historical_destination_options(packet,actor,rows):
     return out
 
 
+def current_historical_form_exercises(packet,actor,rows,source_form_ref):
+    """Bind the exact fresh native choice, not an inferred receipt."""
+    from um_sorok_organism.types import stable_id, digest as native_digest
+    access=packet.get("accessible",{});situated=packet.get("situated",{});clock=access.get("world_clock")
+    location=access.get("location")
+    if (not text(actor,512) or not text(source_form_ref,512) or type(clock) is not int
+            or not text(location,512) or packet.get("requesting_actor") is not None
+            or packet.get("actor",{}).get("id")!=actor or access.get("actor")!=actor
+            or situated.get("actor")!=actor or situated.get("clock")!=clock):return []
+    forms=[f for f in situated.get("recruited",[]) if type(f) is dict and f.get("id")==source_form_ref]
+    if len(forms)!=1 or forms[0].get("actor",actor)!=actor:return []
+    form=forms[0];basis=form.get("historical_formation")
+    if not isinstance(basis,dict) or not basis:return []
+    flat=packet.get("practical_options",[]);options=packet.get("options",[])
+    if type(flat) is not list or type(options) is not list:return []
+    out=[]
+    for alt in rows:
+        if type(alt) is not dict:continue
+        op=alt.get("operation");ident=alt.get("option_id")
+        if (not text(op,80) or op=="WAIT" or not text(ident,512)
+                or op not in form.get("enables",[]) or op not in basis.get("qualified_operations",[])
+                or alt.get("actor")!=actor or alt.get("as_of_clock")!=clock
+                or alt.get("project_id") is not None or alt.get("binding_status")!="UNATTRIBUTED_OPERATION"
+                or alt.get("grounds_status")!="EXPLORATORY_OR_UNRESOLVED_PROJECT_END"
+                or alt.get("world_request")!={"operation":op,"addressed_party_ref":None,"material_object_ref":None}
+                or ident!=stable_id("practical_option",{"actor":actor,"clock":clock,"action":op,"project_ref":None})):continue
+        chosen=[o for o in options if type(o) is dict and o.get("action")==op]
+        if len(chosen)!=1 or source_form_ref not in chosen[0].get("basis",[]):continue
+        nested=[q for o in options if type(o) is dict for q in o.get("practical_alternatives",[]) if type(q) is dict]
+        if any([q for q in roster if type(q) is dict and q.get("option_id")==ident]!=[alt] for roster in (flat,nested)):continue
+        exercises=alt.get("historical_form_exercise_choices",[])
+        if type(exercises) is not list:continue
+        matches=[q for q in exercises if type(q) is dict and q.get("source_form_ref")==source_form_ref]
+        if len(matches)!=1:continue
+        expected={"actor":actor,"as_of_clock":clock,"location":location,"operation":op,
+                  "option_ref":ident,"source_form_ref":source_form_ref,
+                  "source_form_origin":form.get("origin",[]),"formation_digest":native_digest(basis),
+                  "not_a_causal_self_explanation":True}
+        expected={"id":stable_id("project_free_formation_exercise",expected),**expected}
+        if matches[0]!=expected or sum(type(q) is dict and q.get("id")==expected["id"] for q in exercises)!=1:continue
+        out.append((alt,matches[0]))
+    return out
+
+
 def policy_check(policy):
     require(exact_keys(policy,(),("actions","formation","expression","private_rehearsal","private_comparison","nondeclarative_representation")),"GEN_POLICY_SHAPE")
     if "nondeclarative_representation" in policy:
@@ -975,7 +1019,7 @@ def policy_check(policy):
     actions=policy.get("actions",[])
     require(isinstance(actions,list) and len(actions)<=MAX_POLICY_ITEMS,"GEN_ACTION_POLICY_SIZE")
     for rule in actions:
-        require(exact_keys(rule,("action",),("option_match","project_id","speech_intent","rank_by","pool","project_course_actions","current_match","exclude_affect","course_affect_matches","recruited_form_ref","received_care_offer","title_price_ceiling","ordinary_course_trial","received_course_match")) and
+        require(exact_keys(rule,("action",),("option_match","project_id","speech_intent","rank_by","pool","project_course_actions","current_match","exclude_affect","course_affect_matches","recruited_form_ref","received_care_offer","title_price_ceiling","ordinary_course_trial","received_course_match","historical_form_exercise_source_ref")) and
                 text(rule["action"],80),"GEN_ACTION_RULE")
         if "received_course_match" in rule:
             m=rule["received_course_match"]
@@ -1040,6 +1084,12 @@ def policy_check(policy):
                     and all(text(v,512) for v in m.values())
                     and not ({"project_id","speech_intent","rank_by","course_affect_matches","exclude_affect","recruited_form_ref"}&set(rule)),
                     "GEN_ORDINARY_COURSE_TRIAL_SELECTOR")
+        if "historical_form_exercise_source_ref" in rule:
+            require(text(rule["historical_form_exercise_source_ref"],512) and rule["action"]!="WAIT"
+                    and type(rule.get("option_match")) is dict and bool(rule["option_match"])
+                    and rule.get("pool","practical_options")=="practical_options"
+                    and set(rule)<={"action","pool","option_match","historical_form_exercise_source_ref"},
+                    "GEN_HISTORICAL_FORM_EXERCISE_SELECTOR")
         if "recruited_form_ref" in rule:
             require(text(rule["recruited_form_ref"],512) and "option_match" in rule
                     and rule.get("pool","practical_options")=="practical_options",
@@ -1220,6 +1270,7 @@ EXERCISED_POWER_SOURCE_FIELDS={
     "EXERCISED_COREGULATION_FORMATION":("historically_exercised_coregulation_sources","exercised_coregulation_source_ref"),
     "EXERCISED_CULTURAL_INQUIRY_FORMATION":("historically_exercised_cultural_inquiry_sources","exercised_cultural_inquiry_source_ref"),
     "EXERCISED_FORM_CONTINUATION":("historically_exercised_formation_sources","exercised_form_source_refs"),
+    "EXERCISED_MATERIAL_CONCERN_FORMATION":("historically_exercised_material_concern_sources","exercised_material_concern_ref"),
 }
 
 TYPED_FORMATION_OFFERS = {
@@ -1480,14 +1531,14 @@ def historical_concern_candidate(kind,q,v,packet):
 def exercised_power_meaning_check(kind,v):
     # Optional native ADD_FORM and distinct undertaking. The owner, not
     # this carrier, qualifies actual exercised means and enduring standing.
-    optional=("new_undertaking","source_relation") if kind=="EXERCISED_FORM_CONTINUATION" else ("new_undertaking",)
+    optional=("new_undertaking","source_relation") if kind=="EXERCISED_FORM_CONTINUATION" else (() if kind=="EXERCISED_MATERIAL_CONCERN_FORMATION" else ("new_undertaking",))
     require(exact_keys(v,("form","receiving_signs"),optional),"GEN_EXERCISED_POWER_AUGMENT")
     if "source_relation" in v:
         require(v["source_relation"]=="DERIVED_FROM","GEN_EXERCISED_FORM_RELATION")
     f=v["form"]
     require(exact_keys(f,("id","kind","content","cues","enables","scope"),
                        ("access","strength","tendencies")) and text(f["id"],120)
-            and f["kind"] in ("MEDIATOR","TENSION","RELATIONAL_INVESTMENT")
+            and f["kind"] in (("MEDIATOR","TENSION","RELATIONAL_INVESTMENT","PRACTICE") if kind in ("EXERCISED_FORM_CONTINUATION","EXERCISED_MATERIAL_CONCERN_FORMATION") else ("MEDIATOR","TENSION","RELATIONAL_INVESTMENT"))
             and text(f["content"],1024)
             and type(f["cues"]) is list and all(text(x,120) for x in f["cues"])
             and type(f["enables"]) is list and all(text(x,80) for x in f["enables"])
@@ -1533,6 +1584,16 @@ def exercised_power_candidate(kind,q,v,packet):
                     or q.get("receiving_location")!=e.get("location")
                     or q.get("requires_independently_exercised_receiving_means") is not True):
                 return None
+    elif kind=="EXERCISED_MATERIAL_CONCERN_FORMATION":
+        if (not text(q.get("id"),512) or not text(q.get("prior_episode_ref"),512)
+                or not text(q.get("source_investment_ref"),512) or not text(q.get("source_operation"),80)
+                or q.get("receiving_operation")!=e.get("own_action") or q.get("source_operation")==q.get("receiving_operation")
+                or q.get("receiving_location")!=e.get("location")
+                or (e.get("own_practical_selection") or {}).get("selected_project_refs")!=[]
+                or type(q.get("current_sign_refs")) is not list or not q["current_sign_refs"]
+                or not all(text(x,512) for x in q["current_sign_refs"])
+                or "new_undertaking" in v or v["form"]["enables"]!=[q["receiving_operation"]]
+                or v["form"]["scope"]!={"locations":[e.get("location")]}):return None
     elif (q.get("actor")!=a or q.get("as_of_clock")!=e["clock"]
             or q.get("location")!=e.get("location")
             or not text(q.get("id"),512) or not text(q.get("episode_ref"),512)
@@ -1549,6 +1610,11 @@ def exercised_power_candidate(kind,q,v,packet):
                ("coactor_present","material_object_present","public_notice_visible","visitor_vocal_partner")
                for c in e.get("perceived_cues",[]) if type(c) is dict):
         return None
+    if kind=="EXERCISED_MATERIAL_CONCERN_FORMATION" and not set(refs)&set(q["current_sign_refs"]):return None
+    if kind=="EXERCISED_FORM_CONTINUATION" and q.get("actual_use_kind")=="EXPLICIT_PROJECT_FREE_FORM_EXERCISE":
+        if ("new_undertaking" in v or q.get("exercised_operation")==e.get("own_action")
+                or not set(v["form"]["enables"])<={e.get("own_action")}
+                or v["form"]["scope"].get("locations")!=[e.get("location")]):return None
     field=EXERCISED_POWER_SOURCE_FIELDS[kind][1]
     basis={"experience_ref":e["ref"],"cue_refs":refs,"source_form_refs":[]}
     c={"kind":"ADD_FORM","form":detached(v["form"]),"formation_basis":basis,
@@ -1560,7 +1626,7 @@ def exercised_power_candidate(kind,q,v,packet):
         if "source_relation" in v:
             c["source_links"]=[{"source_form_ref":fid,"relation":v["source_relation"]}]
     else:
-        basis.update(prior_episode_refs=[q["episode_ref"]],**{field:q["id"]})
+        basis.update(prior_episode_refs=[q["prior_episode_ref"] if kind=="EXERCISED_MATERIAL_CONCERN_FORMATION" else q["episode_ref"]],**{field:q["id"]})
     return c
 
 _LIVED_RELATIONAL_CONSTRUCTS=frozenset(("LIVED_FORM_AFFECT","AFFECTIVE_MOTIF","AFFECTIVE_MOTIF_REVISION","RECONSTITUTIVE_RELATION_REVISION","PRIVATE_MOTIF_MEMORY"))
@@ -2434,6 +2500,14 @@ class ConditionalPolicy:
                             if clocks:ranked.append((max(clocks),o))
                         rows=([o for clock,o in ranked if clock==max(v for v,_ in ranked)]
                               if ranked else [])
+                    if "historical_form_exercise_source_ref" in rule:
+                        selected=current_historical_form_exercises(packet,actor,rows,rule["historical_form_exercise_source_ref"])
+                        if len(selected)!=1:
+                            self.routes["checkpoint_historical_form_exercise_unmet"]+=1
+                            continue
+                        alt,exercise=selected[0]
+                        self.routes["checkpoint_historical_form_exercise_selected"]+=1
+                        return {"task":task,"practical_option_id":alt["option_id"],"historical_form_exercise_ref":exercise["id"]}
                     if len(rows)!=1:
                         self.routes["option_not_unique_or_absent"]+=1
                         continue
