@@ -534,10 +534,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - cut: a193dff7bcac77cb448c9b026c1264810bb66415
-            profile: C_R23_A193_PINS
-          - cut: c6b74b8419c07931a49a69dbbe71a7547ec99daa
-            profile: C_R23_C6B7_PINS
+          - cut: 0972f8d4c8020d0f28ae6adf4d9cf6a5d47756d8
+            profile: C_R23_0972_PINS
     steps:
       - uses: actions/checkout@v4
         with:
@@ -545,7 +543,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: b65167ab35c18f80fa0aa2da9fbcd4e93fa728e5
+          ref: 67a3c6c0788cdd37cdd232057866f142c0cdc935
           path: ie-r23-instrumentation
           persist-credentials: false
       - uses: actions/setup-python@v5
@@ -558,11 +556,11 @@ jobs:
           OWNER_PROFILE: ${{ matrix.profile }}
         run: |
           test "$(git rev-parse HEAD)" = "$OWNER_CUT"
-          test "$(git -C "$GITHUB_WORKSPACE/ie-r23-instrumentation" rev-parse HEAD)" = "b65167ab35c18f80fa0aa2da9fbcd4e93fa728e5"
+          test "$(git -C "$GITHUB_WORKSPACE/ie-r23-instrumentation" rev-parse HEAD)" = "67a3c6c0788cdd37cdd232057866f142c0cdc935"
           cp "$GITHUB_WORKSPACE/ie-r23-instrumentation/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/inference_lab_surface_r23.py" .
           cp "$GITHUB_WORKSPACE/ie-r23-instrumentation/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_inference_lab_surface_r23.py" tests/
-          test "$(git hash-object inference_lab_surface_r23.py)" = "d6610fb6baa8c30e1e2c9d5bee30bef27fceead6"
-          test "$(git hash-object tests/test_inference_lab_surface_r23.py)" = "8c4273b61ba6564449f547622ed3f42d4bebde56"
+          test "$(git hash-object inference_lab_surface_r23.py)" = "02f67932359ab901e9ac78b35ef948f9abd4bb54"
+          test "$(git hash-object tests/test_inference_lab_surface_r23.py)" = "6f18205f197bbe192b69703cf0e165f20445fbff"
           python -c 'import os, inference_lab_surface_r23 as s; import sys; sys.exit(0 if s.source_pins()==getattr(s,os.environ["OWNER_PROFILE"]) else 1)'
           normal=0; optimized=0
           python -m unittest discover -s tests -p 'test_inference_lab_surface_r23.py' -v || normal=$?
