@@ -163,6 +163,10 @@ def cultural_object_alternatives(constitution,access,option):
             obj=record["object_ref"]
             if (obj in seen or obj not in present
                     or record.get("location")!=access.location):continue
+            # Preserve the current acquired status and the exact historical
+            # receipt before an object-bound expressive alternative stands.
+            if not _reference_ancestry(constitution,constitution.actor,
+                                       record["id"],constitution.clock):continue
             seen.add(obj)
             basis={"actor":constitution.actor,"clock":constitution.clock,
                    "reference":record["id"],

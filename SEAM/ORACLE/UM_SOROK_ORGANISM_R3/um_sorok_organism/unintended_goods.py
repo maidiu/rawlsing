@@ -16,7 +16,7 @@ Nadia's preverbal mind.
 No deterministic human learning law is claimed.
 """
 from .types import GRADE, copy, stable_id
-from .cultural_mediation import qualified_exercised_cultural_sources
+from .cultural_mediation import qualified_exercised_cultural_sources, _reference_ancestry
 
 
 def _source_received_signs(experience):
@@ -206,6 +206,8 @@ def possible_cross_object_significance(actor, experience, event_ref):
     demos=actor.get('cultural_demonstrations',[])
     for practice,source,exercised in qualified_exercised_cultural_sources(
             aid,clock,actor.get('cultural_reference_practices',[]),demos,encounters):
+        # Retain the native historical witness before offering refunction.
+        if not _reference_ancestry(actor,aid,practice['id'],clock):continue
         old=practice['object_ref']
         events=practice['source_event_refs']
         if old==obj or event_ref in events or (practice['id'],obj) in seen:
