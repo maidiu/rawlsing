@@ -1178,6 +1178,94 @@ def _live_roster_parent(packet, path):
     return parent, keys[-1]
 
 
+# The runtime's issued options can be a filtered/enriched ordered subset
+# of the wider situated roster. Share only same-action exact fields, not
+# arbitrary psychological subtrees, and retain every difference literally.
+_ISSUED_OPTION_PROJECTION_RULES = (
+    "\nEXACT ISSUED OPTION PROJECTION: same_call_issued_options is an ordered encoding of "
+    "actor_source_packet.options, not the wider situated.candidate_actions. "
+    "First restore any situated roster bank. For each encoded row, literal means the complete issued row; "
+    "otherwise copy situated.candidate_actions[source_index] with the stated action, "
+    "remove only the named omit fields and replace/add the literal replace fields. "
+    "The resulting ordered rows are options. Then resolve exact aliases and flat ordered projections. "
+    "The digest is an integrity binding, not psychological content. Never select from the wider roster "
+    "or treat its unissued alternatives as actually issued. No other actor, earlier call or external retrieval."
+)
+
+
+def _issued_option_rows(packet):
+    aid=packet.get("actor",{}).get("id")
+    situated=packet.get("situated",{})
+    wider=situated.get("candidate_actions") if type(situated) is dict else None
+    if (type(aid) is not str or not aid or type(wider) is not list
+            or any(type(r) is not dict or type(r.get("action")) is not str for r in wider)):
+        return None,None
+    if len({r["action"] for r in wider})!=len(wider):return None,None
+    return aid,wider
+
+
+def compile_issued_option_projection(packet):
+    aid,wider=_issued_option_rows(packet);options=packet.get("options")
+    if (aid is None or type(options) is not list or not options or _situated_reserved(packet)
+            or any(type(r) is not dict or type(r.get("action")) is not str for r in options)
+            or len({r["action"] for r in options})!=len(options)):
+        return packet,None,0
+    by_action={r["action"]:i for i,r in enumerate(wider)}
+    rows=[];count=0
+    for row in options:
+        literal={"literal":copy(row)}
+        index=by_action.get(row["action"])
+        if index is None:rows.append(literal);continue
+        source=wider[index]
+        delta={"source_index":index,"action":row["action"],
+               "omit":sorted(set(source)-set(row)),
+               "replace":{k:copy(v) for k,v in row.items() if k not in source or canonical(v)!=canonical(source[k])}}
+        if _situated_n(delta)>=_situated_n(literal):
+            rows.append(literal);continue
+        rows.append(delta);count+=1
+    if not count:return packet,None,0
+    descriptor={"actor":aid,"rows":rows,
+                "binding":digest({"actor":aid,"source":wider,"options":options})}
+    projected=copy(packet);del projected["options"]
+    if _situated_n(descriptor)+_situated_n("same_call_issued_options")+2>=_situated_n(options):
+        return packet,None,0
+    if canonical(expand_issued_option_projection(projected,descriptor))!=canonical(packet):
+        raise ValueError("ISSUED_OPTION_PROJECTION_NOT_REVERSIBLE")
+    return projected,descriptor,count
+
+
+def expand_issued_option_projection(packet,descriptor):
+    aid,wider=_issued_option_rows(packet)
+    if (aid is None or "options" in packet or type(descriptor) is not dict
+            or set(descriptor)!={"actor","rows","binding"} or descriptor["actor"]!=aid
+            or type(descriptor["rows"]) is not list or not descriptor["rows"]):
+        raise ValueError("ISSUED_OPTION_PROJECTION_SHAPE")
+    options=[];used=0
+    for row in descriptor["rows"]:
+        if type(row) is not dict:raise ValueError("ISSUED_OPTION_PROJECTION_ROW")
+        if set(row)=={"literal"}:
+            value=row["literal"]
+            if type(value) is not dict or type(value.get("action")) is not str:
+                raise ValueError("ISSUED_OPTION_PROJECTION_LITERAL")
+            options.append(copy(value));continue
+        if set(row)!={"source_index","action","omit","replace"}:
+            raise ValueError("ISSUED_OPTION_PROJECTION_DELTA")
+        i=row["source_index"];omit=row["omit"];replacement=row["replace"]
+        if (type(i) is not int or not 0<=i<len(wider)
+                or row["action"]!=wider[i]["action"] or type(omit) is not list
+                or any(type(k) is not str for k in omit) or len(set(omit))!=len(omit)
+                or type(replacement) is not dict or "action" in replacement or "action" in omit
+                or set(omit)&set(replacement) or not set(omit)<=set(wider[i])):
+            raise ValueError("ISSUED_OPTION_PROJECTION_SOURCE")
+        value=copy(wider[i])
+        for k in omit:del value[k]
+        value.update(copy(replacement));options.append(value);used+=1
+    if (not used or len({r["action"] for r in options})!=len(options)
+            or descriptor["binding"]!=digest({"actor":aid,"source":wider,"options":options})):
+        raise ValueError("ISSUED_OPTION_PROJECTION_BINDING")
+    return {**copy(packet),"options":options}
+
+
 def compile_live_situated_rosters(packet):
     """Exact field sharing within each present, independently scoped roster."""
     if _situated_reserved(packet):

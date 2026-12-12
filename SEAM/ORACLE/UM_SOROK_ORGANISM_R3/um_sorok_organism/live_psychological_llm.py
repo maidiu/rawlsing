@@ -273,24 +273,94 @@ def _expand_structured_fields(task,packet,descriptions):
 
 
 def expand_actor_wire_request(wire):
-    from .inference_handoffs import expand_live_situated_rosters,expand_development_current_rosters
+    from .inference_handoffs import expand_live_situated_rosters,expand_development_current_rosters,expand_issued_option_projection
     if type(wire) is not dict or set(wire)-{
-            "task","actor_source_packet","same_call_situated_rosters",
+            "task","actor_source_packet","same_call_situated_rosters","same_call_issued_options",
             "same_call_exact_aliases","reconstructed_fields","development_current_rosters"}:
         raise ValueError("LIVE_ACTOR_WIRE_FIELDS")
     result=copy(wire);task=result.get("task")
     if task not in ("actor_attempt","development"):
         raise ValueError("LIVE_ACTOR_WIRE_TASK")
     if task=="development":
-        if "same_call_situated_rosters" in result:raise ValueError("DEVELOPMENT_CURRENT_PHASE")
+        if "same_call_situated_rosters" in result or "same_call_issued_options" in result:raise ValueError("DEVELOPMENT_CURRENT_PHASE")
         packet=expand_development_current_rosters(result["actor_source_packet"],
                     result.pop("development_current_rosters",{}))
     else:
         if "development_current_rosters" in result:raise ValueError("DEVELOPMENT_CURRENT_PHASE")
         packet=expand_live_situated_rosters(result["actor_source_packet"],result.pop("same_call_situated_rosters",{}))
+        if "same_call_issued_options" in result:
+            packet=expand_issued_option_projection(packet,result.pop("same_call_issued_options"))
     packet=_expand_exact_aliases(task,packet,result.pop("same_call_exact_aliases",{}))
     result["actor_source_packet"]=_expand_structured_fields(task,packet,result.pop("reconstructed_fields",{}))
     return result
+
+
+def compile_actor_source_envelope(packet,*,diagnostic_max_source_bytes):
+    """Local source-ABI candidate using the existing exact wire grammar.
+
+    This is NOT a new dispatch route. The current raw source ceiling is
+    still evaluated against the original expanded native packet. No
+    provider accepts this envelope as an alternative authorized source.
+    """
+    from .types import digest
+    from .inference_handoffs import compile_issued_option_projection
+    if (type(diagnostic_max_source_bytes) is not int or not 1<=diagnostic_max_source_bytes<=512*1024
+            or type(packet) is not dict or type(packet.get("actor")) is not dict
+            or type(packet["actor"].get("id")) is not str or not packet["actor"]["id"]):
+        raise ValueError("ACTOR_SOURCE_ENVELOPE_INPUT")
+    if len(canonical(packet).encode("utf-8"))>diagnostic_max_source_bytes:
+        raise ValueError("ACTOR_SOURCE_ENVELOPE_SOURCE_LIMIT")
+    aid=packet["actor"]["id"];sha=digest(packet)
+    def envelope(body):
+        return {"abi":"ACTOR_SOURCE_EXACT_CANDIDATE_V1","actor":aid,
+                "expanded_source_sha256":sha,"source":body}
+    candidates=[{"task":"actor_attempt","actor_source_packet":copy(packet)}]
+    projected,aliases=_compile_exact_aliases("actor_attempt",packet)
+    _,fields=_compile_structured_fields("actor_attempt",packet)
+    for projection,alias_map in ((copy(packet),{}),(projected,aliases)):
+        body={"task":"actor_attempt","actor_source_packet":copy(projection)}
+        if alias_map:body["same_call_exact_aliases"]=alias_map
+        candidates.append(body)
+        if fields:
+            body=copy(body)
+            for field in fields:
+                path=tuple(field.split("."))
+                del _packet_field(body["actor_source_packet"],path[:-1])[path[-1]]
+            body["reconstructed_fields"]=copy(fields)
+            candidates.append(body)
+        projection,descriptor,count=compile_issued_option_projection(body["actor_source_packet"])
+        if count:
+            candidates.append({**copy(body),"actor_source_packet":projection,
+                               "same_call_issued_options":descriptor})
+    for candidate in candidates:
+        if canonical(expand_actor_wire_request(candidate))!=canonical({"task":"actor_attempt","actor_source_packet":packet}):
+            raise ValueError("ACTOR_SOURCE_ENVELOPE_NOT_REVERSIBLE")
+    result=min((envelope(c) for c in candidates),key=lambda c:len(canonical(c).encode("utf-8")))
+    if canonical(expand_actor_source_envelope(result,diagnostic_max_source_bytes=diagnostic_max_source_bytes))!=canonical(packet):
+        raise ValueError("ACTOR_SOURCE_ENVELOPE_NOT_REVERSIBLE")
+    return result
+
+
+def expand_actor_source_envelope(envelope,*,diagnostic_max_source_bytes):
+    """Local inverse; exact source binding, not permission or budget receipt."""
+    from .types import digest
+    if (type(diagnostic_max_source_bytes) is not int or not 1<=diagnostic_max_source_bytes<=512*1024
+            or type(envelope) is not dict or set(envelope)!={"abi","actor","expanded_source_sha256","source"}
+            or envelope["abi"]!="ACTOR_SOURCE_EXACT_CANDIDATE_V1"
+            or type(envelope["actor"]) is not str or not envelope["actor"]
+            or type(envelope["source"]) is not dict or envelope["source"].get("task")!="actor_attempt"):
+        raise ValueError("ACTOR_SOURCE_ENVELOPE_SHAPE")
+    # Reject unbounded local input independently of the operational provider.
+    # Expansion can copy exact existing rosters, but is bounded by the
+    # diagnostic source contract; no arbitrary dictionaries or recursion ABI.
+    if len(canonical(envelope).encode("utf-8"))>diagnostic_max_source_bytes+4096:
+        raise ValueError("ACTOR_SOURCE_ENVELOPE_CARRIER_LIMIT")
+    restored=expand_actor_wire_request(envelope["source"])["actor_source_packet"]
+    if len(canonical(restored).encode("utf-8"))>diagnostic_max_source_bytes:
+        raise ValueError("ACTOR_SOURCE_ENVELOPE_SOURCE_LIMIT")
+    if restored.get("actor",{}).get("id")!=envelope["actor"] or digest(restored)!=envelope["expanded_source_sha256"]:
+        raise ValueError("ACTOR_SOURCE_ENVELOPE_BINDING")
+    return restored
 
 
 def _semantic_packet_profile(task,packet):
@@ -1292,7 +1362,9 @@ class ExplicitJSONLLMProvider:
                         receipt["packet_variant"]="STRUCTURED_EXACT_EXPERIMENT"
                         receipt["structured_field_count"]=len(descriptions)
         if task=="actor_attempt" and self.inference_profile is not None and self.inference_profile.live_situated_reuse:
-            from .inference_handoffs import compile_live_situated_rosters, _LIVE_SITUATED_ROSTER_RULES
+            from .inference_handoffs import (compile_live_situated_rosters, _LIVE_SITUATED_ROSTER_RULES,
+                compile_issued_option_projection,_ISSUED_OPTION_PROJECTION_RULES)
+            base_body=copy(body);base_instructions=instructions
             projected,banks,count=compile_live_situated_rosters(body["actor_source_packet"])
             if count:
                 trial_body=copy(body)
@@ -1305,6 +1377,26 @@ class ExplicitJSONLLMProvider:
                     req=trial;body=trial_body;instructions+=_LIVE_SITUATED_ROSTER_RULES
                     if receipt is not None:
                         receipt["packet_variant"]="SITUATED_ROSTER_EXACT"
+                        receipt["situated_reference_count"]=count
+                        receipt["situated_bank_bytes"]=len(canonical(banks).encode("utf-8"))
+            projected,descriptor,option_count=compile_issued_option_projection(base_body["actor_source_packet"])
+            if option_count:
+                projected,banks,count=compile_live_situated_rosters(projected)
+                candidate=copy(base_body);candidate["actor_source_packet"]=projected
+                candidate["same_call_issued_options"]=descriptor
+                rules=base_instructions
+                if count:
+                    candidate["same_call_situated_rosters"]=banks
+                    rules+=_LIVE_SITUATED_ROSTER_RULES
+                rules+=_ISSUED_OPTION_PROJECTION_RULES
+                if canonical(expand_actor_wire_request(candidate))!=canonical({"task":task,"actor_source_packet":packet}):
+                    raise ValueError("ACTOR_ISSUED_OPTION_PROJECTION_NOT_REVERSIBLE")
+                trial=request(rules,candidate)
+                if len(canonical(trial).encode("utf-8"))<len(canonical(req).encode("utf-8")):
+                    req=trial;body=candidate;instructions=rules
+                    if receipt is not None:
+                        receipt["packet_variant"]="ISSUED_OPTION_PROJECTION_EXACT"
+                        receipt["issued_option_reference_count"]=option_count
                         receipt["situated_reference_count"]=count
                         receipt["situated_bank_bytes"]=len(canonical(banks).encode("utf-8"))
         # The legacy structured ABI has only aliases and reconstructed_fields.
@@ -1362,7 +1454,15 @@ class ExplicitJSONLLMProvider:
             raise ValueError("ACTOR_WIRE_DIAGNOSTIC_NOT_REVERSIBLE")
         from .wire_economy import wire_attribution
         from .types import digest
-        return {"grade":"LOCAL_EXACT_WIRE_INSPECTION_NOT_DISPATCH_AUTHORIZATION",
+        candidate={}
+        if task=="actor_attempt" and type(packet.get("actor")) is dict and type(packet["actor"].get("id")) is str and packet["actor"]["id"]:
+            envelope=compile_actor_source_envelope(packet,diagnostic_max_source_bytes=diagnostic_max_source_bytes)
+            n=len(canonical(envelope).encode("utf-8"))
+            candidate={"source_abi_candidate":{"grade":"LOCAL_SOURCE_ABI_CANDIDATE_NOT_ADMISSIBLE",
+                "canonical_envelope_bytes":n,"envelope_sha256":digest(envelope),
+                "expanded_source_bytes":size,"candidate_within_128000_bytes":n<=128000,
+                "operational_guard_applies_to_expanded_source":True}}
+        return {"grade":"LOCAL_EXACT_WIRE_INSPECTION_NOT_DISPATCH_AUTHORIZATION",**candidate,
                 "task":task,"source_packet_bytes":size,"source_packet_sha256":digest(packet),
                 "raw_operational_limit_bytes":128000,
                 "raw_operational_guard":"REFUSED" if size>128000 else "WITHIN_RAW_BOUND_ONLY",
