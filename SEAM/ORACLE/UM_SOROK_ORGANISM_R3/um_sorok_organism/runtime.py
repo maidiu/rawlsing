@@ -2448,10 +2448,14 @@ class ConstitutiveRuntime:
             procurement_inquiries=possible_procurement_formed_inquiry_formations(world,actors[aid],experience,objective_ref)
             from .practical_inquiry import possible_public_destination_arrival_formations
             arrival_formations=possible_public_destination_arrival_formations(world,actors[aid],experience,objective_ref)
-            contextual_meanings=[{'source_family':family,'formation_basis':copy(q['formation_basis'])}
-                for family,offers in (('HOUSEHOLD_PURCHASE_REORGANIZATION',household_reorganizations),
-                    ('PROCUREMENT_FORMED_INQUIRY',procurement_inquiries),('PUBLIC_DESTINATION_ARRIVAL',arrival_formations))
-                for q in offers]
+            from .material_provisioning import possible_stock_input_change_formations
+            stock_input_changes=possible_stock_input_change_formations(world,actors[aid],experience,objective_ref)
+            from .historical_formation import contextual_meaning_issuers
+            contextual_meanings=contextual_meaning_issuers({
+                'historically_possible_household_purchase_reorganizations':household_reorganizations,
+                'historically_possible_procurement_formed_inquiries':procurement_inquiries,
+                'historically_possible_public_destination_arrivals':arrival_formations,
+                'historically_possible_stock_input_changes':stock_input_changes})
             proposal=self.semantic.proposal('development',{'actor':{'id':aid,'role':actors[aid]['role'],
                 'body':copy(actors[aid]['body']),'location':actors[aid]['location']},
                 'clock':world['clock'],'experience':experience,
@@ -2461,6 +2465,7 @@ class ConstitutiveRuntime:
                 'historically_possible_lived_affects':copy(lived_affects),
                 **({'historically_possible_procurement_formed_inquiries':procurement_inquiries} if procurement_inquiries else {}),
                 **({'historically_possible_public_destination_arrivals':arrival_formations} if arrival_formations else {}),
+                **({'historically_possible_stock_input_changes':stock_input_changes} if stock_input_changes else {}),
                 **({'historically_possible_household_purchase_reorganizations':household_reorganizations}
                    if household_reorganizations else {}),
                 **({'historically_possible_material_cultural_reconstitutions':copy(material_reconstitutions)} if material_reconstitutions else {}),

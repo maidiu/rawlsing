@@ -1695,7 +1695,28 @@ CONTEXTUAL_MEANING_OPERATIONS={
     'HOUSEHOLD_PURCHASE_REORGANIZATION':'BUY_HOUSEHOLD_FOOD',
     'PROCUREMENT_FORMED_INQUIRY':'INSPECT',
     'PUBLIC_DESTINATION_ARRIVAL':'MOVE',
+    'STOCK_INPUT_CHANGE':'INSPECT',
 }
+
+CONTEXTUAL_MEANING_PACKET_FIELDS=(
+    ('HOUSEHOLD_PURCHASE_REORGANIZATION','historically_possible_household_purchase_reorganizations'),
+    ('PROCUREMENT_FORMED_INQUIRY','historically_possible_procurement_formed_inquiries'),
+    ('PUBLIC_DESTINATION_ARRIVAL','historically_possible_public_destination_arrivals'),
+    ('STOCK_INPUT_CHANGE','historically_possible_stock_input_changes'),
+)
+
+
+def contextual_meaning_issuers(packet):
+    """The actual ordered offer families, shared by runtime and local capture.
+    Merely reconstruct the issued interface; native admission remains final.
+    """
+    rows=[]
+    for family,key in CONTEXTUAL_MEANING_PACKET_FIELDS:
+        offers=packet.get(key,[])
+        if type(offers) is not list or any(type(q) is not dict or type(q.get('formation_basis')) is not dict for q in offers):
+            raise ValueError('CONTEXTUAL_MEANING_ISSUER_SHAPE')
+        rows.extend({'source_family':family,'formation_basis':copy(q['formation_basis'])} for q in offers)
+    return rows
 
 
 def issued_contextual_meaning(actor,experience,event_ref,candidate,form,issued):

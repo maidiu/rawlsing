@@ -46,6 +46,8 @@ def _issued_from_packet(packet):
             raise ValueError("LAB_ADMISSION_ISSUER_SHAPE")
         if arg=='issued_material_cultural_interactivity':rows=[r for r in rows if r.get('course_relation_kind')=='MATERIAL_CULTURAL_USE_TIME']
         result[arg]=copy(rows)
+    from .historical_formation import contextual_meaning_issuers
+    result['issued_contextual_meanings']=contextual_meaning_issuers(packet)
     from .historical_routine_reorganization import statement_method_issuers
     result.update(statement_method_issuers(packet.get('historically_possible_regulatory_methods',[]),packet.get('historically_possible_routine_revisions',[]),packet.get('historically_exercised_regulatory_method_sources',[])))
     return result
@@ -96,6 +98,8 @@ def _recorded_issued(w,packet):
         actual["issued_statement_method_applications"]=[]
     if "issued_statement_method_uses" not in actual and not expected["issued_statement_method_uses"]:
         actual["issued_statement_method_uses"]=[]
+    if 'issued_contextual_meanings' not in actual and not expected['issued_contextual_meanings']:
+        actual['issued_contextual_meanings']=[]
     if actual!=expected:
         raise ValueError("LAB_ADMISSION_ISSUER_MISMATCH")
     return copy(expected)
@@ -121,7 +125,7 @@ class AdmissionCapture:
         self.max_bytes=max_bytes;self.bytes=0;self.failed=False
 
     def invoke(self,owner,actor,experience,event_ref,candidates,*,issued_trial=None,
-               issued_relation_revisions=(),issued_lived_affects=(),issued_course_affect_revisions=(),issued_related_self=(),issued_received_courses=(),issued_affective_motifs=(),issued_aggregate_practice_sources=(),issued_ordinary_course_end_bases=(),issued_ordinary_course_takeups=(),issued_co_regulation=(),issued_plural_care=(),issued_reopened_care=(),issued_co_regulation_revision=(),issued_exercised_coregulation_sources=(),issued_vocal_livelihood_sources=(),issued_vocal_reproduction_sources=(),issued_material_cultural_interactivity=(),issued_material_cultural_reconstitutions=(),issued_statement_methods=(),issued_statement_method_applications=(),issued_statement_method_uses=()):
+               issued_relation_revisions=(),issued_lived_affects=(),issued_course_affect_revisions=(),issued_related_self=(),issued_received_courses=(),issued_affective_motifs=(),issued_aggregate_practice_sources=(),issued_ordinary_course_end_bases=(),issued_ordinary_course_takeups=(),issued_co_regulation=(),issued_plural_care=(),issued_reopened_care=(),issued_co_regulation_revision=(),issued_exercised_coregulation_sources=(),issued_vocal_livelihood_sources=(),issued_vocal_reproduction_sources=(),issued_material_cultural_interactivity=(),issued_material_cultural_reconstitutions=(),issued_statement_methods=(),issued_statement_method_applications=(),issued_statement_method_uses=(),issued_contextual_meanings=()):
         if self.failed:raise ValueError("LAB_ADMISSION_CAPTURE_INCOMPLETE")
         if not self.capture.rows:raise ValueError("LAB_ADMISSION_WITHOUT_SEMANTIC_CALL")
         r=self.capture.rows[-1];p=r["packet"]
@@ -152,7 +156,8 @@ class AdmissionCapture:
                 "issued_material_cultural_reconstitutions":issued_material_cultural_reconstitutions,
                 "issued_statement_methods":issued_statement_methods,
                 "issued_statement_method_applications":issued_statement_method_applications,
-                "issued_statement_method_uses":issued_statement_method_uses}
+                "issued_statement_method_uses":issued_statement_method_uses,
+                "issued_contextual_meanings":issued_contextual_meanings}
         try:
             if any(type(rows) not in (list,tuple) for rows in actual.values()):
                 raise ValueError("LAB_ADMISSION_ISSUER_SHAPE")

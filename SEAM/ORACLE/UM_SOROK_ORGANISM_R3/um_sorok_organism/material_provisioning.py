@@ -1976,3 +1976,63 @@ def actual_stock_shortage(world,actor,location,end_clock):
                and any(q.get('actor')==actor for q in g.get('claims',[])) for g in world.get('controllerless_stock_history',[])):return None
         return copy(r)
     except (KeyError,ValueError,TypeError,AttributeError,ArithmeticError):return None
+
+
+def possible_stock_input_change_formations(world,actor,experience,event_ref):
+    """Two actual own observations of one changing material relation.
+
+    Only a current actor-elected inspection may offer this optional local
+    contextual meaning. Neither quantity implies understanding, causal
+    knowledge, a fixed plan, or a newly acquired operative means.
+    """
+    aid=actor['id'];clock=experience.get('clock');site=experience.get('location')
+    if (experience.get('actor')!=aid or experience.get('own_action')!='INSPECT'
+            or experience.get('status')!='PERFORMED' or experience.get('participated') is not True
+            or type(clock) is not int or clock!=world['clock']
+            or world['positions'].get(aid)!=site):return []
+    selection=experience.get('own_practical_selection') or {}
+    paths=[p for p in actor.get('evidence_paths',[]) if p.get('event')==event_ref
+           and p.get('experience_ref')==experience.get('ref')]
+    if len(paths)!=1:return []
+    path,=paths
+    if (path.get('purpose_status')!='ACTOR_POLICY_NO_ATTESTED_PROJECT_PURPOSE'
+            or path.get('selected_project_refs')!=[] or path.get('provisional_end_trial_ref_analytic_only')):return []
+    current=[]
+    for sign in experience.get('perceived_cues',[]):
+        if 'stock_input_inspection' not in sign:continue
+        now=personally_lived_stock_input_observation(world,actor,sign['id'])
+        if now is not None and now['event_ref']==event_ref and now['experience_ref']==experience['ref']:current.append(now)
+    if len(current)!=1:return []
+    now,=current;notice=now['notice_ref_as_received']
+    presence='public_notice_visible:'+notice+':'+str(clock-1)
+    opt=stable_id('visible_notice_inspection',{'actor':aid,'clock':clock-1,'cue':presence})
+    if (selection.get('option_id')!=opt or selection.get('selected_public_notice_presence_ref')!=presence
+            or path.get('practical_option_ref')!=opt
+            or (selection.get('world_request') or {}).get('material_object_ref')!=notice):return []
+    eps=[q for q in actor.get('lived_genesis_episodes',[]) if q.get('id')==now['episode_ref']]
+    if (len(eps)!=1 or eps[0].get('selection_source')!='ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE'
+            or eps[0].get('selected_practical_option_ref')!=opt or eps[0].get('selected_project_refs')!=[]
+            or eps[0].get('selected_possible_end_trial_ref') or eps[0].get('selected_addressed_party_ref') is not None):return []
+    # Search bounded actual earlier inspection receipts, not all world stock
+    # histories. The last qualified own observation at this desk controls.
+    previous=[]
+    for n in actor.get('notice_exposures',[])[-64:]:
+        t=n.get('inspected_at_clock')
+        if n.get('public_notice_ref')!=notice or type(t) is not int or not 0<t<clock:continue
+        row=personally_lived_stock_input_observation(world,actor,n.get('received_cue_ref'))
+        if row is not None and row['site']==site and row['clock']==t and row['experience_ref']==n.get('experience_ref') and row['event_ref']==n.get('event_ref'):
+            previous.append(row)
+    if not previous:return []
+    previous.sort(key=lambda q:(q['clock'],q['id']))
+    prior=previous[-1]
+    if sum(x['clock']==prior['clock'] for x in previous)!=1:return []
+    if prior['available_input_units_as_received']==now['available_input_units_as_received']:return []
+    def received(q):
+        return {k:q[k] for k in ('received_cue_ref','observed_opening_clock','available_input_units_as_received',
+                                  'nominal_detailed_work_input_units_as_received')}
+    return [{'kind':'ADD_FORM','actor':aid,'location':site,'as_of_clock':clock,
+             'prior_received_input_snapshot':received(prior),'current_received_input_snapshot':received(now),
+             'formation_basis':{'experience_ref':experience['ref'],'cue_refs':[now['received_cue_ref']],
+                 'prior_episode_refs':[prior['episode_ref']],'source_form_refs':[],
+                 'retain_named_prior_episode_witnesses':True,'retain_current_receipt_witness':True},
+             'optional_formation_not_current_stock_or_cause_or_new_means':True}]
