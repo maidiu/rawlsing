@@ -60,6 +60,8 @@ def _site(world,key,row,adult_ids):
     prior=world['sites'].get(key,{})
     world['sites'][key]={**prior,**q}
     _site_environment_contract(world,key)
+    from .material_provisioning import controllerless_stock_contract
+    controllerless_stock_contract(world,key)
 
 
 def _institution(world,ident,row,adult_ids):

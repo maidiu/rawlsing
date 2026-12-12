@@ -231,6 +231,16 @@ def _adult_trial_actual_sources(world,actor,site,now):
             project=None;origin=SELF_MEAL_OUTCOMES.get(outcome) if op=='EAT' else None;seller=None
         else:
             row=path.get('routine_exercise_analytic_only')
+            # Pre-H285 actual controllerless work had no specialized analytic
+            # receipt. Reuse the actual existing own episode, selection and
+            # operational/lived project history; never backfill an event.
+            if (row is None and op=='WORK' and outcome=='MATERIAL_STOCK_PRODUCED'
+                    and path.get('purpose_status')=='ACTOR_POLICY_SELECTED_PROJECT_COURSE'
+                    and type(path.get('selected_project_ref')) is str
+                    and path.get('selected_project_refs')==[path['selected_project_ref']]):
+                row={'actor':aid,'operation':op,'location':site,'clock':t,
+                     'event_ref':event,'experience_ref':exp,'project_ref':path['selected_project_ref'],
+                     'recipient':None,'food_origin':None,'controllerless_work_anchor':True}
             if (type(row) is not dict or any(row.get(k)!=v for k,v in
                     {'actor':aid,'operation':op,'location':site,'clock':t,
                      'event_ref':event,'experience_ref':exp}.items())

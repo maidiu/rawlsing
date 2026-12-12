@@ -7,6 +7,8 @@ from tests.test_convergence_adult_compression_entrance import service
 from um_sorok_organism.parents import construct_parent
 from um_sorok_organism.runtime import ConstitutiveRuntime
 from um_sorok_organism.types import blank_world
+from um_sorok_organism.semantics import ValidatingSemanticService,CallbackLLMProvider
+from um_sorok_organism.ordinary_life import LIVED_COURSE_POLICY,resolve_actor_period_course
 from um_sorok_organism.material_provisioning import STOCK_KIND,STOCK_POLICY,actual_controllerless_stock_period
 from um_sorok_organism.routine_sources import adult_trial_course_options
 
@@ -33,3 +35,84 @@ class ControllerlessStock(unittest.TestCase):
                 self.assertFalse(adult_trial_course_options(w,r.ledger.actor('parent')[1],2))
                 self.assertTrue(r.verify()['valid'])
             finally:r.close()
+
+
+def elected_service(elect=True):
+    def callback(task,p):
+        if task=='adult_constructor':
+            return {'task':task,'forms':[{'id':'f','kind':'PRACTICE','content':'Ordinary work',
+                'object':'work','cues':['work'],'enables':['WORK']}],
+                'projects':[{'id':'p','object':'ordinary work','means':['WORK'],'priority':.5,'status':'active'}],
+                'fictional_practice_periods':[{'past_period_ref':'former-work','operation':'WORK',
+                    'location':'workshop','duration_days':120,'participation_fraction':.5}]}
+        if task=='actor_attempt':
+            rows=[q for q in p['practical_options'] if q.get('operation')=='WORK' and q.get('project_id')=='p']
+            return {'task':task,'practical_option_id':rows[0]['option_id']} if rows else {'task':task,'action':'WAIT'}
+        if task=='prospective_course_election':
+            rows=[q['option'] for q in p['options'] if q['scope']=='ORDINARY_OWN'
+                  and q['option']['kind']==STOCK_KIND and q['option']['hours_per_active_day']==2.]
+            return {'task':task,'selected_option_ids':[rows[0]['option_id']] if elect and rows else []}
+        if task=='development':return {'task':task,'candidates':[]}
+        if task=='expression':return {'task':task,'surface':'An ordinary day.'}
+        raise AssertionError(task)
+    return ValidatingSemanticService(CallbackLLMProvider(callback))
+
+
+class ControllerlessStockPeriod(unittest.TestCase):
+    def test_elected_two_worker_same_pool_and_decline(self):
+        for elect in (True,False):
+            with self.subTest(elect=elect),TemporaryDirectory() as d:
+                svc=elected_service(elect);db=str(Path(d)/'life')
+                people=[construct_parent(a,a,{'answers':{'q':'yes'}},svc) for a in ('a','b')]
+                for a in people:a['location']='workshop'
+                w=blank_world();site=w['sites']['workshop'];site.pop('controller',None)
+                w['institutions']={k:v for k,v in w['institutions'].items() if v.get('controls')!='workshop'}
+                site.update(access='public',stock=0.,stock_production_input=6.,
+                    ordinary_lived_course=LIVED_COURSE_POLICY,
+                    controllerless_stock_production={'policy':STOCK_POLICY,'source_ref':'bounded fictional material conversion',
+                        'stock_units_per_hour':.5,'stock_units_per_detailed_act':2.})
+                r=ConstitutiveRuntime(db,semantic=svc)
+                try:
+                    r.ledger.initialize(w,people)
+                    for aid in ('a','b'):
+                        out=r.step(aid)
+                        self.assertEqual((out['attempt'],out['status']),('WORK','PERFORMED'))
+                    w=r.ledger.world()[1];self.assertEqual(w['sites']['workshop']['stock'],4.)
+                    self.assertEqual(w['sites']['workshop']['stock_production_input'],2.)
+                    before=deepcopy(w['public_history']);accounts=deepcopy(w['accounts'])
+                    actors=r.ledger.actors();episodes={a:deepcopy(q['lived_genesis_episodes']) for a,q in actors.items()}
+                    for aid,actor in actors.items():
+                        offers=[q for q in adult_trial_course_options(w,actor,2) if q['kind']==STOCK_KIND]
+                        self.assertEqual(len(offers),3)
+                        self.assertTrue(all(q['adult_trial_basis']['kind']=='ONE_ACTUAL_OWN_EXERCISE_NOT_RECURRENT_ROUTINE' for q in offers))
+                        old=deepcopy(actor)
+                        for path in old['evidence_paths']:path.pop('routine_exercise_analytic_only',None)
+                        self.assertEqual(len([q for q in adult_trial_course_options(w,old,2) if q['kind']==STOCK_KIND]),3)
+                        bad=deepcopy(w);bad['institutions']['new-controller']={'controls':'workshop'}
+                        self.assertFalse([q for q in adult_trial_course_options(bad,actor,2) if q['kind']==STOCK_KIND])
+                    result=r.background(2,[],electing_actor_ids=['a','b'])
+                    w=r.ledger.world()[1];period=result['period']
+                    self.assertEqual(w['accounts'],accounts);self.assertEqual(w['public_history'],before)
+                    self.assertFalse(w.get('wage_labor_periods'))
+                    self.assertEqual(w['sites']['workshop']['stock'],6. if elect else 4.)
+                    self.assertEqual(w['sites']['workshop']['stock_production_input'],0. if elect else 2.)
+                    self.assertEqual(len(period.get('controllerless_stock_period_refs',[])),2 if elect else 0)
+                    for a in ('a','b'):
+                        self.assertEqual(r.ledger.actor(a)[1]['lived_genesis_episodes'],episodes[a])
+                        if not elect:continue
+                        q=next(p for p in period['processes'] if p.get('actor')==a)
+                        row=actual_controllerless_stock_period(w,period['id'],q['source_ref'])
+                        self.assertIsNotNone(row);self.assertEqual(row['worker'],a)
+                        self.assertEqual(row['modeled_labor_hours'],4.)
+                        self.assertEqual(row['stock_units_produced'],1.)
+                        course=resolve_actor_period_course(w,period['id'],a)
+                        self.assertIsNotNone(course)
+                        bad=deepcopy(w)
+                        bad['controllerless_stock_history'][-1]['claims'].pop()
+                        self.assertIsNone(actual_controllerless_stock_period(bad,period['id'],q['source_ref']))
+                    self.assertTrue(r.verify()['valid']);snap=(r.ledger.world(),r.ledger.actors())
+                finally:r.close()
+                r=ConstitutiveRuntime(db,semantic=svc)
+                try:
+                    self.assertEqual((r.ledger.world(),r.ledger.actors()),snap);self.assertTrue(r.verify()['valid'])
+                finally:r.close()

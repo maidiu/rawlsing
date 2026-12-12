@@ -1329,6 +1329,7 @@ def actual_controllerless_stock_period(world,period_ref,source_ref):
                 or row['claim_ref']!=claim_key(proc) or row['worker']!=proc['actor'] or row['site']!=proc['location']
                 or row['site']!=group['site'] or (row['start_clock'],row['end_clock'])!=(p['start'],p['end'])):return None
         claims=group['claims'];expected=[]
+        if {q['source_ref'] for q in claims}!={q['source_ref'] for q in p['processes'] if q.get('kind')==STOCK_KIND and q.get('location')==group['site']}:return None
         for q in claims:
             pr=one([x for x in p['processes'] if x.get('source_ref')==q['source_ref'] and x.get('kind')==STOCK_KIND])
             b=one([x for x in alloc['simultaneous_body_reserve_claims'] if x['id']==q['id']])
@@ -1348,6 +1349,6 @@ def actual_controllerless_stock_period(world,period_ref,source_ref):
         if (Decimal(str(group['closing_input']))!=pool-total
                 or Decimal(str(group['closing_stock']))!=Decimal(str(group['opening_stock']))+total):return None
         q=one([x for x in claims if x['id']==row['claim_ref']])
-        if q is None or q['stock_units_produced']!=row['stock_units_produced'] or q['modeled_hours']!=row['modeled_labor_hours']:return None
+        if q is None or q['actor']!=row['worker'] or q['source_ref']!=source_ref or q['stock_units_produced']!=row['stock_units_produced'] or q['modeled_hours']!=row['modeled_labor_hours']:return None
         return copy(row)
     except (KeyError,TypeError,ValueError,ArithmeticError):return None
