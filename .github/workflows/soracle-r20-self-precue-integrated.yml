@@ -77,6 +77,8 @@ jobs:
           python -O -m unittest discover -s tests -p 'test_inference_acquired_ordinary_life.py' -v
           python -m unittest discover -s tests -p 'test_inference_handoffs_r1.py' -v
           python -O -m unittest discover -s tests -p 'test_inference_handoffs_r1.py' -v
+          python -m unittest discover -s tests -p 'test_inference_issued_projection_economy.py' -v
+          python -O -m unittest discover -s tests -p 'test_inference_issued_projection_economy.py' -v
           python -m unittest discover -s tests -p 'test_inference_received_course_r2g.py' -v
           python -O -m unittest discover -s tests -p 'test_inference_received_course_r2g.py' -v
           python -m unittest discover -s tests -p 'test_inference_exercised_power_r16.py' -v
@@ -727,7 +729,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 31b0f0c6c274405e32b2ae2eae36282ac60150cd
+          ref: 37022d4a14a65667ca5f84690979995c5463d138
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
@@ -739,9 +741,9 @@ jobs:
           IE_REQUIRE_PROCUREMENT: '1'
           IE_REQUIRE_CONTEXTUAL_MEANING: '1'
         run: |
-          test "$(git rev-parse HEAD)" = "31b0f0c6c274405e32b2ae2eae36282ac60150cd"
-          test "$(git hash-object modern_generation_port_r28.py)" = "41e4029abaf2589638611184abeed4014121760b"
-          test "$(git hash-object um_sorok_organism/inference_handoffs.py)" = "bb3a40d5d386bfc16d31bb4fd76de5bbc98b671f"
+          test "$(git rev-parse HEAD)" = "37022d4a14a65667ca5f84690979995c5463d138"
+          test "$(git hash-object modern_generation_port_r28.py)" = "7870f90cb03e364536af77827d84c159a3ea08de"
+          test "$(git hash-object um_sorok_organism/inference_handoffs.py)" = "24cb46c32a8798ff10da85a3fab40ba1ce035138"
           export PYTHONPATH="$PWD:$PWD/tests:$GITHUB_WORKSPACE/SEAM/NEIGHBORMULCH:$GITHUB_WORKSPACE/SEAM/NEIGHBORMULCH/tests:$GITHUB_WORKSPACE/WORKER_RETURNS/SOROK-P6-ONE-LIVING-HOUSE-R1"
           status=0
           for suite in test_inference_public_destination.py test_inference_procurement_inquiry.py test_inference_contextual_meaning.py test_h356_stock_input_meaning.py; do

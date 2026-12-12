@@ -1234,22 +1234,24 @@ def compile_issued_option_projection(packet):
     by_action={r["action"]:i for i,r in enumerate(wider)}
     rows=[];count=0
     for row in options:
-        literal={"literal":copy(row)}
+        # Measure borrowed values; detach only the representation that survives.
+        literal={"literal":row}
         index=by_action.get(row["action"])
         if index is None:rows.append(literal);continue
         source=wider[index]
         delta={"source_index":index,"action":row["action"],
                "omit":sorted(set(source)-set(row)),
-               "replace":{k:copy(v) for k,v in row.items() if k not in source or canonical(v)!=canonical(source[k])}}
+               "replace":{k:v for k,v in row.items() if k not in source or canonical(v)!=canonical(source[k])}}
         if _situated_n(delta)>=_situated_n(literal):
             rows.append(literal);continue
         rows.append(delta);count+=1
     if not count:return packet,None,0
     descriptor={"actor":aid,"rows":rows,
                 "binding":digest({"actor":aid,"source":wider,"options":options})}
-    projected=copy(packet);del projected["options"]
     if _situated_n(descriptor)+_situated_n("same_call_issued_options")+2>=_situated_n(options):
         return packet,None,0
+    projected=copy({k:v for k,v in packet.items() if k!="options"})
+    descriptor=copy(descriptor)
     if canonical(expand_issued_option_projection(projected,descriptor))!=canonical(packet):
         raise ValueError("ISSUED_OPTION_PROJECTION_NOT_REVERSIBLE")
     return projected,descriptor,count
@@ -1282,9 +1284,10 @@ def expand_issued_option_projection(packet,descriptor):
             raise ValueError("ISSUED_OPTION_PROJECTION_SOURCE")
         if row["action"] in actions:raise ValueError("ISSUED_OPTION_PROJECTION_BINDING")
         actions.add(row["action"])
-        value=copy(wider[i])
-        for k in omit:del value[k]
-        value.update(copy(replacement));options.append(value);used+=1
+        # Construct only surviving fields, then detach exactly once.
+        removed=set(omit)|set(replacement)
+        value=copy({**{k:v for k,v in wider[i].items() if k not in removed},**replacement})
+        options.append(value);used+=1
     if (not used or len({r["action"] for r in options})!=len(options)
             or descriptor["binding"]!=digest({"actor":aid,"source":wider,"options":options})):
         raise ValueError("ISSUED_OPTION_PROJECTION_BINDING")
