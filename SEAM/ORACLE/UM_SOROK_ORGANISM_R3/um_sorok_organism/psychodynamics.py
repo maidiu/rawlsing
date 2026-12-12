@@ -120,3 +120,61 @@ def enact_currents(constitution, access, active_forms, candidates, relational=No
             updated.append(o)
     return {'candidate_actions':updated,'currents':currents,'antagonisms':antagonisms,
             'suspended':suspended,'grade':GRADE}
+
+
+# One bounded targetless route. An acquired relationally mediated approach
+# and an independently formed direct approach can make the same particular
+# embodied/vocal operation positively joint. No force addition, no default
+# settlement of opposed currents or adjudication of other practical targets.
+RELATIONAL_COENACTMENT_OPERATIONS=frozenset(('SING','REST'))
+
+
+def annotate_relational_coenactments(constitution,access,options,currents):
+    from .types import stable_id,digest
+    forms=constitution.forms;motifs={m['id']:m for m in constitution.relational_motifs if 'coactivation_origin' in m}
+    out=[]
+    for o in options:
+        op=o['action']
+        if (op not in RELATIONAL_COENACTMENT_OPERATIONS or o.get('project_courses')
+                or o.get('possible_end_trials')
+                or o.get('psychodynamic_status')!='ACQUIRED_APPROACH_WITHOUT_RECORDED_COUNTERCURRENT'):continue
+        alts=o.get('practical_alternatives',[])
+        if len(alts)!=1:continue
+        alt=alts[0]
+        if (alt.get('actor')!=constitution.actor or alt.get('as_of_clock')!=constitution.clock
+                or alt.get('project_id') is not None or alt.get('binding_status')!='UNATTRIBUTED_OPERATION'
+                or alt.get('world_request')!={'operation':op,'addressed_party_ref':None,'material_object_ref':None}):continue
+        direct=[c for c in currents if c.get('kind')=='ACQUIRED_ACTION_CURRENT' and c.get('action')==op and c.get('polarity')=='APPROACH']
+        indirect=[c for c in currents if c.get('kind')=='RELATIONALLY_MEDIATED_ACTION_CURRENT' and c.get('action')==op
+                  and c.get('polarity')=='APPROACH' and c.get('motif_ref') in motifs and c.get('mediation_mode')=='HISTORICALLY_ACQUIRED_RELATION_TRANSDUCTION']
+        if len(direct)!=1 or len(indirect)!=1:continue
+        f=forms.get(direct[0]['form_ref'],{});m=motifs[indirect[0]['motif_ref']]
+        grounds=[f.get('id'),'motif:'+m['id']]
+        if (set(o.get('support_currents',[]))!=set(grounds) or f.get('id') in m['source_forms']
+                or op not in f.get('enables',[]) or not f.get('historical_formation')
+                or not f.get('origin') or set(f['origin']) & (set(m['origin']) | {e for r in m['source_forms'] for e in forms[r].get('origin',[])})):continue
+        paths=[p for p in constitution.evidence_paths if p.get('event')==f['origin'][0]]
+        if len(paths)!=1 or not paths[0].get('received_cue_refs'):continue
+        row={'actor':constitution.actor,'as_of_clock':constitution.clock,'location':access.location,'operation':op,
+             'option_ref':alt['option_id'],'direct_form_ref':f['id'],'direct_form_origin':copy(f['origin']),
+             'direct_formation_digest':digest(f['historical_formation']),'direct_origin_experience_ref':paths[0]['experience_ref'],
+             'motif_ref':m['id'],'motif_origin_digest':digest(m['coactivation_origin']),
+             'motif_effect_digest':digest(m['effects'][0]),
+             'motif_effect_revision_ref':(m.get('coactivation_effect_revisions') or [{}])[-1].get('id'),
+             'motif_origin_receipt_refs':[m['coactivation_origin']['earlier_receipt_ref'],m['coactivation_origin']['current_receipt_ref']],
+             'mediated_current':copy(indirect[0]),'support_refs':sorted(grounds),
+             'not_fused_motive_or_resolution_of_other_contradictions':True,'grade':GRADE}
+        row['id']=stable_id('relational_coenactment',row);o['relational_coenactments']=[row];out.append(row)
+    return out
+
+
+def choose_relational_coenactment(options,body):
+    """Conservative extension of the existing native particular-care choice."""
+    if not isinstance(body,dict) or any(body.get(k,0)<v for k,v in (('rest',.45),('nutrition',.5),('comfort',.4))):return None
+    if any(o.get('project_courses') or o.get('psychodynamic_status')=='UNRESOLVED_CONTRADICTION'
+           or o.get('preproject_recruitment',{}).get('status') in ('ACQUIRED_NONPROJECT_WITHHOLD','UNRESOLVED_PREPROJECT_CONTRADICTION') for o in options):return None
+    rows=[r for o in options for r in o.get('relational_coenactments',[])]
+    if len(rows)!=1 or any(o.get('support_currents') and o['action']!=rows[0]['operation'] for o in options):return None
+    row=rows[0]
+    return {'action':row['operation'],'relational_coenactment_ref':row['id'],'practical_option_id':row['option_ref'],
+            'purpose_selection_grade':'SOURCEFREE_RELATIONAL_COENACTMENT','basis':[row['id']]}

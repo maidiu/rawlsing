@@ -137,6 +137,11 @@ def _settled_method_uses(a, form, site, before_clock, *, original_applications_o
                     or rb.get('event_ref')!=rev.get('event_ref') or ro.get('status')!='PERFORMED'
                     or ep[1].get('selected_project_refs')!=ro.get('selected_project_refs')
                     or ro.get('operation') not in b['possible_operations']):continue
+            if not ro.get('selected_project_refs'):
+                if (not _statement_dependencies(a,b) or b['location']!=site
+                        or not _statement_origin_actor_standing(a,rev,*ep)):continue
+                revisions=_get(a,'qualified_statement_method_revision_refs')
+                if revisions is not None and rev['id'] not in revisions:continue
             if not _retained_application_standing(a,form,rev):continue
             if b['location']!=site:
                 transfer=cross_setting_method_basis(a,form,rb)
@@ -145,6 +150,8 @@ def _settled_method_uses(a, form, site, before_clock, *, original_applications_o
                 if (q.get('routine_revision_ref')==rev['id']
                         and rev['clock']<=q.get('from_clock',-1)<q.get('through_clock',-1)<before_clock
                         and _realized_course(a,r,q)):
+                    refs=_get(a,'qualified_statement_method_application_refs')
+                    if _statement_dependencies(a,b) and refs is not None and q.get('revision_material_application_ref') not in refs:continue
                     yield r,rev,q,ep[0]
 
 
@@ -213,13 +220,14 @@ def possible_exercised_method_sources(actor, experience, event_ref):
             or not experience.get('participated') or not experience.get('own_practical_selection')):return []
     rows=[]
     for f in actor.get('forms',{}).values():
-        if not f.get('routine_reorganization_basis'):continue
+        if not f.get('routine_reorganization_basis') or not _statement_projection_allows(actor,f['routine_reorganization_basis']):continue
         uses=exercised_method_source_rows(actor,f,experience['location'],experience['clock'])
         if uses:
             row=uses[0]
             rows.append({'method_ref':f['id'],'prior_episode_ref':row['episode_ref'],
                          'meaning_hypothesis':f['content'],
-                         'optional_source_not_new_operation_or_required_formation':True})
+                         'optional_source_not_new_operation_or_required_formation':True,
+                         **({'world_backed_statement_origin':True} if _statement_dependencies(actor,f['routine_reorganization_basis']) else {})})
     return rows[:8]
 
 
@@ -285,6 +293,174 @@ def cross_setting_method_basis(a, form, basis):
     return {'id':stable_id('regulatory_method_local_recruitment',body),**body}
 
 
+def _statement_origin_actor_standing(a, revision, episode, path):
+    """MINE-B R36: personally performed project-free desk inspection, not a fabricated project."""
+    from .prospective_course_statement import notice_ref
+    b=revision.get('basis') or {};q=b.get('own_course_statement_basis');own=b.get('own_attempt') or {}
+    if type(q) is not dict:return False
+    t=b.get('clock');site=b.get('location');aid=_aid(a)
+    if type(t) is not int or t<1 or type(site) is not str:return False
+    presence='public_notice_visible:'+notice_ref(site)+':'+str(t-1)
+    option=stable_id('own_course_statement_inspection',{'actor':aid,'clock':t-1,'presence':presence})
+    cue=q.get('statement_cue_ref');e=b.get('event_ref');x=b.get('experience_ref')
+    if (own.get('operation')!='INSPECT' or own.get('status')!='PERFORMED' or own.get('selected_project_refs')!=[]
+            or own.get('option_ref')!=option or path.get('practical_option_ref')!=option
+            or path.get('selected_project_refs')!=[] or episode.get('selected_project_refs')!=[]
+            or episode.get('selected_practical_option_ref')!=option
+            or type(cue) is not str or cue not in path.get('received_cue_refs',[])
+            or cue not in episode.get('received_sign_refs',[])
+            or q.get('inspected_at_clock')!=t or q.get('statement_event_ref')!=e
+            or q.get('statement_experience_ref')!=x or q.get('course',{}).get('source_ref')!=b.get('routine_ref')
+            or q.get('not_current_perception_or_motive') is not True):return False
+    signs=[s for s in episode.get('personally_perceived_sign_sources',[]) if s.get('cue_ref')==cue
+           and s.get('kind')=='performed_inspect' and s.get('source_actor')==aid]
+    parts=[p for p in _get(a,'participation_history',[]) if p.get('actor')==aid and p.get('event_ref')==e
+           and p.get('experience_ref')==x and p.get('own_attempted_operation')=='INSPECT'
+           and p.get('own_status')=='PERFORMED' and p.get('experienced_clock')==t
+           and cue in p.get('received_cue_refs',[])]
+    return (len(signs)==len(parts)==1 and parts[0]['id']==q.get('statement_participation_ref')
+            ==stable_id('participation',{'actor':aid,'event':e,'experience':x,'operation':'INSPECT'}))
+
+
+def qualified_statement_method_revision_refs(world,actor):
+    """Transient exact world qualification; no world ledger copied into actor or model."""
+    out=[]
+    for _,r in _routines(actor):
+        src=world.get('routine_source_registry',{}).get(r['id'],{})
+        if src.get('actor')!=_aid(actor):continue
+        for rev in r.get('revisions',[]):
+            if rev.get('basis',{}).get('own_course_statement_basis') is None:continue
+            if sum(q==rev for q in src.get('revisions',[]))!=1:continue
+            # Unrelated ordinary/care histories must not import the optional
+            # statement owner. A reached exact statement still requires it.
+            from .prospective_course_statement import statement_revision_standing
+            try:
+                if statement_revision_standing(world,actor,rev):out.append(rev['id'])
+            except (KeyError,ValueError,TypeError):continue
+    return sorted(set(out))
+
+
+def _course_receipt_key(routine_ref,receipt_digest):
+    return stable_id('qualified_statement_method_course',{'routine_ref':routine_ref,'receipt_digest':receipt_digest})
+
+
+def _actual_course_receipt(world,actor,r,q):
+    """Rejoin a retained modeled course to the incumbent independent owners.
+
+    Only exact historical prefix and actual effective process count; a future
+    revision or a raw allocation claim cannot manufacture an earlier effect.
+    Typed effect readers remain authoritative. No new physiological law.
+    """
+    from .routine_sources import ROUTINE_OPS,LIVED_CLASS,effective_routine_dose
+    from .ordinary_life import _period_effect_rows,qualified_actor_period_practice_refs
+    try:
+        p=_one([x for x in world.get('historical_periods',[]) if x['id']==q['period_ref']])
+        a=_one([x for x in world.get('historical_time_allocations',[]) if x['id']==q['allocation_ref']])
+        if not p or not a or q.get('coverage')!='AGGREGATE_MODELED':return False
+        start,end=p['start'],p['end']
+        if (q['allocation_ref']!=p['qualified_material_time_allocation_ref']
+                or (start,end)!=(q['from_clock'],q['through_clock'])
+                or (start,end)!=(a['start_clock'],a['end_clock']) or start>=end):return False
+        src=world.get('routine_source_registry',{}).get(r['id'],{})
+        if (src.get('id')!=r['id'] or src.get('actor')!=actor['id'] or src.get('evidence_class')!=LIVED_CLASS
+                or src.get('process',{}).get('routine_project_ref')!=r['project_ref']
+                or src.get('operation')!=r['operation'] or src.get('location')!=r['location']):return False
+        revisions=[v for v in r.get('revisions',[]) if v['clock']<=start]
+        if revisions!=[v for v in src.get('revisions',[]) if v['clock']<=start]:return False
+        ref=revisions[-1]['id'] if revisions else None
+        if q.get('routine_revision_ref')!=ref:return False
+        dose=effective_routine_dose({**r,'revisions':revisions})
+        kind=ROUTINE_OPS.get(r['operation'],'QUALIFIED_ROUTINE_PRACTICE')
+        proc=_one([x for x in p['processes'] if type(x) is dict and x.get('source_ref')==r['id']])
+        if (not proc or proc.get('actor')!=actor['id'] or proc.get('kind')!=kind or proc.get('location')!=r['location']
+                or proc.get('routine_revision_ref')!=ref or dose['state']!='ACTIVE'
+                or not 0<proc['hours_per_active_day']<=dose['hours_per_active_day']
+                or not 0<proc['provisional_exposure_fraction']<=dose['provisional_exposure_fraction']
+                or round((end-start)*proc['hours_per_active_day']*proc['provisional_exposure_fraction'],5)!=q['own_modeled_hours']):return False
+        effects=_period_effect_rows(world,p,a,actor['id']);refs=set(q['own_aggregate_effect_refs'])
+        if not refs or not _realized_course(actor,r,q):return False
+        if kind=='QUALIFIED_REST_RECOVERY':
+            row=_one([x for x in a.get('rest_recovery_periods',[]) if x.get('source_ref')==r['id'] and x.get('actor')==actor['id'] and x.get('location')==r['location']])
+            return bool(row and row['id']==stable_id('period_rest_recovery',{'allocation':a['id'],'source':r['id']})
+                and refs=={row['id']} and row['id'] in {x['ref'] for x in effects if x['role']=='OWN_REST_RECOVERY'}
+                and row['actual_rest_recovery_model']==q.get('own_rest_recovery_model'))
+        if kind=='QUALIFIED_ROUTINE_PRACTICE':
+            practice=set(qualified_actor_period_practice_refs(world,actor,p['id'],location=r['location']))
+            exposures={x['id'] for x in actor.get('practice_exposures',[]) if x.get('source_ref')==r['id'] and x['id'] in practice}
+            loads={x['id'] for x in a.get('lived_practice_loads',[]) if x.get('actor')==actor['id'] and any(v.get('source_ref')==r['id'] for v in x.get('claims',[]))}
+            return bool(refs&exposures and refs<=exposures|loads)
+        owners={'QUALIFIED_REPRODUCTIVE_CARE':('reproductive_labor_periods','CARE_GIVEN'),
+                'QUALIFIED_MATERIAL_FEEDING':('material_provisioning_periods','PROVISION_GIVEN'),
+                'QUALIFIED_WAGE_LABOR':('wage_labor_periods','WAGE_WORK'),
+                'QUALIFIED_SELF_MEAL':('material_self_meal_periods','OWN_MEAL'),
+                'QUALIFIED_FOOD_PURCHASE':('material_purchase_periods','OWN_PURCHASE')}
+        if kind not in owners:return False
+        owner,role=owners[kind]
+        owned={x['id'] for x in world.get(owner,[]) if x.get('source_ref')==r['id'] and x.get('start_clock')==start and x.get('end_clock')==end}
+        return refs<=(owned&{x['ref'] for x in effects if x['role']==role})
+    except (KeyError,ValueError,TypeError):return False
+
+
+def qualified_statement_method_course_refs(world,actor,revision_refs):
+    if not revision_refs:return []
+    return sorted({_course_receipt_key(r['id'],digest(q)) for _,r in _routines(actor)
+        for q in r.get('modeled_course_receipts',[]) if _actual_course_receipt(world,actor,r,q)})
+
+
+def qualified_statement_method_application_refs(world,actor,course_refs,revision_refs):
+    """Join exact settled application independently of original acquisition."""
+    from .routine_sources import resolve_routine_revision_material_application
+    refs=[];standing=set(course_refs)
+    for _,r in _routines(actor):
+        for q in r.get('modeled_course_receipts',[]):
+            ref=q.get('revision_material_application_ref')
+            rev=_one([v for v in r.get('revisions',[]) if v.get('id')==q.get('routine_revision_ref')])
+            f=actor.get('forms',{}).get((rev or {}).get('regulatory_method_ref'),{})
+            if (not ref or _course_receipt_key(r['id'],digest(q)) not in standing
+                    or not _statement_dependencies(actor,f.get('routine_reorganization_basis',{}))):continue
+            if rev.get('basis',{}).get('own_course_statement_basis') is not None and rev['id'] not in revision_refs:continue
+            try:
+                app=resolve_routine_revision_material_application(world,actor,ref)
+                if app and app.get('disposition')=='REVISED_DOSE_SETTLED' and app.get('revision_ref')==rev['id']:refs.append(ref)
+            except (KeyError,ValueError,TypeError):continue
+    return sorted(set(refs))
+
+
+def statement_method_world_view(world,actor):
+    revisions=qualified_statement_method_revision_refs(world,actor)
+    courses=qualified_statement_method_course_refs(world,actor,revisions)
+    return {**actor,'qualified_statement_method_revision_refs':revisions,
+            'qualified_statement_method_course_refs':courses,
+            'qualified_statement_method_application_refs':qualified_statement_method_application_refs(world,actor,courses,revisions)}
+
+
+def _statement_dependencies(a,b,seen=()):
+    """Exact own statement origins, including method ancestry; raw local read only."""
+    ref=b.get('revision_ref');r=_one([r for _,r in _routines(a) if r['id']==b.get('revised_routine_ref')])
+    rev=_one([q for q in (r or {}).get('revisions',[]) if q.get('id')==ref])
+    if rev is None:return set()
+    deps={ref} if rev.get('basis',{}).get('own_course_statement_basis') is not None else set()
+    parent=b.get('prior_method_ref')
+    if parent and parent not in seen:
+        old=_get(a,'forms',{}).get(parent,{})
+        deps|=_statement_dependencies(a,old.get('routine_reorganization_basis',{}),(*seen,parent))
+    return deps
+
+
+def _statement_projection_allows(a,b,*,local_replay=False):
+    deps=_statement_dependencies(a,b)
+    if not deps:return True
+    refs=_get(a,'qualified_statement_method_revision_refs')
+    courses=_get(a,'qualified_statement_method_course_refs')
+    return (local_replay and refs is None and courses is None) or (refs is not None and courses is not None and deps<=set(refs)
+        and _course_receipt_key(b.get('lived_routine_ref'),b.get('period_receipt_digest')) in courses)
+
+
+def method_world_standing(world,a,form):
+    view=statement_method_world_view(world,a)
+    return method_standing(view,form)
+
+
 def _source_rows(a, event, experience, clock, location):
     """Read exact actor-local sources, no aggregate account exported as meaning."""
     if type(clock) is not int:return
@@ -310,11 +486,12 @@ def _source_rows(a, event, experience, clock, location):
             if (b.get('actor')!=_aid(a) or b.get('routine_ref')!=r['id'] or b.get('project_ref')!=p['id']
                     or b.get('event_ref')!=rev.get('event_ref') or b.get('clock')!=rev.get('clock')
                     or type(rev.get('clock')) is not int or rev['clock']>=clock
-                    or own.get('status')!='PERFORMED' or not own.get('selected_project_refs')):continue
+                    or own.get('status')!='PERFORMED' or (not own.get('selected_project_refs') and b.get('own_course_statement_basis') is None)):continue
             earlier=_episode(a,rev['event_ref'],b.get('experience_ref'),own.get('operation'),own.get('option_ref'))
             if (not earlier or earlier[0]['clock']!=rev['clock']
                     or earlier[0].get('location')!=location
                     or earlier[1].get('selected_project_refs')!=own['selected_project_refs']):continue
+            if b.get('own_course_statement_basis') is not None and not _statement_origin_actor_standing(a,rev,*earlier):continue
             receipts=[q for q in lived.get('modeled_course_receipts',[])
                 if rev['clock']<=q.get('from_clock',-1)<q.get('through_clock',-1)<clock
                 and _realized_course(a,lived,q)]
@@ -349,6 +526,7 @@ def _source_rows(a, event, experience, clock, location):
 def method_standing(a,form,seen=()):
     b=form.get('routine_reorganization_basis')
     if not b or form.get('actor')!=_aid(a) or form['id'] in seen:return False
+    if not _statement_projection_allows(a,b,local_replay=True):return False
     if form.get('origin')!=[b.get('current_event_ref')]:return False
     if not any(row==b for row in _source_rows(a,b.get('current_event_ref'),b.get('current_experience_ref'),
                     b.get('current_clock'),b.get('location'))):return False
@@ -359,7 +537,7 @@ def method_standing(a,form,seen=()):
     return True
 
 
-def possible_regulatory_methods(actor,experience,event_ref):
+def possible_regulatory_methods(actor,experience,event_ref,*,local_replay=False):
     # Most ordinary encounters have no revised course at all. Do not scan
     # a long biography just to conclude that no method can be nominated.
     if not any(r.get('revisions') for _,r in _routines(actor)):return []
@@ -368,7 +546,7 @@ def possible_regulatory_methods(actor,experience,event_ref):
     existing={f.get('routine_reorganization_basis',{}).get('revision_ref') for f in actor.get('forms',{}).values()}
     offers=[]
     for b in _source_rows(actor,event_ref,experience['ref'],experience['clock'],experience['location']):
-        if b['revision_ref'] in existing:continue
+        if b['revision_ref'] in existing or not _statement_projection_allows(actor,b,local_replay=local_replay):continue
         parent=b['prior_method_ref']
         if parent is not None:
             f=actor['forms'].get(parent)
@@ -377,17 +555,20 @@ def possible_regulatory_methods(actor,experience,event_ref):
         # history in the model-facing nomination: only opaque source handle.
         offers.append({'basis_ref':b['id'],'historical_source_ref':parent or b['revised_project_ref'],
                        'perceived_cue_ref':b['current_cue_ref'],'possible_operations':b['possible_operations'],
-                       'prior_method_ref':parent,'optional_reorganization_not_schedule':True})
+                       'prior_method_ref':parent,'optional_reorganization_not_schedule':True,
+                       **({'world_backed_statement_origin':True} if _statement_dependencies(actor,b) else {})})
     return offers[:8]
 
 
-def qualify_method(actor,experience,event_ref,proposal):
-    offer=_one([q for q in possible_regulatory_methods(actor,experience,event_ref)
+def qualify_method(actor,experience,event_ref,proposal,*,issued_statement_methods=()):
+    offer=_one([q for q in possible_regulatory_methods(actor,experience,event_ref,local_replay=True)
                 if q['basis_ref']==proposal.get('routine_reorganization_basis_ref')])
     if (not offer or proposal.get('historical_source_ref')!=offer['historical_source_ref']
             or proposal.get('perceived_cue_ref')!=offer['perceived_cue_ref']
             or proposal.get('future_operation') not in offer['possible_operations']):
         raise ValueError('REGULATORY_METHOD_UNQUALIFIED_HISTORY')
+    if offer.get('world_backed_statement_origin') and offer not in issued_statement_methods:
+        raise ValueError('REGULATORY_METHOD_UNISSUED_STATEMENT_ORIGIN')
     meaning=proposal.get('method_meaning')
     if type(meaning) is not str or not meaning.strip() or len(meaning)>512:
         raise ValueError('REGULATORY_METHOD_INVALID_MEANING')
@@ -395,22 +576,35 @@ def qualify_method(actor,experience,event_ref,proposal):
                 if b['id']==offer['basis_ref'])
 
 
-def available_methods(actor,basis):
+def available_methods(actor,basis,*,local_replay=False,current_statement_qualified=False):
     """Additional sources of interpretation, NOT a gate on ordinary offers."""
     own=basis.get('own_attempt') or {}
-    if own.get('status')!='PERFORMED' or not own.get('selected_project_refs'):return []
+    if own.get('status')!='PERFORMED':return []
+    project_free=not own.get('selected_project_refs')
+    if project_free:
+        if not (current_statement_qualified or local_replay):return []
+        ep=_episode(actor,basis.get('event_ref'),basis.get('experience_ref'),own.get('operation'),own.get('option_ref'))
+        if not ep or not _statement_origin_actor_standing(actor,{'basis':basis},*ep):return []
     out=[]
     for f in _get(actor,'forms',{}).values():
         b=f.get('routine_reorganization_basis')
         if (not b or f.get('lifecycle')!='ACTIVE'
                 or b['current_clock']>=basis.get('clock',0) or b['revised_routine_ref']==basis.get('routine_ref')
                 or own.get('operation') not in b['possible_operations']
-                or not method_standing(actor,f)):continue
+                or not method_standing(actor,f) or not _statement_projection_allows(actor,b,local_replay=local_replay)):continue
         cross=b['location']!=basis.get('location')
+        if project_free and (cross or not _statement_dependencies(actor,b)):continue
         if cross and cross_setting_method_basis(actor,f,basis) is None:continue
         applications=reusable_method_applications(actor,f,basis)
         out.append({'method_ref':f['id'],'meaning_hypothesis':f['content'],
                     **({'reusable_applications':[{'application_ref':x['application_ref'],'mode':x['mode'],'dose':copy(x['dose'])} for x in applications]} if applications else {}),
                     **({'requalified_at_new_site':True} if cross else {}),
-                    'not_required_or_a_new_dose':True})
+                    'not_required_or_a_new_dose':True,
+                    **({'world_backed_statement_origin':True} if _statement_dependencies(actor,b) else {})})
     return out[:8]
+
+
+def statement_method_issuers(methods=(),applications=(),uses=()):
+    return {'issued_statement_methods':[copy(q) for q in methods if q.get('world_backed_statement_origin') is True],
+            'issued_statement_method_applications':[copy(q) for q in applications if any(m.get('world_backed_statement_origin') is True for m in q.get('historically_available_regulatory_methods',[]))],
+            'issued_statement_method_uses':[copy(q) for q in uses if q.get('world_backed_statement_origin') is True]}

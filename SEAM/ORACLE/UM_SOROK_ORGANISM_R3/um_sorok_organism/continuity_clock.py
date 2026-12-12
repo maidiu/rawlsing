@@ -757,6 +757,208 @@ def _pre_encounter_receipt(runtime, subject_id, initial, target, segments,
 
 
 
+CONTEXT_FIELDS={
+    'PRESENT_MATERIAL_OBJECT':{'kind','object_ref','glance_features'},
+    'KNOWN_OTHER_NOT_PRESENT':{'kind','actor_ref'},
+    'RECENT_PUBLIC_ACT':{'kind','actor_ref','operation','cue_ref','max_age'},
+    'ACTIVE_PUBLIC_DROP_IN':{'kind','program_ref','activity'},
+    'AVAILABLE_MATERIAL_DROP_IN':{'kind','program_ref','activity','object_ref'},
+    'CURRENT_ENVIRONMENT':{'kind','light','sound_path'},
+    'BODY_AND_STRUCTURAL_GATE':{'kind','actor_ref','operation','object_ref','recipient_ref'},
+    'ELAPSED_DROP_IN_RESULT':{'kind','program_ref','window_ref','activity','max_age','minimum','maximum'},
+    'RECENT_INDEPENDENT_MARK_ERASURE':{'kind','object_ref','origin_actor_ref','other_actor_ref',
+        'origin_act_ref','erasure_act_ref','max_age'},
+    'RECENT_HOUSEHOLD_STANDING_SETTLEMENT':{'kind','household_ref','settlement_ref','max_age','minimum','maximum'},
+    'RECENT_STANDING_RENT_EFFECT':{'kind','terms_ref','rent_ref','standing_ref','max_age','minimum'},
+    'ACTOR_FEASIBLE_RESIDENTIAL_APPLICATION':{'kind','actor_ref','terms_ref'},
+    'ACTOR_FEASIBLE_DEPENDENT_TRANSPORT':{'kind','actor_ref','child_ref','destination_ref'},
+    'DEPENDENT_ARRIVAL_OTHER_CULTURAL_OPENING':{'kind','child_ref','other_ref','crossing_ref','program_ref','activity','max_crossing_gap'},
+}
+
+
+def qualify_notice_context_requirements(rows):
+    import math
+    from .organism import ACTIONS
+    from .ordinary_occasions import DROP_IN_ACTIVITIES
+    if type(rows) is not list or not 1<=len(rows)<=12:
+        raise ValueError('CONTINGENT_CONTEXT_INVALID_COUNT')
+    from .types import digest
+    seen=set()
+    for q in rows:
+        if (type(q) is not dict or type(q.get('kind')) is not str
+                or set(q)!=CONTEXT_FIELDS.get(q['kind'])):
+            raise ValueError('CONTINGENT_CONTEXT_INVALID_PREDICATE')
+        kind=q['kind']
+        if kind=='DEPENDENT_ARRIVAL_OTHER_CULTURAL_OPENING' and (q['child_ref']==q['other_ref']
+                or q['activity'] not in ('SING','PRACTICE','REST') or type(q['max_crossing_gap']) is not int
+                or not 1<=q['max_crossing_gap']<=32):
+            raise ValueError('CONTINGENT_CONTEXT_INVALID_DEPENDENT_CULTURAL_OPENING')
+        if kind=='RECENT_INDEPENDENT_MARK_ERASURE' and (
+                q['origin_actor_ref']==q['other_actor_ref'] or q['origin_act_ref']==q['erasure_act_ref']
+                or type(q['max_age']) is not int or not 0<=q['max_age']<=16):
+            raise ValueError('CONTINGENT_CONTEXT_INVALID_INDEPENDENT_MARK_ERASURE')
+        if kind=='ELAPSED_DROP_IN_RESULT' and (
+                q['activity'] not in DROP_IN_ACTIVITIES or type(q['max_age']) is not int or not 0<=q['max_age']<=3650
+                or any(type(q[k]) is not int or not 0<=q[k]<=32 for k in ('minimum','maximum'))
+                or q['minimum']>q['maximum']):
+            raise ValueError('CONTINGENT_CONTEXT_INVALID_ELAPSED_DROP_IN')
+        if kind=='RECENT_HOUSEHOLD_STANDING_SETTLEMENT' and (
+                type(q['max_age']) is not int or not 0<=q['max_age']<=3650
+                or any(type(q[k]) not in (int,float) or not math.isfinite(q[k]) or not 0<=q[k]<=1000000
+                       for k in ('minimum','maximum')) or q['minimum']>q['maximum']):
+            raise ValueError('CONTINGENT_CONTEXT_INVALID_HOUSEHOLD_STANDING_SETTLEMENT')
+        if kind=='RECENT_STANDING_RENT_EFFECT' and (
+                type(q['max_age']) is not int or not 0<=q['max_age']<=3650
+                or type(q['minimum']) not in (int,float) or not math.isfinite(q['minimum'])
+                or not 0<q['minimum']<=1000000):
+            raise ValueError('CONTINGENT_CONTEXT_INVALID_STANDING_RENT_EFFECT')
+        ident=digest(q)
+        if ident in seen:raise ValueError('CONTINGENT_CONTEXT_DUPLICATE_PREDICATE')
+        seen.add(ident)
+        for k,v in q.items():
+            if k in ('kind','glance_features','max_age','minimum','maximum','max_crossing_gap'):continue
+            if k in ('object_ref','recipient_ref') and kind=='BODY_AND_STRUCTURAL_GATE' and v is None:continue
+            if type(v) is not str or not v.strip() or len(v)>160:
+                raise ValueError('CONTINGENT_CONTEXT_INVALID_REFERENCE')
+        if kind=='PRESENT_MATERIAL_OBJECT':
+            f=q['glance_features']
+            if (type(f) is not dict or not set(f)<={'hue','contour'}
+                    or any(type(v) is not str or not v or len(v)>80 for v in f.values())):
+                raise ValueError('CONTINGENT_CONTEXT_INVALID_SURFACE')
+        if kind=='RECENT_PUBLIC_ACT' and (q['operation'] not in ACTIONS or
+                type(q['max_age']) is not int or not 0<=q['max_age']<=16):
+            raise ValueError('CONTINGENT_CONTEXT_INVALID_OCCURRENCE')
+        if kind in ('ACTIVE_PUBLIC_DROP_IN','AVAILABLE_MATERIAL_DROP_IN') and q['activity'] not in DROP_IN_ACTIVITIES:
+            raise ValueError('CONTINGENT_CONTEXT_INVALID_ACTIVITY')
+        if kind=='CURRENT_ENVIRONMENT' and (q['light'] not in ('lit','dark')
+                or q['sound_path'] not in ('audible','blocked')):
+            raise ValueError('CONTINGENT_CONTEXT_INVALID_ENVIRONMENT')
+        if kind=='BODY_AND_STRUCTURAL_GATE' and q['operation'] not in ACTIONS:
+            raise ValueError('CONTINGENT_CONTEXT_INVALID_OPERATION')
+
+
+def resolve_notice_context(world,actors,location,requirements):
+    """Resolve concrete alternative contexts through the existing owners.
+
+    No insertion of a missing Other or object, no fabricated response, no
+    assertion that an accessible surface was attended to. BODY_AND_STRUCTURAL
+    is only its named partial feasibility check, not a successful action.
+    All rows are objective analysis and stay out of the public sensory cue.
+    """
+    from .types import digest
+    from .material_objects import material_objects_present,ordinary_surface
+    from .ordinary_occasions import (charters,drop_in_publication,active_drop_in_ref,drop_in_window,DROP_IN_SERIES_POLICY,
+        drop_in_material_context,drop_in_physical_context,MATERIAL_PLAY_ACTIVITIES,history as occasion_history)
+    from .world import site_environment_at
+    from .organism import eligible
+    from .material_conjunction import evaluate_material_conjunction
+    now=world['clock'];receipts=[]
+    for q in requirements:
+        kind=q['kind'];basis=None
+        if kind=='PRESENT_MATERIAL_OBJECT':
+            objects=[o for o in material_objects_present(world,location) if o['id']==q['object_ref']]
+            if len(objects)==1:
+                obj=objects[0];features=ordinary_surface(world,obj,close=False)
+                if not q['glance_features'] or q['glance_features']==features:
+                    basis={'object_ref':obj['id'],'glance_features':features}
+        elif kind=='KNOWN_OTHER_NOT_PRESENT':
+            aid=q['actor_ref']
+            if aid in actors and world['positions'].get(aid) in world['sites'] and world['positions'][aid]!=location:
+                basis={'actor_ref':aid,'not_at_site':location}
+        elif kind=='RECENT_PUBLIC_ACT':
+            events=[e for e in world.get('public_history',[]) if
+                e.get('primary_occurrence_cue_ref')==q['cue_ref'] and e.get('actor')==q['actor_ref']
+                and e.get('action')==q['operation'] and e.get('status')=='PERFORMED'
+                and type(e.get('clock')) is int and 0<=now-e['clock']<=q['max_age']]
+            cues=[c for c in world.get('cues',[]) if c.get('id')==q['cue_ref']
+                and c.get('source_actor')==q['actor_ref'] and c.get('location')==location
+                and c.get('private_to') is None]
+            if q['actor_ref'] in actors and len(events)==len(cues)==1 and events[0]['clock']==cues[0]['clock']:
+                basis={'event_cue_ref':q['cue_ref'],'event_clock':events[0]['clock'],
+                    'operation':q['operation'],'actor_ref':q['actor_ref']}
+        elif kind=='ACTIVE_PUBLIC_DROP_IN':
+            p=charters(world).get(q['program_ref'])
+            ref=active_drop_in_ref(p,now) if p is not None else None
+            if ref is not None and p['site']==location and p['activity']==q['activity']:
+                notice=drop_in_publication(world,p,now)
+                if notice is not None:
+                    basis={'program_ref':p['id'],'charter_digest':digest(p),'notice_ref':notice['id'],
+                        'notice_digest':digest(notice),'not_actual_attendance':True,
+                        **({'active_window_ref':ref,'active_window':list(drop_in_window(p,ref))}
+                           if p['policy']==DROP_IN_SERIES_POLICY else {})}
+        elif kind=='AVAILABLE_MATERIAL_DROP_IN':
+            p=charters(world).get(q['program_ref'])
+            ref=active_drop_in_ref(p,now) if p is not None else None
+            if (ref is not None and p['site']==location and p['activity']==q['activity']
+                    and p.get('required_material_context',{}).get('object_ref')==q['object_ref']
+                    and len(occasion_history(world)[4].get(ref,{}))<p['places']):
+                notice=drop_in_publication(world,p,now);context=drop_in_material_context(world,p)
+                physical=drop_in_physical_context(world,p) if p['activity'] in MATERIAL_PLAY_ACTIVITIES else None
+                if notice is not None and context is not None and (p['activity'] not in MATERIAL_PLAY_ACTIVITIES or physical is not None):
+                    basis={'program_ref':p['id'],'charter_digest':digest(p),'notice_ref':notice['id'],
+                        'notice_digest':digest(notice),'active_window_ref':ref,'active_window':list(drop_in_window(p,ref)),
+                        'remaining_places':p['places']-len(occasion_history(world)[4].get(ref,{})),
+                        'material_context_receipt':context,
+                        **({'physical_context_receipt':physical} if physical is not None else {}),
+                        'not_personal_entitlement_or_actual_attendance':True}
+        elif kind=='RECENT_INDEPENDENT_MARK_ERASURE':
+            from .material_objects import ordinary_erased_mark_origin
+            if q['origin_actor_ref'] in actors and q['other_actor_ref'] in actors:
+                row=ordinary_erased_mark_origin(world,q['object_ref'],q['erasure_act_ref'])
+                if (row is not None and row['origin_participant_kind']==row['erasure_participant_kind']=='ACTOR'
+                        and row['origin_participant']==q['origin_actor_ref']
+                        and row['erasure_participant']==q['other_actor_ref']
+                        and row['origin_act_ref']==q['origin_act_ref'] and row['erasure_site']==location
+                        and 0<=now-row['erasure_clock']<=q['max_age']):
+                    basis=row
+        elif kind=='ELAPSED_DROP_IN_RESULT':
+            from .ordinary_occasions import elapsed_drop_in_result
+            actual=elapsed_drop_in_result(world,q['program_ref'],q['window_ref'],location,q['activity'])
+            if (actual is not None and 0<=now-actual['through_clock']<=q['max_age']
+                    and q['minimum']<=actual['actual_performed_count']<=q['maximum']):
+                basis=actual
+        elif kind=='RECENT_HOUSEHOLD_STANDING_SETTLEMENT':
+            from .household_reproduction import actual_household_standing_settlement
+            row=actual_household_standing_settlement(world,q['household_ref'],q['settlement_ref'])
+            if (row is not None and row['site']==location and 0<=now-row['clock']<=q['max_age']
+                    and q['minimum']<=row['cash_paid']<=q['maximum']):basis=row
+        elif kind=='RECENT_STANDING_RENT_EFFECT':
+            from .residential_tenure import same_boundary_standing_support_and_rent
+            row=same_boundary_standing_support_and_rent(world,q['terms_ref'],q['rent_ref'],q['standing_ref'])
+            if (row is not None and row['site']==location and 0<=now-row['clock']<=q['max_age']
+                    and row['local_rent_payment_difference']>=q['minimum']):basis=row
+        elif kind=='DEPENDENT_ARRIVAL_OTHER_CULTURAL_OPENING':
+            from .ordinary_occasions import feasible_cultural_contact_after_dependent_arrival
+            basis=feasible_cultural_contact_after_dependent_arrival(world,actors,location,q['child_ref'],
+                q['other_ref'],q['crossing_ref'],q['program_ref'],q['activity'],q['max_crossing_gap'])
+        elif kind=='ACTOR_FEASIBLE_DEPENDENT_TRANSPORT':
+            from .ordinary_mobility import feasible_dependent_transport
+            basis=feasible_dependent_transport(world,actors,location,q['actor_ref'],q['child_ref'],q['destination_ref'])
+        elif kind=='ACTOR_FEASIBLE_RESIDENTIAL_APPLICATION':
+            from .residential_tenure import feasible_residential_application
+            basis=feasible_residential_application(world,actors,location,q['actor_ref'],q['terms_ref'])
+        elif kind=='CURRENT_ENVIRONMENT':
+            env=site_environment_at(world,location,now)
+            if env is not None and (env['light'],env['sound_path'])==(q['light'],q['sound_path']):
+                basis={k:env[k] for k in ('source_ref','source_digest','phase_index','light','sound_path')}
+        elif kind=='BODY_AND_STRUCTURAL_GATE':
+            a=actors.get(q['actor_ref'])
+            if a is not None and world['positions'].get(a['id'])==location and a.get('location')==location:
+                allowed,_=eligible(a['body'],q['operation'])
+                if allowed:
+                    gate=evaluate_material_conjunction(world,a['id'],location,q['operation'],
+                        object_ref=q['object_ref'],recipient_ref=q['recipient_ref'])
+                    if gate['decision'] not in ('BLOCKED','UNRESOLVED'):
+                        basis={'actor_ref':a['id'],'operation':q['operation'],
+                            'gate_decision':gate['decision'],'gate_readset':copy(gate['readset']),
+                            'not_full_action_qualification':True}
+        if basis is None:return None
+        receipt={'kind':kind,'requirement_digest':digest(q),'site':location,'clock':now,
+            'basis':basis,'not_actor_knowledge_or_response':True,'grade':GRADE}
+        receipt['id']=stable_id('contingent_context',receipt);receipts.append(receipt)
+    return receipts
+
+
 def qualify_contingent_world_notice(world, actors, proposal):
     """Qualify a *shared candidate occasion* in one independently continuing world.
 
@@ -767,10 +969,11 @@ def qualify_contingent_world_notice(world, actors, proposal):
     injury, health outcome, treatment effect or actor response. Actual material
     consequences require the already competent world/event owners.
     """
-    if type(proposal) is not dict or set(proposal) != {
-            'offer_id', 'at_world_clock', 'location', 'kind', 'tags',
-            'description', 'required_actor_locations'}:
+    fields={'offer_id', 'at_world_clock', 'location', 'kind', 'tags',
+            'description', 'required_actor_locations'}
+    if type(proposal) is not dict or set(proposal) not in (fields,fields|{'required_context'}):
         raise ValueError('CONTINGENT_NOTICE_INVALID_CONTRACT')
+    if 'required_context' in proposal:qualify_notice_context_requirements(proposal['required_context'])
     offer_id=proposal['offer_id']
     clock=proposal['at_world_clock']
     location=proposal['location']
@@ -806,10 +1009,46 @@ def qualify_contingent_world_notice(world, actors, proposal):
     if any(world['positions'].get(aid)!=site for aid,site in requires.items()):
         return {'status':'INAPPLICABLE_ACTOR_LIFE_DIVERGED',
                 'offer_id':offer_id,'world_id':world.get('id')}
+    extra={}
+    if 'required_context' in proposal:
+        context=resolve_notice_context(world,actors,location,proposal['required_context'])
+        if context is None:return {'status':'INAPPLICABLE_ACTUAL_CONTEXT_DIVERGED',
+            'offer_id':offer_id,'world_id':world.get('id')}
+        from .types import digest
+        extra={'qualified_context_analyst_only':context,'qualified_context_digest':digest(context)}
     return {'status':'ELIGIBLE_SOURCEFREE_NOTICE_ONLY',
-            'offer_id':offer_id,'world_id':world.get('id'),
+            'offer_id':offer_id,'world_id':world.get('id'),**extra,
             'no_world_outcome_or_actor_knowledge_inferred':True,
             'not_an_external_news_source_verification':True}
+
+
+def contingent_notice_context_receipt(proposal,verdict):
+    """Bind actual qualified pre-admission context to the world event, ledger only."""
+    from .types import digest
+    if verdict.get('status')!='ELIGIBLE_SOURCEFREE_NOTICE_ONLY' or verdict.get('offer_id')!=proposal.get('offer_id'):
+        raise ValueError('CONTINGENT_NOTICE_UNQUALIFIED_CONTEXT_RECEIPT')
+    if 'required_context' not in proposal:
+        if 'qualified_context_analyst_only' in verdict or 'qualified_context_digest' in verdict:
+            raise ValueError('CONTINGENT_NOTICE_UNEXPECTED_CONTEXT')
+        return {}
+    context=verdict.get('qualified_context_analyst_only')
+    if (type(context) is not list or len(context)!=len(proposal['required_context'])
+            or verdict.get('qualified_context_digest')!=digest(context)):
+        raise ValueError('CONTINGENT_NOTICE_CONTEXT_RECEIPT_MISMATCH')
+    row={'offer_id':proposal['offer_id'],'world_id':verdict['world_id'],
+         'at_world_clock':proposal['at_world_clock'],'proposal_hash':digest(proposal),
+         'qualified_context_digest':digest(context),'qualified_context_analyst_only':copy(context),
+         'not_actor_knowledge_or_fated_outcome':True,'grade':GRADE}
+    row['id']=stable_id('contingent_context_receipt',row)
+    return {'contingent_context_receipt_analyst_only':row}
+
+
+def settle_external_notice_boundary(world):
+    """Same objective boundary hook as actual activity and aggregate passage."""
+    from .institutional_reproduction import settle_finite_hall_window
+    settle_finite_hall_window(world)
+    settle_human_offer_deadlines(world)
+    settle_meeting_deadlines(world)
 
 
 def qualify_mixed_history_schedule(world,processes):

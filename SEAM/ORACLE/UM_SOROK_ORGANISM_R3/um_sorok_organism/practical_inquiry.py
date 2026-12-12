@@ -156,3 +156,154 @@ def choose_grounded_public_inquiry(options):
         'selection_is_not_conscious_explanation':True,
         'public_notice_ref_analyst_only':choice['world_request']['material_object_ref'],
     }
+
+
+# HA XXXI: explicitly posted destination references, not a hidden route map.
+PUBLIC_DESTINATION_GROUND='PERSONALLY_INSPECTED_PUBLIC_DESTINATION'
+
+
+def public_destination_terms(words):
+    """Bounded authored vocabulary, not natural-language comprehension.
+
+    A publisher may include destination:<site-ref> in public terms.
+    The reference is a fallible name; existence, access and route are
+    never inferred from it. No scanning world sites for names.
+    """
+    import re
+    if type(words) is not list or len(words)>64 or words[:2]!=['inspect','public_notice']:return []
+    return sorted({w[len('destination:'):] for w in words[2:]
+        if type(w) is str and re.fullmatch(r'destination:[A-Za-z0-9][A-Za-z0-9_.-]{0,79}',w)})[:8]
+
+
+def _public_destination_receipt_matches(actor,exposure,sign,notice):
+    """Exact retained public inscription and private-to-actor reception."""
+    aid=actor;clock=exposure.get('inspected_at_clock');site=notice.get('location')
+    start=notice.get('effective_from',0);end=notice.get('effective_until')
+    words=exposure.get('public_words_available');terms=notice.get('public_terms')
+    return bool(type(clock) is int and clock>=1 and type(start) is int
+        and start<=clock-1 and (end is None or type(end) is int and clock-1<=end)
+        and notice.get('public') is True and isinstance(site,str) and site
+        and isinstance(notice.get('id'),str) and notice['id']==exposure.get('public_notice_ref')==sign.get('public_notice_ref')
+        and sign.get('id')==exposure.get('received_cue_ref') and sign.get('source_actor')==aid
+        and sign.get('private_to')==aid and sign.get('kind')=='performed_inspect'
+        and sign.get('clock')==clock and sign.get('location')==site
+        and type(terms) is list and all(type(t) is str for t in terms)
+        and words==sign.get('tags')==['inspect','public_notice']+terms
+        and not exposure.get('private_statement_not_public_content')
+        and not any(t.startswith('own_') and 'statement' in t for t in terms)
+        and public_destination_terms(words)
+        and exposure.get('id')==stable_id('encountered_public_notice',{
+            'actor':aid,'event':exposure.get('event_ref'),'notice':notice['id'],'received_cue':sign['id']}))
+
+
+def public_destination_sources(world,actor,as_of_clock):
+    """Independent actual INSPECT and actor-local reception, before election."""
+    from .ordinary_occasions import _personally_lived_occurrence
+    if type(as_of_clock) is not int or as_of_clock>world['clock']:return []
+    aid=actor['id'];out=[]
+    for n in actor.get('notice_exposures',[]):
+        if not public_destination_terms(n.get('public_words_available')):continue
+        clock=n.get('inspected_at_clock')
+        if type(clock) is not int or clock>as_of_clock:continue
+        signs=[s for s in world.get('cues',[]) if s.get('id')==n.get('received_cue_ref')]
+        notices=[s for s in world.get('public_notices',[]) if s.get('id')==n.get('public_notice_ref')]
+        if len(signs)!=1 or len(notices)!=1 or not _public_destination_receipt_matches(aid,n,signs[0],notices[0]):continue
+        if sum(q.get('id')==n['id'] for q in actor.get('notice_exposures',[]))!=1:continue
+        events=[e for e in world.get('public_history',[]) if e.get('primary_occurrence_cue_ref')==signs[0]['id']
+                and e.get('object_ref')==notices[0]['id']]
+        if len(events)!=1:continue
+        own=_personally_lived_occurrence(world,actor,events[0],'INSPECT',notices[0]['location'])
+        if not own or own['event_ref']!=n.get('event_ref') or own['experience_ref']!=n.get('experience_ref'):continue
+        from .types import digest
+        for destination in public_destination_terms(n['public_words_available']):
+            out.append({'notice_ref':notices[0]['id'],'exposure_ref':n['id'],
+                'exposure_digest':digest(n),'clock':clock,'received_at_site':notices[0]['location'],
+                'destination_ref':destination,**own})
+    return sorted(out,key=lambda q:(q['clock'],q['exposure_ref'],q['destination_ref']))
+
+
+def public_destination_option(actor,clock,origin,source):
+    """Pure option composition over an already qualified historical source."""
+    dest=source['destination_ref']
+    if dest==origin or source['clock']>clock:return None
+    basis={'actor':actor,'clock':clock,'origin':origin,'source':source}
+    return {'option_id':stable_id('public_destination_attempt',basis),
+        'actor':actor,'as_of_clock':clock,'operation':'MOVE','project_id':None,
+        'grounds_status':PUBLIC_DESTINATION_GROUND,
+        'binding_status':'PUBLICLY_NAMED_DESTINATION_NOT_ROUTE_OR_PERMISSION',
+        'world_request':{'operation':'MOVE','addressed_party_ref':None,'material_object_ref':dest},
+        'received_destination_source':copy(source),'departure_site':origin,
+        'anticipated_difference':None,'beneficiary_as_apprehended':None,'priority':None,
+        'not_actor_self_account':True,'not_world_outcome':True,'source_grade':GRADE}
+
+
+def public_destination_alternatives(world,actor,access):
+    """Actor-local fallible exploration. No objective feasibility filtering."""
+    aid=actor['id'];clock=world['clock'];site=access.location
+    if (access.actor!=aid or access.world_clock!=clock or world['positions'].get(aid)!=site
+            or actor.get('location')!=site or actor['body'].get('language',0)<.35
+            or not eligible(actor['body'],'MOVE')[0]):return []
+    if not actor.get('notice_exposures'):return []
+    out=[];seen=set()
+    for source in reversed(public_destination_sources(world,actor,clock)):
+        dest=source['destination_ref']
+        if dest in seen:continue
+        row=public_destination_option(aid,clock,site,source)
+        if row is not None:
+            seen.add(dest);out.append(row)
+        if len(out)>=8:break
+    return out
+
+
+def qualifies_public_destination_selection(world,actor,access,action,selected,option_id,selected_refs,trial_choice,requesting_actor):
+    if (action!='MOVE' or type(selected) is not dict or type(option_id) is not str
+            or selected.get('option_id')!=option_id or selected_refs
+            or trial_choice is not None or requesting_actor is not None
+            or selected.get('grounds_status')!=PUBLIC_DESTINATION_GROUND):return False
+    return sum(row==selected for row in public_destination_alternatives(world,actor,access))==1
+
+
+def possible_public_destination_arrival_formations(world,actor,experience,event_ref):
+    """A personally elected, actually reached destination may become history.
+
+    Requalify the previous inscription and exact selected option at the
+    earlier election clock. A merely named or unsuccessfully approached
+    place is not treated as a lived arrival. Generic formation remains.
+    """
+    from .ordinary_occasions import _personally_lived_occurrence
+    aid=actor['id'];clock=experience.get('clock');site=experience.get('location')
+    if (experience.get('actor')!=aid or experience.get('own_action')!='MOVE'
+            or experience.get('status')!='PERFORMED' or type(clock) is not int
+            or clock!=world['clock'] or world['positions'].get(aid)!=site):return []
+    paths=[p for p in actor.get('evidence_paths',[]) if p.get('event')==event_ref
+           and p.get('experience_ref')==experience.get('ref')]
+    if len(paths)!=1:return []
+    p=paths[0];sel=p.get('selected_public_destination_analytic_only')
+    if not isinstance(sel,dict) or not isinstance(sel.get('received_destination_source'),dict):return []
+    source=sel['received_destination_source'];origin=sel.get('departure_site')
+    if (not isinstance(origin,str) or not origin or origin==site or source.get('destination_ref')!=site
+            or source not in public_destination_sources(world,actor,clock-1)
+            or sel!=public_destination_option(aid,clock-1,origin,source)
+            or p.get('own_action')!='MOVE' or p.get('selected_project_refs')!=[]
+            or p.get('purpose_status')!='ACTOR_POLICY_NO_ATTESTED_PROJECT_PURPOSE'
+            or p.get('practical_option_ref')!=sel['option_id']
+            or p.get('provisional_end_trial_ref_analytic_only')):return []
+    events=[e for e in world.get('public_history',[]) if e.get('actor')==aid
+            and e.get('action')=='MOVE' and e.get('object_ref')==site and e.get('clock')==clock]
+    if len(events)!=1:return []
+    own=_personally_lived_occurrence(world,actor,events[0],'MOVE',site)
+    if not own or own['event_ref']!=event_ref or own['experience_ref']!=experience['ref']:return []
+    eps=[e for e in actor.get('lived_genesis_episodes',[]) if e.get('id')==own['episode_ref']]
+    if (len(eps)!=1 or eps[0].get('selection_source')!='ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE'
+            or eps[0].get('selected_practical_option_ref')!=sel['option_id']
+            or eps[0].get('selected_project_refs')!=[] or eps[0].get('selected_possible_end_trial_ref')
+            or eps[0].get('selected_addressed_party_ref') is not None):return []
+    signs=[s for s in experience.get('perceived_cues',[]) if s.get('id')==own['perceived_cue_ref']
+           and s.get('kind')=='performed_move' and s.get('source_actor')==aid]
+    if len(signs)!=1:return []
+    return [{'kind':'ADD_FORM','prior_received_notice_ref':source['notice_ref'],
+             'actually_reached_site':site,
+             'formation_basis':{'experience_ref':experience['ref'],'cue_refs':[own['perceived_cue_ref']],
+                 'prior_episode_refs':[source['episode_ref']],'source_form_refs':[],
+                 'retain_named_prior_episode_witnesses':True,'retain_current_receipt_witness':True},
+             'optional_formation_not_proof_of_comprehension_cause_or_new_means':True}]

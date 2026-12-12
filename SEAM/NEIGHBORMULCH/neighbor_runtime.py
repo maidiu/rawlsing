@@ -1316,6 +1316,11 @@ class NeighborEncounter:
         if reply_basis is not None:
             event.update(reply_to_cue_ref=reply_to_cue_ref,reply_to_actor_utterance=reply_basis)
         world.setdefault('neighbor_user_events', []).append(event)
+        if ordinary_object_act is not None and status=='PERFORMED':
+            from um_sorok_organism.material_objects import emit_ordinary_material_sound
+            obj=world['material_objects'][target_object_ref]
+            acoustic=emit_ordinary_material_sound(world,obj,ordinary_object_act['receipt']['id'])
+            if acoustic is not None:event['material_sound_cue_ref']=acoustic['id']
         settle_finite_hall_window(world)
         world.setdefault('neighbor_user_requests', {})[req_key] = {
             'event_ref': ref, 'payload_hash': payload_hash, 'status': status,
@@ -1330,6 +1335,7 @@ class NeighborEncounter:
              'user': self.user_id, 'payload_hash': payload_hash,
              'performed': status == 'PERFORMED',
              'candidate_cue_refs': [e['cue_ref'] for e in evidence],
+             **({'material_sound_cue_ref':event['material_sound_cue_ref']} if 'material_sound_cue_ref' in event else {}),
              **({'ordinary_object_act_ref':ordinary_object_act['receipt']['id']} if ordinary_object_act is not None and status=='PERFORMED' else {}),
              **({'meeting_ref':meeting_ref} if meeting_ref is not None else {}),
              **({'target_commitment_ref':target_commitment_ref}

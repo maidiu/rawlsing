@@ -71,6 +71,7 @@ class ParticularOccasionTrial(unittest.TestCase):
                         trial=a['possible_ends'][0]['trial_history'][0]
                         self.assertEqual(trial['selected_occasion_terms'],{'activity':'SING','start':10,'end':14})
                         self.assertEqual(trial['selected_occasion_world_request']['addressed_party_ref'],'father')
+                        self.assertNotIn('ordinary_course_basis_ref',trial)
                         self.assertFalse(history(w)[2])
                     self.assertEqual(bool(seen),mode!='no_notice')
                 self.assertTrue(r.verify()['valid'])

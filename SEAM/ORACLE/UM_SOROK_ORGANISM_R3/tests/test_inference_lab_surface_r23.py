@@ -33,6 +33,14 @@ class SurfaceIntakeR23(unittest.TestCase):
                 row["proposal_digest"]=digest(row["proposal"]);bad["sha256"]=digest(bad["payload"])
                 with self.assertRaisesRegex(ValueError,"EXPRESSION_EVENT_MISMATCH"):
                     verify_surface(bad,witness,source_head=HEAD)
+                if doc["payload"]["rows"][r["target_expression_seq"]]["packet"].get("expression_phase")=="RETROSPECTIVE_ACTOR_SURFACE":
+                    for field,value in (("expression_phase","PRIVATE_SELF_LANGUAGE_AFTER_SETTLEMENT"),
+                                        ("surface_is_fallible_not_operative_history_or_new_world_act",False)):
+                        bad=copy(doc);row=bad["payload"]["rows"][r["target_expression_seq"]]
+                        row["packet"][field]=value
+                        row["packet_digest"]=digest(row["packet"]);bad["sha256"]=digest(bad["payload"])
+                        with self.assertRaises(ValueError):
+                            verify_surface(bad,witness,source_head=HEAD)
                 bad=copy(witness);bad["surfaces"][0]["view"]["mandatory"]=[]
                 with self.assertRaisesRegex(ValueError,"WITNESS_BINDING"):
                     verify_surface(doc,bad,source_head=HEAD)
@@ -48,6 +56,40 @@ class SurfaceIntakeR23(unittest.TestCase):
         print("INFERENCE_LAB_R23 "+canonical({k:{x:y for x,y in v.items()
             if x not in ("source_head","workload_sha256","witness_sha256")}
             for k,v in results.items()}))
+
+    def test_profile_partition_and_historical_abi_identity(self):
+        import inference_lab_surface_r23 as surface
+        # Every recognized profile is classified exactly once; no arbitrary
+        # profile can be supplied as an alternate expression grammar.
+        self.assertEqual(surface.SOURCE_PROFILES,
+            surface.LEGACY_EXPRESSION_PROFILES+surface.TYPED_RETROSPECTIVE_PROFILES)
+        self.assertTrue(all(q not in surface.TYPED_RETROSPECTIVE_PROFILES for q in surface.LEGACY_EXPRESSION_PROFILES))
+        self.assertEqual(surface.LEGACY_EXPRESSION_PROFILES,(surface.PINS,surface.JOINED_PINS,surface.COUNTER_PINS,surface.PURCHASE_PINS,surface.ENSEMBLE_PINS,surface.PLURAL_PINS,surface.PLURAL_OPT_IN_PINS,surface.H06_JOINED_PINS,surface.H16_JOINED_PINS,surface.C03_JOINED_PINS,surface.C07_JOINED_PINS,surface.C09_JOINED_PINS,surface.C13_JOINED_PINS,surface.C15_JOINED_PINS,surface.C16_JOINED_PINS,surface.C17_JOINED_PINS,surface.C19_JOINED_PINS,surface.C20_JOINED_PINS,surface.C24_JOINED_PINS,surface.C26_JOINED_PINS,surface.C28_JOINED_PINS,surface.C30_JOINED_PINS,surface.C32_JOINED_PINS,surface.C35_JOINED_PINS,surface.C38_JOINED_PINS,surface.C41_JOINED_PINS,surface.C42_JOINED_PINS,surface.C44_JOINED_PINS,surface.C48_JOINED_PINS,surface.C54_JOINED_PINS,surface.C54_CONSOLIDATED_PINS,surface.C54_CARE_RESPONSE_PINS,surface.C56_PROSPECTIVE_CARE_PINS,surface.C62_COACTIVATION_COENACTMENT_PINS,surface.C64_JOINT_AFTERLIFE_PINS,surface.C66_OPEN_MATERIAL_PINS,surface.C67_OPEN_SOCIAL_PINS,surface.C68_BIRTH_CARE_PINS,surface.C69_RECURSIVE_MATERIAL_PINS,))
+        self.assertEqual(surface.TYPED_RETROSPECTIVE_PROFILES,(surface.C71_RECEIVED_EVENT_PINS,surface.C72_ORIGINARY_CONTEXT_PINS,surface.C73_SELECTED_MATERIAL_PINS,surface.C77_ORDINARY_TAKEUP_PINS,surface.C80_MATERIAL_CARE_PINS,surface.C81_EXERCISED_CARE_PINS,surface.C82_RESTORATIVE_CARE_PINS,surface.C83_MATERIAL_VARIATION_PINS,surface.C86_VOCAL_LIVELIHOOD_PINS,surface.C87_REMUNERATED_CULTURAL_PINS,surface.C_R23_A193_PINS,surface.C_R23_C6B7_PINS,surface.C_R23_0972_PINS,surface.C_R23_7F58_PINS,))
+        self.assertEqual(len({canonical(q) for q in surface.SOURCE_PROFILES}),len(surface.SOURCE_PROFILES))
+
+    def test_successor_typed_expression_profiles(self):
+        from unittest.mock import patch
+        import inference_lab_surface_r23 as surface
+        actual=surface.source_pins()
+        for target in (surface.C_R23_A193_PINS,surface.C_R23_C6B7_PINS,surface.C_R23_0972_PINS,surface.C_R23_7F58_PINS):
+            self.assertEqual(set(target),set(surface.PINS))
+            self.assertIn(target,surface.SOURCE_PROFILES)
+            for key in target:
+                bad={**target,key:"0"*40}
+                def hash_object(args,*,text):
+                    return bad[Path(args[-1]).relative_to(surface.REPO).as_posix()]+chr(10)
+                with patch.object(surface.subprocess,"check_output",side_effect=hash_object):
+                    with self.assertRaisesRegex(ValueError,"R23_INHERITED_SOURCE_DRIFT"):
+                        surface.capture_surface(HEAD)
+        if actual in (surface.C_R23_A193_PINS,surface.C_R23_C6B7_PINS,surface.C_R23_0972_PINS,surface.C_R23_7F58_PINS):
+            doc,witness,report=surface.capture_surface(HEAD)
+            self.assertEqual(witness["source_pins"],actual)
+            for row in doc["payload"]["rows"]:
+                self.assertEqual(row["packet"]["expression_phase"],"RETROSPECTIVE_ACTOR_SURFACE")
+                self.assertIs(row["packet"]["surface_is_fallible_not_operative_history_or_new_world_act"],True)
+            self.assertEqual(report["visitor_surface_semantic_calls"],0)
+            self.assertEqual(report["network_calls"],0)
 
     def test_exact_complete_source_profile_and_unknown_mixed_refusals(self):
         from unittest.mock import patch
@@ -124,7 +166,72 @@ class SurfaceIntakeR23(unittest.TestCase):
                     {**surface.C44_JOINED_PINS,neighbor:surface.C32_JOINED_PINS[neighbor]},
                     {**surface.C44_JOINED_PINS,runtime:"0"*40},
                     {**surface.C48_JOINED_PINS,runtime:"0"*40},
-                    {**surface.C48_JOINED_PINS,neighbor:"0"*40})
+                    {**surface.C48_JOINED_PINS,neighbor:"0"*40},
+                    {**surface.C54_JOINED_PINS,runtime:"0"*40},
+                    {**surface.C54_JOINED_PINS,neighbor:surface.C32_JOINED_PINS[neighbor]},
+                    {**surface.C54_JOINED_PINS,surface.R3+"/um_sorok_organism/semantics.py":surface.C32_JOINED_PINS[surface.R3+"/um_sorok_organism/semantics.py"]},
+                    {**surface.C54_CONSOLIDATED_PINS,runtime:"0"*40},
+                    {**surface.C54_CONSOLIDATED_PINS,neighbor:surface.C32_JOINED_PINS[neighbor]},
+                    {**surface.C54_CARE_RESPONSE_PINS,runtime:"0"*40},
+                    {**surface.C54_CARE_RESPONSE_PINS,neighbor:surface.C32_JOINED_PINS[neighbor]},
+                    {**surface.C56_PROSPECTIVE_CARE_PINS,runtime:"0"*40},
+                    {**surface.C56_PROSPECTIVE_CARE_PINS,neighbor:surface.C32_JOINED_PINS[neighbor]},
+                    {**surface.C62_COACTIVATION_COENACTMENT_PINS,runtime:surface.C56_PROSPECTIVE_CARE_PINS[runtime]},
+                    {**surface.C62_COACTIVATION_COENACTMENT_PINS,surface.R3+"/um_sorok_organism/semantics.py":surface.C56_PROSPECTIVE_CARE_PINS[surface.R3+"/um_sorok_organism/semantics.py"]},
+                    {**surface.C62_COACTIVATION_COENACTMENT_PINS,runtime:"0"*40},
+                    {**surface.C62_COACTIVATION_COENACTMENT_PINS,neighbor:surface.C32_JOINED_PINS[neighbor]},
+                    {**surface.C64_JOINT_AFTERLIFE_PINS,runtime:"0"*40},
+                    {**surface.C64_JOINT_AFTERLIFE_PINS,neighbor:surface.C32_JOINED_PINS[neighbor]},
+                    {**surface.C64_JOINT_AFTERLIFE_PINS,surface.R3+"/um_sorok_organism/semantics.py":surface.C56_PROSPECTIVE_CARE_PINS[surface.R3+"/um_sorok_organism/semantics.py"]},
+                    {**surface.C66_OPEN_MATERIAL_PINS,runtime:"0"*40},
+                    {**surface.C66_OPEN_MATERIAL_PINS,neighbor:surface.C32_JOINED_PINS[neighbor]},
+                    {**surface.C66_OPEN_MATERIAL_PINS,surface.R3+"/um_sorok_organism/semantics.py":surface.C56_PROSPECTIVE_CARE_PINS[surface.R3+"/um_sorok_organism/semantics.py"]},
+                    {**surface.C67_OPEN_SOCIAL_PINS,runtime:"0"*40},
+                    {**surface.C67_OPEN_SOCIAL_PINS,neighbor:surface.C32_JOINED_PINS[neighbor]},
+                    {**surface.C67_OPEN_SOCIAL_PINS,surface.R3+"/um_sorok_organism/semantics.py":surface.C56_PROSPECTIVE_CARE_PINS[surface.R3+"/um_sorok_organism/semantics.py"]},
+                    {**surface.C68_BIRTH_CARE_PINS,runtime:"0"*40},
+                    {**surface.C68_BIRTH_CARE_PINS,neighbor:surface.C32_JOINED_PINS[neighbor]},
+                    {**surface.C68_BIRTH_CARE_PINS,surface.R3+"/um_sorok_organism/semantics.py":surface.C56_PROSPECTIVE_CARE_PINS[surface.R3+"/um_sorok_organism/semantics.py"]},
+                    {**surface.C69_RECURSIVE_MATERIAL_PINS,runtime:"0"*40},
+                    {**surface.C69_RECURSIVE_MATERIAL_PINS,neighbor:surface.C32_JOINED_PINS[neighbor]},
+                    {**surface.C69_RECURSIVE_MATERIAL_PINS,surface.R3+"/um_sorok_organism/semantics.py":surface.C56_PROSPECTIVE_CARE_PINS[surface.R3+"/um_sorok_organism/semantics.py"]},
+                    {**surface.C71_RECEIVED_EVENT_PINS,runtime:"0"*40},
+                    {**surface.C71_RECEIVED_EVENT_PINS,neighbor:surface.C32_JOINED_PINS[neighbor]},
+                    {**surface.C71_RECEIVED_EVENT_PINS,surface.R3+"/um_sorok_organism/semantics.py":surface.C56_PROSPECTIVE_CARE_PINS[surface.R3+"/um_sorok_organism/semantics.py"]},
+                    {**surface.C72_ORIGINARY_CONTEXT_PINS,runtime:"0"*40},
+                    {**surface.C72_ORIGINARY_CONTEXT_PINS,neighbor:surface.C32_JOINED_PINS[neighbor]},
+                    {**surface.C72_ORIGINARY_CONTEXT_PINS,surface.R3+"/um_sorok_organism/semantics.py":surface.C56_PROSPECTIVE_CARE_PINS[surface.R3+"/um_sorok_organism/semantics.py"]},
+                    {**surface.C73_SELECTED_MATERIAL_PINS,runtime:"0"*40},
+                    {**surface.C73_SELECTED_MATERIAL_PINS,neighbor:surface.C32_JOINED_PINS[neighbor]},
+                    {**surface.C73_SELECTED_MATERIAL_PINS,surface.R3+"/um_sorok_organism/semantics.py":surface.C56_PROSPECTIVE_CARE_PINS[surface.R3+"/um_sorok_organism/semantics.py"]},
+                    {**surface.C77_ORDINARY_TAKEUP_PINS,runtime:"0"*40},
+                    {**surface.C77_ORDINARY_TAKEUP_PINS,neighbor:surface.C32_JOINED_PINS[neighbor]},
+                    {**surface.C77_ORDINARY_TAKEUP_PINS,surface.R3+"/um_sorok_organism/semantics.py":surface.C56_PROSPECTIVE_CARE_PINS[surface.R3+"/um_sorok_organism/semantics.py"]},
+                    {**surface.C80_MATERIAL_CARE_PINS,runtime:"0"*40},
+                    {**surface.C80_MATERIAL_CARE_PINS,neighbor:surface.C32_JOINED_PINS[neighbor]},
+                    {**surface.C80_MATERIAL_CARE_PINS,neighbor:surface.C77_ORDINARY_TAKEUP_PINS[neighbor]},
+                    {**surface.C80_MATERIAL_CARE_PINS,runtime:surface.C77_ORDINARY_TAKEUP_PINS[runtime]},
+                    {**surface.C80_MATERIAL_CARE_PINS,surface.R3+"/um_sorok_organism/semantics.py":surface.C56_PROSPECTIVE_CARE_PINS[surface.R3+"/um_sorok_organism/semantics.py"]},
+                    {**surface.C81_EXERCISED_CARE_PINS,runtime:"0"*40},
+                    {**surface.C81_EXERCISED_CARE_PINS,neighbor:surface.C77_ORDINARY_TAKEUP_PINS[neighbor]},
+                    {**surface.C81_EXERCISED_CARE_PINS,runtime:surface.C77_ORDINARY_TAKEUP_PINS[runtime]},
+                    {**surface.C81_EXERCISED_CARE_PINS,surface.R3+"/um_sorok_organism/semantics.py":surface.C56_PROSPECTIVE_CARE_PINS[surface.R3+"/um_sorok_organism/semantics.py"]},
+                    {**surface.C82_RESTORATIVE_CARE_PINS,runtime:"0"*40},
+                    {**surface.C82_RESTORATIVE_CARE_PINS,neighbor:surface.C77_ORDINARY_TAKEUP_PINS[neighbor]},
+                    {**surface.C82_RESTORATIVE_CARE_PINS,runtime:surface.C77_ORDINARY_TAKEUP_PINS[runtime]},
+                    {**surface.C82_RESTORATIVE_CARE_PINS,surface.R3+"/um_sorok_organism/semantics.py":surface.C56_PROSPECTIVE_CARE_PINS[surface.R3+"/um_sorok_organism/semantics.py"]},
+                    {**surface.C83_MATERIAL_VARIATION_PINS,runtime:"0"*40},
+                    {**surface.C83_MATERIAL_VARIATION_PINS,neighbor:surface.C77_ORDINARY_TAKEUP_PINS[neighbor]},
+                    {**surface.C83_MATERIAL_VARIATION_PINS,runtime:surface.C77_ORDINARY_TAKEUP_PINS[runtime]},
+                    {**surface.C83_MATERIAL_VARIATION_PINS,surface.R3+"/um_sorok_organism/semantics.py":surface.C56_PROSPECTIVE_CARE_PINS[surface.R3+"/um_sorok_organism/semantics.py"]},
+                    {**surface.C86_VOCAL_LIVELIHOOD_PINS,runtime:"0"*40},
+                    {**surface.C86_VOCAL_LIVELIHOOD_PINS,neighbor:surface.C77_ORDINARY_TAKEUP_PINS[neighbor]},
+                    {**surface.C86_VOCAL_LIVELIHOOD_PINS,runtime:surface.C77_ORDINARY_TAKEUP_PINS[runtime]},
+                    {**surface.C86_VOCAL_LIVELIHOOD_PINS,surface.R3+"/um_sorok_organism/semantics.py":surface.C56_PROSPECTIVE_CARE_PINS[surface.R3+"/um_sorok_organism/semantics.py"]},
+                    {**surface.C87_REMUNERATED_CULTURAL_PINS,runtime:"0"*40},
+                    {**surface.C87_REMUNERATED_CULTURAL_PINS,neighbor:surface.C77_ORDINARY_TAKEUP_PINS[neighbor]},
+                    {**surface.C87_REMUNERATED_CULTURAL_PINS,runtime:surface.C77_ORDINARY_TAKEUP_PINS[runtime]},
+                    {**surface.C87_REMUNERATED_CULTURAL_PINS,surface.R3+"/um_sorok_organism/semantics.py":surface.C56_PROSPECTIVE_CARE_PINS[surface.R3+"/um_sorok_organism/semantics.py"]})
         # C28 and C32 share all pins except runtime. Substituting C28's
         # runtime therefore recreates an explicitly authorized historical
         # tuple, not a hybrid. Preserve that positive identity separately.

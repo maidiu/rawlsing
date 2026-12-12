@@ -15,7 +15,8 @@ from decimal import Decimal
 from .types import GRADE, copy, stable_id
 from .routine_sources import (verify_qualified_period_envelope, live_routine_situational_reason,
                               LIVED_CLASS, lived_work_permission_boundaries,
-                              realized_lived_process, match_reciprocal_routine_claims, REST_RECOVERY_KIND)
+                              realized_lived_process, match_reciprocal_routine_claims, REST_RECOVERY_KIND,
+                              ADULT_TRIAL_CLASS,adult_trial_envelope_matches)
 from .organism import eligible
 from .mediated_efficacy import COMPONENTS, preproject_exercise_basis, qualified_project_exercise_basis
 from .material_conjunction import qualify_aggregate_material_gate
@@ -124,31 +125,64 @@ def qualify_period_allocation(world,actors,processes,start_clock,days):
     if any(start_clock<t<start_clock+days for t,_ in food_production_boundaries(world,start_clock,start_clock+days)):
         raise ValueError('FOOD_PRODUCTION_SPLIT_AT_CHARTER_ACTIVATION')
     normalized=[];fraction_by_actor={};support_downgrades=[];withheld=[];bodily_withheld=[];situationally_withheld=[]
+    contingent=[];contingent_slots=set()
     claims=[];seen_lived=set()
     preproject_slots=set()
     routine_slots=set()
     scoped_project_slots=set();capacity_slots=set()
     for i,raw in enumerate(processes):
         hours,fraction=_typecheck(raw)
+        release_choice=raw.get('contingent_on_guardian_release',False)
+        election_basis=None;company_election_basis=None;ordinary_own_basis=None
+        if 'ordinary_own_course_option_ref' in raw:
+            from .release_course_election import qualify_ordinary_own_course_election
+            ordinary_own_basis=qualify_ordinary_own_course_election(world,actors,days,raw)
+            raw={k:v for k,v in raw.items() if k!='ordinary_own_course_option_ref'}
+        if 'company_course_option_ref' in raw:
+            from .release_course_election import qualify_company_course_election
+            company_election_basis=qualify_company_course_election(world,actors,days,raw)
+            raw={k:v for k,v in raw.items() if k!='company_course_option_ref'}
+        if 'release_course_option_ref' in raw:
+            from .release_course_election import qualify_release_course_election
+            election_basis=qualify_release_course_election(world,actors,days,raw)
+            raw={k:v for k,v in raw.items() if k!='release_course_option_ref'}
+        if 'contingent_on_guardian_release' in raw:
+            from .released_care_time import course_slot
+            if (release_choice is not True or raw['kind'] not in ('QUALIFIED_ROUTINE_PRACTICE',REST_RECOVERY_KIND,'QUALIFIED_WAGE_LABOR',SELF_MEAL_KIND,PURCHASE_KIND,PROVISION_KIND)
+                    or course_slot(raw) in contingent_slots
+                    or (raw['kind']=='QUALIFIED_WAGE_LABOR' and raw.get('operation') not in (None,'WORK'))
+                    or sum(isinstance(q,dict) and q.get('source_ref')==raw['source_ref'] for q in processes)!=1
+                    or (raw['kind']=='QUALIFIED_ROUTINE_PRACTICE' and
+                        (raw.get('mode') not in ('SOLO_COMPONENT_PRACTICE','PLURAL_COMPONENT_PRACTICE','RECIPROCAL_COMPONENT_PRACTICE') or raw.get('operation') not in ('SING','PRACTICE')
+                         or (raw.get('mode')!='SOLO_COMPONENT_PRACTICE' and raw.get('operation')!='SING')))):
+                raise ValueError('GUARDIAN_RELEASE_UNSUPPORTED_CONTINGENT_COURSE')
+            contingent_slots.add(course_slot(raw));raw={k:v for k,v in raw.items() if k!='contingent_on_guardian_release'}
         if "aggregate_work_capacity" in raw:
             raise ValueError("WORK_CAPACITY_MUST_BE_WORLD_OWNED")
         source_confirmation=verify_qualified_period_envelope(
             world,raw,start_clock,days)
         raw={**raw,'source_registry_confirmation':source_confirmation}
-        if raw['kind']==REST_RECOVERY_KIND and source_confirmation['source_grade']!=LIVED_CLASS:
+        if company_election_basis:raw.update(company_course_option_ref=company_election_basis['option_id'],company_course_election_basis=company_election_basis)
+        if ordinary_own_basis:raw.update(ordinary_own_course_option_ref=ordinary_own_basis['option_id'],ordinary_own_course_election_basis=ordinary_own_basis)
+        trial_source=source_confirmation['source_grade']==ADULT_TRIAL_CLASS
+        if trial_source and (not ordinary_own_basis or not adult_trial_envelope_matches(world,raw)):
+            raise ValueError('ADULT_TRIAL_REQUIRES_EXACT_OWN_ELECTION')
+        if release_choice and raw['kind']==PROVISION_KIND and source_confirmation['source_grade']!=LIVED_CLASS:
+            raise ValueError('RELEASED_FEEDING_REQUIRES_OWN_LIVED_SOURCE')
+        if raw['kind']==REST_RECOVERY_KIND and source_confirmation['source_grade']!=LIVED_CLASS and not trial_source:
             raise ValueError('REST_RECOVERY_REQUIRES_OWN_LIVED_SOURCE')
         a=raw['actor'];site=raw['location']
         conditional=raw.get('routine_window_application')
         if conditional not in (None,'SITUATED_CONDITIONAL_ROUTINE'):
             raise ValueError('HISTORICAL_TIME_UNKNOWN_ROUTINE_APPLICATION')
         lived_source=source_confirmation['source_grade']==LIVED_CLASS
-        if lived_source:
+        if lived_source or trial_source:
             if raw['source_ref'] in seen_lived:raise ValueError('LIVED_ROUTINE_DUPLICATE_ALLOCATION')
             seen_lived.add(raw['source_ref'])
         if raw['kind']=='QUALIFIED_WAGE_LABOR' and lived_work_permission_boundaries(
                 world,a,site,start_clock,start_clock+days-1):
             raise ValueError('LIVED_ROUTINE_SPLIT_AT_WORK_PERMISSION_CHANGE')
-        if lived_source and conditional!='SITUATED_CONDITIONAL_ROUTINE':
+        if (lived_source or trial_source) and conditional!='SITUATED_CONDITIONAL_ROUTINE':
             raise ValueError('LIVED_ROUTINE_REQUIRES_SITUATED_APPLICATION')
         if conditional:
             # The explicit aggregate premise is not unconditional conduct.
@@ -272,7 +306,7 @@ def qualify_period_allocation(world,actors,processes,start_clock,days):
         # labor even after moving away from the exposure. Existing legacy
         # background without qualified bodily history retains its old scope.
         vulnerable=any(x.get('actor')==a for x in world.get('bodily_material_history',[]))
-        if (lived_source or occupational or vulnerable) and operation is not None:
+        if (lived_source or trial_source or occupational or vulnerable or release_choice) and operation is not None:
             ok,why=eligible(actors[a]['body'],operation)
             if not ok:
                 bodily_withheld.append({'input_index':i,'source_ref':raw['source_ref'],
@@ -359,18 +393,30 @@ def qualify_period_allocation(world,actors,processes,start_clock,days):
                 # aggregate, not proof of consent on every unrendered day.
                 fraction_by_actor[supporter]=(
                     fraction_by_actor.get(supporter,0.)+hours*fraction)
+        if release_choice:
+            contingent.append((i,{**raw,'contingent_on_guardian_release':True,**({'release_course_option_ref':election_basis['option_id'],'release_course_election_basis':election_basis} if election_basis else {})},lived_source,hours*fraction));continue
         normalized.append(copy(raw))
         claims.append((i,raw,lived_source,hours*fraction))
         fraction_by_actor[a]=fraction_by_actor.get(a,0.)+hours*fraction
     # Unlike a legacy authored assisted fixture, actual reciprocal routines
     # each claim only their author's own time. Match before the budget check;
     # neither unilateral admission nor another's prior aid can spend time.
-    matched,unmatched=match_reciprocal_routine_claims(world,claims)
+    matched,unmatched=match_reciprocal_routine_claims(world,claims+contingent)
     def hold_joint(i,raw,reason):
         situationally_withheld.append({'input_index':i,'source_ref':raw['source_ref'],
             'actor':raw['actor'],'location':raw['location'],'start_clock':start_clock,
             'end_clock':start_clock+days,'reason':reason,'proposed_routine':copy(raw),
             'unexecuted_premise_not_missed_duty_or_sensed_event':True})
+    # Defer the entire independently matched plural course, including partners
+    # paying ordinary time, until actual guardian release is qualified.
+    from .released_care_time import joint_ref
+    deferred_groups={joint_ref(matched[i]) for i,_,_,_ in contingent if i in matched and joint_ref(matched[i])}
+    deferred=[]
+    for i,raw,lived,amount in contingent:
+        if raw.get('mode') in ('PLURAL_COMPONENT_PRACTICE','RECIPROCAL_COMPONENT_PRACTICE'):
+            if i not in matched:hold_joint(i,raw,'NO_COMPLETE_INDEPENDENT_JOINT_ROUTINE');continue
+            actual=matched[i];deferred.append((i,actual,lived,actual['hours_per_active_day']*actual['provisional_exposure_fraction']))
+        else:deferred.append((i,raw,lived,amount))
     if matched or unmatched:
         revised=[]
         for i,raw,lived,amount in claims:
@@ -379,6 +425,8 @@ def qualify_period_allocation(world,actors,processes,start_clock,days):
                 hold_joint(i,raw,unmatched[i]);continue
             if i in matched:
                 actual=matched[i];dose=actual['hours_per_active_day']*actual['provisional_exposure_fraction']
+                if joint_ref(actual) in deferred_groups:
+                    fraction_by_actor[raw['actor']]-=amount;deferred.append((i,actual,lived,dose));continue
                 fraction_by_actor[raw['actor']]+=dose-amount
                 revised.append((i,actual,lived,dose))
             else:revised.append((i,raw,lived,amount))
@@ -419,9 +467,21 @@ def qualify_period_allocation(world,actors,processes,start_clock,days):
         still_over={a for a,x in fraction_by_actor.items() if x>ACTIVE_HOURS+1e-9}
         if still_over:
             raise ValueError('HISTORICAL_TIME_OVERBOOKED_ACTOR:'+','.join(sorted(still_over)))
-        normalized=[copy(raw) for i,raw,_,_ in claims if i not in removed]
+        claims=[c for c in claims if c[0] not in removed]
+        normalized=[copy(raw) for _,raw,_,_ in claims]
+    time_uses=[]
+    if deferred:
+        from .released_care_time import qualify_contingent_courses
+        admitted,time_uses,denied=qualify_contingent_courses(world,actors,normalized,sorted(deferred,key=lambda c:c[0]),fraction_by_actor,start_clock,days,ACTIVE_HOURS)
+        for i,raw,lived,amount in admitted:
+            claims.append((i,raw,lived,amount))
+            if not raw.get('contingent_on_guardian_release'):
+                a=raw['actor'];fraction_by_actor[a]=fraction_by_actor.get(a,0.)+amount
+        for i,raw,reason in denied:hold_joint(i,raw,reason)
+        normalized=[copy(raw) for _,raw,_,_ in sorted(claims,key=lambda c:c[0])]
     return {
         'qualified':normalized,
+        **({'guardian_release_time_uses':time_uses} if time_uses else {}),
         **({'structurally_withheld_processes':withheld} if withheld else {}),
         **({'bodily_withheld_processes':bodily_withheld} if bodily_withheld else {}),
         **({'situationally_withheld_processes':situationally_withheld} if situationally_withheld else {}),
@@ -651,6 +711,8 @@ def apply_period_allocation(world,actors,allocation):
     if guardian_release:
         reserve=plan_reserve(world,actors,allocation,supplemental=supplemental,guardian_release=guardian_release)
         if plan_guardian_care_release(world,allocation,reserve)!=guardian_release:raise ValueError('SUPPLEMENTAL_CARE_SUPPORT_CHANGED_DURING_ALLOCATION')
+    from .released_care_time import validate_time_uses
+    validate_time_uses(allocation,guardian_release)
     from .care_compensation import plan_period_claims,settle_period
     wage_plan=_plan_wages(world,allocation['qualified'],start,days,additional_claims=plan_period_claims(world,allocation,reserve))
     # Stable processing is not a claim about historical chronological order.
@@ -732,6 +794,7 @@ def apply_period_allocation(world,actors,allocation):
         'simultaneous_body_reserve_claims':sorted(reserve['claims'].values(),key=lambda r:r['id']),
         'reserve_model_not_a_warrant_to_void_material_claims_or_acquired_practice':True,
         'care_period_refs':[x['id'] for x in care],
+        **({'guardian_release_time_uses':copy(allocation['guardian_release_time_uses'])} if allocation.get('guardian_release_time_uses') else {}),
         **({'supplemental_guardian_care_releases':sorted(guardian_release.values(),key=lambda q:q['id'])} if guardian_release else {}),
         **({'care_compensation_period_refs':[x['care_compensation']['id'] for x in care if 'care_compensation' in x]} if any('care_compensation' in x for x in care) else {}),
         'wage_period_refs':[x['id'] for x in wages],

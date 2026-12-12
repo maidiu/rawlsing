@@ -19,6 +19,7 @@ SERVICE_COST=1.0
 RELIEF_UNIT=.25
 SUSPENSION_TICKS=4
 ARREARS_POLICY="SOURCEFREE_PROPORTIONAL_ARREARS_FROM_ACTUAL_SALE_R1"
+CONTRIBUTION_POLICY="SOURCEFREE_EXACT_TRAINED_ACTIVITY_WAGE_R1"
 
 
 def _money(value,what):
@@ -184,8 +185,19 @@ def register_work_regime(world,actors,spec):
                 "CONTRACTED_WAGE")
     if wage<=0:
         raise ValueError("R19_WORK_UNPAID_CONTRACT_CANNOT_PASS_AS_WAGE")
+    contribution=spec.get("remunerated_operation")
+    if contribution is not None:
+        # Opt-in only; paid expressive contribution does not turn all
+        # singing into work, or all work into cultural participation.
+        from .material_provisioning import material_conversion_contract
+        if (contribution!="SING" or spec.get("contribution_policy")!=CONTRIBUTION_POLICY
+                or repayment is not None or "aggregate_work_capacity_windows" in spec
+                or material_conversion_contract(world,site) is not None):
+            raise ValueError("R19_UNQUALIFIED_REMUNERATED_CONTRIBUTION")
+    elif "contribution_policy" in spec:raise ValueError("R19_MISSING_REMUNERATED_OPERATION")
     ref=stable_id("fictional_work_regime",{
-        "site":site,"controller":controller,"source":spec["source_ref"]})
+        "site":site,"controller":controller,"source":spec["source_ref"],
+        **({"remunerated_operation":contribution,"contribution_policy":CONTRIBUTION_POLICY} if contribution else {})})
     capacity=_make_work_capacity(spec,ref,site,controller,workers,world["clock"])
     notice=stable_id("posted_wage_terms",{"regime":ref})
     enforcement=stable_id("labor_enforcement_service",{"regime":ref})
@@ -207,6 +219,7 @@ def register_work_regime(world,actors,spec):
         "terms_notice_ref":notice,
         "wage":wage,
         "source_ref":spec["source_ref"],
+        **({"remunerated_operation":contribution,"contribution_policy":CONTRIBUTION_POLICY} if contribution else {}),
         "contracts":{},
         "suspensions":[],
         **({"aggregate_work_capacity_ref":capacity["id"],
@@ -221,10 +234,11 @@ def register_work_regime(world,actors,spec):
     world.setdefault("public_notices",[]).append({
         "id":notice,"public":True,"location":site,
         "effective_from":world["clock"],"effective_until":None,
-        "public_terms":["wage_work","contract_terms","employer_controls_output"],
-        "public_text":"This worksite offers wage work under a specified "+
-                      "controller. Actual employment requires a separate "+
-                      "worker acceptance. Workers may be suspended.",
+        "public_terms":["wage_work","contract_terms","employer_controls_output"]+
+                       (["remunerated_contribution:"+contribution.lower()] if contribution else []),
+        "public_text":("This institution offers payment per independently selected, qualified singing contribution. "
+                       "Other singing is unpaid practice. Specific worker acceptance is required. Workers may be suspended." if contribution else
+                       "This worksite offers wage work under a specified controller. Actual employment requires a separate worker acceptance. Workers may be suspended."),
         "origin_rule_ref":ref,
         "posted_terms_not_signed_consent":True,"grade":GRADE})
     # A public sign offers an inquiry, not the worker's private balance.
@@ -261,9 +275,10 @@ def _was_inspected(actor,ref,clock):
                for x in actor.get("notice_exposures",[]))
 
 
-def work_permission(world,who,site):
+def work_permission(world,who,site,*,operation="WORK"):
     regime=_regime(world,site)
     if regime is None:return "NO_ADDITIONAL_CONTRACT_REGIME"
+    if regime.get("remunerated_operation","WORK")!=operation:return "WORK_OPERATION_NOT_CONTRACTED"
     contract=regime["contracts"].get(who)
     if (who not in regime["eligible_workers"] or
             not contract or contract.get("status")!="ACTIVE"):
@@ -276,6 +291,190 @@ def work_permission(world,who,site):
            for x in regime["suspensions"]):
         return "EMPLOYER_SANCTION_PREVENTS_PAID_WORK"
     return "QUALIFIED_WORK_CONTRACT_ACTIVE"
+
+
+# H264: fresh actual obstruction producer, not recovered POD83 bytes.
+WORK_OBSTRUCTION_REASONS=frozenset(('NO_ACCEPTED_WAGE_CONTRACT',
+    'EMPLOYER_SANCTION_PREVENTS_PAID_WORK','WORK_OPERATION_NOT_CONTRACTED'))
+
+def work_obstruction_opening(world,who,site,reason):
+    """Called only in the native, bodily-eligible WORK permission denial branch.
+    Aggregate recurring capacity is not a micro-act ban. Snapshot the narrow
+    historical permission basis before clock advance or later acceptance.
+    """
+    regime=_regime(world,site)
+    if (regime is None or reason not in WORK_OBSTRUCTION_REASONS or
+            work_permission(world,who,site)!=reason or world['positions'].get(who)!=site):
+        raise ValueError('WORK_OBSTRUCTION_NOT_ACTUAL_PERMISSION_DENIAL')
+    now=world['clock']
+    return {'actor':who,'site':site,'opening_clock':now,'regime_ref':regime['id'],
+            'controller':regime['controller'],'terms_notice_ref':regime['terms_notice_ref'],
+            'remunerated_operation':regime.get('remunerated_operation','WORK'),
+            'eligible_worker':who in regime['eligible_workers'],
+            'contract_at_opening':copy(regime['contracts'].get(who)),
+            'active_suspensions':[copy(s) for s in regime['suspensions']
+                if s.get('worker')==who and type(s.get('start_clock')) is int
+                and type(s.get('through_clock')) is int and s['start_clock']<=now<=s['through_clock']],
+            'reason_analyst_only':reason}
+
+
+def _work_obstruction_reason(opening):
+    # Use the same permission precedence as actual WORK, without substituting
+    # later contract state. Source identity and occurrence checked separately.
+    if opening['remunerated_operation']!='WORK':return 'WORK_OPERATION_NOT_CONTRACTED'
+    contract=opening['contract_at_opening']
+    if not opening['eligible_worker'] or not contract or contract.get('status')!='ACTIVE':
+        return 'NO_ACCEPTED_WAGE_CONTRACT'
+    if opening['active_suspensions']:return 'EMPLOYER_SANCTION_PREVENTS_PAID_WORK'
+    return None
+
+
+def _work_obstruction_occurrence(world,actor,site,clock,sign_ref):
+    events=[e for e in world.get('public_history',[]) if e.get('clock')==clock
+            and e.get('actor')==actor and e.get('action')=='WORK']
+    cues=[c for c in world.get('cues',[]) if c.get('id')==sign_ref]
+    if len(events)!=1 or len(cues)!=1:return None
+    e,c=events[0],cues[0]
+    if (e.get('status')!='BLOCKED' or e.get('outcome')!='ATTEMPT_NOT_COMPLETED'
+            or e.get('primary_occurrence_cue_ref')!=sign_ref or e.get('material_claim_ref') is not None
+            or c.get('clock')!=clock or c.get('location')!=site or c.get('source_actor')!=actor
+            or c.get('kind')!='performed_work' or c.get('description')!='ATTEMPT_NOT_COMPLETED'
+            or c.get('modality')!='visual' or c.get('private_to') is not None):return None
+    return e,c
+
+
+def _qualified_work_obstruction_opening(world,regime,o):
+    """Historical issuer and actual authorization ancestry, not current contract.
+    
+    A mutable contract dictionary by itself is not evidence of an actual
+    acceptance. A suspension row by itself is not evidence of an independently
+    financed act. Missing earlier native source withholds this new grade; it
+    need not undo the lawful present refusal in legacy/direct fixtures.
+    """
+    actor=o['actor'];site=o['site'];at=o['opening_clock'];ref=regime['id']
+    public=world.get('public_history',[])
+    accepts=[e for e in public if e.get('actor')==actor and e.get('action')==ACCEPT
+        and e.get('status')=='PERFORMED' and type(e.get('clock')) is int and e['clock']<=at
+        and e.get('institutional_policy_ref')==stable_id('accepted_wage_contract',{
+            'actor':actor,'site':site,'clock':e['clock'],'source':ref})]
+    contract=o['contract_at_opening']
+    if contract is None:
+        if accepts:return False
+    else:
+        accepted=contract['accepted_at_clock']
+        if (type(accepted) is not int or contract['id']!=stable_id('accepted_wage_contract',{
+                'actor':actor,'site':site,'clock':accepted,'source':ref})
+                or len([e for e in accepts if e['clock']==accepted])!=1
+                or max(e['clock'] for e in accepts)!=accepted):return False
+        withdrawals=[e for e in public if e.get('actor')==actor and e.get('action')==RESIGN
+            and e.get('status')=='PERFORMED' and accepted<e.get('clock',-1)<=at]
+        # An actual withdrawal is site-qualified via the primary occurrence.
+        withdrawals=[e for e in withdrawals if len([c for c in world.get('cues',[])
+            if c.get('id')==e.get('primary_occurrence_cue_ref') and c.get('location')==site
+            and c.get('source_actor')==actor and c.get('clock')==e['clock']])==1]
+        if contract['status']=='ACTIVE':
+            if withdrawals:return False
+        elif contract['status']=='WORKER_WITHDREW':
+            if len(withdrawals)!=1 or withdrawals[0]['clock']!=contract.get('end_clock'):return False
+        else:return False
+    active=[s for s in regime['suspensions'] if s.get('worker')==actor
+        and type(s.get('start_clock')) is int and type(s.get('through_clock')) is int
+        and s['start_clock']<=at<=s['through_clock']]
+    if o['active_suspensions']!=active:return False
+    for s in active:
+        clock=s['clock'];delegate=s['delegate'];provider=regime['enforcement_service_ref']
+        if (s['id']!=stable_id('work_suspension',{'worker':actor,'regime':ref,'clock':clock})
+                or s['start_clock']!=clock or s['through_clock']!=clock+SUSPENSION_TICKS-1
+                or delegate==actor or delegate not in regime['authorized_delegates']
+                or s['controller']!=regime['controller']):return False
+        events=[e for e in public if e.get('clock')==clock and e.get('actor')==delegate
+            and e.get('action')==SUSPEND and e.get('target')==actor
+            and e.get('status')=='PERFORMED' and e.get('institutional_policy_ref')==s['id']]
+        if len(events)!=1:return False
+        claims=[q for q in world.get('material_claims',[]) if q.get('clock')==clock
+            and q.get('kind')=='FINANCED_EMPLOYER_LABOR_SANCTION' and q.get('source_ref')==ref
+            and q.get('payer')==regime['controller'] and q.get('recipient')==provider
+            and q.get('amount')==SERVICE_COST and q.get('actor_selection_source')==s['actor_selection_source']]
+        if len(claims)!=1 or s['service_payment_ref']!=stable_id('sourcefree_labor_account_transfer',{
+            'payer':regime['controller'],'receiver':provider,'clock':clock,'amount':SERVICE_COST,
+            'kind':'FINANCED_EMPLOYER_LABOR_SANCTION'}):return False
+    return True
+
+
+def retain_work_obstruction(world,opening,summary,sign):
+    """Persist only the actual native denial; never add cause to public signs."""
+    actor=opening['actor'];site=opening['site'];clock=world['clock']
+    if (clock!=opening['opening_clock']+1 or summary.get('actor')!=actor
+            or summary.get('clock')!=clock or summary.get('action')!='WORK'
+            or summary.get('status')!='BLOCKED' or summary.get('outcome')!=opening['reason_analyst_only']):
+        raise ValueError('WORK_OBSTRUCTION_SETTLEMENT_DIVERGENCE')
+    occurrence=_work_obstruction_occurrence(world,actor,site,clock,sign['id'])
+    if occurrence is None:raise ValueError('WORK_OBSTRUCTION_NO_ACTUAL_PRIMARY_SIGN')
+    e,c=occurrence
+    basis={'opening':copy(opening),'actor':actor,'site':site,'clock':clock,
+           'sign_ref':sign['id'],'public_event_digest':digest(e),'primary_sign_digest':digest(c),
+           'not_actor_knowledge_or_motive_or_future_income':True,'grade':GRADE}
+    row={'id':stable_id('actual_work_obstruction',basis),**basis}
+    regime=_regime(world,site)
+    try:
+        qualified=_qualified_work_obstruction_opening(world,regime,opening)
+    except (KeyError,TypeError,ValueError,AttributeError):
+        qualified=False
+    if not qualified:return None
+    rows=regime.setdefault('work_obstructions',[])
+    if any(q.get('actor')==actor and q.get('clock')==clock for q in rows):
+        raise ValueError('WORK_OBSTRUCTION_DUPLICATE')
+    rows.append(row)
+    if qualified_work_obstruction(world,actor,site,clock,sign['id'])!=row:
+        raise ValueError('WORK_OBSTRUCTION_SOURCE_DIVERGENCE')
+    return row
+
+
+def qualified_work_obstruction(world,actor,site,clock,sign_ref):
+    """Analyst-only standing reader for POD83's existing consumer ABI.
+    Does not determine actual personal perception, prior paid work, purpose,
+    or reconstitution. Those remain the actor-local consumer's responsibility.
+    An internally rehashed arbitrary world dictionary is not authenticated
+    history: the committed world ledger remains the authority boundary.
+    """
+    try:
+        if type(clock) is not int or not 1<=clock<=world['clock']:return None
+        regime=_regime(world,site)
+        if regime is None:return None
+        rows=[q for q in regime.get('work_obstructions',[]) if q.get('actor')==actor and q.get('clock')==clock]
+        if len(rows)!=1:return None
+        row=rows[0];o=row['opening']
+        if (row['site']!=site or row['sign_ref']!=sign_ref
+                or row['id']!=stable_id('actual_work_obstruction',{k:v for k,v in row.items() if k!='id'})
+                or o['actor']!=actor or o['site']!=site or o['opening_clock']!=clock-1
+                or o['regime_ref']!=regime['id'] or o['controller']!=regime['controller']
+                or o['terms_notice_ref']!=regime['terms_notice_ref']
+                or o['remunerated_operation']!=regime.get('remunerated_operation','WORK')
+                or o['eligible_worker']!=(actor in regime['eligible_workers'])
+                or o['reason_analyst_only'] not in WORK_OBSTRUCTION_REASONS
+                or _work_obstruction_reason(o)!=o['reason_analyst_only']
+                or row['grade']!=GRADE or row['not_actor_knowledge_or_motive_or_future_income'] is not True):return None
+        notices=[n for n in world.get('public_notices',[]) if n.get('id')==o['terms_notice_ref']
+                 and n.get('origin_rule_ref')==regime['id'] and n.get('location')==site
+                 and n.get('effective_from',clock)<=clock-1]
+        if len(notices)!=1:return None
+        for s in o['active_suspensions']:
+            if (s.get('worker')!=actor or not s['start_clock']<=clock-1<=s['through_clock']
+                    or s not in regime['suspensions']):return None
+        contract=o['contract_at_opening']
+        if contract is not None and (contract.get('worker')!=actor or contract.get('site')!=site
+                or contract.get('controller')!=regime['controller']
+                or contract.get('source_notice_ref')!=o['terms_notice_ref']
+                or contract.get('accepted_at_clock',clock)>clock-1):return None
+        if not _qualified_work_obstruction_opening(world,regime,o):return None
+        occurrence=_work_obstruction_occurrence(world,actor,site,clock,sign_ref)
+        if occurrence is None:return None
+        e,c=occurrence
+        if digest(e)!=row['public_event_digest'] or digest(c)!=row['primary_sign_digest']:return None
+        if any(q.get('worker')==actor and q.get('site')==site and q.get('clock')==clock-1
+               for q in world.get('material_claims',[])):return None
+        return copy(row)
+    except (KeyError,TypeError,ValueError,AttributeError):return None
 
 
 def accept_work_terms(world,actors,who,site,intention):
@@ -296,6 +495,7 @@ def accept_work_terms(world,actors,who,site,intention):
         "controller":regime["controller"],"wage_at_acceptance":regime["wage"],
         "accepted_at_clock":world["clock"]+1,
         "source_notice_ref":regime["terms_notice_ref"],
+        **({"remunerated_operation":regime["remunerated_operation"]} if regime.get("remunerated_operation") else {}),
         "actor_selection_source":intention,
         "status":"ACTIVE","not_consent_to_all_future_employer_conduct":True,
         "grade":GRADE}
@@ -646,7 +846,7 @@ def actor_work_opportunities(world,actor,site):
         return []
     who=actor["id"];out=[]
     if (who in regime["eligible_workers"]
-            and work_permission(world,who,site)=="NO_ACCEPTED_WAGE_CONTRACT"
+            and work_permission(world,who,site,operation=regime.get("remunerated_operation","WORK"))=="NO_ACCEPTED_WAGE_CONTRACT"
             and _was_inspected(actor,regime["terms_notice_ref"],world["clock"])):
         out.append(ACCEPT)
     if who in regime["authorized_delegates"]:
@@ -698,3 +898,105 @@ def situated_suspension_targets(constitution,access,option):
         "world_will_requalify_authority_at_execution":True,
         "source_grade":GRADE}
         for other in seen]
+
+
+def detailed_wage_transfer_plan(world,worker,controller):
+    """Existing detailed wage arithmetic, independent of the contribution's material kind."""
+    from .world import _cash_amount,_exact_material_delta
+    wage=_cash_amount(world['institutions'][controller].get('wage',0),'INVALID_WAGE')
+    available=_cash_amount(world['accounts'].get(controller,0),'INVALID_CONTROLLER_BALANCE')
+    worker_balance=_cash_amount(world['accounts'].get(worker,0),'INVALID_WORKER_BALANCE')
+    due=round(wage,5);paid=round(min(round(available,5),due),5);unpaid=round(max(0,due-paid),5)
+    return due,paid,unpaid,_exact_material_delta(available,-paid,'INVALID_EMPLOYER_TRANSFER_PRECISION'),_exact_material_delta(worker_balance,paid,'INVALID_WORKER_TRANSFER_PRECISION')
+
+
+def remunerated_contribution_basis(world,actor,project_ref):
+    """One current institution, accepted own terms, earlier actually exercised undertaking
+    and actual independently settled training. No wage permission from a project label.
+    """
+    from .ordinary_course_formation import ordinary_project_world_available
+    from .mediated_efficacy import settled_aggregate_practice_witness
+    from .world import _effective_material_controller
+    from .material_provisioning import material_conversion_contract
+    from .organism import eligible
+    try:
+        aid=actor['id'];site=world['positions'][aid];clock=world['clock'];r=_regime(world,site)
+        if (not r or r.get('remunerated_operation')!='SING' or r.get('contribution_policy')!=CONTRIBUTION_POLICY
+                or actor.get('role')!='adult' or actor.get('age_days',0)<18*365
+                or work_permission(world,aid,site,operation='SING')!='QUALIFIED_WORK_CONTRACT_ACTIVE'
+                or not eligible(actor['body'],'SING')[0] or material_conversion_contract(world,site) is not None):return None
+        if r['id']!=stable_id('fictional_work_regime',{'site':site,'controller':r['controller'],'source':r['source_ref'],
+                'remunerated_operation':'SING','contribution_policy':CONTRIBUTION_POLICY}):return None
+        controller,err=_effective_material_controller(world,site,world['sites'][site]);c=r['contracts'][aid]
+        if (err or controller!=r['controller'] or controller==aid or c.get('remunerated_operation')!='SING'
+                or c.get('worker')!=aid or c.get('site')!=site or c.get('controller')!=controller
+                or c.get('source_notice_ref')!=r['terms_notice_ref'] or type(c.get('accepted_at_clock')) is not int
+                or c['accepted_at_clock']>clock or c['id']!=stable_id('accepted_wage_contract',{'actor':aid,'site':site,'clock':c['accepted_at_clock'],'source':r['id']})
+                or not _was_inspected(actor,r['terms_notice_ref'],c['accepted_at_clock']-1)):return None
+        notices=[n for n in world.get('public_notices',[]) if n.get('id')==r['terms_notice_ref'] and n.get('origin_rule_ref')==r['id']
+                 and n.get('location')==site and n.get('public') is True and 'remunerated_contribution:sing' in n.get('public_terms',[])]
+        if len(notices)!=1:return None
+        accepted=[e for e in world.get('public_history',[]) if e.get('actor')==aid and e.get('action')==ACCEPT
+                  and e.get('status')=='PERFORMED' and e.get('clock')==c['accepted_at_clock']
+                  and e.get('institutional_policy_ref')==c['id']]
+        if len(accepted)!=1 or c.get('actor_selection_source')!='ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE':return None
+        projects=[p for p in actor.get('projects',[]) if p.get('id')==project_ref and p.get('status')=='active' and p.get('means')==['SING']]
+        if len(projects)!=1 or not ordinary_project_world_available(world,actor,projects[0],site,clock):return None
+        # Bounded newest exact own practice sources. A project declaration,
+        # raw aggregate dose, or training belonging to another course is insufficient.
+        for q in reversed(actor.get('practice_exposures',[])[-32:]):
+            if (q.get('practice_project_ref')!=project_ref or q.get('operation')!='SING' or q.get('location')!=site
+                    or q.get('native_admitted_routine_anchor_ref') is None or q.get('end_clock',clock)>=clock):continue
+            w=settled_aggregate_practice_witness(world,actor,q['id'])
+            if w:
+                b={'actor':aid,'site':site,'clock':clock,'operation':'SING','project_ref':project_ref,
+                   'regime_ref':r['id'],'contract_ref':c['id'],'terms_notice_ref':r['terms_notice_ref'],
+                   'practice_ref':q['id'],'practice_digest':digest(q),'dose_ref':w['dose_ref'],
+                   'not_inferred_competence_love_or_future_payment':True}
+                return {'id':stable_id('remunerated_contribution_basis',b),**b}
+    except (KeyError,TypeError,ValueError,ArithmeticError):return None
+    return None
+
+
+def remunerated_contribution_alternatives(world,actor,option):
+    out=[]
+    for q in option.get('practical_alternatives',[]):
+        if (q.get('operation')!='SING' or q.get('grounds_status')!='AVAILABLE_SINGLE_PROJECT_COURSE'
+                or q.get('binding_status')!='NO_ADDRESSED_PARTY' or not q.get('project_id')
+                or q.get('world_request',{}).get('material_object_ref') is not None):continue
+        b=remunerated_contribution_basis(world,actor,q['project_id'])
+        if b:
+            out.append({**copy(q),'option_id':stable_id('remunerated_contribution_option',b),
+                'grounds_status':'ACTOR_LOCAL_REMUNERATED_CONTRIBUTION','remunerated_contribution_basis':b,
+                'binding_status':'EXACT_ACCEPTED_TERMS_NOT_WAGE_GUARANTEE',
+                'anticipated_difference':{'feature':'Own payment under accepted contribution terms','direction':'UNKNOWN',
+                    'affected_party_ref':actor['id'],'beneficiary_ref':actor['id'],
+                    'sign_tags':['own_contribution_payment'],'unresolved_costs':['actual payment and later significance']},
+                'singing_course_context':{'kind':'REMUNERATED_SINGING','regime_ref':b['regime_ref']}})
+    return out
+
+
+def settle_remunerated_contribution(world,actor,attempt):
+    """After the existing bodily/material gate, settle only an exact selected contribution.
+    Reuse existing wage accounts/claims/debt arithmetic, not a special music economy.
+    """
+    b=attempt.practical_selection.get('selected_remunerated_contribution')
+    if (type(b) is not dict or attempt.action!='SING' or attempt.target is not None or attempt.object_ref is not None
+            or attempt.actor!=actor['id'] or attempt.intention!='ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE'
+            or attempt.practical_selection.get('selected_project_refs')!=[b.get('project_ref')]
+            or attempt.practical_selection.get('option_id')!=stable_id('remunerated_contribution_option',b)
+            or remunerated_contribution_basis(world,actor,b.get('project_ref'))!=b):
+        return {'status':'BLOCKED','outcome':'REMUNERATED_CONTRIBUTION_SOURCE_UNAVAILABLE'}
+    r=_regime(world,b['site']);controller=r['controller'];aid=actor['id']
+    due,paid,unpaid,employer_next,worker_next=detailed_wage_transfer_plan(world,aid,controller)
+    world['accounts'][controller]=employer_next;world['accounts'][aid]=worker_next
+    # Not physical stock production: never let a vocal contribution satisfy
+    # material-object or food-conversion WORK source readers.
+    row={'clock':world['clock'],'worker':aid,'site':b['site'],'controller':controller,
+         'wage':paid,'wage_due':due,'wage_unpaid':unpaid,'worker_control_of_output':False,
+         'work_regime_ref':r['id'],'contribution_operation':'SING','accepted_contract_ref':b['contract_ref'],
+         'economic_grade':'SOURCEFREE_EXACT_REMUNERATED_CONTRIBUTION'}
+    world.setdefault('material_claims',[]).append(row)
+    if unpaid>0:retain_wage_arrears(world,{'clock':world['clock'],'worker':aid,'controller':controller,'site':b['site'],
+        'amount':unpaid,'material_claim_index':len(world['material_claims'])},r)
+    return {'status':'PERFORMED','outcome':'REMUNERATED_CONTRIBUTION_PERFORMED','claim_ref':len(world['material_claims'])}

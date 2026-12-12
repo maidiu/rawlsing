@@ -93,12 +93,77 @@ def freeze_operative_witness(actor_id,clock,options,chosen_action,proposal,provi
             recorded['situated_practice_opening_choice']={
                 'option_ref':m['option_id'],'source':copy(b),
                 'not_current_permission_or_conscious_reason':True}
+    if 'historical_form_exercise_ref' in proposal:
+        from .types import stable_id,copy
+        if (selected_projects or type(proposal.get('practical_option_id')) is not str
+                or set(proposal)-{'task','action','practical_option_id','historical_form_exercise_ref','semantic_grade'}):
+            raise ValueError('OPERATIVE_CONFLICTING_PROJECT_FREE_FORM_EXERCISE')
+        matches=[a for a in chosen[0].get('practical_alternatives',[]) if a.get('option_id')==proposal['practical_option_id']]
+        if len(matches)!=1:raise ValueError('OPERATIVE_UNISSUED_PROJECT_FREE_FORM_EXERCISE')
+        alt=matches[0];rows=[q for q in alt.get('historical_form_exercise_choices',[]) if q.get('id')==proposal['historical_form_exercise_ref']]
+        if (len(rows)!=1 or alt.get('project_id') is not None or alt.get('binding_status')!='UNATTRIBUTED_OPERATION'
+                or alt.get('world_request')!={'operation':chosen_action,'addressed_party_ref':None,'material_object_ref':None}
+                or alt.get('option_id')!=stable_id('practical_option',{'actor':actor_id,'clock':clock,'action':chosen_action,'project_ref':None})):
+            raise ValueError('OPERATIVE_UNISSUED_PROJECT_FREE_FORM_EXERCISE')
+        q=rows[0]
+        if (q.get('actor')!=actor_id or q.get('as_of_clock')!=clock or q.get('operation')!=chosen_action
+                or q.get('option_ref')!=alt['option_id'] or q.get('source_form_ref') not in chosen[0].get('basis',[])
+                or q.get('not_a_causal_self_explanation') is not True
+                or q.get('id')!=stable_id('project_free_formation_exercise',{k:v for k,v in q.items() if k!='id'})):
+            raise ValueError('OPERATIVE_UNQUALIFIED_PROJECT_FREE_FORM_EXERCISE')
+        recorded.update(policy_path='SEMANTIC_EXPLICIT_PROJECT_FREE_FORM_EXERCISE_NOT_CAUSAL_PROOF',
+            recruited_ground_refs_at_choice=[q['source_form_ref']],affected_option_refs=[q['option_ref']],
+            historical_form_exercise=copy(q))
+        return recorded
+    if 'relational_coenactment_ref' in proposal:
+        from .types import stable_id,copy
+        from .psychodynamics import RELATIONAL_COENACTMENT_OPERATIONS
+        rows=[r for r in chosen[0].get('relational_coenactments',[]) if r['id']==proposal['relational_coenactment_ref']]
+        if (len(rows)!=1 or chosen_action not in RELATIONAL_COENACTMENT_OPERATIONS or selected_projects
+                or chosen[0].get('possible_end_trials')
+                or any(proposal.get(k) is not None for k in ('possible_end_trial_id','project_id','project_ids'))):
+            raise ValueError('OPERATIVE_UNISSUED_RELATIONAL_COENACTMENT')
+        r=rows[0];alts=chosen[0].get('practical_alternatives',[])
+        if (len(alts)!=1 or alts[0].get('option_id')!=r['option_ref'] or proposal.get('practical_option_id')!=r['option_ref']
+                or alts[0].get('project_id') is not None or alts[0].get('binding_status')!='UNATTRIBUTED_OPERATION'
+                or alts[0].get('world_request')!={'operation':chosen_action,'addressed_party_ref':None,'material_object_ref':None}):
+            raise ValueError('OPERATIVE_UNQUALIFIED_RELATIONAL_COENACTMENT_OPTION')
+        if (r['actor']!=actor_id or r['as_of_clock']!=clock or r['operation']!=chosen_action
+                or r['id']!=stable_id('relational_coenactment',{k:v for k,v in r.items() if k!='id'})
+                or set(r['support_refs'])!=set(chosen[0].get('support_currents',[]))
+                or chosen[0].get('psychodynamic_status')!='ACQUIRED_APPROACH_WITHOUT_RECORDED_COUNTERCURRENT'):
+            raise ValueError('OPERATIVE_UNQUALIFIED_RELATIONAL_COENACTMENT')
+        native=provider_grade=='SOURCEFREE_RULE_BASED_PLACEHOLDER_NO_LLM'
+        if native and (proposal.get('purpose_selection_grade')!='SOURCEFREE_RELATIONAL_COENACTMENT' or proposal.get('basis')!=[r['id']]):
+            raise ValueError('OPERATIVE_RELATIONAL_COENACTMENT_POLICY_MISMATCH')
+        recorded.update({'policy_path':'OFFLINE_RELATIONAL_COENACTMENT' if native else 'SEMANTIC_EXPLICIT_RELATIONAL_COENACTMENT_NOT_CAUSAL_PROOF',
+                         'recruited_ground_refs_at_choice':copy(r['support_refs']),
+                         'affected_option_refs':[r['option_ref']],'relational_coenactment':copy(r),'not_a_claim_of_complete_motive_resolution':True})
+        return recorded
     # Never grant an external model the internal offline-policy witness simply
     # because it submitted an identically worded selection_grade string.
     if provider_grade!='SOURCEFREE_RULE_BASED_PLACEHOLDER_NO_LLM':
         return recorded
     marker=proposal.get('purpose_selection_grade')
-    if marker==NONPROJECT_APPROACH:
+    if marker=='SOURCEFREE_PARTICULAR_PREPROJECT_RECOVERY':
+        from .types import copy,stable_id
+        b=chosen[0].get('particular_preproject_recovery') or {};p=_preproject(chosen[0])
+        rival=[o for o in options if o.get('action')=='ORIENT' and (_preproject(o) or {}).get('status')=='ACQUIRED_NONPROJECT_APPROACH']
+        rival_refs=sorted({ref for o in rival for ref in o['preproject_recruitment']['ground_refs']})
+        if (chosen_action!='REST' or selected_projects or not p or p.get('status')!='ACQUIRED_NONPROJECT_APPROACH'
+                or len(rival)>1 or any(o.get('action') not in ('REST','ORIENT') and (_preproject(o) or {}).get('status')=='ACQUIRED_NONPROJECT_APPROACH' for o in options) or b.get('actor')!=actor_id or b.get('as_of_clock')!=clock
+                or b.get('operation')!='REST' or proposal.get('basis')!=[b.get('id')]
+                or b.get('origin_event_ref') not in p['ground_refs'] or not 0<=b.get('current_exhaustion',1)<.4
+                or {r['origin_event_ref'] for r in b.get('orienting_history',[])}!=set(rival_refs)
+                or b.get('id')!=stable_id('particular_preproject_recovery',{k:v for k,v in b.items() if k!='id'})):
+            raise ValueError('OPERATIVE_UNQUALIFIED_PREPROJECT_RECOVERY')
+        relations=b.get('relational_suspensions',[])
+        relational_refs=[q['orientation_ref'] for q in relations]+[n['response_ref'] for q in relations for n in q['nonresponse_sources']]
+        recorded.update({'policy_path':'OFFLINE_PARTICULAR_PREPROJECT_RECOVERY',
+                         'recruited_ground_refs_at_choice':sorted([b['expectation_ref'],b['origin_episode_ref'],*rival_refs,*relational_refs]),
+                         'affected_option_refs':['REST']+(['ORIENT'] if rival else []),'particular_preproject_recovery':copy(b),
+                         'not_a_claim_of_complete_motive_resolution':True})
+    elif marker==NONPROJECT_APPROACH:
         p=_preproject(chosen[0]);refs=p['ground_refs'] if p else []
         if (not p or p.get('status')!='ACQUIRED_NONPROJECT_APPROACH'
                 or chosen_action not in ('ORIENT','SIGNAL') or selected_projects):

@@ -64,8 +64,11 @@ def qualify_feeding(world,actors,process,start,days):
     if process.get("kind") not in (PROVISION_KIND,SELF_MEAL_KIND):
         raise ValueError("PROVISION_INVALID_KIND")
     giver=process.get("actor");recipient=giver if self_meal else process.get("recipient")
+    from .routine_sources import ADULT_TRIAL_CLASS,adult_trial_envelope_matches
+    grade=(process.get("source_registry_confirmation") or {}).get("source_grade")
+    trial=grade==ADULT_TRIAL_CLASS and adult_trial_envelope_matches(world,process)
     if self_meal and (process.get("recipient") is not None or
-            (process.get("source_registry_confirmation") or {}).get("source_grade")!="SOURCEFREE_ACTOR_LIVED_ROUTINE_PROPOSAL"):
+            (grade!="SOURCEFREE_ACTOR_LIVED_ROUTINE_PROPOSAL" and not trial)):
         raise ValueError("SELF_MEAL_REQUIRES_ACTOR_LOCAL_SOURCE")
     loc=process.get("location");origin=process.get("supply_origin")
     if (type(giver) is not str or type(recipient) is not str or
@@ -78,7 +81,12 @@ def qualify_feeding(world,actors,process,start,days):
             actors[giver].get("location")!=loc or
             actors[recipient].get("location")!=loc):
         raise ValueError("PROVISION_NOT_COLOCATED")
-    if not any(p.get("status","active")=="active" and
+    # Only an exact independently elected adult trial may reproduce a
+    # project-free own meal. The source, allocator and stock gates remain.
+    project_free_meal=(self_meal and trial and process.get('routine_project_ref') is None
+                       and actors[giver].get('role')=='adult'
+                       and (process.get('ordinary_own_course_election_basis') or {}).get('operation')=='EAT')
+    if not project_free_meal and not any(p.get("status","active")=="active" and
                ("EAT" if self_meal else "CARE") in p.get("means",[]) and
                (self_meal or p.get("addressed_party_ref") in (None,recipient))
                for p in actors[giver].get("projects",[])):
@@ -392,8 +400,11 @@ def qualify_period_purchase(world,actors,process,start,days):
     """Exact actor-local market course; never an invented seller."""
     from .world import _effective_material_controller,_cash_amount
     a=process.get("actor");loc=process.get("location")
+    from .routine_sources import ADULT_TRIAL_CLASS,adult_trial_envelope_matches
+    grade=(process.get("source_registry_confirmation") or {}).get("source_grade")
+    trial=grade==ADULT_TRIAL_CLASS and adult_trial_envelope_matches(world,process)
     if (process.get("kind")!=PURCHASE_KIND
-            or (process.get("source_registry_confirmation") or {}).get("source_grade")!="SOURCEFREE_ACTOR_LIVED_ROUTINE_PROPOSAL"
+            or (grade!="SOURCEFREE_ACTOR_LIVED_ROUTINE_PROPOSAL" and not trial)
             or a not in actors or world.get("positions",{}).get(a)!=loc
             or actors[a].get("location")!=loc or loc not in world["sites"]
             or process.get("supply_origin")!="SITE_MARKET_PURCHASE"):
@@ -435,13 +446,20 @@ def settle_period_purchases(world,actors,allocation,opening_cash,*,reserve=None)
     if not claims:return []
     if len({q["buyer"] for q in claims})!=len(claims):
         raise ValueError("PURCHASE_PERIOD_COMPETING_BUYER_COURSES")
-    pools={};affordable={}
+    pools={};affordable={};released_budgets={};ordinary_budgets={}
+    contingent_refs={p['source_ref'] for p in allocation['qualified'] if p['kind']==PURCHASE_KIND and p.get('contingent_on_guardian_release')}
+    ordinary_refs={p['source_ref'] for p in allocation['qualified'] if p['kind']==PURCHASE_KIND and p.get('ordinary_own_course_option_ref')}
     for q in claims:
         a=q["buyer"];cash=Decimal(str(min(
             _cash_amount(opening_cash.get(a,0),"PURCHASE_OPENING_CASH"),
             _cash_amount(world["accounts"].get(a,0),"PURCHASE_SETTLEMENT_CASH"))))
         cap=q["requested"] if not q["price"] else min(q["requested"],(cash/q["price"]).quantize(UNIT,rounding=ROUND_DOWN))
         affordable[q["id"]]=cap
+        if q['source_ref'] in contingent_refs|ordinary_refs:
+            budgets=released_budgets if q['source_ref'] in contingent_refs else ordinary_budgets
+            budgets[q['id']]={'opening_cash':_cash_amount(opening_cash.get(a,0),'PURCHASE_OPENING_CASH'),
+                'cash_before_purchase_settlement':_cash_amount(world['accounts'].get(a,0),'PURCHASE_SETTLEMENT_CASH'),
+                'eligible_cash':float(cash)}
         pools.setdefault(q["location"],[]).append({"id":q["id"],"requested_units":str(cap)})
     transfers={};stocks={};holdings={};out=[]
     for loc,requests in sorted(pools.items()):
@@ -462,6 +480,8 @@ def settle_period_purchases(world,actors,allocation,opening_cash,*,reserve=None)
                 "uncovered_due_to_cash_units":float(q["requested"]-affordable[q["id"]]),
                 "uncovered_due_to_stock_units":float(affordable[q["id"]]-amount),
                 "unit_price_model":float(q["price"]),"modeled_hours":q["modeled_hours"],
+                **({"released_time_purchase_basis":{**released_budgets[q["id"]],"remaining_stock_before_pool":float(pool)}} if q["id"] in released_budgets else {}),
+                **({"ordinary_own_purchase_basis":{**ordinary_budgets[q["id"]],"remaining_stock_before_pool":float(pool)}} if q["id"] in ordinary_budgets else {}),
                 "policy":"OPENING_CASH_REMAINING_STOCK_END_BOUNDARY_R1",
                 "not_available_for_same_period_provisioning":True,
                 "not_individually_witnessed_purchase_events":True,"grade":GRADE})

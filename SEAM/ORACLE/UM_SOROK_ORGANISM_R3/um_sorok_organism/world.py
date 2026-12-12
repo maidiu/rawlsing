@@ -78,6 +78,36 @@ def add_cue(world,kind,tags,location='all',modality='visual',description='',sour
 
 # Independent site conditions, conserved by ordinary passage. These are
 # objective material premises, not observer attention or a human calendar.
+def visible_notice_alternatives(world,actor,access):
+    """An actual public sign can be inspected before a named inquiry exists.
+
+    Only presence and particular identity are exposed; private statements,
+    public words, comprehension and institutional success are not inferred.
+    """
+    a=actor['id'];loc=access.location;now=world['clock']
+    if (access.actor!=a or access.world_clock!=now or not eligible(actor['body'],'INSPECT')[0]
+            or not ordinary_actor_visual_access(world,actor,loc)):return []
+    posted=notices_present(world,loc,now);out=[];seen=set()
+    for c in access.cues:
+        ref=c.get('public_notice_ref')
+        if (c.get('kind')!='public_notice_visible' or type(ref) is not str or ref in seen
+                or c.get('id')!='public_notice_visible:'+ref+':'+str(now) or c.get('location')!=loc
+                or c.get('clock')!=now or c.get('modality')!='visual' or c.get('public_content_not_yet_experienced') is not True
+                or len([n for n in posted if n['id']==ref])!=1):continue
+        seen.add(ref)
+        out.append({'option_id':stable_id('visible_notice_inspection',{'actor':a,'clock':now,'cue':c['id']}),
+            'actor':a,'as_of_clock':now,'operation':'INSPECT','project_id':None,
+            'grounds_status':'ACTOR_ACCESSIBLE_UNREAD_PUBLIC_NOTICE','binding_status':'EXACT_PRESENT_NOTICE_NOT_CONTENT_OR_SUCCESS',
+            'notice_presence_ref':c['id'],'world_request':{'operation':'INSPECT','addressed_party_ref':None,'material_object_ref':ref},
+            'anticipated_difference':None,'beneficiary_as_apprehended':None,'priority':None,
+            'not_actor_self_account':True,'not_world_outcome':True,'source_grade':GRADE})
+    return out[:24]
+
+
+def is_posted_notice_ref(world,ref):
+    return isinstance(ref,str) and any(n.get('id')==ref for n in world.get('public_notices',[]) if isinstance(n,dict))
+
+
 def _site_environment_contract(world,location):
     spec=world.get('sites',{}).get(location,{}).get('ordinary_environment')
     if spec is None:return None
@@ -346,6 +376,22 @@ def project_recursive_actor_sign(world, actor, cue, location):
     if environment is not None and ((cue.get('modality')=='visual' and environment['light']!='lit')
             or (cue.get('modality')=='auditory' and environment['sound_path']!='audible')):
         return None
+    if cue.get('kind')=='ordinary_material_sound':
+        # Raw objective source only. Existing ambient access projects the
+        # physical sound once, without participant/object/policy identities.
+        return None
+    if 'material_sound_cue_ref' in cue:
+        from .ambient_sensory import qualified_material_sound_orientation_sign
+        if not qualified_material_sound_orientation_sign(world,actor,cue,location):return None
+    if 'ordinary_surface_object_ref' in cue or 'ordinary_surface_features' in cue:
+        from .ambient_sensory import qualified_surface_orientation_sign
+        if not qualified_surface_orientation_sign(world,actor,cue,location):return None
+    if cue.get('kind')=='care_bodily_contact':
+        from .bodily_care_contact import project_direct_contact
+        return project_direct_contact(world,actor,cue,location)
+    if 'own_course_statement' in cue:
+        from .prospective_course_statement import qualified_course_sign
+        if not qualified_course_sign(world,actor,cue,location):return None
     if 'own_care_time_statement' in cue:
         from .dependent_care import qualified_care_time_sign
         if not qualified_care_time_sign(world,actor,cue,location):return None
@@ -866,8 +912,10 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
     inspected_occasion_terms=None
     oriented_ambient=None
     own_wage_statement=None
+    work_obstruction=None
     own_care_statement=None
     own_care_time_statement=None
+    own_course_statement=None
     inspected_material_object=None
     worked_material_object=None
     human_signal_prefix=False
@@ -926,6 +974,8 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
         occasion_receipt=settle_occasion(world,actors,attempt,loc)
         status=occasion_receipt['status'];output=occasion_receipt['outcome']
         inspected_material_object=occasion_receipt.get('inspected_object')
+        ordinary_object_act=occasion_receipt.get('ordinary_object_act')
+        if ordinary_object_act is not None:output=ordinary_object_act['outcome']
     elif attempt.action=='USE_BODILY_SUPPORT':
         from .bodily_vulnerability import settle_own_support
         bodily_support_receipt=settle_own_support(world,actors,attempt,loc)
@@ -1069,12 +1119,18 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
                 if settlement is not None:
                     world.setdefault('wage_arrears_settlements',[]).append(settlement)
                 output='FOOD_PURCHASED'
+    elif attempt.practical_selection.get('selected_remunerated_contribution') is not None:
+        from .labor_dependency import settle_remunerated_contribution
+        paid_contribution=settle_remunerated_contribution(world,actor,attempt)
+        status=paid_contribution['status'];output=paid_contribution['outcome']
     elif attempt.action=='WORK' and work_permission(
             world,aid,loc) not in (
             'QUALIFIED_WORK_CONTRACT_ACTIVE',
             'NO_ADDITIONAL_CONTRACT_REGIME'):
         status='BLOCKED'
         output=work_permission(world,aid,loc)
+        from .labor_dependency import work_obstruction_opening
+        work_obstruction=work_obstruction_opening(world,aid,loc,output)
     elif attempt.action=='WORK':
         site=_site(world,aid);controller,unqualified=_effective_material_controller(world,loc,site)
         stock=_nonnegative_transfer_amount(site.get('stock',0),'INVALID_SITE_STOCK')
@@ -1099,22 +1155,13 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
             output='SELF_CONTROLLED_GOODS_PRODUCED'
         elif controller is not None:
             institution=world['institutions'][controller]
-            wage=_cash_amount(institution.get('wage',0), 'INVALID_WAGE')
-            available=_cash_amount(world['accounts'].get(controller,0),
-                                                      'INVALID_CONTROLLER_BALANCE')
-            worker_balance=_cash_amount(world['accounts'].get(aid,0),
-                                                      'INVALID_WORKER_BALANCE')
-            # Precise within research account's declared five-decimal units.
-            due=round(wage,5)
-            paid=round(min(round(available,5),due),5)
-            unpaid=round(max(0,due-paid),5)
+            from .labor_dependency import detailed_wage_transfer_plan
+            due,paid,unpaid,employer_next,worker_next=detailed_wage_transfer_plan(world,aid,controller)
             # Qualify material and monetary deltas BEFORE any persisted write.
             # Rounding separately validated operands does not guarantee a real
             # debit, credit or added stock at large magnitudes.
             production=plan_detailed_food_production(world,loc,aid)
             stock_next=_exact_material_delta(stock,2,'INVALID_SITE_STOCK_DELTA') if production is None else None
-            employer_next=_exact_material_delta(available,-paid,'INVALID_EMPLOYER_TRANSFER_PRECISION')
-            worker_next=_exact_material_delta(worker_balance,paid,'INVALID_WORKER_TRANSFER_PRECISION')
             if production is None:site['stock']=stock_next
             else:
                 if production.get('output_commodity')=='recovery_stock':
@@ -1519,15 +1566,25 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
         public=[notice for notice in notices_present(
                     world,loc,world['clock'])
                 if notice['id']==attempt.object_ref]
-        if len(public)==1:
+        if len(public)==1 and not ordinary_actor_visual_access(world,actor,loc):
+            status='BLOCKED';output='PUBLIC_NOTICE_NOT_VISUALLY_AVAILABLE'
+        elif len(public)==1:
             inspected_public_notice=public[0]
             own_wage_statement=inspect_own_wage_statement(world,aid,loc,inspected_public_notice)
             from .care_compensation import inspect_own_statement
             own_care_statement=inspect_own_statement(world,actor,loc,inspected_public_notice)
             from .dependent_care import inspect_own_care_time
             own_care_time_statement=inspect_own_care_time(world,actor,loc,inspected_public_notice)
-            if sum(x is not None for x in (own_care_statement,own_wage_statement,own_care_time_statement))>1:raise ValueError('AMBIGUOUS_PRIVATE_STATEMENT_DESK')
-            if own_care_time_statement is not None:
+            # Only a configured course desk recruits the detached prospective consumer.
+            # Ordinary notices remain usable on the incumbent owner runtime.
+            if world['sites'][loc].get('prospective_course_statement_notice_ref') is not None:
+                from .prospective_course_statement import inspect_own_courses
+                own_course_statement=inspect_own_courses(world,actor,loc,inspected_public_notice)
+            if sum(x is not None for x in (own_care_statement,own_wage_statement,own_care_time_statement,own_course_statement))>1:raise ValueError('AMBIGUOUS_PRIVATE_STATEMENT_DESK')
+            if own_course_statement is not None:
+                status=own_course_statement['status'];output=own_course_statement['outcome']
+                if status!='PERFORMED':inspected_public_notice=None
+            elif own_care_time_statement is not None:
                 status=own_care_time_statement['status'];output=own_care_time_statement['outcome']
                 if status!='PERFORMED':inspected_public_notice=None
             elif own_care_statement is not None:
@@ -1568,8 +1625,9 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
     # A receipt may only identify a material claim if this action really
     # produced one; a blocked WORK attempt or a non-employer site does not.
     last_claim=world.get('material_claims',[])[-1] if world.get('material_claims') else None
-    claim_ref=(len(world['material_claims']) if attempt.action=='WORK' and
-               output in ('PRODUCED_GOODS_CONTROLLED_BY_OTHER','PERFORMED_WORK_WITHOUT_AVAILABLE_PRODUCTION_INPUT') and last_claim and
+    claim_ref=(len(world['material_claims']) if ((attempt.action=='WORK' and
+               output in ('PRODUCED_GOODS_CONTROLLED_BY_OTHER','PERFORMED_WORK_WITHOUT_AVAILABLE_PRODUCTION_INPUT')) or
+               (attempt.action=='SING' and output=='REMUNERATED_CONTRIBUTION_PERFORMED')) and last_claim and
                last_claim['worker']==aid and last_claim['clock']==world['clock']-1
                else None)
     event_summary={'clock':world['clock'],'actor':aid,'action':attempt.action,
@@ -1591,7 +1649,12 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
                         inspected_material_object['id']
                         if inspected_material_object else None),
                    'co_present_not_verified_witnessing':True}
-    if oriented_ambient is not None and status=='PERFORMED':event_summary['ambient_feature_ref']=oriented_ambient['ambient_feature_ref']
+    if oriented_ambient is not None and status=='PERFORMED':
+        event_summary['ambient_feature_ref']=oriented_ambient['ambient_feature_ref']
+        if 'ordinary_surface_object_ref' in oriented_ambient:
+            event_summary['ordinary_surface_object_ref']=oriented_ambient['ordinary_surface_object_ref']
+        if 'material_sound_cue_ref' in oriented_ambient:
+            event_summary['oriented_material_sound_cue_ref']=oriented_ambient['material_sound_cue_ref']
     if dependent_care_receipt is not None and status=='PERFORMED':
         event_summary['dependent_care_receipt_ref']=dependent_care_receipt['receipt_ref']
         if dependent_care_receipt.get('offer_cue_ref'):event_summary['dependent_care_offer_cue_ref']=dependent_care_receipt['offer_cue_ref']
@@ -1606,6 +1669,10 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
     if mobility_ref is not None:event_summary['ordinary_mobility_ref']=mobility_ref
     if ordinary_object_act is not None and status=='PERFORMED':
         event_summary['ordinary_object_act_ref']=ordinary_object_act['receipt']['id']
+        if occasion_receipt is not None:
+            event_summary['ordinary_occasion_request_ref']=attempt.object_ref
+            event_summary['object_ref']=ordinary_object_act['receipt']['object_ref']
+            event_summary['target']=ordinary_object_act['receipt']['target']
     if hall_signature_ref is not None:event_summary['hall_petition_signature_ref']=hall_signature_ref
     if artifact_custody is not None and status=='PERFORMED':
         event_summary['artifact_custody_ref']=artifact_custody['custody_ref']
@@ -1648,6 +1715,9 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
     if attempt.action=='REST' and output=='JOINT_ACTIVITY_PERFORMED':
         # A visible resting body does not reveal a shared occasion.
         perceptible_outcome='BODY_RESTED'
+    if output=='REMUNERATED_CONTRIBUTION_PERFORMED':
+        # A public sound does not disclose a private wage transfer.
+        perceptible_outcome='SING_PERFORMED'
     if ensemble_occurrence:
         # Perceiving the principal alone does not reveal which others
         # responded. Each additional contribution has a separate sign.
@@ -1742,7 +1812,23 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
         coactor_contribution_cue_refs.append(response_sign['id'])
         event_summary['coactor_contribution_cue_refs']=coactor_contribution_cue_refs
         public_event['coactor_contribution_cue_refs']=copy(coactor_contribution_cue_refs)
-    if own_care_time_statement is not None and status=='PERFORMED':
+    if attempt.action=='CARE' and status=='PERFORMED' and world['sites'][loc].get('direct_care_contact') is not None:
+        from .bodily_care_contact import retain_direct_contact
+        contact_ref=retain_direct_contact(world,event_summary,loc)
+        if contact_ref:event_summary['care_contact_cue_ref']=contact_ref
+    if ordinary_object_act is not None and status=='PERFORMED':
+        from .material_objects import emit_ordinary_material_sound
+        obj=world['material_objects'][ordinary_object_act['receipt']['object_ref']]
+        acoustic=emit_ordinary_material_sound(world,obj,ordinary_object_act['receipt']['id'])
+        if acoustic is not None:
+            event_summary['material_sound_cue_ref']=acoustic['id'];public_event['material_sound_cue_ref']=acoustic['id']
+    if own_course_statement is not None and status=='PERFORMED':
+        from .prospective_course_statement import description
+        event_summary['own_course_statement_analyst_only']=copy(own_course_statement)
+        sign=add_cue(world,'performed_inspect',['inspect','public_notice','own_course_inquiry'],
+            location=loc,modality='visual',private_to=aid,source_actor=aid,description=description(own_course_statement))
+        sign.update(public_notice_ref=own_course_statement['notice_ref'],own_course_statement=copy(own_course_statement),world_rule_truth_not_inferred_from_public_text=True)
+    elif own_care_time_statement is not None and status=='PERFORMED':
         from .dependent_care import care_time_description
         event_summary['own_care_time_statement_analyst_only']=copy(own_care_time_statement)
         sign=add_cue(world,'performed_inspect',['inspect','public_notice','care_time_inquiry'],
@@ -1794,6 +1880,11 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
             threshold=oriented_ambient['threshold'],description=oriented_ambient['ambient_quality'])
         sign.update(ambient_feature_ref=oriented_ambient['ambient_feature_ref'],ambient_quality=oriented_ambient['ambient_quality'],
                     not_lexical_comprehension_or_subjective_value=True)
+        if 'ordinary_surface_object_ref' in oriented_ambient:
+            sign.update(ordinary_surface_object_ref=oriented_ambient['ordinary_surface_object_ref'],
+                ordinary_surface_features=copy(oriented_ambient['ordinary_surface_features']))
+        if 'material_sound_cue_ref' in oriented_ambient:
+            sign['material_sound_cue_ref']=oriented_ambient['material_sound_cue_ref']
     elif inspected_material_object is not None:
         # The actor sees apparent condition, not title, production class,
         # source labor, all past repairs or another person's private meaning.
@@ -1895,7 +1986,7 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
             sign['description']=CADENCES[cadence]
             sign['tags'].append('vocal_cadence:'+cadence.lower())
     if ordinary_object_act is not None and status=='PERFORMED':
-        sign['material_object_ref']=attempt.object_ref
+        sign['material_object_ref']=ordinary_object_act['receipt']['object_ref']
         sign['ordinary_object_act_ref']=ordinary_object_act['receipt']['id']
         features=ordinary_glance_features(ordinary_object_act['visible_features'])
         sign['material_surface_features']=features
@@ -1922,9 +2013,21 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
     if ensemble_occurrence:
         sign['ensemble_occurrence_ref']=ensemble_occurrence
         sign['ensemble_contribution_not_shared_intention']=True
+    if output=='REMUNERATED_CONTRIBUTION_PERFORMED' and claim_ref is not None:
+        row=world['material_claims'][claim_ref-1]
+        # This explicitly modeled settlement presents the worker with a
+        # private receipt, not an inferred recognition of the institution.
+        receipt=add_cue(world,'own_contribution_payment',
+            ['own_contribution_payment','paid:'+str(row['wage']),'due:'+str(row['wage_due']),'unpaid:'+str(row['wage_unpaid'])],
+            location=loc,modality='visual',private_to=aid,source_actor=aid,
+            description='Own contribution statement: paid '+str(row['wage'])+'; due '+str(row['wage_due'])+'; unpaid '+str(row['wage_unpaid'])+'.')
+        event_summary['own_contribution_payment_cue_ref']=receipt['id']
     # Explicit source identity survives unrelated same-clock transport tails.
     event_summary['primary_occurrence_cue_ref']=sign['id']
     public_event['primary_occurrence_cue_ref']=sign['id']
+    if work_obstruction is not None:
+        from .labor_dependency import retain_work_obstruction
+        retain_work_obstruction(world,work_obstruction,event_summary,sign)
     witnesses=[a for a in actors if world['positions'].get(a)==loc]
     # World-level efficacy is NOT the actor's own explanatory model. Even an
     # independently authored coactor response does not make the principal's

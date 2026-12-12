@@ -145,7 +145,148 @@ C48_JOINED_PINS={**C44_JOINED_PINS,
     R3+"/um_sorok_organism/runtime.py":"dc32004a07849c5792679f66391e843306cc60ad",
     R3+"/um_sorok_organism/semantics.py":"c75833d6128454f75d7b84f6ac1f52528f4a7bb7",
 }
-SOURCE_PROFILES=(PINS,JOINED_PINS,COUNTER_PINS,PURCHASE_PINS,ENSEMBLE_PINS,PLURAL_PINS,PLURAL_OPT_IN_PINS,H06_JOINED_PINS,H16_JOINED_PINS,C03_JOINED_PINS,C07_JOINED_PINS,C09_JOINED_PINS,C13_JOINED_PINS,C15_JOINED_PINS,C16_JOINED_PINS,C17_JOINED_PINS,C19_JOINED_PINS,C20_JOINED_PINS,C24_JOINED_PINS,C26_JOINED_PINS,C28_JOINED_PINS,C30_JOINED_PINS,C32_JOINED_PINS,C35_JOINED_PINS,C38_JOINED_PINS,C41_JOINED_PINS,C42_JOINED_PINS,C44_JOINED_PINS,C48_JOINED_PINS)
+# C53/C54: complete observed joined runtime tuple. Exact candidate-local
+# profile for the inherited four-arm execution, not general qualification.
+C54_JOINED_PINS={**C48_JOINED_PINS,
+    R3+"/um_sorok_organism/runtime.py":"6ef645e7f662aa61766e8ba9196192fc2c676846",
+}
+# C54 consolidated H72-H77 and IE37-39 same-stack candidate.
+C54_CONSOLIDATED_PINS={**C54_JOINED_PINS,
+    R3+"/um_sorok_organism/runtime.py":"52e8169577cb1b0ffe8ac5294268b8fa831bbae7",
+}
+C54_CARE_RESPONSE_PINS={**C54_CONSOLIDATED_PINS,
+    R3+"/um_sorok_organism/runtime.py":"387b3155670d267d3971e895b89ae2cad5fbf4ac",
+}
+C56_PROSPECTIVE_CARE_PINS={**C54_CARE_RESPONSE_PINS,
+    R3+"/um_sorok_organism/runtime.py":"99a0e1dec9dbb2fb765e26f5432d52a767590582",
+}
+C62_COACTIVATION_COENACTMENT_PINS={**C56_PROSPECTIVE_CARE_PINS,
+    R3+"/um_sorok_organism/runtime.py":"f80e135e55fba1498ec71a38f87c3e2952f92833",
+    R3+"/um_sorok_organism/semantics.py":"7dc6999d3a1829a5b94b67af89b219ed38b430e7",
+}
+C64_JOINT_AFTERLIFE_PINS={**C62_COACTIVATION_COENACTMENT_PINS,
+    R3+"/um_sorok_organism/runtime.py":"88568ba7a3bbaff5178a1029caf424ae2a5274cb",
+}
+C66_OPEN_MATERIAL_PINS={**C64_JOINT_AFTERLIFE_PINS,
+    R3+"/um_sorok_organism/runtime.py":"282002c2d1899b1f0fac47f6736be57bd0eb88b6",
+}
+C67_OPEN_SOCIAL_PINS={**C66_OPEN_MATERIAL_PINS,
+    R3+"/um_sorok_organism/runtime.py":"4230a16e9ae7e59c42f09cc23345a139c6785c2b",
+}
+C68_BIRTH_CARE_PINS={**C67_OPEN_SOCIAL_PINS,
+    R3+"/um_sorok_organism/runtime.py":"5b8a52d069c4f6fe80a6567c9f1b1fa4ddb901e5",
+}
+C69_RECURSIVE_MATERIAL_PINS={**C68_BIRTH_CARE_PINS,
+    R3+"/um_sorok_organism/runtime.py":"762dcc1f66a572006dc0884fbdcbbdf39ae61381",
+}
+C71_RECEIVED_EVENT_PINS={**C69_RECURSIVE_MATERIAL_PINS,
+    R3+"/um_sorok_organism/runtime.py":"f01d704506bf17e3d8aaae114a51d4355552137e",
+}
+C72_ORIGINARY_CONTEXT_PINS={**C71_RECEIVED_EVENT_PINS,
+    R3+"/um_sorok_organism/runtime.py":"50085a5b916e7e4845aa1af8666e5a130c8809b0",
+}
+C73_SELECTED_MATERIAL_PINS={**C72_ORIGINARY_CONTEXT_PINS,
+    R3+"/um_sorok_organism/runtime.py":"f3b7fd327133c3db03323f02ed7c11c6404ab6cb",
+}
+C77_ORDINARY_TAKEUP_PINS={**C73_SELECTED_MATERIAL_PINS,
+    R3+"/um_sorok_organism/runtime.py":"65c16a7116080e0da564768ced685dc439e6d495",
+}
+C80_MATERIAL_CARE_PINS={**C77_ORDINARY_TAKEUP_PINS,
+    NEIGHBOR+"/neighbor_runtime.py":"07a9729d08a38d1ea098d07d84e1e28a9e08318e",
+    R3+"/um_sorok_organism/runtime.py":"d353646cdf2c5fed480bdf16ffe8b011b0540f92",
+}
+C81_EXERCISED_CARE_PINS={**C80_MATERIAL_CARE_PINS,
+    R3+"/um_sorok_organism/runtime.py":"933e0ca0b8273d20a00bdecd9c75542cd1a2241c",
+}
+C82_RESTORATIVE_CARE_PINS={**C81_EXERCISED_CARE_PINS,
+    R3+"/um_sorok_organism/runtime.py":"91e001f1e6649bf03c39cf691653c6895cfb3673",
+}
+C83_MATERIAL_VARIATION_PINS={**C82_RESTORATIVE_CARE_PINS,
+    R3+"/um_sorok_organism/runtime.py":"7ed83b1df71ca503ef0ea1a502bc42ff2cde36c0",
+}
+C86_VOCAL_LIVELIHOOD_PINS={**C83_MATERIAL_VARIATION_PINS,
+    R3+"/um_sorok_organism/runtime.py":"be0545d0486c2564157c7d8556590a9d5bc31bb2"}
+
+C87_REMUNERATED_CULTURAL_PINS={**C86_VOCAL_LIVELIHOOD_PINS,
+    R3+"/um_sorok_organism/runtime.py":"c420aa0f392daf6a443193bf68378eb805d367b4"}
+
+# Exact successor tuples, typed retrospective expression ABI; pending
+# actual original four-arm execution at each exact source cut.
+C_R23_A193_PINS={**PINS,
+    NEIGHBOR+"/neighbor_runtime.py":"07a9729d08a38d1ea098d07d84e1e28a9e08318e",
+    R3+"/um_sorok_organism/runtime.py":"9678a8c2cde34cb4a880715641e3db3b1f668a1e",
+    R3+"/um_sorok_organism/semantics.py":"7dc6999d3a1829a5b94b67af89b219ed38b430e7"}
+C_R23_C6B7_PINS={**C_R23_A193_PINS,
+    R3+"/um_sorok_organism/runtime.py":"45e0251dc76e546a2e13f9d17b44cc49a3434fb6"}
+
+# Exact current CONVERGENCE cut 0972f8d4c8020d0f28ae6adf4d9cf6a5d47756d8; no automatic acceptance.
+C_R23_0972_PINS={**C_R23_C6B7_PINS,
+    R3+"/um_sorok_organism/runtime.py":"d74829d60b376b50fc1846d061b2d7fa526068a5"}
+
+# Exact joined source 7f58e084, proposed only until four-arm execution.
+C_R23_7F58_PINS={**C_R23_C6B7_PINS,
+    R3+"/um_sorok_organism/runtime.py":"640d1e75225f475218520205181b196bf38e7476"}
+
+# Each immutable source tuple is declared in exactly one expression ABI.
+# A new typed profile no longer needs a second independently updated list.
+LEGACY_EXPRESSION_PROFILES=(
+    PINS,
+    JOINED_PINS,
+    COUNTER_PINS,
+    PURCHASE_PINS,
+    ENSEMBLE_PINS,
+    PLURAL_PINS,
+    PLURAL_OPT_IN_PINS,
+    H06_JOINED_PINS,
+    H16_JOINED_PINS,
+    C03_JOINED_PINS,
+    C07_JOINED_PINS,
+    C09_JOINED_PINS,
+    C13_JOINED_PINS,
+    C15_JOINED_PINS,
+    C16_JOINED_PINS,
+    C17_JOINED_PINS,
+    C19_JOINED_PINS,
+    C20_JOINED_PINS,
+    C24_JOINED_PINS,
+    C26_JOINED_PINS,
+    C28_JOINED_PINS,
+    C30_JOINED_PINS,
+    C32_JOINED_PINS,
+    C35_JOINED_PINS,
+    C38_JOINED_PINS,
+    C41_JOINED_PINS,
+    C42_JOINED_PINS,
+    C44_JOINED_PINS,
+    C48_JOINED_PINS,
+    C54_JOINED_PINS,
+    C54_CONSOLIDATED_PINS,
+    C54_CARE_RESPONSE_PINS,
+    C56_PROSPECTIVE_CARE_PINS,
+    C62_COACTIVATION_COENACTMENT_PINS,
+    C64_JOINT_AFTERLIFE_PINS,
+    C66_OPEN_MATERIAL_PINS,
+    C67_OPEN_SOCIAL_PINS,
+    C68_BIRTH_CARE_PINS,
+    C69_RECURSIVE_MATERIAL_PINS,
+)
+TYPED_RETROSPECTIVE_PROFILES=(
+    C71_RECEIVED_EVENT_PINS,
+    C72_ORIGINARY_CONTEXT_PINS,
+    C73_SELECTED_MATERIAL_PINS,
+    C77_ORDINARY_TAKEUP_PINS,
+    C80_MATERIAL_CARE_PINS,
+    C81_EXERCISED_CARE_PINS,
+    C82_RESTORATIVE_CARE_PINS,
+    C83_MATERIAL_VARIATION_PINS,
+    C86_VOCAL_LIVELIHOOD_PINS,
+    C87_REMUNERATED_CULTURAL_PINS,
+    C_R23_A193_PINS,
+    C_R23_C6B7_PINS,
+    C_R23_0972_PINS,
+    C_R23_7F58_PINS,
+)
+SOURCE_PROFILES=LEGACY_EXPRESSION_PROFILES+TYPED_RETROSPECTIVE_PROFILES
 ARMS={"acquired":{},"unheard":{"visitor_hears":False},
       "unacquired":{"learn":False},"unaddressed":{"acknowledge":False}}
 
@@ -241,10 +382,18 @@ def verify_surface(document,witness,*,source_head):
     if (len(steps)!=len(rows) or len(surfaces)!=1
             or witness["task_counts"].get("expression")!=len(rows)):
         raise ValueError("R23_CAPTURE_COVERAGE")
+    # Preserve historical packet contracts at their exact pins. The live-generation
+    # retrospective owner uses a typed phase and explicitly fallible surface;
+    # do not accept lexical or private realization as public retrospective evidence.
+    typed_retrospective=witness.get("source_pins") in TYPED_RETROSPECTIVE_PROFILES
     for i,(row,step) in enumerate(zip(rows,steps)):
         packet=row["packet"];result=step["result"];event=step["event"]
         if (step["seq"]!=i or row["task"]!="expression"
-                or set(packet)!={"actor_id","actual","actor_accessible","restriction"}
+                or set(packet)!=({"actor_id","actual","actor_accessible","restriction",
+                    "expression_phase","surface_is_fallible_not_operative_history_or_new_world_act"}
+                    if typed_retrospective else {"actor_id","actual","actor_accessible","restriction"})
+                or (typed_retrospective and (packet["expression_phase"]!="RETROSPECTIVE_ACTOR_SURFACE"
+                    or packet["surface_is_fallible_not_operative_history_or_new_world_act"] is not True))
                 or packet["restriction"]!="NO_INNER_PSYCHIC_OMNISCIENCE"
                 or packet["actor_id"]!=event["actor_id"]
                 or result["receipt"]!=event["id"] or result["clock"]!=event["clock"]

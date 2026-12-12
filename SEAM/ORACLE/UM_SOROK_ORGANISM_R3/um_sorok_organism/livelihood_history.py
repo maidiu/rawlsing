@@ -201,7 +201,7 @@ def qualify_recurrent_work_orientation(actor, experience, event_ref, claim):
     }
 
 
-def possible_relief_reconstitution(actor, experience, event_ref):
+def possible_relief_reconstitution(actor, experience, event_ref, *, related_self_orientation=None):
     """Actually exercised temporary relief can qualify a change in a work orientation.
 
     Neither a funded transfer nor a suspended contract proves freedom from
@@ -233,7 +233,9 @@ def possible_relief_reconstitution(actor, experience, event_ref):
         ground=row.get('recurrent_livelihood_ground')
         if (not ground or row.get('actor')!=aid or row.get('location')!=site
                 or row.get('operation')!='WORK' or row.get('orientation_mode')!='APPROACH'
-                or row.get('revisions') or type(row.get('origin_clock')) is not int
+                or (related_self_orientation is not None and row.get('id')!=related_self_orientation)
+                or (row.get('revisions') and related_self_orientation is None)
+                or type(row.get('origin_clock')) is not int
                 or row['origin_clock']>=clock):continue
         failures=[f for f in actor.get('labor_dependency_encounters',[])
                   if f.get('actor')==aid and f.get('location')==site

@@ -31,7 +31,7 @@ def H(*args): return Handoff(*args)
 HANDOFFS = (
  H("ADULT_ABDUCTION","parents.construct_parent",
    "Qualified fictional conditioning entrance","Construct an operative, contradictory adult organization, not inverse identification of a respondent.",
-   "Whole source packet, historical alternatives, explicitly fictional grade",
+   "Whole source packet, historical alternatives, explicitly fictional grade, own originary material context when issued",
    "Synthesize contingent material participation, acquired capacities, enduring concerns and conflicting currents; neither one form per answer nor a moral stereotype.",
    "forms, links, projects, optional fictional practice periods/backfill",
    "construct_parent validates operations, motifs and projects; initialization seals sources",
@@ -109,6 +109,15 @@ HANDOFFS = (
    "Attach utterance to actual world occurrence; independently qualify listener sensory access",
    "Own and Other's distinct later experience, possible lexical acquisition.",
    "One expression at lexical phase; no duplicate post-event narration."),
+ H("PRIVATE_SELF_LANGUAGE","runtime.step / reflective_regulation.perform_private_rehearsal",
+   "Actual own selected WAIT, after native settlement and source requalification",
+   "Realize optional private self-language from two personally available remembered contents, not analytic causal knowledge.",
+   "Actor-only finite received sign projection and exact selected remembered contents; no underlying analytic references.",
+   "Construct a fallible articulation, including contradiction, ambiguity or silence; no public speech, fabricated experience, or verified motive.",
+   "task expression, private_self_language nonblank <=512 or null; no other output fields",
+   "Existing native comparison receipt admits only qualified private product; optional separate development retains it.",
+   "New private product may become accessible historical material, not an automatic memory, purpose or outward act.",
+   "Reuses one expression dispatch on this actual selected beat; no duplicate narration."),
  H("OUTWARD_SURFACE","runtime.step post-development expression",
    "Actual outcome and actor-accessible expression projection","Render perceptible surface without revealing psychological machinery.",
    "Actual result, filtered actor_accessible, explicit no inner omniscience",
@@ -251,6 +260,7 @@ def active_handoffs(task, packet):
     if task=="blind_adult_interview":
         return ("BLIND_GROUNDED",) if "evidence_roster" in packet else ("BLIND_READOUT",)
     if task=="family_pathway_selection": return ("FAMILY_INTERSECTION",)
+    if task=="prospective_course_election":return ("ROUTINE_HYPERCOMPRESSION","CONTRADICTORY_CONCERN")
     if task=="actor_attempt":
         ids=["SITUATED_SELECTION"]
         if packet.get("requesting_actor") is not None: ids.append("INDEPENDENT_OTHER")
@@ -258,6 +268,7 @@ def active_handoffs(task, packet):
             ids.append("PRIVATE_EXPLORATION")
         return tuple(ids)
     if task=="expression":
+        if packet.get("expression_phase")=="PRIVATE_SELF_LANGUAGE_AFTER_SETTLEMENT":return ("PRIVATE_SELF_LANGUAGE",)
         return ("LEXICAL_REALIZATION",) if packet.get("expression_phase")=="LEXICAL_REALIZATION_BEFORE_EXPERIENCE" else ("OUTWARD_SURFACE",)
     if task=="development":
         ids=["FORMATION"]
@@ -385,12 +396,13 @@ class InferenceProfile:
 _ORDINARY_OBJECT_AFFORDANCES={
     "historically_possible_material_meanings":(
         "ORDINARY_OBJECT_INVESTMENT",
-        'augment {orientation:"SUSTAIN"|"WITHHOLD"|"UNRESOLVED"}. '
+        'augment {orientation:"SUSTAIN"|"WITHHOLD"|"UNRESOLVED",received_variation?:true}. '
+        "With received_variation:true, bind the entire exact bounded current own_received_material_variation_course only when distinct received events and surfaces qualify; never invent prior IDs. "
         "An optional ordinary orientation to the actual received object; "
         "incompatible orientations may coexist. No personal_meaning or reciprocal basis; "
         "no ownership, consent or conscious causal explanation.",
         'candidate {kind:"INVEST_MATERIAL_OBJECT",material_object_ref:<exact offered material_object_ref>,'
-        'orientation:"SUSTAIN"|"WITHHOLD"|"UNRESOLVED"}.'),
+        'orientation:"SUSTAIN"|"WITHHOLD"|"UNRESOLVED",material_variation_basis?:<ordered exact personally received encounter refs>}.'),
     "historically_possible_incidental_goods":(
         "INCIDENTAL_OBJECT_END",
         'augment {possible_object:<particular new possible object of activity>,'
@@ -451,7 +463,10 @@ def exercised_power_instructions(task,packet,*,indexed=False):
                   "native source_form_refs and exercised_form_source_refs name that same prior form. "
                   "Optional source_relation DERIVED_FROM (native source_links). For a cross-setting offer, "
                   "new enabled means and cues must be independently exercised and received in the current setting; "
-                  "current local scope only. Never transplant former counterpart, operations or permissions. ")
+                  "current local scope only. Never transplant former counterpart, operations or permissions. "
+                   "When actual_use_kind is EXPLICIT_PROJECT_FREE_FORM_EXERCISE, the receiving operation must differ; no new undertaking, current local independently exercised means only. ")
+    if any(kind=="EXERCISED_MATERIAL_CONCERN_FORMATION" for kind,_,_ in rows):
+        grammar+=("EXERCISED_MATERIAL_CONCERN_FORMATION uses prior_episode_ref (not episode_ref), offered id as exercised_material_concern_ref, and at least one actual current_sign_refs sign. Distinct receiving operation alone as enables, exact local scope, no new undertaking or transferred means. Optional PRACTICE as well as existing form kinds. ")
     return ("\nEXERCISED POWERS IN NEW ACTIVITY — "+listing+". "+carrier+grammar+
             "An earlier actually exercised affective, co-regulatory, cultural-inquiry or formed activity organization can contribute "
             "to a distinct new formation. Construct a particular meaning, not a restatement of the earlier power. "
@@ -484,12 +499,12 @@ _DEPENDENCY_AUGMENT_GRAMMAR={
         'augment {form:{id,kind,content,strength?,tendencies?},undertaking:{id,object,motive,priority?},method_match?:{method_ref?,meaning_hypothesis?}}. '
         "Actual fresh selected performed inspection of the particular object and native symbolic source may qualify a distinct SPEAK end. "
         "Optional method_match requires one actually exercised local regulatory method source; unavailable means the dependent nomination is unmet, not silently independent. "
-        "Independent formation omits method_match.",
+        "Independent formation omits method_match." + " Optional method_matches is an ordered list of 1–4 nonempty selectors {method_ref?,meaning_hypothesis?}, each matching one distinct actually exercised local regulatory method in the fresh historically_exercised_regulatory_method_sources roster. All named methods are required for this particular candidate; no silent independent fallback or imported means. Omit for an independent formation. Do not combine with method_match.",
     "EXERCISED_FORM_INQUIRY":
         'augment {form:{id,kind,content,strength?,tendencies?},relation:"DERIVED_FROM"}. '
-        "Only an actual later selected performed INSPECT project course and fresh prior exercised form handle, not mere presence or wording of a form.",
+        "Only an actual later selected performed INSPECT project course and fresh prior exercised form handle, not mere presence or wording of a form." + " Optional method_matches is an ordered list of 1–4 nonempty selectors {method_ref?,meaning_hypothesis?}, each matching one distinct actually exercised local regulatory method in the fresh historically_exercised_regulatory_method_sources roster. All named methods are required for this particular candidate; no silent independent fallback or imported means. Omit for an independent formation. Do not combine with method_match.",
     "CHANGED_FORMED_ENCOUNTER":
-        'augment {form:{id,kind,content,strength?,tendencies?},relation:"REVALUES" or "CONTRADICTS"}. Actual changed personally received appearance in the same course, not proof of a false belief or causal explanation.',
+        'augment {form:{id,kind,content,strength?,tendencies?},relation:"REVALUES" or "CONTRADICTS"}. Actual changed personally received appearance in the same course, not proof of a false belief or causal explanation.' + " Optional method_matches is an ordered list of 1–4 nonempty selectors {method_ref?,meaning_hypothesis?}, each matching one distinct actually exercised local regulatory method in the fresh historically_exercised_regulatory_method_sources roster. All named methods are required for this particular candidate; no silent independent fallback or imported means. Omit for an independent formation. Do not combine with method_match.",
 }
 def scoped_development_contracts(packet):
     """Render already-supported supplemental grammar for actual opportunities.
@@ -540,10 +555,15 @@ def lived_relational_instructions(task,packet,*,indexed=False):
     if not future and task!="development":return ""
     a="historically_possible_lived_affects";b="historically_possible_affective_motifs"
     briefs=[]
+    if future or packet.get("historically_possible_household_purchase_reorganizations") or packet.get("historically_possible_procurement_formed_inquiries") or packet.get("historically_possible_public_destination_arrivals"):
+        briefs.append("\nFor historically_possible_household_purchase_reorganizations optionally use full native ADD_FORM with the supplied formation_basis intact, including both retained-source flags. If a distinct inspected notice episode is included, preserve it as personally received public words, not confirmed availability, comprehension or a proved reason. Construct a particular meaning of the earlier unfinished own purchase and later actual purchase elsewhere. Use a qualified received cue term and local scope, enables [], no tendencies or new undertaking. No inferred market cause, obligation, new capacity or compulsory change. Ordinary independent formation remains possible. For historically_possible_public_destination_arrivals optionally propose native ADD_FORM with the exact supplied formation_basis, retaining both named prior and current witnesses. The earlier received public place reference and later actual arrival are distinct experiences; neither comprehension, route mastery, future admission nor a new skill follows. Use qualified cue terms, scope and enables []; no compulsory formation. In actor_attempt, PERSONALLY_INSPECTED_PUBLIC_DESTINATION is an optional MOVE by exact practical_option_id. It is a received name, not a map or guarantee; ordinary familiar return remains distinct.  For historically_possible_procurement_formed_inquiries, optionally propose native ADD_FORM with the complete supplied formation_basis including the earlier source form and retained-source flags. A recruited meaning and actually elected later inspection supply a historical ingredient, not a proved motive, correct public account, obligatory inference or new means. Use available received terms, qualified scope and enables []; declining formation remains lawful. ")
     if future or packet.get(a):
         briefs.append(a+': LIVED_FORM_AFFECT augment {affect_name,personal_sense,course_orientation:APPROACH|WITHHOLD|NO_DIRECT_TENDENCY}. '
-            "A new valuation may arise through an actually received sign, qualified private comparison of earlier affect, relation, or motif, or an issued NONDECLARATIVE_REPRESENTATION of an earlier typed affect. "
-            "Not a recollection of original conscious motive, new skill or an obligation to revise its object.")
+            "A new valuation may arise through an actually received sign, qualified private comparison of earlier affect, relation, motif, or a single material investment, or an issued NONDECLARATIVE_REPRESENTATION of an earlier typed affect. "
+            "An issued EXERCISED_PREPROJECT_RECOVERY basis may also occasion a new valuation through actual own restorative movement; preserve its entire recovery and relational history. Neither rest nor renewed care requires a new affect or certifies another person's motive. "
+            "An exact issued OWN_SELECTED_HOUSEHOLD_COURSE basis joins this person's prior personally received purchase activity and later separately selected and performed delivery. The relation itself may become an ordinary, ambivalent, burdensome or welcome personal significance; no affect, duty, love, family motive, private finance, particular food-unit identity, or other person's knowledge follows from material success. Abstention is lawful. "
+            "An issued EXERCISED_LIVED_AFFECT_MOTIF basis concerns an earlier acquired relation actually operative during a separately selected, performed and personally received later REST. Its exact historical effect is not today's revision, a proved reason, or a grant of means. The new affect may be different or contradictory; neither changing the earlier motif nor forming another affect is required. "
+            "Material investment valuation requires actual actor-limited private language and a distinct remembered source, and remains particular to the material object. Not a recollection of original conscious motive, new skill or an obligation to revise its object.")
     if future or packet.get(b):
         rows=packet.get(b,[])
         if future or any(q.get("kind")=="ACQUIRE_RELATIONAL_MOTIF" for q in rows if type(q) is dict):
@@ -589,16 +609,17 @@ def private_comparison_instructions(task,packet):
     future=task=="live_conditional_turn" or (task=="developmental_checkpoint" and packet.get("mode")!="TERMINAL")
     if not future and (task!="actor_attempt" or not packet.get("private_comparison_options")):return ""
     native=("For actor_attempt select two actually offered private_comparison_options with action WAIT, "
-            "private_rehearsal_id, private_rehearsal_companion_id and private_rehearsal_content. ")
+            "private_rehearsal_id, private_rehearsal_companion_id and either private_rehearsal_content (legacy construction) "
+            "or private_rehearsal_realization ACTOR_LIMITED_SELF_LANGUAGE with no content (actual later private expression). ")
     policy=('Optional actor policy.private_comparison={primary:<selector>,companion:<selector>,meaning:<new private meaning>}; '
-            'each selector {object_kind:ORDINARY_MEMORY|ACTIVITY_AFFECT|RELATION|LIVED_AFFECT|AFFECTIVE_MOTIF,'
+            'each selector {object_kind:ORDINARY_MEMORY|ACTIVITY_AFFECT|RELATION|LIVED_AFFECT|AFFECTIVE_MOTIF|MATERIAL_INVESTMENT,'
             'memory_ref?,memory_event_ref?,object_match?}. Object_match for ACTIVITY_AFFECT is exact affect ref; '
-            'RELATION uses source_form_ref/relation_ref/target_form_ref; LIVED_AFFECT uses form_ref; AFFECTIVE_MOTIF uses motif_ref. '
+            'RELATION uses source_form_ref/relation_ref/target_form_ref; LIVED_AFFECT uses form_ref; AFFECTIVE_MOTIF uses motif_ref; MATERIAL_INVESTMENT uses investment_ref/material_object_ref. '
             'Use only actual source identities or bounded kind selectors; each must match exactly one fresh offered row. '
             'Do not combine with private_rehearsal. No pair or ambiguous match falls through to ordinary conditional selection. ')
     return ("\nACTUAL PRIVATE COMPARISON — "+(policy if future else native)+
             "Two distinct personally accessible historical occurrences, never two variants of one memory or another actor's recollection. "
-            "New comparison meaning is fallible, not an assertion of past awareness or objective truth. "
+            "A material_investment_object is a qualified historical concern, not direct conscious knowledge; its remembered content is distinct from the analytic investment. New comparison meaning is fallible, not an assertion of past awareness or objective truth. "
             "No public utterance, motive transparency, compulsory revision, borrowed practical means or extra call.")
 
 def private_reconstitution_instructions(task,packet,*,indexed=False):
@@ -633,6 +654,36 @@ def prompt(profile, task, packet, incumbent):
     elif scaffold:incumbent=checkpoint_semantic_instructions(incumbent)
     development_scaffold=task=="development" and profile.development_scaffold
     if development_scaffold:incumbent+=development_decision_instructions(packet)
+    if task=="actor_attempt" and any(o.get("grounds_status")=="PERSONALLY_INSPECTED_PUBLIC_DESTINATION" for o in packet.get("practical_options",[])):
+        incumbent+=("\nAn issued PERSONALLY_INSPECTED_PUBLIC_DESTINATION alternative is a fallible optional MOVE to a personally received public name, not a map, confirmed route, admission, comprehension or obligation. Select its exact practical_option_id, no project, trial or substituted destination. Independent ordinary familiar returns and abstention remain lawful.")
+    if task=="actor_attempt" and any(o.get("relational_coenactments") for o in packet.get("options",[])):
+        incumbent+=("\nRELATIONAL COENACTMENT: use a full native response with action, exact relational_coenactment_ref, and the matching option_ref as practical_option_id; no project, trial, or indexed selection for this choice. Only one current issued joint course; it is not proof of a fused motive, other person's consent, or future effect. Other action or abstention remains valid.")
+    if task=="development" and packet.get("historically_possible_coactivation_motifs"):
+        incumbent+=("\nHISTORICAL COACTIVATION: choose optional full native ACQUIRE_RELATIONAL_MOTIF (candidate wrapper when indexed), coactivation_basis_ref from issued basis id, motif with source_forms drawn from source_form_refs (2–4), locations [basis.location], cue_terms [], one effect. RELATION_MEDIATION: exact source and distinct target among selected forms, target and mediated_action from direct_target_means, relation and polarity. RECRUIT_FORM: exact target from earlier_direct_associative_targets outside selected sources. No automatic links, motive, memory, or permission; abstain freely.")
+    if task=="development" and packet.get("historically_possible_coactivation_revisions"):
+        incumbent+=("\nOptional full native REORGANIZE_RELATIONAL_MOTIF with motif_id, exact coactivation_revision_basis_ref, new_relation and new_polarity from qualified current offer. New actual own performed activity qualifies optional revision only; earlier effect and receipt remain. No mandatory revision.")
+    if task=="development" and packet.get("historically_possible_coenactment_formations"):
+        incumbent+=("\nJOINT ACTIVITY AFTERLIFE: optional full native ADD_FORM (candidate wrapper when indexed), formation_basis.coenactment_formation_basis_ref from issued id, its prior_episode_ref in prior_episode_refs and current_sign_ref in cue_refs. Local scope and actually exercised receiving operation only. Earlier jointly selected activity can inform a new particular meaning; no fused motive, automatic learning, or imported means. Abstention lawful.")
+    if task=="actor_attempt" and any(t.get("open_situated_correspondence_basis") for t in packet.get("possible_end_trials",[])):
+        incumbent+=("\nOPEN MATERIAL TRIAL: select the exact issued possible_end_trial_id or its existing trial roster index. A new visible object or separately qualified different Other may be explored through an earlier own enacted possibility; neither similarity, possession, an Other's response nor success is assumed. Abstention lawful.")
+    if task=="actor_attempt" and any(a.get("material_exercise_choices") for a in packet.get("practical_options",[])):
+        incumbent+=("\nMATERIAL CONCERN: use a full native response with exact practical_option_id and issued material_exercise_investment_ref from that option. No indexed or other competing selector. Does not resolve other concurrent concerns or confer rights; abstain freely.")
+    if task=="development" and packet.get("historically_possible_open_material_revisions"):
+        incumbent+=("\nMATERIAL RECONSTITUTION: optional full native INVEST_MATERIAL_OBJECT (candidate wrapper when indexed), exact material_revision_basis_ref and material_object_ref, orientation and personal_meaning. Actual repair or inspection followed by distinct own inspection may reconstitute an earlier or already revised particular meaning locally. Preserve its historical record, other investments and independent material rights. Abstain freely.")
+    if task=="development" and packet.get("historically_possible_own_product_reencounters"):
+        incumbent+=("\nOWN PRODUCT REENCOUNTER: Optional full native INVEST_MATERIAL_OBJECT with exact offered own_product_reencounter_basis_ref equal to basis_ref, material_object_ref, orientation SUSTAIN, WITHHOLD or UNRESOLVED, and particular personal_meaning. Own production and distinct personally received inspections are not knowledge of custody, cause, ownership or another person's intentions. Abstention is lawful.")
+    if task=="development" and packet.get("historically_possible_open_material_meanings"):
+        incumbent+=("\nOPEN MATERIAL MEANING: optional full native INVEST_MATERIAL_OBJECT (candidate wrapper when indexed), exact material_object_ref and open_material_basis_ref, orientation SUSTAIN/WITHHOLD/UNRESOLVED, and new personal_meaning. Actual earlier exploration and later own inspection are the historical basis, not title or automatic interest. Abstain freely.")
+    if task=="development" and packet.get("historically_possible_ordinary_course_ends"):
+        incumbent+=("\nORDINARY-COURSE POSSIBLE END: Optional NOTICE_POSSIBLE_END from historically_possible_ordinary_course_ends: copy one complete exact offered row into ordinary_course_end_basis, its perceived_cue_ref, possible_means [row.operation], a personally particular possible_object and cue_terms []. This is an open possible end, not a durable motive, remembered microevent, inferred pleasure, capacity grant or compulsory lesson. Later choose an exact issued possible_end_trial_id only if desired; abstention remains lawful. Use full native candidate, or ORDINARY_COURSE_END with augment {possible_object} when indexed.")
+    if task=="development" and packet.get("historically_possible_ordinary_course_takeups"):
+        incumbent+=("\nOptional TAKE_UP_POSSIBLE_END: copy one complete exact candidate from historically_possible_ordinary_course_takeups. A performed earlier provisional trial and a distinct later own selected performance qualify optional enduring project formation, not a retroactive original motive, automatic commitment, guaranteed skill or material right. Abstention remains lawful. Use full native candidate (candidate wrapper when indexed).")
+    if task=="development" and packet.get("historically_possible_aggregate_practice_formations"):
+        incumbent+=("\nAGGREGATE LIVED PRACTICE: optional full native ADD_FORM (candidate wrapper when indexed) using formation_basis.aggregate_practice_basis_ref from the actual current offer, its prior_episode_ref in prior_episode_refs and current_sign_ref in cue_refs. Use exact local scope and actually exercised receiving operation. Optional aggregate_recruitment_mode INHABITED_LOCAL_CONTEXT allows later local recruitment without repetition of the original sign; default SITUATED_SIGN is sign-bound. No automatic motive, recalled microepisode, skill, access or compulsory formation. Use the complete native candidate or AGGREGATE_PRACTICE_FORMATION with augment {form:{id,kind,content,access?,strength?},recruitment_mode?}; abstention lawful.")
+    if task=="actor_attempt" and any(type(a) is dict and a.get("historical_form_exercise_choices") for a in packet.get("practical_options",[])):
+        incumbent+=("\nPROJECT-FREE HISTORICAL FORM EXERCISE: full native exact practical_option_id and historical_form_exercise_ref from its issued nested choice; optional matching action only. Omission is lawful. Never infer performance or transparent motive.")
+    if task=="live_conditional_turn" or task=="developmental_checkpoint" and packet.get("mode")!="TERMINAL":
+        incumbent+=("\nCONDITIONAL PROJECT-FREE HISTORICAL FORM EXERCISE: optional action rule {action,pool:practical_options,option_match,historical_form_exercise_source_ref:<earlier actual form id>}. Resolve only a unique fresh current issued choice of the named recruited form on the exact project-free unaddressed object-free operation. Never predict the option or exercise id. No other selector, project or speech. Unavailable/ambiguous falls through.")
     incumbent+=ordinary_object_affordance_instructions(task,packet,indexed=development_scaffold)
     incumbent+=exercised_power_instructions(task,packet,indexed=development_scaffold)
     incumbent+=lived_relational_instructions(task,packet,indexed=development_scaffold)
@@ -651,6 +702,11 @@ def prompt(profile, task, packet, incumbent):
             +"The mature companion concerns an actually acquired later form and its later memory, not recovered words from infancy. "
             "The native bodily and historical capacity gates remain authoritative. No obligatory formation; absence falls through.")
     incumbent+=private_reconstitution_instructions(task,packet,indexed=development_scaffold)
+    if task=="development" and packet.get("historically_possible_received_event_memories"):
+        incumbent+=("\nACTOR-LOCAL RECEIVED MEMORY. Optional native MEMORY with the exact offered "
+            "received_event_memory_ref, personally constructed content and cue_terms. No own act, bodily "
+            "relief, other person's private meaning or objective truth is implied. Declining remains lawful. "
+            "Use the native candidate rather than inventing a new receipt construct.")
     if nondecl_future or task=="development" and (packet.get("historically_possible_private_product_memory")
             or packet.get("historically_possible_memory_access_decreases") or packet.get("historically_possible_memory_reaccess")):
         incumbent+=("\nRECURSIVE PRIVATE PRODUCTS AND ACCESSIBILITY. After actual two-source comparison, "
@@ -746,6 +802,7 @@ def prompt(profile, task, packet, incumbent):
             "{action:ACCEPT_DEPENDENT_CARE|DECLINE_DEPENDENT_CARE,option_match:{grounds_status:ACTOR_LOCAL_DEPENDENT_CARE_COURSE,project_id?},"
             "received_care_offer:{source_actor,care_child_ref,care_program_ref}}. "
             "Bind exactly one actual privately received offer and its current own practical option, never guess its future material_object_ref. "
+            "An actual H66 project-free response may match project_id:null and binding_status:RECEIVED_CARE_TERMS_NOT_ASSENT_OR_FUNDING; it does not require an already acquired care project. The named course remains distinct. Received compensation terms do not guarantee funds or performance. "
             "This is only the provider's independently selected response; separate actual guardian offer, expiry, refusal, "
             "grant, transfer and material settlement remain native. A household contribution does not establish a shared psyche. "
             "Fall through when absent or ambiguous; no compulsory contribution or assent.")
@@ -764,6 +821,8 @@ def prompt(profile, task, packet, incumbent):
             "material_object_ref. Recovery is irreversible if the world performs it. An option is not assent, "
             "knowledge of hidden stock, a guarantee of recovery or a command to destroy. WAIT or another "
             "activity remains lawful; independently expired things cannot be selected as current means.")
+    if task=="live_conditional_turn" or task=="developmental_checkpoint" and packet.get("mode")!="TERMINAL":
+        incumbent+=("\nMATERIAL BODILY SUPPORT: USE_BODILY_SUPPORT requires actual unique practical option with grounds_status ACTOR_LOCAL_PRESENT_BODILY_SUPPORT, binding_status PRESENT_MEANS_NOT_PURCHASE_OR_EFFECT and exact world_request resource and recipient (null for self). A present means is not affordability, another's need or assent, or future effect. No automatic support use; absence or ambiguity does not bind.")
     parent_abi=parent_response_abi(profile,task,packet)
     if parent_abi:incumbent+=parent_decision_instructions(parent_abi,packet)
     scoped_contracts=development_scaffold and profile.development_offer_scoped_contracts
@@ -771,11 +830,16 @@ def prompt(profile, task, packet, incumbent):
     if (task=="live_conditional_turn" or task=="developmental_checkpoint" and packet.get("mode")!="TERMINAL" or development_scaffold and not scoped_contracts):
         incumbent+="\nHISTORICAL CONCERN CONSTRUCTORS (conditional, existing owner only). In formation.rules use {offer:<field>,construct:<kind>,match?:<fresh offer subset>,augment:{form:{id,kind,content,strength?,tendencies?},undertaking?:{id,object,motive,priority?},means?:[operation...]}}. IDs label novel organization only; no invented historical handles. Form kind RELATIONAL_INVESTMENT or TENSION, content novel personal meaning, strength optional 0..1. Tendencies [{action,polarity:APPROACH or WITHHOLD}] may coexist. WORK_CARE_CONCERN from historically_possible_work_care_concerns: WORK and CARE, at least one tendency, no undertaking. CROSS_SETTING_CONCERN from historically_possible_cross_setting_concerns: SING, no undertaking, no shared group motive. RECOVERY_CONCERN from historically_possible_recovery_formations: REST and required new unaddressed undertaking. AUTONOMY_CONCERN from historically_possible_autonomy_formations: required undertaking and means chosen only from prior actually exercised CARE/FEED. COLLECTIVE_CONCERN from historically_possible_collective_formations: SIGN_HALL_PETITION and required undertaking. Existing compiler copies exact source handles, scope, cues, activities and recipient from actual fresh offer. No current unique offer means no formation. An offer is not consent, causal self-knowledge or a right. Do not force compulsory conflict, recovery or shared interest. Example shape, not an instruction to form: {\"offer\":\"historically_possible_work_care_concerns\",\"construct\":\"WORK_CARE_CONCERN\",\"augment\":{\"form\":{\"id\":\"particular-new-concern\",\"kind\":\"TENSION\",\"content\":\"<particular meaning>\",\"tendencies\":[{\"action\":\"WORK\",\"polarity\":\"WITHHOLD\"},{\"action\":\"CARE\",\"polarity\":\"APPROACH\"}]}}}. For indexed isolated decisions use same construct/augment with current list index instead of match."
     if (task=="live_conditional_turn" or task=="developmental_checkpoint" and packet.get("mode")!="TERMINAL" or development_scaffold and not scoped_contracts):
-        incumbent+="\nEXERCISED HISTORICAL DEPENDENCY (only on actually offered owner contracts). Same conditional rule syntax. SYMBOLIC_UNDERTAKING on historically_qualified_symbolic_means_sources, augment {form:{id,kind,content,strength?,tendencies?},undertaking:{id,object,motive,priority?},method_match?:{method_ref?,meaning_hypothesis?}}. The actual fresh selected performed inspection of the particular object and the native symbolic source may qualify a distinct SPEAK end. Optional method_match requires one actually exercised local regulatory method source; if unavailable the whole dependent nomination is unmet, not silently independent. Independent formation omits method_match. EXERCISED_FORM_INQUIRY on historically_exercised_formation_sources, augment {form:{id,kind,content,strength?,tendencies?},relation:\"DERIVED_FROM\"}; only an actual later selected performed INSPECT project course and fresh prior exercised form handle, not merely the presence or wording of a form. CHANGED_FORMED_ENCOUNTER on historically_possible_changed_formed_encounters, same augment with relation REVALUES or CONTRADICTS; actual changed personally received appearance in the same course, not proof of a false belief or causal explanation. Form kind MEDIATOR, TENSION or RELATIONAL_INVESTMENT. Optional tendencies with action matching new SPEAK/INSPECT, polarity APPROACH/WITHHOLD and optional cue_terms [\"material_object\"]. Opposed tendencies may coexist. Exact source refs, receipt, scope, object sign and current exercised project are bound by existing compiler; no new rights or guaranteed outcome. The earlier form and independent activity need not disappear if the new dependency loses standing. No forced formation. On owners lacking an offer the conditional nomination remains unmet."
+        incumbent+="\nEXERCISED HISTORICAL DEPENDENCY (only on actually offered owner contracts). Same conditional rule syntax. SYMBOLIC_UNDERTAKING on historically_qualified_symbolic_means_sources, augment {form:{id,kind,content,strength?,tendencies?},undertaking:{id,object,motive,priority?},method_match?:{method_ref?,meaning_hypothesis?}}. The actual fresh selected performed inspection of the particular object and the native symbolic source may qualify a distinct SPEAK end. Optional method_match requires one actually exercised local regulatory method source; if unavailable the whole dependent nomination is unmet, not silently independent. Independent formation omits method_match. EXERCISED_FORM_INQUIRY on historically_exercised_formation_sources, augment {form:{id,kind,content,strength?,tendencies?},relation:\"DERIVED_FROM\"}; only an actual later selected performed INSPECT project course and fresh prior exercised form handle, not merely the presence or wording of a form. CHANGED_FORMED_ENCOUNTER on historically_possible_changed_formed_encounters, same augment with relation REVALUES or CONTRADICTS; actual changed personally received appearance in the same course, not proof of a false belief or causal explanation. Form kind MEDIATOR, TENSION or RELATIONAL_INVESTMENT. Optional tendencies with action matching new SPEAK/INSPECT, polarity APPROACH/WITHHOLD and optional cue_terms [\"material_object\"]. Opposed tendencies may coexist. Exact source refs, receipt, scope, object sign and current exercised project are bound by existing compiler; no new rights or guaranteed outcome. The earlier form and independent activity need not disappear if the new dependency loses standing. No forced formation. On owners lacking an offer the conditional nomination remains unmet. Optional method_matches is an ordered list of 1–4 nonempty selectors {method_ref?,meaning_hypothesis?}, each matching one distinct actually exercised local regulatory method in the fresh historically_exercised_regulatory_method_sources roster. All named methods are required for this particular candidate; no silent independent fallback or imported means. Omit for an independent formation. Do not combine with method_match."
     if (task=="live_conditional_turn" or task=="developmental_checkpoint" and packet.get("mode")!="TERMINAL" or development_scaffold and not scoped_contracts):
         incumbent+="\nOLDER HISTORY / PRESENT RECONSTITUTION. A prior analyst read is not a newly accessible memory or a causal explanation. For a selected present recollective act use actor_policy.private_rehearsal={affect:\"NONE\",meaning:<particular imagined meaning>,memory_ref:<exact actor memory id>,memory_event_ref:<its actual origin>} only if warranted; actual current rehearsal options must match. An optional RETROSPECTIVE_REVALUATION rule on historically_possible_retrospective_orientation_revisions with augment {interpretive_hypothesis:<particular fallible meaning>} binds the fresh actual private rehearsal and native exercised-means offer; optional match on retrospective_repair_revaluation_basis.earlier_event_ref narrows it. Mere retrieval, old words, WAIT alone or a different actor's history do not qualify. Prior-batch REHEARSE carrier still supported; older actual memories may be approached by private_rehearsal instead, not fabricated previous-event IDs. Neither route rewrites earlier awareness. Choose no revision when not warranted."
+    if nondecl_future or development_scaffold:
+        incumbent+='\nCARE AFTERLIFE: CARE_ORIENTATION on historically_possible_co_regulation or historically_possible_plural_care, CARE_REVISION on historically_possible_co_regulation_revision, CARE_REOPENING on historically_possible_reopened_care. Empty augment only. Choose a particular fresh own offer or abstain; no supplied caregiver intent, predicted response, invented period or source. Native admission remains authoritative.'
+        incumbent+='\nORDINARY COURSE AFTERLIFE (JOB74/77 grammar): conditional ORDINARY_COURSE_END on historically_possible_ordinary_course_ends, augment {possible_object,cue_terms}; ORDINARY_COURSE_TAKEUP on historically_possible_ordinary_course_takeups, augment {}; AGGREGATE_PRACTICE_FORMATION on historically_possible_aggregate_practice_formations, augment {form:{id,kind,content,cues,access?,strength?},aggregate_recruitment_mode?}. Only current personally received cues; mode SITUATED_SIGN or INHABITED_LOCAL_CONTEXT. Prospective actual trial: action SING or PRACTICE, pool possible_end_trials, ordinary_course_trial:true, option_match with exact hypothesized_difference or already issued possible_end_ref/ordinary_course_basis_ref. Unique fresh actual match only; never predict a future end or trial ID. Current native owner supplies historical identities, scope, receiving operation, independent settlement and admission. No automatic pleasure or motive or invented microevent. Abstention lawful.'
     if task=="developmental_checkpoint" and packet.get("mode")!="TERMINAL":
-        incumbent+="\nSELECTIVE ANALYST READS: On the final prospective circumstances, ACTOR_DOMAIN_SELECT {kind:\"ACTOR_DOMAIN_SELECT\",actor,domain,equals:{...},contains:{...},offset:0,limit:1..8} returns exact full native rows matching 1–4 conjunctive, case-sensitive string attributes. equals is exact scalar, contains is exact list member, not semantic similarity. Both dictionaries required, one may be empty. Domains and fields: memories/traces equals id,status,experience; contains origin,cue_terms. lived_genesis_episodes equals id,actor,event_ref,experience_ref,location,actor_felt_attempt,selection_source; contains received_sign_refs,received_sign_tags,selected_project_refs. evidence_paths equals event,experience_ref,own_action,purpose_status; contains received_cue_refs,selected_project_refs. historical_orientations equals id,actor,location,origin_event,origin_experience_ref,operation,orientation_mode; contains coexperienced_other_refs. power_exercises equals id,actor,operation,event_ref,experience_ref,encounter_location,attempt_status_analyst_receipt. projects equals id,status,addressed_party_ref; contains means. forms equals id,kind,lifecycle; contains origin,cues,enables. Result shows matched_count, next_offset, row_ref, digest and actual value. Zero matches is evidence of exact query absence only, not absence of a psychological significance. No arbitrary search, no ranking, no new actor access. Use this when a discriminating attribute is known but exact row id is not; retrieve broader native pages or domain only when necessary. Existing 12-read/256KiB ceiling applies."
+        incumbent+="\nSELECTIVE ANALYST READS: On the final prospective circumstances, ACTOR_DOMAIN_SELECT {kind:\"ACTOR_DOMAIN_SELECT\",actor,domain,equals:{...},contains:{...},offset:0,limit:1..8} returns exact full native rows matching 1–4 conjunctive, case-sensitive string attributes. equals is exact scalar, contains is exact list member, not semantic similarity. Both dictionaries required, one may be empty. Domains and fields: memories/traces equals id,status,experience; contains origin,cue_terms. lived_genesis_episodes equals id,actor,event_ref,experience_ref,location,actor_felt_attempt,selection_source; contains received_sign_refs,received_sign_tags,selected_project_refs. evidence_paths equals event,experience_ref,own_action,purpose_status,situated_coactivation_analytic_only.id,pre_world_operative_policy_witness_analytic_only.relational_coenactment.id,pre_world_operative_policy_witness_analytic_only.relational_coenactment.motif_ref; contains received_cue_refs,selected_project_refs. historical_orientations equals id,actor,location,origin_event,origin_experience_ref,operation,orientation_mode; contains coexperienced_other_refs. power_exercises equals id,actor,operation,event_ref,experience_ref,encounter_location,attempt_status_analyst_receipt. projects equals id,status,addressed_party_ref; contains means. forms equals id,kind,lifecycle; contains origin,cues,enables. expectations equals id,project_id,state,origin_event,origin_experience_ref. links equals id,source,target,relation; contains origin,contexts,relational_history.event,contextual_revaluations.event_ref. relational_motifs equals id,status,experience_ref,witnessed_source_actor_ref,coactivation_origin.earlier_receipt_ref,coactivation_origin.current_receipt_ref; contains source_forms,origin,cue_terms,locations,motif_history.event,coactivation_effect_revisions.id,coactivation_effect_revisions.basis.event_ref,coactivation_effect_revisions.basis.receipt_ref. Only these named revision-event members may be queried; the returned complete standing row retains the earlier and later cuts. A historical event match is not a claim that the old relation still operates, and a standing relation or motif is not proof of current recruitment or actor accessibility. For links, native_relation_ref is the existing owner's link identity, distinct from row_ref (a read handle). The exact relation and motif source references can inform a subsequent bounded read for related forms or a qualified fresh native proposal; absence or ambiguity must not invent a relationship. Result shows matched_count, next_offset, row_ref, digest and actual value. Zero matches is evidence of exact query absence only, not absence of a psychological significance. No arbitrary search, no ranking, no new actor access. Use this when a discriminating attribute is known but exact row id is not; retrieve broader native pages or domain only when necessary. Existing 12-read/256KiB ceiling applies."
+        incumbent+="\nAdditional ACTOR_DOMAIN_SELECT domains: co_regulation_orientations equals id,actor,caregiver_ref,origin_event,experience_ref,status,scope_location,interpretation_phase; contains source_care_period_refs,source_lived_care_event_refs,response_history.id,response_history.event_ref,response_history.received_sign_ref,interpretation_history.event_ref,interpretation_history.changed_at_event,interpretation_history.new_lived_response_ref,interpretation_history.personally_lived_care_ref. material_investments equals id,actor,material_object_ref,orientation,origin_event,experience_ref,status,material_revision_basis.prior_investment_ref,material_revision_basis.later_inspection.event_ref,open_material_basis.later_inspection.event_ref; contains source_personal_encounter_refs. Return whole native records, including contradictory history; absence is exact query absence only, not absence of care or concern. No current recruitment, caregiver intent, conscious explanation or property rights inferred."
+        incumbent+="\nACTOR_LIVED_COURSE or ACTOR_CULTURAL_CONTACTS {kind,actor,start_clock,end_clock,maximum_segments:1..256} retrieves a native, verified-cut, actor-specific mixed-resolution history or personally received cultural contacts on an already elapsed interval (start exclusive, end inclusive for detailed receipts). Preserve uncovered and pre-entrance spans, unresolved partial aggregates, actor-local received material surfaces and distinct objective source refs. No interpolated microhistory, inferred affiliation, present perception or conscious autobiography. Split broad queries; same 12-read/256KiB total ceilings, no extra inference."
     if task=="live_conditional_turn" or (task=="developmental_checkpoint" and packet.get("mode")!="TERMINAL" and "ANTECEDENT_CONTINUITY" in ids):
         incumbent+="\nCONTINUING ADULT AND FAMILY LIFE. The adults already exist. Their initial organization may have a bounded fictional historical basis rather than recorded lived events. Do not re-create them, re-ask their questionnaire or derive conduct from an inferred survey answer. For each adult separately inspect actual current recruited and suspended alternatives, operative undertakings, bodily conditions, local material possibilities, independently continuing Others and actual historical receipts. Retain unresolved opposed tendencies and dormant forms. A past acquired means does not guarantee present exercise; an acquired historical form does not make its historical hypothesis an observed event. Use the existing exact analyst domain reads when a particular earlier source or inactive form is necessary; analyst access is not personal awareness. In a family branch, conditional selection, actual directed encounter, conception premise, birth, caregiving and material reproduction remain distinct. No shared will, reciprocal attachment, implicit reproductive consent, automatic parent identity transformation or child psyche follows from genealogy. Plan independent actual opportunities and responses; subsequent formation is optional and must use the new actor-local experience. In live mode do not use a peer's private organization as the principal's knowledge. Do not generate new survey targets or infer empirical correspondence from this course."
     def output_contract(x):
@@ -812,8 +876,10 @@ def prompt(profile, task, packet, incumbent):
         "development":'{"task":"development","candidates":[]}',
         "blind_adult_interview":'{"task":"blind_adult_interview","responses":{}}',
         "family_pathway_selection":'{"task":"family_pathway_selection","pathway_id":null}',
+        "prospective_course_election":'{"task":"prospective_course_election","selected_option_ids":[]}',
         "actor_attempt":'{"task":"actor_attempt","practical_option_id":"<EXACT_ISSUED_ID>"}',
         "expression":('{"task":"expression","speech":"<ACTOR_WORDS>"}' if ids==("LEXICAL_REALIZATION",)
+            else '{"task":"expression","private_self_language":"<FALLIBLE_PRIVATE_ARTICULATION_OR_NULL>"}' if ids==("PRIVATE_SELF_LANGUAGE",)
             else '{"task":"expression","surface":"<OUTWARD_SURFACE>"}'),
         "adult_constructor":('{"task":"adult_constructor","historical_organization":{"periods":[...],"formations":[...],"relations":[...]}}'
             if "ADULT_BOUNDED_HISTORY" in ids else '{"task":"adult_constructor","forms":[...],"links":[...],"projects":[...]}'),
@@ -1127,6 +1193,98 @@ def _live_roster_parent(packet, path):
     return parent, keys[-1]
 
 
+# The runtime's issued options can be a filtered/enriched ordered subset
+# of the wider situated roster. Share only same-action exact fields, not
+# arbitrary psychological subtrees, and retain every difference literally.
+_ISSUED_OPTION_PROJECTION_RULES = (
+    "\nEXACT ISSUED OPTION PROJECTION: same_call_issued_options is an ordered encoding of "
+    "actor_source_packet.options, not the wider situated.candidate_actions. "
+    "First restore any situated roster bank. For each encoded row, literal means the complete issued row; "
+    "otherwise copy situated.candidate_actions[source_index] with the stated action, "
+    "remove only the named omit fields and replace/add the literal replace fields. "
+    "The resulting ordered rows are options. Then resolve exact aliases and flat ordered projections. "
+    "The digest is an integrity binding, not psychological content. Never select from the wider roster "
+    "or treat its unissued alternatives as actually issued. No other actor, earlier call or external retrieval."
+)
+
+
+def _issued_option_rows(packet):
+    aid=packet.get("actor",{}).get("id")
+    situated=packet.get("situated",{})
+    wider=situated.get("candidate_actions") if type(situated) is dict else None
+    if (type(aid) is not str or not aid or type(wider) is not list
+            or any(type(r) is not dict or type(r.get("action")) is not str for r in wider)):
+        return None,None
+    if len({r["action"] for r in wider})!=len(wider):return None,None
+    return aid,wider
+
+
+def compile_issued_option_projection(packet):
+    aid,wider=_issued_option_rows(packet);options=packet.get("options")
+    if (aid is None or type(options) is not list or not options or _situated_reserved(packet)
+            or any(type(r) is not dict or type(r.get("action")) is not str for r in options)
+            or len({r["action"] for r in options})!=len(options)):
+        return packet,None,0
+    by_action={r["action"]:i for i,r in enumerate(wider)}
+    rows=[];count=0
+    for row in options:
+        literal={"literal":copy(row)}
+        index=by_action.get(row["action"])
+        if index is None:rows.append(literal);continue
+        source=wider[index]
+        delta={"source_index":index,"action":row["action"],
+               "omit":sorted(set(source)-set(row)),
+               "replace":{k:copy(v) for k,v in row.items() if k not in source or canonical(v)!=canonical(source[k])}}
+        if _situated_n(delta)>=_situated_n(literal):
+            rows.append(literal);continue
+        rows.append(delta);count+=1
+    if not count:return packet,None,0
+    descriptor={"actor":aid,"rows":rows,
+                "binding":digest({"actor":aid,"source":wider,"options":options})}
+    projected=copy(packet);del projected["options"]
+    if _situated_n(descriptor)+_situated_n("same_call_issued_options")+2>=_situated_n(options):
+        return packet,None,0
+    if canonical(expand_issued_option_projection(projected,descriptor))!=canonical(packet):
+        raise ValueError("ISSUED_OPTION_PROJECTION_NOT_REVERSIBLE")
+    return projected,descriptor,count
+
+
+def expand_issued_option_projection(packet,descriptor):
+    aid,wider=_issued_option_rows(packet)
+    if (aid is None or "options" in packet or type(descriptor) is not dict
+            or set(descriptor)!={"actor","rows","binding"} or descriptor["actor"]!=aid
+            or type(descriptor["rows"]) is not list or not descriptor["rows"]):
+        raise ValueError("ISSUED_OPTION_PROJECTION_SHAPE")
+    options=[];used=0;actions=set()
+    for row in descriptor["rows"]:
+        if type(row) is not dict:raise ValueError("ISSUED_OPTION_PROJECTION_ROW")
+        if set(row)=={"literal"}:
+            value=row["literal"]
+            if type(value) is not dict or type(value.get("action")) is not str:
+                raise ValueError("ISSUED_OPTION_PROJECTION_LITERAL")
+            if value["action"] in actions:raise ValueError("ISSUED_OPTION_PROJECTION_BINDING")
+            actions.add(value["action"])
+            options.append(copy(value));continue
+        if set(row)!={"source_index","action","omit","replace"}:
+            raise ValueError("ISSUED_OPTION_PROJECTION_DELTA")
+        i=row["source_index"];omit=row["omit"];replacement=row["replace"]
+        if (type(i) is not int or not 0<=i<len(wider)
+                or row["action"]!=wider[i]["action"] or type(omit) is not list
+                or any(type(k) is not str for k in omit) or len(set(omit))!=len(omit)
+                or type(replacement) is not dict or "action" in replacement or "action" in omit
+                or set(omit)&set(replacement) or not set(omit)<=set(wider[i])):
+            raise ValueError("ISSUED_OPTION_PROJECTION_SOURCE")
+        if row["action"] in actions:raise ValueError("ISSUED_OPTION_PROJECTION_BINDING")
+        actions.add(row["action"])
+        value=copy(wider[i])
+        for k in omit:del value[k]
+        value.update(copy(replacement));options.append(value);used+=1
+    if (not used or len({r["action"] for r in options})!=len(options)
+            or descriptor["binding"]!=digest({"actor":aid,"source":wider,"options":options})):
+        raise ValueError("ISSUED_OPTION_PROJECTION_BINDING")
+    return {**copy(packet),"options":options}
+
+
 def compile_live_situated_rosters(packet):
     """Exact field sharing within each present, independently scoped roster."""
     if _situated_reserved(packet):
@@ -1166,6 +1324,170 @@ def expand_live_situated_rosters(packet, banks):
         })
     if banks and _situated_reserved(restored):
         raise ValueError("LIVE_SITUATED_REFERENCE_OUTSIDE_SCOPE")
+    return restored
+
+
+def compile_live_peer_rosters(peers):
+    """Reuse the same-call codec inside each peer's independent roster."""
+    if type(peers) is not dict:raise ValueError("LIVE_PEER_ROSTER_SHAPE")
+    projected=copy(peers);banks={};count=0
+    for aid,peer in projected.items():
+        if (type(aid) is not str or type(peer) is not dict or
+                peer.get("actor",{}).get("id")!=aid or
+                not isinstance(peer.get("candidate_actions"),list) or _situated_reserved(peer)):
+            continue
+        wrapper={"current_situated":{"candidate_actions":peer["candidate_actions"]}}
+        n=_compile_situated_actor(wrapper)
+        if n:
+            banks[aid]={"bank":wrapper.get("situated_wire_values",[]),
+                        "roster_digest":digest({"actor":aid,"candidate_actions":peers[aid]["candidate_actions"]})}
+            count+=n
+    if count and canonical(expand_live_peer_rosters(projected,banks))!=canonical(peers):
+        raise ValueError("LIVE_PEER_ROSTER_NOT_REVERSIBLE")
+    return (projected,banks,count) if count else (peers,{},0)
+
+
+def expand_live_peer_rosters(peers,banks):
+    if type(peers) is not dict or type(banks) is not dict or set(banks)-set(peers):
+        raise ValueError("LIVE_PEER_ROSTER_SCOPE")
+    restored=copy(peers)
+    for aid,entry in banks.items():
+        peer=restored[aid]
+        if (type(aid) is not str or type(peer) is not dict or
+                peer.get("actor",{}).get("id")!=aid or
+                not isinstance(peer.get("candidate_actions"),list) or
+                type(entry) is not dict or set(entry)!={"bank","roster_digest"} or
+                type(entry["bank"]) is not list or type(entry["roster_digest"]) is not str):
+            raise ValueError("LIVE_PEER_ROSTER_BINDING")
+        wrapper={"current_situated":{"candidate_actions":peer["candidate_actions"]},
+                 "situated_wire_values":copy(entry["bank"])}
+        _expand_checkpoint_situated_references({"checkpoint_situated_references":True,
+              "context":{"actor_contexts":{aid:wrapper}}})
+        if (_situated_reserved(peer) or digest({"actor":aid,"candidate_actions":peer["candidate_actions"]})
+                !=entry["roster_digest"]):raise ValueError("LIVE_PEER_ROSTER_DIGEST")
+    return restored
+
+
+_LIVE_PEER_ROSTER_RULES = (
+    "\nPEER-LOCAL EXACT ROSTERS: peer_situated_rosters is indexed by actor ID; "
+    "only the matching peer_tips entry's candidate_actions can use that entry's "
+    "bank. Resolve its $situated_value fields and $option_pressures using the "
+    "same enclosing-action rules above. roster_digest is transport integrity "
+    "metadata, not content or an instruction to retrieve anything. Unlisted "
+    "peers are unchanged. No bank confers principal access, common knowledge, "
+    "actual assent, future choice, or an additional psychological possibility."
+)
+
+
+# Only named current-row schemas, and only one actual phase at a time.
+# Different historical pressures must not become one psychological object.
+_DEVELOPMENT_CURRENT_PATHS=("selected_constitution.currents",
+    "historical_psychodynamic_context.before_objective_transition.currents")
+_CURRENT_SHARED_FIELDS={
+    "LIVED_AFFECT_CURRENT":frozenset(("kind","grade","directly_recruited",
+        "not_public_self_knowledge","orientation","relation_object")),
+    "HISTORICAL_SIGNAL_PATH_REENCOUNTERED":frozenset(("kind","no_automatic_belief_update",
+        "not_imputed_counterfactual","old_selected_project_refs")),
+    "MEDIATOR":frozenset(("kind","actor_access","object")),
+}
+_DEVELOPMENT_CURRENT_RULES=(
+    "\nEXACT DEVELOPMENT CURRENT ROSTERS: development_current_rosters names only "
+    "encoded current lists in this actor packet. Each named list has groups "
+    "(literal shared fields) and rows in original order. A dictionary row is "
+    "literal; [i,fields] is the union of group i and its own disjoint fields. "
+    "Restore these lists BEFORE same-call aliases and structured fields. "
+    "Each group belongs to one list only; never borrow from the other phase. "
+    "The map's digest binds the original list to actor and path; it is not "
+    "psychological content or an external lookup. Preserve every distinct "
+    "current, contrary tendency, source reference and original order. Neither "
+    "phase is current self-knowledge, a conscious explanation, or a new choice."
+)
+
+
+def _encode_current_roster(rows):
+    if type(rows) is not list or any(type(row) is not dict for row in rows):return None,0
+    kinds={}
+    for row in rows:
+        k=row.get("kind")
+        if type(k) is str and k in _CURRENT_SHARED_FIELDS:kinds.setdefault(k,[]).append(row)
+    groups=[];indices={}
+    for kind,members in kinds.items():
+        if len(members)<2:continue
+        common={k:copy(v) for k,v in members[0].items() if k in _CURRENT_SHARED_FIELDS[kind]
+                and all(k in r and canonical(r[k])==canonical(v) for r in members)}
+        if set(common)=={"kind"}:continue
+        indices[kind]=len(groups);groups.append(common)
+    if not groups:return None,0
+    encoded=[];count=0
+    for row in rows:
+        i=indices.get(row.get("kind")) if type(row.get("kind")) is str else None
+        if i is None:encoded.append(copy(row));continue
+        encoded.append([i,{k:copy(v) for k,v in row.items() if k not in groups[i]}]);count+=1
+    return {"groups":groups,"rows":encoded},count
+
+
+def _decode_current_roster(encoded,*,max_bytes=None):
+    if (type(encoded) is not dict or set(encoded)!={"groups","rows"}
+            or type(encoded["groups"]) is not list or not encoded["groups"]
+            or type(encoded["rows"]) is not list):raise ValueError("DEVELOPMENT_CURRENT_ROSTER_SHAPE")
+    groups=encoded["groups"];seen=set();counts=[0]*len(groups);rows=[];size=2
+    for group in groups:
+        kind=group.get("kind") if type(group) is dict else None
+        if (type(kind) is not str or kind not in _CURRENT_SHARED_FIELDS or kind in seen
+                or len(group)<2 or set(group)-_CURRENT_SHARED_FIELDS[kind]):
+            raise ValueError("DEVELOPMENT_CURRENT_GROUP")
+        seen.add(kind)
+    for row in encoded["rows"]:
+        if type(row) is dict:
+            if max_bytes is not None:
+                size+=_situated_n(row)+bool(rows)
+                if size>max_bytes:raise ValueError("DEVELOPMENT_CURRENT_EXPANSION_LIMIT")
+            rows.append(copy(row));continue
+        if (type(row) is not list or len(row)!=2 or type(row[0]) is not int
+                or not 0<=row[0]<len(groups) or type(row[1]) is not dict
+                or set(row[1])&set(groups[row[0]])):
+            raise ValueError("DEVELOPMENT_CURRENT_ROW")
+        i,fields=row
+        if max_bytes is not None:
+            size+=_situated_n({**groups[i],**fields})+bool(rows)
+            if size>max_bytes:raise ValueError("DEVELOPMENT_CURRENT_EXPANSION_LIMIT")
+        rows.append({**copy(groups[i]),**copy(fields)});counts[i]+=1
+    if any(n<2 for n in counts):raise ValueError("DEVELOPMENT_CURRENT_UNUSED_GROUP")
+    return rows
+
+
+def compile_development_current_rosters(packet):
+    aid=packet.get("actor",{}).get("id")
+    if type(aid) is not str or not aid:return packet,{},0
+    projected=copy(packet);bindings={};count=0
+    for path in _DEVELOPMENT_CURRENT_PATHS:
+        parent,key=_live_roster_parent(projected,path)
+        if type(parent) is not dict or key not in parent:continue
+        original=parent[key];encoded,n=_encode_current_roster(original)
+        if not n:continue
+        binding=digest({"actor":aid,"path":path,"rows":original})
+        if _situated_n(encoded)+_situated_n({path:binding})>=_situated_n(original):continue
+        parent[key]=encoded;bindings[path]=binding;count+=n
+    if count and canonical(expand_development_current_rosters(projected,bindings))!=canonical(packet):
+        raise ValueError("DEVELOPMENT_CURRENT_NOT_REVERSIBLE")
+    return projected,bindings,count
+
+
+def expand_development_current_rosters(packet,bindings,*,max_bytes=None):
+    if type(bindings) is not dict or set(bindings)-set(_DEVELOPMENT_CURRENT_PATHS):
+        raise ValueError("DEVELOPMENT_CURRENT_PATH")
+    restored=copy(packet);aid=restored.get("actor",{}).get("id")
+    if bindings and (type(aid) is not str or not aid):raise ValueError("DEVELOPMENT_CURRENT_ACTOR")
+    for path,expected in bindings.items():
+        parent,key=_live_roster_parent(restored,path)
+        if type(parent) is not dict or key not in parent or type(expected) is not str:
+            raise ValueError("DEVELOPMENT_CURRENT_BINDING")
+        rows=_decode_current_roster(parent[key],max_bytes=max_bytes)
+        if digest({"actor":aid,"path":path,"rows":rows})!=expected:
+            raise ValueError("DEVELOPMENT_CURRENT_DIGEST")
+        parent[key]=rows
+        if max_bytes is not None and _situated_n(restored)>max_bytes:
+            raise ValueError("DEVELOPMENT_CURRENT_EXPANSION_LIMIT")
     return restored
 
 
@@ -1305,7 +1627,8 @@ def actor_attempt_index_instructions(packet):
     pair_rule=(
         " For actual private_comparison_options only, a distinct ordered pair "
         "selection={roster:private_comparison_options,index:<primary>,companion_index:<other>} "
-        "selects two exact issued memories; supply private_rehearsal_content. "
+        "selects two exact issued memories; supply either private_rehearsal_content (legacy) or "
+        "private_rehearsal_realization ACTOR_LIMITED_SELF_LANGUAGE, not both. "
         "Do not infer awareness, a changed affect or a revision from comparison alone."
         if type(comparisons) is list and len(comparisons)>=2 else "")
     nondecl_rule=(" For a nonlinguistic re-presentation use selection={roster:nondeclarative_representation_options,"
@@ -1313,6 +1636,7 @@ def actor_attempt_index_instructions(packet):
         "mature_nondeclarative_companion_options>}. Choose at most one companion kind and no private_rehearsal_content, "
         "speech intent or other purpose. Only actual actor-local qualified sources; WAIT is the carrier, not conscious recollection."
         if nondecl else "")
+    exercise_rule=(" For an actual issued historical_form_exercise_choices row, use selection={roster:practical_options,index:<option>,exercise_index:<nested row index>}; no other selectors, speech, or project. This elects a particular native historical form for a project-free operation, not a cause report or performance. " if any(type(a) is dict and a.get("historical_form_exercise_choices") for a in packet.get("practical_options",[])) else "")
     return (
         "\nINDEXED ACTOR ATTEMPT: instead of transcribing the selected native ID, "
         "you may include selection={roster:<exact roster name>,index:<zero-based integer>} "
@@ -1321,13 +1645,13 @@ def actor_attempt_index_instructions(packet):
         "situated candidate_actions as issued options. This replaces only its "
         "native selection ID; do not also return any native option/trial/"
         "attention/rehearsal ID. A rehearsal implies WAIT and still requires "
-        "your own private_rehearsal_content. Attention implies ORIENT. Practical "
+        "your own private_rehearsal_content unless the selected distinct pair defers private self-language to the actual expression operation. Attention implies ORIENT. Practical "
         "and possible-end trial operations must agree with any action you return. "
         "The native runtime still adjudicates eligibility, purpose and outcome. "
         "An index does not acquire a motive, imply another actor's participation, "
         "or perform an action. Action-only and original exact-ID responses remain "
         "valid. Explicitly choose any additional purpose or semantic content as "
-        "required by the existing instructions."+pair_rule+nondecl_rule
+        "required by the existing instructions."+pair_rule+nondecl_rule+exercise_rule
     )
 
 
@@ -1338,6 +1662,24 @@ def expand_actor_attempt_selection(packet, response):
     if response.get("task") != "actor_attempt":
         raise ValueError("ACTOR_INDEX_TASK")
     selection = response["selection"]
+    if {"relational_coenactment_ref","material_exercise_investment_ref","historical_form_exercise_ref"}&set(response):
+        raise ValueError("ACTOR_INDEX_MIXED_NATIVE_SELECTION")
+    if type(selection) is dict and "exercise_index" in selection:
+        from modern_generation_port_r28 import current_historical_form_exercises
+        if (set(selection)!={"roster","index","exercise_index"} or selection["roster"]!="practical_options"
+                or type(selection["index"]) is not int or type(selection["exercise_index"]) is not int
+                or set(response)-{"task","selection","action"}):raise ValueError("ACTOR_FORM_EXERCISE_INDEX_SHAPE")
+        rows=packet.get("practical_options",[]);i=selection["index"];j=selection["exercise_index"]
+        if type(rows) is not list or not 0<=i<len(rows) or type(rows[i]) is not dict:raise ValueError("ACTOR_FORM_EXERCISE_INDEX_UNISSUED")
+        alt=rows[i];choices=alt.get("historical_form_exercise_choices",[])
+        if type(choices) is not list or not 0<=j<len(choices) or type(choices[j]) is not dict:raise ValueError("ACTOR_FORM_EXERCISE_INDEX_UNISSUED")
+        q=choices[j]
+        if (current_historical_form_exercises(packet,packet.get("actor",{}).get("id"),[alt],q.get("source_form_ref"))!=[(alt,q)]
+                or response.get("action",alt.get("operation"))!=alt.get("operation")):
+            raise ValueError("ACTOR_FORM_EXERCISE_INDEX_UNQUALIFIED")
+        lowered=copy(response);lowered.pop("selection")
+        lowered.update(practical_option_id=alt["option_id"],historical_form_exercise_ref=q["id"])
+        return lowered
     if type(selection) is dict and selection.get("roster")=="nondeclarative_representation_options":
         from modern_generation_port_r28 import select_nondeclarative_representation
         if set(response)-{"task","selection","action"} or response.get("action","WAIT")!="WAIT":
@@ -1362,6 +1704,12 @@ def expand_actor_attempt_selection(packet, response):
                 or set(response)&_ACTOR_SELECTION_NATIVE_FIELDS
                 or response.get("action","WAIT")!="WAIT"):
             raise ValueError("ACTOR_COMPARISON_INDEX_SHAPE")
+        # Indexed transport preserves the native optional deferred operation;
+        # never turn it into a preauthored private content or accept both.
+        if "private_rehearsal_realization" in response and (
+                response["private_rehearsal_realization"]!="ACTOR_LIMITED_SELF_LANGUAGE"
+                or set(response)-{"task","selection","action","private_rehearsal_realization"}):
+            raise ValueError("ACTOR_COMPARISON_INDEX_REALIZATION")
         rows=packet.get("private_comparison_options")
         ix=(selection["index"],selection["companion_index"])
         if (type(rows) is not list or ix[0]==ix[1]
@@ -1380,6 +1728,8 @@ def expand_actor_attempt_selection(packet, response):
             or selection["roster"] not in _ACTOR_SELECTION_ROSTERS
             or type(selection["index"]) is not int):
         raise ValueError("ACTOR_INDEX_SHAPE")
+    if "private_rehearsal_realization" in response:
+        raise ValueError("ACTOR_INDEX_PRIVATE_REALIZATION_REQUIRES_COMPARISON")
     if set(response) & _ACTOR_SELECTION_NATIVE_FIELDS:
         raise ValueError("ACTOR_INDEX_MIXED_NATIVE_SELECTION")
     name, index = selection["roster"], selection["index"]
@@ -1405,6 +1755,27 @@ def expand_actor_attempt_selection(packet, response):
     operation = fixed_action if fixed_action is not None else row.get("operation")
     if type(operation) is not str or not operation.strip():
         raise ValueError("ACTOR_INDEX_OPERATION")
+    if name=="practical_options" and row.get("grounds_status")=="ACQUIRED_RECEIVED_COURSE_CONTINUATION":
+        from modern_generation_port_r28 import received_course_selector,current_received_course_options
+        m=received_course_selector(row)
+        if m is None or current_received_course_options(packet,packet.get("actor",{}).get("id"),operation,m)!=[row]:
+            raise ValueError("ACTOR_INDEX_RECEIVED_COURSE_UNBOUND")
+    if row.get("grounds_status") in ("HISTORICALLY_FAMILIAR_DESTINATION","FICTIONAL_AGGREGATE_HISTORICAL_DESTINATION"):
+        from modern_generation_port_r28 import current_historical_destination_options
+        if name!="practical_options" or current_historical_destination_options(packet,packet.get("actor",{}).get("id"),[row])!=[row]:
+            raise ValueError("ACTOR_INDEX_HISTORICAL_DESTINATION_UNBOUND")
+    if operation=="USE_BODILY_SUPPORT":
+        from modern_generation_port_r28 import current_bodily_support_options
+        if name!="practical_options" or current_bodily_support_options(packet,packet.get("actor",{}).get("id"),[row])!=[row]:
+            raise ValueError("ACTOR_INDEX_BODILY_SUPPORT_UNBOUND")
+    if row.get("grounds_status") in ("PRESENT_SELF_MEAL_SOURCE_ALTERNATIVE","PRESENT_FEEDING_SOURCE_ALTERNATIVE"):
+        from modern_generation_port_r28 import current_food_source_options
+        if name!="practical_options" or current_food_source_options(packet,packet.get("actor",{}).get("id"),[row])!=[row]:
+            raise ValueError("ACTOR_INDEX_FOOD_SOURCE_UNBOUND")
+    if name=="possible_end_trials" and "ordinary_course_basis_ref" in row:
+        from modern_generation_port_r28 import current_ordinary_course_trials
+        if current_ordinary_course_trials(packet,packet.get("actor",{}).get("id"),[row])!=[row]:
+            raise ValueError("ACTOR_INDEX_ORDINARY_COURSE_TRIAL_UNBOUND")
     if "action" in response and response["action"] != operation:
         raise ValueError("ACTOR_INDEX_ACTION_CONFLICT")
     lowered = copy(response)
@@ -1421,7 +1792,7 @@ def live_principal_index_instructions(packet):
     if not rosters:return ""
     return ("\nCURRENT PRINCIPAL SELECTION ABI (optional). For an actual currently issued "
         "principal option, you may instead return {principal_selection:{selection:{roster,index,"
-        "companion_index?,mature_companion_index?},speech_intent?,private_rehearsal_content?},principal_policy:{formation?,expression?},"
+        "companion_index?,mature_companion_index?,exercise_index?},speech_intent?,private_rehearsal_content?},principal_policy:{formation?,expression?},"
         "other_policies?:[{actor,policy}]}. All indices refer to the complete decoded principal_packet, "
         "never a peer's roster or future checkpoint. principal_policy must not contain an alternative "
         "action or private-selection rule. Supply separately chosen peer policies only for issued peer_tips "
@@ -1500,7 +1871,17 @@ def expand_live_principal_selection(request,response):
         if set(semantic)-{"selection","speech_intent"}:raise ValueError("LIVE_PRINCIPAL_PRACTICAL_CONTENT")
         m={k:copy(row[k]) for k in sorted(ACTION_OPTION_MATCH_FIELDS&set(row))}
         rule={"action":row["operation"],"pool":pool,"option_match":m}
+        if pool=="practical_options" and row.get("grounds_status")=="ACQUIRED_RECEIVED_COURSE_CONTINUATION":
+            from modern_generation_port_r28 import received_course_selector
+            rule={"action":row["operation"],"received_course_match":received_course_selector(row)}
         if "speech_intent" in semantic:rule["speech_intent"]=semantic["speech_intent"]
+        if pool=="possible_end_trials":
+            if row.get("ordinary_course_basis_ref"):
+                rule["ordinary_course_trial"]=True
+                rule["option_match"]={k:v for k,v in m.items() if k in ("operation","possible_end_ref","ordinary_course_basis_ref","hypothesized_difference")}
+            else:m.pop("hypothesized_difference",None)
+        if "exercise_index" in select:
+            rule["historical_form_exercise_source_ref"]=row["historical_form_exercise_choices"][select["exercise_index"]]["source_form_ref"]
         policy["actions"]=[rule]
     policy_check(policy)
     policies={principal:policy}
@@ -1523,6 +1904,10 @@ def compile_wire(profile,task,packet,incumbent,body,cap,cap_field):
     instructions,ids=prompt(profile,task,packet,incumbent)
     if task=="actor_attempt" and profile.actor_attempt_scaffold:
         instructions+=actor_attempt_index_instructions(packet)
+    if task=="live_conditional_turn" or task=="developmental_checkpoint" and packet.get("mode")!="TERMINAL":
+        instructions+="\nAcquired received material course: {action:WAIT|TURN_OBJECT,received_course_match:{course_kind:ORDINARY|INTERRUPTION|REENTRY,expectation_ref,object_ref}} binds one exact fresh native own continuation; WAIT ordinary with null object, TURN_OBJECT with particular object. Named expectation must already exist at checkpoint. Interrupted material absence and separately answered call differ from an actually returned object and fresh own reentry. No remembered intent, automatic recovery, compulsory resumption, or other mind. When the native owner offers historically_possible_received_course_anticipations, an optional exact nomination has empty augment; no offer or ambiguity remains unmet."
+    if task=="live_conditional_turn" or task=="developmental_checkpoint" and packet.get("mode")!="TERMINAL":
+        instructions+="\nFor an actual issued historical MOVE, use option_match with grounds_status:HISTORICALLY_FAMILIAR_DESTINATION or FICTIONAL_AGGREGATE_HISTORICAL_DESTINATION, and world_request:{operation:MOVE,addressed_party_ref:null,material_object_ref:site}. The former requires own lived receipt; the latter only fictional aggregate antecedent. Neither proves present entry, route, destination success, conscious memory or another's history. Do not substitute one source kind for the other. A later lived receipt can change the available source kind; an exact old rule then remains unmet."
     if task=="live_conditional_turn" and profile.live_principal_scaffold:
         instructions+=live_principal_index_instructions(packet)
     # Transport grammar must survive terminal-only semantic prompt specialization.
@@ -1793,6 +2178,8 @@ _EXACT_DEVELOPMENT_OFFERS=(
     "historically_possible_source_product_takeups",
     "historically_possible_care_practice_revisions",
     "historically_possible_relief_reconstitution",
+    "historically_possible_related_self_reconstitutions",
+    "historically_possible_received_course_anticipations",
     "historically_possible_provisioning_reorganizations",
     "historically_possible_commons_provisioning_reorganizations",
     "historically_possible_memory_access_decreases",
@@ -1883,7 +2270,8 @@ def expand_development_decisions(packet,response):
         if kind!="EXACT":rule["construct"]=kind
         policy={"formation":{"base":"NONE","rules":[rule]}}
         policy_check(policy)
-        compiled=ConditionalPolicy({actor:policy}).propose("development",packet)["candidates"]
+        indexed_packet=({**packet,field:[row]} if kind=="COURSE_AFFECT_REVISION" else packet)
+        compiled=ConditionalPolicy({actor:policy}).propose("development",indexed_packet)["candidates"]
         if len(compiled)!=1:raise ValueError("DEVELOPMENT_INDEXED_OFFER_UNMET")
         candidates.append(compiled[0])
     from .types import copy
@@ -1904,6 +2292,7 @@ def parent_decision_instructions(abi,packet):
         return ("\nADULT BOUND PERIODS V1 — overrides the native response envelope only. "
             "Construct one coherent but underidentified particular fictional adult from the ENTIRE supplied survey configuration, routing, historical alternatives and material practice constraints, not one form per answer. "
             "Consider livelihood, time, embodied practice, dependency, other people, differentiated meanings and enduring contradiction insofar as the supplied history permits. "
+            "When originary_material_context is supplied, its actor-local opening is fictional material conditioning, not autobiographical memory, an empirical causal law, other private lives or additional issued practice constraints. "
             "Do not fill missing historical evidence with certainty, moral stereotypes, asserted answers, invented observation or institutional rights. "
             "Return {task:'adult_constructor',history:{periods:[...],formations:[...],relations:[...]}} (valid JSON). "
             "Each period has id, constraint_index, start_age_day, end_age_day, participation_fraction, support_configuration. "

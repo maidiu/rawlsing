@@ -1,0 +1,332 @@
+"""A bounded ordinary-course to focal-activity bridge, not another psyche.
+The existing developmental owner may notice a possible end, or decline.
+No compressed event is made into an experience; neither dose nor a focal act
+establishes pleasure, preference, mastery or a durable motive.
+"""
+from .types import copy,digest,stable_id,GRADE
+from .mediated_efficacy import settled_aggregate_practice_witness
+
+OPERATIONS=('PRACTICE','SING')
+
+def _get(owner,key,default=None):
+    return owner.get(key,default) if isinstance(owner,dict) else getattr(owner,key,default)
+
+def _aid(owner):
+    return _get(owner,'id') if isinstance(owner,dict) else _get(owner,'actor')
+
+def _practice_source_from_witness(receipt,witness):
+    """Project the incumbent wire from one already qualified exact receipt."""
+    return {'period_ref':witness['period_ref'],'course_ref':witness.get('actor_lived_course_ref'),
+            'practice_ref':receipt['id'],'practice_digest':digest(receipt),
+            'supported_practice_ref':witness['dose_ref'],'location':receipt['location'],
+            'operation':receipt['operation'],'end_clock':receipt['end_clock'],
+            'not_daily_occurrence_or_motive':True}
+
+
+def supported_own_practice_sources(world,actor,period_ref,operation):
+    if operation not in OPERATIONS:return []
+    periods=[p for p in world.get('historical_periods',[]) if p.get('id')==period_ref]
+    if len(periods)!=1:return []
+    refs=set(periods[0].get('qualified_aggregate_practice_refs',[]))
+    out=[]
+    for receipt in actor.get('practice_exposures',[]):
+        if receipt.get('operation')!=operation or receipt.get('id') not in refs:continue
+        witness=settled_aggregate_practice_witness(world,actor,receipt['id'])
+        if not witness or witness['period_ref']!=period_ref:continue
+        out.append(_practice_source_from_witness(receipt,witness))
+    return sorted(out,key=lambda q:q['practice_ref'])
+
+def supported_own_cultural_sources(world,actor,operation):
+    """Personally lived performances, not advertised or inferred attendance."""
+    from .ordinary_occasions import charters,personally_lived_drop_in_participation,DROP_IN_POLICIES
+    if operation not in OPERATIONS:return []
+    out=[]
+    for p in charters(world).values():
+        if p['policy'] not in DROP_IN_POLICIES or p['activity']!=operation:continue
+        for q in personally_lived_drop_in_participation(world,actor,p['id']):
+            out.append({'source_kind':'PERSONALLY_LIVED_DROP_IN',
+                'lived_occasion_ref':q['id'],'program_ref':p['id'],
+                'participation_ref':q['participation_ref'],'participation_digest':q['participation_digest'],
+                'episode_ref':q['episode_ref'],'episode_digest':q['episode_digest'],
+                'event_ref':q['event_ref'],'experience_ref':q['experience_ref'],
+                'perceived_cue_ref':q['perceived_cue_ref'],
+                'location':q['site'],'operation':operation,'end_clock':q['clock'],
+                'not_preexisting_motive_or_shared_affiliation':True})
+    return sorted(out,key=lambda q:(q['end_clock'],q['lived_occasion_ref']))
+
+
+def _own_focal(actor,experience,event_ref):
+    aid=actor['id'];op=experience.get('own_action')
+    sel=experience.get('own_practical_selection') or {};request=sel.get('world_request') or {}
+    if (op not in OPERATIONS or experience.get('actor')!=aid or experience.get('status')!='PERFORMED'
+            or experience.get('participated') is not True or experience.get('reciprocated_partner') is not None
+            or sel.get('actor')!=aid or sel.get('status')!='ACTOR_POLICY_PRACTICAL_ATTEMPT'
+            or sel.get('selected_project_refs')!=[] or sel.get('possible_end_trial') is not None
+            or type(sel.get('option_id')) is not str or request.get('operation')!=op
+            or request.get('addressed_party_ref') is not None or request.get('material_object_ref') is not None):
+        return None
+    rows=[e for e in actor.get('lived_genesis_episodes',[]) if e.get('event_ref')==event_ref
+        and e.get('experience_ref')==experience.get('ref') and e.get('actor')==aid
+        and e.get('actor_felt_attempt')==op and e.get('clock')==experience.get('clock')
+        and e.get('location')==experience.get('location') and not e.get('unfinished_own_activity')
+        and e.get('selected_practical_option_ref')==sel['option_id']]
+    if len(rows)!=1:return None
+    episode=rows[0]
+    cues=[q for q in experience.get('perceived_cues',[]) if q.get('kind')=='performed_'+op.lower()
+        and q.get('source_actor')==aid and q.get('id') in episode.get('received_sign_refs',[])]
+    if len(cues)!=1:return None
+    return episode,cues[0]
+
+def possible_ordinary_course_end_bases(world,actor,experience,event_ref):
+    focal=_own_focal(actor,experience,event_ref)
+    if focal is None:return []
+    episode,cue=focal;clock=episode['clock'];op=episode['actor_felt_attempt']
+    if clock!=world['clock'] or world['positions'].get(actor['id'])!=episode['location']:return []
+    # Both an actual aggregate dose and an individually lived cultural
+    # performance may qualify an optional later end. Neither is privileged
+    # as more real to the psyche. Most recent eligible sources first.
+    sources=supported_own_cultural_sources(world,actor,op)
+    for period in reversed(world.get('historical_periods',[])[-32:]):
+        if period['end']<clock:sources.extend(supported_own_practice_sources(world,actor,period['id'],op))
+    sources=[q for q in sources if q['location']==episode['location'] and q['end_clock']<clock]
+    sources.sort(key=lambda q:(q['end_clock'],digest(q)),reverse=True)
+    out=[]
+    for source in sources[:8]:
+        body={'actor':actor['id'],'source':source,'origin_event':event_ref,
+            'origin_experience_ref':experience['ref'],'origin_clock':clock,
+            'focal_episode_ref':episode['id'],'focal_episode_digest':digest(episode),
+            'perceived_cue_ref':cue['id'],'operation':op,'location':episode['location'],
+            'no_automatic_pleasure_preference_or_motive':True,'grade':GRADE}
+        body['id']=stable_id('ordinary_course_possible_end_basis',body)
+        out.append(body)
+    return out
+
+def ordinary_course_end_standing(owner,basis):
+    """Recheck own retained practice and focal witnesses, without a second store."""
+    if (type(basis) is not dict or basis.get('actor')!=_aid(owner) or basis.get('operation') not in OPERATIONS
+            or basis.get('id')!=stable_id('ordinary_course_possible_end_basis',{k:v for k,v in basis.items() if k!='id'})):
+        return False
+    source=basis.get('source',{})
+    if (source.get('operation')!=basis['operation'] or source.get('location')!=basis.get('location')
+            or type(source.get('end_clock')) is not int or type(basis.get('origin_clock')) is not int
+            or source['end_clock']>=basis['origin_clock']):return False
+    episodes=[q for q in _get(owner,'lived_genesis_episodes',[]) if q.get('id')==basis.get('focal_episode_ref')]
+    if len(episodes)!=1:return False
+    e=episodes[0];aid=_aid(owner)
+    if source.get('source_kind')=='PERSONALLY_LIVED_DROP_IN':
+        prior=[q for q in _get(owner,'lived_genesis_episodes',[]) if q.get('id')==source.get('episode_ref')]
+        participation=[q for q in _get(owner,'participation_history',[]) if q.get('id')==source.get('participation_ref')]
+        if len(prior)!=1 or len(participation)!=1:return False
+        q=prior[0];p=participation[0]
+        if not (digest(q)==source.get('episode_digest') and digest(p)==source.get('participation_digest')
+            and q.get('actor')==p.get('actor')==aid
+            and q.get('event_ref')==p.get('event_ref')==source.get('event_ref')
+            and q.get('experience_ref')==p.get('experience_ref')==source.get('experience_ref')
+            and q.get('clock')==p.get('experienced_clock')==source['end_clock']
+            and q.get('location')==source['location']
+            and q.get('actor_felt_attempt')==p.get('own_attempted_operation')==source['operation']
+            and p.get('own_status')=='PERFORMED' and q.get('unfinished_own_activity') is False
+            and source.get('perceived_cue_ref') in q.get('received_sign_refs',[])
+            and source.get('perceived_cue_ref') in p.get('received_cue_refs',[])):return False
+    elif source.get('source_kind') is None:
+        practices=[q for q in _get(owner,'practice_exposures',[]) if q.get('id')==source.get('practice_ref')]
+        if len(practices)!=1:return False
+        q=practices[0]
+        if not (q.get('actor')==aid and digest(q)==source.get('practice_digest')
+            and q.get('supported_period_practice_ref')==source.get('supported_practice_ref')
+            and q.get('operation')==basis['operation'] and q.get('location')==basis.get('location')
+            and q.get('end_clock')==source['end_clock']):return False
+    else:return False
+    return (e.get('actor')==aid
+        and digest(e)==basis.get('focal_episode_digest')
+        and e.get('event_ref')==basis.get('origin_event') and e.get('experience_ref')==basis.get('origin_experience_ref')
+        and e.get('clock')==basis['origin_clock'] and e.get('location')==basis.get('location')
+        and e.get('actor_felt_attempt')==basis['operation'] and not e.get('unfinished_own_activity')
+        and basis.get('perceived_cue_ref') in e.get('received_sign_refs',[])
+        and (_course_occurrence(owner,e['id'],basis['operation']) or {}).get('sign_ref')==basis['perceived_cue_ref'])
+
+def ordinary_course_end_matches(owner,end):
+    """The admitted end must still bind the very same source and means."""
+    basis=end.get('ordinary_course_end_basis')
+    return (ordinary_course_end_standing(owner,basis)
+        and end.get('origin_event')==basis['origin_event']
+        and end.get('experience_ref')==basis['origin_experience_ref']
+        and end.get('actor_perceived_cue_ref')==basis['perceived_cue_ref']
+        and end.get('origin_clock')==basis['origin_clock']
+        and end.get('possible_means')==[basis['operation']]
+        and end.get('origin_material_object_ref') is None
+        and end.get('origin_ambient_feature_ref') is None
+        and end.get('incidental_object_end_basis') is None)
+
+
+def ordinary_course_world_standing(world,actor,basis):
+    if not ordinary_course_end_standing(actor,basis):return False
+    source=basis['source']
+    try:
+        if source.get('source_kind')=='PERSONALLY_LIVED_DROP_IN':
+            return source in supported_own_cultural_sources(world,actor,basis['operation'])
+        rows=[q for q in actor.get('practice_exposures',[]) if q.get('id')==source.get('practice_ref')]
+        if len(rows)!=1:return False
+        witness=settled_aggregate_practice_witness(world,actor,source['practice_ref'])
+        return bool(witness and _practice_source_from_witness(rows[0],witness)==source)
+    except (KeyError,ValueError,TypeError):
+        return False
+
+def projected_ordinary_course_ends(world,actor):
+    """Annotate only the disposable read model. Never rewrite raw history."""
+    ends=copy(actor.get('possible_ends',[]))
+    for end in ends:
+        basis=end.get('ordinary_course_end_basis')
+        if basis is not None:
+            end['ordinary_course_source_unavailable']=not (ordinary_course_end_matches(actor,end) and ordinary_course_world_standing(world,actor,basis))
+    return ends
+
+
+def _course_occurrence(owner,ref,operation,trial_ref=None):
+    """Exact own performed, unaddressed and nonproject historical exercise."""
+    from .historical_symbolic_means import performed_episode
+    aid=_aid(owner);rows=[e for e in _get(owner,'lived_genesis_episodes',[]) if e.get('id')==ref]
+    if len(rows)!=1:return None
+    e=rows[0];event=e.get('event_ref');exp=e.get('experience_ref')
+    if (operation not in OPERATIONS or e.get('actor')!=aid or type(e.get('clock')) is not int
+            or e.get('id')!=stable_id('personally_lived_genesis_episode',{'actor':aid,'event':event,'experience':exp})
+            or e.get('actor_felt_attempt')!=operation or e.get('selection_source')!='ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE'
+            or e.get('selected_project_refs')!=[] or e.get('selected_addressed_party_ref') is not None
+            or e.get('selected_possible_end_trial_ref')!=trial_ref or not isinstance(e.get('selected_practical_option_ref'),str)):return None
+    a={'id':aid,'participation_history':_get(owner,'participation_history',[]),'evidence_paths':_get(owner,'evidence_paths',[])}
+    if not performed_episode(a,e):return None
+    parts=[p for p in a['participation_history'] if p.get('actor')==aid and p.get('event_ref')==event and p.get('experience_ref')==exp]
+    paths=[p for p in a['evidence_paths'] if p.get('event')==event and p.get('experience_ref')==exp]
+    if len(parts)!=1 or len(paths)!=1 or parts[0].get('joint_participation_perceived') is not False:return None
+    p=paths[0]
+    if (p.get('selected_project_refs')!=[] or p.get('practical_option_ref')!=e['selected_practical_option_ref']
+            or p.get('provisional_end_trial_ref_analytic_only')!=trial_ref):return None
+    signs=[s['cue_ref'] for s in e.get('personally_perceived_sign_sources',[]) if s.get('source_actor')==aid
+           and s.get('kind')=='performed_'+operation.lower() and s.get('cue_ref') in e.get('received_sign_refs',[])
+           and s.get('cue_ref') in p.get('received_cue_refs',[]) and any(c.get('ref')==s['cue_ref']
+               and c.get('kind')==s['kind'] and c.get('source_actor')==aid for c in p.get('lived_affect_signs_analytic_only',[]))]
+    if len(signs)!=1:return None
+    return {'episode_ref':e['id'],'episode_digest':digest(e),'event_ref':event,'experience_ref':exp,'clock':e['clock'],
+            'location':e['location'],'sign_ref':signs[0],'option_ref':e['selected_practical_option_ref'],'trial_ref':trial_ref}
+
+
+def _course_trial_occurrence(owner,end,t):
+    b=end['ordinary_course_end_basis'];aid=_aid(owner);ref=t.get('original_situated_trial_ref')
+    if (t.get('id')!=stable_id('lived_end_trial',{'actor':aid,'possible_end':end['id'],'event':t.get('event_ref'),'option':ref})
+            or t.get('eliciting_possible_end_ref')!=end['id'] or t.get('original_end_origin_event')!=end['origin_event']
+            or t.get('ordinary_course_basis_ref')!=b['id'] or t.get('operation')!=b['operation']
+            or t.get('actor_experienced_status')!='PERFORMED' or t.get('functional_bridge_ref') is not None):return None
+    rows=[e for e in _get(owner,'lived_genesis_episodes',[]) if e.get('event_ref')==t.get('event_ref') and e.get('experience_ref')==t.get('experience_ref')]
+    if len(rows)!=1:return None
+    if sorted(rows[0].get('received_sign_refs',[]))!=t.get('received_sign_refs'):return None
+    r=_course_occurrence(owner,rows[0]['id'],b['operation'],ref)
+    if (not r or r['location']!=b['location'] or not b['origin_clock']<r['clock']
+            or r['sign_ref'] not in t.get('received_sign_refs',[]) or ref!=stable_id('end_trial',{
+                'actor':aid,'clock':r['clock']-1,'possible_end':end['id'],'operation':b['operation'],'functional_bridge':None})):return None
+    return r
+
+
+def _ordinary_course_takeup_basis(owner,end,t,later,*,legacy=False):
+    if not ordinary_course_end_matches(owner,end):return None
+    b=end['ordinary_course_end_basis'];prior=_course_trial_occurrence(owner,end,t)
+    if not prior or not prior['clock']<later['clock'] or later['location']!=b['location']:return None
+    if legacy:
+        data={'actor':_aid(owner),'end_ref':end['id'],'end_basis_digest':digest(b),'trial_ref':t['id'],
+              'trial_digest':digest(t),'trial_occurrence':prior,'later_occurrence':later,'operation':b['operation'],
+              'not_automatic_motive_or_retroactive_purpose':True}
+    else:
+        # Exact H150 receipt vocabulary; POD57 local occurrence reader provides
+        # the stronger actual settlement, path, sign and ticket requalification.
+        data={'actor':_aid(owner),'possible_end_ref':end['id'],'ordinary_course_basis_ref':b['id'],
+            'prior_trial_ref':t['id'],'prior_trial_episode_ref':prior['episode_ref'],
+            'prior_trial_digest':digest(t),'prior_trial_episode_digest':prior['episode_digest'],
+            'later_event_ref':later['event_ref'],'later_experience_ref':later['experience_ref'],
+            'later_episode_ref':later['episode_ref'],'later_episode_digest':later['episode_digest'],
+            'later_perceived_cue_ref':later['sign_ref'],'operation':b['operation'],'location':b['location'],
+            'not_original_purpose_or_automatic_motive':True,'grade':GRADE}
+    return {'id':stable_id('ordinary_course_takeup_basis',data),**data}
+
+
+def qualify_ordinary_course_takeup(actor,experience,event_ref,end):
+    """C78 public issuer interface; stronger incumbent POD58/67 ancestry."""
+    if end.get('status')!='POSSIBLE_NOT_ACQUIRED_MOTIVE' or not ordinary_course_end_matches(actor,end):return None
+    focal=_own_focal(actor,experience,event_ref)
+    if not focal:return None
+    ep,cue=focal;op=ep['actor_felt_attempt'];later=_course_occurrence(actor,ep['id'],op)
+    if not later or later['sign_ref']!=cue['id'] or end['ordinary_course_end_basis']['operation']!=op:return None
+    for t in reversed(end.get('trial_history',[])):
+        basis=_ordinary_course_takeup_basis(actor,end,t,later)
+        if basis:return basis
+    return None
+
+
+def possible_ordinary_course_takeups(world,actor,experience,event_ref):
+    # Conserve C78's bounded offer projection; old stored projects requalify
+    # against exact standing independently of this prospective limit.
+    if experience.get('clock')!=world['clock']:return []
+    out=[]
+    for end in actor.get('possible_ends',[])[-128:]:
+        basis=end.get('ordinary_course_end_basis')
+        if basis is None or not ordinary_course_world_standing(world,actor,basis):continue
+        q=qualify_ordinary_course_takeup(actor,experience,event_ref,end)
+        if q is not None:out.append({'kind':'TAKE_UP_POSSIBLE_END','possible_end_ref':end['id'],
+            'ordinary_course_takeup_basis':q,'later_perceived_cue_ref':q['later_perceived_cue_ref'],
+            'means':[q['operation']]})
+    return out[:8]
+
+
+def ordinary_course_project_available(owner,project,encounter):
+    """Derived local project availability; never delete acquired history."""
+    ends=[e for e in _get(owner,'possible_ends',[]) if e.get('id')==project.get('possible_end_ref')]
+    evidence=project.get('takeup_evidence') or {};basis=evidence.get('ordinary_course_takeup_basis')
+    typed=[e for e in ends if e.get('ordinary_course_end_basis') is not None]
+    if basis is None:return not typed
+    if len(ends)!=1 or len(typed)!=1:return False
+    end=typed[0];b=end['ordinary_course_end_basis'];aid=_aid(owner)
+    if (not isinstance(basis,dict) or end.get('ordinary_course_source_unavailable') is not False
+            or end.get('status')!='TAKEN_UP_AS_PRACTICAL_PROJECT' or project.get('means')!=[b['operation']]
+            or project.get('object')!=end.get('possible_object') or encounter.location!=b['location']):return False
+    legacy='later_occurrence' in basis
+    later_ref=basis.get('later_occurrence',{}).get('episode_ref') if legacy else basis.get('later_episode_ref')
+    later=_course_occurrence(owner,later_ref,b['operation'])
+    if (not later or later['clock']>encounter.world_clock or later['event_ref']!=evidence.get('later_event')
+            or later['experience_ref']!=evidence.get('later_experience_ref') or later['sign_ref']!=evidence.get('later_received_sign_ref')
+            or later['sign_ref'] not in evidence.get('actual_received_sign_refs',[])
+            or project.get('id')!=stable_id('emergent_project',{'actor':aid,'candidate':end['id'],'event':later['event_ref']})):return False
+    trials=[t for t in end.get('trial_history',[]) if t.get('id')==basis.get('trial_ref' if legacy else 'prior_trial_ref')]
+    if len(trials)!=1 or _ordinary_course_takeup_basis(owner,end,trials[0],later,legacy=legacy)!=basis:return False
+    receipts=[r for r in end.get('subsequent_takeup',[]) if r.get('project_ref')==project['id'] and r.get('event')==later['event_ref']
+              and r.get('experience_ref')==later['experience_ref'] and r.get('takeup_evidence')==evidence]
+    return len(receipts)==1
+
+
+
+def ordinary_project_local_history_basis(actor,project,location,clock):
+    """Exact local typed end, actual trial and later independently selected takeup.
+
+    This is a private ancestry reader, NOT world authority or current
+    recruitment. Only the separate world qualification can make its result
+    operative. No new persisted state or actor-facing provenance.
+    """
+    from .types import AccessibleEncounter
+    ends=[e for e in actor.get('possible_ends',[]) if e.get('id')==project.get('possible_end_ref')]
+    if len(ends)!=1:return None
+    end=ends[0];basis=end.get('ordinary_course_end_basis')
+    if not basis or not ordinary_course_end_matches(actor,end):return None
+    if basis['source'].get('source_kind') not in (None,'PERSONALLY_LIVED_DROP_IN'):return None
+    projected={**actor,'possible_ends':[{**end,'ordinary_course_source_unavailable':False}]}
+    if not ordinary_course_project_available(projected,project,AccessibleEncounter(actor['id'],clock,location,[],[],[])):return None
+    return basis
+
+
+def ordinary_project_world_available(world,actor,project,location,clock):
+    """One typed particular undertaking, independently requalifying its source."""
+    basis=ordinary_project_local_history_basis(actor,project,location,clock)
+    return bool(basis and ordinary_course_world_standing(world,actor,basis))
+
+
+def cultural_ordinary_project_world_available(world,actor,project,location,clock):
+    """Conserve the original narrower culture-only reader."""
+    basis=ordinary_project_local_history_basis(actor,project,location,clock)
+    return bool(basis and basis['source'].get('source_kind')=='PERSONALLY_LIVED_DROP_IN'
+                and ordinary_course_world_standing(world,actor,basis))

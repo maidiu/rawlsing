@@ -1,0 +1,78 @@
+"""POD42: joint positive movement supplies optional further formation."""
+import copy
+import tempfile
+import unittest
+from pathlib import Path
+from um_sorok_organism.constitution import compose,materialize,actor_access
+from um_sorok_organism.development import InvalidDevelopment
+from um_sorok_organism.historical_formation import historical_form_standing
+from um_sorok_organism.runtime import ConstitutiveRuntime
+from um_sorok_organism.semantics import CallbackLLMProvider,ValidatingSemanticService
+from um_sorok_organism.types import adult,blank_world
+
+
+class CoenactmentFormation(unittest.TestCase):
+    def arm(self,db,mode):
+        stage={'new':True,'act':'WAIT','acquire':True,'direct':False};offers=[]
+        def policy(task,p):
+            if task=='expression':return {'task':task,'surface':'Ordinary life.'}
+            if task=='actor_attempt':
+                if stage['act']=='JOINT':
+                    row=next(r for o in p['options'] for r in o.get('relational_coenactments',[]))
+                    return {'task':task,'action':'SING','relational_coenactment_ref':row['id'],'practical_option_id':row['option_ref']} if mode!='unattributed' else {'task':task,'action':'SING'}
+                if stage['act']=='LATER':
+                    return {'task':task,'action':'REST' if any('new-rest' in o.get('basis',[]) for o in p['options'] if o['action']=='REST') else 'WAIT'}
+                return {'task':task,'action':stage['act']}
+            if task!='development':raise AssertionError(task)
+            if stage['new']:
+                stage['new']=False
+                return {'task':task,'candidates':[
+                    *[{'kind':'ADD_FORM','form':{'id':fid,'kind':'PRACTICE','content':fid,'cues':['never_current'],
+                    'always_recruitable':True,'enables':['SING'],'strength':.05,'scope':{'locations':['home']}}} for fid in ('care','avoid')],
+                    {'kind':'LINK_FORMS','source':'care','target':'avoid','relation':'INHIBITS'}]}
+            rows=p.get('historically_possible_coactivation_motifs',[])
+            if rows and stage['acquire']:
+                stage['acquire']=False
+                return {'task':task,'candidates':[{'kind':'ACQUIRE_RELATIONAL_MOTIF','coactivation_basis_ref':rows[0]['id'],
+                    'motif':{'source_forms':['avoid','care'],'locations':['home'],'cue_terms':[],
+                        'effects':[{'kind':'RELATION_MEDIATION','source':'avoid','target':'care','relation':'SUPPORTS','mediated_action':'SING','polarity':'APPROACH'}]}}]}
+            if stage['direct']:
+                stage['direct']=False;e=p['experience'];sign=next(c for c in e['perceived_cues'] if c['kind']=='performed_sing')
+                return {'task':task,'candidates':[{'kind':'ADD_FORM','form':{'id':'song-joy','kind':'TENSION','content':'The activity is worth continuing.','cues':['performed_sing'],'enables':['SING'],'strength':.05,'scope':{'locations':['home']},
+                    'tendencies':[{'action':'SING','polarity':'APPROACH'}]},
+                    'formation_basis':{'experience_ref':e['ref'],'cue_refs':[sign['id']],'prior_episode_refs':[],'source_form_refs':[]}}]}
+            if stage['act']=='REST':
+                rows=p.get('historically_possible_coenactment_formations',[]);offers.extend(copy.deepcopy(rows))
+                if rows and mode not in ('abstain','unattributed'):
+                    r=rows[0];e=p['experience'];return {'task':task,'candidates':[{'kind':'ADD_FORM','form':{'id':'new-rest','kind':'PRACTICE','content':'A quiet pause can continue the pleasure of the activity.','cues':['performed_rest'],'enables':['REST'],'scope':{'locations':['home']}},
+                        'formation_basis':{'experience_ref':e['ref'],'cue_refs':[r['current_sign_ref']],'prior_episode_refs':[r['prior_episode_ref']],'source_form_refs':[],
+                        'coenactment_formation_basis_ref':'invented' if mode=='forge' else r['id']}}]}
+            return {'task':task,'candidates':[]}
+        svc=ValidatingSemanticService(CallbackLLMProvider(policy));rt=ConstitutiveRuntime(db,semantic=svc)
+        try:
+            a=adult('a','A');a['body'].update(rest=.99,nutrition=.99,comfort=.99);rt.ledger.initialize(blank_world(),[a]);rt.step('a');rt.step('a');rt.step('a')
+            stage.update(act='SING',direct=True);rt.step('a');stage['act']='JOINT';self.assertEqual(rt.step('a')['attempt'],'SING')
+            old=rt.ledger.actor('a')[1];w=rt.ledger.world()[1];stage['act']='REST'
+            if mode=='forge':
+                with self.assertRaisesRegex(InvalidDevelopment,'UNQUALIFIED_COENACTMENT_FORMATION_SOURCE'):rt.step('a')
+                self.assertEqual(rt.ledger.actor('a')[1],old);self.assertEqual(rt.ledger.world()[1],w);return
+            self.assertEqual(rt.step('a')['status'],'PERFORMED');a=rt.ledger.actor('a')[1];w=rt.ledger.world()[1]
+            self.assertEqual(bool(offers),mode!='unattributed');formed=mode=='admit';self.assertEqual('new-rest' in a['forms'],formed)
+            if formed:
+                f=a['forms']['new-rest'];b=f['historical_formation']['coenactment_formation_basis'];self.assertTrue(historical_form_standing(a,f))
+                for field,ref in [('lived_genesis_episodes',b['prior_episode_ref']),('lived_genesis_episodes',b['receiving_episode_ref']),('relational_motifs',b['motif_ref'])]:
+                    cut=copy.deepcopy(a);cut[field]=[q for q in cut[field] if q['id']!=ref];self.assertFalse(historical_form_standing(cut,f))
+                cut=copy.deepcopy(a);cut['forms'].pop(b['direct_form_ref']);self.assertFalse(historical_form_standing(cut,f))
+                cut=copy.deepcopy(a);cut['evidence_paths']=[p for p in cut['evidence_paths'] if (p.get('pre_world_operative_policy_witness_analytic_only') or {}).get('relational_coenactment',{}).get('id')!=b['coenactment_ref']];self.assertFalse(historical_form_standing(cut,f))
+                self.assertEqual(a['relational_motifs'],old['relational_motifs'])
+            self.assertTrue(rt.verify()['valid'])
+        finally:rt.close()
+        stage['act']='LATER';cold=ConstitutiveRuntime(db,semantic=svc)
+        try:
+            r=cold.step('a');self.assertEqual(r['attempt'],'REST' if formed else 'WAIT');self.assertEqual(r['status'],'PERFORMED');self.assertTrue(cold.verify()['valid'])
+        finally:cold.close()
+
+    def test_joint_exercise_becomes_optional_new_formation(self):
+        with tempfile.TemporaryDirectory() as d:
+            for mode in ('admit','abstain','unattributed','forge'):
+                with self.subTest(mode=mode):self.arm(str(Path(d)/(mode+'.db')),mode)

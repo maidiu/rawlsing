@@ -108,7 +108,7 @@ def reciprocal_basis_standing(owner,b):
     return b==_basis(a,obj,rows)
 
 
-def _possible(actor,experience,event_ref):
+def _current_selected_inspection(actor,experience,event_ref):
     if (experience.get('actor')!=actor['id'] or experience.get('own_action')!='INSPECT'
             or experience.get('status')!='PERFORMED'):return []
     sel=experience.get('own_practical_selection') or {};obj=(sel.get('world_request') or {}).get('material_object_ref')
@@ -122,6 +122,13 @@ def _possible(actor,experience,event_ref):
         and r.get('perceived_cue_ref')==sign['id']])
     later=_own(a,current,'INSPECT') if current else None
     if not later:return []
+    return a,obj,receipts,later
+
+
+def _possible(actor,experience,event_ref):
+    current=_current_selected_inspection(actor,experience,event_ref)
+    if not current:return []
+    a,obj,receipts,later=current
     own={op:[x for r in receipts if (x:=_own(a,r,op)) and x['clock']<later['clock']]
          for op in ('MAKE_OBJECT','INSPECT','OFFER_ARTIFACT_LOAN')}
     made=_one(own['MAKE_OBJECT'])
@@ -167,3 +174,79 @@ def qualify_reciprocal_material_meaning(actor,experience,event_ref,candidate):
     if not b or not isinstance(meaning,str) or not meaning.strip() or len(meaning)>1000:
         raise ValueError('RECIPROCAL_MATERIAL_MEANING_UNQUALIFIED')
     return copy(b)
+
+
+def _own_product_reencounter_basis(a,obj,made,prior,later):
+    """A changed appearance of one's own product can matter without knowing why.
+
+    These are independently qualified own acts, not a custody/causal account.
+    Earlier and later sites may differ; present efficacy is local to later site.
+    """
+    if not all((made,prior,later)):return None
+    if (not made['clock']<prior['clock']<later['clock']
+            or prior['description'] not in APPEARANCES or later['description'] not in APPEARANCES
+            or prior['description']==later['description']):return None
+    b={'actor':a['id'],'material_object_ref':obj,'location':later['location'],
+       'own_production':made,'earlier_inspection':prior,'later_inspection':later,
+       'custody_and_cause_not_established':True,'other_persons_purpose_not_inferred':True,'grade':GRADE}
+    return {'id':stable_id('own_product_reencounter_basis',b),**b}
+
+
+def _possible_own_product_reencounters(actor,experience,event_ref):
+    current=_current_selected_inspection(actor,experience,event_ref)
+    if not current:return []
+    a,obj,receipts,later=current
+    # Do not duplicate the complete H16 offer on the same occasion.
+    if _possible(actor,experience,event_ref):return []
+    # An existing complete formation blocks another claim on that exact
+    # receipt, not a genuinely new personally received later inspection.
+    if any((x.get('reciprocal_material_basis') or {}).get('later_inspection')==later
+           for x in actor.get('material_investments',[])):return []
+    made=_one([x for r in receipts if (x:=_own(a,r,'MAKE_OBJECT')) and x['clock']<later['clock']])
+    earlier=[x for r in receipts if (x:=_own(a,r,'INSPECT')) and x['clock']<later['clock']]
+    clock=max((x['clock'] for x in earlier),default=None)
+    prior=_one([x for x in earlier if x['clock']==clock])
+    b=_own_product_reencounter_basis(a,obj,made,prior,later)
+    if not b:return []
+    if any((x.get('own_product_reencounter_basis') or {}).get('id')==b['id']
+           for x in actor.get('material_investments',[])):return []
+    return [b]
+
+
+def possible_own_product_reencounters(actor,experience,event_ref):
+    return [{'basis_ref':b['id'],'material_object_ref':b['material_object_ref'],
+             'own_production_sign_ref':b['own_production']['sign_ref'],
+             'earlier_appearance':b['earlier_inspection']['description'],
+             'later_appearance':b['later_inspection']['description'],
+             'current_inspection_sign_ref':b['later_inspection']['sign_ref'],
+             'custody_and_cause_not_established':True,
+             'possible_orientations':['SUSTAIN','WITHHOLD','UNRESOLVED'],'grade':GRADE}
+            for b in _possible_own_product_reencounters(actor,experience,event_ref)]
+
+
+def qualify_own_product_reencounter(actor,experience,event_ref,candidate):
+    if set(candidate)!={'kind','material_object_ref','orientation','personal_meaning','own_product_reencounter_basis_ref'}:
+        raise ValueError('OWN_PRODUCT_REENCOUNTER_FIELDS')
+    b=_one([b for b in _possible_own_product_reencounters(actor,experience,event_ref)
+            if b['id']==candidate.get('own_product_reencounter_basis_ref')
+            and b['material_object_ref']==candidate.get('material_object_ref')])
+    meaning=candidate.get('personal_meaning')
+    if not b or not isinstance(meaning,str) or not meaning.strip() or len(meaning)>1000:
+        raise ValueError('OWN_PRODUCT_REENCOUNTER_UNQUALIFIED')
+    return copy(b)
+
+
+def own_product_reencounter_standing(owner,b):
+    """Historical standing uses named receipts, not a moving opportunity roster."""
+    a=_view(owner)
+    if not isinstance(b,dict) or b.get('actor')!=a['id'] or not isinstance(b.get('material_object_ref'),str):return False
+    obj=b['material_object_ref'];rows=[]
+    for key,op in (('own_production','MAKE_OBJECT'),('earlier_inspection','INSPECT'),('later_inspection','INSPECT')):
+        pinned=b.get(key)
+        if not isinstance(pinned,dict):return False
+        r=_receipt(a,pinned.get('encounter_ref'),obj)
+        if not r:return False
+        fresh=_own(a,r,op)
+        if fresh!=pinned:return False
+        rows.append(fresh)
+    return b==_own_product_reencounter_basis(a,obj,*rows)

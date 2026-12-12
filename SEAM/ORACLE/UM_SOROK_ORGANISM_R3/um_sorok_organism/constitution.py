@@ -8,12 +8,12 @@ from .activity import eligible_activities, annotate_interactivity_relations
 from .psychodynamics import enact_currents
 from .relational_metabolism import derive_relational_metabolism, situated_relation_links, quarantine_pairs, qualified_relation_links, qualified_motifs
 from .plans import qualified_learned_compositions
-from .practical_difference import practical_alternatives, familiar_destination_rows
+from .practical_difference import practical_alternatives, familiar_destination_rows, fictional_adult_destination_rows
 from .historical_symbolic_means import symbolic_basis_available
 from .preproject_agency import recruit_preproject_anticipations
 from .prospective_horizon import project_trial_horizons
 from .attention_field import situate_attention
-from .historical_self_organization import pre_cue_pressures
+from .historical_self_organization import pre_cue_pressures, project_qualified_self_model
 from .care_commitment_genesis import practiced_care_alternatives, annotate_care_contradictions
 from .cultural_mediation import cultural_object_alternatives
 from .distributed_power import conditional_assistance_options, current_addressed_food_offers
@@ -54,16 +54,38 @@ from .labor_dependency import (
 
 
 def materialize(actor,world):
+    from .ordinary_course_formation import projected_ordinary_course_ends
+    from .historical_formation import aggregate_practice_world_refs
+    from .ordinary_life import projected_regulation_orientations
+    from .historical_vocal_livelihood import qualified_vocal_livelihood_source_refs
+    from .preproject_agency import project_received_course_expectations
+    from .historical_routine_reorganization import statement_method_world_view
+    statement_view=statement_method_world_view(world,actor)
+    statement_refs=statement_view['qualified_statement_method_revision_refs']
+    application_refs=statement_view['qualified_statement_method_application_refs']
+    course_refs=statement_view['qualified_statement_method_course_refs']
+    world_refs=aggregate_practice_world_refs(world,actor)
+    vocal_refs=qualified_vocal_livelihood_source_refs(world,actor)
+    care_orientations=projected_regulation_orientations(world,actor)
+    from .household_reproduction import qualified_household_cargo_course_refs
+    household_refs=qualified_household_cargo_course_refs(world,actor)
+    projected={**actor,'qualified_aggregate_practice_world_refs':world_refs,
+               'qualified_household_cargo_course_refs':household_refs,
+               'qualified_vocal_livelihood_source_refs':vocal_refs,
+               'qualified_statement_method_revision_refs':statement_refs,
+               'qualified_statement_method_application_refs':application_refs,
+               'qualified_statement_method_course_refs':course_refs,
+               'co_regulation_orientations':care_orientations}
     world_rels=[copy(v) for v in world['relations'].values() if actor['id'] in v.get('participants',[])]
     return Constitution(actor=actor['id'],clock=world['clock'],body=copy(actor['body']),
         role=actor['role'],age_days=actor['age_days'],
-        forms=copy(actor['forms']),links=qualified_relation_links(actor),projects=copy(actor['projects']),
+        forms=copy(actor['forms']),links=qualified_relation_links(projected),projects=copy(actor['projects']),
         activity_links=copy(actor.get('activity_links',[])),
         composition_methods=copy(actor.get('composition_methods',[])),
-        relational_motifs=qualified_motifs(actor),
-        possible_ends=copy(actor.get('possible_ends',[])),
+        relational_motifs=qualified_motifs(projected),
+        possible_ends=projected_ordinary_course_ends(world,actor),
         evidence_paths=copy(actor.get('evidence_paths',[])),
-        expectations=copy(actor.get('expectations',[])),
+        expectations=project_received_course_expectations(world,actor),
         participation_history=copy(actor.get('participation_history',[])),
         functional_bindings=copy(actor.get('functional_bindings',[])),
         power_exercises=copy(actor.get('power_exercises',[])),
@@ -72,8 +94,15 @@ def materialize(actor,world):
         object_encounters=copy(actor.get('object_encounters',[])),
         material_investments=copy(actor.get('material_investments',[])),
         practice_exposures=copy(actor.get('practice_exposures',[])),
+        fictional_practice_period_refs=copy(actor.get('fictional_practice_period_refs',[])),
+        qualified_aggregate_practice_world_refs=world_refs,
+        qualified_household_cargo_course_refs=household_refs,
+        qualified_vocal_livelihood_source_refs=vocal_refs,
+        qualified_statement_method_revision_refs=statement_refs,
+        qualified_statement_method_application_refs=application_refs,
+        qualified_statement_method_course_refs=course_refs,
         undergone_care_periods=copy(actor.get('undergone_care_periods',[])),
-        co_regulation_orientations=copy(actor.get('co_regulation_orientations',[])),
+        co_regulation_orientations=care_orientations,
         experienced_care_events=copy(actor.get('experienced_care_events',[])),
         performed_feeding_events=copy(actor.get('performed_feeding_events',[])),
         institutional_expectations=copy(actor.get('institutional_expectations',[])),
@@ -98,8 +127,53 @@ def materialize(actor,world):
             'vocal_coordination_practices',[])),
         historical_orientations=copy(actor.get('historical_orientations',[])),
         memories=copy(actor['memories']),traces=copy(actor['traces']),
-        other_models=copy(actor['other_models']),self_model=copy(actor['self_model']),
+        other_models=copy(actor['other_models']),self_model=project_qualified_self_model(actor),
         relations=world_rels,unknowns=list(actor['unknowns']),history_refs=list(actor.get('history_refs',[])))
+
+
+def _recurrent_shared_meal_receipt(actor,location,clock):
+    """Earlier own received nourishment, not evidence of earlier election.
+
+    Restrict to the personally experienced shared-home course. Existing
+    participation, lived episode and received sign must independently agree.
+    Neither another person's food nor a counterfactual meal is a source.
+    """
+    from .historical_symbolic_means import performed_episode
+    if location!='home' or type(clock) is not int:return None
+    aid=actor['id'];episodes=actor.get('lived_genesis_episodes',[])
+    for e in reversed(episodes):
+        if (e.get('actor')!=aid or e.get('location')!=location
+                or e.get('actor_felt_attempt')!='EAT'
+                or type(e.get('clock')) is not int or not e['clock']<clock
+                or e.get('selected_addressed_party_ref') is not None
+                or e.get('personally_lived_adverse_course')
+                or not e.get('received_relief',{}).get('nutrition')):continue
+        if sum(x.get('event_ref')==e.get('event_ref') for x in episodes)!=1:continue
+        signs=[x for x in e.get('personally_perceived_sign_sources',[])
+               if x.get('kind')=='performed_eat' and x.get('source_actor')==aid]
+        if len(signs)!=1 or signs[0].get('cue_ref') not in e.get('received_sign_refs',[]):continue
+        cue=signs[0]['cue_ref']
+        paths=[x for x in actor.get('evidence_paths',[]) if x.get('event')==e.get('event_ref')
+               and x.get('experience_ref')==e.get('experience_ref')]
+        if len(paths)!=1 or cue not in paths[0].get('received_cue_refs',[]):continue
+        witnessed=[x for x in paths[0].get('lived_affect_signs_analytic_only',[])
+                   if x.get('ref')==cue and x.get('kind')=='performed_eat'
+                   and x.get('source_actor')==aid and 'ate_shared_household_food' in x.get('tags',[])]
+        if len(witnessed)!=1 or not performed_episode(actor,e):continue
+        participation=[x for x in actor.get('participation_history',[])
+                       if x.get('actor')==aid and x.get('event_ref')==e['event_ref']
+                       and x.get('experience_ref')==e['experience_ref']]
+        if (len(participation)!=1 or participation[0].get('experienced_clock')!=e['clock']
+                or cue not in participation[0].get('received_cue_refs',[])
+                or participation[0].get('joint_participation_perceived')):continue
+        deltas=[x for x in participation[0].get('bodily_differences_objective_analytic_not_actor_beliefs',[])
+                if x.get('feature')=='nutrition' and x.get('source')=='ACTUAL_ACTOR_BODY_DELTA']
+        if len(deltas)!=1:continue
+        before,after=deltas[0].get('prior'),deltas[0].get('after')
+        if (type(before) not in (int,float) or type(after) not in (int,float)
+                or not 0<=before<after<=1):continue
+        return e['id']
+    return None
 
 
 def actor_access(actor,world):
@@ -175,7 +249,8 @@ def actor_access(actor,world):
                 'tags':['posted','public_notice'],
                 'modality':'visual',
                 'location':location,'description':'a visible posted public notice',
-                'public_content_not_yet_experienced':True})
+                'public_content_not_yet_experienced':True,
+                **({'prospective_course_statement_desk':True} if world['sites'][location].get('prospective_course_statement_notice_ref')==notice['id'] else {})})
     if actor['body']['sensor'] >= .05 and (environment is None or environment['light']=='lit'):
         for obj in material_objects_present(world,location):
             if ('surface_features' in obj or 'ordinary_handling' in obj) and not ordinary_actor_visual_access(world,actor,location):continue
@@ -246,6 +321,36 @@ def actor_access(actor,world):
     shared=(site.get('shared_household_food') is True and
             _nonnegative_transfer_amount(site.get('food',0),
               'INVALID_ACTOR_ACCESS_SHARED_FOOD')>=1)
+    # An immature actor can encounter its own held food before a meal end
+    # is acquired. Reuse the native source qualification and material debit;
+    # no stock count, another person's holdings or predicted success enters.
+    if actor['role']=='child' and held>=1 and ordinary_actor_visual_access(world,actor,location):
+        from .material_provisioning import current_feeding_sources
+        if 'GIVER_HELD_FOOD' in current_feeding_sources(world,actor['id'],location,self_meal=True):
+            cues.append({'id':'own_food_available:'+actor['id']+':'+str(world['clock']),
+                'clock':world['clock'],'kind':'own_food_available','tags':['own_food_available'],
+                'location':location,'modality':'practical','source_actor':actor['id'],
+                'description':'Own held food is presently available.',
+                'not_acquired_meal_purpose_or_success':True})
+            env.append('EAT')
+    # Personally lived shared-home nourishment can open an optional new
+    # self-meal without a formed project. Current feasibility still belongs
+    # to the native household/food owner; this cue is a practical opening,
+    # not perception of a stock amount or a newly granted right.
+    if (actor['role']=='adult' and location=='home' and shared
+            and 'SITE_ACCESS' in env and ordinary_actor_visual_access(world,actor,location)):
+        from .material_provisioning import current_feeding_sources
+        if 'SHARED_SITE_FOOD' in current_feeding_sources(world,actor['id'],location,self_meal=True):
+            meal_ref=_recurrent_shared_meal_receipt(actor,location,world['clock'])
+            if meal_ref is not None:
+                cues.append({'id':'recurrent_shared_meal:'+actor['id']+':'+str(world['clock']),
+                    'clock':world['clock'],'kind':'recurrent_shared_meal',
+                    'tags':['eat','recurrent_shared_meal'],'location':location,
+                    'modality':'practical','source_actor':actor['id'],
+                    'prior_meal_episode_ref':meal_ref,
+                    'description':'A familiar local self-meal is presently practicable.',
+                    'not_acquired_meal_purpose_or_success':True})
+                env.append('EAT')
     if any(c.get('kind')=='coactor_present' for c in cues) and (
             held>=1 or shared or _nonnegative_transfer_amount(
                 site.get('mutual_aid_food',0),'INVALID_ACTOR_ACCESS_COMMONS_FOOD')>=1):
@@ -266,6 +371,9 @@ def actor_access(actor,world):
         actor['id'],world['clock'],location,cues,sorted(set(env)),receipts,counted))
     cues.extend(loan_rows)
     env.extend(c['operation'] for c in loan_rows)
+    from .care_institution_entrance import opportunity_rows
+    care_entrance=opportunity_rows(world,actor,AccessibleEncounter(actor['id'],world['clock'],location,cues,sorted(set(env)),receipts,counted))
+    cues.extend(care_entrance);env.extend(op for c in care_entrance for op in c['operations'])
     # H49 owns title eligibility and personally received terms. Its actor-local
     # projection is a possibility, never consent or a settled transaction.
     title_rows=projected_title_opportunities(actor,world,AccessibleEncounter(
@@ -286,7 +394,15 @@ def actor_access(actor,world):
     local=AccessibleEncounter(actor['id'],world['clock'],location,cues,sorted(set(env)),receipts,counted)
     env.extend(op for op in sorted(OC_OPS|OC_ACTS|{'INSPECT'})
                if preproject_occasion_alternatives(world,actor,local,op))
-    return AccessibleEncounter(actor['id'],world['clock'],location,cues,sorted(set(env)),receipts,counted)
+    from .household_reproduction import own_cargo_household_refs,presently_received_household_delivery_refs,own_purchase_affordance
+    cargo_refs=own_cargo_household_refs(world,actor,local)
+    delivery_refs=presently_received_household_delivery_refs(world,actor,local)
+    if cargo_refs:env.append('DELIVER_HOUSEHOLD_FOOD')
+    if own_purchase_affordance(world,actor,local):env.append('BUY_HOUSEHOLD_FOOD')
+    from .practical_inquiry import public_destination_alternatives
+    if public_destination_alternatives(world,actor,local):env.append('MOVE')
+    return AccessibleEncounter(actor['id'],world['clock'],location,cues,sorted(set(env)),receipts,counted,
+                               cargo_refs,delivery_refs)
 
 
 def _tokens(cues):
@@ -358,12 +474,19 @@ def compose(constitution,access,limit=50):
     # A contextual project that is not presently recruited must NOT prime its
     # own cues. Otherwise an unseen future project bootstraps a form into the
     # present, and the form is then misrepresented as the project's cause.
+    from .historical_vocal_livelihood import inhabited_vocal_livelihood_context
     seed_projects=eligible_activities(constitution,(),access)
     project_tags=set(v.lower() for p in seed_projects for v in p.get('cue_terms',[]))
+    from .historical_formation import historical_form_standing_reader
+    historical_source_stands=historical_form_standing_reader(constitution)
     def source_available(f):
-        from .historical_formation import historical_form_standing
-        if not historical_form_standing(constitution,f):return False
+        if not historical_source_stands(f):return False
         formation=f.get('historical_formation') or {}
+        affect_basis=(f.get('lived_affect') or {}).get('basis',{})
+        material_affect=affect_basis.get('material_investment_object') or affect_basis.get('material_affect_scope')
+        if material_affect is not None and not any(
+                c.get('kind')=='material_object_present' and c.get('material_object_ref')==material_affect['material_object_ref']
+                for c in access.cues):return False
         changed=formation.get('changed_encounter_basis')
         if changed is not None and not any(c.get('kind')=='material_object_present' and c.get('material_object_ref')==changed['object_ref'] for c in access.cues):return False
         from .historical_relational_formation import relational_basis_available
@@ -397,7 +520,15 @@ def compose(constitution,access,limit=50):
         # particular social field, before lexical cue matching. The source
         # check above already requires independently accessible co-presence.
         work_care=(f.get('historical_formation') or {}).get('work_care_basis')
-        if work_care or match & (cues|project_tags) or f.get('always_recruitable'):
+        from .historical_formation import inhabited_aggregate_context
+        from .household_reproduction import household_affect_solicited
+        household=(f.get('lived_affect') or {}).get('basis',{}).get('own_household_cargo_course')
+        # Typed household valuation must not be directly seeded by another
+        # association's delivery word. Other qualified associative routes
+        # below remain intact; this is not a global suppression of affect.
+        direct=(household_affect_solicited(f,access) if household is not None
+                else bool(match & (cues|project_tags) or f.get('always_recruitable')))
+        if work_care or direct or inhabited_aggregate_context(f,access) or inhabited_vocal_livelihood_context(f,access):
             active[fid]=copy(f)
     # SOURCE-JOIN P012 (R15/R18 -> richer R3): an inhibitor that has
     # itself been defeated in an acyclic inhibition graph cannot veto the
@@ -501,8 +632,23 @@ def compose(constitution,access,limit=50):
                    if 'affective_motif_object' in aff['basis'] else {}),
                 **({'affective_motif_objects':copy(aff['basis']['affective_motif_objects'])}
                    if 'affective_motif_objects' in aff['basis'] else {}),
+                **({'material_investment_object':copy(aff['basis']['material_investment_object'])}
+                   if 'material_investment_object' in aff['basis'] else {}),
+                **({'material_investment_objects':copy(aff['basis']['material_investment_objects'])}
+                   if 'material_investment_objects' in aff['basis'] else {}),
+                **({'material_affect_scope':copy(aff['basis']['material_affect_scope'])}
+                   if 'material_affect_scope' in aff['basis'] else {}),
                 'not_public_self_knowledge':True,'grade':GRADE})
+    from .historical_formation import inhabited_aggregate_context
     for fid,f in active.items():
+        if inhabited_aggregate_context(f,access):
+            currents.append({'kind':'HISTORICALLY_INHABITED_ORDINARY_CONTEXT','ref':fid,
+                'aggregate_practice_basis_ref':f['historical_formation']['aggregate_practice_basis']['id'],
+                'no_present_repetition_of_origin_sign_required':True,'not_actor_conscious_reason':True,'grade':GRADE})
+        if inhabited_vocal_livelihood_context(f,access):
+            currents.append({'kind':'HISTORICALLY_INHABITED_VOCAL_LIVELIHOOD_CONTEXT','ref':fid,
+                'basis_ref':f['historical_formation']['vocal_livelihood_source_ref'],
+                'not_automatic_choice_or_permission':True,'grade':GRADE})
         if (basis:=(f.get('historical_formation') or {}).get('work_care_basis')):
             currents.append({'kind':'HISTORICALLY_RECRUITED_WORK_CARE_CONCERN',
                 'ref':fid,'basis_ref':basis['id'],'not_actor_conscious_intent':True,
@@ -739,6 +885,16 @@ def compose(constitution,access,limit=50):
                     'kind':'HISTORICAL_WAGE_OBSTRUCTION_AND_FUNDED_RELIEF',
                     'experienced_work_ref':interrupted[-1]['id'],
                     'employer_motive_unknown':True,'grade':GRADE})
+    def statement_desk_alternatives(constitution,access):
+        if not any(c.get("kind")=="public_notice_visible" and
+                   c.get("prospective_course_statement_desk") is True for c in access.cues):
+            return []
+        from .prospective_course_statement import statement_desk_alternatives as alternatives
+        return alternatives(constitution,access)
+    if statement_desk_alternatives(constitution,access):
+        entry=actions.setdefault('INSPECT',{'action':'INSPECT','score':.045,'basis':[],
+            'opportunity':'PRESENT_COURSE_STATEMENT_DESK_NOT_PRIVATE_CONTENT'})
+        entry['basis'].append('PRESENT_COURSE_STATEMENT_DESK')
     inquiry=offer_actor_inquiry(constitution,access)
     for candidate in inquiry['offered']:
         action=candidate['action']
@@ -786,6 +942,20 @@ def compose(constitution,access,limit=50):
     for a in ('WAIT','REST','ORIENT','SIGNAL'):
         status,why=eligible(constitution.body,a)
         if status:actions.setdefault(a,{'action':a,'score':.06,'basis':['organism'],'opportunity':'ORGANISM'})
+    # Present native food and bodily eligibility permit a first optional
+    # self-meal. A motive, project or acquired routine does not precede it.
+    if (constitution.role=='child' and 'EAT' in access.affordances
+            and eligible(constitution.body,'EAT')[0]
+            and any(c.get('kind')=='own_food_available' for c in access.cues)):
+        actions.setdefault('EAT',{'action':'EAT','score':.045,
+            'basis':['PRESENT_OWN_HELD_FOOD'],
+            'opportunity':'EXPLORATORY_SELF_MEAL_NOT_ACQUIRED_PURPOSE'})
+    if (constitution.role=='adult' and 'EAT' in access.affordances
+            and eligible(constitution.body,'EAT')[0]
+            and any(c.get('kind')=='recurrent_shared_meal' for c in access.cues)):
+        actions.setdefault('EAT',{'action':'EAT','score':.045,
+            'basis':['PERSONALLY_LIVED_SHARED_SELF_MEAL'],
+            'opportunity':'RECURRENT_SELF_MEAL_NOT_ACQUIRED_PURPOSE'})
     # An immature organism need not already possess an exercised power
     # to try moving its body. A first, unpurposed, physically eligible
     # exploration is an occasion for actual exercise, not installed skill.
@@ -845,6 +1015,31 @@ def compose(constitution,access,limit=50):
         actions.setdefault('MOVE',{'action':'MOVE','score':.045,
             'basis':['ACTOR_LIVED_FAMILIAR_DESTINATION'],
             'opportunity':'POSSIBLE_RETURN_NOT_CURRENT_PERMISSION'})
+    if eligible(constitution.body,'MOVE')[0] and fictional_adult_destination_rows(constitution,access):
+        actions.setdefault('MOVE',{'action':'MOVE','score':.045,'basis':[],
+            'opportunity':'FICTIONAL_ANTECEDENT_PLACE_NOT_CURRENT_PERMISSION'})
+        actions['MOVE']['basis'].append('ACTOR_CONSTRUCTED_AGGREGATE_PLACE_HISTORY')
+    if eligible(constitution.body,'MOVE')[0] and 'MOVE' in access.affordances:
+        actions.setdefault('MOVE',{'action':'MOVE','score':.045,'basis':[],
+            'opportunity':'PUBLICLY_NAMED_DESTINATION_NOT_CURRENT_PERMISSION'})
+        actions['MOVE']['basis'].append('ACTOR_PERSONALLY_INSPECTED_PUBLIC_DESTINATION')
+    # A retained actual own purchase can open delivery without a named
+    # household undertaking. Enter BEFORE enact_currents; never restore a
+    # suspended action at the practical-binding stage. The household owner
+    # requalifies exact cargo, receipt, location and body before selection.
+    if (constitution.role=='adult' and 'DELIVER_HOUSEHOLD_FOOD' in access.affordances
+            and eligible(constitution.body,'DELIVER_HOUSEHOLD_FOOD')[0]):
+        entry=actions.setdefault('DELIVER_HOUSEHOLD_FOOD',{
+            'action':'DELIVER_HOUSEHOLD_FOOD','score':.045,'basis':[],
+            'opportunity':'OWN_LIVED_PURCHASE_CONTINUATION_NOT_ASSUMED_DUTY'})
+        entry['basis'].append('PERSONALLY_QUALIFIED_OWN_CARGO_POSSIBILITY')
+    # A previously lived own purchase, not the current purse or stock,
+    # may enter the preproject field as a fallible recurrent attempt.
+    if (constitution.role=='adult' and 'BUY_HOUSEHOLD_FOOD' in access.affordances
+            and eligible(constitution.body,'BUY_HOUSEHOLD_FOOD')[0]):
+        entry=actions.setdefault('BUY_HOUSEHOLD_FOOD',{'action':'BUY_HOUSEHOLD_FOOD','score':.045,'basis':[],
+            'opportunity':'OWN_LIVED_MARKET_RECURRENCE_NOT_CURRENT_POWER'})
+        entry['basis'].append('PERSONALLY_QUALIFIED_OWN_PURCHASE_POSSIBILITY')
     # BG21: a particular received opportunity enters before inhibition.
     from .ordinary_occasions import OPERATIONS as OCCASION_OPERATIONS, ACTIVITIES as OCCASION_ACTIVITIES
     for action in sorted((OCCASION_OPERATIONS|OCCASION_ACTIVITIES|{'INSPECT'})&set(access.affordances)):
@@ -873,6 +1068,10 @@ def compose(constitution,access,limit=50):
     for operation in ARTIFACT_LOAN_ACTIONS:
         if operation in actions and not loan_alternatives(constitution,access,operation):
             del actions[operation]
+    from .care_institution_entrance import projected_alternatives as care_entrance_alternatives
+    for op in ('INSPECT','OFFER_DEPENDENT_CARE','ACCEPT_DEPENDENT_CARE','DECLINE_DEPENDENT_CARE'):
+        if care_entrance_alternatives(constitution,access,op):
+            actions.setdefault(op,{'action':op,'score':.045,'basis':['PERSONALLY_SITUATED_CARE_ENTRANCE']})
     for operation in sorted(TITLE_OPERATIONS):
         if operation in access.affordances and title_alternatives(constitution,access,operation):
             actions.setdefault(operation,{'action':operation,'score':.045,
@@ -938,6 +1137,7 @@ def compose(constitution,access,limit=50):
             option['practical_alternatives']+=orientation_alternatives(constitution,attention['focus_access'])
         # A learned relation of distributed practical power can add a real
         # future *invitation* alternative. The Other's policy remains their own.
+        option['practical_alternatives']+=care_entrance_alternatives(constitution,attention['focus_access'],option['action'])
         option['practical_alternatives']+=conditional_assistance_options(
             constitution,attention['focus_access'],option)
         option['practical_alternatives']+=object_bound_alternatives(
@@ -981,7 +1181,7 @@ def compose(constitution,access,limit=50):
         if option['action']=='USE_BODILY_SUPPORT':
             option['practical_alternatives']=present_support_alternatives(constitution,attention['focus_access'])
             option['project_courses']=[]
-        annotate_material_alternatives(option,invested)
+        annotate_material_alternatives(option,invested,constitution,access)
         if option['action']=='INSPECT':
             for alt in option['practical_alternatives']:
                 for row in cross_object:
@@ -989,6 +1189,8 @@ def compose(constitution,access,limit=50):
                             and alt['world_request'].get('material_object_ref')==
                             row['new_material_object_ref']):
                         alt['cross_object_attention_analytic_only']=copy(row)
+        if option['action']=='INSPECT':
+            option['practical_alternatives']+=statement_desk_alternatives(constitution,attention['focus_access'])
         if option['action']=='INSPECT' and option.get('candidate_notice_refs'):
             option['practical_alternatives'] += [
                 {'option_id':'inquiry:'+constitution.actor+':'+
@@ -1005,6 +1207,10 @@ def compose(constitution,access,limit=50):
                  'not_secret_world_explanation':True,
                  'grade':'SOURCEFREE_RESEARCH_PROVISIONAL'}
                 for ref in option['candidate_notice_refs']]
+    from .preproject_agency import annotate_received_course_alternatives
+    received_course_currents=annotate_received_course_alternatives(constitution,access,dynamics['candidate_actions'])
+    currents+=received_course_currents
+    candidate_history_refs.update(q['expectation_ref'] for q in received_course_currents)
     expectation_afterlife=annotate_practical_expectations(
         constitution,dynamics['candidate_actions'])
     affective_afterlife=annotate_activity_affects(
@@ -1027,6 +1233,12 @@ def compose(constitution,access,limit=50):
         constitution,attention['focus_access'],dynamics['candidate_actions'],
         functional_correspondences=functional['active'])
     currents+=prospective['currents']
+    from .psychodynamics import annotate_relational_coenactments
+    coenactments=annotate_relational_coenactments(constitution,access,dynamics['candidate_actions'],dynamics['currents'])
+    currents.extend({'kind':'RELATIONAL_POSITIVE_COENACTMENT',**copy(row)} for row in coenactments)
+    for row in coenactments:
+        candidate_history_refs.update(row['direct_form_origin']+row['motif_origin_receipt_refs'])
+        if row['motif_effect_revision_ref']:candidate_history_refs.add(row['motif_effect_revision_ref'])
     ordered=sorted((o for o in dynamics['candidate_actions']
                     if o['action'] not in MEETING_ACTIONS or o.get('practical_alternatives')),
                    key=lambda x:(-x['score'],x['action']))[:limit]
@@ -1056,4 +1268,5 @@ def compose(constitution,access,limit=50):
                            [t['id'] for t in traces]+access.access_receipts)),
        unknowns=list(constitution.unknowns),antagonisms=dynamics['antagonisms'],
        suspended_actions=dynamics['suspended'],learned_compositions=learned,
-       attention_frame=attention['frame'])
+       attention_frame=attention['frame'],
+       reached_inhibited_form_refs=sorted(vetoed & potentially_active))
