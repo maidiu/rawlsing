@@ -92,6 +92,104 @@ def _post_sourcefree_notice(world,spec):
     return {'status':'POSTED_SOURCEFREE','notice_ref':notice['id'],'source':copy(provenance)}
 
 
+POSTED_STOCK_RESULT_POLICY='SOURCEFREE_PUBLIC_STOCK_CIRCULATION_RESULT_R1'
+STOCK_RESULT_TERM='local_stock_circulation_result'
+
+
+def _stock_result_publication(world,spec):
+    """A deliberate public inscription of a settled material result.
+
+    No automatic public announcement, cause attribution, worker identity,
+    or agreement. Quantity and withholding status are what the explicit
+    publication releases, not the whole underlying supply archive.
+    """
+    from .material_provisioning import institutional_supply_contracts,_NONCASH_SUPPLY_FIELDS
+    fields={'policy','source_ref','at_world_clock','contract_ref','delivery_clock','location','effective_until'}
+    if type(spec) is not dict or set(spec)!=fields or spec['policy']!=POSTED_STOCK_RESULT_POLICY:
+        raise ValueError('POSTED_STOCK_RESULT_INVALID_SPEC')
+    source=spec['source_ref'];cid=spec['contract_ref'];loc=spec['location']
+    start=spec['at_world_clock'];t=spec['delivery_clock'];end=spec['effective_until']
+    if (any(type(x) is not str or not x.strip() or len(x)>160 for x in (source,cid,loc))
+            or any(type(x) is not int for x in (start,t)) or not 1<=t<=start<=world['clock']
+            or (end is not None and (type(end) is not int or not start<=end<=start+3650))):
+        raise ValueError('POSTED_STOCK_RESULT_INVALID_TERMS')
+    contracts,seen=institutional_supply_contracts(world)
+    c=contracts.get(cid);row=seen.get((cid,t))
+    if c is None or c['policy'] not in _NONCASH_SUPPLY_FIELDS or row is None or loc not in (c['supplier_site'],c['buyer_site']):
+        raise ValueError('POSTED_STOCK_RESULT_NO_ACTUAL_LOCAL_SETTLEMENT')
+    direction='incoming' if loc==c['buyer_site'] else 'outgoing'
+    withheld=bool(row.get('circulation_interruption_refs') or row.get('lifecycle_transition_refs'))
+    status='withheld' if withheld else 'shortfall' if row['stock_shortfall_units']>0 else 'delivered'
+    ref=stable_id('posted_stock_circulation_result',{'world':world['id'],'contract':cid,'clock':t,'site':loc})
+    notice={'id':ref,'location':loc,'public':True,'effective_from':start,'effective_until':end,
+            'public_terms':[STOCK_RESULT_TERM,'circulation:'+direction,'circulation_result:'+status],
+            'public_text':f"Local {direction} material delivery, boundary {t}: requested {row['requested_units']} units; delivered {row['delivered_units']} units; result {status}."}
+    prov={'notice_ref':ref,'source_ref':source,'at_world_clock':start,'policy':POSTED_STOCK_RESULT_POLICY,
+          'spec':copy(spec),'spec_digest':digest(spec),'notice_digest':digest(notice),
+          'settlement_ref_analyst_only':row['id'],'settlement_digest_analyst_only':digest(row),
+          'not_actor_reception_or_comprehension':True,'grade':GRADE}
+    return notice,prov
+
+
+def post_sourcefree_stock_result_notice(world,spec):
+    """Append to the incumbent public notice estate, not an actor event."""
+    notice,prov=_stock_result_publication(world,spec)
+    existing=[q for q in world.get('public_notices',[]) if q.get('id')==notice['id']]
+    sources=[q for q in world.get('posted_stock_result_sources',[]) if q.get('notice_ref')==notice['id']
+             or q.get('source_ref')==prov['source_ref']]
+    if existing or sources:
+        if existing!=[notice] or sources!=[prov]:raise ValueError('POSTED_STOCK_RESULT_CONFLICTING_REPLAY')
+        return {'status':'ALREADY_POSTED','notice_ref':notice['id'],'source':copy(prov)}
+    if spec['at_world_clock']!=world['clock']:raise ValueError('POSTED_STOCK_RESULT_NOT_CURRENT_CUT')
+    world.setdefault('public_notices',[]).append(notice)
+    world.setdefault('posted_stock_result_sources',[]).append(prov)
+    return {'status':'POSTED_SOURCEFREE','notice_ref':notice['id'],'source':copy(prov)}
+
+
+def stock_result_publication(world,notice_ref):
+    """Requalify the actual publication, not an arbitrary same-word notice."""
+    try:
+        ns=[q for q in world.get('public_notices',[]) if q.get('id')==notice_ref]
+        ps=[q for q in world.get('posted_stock_result_sources',[]) if q.get('notice_ref')==notice_ref]
+        if len(ns)!=1 or len(ps)!=1:return None
+        n,p=_stock_result_publication(world,ps[0]['spec'])
+        if ns!=[n] or ps!=[p] or sum(q.get('source_ref')==p['source_ref'] for q in world['posted_stock_result_sources'])!=1:return None
+        return n,p
+    except (KeyError,ValueError,TypeError,ArithmeticError,AttributeError):return None
+
+
+def personally_lived_stock_result_notice(world,actor,cue_ref):
+    """Actual own inspection of published words, not inferred awareness."""
+    from .ordinary_occasions import _personally_lived_occurrence
+    try:
+        signs=[q for q in world.get('cues',[]) if q.get('id')==cue_ref]
+        if len(signs)!=1:return None
+        cue,=signs;aid=actor['id'];t=cue['clock'];ref=cue['public_notice_ref']
+        qualified=stock_result_publication(world,ref)
+        if qualified is None:return None
+        n,p=qualified;site=n['location']
+        if (not 1<=t<=world['clock'] or n not in notices_present(world,site,t-1)
+                or cue.get('private_to')!=aid or cue.get('source_actor')!=aid or cue.get('location')!=site
+                or cue.get('modality')!='visual' or cue.get('tags')!=['inspect','public_notice']+n['public_terms']
+                or cue.get('description')!=n['public_text'] or cue.get('world_rule_truth_not_inferred_from_public_text') is not True):return None
+        events=[e for e in world.get('public_history',[]) if e.get('primary_occurrence_cue_ref')==cue_ref
+                and e.get('outcome')=='PUBLIC_NOTICE_INSPECTED']
+        if len(events)!=1:return None
+        own=_personally_lived_occurrence(world,actor,events[0],'INSPECT',site)
+        if own is None:return None
+        exposures=[x for x in actor.get('notice_exposures',[]) if x.get('received_cue_ref')==cue_ref
+                   and x.get('public_notice_ref')==ref and x.get('event_ref')==own['event_ref']
+                   and x.get('experience_ref')==own['experience_ref'] and x.get('inspected_at_clock')==t
+                   and x.get('public_words_available')==cue['tags']]
+        if len(exposures)!=1:return None
+        basis={'actor':aid,'site':site,'clock':t,'notice_ref_as_received':ref,
+               'words_as_received':cue['description'],'terms_as_received':copy(n['public_terms']),
+               'notice_exposure_ref':exposures[0]['id'],'publication_digest_analyst_only':digest(p),
+               **own,'not_current_stock_or_causal_understanding_or_assent':True,'grade':GRADE}
+        return {**basis,'id':stable_id('personally_lived_stock_result_notice',basis)}
+    except (KeyError,ValueError,TypeError,ArithmeticError,AttributeError):return None
+
+
 def notices_present(world, location, clock):
     out=[]
     for notice in world.get('public_notices',[]):
@@ -107,6 +205,11 @@ def notices_present(world, location, clock):
                                      and type(finish) is not int):
             continue
         if start<=clock and (finish is None or clock<=finish):
+            # This reserved result surface must be a genuine authored
+            # publication. Other ordinary public claims remain unchanged.
+            terms=notice.get('public_terms')
+            if type(terms) is list and STOCK_RESULT_TERM in terms and stock_result_publication(world,notice['id']) is None:
+                continue
             out.append(notice)
     return sorted(out,key=lambda n:n['id'])
 

@@ -536,6 +536,18 @@ class ConstitutiveRuntime:
                 'no_immediate_inventory_or_actor_effect':True,'grade':GRADE})
         return {**result,'receipt':committed['id'],'grade':GRADE}
 
+    def post_sourcefree_stock_result_notice(self,spec):
+        """Release actual local material terms, not anyone's reception."""
+        from .practical_inquiry import post_sourcefree_stock_result_notice
+        v,world=self.ledger.world(self.world_id)
+        result=post_sourcefree_stock_result_notice(world,spec)
+        if result['status']=='ALREADY_POSTED':return result
+        committed=self.ledger.commit(self.world_id,v,world,{}, {},
+            'SOURCEFREE_PUBLIC_STOCK_CIRCULATION_RESULT',None,{
+                **result,'world_only_not_actor_experience':True,
+                'no_actor_awareness_or_assent_inferred':True,'grade':GRADE})
+        return {**result,'receipt':committed['id'],'grade':GRADE}
+
     def offer_contingent_world_notice(self,proposal):
         """Offer a common event *candidate* into this branch's existing world.
 

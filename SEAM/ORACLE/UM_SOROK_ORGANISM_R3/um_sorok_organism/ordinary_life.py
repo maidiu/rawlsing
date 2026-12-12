@@ -644,6 +644,16 @@ def _own_detailed_course_receipt(actor,event,world):
         stock_observations[sign['id']]={k:source[k] for k in (
             'observed_opening_clock','notice_ref_as_received','available_input_units_as_received',
             'nominal_detailed_work_input_units_as_received','not_current_availability_or_understanding_or_motive')}
+    stock_publications={}
+    from .practical_inquiry import personally_lived_stock_result_notice,STOCK_RESULT_TERM
+    for sign in signs:
+        if STOCK_RESULT_TERM not in sign.get('tags',[]):continue
+        source=personally_lived_stock_result_notice(world,actor,sign['id'])
+        if (source is None or source['clock']!=clock or source['event_ref']!=ref
+                or source['experience_ref']!=q['ref'] or source['words_as_received']!=sign.get('description')):
+            raise ValueError('LIVED_COURSE_STOCK_PUBLICATION_DIVERGENCE')
+        stock_publications[sign['id']]={k:source[k] for k in (
+            'notice_ref_as_received','words_as_received','terms_as_received','not_current_stock_or_causal_understanding_or_assent')}
     row={'kind':'OWN_DETAILED_RECEIPT','start_clock':clock-1,'end_clock':clock,
         'actor':aid,'location':q['location'],'ledger_event_ref':event['id'],
         'objective_ref':ref,'experience_ref':q['ref'],'experience_digest':digest(q),
@@ -654,6 +664,7 @@ def _own_detailed_course_receipt(actor,event,world):
         'received_sign_sources':[{'ref':c['id'],'kind':c.get('kind'),
             'source_actor':c.get('source_actor'),'modality':c.get('modality'),
             **({'received_stock_input_snapshot':stock_observations[c['id']]} if c['id'] in stock_observations else {}),
+            **({'received_stock_circulation_publication':stock_publications[c['id']]} if c['id'] in stock_publications else {}),
             **({'received_material_change':{
                 'object_ref_as_received':c['material_object_ref'],
                 'act_ref_as_received':c['ordinary_object_act_ref'],
