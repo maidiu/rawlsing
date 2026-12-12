@@ -66,7 +66,7 @@ ALLOWED={'ADD_FORM','LINK_FORMS','DIFFERENTIATE','CHANGE_RECRUITMENT_SCOPE',
          'ACQUIRE_COMPOSITION_METHOD','ACQUIRE_RELATIONAL_MOTIF',
          'REVALUE_RELATION','REORGANIZE_RELATIONAL_MOTIF',
          'NOTICE_POSSIBLE_END','NOTICE_PRIVATE_POSSIBLE_END','TAKE_UP_POSSIBLE_END',
-         'APPRAISE_EXPECTED_DIFFERENCE','ACQUIRE_ACTIVITY_AFFECT','ACQUIRE_INTERACTIVITY_RELATION','ACQUIRE_EXPRESSIVE_PRACTICE','ACQUIRE_PREPROJECT_ANTICIPATION',
+         'APPRAISE_EXPECTED_DIFFERENCE','ACQUIRE_ACTIVITY_AFFECT','REVISE_ACTIVITY_AFFECT','ACQUIRE_INTERACTIVITY_RELATION','ACQUIRE_EXPRESSIVE_PRACTICE','ACQUIRE_PREPROJECT_ANTICIPATION',
          'REVISE_PREPROJECT_ANTICIPATION','ACQUIRE_REFLECTIVE_REGULATION',
          'RECORD_POSSIBLE_END_TRIAL','ACQUIRE_FUNCTIONAL_CORRESPONDENCE',
          'REVISE_FUNCTIONAL_CORRESPONDENCE',
@@ -105,7 +105,7 @@ def validate_activity_priority(value):
     return value
 
 
-def admit(actor,experience,event_ref,candidates,*,issued_trial=None,issued_relation_revisions=(),issued_lived_affects=(),issued_affective_motifs=(),issued_aggregate_practice_sources=(),issued_ordinary_course_end_bases=(),issued_ordinary_course_takeups=(),issued_co_regulation=(),issued_plural_care=(),issued_reopened_care=(),issued_co_regulation_revision=(),issued_exercised_coregulation_sources=(),issued_vocal_livelihood_sources=(),issued_vocal_reproduction_sources=(),issued_material_cultural_interactivity=(),issued_material_cultural_reconstitutions=()):
+def admit(actor,experience,event_ref,candidates,*,issued_trial=None,issued_relation_revisions=(),issued_lived_affects=(),issued_course_affect_revisions=(),issued_related_self=(),issued_received_courses=(),issued_affective_motifs=(),issued_aggregate_practice_sources=(),issued_ordinary_course_end_bases=(),issued_ordinary_course_takeups=(),issued_co_regulation=(),issued_plural_care=(),issued_reopened_care=(),issued_co_regulation_revision=(),issued_exercised_coregulation_sources=(),issued_vocal_livelihood_sources=(),issued_vocal_reproduction_sources=(),issued_material_cultural_interactivity=(),issued_material_cultural_reconstitutions=()):
     """Atomic actor-owned admission; an issued trial cannot become its own motive.
 
     Preserve R3's one actual trial recorder and R13/R18's separate issuer
@@ -223,7 +223,7 @@ def admit(actor,experience,event_ref,candidates,*,issued_trial=None,issued_relat
             candidates=[{'kind':'RECORD_POSSIBLE_END_TRIAL',
                          'trial':copy(issued_trial)}]+candidates
     candidate_actor=copy(actor)
-    result=_admit_in_place(candidate_actor,experience,event_ref,candidates,issued_relation_revisions=issued_relation_revisions,issued_lived_affects=issued_lived_affects,issued_affective_motifs=issued_affective_motifs,issued_aggregate_practice_sources=issued_aggregate_practice_sources,issued_ordinary_course_end_bases=issued_ordinary_course_end_bases,issued_ordinary_course_takeups=issued_ordinary_course_takeups,issued_exercised_coregulation_sources=issued_exercised_coregulation_sources,issued_vocal_livelihood_sources=issued_vocal_livelihood_sources,issued_vocal_reproduction_sources=issued_vocal_reproduction_sources,issued_material_cultural_interactivity=issued_material_cultural_interactivity,issued_material_cultural_reconstitutions=issued_material_cultural_reconstitutions)
+    result=_admit_in_place(candidate_actor,experience,event_ref,candidates,issued_relation_revisions=issued_relation_revisions,issued_lived_affects=issued_lived_affects,issued_course_affect_revisions=issued_course_affect_revisions,issued_related_self=issued_related_self,issued_received_courses=issued_received_courses,issued_affective_motifs=issued_affective_motifs,issued_aggregate_practice_sources=issued_aggregate_practice_sources,issued_ordinary_course_end_bases=issued_ordinary_course_end_bases,issued_ordinary_course_takeups=issued_ordinary_course_takeups,issued_exercised_coregulation_sources=issued_exercised_coregulation_sources,issued_vocal_livelihood_sources=issued_vocal_livelihood_sources,issued_vocal_reproduction_sources=issued_vocal_reproduction_sources,issued_material_cultural_interactivity=issued_material_cultural_interactivity,issued_material_cultural_reconstitutions=issued_material_cultural_reconstitutions)
     actor.clear()
     actor.update(candidate_actor)
     return result
@@ -276,7 +276,7 @@ def possible_practice_memory_access_decrease(actor,experience,event_ref):
     return candidates
 
 
-def _admit_in_place(actor,experience,event_ref,candidates,*,issued_relation_revisions=(),issued_lived_affects=(),issued_affective_motifs=(),issued_aggregate_practice_sources=(),issued_ordinary_course_end_bases=(),issued_ordinary_course_takeups=(),issued_exercised_coregulation_sources=(),issued_vocal_livelihood_sources=(),issued_vocal_reproduction_sources=(),issued_material_cultural_interactivity=(),issued_material_cultural_reconstitutions=()):
+def _admit_in_place(actor,experience,event_ref,candidates,*,issued_relation_revisions=(),issued_lived_affects=(),issued_course_affect_revisions=(),issued_related_self=(),issued_received_courses=(),issued_affective_motifs=(),issued_aggregate_practice_sources=(),issued_ordinary_course_end_bases=(),issued_ordinary_course_takeups=(),issued_exercised_coregulation_sources=(),issued_vocal_livelihood_sources=(),issued_vocal_reproduction_sources=(),issued_material_cultural_interactivity=(),issued_material_cultural_reconstitutions=()):
     """Mutates only the stage copy; caller commits atomically with world.
 
     A proposal is admissible only after an event actually occurred to which the
@@ -1036,7 +1036,10 @@ def _admit_in_place(actor,experience,event_ref,candidates,*,issued_relation_revi
                            'status':'ADMITTED_FICTIONAL_LATER_END_TAKEUP'})
         elif op=='ACQUIRE_PREPROJECT_ANTICIPATION':
             try:
-                report.append(admit_preproject_anticipation(actor,experience,event_ref,c))
+                if "received_course_basis" in c:
+                    from .preproject_agency import admit_received_course
+                    report.append(admit_received_course(actor,experience,event_ref,c,issued_received_courses))
+                else:report.append(admit_preproject_anticipation(actor,experience,event_ref,c))
             except ValueError as error:
                 raise InvalidDevelopment(str(error)) from error
         elif op=='REVISE_PREPROJECT_ANTICIPATION':
@@ -1066,6 +1069,10 @@ def _admit_in_place(actor,experience,event_ref,candidates,*,issued_relation_revi
                 else:report.append(admit_activity_affect(actor,experience,event_ref,c))
             except ValueError as error:
                 raise InvalidDevelopment(str(error)) from error
+        elif op=='REVISE_ACTIVITY_AFFECT':
+            from .expectation_afterlife import admit_course_affect_revision
+            try:report.append(admit_course_affect_revision(actor,experience,event_ref,c,issued_course_affect_revisions))
+            except ValueError as error:raise InvalidDevelopment(str(error)) from error
         elif op=='APPRAISE_EXPECTED_DIFFERENCE':
             try:
                 report.append(appraise_expected_difference(actor,experience,event_ref,c))
@@ -1371,7 +1378,7 @@ def _admit_in_place(actor,experience,event_ref,candidates,*,issued_relation_revi
             try:report.append(revise_orientation(actor,experience,event_ref,c))
             except ValueError as err:raise InvalidDevelopment(str(err)) from err
         elif op=='REVISE_OPERATIVE_SELF_ORGANIZATION':
-            try:report.append(revise_operative_self(actor,experience,event_ref,c))
+            try:report.append(revise_operative_self(actor,experience,event_ref,c,issued_related_self))
             except ValueError as err:raise InvalidDevelopment(str(err)) from err
         elif op=='ACTOR_SELF_MODEL':
             if actor['body']['language']<.25:raise InvalidDevelopment('NO_REFLECTIVE_SELF_MODEL_CAPACITY')

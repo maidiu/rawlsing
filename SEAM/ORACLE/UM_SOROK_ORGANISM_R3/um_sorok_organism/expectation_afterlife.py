@@ -85,7 +85,7 @@ def annotate_singing_context(owner,alt,location):
     # A paid alternative may be derived from an ordinary option. Do not copy
     # that option's differentiated meaning into the remunerated alternative.
     old=[a for a in alt.get('course_affective_organizations',[]) if a.get('basis',{}).get('singing_course_context') is None]
-    rows=[a for e in records for a in e.get('affective_organizations',[]) if a.get('basis',{}).get('location')==location and a.get('basis',{}).get('singing_course_context')==ctx and _affect_history(owner,e,a)]
+    rows=[project_course_affect(owner,e,a) for e in records for a in e.get('affective_organizations',[]) if a.get('basis',{}).get('location')==location and a.get('basis',{}).get('singing_course_context')==ctx and _affect_history(owner,e,a)]
     if old or rows:
         alt['course_affective_organizations']=old+copy(rows)
         alt['affective_course_status']='OPPOSED_AFFECTIVE_ORIENTATIONS' if {'APPROACH','WITHHOLD'}<={a['course_orientation'] for a in old+rows} else 'DIFFERENTIATED_AFFECTIVE_SIGNIFICANCE'
@@ -103,6 +103,135 @@ def annotate_singing_context(owner,alt,location):
     if generic or qualified:alt['prior_actor_appraisals']=generic+qualified
     else:alt.pop('prior_actor_appraisals',None)
     return rows
+
+# Bounded reconstitution of an existing course valuation relative to another
+# already constituted valuation of the same undertaking. The occasion here
+# is a personally inspected public statement, not knowledge that the worker
+# was targeted, or that the institution's statement is true. No new right,
+# undertaking or affect taxonomy. Original affects remain immutable.
+_COURSE_PRESSURE_WORDS=['inspect','public_notice','employment_suspension','income_access']
+_COURSE_ORIENTATIONS=('APPROACH','WITHHOLD','NO_DIRECT_TENDENCY')
+
+
+def _course_pressure_receipt(owner,event,exposure_ref):
+    from .historical_symbolic_means import performed_episode
+    a=_lived_owner(owner)
+    n=_one([q for q in a.get('notice_exposures',[]) if q.get('id')==exposure_ref and q.get('event_ref')==event])
+    if (not n or n.get('public_words_available')!=_COURSE_PRESSURE_WORDS
+            or n.get('actor_comprehension')!='NOT_ESTABLISHED'
+            or n.get('actual_hidden_rule_caused_prior_block')!='NOT_ESTABLISHED'):return None
+    ref=n.get('public_notice_ref');cue=n.get('received_cue_ref');ex=n.get('experience_ref')
+    if (not isinstance(ref,str) or not isinstance(cue,str) or not isinstance(ex,str)
+            or n['id']!=stable_id('encountered_public_notice',{'actor':a['id'],'event':event,'notice':ref,'received_cue':cue})):return None
+    receipt=_lived_receipt(a,event,ex)
+    if not receipt:return None
+    p,e=receipt
+    if (e.get('actor_felt_attempt')!='INSPECT' or e.get('selection_source')!='ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE'
+            or e.get('selected_possible_end_trial_ref') or e.get('selected_project_refs')!=[]
+            or e.get('clock')!=n.get('inspected_at_clock') or e.get('selected_practical_option_ref')!=p.get('practical_option_ref')
+            or not performed_episode(a,e) or cue not in p.get('received_cue_refs',[]) or cue not in e.get('received_sign_refs',[])):return None
+    expected={'ref':cue,'kind':'performed_inspect','source_actor':a['id'],'tags':_COURSE_PRESSURE_WORDS}
+    if expected not in p.get('lived_affect_signs_analytic_only',[]) or {'cue_ref':cue,'kind':'performed_inspect','source_actor':a['id']} not in e.get('personally_perceived_sign_sources',[]):return None
+    return n,p,e
+
+
+def _course_affect_pair(owner,target_ref,related_ref):
+    if target_ref==related_ref:return None
+    pairs=[(x,f) for x in _history(owner,'expectations') for f in x.get('affective_organizations',[]) if f.get('id') in (target_ref,related_ref)]
+    target=_one([(x,f) for x,f in pairs if f['id']==target_ref]);other=_one([(x,f) for x,f in pairs if f['id']==related_ref])
+    if not target or not other:return None
+    t,rel=target[1],other[1];tb,rb=t.get('basis',{}),rel.get('basis',{})
+    tc,rc=tb.get('singing_course_context'),rb.get('singing_course_context')
+    if (not isinstance(tc,dict) or not isinstance(rc,dict) or {tc.get('kind'),rc.get('kind')}!={'UNPAID_SINGING','REMUNERATED_SINGING'}
+            or t.get('depth')!=1 or rel.get('depth')!=1 or t.get('project_ref')!=rel.get('project_ref')
+            or tb.get('location')!=rb.get('location') or not _affect_history(owner,*target) or not _affect_history(owner,*other)):return None
+    return target,other
+
+
+def _course_reconstitution_basis(owner,target_ref,related_ref,event,exposure_ref,prior):
+    pair=_course_affect_pair(owner,target_ref,related_ref);receipt=_course_pressure_receipt(owner,event,exposure_ref)
+    if not pair or not receipt:return None
+    (te,t),(re,r)=pair;n,p,e=receipt;site=e['location']
+    if site!=t['basis']['location']:return None
+    for f in (t,r):
+        previous=_lived_receipt(owner,f['origin_event_ref'],f['basis']['current_experience_ref'])
+        if not previous or previous[1]['clock']>=e['clock']:return None
+    if prior and prior['basis']['clock']>=e['clock']:return None
+    return {'actor':_lived_owner(owner)['id'],'project_ref':t['project_ref'],'location':site,
+            'target_affect_ref':t['id'],'target_expectation_ref':te['id'],'target_constitution_digest':_affect_constitution_digest(t),
+            'related_affect_ref':r['id'],'related_expectation_ref':re['id'],'related_constitution_digest':_affect_constitution_digest(r),
+            'target_singing_course_context':copy(t['basis']['singing_course_context']),
+            'related_singing_course_context':copy(r['basis']['singing_course_context']),
+            'prior_revision_ref':prior['id'] if prior else None,
+            'previous_orientation':prior['course_orientation'] if prior else t['course_orientation'],
+            'event_ref':event,'experience_ref':e['experience_ref'],'clock':e['clock'],
+            'notice_exposure_ref':n['id'],'notice_exposure_digest':digest(n),'received_cue_ref':n['received_cue_ref'],
+            'inspection_path_digest':digest(p),'inspection_episode_digest':digest(e),
+            'not_subject_identity_or_hidden_cause_or_actor_comprehension':True}
+
+
+def _revision_semantics(row):
+    return (row.get('course_orientation') in _COURSE_ORIENTATIONS and
+            all(type(row.get(k)) is str and bool(row[k].strip()) and len(row[k])<=limit
+                for k,limit in (('affect_name',80),('personal_sense',400))))
+
+
+def _course_revision_prefix(owner,exp,aff):
+    out=[]
+    if aff.get('depth')!=1 or not aff.get('basis',{}).get('singing_course_context'):return out
+    for rev in exp.get('course_value_revisions',[]):
+        if not isinstance(rev,dict):break
+        b=rev.get('basis')
+        if not isinstance(b,dict):break
+        if b.get('target_affect_ref')!=aff.get('id'):continue
+        if set(rev)!={'id','basis','affect_name','personal_sense','course_orientation'} or not _revision_semantics(rev):break
+        fresh=_course_reconstitution_basis(owner,aff['id'],b.get('related_affect_ref'),b.get('event_ref'),b.get('notice_exposure_ref'),out[-1] if out else None)
+        if fresh is None or fresh!=b or rev['course_orientation']==fresh['previous_orientation']:break
+        if rev['id']!=stable_id('course_affect_reconstitution',{k:v for k,v in rev.items() if k!='id'}):break
+        out.append(rev)
+    return out
+
+
+def project_course_affect(owner,exp,aff):
+    prefix=_course_revision_prefix(owner,exp,aff)
+    if not prefix:return aff
+    rev=prefix[-1]
+    return {**aff,'course_orientation':rev['course_orientation'],'personal_sense':rev['personal_sense'],
+            'affect_name':rev['affect_name'],'origin_course_orientation':aff['course_orientation'],
+            'course_reconstitution_ref':rev['id'],'not_rewriting_historical_affect':True}
+
+
+def possible_course_affect_revisions(actor,experience,event_ref):
+    if (experience.get('actor')!=actor['id'] or experience.get('own_action')!='INSPECT' or experience.get('status')!='PERFORMED'
+            or experience.get('participated') is not True):return []
+    notices=[n for n in actor.get('notice_exposures',[]) if n.get('event_ref')==event_ref and n.get('experience_ref')==experience.get('ref') and n.get('public_words_available')==_COURSE_PRESSURE_WORDS]
+    if len(notices)!=1:return []
+    if not any(c.get('id')==notices[0].get('received_cue_ref') and c.get('kind')=='performed_inspect' and c.get('tags')==_COURSE_PRESSURE_WORDS and c.get('source_actor')==actor['id'] and c.get('private_to')==actor['id'] for c in experience.get('perceived_cues',[])):return []
+    active={p['id'] for p in actor.get('projects',[]) if p.get('status','active')=='active'}
+    candidates=[(x,f) for x in actor.get('expectations',[])[-128:] if x.get('project_id') in active for f in x.get('affective_organizations',[]) if f.get('depth')==1 and f.get('basis',{}).get('singing_course_context') and f['basis'].get('location')==experience.get('location')]
+    out=[]
+    for exp,t in candidates:
+        prefix=_course_revision_prefix(actor,exp,t)
+        if len(prefix)!=sum(isinstance(q,dict) and isinstance(q.get('basis'),dict) and q['basis'].get('target_affect_ref')==t['id'] for q in exp.get('course_value_revisions',[])):continue
+        for _,r in candidates:
+            b=_course_reconstitution_basis(actor,t['id'],r['id'],event_ref,notices[0]['id'],prefix[-1] if prefix else None)
+            if b:out.append(b)
+            if len(out)>=8:return out
+    return out
+
+
+def admit_course_affect_revision(actor,experience,event_ref,candidate,issued):
+    if (set(candidate)!={'kind','basis','affect_name','personal_sense','course_orientation'} or not _revision_semantics(candidate)
+            or candidate.get('basis') not in issued or candidate['basis'] not in possible_course_affect_revisions(actor,experience,event_ref)):
+        raise ValueError('COURSE_AFFECT_REVISION_UNQUALIFIED_HISTORY')
+    b=candidate['basis']
+    if candidate['course_orientation']==b['previous_orientation']:raise ValueError('COURSE_AFFECT_REVISION_NO_CHANGE')
+    exp=next(x for x in actor['expectations'] if x['id']==b['target_expectation_ref'])
+    rev={k:copy(candidate[k]) for k in ('basis','affect_name','personal_sense','course_orientation')}
+    rev['id']=stable_id('course_affect_reconstitution',rev)
+    exp.setdefault('course_value_revisions',[]).append(rev)
+    return {'kind':'REVISE_ACTIVITY_AFFECT','affect_ref':b['target_affect_ref'],'revision_ref':rev['id'],'grade':GRADE}
+
 
 def source_qualified_appraisal_candidates(actor, experience, event_ref):
     if actor.get('id')!=experience.get('actor') or not event_ref:

@@ -2027,6 +2027,8 @@ _EXACT_DEVELOPMENT_OFFERS=(
     "historically_possible_source_product_takeups",
     "historically_possible_care_practice_revisions",
     "historically_possible_relief_reconstitution",
+    "historically_possible_related_self_reconstitutions",
+    "historically_possible_received_course_anticipations",
     "historically_possible_provisioning_reorganizations",
     "historically_possible_commons_provisioning_reorganizations",
     "historically_possible_memory_access_decreases",

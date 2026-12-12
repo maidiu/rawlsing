@@ -1089,6 +1089,7 @@ TYPED_FORMATION_OFFERS = {
     "ORDINARY_COURSE_TAKEUP": ("historically_possible_ordinary_course_takeups",),
     "AGGREGATE_PRACTICE_FORMATION": ("historically_possible_aggregate_practice_formations",),
     "DELAYED_APPRAISAL": ("historically_possible_delayed_appraisals",),
+    "COURSE_AFFECT_REVISION": ("historically_possible_course_affect_revisions",),
     "ACTIVITY_AFFECT": ("historically_possible_activity_affects",
                         "historically_possible_self_expression_affects"),
     "LIVED_FORM_AFFECT": ("historically_possible_lived_affects",),
@@ -1867,6 +1868,10 @@ def rich_meaning_check(kind,v):
         historical_concern_meaning_check(kind,v)
     elif kind=="DELAYED_APPRAISAL":
         require(exact_keys(v,("appraisal",)) and text(v["appraisal"],100),"GEN_APPRAISAL")
+    elif kind=="COURSE_AFFECT_REVISION":
+        require(exact_keys(v,("affect_name","personal_sense","course_orientation")) and
+                text(v["affect_name"],80) and text(v["personal_sense"],400) and
+                v["course_orientation"] in ("APPROACH","WITHHOLD","NO_DIRECT_TENDENCY"),"GEN_COURSE_AFFECT_REVISION")
     elif kind=="ACTIVITY_AFFECT":
         require(exact_keys(v,("affect_name","personal_sense","course_orientation")) and
                 text(v["affect_name"],120) and text(v["personal_sense"]) and
@@ -1977,6 +1982,18 @@ def rich_candidate(kind,q,v,packet=None):
                 "perceived_cue_ref":q["source_perceived_cue_ref"],**v}
     if kind=="ACTIVITY_AFFECT":
         return {"kind":"ACQUIRE_ACTIVITY_AFFECT","basis":q,**v}
+    if kind=="COURSE_AFFECT_REVISION":
+        e=packet.get("experience",{})
+        if (q.get("actor")!=packet.get("actor",{}).get("id") or q.get("experience_ref")!=e.get("ref")
+                or q.get("clock")!=e.get("clock") or q.get("location")!=e.get("location")
+                or e.get("own_action")!="INSPECT" or e.get("status")!="PERFORMED" or e.get("participated") is not True
+                or q.get("previous_orientation")==v["course_orientation"]
+                or not all(text(q.get(k)) for k in ("target_affect_ref","related_affect_ref","notice_exposure_ref","received_cue_ref"))
+                or q["target_affect_ref"]==q["related_affect_ref"]
+                or {q.get("target_singing_course_context",{}).get("kind"),q.get("related_singing_course_context",{}).get("kind")}!={"REMUNERATED_SINGING","UNPAID_SINGING"}
+                or q.get("not_subject_identity_or_hidden_cause_or_actor_comprehension") is not True
+                or not any(c.get("id")==q["received_cue_ref"] and c.get("kind")=="performed_inspect" and c.get("private_to")==q["actor"] for c in e.get("perceived_cues",[]))):return None
+        return {"kind":"REVISE_ACTIVITY_AFFECT","basis":detached(q),**detached(v)}
     if kind=="EXPRESSIVE_PRACTICE":
         return {"kind":"ACQUIRE_EXPRESSIVE_PRACTICE","basis":q["basis"],**v}
     if kind=="RECURRENT_WORK_ORIENTATION":

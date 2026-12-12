@@ -13,7 +13,7 @@ from .historical_symbolic_means import symbolic_basis_available
 from .preproject_agency import recruit_preproject_anticipations
 from .prospective_horizon import project_trial_horizons
 from .attention_field import situate_attention
-from .historical_self_organization import pre_cue_pressures
+from .historical_self_organization import pre_cue_pressures, project_qualified_self_model
 from .care_commitment_genesis import practiced_care_alternatives, annotate_care_contradictions
 from .cultural_mediation import cultural_object_alternatives
 from .distributed_power import conditional_assistance_options, current_addressed_food_offers
@@ -58,6 +58,7 @@ def materialize(actor,world):
     from .historical_formation import aggregate_practice_world_refs
     from .ordinary_life import projected_regulation_orientations
     from .historical_vocal_livelihood import qualified_vocal_livelihood_source_refs
+    from .preproject_agency import project_received_course_expectations
     world_refs=aggregate_practice_world_refs(world,actor)
     vocal_refs=qualified_vocal_livelihood_source_refs(world,actor)
     care_orientations=projected_regulation_orientations(world,actor)
@@ -73,7 +74,7 @@ def materialize(actor,world):
         relational_motifs=qualified_motifs(projected),
         possible_ends=projected_ordinary_course_ends(world,actor),
         evidence_paths=copy(actor.get('evidence_paths',[])),
-        expectations=copy(actor.get('expectations',[])),
+        expectations=project_received_course_expectations(world,actor),
         participation_history=copy(actor.get('participation_history',[])),
         functional_bindings=copy(actor.get('functional_bindings',[])),
         power_exercises=copy(actor.get('power_exercises',[])),
@@ -110,7 +111,7 @@ def materialize(actor,world):
             'vocal_coordination_practices',[])),
         historical_orientations=copy(actor.get('historical_orientations',[])),
         memories=copy(actor['memories']),traces=copy(actor['traces']),
-        other_models=copy(actor['other_models']),self_model=copy(actor['self_model']),
+        other_models=copy(actor['other_models']),self_model=project_qualified_self_model(actor),
         relations=world_rels,unknowns=list(actor['unknowns']),history_refs=list(actor.get('history_refs',[])))
 
 
@@ -1078,6 +1079,10 @@ def compose(constitution,access,limit=50):
                  'not_secret_world_explanation':True,
                  'grade':'SOURCEFREE_RESEARCH_PROVISIONAL'}
                 for ref in option['candidate_notice_refs']]
+    from .preproject_agency import annotate_received_course_alternatives
+    received_course_currents=annotate_received_course_alternatives(constitution,access,dynamics['candidate_actions'])
+    currents+=received_course_currents
+    candidate_history_refs.update(q['expectation_ref'] for q in received_course_currents)
     expectation_afterlife=annotate_practical_expectations(
         constitution,dynamics['candidate_actions'])
     affective_afterlife=annotate_activity_affects(

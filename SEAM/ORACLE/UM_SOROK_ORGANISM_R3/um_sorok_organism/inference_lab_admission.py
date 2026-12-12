@@ -20,6 +20,9 @@ SCHEMA="RAWLSING_LOCAL_ADMISSION_WITNESSES_V2"
 ISSUED_FIELDS={
     "issued_relation_revisions":"historically_possible_reconstitutive_relation_revisions",
     "issued_lived_affects":"historically_possible_lived_affects",
+    "issued_course_affect_revisions":"historically_possible_course_affect_revisions",
+    "issued_related_self":"historically_possible_related_self_reconstitutions",
+    "issued_received_courses":"historically_possible_received_course_anticipations",
     "issued_affective_motifs":"historically_possible_affective_motifs",
     "issued_aggregate_practice_sources":"historically_possible_aggregate_practice_formations",
     "issued_ordinary_course_end_bases":"historically_possible_ordinary_course_ends",
@@ -79,6 +82,12 @@ def _recorded_issued(w,packet):
         actual["issued_material_cultural_interactivity"]=[]
     if "issued_material_cultural_reconstitutions" not in actual and not expected["issued_material_cultural_reconstitutions"]:
         actual["issued_material_cultural_reconstitutions"]=[]
+    if "issued_course_affect_revisions" not in actual and not expected["issued_course_affect_revisions"]:
+        actual["issued_course_affect_revisions"]=[]
+    if "issued_related_self" not in actual and not expected["issued_related_self"]:
+        actual["issued_related_self"]=[]
+    if "issued_received_courses" not in actual and not expected["issued_received_courses"]:
+        actual["issued_received_courses"]=[]
     if actual!=expected:
         raise ValueError("LAB_ADMISSION_ISSUER_MISMATCH")
     return copy(expected)
@@ -104,7 +113,7 @@ class AdmissionCapture:
         self.max_bytes=max_bytes;self.bytes=0;self.failed=False
 
     def invoke(self,owner,actor,experience,event_ref,candidates,*,issued_trial=None,
-               issued_relation_revisions=(),issued_lived_affects=(),issued_affective_motifs=(),issued_aggregate_practice_sources=(),issued_ordinary_course_end_bases=(),issued_ordinary_course_takeups=(),issued_co_regulation=(),issued_plural_care=(),issued_reopened_care=(),issued_co_regulation_revision=(),issued_exercised_coregulation_sources=(),issued_vocal_livelihood_sources=(),issued_vocal_reproduction_sources=(),issued_material_cultural_interactivity=(),issued_material_cultural_reconstitutions=()):
+               issued_relation_revisions=(),issued_lived_affects=(),issued_course_affect_revisions=(),issued_related_self=(),issued_received_courses=(),issued_affective_motifs=(),issued_aggregate_practice_sources=(),issued_ordinary_course_end_bases=(),issued_ordinary_course_takeups=(),issued_co_regulation=(),issued_plural_care=(),issued_reopened_care=(),issued_co_regulation_revision=(),issued_exercised_coregulation_sources=(),issued_vocal_livelihood_sources=(),issued_vocal_reproduction_sources=(),issued_material_cultural_interactivity=(),issued_material_cultural_reconstitutions=()):
         if self.failed:raise ValueError("LAB_ADMISSION_CAPTURE_INCOMPLETE")
         if not self.capture.rows:raise ValueError("LAB_ADMISSION_WITHOUT_SEMANTIC_CALL")
         r=self.capture.rows[-1];p=r["packet"]
@@ -117,6 +126,9 @@ class AdmissionCapture:
             raise ValueError("LAB_ADMISSION_SOURCE_MISMATCH")
         actual={"issued_relation_revisions":issued_relation_revisions,
                 "issued_lived_affects":issued_lived_affects,
+                "issued_course_affect_revisions":issued_course_affect_revisions,
+                "issued_related_self":issued_related_self,
+                "issued_received_courses":issued_received_courses,
                 "issued_affective_motifs":issued_affective_motifs,
                 "issued_aggregate_practice_sources":issued_aggregate_practice_sources,
                 "issued_ordinary_course_end_bases":issued_ordinary_course_end_bases,

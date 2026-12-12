@@ -4,7 +4,7 @@ The existing actor's recorded experience, constitution and developmental owner r
 authoritative. This is neither a second psyche store nor a scalar personality type.
 No event, coactor consent, adult motive, cognition or material right is minted here.
 """
-from .types import copy, stable_id, GRADE
+from .types import copy, stable_id, digest, GRADE
 from .organism import ACTIONS, eligible
 from .livelihood_history import qualify_recurrent_work_orientation, possible_relief_reconstitution
 from .attention_field import possible_monitoring_changes
@@ -674,7 +674,177 @@ def acquire_operative_self(actor, experience, event_ref, proposal):
             'grade': GRADE}
 
 
-def revise_operative_self(actor, experience, event_ref, proposal):
+def _one_row(rows):
+    return rows[0] if len(rows)==1 else None
+
+
+def _constituted_record_digest(row):
+    # Later changes in efficacy are not changes in historical derivation.
+    return digest({k:v for k,v in row.items() if k!='revisions'})
+
+
+def _related_self_relief_basis(actor, self_ref, relief):
+    """Re-read actual actor-local ancestry, never a causal self-account.
+
+    Bounded to a separately exercised self-organization derived from a
+    recurrent work orientation, actual unfinished work and own funded relief.
+    No automatic transfer of efficacy from origin to descendant or the reverse.
+    """
+    from .historical_formation import _receiving_exercise
+    from .expectation_afterlife import _lived_receipt
+    aid=actor['id'];site=relief.get('location')
+    if (relief.get('actor')!=aid or not isinstance(site,str)
+            or relief.get('not_proof_of_independence_or_controller_intent') is not True):return None
+    origin=_one_row([r for r in actor.get('historical_orientations',[]) if r.get('id')==relief.get('orientation_ref') and r.get('actor')==aid])
+    sf=_one_row([r for r in actor.get('self_model',{}).get('operative',[]) if r.get('id')==self_ref and r.get('actor')==aid])
+    if not origin or not sf:return None
+    ground=origin.get('recurrent_livelihood_ground')
+    if (not ground or origin.get('operation')!='WORK' or origin.get('orientation_mode')!='APPROACH'
+            or origin.get('origin_event')!=relief.get('orientation_origin_event')
+            or origin.get('location')!=site or sf.get('location')!=site
+            or sf.get('source_orientation_ref')!=origin['id'] or sf.get('source_event')!=origin['origin_event']
+            or sf.get('operation')!='WORK' or sf.get('orientation_mode')!='APPROACH'
+            or sf['id']!=stable_id('operative_self',{'actor':aid,'source':origin['id'],'later_event':sf['origin_event'],'operation':'WORK'})):return None
+    source=_receiving_exercise(actor,origin['origin_event'],origin['origin_experience_ref'])
+    derived=_receiving_exercise(actor,sf['origin_event'],sf['origin_experience_ref'])
+    current=_receiving_exercise(actor,relief.get('relief_event_ref'),relief.get('relief_experience_ref'))
+    if (not source or not derived or not current or any(e.get('location')!=site for e in (source,derived,current))
+            or source.get('actor_felt_attempt')!='WORK' or derived.get('actor_felt_attempt')!='WORK'
+            or current.get('actor_felt_attempt')!='DRAW_WAGE_RELIEF'
+            or not source['clock']<derived['clock']<current['clock'] or origin.get('origin_clock')!=source['clock']):return None
+    prior_refs=ground.get('previous_personal_work_exercise_refs');prior_events=ground.get('previous_objective_attempt_refs')
+    sign=ground.get('present_received_public_sign_ref')
+    if (type(prior_refs) is not list or len(prior_refs)!=2 or len(set(prior_refs))!=2
+            or type(prior_events) is not list or len(prior_events)!=2 or len(set(prior_events))!=2
+            or sign not in source.get('received_sign_refs',[]) or ground.get('site')!=site
+            or ground.get('present_personal_experience_ref')!=source['experience_ref']
+            or ground.get('id')!=stable_id('actor_recurrent_work_life',{'actor':aid,'event':origin['origin_event'],'prior':prior_events,'current':sign})):return None
+    previous=[]
+    for ref,event in zip(prior_refs,prior_events):
+        row=_one_row([r for r in actor.get('power_exercises',[]) if r.get('id')==ref and r.get('actor')==aid and r.get('event_ref')==event])
+        if (not row or row.get('operation')!='WORK' or row.get('felt_attempt') is not True
+                or row.get('attempt_status_analyst_receipt')!='PERFORMED' or row.get('encounter_location')!=site
+                or row['id']!=stable_id('power_exercise',{'actor':aid,'world_event':event,'operation':'WORK'})):return None
+        ep=_receiving_exercise(actor,event,row.get('experience_ref'))
+        if not ep or ep.get('actor_felt_attempt')!='WORK' or ep.get('location')!=site or row.get('event_clock')!=ep['clock']:return None
+        previous.append({'ref':ref,'digest':digest(row),'episode_ref':ep['id'],'episode_digest':digest(ep),'clock':ep['clock']})
+    if not previous[0]['clock']<previous[1]['clock']<source['clock']:return None
+    failed=_one_row([x for x in actor.get('labor_dependency_encounters',[]) if x.get('id')==relief.get('unfinished_work_ref') and x.get('actor')==aid])
+    if (not failed or failed.get('location')!=site or failed.get('own_attempted_work')!='WORK'
+            or failed.get('world_event_ref')!=relief.get('unfinished_work_event_ref')
+            or type(failed.get('clock')) is not int or not source['clock']<failed['clock']<current['clock']
+            or failed.get('id')!=stable_id('lived_unfinished_wage_activity',{'actor':aid,'event':failed['world_event_ref'],'cue':failed['received_unfinished_sign_ref']})):return None
+    received=_lived_receipt(actor,failed['world_event_ref'],failed['experience_ref'])
+    rp=_lived_receipt(actor,current['event_ref'],current['experience_ref'])
+    if not received or not rp:return None
+    fp,fe=received;cp,ce=rp
+    fsign=failed['received_unfinished_sign_ref'];rsign=relief.get('received_relief_sign_ref')
+    part=_one_row([x for x in actor.get('participation_history',[]) if x.get('actor')==aid and x.get('event_ref')==failed['world_event_ref'] and x.get('experience_ref')==failed['experience_ref']])
+    if (not part or part.get('own_attempted_operation')!='WORK' or part.get('own_status') not in ('PARTIAL','BLOCKED')
+            or fe.get('actor_felt_attempt')!='WORK' or fe.get('unfinished_own_activity') is not True or fe['clock']!=failed['clock']
+            or fsign not in fp.get('received_cue_refs',[]) or fsign not in fe.get('received_sign_refs',[]) or fsign not in part.get('received_cue_refs',[])
+            or rsign not in cp.get('received_cue_refs',[]) or rsign not in ce.get('received_sign_refs',[])
+            or {'ref':rsign,'kind':'performed_draw_wage_relief','tags':['draw_wage_relief','real_wage_relief_transferred'],'source_actor':aid} not in cp.get('lived_affect_signs_analytic_only',[])):return None
+    return {'actor':aid,'origin_orientation_ref':origin['id'],'origin_constitution_digest':_constituted_record_digest(origin),
+            'prior_work_receipts':previous,'origin_episode_ref':source['id'],'origin_episode_digest':digest(source),
+            'derived_self_ref':sf['id'],'derived_constitution_digest':_constituted_record_digest(sf),'derived_episode_ref':derived['id'],'derived_episode_digest':digest(derived),
+            'current_typed_relief_basis':copy(relief),'unfinished_digest':digest(failed),'unfinished_path_digest':digest(fp),'unfinished_episode_digest':digest(fe),
+            'unfinished_participation_digest':digest(part),'relief_path_digest':digest(cp),'relief_episode_digest':digest(ce),
+            'not_automatic_propagation_or_causal_self_knowledge':True}
+
+
+def _valid_related_relief_revision(actor,row,rev):
+    b=rev.get('related_self_relief_basis')
+    if not isinstance(b,dict):return False
+    relief=b.get('current_typed_relief_basis')
+    return (isinstance(relief,dict) and rev.get('mode')=='INHIBIT'
+            and rev.get('event')==relief.get('relief_event_ref')
+            and rev.get('experience_ref')==relief.get('relief_experience_ref')
+            and rev.get('source',{}).get('ref')==relief.get('received_relief_sign_ref')
+            and _related_self_relief_basis(actor,row['id'],relief)==b)
+
+
+def _related_self_reentry_basis(actor,row,prior,event_ref,experience_ref):
+    """One bounded second historical operation on a prior typed inhibition.
+
+    A separately elected performed work episode may occasion optional renewed
+    efficacy. It does not prove current freedom, recognition, or a necessity
+    to return to an earlier value. Prior history and independent carriers stay.
+    """
+    from .historical_formation import _receiving_exercise
+    from .expectation_afterlife import _lived_receipt
+    if not _valid_related_relief_revision(actor,row,prior):return None
+    relief=prior['related_self_relief_basis']['current_typed_relief_basis']
+    earlier=_receiving_exercise(actor,prior['event'],prior['experience_ref'])
+    current=_receiving_exercise(actor,event_ref,experience_ref)
+    receipt=_lived_receipt(actor,event_ref,experience_ref)
+    if (not earlier or not current or not receipt or current['clock']<=earlier['clock']
+            or current.get('actor_felt_attempt')!='WORK'
+            or current.get('location')!=relief.get('location')):return None
+    path,ep=receipt
+    sign=_one_row([q for q in ep.get('personally_perceived_sign_sources',[])
+                   if q.get('kind')=='performed_work' and q.get('source_actor')==actor['id']
+                   and q.get('cue_ref') in ep.get('received_sign_refs',[])
+                   and q.get('cue_ref') in path.get('received_cue_refs',[])])
+    if not sign:return None
+    return {'actor':actor['id'],'self_ref':row['id'],'location':current['location'],
+            'prior_revision_event':prior['event'],'prior_revision_digest':digest(prior),
+            'current_work_event':event_ref,'current_work_experience':experience_ref,
+            'current_work_clock':ep['clock'],'current_work_episode_ref':ep['id'],
+            'current_work_episode_digest':digest(ep),'current_work_path_digest':digest(path),
+            'current_work_sign_ref':sign['cue_ref'],
+            'not_automatic_reactivation_or_granted_work_permission':True}
+
+
+def possible_related_self_reconstitutions(actor,experience,event_ref,relief_offers=None):
+    # The existing typed relief owner determines the fresh occasion. No new
+    # institutional eligibility or sign is inferred by the relation owner.
+    out=[]
+    for q in (possible_relief_reconstitution(actor,experience,event_ref) if relief_offers is None else relief_offers):
+        for sf in actor.get('self_model',{}).get('operative',[])[-128:]:
+            if sf.get('revisions') or sf.get('source_orientation_ref')!=q['orientation_ref']:continue
+            basis=_related_self_relief_basis(actor,sf['id'],q['relief_reconstitution_basis'])
+            if basis:out.append({'kind':'REVISE_OPERATIVE_SELF_ORGANIZATION','self_organization_ref':sf['id'],'revision_mode':'INHIBIT','perceived_cue_ref':q['perceived_cue_ref'],'related_self_relief_basis':basis})
+            if len(out)>=8:return out
+    if (experience.get('actor')==actor['id'] and experience.get('own_action')=='WORK'
+            and experience.get('status')=='PERFORMED' and experience.get('participated') is True
+            and (experience.get('own_practical_selection') or {}).get('status')=='ACTOR_POLICY_PRACTICAL_ATTEMPT'):
+        for sf in actor.get('self_model',{}).get('operative',[])[-128:]:
+            revs=sf.get('revisions',[])
+            if len(revs)!=1:continue
+            b=_related_self_reentry_basis(actor,sf,revs[0],event_ref,experience['ref'])
+            if b and any(c.get('id')==b['current_work_sign_ref'] for c in experience.get('perceived_cues',[])):
+                out.append({'kind':'REVISE_OPERATIVE_SELF_ORGANIZATION','self_organization_ref':sf['id'],
+                            'revision_mode':'REINSTATE','perceived_cue_ref':b['current_work_sign_ref'],
+                            'related_self_reentry_basis':b})
+            if len(out)>=8:return out
+    return out
+
+
+def project_qualified_self_model(actor):
+    """Keep the raw historical self and independently grounded revisions.
+
+    A typed relation revision loses current efficacy if its source is absent.
+    An unrelated or independently grounded generic revision is not thereby
+    removed, and the historical self-account itself is never erased here.
+    """
+    out=copy(actor.get('self_model',{}))
+    for row in out.get('operative',[]):
+        valid=[]
+        for rev in row.get('revisions',[]):
+            if 'related_self_reentry_basis' in rev:
+                b=rev['related_self_reentry_basis']
+                if (not isinstance(b,dict) or 'related_self_relief_basis' in rev or len(valid)!=1
+                        or rev.get('mode')!='REINSTATE'
+                        or rev.get('source',{}).get('ref')!=b.get('current_work_sign_ref')
+                        or _related_self_reentry_basis(actor,row,valid[0],rev.get('event'),rev.get('experience_ref'))!=b):continue
+            elif 'related_self_relief_basis' in rev and not _valid_related_relief_revision(actor,row,rev):continue
+            valid.append(rev)
+        row['revisions']=valid
+    return out
+
+
+def revise_operative_self(actor, experience, event_ref, proposal, issued_related_self=()):
     _actor_event(actor, experience, event_ref)
     source = _received(experience, proposal)
     ident = proposal.get('self_organization_ref')
@@ -688,9 +858,24 @@ def revise_operative_self(actor, experience, event_ref, proposal):
     mode = proposal.get('revision_mode')
     if mode not in REVISIONS:
         raise ValueError('SELF_ORGANIZATION_INVALID_REVISION')
-    row['revisions'].append({'event': event_ref, 'experience_ref': experience['ref'],
-                             'mode': mode, 'source': source,
-                             'previous_claim_not_erased': True, 'grade': GRADE})
+    revision={'event': event_ref, 'experience_ref': experience['ref'],
+              'mode': mode, 'source': source,'previous_claim_not_erased': True, 'grade': GRADE}
+    if 'related_self_relief_basis' in proposal:
+        b=proposal['related_self_relief_basis'];relief=b.get('current_typed_relief_basis',{}) if isinstance(b,dict) else {}
+        if (proposal not in issued_related_self or set(proposal)!={'kind','self_organization_ref','revision_mode','perceived_cue_ref','related_self_relief_basis'}
+                or mode!='INHIBIT' or row.get('revisions') or relief.get('relief_event_ref')!=event_ref
+                or relief.get('relief_experience_ref')!=experience['ref'] or proposal['perceived_cue_ref']!=relief.get('received_relief_sign_ref')
+                or not b or _related_self_relief_basis(actor,ident,relief)!=b):raise ValueError('RELATED_SELF_RELIEF_REVISION_UNQUALIFIED')
+        revision['related_self_relief_basis']=copy(b)
+    if 'related_self_reentry_basis' in proposal:
+        b=proposal['related_self_reentry_basis'];prior=row.get('revisions',[])
+        if (proposal not in issued_related_self or set(proposal)!={'kind','self_organization_ref','revision_mode','perceived_cue_ref','related_self_reentry_basis'}
+                or mode!='REINSTATE' or len(prior)!=1 or not isinstance(b,dict)
+                or proposal['perceived_cue_ref']!=b.get('current_work_sign_ref')
+                or _related_self_reentry_basis(actor,row,prior[0],event_ref,experience['ref'])!=b):
+            raise ValueError('RELATED_SELF_REENTRY_UNQUALIFIED')
+        revision['related_self_reentry_basis']=copy(b)
+    row['revisions'].append(revision)
     return {'kind': 'REVISE_OPERATIVE_SELF_ORGANIZATION', 'ref': ident,
             'revision': mode, 'grade': GRADE}
 

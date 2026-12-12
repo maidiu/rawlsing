@@ -7,6 +7,7 @@ and bounded public expression. NOT the protected SOROK owner implementation.
 """
 from dataclasses import asdict
 from pathlib import Path
+from .preproject_agency import possible_received_course_anticipations
 from .types import newborn, blank_world, Attempt, copy, GRADE, digest, stable_id
 from .storage import ResearchLedger
 from .constitution import materialize, actor_access, compose
@@ -50,7 +51,8 @@ from .lived_genesis import proposals_from_bodily_history
 from .historical_self_organization import (possible_lived_directional_orientation,
                                            possible_dependency_ambivalence,
                                            possible_counterhistory_release,
-                                           possible_retrospective_orientation_revisions)
+                                           possible_retrospective_orientation_revisions,
+                                           possible_related_self_reconstitutions)
 from .distributed_power import record_actor_participation
 from .practical_powers import retain_exercised_power, possible_repair_technique
 from .historical_symbolic_means import symbolic_formation_sources
@@ -61,7 +63,7 @@ from .historical_new_direction import possible_independent_directions
 from .unintended_goods import (possible_unintended_goods, qualify_incidental_object_takeup,
                                possible_cross_object_significance)
 from .expectation_afterlife import (source_qualified_appraisal_candidates,
-                                    possible_activity_affects, own_vocal_reception,
+                                    possible_activity_affects, possible_course_affect_revisions, own_vocal_reception,
                                     possible_expressive_practices, possible_self_expression_affects)
 from .routine_sources import (register_sourcefree_period_envelope, routine_exercise_receipt,
     possible_recurrent_routines, register_admitted_routine,
@@ -994,9 +996,22 @@ class ConstitutiveRuntime:
                     and selected_alternative.get('grounds_status')=='ACTOR_LOCAL_PREPROJECT_ORDINARY_OCCASION'
                     and selected_alternative.get('occasion_terms',{}).get('activity')==action
                     and requesting_actor is None and (trial_choice is None or bound_material_play_trial))
+                # Acquired continuation is an optional second description of
+                # a freshly issued physical alternative, never a material grant.
+                received_course=(selected_alternative or {}).get('received_course_continuation')
+                historical_course=False
+                if action=='TURN_OBJECT' and received_course and requesting_actor is None and trial_choice is None:
+                    from .preproject_agency import _course_option_id
+                    request=selected_alternative.get('world_request')
+                    direct=[q for q in alternatives if q.get('grounds_status')=='ACTOR_ACCESSIBLE_ORDINARY_OBJECT_COURSE'
+                            and q.get('project_id') is None and q.get('world_request')==request]
+                    historical_course=(len(direct)==1 and selected_alternative.get('grounds_status')=='ACQUIRED_RECEIVED_COURSE_CONTINUATION'
+                        and option_id==_course_option_id(received_course)
+                        and (received_course.get('actor'),received_course.get('as_of_clock'),received_course.get('location'),received_course.get('operation'))==(actor_id,world['clock'],e.location,action)
+                        and request=={'operation':action,'addressed_party_ref':None,'material_object_ref':received_course.get('object_ref')})
                 if ((option_id is None and not bound_material_play_trial) or selected_alternative is None or selected_refs
                         or not (selected_alternative.get('grounds_status')=='ACTOR_ACCESSIBLE_ORDINARY_OBJECT_COURSE'
-                                or physical_occasion)):
+                                or physical_occasion or historical_course)):
                     raise ValueError('ORDINARY_OBJECT_EXACT_ACTOR_OPTION_REQUIRED')
             if action=='MAKE_OBJECT' and any(p.get('material_product_form_ref') is not None
                     for p in actor.get('projects',[]) if p['id'] in selected_refs):
@@ -1248,6 +1263,10 @@ class ConstitutiveRuntime:
                            selected_alternative.get('origin_orientation_ref')
                            if selected_alternative else None),
                        'material_object_not_automatically_owned_by_actor':True}
+            if selected_alternative and selected_alternative.get('received_course_continuation'):
+                if proposed.get('practical_option_id')!=selected_alternative['option_id'] or selected_refs or trial_choice or requesting_actor:
+                    raise ValueError('RECEIVED_COURSE_REQUIRES_EXACT_ELECTED_OPTION')
+                practical['selected_received_course_analytic_only']=copy(selected_alternative['received_course_continuation'])
             explicit_material='material_exercise_investment_ref' in proposed
             material_context=(selected_alternative is not None
                     and proposed.get('practical_option_id')==selected_alternative['option_id']
@@ -2006,6 +2025,8 @@ class ConstitutiveRuntime:
                 **({'witnessed_autonomy_basis_analytic_only':autonomy} if autonomy else {}),
                 **({'singing_course_context':copy(singing_context)}
                    if (singing_context:=received_singing_context(actors[aid],experience,own_selection.get('project_id'))) else {}),
+                **({'selected_received_course_analytic_only':copy(experience['own_practical_selection']['selected_received_course_analytic_only'])}
+                   if (experience.get('own_practical_selection') or {}).get('selected_received_course_analytic_only') else {}),
                 'event':objective_ref,'experience_ref':experience['ref'],
                 'own_action':own,'purpose_status':own_selection['status'],
                 'selected_project_ref':own_selection.get('project_id'),
@@ -2077,8 +2098,9 @@ class ConstitutiveRuntime:
                 'not_a_counterfactual_comparison':True,
                 'unencountered_alternatives':'UNKNOWN_NOT_OBSERVED',
                 'grade':GRADE})
-            from .modality_history import conserve_received_modalities
+            from .modality_history import conserve_received_modalities, conserve_oriented_material_sound
             conserve_received_modalities(actors[aid],experience,objective_ref,actors[aid]['evidence_paths'][-1])
+            conserve_oriented_material_sound(actors[aid],experience,objective_ref,actors[aid]['evidence_paths'][-1],world)
             # Actor-owned practical afterlife is separate from world objective
             # outcome. It can later be recruited, but is not motive fulfillment.
             register_lived_activity_attempt(actors[aid],experience,activity_effects.get(aid,[]))
@@ -2422,6 +2444,8 @@ class ConstitutiveRuntime:
                 'historically_possible_interactivity_relations':copy(interactivity_relations),
                 'historically_possible_activity_affects':copy(
                     possible_activity_affects(actors[aid],experience,objective_ref)),
+                **({'historically_possible_course_affect_revisions':copy(course_affect_revisions)}
+                   if (course_affect_revisions:=possible_course_affect_revisions(actors[aid],experience,objective_ref)) else {}),
                 **({'historically_possible_self_expression_affects':copy(self_affects)}
                    if (self_affects:=possible_self_expression_affects(
                        actors[aid],experience,objective_ref)) else {}),
@@ -2459,6 +2483,10 @@ class ConstitutiveRuntime:
                 **({'historically_possible_relief_reconstitution':copy(relief_changes)}
                    if (relief_changes:=possible_relief_reconstitution(
                        actors[aid],experience,objective_ref)) else {}),
+                **({'historically_possible_received_course_anticipations':copy(received_courses)}
+                   if (received_courses:=possible_received_course_anticipations(world,actors[aid],experience,objective_ref)) else {}),
+                **({'historically_possible_related_self_reconstitutions':copy(related_self)}
+                   if (related_self:=possible_related_self_reconstitutions(actors[aid],experience,objective_ref,relief_changes)) else {}),
                 'historically_possible_lived_directional_orientation':copy(
                     lived_directional_orientation),
                 'historically_possible_counterhistory_release':copy(
@@ -2505,7 +2533,7 @@ class ConstitutiveRuntime:
                     })
             developmental[aid]=admit(actors[aid],experience,objective_ref,
                                     developmental_candidates,
-                                    issued_trial=issued_trial,issued_relation_revisions=relation_revisions,issued_lived_affects=lived_affects,issued_affective_motifs=affective_motifs,issued_aggregate_practice_sources=aggregate_sources,issued_ordinary_course_end_bases=course_end_bases,issued_ordinary_course_takeups=course_takeups,issued_co_regulation=care_genesis,issued_plural_care=plural_care_genesis,issued_reopened_care=renewed_relational_possibility,issued_co_regulation_revision=care_revision,issued_exercised_coregulation_sources=coregulation_sources,issued_vocal_livelihood_sources=vocal_livelihood,issued_vocal_reproduction_sources=vocal_reproduction,issued_material_cultural_interactivity=material_cultural_interactivity,issued_material_cultural_reconstitutions=material_reconstitutions)
+                                    issued_trial=issued_trial,issued_relation_revisions=relation_revisions,issued_lived_affects=lived_affects,issued_course_affect_revisions=course_affect_revisions,issued_related_self=related_self,issued_received_courses=received_courses,issued_affective_motifs=affective_motifs,issued_aggregate_practice_sources=aggregate_sources,issued_ordinary_course_end_bases=course_end_bases,issued_ordinary_course_takeups=course_takeups,issued_co_regulation=care_genesis,issued_plural_care=plural_care_genesis,issued_reopened_care=renewed_relational_possibility,issued_co_regulation_revision=care_revision,issued_exercised_coregulation_sources=coregulation_sources,issued_vocal_livelihood_sources=vocal_livelihood,issued_vocal_reproduction_sources=vocal_reproduction,issued_material_cultural_interactivity=material_cultural_interactivity,issued_material_cultural_reconstitutions=material_reconstitutions)
             for report in developmental[aid]:
                 if report.get('kind')=='ACQUIRE_RECURRENT_ROUTINE':
                     report['source_ref']=register_admitted_routine(world,actors[aid],report,objective_ref)
