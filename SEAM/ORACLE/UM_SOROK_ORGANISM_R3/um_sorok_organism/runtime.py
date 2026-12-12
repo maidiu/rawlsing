@@ -2142,6 +2142,10 @@ class ConstitutiveRuntime:
             coactivation=freeze_situated_coactivation(actors[aid],pre_event_psychodynamics[aid],experience,objective_ref)
             from .expectation_afterlife import received_singing_context
             historical_pressure_context=freeze_historical_pressure_context(actors[aid],pre_event_psychodynamics[aid],experience,objective_ref)
+            from .historical_private_self import freeze_self_affect_exercise,possible_self_affect_mediations
+            self_affect_exercises=freeze_self_affect_exercise(actors[aid],pre_event_psychodynamics[aid],experience,objective_ref)
+            from .historical_private_self import freeze_addressed_self_expression
+            addressed_self_expression=freeze_addressed_self_expression(actors[aid],experience,objective_ref,speech_product_receipt)
             # The world deliberately hides an explicitly chosen food pool from
             # public history. Retain only the actor's own exact settled source,
             # not pool balances or another person's access.
@@ -2159,6 +2163,8 @@ class ConstitutiveRuntime:
             actors[aid].setdefault('evidence_paths',[]).append({
                 **({'selected_self_meal_analytic_only':own_meal} if own_meal else {}),
                 **({'historical_pressure_context_analytic_only':historical_pressure_context} if historical_pressure_context else {}),
+                **({'self_affect_exercises_analytic_only':self_affect_exercises} if self_affect_exercises else {}),
+                **({'addressed_self_expression_analytic_only':addressed_self_expression} if addressed_self_expression else {}),
                 **({'received_event_source_analytic_only':reception} if reception else {}),
                 **({'situated_coactivation_analytic_only':coactivation} if coactivation else {}),
                 **({'nondeclarative_representation_analytic_only':[q['rehearsal_id'] for q in actor_attempt.practical_selection['private_rehearsal']['nondeclarative_options']]}
@@ -2370,7 +2376,9 @@ class ConstitutiveRuntime:
                 actors[aid],experience,objective_ref)
             material_meaning_proposals=possible_object_investments(
                 actors[aid],experience)
-            from .material_investments import possible_material_play_end_bases
+            from .material_investments import possible_material_play_end_bases, material_affect_play_bases
+            affect_play=[b for q in material_meaning_proposals for b in material_affect_play_bases(
+                actors[aid],q['material_object_ref'],objective_ref,experience.get('ref'))]
             material_play_end_bases=possible_material_play_end_bases(actors[aid],experience,objective_ref)
             possible_incidental_goods=possible_unintended_goods(
                 actors[aid],experience,
@@ -2561,6 +2569,8 @@ class ConstitutiveRuntime:
                     actors[aid].get('historical_orientations',[])),
                 'actor_self_model_analyst_only':copy(
                     actors[aid].get('self_model',{})),
+                **({'historically_possible_self_affect_mediations':copy(self_affect_mediations)}
+                   if (self_affect_mediations:=possible_self_affect_mediations(actors[aid],experience,objective_ref)) else {}),
                 **({'historically_possible_cross_context_self_organizations':copy(cross_context_self)}
                    if (cross_context_self:=possible_cross_context_self_organizations(actors[aid],experience,objective_ref)) else {}),
                 # Untried possible ends are actor-history hypotheses, not
@@ -2639,6 +2649,7 @@ class ConstitutiveRuntime:
                    if (product_reencounters:=possible_own_product_reencounters(actors[aid],experience,objective_ref)) else {}),
                 'historically_possible_material_meanings':copy(
                     material_meaning_proposals),
+                **({'historically_possible_affect_play_meanings':copy(affect_play)} if affect_play else {}),
                 **({'historically_possible_material_play_ends':copy(material_play_end_bases)}
                    if material_play_end_bases else {}),
                 'historically_possible_incidental_goods':copy(

@@ -74,6 +74,12 @@ def acquire_orientation(actor, experience, event_ref, proposal):
     mode = proposal.get('orientation_mode')
     if mode not in MODES:
         raise ValueError('HISTORICAL_INVALID_POLARITY')
+    self_affect_ground=None
+    if 'self_affect_mediation_basis' in proposal:
+        from .historical_private_self import possible_self_affect_mediations
+        if proposal not in possible_self_affect_mediations(actor,experience,event_ref):
+            raise ValueError('SELF_AFFECT_MEDIATION_UNQUALIFIED')
+        self_affect_ground=copy(proposal['self_affect_mediation_basis'])
     monitoring_ground = None
     if 'monitoring_basis' in proposal:
         if proposal not in possible_monitoring_changes(actor,experience,event_ref):
@@ -129,6 +135,9 @@ def acquire_orientation(actor, experience, event_ref, proposal):
     if monitoring_ground is not None:
         record['acquisition']='LIVED_DIRECTED_MONITORING_PRACTICE'
         record['monitoring_basis']=monitoring_ground
+    if self_affect_ground is not None:
+        record['acquisition']='LIVED_SELF_AFFECT_MEDIATION'
+        record['self_affect_mediation_basis']=self_affect_ground
     prior.append(record)
     return {'kind': 'ACQUIRE_HISTORICAL_ORIENTATION', 'ref': ident,
             'status': 'PROVISIONAL_ACTOR_OWNED_NOT_MOTIVE', 'grade': GRADE}
@@ -1265,7 +1274,10 @@ def possible_related_self_reconstitutions(actor,experience,event_ref,relief_offe
                             'revision_mode':'REINSTATE','perceived_cue_ref':b['current_work_sign_ref'],
                             'related_self_reentry_basis':b})
             if len(out)>=8:return out
-    return (out+_possible_cross_context_self_revisions(actor,experience,event_ref))[:8]
+    from .historical_private_self import possible_private_self_reconstitutions,possible_addressed_private_self_reconstitutions
+    return (out+_possible_cross_context_self_revisions(actor,experience,event_ref)
+            +possible_private_self_reconstitutions(actor,experience,event_ref)
+            +possible_addressed_private_self_reconstitutions(actor,experience,event_ref))[:8]
 
 
 def project_qualified_self_model(actor):
@@ -1280,7 +1292,10 @@ def project_qualified_self_model(actor):
         out['operative']=[row for row in out['operative'] if 'cross_context_self_basis' not in row
                           or _cross_context_self_standing(actor,row)]
     for row in out.get('operative',[]):
-        row['revisions']=copy(_qualified_self_revisions(actor,row))
+        from .historical_private_self import private_self_revision_standing,addressed_private_self_revision_standing
+        row['revisions']=copy([rev for rev in _qualified_self_revisions(actor,row)
+            if ('private_self_revision_basis' not in rev or private_self_revision_standing(actor,row,rev))
+            and ('addressed_private_self_revision_basis' not in rev or addressed_private_self_revision_standing(actor,row,rev))])
     return out
 
 
@@ -1306,6 +1321,23 @@ def revise_operative_self(actor, experience, event_ref, proposal, issued_related
                 or proposal not in _possible_cross_context_self_revisions(actor,experience,event_ref)):
             raise ValueError('CROSS_CONTEXT_SELF_REVISION_UNQUALIFIED')
         revision['cross_context_self_revision_basis']=copy(proposal['cross_context_self_revision_basis'])
+    from .historical_private_self import selected_private_self_object
+    if selected_private_self_object(experience,ident) and 'private_self_revision_basis' not in proposal:
+        raise ValueError('PRIVATE_SELF_REVISION_REQUIRES_QUALIFIED_COMPARISON')
+    if 'private_self_revision_basis' in proposal:
+        from .historical_private_self import possible_private_self_reconstitutions
+        if (proposal not in issued_related_self
+                or set(proposal)!={'kind','self_organization_ref','revision_mode','private_self_revision_basis'}
+                or proposal not in possible_private_self_reconstitutions(actor,experience,event_ref)):
+            raise ValueError('PRIVATE_SELF_REVISION_UNQUALIFIED')
+        revision['private_self_revision_basis']=copy(proposal['private_self_revision_basis'])
+    if 'addressed_private_self_revision_basis' in proposal:
+        from .historical_private_self import possible_addressed_private_self_reconstitutions
+        if (proposal not in issued_related_self or set(proposal)!={'kind','self_organization_ref','revision_mode',
+                'perceived_cue_ref','addressed_private_self_revision_basis'}
+                or proposal not in possible_addressed_private_self_reconstitutions(actor,experience,event_ref)):
+            raise ValueError('ADDRESSED_PRIVATE_SELF_REVISION_UNQUALIFIED')
+        revision['addressed_private_self_revision_basis']=copy(proposal['addressed_private_self_revision_basis'])
     if 'related_self_relief_basis' in proposal:
         b=proposal['related_self_relief_basis'];relief=b.get('current_typed_relief_basis',{}) if isinstance(b,dict) else {}
         prior=row.get('revisions',[])
@@ -1388,6 +1420,9 @@ def pre_cue_pressures(constitution, access):
         if row.get('acquisition')=='LIVED_DIRECTED_MONITORING_PRACTICE':
             # Attention owner alone consumes this particular orientation.
             # It is not a general motive to ORIENT.
+            continue
+        if row.get('acquisition')=='LIVED_SELF_AFFECT_MEDIATION':
+            # Only the separately active and qualified affect can solicit it.
             continue
         if row.get('acquisition')=='LIVED_CONTRADICTORY_PROJECT_COURSE':
             # Specific practical alternatives, not every occurrence of the

@@ -403,6 +403,12 @@ _ORDINARY_OBJECT_AFFORDANCES={
         "no ownership, consent or conscious causal explanation.",
         'candidate {kind:"INVEST_MATERIAL_OBJECT",material_object_ref:<exact offered material_object_ref>,'
         'orientation:"SUSTAIN"|"WITHHOLD"|"UNRESOLVED",material_variation_basis?:<ordered exact personally received encounter refs>}.'),
+    "historically_possible_affect_play_meanings":(
+        "AFFECT_PLAY_MEANING",
+        'augment {orientation:"SUSTAIN"|"WITHHOLD"|"UNRESOLVED",affect_play_meaning:<particular new sense, max 512 characters>}. '
+        "An actually performed own play course co-recruited a qualified prior material valuation. Construct a new independent concern or abstain; no necessary polarity, revision, world permission or conscious cause.",
+        'candidate {kind:"INVEST_MATERIAL_OBJECT",material_object_ref:<exact receiving object>,'
+        'orientation:"SUSTAIN"|"WITHHOLD"|"UNRESOLVED",material_affect_play_basis:<exact offered basis>,affect_play_meaning:<particular new sense>}.' ),
     "historically_possible_incidental_goods":(
         "INCIDENTAL_OBJECT_END",
         'augment {possible_object:<particular new possible object of activity>,'
@@ -563,7 +569,7 @@ def lived_relational_instructions(task,packet,*,indexed=False):
             "An issued EXERCISED_PREPROJECT_RECOVERY basis may also occasion a new valuation through actual own restorative movement; preserve its entire recovery and relational history. Neither rest nor renewed care requires a new affect or certifies another person's motive. "
             "An exact issued OWN_SELECTED_HOUSEHOLD_COURSE basis joins this person's prior personally received purchase activity and later separately selected and performed delivery. The relation itself may become an ordinary, ambivalent, burdensome or welcome personal significance; no affect, duty, love, family motive, private finance, particular food-unit identity, or other person's knowledge follows from material success. Abstention is lawful. "
             "An issued EXERCISED_LIVED_AFFECT_MOTIF basis concerns an earlier acquired relation actually operative during a separately selected, performed and personally received later REST. Its exact historical effect is not today's revision, a proved reason, or a grant of means. The new affect may be different or contradictory; neither changing the earlier motif nor forming another affect is required. "
-            "Material investment valuation requires actual actor-limited private language and a distinct remembered source, and remains particular to the material object. Not a recollection of original conscious motive, new skill or an obligation to revise its object.")
+            "Material investment valuation requires actual actor-limited private language and distinct remembered sources. An issued pair may concern the same object or an exact qualified cross-object parent and descendant; the latter affect remains particular to the receiving object. Not equivalent objects, transferred value, recollection of original conscious motive, new skill or an obligation to revise either investment. PRIVATE_SELF_COMPARISON likewise allows a separate valuation of the exact acquired self at its originating setting. Neither the valuation nor revising the self requires the other. No known causal self-explanation, grant of means or obligatory change.")
     if future or packet.get(b):
         rows=packet.get(b,[])
         if future or any(q.get("kind")=="ACQUIRE_RELATIONAL_MOTIF" for q in rows if type(q) is dict):
@@ -612,14 +618,14 @@ def private_comparison_instructions(task,packet):
             "private_rehearsal_id, private_rehearsal_companion_id and either private_rehearsal_content (legacy construction) "
             "or private_rehearsal_realization ACTOR_LIMITED_SELF_LANGUAGE with no content (actual later private expression). ")
     policy=('Optional actor policy.private_comparison={primary:<selector>,companion:<selector>,meaning:<new private meaning>}; '
-            'each selector {object_kind:ORDINARY_MEMORY|ACTIVITY_AFFECT|RELATION|LIVED_AFFECT|AFFECTIVE_MOTIF|MATERIAL_INVESTMENT,'
+            'each selector {object_kind:ORDINARY_MEMORY|ACTIVITY_AFFECT|RELATION|LIVED_AFFECT|AFFECTIVE_MOTIF|MATERIAL_INVESTMENT|OPERATIVE_SELF,'
             'memory_ref?,memory_event_ref?,object_match?}. Object_match for ACTIVITY_AFFECT is exact affect ref; '
-            'RELATION uses source_form_ref/relation_ref/target_form_ref; LIVED_AFFECT uses form_ref; AFFECTIVE_MOTIF uses motif_ref; MATERIAL_INVESTMENT uses investment_ref/material_object_ref. '
+            'RELATION uses source_form_ref/relation_ref/target_form_ref; LIVED_AFFECT uses form_ref; AFFECTIVE_MOTIF uses motif_ref; MATERIAL_INVESTMENT uses investment_ref/material_object_ref; OPERATIVE_SELF uses self_ref. '
             'Use only actual source identities or bounded kind selectors; each must match exactly one fresh offered row. '
             'Do not combine with private_rehearsal. No pair or ambiguous match falls through to ordinary conditional selection. ')
     return ("\nACTUAL PRIVATE COMPARISON — "+(policy if future else native)+
             "Two distinct personally accessible historical occurrences, never two variants of one memory or another actor's recollection. "
-            "A material_investment_object is a qualified historical concern, not direct conscious knowledge; its remembered content is distinct from the analytic investment. New comparison meaning is fallible, not an assertion of past awareness or objective truth. "
+            "A material_investment_object or operative_self_object is a qualified historical concern, not direct conscious knowledge; the remembered content is distinct from the analytic object. Actual private self revision needs ACTOR_LIMITED_SELF_LANGUAGE, not preauthored legacy meaning. New comparison meaning is fallible, not an assertion of past awareness or objective truth. "
             "No public utterance, motive transparency, compulsory revision, borrowed practical means or extra call.")
 
 def private_reconstitution_instructions(task,packet,*,indexed=False):
@@ -2205,6 +2211,7 @@ _EXACT_DEVELOPMENT_OFFERS=(
     "historically_possible_care_practice_revisions",
     "historically_possible_relief_reconstitution",
     "historically_possible_related_self_reconstitutions",
+    "historically_possible_self_affect_mediations",
     "historically_possible_received_course_anticipations",
     "historically_possible_provisioning_reorganizations",
     "historically_possible_commons_provisioning_reorganizations",

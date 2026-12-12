@@ -192,11 +192,11 @@ ATTENTION_POLICY_POOLS = {
 _COMPARISON_OBJECT_FIELDS={
     "ORDINARY_MEMORY":None,"ACTIVITY_AFFECT":"affect_ref",
     "RELATION":"relation_object","LIVED_AFFECT":"lived_affect_object","AFFECTIVE_MOTIF":"affective_motif_object",
-    "MATERIAL_INVESTMENT":"material_investment_object",
+    "MATERIAL_INVESTMENT":"material_investment_object","OPERATIVE_SELF":"operative_self_object",
 }
 _COMPARISON_OBJECT_KEYS={"RELATION":("source_form_ref","relation_ref","target_form_ref"),
                          "LIVED_AFFECT":("form_ref",),"AFFECTIVE_MOTIF":("motif_ref",),
-                         "MATERIAL_INVESTMENT":("investment_ref","material_object_ref")}
+                         "MATERIAL_INVESTMENT":("investment_ref","material_object_ref"),"OPERATIVE_SELF":("self_ref",)}
 
 def private_comparison_selector_check(s):
     require(exact_keys(s,("object_kind",),("memory_ref","memory_event_ref","object_match"))
@@ -1465,6 +1465,7 @@ TYPED_FORMATION_OFFERS = {
     "REGULATORY_METHOD": ("historically_possible_regulatory_methods",),
     "RECIPROCAL_MATERIAL_MEANING": ("historically_possible_reciprocal_material_meanings",),
     "ORDINARY_OBJECT_INVESTMENT": ("historically_possible_material_meanings",),
+    "AFFECT_PLAY_MEANING": ("historically_possible_affect_play_meanings",),
     "INCIDENTAL_OBJECT_END": ("historically_possible_incidental_goods",),
     "RECURRENT_ROUTINE": ("historically_possible_recurrent_routines",),
     "RECURRENT_ROUTINE_REVISION": ("historically_possible_routine_revisions",),
@@ -2057,20 +2058,89 @@ def lived_relational_candidate(kind,q,v,packet):
             if not any(type(c) is dict and c.get("id")==b.get("current_cue_ref")
                        and c.get("kind") not in ("coactor_present","material_object_present","public_notice_visible","visitor_vocal_partner")
                        for c in e.get("perceived_cues",[])):return None
+        elif b.get("source_kind")=="ADDRESSED_SELF_ENCOUNTER":
+            src=b.get("addressed_self_encounter");scope=b.get("addressed_self_affect_scope")
+            path=packet.get("evidence_path",{})
+            if type(src) is not dict or type(scope) is not dict:return None
+            prior=src.get("own_address");current=src.get("received_later_address")
+            if (type(prior) is not dict or type(current) is not dict
+                    or src.get("actor")!=a or prior.get("actor")!=a or current.get("actor")!=a
+                    or current.get("event_ref")!=event or current.get("experience_ref")!=e["ref"]
+                    or current.get("clock")!=e["clock"] or current.get("location")!=e["location"]
+                    or type(prior.get("clock")) is not int or prior["clock"]>=current["clock"]
+                    or current.get("kind")!="RECEIVED_ADDRESS_FROM_OTHER"
+                    or prior.get("kind")!="OWN_SELECTED_PRIVATE_PRODUCT_ADDRESS"
+                    or prior.get("other_ref")!=current.get("other_ref")
+                    or prior.get("location")!=current.get("location")
+                    or scope.get("self_ref")!=src.get("self_ref") or scope.get("other_ref")!=current.get("other_ref")
+                    or scope.get("location")!=current.get("location")
+                    or current not in path.get("addressed_self_expression_analytic_only",[])
+                    or src.get("received_address_path_digest")!=native_material_comparison_digest(path)
+                    or b.get("current_cue_ref")!=current.get("sign_ref")
+                    or b.get("private_comparison_ref") is not None or b.get("object_affect_ref") is not None
+                    or e.get("own_action") is not None or e.get("status")!="OBSERVED"
+                    or b.get("not_automatic_self_revision_or_relational_permission") is not True
+                    or not any(type(c) is dict and c.get("id")==current.get("sign_ref")
+                        and c.get("kind")=="performed_speak" and c.get("source_actor")==current.get("other_ref")
+                        and c.get("lexical_acquisition_route")=="VOLUNTARILY_ADDRESSED_TO_SELF"
+                        for c in e.get("perceived_cues",[]))):return None
+        elif b.get("source_kind")=="PRIVATE_SELF_COMPARISON":
+            if not _current_actual_comparison(packet,b.get("private_comparison_ref")):return None
+            rec=packet["actual_private_rehearsal_analyst_only"]
+            opts=[s.get("option") for s in rec["comparison_sources"] if type(s) is dict]
+            src=b.get("private_self_comparison_basis");scope=b.get("self_affect_scope")
+            if len(opts)!=2 or any(type(o) is not dict for o in opts) or type(src) is not dict or type(scope) is not dict:return None
+            targets=[o["operative_self_object"] for o in opts if "operative_self_object" in o]
+            if (len(targets)!=1 or type(targets[0]) is not dict or targets[0]!=b.get("operative_self_object")
+                    or src.get("operative_self_object")!=targets[0] or src.get("comparison_ref")!=rec.get("id")
+                    or src.get("comparison_digest")!=native_material_comparison_digest(rec)
+                    or src.get("event_ref")!=event or src.get("experience_ref")!=e["ref"]
+                    or src.get("actor")!=a or src.get("self_ref")!=targets[0].get("self_ref")
+                    or scope.get("self_ref")!=targets[0].get("self_ref")
+                    or scope.get("location")!=targets[0].get("origin_location")
+                    or scope.get("operation")!=targets[0].get("operation")
+                    or b.get("not_automatic_self_revision_or_conscious_knowledge") is not True
+                    or rec.get("realization_mode")!="ACTOR_LIMITED_SELF_LANGUAGE"
+                    or b.get("object_affect_ref") is not None or b.get("current_cue_ref") is not None
+                    or e.get("own_action")!="WAIT" or e.get("status")!="PERFORMED" or e.get("participated") is not True):return None
         elif b.get("source_kind")=="PRIVATE_COMPARISON":
             if not _current_actual_comparison(packet,b.get("private_comparison_ref")):return None
             rec=packet["actual_private_rehearsal_analyst_only"]
             opts=[s.get("option") for s in rec["comparison_sources"] if type(s) is dict]
             if len(opts)!=2 or any(type(o) is not dict for o in opts):return None
             material=[o["material_investment_object"] for o in opts if "material_investment_object" in o]
-            if material or "material_investment_object" in b:
-                if (len(material)!=1 or material[0]!=b.get("material_investment_object")
+            if material or "material_investment_object" in b or "material_investment_objects" in b:
+                if (len(material) not in (1,2) or any(type(o) is not dict for o in material)
                         or rec.get("realization_mode")!="ACTOR_LIMITED_SELF_LANGUAGE"
                         or b.get("comparison_digest")!=native_material_comparison_digest(rec)
                         or b.get("not_automatic_material_revision_or_end") is not True
                         or b.get("object_affect_ref") is not None or b.get("current_cue_ref") is not None
                         or e.get("own_action")!="WAIT" or e.get("status")!="PERFORMED" or e.get("participated") is not True
                         or any(o.get("affect_ref") is not None or any(k in o for k in ("relation_object","lived_affect_object","affective_motif_object")) for o in opts)):return None
+                if len(material)==1:
+                    if material[0]!=b.get("material_investment_object") or "material_investment_objects" in b:return None
+                else:
+                    ids=[o.get("investment_ref") for o in material]
+                    objects=[o.get("material_object_ref") for o in material]
+                    scope=b.get("material_affect_scope")
+                    if (not all(type(x) is str and x for x in ids+objects) or ids[0]==ids[1]
+                            or material!=b.get("material_investment_objects") or "material_investment_object" in b
+                            or type(scope) is not dict or scope.get("paired_investment_refs")!=ids
+                            or b.get("not_resolution_of_material_orientations") is not True):return None
+                    if objects[0]==objects[1]:
+                        if scope!={"material_object_ref":objects[0],"paired_investment_refs":ids}:return None
+                    else:
+                        matches=[]
+                        for i,j in ((0,1),(1,0)):
+                            ancestry=material[i].get("cross_object_play_source")
+                            if (type(ancestry) is dict and ancestry.get("prior_investment_ref")==ids[j]
+                                    and ancestry.get("prior_investment_digest")==material[j].get("investment_digest")
+                                    and ancestry.get("source_material_object_ref")==objects[j]):
+                                matches.append((i,ancestry))
+                        if len(matches)!=1:return None
+                        i,ancestry=matches[0]
+                        if (scope!={"material_object_ref":objects[i],"paired_investment_refs":ids,"cross_object_ancestry":ancestry}
+                                or b.get("not_equivalence_or_transferred_value") is not True):return None
         elif b.get("source_kind")=="NONDECLARATIVE_REPRESENTATION":
             # A separately optional valuation of an actual represented
             # earlier affect. No new sign, recalled proposition or project.
@@ -2268,6 +2338,10 @@ def rich_meaning_check(kind,v):
                 "GEN_CROSS_CONTEXT_MEANING")
     elif kind=="WITNESSED_OTHER_RELATION":
         require(exact_keys(v,("hypothesis",)) and text(v["hypothesis"]),"GEN_OTHER_RELATION_HYPOTHESIS")
+    elif kind=="AFFECT_PLAY_MEANING":
+        require(exact_keys(v,("orientation","affect_play_meaning")) and
+                v["orientation"] in ("SUSTAIN","WITHHOLD","UNRESOLVED") and
+                text(v["affect_play_meaning"],512),"GEN_AFFECT_PLAY_MEANING")
     elif kind=="ORDINARY_OBJECT_INVESTMENT":
         require(exact_keys(v,("orientation",),("received_variation",)) and
                 v["orientation"] in ("SUSTAIN","WITHHOLD","UNRESOLVED") and
@@ -2386,6 +2460,30 @@ def rich_candidate(kind,q,v,packet=None):
         return {"kind":"CHANGE_OTHER_MODEL","other_ref":q["source_actor_ref"],
                 "about_relation_with_ref":q["target_actor_ref"],
                 "witnessed_cue_ref":q["witnessed_cue_ref"],**v}
+    if kind=="AFFECT_PLAY_MEANING":
+        if type(packet) is not dict or type(q) is not dict:return None
+        from um_sorok_organism.types import stable_id, digest as native_digest
+        e=packet.get("experience",{});path=packet.get("evidence_path",{})
+        actor=packet.get("actor",{}).get("id");obj=q.get("material_object_ref")
+        course=q.get("later_independent_course");scope=q.get("material_affect_scope")
+        if (not text(actor,512) or q.get("actor")!=actor or e.get("actor")!=actor
+                or not text(obj,512) or q.get("origin_event")!=path.get("event")
+                or q.get("origin_experience_ref")!=e.get("ref") or e.get("status")!="PERFORMED"
+                or e.get("participated") is not True or type(course) is not dict
+                or type(scope) is not dict or scope.get("material_object_ref")!=obj
+                or type(scope.get("cross_object_ancestry")) is not dict
+                or q.get("location")!=e.get("location") or course.get("clock")!=e.get("clock")
+                or q.get("affect_ref") not in path.get("pre_event_affective_recruitment_analytic_only",[])
+                or q.get("receiving_path_digest")!=native_digest(path)
+                or q.get("not_necessary_causal_use_or_revision") is not True
+                or q.get("id")!=stable_id("material_affect_play_basis",{k:x for k,x in q.items() if k!="id"})
+                or not any(type(c) is dict and c.get("id")==course.get("cue_ref")
+                    and c.get("material_object_ref")==obj and c.get("source_actor")==actor
+                    and c.get("kind")=="performed_"+str(e.get("own_action")).lower()
+                    for c in e.get("perceived_cues",[]))):return None
+        return {"kind":"INVEST_MATERIAL_OBJECT","material_object_ref":obj,
+                "orientation":v["orientation"],"affect_play_meaning":v["affect_play_meaning"],
+                "material_affect_play_basis":detached(q)}
     if kind in ("ORDINARY_OBJECT_INVESTMENT","INCIDENTAL_OBJECT_END"):
         # These are the existing ordinary owner operations, not weaker
         # substitutes for reciprocal material meaning or rich direction.

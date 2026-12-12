@@ -1395,8 +1395,28 @@ def _material_comparison_affect_basis(a,e,r,opts,b):
     ids=[o.get('investment_ref') for o in material]
     obj=material[0].get('material_object_ref')
     if (any(not isinstance(ref,str) or not ref for ref in ids) or len(set(ids))!=2
-            or not isinstance(obj,str) or not obj or material[1].get('material_object_ref')!=obj
+            or not isinstance(obj,str) or not obj
             or selected[0].get('memory_event_ref')==selected[1].get('memory_event_ref')):return None
+    if material[1].get('material_object_ref')!=obj:
+        # A pair on different things is eligible only through the actual
+        # qualified parent-child history, never an inferred similarity.
+        matches=[]
+        for i,j in ((0,1),(1,0)):
+            child,prior=material[i],material[j]
+            ancestry=child.get('cross_object_play_source')
+            if (isinstance(ancestry,dict) and ancestry.get('prior_investment_ref')==prior.get('investment_ref')
+                    and ancestry.get('prior_investment_digest')==prior.get('investment_digest')
+                    and ancestry.get('source_material_object_ref')==prior.get('material_object_ref')):
+                matches.append((i,ancestry))
+        if len(matches)!=1:return None
+        i,ancestry=matches[0]
+        b.update(comparison_digest=digest(r),relation_object=None,private_affect_object=None,
+                 material_investment_objects=copy(material),
+                 material_affect_scope={'material_object_ref':material[i]['material_object_ref'],
+                     'paired_investment_refs':copy(ids),'cross_object_ancestry':copy(ancestry)},
+                 cue_terms=sorted(terms[i])[:16],not_automatic_material_revision_or_end=True,
+                 not_resolution_of_material_orientations=True,not_equivalence_or_transferred_value=True)
+        return b
     shared=sorted(terms[0]&terms[1])[:16]
     if not shared:return None
     b.update(comparison_digest=digest(r),relation_object=None,private_affect_object=None,
@@ -1407,7 +1427,7 @@ def _material_comparison_affect_basis(a,e,r,opts,b):
     return b
 
 
-def _lived_affect_basis(owner,receipt,kind,sign=None,comparison=None,parent=None,household_course=None,motif_ref=None):
+def _lived_affect_basis(owner,receipt,kind,sign=None,comparison=None,parent=None,household_course=None,motif_ref=None,address_ref=None):
     a=_lived_owner(owner);p,e=receipt
     b={'formation_source':'LIVED_FORM_AFFECT','actor':a['id'],'current_event_ref':e['event_ref'],
        'current_experience_ref':e['experience_ref'],'clock':e['clock'],'location':e['location'],
@@ -1415,6 +1435,7 @@ def _lived_affect_basis(owner,receipt,kind,sign=None,comparison=None,parent=None
        'current_cue_ref':sign,'private_comparison_ref':comparison,'object_affect_ref':parent,
        'not_conscious_reason_or_world_fact':True}
     if kind!='EXERCISED_LIVED_AFFECT_MOTIF' and motif_ref is not None:return None
+    if kind!='ADDRESSED_SELF_ENCOUNTER' and address_ref is not None:return None
     if kind in ('RECEIVED_SIGN','EXERCISED_PREPROJECT_RECOVERY','OWN_SELECTED_HOUSEHOLD_COURSE','EXERCISED_LIVED_AFFECT_MOTIF'):
         if kind=='EXERCISED_LIVED_AFFECT_MOTIF':
             from .relational_metabolism import exercised_lived_affect_motif_sources
@@ -1454,10 +1475,26 @@ def _lived_affect_basis(owner,receipt,kind,sign=None,comparison=None,parent=None
             source=exercised_preproject_recovery_source(a,e['event_ref'],e['experience_ref'],sign)
             if not source:return None
             b['preproject_recovery_exercise']=source
+    elif kind=='ADDRESSED_SELF_ENCOUNTER':
+        from .historical_private_self import addressed_self_affect_source
+        if comparison is not None or parent is not None or household_course is not None:return None
+        if sign not in p.get('received_cue_refs',[]) or sign not in e.get('received_sign_refs',[]):return None
+        source=addressed_self_affect_source(a,e['event_ref'],e['experience_ref'],sign,address_ref)
+        if not source:return None
+        b.update(source)
+    elif kind=='PRIVATE_SELF_COMPARISON':
+        from .historical_private_self import private_self_affect_source
+        if sign is not None or parent is not None or household_course is not None:return None
+        source=private_self_affect_source(a,e['event_ref'],e['experience_ref'],comparison)
+        if not source:return None
+        b.update(source)
     elif kind=='PRIVATE_COMPARISON':
         r=_comparison_record(a,comparison)
         if not r or r.get('event_ref')!=e['event_ref'] or r.get('experience_ref')!=e['experience_ref'] or r.get('clock')!=e['clock']:return None
         opts=[q['option'] for q in r['comparison_sources']]
+        # The new self-object comparison has a separate native revision owner.
+        # Do not misclassify it as a generic companion for an unrelated affect.
+        if any('operative_self_object' in q for q in opts):return None
         objects=[q['relation_object'] for q in opts if 'relation_object' in q]
         affect_objects=[q['lived_affect_object'] for q in opts if 'lived_affect_object' in q]
         motif_objects=[q['affective_motif_object'] for q in opts if 'affective_motif_object' in q]
@@ -1518,12 +1555,31 @@ def _lived_affect_basis(owner,receipt,kind,sign=None,comparison=None,parent=None
         old=f['lived_affect']['basis']
         if old['clock']>=e['clock']:return None
         b['object_affect_constitution']=_lived_affect_object(a,f)
+        social=old.get('addressed_self_affect_scope')
+        if social is not None:
+            # A dependent valuation cannot silently generalize beyond its
+            # particular personally encountered social setting.
+            if (social.get('location')!=e['location'] or not any(
+                    q.get('kind')=='coactor_present' and q.get('source_actor')==social.get('other_ref')
+                    for q in p.get('lived_affect_signs_analytic_only',[]))):return None
+            b['addressed_self_affect_scope']=copy(social)
         inherited=old.get('material_investment_object') or old.get('material_affect_scope')
+        if old.get('self_affect_scope') and old['self_affect_scope']['location']==e['location']:
+            # A later affect of this particular valuation at its actual
+            # self setting can retain its scope; no remote scope transfer.
+            b['self_affect_scope']=copy(old['self_affect_scope'])
         if inherited:
             # Preserve the exact material-local scope through dependent
             # valuation; an unrelated later sign does not grant generalization.
             b['material_affect_scope']=copy(inherited)
     return b
+
+
+def _lived_affect_scope(b):
+    source=b.get('self_affect_scope')
+    social=b.get('addressed_self_affect_scope')
+    if isinstance(social,dict):return {'locations':[social.get('location')],'counterpart':social.get('other_ref')}
+    return {'locations':[source.get('location') if isinstance(source,dict) else b.get('location')]}
 
 
 def lived_affect_standing(owner,form,seen=frozenset()):
@@ -1540,7 +1596,7 @@ def lived_affect_standing(owner,form,seen=frozenset()):
         if (fid in visited or rec.get('id')!=fid or current.get('actor')!=a['id'] or rec.get('actor')!=a['id']
             or current.get('origin')!=[b.get('current_event_ref')] or current.get('kind')!='MEDIATOR'
             or current.get('enables')!=[] or current.get('tendencies') or current.get('cues')!=b.get('cue_terms')
-            or current.get('scope')!={'locations':[b.get('location')]} or current.get('content')!=rec.get('personal_sense')
+            or current.get('scope')!=_lived_affect_scope(b) or current.get('content')!=rec.get('personal_sense')
             or rec.get('course_orientation') not in ('APPROACH','WITHHOLD','NO_DIRECT_TENDENCY')
             or fid!=stable_id('lived_form_affect',{'actor':a['id'],'basis':b})):return False
         visited.add(fid)
@@ -1559,7 +1615,8 @@ def lived_affect_standing(owner,form,seen=frozenset()):
         household=b.get('own_household_cargo_course')
         if household is not None and qualified is not None and household.get('id') not in qualified:return False
         motif=(b.get('exercised_lived_affect_motif_source') or {}).get('motif_ref')
-        fresh=_lived_affect_basis(a,receipt,b.get('source_kind'),b.get('current_cue_ref'),b.get('private_comparison_ref'),parent,household,motif)
+        address=(b.get('addressed_self_encounter') or {}).get('own_address',{}).get('id')
+        fresh=_lived_affect_basis(a,receipt,b.get('source_kind'),b.get('current_cue_ref'),b.get('private_comparison_ref'),parent,household,motif,address)
         if fresh!=b or rec.get('depth')!=depth:return False
     return True
 
@@ -1597,11 +1654,21 @@ def possible_lived_affects(actor,experience,event_ref,selected=None,private_comp
             if source['source_forms'][0] in parents:
                 append(_lived_affect_basis(actor,receipt,'EXERCISED_LIVED_AFFECT_MOTIF',
                     sign=source['own_sign_ref'],parent=source['source_forms'][0],motif_ref=source['motif_ref']))
+    # Own private articulation entering actual social life can become a
+    # new affective concern without requiring a revision of the self.
+    if experience.get('own_action') is None and experience.get('status')=='OBSERVED':
+        from .historical_private_self import addressed_self_encounter_bases
+        for source in addressed_self_encounter_bases(actor,event_ref,experience['ref'])[:4]:
+            append(_lived_affect_basis(actor,receipt,'ADDRESSED_SELF_ENCOUNTER',
+                sign=source['received_later_address']['sign_ref'],address_ref=source['own_address']['id']))
     # The comparison is separately received private activity, not a new sign.
     if private_comparison and private_comparison.get('comparison_sources'):
         opts=[q['option'] for q in private_comparison['comparison_sources']]
         objs=[q['lived_affect_object']['form_ref'] for q in opts if 'lived_affect_object' in q]
-        append(_lived_affect_basis(actor,receipt,'PRIVATE_COMPARISON',comparison=private_comparison['id'],parent=objs[0] if len(objs)==1 else None))
+        if any('operative_self_object' in q for q in opts):
+            append(_lived_affect_basis(actor,receipt,'PRIVATE_SELF_COMPARISON',comparison=private_comparison['id']))
+        else:
+            append(_lived_affect_basis(actor,receipt,'PRIVATE_COMPARISON',comparison=private_comparison['id'],parent=objs[0] if len(objs)==1 else None))
     if private_comparison and private_comparison.get('representation_sources'):
         objs=[q['source']['form_ref'] for q in private_comparison['representation_sources'] if q['source']['source_kind']=='TYPED_AFFECT']
         if len(objs)==1:append(_lived_affect_basis(actor,receipt,'NONDECLARATIVE_REPRESENTATION',comparison=private_comparison['id'],parent=objs[0]))
@@ -1644,7 +1711,7 @@ def admit_lived_affect(actor,experience,event_ref,proposal,issued):
     if set(proposal)!={'kind','basis','affect_name','personal_sense','course_orientation'} or proposal['basis'] not in issued:
         raise ValueError('LIVED_AFFECT_UNISSUED_HISTORY')
     b=proposal['basis'];receipt=_lived_receipt(actor,event_ref,experience.get('ref'))
-    if not receipt or _lived_affect_basis(actor,receipt,b['source_kind'],b.get('current_cue_ref'),b.get('private_comparison_ref'),b.get('object_affect_ref'),b.get('own_household_cargo_course'),(b.get('exercised_lived_affect_motif_source') or {}).get('motif_ref'))!=b:
+    if not receipt or _lived_affect_basis(actor,receipt,b['source_kind'],b.get('current_cue_ref'),b.get('private_comparison_ref'),b.get('object_affect_ref'),b.get('own_household_cargo_course'),(b.get('exercised_lived_affect_motif_source') or {}).get('motif_ref'),(b.get('addressed_self_encounter') or {}).get('own_address',{}).get('id'))!=b:
         raise ValueError('LIVED_AFFECT_STALE_HISTORY')
     for k,limit in (('affect_name',80),('personal_sense',400)):
         v=proposal[k]
@@ -1658,6 +1725,6 @@ def admit_lived_affect(actor,experience,event_ref,proposal,issued):
          'not_conscious_reason_or_world_truth':True,'grade':GRADE}
     actor['forms'][fid]={'id':fid,'actor':actor['id'],'kind':'MEDIATOR','content':rec['personal_sense'],
         'origin':[event_ref],'evidence':{'event':event_ref,'actor':actor['id'],'experience_ref':experience['ref'],'grade':GRADE,'semantic_hypothesis':True},
-        'cues':copy(b['cue_terms']),'enables':[],'scope':{'locations':[b['location']]},'access':'tacit','lifecycle':'ACTIVE','strength':.4,'body_min':0,'grade':GRADE,'lived_affect':rec}
+        'cues':copy(b['cue_terms']),'enables':[],'scope':_lived_affect_scope(b),'access':'tacit','lifecycle':'ACTIVE','strength':.4,'body_min':0,'grade':GRADE,'lived_affect':rec}
     if not lived_affect_standing(actor,actor['forms'][fid]):raise ValueError('LIVED_AFFECT_STANDING_FAILURE')
     return {'kind':'ACQUIRE_ACTIVITY_AFFECT','affect_ref':fid,'form_ref':fid,'grade':GRADE}

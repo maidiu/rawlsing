@@ -390,7 +390,7 @@ def _material_concern_uses(owner,event_ref,experience_ref,*,expected=None):
         parent=_unique([q for q in records if q.get('id')==sel.get('investment_ref')])
         if (not parent or parent.get('actor')!=aid or parent.get('material_object_ref')!=source
                 or parent.get('orientation')!=sel.get('orientation') or digest(parent)!=sel.get('investment_digest')
-                or not any(k in parent for k in ('material_play_investment_basis','material_play_reconstitution_basis'))
+                or not any(k in parent for k in ('material_play_investment_basis','material_play_reconstitution_basis','cross_object_play_basis'))
                 or not material_investment_standing(owner,parent)):continue
         for q in _material_variation_course(owner,source,limit=None):
             if (q['event_ref']!=earlier_path.get('event') or q['experience_ref']!=earlier_path.get('experience_ref')

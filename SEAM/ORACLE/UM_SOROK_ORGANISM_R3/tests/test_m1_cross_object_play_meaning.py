@@ -1,0 +1,288 @@
+"""Actual exercised concern on one object -> distinct own play -> optional new meaning."""
+from copy import deepcopy
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+from tests.test_h162_material_play import play_world
+from um_sorok_organism.runtime import ConstitutiveRuntime
+from um_sorok_organism.types import adult
+from um_sorok_organism.semantics import CallbackLLMProvider,ValidatingSemanticService
+from um_sorok_organism.ordinary_occasions import drop_in_ref,history,occasion_terms,next_boundary
+from um_sorok_organism.material_investments import material_investment_standing
+from um_sorok_organism.development import InvalidDevelopment
+from um_sorok_organism.expectation_afterlife import lived_affect_standing
+from um_sorok_organism.inference_handoffs import expand_actor_attempt_selection,expand_development_decisions
+
+class CrossObjectPlayMeaning(unittest.TestCase):
+    def arm(self,db,mode):
+        reflect=mode.startswith('reflect_');formed=mode=='accept' or reflect
+        mediate=mode in ('reflect_mediate','reflect_mediate_decline','reflect_mediate_forge')
+        s={'stage':'read','offers':[],'options':[],'cross':[],'affect':[],'expressions':0}
+        def policy(task,p):
+            stage=s['stage']
+            if task=='expression':
+                if p.get('expression_phase')=='PRIVATE_SELF_LANGUAGE_AFTER_SETTLEMENT':
+                    s['expressions']+=1
+                    self.assertEqual(set(p['actor_accessible']['selected_remembered_contents']),{'The first tile was turning beneath my hand.','The second tile felt quite different.'})
+                    return {'task':task,'private_self_language':'I can be drawn to one surface and recoil from another.'}
+                return {'task':task,'surface':'Ordinary life.'}
+            if task=='actor_attempt':
+                if stage=='reflect':
+                    rows=p.get('private_comparison_options',[])
+                    a=[q for q in rows if q.get('material_investment_object',{}).get('investment_ref')==s['parent']]
+                    b=[q for q in rows if q.get('material_investment_object',{}).get('investment_ref')==s['child']]
+                    self.assertEqual((len(a),len(b)),(1,1))
+                    response={'task':task,'selection':{'roster':'private_comparison_options','index':rows.index(a[0]),'companion_index':rows.index(b[0])}}
+                    if mode=='reflect_legacy':response['private_rehearsal_content']='Legacy hypothesis.'
+                    else:response['private_rehearsal_realization']='ACTOR_LIMITED_SELF_LANGUAGE'
+                    return expand_actor_attempt_selection(p,response)
+                if stage=='trial':
+                    rows=[q for q in p.get('possible_end_trials',[]) if q.get('selected_occasion_terms',{}).get('activity_object_ref')=='tile']
+                    if rows:return {'task':task,'possible_end_trial_id':rows[0]['trial_id']}
+                op='INSPECT' if stage in ('read','read_second') else 'TURN_OBJECT'
+                rows=[q for q in p.get('practical_options',[]) if q.get('operation')==op
+                      and q.get('grounds_status')=='ACTOR_LOCAL_PREPROJECT_ORDINARY_OCCASION']
+                if stage in ('read','own','later','exercise','read_second','receive','probe','mediate') and rows:
+                    if stage in ('read_second','receive','probe','mediate'):
+                        rows=[q for q in rows if q.get('occasion_notice_ref')=='second-poster']
+                    if not rows:return {'task':task,'action':'WAIT'}
+                    s['options'].extend(rows)
+                    result={'task':task,'practical_option_id':rows[0]['option_id']}
+                    if stage=='exercise' and mode!='no_election':
+                        choices=[q for q in rows[0].get('material_exercise_choices',[]) if q['orientation']=='SUSTAIN']
+                        self.assertEqual(len(choices),1)
+                        result['material_exercise_investment_ref']=choices[0]['investment_ref']
+                    return result
+                return {'task':task,'action':'WAIT'}
+            if task=='development':
+                if p['actor']['id']!='a':return {'task':task,'candidates':[]}
+                if stage=='reflect':
+                    rows=p.get('historically_possible_lived_affects',[])
+                    q=[(i,b) for i,b in enumerate(rows) if b.get('material_affect_scope',{}).get('cross_object_ancestry')]
+                    s['affect']=deepcopy(q)
+                    if mode=='reflect_legacy':
+                        self.assertFalse(q);return {'task':task,'candidates':[]}
+                    self.assertEqual(len(q),1)
+                    if mode=='reflect_decline':return {'task':task,'candidates':[]}
+                    c=expand_development_decisions(p,{'task':task,'decisions':[{'offer':'historically_possible_lived_affects','index':q[0][0],'construct':'LIVED_FORM_AFFECT','augment':{'affect_name':'unease','personal_sense':'The contrast matters in its own right.','course_orientation':'WITHHOLD'}}]})['candidates'][0]
+                    if mode=='reflect_forge':c['basis']['material_affect_scope']['material_object_ref']='tile'
+                    return {'task':task,'candidates':[c]}
+                if stage=='mediate':
+                    offers=p.get('historically_possible_affect_play_meanings',[])
+                    self.assertEqual(len(offers),1)
+                    s['mediation']=deepcopy(offers[0])
+                    if mode=='reflect_mediate_decline':return {'task':task,'candidates':[]}
+                    c=expand_development_decisions(p,{'task':task,'decisions':[{
+                        'offer':'historically_possible_affect_play_meanings','index':0,'construct':'AFFECT_PLAY_MEANING',
+                        'augment':{'orientation':'SUSTAIN','affect_play_meaning':'Even the uneasy surface has become worth exploring.'}}]})['candidates'][0]
+                    if mode=='reflect_mediate_forge':c['material_affect_play_basis']['affect_ref']='invented'
+                    return {'task':task,'candidates':[c]}
+                if stage=='form':
+                    rows=p.get('historically_possible_material_play_ends',[])
+                    if rows:
+                        b=rows[-1]
+                        return {'task':task,'candidates':[{'kind':'NOTICE_POSSIBLE_END',
+                            'possible_object':'Explore the changing coloured surface for its own sake.',
+                            'possible_means':['TURN_OBJECT'],'cue_terms':[],
+                            'perceived_cue_ref':b['perceived_cue_ref'],'origin_material_object_ref':'tile',
+                            'material_play_end_basis':b}]}
+                if stage=='later':
+                    rows=[b for q in p.get('historically_possible_material_meanings',[])
+                          for b in q.get('historically_possible_play_trial_investments',[])]
+                    s['offers'].extend(rows)
+                    if rows:
+                        b=deepcopy(rows[-1])
+                        cs=[{'kind':'INVEST_MATERIAL_OBJECT',
+                            'material_object_ref':'tile','orientation':o,'material_play_investment_basis':b}
+                            for o in ('SUSTAIN','WITHHOLD')]
+                        if reflect:cs.append({'kind':'MEMORY','content':'The first tile was turning beneath my hand.','cue_terms':['turn_object']})
+                        return {'task':task,'candidates':cs}
+                if stage=='receive':
+                    rows=[b for q in p.get('historically_possible_material_meanings',[])
+                          for b in q.get('historically_possible_cross_object_play_meanings',[])]
+                    s['cross'].extend(rows)
+                    if rows and mode!='decline':
+                        b=deepcopy(rows[-1])
+                        if mode=='forge':b['source_material_object_ref']='invented'
+                        cs=[{'kind':'INVEST_MATERIAL_OBJECT',
+                            'material_object_ref':'second','orientation':'WITHHOLD',
+                            'cross_object_play_basis':b,
+                            'cross_object_play_meaning':'Unlike the familiar tile, this surface feels too unsettled to keep turning.'}]
+                        if reflect:cs.append({'kind':'MEMORY','content':'The second tile felt quite different.','cue_terms':['turn_object']})
+                        return {'task':task,'candidates':cs}
+                return {'task':task,'candidates':[]}
+            raise AssertionError(task)
+        def reopen():return ConstitutiveRuntime(str(db),semantic=ValidatingSemanticService(CallbackLLMProvider(policy)))
+        def advance(r,clock):
+            s['stage']='wait'
+            while (world:=r.ledger.world()[1])['clock']<clock:
+                now=world['clock'];days=min(4,clock-now)
+                boundary=next_boundary(world,days)
+                if boundary is not None:days=min(days,boundary['at']-now)
+                self.assertGreater(days,0)
+                r.background(days)
+            self.assertEqual(r.ledger.world()[1]['clock'],clock)
+        r=reopen()
+        try:
+            w=play_world()
+            first=w['ordinary_occasion_charters']['evening'];first['series_occurrences']=4
+            w['public_notices'][0]['ordinary_occasion_terms']=occasion_terms(first)
+            second=deepcopy(w['material_objects']['tile']);second['id']='second'
+            second['ordinary_handling']['source_ref']='second-physical'
+            second['ordinary_handling']['faces']=[{'hue':'green','contour':'angular','pattern':'plain'},
+                                                  {'hue':'yellow','contour':'angular','pattern':'spotted'}]
+            w['material_objects']['second']=second
+            p=deepcopy(first);p.update(id='second-play',source_ref='second-independent-charter',
+                activity_object_ref='second',start=44,end=50,series_occurrences=4 if mediate else 2,public_notice_ref='second-poster')
+            p['required_material_context']['object_ref']='second'
+            w['ordinary_occasion_charters']['second-play']=p
+            w['public_notices'].append({'id':'second-poster','location':'home','public':True,
+                'effective_from':35,'effective_until':43,'public_text':'Turn a different patterned object.',
+                'public_terms':['independent second play'],'ordinary_occasion_terms':occasion_terms(p)})
+            r.ledger.initialize(w,[adult('a','A'),adult('b','B'),adult('c','C','workshop')])
+            self.assertEqual(r.step('a')['status'],'PERFORMED')
+            advance(r,4);s['stage']='own';self.assertEqual(r.step('a')['status'],'PERFORMED')
+            s['stage']='form';self.assertEqual(r.step('b',requested_action='TURN_OBJECT',object_ref=drop_in_ref('evening',4))['status'],'PERFORMED')
+            advance(r,12);s['stage']='trial'
+            r.step('a')
+            a=r.ledger.actor('a')[1];self.assertFalse(a['projects'])
+            self.assertEqual(sum(len(e.get('trial_history',[])) for e in a['possible_ends']),1)
+            advance(r,20);self.assertTrue(r.verify()['valid'])
+        finally:r.close()
+        r=reopen()
+        try:
+            s['stage']='later'
+            self.assertEqual(r.step('a')['status'],'PERFORMED')
+            self.assertTrue(s['offers'])
+            a=r.ledger.actor('a')[1];rs=a['material_investments']
+            self.assertEqual(len(rs),2)
+            self.assertFalse(a['projects'])
+            for record in rs:
+                self.assertTrue(material_investment_standing(a,record))
+                b=record['material_play_investment_basis']
+                for key,ref in (('object_encounters',b['prior_trial_course']['encounter']['encounter_ref']),
+                               ('participation_history',b['later_independent_course']['participation_ref']),
+                               ('possible_ends',b['possible_end_ref'])):
+                    cut=deepcopy(a);cut[key]=[q for q in cut[key] if q['id']!=ref]
+                    self.assertFalse(material_investment_standing(cut,record))
+                cut=deepcopy(a)
+                for e in cut['possible_ends']:e['trial_history']=[]
+                self.assertFalse(material_investment_standing(cut,record))
+            self.assertFalse(r.ledger.actor('b')[1]['material_investments'])
+            advance(r,28)
+            self.assertTrue(r.verify()['valid'])
+        finally:r.close()
+        r=reopen()
+        try:
+            s['stage']='exercise'
+            self.assertEqual(r.step('a')['status'],'PERFORMED')
+            a=r.ledger.actor('a')[1]
+            elected=[q for q in a['evidence_paths'] if q.get('selected_material_play_exercise_analytic_only')]
+            self.assertEqual(len(elected),int(mode!='no_election'))
+            advance(r,36);s['stage']='read_second'
+            self.assertEqual(r.plan('a').action,'INSPECT')
+            self.assertEqual(r.step('a')['status'],'PERFORMED')
+            advance(r,44);s['stage']='receive'
+            if mode=='forge':
+                before=(r.ledger.world(),r.ledger.actors(),r.ledger.events())
+                with self.assertRaisesRegex(InvalidDevelopment,'CROSS_OBJECT_PLAY_NOT_QUALIFIED'):r.step('a')
+                self.assertEqual((r.ledger.world(),r.ledger.actors(),r.ledger.events()),before)
+                return
+            self.assertEqual(r.plan('a').action,'TURN_OBJECT')
+            self.assertEqual(r.step('a')['status'],'PERFORMED')
+            self.assertEqual(bool(s['cross']),mode!='no_election')
+            a=r.ledger.actor('a')[1]
+            records=[q for q in a['material_investments'] if q['material_object_ref']=='second']
+            self.assertEqual(len(records),int(formed))
+            if records:
+                record=records[0];basis=record['cross_object_play_basis']
+                s['parent']=basis['prior_investment_ref'];s['child']=record['id']
+                self.assertEqual(basis['source_material_object_ref'],'tile')
+                self.assertEqual(basis['material_object_ref'],'second')
+                self.assertEqual(record['orientation'],'WITHHOLD')
+                self.assertTrue(material_investment_standing(a,record))
+                for key,ref in (('material_investments',basis['prior_investment_ref']),
+                                ('object_encounters',basis['actual_source_exercise']['encounter']['encounter_ref']),
+                                ('participation_history',basis['actual_receiving_activity']['participation_ref'])):
+                    cut=deepcopy(a);cut[key]=[q for q in cut[key] if q['id']!=ref]
+                    self.assertFalse(material_investment_standing(cut,record))
+                cut=deepcopy(a)
+                for path in cut['evidence_paths']:path.pop('selected_material_play_exercise_analytic_only',None)
+                self.assertFalse(material_investment_standing(cut,record))
+            self.assertEqual(len([q for q in a['material_investments'] if q['material_object_ref']=='tile']),2)
+            self.assertFalse(a['projects'])
+            self.assertFalse(r.ledger.actor('b')[1]['material_investments'])
+            advance(r,52);self.assertTrue(r.verify()['valid'])
+        finally:r.close()
+        r=reopen()
+        try:
+            s['stage']='probe';s['options'].clear()
+            r.plan('a');self.assertTrue(s['options'])
+            option=s['options'][-1]
+            self.assertEqual(option['occasion_terms']['activity_object_ref'],'second')
+            self.assertEqual(option.get('acquired_object_orientations',[]),['WITHHOLD'] if formed else [])
+            self.assertEqual(len(option.get('material_exercise_choices',[])),int(formed))
+            if formed:
+                self.assertEqual(option['material_exercise_choices'][0]['cross_object_play_meaning'],
+                    'Unlike the familiar tile, this surface feels too unsettled to keep turning.')
+            if reflect:
+                before=deepcopy(r.ledger.actor('a')[1]['material_investments'])
+                s['stage']='reflect'
+                if mode=='reflect_forge':
+                    snap=(r.ledger.world(),r.ledger.actors(),r.ledger.events())
+                    with self.assertRaises(InvalidDevelopment):r.step('a')
+                    self.assertEqual(snap,(r.ledger.world(),r.ledger.actors(),r.ledger.events()))
+                    return
+                self.assertEqual(r.step('a')['status'],'PERFORMED')
+                a=r.ledger.actor('a')[1];self.assertEqual(a['material_investments'],before)
+                fs=[f for f in a['forms'].values() if f.get('lived_affect',{}).get('basis',{}).get('material_affect_scope',{}).get('cross_object_ancestry')]
+                self.assertEqual(len(fs),int(mode=='reflect_accept' or mediate))
+                self.assertEqual(s['expressions'],0 if mode=='reflect_legacy' else 1)
+                for f in fs:
+                    self.assertEqual(f['lived_affect']['basis']['material_affect_scope']['material_object_ref'],'second')
+                    self.assertTrue(lived_affect_standing(a,f))
+                    cut=deepcopy(a);cut['material_investments']=[q for q in cut['material_investments'] if q['id']!=s['parent']]
+                    self.assertFalse(lived_affect_standing(cut,f))
+                self.assertFalse(a['projects']);self.assertTrue(r.verify()['valid'])
+                if mediate:
+                    # Reflection occurs during the second window; use the
+                    # third ordinary occasion so it cannot be its own source.
+                    advance(r,60);s['stage']='mediate'
+                    if mode=='reflect_mediate_forge':
+                        snap=(r.ledger.world(),r.ledger.actors(),r.ledger.events())
+                        with self.assertRaisesRegex(InvalidDevelopment,'MATERIAL_AFFECT_PLAY_NOT_QUALIFIED'):r.step('a')
+                        self.assertEqual(snap,(r.ledger.world(),r.ledger.actors(),r.ledger.events()))
+                        return
+                    self.assertEqual(r.step('a')['status'],'PERFORMED')
+                    a=r.ledger.actor('a')[1]
+                    new=[q for q in a['material_investments'] if 'material_affect_play_basis' in q]
+                    self.assertEqual(len(new),int(mode=='reflect_mediate'))
+                    self.assertEqual([q for q in a['material_investments'] if 'material_affect_play_basis' not in q],before)
+                    for q in new:
+                        self.assertTrue(material_investment_standing(a,q))
+                        self.assertEqual(q['orientation'],'SUSTAIN')
+                        self.assertEqual(q['material_affect_play_basis']['affect_ref'],fs[0]['id'])
+                        for kind in ('affect','receipt','product'):
+                            cut=deepcopy(a)
+                            if kind=='affect':cut['forms'].pop(fs[0]['id'])
+                            elif kind=='receipt':
+                                for path in cut['evidence_paths']:
+                                    if path['event']==q['origin_event']:path['pre_event_affective_recruitment_analytic_only']=[]
+                            else:
+                                for memory in cut['memories']:memory['private_rehearsals']=[]
+                            self.assertFalse(material_investment_standing(cut,q),kind)
+                        advance(r,68);s['stage']='probe';s['options'].clear();r.plan('a')
+                        self.assertTrue(s['options'])
+                        option=s['options'][-1]
+                        self.assertEqual(option['acquired_object_orientations'],['SUSTAIN','WITHHOLD'])
+                        self.assertIn(q['id'],[c['investment_ref'] for c in option['material_exercise_choices']])
+                    self.assertFalse(a['projects']);self.assertTrue(r.verify()['valid'])
+        finally:r.close()
+
+    def test_cross_object_meaning_requires_exercised_source_and_distinct_receiving_activity(self):
+        for mode in ('accept','decline','no_election','forge'):
+            with self.subTest(mode=mode),TemporaryDirectory() as d:self.arm(Path(d)/'life',mode)
+
+    def test_reflection_values_the_actual_cross_object_history_without_rewriting_it(self):
+        for mode in ('reflect_accept','reflect_decline','reflect_forge','reflect_legacy','reflect_mediate','reflect_mediate_decline','reflect_mediate_forge'):
+            with self.subTest(mode=mode),TemporaryDirectory() as d:self.arm(Path(d)/'life',mode)

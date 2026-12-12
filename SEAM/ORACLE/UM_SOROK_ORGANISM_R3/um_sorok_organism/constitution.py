@@ -483,6 +483,8 @@ def compose(constitution,access,limit=50):
         if not historical_source_stands(f):return False
         formation=f.get('historical_formation') or {}
         affect_basis=(f.get('lived_affect') or {}).get('basis',{})
+        from .historical_private_self import addressed_self_affect_available
+        if not addressed_self_affect_available(f,access):return False
         material_affect=affect_basis.get('material_investment_object') or affect_basis.get('material_affect_scope')
         if material_affect is not None and not any(
                 c.get('kind')=='material_object_present' and c.get('material_object_ref')==material_affect['material_object_ref']
@@ -526,8 +528,20 @@ def compose(constitution,access,limit=50):
         # Typed household valuation must not be directly seeded by another
         # association's delivery word. Other qualified associative routes
         # below remain intact; this is not a global suppression of affect.
-        direct=(household_affect_solicited(f,access) if household is not None
-                else bool(match & (cues|project_tags) or f.get('always_recruitable')))
+        # A valuation of the actual parent/descendant object history can
+        # be solicited by the particular receiving thing, not a generic tag.
+        # source_available already checked its actual presence and ancestry;
+        # normal scope, inhibition and associative processing still apply.
+        val=(f.get('lived_affect') or {}).get('basis',{})
+        scope=val.get('material_affect_scope')
+        particular_cross_object=(val.get('source_kind')=='PRIVATE_COMPARISON'
+            and isinstance(scope,dict) and isinstance(scope.get('cross_object_ancestry'),dict))
+        from .historical_private_self import self_affect_solicited
+        self_affect=(f.get('lived_affect') or {}).get('basis',{}).get('self_affect_scope')
+        addressed_self=(f.get('lived_affect') or {}).get('basis',{}).get('source_kind')=='ADDRESSED_SELF_ENCOUNTER'
+        direct=(True if addressed_self else self_affect_solicited(f,access,historical['currents']) if self_affect is not None
+                else household_affect_solicited(f,access) if household is not None
+                else particular_cross_object or bool(match & (cues|project_tags) or f.get('always_recruitable')))
         if work_care or direct or inhabited_aggregate_context(f,access) or inhabited_vocal_livelihood_context(f,access):
             active[fid]=copy(f)
     # SOURCE-JOIN P012 (R15/R18 -> richer R3): an inhibitor that has
@@ -638,6 +652,12 @@ def compose(constitution,access,limit=50):
                    if 'material_investment_objects' in aff['basis'] else {}),
                 **({'material_affect_scope':copy(aff['basis']['material_affect_scope'])}
                    if 'material_affect_scope' in aff['basis'] else {}),
+                **({'operative_self_object':copy(aff['basis']['operative_self_object'])}
+                   if 'operative_self_object' in aff['basis'] else {}),
+                **({'addressed_self_affect_scope':copy(aff['basis']['addressed_self_affect_scope'])}
+                   if 'addressed_self_affect_scope' in aff['basis'] else {}),
+                **({'self_affect_scope':copy(aff['basis']['self_affect_scope'])}
+                   if 'self_affect_scope' in aff['basis'] else {}),
                 'not_public_self_knowledge':True,'grade':GRADE})
     from .historical_formation import inhabited_aggregate_context
     for fid,f in active.items():
@@ -1100,6 +1120,11 @@ def compose(constitution,access,limit=50):
     # An inhibited form can still have an indirect, historically admitted
     # effect on another form or action. Never reinstate its direct capabilities.
     currents+=relational['currents']
+    from .historical_private_self import project_self_affect_mediations
+    self_mediations=project_self_affect_mediations(constitution,access,active)
+    historical['currents']+=self_mediations['currents']
+    historical['readset']+=self_mediations['readset']
+    currents+=self_mediations['currents']
     dynamics=enact_currents(constitution,access,active,actions.values(),
                              relational=relational,historical=historical)
     currents+=dynamics['currents']

@@ -253,6 +253,10 @@ M2_H401_PINS={**M2_H381_PINS,
 C_R23_H396_FOOD_PINS={**M2_H395_PINS,
     R3+"/um_sorok_organism/runtime.py":"29b7d025d87efb60b68cacba22404174f2fd8acd"}
 
+# Exact M1 material and private-self receiving successor.
+C_R23_M1_PRIVATE_PINS={**C_R23_H396_FOOD_PINS,
+    R3+"/um_sorok_organism/runtime.py":"295488efb5f465a51a38c8da5a8c4d431c0a12be"}
+
 # Each immutable source tuple is declared in exactly one expression ABI.
 # A new typed profile no longer needs a second independently updated list.
 LEGACY_EXPRESSION_PROFILES=(
@@ -318,6 +322,7 @@ TYPED_RETROSPECTIVE_PROFILES=(
     M2_H395_PINS,
     M2_H401_PINS,
     C_R23_H396_FOOD_PINS,
+    C_R23_M1_PRIVATE_PINS,
 )
 SOURCE_PROFILES=LEGACY_EXPRESSION_PROFILES+TYPED_RETROSPECTIVE_PROFILES
 ARMS={"acquired":{},"unheard":{"visitor_hears":False},

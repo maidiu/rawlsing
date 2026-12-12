@@ -122,6 +122,8 @@ def possible_object_investments(actor,experience):
                 episodes[-1]['event_ref'],experience.get('ref'))[-12:],
             'historically_possible_play_reconstitutions':possible_material_play_reconstitutions(actor,obj,
                 episodes[-1]['event_ref'],experience.get('ref')),
+            'historically_possible_cross_object_play_meanings':possible_cross_object_play_meanings(actor,obj,
+                episodes[-1]['event_ref'],experience.get('ref')),
             'candidate_meanings':['SUSTAIN','WITHHOLD','UNRESOLVED',
                                   'NO_DURABLE_ACQUISITION'],
             'recipient_not_required_to_love_own_work':True,
@@ -348,10 +350,14 @@ def play_material_exercise_choices(rows,alternative):
             or req.get('operation')!=op or type(req.get('material_object_ref')) is not str
             or terms.get('activity')!=op or type(obj) is not str):return []
     return [{'investment_ref':q['id'],'investment_digest':digest(q),'orientation':q['orientation'],
+             **({'cross_object_play_meaning':q.get('cross_object_play_meaning'),
+                 'meaning_not_verified_causal_explanation':True} if 'cross_object_play_basis' in q else {}),
+             **({'affect_play_meaning':q.get('affect_play_meaning'),
+                 'meaning_not_verified_causal_explanation':True} if 'material_affect_play_basis' in q else {}),
              'not_resolution_of_other_investments':True}
             for q in rows if q.get('actor')==alternative.get('actor')
             and q.get('material_object_ref')==obj and q.get('status')=='ACTIVE'
-            and ('material_play_investment_basis' in q or 'material_play_reconstitution_basis' in q)]
+            and any(k in q for k in ('material_play_investment_basis','material_play_reconstitution_basis','cross_object_play_basis','material_affect_play_basis'))]
 
 
 def freeze_material_play_exercise(actor,alternative,location,clock,*,selected_investment_ref):
@@ -360,6 +366,7 @@ def freeze_material_play_exercise(actor,alternative,location,clock,*,selected_in
     rows=[q for q in actor.get('material_investments',[]) if q.get('id')==selected_investment_ref]
     if len(rows)!=1:return None
     row=rows[0];choices=play_material_exercise_choices(rows,alternative)
+    if any(k in row and row[k].get('location')!=location for k in ('cross_object_play_basis','material_affect_play_basis')):return None
     if (len(choices)!=1 or choices[0] not in alternative.get('material_exercise_choices',[])
             or row['id'] not in alternative.get('source_investment_refs',[])
             or not material_investment_standing(actor,row)):return None
@@ -405,7 +412,7 @@ def _material_play_reconstitution_pairs(owner,obj,event_ref,experience_ref,*,lim
         parent=parents[0]
         if (parent.get('actor')!=aid or parent.get('material_object_ref')!=obj or parent.get('status')!='ACTIVE'
                 or parent.get('orientation')!=selected.get('orientation') or digest(parent)!=selected.get('investment_digest')
-                or not any(k in parent for k in ('material_play_investment_basis','material_play_reconstitution_basis'))):continue
+                or not any(k in parent for k in ('material_play_investment_basis','material_play_reconstitution_basis','cross_object_play_basis'))):continue
         for prior in course:
             if prior['event_ref']!=path.get('event') or prior['experience_ref']!=path.get('experience_ref'):continue
             exercise=_performed_material_course(owner,prior,op)
@@ -441,11 +448,137 @@ def possible_material_play_reconstitutions(owner,obj,event_ref,experience_ref):
             if read(parent)][-12:]
 
 
+def _cross_object_play_pairs(owner,obj,event_ref,experience_ref,*,limit=12,expected=None):
+    """Earlier actually exercised concern as possible constituent of new meaning.
+
+    Require distinct independently performed receiving activity. Do not infer
+    object equivalence, transfer of ability, identical value or causal motive.
+    """
+    from .ordinary_occasions import MATERIAL_PLAY_ACTIVITIES
+    aid=owner['id'] if isinstance(owner,dict) else owner.actor
+    def rows(key):return owner.get(key,[]) if isinstance(owner,dict) else getattr(owner,key,[])
+    ids=[q.get('id') for q in rows('object_encounters')]
+    if len(ids)!=len(set(ids)):return []
+    positions={ref:i for i,ref in enumerate(ids)}
+    current=[q for q in _material_variation_course(owner,obj,limit=limit)
+             if q['event_ref']==event_ref and q['experience_ref']==experience_ref]
+    if not current:return []
+    out=[]
+    for path in rows('evidence_paths'):
+        selected=path.get('selected_material_play_exercise_analytic_only')
+        if type(selected) is not dict or (expected is not None and selected!=expected.get('selected_exercise')):continue
+        source=selected.get('material_object_ref');operation=selected.get('operation')
+        if (type(source) is not str or source==obj or type(operation) is not str
+                or operation not in MATERIAL_PLAY_ACTIVITIES
+                or selected.get('actor')!=aid or type(selected.get('as_of_clock')) is not int
+                or selected.get('not_a_causal_self_explanation') is not True
+                or selected.get('id')!=stable_id('selected_material_play_exercise',{k:v for k,v in selected.items() if k!='id'})):continue
+        parents=[q for q in rows('material_investments') if q.get('id')==selected.get('investment_ref')]
+        if len(parents)!=1:continue
+        parent=parents[0]
+        if (parent.get('actor')!=aid or parent.get('material_object_ref')!=source
+                or parent.get('status')!='ACTIVE' or parent.get('orientation')!=selected.get('orientation')
+                or digest(parent)!=selected.get('investment_digest')
+                or not any(k in parent for k in ('material_play_investment_basis','material_play_reconstitution_basis','cross_object_play_basis'))):continue
+        refs=parent.get('source_personal_encounter_refs',[])
+        if type(refs) is not list or not refs or any(type(q) is not str or q not in positions for q in refs):continue
+        for prior in _material_variation_course(owner,source,limit=None):
+            if (prior['event_ref']!=path.get('event') or prior['experience_ref']!=path.get('experience_ref')
+                    or parent.get('origin_event')==prior['event_ref'] or max(positions[q] for q in refs)>=positions[prior['encounter_ref']]):continue
+            exercise=_performed_material_course(owner,prior,operation)
+            if (not exercise or exercise['clock']!=selected['as_of_clock']+1 or exercise['option_ref']!=selected.get('option_ref')
+                    or exercise['world_request']!=selected.get('world_request')
+                    or exercise['occasion_terms']!=selected.get('occasion_terms')):continue
+            es=[q for q in rows('lived_genesis_episodes') if q.get('id')==exercise['episode_ref']]
+            if len(es)!=1 or es[0].get('location')!=selected.get('location'):continue
+            for later in current:
+                op=later.get('own_attempt_as_felt')
+                if (type(op) is not str or op not in MATERIAL_PLAY_ACTIVITIES
+                        or prior['event_ref']==event_ref or positions[prior['encounter_ref']]>=positions[later['encounter_ref']]):continue
+                receiving=_performed_material_course(owner,later,op)
+                if (not receiving or exercise['clock']>=receiving['clock']
+                        or exercise['world_request']['material_object_ref']==receiving['world_request']['material_object_ref']
+                        or prior['received_material_variation']['act_ref']==later['received_material_variation']['act_ref']):continue
+                rs=[q for q in rows('lived_genesis_episodes') if q.get('id')==receiving['episode_ref']]
+                if len(rs)!=1 or type(rs[0].get('location')) is not str:continue
+                b={'actor':aid,'material_object_ref':obj,'source_material_object_ref':source,
+                    'origin_event':event_ref,'origin_experience_ref':experience_ref,'location':rs[0]['location'],
+                    'prior_investment_ref':parent['id'],'prior_investment_digest':digest(parent),
+                    'selected_exercise':copy(selected),'actual_source_exercise':exercise,'actual_receiving_activity':receiving,
+                    **({'prior_cross_object_play_meaning':parent.get('cross_object_play_meaning')} if 'cross_object_play_basis' in parent else {}),
+                    'not_equivalence_transfer_or_necessary_meaning':True}
+                basis={'id':stable_id('cross_object_play_basis',b),**b}
+                if expected is None or expected==basis:out.append((basis,parent))
+    return out
+
+
+def possible_cross_object_play_meanings(owner,obj,event_ref,experience_ref):
+    read=_material_standing_reader(owner)
+    return [b for b,parent in _cross_object_play_pairs(owner,obj,event_ref,experience_ref) if read(parent)][-12:]
+
+
+def material_affect_play_bases(owner,obj,event_ref,experience_ref,*,expected=None):
+    """A later actual elected play course under a particular prior valuation.
+
+    Co-recruitment is not proof of motive or use. The new concern is a
+    separate acquisition, not a revision of either remembered concern.
+    Restrict the initial entrance to the qualified cross-object pair affect.
+    """
+    from .expectation_afterlife import lived_affect_standing
+    from .ordinary_occasions import MATERIAL_PLAY_ACTIVITIES
+    aid=owner['id'] if isinstance(owner,dict) else owner.actor
+    def get(k,default):return owner.get(k,default) if isinstance(owner,dict) else getattr(owner,k,default)
+    paths=[p for p in get('evidence_paths',[]) if p.get('event')==event_ref and p.get('experience_ref')==experience_ref]
+    if len(paths)!=1:return []
+    path=paths[0];out=[]
+    refs=path.get('pre_event_affective_recruitment_analytic_only',[])
+    if type(refs) is not list or any(type(q) is not str for q in refs) or len(set(refs))!=len(refs):return []
+    forms=get('forms',{})
+    # Avoid scanning the variation history for every ordinary object if
+    # none of its particular valuations was recruited before this event.
+    def particular(fid):
+        f=forms.get(fid);a=f.get('lived_affect') if isinstance(f,dict) else None
+        b=a.get('basis') if isinstance(a,dict) else None
+        s=b.get('material_affect_scope') if isinstance(b,dict) else None
+        return (isinstance(s,dict) and s.get('material_object_ref')==obj
+                and b.get('source_kind')=='PRIVATE_COMPARISON'
+                and isinstance(s.get('cross_object_ancestry'),dict))
+    refs=[fid for fid in refs if particular(fid)]
+    if not refs:return []
+    for variation in _material_variation_course(owner,obj,limit=None):
+        if variation.get('event_ref')!=event_ref or variation.get('experience_ref')!=experience_ref:continue
+        op=variation.get('own_attempt_as_felt')
+        if type(op) is not str or op not in MATERIAL_PLAY_ACTIVITIES:continue
+        course=_performed_material_course(owner,variation,op)
+        if not course:continue
+        eps=[q for q in get('lived_genesis_episodes',[]) if q.get('id')==course['episode_ref']]
+        if len(eps)!=1 or type(eps[0].get('location')) is not str:continue
+        loc=eps[0]['location']
+        for fid in refs:
+            if expected is not None and fid!=expected.get('affect_ref'):continue
+            f=forms.get(fid,{})
+            affect=f.get('lived_affect') or {};b=affect.get('basis') or {};scope=b.get('material_affect_scope')
+            if (f.get('actor')!=aid or f.get('id')!=fid or affect.get('id')!=fid
+                    or b.get('source_kind')!='PRIVATE_COMPARISON' or type(scope) is not dict
+                    or type(scope.get('cross_object_ancestry')) is not dict or scope.get('material_object_ref')!=obj
+                    or type(b.get('clock')) is not int or b['clock']>=course['clock']
+                    or b.get('location')!=loc or not lived_affect_standing(owner,f)):continue
+            record={'actor':aid,'material_object_ref':obj,'origin_event':event_ref,
+                    'origin_experience_ref':experience_ref,'location':loc,'affect_ref':fid,
+                    'affect_constitution_digest':digest(affect),'material_affect_scope':copy(scope),
+                    'later_independent_course':course,'receiving_path_digest':digest(path),
+                    'not_necessary_causal_use_or_revision':True}
+            basis={'id':stable_id('material_affect_play_basis',record),**record}
+            if expected is None or basis==expected:out.append(basis)
+    # Historical standing uses exact expected basis, independent of roster bound.
+    return out[-8:] if expected is None else out
+
+
 def _revisable_material_basis(record):
     bases=[record[k] for k in ('material_revision_basis','open_material_basis',
             'reciprocal_material_basis','own_product_reencounter_basis') if k in record]
     if len(bases)!=1 or any(k in record for k in ('material_variation_basis',
-            'material_play_investment_basis','material_play_reconstitution_basis')):return None
+            'material_play_investment_basis','material_play_reconstitution_basis','cross_object_play_basis')):return None
     b=bases[0]
     if not isinstance(b,dict):return None
     t=b.get('later_inspection') or {};clock=t.get('clock');site=b.get('location')
@@ -605,6 +738,15 @@ def admit_material_investment(actor,experience,event_ref,candidate):
            'own_product_reencounter_basis_ref')
     if 'own_product_reencounter_basis_ref' in candidate and sum(k in candidate for k in typed)!=1:
         raise ValueError('OWN_PRODUCT_REENCOUNTER_MIXED_BASIS')
+    affect_play=None;affect_meaning=None
+    if 'material_affect_play_basis' in candidate or 'affect_play_meaning' in candidate:
+        if set(candidate)!={'kind','material_object_ref','orientation','material_affect_play_basis','affect_play_meaning'}:
+            raise ValueError('MATERIAL_AFFECT_PLAY_MIXED_BASIS')
+        affect_play=candidate.get('material_affect_play_basis');affect_meaning=candidate.get('affect_play_meaning')
+        if (type(affect_play) is not dict or type(affect_meaning) is not str
+                or not affect_meaning.strip() or len(affect_meaning)>512
+                or affect_play not in material_affect_play_bases(actor,obj,event_ref,experience.get('ref'))):
+            raise ValueError('MATERIAL_AFFECT_PLAY_NOT_QUALIFIED')
     variation_basis=None
     if 'material_variation_basis' in candidate:
         if any(k in candidate for k in ('material_revision_basis_ref','open_material_basis_ref','reciprocal_material_basis_ref','personal_meaning')):
@@ -627,6 +769,16 @@ def admit_material_investment(actor,experience,event_ref,candidate):
         play_revision=candidate['material_play_reconstitution_basis']
         if type(play_revision) is not dict or play_revision not in possible_material_play_reconstitutions(actor,obj,event_ref,experience.get('ref')):
             raise ValueError('MATERIAL_PLAY_RECONSTITUTION_NOT_QUALIFIED')
+    cross=None;cross_meaning=None
+    if 'cross_object_play_basis' in candidate or 'cross_object_play_meaning' in candidate:
+        if any(k in candidate for k in ('material_play_investment_basis','material_play_reconstitution_basis',
+                'material_variation_basis','material_revision_basis_ref','open_material_basis_ref',
+                'reciprocal_material_basis_ref','own_product_reencounter_basis_ref','personal_meaning')):
+            raise ValueError('CROSS_OBJECT_PLAY_MIXED_BASIS')
+        cross=candidate.get('cross_object_play_basis');cross_meaning=candidate.get('cross_object_play_meaning')
+        if (type(cross_meaning) is not str or not cross_meaning.strip() or len(cross_meaning)>512
+                or type(cross) is not dict or cross not in possible_cross_object_play_meanings(actor,obj,event_ref,experience.get('ref'))):
+            raise ValueError('CROSS_OBJECT_PLAY_NOT_QUALIFIED')
     reciprocal=None;open_basis=None;revision=None;reencounter=None
     if 'own_product_reencounter_basis_ref' in candidate:
         from .historical_productive_reciprocity import qualify_own_product_reencounter
@@ -651,6 +803,8 @@ def admit_material_investment(actor,experience,event_ref,candidate):
         **({'material_variation_basis':variation_basis} if variation_basis is not None else {}),
         **({'material_play_investment_basis':copy(play_basis)} if play_basis is not None else {}),
         **({'material_play_reconstitution_basis':copy(play_revision)} if play_revision is not None else {}),
+        **({'cross_object_play_basis':copy(cross),'cross_object_play_meaning':cross_meaning} if cross is not None else {}),
+        **({'material_affect_play_basis':copy(affect_play),'affect_play_meaning':affect_meaning} if affect_play is not None else {}),
         'self_understanding':'NOT_IMPUTED_BY_ANALYST',
         'actual_object_ownership':'WORLD_FACT_NOT_MODIFIED',
         'other_actor_investment':'UNKNOWN_AND_INDEPENDENT',
@@ -703,6 +857,22 @@ def _local_material_investment_standing(owner, record):
                 or q['id']!=stable_id('object_experience',{'actor':aid,'event':ev,'cue':sign,'object':obj})
                 or not any(c.get('ref')==sign and c.get('kind')==q.get('source_kind')
                            for c in paths[0].get('lived_affect_signs_analytic_only',[]))):return False
+    if 'material_affect_play_basis' in record or 'affect_play_meaning' in record:
+        b=record.get('material_affect_play_basis');meaning=record.get('affect_play_meaning')
+        if (type(b) is not dict or type(meaning) is not str or not meaning.strip() or len(meaning)>512
+                or any(k in record for k in ('cross_object_play_basis','cross_object_play_meaning',
+                    'material_play_investment_basis','material_play_reconstitution_basis','material_variation_basis',
+                    'material_revision_basis','open_material_basis','reciprocal_material_basis',
+                    'own_product_reencounter_basis','personal_meaning'))
+                or b.get('origin_event')!=ev or b.get('origin_experience_ref')!=ex or b.get('material_object_ref')!=obj
+                or len(material_affect_play_bases(owner,obj,ev,ex,expected=b))!=1):return False
+        return True
+    if 'cross_object_play_basis' in record or 'cross_object_play_meaning' in record:
+        b=record.get('cross_object_play_basis');meaning=record.get('cross_object_play_meaning')
+        if (type(b) is not dict or type(meaning) is not str or not meaning.strip() or len(meaning)>512
+                or any(k in record for k in ('material_play_investment_basis','material_play_reconstitution_basis',
+                    'material_variation_basis','material_revision_basis','open_material_basis','reciprocal_material_basis','own_product_reencounter_basis','personal_meaning'))
+                or b.get('origin_event')!=ev or b.get('origin_experience_ref')!=ex or b.get('material_object_ref')!=obj):return False
     if 'own_product_reencounter_basis' in record:
         from .historical_productive_reciprocity import own_product_reencounter_standing
         b=record['own_product_reencounter_basis'];meaning=record.get('personal_meaning')
@@ -781,8 +951,11 @@ def _material_standing_reader(owner):
                 valid=memo[key];break
             seen.add(ref);chain.append(key)
             if not _local_material_investment_standing(owner,current):break
-            basis=current.get('material_play_reconstitution_basis')
+            basis=current.get('cross_object_play_basis')
             if basis is not None:
+                pairs=_cross_object_play_pairs(owner,current['material_object_ref'],current['origin_event'],
+                    current['experience_ref'],limit=None,expected=basis)
+            elif (basis:=current.get('material_play_reconstitution_basis')) is not None:
                 pairs=_material_play_reconstitution_pairs(owner,current['material_object_ref'],
                     current['origin_event'],current['experience_ref'],limit=None,expected=basis)
             else:
@@ -809,7 +982,7 @@ def standing_material_investments(owner,present,location):
     read=_material_standing_reader(owner)
     admitted=[x for x in records if x.get('material_object_ref') in present and x.get('status')=='ACTIVE' and read(x)
               and all(k not in x or x[k].get('location')==location for k in
-                      ('reciprocal_material_basis','open_material_basis','material_revision_basis','own_product_reencounter_basis'))]
+                      ('reciprocal_material_basis','open_material_basis','material_revision_basis','own_product_reencounter_basis','cross_object_play_basis','material_affect_play_basis'))]
     replaced={r['material_revision_basis']['prior_investment_ref'] for r in admitted if 'material_revision_basis' in r}
     return [r for r in admitted if r['id'] not in replaced]
 

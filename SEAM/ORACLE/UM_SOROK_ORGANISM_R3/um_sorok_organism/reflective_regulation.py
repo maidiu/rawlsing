@@ -305,7 +305,8 @@ def qualify_received_event_memory(actor,experience,event_ref,entry,candidate):
     if not received_event_memory_standing(actor,actor['id'],entry):raise ValueError('RECEIVED_EVENT_MEMORY_UNQUALIFIED')
 
 
-def offer_private_rehearsals(actor,clock,location,available_operations,*,body=None, comparison=False):
+def offer_private_rehearsals(actor,clock,location,available_operations,*,body=None, comparison=False,
+                             _ordinary_memory_refs=None):
     """Actor-local, finite recollective opportunities; no matching external cue required.
 
     Historical memory is fallible acquired content, not a replay of a world
@@ -321,7 +322,9 @@ def offer_private_rehearsals(actor,clock,location,available_operations,*,body=No
     # explicitly accessible is not silently forgotten because unrelated
     # events displaced its origin from an arbitrary tail window.
     from .historical_memory_access import restored_access_qualified
+    if _ordinary_memory_refs is not None and not comparison:return []
     memories=[m for m in actor.get('memories',[]) if m.get('status')=='ACTOR_ACCESSIBLE'
+              and (_ordinary_memory_refs is None or m.get('id') in _ordinary_memory_refs)
               and restored_access_qualified(actor,m,clock)
               and isinstance(m.get('origin'),list) and len(m['origin'])==1
               and type(m['origin'][0]) is str]
@@ -365,7 +368,7 @@ def offer_private_rehearsals(actor,clock,location,available_operations,*,body=No
             linked=[a for a in affects.get(origins[0],[])
                     if a.get('basis',{}).get('formation_source')!='OWN_ORDINARY_PROJECT_EXERCISE']
         # Keep the memory-only course distinct from affect-directed rehearsal.
-        for aff in [*linked,None]:
+        for aff in ([None] if _ordinary_memory_refs is not None else [*linked,None]):
             ar=aff['id'] if aff else None
             if not comparison and any(x.get('affect_ref')==ar for x in m.get('private_rehearsals',[])):continue
             basis={'actor':aid,'as_of_clock':clock,'location':location,
@@ -449,7 +452,8 @@ def _historical_own_play_investment_object(history,memory,record,basis):
     if (not isinstance(basis,dict) or basis.get('actor')!=aid
             or basis.get('material_object_ref')!=obj
             or basis.get('origin_event')!=ev or basis.get('origin_experience_ref')!=ex):return None
-    later=basis.get('later_independent_course')
+    cross=record.get('cross_object_play_basis')
+    later=basis.get('actual_receiving_activity') if cross is not None else basis.get('later_independent_course')
     if not isinstance(later,dict):return None
     encounter=later.get('encounter')
     if not isinstance(encounter,dict):return None
@@ -468,8 +472,12 @@ def _historical_own_play_investment_object(history,memory,record,basis):
     if _performed_material_course(history,encounter,op)!=later or not material_investment_standing(history,record):return None
     origin={'event_ref':ev,'experience_ref':ex,'clock':later['clock'],'sign_ref':sign,
             'operation':op,'encounter_ref':encounter['encounter_ref'],'episode_ref':later['episode_ref']}
-    return {'investment_ref':record['id'],'material_object_ref':obj,'investment_digest':digest(record),
+    result={'investment_ref':record['id'],'material_object_ref':obj,'investment_digest':digest(record),
             'origin_own_material_play':origin,'not_current_activation_or_verified_self_explanation':True}
+    if cross is not None:
+        result['cross_object_play_source']={k:cross[k] for k in ('source_material_object_ref','prior_investment_ref','prior_investment_digest')}
+        result['cross_object_play_source']['basis_digest']=digest(cross)
+    return result
 
 
 def _historical_received_play_investment_object(history,memory,record,basis):
@@ -550,7 +558,8 @@ def _historical_material_investment_object(history, memory, investment_ref):
     r=rows[0]
     typed=[k for k in ('material_revision_basis','open_material_basis',
                        'reciprocal_material_basis','own_product_reencounter_basis',
-                       'material_play_investment_basis','material_play_reconstitution_basis',
+                       'material_play_investment_basis','material_play_reconstitution_basis','cross_object_play_basis',
+                       'material_affect_play_basis',
                        'material_variation_basis') if k in r]
     if len(typed)!=1:return None
     b=r[typed[0]]
@@ -561,7 +570,7 @@ def _historical_material_investment_object(history, memory, investment_ref):
     if typed[0]=='material_play_reconstitution_basis':
         return _historical_received_play_investment_object(history,memory,r,b)
     if 'received_event_memory' in memory:return None
-    if typed[0]=='material_play_investment_basis':
+    if typed[0] in ('material_play_investment_basis','cross_object_play_basis','material_affect_play_basis'):
         return _historical_own_play_investment_object(history,memory,r,b)
     if typed[0]=='material_variation_basis':return None
     later=b.get('later_inspection');obj=r.get('material_object_ref')
@@ -660,6 +669,12 @@ def _comparison_source_witness(history, aid, option, *, product_validator=None):
         from .relational_metabolism import affective_motif_object
         obj=option['affective_motif_object']
         if affective_motif_object(history,m,obj.get('motif_ref'))!=obj:return None
+    if 'operative_self_object' in option:
+        from .historical_private_self import historical_self_object,OTHER_OBJECTS
+        obj=option['operative_self_object']
+        if (type(obj) is not dict or option.get('affect_ref') is not None
+                or any(k in option for k in OTHER_OBJECTS if k!='operative_self_object')
+                or historical_self_object(history,m,obj.get('self_ref'))!=obj):return None
     if 'material_investment_object' in option:
         obj=option['material_investment_object']
         if (not isinstance(obj,dict) or option.get('affect_ref') is not None
@@ -750,6 +765,44 @@ def offer_private_comparisons(actor,clock,location,available_operations,*,body=N
             if len(material)>=8:break
         if len(material)>=8:break
     rows+=material
+    from .historical_private_self import historical_self_object,OTHER_OBJECTS,SPECIAL_MEMORY
+    # Select distinct self-organizations through actual accessible founding
+    # memories, independently of the generic latest-12 memory roster. This
+    # is an extra bounded typed family, not deletion of general memories.
+    from .historical_memory_access import restored_access_qualified
+    self_origins={}
+    for row in actor.get('self_model',{}).get('operative',[]):
+        self_origins.setdefault(row.get('origin_event'),[]).append(row)
+    targets=[];seen=set()
+    for m in reversed(actor.get('memories',[])):
+        origin=m.get('origin')
+        if (m.get('status')!='ACTOR_ACCESSIBLE' or type(origin) is not list or len(origin)!=1
+                or origin[0] not in self_origins or any(k in m for k in SPECIAL_MEMORY)
+                or not restored_access_qualified(actor,m,clock)):continue
+        for row in self_origins[origin[0]]:
+            if row['id'] in seen:continue
+            obj=historical_self_object(actor,m,row['id'])
+            if obj:
+                targets.append((m['id'],obj));seen.add(row['id'])
+            if len(targets)>=8:break
+        if len(targets)>=8:break
+    ordinary={q['memory_ref']:q for q in rows if q.get('affect_ref') is None
+              and not any(k in q for k in (*OTHER_OBJECTS,*SPECIAL_MEMORY))}
+    missing={ref for ref,_ in targets if ref not in ordinary}
+    if missing:
+        for q in offer_private_rehearsals(actor,clock,location,available_operations,body=body,
+                                         comparison=True,_ordinary_memory_refs=missing):
+            if q.get('affect_ref') is None and not any(k in q for k in (*OTHER_OBJECTS,*SPECIAL_MEMORY)):
+                ordinary[q['memory_ref']]=q
+    self_objects=[]
+    for ref,obj in targets:
+        q=ordinary.get(ref)
+        if not q:continue
+        opt={**copy(q),'operative_self_object':obj}
+        basis={k:copy(v) for k,v in opt.items() if k not in ('rehearsal_id','remembered_content_hypothesis','affective_object','not_current_perception_or_accurate_memory_proof','carrier_operation','grade')}
+        opt['rehearsal_id']=stable_id('private_rehearsal_option',basis)
+        if _comparison_source_witness(actor,actor['id'],opt):self_objects.append(opt)
+    rows+=self_objects
     rows=[q for q in rows if not q.get('private_motif_memory') or q.get('affective_motif_object',{}).get('motif_ref')==q['private_motif_memory']['motif_ref']]
     return rows if len({q['memory_event_ref'] for q in rows})>=2 else []
 
