@@ -1,0 +1,109 @@
+{
+  "base_manifest": "0fbffeeb4a034eba94886aeeac02e198ebf57f202b60edfd9720857ef7538ded",
+  "base_db": "9fef400cd94c914fb005ef6d0f6226a219db5bafed3d0070e86c14522bcbd0cd",
+  "base_common_head": "556fe0c62b5e71d6468f7a61e97dd63e54ba88c4",
+  "scope": "Exact source-qualified contextual receiving; original author/independent scopes conserved; no protected or engineering authority, no new organism execution.",
+  "sources": {
+    "M22": {
+      "archive_sha256": "5df6c3cc156ff4ad7f811d8cdb829df7672e87c81e7a926e3d5c045d524ada90",
+      "file_id": "file_00000000e7bc8212a512a1bf226b1a12",
+      "comment_id": "7445475381",
+      "archive_members": 22,
+      "head": "7d6807761f1df59b79d2eb35d372c5311772a693",
+      "verified_changed_blobs": 3
+    },
+    "M23": {
+      "archive_sha256": "f2c6e4187e2b5164b265acc71460d98569dbad4021db6efa8d8867e81abcfcfb",
+      "file_id": "file_0000000040788212aee949c30bb434bc",
+      "comment_id": "7447001609",
+      "archive_members": 21,
+      "head": "837fcbe170485c9f663eb105bceac3ef1ed67e91",
+      "verified_changed_blobs": 3
+    },
+    "M24": {
+      "archive_sha256": "39ec11345797abebcb26e5734ffa8cf9b722e94db9e929dd7ce2df34904f39ad",
+      "file_id": "file_00000000987482128efcfbcd87cbd300",
+      "comment_id": "7448731629",
+      "archive_members": 24,
+      "head": "815842014fec1ec81456285b8dfd405af1929649",
+      "verified_changed_blobs": 3
+    },
+    "X22": {
+      "archive_sha256": "8d9bc78577c17f5d866712effee7e23bf840d97f2bf2be815aada4673a1e748c",
+      "file_id": "file_00000000ac2c8212b5104a21ba12a89a",
+      "comment_id": "7447016855",
+      "archive_members": 176,
+      "head": "d8b60b4469b21fa9bc01bc7eb91fa1ace01a430f",
+      "parents": [
+        "ee256cbb708f68502534bad4fa46663d9f8b6c08",
+        "7d6807761f1df59b79d2eb35d372c5311772a693"
+      ],
+      "verified_source_subset": 154,
+      "changed_blobs_verified": 6,
+      "changed_blobs": {
+        "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h22_m1_particular_reference_reconstitution.py": "7a60989cab82a858ce07ffae4e753647b1c649e0",
+        "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h22_m2_borrowed_repair.py": "90c10db7094465685dc26c58ec10131154ce0d14",
+        "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/cultural_mediation.py": "e15368ebebfa5411ae37a9e22de814596fb4b254",
+        "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/material_conjunction.py": "865bd36f395e18dafec882297ad01644c30f65b8",
+        "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/material_objects.py": "61747d38605c77e7bf8df8d8a06533d7665d05dd",
+        "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py": "06d09cd06f938b0f87a47ced45dc155c590e98d8"
+      }
+    },
+    "X23": {
+      "archive_sha256": "40e906cdbe4ad2b398c4865d8d8393ad761d97d0d7c468c92259996e9bc33a68",
+      "file_id": "file_0000000092e08212bca68db5f23464d6",
+      "comment_id": "7448751310",
+      "archive_members": 172,
+      "head": "e9fb0f5c0c1d6c1161d5669b85ed982434dd3a3d",
+      "parents": [
+        "d8b60b4469b21fa9bc01bc7eb91fa1ace01a430f",
+        "837fcbe170485c9f663eb105bceac3ef1ed67e91"
+      ],
+      "verified_source_subset": 157,
+      "changed_blobs_verified": 6,
+      "changed_blobs": {
+        "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/co_regulation_history.py": "61f136ffc5b080c6282c7af4f51cae18942cd675",
+        "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h23_m1_recurrent_relational_reconstitution.py": "6848b91bc475c5c383e3cdfcb43bb0ce84342bb1",
+        "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_cultural_mediation_r3.py": "4e9560438869ed30c3d3d512b9c89537b7ad3b1e",
+        "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/material_conjunction.py": "4a0b08e739c50dcb87d4c1076c901a488f253393",
+        "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/material_objects.py": "bf6b7570fb28923a2064a828a85875f72662fff1",
+        "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h23_m2_repair_efficacy.py": "499a6738d3e00aaf63e386a161a2d2acfca2f3b2"
+      }
+    },
+    "BG06": {
+      "archive_sha256": "69ed370ac3ecfa56d86c751746653ff49e294744a219957731b70409709b5c28",
+      "file_id": "file_0000000002c482129c7fda325a9bce06",
+      "comment_id": "7448698603",
+      "archive_members": 13,
+      "manifest_payloads_verified": 12
+    },
+    "AG03": {
+      "archive_sha256": "52ab7ed5f26f2dcaaef47b080af3e546564b9ed3643ba7547d253a9f1f2971fd",
+      "file_id": "file_000000005cb082128971371ba2cf4677",
+      "comment_id": "7444563766",
+      "archive_members": 19,
+      "manifest_payloads_verified": 18
+    },
+    "AG05": {
+      "archive_sha256": "1a413490b601a93111a1a8fc661ee688daf5198260d49c596ddfb1a2c207ce09",
+      "file_id": "file_0000000031408212905bcbc189c512d2",
+      "comment_id": "7445425355",
+      "archive_members": 20,
+      "manifest_payloads_verified": 19
+    },
+    "AG06": {
+      "archive_sha256": "4b53bdfaedfaeefddb4447b73bce3da29a2657988ebd99f025c15118715fc269",
+      "file_id": "file_00000000b5bc82128dc263887bbefcef",
+      "comment_id": "7446916185",
+      "archive_members": 10,
+      "manifest_payloads_verified": 9
+    },
+    "H14": {
+      "archive_sha256": "14bc2ed0b0151cc52206d3533a03a3c25b654fcd20aeb436c598259131085c79",
+      "file_id": "file_000000000be08212a3caf87aaaea6722",
+      "comment_id": "7447006308",
+      "archive_members": 19,
+      "manifest_payloads_verified": 18
+    }
+  }
+}

@@ -1,0 +1,228 @@
+﻿2026-11-11T20:06:08.4717675Z Current runner version: '2.338.2'
+2026-11-11T20:06:08.4746419Z ##[group]Runner Image Provisioner
+2026-11-11T20:06:08.4747654Z Hosted Compute Agent
+2026-11-11T20:06:08.4748315Z Version: 20261028.624
+2026-11-11T20:06:08.4748962Z Commit: 54898b74c23fde5556c9b3c3a2290865feef0dfe
+2026-11-11T20:06:08.4749771Z Build Date: 2026-10-28T21:51:42Z
+2026-11-11T20:06:08.4750500Z Worker ID: {100159c0-e915-43ac-865b-9cdd262cefd6}
+2026-11-11T20:06:08.4751402Z Region: us-east-1
+2026-11-11T20:06:08.4751986Z Cloud: AWS
+2026-11-11T20:06:08.4752556Z ##[endgroup]
+2026-11-11T20:06:08.4754235Z ##[group]Operating System
+2026-11-11T20:06:08.4754952Z Ubuntu
+2026-11-11T20:06:08.4755504Z 26.04.1
+2026-11-11T20:06:08.4756026Z LTS
+2026-11-11T20:06:08.4756606Z ##[endgroup]
+2026-11-11T20:06:08.4757227Z ##[group]Runner Image
+2026-11-11T20:06:08.4758173Z Image: ubuntu-26.04
+2026-11-11T20:06:08.4758790Z Version: 20261101.64.1
+2026-11-11T20:06:08.4760199Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261101.64/images/ubuntu/Ubuntu2604-Readme.md
+2026-11-11T20:06:08.4761911Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261101.64
+2026-11-11T20:06:08.4762840Z ##[endgroup]
+2026-11-11T20:06:08.4763968Z ##[group]GITHUB_TOKEN Permissions
+2026-11-11T20:06:08.4766520Z Contents: read
+2026-11-11T20:06:08.4767242Z Metadata: read
+2026-11-11T20:06:08.4768112Z ##[endgroup]
+2026-11-11T20:06:08.4770245Z Secret source: Actions
+2026-11-11T20:06:08.4771712Z Cache mode: write
+2026-11-11T20:06:08.4772527Z Prepare workflow directory
+2026-11-11T20:06:08.5120790Z Prepare all required actions
+2026-11-11T20:06:08.5173103Z Getting action download info
+2026-11-11T20:06:08.6563944Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-11-11T20:06:10.2113954Z Download action repository 'actions/setup-python@v5' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+2026-11-11T20:06:10.4772625Z Complete job name: independent-repair
+2026-11-11T20:06:10.5454115Z ##[group]Run actions/checkout@v4
+2026-11-11T20:06:10.5455118Z with:
+2026-11-11T20:06:10.5455778Z   repository: maidiu/rawlsing
+2026-11-11T20:06:10.5459788Z   token: ***
+2026-11-11T20:06:10.5460452Z   ssh-strict: true
+2026-11-11T20:06:10.5461119Z   ssh-user: git
+2026-11-11T20:06:10.5461792Z   persist-credentials: true
+2026-11-11T20:06:10.5462486Z   clean: true
+2026-11-11T20:06:10.5463176Z   sparse-checkout-cone-mode: true
+2026-11-11T20:06:10.5463931Z   fetch-depth: 1
+2026-11-11T20:06:10.5464572Z   fetch-tags: false
+2026-11-11T20:06:10.5465245Z   show-progress: true
+2026-11-11T20:06:10.5465908Z   lfs: false
+2026-11-11T20:06:10.5466579Z   submodules: false
+2026-11-11T20:06:10.5467243Z   set-safe-directory: true
+2026-11-11T20:06:10.5468142Z   allow-unsafe-pr-checkout: false
+2026-11-11T20:06:10.5469105Z ##[endgroup]
+2026-11-11T20:06:14.3436967Z Syncing repository: maidiu/rawlsing
+2026-11-11T20:06:14.3439074Z ##[group]Getting Git version info
+2026-11-11T20:06:14.3439886Z Working directory is '/home/runner/work/rawlsing/rawlsing'
+2026-11-11T20:06:14.3440812Z [command]/usr/bin/git version
+2026-11-11T20:06:14.3532686Z git version 2.56.0
+2026-11-11T20:06:14.3551566Z ##[endgroup]
+2026-11-11T20:06:14.3573732Z Temporarily overriding HOME='/home/runner/work/_temp/cf420f0c-e90c-4a6e-b327-d2a1d9affced' before making global git config changes
+2026-11-11T20:06:14.3574644Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-11T20:06:14.3575454Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/rawlsing/rawlsing
+2026-11-11T20:06:14.4057700Z Deleting the contents of '/home/runner/work/rawlsing/rawlsing'
+2026-11-11T20:06:14.4063994Z ##[group]Initializing the repository
+2026-11-11T20:06:14.4064627Z [command]/usr/bin/git init /home/runner/work/rawlsing/rawlsing
+2026-11-11T20:06:14.4557030Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-11-11T20:06:14.4557984Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-11-11T20:06:14.4558834Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-11-11T20:06:14.4559182Z hint: call:
+2026-11-11T20:06:14.4559408Z hint:
+2026-11-11T20:06:14.4559821Z hint: 	git config --global init.defaultBranch <name>
+2026-11-11T20:06:14.4560125Z hint:
+2026-11-11T20:06:14.4560478Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-11-11T20:06:14.4560909Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-11-11T20:06:14.4561400Z hint:
+2026-11-11T20:06:14.4561710Z hint: 	git branch -m <name>
+2026-11-11T20:06:14.4562017Z hint:
+2026-11-11T20:06:14.4562399Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-11-11T20:06:14.4584964Z Initialized empty Git repository in /home/runner/work/rawlsing/rawlsing/.git/
+2026-11-11T20:06:14.4587128Z [command]/usr/bin/git remote add origin https://github.com/maidiu/rawlsing
+2026-11-11T20:06:14.4640038Z ##[endgroup]
+2026-11-11T20:06:14.4640543Z ##[group]Disabling automatic garbage collection
+2026-11-11T20:06:14.4641200Z [command]/usr/bin/git config --local gc.auto 0
+2026-11-11T20:06:14.4663161Z ##[endgroup]
+2026-11-11T20:06:14.4663766Z ##[group]Setting up auth
+2026-11-11T20:06:14.4668461Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-11T20:06:14.4692371Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-11T20:06:14.9316803Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-11T20:06:14.9357187Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-11T20:06:14.9547117Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-11T20:06:14.9570277Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-11-11T20:06:14.9743727Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-11-11T20:06:14.9769834Z ##[endgroup]
+2026-11-11T20:06:14.9770648Z ##[group]Fetching the repository
+2026-11-11T20:06:14.9776423Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +87366c73c0d571cd73b6443559bcf01e50d78d2f:refs/remotes/pull/907/merge
+2026-11-11T20:06:18.0091479Z From https://github.com/maidiu/rawlsing
+2026-11-11T20:06:18.0103587Z  * [new ref]         87366c73c0d571cd73b6443559bcf01e50d78d2f -> pull/907/merge
+2026-11-11T20:06:18.0111222Z ##[endgroup]
+2026-11-11T20:06:18.0112045Z ##[group]Determining the checkout info
+2026-11-11T20:06:18.0112879Z ##[endgroup]
+2026-11-11T20:06:18.0113410Z [command]/usr/bin/git sparse-checkout disable
+2026-11-11T20:06:18.0198696Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-11-11T20:06:18.0212960Z ##[group]Checking out the ref
+2026-11-11T20:06:18.0228249Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/907/merge
+2026-11-11T20:06:19.0788761Z Updating files:  78% (7579/9708)
+2026-11-11T20:06:19.0870393Z Updating files:  79% (7670/9708)
+2026-11-11T20:06:19.0980672Z Updating files:  80% (7767/9708)
+2026-11-11T20:06:19.1316794Z Updating files:  81% (7864/9708)
+2026-11-11T20:06:19.2014317Z Updating files:  82% (7961/9708)
+2026-11-11T20:06:19.2323988Z Updating files:  83% (8058/9708)
+2026-11-11T20:06:19.2359677Z Updating files:  84% (8155/9708)
+2026-11-11T20:06:19.2642564Z Updating files:  85% (8252/9708)
+2026-11-11T20:06:19.3502301Z Updating files:  86% (8349/9708)
+2026-11-11T20:06:19.3532798Z Updating files:  87% (8446/9708)
+2026-11-11T20:06:19.3605965Z Updating files:  88% (8544/9708)
+2026-11-11T20:06:19.4065258Z Updating files:  89% (8641/9708)
+2026-11-11T20:06:19.4126999Z Updating files:  90% (8738/9708)
+2026-11-11T20:06:19.4248425Z Updating files:  91% (8835/9708)
+2026-11-11T20:06:19.4321816Z Updating files:  92% (8932/9708)
+2026-11-11T20:06:19.4369231Z Updating files:  93% (9029/9708)
+2026-11-11T20:06:19.4414759Z Updating files:  94% (9126/9708)
+2026-11-11T20:06:19.4506526Z Updating files:  95% (9223/9708)
+2026-11-11T20:06:19.4578606Z Updating files:  96% (9320/9708)
+2026-11-11T20:06:19.4636671Z Updating files:  97% (9417/9708)
+2026-11-11T20:06:19.4701798Z Updating files:  98% (9514/9708)
+2026-11-11T20:06:19.4749980Z Updating files:  99% (9611/9708)
+2026-11-11T20:06:19.4751471Z Updating files: 100% (9708/9708)
+2026-11-11T20:06:19.4768243Z Updating files: 100% (9708/9708), done.
+2026-11-11T20:06:19.4861556Z Note: switching to 'refs/remotes/pull/907/merge'.
+2026-11-11T20:06:19.4862211Z 
+2026-11-11T20:06:19.4862689Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-11-11T20:06:19.4863328Z changes and commit them, and you can discard any commits you make in this
+2026-11-11T20:06:19.4863859Z state without impacting any branches by switching back to a branch.
+2026-11-11T20:06:19.4864322Z 
+2026-11-11T20:06:19.4864692Z If you want to create a new branch to retain commits you create, you may
+2026-11-11T20:06:19.4865303Z do so (now or later) by using -c with the switch command. Example:
+2026-11-11T20:06:19.4865672Z 
+2026-11-11T20:06:19.4865796Z   git switch -c <new-branch-name>
+2026-11-11T20:06:19.4866007Z 
+2026-11-11T20:06:19.4866158Z Or undo this operation with:
+2026-11-11T20:06:19.4866324Z 
+2026-11-11T20:06:19.4866516Z   git switch -
+2026-11-11T20:06:19.4866658Z 
+2026-11-11T20:06:19.4866927Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-11-11T20:06:19.4867247Z 
+2026-11-11T20:06:19.4867790Z HEAD is now at 87366c7 Merge cb998b7d7752d8db972bce18471230d07f056939 into 811dd32b04b017d98fe898dd7416cbf82e5d5fd1
+2026-11-11T20:06:19.4909851Z ##[endgroup]
+2026-11-11T20:06:19.4958492Z [command]/usr/bin/git log -1 --format=%H
+2026-11-11T20:06:19.4972416Z 87366c73c0d571cd73b6443559bcf01e50d78d2f
+2026-11-11T20:06:19.5190606Z ##[group]Run actions/setup-python@v5
+2026-11-11T20:06:19.5190882Z with:
+2026-11-11T20:06:19.5191105Z   python-version: 3.11
+2026-11-11T20:06:19.5191354Z   check-latest: false
+2026-11-11T20:06:19.5193359Z   token: ***
+2026-11-11T20:06:19.5193619Z   update-environment: true
+2026-11-11T20:06:19.5193873Z   allow-prereleases: false
+2026-11-11T20:06:19.5194114Z   freethreaded: false
+2026-11-11T20:06:19.5194348Z ##[endgroup]
+2026-11-11T20:06:19.6229334Z ##[group]Installed versions
+2026-11-11T20:06:19.9198754Z (node:2211) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-11-11T20:06:19.9213164Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-11-11T20:06:19.9214219Z Successfully set up CPython (3.11.18)
+2026-11-11T20:06:19.9214877Z ##[endgroup]
+2026-11-11T20:06:19.9424857Z ##[group]Run python -m pip install pytest
+2026-11-11T20:06:19.9425542Z [36;1mpython -m pip install pytest[0m
+2026-11-11T20:06:20.0741429Z shell: /usr/bin/bash -e {0}
+2026-11-11T20:06:20.0741775Z env:
+2026-11-11T20:06:20.0742116Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-11T20:06:20.0742618Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-11-11T20:06:20.0743013Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-11T20:06:20.0743382Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-11T20:06:20.0743760Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-11T20:06:20.0744112Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-11-11T20:06:20.0744441Z ##[endgroup]
+2026-11-11T20:06:24.3098155Z Collecting pytest
+2026-11-11T20:06:24.3835928Z   Downloading pytest-9.2.0-py3-none-any.whl.metadata (7.9 kB)
+2026-11-11T20:06:24.4135309Z Collecting iniconfig>=2 (from pytest)
+2026-11-11T20:06:24.4352491Z   Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+2026-11-11T20:06:24.4668665Z Collecting packaging>=24 (from pytest)
+2026-11-11T20:06:24.4891882Z   Downloading packaging-26.3-py3-none-any.whl.metadata (3.5 kB)
+2026-11-11T20:06:24.5176728Z Collecting pluggy<2,>=1.6 (from pytest)
+2026-11-11T20:06:24.5391388Z   Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+2026-11-11T20:06:24.5725167Z Collecting pygments>=2.15 (from pytest)
+2026-11-11T20:06:24.5944849Z   Downloading pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+2026-11-11T20:06:24.6198634Z Downloading pytest-9.2.0-py3-none-any.whl (411 kB)
+2026-11-11T20:06:24.7125294Z Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+2026-11-11T20:06:24.7366542Z Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+2026-11-11T20:06:24.7608401Z Downloading packaging-26.3-py3-none-any.whl (129 kB)
+2026-11-11T20:06:24.7868175Z Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+2026-11-11T20:06:24.8459799Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 23.6 MB/s  0:00:00
+2026-11-11T20:06:25.1881231Z Installing collected packages: pygments, pluggy, packaging, iniconfig, pytest
+2026-11-11T20:06:25.8292810Z 
+2026-11-11T20:06:25.8292831Z 
+2026-11-11T20:06:25.8293950Z [notice] A new release of pip is available: 26.2.2 -> 26.3
+2026-11-11T20:06:25.8294442Z [notice] To update, run: pip install --upgrade pip
+2026-11-11T20:06:25.8295043Z Successfully installed iniconfig-2.3.1 packaging-26.3 pluggy-1.7.0 pygments-2.21.0 pytest-9.2.0
+2026-11-11T20:06:25.8842729Z ##[group]Run set -euo pipefail
+2026-11-11T20:06:25.8843142Z [36;1mset -euo pipefail[0m
+2026-11-11T20:06:25.8843476Z [36;1mpython -B -m pytest -x -q -p no:cacheprovider --tb=short \[0m
+2026-11-11T20:06:25.8843955Z [36;1m  WORKER_REVIEWS/SOROK-MI-COMPLETION-INDEPENDENT-20261111-R1/test_h1_source_time.py \[0m
+2026-11-11T20:06:25.8844510Z [36;1m  WORKER_REVIEWS/SOROK-MI-COMPLETION-INDEPENDENT-20261111-R1/test_source_closure_r2.py[0m
+2026-11-11T20:06:25.8869145Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-11T20:06:25.8869523Z env:
+2026-11-11T20:06:25.8869861Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-11T20:06:25.8870254Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-11-11T20:06:25.8870634Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-11T20:06:25.8870994Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-11T20:06:25.8871550Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-11T20:06:25.8871933Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-11-11T20:06:25.8872245Z ##[endgroup]
+2026-11-11T20:06:27.8516564Z ..                                                                       [100%]
+2026-11-11T20:06:27.8517986Z 2 passed in 1.38s
+2026-11-11T20:06:27.8937054Z Post job cleanup.
+2026-11-11T20:06:27.9843136Z (node:2243) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-11-11T20:06:27.9844316Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-11-11T20:06:28.0074827Z Post job cleanup.
+2026-11-11T20:06:28.0918743Z [command]/usr/bin/git version
+2026-11-11T20:06:28.0984979Z git version 2.56.0
+2026-11-11T20:06:28.1039295Z Temporarily overriding HOME='/home/runner/work/_temp/0c5ed33f-d4a9-4511-aed1-d04d3c3e0123' before making global git config changes
+2026-11-11T20:06:28.1040751Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-11T20:06:28.1041801Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/rawlsing/rawlsing
+2026-11-11T20:06:28.1108110Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-11T20:06:28.1175484Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-11T20:06:28.1603649Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-11T20:06:28.1609559Z http.https://github.com/.extraheader
+2026-11-11T20:06:28.1646536Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-11-11T20:06:28.1683668Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-11T20:06:28.1898253Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-11T20:06:28.1919256Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-11-11T20:06:28.2408590Z Cleaning up orphan processes
+2026-11-11T20:06:28.2646895Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

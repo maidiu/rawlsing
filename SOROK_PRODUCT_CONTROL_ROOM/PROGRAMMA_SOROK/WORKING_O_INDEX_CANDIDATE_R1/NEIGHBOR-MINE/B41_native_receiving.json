@@ -1,0 +1,61 @@
+{
+  "predecessor": "62c1f3e440b3b63015bcca2eaf110c3b8e9b006a",
+  "base_manifest": "f86f9732f61fefe066c7e5c692dfed969de2e0db4f1746aec4c2a8db1a884444",
+  "base_db": "2c631f2c4a16ffc6f80a4fc404db57d41fc7e44290c85aa24293e5d8b20ef8a1",
+  "exact_replay": {
+    "objects": 117,
+    "bindings": 374,
+    "pins": 104,
+    "kinds": {
+      "relation": 59,
+      "comparison": 54,
+      "transformation": 4
+    },
+    "archive_sha256": "ed34c916a5b6f208e379eb3506ea0ee786b37509ec1534f19424070a56c553cd",
+    "manifest_sha256": "0c763435076ded95ae2e3853825e38a4c1f78a91cfd741f6f1fb3e3e5ffdfd84",
+    "delta_sha256": "5264c71ea0c7ae69086adb55c8f92a43ce39da9c3987d93a521723ef627323cf",
+    "exact": true,
+    "new_direct": 54
+  },
+  "conservation": {
+    "org_object": {
+      "before": 16498,
+      "added": 117,
+      "after": 16615,
+      "loss": 0
+    },
+    "org_version": {
+      "before": 19458,
+      "added": 117,
+      "after": 19575,
+      "loss": 0
+    },
+    "org_head": {
+      "before": 16498,
+      "added": 117,
+      "after": 16615,
+      "loss": 0
+    },
+    "org_participant": {
+      "before": 38313,
+      "added": 374,
+      "after": 38687,
+      "loss": 0
+    }
+  },
+  "B40_original_exact": {
+    "org_object": 98,
+    "org_version": 98,
+    "org_head": 98,
+    "org_participant": 324
+  },
+  "B40_before_pins": 105,
+  "B33_C9_hold": "PRESERVED_NO_DIRECT_CREDIT",
+  "direct_before": 2569,
+  "direct_after": 2623,
+  "new_transformations": 4,
+  "transformations": 263,
+  "native_physical_source_tables_unchanged": true,
+  "integrity": "OK_FK0",
+  "full_derivation": "NEW_FULL_DETACHED_SOURCE_DERIVATION_NOT_RUN; exact original B41 Graph.add replay and tuple equality on authenticated predecessor; all previous row/version/binding and physical source-table contents retained."
+}

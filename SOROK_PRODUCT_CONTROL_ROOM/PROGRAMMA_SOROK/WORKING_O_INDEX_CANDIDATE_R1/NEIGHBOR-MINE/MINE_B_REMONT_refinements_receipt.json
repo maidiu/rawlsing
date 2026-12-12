@@ -1,0 +1,65 @@
+{
+  "base_manifest": "816b69f0d3304994549fc4c52c56c9f5e101c3d0024270510435c3e4b83f2ebd",
+  "base_db": "223ff0782d6adcf03f4f7e6afbcf614b14be2325690632d42deac2c686765b22",
+  "source_handoff": "https://github.com/maidiu/rawlsing/pull/1452#issuecomment-7440633684",
+  "original_sha256": "1fe6235d812138b57170af0e911e44d5b054ba4214ff7521960344e0b8736e17",
+  "records": [
+    {
+      "id": "REL:R87:REMONT:MINE_B:historical_pressure_attention_self",
+      "version": "616b8fbc3fa063a3be56cedc31ad86f2d7f4ae0b7c6729093129b08da35cbeab",
+      "original_preview": "cbc39dcf1beb297f8db98a902b985b584564a9ee5ebeb84273ae3d91d95ee84b",
+      "participants": 21,
+      "transforms": 4,
+      "correspondence": "CORRESPONDENCE:R87:SENSORY_DEEPENING:CO-A:CO-A-R53.C02.03",
+      "reverse_actual": "ACTUAL-REL:R87:HISTORICAL_CONSTITUTION:genesis",
+      "navigation": "PASS"
+    },
+    {
+      "id": "REL:R87:REMONT:MINE_B:reproductive_conditions_personal_joint_development",
+      "version": "3f407afea3a3acb573d9de34fb9c2c8855eef67219014694b9dd9ecb7ca82c5b",
+      "original_preview": "64e226c81ca2d20071c20c90e2e796fc50719192c9da6060d6e0140322f1a33e",
+      "participants": 17,
+      "transforms": 4,
+      "correspondence": "CORRESPONDENCE:R87:OTHER:NEIGHBOR-A:NEI-A-R088.C05",
+      "reverse_actual": "ACTUAL-REL:R87:B18:joined_child_development_material_reproductive_contrast",
+      "navigation": "PASS"
+    }
+  ],
+  "native_preview_version_matches": 2,
+  "disposable_append_idempotence_rollback": 2,
+  "negative_controls_refused": 6,
+  "direct_before_after": [
+    3255,
+    3255
+  ],
+  "transforms_before_after": [
+    272,
+    272
+  ],
+  "context_memberships": "555 unchanged",
+  "source_tables_conserved": true,
+  "conservation": {
+    "org_object": {
+      "before": 18498,
+      "after": 18500,
+      "loss": 0
+    },
+    "org_version": {
+      "before": 21458,
+      "after": 21460,
+      "loss": 0
+    },
+    "org_head": {
+      "before": 18498,
+      "after": 18500,
+      "loss": 0
+    },
+    "org_participant": {
+      "before": 48455,
+      "after": 48493,
+      "loss": 0
+    }
+  },
+  "integrity": "OK_FK0",
+  "scope": "Independent proposals only. No common writes or grade change. Disposable projected navigation only."
+}

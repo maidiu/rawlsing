@@ -1,0 +1,99 @@
+{
+  "status": "OBSERVED_LOCAL_SOURCEFREE_ADVERSE__UNMODIFIED_R87",
+  "cut": "9928a747bbedd0b9af9ac1b5c52a24b396b4aaac",
+  "tree": "04b9f71ad8ce38f17456c6c8b18382ecf4c47883",
+  "source_lock_sha256": "21205ab115f96229703a0dcf1b96b455e842109820f2b14040415d291710aaee",
+  "arms": [
+    {
+      "order": "w",
+      "rest": 0.007,
+      "age_days": 11250,
+      "hours": {
+        "mother": 8.0
+      },
+      "paid": 12.0,
+      "arrears": 63.0,
+      "wage_rest_before": 0.295,
+      "wage_rest_after": 0.007,
+      "wage_rest_cost": 0.288,
+      "care_rows": [],
+      "child_comfort": 0.2,
+      "child_memories": [],
+      "verified_chain": true
+    },
+    {
+      "order": "wc",
+      "rest": 0.02,
+      "age_days": 11250,
+      "hours": {
+        "mother": 12.0
+      },
+      "paid": 12.0,
+      "arrears": 63.0,
+      "wage_rest_before": 0.295,
+      "wage_rest_after": 0.007,
+      "wage_rest_cost": 0.288,
+      "care_rows": [
+        {
+          "actor_gratitude_or_love": "NOT_INFERRED",
+          "end_clock": 300,
+          "giver": "mother",
+          "giver_rest_expenditure_model": 0.12,
+          "grade": "SOURCEFREE_QUALIFIED_AGGREGATE_CARE",
+          "id": "aggregate_reproductive_care_1b3347c2cd3f86a1",
+          "modeled_labor_hours": 1200.0,
+          "modeled_proposed_relief_before_bodily_saturation": 0.1,
+          "no_individually_observed_care_events": true,
+          "recipient": "nadia",
+          "recipient_comfort_effect_model": 0.1,
+          "site": "workshop",
+          "source_ref": "routine_sourcefree_envelope_b1d43f34a2447206",
+          "start_clock": 0,
+          "unprovided_other_care": "UNKNOWN",
+          "wage_opportunity_cost": "NOT_INFERRED_FROM_CARE_ALONE"
+        }
+      ],
+      "child_comfort": 0.3,
+      "child_memories": [],
+      "verified_chain": true
+    },
+    {
+      "order": "cw",
+      "rest": 0.0,
+      "age_days": 11250,
+      "hours": {
+        "mother": 12.0
+      },
+      "paid": 12.0,
+      "arrears": 63.0,
+      "wage_rest_before": 0.175,
+      "wage_rest_after": 0.0,
+      "wage_rest_cost": 0.175,
+      "care_rows": [
+        {
+          "actor_gratitude_or_love": "NOT_INFERRED",
+          "end_clock": 300,
+          "giver": "mother",
+          "giver_rest_expenditure_model": 0.12,
+          "grade": "SOURCEFREE_QUALIFIED_AGGREGATE_CARE",
+          "id": "aggregate_reproductive_care_1b3347c2cd3f86a1",
+          "modeled_labor_hours": 1200.0,
+          "modeled_proposed_relief_before_bodily_saturation": 0.1,
+          "no_individually_observed_care_events": true,
+          "recipient": "nadia",
+          "recipient_comfort_effect_model": 0.1,
+          "site": "workshop",
+          "source_ref": "routine_sourcefree_envelope_b1d43f34a2447206",
+          "start_clock": 0,
+          "unprovided_other_care": "UNKNOWN",
+          "wage_opportunity_cost": "NOT_INFERRED_FROM_CARE_ALONE"
+        }
+      ],
+      "child_comfort": 0.3,
+      "child_memories": [],
+      "verified_chain": true
+    }
+  ],
+  "finding": "Same authored care+work claims with order reversed produce distinct rest; adding care after work increases rest .007 -> .02 while care receipt reports .12 expenditure. Not scientific calibration or whole organism failure; exact modeled arithmetic and receipt discrepancy. No repair attempted.",
+  "scope": "Actual public background commits and ledger verification. No live LLM, native science, whole runtime parity or competence. No actual organism edits."
+}

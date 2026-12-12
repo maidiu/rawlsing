@@ -1,0 +1,108 @@
+{
+  "predecessor": "e4fa419b3e80592a4507846bdf6c5bf3054ff86e",
+  "actual_cut": "9928a747bbedd0b9af9ac1b5c52a24b396b4aaac",
+  "queried_pr_heads": {
+    "G4_A": "d7baedb22ac3d08dd460cc3cd722e68199ebe64e",
+    "G4_B": "b932fd0e39652410cce4b1529c336bc0f17ae074",
+    "actual": "9928a747bbedd0b9af9ac1b5c52a24b396b4aaac"
+  },
+  "candidate": {
+    "file_id": "file_0000000069248212a4b2c300cc8571b0",
+    "library_file_id": "libfile_28811a0c77588191912a26a9f821c457",
+    "path": "/Rawlsing/NEIGHBOR-MINE/WORKER-RETURNS/A/NEIGHBOR_MINE_R87_B75_SOURCE_GRAIN_INSTITUTIONAL_ESTATE_20261204.zip",
+    "bytes": 34295554,
+    "sha256": "bae481c4c46373a23f88ba70926d691925f4d313f56a09bf133612096ac91dd9",
+    "manifest_sha256": "96487a99a0ee45e6a61e4c071d9573c68a33d70b5b216a3f6b1a8265c58d0da0",
+    "db_sha256": "455f3ab0d76a1322095ed056c9f1b47219e83f5495ed9247f3ff5589e9978f76",
+    "db_bytes": 120508416,
+    "payloads": 575,
+    "readback": "BYTE_IDENTICAL_LIBRARY_READBACK_CMP_SHA256_ALL_LOCAL_PAYLOADS_AUTHENTICATED"
+  },
+  "direct": {
+    "before": 3213,
+    "after_g4_b67": 3248,
+    "after": 3255,
+    "denominator": 3598,
+    "new_distinct": 42,
+    "qualification": "35 G4-B67 source-qualified paraphrased judgments and 7 author leaf assessments; no direct credit for aggregate, validation-only or unresolved condition."
+  },
+  "conservation": {
+    "objects": [
+      18283,
+      18421
+    ],
+    "versions": [
+      21243,
+      21381
+    ],
+    "bindings": [
+      46479,
+      47214
+    ],
+    "transformations": 272,
+    "front_memberships": 555,
+    "loss": 0,
+    "physical_source_tables": "unchanged",
+    "integrity": "OK_FK0"
+  },
+  "G4_B67": {
+    "cut": "b932fd0e39652410cce4b1529c336bc0f17ae074",
+    "path": "CIC_PARTITIONS/refinement_rounds/CIC-G4-B-ADVERSARIAL-20261204-B67.json",
+    "blob": "94ad87621ec26e1aa7b4968dcda91a79f30d3683",
+    "judgments": 35,
+    "new_direct": 35,
+    "overlap": 0,
+    "exact_leaf_pins": 35,
+    "exact_full_scope_pins": 22,
+    "exact_distinct_transform_pins": 17,
+    "original_routes": 104,
+    "qualification": "Concise author paraphrases of original individual judgments and questions, exact original source locator and verified native pins; not verbatim or full document reproduction. No new independent review.",
+    "findings": "Actual material care financing sanction and historically mediated compassion as a means of injury are distinct. B17 seeded relation efficacy and B20 lived motif/institutional revision retained; B41 overbroad blocked-source qualification remains adverse. Care/authority revaluation, nonconsensual IMPOSE, actual recipient effects and institutional membership/genre distinguished from actor identification and broad psychological genesis. Preserve independent world sanctions, divergent interpretations, care and null."
+  },
+  "source_grain": {
+    "original_outside": 13,
+    "aggregate": 7,
+    "validation_only": 3,
+    "unresolved_theoretical": 1,
+    "substantive_leaf_omissions": 2,
+    "additional_child_comparisons": 5,
+    "omissions": [
+      "CO-B:B-CO-R177.09",
+      "NEIGHBOR-B:NB-R084.C1"
+    ],
+    "additional_children": [
+      "CO-A:CO-A-R52.C02.01",
+      "CO-A:CO-A-R56.C01.01",
+      "CO-A:CO-A-R56.C02.01",
+      "CO-A:CO-A-R56.C02.02",
+      "CO-A:CO-A-R60.C03.03"
+    ],
+    "whole": "REL:R87:B75:source_grain_reconciliation",
+    "qualification": "7 compound clauses with all children now directly compared but no independent aggregate credit or joint adequacy claim; three validation-only scopes and D003 unresolved remain held without runtime grade. Two omitted leaves directly assessed, no original source record rewritten. CO-B R177.09 exact source clarifies unexposed user cannot be said to have ignored stimulus; MII candidate/offered/rendered and actual look remain distinct. NB-R084.C1 six owner-grounded dimensions: event history, objective ties, separate models, actor-owned relational organization, separate memories, network consequences. Existing independent world and actor custody bounded; direct triadic negative and generalized network effects held."
+  },
+  "residual": {
+    "direct_uncompared": 343,
+    "within_full_scope": 332,
+    "outside_aggregate_nonruntime_reconciled": 11,
+    "qualification": "All 13 former outside identities dispositioned at proper grain, 11 deliberately outside direct predicate, not absent powers; original universe and predicate unchanged."
+  },
+  "navigation": {
+    "builds": 4,
+    "impact": 1,
+    "all_54_new_routes_nonempty": true,
+    "original_272_555_verified": true,
+    "db_byte_preserved": true,
+    "queried_manifest": "7d67800bb5a875f15293c7fe3f95ebad502c431bc5f3cffb94116b5d6d6bde59"
+  },
+  "receipts": {
+    "B67": "2c4fc7f7962caa5fe2032a4ff7e2c23649742c90df675fb0d2ccb9e857422f30",
+    "source_grain": "dff973427a9ad8d9fee8345698d7ee39525cd2ff81701076b8f12a1c44fe6252",
+    "query": "92a22e280a48b957ce85ecbc943537714539fe6093973771e244129eeb0ddc1a",
+    "apply_B67": "fbec6faae56103b7411d44a596f909200668ab42ee8b05703377f633cb7672c4",
+    "apply_grain": "54857e8d869733432cbade19191c5ccefa8860deb63311340bfb7af579c10070",
+    "verify": "9f9297ddc702384b659be5220a923307a1413b5951fc42158835aa139ec3d619",
+    "intake": "403ec91805d4dbd918d585cabd87e62fbcfa4500d80a3dc0eb5f4e14de933055",
+    "pins": "c7f0ae0fb9cb9d0e0f426aabb698b840f5f5a7e10cff2916d7427002ec20c3a1"
+  },
+  "scope": "No new organism run, no new independent review, no owner or apparatus edit, no new transformation, no protected adoption or HQ authority. All earlier adverse findings and holds preserved."
+}

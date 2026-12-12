@@ -1,0 +1,103 @@
+{
+  "round": "NAHAG_R2_R33_OPERATIVE_RESIDUAL_REDUCTION_20261208",
+  "base_head": "4bdbe73f5a368a5b9af5fde28dfcc93d5cc0fa9d",
+  "base_manifest": "7c8a7bb79b75c3d1c360109ce52f01ceba06783fac5cb6258fadbea00d4108d1",
+  "counts": {
+    "transformation_revisions": 26,
+    "context_records": 4,
+    "new_org_objects": 41,
+    "edge_reconciliations": 103,
+    "exact_new_participants": 866,
+    "org_proposal_transactions": 144,
+    "negative_refusals": 170,
+    "total_new_versions": 170,
+    "queries": 4,
+    "divergent_pins": 0,
+    "direct": 3255,
+    "uncompared": 343,
+    "distribution": {
+      "joined_interconstitution": 104,
+      "bounded_local_realization": 83,
+      "partial": 85
+    },
+    "whole_transformations_closed": 0
+  },
+  "conservation": {
+    "prior_versions": 23684,
+    "prior_participants": 69227,
+    "source_tables": 14,
+    "all_prior_versions_participants_cas_conserved": true,
+    "integrity": "OK_FK0"
+  },
+  "sources": [
+    {
+      "id": "AG86",
+      "url": "https://github.com/maidiu/rawlsing/pull/1452#issuecomment-7508323333",
+      "sha256": "34aec3c5f4ac6cd0ab43d8aaf052204d2526dc39e14d889f8af3b920e5d85239",
+      "payloads": 334
+    },
+    {
+      "id": "HB",
+      "url": "https://github.com/maidiu/rawlsing/pull/1452#issuecomment-7508320817",
+      "sha256": "3536972b68b1873831213c315380036eb9932e6f1a86d3c5bda3205c1652162c",
+      "payloads": 25
+    },
+    {
+      "id": "BG27",
+      "url": "https://github.com/maidiu/rawlsing/pull/1452#issuecomment-7507903830",
+      "sha256": "ca4ca0fb74c343acf5538cb489be738d095b2348525505523455b3da396758be",
+      "payloads": 35
+    },
+    {
+      "id": "C10",
+      "url": "https://github.com/maidiu/rawlsing/pull/1452#issuecomment-7507812408",
+      "sha256": "8bd7d583fa97bd50dbcc8f3b4a3dc6661e85248f720666ee0c7ada6bcee4f21f",
+      "payloads": 23
+    }
+  ],
+  "A_execution": {
+    "H79_owner_methods_per_mode": 4,
+    "AG85_histories_per_mode": 5,
+    "AG85_exact_output_sha256": "0a0788389a3d1eb42546ff7e6b407a21459f722590ca8efa50c63744afa49582",
+    "also_compared_attributed_pairs": 12,
+    "full_suite": false
+  },
+  "operative_work": {
+    "named_bounded_retirement_references": 28,
+    "not_distinct_completed_functions": true,
+    "shared_HB_work_ids": 15,
+    "unchanged_dispositions": 7,
+    "principle": "Current remaining construction rewritten on exact existing versions, only explicitly demonstrated sub-demands removed from duplicate construction; prior exact text, adverse, unadjudicated limitations and authority remain controlling. Historical causal pins preserved in edge ancestry; current navigation is not new causal proof."
+  },
+  "publication": {
+    "archive": "6eaf82f59f966098af314dd519d5e39c217b866b3762aabc8e9f8976d7f5ed44",
+    "manifest": "04ca14e9376be53193ce2991cdcd18694a6d76c095b9f5692b671bf616a34f04",
+    "db": "6a4448196220bb97270e9e3e3a55a1db1895b211d078627258c14d8d836c5aec",
+    "bytes": 119426806,
+    "payloads": 1281,
+    "parts": [
+      {
+        "url": "https://drive.google.com/file/d/1gQwpEAfM4DWE04HeTdoqqhaZ9qt-LH3i/view",
+        "bytes": 55000000,
+        "sha256": "233938c367d66c91a87b160c9523e0856c37241a4ade12fd0a82267a72e83570"
+      },
+      {
+        "url": "https://drive.google.com/file/d/1NiKaKYb3kzN9mZMleUOYFG1InpXhUYCg/view",
+        "bytes": 55000000,
+        "sha256": "e27f2e7676b7ebeecc45ff4faa9712e5940e9fcb090cbd772ed263a89bb4dcf2"
+      },
+      {
+        "url": "https://drive.google.com/file/d/1CKZjL_E9DHsoiCRFWuaOxLTD0z020XiA/view",
+        "bytes": 9426806,
+        "sha256": "1857c1baebc46447af9b168d635f40cb0104fdf4605f7fe560b2cf4f84a99607"
+      }
+    ],
+    "carrier": "8ba743ee27ece6c289867e5fabc921bc1a5e52b5",
+    "index_path": "SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R33/REPLAY.json",
+    "index_blob": "93afa4db7a88f16720bafdbace7195598790ea35",
+    "replay_input_sha256": "eaae21249c31bb252bf08bc2c6f36cf3d6c72c20e03b44aa08c298a27b1a28b8",
+    "readback": "TWO_BYTE_IDENTICAL_NORMAL_OPTIMIZED_LOCAL_REPLAYS__MULTIPART_DRIVE_METADATA_SIZE_SHA256_MATCH",
+    "hosted": "UNVERIFIED"
+  },
+  "limits": "No owner/protected acceptance, grade promotion, full regression, empirical/live qualification or hosted replay claim. No duplicate assessment. HQ_CURRENTNESS_HOLD wider protected pair/authority reconciliation."
+}

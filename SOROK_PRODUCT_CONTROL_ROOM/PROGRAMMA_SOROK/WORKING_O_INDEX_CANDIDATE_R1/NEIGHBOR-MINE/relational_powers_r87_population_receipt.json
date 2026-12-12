@@ -1,0 +1,258 @@
+{
+  "conservation": {
+    "org_object": {
+      "prior": 13440,
+      "added": 146,
+      "total": 13586,
+      "prior_minus_new": 0,
+      "exactly_authorized_head_changes": 0
+    },
+    "org_version": {
+      "prior": 16400,
+      "added": 146,
+      "total": 16546,
+      "prior_minus_new": 0,
+      "exactly_authorized_head_changes": 0
+    },
+    "org_head": {
+      "prior": 13440,
+      "added": 146,
+      "total": 13586,
+      "prior_minus_new": 0,
+      "exactly_authorized_head_changes": 0
+    },
+    "org_participant": {
+      "prior": 27614,
+      "added": 486,
+      "total": 28100,
+      "prior_minus_new": 0,
+      "exactly_authorized_head_changes": 0
+    }
+  },
+  "advanced_criterion_heads": [],
+  "relational_powers_r87_intake": {
+    "author": {
+      "new_leaf_comparisons": 66,
+      "dispositions": {
+        "M": 2,
+        "P": 62,
+        "U": 1,
+        "I": 1
+      },
+      "source_boundary_relations": 7,
+      "new_required_relations": 66,
+      "reused_required_relations": 0,
+      "transformations": 7,
+      "exact_before_pins": 144
+    },
+    "parents": 612,
+    "scope": "Source-qualified constitutive producer/consumer and required-actual relations; no new runtime execution."
+  },
+  "predecessor_manifest": "0417f50b0209929c949ac10716150c0c4dcfb1df9694920d0350b553d64dbf2c",
+  "predecessor_db": "edb7807b2c1a5c86c369c3f2baba64e62b8dd709a43dde8422c2b52b8e63ec51",
+  "inherited_source_custody_sha256": "f75c3bbf035e9bc21024cf9365eb16b82e996bcfc0adc02f09b1da7290ac1675",
+  "native_view_digests": {
+    "criterion": {
+      "count": 191,
+      "sha256": "8c0e122d546e2a254423817786f495b2fa1e8b9913dcd74b2bf97b6800db86bc"
+    },
+    "evidence": {
+      "count": 376,
+      "sha256": "cbfe8bea3014986a45f81a06300889c7b095afe20b8361ae2d1e75308fbb68a8"
+    },
+    "functional_link": {
+      "count": 742,
+      "sha256": "c5c95a751e3eb7f49271f93d252c1ee48e8fde4d872fad911a4582b7701d0dc8"
+    },
+    "ledger_pr": {
+      "count": 204,
+      "sha256": "ddd3b54137680cdfde3369cdc6b9ee4f9147e47fb1f50b4cbb933dc1af56f7f5"
+    },
+    "logical_cic": {
+      "count": 1,
+      "sha256": "05791c87de9f6e35f8262e5f5b9c8e4c8e950274a81d21c680fe73d6e681a613"
+    },
+    "obligation": {
+      "count": 58,
+      "sha256": "f4e2622a795b01e8f2c757d177c79dd0be878f598c7986049885f5f99c06ac08"
+    },
+    "original_function": {
+      "count": 144,
+      "sha256": "13735130d71288da1d3acb51f96aa5498fb24a724296736a1f6b044c2018d021"
+    },
+    "paragraph_route": {
+      "count": 719,
+      "sha256": "77098620b81236b93070d5ce1e0822a1333b7c1a7496c38c2fe509a605ce0698"
+    },
+    "r2_effective": {
+      "count": 575,
+      "sha256": "ddbb71b32680b0b2856b6ca7b091435a8aee9cfe3c9a95b975c2accce801791e"
+    },
+    "r2_record": {
+      "count": 13124,
+      "sha256": "120bb10d446bb11f3bc63563565243587b6d0ca898caa42ecfcb12748e905425"
+    },
+    "r2_source": {
+      "count": 86,
+      "sha256": "35c30cbb538548252c941bdc0a990c4bf05e76befaae148a8cbd033f0ddce276"
+    },
+    "refinement_round": {
+      "count": 36,
+      "sha256": "392f221f48e926458871d08f44c731f1b9c4229b9e266e90bf5d8d60f918c3ec"
+    },
+    "source_file": {
+      "count": 102,
+      "sha256": "ca9030a9b60cd66bb1694e5035504d4724faf10c633ce14839ec96e7adedcd13"
+    }
+  },
+  "physical_before": {
+    "page_size": 4096,
+    "page_count": 23504,
+    "freelist": 0,
+    "physical_by_table": {
+      "nm_chunk": 58011648,
+      "org_participant": 7995392,
+      "org_version_nm": 2994176,
+      "sqlite_autoindex_nm_chunk_1": 2916352,
+      "nm_payload": 2809856,
+      "sqlite_autoindex_org_participant_1": 2441216,
+      "sqlite_autoindex_nm_payload_1": 1949696,
+      "sqlite_autoindex_org_version_nm_2": 1916928,
+      "r2_record_nm": 1826816,
+      "org_member": 1703936,
+      "sqlite_autoindex_r2_record_nm_2": 1511424,
+      "org_head": 1495040,
+      "sqlite_autoindex_r2_record_nm_1": 1417216,
+      "sqlite_autoindex_org_version_nm_1": 1351680,
+      "sqlite_autoindex_org_head_2": 1097728,
+      "org_object": 794624,
+      "org_object_versions": 757760,
+      "sqlite_autoindex_org_object_1": 675840,
+      "sqlite_autoindex_org_head_1": 675840,
+      "org_relation_type": 339968,
+      "r2_type": 266240,
+      "org_successor": 258048,
+      "meta": 200704,
+      "r2_native_id": 176128,
+      "r2_bank_link": 118784,
+      "sqlite_autoindex_r2_bank_link_1": 81920,
+      "r2_effective_nm": 49152,
+      "r2_source_nm": 36864,
+      "sqlite_schema": 28672,
+      "sqlite_autoindex_r2_effective_nm_1": 24576,
+      "source_file_nm": 24576,
+      "paragraph_route_nm": 24576,
+      "criterion_nm": 24576,
+      "sqlite_autoindex_paragraph_route_nm_1": 20480,
+      "functional_link_nm": 20480,
+      "sqlite_autoindex_r2_source_nm_1": 16384,
+      "sqlite_autoindex_functional_link_nm_2": 16384,
+      "sqlite_autoindex_functional_link_nm_1": 16384,
+      "sqlite_autoindex_evidence_nm_1": 16384,
+      "r2_owner": 16384,
+      "paragraph_route_lane": 16384,
+      "ledger_pr_nm": 16384,
+      "functional_link_id": 16384,
+      "evidence_nm": 16384,
+      "sqlite_autoindex_source_file_nm_1": 12288,
+      "sqlite_autoindex_paragraph_route_nm_2": 12288,
+      "sqlite_autoindex_criterion_nm_1": 12288,
+      "sqlite_autoindex_original_function_nm_2": 4096,
+      "sqlite_autoindex_original_function_nm_1": 4096,
+      "sqlite_autoindex_obligation_nm_2": 4096,
+      "sqlite_autoindex_obligation_nm_1": 4096,
+      "sqlite_autoindex_meta_1": 4096,
+      "sqlite_autoindex_ledger_pr_nm_1": 4096,
+      "sqlite_autoindex_criterion_nm_2": 4096,
+      "refinement_round_nm": 4096,
+      "original_function_nm": 4096,
+      "obligation_nm": 4096,
+      "logical_cic_nm": 4096,
+      "criterion_lane": 4096
+    }
+  },
+  "physical_after": {
+    "page_size": 4096,
+    "page_count": 23671,
+    "freelist": 0,
+    "physical_by_table": {
+      "nm_chunk": 58306560,
+      "org_participant": 8134656,
+      "org_version_nm": 3026944,
+      "sqlite_autoindex_nm_chunk_1": 2949120,
+      "nm_payload": 2826240,
+      "sqlite_autoindex_org_participant_1": 2465792,
+      "sqlite_autoindex_nm_payload_1": 1970176,
+      "sqlite_autoindex_org_version_nm_2": 1933312,
+      "r2_record_nm": 1826816,
+      "org_member": 1728512,
+      "org_head": 1515520,
+      "sqlite_autoindex_r2_record_nm_2": 1511424,
+      "sqlite_autoindex_r2_record_nm_1": 1417216,
+      "sqlite_autoindex_org_version_nm_1": 1363968,
+      "sqlite_autoindex_org_head_2": 1101824,
+      "org_object": 806912,
+      "org_object_versions": 765952,
+      "sqlite_autoindex_org_object_1": 684032,
+      "sqlite_autoindex_org_head_1": 684032,
+      "org_relation_type": 348160,
+      "r2_type": 266240,
+      "org_successor": 258048,
+      "meta": 200704,
+      "r2_native_id": 176128,
+      "r2_bank_link": 118784,
+      "sqlite_autoindex_r2_bank_link_1": 81920,
+      "r2_effective_nm": 49152,
+      "r2_source_nm": 36864,
+      "sqlite_schema": 28672,
+      "sqlite_autoindex_r2_effective_nm_1": 24576,
+      "source_file_nm": 24576,
+      "paragraph_route_nm": 24576,
+      "criterion_nm": 24576,
+      "sqlite_autoindex_paragraph_route_nm_1": 20480,
+      "functional_link_nm": 20480,
+      "sqlite_autoindex_r2_source_nm_1": 16384,
+      "sqlite_autoindex_functional_link_nm_2": 16384,
+      "sqlite_autoindex_functional_link_nm_1": 16384,
+      "sqlite_autoindex_evidence_nm_1": 16384,
+      "r2_owner": 16384,
+      "paragraph_route_lane": 16384,
+      "ledger_pr_nm": 16384,
+      "functional_link_id": 16384,
+      "evidence_nm": 16384,
+      "sqlite_autoindex_source_file_nm_1": 12288,
+      "sqlite_autoindex_paragraph_route_nm_2": 12288,
+      "sqlite_autoindex_criterion_nm_1": 12288,
+      "sqlite_autoindex_original_function_nm_2": 4096,
+      "sqlite_autoindex_original_function_nm_1": 4096,
+      "sqlite_autoindex_obligation_nm_2": 4096,
+      "sqlite_autoindex_obligation_nm_1": 4096,
+      "sqlite_autoindex_meta_1": 4096,
+      "sqlite_autoindex_ledger_pr_nm_1": 4096,
+      "sqlite_autoindex_criterion_nm_2": 4096,
+      "refinement_round_nm": 4096,
+      "original_function_nm": 4096,
+      "obligation_nm": 4096,
+      "logical_cic_nm": 4096,
+      "criterion_lane": 4096
+    }
+  },
+  "cas_before": {
+    "payload_count": 40633,
+    "chunk_count": 64950,
+    "unique_chunk_body_bytes": 46548036
+  },
+  "cas_after": {
+    "payload_count": 40925,
+    "chunk_count": 65271,
+    "unique_chunk_body_bytes": 46760075
+  },
+  "delta_cas": {
+    "payload_count": 292,
+    "chunk_count": 321,
+    "unique_chunk_body_bytes": 212039
+  },
+  "native_sources_changed": false,
+  "growth_bytes": 684032,
+  "append_and_verification_seconds": 12.606541550999282
+}

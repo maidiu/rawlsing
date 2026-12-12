@@ -1,0 +1,133 @@
+{
+  "round": "NAHAG_R36_C71_HB152",
+  "base_head": "2ea86c33fe60579b96eedccbcc00116853325e25",
+  "base_manifest": "a3856f1222267fee2d65cf2e658c906068441b41a3a77a2cb836440b760486b0",
+  "counts": {
+    "unique_affected": 42,
+    "transform_versions": 116,
+    "edge_reconciliations": 179,
+    "contexts": 25,
+    "historical_HB_author_comparisons": 67,
+    "objects": 19770,
+    "versions": 24611,
+    "participants": 75854,
+    "new_objects": 92,
+    "new_versions": 387,
+    "new_participants": 3994,
+    "transformations": 272,
+    "distribution": {
+      "joined_interconstitution": 104,
+      "bounded_local_realization": 83,
+      "partial": 85
+    },
+    "direct": 3255,
+    "uncompared": 343
+  },
+  "conservation": {
+    "prior_versions": 24224,
+    "prior_participants": 71860,
+    "source_tables": 14,
+    "active_shared_work": "conserved including ten repaired omissions",
+    "divergent_composition_edges": 0,
+    "grade_changes": 0,
+    "whole_closures": 0,
+    "stale_or_wrong_base_refusals": 381,
+    "idempotent_repeats": 387,
+    "reciprocal_navigation": "PASS",
+    "exact_rollback": "PASS"
+  },
+  "sources": {
+    "preview": {
+      "url": "https://drive.google.com/file/d/1h6Xb1faf7qjYYY3V0BPL9KyUmVLKgvbE/view",
+      "sha256": "5c478e43bd4f3a6dbe7a820ea25b20a6fd2016b70a78edb6f13e0fc78626b1a6",
+      "manifest_sha256": "506ee541667a3508c74d64b708fe96c18ab503687dffe84411cd7c312fd4ebd5",
+      "payloads": 289,
+      "delta_sha256": "a4150bed50bc2fe971662a0be454cb12a26ae1e9fd1d4951f9fb113685bc1a70",
+      "receipt_sha256": "7657d0ee6d9ba4a8db747c26e19c5d29667388cfd71710c1df90c1b4adba5d74"
+    },
+    "receiving_comment": "https://github.com/maidiu/rawlsing/pull/1452#issuecomment-7557355565",
+    "materialization_receipts": {
+      "url": "https://drive.google.com/file/d/13YvMptJ3hrNXM2xItdHyxCM1J17ZrzHd/view",
+      "sha256": "9c0fc7570e67090d204d65aa10081c3466b10e73fb8e5f6c41b9f5b1b463c718",
+      "bytes": 77234
+    },
+    "prior_candidate": "https://github.com/maidiu/rawlsing/pull/1452#issuecomment-7556791764"
+  },
+  "A_execution": {
+    "HB152": "21 selected methods per mode PASS",
+    "C71_join": "66 selected methods per mode PASS, 21 matched fresh histories per mode",
+    "R23": "unmodified C71 base two methods per mode pass, joined exact profile drift refused; no source guard bypass",
+    "native": "two fresh normal and optimized package builds plus final boundary dispatcher match; initial cache drift corrected before final exact builds",
+    "cold_reads": {
+      "BUILD": "e2d68147a923d71c6beb9835f4ba2bcadb5f6ea963b3a00673c28746399bdca1",
+      "FRONTIER": "b715a99707c716e283997ba814ae775cf8e1fcccf7c8541e015c27ceb305650d",
+      "IMPACT": "f2cc8ba04a6b14371523de889ff68e0e26665ebbf9957aff8ee8b0c47187f132",
+      "database_unchanged": true
+    }
+  },
+  "publication": {
+    "file_id": null,
+    "path": null,
+    "bytes": 185644600,
+    "sha256": "c79e006c76a2a046358804d228b4be846213ed964590d2d14e1267b6053080d4",
+    "manifest_sha256": "453ef023a4fc1adccdbe8a00804c0dc646335640082fec0dd24d28b7101cd920",
+    "db_sha256": "7bd23f1017a7cf512abe9268be4a661455fe7f680c068a3f904d96d83cf0b9ee",
+    "db_bytes": 154386432,
+    "payloads": 1314,
+    "readback": "TWO_BYTE_IDENTICAL_FRESH_NORMAL_OPTIMIZED_BUILDS_AND_FINAL_BOUNDARY_DISPATCHER__COLD_BUILD_FRONTIER_IMPACT__DRIVE_METADATA_CHECKSUMS_MATCH",
+    "google_drive": {
+      "folder_url": "https://drive.google.com/drive/folders/1UpCaOiHoNdLOJE-S5ycRXg8po8yG6Tsu",
+      "file_url": null,
+      "parts": [
+        {
+          "url": "https://drive.google.com/file/d/1q9uk8xOS-TA--6ASgYrlmSImSNMR30Gv/view",
+          "id": "1q9uk8xOS-TA--6ASgYrlmSImSNMR30Gv",
+          "bytes": 55000000,
+          "sha256": "21a994cc045c85942b51c5e2ad32ab81ad3de0ed8a96e28f92fd21b17295ac5a"
+        },
+        {
+          "url": "https://drive.google.com/file/d/1fRjgBgA7Ecg3OJfytWgddXCVkPrFNQM5/view",
+          "id": "1fRjgBgA7Ecg3OJfytWgddXCVkPrFNQM5",
+          "bytes": 55000000,
+          "sha256": "88c6d2011b82b48c15d665fdb776dd0c18ec1c8ed69b5bf67e25254f9b500a43"
+        },
+        {
+          "url": "https://drive.google.com/file/d/1HYBQYd7K_9Vq-Bc2tS8UJtDwsHs4o0P3/view",
+          "id": "1HYBQYd7K_9Vq-Bc2tS8UJtDwsHs4o0P3",
+          "bytes": 55000000,
+          "sha256": "0736be43ce29a0e4d97d9017314e1ea38caa533b73fc9f3bb659da8f18be1d21"
+        },
+        {
+          "url": "https://drive.google.com/file/d/1_iUnttiBgUCnLiyhKvuQlKpDG-lIWN5x/view",
+          "id": "1_iUnttiBgUCnLiyhKvuQlKpDG-lIWN5x",
+          "bytes": 20644600,
+          "sha256": "4cca19b6c001f65e7e24072e4623d49bd91820f99e3315c6dd75eb7510234a78"
+        }
+      ],
+      "assembly": "Concatenate part00 through part03 in order; verify whole SHA256."
+    },
+    "github_transport": {
+      "carrier_branch": "archive/neighbor-mine-portable",
+      "carrier_commit": "dac9811f3f29dc83dc7970ede84e5d86dd663e99",
+      "index_path": "SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R36/REPLAY.json",
+      "index_blob": "8d83c639c7fedb448e5218fcf919e402fde37d9c",
+      "package_sha256": "c79e006c76a2a046358804d228b4be846213ed964590d2d14e1267b6053080d4",
+      "source_archive_sha256": "4a213fd0feca2fd486a5ac422b374643bf95cc49087bc582b9624b501893dd5e",
+      "predecessor_commit": "cda66e893b4fc2f864f9fef501bcb2fa558f603f",
+      "hosted_grade": "FINAL_BOUNDARY_EXACT_LOCAL_REPLAY__HOSTED_FULL_CHAIN_OTHER_ACCOUNT_UNVERIFIED"
+    },
+    "transport_kind": "MULTIPART_DRIVE_OR_GITHUB_RECONSTRUCTION"
+  },
+  "writer_succession": {
+    "basis": "User supplied predecessor R35 terminal response and maximum-conversation-length notice, and stated predecessor stopped. Operational succession accepted; not independent introspection of another chat.",
+    "predecessor_common": "2ea86c33fe60579b96eedccbcc00116853325e25",
+    "prompt_installation_commit": "bfd83901a66ac843dbc7af68bda37389d5849e3d",
+    "scope": "sole continuing MINE-A common/carrier writer; no owner/protected grant"
+  },
+  "limits": [
+    "Manifest immutable retains historical UNSELECTED and DISPOSABLE labels from construction; selection occurs through canonical STATUS, not byte rewriting.",
+    "Common selection not independent receiving or protected acceptance.",
+    "Full hosted replay and other-account execution not yet verified.",
+    "Later fleet returns, including C74 and HB157, remain eligible for next receiving; no implied closure. HQ_CURRENTNESS_HOLD broader protected reconciliation unchanged."
+  ]
+}

@@ -1,0 +1,866 @@
+{
+  "round": "H01_RESIDUAL_R7_20261206",
+  "base_manifest": "74aea146592cdf44ee41241f5db01c723b6e05eda6d2c1d8eb3acc65fccdad09",
+  "base_db": "a0210c8df3fe7fd8ca54acc4b98a56e2bd5f4a918663752d7dfde6be01bd2c74",
+  "sources": {
+    "ROOT": {
+      "file": "HARMONIZER_B_H21_20261206.zip",
+      "sha256": "8bbf714a0ae51c88994a7ac1a79d4ad843878c3edaaf74572a12ddf4716b16dd",
+      "cut": "98fc21932a5343af2c8b050b0b562bdc15268ce8",
+      "receipt": "https://github.com/maidiu/rawlsing/pull/1452#issuecomment-7469232025",
+      "scope": "Independent H21 eight methods normal/-O, ten exact native proposals, actual source limit; NEIGHBOR source-only here, no novel root implementation.",
+      "manifest": "H21_EVIDENCE_MANIFEST.json",
+      "archive_members": 24,
+      "declared_verified": 23,
+      "manifest_sha256": "2f609be511a4730d11fca145ef9137a90cdc3b7017f69c2ae7db6cc33184b19a"
+    },
+    "M1": {
+      "file": "H32_M1_recurrent_household_return.zip",
+      "sha256": "0732bf66f3f7b2b73eb18a92b007519d9dfe192f69856c0c2921d5f995b2448f",
+      "cut": "98fc21932a5343af2c8b050b0b562bdc15268ce8",
+      "receipt": "https://github.com/maidiu/rawlsing/issues/1457#issuecomment-7468785160",
+      "scope": "Owner H32 176 projection paths and 11 methods per mode; independent invitation candidate adopted, named episode optional binding, household recurrence separate. C13 joined predecessor M2 H31 later verified.",
+      "manifest": "H32_MANIFEST.json",
+      "archive_members": 201,
+      "declared_verified": 176,
+      "manifest_sha256": "c54f9ffcdf0f5ebc92667d0355e4bb7bc243683c0fe41271cb4f23e5cba730a7"
+    },
+    "ORD": {
+      "file": "H01_R7_SOURCE_CONSUMER_MULCH.zip",
+      "sha256": "b1c529d669a84c137a6f7ce338971378e799fb550ca39a37ff7bda97683fb2df",
+      "cut": "4b268648901b712bbb9a3bb14a63a63f2402b281",
+      "receipt": "https://github.com/maidiu/rawlsing/actions/runs/47729627915",
+      "scope": "MINE-A direct source/hosted-log inspection, prior actual adverse exact native pins, proposed construction grouping not new causal proof.",
+      "manifest": "MANIFEST.json",
+      "archive_members": 2,
+      "declared_verified": 1,
+      "manifest_sha256": "ec438915ebc6a8e91c8b9e6dc74ce7f0ea511d15f30b578e8263e35b50bfc654"
+    },
+    "RECEIPT": {
+      "file": "H01_R7_SOURCE_CONSUMER_MULCH.zip",
+      "sha256": "b1c529d669a84c137a6f7ce338971378e799fb550ca39a37ff7bda97683fb2df",
+      "cut": "4b268648901b712bbb9a3bb14a63a63f2402b281",
+      "receipt": "https://github.com/maidiu/rawlsing/actions/runs/47729627915",
+      "scope": "MINE-A direct source/hosted-log inspection, prior actual adverse exact native pins, proposed construction grouping not new causal proof.",
+      "manifest": "MANIFEST.json",
+      "archive_members": 2,
+      "declared_verified": 1,
+      "manifest_sha256": "ec438915ebc6a8e91c8b9e6dc74ce7f0ea511d15f30b578e8263e35b50bfc654"
+    },
+    "SOV": {
+      "file": "H01_R7_SOURCE_CONSUMER_MULCH.zip",
+      "sha256": "b1c529d669a84c137a6f7ce338971378e799fb550ca39a37ff7bda97683fb2df",
+      "cut": "4b268648901b712bbb9a3bb14a63a63f2402b281",
+      "receipt": "https://github.com/maidiu/rawlsing/actions/runs/47729627915",
+      "scope": "MINE-A direct source/hosted-log inspection, prior actual adverse exact native pins, proposed construction grouping not new causal proof.",
+      "manifest": "MANIFEST.json",
+      "archive_members": 2,
+      "declared_verified": 1,
+      "manifest_sha256": "ec438915ebc6a8e91c8b9e6dc74ce7f0ea511d15f30b578e8263e35b50bfc654"
+    }
+  },
+  "contexts": {
+    "ROOT": {
+      "id": "REL:R87:CONSTRUCTION:H01_R7:ROOT",
+      "version": "4f050f0aca4aaf407cbb4cd97b7c61207d287b85fc9a65ffc568303b51017e7d",
+      "preview": "589e1dc66b5aedefae83eca75a311642ebb48bb8419065a91bfa470a6cf57fa8",
+      "participants": 18,
+      "original_historical_pin_differences": []
+    },
+    "M1": {
+      "id": "REL:R87:CONSTRUCTION:H01_R7:M1",
+      "version": "32f8dc00541870d933fdc043b04754c8c91f3b2801276eec1acbf90460e5cf7e",
+      "preview": "314bd1e276fc6e3b8d533fda8c3230c302268fa0ef6a3440c8726a36d158a9d5",
+      "participants": 9,
+      "original_historical_pin_differences": []
+    },
+    "ORD": {
+      "id": "REL:R87:CONSTRUCTION:H01_R7:ORD",
+      "version": "f2f99fe3f2e3398a08427926985b9f0e60e95e2b8ec411babb1c779e132d4f5d",
+      "preview": "8ce80a321b73fb27d158c182e4fc7fe0f90c21d1744af3d26e9cd4531cd15ca1",
+      "participants": 12,
+      "original_historical_pin_differences": []
+    },
+    "RECEIPT": {
+      "id": "REL:R87:CONSTRUCTION:H01_R7:RECEIPT",
+      "version": "a94cf4f16b15413f15f4761b8767d7233bc19067864a11099f12e0218d4dafaa",
+      "preview": "9a258a1e1fa21eb16f2402e48ba0976ad15433dfb8bd1860465fa37ffa4d0a42",
+      "participants": 23,
+      "original_historical_pin_differences": []
+    },
+    "SOV": {
+      "id": "REL:R87:CONSTRUCTION:H01_R7:SOV",
+      "version": "a280f11e2baea565111fdbba275e6d7ee889d0b496b2d8b0af0d6dd9e17912aa",
+      "preview": "6496fc50c9fa81fc39dd6fdd5a81833c52162a828b564a9524f1355fc8c9f299",
+      "participants": 12,
+      "original_historical_pin_differences": []
+    }
+  },
+  "recruited_existing_contexts": {},
+  "mulch_groupings": {
+    "ROOT": {
+      "distinct_powers": [
+        "first-order lived organization",
+        "actual relation/affect as new object",
+        "optional private operation/revaluation",
+        "later distinct qualified consumer; same act or no action lawful"
+      ],
+      "existing_owners": "expectation_afterlife, relational_metabolism, development, historical_memory_access, reflective_regulation, constitution",
+      "minimum_next_construction": "Bounded higher-order relation/affect reference and further actual operation on it, matched same-act/no-change/false-account controls and first consumer; no new universal graph, no raw-history gate.",
+      "scope": "Proposed coherent construction undertaking; overlapping exact memberships, not causal proof or new commissioning gate."
+    },
+    "M1": {
+      "distinct_powers": [
+        "historical purpose standing",
+        "actor-selected addressed opportunity",
+        "Other consent/refusal",
+        "material settlement",
+        "renewal under distinct costs"
+      ],
+      "existing_owners": "existing historical formation, initiative, actual invitation, world and material owners",
+      "minimum_next_construction": "Extend independent invitation to positive project-free coactivity and later independent absence/return, not reimplement object choice or named dependency. Keep general durable source and labor-time obligations separate.",
+      "scope": "Proposed coherent construction undertaking; overlapping exact memberships, not causal proof or new commissioning gate."
+    },
+    "ORD": {
+      "distinct_powers": [
+        "actual noninstrumental action and independent physical effects",
+        "historical source and licensed ordinary interval",
+        "optional positive significance without project",
+        "separately experienced Other company"
+      ],
+      "existing_owners": "existing bodily/world operation, possible ends, expectation/affect, expressive and independent invitation owners",
+      "minimum_next_construction": "One historically differentiable playful or quiet/shared activity with independent acceptance/refusal, perceivable variation and optional joy/boredom/no formation; actual duration/material cost; separate project-free interval evidence without fabricating microhistory. No reward or compulsory liking.",
+      "scope": "Proposed coherent construction undertaking; overlapping exact memberships, not causal proof or new commissioning gate."
+    },
+    "RECEIPT": {
+      "distinct_powers": [
+        "committed occurrence and exact identity",
+        "current accessible sign",
+        "selected focal attention and independent receipt",
+        "actor-local interpretation/optional formation",
+        "human private exposure and separate interpretation",
+        "independent temporal continuation without retroactive perception"
+      ],
+      "existing_owners": "CO runtime/attention/ledger and NEIGHBOR existing occurrence/MII/continuity owners",
+      "minimum_next_construction": "Repair actor-side exact cue/occurrence candidate selection in same lawful window, using existing bounded index; rerun no-transport/after/before, ambiguity, stale, mismatch and genuinely intervening event controls. Keep MII and human vocal join already qualified; separate absence/return and later-source receipt, no backdated authorship.",
+      "scope": "Proposed coherent construction undertaking; overlapping exact memberships, not causal proof or new commissioning gate."
+    },
+    "SOV": {
+      "distinct_powers": [
+        "authenticated human principal and authorized shell",
+        "independent material owner or explicit delegation",
+        "authored action and actual performed portion",
+        "product consent/retention separate from actor-opt-in",
+        "real human private meaning never generated"
+      ],
+      "existing_owners": "NEIGHBOR ingress/CO rights and settlement owners; actual account/product consent and retention owner separately",
+      "minimum_next_construction": "Typed principal/shell/role authority bound at ingress and owner settlement; same institutional-name negative, valid scoped delegation, distinct holder, revocation and cold restart controls. Do not prohibit lawful role or infer real product exploit; distinguish consent to account retention from actual fictional events.",
+      "scope": "Proposed coherent construction undertaking; overlapping exact memberships, not causal proof or new commissioning gate."
+    }
+  },
+  "records": [
+    {
+      "identity": "TRANSFORMATION:R87:RELATIONAL_POWERS:organization",
+      "before": "9197d108e593af5b03e007e7923a5cf765f6c847cfbdb4a6af6d434c66dee3ff",
+      "after": "8099621f821172295fc271450cdfa8282778eb1574e170f7e00a6627cb3487af",
+      "historical_grade_unchanged": "PROPOSED_CONSTRUCTION_RESIDUAL",
+      "before_functional_adequacy": "not_reconciled_in_this_pass",
+      "functional_adequacy": "bounded_local_realization",
+      "before_residual": "Current links/motifs can alter recruitment and retain older versions, including indirectly efficacious inhibited forms. Existing form endpoints and qualified revaluation do not make a relation itself a historically qualified object of new formation; preserve B24, B21 bounded AB->C and direct triadic RED. Need historically qualified objectification of a functional relation, further affect or method operating upon it, altered future recruitment including nonchange, contradiction or harmful reconstitution; distinct from new labels, erased history or an inevitable integrated self. Unknown formation not secure by default; reachable whole-person range uncertain.",
+      "demonstrated_scope": "H06 revaluation, typed effects/indirect efficacy and prior version retention, H25 bounded affect-to-new purpose exercised.",
+      "remaining_residual": "Existing relation itself as historically qualified new object, further private/affective operation and optional constituent reorganization with distinct actual future consumer; preserve operands and source identity, opacity and lawful no change. B24/B21 and triadic RED conserved.",
+      "context_pins": {
+        "REL:R87:CONSTRUCTION:H01_R7:ROOT": "4f050f0aca4aaf407cbb4cd97b7c61207d287b85fc9a65ffc568303b51017e7d"
+      }
+    },
+    {
+      "identity": "TRANSFORMATION:R87:B18:affect",
+      "before": "406644cf02c00cdec3dd001dc2224a13ea4d831d1c5a1fb37c19281033611c4e",
+      "after": "a3ee3afaf2182760bd7866df85b1d9e0d0b84e842a1b9259e7e35a412a19b5df",
+      "historical_grade_unchanged": "INDEPENDENT_PROPOSED_CONSTRUCTION_RESIDUAL",
+      "before_functional_adequacy": "not_reconciled_in_this_pass",
+      "functional_adequacy": "bounded_local_realization",
+      "before_residual": "Contextual opposed acquired significance and higher-order relation actually affect later controlled course; no inference of subjective feeling from technical result or one universal emotion algebra. Extend lived semantic differentiation, unequal real participation, conscious/nonconscious interpretation, and actual enduring consequence beyond narrow vocal course.",
+      "demonstrated_scope": "H25 actual depth-two affect can generate restorative purpose, no-affect independent formation also succeeds; H15 matched delight vs improvement/no formation with same SING.",
+      "remaining_residual": "Extend actual prior higher-order affect or relation as object and variable positive/contradictory meanings; depth-3 or changed organization discriminator, not arbitrary recursion or compulsory project. No experienced-feeling inference.",
+      "context_pins": {
+        "REL:R87:CONSTRUCTION:H01_R7:ROOT": "4f050f0aca4aaf407cbb4cd97b7c61207d287b85fc9a65ffc568303b51017e7d",
+        "REL:R87:CONSTRUCTION:H01_R7:ORD": "f2f99fe3f2e3398a08427926985b9f0e60e95e2b8ec411babb1c779e132d4f5d"
+      }
+    },
+    {
+      "identity": "TRANSFORMATION:R87:B20:motif",
+      "before": "0b36810de9e82a41ae271d00c4c699076a09062478c77c560621946bcd2acaf7",
+      "after": "1f7f6cbfd09f45316bce14402f21a4ba312488bb59d54478241151c5d79bc034",
+      "historical_grade_unchanged": "INDEPENDENT_PROPOSED_CONSTRUCTION_RESIDUAL",
+      "before_functional_adequacy": "partial",
+      "functional_adequacy": "partial",
+      "before_residual": "Independent repair receiving and multiple source-specific relational acquisitions into nonredundant AB vs A/B actual consequence; no generalized compaction or actor model claim.",
+      "demonstrated_scope": "Typed relation effects and bounded reorganization; H32 opt-in named episode standing distinct from generic motif standing.",
+      "remaining_residual": "Qualified new configuration/constituent reorganization beyond effects/context/status; distinct relation-as-object and earlier form standing. BG10 owner candidate repair independent receiving, BG12 and H17 separate; no global raw history requirement.",
+      "context_pins": {
+        "REL:R87:CONSTRUCTION:H01_R7:ROOT": "4f050f0aca4aaf407cbb4cd97b7c61207d287b85fc9a65ffc568303b51017e7d",
+        "REL:R87:CONSTRUCTION:H01_R7:M1": "32f8dc00541870d933fdc043b04754c8c91f3b2801276eec1acbf90460e5cf7e"
+      }
+    },
+    {
+      "identity": "TRANSFORMATION:R87:B16:generative",
+      "before": "8e09c361f55116caee105ae96818af60bc3820e65080ad2db7436e2f26705c38",
+      "after": "ccb228682622a3239567c4201fb7ef75ebb719b27c6fe1e2398cbded3b26e849",
+      "historical_grade_unchanged": "INDEPENDENT_PROPOSED_CONSTRUCTION_RESIDUAL",
+      "before_functional_adequacy": "joined_interconstitution",
+      "functional_adequacy": "joined_interconstitution",
+      "before_residual": "Actual longer independently produced new methods, alternative historical ends and adverse, actor-specific meaning generation beyond controlled callbacks; no general invention or transfer from material opportunity alone.",
+      "demonstrated_scope": "Retain H29/R4 and H31/R6 actual exercised generativity; H21 H25 higher-order affect and private reentry, H32 actual situated invitation.",
+      "remaining_residual": "General qualitative semantic object/relationship generation not enumerated recipe, with actual historically qualified local basis and independent future consumer; preserve independent alternate/no formation. Relation-as-object and capable live semantics distinct, not universal ADD_FORM.",
+      "context_pins": {
+        "REL:R87:CONSTRUCTION:H01_R7:ROOT": "4f050f0aca4aaf407cbb4cd97b7c61207d287b85fc9a65ffc568303b51017e7d",
+        "REL:R87:CONSTRUCTION:H01_R7:M1": "32f8dc00541870d933fdc043b04754c8c91f3b2801276eec1acbf90460e5cf7e"
+      }
+    },
+    {
+      "identity": "TRANSFORMATION:R87:GENERATIVE:private_operation_and_later_actual_behavior",
+      "before": "2e597eefa1522f3d94121d4d08eaefc1a5b5ec631605d172e9fb7a50b99fc16a",
+      "after": "f0cf9f3a2727743fe45debb19333c715fd7cd575988227600cb9d019df991586",
+      "historical_grade_unchanged": "A_CONTINUATION_PROPOSED_CONSTRUCTION_RESIDUAL",
+      "before_functional_adequacy": "joined_interconstitution",
+      "functional_adequacy": "joined_interconstitution",
+      "before_residual": "Extend independently timed selected private operation, alternative thought/nonthought and distinct cost/consequence, unavailable means and actor-owned uncertainty; no universal recall, imaginary efficacy or private causal truth.",
+      "demonstrated_scope": "Retain R6 H08 private rehearsal and later actual EAT/WAIT; H21 R57 matched same performance different afterlife and C13 R26 distinct private afterlife.",
+      "remaining_residual": "Actor-initiated private comparison/revaluation of an acquired relation itself without compulsory disclosure or action; actual time/cost and false account, opacity and no change; source standing and actual future consumer distinct.",
+      "context_pins": {
+        "REL:R87:CONSTRUCTION:H01_R7:ROOT": "4f050f0aca4aaf407cbb4cd97b7c61207d287b85fc9a65ffc568303b51017e7d",
+        "REL:R87:CONSTRUCTION:H01_R7:RECEIPT": "a94cf4f16b15413f15f4761b8767d7233bc19067864a11099f12e0218d4dafaa"
+      }
+    },
+    {
+      "identity": "TRANSFORMATION:R87:HISTORICAL_CONSTITUTION:genesis",
+      "before": "b8f3ababf3871f9f3cac5194f56413186ff05f7d17ea873b6a5f1d6fc0fc790f",
+      "after": "df7c09698bacfe07bdd656078fb64e4481e5214a2c570ea42a2b43a53890d7e6",
+      "historical_grade_unchanged": "PROPOSED_CONSTRUCTION_RESIDUAL",
+      "before_functional_adequacy": "not_reconciled_in_this_pass",
+      "functional_adequacy": "bounded_local_realization",
+      "before_residual": "Actual immature body and own exercise, independently received cue/relief, repeated lived course, preproject anticipation and provisional possible end are distinct native operations; active world and independent participant receipt precede optional actor-local formation. Present pre-cue orientation is site/field/operation qualified, and preproject reader modifies already available options. Need culturally/history differentiated kinds of actual end, nonverbal anticipation, attractive object, newly created deprivation and differentiated helper afterlife; not fixed mature capacities, predetermined gratitude or generalized developmental law. Preserve B17 all-ORIENT null and B30 generic admission adverse, sourcefree bounded positive independent witnesses.",
+      "demonstrated_scope": "R66 actual preproject exercise and optional historically qualified possible end; H21 distinguishes shared development grammar from adult backfill entrance.",
+      "remaining_residual": "Qualitatively differentiated nonverbal attractive objects and new kinds/means, not predetermined skill/weights or fixed stage. Adult whole-survey fictional abduction and child open history distinct evidence; no forced formation, preserve B17 null and B30 adverse.",
+      "context_pins": {
+        "REL:R87:CONSTRUCTION:H01_R7:ROOT": "4f050f0aca4aaf407cbb4cd97b7c61207d287b85fc9a65ffc568303b51017e7d",
+        "REL:R87:CONSTRUCTION:H01_R7:ORD": "f2f99fe3f2e3398a08427926985b9f0e60e95e2b8ec411babb1c779e132d4f5d"
+      }
+    },
+    {
+      "identity": "TRANSFORMATION:R87:SOCIAL_LIFE_DEEPENING:pleasure",
+      "before": "17011cc399853cf3f32972cf5a923002f9d1a7975ea5fe55933e492beb0c1ca6",
+      "after": "f087cd9b382057e0cd10fd0a73bcbac81fc81f962697ea81494232547df91813",
+      "historical_grade_unchanged": "PROPOSED_CONSTRUCTION_RESIDUAL",
+      "before_functional_adequacy": "not_reconciled_in_this_pass",
+      "functional_adequacy": "bounded_local_realization",
+      "before_residual": "Actual preproject exploration and ordinary vocal project affordances are bounded positive. The inspected nonproject material novelty reader qualifies object inquiry, explicitly not liking; ordinary project-affect reader requires selected SING and a previously enacted expectation. Construct diverse ordinary pleasurable ends and activities, historically acquired optional enjoyment and independent body/social outcomes, without pain/defensive origin, visitor progression or assuming all pleasure absent. Reuse current semantic acquisition, project/possible end and bodily/world activity owners.",
+      "demonstrated_scope": "H15 optional matched delight vs improvement or none and project-free SING. H21 shows SING-specific prior expectation bound, material novelty is inquiry not liking.",
+      "remaining_residual": "Extend actual ordinary pleasant/playful objects beyond SING, perceptible variation and repetition/boredom, independent bodily/social outcomes and optional historically acquired pleasure as own end without compulsory project, pain, useful product or later change. No subjective proof.",
+      "context_pins": {
+        "REL:R87:CONSTRUCTION:H01_R7:ORD": "f2f99fe3f2e3398a08427926985b9f0e60e95e2b8ec411babb1c779e132d4f5d",
+        "REL:R87:CONSTRUCTION:H01_R7:ROOT": "4f050f0aca4aaf407cbb4cd97b7c61207d287b85fc9a65ffc568303b51017e7d"
+      }
+    },
+    {
+      "identity": "TRANSFORMATION:R87:SOCIAL_LIFE_DEEPENING:company",
+      "before": "53ca9bea1f491187a6b8a0b9ee55c81af55bc156e4415d01bed135e3920ad7e8",
+      "after": "b648b23aaeb7cda09cb1637643024412fd4354d98d9578bde194fb87903b520f",
+      "historical_grade_unchanged": "PROPOSED_CONSTRUCTION_RESIDUAL",
+      "before_functional_adequacy": "not_reconciled_in_this_pass",
+      "functional_adequacy": "partial",
+      "before_residual": "Actual coactivity and individually qualified vocal histories exist, as does optional locally opposed affect. Existing generic SING/WAIT/REST and lexical occurrence do not by themselves settle humor, quiet shared rhythm or the specifically person-directed desire to continue company after instrumental activity. Construct actual differentiated activity, duration, independent receipt and optional reorganization; preserve nonreciprocity and independent human authorship. Earlier B27 boundary reused, not a second discovery of the same missing power.",
+      "demonstrated_scope": "H15 neutral project-free vocal acts and distinct independent sound receipt; H32 actual independent invitation owner, C13 polycentric presence. These are ingredients not joined positive company.",
+      "remaining_residual": "Use existing invitation and ordinary activity to actual person-directed noninstrumental quiet/playful coactivity, separate selected participation/duration and separately acquired meaning; allow nonreciprocity, decline and no further formation. Do not infer humor, liking or shared mind from attendance.",
+      "context_pins": {
+        "REL:R87:CONSTRUCTION:H01_R7:ORD": "f2f99fe3f2e3398a08427926985b9f0e60e95e2b8ec411babb1c779e132d4f5d",
+        "REL:R87:CONSTRUCTION:H01_R7:M1": "32f8dc00541870d933fdc043b04754c8c91f3b2801276eec1acbf90460e5cf7e",
+        "REL:R87:CONSTRUCTION:H01_R7:RECEIPT": "a94cf4f16b15413f15f4761b8767d7233bc19067864a11099f12e0218d4dafaa"
+      }
+    },
+    {
+      "identity": "TRANSFORMATION:R87:B06:project_free_ordinary_source",
+      "before": "0cc4d4f4cc2c151f4672858d850c2b7ebe462ef5bf739a02873ce783c8e11f3b",
+      "after": "ba98f0b9e15239e985905e0293278ed39050068d2a41c93bb9ddef15a7c8a330",
+      "historical_grade_unchanged": "B06_PROPOSED_CONSTRUCTION_RESIDUAL",
+      "before_functional_adequacy": "not_reconciled_in_this_pass",
+      "functional_adequacy": "partial",
+      "before_residual": "Demonstrate or extend actual project-free history to a qualified bounded ordinary premise without requiring an external envelope or forced project, or lawfully remain detailed. Reuse actual source/interval owner. Positive/abstention, false basis, blocked site/time, cold dynamic consumption, actual body/resource cost and later possibility; retain lawful explicit fixture path.",
+      "demonstrated_scope": "H15 detailed project-free SING survives cold reopen without formation; R66 explicit sourcefree ordinary envelope with actual preproject exercise and split/whole dose.",
+      "remaining_residual": "Actual historically qualified project-free aggregate premise without externally supplied envelope, or honest detail; distinguish voluntary action from licensed interval, preserve actual cost, false basis, blocked window and cold consumption. Do not force ordinary activity into project.",
+      "context_pins": {
+        "REL:R87:CONSTRUCTION:H01_R7:ORD": "f2f99fe3f2e3398a08427926985b9f0e60e95e2b8ec411babb1c779e132d4f5d"
+      }
+    },
+    {
+      "identity": "TRANSFORMATION:R87:MINE_B27:ordinary_positive_companionship_without_required_uptake",
+      "before": "615f9fd1e01c54dfd9a0d0b6473ca30b98bd1359e93b4d6374e28939a0af5d8e",
+      "after": "076b525b4055b9bce9610b3496edf9aa548b54d2696608c7a9ae6659f3f3983d",
+      "historical_grade_unchanged": "INDEPENDENT_PROPOSED_CONSTRUCTION_RESIDUAL",
+      "before_functional_adequacy": "bounded_local_realization",
+      "functional_adequacy": "partial",
+      "before_residual": "Actual playful variation, joint rhythm/quiet, each person own reception and meaning, possible no pleasure or uptake; not merely shared attendance.",
+      "demonstrated_scope": "Previously performed repeated neutral SING and independently received sound; H32 invitation independently selected object/Other. No actual joint positive company discriminator yet.",
+      "remaining_residual": "One real differentiated joint playful/quiet act and optional noninstrumental personal meaning, independent decline/no uptake and material/time consequence; not new social engine or requirement to develop every encounter.",
+      "context_pins": {
+        "REL:R87:CONSTRUCTION:H01_R7:ORD": "f2f99fe3f2e3398a08427926985b9f0e60e95e2b8ec411babb1c779e132d4f5d",
+        "REL:R87:CONSTRUCTION:H01_R7:M1": "32f8dc00541870d933fdc043b04754c8c91f3b2801276eec1acbf90460e5cf7e"
+      }
+    },
+    {
+      "identity": "TRANSFORMATION:R87:MINE_B36:particular_other_models_and_retrospective_understanding",
+      "before": "2b08f48c0859b4f812d1f7ef9dff6ea6449084bd76f638a229c3e1664d9dd500",
+      "after": "da9f7b0b84be08218056be51a594ff4fea7dcbf9b8775e2f4bcef78722181c86",
+      "historical_grade_unchanged": "INDEPENDENT_PROPOSED_CONSTRUCTION_RESIDUAL",
+      "before_functional_adequacy": "not_reconciled_in_this_pass",
+      "functional_adequacy": "bounded_local_realization",
+      "before_residual": "Extend existing hypothesis, relational motif, historical revision and actual reciprocal owners into domain-qualified knowing/uncertainty/misconception and independent reciprocal feedback; distinguish apparent reliability, actual competence, causal belief, recognition, lived history and independently changing relation. Permit false mutual model, unanswered inquiry, hidden acquisition route and selective interpretation, not guaranteed moral correction or privileged causes. Separate real human understanding from fictional actor construction.",
+      "demonstrated_scope": "H06 actual witnessed relation/optional revaluation and absent-source control; C13 R26 actual identical human undertaking differential private afterlife, R33 offscreen speech differential exposure.",
+      "remaining_residual": "Domain-qualified fallible model of particular Other and own relation as object; independently changing Other and reciprocal feedback, same outward act/different inner significance, false belief and no disclosure; no global trust scalar, no human psychology simulation.",
+      "context_pins": {
+        "REL:R87:CONSTRUCTION:H01_R7:ROOT": "4f050f0aca4aaf407cbb4cd97b7c61207d287b85fc9a65ffc568303b51017e7d",
+        "REL:R87:CONSTRUCTION:H01_R7:RECEIPT": "a94cf4f16b15413f15f4761b8767d7233bc19067864a11099f12e0218d4dafaa"
+      }
+    },
+    {
+      "identity": "TRANSFORMATION:R87:VISITOR:voluntary_address_and_consequential_meaning",
+      "before": "7d484d4eb72edcaf6fc279e5a38978b4e909f07b527086df0570c7919815541e",
+      "after": "b68899e74284a01f3f7e7dcf38bd2f95a16ff863709876e81a43dad79142f641",
+      "historical_grade_unchanged": "A_CONTINUATION_PROPOSED_CONSTRUCTION_RESIDUAL",
+      "before_functional_adequacy": "not_reconciled_in_this_pass",
+      "functional_adequacy": "bounded_local_realization",
+      "before_residual": "Reuse actual lexical address/recursive access/project revaluation owners. Compare received versus merely accessible speech, multiple actual audiences, optional no durable formation, distinct historically acquired significance and later project action with material cost; retain one objective utterance, no compulsory action difference, no false attribution or general disclosure inference. Integrate precise prior triadic recruitment residual, not a parallel meaning engine.",
+      "demonstrated_scope": "C13 named R26 actual identical human undertaking differential actor-private afterlife and R8 qualified speech; H21 R35/R39 source only in H32.",
+      "remaining_residual": "Use NEIGHBOR first consumer of historically differentiated root psychology, same independently authored offer with optional later private revaluation, independently selected acknowledgement and no action/no uptake. Preserve B32 focal adverse, triadic residual, source truth and human meaning separate.",
+      "context_pins": {
+        "REL:R87:CONSTRUCTION:H01_R7:RECEIPT": "a94cf4f16b15413f15f4761b8767d7233bc19067864a11099f12e0218d4dafaa",
+        "REL:R87:CONSTRUCTION:H01_R7:ROOT": "4f050f0aca4aaf407cbb4cd97b7c61207d287b85fc9a65ffc568303b51017e7d"
+      }
+    },
+    {
+      "identity": "TRANSFORMATION:R87:MINE_B32:independent_encounter_and_continuation",
+      "before": "fd0041cf80f171b29f7065a836079f97fcbf23abedc68c3a12b6f41dd3c491ba",
+      "after": "d4d43fa757fadba62c38dc7506bf4df5937e14aa59a20b2b5164e55da3124343",
+      "historical_grade_unchanged": "INDEPENDENT_PROPOSED_CONSTRUCTION_RESIDUAL",
+      "before_functional_adequacy": "not_reconciled_in_this_pass",
+      "functional_adequacy": "bounded_local_realization",
+      "before_residual": "Reuse existing scheduler, actor-local situated route qualification, world settlement and MII. Connect independent occasion/actor-initiated invitation or correspondence to actual external human delivery/optional receipt and reply; preserve real absence, independent Others, no imposed human caretaking, current interruption/resumption and no retroactive fabricated exposure. Product real availability, actual scheduler service, authentication and branch custody separately qualified; do not generalize from scripted campaign.",
+      "demonstrated_scope": "C13 R25 actual structural care and coincident deadline across cold absence; R27 multiple independent centers; H32 independent actor-selected invitation and explicit human contribution path.",
+      "remaining_residual": "Evolving independent actor lives during real absence and cold return, actual scheduler/external delivery and consent, optional human reply, missed occasion no backdated exposure; no real calendar or service claim. Distinguish human absent from fictional actor paused.",
+      "context_pins": {
+        "REL:R87:CONSTRUCTION:H01_R7:RECEIPT": "a94cf4f16b15413f15f4761b8767d7233bc19067864a11099f12e0218d4dafaa",
+        "REL:R87:CONSTRUCTION:H01_R7:M1": "32f8dc00541870d933fdc043b04754c8c91f3b2801276eec1acbf90460e5cf7e"
+      }
+    },
+    {
+      "identity": "TRANSFORMATION:R87:MINE_B29:independent_life_absence_and_temporal_window",
+      "before": "345390f95d8843ad1e7ceb5457528090e5753ca7af468fac8b62b385058ad334",
+      "after": "947b826a3b9ae0adf3d8248a7f9e85bc081091dfe3d7062f8f89511135dcd0e1",
+      "historical_grade_unchanged": "INDEPENDENT_PROPOSED_CONSTRUCTION_RESIDUAL",
+      "before_functional_adequacy": "not_reconciled_in_this_pass",
+      "functional_adequacy": "bounded_local_realization",
+      "before_residual": "Reuse current continuity and actual commitment owners for bounded causal pending-window semantics and original-time access only if lawful; do not backdate current reentry or finalize dependent future through pending cause. Model actual independent human-authored contributions, thin routine if authorized, no offline discretionary acts or fabricated diagnosis. Distinguish external account/sync/notification governance from actual delivered event.",
+      "demonstrated_scope": "Prior actual absent continuation and deadline distinctions, C13 R25/R27 and R33 actual offscreen differential exposure.",
+      "remaining_residual": "Lawful pending window and explicit original-time access only under authority; no finalizing causally pending history, no retroactively inserted human acts or attention; prospective continuation and independently authored thin routine separately. Actual external calendar/service not established.",
+      "context_pins": {
+        "REL:R87:CONSTRUCTION:H01_R7:RECEIPT": "a94cf4f16b15413f15f4761b8767d7233bc19067864a11099f12e0218d4dafaa"
+      }
+    },
+    {
+      "identity": "TRANSFORMATION:R87:MINE_B32:actual_address_focal_reception_tail",
+      "before": "4637610f85875d889f09efaf9a90f7bd64d6648ed96bf1dd0e573fd92dab2ef3",
+      "after": "b0bc144f387e13e56e96d6ada6d4e85fb2d9cdd8822da530095ce827e3f84d37",
+      "historical_grade_unchanged": "INDEPENDENT_PROPOSED_CONSTRUCTION_RESIDUAL",
+      "before_functional_adequacy": "not_reconciled_in_this_pass",
+      "functional_adequacy": "partial",
+      "before_residual": "Reuse exact event-ref/cue-ref/hash qualification and existing ledger index or bounded as-of read keyed by actual sign, not global tail. Preserve causal opportunity/expiry, explicit chosen focal receipt, actual user authorship, invalid/mismatched source refusal and no invented attention. Distinguish relevant interruption from unrelated administrative event, retain qualified later afterlife. Review same pattern in MII occurrence and continuation without assuming identical runtime failure.",
+      "demonstrated_scope": "Prior exact three-arm native RED: unrelated same-clock delivery removes focal ORIENT despite accessible speech. H32 and C13 runtime still pass latest_event to actor focal offer; separate human-vocal and actor-to-human MII exact source resolution exist. No fresh full adverse rerun.",
+      "remaining_residual": "CO runtime/attention/ledger owner reuse occurrence keyed by qualified cue/source and current clock; retain source hash, eligibility, expiry, ambiguity refusal, independent selected ORIENT; rerun exact original three-arm + mismatched/stale/real intervening negatives and cold selection. Do not rebuild MII or world voice join; NOT FIXED at this consumer.",
+      "context_pins": {
+        "REL:R87:CONSTRUCTION:H01_R7:RECEIPT": "a94cf4f16b15413f15f4761b8767d7233bc19067864a11099f12e0218d4dafaa"
+      }
+    },
+    {
+      "identity": "TRANSFORMATION:R87:MINE_B32:mii_occurrence_and_exposure_custody",
+      "before": "1ee70b2bf4fb2a5f58e4a1056253c26e95e4bd9bb3d709c4a5ec1fa8bd3fa17e",
+      "after": "ad1ca43f71047a4decc5a2f617fe28f995cbcd201241df8da9e09754b69d18ac",
+      "historical_grade_unchanged": "INDEPENDENT_PROPOSED_CONSTRUCTION_RESIDUAL",
+      "before_functional_adequacy": "not_reconciled_in_this_pass",
+      "functional_adequacy": "bounded_local_realization",
+      "before_residual": "Use existing MII instead of new renderer or user-psyche writer. Preserve actual occurrence refs, temporal/perceptual eligibility and truthful omission, while selecting from all eligible source-bound current signs rather than only unrelated ledger tail; repair exact source/receipt exposure handoff. Connect explicit opt-in/correction/export and scoped history to actual application auth and retention/deletion controls. Distinguish lawful presented evidence from actual human comprehension and actor knowledge; differentiated ordinary/adaptive/counterevidence selection without inventing world facts.",
+      "demonstrated_scope": "H32 exact actor occurrence cue/source resolver present; C13 named R8 cold occurrence/no fabricated speech and R5 separate profiles/cold exposure pass. Different direction from B32 focal RED.",
+      "remaining_residual": "General qualified occurrence selection across multiple valid current signs, exact actual LOOK and exposure scope, independent interpretation, account authentication and retention. Do not repair actor-side focal tail by replacing MII or treat exposure as attention; old static legacy tail risk stays scoped.",
+      "context_pins": {
+        "REL:R87:CONSTRUCTION:H01_R7:RECEIPT": "a94cf4f16b15413f15f4761b8767d7233bc19067864a11099f12e0218d4dafaa",
+        "REL:R87:CONSTRUCTION:H01_R7:SOV": "a280f11e2baea565111fdbba275e6d7ee889d0b496b2d8b0af0d6dd9e17912aa"
+      }
+    },
+    {
+      "identity": "TRANSFORMATION:R87:MINE_B32:correspondence_transport_and_attention",
+      "before": "28d51ac7d884a7aa75d1d969449945cc4e08ed6ec2c76820f86fd8372d73ca7a",
+      "after": "72b7e05646ab855c6fd79fa6e471c5f6d9369a9cfc0718a471302386e6bbf6b6",
+      "historical_grade_unchanged": "INDEPENDENT_PROPOSED_CONSTRUCTION_RESIDUAL",
+      "before_functional_adequacy": "not_reconciled_in_this_pass",
+      "functional_adequacy": "bounded_local_realization",
+      "before_residual": "Extend existing message/route and actual owner rather than create second inbox: typed outbound actor proposal and independent settlement, recipient-specific device/preview/delivery state, human-controlled admission/presentation, real delivery/receipt distinctions, qualified later psychic formation and voluntary reply/null. Preserve already delivered text after prospective revocation, no forced reading or reply, actual human availability separate from world clock.",
+      "demonstrated_scope": "Prior four-arm actual revocation before/after transport, dark access and selected ORIENT; C13 separate private exposure and actual absence tests.",
+      "remaining_residual": "Real authorized delivery/availability, independent recipient optional attention/meaning and reply, actual source-specific presentation and revocation. Preserve already delivered text and no forced reading; separate correspondence from public speech focal repair and external service proof.",
+      "context_pins": {
+        "REL:R87:CONSTRUCTION:H01_R7:RECEIPT": "a94cf4f16b15413f15f4761b8767d7233bc19067864a11099f12e0218d4dafaa",
+        "REL:R87:CONSTRUCTION:H01_R7:SOV": "a280f11e2baea565111fdbba275e6d7ee889d0b496b2d8b0af0d6dd9e17912aa"
+      }
+    },
+    {
+      "identity": "TRANSFORMATION:R87:MINE_B27:physical_access_distinct_from_attention_and_attribution",
+      "before": "e103847ae8da492608fc1f3c8934bd80327dfe011c81d65cdd4a414eb54c6f52",
+      "after": "b187c5d1340870d407aaa04753be3b9491fd197357b12f8b6091a65e6d1d997c",
+      "historical_grade_unchanged": "INDEPENDENT_PROPOSED_CONSTRUCTION_RESIDUAL",
+      "before_functional_adequacy": "not_reconciled_in_this_pass",
+      "functional_adequacy": "bounded_local_realization",
+      "before_residual": "Preserve access, focal allocation, performed attention, detection, feature discrimination, actor-specific recognition, cultural interpretation and causal attribution as independent historical powers. Extend actual signal/conditions and acquired practical discrimination producers without introducing global observant-person score or inference from unseen private facts.",
+      "demonstrated_scope": "Existing access modality/time/site/capacity vs focal nomination vs selected ORIENT; C13 R8 sound/vision/block and R54 actual released focal opportunity, R26 private meaning not public cadence.",
+      "remaining_residual": "Actual graded feature discrimination, learned actor recognition and causal attribution with independent perceived evidence, finite attention and effort. Preserve B32 focal RED, no observer lexical label/trait-as-perception, no inference from absent attention.",
+      "context_pins": {
+        "REL:R87:CONSTRUCTION:H01_R7:RECEIPT": "a94cf4f16b15413f15f4761b8767d7233bc19067864a11099f12e0218d4dafaa",
+        "REL:R87:CONSTRUCTION:H01_R7:ORD": "f2f99fe3f2e3398a08427926985b9f0e60e95e2b8ec411babb1c779e132d4f5d"
+      }
+    },
+    {
+      "identity": "TRANSFORMATION:R87:B22_SPEAKABILITY:relation_specific_speakability",
+      "before": "9900d93735c1ae04964d3ea4997ea4ba1f3eb6485ed2a3fdc4b44a64acb704ed",
+      "after": "4483bd74e6b7a033438e24ac91de68f14129c6c09abc5d6a3cabf39e50c7b861",
+      "historical_grade_unchanged": "B22_PROPOSED_CONSTRUCTION_RESIDUAL",
+      "before_functional_adequacy": "not_reconciled_in_this_pass",
+      "functional_adequacy": "partial",
+      "before_residual": "Qualify actual same-fact articulation across independently varied history, addressee, authority, task, body and self-access, including legitimate no speech. No trust/revelation ladder.",
+      "demonstrated_scope": "R26 actual acquired vocal manner without private disclosure, identical human undertaking different private afterlife, H21 H32 qualified relation revaluation; no same-fact audience-specific disclosure course.",
+      "remaining_residual": "Matched actual same fact/intent with differing independently qualified audience and authority, material risk, own access and lawful silence; actual distinct spoken content/withholding and independent receipt, no trust/revelation ladder or automatic motive from cadence.",
+      "context_pins": {
+        "REL:R87:CONSTRUCTION:H01_R7:RECEIPT": "a94cf4f16b15413f15f4761b8767d7233bc19067864a11099f12e0218d4dafaa",
+        "REL:R87:CONSTRUCTION:H01_R7:ROOT": "4f050f0aca4aaf407cbb4cd97b7c61207d287b85fc9a65ffc568303b51017e7d"
+      }
+    },
+    {
+      "identity": "TRANSFORMATION:R87:B22_SPEAKABILITY:distinct_disclosure_transitions",
+      "before": "3fa2cc822b136bb183bdbae1d0a43e877fd6eb89e41b887922f56cc25049aee9",
+      "after": "082832d8f030f9cb9472784f36a29b544ab07a7ed76a4291466e205d3c1d94a8",
+      "historical_grade_unchanged": "B22_PROPOSED_CONSTRUCTION_RESIDUAL",
+      "before_functional_adequacy": "not_reconciled_in_this_pass",
+      "functional_adequacy": "bounded_local_realization",
+      "before_residual": "Keep access, intention, readiness, actual articulation, uptake and durable change distinct. Reuse actual qualified reception and optional formation witnesses; do not infer earlier transitions.",
+      "demonstrated_scope": "Existing R26 cadence not private meaning, R8 partial speech no fabricated utterance, R57 same performed expression distinct afterlife, C13 both modes.",
+      "remaining_residual": "Join access, intention, readiness, performed articulation, separate audience uptake and optional later change without inferring missing steps. Reuse exact occurrence and relation-as-object sources; keep actor focal RED and human product consent separate.",
+      "context_pins": {
+        "REL:R87:CONSTRUCTION:H01_R7:RECEIPT": "a94cf4f16b15413f15f4761b8767d7233bc19067864a11099f12e0218d4dafaa",
+        "REL:R87:CONSTRUCTION:H01_R7:ROOT": "4f050f0aca4aaf407cbb4cd97b7c61207d287b85fc9a65ffc568303b51017e7d"
+      }
+    },
+    {
+      "identity": "TRANSFORMATION:R87:B22_SPEAKABILITY:limited_tip_actual_new_meaning",
+      "before": "f6cdf1280f32e53728db0775f3fb66c040d26b521908ada478e58aebbcdaeb47",
+      "after": "5b3cae0c0df31b264fb6458eefc2604f9c3c74e4aff0461871e723899ad51c66",
+      "historical_grade_unchanged": "B22_PROPOSED_CONSTRUCTION_RESIDUAL",
+      "before_functional_adequacy": "not_reconciled_in_this_pass",
+      "functional_adequacy": "bounded_local_realization",
+      "before_residual": "Distinguish actual actor-owned lexical expression of acquired meaning from finite source projection exclusion; preserve separate actual access and reception, no universal privacy claim.",
+      "demonstrated_scope": "C13 R26 actual outward manner not private meaning, R8 speech without narrator cache, R57 distinct psychological afterlife; actual lexical scope distinct from objective occurrence.",
+      "remaining_residual": "Actor-owned genuinely novel lexical expression and independent audience meaning, unspoken/unavailable and accidental disclosure, actor-local history and actual later effects; no omniscient narrator, no universal privacy proof.",
+      "context_pins": {
+        "REL:R87:CONSTRUCTION:H01_R7:RECEIPT": "a94cf4f16b15413f15f4761b8767d7233bc19067864a11099f12e0218d4dafaa",
+        "REL:R87:CONSTRUCTION:H01_R7:ROOT": "4f050f0aca4aaf407cbb4cd97b7c61207d287b85fc9a65ffc568303b51017e7d"
+      }
+    },
+    {
+      "identity": "TRANSFORMATION:R87:MINE_B40:actual_lexical_occurrence_and_independent_receipt",
+      "before": "093f13b150626d53f8295b3e8ff1438da2ce598f80c0370d29a35e1e5aedfd6f",
+      "after": "4e1d1b6e5b4a3f5487a1e9ff902282407d90a6dbb36008b4e43bd76f3dc81c5f",
+      "historical_grade_unchanged": "INDEPENDENT_PROPOSED_CONSTRUCTION_RESIDUAL",
+      "before_functional_adequacy": "not_reconciled_in_this_pass",
+      "functional_adequacy": "bounded_local_realization",
+      "before_residual": "Conserve exact actual authored/realized event provenance and separately settled delivery, timing, audience access, actual recipient interpretation and later possible independently consequential response. Reuse actual speech/world/receipt owners, distinguish hidden speaker, unintelligible but heard voice, ambiguity, truth, intended versus realized content, false attribution, and later historically qualified change. Do not conflate changed rendered language with new event, private intention, credentials or actual receipt; no compulsory learning, no automatic effect of persuasion or universal translation.",
+      "demonstrated_scope": "Exact writer/reader differentiated occurrence, C13 actual R8 partial/no fabricated speech, blocked hearing, cold reentry and R26 private afterlife; prior focal adverse retained.",
+      "remaining_residual": "Truth/ambiguity/mistake and actual author-selected variation, audience-specific perception/interpretation, independent response; exact current cue/receipt not ledger tail; preserve unreceived speech, no mental attribution.",
+      "context_pins": {
+        "REL:R87:CONSTRUCTION:H01_R7:RECEIPT": "a94cf4f16b15413f15f4761b8767d7233bc19067864a11099f12e0218d4dafaa"
+      }
+    },
+    {
+      "identity": "TRANSFORMATION:R87:MINE_B40:self_regulation_and_situated_disclosure",
+      "before": "12d0176d8dee1f5a5878142a5ae18add1d60cff97851c0b5d063f21aefcafba9",
+      "after": "9f4632ccae4a2ee7566ea4fb676e0e9af6fc68118d19cd833df8d2afe10215f4",
+      "historical_grade_unchanged": "INDEPENDENT_PROPOSED_CONSTRUCTION_RESIDUAL",
+      "before_functional_adequacy": "not_reconciled_in_this_pass",
+      "functional_adequacy": "partial",
+      "before_residual": "Connect qualified historic expressive habits and personal-sense relations to independently changing audience, privacy, materially real status risk, actual task/body limits, and lawful independently chosen or partly controlled expression. Preserve opposed currents and no speech, voluntary withholding and unavailable expression, unintended expression and independent receipt, no diagnostic threshold or mandatory disclosure. Use existing regulation/recruitment and actual act/receipt owners; no privilege by intimacy, chores or service.",
+      "demonstrated_scope": "Actual historical reflective regulation and expressive cadence/private rehearsal, R57/R26 distinct actual expression vs personal afterlife.",
+      "remaining_residual": "Actual optional expression and withholding under differently situated audience, risk, privacy and opposed commitments; relation-specific speakability, actual subsequent listener and no disclosure allowed. No diagnostic threshold or automatic audience intimacy.",
+      "context_pins": {
+        "REL:R87:CONSTRUCTION:H01_R7:ROOT": "4f050f0aca4aaf407cbb4cd97b7c61207d287b85fc9a65ffc568303b51017e7d",
+        "REL:R87:CONSTRUCTION:H01_R7:RECEIPT": "a94cf4f16b15413f15f4761b8767d7233bc19067864a11099f12e0218d4dafaa"
+      }
+    },
+    {
+      "identity": "TRANSFORMATION:R87:MINE_B39:human_authority_and_thin_shell_conservation",
+      "before": "0020ecf4c750798bfea2dd22334b1bf1404fc17a7954e64554d00e44ca906bc8",
+      "after": "66f28ad7ce3811bf8003051b75bc1fa5efe8795158fa42b747d1e78c8d517ef8",
+      "historical_grade_unchanged": "INDEPENDENT_PROPOSED_CONSTRUCTION_RESIDUAL",
+      "before_functional_adequacy": "not_reconciled_in_this_pass",
+      "functional_adequacy": "partial",
+      "before_residual": "Conserve actual human authorship, independently continuing world and no fictional assigned psyche. Qualify shell identity and maintain authorized thin material/administrative costs only under source authority, preserve attendance/absence, separate real human learning and own testimony, actual independent actor response; no invented childhood, role, engagement punishment or source-free entitlement. Actual real account safety and sovereign service controls separate product duties, no claim proof from local research runtime.",
+      "demonstrated_scope": "Actual actor impersonation refusal, authored action/receipt, independent recipient acceptance, actual absence and no discretionary offscreen conduct; B39 institutional alias RED remains.",
+      "remaining_residual": "Distinct authorized human principal/shell and role delegation bound at ingress and owners; actual account/service and human-owned avowal/learning separate, no fictional psyche, engagement punishment or authority from string identity. Preserve real thin administrative material effects only under actual authority.",
+      "context_pins": {
+        "REL:R87:CONSTRUCTION:H01_R7:SOV": "a280f11e2baea565111fdbba275e6d7ee889d0b496b2d8b0af0d6dd9e17912aa",
+        "REL:R87:CONSTRUCTION:H01_R7:RECEIPT": "a94cf4f16b15413f15f4761b8767d7233bc19067864a11099f12e0218d4dafaa"
+      }
+    },
+    {
+      "identity": "TRANSFORMATION:R87:MINE_B39:participant_identity_and_material_authority",
+      "before": "6294425c4a99b729897d3b027eee60fb378456d6b04d58705361367a1bb24879",
+      "after": "e349b9044a278a6d9be78317ca813a4461362730550e8d21e43679268fe40b4e",
+      "historical_grade_unchanged": "INDEPENDENT_PROPOSED_CONSTRUCTION_RESIDUAL",
+      "before_functional_adequacy": "not_reconciled_in_this_pass",
+      "functional_adequacy": "partial",
+      "before_residual": "Extend existing participant admission/identity and owner-side rights checks with distinct, source-qualified namespaces and actual human authority to act through a particular diegetic shell; explicitly qualify authorized delegation and acting for institutions rather than forbid legitimate roles. Apply same binding to holdings, institutional positions, title, surrender, commitments and later actor receipt. Preserve distinct owner, material worker and recipient, valid account-specific permissions, independent world rules and lawful refusal. No second economy, generated user psyche or external account inference.",
+      "demonstrated_scope": "Prior actual alias four-arm RED with institutional stock, production and surrender. H32 actor-only init guard still present; no new full witness.",
+      "remaining_residual": "Existing ingress and world rights owners qualify principal/shell/role namespaces plus explicit delegation; test exact old alias, rightful independent visitor, permitted scoped institutional role, revoked grant and cold ledger. Preserve independently authorized work and recipient; not production authentication claim.",
+      "context_pins": {
+        "REL:R87:CONSTRUCTION:H01_R7:SOV": "a280f11e2baea565111fdbba275e6d7ee889d0b496b2d8b0af0d6dd9e17912aa"
+      }
+    },
+    {
+      "identity": "TRANSFORMATION:R87:MINE_B39:thin_material_position_and_exact_burden",
+      "before": "327d99bba54a0dd50fa808ce3ab80f9753c13512377ffb55bc19bf9059d24995",
+      "after": "300e55098a29d9b517a19bb71f406fa53feed1ec89d5d7fe5fd7fa17745b3eb1",
+      "historical_grade_unchanged": "INDEPENDENT_PROPOSED_CONSTRUCTION_RESIDUAL",
+      "before_functional_adequacy": "not_reconciled_in_this_pass",
+      "functional_adequacy": "partial",
+      "before_residual": "Reuse native world accounts, actual market, situated permissions, positioned structural source history and aggregate material owners. Add competent source-qualified shell ingress and source-owned SES correspondence at authorized dimensions (not near income or numeric bar), without borrowing Nadia biography, duties, private finances or authority. Distinguish own counterfactual expenditure, actual payor and received gift. Preserve explicit uncertainty on exact dimension/algebra resolution; no invented equivalence formula or historical donor promoted to current execution.",
+      "demonstrated_scope": "Independent world accounts/holdings and actual human material contribution exist; B39 thin source-positioned shell not joined, alias adverse.",
+      "remaining_residual": "Authorized thin structural material position and actual own preview/spend vs institutional expense, no inferred private finances or imported biography, actual independently chosen transfer/permission. No new economy; owner settlement and account rights distinct.",
+      "context_pins": {
+        "REL:R87:CONSTRUCTION:H01_R7:SOV": "a280f11e2baea565111fdbba275e6d7ee889d0b496b2d8b0af0d6dd9e17912aa"
+      }
+    },
+    {
+      "identity": "TRANSFORMATION:R87:MINE_B33:governed_persistence_and_human_rights",
+      "before": "a758e5bda2fb3c699e71207f24791ed311fc38f19e685a915e3f2fdd26fa0c98",
+      "after": "9c3191fdc7ed986ae3bb71897d73bfe83b4696f92ee95e22edf90734001c0e3f",
+      "historical_grade_unchanged": "INDEPENDENT_PROPOSED_CONSTRUCTION_RESIDUAL",
+      "before_functional_adequacy": "not_reconciled_in_this_pass",
+      "functional_adequacy": "partial",
+      "before_residual": "Keep private profile correction/erasure separate from actual occurrence, actor acquired organization and lawful continuity closure. Connect actual informed human consent, product storage/retention, export/deletion and explicit continuation availability to owner and source scope, not diegetic action. Provide honest governed archival/termination and noncounterfeit resumption. Preserve true deletion rights without manufacturing unchanged history or fictional abandonment.",
+      "demonstrated_scope": "Existing P6 scoped MII profile/exposure/correction/export controls and native append/verify; C13 cold separate profiles and idempotent exposure, no actual application account authorization or lawful deletion evidence.",
+      "remaining_residual": "Actual informed account consent, governed export/correction/retention/deletion and honest archival/termination, source scope and possible continuing independent world; do not manufacture unchanged history or fictional abandonment. Separate human-owned choice from actor learning and irreversible actual occurrence.",
+      "context_pins": {
+        "REL:R87:CONSTRUCTION:H01_R7:SOV": "a280f11e2baea565111fdbba275e6d7ee889d0b496b2d8b0af0d6dd9e17912aa",
+        "REL:R87:CONSTRUCTION:H01_R7:RECEIPT": "a94cf4f16b15413f15f4761b8767d7233bc19067864a11099f12e0218d4dafaa"
+      }
+    },
+    {
+      "identity": "TRANSFORMATION:R87:ECONOMY:human_choice_not_actor_optin",
+      "before": "4159380a5d7df19659c5f581198ff54725a6ec4c46da879b35cdb2230f85ac80",
+      "after": "8c7958cf8cfa6d2740949939960e9fd60a4d23f8c9bd5c46204f55626794641b",
+      "historical_grade_unchanged": "A_CONTINUATION_PROPOSED_CONSTRUCTION_RESIDUAL",
+      "before_functional_adequacy": "not_reconciled_in_this_pass",
+      "functional_adequacy": "partial",
+      "before_residual": "Test real informed human choice and platform retention obligations independently of actor-data opt-in; no source disclosure or new human authority.",
+      "demonstrated_scope": "Existing sourcefree MII opt-in and private profile scoped controls; actual fictional actor formation opt-in not actual human informed choice. No product cost/consent proof.",
+      "remaining_residual": "Owner-mediated actual human informed permission and revocation for resource/retention use, honest availability and budget, actual service/authentication. Separate from simulated actor optional formation and deterministic inference bytes; no engagement optimization.",
+      "context_pins": {
+        "REL:R87:CONSTRUCTION:H01_R7:SOV": "a280f11e2baea565111fdbba275e6d7ee889d0b496b2d8b0af0d6dd9e17912aa"
+      }
+    }
+  ],
+  "native_transformations": 272,
+  "distribution": {
+    "bounded_local_realization": 48,
+    "joined_interconstitution": 59,
+    "not_reconciled_in_this_pass": 138,
+    "partial": 27
+  },
+  "front_identity_membership_not_rebound": {
+    "REL:R87:G4_A62_FRONT:10:FULL_CONTEXT": {
+      "title": "10. Embodied history and consequential endings",
+      "original_identity_memberships": 15,
+      "revised_members": [
+        "TRANSFORMATION:R87:HISTORICAL_CONSTITUTION:genesis"
+      ],
+      "cumulative_distribution": {
+        "not_reconciled_in_this_pass": 8,
+        "joined_interconstitution": 5,
+        "bounded_local_realization": 1,
+        "partial": 1
+      }
+    },
+    "REL:R87:G4_A62_FRONT:11:FULL_CONTEXT": {
+      "title": "11. Public history and mediated objective life",
+      "original_identity_memberships": 15,
+      "revised_members": [
+        "TRANSFORMATION:R87:MINE_B39:thin_material_position_and_exact_burden"
+      ],
+      "cumulative_distribution": {
+        "not_reconciled_in_this_pass": 9,
+        "bounded_local_realization": 2,
+        "joined_interconstitution": 3,
+        "partial": 1
+      }
+    },
+    "REL:R87:G4_A62_FRONT:12:FULL_CONTEXT": {
+      "title": "12. Truthful projection of opaque person",
+      "original_identity_memberships": 52,
+      "revised_members": [
+        "TRANSFORMATION:R87:B22_SPEAKABILITY:distinct_disclosure_transitions",
+        "TRANSFORMATION:R87:B22_SPEAKABILITY:limited_tip_actual_new_meaning",
+        "TRANSFORMATION:R87:B22_SPEAKABILITY:relation_specific_speakability",
+        "TRANSFORMATION:R87:MINE_B27:physical_access_distinct_from_attention_and_attribution",
+        "TRANSFORMATION:R87:MINE_B32:actual_address_focal_reception_tail",
+        "TRANSFORMATION:R87:MINE_B32:correspondence_transport_and_attention",
+        "TRANSFORMATION:R87:MINE_B32:mii_occurrence_and_exposure_custody",
+        "TRANSFORMATION:R87:MINE_B33:governed_persistence_and_human_rights",
+        "TRANSFORMATION:R87:MINE_B36:particular_other_models_and_retrospective_understanding",
+        "TRANSFORMATION:R87:MINE_B40:actual_lexical_occurrence_and_independent_receipt",
+        "TRANSFORMATION:R87:MINE_B40:self_regulation_and_situated_disclosure",
+        "TRANSFORMATION:R87:VISITOR:voluntary_address_and_consequential_meaning"
+      ],
+      "cumulative_distribution": {
+        "not_reconciled_in_this_pass": 28,
+        "joined_interconstitution": 5,
+        "bounded_local_realization": 13,
+        "partial": 6
+      }
+    },
+    "REL:R87:G4_A62_FRONT:13:FULL_CONTEXT": {
+      "title": "13. Human sovereignty and resource economy",
+      "original_identity_memberships": 32,
+      "revised_members": [
+        "TRANSFORMATION:R87:ECONOMY:human_choice_not_actor_optin",
+        "TRANSFORMATION:R87:MINE_B29:independent_life_absence_and_temporal_window",
+        "TRANSFORMATION:R87:MINE_B32:correspondence_transport_and_attention",
+        "TRANSFORMATION:R87:MINE_B32:independent_encounter_and_continuation",
+        "TRANSFORMATION:R87:MINE_B32:mii_occurrence_and_exposure_custody",
+        "TRANSFORMATION:R87:MINE_B33:governed_persistence_and_human_rights",
+        "TRANSFORMATION:R87:MINE_B39:human_authority_and_thin_shell_conservation",
+        "TRANSFORMATION:R87:MINE_B39:participant_identity_and_material_authority",
+        "TRANSFORMATION:R87:MINE_B39:thin_material_position_and_exact_burden"
+      ],
+      "cumulative_distribution": {
+        "not_reconciled_in_this_pass": 19,
+        "partial": 7,
+        "bounded_local_realization": 6
+      }
+    },
+    "REL:R87:G4_A62_FRONT:14:FULL_CONTEXT": {
+      "title": "14. Historical entrance and actual genealogy",
+      "original_identity_memberships": 28,
+      "revised_members": [
+        "TRANSFORMATION:R87:HISTORICAL_CONSTITUTION:genesis"
+      ],
+      "cumulative_distribution": {
+        "bounded_local_realization": 7,
+        "not_reconciled_in_this_pass": 16,
+        "joined_interconstitution": 4,
+        "partial": 1
+      }
+    },
+    "REL:R87:G4_A62_FRONT:15:FULL_CONTEXT": {
+      "title": "15. Enduring contradiction and functional reorganization",
+      "original_identity_memberships": 54,
+      "revised_members": [
+        "TRANSFORMATION:R87:B18:affect",
+        "TRANSFORMATION:R87:MINE_B36:particular_other_models_and_retrospective_understanding",
+        "TRANSFORMATION:R87:MINE_B40:self_regulation_and_situated_disclosure",
+        "TRANSFORMATION:R87:RELATIONAL_POWERS:organization"
+      ],
+      "cumulative_distribution": {
+        "joined_interconstitution": 12,
+        "not_reconciled_in_this_pass": 19,
+        "bounded_local_realization": 16,
+        "partial": 7
+      }
+    },
+    "REL:R87:G4_A62_FRONT:16:FULL_CONTEXT": {
+      "title": "16. Practical ultimacy and sovereignty of ends",
+      "original_identity_memberships": 20,
+      "revised_members": [
+        "TRANSFORMATION:R87:MINE_B36:particular_other_models_and_retrospective_understanding"
+      ],
+      "cumulative_distribution": {
+        "joined_interconstitution": 8,
+        "bounded_local_realization": 7,
+        "not_reconciled_in_this_pass": 4,
+        "partial": 1
+      }
+    },
+    "REL:R87:G4_A62_FRONT:17:FULL_CONTEXT": {
+      "title": "17. Material object, surviving liability and institutional operation",
+      "original_identity_memberships": 28,
+      "revised_members": [
+        "TRANSFORMATION:R87:MINE_B39:participant_identity_and_material_authority",
+        "TRANSFORMATION:R87:MINE_B39:thin_material_position_and_exact_burden"
+      ],
+      "cumulative_distribution": {
+        "joined_interconstitution": 14,
+        "not_reconciled_in_this_pass": 7,
+        "bounded_local_realization": 4,
+        "partial": 3
+      }
+    },
+    "REL:R87:G4_A62_FRONT:1:FULL_CONTEXT": {
+      "title": "1. Objective social constitution",
+      "original_identity_memberships": 16,
+      "revised_members": [
+        "TRANSFORMATION:R87:MINE_B39:participant_identity_and_material_authority"
+      ],
+      "cumulative_distribution": {
+        "not_reconciled_in_this_pass": 10,
+        "joined_interconstitution": 5,
+        "partial": 1
+      }
+    },
+    "REL:R87:G4_A62_FRONT:2:FULL_CONTEXT": {
+      "title": "2. Social reproduction of authority",
+      "original_identity_memberships": 15,
+      "revised_members": [],
+      "cumulative_distribution": {
+        "not_reconciled_in_this_pass": 6,
+        "joined_interconstitution": 6,
+        "bounded_local_realization": 3
+      }
+    },
+    "REL:R87:G4_A62_FRONT:3:FULL_CONTEXT": {
+      "title": "3. Particular Other afterlife",
+      "original_identity_memberships": 31,
+      "revised_members": [
+        "TRANSFORMATION:R87:HISTORICAL_CONSTITUTION:genesis",
+        "TRANSFORMATION:R87:MINE_B32:independent_encounter_and_continuation",
+        "TRANSFORMATION:R87:MINE_B36:particular_other_models_and_retrospective_understanding",
+        "TRANSFORMATION:R87:MINE_B40:self_regulation_and_situated_disclosure"
+      ],
+      "cumulative_distribution": {
+        "not_reconciled_in_this_pass": 14,
+        "bounded_local_realization": 9,
+        "joined_interconstitution": 2,
+        "partial": 6
+      }
+    },
+    "REL:R87:G4_A62_FRONT:4:FULL_CONTEXT": {
+      "title": "4. Objectified symbolic life and generative means",
+      "original_identity_memberships": 53,
+      "revised_members": [
+        "TRANSFORMATION:R87:B16:generative",
+        "TRANSFORMATION:R87:GENERATIVE:private_operation_and_later_actual_behavior",
+        "TRANSFORMATION:R87:MINE_B40:actual_lexical_occurrence_and_independent_receipt"
+      ],
+      "cumulative_distribution": {
+        "joined_interconstitution": 15,
+        "not_reconciled_in_this_pass": 21,
+        "bounded_local_realization": 14,
+        "partial": 3
+      }
+    },
+    "REL:R87:G4_A62_FRONT:5:FULL_CONTEXT": {
+      "title": "5. Socially distributed practical economy",
+      "original_identity_memberships": 45,
+      "revised_members": [
+        "TRANSFORMATION:R87:MINE_B39:thin_material_position_and_exact_burden"
+      ],
+      "cumulative_distribution": {
+        "joined_interconstitution": 14,
+        "bounded_local_realization": 9,
+        "partial": 6,
+        "not_reconciled_in_this_pass": 16
+      }
+    },
+    "REL:R87:G4_A62_FRONT:6:FULL_CONTEXT": {
+      "title": "6. Temporally independent interconstitution",
+      "original_identity_memberships": 45,
+      "revised_members": [
+        "TRANSFORMATION:R87:MINE_B29:independent_life_absence_and_temporal_window",
+        "TRANSFORMATION:R87:MINE_B32:actual_address_focal_reception_tail",
+        "TRANSFORMATION:R87:MINE_B32:independent_encounter_and_continuation"
+      ],
+      "cumulative_distribution": {
+        "not_reconciled_in_this_pass": 30,
+        "bounded_local_realization": 6,
+        "partial": 3,
+        "joined_interconstitution": 6
+      }
+    },
+    "REL:R87:G4_A62_FRONT:7:FULL_CONTEXT": {
+      "title": "7. Actual asynchronous human and actor interactivity",
+      "original_identity_memberships": 26,
+      "revised_members": [
+        "TRANSFORMATION:R87:MINE_B29:independent_life_absence_and_temporal_window",
+        "TRANSFORMATION:R87:MINE_B32:actual_address_focal_reception_tail",
+        "TRANSFORMATION:R87:MINE_B32:correspondence_transport_and_attention",
+        "TRANSFORMATION:R87:MINE_B32:independent_encounter_and_continuation",
+        "TRANSFORMATION:R87:MINE_B39:human_authority_and_thin_shell_conservation",
+        "TRANSFORMATION:R87:MINE_B39:participant_identity_and_material_authority",
+        "TRANSFORMATION:R87:MINE_B40:actual_lexical_occurrence_and_independent_receipt"
+      ],
+      "cumulative_distribution": {
+        "not_reconciled_in_this_pass": 17,
+        "joined_interconstitution": 2,
+        "bounded_local_realization": 4,
+        "partial": 3
+      }
+    },
+    "REL:R87:G4_A62_FRONT:8:FULL_CONTEXT": {
+      "title": "8. Conscious availability and capable psychological construction",
+      "original_identity_memberships": 63,
+      "revised_members": [
+        "TRANSFORMATION:R87:B20:motif",
+        "TRANSFORMATION:R87:HISTORICAL_CONSTITUTION:genesis",
+        "TRANSFORMATION:R87:MINE_B32:actual_address_focal_reception_tail",
+        "TRANSFORMATION:R87:MINE_B33:governed_persistence_and_human_rights",
+        "TRANSFORMATION:R87:MINE_B36:particular_other_models_and_retrospective_understanding",
+        "TRANSFORMATION:R87:MINE_B40:self_regulation_and_situated_disclosure"
+      ],
+      "cumulative_distribution": {
+        "joined_interconstitution": 12,
+        "not_reconciled_in_this_pass": 26,
+        "partial": 10,
+        "bounded_local_realization": 15
+      }
+    },
+    "REL:R87:G4_A62_FRONT:9:FULL_CONTEXT": {
+      "title": "9. Positive ordinary life and independent company",
+      "original_identity_memberships": 17,
+      "revised_members": [
+        "TRANSFORMATION:R87:B06:project_free_ordinary_source",
+        "TRANSFORMATION:R87:MINE_B27:ordinary_positive_companionship_without_required_uptake",
+        "TRANSFORMATION:R87:SOCIAL_LIFE_DEEPENING:company",
+        "TRANSFORMATION:R87:SOCIAL_LIFE_DEEPENING:pleasure"
+      ],
+      "cumulative_distribution": {
+        "joined_interconstitution": 3,
+        "partial": 4,
+        "bounded_local_realization": 5,
+        "not_reconciled_in_this_pass": 5
+      }
+    }
+  },
+  "native_transaction": "Existing RECEIVE provisional previews for contexts; existing CAS successor transaction for actual transformations. Historical proposal pins conserved without silent rebind.",
+  "tests": {
+    "context_rollback_idempotence": 5,
+    "context_negative_controls": 15,
+    "transformation_rollback_idempotence": 28,
+    "stale_expected_refused": 28,
+    "integrity": "OK_FK0",
+    "all_prior_versions_and_participants_conserved": true,
+    "all_source_tables_conserved": 14,
+    "original_cas_rows_conserved": true,
+    "direct_comparisons_conserved": 3255
+  },
+  "counts": {
+    "objects_before": 18565,
+    "objects_after": 18570,
+    "versions_before": 21692,
+    "versions_after": 21725,
+    "participants_before": 52695,
+    "participants_after": 53168
+  },
+  "scope": "R7 targeted least-apprehended fronts. Four overlapping constructional groupings and H32 invitation/source-standing update; H21 ten exact proposals conserved, eight tests each mode attributed; C13 exact 10 required successes, CO 991 and NEIGHBOR 171 each mode, raw selected tests inspected. B32 actor-side focal tail and B39 institution alias prior executed adverse remain; current source corroboration, not fresh full adverse rerun. H32 named source binding does not settle BG12/H17; newer M2 head not examined. No fresh organism execution by MINE-A, no actual product authentication, real human learning, capable live LLM or protected admission. HQ_CURRENTNESS_HOLD remains."
+}

@@ -1,0 +1,342 @@
+{
+  "scope": "Source-bounded missing machinery, connection or differentiation. User priority: find everything in HOME not developed at all; not universal absence or fresh runtime evidence. Existing partial capital retained.",
+  "families": [
+    {
+      "id": "gestation",
+      "targets": [
+        "CO-A:CO-A-R10.C03.01",
+        "CO-B:B-CO-R010.01"
+      ],
+      "finding": "Conditional conception admits a source-sealed premise; realization checks the prescribed birth clock and constructs newborn. No intervening gestational state writer or materially conditioned birth transition appears in these owners. The continuity owner schedules a fixed conditional birth rather than gestational consequences.",
+      "remaining": "Material gestation at relevant grain: differentiated maternal/fetal conditions and historically sustained reproductive processes, actual contingent birth outcome and qualified continuity, without requiring microscopic simulation or inferring conception from social conduct.",
+      "owner": "Existing family genesis, organism and continuity owners",
+      "kind": "MISSING_CONNECTION",
+      "sources": [
+        [
+          "O:runtime.py::ConstitutiveRuntime.admit_family_conception",
+          "251–269"
+        ],
+        [
+          "O:runtime.py::ConstitutiveRuntime.realize_family_birth",
+          "272–288"
+        ],
+        [
+          "O:continuity_clock.py::next_discontinuity",
+          "361–375"
+        ],
+        [
+          "O:ordinary_life.py::passage",
+          "9–47"
+        ]
+      ],
+      "witnesses": [
+        "B16:conditional_family_entrance"
+      ]
+    },
+    {
+      "id": "mortality",
+      "targets": [
+        "CO-A:CO-A-R10.C05",
+        "CO-B:B-CO-R010.01d"
+      ],
+      "finding": "Body eligibility and effects gate or clamp separate variables, but no living-organization cessation state or consumer in these body paths; ordinary passage matures every actor and floors nutrition at .12/rest at .15. The discontinuity selector has birth but no cessation branch. This sharpens the existing source-only mortality boundary, not an executed death failure.",
+      "remaining": "Actual irreversible cessation of organized life, admitted by material owner; stop later action and maturation for the deceased while preserving objective biography, independent survivors, obligations and material consequences. Do not replace death with zero energy or disappearance of records.",
+      "owner": "Organism, ordinary-life and continuity owners; world/ledger consequences",
+      "kind": "MISSING_MACHINERY_IN_INSPECTED_ROUTE",
+      "sources": [
+        [
+          "O:organism.py::eligible",
+          "48–65"
+        ],
+        [
+          "O:organism.py::apply_body",
+          "67–87"
+        ],
+        [
+          "O:organism.py::mature",
+          "112–130"
+        ],
+        [
+          "O:ordinary_life.py::passage",
+          "33–47"
+        ],
+        [
+          "O:continuity_clock.py::next_discontinuity",
+          "361–419"
+        ]
+      ],
+      "witnesses": [
+        "A26_RIGHTS_ENDINGS:living_limits_not_cessation"
+      ]
+    },
+    {
+      "id": "artifact_custody",
+      "targets": [
+        "NEIGHBOR-A:NEI-A-R021.C02",
+        "NEIGHBOR-B:NB-R027.C2"
+      ],
+      "finding": "Artifact producer sets possessor to owner; repair modifies condition and explicitly preserves ownership. Object-bound alternatives offer only INSPECT/REPAIR. The visitor operation dispatch has no loan or entrust operation. Prior B21 custody finding is retained, not a new independent execution.",
+      "remaining": "Object-specific lending/entrusting and actual possession, permitted use, safeguarding, due return and independent return/refusal receipts; title may remain unchanged. Recruit material object identity, existing scoped grants and obligation settlement rather than treating repair or pantry control as custody.",
+      "owner": "Material objects/world authority, practical alternatives, continuity obligations and NEIGHBOR contribution owners",
+      "kind": "MISSING_MACHINERY_IN_INSPECTED_ROUTE",
+      "sources": [
+        [
+          "O:material_objects.py::produce_artifact",
+          "37–77"
+        ],
+        [
+          "O:material_objects.py::repair_artifact",
+          "88–123"
+        ],
+        [
+          "O:material_objects.py::object_bound_alternatives",
+          "126–150"
+        ],
+        [
+          "N:NeighborEncounter.contribute",
+          "442–477"
+        ]
+      ],
+      "witnesses": [
+        "B21:object_custody_unrepresented",
+        "B21:ambient_wear_nonowner_repair"
+      ]
+    },
+    {
+      "id": "artifact_title",
+      "targets": [
+        "NEIGHBOR-A:NEI-A-R021.C03",
+        "NEIGHBOR-B:NB-R027.C7"
+      ],
+      "finding": "Creation assigns owner from controller or maker; subsequent repair explicitly does not transfer title. Neither general gift nor sale is admitted by the inspected artifact alternatives/visitor dispatch. Existing pantry-control paid transfer is a different object of authority.",
+      "remaining": "Distinct gift and sale settlement for a particular material artifact, title and custody updates, payment/repayment as applicable, independent recipient and observer receipts, history of actual transfer rather than inferred affection.",
+      "owner": "Material objects/world authority, material claims and payment owners",
+      "kind": "MISSING_MACHINERY_IN_INSPECTED_ROUTE",
+      "sources": [
+        [
+          "O:material_objects.py::produce_artifact",
+          "37–77"
+        ],
+        [
+          "O:material_objects.py::repair_artifact",
+          "88–123"
+        ],
+        [
+          "O:material_objects.py::object_bound_alternatives",
+          "126–150"
+        ],
+        [
+          "N:NeighborEncounter.contribute",
+          "442–477"
+        ]
+      ],
+      "witnesses": [
+        "B21:object_custody_unrepresented",
+        "B20:pantry_control_paid_transfer"
+      ]
+    },
+    {
+      "id": "unauthorized_taking",
+      "targets": [
+        "NEIGHBOR-A:NEI-A-R021.C06",
+        "NEIGHBOR-B:NB-R027.C8"
+      ],
+      "finding": "Material producer and repair guard access and stock; object alternatives contain INSPECT/REPAIR, not physical taking. The inspected visitor route does not accept a taking operation. A blocked repair or denied grant is not a successfully performed unauthorized appropriation.",
+      "remaining": "Actual feasible taking distinct from lawful permission and title, changed possession/location and material possibilities, separately qualified detection or non-detection, ensuing institutional and interpersonal consequences. Preserve owner history and no automatic actor knowledge.",
+      "owner": "Material objects, actual world authority, NEIGHBOR contribution and independent sensory/reception owners",
+      "kind": "MISSING_DIFFERENTIATION_IN_INSPECTED_ROUTE",
+      "sources": [
+        [
+          "O:material_objects.py::produce_artifact",
+          "37–77"
+        ],
+        [
+          "O:material_objects.py::repair_artifact",
+          "88–123"
+        ],
+        [
+          "O:material_objects.py::object_bound_alternatives",
+          "126–150"
+        ],
+        [
+          "N:NeighborEncounter.contribute",
+          "442–477,675–705"
+        ]
+      ],
+      "witnesses": [
+        "B21:object_custody_unrepresented",
+        "VISITOR:material_grant_not_presence"
+      ]
+    },
+    {
+      "id": "timeful_private_attention",
+      "targets": [
+        "NEIGHBOR-B:NB-R041.C3",
+        "NEIGHBOR-B:NB-R042.C1",
+        "NEIGHBOR-B:NB-R042.C2",
+        "NEIGHBOR-B:NB-R148.C1"
+      ],
+      "finding": "LOOK is a committed one-tick outward operation; private ATTEND explicitly remains MII-only. The private surface selects and records exposure at the current world clock; close text needs a completed LOOK at that clock. No elapsed ATTEND settlement or interrupted acquisition prefix in that private route. Existing perceptual gates and prior LOOK are real positive capital.",
+      "remaining": "Settle actual elapsed private attention separately from observable orientation/touch, material and bodily limits and competing world activity; when interrupted preserve exactly acquired fragment and opportunity cost, return control without inventing remainder or transmitting private judgment.",
+      "owner": "Existing NEIGHBOR actual action/continuity and MII private exposure owners",
+      "kind": "MISSING_CONNECTION",
+      "sources": [
+        [
+          "N:NeighborEncounter.contribute",
+          "466–475,703–705"
+        ],
+        [
+          "N:NeighborEncounter.private_surface",
+          "1499–1573,1980–2002"
+        ]
+      ],
+      "witnesses": [
+        "A25_CORRESPONDENCE:compound_look_differentiated_modalities"
+      ]
+    },
+    {
+      "id": "bystander_offer",
+      "targets": [
+        "NEIGHBOR-A:NEI-A-R056.C01",
+        "NEIGHBOR-A:NEI-A-R056.C04"
+      ],
+      "parent": "NEIGHBOR-A:NEI-A-R056",
+      "finding": "The existing sensory loop first derives eligible evidence for each actor, then unconditionally continues for nonaddressees of OFFER_FEED, PLEDGE_OFFER, PROPOSE_MEETING and CHECK_IN_MEETING; the code explicitly calls bystander witnessing unimplemented. Ordinary SAY may reach multiple actors, so plural audience is partially implemented overall, not absent.",
+      "remaining": "Add independent nonaddressee perceptual realization of physically public addressed offers/undertakings/meetings, qualified by actual modality, partial access, no assumed comprehension, independent receipt and later propagation; do not grant the bystander the addressee's acceptance or undertaking authority.",
+      "owner": "NEIGHBOR sensory projection and CO actual attention/reception owners; continuity retains addressee-specific objective authority",
+      "kind": "MISSING_CONNECTION_EXPLICIT_SOURCE_BOUNDARY",
+      "sources": [
+        [
+          "N:sensory_evidence",
+          "137–240"
+        ],
+        [
+          "N:NeighborEncounter.contribute",
+          "743–777"
+        ]
+      ],
+      "witnesses": [
+        "B22_SPEAKABILITY:undertaking_optional_private_afterlife",
+        "B14:audible_access_not_focal_receipt"
+      ]
+    },
+    {
+      "id": "interruptible_conversation",
+      "targets": [
+        "NEIGHBOR-B:NB-R039.C1",
+        "NEIGHBOR-B:NB-R039.C2",
+        "NEIGHBOR-B:NB-R039.C4",
+        "NEIGHBOR-B:NB-R039.C5",
+        "NEIGHBOR-B:NB-R149.C3",
+        "CO-B:B-CO-R169.01",
+        "CO-B:B-CO-R169.03"
+      ],
+      "parent": "NEIGHBOR-B:NB-R039",
+      "finding": "The direct SAY call validates one authored text, advances one tick, sends that text as sensory evidence, appends the entire authored text and commits one event. It does not settle a speech prefix, interlocutor interruption, conversational floor or a resumable compound plan. Actual independently selected actor beats exist, but are not a speech-duration scheduler. General CO time allocation has existing separate partial capital.",
+      "remaining": "Represent authored speech/compound plan distinct from actually performed prefix; timeful floor and material interruption by independent events, actual perception of only completed words/actions, lawful deferral and meaningful user control at unresolved fork. Recruit existing event identity, independent initiative and continuity rather than inventing automatic human dialogue.",
+      "owner": "NEIGHBOR contribution, independent initiative and continuity owners; CO time allocation for cross-activity competition",
+      "kind": "MISSING_CONNECTION_AND_DIFFERENTIATION",
+      "sources": [
+        [
+          "N:NeighborEncounter.contribute",
+          "442–475,703–705,743–777,807–873"
+        ],
+        [
+          "N:NeighborEncounter.independent_actor_beat",
+          "1096–1106"
+        ],
+        [
+          "N:NeighborEncounter.continue_present_life_until",
+          "1165–1258"
+        ]
+      ],
+      "witnesses": [
+        "A25_CORRESPONDENCE:compound_look_differentiated_modalities",
+        "REPRO:time_budget_and_joint_claims"
+      ]
+    },
+    {
+      "id": "human_expression_manner",
+      "targets": [
+        "NEIGHBOR-B:NB-R149.C1"
+      ],
+      "parent": "NEIGHBOR-B:NB-R149",
+      "finding": "Direct contribution signature and event record have authored text, operation, destination, target and due fields, but no attempted tone, volume, pace, gesture or posture semantics; lexical text is directly passed to sensory_evidence. Actor learned HALTING cadence is existing separate capital, not a human delivery interface.",
+      "remaining": "Human-owned attempted vocal/bodily manner as actual authored participation, feasible performance conditioned by represented body/world, modality-specific observer evidence and independent appraisal; do not let user control Other's meaning or assume intended delivery equals realized delivery. Join qualified cultural realization and interruptible speech rather than rendering style alone.",
+      "owner": "NEIGHBOR human contribution/sensory projection and CO expression/world owners",
+      "kind": "MISSING_DIFFERENTIATION_IN_INSPECTED_ROUTE",
+      "sources": [
+        [
+          "N:NeighborEncounter.contribute",
+          "442–475,743–777,807–834"
+        ],
+        [
+          "N:sensory_evidence",
+          "137–240"
+        ]
+      ],
+      "witnesses": [
+        "B22_SPEAKABILITY:vocal_manner_not_disclosed_meaning",
+        "own_vocal_evidence"
+      ]
+    }
+  ],
+  "base_manifest": "1a794a55404ec8e564a9e40f5f02f772ca2773193f97395d96e8ba9ec5928d2b",
+  "expected_versions": {
+    "ACTUAL-REL:R87:A25_CORRESPONDENCE:compound_look_differentiated_modalities": "a7d32a41d0afaf1244d0bf50de76707c84066cd7f6b0c7f9c563a780bd862b03",
+    "ACTUAL-REL:R87:A26_RIGHTS_ENDINGS:living_limits_not_cessation": "52d79f9e21d25cac36748b256faaa27222268af1de779340a34f07fdd8d8b7b8",
+    "ACTUAL-REL:R87:B14:audible_access_not_focal_receipt": "d87f540d5f55f87775e3c4bc9219d1452e45b74ec7260b93dbedce867e333ce5",
+    "ACTUAL-REL:R87:B16:conditional_family_entrance": "f4c3585d94fe47fe9e87af85f8802826b2344059ddd0781ec91c0f3871e16a99",
+    "ACTUAL-REL:R87:B20:pantry_control_paid_transfer": "64286b5d675b5dbb02d61d7ac71d9b4e7cd31f2341f9f9e0fae13ed49e8ebf3d",
+    "ACTUAL-REL:R87:B21:ambient_wear_nonowner_repair": "af5110c127bd85b8588998e58b4b32424a354d5a02c4932030198d251124f018",
+    "ACTUAL-REL:R87:B21:object_custody_unrepresented": "f1d220aeff410d9e0e4a18343330d2e36a9422959879cb357da9fa2edd124b48",
+    "ACTUAL-REL:R87:B22_SPEAKABILITY:undertaking_optional_private_afterlife": "10e1d87b5f105baacae76677f3228fb1e606fb617605b423bb454ea45b620da1",
+    "ACTUAL-REL:R87:B22_SPEAKABILITY:vocal_manner_not_disclosed_meaning": "c8368c6593ba7dd6d83302ba0bf103c86a1f1e788091eccbf678837663601b5c",
+    "ACTUAL-REL:R87:REPRO:time_budget_and_joint_claims": "070b69fdfaf4d3869f7b520c833d8fbfe842d86b50c376fbef8bec5c0ac11949",
+    "ACTUAL-REL:R87:VISITOR:material_grant_not_presence": "ab67772310bed9764a66ed0e943d1aa24fbcd6fdd1615550b85845f062fa4466",
+    "ACTUAL-REL:R87:own_vocal_evidence": "344312658f801ce2182aadd3042eb26480309f05956017a87294e2f5821288c1",
+    "ACTUAL:SEAM/NEIGHBORMULCH/neighbor_runtime.py::NeighborEncounter.continue_present_life_until": "44953aec98af92dc32f2f1c821aae0fe17171cb5392aec5089162d65e806fcb8",
+    "ACTUAL:SEAM/NEIGHBORMULCH/neighbor_runtime.py::NeighborEncounter.contribute": "6c25c7fac4d1e7807b264418fe03ff4a42623479d5cf0cfb06596869f1dff501",
+    "ACTUAL:SEAM/NEIGHBORMULCH/neighbor_runtime.py::NeighborEncounter.independent_actor_beat": "f79d4661b38dc58cb8bc5c841a34bd34f5a2452bc3d2458b9e1c953eaed1fcae",
+    "ACTUAL:SEAM/NEIGHBORMULCH/neighbor_runtime.py::NeighborEncounter.private_surface": "299025cd9958490b3c3e7cc2ff68f73d9d083ad4ec6e77a8743ba77b587ddb0c",
+    "ACTUAL:SEAM/NEIGHBORMULCH/neighbor_runtime.py::sensory_evidence": "bff90e69e9e9628da93ffca4bf23f9eba137c8713afd631c08767bbf0ba83693",
+    "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/continuity_clock.py::next_discontinuity": "56928e8f45e9c623f64d7a74a64eede1f0cc2710227724d19a548a58815cc58c",
+    "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/material_objects.py::object_bound_alternatives": "007b8a03386a62cffcfc50af2adb42478fe6326dc9a73961d236d958186eea8c",
+    "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/material_objects.py::produce_artifact": "2754288fadbf8bc833664fa4315954001ed373190509a76ceba3a134725ce357",
+    "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/material_objects.py::repair_artifact": "fc4dc782d3af5df31d691088aba469df2b0e0159cde9b81519923d4a93dce55b",
+    "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/ordinary_life.py::passage": "4fbc1e712caf8568afe7b572f1947912eaa9ce427e6e69feefcff907a8927f88",
+    "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/organism.py::apply_body": "fe67f3728622c9a2a1cf269c9a39d491a1c2d4a0c1bc2f9640beaa92f1809bbd",
+    "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/organism.py::eligible": "6e5cf7be7d3855f86c2e9592aa6d624ad1e4078e71a61b31e5ff884a58e688a3",
+    "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/organism.py::mature": "5e30ff694a80337dc6b3d81936c486d0f7f06af045f333fb5ed4a8d6c4714ea1",
+    "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py::ConstitutiveRuntime.admit_family_conception": "2bb09fc3aeb28a03ad0c54104b71c1e1285236a069db7c15d8aa7a3585ceb3d6",
+    "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py::ConstitutiveRuntime.realize_family_birth": "3a0d2e8120c075c8fa4e0795109078123e8c5703bf459245a187cd490b248fd2",
+    "CO-A:CO-A-R10.C03.01": "f0e5f64920f295b62081d3e4e32e8122be0bd23c88430f7f710e5454f97b46cb",
+    "CO-A:CO-A-R10.C05": "36db84e6255f133824ff07be0160489aaa5163dd3b617d395be0f4991a095375",
+    "CO-B:B-CO-R010.01": "8eda34d810cae6a8493c5f8dfd1503847046377d7f2af4acdd5fb05021a1e32f",
+    "CO-B:B-CO-R010.01d": "3bb4ea48c9aeca152278b82c0bc5650309187c1f813353dff537c32a85d8a919",
+    "CO-B:B-CO-R169.01": "5dd7caeea2a44304e83ec54c0460bdbcf215ed97331c659311f640ad01f7f5a2",
+    "CO-B:B-CO-R169.03": "b135c99ad7870fb5d484bdfc47e67351cfe1706ca21cfea57590a2c9f3ac286c",
+    "NEIGHBOR-A:NEI-A-R021.C02": "7e223262b4653a6ae521713894ea12da1e9246cac844707def228f768328ec58",
+    "NEIGHBOR-A:NEI-A-R021.C03": "4d2c5a7c66919bdc8498f53e4489c70deff433ebd6bd4bcd6cdcf12e0e48a89c",
+    "NEIGHBOR-A:NEI-A-R021.C06": "4aec60afeefd338ef9e638cb0120ec9998be3562d63c7459e0237413de0a82f8",
+    "NEIGHBOR-A:NEI-A-R056": "bc4282a41b025616244bc292ca6df5104404a1e4814fed306d519dc15528f382",
+    "NEIGHBOR-A:NEI-A-R056.C01": "73081fad33720c40bd9cec53efd66131ad9193eb390f892e60bc7e5a61a5ae2e",
+    "NEIGHBOR-A:NEI-A-R056.C04": "81dafbe539f60279ae2028e13bf07ca4d32ff6fc2e5903865ace7eea3e862f39",
+    "NEIGHBOR-B:NB-R027.C2": "9ab05b03b36a997a17059dc021c449ababa4cd4497b0c02ffa755f79b66fa55d",
+    "NEIGHBOR-B:NB-R027.C7": "6ea20131fa0754de188dc575714082cc2a5aea05ea78963da8c3e7a4ffda1283",
+    "NEIGHBOR-B:NB-R027.C8": "8cb0463175a79810e9fb935798d43b385037976a7e78644f7f5e13c94acc8f2d",
+    "NEIGHBOR-B:NB-R039": "2344597605df28d307c0da4c50fb2880abab7a34965e2fd6f1ca15fb182f41a5",
+    "NEIGHBOR-B:NB-R039.C1": "2e686b3febebbaba900f010a3b89a0572b9944884f4b10467a03a6ede9f6c335",
+    "NEIGHBOR-B:NB-R039.C2": "0d79cd3a496d6d0deba2d155e174f5d960a40a098c9c79b772364d5ac404f04c",
+    "NEIGHBOR-B:NB-R039.C4": "4b9da81ed0e13a226a3bbaece5d8bd1c149eae4f28a7adbd0d529f29ac432fb3",
+    "NEIGHBOR-B:NB-R039.C5": "76ef5f383373214b63cfdd90ed69d6c3b7e0fe0554aedd46e43c2c070fbe54ef",
+    "NEIGHBOR-B:NB-R041.C3": "f7e4eeb2700395f546c1cd0a4adb48c2b3dd4cd271aab75569194604286ab6d2",
+    "NEIGHBOR-B:NB-R042.C1": "c0a55b37dbd3e7c44d108a64a2dcbb51133df009c664769eef139769bebf004c",
+    "NEIGHBOR-B:NB-R042.C2": "b26b5d9fbffc0bc874a6c0d3139fbd4602c209b0198316f87640792e52d67d0d",
+    "NEIGHBOR-B:NB-R148.C1": "e7d32b93720175e700e01f4a9862f29e19ecab8aca9bd6944f97028f084fca5b",
+    "NEIGHBOR-B:NB-R149": "510a575af9d7dd3fb1d157faa831c4cb70e53c9ecdba4008ac0c6271187e3c68",
+    "NEIGHBOR-B:NB-R149.C1": "8c9ff248a4a2d199fee29bc8e5278ced39b8f42d63ca0a3967633cc3ac248a4d",
+    "NEIGHBOR-B:NB-R149.C3": "12bfe95effe36f15fd338f123023dea7075db350a01db4167f113344476e921c"
+  },
+  "actual_cut": "9928a747bbedd0b9af9ac1b5c52a24b396b4aaac"
+}

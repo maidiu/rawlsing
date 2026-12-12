@@ -1,0 +1,461 @@
+{
+  "round": "H01_RESIDUAL_R19_20261207",
+  "base_manifest": "d1991aa37269d1ab930427a7f7a55e2347b333263225943ea4caf8a5c77dbe35",
+  "base_db": "b4ad11b0f3da6b19a2be8233fa4f41827fc4f6169940fe6bd80ed3f10bde22aa",
+  "sources": {
+    "MI": {
+      "file": "R19_HISTORICAL_RECEIVING.zip",
+      "sha256": "93fb241b18ecb0a0c1a6e089513e281bbcbb5dc0c4173c14a832e9449c0e2040",
+      "manifest": "MANIFEST.json",
+      "count": 1,
+      "archive_members": 2,
+      "declared_verified": 1,
+      "manifest_sha256": "f9908c370026ee9cf67e8c2af731486cc7aa1a5185350f65928dd59570c4ea37"
+    }
+  },
+  "contexts": {
+    "WORLD": {
+      "id": "REL:R87:CONSTRUCTION:H01_R19:WORLD",
+      "version": "3397991ba3eecd1df0c7dc319e99585f47b0fc9d522c339834c5995d64073ea2",
+      "preview": "ccd241141cec70e2903bfca0a80b06b2e01f9275feaa4ef883ef9a6ad92d4fa2",
+      "participants": 11,
+      "original_historical_pin_differences": []
+    },
+    "BOUNDARY": {
+      "id": "REL:R87:CONSTRUCTION:H01_R19:BOUNDARY",
+      "version": "75e2195e6c097fbafd7d17367e87b9b593a1ac42f6ed2cefb1c18d14e4d19cf9",
+      "preview": "56b93581e60ecff61e9f5236f4c19045a56f5c14bc5ed33ff4e2332b0bcef96e",
+      "participants": 10,
+      "original_historical_pin_differences": []
+    }
+  },
+  "recruited_existing_contexts": {},
+  "mulch_groupings": {
+    "WORLD": {
+      "distinct_powers": [
+        "durable demand and outbox",
+        "typed qualified admission",
+        "exact source requalification",
+        "independent actual activity",
+        "cold recovery",
+        "scope isolation"
+      ],
+      "existing_owners": "HistoricalWorld, runtime.run_once, activity.produce_activity_requirement/dispatch_activity_requirement/advance_independent_activity, P4/S46; current H01 material owner and CO/NEIGHBOR",
+      "minimum_next_construction": "Bind current actual material need and unresolved slot to existing MI owner, exact same-world source and clock; consume through ordinary current material settlement with absent/incompatible/restore/crash contrast, not a direct special test-only consumer.",
+      "scope": "Historical hosted execution recovered at exact tested source, byte-identical 969-path owner/consumer scope in current protected PRE-MAIN. H01 integration remains separate."
+    },
+    "BOUNDARY": {
+      "distinct_powers": [
+        "objective historical fact",
+        "actual inspection",
+        "actor-local knowledge",
+        "viewer derivative",
+        "explicit human control",
+        "noncommodification policy"
+      ],
+      "existing_owners": "P5/P6 situated experience, MII profile and control, actual historical world owner; current product and governance owners",
+      "minimum_next_construction": "Recruit user/actor separation and explicit controls in current guarded live-turn entrypoint; verify actual shell incentives, no achievement/collectible/revenue dependency/retention feedback; explicit human choice/exit and measurement independent of emotional change.",
+      "scope": "Historical hosted execution recovered at exact tested source, byte-identical 969-path owner/consumer scope in current protected PRE-MAIN. H01 integration remains separate."
+    }
+  },
+  "records": [
+    {
+      "identity": "TRANSFORMATION:R87:EXTERNAL_HISTORY:outbox",
+      "before": "2445a2267084e090c2bd4550e9dbc5bea0e9397ca3d6b3eb5dc01b88464d4fb0",
+      "after": "4e53e1ca45044f3b37fda39c78eae5cece097f5563559ba43095d0a20839f223",
+      "historical_grade_unchanged": "PROPOSED_CONSTRUCTION_RESIDUAL",
+      "before_functional_adequacy": "not_reconciled_in_this_pass",
+      "functional_adequacy": "partial",
+      "before_residual": "HistoricalWorld lease binds root/branch/chronology/readset/target version and packet; runtime resumes ready candidate before model, records result separately and commits only current qualified candidate. Source absence holds rather than negative fact; restored parent requalifies saved packet or stale retry. Owner admits H0 physical typed facts; experimental H1 only under scope; unknown and model guess are not fact. This is existing legacy/current repository source, no fresh owner execution, no proof R87 world/actor ledger or product integration. Reuse external durable owner, qualified handoff and separation of observation, model proposal and owner commit; preserve source truth, material slot authority, no automatic actor knowledge.",
+      "demonstrated_scope": "Original MI durable owner and actual hosted sourcefree court recovered; prior source-static uncertainty narrowed. Real surface/outbox same checkpoint, worker wakes after foreground commit, separate model candidate before owner admission, source-time/root/branch/readset guards, bounded idle/causal work and restored source replay qualified by original 93-test suite and independent repair. Exact five source blobs in current protected scope; R17 full owner imports still failed locally.",
+      "remaining_residual": "Do not reimplement historical outbox. Connect current H01 actual world identity, unresolved slot authority, causal demand and existing durable owner using exact compatible parent and readset. Keep typed H0 versus experimental H1 versus H2/H3 and model guess distinct; no automatic actor knowledge. Test on modern owner with actual wake, restart, requalification, stale/foreign and no-work alternatives. No root/all-fork authority or live provider claim.",
+      "context_pins": {
+        "REL:R87:CONSTRUCTION:H01_R19:WORLD": "3397991ba3eecd1df0c7dc319e99585f47b0fc9d522c339834c5995d64073ea2"
+      },
+      "original_proposal_refs": []
+    },
+    {
+      "identity": "TRANSFORMATION:R87:EXTERNAL_HISTORY:activity",
+      "before": "c128d0a7ab23f9b0558354b69051b837aef44872ba48ceebad1309548b359bed",
+      "after": "bdb235d68c78c6fa81ad3237a7d07881cca1dc027a22e54146ea485be79350f2",
+      "historical_grade_unchanged": "PROPOSED_CONSTRUCTION_RESIDUAL",
+      "before_functional_adequacy": "not_reconciled_in_this_pass",
+      "functional_adequacy": "partial",
+      "before_residual": "HistoricalWorld target/depth/job/parent hash and exact owner read checked before S46 P2/P3/P4 advance; missing depth HELD, actual incompatible value, wrong location or extant material disagreement held. Source-static: producer resolves current A location tool referent, persists exact requirement, recovery accepts exact matching interval only or marks ambiguous; consumer currently fixture serviceability and actor A, not general R87 actor/world. Existing tests named for absence, admission, incompatible value, wrong place, root/branch, crash and ambiguity inspected by name only, not run. R87 reuse must bind actual unresolved object and authoritative context, independently received signs, selected operation and actual later effects. Do not replace current world with historical candidate or make missing fact a psychic inability. No generalized task policy, product or full runtime proof.",
+      "demonstrated_scope": "Recovered original actual historical P4/S46 ordinary dispatch court at exact sourcefree tested cut: missing compatible depth HELD; worker admission resumes work once; incompatible value, wrong place/root, failed proposal, forged requirement and ambiguous interval held; exact source restoration/recovery and branch isolation; no inspection needed. Joined reader/gaze and inherited consumer suite pass at old exact cut.",
+      "remaining_residual": "Reuse existing activity requirement producer, dispatch, consumption and recovery rather than a second engine. Bind modern selected material operation to exact current actor/place/resource/clock/parent, current world owner and admitted historical condition. Settle actual material effect and separate personal receipt/reconstitution. Test same input with unavailable, incompatible, restored, repeated and wrong-root conditions and crash/no duplicate; extend beyond fixture A/serviceability. Do not turn held external fact into psychic incapacity.",
+      "context_pins": {
+        "REL:R87:CONSTRUCTION:H01_R19:WORLD": "3397991ba3eecd1df0c7dc319e99585f47b0fc9d522c339834c5995d64073ea2",
+        "REL:R87:CONSTRUCTION:H01_R19:BOUNDARY": "75e2195e6c097fbafd7d17367e87b9b593a1ac42f6ed2cefb1c18d14e4d19cf9"
+      },
+      "original_proposal_refs": []
+    },
+    {
+      "identity": "TRANSFORMATION:R87:B22_SPEAKABILITY:product_noncommodification",
+      "before": "86492e033817abc798e24a8cff7d5815728ad38571bd62384e743990d77d470c",
+      "after": "ab95af25e8ca9b7ea180965145ffb7af8aace2fcaff1a4ec53bf0cf41f811ce2",
+      "historical_grade_unchanged": "B22_PROPOSED_CONSTRUCTION_RESIDUAL",
+      "before_functional_adequacy": "not_reconciled_in_this_pass",
+      "functional_adequacy": "partial",
+      "before_residual": "Separate actual fictional events from reward design, monetization and platform noncoercion. Route product evidence, do not credit organism witness as product proof.",
+      "demonstrated_scope": "Bounded prototype user-control component only: P6 actual explicit MII controls, stop learning prevents new hypothesis, reset/correction/export and explicit target, no world-history changes from controls; user derivative label does not enter actor packet or change actual movement. Original inherited 63-test consumer court included exact test_mii.py. This supports separation of adaptive presentation from actual fictional action; no commercial product or incentive assessment.",
+      "remaining_residual": "Product-level obligations remain: inspect actual proposed/deployed shell, reward/achievement/content route, billing/monetized collectible, engagement/retention optimization, coerced return, dependency for revenue, and emotional change not success metric. Verify independent explicit user controls/exit and no human-to-actor optimization channel through current product owner. Keep lawful fictional unpleasantness separate from platform noncoercion; ordinary chore may matter more than romance. No monetization, policy or deployment clearance inferred from CLI.",
+      "context_pins": {
+        "REL:R87:CONSTRUCTION:H01_R19:BOUNDARY": "75e2195e6c097fbafd7d17367e87b9b593a1ac42f6ed2cefb1c18d14e4d19cf9"
+      },
+      "original_proposal_refs": []
+    },
+    {
+      "identity": "TRANSFORMATION:R87:HISTORICAL_WORLD_DEEPENING:completion",
+      "before": "922847ebd19e039d8ee6f449cea0e1aedb02f3f323f02744d8f0315d4a12443d",
+      "after": "737066dd04827fed7a00ad9a6094f03dd447c4d653fd893c7e611f180ab0c404",
+      "historical_grade_unchanged": "PROPOSED_CONSTRUCTION_RESIDUAL",
+      "before_functional_adequacy": "partial",
+      "functional_adequacy": "partial",
+      "before_residual": "Retain actual source-conditioned demand/outbox/commit/activity and R87 first consumer as missing join, not proven by pure admission. Earlier requirements conserved except bounded component just demonstrated: Historical MI has real branch-local surface, outbox, guarded candidate and typed H0 physical and scoped H1 admission; historical P4/S46 actual dispatch consumes qualified serviceability after owner hold. Current R87 continuing life and world resolve are separate owner routes. Construct same-world demand, qualified prior constraints, source-specific admission, actual downstream use; distinguish H0/H1 from H2/H3 formative cause; no new user-driven backfill. Preserve historical D1–D10 scope and holds.",
+      "demonstrated_scope": "Historical MI actual owner outbox and ordinary P4/S46 consumption executed at source-identical protected historical scope, not merely pure admission.",
+      "remaining_residual": "Remaining constructive join is modern H01 actual demand to the existing MI typed material admission and ordinary current settlement. Preserve source-conditioned lawful alternatives, H0/H1 vs H2/H3, no user-authored past; qualify source/root/cross-fork compatibility rather than duplicate owner. Exact historical result does not prove H01.",
+      "context_pins": {
+        "REL:R87:CONSTRUCTION:H01_R19:WORLD": "3397991ba3eecd1df0c7dc319e99585f47b0fc9d522c339834c5995d64073ea2"
+      },
+      "original_proposal_refs": []
+    },
+    {
+      "identity": "TRANSFORMATION:R87:HISTORICAL_WORLD_DEEPENING:prior",
+      "before": "7b1dee2b234dfea4af5b78e0d495d75c8cf7300a28b78081b415f8736193f9ea",
+      "after": "9b2dbe41aec903ffdd4159220a34e9832b45fdb05494d4c63987718639dd4072",
+      "historical_grade_unchanged": "PROPOSED_CONSTRUCTION_RESIDUAL",
+      "before_functional_adequacy": "partial",
+      "functional_adequacy": "partial",
+      "before_residual": "Preserve root/branch source qualification and actual prior world effect. Earlier requirements conserved except bounded component just demonstrated: Only current continued world history shown; qualified precontact/root prior historical material completion, explicit as-of/branch compatibility and actual first consumer still open. Do not rebuild current actual object history or infer general earlier world from initialization.",
+      "demonstrated_scope": "Original MI actual branch-local surface, typed historical depth, source closure and cold qualification with parent-time negatives executed; current protected historical code unchanged.",
+      "remaining_residual": "Shared precontact root/all-fork compatibility and authorized public historical admission still distinct; no root authority from local successful admission. Join prior history to actual current world and later ordinary independent life, as-of and branch compatibility.",
+      "context_pins": {
+        "REL:R87:CONSTRUCTION:H01_R19:WORLD": "3397991ba3eecd1df0c7dc319e99585f47b0fc9d522c339834c5995d64073ea2"
+      },
+      "original_proposal_refs": []
+    },
+    {
+      "identity": "TRANSFORMATION:R87:HISTORICAL_WORLD_DEEPENING:root",
+      "before": "1156860c459f779ead8bcc4fcc8e545954d74b45ced5ddb04b1f7add84676784",
+      "after": "9ca28d7250e7711c7d1c604901ee28acef55dcce6ba259e8864c5f9716523ba3",
+      "historical_grade_unchanged": "PROPOSED_CONSTRUCTION_RESIDUAL",
+      "before_functional_adequacy": "partial",
+      "functional_adequacy": "partial",
+      "before_residual": "Actual shared root and diverging material/psychological history remain. Earlier requirements conserved except bounded component just demonstrated: Actual qualified shared material ancestor and divergent independent continuing histories, branch-specific event/knowledge authority and exact chronology, source-derived homologization only where warranted; no copying local notice as common-world proof.",
+      "demonstrated_scope": "Original historical owner suite exercised fork-held parent history and inflight job, sealed root not replaced by fork-private history, distinct branch activity and root refusal.",
+      "remaining_residual": "Preserve lawful current shared ancestor and divergent actual branches; explicit root admission and all-fork compatibility still held. Never widen branch-local H1 evidence into common public historical truth.",
+      "context_pins": {
+        "REL:R87:CONSTRUCTION:H01_R19:WORLD": "3397991ba3eecd1df0c7dc319e99585f47b0fc9d522c339834c5995d64073ea2"
+      },
+      "original_proposal_refs": []
+    },
+    {
+      "identity": "TRANSFORMATION:R87:HISTORICAL_WORLD_DEEPENING:knowledge",
+      "before": "9c320411bb4ccda21bded2af81a2c4787c2df0668c251782eccf33598f1a4a98",
+      "after": "5718548fc04a1980ba8f1f5c0d87e08c3441ff0120f32ea00134d8c3d3bf0bdc",
+      "historical_grade_unchanged": "PROPOSED_CONSTRUCTION_RESIDUAL",
+      "before_functional_adequacy": "partial",
+      "functional_adequacy": "partial",
+      "before_residual": "Connect qualified external world material history and local actor-specific sign/testimony, optional acquired knowledge and actual later activity, no retroactive receipt or analyst/world knowledge leakage. Preserve independent scope and falsity/uncertainty.",
+      "demonstrated_scope": "Original MI joined P5/P6 readers admit actual physical inspection projection only; private gaze changes detail, not actual world/activity. Historical testimony cannot create world particulars.",
+      "remaining_residual": "Connect existing historical fact to modern actor-local actual sensory/testimony event, optional fallible acquisition and later activity without privileged world/analyst truth or retroactive receipt. No truth from speech, no compulsory display.",
+      "context_pins": {
+        "REL:R87:CONSTRUCTION:H01_R19:WORLD": "3397991ba3eecd1df0c7dc319e99585f47b0fc9d522c339834c5995d64073ea2",
+        "REL:R87:CONSTRUCTION:H01_R19:BOUNDARY": "75e2195e6c097fbafd7d17367e87b9b593a1ac42f6ed2cefb1c18d14e4d19cf9"
+      },
+      "original_proposal_refs": []
+    },
+    {
+      "identity": "TRANSFORMATION:R87:EXTERNAL_WORLD_FIRST_CONSUMER:qualified_world_to_actual_activity",
+      "before": "d579f84874670856d3fcc75fd587e4b8a3f059ed7a65aa618f359814a3370081",
+      "after": "7abdb42a901e57c8f77ce43f19678fe08d9fb321c75f470b172d5a4ca82a6d99",
+      "historical_grade_unchanged": "PROPOSED_CONSTRUCTION_RESIDUAL",
+      "before_functional_adequacy": "partial",
+      "functional_adequacy": "partial",
+      "before_residual": "This is current sourcefree world settlement, not external native prior-world root selection/admission. First consumer for exact external H0/H1/PYAT still separate. Prior unresolved scope remains except explicitly narrowed bounded witness: Reuse exact world selection and first-consumer distinctions through a competent SOROK world owner, not by admitting fixture or weakening actor firewall: separately bind objective institution/material condition, actor-local access/learned premise/choice, actual independent settlement, receipt and possible reconstitution. Preserve as-of and permission boundary, missing prefix versus zero, and historical presentation versus currently permissible use.",
+      "demonstrated_scope": "Original historical ordinary S46 first consumer demonstrably exists at exact prior sourcefree cut, with actual no-inspection use and held/restored contrasts. Current H01 sourcefree institutional/material settlement remains separate.",
+      "remaining_residual": "Qualify actual selected external PYAT/H0/H1 prior-world root and first current H01 consumer: exact as-of source, actual actor material opportunity, ordinary settlement, distinct receipt and psychological change. Original-source authority remains held; do not replace current owner with fixture.",
+      "context_pins": {
+        "REL:R87:CONSTRUCTION:H01_R19:WORLD": "3397991ba3eecd1df0c7dc319e99585f47b0fc9d522c339834c5995d64073ea2"
+      },
+      "original_proposal_refs": []
+    },
+    {
+      "identity": "TRANSFORMATION:R87:B23:mii_priority_selection_boundary",
+      "before": "bef1b6684430206f20b7a9149cecf61d57c6a1aab4101f071b279f9ad8a1871e",
+      "after": "0db006cdf06efaef73c28e860dcc1d0dfb5fad12a73a8f4e4c2bb2d2bf3f5f87",
+      "historical_grade_unchanged": "INDEPENDENT_PROPOSED_CONSTRUCTION_RESIDUAL",
+      "before_functional_adequacy": "partial",
+      "functional_adequacy": "partial",
+      "before_residual": "Actual MII adaptive allocation under full independent exposure ancestry and disconfirming/undoing selections not exercised; keep received-vs-offered and user control. Prior unresolved scope remains except explicitly narrowed bounded witness: Extend existing selector with independently grounded exposure, bending and disconfirming/undoing alternatives and historically responsive allocation; preserve explicit attention, lawful availability, received-vs-not-received and user controls.",
+      "demonstrated_scope": "Exact original historical consumer suite executes adaptive control and explicit target override; independent gaze changes only displayed detail in joined history activity court.",
+      "remaining_residual": "Full historical exposure ancestry remains unresolved: distinguish independent prior evidence from repeated mediated offered/rendered exposure; later disconfirmation and correction, no inferred real preference. Join current runtime actual selection without replacing independent activity.",
+      "context_pins": {
+        "REL:R87:CONSTRUCTION:H01_R19:BOUNDARY": "75e2195e6c097fbafd7d17367e87b9b593a1ac42f6ed2cefb1c18d14e4d19cf9"
+      },
+      "original_proposal_refs": []
+    },
+    {
+      "identity": "TRANSFORMATION:R87:SENSORY_DEEPENING:exposure",
+      "before": "8e402df84569f1c5f51c8f640f2672751c602429208e2d9d7a18b6e7eeb33f86",
+      "after": "8b08dc952e283f40d8a917297be0cd6ad00a2484330b18ce41a498a0e4316438",
+      "historical_grade_unchanged": "PROPOSED_CONSTRUCTION_RESIDUAL",
+      "before_functional_adequacy": "partial",
+      "functional_adequacy": "partial",
+      "before_residual": "No proof historical MII exposure ancestry is correctly classified; exact earlier adverse remains, repeated exposure independent prior evidence/correction needed. Prior unresolved scope remains except explicitly narrowed bounded witness: MII stores actual offered/candidate/rendered exposure and selection basis; adaptive LOOK updates treat target absent from immediate prior_offered as independent, not an examination of earlier exposure ancestry. Prior model-supplied vocabulary cannot validate antecedent preference. Preserve genuine later acquisition while separately qualifying independent prior evidence, repeated mediated exposure, correction and resistant exposure. No inferential authority over actual human psyche.",
+      "demonstrated_scope": "Original MII consumer tests exercise neutral recognition, explicit user learning/stop/reset and offered vs independent target weighting; actual user profile does not enter actor packet or move.",
+      "remaining_residual": "Prior exposure-ancestry defect remains: absence from immediate prior_offered does not prove independence from earlier exposure. Actual historical attribution, lawful repeated exposure, correction and no human psyche inference. Preserve R39/H50 actual lexical scope.",
+      "context_pins": {
+        "REL:R87:CONSTRUCTION:H01_R19:BOUNDARY": "75e2195e6c097fbafd7d17367e87b9b593a1ac42f6ed2cefb1c18d14e4d19cf9"
+      },
+      "original_proposal_refs": []
+    },
+    {
+      "identity": "TRANSFORMATION:R87:PROVIDER_COMPLEX:entrypoint",
+      "before": "340db3bf7261b8b2c8670268ae7af727d1850ebc155abd372d8b57f2f15ee3aa",
+      "after": "5d6052d37bc216f0b411ee71be81bb34e4312064b039a4cfab9c0937281f1054",
+      "historical_grade_unchanged": "PROPOSED_CONSTRUCTION_RESIDUAL",
+      "before_functional_adequacy": "partial",
+      "functional_adequacy": "partial",
+      "before_residual": "Join existing guarded port to qualified user product, consent/retention/authority, no automatic actor selection or public full materialization; no paid endpoint proof. Earlier requirements conserved except bounded component just demonstrated: Actual default CLI research fixture and inspect/situated/see differ from explicitly configured modern provider, legacy direct injection, and guarded continuing-life research operator. Modern opt-in not equivalent to actual human product consent. Full materialize snapshot researcher read is not public projection; preserve user-authored contribution and independent actor policy separate. LiveTurnSession source-inspected test caller outside scoped implementation, no fresh rerun. Qualified product endpoint, actual human permissions/retention and semantic continuity remain open, not global absence.",
+      "demonstrated_scope": "Historical P4/P5/P6 actual owner/consumer path tested; user derivative and actor action distinct, explicit controls no world history mutation. R17 modern LiveTurnSession controlled transport witness retained separate.",
+      "remaining_residual": "Current guarded provider port to qualified actual product shell, explicit user consent/exit and independent actor selection, real authorized provider and retention controls still open. No paid endpoint, clinical/human authority, or batch/live joint semantic adequacy claim.",
+      "context_pins": {
+        "REL:R87:CONSTRUCTION:H01_R19:BOUNDARY": "75e2195e6c097fbafd7d17367e87b9b593a1ac42f6ed2cefb1c18d14e4d19cf9",
+        "REL:R87:CONSTRUCTION:H01_R19:WORLD": "3397991ba3eecd1df0c7dc319e99585f47b0fc9d522c339834c5995d64073ea2"
+      },
+      "original_proposal_refs": []
+    }
+  ],
+  "native_transformations": 272,
+  "distribution": {
+    "bounded_local_realization": 83,
+    "joined_interconstitution": 104,
+    "partial": 85
+  },
+  "front_identity_membership_not_rebound": {
+    "REL:R87:G4_A62_FRONT:10:FULL_CONTEXT": {
+      "title": "10. Embodied history and consequential endings",
+      "original_identity_memberships": 15,
+      "revised_members": [],
+      "cumulative_distribution": {
+        "partial": 6,
+        "joined_interconstitution": 8,
+        "bounded_local_realization": 1
+      }
+    },
+    "REL:R87:G4_A62_FRONT:11:FULL_CONTEXT": {
+      "title": "11. Public history and mediated objective life",
+      "original_identity_memberships": 15,
+      "revised_members": [
+        "TRANSFORMATION:R87:EXTERNAL_HISTORY:activity",
+        "TRANSFORMATION:R87:EXTERNAL_HISTORY:outbox",
+        "TRANSFORMATION:R87:EXTERNAL_WORLD_FIRST_CONSUMER:qualified_world_to_actual_activity",
+        "TRANSFORMATION:R87:HISTORICAL_WORLD_DEEPENING:knowledge"
+      ],
+      "cumulative_distribution": {
+        "partial": 8,
+        "bounded_local_realization": 3,
+        "joined_interconstitution": 4
+      }
+    },
+    "REL:R87:G4_A62_FRONT:12:FULL_CONTEXT": {
+      "title": "12. Truthful projection of opaque person",
+      "original_identity_memberships": 52,
+      "revised_members": [
+        "TRANSFORMATION:R87:B23:mii_priority_selection_boundary",
+        "TRANSFORMATION:R87:PROVIDER_COMPLEX:entrypoint"
+      ],
+      "cumulative_distribution": {
+        "bounded_local_realization": 23,
+        "joined_interconstitution": 14,
+        "partial": 15
+      }
+    },
+    "REL:R87:G4_A62_FRONT:13:FULL_CONTEXT": {
+      "title": "13. Human sovereignty and resource economy",
+      "original_identity_memberships": 32,
+      "revised_members": [
+        "TRANSFORMATION:R87:B22_SPEAKABILITY:product_noncommodification",
+        "TRANSFORMATION:R87:EXTERNAL_HISTORY:activity",
+        "TRANSFORMATION:R87:EXTERNAL_HISTORY:outbox",
+        "TRANSFORMATION:R87:PROVIDER_COMPLEX:entrypoint"
+      ],
+      "cumulative_distribution": {
+        "bounded_local_realization": 10,
+        "partial": 19,
+        "joined_interconstitution": 3
+      }
+    },
+    "REL:R87:G4_A62_FRONT:14:FULL_CONTEXT": {
+      "title": "14. Historical entrance and actual genealogy",
+      "original_identity_memberships": 28,
+      "revised_members": [],
+      "cumulative_distribution": {
+        "bounded_local_realization": 8,
+        "partial": 11,
+        "joined_interconstitution": 9
+      }
+    },
+    "REL:R87:G4_A62_FRONT:15:FULL_CONTEXT": {
+      "title": "15. Enduring contradiction and functional reorganization",
+      "original_identity_memberships": 54,
+      "revised_members": [],
+      "cumulative_distribution": {
+        "joined_interconstitution": 24,
+        "bounded_local_realization": 23,
+        "partial": 7
+      }
+    },
+    "REL:R87:G4_A62_FRONT:16:FULL_CONTEXT": {
+      "title": "16. Practical ultimacy and sovereignty of ends",
+      "original_identity_memberships": 20,
+      "revised_members": [],
+      "cumulative_distribution": {
+        "joined_interconstitution": 13,
+        "bounded_local_realization": 5,
+        "partial": 2
+      }
+    },
+    "REL:R87:G4_A62_FRONT:17:FULL_CONTEXT": {
+      "title": "17. Material object, surviving liability and institutional operation",
+      "original_identity_memberships": 28,
+      "revised_members": [],
+      "cumulative_distribution": {
+        "joined_interconstitution": 17,
+        "bounded_local_realization": 8,
+        "partial": 3
+      }
+    },
+    "REL:R87:G4_A62_FRONT:1:FULL_CONTEXT": {
+      "title": "1. Objective social constitution",
+      "original_identity_memberships": 16,
+      "revised_members": [
+        "TRANSFORMATION:R87:EXTERNAL_WORLD_FIRST_CONSUMER:qualified_world_to_actual_activity"
+      ],
+      "cumulative_distribution": {
+        "bounded_local_realization": 5,
+        "joined_interconstitution": 6,
+        "partial": 5
+      }
+    },
+    "REL:R87:G4_A62_FRONT:2:FULL_CONTEXT": {
+      "title": "2. Social reproduction of authority",
+      "original_identity_memberships": 15,
+      "revised_members": [],
+      "cumulative_distribution": {
+        "partial": 4,
+        "joined_interconstitution": 6,
+        "bounded_local_realization": 5
+      }
+    },
+    "REL:R87:G4_A62_FRONT:3:FULL_CONTEXT": {
+      "title": "3. Particular Other afterlife",
+      "original_identity_memberships": 31,
+      "revised_members": [],
+      "cumulative_distribution": {
+        "bounded_local_realization": 13,
+        "joined_interconstitution": 10,
+        "partial": 8
+      }
+    },
+    "REL:R87:G4_A62_FRONT:4:FULL_CONTEXT": {
+      "title": "4. Objectified symbolic life and generative means",
+      "original_identity_memberships": 53,
+      "revised_members": [
+        "TRANSFORMATION:R87:SENSORY_DEEPENING:exposure"
+      ],
+      "cumulative_distribution": {
+        "joined_interconstitution": 23,
+        "bounded_local_realization": 24,
+        "partial": 6
+      }
+    },
+    "REL:R87:G4_A62_FRONT:5:FULL_CONTEXT": {
+      "title": "5. Socially distributed practical economy",
+      "original_identity_memberships": 45,
+      "revised_members": [],
+      "cumulative_distribution": {
+        "joined_interconstitution": 23,
+        "bounded_local_realization": 11,
+        "partial": 11
+      }
+    },
+    "REL:R87:G4_A62_FRONT:6:FULL_CONTEXT": {
+      "title": "6. Temporally independent interconstitution",
+      "original_identity_memberships": 45,
+      "revised_members": [
+        "TRANSFORMATION:R87:EXTERNAL_HISTORY:activity",
+        "TRANSFORMATION:R87:EXTERNAL_HISTORY:outbox",
+        "TRANSFORMATION:R87:EXTERNAL_WORLD_FIRST_CONSUMER:qualified_world_to_actual_activity",
+        "TRANSFORMATION:R87:HISTORICAL_WORLD_DEEPENING:completion",
+        "TRANSFORMATION:R87:HISTORICAL_WORLD_DEEPENING:prior",
+        "TRANSFORMATION:R87:HISTORICAL_WORLD_DEEPENING:root"
+      ],
+      "cumulative_distribution": {
+        "bounded_local_realization": 14,
+        "partial": 18,
+        "joined_interconstitution": 13
+      }
+    },
+    "REL:R87:G4_A62_FRONT:7:FULL_CONTEXT": {
+      "title": "7. Actual asynchronous human and actor interactivity",
+      "original_identity_memberships": 26,
+      "revised_members": [
+        "TRANSFORMATION:R87:PROVIDER_COMPLEX:entrypoint"
+      ],
+      "cumulative_distribution": {
+        "partial": 9,
+        "bounded_local_realization": 10,
+        "joined_interconstitution": 7
+      }
+    },
+    "REL:R87:G4_A62_FRONT:8:FULL_CONTEXT": {
+      "title": "8. Conscious availability and capable psychological construction",
+      "original_identity_memberships": 63,
+      "revised_members": [
+        "TRANSFORMATION:R87:EXTERNAL_WORLD_FIRST_CONSUMER:qualified_world_to_actual_activity",
+        "TRANSFORMATION:R87:PROVIDER_COMPLEX:entrypoint"
+      ],
+      "cumulative_distribution": {
+        "joined_interconstitution": 25,
+        "bounded_local_realization": 21,
+        "partial": 17
+      }
+    },
+    "REL:R87:G4_A62_FRONT:9:FULL_CONTEXT": {
+      "title": "9. Positive ordinary life and independent company",
+      "original_identity_memberships": 17,
+      "revised_members": [],
+      "cumulative_distribution": {
+        "joined_interconstitution": 10,
+        "bounded_local_realization": 6,
+        "partial": 1
+      }
+    }
+  },
+  "native_transaction": "Existing RECEIVE provisional previews for contexts; existing CAS successor transaction for actual transformations. Historical proposal pins conserved without silent rebind.",
+  "tests": {
+    "context_rollback_idempotence": 2,
+    "context_negative_controls": 6,
+    "transformation_rollback_idempotence": 11,
+    "stale_expected_refused": 11,
+    "integrity": "OK_FK0",
+    "all_prior_versions_and_participants_conserved": true,
+    "all_source_tables_conserved": 14,
+    "original_cas_rows_conserved": true,
+    "direct_comparisons_conserved": 3255,
+    "exact_original_proposal_checks": {},
+    "original_proposals_not_revised_this_round": []
+  },
+  "counts": {
+    "objects_before": 18629,
+    "objects_after": 18631,
+    "versions_before": 22206,
+    "versions_after": 22219,
+    "participants_before": 62241,
+    "participants_after": 62383
+  },
+  "scope": "R19 source-qualified retrospective receiving of actual historical hosted evidence at tested cb998b7d, exact 969-path match to protected a75b49ea. 11 actual version revisions, three previously unreconciled now partial at bounded scope (product prototype control only). No fresh owner execution, modern H01 join, commercial product policy, independent MINE-B acceptance or new protected receiving. Original R17 local import failures and all predecessor residuals conserved."
+}

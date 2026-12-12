@@ -1,0 +1,131 @@
+{
+  "round": "NAHAG_R44_METHOD_LIFECYCLE_ACTUAL_REENTRY",
+  "base_head": "85bb9d8130eeaacadbb5a9c039033ae6b7b4dae5",
+  "base_manifest": "8ba48a848463f958732a9d06fbd41885485eda6718db914fab3ed816a28b40a3",
+  "counts": {
+    "unique_affected": 2,
+    "transform_versions": 2,
+    "edge_reconciliations": 6,
+    "contexts_revised": 1,
+    "objects": 19833,
+    "versions": 25114,
+    "participants": 79167,
+    "new_objects": 0,
+    "new_versions": 9,
+    "new_participants": 79,
+    "transformations": 272,
+    "distribution": {
+      "joined_interconstitution": 104,
+      "bounded_local_realization": 83,
+      "partial": 85
+    },
+    "direct": 3255,
+    "uncompared": 343
+  },
+  "conservation": {
+    "prior_versions": 25105,
+    "prior_participants": 79088,
+    "source_tables": 14,
+    "active_shared_work": "all preserved",
+    "divergent_composition_edges": 0,
+    "grade_changes": 0,
+    "whole_closures": 0,
+    "stale_or_wrong_base_refusals": 9,
+    "idempotent_repeats": 9,
+    "exact_rollback": "PASS"
+  },
+  "sources": {
+    "preview": {
+      "url": "https://drive.google.com/file/d/12QwTRhY-gKR8LB4xmOB7FpNEA3bcphy3/view",
+      "bytes": 34175,
+      "sha256": "c9d4d859a207309092cbb3011a6a426b4745e25a9fd5a466034470b9abdfbc2d",
+      "delta_sha256": "88f331a312387e90a7bf33952cc76ca954660157c64a16729276731a52db1c57",
+      "receipt_sha256": "b8f72717e57710c6fca3df404a7a50d03466adb3db3587fde63136f6ca9c03f7"
+    },
+    "materialization_receipts": {
+      "url": "https://drive.google.com/file/d/10TaHNgQk0g6_bgwlssP1lvoXUc2fZ7nO/view",
+      "sha256": "6e34a78bf9d3347ed819986da229dffeb4ddaa90568dd3923bc189e37c578c57",
+      "bytes": 48560
+    },
+    "source_comments": [
+      7567616477,
+      7567002801
+    ]
+  },
+  "A_execution": {
+    "focus": "Exact C90 89f3502bc8a83e6b966209571c969598b0885586, five controlled arms each mode, output 646c22a7bb9ef0d9e9e2e8decfa1d099d741616b13327b3fb5c04037f7eb0c37. Actual parent regulatory formation, CARE 2h revision, independently settled 14h; actual descendant admission makes parent DORMANT, child own-origin exclusion, no later CARE method offer. Declined descendant or proof-side coexistence allows selected parent 1h CARE, independent 13h settlement vs 14h if use declined, actual wage .5 identical; ancestor cut, dormant forged use atomic refusal, cold material resolver. Corrected initial child list-order harness error, no owner edits.",
+    "native": "Two transformation successor records, six navigation edge successors, one existing context. Two identical full materializations, all 1338 payloads, cold queries and DB unchanged, all source tables/grades/old versions/participants and active work preserved.",
+    "cold_reads": {
+      "BUILD": "124e2a59908f23e2f6f3b592393bab5dbfd59e574fab677b599d59e5a3fd0d2b",
+      "FRONTIER_A": "d9668f465a864ca0ec8d5107295c08f669236a3e5dbf7705612769c7b3198a21",
+      "FRONTIER_B": "024400ac81e8c487aecea89200aae689190dcda9472ec2fa7e5dd4ff22c6c4cc",
+      "IMPACT": "2ae81b97f06b75bafe41c210e0217beec1eb8231353f3062ab01836ccc795358",
+      "database_unchanged": true
+    }
+  },
+  "publication": {
+    "file_id": null,
+    "path": null,
+    "bytes": 204226422,
+    "sha256": "ddd5dbde97bc882592836e835f8d0110d8e28e45f72c489d742f67d961adb117",
+    "manifest_sha256": "3fb82805c151c47e3838f1de0e366c15b6c2a2072641a5bbf39d8488a27f7910",
+    "db_sha256": "83ddef993a8cf8d3051201b8bcd96728e0ec2b29194396c0249f4ca808b3e982",
+    "db_bytes": 159043584,
+    "payloads": 1338,
+    "readback": "TWO_EXACT_NATIVE_COMMITS__BYTE_IDENTICAL_ARCHIVES__ALL_MEMBER_HASHES__COLD_BUILD_FRONTIER_IMPACT_PASS__DRIVE_HASHES_MATCH",
+    "google_drive": {
+      "folder_url": "https://drive.google.com/drive/folders/1UpCaOiHoNdLOJE-S5ycRXg8po8yG6Tsu",
+      "file_url": null,
+      "parts": [
+        {
+          "id": "1VWRG2ncss00OwLAr4mS9Prf-l_dvxQhc",
+          "url": "https://drive.google.com/file/d/1VWRG2ncss00OwLAr4mS9Prf-l_dvxQhc/view",
+          "bytes": 55000000,
+          "sha256": "19411f60216c986f3fe4d133310725507519a337c02d2a91941b1b94faa5b3b9"
+        },
+        {
+          "id": "1Dwfz8BeTQQhBrW7nPwMPUERa8UHh00K2",
+          "url": "https://drive.google.com/file/d/1Dwfz8BeTQQhBrW7nPwMPUERa8UHh00K2/view",
+          "bytes": 55000000,
+          "sha256": "bbbfcba09ad166be586f69a5df3f12547def38a0f8c13b7fb6a627707ae45b4f"
+        },
+        {
+          "id": "1zJjbd3uLiXo7TE3j8EA02NbqNBB93XPn",
+          "url": "https://drive.google.com/file/d/1zJjbd3uLiXo7TE3j8EA02NbqNBB93XPn/view",
+          "bytes": 55000000,
+          "sha256": "b0cde1d6a7168ac0880dadb3510a79656d07842402f6646ac8480ad19c95a75c"
+        },
+        {
+          "id": "1JFPWVYja62VMsJDhmQoYhFj6D-UTEdhR",
+          "url": "https://drive.google.com/file/d/1JFPWVYja62VMsJDhmQoYhFj6D-UTEdhR/view",
+          "bytes": 39226422,
+          "sha256": "14d4f9a6f25602a8f2e8101b2139bd1d563a67d0489e44b4a549a5efc6d6f9e6"
+        }
+      ],
+      "assembly": "Concatenate part000 through part003; verify whole SHA256."
+    },
+    "github_transport": {
+      "carrier_branch": "archive/neighbor-mine-portable",
+      "carrier_commit": "bca08a6b662bad00703d3046c8097f0a36a06f59",
+      "index_path": "SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R44/REPLAY.json",
+      "index_blob": "9aa92c3cf183b87c7abdb2b8247d7933dcb06d58",
+      "package_sha256": "ddd5dbde97bc882592836e835f8d0110d8e28e45f72c489d742f67d961adb117",
+      "source_archive_sha256": "6edb5fd4c1447b4aa9eacc5d106bba02b6bce15a838dc169fb70ba71e237a3ad",
+      "predecessor_commit": "cc0c458cf2e60e7e659a1956ade42985177f5878",
+      "hosted_grade": "R43_HOSTED_EXACT_PASS__R44_FULL_CHAIN_PENDING"
+    },
+    "transport_kind": "MULTIPART_DRIVE_OR_GITHUB_RECONSTRUCTION"
+  },
+  "prior_hosted_R43": {
+    "run_id": 48417358285,
+    "artifact_id": 16340942267,
+    "carrier_head": "cc0c458cf2e60e7e659a1956ade42985177f5878",
+    "package_sha256": "9cfcc1faa478991c01ba824f52ca40d15a5fe3cfdfd6b04d1e76a6bd517898a4",
+    "steps": 44,
+    "grade": "EXECUTED_HOSTED_EXACT_SELECTED_CHAIN"
+  },
+  "limits": [
+    "Coexistence is proof-side wrapper, not a durable owner lifecycle decision or general policy. No automatic retention or reactivation, actual project-free generalization/port still open.",
+    "No incumbent runtime change, full regression, live-provider, independent common or protected acceptance. R43 adverse and all earlier holds remain."
+  ]
+}

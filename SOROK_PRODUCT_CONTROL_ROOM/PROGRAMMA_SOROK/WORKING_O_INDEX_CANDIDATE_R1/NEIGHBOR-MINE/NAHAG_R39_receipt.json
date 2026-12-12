@@ -1,0 +1,146 @@
+{
+  "round": "NAHAG_R39_HB166",
+  "base_head": "f23d0d006e522176b3a41c382cd45ba538a63ca3",
+  "base_manifest": "bf889224458e7b2d368770ea62de72932340fa23852b8e310557bfa37474db44",
+  "counts": {
+    "unique_affected": 4,
+    "transform_versions": 4,
+    "edge_reconciliations": 25,
+    "contexts": 4,
+    "historical_HB_author_comparisons": 28,
+    "objects": 19810,
+    "versions": 24774,
+    "participants": 76855,
+    "new_objects": 32,
+    "new_versions": 61,
+    "new_participants": 430,
+    "transformations": 272,
+    "distribution": {
+      "joined_interconstitution": 104,
+      "bounded_local_realization": 83,
+      "partial": 85
+    },
+    "direct": 3255,
+    "uncompared": 343
+  },
+  "conservation": {
+    "prior_versions": 24713,
+    "prior_participants": 76425,
+    "source_tables": 14,
+    "active_shared_work": "all preserved",
+    "divergent_composition_edges": 0,
+    "grade_changes": 0,
+    "whole_closures": 0,
+    "stale_or_wrong_base_refusals": 61,
+    "historical_pin_refusals": 28,
+    "idempotent_repeats": 61,
+    "exact_rollback": "PASS"
+  },
+  "sources": {
+    "preview": {
+      "url": "https://drive.google.com/file/d/1NWrA7_jCw4rM1hLBJxjZYL__TEY2Dg5V/view",
+      "bytes": 1627302,
+      "sha256": "a2cc3a6e46d2704dcfaebb519c53b3159fb39d14cab64dcded53b92398506c64",
+      "manifest_sha256": "0e7f513163e12e33b6be782a7ab9a0d21003f4b764711fc87b549edfef44188f",
+      "payloads": 58,
+      "delta_sha256": "51085159f4addc93d774a881781dcf20d3d333c5de7f4698aefde8167a5f7f47",
+      "receipt_sha256": "b442d064712e914c35a9a13179ac67db4fe61b90c7169cb7d1dac8ac7539fcf1"
+    },
+    "materialization_receipts": {
+      "url": "https://drive.google.com/file/d/1d6T_WZctwemQX9aoq4q4j_E-S7FkPTxa/view",
+      "sha256": "7c09e1ad7444a34344d554c5ae5f1e534710ce660b56f54ef0d572e6d6f10e3f",
+      "bytes": 59054
+    },
+    "source_comments": [
+      7557137811,
+      7557340766,
+      7557473472,
+      7557649636,
+      7557743018,
+      7557907662,
+      7558085139,
+      7558231249,
+      7558909915,
+      7561060722,
+      7561199038,
+      7562074964
+    ]
+  },
+  "A_execution": {
+    "focus": "31 authenticated archive increments HB131–166, exact declared source bytes/no-fuzz patches. 33 selected methods each normal and optimized PASS. 28 original proposal payloads and version identities authenticated against R35/R36/R37; all 28 historic target pins explicitly bound as historical on R38, not replaced by current. HB164 two original bases count once as behavior, HB162 already received R38.",
+    "native": "Two complete exact builds, all prior source tables, versions, participants, CAS, active work and grades conserved; manifest-list parsing and pin-transcription refusals preserved.",
+    "cold_reads": {
+      "BUILD": "7007bf9a8d9ca0273f4b26102fbc6f9290da282d71ef3784d8bf45e40628d611",
+      "FRONTIER": "f4a02f04e28350975043f56c36ba2ddd8d0a0f40d612238ded2af69a52d5d13c",
+      "IMPACT": "029d4d6f0b0e9a3384046d6a85baa476d46f89329ac9142c6a71105421dc4901",
+      "database_unchanged": true
+    }
+  },
+  "publication": {
+    "file_id": null,
+    "path": null,
+    "bytes": 192305042,
+    "sha256": "71a26ddddde614eac62ee1e9a61e90c1389e1a7379f8c1ce4d0f4222664c9177",
+    "manifest_sha256": "0d08f3317c578a18ee5a4d04ec2714e6da48a9274f91617916b3076e8a42c27c",
+    "db_sha256": "56ed17d2c0a37d8f21d572a1559226d38f421f9e0fb81324e329b98795696699",
+    "db_bytes": 156053504,
+    "payloads": 1323,
+    "readback": "TWO_EXACT_NATIVE_COMMITS__BYTE_IDENTICAL_ARCHIVES__COLD_BUILD_FRONTIER_IMPACT_PASS__DRIVE_HASHES_MATCH",
+    "google_drive": {
+      "folder_url": "https://drive.google.com/drive/folders/1UpCaOiHoNdLOJE-S5ycRXg8po8yG6Tsu",
+      "file_url": null,
+      "parts": [
+        {
+          "id": "1EFs5O4vZrfq6_EvVgebb3JWIOS0jmAmN",
+          "url": "https://drive.google.com/file/d/1EFs5O4vZrfq6_EvVgebb3JWIOS0jmAmN/view",
+          "bytes": 55000000,
+          "sha256": "b3220de00df2b0889de695c25afc9308de78f2c27ff163ee098c4323855739d5"
+        },
+        {
+          "id": "1VIE0X3X3k2w0sOTL6wfBG_yRhloeusPZ",
+          "url": "https://drive.google.com/file/d/1VIE0X3X3k2w0sOTL6wfBG_yRhloeusPZ/view",
+          "bytes": 55000000,
+          "sha256": "9052ad9a87d3f1ab807e05f67817672015569615c811302c392aaca0076adfc1"
+        },
+        {
+          "id": "1IdrTmVsVE_PM6PrfsmXVJBfStdyzB7PN",
+          "url": "https://drive.google.com/file/d/1IdrTmVsVE_PM6PrfsmXVJBfStdyzB7PN/view",
+          "bytes": 55000000,
+          "sha256": "c76d6d4ddbc137a7a37b0d9143ef00dddd8c53fcb8b8ffdfba4feb7cba9052d7"
+        },
+        {
+          "id": "1kVKXJcvgNZc6MEIvFsR0DkAJzgh9I1uG",
+          "url": "https://drive.google.com/file/d/1kVKXJcvgNZc6MEIvFsR0DkAJzgh9I1uG/view",
+          "bytes": 27305042,
+          "sha256": "dd89776c387780132bd0512e08943763f14baa151ee5d4a23921d28cb19e1936"
+        }
+      ],
+      "assembly": "Concatenate part00 through part03 in order; verify whole SHA256."
+    },
+    "github_transport": {
+      "carrier_branch": "archive/neighbor-mine-portable",
+      "carrier_commit": "23485a9fb268131869dbfdfd1d50198c55e36fbb",
+      "index_path": "SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R39/REPLAY.json",
+      "index_blob": "6e8891c182c73647e029a1b72c3f6b265fab14a9",
+      "package_sha256": "71a26ddddde614eac62ee1e9a61e90c1389e1a7379f8c1ce4d0f4222664c9177",
+      "source_archive_sha256": "b04a2e36e9cd7323c98ebbed626c3b8db92e6c08ec95e51389b93ee214dd93e6",
+      "predecessor_commit": "dbbb8b6ee3686dbe56b957d0e8d2e45a63dae984",
+      "hosted_grade": "R38_HOSTED_EXACT_PASS__R39_FULL_CHAIN_PENDING"
+    },
+    "transport_kind": "MULTIPART_DRIVE_OR_GITHUB_RECONSTRUCTION"
+  },
+  "prior_hosted_R38": {
+    "run_id": 48378250512,
+    "job_id": 148568818774,
+    "artifact_id": 16323720134,
+    "carrier_head": "dbbb8b6ee3686dbe56b957d0e8d2e45a63dae984",
+    "package_sha256": "9cbb2b797d632cadaf4058115627a71db648ebab0ffa12f102c1bb39eec3c5a2",
+    "steps": 39,
+    "grade": "EXECUTED_HOSTED_EXACT_SELECTED_CHAIN"
+  },
+  "limits": [
+    "Detached controlled fixtures and previously authored local means. No general motive resolution, imported permission, autonomous acquisition, active owner adoption, R23, independent common/protected, empirical/live-provider or full-suite qualification.",
+    "Later C78, AG iterative aggregate/wire/checkpoint/cold live, material play/aggregate care, independent B statement method/consumer, M2/IE new owner returns still outstanding.",
+    "HQ_CURRENTNESS_HOLD for complete current authority, owner/lease and protected paired records; no protected writes."
+  ]
+}

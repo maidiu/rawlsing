@@ -1,0 +1,63 @@
+{
+  "round": "NAHAG_R2_R26_OBJECT_SOCIAL_AND_JOINED_RECEIPT_20261208",
+  "base_common_head": "f087422d1f9495d5abd00d504852c73b33bf0815",
+  "predecessor_manifest": "6d1da0a6f037281679a93ce39ac1b8c756b4cba851acbad251f5325967b15060",
+  "archive_sha256": "be1ae08b0bee3a3e61e199400bbc06d16a89388b759b062aa22cb3cf60beea65",
+  "native": {
+    "transformation_revisions": 8,
+    "source_contributions": 10,
+    "contexts": 3,
+    "new_organization_objects": 29,
+    "edge_versions_reconciled": 41,
+    "held_graph_edges": 0,
+    "proposal_transactions": 70,
+    "new_version_count": 78,
+    "new_participant_pins": 335,
+    "negative_refusals": 78,
+    "queries": 4,
+    "integrity": "OK_FK0",
+    "all_prior_versions_participants_cas_14_source_tables_conserved": true,
+    "identities": 272,
+    "distribution": {
+      "joined": 104,
+      "local": 83,
+      "partial": 85
+    },
+    "direct": 3255,
+    "uncompared": 343
+  },
+  "execution": {
+    "BG24": {
+      "source": "https://github.com/maidiu/rawlsing/pull/1452#issuecomment-7505885083",
+      "archive": "3d4a97a566bc173047abd07753a16bd217a0da2384ef028e41ab59262d9adbc7",
+      "scope": "A detached actual H48/H57, BG22/23/24; exact four H57 owner blob deltas and three pre/post hashes, predecessor object-offer and object-renewal failures reproduced; 7 invitation+6 renewal histories per mode, exact original JSON, four focused methods per mode. No current owner adoption."
+    },
+    "C30": {
+      "head": "f35574404640c272d5ffa0b85ea091c8d17c0380",
+      "run": 47978765697,
+      "required_success": 10,
+      "conditional_skips": 3,
+      "runtime_blob": "4f926f24977aa7518ff21a62e742c6c60d423cdb",
+      "scope": "Exact hosted joined candidate; direct run/job and source inspection, not A runtime rerun or independent/protected receiving."
+    },
+    "C40_C42": {
+      "heads": [
+        "bb2c13459e5a277737b8c0ac32c9c953f90c13c0",
+        "1c762a1f695cdb03b4f68a31a6f764f67817c2fc"
+      ],
+      "runs": [
+        47985181331,
+        47985834064
+      ],
+      "scope": "Exact source inspected; queued at inspection; not execution receipts."
+    }
+  },
+  "publication": {
+    "replay": "Two byte-identical local reconstructions",
+    "drive": "Size and SHA256 metadata match; no full remote byte readback",
+    "carrier": "41daf17b453f40bd6765b7d126bba347d50f1ea8",
+    "index_blob": "01217fbe3d3c11f845a69995782d26d8ae9c34eb",
+    "hosted": "UNVERIFIED"
+  },
+  "limits": "First rehearsal held one unreviewed relation type; exact unchanged encounter claim and ancestor rebind then adjudicated, zero final held pins. No grade promotion or owner/protected merge; earlier adverse and wider residuals retained. HQ_CURRENTNESS_HOLD."
+}
