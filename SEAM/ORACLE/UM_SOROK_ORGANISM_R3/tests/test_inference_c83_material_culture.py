@@ -297,6 +297,15 @@ class C83MaterialCulture(unittest.TestCase):
                     self.assertLess(candidate["canonical_envelope_bytes"],candidate["expanded_source_bytes"])
                     self.assertEqual(candidate["canonical_envelope_bytes"],len(canonical(env).encode()))
                     self.assertTrue(candidate["operational_guard_applies_to_expanded_source"])
+                    bad=deepcopy(env);bad["source"]["same_call_situated_rosters"]={}
+                    with self.assertRaisesRegex(ValueError,"ACTOR_SOURCE_ENVELOPE_GRAMMAR"):
+                        expand_actor_source_envelope(bad,diagnostic_max_source_bytes=512*1024)
+                    from um_sorok_organism.live_psychological_llm import _expand_comparison_roster
+                    literal={"actor":"a","rehearsal_id":"r","memory_ref":"x","content":"z"*8192}
+                    variants=[{"literal":literal}]+[{"base_index":0,"rehearsal_id":"r"+str(i),
+                        "object_field":"relation_object","object":{"ref":"x"}} for i in range(30)]
+                    with self.assertRaisesRegex(ValueError,"ACTOR_SOURCE_ENVELOPE_SOURCE_LIMIT"):
+                        _expand_comparison_roster({"actor":{"id":"a"}},{"ordered_comparison_rows":variants},max_bytes=128000)
                     for key,value in (("actor","foreign"),("expanded_source_sha256","stale"),("abi","not-issued")):
                         bad={**deepcopy(env),key:value}
                         with self.assertRaisesRegex(ValueError,"ACTOR_SOURCE_ENVELOPE"):

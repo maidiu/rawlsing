@@ -1243,13 +1243,15 @@ def expand_issued_option_projection(packet,descriptor):
             or set(descriptor)!={"actor","rows","binding"} or descriptor["actor"]!=aid
             or type(descriptor["rows"]) is not list or not descriptor["rows"]):
         raise ValueError("ISSUED_OPTION_PROJECTION_SHAPE")
-    options=[];used=0
+    options=[];used=0;actions=set()
     for row in descriptor["rows"]:
         if type(row) is not dict:raise ValueError("ISSUED_OPTION_PROJECTION_ROW")
         if set(row)=={"literal"}:
             value=row["literal"]
             if type(value) is not dict or type(value.get("action")) is not str:
                 raise ValueError("ISSUED_OPTION_PROJECTION_LITERAL")
+            if value["action"] in actions:raise ValueError("ISSUED_OPTION_PROJECTION_BINDING")
+            actions.add(value["action"])
             options.append(copy(value));continue
         if set(row)!={"source_index","action","omit","replace"}:
             raise ValueError("ISSUED_OPTION_PROJECTION_DELTA")
@@ -1260,6 +1262,8 @@ def expand_issued_option_projection(packet,descriptor):
                 or type(replacement) is not dict or "action" in replacement or "action" in omit
                 or set(omit)&set(replacement) or not set(omit)<=set(wider[i])):
             raise ValueError("ISSUED_OPTION_PROJECTION_SOURCE")
+        if row["action"] in actions:raise ValueError("ISSUED_OPTION_PROJECTION_BINDING")
+        actions.add(row["action"])
         value=copy(wider[i])
         for k in omit:del value[k]
         value.update(copy(replacement));options.append(value);used+=1

@@ -164,13 +164,13 @@ def _comparison_roster_descriptor(packet):
         out.append({"literal":copy(r)})
     return {"ordered_comparison_rows":out} if count else None
 
-def _expand_comparison_roster(packet,descriptor):
+def _expand_comparison_roster(packet,descriptor,*,max_bytes=None):
     if type(descriptor) is not dict or set(descriptor)!={"ordered_comparison_rows"}:
         raise ValueError("INVALID_COMPARISON_DESCRIPTOR")
     items=descriptor["ordered_comparison_rows"];aid=packet.get("actor",{}).get("id")
     if type(items) is not list or not items or type(aid) is not str or not aid:
         raise ValueError("INVALID_COMPARISON_ROSTER")
-    rows=[];bases=set();ids=set()
+    rows=[];bases=set();ids=set();size=2
     for i,item in enumerate(items):
         if type(item) is not dict:raise ValueError("INVALID_COMPARISON_ROW")
         if set(item)=={"literal"}:
@@ -188,12 +188,15 @@ def _expand_comparison_roster(packet,descriptor):
         rid=r.get("rehearsal_id")
         if r.get("actor")!=aid or type(rid) is not str or not rid or rid in ids:
             raise ValueError("INVALID_COMPARISON_ACTOR_OR_ID")
+        if max_bytes is not None:
+            size+=len(canonical(r).encode("utf-8"))+bool(rows)
+            if size>max_bytes:raise ValueError("ACTOR_SOURCE_ENVELOPE_SOURCE_LIMIT")
         rows.append(r);ids.add(rid)
     return rows
 
-def _structured_value(task,packet,field,descriptor):
+def _structured_value(task,packet,field,descriptor,*,max_bytes=None):
     if task=="actor_attempt" and field=="private_comparison_options":
-        return _expand_comparison_roster(packet,descriptor)
+        return _expand_comparison_roster(packet,descriptor,max_bytes=max_bytes)
     if task=="actor_attempt" and field in ("practical_options","possible_end_trials"):
         if descriptor!="FROM_ORDERED_OPTIONS":
             raise ValueError("INVALID_STRUCTURED_OPTION_DESCRIPTOR")
@@ -257,18 +260,20 @@ def _compile_structured_fields(task,packet):
     return projected,descriptions
 
 
-def _expand_structured_fields(task,packet,descriptions):
+def _expand_structured_fields(task,packet,descriptions,*,max_bytes=None):
     """Strict inverse after the existing same-call alias expansion."""
     if type(descriptions) is not dict:
         raise ValueError("INVALID_STRUCTURED_MAP")
     restored=copy(packet)
     for field,desc in descriptions.items():
-        derived=_structured_value(task,restored,field,desc)
+        derived=_structured_value(task,restored,field,desc,max_bytes=max_bytes)
         path=tuple(field.split("."))
         parent=_packet_field(restored,path[:-1])
         if type(parent) is not dict or path[-1] in parent:
             raise ValueError("STRUCTURED_FIELD_DESTINATION_PRESENT")
         parent[path[-1]]=copy(derived)
+        if max_bytes is not None and len(canonical(restored).encode("utf-8"))>max_bytes:
+            raise ValueError("ACTOR_SOURCE_ENVELOPE_SOURCE_LIMIT")
     return restored
 
 
@@ -350,14 +355,27 @@ def expand_actor_source_envelope(envelope,*,diagnostic_max_source_bytes):
             or type(envelope["actor"]) is not str or not envelope["actor"]
             or type(envelope["source"]) is not dict or envelope["source"].get("task")!="actor_attempt"):
         raise ValueError("ACTOR_SOURCE_ENVELOPE_SHAPE")
-    # Reject unbounded local input independently of the operational provider.
-    # Expansion can copy exact existing rosters, but is bounded by the
-    # diagnostic source contract; no arbitrary dictionaries or recursion ABI.
+    # Accept only the grammar emitted by the source compiler. Situated
+    # wire banks are a separate later transport representation.
+    source=envelope["source"]
+    if set(source)-{"task","actor_source_packet","same_call_exact_aliases",
+                    "reconstructed_fields","same_call_issued_options"} or type(source.get("actor_source_packet")) is not dict:
+        raise ValueError("ACTOR_SOURCE_ENVELOPE_GRAMMAR")
     if len(canonical(envelope).encode("utf-8"))>diagnostic_max_source_bytes+4096:
         raise ValueError("ACTOR_SOURCE_ENVELOPE_CARRIER_LIMIT")
-    restored=expand_actor_wire_request(envelope["source"])["actor_source_packet"]
-    if len(canonical(restored).encode("utf-8"))>diagnostic_max_source_bytes:
-        raise ValueError("ACTOR_SOURCE_ENVELOPE_SOURCE_LIMIT")
+    def bound(packet):
+        if len(canonical(packet).encode("utf-8"))>diagnostic_max_source_bytes:
+            raise ValueError("ACTOR_SOURCE_ENVELOPE_SOURCE_LIMIT")
+        return packet
+    # Existing inverse operations in native order; bound intermediates
+    # and incremental repeated comparison-row copies.
+    from .inference_handoffs import expand_issued_option_projection
+    restored=bound(source["actor_source_packet"])
+    if "same_call_issued_options" in source:
+        restored=bound(expand_issued_option_projection(restored,source["same_call_issued_options"]))
+    restored=bound(_expand_exact_aliases("actor_attempt",restored,source.get("same_call_exact_aliases",{})))
+    restored=bound(_expand_structured_fields("actor_attempt",restored,source.get("reconstructed_fields",{}),
+                                             max_bytes=diagnostic_max_source_bytes))
     if restored.get("actor",{}).get("id")!=envelope["actor"] or digest(restored)!=envelope["expanded_source_sha256"]:
         raise ValueError("ACTOR_SOURCE_ENVELOPE_BINDING")
     return restored
