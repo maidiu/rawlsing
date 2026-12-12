@@ -184,6 +184,103 @@ def same_boundary_standing_support_and_rent(world,terms_ref,rent_ref,standing_re
     return {**basis,'id':stable_id('same_boundary_standing_support_and_rent',basis)}
 
 
+def _residential_application_opening(world,actor,location,c,h,s):
+    """The same qualified opening for actual finite residence acceptance."""
+    def blocked(reason):return {'status':'BLOCKED','outcome':reason}
+    if (actor['role']!='adult' or actor['id'] not in h['contributors'] or location!=c['office']
+            or s and s['status']=='ACTIVE' or not c['application_from']<=world['clock']<=c['application_through']):
+        return blocked('RESIDENTIAL_TERMS_NOT_AVAILABLE')
+    if 'terms_notice_ref' in c:
+        from .labor_dependency import _was_inspected
+        if not _was_inspected(actor,c['terms_notice_ref'],world['clock']):
+            return blocked('RESIDENTIAL_TERMS_NOT_PERSONALLY_INSPECTED')
+    transfer=_rent_transfer_basis(h,c,world['accounts'][h['purse']],world['accounts'][c['provider']])
+    if not transfer['rent_paid']:return blocked('RESIDENTIAL_INITIAL_RENT_UNFUNDED')
+    return {'status':'QUALIFIED','transfer':transfer}
+
+
+def feasible_residential_application(world,actors,location,actor_ref,terms_ref):
+    """Present particular material opening, not authority to choose an end."""
+    from .organism import eligible
+    from .material_conjunction import evaluate_material_conjunction
+    cs,state=residence_history(world);c=cs.get(terms_ref);actor=actors.get(actor_ref)
+    if (c is None or actor is None or actor.get('id')!=actor_ref
+            or actor.get('location')!=location or world['positions'].get(actor_ref)!=location
+            or not eligible(actor['body'],'TAKE_RESIDENCE')[0]):return None
+    gate=evaluate_material_conjunction(world,actor_ref,location,'TAKE_RESIDENCE',
+                                       object_ref=terms_ref,recipient_ref=None)
+    if gate['decision'] in ('BLOCKED','UNRESOLVED'):return None
+    s=state.get(terms_ref);h=_charters(world)[c['household']]
+    opening=_residential_application_opening(world,actor,location,c,h,s)
+    if opening['status']!='QUALIFIED':return None
+    basis={'actor_ref':actor_ref,'terms_ref':terms_ref,'terms_digest':digest(c),
+           'household_ref':h['id'],'office':location,'residence_site':c['site'],
+           'opening_clock':world['clock'],'prior_entitlement_status':s['status'] if s else 'NOT_ESTABLISHED',
+           'rent_transfer_opening_analyst_only':opening['transfer'],
+           'structural_gate_decision':gate['decision'],'structural_gate_readset':copy(gate['readset']),
+           'not_allocated_or_accepted_or_relocated_or_actor_intention':True,'grade':GRADE}
+    return {**basis,'id':stable_id('feasible_residential_application',basis)}
+
+
+def actual_residential_reentry_after_lapse(world,terms_ref,lapse_ref,new_lease_ref,actor_ref,failed_clock,reentry_clock):
+    """Exact independent restoration and actual movement, not felt eviction.
+
+    A blocked MOVE can coincide with an actual loss of rights. A later
+    qualified new authorization and actual reentry does not establish the
+    person's causal explanation, continuing motive or future security.
+    """
+    cs,_=residence_history(world);c=cs.get(terms_ref)
+    if (c is None or type(failed_clock) is not int or type(reentry_clock) is not int
+            or not 1<=failed_clock<reentry_clock<=world['clock']):return None
+    h=_charters(world)[c['household']]
+    if actor_ref not in h['members']+c['visitors']:return None
+    rows=[r for r in world.get('residential_tenure_history',[]) if r['terms_ref']==terms_ref]
+    lapses=[r for r in rows if r['id']==lapse_ref and r['kind']=='RENT_UNFUNDED']
+    leases=[r for r in rows if r['id']==new_lease_ref and r['kind']=='TAKE_RESIDENCE']
+    if not lapses or not leases:return None
+    if len(lapses)!=1 or len(leases)!=1:raise ValueError('RESIDENCE_REENTRY_SOURCE_AMBIGUOUS')
+    lapse=lapses[0];lease=leases[0]
+    if not lapse['clock']<failed_clock<lease['clock']<reentry_clock<=lease['end_clock']:return None
+    if any(r['kind']=='TAKE_RESIDENCE' and lapse['clock']<r['clock']<lease['clock'] for r in rows):return None
+    # At opening, rather than at the end of the MOVE interval, the new
+    # lease must still be active. A same-beat later lapse cannot evict.
+    if any(r.get('lease_ref')==new_lease_ref and r['kind'] in ('RENT_UNFUNDED','TENURE_EXPIRED','RELEASE_RESIDENCE')
+           and r['clock']<reentry_clock for r in rows):return None
+    def events(clock,status):
+        return [e for e in world.get('public_history',[]) if e.get('actor')==actor_ref
+                and e.get('clock')==clock and e.get('action')=='MOVE' and e.get('object_ref')==c['site']
+                and e.get('status')==status]
+    blocked=events(failed_clock,'BLOCKED');entered=events(reentry_clock,'PERFORMED')
+    if not blocked or not entered:return None
+    if len(blocked)!=1 or len(entered)!=1:raise ValueError('RESIDENCE_REENTRY_OCCURRENCE_AMBIGUOUS')
+    basis={'terms_ref':terms_ref,'household_ref':h['id'],'site':c['site'],'actor_ref':actor_ref,
+           'actual_lapse_ref':lapse_ref,'actual_lapse_digest':digest(lapse),
+           'failed_move_clock':failed_clock,'failed_move_digest':digest(blocked[0]),
+           'actual_new_lease_ref':new_lease_ref,'actual_new_lease_digest':digest(lease),
+           'new_lease_authorizing_actor_ref':lease['actor'],'reentry_clock':reentry_clock,
+           'reentry_move_digest':digest(entered[0]),
+           'not_eviction_or_exclusive_cause_or_current_entitlement':True,
+           'not_actor_motive_or_personal_knowledge':True,'grade':GRADE}
+    return {**basis,'id':stable_id('actual_residential_reentry_after_lapse',basis)}
+
+
+def read_lived_residential_reentry(ledger,terms_ref,lapse_ref,new_lease_ref,actor_ref,failed_clock,reentry_clock,*,world_id='w1'):
+    """Retain the actual actor's qualified MOVE receipts; no shared biography."""
+    from .ordinary_life import read_actor_lived_course
+    version,world=ledger.world(world_id)
+    actual=actual_residential_reentry_after_lapse(world,terms_ref,lapse_ref,new_lease_ref,actor_ref,failed_clock,reentry_clock)
+    if actual is None:return None
+    course=read_actor_lived_course(ledger,actor_ref,failed_clock-1,reentry_clock,world_id=world_id)
+    if ledger.world(world_id)[0]!=version:raise ValueError('RESIDENCE_REENTRY_READ_CUT_CHANGED')
+    own=[{'receipt_ref':r['id'],'experience_ref':r['experience_ref'],'clock':r['end_clock'],
+          'own_operation':r['own_attempted_operation'],'own_status':r['own_status']}
+         for r in course['timeline'] if r['kind']=='OWN_DETAILED_RECEIPT' and r['own_attempted_operation']=='MOVE'
+         and (r['end_clock'],r['own_status']) in ((failed_clock,'BLOCKED'),(reentry_clock,'PERFORMED'))]
+    basis={'actor':actor_ref,'actual_world_course_analyst_only':actual,'qualified_own_movement_receipts':own,
+           'ledger_cut':course['ledger_cut'],'not_knowledge_of_others_finance_or_acquired_orientation':True,'grade':GRADE}
+    return {**basis,'id':stable_id('lived_residential_reentry',basis)}
+
+
 def settle_residential_action(world,actors,attempt,location):
     cs,state=residence_history(world);c=cs.get(attempt.object_ref);actor=attempt.actor
     def blocked(reason):return {'status':'BLOCKED','outcome':reason}
@@ -191,13 +288,10 @@ def settle_residential_action(world,actors,attempt,location):
         return blocked('NO_QUALIFIED_RESIDENTIAL_TERMS')
     h=_charters(world)[c['household']];s=state.get(c['id']);t=world['clock']+1
     if attempt.action=='TAKE_RESIDENCE':
-        if (actor not in h['contributors'] or location!=c['office'] or s and s['status']=='ACTIVE'
-                or not c['application_from']<=t-1<=c['application_through']):return blocked('RESIDENTIAL_TERMS_NOT_AVAILABLE')
-        if 'terms_notice_ref' in c:
-            from .labor_dependency import _was_inspected
-            if not _was_inspected(actors[actor],c['terms_notice_ref'],world['clock']):return blocked('RESIDENTIAL_TERMS_NOT_PERSONALLY_INSPECTED')
-        transfer=_pay(world,h,c)
-        if not transfer['rent_paid']:return blocked('RESIDENTIAL_INITIAL_RENT_UNFUNDED')
+        opening=_residential_application_opening(world,actors[actor],location,c,h,s)
+        if opening['status']!='QUALIFIED':return opening
+        transfer=opening['transfer']
+        world['accounts'].update({h['purse']:transfer['payer_closing'],c['provider']:transfer['provider_closing']})
         r=_receipt(c,h,attempt.action,t,actor=actor,application_site=location,end_clock=t+c['duration'],
             rent_paid=float(c['rent']),rent_unfunded=0,rent_transfer_basis=transfer,actual_attempt_authority=attempt.intention)
     else:

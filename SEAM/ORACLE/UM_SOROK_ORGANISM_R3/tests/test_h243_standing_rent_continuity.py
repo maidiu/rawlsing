@@ -16,7 +16,8 @@ from um_sorok_organism.labor_dependency import SUPPLY_ARREARS_POLICY
 from um_sorok_organism.household_reproduction import (POLICY,personally_lived_household_activity,
     same_boundary_supply_repayment_and_standing_support)
 from um_sorok_organism.residential_tenure import (POLICY as TENURE,residence_history,
-    residence_entry_allowed,actual_residential_rent_boundary,same_boundary_standing_support_and_rent)
+    residence_entry_allowed,actual_residential_rent_boundary,same_boundary_standing_support_and_rent,
+    feasible_residential_application,actual_residential_reentry_after_lapse,read_lived_residential_reentry)
 from um_sorok_organism.continuity_clock import qualify_contingent_world_notice
 
 class StandingRentContinuity(unittest.TestCase):
@@ -26,7 +27,7 @@ class StandingRentContinuity(unittest.TestCase):
                 db=Path(d)/'life';svc=ValidatingSemanticService(CallbackLLMProvider(neutral))
                 r=ConstitutiveRuntime(str(db),semantic=svc)
                 try:
-                    w,spec=paid_habitat(.1);w['accounts'].update(a=0.,b=.25,hall_board=.2,
+                    w,spec=paid_habitat(.1);w['accounts'].update(a=0.,b=.5,hall_board=.2,
                         household_purse=0.,housing_coop=0.)
                     w['institutions']['housing_coop']={'residential_sites':['home']}
                     w['household_reproduction_charters']={'family':{'id':'family','policy':POLICY,
@@ -96,6 +97,37 @@ class StandingRentContinuity(unittest.TestCase):
                     self.assertEqual([x['operation'] for x in personally_lived_household_activity(
                         w,r.ledger.actor('a')[1],'family')],['PLEDGE_HOUSEHOLD_CASH'])
                     self.assertEqual(history(w)[4][window]['a'],original)
+                    if not opt_in:
+                        # Independent household Other contributes anew. This
+                        # is a fresh actual entitlement, not resurrected old
+                        # authorization or inferred obligation to restore.
+                        self.assertEqual(w['clock'],13)
+                        self.assertIsNone(feasible_residential_application(w,r.ledger.actors(),'workshop','a','home-tenure'))
+                        self.assertEqual(step('b','CONTRIBUTE_HOUSEHOLD_CASH','family')['status'],'PERFORMED')
+                        w=r.ledger.world()[1];self.assertEqual(w['accounts']['household_purse'],.35)
+                        pred={'kind':'ACTOR_FEASIBLE_RESIDENTIAL_APPLICATION','actor_ref':'a','terms_ref':'home-tenure'}
+                        qualified=qualify_contingent_world_notice(w,r.ledger.actors(),proposal(w,'workshop',[pred]))
+                        self.assertEqual(qualified['status'],'ELIGIBLE_SOURCEFREE_NOTICE_ONLY')
+                        self.assertEqual(qualified['qualified_context_analyst_only'][0]['basis']['prior_entitlement_status'],'UNFUNDED_LAPSE')
+                        self.assertFalse(residence_entry_allowed(w,'a','home'))
+                        self.assertEqual(step('a','TAKE_RESIDENCE','home-tenure')['status'],'PERFORMED')
+                        w=r.ledger.world()[1];new_lease=w['residential_tenure_history'][-1]
+                        self.assertNotEqual(new_lease['id'],lease['id'])
+                        self.assertTrue(residence_entry_allowed(w,'a','home'))
+                        self.assertEqual(w['positions']['a'],'workshop')
+                        self.assertIsNone(feasible_residential_application(w,r.ledger.actors(),'workshop','a','home-tenure'))
+                        self.assertEqual(step('a','MOVE','home')['status'],'PERFORMED')
+                        w=r.ledger.world()[1];self.assertEqual(w['clock'],16)
+                        actual_reentry=actual_residential_reentry_after_lapse(w,'home-tenure',rent['id'],new_lease['id'],'a',13,16)
+                        self.assertTrue(actual_reentry['not_eviction_or_exclusive_cause_or_current_entitlement'])
+                        lived=read_lived_residential_reentry(r.ledger,'home-tenure',rent['id'],new_lease['id'],'a',13,16)
+                        self.assertEqual(lived['actual_world_course_analyst_only'],actual_reentry)
+                        self.assertEqual([(x['own_operation'],x['own_status']) for x in lived['qualified_own_movement_receipts']],
+                            [('MOVE','BLOCKED'),('MOVE','PERFORMED')])
+                        self.assertEqual(w['positions']['nadia'],'home')
+                        self.assertEqual(w['positions']['a'],'home')
+                        self.assertEqual(w['accounts']['household_purse'],.1)
+                        self.assertEqual(same_boundary_standing_support_and_rent(w,'home-tenure',rent['id'],standing['id']),effect)
                     self.assertAlmostEqual(sum(w['accounts'].values()),cash)
                     self.assertTrue(r.verify()['valid']);snap=(r.ledger.world(),r.ledger.actors())
                 finally:r.close()

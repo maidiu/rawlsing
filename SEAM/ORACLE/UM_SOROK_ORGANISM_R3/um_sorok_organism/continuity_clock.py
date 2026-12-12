@@ -748,6 +748,7 @@ CONTEXT_FIELDS={
     'RECENT_HOUSEHOLD_STANDING_SETTLEMENT':{'kind','household_ref','settlement_ref','max_age','minimum','maximum'},
     'RECENT_SUPPLY_REPAYMENT_STANDING_EFFECT':{'kind','household_ref','household_settlement_ref','employment_site','wage_settlement_ref','max_age','minimum'},
     'RECENT_STANDING_RENT_EFFECT':{'kind','terms_ref','rent_ref','standing_ref','max_age','minimum'},
+    'ACTOR_FEASIBLE_RESIDENTIAL_APPLICATION':{'kind','actor_ref','terms_ref'},
     'ACTOR_FEASIBLE_FEEDING':{'kind','actor_ref','recipient_ref','food_source'},
     'RECENT_HOUSEHOLD_DELIVERY_AND_FEEDING':{'kind','household_ref','delivery_ref','feeding_ref','max_age'},
     'RECENT_OWN_SERVICE_REPAYMENT':{'kind','actor_ref','employment_site','settlement_ref','max_age','minimum'},
@@ -1028,6 +1029,9 @@ def resolve_notice_context(world,actors,location,requirements):
             from .household_reproduction import actual_household_delivery_and_feeding
             row=actual_household_delivery_and_feeding(world,q['household_ref'],q['delivery_ref'],q['feeding_ref'])
             if row is not None and row['site']==location and 0<=now-row['feeding_clock']<=q['max_age']:basis=row
+        elif kind=='ACTOR_FEASIBLE_RESIDENTIAL_APPLICATION':
+            from .residential_tenure import feasible_residential_application
+            basis=feasible_residential_application(world,actors,location,q['actor_ref'],q['terms_ref'])
         elif kind=='RECENT_STANDING_RENT_EFFECT':
             from .residential_tenure import same_boundary_standing_support_and_rent
             row=same_boundary_standing_support_and_rent(world,q['terms_ref'],q['rent_ref'],q['standing_ref'])
