@@ -143,3 +143,72 @@ class LiveFoodCircuit(unittest.TestCase):
                 self.assertEqual(sum(w['accounts'].values()),sum(before['accounts'].values()))
                 self.assertTrue(r.verify()['valid'])
             finally:r.close()
+
+    def test_two_independent_project_free_meals_and_compressed_choices(self):
+        from um_sorok_organism.semantics import ValidatingSemanticService,CallbackLLMProvider
+        from um_sorok_organism.routine_sources import ADULT_TRIAL_CLASS,adult_trial_course_options
+        for elect in (True,False):
+            with self.subTest(elect=elect),TemporaryDirectory() as d:
+                stage={'choose':False,'elect':False}
+                def policy(task,p):
+                    if task=='actor_attempt':
+                        rows=[q for q in p['practical_options'] if q['operation']=='EAT'
+                              and q['project_id'] is None and not q.get('selected_self_meal_source')]
+                        return {'task':task,'practical_option_id':rows[0]['option_id']} if stage['choose'] and rows else {'task':task,'action':'WAIT'}
+                    if task=='prospective_course_election':
+                        rows=[q['option'] for q in p['options'] if q['scope']=='ORDINARY_OWN'
+                              and q['option']['operation']=='EAT' and q['option']['source_grade']==ADULT_TRIAL_CLASS
+                              and q['option']['supply_origin']=='SHARED_SITE_FOOD' and q['option']['hours_per_active_day']==.5]
+                        return {'task':task,'selected_option_ids':[rows[0]['option_id']] if stage['elect'] and rows else []}
+                    if task=='development':return {'task':task,'candidates':[]}
+                    if task=='expression':return {'task':task,'surface':'Ordinary life.'}
+                    raise AssertionError(task)
+                svc=ValidatingSemanticService(CallbackLLMProvider(policy));db=str(Path(d)/'life')
+                r=ConstitutiveRuntime(db,semantic=svc)
+                try:
+                    w=blank_world();w['sites']['home']['food']=0.
+                    w['sites']['market']={'stock':12.,'food':12.,'access':'public'}
+                    people=[adult('m','M','home'),adult('t','T','home')]
+                    for a in people:a['body']['nutrition']=.25
+                    r.ledger.initialize(w,people)
+                    self.assertEqual(r.step('m',requested_action='EAT')['status'],'BLOCKED')
+                    before=r.ledger.world()[1];actors=r.ledger.actors()
+                    r.post_sourcefree_stock_circulation({'policy':PROSPECTIVE_STOCK_CIRCULATION_POLICY,
+                        'source_ref':'finite independent food provision','at_world_clock':1,
+                        'contracts':[allotment('market','home',None,2,6.)]})
+                    self.assertEqual(r.ledger.actors(),actors)
+                    r.step('t',requested_action='WAIT')
+                    w=r.ledger.world()[1];self.assertEqual(w['sites']['home']['food'],6.)
+                    for aid in ('m','t'):
+                        self.assertFalse([q for q in adult_trial_course_options(w,r.ledger.actor(aid)[1],2) if q['operation']=='EAT'])
+                    stage['choose']=True
+                    for aid in ('m','t'):
+                        x=r.step(aid);self.assertEqual((x['attempt'],x['status']),('EAT','PERFORMED'))
+                    w=r.ledger.world()[1];self.assertEqual(w['sites']['home']['food'],4.)
+                    episodes={}
+                    for aid in ('m','t'):
+                        a=r.ledger.actor(aid)[1];self.assertFalse(a['projects'])
+                        episodes[aid]=deepcopy(a['lived_genesis_episodes'])
+                        options=[q for q in adult_trial_course_options(w,a,2) if q['operation']=='EAT']
+                        self.assertTrue(options)
+                        self.assertTrue(all(q['project_ref'] is None and q['supply_origin']=='SHARED_SITE_FOOD' for q in options))
+                    history=deepcopy(w['public_history']);stage['elect']=elect
+                    r.background(2,[],electing_actor_ids=['m','t'])
+                    w=r.ledger.world()[1];rows=w.get('material_self_meal_periods',[])
+                    self.assertEqual(w['sites']['home']['food'],0. if elect else 4.)
+                    self.assertEqual(w['sites']['market']['food'],6.)
+                    self.assertEqual(w['sites']['market']['stock'],12.)
+                    self.assertEqual(w['accounts'],before['accounts'])
+                    self.assertEqual(w['relations'],before['relations'])
+                    self.assertEqual(w['public_history'],history)
+                    self.assertEqual(len(rows),2 if elect else 0)
+                    if elect:
+                        self.assertEqual({(q['giver'],q['recipient'],q['consumed_food_units']) for q in rows},{('m','m',2.),('t','t',2.)})
+                        self.assertTrue(all(q['self_meal'] and q['no_individually_witnessed_meals'] for q in rows))
+                    for aid in ('m','t'):
+                        a=r.ledger.actor(aid)[1];self.assertFalse(a['projects']);self.assertEqual(a['lived_genesis_episodes'],episodes[aid])
+                    self.assertTrue(r.verify()['valid']);snap=(w,r.ledger.actors())
+                finally:r.close()
+                r=ConstitutiveRuntime(db,semantic=svc)
+                try:self.assertEqual((r.ledger.world()[1],r.ledger.actors()),snap);self.assertTrue(r.verify()['valid'])
+                finally:r.close()
