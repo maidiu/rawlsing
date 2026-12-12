@@ -179,6 +179,19 @@ class LiveFoodCircuit(unittest.TestCase):
                     self.assertEqual(r.ledger.actors(),actors)
                     r.step('t',requested_action='WAIT')
                     w=r.ledger.world()[1];self.assertEqual(w['sites']['home']['food'],6.)
+                    from um_sorok_organism.material_provisioning import feasible_shared_meal_after_allotment
+                    from um_sorok_organism.continuity_clock import qualify_contingent_world_notice
+                    basis=feasible_shared_meal_after_allotment(w,r.ledger.actors(),'home','m',1,'food-allot',2,8)
+                    self.assertIsNotNone(basis)
+                    self.assertTrue(basis['not_prior_cause_specific_delivery_units_or_actor_motive_or_future_performance'])
+                    self.assertIsNone(feasible_shared_meal_after_allotment(w,r.ledger.actors(),'home','t',1,'food-allot',2,8))
+                    offer={'offer_id':'food-opening','at_world_clock':2,'location':'home','kind':'ordinary_contact',
+                        'tags':['ordinary'],'description':'An ordinary occasion.','required_actor_locations':{},
+                        'required_context':[{'kind':'ACTOR_FEASIBLE_SHARED_MEAL_AFTER_ALLOTMENT','actor_ref':'m',
+                            'attempt_clock':1,'contract_ref':'food-allot','delivery_clock':2,'max_age':8}]}
+                    prior=(r.ledger.world(),r.ledger.actors())
+                    self.assertEqual(qualify_contingent_world_notice(w,prior[1],offer)['status'],'ELIGIBLE_SOURCEFREE_NOTICE_ONLY')
+                    self.assertEqual((r.ledger.world(),r.ledger.actors()),prior)
                     for aid in ('m','t'):
                         self.assertFalse([q for q in adult_trial_course_options(w,r.ledger.actor(aid)[1],2) if q['operation']=='EAT'])
                     stage['choose']=True
@@ -196,6 +209,8 @@ class LiveFoodCircuit(unittest.TestCase):
                     r.background(2,[],electing_actor_ids=['m','t'])
                     w=r.ledger.world()[1];rows=w.get('material_self_meal_periods',[])
                     self.assertEqual(w['sites']['home']['food'],0. if elect else 4.)
+                    if elect:self.assertIsNone(feasible_shared_meal_after_allotment(w,r.ledger.actors(),'home','m',1,'food-allot',2,8))
+                    self.assertIsNone(feasible_shared_meal_after_allotment(w,r.ledger.actors(),'home','m',1,'food-allot',2,1))
                     self.assertEqual(w['sites']['market']['food'],6.)
                     self.assertEqual(w['sites']['market']['stock'],12.)
                     self.assertEqual(w['accounts'],before['accounts'])
