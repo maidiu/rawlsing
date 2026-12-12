@@ -2,7 +2,7 @@
 Neither a route nor a care authority is an actor's intention or knowledge.
 The existing world owns settlement; no autonomous movement or travel scheduler.
 """
-from .types import stable_id, digest, copy
+from .types import stable_id, digest, copy, GRADE
 from .organism import ACTIONS
 
 POLICY='SOURCEFREE_ORDINARY_ROUTE_NETWORK_R1'
@@ -204,7 +204,8 @@ def record_crossing(world,participant,origin,destination,mode,edge,*,dependent=N
     if any(r.get('id')==row['id'] for r in hist):raise ValueError('DUPLICATE_MOBILITY_CROSSING')
     hist.append(row);return row['id']
 
-def settle_dependent_mobility(world,actors,carrier,child,destination):
+def _dependent_mobility_opening(world,actors,carrier,child,destination):
+    """The existing independent transport conditions, without a relocation."""
     if type(child) is not str or type(destination) is not str:return None,'DEPENDENT_MOBILITY_UNAVAILABLE'
     loc=world['positions'][carrier]; c=_authority(world,child)
     a=actors.get(child); g=actors[carrier];clock=world['clock']
@@ -231,9 +232,106 @@ def settle_dependent_mobility(world,actors,carrier,child,destination):
     if not allowed:return None,'OBJECTIVE_ROUTE_UNAVAILABLE'
     release=departure_release(world,actors,carrier,destination,carried_child=child)
     if release is None:return None,'DEPENDENT_ACTUAL_CARE_HANDOFF_UNAVAILABLE'
-    ref=record_crossing(world,carrier,loc,destination,'DEPENDENT',edge,dependent=child,authority=c,delegation_ref=delegation['id'] if delegation else None,care_release=release)
+    return {'origin':loc,'edge':edge,'authority':c,'delegation_ref':delegation['id'] if delegation else None,
+            'care_release':release},'QUALIFIED_DEPENDENT_MOBILITY_OPENING'
+
+
+def settle_dependent_mobility(world,actors,carrier,child,destination):
+    opening,outcome=_dependent_mobility_opening(world,actors,carrier,child,destination)
+    if opening is None:return None,outcome
+    ref=record_crossing(world,carrier,opening['origin'],destination,'DEPENDENT',opening['edge'],
+        dependent=child,authority=opening['authority'],delegation_ref=opening['delegation_ref'],
+        care_release=opening['care_release'])
     for who in (carrier,child):world['positions'][who]=destination;actors[who]['location']=destination
     return ref,'DEPENDENT_BODILY_RELOCATION_NOT_CHILD_AUTHORED_ACTION'
+
+
+def feasible_dependent_transport(world,actors,origin,carrier,child,destination):
+    """An actual present transport opening, not an actor's assent or future move."""
+    from .organism import eligible
+    from .material_conjunction import evaluate_material_conjunction
+    a=actors.get(carrier);b=actors.get(child)
+    if (a is None or b is None or a.get('id')!=carrier or b.get('id')!=child
+            or carrier==child or any(q.get('location')!=origin or world['positions'].get(q['id'])!=origin
+                                     for q in (a,b))
+            or not eligible(a['body'],'CARRY_CHILD')[0]):return None
+    gate=evaluate_material_conjunction(world,carrier,origin,'CARRY_CHILD',
+                                       object_ref=destination,recipient_ref=child)
+    if gate['decision'] in ('BLOCKED','UNRESOLVED'):return None
+    opening,_=_dependent_mobility_opening(world,actors,carrier,child,destination)
+    if opening is None:return None
+    basis={'carrier_ref':carrier,'child_ref':child,'origin':origin,'destination':destination,
+           'opening_clock':world['clock'],'route_ref':opening['edge']['id'],
+           'route_digest':digest(opening['edge']),'authority_digest':digest(opening['authority']),
+           'delegation_ref':opening['delegation_ref'],'actual_departure_care_release':copy(opening['care_release']),
+           'structural_gate_decision':gate['decision'],'structural_gate_readset':copy(gate['readset']),
+           'not_relocation_or_future_eligibility_or_child_assent_or_actor_motive':True,'grade':GRADE}
+    return {**basis,'id':stable_id('feasible_dependent_transport',basis)}
+
+
+def actual_dependent_transport(world,crossing_ref):
+    """Exact actual relocation and independently performed CARRY_CHILD.
+    
+    The child does not acquire a personal MOVE or consent by being carried.
+    No current location or received sensory history is inferred.
+    """
+    n=_network(world)
+    if n is None:return None
+    rows=[q for q in world.get('ordinary_mobility_history',[]) if q['id']==crossing_ref and q['mode']=='DEPENDENT']
+    if not rows:return None
+    if len(rows)!=1:raise ValueError('DEPENDENT_TRANSPORT_AMBIGUOUS')
+    row=rows[0];t=row['clock'];child=row['dependent'];carrier=row['participant']
+    if type(t) is not int or not 1<=t<=world['clock'] or not child or child==carrier:
+        raise ValueError('DEPENDENT_TRANSPORT_INVALID_ACTUAL_SCOPE')
+    actual=[e for e in world.get('public_history',[]) if e.get('actor')==carrier
+        and e.get('action')=='CARRY_CHILD' and e.get('target')==child and e.get('object_ref')==row['destination']
+        and e.get('clock')==t and e.get('status')=='PERFORMED']
+    if len(actual)!=1:raise ValueError('DEPENDENT_TRANSPORT_ACTUAL_OCCURRENCE_DIVERGENCE')
+    event=actual[0]
+    signs=[q for q in world.get('cues',[]) if q['id']==event.get('primary_occurrence_cue_ref')]
+    if (len(signs)!=1 or signs[0].get('kind')!='performed_carry_child'
+            or signs[0].get('source_actor')!=carrier or signs[0].get('actor_accessible_target_ref')!=child
+            or signs[0].get('location')!=row['destination'] or signs[0].get('clock')!=t):
+        raise ValueError('DEPENDENT_TRANSPORT_SIGN_SOURCE_DIVERGENCE')
+    basis={'crossing_ref':crossing_ref,'crossing_digest':digest(row),'clock':t,'child_ref':child,
+           'carrier_ref':carrier,'origin':row['origin'],'destination':row['destination'],
+           'actual_occurrence_digest':digest(event),'actual_outward_sign_ref':signs[0]['id'],
+           'actual_outward_sign_digest':digest(signs[0]),
+           'not_child_authored_movement_or_assent_or_personal_reception':True,'grade':GRADE}
+    return {**basis,'id':stable_id('actual_dependent_transport',basis)}
+
+
+def read_lived_dependent_transport(ledger,crossing_ref,*,world_id='w1'):
+    """Read the carried child's own committed receipt, not the carrier's act.
+    
+    Existing mixed-resolution history does not classify all bodily effects.
+    A participated own receipt with no attempted operation and an exact
+    visible sign can qualify reception; material relocation alone cannot.
+    """
+    from .ordinary_life import read_actor_lived_course
+    version,world=ledger.world(world_id)
+    actual=actual_dependent_transport(world,crossing_ref)
+    if actual is None:return None
+    t=actual['clock'];child=actual['child_ref']
+    course=read_actor_lived_course(ledger,child,t-1,t,world_id=world_id)
+    if ledger.world(world_id)[0]!=version:raise ValueError('DEPENDENT_TRANSPORT_READ_CUT_CHANGED')
+    rows=[q for q in course['timeline'] if q['kind']=='OWN_DETAILED_RECEIPT'
+          and q['end_clock']==t and q['start_clock']==t-1 and q['participated']
+          and q['location']==actual['destination'] and q['own_attempted_operation'] is None
+          and q['own_status']=='OBSERVED']
+    if len(rows)>1:raise ValueError('DEPENDENT_TRANSPORT_OWN_RECEIPT_AMBIGUOUS')
+    row=rows[0] if rows else None
+    signs=[q for q in row['received_sign_sources'] if q['ref']==actual['actual_outward_sign_ref']
+           and q['kind']=='performed_carry_child' and q['source_actor']==actual['carrier_ref']
+           and q['modality']=='visual'] if row is not None else []
+    basis={'actor':child,'actual_material_crossing_analyst_only':actual,'ledger_cut':course['ledger_cut'],
+           'own_participated_receipt_ref':row['id'] if row else None,
+           'own_experience_ref':row['experience_ref'] if row else None,
+           'qualified_received_transport_signs':signs,
+           'personal_source_status':('QUALIFIED_OWN_VISIBLE_TRANSPORT_SIGN' if signs else
+                'NO_QUALIFIED_TRANSPORT_SIGN_NOT_NO_EXPERIENCE'),
+           'not_child_authored_move_or_known_origin_or_destination_or_carrier_motive':True,'grade':GRADE}
+    return {**basis,'id':stable_id('lived_dependent_transport',basis)}
 
 
 def dependent_carry_alternatives(world,actors,actor,access,destinations,care):
