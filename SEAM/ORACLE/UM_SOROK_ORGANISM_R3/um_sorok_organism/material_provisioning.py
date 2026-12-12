@@ -1023,7 +1023,7 @@ def institutional_supply_contracts(world, *, through=None):
     from .world import _effective_material_controller
     contracts=world.get('institutional_supply_contracts',[])
     history=world.get('institutional_supply_history',[])
-    if not contracts and not history:return {},{}
+    if not contracts and not history and not world.get('posted_stock_circulation_sources'):return {},{}
     if type(contracts) is not list or not 1<=len(contracts)<=64 or type(history) is not list:
         raise ValueError('SUPPLY_INVALID_CONTRACT_ESTATE')
     # Current-cut source admissions cannot be edited behind the settled

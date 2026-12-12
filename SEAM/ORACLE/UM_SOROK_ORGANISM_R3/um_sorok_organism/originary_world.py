@@ -103,7 +103,7 @@ def prepare_originary_world(world_id,spec,adult_ids):
     for ident,row in institutions.items():_institution(world,ident,row,adult_ids)
     from .material_provisioning import controllerless_stock_contract
     from .world import _effective_material_controller
-    for loc in world['sites']:
+    for loc in sorted(world['sites']):
         if controllerless_stock_contract(world,loc) is not None:
             controller,error=_effective_material_controller(world,loc,world['sites'][loc])
             if error or controller is not None:raise ValueError('ORIGINARY_STOCK_CONTROL_CONFLICT')
