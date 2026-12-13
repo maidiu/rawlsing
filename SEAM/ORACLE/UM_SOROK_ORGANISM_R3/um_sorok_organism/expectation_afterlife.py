@@ -615,12 +615,13 @@ def possible_activity_affects(actor, experience, event_ref):
     # Typed first-order offers are source-preselected across retained
     # history, separately from generic ancestry. Two bounded slots after
     # existing private/ordinary offers; no automatic new valuation.
-    particular=[]
-    for exp in receipt_relevant_expectations(actor,experience):
-        if exp.get('project_id') not in projects:continue
-        particular.extend(particular_affect_bases(actor,exp,experience,event_ref))
-        if len(particular)>=2:break
-    offers.extend(particular[:min(2,12-len(offers))])
+    particular=(b for exp in receipt_relevant_expectations(actor,experience)
+                if exp.get('project_id') in projects
+                for b in particular_affect_bases(actor,exp,experience,event_ref))
+    for _ in range(min(2,12-len(offers))):
+        b=next(particular,None)
+        if b is None:break
+        offers.append(b)
     if len(offers)>=12:return offers
     for exp in expectations:
         origin=by_event.get(exp.get('origin_event'))
@@ -691,6 +692,11 @@ def possible_activity_affects(actor, experience, event_ref):
                     basis['object_affect_constitution_digest']=lineage_digests[target]
                 offers.append(basis)
                 if len(offers)>=12:return offers
+    # Unused generic capacity returns to the typed family rather than
+    # silently reducing its historical maximum when no other offer stands.
+    for b in particular:
+        offers.append(b)
+        if len(offers)>=12:break
     return offers
 
 

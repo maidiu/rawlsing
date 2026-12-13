@@ -289,6 +289,7 @@ def receipt_relevant_expectations(owner,experience):
     if not by_other:return []
     out=[]
     for exp in reversed(owner.get('expectations',[])):
+        if not isinstance(exp,dict):continue
         ctx=exp.get(KEY)
         if (not isinstance(ctx,dict) or exp.get('actor')!=owner.get('id')
                 or ctx.get('actor')!=owner.get('id') or ctx.get('project_ref')!=exp.get('project_id')):continue
@@ -309,9 +310,11 @@ def comparison_relevant_parents(owner,rec):
     if not keys:return
     active={p['id'] for p in owner.get('projects',[]) if p.get('status','active')=='active'}
     for exp in reversed(owner.get('expectations',[])):
+        if not isinstance(exp,dict):continue
         ctx=exp.get(KEY)
         if (not isinstance(ctx,dict) or exp.get('actor')!=owner.get('id')
-                or ctx.get('actor')!=owner.get('id') or exp.get('project_id') not in active):continue
+                or ctx.get('actor')!=owner.get('id') or ctx.get('project_ref')!=exp.get('project_id')
+                or exp.get('project_id') not in active):continue
         for parent in reversed(exp.get('affective_organizations',[])):
             b=parent.get('basis',{})
             key=(parent.get('origin_event_ref'),b.get('current_experience_ref'),ctx.get('recipient_ref'),b.get('current_cue_ref'))
