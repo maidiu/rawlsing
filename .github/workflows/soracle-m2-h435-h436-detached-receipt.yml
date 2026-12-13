@@ -1,4 +1,4 @@
-name: M2 H435-H436 detached execution receipt
+name: M2 H438 detached new-service execution receipt
 on:
   push:
     branches:
@@ -14,25 +14,26 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: cafd878d101e2ac99fb61d106a6ea6579b719da7
+          ref: 5050574067dab8ca0a3a741608fbfce086b5e8d9
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - name: exact immutable candidate
         run: |
-          test "$(git rev-parse HEAD)" = cafd878d101e2ac99fb61d106a6ea6579b719da7
-          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/ordinary_route_interruptions.py)" = 48255a0f3ec602760ecebf82e66e01090eea50a6
-          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/ordinary_mobility.py)" = a76d231a710f1b4f45e1e2512ea4139d1f76fb5d
-          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py)" = d1e9f9f0ef73ca50d596db903aa52f2bb05b9327
+          test "$(git rev-parse HEAD)" = 5050574067dab8ca0a3a741608fbfce086b5e8d9
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/ordinary_route_interruptions.py)" = 4f1049ad01e6396d4f2405d976f917318fba77a0
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/ordinary_mobility.py)" = 889ed770a121f23db43cfa10ad223b9dcaa527f1
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py)" = 2dfd2dbaa960d5259959700845149fdba9f8e940
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h435_dynamic_carrier_route.py)" = ae15cc75205883dc7615e889d843368499e58b98
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h438_new_carrier_route.py)" = 8a127f3fd2c936f764ca83f338695e03dfa237ac
       - name: exact native causal tests and mobility cultural regression
         working-directory: SEAM/ORACLE/UM_SOROK_ORGANISM_R3
         env:
           PYTHONPATH: ".:tests"
         run: |
           set +e
-          tests=(tests.test_h435_dynamic_carrier_route tests.test_h421_paid_ordinary_mobility tests.test_h39_m2_dependent_mobility tests.test_h253_dependent_transport_reception tests.test_h425_received_other_cultural_course tests.test_h429_cultural_meaning_recurrence tests.test_h423_irregular_cultural_life tests.test_h130_ordinary_cultural_series tests.test_h40_m2_household_reproduction)
+          tests=(tests.test_h438_new_carrier_route tests.test_h435_dynamic_carrier_route tests.test_h421_paid_ordinary_mobility tests.test_h39_m2_dependent_mobility tests.test_h253_dependent_transport_reception tests.test_h425_received_other_cultural_course tests.test_h429_cultural_meaning_recurrence tests.test_h423_irregular_cultural_life tests.test_h130_ordinary_cultural_series tests.test_h40_m2_household_reproduction)
           python -m unittest -v "${tests[@]}"
           normal=$?
           python -O -m unittest -v "${tests[@]}"
