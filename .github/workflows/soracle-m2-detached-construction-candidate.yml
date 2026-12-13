@@ -17,7 +17,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 2519172aa4c17915fb8ef6fc3de236673740a78b
+          ref: 05a2365b655c755fd4f51a43037bc6043248c155
           fetch-depth: 8
           persist-credentials: false
       - uses: actions/setup-python@v5
@@ -25,9 +25,10 @@ jobs:
           python-version: '3.12'
       - name: verify exact M2 C-compatible candidate
         run: |
-          test "$(git rev-parse HEAD)" = 2519172aa4c17915fb8ef6fc3de236673740a78b
-          test "$(git rev-parse HEAD^)" = d3bcf2f5e28a1a57f0426e37130d1d0f604ffaf9
-          test "$(git rev-parse HEAD^^)" = e8bdd65925a2b4dc6b114cea86dc3e50c684cc44
+          test "$(git rev-parse HEAD)" = 05a2365b655c755fd4f51a43037bc6043248c155
+          test "$(git rev-parse HEAD^)" = 2519172aa4c17915fb8ef6fc3de236673740a78b
+          test "$(git rev-parse HEAD^^)" = d3bcf2f5e28a1a57f0426e37130d1d0f604ffaf9
+          test "$(git rev-parse HEAD^^^)" = e8bdd65925a2b4dc6b114cea86dc3e50c684cc44
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/institutional_lifecycle.py)" = 3d6936648e3ff4a80b57706c4ea63de878393e79
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h413_changing_price_life.py)" = 6ba6e00cab6f657ee6aa5ebf6ec23ecf4d8f6864
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/labor_dependency.py)" = 5935b03799bfcde0ddca53983765d4b87f8f35a8
@@ -36,10 +37,10 @@ jobs:
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/world.py)" = ceed8a246f256a7e360ff7639fea0a4d65b0091b
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/material_objects.py)" = 3a40ecfee7695a9a7d613df1b22e0178f7c0aee6
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h421_paid_ordinary_mobility.py)" = 87bf2c6c341015caee38622d86972efab6e50f5b
-          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/ordinary_occasions.py)" = a3d64e41995eadd32fa2c4a8cbacd02a114c15c9
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/ordinary_occasions.py)" = 7a0d0d9bf7559534c9a9793e8a6d6132bacd66c1
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h423_irregular_cultural_life.py)" = 43e4c499f0aa34148153ab90d928d71547ba011e
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py)" = de556bb3fa7d9978c871c30ec2a74ef4c394cafd
-          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h425_received_other_cultural_course.py)" = f23e7af7a2c3e51fc6fbaf8464c2bea16888fec1
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h425_received_other_cultural_course.py)" = f3db269ee0b066d0302b9b2b2a9a197214135876
       - name: actual changing life and incumbent lifecycle, material and household regression
         working-directory: SEAM/ORACLE/UM_SOROK_ORGANISM_R3
         env:
