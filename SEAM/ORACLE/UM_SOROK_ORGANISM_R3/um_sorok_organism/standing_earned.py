@@ -390,6 +390,7 @@ def possible_shortfall_meanings(world,actor,experience,event_ref):
             'retain_named_prior_episode_witnesses':True,'retain_current_receipt_witness':True}
         return [{'formation_basis':basis,'location':current['site'],'cue_term':REVIEW_SIGN,
             'qualified_operation':SUPPLEMENT,'possible_polarities':['APPROACH','WITHHOLD'],
+            'particular_settlement_ref':row['settlement_ref'],
             'own_reviewed_shortfall':row['reviewed_shortfall'],'own_previous_supplement':row['amount'],
             'not_inferred_duty_or_motive_or_future_fulfillment':True}]
     return []
@@ -407,3 +408,48 @@ def qualified_shortfall_form(form,basis,location):
         and len({t['polarity'] for t in ts})==len(ts)
         and len(basis.get('prior_episode_refs',[]))==2 and len(basis.get('cue_refs',[]))==1
         and basis.get('source_form_refs')==[])
+
+
+def particular_shortfall_scope(form):
+    row=(form.get('historical_formation') or {}).get('contextual_meaning_source',{})
+    if row.get('source_family')!=SHORTFALL_FAMILY:return None
+    return row.get('particular_settlement_ref')
+
+
+def particular_shortfall_solicited(form,access):
+    ref=particular_shortfall_scope(form)
+    if ref is None:return True
+    return any(q.get('kind')==REVIEW_SIGN and q.get('source_actor')==access.actor
+        and q.get('private_to')==access.actor
+        and any(r.get('settlement_ref')==ref for r in q.get('reviewed_settlements',[]))
+        for q in access.cues)
+
+
+def particular_currents(situated,alternatives):
+    """Restrict only exact actor-originated alternatives, never material rights.
+
+    Global action gates have already run. A particular current cannot
+    restore an operation removed by those gates. Within a surviving
+    operation, retain opposition at its exact practical object.
+    """
+    forms=[f for f in situated['recruited'] if particular_shortfall_scope(f) is not None]
+    kept=[];suspended=[];opposed=[]
+    for alt in alternatives:
+        a=copy(alt);basis=a.get('earned_cash_basis',{})
+        if a.get('operation')!=SUPPLEMENT:
+            kept.append(a);continue
+        ref=basis.get('settlement_ref')
+        polarities={p:sorted(f['id'] for f in forms if particular_shortfall_scope(f)==ref
+            and any(t['action']==SUPPLEMENT and t['polarity']==p for t in f['tendencies']))
+            for p in ('APPROACH','WITHHOLD')}
+        ap,wh=polarities['APPROACH'],polarities['WITHHOLD']
+        if not ap and not wh:kept.append(a);continue
+        witness={'operation':SUPPLEMENT,'settlement_ref':ref,'option_id':a['option_id'],
+            'approach':ap,'withhold':wh,'not_material_authority_or_motive':True}
+        if wh and not ap:
+            suspended.append({**witness,'status':'PARTICULAR_ACQUIRED_INHIBITION'})
+            continue
+        a['particular_shortfall_currents']=witness
+        if wh:opposed.append({**witness,'status':'UNRESOLVED_PARTICULAR_CONTRADICTION'})
+        kept.append(a)
+    return kept,suspended,opposed

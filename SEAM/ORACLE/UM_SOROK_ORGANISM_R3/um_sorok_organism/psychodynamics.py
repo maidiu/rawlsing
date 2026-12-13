@@ -64,6 +64,11 @@ def enact_currents(constitution, access, active_forms, candidates, relational=No
             if t.get('cue_terms') and not (set(v.lower() for v in t['cue_terms']) & cues):
                 continue
             a=t['action'];pol=t['polarity'];ident=form['id']
+            from .standing_earned import particular_shortfall_scope
+            ref=particular_shortfall_scope(form)
+            if ref is not None:
+                currents.append({'kind':'ACQUIRED_PARTICULAR_ACTION_CURRENT','action':a,'polarity':pol,'form_ref':ident,'settlement_ref':ref,'grade':GRADE,'no_universal_motive_strength':True})
+                continue
             forces.setdefault(a,{}).setdefault(pol,[]).append(ident)
             currents.append({'kind':'ACQUIRED_ACTION_CURRENT','action':a,'polarity':pol,
                 'form_ref':ident,'grade':GRADE,'no_universal_motive_strength':True})
