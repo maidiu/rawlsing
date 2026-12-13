@@ -1,0 +1,90 @@
+--- a/rawlsing_next/pre553_s04_dynamic_research.py
++++ b/rawlsing_next/pre553_s04_dynamic_research.py
+@@ -95,10 +95,42 @@
+         self._native: DirectEstateI03Session | None = None
+         self._opened = False
+         self._executed = 0
++        self._retained = None
++        self._retained_reads = 0
++
++    @classmethod
++    def from_retained_product(cls, *, product, sourcefree_origin_assertion: str):
++        """Explicit retained-only generated-source entrance; no new I03 issuance.
++
++        Accept only the existing fully admitted, complete sourcefree cold product.
++        A menu can choose among retained queries, not execute novel native queries.
++        The cold product remains owner of CURRENT and exact archive admission.
++        """
++        from rawlsing_next.pre553_saved_durable_delivery import ColdSavedProduct
++        if (cls is not S04DynamicResearchSession
++                or sourcefree_origin_assertion != SOURCEFREE_ONLY_ASSERTION
++                or type(product) is not ColdSavedProduct
++                or product._record.scope != "TEST_ONLY_SOURCEFREE"
++                or not product.complete):
++            raise S04DynamicResearchError("complete sourcefree retained product required")
++        product._live()
++        obj = cls.__new__(cls)
++        obj._executor = None
++        obj._native = None
++        obj._opened = False
++        obj._executed = 0
++        obj._retained = product
++        obj._retained_reads = 0
++        obj._interpretation_resolver = None
++        return obj
+ 
+     def __enter__(self) -> "S04DynamicResearchSession":
+         if self._opened:
+             raise S04DynamicResearchError("native research session cannot reenter")
++        if self._retained is not None:
++            self._retained._live()
++            self._opened = True
++            return self
+         self._executor.repository._live()
+         native = DirectEstateI03Session(self._executor.repository)
+         self._native = native.__enter__()
+@@ -119,12 +151,31 @@
+         session custody; ordinary multi-query activity remains subject to
+         source revocation between calls.
+         """
+-        if not self._opened or self._native is None:
++        if not self._opened:
+             raise S04DynamicResearchError("open verified saved session required")
+         if (type(question) is not S04DynamicQuestion
+                 or type(question.query_ref) is not ExactRef
+                 or type(question.predicate_ref) is not ExactRef):
+             raise S04DynamicResearchError("exact catalog-issued query references required")
++        if self._retained is not None:
++            product = self._retained
++            product._live()
++            read = product.read_s04(question.query_ref, conditioner_index=question.conditioner_index)
++            knowledge = read.first_consumer.knowledge
++            if exact_ref(knowledge.material()["predicate_ref"], "retained predicate") != question.predicate_ref:
++                raise S04DynamicResearchError("retained query/predicate identity mismatch")
++            workspace = S04GeneralJointWorkspace(
++                knowledge=knowledge, expected_knowledge_ref=knowledge.ref,
++                current_guard=product._live,
++            )
++            product._live()
++            self._retained_reads += 1
++            return S04DynamicResearchResult(
++                original=read.first_consumer, joint_workspace=workspace,
++                observation_scope=read.observation_scope,
++            )
++        if self._native is None:
++            raise S04DynamicResearchError("open verified saved session required")
+         repo = self._executor.repository
+         repo._live()
+         query = self._executor.runtime_catalog.resolve_query_exact(question.query_ref)
+@@ -201,7 +252,10 @@
+     def stats(self) -> dict[str, Any]:
+         return {
+             "original_native_i03_queries_executed": self._executed,
+-            "sourcefree_verified_postings_sessions": 1 if self._opened else 0,
++            "sourcefree_verified_postings_sessions": 1 if self._opened and self._retained is None else 0,
++            "retained_s04_reads": self._retained_reads,
++            "inquiry_source_mode": ("RETAINED_SOURCEFREE_ONLY__NO_NEW_I03" if self._retained is not None
++                                    else "DYNAMIC_VERIFIED_SOURCEFREE_I03"),
+             "batch_cardinality_limit": None,
+             "interpretation_current_check": (
+                 "BOUND_EXACT_RESPONSE_SEMANTICS_PRE_POST__CALLER_RESOLVER_NOT_ISSUER"
