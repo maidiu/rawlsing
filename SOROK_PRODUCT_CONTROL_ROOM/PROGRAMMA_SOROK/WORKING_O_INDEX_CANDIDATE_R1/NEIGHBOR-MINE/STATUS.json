@@ -25668,7 +25668,21 @@
       },
       "scope": "A actual audit, not new FAC histories or isolated factor cuts. Ages diagnostic, no compulsory expiration. First filename matcher failed because MANIFEST26.json not MANIFEST.json; corrected before complete authentication. Native pre-existing source and logs separately inspected."
     },
-    "scope": "Actual native documentary receiving seed17 full pass, one execution only; archive CRC and exact member set verified; no protected or grade change, R45 selected, R2 semantic hypotheses conserved. FAC raw archive not included. Permanent replay publication next; no new generic NAHAG work."
+    "scope": "Actual native documentary receiving seed17 full pass, one execution only; archive CRC and exact member set verified; no protected or grade change, R45 selected, R2 semantic hypotheses conserved. FAC raw archive not included. Permanent replay published; queued at readback; no new generic NAHAG work.",
+    "transport": {
+      "commit": "f1af8d4847f31f61ac41730da6e9606685bdcbc5",
+      "run": 49060449671,
+      "job": 150910536593,
+      "status": "QUEUED_AT_INSPECTION"
+    },
+    "owner_routes": {
+      "fac": 7664982927,
+      "c": 7664983199,
+      "co_home": 7664983563,
+      "neighbor_home": 7664983873,
+      "g4": 7664984249,
+      "state": "ROUTED_SPECIFIC_EXISTING_CONSUMERS__ACTUAL_INCORPORATION_UNVERIFIED"
+    }
   },
   "current_working_candidate": {
     "revision": "NAHAG_R66",
@@ -25682,5 +25696,58 @@
     "apply_sha256": "05ec72302a55867429f62a9223325eb7d435592056324d6ed9d023b040dd80d6",
     "payloads": 1404,
     "scope": "Unselected candidate, R45 selected remains separate, permanent replay not yet published."
+  },
+  "facseamile_r66_live_consumer_followup": {
+    "state": "FACSEAMILE_FIRST_CURRENT_CONSUMER_RECEIVING__SCOPED_EXECUTION_AND_SOURCE_DISTINGUISHED",
+    "parent": "2f7976e9556cd5a729df6df45d35eaab2012861b",
+    "controlling": "1452#issuecomment-7660430294; 1454#issuecomment-7664305565",
+    "transport": {
+      "commit": "f1af8d4847f31f61ac41730da6e9606685bdcbc5",
+      "run": 49060449671,
+      "job": 150910536593,
+      "status": "QUEUED_AT_INSPECTION"
+    },
+    "owner_routes": {
+      "fac": 7664982927,
+      "c": 7664983199,
+      "co_home": 7664983563,
+      "neighbor_home": 7664983873,
+      "g4": 7664984249,
+      "state": "ROUTED_SPECIFIC_EXISTING_CONSUMERS__ACTUAL_INCORPORATION_UNVERIFIED"
+    },
+    "current_c": {
+      "head": "6e4500845fbf8caa97f2f3775039670a65b10073",
+      "receipt": 7664908040,
+      "runs": [
+        49059992650,
+        49059992676,
+        49059992672,
+        49059989064
+      ],
+      "state": "NEW_SOURCE_JOIN__CI_PENDING",
+      "prior_head": "76670279de79201a0eac2acee99565b02adfd0de",
+      "prior_full": "1473, 9 failure + 4 error subtests; retain"
+    },
+    "m2": {
+      "head": "e8bdd65925a2b4dc6b114cea86dc3e50c684cc44",
+      "run": 49055620730,
+      "job": 150894850878,
+      "normal": "55/55",
+      "optimized": "55/55",
+      "scope": "Exact owner detached H424 raw execution read independently, not C joined execution."
+    },
+    "r2w": {
+      "comment": 7664924856,
+      "archive_sha256": "4e823d4237e8a3de9db7ed7c1655b0e8b0fa978572ef7897dc607eecd11e5847",
+      "manifest_sha256": "b3687ded095f5ddce2eaf8a77a7e3b365b6f95c4b0df31b0f494d3edf26795b5",
+      "payloads": 8,
+      "actual_original_current_blob": "9a9512f403fb46e3069193257dc2aac5f226ea0d",
+      "candidate_blob": "a004e3a387b081e9fe98362f17b116f76dc95044",
+      "independent_A_checks_each_mode": 157,
+      "output_sha256": "32d5052f5970ca2f6c2f8fa711347f5a45285544fd5cff7afce079f451150a61",
+      "scope": "Pure controlled helper; native fixture unexecuted. Current C source exact challenged predecessor."
+    },
+    "principal": "NONE",
+    "scope": "Documentary owner service, no added graph revision/grade or protected authority."
   }
 }
