@@ -1,3 +1,8 @@
+# CURRENT FRONTIER A — R71 preparation
+R70 exact authenticated candidate remains current. [R71 plan](R71_FACSEAMILE/PLAN.json) 8 expected versions, NOT_RUN; native documentary receiving of H435/H438 dynamic objective material access and H442 precomposition institutional inquiry, FAC35 historically sourced contradiction/commitment/particular relational power. FAC35 author pilot not independently raw-audited; no type authority or actual historical settlement. Preserve active C adverse, detached scope, prior C5 and duration residuals, exact R45 selection. Next execute and authenticate R71, route exact owner intersections and further development. HQ_CURRENTNESS_HOLD broad paired/protected reconciliation. **TO YOU:** YOUR ACTION NONE. MY STATE CONTINUE.
+
+---
+
 ## 2026-12-13 — R70 actual frontier
 
 R70 exact native documentary receiving and fresh artifact cold authentication PASS: [run 49076102179](https://github.com/maidiu/rawlsing/actions/runs/49076102179), artifact 16660541000, 5 transformations, 31 navigation successors including 6 RŪḤ rebindings, 182 participant bindings, 1412 payloads, all prior rows conserved, no grade or selection change. [Receipt](R70_FACSEAMILE/RECEIPT.json). Stale R60 memory pin refused in attempt 1; exact R69 cold query recovered R64 successor and conserved retrieval reserve before corrected PASS. R45 remains selected; RŪḤ R2 unselected. Next eligible: H435/H438 dynamic material access evidence [packet](R70_FACSEAMILE/M2_DYNAMIC_ACCESS_EVIDENCE.json), narrow actual detached witnesses and reconcile current exact predecessor; HB/HA prospective native execution distinct, active C whole red and HOME/protected receiving held. No engineering authority or HQ accreditation.
