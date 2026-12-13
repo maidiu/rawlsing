@@ -1,17 +1,17 @@
 {
   "schema": "PYAT_CEI_APPARATUS_BOOTSTRAP@2",
-  "status": "A_R6_UNCHANGED__A07_THROUGH_A14_PRODUCTIVE_USE__31_ROLE_RETURNS_RECEIVED__UNSELECTED",
+  "status": "A_R6_UNCHANGED__A07_THROUGH_A15_PRODUCTIVE_USE__34_ROLE_RETURNS_RECEIVED__UNSELECTED",
   "scope": "apparatus only, not product status",
   "selected_release": null,
   "candidate_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/00_START_HERE.md",
   "source_owner_lease": null,
   "roles": {
     "A": {
-      "state": "R6_CANDIDATE_PUBLISHED__A14_PRODUCTIVE_USE",
+      "state": "R6_CANDIDATE_PUBLISHED__A15_PRODUCTIVE_USE",
       "lease": "PRINCIPAL_SELECTED_CURRENT_SESSION_BOUNDED_CANDIDATE_WRITES_ONLY",
       "branch": "agent/pyat-cei-common-20261213-r1",
       "frontier_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/CURRENT_FRONTIER_A.md",
-      "receipt_locator": "https://github.com/maidiu/rawlsing/blob/b78d5450e065af6c59593b40213e11261f7e693b/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/20261213_A14_MATERIAL_TRANSFORMATION.md",
+      "receipt_locator": "https://github.com/maidiu/rawlsing/blob/efc3d68b15728dd60e875ac7c0dc805756cc89f0/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/20261213_A15_DEVELOPMENTAL_CONSTITUTIVE_CEILING.md",
       "founding_head": "c411065827017942f167153e5536101a5ce0c260",
       "code_commit": "057a1299013f756baf77e7bf19ae332590715553"
     },
@@ -20,7 +20,7 @@
       "lease": "ROLE_BOUNDED__EXTERNAL_EXCLUSIVITY_NOT_ATTESTED",
       "branch": "agent/pyat-cei-b-20261213-r1",
       "frontier_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-b-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/CURRENT_FRONTIER_B.md",
-      "receipt_locator": "https://github.com/maidiu/rawlsing/blob/0aeec4658f7b2b18ebaaba553e33c26a91baacbe/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/B/20261213_B13_SAME_COHORT_DECISIONS.md",
+      "receipt_locator": "https://github.com/maidiu/rawlsing/blob/ed668d56f12b9b08c30387e4a620d0abe8799033/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/B/20261213_B14_DECISION_INQUIRY.md",
       "founding_head": "c411065827017942f167153e5536101a5ce0c260",
       "received": [
         {
@@ -126,16 +126,24 @@
           "locator": "https://github.com/maidiu/rawlsing/blob/0aeec4658f7b2b18ebaaba553e33c26a91baacbe/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/B/20261213_B13_SAME_COHORT_DECISIONS.md",
           "disposition": "RECEIVED_REPORTED_EXECUTED_DETACHED_GENERATED_COMPOSITION_AND_TESTED_OWNER_PROPOSAL",
           "scope": "84/84 reported, 79 inherited+5 new. Same cohort exact declaration and actual membership, complete RAW unaries; 2x2 decision-only outer family, 13 CAS per root, zero instrumented I03; disjoint equal-size cohort, missing response, revocation refused. Actual joint route and cross-source Q018 refusal retained. A14 direct exact patch replay/compile, A runtime NOT_RUN. No native or owner adoption. Exact Git/Drive/Library receipt readback by A."
+        },
+        {
+          "id": "B14",
+          "source_commit": "ed668d56f12b9b08c30387e4a620d0abe8799033",
+          "blob": "eaa794c095f74be2c1dee5bb681a0e4ea9d7d602",
+          "locator": "https://github.com/maidiu/rawlsing/blob/ed668d56f12b9b08c30387e4a620d0abe8799033/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/B/20261213_B14_DECISION_INQUIRY.md",
+          "disposition": "RECEIVED_REPORTED_EXECUTED_DETACHED_GENERATED_COMPOSITION_AND_TESTED_OWNER_PROPOSAL",
+          "scope": "98 reported passed across three completed batches, combined timeout; incumbent I05 research-effort use of bounded retained answer, 1 visit/26 CAS vs 2/39 unresolved exact admitted joint, risk-grain refusal, no instrumented I03; A direct exact source replay/compile, runtime NOT_RUN; exact receipt triple readback."
         }
       ],
-      "observed_head": "a461ed4db5895151649887adc1a8cfa411e47863"
+      "observed_head": "661ee70c3b2bed3f4c4b75ae6115c47890a768f2"
     },
     "C": {
       "state": "PRINCIPAL_LAUNCH_REPORTED__RETURN_OBSERVED",
       "lease": "ROLE_BOUNDED__EXTERNAL_EXCLUSIVITY_NOT_ATTESTED",
       "branch": "agent/pyat-cei-c-20261213-r1",
       "frontier_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-c-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/CURRENT_FRONTIER_C.md",
-      "receipt_locator": "https://github.com/maidiu/rawlsing/blob/f97ebcee0121708a3e0b5b3ba97d2d90d981b506/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/C/C15_TERMINAL_SUFFICIENCY_AND_OPEN_DISCOVERY.md",
+      "receipt_locator": "https://github.com/maidiu/rawlsing/blob/47e07bca2210f6879d6fdbb17db284e3ba9055dd/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/C/C17_PRODUCTIVE_INQUIRY_AND_TERMINAL_SUFFICIENCY.md",
       "founding_head": "c411065827017942f167153e5536101a5ce0c260",
       "received": [
         {
@@ -257,9 +265,25 @@
           "locator": "https://github.com/maidiu/rawlsing/blob/f97ebcee0121708a3e0b5b3ba97d2d90d981b506/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/C/C15_TERMINAL_SUFFICIENCY_AND_OPEN_DISCOVERY.md",
           "disposition": "RECEIVED_SOURCE_STATIC_CORRESPONDENCE",
           "scope": "Frozen-demand sufficiency plus lawful novel inquiry; no selected architecture or person inference; preserve exact regenerable source and actual new query. C finite work continues. Exact Git/Drive/Library receipt readback by A."
+        },
+        {
+          "id": "C16",
+          "source_commit": "23a2e3a023bbd7a7c1a86b5e51f485caed9f4afd",
+          "blob": "b62c8dfe06987f4405bacd9623f3fbf0b41fd832",
+          "locator": "https://github.com/maidiu/rawlsing/blob/23a2e3a023bbd7a7c1a86b5e51f485caed9f4afd/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/C/C16_ARTICULATION_BOUNDARIES_AND_SOCIAL_CIRCULATION.md",
+          "disposition": "RECEIVED_SOURCE_STATIC_CORRESPONDENCE",
+          "scope": "Measured target-sensitive repertoire, independent circulation and organized capacity; A exact triple receipt. No actual formation issuance."
+        },
+        {
+          "id": "C17",
+          "source_commit": "47e07bca2210f6879d6fdbb17db284e3ba9055dd",
+          "blob": "dddd880a680d596e031b98b6ad1dd35929c76724",
+          "locator": "https://github.com/maidiu/rawlsing/blob/47e07bca2210f6879d6fdbb17db284e3ba9055dd/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/C/C17_PRODUCTIVE_INQUIRY_AND_TERMINAL_SUFFICIENCY.md",
+          "disposition": "RECEIVED_SOURCE_STATIC_GIT_EXACT__MIRROR_HELD",
+          "scope": "Completed evidence-bearing move, distinct from physical plan; genuine new question and use-relative sufficient result; exact Git source observed, Drive/Library mirror not observed at A15; no new architecture."
         }
       ],
-      "observed_head": "31a00f4a16bf4e00228229b4793473f5ec17df86"
+      "observed_head": "8b4b0f802cd4f3331965d336c34dcc44c6e88991"
     },
     "D": {
       "state": "FINITE_ROLE_EXIT_REPORTED__D03_RECEIVED_AT_SOURCE_STATIC_SCOPE",
@@ -333,12 +357,12 @@
     "recorded_older_baseline": "827714e83743056939894a39736d72ea16bdc6dd",
     "grade": "SOURCE_STATIC_OBSERVED_NOT_COMPLETE_LIVE_RECONCILIATION"
   },
-  "publication_state": "FOUNDING_PLUS_A_R6_UNSELECTED_CANDIDATE_A13_PRODUCTIVE_USE",
+  "publication_state": "FOUNDING_PLUS_A_R6_UNSELECTED_CANDIDATE_A15_PRODUCTIVE_USE",
   "common_branch": "agent/pyat-cei-common-20261213-r1",
   "drive_home": "https://drive.google.com/drive/folders/18UOnBdbTHwpfiAETPSgUW3dVfxz0HPM4",
   "library_home": "/Rawlsing/PYAT-G4-HQ/CONSTITUTIVE_EXECUTION",
   "coordination_pr": "https://github.com/maidiu/rawlsing/pull/1527",
-  "sync": "A13_SIX_RETURN_FILES_EXACT_GITHUB_DRIVE_LIBRARY__A12_STATUS_TRIPLE_VERIFIED__A12_FRONTIER_GIT_DRIVE_EXACT_LIBRARY_RAW_ACCESS_HELD__A13_CONTROL_READBACK_SEPARATE",
+  "sync": "A15_FOUR_RETURNS_EXACT_TRIPLE__A14_STATUS_FRONTIER_AND_DOSSIER_RAW_READBACK_CLOSED__A15_CONTROL_READBACK_SEPARATE__C17_MIRROR_HELD",
   "founding_content_commit": "c411065827017942f167153e5536101a5ce0c260",
   "manifest_sha256": "173232840be8d7969ecd888da83cf75b61aa1acfe91c047572eb2e8ab1e83281",
   "founding_file_count": 35,
@@ -813,6 +837,50 @@
       "new_apparatus_code": false,
       "product_or_strategy_change": "NO_CHANGE",
       "next": "Actual qualified downstream non-sampling decision recipient and field rule interface; B independently owns bounded recipient inquiry; C finite synthesis continuing. No duplicate or native task selection."
+    },
+    "a15": {
+      "receipt_commit": "efc3d68b15728dd60e875ac7c0dc805756cc89f0",
+      "receipt_blob": "0a5018e2099486e6922ddb67ae96d0996a2d45a4",
+      "role_returns_received_total": 34,
+      "code_commit": "057a1299013f756baf77e7bf19ae332590715553",
+      "principal_direction": "whole historically materially socially constituted life; FF and SEAM govern constitutive ceiling; current SOROK and FACSEAMILE are scoped evidence only; necessary sociology versus downstream construction; no exhaustive SOROK reconnaissance or SOROK completion as CEI founding gate",
+      "source_grade": "SELECTED_PRIMARY_FF_SEAM_PASSAGES__NM_CONCEPTION_AND_HOMESPEC_SCOPE__FACSEAMILE_R69_REPORTED_BOUNDARY__NOT_FULL_HOME_OR_ARCHIVE_SURVEY",
+      "patch": {
+        "old": "774cfc1234489d10a15d8b6e2107da44dfeba797",
+        "intermediate": "5c3fc0a68ff37466ef0a33aff323dba480e7742f",
+        "final": "e5aa0533aa5c25d13671aab69edcfba28005d73f",
+        "blob": "c3bebe28c39abbcc730df560fd2db20131d9baad",
+        "bytes": 41458,
+        "scope": "A exact cumulative patch replay and syntax compile; A runtime NOT_RUN; B14 reported 98 across three completed batches, combined timeout"
+      },
+      "receiving_previews": [
+        {
+          "name": "A15_S04_3_CUMULATIVE_PROPOSAL.json",
+          "id": "ROADMAP:S04.3",
+          "blob": "ae03ef884ee3211483ba02764426b722f386028a",
+          "row": "8c9b8fbc5e4a840e4e13287218a52efeedf2e426",
+          "preview": "c9ec07782f84313d63f7b7ae34a02326032dcd718a9605bd35e364c173527086",
+          "evidence": 8
+        },
+        {
+          "name": "A15_S10_4_CUMULATIVE_PROPOSAL.json",
+          "id": "ROADMAP:S10.4",
+          "blob": "a20aa9aff7bbbf28b14c1854e5f59535a92e31f5",
+          "row": "8629d08e618177578b710cc5d052437e85c7d5af",
+          "preview": "4f260e7382cbb798989173ba55747451ad9687f131fb882c236bcde323e992ba",
+          "evidence": 4
+        }
+      ],
+      "owner_routes": {
+        "1447": 7682806990,
+        "1446": 7682807426
+      },
+      "mirror": "FOUR_RETURN_FILES_EXACT_GITHUB_DRIVE_LIBRARY; A14 STATUS and frontier and dossier exact raw readback; B14/C16 exact triple; C17 exact Git only, mirror held",
+      "native_adoption": "NOT_ESTABLISHED",
+      "external_incumbent_builder_use": "NOT_ESTABLISHED",
+      "new_apparatus_code": false,
+      "product_or_strategy_change": "NO_CHANGE",
+      "next": "Astra-ready compact operative resource with actual eligible first builder use; B investigates own source-local consumer and C finite synthesis; no duplicate downstream work or universal gate"
     }
   }
 }
