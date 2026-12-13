@@ -597,10 +597,15 @@ def possible_activity_affects(actor, experience, event_ref):
                 prior_affects.append((exp,aff))
     offers=possible_ordinary_project_affects(actor,experience,event_ref)
     for exp in expectations:
-        # The generic affect entrance cannot silently generalize a particular
-        # address into every alternative of this undertaking. Its typed
-        # affective afterlife is a distinct next construction.
-        if 'particular_address_context' in exp:continue
+        # Reuse the incumbent affect writer, but require this exact
+        # particular person's prior appraisal and distinct actual later sign.
+        # Keep the bounded first-order route separate from generic ancestry.
+        if 'particular_address_context' in exp:
+            from .particular_expectation import particular_affect_bases
+            for b in particular_affect_bases(actor,exp,experience,event_ref):
+                offers.append(b)
+                if len(offers)>=12:return offers
+            continue
         origin=by_event.get(exp.get('origin_event'))
         pid=exp['project_id']
         ctx=exp.get('singing_course_context')
@@ -719,7 +724,7 @@ def annotate_activity_affects(constitution, access, options):
     tags={str(t).casefold() for cue in access.cues for t in cue.get('tags',[])}
     by_project={}
     for exp in constitution.expectations[-256:]:
-        if exp.get('actor')!=constitution.actor:continue
+        if exp.get('actor')!=constitution.actor or 'particular_address_context' in exp:continue
         for aff in exp.get('affective_organizations',[]):
             b=aff.get('basis',{})
             if (b.get('singing_course_context') is not None or aff.get('actor')!=constitution.actor or aff.get('expectation_ref')!=exp['id']
@@ -979,6 +984,7 @@ def _affect_history_step(owner, expectation, aff):
     """
     aid=owner.get('id') if isinstance(owner,dict) else owner.actor
     b=aff.get('basis',{}); ident=aff.get('id')
+    if 'particular_address_context' in expectation or 'particular_address_context' in b:return False
     if (not ident or type(aff.get('depth')) is not int or aff['depth']<1 or b.get('formation_source') is not None
             or aff.get('actor')!=aid or expectation.get('actor')!=aid
             or aff.get('expectation_ref')!=expectation.get('id')
