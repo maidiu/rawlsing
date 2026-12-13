@@ -27432,7 +27432,7 @@
     "next": "Native R70 targeted residual receiving, no grade claim."
   },
   "nahag_r70_development_collective_preparation": {
-    "state": "EXACT_R69_BASE_PLAN_COMMITTED_UNTESTED",
+    "state": "EXACT_R69_BASE_CORRECTED_PLAN_UNTESTED",
     "base": {
       "apply_sha256": "db1e4aab505e167569127063664894d47a821a374d8fdcad72763f2606a4bba1",
       "archive_bytes": 209320852,
@@ -27442,12 +27442,12 @@
       "payloads": 1410,
       "receipt_sha256": "e44674b44486b78ec93830b4a8e0ae11275b1bf2ea520d0a4f0443de485ec498"
     },
-    "plan_blob": "5f9d01911d3a2a017cc9935897493c7b7837719d",
+    "plan_blob": "7904846fee5327c1d222bdcc0f2b2d5930c5763a",
     "generator_blob": "c74562ab50c6c4e67a062acf4e99272829f64463",
     "transformation_pins": {
       "MINE_B31:collective_procedure_and_actor_independence": "f3598b87a1763a61d4ccc7f001f61b1321a4fb71f9abd1fa701d2bc55c3659a3",
       "B17:preproject": "19f9cdaff6bb6d33373736d242cddf814aeb8e19c8c415231c6bebe3075e7c1c",
-      "B19:memory": "5bf7e7182148ff6489a14a7a1adef57f2c3027db06dbddbfa3b4a1ea263a1939",
+      "B19:memory": "dc4eedf719d876577951ad3856251c4da30ec7948082632ebfbae5d25a85c344",
       "MINE_B41:temporal_retention_refunction_and_opposed_courses": "32b05184e5fc5471c6259bfe93a614be8fa4c4fe5634cdcbf65bd73aacf058c4",
       "B14:particular_other_symbolic_to_operative_material_activity": "10a13a5e66dab14948b81faeee433627f7717a5c520722a3b1abe62c088aed0c"
     },
@@ -27455,6 +27455,22 @@
       "proposed_transformations": 5,
       "grade_promotions": 0
     },
-    "scope": "Narrow actual bounded early formation, recurrent cultural meaning, collective purpose and material consequence from raw named tests at exact red baseline and detached owner scopes. R69 current pending execution."
+    "scope": "Narrow actual bounded early formation, recurrent cultural meaning, collective purpose and material consequence from raw named tests at exact red baseline and detached owner scopes. R69 current pending execution.",
+    "base_query_blob": "6fef76c5fa3bfddc56250d1ca666a558bb88ba3b"
+  },
+  "r70_attempt1_stale_pin": {
+    "run": 49075666853,
+    "job": 150959004932,
+    "carrier": "cf99ab960df408398257d2f5280bbc5677b29076",
+    "plan_blob": "5f9d01911d3a2a017cc9935897493c7b7837719d",
+    "actual": "ValueError: PIN:TRANSFORMATION:R87:B19:memory",
+    "result": "Refused stale pin before publication; no candidate or artifact.",
+    "repair": {
+      "run": 49075853524,
+      "job": 150959589549,
+      "before": "5bf7e7182148ff6489a14a7a1adef57f2c3027db06dbddbfa3b4a1ea263a1939",
+      "after": "dc4eedf719d876577951ad3856251c4da30ec7948082632ebfbae5d25a85c344",
+      "scope": "Exact authenticated R69 cold current head and embedded R64 decision; documentary lineage, not new runtime execution."
+    }
   }
 }

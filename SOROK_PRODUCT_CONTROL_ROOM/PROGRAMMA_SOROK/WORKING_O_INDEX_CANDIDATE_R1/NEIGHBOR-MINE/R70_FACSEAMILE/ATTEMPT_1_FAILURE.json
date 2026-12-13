@@ -1,0 +1,15 @@
+{
+  "run": 49075666853,
+  "job": 150959004932,
+  "carrier": "cf99ab960df408398257d2f5280bbc5677b29076",
+  "plan_blob": "5f9d01911d3a2a017cc9935897493c7b7837719d",
+  "actual": "ValueError: PIN:TRANSFORMATION:R87:B19:memory",
+  "result": "Refused stale pin before publication; no candidate or artifact.",
+  "repair": {
+    "run": 49075853524,
+    "job": 150959589549,
+    "before": "5bf7e7182148ff6489a14a7a1adef57f2c3027db06dbddbfa3b4a1ea263a1939",
+    "after": "dc4eedf719d876577951ad3856251c4da30ec7948082632ebfbae5d25a85c344",
+    "scope": "Exact authenticated R69 cold current head and embedded R64 decision; documentary lineage, not new runtime execution."
+  }
+}
