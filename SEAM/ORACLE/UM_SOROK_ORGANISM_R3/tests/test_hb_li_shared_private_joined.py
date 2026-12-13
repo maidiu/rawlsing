@@ -26,7 +26,7 @@ WORDS='I would like to talk for a while.'
 
 
 class HBLIJoinedPrivateRevision(unittest.TestCase):
-    def arm(self, db, take):
+    def arm(self, db, take, crowded=False):
         ctl={'phase':'origin','episodes':{}}
         native=rm.admit
         def policy(task,p):
@@ -43,13 +43,18 @@ class HBLIJoinedPrivateRevision(unittest.TestCase):
                 if ph in ('origin','later'):
                     opts=[q for q in p['practical_options'] if q.get('project_id')=='ordinary' and q.get('operation')=='SPEAK']
                     if opts:return {'task':task,'practical_option_id':opts[0]['option_id']}
+                if ph=='distractor':return {'task':task,'action':'REST'}
                 if ph=='compare':
                     rows=p.get('private_comparison_options',[])
                     a=[q for q in rows if q.get('relation_object',{}).get('relation_ref')==ctl['edge']
                        and q.get('received_event_memory')]
-                    b=[q for q in rows if q.get('remembered_content_hypothesis')==FIRST and q.get('affect_ref') is None
+                    companion=ctl['last_rest_memory'] if crowded else FIRST
+                    b=[q for q in rows if q.get('remembered_content_hypothesis')==companion and q.get('affect_ref') is None
                        and not any(k in q for k in ('relation_object','lived_affect_object','affective_motif_object'))]
                     self.assertEqual((len(a),len(b)),(1,1))
+                    if crowded:
+                        self.assertGreaterEqual(len({q['memory_event_ref'] for q in rows if str(q.get('remembered_content_hypothesis','')).startswith('Ordinary pause ')}),10)
+                        ctl['crowded_offer']=a[0]['rehearsal_id']
                     return {'task':task,'action':'WAIT','private_rehearsal_id':a[0]['rehearsal_id'],
                             'private_rehearsal_companion_id':b[0]['rehearsal_id'],'private_rehearsal_content':PRIVATE}
                 return {'task':task,'action':'WAIT'}
@@ -67,6 +72,12 @@ class HBLIJoinedPrivateRevision(unittest.TestCase):
                      'formation_basis':{'experience_ref':e['ref'],'cue_refs':signs,'prior_episode_refs':[],'source_form_refs':[]},
                      'activity_refs':['ordinary']},
                     {'kind':'MEMORY','content':FIRST,'cue_terms':['speak']}]
+            if ph=='distractor' and e.get('own_action')=='REST' and e.get('status')=='PERFORMED':
+                self.assertTrue(any(q.get('source_actor')=='a' and q.get('kind')=='performed_rest'
+                                    for q in e.get('perceived_cues',[])))
+                text='Ordinary pause '+str(ctl['distractor_index'])
+                ctl['last_rest_memory']=text
+                cs=[{'kind':'MEMORY','content':text,'cue_terms':['rest']}]
             if ph=='found':
                 offers=p.get('historically_possible_received_event_memories',[])
                 signs=[q for q in e['perceived_cues'] if q.get('source_actor')=='b' and q.get('id') in
@@ -140,10 +151,18 @@ class HBLIJoinedPrivateRevision(unittest.TestCase):
             self.assertEqual(len([m for m in a['memories'] if m.get('content')==SIGN and m.get('received_event_memory')]),1)
             ctl['phase']='idle'
             self.assertEqual(rt.step('a',requested_action='MOVE',object_ref='workshop')['status'],'PERFORMED')
-            rt.step('a',requested_action='REST');ctl['phase']='compare'
+            rt.step('a',requested_action='REST')
+            if crowded:
+                ctl['phase']='distractor'
+                for i in range(14):
+                    ctl['distractor_index']=i
+                    out=rt.step('a');self.assertEqual((out['attempt'],out['status']),('REST','PERFORMED'))
+                self.assertEqual(len([m for m in actor()['memories'] if m.get('content','').startswith('Ordinary pause ')]),14)
+            ctl['phase']='compare'
             with patch.object(rm,'admit',side_effect=reject_forgery):out=rt.step('a')
             self.assertEqual((out['attempt'],out['status']),('WAIT','PERFORMED'))
             self.assertIn('offer',ctl)
+            if crowded:self.assertIn('crowded_offer',ctl)
             a=actor();self.assertEqual(relations(a),['RECRUITS' if take else 'INHIBITS','INHIBITS'])
             if take:
                 rev,=[q for l in a['links'] if l['id']==ctl['edge'] for q in l['contextual_revaluations']]
@@ -167,3 +186,7 @@ class HBLIJoinedPrivateRevision(unittest.TestCase):
         with TemporaryDirectory() as d:
             for take in (False,True):
                 with self.subTest(take=take):self.arm(Path(d)/str(take),take)
+
+    def test_old_received_relation_survives_fourteen_actual_new_memories(self):
+        with TemporaryDirectory() as d:
+            self.arm(Path(d)/'crowded',True,crowded=True)
