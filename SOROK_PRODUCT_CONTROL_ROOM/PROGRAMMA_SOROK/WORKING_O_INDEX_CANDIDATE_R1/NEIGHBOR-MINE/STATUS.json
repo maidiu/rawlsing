@@ -25313,5 +25313,46 @@
     "r62": "Exact manifest, DB and receipt; 44 rollback/stale each, 14 tables; cold PASS",
     "r63": "Exact manifest, DB and receipt; 35 rollback/stale each, 14 tables; cold PASS",
     "scope": "Separate local replay, not hosted readback or independent owner acceptance."
+  },
+  "ruh_native_r2_actual_receiving": {
+    "schema": "RUH_NATIVE_R2_ACTUAL_RECEIVING_SUMMARY_V1",
+    "state": "LOCALLY_EXECUTED_SEED31_PASS__NOT_SELECTED",
+    "base": {
+      "manifest": "d03f2987416518cecd661b5b2d699dfd3c6aba174c48c2535c20696771468239",
+      "db": "251f5672b79102cc2861dab429d575a4d10b70e5b9eccd21f9969b92bb32146b",
+      "archive_sha256": "5503c92bae016d57915f2a2b05df39746657044eb64e00a110f8bffa8ab09d6b"
+    },
+    "output": {
+      "archive_bytes": 208183990,
+      "archive_sha256": "e231bec7bcfec552af92fd2166a5ed04384c7a60e0f24ee639b8232bef4a0058",
+      "manifest": "f056fa6e13bb6809bac8b4ef11e9c335f343dc3bc07349dc8ee10a3e430c79f0",
+      "db": "23a5ce473396ece12b1ded5fd8253e53a9a04a96066dc4aa965e0cbc9618fe24",
+      "receipt": "5123c7930f73ca0c8aeeba9e94c9e8e14a9b62fed61903274f0ac29d948f8b17",
+      "apply_sha256": "bb0a09210b0cdcb5c2f82403a4e06483626fa7b40b78721d7122b6060ba5662e",
+      "payloads": 1400
+    },
+    "source": {
+      "plan_blob": "54a16a845f163e26e298cd1c3a9fc7ce7ba5112a",
+      "script_blob": "d1c174862118724e141f523e0bb7e3fb1fa69b42"
+    },
+    "counts": {
+      "movements": 24,
+      "strategic_hypotheses": 31,
+      "memberships": 77,
+      "new_memberships": 28,
+      "group_successors": 3,
+      "hypothesis_pin_successors": 4,
+      "new_objects": 28,
+      "new_versions": 35,
+      "new_participants": 64,
+      "objects": 19965,
+      "versions": 26031,
+      "participants": 84533,
+      "source_tables": 14,
+      "grade_promotions": 0,
+      "hard_dependencies": 0
+    },
+    "checks": "35 rollback/repeat and 70 stale/wrong-base refusals; all 49 original memberships, 31 hypothesis semantic relations, all prior rows, CAS, metadata and 14 source tables conserved; cold 24 forward groups, 28 reverse group lookups, 31 edge pin checks, 3 frontier and 28 impact; wrong manifest refused, no read mutation; integrity/FK PASS; all 1400 payloads and ZIP CRC checked.",
+    "scope": "Actual native navigation candidate, not selected or protected. R1 original source remains immutable and R2 append is documentary only. No human trial/permission, causal admission, organism engineering, new strategic hypothesis or grade promotion. One local execution; exact hosted replay pending."
   }
 }
