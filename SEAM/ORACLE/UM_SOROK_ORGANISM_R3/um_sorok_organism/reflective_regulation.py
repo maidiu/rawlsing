@@ -437,6 +437,21 @@ def _historical_relation_object(history, memory, relation_ref):
             or memory.get('experience')!=receipt.get('experience_ref')
             or not reconstitutive_link_standing(history if isinstance(history,dict) else {**vars(history),'id':_relation_actor(history)},link)):
         return None
+    # A personally received independent sign can be the founding source
+    # of the relation. Do not require a fabricated own attempted episode.
+    # Admit this narrow entrance only when the exact sign in the memory is
+    # also a retained constitutive sign of this very relation.
+    received=memory.get('received_event_memory')
+    if received is not None:
+        aid=_relation_actor(history)
+        current=receipt.get('reconstitutive_current_witness',{})
+        if (not isinstance(received,dict) or not received_event_memory_standing(history,aid,memory)
+                or current.get('kind')!='RECEIVED_OTHER_SIGN'
+                or received.get('sign_ref') not in current.get('received_sign_refs',[])
+                or len([q for q in receipt.get('received_signs',[])
+                        if q.get('ref')==received.get('sign_ref')
+                        and q.get('source_actor')==received.get('source_actor')
+                        and q.get('kind')==received.get('sign_kind')])!=1):return None
     return {'relation_ref':relation_ref,'source_form_ref':link['source'],'target_form_ref':link['target'],
             'original_receipt_digest':digest(receipt),'original_contexts':copy(link.get('contexts',[])),
             'not_current_activation_or_objective_fact':True}
@@ -635,7 +650,7 @@ def _comparison_source_witness(history, aid, option, *, product_validator=None):
     if received is not None or 'received_event_memory' in option:
         if (not received or received!=option.get('received_event_memory') or not received_event_memory_standing(history,aid,m)
                 or type(option.get('as_of_clock')) is not int or received['clock']>option['as_of_clock']
-                or option.get('affect_ref') is not None or any(k in option for k in ('relation_object','affective_motif_object'))):return None
+                or option.get('affect_ref') is not None or 'affective_motif_object' in option):return None
         if 'lived_affect_object' in option:
             from .historical_private_self import addressed_affect_memory_object
             obj=option['lived_affect_object']
@@ -704,6 +719,106 @@ def _comparison_source_witness(history, aid, option, *, product_validator=None):
     return {'option':{**basis,'rehearsal_id':option['rehearsal_id']},'memory_digest':digest(immutable),'path_digest':digest(path),'episode_digest':None if received is not None else digest(ep),'affect_digest':digest(aff)}
 
 
+def _particular_received_comparison_options(actor,clock,location,available_operations,rows,*,body=None):
+    """Bounded extra opportunities, not a measure of personal importance.
+
+    Old still-accessible receipts from independently acting others can enter
+    reflection even after many more recent events. Preserve the original
+    roster; spend at most eight extra slots, first covering unrepresented
+    sources and then a second distinct occasion. No current presence needed.
+    """
+    if (not _capacity(actor['body'] if body is None else body)
+            or 'WAIT' not in available_operations
+            or not any(m in available_operations for m in _PRIVATE_MEANS)):
+        return []
+    from .historical_memory_access import restored_access_qualified
+    aid=actor['id'];used={q['memory_event_ref'] for q in rows}
+    represented={}
+    for q in rows:
+        w=q.get('received_event_memory')
+        if w:
+            represented.setdefault(w['source_actor'],set()).add(q['memory_event_ref'])
+    groups={};seen=set(used)
+    for m in reversed(actor.get('memories',[])):
+        w=m.get('received_event_memory')
+        if (not isinstance(w,dict) or m.get('status')!='ACTOR_ACCESSIBLE'
+                or not isinstance(m.get('id'),str) or not isinstance(m.get('content'),str)
+                or not m['content'].strip() or type(w.get('clock')) is not int or w['clock']>clock
+                or not isinstance(w.get('source_actor'),str) or w['source_actor'] in ('',aid)
+                or not isinstance(w.get('event_ref'),str) or w['event_ref'] in seen
+                or any(k in m for k in ('private_motif_memory','private_product_memory','ordinary_affect_memory'))):
+            continue
+        other=w['source_actor'];count=len(represented.get(other,()))
+        if count+len(groups.get(other,[]))>=2:continue
+        if not restored_access_qualified(actor,m,clock) or not received_event_memory_standing(actor,aid,m):continue
+        groups.setdefault(other,[]).append(m['id']);seen.add(w['event_ref'])
+    budget=min(8,max(0,52-len(rows)))
+    if not budget:return []
+    refs=[]
+    for level in (0,1):
+        for other,group in groups.items():
+            i=level-len(represented.get(other,()))
+            if 0<=i<len(group):refs.append(group[i])
+            if len(refs)>=budget:break
+        if len(refs)>=budget:break
+    if not refs:return []
+    offered=offer_private_rehearsals(actor,clock,location,available_operations,body=body,
+                                    comparison=True,_ordinary_memory_refs=set(refs))
+    by_ref={q['memory_ref']:q for q in offered if q.get('received_event_memory')
+            and q.get('affect_ref') is None and _comparison_source_witness(actor,aid,q)}
+    return [by_ref[r] for r in refs if r in by_ref]
+
+
+def _older_relation_comparison_options(actor,clock,location,available_operations,variants,*,body=None):
+    """Reserve at most two of the existing eight relation-object slots.
+
+    An accessible founding memory must not disappear from this typed family
+    merely because twelve recent generic options arrived. Use the same
+    private option issuer and exact witness. Neither age nor link standing
+    alone authorizes recollection. Oldest retained eligible *unrepresented*
+    relations are a provisional diversity policy, not personal importance.
+    """
+    if (not _capacity(actor['body'] if body is None else body)
+            or 'WAIT' not in available_operations
+            or not any(m in available_operations for m in _PRIVATE_MEANS)):
+        return []
+    from .relational_metabolism import link_ref
+    from collections import deque
+    aid=actor['id']
+    represented={q['relation_object']['relation_ref'] for q in variants}
+    by_event={}
+    for link in actor.get('links',[]):
+        if not link.get('historically_reconstitutive_edge'):continue
+        ref=link_ref(link);orig=link.get('origin')
+        if ref in represented or not isinstance(orig,list) or len(orig)!=1 or not isinstance(orig[0],str):continue
+        by_event.setdefault(orig[0],[]).append(ref)
+    if not by_event:return []
+    memories={m['id']:m for m in actor.get('memories',[]) if isinstance(m.get('id'),str)
+              and m.get('status')=='ACTOR_ACCESSIBLE' and isinstance(m.get('origin'),list)
+              and len(m['origin'])==1 and isinstance(m['origin'][0],str)
+              and m['origin'][0] in by_event}
+    if not memories:return []
+    # The native iterator is newest-first and validates access and bodily
+    # eligibility. Retain the final two distinct qualified relation identities
+    # rather than building an unbounded second prompt roster.
+    oldest=deque(maxlen=2);seen=set(represented)
+    for q in _iter_private_rehearsals(actor,clock,location,available_operations,body=body,
+                                     comparison=True,_ordinary_memory_refs=set(memories)):
+        if q.get('affect_ref') is not None or q.get('private_motif_memory'):continue
+        m=memories.get(q['memory_ref'])
+        if not m:continue
+        for ref in by_event.get(q['memory_event_ref'],[]):
+            if ref in seen:continue
+            obj=_historical_relation_object(actor,m,ref)
+            if obj is None:continue
+            opt={**copy(q),'relation_object':obj}
+            basis={k:copy(v) for k,v in opt.items() if k not in ('rehearsal_id','remembered_content_hypothesis','affective_object','not_current_perception_or_accurate_memory_proof','carrier_operation','grade')}
+            opt['rehearsal_id']=stable_id('private_rehearsal_option',basis)
+            if not _comparison_source_witness(actor,aid,opt):continue
+            oldest.append(opt);seen.add(ref)
+    return list(reversed(oldest))
+
+
 def offer_private_comparisons(actor,clock,location,available_operations,*,body=None):
     """Flat bounded source roster; the semantic actor may select two distinct
     origins, not a Cartesian product or a pre-authored meaning association.
@@ -729,6 +844,11 @@ def offer_private_comparisons(actor,clock,location,available_operations,*,body=N
             if _comparison_source_witness(actor,actor['id'],opt):variants.append(opt)
             if len(variants)>=8:break
         if len(variants)>=8:break
+    older=_older_relation_comparison_options(actor,clock,location,available_operations,variants,body=body)
+    if older:
+        # Keep all ordinary options and the existing relation-family ceiling.
+        # Only actual qualified unrepresented alternatives consume reserve.
+        variants=variants[:8-len(older)]+older
     rows+=variants
     from .expectation_afterlife import lived_affect_standing,_lived_affect_object
     typed=[]
@@ -849,6 +969,7 @@ def offer_private_comparisons(actor,clock,location,available_operations,*,body=N
     def motif_consistent(q):
         return not q.get('private_motif_memory') or q.get('affective_motif_object',{}).get('motif_ref')==q['private_motif_memory']['motif_ref']
     rows=[q for q in rows if motif_consistent(q)]
+    rows+=_particular_received_comparison_options(actor,clock,location,available_operations,rows,body=body)
     from .comparison_reserve import complete_distinct_roster
     # M1's independent founding-memory/self-object recovery above stays
     # untouched. Seek a reserve ONLY if every native family still fails to

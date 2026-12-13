@@ -490,6 +490,9 @@ def start_expectation(actor,practical_selection,experience,event_ref):
          'source_grade':GRADE}
     if practical_selection.get('singing_course_context') is not None:
         rec['singing_course_context']=copy(practical_selection['singing_course_context'])
+    from .particular_expectation import KEY,selected_context
+    ctx=selected_context(actor,practical_selection,experience,event_ref)
+    if ctx is not None:rec[KEY]=ctx
     actor.setdefault('expectations',[]).append(rec)
     return rec
 
@@ -529,6 +532,12 @@ def appraise_expected_difference(actor,experience,event_ref,proposal):
              'observer_causal_attribution':'NOT_ESTABLISHED',
              'objective_success':'NOT_INFERRED','grade':GRADE,
              'actor_interpretation_not_world_truth':True}
+    from .particular_expectation import KEY,current_basis
+    if KEY in prior:
+        basis=current_basis(actor,prior,experience,event_ref,sign)
+        if basis is None or any(a.get('perceived_cue_ref')==sign for a in prior['appraisal_history']):
+            raise ValueError('PARTICULAR_ADDRESS_APPRAISAL_UNQUALIFIED_RECEIPT')
+        receipt['particular_address_appraisal_basis']=basis
     prior['appraisal_history'].append(receipt)
     prior['state']=appraisal
     return {'kind':'APPRAISE_EXPECTED_DIFFERENCE','expectation':ident,

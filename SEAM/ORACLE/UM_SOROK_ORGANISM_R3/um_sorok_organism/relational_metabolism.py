@@ -1558,6 +1558,8 @@ def _affective_motif_basis(owner,event,experience,source_refs,action,sign):
     if not set(source_refs)<=set(p.get('pre_event_affective_recruitment_analytic_only',[])):return None
     forms=a['forms'];s,t=[forms.get(x,{}) for x in source_refs]
     if not s.get('lived_affect') or action not in t.get('enables',[]):return None
+    from .particular_practice_affect import motif_target_allowed
+    if not motif_target_allowed(s,source_refs[1]):return None
     if s['lived_affect']['basis']['clock']>=e['clock'] or any(event in f.get('origin',[]) for f in (s,t)):return None
     sources=[_motif_source(a,f) for f in (s,t)]
     if not all(sources):return None
@@ -1587,6 +1589,8 @@ def _nondeclarative_motif_basis(owner,rec,action):
         s=next(q for q in rows if q['source_kind']=='TYPED_AFFECT');t=next(q for q in rows if q['source_kind']=='ACQUIRED_FORM');refs=[s['form_ref'],t['form_ref']]
     forms=a['forms']
     if action not in forms[refs[1]].get('enables',[]):return None
+    from .particular_practice_affect import motif_target_allowed
+    if not motif_target_allowed(forms[refs[0]],refs[1]):return None
     witnesses=[_motif_source(a,forms[f]) for f in refs]
     if not all(witnesses):return None
     return {'actor':a['id'],'event_ref':rec['event_ref'],'experience_ref':rec['experience_ref'],'clock':rec['clock'],'location':rec['location'],
@@ -1725,8 +1729,87 @@ def affective_motif_at_exercise(owner,motif,clock):
     return projected
 
 
+def _own_project_practice_receipt(owner,p,e,project,operation,target_form):
+    """Exact own unaddressed practical election and independently settled exercise.
+
+    Shared receiving contract, not a new definition of activity or a means grant.
+    Refuse material/party-bound variants rather than generalize their scope.
+    """
+    from .historical_symbolic_means import performed_episode
+    aid=owner['id'];pid=project['id'];ev=e.get('event_ref');ex=e.get('experience_ref')
+    clock=e.get('clock');site=e.get('location');option=e.get('selected_practical_option_ref')
+    if (type(clock) is not int or type(site) is not str or not site
+            or type(operation) is not str or operation=='WAIT'
+            or e.get('actor')!=aid
+            or e.get('actor_felt_attempt')!=operation or e.get('selected_project_refs')!=[pid]
+            or e.get('selected_addressed_party_ref') is not None or e.get('selected_possible_end_trial_ref')
+            or e.get('selection_source')!='ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE'
+            or p.get('event')!=ev or p.get('experience_ref')!=ex
+            or p.get('purpose_status')!='ACTOR_POLICY_SELECTED_PROJECT_COURSE'
+            or p.get('selected_project_refs')!=[pid] or p.get('own_action')!=operation
+            or p.get('practical_option_ref')!=option or p.get('provisional_end_trial_ref_analytic_only')
+            or option!=stable_id('practical_option',{'actor':aid,'clock':clock-1,'action':operation,
+                'project_ref':pid,'expected_difference':p.get('anticipated_difference_analytic_only'),
+                'addressed_party_ref':None})
+            or target_form not in p.get('pre_event_affective_recruitment_analytic_only',[])
+            or not performed_episode(owner,e)):return None
+    hs=[h for h in project.get('operational_history',[]) if h.get('event')==ev]
+    if len(hs)!=1:return None
+    h=hs[0]
+    if (h.get('project')!=pid or h.get('operation')!=operation or h.get('performed_status')!='PERFORMED'
+            or h.get('selected_at_actor_attempt') is not True
+            or h.get('intent_attribution')!='ACTOR_POLICY_SELECTED_PROJECT_COURSE'):return None
+    signs=[s['cue_ref'] for s in e.get('personally_perceived_sign_sources',[])
+           if s.get('source_actor')==aid and s.get('kind')=='performed_'+operation.lower()
+           and s.get('cue_ref') in p.get('received_cue_refs',[]) and s.get('cue_ref') in e.get('received_sign_refs',[])]
+    if len(signs)!=1:return None
+    return {'event_ref':ev,'experience_ref':ex,'episode_ref':e['id'],'episode_digest':digest(e),
+            'operational_digest':digest(h),'clock':clock,'location':site,'own_sign_ref':signs[0],
+            'option_ref':option}
+
+
+def _mediated_practice_course(owner,p,e,motif,effect):
+    """A particular historically mediated course may acquire a new valuation.
+
+    The receiver was an independently exercised form/course before this motif.
+    Keep the originating affect as ancestry, not as a portable authorization.
+    """
+    from .expectation_afterlife import _lived_receipt
+    op=e.get('actor_felt_attempt');refs=e.get('selected_project_refs')
+    if (type(refs) is not list or len(refs)!=1 or effect.get('mediated_action')!=op
+            or effect.get('source')==effect.get('target')):return None
+    pid=refs[0];target=effect.get('target');source=effect.get('source')
+    rows=[p for p in owner.get('projects',[]) if p.get('id')==pid]
+    if len(rows)!=1:return None
+    project=rows[0];f=owner.get('forms',{}).get(target,{})
+    if op not in f.get('enables',[]) or not f.get('origin'):return None
+    parent=owner.get('forms',{}).get(source,{}).get('lived_affect',{}).get('basis',{})
+    # Do not relabel the very same scoped undertaking as an independent one.
+    for key in ('ensemble_affect_scope','mediated_practice_scope'):
+        if (parent.get(key) or {}).get('project_ref')==pid:return None
+    current=_own_project_practice_receipt(owner,p,e,project,op,target)
+    if not current:return None
+    origin=motif['affective_motif_origin']['basis']['clock']
+    prior=[]
+    for ep in owner.get('lived_genesis_episodes',[]):
+        if (type(ep.get('clock')) is not int or ep['clock']>=origin
+                or ep.get('location')!=current['location'] or ep.get('selected_project_refs')!=[pid]
+                or ep.get('actor_felt_attempt')!=op):continue
+        rec=_lived_receipt(owner,ep.get('event_ref'),ep.get('experience_ref'))
+        if not rec or rec[1]!=ep:continue
+        old=_own_project_practice_receipt(owner,rec[0],ep,project,op,target)
+        if old:prior.append(old)
+    if not prior:return None
+    latest=max(x['clock'] for x in prior)
+    old=[x for x in prior if x['clock']==latest]
+    if len(old)!=1:return None
+    return {'scope':{'project_ref':pid,'operation':op,'location':current['location'],
+                     'target_form_ref':target},'independent_earlier_practice':old[0],
+            'current_mediated_practice':current,'not_source_scope_transfer_or_exclusive_cause':True}
+
+
 def exercised_lived_affect_motif_sources(owner,event,experience,*,motif_ref=None):
-    """Bounded actual REST under a historically acquired affective mediation.
+    """Actual independent practice under a historically acquired affective mediation.
 
     Read the existing pre-event coactivation receipt, actual own selection
     and personal receipt; preserve the historical effect as of the exercise.
@@ -1737,22 +1820,24 @@ def exercised_lived_affect_motif_sources(owner,event,experience,*,motif_ref=None
     from .historical_symbolic_means import performed_episode
     a=_lived_owner(owner);receipt=_lived_receipt(a,event,experience)
     if not receipt:return []
-    p,e=receipt;aid=a['id'];clock=e['clock'];site=e['location'];op='REST'
-    if (e.get('actor_felt_attempt')!=op or e.get('selection_source')!='ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE'
-            or e.get('selected_project_refs')!=[] or e.get('selected_addressed_party_ref') is not None
-            or e.get('selected_possible_end_trial_ref') or p.get('selected_project_refs')!=[]
-            or p.get('purpose_status')!='ACTOR_POLICY_NO_ATTESTED_PROJECT_PURPOSE'
+    p,e=receipt;aid=a['id'];clock=e['clock'];site=e['location'];op=e.get('actor_felt_attempt')
+    projects=e.get('selected_project_refs')
+    project_course=type(projects) is list and len(projects)==1
+    if (type(op) is not str or op=='WAIT' or e.get('selection_source')!='ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE'
+            or e.get('selected_addressed_party_ref') is not None or e.get('selected_possible_end_trial_ref')
             or p.get('provisional_end_trial_ref_analytic_only')
             or p.get('practical_option_ref')!=e.get('selected_practical_option_ref')
-            or p.get('practical_option_ref')!=stable_id('practical_option',{'actor':aid,'clock':clock-1,'action':op,'project_ref':None})
             or not performed_episode(a,e)):return []
+    if not project_course and (op!='REST' or projects!=[] or p.get('selected_project_refs')!=[]
+            or p.get('purpose_status')!='ACTOR_POLICY_NO_ATTESTED_PROJECT_PURPOSE'
+            or p.get('practical_option_ref')!=stable_id('practical_option',{'actor':aid,'clock':clock-1,'action':op,'project_ref':None})):return []
     parts=[q for q in a.get('participation_history',[]) if q.get('actor')==aid
            and q.get('event_ref')==event and q.get('experience_ref')==experience and q.get('own_attempted_operation')==op]
     if len(parts)!=1:return []
     part=parts[0]
     if (part.get('experienced_clock')!=clock or part.get('id')!=stable_id('participation',
             {'actor':aid,'event':event,'experience':experience,'operation':op})):return []
-    signs=[q['cue_ref'] for q in e.get('personally_perceived_sign_sources',[]) if q.get('kind')=='performed_rest'
+    signs=[q['cue_ref'] for q in e.get('personally_perceived_sign_sources',[]) if q.get('kind')=='performed_'+op.lower()
            and q.get('source_actor')==aid and q.get('cue_ref') in p.get('received_cue_refs',[])
            and q.get('cue_ref') in e.get('received_sign_refs',[]) and q.get('cue_ref') in part.get('received_cue_refs',[])]
     if len(signs)!=1:return []
@@ -1772,12 +1857,15 @@ def exercised_lived_affect_motif_sources(owner,event,experience,*,motif_ref=None
                 or any(ref not in forms or digest(forms[ref].get('origin'))!=r['form_origin_digests'].get(ref) for ref in refs)):continue
         exact={**{k:v for k,v in effect.items() if k!='kind'},'motif_ref':mid}
         if r.get('operative_mediations',[]).count(exact)!=1:continue
+        practice=_mediated_practice_course(a,p,e,m,effect) if project_course else None
+        if project_course and (practice is None or practice['current_mediated_practice']['own_sign_ref']!=sign):continue
         prefix=proj.get('motif_history',[]);last=(prefix or [{}])[-1].get('affective_motif_revision',{})
         row={'actor':aid,'event_ref':event,'experience_ref':experience,'clock':clock,'location':site,
              'operation':op,'own_sign_ref':sign,'option_ref':p['practical_option_ref'],
              'motif_ref':mid,'motif_origin_digest':digest(o),'revision_ref_at_exercise':last.get('id'),
              'revision_prefix_digest':digest(prefix),'effect_at_exercise':copy(effect),
              'source_forms':copy(refs),'source_witnesses':copy(b['source_witnesses']),
+             **({'mediated_practice_course':practice} if practice is not None else {}),
              'coactivation_digest':digest(r),'participation_digest':digest(part),
              'episode_digest':digest(e),'not_exclusive_cause_or_new_means':True,'grade':GRADE}
         out.append({'id':stable_id('exercised_lived_affect_motif_source',row),**row})

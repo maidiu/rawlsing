@@ -73,6 +73,26 @@ def _known_company(process):
     return []
 
 
+def elective_lived_source(source):
+    """The union of incumbent release, company and ordinary-own domains.
+
+    No present eligibility, dose, motive or settlement inferred. The mixed
+    scheduler uses the same domain even when a particular offer is inhibited.
+    """
+    if source.get('evidence_class')!=LIVED_CLASS:return False
+    p=source['process'];kind=p['kind'];op=source['operation']
+    company=_known_company(p)
+    if company:
+        return (kind=='QUALIFIED_ROUTINE_PRACTICE'
+                and p.get('mode') in ('RECIPROCAL_COMPONENT_PRACTICE','PLURAL_COMPONENT_PRACTICE')
+                and op=='SING')
+    if kind=='QUALIFIED_ROUTINE_PRACTICE':
+        return p.get('mode')=='SOLO_COMPONENT_PRACTICE' and op in ('SING','PRACTICE')
+    return kind in (REST_RECOVERY_KIND,'QUALIFIED_WAGE_LABOR','QUALIFIED_SELF_MEAL',
+                    'QUALIFIED_FOOD_PURCHASE','QUALIFIED_MATERIAL_FEEDING',
+                    'QUALIFIED_REPRODUCTIVE_CARE','QUALIFIED_CONTROLLERLESS_STOCK_PRODUCTION')
+
+
 def _course_options(world,actor,days,*,received=None,ordinary_own=False):
     now=world['clock'];aid=actor['id'];site=world['positions'].get(aid)
     out=[]
@@ -83,12 +103,8 @@ def _course_options(world,actor,days,*,received=None,ordinary_own=False):
         company=_known_company(p)
         if received is None and not ordinary_own and not company:continue
         if ordinary_own and company:continue
-        supported_kinds=(REST_RECOVERY_KIND,'QUALIFIED_WAGE_LABOR','QUALIFIED_ROUTINE_PRACTICE','QUALIFIED_SELF_MEAL','QUALIFIED_FOOD_PURCHASE','QUALIFIED_MATERIAL_FEEDING')
-        if ordinary_own:supported_kinds+=('QUALIFIED_REPRODUCTIVE_CARE','QUALIFIED_CONTROLLERLESS_STOCK_PRODUCTION')
-        if kind not in supported_kinds:continue
-        if company:
-            if kind!='QUALIFIED_ROUTINE_PRACTICE' or p.get('mode') not in ('RECIPROCAL_COMPONENT_PRACTICE','PLURAL_COMPONENT_PRACTICE') or op!='SING':continue
-        elif kind=='QUALIFIED_ROUTINE_PRACTICE' and (p.get('mode')!='SOLO_COMPONENT_PRACTICE' or op not in ('SING','PRACTICE')):continue
+        if not elective_lived_source(source):continue
+        if not ordinary_own and kind in ('QUALIFIED_REPRODUCTIVE_CARE','QUALIFIED_CONTROLLERLESS_STOCK_PRODUCTION'):continue
         if live_routine_situational_reason(world,{aid:actor},p) or not eligible(actor['body'],op)[0]:continue
         effective=realized_lived_process(world,p)
         q={'actor':aid,'location':site,'source_ref':ref,'operation':op,

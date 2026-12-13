@@ -16,6 +16,142 @@ from .semantics import HeuristicSemanticProvider
 TASK='prospective_course_election'
 
 
+def _particular_company_history(world,actor,q):
+    """Actor-local historical source for one exact acquired plural course.
+
+    Reuse actual ensemble qualification and personally performed episodes.
+    A roster is neither current presence nor assent. An accessible memory of
+    an occasion is not a verified explanation of the group or its members.
+    """
+    from .routine_sources import LIVED_CLASS,_qualify_plural_course_anchors
+    from .historical_symbolic_means import performed_episode
+    from .historical_memory_access import restored_access_qualified
+    aid=actor['id'];now=world['clock'];company=q.get('known_company_refs',[])
+    if (type(company) is not list or not 2<=len(company)<=4
+            or any(type(x) is not str or not x or x==aid for x in company)
+            or company!=sorted(set(company)) or q.get('actor')!=aid
+            or q.get('start_clock')!=now or q.get('operation')!='SING'
+            or q.get('kind')!='QUALIFIED_ROUTINE_PRACTICE'):return None
+    group=sorted([aid,*company]);ref=q.get('source_ref');pid=q.get('project_ref')
+    src=world.get('routine_source_registry',{}).get(ref,{})
+    process=src.get('process',{})
+    if (src.get('id')!=ref or src.get('actor')!=aid or src.get('operation')!='SING'
+            or src.get('location')!=q.get('location') or src.get('evidence_class')!=LIVED_CLASS
+            or process.get('source_ref')!=ref or process.get('actor')!=aid
+            or process.get('routine_project_ref')!=pid or process.get('operation')!='SING'
+            or process.get('location')!=q.get('location')
+            or process.get('mode')!='PLURAL_COMPONENT_PRACTICE'
+            or process.get('coactivity_group')!=group):return None
+    rows=[r for p in actor.get('projects',[]) if p.get('id')==pid
+          for r in p.get('recurrent_routines',[]) if r.get('id')==ref]
+    if len(rows)!=1:return None
+    r=rows[0];basis=r.get('basis',{});exercises=basis.get('exercises',[])
+    if (r.get('actor')!=aid or r.get('project_ref')!=pid or r.get('operation')!='SING'
+            or r.get('location')!=q.get('location') or r.get('coactivity_group')!=group
+            or basis.get('coactivity_group')!=group
+            or [x.get('event_ref') for x in exercises]!=src.get('basis_event_refs')
+            or r.get('admitted_clock')!=src.get('from_clock')
+            or r.get('through_clock')!=src.get('through_clock')
+            or type(q.get('days')) is not int or not 1<=q['days']
+            or not src['from_clock']<=now<now+q['days']<=src['through_clock']):return None
+    try:_qualify_plural_course_anchors(world,r)
+    except (KeyError,ValueError,TypeError,AttributeError):return None
+    occasions=[]
+    for x in exercises:
+        ev=x['event_ref'];ex=x['experience_ref'];clock=x['clock']
+        paths=[p for p in actor.get('evidence_paths',[]) if p.get('event')==ev
+               and p.get('experience_ref')==ex]
+        episodes=[e for e in actor.get('lived_genesis_episodes',[]) if e.get('event_ref')==ev
+                  and e.get('experience_ref')==ex]
+        if len(paths)!=1 or len(episodes)!=1:return None
+        path,ep=paths[0],episodes[0]
+        if (path.get('routine_exercise_analytic_only')!=x
+                or ep.get('actor')!=aid or ep.get('clock')!=clock or clock>now
+                or ep.get('location')!=r['location'] or ep.get('actor_felt_attempt')!='SING'
+                or ep.get('selected_project_refs')!=[pid]
+                or ep.get('selection_source')!='ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE'
+                or not performed_episode(actor,ep)):return None
+        received=set(path.get('received_cue_refs',[]))&set(ep.get('received_sign_refs',[]))
+        signs=[s for s in path.get('lived_affect_signs_analytic_only',[])
+               if s.get('ref') in received and s.get('source_actor') in company
+               and s.get('kind') in ('performed_sing','performed_ensemble_sing',
+                                     'performed_ensemble_join','performed_ensemble_make_space')]
+        if {s['source_actor'] for s in signs}!=set(company):return None
+        tags={str(t).casefold() for s in signs for t in s.get('tags',[])}
+        # Only the exact personally lived occasion and accessible retained
+        # meaning. Generic solo/dyadic affect is not recast as group affect.
+        memories=[]
+        for m in reversed(actor.get('memories',[])):
+            if (m.get('origin')!=[ev] or m.get('experience')!=ex
+                    or m.get('status')!='ACTOR_ACCESSIBLE' or type(m.get('id')) is not str
+                    or type(m.get('content')) is not str or not m['content'].strip()
+                    or any(k in m for k in ('received_event_memory','private_product_memory',
+                                            'private_motif_memory','ordinary_affect_memory'))
+                    or not tags.intersection(str(t).casefold() for t in m.get('cue_terms',[]))
+                    or not restored_access_qualified(actor,m,now)):continue
+            memories.append({'memory_ref':m['id'],'remembered_content_hypothesis':m['content']})
+            break
+        occasions.append({'own_episode_ref':ep['id'],'clock':clock,
+                          'received_member_refs':copy(company),
+                          **({'accessible_occasion_memories':memories} if memories else {})})
+    return {'own_course_ref':ref,'known_company_refs':copy(company),
+            'own_particular_occasions':occasions,
+            'not_present_perception_shared_motive_or_future_assent':True}
+
+
+def _situated_course_context(world, actor, q, option):
+    """Carry actual composed purpose and scoped significance into election.
+
+    This is an actor-local read, not another source of course availability,
+    future assent, or a claim that the entire history is consciously known.
+    A plural course does not inherit a solo or dyadic alternative.
+    """
+    pid=q.get('project_ref')
+    if pid is None:return {}
+    projects=[p for p in option.get('project_courses',[]) if p['project_id']==pid]
+    if len(projects)!=1:return {}
+    result={'available_project_course':copy(projects[0])}
+    company=q.get('known_company_refs',[])
+    if len(company)>1:
+        history=_particular_company_history(world,actor,q)
+        if history is not None:
+            result['own_particular_company_history']=history
+            from .expectation_afterlife import prospective_ensemble_affects
+            from .collective_interruption import qualified_interruption_refs
+            affects=prospective_ensemble_affects({**actor,'qualified_collective_interruption_refs':
+                                                   qualified_interruption_refs(world,actor)},q)
+            if affects:result['particular_company_affective_organizations']=affects
+        return result
+    target=company[0] if company else None
+    if q['operation'] in ('CARE','FEED'):
+        src=world.get('routine_source_registry',{}).get(q['source_ref'],{})
+        p=src.get('process',{})
+        if (src.get('actor')!=actor['id'] or p.get('routine_project_ref')!=pid
+                or p.get('source_ref')!=q['source_ref'] or not p.get('recipient')):
+            return result
+        target=p['recipient']
+    selected=[]
+    for a in option.get('practical_alternatives',[]):
+        req=a.get('world_request',{})
+        if (a.get('actor')!=actor['id'] or a.get('as_of_clock')!=world['clock']
+                or a.get('project_id')!=pid or a.get('operation')!=q['operation']
+                or req.get('operation')!=q['operation']
+                or req.get('addressed_party_ref')!=target
+                or req.get('material_object_ref') is not None
+                or a.get('binding_status')!=('QUALIFIED_AS_PRESENT' if target else 'NO_ADDRESSED_PARTY')):
+            continue
+        if target and a.get('singing_course_context') is not None:continue
+        fields=('option_id','binding_status','anticipated_difference',
+                'beneficiary_as_apprehended','course_historical_currents',
+                'course_psychodynamic_status','course_affective_organizations',
+                'affective_course_status','prior_actor_appraisals','mediated_practice_affective_organizations')
+        selected.append({k:copy(a[k]) for k in fields if k in a})
+    if selected:
+        result['situated_course_alternatives']=selected
+        result['present_significance_not_future_permission_or_selected_intent']=True
+    return result
+
+
 def prospective_course_packet(world,actor,days):
     situated=compose(materialize(actor,world),actor_access(actor,world))
     surviving={o['action']:o for o in situated.candidate_actions}
@@ -33,6 +169,7 @@ def prospective_course_packet(world,actor,days):
             offered.append({'scope':scope,'option':copy(q),
                             'psychodynamic_status':o.get('psychodynamic_status','NO_RECORDED_OPPOSED_CURRENT'),
                             'opposed_currents':copy(o.get('opposed_currents',{})),
+                            **_situated_course_context(world,actor,q,o),
                             **({'own_received_course_history':history} if history else {})})
     return {'actor':{'id':actor['id'],'role':actor['role'],'body':copy(actor['body'])},
             'clock':world['clock'],'days':days,'options':offered,

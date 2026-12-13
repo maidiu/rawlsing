@@ -1157,9 +1157,38 @@ def qualified_recurrent_interval(world,schedule,clock,limit):
     return end,active
 
 
+def _elected_history_baseline(world,active,actor_ids):
+    """Keep independent authored obligations, not automatic elective conduct."""
+    from .release_course_election import elective_lived_source
+    registry=world.get('routine_source_registry',{})
+    baseline=[];reserved=[]
+    for p in active:
+        source=registry.get(p['source_ref'],{})
+        if (p['actor'] in actor_ids and source.get('actor')==p['actor']
+                and elective_lived_source(source)):
+            reserved.append(p['source_ref'])
+        else:baseline.append(copy(p))
+    return baseline,reserved
+
+
+def _elected_history_limit(world,actors,actor_ids,clock,end):
+    """A bounded resolution, not a new authored calendar or dose.
+
+    Newly possible first adult trials have no active registry row yet. A
+    one-day material option read identifies renewal boundaries before the
+    actual longer interval is offered. No semantic election in this read.
+    """
+    from .routine_sources import ADULT_TRIAL_MAX_DAYS,adult_trial_course_options
+    end=min(end,clock+ADULT_TRIAL_MAX_DAYS)
+    trials=[q for aid in actor_ids for q in adult_trial_course_options(world,actors[aid],1)]
+    renewal=reproduction_settlement_limits(world,trials,clock)
+    if renewal:end=min(end,*(r['next_boundary'] for r in renewal))
+    return end
+
+
 def continue_mixed_history(runtime,target_clock,*,cadence_origin=0,
                            ordinary_span=30,detail_beats=3,max_segments=240,
-                           period_processes=None):
+                           period_processes=None,electing_actor_ids=None):
     """One continuing life before and between actual visitor encounters.
 
     Alternate aggregate reproduction and genuinely selected detailed activity.
@@ -1183,6 +1212,13 @@ def continue_mixed_history(runtime,target_clock,*,cadence_origin=0,
         raise ValueError('MIXED_HISTORY_PRESENT_VISITOR_REQUIRES_PRESENT_OWNER')
     schedule=qualify_mixed_history_schedule(world,period_processes if period_processes is not None else [])
     visitor_history=copy(world.get('neighbor_user_events',[]))
+    if electing_actor_ids is not None:
+        roster=runtime.ledger.actors()
+        if (type(electing_actor_ids) is not list or len(electing_actor_ids)>16
+                or any(type(a) is not str or a not in roster for a in electing_actor_ids)
+                or len(set(electing_actor_ids))!=len(electing_actor_ids)):
+            raise ValueError('PROSPECTIVE_INVALID_ACTORS')
+        electing_actor_ids=sorted(electing_actor_ids)
     entries=[];reason=None;cycle=ordinary_span+detail_beats
     def read():
         w=runtime.ledger.world(runtime.world_id)[1]
@@ -1246,6 +1282,8 @@ def continue_mixed_history(runtime,target_clock,*,cadence_origin=0,
             if after!=clock+1:raise ValueError('MIXED_HISTORY_DETAIL_CLOCK_CONTRADICTION')
         else:
             end=min(target_clock,detail_start,clock+MAX_HORIZON)
+            if electing_actor_ids:
+                end=_elected_history_limit(world,actors,electing_actor_ids,clock,end)
             end,active=qualified_recurrent_interval(world,schedule,clock,end)
             boundary=next_discontinuity(world,actors,end-clock)
             # Stop exactly at the interruption, not one actor beat beyond it.
@@ -1253,12 +1291,22 @@ def continue_mixed_history(runtime,target_clock,*,cadence_origin=0,
             # care, assumed consent or fabricated microscenes.
             if boundary:end=boundary['at']
             if end<=clock:raise ValueError('MIXED_HISTORY_ZERO_PROGRESS_BOUNDARY')
-            result=runtime.background(end-clock,processes=active)
+            if electing_actor_ids is None:
+                result=runtime.background(end-clock,processes=active)
+                election_receipt={}
+            else:
+                baseline,reserved=_elected_history_baseline(world,active,electing_actor_ids)
+                result=runtime.background(end-clock,processes=baseline,electing_actor_ids=electing_actor_ids)
+                election_receipt={'elective_registry_source_refs':reserved,
+                    'baseline_source_refs':[p['source_ref'] for p in baseline],
+                    'prospective_policy_election_refs':[q['id'] for q in result['prospective_course_policy_elections']],
+                    'prospective_material_settlement_refs':[q['id'] for q in result['prospective_course_material_settlements']],
+                    'not_unwritten_daily_acts':True}
             after=read()['clock']
             entries.append({'kind':'QUALIFIED_ORDINARY_INTERVAL','receipt':result['receipt'],
                 'from_clock':clock,'through_clock':after,
                 'source_refs':[p['source_ref'] for p in active],
-                'discontinuity':boundary['kind'] if boundary else None})
+                'discontinuity':boundary['kind'] if boundary else None,**election_receipt})
             if after!=end:raise ValueError('MIXED_HISTORY_AGGREGATE_CLOCK_CONTRADICTION')
         if after<=clock or after>target_clock:
             raise ValueError('MIXED_HISTORY_OWNER_ADVANCED_OUTSIDE_BOUNDARY')

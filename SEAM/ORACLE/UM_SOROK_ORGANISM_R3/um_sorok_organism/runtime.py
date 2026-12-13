@@ -907,6 +907,26 @@ class ConstitutiveRuntime:
                 flat_alternatives.extend(copy(option['practical_alternatives']))
                 addressed_options.extend(offer_addressed_lexical_alternatives(e,option,set(situated.get(
                     'attention_frame',{}).get('focally_eligible_cue_refs',[]))))
+            # Only now are all exact recipient refinements present. The
+            # particular history must not be copied from an unaddressed base
+            # or generalized to another Other sharing the same project.
+            from .particular_expectation import annotate_options,annotate_affects
+            particular_alternatives=[*addressed_options,*flat_alternatives,
+                *[a for o in options for a in o.get('practical_alternatives',[])]]
+            annotate_options(actor,particular_alternatives)
+            annotate_affects(actor,particular_alternatives,e.location)
+            from .particular_interactivity import annotate as annotate_particular_interactivity
+            native_alternatives=[a for o in options for a in o.get('practical_alternatives',[])]
+            annotate_particular_interactivity(actor,[*addressed_options,*native_alternatives],e.location)
+            # Match the exact packet copies to the native selected alternatives.
+            from .particular_interactivity import KIND as PARTICULAR_INTERACTIVITY
+            by_option={}
+            for a in native_alternatives:by_option.setdefault(a['option_id'],[]).append(a)
+            for a in flat_alternatives:
+                rows=by_option.get(a['option_id'],[])
+                if len(rows)!=1:continue
+                currents=[q for q in rows[0].get('interactivity_currents',[]) if q.get('course_relation_kind')==PARTICULAR_INTERACTIVITY]
+                if currents:a.setdefault('interactivity_currents',[]).extend(copy(currents))
             undertaking_options=(offer_undertaking_attention(actor,world,e,
                 situated.get('attention_frame',{}).get('focally_eligible_cue_refs',[]))
                 if requesting_actor is None and any(o['action']=='ORIENT' for o in options) else [])
@@ -1595,7 +1615,7 @@ class ConstitutiveRuntime:
                         or private_choice is not None or undertaking_choice is not None):
                     raise ValueError('INTERACTIVITY_CONFLICTING_SELECTION')
                 practical['interactivity_deferral']=qualify_interactivity_deferral(
-                    flat_alternatives,selected_alternative,proposed['defer_course_option_id'],e.location)
+                    [*flat_alternatives,*addressed_options],selected_alternative,proposed['defer_course_option_id'],e.location)
             if (selected_alternative and proposed.get('practical_option_id')==
                     selected_alternative['option_id'] and trial_choice is None
                     and selected_alternative.get('cross_object_attention_analytic_only')):
@@ -1616,6 +1636,12 @@ class ConstitutiveRuntime:
                     selected_alternative['course_historical_currents'])
             if selected_alternative and selected_alternative.get('singing_course_context') is not None:
                 practical['singing_course_context']=copy(selected_alternative['singing_course_context'])
+            if selected_alternative and selected_alternative.get('particular_address_appraisals'):
+                practical['selected_particular_address_appraisals_analytic_only']=copy(
+                    selected_alternative['particular_address_appraisals'])
+            if selected_alternative and selected_alternative.get('particular_address_affective_organizations'):
+                practical['selected_particular_address_affects_analytic_only']=copy(
+                    selected_alternative['particular_address_affective_organizations'])
             # Retain the exact private affective alternatives offered, not a
             # causal assertion about which affect actually decided the attempt.
             affect_courses=[{'project_id':a['project_id'],'option_id':a['option_id'],
@@ -2188,6 +2214,11 @@ class ConstitutiveRuntime:
                 experience['focal_encounter_receipt']=focal_receipt
             directed_receipt=personally_received_directed_act(experience)
             subjective[aid]=copy(experience)
+            from .particular_expectation import selected_context,received_signs,retained_indirect_signs
+            particular_address_context=selected_context(actors[aid],
+                experience.get('own_practical_selection'),experience,objective_ref)
+            particular_address_signs=received_signs(experience)
+            particular_indirect_signs=retained_indirect_signs(actors[aid],experience)
             if personally_done and actor_attempt is not None:
                 # Anticipation is formed at the time of this actor's attempt,
                 # distinct from how the world actually settled it. It can
@@ -2301,6 +2332,14 @@ class ConstitutiveRuntime:
                 **({'selected_public_destination_analytic_only':copy(
                     experience['own_practical_selection']['selected_public_destination_analytic_only'])}
                    if (experience.get('own_practical_selection') or {}).get('selected_public_destination_analytic_only') else {}),
+                **({'particular_address_selection_analytic_only':particular_address_context}
+                   if particular_address_context is not None else {}),
+                **({'particular_address_receipts_analytic_only':particular_address_signs}
+                   if particular_address_signs else {}),
+                **({'particular_indirect_receipts_analytic_only':particular_indirect_signs}
+                   if particular_indirect_signs else {}),
+                **({'particular_address_receipt_location_analytic_only':experience['location']}
+                   if particular_address_signs or particular_indirect_signs else {}),
                 'event':objective_ref,'experience_ref':experience['ref'],
                 **({'selected_shortfall_response_analytic_only':copy(experience['own_practical_selection']['selected_shortfall_response_analytic_only'])}
                     if (experience.get('own_practical_selection') or {}).get('selected_shortfall_response_analytic_only') else {}),
@@ -2318,6 +2357,12 @@ class ConstitutiveRuntime:
                 'anticipated_difference_analytic_only':(
                     copy(actor_attempt.practical_selection.get('anticipated_difference'))
                     if personally_done and actor_attempt is not None else None),
+                **({'selected_particular_address_appraisals_analytic_only':copy(
+                    experience['own_practical_selection']['selected_particular_address_appraisals_analytic_only'])}
+                   if (experience.get('own_practical_selection') or {}).get('selected_particular_address_appraisals_analytic_only') else {}),
+                **({'selected_particular_address_affects_analytic_only':copy(
+                    experience['own_practical_selection']['selected_particular_address_affects_analytic_only'])}
+                   if (experience.get('own_practical_selection') or {}).get('selected_particular_address_affects_analytic_only') else {}),
                 'selected_project_refs':copy(own_selection.get(
                     'project_ids',([own_selection['project_id']]
                         if own_selection.get('project_id') else []))),
@@ -2326,6 +2371,8 @@ class ConstitutiveRuntime:
                     if actors[aid]['forms'].get(fid,{}).get('adult_historical_basis')]}
                    if personally_done and own_selection['status']=='ACTOR_POLICY_SELECTED_PROJECT_COURSE'
                    and any(f.get('adult_historical_basis') for f in actors[aid]['forms'].values()) else {}),
+                **({'particular_interactivity_exercise_analytic_only':copy(experience['own_practical_selection']['interactivity_relation_analytic_only'])}
+                   if ((experience.get('own_practical_selection') or {}).get('interactivity_relation_analytic_only') or {}).get('course_relation_kind')=='PARTICULAR_PERSON_USE_TIME' else {}),
                 **({'material_cultural_relation_exercise':copy(experience['own_practical_selection']['interactivity_relation_analytic_only'])}
                    if ((experience.get('own_practical_selection') or {}).get('interactivity_relation_analytic_only') or {}).get('course_relation_kind')=='MATERIAL_CULTURAL_USE_TIME' else {}),
                 **({'interactivity_deferral':copy(experience['own_practical_selection']['interactivity_deferral'])}
@@ -2420,6 +2467,8 @@ class ConstitutiveRuntime:
             record_actor_participation(
                 actors[aid],experience,resolved,objective_ref,
                 body_before=bodily_before[aid],body_after=actors[aid]['body'])
+            from .collective_interruption import conserve_interruption_sources
+            conserve_interruption_sources(world,actors[aid],experience,objective_ref)
             possible_joint_practice_genesis=possible_joint_practice(
                 actors[aid],experience,objective_ref)
             if personally_done and actor_attempt is not None:
@@ -2552,8 +2601,9 @@ class ConstitutiveRuntime:
             affective_selection={'recruited':[actors[aid]['forms'][fid] for fid in sorted(set(pre_event_psychodynamics[aid]['recruited_form_refs'])) if fid in actors[aid]['forms']]}
             from .household_reproduction import current_selected_cargo_affect_sources,qualified_household_cargo_course_refs
             cargo_affect_sources=current_selected_cargo_affect_sources(world,actors[aid],experience,objective_ref)
-            affect_view={**care_view,'qualified_household_cargo_course_refs':
-                         qualified_household_cargo_course_refs(world,actors[aid])}
+            from .collective_interruption import qualified_interruption_refs
+            affect_view={**care_view,'qualified_collective_interruption_refs':qualified_interruption_refs(world,actors[aid]),
+                         'qualified_household_cargo_course_refs':qualified_household_cargo_course_refs(world,actors[aid])}
             lived_affects=possible_lived_affects(affect_view,experience,objective_ref,affective_selection,private_rehearsal,
                                                 household_courses=cargo_affect_sources)
             from .reflective_regulation import possible_received_event_memories
@@ -2939,11 +2989,15 @@ class ConstitutiveRuntime:
 
     def continue_mixed_history(self,target_clock,*,cadence_origin=0,
                                ordinary_span=30,detail_beats=3,max_segments=240,
-                               period_processes=None):
-        """Owner-native life continuation across both historical entrances."""
+                               period_processes=None,electing_actor_ids=None):
+        """Owner-native life continuation across both historical entrances.
+
+        Optional explicit roster elects ordinary courses at aggregate cuts,
+        rather than automatically repeating its elective acquired routines.
+        """
         return continue_mixed_history(self,target_clock,cadence_origin=cadence_origin,
             ordinary_span=ordinary_span,detail_beats=detail_beats,max_segments=max_segments,
-            period_processes=period_processes)
+            period_processes=period_processes,electing_actor_ids=electing_actor_ids)
 
     def construct_pre_encounter_history(self,subject_id, target_age_days, *,
                                         horizon_days=365, autonomous_beats=2,

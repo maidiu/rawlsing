@@ -59,6 +59,12 @@ def _realized_course(a, routine, receipt):
             or type(hours) not in (int, float) or not isfinite(hours) or hours <= 0
             or type(refs) is not list or not refs):
         return False
+    if routine.get('controllerless_work_anchor'):
+        # This reader nominates a positive realized course, not every lived
+        # effort or frustration. Keep zero-output history in its owner.
+        produced=receipt.get('own_stock_production_model')
+        return (routine['operation']=='WORK' and type(produced) in (int,float)
+                and isfinite(produced) and produced>0)
     if ROUTINE_OPS.get(routine['operation'], 'QUALIFIED_ROUTINE_PRACTICE') != 'QUALIFIED_ROUTINE_PRACTICE':
         return True
     supported = receipt.get('own_supported_practice_hours')
@@ -89,6 +95,7 @@ def _course_for_exercise(a, exercise, clock):
     return _one([r for p,r in _routines(a) if p['id']==exercise.get('project_ref')
                 and r.get('operation')==exercise.get('operation')
                 and r.get('location')==exercise.get('location')
+                and bool(r.get('controllerless_work_anchor'))==bool(exercise.get('controllerless_work_anchor'))
                 and all(r.get(k)==exercise.get(k) for k in
                         ('coactivity_group','coactivity_partner','recipient','food_origin','market_seller'))
                 and r.get('admitted_clock',clock)<clock and r.get('through_clock',0)>clock])
@@ -344,6 +351,20 @@ def _course_receipt_key(routine_ref,receipt_digest):
     return stable_id('qualified_statement_method_course',{'routine_ref':routine_ref,'receipt_digest':receipt_digest})
 
 
+def _stock_course_ancestry(world,actor,r,src):
+    """Rejoin actual original own exercises without consulting current permission.
+
+    A materially settled period alone does not establish actor-local genesis.
+    Reuse the routine owner's original exact anchor qualification; do not
+    demand renewed work, a current contract or another lived episode.
+    """
+    from .routine_sources import _controllerless_work_anchors
+    try:
+        return (r.get('controllerless_work_anchor') is True
+                and _controllerless_work_anchors(world,actor,r)==src['controllerless_work_anchors'])
+    except (KeyError,ValueError,TypeError,AttributeError,ArithmeticError):return False
+
+
 def _actual_course_receipt(world,actor,r,q):
     """Rejoin a retained modeled course to the incumbent independent owners.
 
@@ -352,6 +373,7 @@ def _actual_course_receipt(world,actor,r,q):
     Typed effect readers remain authoritative. No new physiological law.
     """
     from .routine_sources import ROUTINE_OPS,LIVED_CLASS,effective_routine_dose
+    from .material_provisioning import STOCK_KIND,actual_controllerless_stock_period
     from .ordinary_life import _period_effect_rows,qualified_actor_period_practice_refs
     try:
         p=_one([x for x in world.get('historical_periods',[]) if x['id']==q['period_ref']])
@@ -371,6 +393,13 @@ def _actual_course_receipt(world,actor,r,q):
         if q.get('routine_revision_ref')!=ref:return False
         dose=effective_routine_dose({**r,'revisions':revisions})
         kind=ROUTINE_OPS.get(r['operation'],'QUALIFIED_ROUTINE_PRACTICE')
+        if bool(r.get('controllerless_work_anchor'))!=(src.get('kind')==STOCK_KIND):return False
+        if src.get('kind')==STOCK_KIND:
+            if (r['operation']!='WORK' or not r.get('controllerless_work_anchor')
+                    or not src.get('controllerless_work_anchors')
+                    or src.get('process',{}).get('kind')!=STOCK_KIND
+                    or not _stock_course_ancestry(world,actor,r,src)):return False
+            kind=STOCK_KIND
         proc=_one([x for x in p['processes'] if type(x) is dict and x.get('source_ref')==r['id']])
         if (not proc or proc.get('actor')!=actor['id'] or proc.get('kind')!=kind or proc.get('location')!=r['location']
                 or proc.get('routine_revision_ref')!=ref or dose['state']!='ACTIVE'
@@ -379,6 +408,16 @@ def _actual_course_receipt(world,actor,r,q):
                 or round((end-start)*proc['hours_per_active_day']*proc['provisional_exposure_fraction'],5)!=q['own_modeled_hours']):return False
         effects=_period_effect_rows(world,p,a,actor['id']);refs=set(q['own_aggregate_effect_refs'])
         if not refs or not _realized_course(actor,r,q):return False
+        if kind==STOCK_KIND:
+            # The same operation label is not the same material relation.
+            # A positive production witness must be the exact settled own
+            # input/output result, not an allocated window or a wage claim.
+            row=actual_controllerless_stock_period(world,p['id'],r['id'])
+            return bool(row and row['worker']==actor['id'] and row['site']==r['location']
+                and row['modeled_labor_hours']==q['own_modeled_hours']
+                and row['stock_units_produced']>0
+                and row['stock_units_produced']==q.get('own_stock_production_model')
+                and refs=={row['id']} and row['id'] in {x['ref'] for x in effects if x['role']=='STOCK_WORK'})
         if kind=='QUALIFIED_REST_RECOVERY':
             row=_one([x for x in a.get('rest_recovery_periods',[]) if x.get('source_ref')==r['id'] and x.get('actor')==actor['id'] and x.get('location')==r['location']])
             return bool(row and row['id']==stable_id('period_rest_recovery',{'allocation':a['id'],'source':r['id']})

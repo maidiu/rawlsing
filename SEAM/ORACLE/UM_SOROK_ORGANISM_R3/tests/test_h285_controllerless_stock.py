@@ -166,12 +166,46 @@ class RecurrentControllerlessStock(unittest.TestCase):
                 course,=own_course_rows(w,'a','workshop',w['clock'])
                 self.assertEqual(course['own_material_delivery'],{'stock_units_produced':2.,'requested_stock_units':2.})
                 self.assertFalse(own_course_rows(w,'foreign','workshop',w['clock']))
+                # HA LXIII: rejoin the existing actor-local retained course
+                # to the exact independently settled stock owner, not wages.
+                from um_sorok_organism.historical_routine_reorganization import _actual_course_receipt
+                actor=r.ledger.actor('a')[1]
+                routine=next(x for p in actor['projects'] for x in p.get('recurrent_routines',[])
+                             if x['id']==source['id'])
+                receipt=next(x for x in routine['modeled_course_receipts'] if x['period_ref']==period['id'])
+                self.assertTrue(_actual_course_receipt(w,actor,routine,receipt))
+                wrong=deepcopy(receipt);wrong['own_stock_production_model']=3.
+                self.assertFalse(_actual_course_receipt(w,actor,routine,wrong))
+                wrong=deepcopy(receipt);wrong['own_aggregate_effect_refs']=['forged-wage-ref']
+                self.assertFalse(_actual_course_receipt(w,actor,routine,wrong))
+                cut=deepcopy(w);cut['controllerless_stock_history']=[]
+                self.assertFalse(_actual_course_receipt(cut,actor,routine,receipt))
+                self.assertTrue(_actual_course_receipt(w,actor,routine,receipt))
+                # A valid objective output is not itself the actor's own
+                # founding exercise. Preserve the material result even when
+                # the actor-local founding path is severed.
+                anchor=source['controllerless_work_anchors'][0]
+                missing=deepcopy(actor)
+                missing['evidence_paths']=[p for p in missing['evidence_paths']
+                                           if p.get('event')!=anchor['event_ref']]
+                self.assertEqual(actual_controllerless_stock_period(w,period['id'],source['id']),row)
+                self.assertFalse(_actual_course_receipt(w,missing,routine,receipt))
+                wrong=deepcopy(w)
+                wrong['routine_source_registry'][source['id']]['controllerless_work_anchors'][0]['path_digest']='forged'
+                self.assertFalse(_actual_course_receipt(wrong,actor,routine,receipt))
+                self.assertTrue(_actual_course_receipt(w,actor,routine,receipt))
                 # Actual later finite shortfall: election remains its own
                 # aggregate time claim, not material success or wages.
                 period2=r.background(2,[],electing_actor_ids=['a'])['period'];w=r.ledger.world()[1]
                 row2=actual_controllerless_stock_period(w,period2['id'],source['id'])
                 self.assertEqual(row2['stock_units_produced'],0.)
                 self.assertEqual(row2['requested_stock_units'],2.)
+                actor=r.ledger.actor('a')[1]
+                routine=next(x for p in actor['projects'] for x in p.get('recurrent_routines',[])
+                             if x['id']==source['id'])
+                receipt2=next(x for x in routine['modeled_course_receipts'] if x['period_ref']==period2['id'])
+                self.assertFalse(_actual_course_receipt(w,actor,routine,receipt2))
+                self.assertTrue(_actual_course_receipt(w,actor,routine,receipt))
                 self.assertEqual(own_course_rows(w,'a','workshop',w['clock'])[-1]['own_material_delivery'],
                     {'stock_units_produced':0.,'requested_stock_units':2.})
                 self.assertEqual(actual_controllerless_stock_period(w,period['id'],source['id']),row)

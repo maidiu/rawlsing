@@ -484,7 +484,9 @@ def world_qualified_formation_view(world,actor):
     from .historical_vocal_livelihood import qualified_vocal_livelihood_source_refs
     from .ordinary_life import projected_regulation_orientations
     from .historical_routine_reorganization import statement_method_world_view
+    from .collective_interruption import qualified_interruption_refs
     return {**statement_method_world_view(world,actor),
+          'qualified_collective_interruption_refs':qualified_interruption_refs(world,actor),
           'qualified_aggregate_practice_world_refs':aggregate_practice_world_refs(world,actor),
           'qualified_vocal_livelihood_source_refs':qualified_vocal_livelihood_source_refs(world,actor),
           'co_regulation_orientations':projected_regulation_orientations(world,actor)}
@@ -1114,7 +1116,7 @@ def _valid_relation_revision_current(current, basis):
                 and o.get('relation_ref')==current.get('relation_ref')==basis.get('relation_ref')
                 and o.get('source_form_ref')==basis.get('source_form_ref') and o.get('target_form_ref')==basis.get('target_form_ref')
                 and o.get('original_receipt_digest')==basis.get('origin_receipt_digest')
-                and o.get('original_contexts')==basis.get('contexts') and current.get('relation')==basis.get('previous_relation'))
+                and o.get('original_contexts')==basis.get('shared_origin_contexts',basis.get('contexts')) and current.get('relation')==basis.get('previous_relation'))
     if isinstance(current,dict) and current.get('kind')=='RENEWED_NONDECLARATIVE_FORMATIVE_SOURCES':
         w=basis.get('current_witness',{})
         return (w.get('kind')=='NONDECLARATIVE_REPRESENTATION'
@@ -1213,6 +1215,55 @@ def _shared_local_basis(actor,link,experience,event_ref,current,previous,predece
     return b
 
 
+def _shared_private_revision_site_witness(actor, receipt, site, scope):
+    """Actual private activity at its own location, directed toward one old site.
+
+    This is not a receipt at the target site or evidence of present access there.
+    The original multi-setting relation remains the object of the comparison.
+    """
+    if site not in scope or len(scope)<2 or receipt.get('received_signs')!=[]:
+        return None
+    ref=receipt.get('private_comparison_ref')
+    if not isinstance(ref,str) or not ref:return None
+    own=_private_comparison_witness(actor,actor['id'],ref,receipt.get('event'),receipt.get('experience_ref'))
+    witness=_relation_revision_witness(actor,receipt)
+    if (not own or not witness or witness.get('kind')!='ACTUAL_PRIVATE_RELATION_COMPARISON'
+            or own.get('comparison_digest')!=witness.get('comparison_digest')
+            or witness.get('relation_object',{}).get('original_contexts')!=scope
+            or not isinstance(own.get('location'),str) or not own['location']):return None
+    return {'kind':'ACTUAL_PRIVATE_COMPARISON_ABOUT_EXISTING_SITE',
+            'comparison_location':own['location'],'target_location':site,
+            'performed_comparison':own}
+
+
+def _shared_private_revision_basis(actor,link,experience,event_ref,current,site,previous,predecessor):
+    scope=link.get('contexts',[])
+    if (experience.get('actor')!=actor['id'] or len(scope)<2 or len(set(scope))!=len(scope)
+            or site not in scope or current.get('kind')!='PRIVATE_RELATION_OBJECT'
+            or not link.get('id') or not link.get('historically_reconstitutive_edge')
+            or link.get('relational_history') or event_ref in link.get('origin',[])
+            or previous not in RECONSTITUTIVE_RELATIONS
+            or any(q.get('event_ref')==event_ref for q in link.get('contextual_revaluations',[]))):
+        return None
+    receipt={'event':event_ref,'experience_ref':experience.get('ref'),'received_signs':[],
+             'private_comparison_ref':current.get('comparison_ref'),'relation_ref':link_ref(link)}
+    w=_shared_private_revision_site_witness(actor,receipt,site,scope)
+    if w is None or w['comparison_location']!=experience.get('location'):return None
+    witness=_relation_revision_witness(actor,receipt)
+    b={'actor':actor['id'],'relation_ref':link_ref(link),'source_form_ref':link['source'],
+       'target_form_ref':link['target'],'previous_relation':previous,'contexts':[site],
+       'prior_revision_ref':predecessor['id'] if predecessor else None,
+       'origin_receipt_digest':digest(link['evidence']),'current_receipt':receipt,
+       'current_witness':witness,'situated_relation_witness':copy(current),
+       'not_conscious_reason_or_objective_world_fact':True,
+       'shared_origin_contexts':copy(scope),'shared_site_witness':w}
+    if predecessor is not None:b['previous_contextual_revaluation_event_ref']=predecessor['event_ref']
+    # The existing material-cultural route has additional source-specific
+    # admission obligations. Do not bypass them via this private entrance.
+    if link.get('evidence',{}).get('material_cultural_reconstitution_basis'):return None
+    return b if _valid_relation_revision_current(current,b) else None
+
+
 def shared_reconstitutive_revision_standing(actor,link,rev,previous,predecessor,event_order):
     """Reconstruct a local valid prefix while conserving the shared genesis.
 
@@ -1235,14 +1286,17 @@ def shared_reconstitutive_revision_standing(actor,link,rev,previous,predecessor,
             or b.get('previous_contextual_revaluation_event_ref')!=(predecessor.get('event_ref') if predecessor else None)
             or (predecessor is not None and rank<=event_order.get(predecessor['event_ref'],-1))
             or current.get('event')!=ev or current.get('experience_ref')!=rev.get('experience_ref')
-            or b.get('situated_relation_witness',{}).get('kind') not in ('OPERATIVE_RELATION','INDIRECT_INHIBITED_RELATION')
+            or b.get('situated_relation_witness',{}).get('kind') not in ('OPERATIVE_RELATION','INDIRECT_INHIBITED_RELATION','PRIVATE_RELATION_OBJECT')
             or not _valid_relation_revision_current(b.get('situated_relation_witness'),b)
             or rev.get('new_relation') not in RECONSTITUTIVE_RELATIONS or rev['new_relation']==previous
             or rev.get('basis_ref')!=stable_id('reconstitutive_relation_revision_basis',b)
             or rev.get('id')!=stable_id('reconstitutive_relation_revision',{'basis_ref':rev.get('basis_ref'),'new_relation':rev['new_relation']})):
         return False
     fresh=_relation_revision_witness(actor,current)
-    w=_shared_revision_site_witness(actor,current,site)
+    private=b['situated_relation_witness']['kind']=='PRIVATE_RELATION_OBJECT'
+    if private and link.get('evidence',{}).get('material_cultural_reconstitution_basis'):return False
+    w=(_shared_private_revision_site_witness(actor,current,site,scope) if private
+       else _shared_revision_site_witness(actor,current,site))
     return (fresh is not None and fresh==b.get('current_witness') and w is not None and w==b.get('shared_site_witness'))
 
 
@@ -1275,8 +1329,23 @@ def possible_reconstitutive_relation_revisions(actor,experience,event_ref,select
         if not link.get('historically_reconstitutive_edge'):continue
         if not reconstitutive_link_standing(actor,link):continue
         if len(link.get('contexts',[]))>1:
+            if private_comparison is not None:
+                objs=[x['option']['relation_object'] for x in private_comparison.get('comparison_sources',[])
+                      if 'relation_object' in x.get('option',{})]
+                if len(objs)!=1 or objs[0].get('relation_ref')!=link_ref(link):continue
+                for site in link['contexts']:
+                    state=_shared_revision_context(actor,link,site)
+                    if state is None:continue
+                    current={'kind':'PRIVATE_RELATION_OBJECT','relation_ref':link_ref(link),
+                             'relation':state[0],'comparison_ref':private_comparison.get('id')}
+                    b=_shared_private_revision_basis(actor,link,experience,event_ref,current,site,*state)
+                    if b is None:continue
+                    out.append({'basis_ref':stable_id('reconstitutive_relation_revision_basis',b),'basis':b,
+                                'allowed_relations':sorted(RECONSTITUTIVE_RELATIONS-{b['previous_relation']})})
+                    if len(out)>=8:return out
+                continue
             site=experience.get('location');currents=byref.get(link_ref(link),[])
-            state=_shared_revision_context(actor,link,site) if site in link['contexts'] and len(currents)==1 and private_comparison is None else None
+            state=_shared_revision_context(actor,link,site) if site in link['contexts'] and len(currents)==1 else None
             if state is None:continue
             b=_shared_local_basis(actor,link,experience,event_ref,currents[0],*state)
             if b is None:continue
@@ -1314,13 +1383,20 @@ def qualify_reconstitutive_relation_revision(actor,link,experience,event_ref,can
     require(len(matches)==1,'RECONSTITUTIVE_RELATION_REVISION_UNISSUED')
     offer=matches[0];b=offer['basis'];new=candidate.get('new_relation')
     if 'shared_origin_contexts' in b:
-        site=experience.get('location');state=_shared_revision_context(actor,link,site)
+        private=b.get('situated_relation_witness',{}).get('kind')=='PRIVATE_RELATION_OBJECT'
+        site=(b['contexts'][0] if private and len(b.get('contexts',[]))==1 else experience.get('location'))
+        state=_shared_revision_context(actor,link,site)
         require(set(candidate)<= {'kind','relation_id','reconstitution_basis_ref','new_relation','contexts'}
                 and new in offer['allowed_relations'] and new in RECONSTITUTIVE_RELATIONS and new!=b.get('previous_relation')
-                and candidate.get('relation_id')==link_ref(link) and candidate.get('contexts',[site])==[site]
-                and reconstitutive_link_standing(actor,link) and state is not None,'SHARED_RECONSTITUTIVE_REVISION_SCOPE')
-        require(_shared_local_basis(actor,link,experience,event_ref,b['situated_relation_witness'],*state)==b
-                and offer['basis_ref']==stable_id('reconstitutive_relation_revision_basis',b),'SHARED_RECONSTITUTIVE_REVISION_STALE')
+                and candidate.get('relation_id')==link_ref(link)
+                and (candidate.get('contexts') if private else candidate.get('contexts',[site]))==[site]
+                and reconstitutive_link_standing(actor,link) and state is not None
+                and not any(q.get('event_ref')==event_ref for q in link.get('contextual_revaluations',[])),
+                'SHARED_RECONSTITUTIVE_REVISION_SCOPE')
+        fresh=(_shared_private_revision_basis(actor,link,experience,event_ref,b['situated_relation_witness'],site,*state)
+               if private else _shared_local_basis(actor,link,experience,event_ref,b['situated_relation_witness'],*state))
+        require(fresh==b and offer['basis_ref']==stable_id('reconstitutive_relation_revision_basis',b),
+                'SHARED_RECONSTITUTIVE_REVISION_STALE')
         return {'id':stable_id('reconstitutive_relation_revision',{'basis_ref':offer['basis_ref'],'new_relation':new}),
                 'basis_ref':offer['basis_ref'],'basis':copy(b),'new_relation':new}
     require(new in offer['allowed_relations'] and candidate.get('relation_id')==link_ref(link)
@@ -1409,8 +1485,14 @@ def aggregate_practice_sources(owner,event_ref,experience_ref,*,practice_ref=Non
                'receiving_episode_digest':digest(now),'receiving_operation':operation,'current_sign_ref':signs[0],
                'aggregate_not_microepisode_or_conscious_recollection':True}
         out.append({'id':stable_id('aggregate_formation_source',basis),**basis})
-    # This is an offer of source alternatives, not a vote count. The full
-    # receipt estate survives; use the newest qualifying bounded projection.
+    # Distinct plural sources use the actual group genesis and receiving
+    # company rather than reclassifying a joint dose as solo practice.
+    from .collective_interval import plural_interval_formation_sources
+    view={k:_get(owner,k,[]) for k in ('projects','practice_exposures','evidence_paths',
+                                     'lived_genesis_episodes','participation_history')}
+    view['id']=aid
+    out.extend(plural_interval_formation_sources(view,event_ref,experience_ref,practice_ref=practice_ref))
+    # This is an offer of source alternatives, not a vote count.
     return out
 
 
@@ -1433,7 +1515,10 @@ def issue_world_backed_aggregate_practice_formations(world,actor,experience,even
     rows=possible_aggregate_practice_formations(actor,experience,event_ref)
     result=[]
     for r in rows:
-        if settled_aggregate_practice_witness(world,actor,r['practice_ref']) is None:continue
+        from .collective_interval import settled_plural_interval
+        witness=(settled_plural_interval(world,actor,r['practice_ref']) if r.get('plural_interval_scope')
+                 else settled_aggregate_practice_witness(world,actor,r['practice_ref']))
+        if witness is None:continue
         periods=[p for p in world.get('historical_periods',[]) if any(
             d.get('id')==r['supported_period_practice_ref'] and d.get('actual_practice_exposure_ref')==r['practice_ref']
             and d.get('actor')==actor['id'] for d in p.get('supported_practice_doses',[]))]
@@ -1454,7 +1539,9 @@ def aggregate_practice_world_refs(world,actor):
     refs={b['practice_ref'] for f in actor.get('forms',{}).values()
           if (b:=(f.get('historical_formation') or {}).get('aggregate_practice_basis'))
           and type(b.get('practice_ref')) is str}
-    return sorted(ref for ref in refs if settled_aggregate_practice_witness(world,actor,ref) is not None)
+    from .collective_interval import settled_plural_interval
+    return sorted(ref for ref in refs if (settled_aggregate_practice_witness(world,actor,ref) is not None
+                                         or settled_plural_interval(world,actor,ref) is not None))
 
 
 def aggregate_practice_formation_standing(owner,formation):
@@ -1475,8 +1562,12 @@ def inhabited_aggregate_context(form,access):
     """
     formation=form.get('historical_formation') or {}
     basis=formation.get('aggregate_practice_basis')
-    return bool(basis and formation.get('aggregate_recruitment_mode')=='INHABITED_LOCAL_CONTEXT'
-                and basis['location']==access.location)
+    if not (basis and formation.get('aggregate_recruitment_mode')=='INHABITED_LOCAL_CONTEXT'
+                and basis['location']==access.location):return False
+    plural=basis.get('plural_interval_scope')
+    if plural is None:return True
+    from .expectation_afterlife import ensemble_affect_solicited
+    return ensemble_affect_solicited(plural,access.location,access.cues)
 
 
 def _coenactment_material_receipt(owner,episode,row,sign):
@@ -2254,6 +2345,9 @@ def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_agg
                 and triggers<=set().union(*(terms(c) for c in selected))
                 and effects=={aggregate['receiving_operation']} and private is None,
                 'AGGREGATE_FORMATION_REQUIRES_ACTUAL_LOCAL_RECEIVING_MEANS')
+        if aggregate.get('plural_interval_scope') is not None:
+            require(scope=={'locations':[experience['location']]},
+                    'PLURAL_AGGREGATE_REQUIRES_PARTICULAR_COMPANY_SCOPE')
     coenactment=None
     if 'coenactment_formation_basis_ref' in basis:
         coenactment=_unique([r for r in possible_coenactment_formations(actor,experience,event_ref)

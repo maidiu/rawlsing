@@ -837,6 +837,15 @@ def possible_dependency_means_revisions(actor,experience,event_ref):
 def qualify_interactivity_deferral(alternatives, selected, deferred_id, location):
     if selected is None or selected.get('project_id') is None:
         raise ValueError('INTERACTIVITY_NO_SELECTED_COURSE')
+    from .particular_interactivity import pair_extra
+    offered=[x for x in alternatives if x['option_id']==deferred_id]
+    if len(offered)==1:
+        x=offered[0];extra=pair_extra(selected,x,location)
+        if extra is not None:
+            return {**extra,'selected_project':selected['project_id'],'selected_operation':selected['operation'],
+                    'selected_option_ref':selected['option_id'],'deferred_project':x['project_id'],
+                    'deferred_operation':x['operation'],'deferred_option_ref':x['option_id'],
+                    'location':location,'not_a_performed_alternative_or_abandoned_motive':True}
     rows=[x for x in alternatives if x['option_id']==deferred_id
           and x.get('project_id') not in (None,selected['project_id'])
           and x['operation']!=selected['operation']
@@ -903,6 +912,18 @@ def possible_interactivity_relations(actor,experience,event_ref):
           and x.get('id') in paths[0].get('received_cue_refs',[])]
     if len(cues)!=1:return []
     selected=choice['selected_project'];deferred=choice['deferred_project']
+    from .particular_interactivity import KIND,basis_for,_reverse
+    if choice.get('course_relation_kind')==KIND:
+        active={p['id'] for p in actor.get('projects',[]) if p.get('status','active')=='active'}
+        if not {selected,deferred}<=active:return []
+        b=basis_for(actor,choice,event_ref,experience['ref'])
+        if not b or b['received_own_sign_ref']!=cues[0]['id']:return []
+        if any(q.get('basis',{}).get('course_relation_kind')==KIND
+               and (all(q['basis'].get(k)==b[k] for k in ('location','selected_project','deferred_project',
+                    'selected_operation','deferred_operation','selected_addressed_party_ref','deferred_addressed_party_ref'))
+                    or _reverse(q['basis'],b))
+               for p in actor['projects'] for q in p.get('interactivity_relations',[])):return []
+        return [b]
     prior=(_addressed_interactivity_history(actor,choice,event_ref,experience)
            if choice.get('course_relation_kind')=='ADDRESSED_REPRODUCTIVE_USE_TIME'
            else _interactivity_history(actor,selected,deferred,event_ref))
@@ -912,7 +933,8 @@ def possible_interactivity_relations(actor,experience,event_ref):
         material=material_cultural_interactivity_basis(actor,choice,event_ref,experience['ref'])
         if not material:return []
     p=next(p for p in actor['projects'] if p['id']==selected)
-    if any(x['basis']['deferred_project']==deferred and x['basis']['location']==choice['location']
+    if any(x['basis'].get('course_relation_kind')!=KIND
+           and x['basis']['deferred_project']==deferred and x['basis']['location']==choice['location']
            for x in p.get('interactivity_relations',[])):return []
     if material:return [material]
     return [{**copy(choice),**prior,'actor':actor['id'],'origin_event':event_ref,
@@ -946,6 +968,9 @@ def annotate_interactivity_relations(constitution,access,options):
             if (rec.get('status')!='ACTIVE' or b.get('actor')!=constitution.actor
                     or b.get('selected_project')!=p['id'] or b.get('location')!=access.location
                     or rec.get('id')!=stable_id('interactivity_relation',b)):continue
+            from .particular_interactivity import KIND
+            # Exact addressed lexical refinements are not yet available here.
+            if b.get('course_relation_kind')==KIND:continue
             from .historical_vocal_livelihood import material_cultural_interactivity_standing,MATERIAL_CULTURAL_INTERACTIVITY
             if not material_cultural_interactivity_standing(constitution,b):continue
             addressed=b.get('course_relation_kind')=='ADDRESSED_REPRODUCTIVE_USE_TIME'
