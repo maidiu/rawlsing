@@ -1,0 +1,25 @@
+sufficient: one actual scheduler visit, two unary roots, no joint read
+.False: two actual scheduler visits; observed intersection 1/2, UNDEFINED_CONDITION__REVISE_DEMAND; selected roots 13+13+13
+.OPPOSED: two actual scheduler visits; observed intersection 0, OBSERVED_JOINT_DECISIONS_RESOLVED; selected roots 13+13+13
+............
+14 passed in 10.04s
+selected unique blob reads 14 17 duplicate 14
+..selected I05 roles ('CONDITION', 'BASELINE') blobs 19
+...projection batch 4 answers, unchanged selected blobs 14 14
+...full archive unique CAS reads 20; selected 2 units 16; one/100 repeated 13; zero new I03
+..fresh independently fixture-issued joint becomes reusable across two separately guarded retained roots
+.........................................................Q018 256 event/condition pairs, one replay; union [7/10,1], A exactly 7/10, A-only given disagreement [4/7,1]
+.Q020 256 event/condition pairs exact (Fraction(3, 5), Fraction(4, 5), Fraction(1, 2), Fraction(7, 10))
+.Q020 256 event/condition pairs exact (Fraction(0, 1), Fraction(1, 1), Fraction(0, 1), Fraction(1, 1))
+.Q020 256 event/condition pairs exact (Fraction(0, 1), Fraction(0, 1), Fraction(1, 2), Fraction(1, 2))
+.Q020 256 event/condition pairs exact (Fraction(1, 5), Fraction(4, 5), Fraction(1, 5), Fraction(4, 5))
+..
+73 passed in 8.62s
+False: exact joint overlap 8/16; same marginal decision bounds, no selected coupling or new I03
+.OPPOSED: exact joint overlap 0/16; same marginal decision bounds, no selected coupling or new I03
+...actual 8/8 equal-size disjoint cohorts refused despite identical query scope declarations
+.exact route remains separate; absent joint not zero; cold Q018 roots [(13, 1), (13, 1)]
+.cold Q020 conditional on issued intervals, coverage 9/10; no law selected
+....same-source partial-ID substitution refused; newly fixture-issued actual joint becomes retained exact answer
+.
+11 passed in 18.37s
