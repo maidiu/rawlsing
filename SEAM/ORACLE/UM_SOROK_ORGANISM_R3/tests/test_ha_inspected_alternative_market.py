@@ -281,7 +281,21 @@ class AlternativeMarketCourse(unittest.TestCase):
                     e=actor_access(a,w);s=asdict(compose(materialize(a,w),e))
                     return procurement_formed_inquiry_alternatives(w,a,e,s,visible_notice_alternatives(w,a,e))
                 self.assertTrue(historical_form_standing(a,a['forms']['procurement-meaning']))
-                self.assertEqual(len(choices(a)),1)
+                observed=choices(a)
+                if len(observed)!=1:
+                    from um_sorok_organism.household_reproduction import _procurement_form_sources
+                    access=actor_access(a,w)
+                    situated=asdict(compose(materialize(a,w),access))
+                    # Diagnostic only: preserve the original positive and every
+                    # hostile cut. Do not make a missing alternative succeed.
+                    self.fail(repr({
+                        'expected_choices':1,'actual_choices':len(observed),
+                        'qualified_form_sources':_procurement_form_sources(w,a),
+                        'recruited_form_ids':[f['id'] for f in situated['recruited']],
+                        'inspect_survives':any(q['action']=='INSPECT' for q in situated['candidate_actions']),
+                        'inspect_accessible':'INSPECT' in access.affordances,
+                        'visible_notice_alternatives':visible_notice_alternatives(w,a,access),
+                        'actor':a['id'],'clock':w['clock']}))
                 cut=deepcopy(a);cut['forms'].pop('procurement-meaning')
                 self.assertFalse(choices(cut))
                 cut=deepcopy(a);cut['notice_exposures']=[]
