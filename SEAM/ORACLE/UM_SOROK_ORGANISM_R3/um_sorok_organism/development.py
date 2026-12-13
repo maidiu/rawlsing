@@ -442,7 +442,10 @@ def _admit_in_place(actor,experience,event_ref,candidates,*,issued_relation_revi
                 except InvalidHistoricalFormation as exc:raise InvalidDevelopment(str(exc)) from exc
                 revision=old['reconstitutive_revision']
                 if 'shared_origin_contexts' in revision['basis']:
-                    site=experience['location']
+                    # The owner-qualified target may differ from the site of
+                    # an actual private comparison. This is a psychic scope,
+                    # not an assertion of a world occurrence at that site.
+                    site=revision['basis']['contexts'][0]
                     link.setdefault('contextual_revaluations',[]).append({**revision,
                         'event_ref':event_ref,'experience_ref':experience['ref'],'location':site,
                         'previous_relation':revision['basis']['previous_relation'],'admission_ordinal':idx,'grade':GRADE})
