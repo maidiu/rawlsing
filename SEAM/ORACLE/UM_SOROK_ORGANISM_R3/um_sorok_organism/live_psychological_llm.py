@@ -1509,7 +1509,7 @@ class ExplicitJSONLLMProvider:
         if self.inference_profile is None and task=="actor_attempt" and packet.get("nondeclarative_rest_options"):
             instructions+=("\nOptional independently chosen targetless project-free REST may carry one exact issued historical trace: action REST, nondeclarative_rehearsal_id from nondeclarative_rest_options, no companion, project, trial or words. Ordinary REST without private activity is lawful.")
         if self.inference_profile is None and task=="development" and packet.get("historical_psychodynamic_context",{}).get("qualified_local_recurrence_hypotheses"):
-            instructions+=("\nBounded local recurrence evidence is analyst-only co-recruitment context, not proof of cause, conscious motive or a personality type. Consider distinct prior and current qualified configurations; use only existing formation routes, no extra current or compulsory change.")
+            instructions+=("\nBounded local recurrence evidence is analyst-only co-recruitment context, not proof of cause, conscious motive or a personality type. Consider distinct prior and current qualified configurations; use only existing formation routes, no extra current or compulsory change. A null current_matches or prior_incomparable_observations indicates different receipt-family coverage, not a changed or absent psychic organization; use the actual shared evidence without inventing missing components.")
         body={"task":task,"actor_source_packet":packet}
         req=request(instructions,body)
         if self.compact_exact_packet:

@@ -65,7 +65,9 @@ def recurrent_context(rows, actor, current_event, clock, *, min_span=8):
     groups = defaultdict(list)
     for row in prior:
         groups[_key(configuration(row))].append(row)
-    current_key = _key(configuration(current))
+    current_configuration = configuration(current)
+    current_key = _key(current_configuration)
+    current_families = tuple(s['family'] for s in current_configuration)
     candidates = [(k, group) for k, group in groups.items() if len(group) >= 3
                   and group[-1]['clock'] - group[0]['clock'] >= min_span]
     # Recent support, not highest count, determines bounded exposure. A
@@ -76,12 +78,24 @@ def recurrent_context(rows, actor, current_event, clock, *, min_span=8):
         # Keep earliest and latest support, plus up to two recent interior
         # events; do not manufacture a comprehensive frequency estimate.
         selected = [group[0], *group[max(1, len(group)-3):]]
-        contrast = [r for r in prior if _key(configuration(r)) != key][-2:]
+        # Differences in which receipt families are observable cannot stand
+        # for changes in the underlying psychic configuration. Retain the
+        # actual observations, but separate them from comparable contrasts.
+        recurring = configuration(group[0])
+        families = tuple(s['family'] for s in recurring)
+        same_roster = lambda r: tuple(s['family'] for s in configuration(r)) == families
+        contrast = [r for r in prior if same_roster(r) and _key(configuration(r)) != key][-2:]
+        incomparable = [r for r in prior if not same_roster(r)][-2:]
+        comparable_current = current_families == families
         out.append({'actor': actor, 'as_of_clock': clock,
                     'location': scope[0], 'operation': scope[1], 'perceived_company': deepcopy(scope[2]),
-                    'recurring_configuration': configuration(group[0]),
+                    'recurring_configuration': recurring,
                     'prior_support': deepcopy(selected), 'prior_qualified_contrasts': deepcopy(contrast),
-                    'current_receipt': deepcopy(current), 'current_matches': current_key == key,
+                    'current_receipt': deepcopy(current),
+                    'current_matches': (current_key == key) if comparable_current else None,
+                    **({'current_comparison_status': 'DIFFERENT_RECEIPT_FAMILY_COVERAGE_NOT_PSYCHIC_CONTRAST'}
+                       if not comparable_current else {}),
+                    **({'prior_incomparable_observations': deepcopy(incomparable)} if incomparable else {}),
                     'sampled_prior_support_count': len(group),
                     'not_causal_or_exhaustive': True,
                     'proposal_context_only_no_new_current_or_type': True})
