@@ -343,6 +343,7 @@ def source_qualified_appraisal_candidates(actor, experience, event_ref):
     cues=[c for c in experience.get('perceived_cues',[])
           if type(c) is dict and type(c.get('id')) is str]
     if not cues:return []
+    from .particular_expectation import KEY,current_basis
     candidates=[]
     for exp in actor.get('expectations',[])[-128:]:
         if (type(exp) is not dict or exp.get('origin_event')==event_ref
@@ -370,6 +371,10 @@ def source_qualified_appraisal_candidates(actor, experience, event_ref):
             if any(x.get('perceived_cue_ref')==cue['id']
                    for x in exp.get('appraisal_history',[])):
                 continue
+            particular=None
+            if KEY in exp:
+                particular=current_basis(actor,exp,experience,event_ref,cue['id'])
+                if particular is None:continue
             source_actor=cue.get('source_actor')
             # Sources of signals are not necessarily their causes; the
             # actual world and actor's inquiry must qualify every inference.
@@ -388,6 +393,7 @@ def source_qualified_appraisal_candidates(actor, experience, event_ref):
                     wished & set(x.casefold() for x in cue.get('tags',[])
                                  if type(x) is str)),
                 'current_interpretation':exp.get('state'),
+                **({'particular_address_appraisal_basis':particular} if particular is not None else {}),
                 'possible_actor_appraisals':[
                     'MEANING_UNRESOLVED','STILL_PENDING',
                     'ACTOR_INTERPRETS_SUPPORTED',
@@ -436,6 +442,7 @@ def annotate_practical_expectations(constitution,options):
     known={}
     for exp in constitution.expectations[-256:]:
         if (type(exp) is dict and exp.get('project_id') and exp.get('singing_course_context') is None
+                and 'particular_address_context' not in exp
                 and exp.get('state') not in (None,'STILL_PENDING')):
             known.setdefault(exp['project_id'],[]).append(exp)
     annotations=0
@@ -590,6 +597,10 @@ def possible_activity_affects(actor, experience, event_ref):
                 prior_affects.append((exp,aff))
     offers=possible_ordinary_project_affects(actor,experience,event_ref)
     for exp in expectations:
+        # The generic affect entrance cannot silently generalize a particular
+        # address into every alternative of this undertaking. Its typed
+        # affective afterlife is a distinct next construction.
+        if 'particular_address_context' in exp:continue
         origin=by_event.get(exp.get('origin_event'))
         pid=exp['project_id']
         ctx=exp.get('singing_course_context')
