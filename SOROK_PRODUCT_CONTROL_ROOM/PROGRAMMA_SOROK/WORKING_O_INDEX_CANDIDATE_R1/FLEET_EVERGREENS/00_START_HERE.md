@@ -58,3 +58,7 @@ Use the [generated launch prompts](NEW_CHAT_PROMPTS.md), the [actual strategy so
 
 
 R3.2 exact executed documentary receipt: 53ff852812fcda52f4e7cd74a1afc943abeb8cef; both hosted checks and the dedicated revised Node court passed ([job 1](https://github.com/maidiu/rawlsing/actions/runs/48903023018/job/150398647722), [job 2](https://github.com/maidiu/rawlsing/actions/runs/48903015303/job/150398622232)). 35 JSON mutation cases plus actual role-file swap refused (36 scoped cases); 12 false accepts from R3.1 corrected. The initial R3.2 proposed pair incorrectly attached earlier R3.1 check URLs to a later parent commit; explicitly corrected here to actual R3.2 execution. No changes to roadmap, generator, launch prompts or full role bodies in this receipt-only transaction. Native adoption, builder feedback, independent review, package selection and protected receiving remain held.
+
+## Principal-directed operating amendment — 2026-12-12
+
+The ten complete successor evergreens now carry an identical continuous-work and principal-facing-return instruction. The generated launches carry its compact form. This is a communication and work-rhythm amendment, not a change of strategy, rights, evidence grade, dispatch or owner custody. All earlier R3.2 evidence refers to its original exact cut; this documentary amendment requires its own readback and receiving.
