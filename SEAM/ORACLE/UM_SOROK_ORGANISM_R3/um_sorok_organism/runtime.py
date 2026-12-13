@@ -186,6 +186,17 @@ def actor_received_sign_surface(cue):
             row[terms_key]={'activity':terms['activity'],'start':start,'end':end}
     if cue.get('kind')=='addressed_ordinary_occasion_response' and cue.get('occasion_response') in ('ACCEPT_ORDINARY_OCCASION','DECLINE_ORDINARY_OCCASION'):
         row['occasion_response']=cue['occasion_response']
+    # These are already recipient-filtered actual material signs. Keep
+    # only the personally presented amount/terms, not the other account,
+    # source wage claim, escrow identity or analyst settlement.
+    if cue.get('kind')=='own_detailed_wage_payment' and cue.get('modality')=='visual':
+        amount=cue.get('paid_amount')
+        if type(amount) in (int,float) and 0<amount<1e12:row['own_paid_amount']=amount
+    if cue.get('kind')=='addressed_earned_household_terms' and cue.get('modality')=='visual':
+        amount=cue.get('amount');expiry=cue.get('expires_at')
+        if (type(amount) in (int,float) and 0<amount<1e12 and type(expiry) is int
+                and cue.get('operation') in ('REQUEST_HOUSEHOLD_CASH','OFFER_EARNED_HOUSEHOLD_CASH')):
+            row['received_cash_terms']={'operation':cue['operation'],'amount':amount,'expires_at':expiry}
     return row
 
 
@@ -1986,7 +1997,7 @@ class ConstitutiveRuntime:
             # actual recipient's independently filtered access may retain it.
             # The passage of time must not turn received assent into either
             # omniscient knowledge or a lost historical opportunity.
-            for field in ('occasion_offer_cue_ref','occasion_response_cue_ref','own_contribution_payment_cue_ref','own_arrival_cue_ref'):
+            for field in ('occasion_offer_cue_ref','occasion_response_cue_ref','own_contribution_payment_cue_ref','own_arrival_cue_ref','earned_payment_cue_ref','earned_terms_cue_ref'):
                 if summary.get(field) is not None:contribution_refs.add(summary[field])
             personal_cues += [x for x in access.cues if x['id'] in contribution_refs
                               and x['id'] not in {c['id'] for c in personal_cues}]
