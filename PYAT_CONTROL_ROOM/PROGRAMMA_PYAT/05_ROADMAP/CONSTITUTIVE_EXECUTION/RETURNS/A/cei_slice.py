@@ -30,12 +30,29 @@ def git(root, *args):
     return subprocess.check_output(['git', '-C', str(root), *args], stderr=subprocess.PIPE)
 
 
+def strict_object(pairs):
+    value = {}
+    for key, member in pairs:
+        if key in value:
+            raise ValueError('DUPLICATE_JSON_MEMBER:' + key)
+        value[key] = member
+    return value
+
+
+def nonfinite(value):
+    raise ValueError('NONFINITE_JSON_NUMBER:' + value)
+
+
+def strict_json(value):
+    return json.loads(value, object_pairs_hook=strict_object, parse_constant=nonfinite)
+
+
 def load(raw, key, expected):
     if blob(raw) != expected:
         raise ValueError('WRONG_BLOB')
     rows = {}
     for line in raw.splitlines(keepends=True):
-        value = json.loads(line)
+        value = strict_json(line)
         ident = value[key]
         if not isinstance(ident, str) or not ident or ident in rows:
             raise ValueError('INVALID_OR_DUPLICATE_NATIVE_ID')
@@ -98,6 +115,12 @@ def source_lock(file, side):
                 policy=('DESIGNATED_BASELINE_AT_PIN', 'UNRECEIVED_NAMED_CANDIDATE')[side])
 
 
+def read_table(root, file, side):
+    key, old, new = TABLES[file]
+    cut = (BASE, CANDIDATE)[side]
+    return load(git(root, 'show', cut + ':' + G4 + file), key, (old, new)[side])
+
+
 def read_cut(root, cut, side):
     out, metrics = {}, {}
     for file, (key, old, new) in TABLES.items():
@@ -120,7 +143,7 @@ def read_cut(root, cut, side):
     return out, metrics
 
 
-def project(row, view):
+def project(row, view, source=None):
     r = row[1]
     s = r.get('functional_succession_r3', {})
     result = dict(id=r['edge_id'], view=view, native_grade=r.get('current'),
@@ -134,6 +157,23 @@ def project(row, view):
                       recorded_baseline=s.get('protected_baseline'),
                       remaining=s.get('remaining', [r['smallest_next_work']]),
                       paused=s.get('current_work_disposition'))
+        if view == 'BUILD':
+            # Existing base observation and candidate succession have different grades.
+            result.update(actual_scope='NATIVE_RECORD_OBSERVATION_AT_SOURCE_CUT',
+                          candidate_scope=s.get('scope'), frontier=s.get('frontier', []),
+                          compatibility=s.get('compatibility', []),
+                          receipts=s.get('receipts', []),
+                          r4_successor=s.get('r4_successor'),
+                          field_authority_input_disposition=s.get('field_authority_input_disposition'),
+                          next_action=r.get('g4_next_action', r.get('smallest_next_work')),
+                          retained_negative=r.get('retained_negative'))
+        if source is not None:
+            state = r.get('operational_currentness_r1', {})
+            selected = state.get('source_specific', {}).get(source)
+            result['source_specific'] = dict(source=source,
+                grade='RECORDED_SOURCE_SPECIFIC_NOT_LIVE_SELECTION' if selected else 'NO_RECORD_AT_THIS_CUT_NOT_DENIAL',
+                record={k: selected[k] for k in ('candidate_runner', 'rights', 'holds_by_mode', 'physical')
+                        if k in selected} if selected else None)
         if 'golddust' in s:
             g = s['golddust']
             result['golddust'] = dict(priority=g['priority'], reference=g['reference'],
@@ -143,7 +183,7 @@ def project(row, view):
     return result
 
 
-def native_resolver(root, resolver_root, candidate_root, ident):
+def native_resolver(root, resolver_root, candidate_root, ident, raw=False):
     # Delegate to existing #1445 CLI; no replacement selector or re-pin.
     path = Path(resolver_root) / RESOLVER_PATH
     if git(resolver_root, 'rev-parse', 'HEAD').decode().strip() != RESOLVER or blob(path.read_bytes()) != RESOLVER_BLOB:
@@ -154,7 +194,20 @@ def native_resolver(root, resolver_root, candidate_root, ident):
     proc = subprocess.run([sys.executable, str(path), '--operation', 'functional-succession',
                            '--g4-root', str(candidate_root), '--seam', ident], capture_output=True, text=True)
     # Preserve native refusal, including nonzero exit; never infer execution permission.
-    return dict(exit=proc.returncode, stdout=proc.stdout, stderr=proc.stderr)
+    try:
+        value = strict_json(proc.stdout)
+        if not isinstance(value, dict):
+            raise ValueError('NON_OBJECT_RESOLVER_OUTPUT')
+        result = {k: value[k] for k in ('status', 'holds', 'seam', 'live_target_head',
+                 'live_protected_head', 'live_development_branches', 'execution_authorized',
+                 'production_certified', 'exhaustive_frontier_check') if k in value}
+    except (ValueError, TypeError):
+        result = dict(status='RESOLVER_OUTPUT_UNPARSEABLE', execution_authorized=False)
+    result.update(exit=proc.returncode, resolver_code_cut=RESOLVER, resolver_g4_cut=CANDIDATE,
+                  stdout_sha256=hashlib.sha256(proc.stdout.encode()).hexdigest(), stderr=proc.stderr)
+    if raw or result.get('status') == 'RESOLVER_OUTPUT_UNPARSEABLE':
+        result['stdout'] = proc.stdout
+    return result
 
 
 def main():
@@ -166,35 +219,49 @@ def main():
     p.add_argument('--cut', choices=['base', 'candidate'], default='candidate')
     p.add_argument('--resolver-root', type=Path)
     p.add_argument('--candidate-root', type=Path)
+    p.add_argument('--source', help='Exact native source identity, e.g. SRC04')
+    p.add_argument('--resolver-raw', action='store_true')
     a = p.parse_args()
-    base, bm = read_cut(a.repo, BASE, 0)
-    cand, cm = read_cut(a.repo, CANDIDATE, 1)
+    if bool(a.resolver_root) != bool(a.candidate_root):
+        p.error('resolver-root and candidate-root must be supplied together')
+    if a.resolver_root and (a.cut != 'candidate' or a.view not in ('STATE', 'BUILD')):
+        p.error('the pinned candidate resolver can only qualify candidate STATE/BUILD')
+    if a.source and a.view not in ('STATE', 'BUILD'):
+        p.error('--source applies to STATE/BUILD')
     if a.view == 'COMPARE':
+        base, bm = read_cut(a.repo, BASE, 0)
+        cand, cm = read_cut(a.repo, CANDIDATE, 1)
         result = dict(base=BASE, candidate=CANDIDATE,
                       comparison={f: dict(delta(base[f], cand[f]), fields=field_summary(base[f], cand[f]),
                                           source_locks=[source_lock(f, 0), source_lock(f, 1)]) for f in TABLES},
                       metrics=[bm, cm], semantic_conservation='NOT_ADJUDICATED')
     elif a.view == 'DIFF':
-        result = row_diff(base[a.table], cand[a.table], a.id)
+        old = read_table(a.repo, a.table, 0)
+        new = read_table(a.repo, a.table, 1)
+        result = row_diff(old, new, a.id)
         result['source_locks'] = [source_lock(a.table, 0), source_lock(a.table, 1)]
     else:
         if a.view != 'RAW' and a.table != 'CURRENT_SEAM_STATES.jsonl':
             p.error('use RAW or DIFF for non-seam registers')
-        row = (base if a.cut == 'base' else cand)[a.table][a.id]
+        side = int(a.cut == 'candidate')
+        row = read_table(a.repo, a.table, side)[a.id]
         if a.view == 'RAW':
             import sys
             sys.stdout.buffer.write(row[0]); return
-        result = project(row, a.view)
+        result = project(row, a.view, a.source)
         result['source_cut'] = BASE if a.cut == 'base' else CANDIDATE
         result['source_lock'] = source_lock(a.table, int(a.cut == 'candidate'))
-        if a.cut == 'candidate' and a.view in ('STATE', 'BUILD') and a.id in base[a.table]:
-            result['baseline_projection'] = project(base[a.table][a.id], a.view)
-            result['baseline_source_lock'] = source_lock(a.table, 0)
-            result['changed_existing_fields'] = [x['path'] for x in field_delta(base[a.table][a.id][1], row[1]) if x['kind'] == 'replaced']
-            result['semantic_conservation'] = 'NOT_ADJUDICATED'
+        result['verified_scope'] = 'SELECTED_PINNED_REGISTER_NOT_FULL_G4_CENSUS'
+        if a.cut == 'candidate' and a.view in ('STATE', 'BUILD'):
+            base_rows = read_table(a.repo, a.table, 0)
+            if a.id in base_rows:
+                result['baseline_projection'] = project(base_rows[a.id], a.view, a.source)
+                result['baseline_source_lock'] = source_lock(a.table, 0)
+                result['changed_existing_fields'] = [x['path'] for x in field_delta(base_rows[a.id][1], row[1]) if x['kind'] == 'replaced']
+                result['semantic_conservation'] = 'NOT_ADJUDICATED'
         result['resolver'] = {'status': 'NOT_RUN', 'reason': 'exact owner checkout and live gh access required'}
         if a.resolver_root and a.candidate_root:
-            result['resolver'] = native_resolver(a.repo, a.resolver_root, a.candidate_root, a.id)
+            result['resolver'] = native_resolver(a.repo, a.resolver_root, a.candidate_root, a.id, a.resolver_raw)
         result['authority'] = 'SOURCE_DERIVED_ONLY__NO_NEW_SELECTION_OR_NATIVE_RECEIVING'
     print(json.dumps(result, ensure_ascii=False, indent=2))
 
