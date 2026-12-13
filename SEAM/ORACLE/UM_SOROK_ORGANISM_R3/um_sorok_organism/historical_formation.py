@@ -899,6 +899,54 @@ def _adult_reconstitution_target_witness(owner, target, formation, *, compared_e
     return None
 
 
+def _compared_affect_reconstitution_sources(owner,private):
+    """Exact selected affect objects, not every form sharing their origins.
+
+    Existing private-comparison standing checks both retained memory sources.
+    This bounded entrance accepts independently constituted received-sign
+    valuations. It does not transfer their persons or grant their means.
+    """
+    from .expectation_afterlife import _comparison_record,_lived_affect_object
+    if not isinstance(private,dict) or private.get('kind')!='PRIVATE_COMPARISON':return None
+    rec=_comparison_record(owner,private.get('comparison_ref'))
+    if (not rec or rec.get('realization_mode')!='ACTOR_LIMITED_SELF_LANGUAGE'
+            or digest(rec)!=private.get('comparison_digest')):return None
+    forms=_get(owner,'forms',{});aid=_get(owner,'id',_get(owner,'actor'))
+    sources=rec.get('comparison_sources',[])
+    if len(sources)!=2:return None
+    out=[]
+    for row in sources:
+        opt=row.get('option',{});obj=opt.get('lived_affect_object')
+        if not isinstance(obj,dict) or any(k in opt for k in
+                ('relation_object','affective_motif_object','material_investment_object','operative_self_object')):return None
+        f=forms.get(obj.get('form_ref'),{});aff=f.get('lived_affect') or {}
+        b=aff.get('basis',{});scope=b.get('particular_received_comparison_scope')
+        if (not isinstance(scope,dict) or not scope.get('contexts') or f.get('actor')!=aid
+                or f.get('origin')!=[opt.get('memory_event_ref')]
+                or type(b.get('clock')) is not int or b['clock']>=rec['clock']
+                or _lived_affect_object(owner,f)!=obj):return None
+        out.append({'form_ref':f['id'],'origins':copy(f['origin']),
+                    'kind':'EXACT_COMPARED_LIVED_AFFECT_OBJECT','affect_object':copy(obj),
+                    'received_scope':copy(scope)})
+    if len({q['form_ref'] for q in out})!=2 or len({q['origins'][0] for q in out})!=2:return None
+    return out
+
+
+def compared_affect_reconstitution_available(formation,location,cues):
+    """One actual receiving field can solicit a newly constituted relation.
+
+    The other source need not be present; it remains historical ancestry,
+    not a currently accessible person. Existing target gates still apply.
+    """
+    if 'compared_affect_object_refs' not in formation:return True
+    from .expectation_afterlife import particular_received_affect_solicited
+    witnesses=formation.get('compared_affect_source_witnesses')
+    if (not isinstance(witnesses,list) or len(witnesses)!=2
+            or [q.get('form_ref') for q in witnesses]!=formation['compared_affect_object_refs']):return False
+    return any(particular_received_affect_solicited(q['received_scope'],location,cues)
+               for q in witnesses)
+
+
 def _reconstitutive_target_witnesses(owner, formation):
     """A prior formation can be a new historical power in its own right."""
     forms=_get(owner,'forms',{}); prior=formation.get('prior_episodes',[])
@@ -912,6 +960,16 @@ def _reconstitutive_target_witnesses(owner, formation):
         if private is None:return None
         compared=set(private['source_events'])
     directions=formation.get('reconstitutive_source_links',[])
+    if 'compared_affect_object_refs' in formation:
+        if compared is None or represented is not None:return None
+        pair=_compared_affect_reconstitution_sources(owner,private)
+        if (pair is None or formation['compared_affect_object_refs']!=[q['form_ref'] for q in pair]
+                or formation.get('compared_affect_source_witnesses')!=pair
+                or set(formation.get('source_form_refs',[]))!={q['form_ref'] for q in pair}):return None
+        byref={q['form_ref']:q for q in pair}
+        if (not directions or len({q['source_form_ref'] for q in directions})!=len(directions)
+                or any(q['source_form_ref'] not in byref or q['contexts']!=[private['location']] for q in directions)):return None
+        return [copy(byref[q['source_form_ref']]) for q in directions]
     # Historical legacy genesis used one identical context list for every
     # outgoing edge. A genuinely distributed local genesis names distinct
     # single-site edges, each anchored in its own actual target origin.
@@ -977,7 +1035,8 @@ def _comparison_targets_stand(formation, targets, witness):
 def reconstitutive_formation_standing(owner, form):
     formation=form.get('historical_formation') or {}
     directions=formation.get('reconstitutive_source_links')
-    if directions is None:return not ({'reconstitutive_current_witness','reconstitutive_target_witnesses','private_comparison_ref','nondeclarative_representation_ref'} & formation.keys())
+    if directions is None:return not ({'reconstitutive_current_witness','reconstitutive_target_witnesses','private_comparison_ref','nondeclarative_representation_ref','compared_affect_object_refs','compared_affect_source_witnesses'} & formation.keys())
+    if ('compared_affect_object_refs' in formation)!=('compared_affect_source_witnesses' in formation):return False
     if (not isinstance(directions,list) or not directions or not all(
             type(q) is dict and set(q)=={'source_form_ref','relation','direction','contexts'}
             and q['direction']=='FROM_NEW_FORM' and type(q['relation']) is str and q['relation'] in RECONSTITUTIVE_RELATIONS
@@ -985,6 +1044,9 @@ def reconstitutive_formation_standing(owner, form):
             and type(q['contexts']) is list and bool(q['contexts'])
             and all(type(c) is str and c for c in q['contexts']) for q in directions)):
         return False
+    if 'compared_affect_object_refs' in formation and (form.get('enables') or form.get('tendencies')
+            or formation.get('qualified_operations') or formation.get('activity_refs')
+            or formation.get('new_undertaking_ref') or form.get('scope')!={'locations':directions[0]['contexts']}):return False
     if ((formation.get('prior_episodes') and formation.get('retained_prior_episode_dependency') is not True)
             or formation.get('actor')!=_get(owner,'id',_get(owner,'actor'))
             or formation.get('event') not in form.get('origin',[])):return False
@@ -2004,7 +2066,7 @@ def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_agg
     """Return exact derived basis and explicitly proposed native source links."""
     basis = candidate.get('formation_basis')
     required={'experience_ref','cue_refs','prior_episode_refs','source_form_refs'}
-    require(type(basis) is dict and required<=set(basis)<=required|{'exercised_form_source_refs','changed_encounter_basis_ref','exercised_affect_source_ref','exercised_coregulation_source_ref','exercised_cultural_inquiry_source_ref','vocal_livelihood_source_ref','vocal_livelihood_recruitment_mode','vocal_reproduction_source_ref','material_cultural_reconstitution_ref','retain_named_prior_episode_witnesses','retain_current_receipt_witness','private_comparison_ref','nondeclarative_representation_ref','aggregate_practice_basis_ref','aggregate_recruitment_mode','coenactment_formation_basis_ref','exercised_material_concern_ref'},
+    require(type(basis) is dict and required<=set(basis)<=required|{'exercised_form_source_refs','changed_encounter_basis_ref','exercised_affect_source_ref','exercised_coregulation_source_ref','exercised_cultural_inquiry_source_ref','vocal_livelihood_source_ref','vocal_livelihood_recruitment_mode','vocal_reproduction_source_ref','material_cultural_reconstitution_ref','retain_named_prior_episode_witnesses','retain_current_receipt_witness','private_comparison_ref','nondeclarative_representation_ref','aggregate_practice_basis_ref','aggregate_recruitment_mode','coenactment_formation_basis_ref','exercised_material_concern_ref','compared_affect_object_refs'},
             'BASIS_REQUIRED')
     require(basis['experience_ref'] == experience.get('ref') and
             experience.get('actor') == actor['id'], 'FOREIGN_EXPERIENCE')
@@ -2031,6 +2093,14 @@ def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_agg
         require(type(basis['private_comparison_ref']) is str,'PRIVATE_COMPARISON_REF_TYPE')
         private=_private_comparison_witness(actor,actor['id'],basis['private_comparison_ref'],event_ref,experience['ref'])
         require(private is not None and private['location']==experience['location'],'PRIVATE_COMPARISON_FORMATION_SOURCE')
+    compared_affects=None
+    if 'compared_affect_object_refs' in basis:
+        compared_affects=_compared_affect_reconstitution_sources(actor,private)
+        require(compared_affects is not None and basis['compared_affect_object_refs']==[q['form_ref'] for q in compared_affects]
+                and set(source_refs)==set(basis['compared_affect_object_refs']) and not cue_refs and not prior_refs
+                and not exercised_refs
+                and any(q['location']==experience['location'] for row in compared_affects for q in row['received_scope']['contexts']),
+                'COMPARED_AFFECT_OBJECT_SOURCE')
     require((bool(cue_refs) or private is not None) and set(cue_refs) <= cues.keys(), 'UNRECEIVED_SIGN')
     selected = [cues[k] for k in cue_refs]
     require(private is not None or any(c.get('kind') not in ('coactor_present', 'material_object_present',
@@ -2120,7 +2190,7 @@ def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_agg
             {'event':event_ref,'experience_ref':experience['ref'],'prior_episodes':[{'ref':e['id'],'event':e['event_ref'],'experience_ref':e['experience_ref']} for e in prior]}) is not None)
         require(f.get('actor', actor['id']) == actor['id'] and origins and
                 event_ref not in origins and
-                (origins & previous_events or (private and private['kind']=='NONDECLARATIVE_REPRESENTATION' and fid in private['source_forms']) or reconstitutive_source or adult_reconstitutive_source or pre_event_adult_link or method_use is not None or form_use is not None or
+                (origins & previous_events or (private and private['kind']=='NONDECLARATIVE_REPRESENTATION' and fid in private['source_forms']) or (compared_affects is not None and fid in basis['compared_affect_object_refs']) or reconstitutive_source or adult_reconstitutive_source or pre_event_adult_link or method_use is not None or form_use is not None or
                  {t.casefold() for t in f.get('cues', [])} & available_terms),
                 'UNRELATED_SOURCE_FORM')
         # A prior dormant form can contribute historical vocabulary, not
@@ -2165,6 +2235,12 @@ def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_agg
             and l['source_form_ref'] in source_refs and l['relation'] in RELATIONS for l in links),
             'UNQUALIFIED_SOURCE_LINK')
     directed=[l for l in links if l.get('direction')=='FROM_NEW_FORM']
+    if compared_affects is not None:
+        require(bool(directed) and len(directed)==len(links)
+                and len({l['source_form_ref'] for l in directed})==len(directed)
+                and not effects and not candidate.get('new_undertaking') and not candidate.get('activity_refs')
+                and scope=={'locations':[experience['location']]},
+                'COMPARED_AFFECT_OBJECT_LOCAL_RECONSTITUTION_ONLY')
     local_targets=any('contexts' in l for l in directed)
     if local_targets:
         require(private is None and len(directed)>=2 and all(
@@ -2407,6 +2483,9 @@ def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_agg
             key='nondeclarative_representation_ref' if private['kind']=='NONDECLARATIVE_REPRESENTATION' else 'private_comparison_ref'
             receipt[key]=basis[key]
         receipt['reconstitutive_source_links']=[{**copy(l),'contexts':copy(l.get('contexts',scope['locations']))} for l in directed]
+        if compared_affects is not None:
+            receipt['compared_affect_object_refs']=copy(basis['compared_affect_object_refs'])
+            receipt['compared_affect_source_witnesses']=copy(compared_affects)
         targets=_reconstitutive_target_witnesses(actor,receipt)
         require(targets is not None,'RECONSTITUTION_TARGET_ORIGIN_NOT_CITED')
         if private is not None:require(_comparison_targets_stand(receipt,targets,private),'PRIVATE_COMPARISON_UNRELATED_TARGET')
