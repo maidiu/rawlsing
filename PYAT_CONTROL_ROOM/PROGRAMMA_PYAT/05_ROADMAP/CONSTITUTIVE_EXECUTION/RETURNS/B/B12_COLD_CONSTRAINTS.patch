@@ -1,0 +1,91 @@
+--- a/rawlsing_next/pre553_saved_durable_delivery.py
++++ b/rawlsing_next/pre553_saved_durable_delivery.py
+@@ -1456,6 +1456,88 @@
+ 
+ 
+ @dataclass(frozen=True)
++class SelectedCountryBoundedReads:
++    relation: object
++    events: dict
++    selected_sources: tuple
++    minimum_probability_decisions: tuple
++    verification_scope: str = "SELECTED_COLD_UNARY_CONSTRAINTS__NOT_OBSERVED_JOINT_OR_FULL_AUDIT"
++
++
++def read_country_s04_bounded_events_selected(left_source, right_source, *,
++        left_query_ref, right_query_ref, left_event_cell, right_event_cell,
++        questions, method, authority_registry=None, common_frame_authority_ref=None,
++        left_interval_authority=None, right_interval_authority=None,
++        common_population_authority=None, minimum_probabilities=None):
++    """Explicit, separately qualified Q018/Q020 route over existing selected readers.
++
++    This is NOT an automatic fallback for a failed same-source exact question.
++    Neither archive admission nor matching sample size supplies a common-frame
++    or population bridge. All mathematical premises are checked by the existing
++    Q018/Q020 owners. Optional exact minimum-probability demands are evaluated
++    over the entire feasible family; no source issuance or selected coupling.
++    """
++    from fractions import Fraction
++    from rawlsing_next import pre553_s04_partially_identified_repertoire as finite
++    from rawlsing_next import pre553_s04_uncertain_repertoire as uncertain
++    _require(type(left_source) is SelectedCountryQuestionSource
++             and type(right_source) is SelectedCountryQuestionSource
++             and (left_source.host,left_source.purpose)==(right_source.host,right_source.purpose)
++             and left_source.expected_root!=right_source.expected_root,
++             "TWO_DISTINCT_EXPLICIT_SAME_USE_RETAINED_ROOTS_REQUIRED")
++    _require(type(left_query_ref) is ExactRef and type(right_query_ref) is ExactRef,
++             "EXACT_UNARY_QUERY_REFS_REQUIRED")
++    _require(method in ("FINITE_FRAME", "ISSUED_POPULATION_INTERVALS"),
++             "EXPLICIT_BOUNDED_METHOD_REQUIRED")
++    _require((method=="FINITE_FRAME" and all(x is None for x in
++              (left_interval_authority,right_interval_authority,common_population_authority)))
++             or (method=="ISSUED_POPULATION_INTERVALS" and common_frame_authority_ref is None),
++             "NO_MIXED_BOUNDED_AUTHORITY_METHODS")
++    plan=finite._event_questions(questions)
++    if minimum_probabilities is not None:
++        _require(type(minimum_probabilities) is tuple and len(minimum_probabilities)==len(plan)
++                 and all(x is None or type(x) is Fraction and 0<=x<=1 for x in minimum_probabilities),
++                 "EXACT_MINIMUM_PROBABILITY_PER_QUESTION_REQUIRED")
++    left,right=(_SelectedCountryQuestionReader(s) for s in (left_source,right_source))
++    def current():
++        for reader in (left,right):
++            reader._live()
++            reader.scope.current_only()
++    current()
++    a=left._read_s04_retained(left_query_ref).first_consumer.knowledge
++    current()
++    b=right._read_s04_retained(right_query_ref).first_consumer.knowledge
++    current()
++    source=dict(left=a,right=b,left_event_cell=left_event_cell,right_event_cell=right_event_cell)
++    if method=="FINITE_FRAME":
++        source.update(authority_registry=authority_registry,common_frame_authority_ref=common_frame_authority_ref)
++        relation=finite.identify_unobserved_overlap(**source)
++        events=finite.ask_partial_repertoire_events(relation=relation,questions=plan,**source)
++    else:
++        source.update(registry=authority_registry,left_interval_authority=left_interval_authority,
++                      right_interval_authority=right_interval_authority,common_population_authority=common_population_authority)
++        relation=uncertain.identify_uncertain_unobserved_overlap(**source)
++        events=uncertain.ask_uncertain_repertoire_events(relation=relation,questions=plan,**source)
++    decisions=[]
++    for answer,minimum in zip(events["answers"],minimum_probabilities or (None,)*len(plan)):
++        if minimum is None:
++            decision="NO_DECISION_DEMAND"
++        elif answer["interval"] is None or answer["conditioning_state"]!="STRICTLY_POSITIVE":
++            decision="HELD_OR_POSSIBLY_UNDEFINED__FURTHER_PREMISE_REQUIRED"
++        else:
++            bounds=answer["interval"]
++            lo,hi=(Fraction(bounds[k]["numerator"],bounds[k]["denominator"]) for k in ("lower","upper"))
++            decision=("MINIMUM_MET_IN_ALL_ADMISSIBLE_COUPLINGS" if lo>=minimum else
++                      "MINIMUM_NOT_MET_IN_ANY_ADMISSIBLE_COUPLING" if hi<minimum else
++                      "MINIMUM_UNRESOLVED__FURTHER_EVIDENCE_OR_PREMISE_REQUIRED")
++        decisions.append(decision)
++    current()
++    return SelectedCountryBoundedReads(relation,events,tuple({"root_identity":p.archive.root,
++        "selected_unit_hashes":tuple(sorted(p.verified_units)),"blobs_read":p.archive.blobs_read}
++        for p in (left,right)),tuple(decisions))
++
++
++@dataclass(frozen=True)
+ class SelectedCountryI05RoleReads:
+     """One complete discovery unit verified; not a full archive audit."""
+     root_identity: str
