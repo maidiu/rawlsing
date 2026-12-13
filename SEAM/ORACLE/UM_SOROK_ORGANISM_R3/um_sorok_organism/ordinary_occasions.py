@@ -750,6 +750,92 @@ def _own_notice_terms(world,actor,notice,terms,*,require_public_at_receipt=False
     return False
 
 
+def _present_received_singing_history(world,actor,access,program,window_ref):
+    """Reopen personally received, particular cultural sources at a present
+    related opportunity. Historical hearing is not current recall, interest,
+    the other's current plan, or knowledge of their institutional membership.
+
+    Only personally received auditory signs of actual independent singing,
+    a distinct earlier occurrence, a presently perceived coactor, and the
+    existing same-program/current-site option qualify this narrow context.
+    A passive auditory receipt need not contain a felt attempt or bodily gain.
+    """
+    from .modality_history import qualified_modalities,FIELD
+    a=actor['id'];now=access.world_clock
+    if (program['activity']!='SING' or access.actor!=a or now!=world['clock']
+            or access.location!=program['site'] or world['positions'].get(a)!=access.location
+            or active_drop_in_ref(program,now)!=window_ref):return []
+    visible={}
+    for cue in access.cues:
+        other=cue.get('source_actor')
+        if cue.get('kind')=='coactor_present' and type(other) is str and other!=a:
+            visible.setdefault(other,[]).append(cue)
+    if not visible:return []
+    ps,_,_,_,acts=history(world)
+    if ps.get(program['id'])!=program:return []
+    sources={}
+    for ref,rows in acts.items():
+        if ref==window_ref:continue
+        for other,row in rows.items():
+            if (row['program']==program['id'] and row['operation']=='SING' and row['clock']<now
+                    and other in visible and len(visible[other])==1):
+                sources[row['id']]=row
+    if not sources:return []
+    events={}
+    for ev in world.get('public_history',[]):
+        if ev.get('ordinary_occasion_ref') in sources:
+            events.setdefault(ev['ordinary_occasion_ref'],[]).append(ev)
+    signs={}
+    for cue in world.get('cues',[]):signs.setdefault(cue.get('id'),[]).append(cue)
+    # Use exact owner-local stored sensory receipt, not a new memory object.
+    paths={}
+    for path in actor.get('evidence_paths',[]):
+        for cue in path.get('lived_affect_signs_analytic_only',[]):
+            if cue.get('kind')=='performed_sing' and cue.get('source_actor') in visible:
+                paths.setdefault(cue.get('ref'),[]).append((path,cue))
+    parts={}
+    for part in actor.get('participation_history',[]):
+        parts.setdefault((part.get('event_ref'),part.get('experience_ref')),[]).append(part)
+    result=[]
+    for oid,row in sorted(sources.items(),key=lambda q:(q[1]['clock'],q[0]),reverse=True):
+        evs=events.get(oid,[])
+        if len(evs)!=1:continue
+        ev=evs[0];ref=ev.get('primary_occurrence_cue_ref');cs=signs.get(ref,[])
+        other=row['actor'];clock=row['clock']
+        if (len(cs)!=1 or ev.get('clock')!=clock or ev.get('actor')!=other
+                or ev.get('action')!='SING' or ev.get('status')!='PERFORMED'):continue
+        c=cs[0]
+        if (c.get('clock')!=clock or c.get('source_actor')!=other or c.get('kind')!='performed_sing'
+                or c.get('modality')!='auditory' or c.get('location')!=program['site']
+                or c.get('private_to') not in (None,a)):continue
+        hits=paths.get(ref,[])
+        if len(hits)!=1:continue
+        path,local=hits[0]
+        if ('auditory' not in qualified_modalities(a,path)
+                or [ref,'auditory'] not in path[FIELD]['received_sign_modalities']
+                or local.get('source_actor')!=other or ref not in path.get('received_cue_refs',[])):continue
+        evref=path.get('event');ex=path.get('experience_ref')
+        if not all(type(x) is str and x for x in (evref,ex)):continue
+        pp=parts.get((evref,ex),[])
+        if len(pp)!=1:continue
+        q=pp[0]
+        if (q.get('actor')!=a or q.get('experienced_clock')!=clock
+                or q.get('own_attempted_operation') is not None or q.get('own_status')!='OBSERVED'
+                or ref not in q.get('received_cue_refs',[])
+                or q.get('id')!=stable_id('participation',{'actor':a,'event':evref,'experience':ex,'operation':None})):continue
+        if any(x['other_as_received']==other for x in result):continue
+        # Actor packet contains the personal receipt and present sign only:
+        # no world roster, hidden reservation, other history, or objective ID.
+        b={'other_as_received':other,'heard_at_clock':clock,'heard_at_site':program['site'],
+            'received_sign_ref':ref,'own_experience_ref':ex,
+            'own_sensory_receipt_ref':path[FIELD]['id'],'own_participation_ref':q['id'],
+            'present_coactor_cue_ref':visible[other][0]['id'],
+            'not_present_recall_interest_or_other_willingness':True}
+        result.append(b)
+        if len(result)>=8:break
+    return result
+
+
 def _public_occasion_options(world,actor,access,operation,present):
     from .practical_inquiry import notices_present
     a=actor['id'];now=world['clock'];out=[]
@@ -817,6 +903,11 @@ def _public_occasion_options(world,actor,access,operation,present):
                 'world_request':{'operation':operation,'addressed_party_ref':other,'material_object_ref':ref},
                 'anticipated_difference':None,'beneficiary_as_apprehended':None,'priority':None,
                 'not_actor_self_account':True,'not_world_outcome':True,'source_grade':GRADE})
+            if (own and particular is not None and operation=='SING' and p['policy'] in DROP_IN_POLICIES):
+                contexts=_present_received_singing_history(world,actor,access,p,ref)
+                if contexts:
+                    out[-1]['personally_received_singing_contexts']=contexts
+                    out[-1]['not_required_to_recruit_or_repeat_or_address_other']=True
             if invested:
                 from .material_investments import play_material_exercise_choices
                 choices_for_play=play_material_exercise_choices(rows,out[-1])

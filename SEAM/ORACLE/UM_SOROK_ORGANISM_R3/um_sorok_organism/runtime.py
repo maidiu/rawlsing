@@ -1424,7 +1424,9 @@ class ConstitutiveRuntime:
                     'occasion_terms':copy(selected_alternative.get('occasion_terms')),
                     'occasion_basis':selected_alternative.get('occasion_basis'),
                     'occasion_notice_ref':selected_alternative.get('occasion_notice_ref'),
-                    'occasion_predecessor_ref':selected_alternative.get('occasion_predecessor_ref')}
+                    'occasion_predecessor_ref':selected_alternative.get('occasion_predecessor_ref'),
+                    **({'personally_received_singing_contexts':copy(selected_alternative['personally_received_singing_contexts'])}
+                       if selected_alternative.get('personally_received_singing_contexts') else {})}
             if selected_alternative and selected_alternative.get('grounds_status')=='PERSONALLY_INSPECTED_PUBLIC_DESTINATION':
                 practical['selected_public_destination_analytic_only']=copy(selected_alternative)
             if selected_alternative and selected_alternative.get('grounds_status') in (
@@ -2196,6 +2198,9 @@ class ConstitutiveRuntime:
                    if (experience.get('own_practical_selection') or {}).get('selected_own_cargo_course_analytic_only') else {}),
                 **({'selected_material_play_exercise_analytic_only':copy(experience['own_practical_selection']['selected_material_play_exercise_analytic_only'])}
                    if (experience.get('own_practical_selection') or {}).get('selected_material_play_exercise_analytic_only') else {}),
+                **({'selected_received_singing_course_analytic_only':copy(experience['own_practical_selection']['selected_ordinary_occasion_course'])}
+                   if (experience.get('own_practical_selection') or {}).get('selected_ordinary_occasion_course',{}).get('personally_received_singing_contexts')
+                   and own=='SING' and experience.get('status')=='PERFORMED' else {}),
                 **({'selected_material_play_course_analytic_only':{
                     'option_id':experience['own_practical_selection']['option_id'],
                     'selection_status':experience['own_practical_selection']['status'],
