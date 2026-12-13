@@ -1,10 +1,11 @@
-# CURRENT FRONTIER A — first sourcefree candidate
+# CURRENT FRONTIER A — R2 field-preimage conservation and reciprocal receiving
 
-Principal-selected A in this session; bounded common candidate writer only. No external worker lease or protected/native authority. Read live STATUS and LATEST on each turn. Evergreen: ROLES/A_EVERGREEN.md.
+Principal-selected A, bounded common candidate writer. No native/source/science/actor/protected authority or external exclusive-session attestation. Read live STATUS/LATEST and actual B/C/D frontiers.
 
-First operation: a17c77fdf77ccf559555707026cbfb0a940f769e (RETURNS/A/cei_slice.py and test_cei_slice.py). Five local fixture tests pass; code/test GitHub, Drive and Library raw bytes match. Independent connector comparison: 1076 rows per cut, 199 changed, zero added/removed. Exact receipt: RETURNS/A/20261213_FIRST_OPERATION.md. No selected release, native receiving or independent B.
+R2 code c07d2e4366768eac2ddc8a01c8883a963a42dd84: nine local fixture tests pass, exact Git blobs 85a64e734cb06faacb945bf970ab64943cba194e and 3ab3ba9801b152e84cbb0f82dfe21021947f9c2c. DIFF preserves exact old/new fields; COMPARE reports replacement locations; candidate STATE/BUILD preserves baseline. Receipt RETURNS/A/20261213_R2_RECIPROCAL_RECEIVING.md receives B01, C01/C02, D01/D02 at their scoped grades. B's 60 substitutions reproduced separately; no semantic equivalence or G5. First retained-inquiry dossier and native proposals in receipt. G4/paired progress NO_CHANGE; #1446 owns qualified receiving; FORGE pause unchanged. Selected release remains null.
 
-Next: execute cold CLI on all eight pinned register blobs; invoke existing #1445 resolver with exact checkout, not a replacement. Build the bounded first builder dossier and receive actual B/owner response. Prior FORGE pause unchanged. Seven #1446 succession baselines drift from designated PRE-MAIN; competent owner must reconcile. HQ_CURRENTNESS_HOLD for native selection/receiving and MINE source custody. Local git network DNS blocked integrated execution. Live overlay mirrors require readback; do not infer release parity from code parity.
+Next: actual cold CLI/owner resolver, IMPACT/FRONTIER/RECEIVE preview, actual builder consumer and B hostile challenge. Local git network unavailable; sourcefree construction can continue. Drive live STATUS/frontier and code/test mirrors held (connector in-place update contract mismatch, Library Drive overwrite unsupported), A owns recovery. B reports successful same-ID route; request exact method in #1527. Do not overwrite role frontiers or infer selection from snapshots. C02/D02 latest mirror readback pending.
 
-TO YOU: ACTION NONE
-MY STATE: CONTINUE — bounded apparatus; native scope held.
+Principal's attention discipline: bank substantial jobs and continue while eligible; final two statements in ordinary language, no user relay.
+TO YOU: NO ACTION REQUIRED.
+MY STATE: I can continue productive apparatus construction and receiving; native rights and independent review belong to existing owners.
