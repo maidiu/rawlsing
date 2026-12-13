@@ -177,7 +177,7 @@
   "drive_home": "https://drive.google.com/drive/folders/18UOnBdbTHwpfiAETPSgUW3dVfxz0HPM4",
   "library_home": "/Rawlsing/PYAT-G4-HQ/CONSTITUTIVE_EXECUTION",
   "coordination_pr": "https://github.com/maidiu/rawlsing/pull/1527",
-  "sync": "R4_CODE_PROPOSALS_TRIPLE_BYTE_MATCH__SAME_ID_UPDATE_RECOVERED__SUCCESSOR_CONTROL_READBACK_SEPARATE",
+  "sync": "R4_CODE_PROPOSALS_AND_PRIOR_CONTROL_TRIPLE_BYTE_MATCH__SAME_ID_UPDATE_RECOVERED",
   "founding_content_commit": "c411065827017942f167153e5536101a5ce0c260",
   "manifest_sha256": "173232840be8d7969ecd888da83cf75b61aa1acfe91c047572eb2e8ab1e83281",
   "founding_file_count": 35,
@@ -212,7 +212,7 @@
       "tests": "13/13_PASS_LOCAL_REAL_PIN_COURT",
       "source_bytes": 4987481,
       "resolver_bytes": 44765,
-      "resolver_grade": "B02_7_OF_7_DETACHED_REPLAY__A_BUILD_EXIT_2__ADDITIONAL_A_4_COMPLETE_3_TIMEOUT",
+      "resolver_grade": "B02_7_OF_7_DETACHED_REPLAY__A_7_OF_7_DETACHED_REFUSALS_AFTER_SERIAL_RETRY",
       "live_git_gh": "NOT_RUN",
       "builder_output_bytes": 18562,
       "B02_R2_before_bytes": 59788,
@@ -227,7 +227,18 @@
       "role_returns_received_total": 11,
       "native_execution": "NOT_RUN_BY_A",
       "independent_review_R4": "NOT_ESTABLISHED",
-      "mirror_code_proposals": "EXACT_GITHUB_DRIVE_LIBRARY_BYTES"
+      "mirror_code_proposals": "EXACT_GITHUB_DRIVE_LIBRARY_BYTES",
+      "control_readback_commit": "977fefa5ac45e01a9c7af07a224bcd3721d42a8b",
+      "control_readback": "EXACT_GITHUB_DRIVE_LIBRARY_BYTES_STABLE_IDS",
+      "owner_routing": {
+        "1446": 7676063146,
+        "1447": 7676063610,
+        "1173": 7676064072,
+        "1524": 7676064509,
+        "recipient_adoption": "NOT_ESTABLISHED"
+      },
+      "followup_comment": 7676098966,
+      "disposable_transport_files_trashed": 21
     }
   }
 }
