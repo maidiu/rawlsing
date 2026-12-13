@@ -25359,7 +25359,14 @@
       "run": 49048983589,
       "job": 150873195524,
       "state": "IN_PROGRESS_AT_INSPECTION",
-      "scope": "Exact already executed candidate replay, different hash seed17, current R2 remains unselected."
+      "scope": "Exact already executed candidate replay, different hash seed17, current R2 remains unselected.",
+      "jobs": [
+        [
+          150873195524,
+          "in_progress",
+          null
+        ]
+      ]
     }
   },
   "nahag_r64_hosted_verified_readback": {
@@ -25462,6 +25469,28 @@
     "source_blobs": {
       "PLAN.json": "509d45f4ae1931d88f26abc129c660bd16a42c09",
       "generate_r65.py": "ee20e57aedec67763545c8fd14ae70dc2ce5917d"
+    },
+    "carrier": {
+      "commit": "43ca93fdd6e6bbc5b8120cf47eafbb748974ce57",
+      "run": 49049653808,
+      "jobs": [
+        [
+          150875375971,
+          "in_progress",
+          null
+        ]
+      ],
+      "state": "FIRST_EXECUTION_LAUNCHED_NO_OUTPUT"
     }
+  },
+  "current_priority": {
+    "principal": "FACSEAMILE_FIRST_NAHAG_SECOND",
+    "source_comments": [
+      7660430294,
+      7661669117,
+      7661993384
+    ],
+    "scope": "Principal clarification this turn. Existing custody, no new commission or engineering authority. Finish launched package operations economically; no new generic reconstruction cycle or routine NAHAG tranche ahead of consequential FACSEAMILE preparation.",
+    "next": "Current native source/consumer crosswalk and falsifiers for temporal opportunity identity and actual new-cue arbitration, enduring iceberg (incl slow C5 and private afterlife), independent DUNYA, development, collective life; route actual native/HOME incorporation and verify readback. All six immediate incompletions remain live. Selection remains external, no genealogy in actor motives."
   }
 }
