@@ -1,3 +1,9 @@
+# NEIGHBOR-MINE — R78 actual receiving
+
+Current unselected [R78 receipt](R78_FACSEAMILE/RECEIPT.json), [execution](https://github.com/maidiu/rawlsing/actions/runs/49172337900), [artifact](https://github.com/maidiu/rawlsing/actions/runs/49172337900/artifacts/16700582163). R45 selected; RŪḤ R2 candidate. [A frontier](CURRENT_FRONTIER_A.md) · [STATUS](STATUS.json) · [A](PROMPT_A.md) / [B](PROMPT_B.md). Older sections historical.
+
+---
+
 # NEIGHBOR-MINE — R77 actual receiving
 
 Current unselected [R77 receipt](R77_FACSEAMILE/RECEIPT.json), [execution](https://github.com/maidiu/rawlsing/actions/runs/49157063648), [artifact](https://github.com/maidiu/rawlsing/actions/runs/49157063648/artifacts/16694108389). R45 selected; RŪḤ R2 candidate. [A frontier](CURRENT_FRONTIER_A.md) · [STATUS](STATUS.json) · [A](PROMPT_A.md) / [B](PROMPT_B.md). Older sections historical.
