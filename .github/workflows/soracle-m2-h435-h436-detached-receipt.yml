@@ -1,4 +1,4 @@
-name: M2 H438 detached new-service execution receipt
+name: M2 H441 detached composed public notice execution receipt
 on:
   push:
     branches:
@@ -14,75 +14,32 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 5050574067dab8ca0a3a741608fbfce086b5e8d9
+          ref: d699ca193d8c4516cc678ccc7688004cf766fd37
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - name: exact immutable candidate
         run: |
-          test "$(git rev-parse HEAD)" = 5050574067dab8ca0a3a741608fbfce086b5e8d9
+          test "$(git rev-parse HEAD)" = d699ca193d8c4516cc678ccc7688004cf766fd37
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/ordinary_route_interruptions.py)" = 4f1049ad01e6396d4f2405d976f917318fba77a0
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/ordinary_mobility.py)" = 889ed770a121f23db43cfa10ad223b9dcaa527f1
-          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py)" = 2dfd2dbaa960d5259959700845149fdba9f8e940
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py)" = cda604c0b72df61b8d7863ca1114e48b51ca7438
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h435_dynamic_carrier_route.py)" = ae15cc75205883dc7615e889d843368499e58b98
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h438_new_carrier_route.py)" = 8a127f3fd2c936f764ca83f338695e03dfa237ac
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/world.py)" = ea9301597f579117a216d601de6ba2570c30268f
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/constitution.py)" = ce92fbcce45211734525e9773b5bd4f2407da67c
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h441_public_notice_composition.py)" = 682878a5ef3f651ecb4bae23a04ba8fd4d59bfaa
       - name: exact native causal tests and mobility cultural regression
         working-directory: SEAM/ORACLE/UM_SOROK_ORGANISM_R3
         env:
           PYTHONPATH: ".:tests"
         run: |
           set +e
-          tests=(tests.test_h438_new_carrier_route tests.test_h435_dynamic_carrier_route tests.test_h421_paid_ordinary_mobility tests.test_h39_m2_dependent_mobility tests.test_h253_dependent_transport_reception tests.test_h425_received_other_cultural_course tests.test_h429_cultural_meaning_recurrence tests.test_h423_irregular_cultural_life tests.test_h130_ordinary_cultural_series tests.test_h40_m2_household_reproduction)
+          tests=(tests.test_h441_public_notice_composition tests.test_ha_inspected_alternative_market tests.test_convergence_prospective_public_notice tests.test_h342_prospective_stock_input_notice tests.test_h438_new_carrier_route tests.test_h435_dynamic_carrier_route tests.test_h421_paid_ordinary_mobility tests.test_h39_m2_dependent_mobility tests.test_h253_dependent_transport_reception tests.test_h425_received_other_cultural_course tests.test_h429_cultural_meaning_recurrence tests.test_h423_irregular_cultural_life tests.test_h130_ordinary_cultural_series tests.test_h40_m2_household_reproduction)
           python -m unittest -v "${tests[@]}"
           normal=$?
           python -O -m unittest -v "${tests[@]}"
           optimized=$?
           echo "normal=$normal optimized=$optimized"
           test "$normal" = 0 && test "$optimized" = 0
-  exact-c-procurement-diagnostic:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: 6e4500845fbf8caa97f2f3775039670a65b10073
-          persist-credentials: false
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - name: inspect exact failing current procurement edge
-        working-directory: SEAM/ORACLE/UM_SOROK_ORGANISM_R3
-        env:
-          PYTHONPATH: ".:tests"
-        run: |
-          test "$(git rev-parse HEAD)" = 6e4500845fbf8caa97f2f3775039670a65b10073
-          python - <<'PY'
-          import json
-          from pathlib import Path
-          from tempfile import TemporaryDirectory
-          from tests import test_ha_inspected_alternative_market as t
-          from um_sorok_organism import household_reproduction as h
-          from um_sorok_organism.historical_formation import historical_form_standing
-          original=h.procurement_formed_inquiry_alternatives
-          def spy(w,a,e,s,notice):
-              out=original(w,a,e,s,notice)
-              if a['id']=='mother' and 'procurement-meaning' in a.get('forms',{}) and e.location=='workshop':
-                  src=h._procurement_form_sources(w,a)
-                  form=a['forms']['procurement-meaning']
-                  record={'clock':w['clock'],'standing':historical_form_standing(a,form),
-                    'form_cues':form.get('cues'),'form_scope':form.get('scope'),
-                    'access_cues':[{'kind':c.get('kind'),'tags':c.get('tags')} for c in e.cues],
-                    'candidate_actions':[x['action'] for x in s['candidate_actions']],
-                    'recruited_ids':[f['id'] for f in s['recruited']],
-                    'source_forms':[x['form_ref'] for x in src],
-                    'notice_objects':[x.get('world_request',{}).get('material_object_ref') for x in notice],
-                    'qualified_local_options':[bool(h._procurement_inquiry_option(a['id'],w['clock'],e.location,z,b)) for z in src for b in notice],
-                    'actual_options':len(out)}
-                  print('PROCUREMENT_DIAGNOSTIC',json.dumps(record,sort_keys=True),flush=True)
-              return out
-          h.procurement_formed_inquiry_alternatives=spy
-          t.procurement_formed_inquiry_alternatives=spy
-          with TemporaryDirectory() as d:
-              t.AlternativeMarketCourse().arm(Path(d)/'life','read_funded_form',[])
-          PY
