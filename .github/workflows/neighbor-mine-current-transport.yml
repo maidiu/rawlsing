@@ -6,6 +6,7 @@ permissions:
   contents: read
 jobs:
   transport:
+    if: ${{ !contains(github.event.head_commit.message, '[r67-first-only]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -442,6 +443,40 @@ jobs:
         with:
           name: neighbor-mine-r66-facseamile-replayed-candidate
           path: ${{ runner.temp }}/r66-candidate/
+          if-no-files-found: error
+          retention-days: 30
+          compression-level: 0
+
+  r67-first:
+    if: ${{ contains(github.event.head_commit.message, '[r67-first-only]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R67
+      - uses: actions/download-artifact@v4
+        with:
+          name: neighbor-mine-r66-facseamile-replayed-candidate
+          run-id: 49060449671
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/r66-exact-input
+      - name: First exact R67 native receiving (no selection)
+        run: |
+          docker run --rm -v "$GITHUB_WORKSPACE:/repo:ro" -v "$RUNNER_TEMP:/out" debian:13-slim sh -ec '
+            apt-get update -qq
+            apt-get install -y -qq --no-install-recommends python3
+            python3 -B /repo/SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R67/first_execution.py /out/r66-exact-input/NAHAG_R66.zip /out/r67-candidate
+          '
+      - uses: actions/upload-artifact@v4
+        with:
+          name: neighbor-mine-r67-first-candidate
+          path: ${{ runner.temp }}/r67-candidate/
           if-no-files-found: error
           retention-days: 30
           compression-level: 0
