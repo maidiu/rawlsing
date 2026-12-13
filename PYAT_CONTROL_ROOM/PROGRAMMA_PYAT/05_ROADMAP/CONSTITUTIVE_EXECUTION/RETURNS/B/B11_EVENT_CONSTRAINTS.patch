@@ -1,0 +1,152 @@
+--- a/rawlsing_next/pre553_s04_partially_identified_repertoire.py
++++ b/rawlsing_next/pre553_s04_partially_identified_repertoire.py
+@@ -431,9 +431,87 @@
+     }
+ 
+ 
++_EVENT_CELLS = ("A_AND_B", "A_ONLY", "B_ONLY", "NEITHER")
++
++
++def _event_questions(questions):
++    """A finite ordered batch of (event cell set, conditioning cell set)."""
++    if type(questions) not in (tuple, list) or not questions:
++        raise PartialIdentificationError("EXACT_EVENT_QUESTION_BATCH_REQUIRED")
++    def cells(value):
++        if (type(value) is not tuple or any(type(c) is not str or c not in _EVENT_CELLS for c in value)
++                or len(set(value)) != len(value)):
++            raise PartialIdentificationError("EXACT_DISTINCT_EVENT_CELLS_REQUIRED")
++        return tuple(c for c in _EVENT_CELLS if c in value)
++    out = []
++    for question in questions:
++        if type(question) is not tuple or len(question) != 2:
++            raise PartialIdentificationError("EXACT_EVENT_AND_CONDITION_REQUIRED")
++        out.append((cells(question[0]), cells(question[1])))
++    return tuple(out)
++
++
++def _event_constraint_answers(questions, couplings):
++    """Project a *shared* feasible family, never add independent cell extrema.
++
++    For a convex hull, a conditional ratio with positive denominator is a
++    denominator-weighted average of ratios at positive-denominator vertices.
++    Zero-denominator vertices do not define a conditional and are retained
++    separately as feasible undefined cases. Both extrema are attained at
++    supplied feasible vertices. Caller must establish their sufficiency.
++    """
++    vertices = tuple({c: Fraction(v[c]["numerator"], v[c]["denominator"])
++                      for c in _EVENT_CELLS} for v in couplings)
++    answers = []
++    for event, given in questions:
++        base = {"event_cells": list(event), "given_cells": list(given),
++                "interval": None, "conditioning_mass_interval": None,
++                "conditioning_state": "UNASSESSABLE", "identification": "HELD",
++                "extremal_witnesses": None}
++        if not vertices:
++            answers.append(base)
++            continue
++        numerators = [sum((v[c] for c in event if c in given), Fraction(0)) for v in vertices]
++        denominators = [sum((v[c] for c in given), Fraction(0)) for v in vertices]
++        dmin, dmax = min(denominators), max(denominators)
++        base["conditioning_mass_interval"] = {"lower": _fraction(dmin), "upper": _fraction(dmax)}
++        if dmax == 0:
++            answers.append({**base, "conditioning_state": "ALWAYS_ZERO__CONDITIONAL_UNDEFINED",
++                            "identification": "UNDEFINED"})
++            continue
++        ratios = [(n/d, i) for i, (n,d) in enumerate(zip(numerators, denominators)) if d > 0]
++        lo, low_i = min(ratios); hi, high_i = max(ratios)
++        answers.append({**base, "conditioning_state": "ZERO_POSSIBLE__BOUND_WHERE_DEFINED" if dmin == 0 else "STRICTLY_POSITIVE",
++            "identification": "POINT_IDENTIFIED_NOT_OBSERVED" if lo == hi else
++                "UNINFORMATIVE_UNIT_INTERVAL" if lo == 0 and hi == 1 else "SHARP_NONPOINT_BOUND",
++            "interval": {"lower": _fraction(lo), "upper": _fraction(hi)},
++            "extremal_witnesses": {"lower": couplings[low_i], "upper": couplings[high_i]}})
++    return answers
++
++
++def ask_partial_repertoire_events(*, relation: PartiallyIdentifiedRepertoire,
++                                  questions, **source):
++    """Replay the existing finite-frame relation once, then answer a batch.
++
++    Each event and conditioner is a union of the four existing disjoint
++    configurations. No new I03, frame, respondent joint or coupling choice.
++    Finite-frame endpoints are integer-compatible and attain the extrema.
++    """
++    plan = _event_questions(questions)
++    fresh = replay_unobserved_overlap(relation=relation, **source)
++    m = fresh.material()
++    positive = m["state"] == "SHARP_PARTIAL_IDENTIFICATION_CONDITIONAL_ON_COMMON_FINITE_FRAME"
++    couplings = tuple(m["countercouplings"].values()) if positive else ()
++    return {"contract": "S04_PARTIAL_REPERTOIRE_EVENT_CONSTRAINTS@1",
++            "relation_ref": fresh.ref.as_dict(), "state": m["state"],
++            "grade": m.get("grade"), "hold_reason": m.get("hold_reason"),
++            "answers": _event_constraint_answers(plan, couplings),
++            "selected_coupling": None, "not_an_observed_joint_or_person": True}
++
++
+ __all__ = [
+     "CONTRACT", "BRIDGE_OPERATION", "BRIDGE_KIND", "GRADE",
+     "PartialIdentificationError", "PartiallyIdentifiedRepertoire",
+     "identify_unobserved_overlap", "replay_unobserved_overlap",
+-    "ask_partial_repertoire_configuration",
++    "ask_partial_repertoire_configuration", "ask_partial_repertoire_events",
+ ]
+--- a/rawlsing_next/pre553_s04_uncertain_repertoire.py
++++ b/rawlsing_next/pre553_s04_uncertain_repertoire.py
+@@ -33,6 +33,7 @@
+ from rawlsing_next.pre553_s04_observed_research import S04ObservedKnowledge
+ from rawlsing_next.pre553_s04_partially_identified_repertoire import (
+     PartialIdentificationError, _marginal, _fraction,
++    _event_questions, _event_constraint_answers,
+ )
+ 
+ CONTRACT = "S04_SOURCE_QUALIFIED_UNCERTAIN_REPERTOIRE@1"
+@@ -425,6 +426,50 @@
+     }
+ 
+ 
++def _event_polytope_vertices(al, au, bl, bu):
++    """Vertices of existing 2x2 Fréchet feasible polytope.
++
++    The overlap lies between max(0,a+b-1) and min(a,b). Each
++    boundary graph is affine on the rectangle split by a+b=1 or a=b.
++    Its extrema vertices project to rectangle corners or edge crossings.
++    Include both overlap endpoints at each such point. Extra feasible
++    points cannot widen the sharp range. Exact rational arithmetic only.
++    """
++    points = {(a,b) for a in (al,au) for b in (bl,bu)}
++    for a in (al,au):
++        points.update((a,b) for b in (a,1-a) if bl <= b <= bu)
++    for b in (bl,bu):
++        points.update((a,b) for a in (b,1-b) if al <= a <= au)
++    return tuple(_coupling(a,b,j) for a,b in sorted(points)
++                 for j in sorted({max(Fraction(0),a+b-1), min(a,b)}))
++
++
++def ask_uncertain_repertoire_events(*, relation: UncertainRepertoire,
++                                    questions, **source):
++    """Source-replay and project joint constraints without selecting a law.
++
++    Coverage is inherited from the same simultaneous marginal guarantees;
++    no new estimation, confidence method, independence, or person sampling.
++    A possible zero conditioning mass is explicitly distinct from certainty.
++    """
++    plan = _event_questions(questions)
++    fresh = replay_uncertain_unobserved_overlap(receipt=relation, **source)
++    m = fresh.material()
++    positive = m["state"] == "SHARP_PARTIAL_ID_UNDER_ISSUED_POPULATION_INTERVALS"
++    vertices = ()
++    if positive:
++        l, r = m["left_issued_population_interval"], m["right_issued_population_interval"]
++        vertices = _event_polytope_vertices(
++            _rat(l["parameter_lower"], "A_LO"), _rat(l["parameter_upper"], "A_HI"),
++            _rat(r["parameter_lower"], "B_LO"), _rat(r["parameter_upper"], "B_HI"))
++    return {"contract": "S04_UNCERTAIN_REPERTOIRE_EVENT_CONSTRAINTS@1",
++            "relation_ref": fresh.ref.as_dict(), "state": m["state"],
++            "grade": m.get("grade"), "hold_reason": m.get("hold_reason"),
++            "simultaneous_coverage_lower_bound": m["simultaneous_coverage_lower_bound"],
++            "answers": _event_constraint_answers(plan, vertices),
++            "selected_coupling": None, "not_an_observed_joint_or_person": True}
++
++
+ __all__ = [
+     "CONTRACT", "INTERVAL_OPERATION", "BRIDGE_OPERATION", "INTERVAL_COVERAGE",
+     "BRIDGE_KIND", "GRADE", "UNISSUED", "UncertainRepertoireError",
