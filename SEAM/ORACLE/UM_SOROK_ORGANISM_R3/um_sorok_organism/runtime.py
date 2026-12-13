@@ -864,6 +864,18 @@ class ConstitutiveRuntime:
                 *[a for o in options for a in o.get('practical_alternatives',[])]]
             annotate_options(actor,particular_alternatives)
             annotate_affects(actor,particular_alternatives,e.location)
+            from .particular_interactivity import annotate as annotate_particular_interactivity
+            native_alternatives=[a for o in options for a in o.get('practical_alternatives',[])]
+            annotate_particular_interactivity(actor,[*addressed_options,*native_alternatives],e.location)
+            # Match the exact packet copies to the native selected alternatives.
+            from .particular_interactivity import KIND as PARTICULAR_INTERACTIVITY
+            by_option={}
+            for a in native_alternatives:by_option.setdefault(a['option_id'],[]).append(a)
+            for a in flat_alternatives:
+                rows=by_option.get(a['option_id'],[])
+                if len(rows)!=1:continue
+                currents=[q for q in rows[0].get('interactivity_currents',[]) if q.get('course_relation_kind')==PARTICULAR_INTERACTIVITY]
+                if currents:a.setdefault('interactivity_currents',[]).extend(copy(currents))
             undertaking_options=(offer_undertaking_attention(actor,world,e,
                 situated.get('attention_frame',{}).get('focally_eligible_cue_refs',[]))
                 if requesting_actor is None and any(o['action']=='ORIENT' for o in options) else [])
@@ -1542,7 +1554,7 @@ class ConstitutiveRuntime:
                         or private_choice is not None or undertaking_choice is not None):
                     raise ValueError('INTERACTIVITY_CONFLICTING_SELECTION')
                 practical['interactivity_deferral']=qualify_interactivity_deferral(
-                    flat_alternatives,selected_alternative,proposed['defer_course_option_id'],e.location)
+                    [*flat_alternatives,*addressed_options],selected_alternative,proposed['defer_course_option_id'],e.location)
             if (selected_alternative and proposed.get('practical_option_id')==
                     selected_alternative['option_id'] and trial_choice is None
                     and selected_alternative.get('cross_object_attention_analytic_only')):
@@ -2287,6 +2299,8 @@ class ConstitutiveRuntime:
                     if actors[aid]['forms'].get(fid,{}).get('adult_historical_basis')]}
                    if personally_done and own_selection['status']=='ACTOR_POLICY_SELECTED_PROJECT_COURSE'
                    and any(f.get('adult_historical_basis') for f in actors[aid]['forms'].values()) else {}),
+                **({'particular_interactivity_exercise_analytic_only':copy(experience['own_practical_selection']['interactivity_relation_analytic_only'])}
+                   if ((experience.get('own_practical_selection') or {}).get('interactivity_relation_analytic_only') or {}).get('course_relation_kind')=='PARTICULAR_PERSON_USE_TIME' else {}),
                 **({'material_cultural_relation_exercise':copy(experience['own_practical_selection']['interactivity_relation_analytic_only'])}
                    if ((experience.get('own_practical_selection') or {}).get('interactivity_relation_analytic_only') or {}).get('course_relation_kind')=='MATERIAL_CULTURAL_USE_TIME' else {}),
                 **({'interactivity_deferral':copy(experience['own_practical_selection']['interactivity_deferral'])}
