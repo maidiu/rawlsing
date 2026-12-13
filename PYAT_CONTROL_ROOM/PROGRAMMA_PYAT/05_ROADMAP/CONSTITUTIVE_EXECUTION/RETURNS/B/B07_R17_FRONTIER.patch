@@ -1,0 +1,91 @@
+--- a/data/ddm_build_copy/recovery_integration/semantic_relation_R1_through_Job3/R1_20260825/PRE_MAIN_RECONCILIATION_R1/PROJECT_INHERITANCE_R1/CAMPAIGNS/N028_FIELD_FORGE/HISTORICAL_VISION_SOURCE_LEDGER_20261122/EXTERNAL_STRUCTURAL_EVIDENCE/authored_world_handoff.py
++++ b/data/ddm_build_copy/recovery_integration/semantic_relation_R1_through_Job3/R1_20260825/PRE_MAIN_RECONCILIATION_R1/PROJECT_INHERITANCE_R1/CAMPAIGNS/N028_FIELD_FORGE/HISTORICAL_VISION_SOURCE_LEDGER_20261122/EXTERNAL_STRUCTURAL_EVIDENCE/authored_world_handoff.py
+@@ -176,6 +176,80 @@
+     ]
+ 
+ 
++def _verify_concept_frontier(concept_inquiry, checkpoint, records):
++    """Replay R16's existing determinant/unit/result identities and unknowns.
++
++    Integrity of the supplied sourcefree transcript is not source authority.
++    No replay of empirical queries, semantic callbacks or scheduler execution.
++    """
++    from rawlsing_next.pre553_discovery_adaptive import AdaptiveSearchResult
++    from rawlsing_next.pre553_empirical_objects import ExactRef, semantic_hash, canonical_json
++
++    def seal(kind, payload):
++        digest = semantic_hash(payload)
++        return ExactRef(kind, "urn:rawlsing:ff:r16:" + kind.lower() + ":" + digest, digest)
++
++    if (canonical_json(checkpoint.as_dict()) != canonical_json(concept_inquiry["checkpoint"])
++            or concept_inquiry["scheduler_state"] != checkpoint.completeness_state):
++        raise ValueError("concept inquiry checkpoint/frontier mismatch")
++    menu = concept_inquiry["menu"]
++    if (type(menu) is not list or not menu
++            or any(type(m) is not dict or type(m.get("id")) is not str or not m["id"] for m in menu)):
++        raise ValueError("concept inquiry menu mismatch")
++    keys = [m["id"] for m in menu]
++    if keys != sorted(set(keys)):
++        raise ValueError("concept inquiry menu mismatch")
++    by_id = {m["id"]: m for m in menu}
++    seed = records[0]["inquiry"]
++    determinant_material = {"menu": menu, "seed": seed,
++        "initial_concept": concept_inquiry["initial_concept"],
++        "policy": "R16_CATALOG_MENU_LOCAL_EVIDENCE_ONLY"}
++    mode = concept_inquiry.get("inquiry_source_mode")
++    if mode is not None:
++        if mode != "RETAINED_SOURCEFREE_ONLY__NO_NEW_I03":
++            raise ValueError("concept inquiry source mode mismatch")
++        determinant_material["inquiry_source_mode"] = mode
++    if any(r.get("inquiry_source_mode") != mode for r in records):
++        raise ValueError("concept inquiry source mode mismatch")
++    diagnostic_presence = ["observation_diagnostics" in r for r in records]
++    if any(diagnostic_presence):
++        if not all(diagnostic_presence):
++            raise ValueError("concept inquiry observation mode mismatch")
++        determinant_material["observation_diagnostics"] = "S04_TYPED_AGGREGATE_ONLY"
++    determinant = seal("FF_CONCEPT_INQUIRY_DETERMINANT", determinant_material)
++    if determinant != checkpoint.determinant_state_ref:
++        raise ValueError("concept inquiry determinant/menu mismatch")
++    units = {k: seal("FF_CONCEPT_INQUIRY_UNIT", {"determinant": determinant.as_dict(), "id": k}) for k in keys}
++    known = {u.unit_ref.key: u for u in checkpoint.known_units}
++    if (seed not in units or checkpoint.root_unit_refs != (units[seed],)
++            or not set(known) <= {u.key for u in units.values()}):
++        raise ValueError("concept inquiry unit/menu mismatch")
++    visited = set()
++    previous = concept_inquiry["initial_concept"]
++    for record, visit in zip(records, checkpoint.visits):
++        key = record["inquiry"]
++        if (key not in units or key in visited or visit.unit.unit_ref != units[key]
++                or visit.unit != known.get(visit.unit.unit_ref.key)
++                or canonical_json(record["query"]) != canonical_json(by_id[key])
++                or record["concept_before"] != previous):
++            raise ValueError("concept inquiry visit/menu mismatch")
++        visited.add(key)
++        previous = record["development"]["concept"]
++    pending = {ref.key for ref in checkpoint.unvisited_unit_refs}
++    unexamined = [{"id": k, "state": "UNKNOWN_SCHEDULED" if units[k].key in pending
++                   else "UNKNOWN_NOT_SELECTED"} for k in keys if k not in visited]
++    if canonical_json(concept_inquiry["unexamined"]) != canonical_json(unexamined):
++        raise ValueError("concept inquiry unexamined frontier mismatch")
++    # result_ref is checkpoint-derived and independent of run_budget. This
++    # validates the existing semantic result, not the unavailable run replay_ref.
++    result = AdaptiveSearchResult(discovery_authority_ref=checkpoint.discovery_authority_ref,
++        search_policy_ref=checkpoint.search_policy_ref, determinant_state_ref=determinant,
++        checkpoint=checkpoint, start_checkpoint_ref=None, run_budget=len(records),
++        visited_this_run=checkpoint.visited_unit_refs)
++    if concept_inquiry["search_ref"] != result.result_ref.as_dict():
++        raise ValueError("concept inquiry search result identity mismatch")
++
++
+ def formation_repertoire_offers(concept_inquiry):
+     """R17: exact source-local alternative repertoire offers from R16.
+ 
+@@ -202,6 +276,7 @@
+     if (concept_inquiry["concept"]!=records[-1]["development"]["concept"]
+             or concept_inquiry["determinant_ref"]!=checkpoint.determinant_state_ref.as_dict()):
+         raise ValueError("concept result/checkpoint mismatch")
++    _verify_concept_frontier(concept_inquiry, checkpoint, records)
+     offers, slices = {}, []
+     for rec, visit in zip(records,checkpoint.visits):
+         sealed=visit.outcome.sealed_result_ref
