@@ -343,9 +343,18 @@ def source_qualified_appraisal_candidates(actor, experience, event_ref):
     cues=[c for c in experience.get('perceived_cues',[])
           if type(c) is dict and type(c.get('id')) is str]
     if not cues:return []
+    from .particular_expectation import KEY,receipt_relevant_expectations
+    particular=_appraisal_rows(actor,experience,event_ref,cues,receipt_relevant_expectations(actor,experience))
+    generic=_appraisal_rows(actor,experience,event_ref,cues,[e for e in actor.get('expectations',[])[-128:] if type(e) is dict and KEY not in e])
+    # Preserve a bounded ordinary prefix, with two reserved typed slots
+    # when qualified. Unused capacity returns to either existing family.
+    return (generic[:6]+particular[:2]+generic[6:]+particular[2:])[:8]
+
+
+def _appraisal_rows(actor,experience,event_ref,cues,expectations):
     from .particular_expectation import KEY,current_basis
     candidates=[]
-    for exp in actor.get('expectations',[])[-128:]:
+    for exp in expectations:
         if (type(exp) is not dict or exp.get('origin_event')==event_ref
                 or not exp.get('id')):
             continue
@@ -404,7 +413,8 @@ def source_qualified_appraisal_candidates(actor, experience, event_ref):
                 'other_unselected_paths':'UNKNOWN_NOT_OBSERVED',
                 'source_grade':GRADE,
             })
-    return candidates[:8]
+            if len(candidates)>=8:return candidates
+    return candidates
 
 
 def conservative_appraisal_proposal(candidates):
@@ -584,8 +594,9 @@ def possible_activity_affects(actor, experience, event_ref):
     private_offers=particular_private_affect_offers(actor,experience,event_ref)
     if not received:return private_offers
     projects={p['id']:p for p in actor.get('projects',[]) if p.get('status','active')=='active'}
+    from .particular_expectation import KEY,receipt_relevant_expectations,particular_affect_bases
     expectations=[e for e in actor.get('expectations',[])[-128:]
-                  if e.get('actor')==aid and e.get('project_id') in projects]
+                  if KEY not in e and e.get('actor')==aid and e.get('project_id') in projects]
     prior_affects=[];lineage_digests={}
     for exp in expectations:
         for aff in exp.get('affective_organizations',[])[-16:]:
@@ -601,16 +612,17 @@ def possible_activity_affects(actor, experience, event_ref):
                 prior_affects.append((exp,aff))
     offers=(private_offers+possible_ordinary_project_affects(actor,experience,event_ref))[:12]
     if len(offers)>=12:return offers
+    # Typed first-order offers are source-preselected across retained
+    # history, separately from generic ancestry. Two bounded slots after
+    # existing private/ordinary offers; no automatic new valuation.
+    particular=[]
+    for exp in receipt_relevant_expectations(actor,experience):
+        if exp.get('project_id') not in projects:continue
+        particular.extend(particular_affect_bases(actor,exp,experience,event_ref))
+        if len(particular)>=2:break
+    offers.extend(particular[:min(2,12-len(offers))])
+    if len(offers)>=12:return offers
     for exp in expectations:
-        # Reuse the incumbent affect writer, but require this exact
-        # particular person's prior appraisal and distinct actual later sign.
-        # Keep the bounded first-order route separate from generic ancestry.
-        if 'particular_address_context' in exp:
-            from .particular_expectation import particular_affect_bases
-            for b in particular_affect_bases(actor,exp,experience,event_ref):
-                offers.append(b)
-                if len(offers)>=12:return offers
-            continue
         origin=by_event.get(exp.get('origin_event'))
         pid=exp['project_id']
         ctx=exp.get('singing_course_context')

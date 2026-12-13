@@ -275,6 +275,49 @@ def annotate_options(owner, alternatives):
         if rows:alt['particular_address_appraisals']=copy(list(reversed(rows)))
 
 
+def receipt_relevant_expectations(owner,experience):
+    """Cheap exact source/feature preselection, not historical standing.
+
+    Retained old particular expectations may acquire new meaning from an
+    actual addressed or indirect sign. Unrelated history cannot consume the
+    qualification budget. The incumbent current_basis still decides standing.
+    """
+    if experience.get('actor')!=owner.get('id'):return []
+    by_other={}
+    for sign in evidence_signs(experience):
+        by_other.setdefault(sign['source_actor'],set()).update(sign['tags'])
+    if not by_other:return []
+    out=[]
+    for exp in reversed(owner.get('expectations',[])):
+        ctx=exp.get(KEY)
+        if (not isinstance(ctx,dict) or exp.get('actor')!=owner.get('id')
+                or ctx.get('actor')!=owner.get('id') or ctx.get('project_ref')!=exp.get('project_id')):continue
+        terms=by_other.get(ctx.get('recipient_ref'))
+        if terms and terms.intersection(t.casefold() for t in exp.get('anticipated_difference',{}).get('sign_tags',[]) if isinstance(t,str)):
+            out.append(exp)
+    return out
+
+
+def comparison_relevant_parents(owner,rec):
+    """Only the selected personally received source, not generic memory tags."""
+    keys=set()
+    for source in rec.get('comparison_sources',[]):
+        q=source.get('option',{});w=q.get('received_event_memory')
+        if not isinstance(w,dict):continue
+        key=(q.get('memory_event_ref'),q.get('memory_experience_ref'),w.get('source_actor'),w.get('sign_ref'))
+        if all(_text(x) for x in key) and w.get('event_ref')==key[0]:keys.add(key)
+    if not keys:return
+    active={p['id'] for p in owner.get('projects',[]) if p.get('status','active')=='active'}
+    for exp in reversed(owner.get('expectations',[])):
+        ctx=exp.get(KEY)
+        if (not isinstance(ctx,dict) or exp.get('actor')!=owner.get('id')
+                or ctx.get('actor')!=owner.get('id') or exp.get('project_id') not in active):continue
+        for parent in reversed(exp.get('affective_organizations',[])):
+            b=parent.get('basis',{})
+            key=(parent.get('origin_event_ref'),b.get('current_experience_ref'),ctx.get('recipient_ref'),b.get('current_cue_ref'))
+            if parent.get('depth')==1 and key in keys:yield exp,parent
+
+
 def particular_affect_bases(owner, exp, experience, event):
     """Optional first-order significance of a distinct subsequent encounter.
 
@@ -372,17 +415,13 @@ def particular_private_affect_offers(owner,experience,event):
     rec=_one([r for m in owner.get('memories',[]) for r in m.get('private_rehearsals',[])
               if r.get('event_ref')==event and r.get('experience_ref')==experience.get('ref')])
     if not rec or rec.get('location')!=experience.get('location') or rec.get('clock')!=experience.get('clock'):return []
-    active={p['id'] for p in owner.get('projects',[]) if p.get('status','active')=='active'}
     out=[]
-    for exp in owner.get('expectations',[])[-256:]:
-        if KEY not in exp or exp.get('project_id') not in active:continue
-        for parent in exp.get('affective_organizations',[]):
-            if parent.get('depth')!=1:continue
-            if any(a.get('basis',{}).get('object_affect_ref')==parent.get('id')
-                   and a.get('origin_event_ref')==event for a in exp['affective_organizations']):continue
-            b=_private_affect_basis(owner,exp,parent,rec)
-            if b:out.append(b)
-            if len(out)>=4:return out
+    for exp,parent in comparison_relevant_parents(owner,rec):
+        if any(a.get('basis',{}).get('object_affect_ref')==parent.get('id')
+               and a.get('origin_event_ref')==event for a in exp['affective_organizations']):continue
+        b=_private_affect_basis(owner,exp,parent,rec)
+        if b:out.append(b)
+        if len(out)>=4:return out
     return out
 
 
