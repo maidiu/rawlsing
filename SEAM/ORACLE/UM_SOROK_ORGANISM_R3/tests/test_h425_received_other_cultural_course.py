@@ -49,6 +49,18 @@ class ReceivedOtherCulturalCourse(unittest.TestCase):
                     advance(20)
                     # Both have a current related opportunity and the particular
                     # Other present; only one actually received the earlier act.
+                    if hearing:
+                        from um_sorok_organism.constitution import actor_access
+                        w=r.ledger.world()[1];actors=r.ledger.actors();b=actors['b']
+                        access=actor_access(b,w)
+                        p=w['ordinary_occasion_charters']['evening'];ref=drop_in_ref('evening',18)
+                        self.assertTrue(_present_received_singing_history(w,b,access,p,ref))
+                        for field in ('received_event_source_analytic_only','received_sensory_modalities_analytic_only','lived_affect_signs_analytic_only'):
+                            severed=deepcopy(b)
+                            for path in severed['evidence_paths']:
+                                if received[0]['received_sign_ref'] in path.get('received_cue_refs',[]):path.pop(field,None)
+                            self.assertFalse(_present_received_singing_history(w,severed,access,p,ref))
+                        self.assertEqual(r.ledger.actor('b')[1],b)
                     x=r.step('b');self.assertEqual(x['attempt'],'SING' if hearing else 'WAIT')
                     self.assertEqual(x['status'],'PERFORMED')
                     self.assertTrue(packets[-1])

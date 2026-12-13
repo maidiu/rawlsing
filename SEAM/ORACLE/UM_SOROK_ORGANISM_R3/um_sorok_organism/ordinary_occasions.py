@@ -793,9 +793,6 @@ def _present_received_singing_history(world,actor,access,program,window_ref):
         for cue in path.get('lived_affect_signs_analytic_only',[]):
             if cue.get('kind')=='performed_sing' and cue.get('source_actor') in visible:
                 paths.setdefault(cue.get('ref'),[]).append((path,cue))
-    parts={}
-    for part in actor.get('participation_history',[]):
-        parts.setdefault((part.get('event_ref'),part.get('experience_ref')),[]).append(part)
     result=[]
     for oid,row in sorted(sources.items(),key=lambda q:(q[1]['clock'],q[0]),reverse=True):
         evs=events.get(oid,[])
@@ -816,19 +813,24 @@ def _present_received_singing_history(world,actor,access,program,window_ref):
                 or local.get('source_actor')!=other or ref not in path.get('received_cue_refs',[])):continue
         evref=path.get('event');ex=path.get('experience_ref')
         if not all(type(x) is str and x for x in (evref,ex)):continue
-        pp=parts.get((evref,ex),[])
-        if len(pp)!=1:continue
-        q=pp[0]
-        if (q.get('actor')!=a or q.get('experienced_clock')!=clock
-                or q.get('own_attempted_operation') is not None or q.get('own_status')!='OBSERVED'
-                or ref not in q.get('received_cue_refs',[])
-                or q.get('id')!=stable_id('participation',{'actor':a,'event':evref,'experience':ex,'operation':None})):continue
+        # M1's existing exact passive-reception writer is the source;
+        # distributed_power explicitly does not record mere observation as
+        # participation. Never manufacture participation or somatic relief.
+        reception=path.get('received_event_source_analytic_only')
+        if (not isinstance(reception,dict) or reception.get('actor')!=a
+                or reception.get('event_ref')!=evref or reception.get('experience_ref')!=ex
+                or reception.get('clock')!=clock or reception.get('location')!=program['site']
+                or reception.get('no_own_attempt_or_other_mind_inferred') is not True
+                or path.get('own_action') is not None
+                or path.get('purpose_status')!='NO_ACTOR_AUTHORED_ATTEMPT'
+                or path.get('practical_option_ref') is not None
+                or [x for x in reception.get('signs',[]) if x.get('ref')==ref]!=[local]):continue
         if any(x['other_as_received']==other for x in result):continue
         # Actor packet contains the personal receipt and present sign only:
         # no world roster, hidden reservation, other history, or objective ID.
         b={'other_as_received':other,'heard_at_clock':clock,'heard_at_site':program['site'],
             'received_sign_ref':ref,'own_experience_ref':ex,
-            'own_sensory_receipt_ref':path[FIELD]['id'],'own_participation_ref':q['id'],
+            'own_sensory_receipt_ref':path[FIELD]['id'],'own_received_event_ref':evref,
             'present_coactor_cue_ref':visible[other][0]['id'],
             'not_present_recall_interest_or_other_willingness':True}
         result.append(b)
