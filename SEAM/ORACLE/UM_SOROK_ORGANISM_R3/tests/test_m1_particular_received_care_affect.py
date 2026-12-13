@@ -43,7 +43,11 @@ class ParticularCareAffect(unittest.TestCase):
                 try:
                     w=blank_world()
                     w['sites']['home']['ordinary_environment']={'source_ref':'care visibility','origin_clock':0,
-                        'phases':[{'ticks':12,'light':'dark' if mode in ('anonymous','unseen') else 'lit','sound_path':'audible'}]}
+                        # The incumbent varying-environment contract requires
+                        # two distinct phases. All tested events are in phase 0;
+                        # the later phase supplies no new cue to those events.
+                        'phases':[{'ticks':12,'light':'dark' if mode in ('anonymous','unseen') else 'lit','sound_path':'audible'},
+                                  {'ticks':12,'light':'lit' if mode in ('anonymous','unseen') else 'dark','sound_path':'audible'}]}
                     if mode=='anonymous':
                         w['sites']['home']['direct_care_contact']={'policy':POLICY,'source_ref':'contact','quality':'warm','threshold':.05}
                     child=newborn('child','Child');child['body']['comfort']=.30
