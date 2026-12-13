@@ -1,0 +1,29 @@
+{
+  "id": "S-F6",
+  "source_lock": {
+    "cut": "f66d102ff09d76b6a125307e775669222b363b1a",
+    "path": "PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CURRENT_SEAM_STATES.jsonl",
+    "blob": "22884723054efa2bf94f2a3447b7729fca04122b",
+    "policy": "UNRECEIVED_NAMED_CANDIDATE"
+  },
+  "expected_row_blob": "5b8dd92d8164454474968eab02d9e59437df5626",
+  "field": "g4_next_action",
+  "expected_before": "S07: align sources/estimands, implement nonpooled partial-ID and world receiver",
+  "proposed_after": "S07: align sources/estimands, implement nonpooled partial-ID and world receiver\nCEI-C09 source-static and A09 actual detached historical F6M witness: source-local evidence survives absent qualified overlap/composition; existing F6M candidate synthesize preserves covered/uncovered mass and refuses incomplete point distribution. Generated uniform fixture covered 4/5, uncovered 1/5, formal-event bound [2/5,3/5] from shared mass once; summing cell upper bounds gives loose 4/5, not sharp. Complete variant actual SUPPORTED_MODEL 1/2 with no real-use rights. Existing complementary_binary_bounds .7/.6 gives [.3,.6], independence .42 unmeasured. Existing I07 exact comparator/overlap/estimand guards and R5 Q018/Q020; no new universal solver. Targeted fresh acquisition only if demanded decision not identified at permitted grade. N7→N9 only if selected family demands. Actual qualified original source, target/risk/weight/uncertainty, arbitrary-event consumer and native world read remain held.",
+  "evidence": [
+    {
+      "commit": "81a236782a5007b7638f1e568084ba2d2a35588a",
+      "path": "PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/C/C09_CONSTRAINED_COMPOSITION_AND_HISTORICAL_TRANSPORT.md",
+      "blob": "7bf4579e84dd3d36664b7a48eb509cc7f6c1802d",
+      "grade": "SOURCE_STATIC_CORRESPONDENCE"
+    },
+    {
+      "commit": "dc44148cf91c391c74b9d7187cb52fab48a98f58",
+      "path": "PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/20261213_A09_CONSTRAINED_CONSTRUCTION.md",
+      "blob": "5d8cee1bb580bf82b1092f0a5c060e40938581bb",
+      "grade": "A_EXECUTED_HISTORICAL_F6M_DETACHED_GENERATED_WITNESS"
+    }
+  ],
+  "justification": "Preserve original next action and append exact qualified source-static and executed generated witness. Existing owner alone dispositions paired progress and G4; no strategy change.",
+  "adverse": "Historical detached candidate only; no native/real-use authority, arbitrary-event solver, original population/history inference, actual downstream owner adoption or selected product. No FORGE/FF release."
+}
