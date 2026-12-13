@@ -117,16 +117,22 @@ def freeze_operative_witness(actor_id,clock,options,chosen_action,proposal,provi
         return recorded
     if 'relational_coenactment_ref' in proposal:
         from .types import stable_id,copy
-        from .psychodynamics import RELATIONAL_COENACTMENT_OPERATIONS
+        from .psychodynamics import (RELATIONAL_COENACTMENT_OPERATIONS,
+            LEGACY_RELATIONAL_COENACTMENT_OPERATIONS,coenactment_option_binding)
         rows=[r for r in chosen[0].get('relational_coenactments',[]) if r['id']==proposal['relational_coenactment_ref']]
         if (len(rows)!=1 or chosen_action not in RELATIONAL_COENACTMENT_OPERATIONS or selected_projects
                 or chosen[0].get('possible_end_trials')
                 or any(proposal.get(k) is not None for k in ('possible_end_trial_id','project_id','project_ids'))):
             raise ValueError('OPERATIVE_UNISSUED_RELATIONAL_COENACTMENT')
         r=rows[0];alts=chosen[0].get('practical_alternatives',[])
-        if (len(alts)!=1 or alts[0].get('option_id')!=r['option_ref'] or proposal.get('practical_option_id')!=r['option_ref']
-                or alts[0].get('project_id') is not None or alts[0].get('binding_status')!='UNATTRIBUTED_OPERATION'
-                or alts[0].get('world_request')!={'operation':chosen_action,'addressed_party_ref':None,'material_object_ref':None}):
+        legacy=chosen_action in LEGACY_RELATIONAL_COENACTMENT_OPERATIONS
+        matches=[a for a in alts if a.get('option_id')==r['option_ref']]
+        if (len(matches)!=1 or (legacy and len(alts)!=1)
+                or proposal.get('practical_option_id')!=r['option_ref']):
+            raise ValueError('OPERATIVE_UNQUALIFIED_RELATIONAL_COENACTMENT_OPTION')
+        binding=coenactment_option_binding(matches[0],actor_id,clock,chosen_action)
+        if (not binding or (legacy and 'practical_binding' in r)
+                or (not legacy and (r.get('practical_binding')!=binding or r.get('semantic_selection_only') is not True))):
             raise ValueError('OPERATIVE_UNQUALIFIED_RELATIONAL_COENACTMENT_OPTION')
         if (r['actor']!=actor_id or r['as_of_clock']!=clock or r['operation']!=chosen_action
                 or r['id']!=stable_id('relational_coenactment',{k:v for k,v in r.items() if k!='id'})
@@ -150,7 +156,7 @@ def freeze_operative_witness(actor_id,clock,options,chosen_action,proposal,provi
         if any(g.get('polarity')!='APPROACH' for g in extra):
             raise ValueError('OPERATIVE_UNQUALIFIED_RELATIONAL_COENACTMENT')
         native=provider_grade=='SOURCEFREE_RULE_BASED_PLACEHOLDER_NO_LLM'
-        if (extra or counter) and (native or r.get('semantic_selection_only') is not True
+        if (extra or counter or not legacy) and (native or r.get('semantic_selection_only') is not True
                 or set(proposal)-{'task','action','practical_option_id','relational_coenactment_ref','semantic_grade','purpose_selection_grade','basis'}):
             raise ValueError('OPERATIVE_EXTENDED_COENACTMENT_REQUIRES_EXPLICIT_SEMANTIC_CHOICE')
         if native and (proposal.get('purpose_selection_grade')!='SOURCEFREE_RELATIONAL_COENACTMENT' or proposal.get('basis')!=[r['id']]):

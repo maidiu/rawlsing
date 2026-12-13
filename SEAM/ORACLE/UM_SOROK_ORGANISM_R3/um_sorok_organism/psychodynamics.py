@@ -126,7 +126,43 @@ def enact_currents(constitution, access, active_forms, candidates, relational=No
 # and an independently formed direct approach can make the same particular
 # embodied/vocal operation positively joint. No force addition, no default
 # settlement of opposed currents or adjudication of other practical targets.
-RELATIONAL_COENACTMENT_OPERATIONS=frozenset(('SING','REST'))
+# Preserve the legacy offline route; all extensions require explicit semantic
+# election. No bodily eligibility or independent world authority is added.
+LEGACY_RELATIONAL_COENACTMENT_OPERATIONS=frozenset(('SING','REST'))
+EXPLICIT_TARGETLESS_COENACTMENT_OPERATIONS=frozenset(('PRACTICE','EAT','WORK'))
+PARTICULAR_MATERIAL_COENACTMENT_OPERATIONS=frozenset(('INSPECT','REPAIR'))
+RELATIONAL_COENACTMENT_OPERATIONS=(LEGACY_RELATIONAL_COENACTMENT_OPERATIONS |
+    EXPLICIT_TARGETLESS_COENACTMENT_OPERATIONS | PARTICULAR_MATERIAL_COENACTMENT_OPERATIONS)
+
+
+def coenactment_option_binding(alt,actor,clock,operation):
+    """Qualify an incumbent practical option, not a new affordance or motive.
+
+    Operation-level historical currents do not establish a concern about
+    a particular object. The material election is a separate own selection.
+    """
+    from .types import stable_id
+    if (not isinstance(alt,dict) or alt.get('actor')!=actor or alt.get('as_of_clock')!=clock
+            or alt.get('operation')!=operation or alt.get('project_id') is not None):
+        return None
+    request=alt.get('world_request')
+    if (not isinstance(request,dict) or set(request)!={'operation','addressed_party_ref','material_object_ref'}
+            or request['operation']!=operation or request['addressed_party_ref'] is not None):return None
+    obj=request['material_object_ref']
+    if operation in PARTICULAR_MATERIAL_COENACTMENT_OPERATIONS:
+        if (type(obj) is not str or not obj
+                or alt.get('grounds_status')!='PRESENT_MATERIAL_OBJECT_NOT_ASSUMED_MOTIVE'
+                or alt.get('binding_status')!='OBJECT_CURRENTLY_VISIBLE_NOT_EVIDENCE_OF_RIGHTS'
+                or alt.get('option_id')!=stable_id('object_practical_option',{
+                    'actor':actor,'clock':clock,'operation':operation,'object':obj})):return None
+        return {'kind':'CURRENT_MATERIAL_OBJECT','material_object_ref':obj,
+                'not_object_specific_motive_or_rights':True}
+    if operation not in RELATIONAL_COENACTMENT_OPERATIONS:return None
+    if (obj is not None or alt.get('binding_status')!='UNATTRIBUTED_OPERATION'
+            or alt.get('option_id')!=stable_id('practical_option',{
+                'actor':actor,'clock':clock,'action':operation,'project_ref':None})):return None
+    return {'kind':'UNATTRIBUTED_OPERATION'}
+
 
 
 def _coenactment_direct_ground(constitution, ref, operation, polarity):
@@ -164,11 +200,20 @@ def annotate_relational_coenactments(constitution,access,options,currents):
                 or o.get('psychodynamic_status') not in (
                     'ACQUIRED_APPROACH_WITHOUT_RECORDED_COUNTERCURRENT','UNRESOLVED_CONTRADICTION')):continue
         alts=o.get('practical_alternatives',[])
-        if len(alts)!=1:continue
-        alt=alts[0]
-        if (alt.get('actor')!=constitution.actor or alt.get('as_of_clock')!=constitution.clock
-                or alt.get('project_id') is not None or alt.get('binding_status')!='UNATTRIBUTED_OPERATION'
-                or alt.get('world_request')!={'operation':op,'addressed_party_ref':None,'material_object_ref':None}):continue
+        legacy=op in LEGACY_RELATIONAL_COENACTMENT_OPERATIONS
+        if legacy and len(alts)!=1:continue
+        visible={c.get('material_object_ref') for c in access.cues
+                 if c.get('kind')=='material_object_present'}
+        qualified=[]
+        for alt in alts:
+            binding=coenactment_option_binding(alt,constitution.actor,constitution.clock,op)
+            if not binding:continue
+            if binding['kind']=='CURRENT_MATERIAL_OBJECT' and binding['material_object_ref'] not in visible:continue
+            if sum(x.get('option_id')==alt['option_id'] for x in alts)!=1:continue
+            qualified.append((alt,binding))
+        # Material alternatives already have the incumbent 24-object bound.
+        # Never invent a candidate object or substitute another target.
+        if not qualified:continue
         direct=[c for c in currents if c.get('kind')=='ACQUIRED_ACTION_CURRENT' and c.get('action')==op and c.get('polarity')=='APPROACH']
         indirect=[c for c in currents if c.get('kind')=='RELATIONALLY_MEDIATED_ACTION_CURRENT' and c.get('action')==op
                   and c.get('polarity')=='APPROACH' and c.get('motif_ref') in motifs and c.get('mediation_mode')=='HISTORICALLY_ACQUIRED_RELATION_TRANSDUCTION']
@@ -210,7 +255,7 @@ def annotate_relational_coenactments(constitution,access,options,currents):
             if len(counter)!=len(refs):continue
         paths=[p for p in constitution.evidence_paths if p.get('event')==f['origin'][0]]
         row={'actor':constitution.actor,'as_of_clock':constitution.clock,'location':access.location,'operation':op,
-             'option_ref':alt['option_id'],'direct_form_ref':f['id'],'direct_form_origin':copy(f['origin']),
+             'direct_form_ref':f['id'],'direct_form_origin':copy(f['origin']),
              'direct_formation_digest':digest(f['historical_formation']),'direct_origin_experience_ref':paths[0]['experience_ref'],
              'motif_ref':m['id'],'motif_origin_digest':digest(m['coactivation_origin']),
              'motif_effect_digest':digest(m['effects'][0]),
@@ -222,8 +267,14 @@ def annotate_relational_coenactments(constitution,access,options,currents):
         if counter:
             row['retained_opposition']=counter
             row['contradiction_not_resolved_by_positive_joint_course']=True
-        if len(positives)>1 or counter:row['semantic_selection_only']=True
-        row['id']=stable_id('relational_coenactment',row);o['relational_coenactments']=[row];out.append(row)
+        if len(positives)>1 or counter or not legacy:row['semantic_selection_only']=True
+        rows=[]
+        for alt,binding in qualified:
+            issued={**copy(row),'option_ref':alt['option_id']}
+            if not legacy:issued['practical_binding']=binding
+            issued['id']=stable_id('relational_coenactment',issued)
+            rows.append(issued)
+        o['relational_coenactments']=rows;out.extend(rows)
     return out
 
 

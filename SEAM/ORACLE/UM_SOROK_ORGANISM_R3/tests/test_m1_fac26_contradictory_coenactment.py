@@ -12,49 +12,70 @@ from um_sorok_organism.types import adult,blank_world
 
 
 class ContradictoryCoenactment(unittest.TestCase):
-    def arm(self,db,mode):
-        stage={'new':True,'act':'WAIT','acquire':True,'direct':False,'extra':False,'counter':False};offers=[]
+    def arm(self,db,mode,material=False):
+        op='INSPECT' if material else 'SING'
+        sign_kind='performed_'+op.lower()
+        stage={'new':not material,'act':'WAIT','acquire':True,'direct':False,'extra':False,'counter':False};offers=[]
+        objects=[]
+        def bound_options(p):
+            return [a for o in p['options'] if o['action']==op for a in o.get('practical_alternatives',[])
+                    if a.get('grounds_status')=='PRESENT_MATERIAL_OBJECT_NOT_ASSUMED_MOTIVE']
         def policy(task,p):
             if task=='expression':return {'task':task,'surface':'Ordinary life.'}
             if task=='actor_attempt':
                 if stage['act']=='JOINT':
-                    row=next(r for o in p['options'] for r in o.get('relational_coenactments',[]))
+                    rows=[r for o in p['options'] for r in o.get('relational_coenactments',[])]
+                    if material:
+                        self.assertEqual({r['practical_binding']['material_object_ref'] for r in rows},set(objects))
+                        row=next(r for r in rows if r['practical_binding']['material_object_ref']==objects[0])
+                        if mode=='wrong_object':
+                            other=next(r for r in rows if r['practical_binding']['material_object_ref']==objects[1])
+                            return {'task':task,'action':op,'relational_coenactment_ref':row['id'],
+                                    'practical_option_id':other['option_ref']}
+                    else:row=rows[0]
                     self.assertEqual([g['form_ref'] for g in row['retained_opposition']],['song-caution'])
                     self.assertEqual([g['form_ref'] for g in row['additional_direct_grounds']],['song-joy'])
                     self.assertTrue(row['semantic_selection_only'])
                     self.assertTrue(row['contradiction_not_resolved_by_positive_joint_course'])
                     from um_sorok_organism.psychodynamics import choose_relational_coenactment
                     self.assertIsNone(choose_relational_coenactment(p['options'],p['actor']['body']))
-                    return {'task':task,'action':'SING','relational_coenactment_ref':row['id'],'practical_option_id':row['option_ref']} if mode!='unattributed' else {'task':task,'action':'SING'}
+                    if mode=='unattributed':
+                        return {'task':task,'action':op,**({'practical_option_id':row['option_ref']} if material else {})}
+                    return {'task':task,'action':op,'relational_coenactment_ref':row['id'],'practical_option_id':row['option_ref']}
                 if stage['act']=='LATER':
                     return {'task':task,'action':'REST' if any('new-rest' in o.get('basis',[]) for o in p['options'] if o['action']=='REST') else 'WAIT'}
+                if material and stage['act']==op:
+                    choice=next(a for a in bound_options(p) if a['world_request']['material_object_ref']==objects[0])
+                    return {'task':task,'action':op,'practical_option_id':choice['option_id']}
                 return {'task':task,'action':stage['act']}
             if task!='development':raise AssertionError(task)
+            if material and (not objects or p.get('experience',{}).get('actor')!='a'):
+                return {'task':task,'candidates':[]}
             if stage['new']:
                 stage['new']=False
                 return {'task':task,'candidates':[
                     *[{'kind':'ADD_FORM','form':{'id':fid,'kind':'PRACTICE','content':fid,'cues':['never_current'],
-                    'always_recruitable':True,'enables':['SING'],'strength':.05,'scope':{'locations':['home']}}} for fid in ('care','avoid')],
+                    'always_recruitable':True,'enables':[op],'strength':.05,'scope':{'locations':['home']}}} for fid in ('care','avoid')],
                     {'kind':'LINK_FORMS','source':'care','target':'avoid','relation':'INHIBITS'}]}
             rows=p.get('historically_possible_coactivation_motifs',[])
             if rows and stage['acquire']:
                 stage['acquire']=False
                 return {'task':task,'candidates':[{'kind':'ACQUIRE_RELATIONAL_MOTIF','coactivation_basis_ref':rows[0]['id'],
                     'motif':{'source_forms':['avoid','care'],'locations':['home'],'cue_terms':[],
-                        'effects':[{'kind':'RELATION_MEDIATION','source':'avoid','target':'care','relation':'SUPPORTS','mediated_action':'SING','polarity':'APPROACH'}]}}]}
+                        'effects':[{'kind':'RELATION_MEDIATION','source':'avoid','target':'care','relation':'SUPPORTS','mediated_action':op,'polarity':'APPROACH'}]}}]}
             if stage['direct']:
-                stage['direct']=False;e=p['experience'];sign=next(c for c in e['perceived_cues'] if c['kind']=='performed_sing')
-                return {'task':task,'candidates':[{'kind':'ADD_FORM','form':{'id':'song-joy','kind':'TENSION','content':'The activity is worth continuing.','cues':['performed_sing'],'enables':['SING'],'strength':.05,'scope':{'locations':['home']},
-                    'tendencies':[{'action':'SING','polarity':'APPROACH'}]},
+                stage['direct']=False;e=p['experience'];sign=next(c for c in e['perceived_cues'] if c['kind']==sign_kind)
+                return {'task':task,'candidates':[{'kind':'ADD_FORM','form':{'id':'song-joy','kind':'TENSION','content':'The activity is worth continuing.','cues':[sign_kind],'enables':[op],'strength':.05,'scope':{'locations':['home']},
+                    'tendencies':[{'action':op,'polarity':'APPROACH'}]},
                     'formation_basis':{'experience_ref':e['ref'],'cue_refs':[sign['id']],'prior_episode_refs':[],'source_form_refs':[]}}]}
             if stage['extra'] or stage['counter']:
                 extra=stage['extra'];stage['extra']=stage['counter']=False
-                e=p['experience'];sign=next(c for c in e['perceived_cues'] if c['kind']=='performed_sing')
+                e=p['experience'];sign=next(c for c in e['perceived_cues'] if c['kind']==sign_kind)
                 return {'task':task,'candidates':[{'kind':'ADD_FORM','form':{
                     'id':'song-curiosity' if extra else 'song-caution','kind':'TENSION',
                     'content':'Another way to inhabit the song.' if extra else 'Being heard also makes this uncomfortable.',
-                    'cues':['performed_sing'],'enables':['SING'],'strength':.05,'scope':{'locations':['home']},
-                    'tendencies':[{'action':'SING','polarity':'APPROACH' if extra else 'WITHHOLD'}]},
+                    'cues':[sign_kind],'enables':[op],'strength':.05,'scope':{'locations':['home']},
+                    'tendencies':[{'action':op,'polarity':'APPROACH' if extra else 'WITHHOLD'}]},
                     'formation_basis':{'experience_ref':e['ref'],'cue_refs':[sign['id']],'prior_episode_refs':[],'source_form_refs':[]}}]}
             if stage['act']=='REST':
                 rows=p.get('historically_possible_coenactment_formations',[]);offers.extend(copy.deepcopy(rows))
@@ -65,11 +86,28 @@ class ContradictoryCoenactment(unittest.TestCase):
             return {'task':task,'candidates':[]}
         svc=ValidatingSemanticService(CallbackLLMProvider(policy));rt=ConstitutiveRuntime(db,semantic=svc)
         try:
-            a=adult('a','A');a['body'].update(rest=.99,nutrition=.99,comfort=.99);rt.ledger.initialize(blank_world(),[a]);rt.step('a');rt.step('a');rt.step('a')
-            stage.update(act='SING',direct=True);rt.step('a')
+            a=adult('a','A');a['body'].update(rest=.99,nutrition=.99,comfort=.99)
+            if material:
+                b=adult('b','B');b['body'].update(rest=.99,nutrition=.99,comfort=.99)
+                rt.ledger.initialize(blank_world(),[a,b])
+                for _ in range(2):
+                    self.assertEqual(rt.step('b',requested_action='MAKE_OBJECT')['status'],'PERFORMED')
+                objects.extend(sorted(rt.ledger.world()[1]['material_objects']))
+                self.assertEqual(len(objects),2)
+                stage['new']=True
+            else:rt.ledger.initialize(blank_world(),[a])
+            rt.step('a');rt.step('a');rt.step('a')
+            stage.update(act=op,direct=True);rt.step('a')
             stage['extra']=True;rt.step('a')
             stage['counter']=True;rt.step('a')
-            stage['act']='JOINT';self.assertEqual(rt.step('a')['attempt'],'SING')
+            stage['act']='JOINT'
+            if mode=='wrong_object':
+                before=rt.ledger.actor('a');world=rt.ledger.world()
+                with self.assertRaisesRegex(ValueError,'OPERATIVE_UNQUALIFIED_RELATIONAL_COENACTMENT_OPTION'):
+                    rt.step('a')
+                self.assertEqual(rt.ledger.actor('a'),before);self.assertEqual(rt.ledger.world(),world)
+                return
+            self.assertEqual(rt.step('a')['attempt'],op)
             actor=rt.ledger.actor('a')[1];witness=actor['evidence_paths'][-1]['pre_world_operative_policy_witness_analytic_only']
             if mode!='unattributed':
                 self.assertEqual(witness['retained_countercurrent_refs'],['song-caution'])
@@ -91,6 +129,16 @@ class ContradictoryCoenactment(unittest.TestCase):
                     cut=copy.deepcopy(a);cut['forms'].pop(ref)
                     self.assertFalse(historical_form_standing(cut,f))
                 self.assertEqual(a['relational_motifs'],old['relational_motifs'])
+                if material:
+                    material_receipt=b['particular_material_receipt']
+                    self.assertEqual(material_receipt['material_object_ref'],objects[0])
+                    cut=copy.deepcopy(a)
+                    cut['object_encounters']=[q for q in cut['object_encounters'] if q['id']!=material_receipt['encounter_ref']]
+                    self.assertFalse(historical_form_standing(cut,f))
+                    forged=copy.deepcopy(a)
+                    for q in forged['object_encounters']:
+                        if q['id']==material_receipt['encounter_ref']:q['material_object_ref']=objects[1]
+                    self.assertFalse(historical_form_standing(forged,f))
             self.assertTrue(rt.verify()['valid'])
         finally:rt.close()
         stage['act']='LATER';cold=ConstitutiveRuntime(db,semantic=svc)
@@ -102,3 +150,8 @@ class ContradictoryCoenactment(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             for mode in ('admit','abstain','unattributed','forge'):
                 with self.subTest(mode=mode):self.arm(str(Path(d)/(mode+'.db')),mode)
+
+    def test_particular_material_election_and_later_formation(self):
+        with tempfile.TemporaryDirectory() as d:
+            for mode in ('admit','abstain','unattributed','forge','wrong_object'):
+                with self.subTest(mode=mode):self.arm(str(Path(d)/(mode+'.db')),mode,material=True)

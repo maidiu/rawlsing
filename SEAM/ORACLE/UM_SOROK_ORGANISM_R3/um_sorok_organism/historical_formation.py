@@ -1479,6 +1479,33 @@ def inhabited_aggregate_context(form,access):
                 and basis['location']==access.location)
 
 
+def _coenactment_material_receipt(owner,episode,row,sign):
+    """An actual particular object received in a selected performed course.
+
+    Mere presence, an attempted repair, or another object is insufficient.
+    Independent performed participation is qualified by _receiving_exercise.
+    """
+    aid=_get(owner,'id',_get(owner,'actor'))
+    binding=row.get('practical_binding')
+    if not isinstance(binding,dict) or binding.get('kind')!='CURRENT_MATERIAL_OBJECT':return None
+    obj=binding.get('material_object_ref');op=row.get('operation')
+    if (type(obj) is not str or not obj or op not in ('INSPECT','REPAIR')
+            or binding!={'kind':'CURRENT_MATERIAL_OBJECT','material_object_ref':obj,
+                        'not_object_specific_motive_or_rights':True}
+            or row.get('option_ref')!=stable_id('object_practical_option',{
+                'actor':aid,'clock':row.get('as_of_clock'),'operation':op,'object':obj})):return None
+    ref=stable_id('object_experience',{'actor':aid,'event':episode['event_ref'],'cue':sign,'object':obj})
+    rows=[q for q in _get(owner,'object_encounters',[]) if q.get('id')==ref]
+    if len(rows)!=1:return None
+    enc=rows[0]
+    if (enc.get('actor')!=aid or enc.get('event_ref')!=episode['event_ref']
+            or enc.get('experience_ref')!=episode['experience_ref'] or enc.get('material_object_ref')!=obj
+            or enc.get('perceived_cue_ref')!=sign or enc.get('source_kind')!='performed_'+op.lower()
+            or enc.get('personally_attempted_operation')!=op):return None
+    return {'material_object_ref':obj,'encounter_ref':ref,'encounter_digest':digest(enc),
+            'own_received_sign_ref':sign,'not_inferred_property_right_or_object_specific_motive':True}
+
+
 def coenactment_formation_sources(owner,event_ref,experience_ref,*,prior_ref=None):
     """An actual earlier jointly selected course may inform a new activity.
 
@@ -1567,6 +1594,18 @@ def coenactment_formation_sources(owner,event_ref,experience_ref,*,prior_ref=Non
         prior_signs=[s['cue_ref'] for s in ep.get('personally_perceived_sign_sources',[])
                      if s.get('source_actor')==aid and s.get('kind')=='performed_'+r['operation'].lower()]
         if len(prior_signs)!=1 or prior_signs[0] not in path.get('received_cue_refs',[]):continue
+        from .psychodynamics import (LEGACY_RELATIONAL_COENACTMENT_OPERATIONS,
+            EXPLICIT_TARGETLESS_COENACTMENT_OPERATIONS,PARTICULAR_MATERIAL_COENACTMENT_OPERATIONS)
+        operation=r['operation'];material_receipt=None
+        if operation in PARTICULAR_MATERIAL_COENACTMENT_OPERATIONS:
+            material_receipt=_coenactment_material_receipt(owner,ep,r,prior_signs[0])
+            if not material_receipt or r.get('semantic_selection_only') is not True:continue
+        elif operation in EXPLICIT_TARGETLESS_COENACTMENT_OPERATIONS:
+            if (r.get('practical_binding')!={'kind':'UNATTRIBUTED_OPERATION'}
+                    or r.get('semantic_selection_only') is not True
+                    or r.get('option_ref')!=stable_id('practical_option',{
+                        'actor':aid,'clock':r['as_of_clock'],'action':operation,'project_ref':None})):continue
+        elif operation not in LEGACY_RELATIONAL_COENACTMENT_OPERATIONS or 'practical_binding' in r:continue
         b={'actor':aid,'location':site,'prior_episode_ref':ep['id'],'prior_episode_digest':digest(ep),
            'receiving_episode_ref':now['id'],'receiving_episode_digest':digest(now),'current_sign_ref':signs[0],
            'prior_sign_ref':prior_signs[0],'receiving_operation':op,'joint_operation':r['operation'],
@@ -1575,6 +1614,7 @@ def coenactment_formation_sources(owner,event_ref,experience_ref,*,prior_ref=Non
            'not_fused_motive_or_imported_means':True}
         if extra:b['additional_direct_grounds']=copy(extra)
         if counter:b['retained_opposition']=copy(counter)
+        if material_receipt:b['particular_material_receipt']=material_receipt
         out.append({'id':stable_id('coenactment_formation_source',b),**b})
         if len(out)>=8:break
     return out
