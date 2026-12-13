@@ -1,3 +1,9 @@
+# NEIGHBOR-MINE — R73 extended historical life actual
+
+Current unselected [R73 receipt](R73_FACSEAMILE/RECEIPT.json) · [actual native execution and raw readback](https://github.com/maidiu/rawlsing/actions/runs/49143985315/job/151175233599) · [artifact](https://github.com/maidiu/rawlsing/actions/runs/49143985315/artifacts/16689031985). 12 transformations/67 navigation/20 RŪḤ rebindings, 1418 authenticated payloads, no grade promotion. R45 selected; RŪḤ R2 candidate. [A frontier](CURRENT_FRONTIER_A.md) · [STATUS](STATUS.json) · [A](PROMPT_A.md) / [B](PROMPT_B.md). Older sections historical.
+
+---
+
 # NEIGHBOR-MINE — R72 private language and shared historical/material afterlife actual
 
 Current unselected [R72 receipt](R72_FACSEAMILE/RECEIPT.json) · [actual native execution and raw readback](https://github.com/maidiu/rawlsing/actions/runs/49087843252/job/150997375127) · [artifact](https://github.com/maidiu/rawlsing/actions/runs/49087843252/artifacts/16665410718). 8 transformations/57 navigation/16 RŪḤ rebindings, 1416 authenticated payloads, no grade promotion. R45 selected; RŪḤ R2 candidate. [A frontier](CURRENT_FRONTIER_A.md) · [STATUS](STATUS.json) · [A](PROMPT_A.md) / [B](PROMPT_B.md). Older sections historical.
