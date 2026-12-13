@@ -2135,10 +2135,11 @@ class ConstitutiveRuntime:
                 experience['focal_encounter_receipt']=focal_receipt
             directed_receipt=personally_received_directed_act(experience)
             subjective[aid]=copy(experience)
-            from .particular_expectation import selected_context,received_signs
+            from .particular_expectation import selected_context,received_signs,indirect_signs
             particular_address_context=selected_context(actors[aid],
                 experience.get('own_practical_selection'),experience,objective_ref)
             particular_address_signs=received_signs(experience)
+            particular_indirect_signs=indirect_signs(experience)
             if personally_done and actor_attempt is not None:
                 # Anticipation is formed at the time of this actor's attempt,
                 # distinct from how the world actually settled it. It can
@@ -2251,9 +2252,12 @@ class ConstitutiveRuntime:
                    if (experience.get('own_practical_selection') or {}).get('selected_public_destination_analytic_only') else {}),
                 **({'particular_address_selection_analytic_only':particular_address_context}
                    if particular_address_context is not None else {}),
-                **({'particular_address_receipts_analytic_only':particular_address_signs,
-                    'particular_address_receipt_location_analytic_only':experience['location']}
+                **({'particular_address_receipts_analytic_only':particular_address_signs}
                    if particular_address_signs else {}),
+                **({'particular_indirect_receipts_analytic_only':particular_indirect_signs}
+                   if particular_indirect_signs else {}),
+                **({'particular_address_receipt_location_analytic_only':experience['location']}
+                   if particular_address_signs or particular_indirect_signs else {}),
                 'event':objective_ref,'experience_ref':experience['ref'],
                 'own_action':own,'purpose_status':own_selection['status'],
                 'selected_project_ref':own_selection.get('project_id'),
