@@ -23,7 +23,10 @@ def _row(world, network, spec):
                           ('at_world_clock','first_withheld','last_withheld'))
     if not 0 <= posted <= world['clock'] or not posted <= start <= end:
         raise ValueError('ROUTE_INTERRUPTION_RETROACTIVE_OR_INVALID_INTERVAL')
-    matches = [e for e in network['edges'] if e['id'] == spec['route_ref']]
+    matches = [e for e in effective_route_edges(world,network) if e['id'] == spec['route_ref']]
+    if any(r['spec']['edge']['id'] == spec['route_ref'] and r['spec']['at_world_clock'] > posted
+           for r in opening_sources(world,network)):
+        raise ValueError('ROUTE_INTERRUPTION_PRECEDES_OPENING')
     if len(matches) != 1:
         raise ValueError('ROUTE_INTERRUPTION_UNKNOWN_ROUTE')
     edge = matches[0]
@@ -114,3 +117,101 @@ def actual_route_interruption(world, route_ref, departure_clock):
     return {'route_ref':route_ref,'departure_clock':departure_clock,
             'interruption_refs':list(refs),
             'not_actor_attempt_or_awareness_or_missed_encounter':True,'grade':GRADE}
+
+OPENING_POLICY = 'SOURCEFREE_NEW_CARRIER_ROUTE_R1'
+_OPENING_FIELDS = {'policy','source_ref','at_world_clock','edge'}
+_EDGE_FIELDS = {'id','origin','destination','first_clock','last_clock','modes','fare'}
+
+
+def _opening_row(world, network, spec):
+    from .ordinary_mobility import _fare_terms
+    if (type(spec) is not dict or set(spec) != _OPENING_FIELDS
+            or spec['policy'] != OPENING_POLICY
+            or type(spec['source_ref']) is not str or not spec['source_ref']
+            or type(spec['at_world_clock']) is not int):
+        raise ValueError('ROUTE_OPENING_INVALID_SPEC')
+    e = spec['edge']
+    if (type(e) is not dict or set(e) != _EDGE_FIELDS
+            or type(e['id']) is not str or not e['id']
+            or type(e['origin']) is not str or e['origin'] not in world['sites']
+            or type(e['destination']) is not str or e['destination'] not in world['sites']
+            or e['origin'] == e['destination']
+            or type(e['first_clock']) is not int or type(e['last_clock']) is not int
+            or not 0 <= spec['at_world_clock'] <= world['clock']
+            or not spec['at_world_clock'] <= e['first_clock'] <= e['last_clock']
+            or type(e['modes']) is not list or not e['modes']
+            or any(type(m) is not str or m not in ('ACTOR','DEPENDENT','OBJECT') for m in e['modes'])
+            or len(set(e['modes'])) != len(e['modes'])):
+        raise ValueError('ROUTE_OPENING_UNQUALIFIED_EDGE')
+    if _fare_terms(world,e) is None:
+        raise ValueError('ROUTE_OPENING_NO_PAID_CARRIER')
+    basis = {'spec':copy(spec),'spec_digest':digest(spec),
+             'base_network_digest':digest(network),'edge_digest':digest(e),
+             'not_actor_awareness_or_consent_or_crossing_or_fare':True,
+             'grade':GRADE}
+    return {**basis,'id':stable_id('ordinary_carrier_route_opening',basis)}
+
+
+def opening_sources(world, network):
+    """Exact independent prospective declarations on one conserved base network.
+
+    Different dated routes can succeed one another. Overlap for the same
+    route and mode is refused rather than inventing a carrier preference.
+    """
+    rows = world.get('ordinary_carrier_route_openings',[])
+    if type(rows) is not list:
+        raise ValueError('ROUTE_OPENING_INVALID_HISTORY')
+    if rows and network is None:
+        raise ValueError('ROUTE_OPENING_NETWORK_REMOVED')
+    sources = {}
+    edges = list(network['edges']) if network is not None else []
+    last_posted = -1
+    for row in rows:
+        if type(row) is not dict or 'spec' not in row:
+            raise ValueError('ROUTE_OPENING_INVALID_HISTORY')
+        spec = row['spec']
+        expected = _opening_row(world,network,spec)
+        e = spec['edge']
+        if (row != expected or spec['source_ref'] in sources
+                or spec['at_world_clock'] < last_posted
+                or spec['source_ref'] == network['source_ref']):
+            raise ValueError('ROUTE_OPENING_SOURCE_DIVERGENCE')
+        for prior in edges:
+            if prior['id'] == e['id']:
+                raise ValueError('ROUTE_OPENING_ROUTE_ID_REUSE')
+            if (prior['origin'] == e['origin'] and prior['destination'] == e['destination']
+                    and set(prior['modes']) & set(e['modes'])
+                    and max(prior['first_clock'],e['first_clock']) <= min(prior['last_clock'],e['last_clock'])):
+                raise ValueError('ROUTE_OPENING_AMBIGUOUS_SERVICE')
+        sources[spec['source_ref']] = row
+        edges.append(e)
+        last_posted = spec['at_world_clock']
+    return tuple(sources.values())
+
+
+def effective_route_edges(world, network):
+    if network is None:
+        opening_sources(world,network)
+        return []
+    return [*network['edges'],*(r['spec']['edge'] for r in opening_sources(world,network))]
+
+
+def post_sourcefree_carrier_route(world,spec):
+    """Add a finite service through the existing world owner, not a trip."""
+    from .ordinary_mobility import _network
+    network = _network(world)
+    if network is None:
+        raise ValueError('ROUTE_OPENING_NETWORK_MISSING')
+    row = _opening_row(world,network,spec)
+    existing = opening_sources(world,network)
+    prior = [r for r in existing if r['spec']['source_ref'] == spec['source_ref']]
+    if prior:
+        if prior != [row]:
+            raise ValueError('ROUTE_OPENING_CONFLICTING_REPLAY')
+        return {'status':'ALREADY_POSTED','source':copy(row)}
+    if spec['at_world_clock'] != world['clock']:
+        raise ValueError('ROUTE_OPENING_NOT_CURRENT_CUT')
+    staged = {**world,'ordinary_carrier_route_openings':copy(list(existing))+[row]}
+    _network(staged)
+    world['ordinary_carrier_route_openings'] = staged['ordinary_carrier_route_openings']
+    return {'status':'POSTED_SOURCEFREE','source':copy(row)}
