@@ -24,11 +24,50 @@ DROP_IN_ACTIVITIES=LEGACY_ACTIVITIES|{'PRACTICE'}|MATERIAL_PLAY_ACTIVITIES
 ACTIVITIES=DROP_IN_ACTIVITIES
 
 
+def _series_windows(p):
+    """Finite authored calendar with stable nominal occurrence addresses.
+
+    A rescheduled window retains its original anchor/ref, not a new person,
+    event or attendance. Cancellation is no objective window, not anyone's
+    absence, refusal or forgetting. These are source-qualified prospective
+    terms, not an autonomous administrative decision or history rewrite.
+    """
+    first=p['start'];duration=p['end']-first;interval=p['series_interval'];count=p['series_occurrences']
+    overrides=p.get('series_overrides',[])
+    if type(overrides) is not list or len(overrides)>count or ('series_overrides' in p and not overrides):
+        raise ValueError('OCCASION_INVALID_SERIES_OVERRIDES')
+    by_anchor={};sources=set()
+    for q in overrides:
+        if (type(q) is not dict or type(q.get('anchor')) is not int
+                or _series_index(p,str(q['anchor'])) is None or q['anchor'] in by_anchor
+                or type(q.get('source_ref')) is not str or not q['source_ref']
+                or q['source_ref'] in sources):
+            raise ValueError('OCCASION_INVALID_SERIES_OVERRIDE_SOURCE')
+        anchor=q['anchor']
+        if set(q)=={'anchor','source_ref','cancelled'} and q['cancelled'] is True:
+            by_anchor[anchor]=None
+        elif (set(q)=={'anchor','source_ref','start','end'} and type(q['start']) is int
+                and type(q['end']) is int and first<=q['start']<q['end']<=1000000
+                and (q['start'],q['end'])!=(anchor,anchor+duration)):
+            by_anchor[anchor]=(q['start'],q['end'])
+        else:raise ValueError('OCCASION_INVALID_SERIES_OVERRIDE_WINDOW')
+        sources.add(q['source_ref'])
+    windows=[];previous_end=0
+    for i in range(count):
+        anchor=first+i*interval
+        bounds=by_anchor.get(anchor,(anchor,anchor+duration))
+        if bounds is None:continue
+        start,end=bounds
+        if start<previous_end:raise ValueError('OCCASION_OVERLAPPING_SERIES_WINDOWS')
+        windows.append((anchor,start,end));previous_end=end
+    return windows
+
+
 def charters(world):
     rows=world.get('ordinary_occasion_charters',{})
     if type(rows) is not dict:raise ValueError('OCCASION_INVALID_CHARTERS')
     for k,p in rows.items():
-        if (type(p) is not dict or set(p)-{'public_notice_ref','activity_object_ref','series_interval','series_occurrences','eligibility_policy','required_material_context','activity_mark_form'}!={'id','policy','source_ref','site','activity','participants','places','start','end'}
+        if (type(p) is not dict or set(p)-{'public_notice_ref','activity_object_ref','series_interval','series_occurrences','series_overrides','eligibility_policy','required_material_context','activity_mark_form'}!={'id','policy','source_ref','site','activity','participants','places','start','end'}
             or type(k) is not str or not k or p['id']!=k or p['policy'] not in ({POLICY,FLEX_POLICY}|DROP_IN_POLICIES)
             or type(p['source_ref']) is not str or not p['source_ref'] or p['site'] not in world['sites']
             or p['activity'] not in (DROP_IN_ACTIVITIES if p['policy'] in DROP_IN_POLICIES else LEGACY_ACTIVITIES) or type(p['participants']) is not list
@@ -48,7 +87,8 @@ def charters(world):
                     or type(count) is not int or not 2<=count<=512
                     or p['end']+(count-1)*interval>1000000):
                 raise ValueError('OCCASION_INVALID_DROP_IN_SERIES')
-        elif 'series_interval' in p or 'series_occurrences' in p:
+            if 'series_overrides' in p:_series_windows(p)
+        elif 'series_interval' in p or 'series_occurrences' in p or 'series_overrides' in p:
             raise ValueError('OCCASION_UNEXPECTED_SERIES_FIELDS')
         if 'required_material_context' in p:
             from .material_conjunction import _valid_material_condition_clause
@@ -92,7 +132,8 @@ def occasion_terms(row,start=None,end=None):
             **({'series_interval':row['series_interval'],'series_occurrences':row['series_occurrences'],
                 'series_first_start':row.get('series_first_start',row['start']),
                 'series_first_end':row.get('series_first_end',row['end'])}
-               if row.get('policy')==DROP_IN_SERIES_POLICY or 'series_interval' in row else {})}
+               if row.get('policy')==DROP_IN_SERIES_POLICY or 'series_interval' in row else {}),
+            **({'series_overrides':copy(row['series_overrides'])} if 'series_overrides' in row else {})}
 
 
 def inspection_object(world,actor,location,ref):
@@ -140,10 +181,15 @@ def drop_in_window(p,ref):
     i=_series_index(p,ref[len(prefix):])
     if i is None:return None
     offset=i*p['series_interval']
+    if 'series_overrides' in p:
+        anchor=p['start']+offset
+        return next(((start,end) for key,start,end in _series_windows(p) if key==anchor),None)
     return p['start']+offset,p['end']+offset
 
 
 def drop_in_final_end(p):
+    if p['policy']==DROP_IN_SERIES_POLICY and 'series_overrides' in p:
+        return max((end for _,_,end in _series_windows(p)),default=p['start'])
     return p['end']+((p['series_occurrences']-1)*p['series_interval']
                     if p['policy']==DROP_IN_SERIES_POLICY else 0)
 
@@ -152,6 +198,8 @@ def active_drop_in_ref(p,clock):
     """Arithmetic read of the current window, no synthetic history or timer."""
     if p['policy'] not in DROP_IN_POLICIES or clock<p['start'] or clock>=drop_in_final_end(p):return None
     if p['policy']==DROP_IN_POLICY:return drop_in_ref(p['id'])
+    if 'series_overrides' in p:
+        return next((drop_in_ref(p['id'],anchor) for anchor,start,end in _series_windows(p) if start<=clock<end),None)
     i=(clock-p['start'])//p['series_interval']
     start=p['start']+i*p['series_interval']
     ref=drop_in_ref(p['id'],start)
@@ -162,6 +210,9 @@ def active_drop_in_ref(p,clock):
 def _next_drop_in_boundary(p,now):
     if p['policy']==DROP_IN_POLICY:
         return [(t,drop_in_ref(p['id'])) for t in (p['start'],p['end']) if now<t]
+    if 'series_overrides' in p:
+        return [(t,drop_in_ref(p['id'],anchor)) for anchor,start,end in _series_windows(p)
+                for t in (start,end) if now<t]
     i=max(0,(now-p['start'])//p['series_interval'])
     if i>=p['series_occurrences']:return []
     out=[]
