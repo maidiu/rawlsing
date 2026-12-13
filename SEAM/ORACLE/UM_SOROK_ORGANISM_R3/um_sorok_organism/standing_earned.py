@@ -344,3 +344,65 @@ def supplement_opportunities(world,actor,site):
                 yield obj,{**witness,'household_ref':hid,'settlement_ref':q['settlement_ref'],
                     'reviewed_shortfall':q['unfunded'],'already_supplemented':float(already),
                     'amount':amount,'not_new_wage_or_enforceable_debt':True}
+
+
+SHORTFALL_FAMILY='EXERCISED_SHORTFALL_REVIEW'
+SHORTFALL_PACKET='historically_possible_exercised_shortfall_meanings'
+
+def possible_shortfall_meanings(world,actor,experience,event_ref):
+    """Issue a bounded lived contrast, not an interpretation or new motive."""
+    from .historical_symbolic_means import performed_episode
+    from .earned_household_cash import history
+    a=actor['id'];now=experience.get('clock')
+    if (experience.get('actor')!=a or experience.get('own_action')!=REVIEW
+            or experience.get('status')!='PERFORMED' or experience.get('participated') is not True):return []
+    rows=world.get('earned_household_cash_history',[])
+    reviews=[q for q in rows if q.get('operation')==REVIEW and q.get('actor')==a and q.get('clock')==now]
+    if len(reviews)!=1:return []
+    history(world)
+    current=reviews[0];receipt=received_own_review(world,actor,current)
+    if not receipt or receipt['own_review_event_ref']!=event_ref or receipt['own_review_experience_ref']!=experience['ref']:return []
+    if receipt['review_sign_ref'] not in {q['id'] for q in experience.get('perceived_cues',[])}:return []
+    for row in reversed(rows):
+        if (row.get('operation')!=SUPPLEMENT or row.get('actor')!=a or row.get('household')!=current['household']
+                or row.get('site')!=current['site'] or row['clock']>=now
+                or not any(q['settlement_ref']==row['settlement_ref'] and q['unfunded']>0 for q in current['statement_sources'])):continue
+        old=[q for q in rows if q.get('id')==row['review_ref']]
+        if len(old)!=1:continue
+        earlier=received_own_review(world,actor,old[0])
+        if not earlier or earlier!=row['personal_review_basis']:continue
+        eps=[e for e in actor.get('lived_genesis_episodes',[]) if e.get('actor')==a
+             and e.get('clock')==row['clock'] and e.get('location')==row['site']
+             and e.get('actor_felt_attempt')==SUPPLEMENT
+             and e.get('selection_source')=='ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE'
+             and performed_episode(actor,e)]
+        if len(eps)!=1:continue
+        ep=eps[0]
+        paths=[p for p in actor.get('evidence_paths',[]) if p.get('event')==ep['event_ref']
+            and p.get('experience_ref')==ep['experience_ref']]
+        if len(paths)!=1:continue
+        p=paths[0];sel=p.get('selected_shortfall_response_analytic_only',{});b=sel.get('earned_cash_basis',{})
+        if (p.get('practical_option_ref')!=sel.get('option_id') or b.get('settlement_ref')!=row['settlement_ref']
+                or b.get('amount')!=row['amount'] or b.get('review_ref')!=old[0]['id']
+                or sel.get('world_request',{}).get('material_object_ref')!=supplement_object(world,a,row['household'],row['settlement_ref'],row['amount'])):continue
+        basis={'experience_ref':experience['ref'],'cue_refs':[receipt['review_sign_ref']],
+            'prior_episode_refs':[earlier['own_review_episode_ref'],ep['id']],'source_form_refs':[],
+            'retain_named_prior_episode_witnesses':True,'retain_current_receipt_witness':True}
+        return [{'formation_basis':basis,'location':current['site'],'cue_term':REVIEW_SIGN,
+            'qualified_operation':SUPPLEMENT,'possible_polarities':['APPROACH','WITHHOLD'],
+            'own_reviewed_shortfall':row['reviewed_shortfall'],'own_previous_supplement':row['amount'],
+            'not_inferred_duty_or_motive_or_future_fulfillment':True}]
+    return []
+
+
+def qualified_shortfall_form(form,basis,location):
+    """Only a bounded current over the actually exercised means."""
+    ts=form.get('tendencies',[])
+    return (form.get('kind')=='TENSION' and form.get('enables')==[]
+        and form.get('scope')=={'locations':[location]} and form.get('cues')==[REVIEW_SIGN]
+        and type(ts) is list and 1<=len(ts)<=2
+        and all(t.get('action')==SUPPLEMENT and t.get('polarity') in ('APPROACH','WITHHOLD')
+                and t.get('cue_terms')==[REVIEW_SIGN] for t in ts)
+        and len({t['polarity'] for t in ts})==len(ts)
+        and len(basis.get('prior_episode_refs',[]))==2 and len(basis.get('cue_refs',[]))==1
+        and basis.get('source_form_refs')==[])
