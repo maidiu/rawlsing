@@ -13,7 +13,7 @@ from test_h40_m2_household_reproduction import household_world
 
 class ExperiencedShortfall(unittest.TestCase):
     def test_optional_response_requires_own_receipt_and_real_money(self):
-        for arm in ('supplement','route_closed','wait','no_cash'):
+        for arm in ('supplement','route_closed','stock_absent','wait','no_cash'):
             with self.subTest(arm=arm),TemporaryDirectory() as d:
                 state={'op':None,'amount':None,'options':[]}
                 def cb(task,p):
@@ -30,6 +30,9 @@ class ExperiencedShortfall(unittest.TestCase):
                     w,people=household_world()
                     w['accounts']['father']=0. if arm=='no_cash' else .75
                     w['accounts']['workshop_steward']=0.
+                    # Existing food stock is an independent material condition.
+                    # A cash supplement cannot manufacture a commodity.
+                    if arm!='stock_absent':w['sites']['workshop']['food']=1.
                     # Distinct independently authored route history; no
                     # extension after seeing the actor's elected response.
                     if arm!='route_closed':
@@ -70,7 +73,7 @@ class ExperiencedShortfall(unittest.TestCase):
                     w=r.ledger.world()[1];a=r.ledger.actor('father')[1]
                     self.assertFalse(any(q['kind']==REVIEW_SIGN for q in actor_access(a,w).cues))
                     self.assertTrue(alternatives(w,a,actor_access(a,w),SUPPLEMENT))
-                    if arm in ('supplement','route_closed'):
+                    if arm in ('supplement','route_closed','stock_absent'):
                         choose(SUPPLEMENT,.1)
                         w=r.ledger.world()[1]
                         self.assertEqual(w['accounts']['household-purse'],.1)
@@ -86,12 +89,16 @@ class ExperiencedShortfall(unittest.TestCase):
                             self.assertEqual(r.ledger.world()[1]['accounts']['household-purse'],.25)
                         else:
                             act('mother','CARRY_CHILD',target='nadia',object_ref='workshop')
-                            act('mother','BUY_HOUSEHOLD_FOOD',object_ref='household')
-                            act('mother','CARRY_CHILD',target='nadia',object_ref='home')
-                            act('mother','DELIVER_HOUSEHOLD_FOOD',object_ref='household')
-                            before=r.ledger.actor('nadia')[1]['body']['nutrition']
-                            act('mother','FEED',target='nadia')
-                            self.assertGreater(r.ledger.actor('nadia')[1]['body']['nutrition'],before)
+                            if arm=='stock_absent':
+                                self.assertEqual(r.step('mother',requested_action='BUY_HOUSEHOLD_FOOD',object_ref='household')['status'],'BLOCKED')
+                                self.assertEqual(r.ledger.world()[1]['accounts']['household-purse'],.25)
+                            else:
+                                act('mother','BUY_HOUSEHOLD_FOOD',object_ref='household')
+                                act('mother','CARRY_CHILD',target='nadia',object_ref='home')
+                                act('mother','DELIVER_HOUSEHOLD_FOOD',object_ref='household')
+                                before=r.ledger.actor('nadia')[1]['body']['nutrition']
+                                act('mother','FEED',target='nadia')
+                                self.assertGreater(r.ledger.actor('nadia')[1]['body']['nutrition'],before)
                     elif arm=='wait':
                         choose(None,expected='WAIT')
                         self.assertEqual(r.ledger.world()[1]['accounts']['household-purse'],0.)
