@@ -1,9 +1,10 @@
-# CURRENT FRONTIER A — founding seed, NOT_DISPATCHED
+# CURRENT FRONTIER A — first sourcefree candidate
 
-Role evergreen: https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/ROLES/A_EVERGREEN.md
+Principal-selected A in this session; bounded common candidate writer only. No external worker lease or protected/native authority. Read live STATUS and LATEST on each turn. Evergreen: ROLES/A_EVERGREEN.md.
 
-Common source: https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/00_START_HERE.md · STATUS.json · LATEST.json. Own branch `agent/pyat-cei-common-20261213-r1`. No actual session or lease established; no tests, returns or native acceptance claimed.
+First operation: a17c77fdf77ccf559555707026cbfb0a940f769e (RETURNS/A/cei_slice.py and test_cei_slice.py). Five local fixture tests pass; code/test GitHub, Drive and Library raw bytes match. Independent connector comparison: 1076 rows per cut, 199 changed, zero added/removed. Exact receipt: RETURNS/A/20261213_FIRST_OPERATION.md. No selected release, native receiving or independent B.
 
-On principal launch, reconcile OATH/G4, actual custody, mirror pins and current source. Execute the first operation of your full evergreen. Write own immutable returns to `RETURNS/A/`, mirror individual files and update this frontier. Read actual common STATUS on every active turn. Never use a stale common seed as current role frontier.
+Next: execute cold CLI on all eight pinned register blobs; invoke existing #1445 resolver with exact checkout, not a replacement. Build the bounded first builder dossier and receive actual B/owner response. Prior FORGE pause unchanged. Seven #1446 succession baselines drift from designated PRE-MAIN; competent owner must reconcile. HQ_CURRENTNESS_HOLD for native selection/receiving and MINE source custody. Local git network DNS blocked integrated execution. Live overlay mirrors require readback; do not infer release parity from code parity.
 
-TO YOU: ACTION launch only if selected. MY STATE: NOT_DISPATCHED.
+TO YOU: ACTION NONE
+MY STATE: CONTINUE — bounded apparatus; native scope held.

@@ -1,18 +1,19 @@
 {
   "schema": "PYAT_CEI_APPARATUS_BOOTSTRAP@2",
-  "status": "PROPOSED_NOT_DISPATCHED",
+  "status": "A_SOURCEFREE_CANDIDATE_FIXTURE_TESTED_UNSELECTED",
   "scope": "apparatus only, not product status",
   "selected_release": null,
   "candidate_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/00_START_HERE.md",
   "source_owner_lease": null,
   "roles": {
     "A": {
-      "state": "NOT_DISPATCHED",
-      "lease": "UNESTABLISHED",
+      "state": "FIRST_OPERATION_CANDIDATE_PUBLISHED",
+      "lease": "PRINCIPAL_SELECTED_CURRENT_SESSION_BOUNDED_CANDIDATE_WRITES_ONLY",
       "branch": "agent/pyat-cei-common-20261213-r1",
       "frontier_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/CURRENT_FRONTIER_A.md",
-      "receipt_locator": null,
-      "founding_head": "c411065827017942f167153e5536101a5ce0c260"
+      "receipt_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/20261213_FIRST_OPERATION.md",
+      "founding_head": "c411065827017942f167153e5536101a5ce0c260",
+      "code_commit": "a17c77fdf77ccf559555707026cbfb0a940f769e"
     },
     "B": {
       "state": "NOT_DISPATCHED",
@@ -58,6 +59,12 @@
       "scope": "MINE canonical pointer parity/private custody",
       "owner": "MINE-FIELD PM and competent source owner",
       "action": "verify before consequential MINE-dependent use; sourcefree work may continue"
+    },
+    {
+      "code": "HQ_CURRENTNESS_HOLD",
+      "scope": "integrated cold CLI, existing live resolver, independent B and actual builder receiving",
+      "owner": "A and independent B / incumbent G4",
+      "action": "execute exact cuts and obtain actual receiving; local git DNS unavailable"
     }
   ],
   "no_product_task_selection": true,
@@ -68,12 +75,12 @@
     "recorded_older_baseline": "827714e83743056939894a39736d72ea16bdc6dd",
     "grade": "SOURCE_STATIC_OBSERVED_NOT_COMPLETE_LIVE_RECONCILIATION"
   },
-  "publication_state": "FOUNDING_DOCUMENTS_PUBLISHED_NOT_DISPATCHED",
+  "publication_state": "FOUNDING_PLUS_A_UNSELECTED_CANDIDATE",
   "common_branch": "agent/pyat-cei-common-20261213-r1",
   "drive_home": "https://drive.google.com/drive/folders/18UOnBdbTHwpfiAETPSgUW3dVfxz0HPM4",
   "library_home": "/Rawlsing/PYAT-G4-HQ/CONSTITUTIVE_EXECUTION",
   "coordination_pr": "https://github.com/maidiu/rawlsing/pull/1527",
-  "sync": "FOUNDING_CONTENT_35_OF_35_EXACT_PARITY_AT_PINNED_CONTENT_CUT__LIVE_POINTER_READBACK_SEPARATE",
+  "sync": "A_CODE_AND_TEST_RAW_BYTES_MATCH_THREE_SURFACES__LIVE_OVERLAY_READBACK_REQUIRED",
   "founding_content_commit": "c411065827017942f167153e5536101a5ce0c260",
   "manifest_sha256": "173232840be8d7969ecd888da83cf75b61aa1acfe91c047572eb2e8ab1e83281",
   "founding_file_count": 35,
@@ -85,6 +92,14 @@
     "live_status": "separate mutable control record; founding STATUS preimage remains at immutable content commit",
     "cross_account_access": "NOT_TESTED",
     "independent_review": "NOT_ESTABLISHED",
-    "protected_receiving": "NOT_ESTABLISHED"
+    "protected_receiving": "NOT_ESTABLISHED",
+    "a_first_operation": {
+      "code_commit": "a17c77fdf77ccf559555707026cbfb0a940f769e",
+      "fixture_tests": "5/5_PASS_LOCAL",
+      "register_comparison": "1076_PER_CUT_199_CHANGED_ZERO_ADDED_REMOVED_CONNECTOR",
+      "native_execution": "NOT_RUN",
+      "independent_review": "NOT_ESTABLISHED",
+      "mirror_code": "EXACT_BYTES_GITHUB_DRIVE_LIBRARY"
+    }
   }
 }
