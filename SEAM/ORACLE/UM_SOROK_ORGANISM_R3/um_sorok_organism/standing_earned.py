@@ -187,7 +187,7 @@ def slices(basis,paid):
     """Conservative allocation after in-window relief, stable source order."""
     exclude=set(basis['excluded_manual_sources'])
     relief=sum((_q(r['amount']) for r in basis['competing_relief']),ZERO)
-    need=_q(paid);out=[]
+    need=_q(float(paid));out=[]
     for row in basis['receipts']:
         if row['source_key'] in exclude:continue
         cap=_q(row['paid']);skip=min(cap,relief);relief-=skip;cap-=skip

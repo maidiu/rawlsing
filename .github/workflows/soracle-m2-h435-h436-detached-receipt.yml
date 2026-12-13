@@ -1,4 +1,4 @@
-name: M2 H459 standing earned household allocation
+name: M2 H461 standing earned allocation repair
 on:
   push:
     branches:
@@ -14,14 +14,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 8f49e10cc1e31cbfb43e41614429a8023c395502
+          ref: 39a1fb155066aabfd98d618acb03252c4ff87504
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - name: exact immutable candidate
         run: |
-          test "$(git rev-parse HEAD)" = 8f49e10cc1e31cbfb43e41614429a8023c395502
+          test "$(git rev-parse HEAD)" = 39a1fb155066aabfd98d618acb03252c4ff87504
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/ordinary_route_interruptions.py)" = 4f1049ad01e6396d4f2405d976f917318fba77a0
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/ordinary_mobility.py)" = 889ed770a121f23db43cfa10ad223b9dcaa527f1
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py)" = cb09c3bcb362a2cb85d5cde057cabaf7a7ca70fc
@@ -36,7 +36,7 @@ jobs:
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/earned_payment_review.py)" = 5a1eedcf1cc67959135d265e17171f6ef9c30dc5
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h453_compressed_earned_means.py)" = 46279aa410610a7cd76a5ccfafb0ca94118da2fd
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/labor_dependency.py)" = b7a8a685e9029a2589305ae617c39236b7cb5ef9
-          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/standing_earned.py)" = a1fe33ed7970b82a9b73e03d5bedf4936948e6db
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/standing_earned.py)" = 0dad907a963ab23305221d4afcc8f252486bc409
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/household_reproduction.py)" = 18a389254147ffec091a41e6fff0b1a9f047f59f
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h459_standing_earned_household.py)" = 90cf7ec040810447b5cd8141f8e759ad303b249e
       - name: exact native causal tests and mobility cultural regression
