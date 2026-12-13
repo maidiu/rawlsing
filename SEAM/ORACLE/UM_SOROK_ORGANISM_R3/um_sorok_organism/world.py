@@ -6,6 +6,8 @@ from .organism import eligible
 from .material_succession import OPERATIONS as TITLE_OPERATIONS,settle_title_action
 from .ordinary_mobility import route_available, record_crossing, settle_dependent_mobility, departure_release, route_fare_plan
 from .household_reproduction import OPERATIONS as HOUSEHOLD_OPERATIONS, settle_household_action
+from .earned_household_cash import OPERATIONS as EARNED_CASH_OPERATIONS
+from .standing_earned import OPERATIONS as EARNED_STANDING_OPERATIONS
 from .residential_tenure import OPERATIONS as RESIDENCE_OPERATIONS, settle_residential_action, residence_entry_allowed
 from .dependent_care import OPERATIONS as DEPENDENT_CARE_OPERATIONS, settle_care_arrangement
 from .institutional_reproduction import (
@@ -107,6 +109,10 @@ def visible_notice_alternatives(world,actor,access,*,ordinary_only=False):
             and ('public_dependent_care' in n.get('public_terms',[]) or any(site.get('prospective_course_statement_notice_ref')==n.get('id') for site in world['sites'].values()))}
         rows=[q for q in rows if q['world_request']['material_object_ref'] not in specialized]
     return rows
+
+def general_visible_notice_alternatives(world,actor,access):
+    """Existing general notice course, excluding separately owned desks."""
+    return visible_notice_alternatives(world,actor,access,ordinary_only=True)
 
 
 def is_posted_notice_ref(world,ref):
@@ -381,6 +387,9 @@ def project_recursive_actor_sign(world, actor, cue, location):
     if environment is not None and ((cue.get('modality')=='visual' and environment['light']!='lit')
             or (cue.get('modality')=='auditory' and environment['sound_path']!='audible')):
         return None
+    if cue.get('kind') in ('own_detailed_wage_payment','addressed_earned_household_terms','own_earned_payments_review','own_earned_household_settlement_review'):
+        from .earned_household_cash import qualified_sign
+        if not qualified_sign(world,actor,cue,location):return None
     if cue.get('kind')=='ordinary_material_sound':
         # Raw objective source only. Existing ambient access projects the
         # physical sound once, without participant/object/policy identities.
@@ -936,6 +945,7 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
     ordinary_object_act=None
     mobility_ref=None
     household_support=None
+    earned_cash=None
     residential_receipt=None
     title_receipt=None
     product_terminal_receipt=None
@@ -1003,6 +1013,15 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
     elif attempt.action in RESIDENCE_OPERATIONS:
         residential_receipt=settle_residential_action(world,actors,attempt,loc)
         status=residential_receipt['status'];output=residential_receipt['outcome']
+    elif attempt.action in EARNED_STANDING_OPERATIONS:
+        if partner_attempt is not None:raise ValueError('EARNED_STANDING_SEPARATE_ACTOR_REQUIRED')
+        household_support=settle_household_action(world,actors,attempt,loc)
+        status=household_support['status'];output=household_support['outcome']
+    elif attempt.action in EARNED_CASH_OPERATIONS:
+        from .earned_household_cash import settle as settle_earned_cash
+        if partner_attempt is not None:raise ValueError('EARNED_CASH_SEPARATE_ACTORS_REQUIRED')
+        earned_cash=settle_earned_cash(world,actors,attempt,loc)
+        status=earned_cash['status'];output=earned_cash['outcome']
     elif attempt.action in HOUSEHOLD_OPERATIONS:
         household_support=settle_household_action(world,actors,attempt,loc)
         status=household_support['status'];output=household_support['outcome']
@@ -1694,6 +1713,7 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
         if dependent_care_receipt.get('offer_cue_ref'):event_summary['dependent_care_offer_cue_ref']=dependent_care_receipt['offer_cue_ref']
         if dependent_care_receipt.get('renewal_ref'):event_summary['dependent_care_renewal_ref']=dependent_care_receipt['renewal_ref']
     if household_support is not None and status=='PERFORMED':event_summary['household_support_ref']=household_support['receipt_ref']
+    if earned_cash is not None and status=='PERFORMED':event_summary['earned_household_act_ref']=earned_cash['row']['id']
     if residential_receipt is not None and status=='PERFORMED':event_summary['residential_tenure_ref']=residential_receipt['receipt_ref']
     if occasion_receipt is not None and status=='PERFORMED':
         event_summary['ordinary_occasion_ref']=occasion_receipt['receipt_ref']
@@ -1744,6 +1764,8 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
         perceptible_outcome='ORDINARY_CARE_ARRANGEMENT_ACTIVITY'
     if attempt.action in RESIDENCE_OPERATIONS and status=='PERFORMED':
         perceptible_outcome='ORDINARY_RESIDENTIAL_ACTIVITY_PERFORMED'
+    if attempt.action in EARNED_CASH_OPERATIONS and status=='PERFORMED':
+        perceptible_outcome='ORDINARY_HOUSEHOLD_ACTIVITY_PERFORMED'
     if attempt.action in HOUSEHOLD_OPERATIONS and status=='PERFORMED':
         perceptible_outcome='ORDINARY_HOUSEHOLD_ACTIVITY_PERFORMED'
     if attempt.action=='REST' and output=='JOINT_ACTIVITY_PERFORMED':
@@ -2084,6 +2106,20 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
     # Explicit source identity survives unrelated same-clock transport tails.
     event_summary['primary_occurrence_cue_ref']=sign['id']
     public_event['primary_occurrence_cue_ref']=sign['id']
+    from .earned_household_cash import payment_sign, terms_sign, history as earned_cash_history
+    if attempt.action=='WORK' and status=='PERFORMED' and claim_ref is not None:
+        pay_ref=payment_sign(world,aid,claim_ref,loc)
+        if pay_ref:event_summary['earned_payment_cue_ref']=public_event['earned_payment_cue_ref']=pay_ref
+    if earned_cash is not None and status=='PERFORMED':
+        terms_ref=terms_sign(world,earned_cash['row'])
+        if terms_ref:event_summary['earned_terms_cue_ref']=public_event['earned_terms_cue_ref']=terms_ref
+        from .earned_payment_review import review_sign
+        review_ref=review_sign(world,earned_cash['row'])
+        if review_ref:event_summary['earned_review_cue_ref']=public_event['earned_review_cue_ref']=review_ref
+        from .standing_earned import settlement_review_sign
+        standing_ref=settlement_review_sign(world,earned_cash['row'])
+        if standing_ref:event_summary['earned_standing_review_cue_ref']=public_event['earned_standing_review_cue_ref']=standing_ref
+        earned_cash_history(world)
     if arrival_sign is not None:arrival_sign['departure_occurrence_cue_ref']=sign['id']
     if stock_input_inspection is not None and status=='PERFORMED':
         from .material_provisioning import retain_stock_input_inspection

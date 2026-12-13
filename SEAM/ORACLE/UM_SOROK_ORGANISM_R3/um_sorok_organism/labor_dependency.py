@@ -811,7 +811,11 @@ def _uncommitted_paid_wage(world,regime,who,site):
         and type(x.get("amount")) in (int,float)),Decimal(0))
     if assigned>paid:
         raise ValueError("R19_RELIEF_EXCEEDS_PRIOR_ACTUAL_WAGES")
-    return float(paid-assigned)
+    from .earned_household_cash import committed_wage_attribution
+    committed=committed_wage_attribution(world,regime,who)
+    if assigned+committed>paid:
+        raise ValueError("R19_RELIEF_AND_HOUSEHOLD_EXCEED_PRIOR_ACTUAL_WAGES")
+    return float(paid-assigned-committed)
 
 
 def fund_worker_relief(world,actors,who,site,intention):

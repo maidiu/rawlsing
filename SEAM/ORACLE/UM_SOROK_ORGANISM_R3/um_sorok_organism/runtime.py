@@ -186,6 +186,27 @@ def actor_received_sign_surface(cue):
             row[terms_key]={'activity':terms['activity'],'start':start,'end':end}
     if cue.get('kind')=='addressed_ordinary_occasion_response' and cue.get('occasion_response') in ('ACCEPT_ORDINARY_OCCASION','DECLINE_ORDINARY_OCCASION'):
         row['occasion_response']=cue['occasion_response']
+    # These are already recipient-filtered actual material signs. Keep
+    # only the personally presented amount/terms, not the other account,
+    # source wage claim, escrow identity or analyst settlement.
+    if cue.get('kind')=='own_detailed_wage_payment' and cue.get('modality')=='visual':
+        amount=cue.get('paid_amount')
+        if type(amount) in (int,float) and 0<amount<1e12:row['own_paid_amount']=amount
+    if cue.get('kind')=='own_earned_household_settlement_review' and cue.get('modality')=='visual':
+        sources=cue.get('reviewed_settlements')
+        if isinstance(sources,list) and len(sources)<=12:
+            row['own_standing_contribution_results']=[{k:copy(s[k]) for k in ('clock','requested','paid','unfunded')}
+                for s in sources if isinstance(s,dict) and all(k in s for k in ('clock','requested','paid','unfunded'))]
+    if cue.get('kind')=='own_earned_payments_review' and cue.get('modality')=='visual':
+        sources=cue.get('reviewed_sources')
+        if isinstance(sources,list) and len(sources)<=24:
+            row['reviewed_own_payment_amounts']=[{k:copy(s[k]) for k in ('source_kind','paid','due','unpaid') if k in s}
+                for s in sources if isinstance(s,dict) and s.get('source_kind') in ('AGGREGATE_WAGE','ACTUAL_ARREARS_REPAYMENT')]
+    if cue.get('kind')=='addressed_earned_household_terms' and cue.get('modality')=='visual':
+        amount=cue.get('amount');expiry=cue.get('expires_at')
+        if (type(amount) in (int,float) and 0<amount<1e12 and type(expiry) is int
+                and cue.get('operation') in ('REQUEST_HOUSEHOLD_CASH','OFFER_EARNED_HOUSEHOLD_CASH')):
+            row['received_cash_terms']={'operation':cue['operation'],'amount':amount,'expires_at':expiry}
     return row
 
 
@@ -548,6 +569,30 @@ class ConstitutiveRuntime:
                 'no_immediate_inventory_or_actor_effect':True,'grade':GRADE})
         return {**result,'receipt':committed['id'],'grade':GRADE}
 
+    def post_sourcefree_route_interruption(self,spec):
+        """Independent prospective carrier interruption; no actor event."""
+        from .ordinary_route_interruptions import post_sourcefree_route_interruption
+        v,world=self.ledger.world(self.world_id)
+        result=post_sourcefree_route_interruption(world,spec)
+        if result['status']=='ALREADY_POSTED':return result
+        committed=self.ledger.commit(self.world_id,v,world,{}, {},
+            'SOURCEFREE_PROSPECTIVE_ROUTE_INTERRUPTION',None,{
+                **result,'world_only_not_actor_experience':True,
+                'no_crossing_or_fare_or_actor_awareness':True,'grade':GRADE})
+        return {**result,'receipt':committed['id'],'grade':GRADE}
+
+    def post_sourcefree_carrier_route(self,spec):
+        """Independent prospective carrier service; no actor event."""
+        from .ordinary_route_interruptions import post_sourcefree_carrier_route
+        v,world=self.ledger.world(self.world_id)
+        result=post_sourcefree_carrier_route(world,spec)
+        if result['status']=='ALREADY_POSTED':return result
+        committed=self.ledger.commit(self.world_id,v,world,{}, {},
+            'SOURCEFREE_PROSPECTIVE_CARRIER_ROUTE',None,{
+                **result,'world_only_not_actor_experience':True,
+                'no_crossing_or_fare_or_actor_awareness':True,'grade':GRADE})
+        return {**result,'receipt':committed['id'],'grade':GRADE}
+
     def post_sourcefree_stock_result_notice(self,spec):
         """Release actual local material terms, not anyone's reception."""
         from .practical_inquiry import post_sourcefree_stock_result_notice
@@ -622,6 +667,13 @@ class ConstitutiveRuntime:
         else:
             e,situated=_principal_projection
         options=copy(situated['candidate_actions'])
+        from .earned_household_cash import OPERATIONS as EARNED_CASH_OPERATIONS, alternatives as earned_cash_alternatives
+        if requested_action is None and requesting_actor is None:
+            for o in options:
+                if o['action'] in EARNED_CASH_OPERATIONS:
+                    o['practical_alternatives']=earned_cash_alternatives(world,actor,e,o['action'])
+                    o['project_courses']=[]
+            options=[o for o in options if o['action'] not in EARNED_CASH_OPERATIONS or o.get('practical_alternatives')]
         if requested_action is None and requesting_actor is None:
             from .residential_tenure import OPERATIONS as RESIDENCE_OPERATIONS,residence_practical_alternatives
             for o in options:
@@ -706,11 +758,13 @@ class ConstitutiveRuntime:
             from .prospective_horizon import bind_ordinary_offer_trials
             for o in options:bind_ordinary_offer_trials(o)
         if requested_action is None and requesting_actor is None:
-            from .world import visible_notice_alternatives
-            rows=visible_notice_alternatives(world,actor,e,ordinary_only=True)
+            from .world import general_visible_notice_alternatives
+            rows=general_visible_notice_alternatives(world,actor,e)
             option=next((o for o in options if o['action']=='INSPECT'),None)
-            # The actor-access writer now exposes this possibility before
-            # composition. Do not resurrect an option that recruitment removed.
+            # Do not recreate an action after composition has withheld it.
+            # The exact same objective opportunity entered actor_access
+            # before psychodynamic composition; the packet binds only the
+            # surviving action, including a genuinely recruited old form.
             if rows and option is not None:
                 option.setdefault('practical_alternatives',[]).extend(rows)
                 from .household_reproduction import procurement_formed_inquiry_alternatives
@@ -1070,6 +1124,10 @@ class ConstitutiveRuntime:
                 if not named and not gate(world,actor,e,action,selected_alternative,option_id,
                         selected_refs,trial_choice,requesting_actor):
                     raise ValueError('HOUSEHOLD_EXACT_ACTOR_OPTION_REQUIRED')
+            if action in EARNED_CASH_OPERATIONS and (option_id is None or selected_alternative is None
+                    or selected_refs or requesting_actor is not None or trial_choice is not None
+                    or selected_alternative.get('grounds_status')!='ACTOR_LOCAL_EARNED_HOUSEHOLD_COURSE'):
+                raise ValueError('EARNED_CASH_EXACT_ACTOR_OPTION_REQUIRED')
             if action=='CARRY_CHILD' and (option_id is None or selected_alternative is None
                     or selected_alternative.get('grounds_status')!='PERSONALLY_SITUATED_DEPENDENT_CARE_TRAVEL'):
                 raise ValueError('DEPENDENT_CARRY_EXACT_ACTOR_OPTION_REQUIRED')
@@ -1373,6 +1431,8 @@ class ConstitutiveRuntime:
                            selected_alternative.get('origin_orientation_ref')
                            if selected_alternative else None),
                        'material_object_not_automatically_owned_by_actor':True}
+            if selected_alternative and selected_alternative.get('operation')=='SUPPLEMENT_OWN_EARNED_SHORTFALL' and selected_alternative.get('grounds_status')=='ACTOR_LOCAL_EARNED_HOUSEHOLD_COURSE':
+                practical['selected_shortfall_response_analytic_only']=copy(selected_alternative)
             if (selected_alternative and selected_alternative.get('grounds_status')==
                     'OWN_LIVED_HOUSEHOLD_PURCHASE_CONTINUATION'):
                 # The exact H223 gate has already requalified this election.
@@ -1621,6 +1681,9 @@ class ConstitutiveRuntime:
         if requested_action is None and attempt.action=='MAKE_OBJECT' and world['sites'].get(world['positions'].get(actor_id),{}).get('ordinary_product_forms') is not None and object_ref is not None and object_ref!=attempt.object_ref:
             raise ValueError('PRODUCTIVE_FORM_CANNOT_BE_EXTERNALLY_REBOUND')
         from .household_reproduction import OPERATIONS as HOUSEHOLD_OPERATIONS
+        from .earned_household_cash import OPERATIONS as EARNED_CASH_OPERATIONS
+        if requested_action is None and attempt.action in EARNED_CASH_OPERATIONS and (target is not None or object_ref is not None):
+            raise ValueError('EARNED_CASH_COURSE_CANNOT_BE_EXTERNALLY_REBOUND')
         if requested_action is None and attempt.action in HOUSEHOLD_OPERATIONS and (target is not None or object_ref is not None):
             raise ValueError('HOUSEHOLD_COURSE_CANNOT_BE_EXTERNALLY_REBOUND')
         from .residential_tenure import OPERATIONS as RESIDENCE_OPERATIONS
@@ -1781,6 +1844,9 @@ class ConstitutiveRuntime:
         if principal.practical_selection.get('selected_historical_object_invitation') and (target is not None or object_ref is not None):
             raise ValueError('OBJECT_INVITATION_CANNOT_BE_EXTERNALLY_REBOUND')
         from .household_reproduction import OPERATIONS as HOUSEHOLD_OPERATIONS
+        from .earned_household_cash import OPERATIONS as EARNED_CASH_OPERATIONS
+        if requested_action is None and principal.action in EARNED_CASH_OPERATIONS and (target is not None or object_ref is not None):
+            raise ValueError('EARNED_CASH_COURSE_CANNOT_BE_EXTERNALLY_REBOUND')
         if requested_action is None and principal.action in HOUSEHOLD_OPERATIONS and (target is not None or object_ref is not None):
             raise ValueError('HOUSEHOLD_COURSE_CANNOT_BE_EXTERNALLY_REBOUND')
         from .residential_tenure import OPERATIONS as RESIDENCE_OPERATIONS
@@ -1943,7 +2009,7 @@ class ConstitutiveRuntime:
             # actual recipient's independently filtered access may retain it.
             # The passage of time must not turn received assent into either
             # omniscient knowledge or a lost historical opportunity.
-            for field in ('occasion_offer_cue_ref','occasion_response_cue_ref','own_contribution_payment_cue_ref','own_arrival_cue_ref'):
+            for field in ('occasion_offer_cue_ref','occasion_response_cue_ref','own_contribution_payment_cue_ref','own_arrival_cue_ref','earned_payment_cue_ref','earned_terms_cue_ref','earned_review_cue_ref','earned_standing_review_cue_ref'):
                 if summary.get(field) is not None:contribution_refs.add(summary[field])
             personal_cues += [x for x in access.cues if x['id'] in contribution_refs
                               and x['id'] not in {c['id'] for c in personal_cues}]
@@ -2236,6 +2302,8 @@ class ConstitutiveRuntime:
                     experience['own_practical_selection']['selected_public_destination_analytic_only'])}
                    if (experience.get('own_practical_selection') or {}).get('selected_public_destination_analytic_only') else {}),
                 'event':objective_ref,'experience_ref':experience['ref'],
+                **({'selected_shortfall_response_analytic_only':copy(experience['own_practical_selection']['selected_shortfall_response_analytic_only'])}
+                    if (experience.get('own_practical_selection') or {}).get('selected_shortfall_response_analytic_only') else {}),
                 'own_action':own,'purpose_status':own_selection['status'],
                 'selected_project_ref':own_selection.get('project_id'),
                 'practical_option_ref':(
@@ -2516,8 +2584,11 @@ class ConstitutiveRuntime:
             stock_input_changes=possible_stock_input_change_formations(world,actors[aid],experience,objective_ref)
             from .practical_inquiry import possible_stock_result_contextual_formations
             stock_result_formations=possible_stock_result_contextual_formations(world,actors[aid],experience,objective_ref)
+            from .standing_earned import possible_shortfall_meanings
+            shortfall_meanings=possible_shortfall_meanings(world,actors[aid],experience,objective_ref)
             from .historical_formation import contextual_meaning_issuers
             contextual_meanings=contextual_meaning_issuers({
+                'historically_possible_exercised_shortfall_meanings':shortfall_meanings,
                 'historically_possible_household_purchase_reorganizations':household_reorganizations,
                 'historically_possible_procurement_formed_inquiries':procurement_inquiries,
                 'historically_possible_public_destination_arrivals':arrival_formations,
@@ -2532,6 +2603,7 @@ class ConstitutiveRuntime:
                 **({'historically_possible_reconstitutive_relation_revisions':copy(relation_revisions)} if relation_revisions else {}),
                 'actor_forms':copy(actors[aid]['forms']),
                 'historically_possible_lived_affects':copy(lived_affects),
+                **({'historically_possible_exercised_shortfall_meanings':shortfall_meanings} if shortfall_meanings else {}),
                 **({'historically_possible_procurement_formed_inquiries':procurement_inquiries} if procurement_inquiries else {}),
                 **({'historically_possible_public_destination_arrivals':arrival_formations} if arrival_formations else {}),
                 **({'historically_possible_stock_input_changes':stock_input_changes} if stock_input_changes else {}),

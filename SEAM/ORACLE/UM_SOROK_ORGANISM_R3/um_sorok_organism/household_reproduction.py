@@ -7,6 +7,9 @@ All writes occur in the existing world or its actual clock boundary transaction.
 from decimal import Decimal
 from .types import stable_id,digest,copy,GRADE
 from .material_provisioning import _quantity,_allocate
+from .standing_earned import (PLEDGE as EARNED_PLEDGE, WITHDRAW as EARNED_WITHDRAW, OPERATIONS as EARNED_STANDING_OPERATIONS, FIELD as EARNED_SCOPE, BASIS as EARNED_BASIS, SLICES as EARNED_SLICES)
+PLEDGES=frozenset(('PLEDGE_HOUSEHOLD_CASH',EARNED_PLEDGE))
+WITHDRAWALS=frozenset(('WITHDRAW_HOUSEHOLD_PLEDGE',EARNED_WITHDRAW))
 
 POLICY='SOURCEFREE_FINITE_HOUSEHOLD_PURSE_R1'
 STANDING_ALLOCATION_POLICY='SOURCEFREE_SIMULTANEOUS_STANDING_HOUSEHOLD_ALLOCATION_R1'
@@ -38,6 +41,8 @@ def _charters(world):
         if (type(c.get('standing_interval')) is not int or not 1<=c['standing_interval']<=365
                 or type(c.get('standing_count')) is not int or not 1<=c['standing_count']<=120):
             raise ValueError('HOUSEHOLD_INVALID_STANDING_WINDOW')
+        if c.get('earned_standing_worksite') is not None and c['earned_standing_worksite'] not in c['markets']:
+            raise ValueError('HOUSEHOLD_INVALID_EARNED_STANDING_WORKSITE')
         _quantity(c.get('cash_unit'),'HOUSEHOLD_CASH_UNIT',positive=True)
         _quantity(world['accounts'][c['purse']],'HOUSEHOLD_PURSE')
         purses.add(c['purse']);sites.add(c['site']);ids.add(key)
@@ -55,7 +60,13 @@ def _history(world):
             raise ValueError('HOUSEHOLD_INVALID_RECEIPT')
         prior_clock=r['clock']
         seen.add(r['id']);kind=r['kind'];actor=r['actor'];key=(r['household'],actor)
-        if kind=='PLEDGE_HOUSEHOLD_CASH':
+        if kind in PLEDGES:
+            if kind==EARNED_PLEDGE:
+                from .standing_earned import validate_scope
+                validate_scope(world,c,r)
+                if any(p['kind']==EARNED_PLEDGE and p['actor']==actor and _active(p,withdrawals,r['clock']-1) for p in pledges.values()):
+                    raise ValueError('HOUSEHOLD_OVERLAPPING_EARNED_PLEDGE')
+            elif EARNED_SCOPE in r:raise ValueError('HOUSEHOLD_EARNED_SCOPE_ON_GENERAL_PLEDGE')
             if actor not in c['contributors'] or key in pledges and _active(pledges[key],withdrawals,r['clock']-1):raise ValueError('HOUSEHOLD_INVALID_PLEDGE')
             if (r.get('first_due')!=r['clock']+c['standing_interval'] or r.get('last_due')!=r['clock']+c['standing_interval']*c['standing_count']):raise ValueError('HOUSEHOLD_INVALID_PLEDGE_WINDOW')
             old=pledges.get(key)
@@ -64,9 +75,13 @@ def _history(world):
                 expected=list(range(old['first_due'],limit+1,c['standing_interval']))
                 if due[old['id']]!=expected:raise ValueError('HOUSEHOLD_SUPERSEDED_PLEDGE_MISSING_SETTLEMENT')
             pledges[key]=r;due[r['id']]=[]
-        elif kind=='WITHDRAW_HOUSEHOLD_PLEDGE':
+        elif kind in WITHDRAWALS:
             q=pledges.get(key)
             if q is None or q['id']!=r.get('pledge_ref') or not _active(q,withdrawals,r['clock']-1):raise ValueError('HOUSEHOLD_INVALID_WITHDRAWAL')
+            if (kind==EARNED_WITHDRAW)!=(q['kind']==EARNED_PLEDGE):raise ValueError('HOUSEHOLD_WITHDRAWAL_KIND_MISMATCH')
+            if kind==EARNED_WITHDRAW:
+                ev=[e for e in world.get('public_history',[]) if e.get('actor')==actor and e.get('action')==kind and e.get('status')=='PERFORMED' and e.get('clock')==r['clock'] and e.get('object_ref')==c['id']]
+                if len(ev)!=1 or r.get('actual_attempt_authority')!='ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE':raise ValueError('HOUSEHOLD_EARNED_WITHDRAWAL_MISSING_ACT')
             withdrawals[q['id']]=r['clock']
         elif kind=='STANDING_CASH_SETTLEMENT':
             q=pledges.get(key)
@@ -118,24 +133,29 @@ def _qualified_standing_allocations(world,cs,rows):
     groups={};pledges={};withdrawals={}
     for row in rows:
         kind=row['kind']
-        if kind=='PLEDGE_HOUSEHOLD_CASH':pledges[row['id']]=row
-        elif kind=='WITHDRAW_HOUSEHOLD_PLEDGE':withdrawals[row['pledge_ref']]=row['clock']
+        if kind in PLEDGES:pledges[row['id']]=row
+        elif kind in WITHDRAWALS:withdrawals[row['pledge_ref']]=row['clock']
         elif kind=='STANDING_CASH_SETTLEMENT':
             groups.setdefault((row['actor'],row['clock']),[]).append(row)
         if kind!='STANDING_CASH_SETTLEMENT' and STANDING_ALLOCATION_FIELDS & set(row):
             raise ValueError('HOUSEHOLD_STANDING_FIELDS_ON_NONSTANDING_ACT')
+    from .standing_earned import window_basis,slices
     out={}
     for (actor,clock),settlements in groups.items():
         if not any(STANDING_ALLOCATION_FIELDS & set(row) for row in settlements):continue
         if any(not STANDING_ALLOCATION_FIELDS<=set(row) for row in settlements):
             raise ValueError('HOUSEHOLD_STANDING_ALLOCATION_INCOMPLETE_EVIDENCE')
-        claims=[]
+        claims=[];earned={}
         for p in pledges.values():
             if (p['actor']!=actor or not p['first_due']<=clock<=p['last_due']
                     or clock>=withdrawals.get(p['id'],p['last_due']+1)):continue
             charter=cs[p['household']]
             if (clock-p['first_due'])%charter['standing_interval']==0:
-                claims.append({'id':p['id'],'requested_units':str(_quantity(charter['cash_unit'],'HOUSEHOLD_CASH_UNIT'))})
+                if p['kind']==EARNED_PLEDGE:
+                    b=window_basis(world,p,charter,clock);earned[p['id']]=b
+                    claims.append({'id':p['id'],'requested_units':str(_quantity(b['capped_request'],'HOUSEHOLD_EARNED_CAP')),
+                        'earned_basis_digest':digest(b)})
+                else:claims.append({'id':p['id'],'requested_units':str(_quantity(charter['cash_unit'],'HOUSEHOLD_CASH_UNIT'))})
         refs=[row['pledge_ref'] for row in settlements]
         if sorted(refs)!=sorted(q['id'] for q in claims):
             raise ValueError('HOUSEHOLD_STANDING_ALLOCATION_CLAIM_ESTATE')
@@ -143,11 +163,16 @@ def _qualified_standing_allocations(world,cs,rows):
         ident=_standing_allocation_ref(world,actor,clock,opening,claims)
         allocated={q['id']:v for q,v in _allocate(opening,claims)}
         for row in settlements:
+            b=earned.get(row['pledge_ref'])
+            if b is not None:
+                if row.get(EARNED_BASIS)!=b or row.get(EARNED_SLICES)!=slices(b,row['cash_paid']):
+                    raise ValueError('HOUSEHOLD_EARNED_STANDING_SOURCE_DIVERGENCE')
+            elif EARNED_BASIS in row or EARNED_SLICES in row:raise ValueError('HOUSEHOLD_EARNED_BASIS_ON_GENERAL_SETTLEMENT')
             if (row['standing_allocation_policy']!=STANDING_ALLOCATION_POLICY
                     or _quantity(row['standing_payer_opening'],'HOUSEHOLD_STANDING_OPENING')!=opening
                     or type(row['standing_claim_count']) is not int or row['standing_claim_count']!=len(claims)
                     or row['standing_allocation_ref']!=ident
-                    or _quantity(row['cash_paid'],'HOUSEHOLD_STANDING_ACTUAL')!=allocated[row['pledge_ref']]):
+                    or _quantity(row['cash_paid'],'HOUSEHOLD_STANDING_ACTUAL')!=allocated.get(row['pledge_ref'],Decimal(0))):
                 raise ValueError('HOUSEHOLD_STANDING_ALLOCATION_DIVERGENCE')
         out[ident]={'actor':actor,'clock':clock,'opening':float(opening),
             'settlements':sorted(settlements,key=lambda x:x['pledge_ref'])}
@@ -176,7 +201,8 @@ def actual_household_standing_settlement(world,household_ref,settlement_ref):
            'cash_requested':float(_quantity(c['cash_unit'],'HOUSEHOLD_CASH_UNIT')),
            'cash_paid':row['cash_paid'],'cash_unfunded':row['cash_unfunded'],
            'not_current_purse_balance_or_daily_act_or_future_debt':True,
-           'not_actor_receipt_or_purpose_or_collective_assent':True,'grade':GRADE}
+           'not_actor_receipt_or_purpose_or_collective_assent':True,'grade':GRADE,
+           **({EARNED_BASIS:copy(row[EARNED_BASIS]),EARNED_SLICES:copy(row[EARNED_SLICES])} if EARNED_BASIS in row else {})}
     return {**basis,'id':stable_id('actual_household_standing_settlement',basis)}
 
 
@@ -213,10 +239,15 @@ def settle_household_boundary(world):
     """
     now=world['clock'];rows=_next_due(world)
     if any(t<now for t,_,_ in rows):raise ValueError('HOUSEHOLD_MISSED_CONTRIBUTION_BOUNDARY')
-    claims={};pmap={}
+    from .standing_earned import window_basis,slices
+    claims={};pmap={};earned={}
     for t,p,c in rows:
         if t!=now:continue
-        q={'id':p['id'],'requested_units':str(_quantity(c['cash_unit'],'HOUSEHOLD_CASH_UNIT'))}
+        if p['kind']==EARNED_PLEDGE:
+            b=window_basis(world,p,c,now);earned[p['id']]=b
+            q={'id':p['id'],'requested_units':str(_quantity(b['capped_request'],'HOUSEHOLD_EARNED_CAP')),
+                'earned_basis_digest':digest(b)}
+        else:q={'id':p['id'],'requested_units':str(_quantity(c['cash_unit'],'HOUSEHOLD_CASH_UNIT'))}
         claims.setdefault(p['actor'],[]).append(q);pmap[p['id']]=(p,c)
     if not claims:return []
     from .world import _exact_material_delta,_cash_amount
@@ -224,14 +255,18 @@ def settle_household_boundary(world):
     for a,qs in sorted(claims.items()):
         cash=_quantity(world['accounts'].get(a,0),'HOUSEHOLD_PAYER_CASH')
         allocation_ref=_standing_allocation_ref(world,a,now,cash,qs)
-        for q,paid in _allocate(cash,qs):
-            p,c=pmap[q['id']];requested=Decimal(q['requested_units'])
+        allocation={q['id']:v for q,v in _allocate(cash,qs)}
+        for q in sorted(qs,key=lambda x:x['id']):
+            paid=allocation.get(q['id'],Decimal(0))
+            p,c=pmap[q['id']];requested=_quantity(c['cash_unit'],'HOUSEHOLD_CASH_UNIT')
+            b=earned.get(q['id'])
             delta[a]=delta.get(a,Decimal(0))-paid;delta[c['purse']]=delta.get(c['purse'],Decimal(0))+paid
             result.append(_row(world,c,a,'STANDING_CASH_SETTLEMENT',now,pledge_ref=p['id'],
                 cash_paid=float(paid),cash_unfunded=float(requested-paid),
                 standing_allocation_policy=STANDING_ALLOCATION_POLICY,standing_payer_opening=float(cash),
                 standing_claim_count=len(qs),standing_allocation_ref=allocation_ref,
-                no_daily_actor_act_or_recipient_assent_inferred=True))
+                no_daily_actor_act_or_recipient_assent_inferred=True,
+                **({EARNED_BASIS:b,EARNED_SLICES:slices(b,paid)} if b is not None else {})))
     after={a:_exact_material_delta(_cash_amount(world['accounts'].get(a,0),'HOUSEHOLD_ACCOUNT'),v,'HOUSEHOLD_TRANSFER') for a,v in delta.items()}
     if sum(delta.values(),Decimal(0))!=0:raise ValueError('HOUSEHOLD_NONCONSERVATION')
     # Requalify the complete new claim estate before any authoritative write.
@@ -245,10 +280,19 @@ def settle_household_action(world,actors,attempt,location):
     """All six operations require the acting party's actual authored attempt."""
     cs,ps,ws,ds,cargo=_history(world);a=attempt.actor;kind=attempt.action;c=cs.get(attempt.object_ref) if type(attempt.object_ref) is str else None
     def blocked(reason):return {'status':'BLOCKED','outcome':reason}
-    if c is None or actors[a]['role']!='adult' or kind not in OPERATIONS or attempt.target is not None:return blocked('NO_QUALIFIED_HOUSEHOLD_COURSE')
+    if c is None or actors[a]['role']!='adult' or kind not in OPERATIONS|EARNED_STANDING_OPERATIONS or attempt.target is not None:return blocked('NO_QUALIFIED_HOUSEHOLD_COURSE')
     clock=world['clock']+1;key=(c['id'],a);p=ps.get(key);fields={'location':location,'actual_attempt_authority':attempt.intention}
     from .world import _exact_material_delta,_cash_amount,_effective_material_controller
-    if kind=='WITHDRAW_HOUSEHOLD_PLEDGE':
+    if kind in EARNED_STANDING_OPERATIONS:
+        from .standing_earned import opportunities,scope
+        if attempt.intention!='ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE' or not any(op==kind and hid==c['id'] for op,hid,_ in opportunities(world,actors[a],location)):
+            return blocked('EARNED_STANDING_EXACT_OWN_AUTHORIZATION_REQUIRED')
+        if kind==EARNED_PLEDGE:
+            fields.update(first_due=clock+c['standing_interval'],last_due=clock+c['standing_interval']*c['standing_count'],
+                not_current_payment=True,**{EARNED_SCOPE:scope(world,c,a,clock-1)})
+        else:fields['pledge_ref']=p['id']
+    elif kind=='WITHDRAW_HOUSEHOLD_PLEDGE':
+        if p is not None and p['kind']==EARNED_PLEDGE:return blocked('EARNED_STANDING_OWN_WITHDRAWAL_REQUIRED')
         if p is None or not _active(p,ws,clock-1):return blocked('NO_ACTIVE_OWN_HOUSEHOLD_PLEDGE')
         fields['pledge_ref']=p['id']
     elif kind=='PLEDGE_HOUSEHOLD_CASH':
@@ -638,7 +682,7 @@ def household_practical_alternatives(world,actor,access,option):
         h=p.get('household_ref');c=cs.get(h) if type(h) is str else None
         if c is None or a not in c['members']:continue
         pledge=ps.get((h,a));active=pledge is not None and _active(pledge,ws,world['clock'])
-        if op=='WITHDRAW_HOUSEHOLD_PLEDGE':allowed=active
+        if op=='WITHDRAW_HOUSEHOLD_PLEDGE':allowed=active and pledge['kind']!=EARNED_PLEDGE
         elif op=='BUY_HOUSEHOLD_FOOD':allowed=a in c['shoppers'] and access.location in c['markets']
         elif op=='DELIVER_HOUSEHOLD_FOOD':allowed=a in c['shoppers'] and access.location==c['site'] and cargo.get((h,a),0)>0
         else:allowed=a in c['contributors'] and access.location==c['site'] and (op!='PLEDGE_HOUSEHOLD_CASH' or not active)
