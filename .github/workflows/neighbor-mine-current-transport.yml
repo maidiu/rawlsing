@@ -6,7 +6,7 @@ permissions:
   contents: read
 jobs:
   transport:
-    if: ${{ !contains(github.event.head_commit.message, '[r67-first-only]') && !contains(github.event.head_commit.message, '[r67-readback-only]') }}
+    if: ${{ !contains(github.event.head_commit.message, '[r67-first-only]') && !contains(github.event.head_commit.message, '[r67-readback-only]') && !contains(github.event.head_commit.message, '[r68-first-only]') && !contains(github.event.head_commit.message, '[r68-publish-only]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -523,4 +523,49 @@ jobs:
             apt-get update -qq
             apt-get install -y -qq --no-install-recommends python3
             python3 -B /repo/SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R67/readback.py /out/r67-readback/NAHAG_R67.zip
+          '
+
+  r68-first:
+    if: ${{ contains(github.event.head_commit.message, '[r68-first-only]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R68/
+      - uses: actions/download-artifact@v4
+        with:
+          name: neighbor-mine-r67-first-candidate
+          run-id: 49071245292
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/r67-exact-input
+      - name: R68 exact native first execution
+        run: |
+          docker run --rm -v "$GITHUB_WORKSPACE:/repo:ro" -v "$RUNNER_TEMP:/out" debian:13-slim sh -ec '
+            apt-get update -qq
+            apt-get install -y -qq --no-install-recommends python3
+            python3 -B /repo/SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R68/first_execution.py /out/r67-exact-input/NAHAG_R67.zip /out/r68-candidate
+          '
+      - uses: actions/upload-artifact@v4
+        with:
+          name: neighbor-mine-r68-first-candidate
+          path: ${{ runner.temp }}/r68-candidate/
+          if-no-files-found: error
+          retention-days: 30
+          compression-level: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: neighbor-mine-r68-first-candidate
+          path: ${{ runner.temp }}/r68-returned
+      - name: R68 raw artifact roundtrip and cold query
+        run: |
+          docker run --rm -v "$GITHUB_WORKSPACE:/repo:ro" -v "$RUNNER_TEMP:/out" debian:13-slim sh -ec '
+            apt-get update -qq
+            apt-get install -y -qq --no-install-recommends python3
+            python3 -B /repo/SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R68/readback.py /out/r68-returned/NAHAG_R68.zip /out/r68-candidate/FIRST_EXECUTION_RECEIPT.json
           '

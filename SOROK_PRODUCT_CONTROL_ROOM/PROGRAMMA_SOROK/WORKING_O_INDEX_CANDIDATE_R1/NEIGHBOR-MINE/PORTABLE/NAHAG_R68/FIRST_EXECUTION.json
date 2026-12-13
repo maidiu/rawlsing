@@ -1,0 +1,22 @@
+{
+  "kind": "FACSEAMILE_R68_FIRST_NATIVE_RECEIVING_NOT_SELECTED",
+  "common_commit": "c2bd9c2c6a92766f93eac196eae4365203602238",
+  "plan_blob": "b089f91a0742ae94a58a862680deec091fc9ef32",
+  "generator_blob": "e92278eddb87c2177bdcdb2c22e26853a41abd0b",
+  "source_apply_r67_sha256": "254ea3cd10d6dbdae8ff668c0959b693567f6e2eaf185c889adabc1db2f889a3",
+  "base": {
+    "archive_sha256": "4239723e27a9f6a0ddeb542fa23f5dba34ea6dc513d982dd4a6f7083cb25b554",
+    "manifest": "997d4630c3fa002b8bcffbfe7bfdbe51a3a6d9a70121bc26c03b22961028717b",
+    "db": "97d94939aeee5fff99eb9cfb67ac5503b7e2750ea4b5517805aa52ba21d7cd7d",
+    "payloads": 1406
+  },
+  "runtime": {
+    "python": "3.13.5",
+    "sqlite": "3.46.1",
+    "zlib": "1.3.1"
+  },
+  "known_output": {
+    "payloads": 1408
+  },
+  "scope": "First execution from exact authenticated R67. No selected or grade change."
+}
