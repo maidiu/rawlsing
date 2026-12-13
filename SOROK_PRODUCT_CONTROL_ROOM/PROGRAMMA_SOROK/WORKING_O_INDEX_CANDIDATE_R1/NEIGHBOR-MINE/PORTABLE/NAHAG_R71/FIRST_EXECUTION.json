@@ -16,7 +16,19 @@
     "zlib": "1.3.1"
   },
   "known_output": {
-    "payloads": 1414
+    "apply_sha256": "e85ad45404e0e93b5d9fcdbc8d9106d0568dad97e0e3eebc93f58c193e066a03",
+    "archive_bytes": 209639758,
+    "archive_sha256": "7a2b7e626df78092a8c853775d1e78ceac5c42bb495a2a4d2c2f69bc74316ede",
+    "db_sha256": "9e5e507fb42fbf085063588de77e9700ffe5bc2aab768711f892724296c51a21",
+    "manifest_sha256": "aedfe898190b18d3a91213d1b5e09f68f053155747605b8b4d792728dfc95603",
+    "payloads": 1414,
+    "receipt_sha256": "ba66166343a42cd51e093213d4defd1e992a1928369bc733f0e30e694c39dbd8"
   },
-  "scope": "First execution from exact authenticated R70. No selected or grade change."
+  "scope": "Exact R71 previously hosted output; permanent replay validates all known hashes, no selected or grade change.",
+  "first_execution": {
+    "run": 49087400312,
+    "job": 150995988222,
+    "artifact": 16664862954,
+    "carrier": "6c4992ba17f72d458ae420bde34c01466cf505a1"
+  }
 }
