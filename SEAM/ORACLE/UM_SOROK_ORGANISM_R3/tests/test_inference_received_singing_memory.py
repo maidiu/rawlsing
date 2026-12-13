@@ -63,6 +63,23 @@ class ReceivedSingingMemoryIE(unittest.TestCase):
                 outer.assertEqual(pol.propose("actor_attempt",p),{"task":"actor_attempt","action":"WAIT"})
             broken=deepcopy(m);broken.pop("received_singing_sign_ref")
             with outer.assertRaises(RecursionRefusal):policy_check({"actions":[{"action":"SING","posted_occasion_match":broken}]})
+            if not seen:
+                # Compare the predecessor with the same actual native packet.
+                # The bank is local to each roster and the inverse is exact.
+                from um_sorok_organism import inference_handoffs as ih
+                fields={"personally_received_singing_contexts","occasion_terms","prior_own_lived_occasion_refs"}
+                with patch.object(ih,"_SITUATED_SHARED_FIELDS",ih._SITUATED_SHARED_FIELDS-fields):
+                    old,old_banks,old_count=ih.compile_live_situated_rosters(p)
+                    outer.assertEqual(ih.expand_live_situated_rosters(old,old_banks),p)
+                new,new_banks,new_count=ih.compile_live_situated_rosters(p)
+                outer.assertEqual(ih.expand_live_situated_rosters(new,new_banks),p)
+                outer.assertEqual(p,before)
+                old_bytes=len(ih.canonical({"packet":old,"banks":old_banks}).encode("utf-8"))
+                new_bytes=len(ih.canonical({"packet":new,"banks":new_banks}).encode("utf-8"))
+                outer.assertGreater(new_count,old_count)
+                outer.assertLess(new_bytes,old_bytes)
+                outer.assertTrue(any(e["field"] in fields for bank in new_banks.values() for e in bank))
+                print("IE_CULTURAL_ROSTER_BYTES",old_bytes,new_bytes,old_count,new_count)
             seen.append(True)
             return native
         with patch.object(CallbackLLMProvider,"propose",bridge):

@@ -1019,6 +1019,7 @@ _SITUATED_SHARED_FIELDS=frozenset((
     "acquired_object_orientations","situated_component_facility","practical_exercise_sources",
     "historical_support_statuses","practical_aggregate_sources","basis","support_currents",
     "opposed_currents","practical_objects","motive_hypotheses","recruitment_pressures",
+    "personally_received_singing_contexts","occasion_terms","prior_own_lived_occasion_refs",
 ))
 
 def _situated_reserved(value):
