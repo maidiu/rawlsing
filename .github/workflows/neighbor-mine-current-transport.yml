@@ -428,3 +428,20 @@ jobs:
           if-no-files-found: error
           retention-days: 30
           compression-level: 0
+
+      - name: Reconstruct FACSEAMILE-focused R66 native receiving
+        if: ${{ hashFiles('SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R66/FIRST_EXECUTION.json') != '' }}
+        run: |
+          docker run --rm -v "$GITHUB_WORKSPACE:/repo:ro" -v "$RUNNER_TEMP:/out" debian:13-slim sh -ec '
+            apt-get update -qq
+            apt-get install -y -qq --no-install-recommends python3
+            python3 -B /repo/SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R66/first_execution.py /out/r65-candidate/NAHAG_R65.zip /out/r66-candidate
+          '
+      - uses: actions/upload-artifact@v4
+        if: ${{ hashFiles('SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R66/FIRST_EXECUTION.json') != '' }}
+        with:
+          name: neighbor-mine-r66-facseamile-replayed-candidate
+          path: ${{ runner.temp }}/r66-candidate/
+          if-no-files-found: error
+          retention-days: 30
+          compression-level: 0
