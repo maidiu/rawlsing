@@ -4,7 +4,7 @@ Existing practical expectation writer and semantic chooser remain authoritative.
 No recipient compliance, causal response, current presence, or feeling inferred.
 This first slice covers known-source, personally received directed native speech.
 """
-from .types import stable_id, copy
+from .types import stable_id, copy, digest
 
 
 KEY = 'particular_address_context'
@@ -49,7 +49,9 @@ def received_signs(experience):
     for q in experience.get('perceived_cues',[]):
         if not isinstance(q,dict):continue
         source=q.get('source_actor');ref=q.get('id');tags=q.get('tags',[])
-        if (not _text(source) or source==aid or not _text(ref)
+        words=q.get('spoken_text')
+        if (not _text(words) or q.get('utterance_text_hash')!=digest(words)
+                or not _text(source) or source==aid or not _text(ref)
                 or q.get('kind')!='performed_speak'
                 or q.get('lexical_acquisition_route')!='VOLUNTARILY_ADDRESSED_TO_SELF'
                 or q.get('utterance_grade')!='SOURCEFREE_REALIZED_LEXICAL_OCCURRENCE'
@@ -57,6 +59,9 @@ def received_signs(experience):
             continue
         out.append({'ref':ref,'source_actor':source,'kind':q['kind'],
                     'tags':sorted(set(t.casefold() for t in tags)),
+                    'lexical_acquisition_route':q['lexical_acquisition_route'],
+                    'utterance_grade':q['utterance_grade'],
+                    'utterance_text_hash':q['utterance_text_hash'],
                     'receipt_not_proof_of_reply_or_cause':True})
     # Ambiguous repeated references are not a source.
     return [q for q in out if sum(v['ref']==q['ref'] for v in out)==1]
@@ -96,7 +101,13 @@ def received_basis(owner, exp, event, experience_ref, sign):
     if not row or not raw or row.get('source_actor')!=exp[KEY]['recipient_ref']:return None
     tags=sorted(set(t.casefold() for t in raw.get('tags',[]) if type(t) is str))
     expected={'ref':sign,'source_actor':raw.get('source_actor'),'kind':'performed_speak','tags':tags,
+              'lexical_acquisition_route':'VOLUNTARILY_ADDRESSED_TO_SELF',
+              'utterance_grade':'SOURCEFREE_REALIZED_LEXICAL_OCCURRENCE',
+              'utterance_text_hash':raw.get('utterance_text_hash'),
               'receipt_not_proof_of_reply_or_cause':True}
+    if (raw.get('lexical_acquisition_route')!=expected['lexical_acquisition_route']
+            or raw.get('utterance_grade')!=expected['utterance_grade']
+            or not _text(expected['utterance_text_hash'])):return None
     wished={t.casefold() for t in exp.get('anticipated_difference',{}).get('sign_tags',[]) if type(t) is str}
     if row!=expected or raw.get('kind')!='performed_speak' or not wished.intersection(tags):return None
     return {'context':copy(exp[KEY]),'event':event,'experience_ref':experience_ref,'sign':copy(row),
@@ -118,6 +129,8 @@ def latest_appraisal(owner, exp):
     row=rows[-1]
     b=received_basis(owner,exp,row.get('event'),row.get('experience_ref'),row.get('perceived_cue_ref'))
     if (b is None or row.get('particular_address_appraisal_basis')!=b
+            or row.get('appraisal') not in ('ACTOR_INTERPRETS_SUPPORTED','ACTOR_INTERPRETS_DISAPPOINTED',
+                'MATERIAL_OBSTACLE_SUSPECTED','MEANING_UNRESOLVED','STILL_PENDING')
             or row.get('appraisal')!=exp.get('state')
             or row.get('perceived_cue_ref') not in row.get('actual_received_sign_refs',[])):
         return None
