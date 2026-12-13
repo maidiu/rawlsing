@@ -856,6 +856,12 @@ class ConstitutiveRuntime:
                 flat_alternatives.extend(copy(option['practical_alternatives']))
                 addressed_options.extend(offer_addressed_lexical_alternatives(e,option,set(situated.get(
                     'attention_frame',{}).get('focally_eligible_cue_refs',[]))))
+            # Only now are all exact recipient refinements present. The
+            # particular history must not be copied from an unaddressed base
+            # or generalized to another Other sharing the same project.
+            from .particular_expectation import annotate_options
+            annotate_options(actor,[*addressed_options,*flat_alternatives,
+                *[a for o in options for a in o.get('practical_alternatives',[])]])
             undertaking_options=(offer_undertaking_attention(actor,world,e,
                 situated.get('attention_frame',{}).get('focally_eligible_cue_refs',[]))
                 if requesting_actor is None and any(o['action']=='ORIENT' for o in options) else [])
@@ -1555,6 +1561,9 @@ class ConstitutiveRuntime:
                     selected_alternative['course_historical_currents'])
             if selected_alternative and selected_alternative.get('singing_course_context') is not None:
                 practical['singing_course_context']=copy(selected_alternative['singing_course_context'])
+            if selected_alternative and selected_alternative.get('particular_address_appraisals'):
+                practical['selected_particular_address_appraisals_analytic_only']=copy(
+                    selected_alternative['particular_address_appraisals'])
             # Retain the exact private affective alternatives offered, not a
             # causal assertion about which affect actually decided the attempt.
             affect_courses=[{'project_id':a['project_id'],'option_id':a['option_id'],
@@ -2121,6 +2130,10 @@ class ConstitutiveRuntime:
                 experience['focal_encounter_receipt']=focal_receipt
             directed_receipt=personally_received_directed_act(experience)
             subjective[aid]=copy(experience)
+            from .particular_expectation import selected_context,received_signs
+            particular_address_context=selected_context(actors[aid],
+                experience.get('own_practical_selection'),experience,objective_ref)
+            particular_address_signs=received_signs(experience)
             if personally_done and actor_attempt is not None:
                 # Anticipation is formed at the time of this actor's attempt,
                 # distinct from how the world actually settled it. It can
@@ -2231,6 +2244,10 @@ class ConstitutiveRuntime:
                 **({'selected_public_destination_analytic_only':copy(
                     experience['own_practical_selection']['selected_public_destination_analytic_only'])}
                    if (experience.get('own_practical_selection') or {}).get('selected_public_destination_analytic_only') else {}),
+                **({'particular_address_selection_analytic_only':particular_address_context}
+                   if particular_address_context is not None else {}),
+                **({'particular_address_receipts_analytic_only':particular_address_signs}
+                   if particular_address_signs else {}),
                 'event':objective_ref,'experience_ref':experience['ref'],
                 'own_action':own,'purpose_status':own_selection['status'],
                 'selected_project_ref':own_selection.get('project_id'),
@@ -2246,6 +2263,9 @@ class ConstitutiveRuntime:
                 'anticipated_difference_analytic_only':(
                     copy(actor_attempt.practical_selection.get('anticipated_difference'))
                     if personally_done and actor_attempt is not None else None),
+                **({'selected_particular_address_appraisals_analytic_only':copy(
+                    experience['own_practical_selection']['selected_particular_address_appraisals_analytic_only'])}
+                   if (experience.get('own_practical_selection') or {}).get('selected_particular_address_appraisals_analytic_only') else {}),
                 'selected_project_refs':copy(own_selection.get(
                     'project_ids',([own_selection['project_id']]
                         if own_selection.get('project_id') else []))),
