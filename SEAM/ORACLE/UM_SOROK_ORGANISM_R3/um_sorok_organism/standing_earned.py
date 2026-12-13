@@ -397,11 +397,12 @@ def possible_shortfall_meanings(world,actor,experience,event_ref):
 
 def qualified_shortfall_form(form,basis,location):
     """Only a bounded current over the actually exercised means."""
+    if type(form) is not dict or type(basis) is not dict or type(location) is not str:return False
     ts=form.get('tendencies',[])
     return (form.get('kind')=='TENSION' and form.get('enables')==[]
         and form.get('scope')=={'locations':[location]} and form.get('cues')==[REVIEW_SIGN]
         and type(ts) is list and 1<=len(ts)<=2
-        and all(t.get('action')==SUPPLEMENT and t.get('polarity') in ('APPROACH','WITHHOLD')
+        and all(type(t) is dict and t.get('action')==SUPPLEMENT and t.get('polarity') in ('APPROACH','WITHHOLD')
                 and t.get('cue_terms')==[REVIEW_SIGN] for t in ts)
         and len({t['polarity'] for t in ts})==len(ts)
         and len(basis.get('prior_episode_refs',[]))==2 and len(basis.get('cue_refs',[]))==1
