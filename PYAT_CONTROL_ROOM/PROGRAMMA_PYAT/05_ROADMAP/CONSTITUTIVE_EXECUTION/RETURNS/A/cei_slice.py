@@ -213,8 +213,8 @@ def native_resolver(root, resolver_root, candidate_root, ident, raw=False):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('repo', type=Path)
-    p.add_argument('view', choices=['INTENT', 'STATE', 'BUILD', 'COMPARE', 'RAW', 'DIFF', 'IMPACT', 'FRONTIER', 'RECEIVE'])
-    p.add_argument('--id', default='S-C11')
+    p.add_argument('view', choices=['INTENT', 'STATE', 'BUILD', 'COMPARE', 'RAW', 'DIFF', 'IMPACT', 'FRONTIER', 'RECEIVE', 'FIELD'])
+    p.add_argument('--id')
     p.add_argument('--table', choices=TABLES, default='CURRENT_SEAM_STATES.jsonl')
     p.add_argument('--cut', choices=['base', 'candidate'], default='candidate')
     p.add_argument('--resolver-root', type=Path)
@@ -225,7 +225,21 @@ def main():
     p.add_argument('--limit', type=int, default=10)
     p.add_argument('--expand', action='store_true')
     p.add_argument('--proposal', type=Path)
+    p.add_argument('--brief', action='store_true', help='Compact expandable BUILD projection')
+    p.add_argument('--mode', help='Source-specific operation mode for brief BUILD')
+    p.add_argument('--field', help='Exact RFC6901 pointer for FIELD')
     a = p.parse_args()
+    if a.view != 'RECEIVE':
+        if a.proposal is not None:
+            p.error('--proposal applies only to RECEIVE')
+        if a.id is None:
+            a.id = 'S-C11'
+    if a.brief and a.view != 'BUILD':
+        p.error('--brief applies only to BUILD')
+    if a.mode is not None and (not a.brief or not a.source):
+        p.error('--mode requires BUILD --brief --source')
+    if (a.view == 'FIELD') != (a.field is not None):
+        p.error('FIELD requires --field; other views do not accept it')
     if bool(a.resolver_root) != bool(a.candidate_root):
         p.error('resolver-root and candidate-root must be supplied together')
     if a.resolver_root and (a.cut != 'candidate' or a.view not in ('STATE', 'BUILD')):
@@ -241,6 +255,8 @@ def main():
             if a.table not in ('COMPONENT_STATUS.jsonl', 'CURRENT_SEAM_STATES.jsonl'):
                 p.error('first RECEIVE scope is component/seam documentary fields only')
             proposal = strict_json(a.proposal.read_bytes())
+            if a.id is not None and (type(proposal) is not dict or proposal.get('id') != a.id):
+                p.error('explicit RECEIVE --id differs from proposal identity')
             result = v.receive_preview(read_table(a.repo, a.table, side), proposal,
                                        source_lock(a.table, side), blob, same_value)
         else:
@@ -256,6 +272,12 @@ def main():
                 result = v.frontier(seams, index, a.id, lock, blob, agenda, BASE, a.offset, a.limit)
             result['scope_identity_lock'] = source_lock(v.INDEX, side)
         result['authority'] = 'SOURCE_DERIVED_ONLY__NO_NEW_SELECTION_OR_NATIVE_RECEIVING'
+    elif a.view == 'FIELD':
+        import cei_views as v
+        side = int(a.cut == 'candidate')
+        row = read_table(a.repo, a.table, side)[a.id]
+        result = v.exact_field(row, a.field, source_lock(a.table, side), blob)
+        result['id'] = a.id
     elif a.view == 'COMPARE':
         base, bm = read_cut(a.repo, BASE, 0)
         cand, cm = read_cut(a.repo, CANDIDATE, 1)
@@ -276,6 +298,15 @@ def main():
         if a.view == 'RAW':
             import sys
             sys.stdout.buffer.write(row[0]); return
+        if a.brief:
+            import cei_views as v
+            baseline = read_table(a.repo, a.table, 0).get(a.id) if side else None
+            resolver = (native_resolver(a.repo, a.resolver_root, a.candidate_root, a.id, a.resolver_raw)
+                        if a.resolver_root else {'status':'NOT_RUN','reason':'exact owner checkout and live gh access required'})
+            result = v.brief_build(row, source_lock(a.table, side), blob, a.source, a.mode,
+                                   baseline, source_lock(a.table, 0) if baseline else None, resolver)
+            print(json.dumps(result, ensure_ascii=False, separators=(',',':')))
+            return
         result = project(row, a.view, a.source)
         result['source_cut'] = BASE if a.cut == 'base' else CANDIDATE
         result['source_lock'] = source_lock(a.table, int(a.cut == 'candidate'))

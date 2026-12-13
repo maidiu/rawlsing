@@ -172,3 +172,96 @@ def receive_preview(rows, proposal, lock, blob, same_value):
                 disposition='PREVIEW_ONLY__NO_NATIVE_WRITE_OR_RECEIPT',
                 competent_route=ROUTE,paired_progress='COMPETENT_OWNER_ONLY__NO_CHANGE_BY_QUERY',
                 execution_authorized=False,production_certified=False)
+
+
+def exact_field(row, pointer, lock, blob):
+    """Expand one exact RFC6901 pointer on one authenticated native occurrence.
+
+    Never infer names, fall back to another cut, or treat an absent member as null.
+    RAW remains the exact byte-level reconstruction route.
+    """
+    if type(pointer) is not str or (pointer and not pointer.startswith('/')):
+        raise ValueError('INVALID_FIELD_POINTER')
+    raw, record = row
+    value = record
+    for token in pointer.split('/')[1:]:
+        if re.search(r'~(?![01])', token):
+            raise ValueError('INVALID_FIELD_POINTER_ESCAPE')
+        token = token.replace('~1', '/').replace('~0', '~')
+        if type(value) is dict and token in value:
+            value = value[token]
+        elif type(value) is list and re.fullmatch(r'0|[1-9][0-9]*', token) and int(token) < len(value):
+            value = value[int(token)]
+        else:
+            raise ValueError('UNKNOWN_FIELD_AT_EXACT_CUT:' + pointer)
+    return dict(view='FIELD', source_lock=lock, row_blob=blob(raw), pointer=pointer,
+                value=value, authority='NATIVE_RECORD_CONTENT_ONLY__NO_NEW_SELECTION',
+                execution_authorized=False, production_certified=False)
+
+
+def brief_build(row, lock, blob, source=None, mode=None, baseline=None,
+                baseline_lock=None, resolver=None):
+    """First-contact builder projection; all detail remains expandable at its cut.
+
+    No synthesized plan or selection. Keep scoped refusal, predicates, actual
+    producer/reader, historical baseline and candidate status separate. This
+    is deliberately not a semantic compression or a hard output-size cap.
+    """
+    raw, r = row
+    s = r.get('functional_succession_r3', {})
+    cur = r['current']
+    act = r['actual']
+    current = {k: cur[k] for k in ('status','proof_grade','version_cut','original_source_native',
+                                 'independent_acceptance','this_worker_tests') if k in cur}
+    source_record = r.get('operational_currentness_r1', {}).get('source_specific', {}).get(source)
+    scope = None
+    if source is not None:
+        scope = dict(source=source, mode=mode, grade='RECORDED_NOT_LIVE_SELECTION')
+        if source_record is None:
+            scope['grade'] = 'NO_RECORD_AT_THIS_CUT_NOT_DENIAL'
+        else:
+            modes = source_record.get('holds_by_mode', {})
+            rights = source_record.get('rights', {})
+            if mode is not None:
+                scope.update(holds=modes.get(mode), rights=rights.get(mode),
+                             other_modes=[k for k in modes if k != mode],
+                             mode_record='PRESENT' if mode in modes else 'NO_MODE_RECORD_AT_THIS_CUT_NOT_PERMISSION')
+            else:
+                scope.update(holds_by_mode=modes, rights=rights)
+    r4 = s.get('r4_successor') or {}
+    fa = s.get('field_authority_input_disposition') or {}
+    g = s.get('golddust')
+    result = dict(view='BUILD', format='BRIEF_EXACT_EXPANDABLE', id=r['edge_id'],
+                  source_lock=lock, row_blob=blob(raw),
+                  demand=dict(requiredness=r['original_requiredness'], predicate=r['original_predicate'],
+                              output=r['required_output'], input=r['required_input']),
+                  actual_recorded={k:act.get(k) for k in ('producer_or_boundary','first_import_call_or_absence',
+                                                         'emitted_contract_or_artifact','compatibility_and_scope','original35_native_transport')},
+                  native_grade=current, candidate=dict(scope=s.get('scope'), qualification=s.get('qualification'),
+                      selection=s.get('selection_status'), target=s.get('observed_target'),
+                      protected_baseline=s.get('protected_baseline'),
+                      r4={k:r4[k] for k in ('head','status','hold') if k in r4},
+                      work_disposition=s.get('current_work_disposition'),
+                      field_authority={k:fa[k] for k in ('status','hold','operational_selection','original_workload_issuance') if k in fa}),
+                  source_specific=scope, retained_negative=r.get('retained_negative'),
+                  next_recorded_action=r['smallest_next_work'] if 'g4_next_action' not in r else r['g4_next_action'],
+                  remaining=s.get('remaining',[r['smallest_next_work']]),
+                  expansion=dict(cut_policy=lock['policy'], raw='RAW (same --id/--cut/--table)', full='BUILD without --brief (same --id/--cut/--source)',
+                                 field='FIELD --field <pointer> (same --id/--cut/--table)',
+                                 frontier='/functional_succession_r3/frontier' if 'frontier' in s else None,
+                                 receipts='/functional_succession_r3/receipts' if 'receipts' in s else None,
+                                 source_record=('/operational_currentness_r1/source_specific/'+source.replace('~','~0').replace('/','~1')) if source_record is not None else None),
+                  resolver=resolver if resolver is not None else {'status':'NOT_RUN'},
+                  execution_authorized=False, production_certified=False,
+                  authority='SOURCE_DERIVED_ONLY__NO_NEW_SELECTION_OR_NATIVE_RECEIVING')
+    if g is not None:
+        result['candidate']['golddust'] = dict(priority=g.get('priority'), paused=g.get('paused'),
+                              common_executor_selection='NOT_ESTABLISHED_BY_THIS_VIEW',
+                              expansion='/functional_succession_r3/golddust')
+    if baseline is not None:
+        br, b = baseline
+        result['baseline'] = dict(source_lock=baseline_lock,row_blob=blob(br),
+                                  recorded_grade=b.get('current',{}).get('status'),
+                                  expansion='BUILD --cut base; DIFF (same --id)',
+                                  semantic_conservation='NOT_ADJUDICATED')
+    return result
