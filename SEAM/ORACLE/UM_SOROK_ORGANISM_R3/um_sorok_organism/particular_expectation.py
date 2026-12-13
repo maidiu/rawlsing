@@ -226,28 +226,53 @@ def latest_appraisal(owner, exp):
     return row
 
 
+def _offered_particular_course(alt):
+    req=alt.get('world_request') or {};recipient=req.get('addressed_party_ref')
+    pid=alt.get('project_id')
+    if (not _text(pid) or not _text(recipient)
+            or req!={'operation':'SPEAK','addressed_party_ref':recipient,'material_object_ref':None}
+            or alt.get('binding_status')=='UNBOUND_PARTY_NOT_PRESENT'):return None
+    return pid,recipient
+
+
+def _retained_particular_course(exp):
+    ctx=exp.get(KEY)
+    if not isinstance(ctx,dict):return None
+    pid,other=ctx.get('project_ref'),ctx.get('recipient_ref')
+    return (pid,other) if _text(pid) and _text(other) else None
+
+
 def annotate_options(owner, alternatives):
-    """Attach only to exact currently issued matching alternatives; no score edit."""
+    """Bound projection AFTER actual recipient/course and source qualification.
+
+    A global tail cutoff must not let unrelated pending expectations erase
+    older standing particular history. Only the existing per-course budget
+    is projected, and source checks run only for actually offered courses.
+    """
     by_course={}
-    for exp in owner.get('expectations',[])[-256:]:
-        if KEY not in exp or exp.get('state') in (None,'STILL_PENDING'):continue
+    for alt in alternatives:
+        alt.pop('particular_address_appraisals',None)
+        key=_offered_particular_course(alt)
+        if key is not None:by_course.setdefault(key,[])
+    remaining=set(by_course)
+    for exp in reversed(owner.get('expectations',[])):
+        if not remaining:break
+        key=_retained_particular_course(exp)
+        if key not in remaining or exp.get('state') in (None,'STILL_PENDING'):continue
         row=latest_appraisal(owner,exp)
         if row is None:continue
         ctx=exp[KEY]
-        by_course.setdefault((ctx['project_ref'],ctx['recipient_ref']),[]).append({
+        by_course[key].append({
             'expectation_ref':exp['id'],'state':exp['state'],'context':copy(ctx),
             'appraisal_event_ref':row['event'],'received_sign_ref':row['perceived_cue_ref'],
             **({'indirect_evidence_not_a_direct_reply':True,
                 'evidence_kind':row['particular_address_appraisal_basis']['sign']['evidence_kind']}
                if row['particular_address_appraisal_basis'].get('indirect_evidence_not_a_direct_reply') else {}),
             'not_prediction_of_current_other_or_conscious_report':True})
+        if len(by_course[key])==12:remaining.remove(key)
     for alt in alternatives:
-        alt.pop('particular_address_appraisals',None)
-        req=alt.get('world_request') or {};recipient=req.get('addressed_party_ref')
-        if (not _text(recipient) or req!={'operation':'SPEAK','addressed_party_ref':recipient,'material_object_ref':None}
-                or alt.get('binding_status')=='UNBOUND_PARTY_NOT_PRESENT'):continue
-        rows=by_course.get((alt.get('project_id'),recipient),[])
-        if rows:alt['particular_address_appraisals']=copy(rows[-12:])
+        rows=by_course.get(_offered_particular_course(alt),[])
+        if rows:alt['particular_address_appraisals']=copy(list(reversed(rows)))
 
 
 def particular_affect_bases(owner, exp, experience, event):
@@ -414,23 +439,28 @@ def particular_affect_stands(owner, exp, aff):
 
 
 def annotate_affects(owner, alternatives, location):
-    """Specific acquired affect is an optional current, never a score or right.
+    """Project only source-qualified affects for actually offered courses/site.
 
-    Keep this typed reader separate from the generic project's affect roster
-    until higher-order/expressive consumers also qualify its recipient scope.
-    The existing actor attempt receives the actual matching alternative.
+    Preserve the existing per-course ceiling and chronological projection
+    order. Unrelated recent history alone cannot exclude an older source.
+    No affect is forced into an action or made globally available.
     """
     by_course={}
-    for exp in owner.get('expectations',[])[-256:]:
-        if KEY not in exp:continue
-        ctx=exp[KEY]
-        for aff in exp.get('affective_organizations',[]):
-            if aff.get('basis',{}).get('location')!=location or not particular_affect_stands(owner,exp,aff):continue
-            by_course.setdefault((ctx['project_ref'],ctx['recipient_ref']),[]).append(aff)
     for alt in alternatives:
         alt.pop('particular_address_affective_organizations',None)
-        req=alt.get('world_request') or {};recipient=req.get('addressed_party_ref')
-        if (not _text(recipient) or req!={'operation':'SPEAK','addressed_party_ref':recipient,'material_object_ref':None}
-                or alt.get('binding_status')=='UNBOUND_PARTY_NOT_PRESENT'):continue
-        rows=by_course.get((alt.get('project_id'),recipient),[])
-        if rows:alt['particular_address_affective_organizations']=copy(rows[-8:])
+        key=_offered_particular_course(alt)
+        if key is not None:by_course.setdefault(key,[])
+    remaining=set(by_course)
+    for exp in reversed(owner.get('expectations',[])):
+        if not remaining:break
+        key=_retained_particular_course(exp)
+        if key not in remaining:continue
+        for aff in reversed(exp.get('affective_organizations',[])):
+            if aff.get('basis',{}).get('location')!=location or not particular_affect_stands(owner,exp,aff):continue
+            by_course[key].append(aff)
+            if len(by_course[key])==8:
+                remaining.remove(key)
+                break
+    for alt in alternatives:
+        rows=by_course.get(_offered_particular_course(alt),[])
+        if rows:alt['particular_address_affective_organizations']=copy(list(reversed(rows)))
