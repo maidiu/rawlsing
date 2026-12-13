@@ -33,6 +33,9 @@ class AccessibleEncounter:
     affordances: list[str]
     access_receipts: list[str]
     inaccessible_count: int = 0
+    # Actor-local qualified practical openings, not added sensory receipts.
+    own_cargo_household_refs: list[str] = field(default_factory=list)
+    received_household_delivery_refs: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -71,6 +74,7 @@ class Constitution:
     object_encounters: list[dict] = field(default_factory=list)
     material_investments: list[dict] = field(default_factory=list)
     practice_exposures: list[dict] = field(default_factory=list)
+    fictional_practice_period_refs: list[str] = field(default_factory=list)
     undergone_care_periods: list[dict] = field(default_factory=list)
     co_regulation_orientations: list[dict] = field(default_factory=list)
     experienced_care_events: list[dict] = field(default_factory=list)
@@ -87,6 +91,13 @@ class Constitution:
     cultural_reference_practices: list[dict] = field(default_factory=list)
     vocal_turn_experiences: list[dict] = field(default_factory=list)
     vocal_coordination_practices: list[dict] = field(default_factory=list)
+    # None is actor-only; materialize supplies the owner-side settled sources.
+    qualified_aggregate_practice_world_refs: list[str] | None = None
+    qualified_household_cargo_course_refs: list[str] | None = None
+    qualified_vocal_livelihood_source_refs: list[str] | None = None
+    qualified_statement_method_revision_refs: list[str] | None = None
+    qualified_statement_method_application_refs: list[str] | None = None
+    qualified_statement_method_course_refs: list[str] | None = None
 
 
 @dataclass
@@ -106,6 +117,7 @@ class Situated:
     suspended_actions: list[dict] = field(default_factory=list)
     learned_compositions: list[dict] = field(default_factory=list)
     attention_frame: dict = field(default_factory=dict)
+    reached_inhibited_form_refs: list[str] = field(default_factory=list)
 
 
 @dataclass

@@ -134,6 +134,10 @@ class HeuristicSemanticProvider:
             cultural=choose_culturally_situated_object_inquiry(possibilities)
             if cultural:
                 return {'task':task,**cultural}
+            from .psychodynamics import choose_relational_coenactment
+            coenactment=choose_relational_coenactment(possibilities,packet.get('actor',{}).get('body',{}))
+            if coenactment and packet.get('requesting_actor') is None:
+                return {'task':task,**coenactment}
             # Select at most one historically available undertaking, not the
             # pooled basis of all projects that share the chosen operation.
             # This deterministic priority/tie policy is fictional fallback,

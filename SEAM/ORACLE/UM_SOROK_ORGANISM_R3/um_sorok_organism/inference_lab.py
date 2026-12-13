@@ -324,6 +324,39 @@ class BudgetStop(RuntimeError):
     pass
 
 
+def assess_compiled_context(request,*,model,endpoint,context_tokens,input_ceiling,output_limit,
+                            per_request_wire_limit,completion_limit_field,evidence):
+    """Exact final-wire context preflight, not tokenization or cost proof.
+
+    Evidence comes from the caller's qualified model tokenizer/counting
+    mechanism; this code authenticates binding, not its external truth.
+    No byte-to-token guess, silent fallback or additional provider call.
+    """
+    if (type(request) is not dict or request.get("model")!=model
+            or type(model) is not str or not model or type(endpoint) is not str or not endpoint
+            or completion_limit_field not in ("max_tokens","max_completion_tokens")
+            or request.get(completion_limit_field)!=output_limit):
+        raise BudgetStop("LAB_CONTEXT_PROVIDER_BINDING")
+    for x in (context_tokens,input_ceiling,output_limit,per_request_wire_limit):
+        if type(x) is not int or x<=0:raise ValueError("LAB_CONTEXT_LIMIT")
+    if size(request)>per_request_wire_limit:raise BudgetStop("LAB_CONTEXT_WIRE_LIMIT")
+    if (type(evidence) is not dict or set(evidence)!={"model","endpoint_sha256","request_sha256",
+            "input_tokens","grade","count_source"} or evidence["model"]!=model
+            or evidence["endpoint_sha256"]!=digest(endpoint) or evidence["request_sha256"]!=digest(request)
+            or evidence["grade"] not in ("EXACT_MODEL_INPUT_TOKENS","CONSERVATIVE_MODEL_INPUT_TOKEN_UPPER_BOUND")
+            or type(evidence["count_source"]) is not str or not evidence["count_source"]
+            or type(evidence["input_tokens"]) is not int or evidence["input_tokens"]<0):
+        raise BudgetStop("LAB_CONTEXT_COUNT_UNQUALIFIED")
+    n=evidence["input_tokens"]
+    if n>input_ceiling:raise BudgetStop("LAB_CONTEXT_INPUT_CEILING")
+    if n+output_limit>context_tokens:raise BudgetStop("LAB_CONTEXT_WINDOW")
+    return {"grade":"DECLARED_MODEL_CONTEXT_PREFLIGHT_NOT_BILLING_GUARANTEE",
+            "request_sha256":digest(request),"model":model,"wire_bytes":size(request),
+            "count_grade":evidence["grade"],"input_tokens":n,"output_reservation_tokens":output_limit,
+            "context_tokens":context_tokens,"input_ceiling":input_ceiling,
+            "context_remaining_after_reservation":context_tokens-n-output_limit}
+
+
 class LiveBudget:
     """Single-process, single-use spend authorization with durable reservations.
 
@@ -452,8 +485,19 @@ class LiveBudget:
 
 class _BudgetedWireMixin:
     """One existing LiveBudget for ordinary, historical and one-response live wire dispatch."""
-    def __init__(self,*,budget,budget_profile=None,**kwargs):
+    def __init__(self,*,budget,budget_profile=None,context_policy=None,context_evidence=None,**kwargs):
         if not isinstance(budget,LiveBudget):raise TypeError("LAB_BUDGET_REQUIRED")
+        if (context_policy is None)!=(context_evidence is None):
+            raise ValueError("LAB_CONTEXT_POLICY_EVIDENCE_PAIR")
+        if context_policy is not None:
+            if (type(context_policy) is not dict or set(context_policy)!={"context_tokens","per_request_wire_limit","count_source"}
+                    or type(context_policy["count_source"]) is not str or not context_policy["count_source"]
+                    or not callable(context_evidence)):
+                raise ValueError("LAB_CONTEXT_POLICY")
+            _integer(context_policy["context_tokens"],1,10**7)
+            _integer(context_policy["per_request_wire_limit"],1,10**12)
+        self.context_policy=copy(context_policy);self.context_evidence=context_evidence
+        self._context_receipt=None
         if kwargs.get("transport") is not None:
             raise ValueError("LAB_LIVE_NO_TRANSPORT_OVERRIDE")
         if "completion_token_limit" in kwargs:
@@ -471,11 +515,23 @@ class _BudgetedWireMixin:
         if not self.budget.dispatch_lock.acquire(blocking=False):
             if receipt is not None:receipt.update(attempts=0,budget_disposition="CONCURRENT_REFUSED")
             raise BudgetStop("LAB_SHARED_BUDGET_CONCURRENT_DISPATCH")
-        before=self.budget.calls
+        before=self.budget.calls;self._context_receipt=None
         try:
+            if self.context_policy is not None:
+                p=self.budget.profile(self.budget_profile)
+                evidence=self.context_evidence(copy(payload))
+                if type(evidence) is not dict or evidence.get("count_source")!=self.context_policy["count_source"]:
+                    raise BudgetStop("LAB_CONTEXT_COUNT_SOURCE")
+                self._context_receipt=assess_compiled_context(payload,model=self.model,endpoint=self.endpoint,
+                    context_tokens=self.context_policy["context_tokens"],input_ceiling=p["input_ceiling"],
+                    output_limit=p["output_limit"],per_request_wire_limit=self.context_policy["per_request_wire_limit"],
+                    completion_limit_field=self.completion_limit_field,evidence=evidence)
             return super()._dispatch_wire(payload,receipt)
         finally:
             if receipt is not None:
+                if self.context_policy is not None:
+                    receipt["context_preflight"]=copy(self._context_receipt)
+                    if self._context_receipt is None:receipt["context_disposition"]="REFUSED"
                 n=self.budget.calls-before
                 receipt["attempts"]=n
                 receipt["budget_profile"]=self.budget_profile
@@ -866,6 +922,7 @@ class CombinedAllocationProvider:
                 "compact_structured_packet":p.compact_structured_packet,
                 "compact_task_prompt":p.compact_task_prompt,
                 "timeout_seconds":p.timeout_seconds,
+                **({"context_policy":p.context_policy} if p.context_policy is not None else {}),
                 "wire_contract":p.configured_wire_contract_identity()})
         self.envelope=demand_envelope;self.envelope_dispatch=sourcefree_envelope_dispatch
         if type(sourcefree_envelope_dispatch) is not bool or (sourcefree_envelope_dispatch and demand_envelope is None):
@@ -1348,8 +1405,9 @@ def _constitutive_continuation_locked(life,state):
     # They are continuing life nevertheless. Read the existing operator
     # custody and reuse interval_tally against the actual immutable period.
     # Do not count detailed live turns twice.
-    from continuing_life_r52 import acquired_period_evidence
-    registry=life.rt.ledger.world(wid)[1]["routine_source_registry"]
+    from continuing_life_r52 import acquired_period_evidence,recovery_period_realization
+    world=life.rt.ledger.world(wid)[1];registry=world["routine_source_registry"]
+    recovery_totals=Counter();recovery_refs=set();recovery_bound=recovery_legacy=recovery_unrepresented=0
     acquired=Counter();revisions=Counter()
     ordinary_receipts=ordinary_missing=zero_progress=operator_held=births=0
     for _,raw in life.db.execute("SELECT id,body FROM attempts ORDER BY id"):
@@ -1382,6 +1440,21 @@ def _constitutive_continuation_locked(life,state):
                        prior[0],evt[1],[after])
         live["committed_operations"]+=1;live["interval_bearing_operations"]+=1
         live["elapsed_owner_clock_ticks"]+=evt[1]-prior[0]
+        recovery=recovery_period_realization(period,world)
+        if recovery is None:
+            if proof is not None and "recovery_production" in proof:
+                raise ValueError("LAB_CONSTITUTIVE_UNREPRESENTED_RECOVERY_PRODUCTION")
+            recovery_unrepresented+=1
+        elif proof is None or "recovery_production" not in proof:
+            recovery_legacy+=1
+        else:
+            if recovery!=proof["recovery_production"]:
+                raise ValueError("LAB_CONSTITUTIVE_RECOVERY_PRODUCTION_BINDING")
+            refs={q["receipt"] for q in recovery["product_receipts"]}
+            if refs&recovery_refs:raise ValueError("LAB_CONSTITUTIVE_DUPLICATE_RECOVERY_PRODUCTION")
+            recovery_refs.update(refs);recovery_bound+=1
+            recovery_totals.update({k:recovery[k] for k in ("modeled_labor_hours","requested_recovery_units",
+                        "stock_input_consumed","recovery_output_units","input_shortfall_units")})
         if proof is None:
             ordinary_missing+=1;continue
         if (proof.get("native_receipt")!=evt[0] or proof.get("native_chain_hash")!=after
@@ -1392,6 +1465,17 @@ def _constitutive_continuation_locked(life,state):
     live["local_task_role_evidence"]={"receipt_status_counts":dict(role_status),
         **{k:dict(v) for k,v in role_totals.items()},
         "scope":"COMMITTED_LIVE_LOCAL_TASKS_NOT_PROVIDER_CALLS_OR_ACTOR_ADEQUACY"}
+    if recovery_bound or recovery_legacy:
+        # Native owner performs the complete finite inventory/recovery
+        # conservation check once per report, not once per source/actor.
+        from .bodily_vulnerability import history as bodily_material_history
+        bodily_material_history(world)
+    live["finite_material_recovery_production"]={
+        "receipt_bound_periods":recovery_bound,"legacy_periods_without_recovery_proof":recovery_legacy,
+        "periods_without_native_recovery_production_field":recovery_unrepresented,
+        "distinct_product_receipts":len(recovery_refs),
+        "actual_receipted_quantities":{k:round(v,5) for k,v in recovery_totals.items()},
+        "scope":"FINITE_MATERIAL_PRODUCTION_NOT_ACCESS_OR_BODILY_REPLENISHMENT_OR_INFERENCE_SAVINGS"}
     live["acquired_ordinary_reproduction"]={
         "receipt_bound_periods":ordinary_receipts,"legacy_periods_without_acquired_receipt":ordinary_missing,
         "zero_event_operator_returns":zero_progress,"unresolved_operator_attempts":operator_held,
@@ -1477,7 +1561,7 @@ _NATIVE_WINDOW_PERIOD_FIELDS=(
     "material_feeding_shortfall_refs","material_self_meal_period_refs",
     "material_self_meal_shortfall_refs","material_purchase_period_refs",
     "food_production_period_refs","household_support_settlement_refs",
-    "institutional_supply_boundary_refs","elapsed_human_offer_commitment_refs",
+    "institutional_supply_boundary_refs","recovery_production_period_refs","elapsed_human_offer_commitment_refs",
     "elapsed_meeting_refs","material_wear_refs",
 )
 

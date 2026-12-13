@@ -19,8 +19,21 @@ def cand(**kw):
             'orientation_mode':'APPROACH',**kw}
 
 
+def retain_test_receipt(actor, experience, event):
+    """Explicit sourcefree unit-fixture receipt; never a world settlement."""
+    cues=experience.get('perceived_cues',[])
+    actor.setdefault('evidence_paths',[]).append({
+        'event':event,'experience_ref':experience['ref'],
+        'received_cue_refs':[c['id'] for c in cues],
+        'lived_affect_signs_analytic_only':[
+            {'ref':c['id'],'kind':c.get('kind'),'tags':deepcopy(c.get('tags',[])),
+             'source_actor':c.get('source_actor')} for c in cues]})
+    return experience
+
+
 def situated(actor):
-    return SimpleNamespace(actor=actor['id'], expectations=deepcopy(actor['expectations']))
+    return SimpleNamespace(actor=actor['id'], expectations=deepcopy(actor['expectations']),
+                           evidence_paths=deepcopy(actor.get('evidence_paths',[])))
 
 
 def access(tags, modality='auditory'):
@@ -32,7 +45,10 @@ class PreprojectAgencyTests(unittest.TestCase):
         self.actor={'id':'nadia', 'expectations':[], 'projects':[], 'body':{'language':0.0}}
 
     def acquired(self, event='e1', **kw):
-        return admit_preproject_anticipation(self.actor, exp(), event, cand(**kw))
+        experience=exp(ref='experience:'+event)
+        receipt=admit_preproject_anticipation(self.actor, experience, event, cand(**kw))
+        retain_test_receipt(self.actor,experience,event)
+        return receipt
 
     def test_preverbal_acquisition_does_not_mint_project_or_proposition(self):
         receipt=self.acquired()
@@ -84,6 +100,14 @@ class PreprojectAgencyTests(unittest.TestCase):
         # This is a real semantic gap: co-modal resemblance is NOT identity.
         self.assertNotIn('machine_hum', self.actor['expectations'][0]['discriminant_tags'])
 
+    def test_missing_or_cut_retained_origin_never_recruits(self):
+        self.acquired()
+        for view in (SimpleNamespace(actor='nadia',expectations=deepcopy(self.actor['expectations'])),
+                     SimpleNamespace(actor='nadia',expectations=deepcopy(self.actor['expectations']),evidence_paths=[])):
+            options=[{'action':'SIGNAL','basis':[]}]
+            self.assertFalse(recruit_preproject_anticipations(view,access(['soft_voice']),options)['currents'])
+            self.assertIsNone(fallback_nonproject_orientation(options))
+
     def test_unseen_current_context_cannot_recruit(self):
         self.acquired()
         options=[{'action':'SIGNAL','basis':[]}]
@@ -97,13 +121,14 @@ class PreprojectAgencyTests(unittest.TestCase):
         recruit_preproject_anticipations(situated(self.actor),access(['soft_voice']),options)
         self.assertIsNone(fallback_nonproject_orientation(options))
 
-    def test_dupe_descriptions_same_historical_ground_do_not_create_two_drives(self):
+    def test_forged_alias_of_historical_ground_does_not_create_two_drives(self):
         self.acquired()
         x=deepcopy(self.actor['expectations'][0]); x['id']='other_description';self.actor['expectations'].append(x)
         options=[{'action':'SIGNAL','basis':[]}]
         p=recruit_preproject_anticipations(situated(self.actor),access(['soft_voice']),options)
         self.assertEqual(p['distinct_historical_ground_count'],1)
-        self.assertTrue(p['currents'][0]['multiple_descriptions_not_multiple_drives'])
+        self.assertFalse(p['currents'][0]['multiple_descriptions_not_multiple_drives'])
+        self.assertEqual(p['currents'][0]['constituent_expectation_refs'],[self.actor['expectations'][0]['id']])
         self.assertEqual(options[0]['preproject_recruitment']['source_count_distinct'],1)
 
     def test_two_different_historical_events_stay_distinct_without_sum(self):
@@ -132,7 +157,7 @@ class PreprojectAgencyTests(unittest.TestCase):
     def test_later_fallible_revaluation_recruits_differently(self):
         self.acquired()
         iden=self.actor['expectations'][0]['id']
-        received=exp(ref='x2')
+        received=retain_test_receipt(self.actor,exp(ref='x2'),'e2')
         receipt=revise_preproject_anticipation(self.actor,received,'e2',{
             'expectation_ref':iden,'perceived_cue_ref':'s1','orientation_mode':'WITHHOLD'})
         self.assertEqual(receipt['new_mode'],'WITHHOLD')
@@ -172,7 +197,10 @@ class PreprojectDeferralMulchR8(unittest.TestCase):
         options=[{'action':'WAIT','basis':[]},{'action':'SIGNAL','basis':[]}]
         actor={'id':'nadia','expectations':[]}
         for n,mode in enumerate(modes):
-            admit_preproject_anticipation(actor,exp(),'e'+str(n),cand(orientation_mode=mode))
+            event='e'+str(n)
+            experience=exp(ref='experience:'+event)
+            admit_preproject_anticipation(actor,experience,event,cand(orientation_mode=mode))
+            retain_test_receipt(actor,experience,event)
         recruit_preproject_anticipations(situated(actor),access(['soft_voice']),options)
         return options
 

@@ -7,6 +7,7 @@ import math
 from .types import GRADE,stable_id
 
 MODALITIES=frozenset(('visual','auditory','tactile','olfactory'))
+SURFACE_ORIENTATION_POLICY='SOURCEFREE_VISIBLE_SURFACE_ORIENTATION_R1'
 
 
 def validate_features(rows):
@@ -25,18 +26,62 @@ def validate_features(rows):
 def is_ambient_ref(ref):return isinstance(ref,str) and ref.startswith('ambient_feature_')
 
 
+def ordinary_surface_rows(world,location,environment):
+    """Read the current material owner's glance, not an authored stimulus.
+
+    Opt-in preserves legacy projections and does not change rights to use an
+    object. A visible surface can be a nonlexical orienting opportunity even
+    when handling, speech or close inspection is not available. No maker,
+    concealed face, close pattern, material title, liking or recognition is
+    inferred. Identity includes the actual object and its current public
+    qualities, not the viewer, a supposed developmental end or a tick.
+    """
+    policy=world.get('sites',{}).get(location,{}).get('ordinary_surface_orientation')
+    if policy is None:return []
+    if policy!=SURFACE_ORIENTATION_POLICY:raise ValueError('INVALID_SURFACE_ORIENTATION_POLICY')
+    if environment is not None and environment['light']!='lit':return []
+    from .material_objects import material_objects_present,ordinary_surface,ordinary_surface_text
+    out=[]
+    for obj in material_objects_present(world,location):
+        features=ordinary_surface(world,obj,close=False)
+        if not features:continue
+        ref=stable_id('ambient_feature',{'world':world['id'],'site':location,
+            'policy':policy,'object':obj['id'],'visible_features':features})
+        out.append({'ambient_feature_ref':ref,'modality':'visual',
+            'ambient_quality':ordinary_surface_text(features),'threshold':.05,
+            'ordinary_surface_object_ref':obj['id'],'ordinary_surface_features':features})
+    return out
+
+
 def ambient_rows(world,location,clock=None):
     from .world import site_environment_at
     clock=world['clock'] if clock is None else clock
     current=site_environment_at(world,location,clock)
-    if current is None:return []
     out=[]
-    for row in current.get('ambient_features',[]):
+    for row in (current or {}).get('ambient_features',[]):
         mode=row['modality']
         if ((mode=='visual' and current['light']!='lit') or (mode=='auditory' and current['sound_path']!='audible')):continue
         ref=stable_id('ambient_feature',{'world':world['id'],'site':location,'source':current['source_digest'],
             'phase':current['phase_index'],'feature':row['id']})
         out.append({'ambient_feature_ref':ref,'modality':mode,'ambient_quality':row['quality'],'threshold':row['threshold']})
+    # Actual emitted material sounds, not a periodically authored feature.
+    # Retain one native acoustic opportunity per exact source occurrence.
+    if clock>=world['clock'] and clock<=world['clock']+1 and (current is None or current['sound_path']=='audible'):
+        from .material_objects import qualified_ordinary_sound
+        for cue in world.get('cues',[]):
+            if cue.get('kind')!='ordinary_material_sound':continue
+            q=qualified_ordinary_sound(world,cue,location,clock)
+            if q is None:continue
+            ref=stable_id('ambient_feature',{'world':world['id'],'site':location,'material_sound_cue':cue['id'],
+                'policy':q['policy_digest'],'quality':q['quality']})
+            out.append({'ambient_feature_ref':ref,'modality':'auditory','ambient_quality':q['quality'],
+                'threshold':q['threshold'],'material_sound_cue_ref':cue['id']})
+    # Retain existing ambient feature order and all separately present sources.
+    # The incumbent option/attention ceiling still applies; no extra capacity.
+    # Only current state, or the immediately prospective beat conditional on
+    # no intervening material change. Never reconstruct old surfaces from now.
+    if clock in (world['clock'],world['clock']+1):
+        out.extend(ordinary_surface_rows(world,location,current))
     return out
 
 
@@ -57,6 +102,53 @@ def actor_ambient_access(world,actor,location,clock=None):
             'tags':['ambient_condition','ambient_'+mode],'description':row['ambient_quality'],
             'not_lexical_comprehension_or_subjective_value':True,'not_a_performed_experience':True,'grade':GRADE})
     return out
+
+
+def qualified_surface_orientation_sign(world,actor,cue,location):
+    """Current personally addressed receipt of the exact actual ORIENT."""
+    aid=actor['id']
+    if (cue.get('kind')!='performed_orient' or cue.get('clock')!=world['clock']
+            or cue.get('location')!=location or cue.get('source_actor')!=aid
+            or cue.get('private_to')!=aid or cue.get('modality')!='visual'
+            or world['positions'].get(aid)!=location):
+        return False
+    rows=[q for q in actor_ambient_access(world,actor,location)
+        if q.get('ambient_feature_ref')==cue.get('ambient_feature_ref') and 'ordinary_surface_object_ref' in q]
+    if len(rows)!=1:return False
+    row=rows[0]
+    if (cue.get('ordinary_surface_object_ref')!=row['ordinary_surface_object_ref']
+            or cue.get('ordinary_surface_features')!=row['ordinary_surface_features']
+            or cue.get('ambient_quality')!=row['ambient_quality']
+            or cue.get('threshold')!=row['threshold']
+            or cue.get('tags')!=['orient','ambient_condition','ambient_visual']):
+        return False
+    events=[e for e in world.get('public_history',[])
+        if e.get('primary_occurrence_cue_ref')==cue.get('id') and e.get('clock')==world['clock']
+        and e.get('actor')==aid and e.get('status')=='PERFORMED' and e.get('action')=='ORIENT'
+        and e.get('ambient_feature_ref')==row['ambient_feature_ref']
+        and e.get('object_ref')==row['ambient_feature_ref']
+        and e.get('ordinary_surface_object_ref')==row['ordinary_surface_object_ref']]
+    return len(events)==1
+
+
+def qualified_material_sound_orientation_sign(world,actor,cue,location):
+    """Private orientation of a still-present actual emitted sound."""
+    aid=actor['id']
+    if (cue.get('kind')!='performed_orient' or cue.get('clock')!=world['clock']
+            or cue.get('location')!=location or cue.get('source_actor')!=aid
+            or cue.get('private_to')!=aid or cue.get('modality')!='auditory'):
+        return False
+    rows=[r for r in actor_ambient_access(world,actor,location) if r.get('ambient_feature_ref')==cue.get('ambient_feature_ref')
+        and r.get('material_sound_cue_ref')==cue.get('material_sound_cue_ref')]
+    if len(rows)!=1:return False
+    row=rows[0]
+    if (row.get('material_sound_cue_ref') is None or cue.get('ambient_quality')!=row['ambient_quality']
+            or cue.get('threshold')!=row['threshold'] or cue.get('tags')!=['orient','ambient_condition','ambient_auditory']):return False
+    events=[e for e in world.get('public_history',[]) if e.get('primary_occurrence_cue_ref')==cue.get('id')
+        and e.get('clock')==world['clock'] and e.get('actor')==aid and e.get('action')=='ORIENT'
+        and e.get('status')=='PERFORMED' and e.get('ambient_feature_ref')==row['ambient_feature_ref']
+        and e.get('object_ref')==row['ambient_feature_ref'] and e.get('oriented_material_sound_cue_ref')==row['material_sound_cue_ref']]
+    return len(events)==1
 
 
 def orientation_alternatives(constitution,access):

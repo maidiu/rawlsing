@@ -180,6 +180,49 @@ def install_historical_organization(actor, result, constraints, answers, source_
           'empirical_correspondence':'NOT_ESTABLISHED','period_count':len(periods)}
 
 
+def fictional_adult_practice_sources(owner):
+    """Read the constructor's actual aggregate rows, not its biography text.
+
+    The rows are fictional antecedents of this actor, not observed episodes,
+    empirical skill measurements or warrants to use any present institution.
+    No arbitrary form scope, questionnaire key or world roster is a source.
+    """
+    def get(k,default=None):
+        return owner.get(k,default) if isinstance(owner,dict) else getattr(owner,k,default)
+    aid=get('id') if isinstance(owner,dict) else get('actor')
+    age=get('age_days')
+    refs=get('fictional_practice_period_refs',[])
+    exposures=get('practice_exposures',[])
+    if (get('role')!='adult' or type(aid) is not str or type(age) is not int
+            or type(refs) is not list or any(type(x) is not str for x in refs)
+            or len(set(refs))!=len(refs) or type(exposures) is not list):return []
+    out=[]
+    for ref in refs:
+        matches=[r for r in exposures if isinstance(r,dict) and r.get('id')==ref]
+        if len(matches)!=1:continue
+        r=matches[0];days=r.get('estimated_period_length_days');dose=r.get('modeled_participation_days')
+        if (r.get('actor')!=aid or not ref.startswith('fictional_adult_practice_')
+                or r.get('grade')!='SOURCEFREE_UNDERIDENTIFIED_ADULT_BACKFILL'
+                or r.get('actual_individual_events')!='NOT_RECONSTRUCTED'
+                or r.get('does_not_grant_permission_or_supporter_consent') is not True
+                or r.get('does_not_force_self_knowledge') is not True
+                or type(r.get('source_ref')) is not str
+                or not r['source_ref'].startswith('FICTIONAL_HISTORICAL_ABDUCTION:')
+                or r.get('operation') not in COMPONENTS or not text(r.get('location'))
+                or type(days) is not int or not 0<days<=age
+                or type(dose) not in (int,float) or not isfinite(dose) or not 0<dose<=days):
+            continue
+        if 'bounded_hypothetical_basis' in r:
+            b=r['bounded_hypothetical_basis']
+            if (type(b) is not dict or not all(text(b.get(k)) for k in
+                    ('constraint_ref','constraint_digest','alternative_ref'))
+                    or type(b.get('start_age_day')) is not int or type(b.get('end_age_day')) is not int
+                    or not 0<=b['start_age_day']<b['end_age_day']<=age
+                    or b['end_age_day']-b['start_age_day']!=days):continue
+        out.append(r)
+    return out
+
+
 def adult_basis_available(constitution, basis):
     """No operative historical form after its actual native basis is severed."""
     if basis is None:return True

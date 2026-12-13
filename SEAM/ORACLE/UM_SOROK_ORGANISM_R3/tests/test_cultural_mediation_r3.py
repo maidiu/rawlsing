@@ -67,6 +67,25 @@ def inspected_experience(child,w,clock,object_ref="artifact:a"):
                 "tags":["inspect","material_object"]}]}
 
 
+def retain_detached_reference_witnesses(actor,heard,inspected,heard_event,inspected_event):
+    """Explicit fixture-only receipt rows for the two authored experiences.
+    
+    The actual joined runtime court below independently supplies these
+    receipts through the real owner. These rows are not ledger events.
+    """
+    retain_personal_object_encounter(actor,inspected,inspected_event)
+    for exp,event in ((heard,heard_event),(inspected,inspected_event)):
+        actor.setdefault("evidence_paths",[]).append({
+            "event":event,"experience_ref":exp["ref"],
+            "received_cue_refs":[q["id"] for q in exp["perceived_cues"]]})
+    actor.setdefault("lived_genesis_episodes",[]).append({
+        "actor":actor["id"],"event_ref":inspected_event,
+        "experience_ref":inspected["ref"],
+        "personally_perceived_sign_sources":[{"cue_ref":q["id"],
+            "kind":q["kind"],"source_actor":q["source_actor"]}
+            for q in inspected["perceived_cues"]]})
+
+
 class SourceSpecificCulture(unittest.TestCase):
     def test_heard_other_then_personally_inspected_object_acquires_only_reference(self):
         n=newborn("nadia","Nadia");w=world_with_object();w["clock"]=1
@@ -78,6 +97,7 @@ class SourceSpecificCulture(unittest.TestCase):
         inspect=inspected_experience(n,w,2)
         proposals=possible_cultural_object_inquiry(n,inspect,"world:inspect")
         self.assertEqual(len(proposals),1)
+        retain_detached_reference_witnesses(n,heard,inspect,"world:speech","world:inspect")
         effect=admit(n,inspect,"world:inspect",proposals)
         self.assertEqual(effect[0]["status"],
                          "ACQUIRED_SOURCEFREE_SITUATED_REFERENCE_NOT_WORD")
@@ -158,7 +178,7 @@ class SourceSpecificCulture(unittest.TestCase):
         # Mirror runtime ordering: retain the personally exercised material
         # encounter before admitting the cultural practice. The detached
         # fixture is not itself a ledger-backed world execution.
-        retain_personal_object_encounter(n,own,"world:inspect")
+        retain_detached_reference_witnesses(n,seen,own,"world:speech","world:inspect")
         admit(n,own,"world:inspect",possible_cultural_object_inquiry(
             n,own,"world:inspect"))
         original=copy.deepcopy(n["cultural_reference_practices"][0])
@@ -273,6 +293,45 @@ class JoinedNadiaWorld(unittest.TestCase):
                 self.assertEqual(after["cultural_reference_practices"][0][
                     "object_ref"],obj)
                 self.assertEqual(world["material_objects"][obj]["owner"],"father")
+                # Actual native history, read-only source cuts. Keep generic
+                # physical inquiry and any genuinely independent source.
+                from um_sorok_organism.constitution import actor_access,compose
+                from dataclasses import asdict
+                from um_sorok_organism.cultural_mediation import _reference_ancestry
+                actor=rt.ledger.actor("nadia")[1];now=rt.ledger.world()[1]
+                record,=actor["cultural_reference_practices"]
+                def current(a):
+                    view=materialize(a,now);access=actor_access(a,now)
+                    actual=asdict(compose(view,access))
+                    return [q for o in actual["candidate_actions"]
+                            if o["action"]=="INSPECT"
+                            for q in o.get("practical_alternatives",[])]
+                def acquired(rows):
+                    return [q for q in rows if q.get("grounds_status")==
+                            "ACTOR_ACQUIRED_SITUATED_CULTURAL_REFERENCE"
+                            and q.get("cultural_reference_ref")==record["id"]]
+                good=current(actor)
+                self.assertTrue(_reference_ancestry(actor,"nadia",record["id"],now["clock"]+1))
+                self.assertEqual(len(acquired(good)),1)
+                for cut in ("demonstration","investigation","path"):
+                    bad=copy.deepcopy(actor)
+                    if cut=="demonstration":
+                        bad["cultural_demonstrations"]=[d for d in bad["cultural_demonstrations"]
+                            if d["id"]!=record["source_demonstration_ref"]]
+                    elif cut=="investigation":
+                        bad["object_encounters"]=[e for e in bad["object_encounters"]
+                            if e.get("perceived_cue_ref")!=record["source_investigation_ref"]]
+                    else:
+                        bad["evidence_paths"]=[p for p in bad["evidence_paths"]
+                            if p.get("event")!=record["source_event_refs"][0]]
+                    self.assertIsNone(_reference_ancestry(bad,"nadia",record["id"],now["clock"]+1))
+                    options=current(bad)
+                    self.assertFalse(acquired(options),cut)
+                    self.assertFalse(any(q.get("source_demonstration_ref")==record["source_demonstration_ref"]
+                                         for q in options),cut)
+                    self.assertTrue(any(q.get("grounds_status")=="EXPLORATORY_OR_UNRESOLVED_PROJECT_END"
+                                        for q in options),cut)
+                self.assertEqual(rt.ledger.actor("nadia")[1],actor)
                 self.assertTrue(rt.verify()["valid"])
             finally:
                 rt.close()

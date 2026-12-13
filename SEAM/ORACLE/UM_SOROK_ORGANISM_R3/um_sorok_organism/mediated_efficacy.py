@@ -111,7 +111,11 @@ def qualified_project_exercise_basis(actor,project_ref,exercise_ref,operation,lo
         and p.get('ordinary_vocal_genesis_basis')
         and ordinary_vocal_project_site(actor,p,location,clock)]
     if len(ps)!=1:return None
-    p=ps[0]
+    return _selected_project_exercise(actor,ps[0],exercise_ref,operation,location,clock)
+
+
+def _selected_project_exercise(actor,p,exercise_ref,operation,location,clock):
+    project_ref=p['id']
     rows=[e for e in actor.get('power_exercises',[])
           if e.get('id')==exercise_ref and e.get('actor')==actor['id']
           and e.get('operation')==operation and e.get('encounter_location')==location
@@ -133,7 +137,57 @@ def qualified_project_exercise_basis(actor,project_ref,exercise_ref,operation,lo
     return e if len(paths)==len(courses)==1 else None
 
 
-def conserve_compressed_practice(actor, process, start_clock, days):
+def _lived_solo_project_anchor(actor, process, start_clock, *, world=None, _defer_ancestry=False):
+    """Qualify the admitted source's own exercise, not a fresh episode.
+
+    Called only after ordinary-life source, election and support settlement.
+    Preserve R67 and exact typed PRACTICE/SING history. The private
+    deferred ancestry mode is used ONLY by the iterative settled-world
+    reader, which separately qualifies every earlier source before return.
+    """
+    from .routine_sources import LIVED_CLASS
+    c=process.get('source_registry_confirmation') or {}
+    op=process.get('operation');site=process.get('location')
+    ref=process.get('source_ref');pid=process.get('routine_project_ref')
+    if (c.get('source_grade')!=LIVED_CLASS or c.get('source_ref')!=ref
+            or process.get('mode')!='SOLO_COMPONENT_PRACTICE'
+            or op not in ('SING','PRACTICE') or type(pid) is not str or not pid
+            or process.get('actor')!=actor.get('id')):return None
+    projects=[p for p in actor.get('projects',[]) if p.get('id')==pid]
+    if len(projects)!=1:return None
+    rows=[r for r in projects[0].get('recurrent_routines',[]) if r.get('id')==ref]
+    if len(rows)!=1:return None
+    r=rows[0];basis=r.get('basis') or {};ex=basis.get('exercises') or []
+    scope={'actor':actor['id'],'project_ref':pid,'operation':op,'location':site}
+    if (r.get('grade')!=LIVED_CLASS or r.get('coactivity_partner') or r.get('coactivity_group')
+            or r.get('admitted_clock')!=c.get('source_recorded_at')
+            or not all(r.get(k)==v and basis.get(k)==v for k,v in scope.items())
+            or len(ex)!=3 or len({x.get('event_ref') for x in ex})!=3
+            or any(not all(x.get(k)==v for k,v in scope.items()) or x.get('coactivity_partner') or x.get('coactivity_group') for x in ex)):
+        return None
+    a=ex[-1]
+    if (a.get('event_ref')!=basis.get('admission_event_ref') or a.get('clock')!=r.get('admitted_clock')
+            or type(a.get('clock')) is not int or a['clock']>start_clock):return None
+    paths=[q for q in actor.get('evidence_paths',[]) if q.get('event')==a['event_ref']
+           and q.get('experience_ref')==a.get('experience_ref') and q.get('routine_exercise_analytic_only')==a]
+    if len(paths)!=1:return None
+    anchors=[q for q in actor.get('power_exercises',[]) if q.get('event_ref')==a['event_ref']
+             and q.get('experience_ref')==a.get('experience_ref') and q.get('event_clock')==a['clock']]
+    if len(anchors)!=1:return None
+    anchor=qualified_project_exercise_basis(actor,pid,anchors[0].get('id'),op,site,start_clock)
+    ancestry=None
+    if anchor is None and world is not None:
+        from .ordinary_course_formation import ordinary_project_local_history_basis,ordinary_course_world_standing
+        p=projects[0]
+        # The undertaking stood before the actual selected anchor act, not
+        # retroactively at its own exploratory trial.
+        ancestry=ordinary_project_local_history_basis(actor,p,site,a['clock']-1)
+        if ancestry and (_defer_ancestry or ordinary_course_world_standing(world,actor,ancestry)):
+            anchor=_selected_project_exercise(actor,p,anchors[0].get('id'),op,site,start_clock)
+    return (pid,anchor,ancestry) if anchor is not None else None
+
+
+def conserve_compressed_practice(actor, process, start_clock, days, *, world=None):
     """Bounded *aggregate* participation, never fictitious single events.
 
     A qualifying process is explicitly sourced, actor-specific, site-specific,
@@ -230,6 +284,19 @@ def conserve_compressed_practice(actor, process, start_clock, days):
             'anchor_actual_experience_ref':project_exercise['experience_ref'],
             'modeled_practice_hours':round(days*fraction*process['hours_per_active_day'],5),
             'not_daily_project_selection_or_motive_fulfillment':True})
+    # Preserve the existing native receipt ID and existing allocator semantics.
+    # Only enrich this *newly settled* positive receipt with the already
+    # qualified own exercise. No world process, project load or dose changes.
+    if prior is None and project_exercise is None and fraction>0:
+        native=_lived_solo_project_anchor(actor,process,start_clock,world=world)
+        if native is not None:
+            pid,anchor,_=native
+            record.update({'practice_project_ref':pid,'project_exercise_ref':anchor['id'],
+                'anchor_actual_event_ref':anchor['event_ref'],
+                'anchor_actual_experience_ref':anchor['experience_ref'],
+                'modeled_practice_hours':round(days*fraction*process['hours_per_active_day'],5),
+                'not_daily_project_selection_or_motive_fulfillment':True,
+                'native_admitted_routine_anchor_ref':source})
     records.append(record)
     return record
 
@@ -375,3 +442,108 @@ def seed_fictional_adult_training(actor, proposals, *, source_grade):
         actor.setdefault('practice_exposures',[]).append(row)
         rows.append(row)
     return rows
+
+
+def _settled_aggregate_practice_local(world,actor,practice_ref):
+    """Private one-hop material and local anchor read; ancestry MUST be qualified by caller."""
+    from .routine_sources import verify_qualified_period_envelope
+    from .period_reserve import claim_key
+    from .ordinary_life import _nutrition_coverage, actor_local_period_basis
+    from math import isfinite
+    def one(rows):return rows[0] if len(rows)==1 else None
+    try:
+        aid=actor['id']
+        q=one([q for q in actor.get('practice_exposures',[]) if q.get('id')==practice_ref])
+        if (not q or q.get('actor')!=aid or q.get('grade')!='SOURCEFREE_CONDITIONED_AGGREGATE_PRACTICE'
+                or q.get('individual_microevents_not_invented') is not True
+                or q.get('support_configuration')!='SOLO_COMPONENT_PRACTICE'):return None
+        start,end=q.get('start_clock'),q.get('end_clock');source=q.get('source_ref')
+        if type(start) is not int or type(end) is not int or not start<end<=world['clock']:return None
+        periods=[p for p in world.get('historical_periods',[]) if any(d.get('actual_practice_exposure_ref')==practice_ref
+                  for d in p.get('supported_practice_doses',[]))]
+        p=one(periods)
+        if (not p or (p.get('start'),p.get('end'))!=(start,end) or p.get('resolution')!='AGGREGATE_MODELED'
+                or p.get('qualified_aggregate_practice_refs',[]).count(practice_ref)!=1):return None
+        d=one([d for d in p.get('supported_practice_doses',[]) if d.get('actual_practice_exposure_ref')==practice_ref])
+        if (not d or d.get('id')!=q.get('supported_period_practice_ref')
+                or d.get('id')!=stable_id('supported_period_practice',{k:v for k,v in d.items() if k not in ('id','actual_practice_exposure_ref')})
+                or (d.get('actor'),d.get('source_ref'),d.get('operation'),d.get('start_clock'),d.get('end_clock'))!=(aid,source,q.get('operation'),start,end)
+                or d.get('no_individual_practice_events_or_competence_inferred') is not True):return None
+        allocation=one([a for a in world.get('historical_time_allocations',[]) if a.get('id')==p.get('qualified_material_time_allocation_ref')])
+        if (not allocation or (allocation.get('start_clock'),allocation.get('end_clock'))!=(start,end)
+                or allocation.get('supported_practice_doses')!=p.get('supported_practice_doses')):return None
+        process=one([r for r in p.get('processes',[]) if r.get('source_ref')==source and r.get('actor')==aid])
+        if (not process or process.get('kind')!='QUALIFIED_ROUTINE_PRACTICE'
+                or (process.get('location'),process.get('operation'),process.get('mode'))!=(q.get('location'),q.get('operation'),q.get('support_configuration'))):return None
+        # The period owner adds election evidence after registry confirmation.
+        # Requalify it separately before reconstructing the original envelope.
+        from .release_course_election import validate_ordinary_own_election
+        validate_ordinary_own_election(world,process,start,end-start)
+        confirmation=verify_qualified_period_envelope(world,{k:v for k,v in process.items() if k not in (
+            'source_registry_confirmation','ordinary_own_course_option_ref','ordinary_own_course_election_basis')},start,end-start)
+        if confirmation!=process.get('source_registry_confirmation'):return None
+        ancestry=None
+        if q.get('native_admitted_routine_anchor_ref') is not None:
+            # AG100 deliberately enriches the receipt, not the settled world process.
+            anchor=_lived_solo_project_anchor(actor,process,start,world=world,_defer_ancestry=True)
+            if (q['native_admitted_routine_anchor_ref']!=source or not anchor
+                    or (q.get('practice_project_ref'),q.get('project_exercise_ref'))!=(anchor[0],anchor[1]['id'])
+                    or q.get('preproject_exercise_ref') is not None):return None
+            ancestry=anchor[2]
+        elif any(process.get(k)!=q.get(k) for k in ('preproject_exercise_ref','practice_project_ref','project_exercise_ref')):return None
+        fraction=d.get('supported_exposure_fraction');nominal=d.get('source_qualified_exposure_fraction');hours=process.get('hours_per_active_day')
+        if (any(type(x) not in (int,float) or not isfinite(x) for x in (fraction,nominal,hours))
+                or not 0<fraction<=nominal<=1 or not 0<hours<=16
+                or nominal!=process.get('provisional_exposure_fraction')
+                or q.get('supported_exposure_fraction')!=fraction or q.get('source_qualified_exposure_fraction')!=nominal
+                or d.get('supported_hours')!=round((end-start)*fraction*hours,5) or d['supported_hours']<=0
+                or d.get('source_qualified_hours')!=round((end-start)*nominal*hours,5)
+                or q.get('modeled_practice_hours')!=d['supported_hours']
+                or q.get('modeled_participation_days')!=round((end-start)*fraction,3)):return None
+        claim=one([c for c in allocation.get('simultaneous_body_reserve_claims',[]) if c.get('id')==d.get('own_reserve_claim_ref')])
+        if (not claim or claim.get('id')!=claim_key(process) or claim.get('actor')!=aid or claim.get('source_ref')!=source
+                or claim.get('kind')!='QUALIFIED_ROUTINE_PRACTICE' or d.get('required_reserve_claim_refs')!=[claim['id']]
+                or type(claim.get('reserve_coverage')) not in (int,float) or not 0<claim['reserve_coverage']<=1):return None
+        coverage=min(claim['reserve_coverage'],_nutrition_coverage(d.get('required_nutrition_support',[]),[aid],world,allocation,start,end-start))
+        if fraction!=nominal*coverage:return None
+        course=None
+        if any(r.get('actor')==aid for r in p.get('actor_lived_courses',[])):
+            local=actor_local_period_basis(world,actor,p['id'])
+            if not local or practice_ref not in local.get('qualified_personal_aggregate_receipt_refs',[]):return None
+            course=local['course_ref']
+        return ({'period_ref':p['id'],'allocation_ref':allocation['id'],'practice_ref':practice_ref,'dose_ref':d['id'],
+                **({'actor_lived_course_ref':course} if course else {}),'not_daily_occurrences_or_actor_causal_knowledge':True},q,ancestry)
+    except (KeyError,ValueError,TypeError,ArithmeticError):return None
+
+
+
+def settled_aggregate_practice_witness(world,actor,practice_ref):
+    """Existing world-backed practice witness with strictly earlier native ancestry.
+
+    Follow only the one actually admitted parent source, never every earlier
+    exposure or every possible end. Validate each exact wire and settled
+    period; cycles, duplicates and nondecreasing clocks fail closed. No
+    recursion, persistent memo, invented biography or rewritten receipt.
+    """
+    from .ordinary_course_formation import _practice_source_from_witness,ordinary_course_world_standing
+    try:
+        root=None;seen=set();expected=None;successor_start=None
+        while True:
+            if type(practice_ref) is not str or practice_ref in seen:return None
+            seen.add(practice_ref)
+            local=_settled_aggregate_practice_local(world,actor,practice_ref)
+            if not local:return None
+            witness,receipt,ancestry=local
+            if expected is not None and (_practice_source_from_witness(receipt,witness)!=expected
+                    or receipt['end_clock']>=successor_start):return None
+            if root is None:root=witness
+            if ancestry is None:return root
+            source=ancestry['source']
+            if source.get('source_kind')=='PERSONALLY_LIVED_DROP_IN':
+                return root if ordinary_course_world_standing(world,actor,ancestry) else None
+            if source.get('source_kind') is not None:return None
+            # Local typed takeup already establishes origin < trial < own
+            # later act < selected routine anchor <= this settled interval.
+            if not source['end_clock']<ancestry['origin_clock']<receipt['start_clock']:return None
+            expected=source;successor_start=receipt['start_clock'];practice_ref=source['practice_ref']
+    except (KeyError,ValueError,TypeError,ArithmeticError):return None

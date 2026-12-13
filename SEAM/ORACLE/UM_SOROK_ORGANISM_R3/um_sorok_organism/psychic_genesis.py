@@ -365,6 +365,110 @@ def _ordinary_productive_vocal_contrast(actor,experience,event_ref):
             'actor_conscious_explanation_not_imputed':True,'grade':GRADE}
 
 
+def _qualified_solo_vocal_occurrence(actor, ref, trial_ref=None):
+    """Reconstruct an own selected, independently performed vocal course."""
+    from .historical_symbolic_means import performed_episode
+    rows=[e for e in actor.get('lived_genesis_episodes',[]) if e.get('id')==ref]
+    if len(rows)!=1:return None
+    e=rows[0];aid=actor['id']
+    if (e.get('actor')!=aid or type(e.get('clock')) is not int
+            or e.get('id')!=stable_id('personally_lived_genesis_episode',{
+                'actor':aid,'event':e.get('event_ref'),'experience':e.get('experience_ref')})
+            or e.get('actor_felt_attempt')!='SING'
+            or e.get('selection_source')!='ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE'
+            or e.get('selected_project_refs')!=[] or e.get('selected_addressed_party_ref') is not None
+            or e.get('selected_possible_end_trial_ref')!=trial_ref
+            or not isinstance(e.get('selected_practical_option_ref'),str)
+            or not performed_episode(actor,e)):return None
+    paths=[p for p in actor.get('evidence_paths',[]) if p.get('event')==e['event_ref']
+           and p.get('experience_ref')==e['experience_ref']]
+    if len(paths)!=1:return None
+    p=paths[0]
+    if (p.get('practical_option_ref')!=e['selected_practical_option_ref']
+            or p.get('provisional_end_trial_ref_analytic_only')!=trial_ref
+            or p.get('selected_project_refs')!=[]):return None
+    signs=[s['ref'] for s in p.get('lived_affect_signs_analytic_only',[])
+           if s.get('kind')=='performed_sing' and s.get('source_actor')==aid
+           and 'sing' in s.get('tags',[]) and s.get('ref') in p.get('received_cue_refs',[])
+           and s.get('ref') in e.get('received_sign_refs',[])
+           and {'cue_ref':s['ref'],'kind':'performed_sing','source_actor':aid} in e.get('personally_perceived_sign_sources',[])]
+    return (e,signs[0]) if len(signs)==1 else None
+
+
+def ordinary_productive_vocal_end_standing(actor,end,clock):
+    """A possible end retains the own exercise as well as its social genesis."""
+    b=end.get('productive_vocal_basis',{});aid=actor['id']
+    if (b.get('source_route')!='ORDINARY_RESPONSIVE_COORDINATION_THEN_OWN_EXERCISE'
+            or end.get('genesis_family')!=PRODUCTIVE_VOCAL_FAMILY
+            or end.get('genesis_witness_ref')!=stable_id('ordinary_productive_vocal_contrast',{'actor':aid,'basis':b})):return False
+    seed=_qualified_solo_vocal_occurrence(actor,b.get('own_episode_ref'))
+    if not seed:return False
+    e,sign=seed
+    if (not e['clock']<clock or e['clock']!=end.get('origin_clock') or e['location']!=b.get('location')
+            or e['event_ref']!=b.get('own_event_ref') or e['event_ref']!=end.get('origin_event')
+            or e['experience_ref']!=end.get('experience_ref') or sign!=end.get('actor_perceived_cue_ref')
+            or e['selected_practical_option_ref']!=b.get('own_selected_option_ref')):return False
+    rows=[r for r in qualified_ordinary_vocal_ancestry(actor,e['location'],e['clock'])
+          if r['practice_ref']==b.get('vocal_coordination_practice_ref')
+          and r['earlier_turn']['id']==b.get('earlier_response_turn_ref')
+          and r['later_turn']['id']==b.get('later_response_turn_ref')
+          and r['ordinary_basis_refs']==b.get('ordinary_basis_refs')]
+    if len(rows)!=1:return False
+    a=rows[0]['earlier_turn'];t=rows[0]['later_turn']
+    joint=[j for j in actor.get('lived_genesis_episodes',[]) if j.get('id')==b.get('joint_episode_ref')]
+    if len(joint)!=1:return False
+    j=joint[0]
+    from .historical_symbolic_means import performed_episode
+    return (j.get('actor')==aid and j.get('actor_felt_attempt')=='SIGNAL'
+            and j.get('event_ref')==t['event_ref']==b.get('joint_event_ref')
+            and j.get('experience_ref')==t['experience_ref'] and j.get('clock')==t['clock']
+            and j.get('location')==e['location'] and performed_episode(actor,j)
+            and t['personally_received_response_sign_ref'] in j.get('received_sign_refs',[])
+            and b.get('earlier_response_event_ref')==a['event_ref']
+            and b.get('source_other_refs')==[a['independently_responding_other_ref'],t['independently_responding_other_ref']]
+            and end.get('actual_contrasted_episode_refs')==[j['id'],e['id']]
+            and end.get('source_event_refs')==[a['event_ref'],j['event_ref'],e['event_ref']])
+
+
+def _ordinary_productive_trial_standing(actor,end,t,episode_ref,clock):
+    if (t.get('id')!=stable_id('lived_end_trial',{'actor':actor['id'],'possible_end':end['id'],
+                'event':t.get('event_ref'),'option':t.get('original_situated_trial_ref')})
+            or t.get('eliciting_possible_end_ref')!=end['id'] or t.get('original_end_origin_event')!=end['origin_event']
+            or t.get('operation')!='SING' or t.get('actor_experienced_status')!='PERFORMED'
+            or not isinstance(t.get('original_situated_trial_ref'),str)):return False
+    lived=_qualified_solo_vocal_occurrence(actor,episode_ref,t['original_situated_trial_ref'])
+    if not lived:return False
+    e,sign=lived
+    return (e['event_ref']==t.get('event_ref') and e['experience_ref']==t.get('experience_ref')
+            and e['location']==end['productive_vocal_basis']['location']
+            and end['origin_clock']<e['clock']<clock and sign in t.get('received_sign_refs',[]))
+
+
+def ordinary_productive_vocal_project_standing(actor,project,clock):
+    """Derived project availability requires its actual whole formative course."""
+    rows=[e for e in actor.get('possible_ends',[]) if e.get('id')==project.get('possible_end_ref')]
+    if len(rows)!=1:return False
+    end=rows[0];b=project.get('ordinary_vocal_genesis_basis');evidence=project.get('takeup_evidence',{})
+    t=evidence.get('productive_vocal_takeup_basis',{})
+    if (end.get('status')!='TAKEN_UP_AS_PRACTICAL_PROJECT' or end.get('productive_vocal_basis')!=b
+            or t.get('ordinary_vocal_genesis_basis')!=b or t.get('genesis_witness_ref')!=end.get('genesis_witness_ref')
+            or not ordinary_productive_vocal_end_standing(actor,end,clock)):return False
+    later=_qualified_solo_vocal_occurrence(actor,t.get('later_own_episode_ref'))
+    if not later:return False
+    e,sign=later
+    if (not e['clock']<=clock or e['location']!=b['location']
+            or e['event_ref']!=evidence.get('later_event') or e['experience_ref']!=evidence.get('later_experience_ref')
+            or sign!=evidence.get('later_received_sign_ref') or sign not in evidence.get('actual_received_sign_refs',[])
+            or e['selected_practical_option_ref']!=t.get('later_selected_option_ref')
+            or project.get('id')!=stable_id('emergent_project',{'actor':actor['id'],'candidate':end['id'],'event':e['event_ref']})):return False
+    trials=[q for q in end.get('trial_history',[]) if q.get('id')==t.get('trial_ref')]
+    if len(trials)!=1 or not _ordinary_productive_trial_standing(actor,end,trials[0],t.get('trial_episode_ref'),e['clock']):return False
+    receipts=[q for q in end.get('subsequent_takeup',[]) if q.get('project_ref')==project['id']
+              and q.get('event')==e['event_ref'] and q.get('experience_ref')==e['experience_ref']
+              and q.get('takeup_evidence')==evidence]
+    return (len(receipts)==1 and t.get('source_event_refs')==end['source_event_refs']+[trials[0]['event_ref'],e['event_ref']])
+
+
 def possible_productive_vocal_takeups(actor,experience,event_ref):
     """A distinct independent course after an actually performed issued trial."""
     own=_own_vocal_episode(actor,experience,event_ref)
@@ -377,7 +481,7 @@ def possible_productive_vocal_takeups(actor,experience,event_ref):
                 or end.get("possible_means")!=["SING"]):continue
         basis=end.get("productive_vocal_basis",{})
         if basis.get("location")!=cur.get("location"):continue
-        if basis.get('source_route')=='ORDINARY_RESPONSIVE_COORDINATION_THEN_OWN_EXERCISE' and not ordinary_vocal_basis_still_qualified(actor,basis,cur['location'],cur['clock']):continue
+        if basis.get('source_route')=='ORDINARY_RESPONSIVE_COORDINATION_THEN_OWN_EXERCISE' and not ordinary_productive_vocal_end_standing(actor,end,cur['clock']):continue
         seeds=[x for x in actor.get("lived_genesis_episodes",[])
                if x.get("id")==basis.get("own_episode_ref")
                and x.get("event_ref")==end.get("origin_event")
@@ -401,7 +505,9 @@ def possible_productive_vocal_takeups(actor,experience,event_ref):
                            and z.get("source_actor")==actor["id"]
                            and z.get("cue_ref") in t.get("received_sign_refs",[])
                            for z in x.get("personally_perceived_sign_sources",[]))]
-            if len(lives)==1:trials.append((t,lives[0]))
+            if len(lives)==1:
+                if basis.get('source_route')=='ORDINARY_RESPONSIVE_COORDINATION_THEN_OWN_EXERCISE' and not _ordinary_productive_trial_standing(actor,end,t,lives[0]['id'],cur['clock']):continue
+                trials.append((t,lives[0]))
         if not trials:continue
         trial,lived=max(trials,key=lambda x:(x[1]["clock"],x[1]["id"]))
         takeup={"genesis_witness_ref":end["genesis_witness_ref"],

@@ -24,7 +24,7 @@ class SensoryHistory(unittest.TestCase):
             try:
                 w=blank_world();phase={'ticks':20,'light':'lit','sound_path':'audible','ambient_features':[
                     {'id':'rain','modality':'auditory','quality':'Rain','threshold':.2}]}
-                w['sites']['home']['ordinary_environment']={'source_ref':'weather','origin_clock':0,'phases':[phase,deepcopy(phase)]}
+                w['sites']['home']['ordinary_environment']={'source_ref':'weather','origin_clock':0,'phases':[phase,{'ticks':phase['ticks'],'light':'dark','sound_path':'blocked','ambient_features':[]}]}
                 r.ledger.initialize(w,[adult('a','A')])
                 for _ in range(3):
                     x=r.step('a');self.assertEqual((x['attempt'],x['status']),('ORIENT','PERFORMED'))

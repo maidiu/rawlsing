@@ -54,7 +54,10 @@ def proposals_from_bodily_history(actor,experience,before,after):
         # Mere co-present observation of someone else's bodily benefit is not
         # sufficient for this actor's own anticipation.
         return []
-    current=actor.get('expectations',[])
+    from .preproject_agency import preproject_anticipation_standing
+    current=[x for x in actor.get('expectations',[])
+             if x.get('acquisition')=='PREPROJECT_ORIENTING_CONTINGENCY'
+             and preproject_anticipation_standing(actor,x)]
     for cue in experience.get('perceived_cues',[]):
         if not isinstance(cue,dict):continue
         ident,modality=cue.get('id'),cue.get('modality')

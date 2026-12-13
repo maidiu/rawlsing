@@ -16,7 +16,7 @@ from .mediated_efficacy import seed_fictional_adult_training
 from .bounded_adult_history import MODE, issued_practice_alternatives, install_historical_organization
 
 
-def construct_parent(actor_id,name,source_packet,semantic):
+def construct_parent(actor_id,name,source_packet,semantic,*,originary_context=None):
     # Preserve the legacy refusal diagnostic, while accepting explicit
     # non-survey historical entrances through the identical constructor.
     if (type(source_packet) is dict and 'input_kind' not in source_packet
@@ -29,7 +29,10 @@ def construct_parent(actor_id,name,source_packet,semantic):
     if 'historical_organization_mode' in source_packet and not strict:
         raise ValueError('ADULT_HISTORY_UNKNOWN_MODE')
     constraints=issued_practice_alternatives(historical,person['age_days']) if strict else {}
+    if originary_context is not None and (originary_context.get('actor')!=actor_id or originary_context.get('id')!=stable_id('originary_adult_material_context',{k:v for k,v in originary_context.items() if k!='id'})):
+        raise ValueError('PARENT_ORIGINARY_CONTEXT_MISMATCH')
     result=semantic.proposal('adult_constructor',{'actor_id':actor_id,'name':name,
+        **({'originary_material_context':copy(originary_context)} if originary_context is not None else {}),
         **({'historical_organization_mode':MODE,'issued_practice_constraints':copy(constraints)} if strict else {}),
         'input_kind':kind,
         'historically_conditioned_alternatives':copy(historical),
@@ -89,6 +92,7 @@ def construct_parent(actor_id,name,source_packet,semantic):
             row['id'] for row in historical_practice]
         person['fictional_backfill']=copy(result.get('fictional_backfill',{}))
     person['historical_entrances']=copy(historical)
+    if originary_context is not None:person['historical_entrances']['originary_material_context_ref']=originary_context['id']
     person['initialization']={'source_ref':source_packet.get('source_ref','UNVERIFIED_INPUT'),
         'input_kind':kind,
         'observed_question_count':len(answers),

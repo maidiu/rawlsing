@@ -87,6 +87,26 @@ def familiar_destination_rows(constitution,access):
     return list(found.values())
 
 
+def fictional_adult_destination_rows(constitution,access):
+    """A separate fictional antecedent, never an actual lived-site receipt."""
+    if constitution.actor!=access.actor:return []
+    from .bounded_adult_history import fictional_adult_practice_sources
+    from .types import digest
+    actual={r['site'] for r in familiar_destination_rows(constitution,access)}
+    groups={}
+    for r in fictional_adult_practice_sources(constitution):
+        site=r['location']
+        if site==access.location or site in actual:continue
+        groups.setdefault(site,[]).append({'practice_ref':r['id'],
+            'practice_digest':digest(r),'operation':r['operation'],
+            'modeled_participation_days':r['modeled_participation_days']})
+    return [{'site':site,'actor':constitution.actor,'practice_sources':sorted(rows,key=lambda r:r['practice_ref']),
+             'basis_grade':'FICTIONAL_ABDUCTIVE_INITIALIZATION',
+             'not_observed_episode_or_conscious_recollection':True,
+             'not_current_route_or_entry_permission':True}
+            for site,rows in sorted(groups.items())]
+
+
 def practical_alternatives(constitution,access,option):
     """A named option remains distinct beneath one executable operation.
 
@@ -104,7 +124,7 @@ def practical_alternatives(constitution,access,option):
                       if p['id']==course['project_id']),None)
         if project is None:continue
         if act=='ORIENT' and project.get('productive_witness_means'):
-            for cue in productive_witness_signs(project,access):
+            for cue in productive_witness_signs(project,access,constitution):
                 attention=productive_witness_option(project,access,cue)
                 alts.append({'option_id':attention['attention_ref'],'actor':actor,
                     'as_of_clock':clock,'operation':act,'project_id':project['id'],
@@ -197,6 +217,9 @@ def practical_alternatives(constitution,access,option):
                 'support_currents':copy(option.get('support_currents',[])),
                 'not_a_transparent_self_account':True},
             'source_grade':GRADE,'not_actor_self_account':True,
+            **({'singing_course_context':{'kind':'UNPAID_SINGING'}}
+               if act=='SING' and target is None and object_ref is None
+               and (project.get('takeup_evidence') or {}).get('ordinary_course_takeup_basis') is not None else {}),
             'not_world_outcome':True,'priority':project.get('priority',.5)})
         if human_counterpart:
             alts[-1]['binding_status']='OTHER_PRESENT_BUT_INDEPENDENT_RESPONSE_REQUIRED'
@@ -291,6 +314,18 @@ def practical_alternatives(constitution,access,option):
                 'world_request':{'operation':act,'addressed_party_ref':None,
                                  'material_object_ref':site},
                 'familiar_destination_basis':copy(destination),
+                'anticipated_difference':None,'beneficiary_as_apprehended':None,
+                'priority':None,'not_actor_self_account':True,'not_world_outcome':True,
+                'source_grade':GRADE})
+        for destination in fictional_adult_destination_rows(constitution,access):
+            alts.append({'option_id':stable_id('fictional_adult_destination',{
+                'actor':actor,'clock':clock,'source':destination,'from':access.location}),
+                'actor':actor,'as_of_clock':clock,'operation':act,'project_id':None,
+                'grounds_status':'FICTIONAL_AGGREGATE_HISTORICAL_DESTINATION',
+                'binding_status':'CONSTRUCTED_PLACE_HISTORY_NOT_CURRENT_ACCESS',
+                'world_request':{'operation':act,'addressed_party_ref':None,
+                                 'material_object_ref':destination['site']},
+                'fictional_adult_destination_basis':copy(destination),
                 'anticipated_difference':None,'beneficiary_as_apprehended':None,
                 'priority':None,'not_actor_self_account':True,'not_world_outcome':True,
                 'source_grade':GRADE})
@@ -453,6 +488,8 @@ def start_expectation(actor,practical_selection,experience,event_ref):
          'known_to_actor':'NOT_ESTABLISHED_BY_MODEL_ATTEMPT',
          'objective_success':'NOT_INFERRED','other_paths':'UNKNOWN_NOT_OBSERVED',
          'source_grade':GRADE}
+    if practical_selection.get('singing_course_context') is not None:
+        rec['singing_course_context']=copy(practical_selection['singing_course_context'])
     actor.setdefault('expectations',[]).append(rec)
     return rec
 
@@ -472,6 +509,13 @@ def appraise_expected_difference(actor,experience,event_ref,proposal):
               if isinstance(c,dict) and type(c.get('id')) is str}
     if sign is not None and (type(sign) is not str or sign not in received):
         raise ValueError('EXPECTATION_APPRAISAL_SIGN_NOT_ACTOR_RECEIVED')
+    if prior.get('singing_course_context') is not None:
+        from .expectation_afterlife import received_singing_context,_singing_path,_one
+        if (received_singing_context(actor,experience,prior['project_id'])!=prior['singing_course_context']
+                or not _singing_path(actor,_one([p for p in actor.get('evidence_paths',[]) if p.get('event')==prior.get('origin_event')]),prior['project_id'],prior['singing_course_context'])):
+            raise ValueError('SINGING_APPRAISAL_WRONG_COURSE')
+        if sign is not None and not any(c.get('id')==sign and c.get('kind')==('own_contribution_payment' if prior['singing_course_context']['kind']=='REMUNERATED_SINGING' else 'performed_sing') and c.get('source_actor')==actor['id'] for c in experience.get('perceived_cues',[])):
+            raise ValueError('SINGING_APPRAISAL_WRONG_SIGN')
     if appraisal!='STILL_PENDING' and sign is None:
         raise ValueError('EXPECTATION_APPRAISAL_NEEDS_ACTUAL_SIGN')
     if appraisal=='STILL_PENDING' and sign is None and not experience.get('participated'):

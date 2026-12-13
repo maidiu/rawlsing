@@ -16,7 +16,7 @@ from um_sorok_organism.live_psychological_llm import ExplicitJSONLLMProvider
 class ExercisedPowerCourt(unittest.TestCase):
     def test_shared_source_binding(self):
         for kind,(field,basis) in EXERCISED_POWER_SOURCE_FIELDS.items():
-            if kind=="EXERCISED_FORM_CONTINUATION":continue
+            if kind in ("EXERCISED_FORM_CONTINUATION","EXERCISED_MATERIAL_CONCERN_FORMATION"):continue
             q={"id":"power","actor":"a","episode_ref":"episode","event_ref":"prior",
                "location":"home","as_of_clock":9}
             p={"actor":{"id":"a"},"experience":{"actor":"a","ref":"new","status":"PERFORMED",
@@ -55,6 +55,89 @@ class ExercisedPowerCourt(unittest.TestCase):
                     lower(p,{**item,"augment":{**aug,"new_undertaking":bad}})
         self.assertEqual(exercised_power_instructions("development",{},indexed=True),"")
         self.assertEqual(exercised_power_instructions("developmental_checkpoint",{"mode":"TERMINAL"}),"")
+
+    def test_material_concern_distinct_receiving_activity_binding(self):
+        # The material owner issues a distinct schema, not the older
+        # actor/as_of_clock/episode_ref shared exercise receipt.
+        kind="EXERCISED_MATERIAL_CONCERN_FORMATION"
+        field,basis=EXERCISED_POWER_SOURCE_FIELDS[kind]
+        q={"id":"material-power","source_investment_ref":"investment",
+           "source_material_object_ref":"object","orientation":"SUSTAIN",
+           "prior_episode_ref":"earlier","source_operation":"INSPECT",
+           "source_location":"home","receiving_operation":"MAKE_OBJECT",
+           "receiving_location":"workshop","current_sign_refs":["sign"],
+           "not_transferred_skill_or_inferred_motive":True,"grade":"SOURCEFREE_TEST_ONLY"}
+        p={"actor":{"id":"a"},"experience":{"actor":"a","ref":"new","status":"PERFORMED",
+           "participated":True,"clock":9,"location":"workshop","own_action":"MAKE_OBJECT",
+           "own_practical_selection":{"status":"ACTOR_POLICY_PRACTICAL_ATTEMPT","selected_project_refs":[]},
+           "perceived_cues":[{"id":"sign","kind":"performed_make_object","source_actor":"a"}]},
+           "evidence_path":{"event":"current"},field:[q]}
+        f={"id":"new-meaning","kind":"MEDIATOR","content":"Making can matter here",
+           "cues":["make_object"],"enables":["MAKE_OBJECT"],"scope":{"locations":["workshop"]}}
+        item={"offer":field,"index":0,"construct":kind,
+              "augment":{"form":f,"receiving_signs":[{"id":"sign"}]}}
+        def lower(x,i=item):return expand_development_decisions(x,{"task":"development","decisions":[i]})
+        c=lower(p)["candidates"][0]
+        self.assertEqual(c,{"kind":"ADD_FORM","form":f,"formation_basis":{
+            "experience_ref":"new","cue_refs":["sign"],"prior_episode_refs":["earlier"],
+            "source_form_refs":[],basis:"material-power"}})
+        rule={"offer":field,"construct":kind,"match":q,"augment":item["augment"]}
+        pol={"formation":{"base":"NONE","rules":[rule]}}
+        policy_check(pol)
+        self.assertEqual(ConditionalPolicy({"a":pol}).propose("development",p)["candidates"],[c])
+        for bad in (dict(q,prior_episode_ref=""),dict(q,source_investment_ref=""),
+                    dict(q,source_operation="MAKE_OBJECT"),dict(q,receiving_operation="REST"),
+                    dict(q,receiving_location="elsewhere"),dict(q,current_sign_refs=[]),
+                    dict(q,current_sign_refs=["unreceived"])):
+            with self.assertRaises((ValueError,RecursionRefusal)):lower({**p,field:[bad]})
+        for rows in ([],[q,q]):
+            with self.assertRaises((ValueError,RecursionRefusal)):lower({**p,field:rows})
+        bad=copy(p);bad["experience"]["own_practical_selection"]["selected_project_refs"]=["project"]
+        with self.assertRaises((ValueError,RecursionRefusal)):lower(bad)
+        for bad in ({**f,"enables":["INSPECT"]},{**f,"scope":{"locations":["home"]}}):
+            with self.assertRaises((ValueError,RecursionRefusal)):
+                lower(p,{**item,"augment":{**item["augment"],"form":bad}})
+        new={"id":"forbidden","object":"a new end","motive":"a meaning","means":["MAKE_OBJECT"]}
+        with self.assertRaises((ValueError,RecursionRefusal)):
+            lower(p,{**item,"augment":{**item["augment"],"new_undertaking":new}})
+
+    def test_material_concern_family_uses_its_own_receiving_contract(self):
+        kind="EXERCISED_MATERIAL_CONCERN_FORMATION";field,basis=EXERCISED_POWER_SOURCE_FIELDS[kind]
+        q={"id":"power","prior_episode_ref":"episode","source_investment_ref":"investment",
+           "source_material_object_ref":"tile","orientation":"SUSTAIN","source_operation":"TURN_OBJECT",
+           "source_location":"home","receiving_operation":"REST","receiving_location":"home",
+           "current_sign_refs":["sign"],"not_transferred_skill_or_inferred_motive":True}
+        p={"actor":{"id":"a"},"experience":{"actor":"a","ref":"new","status":"PERFORMED",
+           "participated":True,"clock":9,"location":"home","own_action":"REST",
+           "own_practical_selection":{"status":"ACTOR_POLICY_PRACTICAL_ATTEMPT","selected_project_refs":[]},
+           "perceived_cues":[{"id":"sign","kind":"performed_rest","source_actor":"a"}]},
+           "evidence_path":{"event":"current"},field:[q]}
+        f={"id":"particular","kind":"MEDIATOR","content":"A different quiet",
+           "cues":["rest"],"enables":["REST"],"scope":{"locations":["home"]},"access":"tacit"}
+        aug={"form":f,"receiving_signs":[{"id":"sign"}]}
+        item={"offer":field,"index":0,"construct":kind,"augment":aug}
+        def lower(x,i=item):return expand_development_decisions(x,{"task":"development","decisions":[i]})
+        c=lower(p)["candidates"][0]
+        self.assertEqual(c,{"kind":"ADD_FORM","form":f,"formation_basis":{"experience_ref":"new",
+            "cue_refs":["sign"],"prior_episode_refs":["episode"],"source_form_refs":[],basis:"power"}})
+        policy={"formation":{"base":"NONE","rules":[{"offer":field,"construct":kind,"augment":aug}]}}
+        policy_check(policy)
+        self.assertEqual(ConditionalPolicy({"a":policy}).propose("development",p)["candidates"],[c])
+        self.assertIn(kind,exercised_power_instructions("development",p,indexed=True))
+        for bad in (dict(q,receiving_location="elsewhere"),dict(q,source_operation="REST"),
+                    dict(q,receiving_operation="SPEAK"),dict(q,current_sign_refs=["unreceived"]),
+                    dict(q,prior_episode_ref=""),dict(q,source_investment_ref="")):
+            with self.assertRaises((ValueError,RecursionRefusal)):lower({**p,field:[bad]})
+        for selection in ({"status":"EXTERNALLY_REQUESTED","selected_project_refs":[]},
+                          {"status":"ACTOR_POLICY_PRACTICAL_ATTEMPT","selected_project_refs":["project"]},
+                          {"status":"ACTOR_POLICY_PRACTICAL_ATTEMPT","selected_project_refs":[],"possible_end_trial":"trial"}):
+            bad=copy(p);bad["experience"]["own_practical_selection"]=selection
+            with self.assertRaises((ValueError,RecursionRefusal)):lower(bad)
+        for bad in ({**aug,"new_undertaking":{"id":"u","object":"o","motive":"m","means":["REST"]}},
+                    {**aug,"form":{**f,"enables":["REST","SPEAK"]}},
+                    {**aug,"form":{**f,"scope":{"locations":["elsewhere"]}}}):
+            with self.assertRaises((ValueError,RecursionRefusal)):lower(p,{**item,"augment":bad})
+        self.assertEqual(expand_development_decisions(p,{"task":"development","decisions":[]})["candidates"],[])
 
     def test_actual_H34_recursive_affect_owner(self):
         try:

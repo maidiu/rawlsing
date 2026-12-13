@@ -174,6 +174,8 @@ def produce_artifact(world,actor_id,location,product_form_ref=None):
         origin={'form_ref':form['id'],'form_digest':digest(form),'site':location,
                 'clock':world['clock']+1,'maker':actor_id,'owner':owner,'object_ref':ref}
         origin['id']=stable_id('ordinary_product_origin',origin)
+    from .material_provisioning import controllerless_material_use_basis
+    pool_basis=controllerless_material_use_basis(world,actor_id,location,'MAKE_OBJECT',ref,2)
     # All current rights and material changes are qualified before mutation.
     applications=_plan_productive_means(world,actor_id,location,ref,uses)
     # Same pre-use material condition operator as repair, but production
@@ -203,6 +205,7 @@ def produce_artifact(world,actor_id,location,product_form_ref=None):
             'recipient_of_output':owner,
             'effective_material_controller':controller,
             'stock_before':before,'stock_after':remaining,
+            **({'controllerless_pool_use_basis':copy(pool_basis)} if pool_basis is not None else {}),
             **expenditure,
             **({'productive_means_application_refs':refs} if refs else {}),
             **({'production_effectiveness':copy(effect)} if effect else {}),
@@ -229,6 +232,7 @@ def produce_artifact(world,actor_id,location,product_form_ref=None):
         'clock':world['clock']+1,'kind':'OBJECT_PRODUCED',
         'object_ref':ref,'worker':actor_id,'actual_owner':owner,
         'material_used':2,
+        **({'controllerless_pool_use_basis':copy(pool_basis)} if pool_basis is not None else {}),
         **({'ordinary_product_origin':copy(origin)} if origin is not None else {}),
         **copy(expenditure),
         **({'productive_means_application_refs':refs} if refs else {}),
@@ -440,6 +444,8 @@ def repair_artifact(world,actor_id,location,object_ref,*,actor_state=None):
     refs=[r['id'] for r in applications]
     before=_stock(site)
     expenditure=_earned_expenditure(world,location,actor_id,1)
+    from .material_provisioning import controllerless_material_use_basis
+    pool_basis=controllerless_material_use_basis(world,actor_id,location,'REPAIR',object_ref,1)
     site['stock']=remaining
     obj['condition']=updated
     obj.setdefault('objective_labor_history',[]).append({
@@ -449,6 +455,7 @@ def repair_artifact(world,actor_id,location,object_ref,*,actor_state=None):
         'owner_before':obj.get('owner'),
         'recipient_of_repaired_output':obj.get('owner'),
         'stock_after':remaining,
+        **({'site':location,'stock_before':before,'controllerless_pool_use_basis':copy(pool_basis)} if pool_basis is not None else {}),
         **({'site':location,'stock_before':before} if expenditure else {}),
         **expenditure,
         **({'site':location,'stock_before':before,'productive_means_application_refs':refs} if refs else {}),
@@ -460,11 +467,12 @@ def repair_artifact(world,actor_id,location,object_ref,*,actor_state=None):
         tool=world['material_objects'][row['object_ref']]
         tool['condition']=row['condition_after']
         tool.setdefault('objective_condition_history',[]).append(row)
-    if refs or expenditure:
+    if refs or expenditure or pool_basis is not None:
         world.setdefault('material_claims',[]).append({'clock':world['clock']+1,
-            'kind':'OBJECT_REPAIRED_WITH_BORROWED_MEANS' if refs else 'OBJECT_REPAIRED_WITH_EARNED_USE','object_ref':object_ref,
+            'kind':('OBJECT_REPAIRED_WITH_BORROWED_MEANS' if refs else 'OBJECT_REPAIRED_WITH_EARNED_USE' if expenditure else 'OBJECT_REPAIRED_WITH_CONTROLLERLESS_POOL'),'object_ref':object_ref,
             'worker':actor_id,'actual_owner':obj['owner'],'material_used':1,
             'condition_before':prior,'condition_after':updated,
+            **({'controllerless_pool_use_basis':copy(pool_basis)} if pool_basis is not None else {}),
             **({'productive_means_application_refs':refs} if refs else {}),
             **copy(expenditure),
             **({'repair_effectiveness':copy(effect)} if effect else {}),'grade':GRADE})
@@ -686,6 +694,9 @@ def ordinary_product_alternatives(world,actor,access,option):
     return out[:24]
 
 
+OPEN_EXPLORATION_POLICY='ACTUAL_ACTOR_LOCAL_NONDESTRUCTIVE_EXPLORATION'
+
+
 def _ordinary_contract(world,obj):
     """An optional physical object constitution, independent of the visitor.
 
@@ -695,7 +706,7 @@ def _ordinary_contract(world,obj):
     """
     c=obj.get('ordinary_handling')
     if c is None:return None
-    if (type(c) is not dict or set(c) not in ({'source_ref','initial','faces','participants','destinations'}, {'source_ref','initial','faces','participants','destinations','marking'})
+    if (type(c) is not dict or set(c)-{'marking','handling_policy'}!={'source_ref','initial','faces','participants','destinations'}
             or (obj.get('kind')!='ORDINARY_MATERIAL_OBJECT' and not (obj.get('kind')=='WORKED_MATERIAL_ARTIFACT' and 'ordinary_product_origin' in obj)) or obj.get('grade')!=GRADE
             or type(obj.get('owner')) is not str or 'custody_history' in obj
             or 'surface_features' in obj or type(c['source_ref']) is not str or not c['source_ref']
@@ -706,6 +717,10 @@ def _ordinary_contract(world,obj):
         vals=c[key]
         if any(type(x) is not str or not x for x in vals) or len(vals)!=len(set(vals)):
             raise ValueError('INVALID_ORDINARY_OBJECT_CONTRACT')
+    if 'handling_policy' in c and (c['handling_policy']!=OPEN_EXPLORATION_POLICY or c['participants']
+            or 'marking' in c or obj.get('kind')!='ORDINARY_MATERIAL_OBJECT'
+            or len(c['destinations'])!=1):
+        raise ValueError('INVALID_OPEN_EXPLORATION_CONTRACT')
     _marking_contract(c)
     for face in c['faces']:_surface_features(face)
     if len({digest(face) for face in c['faces']})!=len(c['faces']):
@@ -719,6 +734,14 @@ def _ordinary_contract(world,obj):
             or type(start['face']) is not int or not 0<=start['face']<len(c['faces'])):
         raise ValueError('INVALID_ORDINARY_OBJECT_INITIAL_STATE')
     return c
+
+
+def _ordinary_member(world,c,participant,operation,kind='ACTOR'):
+    if c.get('handling_policy')!=OPEN_EXPLORATION_POLICY:return participant in c['participants']
+    # Open does not authorize a visitor, removal, marking, ownership or
+    # any future person before actual world entrance.
+    return (kind=='ACTOR' and participant in world.get('positions',{})
+            and operation in ('TURN_OBJECT','PLACE_OBJECT'))
 
 
 def _ordinary_next(world,c,prior,operation,target):
@@ -764,7 +787,7 @@ def ordinary_object_state(world,obj):
         ident=row['id'];body={k:v for k,v in row.items() if k!='id'}
         if (type(row['clock']) is not int or not clock<row['clock']<=world['clock'] or ident in seen
                 or ident!=stable_id('ordinary_object_act',body) or row['object_ref']!=obj['id']
-                or row['contract_digest']!=digest(c) or row['participant'] not in c['participants']
+                or row['contract_digest']!=digest(c) or not _ordinary_member(world,c,row['participant'],row['operation'],row['participant_kind'])
                 or not use_authorized(world,obj,row['participant'],through=row['clock']-1)
                 or row['before']!=prior or row['operation'] not in ORDINARY_OBJECT_ACTIONS
                 or not _mark_authorized(c,row['participant'],row['operation'])
@@ -791,6 +814,43 @@ def ordinary_object_state(world,obj):
         raise ValueError('ORDINARY_OBJECT_STATE_CACHE_MISMATCH')
     return prior
 
+
+
+def ordinary_erased_mark_origin(world,object_ref,erasure_act_ref):
+    """Reconstruct the exact material trace an actual erasure removed.
+
+    Marks are ordered within a face by the incumbent push/pop transition.
+    Two identical forms have different act ancestry. Replaying these origins
+    does not add a second material state, infer a person's knowledge, or
+    attribute the eraser's intention to the author of the erased mark.
+    """
+    obj=world.get('material_objects',{}).get(object_ref)
+    if obj is None or ordinary_object_state(world,obj) is None:return None
+    contract=_ordinary_contract(world,obj)
+    if _marking_contract(contract) is None:return None
+    stacks=[[] for _ in contract['faces']]
+    for row in obj.get('ordinary_handling_history',[]):
+        op=row['operation']
+        if op not in MARK_ACTIONS:continue
+        face=row['before']['face']
+        if op=='MARK_OBJECT':
+            stacks[face].append(row)
+            continue
+        if not stacks[face]:raise ValueError('ORDINARY_MARK_ORIGIN_MISSING')
+        origin=stacks[face].pop()
+        if origin['target']!=row['before']['marks'][face][-1]:
+            raise ValueError('ORDINARY_MARK_ORIGIN_DIVERGENCE')
+        if row['id']!=erasure_act_ref:continue
+        basis={'object_ref':object_ref,'face_index':face,'erased_form':origin['target'],
+            'origin_act_ref':origin['id'],'origin_act_digest':digest(origin),
+            'origin_clock':origin['clock'],'origin_participant':origin['participant'],
+            'origin_participant_kind':origin['participant_kind'],
+            'erasure_act_ref':row['id'],'erasure_act_digest':digest(row),
+            'erasure_clock':row['clock'],'erasure_participant':row['participant'],
+            'erasure_participant_kind':row['participant_kind'],'erasure_site':row['after']['location'],
+            'not_intention_recognition_or_personal_reception':True,'grade':GRADE}
+        return {**basis,'id':stable_id('ordinary_erased_mark_origin',basis)}
+    return None
 
 
 def ordinary_surface_limits(world):
@@ -906,7 +966,7 @@ def ordinary_object_options(world,obj,participant,location,*,known_sites=()):
     state=ordinary_object_state(world,obj)
     from .material_succession import use_authorized
     if (state['location']!=location or obj.get('visible') is not True
-            or participant not in c['participants'] or not use_authorized(world,obj,participant)):return []
+            or not _ordinary_member(world,c,participant,'TURN_OBJECT') or not use_authorized(world,obj,participant)):return []
     options=[('TURN_OBJECT',None)]+[('PLACE_OBJECT',x) for x in _ordinary_surfaces(world,location)
             if x!=state['surface'] and ordinary_surface_room(world,location,x,obj['id'])]+[('CARRY_OBJECT',x) for x in c['destinations']
             if x!=location and x in known_sites and ordinary_surface_room(world,x,_ordinary_surfaces(world,x)[0],obj['id'])]
@@ -917,6 +977,111 @@ def ordinary_object_options(world,obj,participant,location,*,known_sites=()):
             options.extend(('MARK_OBJECT',x) for x in m['forms'])
         if participant in m['erasers'] and marks:options.append(('ERASE_OBJECT_MARK',None))
     return options
+
+
+ORDINARY_SOUND_POLICY='SOURCEFREE_ACTOR_ORDINARY_MATERIAL_SOUND_R1'
+AUTHORED_SOUND_POLICY='SOURCEFREE_ORDINARY_MATERIAL_SOUND_R2'
+SOUND_ACTIONS=frozenset(('TURN_OBJECT','PLACE_OBJECT','MARK_OBJECT','ERASE_OBJECT_MARK'))
+
+
+def ordinary_sound_contract(obj):
+    """Optional physical response of an ordinary object, not an affect label."""
+    policy=obj.get('ordinary_sound')
+    if policy is None:return None
+    if type(policy) is not dict:raise ValueError('INVALID_ORDINARY_SOUND_CONTRACT')
+    kind=policy.get('policy')
+    fields={'policy','source_ref','operations'}
+    if kind==AUTHORED_SOUND_POLICY:
+        fields.add('participant_kinds')
+        kinds=policy.get('participant_kinds')
+        if (type(kinds) is not list or not kinds or any(k not in ('ACTOR','HUMAN') for k in kinds)
+                or len(set(kinds))!=len(kinds)):
+            raise ValueError('INVALID_ORDINARY_SOUND_PARTICIPANT_KINDS')
+    if (set(policy)!=fields or kind not in (ORDINARY_SOUND_POLICY,AUTHORED_SOUND_POLICY)
+            or type(policy['source_ref']) is not str
+            or not policy['source_ref'].strip() or type(policy['operations']) is not dict
+            or not policy['operations'] or not set(policy['operations'])<=SOUND_ACTIONS):
+        raise ValueError('INVALID_ORDINARY_SOUND_CONTRACT')
+    for q in policy['operations'].values():
+        if (type(q) is not dict or set(q)!={'quality','threshold','lasting_ticks'}
+                or type(q['quality']) is not str or not q['quality'].strip() or len(q['quality'])>120
+                or type(q['threshold']) not in (int,float) or not math.isfinite(q['threshold']) or not .05<=q['threshold']<=1
+                or type(q['lasting_ticks']) is not int or not 0<=q['lasting_ticks']<=2):
+            raise ValueError('INVALID_ORDINARY_SOUND_QUALITY')
+    return policy
+
+
+def ordinary_sound_for_act(world,obj,act_ref):
+    """Exact existing material-act history, independently of observation."""
+    policy=ordinary_sound_contract(obj)
+    if policy is None:return None
+    if ordinary_object_state(world,obj) is None:return None
+    rows=[q for q in obj.get('ordinary_handling_history',[]) if q['id']==act_ref]
+    if len(rows)!=1:return None
+    row=rows[0]
+    kinds=policy.get('participant_kinds',['ACTOR'])
+    if row['participant_kind'] not in kinds or row['operation'] not in policy['operations']:return None
+    q=policy['operations'][row['operation']]
+    return {'object_ref':obj['id'],'act_ref':row['id'],'source_actor':row['participant'],
+        'location':row['after']['location'],'clock':row['clock'],'policy_digest':digest(policy),
+        'quality':q['quality'],'threshold':q['threshold'],'lasting_ticks':q['lasting_ticks'],
+        **({'human_event_ref':row['human_event_ref']} if row['participant_kind']=='HUMAN' else {})}
+
+
+def qualified_ordinary_sound(world,cue,location,clock):
+    """World-only sound emission, linked to actual mutation and event.
+
+    A past emitted sound may still be present for its bounded authored
+    lifetime; the current face is not back-projected as an old sound.
+    """
+    if (cue.get('kind')!='ordinary_material_sound' or cue.get('modality')!='auditory'
+            or cue.get('location')!=location or cue.get('private_to') is not None
+            or not (type(cue.get('clock')) is int and type(cue.get('last_access_clock')) is int
+                    and cue['clock']<=clock<=cue['last_access_clock'])):return None
+    obj=world.get('material_objects',{}).get(cue.get('material_sound_object_ref'))
+    if not isinstance(obj,dict):return None
+    q=ordinary_sound_for_act(world,obj,cue.get('material_sound_act_ref'))
+    if q is None:return None
+    if (q['location']!=location or q['clock']!=cue['clock'] or q['source_actor']!=cue.get('source_actor')
+            or q['policy_digest']!=cue.get('material_sound_policy_digest')
+            or q['quality']!=cue.get('material_sound_quality') or q['threshold']!=cue.get('threshold')
+            or q['clock']+q['lasting_ticks']!=cue['last_access_clock']):return None
+    human=q.get('human_event_ref')
+    if human is not None:
+        if cue.get('material_sound_human_event_ref')!=human:return None
+        events=[e for e in world.get('neighbor_user_events',[]) if e.get('event_ref')==human
+            and e.get('user')==q['source_actor'] and e.get('ordinary_object_act_ref')==q['act_ref']
+            and e.get('material_sound_cue_ref')==cue.get('id') and e.get('status')=='PERFORMED'
+            and e.get('clock')==q['clock']]
+    else:
+        if 'material_sound_human_event_ref' in cue:return None
+        events=[e for e in world.get('public_history',[]) if e.get('ordinary_object_act_ref')==q['act_ref']
+            and e.get('material_sound_cue_ref')==cue.get('id') and e.get('status')=='PERFORMED'
+            and e.get('clock')==q['clock'] and e.get('actor')==q['source_actor']]
+    if len(events)!=1:return None
+    return q
+
+
+def emit_ordinary_material_sound(world,obj,act_ref):
+    """One emission from an already settled actual object act and event.
+
+    The same existing physical consequence works for an independently acting
+    computational person and an actually authoring human visitor. Neither
+    receives credit for the other's action. No audience perception is issued.
+    """
+    sound=ordinary_sound_for_act(world,obj,act_ref)
+    if sound is None:return None
+    if sound['clock']!=world['clock'] or any(
+            c.get('material_sound_act_ref')==act_ref for c in world.get('cues',[])):
+        raise ValueError('ORDINARY_SOUND_NONCURRENT_OR_DUPLICATE_ACT')
+    from .world import add_cue
+    acoustic=add_cue(world,'ordinary_material_sound',['ordinary_material_sound'],
+        location=sound['location'],modality='auditory',description=sound['quality'],
+        source_actor=sound['source_actor'],threshold=sound['threshold'],lasting_ticks=sound['lasting_ticks'])
+    acoustic.update(material_sound_object_ref=sound['object_ref'],material_sound_act_ref=sound['act_ref'],
+        material_sound_policy_digest=sound['policy_digest'],material_sound_quality=sound['quality'])
+    if 'human_event_ref' in sound:acoustic['material_sound_human_event_ref']=sound['human_event_ref']
+    return acoustic
 
 
 def settle_ordinary_object(world,participant,kind,location,operation,object_ref,target,*,human_event_ref=None):
@@ -934,7 +1099,7 @@ def settle_ordinary_object(world,participant,kind,location,operation,object_ref,
     prior=ordinary_object_state(world,obj)
     from .material_succession import use_authorized
     if (prior['location']!=location or obj.get('visible') is not True
-            or participant not in c['participants'] or not use_authorized(world,obj,participant)):return blocked('ORDINARY_OBJECT_USE_NOT_AVAILABLE')
+            or not _ordinary_member(world,c,participant,operation,kind) or not use_authorized(world,obj,participant)):return blocked('ORDINARY_OBJECT_USE_NOT_AVAILABLE')
     if kind=='ACTOR':
         if world.get('positions',{}).get(participant)!=location or human_event_ref is not None:
             raise ValueError('INVALID_ORDINARY_OBJECT_ACTOR')
@@ -943,6 +1108,11 @@ def settle_ordinary_object(world,participant,kind,location,operation,object_ref,
         if row.get('present') is not True or row.get('location')!=location or type(human_event_ref) is not str:
             raise ValueError('INVALID_ORDINARY_OBJECT_HUMAN')
     else:raise ValueError('INVALID_ORDINARY_OBJECT_PARTICIPANT_KIND')
+    # Validate optional physical response before mutating the object.
+    # R1 stays actor-only; an explicit R2 charter can cover human authorship.
+    sound_policy=obj.get('ordinary_sound')
+    if kind=='ACTOR' or (isinstance(sound_policy,dict) and sound_policy.get('policy')==AUTHORED_SOUND_POLICY):
+        ordinary_sound_contract(obj)
     if not _mark_authorized(c,participant,operation):return blocked('MATERIAL_MARKING_NOT_AUTHORIZED')
     after=_ordinary_next(world,c,prior,operation,target)
     if after is None:return blocked('NO_ORDINARY_OBJECT_CHANGE_AVAILABLE')
@@ -1324,8 +1494,10 @@ def settle_artifact_custody(world,actors,attempt,location):
         elif op=='CARRY_ARTIFACT':
             if target==location or target not in contractual['destinations'] or ((now>deadline or return_only) and target!=origin):
                 return denied('ARTIFACT_DESTINATION_NOT_AUTHORIZED')
-            from .ordinary_mobility import route_available
-            if not route_available(world,location,target,'OBJECT')[0]:return denied('OBJECTIVE_ROUTE_UNAVAILABLE')
+            from .ordinary_mobility import route_available,route_fare_plan
+            route_open,edge=route_available(world,location,target,'OBJECT')
+            if not route_open:return denied('OBJECTIVE_ROUTE_UNAVAILABLE')
+            if route_fare_plan(world,aid,edge) is None:return denied('MOBILITY_FARE_UNAFFORDABLE')
             if evaluate_material_conjunction(world,aid,location,'MOVE')['decision'] in ('BLOCKED','UNRESOLVED'):
                 return denied('ARTIFACT_CARRIER_CANNOT_MOVE')
             site=world['sites'][target]

@@ -1,0 +1,48 @@
+--- a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/live_psychological_llm.py
++++ b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/live_psychological_llm.py
+@@ -27,7 +27,8 @@
+ 
+ 
+ _ALLOWED=("actor_attempt","development","adult_constructor",
+-          "blind_adult_interview","expression","family_pathway_selection")
++          "blind_adult_interview","expression","family_pathway_selection",
++          "prospective_course_election")
+ 
+ 
+ # PFF §11 / PRE-A0 §§16–18: same-call context compilation, not a new
+@@ -636,6 +637,22 @@
+             if receipt is not None and compact!=instructions:
+                 receipt["prompt_variant"]="TASK_ONLY_EXPERIMENT"
+             instructions=compact
++        if task=="prospective_course_election":
++            instructions=(
++                "Consider the supplied fictional person's own historically available courses, "
++                "present bodily circumstances, and differentiated, possibly opposed psychic currents. "
++                "Return only JSON with task equal to prospective_course_election and selected_option_ids, "
++                "an array of zero to eight distinct exact option.option_id strings from the supplied options. "
++                "An empty array is lawful non-election. Choose only this actor's contributions. "
++                "Do not assume the other participant's willingness, future caregiving support, income, "
++                "material settlement, actual future experiences or a shared motive. Do not treat "
++                "historical release as present capacity or opposed currents as a required choice. "
++                "Alternatives already reflect surviving composition; do not restore absent options, "
++                "invent a source, propose a different dose, or emit explanations or additional fields. "
++                "Selection is provisional, not actual performance or self-attested purpose. "
++                "The period owner will independently determine material feasibility."
++            )
++            if receipt is not None:receipt["prompt_variant"]="PROSPECTIVE_COURSE_TASK"
+         # Qualified task-local clauses. They survive task-only projection and
+         # apply only to the matching issued operation. Owner admission remains
+         # authoritative; the adapter neither manufactures offers nor repairs replies.
+@@ -772,6 +789,12 @@
+         data=self._decode_json_response(result,receipt)
+         if data.get("task")!=task:
+             raise ValueError("REMOTE_MODEL_TASK_MISMATCH")
++        if task=="prospective_course_election":
++            refs=data.get("selected_option_ids")
++            if (set(data)!={"task","selected_option_ids"} or type(refs) is not list
++                    or len(refs)>8 or any(type(x) is not str for x in refs)
++                    or len(set(refs))!=len(refs)):
++                raise ValueError("REMOTE_MODEL_BAD_PROSPECTIVE_COURSE_ELECTION")
+         if task=="development" and type(data.get("candidates")) is not list:
+             raise ValueError("REMOTE_MODEL_BAD_DEVELOPMENT_CANDIDATES")
+         if task=="actor_attempt":

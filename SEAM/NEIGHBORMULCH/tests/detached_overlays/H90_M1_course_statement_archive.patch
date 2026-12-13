@@ -1,0 +1,11 @@
+--- a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py
++++ b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py
+@@ -2160,6 +2160,8 @@
+         if elections is not None:
+             from .prospective_course_selection import settle_policy_elections
+             settlements=settle_policy_elections(w,period,elections)
++            from .prospective_course_statement import retain_settled_courses
++            retain_settled_courses(w,period,elections,settlements)
+         deltas={aid:recurring_provisional_growth(a,period['id'],period['processes']) for aid,a in actors.items()}
+         commit=self.ledger.commit(self.world_id,v,w,actors,actor_versions,'COMPRESSED_ORDINARY_LIFE',None,
+                                   {'period':period,'changes':deltas,'no_unwritten_microevents':True,

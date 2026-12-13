@@ -1,0 +1,82 @@
+--- a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/constitution.py
++++ b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/constitution.py
+@@ -260,6 +260,9 @@
+         actor['id'],world['clock'],location,cues,sorted(set(env)),receipts,counted))
+     cues.extend(loan_rows)
+     env.extend(c['operation'] for c in loan_rows)
++    from .care_institution_entrance import opportunity_rows
++    care_entrance=opportunity_rows(world,actor,AccessibleEncounter(actor['id'],world['clock'],location,cues,sorted(set(env)),receipts,counted))
++    cues.extend(care_entrance);env.extend(op for c in care_entrance for op in c['operations'])
+     return AccessibleEncounter(actor['id'],world['clock'],location,cues,sorted(set(env)),receipts,counted)
+ 
+ 
+@@ -842,6 +845,10 @@
+     for operation in ARTIFACT_LOAN_ACTIONS:
+         if operation in actions and not loan_alternatives(constitution,access,operation):
+             del actions[operation]
++    from .care_institution_entrance import projected_alternatives as care_entrance_alternatives
++    for op in ('INSPECT','OFFER_DEPENDENT_CARE','ACCEPT_DEPENDENT_CARE','DECLINE_DEPENDENT_CARE'):
++        if care_entrance_alternatives(constitution,access,op):
++            actions.setdefault(op,{'action':op,'score':.045,'basis':['PERSONALLY_SITUATED_CARE_ENTRANCE']})
+     for a,q in actions.items():
+         if a in ('WORK','REPAIR','SING','JOIN','MAKE_SPACE','OPEN_HALL') and access.location not in ('workshop','home','hall'):
+             q['score']*=.45
+@@ -885,6 +892,7 @@
+             constitution,attention['focus_access'],option)
+         # A learned relation of distributed practical power can add a real
+         # future *invitation* alternative. The Other's policy remains their own.
++        option['practical_alternatives']+=care_entrance_alternatives(constitution,attention['focus_access'],option['action'])
+         option['practical_alternatives']+=conditional_assistance_options(
+             constitution,attention['focus_access'],option)
+         option['practical_alternatives']+=object_bound_alternatives(
+--- a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py
++++ b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py
+@@ -452,7 +452,8 @@
+             from .dependent_care import OPERATIONS as CARE_OPERATIONS,care_arrangement_alternatives
+             for o in options:
+                 if o['action'] in CARE_OPERATIONS:
+-                    o['practical_alternatives']=care_arrangement_alternatives(world,actor,e,o)
++                    own_entrance=[q for q in o.get('practical_alternatives',[]) if q.get('binding_status') in ('OWN_INSPECTED_PUBLIC_CARE_TERMS_NOT_ASSENT','RECEIVED_CARE_TERMS_NOT_ASSENT_OR_FUNDING')]
++                    o['practical_alternatives']=own_entrance+care_arrangement_alternatives(world,actor,e,o)
+             options=[o for o in options if o['action'] not in CARE_OPERATIONS or o['practical_alternatives']]
+         if requested_action is None and requesting_actor is None and (world['sites'].get(e.location,{}).get('ordinary_product_forms') is not None or any(p.get('material_product_form_ref') is not None for p in actor.get('projects',[]))):
+             from .material_objects import ordinary_product_alternatives
+@@ -747,6 +748,8 @@
+                     selected_alternative=None
+             if (selected_alternative and selected_alternative.get('grounds_status')=='ACTOR_ACCESSIBLE_COURSE_STATEMENT_DESK'
+                     and option_id is None):selected_alternative=None
++            if selected_alternative and selected_alternative.get('grounds_status')=='ACTOR_LOCAL_CARE_NOTICE_ENTRANCE' and option_id is None:
++                selected_alternative=None
+             from .residential_tenure import OPERATIONS as RESIDENCE_OPERATIONS
+             if action in RESIDENCE_OPERATIONS and (option_id is None or selected_alternative is None
+                     or selected_alternative.get('grounds_status')!='ACTOR_LOCAL_NAMED_RESIDENTIAL_COURSE'):
+@@ -954,6 +957,9 @@
+                            selected_alternative.get('origin_orientation_ref')
+                            if selected_alternative else None),
+                        'material_object_not_automatically_owned_by_actor':True}
++            if selected_alternative and selected_alternative.get('grounds_status')=='ACTOR_LOCAL_CARE_NOTICE_ENTRANCE':
++                if action!='INSPECT' or option_id!=selected_alternative['option_id'] or selected_refs or trial_choice is not None:raise ValueError('CARE_NOTICE_EXACT_OPTION_REQUIRED')
++                practical['selected_care_notice_presence_ref']=selected_alternative['notice_presence_ref']
+             if selected_alternative and selected_alternative.get('grounds_status')=='ACTOR_ACCESSIBLE_COURSE_STATEMENT_DESK':
+                 if (action!='INSPECT' or option_id!=selected_alternative['option_id'] or selected_refs or trial_choice is not None):
+                     raise ValueError('COURSE_STATEMENT_EXACT_OPTION_REQUIRED')
+@@ -1087,6 +1093,9 @@
+         actors=self.ledger.actors()
+         if actor_id not in actors:raise ValueError('UNREGISTERED_ACTOR')
+         attempt=self._actor_plan(actor_id,world,actors,requested_action)[0]
++        if requested_action is None and attempt.action=='INSPECT' and (target is not None or object_ref is not None) and (
++                attempt.practical_selection.get('selected_care_notice_presence_ref') or any(n.get('id')==object_ref and 'public_dependent_care' in n.get('public_terms',[]) for n in world.get('public_notices',[]))):
++            raise ValueError('CARE_NOTICE_CANNOT_BE_EXTERNALLY_REBOUND')
+         from .prospective_course_statement import is_statement_desk
+         if requested_action is None and attempt.action=='INSPECT' and (target is not None or object_ref is not None) and (
+                 attempt.practical_selection.get('selected_course_statement_presence_ref') or is_statement_desk(world,object_ref)):
+@@ -1195,6 +1204,9 @@
+             raise ValueError('FOCAL_ENCOUNTER_CANNOT_BE_EXTERNALLY_ADDRESSED')
+         if principal.practical_selection.get('private_rehearsal') is not None and (target is not None or object_ref is not None):
+             raise ValueError('PRIVATE_REHEARSAL_CANNOT_BE_EXTERNALLY_ADDRESSED')
++        if requested_action is None and principal.action=='INSPECT' and (target is not None or object_ref is not None) and (
++                principal.practical_selection.get('selected_care_notice_presence_ref') or any(n.get('id')==object_ref and 'public_dependent_care' in n.get('public_terms',[]) for n in world.get('public_notices',[]))):
++            raise ValueError('CARE_NOTICE_CANNOT_BE_EXTERNALLY_REBOUND')
+         from .prospective_course_statement import is_statement_desk
+         if requested_action is None and principal.action=='INSPECT' and (target is not None or object_ref is not None) and (
+                 principal.practical_selection.get('selected_course_statement_presence_ref') or is_statement_desk(world,object_ref)):

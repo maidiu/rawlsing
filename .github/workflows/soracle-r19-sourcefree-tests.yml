@@ -10,7 +10,9 @@ permissions:
 jobs:
   r19-sourcefree:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 60
+    env:
+      PYTHONPATH: ${{ github.workspace }}/SEAM/ORACLE/UM_SOROK_ORGANISM_R3:${{ github.workspace }}/SEAM/NEIGHBORMULCH/tests:${{ github.workspace }}/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests:${{ github.workspace }}/SEAM/NEIGHBORMULCH:${{ github.workspace }}/WORKER_RETURNS/SOROK-P6-ONE-LIVING-HOUSE-R1:${{ github.workspace }}/WORKER_RETURNS/SOROK-P5-CONTINUOUS-EXPERIENCE-R1:${{ github.workspace }}/WORKER_RETURNS/SOROK-P4-CORE-LOOP-R1
     steps:
       - uses: actions/checkout@v4
         with:

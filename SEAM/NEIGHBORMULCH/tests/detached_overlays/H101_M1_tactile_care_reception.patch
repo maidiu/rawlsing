@@ -1,0 +1,10 @@
+--- a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py
++++ b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py
+@@ -1335,6 +1335,7 @@
+             # M2's independent world settlement produces source-specific
+             # contribution signs. No analyst material receipt is copied.
+             contribution_refs=set(summary.get('coactor_contribution_cue_refs',[]))
++            if summary.get('care_contact_cue_ref'):contribution_refs.add(summary['care_contact_cue_ref'])
+             personal_cues += [x for x in access.cues if x['id'] in contribution_refs
+                               and x['id'] not in {c['id'] for c in personal_cues}]
+             if summary.get('ensemble_occurrence_ref'):

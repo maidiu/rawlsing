@@ -25,7 +25,7 @@ from um_sorok_organism.semantics import HeuristicSemanticProvider, ValidatingSem
 from um_sorok_organism.historical_parent_bridge import (
     FAMILY_SOURCE, situated_family_pathways, family_encounter_evidence)
 from um_sorok_organism.plural_care_paths import choose_one_grounded_plural_acquisition
-from um_sorok_organism.relational_metabolism import RELATIONS, POLARITIES
+from um_sorok_organism.relational_metabolism import RELATIONS, POLARITIES, link_ref
 
 GRADE = "PROVISIONAL_SOURCEFREE_MODERN_GENERATION_PORT_NOT_NATIVE_OR_MODEL_ADEQUACY"
 MAX_TEXT = 512
@@ -49,16 +49,78 @@ MAX_DOMAIN_SELECT=8
 # Explicit native attributes; no free-text match, inferred relevance, arbitrary
 # nested traversal, or cross-actor join. Each full returned row is exact.
 SELECT_FIELDS={
+    "co_regulation_orientations":({"id","actor","caregiver_ref","origin_event","experience_ref","status","scope_location","interpretation_phase"},{"source_care_period_refs","source_lived_care_event_refs","response_history.id","response_history.event_ref","response_history.received_sign_ref","interpretation_history.event_ref","interpretation_history.changed_at_event","interpretation_history.new_lived_response_ref","interpretation_history.personally_lived_care_ref"}),
+    "material_investments":({"id","actor","material_object_ref","orientation","origin_event","experience_ref","status","material_revision_basis.prior_investment_ref","material_revision_basis.later_inspection.event_ref","open_material_basis.later_inspection.event_ref"},{"source_personal_encounter_refs"}),
     "memories":({"id","status","experience"},{"origin","cue_terms"}),
     "traces":({"id","status","experience"},{"origin","cue_terms"}),
     "lived_genesis_episodes":({"id","actor","event_ref","experience_ref","location","actor_felt_attempt","selection_source"},{"received_sign_refs","received_sign_tags","selected_project_refs"}),
-    "evidence_paths":({"event","experience_ref","own_action","purpose_status"},{"received_cue_refs","selected_project_refs"}),
+    "evidence_paths":({"event","experience_ref","own_action","purpose_status","situated_coactivation_analytic_only.id","pre_world_operative_policy_witness_analytic_only.relational_coenactment.id","pre_world_operative_policy_witness_analytic_only.relational_coenactment.motif_ref"},{"received_cue_refs","selected_project_refs"}),
     "historical_orientations":({"id","actor","location","origin_event","origin_experience_ref","operation","orientation_mode"},{"coexperienced_other_refs"}),
     "power_exercises":({"id","actor","operation","event_ref","experience_ref","encounter_location","attempt_status_analyst_receipt"},set()),
     "projects":({"id","status","addressed_party_ref"},{"means"}),
+    # Actual anticipations, not a derived inventory of actor self-knowledge.
+    "expectations":({"id","project_id","state","origin_event","origin_experience_ref"},set()),
     "forms":({"id","kind","lifecycle"},{"origin","cues","enables"}),
+    # Standing relations and their past are not the situated current.
+    "links":({"id","source","target","relation"},
+             {"origin","contexts","relational_history.event","contextual_revaluations.event_ref"}),
+    "relational_motifs":({"id","status","experience_ref","witnessed_source_actor_ref","coactivation_origin.earlier_receipt_ref","coactivation_origin.current_receipt_ref"},
+             {"source_forms","origin","cue_terms","locations","motif_history.event","coactivation_effect_revisions.id","coactivation_effect_revisions.basis.event_ref","coactivation_effect_revisions.basis.receipt_ref"}),
+}
+# Only these native owner revision references are selectable; no general path
+# traversal or inference over historical meanings. Return the whole owner row.
+SELECT_HISTORY_MEMBERS={
+    "co_regulation_orientations":{
+        "response_history.id":("response_history","id"),
+        "response_history.event_ref":("response_history","event_ref"),
+        "response_history.received_sign_ref":("response_history","received_sign_ref"),
+        "interpretation_history.event_ref":("interpretation_history","event_ref"),
+        "interpretation_history.changed_at_event":("interpretation_history","changed_at_event"),
+        "interpretation_history.new_lived_response_ref":("interpretation_history","new_lived_response_ref"),
+        "interpretation_history.personally_lived_care_ref":("interpretation_history","personally_lived_care_ref"),
+    },
+    "links":{"relational_history.event":("relational_history","event"),
+             "contextual_revaluations.event_ref":("contextual_revaluations","event_ref")},
+    "relational_motifs":{"motif_history.event":("motif_history","event"),
+                         "coactivation_effect_revisions.id":("coactivation_effect_revisions","id"),
+                         "coactivation_effect_revisions.basis.event_ref":("coactivation_effect_revisions","basis","event_ref"),
+                         "coactivation_effect_revisions.basis.receipt_ref":("coactivation_effect_revisions","basis","receipt_ref")},
+}
+SELECT_SCALAR_PATHS={
+    "material_investments":{
+        "material_revision_basis.prior_investment_ref":("material_revision_basis","prior_investment_ref"),
+        "material_revision_basis.later_inspection.event_ref":("material_revision_basis","later_inspection","event_ref"),
+        "open_material_basis.later_inspection.event_ref":("open_material_basis","later_inspection","event_ref"),
+    },
+    "relational_motifs":{k:("coactivation_origin",k.split(".")[-1]) for k in
+                         ("coactivation_origin.earlier_receipt_ref","coactivation_origin.current_receipt_ref")},
+    "evidence_paths":{
+        "situated_coactivation_analytic_only.id":("situated_coactivation_analytic_only","id"),
+        "pre_world_operative_policy_witness_analytic_only.relational_coenactment.id":("pre_world_operative_policy_witness_analytic_only","relational_coenactment","id"),
+        "pre_world_operative_policy_witness_analytic_only.relational_coenactment.motif_ref":("pre_world_operative_policy_witness_analytic_only","relational_coenactment","motif_ref"),
+    },
 }
 RECENT_ACCESSIBLE_MEMORY=16
+
+def exact_named_path(row,path):
+    for key in path:
+        if type(row) is not dict:return None
+        row=row.get(key)
+    return row
+
+def exact_select_scalar(row,domain,field,value):
+    actual=exact_named_path(row,SELECT_SCALAR_PATHS.get(domain,{}).get(field,(field,)))
+    return type(actual) is str and actual==value
+
+def exact_select_member(row,domain,field,value):
+    path=SELECT_HISTORY_MEMBERS.get(domain,{}).get(field)
+    if path is None:
+        values=row.get(field)
+        return type(values) is list and value in values
+    history=row.get(path[0])
+    return type(history) is list and any(
+        type(actual:=exact_named_path(version,path[1:])) is str and actual==value for version in history)
+
 
 def exact_selected_domain_rows(value,domain,equals,contains,offset,limit):
     require(domain in SELECT_FIELDS,"GEN_SELECT_DOMAIN")
@@ -71,16 +133,20 @@ def exact_selected_domain_rows(value,domain,equals,contains,offset,limit):
             "GEN_SELECT_BOUNDS")
     rows=exact_domain_rows(value);counts=Counter(k for k,_ in rows)
     def matches(v):
-        return (type(v) is dict and all(type(v.get(k)) is str and v[k]==x for k,x in equals.items())
-                and all(type(v.get(k)) is list and x in v[k] for k,x in contains.items()))
+        return (type(v) is dict and all(exact_select_scalar(v,domain,k,x) for k,x in equals.items())
+                and all(exact_select_member(v,domain,k,x) for k,x in contains.items()))
     found=[(k,v) for k,v in rows if matches(v)]
     require(offset<=len(found),"GEN_SELECT_OFFSET")
     # An ambiguous identity is never silently selected by position.
     require(all(counts[k]==1 for k,_ in found),"GEN_SELECT_AMBIGUOUS_ROW")
     page=found[offset:offset+limit]
+    native_counts=Counter(link_ref(v) for _,v in rows) if domain=="links" else Counter()
+    if domain=="links":
+        require(all(native_counts[link_ref(v)]==1 for _,v in found),"GEN_SELECT_AMBIGUOUS_RELATION")
     return {"domain_count":len(rows),"matched_count":len(found),"offset":offset,"limit":limit,
             "next_offset":offset+limit if offset+limit<len(found) else None,
-            "rows":[{"row_ref":k,"row_digest":digest(v),"value":detached(v)} for k,v in page],
+            "rows":[{"row_ref":k,"row_digest":digest(v),"value":detached(v),
+                     **({"native_relation_ref":link_ref(v)} if domain=="links" else {})} for k,v in page],
             "exact_predicate_not_relevance_or_actor_access":True}
 
 
@@ -114,7 +180,7 @@ def subset(row, match):
 # These are existing actor-local opportunity rosters, not new perception or
 # psychological authority. Match only stable, explicitly issued attributes.
 ACTION_OPTION_MATCH_FIELDS = frozenset({"project_id","world_request","binding_status",
-                                               "grounds_status","operation","source_material_object_ref","genesis_family","productive_witness_attention","cross_object_attention_analytic_only","acquired_object_orientations","possible_end_ref","private_rehearsal_ref","counter_due_clock","offered_price"})
+                                               "grounds_status","operation","received_destination_source","procurement_form_source","source_material_object_ref","genesis_family","productive_witness_attention","cross_object_attention_analytic_only","acquired_object_orientations","possible_end_ref","private_rehearsal_ref","counter_due_clock","offered_price","own_care_source_ref","selected_self_meal_source","selected_feeding_source","ordinary_course_basis_ref","hypothesized_difference"})
 ATTENTION_POLICY_POOLS = {
     "undertaking_attention_options": ("undertaking_attention_id",
         frozenset(("counterpart_ref","source_kind","source_event_ref","commitment_ref","location"))),
@@ -126,9 +192,11 @@ ATTENTION_POLICY_POOLS = {
 _COMPARISON_OBJECT_FIELDS={
     "ORDINARY_MEMORY":None,"ACTIVITY_AFFECT":"affect_ref",
     "RELATION":"relation_object","LIVED_AFFECT":"lived_affect_object","AFFECTIVE_MOTIF":"affective_motif_object",
+    "MATERIAL_INVESTMENT":"material_investment_object","OPERATIVE_SELF":"operative_self_object",
 }
 _COMPARISON_OBJECT_KEYS={"RELATION":("source_form_ref","relation_ref","target_form_ref"),
-                         "LIVED_AFFECT":("form_ref",),"AFFECTIVE_MOTIF":("motif_ref",)}
+                         "LIVED_AFFECT":("form_ref",),"AFFECTIVE_MOTIF":("motif_ref",),
+                         "MATERIAL_INVESTMENT":("investment_ref","material_object_ref"),"OPERATIVE_SELF":("self_ref",)}
 
 def private_comparison_selector_check(s):
     require(exact_keys(s,("object_kind",),("memory_ref","memory_event_ref","object_match"))
@@ -276,7 +344,116 @@ ATTENTION_MEMORY_CONSTRUCTS = {
 # sign during actual exercise. This is a narrow semantic carrier for
 # ordinary material/cultural exercise, not a new source or form owner.
 MATERIAL_EXERCISE_OPERATIONS = frozenset(("INSPECT","TURN_OBJECT","MARK_OBJECT"))
-RECEIPT_CONSTRUCTS = (*ATTENTION_MEMORY_CONSTRUCTS,"MATERIAL_EXERCISE_FORM","PRIVATE_PRODUCT_MEMORY")
+RECEIPT_CONSTRUCTS = (*ATTENTION_MEMORY_CONSTRUCTS,"MATERIAL_EXERCISE_FORM","PRIVATE_PRODUCT_MEMORY","CONTEXTUAL_MEANING_FORM")
+
+# These fields are the existing world-backed issuers, in runtime order.
+# Do not create a parallel contextual formation owner.
+CONTEXTUAL_MEANING_OFFER_FIELDS={
+    "HOUSEHOLD_PURCHASE_REORGANIZATION":"historically_possible_household_purchase_reorganizations",
+    "PROCUREMENT_FORMED_INQUIRY":"historically_possible_procurement_formed_inquiries",
+    "PUBLIC_DESTINATION_ARRIVAL":"historically_possible_public_destination_arrivals",
+    "STOCK_INPUT_CHANGE":"historically_possible_stock_input_changes",
+    "STOCK_CIRCULATION_RESULT":"historically_possible_stock_circulation_results",
+}
+
+def contextual_meaning_operations():
+    from um_sorok_organism import historical_formation as owner
+    operations=getattr(owner,"CONTEXTUAL_MEANING_OPERATIONS",{})
+    if not callable(getattr(owner,"issued_contextual_meaning",None)):return {}
+    return {k:operations[k] for k in CONTEXTUAL_MEANING_OFFER_FIELDS if k in operations}
+
+def contextual_meaning_check(v,m):
+    require(exact_keys(m,("source_family",),("location","prior_episode_ref","source_form_ref","prior_episode_count"))
+            and m["source_family"] in CONTEXTUAL_MEANING_OFFER_FIELDS
+            and all(text(m[k],512) for k in ("location","prior_episode_ref","source_form_ref") if k in m)
+            and ("prior_episode_count" not in m or type(m["prior_episode_count"]) is int and 1<=m["prior_episode_count"]<=16)
+            and exact_keys(v,("form",),("locations",)),"GEN_CONTEXTUAL_MEANING_MATCH")
+    if "locations" in v:
+        sites=v["locations"]
+        require(type(sites) is list and 1<=len(sites)<=16 and all(text(x,512) for x in sites)
+                and len(set(sites))==len(sites),"GEN_CONTEXTUAL_MEANING_LOCATIONS")
+    f=v["form"]
+    require(exact_keys(f,("id","content","cues","access"),("strength",))
+            and text(f["id"],120) and text(f["content"],1024)
+            and type(f["cues"]) is list and 1<=len(f["cues"])<=16
+            and all(text(t,120) for t in f["cues"]) and len(set(f["cues"]))==len(f["cues"])
+            and f["access"] in ("tacit","articulated","controlled")
+            and ("strength" not in f or type(f["strength"]) in (int,float)
+                 and isfinite(f["strength"]) and 0<=f["strength"]<=1),"GEN_CONTEXTUAL_MEANING_FORM")
+
+def contextual_meaning_candidate(packet,v,m):
+    """Exact source offer -> optional local no-means form, not admission.
+
+    The existing owner qualifies its current and prior world-backed sources.
+    Retain the entire issued basis and delegate its grammar check to that
+    owner. No meaning, prior witness, permission, or practical effect is
+    generated by the compiler.
+    """
+    from um_sorok_organism import historical_formation as owner
+    operations=contextual_meaning_operations()
+    family=m["source_family"];e=packet.get("experience",{});a=packet.get("actor",{})
+    path=packet.get("evidence_path",{});site=e.get("location")
+    if (family not in operations or operations[family]!=e.get("own_action")
+            or a.get("id")!=e.get("actor") or not text(site,512)
+            or ("location" in m and m["location"]!=site)
+            or path.get("experience_ref")!=e.get("ref") or not text(path.get("event"),512)):
+        return None
+    issuer=getattr(owner,"contextual_meaning_issuers",None)
+    if callable(issuer):
+        try:issued=issuer(packet)
+        except ValueError:return None
+    else:
+        # Older exact owner cuts retain the original three-family issuer ABI.
+        issued=[]
+        for name,field in CONTEXTUAL_MEANING_OFFER_FIELDS.items():
+            rows=packet.get(field,[])
+            if type(rows) is not list:return None
+            for row in rows:
+                if type(row) is not dict or type(row.get("formation_basis")) is not dict:return None
+                issued.append({"source_family":name,"formation_basis":row["formation_basis"]})
+    matches=[]
+    for row in issued:
+        if row["source_family"]!=family:continue
+        b=row["formation_basis"]
+        if any(type(b.get(k)) is not list or not all(text(x,512) for x in b[k])
+               or len(set(b[k]))!=len(b[k]) for k in ("cue_refs","prior_episode_refs","source_form_refs")):
+            continue
+        if ("prior_episode_ref" in m and m["prior_episode_ref"] not in b["prior_episode_refs"]
+                or "source_form_ref" in m and m["source_form_ref"] not in b["source_form_refs"]
+                or "prior_episode_count" in m and m["prior_episode_count"]!=len(b["prior_episode_refs"])):
+            continue
+        matches.append(b)
+    if len(matches)!=1:return None
+    b=matches[0]
+    received=path.get("received_cue_refs",[])
+    cues=[q.get("id") for q in e.get("perceived_cues",[]) if type(q) is dict]
+    if (type(received) is not list or any(cues.count(x)!=1 or x not in received for x in b["cue_refs"])):
+        return None
+    scope=detached(v.get("locations",[site]))
+    # Explicit cross-setting meaning must preserve the selected native historical
+    # basis. No expansion from standing form inventory or unrelated episodes.
+    if site not in scope:return None
+    qualified_sites={site}
+    rows=packet.get(CONTEXTUAL_MEANING_OFFER_FIELDS[family],[])
+    chosen=[q for q in rows if q.get("formation_basis")==b]
+    if len(chosen)!=1:return None
+    selected=chosen[0]
+    for key in ("prior_lived_site","prior_own_procurement_site"):
+        if text(selected.get(key),512):qualified_sites.add(selected[key])
+    from um_sorok_organism.types import stable_id
+    for ep in packet.get("recent_personally_lived_genesis_witnesses_analyst_only",[]):
+        if (type(ep) is dict and ep.get("actor")==a.get("id") and ep.get("id") in b["prior_episode_refs"]
+                and text(ep.get("event_ref"),512) and text(ep.get("experience_ref"),512)
+                and ep["id"]==stable_id("personally_lived_genesis_episode",{"actor":a["id"],
+                      "event":ep["event_ref"],"experience":ep["experience_ref"]})
+                and text(ep.get("location"),512)):
+            qualified_sites.add(ep["location"])
+    if not set(scope)<=qualified_sites:return None
+    form={**detached(v["form"]),"kind":"MEDIATOR","enables":[],"scope":{"locations":scope}}
+    candidate={"kind":"ADD_FORM","form":form,"formation_basis":detached(b)}
+    checked=owner.issued_contextual_meaning(a,e,path["event"],candidate,form,issued)
+    if not checked or checked.get("source_family")!=family:return None
+    return candidate
 
 def private_product_memory_candidate(packet,v,m):
     e=packet.get("experience",{});a=packet.get("actor",{}).get("id")
@@ -371,6 +548,8 @@ def receipt_construct_check(rule):
             "GEN_RECEIPT_RULE_SHAPE")
     kind=rule["receipt_construct"];v=rule["augment"];m=rule.get("match",{})
     require(kind in RECEIPT_CONSTRUCTS and type(m) is dict,"GEN_RECEIPT_RULE_KIND")
+    if kind=="CONTEXTUAL_MEANING_FORM":
+        contextual_meaning_check(v,m);return
     if kind=="MATERIAL_EXERCISE_FORM":
         material_exercise_meaning_check(v,m);return
     if kind=="PRIVATE_PRODUCT_MEMORY":
@@ -389,6 +568,7 @@ def receipt_construct_candidate(rule,packet):
     actor=packet.get("actor",{}).get("id");e=packet.get("experience",{})
     if not text(actor) or e.get("actor")!=actor or not text(e.get("ref"),512):return None
     if e.get("status")!="PERFORMED" or e.get("participated") is not True:return None
+    if kind=="CONTEXTUAL_MEANING_FORM":return contextual_meaning_candidate(packet,v,m)
     if kind=="MATERIAL_EXERCISE_FORM":return material_exercise_candidate(packet,v,m)
     if kind=="PRIVATE_PRODUCT_MEMORY":return private_product_memory_candidate(packet,v,m)
     if kind in ATTENTION_MEMORY_CONSTRUCTS:
@@ -420,7 +600,8 @@ NONDECLARATIVE_SOURCE_FIELDS=frozenset(("trace_ref","form_ref","event_ref","sour
 MATURE_COMPANION_FIELDS=frozenset(("form_ref","memory_ref","memory_event_ref"))
 
 def nondeclarative_policy_check(rule):
-    require(exact_keys(rule,("primary",),("companion","mature_companion"))
+    require(exact_keys(rule,("primary",),("companion","mature_companion","carrier_operation"))
+            and ("carrier_operation" not in rule or rule["carrier_operation"]=="REST" and not ({"companion","mature_companion"}&set(rule)))
             and not ("companion" in rule and "mature_companion" in rule),
             "GEN_NONDECLARATIVE_POLICY")
     for key in ("primary","companion"):
@@ -437,6 +618,9 @@ def nondeclarative_policy_check(rule):
                 and all(text(v,512) for v in m.values()),"GEN_MATURE_COMPANION_SOURCE")
 
 def select_nondeclarative_representation(rule,packet):
+    if rule.get("carrier_operation")=="REST":
+        from um_sorok_organism.private_activity_carrier import conditional_rest_choice
+        return conditional_rest_choice(rule,packet)
     a=packet.get("actor",{}).get("id")
     if not text(a) or packet.get("requesting_actor") is not None or not any(
             q.get("action")=="WAIT" for q in packet.get("options",[]) if type(q) is dict):return None
@@ -486,6 +670,57 @@ RECOVERY_OPERATION="RECYCLE_OBJECT"
 
 def title_price(v):
     return type(v) in (int,float) and isfinite(v) and v>=0
+
+def current_course_affects(packet,actor,rows,matches):
+    """Match actual co-recruited affective organizations on ONE own course.
+
+    This is conditional nomination, not a law of affective determination.
+    Neither inventory membership nor a current on another option suffices.
+    Require the owner's fresh flat, nested and situated projections to agree.
+    """
+    if packet.get("requesting_actor") is not None or packet.get("actor",{}).get("id")!=actor:return []
+    access=packet.get("accessible",{});situated=packet.get("situated",{})
+    clock=access.get("world_clock");location=access.get("location")
+    if (type(clock) is not int or access.get("actor")!=actor or situated.get("actor")!=actor
+            or situated.get("clock")!=clock or not text(location,512)):return []
+    flat=packet.get("practical_options",[]);currents=situated.get("currents",[])
+    if not isinstance(flat,list) or not isinstance(currents,list):return []
+    def exact_row(roster,q):
+        found=[a for o in roster if isinstance(o,dict) for a in o.get("practical_alternatives",[])
+               if isinstance(a,dict) and a.get("option_id")==q["option_id"]]
+        return len(found)==1 and found[0]==q
+    out=[]
+    for q in rows:
+        if (q.get("actor")!=actor or q.get("as_of_clock")!=clock or not text(q.get("project_id"),512)
+                or not text(q.get("option_id"),512) or not text(q.get("operation"),80)):continue
+        same=[a for a in flat if isinstance(a,dict) and a.get("option_id")==q["option_id"]]
+        if (len(same)!=1 or same[0]!=q or not exact_row(packet.get("options",[]),q)
+                or not exact_row(situated.get("candidate_actions",[]),q)):continue
+        affects=q.get("course_affective_organizations",[])
+        if not isinstance(affects,list):continue
+        used=set()
+        for m in matches:
+            owned=[a for a in affects if isinstance(a,dict) and
+                   (a.get("id")==m["ref"] if "ref" in m else
+                    a.get("expectation_ref")==m["expectation_ref"] and
+                    a.get("course_orientation")==m["orientation"])]
+            if len(owned)!=1:break
+            a=owned[0];b=a.get("basis",{});ref=a.get("id")
+            if not text(ref,512) or ref in used or sum(isinstance(v,dict) and v.get("id")==ref for v in affects)!=1:break
+            used.add(ref)
+            if (a.get("actor")!=actor or a.get("project_ref")!=q["project_id"]
+                    or a.get("course_orientation")!=m["orientation"] or not isinstance(b,dict)
+                    or b.get("project_ref")!=q["project_id"] or b.get("location")!=location
+                    or b.get("expectation_ref")!=a.get("expectation_ref")
+                    or not text(a.get("expectation_ref"),512)):break
+            source=[c for c in currents if isinstance(c,dict) and c.get("kind")=="ACTIVITY_AFFECT_CURRENT"
+                    and c.get("ref")==ref and c.get("option_ref")==q["option_id"]]
+            if len(source)!=1 or not subset(source[0],{"project_ref":q["project_id"],
+                    "operation":q["operation"],"orientation":m["orientation"],
+                    "object_affect_ref":b.get("object_affect_ref"),"not_public_self_knowledge":True}):break
+        else:out.append(q)
+    return out
+
 
 def current_title_options(packet,rule,actor,rows):
     """Consume the existing H49 owner-issued alternative, not title history.
@@ -568,10 +803,465 @@ def current_received_care_offer(packet,rule,actor,rows):
     # duplicate/competing personally received offers unresolved.
     if len(received)!=1:return []
     cue=received[0]
-    return [o for o in rows if o.get("grounds_status")=="ACTOR_LOCAL_DEPENDENT_CARE_COURSE"
-            and o.get("binding_status")=="OWN_CARE_COURSE_NOT_ASSENT_OR_SUCCESS"
-            and o.get("world_request",{}).get("material_object_ref")==cue["dependent_care_offer_ref"]
-            and o.get("world_request",{}).get("addressed_party_ref")==cue["source_actor"]]
+    # H66 project-free terms and the inherited named course are distinct
+    # actual local alternatives; neither establishes payment or performance.
+    from um_sorok_organism.types import stable_id
+    out=[]
+    for o in rows:
+        if (o.get("grounds_status")!="ACTOR_LOCAL_DEPENDENT_CARE_COURSE"
+                or o.get("world_request",{}).get("material_object_ref")!=cue["dependent_care_offer_ref"]
+                or o.get("world_request",{}).get("addressed_party_ref")!=cue["source_actor"]):
+            continue
+        if o.get("binding_status")=="OWN_CARE_COURSE_NOT_ASSENT_OR_SUCCESS":
+            out.append(o)
+            continue
+        if o.get("binding_status")!="RECEIVED_CARE_TERMS_NOT_ASSENT_OR_FUNDING":continue
+        access=packet.get("accessible",{});clock=access.get("world_clock");op=rule["action"]
+        terms=cue.get("care_offer_terms");issued=packet.get("practical_options",[])
+        if (packet.get("actor",{}).get("id")!=actor or access.get("actor")!=actor
+                or type(clock) is not int or o.get("actor")!=actor or o.get("as_of_clock")!=clock
+                or type(cue.get("clock")) is not int or cue["clock"]>clock
+                or cue.get("location")!=access.get("location") or type(terms) is not dict
+                or type(terms.get("offer_until")) is not int or clock>=terms["offer_until"]
+                or terms.get("funding_or_future_care_not_guaranteed") is not True
+                or o.get("operation")!=op or o.get("project_id") is not None
+                or o.get("not_actor_self_account") is not True or o.get("not_world_outcome") is not True
+                or o.get("care_offer_terms")!=terms or o.get("care_offer_cue_ref")!=cue.get("id")
+                or o.get("care_child_ref")!=cue.get("care_child_ref") or not text(cue.get("id"),512)
+                or o.get("world_request")!={"operation":op,"addressed_party_ref":cue["source_actor"],
+                                          "material_object_ref":cue["dependent_care_offer_ref"]}
+                or o.get("option_id")!=stable_id("received_care_option",{"actor":actor,"clock":clock,
+                                             "operation":op,"cue":cue["id"]})
+                or type(issued) is not list
+                or sum(type(q) is dict and q.get("option_id")==o.get("option_id") for q in issued)!=1):
+            continue
+        out.append(o)
+    return out
+
+def current_bodily_support_options(packet,actor,rows):
+    """Bind the actual local material alternative, not a predicted bodily effect."""
+    from um_sorok_organism.types import stable_id
+    if packet.get('requesting_actor') is not None or packet.get('actor',{}).get('id')!=actor:return []
+    access=packet.get('accessible',{});clock=access.get('world_clock');location=access.get('location');cues=access.get('cues')
+    if type(clock) is not int or access.get('actor')!=actor or not isinstance(location,str) or not isinstance(cues,list):return []
+    out=[]
+    for q in rows:
+        if type(q) is not dict:continue
+        w=q.get('world_request',{});ref=q.get('support_resource_ref');kinds=q.get('support_kinds')
+        if type(w) is not dict:continue
+        recipient=w.get('addressed_party_ref')
+        if (q.get('actor')!=actor or q.get('as_of_clock')!=clock or q.get('operation')!='USE_BODILY_SUPPORT'
+                or q.get('grounds_status')!='ACTOR_LOCAL_PRESENT_BODILY_SUPPORT' or q.get('binding_status')!='PRESENT_MEANS_NOT_PURCHASE_OR_EFFECT'
+                or q.get('project_id') is not None or q.get('not_world_outcome') is not True or q.get('not_actor_self_account') is not True
+                or not isinstance(ref,str) or not ref or not isinstance(kinds,list) or not kinds
+                or any(k not in ('rest','comfort','illness') for k in kinds) or len(kinds)!=len(set(kinds))
+                or w!={'operation':'USE_BODILY_SUPPORT','addressed_party_ref':recipient,'material_object_ref':ref}):continue
+        def matches(c):
+            if (type(c) is not dict or c.get('clock')!=clock or c.get('location')!=location or c.get('support_resource_ref')!=ref
+                    or c.get('support_kinds')!=kinds or not isinstance(c.get('id'),str)):return False
+            if stable_id('situated_bodily_support',{'actor':actor,'clock':clock,'cue':c['id']})!=q.get('option_id'):return False
+            if recipient is None:return (c.get('kind')=='bodily_support_present' and c.get('source_actor') is None
+                     and c.get('not_body_effect_or_future_availability') is True and 'own_care_source_ref' not in q)
+            return (isinstance(recipient,str) and recipient and recipient!=actor and c.get('kind')=='bodily_dependent_support_present'
+                    and c.get('source_actor')==recipient and c.get('support_recipient_ref')==recipient
+                    and isinstance(q.get('own_care_source_ref'),str) and bool(q['own_care_source_ref'])
+                    and c.get('own_care_source_ref')==q['own_care_source_ref'] and c.get('not_recipient_need_or_assent_or_future_success') is True
+                    and q.get('not_recipient_need_or_assent_inferred') is True)
+        if sum(matches(c) for c in cues)==1 and sum(type(x) is dict and x.get('option_id')==q.get('option_id') for x in packet.get('practical_options',[]))==1:out.append(q)
+    return out
+
+
+FOOD_SOURCE_ALTERNATIVES={
+    "EAT":("selected_self_meal_source","PRESENT_SELF_MEAL_SOURCE_ALTERNATIVE","self_meal_source"),
+    "FEED":("selected_feeding_source","PRESENT_FEEDING_SOURCE_ALTERNATIVE","feeding_source_option"),
+}
+FOOD_SOURCE_VALUES={"GIVER_HELD_FOOD","MUTUAL_AID_FOOD","SHARED_SITE_FOOD"}
+
+def current_food_source_options(packet,actor,rows):
+    """Match a native material refinement, not a new appetitive or stock model.
+    Refined rows are in the actual planning roster, whereas situated
+    candidate_actions retains the underlying project course.
+    """
+    from um_sorok_organism.types import stable_id
+    a=packet.get("accessible",{});s=packet.get("situated",{})
+    clock=a.get("world_clock")
+    if (packet.get("actor",{}).get("id")!=actor or a.get("actor")!=actor
+            or s.get("actor")!=actor or type(clock) is not int or s.get("clock")!=clock):return []
+    def alternatives(options):
+        return [q for o in options if type(o) is dict for q in o.get("practical_alternatives",[]) if type(q) is dict]
+    flat=packet.get("practical_options",[])
+    nested=alternatives(packet.get("options",[]));base=alternatives(s.get("candidate_actions",[]))
+    out=[]
+    for q in rows:
+        spec=FOOD_SOURCE_ALTERNATIVES.get(q.get("operation"))
+        if spec is None:continue
+        field,grounds,prefix=spec;source=q.get(field);ref=q.get("source_base_option_ref")
+        if (source not in FOOD_SOURCE_VALUES or q.get("grounds_status")!=grounds
+                or q.get("actor")!=actor or q.get("as_of_clock")!=clock or not text(ref,512)):continue
+        originals=[x for x in base if x.get("option_id")==ref]
+        if len(originals)!=1:continue
+        original=originals[0]
+        if (original.get("actor")!=actor or original.get("as_of_clock")!=clock
+                or original.get("operation")!=q["operation"]
+                or original.get("project_id")!=q.get("project_id")
+                or original.get("world_request")!=q.get("world_request")
+                or original.get("grounds_status")!=q.get("source_base_grounds_status")):continue
+        request=q.get("world_request",{});target=request.get("addressed_party_ref")
+        basis={"base":ref,"actor":actor,"clock":clock,"source":source}
+        if q["operation"]=="EAT":
+            if packet.get("requesting_actor") is not None or target is not None or request.get("material_object_ref") is not None:continue
+        else:
+            if not text(target,512) or target==actor or (packet.get("requesting_actor") not in (None,target)):continue
+            if not any(c.get("kind")=="coactor_present" and c.get("source_actor")==target for c in a.get("cues",[]) if type(c) is dict):continue
+            basis["recipient"]=target
+        ident=q.get("option_id")
+        if ident!=stable_id(prefix,basis):continue
+        if all([x for x in roster if type(x) is dict and x.get("option_id")==ident]==[q] for roster in (flat,nested)):out.append(q)
+    return out
+
+
+def current_ordinary_course_trials(packet,actor,rows):
+    """Qualify one currently issued unaddressed ordinary-course trial.
+
+    A future policy can name its hypothesized difference, not invent the end
+    or trial identity. Native world-backed standing and the actual trial
+    admission remain the owner of those identities and their effects.
+    """
+    from um_sorok_organism.types import stable_id
+    a=packet.get("accessible",{});s=packet.get("situated",{});clock=a.get("world_clock")
+    if (packet.get("actor",{}).get("id")!=actor or a.get("actor")!=actor or s.get("actor")!=actor
+            or type(clock) is not int or s.get("clock")!=clock or packet.get("requesting_actor") is not None):return []
+    flat=packet.get("possible_end_trials",[])
+    nested=[t for o in packet.get("options",[]) if type(o) is dict for t in o.get("possible_end_trials",[]) if type(t) is dict]
+    out=[]
+    for q in rows:
+        if (type(q) is not dict or q.get("actor")!=actor or q.get("as_of_clock")!=clock
+                or q.get("operation") not in ("PRACTICE","SING") or not text(q.get("ordinary_course_basis_ref"),512)
+                or not text(q.get("possible_end_ref"),512) or not text(q.get("origin_event"),512)
+                or not text(q.get("origin_experience_ref"),512) or q.get("functional_bridge_ref") is not None
+                or q.get("actor_project_ref") is not None or q.get("source_qualified_addressee_ref") is not None
+                or q.get("source_material_object_ref") is not None or q.get("not_acquired_durable_motive") is not True):continue
+        ident=stable_id("end_trial",{"actor":actor,"clock":clock,"possible_end":q["possible_end_ref"],
+                                   "operation":q["operation"],"functional_bridge":None})
+        if q.get("trial_id")!=ident:continue
+        if all([x for x in roster if type(x) is dict and x.get("trial_id")==ident]==[q] for roster in (flat,nested)):out.append(q)
+    return out
+
+
+def fresh_own_courses(packet,actor,rows,*,project_required=False):
+    """Same exact current roster agreement; local linear read for many rows.
+
+    A duplicate in ANY owner roster remains disqualifying. No retained
+    index, actor state, previous-call reuse or new practical alternative.
+    """
+    if packet.get("requesting_actor") is not None or packet.get("actor",{}).get("id")!=actor:return []
+    access=packet.get("accessible",{});situated=packet.get("situated",{})
+    clock=access.get("world_clock");location=access.get("location")
+    if (type(clock) is not int or access.get("actor")!=actor or situated.get("actor")!=actor
+            or situated.get("clock")!=clock or not text(location,512)):return []
+    flat=packet.get("practical_options",[]);currents=situated.get("currents",[])
+    if not isinstance(flat,list) or not isinstance(currents,list):return []
+    candidates=[q for q in rows if q.get("actor")==actor and q.get("as_of_clock")==clock
+                and (not project_required or text(q.get("project_id"),512))
+                and text(q.get("option_id"),512) and text(q.get("operation"),80)]
+    if not candidates:return []
+    issued=packet.get("options",[]);wider=situated.get("candidate_actions",[])
+    def nested_rows(roster):
+        return (a for o in roster if isinstance(o,dict) for a in o.get("practical_alternatives",[])
+                if isinstance(a,dict))
+    needed={q["option_id"] for q in candidates}
+    if len(needed)==1:
+        # Single candidate: preserve the inexpensive direct equality path.
+        ident=candidates[0]["option_id"]
+        matches=[[a for a in roster if isinstance(a,dict) and a.get("option_id")==ident]
+                 for roster in (flat,nested_rows(issued),nested_rows(wider))]
+        if any(len(m)!=1 for m in matches):return []
+        return [q for q in candidates if all(m[0]==q for m in matches)]
+    def index(roster):
+        hits={}
+        for row in roster:
+            if not isinstance(row,dict):continue
+            ident=row.get("option_id")
+            if not isinstance(ident,str) or ident not in needed:continue
+            hits[ident]=None if ident in hits else row
+        return hits
+    indexes=[index(flat),index(nested_rows(issued)),index(nested_rows(wider))]
+    return [q for q in candidates if all(m.get(q["option_id"])==q for m in indexes)]
+
+
+
+def received_course_selector(row):
+    """Lower an actual native course alternative, not its entire past."""
+    b=row.get("received_course_continuation")
+    if type(b) is not dict:return None
+    kinds=[kind for field,kind in (("received_course","ORDINARY"),("interrupted_response_basis","INTERRUPTION"),
+                                   ("reentry_basis","REENTRY")) if type(b.get(field)) is dict and b[field]]
+    if len(kinds)!=1 or not text(b.get("expectation_ref"),512):return None
+    return {"course_kind":kinds[0],"expectation_ref":b["expectation_ref"],"object_ref":b.get("object_ref")}
+
+
+def current_received_course_options(packet,aid,op,match):
+    """Exact current native alternative and its actual historical recruitment.
+    Neither standing alone nor a restored material object proves availability.
+    """
+    from um_sorok_organism.types import stable_id
+    a=packet.get("accessible",{});rows=packet.get("practical_options",[])
+    if type(rows) is not list or op not in ("WAIT","TURN_OBJECT"):return []
+    obj=match["object_ref"]
+    choices=[q for q in rows if type(q) is dict and q.get("operation")==op
+             and q.get("project_id") is None and q.get("grounds_status")=="ACQUIRED_RECEIVED_COURSE_CONTINUATION"
+             and q.get("world_request")=={"operation":op,"addressed_party_ref":None,"material_object_ref":obj}
+             and received_course_selector(q)==match]
+    result=[]
+    for q in fresh_own_courses(packet,aid,choices):
+        b=q["received_course_continuation"]
+        if (b.get("actor")!=aid or b.get("location")!=a.get("location")
+                or b.get("as_of_clock")!=a.get("world_clock") or b.get("operation")!=op
+                or b.get("object_ref")!=obj or b.get("not_a_conscious_reason_or_current_permission") is not True
+                or q["option_id"]!=stable_id("received_course_practical_option",b)):continue
+        kind=("HISTORICALLY_ACQUIRED_INTERRUPTED_COURSE_CURRENT" if match["course_kind"]=="INTERRUPTION"
+              else "HISTORICALLY_ACQUIRED_RECEIVED_COURSE_CURRENT")
+        currents=[c for c in packet["situated"]["currents"] if type(c) is dict
+                  and c.get("kind") in ("HISTORICALLY_ACQUIRED_INTERRUPTED_COURSE_CURRENT",
+                                       "HISTORICALLY_ACQUIRED_RECEIVED_COURSE_CURRENT")
+                  and c.get("option_ref")==q["option_id"]]
+        if len(currents)!=1 or not subset(currents[0],{"kind":kind,"expectation_ref":b["expectation_ref"],
+               "operation":op,"possible_not_necessary_action":True}):continue
+        result.append(q)
+    return result
+
+
+
+HISTORICAL_DESTINATION_GROUNDS={
+    "HISTORICALLY_FAMILIAR_DESTINATION":("familiar_destination","familiar_destination_basis",
+        "PAST_SITE_EXPERIENCED_CURRENT_ACCESS_NOT_ESTABLISHED"),
+    "FICTIONAL_AGGREGATE_HISTORICAL_DESTINATION":("fictional_adult_destination","fictional_adult_destination_basis",
+        "CONSTRUCTED_PLACE_HISTORY_NOT_CURRENT_ACCESS"),
+    "PERSONALLY_INSPECTED_PUBLIC_DESTINATION":("public_destination_attempt","received_destination_source",
+        "PUBLICLY_NAMED_DESTINATION_NOT_ROUTE_OR_PERMISSION"),
+}
+
+
+PROCUREMENT_INQUIRY_GROUND="RECRUITED_PROCUREMENT_FORM_AND_PRESENT_PUBLIC_NOTICE"
+
+def current_postcomposed_course(packet,actor,row):
+    """Runtime adds these alternatives after compose, not in its earlier roster.
+
+    Require exact issued flat/nested identity and the original composed action.
+    A contradictory precomposition copy is not silently accepted.
+    """
+    access=packet.get("accessible",{});situated=packet.get("situated",{})
+    clock=access.get("world_clock");here=access.get("location");op=row.get("operation");ident=row.get("option_id")
+    if (packet.get("requesting_actor") is not None or packet.get("actor",{}).get("id")!=actor
+            or access.get("actor")!=actor or situated.get("actor")!=actor
+            or type(clock) is not int or situated.get("clock")!=clock or not text(here,512)
+            or row.get("actor")!=actor or row.get("as_of_clock")!=clock
+            or not text(ident,512) or row.get("project_id") is not None):
+        return False
+    def nested(roster):
+        return [(o.get("action"),q) for o in roster if type(o) is dict
+                for q in o.get("practical_alternatives",[]) if type(q) is dict and q.get("option_id")==ident]
+    flat=[q for q in packet.get("practical_options",[]) if type(q) is dict and q.get("option_id")==ident]
+    issued=nested(packet.get("options",[]));wider=situated.get("candidate_actions",[])
+    pre=nested(wider)
+    return (flat==[row] and issued==[(op,row)] and (not pre or pre==[(op,row)])
+            and sum(type(o) is dict and o.get("action")==op for o in wider)==1)
+
+def current_procurement_inquiry_options(packet,actor,rows):
+    """Exact native post-composed option, actually recruited source and present notice."""
+    from um_sorok_organism import household_reproduction as owner
+    constructor=getattr(owner,"_procurement_inquiry_option",None)
+    if not callable(constructor):return []
+    access=packet.get("accessible",{});situated=packet.get("situated",{})
+    clock=access.get("world_clock");here=access.get("location")
+    from um_sorok_organism.types import stable_id
+    out=[]
+    for row in rows:
+        if row.get("grounds_status")!=PROCUREMENT_INQUIRY_GROUND or not current_postcomposed_course(packet,actor,row):continue
+        src=row.get("procurement_form_source");w=row.get("world_request",{});ref=w.get("material_object_ref")
+        if (type(src) is not dict or set(src)!={"form_ref","formation_digest","course_ref","origin_episode_ref",
+                     "earlier_notice_ref","origin_clock","origin_site"}
+                or not all(text(src[k],512) for k in ("form_ref","course_ref","origin_episode_ref","earlier_notice_ref","origin_site"))
+                or type(src["formation_digest"]) is not str or len(src["formation_digest"])!=64
+                or any(c not in "0123456789abcdef" for c in src["formation_digest"])
+                or type(src["origin_clock"]) is not int or not 0<=src["origin_clock"]<clock
+                or not text(ref,512) or row.get("inquiry_site")!=here):continue
+        recruited=[f for f in situated.get("recruited",[]) if type(f) is dict and f.get("id")==src["form_ref"]]
+        if len(recruited)!=1:continue
+        presence="public_notice_visible:"+ref+":"+str(clock)
+        visible=[c for c in access.get("cues",[]) if type(c) is dict and c.get("id")==presence
+                 and c.get("kind")=="public_notice_visible" and c.get("public_notice_ref")==ref
+                 and c.get("clock")==clock and c.get("location")==here
+                 and c.get("public_content_not_yet_experienced") is True]
+        if len(visible)!=1:continue
+        bases=[q for q in packet.get("practical_options",[]) if type(q) is dict
+               and q.get("grounds_status")=="ACTOR_ACCESSIBLE_UNREAD_PUBLIC_NOTICE"
+               and q.get("notice_presence_ref")==presence]
+        if len(bases)!=1 or not current_postcomposed_course(packet,actor,bases[0]):continue
+        if (bases[0].get("option_id")!=stable_id("visible_notice_inspection",
+                {"actor":actor,"clock":clock,"cue":presence}) or constructor(actor,clock,here,src,bases[0])!=row):
+            continue
+        out.append(row)
+    return out
+
+
+def current_public_destination_option(actor,clock,here,row):
+    """Use the native pure constructor; its world-backed issuer remains owner."""
+    from um_sorok_organism import practical_inquiry as owner
+    from um_sorok_organism.types import stable_id
+    constructor=getattr(owner,"public_destination_option",None)
+    if not callable(constructor):return False
+    src=row.get("received_destination_source")
+    if type(src) is not dict:return False
+    refs=("notice_ref","exposure_ref","received_at_site","destination_ref","event_ref","experience_ref",
+          "perceived_cue_ref","participation_ref","episode_ref")
+    hashes=("exposure_digest","participation_digest","episode_digest")
+    if (set(src)!=set(refs)|set(hashes)|{"clock"} or not all(text(src[k],512) for k in refs)
+            or type(src["clock"]) is not int or not 0<src["clock"]<=clock
+            or any(type(src[k]) is not str or len(src[k])!=64 or
+                   any(c not in "0123456789abcdef" for c in src[k]) for k in hashes)):
+        return False
+    event=src["event_ref"];experience=src["experience_ref"]
+    if (src["exposure_ref"]!=stable_id("encountered_public_notice",{"actor":actor,"event":event,
+                "notice":src["notice_ref"],"received_cue":src["perceived_cue_ref"]})
+            or src["participation_ref"]!=stable_id("participation",{"actor":actor,"event":event,
+                "experience":experience,"operation":"INSPECT"})
+            or src["episode_ref"]!=stable_id("personally_lived_genesis_episode",{"actor":actor,
+                "event":event,"experience":experience})):
+        return False
+    return constructor(actor,clock,here,src)==row
+
+
+def current_historical_destination_options(packet,actor,rows):
+    """Bind the native own candidate; never infer a route, episode or access."""
+    from math import isfinite
+    from um_sorok_organism.types import stable_id
+    access=packet.get("accessible",{});clock=access.get("world_clock");here=access.get("location")
+    out=[]
+    public=[q for q in rows if q.get("grounds_status")=="PERSONALLY_INSPECTED_PUBLIC_DESTINATION"]
+    earlier=[q for q in rows if q.get("grounds_status")!="PERSONALLY_INSPECTED_PUBLIC_DESTINATION"]
+    qualified=fresh_own_courses(packet,actor,earlier)
+    qualified+= [q for q in public if current_postcomposed_course(packet,actor,q)]
+    for q in qualified:
+        spec=HISTORICAL_DESTINATION_GROUNDS.get(q.get("grounds_status"))
+        if spec is None:continue
+        namespace,field,binding=spec
+        if namespace=="public_destination_attempt":
+            if current_public_destination_option(actor,clock,here,q):out.append(q)
+            continue
+        b=q.get(field);w=q.get("world_request")
+        if type(b) is not dict or type(w) is not dict:continue
+        site=b.get("site")
+        if (q.get("operation")!="MOVE" or q.get("project_id") is not None
+                or q.get("binding_status")!=binding or q.get("not_actor_self_account") is not True
+                or q.get("not_world_outcome") is not True or not text(site,512) or site==here
+                or w!={"operation":"MOVE","addressed_party_ref":None,"material_object_ref":site}
+                or q.get("option_id")!=stable_id(namespace,{"actor":actor,"clock":clock,"source":b,"from":here})):
+            continue
+        if namespace=="familiar_destination":
+            if ("fictional_adult_destination_basis" in q or
+                    set(b)!={"site","episode_ref","event_ref","experience_ref","experienced_clock"}
+                    or not all(text(b.get(k),512) for k in ("episode_ref","event_ref","experience_ref"))
+                    or type(b["experienced_clock"]) is not int or not 0<=b["experienced_clock"]<clock
+                    or b["episode_ref"]!=stable_id("personally_lived_genesis_episode",
+                        {"actor":actor,"event":b["event_ref"],"experience":b["experience_ref"]})):continue
+        else:
+            sources=b.get("practice_sources")
+            if ("familiar_destination_basis" in q or
+                    set(b)!={"site","actor","practice_sources","basis_grade","not_observed_episode_or_conscious_recollection",
+                            "not_current_route_or_entry_permission"}
+                    or b.get("actor")!=actor or b.get("basis_grade")!="FICTIONAL_ABDUCTIVE_INITIALIZATION"
+                    or b.get("not_observed_episode_or_conscious_recollection") is not True
+                    or b.get("not_current_route_or_entry_permission") is not True
+                    or type(sources) is not list or not sources):continue
+            refs=[]
+            for row in sources:
+                if (type(row) is not dict or set(row)!={"practice_ref","practice_digest","operation","modeled_participation_days"}
+                        or not text(row.get("practice_ref"),512) or not row["practice_ref"].startswith("fictional_adult_practice_")
+                        or type(row.get("practice_digest")) is not str or len(row["practice_digest"])!=64
+                        or any(c not in "0123456789abcdef" for c in row["practice_digest"])
+                        or not text(row.get("operation"),80) or type(row.get("modeled_participation_days")) not in (int,float)
+                        or not isfinite(row["modeled_participation_days"]) or row["modeled_participation_days"]<=0):break
+                refs.append(row["practice_ref"])
+            if len(refs)!=len(sources) or refs!=sorted(set(refs)):continue
+        out.append(q)
+    return out
+
+
+def current_historical_form_exercises(packet,actor,rows,source_form_ref):
+    """Bind the exact fresh native choice, not an inferred receipt."""
+    from um_sorok_organism.types import stable_id, digest as native_digest
+    access=packet.get("accessible",{});situated=packet.get("situated",{});clock=access.get("world_clock")
+    location=access.get("location")
+    if (not text(actor,512) or not text(source_form_ref,512) or type(clock) is not int
+            or not text(location,512) or packet.get("requesting_actor") is not None
+            or packet.get("actor",{}).get("id")!=actor or access.get("actor")!=actor
+            or situated.get("actor")!=actor or situated.get("clock")!=clock):return []
+    forms=[f for f in situated.get("recruited",[]) if type(f) is dict and f.get("id")==source_form_ref]
+    if len(forms)!=1 or forms[0].get("actor",actor)!=actor:return []
+    form=forms[0];basis=form.get("historical_formation")
+    if not isinstance(basis,dict) or not basis:return []
+    flat=packet.get("practical_options",[]);options=packet.get("options",[])
+    if type(flat) is not list or type(options) is not list:return []
+    out=[]
+    for alt in rows:
+        if type(alt) is not dict:continue
+        op=alt.get("operation");ident=alt.get("option_id")
+        if (not text(op,80) or op=="WAIT" or not text(ident,512)
+                or op not in form.get("enables",[]) or op not in basis.get("qualified_operations",[])
+                or alt.get("actor")!=actor or alt.get("as_of_clock")!=clock
+                or alt.get("project_id") is not None or alt.get("binding_status")!="UNATTRIBUTED_OPERATION"
+                or alt.get("grounds_status")!="EXPLORATORY_OR_UNRESOLVED_PROJECT_END"
+                or alt.get("world_request")!={"operation":op,"addressed_party_ref":None,"material_object_ref":None}
+                or ident!=stable_id("practical_option",{"actor":actor,"clock":clock,"action":op,"project_ref":None})):continue
+        chosen=[o for o in options if type(o) is dict and o.get("action")==op]
+        if len(chosen)!=1 or source_form_ref not in chosen[0].get("basis",[]):continue
+        nested=[q for o in options if type(o) is dict for q in o.get("practical_alternatives",[]) if type(q) is dict]
+        if any([q for q in roster if type(q) is dict and q.get("option_id")==ident]!=[alt] for roster in (flat,nested)):continue
+        exercises=alt.get("historical_form_exercise_choices",[])
+        if type(exercises) is not list:continue
+        matches=[q for q in exercises if type(q) is dict and q.get("source_form_ref")==source_form_ref]
+        if len(matches)!=1:continue
+        expected={"actor":actor,"as_of_clock":clock,"location":location,"operation":op,
+                  "option_ref":ident,"source_form_ref":source_form_ref,
+                  "source_form_origin":form.get("origin",[]),"formation_digest":native_digest(basis),
+                  "not_a_causal_self_explanation":True}
+        expected={"id":stable_id("project_free_formation_exercise",expected),**expected}
+        if matches[0]!=expected or sum(type(q) is dict and q.get("id")==expected["id"] for q in exercises)!=1:continue
+        out.append((alt,matches[0]))
+    return out
+
+
+def historical_destination_fallback_view(packet,*,destinations=True,procurement=False):
+    """Exclude implicit historical MOVE substitution, not native possibilities.
+
+    The local actor heuristic reads the issued options. Scope the exclusion
+    by exact issued IDs as well as the typed basis on either issued roster;
+    no new WAIT, route, permission, or world effect is constructed.
+    """
+    issued=packet.get("options",[])
+    flat=packet.get("practical_options",[])
+    def historical(q):
+        return ((destinations and q.get("operation")=="MOVE" and q.get("grounds_status") in HISTORICAL_DESTINATION_GROUNDS)
+                or (procurement and q.get("operation")=="INSPECT" and q.get("grounds_status")==PROCUREMENT_INQUIRY_GROUND))
+    blocked={q.get("option_id") for q in flat if historical(q)}
+    blocked.update(q.get("option_id") for row in issued if row.get("action") in ("MOVE","INSPECT")
+                   for q in row.get("practical_alternatives",[]) if historical(q))
+    if not blocked:return packet
+    def eligible(q):
+        return not historical(q) and q.get("option_id") not in blocked
+    options=[]
+    for row in issued:
+        if row.get("action") not in ("MOVE","INSPECT") or not row.get("practical_alternatives"):
+            options.append(row);continue
+        alternatives=[q for q in row["practical_alternatives"] if eligible(q)]
+        if alternatives:options.append({**row,"practical_alternatives":alternatives})
+    result=detached(packet)
+    result["options"]=detached(options)
+    if "practical_options" in packet:
+        result["practical_options"]=detached([q for q in flat if eligible(q)])
+    return result
+
 
 def policy_check(policy):
     require(exact_keys(policy,(),("actions","formation","expression","private_rehearsal","private_comparison","nondeclarative_representation")),"GEN_POLICY_SHAPE")
@@ -592,14 +1282,38 @@ def policy_check(policy):
     actions=policy.get("actions",[])
     require(isinstance(actions,list) and len(actions)<=MAX_POLICY_ITEMS,"GEN_ACTION_POLICY_SIZE")
     for rule in actions:
-        require(exact_keys(rule,("action",),("option_match","project_id","speech_intent","rank_by","pool","project_course_actions","current_match","exclude_affect","recruited_form_ref","received_care_offer","title_price_ceiling")) and
+        require(exact_keys(rule,("action",),("option_match","project_id","speech_intent","rank_by","pool","project_course_actions","current_match","exclude_affect","course_affect_matches","recruited_form_ref","received_care_offer","title_price_ceiling","ordinary_course_trial","received_course_match","historical_form_exercise_source_ref")) and
                 text(rule["action"],80),"GEN_ACTION_RULE")
+        if "received_course_match" in rule:
+            m=rule["received_course_match"]
+            require(set(rule)=={"action","received_course_match"} and rule["action"] in ("WAIT","TURN_OBJECT")
+                    and exact_keys(m,("course_kind","expectation_ref","object_ref"))
+                    and m["course_kind"] in ("ORDINARY","INTERRUPTION","REENTRY")
+                    and text(m["expectation_ref"],512)
+                    and (m["object_ref"] is None if rule["action"]=="WAIT" else text(m["object_ref"],512))
+                    and (rule["action"]!="WAIT" or m["course_kind"]=="ORDINARY"),
+                    "GEN_RECEIVED_COURSE_SELECTOR")
+            continue
         if rule["action"] in TITLE_OPERATIONS:
             o=rule.get("option_match",{})
             require(rule.get("pool","practical_options")=="practical_options"
                     and type(o) is dict and o.get("grounds_status")=="ACTOR_ACCESSIBLE_OBJECT_TITLE_COURSE"
                     and "project_id" not in rule and "speech_intent" not in rule,
                     "GEN_TITLE_EXACT_OPTION_REQUIRED")
+        if rule["action"]=="USE_BODILY_SUPPORT":
+            o=rule.get("option_match",{});w=o.get("world_request",{}) if type(o) is dict else {}
+            require(type(o) is dict and o.get("grounds_status")=="ACTOR_LOCAL_PRESENT_BODILY_SUPPORT"
+                    and o.get("binding_status")=="PRESENT_MEANS_NOT_PURCHASE_OR_EFFECT"
+                    and type(w) is dict and set(w)=={"operation","addressed_party_ref","material_object_ref"}
+                    and w["operation"]=="USE_BODILY_SUPPORT" and text(w["material_object_ref"],512)
+                    and (w["addressed_party_ref"] is None or text(w["addressed_party_ref"],512))
+                    and rule.get("pool","practical_options")=="practical_options"
+                    and not ({"project_id","speech_intent","rank_by"}&set(rule)),"GEN_BODILY_SUPPORT_EXACT_OPTION_REQUIRED")
+        if "own_care_source_ref" in rule.get("option_match",{}):
+            o=rule["option_match"]
+            require(rule["action"]=="USE_BODILY_SUPPORT" and text(o["own_care_source_ref"],512)
+                    and text(o.get("world_request",{}).get("addressed_party_ref"),512),
+                    "GEN_BODILY_SUPPORT_CARE_SOURCE")
         if rule["action"]==RECOVERY_OPERATION:
             o=rule.get("option_match",{})
             require(rule.get("pool","practical_options")=="practical_options"
@@ -623,6 +1337,22 @@ def policy_check(policy):
                     and type(o.get("world_request",{})) is dict
                     and "material_object_ref" not in o.get("world_request",{}),
                     "GEN_RECEIVED_CARE_OFFER_MATCH")
+        trial_fields={"ordinary_course_basis_ref","hypothesized_difference"}&set(rule.get("option_match",{}))
+        if "ordinary_course_trial" in rule or trial_fields:
+            m=rule.get("option_match",{})
+            require(rule.get("ordinary_course_trial") is True and rule.get("pool")=="possible_end_trials"
+                    and rule["action"] in ("PRACTICE","SING") and type(m) is dict and bool(m)
+                    and set(m)<={"operation","possible_end_ref","ordinary_course_basis_ref","hypothesized_difference"}
+                    and m.get("operation",rule["action"])==rule["action"]
+                    and all(text(v,512) for v in m.values())
+                    and not ({"project_id","speech_intent","rank_by","course_affect_matches","exclude_affect","recruited_form_ref"}&set(rule)),
+                    "GEN_ORDINARY_COURSE_TRIAL_SELECTOR")
+        if "historical_form_exercise_source_ref" in rule:
+            require(text(rule["historical_form_exercise_source_ref"],512) and rule["action"]!="WAIT"
+                    and type(rule.get("option_match")) is dict and bool(rule["option_match"])
+                    and rule.get("pool","practical_options")=="practical_options"
+                    and set(rule)<={"action","pool","option_match","historical_form_exercise_source_ref"},
+                    "GEN_HISTORICAL_FORM_EXERCISE_SELECTOR")
         if "recruited_form_ref" in rule:
             require(text(rule["recruited_form_ref"],512) and "option_match" in rule
                     and rule.get("pool","practical_options")=="practical_options",
@@ -638,6 +1368,39 @@ def policy_check(policy):
             require(isinstance(rule["option_match"],dict) and bool(rule["option_match"]) and
                     set(rule["option_match"])<= ACTION_OPTION_MATCH_FIELDS,
                     "GEN_ACTION_MATCH")
+            if rule["option_match"].get("grounds_status") in HISTORICAL_DESTINATION_GROUNDS:
+                m=rule["option_match"];w=m.get("world_request");spec=HISTORICAL_DESTINATION_GROUNDS[m["grounds_status"]]
+                require(rule["action"]=="MOVE" and rule.get("pool","practical_options")=="practical_options"
+                        and type(w) is dict and set(w)=={"operation","addressed_party_ref","material_object_ref"}
+                        and w["operation"]=="MOVE" and w["addressed_party_ref"] is None
+                        and text(w["material_object_ref"],512) and m.get("project_id") is None
+                        and m.get("binding_status",spec[2])==spec[2]
+                        and m.get("operation","MOVE")=="MOVE","GEN_HISTORICAL_DESTINATION_SELECTOR")
+            m=rule["option_match"]
+            if "received_destination_source" in m or m.get("grounds_status")=="PERSONALLY_INSPECTED_PUBLIC_DESTINATION":
+                b=m.get("received_destination_source")
+                require(m.get("grounds_status")=="PERSONALLY_INSPECTED_PUBLIC_DESTINATION"
+                        and exact_keys(b,("notice_ref","destination_ref"),("exposure_ref",))
+                        and all(text(v,512) for v in b.values())
+                        and b["destination_ref"]==m["world_request"]["material_object_ref"],
+                        "GEN_PUBLIC_DESTINATION_SOURCE_SELECTOR")
+            if "procurement_form_source" in m or m.get("grounds_status")==PROCUREMENT_INQUIRY_GROUND:
+                b=m.get("procurement_form_source");w=m.get("world_request")
+                require(rule["action"]=="INSPECT" and rule.get("pool","practical_options")=="practical_options"
+                        and m.get("grounds_status")==PROCUREMENT_INQUIRY_GROUND
+                        and exact_keys(b,("form_ref","course_ref"))
+                        and all(text(v,512) for v in b.values())
+                        and exact_keys(w,("operation","addressed_party_ref","material_object_ref"))
+                        and w["operation"]=="INSPECT" and w["addressed_party_ref"] is None
+                        and text(w["material_object_ref"],512) and m.get("project_id") is None
+                        and not ({"project_id","speech_intent","rank_by"}&set(rule)),
+                        "GEN_PROCUREMENT_INQUIRY_SELECTOR")
+            food_fields={"selected_self_meal_source","selected_feeding_source"}&set(rule["option_match"])
+            if food_fields:
+                spec=FOOD_SOURCE_ALTERNATIVES.get(rule["action"])
+                require(spec is not None and food_fields=={spec[0]}
+                        and rule["option_match"][spec[0]] in FOOD_SOURCE_VALUES
+                        and rule.get("pool","practical_options")=="practical_options","GEN_FOOD_SOURCE_SELECTOR")
             if "counter_due_clock" in rule["option_match"]:
                 require(rule["action"]=="COUNTER_MEETING" and
                         type(rule["option_match"]["counter_due_clock"]) is int and
@@ -648,6 +1411,16 @@ def policy_check(policy):
             m=rule["current_match"]
             require(isinstance(m,dict) and bool(m) and set(m)<={"action","kind","ref"} and
                     all(text(v,120) for v in m.values()),"GEN_CURRENT_MATCH")
+        if "course_affect_matches" in rule:
+            matches=rule["course_affect_matches"]
+            require("option_match" in rule and rule.get("pool","practical_options")=="practical_options"
+                    and isinstance(matches,list) and 1<=len(matches)<=4
+                    and all((exact_keys(m,("ref","orientation")) and text(m["ref"],512) or
+                             exact_keys(m,("expectation_ref","orientation")) and text(m["expectation_ref"],512))
+                        and m["orientation"] in ("APPROACH","WITHHOLD","NO_DIRECT_TENDENCY") for m in matches)
+                    and len({canonical(m) for m in matches})==len(matches)
+                    and len({m["ref"] for m in matches if "ref" in m})==sum("ref" in m for m in matches),
+                    "GEN_COURSE_AFFECT_MATCH")
         if "exclude_affect" in rule:
             m=rule["exclude_affect"]
             require("option_match" in rule and rule.get("pool","practical_options")=="practical_options" and
@@ -779,11 +1552,19 @@ EXERCISED_POWER_SOURCE_FIELDS={
     "EXERCISED_COREGULATION_FORMATION":("historically_exercised_coregulation_sources","exercised_coregulation_source_ref"),
     "EXERCISED_CULTURAL_INQUIRY_FORMATION":("historically_exercised_cultural_inquiry_sources","exercised_cultural_inquiry_source_ref"),
     "EXERCISED_FORM_CONTINUATION":("historically_exercised_formation_sources","exercised_form_source_refs"),
+    "EXERCISED_MATERIAL_CONCERN_FORMATION":("historically_exercised_material_concern_sources","exercised_material_concern_ref"),
 }
 
 TYPED_FORMATION_OFFERS = {
     **{kind:(fields[0],) for kind,fields in EXERCISED_POWER_SOURCE_FIELDS.items()},
+    "CARE_ORIENTATION": ("historically_possible_co_regulation","historically_possible_plural_care"),
+    "CARE_REVISION": ("historically_possible_co_regulation_revision",),
+    "CARE_REOPENING": ("historically_possible_reopened_care",),
+    "ORDINARY_COURSE_END": ("historically_possible_ordinary_course_ends",),
+    "ORDINARY_COURSE_TAKEUP": ("historically_possible_ordinary_course_takeups",),
+    "AGGREGATE_PRACTICE_FORMATION": ("historically_possible_aggregate_practice_formations",),
     "DELAYED_APPRAISAL": ("historically_possible_delayed_appraisals",),
+    "COURSE_AFFECT_REVISION": ("historically_possible_course_affect_revisions",),
     "ACTIVITY_AFFECT": ("historically_possible_activity_affects",
                         "historically_possible_self_expression_affects"),
     "LIVED_FORM_AFFECT": ("historically_possible_lived_affects",),
@@ -799,6 +1580,7 @@ TYPED_FORMATION_OFFERS = {
     "REGULATORY_METHOD": ("historically_possible_regulatory_methods",),
     "RECIPROCAL_MATERIAL_MEANING": ("historically_possible_reciprocal_material_meanings",),
     "ORDINARY_OBJECT_INVESTMENT": ("historically_possible_material_meanings",),
+    "AFFECT_PLAY_MEANING": ("historically_possible_affect_play_meanings",),
     "INCIDENTAL_OBJECT_END": ("historically_possible_incidental_goods",),
     "RECURRENT_ROUTINE": ("historically_possible_recurrent_routines",),
     "RECURRENT_ROUTINE_REVISION": ("historically_possible_routine_revisions",),
@@ -816,10 +1598,50 @@ TYPED_FORMATION_OFFERS = {
 DEPENDENT_FORMATION_OFFERS={k:TYPED_FORMATION_OFFERS[k] for k in
     ("SYMBOLIC_UNDERTAKING","EXERCISED_FORM_INQUIRY","CHANGED_FORMED_ENCOUNTER")}
 
+def dependent_method_matches(v):
+    """Fresh local method selectors; no invented historical handles."""
+    if "method_matches" not in v:return []
+    matches=v["method_matches"]
+    require("method_match" not in v and type(matches) is list and 1<=len(matches)<=4 and
+            all(type(m) is dict and bool(m) and set(m)<={"method_ref","meaning_hypothesis"}
+                and all(text(x) for x in m.values()) for m in matches) and
+            len({canonical(m) for m in matches})==len(matches),"GEN_DEPENDENT_METHOD_MATCHES")
+    return matches
+
+
+def bind_dependent_methods(candidate,v,packet):
+    """All explicitly nominated methods must actually be offered now.
+
+    Preserve independent source episodes and semantic meanings, never import
+    their former practical means. Native formation requalifies actual use.
+    A missing dependency must not become an independent formation.
+    """
+    matches=dependent_method_matches(v)
+    if not matches:return detached(candidate)
+    out=detached(candidate);basis=out["formation_basis"]
+    actor=packet.get("actor",{}).get("id");forms=packet.get("actor_forms",{})
+    if type(forms) is not dict:return None
+    for match in matches:
+        rows=[q for q in packet.get("historically_exercised_regulatory_method_sources",[])
+              if subset(q,match)]
+        if len(rows)!=1:return None
+        row=rows[0];fid=row.get("method_ref");prior=row.get("prior_episode_ref")
+        if (row.get("optional_source_not_new_operation_or_required_formation") is not True or
+                not text(fid,512) or not text(prior,512) or fid==out["form"]["id"] or
+                fid in basis["source_form_refs"] or not isinstance(forms.get(fid),dict) or
+                forms[fid].get("actor",actor)!=actor or not forms[fid].get("routine_reorganization_basis")):
+            return None
+        basis["source_form_refs"].append(fid)
+        if prior not in basis["prior_episode_refs"]:basis["prior_episode_refs"].append(prior)
+        out.setdefault("source_links",[]).append({"source_form_ref":fid,"relation":"DERIVED_FROM"})
+    return out
+
+
 def dependent_formation_meaning_check(kind,v):
     # Semantic proposals, not authority to issue history or permissions.
-    require(exact_keys(v,("form","undertaking"),("method_match",)) if kind=="SYMBOLIC_UNDERTAKING"
-            else exact_keys(v,("form","relation")),"GEN_DEPENDENT_AUGMENT")
+    require(exact_keys(v,("form","undertaking"),("method_match","method_matches")) if kind=="SYMBOLIC_UNDERTAKING"
+            else exact_keys(v,("form","relation"),("method_matches",)),"GEN_DEPENDENT_AUGMENT")
+    dependent_method_matches(v)
     f=v["form"]
     require(exact_keys(f,("id","kind","content"),("strength","tendencies")) and
             text(f["id"],120) and f["kind"] in ("MEDIATOR","TENSION","RELATIONAL_INVESTMENT")
@@ -898,7 +1720,7 @@ def dependent_formation_candidate(kind,q,v,packet):
                     q.get("project_ref")!=projects[0] or not text(q.get("basis_ref"),512) or
                     q.get("earlier_appearance")==q.get("later_appearance")):return None
             basis["changed_encounter_basis_ref"]=q["basis_ref"]
-    return detached(c)
+    return bind_dependent_methods(c,v,packet)
 
 
 # Semantic choice only; native ADD_FORM and historical standing remain owners.
@@ -992,14 +1814,14 @@ def historical_concern_candidate(kind,q,v,packet):
 def exercised_power_meaning_check(kind,v):
     # Optional native ADD_FORM and distinct undertaking. The owner, not
     # this carrier, qualifies actual exercised means and enduring standing.
-    optional=("new_undertaking","source_relation") if kind=="EXERCISED_FORM_CONTINUATION" else ("new_undertaking",)
+    optional=("new_undertaking","source_relation") if kind=="EXERCISED_FORM_CONTINUATION" else (() if kind=="EXERCISED_MATERIAL_CONCERN_FORMATION" else ("new_undertaking",))
     require(exact_keys(v,("form","receiving_signs"),optional),"GEN_EXERCISED_POWER_AUGMENT")
     if "source_relation" in v:
         require(v["source_relation"]=="DERIVED_FROM","GEN_EXERCISED_FORM_RELATION")
     f=v["form"]
     require(exact_keys(f,("id","kind","content","cues","enables","scope"),
                        ("access","strength","tendencies")) and text(f["id"],120)
-            and f["kind"] in ("MEDIATOR","TENSION","RELATIONAL_INVESTMENT")
+            and f["kind"] in (("MEDIATOR","TENSION","RELATIONAL_INVESTMENT","PRACTICE") if kind in ("EXERCISED_FORM_CONTINUATION","EXERCISED_MATERIAL_CONCERN_FORMATION") else ("MEDIATOR","TENSION","RELATIONAL_INVESTMENT"))
             and text(f["content"],1024)
             and type(f["cues"]) is list and all(text(x,120) for x in f["cues"])
             and type(f["enables"]) is list and all(text(x,80) for x in f["enables"])
@@ -1045,6 +1867,16 @@ def exercised_power_candidate(kind,q,v,packet):
                     or q.get("receiving_location")!=e.get("location")
                     or q.get("requires_independently_exercised_receiving_means") is not True):
                 return None
+    elif kind=="EXERCISED_MATERIAL_CONCERN_FORMATION":
+        if (not text(q.get("id"),512) or not text(q.get("prior_episode_ref"),512)
+                or not text(q.get("source_investment_ref"),512) or not text(q.get("source_operation"),80)
+                or q.get("receiving_operation")!=e.get("own_action") or q.get("source_operation")==q.get("receiving_operation")
+                or q.get("receiving_location")!=e.get("location")
+                or (e.get("own_practical_selection") or {}).get("selected_project_refs")!=[]
+                or type(q.get("current_sign_refs")) is not list or not q["current_sign_refs"]
+                or not all(text(x,512) for x in q["current_sign_refs"])
+                or "new_undertaking" in v or v["form"]["enables"]!=[q["receiving_operation"]]
+                or v["form"]["scope"]!={"locations":[e.get("location")]}):return None
     elif (q.get("actor")!=a or q.get("as_of_clock")!=e["clock"]
             or q.get("location")!=e.get("location")
             or not text(q.get("id"),512) or not text(q.get("episode_ref"),512)
@@ -1061,6 +1893,11 @@ def exercised_power_candidate(kind,q,v,packet):
                ("coactor_present","material_object_present","public_notice_visible","visitor_vocal_partner")
                for c in e.get("perceived_cues",[]) if type(c) is dict):
         return None
+    if kind=="EXERCISED_MATERIAL_CONCERN_FORMATION" and not set(refs)&set(q["current_sign_refs"]):return None
+    if kind=="EXERCISED_FORM_CONTINUATION" and q.get("actual_use_kind")=="EXPLICIT_PROJECT_FREE_FORM_EXERCISE":
+        if ("new_undertaking" in v or q.get("exercised_operation")==e.get("own_action")
+                or not set(v["form"]["enables"])<={e.get("own_action")}
+                or v["form"]["scope"].get("locations")!=[e.get("location")]):return None
     field=EXERCISED_POWER_SOURCE_FIELDS[kind][1]
     basis={"experience_ref":e["ref"],"cue_refs":refs,"source_form_refs":[]}
     c={"kind":"ADD_FORM","form":detached(v["form"]),"formation_basis":basis,
@@ -1072,7 +1909,7 @@ def exercised_power_candidate(kind,q,v,packet):
         if "source_relation" in v:
             c["source_links"]=[{"source_form_ref":fid,"relation":v["source_relation"]}]
     else:
-        basis.update(prior_episode_refs=[q["episode_ref"]],**{field:q["id"]})
+        basis.update(prior_episode_refs=[q["prior_episode_ref"] if kind=="EXERCISED_MATERIAL_CONCERN_FORMATION" else q["episode_ref"]],**{field:q["id"]})
     return c
 
 _LIVED_RELATIONAL_CONSTRUCTS=frozenset(("LIVED_FORM_AFFECT","AFFECTIVE_MOTIF","AFFECTIVE_MOTIF_REVISION","RECONSTITUTIVE_RELATION_REVISION","PRIVATE_MOTIF_MEMORY"))
@@ -1095,6 +1932,11 @@ def lived_relational_meaning_check(kind,v):
         require(exact_keys(v,keys) and v[keys[0]] in RELATIONS and v[keys[1]] in POLARITIES,
                 "GEN_AFFECTIVE_MOTIF_MEANING")
 
+def native_material_comparison_digest(record):
+    from um_sorok_organism.types import digest as native_digest
+    return native_digest(record)
+
+
 def _current_actual_comparison(packet,ref):
     """Bind only the already performed owner record, never a remembered
     hypothesis or the earlier selection packet."""
@@ -1112,8 +1954,10 @@ def current_nondeclarative_sources(packet):
     e=packet.get("experience",{});a=packet.get("actor",{}).get("id")
     event=packet.get("evidence_path",{}).get("event")
     rec=packet.get("actual_private_rehearsal_analyst_only") or {}
+    from um_sorok_organism.private_activity_carrier import rest_packet
     if (not text(a) or not text(event,512) or e.get("actor")!=a
-            or e.get("own_action")!="WAIT" or e.get("status")!="PERFORMED" or e.get("participated") is not True
+            or (e.get("own_action")!="WAIT" and not rest_packet(packet,rec))
+            or (e.get("own_action")=="WAIT" and rec.get("concurrent_carrier_operation") is not None) or e.get("status")!="PERFORMED" or e.get("participated") is not True
             or not text(e.get("ref"),512) or not text(e.get("location"),512) or type(e.get("clock")) is not int
             or not text(rec.get("id"),512) or rec.get("actor")!=a or rec.get("event_ref")!=event
             or rec.get("experience_ref")!=e["ref"] or rec.get("clock")!=e["clock"] or rec.get("location")!=e["location"]
@@ -1198,6 +2042,46 @@ def current_nondeclarative_motif_basis(packet,b):
         if len(sources)!=2 or {s.get("source_kind") for s in sources}!={"TYPED_AFFECT","ACQUIRED_FORM"}:return False
         refs=[next(s["form_ref"] for s in sources if s["source_kind"]==k) for k in ("TYPED_AFFECT","ACQUIRED_FORM")]
     return refs==b.get("source_forms") and all(text(f,512) for f in refs) and refs[0]!=refs[1]
+
+
+def current_exercised_recovery_basis(packet,b):
+    """Bind the issued restorative-affect offer to its current native receipts.
+    The owner alone reconstructs historical standing and admits the affect.
+    """
+    from um_sorok_organism.types import digest as native_digest, stable_id
+    e=packet.get("experience",{});a=packet.get("actor",{}).get("id")
+    path=packet.get("evidence_path",{});w=path.get("pre_world_operative_policy_witness_analytic_only")
+    source=b.get("preproject_recovery_exercise")
+    if type(w) is not dict or type(source) is not dict:return False
+    selected=w.get("particular_preproject_recovery");sign=b.get("current_cue_ref")
+    if (type(selected) is not dict or not text(sign,512)
+            or e.get("own_action")!="REST" or e.get("status")!="PERFORMED"
+            or e.get("participated") is not True or path.get("own_action")!="REST"
+            or path.get("experience_ref")!=e.get("ref") or b.get("path_digest")!=native_digest(path)
+            or b.get("object_affect_ref") is not None or b.get("private_comparison_ref") is not None
+            or w.get("policy_path")!="OFFLINE_PARTICULAR_PREPROJECT_RECOVERY"
+            or w.get("actor")!=a or w.get("chosen_operation")!="REST"
+            or w.get("selected_project_refs")!=[] or selected.get("actor")!=a
+            or selected.get("operation")!="REST" or selected.get("location")!=e.get("location")
+            or type(selected.get("as_of_clock")) is not int
+            or selected["as_of_clock"]!=w.get("as_of_clock") or selected["as_of_clock"]+1!=e.get("clock")
+            or selected.get("id")!=stable_id("particular_preproject_recovery",{k:v for k,v in selected.items() if k!="id"})
+            or source.get("selected_basis_ref")!=selected["id"]
+            or source.get("witness_digest")!=native_digest(w)
+            or source.get("restorative_expectation_ref")!=selected.get("expectation_ref")
+            or source.get("relational_suspensions",[])!=selected.get("relational_suspensions",[])
+            or source.get("not_a_required_affect_or_conscious_reason") is not True):return False
+    if (sign not in path.get("received_cue_refs",[])
+            or not any(type(c) is dict and c.get("id")==sign and c.get("kind")=="performed_rest"
+                       for c in e.get("perceived_cues",[]))):return False
+    rows=[q for q in packet.get("recent_personally_lived_genesis_witnesses_analyst_only",[])
+          if type(q) is dict and q.get("actor")==a and q.get("event_ref")==path.get("event")
+          and q.get("experience_ref")==e.get("ref") and q.get("id")==source.get("actual_rest_episode_ref")]
+    if len(rows)!=1:return False
+    episode=rows[0]
+    return (native_digest(episode)==source.get("actual_rest_episode_digest")==b.get("episode_digest")
+            and sign in episode.get("received_sign_refs",[])
+            and episode.get("received_relief",{}).get("rest",0)>0)
 
 
 def lived_relational_candidate(kind,q,v,packet):
@@ -1291,8 +2175,124 @@ def lived_relational_candidate(kind,q,v,packet):
             if not any(type(c) is dict and c.get("id")==b.get("current_cue_ref")
                        and c.get("kind") not in ("coactor_present","material_object_present","public_notice_visible","visitor_vocal_partner")
                        for c in e.get("perceived_cues",[])):return None
+        elif b.get("source_kind")=="RECEIVED_PARTICULAR_CARE":
+            src=b.get("received_care_affect_source");scope=b.get("received_care_affect_scope")
+            if type(src) is not dict or type(scope) is not dict:return None
+            op=e.get("own_action");sign=b.get("current_cue_ref")
+            expected={"RECEIVED_CARE":"performed_care","RECEIVED_FEEDING":"performed_feed"}.get(op)
+            if (expected is None or e.get("participated") is not True or e.get("felt_effect")!="SOMATIC_CARE_CANDIDATE"
+                    or b.get("private_comparison_ref") is not None or b.get("object_affect_ref") is not None
+                    or src.get("received_sign_ref")!=sign or src.get("location")!=e.get("location")
+                    or scope!={"giver_ref":src.get("giver_ref"),"location":src.get("location")}
+                    or not text(src.get("giver_ref"),512) or src["giver_ref"]==a
+                    or src.get("not_cause_love_consent_or_future_availability") is not True
+                    or not any(type(c) is dict and c.get("id")==sign and c.get("kind")==expected
+                        and c.get("source_actor")==src["giver_ref"] for c in e.get("perceived_cues",[]))):return None
+        elif b.get("source_kind")=="ADDRESSED_SELF_ENCOUNTER":
+            src=b.get("addressed_self_encounter");scope=b.get("addressed_self_affect_scope")
+            path=packet.get("evidence_path",{})
+            if type(src) is not dict or type(scope) is not dict:return None
+            prior=src.get("own_address");current=src.get("received_later_address")
+            if (type(prior) is not dict or type(current) is not dict
+                    or src.get("actor")!=a or prior.get("actor")!=a or current.get("actor")!=a
+                    or current.get("event_ref")!=event or current.get("experience_ref")!=e["ref"]
+                    or current.get("clock")!=e["clock"] or current.get("location")!=e["location"]
+                    or type(prior.get("clock")) is not int or prior["clock"]>=current["clock"]
+                    or current.get("kind")!="RECEIVED_ADDRESS_FROM_OTHER"
+                    or prior.get("kind")!="OWN_SELECTED_PRIVATE_PRODUCT_ADDRESS"
+                    or prior.get("other_ref")!=current.get("other_ref")
+                    or prior.get("location")!=current.get("location")
+                    or scope.get("self_ref")!=src.get("self_ref") or scope.get("other_ref")!=current.get("other_ref")
+                    or scope.get("location")!=current.get("location")
+                    or current not in path.get("addressed_self_expression_analytic_only",[])
+                    or src.get("received_address_path_digest")!=native_material_comparison_digest(path)
+                    or b.get("current_cue_ref")!=current.get("sign_ref")
+                    or b.get("private_comparison_ref") is not None or b.get("object_affect_ref") is not None
+                    or e.get("own_action") is not None or e.get("status")!="OBSERVED"
+                    or b.get("not_automatic_self_revision_or_relational_permission") is not True
+                    or not any(type(c) is dict and c.get("id")==current.get("sign_ref")
+                        and c.get("kind")=="performed_speak" and c.get("source_actor")==current.get("other_ref")
+                        and c.get("lexical_acquisition_route")=="VOLUNTARILY_ADDRESSED_TO_SELF"
+                        for c in e.get("perceived_cues",[]))):return None
+        elif b.get("source_kind")=="PRIVATE_SELF_COMPARISON":
+            if not _current_actual_comparison(packet,b.get("private_comparison_ref")):return None
+            rec=packet["actual_private_rehearsal_analyst_only"]
+            opts=[s.get("option") for s in rec["comparison_sources"] if type(s) is dict]
+            src=b.get("private_self_comparison_basis");scope=b.get("self_affect_scope")
+            if len(opts)!=2 or any(type(o) is not dict for o in opts) or type(src) is not dict or type(scope) is not dict:return None
+            targets=[o["operative_self_object"] for o in opts if "operative_self_object" in o]
+            if (len(targets)!=1 or type(targets[0]) is not dict or targets[0]!=b.get("operative_self_object")
+                    or src.get("operative_self_object")!=targets[0] or src.get("comparison_ref")!=rec.get("id")
+                    or src.get("comparison_digest")!=native_material_comparison_digest(rec)
+                    or src.get("event_ref")!=event or src.get("experience_ref")!=e["ref"]
+                    or src.get("actor")!=a or src.get("self_ref")!=targets[0].get("self_ref")
+                    or scope.get("self_ref")!=targets[0].get("self_ref")
+                    or scope.get("location")!=targets[0].get("origin_location")
+                    or scope.get("operation")!=targets[0].get("operation")
+                    or b.get("not_automatic_self_revision_or_conscious_knowledge") is not True
+                    or rec.get("realization_mode")!="ACTOR_LIMITED_SELF_LANGUAGE"
+                    or b.get("object_affect_ref") is not None or b.get("current_cue_ref") is not None
+                    or e.get("own_action")!="WAIT" or e.get("status")!="PERFORMED" or e.get("participated") is not True):return None
         elif b.get("source_kind")=="PRIVATE_COMPARISON":
             if not _current_actual_comparison(packet,b.get("private_comparison_ref")):return None
+            rec=packet["actual_private_rehearsal_analyst_only"]
+            opts=[s.get("option") for s in rec["comparison_sources"] if type(s) is dict]
+            if len(opts)!=2 or any(type(o) is not dict for o in opts):return None
+            addressed=[o for o in opts if "received_event_memory" in o and "lived_affect_object" in o]
+            if addressed or "remembered_addressed_affect_source" in b:
+                src=b.get("remembered_addressed_affect_source");scope=b.get("remembered_addressed_affect_scope")
+                if (len(addressed)!=1 or type(src) is not dict or type(scope) is not dict
+                        or rec.get("realization_mode")!="ACTOR_LIMITED_SELF_LANGUAGE"
+                        or src.get("comparison_ref")!=rec.get("id") or src.get("comparison_digest")!=native_material_comparison_digest(rec)
+                        or b.get("comparison_digest")!=native_material_comparison_digest(rec)
+                        or b.get("not_generalized_presence_or_relational_permission") is not True
+                        or b.get("current_cue_ref") is not None or e.get("own_action")!="WAIT"
+                        or e.get("status")!="PERFORMED" or e.get("participated") is not True):return None
+                target=addressed[0];other=next(o for o in opts if o is not target)
+                obj=target["lived_affect_object"];mem=target["received_event_memory"];field=src.get("received_social_field")
+                if (type(obj) is not dict or type(mem) is not dict or type(field) is not dict
+                        or b.get("private_affect_object")!=obj or b.get("object_affect_ref")!=obj.get("form_ref")
+                        or scope.get("parent_affect_ref")!=obj.get("form_ref") or scope.get("other_ref")!=mem.get("source_actor")
+                        or scope.get("location")!=e.get("location") or scope.get("not_objective_absence_or_a_new_encounter") is not True
+                        or src.get("address_memory_ref")!=target.get("memory_ref") or src.get("address_memory_witness")!=mem
+                        or src.get("companion_memory_ref")!=other.get("memory_ref")
+                        or any(c.get("kind")=="coactor_present" and c.get("source_actor")==scope.get("other_ref")
+                               for c in e.get("perceived_cues",[]) if type(c) is dict)
+                        or scope.get("other_ref") in field.get("perceived_other_refs",[])
+                        or "addressed_self_affect_scope" in b):return None
+            material=[o["material_investment_object"] for o in opts if "material_investment_object" in o]
+            if material or "material_investment_object" in b or "material_investment_objects" in b:
+                if (len(material) not in (1,2) or any(type(o) is not dict for o in material)
+                        or rec.get("realization_mode")!="ACTOR_LIMITED_SELF_LANGUAGE"
+                        or b.get("comparison_digest")!=native_material_comparison_digest(rec)
+                        or b.get("not_automatic_material_revision_or_end") is not True
+                        or b.get("object_affect_ref") is not None or b.get("current_cue_ref") is not None
+                        or e.get("own_action")!="WAIT" or e.get("status")!="PERFORMED" or e.get("participated") is not True
+                        or any(o.get("affect_ref") is not None or any(k in o for k in ("relation_object","lived_affect_object","affective_motif_object")) for o in opts)):return None
+                if len(material)==1:
+                    if material[0]!=b.get("material_investment_object") or "material_investment_objects" in b:return None
+                else:
+                    ids=[o.get("investment_ref") for o in material]
+                    objects=[o.get("material_object_ref") for o in material]
+                    scope=b.get("material_affect_scope")
+                    if (not all(type(x) is str and x for x in ids+objects) or ids[0]==ids[1]
+                            or material!=b.get("material_investment_objects") or "material_investment_object" in b
+                            or type(scope) is not dict or scope.get("paired_investment_refs")!=ids
+                            or b.get("not_resolution_of_material_orientations") is not True):return None
+                    if objects[0]==objects[1]:
+                        if scope!={"material_object_ref":objects[0],"paired_investment_refs":ids}:return None
+                    else:
+                        matches=[]
+                        for i,j in ((0,1),(1,0)):
+                            ancestry=material[i].get("cross_object_play_source")
+                            if (type(ancestry) is dict and ancestry.get("prior_investment_ref")==ids[j]
+                                    and ancestry.get("prior_investment_digest")==material[j].get("investment_digest")
+                                    and ancestry.get("source_material_object_ref")==objects[j]):
+                                matches.append((i,ancestry))
+                        if len(matches)!=1:return None
+                        i,ancestry=matches[0]
+                        if (scope!={"material_object_ref":objects[i],"paired_investment_refs":ids,"cross_object_ancestry":ancestry}
+                                or b.get("not_equivalence_or_transferred_value") is not True):return None
         elif b.get("source_kind")=="NONDECLARATIVE_REPRESENTATION":
             # A separately optional valuation of an actual represented
             # earlier affect. No new sign, recalled proposition or project.
@@ -1318,6 +2318,8 @@ def lived_relational_candidate(kind,q,v,packet):
                     or b.get("object_affect_ref")!=objects[0]["form_ref"]
                     or not b.get("cue_terms")
                     or b["cue_terms"]!=objects[0].get("analyst_source_terms_not_actor_words")):return None
+        elif b.get("source_kind")=="EXERCISED_PREPROJECT_RECOVERY":
+            if not current_exercised_recovery_basis(packet,b):return None
         else:return None
         return {"kind":"ACQUIRE_ACTIVITY_AFFECT","basis":detached(b),**detached(v)}
     expected="ACQUIRE_RELATIONAL_MOTIF" if kind in ("AFFECTIVE_MOTIF","PRIVATE_MOTIF_MEMORY") else "REORGANIZE_RELATIONAL_MOTIF"
@@ -1350,8 +2352,109 @@ def lived_relational_candidate(kind,q,v,packet):
                      "effects":[{"kind":"RELATION_MEDIATION","source":refs[0],"target":refs[1],
                                  "mediated_action":b["mediated_action"],**detached(v)}]}}
 
+ORDINARY_HISTORICAL_CONSTRUCTS=frozenset(("ORDINARY_COURSE_END","ORDINARY_COURSE_TAKEUP","AGGREGATE_PRACTICE_FORMATION"))
+
+
+def ordinary_historical_meaning_check(kind,v):
+    # Only semantic augmentation. All source identity, operation, sign and
+    # local scope are lowered from the one fresh native owner offer.
+    if kind=="ORDINARY_COURSE_END":
+        require(exact_keys(v,("possible_object",),("cue_terms",)) and text(v["possible_object"])
+                and type(v.get("cue_terms",[])) is list and len(v.get("cue_terms",[]))<=12
+                and all(text(k,80) for k in v.get("cue_terms",[])),"GEN_ORDINARY_END_MEANING")
+    elif kind=="ORDINARY_COURSE_TAKEUP":
+        require(v=={},"GEN_ORDINARY_TAKEUP_EXACT")
+    else:
+        require(exact_keys(v,("form",),("recruitment_mode","aggregate_recruitment_mode")) and
+                not {"recruitment_mode","aggregate_recruitment_mode"}<=set(v) and
+                v.get("aggregate_recruitment_mode",v.get("recruitment_mode","SITUATED_SIGN")) in ("SITUATED_SIGN","INHABITED_LOCAL_CONTEXT"),"GEN_AGGREGATE_FORMATION_MODE")
+        f=v["form"]
+        require(exact_keys(f,("id","kind","content"),("cues","access","strength")) and
+                ("cues" not in f or type(f["cues"]) is list and 1<=len(f["cues"])<=12 and all(text(k,120) for k in f["cues"])) and
+                text(f["id"],120) and f["kind"] in ("PRACTICE","MEDIATOR","DISCRIMINATION","RELATIONAL_INVESTMENT","EXPECTATION","TENSION") and
+                text(f["content"],1024) and f.get("access","tacit") in ("tacit","articulated","controlled") and
+                ("strength" not in f or type(f["strength"]) in (int,float) and isfinite(f["strength"]) and 0<=f["strength"]<=1),"GEN_AGGREGATE_FORMATION_MEANING")
+
+
+def ordinary_historical_candidate(kind,q,v,packet):
+    if type(q) is not dict or type(packet) is not dict:return None
+    e=packet.get("experience",{});a=packet.get("actor",{}).get("id");event=packet.get("evidence_path",{}).get("event")
+    sel=e.get("own_practical_selection") or {}
+    if (not text(a,512) or e.get("actor")!=a or not text(e.get("ref"),512) or not text(event,512)
+            or e.get("status")!="PERFORMED" or e.get("participated") is not True
+            or sel.get("status")!="ACTOR_POLICY_PRACTICAL_ATTEMPT" or sel.get("possible_end_trial") is not None):return None
+    if kind=="ORDINARY_COURSE_TAKEUP":
+        b=q.get("ordinary_course_takeup_basis") or {};op=b.get("operation");sign=q.get("later_perceived_cue_ref")
+        if (q.get("kind")!="TAKE_UP_POSSIBLE_END" or b.get("actor")!=a or b.get("later_event_ref")!=event
+                or b.get("later_experience_ref")!=e["ref"] or b.get("possible_end_ref")!=q.get("possible_end_ref")
+                or not text(b.get("prior_trial_ref"),512) or b.get("later_perceived_cue_ref")!=sign
+                or q.get("means")!=[op]):return None
+    else:
+        b=q;op=b.get("operation") if kind=="ORDINARY_COURSE_END" else b.get("receiving_operation")
+        sign=b.get("perceived_cue_ref") if kind=="ORDINARY_COURSE_END" else b.get("current_sign_ref")
+        if kind=="ORDINARY_COURSE_END" and (b.get("origin_event")!=event or b.get("origin_experience_ref")!=e["ref"]
+                or b.get("origin_clock")!=e.get("clock")):return None
+    if (b.get("actor")!=a or b.get("location")!=e.get("location") or not text(b.get("id"),512)
+            or not text(sign,512) or op!=e.get("own_action") or not text(op,80)):return None
+    if kind!="AGGREGATE_PRACTICE_FORMATION" and (op not in ("PRACTICE","SING") or sel.get("selected_project_refs")!=[]):return None
+    signs=[c for c in e.get("perceived_cues",[]) if type(c) is dict and c.get("id")==sign
+           and c.get("source_actor")==a and c.get("kind")=="performed_"+op.lower()]
+    if len(signs)!=1:return None
+    from um_sorok_organism.types import stable_id
+    prefix={"ORDINARY_COURSE_END":"ordinary_course_possible_end_basis","ORDINARY_COURSE_TAKEUP":"ordinary_course_takeup_basis","AGGREGATE_PRACTICE_FORMATION":"aggregate_formation_source"}[kind]
+    if b["id"]!=stable_id(prefix,{k:x for k,x in b.items() if k!="id"}):return None
+    if kind=="ORDINARY_COURSE_TAKEUP":return detached(q)
+    if kind=="ORDINARY_COURSE_END":return {"kind":"NOTICE_POSSIBLE_END","possible_object":v["possible_object"],
+        "possible_means":[op],"cue_terms":detached(v.get("cue_terms",[])),"perceived_cue_ref":sign,"ordinary_course_end_basis":detached(q)}
+    if (not text(b.get("prior_episode_ref"),512) or not text(b.get("practice_ref"),512)
+            or v["form"]["id"] in packet.get("actor_forms",{})):return None
+    from um_sorok_organism.historical_formation import terms
+    cues=v["form"].get("cues",[signs[0]["kind"]])
+    if not {k.casefold() for k in cues}<=terms(signs[0]):return None
+    mode=v.get("aggregate_recruitment_mode",v.get("recruitment_mode"))
+    return {"kind":"ADD_FORM","form":{**detached(v["form"]),"cues":detached(cues),"enables":[op],
+            "scope":{"locations":[b["location"]]}},"formation_basis":{"experience_ref":e["ref"],"cue_refs":[sign],
+            "prior_episode_refs":[b["prior_episode_ref"]],"source_form_refs":[],"aggregate_practice_basis_ref":b["id"],
+            **({"aggregate_recruitment_mode":mode} if mode is not None else {})}}
+
+
+CARE_CONSTRUCTS=frozenset(("CARE_ORIENTATION","CARE_REVISION","CARE_REOPENING"))
+
+
+def care_candidate(kind,q,packet):
+    """Use a particular selected current native care offer, never rank persons."""
+    from um_sorok_organism.co_regulation_history import sourcefree_co_regulation_proposal,sourcefree_revision_proposal
+    from um_sorok_organism.plural_care_paths import choose_one_grounded_plural_acquisition,propose_one_reopening
+    if not isinstance(packet,dict) or not isinstance(q,dict):return None
+    aid=packet.get("actor",{}).get("id");e=packet.get("experience",{})
+    if not aid or e.get("actor")!=aid or type(e.get("clock")) is not int:return None
+    cues=e.get("perceived_cues",[])
+    if kind=="CARE_ORIENTATION":
+        partner=q.get("caregiver_ref");cue=q.get("current_perceived_cue_ref",q.get("perceived_cue_ref"))
+        if (not text(partner,512) or partner==aid or not text(cue,512)
+                or sum(c.get("id")==cue and c.get("source_actor")==partner and c.get("kind")=="coactor_present" for c in cues if isinstance(c,dict))!=1):return None
+        if q.get("kind")=="POSSIBLE_ACQUIRED_CO_REGULATION" and q.get("source_care_period_refs"):
+            rows=sourcefree_co_regulation_proposal([q])
+        elif q.get("high_resolution_care_refs") or q.get("aggregate_care_refs"):
+            rows=choose_one_grounded_plural_acquisition([q])
+        else:return None
+    elif kind=="CARE_REOPENING":
+        if q.get("kind")!="POSSIBLE_REOPEN_AFTER_MATERIAL_CARE" or not text(q.get("orientation_ref"),512):return None
+        cue=q.get("received_source_cue_ref");partner=q.get("caregiver_ref")
+        if sum(c.get("id")==cue and ((c.get("source_actor")==partner and c.get("kind") in ("performed_care","performed_feed")) or (c.get("kind")=="performed_signal" and c.get("actor_accessible_care_responder_ref")==partner and c.get("actual_independent_care_response_not_a_motive") is True)) for c in cues if isinstance(c,dict))!=1:return None
+        rows=propose_one_reopening([q])
+    else:
+        if (q.get("kind")!="POSSIBLE_REORGANIZATION_OF_CO_REGULATION"
+                or not text(q.get("orientation_ref"),512) or e.get("own_action")!="SIGNAL"
+                or e.get("status")!="PARTIAL" or not any(c.get("kind")=="performed_signal" and c.get("source_actor")==aid for c in cues if isinstance(c,dict))):return None
+        rows=sourcefree_revision_proposal([q])
+    return rows[0] if len(rows)==1 else None
+
+
 def rich_meaning_check(kind,v):
-    if kind in _LIVED_RELATIONAL_CONSTRUCTS:lived_relational_meaning_check(kind,v)
+    if kind in CARE_CONSTRUCTS:require(v=={},"GEN_CARE_SOURCE_ONLY")
+    elif kind in ORDINARY_HISTORICAL_CONSTRUCTS:ordinary_historical_meaning_check(kind,v)
+    elif kind in _LIVED_RELATIONAL_CONSTRUCTS:lived_relational_meaning_check(kind,v)
     elif kind in EXERCISED_POWER_SOURCE_FIELDS:exercised_power_meaning_check(kind,v)
     elif kind=="RETROSPECTIVE_REVALUATION":
         require(exact_keys(v,("interpretive_hypothesis",)) and text(v["interpretive_hypothesis"]),
@@ -1362,6 +2465,10 @@ def rich_meaning_check(kind,v):
         historical_concern_meaning_check(kind,v)
     elif kind=="DELAYED_APPRAISAL":
         require(exact_keys(v,("appraisal",)) and text(v["appraisal"],100),"GEN_APPRAISAL")
+    elif kind=="COURSE_AFFECT_REVISION":
+        require(exact_keys(v,("affect_name","personal_sense","course_orientation")) and
+                text(v["affect_name"],80) and text(v["personal_sense"],400) and
+                v["course_orientation"] in ("APPROACH","WITHHOLD","NO_DIRECT_TENDENCY"),"GEN_COURSE_AFFECT_REVISION")
     elif kind=="ACTIVITY_AFFECT":
         require(exact_keys(v,("affect_name","personal_sense","course_orientation")) and
                 text(v["affect_name"],120) and text(v["personal_sense"]) and
@@ -1383,9 +2490,14 @@ def rich_meaning_check(kind,v):
                 "GEN_CROSS_CONTEXT_MEANING")
     elif kind=="WITNESSED_OTHER_RELATION":
         require(exact_keys(v,("hypothesis",)) and text(v["hypothesis"]),"GEN_OTHER_RELATION_HYPOTHESIS")
+    elif kind=="AFFECT_PLAY_MEANING":
+        require(exact_keys(v,("orientation","affect_play_meaning")) and
+                v["orientation"] in ("SUSTAIN","WITHHOLD","UNRESOLVED") and
+                text(v["affect_play_meaning"],512),"GEN_AFFECT_PLAY_MEANING")
     elif kind=="ORDINARY_OBJECT_INVESTMENT":
-        require(exact_keys(v,("orientation",)) and
-                v["orientation"] in ("SUSTAIN","WITHHOLD","UNRESOLVED"),
+        require(exact_keys(v,("orientation",),("received_variation",)) and
+                v["orientation"] in ("SUSTAIN","WITHHOLD","UNRESOLVED") and
+                ("received_variation" not in v or v["received_variation"] is True),
                 "GEN_ORDINARY_OBJECT_ORIENTATION")
     elif kind=="INCIDENTAL_OBJECT_END":
         require(exact_keys(v,("possible_object","possible_means")) and
@@ -1399,7 +2511,8 @@ def rich_meaning_check(kind,v):
                 v["orientation"] in ("SUSTAIN","WITHHOLD","UNRESOLVED") and
                 text(v["personal_meaning"],1000),"GEN_RECIPROCAL_MATERIAL_MEANING")
     elif kind=="REGULATORY_METHOD":
-        require(exact_keys(v,("future_operation","recruitment_polarity","method_meaning")) and
+        require(exact_keys(v,("future_operation","recruitment_polarity","method_meaning"),("prior_method_disposition",)) and
+                ("prior_method_disposition" not in v or v["prior_method_disposition"] in ("RETAIN","SUPERSEDE")) and
                 text(v["future_operation"],80) and v["recruitment_polarity"] in ("APPROACH","WITHHOLD") and
                 text(v["method_meaning"],512),"GEN_REGULATORY_METHOD_MEANING")
     elif kind=="RECURRENT_ROUTINE":
@@ -1438,6 +2551,8 @@ def rich_meaning_check(kind,v):
                     "GEN_ROUTINE_REVISION_DOSE")
 
 def rich_candidate(kind,q,v,packet=None):
+    if kind in CARE_CONSTRUCTS:return care_candidate(kind,q,packet)
+    if kind in ORDINARY_HISTORICAL_CONSTRUCTS:return ordinary_historical_candidate(kind,q,v,packet)
     if kind in _LIVED_RELATIONAL_CONSTRUCTS:return lived_relational_candidate(kind,q,v,packet)
     if kind in EXERCISED_POWER_SOURCE_FIELDS:return exercised_power_candidate(kind,q,v,packet)
     if kind=="RETROSPECTIVE_REVALUATION":
@@ -1468,6 +2583,18 @@ def rich_candidate(kind,q,v,packet=None):
                 "perceived_cue_ref":q["source_perceived_cue_ref"],**v}
     if kind=="ACTIVITY_AFFECT":
         return {"kind":"ACQUIRE_ACTIVITY_AFFECT","basis":q,**v}
+    if kind=="COURSE_AFFECT_REVISION":
+        e=packet.get("experience",{})
+        if (q.get("actor")!=packet.get("actor",{}).get("id") or q.get("experience_ref")!=e.get("ref")
+                or q.get("clock")!=e.get("clock") or q.get("location")!=e.get("location")
+                or e.get("own_action")!="INSPECT" or e.get("status")!="PERFORMED" or e.get("participated") is not True
+                or q.get("previous_orientation")==v["course_orientation"]
+                or not all(text(q.get(k)) for k in ("target_affect_ref","related_affect_ref","notice_exposure_ref","received_cue_ref"))
+                or q["target_affect_ref"]==q["related_affect_ref"]
+                or {q.get("target_singing_course_context",{}).get("kind"),q.get("related_singing_course_context",{}).get("kind")}!={"REMUNERATED_SINGING","UNPAID_SINGING"}
+                or q.get("not_subject_identity_or_hidden_cause_or_actor_comprehension") is not True
+                or not any(c.get("id")==q["received_cue_ref"] and c.get("kind")=="performed_inspect" and c.get("private_to")==q["actor"] for c in e.get("perceived_cues",[]))):return None
+        return {"kind":"REVISE_ACTIVITY_AFFECT","basis":detached(q),**detached(v)}
     if kind=="EXPRESSIVE_PRACTICE":
         return {"kind":"ACQUIRE_EXPRESSIVE_PRACTICE","basis":q["basis"],**v}
     if kind=="RECURRENT_WORK_ORIENTATION":
@@ -1485,6 +2612,30 @@ def rich_candidate(kind,q,v,packet=None):
         return {"kind":"CHANGE_OTHER_MODEL","other_ref":q["source_actor_ref"],
                 "about_relation_with_ref":q["target_actor_ref"],
                 "witnessed_cue_ref":q["witnessed_cue_ref"],**v}
+    if kind=="AFFECT_PLAY_MEANING":
+        if type(packet) is not dict or type(q) is not dict:return None
+        from um_sorok_organism.types import stable_id, digest as native_digest
+        e=packet.get("experience",{});path=packet.get("evidence_path",{})
+        actor=packet.get("actor",{}).get("id");obj=q.get("material_object_ref")
+        course=q.get("later_independent_course");scope=q.get("material_affect_scope")
+        if (not text(actor,512) or q.get("actor")!=actor or e.get("actor")!=actor
+                or not text(obj,512) or q.get("origin_event")!=path.get("event")
+                or q.get("origin_experience_ref")!=e.get("ref") or e.get("status")!="PERFORMED"
+                or e.get("participated") is not True or type(course) is not dict
+                or type(scope) is not dict or scope.get("material_object_ref")!=obj
+                or type(scope.get("cross_object_ancestry")) is not dict
+                or q.get("location")!=e.get("location") or course.get("clock")!=e.get("clock")
+                or q.get("affect_ref") not in path.get("pre_event_affective_recruitment_analytic_only",[])
+                or q.get("receiving_path_digest")!=native_digest(path)
+                or q.get("not_necessary_causal_use_or_revision") is not True
+                or q.get("id")!=stable_id("material_affect_play_basis",{k:x for k,x in q.items() if k!="id"})
+                or not any(type(c) is dict and c.get("id")==course.get("cue_ref")
+                    and c.get("material_object_ref")==obj and c.get("source_actor")==actor
+                    and c.get("kind")=="performed_"+str(e.get("own_action")).lower()
+                    for c in e.get("perceived_cues",[]))):return None
+        return {"kind":"INVEST_MATERIAL_OBJECT","material_object_ref":obj,
+                "orientation":v["orientation"],"affect_play_meaning":v["affect_play_meaning"],
+                "material_affect_play_basis":detached(q)}
     if kind in ("ORDINARY_OBJECT_INVESTMENT","INCIDENTAL_OBJECT_END"):
         # These are the existing ordinary owner operations, not weaker
         # substitutes for reciprocal material meaning or rich direction.
@@ -1500,8 +2651,39 @@ def rich_candidate(kind,q,v,packet=None):
                     or not any(c.get("material_object_ref")==obj and text(c.get("id"),512)
                                for c in e.get("perceived_cues",[]) if type(c) is dict)):
                 return None
-            return {"kind":"INVEST_MATERIAL_OBJECT","material_object_ref":obj,
-                    "orientation":v["orientation"]}
+            candidate={"kind":"INVEST_MATERIAL_OBJECT","material_object_ref":obj,
+                       "orientation":v["orientation"]}
+            if v.get("received_variation") is True:
+                # Select the bounded current owner-issued course, not model-supplied
+                # event/actor identities or a reconstruction from today's surface.
+                from um_sorok_organism.types import stable_id
+                course=q.get("own_received_material_variation_course")
+                event=packet.get("evidence_path",{}).get("event")
+                if (type(course) is not list or not 2<=len(course)<=12 or not text(event,512)
+                        or not all(type(r) is dict and text(r.get("encounter_ref"),512)
+                            and text(r.get("event_ref"),512) and text(r.get("experience_ref"),512)
+                            and text(r.get("encounter_digest"),512)
+                            and type(r.get("received_material_variation")) is dict
+                            for r in course)):return None
+                refs=[r["encounter_ref"] for r in course]
+                variations=[r["received_material_variation"] for r in course]
+                if (len(set(refs))!=len(refs) or len({r["event_ref"] for r in course})<2
+                        or not all(vr.get("modality")=="visual" and text(vr.get("act_ref"),512)
+                                   and type(vr.get("surface")) is dict
+                                   and vr.get("not_own_act_or_other_motive_inferred") is True for vr in variations)
+                        or len({digest(vr["surface"]) for vr in variations})<2
+                        or course[-1]["event_ref"]!=event or course[-1]["experience_ref"]!=e["ref"]):return None
+                last=variations[-1]
+                matches=[c for c in e.get("perceived_cues",[]) if type(c) is dict
+                         and text(c.get("id"),512) and c.get("material_object_ref")==obj
+                         and c.get("modality")=="visual" and c.get("ordinary_object_act_ref")==last["act_ref"]
+                         and c.get("material_surface_features")==last["surface"]
+                         and c.get("source_actor")==last.get("source_actor_as_received")
+                         and c["id"] in packet.get("evidence_path",{}).get("received_cue_refs",[])
+                         and stable_id("object_experience",{"actor":a,"event":event,"cue":c["id"],"object":obj})==refs[-1]]
+                if len(matches)!=1:return None
+                candidate["material_variation_basis"]=refs
+            return candidate
         obj=q.get("world_material_object_ref");cue=q.get("source_cue_ref")
         if (not text(obj,512) or not text(cue,512) or not e.get("participated")
                 or not text(q.get("origin_event_ref"),512)
@@ -1525,6 +2707,7 @@ def rich_candidate(kind,q,v,packet=None):
                 "reciprocal_material_basis_ref":q["basis_ref"],**v}
     if kind=="REGULATORY_METHOD":
         if v["future_operation"] not in q["possible_operations"]:return None
+        if "prior_method_disposition" in v and not q.get("prior_method_ref"):return None
         return {"kind":"ACQUIRE_REFLECTIVE_REGULATION","routine_reorganization_basis_ref":q["basis_ref"],
                 "historical_source_ref":q["historical_source_ref"],"perceived_cue_ref":q["perceived_cue_ref"],**v}
     if kind=="RECURRENT_ROUTINE":
@@ -1607,6 +2790,8 @@ class ConditionalPolicy:
             self.routes["checkpoint_family_selection"]+=1
             return {"task":task,"pathway_id":chosen if chosen in eligible else None}
         if task=="actor_attempt":
+            historical_destination_unmet=False
+            procurement_inquiry_unmet=False
             if retro and packet.get("requesting_actor") is None:
                 rows=[o for o in packet.get("private_rehearsal_options",[])
                       if o.get("memory_event_ref")==retro["objective_ref"] and o.get("affect_ref") is None]
@@ -1641,6 +2826,19 @@ class ConditionalPolicy:
                 self.routes["private_rehearsal_absent_or_ambiguous"]+=1
             for rule in policy.get("actions",[]):
                 action=rule["action"]
+                if (action=="MOVE" and rule.get("pool","practical_options")=="practical_options"
+                        and rule.get("option_match",{}).get("grounds_status") in HISTORICAL_DESTINATION_GROUNDS):
+                    # An unbound explicit source is not permission to replace
+                    # it with an implicitly chosen different history.
+                    historical_destination_unmet=True
+                if (action=="INSPECT" and rule.get("pool","practical_options")=="practical_options"
+                        and rule.get("option_match",{}).get("grounds_status")==PROCUREMENT_INQUIRY_GROUND):
+                    procurement_inquiry_unmet=True
+                if "received_course_match" in rule:
+                    rows=current_received_course_options(packet,actor,action,rule["received_course_match"])
+                    self.routes["checkpoint_received_course_"+("matched" if len(rows)==1 else "unmet")]+=1
+                    if len(rows)==1:return {"task":task,"practical_option_id":rows[0]["option_id"]}
+                    continue
                 if "recruited_form_ref" in rule:
                     forms=packet.get("situated",{}).get("recruited",[])
                     matches=[f for f in forms if type(f) is dict
@@ -1685,15 +2883,43 @@ class ConditionalPolicy:
                         return {"task":task,"action":"ORIENT",native:rows[0]["attention_id"]}
                     rows=[o for o in packet.get(pool,[])
                           if o.get("operation")==action and subset(o,rule["option_match"])]
+                    if action=="INSPECT" and pool=="practical_options":
+                        procurement=[q for q in rows if q.get("grounds_status")==PROCUREMENT_INQUIRY_GROUND]
+                        if procurement:
+                            valid={q["option_id"] for q in current_procurement_inquiry_options(packet,actor,procurement)}
+                            rows=[q for q in rows if q.get("grounds_status")!=PROCUREMENT_INQUIRY_GROUND or q.get("option_id") in valid]
+                    if action=="MOVE" and pool=="practical_options":
+                        historic=[q for q in rows if q.get("grounds_status") in HISTORICAL_DESTINATION_GROUNDS]
+                        if historic:
+                            qualified={q["option_id"] for q in current_historical_destination_options(packet,actor,historic)}
+                            rows=[q for q in rows if q.get("grounds_status") not in HISTORICAL_DESTINATION_GROUNDS
+                                  or q.get("option_id") in qualified]
+                    if pool=="possible_end_trials":
+                        # Typed ordinary trials must retain exact current owner
+                        # identity even for ordinary legacy exact selectors.
+                        rows=[q for q in rows if "ordinary_course_basis_ref" not in q
+                              or current_ordinary_course_trials(packet,actor,[q])==[q]]
+                        if "ordinary_course_trial" in rule:
+                            rows=current_ordinary_course_trials(packet,actor,rows)
+                            self.routes["checkpoint_ordinary_course_trial_"+("matched" if len(rows)==1 else "unmet")]+=1
                     if action in TITLE_OPERATIONS:
                         rows=current_title_options(packet,rule,actor,rows)
                         self.routes["checkpoint_title_option_"+("matched" if len(rows)==1 else "unmet")]+=1
+                    if {"selected_self_meal_source","selected_feeding_source"}&set(rule["option_match"]):
+                        rows=current_food_source_options(packet,actor,rows)
+                        self.routes["checkpoint_food_source_"+("matched" if len(rows)==1 else "unmet")]+=1
+                    if action=="USE_BODILY_SUPPORT":
+                        rows=current_bodily_support_options(packet,actor,rows)
+                        self.routes["checkpoint_bodily_support_"+("matched" if len(rows)==1 else "unmet")]+=1
                     if action==RECOVERY_OPERATION:
                         rows=current_recovery_options(packet,actor,rows)
                         self.routes["checkpoint_recovery_option_"+("matched" if len(rows)==1 else "unmet")]+=1
                     if "received_care_offer" in rule:
                         rows=current_received_care_offer(packet,rule,actor,rows)
                         self.routes["checkpoint_received_care_offer_"+("matched" if len(rows)==1 else "unmet")]+=1
+                    if "course_affect_matches" in rule:
+                        rows=current_course_affects(packet,actor,rows,rule["course_affect_matches"])
+                        self.routes["checkpoint_course_affects_"+("matched" if len(rows)==1 else "unmet")]+=1
                     if "exclude_affect" in rule:
                         rows=[o for o in rows if not any(subset(a,rule["exclude_affect"])
                             for a in o.get("course_affective_organizations",[]))]
@@ -1709,6 +2935,14 @@ class ConditionalPolicy:
                             if clocks:ranked.append((max(clocks),o))
                         rows=([o for clock,o in ranked if clock==max(v for v,_ in ranked)]
                               if ranked else [])
+                    if "historical_form_exercise_source_ref" in rule:
+                        selected=current_historical_form_exercises(packet,actor,rows,rule["historical_form_exercise_source_ref"])
+                        if len(selected)!=1:
+                            self.routes["checkpoint_historical_form_exercise_unmet"]+=1
+                            continue
+                        alt,exercise=selected[0]
+                        self.routes["checkpoint_historical_form_exercise_selected"]+=1
+                        return {"task":task,"practical_option_id":alt["option_id"],"historical_form_exercise_ref":exercise["id"]}
                     if len(rows)!=1:
                         self.routes["option_not_unique_or_absent"]+=1
                         continue
@@ -1867,6 +3101,19 @@ class ConditionalPolicy:
             elif "surface" in expr:
                 self.routes["checkpoint_surface"]+=1
                 return {"task":task,"surface":expr["surface"]}
+        if task=="actor_attempt" and (historical_destination_unmet or procurement_inquiry_unmet):
+            # Keep fallback for unrelated issued actions. This is a local
+            # policy view, not a change to the actor's native possibilities.
+            # A later explicit rule could already have chosen another source.
+            fallback=historical_destination_fallback_view(packet,destinations=historical_destination_unmet,
+                                                         procurement=procurement_inquiry_unmet)
+            if fallback is not packet:
+                if historical_destination_unmet:self.routes["checkpoint_historical_destination_fallback_restricted"]+=1
+                if procurement_inquiry_unmet:self.routes["checkpoint_procurement_inquiry_fallback_restricted"]+=1
+                require(bool(fallback["options"]),"GEN_HISTORICAL_DESTINATION_UNBOUND" if historical_destination_unmet
+                        else "GEN_PROCUREMENT_INQUIRY_UNBOUND")
+                self.routes["existing_local_"+task]+=1
+                return self.local.propose(task,fallback)
         self.routes["existing_local_"+task]+=1
         return self.local.propose(task,packet)
 
@@ -1976,6 +3223,28 @@ class ModernDevelopmentOwner:
                         require(len(matches)==1,"GEN_ROW_ABSENT_OR_AMBIGUOUS")
                         identity["row_ref"]=read["row_ref"]
                         value=matches[0]
+            elif kind in ("ACTOR_LIVED_COURSE","ACTOR_CULTURAL_CONTACTS"):
+                require(exact_keys(read,("kind","actor","start_clock","end_clock","maximum_segments"))
+                        and type(read["start_clock"]) is int and type(read["end_clock"]) is int
+                        and 0<=read["start_clock"]<read["end_clock"]<=now.clock
+                        and type(read["maximum_segments"]) is int and 1<=read["maximum_segments"]<=256,
+                        "GEN_LIVED_COURSE_READ_BOUNDS")
+                try:
+                    if kind=="ACTOR_LIVED_COURSE":
+                        from um_sorok_organism.ordinary_life import read_actor_lived_course as reader
+                    else:
+                        from um_sorok_organism.ordinary_occasions import read_personally_received_cultural_contacts as reader
+                except ImportError as e:raise RecursionRefusal("GEN_NATIVE_LIVED_COURSE_UNAVAILABLE") from e
+                try:
+                    value=reader(self.rt.ledger,aid,read["start_clock"],read["end_clock"],
+                                 world_id=self.rt.world_id,maximum_segments=read["maximum_segments"])
+                except ValueError as e:raise RecursionRefusal("GEN_NATIVE_LIVED_COURSE_READ:"+str(e)) from e
+                require(value.get("ledger_cut")==now.state_hash and value.get("actor")==aid
+                        and value.get("start_clock")==read["start_clock"] and value.get("end_clock")==read["end_clock"],
+                        "GEN_LIVED_COURSE_READ_DIVERGENCE")
+                identity={"current_state":now.state_hash,"native_ledger_cut":value["ledger_cut"],
+                          "reader":kind,"world_id":self.rt.world_id,
+                          "maximum_segments":read["maximum_segments"]}
             elif kind=="ACTUAL_EXPERIENCE":
                 require(exact_keys(read,("kind","actor","objective_ref")) and text(read["objective_ref"]),
                         "GEN_ANALYTIC_READ_SOURCE")
@@ -2274,6 +3543,53 @@ class ModernDevelopmentOwner:
             return result
     def close(self):self.db.close()
 
+def bind_checkpoint_expectation_sources(request,response,owner):
+    """Bind future-affect selectors to expectations already constituted at issuance.
+
+    Reuse the native expectation domain and the exact index in the existing
+    checkpoint context. No extra actor-facing contents, prediction of affect
+    identity, or standing/availability decision. The actual event still
+    qualifies each recruited affect independently. Read each used actor once.
+    """
+    refs={};courses={}
+    for event in response.get("prospective") or []:
+        policies=event["circumstances"].get("policies",{})
+        if not isinstance(policies,dict):continue
+        for aid,policy in policies.items():
+            if not isinstance(policy,dict) or not isinstance(policy.get("actions",[]),list):continue
+            for rule in policy.get("actions",[]):
+                if not isinstance(rule,dict):continue
+                if "received_course_match" in rule:
+                    policy_check(policy)
+                    match=rule["received_course_match"];ref=match["expectation_ref"]
+                    refs.setdefault(aid,set()).add(ref)
+                    courses.setdefault(aid,set()).add((ref,match["course_kind"]))
+                if "course_affect_matches" not in rule:continue
+                policy_check(policy)
+                for match in rule["course_affect_matches"]:
+                    if "expectation_ref" in match:
+                        refs.setdefault(aid,set()).add(match["expectation_ref"])
+    if not refs:return 0
+    contexts=request["context"].get("actor_contexts",{})
+    for aid,needed in refs.items():
+        require(aid in contexts,"GEN_CHECKPOINT_EXPECTATION_ACTOR")
+        index=contexts[aid].get("exact_analytic_domain_index",{}).get("expectations",{})
+        actor=owner.rt.ledger.actor(aid)[1]
+        rows=actor.get("expectations",[])
+        require(type(rows) is list and index.get("digest")==digest(rows)
+                and index.get("count")==len(rows),"GEN_CHECKPOINT_EXPECTATION_DOMAIN_MOVED")
+        counts=Counter(row.get("id") for row in rows if isinstance(row,dict))
+        own={row.get("id") for row in rows if isinstance(row,dict) and row.get("actor")==aid}
+        require(all(counts[ref]==1 and ref in own for ref in needed),
+                "GEN_CHECKPOINT_EXPECTATION_NOT_ISSUED")
+        for ref,kind in courses.get(aid,set()):
+            row=next(q for q in rows if q.get("id")==ref)
+            expected=("PREPROJECT_RECEIVED_INTERRUPTION_RESPONSE" if kind=="INTERRUPTION"
+                      else "PREPROJECT_RECEIVED_ACTION_EFFECT_COURSE")
+            require(row.get("acquisition")==expected,"GEN_CHECKPOINT_RECEIVED_COURSE_NOT_ISSUED")
+    return sum(len(needed) for needed in refs.values())
+
+
 class CheckpointProvider:
     """One provider call per inherited checkpoint; bind impressions to actuality.
 
@@ -2305,6 +3621,7 @@ class CheckpointProvider:
             rec["response_bytes"]=len(canonical(raw).encode("utf-8"))
             rec["outcome"]="RESPONSE_REJECTED"
             response=self.bind(request,raw)
+            rec["prospective_expectation_source_count"]=bind_checkpoint_expectation_sources(request,response,self.owner)
             rec["outcome"]="RETURNED"
             return response
         except BaseException as exc:

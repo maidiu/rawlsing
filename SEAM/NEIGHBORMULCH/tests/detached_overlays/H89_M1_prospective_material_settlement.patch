@@ -1,0 +1,21 @@
+--- a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py
++++ b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py
+@@ -2156,12 +2156,16 @@
+             from .prospective_course_selection import elect_period_courses
+             processes,elections=elect_period_courses(w,actors,days,processes,electing_actor_ids,self.semantic)
+         period=passage(w,actors,days,processes)
++        settlements=None
++        if elections is not None:
++            from .prospective_course_selection import settle_policy_elections
++            settlements=settle_policy_elections(w,period,elections)
+         deltas={aid:recurring_provisional_growth(a,period['id'],period['processes']) for aid,a in actors.items()}
+         commit=self.ledger.commit(self.world_id,v,w,actors,actor_versions,'COMPRESSED_ORDINARY_LIFE',None,
+                                   {'period':period,'changes':deltas,'no_unwritten_microevents':True,
+-                                   **({'prospective_course_policy_elections':elections} if elections is not None else {})})
++                                   **({'prospective_course_policy_elections':elections,'prospective_course_material_settlements':settlements} if elections is not None else {})})
+         return {'receipt':commit['id'],'period':period,'effects':deltas,'grade':GRADE,
+-                **({'prospective_course_policy_elections':elections} if elections is not None else {})}
++                **({'prospective_course_policy_elections':elections,'prospective_course_material_settlements':settlements} if elections is not None else {})}
+ 
+     def possible_composed_activities(self,actor_id):
+         from .plans import propose_compositions

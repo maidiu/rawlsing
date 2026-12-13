@@ -13,7 +13,7 @@ class FocalTies(unittest.TestCase):
         w=blank_world();w['positions']['a']='home'
         phase={'ticks':6,'light':'lit','sound_path':'audible','ambient_features':[
             {'id':f'sound{i}','modality':'auditory','quality':f'Sound {i}','threshold':.2} for i in range(8)]}
-        w['sites']['home']['ordinary_environment']={'source_ref':'weather','origin_clock':0,'phases':[phase,deepcopy(phase)]}
+        w['sites']['home']['ordinary_environment']={'source_ref':'weather','origin_clock':0,'phases':[phase,{'ticks':phase['ticks'],'light':'dark','sound_path':'blocked','ambient_features':[]}]}
         notice=add_cue(w,'test_notice',['notice'],'home',description='Notice')['id']
         tool=add_cue(w,'test_tool',['tool'],'home',description='Tool')['id']
         hidden=add_cue(w,'test_private',['private'],'home',private_to='someone_else')['id']
