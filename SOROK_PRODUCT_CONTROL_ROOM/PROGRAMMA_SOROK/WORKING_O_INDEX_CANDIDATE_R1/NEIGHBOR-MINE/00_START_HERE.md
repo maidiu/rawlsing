@@ -1,3 +1,9 @@
+# NEIGHBOR-MINE — R75 particular reception and dual conditioning actual
+
+Current unselected [R75 receipt](R75_FACSEAMILE/RECEIPT.json) · [actual native execution and raw readback](https://github.com/maidiu/rawlsing/actions/runs/49148251642/job/151188899874) · [artifact](https://github.com/maidiu/rawlsing/actions/runs/49148251642/artifacts/16690925922). 8 transformations/31 navigation/12 RŪḤ rebindings, 1422 authenticated payloads, no grade promotion. R45 selected; RŪḤ R2 candidate. [A frontier](CURRENT_FRONTIER_A.md) · [STATUS](STATUS.json) · [A](PROMPT_A.md) / [B](PROMPT_B.md). Older sections historical.
+
+---
+
 # NEIGHBOR-MINE — R74 recursive affect, actual earned means and collective life actual
 
 Current unselected [R74 receipt](R74_FACSEAMILE/RECEIPT.json) · [actual native execution and raw readback](https://github.com/maidiu/rawlsing/actions/runs/49144619333/job/151177251252) · [artifact](https://github.com/maidiu/rawlsing/actions/runs/49144619333/artifacts/16688649571). 10 transformations/73 navigation/18 RŪḤ rebindings, 1420 authenticated payloads, no grade promotion. R45 selected; RŪḤ R2 candidate. [A frontier](CURRENT_FRONTIER_A.md) · [STATUS](STATUS.json) · [A](PROMPT_A.md) / [B](PROMPT_B.md). Older sections historical.
