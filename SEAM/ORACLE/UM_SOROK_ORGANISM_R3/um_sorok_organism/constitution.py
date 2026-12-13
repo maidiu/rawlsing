@@ -664,19 +664,18 @@ def compose(constitution,access,limit=50):
                 else particular_cross_object or bool(match & (cues|project_tags) or f.get('always_recruitable')))
         # A practice-bound valuation is seeded only with its actual distinct
         # practice, never by a generic received word or its own project tags.
-        if val.get('particular_practice_scope') is not None:continue
+        from .expectation_afterlife import has_practice_affect_scope
+        if has_practice_affect_scope(val):continue
         if work_care or direct or inhabited_aggregate_context(f,access) or inhabited_vocal_livelihood_context(f,access):
             active[fid]=copy(f)
     # Scope-dependent forms join the existing relational closure through
     # independently recruited support, not an early direct-seed snapshot.
-    from .particular_practice_affect import SCOPE as PRACTICE_SCOPE,scope_available
-    practice_bound={fid:forms[fid]['lived_affect']['basis'][PRACTICE_SCOPE]
-                    for fid in sorted(qualified)
-                    if (forms[fid].get('lived_affect') or {}).get('basis',{}).get(PRACTICE_SCOPE) is not None}
+    from .expectation_afterlife import has_practice_affect_scope,available_practice_affects
+    practice_bound={fid for fid in qualified
+                    if has_practice_affect_scope((forms[fid].get('lived_affect') or {}).get('basis',{}))}
     def available_dependents(support):
         courses=eligible_activities(constitution,support,access)
-        return {fid for fid,scope in practice_bound.items()
-                if scope_available(scope,access.location,courses,support)}
+        return available_practice_affects(forms,practice_bound,support,courses,access.location)
     seed=set(active)
     valid_links=[link for link in situated_relation_links(constitution.links,access.location)
         if link.get('source') in forms and link.get('target') in forms
@@ -714,6 +713,8 @@ def compose(constitution,access,limit=50):
                 'relation_object':copy(aff['basis'].get('relation_object')),
                 **({'particular_practice_scope':copy(aff['basis']['particular_practice_scope'])}
                    if 'particular_practice_scope' in aff['basis'] else {}),
+                **({'mediated_practice_scope':copy(aff['basis']['mediated_practice_scope'])}
+                   if 'mediated_practice_scope' in aff['basis'] else {}),
                 **({'affective_motif_object':copy(aff['basis']['affective_motif_object'])}
                    if 'affective_motif_object' in aff['basis'] else {}),
                 **({'affective_motif_objects':copy(aff['basis']['affective_motif_objects'])}
@@ -1322,6 +1323,8 @@ def compose(constitution,access,limit=50):
     affective_afterlife=annotate_activity_affects(
         constitution,attention['focus_access'],dynamics['candidate_actions'])
     currents+=affective_afterlife['currents']
+    from .expectation_afterlife import annotate_mediated_practice_affects
+    annotate_mediated_practice_affects(constitution,access,dynamics['candidate_actions'],active)
     notice_afterlife=annotate_notice_expectations(constitution,access,dynamics['candidate_actions'])
     currents+=notice_afterlife['currents']
     care_contradictions=annotate_care_contradictions(constitution,access,dynamics['candidate_actions'])

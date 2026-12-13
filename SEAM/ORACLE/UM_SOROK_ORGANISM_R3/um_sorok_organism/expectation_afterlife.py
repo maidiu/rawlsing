@@ -1612,6 +1612,16 @@ def _lived_affect_basis(owner,receipt,kind,sign=None,comparison=None,parent=None
         old=f['lived_affect']['basis']
         if old['clock']>=e['clock']:return None
         b['object_affect_constitution']=_lived_affect_object(a,f)
+        receiving=(b.get('exercised_lived_affect_motif_source') or {}).get('mediated_practice_course')
+        if receiving is not None:
+            # Distinct actual receiving course; original scope remains in
+            # the independently standing parent, not copied into its child.
+            b['mediated_practice_scope']=copy(receiving['scope'])
+            return b
+        inherited_mediated=old.get('mediated_practice_scope')
+        if inherited_mediated is not None:
+            if kind not in ('PRIVATE_COMPARISON','NONDECLARATIVE_REPRESENTATION'):return None
+            b['mediated_practice_scope']=copy(inherited_mediated)
         care=old.get('received_care_affect_scope')
         if care is not None:
             if (care.get('location')!=e['location'] or not any(q.get('kind')=='coactor_present' and q.get('source_actor')==care.get('giver_ref') for q in p.get('lived_affect_signs_analytic_only',[]))):return None
@@ -1654,7 +1664,69 @@ def _lived_affect_basis(owner,receipt,kind,sign=None,comparison=None,parent=None
     return b
 
 
+def has_practice_affect_scope(basis):
+    return any(k in basis for k in ('particular_practice_scope','mediated_practice_scope'))
+
+
+def practice_affect_scope(basis):
+    """One situated receiving-course contract, distinct historical source records.
+
+    Never rewrite an admitted basis, conflate affect identities or accept
+    competing scope declarations. Both owners keep their exact ancestry.
+    """
+    keys=[k for k in ('particular_practice_scope','mediated_practice_scope') if k in basis]
+    if len(keys)!=1:return None
+    key=keys[0];raw=basis[key]
+    target='practice_form_ref' if key=='particular_practice_scope' else 'target_form_ref'
+    if (not isinstance(raw,dict) or set(raw)!={target,'project_ref','operation','location'}
+            or not all(type(x) is str and x for x in raw.values())):return None
+    return {'target_form_ref':raw[target],'project_ref':raw['project_ref'],
+            'operation':raw['operation'],'location':raw['location']}
+
+
+def available_practice_affects(forms,dependent_ids,support,projects,location):
+    """Use actual independently reached practice and existing eligible means."""
+    support=set(support)
+    result=set()
+    for fid in dependent_ids:
+        scope=practice_affect_scope((forms[fid].get('lived_affect') or {}).get('basis',{}))
+        if not scope or scope['location']!=location:continue
+        target=scope['target_form_ref'];op=scope['operation']
+        if target not in support or op not in forms.get(target,{}).get('enables',[]):continue
+        if any(p.get('id')==scope['project_ref'] and op in p.get('means',[]) for p in projects):
+            result.add(fid)
+    return result
+
+
+def annotate_mediated_practice_affects(constitution,access,options,active):
+    """Common exact issued course reader for both historical entrances.
+
+    No extra option, pressure, permission or public statement; opposed
+    orientations remain separate. Clear stale derived rows on recomposition.
+    """
+    for option in options:
+        for alt in option.get('practical_alternatives',[]):
+            alt.pop('mediated_practice_affective_organizations',None)
+            op=alt.get('operation');pid=alt.get('project_id')
+            if (alt.get('actor')!=constitution.actor or alt.get('as_of_clock')!=constitution.clock
+                    or alt.get('binding_status')!='NO_ADDRESSED_PARTY'
+                    or alt.get('grounds_status')!='AVAILABLE_SINGLE_PROJECT_COURSE'
+                    or alt.get('world_request')!={'operation':op,'addressed_party_ref':None,'material_object_ref':None}):continue
+            rows=[]
+            for fid,f in active.items():
+                aff=f.get('lived_affect') or {};scope=practice_affect_scope(aff.get('basis',{}))
+                if (scope and scope['project_ref']==pid and scope['operation']==op
+                        and scope['location']==access.location
+                        and op in active.get(scope['target_form_ref'],{}).get('enables',[])):
+                    rows.append({'affect_ref':fid,'orientation':aff['course_orientation'],
+                                 'personal_sense_hypothesis':aff['personal_sense'],'depth':aff['depth'],
+                                 'not_a_choice_or_transferred_permission':True})
+            if rows:alt['mediated_practice_affective_organizations']=rows[-8:]
+
+
 def _lived_affect_scope(b):
+    practice=practice_affect_scope(b)
+    if practice is not None:return {'locations':[practice['location']]}
     source=b.get('self_affect_scope')
     care=b.get('received_care_affect_scope')
     if isinstance(care,dict):return {'locations':[care.get('location')],'counterpart':care.get('giver_ref')}
@@ -1730,8 +1802,9 @@ def possible_lived_affects(actor,experience,event_ref,selected=None,private_comp
                 append(_lived_affect_basis(actor,receipt,'OWN_SELECTED_HOUSEHOLD_COURSE',
                     sign=sign,parent=parent,household_course=course))
     # The earlier motif was operative during a distinct actual activity.
-    # Offer a separate valuation, not a mandatory revision of that motif.
-    if experience.get('own_action')=='REST' and experience.get('status')=='PERFORMED':
+    # Its existing project-free REST entrance and independently exercised
+    # ordinary project course entrance share the same semantic writer.
+    if experience.get('status')=='PERFORMED' and experience.get('own_action') not in (None,'WAIT'):
         from .relational_metabolism import exercised_lived_affect_motif_sources
         for source in exercised_lived_affect_motif_sources(actor,event_ref,experience['ref']):
             if source['source_forms'][0] in parents:
