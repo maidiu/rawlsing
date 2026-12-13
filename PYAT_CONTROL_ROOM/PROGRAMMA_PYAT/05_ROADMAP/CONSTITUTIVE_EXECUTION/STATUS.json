@@ -1,26 +1,26 @@
 {
   "schema": "PYAT_CEI_APPARATUS_BOOTSTRAP@2",
-  "status": "A_R2_FIXTURE_TESTED__RECIPROCAL_RETURNS_RECEIVED__UNSELECTED",
+  "status": "A_R4_EXECUTED_DETACHED_VIEWS__ELEVEN_ROLE_RETURNS_RECEIVED__UNSELECTED",
   "scope": "apparatus only, not product status",
   "selected_release": null,
   "candidate_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/00_START_HERE.md",
   "source_owner_lease": null,
   "roles": {
     "A": {
-      "state": "R2_CANDIDATE_PUBLISHED",
+      "state": "R4_CANDIDATE_PUBLISHED",
       "lease": "PRINCIPAL_SELECTED_CURRENT_SESSION_BOUNDED_CANDIDATE_WRITES_ONLY",
       "branch": "agent/pyat-cei-common-20261213-r1",
       "frontier_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/CURRENT_FRONTIER_A.md",
-      "receipt_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/20261213_R2_RECIPROCAL_RECEIVING.md",
+      "receipt_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/20261213_R4_OPERATIVE_VIEWS_AND_RECEIVING.md",
       "founding_head": "c411065827017942f167153e5536101a5ce0c260",
-      "code_commit": "c07d2e4366768eac2ddc8a01c8883a963a42dd84"
+      "code_commit": "7de8a655ca6a5249a70a698aefb824bf922ed639"
     },
     "B": {
       "state": "PRINCIPAL_LAUNCH_REPORTED__RETURN_OBSERVED",
       "lease": "ROLE_BOUNDED__EXTERNAL_EXCLUSIVITY_NOT_ATTESTED",
       "branch": "agent/pyat-cei-b-20261213-r1",
       "frontier_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-b-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/CURRENT_FRONTIER_B.md",
-      "receipt_locator": "https://github.com/maidiu/rawlsing/blob/9518abdc3010ecf07649dc6b3213d508a43ac9b8/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/B/20261213_B01_CURRENTNESS_AND_REALIZATION.md",
+      "receipt_locator": "https://github.com/maidiu/rawlsing/blob/37d25caf585b00bc7390afb92a025ddac45985e7/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/B/20261213_B04_RETAINED_SELECTED_CONSUMER.md",
       "founding_head": "c411065827017942f167153e5536101a5ce0c260",
       "received": [
         {
@@ -30,16 +30,40 @@
           "locator": "https://github.com/maidiu/rawlsing/blob/9518abdc3010ecf07649dc6b3213d508a43ac9b8/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/B/20261213_B01_CURRENTNESS_AND_REALIZATION.md",
           "disposition": "INCORPORATED_IN_APPARATUS_R2__NO_G5",
           "scope": "60 exact substitutions and stale nested executor adverse preserved; independent challenge predates R2"
+        },
+        {
+          "id": "B02",
+          "source_commit": "34a42df6880414c88ae5ed902b38677c6aa45667",
+          "blob": "39f80007ee7ba6408ad1236792809e93f54aea7c",
+          "locator": "https://github.com/maidiu/rawlsing/blob/34a42df6880414c88ae5ed902b38677c6aa45667/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/B/20261213_B02_EXACT_CUT_BUILDER_COURT.md",
+          "disposition": "INCORPORATED_EXACT_PATCH_AND_TESTS__DETACHED_EXECUTION",
+          "scope": "Actual eight-cut byte replay; B 7/7 resolver refusals. Patch applied verbatim in A R3, conserved in R4; 27 frontier entries and exact source-specific holds, cut isolation, strict JSON, scoped reads."
+        },
+        {
+          "id": "B03",
+          "source_commit": "92144ea7fd3ca1326139cef669f1dec8fef80d84",
+          "blob": "865eceaac444404b23d018cab51048cedae683d3",
+          "locator": "https://github.com/maidiu/rawlsing/blob/92144ea7fd3ca1326139cef669f1dec8fef80d84/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/B/20261213_B03_S04_OBSERVATION_CAUSAL_COURT.md",
+          "disposition": "RECEIVED_EXECUTED_GENERATED_SOURCE_COMPONENT_SCOPE",
+          "scope": "27/27 actual I03/S04 tests at R5, 21 inherited + 6 independent. Exact S04.4/S-I03 RECEIVE previews, no original science or product promotion."
+        },
+        {
+          "id": "B04",
+          "source_commit": "37d25caf585b00bc7390afb92a025ddac45985e7",
+          "blob": "c2e8eb1093beb38d65745221f2ea71b454cb9ac6",
+          "locator": "https://github.com/maidiu/rawlsing/blob/37d25caf585b00bc7390afb92a025ddac45985e7/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/B/20261213_B04_RETAINED_SELECTED_CONSUMER.md",
+          "disposition": "RECEIVED_EXECUTED_GENERATED_RETAINED_CONSUMER_AND_TESTED_OWNER_PROPOSAL",
+          "scope": "5/5 unmodified R5 generated retained cold court, 8/8 with guarded projection extension. #1447 owner receives exact patch, not A product write; 14→14 CAS reads, original projection explicitly held."
         }
       ],
-      "observed_head": "afc4ca90f0781f1ea9938125e84781758d5a77be"
+      "observed_head": "9bb9f82acbd84afa458a66505535a7645627a633"
     },
     "C": {
       "state": "PRINCIPAL_LAUNCH_REPORTED__RETURN_OBSERVED",
       "lease": "ROLE_BOUNDED__EXTERNAL_EXCLUSIVITY_NOT_ATTESTED",
       "branch": "agent/pyat-cei-c-20261213-r1",
       "frontier_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-c-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/CURRENT_FRONTIER_C.md",
-      "receipt_locator": "https://github.com/maidiu/rawlsing/blob/b2daf047702228de35c65939196fb329369d50d9/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/C/C_20261213_LABII_III_CONCEPT_SAMPLEABILITY_R1.md",
+      "receipt_locator": "https://github.com/maidiu/rawlsing/blob/a811d70833e4d5bea39a2f2339b2e591f4fae4fb/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/C/C04_POWER_REPRODUCTION_AND_BOUNDED_HOMOLOGY.md",
       "founding_head": "c411065827017942f167153e5536101a5ce0c260",
       "received": [
         {
@@ -57,16 +81,32 @@
           "locator": "https://github.com/maidiu/rawlsing/blob/b2daf047702228de35c65939196fb329369d50d9/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/C/C_20261213_LABII_III_CONCEPT_SAMPLEABILITY_R1.md",
           "disposition": "RECEIVED_AS_SOURCE_STATIC_CONSTRUCTIVE_PROPOSAL",
           "scope": "Preserve empirical distribution vs world eligibility vs fictional selection; role mirror pending"
+        },
+        {
+          "id": "C03",
+          "source_commit": "1bb8a649af60937137e5b3a2107309385f2f941d",
+          "blob": "7c58ff8b613c41df66f73c352eb8eb0d920a850b",
+          "locator": "https://github.com/maidiu/rawlsing/blob/1bb8a649af60937137e5b3a2107309385f2f941d/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/C/C03_RELATIONAL_ROLE_AND_HISTORICAL_TRANSFORMATION.md",
+          "disposition": "RECEIVED_SOURCE_STATIC_CORRESPONDENCE",
+          "scope": "Inquiry-relative role/referent, attempted access vs nonattempt; historical composition vs within-position change and separate institutional clocks. S01/S04/S05/S06/S07/S08/S09/S10; preserve R16 reuse."
+        },
+        {
+          "id": "C04",
+          "source_commit": "a811d70833e4d5bea39a2f2339b2e591f4fae4fb",
+          "blob": "53a336ef536d982aefdac4f4355400ac1635b4fd",
+          "locator": "https://github.com/maidiu/rawlsing/blob/a811d70833e4d5bea39a2f2339b2e591f4fae4fb/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/C/C04_POWER_REPRODUCTION_AND_BOUNDED_HOMOLOGY.md",
+          "disposition": "RECEIVED_SOURCE_STATIC_CORRESPONDENCE",
+          "scope": "Distinguish prevalence, reach, resource alignment, political command and reproduction; Q018/Q020 bounds only on admitted common target, no fabricated coupling or power. S06/S07/S09/S10; no estimator."
         }
       ],
-      "observed_head": "45b4105aa88f3849d96b913fc338d37d0bcc8790"
+      "observed_head": "d5e97f616d9770186918c5f46ae3da2142e61f31"
     },
     "D": {
-      "state": "PRINCIPAL_LAUNCH_REPORTED__RETURN_OBSERVED",
+      "state": "FINITE_ROLE_EXIT_REPORTED__D03_RECEIVED_AT_SOURCE_STATIC_SCOPE",
       "lease": "ROLE_BOUNDED__EXTERNAL_EXCLUSIVITY_NOT_ATTESTED",
       "branch": "agent/pyat-cei-d-20261213-r1",
       "frontier_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-d-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/CURRENT_FRONTIER_D.md",
-      "receipt_locator": "https://github.com/maidiu/rawlsing/blob/b73db54cd494ab2d0864190a9b06087649e9e717/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/D/D02_OBSERVATION_RECURSION_20261213.md",
+      "receipt_locator": "https://github.com/maidiu/rawlsing/blob/17d321c2d70e92ee0417d1b283b88d926b20b6f4/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/D/D03_DUAL_CONDITIONING_20261213.md",
       "founding_head": "c411065827017942f167153e5536101a5ce0c260",
       "received": [
         {
@@ -84,9 +124,17 @@
           "locator": "https://github.com/maidiu/rawlsing/blob/b73db54cd494ab2d0864190a9b06087649e9e717/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/D/D02_OBSERVATION_RECURSION_20261213.md",
           "disposition": "RECEIVED_AS_REUSE_AND_SCOPE_CORRECTION",
           "scope": "Q018/Q020 not outcome-nonresponse bounds; Q015 status/value and actual R16 recursive consumer; role mirror/frontier pending"
+        },
+        {
+          "id": "D03",
+          "source_commit": "17d321c2d70e92ee0417d1b283b88d926b20b6f4",
+          "blob": "3e68130ea15659d1bc09a3b6f4cb1cce7a7387bc",
+          "locator": "https://github.com/maidiu/rawlsing/blob/17d321c2d70e92ee0417d1b283b88d926b20b6f4/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/D/D03_DUAL_CONDITIONING_20261213.md",
+          "disposition": "RECEIVED_SOURCE_STATIC_DUAL_CONDITIONING__FINITE_ROLE_EXIT_REPORTED",
+          "scope": "Existing predicate and R08/C6/SEAM/SOROK actual reader routes; matched empirical/material changes, no inferred partner joint or actor history. #1173/#1524 competent receivers; #1179 jurisdiction hold and #1524 red retained."
         }
       ],
-      "observed_head": "b73db54cd494ab2d0864190a9b06087649e9e717"
+      "observed_head": "a4ce2d228cd9bc8f75110ffc7e6d1348284716bd"
     }
   },
   "native_receiving": "NOT_ESTABLISHED",
@@ -111,15 +159,9 @@
     },
     {
       "code": "HQ_CURRENTNESS_HOLD",
-      "scope": "integrated cold CLI, existing live resolver, independent B and actual builder receiving",
-      "owner": "A and independent B / incumbent G4",
-      "action": "execute exact cuts and obtain actual receiving; local git DNS unavailable"
-    },
-    {
-      "code": "HQ_CURRENTNESS_HOLD",
-      "scope": "Drive same-ID STATUS/frontier and R2 code/test mirror parity; C02/D02 latest mirror evidence",
-      "owner": "A for common, C/D for own lanes",
-      "action": "recover supported in-place update method; do not advance selected pointer"
+      "scope": "actual live Git/gh CLI, R4 distinct independent hostile review, actual authorized builder use and protected receiving",
+      "owner": "A and B / incumbent G4 and product owners",
+      "action": "detached exact-cut CLI now executed; live/owner-use scope remains held, do not conflate"
     }
   ],
   "no_product_task_selection": true,
@@ -130,12 +172,12 @@
     "recorded_older_baseline": "827714e83743056939894a39736d72ea16bdc6dd",
     "grade": "SOURCE_STATIC_OBSERVED_NOT_COMPLETE_LIVE_RECONCILIATION"
   },
-  "publication_state": "FOUNDING_PLUS_A_R2_UNSELECTED_CANDIDATE",
+  "publication_state": "FOUNDING_PLUS_A_R4_UNSELECTED_CANDIDATE",
   "common_branch": "agent/pyat-cei-common-20261213-r1",
   "drive_home": "https://drive.google.com/drive/folders/18UOnBdbTHwpfiAETPSgUW3dVfxz0HPM4",
   "library_home": "/Rawlsing/PYAT-G4-HQ/CONSTITUTIVE_EXECUTION",
   "coordination_pr": "https://github.com/maidiu/rawlsing/pull/1527",
-  "sync": "GITHUB_CANONICAL__LIBRARY_CODE_UPDATED__DRIVE_IN_PLACE_REPLACEMENTS_HELD",
+  "sync": "R4_CODE_PROPOSALS_TRIPLE_BYTE_MATCH__SAME_ID_UPDATE_RECOVERED__SUCCESSOR_CONTROL_READBACK_SEPARATE",
   "founding_content_commit": "c411065827017942f167153e5536101a5ce0c260",
   "manifest_sha256": "173232840be8d7969ecd888da83cf75b61aa1acfe91c047572eb2e8ab1e83281",
   "founding_file_count": 35,
@@ -164,6 +206,28 @@
       "native_execution": "NOT_RUN",
       "role_returns_received": 5,
       "semantic_conservation": "NOT_ADJUDICATED"
+    },
+    "a_r3": {
+      "code_commit": "e3c255bb682bee3e129599b562141efb7124353b",
+      "tests": "13/13_PASS_LOCAL_REAL_PIN_COURT",
+      "source_bytes": 4987481,
+      "resolver_bytes": 44765,
+      "resolver_grade": "B02_7_OF_7_DETACHED_REPLAY__A_BUILD_EXIT_2__ADDITIONAL_A_4_COMPLETE_3_TIMEOUT",
+      "live_git_gh": "NOT_RUN",
+      "builder_output_bytes": 18562,
+      "B02_R2_before_bytes": 59788,
+      "same_id_drive_repaired": "R2_CONTROL_AND_CODE_EXACT_READBACK"
+    },
+    "a_r4": {
+      "code_commit": "7de8a655ca6a5249a70a698aefb824bf922ed639",
+      "tests": "18/18_PASS_LOCAL_REAL_PIN_COURT",
+      "impact_N10W": "4_INCOMING_2_OUTGOING__N9_AND_N10E_REQUIRED_NOT_SATISFIED",
+      "frontier_N4": "17_DIRECT_2_SHARED_EXACT_PINS_1_SHARED_RESIDUAL",
+      "receive": "2_EXACT_ADDITIVE_PREVIEWS_NO_NATIVE_WRITE",
+      "role_returns_received_total": 11,
+      "native_execution": "NOT_RUN_BY_A",
+      "independent_review_R4": "NOT_ESTABLISHED",
+      "mirror_code_proposals": "EXACT_GITHUB_DRIVE_LIBRARY_BYTES"
     }
   }
 }
