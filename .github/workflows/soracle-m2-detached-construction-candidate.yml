@@ -10,43 +10,32 @@ on:
 permissions:
   contents: read
 jobs:
-  actual-convergence-material-successor:
+  actual-facseamile-changing-life:
     if: github.event.pull_request.number == 1525 && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 18
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: e8f0fa1ca08204c5a4acbc36a586b7ce1f5a9fcd
+          ref: 37a9957e6ea2a200c637b3c9f79c2c80ed37dc83
           fetch-depth: 5
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: exact inter-pool production and circulation candidate
+      - name: verify exact M2 C-compatible candidate
         run: |
-          test "$(git rev-parse HEAD)" = e8f0fa1ca08204c5a4acbc36a586b7ce1f5a9fcd
-          test "$(git rev-parse HEAD^)" = 9dcea4f4270e7d742f8890a4df97f7cf2803d346
-          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/material_provisioning.py)" = 2bbec4c738658fffccc34b4df5d365bf815656ca
-          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h363_polycentric_stock.py)" = d14ca8ce46867bd15169efa7d2f27b722c9850d4
-          test "$(git rev-parse HEAD^2)" = 87553c7035038ebaa290f6eb28c5a9d67de7f902
-          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/continuity_clock.py)" = fb4c6a72c11189d5a037fb219af2a18c64cb4f34
-          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h368_interpool_reproduction.py)" = 04911b9b930ec6544fa01d11f4c8f69fa047e22f
-          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py)" = 29b7d025d87efb60b68cacba22404174f2fd8acd
-          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h374_interpool_course.py)" = 231a3f9beee229c6e1d5ccd449844bf58d30fe4a
-          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h378_stock_interruption.py)" = bf6027234be28946367a9543d7da1380be3317ba
-          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/practical_inquiry.py)" = 45fbdd4161cb1803ad4404a2ad79be2a37045110
-          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/historical_formation.py)" = 970d90726e3f922206749707682d436a6fd40134
-          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h387_public_stock_result.py)" = b096beb39ffde7ce6e6493ea75d0de3f0673a3e3
-          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h398_live_food_circuit.py)" = 0024ad7be3054a0918d80a65066707dc712da417
-          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/constitution.py)" = 6d9107be96d24d5da3e60cb01b521241fe9eb3ac
-      - name: material boundary and inherited supply regression in both modes
+          test "$(git rev-parse HEAD)" = 37a9957e6ea2a200c637b3c9f79c2c80ed37dc83
+          test "$(git rev-parse HEAD^)" = 76670279de79201a0eac2acee99565b02adfd0de
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/institutional_lifecycle.py)" = ebdbabf9eb03ec41eee5a2ef6f10492dfe25c98c
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h413_changing_price_life.py)" = 43cee829fb44e49dd20b7fa4871cf12e2798e857
+      - name: actual changing life and incumbent lifecycle, material and household regression
         working-directory: SEAM/ORACLE/UM_SOROK_ORGANISM_R3
         env:
           PYTHONPATH: ".:tests"
         run: |
           set +e
-          tests=(tests.test_h398_live_food_circuit tests.test_convergence_project_free_meal_compression tests.test_h37_m2_food_production_household tests.test_h387_public_stock_result tests.test_inference_contextual_meaning tests.test_inference_lab_r17 tests.test_inference_handoffs_r1 tests.test_h374_interpool_course tests.test_h378_stock_interruption tests.test_inference_lab_surface_r23 tests.test_h368_interpool_reproduction tests.test_h363_polycentric_stock tests.test_h285_controllerless_stock tests.test_h38_m2_institutional_supply tests.test_h329_stock_circulation tests.test_h325_stock_household tests.test_h351_stock_reopening tests.test_h356_stock_input_meaning tests.test_h336_stock_inquiry tests.test_h137_originary_world tests.test_convergence_prospective_stock_means)
+          tests=(tests.test_h413_changing_price_life tests.test_h48_m2_institutional_lifecycle tests.test_h37_m2_food_production_household tests.test_h38_m2_institutional_supply tests.test_h40_m2_household_reproduction tests.test_h46_m2_residential_continuity tests.test_h137_originary_world)
           python -m unittest -v "${tests[@]}"
           normal=$?
           python -O -m unittest -v "${tests[@]}"
