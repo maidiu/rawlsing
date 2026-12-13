@@ -1,0 +1,29 @@
+EXACT UNMODIFIED PROTECTED R112: inherited progressive and signed R08 tests
+..........................                                               [100%]
+26 passed in 5.52s
+EXACT UNMODIFIED DIRECT R112: original red court
+same supplied prefixes: training ELIGIBLE→BLOCKED; exit WITHIN→CONSTRAINED; exact cells unchanged
+..accepted contradictory inputs: ['outer target', 'outer conditioners', 'release_ref', 'risk_set_ref', 'target', 'conditioners', 'missing release_ref', 'missing risk_set_ref']
+F
+=================================== FAILURES ===================================
+_________ test_wrong_envelope_or_source_does_not_enter_positive_reader _________
+
+    def test_wrong_envelope_or_source_does_not_enter_positive_reader():
+        c,t0,_,ps=fixture();accepted=[]
+        for name,p in mutations(ps[0]):
+            try:serve(c,t0,(p,))
+            except WorldConditionedProgressiveError:continue
+            accepted.append(name)
+        print('accepted contradictory inputs:',accepted)
+>       assert not accepted
+E       AssertionError: assert not ['outer target', 'outer conditioners', 'release_ref', 'risk_set_ref', 'target', 'conditioners', ...]
+
+../returns/B09_R112_SCOPE_COURT.py:77: AssertionError
+=========================== short test summary info ============================
+FAILED ../returns/B09_R112_SCOPE_COURT.py::test_wrong_envelope_or_source_does_not_enter_positive_reader - AssertionError: assert not ['outer target', 'outer conditioners', 'release_ref', 'risk_set_ref', 'target', 'conditioners', ...]
+1 failed, 2 passed in 0.23s
+DETACHED PROPOSAL: actual inherited and new courts
+same supplied prefixes: training ELIGIBLE→BLOCKED; exit WITHIN→CONSTRAINED; exact cells unchanged
+..accepted contradictory inputs: []
+.............................
+31 passed in 6.15s
