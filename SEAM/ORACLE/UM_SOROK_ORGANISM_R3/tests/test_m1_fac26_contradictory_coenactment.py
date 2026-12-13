@@ -16,7 +16,7 @@ class ContradictoryCoenactment(unittest.TestCase):
         op='INSPECT' if material else 'SING'
         sign_kind='performed_'+op.lower()
         stage={'new':not material,'act':'WAIT','acquire':3 if plural else 1,'direct':False,'extra':False,'counter':False};offers=[]
-        objects=[]
+        objects=[];revision_offers=[];revision_target=[]
         def bound_options(p):
             return [a for o in p['options'] if o['action']==op for a in o.get('practical_alternatives',[])
                     if a.get('grounds_status')=='PRESENT_MATERIAL_OBJECT_NOT_ASSUMED_MOTIVE']
@@ -49,6 +49,8 @@ class ContradictoryCoenactment(unittest.TestCase):
                     self.assertTrue(row['contradiction_not_resolved_by_positive_joint_course'])
                     from um_sorok_organism.psychodynamics import choose_relational_coenactment
                     self.assertIsNone(choose_relational_coenactment(p['options'],p['actor']['body']))
+                    if mode in ('revise','decline_revision','forge_revision'):
+                        revision_target[:]=[row['motif_ref']]
                     if mode=='unattributed':
                         return {'task':task,'action':op,**({'practical_option_id':row['option_ref']} if material else {})}
                     return {'task':task,'action':op,'relational_coenactment_ref':row['id'],'practical_option_id':row['option_ref']}
@@ -90,6 +92,17 @@ class ContradictoryCoenactment(unittest.TestCase):
                     'cues':[sign_kind],'enables':[op],'strength':.05,'scope':{'locations':['home']},
                     'tendencies':[{'action':op,'polarity':'APPROACH' if extra else 'WITHHOLD'}]},
                     'formation_basis':{'experience_ref':e['ref'],'cue_refs':[sign['id']],'prior_episode_refs':[],'source_form_refs':[]}}]}
+            if stage['act']=='JOINT' and mode in ('revise','decline_revision','forge_revision'):
+                rows=[q for q in p.get('historically_possible_coactivation_revisions',[])
+                      if 'elected_contradiction_receipt' in q['basis']]
+                revision_offers.extend(copy.deepcopy(rows))
+                self.assertEqual(len(rows),3)
+                if mode!='decline_revision':
+                    q,=[q for q in rows if q['basis']['motif_ref']==revision_target[0]]
+                    return {'task':task,'candidates':[{'kind':'REORGANIZE_RELATIONAL_MOTIF',
+                        'motif_id':revision_target[0],
+                        'coactivation_revision_basis_ref':'invented' if mode=='forge_revision' else q['basis_ref'],
+                        'new_relation':'COMPETES','new_polarity':'WITHHOLD'}]}
             if stage['act']=='REST':
                 rows=p.get('historically_possible_coenactment_formations',[]);offers.extend(copy.deepcopy(rows))
                 if rows and mode not in ('abstain','unattributed'):
@@ -127,8 +140,38 @@ class ContradictoryCoenactment(unittest.TestCase):
                     rt.step('a')
                 self.assertEqual(rt.ledger.actor('a'),before);self.assertEqual(rt.ledger.world(),world)
                 return
+            if mode=='forge_revision':
+                before=rt.ledger.actor('a');world=rt.ledger.world()
+                with self.assertRaisesRegex(InvalidDevelopment,'COACTIVATION_REVISION_UNISSUED'):
+                    rt.step('a')
+                self.assertEqual(rt.ledger.actor('a'),before);self.assertEqual(rt.ledger.world(),world)
+                return
             self.assertEqual(rt.step('a')['attempt'],op)
             actor=rt.ledger.actor('a')[1];witness=actor['evidence_paths'][-1]['pre_world_operative_policy_witness_analytic_only']
+            if mode in ('revise','decline_revision'):
+                from um_sorok_organism.relational_metabolism import project_coactivation_motif
+                self.assertEqual(len(revision_offers),3)
+                m,=[m for m in actor['relational_motifs'] if m['id']==revision_target[0]]
+                q=project_coactivation_motif(actor,m)
+                self.assertEqual(q['effects'][0]['polarity'],'WITHHOLD' if mode=='revise' else 'APPROACH')
+                if mode=='revise':
+                    rev,=q['coactivation_effect_revisions']
+                    self.assertEqual(rev['basis']['previous_effect']['polarity'],'APPROACH')
+                    self.assertEqual(rev['basis']['elected_contradiction_receipt']['coenactment_ref'],
+                                     witness['relational_coenactment']['id'])
+                    # The actual subsequent psychodynamic consumer changes,
+                    # rather than merely storing a revised interpretation.
+                    world=rt.ledger.world()[1]
+                    situated=compose(materialize(actor,world),actor_access(actor,world))
+                    currents=[c for c in situated.currents if c.get('kind')=='RELATIONALLY_MEDIATED_ACTION_CURRENT'
+                              and c.get('motif_ref')==m['id'] and c.get('action')==op]
+                    self.assertEqual([c['polarity'] for c in currents],['WITHHOLD'])
+                    cut=copy.deepcopy(actor)
+                    path=next(p for p in cut['evidence_paths'] if p['event']==rev['basis']['event_ref'])
+                    path.pop('pre_world_operative_policy_witness_analytic_only')
+                    projected=project_coactivation_motif(cut,next(x for x in cut['relational_motifs'] if x['id']==m['id']))
+                    self.assertEqual(projected['effects'][0]['polarity'],'APPROACH')
+                    self.assertFalse(projected['coactivation_effect_revisions'])
             if mode!='unattributed':
                 selected=witness['relational_coenactment']
                 expected=['song-caution']
@@ -147,7 +190,7 @@ class ContradictoryCoenactment(unittest.TestCase):
                 with self.assertRaisesRegex(InvalidDevelopment,'UNQUALIFIED_COENACTMENT_FORMATION_SOURCE'):rt.step('a')
                 self.assertEqual(rt.ledger.actor('a')[1],old);self.assertEqual(rt.ledger.world()[1],w);return
             self.assertEqual(rt.step('a')['status'],'PERFORMED');a=rt.ledger.actor('a')[1];w=rt.ledger.world()[1]
-            self.assertEqual(bool(offers),mode!='unattributed');formed=mode=='admit';self.assertEqual('new-rest' in a['forms'],formed)
+            self.assertEqual(bool(offers),mode!='unattributed');formed=mode in ('admit','revise','decline_revision');self.assertEqual('new-rest' in a['forms'],formed)
             if formed:
                 f=a['forms']['new-rest'];b=f['historical_formation']['coenactment_formation_basis'];self.assertTrue(historical_form_standing(a,f))
                 for field,ref in [('lived_genesis_episodes',b['prior_episode_ref']),('lived_genesis_episodes',b['receiving_episode_ref']),('relational_motifs',b['motif_ref'])]:
@@ -220,3 +263,9 @@ class ContradictoryCoenactment(unittest.TestCase):
                 for mode in ('admit','abstain','unattributed','forge'):
                     with self.subTest(mode=mode,plural=plural):
                         self.arm(str(Path(d)/(str(plural)+mode+'.db')),mode,plural=plural,mediated_only=True)
+
+    def test_elected_contradiction_can_reorganize_one_mediation(self):
+        with tempfile.TemporaryDirectory() as d:
+            for mode in ('revise','decline_revision','forge_revision'):
+                with self.subTest(mode=mode):
+                    self.arm(str(Path(d)/(mode+'.db')),mode,plural=True,mediated_only=True)
