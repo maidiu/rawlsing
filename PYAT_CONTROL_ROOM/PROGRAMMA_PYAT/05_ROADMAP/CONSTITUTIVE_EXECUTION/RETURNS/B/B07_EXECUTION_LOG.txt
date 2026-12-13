@@ -1,0 +1,52 @@
+UNMODIFIED R17 positive court:
+actual R17 offer counts {('0', '0'): 2, ('1', '1'): 2} gate PERMITTED / BLOCKED
+actual R17 offer counts {('0', '0'): 1, ('1', '1'): 3} gate PERMITTED / BLOCKED
+....actual solo world effect: admitted PERFORMED -1 food units
+actual solo world effect: excluded BLOCKED 0 food units
+actual solo world effect: None PARTIAL 0 food units
+actual solo world effect: admitted PERFORMED -1 food units
+actual solo world effect: excluded BLOCKED 0 food units
+actual solo world effect: None PARTIAL 0 food units
+.
+5 passed in 8.65s
+
+UNMODIFIED R17 adverse court (expected red):
+unrefused inconsistent R16 outer fields: ['drop-unexamined', 'relabel-unexamined', 'drop-menu', 'scheduler-state', 'initial-concept', 'source-mode', 'checkpoint-redundant-unvisited', 'search-ref']
+F.
+=================================== FAILURES ===================================
+__________________ test_r17_conserves_whole_inquiry_frontier ___________________
+
+concepts = {False: ({'actor_v3_effect': False, 'checkpoint': {'completeness_state': 'EXPLORATORY_POLICY_FRONTIER_EXHAUSTED', 'con...NT_UNVERIFIED', 'mapping_edition_dependencies': 'NEEDS_C11_SOURCE_ISSUED_MAPPING_VERSION_REF_IN_QUERY_AND_FACT', ...})}
+
+    def test_r17_conserves_whole_inquiry_frontier(concepts):
+        partial=concepts['partial'][0]
+        assert formation_repertoire_offers(partial)['unexamined']==partial['unexamined']
+        accepted=[]
+        for name,bad in corruptions(partial):
+            try:formation_repertoire_offers(bad)
+            except ValueError:continue
+            accepted.append(name)
+        print('unrefused inconsistent R16 outer fields:',accepted)
+>       assert not accepted
+E       AssertionError: assert not ['drop-unexamined', 'relabel-unexamined', 'drop-menu', 'scheduler-state', 'initial-concept', 'source-mode', ...]
+
+../returns/B07_R17_FRONTIER_COURT.py:29: AssertionError
+=========================== short test summary info ============================
+FAILED ../returns/B07_R17_FRONTIER_COURT.py::test_r17_conserves_whole_inquiry_frontier - AssertionError: assert not ['drop-unexamined', 'relabel-unexamined', 'drop-menu', 'scheduler-state', 'initial-concept', 'source-mode', ...]
+1 failed, 1 passed in 6.47s
+
+DETACHED R17 PROPOSAL combined court:
+actual R17 offer counts {('0', '0'): 2, ('1', '1'): 2} gate PERMITTED / BLOCKED
+actual R17 offer counts {('0', '0'): 1, ('1', '1'): 3} gate PERMITTED / BLOCKED
+....actual solo world effect: admitted PERFORMED -1 food units
+actual solo world effect: excluded BLOCKED 0 food units
+actual solo world effect: None PARTIAL 0 food units
+actual solo world effect: admitted PERFORMED -1 food units
+actual solo world effect: excluded BLOCKED 0 food units
+actual solo world effect: None PARTIAL 0 food units
+.unrefused inconsistent R16 outer fields: []
+..R16 retained route: 3 retained reads, 0 new I03; 16/16/8 cohort sizes
+...observation diagnostics: OBSERVED_FULL_CASE_COHORT__DESCRIPTIVE_ONLY 16 selected ['entitlement', 'property', 'authority']
+.observation diagnostics: ORIGINAL_I03_NONPOSITIVE__COHORT_NOT_QUALIFIED 15 selected ['entitlement', 'property']
+.........
+20 passed in 28.04s
