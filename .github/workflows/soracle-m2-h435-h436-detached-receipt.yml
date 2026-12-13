@@ -40,3 +40,49 @@ jobs:
           optimized=$?
           echo "normal=$normal optimized=$optimized"
           test "$normal" = 0 && test "$optimized" = 0
+  exact-c-procurement-diagnostic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 6e4500845fbf8caa97f2f3775039670a65b10073
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: inspect exact failing current procurement edge
+        working-directory: SEAM/ORACLE/UM_SOROK_ORGANISM_R3
+        env:
+          PYTHONPATH: ".:tests"
+        run: |
+          test "$(git rev-parse HEAD)" = 6e4500845fbf8caa97f2f3775039670a65b10073
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from tempfile import TemporaryDirectory
+          from tests import test_ha_inspected_alternative_market as t
+          from um_sorok_organism import household_reproduction as h
+          from um_sorok_organism.historical_formation import historical_form_standing
+          original=h.procurement_formed_inquiry_alternatives
+          def spy(w,a,e,s,notice):
+              out=original(w,a,e,s,notice)
+              if a['id']=='mother' and 'procurement-meaning' in a.get('forms',{}) and e.location=='workshop':
+                  src=h._procurement_form_sources(w,a)
+                  form=a['forms']['procurement-meaning']
+                  record={'clock':w['clock'],'standing':historical_form_standing(a,form),
+                    'form_cues':form.get('cues'),'form_scope':form.get('scope'),
+                    'access_cues':[{'kind':c.get('kind'),'tags':c.get('tags')} for c in e.cues],
+                    'candidate_actions':[x['action'] for x in s['candidate_actions']],
+                    'recruited_ids':[f['id'] for f in s['recruited']],
+                    'source_forms':[x['form_ref'] for x in src],
+                    'notice_objects':[x.get('world_request',{}).get('material_object_ref') for x in notice],
+                    'qualified_local_options':[bool(h._procurement_inquiry_option(a['id'],w['clock'],e.location,z,b)) for z in src for b in notice],
+                    'actual_options':len(out)}
+                  print('PROCUREMENT_DIAGNOSTIC',json.dumps(record,sort_keys=True),flush=True)
+              return out
+          h.procurement_formed_inquiry_alternatives=spy
+          t.procurement_formed_inquiry_alternatives=spy
+          with TemporaryDirectory() as d:
+              t.AlternativeMarketCourse().arm(Path(d)/'life','read_funded_form',[])
+          PY
