@@ -4,7 +4,7 @@ World consequences can be unilateral, imposed, cooperative, or refused.
 from .types import Attempt, Resolution, copy, stable_id, digest, GRADE
 from .organism import eligible
 from .material_succession import OPERATIONS as TITLE_OPERATIONS,settle_title_action
-from .ordinary_mobility import route_available, record_crossing, settle_dependent_mobility, departure_release
+from .ordinary_mobility import route_available, record_crossing, settle_dependent_mobility, departure_release, route_fare_plan
 from .household_reproduction import OPERATIONS as HOUSEHOLD_OPERATIONS, settle_household_action
 from .residential_tenure import OPERATIONS as RESIDENCE_OPERATIONS, settle_residential_action, residence_entry_allowed
 from .dependent_care import OPERATIONS as DEPENDENT_CARE_OPERATIONS, settle_care_arrangement
@@ -1022,6 +1022,8 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
             status='BLOCKED';output='OBJECTIVE_ROUTE_UNAVAILABLE'
         elif attempt.action=='CARRY_OBJECT' and departure_release(world,actors,aid,target) is None:
             status='BLOCKED';output='DEPENDENT_ACTUAL_CARE_HANDOFF_UNAVAILABLE'
+        elif attempt.action=='CARRY_OBJECT' and route_fare_plan(world,aid,route_available(world,loc,target,'OBJECT')[1]) is None:
+            status='BLOCKED';output='MOBILITY_FARE_UNAFFORDABLE'
         else:
             release=departure_release(world,actors,aid,target) if attempt.action=='CARRY_OBJECT' else None
             ordinary_object_act=settle_ordinary_object(world,aid,'ACTOR',loc,attempt.action,attempt.object_ref,target)
@@ -1037,6 +1039,7 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
                 permitted,edge=route_available(world,loc,attempt.object_ref,'ACTOR')
                 release=departure_release(world,actors,aid,attempt.object_ref) if permitted else None
                 if permitted and release is None:status='BLOCKED';output='DEPENDENT_ACTUAL_CARE_HANDOFF_UNAVAILABLE'
+                elif permitted and route_fare_plan(world,aid,edge) is None:status='BLOCKED';output='MOBILITY_FARE_UNAFFORDABLE'
                 elif permitted:
                     if edge is not None:mobility_ref=record_crossing(world,aid,loc,attempt.object_ref,'ACTOR',edge,care_release=release)
                     world['positions'][aid]=attempt.object_ref;actor['location']=attempt.object_ref

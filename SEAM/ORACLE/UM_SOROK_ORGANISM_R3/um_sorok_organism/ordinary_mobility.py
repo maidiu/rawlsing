@@ -11,10 +11,73 @@ SUPERVISION_POLICY='SOURCEFREE_ACTUAL_CARE_DEPARTURE_R1'
 
 def _integer(x):return type(x) is int and x>=0
 
+def _fare_terms(world,edge):
+    """Optional fare for a fictional carrier's actual crossing, not for a human."""
+    if edge is None or 'fare' not in edge:return None
+    from .world import _cash_amount
+    q=edge['fare']
+    if (type(q) is not dict or set(q)!={'source_ref','provider','amount'}
+            or type(q['source_ref']) is not str or not q['source_ref']
+            or type(q['provider']) is not str or q['provider'] not in world.get('institutions',{})
+            or q['provider'] not in world.get('accounts',{}) or 'HUMAN' in edge['modes']):
+        raise ValueError('MOBILITY_FARE_UNQUALIFIED_SOURCE')
+    amount=_cash_amount(q['amount'],'MOBILITY_INVALID_FARE')
+    if amount<=0:raise ValueError('MOBILITY_FARE_NOT_POSITIVE')
+    return {'source_ref':q['source_ref'],'provider':q['provider'],'amount':amount}
+
+
+def route_fare_plan(world,participant,edge):
+    """Read actual means without charging or declaring actor knowledge.
+
+    None means an objective affordability refusal. An absent price policy
+    remains the incumbent no-fare route, never a fabricated subsidy.
+    """
+    q=_fare_terms(world,edge)
+    if q is None:return {}
+    from .world import _cash_amount,_exact_material_delta
+    accounts=world['accounts'];provider=q['provider'];amount=q['amount']
+    if participant not in accounts or participant==provider:return None
+    payer_before=_cash_amount(accounts[participant],'MOBILITY_PAYER_CASH')
+    provider_before=_cash_amount(accounts[provider],'MOBILITY_PROVIDER_CASH')
+    if payer_before<amount:return None
+    return {'source_ref':q['source_ref'],'payer':participant,'provider':provider,
+        'amount':amount,'payer_before':payer_before,'provider_before':provider_before,
+        'payer_after':_exact_material_delta(payer_before,-amount,'MOBILITY_PAYER_DEBIT'),
+        'provider_after':_exact_material_delta(provider_before,amount,'MOBILITY_PROVIDER_CREDIT')}
+
+
+def _fare_claim(row):
+    return {'kind':'TRANSPORT_FARE','clock':row['clock']-1,'crossing_ref':row['id'],
+        'route_ref':row['route_ref'],'mode':row['mode'],
+        'settlement':copy(row['fare_settlement']),
+        'not_personal_knowledge_or_ownership_or_child_assent':True,'grade':GRADE}
+
+
+def _validate_fare_receipt(world,edge,row):
+    q=_fare_terms(world,edge);f=row.get('fare_settlement')
+    if q is None:
+        if 'fare_settlement' in row:raise ValueError('MOBILITY_FARE_WITHOUT_SOURCE')
+        return None
+    from .world import _cash_amount,_exact_material_delta
+    if (type(f) is not dict or set(f)!={'source_ref','payer','provider','amount','payer_before','provider_before','payer_after','provider_after'}
+            or f['source_ref']!=q['source_ref'] or f['provider']!=q['provider']
+            or f['payer']!=row['participant'] or f['payer']==f['provider']
+            or _cash_amount(f['amount'],'MOBILITY_FARE_RECEIPT_AMOUNT')!=q['amount']):
+        raise ValueError('MOBILITY_FARE_RECEIPT_DIVERGENCE')
+    p=_cash_amount(f['payer_before'],'MOBILITY_FARE_PRIOR_PAYER')
+    v=_cash_amount(f['provider_before'],'MOBILITY_FARE_PRIOR_PROVIDER')
+    if (p<q['amount']
+            or _cash_amount(f['payer_after'],'MOBILITY_FARE_AFTER_PAYER')!=_exact_material_delta(p,-q['amount'],'MOBILITY_FARE_DEBIT')
+            or _cash_amount(f['provider_after'],'MOBILITY_FARE_AFTER_PROVIDER')!=_exact_material_delta(v,q['amount'],'MOBILITY_FARE_CREDIT')):
+        raise ValueError('MOBILITY_FARE_RECEIPT_DIVERGENCE')
+    return _fare_claim(row)
+
+
 def _network(world):
     n=world.get('ordinary_route_network')
     if n is None:
-        if world.get('ordinary_mobility_history'):raise ValueError('MOBILITY_NETWORK_REMOVED')
+        if (world.get('ordinary_mobility_history') or any(q.get('kind')=='TRANSPORT_FARE' for q in world.get('material_claims',[]))):
+            raise ValueError('MOBILITY_NETWORK_REMOVED')
         return None
     if (type(n) is not dict or n.get('policy')!=POLICY or not isinstance(n.get('source_ref'),str)
             or not n['source_ref'] or type(n.get('edges')) is not list):raise ValueError('INVALID_ROUTE_NETWORK')
@@ -27,8 +90,8 @@ def _network(world):
             or type(e.get('modes')) is not list or not e['modes'] or len(set(e['modes']))!=len(e['modes'])
             or any(m not in ('ACTOR','HUMAN','DEPENDENT','OBJECT') for m in e['modes'])):
             raise ValueError('INVALID_ROUTE_EDGE')
-        ids.add(e['id'])
-    seen=set()
+        ids.add(e['id']);_fare_terms(world,e)
+    seen=set();expected_fares=[]
     for r in world.get('ordinary_mobility_history',[]):
         if r.get('network_digest')!=digest(n):raise ValueError('MOBILITY_NETWORK_CHANGED')
         key=r.get('id');basis={k:v for k,v in r.items() if k!='id'}
@@ -38,6 +101,8 @@ def _network(world):
         if key in seen or key!=stable_id('ordinary_mobility',basis) or len(edges)!=1:
             raise ValueError('INVALID_MOBILITY_HISTORY')
         seen.add(key)
+        fare_claim=_validate_fare_receipt(world,edges[0],r)
+        if fare_claim is not None:expected_fares.append(fare_claim)
         if r.get('dependent') is not None:
             c=world.get('dependent_mobility_authorities',{}).get(r['dependent'])
             if c is None or r.get('authority_digest')!=digest(c):raise ValueError('DEPENDENT_MOBILITY_AUTHORITY_CHANGED')
@@ -46,6 +111,8 @@ def _network(world):
                 if not delegated_crossing_valid(world,r['participant'],r['dependent'],r['clock']-1,r['destination'],r.get('delegation_ref')):
                     raise ValueError('DEPENDENT_MOBILITY_DELEGATION_CHANGED')
         if 'care_release' in r:_validate_care_release(world,r)
+    claims=[q for q in world.get('material_claims',[]) if q.get('kind')=='TRANSPORT_FARE']
+    if claims!=expected_fares:raise ValueError('MOBILITY_FARE_CLAIM_DIVERGENCE')
     return n
 
 def route_available(world,origin,destination,mode,clock=None):
@@ -193,15 +260,27 @@ def record_crossing(world,participant,origin,destination,mode,edge,*,dependent=N
     n=_network(world)
     if n is None and dependent is None:return None
     if n is None or edge is None:raise ValueError('UNQUALIFIED_MOBILITY_CROSSING')
+    if (edge not in n['edges'] or edge['origin']!=origin or edge['destination']!=destination
+            or mode not in edge['modes'] or not edge['first_clock']<=world['clock']<=edge['last_clock']):
+        raise ValueError('UNQUALIFIED_MOBILITY_CROSSING')
+    fare=route_fare_plan(world,participant,edge)
+    if fare is None:raise ValueError('MOBILITY_FARE_UNAFFORDABLE')
     row={'clock':world['clock']+1,'participant':participant,'origin':origin,'destination':destination,
          'mode':mode,'route_ref':edge['id'],'network_digest':digest(n),'dependent':dependent,
          'authority_digest':digest(authority) if authority is not None else None,
          **({'delegation_ref':delegation_ref} if delegation_ref else {}),
          **({'care_release':copy(care_release)} if care_release else {}),
+         **({'fare_settlement':copy(fare)} if fare else {}),
          'not_recipient_consent_or_private_meaning':True,'not_unobserved_microhistory':True}
     row['id']=stable_id('ordinary_mobility',row)
     hist=world.setdefault('ordinary_mobility_history',[])
     if any(r.get('id')==row['id'] for r in hist):raise ValueError('DUPLICATE_MOBILITY_CROSSING')
+    if fare:
+        # The fare is settled by this one existing actual crossing writer.
+        # No transfer for a refused, imagined, offered or merely feasible trip.
+        world['accounts'][fare['payer']]=fare['payer_after']
+        world['accounts'][fare['provider']]=fare['provider_after']
+        world.setdefault('material_claims',[]).append(_fare_claim(row))
     hist.append(row);return row['id']
 
 def _dependent_mobility_opening(world,actors,carrier,child,destination):
@@ -232,6 +311,7 @@ def _dependent_mobility_opening(world,actors,carrier,child,destination):
     if not allowed:return None,'OBJECTIVE_ROUTE_UNAVAILABLE'
     release=departure_release(world,actors,carrier,destination,carried_child=child)
     if release is None:return None,'DEPENDENT_ACTUAL_CARE_HANDOFF_UNAVAILABLE'
+    if route_fare_plan(world,carrier,edge) is None:return None,'MOBILITY_FARE_UNAFFORDABLE'
     return {'origin':loc,'edge':edge,'authority':c,'delegation_ref':delegation['id'] if delegation else None,
             'care_release':release},'QUALIFIED_DEPENDENT_MOBILITY_OPENING'
 

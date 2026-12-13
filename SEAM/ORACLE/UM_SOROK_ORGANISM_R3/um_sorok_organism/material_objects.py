@@ -1494,8 +1494,10 @@ def settle_artifact_custody(world,actors,attempt,location):
         elif op=='CARRY_ARTIFACT':
             if target==location or target not in contractual['destinations'] or ((now>deadline or return_only) and target!=origin):
                 return denied('ARTIFACT_DESTINATION_NOT_AUTHORIZED')
-            from .ordinary_mobility import route_available
-            if not route_available(world,location,target,'OBJECT')[0]:return denied('OBJECTIVE_ROUTE_UNAVAILABLE')
+            from .ordinary_mobility import route_available,route_fare_plan
+            route_open,edge=route_available(world,location,target,'OBJECT')
+            if not route_open:return denied('OBJECTIVE_ROUTE_UNAVAILABLE')
+            if route_fare_plan(world,aid,edge) is None:return denied('MOBILITY_FARE_UNAFFORDABLE')
             if evaluate_material_conjunction(world,aid,location,'MOVE')['decision'] in ('BLOCKED','UNRESOLVED'):
                 return denied('ARTIFACT_CARRIER_CANNOT_MOVE')
             site=world['sites'][target]
