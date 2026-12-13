@@ -152,7 +152,7 @@ def freeze_operative_witness(actor_id,clock,options,chosen_action,proposal,provi
         elif (set(expected)!=set(opt.get('support_currents',[]))
                 or opt.get('psychodynamic_status')!='ACQUIRED_APPROACH_WITHOUT_RECORDED_COUNTERCURRENT'):
             raise ValueError('OPERATIVE_UNQUALIFIED_RELATIONAL_COENACTMENT')
-        extended=bool(r.get('additional_direct_grounds') or opposed or r.get('additional_mediated_grounds'))
+        extended=bool(r.get('determination_mode') or r.get('additional_direct_grounds') or opposed or r.get('additional_mediated_grounds'))
         native=provider_grade=='SOURCEFREE_RULE_BASED_PLACEHOLDER_NO_LLM'
         if (extended or not legacy) and (native or r.get('semantic_selection_only') is not True
                 or set(proposal)-{'task','action','practical_option_id','relational_coenactment_ref','semantic_grade','purpose_selection_grade','basis'}):

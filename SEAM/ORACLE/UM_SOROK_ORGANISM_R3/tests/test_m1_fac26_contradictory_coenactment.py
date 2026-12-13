@@ -12,7 +12,7 @@ from um_sorok_organism.types import adult,blank_world
 
 
 class ContradictoryCoenactment(unittest.TestCase):
-    def arm(self,db,mode,material=False,plural=False,delayed=False):
+    def arm(self,db,mode,material=False,plural=False,delayed=False,mediated_only=False):
         op='INSPECT' if material else 'SING'
         sign_kind='performed_'+op.lower()
         stage={'new':not material,'act':'WAIT','acquire':3 if plural else 1,'direct':False,'extra':False,'counter':False};offers=[]
@@ -34,12 +34,17 @@ class ContradictoryCoenactment(unittest.TestCase):
                                     'practical_option_id':other['option_ref']}
                     else:row=rows[0]
                     self.assertEqual([g['form_ref'] for g in row['retained_opposition']],['song-caution'])
-                    self.assertEqual([g['form_ref'] for g in row['additional_direct_grounds']],['song-joy'])
+                    if mediated_only:
+                        self.assertEqual(row['determination_mode'],'MEDIATED_WITHOUT_DIRECT_APPROACH')
+                        self.assertNotIn('direct_form_ref',row)
+                        self.assertNotIn('additional_direct_grounds',row)
+                        self.assertTrue(all(ref.startswith('motif:') for ref in row['support_refs']))
+                    else:self.assertEqual([g['form_ref'] for g in row['additional_direct_grounds']],['song-joy'])
                     if plural:
                         self.assertEqual(len(row['additional_mediated_grounds']),1)
                         self.assertEqual(len(row['retained_mediated_opposition']),1)
                         self.assertEqual(row['retained_mediated_opposition'][0]['mediated_current']['polarity'],'WITHHOLD')
-                        self.assertEqual(len(row['support_refs']),4)
+                        self.assertEqual(len(row['support_refs']),2 if mediated_only else 4)
                     self.assertTrue(row['semantic_selection_only'])
                     self.assertTrue(row['contradiction_not_resolved_by_positive_joint_course'])
                     from um_sorok_organism.psychodynamics import choose_relational_coenactment
@@ -110,8 +115,10 @@ class ContradictoryCoenactment(unittest.TestCase):
                 acquired=rt.ledger.actor('a')[1]['relational_motifs']
                 self.assertEqual(len(acquired),3)
                 self.assertEqual(len({q['origin'][0] for q in acquired}),3)
-            stage.update(act=op,direct=True);rt.step('a')
-            stage['extra']=True;rt.step('a')
+            if not mediated_only:
+                stage.update(act=op,direct=True);rt.step('a')
+                stage['extra']=True;rt.step('a')
+            else:stage['act']=op
             stage['counter']=True;rt.step('a')
             stage['act']='JOINT'
             if mode=='wrong_object':
@@ -127,7 +134,10 @@ class ContradictoryCoenactment(unittest.TestCase):
                 expected=['song-caution']
                 if plural:expected.append('motif:'+selected['retained_mediated_opposition'][0]['motif_ref'])
                 self.assertEqual(witness['retained_countercurrent_refs'],sorted(expected))
-                self.assertEqual(witness['relational_coenactment']['additional_direct_grounds'][0]['form_ref'],'song-joy')
+                if mediated_only:
+                    self.assertEqual(selected['determination_mode'],'MEDIATED_WITHOUT_DIRECT_APPROACH')
+                    self.assertTrue(all(ref.startswith('motif:') for ref in witness['recruited_ground_refs_at_choice']))
+                else:self.assertEqual(witness['relational_coenactment']['additional_direct_grounds'][0]['form_ref'],'song-joy')
             else:self.assertNotIn('relational_coenactment',witness)
             if delayed:
                 stage['act']='WAIT'
@@ -142,9 +152,17 @@ class ContradictoryCoenactment(unittest.TestCase):
                 f=a['forms']['new-rest'];b=f['historical_formation']['coenactment_formation_basis'];self.assertTrue(historical_form_standing(a,f))
                 for field,ref in [('lived_genesis_episodes',b['prior_episode_ref']),('lived_genesis_episodes',b['receiving_episode_ref']),('relational_motifs',b['motif_ref'])]:
                     cut=copy.deepcopy(a);cut[field]=[q for q in cut[field] if q['id']!=ref];self.assertFalse(historical_form_standing(cut,f))
-                cut=copy.deepcopy(a);cut['forms'].pop(b['direct_form_ref']);self.assertFalse(historical_form_standing(cut,f))
+                if mediated_only:
+                    self.assertEqual(b['determination_mode'],'MEDIATED_WITHOUT_DIRECT_APPROACH')
+                    self.assertNotIn('direct_form_ref',b)
+                    self.assertFalse({'song-joy','song-curiosity'}&set(a['forms']))
+                    for source in ('care','avoid'):
+                        cut=copy.deepcopy(a);cut['forms'].pop(source)
+                        self.assertFalse(historical_form_standing(cut,f))
+                else:
+                    cut=copy.deepcopy(a);cut['forms'].pop(b['direct_form_ref']);self.assertFalse(historical_form_standing(cut,f))
                 cut=copy.deepcopy(a);cut['evidence_paths']=[p for p in cut['evidence_paths'] if (p.get('pre_world_operative_policy_witness_analytic_only') or {}).get('relational_coenactment',{}).get('id')!=b['coenactment_ref']];self.assertFalse(historical_form_standing(cut,f))
-                for ref in ('song-joy','song-caution'):
+                for ref in (('song-caution',) if mediated_only else ('song-joy','song-caution')):
                     cut=copy.deepcopy(a);cut['forms'].pop(ref)
                     self.assertFalse(historical_form_standing(cut,f))
                 self.assertEqual(a['relational_motifs'],old['relational_motifs'])
@@ -195,3 +213,10 @@ class ContradictoryCoenactment(unittest.TestCase):
     def test_old_plural_conjunction_can_still_become_new_formation(self):
         with tempfile.TemporaryDirectory() as d:
             self.arm(str(Path(d)/'old.db'),'admit',plural=True,delayed=True)
+
+    def test_relational_organization_itself_determines_approach(self):
+        with tempfile.TemporaryDirectory() as d:
+            for plural in (False,True):
+                for mode in ('admit','abstain','unattributed','forge'):
+                    with self.subTest(mode=mode,plural=plural):
+                        self.arm(str(Path(d)/(str(plural)+mode+'.db')),mode,plural=plural,mediated_only=True)

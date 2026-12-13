@@ -1590,22 +1590,28 @@ def coenactment_formation_sources(owner,event_ref,experience_ref,*,prior_ref=Non
                 or path.get('practical_option_ref')!=r.get('option_ref')):continue
         receipt=_coactivation_receipt(view,path)
         f=forms.get(r.get('direct_form_ref'));m=_unique([m for m in _get(owner,'relational_motifs',[]) if m.get('id')==r.get('motif_ref')])
-        if (not receipt or not f or not m or not historical_form_standing(owner,f)
-                or not f.get('historical_formation') or digest(f['historical_formation'])!=r.get('direct_formation_digest')
-                or f.get('origin')!=r.get('direct_form_origin') or f['id'] not in receipt['direct_form_refs']
-                or digest(f['origin'])!=receipt['form_origin_digests'].get(f['id'])
-                or digest(m.get('coactivation_origin'))!=r.get('motif_origin_digest')):continue
+        if (not receipt or not m or digest(m.get('coactivation_origin'))!=r.get('motif_origin_digest')):continue
         from .psychodynamics import coenactment_current_partition
         partition=coenactment_current_partition(r)
         if not partition:continue
         support,opposed=partition
+        mediated_only=r.get('determination_mode')=='MEDIATED_WITHOUT_DIRECT_APPROACH'
+        if mediated_only:
+            if witness.get('policy_path')!='SEMANTIC_EXPLICIT_RELATIONAL_COENACTMENT_NOT_CAUSAL_PROOF':continue
+        elif (not f or not historical_form_standing(owner,f)
+                or not f.get('historical_formation') or digest(f['historical_formation'])!=r.get('direct_formation_digest')
+                or f.get('origin')!=r.get('direct_form_origin') or f['id'] not in receipt['direct_form_refs']
+                or digest(f['origin'])!=receipt['form_origin_digests'].get(f['id'])
+                or not _unique([p for p in paths if p.get('event')==f['origin'][0]
+                    and p.get('experience_ref')==r.get('direct_origin_experience_ref')
+                    and p.get('received_cue_refs')])):continue
         revision=r.get('motif_effect_revision_ref')
         primary={k:r.get(k) for k in ('motif_ref','motif_origin_digest','motif_effect_digest',
                                      'motif_effect_revision_ref','motif_origin_receipt_refs','mediated_current')}
         if not _coenactment_mediated_ground_at_receipt(view,primary,receipt,r['operation'],r['as_of_clock'],'APPROACH'):continue
         extra=r.get('additional_direct_grounds',[]);counter=r.get('retained_opposition',[])
         more=r.get('additional_mediated_grounds',[]);contrary=r.get('retained_mediated_opposition',[])
-        if extra or counter or more or contrary:
+        if mediated_only or extra or counter or more or contrary:
             if (r.get('semantic_selection_only') is not True
                     or witness.get('policy_path')!='SEMANTIC_EXPLICIT_RELATIONAL_COENACTMENT_NOT_CAUSAL_PROOF'):continue
             if opposed and (r.get('contradiction_not_resolved_by_positive_joint_course') is not True
@@ -1648,7 +1654,8 @@ def coenactment_formation_sources(owner,event_ref,experience_ref,*,prior_ref=Non
            'receiving_episode_ref':now['id'],'receiving_episode_digest':digest(now),'current_sign_ref':signs[0],
            'prior_sign_ref':prior_signs[0],'receiving_operation':op,'joint_operation':r['operation'],
            'coenactment_ref':r['id'],'coenactment_digest':digest(r),'coactivation_receipt_digest':digest(receipt),
-           'direct_form_ref':f['id'],'motif_ref':m['id'],'motif_effect_revision_ref':revision,
+           **({'determination_mode':'MEDIATED_WITHOUT_DIRECT_APPROACH'} if mediated_only else {'direct_form_ref':f['id']}),
+           'motif_ref':m['id'],'motif_effect_revision_ref':revision,
            'not_fused_motive_or_imported_means':True}
         if extra:b['additional_direct_grounds']=copy(extra)
         if counter:b['retained_opposition']=copy(counter)
