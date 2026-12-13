@@ -6,7 +6,7 @@ permissions:
   contents: read
 jobs:
   transport:
-    if: ${{ !contains(github.event.head_commit.message, '[r67-first-only]') && !contains(github.event.head_commit.message, '[r67-readback-only]') && !contains(github.event.head_commit.message, '[r68-first-only]') && !contains(github.event.head_commit.message, '[r68-publish-only]') && !contains(github.event.head_commit.message, '[r69-first-only]') && !contains(github.event.head_commit.message, '[r69-publish-only]') && !contains(github.event.head_commit.message, '[r70-first-only]') && !contains(github.event.head_commit.message, '[r70-publish-only]') && !contains(github.event.head_commit.message, '[r70-base-query-only]') && !contains(github.event.head_commit.message, '[r71-first-only]') && !contains(github.event.head_commit.message, '[r71-publish-only]') && !contains(github.event.head_commit.message, '[r72-first-only]') && !contains(github.event.head_commit.message, '[r72-publish-only]') && !contains(github.event.head_commit.message, '[r73-first-only]') && !contains(github.event.head_commit.message, '[r73-publish-only]') && !contains(github.event.head_commit.message, '[r74-first-only]') && !contains(github.event.head_commit.message, '[r74-publish-only]') && !contains(github.event.head_commit.message, '[r75-first-only]') && !contains(github.event.head_commit.message, '[r75-publish-only]') && !contains(github.event.head_commit.message, '[r76-first-only]') && !contains(github.event.head_commit.message, '[r76-publish-only]') && !contains(github.event.head_commit.message, '[r77-first-only]') && !contains(github.event.head_commit.message, '[r77-publish-only]') }}
+    if: ${{ !contains(github.event.head_commit.message, '[r67-first-only]') && !contains(github.event.head_commit.message, '[r67-readback-only]') && !contains(github.event.head_commit.message, '[r68-first-only]') && !contains(github.event.head_commit.message, '[r68-publish-only]') && !contains(github.event.head_commit.message, '[r69-first-only]') && !contains(github.event.head_commit.message, '[r69-publish-only]') && !contains(github.event.head_commit.message, '[r70-first-only]') && !contains(github.event.head_commit.message, '[r70-publish-only]') && !contains(github.event.head_commit.message, '[r70-base-query-only]') && !contains(github.event.head_commit.message, '[r71-first-only]') && !contains(github.event.head_commit.message, '[r71-publish-only]') && !contains(github.event.head_commit.message, '[r72-first-only]') && !contains(github.event.head_commit.message, '[r72-publish-only]') && !contains(github.event.head_commit.message, '[r73-first-only]') && !contains(github.event.head_commit.message, '[r73-publish-only]') && !contains(github.event.head_commit.message, '[r74-first-only]') && !contains(github.event.head_commit.message, '[r74-publish-only]') && !contains(github.event.head_commit.message, '[r75-first-only]') && !contains(github.event.head_commit.message, '[r75-publish-only]') && !contains(github.event.head_commit.message, '[r76-first-only]') && !contains(github.event.head_commit.message, '[r76-publish-only]') && !contains(github.event.head_commit.message, '[r77-first-only]') && !contains(github.event.head_commit.message, '[r77-publish-only]') && !contains(github.event.head_commit.message, '[r78-first-only]') && !contains(github.event.head_commit.message, '[r78-publish-only]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -1172,4 +1172,49 @@ jobs:
             apt-get update -qq
             apt-get install -y -qq --no-install-recommends python3
             python3 -B /repo/SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R77/readback.py /out/r77-returned/NAHAG_R77.zip /out/r77-candidate/FIRST_EXECUTION_RECEIPT.json
+          '
+
+  r78-first:
+    if: ${{ contains(github.event.head_commit.message, '[r78-first-only]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R78/
+      - uses: actions/download-artifact@v4
+        with:
+          name: neighbor-mine-r77-first-candidate
+          run-id: 49157063648
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/r77-exact-input
+      - name: R78 exact native first execution
+        run: |
+          docker run --rm -v "$GITHUB_WORKSPACE:/repo:ro" -v "$RUNNER_TEMP:/out" debian:13-slim sh -ec '
+            apt-get update -qq
+            apt-get install -y -qq --no-install-recommends python3
+            python3 -B /repo/SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R78/first_execution.py /out/r77-exact-input/NAHAG_R77.zip /out/r78-candidate
+          '
+      - uses: actions/upload-artifact@v4
+        with:
+          name: neighbor-mine-r78-first-candidate
+          path: ${{ runner.temp }}/r78-candidate/
+          if-no-files-found: error
+          retention-days: 30
+          compression-level: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: neighbor-mine-r78-first-candidate
+          path: ${{ runner.temp }}/r78-returned
+      - name: R78 raw artifact roundtrip and cold query
+        run: |
+          docker run --rm -v "$GITHUB_WORKSPACE:/repo:ro" -v "$RUNNER_TEMP:/out" debian:13-slim sh -ec '
+            apt-get update -qq
+            apt-get install -y -qq --no-install-recommends python3
+            python3 -B /repo/SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R78/readback.py /out/r78-returned/NAHAG_R78.zip /out/r78-candidate/FIRST_EXECUTION_RECEIPT.json
           '
