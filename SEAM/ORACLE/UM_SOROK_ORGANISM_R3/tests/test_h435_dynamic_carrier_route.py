@@ -91,4 +91,88 @@ class DynamicCarrierRoute(unittest.TestCase):
             with self.subTest(field=field),self.assertRaises(ValueError):
                 route_available(bad,'workshop','home','ACTOR')
 
+    def test_same_personal_cultural_history_different_actual_access(self):
+        from tests.test_h423_irregular_cultural_life import irregular
+        from tests.test_h122_open_ordinary_life import model
+        from um_sorok_organism.types import adult
+        from um_sorok_organism.semantics import CallbackLLMProvider,ValidatingSemanticService
+        from um_sorok_organism.ordinary_occasions import (drop_in_ref,history,
+            read_personally_received_cultural_contacts)
+        from um_sorok_organism.ordinary_mobility import POLICY as NETWORK_POLICY
+        outcomes={}
+        initial_contacts={}
+        for arm in ('open','closed','reopened','unaffordable'):
+            with self.subTest(arm=arm),TemporaryDirectory() as d:
+                packets=[]
+                def choose(task,p):
+                    if task=='actor_attempt' and p['actor']['id']=='b':
+                        opts=[q for q in p.get('practical_options',[])
+                              if q.get('operation')=='SING'
+                              and q.get('occasion_basis')=='OWN_INSPECTED_PUBLIC_TERMS']
+                        packets.append(deepcopy(opts))
+                        if opts and opts[0].get('personally_received_singing_contexts'):
+                            return {'task':task,'practical_option_id':opts[0]['option_id']}
+                    return model(task,p)
+                svc=ValidatingSemanticService(CallbackLLMProvider(choose))
+                r=ConstitutiveRuntime(str(Path(d)/'life'),semantic=svc)
+                try:
+                    w=irregular()
+                    w['institutions']['transport_board']={'kind':'DECLARED_TRANSPORT_SERVICE'}
+                    w['accounts'].update(b=.25 if arm=='unaffordable' else .5,transport_board=0.)
+                    w['ordinary_route_network']={'policy':NETWORK_POLICY,'source_ref':'actual-carrier-fixture','edges':[
+                        {'id':f'{a}-{b}','origin':a,'destination':b,'first_clock':0,'last_clock':100,
+                         'modes':['ACTOR'],'fare':{'source_ref':f'fare-{a}-{b}',
+                         'provider':'transport_board','amount':.25}}
+                        for a,b in (('home','workshop'),('workshop','home'))]}
+                    r.ledger.initialize(w,[adult(a,a.upper()) for a in ('a','b','c')])
+                    def advance(t):
+                        q=r.continue_mixed_history(t,ordinary_span=100,detail_beats=1,period_processes=[])
+                        self.assertEqual(q['status'],'MODELED_HISTORY_CUT_REACHED')
+                    self.assertEqual(r.step('b',requested_action='INSPECT',object_ref='song-poster')['status'],'PERFORMED')
+                    advance(4)
+                    self.assertEqual(r.step('a',requested_action='SING',object_ref=drop_in_ref('evening',4))['status'],'PERFORMED')
+                    contacts=read_personally_received_cultural_contacts(r.ledger,'b',4,5)['contacts']
+                    self.assertEqual(len(contacts),1)
+                    initial_contacts[arm]=deepcopy(contacts)
+                    self.assertEqual(r.step('b',requested_action='MOVE',object_ref='workshop')['status'],'PERFORMED')
+                    now=r.ledger.world()[1]['clock']
+                    if arm in ('closed','reopened'):
+                        if arm=='closed':start,end=19,22
+                        else:start,end=17,18
+                        old=deepcopy(r.ledger.actors())
+                        r.post_sourcefree_route_interruption(spec(now,start,end))
+                        self.assertEqual(r.ledger.actors(),old)
+                    advance(19)
+                    before=r.ledger.world()[1]
+                    allowed=arm in ('open','reopened')
+                    self.assertEqual(route_available(before,'workshop','home','ACTOR')[0],arm!='closed')
+                    moved=r.step('b',requested_action='MOVE',object_ref='home')
+                    self.assertEqual(moved['status'],'PERFORMED' if allowed else 'BLOCKED')
+                    at=r.ledger.world()[1]
+                    self.assertEqual(at['clock'],20)
+                    self.assertEqual(at['positions']['b'],'home' if allowed else 'workshop')
+                    self.assertEqual(at['accounts']['transport_board'],.5 if allowed else .25)
+                    self.assertEqual(len(at['ordinary_mobility_history']),2 if allowed else 1)
+                    self.assertEqual(at['ordinary_mobility_history'][0],before['ordinary_mobility_history'][0])
+                    x=r.step('b')
+                    self.assertEqual((x['attempt'],x['status']),('SING' if allowed else 'WAIT','PERFORMED'))
+                    self.assertEqual(bool(packets[-1]),allowed)
+                    if allowed:
+                        self.assertEqual(len(packets[-1][0]['personally_received_singing_contexts']),1)
+                        self.assertEqual(packets[-1][0]['personally_received_singing_contexts'][0]['received_sign_ref'],
+                                         contacts[0]['received_sign_ref'])
+                    w=r.ledger.world()[1];acts=history(w)[-1]
+                    self.assertEqual(set(acts[drop_in_ref('evening',4)]),{'a'})
+                    self.assertEqual(set(acts.get(drop_in_ref('evening',18),{})),{'b'} if allowed else set())
+                    self.assertEqual(read_personally_received_cultural_contacts(r.ledger,'b',4,5)['contacts'],contacts)
+                    self.assertTrue(r.verify()['valid'])
+                    outcomes[arm]=x['attempt']
+                finally:r.close()
+        self.assertEqual(outcomes,{'open':'SING','closed':'WAIT','reopened':'SING','unaffordable':'WAIT'})
+        # Preserve source identity and personal history across matched arms;
+        # account changes are independent material terms, not a new psyche.
+        for arm in ('closed','reopened','unaffordable'):
+            self.assertEqual(initial_contacts[arm][0]['received_sign_ref'],
+                             initial_contacts['open'][0]['received_sign_ref'])
+
 if __name__=='__main__':unittest.main()
