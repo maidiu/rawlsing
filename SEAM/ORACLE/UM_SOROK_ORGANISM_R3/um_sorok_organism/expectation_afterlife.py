@@ -1467,12 +1467,63 @@ def _material_comparison_affect_basis(a,e,r,opts,b):
     return b
 
 
-def _particular_received_comparison_basis(a,e,r,opts,b):
-    """Only two actually selected, personally received occasions of one Other.
+_PORTABLE_COMPARISON_MODE='INDEPENDENTLY_RECEIVED_SHARED_FEATURES'
+_GENERIC_RECEIVED_TERMS=frozenset(('speech','speak','performed_speak','other','observed',
+    'received','direct','indirect','addressed','ordinary','coactor','public','private'))
 
-    This read follows the already qualified private-language product. Its
-    formation setting may be elsewhere; later recruitment is limited to the
-    actually received source person and sign kind in a witnessed setting.
+
+def _comparison_received_terms(owner,w):
+    """Read the actual selected received source, not the memory's prose."""
+    p=_one([q for q in owner.get('evidence_paths',[]) if q.get('event')==w['event_ref']])
+    if not p or p.get('experience_ref')!=w['experience_ref'] or digest(p)!=w.get('path_digest'):return None
+    r=p.get('received_event_source_analytic_only')
+    if not isinstance(r,dict) or digest(r)!=w.get('received_source_digest'):return None
+    if (r.get('actor')!=w['actor'] or r.get('event_ref')!=w['event_ref']
+            or r.get('experience_ref')!=w['experience_ref'] or r.get('clock')!=w['clock']
+            or r.get('location')!=w['location']):return None
+    s=_one([q for q in r.get('signs',[]) if q.get('ref')==w['sign_ref']])
+    native=_one([q for q in p.get('lived_affect_signs_analytic_only',[]) if q.get('ref')==w['sign_ref']])
+    if (not s or native!=s or w['sign_ref'] not in p.get('received_cue_refs',[])
+            or s.get('source_actor')!=w['source_actor'] or s.get('kind')!=w['sign_kind']):return None
+    return {t.strip().casefold() for t in s.get('tags',[]) if type(t) is str and t.strip()}
+
+
+def _portable_received_comparison_scope(owner,memories):
+    """A bounded shared-feature entrance after actual comparison of two Others.
+
+    The semantic writer may value the feature, not transfer the relationship.
+    No generic sign kind, named source or mere co-presence is enough.
+    """
+    if len(memories)!=2 or len({w['source_actor'] for w in memories})!=2:return None
+    terms=[_comparison_received_terms(owner,w) for w in memories]
+    if any(t is None for t in terms):return None
+    excluded=_GENERIC_RECEIVED_TERMS|{owner['id'].casefold()}|{w['source_actor'].casefold() for w in memories}|{w['sign_kind'].casefold() for w in memories}
+    common=sorted((terms[0]&terms[1])-excluded)[:16]
+    if not common:return None
+    contexts=sorted({(w['location'],w['sign_kind']) for w in memories})
+    return {'mode':_PORTABLE_COMPARISON_MODE,'actor_ref':owner['id'],
+            'source_other_refs':sorted(w['source_actor'] for w in memories),
+            'contexts':[{'location':loc,'sign_kind':kind} for loc,kind in contexts],
+            'origin_event_refs':[w['event_ref'] for w in memories],
+            'shared_received_features':common}
+
+
+def _received_comparison_descendant_scope(scope,location,sign,event):
+    """A distinct later particular valuation, not a mutation of its parent."""
+    if not particular_received_affect_solicited(scope,location,[sign]):return None
+    if scope.get('mode')!=_PORTABLE_COMPARISON_MODE:return copy(scope)
+    other=sign.get('source_actor')
+    if other in scope['source_other_refs']:return copy(scope)
+    return {'other_ref':other,'contexts':[{'location':location,'sign_kind':sign['kind']}],
+            'origin_event_refs':[event]}
+
+
+def _particular_received_comparison_basis(a,e,r,opts,b):
+    """Two actual selected received occasions and own private appropriation.
+
+    Same-Other comparisons retain their original particular scope. Different
+    Others require shared actually received features, own performed private
+    comparison, and bounded witnessed context; no person-identity transfer.
     """
     if (r.get('realization_mode')!='ACTOR_LIMITED_SELF_LANGUAGE'
             or r.get('actor')!=a['id'] or len(opts)!=2
@@ -1484,7 +1535,7 @@ def _particular_received_comparison_basis(a,e,r,opts,b):
     if not all(isinstance(w,dict) for w in memories):return None
     other=memories[0].get('source_actor')
     if (not isinstance(other,str) or other in ('',a['id'])
-            or any(w.get('source_actor')!=other or w.get('actor')!=a['id']
+            or any(not isinstance(w.get('source_actor'),str) or w['source_actor'] in ('',a['id']) or w.get('actor')!=a['id']
                    or type(w.get('clock')) is not int or w['clock']>=e['clock']
                    or not isinstance(w.get('location'),str) or not w['location']
                    or not isinstance(w.get('sign_kind'),str) or not w['sign_kind']
@@ -1497,6 +1548,14 @@ def _particular_received_comparison_basis(a,e,r,opts,b):
            or q.get('memory_ref')!=w.get('memory_ref')
            or q.get('historical_received_cue_refs')!=[w.get('sign_ref')]
            for q,w in zip(opts,memories)):return None
+    if memories[1]['source_actor']!=other:
+        from .historical_symbolic_means import performed_episode
+        if not performed_episode(a,e):return None
+        scope=_portable_received_comparison_scope(a,memories)
+        if scope is None:return None
+        return {**b,'comparison_digest':digest(r),'particular_received_comparison_scope':scope,
+                'cue_terms':copy(scope['shared_received_features']),
+                'not_other_intention_or_automatic_relationship':True}
     contexts=sorted({(w['location'],w['sign_kind']) for w in memories})
     return {**b,'comparison_digest':digest(r),
             'particular_received_comparison_scope':{'other_ref':other,
@@ -1507,7 +1566,15 @@ def _particular_received_comparison_basis(a,e,r,opts,b):
 
 
 def particular_received_affect_solicited(scope,location,cues):
-    """A fresh personal encounter, not a generic word or co-presence alone."""
+    """A fresh received sign, not person substitution or co-presence alone."""
+    if scope.get('mode')==_PORTABLE_COMPARISON_MODE:
+        features=scope.get('shared_received_features')
+        if not isinstance(features,list) or not features:return False
+        return any(isinstance(c.get('source_actor'),str)
+                   and c['source_actor'] not in ('',scope['actor_ref'])
+                   and {'location':location,'sign_kind':c.get('kind')} in scope['contexts']
+                   and set(features)<={t.strip().casefold() for t in c.get('tags',[]) if type(t) is str}
+                   for c in cues)
     return any(c.get('source_actor')==scope['other_ref']
                and {'location':location,'sign_kind':c.get('kind')} in scope['contexts']
                for c in cues)
@@ -1792,10 +1859,13 @@ def _lived_affect_basis(owner,receipt,kind,sign=None,comparison=None,parent=None
         if particular is not None:
             # Preserve the prior particularity even if privately revalued
             # elsewhere. A new received-sign formation needs the same source.
-            if kind=='RECEIVED_SIGN' and not particular_received_affect_solicited(
-                    particular,e['location'],[q for q in p.get('lived_affect_signs_analytic_only',[])
-                                               if q.get('ref')==sign]):return None
-            b['particular_received_comparison_scope']=copy(particular)
+            if kind=='RECEIVED_SIGN':
+                source=_one([q for q in p.get('lived_affect_signs_analytic_only',[]) if q.get('ref')==sign])
+                if not source:return None
+                scope=_received_comparison_descendant_scope(particular,e['location'],source,e['event_ref'])
+                if scope is None:return None
+                b['particular_received_comparison_scope']=scope
+            else:b['particular_received_comparison_scope']=copy(particular)
         practice=old.get(PRACTICE_SCOPE)
         if practice is not None:
             if (practice.get('location')!=e['location'] or practice.get('practice_form_ref') not in p.get('pre_event_affective_recruitment_analytic_only',[])):return None
@@ -1820,7 +1890,8 @@ def _lived_affect_scope(b):
     particular=b.get('particular_received_comparison_scope')
     if isinstance(particular,dict):
         return {'locations':sorted({q['location'] for q in particular['contexts']}),
-                'counterpart':particular['other_ref']}
+                **({} if particular.get('mode')==_PORTABLE_COMPARISON_MODE
+                    else {'counterpart':particular['other_ref']})}
     source=b.get('self_affect_scope')
     care=b.get('received_care_affect_scope')
     if isinstance(care,dict):return {'locations':[care.get('location')],'counterpart':care.get('giver_ref')}
