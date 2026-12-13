@@ -1,5 +1,5 @@
 import unittest
-from cei_slice import blob, load, delta, project
+from cei_slice import blob, load, delta, project, field_delta, field_summary, row_diff, source_lock
 
 class SliceTests(unittest.TestCase):
     def test_lossless_and_order(self):
@@ -27,5 +27,37 @@ class SliceTests(unittest.TestCase):
             out=project((b'',r),view)
             self.assertFalse(out['execution_authorized']);self.assertFalse(out['production_certified'])
         self.assertEqual(project((b'',r),'STATE')['actual'],r['actual'])
+
+    def test_preimage_conservation(self):
+        a={'actual':{'reader':'old','array':[1,2]},'held':False,'gone':None}
+        b={'actual':{'reader':'new','array':[2,1],'fresh':0},'held':0}
+        changes=list(field_delta(a,b))
+        self.assertEqual({tuple(c['path']):c['kind'] for c in changes}, {
+            ('actual','array'):'replaced',('actual','fresh'):'added',('actual','reader'):'replaced',
+            ('gone',):'removed',('held',):'replaced'})
+        self.assertEqual(changes[2],dict(path=['actual','reader'],kind='replaced',old='old',new='new'))
+        self.assertEqual(list(field_delta(a,a)),[])
+        self.assertEqual(list(field_delta([True],[1]))[0]['kind'],'replaced')
+    def test_summary_expansion(self):
+        a={'x':(b'',{'id':'x','reader':'old'}),'y':(b'',{'id':'y'})}
+        b={'x':(b'',{'id':'x','reader':'new','proof':'candidate'}),'z':(b'',{'id':'z'})}
+        self.assertEqual(field_summary(a,b),dict(added=1,removed=0,replaced=1,replacement_locations=[dict(id='x',path=['reader'])]))
+        self.assertEqual(row_diff(a,b,'x')['fields'][1],dict(path=['reader'],kind='replaced',old='old',new='new'))
+        self.assertEqual(row_diff(a,b,'y')['kind'],'removed_record')
+        self.assertEqual(row_diff(a,b,'z')['kind'],'added_record')
+        with self.assertRaisesRegex(ValueError,'UNKNOWN_NATIVE_ID'):
+            row_diff(a,b,'missing')
+    def test_distinct_cut_policies(self):
+        a=source_lock('CURRENT_SEAM_STATES.jsonl',0);b=source_lock('CURRENT_SEAM_STATES.jsonl',1)
+        self.assertNotEqual(a['cut'],b['cut']);self.assertNotEqual(a['blob'],b['blob'])
+        self.assertEqual(b['policy'],'UNRECEIVED_NAMED_CANDIDATE')
+    def test_recorded_executor_not_selection(self):
+        r=dict(edge_id='S-C11',current={},actual={},smallest_next_work='held',functional_succession_r3={
+            'selection_status':'historical reference','golddust':{'priority':'reference','reference':{},
+            'common_executor':{'frontier':{'head':'old'}},'paused':{}}})
+        out=project((b'',r),'BUILD')
+        self.assertEqual(out['golddust']['common_executor_selection'],'NOT_ESTABLISHED_BY_THIS_VIEW')
+        self.assertEqual(out['golddust']['common_executor']['head'],'old')
+        self.assertFalse(out['execution_authorized'])
 
 if __name__=='__main__':unittest.main()

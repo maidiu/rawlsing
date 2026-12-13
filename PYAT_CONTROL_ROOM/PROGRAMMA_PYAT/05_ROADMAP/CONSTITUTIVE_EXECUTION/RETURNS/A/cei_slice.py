@@ -48,7 +48,54 @@ def load(raw, key, expected):
 def delta(a, b):
     return dict(rows=[len(a), len(b)], added=sorted(b.keys()-a.keys()),
                 removed=sorted(a.keys()-b.keys()),
-                changed=sorted(k for k in a.keys() & b.keys() if a[k][1] != b[k][1]))
+                changed=sorted(k for k in a.keys() & b.keys() if not same_value(a[k][1], b[k][1])))
+
+
+def same_value(old, new):
+    return json.dumps(old, sort_keys=True, allow_nan=False) == json.dumps(new, sort_keys=True, allow_nan=False)
+
+
+def field_delta(old, new, path=()):
+    """Preserve both preimages; arrays are ordered and atomic, not sets."""
+    if isinstance(old, dict) and isinstance(new, dict):
+        for key in sorted(old.keys() | new.keys()):
+            child = path + (key,)
+            if key not in new:
+                yield dict(path=list(child), kind='removed', old=old[key])
+            elif key not in old:
+                yield dict(path=list(child), kind='added', new=new[key])
+            else:
+                yield from field_delta(old[key], new[key], child)
+    elif not same_value(old, new):
+        yield dict(path=list(path), kind='replaced', old=old, new=new)
+
+
+def field_summary(old, new):
+    """Locations only: expand exact old/new fields with DIFF, never infer conservation."""
+    result = dict(added=0, removed=0, replaced=0, replacement_locations=[])
+    for ident in sorted(old.keys() & new.keys()):
+        for change in field_delta(old[ident][1], new[ident][1]):
+            result[change['kind']] += 1
+            if change['kind'] == 'replaced':
+                result['replacement_locations'].append(dict(id=ident, path=change['path']))
+    return result
+
+
+def row_diff(old, new, ident):
+    if ident not in old and ident not in new:
+        raise ValueError('UNKNOWN_NATIVE_ID')
+    a, b = old.get(ident), new.get(ident)
+    if a is None:
+        return dict(id=ident, kind='added_record', new=b[1])
+    if b is None:
+        return dict(id=ident, kind='removed_record', old=a[1])
+    return dict(id=ident, kind='shared_record', fields=list(field_delta(a[1], b[1])),
+                semantic_conservation='NOT_ADJUDICATED')
+
+
+def source_lock(file, side):
+    return dict(cut=(BASE, CANDIDATE)[side], path=G4+file, blob=TABLES[file][side+1],
+                policy=('DESIGNATED_BASELINE_AT_PIN', 'UNRECEIVED_NAMED_CANDIDATE')[side])
 
 
 def read_cut(root, cut, side):
@@ -90,7 +137,9 @@ def project(row, view):
         if 'golddust' in s:
             g = s['golddust']
             result['golddust'] = dict(priority=g['priority'], reference=g['reference'],
-                                     common_executor=g['common_executor']['frontier'], paused=g['paused'])
+                                     common_executor=g['common_executor']['frontier'], paused=g['paused'],
+                                     common_executor_selection='NOT_ESTABLISHED_BY_THIS_VIEW',
+                                     frontier_grade='RECORDED_HISTORICAL_METADATA_NOT_LIVE_SELECTION')
     return result
 
 
@@ -111,8 +160,9 @@ def native_resolver(root, resolver_root, candidate_root, ident):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('repo', type=Path)
-    p.add_argument('view', choices=['INTENT', 'STATE', 'BUILD', 'COMPARE', 'RAW'])
-    p.add_argument('--id', choices=SLICE, default='S-C11')
+    p.add_argument('view', choices=['INTENT', 'STATE', 'BUILD', 'COMPARE', 'RAW', 'DIFF'])
+    p.add_argument('--id', default='S-C11')
+    p.add_argument('--table', choices=TABLES, default='CURRENT_SEAM_STATES.jsonl')
     p.add_argument('--cut', choices=['base', 'candidate'], default='candidate')
     p.add_argument('--resolver-root', type=Path)
     p.add_argument('--candidate-root', type=Path)
@@ -120,14 +170,28 @@ def main():
     base, bm = read_cut(a.repo, BASE, 0)
     cand, cm = read_cut(a.repo, CANDIDATE, 1)
     if a.view == 'COMPARE':
-        result = dict(base=BASE, candidate=CANDIDATE, comparison={f: delta(base[f], cand[f]) for f in TABLES}, metrics=[bm, cm])
+        result = dict(base=BASE, candidate=CANDIDATE,
+                      comparison={f: dict(delta(base[f], cand[f]), fields=field_summary(base[f], cand[f]),
+                                          source_locks=[source_lock(f, 0), source_lock(f, 1)]) for f in TABLES},
+                      metrics=[bm, cm], semantic_conservation='NOT_ADJUDICATED')
+    elif a.view == 'DIFF':
+        result = row_diff(base[a.table], cand[a.table], a.id)
+        result['source_locks'] = [source_lock(a.table, 0), source_lock(a.table, 1)]
     else:
-        row = (base if a.cut == 'base' else cand)['CURRENT_SEAM_STATES.jsonl'][a.id]
+        if a.view != 'RAW' and a.table != 'CURRENT_SEAM_STATES.jsonl':
+            p.error('use RAW or DIFF for non-seam registers')
+        row = (base if a.cut == 'base' else cand)[a.table][a.id]
         if a.view == 'RAW':
             import sys
             sys.stdout.buffer.write(row[0]); return
         result = project(row, a.view)
         result['source_cut'] = BASE if a.cut == 'base' else CANDIDATE
+        result['source_lock'] = source_lock(a.table, int(a.cut == 'candidate'))
+        if a.cut == 'candidate' and a.view in ('STATE', 'BUILD') and a.id in base[a.table]:
+            result['baseline_projection'] = project(base[a.table][a.id], a.view)
+            result['baseline_source_lock'] = source_lock(a.table, 0)
+            result['changed_existing_fields'] = [x['path'] for x in field_delta(base[a.table][a.id][1], row[1]) if x['kind'] == 'replaced']
+            result['semantic_conservation'] = 'NOT_ADJUDICATED'
         result['resolver'] = {'status': 'NOT_RUN', 'reason': 'exact owner checkout and live gh access required'}
         if a.resolver_root and a.candidate_root:
             result['resolver'] = native_resolver(a.repo, a.resolver_root, a.candidate_root, a.id)
