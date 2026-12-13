@@ -178,6 +178,12 @@ def register_work_regime(world,actors,spec):
         raise ValueError("R19_WORK_NO_SOURCE_REF")
     if site in world.get("work_regimes",{}):
         raise ValueError("R19_WORK_REGIME_DUPLICATE")
+    # A distinct governed wage contract cannot inherit an authored schedule
+    # of changing uncontracted payment terms as if the worker accepted it.
+    # Future governed succession requires an explicit separate contract path.
+    from .institutional_lifecycle import charters
+    if 'opening_wage' in charters(world).get(site,{}):
+        raise ValueError("R19_WORK_REGIME_CHANGING_WAGE_REQUIRES_CONTRACT_SUCCESSION")
     # Sourcefree world controller must itself be an existing payer/producer
     # institution, not a selected actor's invented self-representation.
     _money(world["accounts"].get(controller,0),"ENTERPRISE_ACCOUNT")
