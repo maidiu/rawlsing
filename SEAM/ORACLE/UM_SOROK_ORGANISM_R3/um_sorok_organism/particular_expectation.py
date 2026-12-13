@@ -105,6 +105,27 @@ def indirect_signs(experience):
                                  for v in experience.get('perceived_cues',[]))==1]
 
 
+def retained_indirect_signs(owner,experience):
+    """Retain only indirect signs pertinent to an existing scoped course.
+
+    The generic sensory history stays intact. This typed extension need not
+    duplicate every bystander's ordinary activity forever. No age cutoff:
+    actual earlier expectation identity and semantic sign feature are the
+    indexing criterion, not a claim of current activation or understanding.
+    """
+    if experience.get('actor')!=owner.get('id'):return []
+    rows=indirect_signs(experience)
+    if not rows:return []
+    sources={q['source_actor'] for q in rows};terms={}
+    for exp in owner.get('expectations',[]):
+        ctx=exp.get(KEY)
+        if (not isinstance(ctx,dict) or exp.get('actor')!=owner.get('id')
+                or ctx.get('actor')!=owner.get('id') or ctx.get('recipient_ref') not in sources):continue
+        terms.setdefault(ctx['recipient_ref'],set()).update(
+            t.casefold() for t in exp.get('anticipated_difference',{}).get('sign_tags',[]) if type(t) is str)
+    return [q for q in rows if terms.get(q['source_actor'],set()).intersection(q['tags'])]
+
+
 def evidence_signs(experience):
     return received_signs(experience)+indirect_signs(experience)
 
