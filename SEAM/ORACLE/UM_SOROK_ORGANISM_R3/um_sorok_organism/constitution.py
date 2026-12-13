@@ -456,10 +456,9 @@ def _positive_reachability(positive,qualified):
 def _same_composition_recruitment(recruit):
     """Reuse only identical closure questions within one immutable read.
 
-    compose makes at most three closure requests. The local table dies
-    with that call; no actor state, event history, admission, or persistent
-    index becomes trusted through it. Differing blocked sets are distinct.
-    The internal caller consumes the returned sets/routes read-only.
+    The local table dies with that call; no actor state, event history,
+    admission, or persistent index becomes trusted through it. Differing
+    blocked sets are distinct. The caller consumes the answers read-only.
     """
     resolved={}
     def read(start,blocked=frozenset()):
@@ -468,6 +467,113 @@ def _same_composition_recruitment(recruit):
             resolved[key]=recruit(start,blocked)
         return resolved[key]
     return read
+
+
+def _joint_qualified_recruitment(seed,qualified,positive,negative,project_relations,
+                                 dependent=(),available_dependents=None):
+    """Shared situated recruitment with independently grounded dependencies.
+
+    Dependency gates are re-evaluated for each local inhibition question.
+    The independent pass excludes every dependent form (including from
+    inhibited motif sources), so none can manufacture its own prerequisite.
+    This is an ephemeral read of the existing psyche, not a new store or
+    a winner selection rule. An unavailable dependency is dormant, not a
+    historically reached but inhibited current.
+    """
+    qualified=set(qualified); seed=set(seed); dependent=set(dependent)&qualified
+    independent=qualified-dependent
+    seed &= independent
+    indirect_reached=set()
+    independent_closure=_positive_reachability(positive,independent)
+    full_closure=_positive_reachability(positive,qualified)
+
+    def expand(start,blocked,allowed,closure):
+        reached=closure(start,blocked);routes={}
+        for _ in range(len(allowed)+1):
+            projected=project_relations(reached,set(blocked)&indirect_reached&allowed)
+            proposed=set()
+            for route in projected['recruitment_candidates']:
+                target=route['target_form']
+                if target in allowed and target not in blocked and target not in reached:
+                    proposed.add(target);routes.setdefault(target,route)
+            following=closure(reached|proposed,blocked)
+            if following==reached:return reached,routes
+            reached=following
+        raise RuntimeError('RELATIONAL_RECRUITMENT_DID_NOT_CONVERGE')
+
+    def allowed_for(support):
+        if not dependent:return set()
+        return dependent & set(available_dependents(frozenset(support)))
+
+    def question(start,blocked=frozenset()):
+        if not dependent:
+            reached,routes=expand(start,blocked,qualified,full_closure)
+            return reached,routes,set()
+        support,_=expand(start,blocked,independent,independent_closure)
+        available=allowed_for(support)
+        allowed=independent|available
+        # Available dependent forms are scoped invitations into the existing
+        # relation field. Their own inhibition still prevents direct action.
+        reached,routes=expand(start|available,blocked,allowed,
+            _positive_reachability(positive,allowed))
+        return reached,routes,available
+
+    question=_same_composition_recruitment(question)
+    potentially_active,_,_=question(seed)
+    indirect_reached.update(potentially_active)
+    conservative_veto={link['target'] for link in negative
+                       if link['source'] in potentially_active and link['target'] in potentially_active}
+    edges={fid:set() for fid in potentially_active}
+    incoming={fid:0 for fid in potentially_active}
+    for link in negative:
+        src=link['source'];dst=link['target']
+        if src in edges and dst in edges and dst not in edges[src]:
+            edges[src].add(dst);incoming[dst]+=1
+    frontier=sorted(fid for fid in edges if incoming[fid]==0)
+    order=[]
+    while frontier:
+        node=frontier.pop(0);order.append(node)
+        for target in sorted(edges[node]):
+            incoming[target]-=1
+            if incoming[target]==0:frontier.append(target)
+        frontier.sort()
+    vetoed=conservative_veto
+    stable=False
+    if len(order)==len(edges):
+        stratified=set()
+        for source in order:
+            if source not in stratified:stratified.update(edges[source])
+        surviving,_,_=question(seed,stratified)
+        surviving_veto={link['target'] for link in negative
+                        if link['source'] in surviving and link['target'] in potentially_active}
+        if surviving_veto==stratified:vetoed=stratified;stable=True
+        elif dependent:
+            # Dependency loss can remove an inhibitor even when the explicit
+            # negative graph is acyclic. Seek a self-consistent local cut,
+            # never a guessed winner. Oscillation retains incumbent caution.
+            tried={frozenset(stratified)}
+            for _ in range(len(potentially_active)+1):
+                key=frozenset(surviving_veto)
+                if key in tried:break
+                tried.add(key)
+                surviving,_,_=question(seed,key)
+                revised={link['target'] for link in negative
+                         if link['source'] in surviving and link['target'] in potentially_active}
+                if revised==key:vetoed=set(key);stable=True;break
+                surviving_veto=revised
+    actual,routes,available=question(seed,vetoed)
+    unavailable=dependent-available
+    effective_veto=vetoed-unavailable
+    # Link-only comparison must not count an independent motif-derived
+    # prerequisite as direct/link-only recruitment of its dependent form.
+    direct=set()
+    if routes:
+        if dependent:
+            link_support=independent_closure(seed,vetoed)
+            link_available=allowed_for(link_support)
+            direct=_positive_reachability(positive,independent|link_available)(seed|link_available,vetoed)
+        else:direct=full_closure(seed,vetoed)
+    return actual,routes,effective_veto,potentially_active,direct,unavailable,bool(dependent and conservative_veto and not stable)
 
 
 def compose(constitution,access,limit=50):
@@ -561,25 +667,16 @@ def compose(constitution,access,limit=50):
         if val.get('particular_practice_scope') is not None:continue
         if work_care or direct or inhabited_aggregate_context(f,access) or inhabited_vocal_livelihood_context(f,access):
             active[fid]=copy(f)
-    # SOURCE-JOIN P012 (R15/R18 -> richer R3): an inhibitor that has
-    # itself been defeated in an acyclic inhibition graph cannot veto the
-    # third form. Conservatism is retained for cyclic and support-dependent
-    # configurations, where no uniquely justified winner follows.
-    #
-    # Keep R3's historically admitted PRE-A0 relations and extra relation
-    # kinds; do not overwrite them with the older R18 constitution module.
+    # Scope-dependent forms join the existing relational closure through
+    # independently recruited support, not an early direct-seed snapshot.
     from .particular_practice_affect import SCOPE as PRACTICE_SCOPE,scope_available
-    practice_bound=[fid for fid in sorted(qualified)
-                    if (forms[fid].get('lived_affect') or {}).get('basis',{}).get(PRACTICE_SCOPE) is not None]
-    if practice_bound:
-        independent_seed=set(active)
-        courses=eligible_activities(constitution,independent_seed,access)
-        for fid in practice_bound:
-            f=forms[fid];scope=f['lived_affect']['basis'][PRACTICE_SCOPE]
-            if scope_available(scope,access.location,courses,independent_seed):active[fid]=copy(f)
-            else:
-                qualified.remove(fid)
-                dormant.append(fid)
+    practice_bound={fid:forms[fid]['lived_affect']['basis'][PRACTICE_SCOPE]
+                    for fid in sorted(qualified)
+                    if (forms[fid].get('lived_affect') or {}).get('basis',{}).get(PRACTICE_SCOPE) is not None}
+    def available_dependents(support):
+        courses=eligible_activities(constitution,support,access)
+        return {fid for fid,scope in practice_bound.items()
+                if scope_available(scope,access.location,courses,support)}
     seed=set(active)
     valid_links=[link for link in situated_relation_links(constitution.links,access.location)
         if link.get('source') in forms and link.get('target') in forms
@@ -591,79 +688,23 @@ def compose(constitution,access,limit=50):
     negative=[link for link in valid_links if link.get('relation') in
               ('INHIBITS','SUPPRESSES')]
 
-    closure=_positive_reachability(positive,qualified)
-
-    indirect_reached=set()
-
-    def joint_recruitment(start,blocked=frozenset()):
-        """Qualified link/motif closure, with no hidden mutable actor state."""
-        reached=closure(start,blocked)
-        routes={}
-        # Every iteration strictly adds an existing qualified form or ends.
-        for _ in range(len(qualified)+1):
-            projected=derive_relational_metabolism(
-                constitution,access,
-                {fid:forms[fid] for fid in sorted(reached)},
-                set(blocked)&indirect_reached)
-            proposed=set()
-            for route in projected['recruitment_candidates']:
-                target=route['target_form']
-                if (target in qualified and target not in blocked
-                        and target not in reached):
-                    proposed.add(target)
-                    routes.setdefault(target,route)
-            following=closure(reached|proposed,blocked)
-            if following==reached:return reached,routes
-            reached=following
-        raise RuntimeError('RELATIONAL_RECRUITMENT_DID_NOT_CONVERGE')
-
-    # Same immutable constitution and access, same initial forms, same
-    # blocked set => identical closure and motif provenance. In particular
-    # no-inhibition contexts formerly evaluated this closure three times.
-    joint_recruitment=_same_composition_recruitment(joint_recruitment)
-    potentially_active,_=joint_recruitment(seed)
-    indirect_reached.update(potentially_active)
-    conservative_veto={link['target'] for link in negative
-                       if link['source'] in potentially_active and link['target'] in potentially_active}
-    # Only the graph among genuinely reachable forms can discriminate the
-    # acyclic A inhibits B inhibits C case. Absent/cyclic forms cannot be
-    # self-authorized as a stable victor of psychic contradiction.
-    edges={fid:set() for fid in potentially_active}
-    incoming={fid:0 for fid in potentially_active}
-    for link in negative:
-        src=link['source']; dst=link['target']
-        if src in edges and dst in edges and dst not in edges[src]:
-            edges[src].add(dst)
-            incoming[dst]+=1
-    frontier=sorted(fid for fid in edges if incoming[fid]==0)
-    order=[]
-    while frontier:
-        node=frontier.pop(0)
-        order.append(node)
-        for target in sorted(edges[node]):
-            incoming[target]-=1
-            if incoming[target]==0:frontier.append(target)
-        frontier.sort()
-
-    vetoed=conservative_veto
-    if len(order)==len(edges):
-        stratified=set()
-        for source in order:
-            if source not in stratified:
-                stratified.update(edges[source])
-        # A plausible acyclic topological suppression is *not* accepted
-        # unless the survivor set itself yields precisely that veto set.
-        # Support-dependent inhibitors therefore cannot manufacture actions.
-        surviving,_=joint_recruitment(seed,stratified)
-        surviving_veto={link['target'] for link in negative
-                        if link['source'] in surviving and link['target'] in potentially_active}
-        if surviving_veto==stratified:
-            vetoed=stratified
-
+    def project_relations(reached,blocked):
+        return derive_relational_metabolism(constitution,access,
+            {fid:forms[fid] for fid in sorted(reached)},blocked)
+    actual,motif_routes,vetoed,potentially_active,direct_link_closure,unavailable,unresolved=(
+        _joint_qualified_recruitment(seed,qualified,positive,negative,
+            project_relations,practice_bound,available_dependents))
+    dormant.extend(sorted(unavailable))
     inhibited.extend(sorted(vetoed))
-    actual,motif_routes=joint_recruitment(seed,vetoed)
     active={fid:copy(forms[fid]) for fid in sorted(actual)}
     relational=derive_relational_metabolism(constitution,access,active,vetoed & potentially_active)
+    if unresolved:
+        currents.append({'kind':'UNRESOLVED_DEPENDENT_INHIBITION',
+            'potential_form_refs':sorted(potentially_active),
+            'unavailable_dependent_refs':sorted(unavailable),
+            'conservative_veto_refs':sorted(vetoed),
+            'not_a_unique_psychological_resolution':True,
+            'not_actor_conscious_reason':True,'grade':GRADE})
     for fid in sorted(set(active)|(vetoed & potentially_active)):
         f=forms[fid]
         if (aff:=f.get('lived_affect')) is not None:
@@ -717,7 +758,6 @@ def compose(constitution,access,limit=50):
                 'not_erasure_of_target_or_global_inhibition':True,'grade':GRADE})
     # This is the same link-only comparison for every motif route.
     # Do not conflate direct/linked recruitment with motif recruitment.
-    direct_link_closure=closure(seed,vetoed) if motif_routes else set()
     for fid,route in sorted(motif_routes.items()):
         if fid in active and fid not in direct_link_closure:
             currents.append({'kind':'HISTORICALLY_RECRUITED_VIA_MOTIF',
