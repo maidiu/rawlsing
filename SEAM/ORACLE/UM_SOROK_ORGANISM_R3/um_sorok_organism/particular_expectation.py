@@ -103,11 +103,9 @@ def received_basis(owner, exp, event, experience_ref, sign):
     expected={'ref':sign,'source_actor':raw.get('source_actor'),'kind':'performed_speak','tags':tags,
               'lexical_acquisition_route':'VOLUNTARILY_ADDRESSED_TO_SELF',
               'utterance_grade':'SOURCEFREE_REALIZED_LEXICAL_OCCURRENCE',
-              'utterance_text_hash':raw.get('utterance_text_hash'),
+              'utterance_text_hash':row.get('utterance_text_hash'),
               'receipt_not_proof_of_reply_or_cause':True}
-    if (raw.get('lexical_acquisition_route')!=expected['lexical_acquisition_route']
-            or raw.get('utterance_grade')!=expected['utterance_grade']
-            or not _text(expected['utterance_text_hash'])):return None
+    if not _text(expected['utterance_text_hash']):return None
     wished={t.casefold() for t in exp.get('anticipated_difference',{}).get('sign_tags',[]) if type(t) is str}
     if row!=expected or raw.get('kind')!='performed_speak' or not wished.intersection(tags):return None
     return {'context':copy(exp[KEY]),'event':event,'experience_ref':experience_ref,'sign':copy(row),
