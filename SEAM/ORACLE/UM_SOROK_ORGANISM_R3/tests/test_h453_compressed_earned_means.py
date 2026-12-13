@@ -75,4 +75,64 @@ class CompressedEarnedMeans(unittest.TestCase):
                     self.assertTrue(r.verify()['valid'])
                 finally:r.close()
 
+    def test_repaid_arrears_become_newly_available_earned_means(self):
+        from um_sorok_organism.labor_dependency import ARREARS_POLICY
+        from um_sorok_organism.earned_household_cash import RELEASE
+        with TemporaryDirectory() as d:
+            state={'op':None};r=ConstitutiveRuntime(str(Path(d)/'life'),semantic=service(state))
+            try:
+                w,people=household_world()
+                w['accounts']['workshop_steward']=.25
+                w['sites']['workshop']['earned_payment_review_policy']=POLICY
+                total=sum(w['accounts'].values());r.ledger.initialize(w,people)
+                reg=r.register_sourcefree_work_regime({
+                    'grade':'EXPLICIT_SOURCEFREE_INSTITUTIONAL_SCENARIO',
+                    'source_ref':'h455-authored-payroll-settlement',
+                    'site':'workshop','controller':'workshop_steward',
+                    'eligible_workers':['father'],'delegates':['father'],
+                    'arrears_repayment_policy':ARREARS_POLICY})
+                self.assertEqual(r.step('father',requested_action='INSPECT',object_ref=reg['terms_notice_ref'])['status'],'PERFORMED')
+                self.assertEqual(r.step('father',requested_action='ACCEPT_WORK_TERMS')['status'],'PERFORMED')
+                start=r.ledger.world()[1]['clock']
+                p=wage_source(r,'father',start,start+10,4)
+                r.background(4,[p])
+                w=r.ledger.world()[1];wage=deepcopy(w['wage_labor_periods'][0])
+                self.assertEqual((wage['actual_paid_model'],wage['wage_arrears']),(.25,.25))
+                def choose(who,op,expected=None,kind=None):
+                    state.update(op=op,kind=kind);x=r.step(who)
+                    self.assertEqual((x['attempt'],x['status']),(expected or op,'PERFORMED'))
+                choose('father',REVIEW);choose('father',RESERVE,kind='AGGREGATE_WAGE')
+                w=r.ledger.world()[1];first=next(iter(history(w)[0].values()))['row']['escrow']
+                self.assertEqual(w['accounts'][first],.25)
+                choose('father',REVIEW)
+                choose('father',RESERVE,'WAIT',kind='ACTUAL_ARREARS_REPAYMENT')
+                self.assertEqual(r.step('mother',requested_action='MOVE',object_ref='workshop')['status'],'PERFORMED')
+                self.assertEqual(r.step('mother',requested_action='BUY_FOOD')['status'],'PERFORMED')
+                w=r.ledger.world()[1]
+                self.assertEqual(w['wage_labor_periods'][0],wage)
+                settlement=w['wage_arrears_settlements'][0]
+                self.assertEqual(settlement['paid_total'],.25)
+                self.assertEqual(w['accounts']['father'],.25)
+                choose('father',REVIEW)
+                w=r.ledger.world()[1];a=r.ledger.actor('father')[1]
+                sign=next(q for q in actor_access(a,w).cues if q['kind']==REVIEW_SIGN)
+                self.assertEqual(len(sign['reviewed_sources']),1)
+                src=sign['reviewed_sources'][0]
+                self.assertEqual((src['source_kind'],src['paid'],src['source_ref']),('ACTUAL_ARREARS_REPAYMENT',.25,settlement['id']))
+                self.assertFalse(any(q['action']=='WORK' for q in w['public_history']))
+                choose('father',RESERVE,kind='ACTUAL_ARREARS_REPAYMENT')
+                w=r.ledger.world()[1];lots=history(w)[0]
+                self.assertEqual(len(lots),2)
+                self.assertEqual({v['row']['wage_source']['source_kind'] for v in lots.values()},{'AGGREGATE_WAGE','ACTUAL_ARREARS_REPAYMENT'})
+                self.assertEqual(sum(w['accounts'][v['row']['escrow']] for v in lots.values()),.5)
+                self.assertEqual(w['accounts']['father'],0.)
+                bad=deepcopy(w);bad['wage_arrears_settlements'][0]['payments'][0]['paid']=.5
+                with self.assertRaises(ValueError):history(bad)
+                choose('father',REVIEW)
+                choose('father',RESERVE,'WAIT',kind='ACTUAL_ARREARS_REPAYMENT')
+                self.assertEqual(len(history(r.ledger.world()[1])[0]),2)
+                self.assertAlmostEqual(sum(r.ledger.world()[1]['accounts'].values()),total)
+                self.assertTrue(r.verify()['valid'])
+            finally:r.close()
+
 if __name__=='__main__':unittest.main()

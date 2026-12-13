@@ -1,4 +1,4 @@
-name: M2 H453 compressed earned means and private review
+name: M2 H455 actual arrears repayment and earned means
 on:
   push:
     branches:
@@ -14,14 +14,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 0bb8c43274624be6d5b224ac2a3a314ab3d8e02a
+          ref: bd076a030a558075c27b7459058c46b67bfb642e
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - name: exact immutable candidate
         run: |
-          test "$(git rev-parse HEAD)" = 0bb8c43274624be6d5b224ac2a3a314ab3d8e02a
+          test "$(git rev-parse HEAD)" = bd076a030a558075c27b7459058c46b67bfb642e
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/ordinary_route_interruptions.py)" = 4f1049ad01e6396d4f2405d976f917318fba77a0
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/ordinary_mobility.py)" = 889ed770a121f23db43cfa10ad223b9dcaa527f1
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py)" = cb09c3bcb362a2cb85d5cde057cabaf7a7ca70fc
@@ -34,7 +34,7 @@ jobs:
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/organism.py)" = 969fba8e9dd405ee351e233a4248c53a7992a467
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h443_particular_earned_cash.py)" = 4db8e9561ecd1a7c8a4d3ed02a6a19efa2651157
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/earned_payment_review.py)" = 5a1eedcf1cc67959135d265e17171f6ef9c30dc5
-          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h453_compressed_earned_means.py)" = 1bd62746cbd4f41b286ab7fbb541c66e2e5e6052
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h453_compressed_earned_means.py)" = cae97eb2e7baa15b547271da3331482d676aab5e
       - name: exact native causal tests and mobility cultural regression
         working-directory: SEAM/ORACLE/UM_SOROK_ORGANISM_R3
         env:
