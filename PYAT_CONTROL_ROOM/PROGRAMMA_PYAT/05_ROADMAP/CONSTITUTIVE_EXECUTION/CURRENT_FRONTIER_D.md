@@ -1,9 +1,9 @@
-# CURRENT FRONTIER D — founding seed, NOT_DISPATCHED
+# CURRENT FRONTIER D — principal-launched, first synthesis banked
 
-Role evergreen: https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/ROLES/D_EVERGREEN.md
+Role: D forward functional synthesis; own lane only. Principal launch 2026-12-13; common lease record and external noncollision not independently established. Source-static receipt, no product authority or tests.
 
-Common source: https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/00_START_HERE.md · STATUS.json · LATEST.json. Own branch `agent/pyat-cei-d-20261213-r1`. No actual session or lease established; no tests, returns or native acceptance claimed.
+D01: RETURNS/D/D01_FORWARD_RETAINED_JOINT_CONSUMER_20261213.md at 4d3ed73a2eaaaa45c317bc6e6f72ec3baca3ba0f; blob 0443464d65fdbced3bcda0d21e38c658556b29da. First constructive joint: existing R5 selected retained result + incumbent S04 exact algebra, preserving U43/result-use/interpretation guards. No native G4 or strategy change. #1446 older PRE-MAIN baseline: HQ_CURRENTNESS_HOLD for native receiving, not detached analysis. MINE rights/custody and native selection held. FORGE/FF pause honored.
 
-On principal launch, reconcile OATH/G4, actual custody, mirror pins and current source. Execute the first operation of your full evergreen. Write own immutable returns to `RETURNS/D/`, mirror individual files and update this frontier. Read actual common STATUS on every active turn. Never use a stale common seed as current role frontier.
+Next eligible D work: Lab II exact observed inquiry/recursion and actual FF reader; then reconcile with Lab III as needed for second coherent synthesis. A disposition and competent receiving pending; read live common STATUS and coordination #1527 before continuation. Mirror/readback disposition recorded at #1527; no common writes by D.
 
-TO YOU: ACTION launch only if selected. MY STATE: NOT_DISPATCHED.
+TO YOU: ACTION NONE. MY STATE: CONTINUE.
