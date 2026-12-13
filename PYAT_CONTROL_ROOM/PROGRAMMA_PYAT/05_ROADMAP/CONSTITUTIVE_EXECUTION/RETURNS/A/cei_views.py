@@ -46,6 +46,10 @@ def relation(ident, row, identity, lock, blob, expand=False):
                   required_input=r['required_input'],
                   actual_recorded=dict(producer=actual.get('producer_or_boundary'),
                                        reader=actual.get('first_import_call_or_absence'),
+                                       emitted_contract_or_artifact=actual.get('emitted_contract_or_artifact'),
+                                       compatibility_and_scope=actual.get('compatibility_and_scope'),
+                                       recorded_version_cut=r.get('current', {}).get('version_cut'),
+                                       recorded_this_worker_tests=r.get('current', {}).get('this_worker_tests'),
                                        grade=r.get('current', {}).get('status'),
                                        proof_grade=r.get('current', {}).get('proof_grade'),
                                        original_native=actual.get('original35_native_transport')),
@@ -95,7 +99,16 @@ def impact(seams, index, identity, lock, blob, offset=0, limit=10, expand=False)
                 execution_authorized=False, production_certified=False)
 
 
-def frontier(seams, index, identity, lock, blob, agenda_raw, base, offset=0, limit=10):
+def source_specific(row, source):
+    """Same source record projection as STATE/BUILD; absence is not denial."""
+    selected = row.get('operational_currentness_r1', {}).get('source_specific', {}).get(source)
+    return dict(source=source,
+                grade='RECORDED_SOURCE_SPECIFIC_NOT_LIVE_SELECTION' if selected is not None else 'NO_RECORD_AT_THIS_CUT_NOT_DENIAL',
+                record={k: selected[k] for k in ('candidate_runner', 'rights', 'holds_by_mode', 'physical')
+                        if k in selected} if selected is not None else None)
+
+
+def frontier(seams, index, identity, lock, blob, agenda_raw, base, offset=0, limit=10, source=None):
     if blob(agenda_raw) != AGENDA_BLOB:
         raise ValueError('WRONG_DESIGNATED_AGENDA_BLOB')
     agenda = agenda_raw.decode('utf-8')
@@ -122,6 +135,8 @@ def frontier(seams, index, identity, lock, blob, agenda_raw, base, offset=0, lim
                             recorded_work_disposition=s.get('current_work_disposition'),
                             remaining=remaining,next_action=r.get('g4_next_action',r['smallest_next_work']),
                             retained_negative=r.get('retained_negative')))
+        if source is not None:
+            entries[-1]['source_specific'] = source_specific(r, source)
     def groups(mapping):
         return [(k,list(dict.fromkeys(v))) for k,v in mapping.items() if len(set(v))>1]
     return dict(view='FRONTIER', scope=identity, scope_kind=kind, source_lock=lock,
@@ -135,7 +150,7 @@ def frontier(seams, index, identity, lock, blob, agenda_raw, base, offset=0, lim
                 execution_authorized=False,production_certified=False)
 
 
-def receive_preview(rows, proposal, lock, blob, same_value):
+def receive_preview(rows, proposal, lock, blob, same_value, evidence_reader=None):
     """Expected-preimage preview only, adapted from NM's guarded delta contract.
 
     Restrict this first slice to existing documentary text fields. Never write
@@ -162,12 +177,31 @@ def receive_preview(rows, proposal, lock, blob, same_value):
     for item in ev:
         if type(item) is not dict or set(item)!={'commit','path','blob','grade'} or not all(type(v) is str and v for v in item.values()) or not all(re.fullmatch('[0-9a-f]{40}',item[k]) for k in ('commit','blob')):
             raise ValueError('INVALID_EVIDENCE_LOCATOR')
+    verification='LOCATORS_SHAPE_CHECKED__QUALIFICATION_NOT_PROMOTED'
+    if evidence_reader is not None:
+        seen=set()
+        for item in ev:
+            locator=(item['commit'],item['path'])
+            path=item['path']
+            if (path.startswith('/') or any(part in ('','.','..') for part in path.split('/'))
+                    or '\\' in path or ':' in path or any(ord(c)<32 for c in path)):
+                raise ValueError('INVALID_EVIDENCE_PATH')
+            if locator in seen:
+                raise ValueError('DUPLICATE_EVIDENCE_LOCATOR')
+            seen.add(locator)
+            try:
+                material=evidence_reader(*locator)
+            except Exception as exc:
+                raise ValueError('EVIDENCE_BYTES_UNAVAILABLE:'+':'.join(locator)) from exc
+            if type(material) is not bytes or blob(material)!=item['blob']:
+                raise ValueError('WRONG_EVIDENCE_BLOB:'+':'.join(locator))
+        verification='EXACT_LOCATOR_BYTES_CHECKED__QUALIFICATION_NOT_PROMOTED'
     changed=deepcopy(row);changed[field]=after
     encoded=json.dumps(changed,sort_keys=True,ensure_ascii=False,separators=(',',':'),allow_nan=False).encode()
     return dict(view='RECEIVE',id=ident,source_lock=lock,expected_row_blob=blob(raw),
                 field_delta=dict(field=field,old=before,new=after),
                 preview_semantic_sha256=hashlib.sha256(encoded).hexdigest(),
-                evidence=ev,evidence_verification='LOCATORS_SHAPE_CHECKED__QUALIFICATION_NOT_PROMOTED',
+                evidence=ev,evidence_verification=verification,
                 justification=proposal['justification'],adverse=proposal['adverse'],
                 disposition='PREVIEW_ONLY__NO_NATIVE_WRITE_OR_RECEIPT',
                 competent_route=ROUTE,paired_progress='COMPETENT_OWNER_ONLY__NO_CHANGE_BY_QUERY',
@@ -213,10 +247,11 @@ def brief_build(row, lock, blob, source=None, mode=None, baseline=None,
     act = r['actual']
     current = {k: cur[k] for k in ('status','proof_grade','version_cut','original_source_native',
                                  'independent_acceptance','this_worker_tests') if k in cur}
-    source_record = r.get('operational_currentness_r1', {}).get('source_specific', {}).get(source)
+    source_view = source_specific(r, source) if source is not None else None
+    source_record = source_view['record'] if source_view is not None else None
     scope = None
     if source is not None:
-        scope = dict(source=source, mode=mode, grade='RECORDED_NOT_LIVE_SELECTION')
+        scope = dict(source=source, mode=mode, grade=source_view['grade'])
         if source_record is None:
             scope['grade'] = 'NO_RECORD_AT_THIS_CUT_NOT_DENIAL'
         else:

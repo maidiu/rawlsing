@@ -16,7 +16,9 @@ def replay(root,*args):
     # by the unchanged owner read_table; this does not pretend to be a real checkout.
     assert args[0]=='show' and len(args)==2
     cut,path=args[1].split(':',1)
-    return (ROOT/'cuts'/cut/pathlib.Path(path).name).read_bytes()
+    if path.startswith(a.G4) and pathlib.Path(path).name in (*a.TABLES,v.AGENDA):
+        return (ROOT/'cuts'/cut/pathlib.Path(path).name).read_bytes()
+    return (ROOT/'evidence'/cut/path).read_bytes()
 
 def cli(*args):
     out=io.StringIO()
@@ -92,6 +94,18 @@ class BriefCourt(unittest.TestCase):
             with contextlib.redirect_stderr(io.StringIO()),self.assertRaises(SystemExit):
                 cli('RECEIVE','--table',table,'--id','not-the-proposal','--proposal',path)
 
+    def test_b05_exact_evidence_on_all_previews(self):
+        for table, ident, name in [('COMPONENT_STATUS.jsonl','ROADMAP:S04.3','B05_S04_3_PROPOSAL.json'),
+                                   ('CURRENT_SEAM_STATES.jsonl','S-I05','B05_I05_PROPOSAL.json'),
+                                   ('CURRENT_SEAM_STATES.jsonl','S-F5','B05_F5_PROPOSAL.json')]:
+            args=('RECEIVE','--table',table,'--id',ident,'--proposal',str(pathlib.Path(__file__).with_name(name)))
+            _,preview=cli(*args)
+            _,verified=cli(*args,'--verify-evidence')
+            self.assertEqual(verified['preview_semantic_sha256'],preview['preview_semantic_sha256'])
+            self.assertEqual(verified['evidence_verification'],'EXACT_LOCATOR_BYTES_CHECKED__QUALIFICATION_NOT_PROMOTED')
+            self.assertFalse(verified['execution_authorized'])
+            self.assertFalse(verified['production_certified'])
+            self.assertEqual(len(verified['evidence']),2)
     def test_component_field_and_wrong_blob(self):
         _,r=cli('FIELD','--table','COMPONENT_STATUS.jsonl','--id','ROADMAP:S04.3','--field','/g4_missing_task')
         self.assertIn('native minority',r['value'])

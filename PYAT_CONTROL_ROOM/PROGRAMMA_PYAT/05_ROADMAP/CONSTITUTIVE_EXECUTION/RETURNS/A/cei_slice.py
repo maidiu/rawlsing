@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import math
 import subprocess
 import time
 from pathlib import Path
@@ -43,8 +44,16 @@ def nonfinite(value):
     raise ValueError('NONFINITE_JSON_NUMBER:' + value)
 
 
+def finite_float(value):
+    number = float(value)
+    if not math.isfinite(number):
+        nonfinite(value)
+    return number
+
+
 def strict_json(value):
-    return json.loads(value, object_pairs_hook=strict_object, parse_constant=nonfinite)
+    return json.loads(value, object_pairs_hook=strict_object, parse_constant=nonfinite,
+                      parse_float=finite_float)
 
 
 def load(raw, key, expected):
@@ -168,12 +177,8 @@ def project(row, view, source=None):
                           next_action=r.get('g4_next_action', r.get('smallest_next_work')),
                           retained_negative=r.get('retained_negative'))
         if source is not None:
-            state = r.get('operational_currentness_r1', {})
-            selected = state.get('source_specific', {}).get(source)
-            result['source_specific'] = dict(source=source,
-                grade='RECORDED_SOURCE_SPECIFIC_NOT_LIVE_SELECTION' if selected else 'NO_RECORD_AT_THIS_CUT_NOT_DENIAL',
-                record={k: selected[k] for k in ('candidate_runner', 'rights', 'holds_by_mode', 'physical')
-                        if k in selected} if selected else None)
+            from cei_views import source_specific
+            result['source_specific'] = source_specific(r, source)
         if 'golddust' in s:
             g = s['golddust']
             result['golddust'] = dict(priority=g['priority'], reference=g['reference'],
@@ -228,6 +233,8 @@ def main():
     p.add_argument('--brief', action='store_true', help='Compact expandable BUILD projection')
     p.add_argument('--mode', help='Source-specific operation mode for brief BUILD')
     p.add_argument('--field', help='Exact RFC6901 pointer for FIELD')
+    p.add_argument('--verify-evidence', action='store_true',
+                   help='RECEIVE only: verify exact evidence bytes, not authority or grade')
     a = p.parse_args()
     if a.view != 'RECEIVE':
         if a.proposal is not None:
@@ -244,8 +251,10 @@ def main():
         p.error('resolver-root and candidate-root must be supplied together')
     if a.resolver_root and (a.cut != 'candidate' or a.view not in ('STATE', 'BUILD')):
         p.error('the pinned candidate resolver can only qualify candidate STATE/BUILD')
-    if a.source and a.view not in ('STATE', 'BUILD'):
-        p.error('--source applies to STATE/BUILD')
+    if a.source and a.view not in ('STATE', 'BUILD', 'FRONTIER'):
+        p.error('--source applies to STATE/BUILD/FRONTIER')
+    if a.verify_evidence and a.view != 'RECEIVE':
+        p.error('--verify-evidence applies to RECEIVE only')
     if a.view in ('IMPACT', 'FRONTIER', 'RECEIVE'):
         import cei_views as v
         side = int(a.cut == 'candidate')
@@ -258,7 +267,9 @@ def main():
             if a.id is not None and (type(proposal) is not dict or proposal.get('id') != a.id):
                 p.error('explicit RECEIVE --id differs from proposal identity')
             result = v.receive_preview(read_table(a.repo, a.table, side), proposal,
-                                       source_lock(a.table, side), blob, same_value)
+                                       source_lock(a.table, side), blob, same_value,
+                                       evidence_reader=(lambda commit, path: git(a.repo, 'show', commit+':'+path))
+                                       if a.verify_evidence else None)
         else:
             if a.table != v.SEAMS:
                 p.error('IMPACT/FRONTIER use the existing seam and INDEX source locks')
@@ -269,7 +280,7 @@ def main():
                 result = v.impact(seams, index, a.id, lock, blob, a.offset, a.limit, a.expand)
             else:
                 agenda = git(a.repo, 'show', BASE + ':' + G4 + v.AGENDA)
-                result = v.frontier(seams, index, a.id, lock, blob, agenda, BASE, a.offset, a.limit)
+                result = v.frontier(seams, index, a.id, lock, blob, agenda, BASE, a.offset, a.limit, source=a.source)
             result['scope_identity_lock'] = source_lock(v.INDEX, side)
         result['authority'] = 'SOURCE_DERIVED_ONLY__NO_NEW_SELECTION_OR_NATIVE_RECEIVING'
     elif a.view == 'FIELD':
