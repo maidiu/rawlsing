@@ -408,6 +408,8 @@ def actor_access(actor,world):
     # or success are available until the existing actual INSPECT occurs.
     from .world import general_visible_notice_alternatives
     if general_visible_notice_alternatives(world,actor,local):env.append('INSPECT')
+    from .earned_household_cash import alternatives as earned_cash_alternatives
+    env.extend(q['operation'] for q in earned_cash_alternatives(world,actor,local))
     from .household_reproduction import own_cargo_household_refs,presently_received_household_delivery_refs,own_purchase_affordance
     cargo_refs=own_cargo_household_refs(world,actor,local)
     delivery_refs=presently_received_household_delivery_refs(world,actor,local)
@@ -1092,6 +1094,11 @@ def compose(constitution,access,limit=50):
         entry=actions.setdefault('BUY_HOUSEHOLD_FOOD',{'action':'BUY_HOUSEHOLD_FOOD','score':.045,'basis':[],
             'opportunity':'OWN_LIVED_MARKET_RECURRENCE_NOT_CURRENT_POWER'})
         entry['basis'].append('PERSONALLY_QUALIFIED_OWN_PURCHASE_POSSIBILITY')
+    from .earned_household_cash import OPERATIONS as EARNED_CASH_OPERATIONS
+    for op in sorted(EARNED_CASH_OPERATIONS & set(access.affordances)):
+        if eligible(constitution.body,op)[0]:
+            actions.setdefault(op,{'action':op,'score':.045,'basis':['PERSONALLY_AVAILABLE_EARNED_HOUSEHOLD_COURSE'],
+                'opportunity':'PARTICULAR_MEANS_OR_ADDRESSED_TERMS_NOT_ASSENT'})
     # BG21: a particular received opportunity enters before inhibition.
     from .ordinary_occasions import OPERATIONS as OCCASION_OPERATIONS, ACTIVITIES as OCCASION_ACTIVITIES
     for action in sorted((OCCASION_OPERATIONS|OCCASION_ACTIVITIES|{'INSPECT'})&set(access.affordances)):

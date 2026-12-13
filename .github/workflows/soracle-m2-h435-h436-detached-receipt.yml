@@ -1,4 +1,4 @@
-name: M2 H441 detached composed public notice execution receipt
+name: M2 H443 particular earned household cash
 on:
   push:
     branches:
@@ -14,29 +14,32 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: d699ca193d8c4516cc678ccc7688004cf766fd37
+          ref: 3a0f3d4c43b9959c2e115392a272bba21510521d
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - name: exact immutable candidate
         run: |
-          test "$(git rev-parse HEAD)" = d699ca193d8c4516cc678ccc7688004cf766fd37
+          test "$(git rev-parse HEAD)" = 3a0f3d4c43b9959c2e115392a272bba21510521d
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/ordinary_route_interruptions.py)" = 4f1049ad01e6396d4f2405d976f917318fba77a0
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/ordinary_mobility.py)" = 889ed770a121f23db43cfa10ad223b9dcaa527f1
-          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py)" = cda604c0b72df61b8d7863ca1114e48b51ca7438
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py)" = f5759acb39a71c642e9d167a297a076aa058e9c4
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h435_dynamic_carrier_route.py)" = ae15cc75205883dc7615e889d843368499e58b98
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h438_new_carrier_route.py)" = 8a127f3fd2c936f764ca83f338695e03dfa237ac
-          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/world.py)" = ea9301597f579117a216d601de6ba2570c30268f
-          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/constitution.py)" = ce92fbcce45211734525e9773b5bd4f2407da67c
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/world.py)" = ecdef957ad407de5d22783860d2b25384158919a
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/constitution.py)" = c0359caeac639748007c360a9bf4a40952cafea8
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h441_public_notice_composition.py)" = 682878a5ef3f651ecb4bae23a04ba8fd4d59bfaa
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/earned_household_cash.py)" = 895c62877070c20d19413fd986b0a2dea7ef703d
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/organism.py)" = 6ab3db3a7a212071c57ab78ec2f29a9c15ed9f81
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h443_particular_earned_cash.py)" = 6f7187e8ddef71f9f4a405b8d91682992e84d379
       - name: exact native causal tests and mobility cultural regression
         working-directory: SEAM/ORACLE/UM_SOROK_ORGANISM_R3
         env:
           PYTHONPATH: ".:tests"
         run: |
           set +e
-          tests=(tests.test_h441_public_notice_composition tests.test_ha_inspected_alternative_market tests.test_convergence_prospective_public_notice tests.test_h342_prospective_stock_input_notice tests.test_h438_new_carrier_route tests.test_h435_dynamic_carrier_route tests.test_h421_paid_ordinary_mobility tests.test_h39_m2_dependent_mobility tests.test_h253_dependent_transport_reception tests.test_h425_received_other_cultural_course tests.test_h429_cultural_meaning_recurrence tests.test_h423_irregular_cultural_life tests.test_h130_ordinary_cultural_series tests.test_h40_m2_household_reproduction)
+          tests=(tests.test_h443_particular_earned_cash tests.test_h417_changing_wage_life tests.test_labor_dependency_r19 tests.test_h441_public_notice_composition tests.test_ha_inspected_alternative_market tests.test_convergence_prospective_public_notice tests.test_h342_prospective_stock_input_notice tests.test_h438_new_carrier_route tests.test_h435_dynamic_carrier_route tests.test_h421_paid_ordinary_mobility tests.test_h39_m2_dependent_mobility tests.test_h253_dependent_transport_reception tests.test_h425_received_other_cultural_course tests.test_h429_cultural_meaning_recurrence tests.test_h423_irregular_cultural_life tests.test_h130_ordinary_cultural_series tests.test_h40_m2_household_reproduction)
           python -m unittest -v "${tests[@]}"
           normal=$?
           python -O -m unittest -v "${tests[@]}"

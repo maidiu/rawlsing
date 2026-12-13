@@ -646,6 +646,13 @@ class ConstitutiveRuntime:
         else:
             e,situated=_principal_projection
         options=copy(situated['candidate_actions'])
+        from .earned_household_cash import OPERATIONS as EARNED_CASH_OPERATIONS, alternatives as earned_cash_alternatives
+        if requested_action is None and requesting_actor is None:
+            for o in options:
+                if o['action'] in EARNED_CASH_OPERATIONS:
+                    o['practical_alternatives']=earned_cash_alternatives(world,actor,e,o['action'])
+                    o['project_courses']=[]
+            options=[o for o in options if o['action'] not in EARNED_CASH_OPERATIONS or o.get('practical_alternatives')]
         if requested_action is None and requesting_actor is None:
             from .residential_tenure import OPERATIONS as RESIDENCE_OPERATIONS,residence_practical_alternatives
             for o in options:
@@ -1096,6 +1103,10 @@ class ConstitutiveRuntime:
                 if not named and not gate(world,actor,e,action,selected_alternative,option_id,
                         selected_refs,trial_choice,requesting_actor):
                     raise ValueError('HOUSEHOLD_EXACT_ACTOR_OPTION_REQUIRED')
+            if action in EARNED_CASH_OPERATIONS and (option_id is None or selected_alternative is None
+                    or selected_refs or requesting_actor is not None or trial_choice is not None
+                    or selected_alternative.get('grounds_status')!='ACTOR_LOCAL_EARNED_HOUSEHOLD_COURSE'):
+                raise ValueError('EARNED_CASH_EXACT_ACTOR_OPTION_REQUIRED')
             if action=='CARRY_CHILD' and (option_id is None or selected_alternative is None
                     or selected_alternative.get('grounds_status')!='PERSONALLY_SITUATED_DEPENDENT_CARE_TRAVEL'):
                 raise ValueError('DEPENDENT_CARRY_EXACT_ACTOR_OPTION_REQUIRED')
@@ -1647,6 +1658,9 @@ class ConstitutiveRuntime:
         if requested_action is None and attempt.action=='MAKE_OBJECT' and world['sites'].get(world['positions'].get(actor_id),{}).get('ordinary_product_forms') is not None and object_ref is not None and object_ref!=attempt.object_ref:
             raise ValueError('PRODUCTIVE_FORM_CANNOT_BE_EXTERNALLY_REBOUND')
         from .household_reproduction import OPERATIONS as HOUSEHOLD_OPERATIONS
+        from .earned_household_cash import OPERATIONS as EARNED_CASH_OPERATIONS
+        if requested_action is None and attempt.action in EARNED_CASH_OPERATIONS and (target is not None or object_ref is not None):
+            raise ValueError('EARNED_CASH_COURSE_CANNOT_BE_EXTERNALLY_REBOUND')
         if requested_action is None and attempt.action in HOUSEHOLD_OPERATIONS and (target is not None or object_ref is not None):
             raise ValueError('HOUSEHOLD_COURSE_CANNOT_BE_EXTERNALLY_REBOUND')
         from .residential_tenure import OPERATIONS as RESIDENCE_OPERATIONS
@@ -1807,6 +1821,9 @@ class ConstitutiveRuntime:
         if principal.practical_selection.get('selected_historical_object_invitation') and (target is not None or object_ref is not None):
             raise ValueError('OBJECT_INVITATION_CANNOT_BE_EXTERNALLY_REBOUND')
         from .household_reproduction import OPERATIONS as HOUSEHOLD_OPERATIONS
+        from .earned_household_cash import OPERATIONS as EARNED_CASH_OPERATIONS
+        if requested_action is None and principal.action in EARNED_CASH_OPERATIONS and (target is not None or object_ref is not None):
+            raise ValueError('EARNED_CASH_COURSE_CANNOT_BE_EXTERNALLY_REBOUND')
         if requested_action is None and principal.action in HOUSEHOLD_OPERATIONS and (target is not None or object_ref is not None):
             raise ValueError('HOUSEHOLD_COURSE_CANNOT_BE_EXTERNALLY_REBOUND')
         from .residential_tenure import OPERATIONS as RESIDENCE_OPERATIONS
