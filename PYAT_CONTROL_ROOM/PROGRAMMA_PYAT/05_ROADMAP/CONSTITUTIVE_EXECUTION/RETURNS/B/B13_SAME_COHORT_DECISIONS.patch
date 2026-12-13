@@ -1,0 +1,170 @@
+--- a/rawlsing_next/pre553_saved_durable_delivery.py
++++ b/rawlsing_next/pre553_saved_durable_delivery.py
+@@ -1236,6 +1236,15 @@
+                                   projection_answers=tuple(answers))
+ 
+ 
++def _retained_query_signature(q):
++    """Existing exact B08 declaration comparison, excluding target topology."""
++    return canonical_json({k: getattr(q, k) for k in (
++        "condition_predicate_ref", "risk_set_ref", "empirical_universe_refs",
++        "scope_refs", "measure_basis_ref", "requested_output_grain",
++        "query_authority_refs", "authority_snapshot_refs", "dependency_refs",
++    )})
++
++
+ def _project_retained_questions(self, products, basis_query_ref, requests, max_workspaces):
+     """Shared B08 routing algebra; callers establish their actual admission/read boundaries."""
+     guards = {}
+@@ -1249,22 +1258,16 @@
+     basis_query = self._question_query(basis_query_ref)
+     # Match the existing query's complete estimand declarations, except
+     # ordered target topology. Actual eligible membership still must agree.
+-    def signature(q):
+-        return canonical_json({k: getattr(q, k) for k in (
+-            "condition_predicate_ref", "risk_set_ref", "empirical_universe_refs",
+-            "scope_refs", "measure_basis_ref", "requested_output_grain",
+-            "query_authority_refs", "authority_snapshot_refs", "dependency_refs",
+-        )})
+     def components(q):
+         return {exact_ref(c["target_ref"]): canonical_json(c)
+                 for c in q.target_arity_and_topology["components"]}
+-    basis_signature = signature(basis_query)
++    basis_signature = _retained_query_signature(basis_query)
+     basis_components = components(basis_query)
+     catalog = []
+     for p in products:
+         for ref, query in p._question_catalog():
+             targets = tuple(exact_ref(x) for x in query.target_refs)
+-            catalog.append((p, ref, query, targets, signature(query)))
++            catalog.append((p, ref, query, targets, _retained_query_signature(query)))
+     catalog.sort(key=lambda x: (len(x[3]), x[:2] != (self, basis_query_ref), x[1].key))
+     # Transient target postings over actual retained metadata. No new
+     # registry, persistent store, joint synthesis or full answer lattice.
+@@ -1455,6 +1458,24 @@
+         for p in products))
+ 
+ 
++def _minimum_probability_decisions(answers, minimum_probabilities):
++    from fractions import Fraction
++    decisions=[]
++    for answer,minimum in zip(answers, minimum_probabilities or (None,)*len(answers)):
++        if minimum is None:
++            decision="NO_DECISION_DEMAND"
++        elif answer["interval"] is None or answer["conditioning_state"]!="STRICTLY_POSITIVE":
++            decision="HELD_OR_POSSIBLY_UNDEFINED__FURTHER_PREMISE_REQUIRED"
++        else:
++            bounds=answer["interval"]
++            lo,hi=(Fraction(bounds[k]["numerator"],bounds[k]["denominator"]) for k in ("lower","upper"))
++            decision=("MINIMUM_MET_IN_ALL_ADMISSIBLE_COUPLINGS" if lo>=minimum else
++                      "MINIMUM_NOT_MET_IN_ANY_ADMISSIBLE_COUPLING" if hi<minimum else
++                      "MINIMUM_UNRESOLVED__FURTHER_EVIDENCE_OR_PREMISE_REQUIRED")
++        decisions.append(decision)
++    return tuple(decisions)
++
++
+ @dataclass(frozen=True)
+ class SelectedCountryBoundedReads:
+     relation: object
+@@ -1518,23 +1539,88 @@
+                       right_interval_authority=right_interval_authority,common_population_authority=common_population_authority)
+         relation=uncertain.identify_uncertain_unobserved_overlap(**source)
+         events=uncertain.ask_uncertain_repertoire_events(relation=relation,questions=plan,**source)
+-    decisions=[]
+-    for answer,minimum in zip(events["answers"],minimum_probabilities or (None,)*len(plan)):
+-        if minimum is None:
+-            decision="NO_DECISION_DEMAND"
+-        elif answer["interval"] is None or answer["conditioning_state"]!="STRICTLY_POSITIVE":
+-            decision="HELD_OR_POSSIBLY_UNDEFINED__FURTHER_PREMISE_REQUIRED"
+-        else:
+-            bounds=answer["interval"]
+-            lo,hi=(Fraction(bounds[k]["numerator"],bounds[k]["denominator"]) for k in ("lower","upper"))
+-            decision=("MINIMUM_MET_IN_ALL_ADMISSIBLE_COUPLINGS" if lo>=minimum else
+-                      "MINIMUM_NOT_MET_IN_ANY_ADMISSIBLE_COUPLING" if hi<minimum else
+-                      "MINIMUM_UNRESOLVED__FURTHER_EVIDENCE_OR_PREMISE_REQUIRED")
+-        decisions.append(decision)
++    decisions = _minimum_probability_decisions(events["answers"], minimum_probabilities)
+     current()
+     return SelectedCountryBoundedReads(relation,events,tuple({"root_identity":p.archive.root,
+         "selected_unit_hashes":tuple(sorted(p.verified_units)),"blobs_read":p.archive.blobs_read}
+         for p in (left,right)),tuple(decisions))
++
++
++@dataclass(frozen=True)
++class SelectedCountrySameCohortDecisions:
++    """Sample-descriptive logical decisions, never an observed F4 joint or F6."""
++    cohort_comparison: object
++    marginal_evidence: tuple
++    events: tuple
++    minimum_probabilities: tuple
++    minimum_probability_decisions: tuple
++    selected_sources: tuple
++    verification_scope: str = "SAME_OBSERVED_COHORT_LOGICAL_DECISION_ONLY__NO_JOINT_OR_POPULATION"
++
++
++def read_country_s04_same_cohort_decisions_selected(left_source, right_source, *,
++        left_query_ref, right_query_ref, left_event_cell, right_event_cell,
++        questions, minimum_probabilities):
++    """An explicitly requested finite-sample sufficiency diagnostic.
++
++    Both exact unary observations must describe the same verified respondent
++    cohort with identical query scope declarations. This does not relax the
++    independent-source Q018/Q020 authority checks, issue a repertoire, or
++    replace an actual respondent joint. It asks only whether the requested
++    threshold follows even in the outer family consistent with the two
++    acquired marginals. The actual joint belongs to that family; additional
++    retained constraints may narrow it. No automatic fallback or issuance.
++    """
++    from fractions import Fraction
++    from rawlsing_next import pre553_s04_partially_identified_repertoire as finite
++    from rawlsing_next import pre553_s04_uncertain_repertoire as uncertain
++    _require(type(left_source) is SelectedCountryQuestionSource
++             and type(right_source) is SelectedCountryQuestionSource
++             and (left_source.host,left_source.purpose)==(right_source.host,right_source.purpose)
++             and left_source.expected_root!=right_source.expected_root,
++             "TWO_DISTINCT_EXPLICIT_SAME_USE_RETAINED_ROOTS_REQUIRED")
++    _require(type(left_query_ref) is ExactRef and type(right_query_ref) is ExactRef
++             and left_query_ref != right_query_ref, "TWO_DISTINCT_EXACT_UNARY_QUERY_REFS_REQUIRED")
++    plan = finite._event_questions(questions)
++    _require(type(minimum_probabilities) is tuple and len(minimum_probabilities)==len(plan)
++             and all(type(x) is Fraction and 0<=x<=1 for x in minimum_probabilities),
++             "EXACT_MINIMUM_PROBABILITY_PER_QUESTION_REQUIRED")
++    left,right = (_SelectedCountryQuestionReader(s) for s in (left_source,right_source))
++    def current():
++        for reader in (left,right):
++            reader._live()
++            reader.scope.current_only()
++    current()
++    lq,rq = left._question_query(left_query_ref),right._question_query(right_query_ref)
++    _require(len(lq.target_refs)==len(rq.target_refs)==1
++             and exact_ref(lq.target_refs[0])!=exact_ref(rq.target_refs[0]),
++             "DISTINCT_UNARY_TARGETS_REQUIRED")
++    _require(_retained_query_signature(lq)==_retained_query_signature(rq),
++             "SAME_COHORT_QUERY_SCOPE_DECLARATIONS_DIFFER")
++    a = left._read_s04_retained(left_query_ref)
++    current()
++    b = right._read_s04_retained(right_query_ref)
++    current()
++    comparison = compare_s04_observation_scopes(a.observation_scope,b.observation_scope)
++    _require(comparison.material()["state"]=="SAME_ACTUAL_I03_COHORT__SAMPLE_DESCRIPTIVE_ONLY",
++             "EXACT_SAME_OBSERVED_COHORT_REQUIRED")
++    l,p = finite._marginal(a.first_consumer.knowledge,positive_cell=left_event_cell,label="LEFT")
++    r,q = finite._marginal(b.first_consumer.knowledge,positive_cell=right_event_cell,label="RIGHT")
++    _require(l["eligible_raw_n"]==r["eligible_raw_n"], "SAME_COHORT_DENOMINATOR_DRIFT")
++    # Reuse the existing 2x2 feasible-family math at degenerate exact marginals.
++    # Endpoints are integer-compatible on this exact sample denominator.
++    # Witnesses are hypothetical tables, never observed respondent configurations.
++    vertices = uncertain._event_polytope_vertices(p,p,q,q)
++    events = finite._event_constraint_answers(plan,vertices)
++    decisions = _minimum_probability_decisions(events,minimum_probabilities)
++    # Retain only bounds, not countercouplings: the decision diagnostic is not
++    # a repertoire or sampler. The original source observations remain reusable.
++    events = tuple({k:v for k,v in event.items() if k!="extremal_witnesses"} for event in events)
++    current()
++    return SelectedCountrySameCohortDecisions(comparison,(l,r),events,minimum_probabilities,decisions,
++        tuple({"root_identity":reader.archive.root,
++               "selected_unit_hashes":tuple(sorted(reader.verified_units)),
++               "blobs_read":reader.archive.blobs_read} for reader in (left,right)))
+ 
+ 
+ @dataclass(frozen=True)
