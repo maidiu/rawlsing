@@ -17,7 +17,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 3b2af898b18dc4aed48fc9c5fcffcdabe735eb8d
+          ref: 12ae805905fc82631097da47f4acf358574a4964
           fetch-depth: 5
           persist-credentials: false
       - uses: actions/setup-python@v5
@@ -25,18 +25,20 @@ jobs:
           python-version: '3.12'
       - name: verify exact M2 C-compatible candidate
         run: |
-          test "$(git rev-parse HEAD)" = 3b2af898b18dc4aed48fc9c5fcffcdabe735eb8d
-          test "$(git rev-parse HEAD^)" = 37a9957e6ea2a200c637b3c9f79c2c80ed37dc83
-          test "$(git rev-parse HEAD^^)" = 76670279de79201a0eac2acee99565b02adfd0de
-          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/institutional_lifecycle.py)" = ebdbabf9eb03ec41eee5a2ef6f10492dfe25c98c
+          test "$(git rev-parse HEAD)" = 12ae805905fc82631097da47f4acf358574a4964
+          test "$(git rev-parse HEAD^)" = 3b2af898b18dc4aed48fc9c5fcffcdabe735eb8d
+          test "$(git rev-parse HEAD^^^)" = 76670279de79201a0eac2acee99565b02adfd0de
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/institutional_lifecycle.py)" = 3d6936648e3ff4a80b57706c4ea63de878393e79
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h413_changing_price_life.py)" = 6ba6e00cab6f657ee6aa5ebf6ec23ecf4d8f6864
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/labor_dependency.py)" = 5935b03799bfcde0ddca53983765d4b87f8f35a8
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h417_changing_wage_life.py)" = 3ab5d54106c410c9ca9362d1f05e134f22148e8e
       - name: actual changing life and incumbent lifecycle, material and household regression
         working-directory: SEAM/ORACLE/UM_SOROK_ORGANISM_R3
         env:
           PYTHONPATH: ".:tests"
         run: |
           set +e
-          tests=(tests.test_h413_changing_price_life tests.test_h48_m2_institutional_lifecycle tests.test_h37_m2_food_production_household tests.test_h38_m2_institutional_supply tests.test_h40_m2_household_reproduction tests.test_h46_m2_residential_continuity tests.test_h137_originary_world)
+          tests=(tests.test_h417_changing_wage_life tests.test_labor_dependency_r19 tests.test_h04_m2_wage_reproduction tests.test_h413_changing_price_life tests.test_h48_m2_institutional_lifecycle tests.test_h37_m2_food_production_household tests.test_h38_m2_institutional_supply tests.test_h40_m2_household_reproduction tests.test_h46_m2_residential_continuity tests.test_h137_originary_world)
           python -m unittest -v "${tests[@]}"
           normal=$?
           python -O -m unittest -v "${tests[@]}"
