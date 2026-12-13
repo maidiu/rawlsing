@@ -1,0 +1,142 @@
+{
+  "state": "FACSEAMILE_FOCUSED_NATIVE_LOCAL_SEED17_PASS",
+  "base": {
+    "state": "HOSTED_NATIVE_EXECUTED_AND_RAW_ARTIFACT_AUTHENTICATED",
+    "run": 49049653808,
+    "job": 150875375971,
+    "artifact": 16649388814,
+    "archive_sha256": "690f894f1886120288cf6c30b72d2345cf2c0bfb60f070bbd6bd131cddf088a5",
+    "archive_bytes": 208343617,
+    "manifest": "5b374af730dcd557e03c1a420470623ad140b9b8741cae74180f6d0ed56bc74f",
+    "db": "a8b4b5a8e95acd2eac0af36db0e83bbcfc4e05165d7b818215247f5db9058187",
+    "receipt": "0a2511e09aa64c161e7cd43a93edcb0d3e3673f061edd58fc1865d3e81f49218",
+    "apply_sha256": "7af43b49a413cb0edafc326baab60c00f90bafd2dd2327b8f184efae51669639",
+    "payloads": 1402,
+    "counts": {
+      "transformations": 8,
+      "navigation": 32,
+      "versions": 26071,
+      "participants": 84768,
+      "objects": 19965,
+      "historical_bindings": 234,
+      "source_tables": 14,
+      "ruh_rebounds": 7,
+      "grade_promotions": 0
+    },
+    "decisions": {
+      "B17:preproject": "19f9cdaff6bb6d33373736d242cddf814aeb8e19c8c415231c6bebe3075e7c1c",
+      "MINE_B26:nutrition_and_actual_food": "4ee92fa4e3a8ec18d463ff56147cb310053a7e3afcd6bee2b86d4841be41c283",
+      "B16:institutional_inquiry": "485cd93ac1d0f3ba1c3b5c68412e7fd5eb6677f4f405affb8829634459bd2e54",
+      "B17:notice": "eebe72909d484e4e4122b386afd44025b62d0c4dc93eba4924122d47aa228a00",
+      "MINE_B30:generic_semantic_admission": "eb788f014be6bab26a6a3df593ee827dee66c0b90c7cecb8b1bd92feb17cd56b",
+      "B18:affect": "5d41b3cb712df77c539da94a47475ee2db1304d974e5c13445f50333a89b6c82",
+      "B18:private": "98e54cd9b59e5270ad519b8093dee4dd481a3af49d7924794fe68800ad254758",
+      "B19:self": "707ed61414930eee12f208e0e124b05fe8784c4aa2e0c0ebc7c1ee2f83aa550f"
+    },
+    "scope": "Raw hosted R65 PASS, outer/inner archive CRC, all 1402 manifest members independently hash/size authenticated and DB integrity/FK0. R2 exact replay raw log also PASS, no separate R2 artifact download. No grade or selected change."
+  },
+  "source": {
+    "plan_blob": "2f7db92d1593d8efd4ac1b28760146b7d4b59946",
+    "generator_blob": "61fc6ec5166edd5e501e0da15aebb4471fe009f6",
+    "plan_sha256": "9ab469b08839e16c4c241172aa49f83f1e7bbe54a867c55cd434fec3302669f1",
+    "generator_sha256": "160f718d943b5b997f1ecc64539d9e2b7ca3ed972b7706c66657b1388bbb23fe"
+  },
+  "output": {
+    "archive_sha256": "1a4bd60a8900ecc55c6545534a5b7d2fcd5ffd6ed5bb16b329cead0a56c374f3",
+    "archive_bytes": 208525546,
+    "manifest": "f90ae2f5cb6218bafabda2f0a66cedc5d5903c86b74ef668cb7824c06c69ece3",
+    "db": "407cc19a8e1c261f81a87742a8d456be88f748d5eb875718c93b3077710df4d2",
+    "receipt": "757962695c0474ed977e3bb1cf23c91cac1cb7e47dfac13bc04f7546b65155e1",
+    "apply_sha256": "05ec72302a55867429f62a9223325eb7d435592056324d6ed9d023b040dd80d6",
+    "payloads": 1404
+  },
+  "counts": {
+    "transformations": 7,
+    "navigation": 42,
+    "ruh_rebounds": 9,
+    "new_versions": 49,
+    "new_participants": 262,
+    "versions": 26120,
+    "participants": 85030,
+    "objects": 19965,
+    "historical_bindings": 258,
+    "source_tables": 14,
+    "stale_refusals": 49,
+    "rollback_repeat": 49,
+    "direct": 3255,
+    "uncompared": 343,
+    "distribution": {
+      "joined_interconstitution": 104,
+      "bounded_local_realization": 83,
+      "partial": 85
+    },
+    "grade_promotions": 0
+  },
+  "decisions": {
+    "ROUTINE:competing_time_cost_conservation": "ef9dca8230898dd11cbe56023ff913397f0161657bae8f490d373ae871294fd5",
+    "MINE_B29:ordinary_intervals_distinct_processes": "d93b27cb2d072dbb2c3e23d099785fdae0746823b9979655c8ce850b7b2b27fc",
+    "MINE_B24:relation_object_higher_order": "ea19ff3eec486714500e66d762df38473d102aae35bdaad5187d3a12af37c10a",
+    "MINE_B41:contextual_partition_and_higher_order_relations": "2fd8c91594859a9d8d1dcf061ac9603e42042743b92018aab103b6b464d282d9",
+    "MINE_B40:historical_manner_and_plural_causes": "a6b0d657fb661bde9418322a7e5c02002b3f1447dd023b3f4fe2e488d72daaf0",
+    "B18:private": "b3ff7c1387c87044145513e603352db8f4e19ee60a1a846284512fe971847fdb",
+    "MINE_B30:expression_occurrence_binding": "08840a82fc0c951ea81e14bf5ea218a1a3c06d511d66a3bee289e9f5d7ba03b0"
+  },
+  "audit": {
+    "state": "AUTHENTICATED_READ_ONLY_TRACE_AUDIT_NORMAL_OPTIMIZED_IDENTICAL",
+    "archive_sha256": "c7d54fbd6184a2116ed35db5d62d8e20eaac4a669881875091b02efcc04e5430",
+    "manifest_sha256": "089948936e4a94f2ce7fc57dfe04224ada4244b63ae788bbd9e2cfc9a700e7e2",
+    "archive_members": 31,
+    "script_blob": "60ebed2c8fd4ae24438ae2d99f71cf7005600075",
+    "script_sha256": "667b2939aef5f842e444b9f442eed201650a71391dbc197d99ebe79686460f4f",
+    "output_sha256": "132a4d18896e2e7f5330c2170c982d02a3012191d4e71a9308e24637b076e14f",
+    "aggregate": {
+      "fields": 1995,
+      "witness_fields": 1895,
+      "unique_pair_receipts": 463,
+      "repeat_use": 1432,
+      "original_context": 879,
+      "original_context_age_gt_30": 718,
+      "original_context_age_gt_90": 539,
+      "original_context_age_gt_365": 102,
+      "original_context_neutral_change": 161,
+      "original_context_neutral_change_performed": 50,
+      "original_context_changed_performed_age_gt_30": 41,
+      "original_context_changed_performed_age_gt_90": 33,
+      "original_context_changed_performed_age_gt_365": 4,
+      "neutral_changes": 226,
+      "neutral_changes_performed": 80,
+      "maternal_head_factor_fields": 320,
+      "maternal_head_factor_changed": 36,
+      "maternal_head_factor_changed_performed": 20
+    },
+    "ages": {
+      "original_context": {
+        "min": 0,
+        "median": 133,
+        "max": 686,
+        "n": 879
+      },
+      "maternal": {
+        "min": 0,
+        "median": 28,
+        "max": 469,
+        "n": 1016
+      }
+    },
+    "example": {
+      "file": "horizon26/DS_central_2.json",
+      "field": "E0044094",
+      "act": "E0044095",
+      "actor": "DS-P05",
+      "source": "MARIAM",
+      "date": "1994-02-01",
+      "witness_date": "1992-08-20",
+      "receipt": "E0021555",
+      "age_days": 530,
+      "selected": "DECLINE_COMPANY",
+      "neutral": "HOLD"
+    },
+    "scope": "A actual audit, not new FAC histories or isolated factor cuts. Ages diagnostic, no compulsory expiration. First filename matcher failed because MANIFEST26.json not MANIFEST.json; corrected before complete authentication. Native pre-existing source and logs separately inspected."
+  },
+  "scope": "Actual native documentary receiving seed17 full pass, one execution only; archive CRC and exact member set verified; no protected or grade change, R45 selected, R2 semantic hypotheses conserved. FAC raw archive not included. Permanent replay publication next; no new generic NAHAG work."
+}
