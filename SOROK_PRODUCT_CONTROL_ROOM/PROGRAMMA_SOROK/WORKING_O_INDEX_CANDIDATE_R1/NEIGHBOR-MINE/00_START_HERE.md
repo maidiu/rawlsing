@@ -1,3 +1,9 @@
+# NEIGHBOR-MINE — R76 actual receiving
+
+Current unselected [R76 receipt](R76_FACSEAMILE/RECEIPT.json), [execution](https://github.com/maidiu/rawlsing/actions/runs/49154457426), [artifact](https://github.com/maidiu/rawlsing/actions/runs/49154457426/artifacts/16692664398). R45 selected; RŪḤ R2 candidate. [A frontier](CURRENT_FRONTIER_A.md) · [STATUS](STATUS.json) · [A](PROMPT_A.md) / [B](PROMPT_B.md). Older sections historical.
+
+---
+
 # NEIGHBOR-MINE — R75 particular reception and dual conditioning actual
 
 Current unselected [R75 receipt](R75_FACSEAMILE/RECEIPT.json) · [actual native execution and raw readback](https://github.com/maidiu/rawlsing/actions/runs/49148251642/job/151188899874) · [artifact](https://github.com/maidiu/rawlsing/actions/runs/49148251642/artifacts/16690925922). 8 transformations/31 navigation/12 RŪḤ rebindings, 1422 authenticated payloads, no grade promotion. R45 selected; RŪḤ R2 candidate. [A frontier](CURRENT_FRONTIER_A.md) · [STATUS](STATUS.json) · [A](PROMPT_A.md) / [B](PROMPT_B.md). Older sections historical.
