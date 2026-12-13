@@ -14,7 +14,9 @@ OFFER='OFFER_EARNED_HOUSEHOLD_CASH'
 ACCEPT='ACCEPT_EARNED_HOUSEHOLD_CASH'
 DECLINE='DECLINE_EARNED_HOUSEHOLD_CASH'
 RELEASE='RELEASE_RESERVED_EARNED_CASH'
-OPERATIONS=frozenset((RESERVE,REQUEST,OFFER,ACCEPT,DECLINE,RELEASE,REVIEW))
+from .standing_earned import OPERATIONS as EARNED_STANDING_OPERATIONS,source_consumed
+CASH_OPERATIONS=frozenset((RESERVE,REQUEST,OFFER,ACCEPT,DECLINE,RELEASE,REVIEW))
+OPERATIONS=CASH_OPERATIONS|EARNED_STANDING_OPERATIONS
 GROUND='ACTOR_LOCAL_EARNED_HOUSEHOLD_COURSE'
 PREFIX='earned_cash_escrow_'
 SIGN='addressed_earned_household_terms'
@@ -125,7 +127,7 @@ def history(world):
     for row in rows:
         if type(row) is not dict:raise ValueError('EARNED_CASH_INVALID_ROW')
         op=row.get('operation');rid=row.get('id');a=row.get('actor');clock=row.get('clock')
-        if (op not in OPERATIONS or type(clock) is not int or not last<=clock<=world['clock']
+        if (op not in CASH_OPERATIONS or type(clock) is not int or not last<=clock<=world['clock']
                 or a not in world.get('positions',{}) or rid in seen
                 or rid!=stable_id('earned_household_act',{k:v for k,v in row.items() if k!='id'})):
             raise ValueError('EARNED_CASH_INVALID_ROW')
@@ -156,6 +158,7 @@ def history(world):
                     and row.get('designation_not_historical_cash_retention') is True)
             if (actual is None or actual!=s or not timely
                     or s['site']!=row['site'] or source_key(s) in used
+                    or source_consumed(world,a,source_key(s),before=clock)
                     or row.get('escrow')!=_escrow(world,s)
                     or row.get('amount')!=s['paid'] or s['paid']<=0):
                 raise ValueError('EARNED_CASH_INVALID_RESERVATION')
@@ -360,6 +363,8 @@ def alternatives(world,actor,access,operation=None):
             'binding_status':'OWN_RECEIPT_OR_ADDRESSED_TERMS_NOT_SUCCESS_OR_MOTIVE',
             'world_request':req,'earned_cash_basis':copy(basis or {}),
             'anticipated_difference':None,'beneficiary_as_apprehended':None,'priority':None,'source_grade':GRADE})
+    from .standing_earned import opportunities
+    for op,hid,basis in opportunities(world,actor,site):add(op,hid,basis=basis)
     desk=desk_ref(world,site)
     from .world import ordinary_actor_visual_access
     if desk and ordinary_actor_visual_access(world,actor,site):
@@ -367,13 +372,13 @@ def alternatives(world,actor,access,operation=None):
     for q in signs:
         if q['kind']==REVIEW_SIGN and q['clock']==now:
             for s in q['reviewed_sources']:
-                if s['paid']>0 and source_key(s) not in used:
+                if s['paid']>0 and source_key(s) not in used and not source_consumed(world,a,source_key(s)):
                     add(RESERVE,_source_ref(world,s),basis={'review_sign_ref':q['id'],
                         'review_ref':q['earned_review_ref'],'source_kind':s['source_kind'],
                         'amount':s['paid'],'designation_not_historical_cash_retention':True})
         elif q['kind']==PAY:
             s=wage_source(world,a,q['wage_claim_index'])
-            if s['clock']==now and s['claim_index'] not in used:
+            if s['clock']==now and s['claim_index'] not in used and not source_consumed(world,a,source_key(s)):
                 add(RESERVE,_source_ref(world,s),basis={'payment_sign_ref':q['id'],'amount':s['paid']})
     for row,basis in term_sources:
         if row['operation']==REQUEST:
@@ -432,14 +437,16 @@ def committed_wage_attribution(world,regime,worker):
     subsequently buys food; no duplicated claim on the same earned power.
     """
     from decimal import Decimal
-    if not world.get('earned_household_cash_history'):return Decimal(0)
+    from .standing_earned import standing_paid_attribution
+    standing=standing_paid_attribution(world,regime,worker)
+    if not world.get('earned_household_cash_history'):return standing
     lots,_,_,_,_=history(world)
     scoped={ref:v for ref,v in lots.items() if v['row']['actor']==worker
         and counts_in_relief_wage_basis(world,v['row']['wage_source'],regime)}
     held=sum((Decimal(str(v['balance'])) for v in scoped.values()),Decimal(0))
     spent=sum((Decimal(str(row['amount'])) for row in world['earned_household_cash_history']
         if row['operation']==ACCEPT and row['lot_ref'] in scoped),Decimal(0))
-    return held+spent
+    return held+spent+standing
 
 
 def settle(world,actors,attempt,site):

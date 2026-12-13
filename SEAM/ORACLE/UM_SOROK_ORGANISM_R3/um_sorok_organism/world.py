@@ -7,6 +7,7 @@ from .material_succession import OPERATIONS as TITLE_OPERATIONS,settle_title_act
 from .ordinary_mobility import route_available, record_crossing, settle_dependent_mobility, departure_release, route_fare_plan
 from .household_reproduction import OPERATIONS as HOUSEHOLD_OPERATIONS, settle_household_action
 from .earned_household_cash import OPERATIONS as EARNED_CASH_OPERATIONS
+from .standing_earned import OPERATIONS as EARNED_STANDING_OPERATIONS
 from .residential_tenure import OPERATIONS as RESIDENCE_OPERATIONS, settle_residential_action, residence_entry_allowed
 from .dependent_care import OPERATIONS as DEPENDENT_CARE_OPERATIONS, settle_care_arrangement
 from .institutional_reproduction import (
@@ -1011,6 +1012,10 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
     elif attempt.action in RESIDENCE_OPERATIONS:
         residential_receipt=settle_residential_action(world,actors,attempt,loc)
         status=residential_receipt['status'];output=residential_receipt['outcome']
+    elif attempt.action in EARNED_STANDING_OPERATIONS:
+        if partner_attempt is not None:raise ValueError('EARNED_STANDING_SEPARATE_ACTOR_REQUIRED')
+        household_support=settle_household_action(world,actors,attempt,loc)
+        status=household_support['status'];output=household_support['outcome']
     elif attempt.action in EARNED_CASH_OPERATIONS:
         from .earned_household_cash import settle as settle_earned_cash
         if partner_attempt is not None:raise ValueError('EARNED_CASH_SEPARATE_ACTORS_REQUIRED')
