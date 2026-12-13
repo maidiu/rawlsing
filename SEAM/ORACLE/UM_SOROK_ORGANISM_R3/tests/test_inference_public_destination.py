@@ -56,7 +56,9 @@ class PublicDestinationInference(unittest.TestCase):
             else:
                 src={**one["received_destination_source"],"exposure_ref":"forged"}
                 bad=packet([constructor("a",9,"home",src),two])
-            with self.assertRaisesRegex(ValueError,"ACTOR_INDEX_HISTORICAL_DESTINATION_UNBOUND"):lower(bad,0)
+            expected=("ACTOR_INDEX_AMBIGUOUS_ID" if cut=="duplicate"
+                      else "ACTOR_INDEX_HISTORICAL_DESTINATION_UNBOUND")
+            with self.assertRaisesRegex(ValueError,expected):lower(bad,0)
 
     def test_actual_public_notice_move_retains_original_native_choice(self):
         try:

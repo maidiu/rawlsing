@@ -779,7 +779,9 @@ def compose(constitution,access,limit=50):
             disagreements.append({'a':a['source'],'b':a['target'],'reason':'ADMITTED_COMPETITION'})
     actions={}
     for fid,f in active.items():
-        for a in f.get('enables',[]):
+        # Repeated syntax in one form is not independent acquired pressure.
+        # Distinct forms still contribute separately, in their original order.
+        for a in dict.fromkeys(f.get('enables',[])):
             status,why=eligible(constitution.body,a)
             if status:
                 q=actions.setdefault(a,{'action':a,'score':.1,'basis':[],'opportunity':'ACQUIRED'})
