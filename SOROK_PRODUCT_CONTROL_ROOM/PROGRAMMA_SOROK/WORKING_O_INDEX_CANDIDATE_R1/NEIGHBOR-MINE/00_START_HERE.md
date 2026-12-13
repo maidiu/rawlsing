@@ -1,3 +1,9 @@
+# NEIGHBOR-MINE — R67 native FAC27–31 received; R68 reciprocal owner-source preparation
+
+Current unselected [R67 receipt](R67_FACSEAMILE/RECEIPT.json) · [actual native execution](https://github.com/maidiu/rawlsing/actions/runs/49071245292) · [raw artifact and cold query readback](https://github.com/maidiu/rawlsing/actions/runs/49071442671) · [artifact](https://github.com/maidiu/rawlsing/actions/runs/49071245292/artifacts/16657873261). 13 transformations/62 navigation/17 RŪḤ rebindings, no grade promotions, 1406 payloads exact. R45 selected; RŪḤ R2 candidate. [R68 source-qualified plan](R68_FACSEAMILE/PLAN.json) prepared, NOT_RUN. [A frontier](CURRENT_FRONTIER_A.md) · [STATUS](STATUS.json) · [A](PROMPT_A.md) / [B](PROMPT_B.md). Older sections below historical.
+
+---
+
 # NEIGHBOR-MINE — R66 exact hosted replay, FAC27–31 R67 preparation
 
 Current unselected candidate [R66 receipt](R66_FACSEAMILE/RECEIPT.json), [hosted exact replay](https://github.com/maidiu/rawlsing/actions/runs/49060449671), [artifact](https://github.com/maidiu/rawlsing/actions/runs/49060449671/artifacts/16654833067); raw log exact tuple, independent archive bytes not re-downloaded this incarnation. R45 selected. Native RŪḤ R2 candidate remains same source lineage. [A frontier](CURRENT_FRONTIER_A.md) · [STATUS](STATUS.json) · [A](PROMPT_A.md) / [B](PROMPT_B.md) · [R67 exact-base receiving plan](R67_FACSEAMILE/PLAN.json), not executed. New joined C source 6e4500845fbf8caa97f2f3775039670a65b10073 four workflow failures, retain actual positives and adverse. Principal December13 additive prompts installed with full prior text conserved. Below older navigation is historical, not current.
