@@ -1,3 +1,9 @@
+# NEIGHBOR-MINE — R68 FAC31 reciprocal native receiving actual
+
+Current unselected [R68 receipt](R68_FACSEAMILE/RECEIPT.json) · [actual native execution and raw artifact cold readback](https://github.com/maidiu/rawlsing/actions/runs/49071846643/job/150947021860) · [artifact](https://github.com/maidiu/rawlsing/actions/runs/49071846643/artifacts/16658612232). 10 transformations/59 navigation/15 RŪḤ rebindings, 1408 exact payloads, no grade promotions. R45 selected; RŪḤ R2 candidate. [A frontier](CURRENT_FRONTIER_A.md) · [STATUS](STATUS.json) · [A](PROMPT_A.md) / [B](PROMPT_B.md). Older sections historical.
+
+---
+
 # NEIGHBOR-MINE — R67 native FAC27–31 received; R68 reciprocal owner-source preparation
 
 Current unselected [R67 receipt](R67_FACSEAMILE/RECEIPT.json) · [actual native execution](https://github.com/maidiu/rawlsing/actions/runs/49071245292) · [raw artifact and cold query readback](https://github.com/maidiu/rawlsing/actions/runs/49071442671) · [artifact](https://github.com/maidiu/rawlsing/actions/runs/49071245292/artifacts/16657873261). 13 transformations/62 navigation/17 RŪḤ rebindings, no grade promotions, 1406 payloads exact. R45 selected; RŪḤ R2 candidate. [R68 source-qualified plan](R68_FACSEAMILE/PLAN.json) prepared, NOT_RUN. [A frontier](CURRENT_FRONTIER_A.md) · [STATUS](STATUS.json) · [A](PROMPT_A.md) / [B](PROMPT_B.md). Older sections below historical.
