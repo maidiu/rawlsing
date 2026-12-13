@@ -154,3 +154,98 @@ def annotate_options(owner, alternatives):
                 or alt.get('binding_status')=='UNBOUND_PARTY_NOT_PRESENT'):continue
         rows=by_course.get((alt.get('project_id'),recipient),[])
         if rows:alt['particular_address_appraisals']=copy(rows[-12:])
+
+
+def particular_affect_bases(owner, exp, experience, event):
+    """Optional first-order significance of a distinct subsequent encounter.
+
+    The original disappointment/support is not the new feeling. Reuse the
+    actual appraisal and a separately received particular sign as ingredients.
+    No affect is produced until the existing semantic writer elects one.
+    """
+    if (not isinstance(experience.get('location'),str) or not origin_stands(owner,exp)
+            or not any(p.get('id')==exp.get('project_id') and p.get('status','active')=='active'
+                       for p in owner.get('projects',[]))):return []
+    prior=latest_appraisal(owner,exp)
+    if prior is None or prior.get('appraisal') not in (
+            'ACTOR_INTERPRETS_SUPPORTED','ACTOR_INTERPRETS_DISAPPOINTED','MEANING_UNRESOLVED'):return []
+    paths=owner.get('evidence_paths',[])
+    earlier=_one([i for i,p in enumerate(paths) if p.get('event')==prior['event']])
+    current=_one([i for i,p in enumerate(paths) if p.get('event')==event])
+    if earlier is None or current is None or earlier>=current:return []
+    if any(a.get('basis',{}).get('appraisal_event_ref')==prior['event']
+           and a.get('basis',{}).get(KEY)==exp[KEY] for a in exp.get('affective_organizations',[])):return []
+    out=[]
+    for sign in received_signs(experience):
+        b=current_basis(owner,exp,experience,event,sign['ref'])
+        if b is None or sign['ref']==prior['perceived_cue_ref']:continue
+        matching=sorted(set(sign['tags']) & {t.casefold() for t in exp['anticipated_difference'].get('sign_tags',[])})
+        out.append({'expectation_ref':exp['id'],'project_ref':exp['project_id'],
+            'origin_event_ref':exp['origin_event'],'appraisal_event_ref':prior['event'],
+            'appraisal_cue_ref':prior['perceived_cue_ref'],'actor_appraisal':prior['appraisal'],
+            'current_event_ref':event,'current_experience_ref':experience['ref'],
+            'current_cue_ref':sign['ref'],'cue_terms':matching,'location':experience['location'],
+            'object_affect_ref':None,KEY:copy(exp[KEY]),
+            'particular_address_appraisal_basis':copy(prior['particular_address_appraisal_basis']),
+            'particular_address_current_basis':b})
+    return out[:2]
+
+
+def particular_affect_stands(owner, exp, aff):
+    """Historical standing survives later contradictory appraisals.
+
+    Do not require the old location or the Other currently present; those are
+    constraints of later recruitment. Neither may be inferred from standing.
+    """
+    b=aff.get('basis',{})
+    if (not origin_stands(owner,exp) or b.get(KEY)!=exp[KEY]
+            or aff.get('actor')!=owner.get('id') or aff.get('expectation_ref')!=exp['id']
+            or aff.get('project_ref')!=exp['project_id'] or b.get('project_ref')!=exp['project_id']
+            or b.get('expectation_ref')!=exp['id'] or b.get('origin_event_ref')!=exp['origin_event']
+            or b.get('current_event_ref')!=aff.get('origin_event_ref')
+            or aff.get('depth')!=1 or b.get('object_affect_ref') is not None
+            or not isinstance(b.get('location'),str)
+            or not all(_text(aff.get(k)) for k in ('affect_name','personal_sense'))
+            or aff.get('course_orientation') not in ('APPROACH','WITHHOLD','NO_DIRECT_TENDENCY')
+            or aff.get('id')!=stable_id('activity_affect',{'actor':owner['id'],'basis':b})):
+        return False
+    prior=_one([r for r in exp.get('appraisal_history',[]) if r.get('event')==b.get('appraisal_event_ref')
+                and r.get('perceived_cue_ref')==b.get('appraisal_cue_ref')])
+    if (not prior or prior.get('appraisal')!=b.get('actor_appraisal')
+            or prior.get('appraisal') not in ('ACTOR_INTERPRETS_SUPPORTED','ACTOR_INTERPRETS_DISAPPOINTED','MEANING_UNRESOLVED')
+            or prior.get('perceived_cue_ref') not in prior.get('actual_received_sign_refs',[])):return False
+    p=received_basis(owner,exp,prior['event'],prior['experience_ref'],prior['perceived_cue_ref'])
+    c=received_basis(owner,exp,b.get('current_event_ref'),b.get('current_experience_ref'),b.get('current_cue_ref'))
+    if (p is None or c is None or p!=prior.get('particular_address_appraisal_basis')
+            or p!=b.get('particular_address_appraisal_basis') or c!=b.get('particular_address_current_basis')
+            or c['sign']['ref']==p['sign']['ref']):return False
+    paths=owner.get('evidence_paths',[])
+    earlier=_one([i for i,q in enumerate(paths) if q.get('event')==p['event']])
+    current=_one([i for i,q in enumerate(paths) if q.get('event')==c['event']])
+    if earlier is None or current is None or earlier>=current:return False
+    if paths[current].get('particular_address_receipt_location_analytic_only')!=b['location']:return False
+    matching=sorted(set(c['sign']['tags']) & {t.casefold() for t in exp['anticipated_difference'].get('sign_tags',[])})
+    return bool(matching and matching==b.get('cue_terms'))
+
+
+def annotate_affects(owner, alternatives, location):
+    """Specific acquired affect is an optional current, never a score or right.
+
+    Keep this typed reader separate from the generic project's affect roster
+    until higher-order/expressive consumers also qualify its recipient scope.
+    The existing actor attempt receives the actual matching alternative.
+    """
+    by_course={}
+    for exp in owner.get('expectations',[])[-256:]:
+        if KEY not in exp:continue
+        ctx=exp[KEY]
+        for aff in exp.get('affective_organizations',[]):
+            if aff.get('basis',{}).get('location')!=location or not particular_affect_stands(owner,exp,aff):continue
+            by_course.setdefault((ctx['project_ref'],ctx['recipient_ref']),[]).append(aff)
+    for alt in alternatives:
+        alt.pop('particular_address_affective_organizations',None)
+        req=alt.get('world_request') or {};recipient=req.get('addressed_party_ref')
+        if (not _text(recipient) or req!={'operation':'SPEAK','addressed_party_ref':recipient,'material_object_ref':None}
+                or alt.get('binding_status')=='UNBOUND_PARTY_NOT_PRESENT'):continue
+        rows=by_course.get((alt.get('project_id'),recipient),[])
+        if rows:alt['particular_address_affective_organizations']=copy(rows[-8:])
