@@ -1,3 +1,9 @@
+# NEIGHBOR-MINE — R69 native FAC32–34 received
+
+[R69 receipt](R69_FACSEAMILE/RECEIPT.json) · [actual native and raw readback](https://github.com/maidiu/rawlsing/actions/runs/49075148939) · [artifact](https://github.com/maidiu/rawlsing/actions/runs/49075148939/artifacts/16659776481) · [actual developmental/collective crosswalk](R69_FACSEAMILE/DEVELOPMENT_COLLECTIVE.md). R45 selected unchanged; R69 unselected. [A frontier](CURRENT_FRONTIER_A.md) · [STATUS](STATUS.json) · [A](PROMPT_A.md) / [B](PROMPT_B.md). Older sections historical.
+
+---
+
 # NEIGHBOR-MINE — R68 current; R69 FAC32–34 preparation
 
 [R68 receipt](R68_FACSEAMILE/RECEIPT.json) · [R69 source-qualified plan](R69_FACSEAMILE/PLAN.json) (not executed) · [A frontier](CURRENT_FRONTIER_A.md) · [STATUS](STATUS.json) · [A](PROMPT_A.md) / [B](PROMPT_B.md). R45 selected. Older sections historical.
