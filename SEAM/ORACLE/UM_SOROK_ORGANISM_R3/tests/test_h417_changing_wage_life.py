@@ -38,8 +38,15 @@ class ChangingWages(unittest.TestCase):
                 self.assertEqual(phase_at(before,'workshop')['transition_ref'],None)
                 self.assertEqual(r.step('father')['status'],'PERFORMED')
                 self.assertEqual(r.step('mother')['status'],'PERFORMED')
+                # After three independently performed work beats the body
+                # refuses further WORK before the institution is even queried.
+                # Recovery must actually occur; do not bypass fatigue.
+                cut=(r.ledger.world()[1],r.ledger.actors())
+                with self.assertRaisesRegex(ValueError,'ACTOR_ACTION_BODILY_INELIGIBLE:FATIGUE'):
+                    r.step('father',requested_action='WORK')
+                self.assertEqual((r.ledger.world()[1],r.ledger.actors()),cut)
+                self.assertEqual(r.step('father',requested_action='REST')['status'],'PERFORMED')
                 self.assertEqual(r.step('father',requested_action='WORK')['status'],'BLOCKED')
-                r.step('mother',requested_action='REST')
                 w=r.ledger.world()[1]
                 self.assertEqual(w['clock'],6);self.assertEqual(w['institutions']['workshop_steward']['wage'],.125)
                 self.assertEqual(r.step('father')['status'],'PERFORMED')
