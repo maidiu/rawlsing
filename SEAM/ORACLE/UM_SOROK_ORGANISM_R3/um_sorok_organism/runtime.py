@@ -859,9 +859,11 @@ class ConstitutiveRuntime:
             # Only now are all exact recipient refinements present. The
             # particular history must not be copied from an unaddressed base
             # or generalized to another Other sharing the same project.
-            from .particular_expectation import annotate_options
-            annotate_options(actor,[*addressed_options,*flat_alternatives,
-                *[a for o in options for a in o.get('practical_alternatives',[])]])
+            from .particular_expectation import annotate_options,annotate_affects
+            particular_alternatives=[*addressed_options,*flat_alternatives,
+                *[a for o in options for a in o.get('practical_alternatives',[])]]
+            annotate_options(actor,particular_alternatives)
+            annotate_affects(actor,particular_alternatives,e.location)
             undertaking_options=(offer_undertaking_attention(actor,world,e,
                 situated.get('attention_frame',{}).get('focally_eligible_cue_refs',[]))
                 if requesting_actor is None and any(o['action']=='ORIENT' for o in options) else [])
@@ -1564,6 +1566,9 @@ class ConstitutiveRuntime:
             if selected_alternative and selected_alternative.get('particular_address_appraisals'):
                 practical['selected_particular_address_appraisals_analytic_only']=copy(
                     selected_alternative['particular_address_appraisals'])
+            if selected_alternative and selected_alternative.get('particular_address_affective_organizations'):
+                practical['selected_particular_address_affects_analytic_only']=copy(
+                    selected_alternative['particular_address_affective_organizations'])
             # Retain the exact private affective alternatives offered, not a
             # causal assertion about which affect actually decided the attempt.
             affect_courses=[{'project_id':a['project_id'],'option_id':a['option_id'],
@@ -2246,7 +2251,8 @@ class ConstitutiveRuntime:
                    if (experience.get('own_practical_selection') or {}).get('selected_public_destination_analytic_only') else {}),
                 **({'particular_address_selection_analytic_only':particular_address_context}
                    if particular_address_context is not None else {}),
-                **({'particular_address_receipts_analytic_only':particular_address_signs}
+                **({'particular_address_receipts_analytic_only':particular_address_signs,
+                    'particular_address_receipt_location_analytic_only':experience['location']}
                    if particular_address_signs else {}),
                 'event':objective_ref,'experience_ref':experience['ref'],
                 'own_action':own,'purpose_status':own_selection['status'],
@@ -2266,6 +2272,9 @@ class ConstitutiveRuntime:
                 **({'selected_particular_address_appraisals_analytic_only':copy(
                     experience['own_practical_selection']['selected_particular_address_appraisals_analytic_only'])}
                    if (experience.get('own_practical_selection') or {}).get('selected_particular_address_appraisals_analytic_only') else {}),
+                **({'selected_particular_address_affects_analytic_only':copy(
+                    experience['own_practical_selection']['selected_particular_address_affects_analytic_only'])}
+                   if (experience.get('own_practical_selection') or {}).get('selected_particular_address_affects_analytic_only') else {}),
                 'selected_project_refs':copy(own_selection.get(
                     'project_ids',([own_selection['project_id']]
                         if own_selection.get('project_id') else []))),
