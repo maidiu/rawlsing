@@ -118,7 +118,8 @@ def freeze_operative_witness(actor_id,clock,options,chosen_action,proposal,provi
     if 'relational_coenactment_ref' in proposal:
         from .types import stable_id,copy
         from .psychodynamics import (RELATIONAL_COENACTMENT_OPERATIONS,
-            LEGACY_RELATIONAL_COENACTMENT_OPERATIONS,coenactment_option_binding)
+            LEGACY_RELATIONAL_COENACTMENT_OPERATIONS,coenactment_option_binding,
+            coenactment_current_partition)
         rows=[r for r in chosen[0].get('relational_coenactments',[]) if r['id']==proposal['relational_coenactment_ref']]
         if (len(rows)!=1 or chosen_action not in RELATIONAL_COENACTMENT_OPERATIONS or selected_projects
                 or chosen[0].get('possible_end_trials')
@@ -138,25 +139,22 @@ def freeze_operative_witness(actor_id,clock,options,chosen_action,proposal,provi
                 or r['id']!=stable_id('relational_coenactment',{k:v for k,v in r.items() if k!='id'})
                 ):
             raise ValueError('OPERATIVE_UNQUALIFIED_RELATIONAL_COENACTMENT')
-        opt=chosen[0];extra=r.get('additional_direct_grounds',[]);counter=r.get('retained_opposition',[])
-        expected=[r['direct_form_ref'],'motif:'+r['motif_ref']]+[g['form_ref'] for g in extra]
-        if len(set(expected))!=len(expected) or set(expected)!=set(r['support_refs']):
-            raise ValueError('OPERATIVE_UNQUALIFIED_RELATIONAL_COENACTMENT')
-        if counter:
+        opt=chosen[0];partition=coenactment_current_partition(r)
+        if not partition:raise ValueError('OPERATIVE_UNQUALIFIED_RELATIONAL_COENACTMENT')
+        expected,opposed=partition
+        if opposed:
             poles=opt.get('opposed_currents',{})
             if (opt.get('psychodynamic_status')!='UNRESOLVED_CONTRADICTION'
                     or set(poles.get('approach',[]))!=set(expected)
-                    or set(poles.get('withhold',[]))!={g['form_ref'] for g in counter}
-                    or any(g.get('polarity')!='WITHHOLD' for g in counter)
+                    or set(poles.get('withhold',[]))!=set(opposed)
                     or r.get('contradiction_not_resolved_by_positive_joint_course') is not True):
                 raise ValueError('OPERATIVE_UNQUALIFIED_RELATIONAL_COENACTMENT_OPPOSITION')
         elif (set(expected)!=set(opt.get('support_currents',[]))
                 or opt.get('psychodynamic_status')!='ACQUIRED_APPROACH_WITHOUT_RECORDED_COUNTERCURRENT'):
             raise ValueError('OPERATIVE_UNQUALIFIED_RELATIONAL_COENACTMENT')
-        if any(g.get('polarity')!='APPROACH' for g in extra):
-            raise ValueError('OPERATIVE_UNQUALIFIED_RELATIONAL_COENACTMENT')
+        extended=bool(r.get('additional_direct_grounds') or opposed or r.get('additional_mediated_grounds'))
         native=provider_grade=='SOURCEFREE_RULE_BASED_PLACEHOLDER_NO_LLM'
-        if (extra or counter or not legacy) and (native or r.get('semantic_selection_only') is not True
+        if (extended or not legacy) and (native or r.get('semantic_selection_only') is not True
                 or set(proposal)-{'task','action','practical_option_id','relational_coenactment_ref','semantic_grade','purpose_selection_grade','basis'}):
             raise ValueError('OPERATIVE_EXTENDED_COENACTMENT_REQUIRES_EXPLICIT_SEMANTIC_CHOICE')
         if native and (proposal.get('purpose_selection_grade')!='SOURCEFREE_RELATIONAL_COENACTMENT' or proposal.get('basis')!=[r['id']]):
@@ -164,7 +162,7 @@ def freeze_operative_witness(actor_id,clock,options,chosen_action,proposal,provi
         recorded.update({'policy_path':'OFFLINE_RELATIONAL_COENACTMENT' if native else 'SEMANTIC_EXPLICIT_RELATIONAL_COENACTMENT_NOT_CAUSAL_PROOF',
                          'recruited_ground_refs_at_choice':copy(r['support_refs']),
                          'affected_option_refs':[r['option_ref']],'relational_coenactment':copy(r),'not_a_claim_of_complete_motive_resolution':True})
-        if counter:recorded['retained_countercurrent_refs']=[g['form_ref'] for g in counter]
+        if opposed:recorded['retained_countercurrent_refs']=opposed
         return recorded
     # Never grant an external model the internal offline-policy witness simply
     # because it submitted an identically worded selection_grade string.

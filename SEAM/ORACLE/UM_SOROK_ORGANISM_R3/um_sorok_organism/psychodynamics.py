@@ -183,10 +183,77 @@ def _coenactment_direct_ground(constitution, ref, operation, polarity):
             'polarity':polarity}
 
 
+def coenactment_mediated_ground(m,current,operation,polarity):
+    """The exact operative effect of one already qualified historical motif.
+
+    Shared ancestry between motifs is lawful: this is a differentiated
+    relational organization, not independent evidence votes or added force.
+    """
+    from .types import digest
+    effects=m.get('effects',[])
+    origin=m.get('coactivation_origin')
+    if (len(effects)!=1 or not isinstance(origin,dict)
+            or current.get('kind')!='RELATIONALLY_MEDIATED_ACTION_CURRENT'
+            or current.get('mediation_mode')!='HISTORICALLY_ACQUIRED_RELATION_TRANSDUCTION'
+            or current.get('motif_ref')!=m.get('id')
+            or current.get('action')!=operation or current.get('polarity')!=polarity
+            or current.get('source_form_refs')!=sorted(m['source_forms'])):return None
+    e=effects[0]
+    if (e.get('kind')!='RELATION_MEDIATION' or e.get('mediated_action')!=operation
+            or e.get('polarity')!=polarity or e.get('source')!=current.get('relation_source_ref')
+            or e.get('target')!=current.get('relation_target_ref')
+            or e.get('relation')!=current.get('relation_transduced')):return None
+    return {'motif_ref':m['id'],'motif_origin_digest':digest(origin),
+            'motif_effect_digest':digest(e),
+            'motif_effect_revision_ref':(m.get('coactivation_effect_revisions') or [{}])[-1].get('id'),
+            'motif_origin_receipt_refs':[origin['earlier_receipt_ref'],origin['current_receipt_ref']],
+            'mediated_current':copy(current)}
+
+
+def coenactment_current_partition(row):
+    """Validate and recover the exact two poles of the issued conjunction."""
+    extra=row.get('additional_direct_grounds',[])
+    counter=row.get('retained_opposition',[])
+    mediated=row.get('additional_mediated_grounds',[])
+    contrary=row.get('retained_mediated_opposition',[])
+    if any(not isinstance(g,list) or len(g)>8 for g in (extra,counter,mediated,contrary)):return None
+    if any(not isinstance(q,dict) for g in (extra,counter,mediated,contrary) for q in g):return None
+    primary=row.get('mediated_current')
+    if (not isinstance(primary,dict) or primary.get('motif_ref')!=row.get('motif_ref')
+            or primary.get('polarity')!='APPROACH' or primary.get('action')!=row.get('operation')):return None
+    for group,pol in ((extra,'APPROACH'),(counter,'WITHHOLD')):
+        if any(q.get('polarity')!=pol or not isinstance(q.get('form_ref'),str)
+               or not q['form_ref'] for q in group):return None
+    for group,pol in ((mediated,'APPROACH'),(contrary,'WITHHOLD')):
+        for q in group:
+            c=q.get('mediated_current')
+            if (not isinstance(q.get('motif_ref'),str) or not q['motif_ref']
+                    or not isinstance(c,dict) or c.get('motif_ref')!=q['motif_ref']
+                    or c.get('polarity')!=pol or c.get('action')!=row.get('operation')
+                    or c.get('mediation_mode')!='HISTORICALLY_ACQUIRED_RELATION_TRANSDUCTION'):return None
+    if any(not isinstance(row.get(k),str) or not row[k] for k in ('direct_form_ref','motif_ref')):return None
+    # Identical effect descriptions admitted from identical historical
+    # sources do not establish a differentiated plural organization.
+    signatures=[(q.get('motif_origin_digest'),q.get('motif_effect_digest'))
+                for q in [row,*mediated,*contrary]]
+    if any(not isinstance(x,str) or not x for pair in signatures for x in pair):return None
+    if len(set(signatures))!=len(signatures):return None
+    support=[row['direct_form_ref'],'motif:'+row['motif_ref']]+[q['form_ref'] for q in extra]+['motif:'+q['motif_ref'] for q in mediated]
+    opposed=[q['form_ref'] for q in counter]+['motif:'+q['motif_ref'] for q in contrary]
+    if (len(set(support+opposed))!=len(support)+len(opposed)
+            or sorted(support)!=row.get('support_refs')
+            or len(mediated)>7 or len(extra)>7):return None
+    return sorted(support),sorted(opposed)
+
+
 def coenactment_extended_refs(row):
     """All additional historical source refs, for the existing compose readset."""
-    return [ref for g in row.get('additional_direct_grounds',[])+row.get('retained_opposition',[])
-            for ref in [g['form_ref'],g['origin_experience_ref'],*g['form_origin']]]
+    refs=[ref for g in row.get('additional_direct_grounds',[])+row.get('retained_opposition',[])
+          for ref in [g['form_ref'],g['origin_experience_ref'],*g['form_origin']]]
+    for g in row.get('additional_mediated_grounds',[])+row.get('retained_mediated_opposition',[]):
+        refs.extend([g['motif_ref'],*g['motif_origin_receipt_refs'],*g['mediated_current']['source_form_refs']])
+        if g.get('motif_effect_revision_ref'):refs.append(g['motif_effect_revision_ref'])
+    return refs
 
 
 def annotate_relational_coenactments(constitution,access,options,currents):
@@ -217,42 +284,57 @@ def annotate_relational_coenactments(constitution,access,options,currents):
         direct=[c for c in currents if c.get('kind')=='ACQUIRED_ACTION_CURRENT' and c.get('action')==op and c.get('polarity')=='APPROACH']
         indirect=[c for c in currents if c.get('kind')=='RELATIONALLY_MEDIATED_ACTION_CURRENT' and c.get('action')==op
                   and c.get('polarity')=='APPROACH' and c.get('motif_ref') in motifs and c.get('mediation_mode')=='HISTORICALLY_ACQUIRED_RELATION_TRANSDUCTION']
-        # Preserve the existing one-motif source contract. Extend the direct
-        # side to several separately originated approaches, with explicitly
-        # retained direct countercurrents. No vote or scalar force addition.
         direct=sorted(direct,key=lambda c:c['form_ref'])
-        if not 1<=len(direct)<=8 or len(indirect)!=1:continue
+        indirect=sorted(indirect,key=lambda c:c['motif_ref'])
+        if not 1<=len(direct)<=8 or not 1<=len(indirect)<=8:continue
+        positive_mediations=[]
+        for c in indirect:
+            g=coenactment_mediated_ground(motifs[c['motif_ref']],c,op,'APPROACH')
+            if not g:break
+            positive_mediations.append(g)
+        if len(positive_mediations)!=len(indirect):continue
         f=forms.get(direct[0]['form_ref'],{});m=motifs[indirect[0]['motif_ref']]
-        grounds=[c['form_ref'] for c in direct]+['motif:'+m['id']]
+        grounds=[c['form_ref'] for c in direct]+['motif:'+c['motif_ref'] for c in indirect]
         if len(set(grounds))!=len(grounds):continue
         opposed=o.get('psychodynamic_status')=='UNRESOLVED_CONTRADICTION'
         poles=o.get('opposed_currents',{}) if opposed else {}
         if set(poles.get('approach',[]) if opposed else o.get('support_currents',[]))!=set(grounds):continue
-        if any(r not in forms for r in m['source_forms']):continue
-        origins=set(m['origin']) | {e for r in m['source_forms'] for e in forms[r].get('origin',[])}
+        # Retain the independently formed direct side; mediated sources
+        # themselves may overlap without implying independent causal votes.
+        positive_motifs=[motifs[c['motif_ref']] for c in indirect]
+        sources={r for q in positive_motifs for r in q['source_forms']}
+        if not sources<=set(forms):continue
+        origins={e for q in positive_motifs for e in q['origin']} | {e for r in sources for e in forms[r].get('origin',[])}
         positives=[]
         for c in direct:
             ref=c['form_ref'];df=forms.get(ref,{})
             g=_coenactment_direct_ground(constitution,ref,op,'APPROACH')
-            if not g or ref in m['source_forms'] or op not in df.get('enables',[]) or origins.intersection(g['form_origin']):
+            if not g or ref in sources or op not in df.get('enables',[]) or origins.intersection(g['form_origin']):
                 break
             positives.append(g);origins.update(g['form_origin'])
         if len(positives)!=len(direct):continue
-        counter=[]
+        counter=[];mediated_counter=[]
         if opposed:
-            # Only a direct, actually recruited contrary form is qualified
-            # here. An unrepresented or indirectly opposed current is not
-            # silently erased to make the positive joint course available.
             refs=sorted(set(poles.get('withhold',[])))
-            if not 1<=len(refs)<=8:continue
+            direct_refs=sorted(r for r in refs if not r.startswith('motif:'))
+            motif_refs=sorted(r[6:] for r in refs if r.startswith('motif:'))
+            if not refs or len(direct_refs)>8 or len(motif_refs)>8:continue
             actual={c['form_ref'] for c in currents if c.get('kind')=='ACQUIRED_ACTION_CURRENT'
                     and c.get('action')==op and c.get('polarity')=='WITHHOLD'}
-            if set(refs)!=actual:continue
-            for ref in refs:
+            indirect_actual=[c for c in currents if c.get('kind')=='RELATIONALLY_MEDIATED_ACTION_CURRENT'
+                             and c.get('action')==op and c.get('polarity')=='WITHHOLD']
+            if set(direct_refs)!=actual or sorted(c['motif_ref'] for c in indirect_actual)!=motif_refs:continue
+            for ref in direct_refs:
                 g=_coenactment_direct_ground(constitution,ref,op,'WITHHOLD')
                 if not g:break
                 counter.append(g)
-            if len(counter)!=len(refs):continue
+            if len(counter)!=len(direct_refs):continue
+            for c in sorted(indirect_actual,key=lambda c:c['motif_ref']):
+                q=motifs.get(c['motif_ref'])
+                g=coenactment_mediated_ground(q,c,op,'WITHHOLD') if q else None
+                if not g:break
+                mediated_counter.append(g)
+            if len(mediated_counter)!=len(motif_refs):continue
         paths=[p for p in constitution.evidence_paths if p.get('event')==f['origin'][0]]
         row={'actor':constitution.actor,'as_of_clock':constitution.clock,'location':access.location,'operation':op,
              'direct_form_ref':f['id'],'direct_form_origin':copy(f['origin']),
@@ -264,10 +346,13 @@ def annotate_relational_coenactments(constitution,access,options,currents):
              'mediated_current':copy(indirect[0]),'support_refs':sorted(grounds),
              'not_fused_motive_or_resolution_of_other_contradictions':True,'grade':GRADE}
         if len(positives)>1:row['additional_direct_grounds']=positives[1:]
-        if counter:
-            row['retained_opposition']=counter
-            row['contradiction_not_resolved_by_positive_joint_course']=True
-        if len(positives)>1 or counter or not legacy:row['semantic_selection_only']=True
+        if counter:row['retained_opposition']=counter
+        if len(positive_mediations)>1:row['additional_mediated_grounds']=positive_mediations[1:]
+        if mediated_counter:row['retained_mediated_opposition']=mediated_counter
+        if counter or mediated_counter:row['contradiction_not_resolved_by_positive_joint_course']=True
+        if len(positives)>1 or counter or len(positive_mediations)>1 or mediated_counter or not legacy:
+            row['semantic_selection_only']=True
+        if not coenactment_current_partition(row):continue
         rows=[]
         for alt,binding in qualified:
             issued={**copy(row),'option_ref':alt['option_id']}

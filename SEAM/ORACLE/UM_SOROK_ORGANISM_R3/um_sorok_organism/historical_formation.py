@@ -1506,6 +1506,41 @@ def _coenactment_material_receipt(owner,episode,row,sign):
             'own_received_sign_ref':sign,'not_inferred_property_right_or_object_specific_motive':True}
 
 
+def _coenactment_mediated_ground_at_receipt(view,ground,receipt,operation,clock,polarity):
+    """Requalify the exact effect at exercise, including its actual receipt.
+
+    Later revisions are not retroactive. Shared source forms are not
+    counted as separate causes; every claimed mediation must have stood.
+    """
+    from .relational_metabolism import project_coactivation_motif,_coactivation_receipt
+    from .psychodynamics import coenactment_mediated_ground
+    m=_unique([q for q in view.get('relational_motifs',[]) if q.get('id')==ground.get('motif_ref')])
+    if not m or digest(m.get('coactivation_origin'))!=ground.get('motif_origin_digest'):return False
+    projected=project_coactivation_motif(view,m)
+    if not projected:return False
+    origin=m['coactivation_origin']
+    earlier=_unique([r for p in view.get('evidence_paths',[]) if (r:=_coactivation_receipt(view,p))
+                     and r['id']==origin['current_receipt_ref']])
+    if (not earlier or earlier['receipt_clock']>clock or receipt.get('pre_clock')!=clock
+            or receipt.get('location')!=earlier.get('location')):return False
+    before=[v for v in projected.get('coactivation_effect_revisions',[]) if v['basis']['clock']<=clock]
+    effect=before[-1]['new_effect'] if before else m.get('coactivation_initial_effect',m['effects'][0])
+    at={**projected,'effects':[effect],'coactivation_effect_revisions':before}
+    # Reconstruct exactly the issued historical effect and current mapping.
+    expected=coenactment_mediated_ground(at,ground.get('mediated_current') or {},operation,polarity)
+    if expected!=ground:return False
+    exact={**{k:v for k,v in effect.items() if k!='kind'},'motif_ref':m['id']}
+    direct=set(receipt.get('direct_form_refs',[]))
+    inhibited=set(receipt.get('reached_inhibited_form_refs',[]))
+    sources=set(m['source_forms'])
+    if (receipt.get('operative_mediations',[]).count(exact)!=1
+            or effect['target'] not in direct or not sources<=direct|inhibited
+            or ground['mediated_current'].get('has_inhibited_source') is not bool(sources&inhibited)):return False
+    forms=view.get('forms',{})
+    return all(ref in forms and digest(forms[ref].get('origin'))==receipt['form_origin_digests'].get(ref)
+               for ref in m['source_forms'])
+
+
 def coenactment_formation_sources(owner,event_ref,experience_ref,*,prior_ref=None):
     """An actual earlier jointly selected course may inform a new activity.
 
@@ -1528,7 +1563,13 @@ def coenactment_formation_sources(owner,event_ref,experience_ref,*,prior_ref=Non
     if not current or signs[0] not in current.get('received_cue_refs',[]):return []
     out=[]
     episodes=_get(owner,'lived_genesis_episodes',[])
-    for ep in reversed(episodes if prior_ref is not None else episodes[-64:]):
+    # A retained historical selection does not cease to exist at an
+    # arbitrary recency horizon. Use the existing evidence-path witness as
+    # a sparse locator, retaining newest-first order and the eight-offer cap.
+    elected_events={p.get('event') for p in paths
+                    if isinstance((p.get('pre_world_operative_policy_witness_analytic_only') or {}).get('relational_coenactment'),dict)}
+    for ep in reversed(episodes):
+        if ep.get('event_ref') not in elected_events:continue
         if (prior_ref is not None and ep.get('id')!=prior_ref):continue
         if (ep.get('actor')!=aid or ep.get('location')!=site or type(ep.get('clock')) is not int
                 or ep['clock']>=clock or ep.get('actor_felt_attempt') in (None,'WAIT',op)
@@ -1554,27 +1595,24 @@ def coenactment_formation_sources(owner,event_ref,experience_ref,*,prior_ref=Non
                 or f.get('origin')!=r.get('direct_form_origin') or f['id'] not in receipt['direct_form_refs']
                 or digest(f['origin'])!=receipt['form_origin_digests'].get(f['id'])
                 or digest(m.get('coactivation_origin'))!=r.get('motif_origin_digest')):continue
-        revision=r.get('motif_effect_revision_ref');projected=project_coactivation_motif(view,m)
-        if not projected:continue
-        initial=m.get('coactivation_initial_effect') or m['effects'][0]
-        revisions=projected.get('coactivation_effect_revisions',[])
-        before=[v for v in revisions if v['basis']['clock']<=r['as_of_clock']]
-        effect=before[-1]['new_effect'] if before else initial
-        if ((before[-1]['id'] if before else None)!=revision or digest(effect)!=r.get('motif_effect_digest')
-                or effect.get('kind')!='RELATION_MEDIATION' or effect.get('polarity')!='APPROACH'
-                or effect.get('mediated_action')!=r['operation']
-                or {**{k:v for k,v in effect.items() if k!='kind'},'motif_ref':m['id']} not in receipt.get('operative_mediations',[])):continue
-        # Requalify every extended source against the actual earlier
-        # coactivation and the historical form's own formation. An opposing
-        # current was not selected as a positive means; its continued standing
-        # here verifies the witnessed contradiction, not present inhibition.
+        from .psychodynamics import coenactment_current_partition
+        partition=coenactment_current_partition(r)
+        if not partition:continue
+        support,opposed=partition
+        revision=r.get('motif_effect_revision_ref')
+        primary={k:r.get(k) for k in ('motif_ref','motif_origin_digest','motif_effect_digest',
+                                     'motif_effect_revision_ref','motif_origin_receipt_refs','mediated_current')}
+        if not _coenactment_mediated_ground_at_receipt(view,primary,receipt,r['operation'],r['as_of_clock'],'APPROACH'):continue
         extra=r.get('additional_direct_grounds',[]);counter=r.get('retained_opposition',[])
-        if extra or counter:
-            if r.get('semantic_selection_only') is not True:continue
-            if counter and (r.get('contradiction_not_resolved_by_positive_joint_course') is not True
-                    or witness.get('retained_countercurrent_refs')!=[g['form_ref'] for g in counter]):continue
-            grounds=[r['direct_form_ref'],'motif:'+r['motif_ref']]+[g['form_ref'] for g in extra]
-            if len(set(grounds))!=len(grounds) or set(grounds)!=set(r.get('support_refs',[])):continue
+        more=r.get('additional_mediated_grounds',[]);contrary=r.get('retained_mediated_opposition',[])
+        if extra or counter or more or contrary:
+            if (r.get('semantic_selection_only') is not True
+                    or witness.get('policy_path')!='SEMANTIC_EXPLICIT_RELATIONAL_COENACTMENT_NOT_CAUSAL_PROOF'):continue
+            if opposed and (r.get('contradiction_not_resolved_by_positive_joint_course') is not True
+                    or witness.get('retained_countercurrent_refs')!=opposed):continue
+            if not opposed and witness.get('retained_countercurrent_refs'):continue
+            if any(not _coenactment_mediated_ground_at_receipt(view,g,receipt,r['operation'],r['as_of_clock'],polarity)
+                   for group,polarity in ((more,'APPROACH'),(contrary,'WITHHOLD')) for g in group):continue
             valid=True
             for group,polarity in ((extra,'APPROACH'),(counter,'WITHHOLD')):
                 for g in group:
@@ -1614,6 +1652,8 @@ def coenactment_formation_sources(owner,event_ref,experience_ref,*,prior_ref=Non
            'not_fused_motive_or_imported_means':True}
         if extra:b['additional_direct_grounds']=copy(extra)
         if counter:b['retained_opposition']=copy(counter)
+        if more:b['additional_mediated_grounds']=copy(more)
+        if contrary:b['retained_mediated_opposition']=copy(contrary)
         if material_receipt:b['particular_material_receipt']=material_receipt
         out.append({'id':stable_id('coenactment_formation_source',b),**b})
         if len(out)>=8:break
