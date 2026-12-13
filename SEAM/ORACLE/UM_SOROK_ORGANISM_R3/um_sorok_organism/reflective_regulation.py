@@ -719,6 +719,56 @@ def _comparison_source_witness(history, aid, option, *, product_validator=None):
     return {'option':{**basis,'rehearsal_id':option['rehearsal_id']},'memory_digest':digest(immutable),'path_digest':digest(path),'episode_digest':None if received is not None else digest(ep),'affect_digest':digest(aff)}
 
 
+def _older_relation_comparison_options(actor,clock,location,available_operations,variants,*,body=None):
+    """Reserve at most two of the existing eight relation-object slots.
+
+    An accessible founding memory must not disappear from this typed family
+    merely because twelve recent generic options arrived. Use the same
+    private option issuer and exact witness. Neither age nor link standing
+    alone authorizes recollection. Oldest retained eligible *unrepresented*
+    relations are a provisional diversity policy, not personal importance.
+    """
+    if (not _capacity(actor['body'] if body is None else body)
+            or 'WAIT' not in available_operations
+            or not any(m in available_operations for m in _PRIVATE_MEANS)):
+        return []
+    from .relational_metabolism import link_ref
+    from collections import deque
+    aid=actor['id']
+    represented={q['relation_object']['relation_ref'] for q in variants}
+    by_event={}
+    for link in actor.get('links',[]):
+        if not link.get('historically_reconstitutive_edge'):continue
+        ref=link_ref(link);orig=link.get('origin')
+        if ref in represented or not isinstance(orig,list) or len(orig)!=1 or not isinstance(orig[0],str):continue
+        by_event.setdefault(orig[0],[]).append(ref)
+    if not by_event:return []
+    memories={m['id']:m for m in actor.get('memories',[]) if isinstance(m.get('id'),str)
+              and m.get('status')=='ACTOR_ACCESSIBLE' and isinstance(m.get('origin'),list)
+              and len(m['origin'])==1 and isinstance(m['origin'][0],str)
+              and m['origin'][0] in by_event}
+    if not memories:return []
+    # The native iterator is newest-first and validates access and bodily
+    # eligibility. Retain the final two distinct qualified relation identities
+    # rather than building an unbounded second prompt roster.
+    oldest=deque(maxlen=2);seen=set(represented)
+    for q in _iter_private_rehearsals(actor,clock,location,available_operations,body=body,
+                                     comparison=True,_ordinary_memory_refs=set(memories)):
+        if q.get('affect_ref') is not None or q.get('private_motif_memory'):continue
+        m=memories.get(q['memory_ref'])
+        if not m:continue
+        for ref in by_event.get(q['memory_event_ref'],[]):
+            if ref in seen:continue
+            obj=_historical_relation_object(actor,m,ref)
+            if obj is None:continue
+            opt={**copy(q),'relation_object':obj}
+            basis={k:copy(v) for k,v in opt.items() if k not in ('rehearsal_id','remembered_content_hypothesis','affective_object','not_current_perception_or_accurate_memory_proof','carrier_operation','grade')}
+            opt['rehearsal_id']=stable_id('private_rehearsal_option',basis)
+            if not _comparison_source_witness(actor,aid,opt):continue
+            oldest.append(opt);seen.add(ref)
+    return list(reversed(oldest))
+
+
 def offer_private_comparisons(actor,clock,location,available_operations,*,body=None):
     """Flat bounded source roster; the semantic actor may select two distinct
     origins, not a Cartesian product or a pre-authored meaning association.
@@ -744,6 +794,11 @@ def offer_private_comparisons(actor,clock,location,available_operations,*,body=N
             if _comparison_source_witness(actor,actor['id'],opt):variants.append(opt)
             if len(variants)>=8:break
         if len(variants)>=8:break
+    older=_older_relation_comparison_options(actor,clock,location,available_operations,variants,body=body)
+    if older:
+        # Keep all ordinary options and the existing relation-family ceiling.
+        # Only actual qualified unrepresented alternatives consume reserve.
+        variants=variants[:8-len(older)]+older
     rows+=variants
     from .expectation_afterlife import lived_affect_standing,_lived_affect_object
     typed=[]
