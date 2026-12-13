@@ -838,6 +838,39 @@ def _present_received_singing_history(world,actor,access,program,window_ref):
     return result
 
 
+def _received_singing_memory_alternatives(actor,base,contexts,now):
+    """Optional recruitment through an actually admitted, presently accessible
+    personal meaning. The raw receipt does not entail such a construction.
+    Reuse M1's memory standing and access discipline; neither create a new
+    memory nor infer enjoyment, obligation, affinity, or conscious recall.
+    """
+    from .reflective_regulation import received_event_memory_standing
+    from .historical_memory_access import restored_access_qualified
+    a=actor['id'];out=[]
+    by_sign={q['received_sign_ref']:q for q in contexts}
+    for m in reversed(actor.get('memories',[])):
+        w=m.get('received_event_memory') or {}
+        ctx=by_sign.get(w.get('sign_ref'))
+        if (ctx is None or m.get('status')!='ACTOR_ACCESSIBLE'
+                or w.get('actor')!=a or w.get('event_ref')!=ctx['own_received_event_ref']
+                or w.get('experience_ref')!=ctx['own_experience_ref']
+                or w.get('clock')!=ctx['heard_at_clock'] or w.get('location')!=ctx['heard_at_site']
+                or w.get('source_actor')!=ctx['other_as_received'] or w.get('sign_kind')!='performed_sing'
+                or type(m.get('id')) is not str or type(m.get('content')) is not str
+                or not m['content'].strip()
+                or not received_event_memory_standing(actor,a,m)
+                or not restored_access_qualified(actor,m,now)):continue
+        option=copy(base)
+        choice={'memory_ref':m['id'],'memory_content_as_constructed':m['content'],
+                'source':copy(ctx),'not_fact_about_other_or_required_orientation':True}
+        option['received_singing_memory_choice']=choice
+        option['option_id']=stable_id('received_singing_memory_course',{'base':base['option_id'],
+            'memory_ref':m['id'],'source_sign':ctx['received_sign_ref']})
+        out.append(option)
+        if len(out)>=4:break
+    return out
+
+
 def _public_occasion_options(world,actor,access,operation,present):
     from .practical_inquiry import notices_present
     a=actor['id'];now=world['clock'];out=[]
@@ -910,6 +943,7 @@ def _public_occasion_options(world,actor,access,operation,present):
                 if contexts:
                     out[-1]['personally_received_singing_contexts']=contexts
                     out[-1]['not_required_to_recruit_or_repeat_or_address_other']=True
+                    out.extend(_received_singing_memory_alternatives(actor,out[-1],contexts,now))
             if invested:
                 from .material_investments import play_material_exercise_choices
                 choices_for_play=play_material_exercise_choices(rows,out[-1])

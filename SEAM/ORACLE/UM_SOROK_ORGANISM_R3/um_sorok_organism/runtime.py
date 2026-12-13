@@ -1426,7 +1426,9 @@ class ConstitutiveRuntime:
                     'occasion_notice_ref':selected_alternative.get('occasion_notice_ref'),
                     'occasion_predecessor_ref':selected_alternative.get('occasion_predecessor_ref'),
                     **({'personally_received_singing_contexts':copy(selected_alternative['personally_received_singing_contexts'])}
-                       if selected_alternative.get('personally_received_singing_contexts') else {})}
+                       if selected_alternative.get('personally_received_singing_contexts') else {}),
+                    **({'received_singing_memory_choice':copy(selected_alternative['received_singing_memory_choice'])}
+                       if selected_alternative.get('received_singing_memory_choice') else {})}
             if selected_alternative and selected_alternative.get('grounds_status')=='PERSONALLY_INSPECTED_PUBLIC_DESTINATION':
                 practical['selected_public_destination_analytic_only']=copy(selected_alternative)
             if selected_alternative and selected_alternative.get('grounds_status') in (
