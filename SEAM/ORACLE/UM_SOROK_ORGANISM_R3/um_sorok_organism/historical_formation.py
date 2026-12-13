@@ -1521,7 +1521,8 @@ def _coenactment_mediated_ground_at_receipt(view,ground,receipt,operation,clock,
     origin=m['coactivation_origin']
     earlier=_unique([r for p in view.get('evidence_paths',[]) if (r:=_coactivation_receipt(view,p))
                      and r['id']==origin['current_receipt_ref']])
-    if not earlier or earlier['receipt_clock']>clock:return False
+    if (not earlier or earlier['receipt_clock']>clock or receipt.get('pre_clock')!=clock
+            or receipt.get('location')!=earlier.get('location')):return False
     before=[v for v in projected.get('coactivation_effect_revisions',[]) if v['basis']['clock']<=clock]
     effect=before[-1]['new_effect'] if before else m.get('coactivation_initial_effect',m['effects'][0])
     at={**projected,'effects':[effect],'coactivation_effect_revisions':before}
@@ -1529,8 +1530,12 @@ def _coenactment_mediated_ground_at_receipt(view,ground,receipt,operation,clock,
     expected=coenactment_mediated_ground(at,ground.get('mediated_current') or {},operation,polarity)
     if expected!=ground:return False
     exact={**{k:v for k,v in effect.items() if k!='kind'},'motif_ref':m['id']}
+    direct=set(receipt.get('direct_form_refs',[]))
+    inhibited=set(receipt.get('reached_inhibited_form_refs',[]))
+    sources=set(m['source_forms'])
     if (receipt.get('operative_mediations',[]).count(exact)!=1
-            or effect['target'] not in receipt.get('direct_form_refs',[])):return False
+            or effect['target'] not in direct or not sources<=direct|inhibited
+            or ground['mediated_current'].get('has_inhibited_source') is not bool(sources&inhibited)):return False
     forms=view.get('forms',{})
     return all(ref in forms and digest(forms[ref].get('origin'))==receipt['form_origin_digests'].get(ref)
                for ref in m['source_forms'])
@@ -1595,8 +1600,8 @@ def coenactment_formation_sources(owner,event_ref,experience_ref,*,prior_ref=Non
         if not partition:continue
         support,opposed=partition
         revision=r.get('motif_effect_revision_ref')
-        primary={k:r[k] for k in ('motif_ref','motif_origin_digest','motif_effect_digest',
-                                 'motif_effect_revision_ref','motif_origin_receipt_refs','mediated_current')}
+        primary={k:r.get(k) for k in ('motif_ref','motif_origin_digest','motif_effect_digest',
+                                     'motif_effect_revision_ref','motif_origin_receipt_refs','mediated_current')}
         if not _coenactment_mediated_ground_at_receipt(view,primary,receipt,r['operation'],r['as_of_clock'],'APPROACH'):continue
         extra=r.get('additional_direct_grounds',[]);counter=r.get('retained_opposition',[])
         more=r.get('additional_mediated_grounds',[]);contrary=r.get('retained_mediated_opposition',[])

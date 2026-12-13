@@ -232,6 +232,12 @@ def coenactment_current_partition(row):
                     or c.get('polarity')!=pol or c.get('action')!=row.get('operation')
                     or c.get('mediation_mode')!='HISTORICALLY_ACQUIRED_RELATION_TRANSDUCTION'):return None
     if any(not isinstance(row.get(k),str) or not row[k] for k in ('direct_form_ref','motif_ref')):return None
+    # Identical effect descriptions admitted from identical historical
+    # sources do not establish a differentiated plural organization.
+    signatures=[(q.get('motif_origin_digest'),q.get('motif_effect_digest'))
+                for q in [row,*mediated,*contrary]]
+    if any(not isinstance(x,str) or not x for pair in signatures for x in pair):return None
+    if len(set(signatures))!=len(signatures):return None
     support=[row['direct_form_ref'],'motif:'+row['motif_ref']]+[q['form_ref'] for q in extra]+['motif:'+q['motif_ref'] for q in mediated]
     opposed=[q['form_ref'] for q in counter]+['motif:'+q['motif_ref'] for q in contrary]
     if (len(set(support+opposed))!=len(support)+len(opposed)

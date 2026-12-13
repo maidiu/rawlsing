@@ -15,7 +15,7 @@ class ContradictoryCoenactment(unittest.TestCase):
     def arm(self,db,mode,material=False,plural=False,delayed=False):
         op='INSPECT' if material else 'SING'
         sign_kind='performed_'+op.lower()
-        stage={'new':not material,'act':'WAIT','acquire':True,'direct':False,'extra':False,'counter':False};offers=[]
+        stage={'new':not material,'act':'WAIT','acquire':3 if plural else 1,'direct':False,'extra':False,'counter':False};offers=[]
         objects=[]
         def bound_options(p):
             return [a for o in p['options'] if o['action']==op for a in o.get('practical_alternatives',[])
@@ -64,15 +64,13 @@ class ContradictoryCoenactment(unittest.TestCase):
                     {'kind':'LINK_FORMS','source':'care','target':'avoid','relation':'INHIBITS'}]}
             rows=p.get('historically_possible_coactivation_motifs',[])
             if rows and stage['acquire']:
-                stage['acquire']=False
-                # Two differently acquired mediations can share a history;
-                # no assumption of independent evidence or scalar pressure.
-                effects=[('SUPPORTS','APPROACH')]
-                if plural:effects.extend([('INTERPRETS_THROUGH','APPROACH'),('CONFLICTS_WITH','WITHHOLD')])
+                # Distinct actual later receipts can reorganize overlapping
+                # historical forms differently, without a scalar vote.
+                index=(3 if plural else 1)-stage['acquire'];stage['acquire']-=1
+                relation,polarity=[('SUPPORTS','APPROACH'),('INTERPRETS_THROUGH','APPROACH'),('CONFLICTS_WITH','WITHHOLD')][index]
                 return {'task':task,'candidates':[{'kind':'ACQUIRE_RELATIONAL_MOTIF','coactivation_basis_ref':rows[0]['id'],
                     'motif':{'source_forms':['avoid','care'],'locations':['home'],'cue_terms':[],
-                        'effects':[{'kind':'RELATION_MEDIATION','source':'avoid','target':'care','relation':relation,'mediated_action':op,'polarity':polarity}]}}
-                    for relation,polarity in effects]}
+                        'effects':[{'kind':'RELATION_MEDIATION','source':'avoid','target':'care','relation':relation,'mediated_action':op,'polarity':polarity}]}}]}
             if stage['direct']:
                 stage['direct']=False;e=p['experience'];sign=next(c for c in e['perceived_cues'] if c['kind']==sign_kind)
                 return {'task':task,'candidates':[{'kind':'ADD_FORM','form':{'id':'song-joy','kind':'TENSION','content':'The activity is worth continuing.','cues':[sign_kind],'enables':[op],'strength':.05,'scope':{'locations':['home']},
@@ -107,6 +105,11 @@ class ContradictoryCoenactment(unittest.TestCase):
                 stage['new']=True
             else:rt.ledger.initialize(blank_world(),[a])
             rt.step('a');rt.step('a');rt.step('a')
+            if plural:
+                rt.step('a');rt.step('a')
+                acquired=rt.ledger.actor('a')[1]['relational_motifs']
+                self.assertEqual(len(acquired),3)
+                self.assertEqual(len({q['origin'][0] for q in acquired}),3)
             stage.update(act=op,direct=True);rt.step('a')
             stage['extra']=True;rt.step('a')
             stage['counter']=True;rt.step('a')
@@ -151,7 +154,7 @@ class ContradictoryCoenactment(unittest.TestCase):
                         cut=copy.deepcopy(a);cut['relational_motifs']=[q for q in cut['relational_motifs'] if q['id']!=mid]
                         self.assertFalse(historical_form_standing(cut,f))
                         cut=copy.deepcopy(a)
-                        path=next(p for p in cut['evidence_paths'] if p.get('pre_world_operative_policy_witness_analytic_only',{}).get('relational_coenactment',{}).get('id')==b['coenactment_ref'])
+                        path=next(p for p in cut['evidence_paths'] if (p.get('pre_world_operative_policy_witness_analytic_only') or {}).get('relational_coenactment',{}).get('id')==b['coenactment_ref'])
                         receipt=path['situated_coactivation_analytic_only']
                         receipt['operative_mediations']=[q for q in receipt['operative_mediations'] if q['motif_ref']!=mid]
                         from um_sorok_organism.types import stable_id
