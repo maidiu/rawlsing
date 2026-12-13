@@ -2169,6 +2169,19 @@ def lived_relational_candidate(kind,q,v,packet):
             if not any(type(c) is dict and c.get("id")==b.get("current_cue_ref")
                        and c.get("kind") not in ("coactor_present","material_object_present","public_notice_visible","visitor_vocal_partner")
                        for c in e.get("perceived_cues",[])):return None
+        elif b.get("source_kind")=="RECEIVED_PARTICULAR_CARE":
+            src=b.get("received_care_affect_source");scope=b.get("received_care_affect_scope")
+            if type(src) is not dict or type(scope) is not dict:return None
+            op=e.get("own_action");sign=b.get("current_cue_ref")
+            expected={"RECEIVED_CARE":"performed_care","RECEIVED_FEEDING":"performed_feed"}.get(op)
+            if (expected is None or e.get("participated") is not True or e.get("felt_effect")!="SOMATIC_CARE_CANDIDATE"
+                    or b.get("private_comparison_ref") is not None or b.get("object_affect_ref") is not None
+                    or src.get("received_sign_ref")!=sign or src.get("location")!=e.get("location")
+                    or scope!={"giver_ref":src.get("giver_ref"),"location":src.get("location")}
+                    or not text(src.get("giver_ref"),512) or src["giver_ref"]==a
+                    or src.get("not_cause_love_consent_or_future_availability") is not True
+                    or not any(type(c) is dict and c.get("id")==sign and c.get("kind")==expected
+                        and c.get("source_actor")==src["giver_ref"] for c in e.get("perceived_cues",[]))):return None
         elif b.get("source_kind")=="ADDRESSED_SELF_ENCOUNTER":
             src=b.get("addressed_self_encounter");scope=b.get("addressed_self_affect_scope")
             path=packet.get("evidence_path",{})
@@ -2219,6 +2232,28 @@ def lived_relational_candidate(kind,q,v,packet):
             rec=packet["actual_private_rehearsal_analyst_only"]
             opts=[s.get("option") for s in rec["comparison_sources"] if type(s) is dict]
             if len(opts)!=2 or any(type(o) is not dict for o in opts):return None
+            addressed=[o for o in opts if "received_event_memory" in o and "lived_affect_object" in o]
+            if addressed or "remembered_addressed_affect_source" in b:
+                src=b.get("remembered_addressed_affect_source");scope=b.get("remembered_addressed_affect_scope")
+                if (len(addressed)!=1 or type(src) is not dict or type(scope) is not dict
+                        or rec.get("realization_mode")!="ACTOR_LIMITED_SELF_LANGUAGE"
+                        or src.get("comparison_ref")!=rec.get("id") or src.get("comparison_digest")!=native_material_comparison_digest(rec)
+                        or b.get("comparison_digest")!=native_material_comparison_digest(rec)
+                        or b.get("not_generalized_presence_or_relational_permission") is not True
+                        or b.get("current_cue_ref") is not None or e.get("own_action")!="WAIT"
+                        or e.get("status")!="PERFORMED" or e.get("participated") is not True):return None
+                target=addressed[0];other=next(o for o in opts if o is not target)
+                obj=target["lived_affect_object"];mem=target["received_event_memory"];field=src.get("received_social_field")
+                if (type(obj) is not dict or type(mem) is not dict or type(field) is not dict
+                        or b.get("private_affect_object")!=obj or b.get("object_affect_ref")!=obj.get("form_ref")
+                        or scope.get("parent_affect_ref")!=obj.get("form_ref") or scope.get("other_ref")!=mem.get("source_actor")
+                        or scope.get("location")!=e.get("location") or scope.get("not_objective_absence_or_a_new_encounter") is not True
+                        or src.get("address_memory_ref")!=target.get("memory_ref") or src.get("address_memory_witness")!=mem
+                        or src.get("companion_memory_ref")!=other.get("memory_ref")
+                        or any(c.get("kind")=="coactor_present" and c.get("source_actor")==scope.get("other_ref")
+                               for c in e.get("perceived_cues",[]) if type(c) is dict)
+                        or scope.get("other_ref") in field.get("perceived_other_refs",[])
+                        or "addressed_self_affect_scope" in b):return None
             material=[o["material_investment_object"] for o in opts if "material_investment_object" in o]
             if material or "material_investment_object" in b or "material_investment_objects" in b:
                 if (len(material) not in (1,2) or any(type(o) is not dict for o in material)

@@ -101,6 +101,44 @@ class ExercisedPowerCourt(unittest.TestCase):
         with self.assertRaises((ValueError,RecursionRefusal)):
             lower(p,{**item,"augment":{**item["augment"],"new_undertaking":new}})
 
+    def test_material_concern_family_uses_its_own_receiving_contract(self):
+        kind="EXERCISED_MATERIAL_CONCERN_FORMATION";field,basis=EXERCISED_POWER_SOURCE_FIELDS[kind]
+        q={"id":"power","prior_episode_ref":"episode","source_investment_ref":"investment",
+           "source_material_object_ref":"tile","orientation":"SUSTAIN","source_operation":"TURN_OBJECT",
+           "source_location":"home","receiving_operation":"REST","receiving_location":"home",
+           "current_sign_refs":["sign"],"not_transferred_skill_or_inferred_motive":True}
+        p={"actor":{"id":"a"},"experience":{"actor":"a","ref":"new","status":"PERFORMED",
+           "participated":True,"clock":9,"location":"home","own_action":"REST",
+           "own_practical_selection":{"status":"ACTOR_POLICY_PRACTICAL_ATTEMPT","selected_project_refs":[]},
+           "perceived_cues":[{"id":"sign","kind":"performed_rest","source_actor":"a"}]},
+           "evidence_path":{"event":"current"},field:[q]}
+        f={"id":"particular","kind":"MEDIATOR","content":"A different quiet",
+           "cues":["rest"],"enables":["REST"],"scope":{"locations":["home"]},"access":"tacit"}
+        aug={"form":f,"receiving_signs":[{"id":"sign"}]}
+        item={"offer":field,"index":0,"construct":kind,"augment":aug}
+        def lower(x,i=item):return expand_development_decisions(x,{"task":"development","decisions":[i]})
+        c=lower(p)["candidates"][0]
+        self.assertEqual(c,{"kind":"ADD_FORM","form":f,"formation_basis":{"experience_ref":"new",
+            "cue_refs":["sign"],"prior_episode_refs":["episode"],"source_form_refs":[],basis:"power"}})
+        policy={"formation":{"base":"NONE","rules":[{"offer":field,"construct":kind,"augment":aug}]}}
+        policy_check(policy)
+        self.assertEqual(ConditionalPolicy({"a":policy}).propose("development",p)["candidates"],[c])
+        self.assertIn(kind,exercised_power_instructions("development",p,indexed=True))
+        for bad in (dict(q,receiving_location="elsewhere"),dict(q,source_operation="REST"),
+                    dict(q,receiving_operation="SPEAK"),dict(q,current_sign_refs=["unreceived"]),
+                    dict(q,prior_episode_ref=""),dict(q,source_investment_ref="")):
+            with self.assertRaises((ValueError,RecursionRefusal)):lower({**p,field:[bad]})
+        for selection in ({"status":"EXTERNALLY_REQUESTED","selected_project_refs":[]},
+                          {"status":"ACTOR_POLICY_PRACTICAL_ATTEMPT","selected_project_refs":["project"]},
+                          {"status":"ACTOR_POLICY_PRACTICAL_ATTEMPT","selected_project_refs":[],"possible_end_trial":"trial"}):
+            bad=copy(p);bad["experience"]["own_practical_selection"]=selection
+            with self.assertRaises((ValueError,RecursionRefusal)):lower(bad)
+        for bad in ({**aug,"new_undertaking":{"id":"u","object":"o","motive":"m","means":["REST"]}},
+                    {**aug,"form":{**f,"enables":["REST","SPEAK"]}},
+                    {**aug,"form":{**f,"scope":{"locations":["elsewhere"]}}}):
+            with self.assertRaises((ValueError,RecursionRefusal)):lower(p,{**item,"augment":bad})
+        self.assertEqual(expand_development_decisions(p,{"task":"development","decisions":[]})["candidates"],[])
+
     def test_actual_H34_recursive_affect_owner(self):
         try:
             from test_h34_m1_recursive_affective_life import RecursiveAffectiveLife

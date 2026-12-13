@@ -494,6 +494,8 @@ def compose(constitution,access,limit=50):
         affect_basis=(f.get('lived_affect') or {}).get('basis',{})
         from .historical_private_self import addressed_self_affect_available
         if not addressed_self_affect_available(f,access):return False
+        from .historical_received_care_affect import care_affect_available
+        if not care_affect_available(f,access):return False
         material_affect=affect_basis.get('material_investment_object') or affect_basis.get('material_affect_scope')
         if material_affect is not None and not any(
                 c.get('kind')=='material_object_present' and c.get('material_object_ref')==material_affect['material_object_ref']
@@ -545,10 +547,13 @@ def compose(constitution,access,limit=50):
         scope=val.get('material_affect_scope')
         particular_cross_object=(val.get('source_kind')=='PRIVATE_COMPARISON'
             and isinstance(scope,dict) and isinstance(scope.get('cross_object_ancestry'),dict))
-        from .historical_private_self import self_affect_solicited
+        from .historical_private_self import self_affect_solicited,remembered_addressed_affect_solicited
         self_affect=(f.get('lived_affect') or {}).get('basis',{}).get('self_affect_scope')
         addressed_self=(f.get('lived_affect') or {}).get('basis',{}).get('source_kind')=='ADDRESSED_SELF_ENCOUNTER'
-        direct=(True if addressed_self else self_affect_solicited(f,access,historical['currents']) if self_affect is not None
+        remembered=val.get('remembered_addressed_affect_scope')
+        direct=(True if val.get('source_kind')=='RECEIVED_PARTICULAR_CARE'
+                else remembered_addressed_affect_solicited(f,access) if remembered is not None
+                else True if addressed_self else self_affect_solicited(f,access,historical['currents']) if self_affect is not None
                 else household_affect_solicited(f,access) if household is not None
                 else particular_cross_object or bool(match & (cues|project_tags) or f.get('always_recruitable')))
         if work_care or direct or inhabited_aggregate_context(f,access) or inhabited_vocal_livelihood_context(f,access):
@@ -663,6 +668,8 @@ def compose(constitution,access,limit=50):
                    if 'material_affect_scope' in aff['basis'] else {}),
                 **({'operative_self_object':copy(aff['basis']['operative_self_object'])}
                    if 'operative_self_object' in aff['basis'] else {}),
+                **({'remembered_addressed_affect_scope':copy(aff['basis']['remembered_addressed_affect_scope'])}
+                   if 'remembered_addressed_affect_scope' in aff['basis'] else {}),
                 **({'addressed_self_affect_scope':copy(aff['basis']['addressed_self_affect_scope'])}
                    if 'addressed_self_affect_scope' in aff['basis'] else {}),
                 **({'self_affect_scope':copy(aff['basis']['self_affect_scope'])}

@@ -630,7 +630,11 @@ def _comparison_source_witness(history, aid, option, *, product_validator=None):
     if received is not None or 'received_event_memory' in option:
         if (not received or received!=option.get('received_event_memory') or not received_event_memory_standing(history,aid,m)
                 or type(option.get('as_of_clock')) is not int or received['clock']>option['as_of_clock']
-                or option.get('affect_ref') is not None or any(k in option for k in ('relation_object','affective_motif_object','lived_affect_object'))):return None
+                or option.get('affect_ref') is not None or any(k in option for k in ('relation_object','affective_motif_object'))):return None
+        if 'lived_affect_object' in option:
+            from .historical_private_self import addressed_affect_memory_object
+            obj=option['lived_affect_object']
+            if type(obj) is not dict or addressed_affect_memory_object(history,m,obj.get('form_ref'))!=obj:return None
     elif not ep or type(ep.get('clock')) is not int or type(option.get('as_of_clock')) is not int or ep['clock']>option['as_of_clock']:return None
     if m.get('ordinary_affect_memory') and not _ordinary_memory_origin_qualified(history,aid,m,option['as_of_clock']):return None
     # A later loss cannot erase a previously qualified comparison. A broken
@@ -725,7 +729,7 @@ def offer_private_comparisons(actor,clock,location,available_operations,*,body=N
     from .expectation_afterlife import lived_affect_standing,_lived_affect_object
     typed=[]
     for q in rows:
-        if q.get('affect_ref') is not None or q.get('relation_object') or q.get('private_motif_memory'):continue
+        if q.get('affect_ref') is not None or q.get('relation_object') or q.get('private_motif_memory') or q.get('received_event_memory'):continue
         for f in actor['forms'].values():
             if not f.get('lived_affect') or f.get('origin')!=[q['memory_event_ref']] or not lived_affect_standing(actor,f):continue
             opt={**copy(q),'lived_affect_object':_lived_affect_object(actor,f)}
@@ -735,6 +739,41 @@ def offer_private_comparisons(actor,clock,location,available_operations,*,body=N
             if len(typed)>=8:break
         if len(typed)>=8:break
     rows+=typed
+    # An independently received address can be the founding event of a
+    # particular social valuation, not a fabricated own performed episode.
+    # Give this family a bounded distinct roster even for older accessible
+    # memories; the existing option issuer remains the access authority.
+    from .historical_private_self import addressed_affect_memory_object
+    from .historical_memory_access import restored_access_qualified
+    addressed_origins={}
+    for f in actor['forms'].values():
+        b=(f.get('lived_affect') or {}).get('basis',{})
+        if b.get('source_kind')=='ADDRESSED_SELF_ENCOUNTER':
+            addressed_origins.setdefault(b.get('current_event_ref'),[]).append(f['id'])
+    targets=[];seen=set()
+    for m in reversed(actor.get('memories',[])):
+        recv=m.get('received_event_memory')
+        if (type(recv) is not dict or m.get('status')!='ACTOR_ACCESSIBLE'
+                or not restored_access_qualified(actor,m,clock)):continue
+        for fid in addressed_origins.get(recv.get('event_ref'),[]):
+            if fid in seen:continue
+            obj=addressed_affect_memory_object(actor,m,fid)
+            if obj:targets.append((m['id'],obj));seen.add(fid)
+            if len(targets)>=8:break
+        if len(targets)>=8:break
+    ordinary={q['memory_ref']:q for q in rows if q.get('received_event_memory') and q.get('affect_ref') is None}
+    missing={ref for ref,_ in targets if ref not in ordinary}
+    if missing:
+        for q in offer_private_rehearsals(actor,clock,location,available_operations,body=body,
+                comparison=True,_ordinary_memory_refs=missing):
+            if q.get('received_event_memory') and q.get('affect_ref') is None:ordinary[q['memory_ref']]=q
+    for ref,obj in targets:
+        q=ordinary.get(ref)
+        if not q:continue
+        opt={**copy(q),'lived_affect_object':obj}
+        basis={k:copy(v) for k,v in opt.items() if k not in ('rehearsal_id','remembered_content_hypothesis','affective_object','not_current_perception_or_accurate_memory_proof','carrier_operation','grade')}
+        opt['rehearsal_id']=stable_id('private_rehearsal_option',basis)
+        if _comparison_source_witness(actor,actor['id'],opt):rows.append(opt)
     from .relational_metabolism import affective_motif_object
     motifs=[]
     for q in rows:

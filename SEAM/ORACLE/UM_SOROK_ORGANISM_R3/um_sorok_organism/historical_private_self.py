@@ -247,8 +247,32 @@ def _self_affect_carriers(actor,affect_ref,self_ref,location,operation,clock):
             'self_ref':self_ref,'self_constitution_digest':_constituted_record_digest(row)}
 
 
+def _addressed_affect_carriers(actor,affect_ref,location,clock):
+    """A social valuation may be operative without its self being active.
+
+    Retain the self as historical object, and the exact Other as context,
+    not a claim about that Other's private psychology or participation.
+    """
+    from .expectation_afterlife import lived_affect_standing
+    from .historical_self_organization import _constituted_record_digest
+    form=actor.get('forms',{}).get(affect_ref)
+    a=form.get('lived_affect') if isinstance(form,dict) else None
+    b=a.get('basis') if isinstance(a,dict) else None
+    scope=b.get('addressed_self_affect_scope') if isinstance(b,dict) else None
+    if (type(scope) is not dict or b.get('source_kind')!='ADDRESSED_SELF_ENCOUNTER'
+            or form.get('actor')!=actor['id'] or form.get('id')!=affect_ref
+            or scope.get('location')!=location or type(scope.get('other_ref')) is not str
+            or scope['other_ref']==actor['id'] or type(b.get('clock')) is not int
+            or b['clock']>clock or not lived_affect_standing(actor,form)):return None
+    row=_one([q for q in actor.get('self_model',{}).get('operative',[]) if q.get('id')==scope.get('self_ref')])
+    if not row or not _origin(actor,row):return None
+    return {'affect_ref':affect_ref,'affect_constitution_digest':digest(a),
+            'self_ref':row['id'],'self_constitution_digest':_constituted_record_digest(row),
+            'addressed_scope':copy(scope)}
+
+
 def freeze_self_affect_exercise(actor,prior,experience,event_ref):
-    """An actual elected local activity co-recruits a self and its valuation."""
+    """Actual local activity under recruited self-affect or addressed valuation."""
     sel=experience.get('own_practical_selection') or {};aid=actor['id']
     op=experience.get('own_action');loc=experience.get('location');clock=experience.get('clock');before=prior.get('clock')
     if (experience.get('actor')!=aid or experience.get('status')!='PERFORMED'
@@ -264,7 +288,29 @@ def freeze_self_affect_exercise(actor,prior,experience,event_ref):
     currents=prior.get('currents',[]);out=[]
     for ref in prior.get('recruited_form_refs',[]):
         form=actor.get('forms',{}).get(ref,{})
-        scope=form.get('lived_affect',{}).get('basis',{}).get('self_affect_scope')
+        affect_basis=form.get('lived_affect',{}).get('basis',{})
+        scope=affect_basis.get('self_affect_scope')
+        social=affect_basis.get('addressed_self_affect_scope')
+        if type(social) is dict and scope is None:
+            if (sel.get('selected_project_refs')!=[]
+                    or not any(q.get('kind')=='LIVED_AFFECT_CURRENT' and q.get('ref')==ref
+                        and q.get('directly_recruited') is True for q in currents)):continue
+            request=sel.get('world_request')
+            if type(request) is not dict or request.get('operation')!=op:continue
+            carriers=_addressed_affect_carriers(actor,ref,loc,before)
+            if not carriers:continue
+            other=carriers['addressed_scope']['other_ref']
+            presence=_one([q for q in experience.get('perceived_cues',[])
+                if q.get('kind')=='coactor_present' and q.get('source_actor')==other
+                and type(q.get('id')) is str and q['id']!=sign['id']])
+            if not presence:continue
+            row={'actor':aid,'event_ref':event_ref,'experience_ref':experience['ref'],'clock':clock,
+                 'as_of_clock':before,'location':loc,'operation':op,'option_ref':sel['option_id'],
+                 'own_received_sign_ref':sign['id'],'carriers':carriers,
+                 'addressed_company':{'other_ref':other,'presence_sign_ref':presence['id']},
+                 'not_proved_causal_use_or_automatic_mediation':True}
+            out.append({'id':stable_id('self_affect_exercise',row),**row})
+            continue
         if type(scope) is not dict:continue
         target=scope.get('self_ref')
         modes=sorted({q.get('polarity') for q in currents
@@ -297,14 +343,29 @@ def _self_affect_exercise_basis(owner,event,experience,receipt_ref):
             or ep.get('selected_practical_option_ref')!=row.get('option_ref')
             or row.get('not_proved_causal_use_or_automatic_mediation') is not True
             or row.get('id')!=stable_id('self_affect_exercise',{k:v for k,v in row.items() if k!='id'})):return None
-    modes=row.get('self_polarities')
-    if modes not in (['APPROACH'],['WITHHOLD'],['APPROACH','WITHHOLD']):return None
     carriers=row.get('carriers');sign=row.get('own_received_sign_ref')
-    if (type(carriers) is not dict or sign not in path.get('received_cue_refs',[])
-            or sign not in e.get('received_sign_refs',[])
+    if (type(op) is not str or op not in ACTIONS or type(carriers) is not dict
+            or sign not in path.get('received_cue_refs',[]) or sign not in e.get('received_sign_refs',[])
             or not any(q.get('ref')==sign and q.get('kind')=='performed_'+op.lower()
-                and q.get('source_actor')==a['id'] for q in path.get('lived_affect_signs_analytic_only',[]))
-            or _self_affect_carriers(a,carriers.get('affect_ref'),carriers.get('self_ref'),loc,op,before)!=carriers):return None
+                and q.get('source_actor')==a['id'] for q in path.get('lived_affect_signs_analytic_only',[]))):return None
+    if 'addressed_company' in row:
+        company=row['addressed_company']
+        if (type(company) is not dict or 'self_polarities' in row
+                or ep.get('selected_project_refs')!=[]
+                or carriers.get('affect_ref') not in path.get('pre_event_affective_recruitment_analytic_only',[])
+                or _addressed_affect_carriers(a,carriers.get('affect_ref'),loc,before)!=carriers):return None
+        other=carriers['addressed_scope']['other_ref'];presence=company.get('presence_sign_ref')
+        if (company!={'other_ref':other,'presence_sign_ref':presence} or type(presence) is not str
+                or presence==sign or presence not in path.get('received_cue_refs',[])
+                or presence not in e.get('received_sign_refs',[])
+                or not _one([q for q in path.get('lived_affect_signs_analytic_only',[])
+                    if q.get('ref')==presence and q.get('kind')=='coactor_present' and q.get('source_actor')==other])
+                or not _one([q for q in ep.get('personally_perceived_sign_sources',[])
+                    if q.get('cue_ref')==presence and q.get('kind')=='coactor_present' and q.get('source_actor')==other])):return None
+    else:
+        modes=row.get('self_polarities')
+        if (modes not in (['APPROACH'],['WITHHOLD'],['APPROACH','WITHHOLD'])
+                or _self_affect_carriers(a,carriers.get('affect_ref'),carriers.get('self_ref'),loc,op,before)!=carriers):return None
     return {'receipt':copy(row),'episode_ref':ep['id'],'episode_digest':digest(ep),'path_digest':digest(path),
             'no_automatic_polarity_or_permission':True}
 
@@ -345,11 +406,15 @@ def project_self_affect_mediations(constitution,access,active_forms):
                 or receipt.get('carriers',{}).get('affect_ref') not in active_forms
                 or not eligible(constitution.body,op)[0]
                 or _self_affect_exercise_basis(actor,ev,ex,receipt.get('id'))!=b):continue
+        company=receipt.get('addressed_company')
+        if company is not None and not any(c.get('kind')=='coactor_present'
+                and c.get('source_actor')==company['other_ref'] for c in access.cues):continue
         refs.append(row['id'])
         for mode in _polarities(row):
             out.append({'kind':'HISTORICALLY_RECRUITED_SELF_AFFECT_MEDIATION','ref':row['id'],
                 'source_family':'SELF_AFFECT_MEDIATION','action':op,'polarity':mode,
                 'affect_ref':receipt['carriers']['affect_ref'],'self_ref':receipt['carriers']['self_ref'],
+                **({'addressed_company_ref':company['other_ref'],'not_joint_activity_or_other_mind':True} if company else {}),
                 'origin_event':ev,'not_conscious_intent':True,'not_a_new_project':True,
                 'not_automatic_polarity_or_permission':True,'grade':'SOURCEFREE_RESEARCH_PROVISIONAL'})
     return {'currents':out,'readset':refs}
@@ -568,9 +633,109 @@ def addressed_self_affect_source(owner,event,experience,sign,address_ref):
 
 def addressed_self_affect_available(form,access):
     b=(form.get('lived_affect') or {}).get('basis',{})
+    remembered=b.get('remembered_addressed_affect_scope')
+    if remembered is not None:
+        return (type(remembered) is dict and remembered.get('location')==access.location
+            and not any(c.get('kind')=='coactor_present' and c.get('source_actor')==remembered.get('other_ref')
+                        for c in access.cues))
     scope=b.get('addressed_self_affect_scope')
     if scope is None:return True
     return (type(scope) is dict and scope.get('location')==access.location
             and any(c.get('kind')=='coactor_present' and c.get('source_actor')==scope.get('other_ref')
                     for c in access.cues))
 
+
+
+def addressed_affect_memory_object(owner,memory,form_ref):
+    """Only an accessible-source option for the exact addressed encounter.
+
+    A received memory is not an own practical episode. This bounded object
+    family neither manufactures one nor treats any recalled speech as affect.
+    Current access is checked by the ordinary comparison option issuer.
+    """
+    from .reflective_regulation import received_event_memory_standing
+    from .expectation_afterlife import lived_affect_standing,_lived_affect_object
+    a=_owner(owner);received=memory.get('received_event_memory')
+    f=a.get('forms',{}).get(form_ref);aff=f.get('lived_affect') if type(f) is dict else None
+    b=aff.get('basis') if type(aff) is dict else None
+    scope=b.get('addressed_self_affect_scope') if type(b) is dict else None
+    if (type(received) is not dict or type(scope) is not dict or b.get('source_kind')!='ADDRESSED_SELF_ENCOUNTER'
+            or f.get('id')!=form_ref or f.get('actor')!=a['id']
+            or f.get('origin')!=memory.get('origin') or received.get('event_ref')!=b.get('current_event_ref')
+            or received.get('experience_ref')!=b.get('current_experience_ref')
+            or received.get('sign_ref')!=b.get('current_cue_ref')
+            or received.get('source_actor')!=scope.get('other_ref') or received.get('sign_kind')!='performed_speak'
+            or received.get('location')!=scope.get('location') or received.get('clock')!=b.get('clock')
+            or not received_event_memory_standing(a,a['id'],memory)
+            or not lived_affect_standing(a,f)):return None
+    return _lived_affect_object(a,f)
+
+
+def remembered_addressed_affect_source(owner,path,episode,rec,parent):
+    """Own private comparison of actual addressed memory and lived activity.
+
+    The new local affect is distinct from the original co-presence-bound
+    valuation. It is not a new encounter, proof of objective absence,
+    another's intentions, a transferred entitlement or mandatory revision.
+    """
+    from .historical_formation import _receiving_exercise
+    from .expectation_afterlife import _lived_receipt
+    from .historical_self_organization import _received_pressure_social_field
+    a=_owner(owner);aid=a['id'];event=episode['event_ref'];ex=episode['experience_ref']
+    actual=_receiving_exercise(a,event,ex)
+    if (not actual or actual!=episode or rec.get('realization_mode')!='ACTOR_LIMITED_SELF_LANGUAGE'
+            or rec.get('event_ref')!=event or rec.get('experience_ref')!=ex
+            or rec.get('actor')!=aid or rec.get('clock')!=episode['clock']
+            or rec.get('location')!=episode['location'] or episode.get('actor_felt_attempt')!='WAIT'
+            or episode.get('selected_project_refs')!=[]):return None
+    opts=[q.get('option') for q in rec.get('comparison_sources',[])]
+    if len(opts)!=2 or any(type(q) is not dict for q in opts):return None
+    targets=[o for o in opts if 'lived_affect_object' in o and 'received_event_memory' in o]
+    if len(targets)!=1:return None
+    target=targets[0];other=next(o for o in opts if o is not target)
+    if (target.get('affect_ref') is not None or other.get('affect_ref') is not None
+            or any(k in target for k in OTHER_OBJECTS if k!='lived_affect_object')
+            or any(k in other for k in (*OTHER_OBJECTS,*SPECIAL_MEMORY))):return None
+    obj=target['lived_affect_object']
+    if type(obj) is not dict or obj.get('form_ref')!=parent:return None
+    m=_one([q for q in a.get('memories',[]) if q.get('id')==target.get('memory_ref')])
+    n=_one([q for q in a.get('memories',[]) if q.get('id')==other.get('memory_ref')])
+    if (not m or not n or m.get('received_event_memory')!=target.get('received_event_memory')
+            or addressed_affect_memory_object(a,m,parent)!=obj):return None
+    received=m['received_event_memory'];other_ref=received['source_actor']
+    field=_received_pressure_social_field(a,path,episode)
+    if (not field or other_ref in field['perceived_other_refs']
+            or received['clock']>=episode['clock']):return None
+    prior=_receiving_exercise(a,other.get('memory_event_ref'),other.get('memory_experience_ref'))
+    pr=_lived_receipt(a,other.get('memory_event_ref'),other.get('memory_experience_ref'))
+    if (not prior or not pr or prior.get('location')!=episode['location']
+            or prior['clock']>=episode['clock'] or prior.get('selected_project_refs')!=[]
+            or prior.get('actor_felt_attempt') not in ACTIONS
+            or prior.get('actor_felt_attempt')=='WAIT'
+            or n.get('origin')!=[prior['event_ref']] or n.get('experience')!=prior['experience_ref']):return None
+    operation=prior['actor_felt_attempt'];sign=_one([q for q in pr[0].get('lived_affect_signs_analytic_only',[])
+        if q.get('kind')=='performed_'+operation.lower() and q.get('source_actor')==aid
+        and q.get('ref') in pr[0].get('received_cue_refs',[]) and q.get('ref') in prior.get('received_sign_refs',[])])
+    if not sign:return None
+    terms=sorted({x.lower() for x in sign.get('tags',[]) if type(x) is str and x})
+    if not terms:return None
+    scope={'other_ref':other_ref,'location':episode['location'],'parent_affect_ref':parent,
+        'companion_operation':operation,'companion_sign_kind':sign['kind'],'companion_sign_terms':terms,
+        'not_objective_absence_or_a_new_encounter':True}
+    return {'remembered_addressed_affect_scope':scope,
+        'remembered_addressed_affect_source':{'comparison_ref':rec['id'],'comparison_digest':digest(rec),
+            'address_memory_ref':m['id'],'address_memory_witness':copy(received),
+            'companion_memory_ref':n['id'],'companion_episode_ref':prior['id'],
+            'companion_episode_digest':digest(prior),'companion_path_digest':digest(pr[0]),
+            'companion_sign_ref':sign['ref'],'received_social_field':field},
+        'cue_terms':sorted(set([sign['kind'].lower(),*terms])),
+        'not_generalized_presence_or_relational_permission':True}
+
+
+def remembered_addressed_affect_solicited(form,access):
+    scope=(form.get('lived_affect') or {}).get('basis',{}).get('remembered_addressed_affect_scope')
+    if type(scope) is not dict or scope.get('location')!=access.location:return False
+    if any(c.get('kind')=='coactor_present' and c.get('source_actor')==scope.get('other_ref') for c in access.cues):return False
+    terms=set(scope.get('companion_sign_terms',[]))
+    return any(c.get('source_actor')==access.actor and c.get('kind')==scope.get('companion_sign_kind')
+        and terms & {x.lower() for x in c.get('tags',[]) if type(x) is str} for c in access.cues)

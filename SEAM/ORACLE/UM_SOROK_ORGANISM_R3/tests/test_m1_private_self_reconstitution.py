@@ -15,17 +15,23 @@ FOUNDING='I sat down at home and felt that this interval was mine.'
 OTHER='I rested in the workshop after a demanding morning.'
 CLAIM='I should reserve my quiet moments for myself.'
 PRODUCT='Perhaps my quiet is not always something to guard.'
+ADDRESS_MEMORY='I remember B saying we can sit together.'
+REMOTE_PRODUCT='Even while I am doing something on my own, that company matters to me.'
 
 
 class PrivateSelfReconstitution(unittest.TestCase):
     def arm(self,db,mode):
         social=mode.startswith('social_')
-        ctl={'stage':'origin','source':None,'self':None,'offers':[],'affect_offers':[],'affect':None,'expressions':0,'social_offers':[],'social_affect_offers':[],'social_affect':None}
+        ctl={'stage':'origin','source':None,'self':None,'offers':[],'affect_offers':[],'affect':None,'expressions':0,'social_offers':[],'social_affect_offers':[],'social_affect':None,'social_mediation_offers':[],'remote_offers':[]}
         def policy(task,p):
             stage=ctl['stage']
             if task=='expression':
                 if p.get('expression_phase')=='PRIVATE_SELF_LANGUAGE_AFTER_SETTLEMENT':
                     ctl['expressions']+=1
+                    if stage=='remote_compare':
+                        self.assertEqual(set(p['actor_accessible']['selected_remembered_contents']),
+                            {ADDRESS_MEMORY,OTHER if mode=='social_remote_present' else FOUNDING})
+                        return {'task':task,'private_self_language':REMOTE_PRODUCT}
                     self.assertEqual(set(p['actor_accessible']['selected_remembered_contents']),{FOUNDING,OTHER})
                     self.assertNotIn(CLAIM,canonical(p))
                     return {'task':task,'private_self_language':None if mode in ('silence','silence_bypass') else PRODUCT}
@@ -54,6 +60,21 @@ class PrivateSelfReconstitution(unittest.TestCase):
             if aid!='a':
                 return {'task':task,'action':'WAIT'} if task=='actor_attempt' else {'task':task,'candidates':[]}
             if task=='actor_attempt':
+                if stage=='remote_compare':
+                    options=p.get('private_comparison_options',[])
+                    target=[q for q in options if q.get('lived_affect_object',{}).get('form_ref')==ctl['social_affect']
+                            and q.get('received_event_memory')]
+                    companion=OTHER if mode=='social_remote_present' else FOUNDING
+                    plain=[q for q in options if q.get('remembered_content_hypothesis')==companion
+                        and q.get('affect_ref') is None and not any(k in q for k in (
+                            'operative_self_object','lived_affect_object','relation_object','affective_motif_object','material_investment_object'))]
+                    self.assertEqual((len(target),len(plain)),(1,1))
+                    from um_sorok_organism.inference_handoffs import expand_actor_attempt_selection
+                    response={'task':task,'selection':{'roster':'private_comparison_options',
+                        'index':options.index(target[0]),'companion_index':options.index(plain[0])}}
+                    if mode=='social_remote_legacy':response['private_rehearsal_content']=REMOTE_PRODUCT
+                    else:response['private_rehearsal_realization']='ACTOR_LIMITED_SELF_LANGUAGE'
+                    return expand_actor_attempt_selection(p,response)
                 if stage=='compare':
                     options=p.get('private_comparison_options',[])
                     target=[q for q in options if q.get('operative_self_object',{}).get('self_ref')==ctl['self']]
@@ -115,14 +136,14 @@ class PrivateSelfReconstitution(unittest.TestCase):
                 rows=[q for q in p.get('historically_possible_related_self_reconstitutions',[])
                       if 'addressed_private_self_revision_basis' in q]
                 ctl['social_offers']=deepcopy(rows)
-                if rows and mode in ('social_accept','social_forge','social_both'):
+                if rows and mode in ('social_accept','social_forge','social_both','social_mediation_inhibited'):
                     c=deepcopy(next(q for q in rows if q['revision_mode']=='INHIBIT'))
                     if mode=='social_forge':c['addressed_private_self_revision_basis']['own_address']['other_ref']='invented'
                     cs=[c]
                 affect=p.get('historically_possible_lived_affects',[])
                 val=[(i,q) for i,q in enumerate(affect) if q.get('source_kind')=='ADDRESSED_SELF_ENCOUNTER']
                 ctl['social_affect_offers']=deepcopy(val)
-                if mode in ('social_affect','social_both','social_affect_forge'):
+                if mode in ('social_affect','social_both','social_affect_forge','social_mediation','social_mediation_inhibited','social_mediation_decline','social_mediation_forge') or mode.startswith('social_remote'):
                     self.assertEqual(len(val),1)
                     from um_sorok_organism.inference_handoffs import expand_development_decisions
                     c=expand_development_decisions(p,{'task':task,'decisions':[{
@@ -131,6 +152,40 @@ class PrivateSelfReconstitution(unittest.TestCase):
                         'personal_sense':'It matters that I can be in company without guarding every quiet moment.',
                         'course_orientation':'APPROACH'}}]})['candidates'][0]
                     if mode=='social_affect_forge':c['basis']['addressed_self_affect_scope']['other_ref']='c'
+                    cs.append(c)
+                    if mode.startswith('social_remote'):
+                        ref=val[0][1]['current_cue_ref']
+                        self.assertTrue(any(q.get('received_event_memory_ref')==ref
+                            for q in p.get('historically_possible_received_event_memories',[])))
+                        cs.append({'kind':'MEMORY','received_event_memory_ref':ref,
+                                   'content':ADDRESS_MEMORY,'cue_terms':['speak']})
+            elif stage=='remote_compare':
+                vals=[(i,q) for i,q in enumerate(p.get('historically_possible_lived_affects',[]))
+                    if 'remembered_addressed_affect_source' in q]
+                ctl['remote_offers']=deepcopy(vals)
+                if vals and mode!='social_remote_decline':
+                    self.assertEqual(len(vals),1)
+                    from um_sorok_organism.inference_handoffs import expand_development_decisions
+                    c=expand_development_decisions(p,{'task':task,'decisions':[{
+                        'offer':'historically_possible_lived_affects','index':vals[0][0],'construct':'LIVED_FORM_AFFECT',
+                        'augment':{'affect_name':'longing','personal_sense':'I can miss this company during my own quiet.',
+                                   'course_orientation':'APPROACH'}}]})['candidates'][0]
+                    if mode=='social_remote_forge':c['basis']['remembered_addressed_affect_scope']['other_ref']='c'
+                    cs.append(c)
+            elif stage=='social_mediation':
+                offers=[q for q in p.get('historically_possible_self_affect_mediations',[])
+                        if 'addressed_company' in q['self_affect_mediation_basis']['receipt']]
+                ctl['social_mediation_offers']=deepcopy(offers)
+                if offers and mode!='social_mediation_decline':
+                    ix=next(i for i,q in enumerate(p['historically_possible_self_affect_mediations'])
+                        if 'addressed_company' in q['self_affect_mediation_basis']['receipt']
+                        and q['orientation_mode']=='WITHHOLD')
+                    from um_sorok_organism.inference_handoffs import expand_development_decisions
+                    c=expand_development_decisions(p,{'task':task,'decisions':[{
+                        'offer':'historically_possible_self_affect_mediations','index':ix,
+                        'construct':'EXACT','augment':{}}]})['candidates'][0]
+                    if mode=='social_mediation_forge':
+                        c['self_affect_mediation_basis']['receipt']['addressed_company']['other_ref']='c'
                     cs.append(c)
             elif stage=='child_affect':
                 rows=[q for q in p.get('historically_possible_lived_affects',[])
@@ -246,10 +301,10 @@ class PrivateSelfReconstitution(unittest.TestCase):
                     self.assertEqual(snapshot(),before);return
                 other='c' if mode=='social_other' else 'b'
                 self.assertEqual(rt.step(other)['status'],'PERFORMED')
-                self.assertEqual(bool(ctl['social_offers']),mode in ('social_accept','social_decline','social_affect','social_both'))
+                self.assertEqual(bool(ctl['social_offers']),mode in ('social_accept','social_decline','social_affect','social_both','social_mediation','social_mediation_inhibited','social_mediation_decline','social_mediation_forge') or mode.startswith('social_remote'))
                 self.assertEqual(bool(ctl['social_affect_offers']),bool(ctl['social_offers']))
                 aa=a();rr=selfrow(aa)['revisions']
-                self.assertEqual([q['mode'] for q in rr],['INHIBIT'] if mode in ('social_accept','social_both') else [])
+                self.assertEqual([q['mode'] for q in rr],['INHIBIT'] if mode in ('social_accept','social_both','social_mediation_inhibited') else [])
                 if rr:
                     basis=rr[0]['addressed_private_self_revision_basis']
                     self.assertEqual(basis['own_address']['other_ref'],'b')
@@ -264,7 +319,7 @@ class PrivateSelfReconstitution(unittest.TestCase):
                         self.assertFalse(project_qualified_self_model(cut)['operative'][0]['revisions'])
                         self.assertEqual(selfrow(cut)['revisions'],rr)
                 vals=[f for f in aa['forms'].values() if f.get('lived_affect',{}).get('basis',{}).get('source_kind')=='ADDRESSED_SELF_ENCOUNTER']
-                self.assertEqual(len(vals),int(mode in ('social_affect','social_both')))
+                self.assertEqual(len(vals),int(mode in ('social_affect','social_both','social_mediation','social_mediation_inhibited','social_mediation_decline','social_mediation_forge') or mode.startswith('social_remote')))
                 for val in vals:
                     ctl['social_affect']=val['id']
                     self.assertTrue(lived_affect_standing(aa,val))
@@ -280,12 +335,84 @@ class PrivateSelfReconstitution(unittest.TestCase):
                     self.assertFalse(recruited()) # c remains but cannot substitute
                     self.assertEqual(rt.step('b',requested_action='MOVE',object_ref='workshop')['status'],'PERFORMED')
                     self.assertTrue(recruited())
+                    if mode.startswith('social_remote'):
+                        ctl['stage']='quiet'
+                        if mode!='social_remote_present':step('MOVE',object_ref='home')
+                        ctl['stage']='remote_compare'
+                        if mode=='social_remote_forge':
+                            before=snapshot()
+                            with self.assertRaisesRegex(InvalidDevelopment,'LIVED_AFFECT_UNISSUED_HISTORY'):rt.step('a')
+                            self.assertEqual(snapshot(),before);return
+                        self.assertEqual(step()['attempt'],'WAIT')
+                        self.assertEqual(bool(ctl['remote_offers']),mode not in ('social_remote_present','social_remote_legacy'))
+                        aa=a();new=[q for q in aa['forms'].values() if 'remembered_addressed_affect_source' in q.get('lived_affect',{}).get('basis',{})]
+                        self.assertEqual(len(new),int(mode=='social_remote_accept'))
+                        for f in new:
+                            b=f['lived_affect']['basis'];scope=b['remembered_addressed_affect_scope'];src=b['remembered_addressed_affect_source']
+                            self.assertEqual(f['scope'],{'locations':['home']});self.assertEqual(f['lived_affect']['depth'],2)
+                            self.assertEqual(scope['other_ref'],'b');self.assertEqual(scope['parent_affect_ref'],val['id'])
+                            self.assertEqual(scope['companion_operation'],'REST');self.assertTrue(lived_affect_standing(aa,f))
+                            self.assertFalse(selfrow(aa)['revisions']);self.assertFalse(recruited())
+                            def remote():return any(q.get('ref')==f['id'] and q.get('directly_recruited') is True for q in rt.situated('a')['currents'])
+                            ctl['stage']='quiet';step();self.assertTrue(remote())
+                            self.assertEqual(rt.step('b',requested_action='MOVE',object_ref='home')['status'],'PERFORMED')
+                            self.assertFalse(remote())
+                            self.assertEqual(rt.step('b',requested_action='MOVE',object_ref='workshop')['status'],'PERFORMED')
+                            step();self.assertTrue(remote())
+                            for kind in ('parent','memory','companion','actual_product'):
+                                cut=deepcopy(aa)
+                                if kind=='parent':cut['forms'].pop(val['id'])
+                                elif kind=='memory':cut['memories']=[m for m in cut['memories'] if m['id']!=src['address_memory_ref']]
+                                elif kind=='companion':cut['lived_genesis_episodes']=[e for e in cut['lived_genesis_episodes'] if e['id']!=src['companion_episode_ref']]
+                                else:
+                                    for m in cut['memories']:m['private_rehearsals']=[r for r in m.get('private_rehearsals',[]) if r['id']!=src['comparison_ref']]
+                                self.assertFalse(lived_affect_standing(cut,f),kind)
+                        ctl['stage']='quiet'
+                        if mode!='social_remote_present':
+                            step('MOVE',object_ref='workshop');self.assertTrue(recruited())
+                    if mode.startswith('social_mediation'):
+                        ctl['stage']='social_mediation'
+                        # No standing self at workshop. Requested activity
+                        # cannot generate an elective historical receipt.
+                        step('REST');self.assertFalse(ctl['social_mediation_offers'])
+                        if mode=='social_mediation_forge':
+                            before=snapshot()
+                            with self.assertRaisesRegex(InvalidDevelopment,'SELF_AFFECT_MEDIATION_UNQUALIFIED'):rt.step('a')
+                            self.assertEqual(snapshot(),before);return
+                        step();self.assertEqual(len(ctl['social_mediation_offers']),3)
+                        aa=a();rows=[q for q in aa['historical_orientations'] if q.get('acquisition')=='LIVED_SELF_AFFECT_MEDIATION']
+                        self.assertEqual(len(rows),int(mode!='social_mediation_decline'))
+                        for med in rows:
+                            b=med['self_affect_mediation_basis']['receipt']
+                            self.assertEqual(b['addressed_company']['other_ref'],'b')
+                            self.assertEqual(b['carriers']['affect_ref'],val['id'])
+                            self.assertNotIn('self_polarities',b)
+                            self.assertEqual(selfrow(aa)['revisions'],rr)
+                            def pressure():return [q for q in rt.situated('a')['currents'] if q.get('ref')==med['id']]
+                            self.assertEqual([q['polarity'] for q in pressure()],['WITHHOLD'])
+                            ctl['stage']='quiet'
+                            self.assertEqual(rt.step('b',requested_action='MOVE',object_ref='home')['status'],'PERFORMED')
+                            self.assertFalse(pressure())
+                            self.assertEqual(rt.step('b',requested_action='MOVE',object_ref='workshop')['status'],'PERFORMED')
+                            self.assertTrue(pressure())
+                            from um_sorok_organism.historical_private_self import _self_affect_exercise_basis
+                            for cut_kind in ('presence','recruitment','affect','source'):
+                                cut=deepcopy(aa)
+                                if cut_kind=='affect':cut['forms'].pop(val['id'])
+                                elif cut_kind=='source':
+                                    for path in cut['evidence_paths']:path.pop('addressed_self_expression_analytic_only',None)
+                                else:
+                                    for path in cut['evidence_paths']:
+                                        if path['event']==med['origin_event']:
+                                            if cut_kind=='presence':path['received_cue_refs'].remove(b['addressed_company']['presence_sign_ref'])
+                                            else:path['pre_event_affective_recruitment_analytic_only']=[]
+                                self.assertIsNone(_self_affect_exercise_basis(cut,med['origin_event'],med['origin_experience_ref'],b['id']),cut_kind)
             self.assertTrue(rt.verify()['valid'])
         finally:rt.close()
         rt=reopen()
         try:
             ctl['stage']='quiet';step('MOVE',object_ref='home')
-            self.assertEqual(bool(currents()),mode not in ('accept','old','both','social_accept','social_both'))
+            self.assertEqual(bool(currents()),mode not in ('accept','old','both','social_accept','social_both','social_mediation_inhibited'))
             self.assertTrue(any(q.get('ref')==ctl['source'] and q.get('polarity')=='APPROACH'
                 for q in rt.situated('a')['currents']))
             if ctl['affect']:
@@ -325,5 +452,11 @@ class PrivateSelfReconstitution(unittest.TestCase):
 
     def test_actual_private_articulation_and_later_social_encounter(self):
         for mode in ('social_accept','social_decline','social_forge','social_other',
-                     'social_unaddressed','social_unheard','social_no_speech','social_affect','social_both','social_affect_forge'):
+                     'social_unaddressed','social_unheard','social_no_speech','social_affect','social_both','social_affect_forge','social_mediation','social_mediation_inhibited',
+                     'social_mediation_decline','social_mediation_forge'):
+            with self.subTest(mode=mode),TemporaryDirectory() as d:self.arm(Path(d)/'life',mode)
+
+
+    def test_remembered_address_and_distinct_own_local_life(self):
+        for mode in ('social_remote_accept','social_remote_decline','social_remote_present','social_remote_legacy','social_remote_forge'):
             with self.subTest(mode=mode),TemporaryDirectory() as d:self.arm(Path(d)/'life',mode)

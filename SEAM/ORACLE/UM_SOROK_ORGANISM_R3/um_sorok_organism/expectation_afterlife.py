@@ -1475,6 +1475,14 @@ def _lived_affect_basis(owner,receipt,kind,sign=None,comparison=None,parent=None
             source=exercised_preproject_recovery_source(a,e['event_ref'],e['experience_ref'],sign)
             if not source:return None
             b['preproject_recovery_exercise']=source
+    elif kind=='RECEIVED_PARTICULAR_CARE':
+        from .historical_received_care_affect import received_care_affect_source
+        if comparison is not None or parent is not None or household_course is not None:return None
+        source=received_care_affect_source(a,p,e,sign)
+        if not source:return None
+        b['received_care_affect_source']=source
+        b['received_care_affect_scope']={'giver_ref':source['giver_ref'],'location':source['location']}
+        b['cue_terms']=['coactor_present',source['giver_ref']]
     elif kind=='ADDRESSED_SELF_ENCOUNTER':
         from .historical_private_self import addressed_self_affect_source
         if comparison is not None or parent is not None or household_course is not None:return None
@@ -1555,14 +1563,32 @@ def _lived_affect_basis(owner,receipt,kind,sign=None,comparison=None,parent=None
         old=f['lived_affect']['basis']
         if old['clock']>=e['clock']:return None
         b['object_affect_constitution']=_lived_affect_object(a,f)
+        care=old.get('received_care_affect_scope')
+        if care is not None:
+            if (care.get('location')!=e['location'] or not any(q.get('kind')=='coactor_present' and q.get('source_actor')==care.get('giver_ref') for q in p.get('lived_affect_signs_analytic_only',[]))):return None
+            b['received_care_affect_scope']=copy(care)
         social=old.get('addressed_self_affect_scope')
         if social is not None:
-            # A dependent valuation cannot silently generalize beyond its
-            # particular personally encountered social setting.
-            if (social.get('location')!=e['location'] or not any(
-                    q.get('kind')=='coactor_present' and q.get('source_actor')==social.get('other_ref')
-                    for q in p.get('lived_affect_signs_analytic_only',[]))):return None
-            b['addressed_self_affect_scope']=copy(social)
+            # The distinct remembered-address route has actual selected
+            # private language and a separately lived companion activity.
+            # It is not remote recruitment of the original social affect.
+            if kind=='PRIVATE_COMPARISON' and any('received_event_memory' in q and 'lived_affect_object' in q for q in opts):
+                from .historical_private_self import remembered_addressed_affect_source
+                source=remembered_addressed_affect_source(a,p,e,r,parent)
+                if not source:return None
+                b.update(source)
+            else:
+                if (social.get('location')!=e['location'] or not any(
+                        q.get('kind')=='coactor_present' and q.get('source_actor')==social.get('other_ref')
+                        for q in p.get('lived_affect_signs_analytic_only',[]))):return None
+                b['addressed_self_affect_scope']=copy(social)
+        remembered=old.get('remembered_addressed_affect_scope')
+        if remembered is not None:
+            from .historical_self_organization import _received_pressure_social_field
+            field=_received_pressure_social_field(a,p,e)
+            if (remembered.get('location')!=e['location'] or not field
+                    or remembered.get('other_ref') in field['perceived_other_refs']):return None
+            b['remembered_addressed_affect_scope']=copy(remembered)
         inherited=old.get('material_investment_object') or old.get('material_affect_scope')
         if old.get('self_affect_scope') and old['self_affect_scope']['location']==e['location']:
             # A later affect of this particular valuation at its actual
@@ -1577,8 +1603,12 @@ def _lived_affect_basis(owner,receipt,kind,sign=None,comparison=None,parent=None
 
 def _lived_affect_scope(b):
     source=b.get('self_affect_scope')
+    care=b.get('received_care_affect_scope')
+    if isinstance(care,dict):return {'locations':[care.get('location')],'counterpart':care.get('giver_ref')}
     social=b.get('addressed_self_affect_scope')
     if isinstance(social,dict):return {'locations':[social.get('location')],'counterpart':social.get('other_ref')}
+    remembered=b.get('remembered_addressed_affect_scope')
+    if isinstance(remembered,dict):return {'locations':[remembered.get('location')]}
     return {'locations':[source.get('location') if isinstance(source,dict) else b.get('location')]}
 
 
@@ -1654,6 +1684,10 @@ def possible_lived_affects(actor,experience,event_ref,selected=None,private_comp
             if source['source_forms'][0] in parents:
                 append(_lived_affect_basis(actor,receipt,'EXERCISED_LIVED_AFFECT_MOTIF',
                     sign=source['own_sign_ref'],parent=source['source_forms'][0],motif_ref=source['motif_ref']))
+    if experience.get('own_action') in ('RECEIVED_CARE','RECEIVED_FEEDING') and experience.get('participated') is True:
+        for c in experience.get('perceived_cues',[]):
+            if c.get('kind') in ('performed_care','performed_feed'):
+                append(_lived_affect_basis(actor,receipt,'RECEIVED_PARTICULAR_CARE',sign=c.get('id')))
     # Own private articulation entering actual social life can become a
     # new affective concern without requiring a revision of the self.
     if experience.get('own_action') is None and experience.get('status')=='OBSERVED':
