@@ -84,7 +84,20 @@ def conserve_lived_episode(actor,experience,event_ref,before,after,
     # "care" by a preverbal infant. Require actual sensory/bodily receipt.
     received=bool(refs) and bool(relief) and experience.get(
         "participated") is True
-    if not attempted and not received:
+    # A personally received directed utterance is lived even without an
+    # own attempt or measurable relief. Reuse the exact addressed-expression
+    # standing reader; mere presence, overhearing and asserted replies do
+    # not create this episode. Preserve the distinction from participation.
+    addressed=[]
+    if own is None and experience.get("status")=="OBSERVED":
+        from .historical_private_self import _addressed_expression_standing
+        paths=[p for p in actor.get("evidence_paths",[])
+               if p.get("event")==event_ref and p.get("experience_ref")==experience["ref"]]
+        if len(paths)==1:
+            addressed=[r["id"] for r in paths[0].get("addressed_self_expression_analytic_only",[])
+                       if r.get("kind")=="RECEIVED_ADDRESS_FROM_OTHER"
+                       and r.get("sign_ref") in refs and _addressed_expression_standing(actor,paths[0],r)]
+    if not attempted and not received and not addressed:
         return None
     ref=stable_id("personally_lived_genesis_episode",{
         "actor":actor["id"],"event":event_ref,
@@ -99,6 +112,8 @@ def conserve_lived_episode(actor,experience,event_ref,before,after,
         "actor_felt_attempt":own if attempted else None,
         "unfinished_own_activity":bool(incomplete),
         "received_relief":copy(relief) if received else {},
+        **({"personally_received_address_refs":addressed,
+            "received_address_not_own_activity_or_relief":True} if addressed else {}),
         "personally_lived_adverse_course":copy(adverse) if attempted else {},
         "adverse_course_not_objective_causation":True,
         "received_sign_refs":refs,

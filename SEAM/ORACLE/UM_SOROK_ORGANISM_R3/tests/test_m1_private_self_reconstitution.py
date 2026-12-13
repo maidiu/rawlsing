@@ -304,6 +304,16 @@ class PrivateSelfReconstitution(unittest.TestCase):
                 self.assertEqual(bool(ctl['social_offers']),mode in ('social_accept','social_decline','social_affect','social_both','social_mediation','social_mediation_inhibited','social_mediation_decline','social_mediation_forge') or mode.startswith('social_remote'))
                 self.assertEqual(bool(ctl['social_affect_offers']),bool(ctl['social_offers']))
                 aa=a();rr=selfrow(aa)['revisions']
+                if ctl['social_offers']:
+                    basis=ctl['social_offers'][0]['addressed_private_self_revision_basis']['received_later_address']
+                    eps=[q for q in aa['lived_genesis_episodes'] if q['event_ref']==basis['event_ref']]
+                    self.assertEqual(len(eps),1)
+                    ep=eps[0]
+                    self.assertIn(basis['id'],ep['personally_received_address_refs'])
+                    self.assertIn(basis['sign_ref'],ep['received_sign_refs'])
+                    self.assertIsNone(ep['actor_felt_attempt'])
+                    self.assertFalse(ep['received_relief'])
+                    self.assertTrue(ep['received_address_not_own_activity_or_relief'])
                 self.assertEqual([q['mode'] for q in rr],['INHIBIT'] if mode in ('social_accept','social_both','social_mediation_inhibited') else [])
                 if rr:
                     basis=rr[0]['addressed_private_self_revision_basis']
