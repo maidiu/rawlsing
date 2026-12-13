@@ -1537,6 +1537,33 @@ def coenactment_formation_sources(owner,event_ref,experience_ref,*,prior_ref=Non
                 or effect.get('kind')!='RELATION_MEDIATION' or effect.get('polarity')!='APPROACH'
                 or effect.get('mediated_action')!=r['operation']
                 or {**{k:v for k,v in effect.items() if k!='kind'},'motif_ref':m['id']} not in receipt.get('operative_mediations',[])):continue
+        # Requalify every extended source against the actual earlier
+        # coactivation and the historical form's own formation. An opposing
+        # current was not selected as a positive means; its continued standing
+        # here verifies the witnessed contradiction, not present inhibition.
+        extra=r.get('additional_direct_grounds',[]);counter=r.get('retained_opposition',[])
+        if extra or counter:
+            if r.get('semantic_selection_only') is not True:continue
+            if counter and (r.get('contradiction_not_resolved_by_positive_joint_course') is not True
+                    or witness.get('retained_countercurrent_refs')!=[g['form_ref'] for g in counter]):continue
+            grounds=[r['direct_form_ref'],'motif:'+r['motif_ref']]+[g['form_ref'] for g in extra]
+            if len(set(grounds))!=len(grounds) or set(grounds)!=set(r.get('support_refs',[])):continue
+            valid=True
+            for group,polarity in ((extra,'APPROACH'),(counter,'WITHHOLD')):
+                for g in group:
+                    df=forms.get(g.get('form_ref'));origin=g.get('form_origin') or []
+                    if (g.get('polarity')!=polarity or not df or not origin
+                            or df.get('origin')!=origin or not df.get('historical_formation')
+                            or digest(df['historical_formation'])!=g.get('formation_digest')
+                            or not historical_form_standing(owner,df)
+                            or df['id'] not in receipt['direct_form_refs']
+                            or digest(origin)!=receipt['form_origin_digests'].get(df['id'])
+                            or not _unique([p for p in paths if p.get('event')==origin[0]
+                                and p.get('experience_ref')==g.get('origin_experience_ref')
+                                and p.get('received_cue_refs')])):
+                        valid=False;break
+                if not valid:break
+            if not valid:continue
         prior_signs=[s['cue_ref'] for s in ep.get('personally_perceived_sign_sources',[])
                      if s.get('source_actor')==aid and s.get('kind')=='performed_'+r['operation'].lower()]
         if len(prior_signs)!=1 or prior_signs[0] not in path.get('received_cue_refs',[]):continue
@@ -1546,6 +1573,8 @@ def coenactment_formation_sources(owner,event_ref,experience_ref,*,prior_ref=Non
            'coenactment_ref':r['id'],'coenactment_digest':digest(r),'coactivation_receipt_digest':digest(receipt),
            'direct_form_ref':f['id'],'motif_ref':m['id'],'motif_effect_revision_ref':revision,
            'not_fused_motive_or_imported_means':True}
+        if extra:b['additional_direct_grounds']=copy(extra)
+        if counter:b['retained_opposition']=copy(counter)
         out.append({'id':stable_id('coenactment_formation_source',b),**b})
         if len(out)>=8:break
     return out

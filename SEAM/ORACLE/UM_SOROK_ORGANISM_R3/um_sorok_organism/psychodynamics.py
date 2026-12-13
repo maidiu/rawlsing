@@ -129,6 +129,30 @@ def enact_currents(constitution, access, active_forms, candidates, relational=No
 RELATIONAL_COENACTMENT_OPERATIONS=frozenset(('SING','REST'))
 
 
+def _coenactment_direct_ground(constitution, ref, operation, polarity):
+    """A current form and its own lived formation, not an inferred motive."""
+    from .types import digest
+    f=constitution.forms.get(ref)
+    if not f or not f.get('historical_formation') or not f.get('origin'):
+        return None
+    if not any(t.get('action')==operation and t.get('polarity')==polarity
+               for t in f.get('tendencies',[])):
+        return None
+    paths=[p for p in constitution.evidence_paths if p.get('event')==f['origin'][0]]
+    if len(paths)!=1 or not paths[0].get('received_cue_refs'):
+        return None
+    return {'form_ref':ref,'form_origin':copy(f['origin']),
+            'formation_digest':digest(f['historical_formation']),
+            'origin_experience_ref':paths[0]['experience_ref'],
+            'polarity':polarity}
+
+
+def coenactment_extended_refs(row):
+    """All additional historical source refs, for the existing compose readset."""
+    return [ref for g in row.get('additional_direct_grounds',[])+row.get('retained_opposition',[])
+            for ref in [g['form_ref'],g['origin_experience_ref'],*g['form_origin']]]
+
+
 def annotate_relational_coenactments(constitution,access,options,currents):
     from .types import stable_id,digest
     forms=constitution.forms;motifs={m['id']:m for m in constitution.relational_motifs if 'coactivation_origin' in m}
@@ -137,7 +161,8 @@ def annotate_relational_coenactments(constitution,access,options,currents):
         op=o['action']
         if (op not in RELATIONAL_COENACTMENT_OPERATIONS or o.get('project_courses')
                 or o.get('possible_end_trials')
-                or o.get('psychodynamic_status')!='ACQUIRED_APPROACH_WITHOUT_RECORDED_COUNTERCURRENT'):continue
+                or o.get('psychodynamic_status') not in (
+                    'ACQUIRED_APPROACH_WITHOUT_RECORDED_COUNTERCURRENT','UNRESOLVED_CONTRADICTION')):continue
         alts=o.get('practical_alternatives',[])
         if len(alts)!=1:continue
         alt=alts[0]
@@ -147,14 +172,43 @@ def annotate_relational_coenactments(constitution,access,options,currents):
         direct=[c for c in currents if c.get('kind')=='ACQUIRED_ACTION_CURRENT' and c.get('action')==op and c.get('polarity')=='APPROACH']
         indirect=[c for c in currents if c.get('kind')=='RELATIONALLY_MEDIATED_ACTION_CURRENT' and c.get('action')==op
                   and c.get('polarity')=='APPROACH' and c.get('motif_ref') in motifs and c.get('mediation_mode')=='HISTORICALLY_ACQUIRED_RELATION_TRANSDUCTION']
-        if len(direct)!=1 or len(indirect)!=1:continue
+        # Preserve the existing one-motif source contract. Extend the direct
+        # side to several separately originated approaches, with explicitly
+        # retained direct countercurrents. No vote or scalar force addition.
+        direct=sorted(direct,key=lambda c:c['form_ref'])
+        if not 1<=len(direct)<=8 or len(indirect)!=1:continue
         f=forms.get(direct[0]['form_ref'],{});m=motifs[indirect[0]['motif_ref']]
-        grounds=[f.get('id'),'motif:'+m['id']]
-        if (set(o.get('support_currents',[]))!=set(grounds) or f.get('id') in m['source_forms']
-                or op not in f.get('enables',[]) or not f.get('historical_formation')
-                or not f.get('origin') or set(f['origin']) & (set(m['origin']) | {e for r in m['source_forms'] for e in forms[r].get('origin',[])})):continue
+        grounds=[c['form_ref'] for c in direct]+['motif:'+m['id']]
+        if len(set(grounds))!=len(grounds):continue
+        opposed=o.get('psychodynamic_status')=='UNRESOLVED_CONTRADICTION'
+        poles=o.get('opposed_currents',{}) if opposed else {}
+        if set(poles.get('approach',[]) if opposed else o.get('support_currents',[]))!=set(grounds):continue
+        if any(r not in forms for r in m['source_forms']):continue
+        origins=set(m['origin']) | {e for r in m['source_forms'] for e in forms[r].get('origin',[])}
+        positives=[]
+        for c in direct:
+            ref=c['form_ref'];df=forms.get(ref,{})
+            g=_coenactment_direct_ground(constitution,ref,op,'APPROACH')
+            if not g or ref in m['source_forms'] or op not in df.get('enables',[]) or origins.intersection(g['form_origin']):
+                break
+            positives.append(g);origins.update(g['form_origin'])
+        if len(positives)!=len(direct):continue
+        counter=[]
+        if opposed:
+            # Only a direct, actually recruited contrary form is qualified
+            # here. An unrepresented or indirectly opposed current is not
+            # silently erased to make the positive joint course available.
+            refs=sorted(set(poles.get('withhold',[])))
+            if not 1<=len(refs)<=8:continue
+            actual={c['form_ref'] for c in currents if c.get('kind')=='ACQUIRED_ACTION_CURRENT'
+                    and c.get('action')==op and c.get('polarity')=='WITHHOLD'}
+            if set(refs)!=actual:continue
+            for ref in refs:
+                g=_coenactment_direct_ground(constitution,ref,op,'WITHHOLD')
+                if not g:break
+                counter.append(g)
+            if len(counter)!=len(refs):continue
         paths=[p for p in constitution.evidence_paths if p.get('event')==f['origin'][0]]
-        if len(paths)!=1 or not paths[0].get('received_cue_refs'):continue
         row={'actor':constitution.actor,'as_of_clock':constitution.clock,'location':access.location,'operation':op,
              'option_ref':alt['option_id'],'direct_form_ref':f['id'],'direct_form_origin':copy(f['origin']),
              'direct_formation_digest':digest(f['historical_formation']),'direct_origin_experience_ref':paths[0]['experience_ref'],
@@ -164,6 +218,11 @@ def annotate_relational_coenactments(constitution,access,options,currents):
              'motif_origin_receipt_refs':[m['coactivation_origin']['earlier_receipt_ref'],m['coactivation_origin']['current_receipt_ref']],
              'mediated_current':copy(indirect[0]),'support_refs':sorted(grounds),
              'not_fused_motive_or_resolution_of_other_contradictions':True,'grade':GRADE}
+        if len(positives)>1:row['additional_direct_grounds']=positives[1:]
+        if counter:
+            row['retained_opposition']=counter
+            row['contradiction_not_resolved_by_positive_joint_course']=True
+        if len(positives)>1 or counter:row['semantic_selection_only']=True
         row['id']=stable_id('relational_coenactment',row);o['relational_coenactments']=[row];out.append(row)
     return out
 
@@ -176,5 +235,6 @@ def choose_relational_coenactment(options,body):
     rows=[r for o in options for r in o.get('relational_coenactments',[])]
     if len(rows)!=1 or any(o.get('support_currents') and o['action']!=rows[0]['operation'] for o in options):return None
     row=rows[0]
+    if row.get('semantic_selection_only'):return None
     return {'action':row['operation'],'relational_coenactment_ref':row['id'],'practical_option_id':row['option_ref'],
             'purpose_selection_grade':'SOURCEFREE_RELATIONAL_COENACTMENT','basis':[row['id']]}
