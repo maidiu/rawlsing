@@ -213,7 +213,7 @@ def native_resolver(root, resolver_root, candidate_root, ident, raw=False):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('repo', type=Path)
-    p.add_argument('view', choices=['INTENT', 'STATE', 'BUILD', 'COMPARE', 'RAW', 'DIFF'])
+    p.add_argument('view', choices=['INTENT', 'STATE', 'BUILD', 'COMPARE', 'RAW', 'DIFF', 'IMPACT', 'FRONTIER', 'RECEIVE'])
     p.add_argument('--id', default='S-C11')
     p.add_argument('--table', choices=TABLES, default='CURRENT_SEAM_STATES.jsonl')
     p.add_argument('--cut', choices=['base', 'candidate'], default='candidate')
@@ -221,6 +221,10 @@ def main():
     p.add_argument('--candidate-root', type=Path)
     p.add_argument('--source', help='Exact native source identity, e.g. SRC04')
     p.add_argument('--resolver-raw', action='store_true')
+    p.add_argument('--offset', type=int, default=0)
+    p.add_argument('--limit', type=int, default=10)
+    p.add_argument('--expand', action='store_true')
+    p.add_argument('--proposal', type=Path)
     a = p.parse_args()
     if bool(a.resolver_root) != bool(a.candidate_root):
         p.error('resolver-root and candidate-root must be supplied together')
@@ -228,7 +232,31 @@ def main():
         p.error('the pinned candidate resolver can only qualify candidate STATE/BUILD')
     if a.source and a.view not in ('STATE', 'BUILD'):
         p.error('--source applies to STATE/BUILD')
-    if a.view == 'COMPARE':
+    if a.view in ('IMPACT', 'FRONTIER', 'RECEIVE'):
+        import cei_views as v
+        side = int(a.cut == 'candidate')
+        if a.view == 'RECEIVE':
+            if a.proposal is None:
+                p.error('RECEIVE requires an exact --proposal JSON file')
+            if a.table not in ('COMPONENT_STATUS.jsonl', 'CURRENT_SEAM_STATES.jsonl'):
+                p.error('first RECEIVE scope is component/seam documentary fields only')
+            proposal = strict_json(a.proposal.read_bytes())
+            result = v.receive_preview(read_table(a.repo, a.table, side), proposal,
+                                       source_lock(a.table, side), blob, same_value)
+        else:
+            if a.table != v.SEAMS:
+                p.error('IMPACT/FRONTIER use the existing seam and INDEX source locks')
+            seams = read_table(a.repo, v.SEAMS, side)
+            index = read_table(a.repo, v.INDEX, side)
+            lock = source_lock(v.SEAMS, side)
+            if a.view == 'IMPACT':
+                result = v.impact(seams, index, a.id, lock, blob, a.offset, a.limit, a.expand)
+            else:
+                agenda = git(a.repo, 'show', BASE + ':' + G4 + v.AGENDA)
+                result = v.frontier(seams, index, a.id, lock, blob, agenda, BASE, a.offset, a.limit)
+            result['scope_identity_lock'] = source_lock(v.INDEX, side)
+        result['authority'] = 'SOURCE_DERIVED_ONLY__NO_NEW_SELECTION_OR_NATIVE_RECEIVING'
+    elif a.view == 'COMPARE':
         base, bm = read_cut(a.repo, BASE, 0)
         cand, cm = read_cut(a.repo, CANDIDATE, 1)
         result = dict(base=BASE, candidate=CANDIDATE,
