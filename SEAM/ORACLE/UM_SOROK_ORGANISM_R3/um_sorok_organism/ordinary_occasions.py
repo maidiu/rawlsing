@@ -645,6 +645,62 @@ def feasible_drop_in_for_actor(world,actors,location,actor_ref,program_ref,activ
             'not_allocated_place_or_personal_knowledge_or_willingness':True}
 
 
+def departable_to_free_drop_in(world,actors,origin,actor_ref,destination,program_ref,activity):
+    """Actual current departure plus a distinct presently open cultural context.
+
+    A caregiver grant alone cannot release the person's movement: recruit
+    the existing actual-care handoff owner. Destination capacity and time
+    are read now, not reserved. We do NOT project an actor to the destination,
+    invent future care, or certify later participation after a real crossing.
+    """
+    from .organism import eligible
+    from .ordinary_mobility import route_available,departure_release
+    from .residential_tenure import residence_entry_allowed
+    from .world import _qualified_members
+    from .material_conjunction import evaluate_material_conjunction
+    actor=actors.get(actor_ref);now=world['clock']
+    if (actor is None or actor.get('id')!=actor_ref or actor.get('location')!=origin
+            or world['positions'].get(actor_ref)!=origin or origin==destination
+            or destination not in world['sites'] or activity not in ('REST','SING','PRACTICE')
+            or not eligible(actor['body'],'MOVE')[0] or not eligible(actor['body'],activity)[0]):
+        return None
+    ps,_,_,_,acts=history(world);p=ps.get(program_ref)
+    if (p is None or p['policy'] not in DROP_IN_POLICIES or p['site']!=destination
+            or p['activity']!=activity or 'paid_service_terms' in p
+            or not _drop_in_eligible_member(world,p,actor_ref)):
+        return None
+    ref=active_drop_in_ref(p,now)
+    if ref is None:return None
+    bounds=drop_in_window(p,ref);remaining=p['places']-len(acts.get(ref,{}))
+    if bounds[1]-now<2 or remaining<1 or actor_ref in acts.get(ref,{}):return None
+    notice=drop_in_publication(world,p,now)
+    if notice is None:return None
+    context=drop_in_material_context(world,p)
+    if material_context_requirements(p) and context is None:return None
+    site=world['sites'][destination]
+    if (not residence_entry_allowed(world,actor_ref,destination)
+            or (site.get('access')!='public' and actor_ref not in _qualified_members(
+                site,'admitted','INVALID_SITE_ADMISSION'))):return None
+    gate=evaluate_material_conjunction(world,actor_ref,origin,'MOVE',
+                                      object_ref=destination,recipient_ref=None)
+    if gate['decision'] in ('BLOCKED','UNRESOLVED'):return None
+    allowed,edge=route_available(world,origin,destination,'ACTOR')
+    if not allowed:return None
+    release=departure_release(world,actors,actor_ref,destination)
+    if release is None:return None
+    basis={'actor_ref':actor_ref,'origin':origin,'destination':destination,'activity':activity,
+        'opening_clock':now,'program_ref':program_ref,'charter_digest':digest(p),
+        'active_window_ref':ref,'active_window':list(bounds),'remaining_places':remaining,
+        'notice_ref':notice['id'],'notice_digest':digest(notice),
+        'route_ref':edge['id'] if edge else None,'route_digest':digest(edge) if edge else None,
+        'move_gate_decision':gate['decision'],'move_gate_readset':copy(gate['readset']),
+        'actual_departure_care_release':copy(release),
+        **({'destination_material_context':context} if context is not None else {}),
+        'not_arrival_or_future_body_or_destination_actor_gate_or_actual_attendance':True,
+        'not_reserved_capacity_personal_knowledge_or_desire':True,'grade':GRADE}
+    return {**basis,'id':stable_id('departable_to_free_drop_in',basis)}
+
+
 def feasible_distinct_drop_in_openings(world,actors,location,actor_refs,program_ref,activity):
     """A bounded, independently feasible plurality at one material cut.
 
@@ -941,6 +997,38 @@ def _personally_lived_occurrence(world,actor,ev,op,site):
         'participation_digest':digest(q),'episode_digest':digest(e)}
 
 
+def elapsed_drop_in_result(world,program_ref,window_ref,location,activity):
+    """Exact bounded institutional result, not a personal missed experience.
+
+    A previously published finite window can have zero or more independently
+    enacted contributions. Empty capacity does NOT establish that the occasion
+    remained physically available, that anyone knew of it, or why no one came.
+    No roster, synthetic absence event, actual-use inference or new scheduler.
+    """
+    ps,_,_,_,acts=history(world)
+    p=ps.get(program_ref)
+    if (p is None or p['policy'] not in DROP_IN_POLICIES
+            or p['site']!=location or p['activity']!=activity
+            or drop_in_program(ps,window_ref)!=p):
+        return None
+    bounds=drop_in_window(p,window_ref)
+    if bounds is None or world['clock']<bounds[1]:return None
+    # The public terms must have been issued by the actual opening, rather
+    # than reconstructed from a later publication or a present charter alone.
+    notice=drop_in_publication(world,p,bounds[0])
+    if notice is None:return None
+    rows=sorted(acts.get(window_ref,{}).values(),key=lambda r:(r['clock'],r['id']))
+    result={'program_ref':program_ref,'charter_digest':digest(p),
+        'window_ref':window_ref,'from_clock':bounds[0],'through_clock':bounds[1],
+        'site':location,'activity':activity,'notice_ref':notice['id'],
+        'notice_digest':digest(notice),'chartered_places':p['places'],
+        'actual_performed_count':len(rows),'unfilled_chartered_places':p['places']-len(rows),
+        'performed_receipts':[{'ref':r['id'],'digest':digest(r)} for r in rows],
+        'not_continuous_feasibility_or_personal_absence_or_refusal':True,
+        'not_motive_or_personal_reception':True,'grade':GRADE}
+    return {**result,'id':stable_id('elapsed_drop_in_result',result)}
+
+
 def personally_lived_drop_in_participation(world,actor,program_ref):
     """Join independently settled attendance to this actor's actual receipt.
 
@@ -965,6 +1053,159 @@ def personally_lived_drop_in_participation(world,actor,program_ref):
         out.append(basis)
     return sorted(out,key=lambda q:(q['clock'],q['id']))
 
+
+
+def actual_care_mediated_drop_in(world,actor_ref,program_ref,window_ref,max_crossing_gap):
+    """Exact enacted participation following the actor's care-released departure.
+
+    The preceding actual MOVE must be the last crossing before the cultural
+    act, its destination must be that occasion's site, and its recorded care
+    release must replay through the incumbent mobility owner. This qualifies
+    a material enabling relation at departure, NOT ongoing care after it or
+    the actor's felt causal explanation, purpose of moving, or new motive.
+    """
+    from .ordinary_mobility import _network
+    if type(max_crossing_gap) is not int or not 1<=max_crossing_gap<=32:
+        raise ValueError('CARE_CULTURAL_INVALID_CROSSING_GAP')
+    ps,_,_,_,acts=history(world)
+    p=ps.get(program_ref);row=acts.get(window_ref,{}).get(actor_ref)
+    if (p is None or p['policy'] not in DROP_IN_POLICIES or row is None
+            or row['program']!=program_ref):return None
+    if _network(world) is None:return None
+    prior=[r for r in world.get('ordinary_mobility_history',[])
+           if r['clock']<row['clock'] and (r['participant']==actor_ref or r.get('dependent')==actor_ref)]
+    if not prior:return None
+    crossing=max(prior,key=lambda r:r['clock'])
+    if (sum(r['clock']==crossing['clock'] for r in prior)!=1
+            or crossing['mode']!='ACTOR' or crossing['participant']!=actor_ref
+            or crossing.get('dependent') is not None or not crossing.get('care_release')
+            or crossing['destination']!=row['site']
+            or row['clock']-crossing['clock']>max_crossing_gap):return None
+    moves=[e for e in world.get('public_history',[]) if e.get('actor')==actor_ref
+           and e.get('clock')==crossing['clock'] and e.get('action')=='MOVE'
+           and e.get('status')=='PERFORMED' and e.get('object_ref')==crossing['destination']]
+    if len(moves)!=1:raise ValueError('CARE_CULTURAL_ACTUAL_MOVEMENT_SOURCE_DIVERGENCE')
+    basis={'actor_ref':actor_ref,'program_ref':program_ref,'window_ref':window_ref,
+           'site':row['site'],'operation':row['operation'],'performance_clock':row['clock'],
+           'settled_occasion_ref':row['id'],'settled_occasion_digest':digest(row),
+           'crossing_ref':crossing['id'],'crossing_digest':digest(crossing),
+           'crossing_clock':crossing['clock'],'actual_move_event_digest':digest(moves[0]),
+           'actual_departure_care_release':copy(crossing['care_release']),
+           'not_continuous_care_or_actor_knowledge_of_causal_mediation':True,
+           'not_motive_for_movement_or_attendance':True,'grade':GRADE}
+    return {**basis,'id':stable_id('actual_care_mediated_drop_in',basis)}
+
+
+def personally_lived_care_mediated_drop_in(world,actor,program_ref,window_ref,max_crossing_gap):
+    """Join own actual experience to the material relation, without transfer
+    of the analyst's knowledge of the care release into the person's psyche.
+    """
+    basis=actual_care_mediated_drop_in(world,actor['id'],program_ref,window_ref,max_crossing_gap)
+    if basis is None:return None
+    own=[q for q in personally_lived_drop_in_participation(world,actor,program_ref)
+         if q['settled_occasion_ref']==basis['settled_occasion_ref'] and q['window_ref']==window_ref]
+    if len(own)>1:raise ValueError('CARE_CULTURAL_OWN_RECEIPT_AMBIGUOUS')
+    if not own:return None
+    result={'actor':actor['id'],'own_participation_ref':own[0]['id'],
+            'own_participation_digest':digest(own[0]),'own_experience_ref':own[0]['experience_ref'],
+            'own_perceived_cue_ref':own[0]['perceived_cue_ref'],
+            'material_relation_analyst_only':basis,
+            'not_personally_received_care_or_formed_meaning':True,'grade':GRADE}
+    return {**result,'id':stable_id('personally_lived_care_mediated_drop_in',result)}
+
+
+def _dependent_arrival_at(world,crossing_ref,child,location,at,max_crossing_gap):
+    """Last actual dependent crossing into this place, not generic proximity."""
+    from .ordinary_mobility import actual_dependent_transport,_position_before
+    if type(max_crossing_gap) is not int or not 1<=max_crossing_gap<=32:
+        raise ValueError('DEPENDENT_CULTURAL_INVALID_CROSSING_GAP')
+    actual=actual_dependent_transport(world,crossing_ref)
+    if (actual is None or actual['child_ref']!=child or actual['destination']!=location
+            or not 0<=at-actual['clock']<=max_crossing_gap
+            or _position_before(world,child,at)!=location):return None
+    if any(actual['clock']<row['clock']<=at and
+           (row['participant']==child or row.get('dependent')==child)
+           for row in world.get('ordinary_mobility_history',[])):return None
+    return actual
+
+
+def feasible_cultural_contact_after_dependent_arrival(world,actors,location,child_ref,other_ref,
+                                                        crossing_ref,program_ref,activity,max_crossing_gap):
+    """Actual prior relocation and present independent Other's opening.
+    
+    This does NOT require or confer the child's ability to perform the
+    activity. Hearing, seeing, attending, remaining, willingness and any
+    later personal effect are distinct, independently qualified matters.
+    """
+    child=actors.get(child_ref)
+    if (child is None or child.get('id')!=child_ref or child.get('role')!='child'
+            or child.get('location')!=location or child_ref==other_ref):return None
+    arrival=_dependent_arrival_at(world,crossing_ref,child_ref,location,world['clock'],max_crossing_gap)
+    if arrival is None:return None
+    opening=feasible_drop_in_for_actor(world,actors,location,other_ref,program_ref,activity)
+    if opening is None:return None
+    basis={'child_ref':child_ref,'other_ref':other_ref,'site':location,'clock':world['clock'],
+           'actual_dependent_arrival':arrival,'independent_other_opening':opening,
+           'not_child_performance_or_other_future_act_or_sensory_receipt':True,'grade':GRADE}
+    return {**basis,'id':stable_id('feasible_cultural_contact_after_dependent_arrival',basis)}
+
+
+def actual_cultural_contact_after_dependent_arrival(world,child_ref,other_ref,crossing_ref,
+                                                    program_ref,window_ref,max_crossing_gap):
+    """Independent Other actually acts during the child's post-arrival stay.
+    A material occasion for contact is not the child's personal experience.
+    """
+    if child_ref==other_ref:return None
+    ps,_,_,_,acts=history(world);p=ps.get(program_ref)
+    row=acts.get(window_ref,{}).get(other_ref)
+    if (p is None or p['policy'] not in DROP_IN_POLICIES or row is None
+            or row['program']!=program_ref or row['actor']!=other_ref):return None
+    t=row['clock'];site=row['site']
+    arrival=_dependent_arrival_at(world,crossing_ref,child_ref,site,t-1,max_crossing_gap)
+    if arrival is None:return None
+    if _dependent_arrival_at(world,crossing_ref,child_ref,site,t,max_crossing_gap) is None:return None
+    events=[e for e in world.get('public_history',[]) if e.get('ordinary_occasion_ref')==row['id']]
+    if len(events)!=1:raise ValueError('DEPENDENT_CULTURAL_OCCURRENCE_AMBIGUOUS')
+    ev=events[0];signs=[q for q in world.get('cues',[]) if q.get('id')==ev.get('primary_occurrence_cue_ref')]
+    if (ev.get('clock')!=t or ev.get('actor')!=other_ref or ev.get('action')!=row['operation']
+            or ev.get('status')!='PERFORMED' or len(signs)!=1 or signs[0].get('clock')!=t
+            or signs[0].get('location')!=site or signs[0].get('source_actor')!=other_ref
+            or signs[0].get('kind')!='performed_'+row['operation'].lower()):
+        raise ValueError('DEPENDENT_CULTURAL_ACTUAL_SOURCE_DIVERGENCE')
+    basis={'child_ref':child_ref,'other_ref':other_ref,'site':site,'performance_clock':t,
+           'program_ref':program_ref,'window_ref':window_ref,'operation':row['operation'],
+           'actual_dependent_arrival':arrival,'settled_occasion_ref':row['id'],
+           'settled_occasion_digest':digest(row),'occurrence_digest':digest(ev),
+           'other_outward_sign_ref':signs[0]['id'],'other_outward_sign_digest':digest(signs[0]),
+           'not_child_activity_or_personal_perception_or_shared_purpose':True,'grade':GRADE}
+    return {**basis,'id':stable_id('actual_cultural_contact_after_dependent_arrival',basis)}
+
+
+def read_lived_cultural_contact_after_dependent_arrival(ledger,child_ref,other_ref,crossing_ref,
+                                                        program_ref,window_ref,max_crossing_gap,*,world_id='w1'):
+    """Retain two distinct personal histories: being carried and the Other's act.
+    The existing own cultural-contact reader alone qualifies the latter.
+    """
+    from .ordinary_mobility import read_lived_dependent_transport
+    version,w=ledger.world(world_id)
+    actual=actual_cultural_contact_after_dependent_arrival(w,child_ref,other_ref,crossing_ref,
+                                                           program_ref,window_ref,max_crossing_gap)
+    if actual is None:return None
+    arrival=read_lived_dependent_transport(ledger,crossing_ref,world_id=world_id)
+    t=actual['performance_clock']
+    course=read_personally_received_cultural_contacts(ledger,child_ref,t-1,t,world_id=world_id)
+    if ledger.world(world_id)[0]!=version or arrival['ledger_cut']!=course['ledger_cut']:
+        raise ValueError('DEPENDENT_CULTURAL_LEDGER_CUT_CHANGED')
+    hits=[q for q in course['contacts'] if q['other_as_received']==other_ref
+          and q['clock']==t and q['received_sign_ref']==actual['other_outward_sign_ref']
+          and q['objective_source_analyst_only']['settled_occasion_ref']==actual['settled_occasion_ref']]
+    if len(hits)>1:raise ValueError('DEPENDENT_CULTURAL_OWN_CONTACT_AMBIGUOUS')
+    basis={'actor':child_ref,'actual_material_course_analyst_only':actual,'own_transport_receipt':arrival,
+           'own_received_cultural_contact':hits[0] if hits else None,'ledger_cut':course['ledger_cut'],
+           'personal_contact_status':('QUALIFIED_OWN_RECEIVED_OTHER_ACT' if hits else
+                                      'NO_QUALIFIED_OTHER_SIGN_NOT_NO_EXPERIENCE'),
+           'not_shared_purpose_or_acquired_valuation_or_child_authored_travel':True,'grade':GRADE}
+    return {**basis,'id':stable_id('lived_cultural_contact_after_dependent_arrival',basis)}
 
 
 def read_personally_received_cultural_contacts(ledger,actor_id,start_clock,end_clock,*,world_id='w1',maximum_segments=256):
@@ -998,6 +1239,16 @@ def read_personally_received_cultural_contacts(ledger,actor_id,start_clock,end_c
             if p['policy'] in DROP_IN_POLICIES:
                 for basis in personally_lived_drop_in_participation(world,actor,pid):
                     own.setdefault(basis['window_ref'],[]).append(basis)
+        # Source-specific earlier participation across windows, not mere
+        # co-attendance. An identical mark made by somebody else is not own.
+        own_by_act={}
+        for performances in acts.values():
+            for row in performances.values():
+                if row['actor']!=actor_id or not row.get('ordinary_object_act_ref'):continue
+                matches=[b for b in own.get(row['offer_ref'],[])
+                         if b['settled_occasion_ref']==row['id']]
+                if len(matches)>1:raise ValueError('CULTURAL_CONTACT_OWN_SOURCE_AMBIGUOUS')
+                if matches:own_by_act[row['ordinary_object_act_ref']]=matches[0]
         contacts=[]
         for ref,performances in acts.items():
             for other,row in performances.items():
@@ -1025,6 +1276,22 @@ def read_personally_received_cultural_contacts(ledger,actor_id,start_clock,end_c
                         continue
                     received_material=copy(q)
                 earlier=[b['id'] for b in own.get(ref,[]) if b['clock']<row['clock']]
+                prior_mark=None
+                if row['operation']=='ERASE_OBJECT_MARK' and received_material is not None:
+                    from .material_objects import ordinary_erased_mark_origin
+                    lineage=ordinary_erased_mark_origin(world,received_material['object_ref_as_received'],
+                                                         row['ordinary_object_act_ref'])
+                    if (lineage is not None and lineage['origin_participant_kind']=='ACTOR'
+                            and lineage['origin_participant']==actor_id
+                            and lineage['erasure_participant_kind']=='ACTOR'
+                            and lineage['erasure_participant']==other
+                            and lineage['origin_act_ref'] in own_by_act):
+                        own_mark=own_by_act[lineage['origin_act_ref']]
+                        if own_mark['clock']!=lineage['origin_clock']:
+                            raise ValueError('CULTURAL_CONTACT_PRIOR_MARK_CLOCK_DIVERGENCE')
+                        prior_mark={'material_lineage':lineage,'own_prior_lived_participation_ref':own_mark['id'],
+                            'own_prior_settled_occasion_ref':own_mark['settled_occasion_ref'],
+                            'not_actor_recognition_of_own_mark_or_new_end':True}
                 contact={'actor':actor_id,'other_as_received':other,
                     'clock':row['clock'],'received_sign_ref':cue,
                     'received_modality':sign['modality'],'own_experience_ref':seg['experience_ref'],
@@ -1033,6 +1300,7 @@ def read_personally_received_cultural_contacts(ledger,actor_id,start_clock,end_c
                         'program_ref':row['program'],'window_ref':ref},
                     'prior_own_lived_participation_refs':earlier,
                     **({'received_material_change':received_material} if received_material is not None else {}),
+                    **({'own_prior_mark_erasure_basis_analyst_only':prior_mark} if prior_mark is not None else {}),
                     'not_shared_intention_affiliation_or_relation_formation':True,'grade':GRADE}
                 contact['id']=stable_id('personally_received_cultural_contact',contact)
                 contacts.append(contact)

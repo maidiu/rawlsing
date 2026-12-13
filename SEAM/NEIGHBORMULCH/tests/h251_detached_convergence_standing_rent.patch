@@ -1,0 +1,643 @@
+diff --git a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/household_reproduction.py b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/household_reproduction.py
+--- a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/household_reproduction.py
++++ b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/household_reproduction.py
+@@ -9,6 +9,8 @@
+ from .material_provisioning import _quantity,_allocate
+ 
+ POLICY='SOURCEFREE_FINITE_HOUSEHOLD_PURSE_R1'
++STANDING_ALLOCATION_POLICY='SOURCEFREE_SIMULTANEOUS_STANDING_HOUSEHOLD_ALLOCATION_R1'
++STANDING_ALLOCATION_FIELDS=frozenset(('standing_allocation_policy','standing_payer_opening','standing_claim_count','standing_allocation_ref'))
+ OPERATIONS=frozenset(('CONTRIBUTE_HOUSEHOLD_CASH','CONTRIBUTE_HOUSEHOLD_FOOD',
+     'BUY_HOUSEHOLD_FOOD','DELIVER_HOUSEHOLD_FOOD','PLEDGE_HOUSEHOLD_CASH','WITHDRAW_HOUSEHOLD_PLEDGE'))
+ 
+@@ -44,7 +46,7 @@
+ def _history(world):
+     cs=_charters(world);rows=world.get('household_support_history',[]);seen=set();pledges={};withdrawals={};due={};cargo={}
+     if type(rows) is not list:raise ValueError('HOUSEHOLD_INVALID_HISTORY')
+-    prior_clock=-1
++    prior_clock=-1;purchase_indices=set()
+     for r in rows:
+         if type(r) is not dict:raise ValueError('HOUSEHOLD_INVALID_RECEIPT')
+         c=cs.get(r.get('household'));base={k:v for k,v in r.items() if k!='id'}
+@@ -82,12 +84,8 @@
+                 or q.get('household')!=c['id'] or q.get('purchaser')!=actor or q.get('site')!=r['location']
+                 or q.get('price_paid')!=r.get('price_paid') or q.get('goods_transferred')!=1):
+                 raise ValueError('HOUSEHOLD_PURCHASE_SOURCE_DIVERGENCE')
+-            i=r.get('material_claim_index');claims=world.get('material_claims',[])
+-            if (type(i) is not int or not 1<=i<=len(claims) or claims[i-1].get('kind')!='FOOD_PURCHASE'
+-                    or claims[i-1].get('household')!=r['household'] or claims[i-1].get('purchaser')!=actor
+-                    or claims[i-1].get('buyer')!=c['purse'] or claims[i-1].get('clock')!=r['clock']-1
+-                    or claims[i-1].get('site')!=r['location'] or claims[i-1].get('price_paid')!=r.get('price_paid')
+-                    or claims[i-1].get('goods_transferred')!=1):raise ValueError('HOUSEHOLD_PURCHASE_CLAIM_MISSING')
++            if index in purchase_indices:raise ValueError('HOUSEHOLD_PURCHASE_SOURCE_ALREADY_BOUND')
++            purchase_indices.add(index)
+             cargo[key]=cargo.get(key,0)+1
+         elif kind=='DELIVER_HOUSEHOLD_FOOD':
+             if actor not in c['shoppers'] or r['location']!=c['site'] or r.get('food_units')!=1 or cargo.get(key,0)<1:raise ValueError('HOUSEHOLD_INVALID_DELIVERY')
+@@ -100,8 +98,88 @@
+         else:raise ValueError('HOUSEHOLD_UNKNOWN_RECEIPT')
+     # The cargo is derived from actual receipts; it cannot become personal
+     # held food, be silently consumed, or appear at home ahead of delivery.
++    _qualified_standing_allocations(world,cs,rows)
+     return cs,pledges,withdrawals,due,cargo
+ 
++def _standing_allocation_ref(world,actor,clock,opening,claims):
++    return stable_id('household_standing_allocation',{'world':world['id'],'actor':actor,'clock':clock,
++        'payer_opening':float(opening),'claims':sorted(claims,key=lambda x:x['id']),
++        'policy':STANDING_ALLOCATION_POLICY})
++
++
++def _qualified_standing_allocations(world,cs,rows):
++    """Replay one actual opening pool against all due authorizations.
++    
++    Legacy rows without allocation evidence retain their original narrow
++    scope; do not retroactively reconstruct their opening cash. New groups
++    cannot be partially qualified or allocate the same purse contribution
++    twice. This is accounting evidence, not a new obligation or daily act.
++    """
++    groups={};pledges={};withdrawals={}
++    for row in rows:
++        kind=row['kind']
++        if kind=='PLEDGE_HOUSEHOLD_CASH':pledges[row['id']]=row
++        elif kind=='WITHDRAW_HOUSEHOLD_PLEDGE':withdrawals[row['pledge_ref']]=row['clock']
++        elif kind=='STANDING_CASH_SETTLEMENT':
++            groups.setdefault((row['actor'],row['clock']),[]).append(row)
++        if kind!='STANDING_CASH_SETTLEMENT' and STANDING_ALLOCATION_FIELDS & set(row):
++            raise ValueError('HOUSEHOLD_STANDING_FIELDS_ON_NONSTANDING_ACT')
++    out={}
++    for (actor,clock),settlements in groups.items():
++        if not any(STANDING_ALLOCATION_FIELDS & set(row) for row in settlements):continue
++        if any(not STANDING_ALLOCATION_FIELDS<=set(row) for row in settlements):
++            raise ValueError('HOUSEHOLD_STANDING_ALLOCATION_INCOMPLETE_EVIDENCE')
++        claims=[]
++        for p in pledges.values():
++            if (p['actor']!=actor or not p['first_due']<=clock<=p['last_due']
++                    or clock>=withdrawals.get(p['id'],p['last_due']+1)):continue
++            charter=cs[p['household']]
++            if (clock-p['first_due'])%charter['standing_interval']==0:
++                claims.append({'id':p['id'],'requested_units':str(_quantity(charter['cash_unit'],'HOUSEHOLD_CASH_UNIT'))})
++        refs=[row['pledge_ref'] for row in settlements]
++        if sorted(refs)!=sorted(q['id'] for q in claims):
++            raise ValueError('HOUSEHOLD_STANDING_ALLOCATION_CLAIM_ESTATE')
++        opening=_quantity(settlements[0]['standing_payer_opening'],'HOUSEHOLD_STANDING_OPENING')
++        ident=_standing_allocation_ref(world,actor,clock,opening,claims)
++        allocated={q['id']:v for q,v in _allocate(opening,claims)}
++        for row in settlements:
++            if (row['standing_allocation_policy']!=STANDING_ALLOCATION_POLICY
++                    or _quantity(row['standing_payer_opening'],'HOUSEHOLD_STANDING_OPENING')!=opening
++                    or type(row['standing_claim_count']) is not int or row['standing_claim_count']!=len(claims)
++                    or row['standing_allocation_ref']!=ident
++                    or _quantity(row['cash_paid'],'HOUSEHOLD_STANDING_ACTUAL')!=allocated[row['pledge_ref']]):
++                raise ValueError('HOUSEHOLD_STANDING_ALLOCATION_DIVERGENCE')
++        out[ident]={'actor':actor,'clock':clock,'opening':float(opening),
++            'settlements':sorted(settlements,key=lambda x:x['pledge_ref'])}
++    return out
++
++
++def actual_household_standing_settlement(world,household_ref,settlement_ref):
++    """Qualified actual transfer or shortfall, distinct from a detailed act.
++    
++    Neither the recorded opening nor the amount paid establishes present
++    spendability, future debt, individual receipt, or purpose. Legacy
++    rows lacking a replayable pool remain unqualified for this narrower read.
++    """
++    cs,_,_,_,_=_history(world)
++    c=cs.get(household_ref)
++    if c is None:return None
++    groups=_qualified_standing_allocations(world,cs,world.get('household_support_history',[]))
++    matches=[(ident,group,row) for ident,group in groups.items() for row in group['settlements']
++        if row['id']==settlement_ref and row['household']==household_ref and row['clock']<=world['clock']]
++    if not matches:return None
++    if len(matches)!=1:raise ValueError('HOUSEHOLD_STANDING_SETTLEMENT_AMBIGUOUS')
++    ident,group,row=matches[0]
++    basis={'household_ref':household_ref,'site':c['site'],'actor_ref':row['actor'],'clock':row['clock'],
++           'pledge_ref':row['pledge_ref'],'settlement_ref':settlement_ref,'settlement_digest':digest(row),
++           'allocation_ref':ident,'allocation_count':len(group['settlements']),
++           'cash_requested':float(_quantity(c['cash_unit'],'HOUSEHOLD_CASH_UNIT')),
++           'cash_paid':row['cash_paid'],'cash_unfunded':row['cash_unfunded'],
++           'not_current_purse_balance_or_daily_act_or_future_debt':True,
++           'not_actor_receipt_or_purpose_or_collective_assent':True,'grade':GRADE}
++    return {**basis,'id':stable_id('actual_household_standing_settlement',basis)}
++
++
+ def _active(p,withdrawals,clock):
+     return p['clock']<=clock<=p['last_due'] and (p['id'] not in withdrawals or clock<withdrawals[p['id']])
+ 
+@@ -145,14 +223,21 @@
+     delta={};result=[]
+     for a,qs in sorted(claims.items()):
+         cash=_quantity(world['accounts'].get(a,0),'HOUSEHOLD_PAYER_CASH')
++        allocation_ref=_standing_allocation_ref(world,a,now,cash,qs)
+         for q,paid in _allocate(cash,qs):
+             p,c=pmap[q['id']];requested=Decimal(q['requested_units'])
+             delta[a]=delta.get(a,Decimal(0))-paid;delta[c['purse']]=delta.get(c['purse'],Decimal(0))+paid
+             result.append(_row(world,c,a,'STANDING_CASH_SETTLEMENT',now,pledge_ref=p['id'],
+                 cash_paid=float(paid),cash_unfunded=float(requested-paid),
++                standing_allocation_policy=STANDING_ALLOCATION_POLICY,standing_payer_opening=float(cash),
++                standing_claim_count=len(qs),standing_allocation_ref=allocation_ref,
+                 no_daily_actor_act_or_recipient_assent_inferred=True))
+     after={a:_exact_material_delta(_cash_amount(world['accounts'].get(a,0),'HOUSEHOLD_ACCOUNT'),v,'HOUSEHOLD_TRANSFER') for a,v in delta.items()}
+     if sum(delta.values(),Decimal(0))!=0:raise ValueError('HOUSEHOLD_NONCONSERVATION')
++    # Requalify the complete new claim estate before any authoritative write.
++    staged={**world,'accounts':{**world['accounts'],**after},
++            'household_support_history':[*world.get('household_support_history',[]),*result]}
++    _history(staged)
+     world['accounts'].update(after);world.setdefault('household_support_history',[]).extend(result)
+     return result
+ 
+diff --git a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/residential_tenure.py b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/residential_tenure.py
+--- a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/residential_tenure.py
++++ b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/residential_tenure.py
+@@ -11,6 +11,7 @@
+ from .material_provisioning import _quantity
+ 
+ POLICY='SOURCEFREE_FINITE_RESIDENTIAL_TENURE_R1'
++RENT_TRANSFER_POLICY='SOURCEFREE_ALL_OR_NOTHING_ACTUAL_RENT_TRANSFER_R1'
+ OPERATIONS=frozenset(('TAKE_RESIDENCE','RELEASE_RESIDENCE'))
+ 
+ 
+@@ -95,20 +96,191 @@
+                 if r.get('rent_paid')!=0 or r.get('rent_unfunded')!=rent:raise ValueError('RESIDENCE_INVALID_RENT_SHORTFALL')
+                 s.update(status='UNFUNDED_LAPSE',ended_clock=t)
+         else:raise ValueError('RESIDENCE_UNKNOWN_RECEIPT')
++        if 'rent_transfer_basis' in r:
++            if k not in ('TAKE_RESIDENCE','RENT_PAID','RENT_UNFUNDED'):
++                raise ValueError('RESIDENCE_TRANSFER_BASIS_ON_NONPAYMENT')
++            q=r['rent_transfer_basis']
++            if type(q) is not dict:raise ValueError('RESIDENCE_INVALID_TRANSFER_BASIS')
++            expected=_rent_transfer_basis(h,c,q.get('payer_opening'),q.get('provider_opening'))
++            if q!=expected or r['rent_paid']!=q['rent_paid'] or r['rent_unfunded']!=q['rent_unfunded']:
++                raise ValueError('RESIDENCE_RENT_TRANSFER_DIVERGENCE')
+         clock=t;seen.add(ident)
+     return cs,state
+ 
+ 
+-def _pay(world,h,c):
+-    amount=_quantity(c['rent'],'RESIDENCE_RENT',positive=True)
+-    payer=h['purse'];payee=c['provider'];cash=_quantity(world['accounts'][payer],'RESIDENCE_PAYER_CASH')
+-    if cash<amount:return False
++def _rent_transfer_basis(h,c,payer_opening,provider_opening):
+     from .world import _exact_material_delta
+-    a=_exact_material_delta(float(cash),-amount,'RESIDENCE_RENT_DEBIT')
+-    b=_exact_material_delta(world['accounts'][payee],amount,'RESIDENCE_RENT_CREDIT')
+-    world['accounts'].update({payer:a,payee:b});return True
++    amount=_quantity(c['rent'],'RESIDENCE_RENT',positive=True)
++    cash=_quantity(payer_opening,'RESIDENCE_PAYER_CASH')
++    provider=_quantity(provider_opening,'RESIDENCE_PROVIDER_CASH')
++    paid=amount if cash>=amount else _quantity(0,'RESIDENCE_NO_PAYMENT')
++    return {'policy':RENT_TRANSFER_POLICY,'payer':h['purse'],'provider':c['provider'],
++            'payer_opening':float(cash),'provider_opening':float(provider),
++            'payer_closing':_exact_material_delta(float(cash),-paid,'RESIDENCE_RENT_DEBIT'),
++            'provider_closing':_exact_material_delta(float(provider),paid,'RESIDENCE_RENT_CREDIT'),
++            'rent_paid':float(paid),'rent_unfunded':float(amount-paid),
++            'not_actor_assent_or_future_debt':True}
+ 
+ 
++def _pay(world,h,c):
++    payer=h['purse'];payee=c['provider']
++    q=_rent_transfer_basis(h,c,world['accounts'][payer],world['accounts'][payee])
++    if q['rent_paid']>0:world['accounts'].update({payer:q['payer_closing'],payee:q['provider_closing']})
++    return q
++
++
++def actual_residential_rent_boundary(world,terms_ref,rent_ref):
++    """Exact funded or unfunded due boundary; no eviction or personal receipt.
++
++    A finite entitlement may be materially retained or lost without changing
++    anyone's physical position. Old receipts lacking the opening cash basis
++    do not acquire the new allocation grade retrospectively.
++    """
++    cs,_=residence_history(world);c=cs.get(terms_ref)
++    if c is None:return None
++    rows=[r for r in world.get('residential_tenure_history',[]) if r['id']==rent_ref
++          and r['terms_ref']==terms_ref and r['kind'] in ('RENT_PAID','RENT_UNFUNDED')]
++    if not rows:return None
++    if len(rows)!=1:raise ValueError('RESIDENCE_RENT_BOUNDARY_AMBIGUOUS')
++    row=rows[0];q=row.get('rent_transfer_basis')
++    if q is None:return None
++    basis={'terms_ref':terms_ref,'household_ref':row['household'],'site':row['site'],
++           'clock':row['clock'],'lease_ref':row['lease_ref'],'rent_ref':rent_ref,
++           'rent_digest':digest(row),'kind':row['kind'],'rent_required':float(c['rent']),
++           'actual_transfer_analyst_only':copy(q),
++           'material_entitlement_after_boundary':('ACTIVE' if row['kind']=='RENT_PAID' else 'UNFUNDED_LAPSE'),
++           'not_current_entitlement_or_eviction_or_personal_knowledge':True,'grade':GRADE}
++    return {**basis,'id':stable_id('actual_residential_rent_boundary',basis)}
++
++
++def same_boundary_standing_support_and_rent(world,terms_ref,rent_ref,standing_ref):
++    """Actual household allocation precedes rent in the existing clock hook.
++
++    Holding the actual opening and finite rent terms fixed, calculate the
++    consequence of subtracting one actual standing transfer from the purse.
++    This is local cash qualification, not traced money or a person's life
++    under a counterfactual history. Subsequent physical reentry is independent.
++    """
++    from .household_reproduction import actual_household_standing_settlement
++    rent=actual_residential_rent_boundary(world,terms_ref,rent_ref)
++    if rent is None:return None
++    support=actual_household_standing_settlement(world,rent['household_ref'],standing_ref)
++    if support is None or support['clock']!=rent['clock']:return None
++    actual=rent['actual_transfer_analyst_only']
++    opening=_quantity(actual['payer_opening'],'RESIDENCE_STANDING_OPENING')
++    contribution=_quantity(support['cash_paid'],'RESIDENCE_STANDING_PAID')
++    if contribution>opening:raise ValueError('RESIDENCE_STANDING_EXCEEDS_OPENING')
++    due=_quantity(rent['rent_required'],'RESIDENCE_RENT')
++    lesser=due if opening-contribution>=due else 0
++    paid=_quantity(actual['rent_paid'],'RESIDENCE_ACTUAL_RENT')
++    if lesser>paid:raise ValueError('RESIDENCE_STANDING_EFFECT_DIVERGENCE')
++    basis={'terms_ref':terms_ref,'household_ref':rent['household_ref'],'site':rent['site'],'clock':rent['clock'],
++           'actual_standing_support':support,'actual_rent_boundary':rent,
++           'fixed_purse_minus_this_transfer':float(opening-contribution),
++           'fixed_rent_payment_minus_this_transfer':float(lesser),
++           'local_rent_payment_difference':float(paid-lesser),
++           'not_exclusive_cause_or_traced_coins_or_alternate_life':True,
++           'not_current_entitlement_actual_eviction_or_actor_knowledge':True,'grade':GRADE}
++    return {**basis,'id':stable_id('same_boundary_standing_support_and_rent',basis)}
++
++
++def _residential_application_opening(world,actor,location,c,h,s):
++    """The same qualified opening for actual finite residence acceptance."""
++    def blocked(reason):return {'status':'BLOCKED','outcome':reason}
++    if (actor['role']!='adult' or actor['id'] not in h['contributors'] or location!=c['office']
++            or s and s['status']=='ACTIVE' or not c['application_from']<=world['clock']<=c['application_through']):
++        return blocked('RESIDENTIAL_TERMS_NOT_AVAILABLE')
++    if 'terms_notice_ref' in c:
++        from .labor_dependency import _was_inspected
++        if not _was_inspected(actor,c['terms_notice_ref'],world['clock']):
++            return blocked('RESIDENTIAL_TERMS_NOT_PERSONALLY_INSPECTED')
++    transfer=_rent_transfer_basis(h,c,world['accounts'][h['purse']],world['accounts'][c['provider']])
++    if not transfer['rent_paid']:return blocked('RESIDENTIAL_INITIAL_RENT_UNFUNDED')
++    return {'status':'QUALIFIED','transfer':transfer}
++
++
++def feasible_residential_application(world,actors,location,actor_ref,terms_ref):
++    """Present particular material opening, not authority to choose an end."""
++    from .organism import eligible
++    from .material_conjunction import evaluate_material_conjunction
++    cs,state=residence_history(world);c=cs.get(terms_ref);actor=actors.get(actor_ref)
++    if (c is None or actor is None or actor.get('id')!=actor_ref
++            or actor.get('location')!=location or world['positions'].get(actor_ref)!=location
++            or not eligible(actor['body'],'TAKE_RESIDENCE')[0]):return None
++    gate=evaluate_material_conjunction(world,actor_ref,location,'TAKE_RESIDENCE',
++                                       object_ref=terms_ref,recipient_ref=None)
++    if gate['decision'] in ('BLOCKED','UNRESOLVED'):return None
++    s=state.get(terms_ref);h=_charters(world)[c['household']]
++    opening=_residential_application_opening(world,actor,location,c,h,s)
++    if opening['status']!='QUALIFIED':return None
++    basis={'actor_ref':actor_ref,'terms_ref':terms_ref,'terms_digest':digest(c),
++           'household_ref':h['id'],'office':location,'residence_site':c['site'],
++           'opening_clock':world['clock'],'prior_entitlement_status':s['status'] if s else 'NOT_ESTABLISHED',
++           'rent_transfer_opening_analyst_only':opening['transfer'],
++           'structural_gate_decision':gate['decision'],'structural_gate_readset':copy(gate['readset']),
++           'not_allocated_or_accepted_or_relocated_or_actor_intention':True,'grade':GRADE}
++    return {**basis,'id':stable_id('feasible_residential_application',basis)}
++
++
++def actual_residential_reentry_after_lapse(world,terms_ref,lapse_ref,new_lease_ref,actor_ref,failed_clock,reentry_clock):
++    """Exact independent restoration and actual movement, not felt eviction.
++
++    A blocked MOVE can coincide with an actual loss of rights. A later
++    qualified new authorization and actual reentry does not establish the
++    person's causal explanation, continuing motive or future security.
++    """
++    cs,_=residence_history(world);c=cs.get(terms_ref)
++    if (c is None or type(failed_clock) is not int or type(reentry_clock) is not int
++            or not 1<=failed_clock<reentry_clock<=world['clock']):return None
++    h=_charters(world)[c['household']]
++    if actor_ref not in h['members']+c['visitors']:return None
++    rows=[r for r in world.get('residential_tenure_history',[]) if r['terms_ref']==terms_ref]
++    lapses=[r for r in rows if r['id']==lapse_ref and r['kind']=='RENT_UNFUNDED']
++    leases=[r for r in rows if r['id']==new_lease_ref and r['kind']=='TAKE_RESIDENCE']
++    if not lapses or not leases:return None
++    if len(lapses)!=1 or len(leases)!=1:raise ValueError('RESIDENCE_REENTRY_SOURCE_AMBIGUOUS')
++    lapse=lapses[0];lease=leases[0]
++    if not lapse['clock']<failed_clock<lease['clock']<reentry_clock<=lease['end_clock']:return None
++    if any(r['kind']=='TAKE_RESIDENCE' and lapse['clock']<r['clock']<lease['clock'] for r in rows):return None
++    # At opening, rather than at the end of the MOVE interval, the new
++    # lease must still be active. A same-beat later lapse cannot evict.
++    if any(r.get('lease_ref')==new_lease_ref and r['kind'] in ('RENT_UNFUNDED','TENURE_EXPIRED','RELEASE_RESIDENCE')
++           and r['clock']<reentry_clock for r in rows):return None
++    def events(clock,status):
++        return [e for e in world.get('public_history',[]) if e.get('actor')==actor_ref
++                and e.get('clock')==clock and e.get('action')=='MOVE' and e.get('object_ref')==c['site']
++                and e.get('status')==status]
++    blocked=events(failed_clock,'BLOCKED');entered=events(reentry_clock,'PERFORMED')
++    if not blocked or not entered:return None
++    if len(blocked)!=1 or len(entered)!=1:raise ValueError('RESIDENCE_REENTRY_OCCURRENCE_AMBIGUOUS')
++    basis={'terms_ref':terms_ref,'household_ref':h['id'],'site':c['site'],'actor_ref':actor_ref,
++           'actual_lapse_ref':lapse_ref,'actual_lapse_digest':digest(lapse),
++           'failed_move_clock':failed_clock,'failed_move_digest':digest(blocked[0]),
++           'actual_new_lease_ref':new_lease_ref,'actual_new_lease_digest':digest(lease),
++           'new_lease_authorizing_actor_ref':lease['actor'],'reentry_clock':reentry_clock,
++           'reentry_move_digest':digest(entered[0]),
++           'not_eviction_or_exclusive_cause_or_current_entitlement':True,
++           'not_actor_motive_or_personal_knowledge':True,'grade':GRADE}
++    return {**basis,'id':stable_id('actual_residential_reentry_after_lapse',basis)}
++
++
++def read_lived_residential_reentry(ledger,terms_ref,lapse_ref,new_lease_ref,actor_ref,failed_clock,reentry_clock,*,world_id='w1'):
++    """Retain the actual actor's qualified MOVE receipts; no shared biography."""
++    from .ordinary_life import read_actor_lived_course
++    version,world=ledger.world(world_id)
++    actual=actual_residential_reentry_after_lapse(world,terms_ref,lapse_ref,new_lease_ref,actor_ref,failed_clock,reentry_clock)
++    if actual is None:return None
++    course=read_actor_lived_course(ledger,actor_ref,failed_clock-1,reentry_clock,world_id=world_id)
++    if ledger.world(world_id)[0]!=version:raise ValueError('RESIDENCE_REENTRY_READ_CUT_CHANGED')
++    own=[{'receipt_ref':r['id'],'experience_ref':r['experience_ref'],'clock':r['end_clock'],
++          'own_operation':r['own_attempted_operation'],'own_status':r['own_status']}
++         for r in course['timeline'] if r['kind']=='OWN_DETAILED_RECEIPT' and r['own_attempted_operation']=='MOVE'
++         and (r['end_clock'],r['own_status']) in ((failed_clock,'BLOCKED'),(reentry_clock,'PERFORMED'))]
++    basis={'actor':actor_ref,'actual_world_course_analyst_only':actual,'qualified_own_movement_receipts':own,
++           'ledger_cut':course['ledger_cut'],'not_knowledge_of_others_finance_or_acquired_orientation':True,'grade':GRADE}
++    return {**basis,'id':stable_id('lived_residential_reentry',basis)}
++
++
+ def settle_residential_action(world,actors,attempt,location):
+     cs,state=residence_history(world);c=cs.get(attempt.object_ref);actor=attempt.actor
+     def blocked(reason):return {'status':'BLOCKED','outcome':reason}
+@@ -116,14 +288,12 @@
+         return blocked('NO_QUALIFIED_RESIDENTIAL_TERMS')
+     h=_charters(world)[c['household']];s=state.get(c['id']);t=world['clock']+1
+     if attempt.action=='TAKE_RESIDENCE':
+-        if (actor not in h['contributors'] or location!=c['office'] or s and s['status']=='ACTIVE'
+-                or not c['application_from']<=t-1<=c['application_through']):return blocked('RESIDENTIAL_TERMS_NOT_AVAILABLE')
+-        if 'terms_notice_ref' in c:
+-            from .labor_dependency import _was_inspected
+-            if not _was_inspected(actors[actor],c['terms_notice_ref'],world['clock']):return blocked('RESIDENTIAL_TERMS_NOT_PERSONALLY_INSPECTED')
+-        if not _pay(world,h,c):return blocked('RESIDENTIAL_INITIAL_RENT_UNFUNDED')
++        opening=_residential_application_opening(world,actors[actor],location,c,h,s)
++        if opening['status']!='QUALIFIED':return opening
++        transfer=opening['transfer']
++        world['accounts'].update({h['purse']:transfer['payer_closing'],c['provider']:transfer['provider_closing']})
+         r=_receipt(c,h,attempt.action,t,actor=actor,application_site=location,end_clock=t+c['duration'],
+-            rent_paid=float(c['rent']),rent_unfunded=0,actual_attempt_authority=attempt.intention)
++            rent_paid=float(c['rent']),rent_unfunded=0,rent_transfer_basis=transfer,actual_attempt_authority=attempt.intention)
+     else:
+         if s is None or s['status']!='ACTIVE' or s['lease']['actor']!=actor:return blocked('NO_ACTIVE_OWN_RESIDENTIAL_AUTHORIZATION')
+         r=_receipt(c,h,attempt.action,t,actor=actor,lease_ref=s['lease']['id'],actual_attempt_authority=attempt.intention)
+@@ -145,10 +315,13 @@
+     for ref,s in sorted(state.items()):
+         if s['status']!='ACTIVE' or s['next_due']!=now:continue
+         c=cs[ref];h=_charters(world)[c['household']];rent=float(c['rent']);lease=s['lease']
++        transfer=None
+         if now==lease['end_clock']:kind='TENURE_EXPIRED';paid=unfunded=0
+-        elif _pay(world,h,c):kind='RENT_PAID';paid=rent;unfunded=0
+-        else:kind='RENT_UNFUNDED';paid=0;unfunded=rent
++        else:
++            transfer=_pay(world,h,c);paid=transfer['rent_paid'];unfunded=transfer['rent_unfunded']
++            kind='RENT_PAID' if paid else 'RENT_UNFUNDED'
+         out.append(_receipt(c,h,kind,now,lease_ref=lease['id'],rent_paid=paid,rent_unfunded=unfunded,
++            **({'rent_transfer_basis':transfer} if transfer else {}),
+             no_daily_actor_act_or_debt_inferred=True))
+     if out:world.setdefault('residential_tenure_history',[]).extend(out)
+     return out
+diff --git a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/continuity_clock.py b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/continuity_clock.py
+--- a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/continuity_clock.py
++++ b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/continuity_clock.py
+@@ -768,10 +768,14 @@
+     'ELAPSED_DROP_IN_RESULT':{'kind','program_ref','window_ref','activity','max_age','minimum','maximum'},
+     'RECENT_INDEPENDENT_MARK_ERASURE':{'kind','object_ref','origin_actor_ref','other_actor_ref',
+         'origin_act_ref','erasure_act_ref','max_age'},
++    'RECENT_HOUSEHOLD_STANDING_SETTLEMENT':{'kind','household_ref','settlement_ref','max_age','minimum','maximum'},
++    'RECENT_STANDING_RENT_EFFECT':{'kind','terms_ref','rent_ref','standing_ref','max_age','minimum'},
++    'ACTOR_FEASIBLE_RESIDENTIAL_APPLICATION':{'kind','actor_ref','terms_ref'},
+ }
+ 
+ 
+ def qualify_notice_context_requirements(rows):
++    import math
+     from .organism import ACTIONS
+     from .ordinary_occasions import DROP_IN_ACTIVITIES
+     if type(rows) is not list or not 1<=len(rows)<=12:
+@@ -792,6 +796,16 @@
+                 or any(type(q[k]) is not int or not 0<=q[k]<=32 for k in ('minimum','maximum'))
+                 or q['minimum']>q['maximum']):
+             raise ValueError('CONTINGENT_CONTEXT_INVALID_ELAPSED_DROP_IN')
++        if kind=='RECENT_HOUSEHOLD_STANDING_SETTLEMENT' and (
++                type(q['max_age']) is not int or not 0<=q['max_age']<=3650
++                or any(type(q[k]) not in (int,float) or not math.isfinite(q[k]) or not 0<=q[k]<=1000000
++                       for k in ('minimum','maximum')) or q['minimum']>q['maximum']):
++            raise ValueError('CONTINGENT_CONTEXT_INVALID_HOUSEHOLD_STANDING_SETTLEMENT')
++        if kind=='RECENT_STANDING_RENT_EFFECT' and (
++                type(q['max_age']) is not int or not 0<=q['max_age']<=3650
++                or type(q['minimum']) not in (int,float) or not math.isfinite(q['minimum'])
++                or not 0<q['minimum']<=1000000):
++            raise ValueError('CONTINGENT_CONTEXT_INVALID_STANDING_RENT_EFFECT')
+         ident=digest(q)
+         if ident in seen:raise ValueError('CONTINGENT_CONTEXT_DUPLICATE_PREDICATE')
+         seen.add(ident)
+@@ -897,6 +911,19 @@
+             if (actual is not None and 0<=now-actual['through_clock']<=q['max_age']
+                     and q['minimum']<=actual['actual_performed_count']<=q['maximum']):
+                 basis=actual
++        elif kind=='RECENT_HOUSEHOLD_STANDING_SETTLEMENT':
++            from .household_reproduction import actual_household_standing_settlement
++            row=actual_household_standing_settlement(world,q['household_ref'],q['settlement_ref'])
++            if (row is not None and row['site']==location and 0<=now-row['clock']<=q['max_age']
++                    and q['minimum']<=row['cash_paid']<=q['maximum']):basis=row
++        elif kind=='RECENT_STANDING_RENT_EFFECT':
++            from .residential_tenure import same_boundary_standing_support_and_rent
++            row=same_boundary_standing_support_and_rent(world,q['terms_ref'],q['rent_ref'],q['standing_ref'])
++            if (row is not None and row['site']==location and 0<=now-row['clock']<=q['max_age']
++                    and row['local_rent_payment_difference']>=q['minimum']):basis=row
++        elif kind=='ACTOR_FEASIBLE_RESIDENTIAL_APPLICATION':
++            from .residential_tenure import feasible_residential_application
++            basis=feasible_residential_application(world,actors,location,q['actor_ref'],q['terms_ref'])
+         elif kind=='CURRENT_ENVIRONMENT':
+             env=site_environment_at(world,location,now)
+             if env is not None and (env['light'],env['sound_path'])==(q['light'],q['sound_path']):
+diff --git a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h237_household_standing_allocation.py b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h237_household_standing_allocation.py
+new file mode 100644
+--- /dev/null
++++ b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h237_household_standing_allocation.py
+@@ -0,0 +1,105 @@
++"""H237–239: actual standing authorization, independent shared cash allocation,
++and subsequent use of one purse. Neither automatic payment nor failed funding
++is a newly lived personal act or inferred household assent.
++"""
++from copy import deepcopy
++from pathlib import Path
++from tempfile import TemporaryDirectory
++import unittest
++from tests.test_h40_m2_household_reproduction import household_world
++from test_h37_m2_food_production_household import semantic
++from um_sorok_organism.runtime import ConstitutiveRuntime
++from um_sorok_organism.household_reproduction import (_history,actual_household_standing_settlement,
++    personally_lived_household_activity,settle_household_boundary,STANDING_ALLOCATION_FIELDS)
++from um_sorok_organism.continuity_clock import qualify_contingent_world_notice
++from um_sorok_organism.types import stable_id
++
++def proposal(w,site,requirements):
++    return {'offer_id':'particular-context','at_world_clock':w['clock'],'location':site,
++        'kind':'ordinary_contact','tags':['ordinary'],'description':'A sign from nearby.',
++        'required_actor_locations':{},'required_context':requirements}
++
++class StandingHouseholdAllocation(unittest.TestCase):
++    def test_simultaneous_actual_partial_allocation_and_distinct_purse_use(self):
++        for opening in (.3,0.):
++            with self.subTest(opening=opening),TemporaryDirectory() as d:
++                db=Path(d)/'life';svc=semantic({})
++                r=ConstitutiveRuntime(str(db),semantic=svc)
++                try:
++                    w,people=household_world();w['accounts'].update(mother=opening,**{'second-purse':0.})
++                    c=w['household_reproduction_charters']['household'];c['standing_interval']=4
++                    w['sites']['hall'].update(shared_household_food=True,provisioning_rule='PROPORTIONAL_DECLARED_CLAIMS_R1',access='public')
++                    second=deepcopy(c);second.update(id='second',source_ref='second-household',site='hall',
++                        purse='second-purse',standing_interval=2)
++                    w['household_reproduction_charters']['second']=second
++                    w['sites']['workshop'].update(food=2,food_price=.15)
++                    r.ledger.initialize(w,people);total=sum(r.ledger.world()[1]['accounts'].values())
++                    def step(op,obj=None):
++                        return r.step('mother',requested_action=op,object_ref=obj)
++                    self.assertEqual(step('PLEDGE_HOUSEHOLD_CASH','household')['status'],'PERFORMED')
++                    self.assertEqual(step('MOVE','hall')['status'],'PERFORMED')
++                    self.assertEqual(step('PLEDGE_HOUSEHOLD_CASH','second')['status'],'PERFORMED')
++                    r.background(2);w=r.ledger.world()[1];self.assertEqual(w['clock'],5)
++                    rows=[q for q in w['household_support_history'] if q['kind']=='STANDING_CASH_SETTLEMENT']
++                    self.assertEqual(len(rows),2)
++                    self.assertEqual(len({q['standing_allocation_ref'] for q in rows}),1)
++                    self.assertEqual({q['standing_claim_count'] for q in rows},{2})
++                    self.assertEqual([q['cash_paid'] for q in rows],[opening/2]*2)
++                    self.assertEqual([q['cash_unfunded'] for q in rows],[.25-opening/2]*2)
++                    self.assertEqual(len(w['public_history']),3)
++                    self.assertEqual(w['accounts']['mother'],0.)
++                    self.assertEqual(w['accounts']['household-purse'],opening/2)
++                    self.assertEqual(w['accounts']['second-purse'],opening/2)
++                    own=personally_lived_household_activity(w,r.ledger.actor('mother')[1],'household')
++                    self.assertEqual([q['operation'] for q in own],['PLEDGE_HOUSEHOLD_CASH'])
++                    row=next(q for q in rows if q['household']=='household')
++                    basis=actual_household_standing_settlement(w,'household',row['id'])
++                    self.assertEqual(basis['cash_paid'],opening/2)
++                    self.assertEqual(basis['cash_requested'],.25)
++                    self.assertIsNone(actual_household_standing_settlement(w,'second',row['id']))
++                    q={'kind':'RECENT_HOUSEHOLD_STANDING_SETTLEMENT','household_ref':'household',
++                        'settlement_ref':row['id'],'max_age':2,'minimum':.15,'maximum':.15}
++                    def verdict(q,site='home'):
++                        w=r.ledger.world()[1]
++                        return qualify_contingent_world_notice(w,r.ledger.actors(),proposal(w,site,[q]))
++                    good='ELIGIBLE_SOURCEFREE_NOTICE_ONLY';bad='INAPPLICABLE_ACTUAL_CONTEXT_DIVERGED'
++                    self.assertEqual(verdict(q)['status'],good if opening else bad)
++                    self.assertEqual(verdict(q,'hall')['status'],bad)
++                    trial=deepcopy(w);self.assertEqual(settle_household_boundary(trial),[])
++                    self.assertEqual(trial,w)
++                    for flaw in ('omit','paid','mixed','opening'):
++                        altered=deepcopy(w);a=next(q for q in altered['household_support_history'] if q['id']==row['id'])
++                        if flaw=='omit':altered['household_support_history'].remove(a)
++                        else:
++                            if flaw=='paid':a.update(cash_paid=.05,cash_unfunded=.2)
++                            elif flaw=='mixed':
++                                for k in STANDING_ALLOCATION_FIELDS:a.pop(k)
++                            else:a['standing_payer_opening']=.5
++                            a['id']=stable_id('household_support',{k:v for k,v in a.items() if k!='id'})
++                        with self.assertRaises(ValueError):_history(altered)
++                    # Legacy evidence is not silently promoted to the new
++                    # allocation grade even though old rows remain readable.
++                    legacy=deepcopy(w)
++                    for a in legacy['household_support_history']:
++                        if a['kind']=='STANDING_CASH_SETTLEMENT':
++                            for k in STANDING_ALLOCATION_FIELDS:a.pop(k)
++                            a['id']=stable_id('household_support',{k:v for k,v in a.items() if k!='id'})
++                    _history(legacy)
++                    old=next(q for q in legacy['household_support_history']
++                             if q['kind']=='STANDING_CASH_SETTLEMENT' and q['household']=='household')
++                    self.assertIsNone(actual_household_standing_settlement(legacy,'household',old['id']))
++                    self.assertEqual(step('MOVE','home')['status'],'PERFORMED')
++                    self.assertEqual(step('MOVE','workshop')['status'],'PERFORMED')
++                    self.assertEqual(step('BUY_HOUSEHOLD_FOOD','household')['status'],'PERFORMED' if opening else 'BLOCKED')
++                    w=r.ledger.world()[1];self.assertEqual(w['accounts']['household-purse'],0.)
++                    self.assertEqual(w['accounts']['second-purse'],opening/2)
++                    self.assertEqual(actual_household_standing_settlement(w,'household',row['id']),basis)
++                    self.assertEqual(verdict(q)['status'],bad)
++                    self.assertAlmostEqual(sum(w['accounts'].values()),total)
++                    self.assertTrue(r.verify()['valid']);snap=(r.ledger.world(),r.ledger.actors())
++                finally:r.close()
++                r=ConstitutiveRuntime(str(db),semantic=svc)
++                try:
++                    self.assertEqual((r.ledger.world(),r.ledger.actors()),snap)
++                    self.assertTrue(r.verify()['valid'])
++                finally:r.close()
+diff --git a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h251_standing_rent_owner_compatibility.py b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h251_standing_rent_owner_compatibility.py
+new file mode 100644
+--- /dev/null
++++ b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h251_standing_rent_owner_compatibility.py
+@@ -0,0 +1,80 @@
++"""H251: receiving-compatible actual standing cash, rent, and re-entry.
++No H209–H242 service/payroll dependency in this narrow owner join.
++"""
++from copy import deepcopy
++from pathlib import Path
++from tempfile import TemporaryDirectory
++import unittest
++from tests.test_h46_m2_residential_continuity import housing_world
++from test_h37_m2_food_production_household import semantic
++from um_sorok_organism.runtime import ConstitutiveRuntime
++from um_sorok_organism.household_reproduction import actual_household_standing_settlement
++from um_sorok_organism.residential_tenure import (residence_entry_allowed,feasible_residential_application,
++    actual_residential_rent_boundary,same_boundary_standing_support_and_rent,
++    actual_residential_reentry_after_lapse,read_lived_residential_reentry)
++from um_sorok_organism.continuity_clock import qualify_contingent_world_notice
++
++def proposal(w,site,requirements):
++    return {'offer_id':'particular-context','at_world_clock':w['clock'],'location':site,
++        'kind':'ordinary_contact','tags':['ordinary'],'description':'A sign from nearby.',
++        'required_actor_locations':{},'required_context':requirements}
++
++class StandingRentOwnerCompatibility(unittest.TestCase):
++    def test_actual_standing_rent_and_new_residence_without_service_payroll(self):
++        for funded in (False,True):
++            with self.subTest(funded=funded),TemporaryDirectory() as d:
++                db=Path(d)/'life';svc=semantic({});r=ConstitutiveRuntime(str(db),semantic=svc)
++                try:
++                    w,people=housing_world();w['accounts'].update(mother=.5 if funded else .35,neighbor=.25)
++                    c=w['household_reproduction_charters']['household'];c.update(standing_interval=7,standing_count=1)
++                    c['members'].append('neighbor');c['contributors'].append('neighbor')
++                    next(a for a in people if a['id']=='neighbor')['location']='home'
++                    r.ledger.initialize(w,people);cash=sum(r.ledger.world()[1]['accounts'].values())
++                    def step(who,op,obj=None):
++                        return r.step(who,requested_action=op,object_ref=obj)
++                    self.assertEqual(step('mother','CONTRIBUTE_HOUSEHOLD_CASH','household')['status'],'PERFORMED')
++                    self.assertEqual(step('father','TAKE_RESIDENCE','home-tenure')['status'],'PERFORMED')
++                    self.assertEqual(step('mother','PLEDGE_HOUSEHOLD_CASH','household')['status'],'PERFORMED')
++                    w=r.ledger.world()[1];self.assertEqual(w['clock'],3)
++                    history=deepcopy(w['public_history']);pos=deepcopy(w['positions'])
++                    r.background(7);w=r.ledger.world()[1];self.assertEqual(w['clock'],10)
++                    self.assertEqual(w['public_history'],history);self.assertEqual(w['positions'],pos)
++                    standing=w['household_support_history'][-1];rent=w['residential_tenure_history'][-1]
++                    basis=actual_household_standing_settlement(w,'household',standing['id'])
++                    self.assertEqual(basis['cash_paid'],.25 if funded else .1)
++                    actual=actual_residential_rent_boundary(w,'home-tenure',rent['id'])
++                    self.assertEqual(actual['kind'],'RENT_PAID' if funded else 'RENT_UNFUNDED')
++                    effect=same_boundary_standing_support_and_rent(w,'home-tenure',rent['id'],standing['id'])
++                    self.assertEqual(effect['local_rent_payment_difference'],.25 if funded else 0.)
++                    q={'kind':'RECENT_STANDING_RENT_EFFECT','terms_ref':'home-tenure','rent_ref':rent['id'],
++                       'standing_ref':standing['id'],'max_age':2,'minimum':.25}
++                    self.assertEqual(qualify_contingent_world_notice(w,r.ledger.actors(),proposal(w,'home',[q]))['status'],
++                        'ELIGIBLE_SOURCEFREE_NOTICE_ONLY' if funded else 'INAPPLICABLE_ACTUAL_CONTEXT_DIVERGED')
++                    self.assertEqual(residence_entry_allowed(w,'father','home'),funded)
++                    self.assertEqual(step('father','MOVE','home')['status'],'PERFORMED' if funded else 'BLOCKED')
++                    if not funded:
++                        w=r.ledger.world()[1]
++                        self.assertIsNone(feasible_residential_application(w,r.ledger.actors(),'workshop','father','home-tenure'))
++                        self.assertEqual(step('neighbor','CONTRIBUTE_HOUSEHOLD_CASH','household')['status'],'PERFORMED')
++                        w=r.ledger.world()[1]
++                        self.assertIsNotNone(feasible_residential_application(w,r.ledger.actors(),'workshop','father','home-tenure'))
++                        self.assertEqual(step('father','TAKE_RESIDENCE','home-tenure')['status'],'PERFORMED')
++                        w=r.ledger.world()[1];lease=w['residential_tenure_history'][-1]
++                        self.assertEqual(w['positions']['father'],'workshop')
++                        self.assertEqual(step('father','MOVE','home')['status'],'PERFORMED')
++                        w=r.ledger.world()[1]
++                        x=actual_residential_reentry_after_lapse(w,'home-tenure',rent['id'],lease['id'],'father',11,14)
++                        self.assertIsNotNone(x)
++                        lived=read_lived_residential_reentry(r.ledger,'home-tenure',rent['id'],lease['id'],'father',11,14)
++                        self.assertEqual([(q['own_operation'],q['own_status']) for q in lived['qualified_own_movement_receipts']],
++                                         [('MOVE','BLOCKED'),('MOVE','PERFORMED')])
++                    w=r.ledger.world()[1]
++                    self.assertEqual(w['positions']['nadia'],'home');self.assertEqual(w['positions']['father'],'home')
++                    self.assertAlmostEqual(sum(w['accounts'].values()),cash)
++                    self.assertTrue(r.verify()['valid']);snap=(r.ledger.world(),r.ledger.actors())
++                finally:r.close()
++                r=ConstitutiveRuntime(str(db),semantic=svc)
++                try:
++                    self.assertEqual((r.ledger.world(),r.ledger.actors()),snap)
++                    self.assertTrue(r.verify()['valid'])
++                finally:r.close()

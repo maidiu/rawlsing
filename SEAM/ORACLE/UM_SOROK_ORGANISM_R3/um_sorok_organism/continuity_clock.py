@@ -736,6 +736,25 @@ CONTEXT_FIELDS={
     'RECENT_SETTLED_COURSE_EFFECT':{'kind','actor_ref','period_ref','role','effect_ref','max_age','minimum'},
     'ACTOR_FEASIBLE_DROP_IN':{'kind','actor_ref','program_ref','activity'},
     'DISTINCT_FEASIBLE_DROP_IN_OPENINGS':{'kind','actor_refs','program_ref','activity'},
+    'ELAPSED_DROP_IN_RESULT':{'kind','program_ref','window_ref','activity','max_age','minimum','maximum'},
+    'RECENT_INDEPENDENT_MARK_ERASURE':{'kind','object_ref','origin_actor_ref','other_actor_ref',
+        'origin_act_ref','erasure_act_ref','max_age'},
+    'ACTOR_FEASIBLE_MARKING':{'kind','actor_ref','object_ref','form'},
+    'ACTOR_FEASIBLE_LOCAL_OBJECT_CHANGE':{'kind','actor_ref','object_ref','operation','target'},
+    'ACTOR_DEPARTABLE_TO_FREE_DROP_IN':{'kind','actor_ref','destination_ref','program_ref','activity'},
+    'RECENT_CARE_MEDIATED_DROP_IN':{'kind','actor_ref','program_ref','window_ref','crossing_ref','max_age','max_crossing_gap'},
+    'ACTOR_FEASIBLE_HOUSEHOLD_CASH':{'kind','actor_ref','household_ref'},
+    'ACTOR_FEASIBLE_HOUSEHOLD_FOOD_STEP':{'kind','actor_ref','household_ref','operation'},
+    'ACTOR_DEPARTABLE_HOUSEHOLD_MARKET':{'kind','actor_ref','household_ref','destination_ref'},
+    'RECENT_HOUSEHOLD_STANDING_SETTLEMENT':{'kind','household_ref','settlement_ref','max_age','minimum','maximum'},
+    'RECENT_SUPPLY_REPAYMENT_STANDING_EFFECT':{'kind','household_ref','household_settlement_ref','employment_site','wage_settlement_ref','max_age','minimum'},
+    'RECENT_STANDING_RENT_EFFECT':{'kind','terms_ref','rent_ref','standing_ref','max_age','minimum'},
+    'ACTOR_FEASIBLE_RESIDENTIAL_APPLICATION':{'kind','actor_ref','terms_ref'},
+    'ACTOR_FEASIBLE_DEPENDENT_TRANSPORT':{'kind','actor_ref','child_ref','destination_ref'},
+    'DEPENDENT_ARRIVAL_OTHER_CULTURAL_OPENING':{'kind','child_ref','other_ref','crossing_ref','program_ref','activity','max_crossing_gap'},
+    'ACTOR_FEASIBLE_FEEDING':{'kind','actor_ref','recipient_ref','food_source'},
+    'RECENT_HOUSEHOLD_DELIVERY_AND_FEEDING':{'kind','household_ref','delivery_ref','feeding_ref','max_age'},
+    'RECENT_OWN_SERVICE_REPAYMENT':{'kind','actor_ref','employment_site','settlement_ref','max_age','minimum'},
 }
 
 
@@ -755,8 +774,9 @@ def qualify_notice_context_requirements(rows):
             raise ValueError('CONTINGENT_CONTEXT_INVALID_PREDICATE')
         kind=q['kind']
         for k,v in q.items():
-            if k in ('kind','glance_features','max_age','minimum','maximum','actor_refs'):continue
+            if k in ('kind','glance_features','max_age','minimum','maximum','actor_refs','max_crossing_gap'):continue
             if k in ('object_ref','recipient_ref') and kind=='BODY_AND_STRUCTURAL_GATE' and v is None:continue
+            if k=='target' and kind=='ACTOR_FEASIBLE_LOCAL_OBJECT_CHANGE' and v is None:continue
             if type(v) is not str or not v.strip() or len(v)>160:
                 raise ValueError('CONTINGENT_CONTEXT_INVALID_REFERENCE')
         if kind=='PRESENT_MATERIAL_OBJECT':
@@ -776,7 +796,7 @@ def qualify_notice_context_requirements(rows):
                     or any(type(a) is not str or not a.strip() or len(a)>160 for a in refs)
                     or len(set(refs))!=len(refs) or refs!=sorted(refs)):
                 raise ValueError('CONTINGENT_CONTEXT_INVALID_DISTINCT_ACTORS')
-        if kind in ('ACTIVE_PUBLIC_DROP_IN','AVAILABLE_MATERIAL_DROP_IN','ACTOR_FEASIBLE_DROP_IN','DISTINCT_FEASIBLE_DROP_IN_OPENINGS') and q['activity'] not in DROP_IN_ACTIVITIES:
+        if kind in ('ACTIVE_PUBLIC_DROP_IN','AVAILABLE_MATERIAL_DROP_IN','ACTOR_FEASIBLE_DROP_IN','DISTINCT_FEASIBLE_DROP_IN_OPENINGS','ELAPSED_DROP_IN_RESULT') and q['activity'] not in DROP_IN_ACTIVITIES:
             raise ValueError('CONTINGENT_CONTEXT_INVALID_ACTIVITY')
         if kind=='CURRENT_ENVIRONMENT' and (q['light'] not in ('lit','dark')
                 or q['sound_path'] not in ('audible','blocked')):
@@ -797,6 +817,60 @@ def qualify_notice_context_requirements(rows):
                     or not 0<=q['max_age']<=3650 or type(q['minimum']) not in (int,float)
                     or not math.isfinite(q['minimum']) or not 0<q['minimum']<=1000000):
                 raise ValueError('CONTINGENT_CONTEXT_INVALID_SETTLED_COURSE')
+        if kind=='DEPENDENT_ARRIVAL_OTHER_CULTURAL_OPENING' and (q['child_ref']==q['other_ref']
+                or q['activity'] not in DROP_IN_ACTIVITIES or type(q['max_crossing_gap']) is not int
+                or not 1<=q['max_crossing_gap']<=32):
+            raise ValueError('CONTINGENT_CONTEXT_INVALID_DEPENDENT_CULTURAL_OPENING')
+        if kind=='ACTOR_FEASIBLE_FEEDING' and (q['actor_ref']==q['recipient_ref']
+                or q['food_source'] not in ('GIVER_HELD_FOOD','MUTUAL_AID_FOOD','SHARED_SITE_FOOD')):
+            raise ValueError('CONTINGENT_CONTEXT_INVALID_FEEDING_OPENING')
+        if kind in ('RECENT_SUPPLY_REPAYMENT_STANDING_EFFECT','RECENT_STANDING_RENT_EFFECT') and (
+                type(q['max_age']) is not int or not 0<=q['max_age']<=3650
+                or type(q['minimum']) not in (int,float) or not math.isfinite(q['minimum'])
+                or not 0<q['minimum']<=1000000):
+            raise ValueError('CONTINGENT_CONTEXT_INVALID_REPAYMENT_STANDING_EFFECT')
+        if kind=='RECENT_HOUSEHOLD_STANDING_SETTLEMENT' and (
+                type(q['max_age']) is not int or not 0<=q['max_age']<=3650
+                or any(type(q[k]) not in (int,float) or not math.isfinite(q[k]) or not 0<=q[k]<=1000000
+                       for k in ('minimum','maximum')) or q['minimum']>q['maximum']):
+            raise ValueError('CONTINGENT_CONTEXT_INVALID_HOUSEHOLD_STANDING_SETTLEMENT')
+        if kind=='RECENT_HOUSEHOLD_DELIVERY_AND_FEEDING' and (
+                type(q['max_age']) is not int or not 0<=q['max_age']<=32):
+            raise ValueError('CONTINGENT_CONTEXT_INVALID_HOUSEHOLD_FEEDING_HISTORY')
+        if kind=='ACTOR_FEASIBLE_HOUSEHOLD_FOOD_STEP' and q['operation'] not in ('BUY_HOUSEHOLD_FOOD','DELIVER_HOUSEHOLD_FOOD'):
+            raise ValueError('CONTINGENT_CONTEXT_INVALID_HOUSEHOLD_FOOD_STEP')
+        if kind=='RECENT_OWN_SERVICE_REPAYMENT' and (
+                type(q['max_age']) is not int or not 0<=q['max_age']<=3650
+                or type(q['minimum']) not in (int,float) or not math.isfinite(q['minimum'])
+                or not 0<q['minimum']<=1000000):
+            raise ValueError('CONTINGENT_CONTEXT_INVALID_SERVICE_REPAYMENT')
+        if kind=='RECENT_CARE_MEDIATED_DROP_IN' and (
+                type(q['max_age']) is not int or not 0<=q['max_age']<=32
+                or type(q['max_crossing_gap']) is not int or not 1<=q['max_crossing_gap']<=32):
+            raise ValueError('CONTINGENT_CONTEXT_INVALID_CARE_CULTURAL_HISTORY')
+        if kind=='ACTOR_DEPARTABLE_TO_FREE_DROP_IN' and q['activity'] not in ('REST','SING','PRACTICE'):
+            raise ValueError('CONTINGENT_CONTEXT_INVALID_FREE_DROP_IN_ACTIVITY')
+        if kind=='ACTOR_FEASIBLE_LOCAL_OBJECT_CHANGE':
+            from .material_objects import LOCAL_OBJECT_CHANGES,MARK_FORMS
+            op=q['operation'];target=q['target']
+            if (op not in LOCAL_OBJECT_CHANGES
+                    or (op in ('TURN_OBJECT','ERASE_OBJECT_MARK') and target is not None)
+                    or (op=='PLACE_OBJECT' and type(target) is not str)
+                    or (op=='MARK_OBJECT' and target not in MARK_FORMS)):
+                raise ValueError('CONTINGENT_CONTEXT_INVALID_LOCAL_OBJECT_CHANGE')
+        if kind=='ACTOR_FEASIBLE_MARKING':
+            from .material_objects import MARK_FORMS
+            if q['form'] not in MARK_FORMS:
+                raise ValueError('CONTINGENT_CONTEXT_INVALID_MARKING_FORM')
+        if kind=='RECENT_INDEPENDENT_MARK_ERASURE' and (
+                q['origin_actor_ref']==q['other_actor_ref'] or q['origin_act_ref']==q['erasure_act_ref']
+                or type(q['max_age']) is not int or not 0<=q['max_age']<=16):
+            raise ValueError('CONTINGENT_CONTEXT_INVALID_INDEPENDENT_MARK_ERASURE')
+        if kind=='ELAPSED_DROP_IN_RESULT' and (
+                type(q['max_age']) is not int or not 0<=q['max_age']<=3650
+                or any(type(q[k]) is not int or not 0<=q[k]<=32 for k in ('minimum','maximum'))
+                or q['minimum']>q['maximum']):
+            raise ValueError('CONTINGENT_CONTEXT_INVALID_ELAPSED_DROP_IN')
         if kind=='ACTIVE_DELEGATED_CARE' and q['provider_ref']==q['child_ref']:
             raise ValueError('CONTINGENT_CONTEXT_INVALID_CARE_PARTIES')
         # Validate typed quantities before canonical JSON hashing, especially
@@ -963,6 +1037,88 @@ def resolve_notice_context(world,actors,location,requirements):
         elif kind=='DISTINCT_FEASIBLE_DROP_IN_OPENINGS':
             from .ordinary_occasions import feasible_distinct_drop_in_openings
             basis=feasible_distinct_drop_in_openings(world,actors,location,q['actor_refs'],q['program_ref'],q['activity'])
+        elif kind=='ACTOR_FEASIBLE_FEEDING':
+            from .material_provisioning import feasible_actor_feeding
+            row=feasible_actor_feeding(world,actors,location,q['actor_ref'],q['recipient_ref'])
+            if row is not None and row['default_qualified_food_source']==q['food_source']:basis=row
+        elif kind=='RECENT_HOUSEHOLD_DELIVERY_AND_FEEDING':
+            from .household_reproduction import actual_household_delivery_and_feeding
+            row=actual_household_delivery_and_feeding(world,q['household_ref'],q['delivery_ref'],q['feeding_ref'])
+            if row is not None and row['site']==location and 0<=now-row['feeding_clock']<=q['max_age']:basis=row
+        elif kind=='DEPENDENT_ARRIVAL_OTHER_CULTURAL_OPENING':
+            from .ordinary_occasions import feasible_cultural_contact_after_dependent_arrival
+            basis=feasible_cultural_contact_after_dependent_arrival(world,actors,location,q['child_ref'],
+                q['other_ref'],q['crossing_ref'],q['program_ref'],q['activity'],q['max_crossing_gap'])
+        elif kind=='ACTOR_FEASIBLE_DEPENDENT_TRANSPORT':
+            from .ordinary_mobility import feasible_dependent_transport
+            basis=feasible_dependent_transport(world,actors,location,q['actor_ref'],q['child_ref'],q['destination_ref'])
+        elif kind=='ACTOR_FEASIBLE_RESIDENTIAL_APPLICATION':
+            from .residential_tenure import feasible_residential_application
+            basis=feasible_residential_application(world,actors,location,q['actor_ref'],q['terms_ref'])
+        elif kind=='RECENT_STANDING_RENT_EFFECT':
+            from .residential_tenure import same_boundary_standing_support_and_rent
+            row=same_boundary_standing_support_and_rent(world,q['terms_ref'],q['rent_ref'],q['standing_ref'])
+            if (row is not None and row['site']==location and 0<=now-row['clock']<=q['max_age']
+                    and row['local_rent_payment_difference']>=q['minimum']):basis=row
+        elif kind=='RECENT_SUPPLY_REPAYMENT_STANDING_EFFECT':
+            from .household_reproduction import same_boundary_supply_repayment_and_standing_support
+            row=same_boundary_supply_repayment_and_standing_support(world,q['household_ref'],
+                    q['household_settlement_ref'],q['employment_site'],q['wage_settlement_ref'])
+            if (row is not None and row['site']==location and 0<=now-row['clock']<=q['max_age']
+                    and row['local_allocation_difference']>=q['minimum']):basis=row
+        elif kind=='RECENT_HOUSEHOLD_STANDING_SETTLEMENT':
+            from .household_reproduction import actual_household_standing_settlement
+            row=actual_household_standing_settlement(world,q['household_ref'],q['settlement_ref'])
+            if (row is not None and row['site']==location and 0<=now-row['clock']<=q['max_age']
+                    and q['minimum']<=row['cash_paid']<=q['maximum']):basis=row
+        elif kind=='ACTOR_DEPARTABLE_HOUSEHOLD_MARKET':
+            from .household_reproduction import departable_to_household_market
+            basis=departable_to_household_market(world,actors,location,q['actor_ref'],q['household_ref'],q['destination_ref'])
+        elif kind=='ACTOR_FEASIBLE_HOUSEHOLD_FOOD_STEP':
+            from .household_reproduction import feasible_household_food_step
+            basis=feasible_household_food_step(world,actors,location,q['actor_ref'],q['household_ref'],q['operation'])
+        elif kind=='ACTOR_FEASIBLE_HOUSEHOLD_CASH':
+            from .household_reproduction import feasible_household_cash_contribution
+            basis=feasible_household_cash_contribution(world,actors,location,q['actor_ref'],q['household_ref'])
+        elif kind=='RECENT_OWN_SERVICE_REPAYMENT':
+            from .labor_dependency import actual_own_service_repayment
+            if q['actor_ref'] in actors and world['positions'].get(q['actor_ref'])==location:
+                row=actual_own_service_repayment(world,q['actor_ref'],q['employment_site'],q['settlement_ref'])
+                if (row is not None and 0<=now-row['clock']<=q['max_age']
+                        and row['actual_own_paid']>=q['minimum']):basis=row
+        elif kind=='RECENT_CARE_MEDIATED_DROP_IN':
+            from .ordinary_occasions import actual_care_mediated_drop_in
+            if q['actor_ref'] in actors:
+                row=actual_care_mediated_drop_in(world,q['actor_ref'],q['program_ref'],q['window_ref'],q['max_crossing_gap'])
+                if (row is not None and row['crossing_ref']==q['crossing_ref'] and row['site']==location
+                        and 0<=now-row['performance_clock']<=q['max_age']):
+                    basis=row
+        elif kind=='ACTOR_DEPARTABLE_TO_FREE_DROP_IN':
+            from .ordinary_occasions import departable_to_free_drop_in
+            basis=departable_to_free_drop_in(world,actors,location,q['actor_ref'],q['destination_ref'],
+                                            q['program_ref'],q['activity'])
+        elif kind=='ACTOR_FEASIBLE_LOCAL_OBJECT_CHANGE':
+            from .material_objects import feasible_actor_local_object_change
+            basis=feasible_actor_local_object_change(world,actors,location,q['actor_ref'],q['object_ref'],q['operation'],q['target'])
+        elif kind=='ACTOR_FEASIBLE_MARKING':
+            from .material_objects import feasible_actor_marking
+            basis=feasible_actor_marking(world,actors,location,q['actor_ref'],q['object_ref'],q['form'])
+        elif kind=='RECENT_INDEPENDENT_MARK_ERASURE':
+            from .material_objects import ordinary_erased_mark_origin
+            if q['origin_actor_ref'] in actors and q['other_actor_ref'] in actors:
+                row=ordinary_erased_mark_origin(world,q['object_ref'],q['erasure_act_ref'])
+                if (row is not None and row['origin_participant_kind']==row['erasure_participant_kind']=='ACTOR'
+                        and row['origin_participant']==q['origin_actor_ref']
+                        and row['erasure_participant']==q['other_actor_ref']
+                        and row['origin_act_ref']==q['origin_act_ref'] and row['erasure_site']==location
+                        and 0<=now-row['erasure_clock']<=q['max_age']):
+                    basis=row
+        elif kind=='ELAPSED_DROP_IN_RESULT':
+            from .ordinary_occasions import elapsed_drop_in_result
+            actual=elapsed_drop_in_result(world,q['program_ref'],q['window_ref'],location,q['activity'])
+            if (actual is not None and 0<=now-actual['through_clock']<=q['max_age']
+                    and q['minimum']<=actual['actual_performed_count']<=q['maximum']):
+                basis=actual
         elif kind=='RECENT_SETTLED_COURSE_EFFECT':
             from .ordinary_life import settled_course_effect
             if q['actor_ref'] in actors:

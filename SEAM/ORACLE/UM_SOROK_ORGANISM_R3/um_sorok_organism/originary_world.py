@@ -129,7 +129,9 @@ def prepare_originary_world(world_id,spec,adult_ids):
                 or type(obj['visible']) is not bool or obj['grade']!=GRADE or not _quantity(obj['condition'])
                 or obj['condition']>1 or not _text(obj['owner']) or obj['location'] not in world['sites']
                 or type(obj['ordinary_handling']) is not dict
-                or not _unique_text(obj['ordinary_handling'].get('participants'),adult_ids)):
+                or not _unique_text(obj['ordinary_handling'].get('participants'),adult_ids)
+                or ('transporters' in obj['ordinary_handling']
+                    and not _unique_text(obj['ordinary_handling']['transporters'],adult_ids))):
             raise ValueError('ORIGINARY_OBJECT_UNQUALIFIED')
     world['material_objects']=copy(objects)
     from .material_objects import ordinary_object_state,ordinary_sound_contract,ordinary_layout

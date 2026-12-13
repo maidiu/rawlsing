@@ -1,0 +1,400 @@
+diff --git a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/material_objects.py b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/material_objects.py
+--- a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/material_objects.py
++++ b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/material_objects.py
+@@ -808,6 +808,43 @@
+ 
+ 
+ 
++def ordinary_erased_mark_origin(world,object_ref,erasure_act_ref):
++    """Reconstruct the exact material trace an actual erasure removed.
++
++    Marks are ordered within a face by the incumbent push/pop transition.
++    Two identical forms have different act ancestry. Replaying these origins
++    does not add a second material state, infer a person's knowledge, or
++    attribute the eraser's intention to the author of the erased mark.
++    """
++    obj=world.get('material_objects',{}).get(object_ref)
++    if obj is None or ordinary_object_state(world,obj) is None:return None
++    contract=_ordinary_contract(world,obj)
++    if _marking_contract(contract) is None:return None
++    stacks=[[] for _ in contract['faces']]
++    for row in obj.get('ordinary_handling_history',[]):
++        op=row['operation']
++        if op not in MARK_ACTIONS:continue
++        face=row['before']['face']
++        if op=='MARK_OBJECT':
++            stacks[face].append(row)
++            continue
++        if not stacks[face]:raise ValueError('ORDINARY_MARK_ORIGIN_MISSING')
++        origin=stacks[face].pop()
++        if origin['target']!=row['before']['marks'][face][-1]:
++            raise ValueError('ORDINARY_MARK_ORIGIN_DIVERGENCE')
++        if row['id']!=erasure_act_ref:continue
++        basis={'object_ref':object_ref,'face_index':face,'erased_form':origin['target'],
++            'origin_act_ref':origin['id'],'origin_act_digest':digest(origin),
++            'origin_clock':origin['clock'],'origin_participant':origin['participant'],
++            'origin_participant_kind':origin['participant_kind'],
++            'erasure_act_ref':row['id'],'erasure_act_digest':digest(row),
++            'erasure_clock':row['clock'],'erasure_participant':row['participant'],
++            'erasure_participant_kind':row['participant_kind'],'erasure_site':row['after']['location'],
++            'not_intention_recognition_or_personal_reception':True,'grade':GRADE}
++        return {**basis,'id':stable_id('ordinary_erased_mark_origin',basis)}
++    return None
++
++
+ def ordinary_surface_limits(world):
+     """Authored objective finite capacity of existing ordinary surfaces.
+ 
+diff --git a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/ordinary_occasions.py b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/ordinary_occasions.py
+--- a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/ordinary_occasions.py
++++ b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/ordinary_occasions.py
+@@ -761,6 +761,38 @@
+         'participation_digest':digest(q),'episode_digest':digest(e)}
+ 
+ 
++def elapsed_drop_in_result(world,program_ref,window_ref,location,activity):
++    """Exact bounded institutional result, not a personal missed experience.
++
++    A previously published finite window can have zero or more independently
++    enacted contributions. Empty capacity does NOT establish that the occasion
++    remained physically available, that anyone knew of it, or why no one came.
++    No roster, synthetic absence event, actual-use inference or new scheduler.
++    """
++    ps,_,_,_,acts=history(world)
++    p=ps.get(program_ref)
++    if (p is None or p['policy'] not in DROP_IN_POLICIES
++            or p['site']!=location or p['activity']!=activity
++            or drop_in_program(ps,window_ref)!=p):
++        return None
++    bounds=drop_in_window(p,window_ref)
++    if bounds is None or world['clock']<bounds[1]:return None
++    # The public terms must have been issued by the actual opening, rather
++    # than reconstructed from a later publication or a present charter alone.
++    notice=drop_in_publication(world,p,bounds[0])
++    if notice is None:return None
++    rows=sorted(acts.get(window_ref,{}).values(),key=lambda r:(r['clock'],r['id']))
++    result={'program_ref':program_ref,'charter_digest':digest(p),
++        'window_ref':window_ref,'from_clock':bounds[0],'through_clock':bounds[1],
++        'site':location,'activity':activity,'notice_ref':notice['id'],
++        'notice_digest':digest(notice),'chartered_places':p['places'],
++        'actual_performed_count':len(rows),'unfilled_chartered_places':p['places']-len(rows),
++        'performed_receipts':[{'ref':r['id'],'digest':digest(r)} for r in rows],
++        'not_continuous_feasibility_or_personal_absence_or_refusal':True,
++        'not_motive_or_personal_reception':True,'grade':GRADE}
++    return {**result,'id':stable_id('elapsed_drop_in_result',result)}
++
++
+ def personally_lived_drop_in_participation(world,actor,program_ref):
+     """Join independently settled attendance to this actor's actual receipt."""
+     ps,_,_,_,acts=history(world);p=ps.get(program_ref)
+@@ -813,6 +845,16 @@
+             if p['policy'] in DROP_IN_POLICIES:
+                 for basis in personally_lived_drop_in_participation(world,actor,pid):
+                     own.setdefault(basis['window_ref'],[]).append(basis)
++        # Source-specific earlier participation across windows, not mere
++        # co-attendance. An identical mark made by somebody else is not own.
++        own_by_act={}
++        for performances in acts.values():
++            for row in performances.values():
++                if row['actor']!=actor_id or not row.get('ordinary_object_act_ref'):continue
++                matches=[b for b in own.get(row['offer_ref'],[])
++                         if b['settled_occasion_ref']==row['id']]
++                if len(matches)>1:raise ValueError('CULTURAL_CONTACT_OWN_SOURCE_AMBIGUOUS')
++                if matches:own_by_act[row['ordinary_object_act_ref']]=matches[0]
+         contacts=[]
+         for ref,performances in acts.items():
+             for other,row in performances.items():
+@@ -840,6 +882,22 @@
+                         continue
+                     received_material=copy(q)
+                 earlier=[b['id'] for b in own.get(ref,[]) if b['clock']<row['clock']]
++                prior_mark=None
++                if row['operation']=='ERASE_OBJECT_MARK' and received_material is not None:
++                    from .material_objects import ordinary_erased_mark_origin
++                    lineage=ordinary_erased_mark_origin(world,received_material['object_ref_as_received'],
++                                                         row['ordinary_object_act_ref'])
++                    if (lineage is not None and lineage['origin_participant_kind']=='ACTOR'
++                            and lineage['origin_participant']==actor_id
++                            and lineage['erasure_participant_kind']=='ACTOR'
++                            and lineage['erasure_participant']==other
++                            and lineage['origin_act_ref'] in own_by_act):
++                        own_mark=own_by_act[lineage['origin_act_ref']]
++                        if own_mark['clock']!=lineage['origin_clock']:
++                            raise ValueError('CULTURAL_CONTACT_PRIOR_MARK_CLOCK_DIVERGENCE')
++                        prior_mark={'material_lineage':lineage,'own_prior_lived_participation_ref':own_mark['id'],
++                            'own_prior_settled_occasion_ref':own_mark['settled_occasion_ref'],
++                            'not_actor_recognition_of_own_mark_or_new_end':True}
+                 contact={'actor':actor_id,'other_as_received':other,
+                     'clock':row['clock'],'received_sign_ref':cue,
+                     'received_modality':sign['modality'],'own_experience_ref':seg['experience_ref'],
+@@ -848,6 +906,7 @@
+                         'program_ref':row['program'],'window_ref':ref},
+                     'prior_own_lived_participation_refs':earlier,
+                     **({'received_material_change':received_material} if received_material is not None else {}),
++                    **({'own_prior_mark_erasure_basis_analyst_only':prior_mark} if prior_mark is not None else {}),
+                     'not_shared_intention_affiliation_or_relation_formation':True,'grade':GRADE}
+                 contact['id']=stable_id('personally_received_cultural_contact',contact)
+                 contacts.append(contact)
+diff --git a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/continuity_clock.py b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/continuity_clock.py
+--- a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/continuity_clock.py
++++ b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/continuity_clock.py
+@@ -765,6 +765,9 @@
+     'AVAILABLE_MATERIAL_DROP_IN':{'kind','program_ref','activity','object_ref'},
+     'CURRENT_ENVIRONMENT':{'kind','light','sound_path'},
+     'BODY_AND_STRUCTURAL_GATE':{'kind','actor_ref','operation','object_ref','recipient_ref'},
++    'ELAPSED_DROP_IN_RESULT':{'kind','program_ref','window_ref','activity','max_age','minimum','maximum'},
++    'RECENT_INDEPENDENT_MARK_ERASURE':{'kind','object_ref','origin_actor_ref','other_actor_ref',
++        'origin_act_ref','erasure_act_ref','max_age'},
+ }
+ 
+ 
+@@ -779,11 +782,21 @@
+         if (type(q) is not dict or type(q.get('kind')) is not str
+                 or set(q)!=CONTEXT_FIELDS.get(q['kind'])):
+             raise ValueError('CONTINGENT_CONTEXT_INVALID_PREDICATE')
+-        kind=q['kind'];ident=digest(q)
++        kind=q['kind']
++        if kind=='RECENT_INDEPENDENT_MARK_ERASURE' and (
++                q['origin_actor_ref']==q['other_actor_ref'] or q['origin_act_ref']==q['erasure_act_ref']
++                or type(q['max_age']) is not int or not 0<=q['max_age']<=16):
++            raise ValueError('CONTINGENT_CONTEXT_INVALID_INDEPENDENT_MARK_ERASURE')
++        if kind=='ELAPSED_DROP_IN_RESULT' and (
++                q['activity'] not in DROP_IN_ACTIVITIES or type(q['max_age']) is not int or not 0<=q['max_age']<=3650
++                or any(type(q[k]) is not int or not 0<=q[k]<=32 for k in ('minimum','maximum'))
++                or q['minimum']>q['maximum']):
++            raise ValueError('CONTINGENT_CONTEXT_INVALID_ELAPSED_DROP_IN')
++        ident=digest(q)
+         if ident in seen:raise ValueError('CONTINGENT_CONTEXT_DUPLICATE_PREDICATE')
+         seen.add(ident)
+         for k,v in q.items():
+-            if k in ('kind','glance_features','max_age'):continue
++            if k in ('kind','glance_features','max_age','minimum','maximum'):continue
+             if k in ('object_ref','recipient_ref') and kind=='BODY_AND_STRUCTURAL_GATE' and v is None:continue
+             if type(v) is not str or not v.strip() or len(v)>160:
+                 raise ValueError('CONTINGENT_CONTEXT_INVALID_REFERENCE')
+@@ -868,6 +881,22 @@
+                         'material_context_receipt':context,
+                         **({'physical_context_receipt':physical} if physical is not None else {}),
+                         'not_personal_entitlement_or_actual_attendance':True}
++        elif kind=='RECENT_INDEPENDENT_MARK_ERASURE':
++            from .material_objects import ordinary_erased_mark_origin
++            if q['origin_actor_ref'] in actors and q['other_actor_ref'] in actors:
++                row=ordinary_erased_mark_origin(world,q['object_ref'],q['erasure_act_ref'])
++                if (row is not None and row['origin_participant_kind']==row['erasure_participant_kind']=='ACTOR'
++                        and row['origin_participant']==q['origin_actor_ref']
++                        and row['erasure_participant']==q['other_actor_ref']
++                        and row['origin_act_ref']==q['origin_act_ref'] and row['erasure_site']==location
++                        and 0<=now-row['erasure_clock']<=q['max_age']):
++                    basis=row
++        elif kind=='ELAPSED_DROP_IN_RESULT':
++            from .ordinary_occasions import elapsed_drop_in_result
++            actual=elapsed_drop_in_result(world,q['program_ref'],q['window_ref'],location,q['activity'])
++            if (actual is not None and 0<=now-actual['through_clock']<=q['max_age']
++                    and q['minimum']<=actual['actual_performed_count']<=q['maximum']):
++                basis=actual
+         elif kind=='CURRENT_ENVIRONMENT':
+             env=site_environment_at(world,location,now)
+             if env is not None and (env['light'],env['sound_path'])==(q['light'],q['sound_path']):
+diff --git a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h199_elapsed_cultural_result.py b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h199_elapsed_cultural_result.py
+new file mode 100644
+--- /dev/null
++++ b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h199_elapsed_cultural_result.py
+@@ -0,0 +1,89 @@
++"""H199: a later independent worldly sign depends on actual prior cultural activity.
++
++The external sourcefree candidate, not an automatic institution or psyche,
++proposes the later sign. Empty charter capacity is not a person's refusal.
++"""
++from copy import deepcopy
++from pathlib import Path
++from tempfile import TemporaryDirectory
++import unittest
++from tests.test_h130_ordinary_cultural_series import repeated,model
++from um_sorok_organism.runtime import ConstitutiveRuntime
++from um_sorok_organism.types import adult
++from um_sorok_organism.semantics import CallbackLLMProvider,ValidatingSemanticService
++from um_sorok_organism.ordinary_occasions import (drop_in_ref,history,elapsed_drop_in_result,
++    personally_lived_drop_in_participation)
++from um_sorok_organism.continuity_clock import qualify_contingent_world_notice
++
++def proposal(w,site,requirements):
++    return {'offer_id':'particular-context','at_world_clock':w['clock'],'location':site,
++        'kind':'ordinary_contact','tags':['ordinary'],'description':'A sign from nearby.',
++        'required_actor_locations':{},'required_context':requirements}
++
++class ElapsedCulturalResult(unittest.TestCase):
++    def test_later_notice_qualified_by_actual_earlier_window(self):
++        for attended in (False,True):
++            with self.subTest(attended=attended),TemporaryDirectory() as d:
++                db=Path(d)/'life';svc=ValidatingSemanticService(CallbackLLMProvider(model))
++                r=ConstitutiveRuntime(str(db),semantic=svc)
++                try:
++                    r.ledger.initialize(repeated(),[adult(a,a.upper()) for a in ('a','b','c')])
++                    first=drop_in_ref('evening',4);second=drop_in_ref('evening',11)
++                    pred={'kind':'ELAPSED_DROP_IN_RESULT','program_ref':'evening',
++                        'window_ref':first,'activity':'SING','max_age':4,'minimum':0,'maximum':0}
++                    def verdict(w,q,site='home'):
++                        return qualify_contingent_world_notice(w,r.ledger.actors(),proposal(w,site,[q]))
++                    good='ELIGIBLE_SOURCEFREE_NOTICE_ONLY';bad='INAPPLICABLE_ACTUAL_CONTEXT_DIVERGED'
++                    r.background(4)
++                    w=r.ledger.world()[1]
++                    self.assertEqual(verdict(w,pred)['status'],bad)
++                    if attended:
++                        self.assertEqual(r.step('a',requested_action='SING',object_ref=first)['status'],'PERFORMED')
++                    r.background(7-r.ledger.world()[1]['clock'])
++                    w=r.ledger.world()[1]
++                    actual=elapsed_drop_in_result(w,'evening',first,'home','SING')
++                    self.assertEqual(actual['actual_performed_count'],int(attended))
++                    self.assertEqual(actual['unfilled_chartered_places'],1-int(attended))
++                    self.assertEqual(len(actual['performed_receipts']),int(attended))
++                    self.assertTrue(actual['not_continuous_feasibility_or_personal_absence_or_refusal'])
++                    self.assertEqual(verdict(w,pred)['status'],bad if attended else good)
++                    self.assertEqual(verdict(w,{**pred,'minimum':1,'maximum':1})['status'],good if attended else bad)
++                    self.assertEqual(verdict(w,{**pred,'window_ref':second})['status'],bad)
++                    self.assertEqual(verdict(w,pred,'workshop')['status'],bad)
++                    for q in ({**pred,'minimum':True},{**pred,'maximum':33},{**pred,'max_age':-1}):
++                        with self.assertRaises(ValueError):verdict(w,q)
++                    altered=deepcopy(w)
++                    altered['public_notices'][0]['effective_from']=5
++                    if attended:
++                        with self.assertRaises(ValueError):elapsed_drop_in_result(altered,'evening',first,'home','SING')
++                    else:self.assertIsNone(elapsed_drop_in_result(altered,'evening',first,'home','SING'))
++                    if attended:
++                        corrupted=deepcopy(w);corrupted['ordinary_occasion_history']=[]
++                        with self.assertRaises(ValueError):elapsed_drop_in_result(corrupted,'evening',first,'home','SING')
++                    # A second real opening is independently possible; no
++                    # prior result allocates a place or dictates a new act.
++                    r.background(4)
++                    w=r.ledger.world()[1];before=(r.ledger.world(),r.ledger.actors(),r.ledger.events())
++                    p=proposal(w,'home',[pred,{'kind':'ACTIVE_PUBLIC_DROP_IN','program_ref':'evening','activity':'SING'}])
++                    v=r.offer_contingent_world_notice(p)
++                    self.assertEqual(v['status'],bad if attended else 'ADMITTED_SOURCEFREE_NOTICE_ONLY')
++                    if attended:
++                        self.assertEqual((r.ledger.world(),r.ledger.actors(),r.ledger.events()),before)
++                    else:
++                        self.assertEqual(r.ledger.actors(),before[1])
++                        cue=r.ledger.world()[1]['cues'][-1]
++                        self.assertNotIn('qualified_context_analyst_only',cue)
++                        self.assertNotIn('actual_performed_count',cue)
++                    self.assertEqual(r.step('b',requested_action='SING',object_ref=second)['status'],'PERFORMED')
++                    w=r.ledger.world()[1]
++                    self.assertEqual(elapsed_drop_in_result(w,'evening',first,'home','SING'),actual)
++                    self.assertEqual(verdict(w,pred)['status'],bad)  # aged out
++                    self.assertEqual(set(history(w)[4][second]),{'b'})
++                    self.assertEqual(personally_lived_drop_in_participation(w,r.ledger.actor('c')[1],'evening'),[])
++                    self.assertTrue(r.verify()['valid']);snap=(r.ledger.world(),r.ledger.actors())
++                finally:r.close()
++                r=ConstitutiveRuntime(str(db),semantic=svc)
++                try:
++                    self.assertEqual((r.ledger.world(),r.ledger.actors()),snap)
++                    self.assertTrue(r.verify()['valid'])
++                finally:r.close()
+diff --git a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h200_independent_trace_history.py b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h200_independent_trace_history.py
+new file mode 100644
+--- /dev/null
++++ b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h200_independent_trace_history.py
+@@ -0,0 +1,104 @@
++"""H200–H202: an independent Other changes the actual trace of one's activity.
++
++Exact origin, personally received independent change and subsequent objective
++opportunity are different conditions. No imposed affect, end or common psyche.
++"""
++from copy import deepcopy
++from pathlib import Path
++from tempfile import TemporaryDirectory
++import unittest
++from tests.test_h169_material_mark_course import mark_world
++from tests.test_h130_ordinary_cultural_series import model
++from um_sorok_organism.runtime import ConstitutiveRuntime
++from um_sorok_organism.types import adult
++from um_sorok_organism.semantics import CallbackLLMProvider,ValidatingSemanticService
++from um_sorok_organism.ordinary_occasions import (drop_in_ref,history,
++    personally_lived_drop_in_participation,read_personally_received_cultural_contacts)
++from um_sorok_organism.material_objects import ordinary_erased_mark_origin,ordinary_object_state
++from um_sorok_organism.continuity_clock import qualify_contingent_world_notice
++
++def proposal(w,site,requirements):
++    return {'offer_id':'particular-context','at_world_clock':w['clock'],'location':site,
++        'kind':'ordinary_contact','tags':['ordinary'],'description':'A sign from nearby.',
++        'required_actor_locations':{},'required_context':requirements}
++
++class IndependentTraceHistory(unittest.TestCase):
++    def test_identical_marks_have_distinct_origins_and_later_worldly_consequence(self):
++        with TemporaryDirectory() as d:
++            db=Path(d)/'life';svc=ValidatingSemanticService(CallbackLLMProvider(model))
++            r=ConstitutiveRuntime(str(db),semantic=svc)
++            try:
++                w=mark_world()
++                w['material_objects']['tile']['ordinary_handling']['marking']['budget']=2
++                r.ledger.initialize(w,[adult('a','A'),adult('b','B'),adult('c','C','workshop')])
++                r.background(4);window=drop_in_ref('evening',4);erase=drop_in_ref('erase')
++                for aid in ('a','b'):
++                    self.assertEqual(r.step(aid,requested_action='MARK_OBJECT',object_ref=window)['status'],'PERFORMED')
++                w=r.ledger.world()[1];acts=history(w)[4][window]
++                first,second=[acts[aid]['ordinary_object_act_ref'] for aid in ('a','b')]
++                self.assertNotEqual(first,second)
++                self.assertEqual(ordinary_object_state(w,w['material_objects']['tile'])['marks'][0],['circle','circle'])
++                self.assertIsNone(ordinary_erased_mark_origin(w,'tile',first))
++                # Erasing B's equal-shaped mark must not become erasing A's.
++                self.assertEqual(r.step('b',requested_action='ERASE_OBJECT_MARK',object_ref='tile')['status'],'PERFORMED')
++                w=r.ledger.world()[1];obj=w['material_objects']['tile'];self_erasure=obj['ordinary_handling_history'][-1]['id']
++                lineage=ordinary_erased_mark_origin(w,'tile',self_erasure)
++                self.assertEqual(lineage['origin_act_ref'],second)
++                self.assertEqual(lineage['origin_participant'],'b')
++                q={'kind':'RECENT_INDEPENDENT_MARK_ERASURE','object_ref':'tile','origin_actor_ref':'a',
++                    'other_actor_ref':'b','origin_act_ref':first,'erasure_act_ref':self_erasure,'max_age':4}
++                def verdict(q,site='home'):
++                    w=r.ledger.world()[1]
++                    return qualify_contingent_world_notice(w,r.ledger.actors(),proposal(w,site,[q]))
++                good='ELIGIBLE_SOURCEFREE_NOTICE_ONLY';bad='INAPPLICABLE_ACTUAL_CONTEXT_DIVERGED'
++                self.assertEqual(verdict(q)['status'],bad)
++                # A distinct cultural window and actual independent erasure.
++                self.assertEqual(r.step('b',requested_action='ERASE_OBJECT_MARK',object_ref=erase)['status'],'PERFORMED')
++                w=r.ledger.world()[1];obj=w['material_objects']['tile'];erasure=history(w)[4][erase]['b']['ordinary_object_act_ref']
++                lineage=ordinary_erased_mark_origin(w,'tile',erasure)
++                self.assertEqual(lineage['origin_act_ref'],first)
++                self.assertEqual(lineage['origin_participant'],'a')
++                self.assertEqual(lineage['erasure_participant'],'b')
++                self.assertEqual(lineage['erased_form'],'circle')
++                self.assertEqual(ordinary_object_state(w,obj)['marks'][0],[])
++                self.assertEqual(ordinary_object_state(w,obj)['mark_budget'],0)
++                q={**q,'erasure_act_ref':erasure}
++                self.assertEqual(verdict(q)['qualified_context_analyst_only'][0]['basis'],lineage)
++                self.assertEqual(verdict({**q,'origin_act_ref':second})['status'],bad)
++                self.assertEqual(verdict(q,'workshop')['status'],bad)
++                with self.assertRaises(ValueError):verdict({**q,'origin_actor_ref':'b'})
++                contacts=read_personally_received_cultural_contacts(r.ledger,'a',0,w['clock'])['contacts']
++                own=[x for x in contacts if 'own_prior_mark_erasure_basis_analyst_only' in x]
++                self.assertEqual(len(own),1)
++                self.assertEqual(own[0]['prior_own_lived_participation_refs'],[])
++                own_basis=own[0]['own_prior_mark_erasure_basis_analyst_only']
++                self.assertEqual(own_basis['material_lineage'],lineage)
++                self.assertEqual(own_basis['own_prior_lived_participation_ref'],
++                    personally_lived_drop_in_participation(w,r.ledger.actor('a')[1],'evening')[0]['id'])
++                self.assertTrue(own_basis['not_actor_recognition_of_own_mark_or_new_end'])
++                self.assertFalse(read_personally_received_cultural_contacts(r.ledger,'c',0,w['clock'])['contacts'])
++                corrupted=deepcopy(w)
++                next(e for e in corrupted['public_history'] if e.get('ordinary_object_act_ref')==first)['status']='BLOCKED'
++                with self.assertRaises(ValueError):ordinary_erased_mark_origin(corrupted,'tile',erasure)
++                # The new material circumstance may qualify a later sourcefree
++                # sign, not itself a particular acquired wish or a new mark.
++                snapshot=(r.ledger.world(),r.ledger.actors(),r.ledger.events())
++                denied=r.offer_contingent_world_notice(proposal(w,'home',[{**q,'origin_act_ref':second}]))
++                self.assertEqual(denied['status'],bad)
++                self.assertEqual((r.ledger.world(),r.ledger.actors(),r.ledger.events()),snapshot)
++                result=r.offer_contingent_world_notice(proposal(w,'home',[q]))
++                self.assertEqual(result['status'],'ADMITTED_SOURCEFREE_NOTICE_ONLY')
++                self.assertEqual(r.ledger.actors(),snapshot[1])
++                cue=r.ledger.world()[1]['cues'][-1]
++                self.assertNotIn('qualified_context_analyst_only',cue)
++                self.assertNotIn('origin_act_ref',cue)
++                self.assertEqual(ordinary_erased_mark_origin(r.ledger.world()[1],'tile',erasure),lineage)
++                self.assertEqual(verdict({**q,'max_age':0})['status'],bad)
++                self.assertTrue(r.verify()['valid']);snap=(r.ledger.world(),r.ledger.actors())
++            finally:r.close()
++            r=ConstitutiveRuntime(str(db),semantic=svc)
++            try:
++                self.assertEqual((r.ledger.world(),r.ledger.actors()),snap)
++                self.assertEqual(ordinary_erased_mark_origin(r.ledger.world()[1],'tile',erasure),lineage)
++                self.assertTrue(r.verify()['valid'])
++            finally:r.close()
