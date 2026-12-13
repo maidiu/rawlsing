@@ -135,4 +135,68 @@ class CompressedEarnedMeans(unittest.TestCase):
                 self.assertTrue(r.verify()['valid'])
             finally:r.close()
 
+    def test_household_earmark_and_collective_relief_share_earned_capacity(self):
+        from um_sorok_organism.earned_household_cash import RELEASE
+        from um_sorok_organism.labor_dependency import _uncommitted_paid_wage
+        for arm in ('reserve_release','relief_first','household_transfer'):
+            with self.subTest(arm=arm),TemporaryDirectory() as d:
+                state={'op':None};r=ConstitutiveRuntime(str(Path(d)/'life'),semantic=service(state))
+                try:
+                    w,people=household_world()
+                    w['accounts']['father']=.5 # actual unearned initial funds
+                    w['accounts']['workshop_steward']=.25
+                    w['sites']['workshop']['earned_payment_review_policy']=POLICY
+                    total=sum(w['accounts'].values());r.ledger.initialize(w,people)
+                    reg=r.register_sourcefree_work_regime({
+                        'grade':'EXPLICIT_SOURCEFREE_INSTITUTIONAL_SCENARIO',
+                        'source_ref':'h457-competing-earned-capacity',
+                        'site':'workshop','controller':'workshop_steward',
+                        'eligible_workers':['father'],'delegates':['father']})
+                    self.assertEqual(r.step('father',requested_action='INSPECT',object_ref=reg['terms_notice_ref'])['status'],'PERFORMED')
+                    self.assertEqual(r.step('father',requested_action='ACCEPT_WORK_TERMS')['status'],'PERFORMED')
+                    start=r.ledger.world()[1]['clock']
+                    p=wage_source(r,'father',start,start+10,4);r.background(2,[p])
+                    w=r.ledger.world()[1]
+                    self.assertEqual(w['wage_labor_periods'][0]['actual_paid_model'],.25)
+                    self.assertEqual(w['accounts']['father'],.75)
+                    def choose(who,op,status='PERFORMED'):
+                        state.update(op=op,kind=None);x=r.step(who)
+                        self.assertEqual((x['attempt'],x['status']),(op,status))
+                    def relief(status):
+                        self.assertEqual(r.step('father',requested_action='CONTRIBUTE_WAGE_RELIEF')['status'],status)
+                    if arm=='relief_first':
+                        relief('PERFORMED')
+                        choose('father',REVIEW)
+                        choose('father',RESERVE,'BLOCKED')
+                        w=r.ledger.world()[1]
+                        self.assertFalse(history(w)[0])
+                        self.assertEqual(w['accounts']['father'],.5)
+                        self.assertEqual(w['accounts'][reg['relief_pool_ref']],.25)
+                    else:
+                        choose('father',REVIEW);choose('father',RESERVE)
+                        w=r.ledger.world()[1]
+                        self.assertEqual(w['accounts']['father'],.5)
+                        self.assertEqual(_uncommitted_paid_wage(w,w['work_regimes']['workshop'],'father','workshop'),0.)
+                        if arm=='reserve_release':
+                            relief('BLOCKED')
+                            choose('father',RELEASE)
+                            relief('PERFORMED')
+                            w=r.ledger.world()[1]
+                            self.assertEqual(w['accounts'][reg['relief_pool_ref']],.25)
+                            self.assertEqual(w['accounts']['father'],.5)
+                        else:
+                            self.assertEqual(r.step('father',requested_action='MOVE',object_ref='home')['status'],'PERFORMED')
+                            choose('mother',REQUEST);choose('father',OFFER);choose('mother',ACCEPT)
+                            self.assertEqual(r.step('father',requested_action='MOVE',object_ref='workshop')['status'],'PERFORMED')
+                            relief('BLOCKED')
+                            w=r.ledger.world()[1]
+                            self.assertEqual(w['accounts']['household-purse'],.25)
+                            self.assertEqual(w['accounts'][reg['relief_pool_ref']],0.)
+                            self.assertEqual(w['accounts']['father'],.5)
+                    w=r.ledger.world()[1]
+                    self.assertEqual(_uncommitted_paid_wage(w,w['work_regimes']['workshop'],'father','workshop'),0.)
+                    self.assertAlmostEqual(sum(w['accounts'].values()),total)
+                    self.assertTrue(r.verify()['valid'])
+                finally:r.close()
+
 if __name__=='__main__':unittest.main()
