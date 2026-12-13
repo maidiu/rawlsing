@@ -94,6 +94,7 @@ class Constitution:
     # None is actor-only; materialize supplies the owner-side settled sources.
     qualified_aggregate_practice_world_refs: list[str] | None = None
     qualified_collective_interruption_refs: list[str] | None = None
+    qualified_material_course_refs: list[str] | None = None
     qualified_household_cargo_course_refs: list[str] | None = None
     qualified_vocal_livelihood_source_refs: list[str] | None = None
     qualified_statement_method_revision_refs: list[str] | None = None

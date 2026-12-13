@@ -4,7 +4,7 @@ The archive is not an experience. Only an actual qualified inspection opens
 an actor-local report, and the report does not assert daily events, a motive,
 other people's assent, or a causal explanation for an unmet course.
 """
-from .types import copy, stable_id
+from .types import copy, stable_id, digest
 from .prospective_course_selection import settle_policy_elections
 
 MATERIAL_PROJECTION='OWN_FINITE_DELIVERY_R1'
@@ -15,8 +15,72 @@ def notice_ref(site):
     return stable_id('posted_own_course_statement',{'site':site})
 
 
+DESK_POLICY='SOURCEFREE_PROSPECTIVE_OWN_COURSE_DESK_R1'
+
+
+def _desk_posting(world,site):
+    """A later institution has a present origin, not a retrospective archive."""
+    cfg=world['sites'].get(site,{})
+    rows=[r for r in world.get('posted_own_course_desks',[]) if r.get('site')==site]
+    marker=cfg.get('prospective_course_statement_posting_ref')
+    if marker is None and not rows:return None
+    if len(rows)!=1:raise ValueError('COURSE_DESK_POSTING_DIVERGENCE')
+    row=rows[0];spec=row.get('spec',{});t=spec.get('at_world_clock')
+    if (set(spec)!={'policy','source_ref','site','at_world_clock'} or spec.get('policy')!=DESK_POLICY
+        or spec.get('site')!=site or type(t) is not int or not 0<=t<=world['clock']
+        or type(spec.get('source_ref')) is not str or not spec['source_ref'].strip()
+        or len(spec['source_ref'])>160):raise ValueError('COURSE_DESK_INVALID_POSTING')
+    notice=_new_desk_notice(site,t)
+    expected=_desk_record(spec,notice)
+    if (row!=expected or marker!=row['id'] or cfg.get('prospective_course_statement_notice_ref')!=notice['id']
+        or [n for n in world.get('public_notices',[]) if n.get('id')==notice['id']]!=[notice]):
+        raise ValueError('COURSE_DESK_POSTING_DIVERGENCE')
+    return row
+
+
+def _new_desk_notice(site,clock):
+    return {'id':notice_ref(site),'location':site,'public':True,'origin_rule_ref':site,
+            'public_terms':['own_course_inquiry'],'public_text':'Own course statements from this service may be inspected.',
+            'effective_from':clock}
+
+
+def _desk_record(spec,notice):
+    row={'site':spec['site'],'spec':copy(spec),'notice_digest':digest(notice),
+         'not_retrospective_reporting_or_actor_receipt':True}
+    return {**row,'id':stable_id('posted_own_course_desk',row)}
+
+
+def post_sourcefree_own_course_desk(world,spec):
+    """Establish a future reporting surface through the existing world owner.
+
+    The record does not create a course, settlement, receipt or new permission
+    to enter the site. It does not reconstruct periods before establishment.
+    """
+    if (type(spec) is not dict or set(spec)!={'policy','source_ref','site','at_world_clock'}
+        or spec['policy']!=DESK_POLICY or type(spec['site']) is not str or spec['site'] not in world['sites']
+        or type(spec['source_ref']) is not str or not spec['source_ref'].strip() or len(spec['source_ref'])>160
+        or type(spec['at_world_clock']) is not int or spec['at_world_clock']<0):
+        raise ValueError('COURSE_DESK_INVALID_SPEC')
+    site=spec['site'];t=spec['at_world_clock'];cfg=world['sites'][site]
+    notice=_new_desk_notice(site,t);row=_desk_record(spec,notice)
+    prior=_desk_posting(world,site)
+    if prior:
+        if prior!=row:raise ValueError('COURSE_DESK_CONFLICTING_REPLAY')
+        return {'status':'ALREADY_POSTED','notice_ref':notice['id'],'source':copy(prior)}
+    if t!=world['clock']:raise ValueError('COURSE_DESK_NOT_CURRENT_CUT')
+    if ('prospective_course_statement_notice_ref' in cfg or
+        any(n.get('id')==notice['id'] for n in world.get('public_notices',[]))):
+        raise ValueError('COURSE_DESK_ALREADY_ESTABLISHED')
+    world.setdefault('public_notices',[]).append(notice)
+    world.setdefault('posted_own_course_desks',[]).append(row)
+    cfg['prospective_course_statement_notice_ref']=notice['id']
+    cfg['prospective_course_statement_posting_ref']=row['id']
+    return {'status':'POSTED_SOURCEFREE','notice_ref':notice['id'],'source':copy(row)}
+
+
 def _desk(world,site):
     ref=world['sites'].get(site,{}).get('prospective_course_statement_notice_ref')
+    _desk_posting(world,site)
     if ref is not None and ref!=notice_ref(site):
         raise ValueError('COURSE_STATEMENT_INVALID_DESK')
     return ref
@@ -42,6 +106,8 @@ def retain_settled_courses(world,period,receipts,settlements):
 def own_course_rows(world,actor,site,clock):
     """Reconstruct at the original cutoff, excluding other actors and reasons."""
     out=[];seen=set();last=-1
+    posting=_desk_posting(world,site)
+    earliest=posting['spec']['at_world_clock'] if posting else 0
     for r in world.get('prospective_policy_period_records',[]):
         ps=[p for p in world['historical_periods'] if p['id']==r['period_ref']]
         if (len(ps)!=1 or r['period_ref'] in seen or r['id']!=stable_id('prospective_policy_period_record',{k:v for k,v in r.items() if k!='id'})):
@@ -50,7 +116,7 @@ def own_course_rows(world,actor,site,clock):
         p=ps[0];seen.add(p['id'])
         if p['start']<last or p['end']>world['clock']:raise ValueError('COURSE_STATEMENT_PERIOD_ORDER')
         last=p['end']
-        if p['end']>clock:continue
+        if p['end']>clock or p['start']<earliest:continue
         actual=settle_policy_elections(world,p,r['elections'])
         if actual!=r['settlements']:raise ValueError('COURSE_STATEMENT_SETTLEMENT_DIVERGENCE')
         own=[e for e in r['elections'] if e['actor']==actor]
@@ -285,3 +351,92 @@ def statement_revision_standing(world,actor,revision):
     paths=[p for p in actor.get('evidence_paths',[]) if p.get('event')==q['statement_event_ref'] and p.get('experience_ref')==q['statement_experience_ref']
         and p.get('own_action')=='INSPECT' and p.get('practical_option_ref')==option and q['statement_cue_ref'] in p.get('received_cue_refs',[])]
     return len(paths)==1 and (basis.get('own_attempt') or {}).get('option_ref')==option
+
+
+# A material course statement can become an object of lived affect through
+# the incumbent affect owner. No separate psychic store or chooser.
+def material_course_scope(course,site):
+    """Recognize reported own material quantities, not a hidden explanation."""
+    from math import isfinite
+    if course.get('status')!='ELECTED_AND_ALLOCATED':return None
+    delivery=course.get('own_material_delivery');op=course.get('operation')
+    if not isinstance(delivery,dict):return None
+    pairs={'BUY_FOOD':('requested_food_units','purchased_food_units'),
+           'EAT':('requested_food_units','consumed_food_units'),
+           'FEED':('requested_food_units','consumed_food_units'),
+           'WORK':('wage_due_sourcefree_model','actual_paid_model')}
+    pair=pairs.get(op)
+    if op=='WORK' and 'stock_units_produced' in delivery:
+        pair=('requested_stock_units','stock_units_produced')
+    if pair is None:return None
+    want,actual=(delivery.get(k) for k in pair)
+    if (type(want) not in (int,float) or type(actual) not in (int,float)
+        or not isfinite(want) or not isfinite(actual) or not 0<=actual<=want or want<=0):return None
+    return {'location':site,'operation':op,'quantity_kind':pair[1]}
+
+
+def local_material_course_source(actor,path,episode,statement):
+    """Use the incumbent own-selected inspection and participation predicates."""
+    from .historical_routine_reorganization import _episode,_statement_origin_actor_standing
+    aid=actor['id'];t=episode.get('clock');site=episode.get('location');course=statement.get('course',{})
+    if (type(t) is not int or t<1 or type(site) is not str
+        or type(course.get('source_ref')) is not str or type(course.get('start_clock')) is not int
+        or type(course.get('end_clock')) is not int or not 0<=course['start_clock']<course['end_clock']<t):return None
+    scope=material_course_scope(course,site)
+    if scope is None:return None
+    presence='public_notice_visible:'+notice_ref(site)+':'+str(t-1)
+    opt=stable_id('own_course_statement_inspection',{'actor':aid,'clock':t-1,'presence':presence})
+    if _episode(actor,episode['event_ref'],episode['experience_ref'],'INSPECT',opt)!=(episode,path):return None
+    b={'actor':aid,'clock':t,'location':site,'event_ref':episode['event_ref'],
+       'experience_ref':episode['experience_ref'],'routine_ref':course['source_ref'],
+       'own_course_statement_basis':statement,'own_attempt':{'operation':'INSPECT','status':'PERFORMED',
+           'selected_project_refs':[],'option_ref':opt}}
+    if not _statement_origin_actor_standing(actor,{'basis':b},episode,path):return None
+    row={'actor':aid,'statement':copy(statement),'scope':scope,
+         'not_daily_experience_or_causal_explanation_or_required_affect':True}
+    return {'id':stable_id('own_material_course_result',row),**row}
+
+
+def world_material_course_standing(world,actor,row):
+    try:
+        s=row['statement'];event=s['statement_event_ref'];ex=s['statement_experience_ref']
+        paths=[p for p in actor.get('evidence_paths',[]) if p.get('event')==event and p.get('experience_ref')==ex]
+        episodes=[e for e in actor.get('lived_genesis_episodes',[]) if e.get('event_ref')==event and e.get('experience_ref')==ex]
+        if len(paths)!=1 or len(episodes)!=1 or local_material_course_source(actor,paths[0],episodes[0],s)!=row:return False
+        return s in received_course_history(world,actor,row['scope']['location'],s['course']['source_ref'],at=s['inspected_at_clock'])
+    except (KeyError,TypeError,ValueError,ArithmeticError):return False
+
+
+def conserve_material_course_sources(world,actor,experience,event_ref):
+    if experience.get('own_action')!='INSPECT' or experience.get('status')!='PERFORMED':return
+    paths=[p for p in actor.get('evidence_paths',[]) if p.get('event')==event_ref and p.get('experience_ref')==experience.get('ref')]
+    episodes=[e for e in actor.get('lived_genesis_episodes',[]) if e.get('event_ref')==event_ref and e.get('experience_ref')==experience.get('ref')]
+    cues=[c for c in experience.get('perceived_cues',[]) if 'own_course_statement' in c]
+    if len(paths)!=1 or len(episodes)!=1 or len(cues)!=1:return
+    p,e,c=paths[0],episodes[0],cues[0];site=experience['location'];rows=[]
+    for ref in sorted({q['source_ref'] for q in c['own_course_statement']['courses'] if material_course_scope(q,site)}):
+        for s in received_course_history(world,actor,site,ref,at=experience['clock']):
+            if s['statement_event_ref']!=event_ref or s['statement_cue_ref']!=c['id']:continue
+            row=local_material_course_source(actor,p,e,s)
+            if row and world_material_course_standing(world,actor,row):rows.append(row)
+    if rows:p['own_material_course_sources']=rows
+
+
+def qualified_material_course_refs(world,actor):
+    return sorted({row['id'] for p in actor.get('evidence_paths',[]) for row in p.get('own_material_course_sources',[])
+                   if world_material_course_standing(world,actor,row)})
+
+
+def material_course_affect_solicited(scope,access):
+    """Only an actual present own statement of this material course type.
+
+    Actor access has already qualified the private sign against the world.
+    Neither a public desk, general inspection, nor the presence of stock is it.
+    """
+    if scope['location']!=access.location:return False
+    for cue in access.cues:
+        if cue.get('source_actor')!=access.actor or cue.get('kind')!='performed_inspect':continue
+        statement=cue.get('own_course_statement')
+        if not isinstance(statement,dict) or statement.get('actor')!=access.actor:continue
+        if any(material_course_scope(q,access.location)==scope for q in statement.get('courses',[])):return True
+    return False

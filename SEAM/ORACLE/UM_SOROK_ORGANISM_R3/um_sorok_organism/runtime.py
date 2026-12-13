@@ -497,6 +497,18 @@ class ConstitutiveRuntime:
             {'cue_ref':cue['id'],'issuer':'EXTERNAL_RESEARCH_FIXTURE','not_actor_memory':True})
         return {'receipt':receipt['id'],'cue':cue,'grade':GRADE}
 
+    def post_sourcefree_own_course_desk(self,spec):
+        """Present institutional service, not an autobiographical event."""
+        from .prospective_course_statement import post_sourcefree_own_course_desk
+        v,world=self.ledger.world(self.world_id)
+        result=post_sourcefree_own_course_desk(world,spec)
+        if result['status']=='ALREADY_POSTED':return result
+        committed=self.ledger.commit(self.world_id,v,world,{}, {},
+            'SOURCEFREE_PROSPECTIVE_OWN_COURSE_DESK',None,{
+                **result,'world_only_not_actor_experience':True,
+                'no_backfilled_reports_or_course_election':True,'grade':GRADE})
+        return {**result,'receipt':committed['id'],'grade':GRADE}
+
     def post_sourcefree_stock_means(self,spec):
         """Install present sourcefree conversion terms, not a person's acts."""
         from .material_provisioning import post_sourcefree_stock_means
@@ -2469,6 +2481,8 @@ class ConstitutiveRuntime:
                 body_before=bodily_before[aid],body_after=actors[aid]['body'])
             from .collective_interruption import conserve_interruption_sources
             conserve_interruption_sources(world,actors[aid],experience,objective_ref)
+            from .prospective_course_statement import conserve_material_course_sources
+            conserve_material_course_sources(world,actors[aid],experience,objective_ref)
             possible_joint_practice_genesis=possible_joint_practice(
                 actors[aid],experience,objective_ref)
             if personally_done and actor_attempt is not None:
@@ -2602,7 +2616,9 @@ class ConstitutiveRuntime:
             from .household_reproduction import current_selected_cargo_affect_sources,qualified_household_cargo_course_refs
             cargo_affect_sources=current_selected_cargo_affect_sources(world,actors[aid],experience,objective_ref)
             from .collective_interruption import qualified_interruption_refs
+            from .prospective_course_statement import qualified_material_course_refs
             affect_view={**care_view,'qualified_collective_interruption_refs':qualified_interruption_refs(world,actors[aid]),
+                         'qualified_material_course_refs':qualified_material_course_refs(world,actors[aid]),
                          'qualified_household_cargo_course_refs':qualified_household_cargo_course_refs(world,actors[aid])}
             lived_affects=possible_lived_affects(affect_view,experience,objective_ref,affective_selection,private_rehearsal,
                                                 household_courses=cargo_affect_sources)

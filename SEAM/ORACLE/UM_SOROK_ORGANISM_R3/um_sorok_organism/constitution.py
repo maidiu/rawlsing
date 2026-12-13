@@ -71,8 +71,11 @@ def materialize(actor,world):
     household_refs=qualified_household_cargo_course_refs(world,actor)
     from .collective_interruption import qualified_interruption_refs
     interruption_refs=qualified_interruption_refs(world,actor)
+    from .prospective_course_statement import qualified_material_course_refs
+    material_course_refs=qualified_material_course_refs(world,actor)
     projected={**actor,'qualified_aggregate_practice_world_refs':world_refs,
                'qualified_collective_interruption_refs':interruption_refs,
+               'qualified_material_course_refs':material_course_refs,
                'qualified_household_cargo_course_refs':household_refs,
                'qualified_vocal_livelihood_source_refs':vocal_refs,
                'qualified_statement_method_revision_refs':statement_refs,
@@ -100,6 +103,7 @@ def materialize(actor,world):
         fictional_practice_period_refs=copy(actor.get('fictional_practice_period_refs',[])),
         qualified_aggregate_practice_world_refs=world_refs,
         qualified_collective_interruption_refs=interruption_refs,
+        qualified_material_course_refs=material_course_refs,
         qualified_household_cargo_course_refs=household_refs,
         qualified_vocal_livelihood_source_refs=vocal_refs,
         qualified_statement_method_revision_refs=statement_refs,
@@ -611,6 +615,10 @@ def compose(constitution,access,limit=50):
         affect_basis=(f.get('lived_affect') or {}).get('basis',{})
         from .historical_private_self import addressed_self_affect_available
         if not addressed_self_affect_available(f,access):return False
+        course_scope=affect_basis.get('own_material_course_scope')
+        if course_scope is not None:
+            from .prospective_course_statement import material_course_affect_solicited
+            if not material_course_affect_solicited(course_scope,access):return False
         particular=affect_basis.get('particular_received_comparison_scope')
         if particular is not None:
             from .expectation_afterlife import particular_received_affect_solicited

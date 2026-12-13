@@ -1576,7 +1576,7 @@ def prospective_ensemble_affects(actor,course):
     return rows[-8:]
 
 
-def _lived_affect_basis(owner,receipt,kind,sign=None,comparison=None,parent=None,household_course=None,motif_ref=None,address_ref=None,interruption_ref=None,practice_source=None):
+def _lived_affect_basis(owner,receipt,kind,sign=None,comparison=None,parent=None,household_course=None,motif_ref=None,address_ref=None,interruption_ref=None,practice_source=None,material_course_ref=None):
     a=_lived_owner(owner);p,e=receipt
     b={'formation_source':'LIVED_FORM_AFFECT','actor':a['id'],'current_event_ref':e['event_ref'],
        'current_experience_ref':e['experience_ref'],'clock':e['clock'],'location':e['location'],
@@ -1586,6 +1586,7 @@ def _lived_affect_basis(owner,receipt,kind,sign=None,comparison=None,parent=None
     if kind!='EXERCISED_LIVED_AFFECT_MOTIF' and motif_ref is not None:return None
     if kind!='ADDRESSED_SELF_ENCOUNTER' and address_ref is not None:return None
     if kind!='OWN_COLLECTIVE_INTERRUPTION' and interruption_ref is not None:return None
+    if kind!='OWN_MATERIAL_COURSE_RESULT' and material_course_ref is not None:return None
     from .particular_practice_affect import SOURCE as PARTICULAR_PRACTICE, SCOPE as PRACTICE_SCOPE
     if kind!=PARTICULAR_PRACTICE and practice_source is not None:return None
     if kind in ('RECEIVED_SIGN','EXERCISED_PREPROJECT_RECOVERY','OWN_SELECTED_HOUSEHOLD_COURSE','EXERCISED_LIVED_AFFECT_MOTIF',PARTICULAR_PRACTICE):
@@ -1634,6 +1635,14 @@ def _lived_affect_basis(owner,receipt,kind,sign=None,comparison=None,parent=None
             source=exercised_preproject_recovery_source(a,e['event_ref'],e['experience_ref'],sign)
             if not source:return None
             b['preproject_recovery_exercise']=source
+    elif kind=='OWN_MATERIAL_COURSE_RESULT':
+        if sign is None or comparison is not None or household_course is not None or parent is not None:return None
+        from .prospective_course_statement import local_material_course_source
+        rows=[r for r in p.get('own_material_course_sources',[]) if r.get('id')==material_course_ref
+              and r.get('statement',{}).get('statement_cue_ref')==sign]
+        if len(rows)!=1 or local_material_course_source(a,p,e,rows[0]['statement'])!=rows[0]:return None
+        b['own_material_course_source']=copy(rows[0]);b['own_material_course_scope']=copy(rows[0]['scope'])
+        b['cue_terms']=['own_course_inquiry']
     elif kind=='OWN_COLLECTIVE_INTERRUPTION':
         if sign is None or comparison is not None or household_course is not None or parent is not None:return None
         from .collective_interruption import local_interruption_source
@@ -1743,6 +1752,10 @@ def _lived_affect_basis(owner,receipt,kind,sign=None,comparison=None,parent=None
         if kind=='RECEIVED_SIGN' and parent not in p.get('pre_event_affective_recruitment_analytic_only',[]):return None
         old=f['lived_affect']['basis']
         if old['clock']>=e['clock']:return None
+        # A material-course valuation cannot silently generalize to arbitrary inspection.
+        if old.get('own_material_course_scope') is not None:
+            if kind not in ('PRIVATE_COMPARISON','NONDECLARATIVE_REPRESENTATION'):return None
+            b['own_material_course_scope']=copy(old['own_material_course_scope'])
         b['object_affect_constitution']=_lived_affect_object(a,f)
         practice=(b.get('exercised_lived_affect_motif_source') or {}).get('mediated_practice_course')
         if practice is not None:
@@ -1813,6 +1826,8 @@ def _lived_affect_basis(owner,receipt,kind,sign=None,comparison=None,parent=None
 
 
 def _lived_affect_scope(b):
+    material_course=b.get('own_material_course_scope')
+    if isinstance(material_course,dict):return {'locations':[material_course['location']]}
     practice=b.get('mediated_practice_scope')
     if isinstance(practice,dict):return {'locations':[practice['location']]}
     ensemble=b.get('ensemble_affect_scope')
@@ -1864,11 +1879,14 @@ def lived_affect_standing(owner,form,seen=frozenset()):
         interruption=b.get('own_collective_interruption_source')
         refs=a.get('qualified_collective_interruption_refs')
         if interruption is not None and refs is not None and interruption.get('id') not in refs:return False
+        material_course=b.get('own_material_course_source')
+        material_refs=a.get('qualified_material_course_refs')
+        if material_course is not None and material_refs is not None and material_course.get('id') not in material_refs:return False
         household=b.get('own_household_cargo_course')
         if household is not None and qualified is not None and household.get('id') not in qualified:return False
         motif=(b.get('exercised_lived_affect_motif_source') or {}).get('motif_ref')
         address=(b.get('addressed_self_encounter') or {}).get('own_address',{}).get('id')
-        fresh=_lived_affect_basis(a,receipt,b.get('source_kind'),b.get('current_cue_ref'),b.get('private_comparison_ref'),parent,household,motif,address,(interruption or {}).get('id'),b.get('particular_practice_source'))
+        fresh=_lived_affect_basis(a,receipt,b.get('source_kind'),b.get('current_cue_ref'),b.get('private_comparison_ref'),parent,household,motif,address,(interruption or {}).get('id'),b.get('particular_practice_source'),**({'material_course_ref':material_course['id']} if material_course else {}))
         if fresh!=b or rec.get('depth')!=depth:return False
     return True
 
@@ -1943,6 +1961,10 @@ def possible_lived_affects(actor,experience,event_ref,selected=None,private_comp
                 append(_lived_affect_basis(actor,receipt,'OWN_SELECTED_HOUSEHOLD_COURSE',
                     sign=sign,parent=parent,household_course=course))
     if experience.get('own_action')=='INSPECT' and experience.get('status')=='PERFORMED':
+        for row in p.get('own_material_course_sources',[]):
+            if row['id'] in actor.get('qualified_material_course_refs',[]):
+                append(_lived_affect_basis(actor,receipt,'OWN_MATERIAL_COURSE_RESULT',
+                    sign=row['statement']['statement_cue_ref'],material_course_ref=row['id']))
         refs=actor.get('qualified_collective_interruption_refs',[])
         for row in p.get('own_collective_interruption_sources',[]):
             if row['id'] in refs:
@@ -2031,7 +2053,7 @@ def admit_lived_affect(actor,experience,event_ref,proposal,issued):
     if set(proposal)!={'kind','basis','affect_name','personal_sense','course_orientation'} or proposal['basis'] not in issued:
         raise ValueError('LIVED_AFFECT_UNISSUED_HISTORY')
     b=proposal['basis'];receipt=_lived_receipt(actor,event_ref,experience.get('ref'))
-    if not receipt or _lived_affect_basis(actor,receipt,b['source_kind'],b.get('current_cue_ref'),b.get('private_comparison_ref'),b.get('object_affect_ref'),b.get('own_household_cargo_course'),(b.get('exercised_lived_affect_motif_source') or {}).get('motif_ref'),(b.get('addressed_self_encounter') or {}).get('own_address',{}).get('id'),(b.get('own_collective_interruption_source') or {}).get('id'),b.get('particular_practice_source'))!=b:
+    if not receipt or _lived_affect_basis(actor,receipt,b['source_kind'],b.get('current_cue_ref'),b.get('private_comparison_ref'),b.get('object_affect_ref'),b.get('own_household_cargo_course'),(b.get('exercised_lived_affect_motif_source') or {}).get('motif_ref'),(b.get('addressed_self_encounter') or {}).get('own_address',{}).get('id'),(b.get('own_collective_interruption_source') or {}).get('id'),b.get('particular_practice_source'),**({'material_course_ref':b['own_material_course_source']['id']} if b.get('own_material_course_source') else {}))!=b:
         raise ValueError('LIVED_AFFECT_STALE_HISTORY')
     for k,limit in (('affect_name',80),('personal_sense',400)):
         v=proposal[k]
