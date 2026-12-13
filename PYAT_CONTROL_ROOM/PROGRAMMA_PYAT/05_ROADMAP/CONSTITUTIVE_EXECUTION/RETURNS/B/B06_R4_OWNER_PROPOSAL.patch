@@ -1,0 +1,165 @@
+--- a/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/cei_slice.py
++++ b/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/cei_slice.py
+@@ -3,6 +3,7 @@
+ import argparse
+ import hashlib
+ import json
++import math
+ import subprocess
+ import time
+ from pathlib import Path
+@@ -43,8 +44,16 @@
+     raise ValueError('NONFINITE_JSON_NUMBER:' + value)
+ 
+ 
++def finite_float(value):
++    number = float(value)
++    if not math.isfinite(number):
++        nonfinite(value)
++    return number
++
++
+ def strict_json(value):
+-    return json.loads(value, object_pairs_hook=strict_object, parse_constant=nonfinite)
++    return json.loads(value, object_pairs_hook=strict_object, parse_constant=nonfinite,
++                      parse_float=finite_float)
+ 
+ 
+ def load(raw, key, expected):
+@@ -168,12 +177,8 @@
+                           next_action=r.get('g4_next_action', r.get('smallest_next_work')),
+                           retained_negative=r.get('retained_negative'))
+         if source is not None:
+-            state = r.get('operational_currentness_r1', {})
+-            selected = state.get('source_specific', {}).get(source)
+-            result['source_specific'] = dict(source=source,
+-                grade='RECORDED_SOURCE_SPECIFIC_NOT_LIVE_SELECTION' if selected else 'NO_RECORD_AT_THIS_CUT_NOT_DENIAL',
+-                record={k: selected[k] for k in ('candidate_runner', 'rights', 'holds_by_mode', 'physical')
+-                        if k in selected} if selected else None)
++            from cei_views import source_specific
++            result['source_specific'] = source_specific(r, source)
+         if 'golddust' in s:
+             g = s['golddust']
+             result['golddust'] = dict(priority=g['priority'], reference=g['reference'],
+@@ -225,13 +230,17 @@
+     p.add_argument('--limit', type=int, default=10)
+     p.add_argument('--expand', action='store_true')
+     p.add_argument('--proposal', type=Path)
++    p.add_argument('--verify-evidence', action='store_true',
++                   help='RECEIVE only: verify exact evidence bytes, not authority or grade')
+     a = p.parse_args()
+     if bool(a.resolver_root) != bool(a.candidate_root):
+         p.error('resolver-root and candidate-root must be supplied together')
+     if a.resolver_root and (a.cut != 'candidate' or a.view not in ('STATE', 'BUILD')):
+         p.error('the pinned candidate resolver can only qualify candidate STATE/BUILD')
+-    if a.source and a.view not in ('STATE', 'BUILD'):
+-        p.error('--source applies to STATE/BUILD')
++    if a.source and a.view not in ('STATE', 'BUILD', 'FRONTIER'):
++        p.error('--source applies to STATE/BUILD/FRONTIER')
++    if a.verify_evidence and a.view != 'RECEIVE':
++        p.error('--verify-evidence applies to RECEIVE only')
+     if a.view in ('IMPACT', 'FRONTIER', 'RECEIVE'):
+         import cei_views as v
+         side = int(a.cut == 'candidate')
+@@ -242,7 +251,9 @@
+                 p.error('first RECEIVE scope is component/seam documentary fields only')
+             proposal = strict_json(a.proposal.read_bytes())
+             result = v.receive_preview(read_table(a.repo, a.table, side), proposal,
+-                                       source_lock(a.table, side), blob, same_value)
++                                       source_lock(a.table, side), blob, same_value,
++                                       evidence_reader=(lambda commit, path: git(a.repo, 'show', commit+':'+path))
++                                       if a.verify_evidence else None)
+         else:
+             if a.table != v.SEAMS:
+                 p.error('IMPACT/FRONTIER use the existing seam and INDEX source locks')
+@@ -253,7 +264,7 @@
+                 result = v.impact(seams, index, a.id, lock, blob, a.offset, a.limit, a.expand)
+             else:
+                 agenda = git(a.repo, 'show', BASE + ':' + G4 + v.AGENDA)
+-                result = v.frontier(seams, index, a.id, lock, blob, agenda, BASE, a.offset, a.limit)
++                result = v.frontier(seams, index, a.id, lock, blob, agenda, BASE, a.offset, a.limit, source=a.source)
+             result['scope_identity_lock'] = source_lock(v.INDEX, side)
+         result['authority'] = 'SOURCE_DERIVED_ONLY__NO_NEW_SELECTION_OR_NATIVE_RECEIVING'
+     elif a.view == 'COMPARE':
+--- a/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/cei_views.py
++++ b/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/cei_views.py
+@@ -46,6 +46,10 @@
+                   required_input=r['required_input'],
+                   actual_recorded=dict(producer=actual.get('producer_or_boundary'),
+                                        reader=actual.get('first_import_call_or_absence'),
++                                       emitted_contract_or_artifact=actual.get('emitted_contract_or_artifact'),
++                                       compatibility_and_scope=actual.get('compatibility_and_scope'),
++                                       recorded_version_cut=r.get('current', {}).get('version_cut'),
++                                       recorded_this_worker_tests=r.get('current', {}).get('this_worker_tests'),
+                                        grade=r.get('current', {}).get('status'),
+                                        proof_grade=r.get('current', {}).get('proof_grade'),
+                                        original_native=actual.get('original35_native_transport')),
+@@ -95,7 +99,16 @@
+                 execution_authorized=False, production_certified=False)
+ 
+ 
+-def frontier(seams, index, identity, lock, blob, agenda_raw, base, offset=0, limit=10):
++def source_specific(row, source):
++    """Same source record projection as STATE/BUILD; absence is not denial."""
++    selected = row.get('operational_currentness_r1', {}).get('source_specific', {}).get(source)
++    return dict(source=source,
++                grade='RECORDED_SOURCE_SPECIFIC_NOT_LIVE_SELECTION' if selected is not None else 'NO_RECORD_AT_THIS_CUT_NOT_DENIAL',
++                record={k: selected[k] for k in ('candidate_runner', 'rights', 'holds_by_mode', 'physical')
++                        if k in selected} if selected is not None else None)
++
++
++def frontier(seams, index, identity, lock, blob, agenda_raw, base, offset=0, limit=10, source=None):
+     if blob(agenda_raw) != AGENDA_BLOB:
+         raise ValueError('WRONG_DESIGNATED_AGENDA_BLOB')
+     agenda = agenda_raw.decode('utf-8')
+@@ -122,6 +135,8 @@
+                             recorded_work_disposition=s.get('current_work_disposition'),
+                             remaining=remaining,next_action=r.get('g4_next_action',r['smallest_next_work']),
+                             retained_negative=r.get('retained_negative')))
++        if source is not None:
++            entries[-1]['source_specific'] = source_specific(r, source)
+     def groups(mapping):
+         return [(k,list(dict.fromkeys(v))) for k,v in mapping.items() if len(set(v))>1]
+     return dict(view='FRONTIER', scope=identity, scope_kind=kind, source_lock=lock,
+@@ -135,7 +150,7 @@
+                 execution_authorized=False,production_certified=False)
+ 
+ 
+-def receive_preview(rows, proposal, lock, blob, same_value):
++def receive_preview(rows, proposal, lock, blob, same_value, evidence_reader=None):
+     """Expected-preimage preview only, adapted from NM's guarded delta contract.
+ 
+     Restrict this first slice to existing documentary text fields. Never write
+@@ -162,12 +177,31 @@
+     for item in ev:
+         if type(item) is not dict or set(item)!={'commit','path','blob','grade'} or not all(type(v) is str and v for v in item.values()) or not all(re.fullmatch('[0-9a-f]{40}',item[k]) for k in ('commit','blob')):
+             raise ValueError('INVALID_EVIDENCE_LOCATOR')
++    verification='LOCATORS_SHAPE_CHECKED__QUALIFICATION_NOT_PROMOTED'
++    if evidence_reader is not None:
++        seen=set()
++        for item in ev:
++            locator=(item['commit'],item['path'])
++            path=item['path']
++            if (path.startswith('/') or any(part in ('','.','..') for part in path.split('/'))
++                    or '\\' in path or ':' in path or any(ord(c)<32 for c in path)):
++                raise ValueError('INVALID_EVIDENCE_PATH')
++            if locator in seen:
++                raise ValueError('DUPLICATE_EVIDENCE_LOCATOR')
++            seen.add(locator)
++            try:
++                material=evidence_reader(*locator)
++            except Exception as exc:
++                raise ValueError('EVIDENCE_BYTES_UNAVAILABLE:'+':'.join(locator)) from exc
++            if type(material) is not bytes or blob(material)!=item['blob']:
++                raise ValueError('WRONG_EVIDENCE_BLOB:'+':'.join(locator))
++        verification='EXACT_LOCATOR_BYTES_CHECKED__QUALIFICATION_NOT_PROMOTED'
+     changed=deepcopy(row);changed[field]=after
+     encoded=json.dumps(changed,sort_keys=True,ensure_ascii=False,separators=(',',':'),allow_nan=False).encode()
+     return dict(view='RECEIVE',id=ident,source_lock=lock,expected_row_blob=blob(raw),
+                 field_delta=dict(field=field,old=before,new=after),
+                 preview_semantic_sha256=hashlib.sha256(encoded).hexdigest(),
+-                evidence=ev,evidence_verification='LOCATORS_SHAPE_CHECKED__QUALIFICATION_NOT_PROMOTED',
++                evidence=ev,evidence_verification=verification,
+                 justification=proposal['justification'],adverse=proposal['adverse'],
+                 disposition='PREVIEW_ONLY__NO_NATIVE_WRITE_OR_RECEIPT',
+                 competent_route=ROUTE,paired_progress='COMPETENT_OWNER_ONLY__NO_CHANGE_BY_QUERY',
