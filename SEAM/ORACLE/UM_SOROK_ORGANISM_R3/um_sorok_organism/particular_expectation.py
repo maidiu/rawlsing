@@ -265,6 +265,95 @@ def particular_affect_bases(owner, exp, experience, event):
     return out[:2]
 
 
+def _private_affect_basis(owner,exp,parent,rec):
+    """Actual comparison of a retained received situation, not invented recollection.
+
+    The earlier affect is a possible object of a newly constituted valuation.
+    The original private language need not have described the analytic affect.
+    Keep the parent's operative recipient/site; no context transfer by thought.
+    """
+    from .reflective_regulation import private_comparison_standing
+    aid=owner.get('id')
+    if (parent.get('depth')!=1 or 'particular_private_comparison_basis' in parent.get('basis',{})
+            or not particular_affect_stands(owner,exp,parent)
+            or rec.get('actor')!=aid or rec.get('realization_mode')!='ACTOR_LIMITED_SELF_LANGUAGE'
+            or not isinstance(rec.get('imagined_content'),str) or not rec['imagined_content'].strip()
+            or not private_comparison_standing(owner,aid,rec)):return None
+    event=rec.get('event_ref');ex=rec.get('experience_ref')
+    paths=owner.get('evidence_paths',[])
+    old=_one([i for i,p in enumerate(paths) if p.get('event')==parent.get('origin_event_ref')])
+    now=_one([i for i,p in enumerate(paths) if p.get('event')==event])
+    ep=_one([e for e in owner.get('lived_genesis_episodes',[]) if e.get('event_ref')==event])
+    if (old is None or now is None or old>=now or not ep
+            or ep.get('actor')!=aid or ep.get('experience_ref')!=ex
+            or ep.get('id')!=stable_id('personally_lived_genesis_episode',{'actor':aid,'event':event,'experience':ex})
+            or ep.get('actor_felt_attempt')!='WAIT' or ep.get('unfinished_own_activity') is not False
+            or ep.get('clock')!=rec.get('clock') or ep.get('location')!=rec.get('location')
+            or ep.get('selected_project_refs')!=[]):return None
+    options=[q.get('option',{}) for q in rec['comparison_sources']]
+    if rec.get('id')!=stable_id('private_rehearsal',{'actor':aid,'event':event,
+                                                    'option':options[0].get('rehearsal_id')}):return None
+    basis=parent['basis'];matches=[]
+    for q in options:
+        w=q.get('received_event_memory')
+        if (not isinstance(w,dict) or q.get('memory_event_ref')!=parent['origin_event_ref']
+                or q.get('memory_experience_ref')!=basis['current_experience_ref']
+                or w.get('event_ref')!=parent['origin_event_ref']
+                or w.get('sign_ref')!=basis['current_cue_ref']
+                or w.get('source_actor')!=exp[KEY]['recipient_ref']
+                or q.get('historical_received_cue_refs')!=[basis['current_cue_ref']]
+                or q.get('affect_ref') is not None
+                or any(k in q for k in ('relation_object','lived_affect_object','affective_motif_object',
+                                        'material_investment_object','operative_self_object'))):continue
+        matches.append(q)
+    q=_one(matches)
+    if not q:return None
+    return {'expectation_ref':exp['id'],'project_ref':exp['project_id'],
+            'origin_event_ref':exp['origin_event'],'current_event_ref':event,
+            'current_experience_ref':ex,'current_cue_ref':None,'location':basis['location'],
+            'cue_terms':copy(basis['cue_terms']),'object_affect_ref':parent['id'],KEY:copy(exp[KEY]),
+            'particular_private_comparison_basis':{
+                'comparison_ref':rec['id'],'comparison_digest':digest(rec),
+                'selected_memory_ref':q['memory_ref'],'selected_memory_option_ref':q['rehearsal_id'],
+                'historical_sign_ref':basis['current_cue_ref'],'parent_digest':digest(parent),
+                'private_location':rec['location'],
+                'not_new_perception_or_context_transfer':True}}
+
+
+def particular_private_affect_offers(owner,experience,event):
+    if (experience.get('actor')!=owner.get('id') or experience.get('own_action')!='WAIT'
+            or experience.get('status')!='PERFORMED' or experience.get('participated') is not True):return []
+    rec=_one([r for m in owner.get('memories',[]) for r in m.get('private_rehearsals',[])
+              if r.get('event_ref')==event and r.get('experience_ref')==experience.get('ref')])
+    if not rec or rec.get('location')!=experience.get('location') or rec.get('clock')!=experience.get('clock'):return []
+    active={p['id'] for p in owner.get('projects',[]) if p.get('status','active')=='active'}
+    out=[]
+    for exp in owner.get('expectations',[])[-256:]:
+        if KEY not in exp or exp.get('project_id') not in active:continue
+        for parent in exp.get('affective_organizations',[]):
+            if parent.get('depth')!=1:continue
+            if any(a.get('basis',{}).get('object_affect_ref')==parent.get('id')
+                   and a.get('origin_event_ref')==event for a in exp['affective_organizations']):continue
+            b=_private_affect_basis(owner,exp,parent,rec)
+            if b:out.append(b)
+            if len(out)>=4:return out
+    return out
+
+
+def _private_affect_standing(owner,exp,aff):
+    b=aff.get('basis',{});v=b.get('particular_private_comparison_basis')
+    if (not isinstance(v,dict) or aff.get('depth')!=2 or aff.get('actor')!=owner.get('id')
+            or aff.get('expectation_ref')!=exp.get('id') or aff.get('project_ref')!=exp.get('project_id')
+            or aff.get('origin_event_ref')!=b.get('current_event_ref')
+            or not all(_text(aff.get(k)) for k in ('affect_name','personal_sense'))
+            or aff.get('course_orientation') not in ('APPROACH','WITHHOLD','NO_DIRECT_TENDENCY')
+            or aff.get('id')!=stable_id('activity_affect',{'actor':owner['id'],'basis':b})):return False
+    parent=_one([a for a in exp.get('affective_organizations',[]) if a.get('id')==b.get('object_affect_ref')])
+    rec=_one([r for m in owner.get('memories',[]) for r in m.get('private_rehearsals',[])
+              if r.get('id')==v.get('comparison_ref')])
+    return bool(parent and rec and _private_affect_basis(owner,exp,parent,rec)==b)
+
+
 def particular_affect_stands(owner, exp, aff):
     """Historical standing survives later contradictory appraisals.
 
@@ -272,6 +361,7 @@ def particular_affect_stands(owner, exp, aff):
     constraints of later recruitment. Neither may be inferred from standing.
     """
     b=aff.get('basis',{})
+    if 'particular_private_comparison_basis' in b:return _private_affect_standing(owner,exp,aff)
     if (not origin_stands(owner,exp) or b.get(KEY)!=exp[KEY]
             or aff.get('actor')!=owner.get('id') or aff.get('expectation_ref')!=exp['id']
             or aff.get('project_ref')!=exp['project_id'] or b.get('project_ref')!=exp['project_id']
