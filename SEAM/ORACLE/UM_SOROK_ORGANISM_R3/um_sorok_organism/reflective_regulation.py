@@ -305,7 +305,7 @@ def qualify_received_event_memory(actor,experience,event_ref,entry,candidate):
     if not received_event_memory_standing(actor,actor['id'],entry):raise ValueError('RECEIVED_EVENT_MEMORY_UNQUALIFIED')
 
 
-def offer_private_rehearsals(actor,clock,location,available_operations,*,body=None, comparison=False,
+def _iter_private_rehearsals(actor,clock,location,available_operations,*,body=None, comparison=False,
                              _ordinary_memory_refs=None):
     """Actor-local, finite recollective opportunities; no matching external cue required.
 
@@ -313,16 +313,16 @@ def offer_private_rehearsals(actor,clock,location,available_operations,*,body=No
     archive. An affect acquired in the same lived event may be its object.
     Nondeclarative traces do not become explicit remembered propositions.
     """
-    if not _capacity(actor['body'] if body is None else body):return []
-    if 'WAIT' not in available_operations:return []
+    if not _capacity(actor['body'] if body is None else body):return
+    if 'WAIT' not in available_operations:return
     means=[m for m in _PRIVATE_MEANS if m in available_operations]
-    if not means:return []
-    aid=actor['id'];out=[]
+    if not means:return
+    aid=actor['id']
     # Limit what is offered, not the age of evidence. A memory that remains
     # explicitly accessible is not silently forgotten because unrelated
     # events displaced its origin from an arbitrary tail window.
     from .historical_memory_access import restored_access_qualified
-    if _ordinary_memory_refs is not None and not comparison:return []
+    if _ordinary_memory_refs is not None and not comparison:return
     memories=[m for m in actor.get('memories',[]) if m.get('status')=='ACTOR_ACCESSIBLE'
               and (_ordinary_memory_refs is None or m.get('id') in _ordinary_memory_refs)
               and restored_access_qualified(actor,m,clock)
@@ -406,13 +406,18 @@ def offer_private_rehearsals(actor,clock,location,available_operations,*,body=No
                 if (path.get('focal_encounter')!=receipt
                         or receipt.get('cue_ref') not in cues):continue
                 basis['focal_encounter']=copy(receipt)
-            out.append({**basis,'rehearsal_id':stable_id('private_rehearsal_option',basis),
+            yield {**basis,'rehearsal_id':stable_id('private_rehearsal_option',basis),
                         'remembered_content_hypothesis':m['content'][:400],
                         'affective_object':copy(aff) if aff else None,
                         'not_current_perception_or_accurate_memory_proof':True,
-                        'carrier_operation':'WAIT','grade':GRADE})
-            if len(out)>=12:return out
-    return out
+                        'carrier_operation':'WAIT','grade':GRADE}
+
+
+def offer_private_rehearsals(actor,clock,location,available_operations,*,body=None, comparison=False,
+                             _ordinary_memory_refs=None):
+    from itertools import islice
+    return list(islice(_iter_private_rehearsals(actor,clock,location,available_operations,body=body,
+                           comparison=comparison,_ordinary_memory_refs=_ordinary_memory_refs),12))
 
 
 def _historical_relation_object(history, memory, relation_ref):
@@ -704,10 +709,9 @@ def offer_private_comparisons(actor,clock,location,available_operations,*,body=N
     origins, not a Cartesian product or a pre-authored meaning association.
     Cross-setting recollection grants no transferred practical capacity.
     """
-    rows=offer_private_rehearsals(actor,clock,location,available_operations,body=body,comparison=True)
-    # Keep distinct origins; a memory's affective and memory-only forms are
-    # both legitimate but are not two different historical occurrences.
-    rows=[q for q in rows if _comparison_source_witness(actor,actor['id'],q)]
+    from itertools import islice
+    source=_iter_private_rehearsals(actor,clock,location,available_operations,body=body,comparison=True)
+    rows=[q for q in islice(source,12) if _comparison_source_witness(actor,actor['id'],q)]
     # Offer separately selected relation objects only from actual accessible
     # memories of their founding event. No arbitrary private iceberg browse.
     variants=[]
@@ -842,8 +846,14 @@ def offer_private_comparisons(actor,clock,location,available_operations,*,body=N
         opt['rehearsal_id']=stable_id('private_rehearsal_option',basis)
         if _comparison_source_witness(actor,actor['id'],opt):self_objects.append(opt)
     rows+=self_objects
-    rows=[q for q in rows if not q.get('private_motif_memory') or q.get('affective_motif_object',{}).get('motif_ref')==q['private_motif_memory']['motif_ref']]
-    return rows if len({q['memory_event_ref'] for q in rows})>=2 else []
+    def motif_consistent(q):
+        return not q.get('private_motif_memory') or q.get('affective_motif_object',{}).get('motif_ref')==q['private_motif_memory']['motif_ref']
+    rows=[q for q in rows if motif_consistent(q)]
+    from .comparison_reserve import complete_distinct_roster
+    # M1's independent founding-memory/self-object recovery above stays
+    # untouched. Seek a reserve ONLY if every native family still fails to
+    # provide a pair. Nothing becomes accessible merely by age or type.
+    return complete_distinct_roster(rows,source,lambda q: motif_consistent(q) and _comparison_source_witness(actor,actor['id'],q))
 
 
 def private_comparison_standing(history, aid, rec, *, product_validator=None):
@@ -1271,19 +1281,19 @@ def _nondeclarative_source_standing(owner,source):
     return len(rows)==1 and rows[0].get('nondeclarative_source')==source and nondeclarative_trace_source(a,rows[0],source.get('form_ref'),source.get('cue_ref'))==source
 
 
-def offer_nondeclarative_representations(actor,clock,location,operations,*,body=None):
+def offer_nondeclarative_representations(actor,clock,location,operations,*,body=None,carrier_operation='WAIT'):
     # Nonlinguistic representation persists into maturity. Mature memory
     # comparison has its own gate and never manufactures a memory of infancy.
     b=actor['body'] if body is None else body
-    if not _nondeclarative_capacity(b) or 'WAIT' not in operations:return []
+    if carrier_operation not in ('WAIT','REST') or not _nondeclarative_capacity(b) or carrier_operation not in operations:return []
     rows=[]
     for t in reversed(actor.get('traces',[])):
         s=t.get('nondeclarative_source')
         if not s or s['clock']>=clock or not _nondeclarative_source_standing(actor,s):continue
         basis={'actor':actor['id'],'as_of_clock':clock,'location':location,'source':copy(s),
-               'carrier_operation':'WAIT','not_current_perception_or_inner_speech':True}
+               'carrier_operation':carrier_operation,'not_current_perception_or_inner_speech':True}
         rows.append({**basis,'rehearsal_id':stable_id('nondeclarative_representation_option',basis)})
-        if len(rows)>=12:break
+        if len(rows)>=(4 if carrier_operation=='REST' else 12):break
     return rows
 
 
@@ -1325,13 +1335,18 @@ def nondeclarative_representation_standing(owner,rec):
     a=_lived_owner(owner);rows=rec.get('representation_sources',[])
     if len(rows) not in (1,2) or len({q.get('source',{}).get('event_ref') for q in rows})!=len(rows):return False
     companion=rec.get('mature_memory_companion')
+    from .private_activity_carrier import carrier_for_rows,rest_path
+    carrier=carrier_for_rows(rows,companion)
+    if carrier is None or (carrier=='REST')!=(rec.get('concurrent_carrier_operation')=='REST'):return False
     ident={'actor':a['id'],'event':rec.get('event_ref'),'options':[q.get('rehearsal_id') for q in rows]}
     if companion:ident['mature_companion']=companion.get('companion_id')
     if rec.get('actor')!=a['id'] or rec.get('id')!=stable_id('nondeclarative_representation',ident):return False
     receipt=_lived_receipt(a,rec.get('event_ref'),rec.get('experience_ref'))
     if not receipt:return False
     path,ep=receipt
-    if (not performed_episode(a,ep) or path.get('own_action')!='WAIT' or path.get('selected_project_refs')!=[] or ep.get('actor_felt_attempt')!='WAIT'
+    if carrier=='REST' and not rest_path(path,ep):return False
+    if carrier=='WAIT' and ('concurrent_carrier_operation' in rec or 'concurrent_nondeclarative_carrier_analytic_only' in path):return False
+    if (not performed_episode(a,ep) or path.get('own_action')!=carrier or path.get('selected_project_refs')!=[] or ep.get('actor_felt_attempt')!=carrier
             or path.get('nondeclarative_representation_analytic_only')!=[q['rehearsal_id'] for q in rows]
             or ep.get('clock')!=rec.get('clock') or ep.get('location')!=rec.get('location')):return False
     if companion:
@@ -1351,12 +1366,18 @@ def nondeclarative_representation_standing(owner,rec):
 
 def perform_nondeclarative_representation(actor,experience,event_ref,selection,before):
     ch=selection['private_rehearsal'];rows=ch['nondeclarative_options']
-    if (len(rows) not in (1,2) or experience.get('own_practical_selection')!=selection or experience.get('own_action')!='WAIT'
+    from .private_activity_carrier import carrier_for_rows,rest_selection
+    carrier=carrier_for_rows(rows,ch.get('mature_memory_companion'))
+    if (carrier=='REST' and experience.get('actor')==actor['id'] and experience.get('own_practical_selection')==selection
+            and experience.get('own_action')=='REST' and rest_selection(selection)
+            and experience.get('status') in ('BLOCKED','PARTIAL')):return None
+    if (carrier is None or experience.get('own_practical_selection')!=selection or experience.get('own_action')!=carrier
             or experience.get('status')!='PERFORMED' or experience.get('participated') is not True
             or selection.get('status')!='ACTOR_POLICY_PRACTICAL_ATTEMPT' or selection.get('selected_project_refs')!=[]
             or selection.get('possible_end_trial') is not None or experience.get('actor')!=actor['id']):
         raise ValueError('NONDECLARATIVE_NO_ACTUAL_SELECTED_INTERVAL')
-    options=offer_nondeclarative_representations(actor,experience['clock']-1,experience['location'],['WAIT'],body=before)
+    if carrier=='REST' and not rest_selection(selection):raise ValueError('CONCURRENT_REST_INVALID_SELECTION')
+    options=offer_nondeclarative_representations(actor,experience['clock']-1,experience['location'],[carrier],body=before,carrier_operation=carrier)
     if not all(q in options for q in rows) or len({q['source']['event_ref'] for q in rows})!=len(rows):raise ValueError('NONDECLARATIVE_STALE_OR_SAME_SOURCE')
     companion=ch.get('mature_memory_companion')
     ident={'actor':actor['id'],'event':event_ref,'options':[q['rehearsal_id'] for q in rows]}
@@ -1368,7 +1389,7 @@ def perform_nondeclarative_representation(actor,experience,event_ref,selection,b
         ident['mature_companion']=companion['companion_id']
     rec={'id':stable_id('nondeclarative_representation',ident),
         'actor':actor['id'],'event_ref':event_ref,'experience_ref':experience['ref'],'clock':experience['clock'],'location':experience['location'],
-        'representation_sources':copy(rows),**({'mature_memory_companion':copy(companion)} if companion else {}),'private_activity_not_new_world_event':True,'no_inner_speech_or_verified_memory':True,'grade':GRADE}
+        'representation_sources':copy(rows),**({'concurrent_carrier_operation':'REST'} if carrier=='REST' else {}),**({'mature_memory_companion':copy(companion)} if companion else {}),'private_activity_not_new_world_event':True,'no_inner_speech_or_verified_memory':True,'grade':GRADE}
     if not nondeclarative_representation_standing(actor,rec):raise ValueError('NONDECLARATIVE_RECEIPT_NO_STANDING')
     t=next(x for x in actor['traces'] if x['id']==rows[0]['source']['trace_ref']);t.setdefault('private_representations',[]).append(rec)
     return rec

@@ -834,6 +834,8 @@ class ConstitutiveRuntime:
             from .reflective_regulation import offer_nondeclarative_representations,offer_mature_nondeclarative_companions
             mature_companions=(offer_mature_nondeclarative_companions(actor,world['clock'],e.location,[o['action'] for o in options]) if requesting_actor is None else [])
             nondeclarative_options=(offer_nondeclarative_representations(actor,world['clock'],e.location,[o['action'] for o in options]) if requesting_actor is None else [])
+            from .private_activity_carrier import rest_carrier_available,attach_rest_options
+            rest_nondeclarative_options=(offer_nondeclarative_representations(actor,world['clock'],e.location,[o['action'] for o in options],carrier_operation='REST') if requesting_actor is None and rest_carrier_available(options) else [])
             comparison_options=(offer_private_comparisons(actor,world['clock'],e.location,[o['action'] for o in options]) if requesting_actor is None else [])
             from .reflective_regulation import private_language_speech_sources
             # Exact retained articulation may supply a particular voluntary
@@ -867,7 +869,7 @@ class ConstitutiveRuntime:
                     if any(c.get('visitor_speech_addressed_to_recipient') is True
                            for c in e.cues) else None))
                 if requesting_actor is None and any(o['action']=='ORIENT' for o in options) else [])
-            proposed=self.semantic.proposal('actor_attempt',{'actor':{'id':actor_id,'role':actor['role'],
+            actor_packet={'actor':{'id':actor_id,'role':actor['role'],
                 'body':copy(actor['body'])},
                 'accessible':{k:v for k,v in asdict(e).items() if k!='inaccessible_count'},
                 'situated':situated,'options':options,
@@ -885,7 +887,10 @@ class ConstitutiveRuntime:
                 **({'focal_encounter_options':focal_options} if focal_options else {}),
                 'possible_end_trial_does_not_establish_motive':True,
                 'selected_option_is_not_conscious_intent':True,
-                'requesting_actor':requesting_actor,'requesting_action':requesting_action})
+                'requesting_actor':requesting_actor,'requesting_action':requesting_action}
+            actor_packet=attach_rest_options(actor_packet,rest_nondeclarative_options)
+            rest_nondeclarative_options=actor_packet.get('nondeclarative_rest_options',[])
+            proposed=self.semantic.proposal('actor_attempt',actor_packet)
             private_choice=None
             if any(k in proposed for k in ('private_rehearsal_id','private_rehearsal_content','private_rehearsal_companion_id','private_rehearsal_realization')):
                 paired='private_rehearsal_companion_id' in proposed
@@ -908,8 +913,12 @@ class ConstitutiveRuntime:
                     private_choice['companion']=copy(companions[0])
             if any(k in proposed for k in ('nondeclarative_rehearsal_id','nondeclarative_companion_id','mature_nondeclarative_companion_id')):
                 refs=[proposed.get('nondeclarative_rehearsal_id')]+([proposed['nondeclarative_companion_id']] if 'nondeclarative_companion_id' in proposed else [])
-                rows=[q for ref in refs for q in nondeclarative_options if q['rehearsal_id']==ref]
-                if (len(rows)!=len(refs) or len({q['source']['event_ref'] for q in rows})!=len(rows) or private_choice is not None or proposed.get('action')!='WAIT'
+                from .private_activity_carrier import rest_nomination
+                rest_carrier=proposed.get('action')=='REST'
+                pool=rest_nondeclarative_options if rest_carrier else nondeclarative_options
+                rows=[q for ref in refs for q in pool if q['rehearsal_id']==ref]
+                if (len(rows)!=len(refs) or len({q['source']['event_ref'] for q in rows})!=len(rows) or private_choice is not None or proposed.get('action') not in ('WAIT','REST')
+                        or (rest_carrier and not rest_nomination(proposed))
                         or any(proposed.get(k) is not None for k in ('project_id','project_ids','practical_option_id','possible_end_trial_id','private_rehearsal_content','private_rehearsal_realization','focal_encounter_id','undertaking_attention_id','correspondence_attention_id','notice_expectation_ref','defer_course_option_id'))):
                     raise ValueError('NONDECLARATIVE_UNISSUED_OR_CONFLICTING_SELECTION')
                 private_choice={'nondeclarative_options':copy(rows)}
@@ -1558,6 +1567,9 @@ class ConstitutiveRuntime:
             if notice_choice is not None:
                 practical['notice_expectation']=notice_choice
             if private_choice is not None:
+                if action=='REST':
+                    from .private_activity_carrier import rest_selection
+                    if not rest_selection(practical):raise ValueError('CONCURRENT_REST_INVALID_SELECTION')
                 practical['private_rehearsal']=private_choice
             if undertaking_choice is not None:
                 practical['undertaking_attention']=undertaking_choice
@@ -2169,6 +2181,10 @@ class ConstitutiveRuntime:
                 **({'situated_coactivation_analytic_only':coactivation} if coactivation else {}),
                 **({'nondeclarative_representation_analytic_only':[q['rehearsal_id'] for q in actor_attempt.practical_selection['private_rehearsal']['nondeclarative_options']]}
                    if personally_done and actor_attempt is not None and actor_attempt.practical_selection.get('private_rehearsal',{}).get('nondeclarative_options') else {}),
+                **({'concurrent_nondeclarative_carrier_analytic_only':{
+                    'operation':'REST','option_ref':actor_attempt.practical_selection['option_id'],
+                    'world_request':copy(actor_attempt.practical_selection['world_request'])}}
+                   if personally_done and actor_attempt is not None and own=='REST' and actor_attempt.practical_selection.get('private_rehearsal',{}).get('nondeclarative_options') else {}),
                 **({'mature_nondeclarative_companion_analytic_only':actor_attempt.practical_selection['private_rehearsal']['mature_memory_companion']['companion_id']}
                    if personally_done and actor_attempt is not None and actor_attempt.practical_selection.get('private_rehearsal',{}).get('mature_memory_companion') else {}),
                 **({'private_comparison_analytic_only':[q['rehearsal_id'] for q in
@@ -2503,7 +2519,9 @@ class ConstitutiveRuntime:
                 'historically_possible_public_destination_arrivals':arrival_formations,
                 'historically_possible_stock_input_changes':stock_input_changes,
                 'historically_possible_stock_circulation_results':stock_result_formations})
-            proposal=self.semantic.proposal('development',{'actor':{'id':aid,'role':actors[aid]['role'],
+            from .slow_recurrence import situated_recurrence_context
+            recurrence_context=situated_recurrence_context(actors[aid],experience,objective_ref)
+            development_packet={'actor':{'id':aid,'role':actors[aid]['role'],
                 'body':copy(actors[aid]['body']),'location':actors[aid]['location']},
                 'clock':world['clock'],'experience':experience,
                 'selected_constitution':selected,
@@ -2744,7 +2762,9 @@ class ConstitutiveRuntime:
                     'analyst_only_not_actor_self_knowledge':True,
                     'reconstruct_from_admitted_current_not_a_recovered_memory':True,
                     'objective_event_ref':objective_ref},
-                'grade':'SOURCEFREE_DEVELOPMENTAL_HYPOTHESIS'})
+                'grade':'SOURCEFREE_DEVELOPMENTAL_HYPOTHESIS'}
+            from .recurrence_context import attach_recurrence_context
+            proposal=self.semantic.proposal('development',attach_recurrence_context(development_packet,recurrence_context))
             developmental_candidates=copy(proposal['candidates'])
             require_regulation_admission_sources(world,actors[aid],developmental_candidates)
             require_vocal_livelihood_ancestry(world,actors[aid],developmental_candidates)

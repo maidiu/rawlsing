@@ -1506,6 +1506,10 @@ class ExplicitJSONLLMProvider:
                  **({self.completion_limit_field:self.completion_token_limit}
                     if self.completion_token_limit is not None else {})}
             return self._compile_profile_wire(task,packet,prompt,body,legacy)
+        if self.inference_profile is None and task=="actor_attempt" and packet.get("nondeclarative_rest_options"):
+            instructions+=("\nOptional independently chosen targetless project-free REST may carry one exact issued historical trace: action REST, nondeclarative_rehearsal_id from nondeclarative_rest_options, no companion, project, trial or words. Ordinary REST without private activity is lawful.")
+        if self.inference_profile is None and task=="development" and packet.get("historical_psychodynamic_context",{}).get("qualified_local_recurrence_hypotheses"):
+            instructions+=("\nBounded local recurrence evidence is analyst-only co-recruitment context, not proof of cause, conscious motive or a personality type. Consider distinct prior and current qualified configurations; use only existing formation routes, no extra current or compulsory change.")
         body={"task":task,"actor_source_packet":packet}
         req=request(instructions,body)
         if self.compact_exact_packet:

@@ -600,7 +600,8 @@ NONDECLARATIVE_SOURCE_FIELDS=frozenset(("trace_ref","form_ref","event_ref","sour
 MATURE_COMPANION_FIELDS=frozenset(("form_ref","memory_ref","memory_event_ref"))
 
 def nondeclarative_policy_check(rule):
-    require(exact_keys(rule,("primary",),("companion","mature_companion"))
+    require(exact_keys(rule,("primary",),("companion","mature_companion","carrier_operation"))
+            and ("carrier_operation" not in rule or rule["carrier_operation"]=="REST" and not ({"companion","mature_companion"}&set(rule)))
             and not ("companion" in rule and "mature_companion" in rule),
             "GEN_NONDECLARATIVE_POLICY")
     for key in ("primary","companion"):
@@ -617,6 +618,9 @@ def nondeclarative_policy_check(rule):
                 and all(text(v,512) for v in m.values()),"GEN_MATURE_COMPANION_SOURCE")
 
 def select_nondeclarative_representation(rule,packet):
+    if rule.get("carrier_operation")=="REST":
+        from um_sorok_organism.private_activity_carrier import conditional_rest_choice
+        return conditional_rest_choice(rule,packet)
     a=packet.get("actor",{}).get("id")
     if not text(a) or packet.get("requesting_actor") is not None or not any(
             q.get("action")=="WAIT" for q in packet.get("options",[]) if type(q) is dict):return None
@@ -1950,8 +1954,10 @@ def current_nondeclarative_sources(packet):
     e=packet.get("experience",{});a=packet.get("actor",{}).get("id")
     event=packet.get("evidence_path",{}).get("event")
     rec=packet.get("actual_private_rehearsal_analyst_only") or {}
+    from um_sorok_organism.private_activity_carrier import rest_packet
     if (not text(a) or not text(event,512) or e.get("actor")!=a
-            or e.get("own_action")!="WAIT" or e.get("status")!="PERFORMED" or e.get("participated") is not True
+            or (e.get("own_action")!="WAIT" and not rest_packet(packet,rec))
+            or (e.get("own_action")=="WAIT" and rec.get("concurrent_carrier_operation") is not None) or e.get("status")!="PERFORMED" or e.get("participated") is not True
             or not text(e.get("ref"),512) or not text(e.get("location"),512) or type(e.get("clock")) is not int
             or not text(rec.get("id"),512) or rec.get("actor")!=a or rec.get("event_ref")!=event
             or rec.get("experience_ref")!=e["ref"] or rec.get("clock")!=e["clock"] or rec.get("location")!=e["location"]
