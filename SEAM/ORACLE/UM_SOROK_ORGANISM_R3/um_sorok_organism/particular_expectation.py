@@ -10,6 +10,7 @@ from .types import stable_id, copy, digest
 KEY = 'particular_address_context'
 PATH_KEY = 'particular_address_selection_analytic_only'
 SIGN_KEY = 'particular_address_receipts_analytic_only'
+INDIRECT_KEY = 'particular_indirect_receipts_analytic_only'
 
 
 def _one(rows):
@@ -67,6 +68,67 @@ def received_signs(experience):
     return [q for q in out if sum(v['ref']==q['ref'] for v in out)==1]
 
 
+def indirect_signs(experience):
+    """Actual personally accessible signs of the particular person's own life.
+
+    A heard but unaddressed utterance or a received visible act may matter
+    without being a response to oneself. Do not infer the other addressee,
+    the source's motive, or a third party's report about an absent person.
+    """
+    aid=experience.get('actor');out=[]
+    for q in experience.get('perceived_cues',[]):
+        if not isinstance(q,dict):continue
+        source=q.get('source_actor');ref=q.get('id');tags=q.get('tags',[])
+        if (not _text(aid) or not _text(source) or source==aid or not _text(ref)
+                or not isinstance(tags,list) or not all(_text(t) for t in tags)):continue
+        if q.get('kind')=='performed_speak':
+            words=q.get('spoken_text');route=q.get('lexical_acquisition_route')
+            if (route not in (None,'AUDIBLE_NOT_ADDRESSED_TO_SELF')
+                    or q.get('utterance_grade')!='SOURCEFREE_REALIZED_LEXICAL_OCCURRENCE'
+                    or not _text(words) or q.get('utterance_text_hash')!=digest(words)):continue
+            kind='IDENTIFIED_NONADDRESSED_LEXICAL_OCCURRENCE'
+            extra={'lexical_acquisition_route':route,'utterance_grade':q['utterance_grade'],
+                   'utterance_text_hash':q['utterance_text_hash']}
+        elif (q.get('modality')=='visual' and q.get('kind') in (
+                'performed_work','performed_rest','performed_care','performed_feed',
+                'performed_repair','performed_make','performed_inspect','performed_eat',
+                'performed_turn_object','performed_mark_object','performed_erase_object_mark')):
+            kind='PERSONALLY_RECEIVED_VISIBLE_ACTIVITY_SIGN'
+            extra={'modality':'visual'}
+        else:continue
+        out.append({'ref':ref,'source_actor':source,'kind':q['kind'],
+                    'tags':sorted(set(t.casefold() for t in tags)),
+                    'evidence_kind':kind,**extra,
+                    'not_direct_reply_or_proof_of_other_intention':True})
+    # Ambiguous identities in the full personally accessible cue set refuse.
+    return [q for q in out if sum(isinstance(v,dict) and v.get('id')==q['ref']
+                                 for v in experience.get('perceived_cues',[]))==1]
+
+
+def evidence_signs(experience):
+    return received_signs(experience)+indirect_signs(experience)
+
+
+def _indirect_standing(row,raw,sign):
+    if (not isinstance(row,dict) or not raw or row.get('ref')!=sign
+            or row.get('source_actor')!=raw.get('source_actor')
+            or row.get('kind')!=raw.get('kind')
+            or row.get('tags')!=sorted(set(t.casefold() for t in raw.get('tags',[]) if type(t) is str))
+            or row.get('not_direct_reply_or_proof_of_other_intention') is not True):return False
+    base={'ref','source_actor','kind','tags','evidence_kind','not_direct_reply_or_proof_of_other_intention'}
+    if row.get('evidence_kind')=='IDENTIFIED_NONADDRESSED_LEXICAL_OCCURRENCE':
+        return (set(row)==base|{'lexical_acquisition_route','utterance_grade','utterance_text_hash'}
+                and row['kind']=='performed_speak'
+                and row['lexical_acquisition_route'] in (None,'AUDIBLE_NOT_ADDRESSED_TO_SELF')
+                and row['utterance_grade']=='SOURCEFREE_REALIZED_LEXICAL_OCCURRENCE'
+                and _text(row['utterance_text_hash']))
+    return (set(row)==base|{'modality'} and row.get('evidence_kind')=='PERSONALLY_RECEIVED_VISIBLE_ACTIVITY_SIGN'
+            and row.get('modality')=='visual' and row['kind'] in (
+                'performed_work','performed_rest','performed_care','performed_feed',
+                'performed_repair','performed_make','performed_inspect','performed_eat',
+                'performed_turn_object','performed_mark_object','performed_erase_object_mark'))
+
+
 def origin_stands(owner, exp):
     ctx=exp.get(KEY)
     if not isinstance(ctx,dict):return False
@@ -96,10 +158,18 @@ def received_basis(owner, exp, event, experience_ref, sign):
     if origin is None or later is None or later[0]<=origin:return None
     path=later[1]
     if path.get('experience_ref')!=experience_ref or sign not in path.get('received_cue_refs',[]):return None
-    row=_one([q for q in path.get(SIGN_KEY,[]) if q.get('ref')==sign])
+    row=_one([q for q in path.get(SIGN_KEY,[])+path.get(INDIRECT_KEY,[]) if q.get('ref')==sign])
     raw=_one([q for q in path.get('lived_affect_signs_analytic_only',[]) if q.get('ref')==sign])
     if not row or not raw or row.get('source_actor')!=exp[KEY]['recipient_ref']:return None
     tags=sorted(set(t.casefold() for t in raw.get('tags',[]) if type(t) is str))
+    wished={t.casefold() for t in exp.get('anticipated_difference',{}).get('sign_tags',[]) if type(t) is str}
+    if not wished.intersection(tags):return None
+    if 'evidence_kind' in row:
+        if row not in path.get(INDIRECT_KEY,[]) or not _indirect_standing(row,raw,sign):return None
+        return {'context':copy(exp[KEY]),'event':event,'experience_ref':experience_ref,'sign':copy(row),
+                'not_actual_response_cause_or_other_intention':True,
+                'indirect_evidence_not_a_direct_reply':True}
+    if row not in path.get(SIGN_KEY,[]):return None
     expected={'ref':sign,'source_actor':raw.get('source_actor'),'kind':'performed_speak','tags':tags,
               'lexical_acquisition_route':'VOLUNTARILY_ADDRESSED_TO_SELF',
               'utterance_grade':'SOURCEFREE_REALIZED_LEXICAL_OCCURRENCE',
@@ -116,7 +186,7 @@ def current_basis(owner, exp, experience, event, sign):
     if experience.get('actor')!=owner.get('id'):return None
     b=received_basis(owner,exp,event,experience.get('ref'),sign)
     if b is None:return None
-    row=_one([q for q in received_signs(experience) if q['ref']==sign])
+    row=_one([q for q in evidence_signs(experience) if q['ref']==sign])
     return b if row==b['sign'] else None
 
 
@@ -146,6 +216,9 @@ def annotate_options(owner, alternatives):
         by_course.setdefault((ctx['project_ref'],ctx['recipient_ref']),[]).append({
             'expectation_ref':exp['id'],'state':exp['state'],'context':copy(ctx),
             'appraisal_event_ref':row['event'],'received_sign_ref':row['perceived_cue_ref'],
+            **({'indirect_evidence_not_a_direct_reply':True,
+                'evidence_kind':row['particular_address_appraisal_basis']['sign']['evidence_kind']}
+               if row['particular_address_appraisal_basis'].get('indirect_evidence_not_a_direct_reply') else {}),
             'not_prediction_of_current_other_or_conscious_report':True})
     for alt in alternatives:
         alt.pop('particular_address_appraisals',None)
@@ -177,7 +250,7 @@ def particular_affect_bases(owner, exp, experience, event):
     if any(a.get('basis',{}).get('appraisal_event_ref')==prior['event']
            and a.get('basis',{}).get(KEY)==exp[KEY] for a in exp.get('affective_organizations',[])):return []
     out=[]
-    for sign in received_signs(experience):
+    for sign in evidence_signs(experience):
         b=current_basis(owner,exp,experience,event,sign['ref'])
         if b is None or sign['ref']==prior['perceived_cue_ref']:continue
         matching=sorted(set(sign['tags']) & {t.casefold() for t in exp['anticipated_difference'].get('sign_tags',[])})
