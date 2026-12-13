@@ -12,7 +12,7 @@ from um_sorok_organism.types import adult,blank_world
 
 
 class ContradictoryCoenactment(unittest.TestCase):
-    def arm(self,db,mode,material=False):
+    def arm(self,db,mode,material=False,plural=False,delayed=False):
         op='INSPECT' if material else 'SING'
         sign_kind='performed_'+op.lower()
         stage={'new':not material,'act':'WAIT','acquire':True,'direct':False,'extra':False,'counter':False};offers=[]
@@ -35,6 +35,11 @@ class ContradictoryCoenactment(unittest.TestCase):
                     else:row=rows[0]
                     self.assertEqual([g['form_ref'] for g in row['retained_opposition']],['song-caution'])
                     self.assertEqual([g['form_ref'] for g in row['additional_direct_grounds']],['song-joy'])
+                    if plural:
+                        self.assertEqual(len(row['additional_mediated_grounds']),1)
+                        self.assertEqual(len(row['retained_mediated_opposition']),1)
+                        self.assertEqual(row['retained_mediated_opposition'][0]['mediated_current']['polarity'],'WITHHOLD')
+                        self.assertEqual(len(row['support_refs']),4)
                     self.assertTrue(row['semantic_selection_only'])
                     self.assertTrue(row['contradiction_not_resolved_by_positive_joint_course'])
                     from um_sorok_organism.psychodynamics import choose_relational_coenactment
@@ -60,9 +65,14 @@ class ContradictoryCoenactment(unittest.TestCase):
             rows=p.get('historically_possible_coactivation_motifs',[])
             if rows and stage['acquire']:
                 stage['acquire']=False
+                # Two differently acquired mediations can share a history;
+                # no assumption of independent evidence or scalar pressure.
+                effects=[('SUPPORTS','APPROACH')]
+                if plural:effects.extend([('INTERPRETS_THROUGH','APPROACH'),('CONFLICTS_WITH','WITHHOLD')])
                 return {'task':task,'candidates':[{'kind':'ACQUIRE_RELATIONAL_MOTIF','coactivation_basis_ref':rows[0]['id'],
                     'motif':{'source_forms':['avoid','care'],'locations':['home'],'cue_terms':[],
-                        'effects':[{'kind':'RELATION_MEDIATION','source':'avoid','target':'care','relation':'SUPPORTS','mediated_action':op,'polarity':'APPROACH'}]}}]}
+                        'effects':[{'kind':'RELATION_MEDIATION','source':'avoid','target':'care','relation':relation,'mediated_action':op,'polarity':polarity}]}}
+                    for relation,polarity in effects]}
             if stage['direct']:
                 stage['direct']=False;e=p['experience'];sign=next(c for c in e['perceived_cues'] if c['kind']==sign_kind)
                 return {'task':task,'candidates':[{'kind':'ADD_FORM','form':{'id':'song-joy','kind':'TENSION','content':'The activity is worth continuing.','cues':[sign_kind],'enables':[op],'strength':.05,'scope':{'locations':['home']},
@@ -110,9 +120,15 @@ class ContradictoryCoenactment(unittest.TestCase):
             self.assertEqual(rt.step('a')['attempt'],op)
             actor=rt.ledger.actor('a')[1];witness=actor['evidence_paths'][-1]['pre_world_operative_policy_witness_analytic_only']
             if mode!='unattributed':
-                self.assertEqual(witness['retained_countercurrent_refs'],['song-caution'])
+                selected=witness['relational_coenactment']
+                expected=['song-caution']
+                if plural:expected.append('motif:'+selected['retained_mediated_opposition'][0]['motif_ref'])
+                self.assertEqual(witness['retained_countercurrent_refs'],sorted(expected))
                 self.assertEqual(witness['relational_coenactment']['additional_direct_grounds'][0]['form_ref'],'song-joy')
             else:self.assertNotIn('relational_coenactment',witness)
+            if delayed:
+                stage['act']='WAIT'
+                for _ in range(66):self.assertEqual(rt.step('a')['attempt'],'WAIT')
             old=rt.ledger.actor('a')[1];w=rt.ledger.world()[1];stage['act']='REST'
             if mode=='forge':
                 with self.assertRaisesRegex(InvalidDevelopment,'UNQUALIFIED_COENACTMENT_FORMATION_SOURCE'):rt.step('a')
@@ -129,6 +145,18 @@ class ContradictoryCoenactment(unittest.TestCase):
                     cut=copy.deepcopy(a);cut['forms'].pop(ref)
                     self.assertFalse(historical_form_standing(cut,f))
                 self.assertEqual(a['relational_motifs'],old['relational_motifs'])
+                if plural:
+                    for ground in b['additional_mediated_grounds']+b['retained_mediated_opposition']:
+                        mid=ground['motif_ref']
+                        cut=copy.deepcopy(a);cut['relational_motifs']=[q for q in cut['relational_motifs'] if q['id']!=mid]
+                        self.assertFalse(historical_form_standing(cut,f))
+                        cut=copy.deepcopy(a)
+                        path=next(p for p in cut['evidence_paths'] if p.get('pre_world_operative_policy_witness_analytic_only',{}).get('relational_coenactment',{}).get('id')==b['coenactment_ref'])
+                        receipt=path['situated_coactivation_analytic_only']
+                        receipt['operative_mediations']=[q for q in receipt['operative_mediations'] if q['motif_ref']!=mid]
+                        from um_sorok_organism.types import stable_id
+                        receipt['id']=stable_id('situated_coactivation',{k:v for k,v in receipt.items() if k!='id'})
+                        self.assertFalse(historical_form_standing(cut,f))
                 if material:
                     material_receipt=b['particular_material_receipt']
                     self.assertEqual(material_receipt['material_object_ref'],objects[0])
@@ -155,3 +183,12 @@ class ContradictoryCoenactment(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             for mode in ('admit','abstain','unattributed','forge','wrong_object'):
                 with self.subTest(mode=mode):self.arm(str(Path(d)/(mode+'.db')),mode,material=True)
+
+    def test_plural_mediations_and_retained_indirect_opposition(self):
+        with tempfile.TemporaryDirectory() as d:
+            for mode in ('admit','abstain','unattributed','forge'):
+                with self.subTest(mode=mode):self.arm(str(Path(d)/(mode+'.db')),mode,plural=True)
+
+    def test_old_plural_conjunction_can_still_become_new_formation(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.arm(str(Path(d)/'old.db'),'admit',plural=True,delayed=True)
