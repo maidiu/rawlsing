@@ -78,7 +78,7 @@ def add_cue(world,kind,tags,location='all',modality='visual',description='',sour
 
 # Independent site conditions, conserved by ordinary passage. These are
 # objective material premises, not observer attention or a human calendar.
-def visible_notice_alternatives(world,actor,access):
+def visible_notice_alternatives(world,actor,access,*,ordinary_only=False):
     """An actual public sign can be inspected before a named inquiry exists.
 
     Only presence and particular identity are exposed; private statements,
@@ -101,7 +101,12 @@ def visible_notice_alternatives(world,actor,access):
             'notice_presence_ref':c['id'],'world_request':{'operation':'INSPECT','addressed_party_ref':None,'material_object_ref':ref},
             'anticipated_difference':None,'beneficiary_as_apprehended':None,'priority':None,
             'not_actor_self_account':True,'not_world_outcome':True,'source_grade':GRADE})
-    return out[:24]
+    rows=out[:24]
+    if ordinary_only:
+        specialized={n['id'] for n in world.get('public_notices',[]) if isinstance(n,dict)
+            and ('public_dependent_care' in n.get('public_terms',[]) or any(site.get('prospective_course_statement_notice_ref')==n.get('id') for site in world['sites'].values()))}
+        rows=[q for q in rows if q['world_request']['material_object_ref'] not in specialized]
+    return rows
 
 
 def is_posted_notice_ref(world,ref):

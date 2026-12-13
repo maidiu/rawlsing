@@ -281,6 +281,14 @@ class AlternativeMarketCourse(unittest.TestCase):
                     e=actor_access(a,w);s=asdict(compose(materialize(a,w),e))
                     return procurement_formed_inquiry_alternatives(w,a,e,s,visible_notice_alternatives(w,a,e))
                 self.assertTrue(historical_form_standing(a,a['forms']['procurement-meaning']))
+                self.assertIn('INSPECT',e.affordances)
+                self.assertTrue(visible_notice_alternatives(w,a,e,ordinary_only=True))
+                self.assertIn('INSPECT',[q['action'] for q in compose(materialize(a,w),e).candidate_actions])
+                blind=deepcopy(a);blind['body']['sensor']=0.
+                blind_access=actor_access(blind,w)
+                self.assertFalse(visible_notice_alternatives(w,blind,blind_access,ordinary_only=True))
+                self.assertNotIn('INSPECT',blind_access.affordances)
+                self.assertFalse(choices(blind))
                 observed=choices(a)
                 if len(observed)!=1:
                     from um_sorok_organism.household_reproduction import _procurement_form_sources

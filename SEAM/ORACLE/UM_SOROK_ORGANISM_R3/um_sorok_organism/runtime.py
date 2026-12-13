@@ -707,14 +707,11 @@ class ConstitutiveRuntime:
             for o in options:bind_ordinary_offer_trials(o)
         if requested_action is None and requesting_actor is None:
             from .world import visible_notice_alternatives
-            specialized={n['id'] for n in world.get('public_notices',[]) if isinstance(n,dict)
-                and ('public_dependent_care' in n.get('public_terms',[]) or any(site.get('prospective_course_statement_notice_ref')==n.get('id') for site in world['sites'].values()))}
-            rows=[q for q in visible_notice_alternatives(world,actor,e) if q['world_request']['material_object_ref'] not in specialized]
-            if rows:
-                option=next((o for o in options if o['action']=='INSPECT'),None)
-                if option is None:
-                    option={'action':'INSPECT','score':.045,'basis':['PRESENT_PUBLIC_NOTICE'],'project_courses':[],'practical_alternatives':[]}
-                    options.append(option)
+            rows=visible_notice_alternatives(world,actor,e,ordinary_only=True)
+            option=next((o for o in options if o['action']=='INSPECT'),None)
+            # The actor-access writer now exposes this possibility before
+            # composition. Do not resurrect an option that recruitment removed.
+            if rows and option is not None:
                 option.setdefault('practical_alternatives',[]).extend(rows)
                 from .household_reproduction import procurement_formed_inquiry_alternatives
                 option['practical_alternatives'].extend(
