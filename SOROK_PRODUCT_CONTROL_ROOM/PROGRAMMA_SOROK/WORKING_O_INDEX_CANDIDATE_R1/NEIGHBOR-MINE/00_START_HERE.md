@@ -1,3 +1,9 @@
+# NEIGHBOR-MINE — R68 current; R69 FAC32–34 preparation
+
+[R68 receipt](R68_FACSEAMILE/RECEIPT.json) · [R69 source-qualified plan](R69_FACSEAMILE/PLAN.json) (not executed) · [A frontier](CURRENT_FRONTIER_A.md) · [STATUS](STATUS.json) · [A](PROMPT_A.md) / [B](PROMPT_B.md). R45 selected. Older sections historical.
+
+---
+
 # NEIGHBOR-MINE — R68 FAC31 reciprocal native receiving actual
 
 Current unselected [R68 receipt](R68_FACSEAMILE/RECEIPT.json) · [actual native execution and raw artifact cold readback](https://github.com/maidiu/rawlsing/actions/runs/49071846643/job/150947021860) · [artifact](https://github.com/maidiu/rawlsing/actions/runs/49071846643/artifacts/16658612232). 10 transformations/59 navigation/15 RŪḤ rebindings, 1408 exact payloads, no grade promotions. R45 selected; RŪḤ R2 candidate. [A frontier](CURRENT_FRONTIER_A.md) · [STATUS](STATUS.json) · [A](PROMPT_A.md) / [B](PROMPT_B.md). Older sections historical.
