@@ -18,7 +18,7 @@ SENSE='I can still want companionship after a particular disappointing exchange.
 
 
 class HBParticularJoined(unittest.TestCase):
-    def arm(self,db,take):
+    def arm(self,db,take,mediated=False):
         ctl={'phase':'origin','actor':'a','recipient':'b'}
         def policy(task,p):
             aid=p.get('actor',{}).get('id');phase=ctl['phase']
@@ -29,6 +29,9 @@ class HBParticularJoined(unittest.TestCase):
                        'appraise':'Not today.',
                        'affect':'I have a few minutes now.',
                        'later':'Would you like some ordinary company?'}.get(phase,'Ordinary life.')
+                if p.get('expression_phase')=='PRIVATE_SELF_LANGUAGE_AFTER_SETTLEMENT':
+                    self.assertEqual(len(p['actor_accessible']['selected_remembered_contents']),2)
+                    return {'task':task,'private_self_language':'Wanting company does not require arranging all my life around it.'}
                 if p.get('expression_phase')=='LEXICAL_REALIZATION_BEFORE_EXPERIENCE':
                     return {'task':task,'speech':words,'surface':words}
                 return {'task':task,'surface':'Ordinary life.'}
@@ -36,6 +39,17 @@ class HBParticularJoined(unittest.TestCase):
                 if p.get('requesting_actor') or aid!=ctl['actor']:
                     return {'task':task,'action':'WAIT'}
                 if phase=='idle':return {'task':task,'action':'REST'}
+                if phase=='private':
+                    rows=p.get('private_comparison_options',[])
+                    selected=[]
+                    for sign in (ctl['affect_sign'],ctl['appraisal_sign']):
+                        q,=[q for q in rows if q.get('received_event_memory',{}).get('sign_ref')==sign
+                              and not any(k in q for k in ('relation_object','lived_affect_object','affective_motif_object',
+                                                         'material_investment_object','operative_self_object'))]
+                        selected.append(q)
+                    return {'task':task,'action':'WAIT','private_rehearsal_id':selected[0]['rehearsal_id'],
+                        'private_rehearsal_companion_id':selected[1]['rehearsal_id'],
+                        'private_rehearsal_realization':'ACTOR_LIMITED_SELF_LANGUAGE'}
                 opts=[q for q in p.get('addressed_lexical_options',[])
                       if q.get('project_id')=='talk:'+aid and q['world_request']['operation']=='SPEAK']
                 if phase=='later':
@@ -44,12 +58,15 @@ class HBParticularJoined(unittest.TestCase):
                     self.assertTrue(b.get('particular_address_appraisals'))
                     self.assertFalse(c.get('particular_address_appraisals'))
                     self.assertEqual(bool(b.get('particular_address_affective_organizations')),take)
+                    if take and mediated:
+                        self.assertEqual([a['course_orientation'] for a in b['particular_address_affective_organizations']],
+                                         ['APPROACH','WITHHOLD'])
                     self.assertFalse(c.get('particular_address_affective_organizations'))
                     ctl['later_option']=deepcopy(b if take else c)
-                    return {'task':task,'practical_option_id':ctl['later_option']['option_id']}
+                    return {'task':task,'practical_option_id':ctl['later_option']['option_id'],'speech_intent':'Offer ordinary company.'}
                 rows=[q for q in opts if q['world_request']['addressed_party_ref']==ctl['recipient']]
                 self.assertEqual(len(rows),1,(aid,phase,opts))
-                return {'task':task,'practical_option_id':rows[0]['option_id']}
+                return {'task':task,'practical_option_id':rows[0]['option_id'],'speech_intent':'Speak in the actual ordinary encounter.'}
             self.assertEqual(task,'development')
             if aid!='a':return {'task':task,'candidates':[]}
             rows=[q for q in p.get('historically_possible_delayed_appraisals',[])
@@ -58,15 +75,38 @@ class HBParticularJoined(unittest.TestCase):
             if phase=='appraise':
                 row,=[q for q in rows if q['expectation_ref']==ctl['expectation']]
                 self.assertEqual(row['particular_address_appraisal_basis']['sign']['source_actor'],'b')
-                return {'task':task,'candidates':[{'kind':'APPRAISE_EXPECTED_DIFFERENCE',
-                         'expectation_ref':row['expectation_ref'],'perceived_cue_ref':row['source_perceived_cue_ref'],
-                         'appraisal':'ACTOR_INTERPRETS_DISAPPOINTED'}]}
+                basis=row['particular_address_appraisal_basis']
+                self.assertEqual(bool(basis.get('indirect_evidence_not_a_direct_reply')),mediated)
+                cs=[{'kind':'APPRAISE_EXPECTED_DIFFERENCE','expectation_ref':row['expectation_ref'],
+                     'perceived_cue_ref':row['source_perceived_cue_ref'],'appraisal':'ACTOR_INTERPRETS_DISAPPOINTED'}]
+                if mediated:
+                    ctl['appraisal_sign']=row['source_perceived_cue_ref']
+                    self.assertTrue(any(q['received_event_memory_ref']==ctl['appraisal_sign']
+                                        for q in p.get('historically_possible_received_event_memories',[])))
+                    cs.append({'kind':'MEMORY','received_event_memory_ref':ctl['appraisal_sign'],
+                               'content':'I heard the other person speak.','cue_terms':['speech']})
+                return {'task':task,'candidates':cs}
             if phase=='affect':
                 q,=[q for q in p.get('historically_possible_activity_affects',[])
                     if q.get(h.KEY) and q['expectation_ref']==ctl['expectation']]
                 ctl['offered']=deepcopy(q)
-                if take:return {'task':task,'candidates':[{'kind':'ACQUIRE_ACTIVITY_AFFECT','basis':q,
-                    'affect_name':'renewed interest with uncertainty','personal_sense':SENSE,'course_orientation':'APPROACH'}]}
+                cs=[]
+                if take:cs.append({'kind':'ACQUIRE_ACTIVITY_AFFECT','basis':q,
+                    'affect_name':'renewed interest with uncertainty','personal_sense':SENSE,'course_orientation':'APPROACH'})
+                if take and mediated:
+                    ctl['affect_sign']=q['current_cue_ref']
+                    self.assertTrue(any(v['received_event_memory_ref']==ctl['affect_sign']
+                                        for v in p.get('historically_possible_received_event_memories',[])))
+                    cs.append({'kind':'MEMORY','received_event_memory_ref':ctl['affect_sign'],
+                               'content':'A later address had a different meaning for me.','cue_terms':['speech']})
+                return {'task':task,'candidates':cs}
+            if phase=='private':
+                q,=[q for q in p.get('historically_possible_activity_affects',[])
+                    if q.get('particular_private_comparison_basis')]
+                self.assertIsNone(q['current_cue_ref'])
+                return {'task':task,'candidates':[{'kind':'ACQUIRE_ACTIVITY_AFFECT','basis':q,
+                    'affect_name':'ambivalence about my wish for company','personal_sense':'I can hesitate at the very wish without erasing it.',
+                    'course_orientation':'WITHHOLD'}]}
             return {'task':task,'candidates':[]}
 
         svc=ValidatingSemanticService(CallbackLLMProvider(policy))
@@ -98,11 +138,16 @@ class HBParticularJoined(unittest.TestCase):
             ctl['expectation']=row['id'];self.assertEqual(row[h.KEY]['recipient_ref'],'b')
             self.assertTrue(h.origin_stands(actor(),row))
             speak('c','a','unrelated');self.assertEqual(exp()['state'],'STILL_PENDING')
-            speak('b','a','appraise');self.assertEqual(exp()['state'],'ACTOR_INTERPRETS_DISAPPOINTED')
+            speak('b','c' if mediated else 'a','appraise');self.assertEqual(exp()['state'],'ACTOR_INTERPRETS_DISAPPOINTED')
             ctl.update(phase='idle',actor='b');rt.step('b',requested_action='REST')
             speak('b','a','affect');self.assertIn('offered',ctl)
             self.assertEqual(len(exp().get('affective_organizations',[])),int(take))
             if take:self.assertTrue(h.particular_affect_stands(actor(),exp(),exp()['affective_organizations'][0]))
+            if mediated and take:
+                ctl.update(phase='private',actor='a')
+                out=rt.step('a');self.assertEqual((out['attempt'],out['status']),('WAIT','PERFORMED'))
+                self.assertEqual([f['depth'] for f in exp()['affective_organizations']],[1,2])
+                self.assertTrue(h.particular_affect_stands(actor(),exp(),exp()['affective_organizations'][-1]))
             rt.close();rt=runtime()
             ctl.update(phase='idle',actor='a');rt.step('a',requested_action='REST')
             speak('a','b' if take else 'c','later')
@@ -117,3 +162,7 @@ class HBParticularJoined(unittest.TestCase):
         with TemporaryDirectory() as d:
             for take in (True,False):
                 with self.subTest(take=take):self.arm(Path(d)/str(take),take)
+
+    def test_indirect_encounter_and_actual_private_comparison_to_later_course(self):
+        with TemporaryDirectory() as d:
+            self.arm(Path(d)/'mediated',True,mediated=True)
