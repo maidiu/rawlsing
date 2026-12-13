@@ -1,0 +1,73 @@
+{
+  "schema": "PYAT_CEI_APPARATUS_BOOTSTRAP@2",
+  "status": "PROPOSED_NOT_DISPATCHED",
+  "scope": "apparatus only, not product status",
+  "selected_release": null,
+  "candidate_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/00_START_HERE.md",
+  "source_owner_lease": null,
+  "roles": {
+    "A": {
+      "state": "NOT_DISPATCHED",
+      "lease": "UNESTABLISHED",
+      "branch": "agent/pyat-cei-common-20261213-r1",
+      "frontier_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/CURRENT_FRONTIER_A.md",
+      "receipt_locator": null
+    },
+    "B": {
+      "state": "NOT_DISPATCHED",
+      "lease": "UNESTABLISHED",
+      "branch": "agent/pyat-cei-b-20261213-r1",
+      "frontier_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-b-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/CURRENT_FRONTIER_B.md",
+      "receipt_locator": null
+    },
+    "C": {
+      "state": "NOT_DISPATCHED",
+      "lease": "UNESTABLISHED",
+      "branch": "agent/pyat-cei-c-20261213-r1",
+      "frontier_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-c-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/CURRENT_FRONTIER_C.md",
+      "receipt_locator": null
+    },
+    "D": {
+      "state": "NOT_DISPATCHED",
+      "lease": "UNESTABLISHED",
+      "branch": "agent/pyat-cei-d-20261213-r1",
+      "frontier_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-d-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/CURRENT_FRONTIER_D.md",
+      "receipt_locator": null
+    }
+  },
+  "native_receiving": "NOT_ESTABLISHED",
+  "holds": [
+    {
+      "code": "HQ_CURRENTNESS_HOLD",
+      "scope": "actual custody, external worker leases, exact native/independent/protected selection and receiving",
+      "owner": "incumbent G4 and competent owners",
+      "action": "reconcile live source and actual lease before selected action"
+    },
+    {
+      "code": "HQ_CURRENTNESS_HOLD",
+      "scope": "#1446 seven functional succession records name older PRE-MAIN baseline",
+      "owner": "incumbent G4/#1445/#1446",
+      "action": "compare exact current cut, use existing resolver and preserve historical scope"
+    },
+    {
+      "code": "HQ_CURRENTNESS_HOLD",
+      "scope": "MINE canonical pointer parity/private custody",
+      "owner": "MINE-FIELD PM and competent source owner",
+      "action": "verify before consequential MINE-dependent use; sourcefree work may continue"
+    }
+  ],
+  "no_product_task_selection": true,
+  "reference_cut": {
+    "designated_premain": "a75b49ea80fbcd4c50654b982efce18009090687",
+    "g4_candidate": "f66d102ff09d76b6a125307e775669222b363b1a",
+    "resolver": "1ded5986030253b730f0b2c5d9aa5e0aefc64664",
+    "recorded_older_baseline": "827714e83743056939894a39736d72ea16bdc6dd",
+    "grade": "SOURCE_STATIC_OBSERVED_NOT_COMPLETE_LIVE_RECONCILIATION"
+  },
+  "publication_state": "FOUNDING_DOCUMENTS_STAGED_NOT_DISPATCHED",
+  "common_branch": "agent/pyat-cei-common-20261213-r1",
+  "drive_home": "https://drive.google.com/drive/folders/18UOnBdbTHwpfiAETPSgUW3dVfxz0HPM4",
+  "library_home": "/Rawlsing/PYAT-G4-HQ/CONSTITUTIVE_EXECUTION",
+  "coordination_pr": null,
+  "sync": "PENDING_INITIAL_PUBLICATION"
+}

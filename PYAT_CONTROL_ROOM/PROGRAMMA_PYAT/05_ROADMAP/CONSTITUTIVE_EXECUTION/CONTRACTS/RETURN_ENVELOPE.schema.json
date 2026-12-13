@@ -1,0 +1,325 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CEI proposed return transport (not native authority)",
+  "type": "object",
+  "required": [
+    "schema",
+    "transport_id",
+    "author_role",
+    "disposition",
+    "scope",
+    "native_ids",
+    "source_locks",
+    "expected_native_preimage",
+    "native_change_proposed",
+    "proposed_delta",
+    "required_effect",
+    "actual_producer",
+    "actual_consumer",
+    "observation",
+    "evidence_grade",
+    "execution",
+    "authority",
+    "adverse_or_hold",
+    "alternative",
+    "falsifier",
+    "strategy_impact",
+    "receiver",
+    "next_eligible_operation",
+    "user_action"
+  ],
+  "properties": {
+    "schema": {
+      "const": "PYAT_CEI_RETURN@2"
+    },
+    "transport_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "author_role": {
+      "enum": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "INCUMBENT_OWNER"
+      ]
+    },
+    "disposition": {
+      "const": "PROPOSED_NOT_RECEIVED"
+    },
+    "scope": {
+      "type": "string",
+      "minLength": 1
+    },
+    "native_ids": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "source_locks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "locator",
+          "cut",
+          "selector",
+          "grade"
+        ],
+        "properties": {
+          "locator": {
+            "type": "string",
+            "minLength": 1
+          },
+          "cut": {
+            "type": "string",
+            "minLength": 1
+          },
+          "selector": {
+            "type": "string",
+            "minLength": 1
+          },
+          "grade": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "expected_native_preimage": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "native_change_proposed": {
+      "type": "boolean"
+    },
+    "proposed_delta": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "required_effect": {
+      "type": "string",
+      "minLength": 1
+    },
+    "actual_producer": {
+      "type": "string",
+      "minLength": 1
+    },
+    "actual_consumer": {
+      "type": "string",
+      "minLength": 1
+    },
+    "observation": {
+      "type": "string",
+      "minLength": 1
+    },
+    "evidence_grade": {
+      "enum": [
+        "IDENTIFIED",
+        "PROPOSED",
+        "COMMITTED_UNTESTED",
+        "EXECUTED_AT_SHA",
+        "INDEPENDENTLY_REVIEWED",
+        "PROTECTED_RECEIVED",
+        "HELD",
+        "UNKNOWN"
+      ]
+    },
+    "execution": {
+      "type": "object",
+      "required": [
+        "status",
+        "exact_sha",
+        "command",
+        "result",
+        "scope",
+        "independent_grade"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "NOT_RUN",
+            "REPORTED",
+            "EXECUTED_AT_SHA"
+          ]
+        },
+        "exact_sha": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "command": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "result": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "scope": {
+          "type": "string",
+          "minLength": 1
+        },
+        "independent_grade": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "authority": {
+      "type": "object",
+      "required": [
+        "source_scope",
+        "selection_scope",
+        "protected_scope",
+        "new_grant"
+      ],
+      "properties": {
+        "source_scope": {
+          "type": "string"
+        },
+        "selection_scope": {
+          "type": "string"
+        },
+        "protected_scope": {
+          "type": "string"
+        },
+        "new_grant": {
+          "const": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "adverse_or_hold": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "alternative": {
+      "type": "string",
+      "minLength": 1
+    },
+    "falsifier": {
+      "type": "string",
+      "minLength": 1
+    },
+    "strategy_impact": {
+      "type": "string",
+      "minLength": 1
+    },
+    "receiver": {
+      "type": "string",
+      "minLength": 1
+    },
+    "next_eligible_operation": {
+      "type": "string",
+      "minLength": 1
+    },
+    "user_action": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "native_change_proposed": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "expected_native_preimage": {
+            "type": "string",
+            "minLength": 1
+          },
+          "proposed_delta": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "proposed_delta": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "execution": {
+            "properties": {
+              "status": {
+                "const": "EXECUTED_AT_SHA"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "execution": {
+            "properties": {
+              "exact_sha": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{40}$"
+              },
+              "command": {
+                "type": "string",
+                "minLength": 1
+              },
+              "result": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "evidence_grade": {
+            "const": "EXECUTED_AT_SHA"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "execution": {
+            "properties": {
+              "status": {
+                "const": "EXECUTED_AT_SHA"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
