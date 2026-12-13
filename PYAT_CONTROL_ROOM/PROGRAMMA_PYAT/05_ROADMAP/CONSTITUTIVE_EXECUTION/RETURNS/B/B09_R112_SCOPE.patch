@@ -1,0 +1,40 @@
+--- a/rawlsing_next/pre553_world_conditioned_progressive_service.py
++++ b/rawlsing_next/pre553_world_conditioned_progressive_service.py
+@@ -105,6 +105,25 @@
+ def _pinned_nonparent_consume():
+     from rawlsing_next.sourcefree_world.nonparent import consume
+     return consume
++
++
++def _require_exact_supported_scope(prefix: WorldConditionedPrefix, empirical: Mapping[str, Any]) -> None:
++    """Check the positive prefix envelope against the selected empirical scope.
++
++    The upstream R08 consumer remains responsible for authenticating the
++    producer values and content hash; this is a scope check, not issuance.
++    """
++    step = prefix.step
++    if step.get("state") != "EXACT_SUPPORTED":
++        return
++    for key, value in (
++        ("target", prefix.target),
++        ("conditioners", [list(pair) for pair in prefix.conditioners]),
++        ("release_ref", empirical.get("release_ref")),
++        ("risk_set_ref", empirical.get("risk_set_ref")),
++    ):
++        if value is None or key not in step or semantic_hash(step[key]) != semantic_hash(value):
++            raise WorldConditionedProgressiveError("PREFIX_SCOPE_MISMATCH:" + key)
+ 
+ 
+ def consume_world_conditioned_prefixes(
+@@ -137,6 +156,11 @@
+             )
+             for prefix in prefixes
+         )
++    # Validate the whole positive input scope before the first structural
++    # consumer runs, rather than publish a valid-looking joined prefix for a
++    # different empirical release, risk set or conditioning question.
++    for prefix in prefixes:
++        _require_exact_supported_scope(prefix, empirical)
+     results = []
+     for prefix in prefixes:
+         if prefix.step.get("state") != "EXACT_SUPPORTED":
