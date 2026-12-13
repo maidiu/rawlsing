@@ -481,6 +481,23 @@ jobs:
           retention-days: 30
           compression-level: 0
 
+      - name: Reconstruct exact R69 native receiving from permanent R68 replay
+        if: ${{ hashFiles('SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R69/FIRST_EXECUTION.json') != '' }}
+        run: |
+          docker run --rm -v "$GITHUB_WORKSPACE:/repo:ro" -v "$RUNNER_TEMP:/out" debian:13-slim sh -ec '
+            apt-get update -qq
+            apt-get install -y -qq --no-install-recommends python3
+            python3 -B /repo/SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R69/first_execution.py /out/r68-candidate/NAHAG_R68.zip /out/r69-candidate
+          '
+      - uses: actions/upload-artifact@v4
+        if: ${{ hashFiles('SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R69/FIRST_EXECUTION.json') != '' }}
+        with:
+          name: neighbor-mine-r69-replayed-candidate
+          path: ${{ runner.temp }}/r69-candidate/
+          if-no-files-found: error
+          retention-days: 30
+          compression-level: 0
+
   r67-first:
     if: ${{ contains(github.event.head_commit.message, '[r67-first-only]') }}
     runs-on: ubuntu-latest
