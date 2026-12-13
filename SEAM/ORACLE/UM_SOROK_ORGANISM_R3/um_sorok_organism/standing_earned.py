@@ -14,6 +14,8 @@ PLEDGE='PLEDGE_EARNED_HOUSEHOLD_CASH'
 WITHDRAW='WITHDRAW_EARNED_HOUSEHOLD_PLEDGE'
 OPERATIONS=frozenset((PLEDGE,WITHDRAW))
 POLICY='FUTURE_PAID_EARNINGS_FIXED_DUE_WINDOW_R1'
+REVIEW='REVIEW_OWN_EARNED_HOUSEHOLD_SETTLEMENTS'
+REVIEW_SIGN='own_earned_household_settlement_review'
 FIELD='standing_earned_scope'
 BASIS='standing_earned_basis'
 SLICES='standing_earned_source_slices'
@@ -71,6 +73,9 @@ def opportunities(world,actor,site):
     for hid,c in cs.items():
         if c.get('earned_standing_worksite') is None or a not in c['contributors']:continue
         p=ps.get((hid,a));active=p is not None and _active(p,ws,now)
+        if site==c['site'] and any(q.get('kind')==PLEDGE and q.get('actor')==a and q.get('household')==hid for q in world.get('household_support_history',[])):
+            from .world import ordinary_actor_visual_access
+            if ordinary_actor_visual_access(world,actor,site):out.append((REVIEW,hid,{'own_authorized_course_review_not_current_payment_fact':True}))
         if active and p['kind']==PLEDGE:
             out.append((WITHDRAW,hid,{'own_pledge_ref':p['id'],'no_future_settlement_after_withdrawal':True}))
         elif not active and not own_active and site==c['site']:
@@ -206,3 +211,49 @@ def standing_paid_attribution(world,regime,worker):
     return sum((_q(r['cash_paid']) for r in world['household_support_history']
         if r.get('kind')=='STANDING_CASH_SETTLEMENT' and r.get('actor')==worker
         and r.get(BASIS,{}).get('scope',{}).get('regime_ref')==regime['id']),ZERO)
+
+
+def own_settlement_statement(world,actor,household,as_of):
+    """Own authored standing course only, not the purse or Others' accounts."""
+    from .household_reproduction import _history,_qualified_standing_allocations
+    cs,_,_,_,_=_history(world)
+    c=cs.get(household)
+    if c is None or actor not in c['contributors']:raise ValueError('EARNED_STANDING_REVIEW_ASSOCIATION')
+    rows=world.get('household_support_history',[])
+    if not any(q['actor']==actor and q['household']==household and q['kind']==PLEDGE and q['clock']<=as_of for q in rows):
+        raise ValueError('EARNED_STANDING_REVIEW_NO_OWN_AUTHORIZATION')
+    groups=_qualified_standing_allocations(world,cs,rows)
+    out=[]
+    for ref,group in groups.items():
+        for q in group['settlements']:
+            if q['actor']!=actor or q['household']!=household or q['clock']>as_of or BASIS not in q:continue
+            out.append({'settlement_ref':q['id'],'settlement_digest':digest(q),'allocation_ref':ref,
+                'pledge_ref':q['pledge_ref'],'clock':q['clock'],'requested':c['cash_unit'],
+                'paid':q['cash_paid'],'unfunded':q['cash_unfunded'],
+                'not_current_purse_or_other_finances':True})
+    return sorted(out,key=lambda q:(q['clock'],q['settlement_ref']))[-12:]
+
+
+def settlement_review_sign(world,row):
+    from .world import add_cue
+    if row.get('operation')!=REVIEW:return None
+    cue=add_cue(world,REVIEW_SIGN,['own_earned_household_settlement_review'],
+        location=row['site'],private_to=row['actor'],source_actor=row['actor'],
+        description='Own earlier standing household contribution results.')
+    cue.update(earned_standing_review_ref=row['id'],reviewed_settlements=copy(row['statement_sources']))
+    return cue['id']
+
+
+def qualified_settlement_review_sign(world,actor,cue,site):
+    from .earned_household_cash import history
+    a=actor['id']
+    if (cue.get('kind')!=REVIEW_SIGN or cue.get('private_to')!=a or cue.get('source_actor')!=a
+            or cue.get('location')!=site or cue.get('modality')!='visual' or actor['body']['language']<.35):return False
+    history(world)
+    rows=[r for r in world.get('earned_household_cash_history',[]) if r.get('id')==cue.get('earned_standing_review_ref')]
+    if len(rows)!=1:return False
+    r=rows[0]
+    return bool(r['operation']==REVIEW and r['actor']==a and r['site']==site and r['clock']==cue.get('clock')
+        and r['statement_sources']==cue.get('reviewed_settlements')
+        and len([e for e in world.get('public_history',[]) if e.get('earned_household_act_ref')==r['id']
+            and e.get('earned_standing_review_cue_ref')==cue.get('id')])==1)

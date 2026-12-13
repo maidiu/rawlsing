@@ -386,7 +386,7 @@ def project_recursive_actor_sign(world, actor, cue, location):
     if environment is not None and ((cue.get('modality')=='visual' and environment['light']!='lit')
             or (cue.get('modality')=='auditory' and environment['sound_path']!='audible')):
         return None
-    if cue.get('kind') in ('own_detailed_wage_payment','addressed_earned_household_terms','own_earned_payments_review'):
+    if cue.get('kind') in ('own_detailed_wage_payment','addressed_earned_household_terms','own_earned_payments_review','own_earned_household_settlement_review'):
         from .earned_household_cash import qualified_sign
         if not qualified_sign(world,actor,cue,location):return None
     if cue.get('kind')=='ordinary_material_sound':
@@ -2115,6 +2115,9 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
         from .earned_payment_review import review_sign
         review_ref=review_sign(world,earned_cash['row'])
         if review_ref:event_summary['earned_review_cue_ref']=public_event['earned_review_cue_ref']=review_ref
+        from .standing_earned import settlement_review_sign
+        standing_ref=settlement_review_sign(world,earned_cash['row'])
+        if standing_ref:event_summary['earned_standing_review_cue_ref']=public_event['earned_standing_review_cue_ref']=standing_ref
         earned_cash_history(world)
     if arrival_sign is not None:arrival_sign['departure_occurrence_cue_ref']=sign['id']
     if stock_input_inspection is not None and status=='PERFORMED':
