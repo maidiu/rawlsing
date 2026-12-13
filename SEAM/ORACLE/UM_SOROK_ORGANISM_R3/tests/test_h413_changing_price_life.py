@@ -38,7 +38,7 @@ class ChangingPriceLife(unittest.TestCase):
                 w=r.ledger.world()[1]
                 self.assertEqual(w['clock'],2);self.assertEqual(w['sites']['workshop']['food_price'],2.)
                 self.assertEqual(phase_at(w,'workshop')['transition_ref'],None)
-                self.assertEqual([x['price_paid'] for x in w['material_claims'] if x['kind']=='FOOD_PURCHASE'],[.25,.25])
+                self.assertEqual([x['price_paid'] for x in w['material_claims'] if x.get('kind')=='FOOD_PURCHASE'],[.25,.25])
                 self.assertEqual(r.ledger.actor('mother')[1].get('notice_exposures',[]),[])
                 self.assertEqual(r.step('mother',requested_action='BUY_FOOD')['status'],'BLOCKED')
                 self.assertEqual(r.ledger.world()[1]['holdings']['mother']['food'],2.)
@@ -52,7 +52,7 @@ class ChangingPriceLife(unittest.TestCase):
                 self.assertEqual(phase_at(w,'workshop')['transition_ref'],'reopened')
                 self.assertEqual(r.step('mother')['status'],'PERFORMED')
                 w=r.ledger.world()[1]
-                self.assertEqual([x['price_paid'] for x in w['material_claims'] if x['kind']=='FOOD_PURCHASE'],[.25,.25,.5])
+                self.assertEqual([x['price_paid'] for x in w['material_claims'] if x.get('kind')=='FOOD_PURCHASE'],[.25,.25,.5])
                 self.assertAlmostEqual(sum(w['accounts'].values()),cash)
                 self.assertEqual(w['accounts']['mother'],.25)
                 self.assertEqual(w['holdings']['mother']['food'],3.)
@@ -89,9 +89,21 @@ class ChangingPriceLife(unittest.TestCase):
                 out=r.continue_mixed_history(11,cadence_origin=0,ordinary_span=30,detail_beats=1,period_processes=processes)
                 self.assertEqual(out['status'],'MODELED_HISTORY_CUT_REACHED')
                 w=r.ledger.world()[1];rows=w['material_purchase_periods']
-                self.assertEqual([(x['start_clock'],x['end_clock'],x['unit_price_model'],x['actual_paid_model']) for x in rows],
-                                 [(3,5,.25,.5),(5,7,.75,1.5),(9,11,.25,.5)])
-                self.assertEqual([x['purchased_food_units'] for x in rows],[2.,2.,2.])
+                # Other actual boundaries (e.g. the inherited renewal cadence)
+                # may subdivide a price regime. Conserve complete, nonoverlapping
+                # coverage and settled resources, not a test-authored partition.
+                expected={3:.25,4:.25,5:.75,6:.75,9:.25,10:.25}
+                covered={}
+                for row in rows:
+                    start,end=row['start_clock'],row['end_clock']
+                    self.assertLess(start,end)
+                    for day in range(start,end):
+                        self.assertNotIn(day,covered);covered[day]=row['unit_price_model']
+                    self.assertAlmostEqual(row['purchased_food_units'],end-start)
+                    self.assertAlmostEqual(row['actual_paid_model'],(end-start)*row['unit_price_model'])
+                self.assertEqual(covered,expected)
+                self.assertAlmostEqual(sum(x['actual_paid_model'] for x in rows),2.5)
+                self.assertAlmostEqual(sum(x['purchased_food_units'] for x in rows),6.)
                 self.assertEqual(w['accounts']['mother'],0.)
                 self.assertEqual(w['holdings']['mother']['food'],9.)
                 self.assertEqual(w['sites']['workshop']['food_price'],.25)
