@@ -497,6 +497,8 @@ def compose(constitution,access,limit=50):
     historical_source_stands=historical_form_standing_reader(constitution)
     def source_available(f):
         if not historical_source_stands(f):return False
+        from .standing_earned import particular_shortfall_solicited
+        if not particular_shortfall_solicited(f,access):return False
         formation=f.get('historical_formation') or {}
         affect_basis=(f.get('lived_affect') or {}).get('basis',{})
         from .historical_private_self import addressed_self_affect_available

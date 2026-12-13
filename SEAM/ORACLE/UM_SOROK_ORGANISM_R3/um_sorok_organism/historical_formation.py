@@ -1719,7 +1719,8 @@ def contextual_meaning_issuers(packet):
         offers=packet.get(key,[])
         if type(offers) is not list or any(type(q) is not dict or type(q.get('formation_basis')) is not dict for q in offers):
             raise ValueError('CONTEXTUAL_MEANING_ISSUER_SHAPE')
-        rows.extend({'source_family':family,'formation_basis':copy(q['formation_basis'])} for q in offers)
+        rows.extend({'source_family':family,'formation_basis':copy(q['formation_basis']),
+            **({'particular_settlement_ref':q['particular_settlement_ref']} if family=='EXERCISED_SHORTFALL_REVIEW' and 'particular_settlement_ref' in q else {})} for q in offers)
     return rows
 
 
@@ -1750,8 +1751,13 @@ def issued_contextual_meaning(actor,experience,event_ref,candidate,form,issued):
           and CONTEXTUAL_MEANING_OPERATIONS.get(row.get('source_family'))==experience.get('own_action')
           and row.get('formation_basis')==b]
     if len(hits)!=1:return None
+    particular={}
+    if shortfall and form.get('object') is not None:
+        ref=hits[0].get('particular_settlement_ref')
+        if type(ref) is not str or not ref or form['object']!=ref:return None
+        particular={'particular_settlement_ref':ref}
     return {'source_family':hits[0]['source_family'],'actor':actor['id'],'event':event_ref,
-            'operation':experience['own_action'],'formation_basis':copy(b),
+            'operation':experience['own_action'],'formation_basis':copy(b),**particular,
             'no_new_means_or_motive':True}
 
 
@@ -1788,6 +1794,12 @@ def contextual_meaning_standing(owner,form,formation):
         if ([ep.get('actor_felt_attempt') for ep in prior]!=[REVIEW,SUPPLEMENT]
                 or any(ep.get('location')!=e.get('location') for ep in prior)
                 or form.get('scope')!={'locations':[e.get('location')]}):return False
+        ref=row.get('particular_settlement_ref')
+        if ref is not None:
+            paths=[p for p in _get(owner,'evidence_paths',[]) if p.get('event')==prior[1].get('event_ref')
+                and p.get('experience_ref')==prior[1].get('experience_ref')]
+            if (type(ref) is not str or not ref or form.get('object')!=ref or len(paths)!=1
+                    or paths[0].get('selected_shortfall_response_analytic_only',{}).get('earned_cash_basis',{}).get('settlement_ref')!=ref):return False
     return (e.get('actor_felt_attempt')==row['operation'] and e.get('unfinished_own_activity') is False
         and performed_episode({'id':aid,'evidence_paths':_get(owner,'evidence_paths',[]),
                               'participation_history':_get(owner,'participation_history',[])},e))

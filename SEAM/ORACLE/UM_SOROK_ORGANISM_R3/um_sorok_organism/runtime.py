@@ -671,7 +671,15 @@ class ConstitutiveRuntime:
         if requested_action is None and requesting_actor is None:
             for o in options:
                 if o['action'] in EARNED_CASH_OPERATIONS:
-                    o['practical_alternatives']=earned_cash_alternatives(world,actor,e,o['action'])
+                    from .standing_earned import particular_currents
+                    alts=earned_cash_alternatives(world,actor,e,o['action'])
+                    alts,suspended,opposed=particular_currents(situated,alts)
+                    o['practical_alternatives']=alts
+                    if suspended or opposed:
+                        o['particular_shortfall_suspended']=suspended
+                        o['particular_shortfall_antagonisms']=opposed
+                        situated.setdefault('particular_shortfall_suspended',[]).extend(suspended)
+                        situated.setdefault('particular_shortfall_antagonisms',[]).extend(opposed)
                     o['project_courses']=[]
             options=[o for o in options if o['action'] not in EARNED_CASH_OPERATIONS or o.get('practical_alternatives')]
         if requested_action is None and requesting_actor is None:
