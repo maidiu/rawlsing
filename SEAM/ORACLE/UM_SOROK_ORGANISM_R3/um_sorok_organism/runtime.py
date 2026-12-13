@@ -2135,11 +2135,11 @@ class ConstitutiveRuntime:
                 experience['focal_encounter_receipt']=focal_receipt
             directed_receipt=personally_received_directed_act(experience)
             subjective[aid]=copy(experience)
-            from .particular_expectation import selected_context,received_signs,indirect_signs
+            from .particular_expectation import selected_context,received_signs,retained_indirect_signs
             particular_address_context=selected_context(actors[aid],
                 experience.get('own_practical_selection'),experience,objective_ref)
             particular_address_signs=received_signs(experience)
-            particular_indirect_signs=indirect_signs(experience)
+            particular_indirect_signs=retained_indirect_signs(actors[aid],experience)
             if personally_done and actor_attempt is not None:
                 # Anticipation is formed at the time of this actor's attempt,
                 # distinct from how the world actually settled it. It can
