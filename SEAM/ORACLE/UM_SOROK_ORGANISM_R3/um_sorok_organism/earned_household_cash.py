@@ -58,12 +58,28 @@ def _row(world,actor,operation,site,**fields):
     return {**basis,'id':stable_id('earned_household_act',basis)}
 
 
+def _transfer_stands(row,payer,recipient,amount):
+    q=row.get('cash_transfer')
+    if (type(q) is not dict or set(q)!={'payer','recipient','amount','payer_before','payer_after','recipient_before','recipient_after'}
+            or q['payer']!=payer or q['recipient']!=recipient or payer==recipient
+            or _money(q['amount'])!=amount or amount<=0
+            or _money(q['payer_before'])<amount
+            or _delta(q['payer_before'],-amount)!=_money(q['payer_after'])
+            or _delta(q['recipient_before'],amount)!=_money(q['recipient_after'])):
+        raise ValueError('EARNED_CASH_TRANSFER_DIVERGENCE')
+    return q
+
+
 def history(world):
     from .household_reproduction import _charters
     cs=_charters(world)
     rows=world.get('earned_household_cash_history',[])
     if type(rows) is not list:raise ValueError('EARNED_CASH_INVALID_HISTORY')
     lots={};requests={};offers={};closed=set();used=set();seen=set();last=-1
+    events_by_ref={}
+    for event in world.get('public_history',[]):
+        if event.get('earned_household_act_ref') is not None:
+            events_by_ref.setdefault(event['earned_household_act_ref'],[]).append(event)
     for row in rows:
         if type(row) is not dict:raise ValueError('EARNED_CASH_INVALID_ROW')
         op=row.get('operation');rid=row.get('id');a=row.get('actor');clock=row.get('clock')
@@ -71,8 +87,8 @@ def history(world):
                 or a not in world.get('positions',{}) or rid in seen
                 or rid!=stable_id('earned_household_act',{k:v for k,v in row.items() if k!='id'})):
             raise ValueError('EARNED_CASH_INVALID_ROW')
-        events=[e for e in world.get('public_history',[]) if e.get('earned_household_act_ref')==rid
-                and e.get('actor')==a and e.get('action')==op and e.get('clock')==clock
+        events=[e for e in events_by_ref.get(rid,[]) if e.get('actor')==a
+                and e.get('action')==op and e.get('clock')==clock
                 and e.get('status')=='PERFORMED']
         if len(events)!=1:raise ValueError('EARNED_CASH_MISSING_ACT')
         seen.add(rid);last=clock
@@ -83,6 +99,9 @@ def history(world):
                     or row.get('escrow')!=_escrow(world,s)
                     or row.get('amount')!=s['paid']):
                 raise ValueError('EARNED_CASH_INVALID_RESERVATION')
+            transfer=_transfer_stands(row,a,row['escrow'],s['paid'])
+            if transfer['recipient_before']!=0 or events[0].get('object_ref')!=_source_ref(world,s) or events[0].get('target') is not None:
+                raise ValueError('EARNED_CASH_RESERVATION_SOURCE_DIVERGENCE')
             used.add(s['claim_index'])
             lots[rid]={'row':row,'balance':_money(row['amount']),'offer':None}
         elif op==REQUEST:
@@ -90,7 +109,9 @@ def history(world):
             if (c is None or row['site']!=c['site'] or a not in c['members']
                     or other==a or other not in c['contributors']
                     or row.get('charter_digest')!=digest(c)
-                    or row.get('amount')!=_money(c['cash_unit'])):
+                    or row.get('amount')!=_money(c['cash_unit'])
+                    or events[0].get('object_ref')!=c['id'] or events[0].get('target')!=other
+                    or 'cash_transfer' in row):
                 raise ValueError('EARNED_CASH_INVALID_REQUEST')
             requests[rid]=row
         elif op==OFFER:
@@ -99,7 +120,9 @@ def history(world):
                     or row['site']!=q['site'] or row.get('other')!=q['actor']
                     or row.get('amount')!=q['amount'] or lot['row']['actor']!=a
                     or lot['offer'] is not None or lot['balance']<q['amount']
-                    or any(z['request_ref']==q['id'] for z in offers.values())):
+                    or any(z['request_ref']==q['id'] for z in offers.values())
+                    or events[0].get('object_ref')!=stable_id('earned_cash_offer_course',{'lot':row.get('lot_ref'),'request':q['id']})
+                    or events[0].get('target')!=q['actor'] or 'cash_transfer' in row):
                 raise ValueError('EARNED_CASH_INVALID_OFFER')
             offers[rid]=row;lot['offer']=rid
         elif op in (ACCEPT,DECLINE):
@@ -108,18 +131,26 @@ def history(world):
             q=requests[offer['request_ref']];lot=lots[offer['lot_ref']]
             if (q['actor']!=a or row['site']!=q['site'] or q['id'] in closed
                     or lot['offer']!=offer['id'] or row.get('lot_ref')!=offer['lot_ref']
-                    or row.get('amount')!=(offer['amount'] if op==ACCEPT else 0)):
+                    or row.get('amount')!=(offer['amount'] if op==ACCEPT else 0)
+                    or events[0].get('object_ref')!=offer['id'] or events[0].get('target')!=offer['actor']):
                 raise ValueError('EARNED_CASH_INVALID_RESPONSE')
             if op==ACCEPT:
                 if row.get('purse')!=cs[q['household']]['purse'] or lot['balance']<offer['amount']:
                     raise ValueError('EARNED_CASH_INVALID_TRANSFER')
+                transfer=_transfer_stands(row,lot['row']['escrow'],row['purse'],offer['amount'])
+                if transfer['payer_before']!=lot['balance']:
+                    raise ValueError('EARNED_CASH_ESCROW_OPENING_DIVERGENCE')
                 lot['balance']=_delta(lot['balance'],-offer['amount'])
+            elif 'cash_transfer' in row:raise ValueError('EARNED_CASH_DECLINE_CANNOT_TRANSFER')
             closed.add(q['id']);lot['offer']=None
         else:
             lot=lots.get(row.get('lot_ref'))
             if (lot is None or lot['row']['actor']!=a or lot['balance']<=0
-                    or row.get('amount')!=lot['balance']):
+                    or row.get('amount')!=lot['balance']
+                    or events[0].get('object_ref')!=row.get('lot_ref') or events[0].get('target') is not None):
                 raise ValueError('EARNED_CASH_INVALID_RELEASE')
+            transfer=_transfer_stands(row,lot['row']['escrow'],a,lot['balance'])
+            if transfer['payer_before']!=lot['balance']:raise ValueError('EARNED_CASH_RELEASE_OPENING_DIVERGENCE')
             if lot['offer'] is not None:
                 closed.add(offers[lot['offer']]['request_ref'])
             lot['offer']=None;lot['balance']=0.
@@ -141,8 +172,11 @@ def _delta(value,amount):
 def _transfer(world,payer,recipient,amount):
     accounts=world['accounts']
     if payer==recipient or _money(accounts.get(payer,0))<amount:return False
-    p=_delta(accounts[payer],-amount);r=_delta(accounts.get(recipient,0),amount)
-    accounts.update({payer:p,recipient:r});return True
+    pb=_money(accounts[payer]);rb=_money(accounts.get(recipient,0))
+    p=_delta(pb,-amount);r=_delta(rb,amount)
+    accounts.update({payer:p,recipient:r})
+    return {'payer':payer,'recipient':recipient,'amount':amount,
+            'payer_before':pb,'payer_after':p,'recipient_before':rb,'recipient_after':r}
 
 
 def payment_sign(world,actor,index,site):
@@ -152,6 +186,7 @@ def payment_sign(world,actor,index,site):
     q=add_cue(world,PAY,['own_paid_wage'],location=site,private_to=actor,
               source_actor=actor,description='Own actual payment statement.')
     q.update(wage_source_ref=_source_ref(world,s),wage_claim_index=index,paid_amount=s['paid'])
+    return q['id']
 
 
 def terms_sign(world,row):
@@ -161,6 +196,7 @@ def terms_sign(world,row):
               location=row['site'],private_to=row['other'],source_actor=row['actor'],
               description='Particular addressed household cash terms.',lasting_ticks=6)
     q.update(earned_household_terms_ref=row['id'],amount=row['amount'],operation=row['operation'])
+    return q['id']
 
 
 def qualified_sign(world,actor,cue,site):
@@ -170,7 +206,10 @@ def qualified_sign(world,actor,cue,site):
         s=wage_source(world,a,cue.get('wage_claim_index'))
         return bool(s and s['clock']==cue.get('clock') and s['site']==site
             and cue.get('source_actor')==a and cue.get('paid_amount')==s['paid']
-            and cue.get('wage_source_ref')==_source_ref(world,s))
+            and cue.get('wage_source_ref')==_source_ref(world,s)
+            and len([e for e in world.get('public_history',[]) if e.get('actor')==a
+                and e.get('primary_occurrence_cue_ref')==s['work_sign_ref']
+                and e.get('earned_payment_cue_ref')==cue.get('id')])==1)
     if cue.get('kind')!=SIGN:return False
     lots,requests,offers,closed,_=history(world)
     row=({**requests,**offers}).get(cue.get('earned_household_terms_ref'))
@@ -178,7 +217,9 @@ def qualified_sign(world,actor,cue,site):
         and row['site']==site and row['clock']==cue.get('clock')
         and row['amount']==cue.get('amount') and row['operation']==cue.get('operation')
         and world['positions'].get(row['actor'])==site
-        and actor['body']['language']>=.35)
+        and actor['body']['language']>=.35
+        and len([e for e in world.get('public_history',[]) if e.get('earned_household_act_ref')==row['id']
+                and e.get('earned_terms_cue_ref')==cue.get('id')])==1)
 
 
 def alternatives(world,actor,access,operation=None):
@@ -242,9 +283,10 @@ def settle(world,actors,attempt,site):
     if op==RESERVE:
         sign=next(z for z in world['cues'] if z['id']==b['payment_sign_ref'])
         s=wage_source(world,a,sign['wage_claim_index']);escrow=_escrow(world,s)
-        if escrow in world['accounts'] or not _transfer(world,a,escrow,s['paid']):
-            return blocked('EARNED_CASH_CURRENT_BALANCE_INSUFFICIENT')
-        row=_row(world,a,op,site,wage_source=s,escrow=escrow,amount=s['paid'])
+        if escrow in world['accounts']:return blocked('EARNED_CASH_SOURCE_ALREADY_RESERVED')
+        transfer=_transfer(world,a,escrow,s['paid'])
+        if not transfer:return blocked('EARNED_CASH_CURRENT_BALANCE_INSUFFICIENT')
+        row=_row(world,a,op,site,wage_source=s,escrow=escrow,amount=s['paid'],cash_transfer=transfer)
     elif op==REQUEST:
         c=cs[attempt.object_ref]
         row=_row(world,a,op,site,household=c['id'],charter_digest=digest(c),
@@ -256,13 +298,14 @@ def settle(world,actors,attempt,site):
         offer=offers[attempt.object_ref];lot=lots[offer['lot_ref']]
         purse=cs[requests[offer['request_ref']]['household']]['purse']
         amount=offer['amount'] if op==ACCEPT else 0.
-        if amount and not _transfer(world,lot['row']['escrow'],purse,amount):
-            return blocked('EARNED_CASH_RESERVED_MEANS_INSUFFICIENT')
-        row=_row(world,a,op,site,offer_ref=offer['id'],lot_ref=offer['lot_ref'],amount=amount,purse=purse)
+        transfer=_transfer(world,lot['row']['escrow'],purse,amount) if amount else None
+        if amount and not transfer:return blocked('EARNED_CASH_RESERVED_MEANS_INSUFFICIENT')
+        row=_row(world,a,op,site,offer_ref=offer['id'],lot_ref=offer['lot_ref'],amount=amount,purse=purse,
+                 **({'cash_transfer':transfer} if transfer else {}))
     else:
         lot=lots[attempt.object_ref];amount=lot['balance']
-        if not _transfer(world,lot['row']['escrow'],a,amount):
-            return blocked('EARNED_CASH_RELEASE_UNAVAILABLE')
-        row=_row(world,a,op,site,lot_ref=attempt.object_ref,amount=amount)
+        transfer=_transfer(world,lot['row']['escrow'],a,amount)
+        if not transfer:return blocked('EARNED_CASH_RELEASE_UNAVAILABLE')
+        row=_row(world,a,op,site,lot_ref=attempt.object_ref,amount=amount,cash_transfer=transfer)
     world.setdefault('earned_household_cash_history',[]).append(row)
     return {'status':'PERFORMED','outcome':op+'_PERFORMED','row':row}

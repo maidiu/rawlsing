@@ -2102,9 +2102,11 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
     public_event['primary_occurrence_cue_ref']=sign['id']
     from .earned_household_cash import payment_sign, terms_sign, history as earned_cash_history
     if attempt.action=='WORK' and status=='PERFORMED' and claim_ref is not None:
-        payment_sign(world,aid,claim_ref,loc)
+        pay_ref=payment_sign(world,aid,claim_ref,loc)
+        if pay_ref:event_summary['earned_payment_cue_ref']=public_event['earned_payment_cue_ref']=pay_ref
     if earned_cash is not None and status=='PERFORMED':
-        terms_sign(world,earned_cash['row'])
+        terms_ref=terms_sign(world,earned_cash['row'])
+        if terms_ref:event_summary['earned_terms_cue_ref']=public_event['earned_terms_cue_ref']=terms_ref
         earned_cash_history(world)
     if arrival_sign is not None:arrival_sign['departure_occurrence_cue_ref']=sign['id']
     if stock_input_inspection is not None and status=='PERFORMED':

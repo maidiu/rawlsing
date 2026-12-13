@@ -69,4 +69,84 @@ class ParticularEarnedCash(unittest.TestCase):
                 try:self.assertEqual((r.ledger.world()[1],r.ledger.actors()),snap);history(snap[0]);self.assertTrue(r.verify()['valid'])
                 finally:r.close()
 
+    def test_paid_travel_competes_with_unreserved_means_and_transfer_reaches_child(self):
+        from um_sorok_organism.earned_household_cash import qualified_sign,SIGN,PAY
+        from um_sorok_organism.constitution import actor_access
+        from um_sorok_organism.ordinary_mobility import route_fare_plan,route_available
+        from tests.test_h421_paid_ordinary_mobility import price_route
+        with TemporaryDirectory() as d:
+            state={'op':None,'packets':[]}
+            def cb(task,p):
+                if task=='actor_attempt':
+                    opts=[q for q in p['practical_options'] if q.get('grounds_status')==GROUND
+                          and q['operation']==state['op']]
+                    state['packets'].append(deepcopy(opts))
+                    return {'task':task,'practical_option_id':opts[0]['option_id']} if opts else {'task':task,'action':'WAIT'}
+                if task=='development':return {'task':task,'candidates':[]}
+                if task=='expression':return {'task':task,'surface':'Ordinary life.'}
+                raise AssertionError(task)
+            svc=ValidatingSemanticService(CallbackLLMProvider(cb))
+            r=ConstitutiveRuntime(str(Path(d)/'life'),semantic=svc)
+            try:
+                w,people=household_world()
+                w['institutions']['workshop_steward']['wage']=.5
+                w['institutions']['transport_board']={'kind':'DECLARED_TRANSPORT_SERVICE'}
+                w['accounts']['transport_board']=0.
+                price_route(w,w['ordinary_route_network']['edges'][1],.25)
+                # The paid return route also applies to the mother's later
+                # carried-child journey. She has her own independent cash.
+                total=sum(w['accounts'].values())
+                r.ledger.initialize(w,people)
+                def actual(who,op,**kw):
+                    x=r.step(who,requested_action=op,**kw)
+                    self.assertEqual(x['status'],'PERFORMED')
+                def choose(who,op):
+                    state['op']=op;x=r.step(who)
+                    self.assertEqual((x['attempt'],x['status']),(op,'PERFORMED'))
+                actual('father','WORK')
+                w=r.ledger.world()[1];father=r.ledger.actor('father')[1]
+                pay=next(q for q in actor_access(father,w).cues if q['kind']==PAY)
+                self.assertTrue(qualified_sign(w,father,pay,'workshop'))
+                self.assertFalse(qualified_sign(w,father,{**pay,'id':'forged'},'workshop'))
+                self.assertFalse(qualified_sign(w,r.ledger.actor('mother')[1],pay,'workshop'))
+                choose('father',RESERVE)
+                w=r.ledger.world()[1];lot=next(iter(history(w)[0].values()));escrow=lot['row']['escrow']
+                self.assertEqual(w['accounts'][escrow],.5)
+                self.assertIsNone(route_fare_plan(w,'father',route_available(w,'workshop','home','ACTOR')[1]))
+                self.assertEqual(r.step('father',requested_action='MOVE',object_ref='home')['status'],'BLOCKED')
+                w=r.ledger.world()[1];self.assertEqual(w['accounts'][escrow],.5)
+                self.assertEqual(w['accounts']['transport_board'],0.)
+                actual('father','REST')
+                actual('father','WORK')
+                actual('father','MOVE',object_ref='home')
+                w=r.ledger.world()[1]
+                self.assertEqual((w['accounts']['father'],w['accounts'][escrow],w['accounts']['transport_board']),(.25,.5,.25))
+                choose('mother',REQUEST)
+                w=r.ledger.world()[1];father=r.ledger.actor('father')[1]
+                request=next(q for q in actor_access(father,w).cues if q['kind']==SIGN and q['operation']==REQUEST)
+                self.assertTrue(qualified_sign(w,father,request,'home'))
+                self.assertFalse(qualified_sign(w,father,{**request,'id':'forged'},'home'))
+                self.assertFalse(qualified_sign(w,r.ledger.actor('mother')[1],request,'home'))
+                choose('father',OFFER)
+                w=r.ledger.world()[1];self.assertEqual(w['accounts']['household-purse'],0.)
+                choose('mother',ACCEPT)
+                w=r.ledger.world()[1];self.assertEqual((w['accounts'][escrow],w['accounts']['household-purse']),(.25,.25))
+                actual('mother','CARRY_CHILD',target='nadia',object_ref='workshop')
+                actual('mother','BUY_HOUSEHOLD_FOOD',object_ref='household')
+                actual('mother','CARRY_CHILD',target='nadia',object_ref='home')
+                actual('mother','DELIVER_HOUSEHOLD_FOOD',object_ref='household')
+                before=r.ledger.actor('nadia')[1]['body']['nutrition']
+                actual('mother','FEED',target='nadia')
+                w=r.ledger.world()[1]
+                self.assertGreater(r.ledger.actor('nadia')[1]['body']['nutrition'],before)
+                self.assertEqual(w['accounts'][escrow],.25)
+                self.assertEqual(w['accounts']['household-purse'],0.)
+                self.assertEqual(w['accounts']['transport_board'],.5)
+                self.assertAlmostEqual(sum(w['accounts'].values()),total)
+                choose('father',RELEASE)
+                w=r.ledger.world()[1];self.assertEqual(w['accounts'][escrow],0.)
+                self.assertEqual(w['accounts']['father'],.5)
+                self.assertTrue(r.verify()['valid'])
+            finally:r.close()
+
 if __name__=='__main__':unittest.main()
