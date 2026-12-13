@@ -1449,7 +1449,7 @@ def _material_comparison_affect_basis(a,e,r,opts,b):
     return b
 
 
-def _lived_affect_basis(owner,receipt,kind,sign=None,comparison=None,parent=None,household_course=None,motif_ref=None,address_ref=None):
+def _lived_affect_basis(owner,receipt,kind,sign=None,comparison=None,parent=None,household_course=None,motif_ref=None,address_ref=None,practice_source=None):
     a=_lived_owner(owner);p,e=receipt
     b={'formation_source':'LIVED_FORM_AFFECT','actor':a['id'],'current_event_ref':e['event_ref'],
        'current_experience_ref':e['experience_ref'],'clock':e['clock'],'location':e['location'],
@@ -1458,7 +1458,16 @@ def _lived_affect_basis(owner,receipt,kind,sign=None,comparison=None,parent=None
        'not_conscious_reason_or_world_fact':True}
     if kind!='EXERCISED_LIVED_AFFECT_MOTIF' and motif_ref is not None:return None
     if kind!='ADDRESSED_SELF_ENCOUNTER' and address_ref is not None:return None
-    if kind in ('RECEIVED_SIGN','EXERCISED_PREPROJECT_RECOVERY','OWN_SELECTED_HOUSEHOLD_COURSE','EXERCISED_LIVED_AFFECT_MOTIF'):
+    from .particular_practice_affect import SOURCE as PARTICULAR_PRACTICE, SCOPE as PRACTICE_SCOPE
+    if kind!=PARTICULAR_PRACTICE and practice_source is not None:return None
+    if kind in ('RECEIVED_SIGN','EXERCISED_PREPROJECT_RECOVERY','OWN_SELECTED_HOUSEHOLD_COURSE','EXERCISED_LIVED_AFFECT_MOTIF',PARTICULAR_PRACTICE):
+        if kind==PARTICULAR_PRACTICE:
+            from .particular_practice_affect import sources,scope
+            if comparison is not None or parent is not None or household_course is not None or not isinstance(practice_source,dict):return None
+            rows=sources(a,receipt,expected=practice_source)
+            if len(rows)!=1 or rows[0]['current_relation_exercise']['own_sign_ref']!=sign:return None
+            b['particular_practice_source']=rows[0]
+            b[PRACTICE_SCOPE]=scope(rows[0])
         if kind=='EXERCISED_LIVED_AFFECT_MOTIF':
             from .relational_metabolism import exercised_lived_affect_motif_sources
             if not isinstance(motif_ref,str) or comparison is not None or parent is None:return None
@@ -1611,6 +1620,10 @@ def _lived_affect_basis(owner,receipt,kind,sign=None,comparison=None,parent=None
             if (remembered.get('location')!=e['location'] or not field
                     or remembered.get('other_ref') in field['perceived_other_refs']):return None
             b['remembered_addressed_affect_scope']=copy(remembered)
+        practice=old.get(PRACTICE_SCOPE)
+        if practice is not None:
+            if (practice.get('location')!=e['location'] or practice.get('practice_form_ref') not in p.get('pre_event_affective_recruitment_analytic_only',[])):return None
+            b[PRACTICE_SCOPE]=copy(practice)
         inherited=old.get('material_investment_object') or old.get('material_affect_scope')
         if old.get('self_affect_scope') and old['self_affect_scope']['location']==e['location']:
             # A later affect of this particular valuation at its actual
@@ -1668,7 +1681,7 @@ def lived_affect_standing(owner,form,seen=frozenset()):
         if household is not None and qualified is not None and household.get('id') not in qualified:return False
         motif=(b.get('exercised_lived_affect_motif_source') or {}).get('motif_ref')
         address=(b.get('addressed_self_encounter') or {}).get('own_address',{}).get('id')
-        fresh=_lived_affect_basis(a,receipt,b.get('source_kind'),b.get('current_cue_ref'),b.get('private_comparison_ref'),parent,household,motif,address)
+        fresh=_lived_affect_basis(a,receipt,b.get('source_kind'),b.get('current_cue_ref'),b.get('private_comparison_ref'),parent,household,motif,address,b.get('particular_practice_source'))
         if fresh!=b or rec.get('depth')!=depth:return False
     return True
 
@@ -1728,6 +1741,14 @@ def possible_lived_affects(actor,experience,event_ref,selected=None,private_comp
     if private_comparison and private_comparison.get('representation_sources'):
         objs=[q['source']['form_ref'] for q in private_comparison['representation_sources'] if q['source']['source_kind']=='TYPED_AFFECT']
         if len(objs)==1:append(_lived_affect_basis(actor,receipt,'NONDECLARATIVE_REPRESENTATION',comparison=private_comparison['id'],parent=objs[0]))
+    # A distinct actual ordinary exercise of a particular-person relation
+    # may itself become a new lived valuation, with the separate practice
+    # ancestry and existing expectation affect intact. No extra model call.
+    from .particular_practice_affect import SOURCE as PARTICULAR_PRACTICE,sources
+    if experience.get('status')=='PERFORMED' and experience.get('own_action') in ('REST','SING'):
+        for source in sources(actor,receipt)[:1]:
+            append(_lived_affect_basis(actor,receipt,PARTICULAR_PRACTICE,
+                sign=source['current_relation_exercise']['own_sign_ref'],practice_source=source))
     # One offer per particular sign and one per situated historical affect;
     # finite bounded roster, never a fabricated project or universal feeling.
     cues=[c for c in experience.get('perceived_cues',[]) if c.get('id') in p.get('received_cue_refs',[])]
@@ -1767,7 +1788,7 @@ def admit_lived_affect(actor,experience,event_ref,proposal,issued):
     if set(proposal)!={'kind','basis','affect_name','personal_sense','course_orientation'} or proposal['basis'] not in issued:
         raise ValueError('LIVED_AFFECT_UNISSUED_HISTORY')
     b=proposal['basis'];receipt=_lived_receipt(actor,event_ref,experience.get('ref'))
-    if not receipt or _lived_affect_basis(actor,receipt,b['source_kind'],b.get('current_cue_ref'),b.get('private_comparison_ref'),b.get('object_affect_ref'),b.get('own_household_cargo_course'),(b.get('exercised_lived_affect_motif_source') or {}).get('motif_ref'),(b.get('addressed_self_encounter') or {}).get('own_address',{}).get('id'))!=b:
+    if not receipt or _lived_affect_basis(actor,receipt,b['source_kind'],b.get('current_cue_ref'),b.get('private_comparison_ref'),b.get('object_affect_ref'),b.get('own_household_cargo_course'),(b.get('exercised_lived_affect_motif_source') or {}).get('motif_ref'),(b.get('addressed_self_encounter') or {}).get('own_address',{}).get('id'),b.get('particular_practice_source'))!=b:
         raise ValueError('LIVED_AFFECT_STALE_HISTORY')
     for k,limit in (('affect_name',80),('personal_sense',400)):
         v=proposal[k]

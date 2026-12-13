@@ -1465,6 +1465,8 @@ def _affective_motif_basis(owner,event,experience,source_refs,action,sign):
     if not set(source_refs)<=set(p.get('pre_event_affective_recruitment_analytic_only',[])):return None
     forms=a['forms'];s,t=[forms.get(x,{}) for x in source_refs]
     if not s.get('lived_affect') or action not in t.get('enables',[]):return None
+    from .particular_practice_affect import motif_target_allowed
+    if not motif_target_allowed(s,source_refs[1]):return None
     if s['lived_affect']['basis']['clock']>=e['clock'] or any(event in f.get('origin',[]) for f in (s,t)):return None
     sources=[_motif_source(a,f) for f in (s,t)]
     if not all(sources):return None
@@ -1494,6 +1496,8 @@ def _nondeclarative_motif_basis(owner,rec,action):
         s=next(q for q in rows if q['source_kind']=='TYPED_AFFECT');t=next(q for q in rows if q['source_kind']=='ACQUIRED_FORM');refs=[s['form_ref'],t['form_ref']]
     forms=a['forms']
     if action not in forms[refs[1]].get('enables',[]):return None
+    from .particular_practice_affect import motif_target_allowed
+    if not motif_target_allowed(forms[refs[0]],refs[1]):return None
     witnesses=[_motif_source(a,forms[f]) for f in refs]
     if not all(witnesses):return None
     return {'actor':a['id'],'event_ref':rec['event_ref'],'experience_ref':rec['experience_ref'],'clock':rec['clock'],'location':rec['location'],
