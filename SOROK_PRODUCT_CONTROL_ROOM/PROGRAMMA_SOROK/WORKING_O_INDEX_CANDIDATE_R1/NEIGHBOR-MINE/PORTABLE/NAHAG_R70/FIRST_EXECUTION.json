@@ -16,12 +16,24 @@
     "zlib": "1.3.1"
   },
   "known_output": {
-    "payloads": 1412
+    "apply_sha256": "981d41b103ad12f3f29b7da9f314ee82a07fd3896fb40cac450655132e2931a2",
+    "archive_bytes": 209453603,
+    "archive_sha256": "e6a72093543786cef277cb57c977ad6e61c5d181742002986a293d24a8146853",
+    "db_sha256": "fa13320c4a5d6e44faa3be5f23a6fed035add9f3d54fc4637c380e57939a1f1f",
+    "manifest_sha256": "5819c85f848f4275efedf2f77626f4447d10998939a2ead2fa3a3abe1ad8fc31",
+    "payloads": 1412,
+    "receipt_sha256": "a65656ccf7aab25ff53693306808b09f145210c4a61bfeee38fbb6f691ed8edf"
   },
   "scope": "First execution from exact authenticated R69. No selected or grade change.",
   "previous_refusal": {
     "run": 49075666853,
     "job": 150959004932,
     "cold_query_job": 150959589549
+  },
+  "first_execution": {
+    "run": 49076102179,
+    "job": 150960389456,
+    "artifact": 16660541000,
+    "carrier": "5da63b9b11bb671a87d80e277e81fa8795e0ae53"
   }
 }
