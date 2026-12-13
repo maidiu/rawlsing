@@ -2315,7 +2315,11 @@ class ConstitutiveRuntime:
                 **({'witnessed_third_party_receipts':witnessed_receipts(actors[aid],experience)}
                    if witnessed_receipts(actors[aid],experience) else {}),
                 'pre_event_affective_recruitment_analytic_only':copy(pre_event_psychodynamics[aid]['recruited_form_refs']),
-                'lived_affect_signs_analytic_only':[{'ref':c['id'],'kind':c.get('kind'),'tags':copy(c.get('tags',[])),'source_actor':c.get('source_actor')} for c in personal_cues],
+                'lived_affect_signs_analytic_only':[{'ref':c['id'],'kind':c.get('kind'),
+                    'tags':copy(c.get('tags',[])),'source_actor':c.get('source_actor'),
+                    **({k:c[k] for k in ('lexical_acquisition_route','utterance_grade','utterance_text_hash') if k in c}
+                       if c.get('lexical_acquisition_route')=='VOLUNTARILY_ADDRESSED_TO_SELF' else {})}
+                    for c in personal_cues],
                 'received_cue_refs':[c['id'] for c in personal_cues],
                 'received_cue_tags':sorted({str(tag).lower()
                     for cue in personal_cues for tag in cue.get('tags',[])}),
