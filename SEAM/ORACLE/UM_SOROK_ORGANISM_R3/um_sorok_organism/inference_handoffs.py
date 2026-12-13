@@ -830,7 +830,7 @@ def prompt(profile, task, packet, incumbent):
         incumbent+="\nFor AGGREGATE_PRACTICE_FORMATION only, C81 compact augment {form:{id,kind,content,access?,strength?},recruitment_mode?} may omit cues; derive the actually received performed sign. Explicit cues and aggregate_recruitment_mode remain supported; never combine both mode names. ORDINARY_COURSE_END may omit cue_terms, default []."
         incumbent+="\nCARE AFTERLIFE: CARE_ORIENTATION on historically_possible_co_regulation or historically_possible_plural_care, CARE_REVISION on historically_possible_co_regulation_revision, CARE_REOPENING on historically_possible_reopened_care. Empty augment only. Choose one fresh actual own offer; no caregiver intent, predicted response or new source. Native admission, independent response and actual later formation remain authoritative."
     if task=="live_conditional_turn" or task=="developmental_checkpoint" and packet.get("mode")!="TERMINAL":
-        incumbent+='\nPosted ordinary occasion: {action:INSPECT|TURN_OBJECT|MARK_OBJECT|ERASE_OBJECT_MARK|PRACTICE|SING|REST,posted_occasion_match:{occasion_notice_ref,occasion_basis:VISIBLE_PUBLIC_NOTICE_NOT_YET_READ|OWN_INSPECTED_PUBLIC_TERMS,request_ref?,activity_object_ref?,activity_mark_form?}}. MARK_OBJECT may match exact native posted mark form; never supply an external mark or erase target. Only INSPECT may read an uninspected visible notice; later activity needs actual own read terms and one fresh local native option. No invented calendar, guaranteed attendance, consent or motive.'
+        incumbent+='\nPosted ordinary occasion: {action:INSPECT|TURN_OBJECT|MARK_OBJECT|ERASE_OBJECT_MARK|PRACTICE|SING|REST,posted_occasion_match:{occasion_notice_ref,occasion_basis:VISIBLE_PUBLIC_NOTICE_NOT_YET_READ|OWN_INSPECTED_PUBLIC_TERMS,request_ref?,activity_object_ref?,activity_mark_form?,received_singing_memory_ref?,received_singing_sign_ref?}}. MARK_OBJECT may match exact native posted mark form; never supply an external mark or erase target. Only INSPECT may read an uninspected visible notice; later activity needs actual own read terms and one fresh local native option. No invented calendar, guaranteed attendance, consent or motive.'
         incumbent+='\nOpen correspondence: {action:INSPECT,open_correspondence_match:{current_material_object_ref,possible_end_ref?}} or {action:SIGNAL,open_correspondence_match:{current_other_ref,possible_end_ref?}} selects one fresh actual open trial and exact underlying present practical option. A named end must already exist. Different particular object or Other, no assumed similarity, right, consent, motive, successful response or future acquisition.'
         incumbent+='\nOPEN_MATERIAL_MEANING on historically_possible_open_material_meanings and MATERIAL_CONCERN_REVISION on historically_possible_open_material_revisions take augment {orientation:SUSTAIN|WITHHOLD|UNRESOLVED,personal_meaning}. Match one fresh native basis for actual own subsequent inspection. Named prior_investment_ref in revision match requires the exact already issued material_object_ref. Separate incompatible concerns may use distinct rules on the same offered basis. Revision never erases the other concerns or grants material rights.'
         incumbent+='\nFor a native material_exercise_choices offer, action rule {action:REPAIR|INSPECT,material_concern_match:{material_object_ref,investment_ref?,orientation?}} selects exactly one fresh own concern and matching actual practical option, without resolving other investments. REPAIR may select SUSTAIN; INSPECT may select WITHHOLD or UNRESOLVED. Named investment must already be issued. No inferred title, right, or future repair.'
@@ -1769,12 +1769,8 @@ def expand_actor_attempt_selection(packet, response):
             raise ValueError("ACTOR_INDEX_COURSE_DESK_UNBOUND")
     if (name=="practical_options" and row.get("grounds_status")=="ACTOR_LOCAL_PREPROJECT_ORDINARY_OCCASION"
             and row.get("occasion_notice_ref") and row.get("operation") in ("INSPECT","TURN_OBJECT","MARK_OBJECT","ERASE_OBJECT_MARK","PRACTICE","SING","REST")):
-        from modern_generation_port_r28 import current_posted_occasion_options
-        m={"occasion_notice_ref":row["occasion_notice_ref"],"occasion_basis":row["occasion_basis"],
-           "request_ref":row["world_request"]["material_object_ref"]}
-        if row.get("operation")=="MARK_OBJECT":
-            m["activity_mark_form"]=row.get("occasion_terms",{}).get("activity_mark_form")
-        if current_posted_occasion_options(packet,packet.get("actor",{}).get("id"),row["operation"],m)!=[row]:
+        from modern_generation_port_r28 import current_posted_occasion_options,posted_occasion_selector
+        if current_posted_occasion_options(packet,packet.get("actor",{}).get("id"),row["operation"],posted_occasion_selector(row))!=[row]:
             raise ValueError("ACTOR_INDEX_POSTED_OCCASION_UNBOUND")
     if name=="practical_options" and row.get("grounds_status")=="ACQUIRED_RECEIVED_COURSE_CONTINUATION":
         from modern_generation_port_r28 import received_course_selector,current_received_course_options
@@ -1894,10 +1890,8 @@ def expand_live_principal_selection(request,response):
         if "speech_intent" in semantic:rule["speech_intent"]=semantic["speech_intent"]
         if (pool=="practical_options" and row.get("grounds_status")=="ACTOR_LOCAL_PREPROJECT_ORDINARY_OCCASION"
                 and row.get("occasion_notice_ref") and row.get("operation") in ("INSPECT","TURN_OBJECT","MARK_OBJECT","ERASE_OBJECT_MARK","PRACTICE","SING","REST")):
-            rule={"action":row["operation"],"posted_occasion_match":{"occasion_notice_ref":row["occasion_notice_ref"],
-                  "occasion_basis":row["occasion_basis"],"request_ref":row["world_request"]["material_object_ref"]}}
-            if row["operation"]=="MARK_OBJECT":
-                rule["posted_occasion_match"]["activity_mark_form"]=row["occasion_terms"]["activity_mark_form"]
+            from modern_generation_port_r28 import posted_occasion_selector
+            rule={"action":row["operation"],"posted_occasion_match":posted_occasion_selector(row)}
         elif pool=="practical_options" and row.get("grounds_status")=="ACQUIRED_RECEIVED_COURSE_CONTINUATION":
             from modern_generation_port_r28 import received_course_selector
             rule={"action":row["operation"],"received_course_match":received_course_selector(row)}
@@ -1946,6 +1940,14 @@ def compile_wire(profile,task,packet,incumbent,body,cap,cap_field):
             household_reproduction=None
         if callable(getattr(household_reproduction,"_procurement_inquiry_option",None)):
             instructions+="\nProcurement-formed inquiry: select INSPECT, grounds_status RECRUITED_PROCUREMENT_FORM_AND_PRESENT_PUBLIC_NOTICE, exact world_request for the present notice and procurement_form_source:{form_ref,course_ref}. The computer binds the actual recruited form and independently issued notice; no new public words, inferred motive, or automatic inquiry. If this specific source is unmet, a different historical procurement inquiry is not an implicit substitute. A separate generic inspection or other issued action is lawful without the historical attribution."
+    if task=="live_conditional_turn" or task=="developmental_checkpoint" and packet.get("mode")!="TERMINAL":
+        from importlib import import_module
+        try:occasion_owner=import_module("um_sorok_organism.ordinary_occasions")
+        except ModuleNotFoundError as exc:
+            if exc.name!="um_sorok_organism.ordinary_occasions":raise
+            occasion_owner=None
+        if callable(getattr(occasion_owner,"_received_singing_memory_alternatives",None)):
+            instructions+="\nReceived singing meaning: posted_occasion_match:{occasion_notice_ref,occasion_basis:OWN_INSPECTED_PUBLIC_TERMS,request_ref?,received_singing_memory_ref,received_singing_sign_ref} with action SING binds one exact current native memory variant. The two historical refs must already exist at checkpoint issuance; do not predict a future option ID. Omit both refs to select ordinary base only. Present coactor and personally received prior singing remain distinct; no compulsory repetition, conscious recall, Other participation, willingness or intimacy. No implicit substitute memory."
     if task=="live_conditional_turn" and profile.live_principal_scaffold:
         instructions+=live_principal_index_instructions(packet)
     # Transport grammar must survive terminal-only semantic prompt specialization.

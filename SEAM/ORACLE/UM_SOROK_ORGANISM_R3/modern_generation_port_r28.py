@@ -1359,7 +1359,7 @@ def current_historical_destination_options(packet,actor,rows):
     return out
 
 
-def historical_destination_fallback_view(packet,*,destinations=True,procurement=False):
+def historical_destination_fallback_view(packet,*,destinations=True,procurement=False,singing_memory=False):
     """Exclude implicit historical MOVE substitution, not native possibilities.
 
     The local actor heuristic reads the issued options. Scope the exclusion
@@ -1370,16 +1370,17 @@ def historical_destination_fallback_view(packet,*,destinations=True,procurement=
     flat=packet.get("practical_options",[])
     def historical(q):
         return ((destinations and q.get("operation")=="MOVE" and q.get("grounds_status") in HISTORICAL_DESTINATION_GROUNDS)
-                or (procurement and q.get("operation")=="INSPECT" and q.get("grounds_status")==PROCUREMENT_INQUIRY_GROUND))
+                or (procurement and q.get("operation")=="INSPECT" and q.get("grounds_status")==PROCUREMENT_INQUIRY_GROUND)
+                or (singing_memory and q.get("operation")=="SING" and "received_singing_memory_choice" in q))
     blocked={q.get("option_id") for q in flat if historical(q)}
-    blocked.update(q.get("option_id") for row in issued if row.get("action") in ("MOVE","INSPECT")
+    blocked.update(q.get("option_id") for row in issued if row.get("action") in ("MOVE","INSPECT","SING")
                    for q in row.get("practical_alternatives",[]) if historical(q))
     if not blocked:return packet
     def eligible(q):
         return not historical(q) and q.get("option_id") not in blocked
     options=[]
     for row in issued:
-        if row.get("action") not in ("MOVE","INSPECT") or not row.get("practical_alternatives"):
+        if row.get("action") not in ("MOVE","INSPECT","SING") or not row.get("practical_alternatives"):
             options.append(row);continue
         alternatives=[q for q in row["practical_alternatives"] if eligible(q)]
         if alternatives:options.append({**row,"practical_alternatives":alternatives})
@@ -1434,9 +1435,12 @@ def policy_check(policy):
         if "posted_occasion_match" in rule:
             m=rule["posted_occasion_match"];op=rule["action"]
             require(set(rule)=={"action","posted_occasion_match"} and op in ("INSPECT","TURN_OBJECT","MARK_OBJECT","ERASE_OBJECT_MARK","PRACTICE","SING","REST")
-                    and exact_keys(m,("occasion_notice_ref","occasion_basis"),("request_ref","activity_object_ref","activity_mark_form"))
+                    and exact_keys(m,("occasion_notice_ref","occasion_basis"),("request_ref","activity_object_ref","activity_mark_form","received_singing_memory_ref","received_singing_sign_ref"))
                     and all(text(v,512) for v in m.values())
                     and ("activity_mark_form" not in m or op=="MARK_OBJECT")
+                    and (("received_singing_memory_ref" in m)==("received_singing_sign_ref" in m))
+                    and ("received_singing_memory_ref" not in m or op=="SING"
+                         and m["occasion_basis"]=="OWN_INSPECTED_PUBLIC_TERMS")
                     and m["occasion_basis"] in ("OWN_INSPECTED_PUBLIC_TERMS","VISIBLE_PUBLIC_NOTICE_NOT_YET_READ")
                     and (m["occasion_basis"]!="VISIBLE_PUBLIC_NOTICE_NOT_YET_READ" or
                          op=="INSPECT" and "activity_object_ref" not in m
@@ -2649,12 +2653,31 @@ def open_material_candidate(kind,q,v,packet):
     key="material_revision_basis_ref" if rev else "open_material_basis_ref"
     return {"kind":"INVEST_MATERIAL_OBJECT","material_object_ref":obj,key:q["basis_ref"],**detached(v)}
 
+def posted_occasion_selector(row):
+    """Exact current option; historical memory identity is not a future option ID."""
+    m={"occasion_notice_ref":row["occasion_notice_ref"],"occasion_basis":row["occasion_basis"],
+       "request_ref":row["world_request"]["material_object_ref"]}
+    if row.get("operation")=="MARK_OBJECT":
+        m["activity_mark_form"]=row.get("occasion_terms",{}).get("activity_mark_form")
+    if "received_singing_memory_choice" in row:
+        ch=row["received_singing_memory_choice"]
+        require(type(ch) is dict and type(ch.get("source")) is dict
+                and text(ch.get("memory_ref"),512) and text(ch["source"].get("received_sign_ref"),512),
+                "GEN_SINGING_MEMORY_SELECTOR")
+        m.update(received_singing_memory_ref=ch["memory_ref"],
+                 received_singing_sign_ref=ch["source"]["received_sign_ref"])
+    return m
+
+
 def current_posted_occasion_options(packet,aid,op,match):
     """Own visible notice or own previously inspected terms, not a calendar.
     Settlement/availability and the physical operation stay with native owner.
     """
     from um_sorok_organism.types import stable_id
     out=[];notice=match["occasion_notice_ref"];basis=match["occasion_basis"]
+    named="received_singing_memory_ref" in match
+    if named!=("received_singing_sign_ref" in match) or (named and
+            (op!="SING" or basis!="OWN_INSPECTED_PUBLIC_TERMS")):return out
     if op not in ("INSPECT","TURN_OBJECT","MARK_OBJECT","ERASE_OBJECT_MARK","PRACTICE","SING","REST"):return out
     candidates=[q for q in packet.get("practical_options",[]) if type(q) is dict
                 and q.get("operation")==op and q.get("project_id") is None
@@ -2683,9 +2706,40 @@ def current_posted_occasion_options(packet,aid,op,match):
         req=q.get("world_request",{});ref=req.get("material_object_ref")
         if (not text(ref,512) or req!={"operation":op,"addressed_party_ref":None,"material_object_ref":ref}
                 or q.get("not_actor_self_account") is not True or q.get("not_world_outcome") is not True
-                or q.get("option_id")!=stable_id("posted_occasion_option",{"actor":aid,"clock":clock,
-                      "operation":op,"notice":notice,"request":ref,"other":None})
                 or "request_ref" in match and ref!=match["request_ref"]):continue
+        base_id=stable_id("posted_occasion_option",{"actor":aid,"clock":clock,
+                      "operation":op,"notice":notice,"request":ref,"other":None})
+        has_choice="received_singing_memory_choice" in q
+        if has_choice!=named:continue
+        if not has_choice:
+            if ident!=base_id:continue
+        else:
+            ch=q["received_singing_memory_choice"]
+            if (not exact_keys(ch,("memory_ref","memory_content_as_constructed","source",
+                                   "not_fact_about_other_or_required_orientation"))
+                    or ch["memory_ref"]!=match["received_singing_memory_ref"]
+                    or not text(ch["memory_content_as_constructed"],512)
+                    or ch["not_fact_about_other_or_required_orientation"] is not True):continue
+            src=ch["source"];contexts=q.get("personally_received_singing_contexts")
+            if (type(src) is not dict or type(contexts) is not list or sum(x==src for x in contexts)!=1
+                    or src.get("received_sign_ref")!=match["received_singing_sign_ref"]
+                    or src.get("heard_at_site")!=access["location"]
+                    or type(src.get("heard_at_clock")) is not int or not 0<=src["heard_at_clock"]<clock
+                    or src.get("not_present_recall_interest_or_other_willingness") is not True
+                    or not all(text(src.get(k),512) for k in ("other_as_received","own_experience_ref",
+                        "own_sensory_receipt_ref","own_received_event_ref","present_coactor_cue_ref"))
+                    or src["other_as_received"]==aid
+                    or q.get("not_required_to_recruit_or_repeat_or_address_other") is not True
+                    or sum(type(v) is dict and v.get("id")==src["present_coactor_cue_ref"]
+                           and v.get("kind")=="coactor_present" and v.get("source_actor")==src["other_as_received"]
+                           and v.get("clock")==clock and v.get("location")==access["location"]
+                           for v in access.get("cues",[]))!=1):continue
+            if ident!=stable_id("received_singing_memory_course",{"base":base_id,
+                    "memory_ref":ch["memory_ref"],"source_sign":src["received_sign_ref"]}):continue
+            base={k:v for k,v in q.items() if k!="received_singing_memory_choice"}
+            base["option_id"]=base_id
+            if ([v for v in flat if type(v) is dict and v.get("option_id")==base_id]!=[base]
+                    or [(action,v) for action,v in nested if v.get("option_id")==base_id]!=[(op,base)]):continue
         if basis=="VISIBLE_PUBLIC_NOTICE_NOT_YET_READ":
             if (op!="INSPECT" or ref!=notice or "occasion_terms" in q
                     or sum(subset(c,{"kind":"public_notice_visible","public_notice_ref":notice})
@@ -3125,6 +3179,7 @@ class ConditionalPolicy:
         if task=="actor_attempt":
             historical_destination_unmet=False
             procurement_inquiry_unmet=False
+            singing_memory_unmet=False
             if retro and packet.get("requesting_actor") is None:
                 rows=[o for o in packet.get("private_rehearsal_options",[])
                       if o.get("memory_event_ref")==retro["objective_ref"] and o.get("affect_ref") is None]
@@ -3178,6 +3233,7 @@ class ConditionalPolicy:
                     if len(rows)==1:return {"task":task,"practical_option_id":rows[0]["option_id"]}
                     continue
                 if "posted_occasion_match" in rule:
+                    if action=="SING":singing_memory_unmet=True
                     rows=current_posted_occasion_options(packet,actor,action,rule["posted_occasion_match"])
                     self.routes["checkpoint_posted_occasion_"+("matched" if len(rows)==1 else "unmet")]+=1
                     if len(rows)==1:return {"task":task,"practical_option_id":rows[0]["option_id"]}
@@ -3459,17 +3515,18 @@ class ConditionalPolicy:
             elif "surface" in expr:
                 self.routes["checkpoint_surface"]+=1
                 return {"task":task,"surface":expr["surface"]}
-        if task=="actor_attempt" and (historical_destination_unmet or procurement_inquiry_unmet):
+        if task=="actor_attempt" and (historical_destination_unmet or procurement_inquiry_unmet or singing_memory_unmet):
             # Keep fallback for unrelated issued actions. This is a local
             # policy view, not a change to the actor's native possibilities.
             # A later explicit rule could already have chosen another source.
             fallback=historical_destination_fallback_view(packet,destinations=historical_destination_unmet,
-                                                         procurement=procurement_inquiry_unmet)
+                                                         procurement=procurement_inquiry_unmet,singing_memory=singing_memory_unmet)
             if fallback is not packet:
                 if historical_destination_unmet:self.routes["checkpoint_historical_destination_fallback_restricted"]+=1
                 if procurement_inquiry_unmet:self.routes["checkpoint_procurement_inquiry_fallback_restricted"]+=1
+                if singing_memory_unmet:self.routes["checkpoint_singing_memory_fallback_restricted"]+=1
                 require(bool(fallback["options"]),"GEN_HISTORICAL_DESTINATION_UNBOUND" if historical_destination_unmet
-                        else "GEN_PROCUREMENT_INQUIRY_UNBOUND")
+                        else "GEN_PROCUREMENT_INQUIRY_UNBOUND" if procurement_inquiry_unmet else "GEN_SINGING_MEMORY_UNBOUND")
                 self.routes["existing_local_"+task]+=1
                 return self.local.propose(task,fallback)
         self.routes["existing_local_"+task]+=1
@@ -4318,6 +4375,40 @@ def bind_checkpoint_course_sources(request,response,owner,actor_cache=None):
     return len(qualified)
 
 
+def bind_checkpoint_singing_memory_sources(request,response,owner,actor_cache=None):
+    """Bind named future selectors to existing actor-local memory sources at issuance.
+    Standing is not present recall or future availability. Native requalification
+    and the current issued roster remain authoritative at execution.
+    """
+    needed={}
+    for event in response.get("prospective") or []:
+        for aid,policy in event["circumstances"].get("policies",{}).items():
+            for rule in policy.get("actions",[]):
+                m=rule.get("posted_occasion_match",{})
+                if "received_singing_memory_ref" not in m:continue
+                policy_check(policy)
+                needed.setdefault(aid,set()).add((m["received_singing_memory_ref"],m["received_singing_sign_ref"]))
+    if not needed:return 0
+    from um_sorok_organism.reflective_regulation import received_event_memory_standing
+    actor_cache={} if actor_cache is None else actor_cache
+    contexts=request["context"].get("actor_contexts",{})
+    for aid,refs in needed.items():
+        require(aid in contexts,"GEN_CHECKPOINT_SINGING_MEMORY_ACTOR")
+        index=contexts[aid].get("exact_analytic_domain_index",{}).get("memories",{})
+        if aid not in actor_cache:actor_cache[aid]=owner.rt.ledger.actor(aid)[1]
+        actor=actor_cache[aid];rows=actor.get("memories",[])
+        require(actor.get("id")==aid and type(rows) is list and index.get("digest")==digest(rows)
+                and index.get("count")==len(rows),"GEN_CHECKPOINT_SINGING_MEMORY_DOMAIN_MOVED")
+        for ref,sign in refs:
+            hits=[row for row in rows if type(row) is dict and row.get("id")==ref]
+            require(len(hits)==1,"GEN_CHECKPOINT_SINGING_MEMORY_NOT_ISSUED")
+            row=hits[0];src=row.get("received_event_memory",{})
+            require(type(src) is dict and src.get("actor")==aid and src.get("sign_ref")==sign
+                    and src.get("sign_kind")=="performed_sing" and received_event_memory_standing(actor,aid,row),
+                    "GEN_CHECKPOINT_SINGING_MEMORY_NOT_ISSUED")
+    return sum(len(refs) for refs in needed.values())
+
+
 class CheckpointProvider:
     """One provider call per inherited checkpoint; bind impressions to actuality.
 
@@ -4351,6 +4442,8 @@ class CheckpointProvider:
             response=self.bind(request,raw)
             actor_cache={}
             rec["prospective_expectation_source_count"]=bind_checkpoint_expectation_sources(request,response,self.owner,actor_cache)
+            count=bind_checkpoint_singing_memory_sources(request,response,self.owner,actor_cache)
+            if count:rec["prospective_singing_memory_source_count"]=count
             count=bind_checkpoint_relational_sources(request,response,self.owner,actor_cache)
             if count:rec["prospective_relational_source_count"]=count
             open_count=bind_checkpoint_open_end_sources(request,response,self.owner,actor_cache)
