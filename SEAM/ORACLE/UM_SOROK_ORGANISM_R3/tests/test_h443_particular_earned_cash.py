@@ -149,4 +149,68 @@ class ParticularEarnedCash(unittest.TestCase):
                 self.assertTrue(r.verify()['valid'])
             finally:r.close()
 
+    def test_received_terms_can_survive_cue_expiry_but_not_objective_expiry(self):
+        from um_sorok_organism.earned_household_cash import alternatives,received_terms,SIGN
+        from um_sorok_organism.constitution import actor_access
+        for arm in ('remembered','severed','expired'):
+            with self.subTest(arm=arm),TemporaryDirectory() as d:
+                state={'op':None,'options':[]}
+                def cb(task,p):
+                    if task=='actor_attempt':
+                        opts=[q for q in p['practical_options'] if q.get('grounds_status')==GROUND
+                              and q['operation']==state['op']]
+                        state['options']=deepcopy(opts)
+                        return {'task':task,'practical_option_id':opts[0]['option_id']} if opts else {'task':task,'action':'WAIT'}
+                    if task=='development':return {'task':task,'candidates':[]}
+                    if task=='expression':return {'task':task,'surface':'Ordinary life.'}
+                    raise AssertionError(task)
+                svc=ValidatingSemanticService(CallbackLLMProvider(cb))
+                r=ConstitutiveRuntime(str(Path(d)/'life'),semantic=svc)
+                try:
+                    w,people=household_world()
+                    w['institutions']['workshop_steward']['wage']=.5
+                    r.ledger.initialize(w,people)
+                    def choose(who,op,expected=None):
+                        state['op']=op;x=r.step(who)
+                        self.assertEqual((x['attempt'],x['status']),(expected or op,'PERFORMED'))
+                    self.assertEqual(r.step('father',requested_action='WORK')['status'],'PERFORMED')
+                    choose('father',RESERVE)
+                    self.assertEqual(r.step('father',requested_action='MOVE',object_ref='home')['status'],'PERFORMED')
+                    choose('mother',REQUEST)
+                    choose('father',OFFER)
+                    w=r.ledger.world()[1];lots,requests,offers,_,_=history(w)
+                    offer=next(iter(offers.values()));escrow=next(iter(lots.values()))['row']['escrow']
+                    a=r.ledger.actor('mother')[1];witness=received_terms(w,a,offer)
+                    self.assertTrue(witness)
+                    end=offer['expires_at']+1 if arm=='expired' else offer['clock']+8
+                    r.background(end-w['clock'],[])
+                    w=r.ledger.world()[1];a=r.ledger.actor('mother')[1];e=actor_access(a,w)
+                    self.assertFalse(any(q['kind']==SIGN for q in e.cues))
+                    self.assertEqual(received_terms(w,a,offer),witness)
+                    if arm=='severed':
+                        # Counterfactual read, never rewrite the committed history.
+                        bad=deepcopy(a)
+                        for p in bad['evidence_paths']:
+                            if witness['terms_sign_ref'] in p.get('received_cue_refs',[]):
+                                p.pop('received_sensory_modalities_analytic_only',None)
+                        self.assertIsNone(received_terms(w,bad,offer))
+                        self.assertFalse(alternatives(w,bad,e,ACCEPT))
+                    elif arm=='expired':
+                        self.assertFalse(alternatives(w,a,e,ACCEPT))
+                        choose('mother',ACCEPT,'WAIT')
+                        w=r.ledger.world()[1]
+                        self.assertEqual(w['accounts'][escrow],.5)
+                        self.assertEqual(w['accounts']['household-purse'],0.)
+                        self.assertIsNone(next(iter(history(w)[0].values()))['offer'])
+                        choose('mother',REQUEST);choose('father',OFFER)
+                        choose('mother',ACCEPT)
+                    else:
+                        choose('mother',ACCEPT)
+                        self.assertEqual(state['options'][0]['earned_cash_basis']['own_experience_ref'],witness['own_experience_ref'])
+                    w=r.ledger.world()[1]
+                    self.assertEqual(w['accounts']['household-purse'],0. if arm=='severed' else .25)
+                    self.assertEqual(w['accounts'][escrow],.5 if arm=='severed' else .25)
+                    self.assertTrue(r.verify()['valid'])
+                finally:r.close()
+
 if __name__=='__main__':unittest.main()

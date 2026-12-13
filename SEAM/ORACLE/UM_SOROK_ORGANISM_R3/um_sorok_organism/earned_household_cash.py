@@ -18,6 +18,9 @@ GROUND='ACTOR_LOCAL_EARNED_HOUSEHOLD_COURSE'
 PREFIX='earned_cash_escrow_'
 SIGN='addressed_earned_household_terms'
 PAY='own_detailed_wage_payment'
+REQUEST_TICKS=30
+OFFER_TICKS=16
+TERM_CUE_TICKS=6
 
 
 def _money(value):
@@ -80,6 +83,17 @@ def history(world):
     for event in world.get('public_history',[]):
         if event.get('earned_household_act_ref') is not None:
             events_by_ref.setdefault(event['earned_household_act_ref'],[]).append(event)
+    def expire(at):
+        # Expiry is an objective limit on standing terms, not an invented
+        # refusal, withdrawal, payment or microevent. Derive at each cut.
+        for ref,q in requests.items():
+            if at>q['expires_at']:closed.add(ref)
+        for lot in lots.values():
+            ref=lot['offer']
+            if ref is not None:
+                q=offers[ref]
+                if at>q['expires_at'] or q['request_ref'] in closed:
+                    closed.add(q['request_ref']);lot['offer']=None
     for row in rows:
         if type(row) is not dict:raise ValueError('EARNED_CASH_INVALID_ROW')
         op=row.get('operation');rid=row.get('id');a=row.get('actor');clock=row.get('clock')
@@ -91,6 +105,7 @@ def history(world):
                 and e.get('action')==op and e.get('clock')==clock
                 and e.get('status')=='PERFORMED']
         if len(events)!=1:raise ValueError('EARNED_CASH_MISSING_ACT')
+        expire(clock-1)
         seen.add(rid);last=clock
         if op==RESERVE:
             s=row.get('wage_source',{});actual=wage_source(world,a,s.get('claim_index'))
@@ -111,6 +126,7 @@ def history(world):
                     or row.get('charter_digest')!=digest(c)
                     or row.get('amount')!=_money(c['cash_unit'])
                     or events[0].get('object_ref')!=c['id'] or events[0].get('target')!=other
+                    or row.get('expires_at')!=clock+REQUEST_TICKS
                     or 'cash_transfer' in row):
                 raise ValueError('EARNED_CASH_INVALID_REQUEST')
             requests[rid]=row
@@ -122,6 +138,7 @@ def history(world):
                     or lot['offer'] is not None or lot['balance']<q['amount']
                     or any(z['request_ref']==q['id'] for z in offers.values())
                     or events[0].get('object_ref')!=stable_id('earned_cash_offer_course',{'lot':row.get('lot_ref'),'request':q['id']})
+                    or row.get('expires_at')!=min(q['expires_at'],clock+OFFER_TICKS)
                     or events[0].get('target')!=q['actor'] or 'cash_transfer' in row):
                 raise ValueError('EARNED_CASH_INVALID_OFFER')
             offers[rid]=row;lot['offer']=rid
@@ -154,6 +171,7 @@ def history(world):
             if lot['offer'] is not None:
                 closed.add(offers[lot['offer']]['request_ref'])
             lot['offer']=None;lot['balance']=0.
+    expire(world['clock'])
     expected={v['row']['escrow']:v['balance'] for v in lots.values()}
     accounts=world.get('accounts',{})
     if ({k for k in accounts if k.startswith(PREFIX)}!=set(expected)
@@ -194,8 +212,8 @@ def terms_sign(world,row):
     if row['operation'] not in (REQUEST,OFFER):return
     q=add_cue(world,SIGN,['household_cash_terms',row['operation'].lower()],
               location=row['site'],private_to=row['other'],source_actor=row['actor'],
-              description='Particular addressed household cash terms.',lasting_ticks=6)
-    q.update(earned_household_terms_ref=row['id'],amount=row['amount'],operation=row['operation'])
+              description='Particular addressed household cash terms.',lasting_ticks=TERM_CUE_TICKS)
+    q.update(earned_household_terms_ref=row['id'],amount=row['amount'],operation=row['operation'],expires_at=row['expires_at'])
     return q['id']
 
 
@@ -216,10 +234,55 @@ def qualified_sign(world,actor,cue,site):
     return bool(row and row['other']==a and row['actor']==cue.get('source_actor')
         and row['site']==site and row['clock']==cue.get('clock')
         and row['amount']==cue.get('amount') and row['operation']==cue.get('operation')
+        and row['expires_at']==cue.get('expires_at')
         and world['positions'].get(row['actor'])==site
         and actor['body']['language']>=.35
         and len([e for e in world.get('public_history',[]) if e.get('earned_household_act_ref')==row['id']
                 and e.get('earned_terms_cue_ref')==cue.get('id')])==1)
+
+
+def received_terms(world,actor,row):
+    """An earlier particular passive sensory receipt, not present recall.
+
+    The original addressed sign and actual event must agree with the
+    actor-owned evidence path and its qualified visual modality. A current
+    world roster or co-presence alone cannot supply this history.
+    """
+    from .modality_history import qualified_modalities,FIELD
+    a=actor['id']
+    if row.get('other')!=a:return None
+    ev=[e for e in world.get('public_history',[]) if e.get('earned_household_act_ref')==row['id']]
+    if len(ev)!=1:return None
+    ref=ev[0].get('earned_terms_cue_ref')
+    signs=[q for q in world.get('cues',[]) if q.get('id')==ref]
+    if len(signs)!=1:return None
+    q=signs[0]
+    if (q.get('kind')!=SIGN or q.get('private_to')!=a or q.get('source_actor')!=row['actor']
+            or q.get('clock')!=row['clock'] or q.get('location')!=row['site']
+            or q.get('earned_household_terms_ref')!=row['id'] or q.get('amount')!=row['amount']
+            or q.get('operation')!=row['operation'] or q.get('expires_at')!=row['expires_at']
+            or q.get('modality')!='visual'):return None
+    sign={'ref':ref,'kind':SIGN,'source_actor':row['actor'],'tags':q['tags']}
+    paths=[]
+    for p in actor.get('evidence_paths',[]):
+        r=p.get('received_event_source_analytic_only')
+        if (not isinstance(r,dict) or r.get('actor')!=a or r.get('clock')!=row['clock']
+                or r.get('location')!=row['site'] or r.get('event_ref')!=p.get('event')
+                or r.get('experience_ref')!=p.get('experience_ref')
+                or r.get('no_own_attempt_or_other_mind_inferred') is not True
+                or p.get('own_action') is not None or p.get('purpose_status')!='NO_ACTOR_AUTHORED_ATTEMPT'
+                or p.get('practical_option_ref') is not None
+                or ref not in p.get('received_cue_refs',[])
+                or [z for z in r.get('signs',[]) if z.get('ref')==ref]!=[sign]
+                or [z for z in p.get('lived_affect_signs_analytic_only',[]) if z.get('ref')==ref]!=[sign]
+                or 'visual' not in qualified_modalities(a,p)
+                or [ref,'visual'] not in p[FIELD]['received_sign_modalities']):continue
+        paths.append(p)
+    if len(paths)!=1:return None
+    p=paths[0]
+    return {'terms_sign_ref':ref,'own_experience_ref':p['experience_ref'],
+            'own_received_event_ref':p['event'],'own_sensory_receipt_ref':p[FIELD]['id'],
+            'not_current_recall_or_assent':True}
 
 
 def alternatives(world,actor,access,operation=None):
@@ -230,6 +293,17 @@ def alternatives(world,actor,access,operation=None):
     lots,requests,offers,closed,used=history(world);cs=_charters(world)
     visible={q.get('source_actor') for q in access.cues if q.get('kind')=='coactor_present'}
     signs=[q for q in access.cues if q.get('kind') in (PAY,SIGN) and qualified_sign(world,actor,q,site)]
+    # Current sign or qualified personally received history. Historical
+    # reception is an optional source for composition, not a memory claim.
+    current={q['earned_household_terms_ref']:q for q in signs if q['kind']==SIGN}
+    term_sources=[]
+    for row in [*requests.values(),*offers.values()]:
+        if row.get('other')!=a or row['site']!=site or row['actor'] not in visible:continue
+        if row['operation']==REQUEST and row['id'] in closed:continue
+        if row['operation']==OFFER and lots[row['lot_ref']]['offer']!=row['id']:continue
+        q=current.get(row['id'])
+        b={'terms_sign_ref':q['id']} if q else received_terms(world,actor,row)
+        if b:term_sources.append((row,b))
     out=[]
     def add(op,obj,other=None,basis=None):
         if operation not in (None,op) or not eligible(actor['body'],op)[0]:return
@@ -244,20 +318,19 @@ def alternatives(world,actor,access,operation=None):
             s=wage_source(world,a,q['wage_claim_index'])
             if s['clock']==now and s['claim_index'] not in used:
                 add(RESERVE,_source_ref(world,s),basis={'payment_sign_ref':q['id'],'amount':s['paid']})
-        elif q['operation']==REQUEST:
-            request=requests[q['earned_household_terms_ref']]
-            if request['id'] in closed or request['actor'] not in visible:continue
+    for row,basis in term_sources:
+        if row['operation']==REQUEST:
+            request=row
             if any(z['request_ref']==request['id'] for z in offers.values()):continue
             for lid,v in lots.items():
                 if v['row']['actor']==a and v['balance']>=request['amount'] and v['offer'] is None:
-                    # The particular lot and request both bind the exact course.
                     ref=stable_id('earned_cash_offer_course',{'lot':lid,'request':request['id']})
-                    add(OFFER,ref,request['actor'],{'lot_ref':lid,'request_ref':request['id'],'terms_sign_ref':q['id'],'amount':request['amount']})
+                    add(OFFER,ref,request['actor'],{**basis,'lot_ref':lid,'request_ref':request['id'],
+                        'amount':request['amount'],'expires_at':request['expires_at']})
         else:
-            offer=offers[q['earned_household_terms_ref']]
-            if offer['actor'] in visible and lots[offer['lot_ref']]['offer']==offer['id']:
-                for op in (ACCEPT,DECLINE):
-                    add(op,offer['id'],offer['actor'],{'terms_sign_ref':q['id'],'amount':offer['amount']})
+            offer=row
+            for op in (ACCEPT,DECLINE):
+                add(op,offer['id'],offer['actor'],{**basis,'amount':offer['amount'],'expires_at':offer['expires_at']})
     for hid,c in cs.items():
         if site==c['site'] and a in c['members']:
             for other in sorted(set(c['contributors']) & visible - {a}):
@@ -290,10 +363,10 @@ def settle(world,actors,attempt,site):
     elif op==REQUEST:
         c=cs[attempt.object_ref]
         row=_row(world,a,op,site,household=c['id'],charter_digest=digest(c),
-                 other=attempt.target,amount=_money(c['cash_unit']))
+                 other=attempt.target,amount=_money(c['cash_unit']),expires_at=world['clock']+1+REQUEST_TICKS)
     elif op==OFFER:
         row=_row(world,a,op,site,lot_ref=b['lot_ref'],request_ref=b['request_ref'],
-                 other=attempt.target,amount=b['amount'])
+                 other=attempt.target,amount=b['amount'],expires_at=min(requests[b['request_ref']]['expires_at'],world['clock']+1+OFFER_TICKS))
     elif op in (ACCEPT,DECLINE):
         offer=offers[attempt.object_ref];lot=lots[offer['lot_ref']]
         purse=cs[requests[offer['request_ref']]['household']]['purse']
