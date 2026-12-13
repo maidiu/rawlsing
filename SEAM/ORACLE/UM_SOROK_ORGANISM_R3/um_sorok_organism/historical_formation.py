@@ -1697,6 +1697,7 @@ CONTEXTUAL_MEANING_OPERATIONS={
     'PUBLIC_DESTINATION_ARRIVAL':'MOVE',
     'STOCK_INPUT_CHANGE':'INSPECT',
     'STOCK_CIRCULATION_RESULT':'INSPECT',
+    'EXERCISED_SHORTFALL_REVIEW':'REVIEW_OWN_EARNED_HOUSEHOLD_SETTLEMENTS',
 }
 
 CONTEXTUAL_MEANING_PACKET_FIELDS=(
@@ -1705,6 +1706,7 @@ CONTEXTUAL_MEANING_PACKET_FIELDS=(
     ('PUBLIC_DESTINATION_ARRIVAL','historically_possible_public_destination_arrivals'),
     ('STOCK_INPUT_CHANGE','historically_possible_stock_input_changes'),
     ('STOCK_CIRCULATION_RESULT','historically_possible_stock_circulation_results'),
+    ('EXERCISED_SHORTFALL_REVIEW','historically_possible_exercised_shortfall_meanings'),
 )
 
 
@@ -1728,8 +1730,12 @@ def issued_contextual_meaning(actor,experience,event_ref,candidate,form,issued):
     The common formation owner still checks current and prior receipts,
     actual terms, local scope and source-form ancestry. No new authority.
     """
+    from .standing_earned import SHORTFALL_FAMILY,qualified_shortfall_form
+    shortfall=any(isinstance(row,dict) and row.get('source_family')==SHORTFALL_FAMILY
+                  and row.get('formation_basis')==candidate.get('formation_basis') for row in issued)
     if (candidate.get('kind')!='ADD_FORM' or set(candidate)!={'kind','form','formation_basis'}
-            or form.get('kind')!='MEDIATOR' or form.get('enables')!=[] or form.get('tendencies')
+            or (not qualified_shortfall_form(form,candidate.get('formation_basis',{}),experience.get('location')) if shortfall
+                else (form.get('kind')!='MEDIATOR' or form.get('enables')!=[] or form.get('tendencies')))
             or not form.get('scope',{}).get('locations') or experience.get('location') not in form['scope']['locations']
             or experience.get('actor')!=actor['id'] or experience.get('status')!='PERFORMED'
             or experience.get('participated') is not True
@@ -1755,10 +1761,14 @@ def contextual_meaning_standing(owner,form,formation):
     if row is None:return True
     if not isinstance(row,dict) or not isinstance(row.get('formation_basis'),dict):return False
     b=row['formation_basis'];aid=_get(owner,'id',_get(owner,'actor'))
+    from .standing_earned import SHORTFALL_FAMILY,SUPPLEMENT,REVIEW,qualified_shortfall_form
+    shortfall=row.get('source_family')==SHORTFALL_FAMILY
     if (row.get('actor')!=aid or row.get('event')!=formation.get('event')
             or CONTEXTUAL_MEANING_OPERATIONS.get(row.get('source_family'))!=row.get('operation')
-            or row.get('no_new_means_or_motive') is not True or form.get('kind')!='MEDIATOR'
-            or form.get('enables')!=[] or form.get('tendencies') or formation.get('qualified_operations')!=[]
+            or row.get('no_new_means_or_motive') is not True
+            or (not qualified_shortfall_form(form,b,form.get('scope',{}).get('locations',[None])[0])
+                or formation.get('qualified_operations')!=[SUPPLEMENT] if shortfall
+                else form.get('kind')!='MEDIATOR' or form.get('enables')!=[] or form.get('tendencies') or formation.get('qualified_operations')!=[])
             or formation.get('activity_refs') or formation.get('new_undertaking_ref')
             or formation.get('retained_prior_episode_dependency') is not True
             or formation.get('retained_current_receipt_dependency') is not True
@@ -1771,6 +1781,11 @@ def contextual_meaning_standing(owner,form,formation):
          and e.get('experience_ref')==formation['experience_ref'] and e.get('actor')==aid]
     if len(eps)!=1:return False
     e=eps[0]
+    if shortfall:
+        prior=[next((ep for ep in _get(owner,'lived_genesis_episodes',[]) if ep.get('id')==ref),{}) for ref in b['prior_episode_refs']]
+        if ([ep.get('actor_felt_attempt') for ep in prior]!=[REVIEW,SUPPLEMENT]
+                or any(ep.get('location')!=e.get('location') for ep in prior)
+                or form.get('scope')!={'locations':[e.get('location')]}):return False
     return (e.get('actor_felt_attempt')==row['operation'] and e.get('unfinished_own_activity') is False
         and performed_episode({'id':aid,'evidence_paths':_get(owner,'evidence_paths',[]),
                               'participation_history':_get(owner,'participation_history',[])},e))
@@ -1972,7 +1987,12 @@ def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_agg
         require(form.get('lifecycle','ACTIVE')=='ACTIVE','RECONSTITUTION_INACTIVE_GENESIS')
         retain_prior=bool(prior)
     contextual_meaning=None
-    if not effects and not directed:
+    from .standing_earned import SUPPLEMENT,SHORTFALL_FAMILY
+    if SUPPLEMENT in effects:
+        contextual_meaning=issued_contextual_meaning(actor,experience,event_ref,candidate,form,issued_contextual_meanings)
+        require(contextual_meaning is not None and contextual_meaning['source_family']==SHORTFALL_FAMILY,
+                'UNISSUED_EXERCISED_SHORTFALL_MEANING')
+    elif not effects and not directed:
         contextual_meaning=issued_contextual_meaning(actor,experience,event_ref,candidate,form,issued_contextual_meanings)
     require((effects or directed or contextual_meaning) and effects <= operations, 'UNQUALIFIED_OPERATIVE_MEANS')
     cross_setting=any(u['location']!=experience['location'] for u in formation_uses)

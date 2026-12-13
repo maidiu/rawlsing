@@ -2584,8 +2584,11 @@ class ConstitutiveRuntime:
             stock_input_changes=possible_stock_input_change_formations(world,actors[aid],experience,objective_ref)
             from .practical_inquiry import possible_stock_result_contextual_formations
             stock_result_formations=possible_stock_result_contextual_formations(world,actors[aid],experience,objective_ref)
+            from .standing_earned import possible_shortfall_meanings
+            shortfall_meanings=possible_shortfall_meanings(world,actors[aid],experience,objective_ref)
             from .historical_formation import contextual_meaning_issuers
             contextual_meanings=contextual_meaning_issuers({
+                'historically_possible_exercised_shortfall_meanings':shortfall_meanings,
                 'historically_possible_household_purchase_reorganizations':household_reorganizations,
                 'historically_possible_procurement_formed_inquiries':procurement_inquiries,
                 'historically_possible_public_destination_arrivals':arrival_formations,
@@ -2600,6 +2603,7 @@ class ConstitutiveRuntime:
                 **({'historically_possible_reconstitutive_relation_revisions':copy(relation_revisions)} if relation_revisions else {}),
                 'actor_forms':copy(actors[aid]['forms']),
                 'historically_possible_lived_affects':copy(lived_affects),
+                **({'historically_possible_exercised_shortfall_meanings':shortfall_meanings} if shortfall_meanings else {}),
                 **({'historically_possible_procurement_formed_inquiries':procurement_inquiries} if procurement_inquiries else {}),
                 **({'historically_possible_public_destination_arrivals':arrival_formations} if arrival_formations else {}),
                 **({'historically_possible_stock_input_changes':stock_input_changes} if stock_input_changes else {}),
