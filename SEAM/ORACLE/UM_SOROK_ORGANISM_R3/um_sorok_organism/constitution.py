@@ -1282,11 +1282,12 @@ def compose(constitution,access,limit=50):
         constitution,attention['focus_access'],dynamics['candidate_actions'],
         functional_correspondences=functional['active'])
     currents+=prospective['currents']
-    from .psychodynamics import annotate_relational_coenactments
+    from .psychodynamics import annotate_relational_coenactments, coenactment_extended_refs
     coenactments=annotate_relational_coenactments(constitution,access,dynamics['candidate_actions'],dynamics['currents'])
     currents.extend({'kind':'RELATIONAL_POSITIVE_COENACTMENT',**copy(row)} for row in coenactments)
     for row in coenactments:
         candidate_history_refs.update(row['direct_form_origin']+row['motif_origin_receipt_refs'])
+        candidate_history_refs.update(coenactment_extended_refs(row))
         if row['motif_effect_revision_ref']:candidate_history_refs.add(row['motif_effect_revision_ref'])
     ordered=sorted((o for o in dynamics['candidate_actions']
                     if o['action'] not in MEETING_ACTIONS or o.get('practical_alternatives')),
