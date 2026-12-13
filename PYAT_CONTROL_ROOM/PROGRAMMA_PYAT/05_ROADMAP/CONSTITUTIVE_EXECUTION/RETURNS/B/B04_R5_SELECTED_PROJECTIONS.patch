@@ -1,0 +1,79 @@
+--- a/rawlsing_next/pre553_saved_durable_delivery.py
++++ b/rawlsing_next/pre553_saved_durable_delivery.py
+@@ -1031,6 +1031,7 @@
+     reads: tuple[ColdS04Read,...]
+     blobs_read: int
+     verification_scope: str = "SELECTED_I03_S04_ONLY__NOT_FULL_ARCHIVE_AUDIT"
++    projection_answers: tuple = ()
+ 
+ 
+ def _selected_country_binding(closure_path,*,expected_root,expected_release_ref,
+@@ -1092,7 +1093,8 @@
+ 
+ def read_country_s04_selected(closure_path,*,expected_root,expected_release_ref,
+                               country_receipt,workload,resolver,host,purpose,requests,
+-                              original_delivery_current=None,recipe_binding=None):
++                              original_delivery_current=None,recipe_binding=None,
++                              projections=()):
+     """Cold request-scoped reading from existing S2-F CAS without full hydration.
+ 
+     Uses the full independent U43 decision and external root. Verifies only
+@@ -1108,10 +1110,27 @@
+         index=item[1]
+         _require(index is None or type(index) is int,"EXACT_CONDITIONER_INDEX_REQUIRED")
+         plan.append((ExactRef(ref.kind,ref.object_id,ref.content_hash),index))
++    # Optional finite analytical projections of the already selected joint(s).
++    # No new native query, authority, or original-result-use grant. Restrict
++    # this extension to the existing generated-source construction scope.
++    from rawlsing_next.pre553_s04_general_joint_algebra import S04Projection
++    _require(type(projections) in (tuple,list),"EXACT_PROJECTION_BATCH_REQUIRED")
++    projection_plan=[]
++    selected_refs={ref.key for ref,_ in plan}
++    for item in projections:
++        _require(type(item) in (tuple,list) and len(item)==2,"EXACT_SELECTED_PROJECTION_REQUEST_REQUIRED")
++        ref,projection=exact_ref(item[0]),item[1]
++        _require(ref.key in selected_refs and type(projection) is S04Projection,
++                 "PROJECTION_REQUIRES_EXACT_SELECTED_QUERY_AND_TYPED_PROJECTION")
++        projection_plan.append((ExactRef(ref.kind,ref.object_id,ref.content_hash),projection))
++    _require(not projection_plan or original_delivery_current is None,
++             "ORIGINAL_SELECTED_PROJECTION_AUTHORITY_HELD")
+     scope,record,archive,manifest,states=_selected_country_binding(
+         closure_path,expected_root=expected_root,expected_release_ref=expected_release_ref,
+         country_receipt=country_receipt,workload=workload,resolver=resolver,host=host,purpose=purpose,
+         original_delivery_current=original_delivery_current,recipe_binding=recipe_binding)
++    _require(not projection_plan or record.scope=="TEST_ONLY_SOURCEFREE",
++             "ORIGINAL_SELECTED_PROJECTION_AUTHORITY_HELD")
+     units={u.job_ref.key:u for u in manifest.units if u.job_kind=="QUERY"}
+     _require(set(archive.direct)<=set(units) and set(states["s04_first_reads"])==set(archive.direct),
+              "ARCHIVE_NATIVE_OUTPUT_CENSUS_DRIFT")
+@@ -1145,9 +1164,29 @@
+                  "COLD_S04_FIRST_READ_IDENTITY_DRIFT")
+         reads.append(read)
+         scope.current_only()
++    # Each query owns one authenticated knowledge value and one bounded
++    # workspace. Use the same CURRENT scope for every projection, not a
++    # caller-created unguarded derivative. The wrapper returns None on
++    # successful checking (the scope itself returns the issued record).
++    def projection_current():
++        scope.current_only()
++    known={ref.key:read.first_consumer.knowledge for (ref,_),read in zip(plan,reads)}
++    workspaces={}
++    answers=[]
++    for ref,projection in projection_plan:
++        projection_current()
++        if ref.key not in workspaces:
++            knowledge=known[ref.key]
++            workspaces[ref.key]=S04GeneralJointWorkspace(
++                knowledge=knowledge,expected_knowledge_ref=knowledge.ref,
++                current_guard=projection_current)
++        answers.append(workspaces[ref.key].query(projection))
++        projection_current()
+     _require(_record(workload,resolver,host,purpose,country_scope=scope)==record,
+              "CURRENT_CHANGED_DURING_SELECTED_COLD_SERVING")
+-    return SelectedCountryS04Reads(archive.root,tuple(sorted(outputs)),tuple(reads),archive.blobs_read)
++    projection_current()
++    return SelectedCountryS04Reads(archive.root,tuple(sorted(outputs)),tuple(reads),archive.blobs_read,
++                                  projection_answers=tuple(answers))
+ 
+ 
+ @dataclass(frozen=True)
