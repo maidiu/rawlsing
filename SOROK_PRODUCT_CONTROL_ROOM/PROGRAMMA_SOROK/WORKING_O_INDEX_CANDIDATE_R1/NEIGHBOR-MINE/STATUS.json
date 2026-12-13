@@ -25668,12 +25668,25 @@
       },
       "scope": "A actual audit, not new FAC histories or isolated factor cuts. Ages diagnostic, no compulsory expiration. First filename matcher failed because MANIFEST26.json not MANIFEST.json; corrected before complete authentication. Native pre-existing source and logs separately inspected."
     },
-    "scope": "Actual native documentary receiving seed17 full pass, one execution only; archive CRC and exact member set verified; no protected or grade change, R45 selected, R2 semantic hypotheses conserved. FAC raw archive not included. Permanent replay published; queued at readback; no new generic NAHAG work.",
+    "scope": "Actual native documentary receiving seed17 full pass, one execution only; archive CRC and exact member set verified; no protected or grade change, R45 selected, R2 semantic hypotheses conserved. FAC raw archive not included. Permanent replay published; queued at readback; no new generic NAHAG work. Subsequent raw hosted exact replay readback PASS; archive bytes not independently downloaded in successor session.",
     "transport": {
       "commit": "f1af8d4847f31f61ac41730da6e9606685bdcbc5",
       "run": 49060449671,
       "job": 150910536593,
-      "status": "QUEUED_AT_INSPECTION"
+      "status": "QUEUED_AT_INSPECTION",
+      "readback": {
+        "commit": "f1af8d4847f31f61ac41730da6e9606685bdcbc5",
+        "run": 49060449671,
+        "job": 150910536593,
+        "artifact": 16654833067,
+        "status": "HOSTED_EXACT_REPLAY_PASS_RAW_LOG_MATCH",
+        "archive_sha256": "1a4bd60a8900ecc55c6545534a5b7d2fcd5ffd6ed5bb16b329cead0a56c374f3",
+        "manifest": "f90ae2f5cb6218bafabda2f0a66cedc5d5903c86b74ef668cb7824c06c69ece3",
+        "db": "407cc19a8e1c261f81a87742a8d456be88f748d5eb875718c93b3077710df4d2",
+        "receipt": "757962695c0474ed977e3bb1cf23c91cac1cb7e47dfac13bc04f7546b65155e1",
+        "payloads": 1404,
+        "scope": "Raw job log exact known output tuple and workflow success, artifact metadata exists; new archive bytes not independently downloaded this incarnation. R45 selected unchanged."
+      }
     },
     "owner_routes": {
       "fac": 7664982927,
@@ -25686,7 +25699,7 @@
   },
   "current_working_candidate": {
     "revision": "NAHAG_R66",
-    "state": "FACSEAMILE_FOCUSED_NATIVE_LOCAL_SEED17_PASS",
+    "state": "R66_HOSTED_EXACT_REPLAY_RAW_LOG_MATCH_UNSELECTED",
     "receipt_path": "R66_FACSEAMILE/RECEIPT.json",
     "archive_sha256": "1a4bd60a8900ecc55c6545534a5b7d2fcd5ffd6ed5bb16b329cead0a56c374f3",
     "archive_bytes": 208525546,
@@ -25695,17 +25708,43 @@
     "receipt": "757962695c0474ed977e3bb1cf23c91cac1cb7e47dfac13bc04f7546b65155e1",
     "apply_sha256": "05ec72302a55867429f62a9223325eb7d435592056324d6ed9d023b040dd80d6",
     "payloads": 1404,
-    "scope": "Unselected candidate, R45 selected remains separate, permanent replay not yet published."
+    "scope": "Unselected candidate; R45 selected separate; permanent replay raw exact log matches; archive byte readback in this incarnation held.",
+    "github_transport": {
+      "commit": "f1af8d4847f31f61ac41730da6e9606685bdcbc5",
+      "run": 49060449671,
+      "job": 150910536593,
+      "artifact": 16654833067,
+      "status": "HOSTED_EXACT_REPLAY_PASS_RAW_LOG_MATCH",
+      "archive_sha256": "1a4bd60a8900ecc55c6545534a5b7d2fcd5ffd6ed5bb16b329cead0a56c374f3",
+      "manifest": "f90ae2f5cb6218bafabda2f0a66cedc5d5903c86b74ef668cb7824c06c69ece3",
+      "db": "407cc19a8e1c261f81a87742a8d456be88f748d5eb875718c93b3077710df4d2",
+      "receipt": "757962695c0474ed977e3bb1cf23c91cac1cb7e47dfac13bc04f7546b65155e1",
+      "payloads": 1404,
+      "scope": "Raw job log exact known output tuple and workflow success, artifact metadata exists; new archive bytes not independently downloaded this incarnation. R45 selected unchanged."
+    }
   },
   "facseamile_r66_live_consumer_followup": {
-    "state": "FACSEAMILE_FIRST_CURRENT_CONSUMER_RECEIVING__SCOPED_EXECUTION_AND_SOURCE_DISTINGUISHED",
+    "state": "FACSEAMILE_FIRST_R66_HOSTED_REPLAY_LOG_PASS__C_JOIN_ADVERSE",
     "parent": "2f7976e9556cd5a729df6df45d35eaab2012861b",
     "controlling": "1452#issuecomment-7660430294; 1454#issuecomment-7664305565",
     "transport": {
       "commit": "f1af8d4847f31f61ac41730da6e9606685bdcbc5",
       "run": 49060449671,
       "job": 150910536593,
-      "status": "QUEUED_AT_INSPECTION"
+      "status": "QUEUED_AT_INSPECTION",
+      "readback": {
+        "commit": "f1af8d4847f31f61ac41730da6e9606685bdcbc5",
+        "run": 49060449671,
+        "job": 150910536593,
+        "artifact": 16654833067,
+        "status": "HOSTED_EXACT_REPLAY_PASS_RAW_LOG_MATCH",
+        "archive_sha256": "1a4bd60a8900ecc55c6545534a5b7d2fcd5ffd6ed5bb16b329cead0a56c374f3",
+        "manifest": "f90ae2f5cb6218bafabda2f0a66cedc5d5903c86b74ef668cb7824c06c69ece3",
+        "db": "407cc19a8e1c261f81a87742a8d456be88f748d5eb875718c93b3077710df4d2",
+        "receipt": "757962695c0474ed977e3bb1cf23c91cac1cb7e47dfac13bc04f7546b65155e1",
+        "payloads": 1404,
+        "scope": "Raw job log exact known output tuple and workflow success, artifact metadata exists; new archive bytes not independently downloaded this incarnation. R45 selected unchanged."
+      }
     },
     "owner_routes": {
       "fac": 7664982927,
@@ -25726,7 +25765,48 @@
       ],
       "state": "NEW_SOURCE_JOIN__CI_PENDING",
       "prior_head": "76670279de79201a0eac2acee99565b02adfd0de",
-      "prior_full": "1473, 9 failure + 4 error subtests; retain"
+      "prior_full": "1473, 9 failure + 4 error subtests; retain",
+      "readback": {
+        "head": "6e4500845fbf8caa97f2f3775039670a65b10073",
+        "run": 49059989064,
+        "all_four_workflows_failed": [
+          49059992650,
+          49059992676,
+          49059992672,
+          49059989064
+        ],
+        "focused": {
+          "jobs": [
+            150909040045,
+            150909040092
+          ],
+          "tests_per_mode": 167,
+          "failures_per_mode": 2
+        },
+        "co": {
+          "jobs": [
+            150909040065,
+            150909040108
+          ],
+          "tests_per_mode": 1505,
+          "failures_per_mode": 18,
+          "errors_per_mode": 8
+        },
+        "passed_jobs": [
+          150909039782,
+          150909039997,
+          150909039991,
+          150909040048,
+          150909040085,
+          150909040129
+        ],
+        "skipped_jobs": [
+          150909040867,
+          150909041033,
+          150909041299
+        ],
+        "scope": "Read actual raw logs in both modes; retain distinct predecessor adverse; no new runtime execution or independent formal review. Procurement wrappers converge on same line284 read_funded_form missing offer, not two independent causes; particular-care four modes fail before actual CARE on environment contract, forged arm does not establish actual offer; social/self missing expected offers remain."
+      }
     },
     "m2": {
       "head": "e8bdd65925a2b4dc6b114cea86dc3e50c684cc44",
@@ -25749,5 +25829,80 @@
     },
     "principal": "NONE",
     "scope": "Documentary owner service, no added graph revision/grade or protected authority."
+  },
+  "nahag_r67_facseamile_preparation": {
+    "state": "EXACT_R66_BASE_PLAN_COMMITTED_UNTESTED",
+    "base": {
+      "archive_sha256": "1a4bd60a8900ecc55c6545534a5b7d2fcd5ffd6ed5bb16b329cead0a56c374f3",
+      "archive_bytes": 208525546,
+      "manifest": "f90ae2f5cb6218bafabda2f0a66cedc5d5903c86b74ef668cb7824c06c69ece3",
+      "db": "407cc19a8e1c261f81a87742a8d456be88f748d5eb875718c93b3077710df4d2",
+      "receipt": "757962695c0474ed977e3bb1cf23c91cac1cb7e47dfac13bc04f7546b65155e1",
+      "apply_sha256": "05ec72302a55867429f62a9223325eb7d435592056324d6ed9d023b040dd80d6",
+      "payloads": 1404
+    },
+    "plan_blob": "8e5610b788bfd2d6bc2cf3bb601d4c730774b895",
+    "generator_blob": "2d848dc9fdc548d9676c72ff2e23e28f3c60fbbb",
+    "transformation_pins": {
+      "ROUTINE:competing_time_cost_conservation": "ef9dca8230898dd11cbe56023ff913397f0161657bae8f490d373ae871294fd5",
+      "MINE_B29:ordinary_intervals_distinct_processes": "d93b27cb2d072dbb2c3e23d099785fdae0746823b9979655c8ce850b7b2b27fc",
+      "MINE_B24:relation_object_higher_order": "ea19ff3eec486714500e66d762df38473d102aae35bdaad5187d3a12af37c10a",
+      "MINE_B41:contextual_partition_and_higher_order_relations": "2fd8c91594859a9d8d1dcf061ac9603e42042743b92018aab103b6b464d282d9",
+      "MINE_B40:historical_manner_and_plural_causes": "a6b0d657fb661bde9418322a7e5c02002b3f1447dd023b3f4fe2e488d72daaf0",
+      "B18:private": "b3ff7c1387c87044145513e603352db8f4e19ee60a1a846284512fe971847fdb",
+      "MINE_B30:expression_occurrence_binding": "08840a82fc0c951ea81e14bf5ea218a1a3c06d511d66a3bee289e9f5d7ba03b0",
+      "WAGE:material_terms_and_household": "e1f41679eabd6bbc9c79e19de9e4ff1025dd52f9bd3e77d8a430b49f5d7abcd9",
+      "B18:material_life": "ca6884aea3bfaf85e1103ed9f92a9e09c1c4cd20068741fdc3b313776b3ec0b1",
+      "B18:affect": "5d41b3cb712df77c539da94a47475ee2db1304d974e5c13445f50333a89b6c82",
+      "B19:self": "707ed61414930eee12f208e0e124b05fe8784c4aa2e0c0ebc7c1ee2f83aa550f",
+      "B16:institutional_inquiry": "485cd93ac1d0f3ba1c3b5c68412e7fd5eb6677f4f405affb8829634459bd2e54",
+      "MINE_B30:generic_semantic_admission": "eb788f014be6bab26a6a3df593ee827dee66c0b90c7cecb8b1bd92feb17cd56b"
+    },
+    "counts": {
+      "proposed_transformations": 13,
+      "grade_promotions": 0
+    },
+    "current_c": {
+      "head": "6e4500845fbf8caa97f2f3775039670a65b10073",
+      "run": 49059989064,
+      "all_four_workflows_failed": [
+        49059992650,
+        49059992676,
+        49059992672,
+        49059989064
+      ],
+      "focused": {
+        "jobs": [
+          150909040045,
+          150909040092
+        ],
+        "tests_per_mode": 167,
+        "failures_per_mode": 2
+      },
+      "co": {
+        "jobs": [
+          150909040065,
+          150909040108
+        ],
+        "tests_per_mode": 1505,
+        "failures_per_mode": 18,
+        "errors_per_mode": 8
+      },
+      "passed_jobs": [
+        150909039782,
+        150909039997,
+        150909039991,
+        150909040048,
+        150909040085,
+        150909040129
+      ],
+      "skipped_jobs": [
+        150909040867,
+        150909041033,
+        150909041299
+      ],
+      "scope": "Read actual raw logs in both modes; retain distinct predecessor adverse; no new runtime execution or independent formal review. Procurement wrappers converge on same line284 read_funded_form missing offer, not two independent causes; particular-care four modes fail before actual CARE on environment contract, forged arm does not establish actual offer; social/self missing expected offers remain."
+    },
+    "scope": "No graph change until native CAS execution/receipt. FAC27–31 source-qualified attributed results; C source/log evidence direct. Native grade and R45 selection unchanged. Existing generator reused; no new engine."
   }
 }

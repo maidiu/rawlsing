@@ -138,12 +138,25 @@
     },
     "scope": "A actual audit, not new FAC histories or isolated factor cuts. Ages diagnostic, no compulsory expiration. First filename matcher failed because MANIFEST26.json not MANIFEST.json; corrected before complete authentication. Native pre-existing source and logs separately inspected."
   },
-  "scope": "Actual native documentary receiving seed17 full pass, one execution only; archive CRC and exact member set verified; no protected or grade change, R45 selected, R2 semantic hypotheses conserved. FAC raw archive not included. Permanent replay published; queued at readback; no new generic NAHAG work.",
+  "scope": "Actual native documentary receiving seed17 full pass, one execution only; archive CRC and exact member set verified; no protected or grade change, R45 selected, R2 semantic hypotheses conserved. FAC raw archive not included. Permanent replay published; queued at readback; no new generic NAHAG work. Subsequent raw hosted exact replay readback PASS; archive bytes not independently downloaded in successor session.",
   "transport": {
     "commit": "f1af8d4847f31f61ac41730da6e9606685bdcbc5",
     "run": 49060449671,
     "job": 150910536593,
-    "status": "QUEUED_AT_INSPECTION"
+    "status": "QUEUED_AT_INSPECTION",
+    "readback": {
+      "commit": "f1af8d4847f31f61ac41730da6e9606685bdcbc5",
+      "run": 49060449671,
+      "job": 150910536593,
+      "artifact": 16654833067,
+      "status": "HOSTED_EXACT_REPLAY_PASS_RAW_LOG_MATCH",
+      "archive_sha256": "1a4bd60a8900ecc55c6545534a5b7d2fcd5ffd6ed5bb16b329cead0a56c374f3",
+      "manifest": "f90ae2f5cb6218bafabda2f0a66cedc5d5903c86b74ef668cb7824c06c69ece3",
+      "db": "407cc19a8e1c261f81a87742a8d456be88f748d5eb875718c93b3077710df4d2",
+      "receipt": "757962695c0474ed977e3bb1cf23c91cac1cb7e47dfac13bc04f7546b65155e1",
+      "payloads": 1404,
+      "scope": "Raw job log exact known output tuple and workflow success, artifact metadata exists; new archive bytes not independently downloaded this incarnation. R45 selected unchanged."
+    }
   },
   "owner_routes": {
     "fac": 7664982927,

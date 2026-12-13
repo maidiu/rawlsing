@@ -1,12 +1,25 @@
 {
-  "state": "FACSEAMILE_FIRST_CURRENT_CONSUMER_RECEIVING__SCOPED_EXECUTION_AND_SOURCE_DISTINGUISHED",
+  "state": "FACSEAMILE_FIRST_R66_HOSTED_REPLAY_LOG_PASS__C_JOIN_ADVERSE",
   "parent": "2f7976e9556cd5a729df6df45d35eaab2012861b",
   "controlling": "1452#issuecomment-7660430294; 1454#issuecomment-7664305565",
   "transport": {
     "commit": "f1af8d4847f31f61ac41730da6e9606685bdcbc5",
     "run": 49060449671,
     "job": 150910536593,
-    "status": "QUEUED_AT_INSPECTION"
+    "status": "QUEUED_AT_INSPECTION",
+    "readback": {
+      "commit": "f1af8d4847f31f61ac41730da6e9606685bdcbc5",
+      "run": 49060449671,
+      "job": 150910536593,
+      "artifact": 16654833067,
+      "status": "HOSTED_EXACT_REPLAY_PASS_RAW_LOG_MATCH",
+      "archive_sha256": "1a4bd60a8900ecc55c6545534a5b7d2fcd5ffd6ed5bb16b329cead0a56c374f3",
+      "manifest": "f90ae2f5cb6218bafabda2f0a66cedc5d5903c86b74ef668cb7824c06c69ece3",
+      "db": "407cc19a8e1c261f81a87742a8d456be88f748d5eb875718c93b3077710df4d2",
+      "receipt": "757962695c0474ed977e3bb1cf23c91cac1cb7e47dfac13bc04f7546b65155e1",
+      "payloads": 1404,
+      "scope": "Raw job log exact known output tuple and workflow success, artifact metadata exists; new archive bytes not independently downloaded this incarnation. R45 selected unchanged."
+    }
   },
   "owner_routes": {
     "fac": 7664982927,
@@ -27,7 +40,48 @@
     ],
     "state": "NEW_SOURCE_JOIN__CI_PENDING",
     "prior_head": "76670279de79201a0eac2acee99565b02adfd0de",
-    "prior_full": "1473, 9 failure + 4 error subtests; retain"
+    "prior_full": "1473, 9 failure + 4 error subtests; retain",
+    "readback": {
+      "head": "6e4500845fbf8caa97f2f3775039670a65b10073",
+      "run": 49059989064,
+      "all_four_workflows_failed": [
+        49059992650,
+        49059992676,
+        49059992672,
+        49059989064
+      ],
+      "focused": {
+        "jobs": [
+          150909040045,
+          150909040092
+        ],
+        "tests_per_mode": 167,
+        "failures_per_mode": 2
+      },
+      "co": {
+        "jobs": [
+          150909040065,
+          150909040108
+        ],
+        "tests_per_mode": 1505,
+        "failures_per_mode": 18,
+        "errors_per_mode": 8
+      },
+      "passed_jobs": [
+        150909039782,
+        150909039997,
+        150909039991,
+        150909040048,
+        150909040085,
+        150909040129
+      ],
+      "skipped_jobs": [
+        150909040867,
+        150909041033,
+        150909041299
+      ],
+      "scope": "Read actual raw logs in both modes; retain distinct predecessor adverse; no new runtime execution or independent formal review. Procurement wrappers converge on same line284 read_funded_form missing offer, not two independent causes; particular-care four modes fail before actual CARE on environment contract, forged arm does not establish actual offer; social/self missing expected offers remain."
+    }
   },
   "m2": {
     "head": "e8bdd65925a2b4dc6b114cea86dc3e50c684cc44",

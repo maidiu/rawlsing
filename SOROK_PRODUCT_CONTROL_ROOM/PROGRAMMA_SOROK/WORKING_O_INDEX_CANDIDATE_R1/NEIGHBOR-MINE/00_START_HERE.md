@@ -1,3 +1,9 @@
+# NEIGHBOR-MINE — R66 exact hosted replay, FAC27–31 R67 preparation
+
+Current unselected candidate [R66 receipt](R66_FACSEAMILE/RECEIPT.json), [hosted exact replay](https://github.com/maidiu/rawlsing/actions/runs/49060449671), [artifact](https://github.com/maidiu/rawlsing/actions/runs/49060449671/artifacts/16654833067); raw log exact tuple, independent archive bytes not re-downloaded this incarnation. R45 selected. Native RŪḤ R2 candidate remains same source lineage. [A frontier](CURRENT_FRONTIER_A.md) · [STATUS](STATUS.json) · [A](PROMPT_A.md) / [B](PROMPT_B.md) · [R67 exact-base receiving plan](R67_FACSEAMILE/PLAN.json), not executed. New joined C source 6e4500845fbf8caa97f2f3775039670a65b10073 four workflow failures, retain actual positives and adverse. Principal December13 additive prompts installed with full prior text conserved. Below older navigation is historical, not current.
+
+---
+
 # NEIGHBOR-MINE — RŪḤ R2 actual candidate, R64 hosted authenticated; R65 prepared
 
 Single [native RŪḤ R1 predecessor source](RUH_NATIVE/RUH_NATIVE_SOURCE.tsv), [R1 actual receiving](RUH_NATIVE/RECEIVE.json), [STATUS](STATUS.json), [A frontier](CURRENT_FRONTIER_A.md), [A](PROMPT_A.md) / [B](PROMPT_B.md), [#1452](https://github.com/maidiu/rawlsing/pull/1452). R64 actual candidate [receipt](R64_RECEIVING/RECEIPT.json); R61 hosted exact replay verified; R62/R63 exact second local cold replay PASS; [R64 hosted replay](https://github.com/maidiu/rawlsing/actions/runs/49041913284) readback pending. [RŪḤ R2 actual candidate receipt](RUH_NATIVE/R2_CANDIDATE/RECEIPT.json): 77 documentary memberships, 24 movements, 31 unchanged strategic hypotheses; unselected. R45 selected; no protected or grade promotion. Previous immutable entry [here](https://github.com/maidiu/rawlsing/blob/6dfc55a3e01fb2f83befebbde11fb40cbb8654e8/SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/00_START_HERE.md).
