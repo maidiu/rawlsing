@@ -1,0 +1,78 @@
+test_actual_pinned_registers (test_b02_proposal.B02Court.test_actual_pinned_registers) ... ok
+test_duplicate_json_fields (test_b02_proposal.B02Court.test_duplicate_json_fields) ... ok
+test_nonfinite (test_b02_proposal.B02Court.test_nonfinite) ... ok
+test_type_conservation (test_b02_proposal.B02Court.test_type_conservation) ... ok
+test_comparison_does_not_merge (test_cei_slice.SliceTests.test_comparison_does_not_merge) ... ok
+test_conditional_and_no_authority (test_cei_slice.SliceTests.test_conditional_and_no_authority) ... ok
+test_distinct_cut_policies (test_cei_slice.SliceTests.test_distinct_cut_policies) ... ok
+test_duplicate_identity (test_cei_slice.SliceTests.test_duplicate_identity) ... ok
+test_lossless_and_order (test_cei_slice.SliceTests.test_lossless_and_order) ... ok
+test_preimage_conservation (test_cei_slice.SliceTests.test_preimage_conservation) ... ok
+test_recorded_executor_not_selection (test_cei_slice.SliceTests.test_recorded_executor_not_selection) ... ok
+test_summary_expansion (test_cei_slice.SliceTests.test_summary_expansion) ... ok
+test_wrong_pin_and_mutation_restore (test_cei_slice.SliceTests.test_wrong_pin_and_mutation_restore) ... ok
+test_conditional_not_must_and_reverse (test_cei_views.ViewCourt.test_conditional_not_must_and_reverse) ... ok
+test_frontier_exact_occurrences (test_cei_views.ViewCourt.test_frontier_exact_occurrences) ... ok
+test_n10w_actual_and_required_separate (test_cei_views.ViewCourt.test_n10w_actual_and_required_separate) ... ok
+test_pagination_and_unknown_label (test_cei_views.ViewCourt.test_pagination_and_unknown_label) ... ok
+test_receive_expected_preimage_and_nonpromotion (test_cei_views.ViewCourt.test_receive_expected_preimage_and_nonpromotion) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 0.478s
+
+OK
+test_actual_frontier_pins_and_residuals_both_cuts (__main__.ActualCourt.test_actual_frontier_pins_and_residuals_both_cuts) ... ok
+test_actual_r4_explicit_nonpromotion (__main__.ActualCourt.test_actual_r4_explicit_nonpromotion) ... ok
+test_every_exact_relation_and_endpoint_on_both_cuts (__main__.ActualCourt.test_every_exact_relation_and_endpoint_on_both_cuts) ... ok
+test_real_receive_previews_no_mutation_and_exact_receipt_bytes (__main__.ActualCourt.test_real_receive_previews_no_mutation_and_exact_receipt_bytes) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.260s
+
+OK
+actual scopes 216 relation occurrences 518
+exact receipt preview B03_I03_PROPOSAL.json 197a87fd83d3ebcc08955de417d55c0a2b1060d7a99f72fe255a070d97ee895a
+exact receipt preview B03_S04_4_PROPOSAL.json 35983eb3b6b2152f3029ad8175fa92ce5c2b7b78b0b6dfa5243959aa7c350ef3
+
+--- DETACHED OWNER PROPOSAL ---
+test_actual_pinned_registers (test_b02_proposal.B02Court.test_actual_pinned_registers) ... ok
+test_duplicate_json_fields (test_b02_proposal.B02Court.test_duplicate_json_fields) ... ok
+test_nonfinite (test_b02_proposal.B02Court.test_nonfinite) ... ok
+test_type_conservation (test_b02_proposal.B02Court.test_type_conservation) ... ok
+test_comparison_does_not_merge (test_cei_slice.SliceTests.test_comparison_does_not_merge) ... ok
+test_conditional_and_no_authority (test_cei_slice.SliceTests.test_conditional_and_no_authority) ... ok
+test_distinct_cut_policies (test_cei_slice.SliceTests.test_distinct_cut_policies) ... ok
+test_duplicate_identity (test_cei_slice.SliceTests.test_duplicate_identity) ... ok
+test_lossless_and_order (test_cei_slice.SliceTests.test_lossless_and_order) ... ok
+test_preimage_conservation (test_cei_slice.SliceTests.test_preimage_conservation) ... ok
+test_recorded_executor_not_selection (test_cei_slice.SliceTests.test_recorded_executor_not_selection) ... ok
+test_summary_expansion (test_cei_slice.SliceTests.test_summary_expansion) ... ok
+test_wrong_pin_and_mutation_restore (test_cei_slice.SliceTests.test_wrong_pin_and_mutation_restore) ... ok
+test_conditional_not_must_and_reverse (test_cei_views.ViewCourt.test_conditional_not_must_and_reverse) ... ok
+test_frontier_exact_occurrences (test_cei_views.ViewCourt.test_frontier_exact_occurrences) ... ok
+test_n10w_actual_and_required_separate (test_cei_views.ViewCourt.test_n10w_actual_and_required_separate) ... ok
+test_pagination_and_unknown_label (test_cei_views.ViewCourt.test_pagination_and_unknown_label) ... ok
+test_receive_expected_preimage_and_nonpromotion (test_cei_views.ViewCourt.test_receive_expected_preimage_and_nonpromotion) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 0.456s
+
+OK
+test_actual_frontier_pins_and_residuals_both_cuts (B06_R4_COURT.ActualCourt.test_actual_frontier_pins_and_residuals_both_cuts) ... ok
+test_actual_r4_explicit_nonpromotion (B06_R4_COURT.ActualCourt.test_actual_r4_explicit_nonpromotion) ... ok
+test_every_exact_relation_and_endpoint_on_both_cuts (B06_R4_COURT.ActualCourt.test_every_exact_relation_and_endpoint_on_both_cuts) ... ok
+test_real_receive_previews_no_mutation_and_exact_receipt_bytes (B06_R4_COURT.ActualCourt.test_real_receive_previews_no_mutation_and_exact_receipt_bytes) ... ok
+test_actual_cli_with_detached_exact_input_replay (__main__.ProposedCourt.test_actual_cli_with_detached_exact_input_replay) ... ok
+test_actual_frontier_src04_matches_build (__main__.ProposedCourt.test_actual_frontier_src04_matches_build) ... ok
+test_all_164_impact_actual_scope_and_contract_conserved (__main__.ProposedCourt.test_all_164_impact_actual_scope_and_contract_conserved) ... ok
+test_numeric_overflow_refused (__main__.ProposedCourt.test_numeric_overflow_refused) ... ok
+test_verified_receipt_and_injected_blob (__main__.ProposedCourt.test_verified_receipt_and_injected_blob) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.434s
+
+OK
+actual scopes 216 relation occurrences 518
+exact receipt preview B03_I03_PROPOSAL.json 197a87fd83d3ebcc08955de417d55c0a2b1060d7a99f72fe255a070d97ee895a
+exact receipt preview B03_S04_4_PROPOSAL.json 35983eb3b6b2152f3029ad8175fa92ce5c2b7b78b0b6dfa5243959aa7c350ef3
+actual query holds ['FORGE_PAUSED_BY_USER', 'ORIGINAL_COUNTRY_INDEPENDENTLY_ISSUED_PACKET_AND_CURRENT_DECISION_NOT_LOCATED', 'R4_ORIGINAL_INVESTIGATION_NOT_EXECUTED', 'ORIGINAL_S2F_PUBLICATION_AUTHORITY_SEPARATE']
