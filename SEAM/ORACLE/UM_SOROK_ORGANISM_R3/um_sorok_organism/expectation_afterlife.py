@@ -578,7 +578,11 @@ def possible_activity_affects(actor, experience, event_ref):
     received={c['id']:c for c in experience.get('perceived_cues',[])
               if type(c) is dict and type(c.get('id')) is str
               and c['id'] in current[1].get('received_cue_refs',[])}
-    if not received:return []
+    from .particular_expectation import particular_private_affect_offers
+    # Actual private language can be a new affective occasion without a
+    # fabricated current sensory sign from the Other.
+    private_offers=particular_private_affect_offers(actor,experience,event_ref)
+    if not received:return private_offers
     projects={p['id']:p for p in actor.get('projects',[]) if p.get('status','active')=='active'}
     expectations=[e for e in actor.get('expectations',[])[-128:]
                   if e.get('actor')==aid and e.get('project_id') in projects]
@@ -595,7 +599,8 @@ def possible_activity_affects(actor, experience, event_ref):
                     if lineage is None:continue
                     lineage_digests[aff['id']]=lineage
                 prior_affects.append((exp,aff))
-    offers=possible_ordinary_project_affects(actor,experience,event_ref)
+    offers=(private_offers+possible_ordinary_project_affects(actor,experience,event_ref))[:12]
+    if len(offers)>=12:return offers
     for exp in expectations:
         # Reuse the incumbent affect writer, but require this exact
         # particular person's prior appraisal and distinct actual later sign.
