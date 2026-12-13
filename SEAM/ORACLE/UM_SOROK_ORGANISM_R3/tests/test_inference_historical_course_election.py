@@ -13,6 +13,26 @@ from um_sorok_organism.semantics import CallbackLLMProvider, ValidatingSemanticS
 SELECTOR={"scope":"ORDINARY_OWN","project_ref":"own-meals","operation":"EAT"}
 
 class HistoricalElectionCourt(unittest.TestCase):
+    def test_exact_analyst_course_afterlife_conservation(self):
+        from modern_generation_port_r28 import checkpoint_course_afterlives
+        from developmental_recursion.contracts import digest
+        row={"chain_hash":"cut","by_actor":{"a":{"outcomes":[{"status":"ELECTED_BUT_WITHHELD"}]}}}
+        records=[{"event_id":"empty","objective":{},"readset":[]},
+                 {"event_id":"e","objective":{"interval_course_results_analyst_only":[row]},"readset":["cut"]}]
+        history={"batch_id":"b","records":records,"history_hash":digest(records)}
+        out=checkpoint_course_afterlives(history)
+        self.assertEqual(out["events"],[{"event_id":"e","periods":[row]}])
+        self.assertTrue(out["not_actor_access_or_observed_daily_occurrences"])
+        out["events"][0]["periods"][0]["chain_hash"]="changed"
+        self.assertEqual(row["chain_hash"],"cut")
+        self.assertIsNone(checkpoint_course_afterlives({"batch_id":"b","records":records[:1],"history_hash":digest(records[:1])}))
+        bad=deepcopy(history);bad["records"][1]["readset"]=[]
+        with self.assertRaisesRegex(RecursionRefusal,"GEN_COURSE_HISTORY_DIVERGENCE"):
+            checkpoint_course_afterlives(bad)
+        bad["history_hash"]=digest(bad["records"])
+        with self.assertRaisesRegex(RecursionRefusal,"GEN_COURSE_HISTORY_UNBOUND"):
+            checkpoint_course_afterlives(bad)
+
     def test_fresh_owned_offer_only(self):
         q={"actor":"mother","option_id":"fresh","source_ref":"s","project_ref":"own-meals",
            "operation":"EAT","start_clock":8,"days":2}

@@ -65,6 +65,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Exact incumbent historical recovery and wire regression
+        working-directory: SEAM/ORACLE/UM_SOROK_ORGANISM_R3
+        run: |
+          export PYTHONPATH="$PWD:$PWD/tests:$GITHUB_WORKSPACE/SEAM/NEIGHBORMULCH:$GITHUB_WORKSPACE/SEAM/NEIGHBORMULCH/tests:$GITHUB_WORKSPACE/WORKER_RETURNS/SOROK-P6-ONE-LIVING-HOUSE-R1"
+          python -m unittest test_inference_handoffs_r1.HandoffCourt.test_historical_wire_optional_owner_and_exact_move_instruction test_inference_historical_course_election.HistoricalElectionCourt.test_exact_analyst_course_afterlife_conservation -v
+          python -O -m unittest test_inference_handoffs_r1.HandoffCourt.test_historical_wire_optional_owner_and_exact_move_instruction test_inference_historical_course_election.HistoricalElectionCourt.test_exact_analyst_course_afterlife_conservation -v
       - name: Exact source identity and focused handoff execution
         working-directory: SEAM/ORACLE/UM_SOROK_ORGANISM_R3
         run: |
@@ -752,6 +758,28 @@ jobs:
             python -m unittest discover -s tests -p "$suite" -v || status=$?
             python -O -m unittest discover -s tests -p "$suite" -v || status=$?
           done
+          test "$status" = 0
+
+      - uses: actions/checkout@v4
+        if: ${{ !cancelled() }}
+        with:
+          ref: 09c1f767b8d4573b0eb4083b48d05385f47cc661
+          path: ie-job127-owner
+          persist-credentials: false
+      - name: Exact JOB127 native stock result and same-length historical selection
+        if: ${{ !cancelled() }}
+        working-directory: ie-job127-owner/SEAM/ORACLE/UM_SOROK_ORGANISM_R3
+        env:
+          IE_REQUIRE_CONTEXTUAL_MEANING: '1'
+        run: |
+          test "$(git rev-parse HEAD)" = "09c1f767b8d4573b0eb4083b48d05385f47cc661"
+          test "$(git hash-object modern_generation_port_r28.py)" = "f7bccef500f32b3c95c0984bfb8c81870bec56f0"
+          test "$(git hash-object um_sorok_organism/inference_handoffs.py)" = "5531346e84f17cc15f6f7d0bbfce2e64d28a74a4"
+          test "$(git hash-object tests/test_inference_contextual_meaning.py)" = "7e30439bbfb8509c393940d75e638ed98a22ac12"
+          export PYTHONPATH="$PWD:$PWD/tests:$GITHUB_WORKSPACE/ie-job127-owner/SEAM/NEIGHBORMULCH:$GITHUB_WORKSPACE/ie-job127-owner/SEAM/NEIGHBORMULCH/tests:$GITHUB_WORKSPACE/ie-job127-owner/WORKER_RETURNS/SOROK-P6-ONE-LIVING-HOUSE-R1"
+          status=0
+          python -m unittest test_inference_contextual_meaning.ContextualMeaning.test_stock_result_actual_receipt_exact_index_afterlife test_inference_contextual_meaning.ContextualMeaning.test_current_index_distinguishes_same_length_histories test_inference_public_destination.PublicDestinationInference -v || status=$?
+          python -O -m unittest test_inference_contextual_meaning.ContextualMeaning.test_stock_result_actual_receipt_exact_index_afterlife test_inference_contextual_meaning.ContextualMeaning.test_current_index_distinguishes_same_length_histories test_inference_public_destination.PublicDestinationInference -v || status=$?
           test "$status" = 0
 
   h16-r23:
