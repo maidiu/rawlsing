@@ -4,7 +4,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 from um_sorok_organism.runtime import ConstitutiveRuntime
-from um_sorok_organism.standing_earned import PLEDGE,WITHDRAW,BASIS,SLICES
+from um_sorok_organism.standing_earned import PLEDGE,WITHDRAW,BASIS,SLICES,REVIEW as REVIEW_STANDING,REVIEW_SIGN,qualified_settlement_review_sign
 from um_sorok_organism.earned_household_cash import RESERVE,history
 from um_sorok_organism.earned_payment_review import REVIEW,POLICY
 from um_sorok_organism.household_reproduction import _history,next_household_boundary
@@ -78,6 +78,26 @@ class StandingEarnedHousehold(unittest.TestCase):
                     r.background(8,[]);w=r.ledger.world()[1]
                     self.assertEqual(len([q for q in w['household_support_history'] if q['kind']=='STANDING_CASH_SETTLEMENT']),2)
                     self.assertEqual(w['accounts']['household-purse'],paid)
+                    self.assertFalse(any(q['kind']==REVIEW_SIGN for q in w['cues']))
+                    # Objective due settlements do not become autobiographical
+                    # acts or received signs during compression.
+                    self.assertFalse(any(q['action']==REVIEW_STANDING for q in w['public_history']))
+                    act('father','MOVE',object_ref='home')
+                    choose(REVIEW_STANDING)
+                    from um_sorok_organism.constitution import actor_access
+                    from um_sorok_organism.runtime import actor_received_sign_surface
+                    w=r.ledger.world()[1];a=r.ledger.actor('father')[1]
+                    sign=next(q for q in actor_access(a,w).cues if q['kind']==REVIEW_SIGN)
+                    self.assertTrue(qualified_settlement_review_sign(w,a,sign,'home'))
+                    self.assertFalse(qualified_settlement_review_sign(w,r.ledger.actor('mother')[1],sign,'home'))
+                    self.assertFalse(any(q['kind']==REVIEW_SIGN for q in actor_access(r.ledger.actor('mother')[1],w).cues))
+                    self.assertEqual([(q['paid'],q['unfunded']) for q in sign['reviewed_settlements']],[(paid,.25-paid),(0.,.25)])
+                    self.assertTrue(any(sign['id'] in p.get('received_cue_refs',[]) for p in a['evidence_paths']))
+                    surface=actor_received_sign_surface(sign)['own_standing_contribution_results']
+                    self.assertEqual(set(surface[0]),{'clock','requested','paid','unfunded'})
+                    self.assertFalse(qualified_settlement_review_sign(w,a,{**sign,'id':'forged'},'home'))
+                    bad=deepcopy(w);bad['household_support_history'][-3]['cash_paid']=99.
+                    with self.assertRaises(ValueError):history(bad)
                     self.assertAlmostEqual(sum(w['accounts'].values()),total);self.assertTrue(r.verify()['valid'])
                 finally:r.close()
         self.assertEqual(results[(1.,False)],results[(1.,True)])

@@ -14,8 +14,8 @@ OFFER='OFFER_EARNED_HOUSEHOLD_CASH'
 ACCEPT='ACCEPT_EARNED_HOUSEHOLD_CASH'
 DECLINE='DECLINE_EARNED_HOUSEHOLD_CASH'
 RELEASE='RELEASE_RESERVED_EARNED_CASH'
-from .standing_earned import OPERATIONS as EARNED_STANDING_OPERATIONS,source_consumed
-CASH_OPERATIONS=frozenset((RESERVE,REQUEST,OFFER,ACCEPT,DECLINE,RELEASE,REVIEW))
+from .standing_earned import (OPERATIONS as EARNED_STANDING_OPERATIONS,source_consumed,REVIEW as REVIEW_STANDING,REVIEW_SIGN as STANDING_REVIEW_SIGN,own_settlement_statement,qualified_settlement_review_sign)
+CASH_OPERATIONS=frozenset((RESERVE,REQUEST,OFFER,ACCEPT,DECLINE,RELEASE,REVIEW,REVIEW_STANDING))
 OPERATIONS=CASH_OPERATIONS|EARNED_STANDING_OPERATIONS
 GROUND='ACTOR_LOCAL_EARNED_HOUSEHOLD_COURSE'
 PREFIX='earned_cash_escrow_'
@@ -137,7 +137,13 @@ def history(world):
         if len(events)!=1:raise ValueError('EARNED_CASH_MISSING_ACT')
         expire(clock-1)
         seen.add(rid);last=clock
-        if op==REVIEW:
+        if op==REVIEW_STANDING:
+            c=cs.get(row.get('household'))
+            if (c is None or row['site']!=c['site'] or events[0].get('object_ref')!=c['id']
+                    or events[0].get('target') is not None or 'cash_transfer' in row
+                    or row.get('statement_sources')!=own_settlement_statement(world,a,c['id'],clock-1)):
+                raise ValueError('EARNED_CASH_INVALID_STANDING_REVIEW')
+        elif op==REVIEW:
             desk=desk_ref(world,row['site'])
             if (desk is None or row.get('desk_ref')!=desk
                     or events[0].get('object_ref')!=desk or events[0].get('target') is not None
@@ -278,6 +284,7 @@ def qualified_sign(world,actor,cue,site):
                 and e.get('primary_occurrence_cue_ref')==s['work_sign_ref']
                 and e.get('earned_payment_cue_ref')==cue.get('id')])==1)
     if cue.get('kind')==REVIEW_SIGN:return qualified_review_sign(world,actor,cue,site)
+    if cue.get('kind')==STANDING_REVIEW_SIGN:return qualified_settlement_review_sign(world,actor,cue,site)
     if cue.get('kind')!=SIGN:return False
     lots,requests,offers,closed,_=history(world)
     row=({**requests,**offers}).get(cue.get('earned_household_terms_ref'))
@@ -461,7 +468,10 @@ def settle(world,actors,attempt,site):
     if len(matches)!=1:return blocked('EARNED_CASH_EXACT_COURSE_UNAVAILABLE')
     q=matches[0];b=q['earned_cash_basis']
     lots,requests,offers,closed,used=history(world);cs=_charters(world)
-    if op==REVIEW:
+    if op==REVIEW_STANDING:
+        row=_row(world,a,op,site,household=attempt.object_ref,
+            statement_sources=own_settlement_statement(world,a,attempt.object_ref,world['clock']))
+    elif op==REVIEW:
         row=_row(world,a,op,site,desk_ref=attempt.object_ref,
             statement_sources=review_sources(world,a,site,world['clock'],used))
     elif op==RESERVE:
