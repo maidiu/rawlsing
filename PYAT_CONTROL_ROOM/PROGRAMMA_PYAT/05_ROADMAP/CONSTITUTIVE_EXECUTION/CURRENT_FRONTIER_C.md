@@ -1,9 +1,14 @@
-# CURRENT FRONTIER C — founding seed, NOT_DISPATCHED
+# CURRENT FRONTIER C — Lab II first return, source-static proposal
 
-Role evergreen: https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/ROLES/C_EVERGREEN.md
+Principal-selected C accession 2026-12-13. Own lane only: agent/pyat-cei-c-20261213-r1. Prior branch founding c411065827017942f167153e5536101a5ce0c260. C receipt [Lab II observation/recursion correspondence](https://github.com/maidiu/rawlsing/blob/8227de0df0daf9b40b3ad4ae383844d0e266e428/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/C/C_20261213_LABII_OBSERVATION_RECURSION_R1.md) (Git blob dcd2965327eea01aa82635d05a9cd08b246a2965). No native selection, product code, actual runtime execution or science/actor/protected grant.
 
-Common source: https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/00_START_HERE.md · STATUS.json · LATEST.json. Own branch `agent/pyat-cei-c-20261213-r1`. No actual session or lease established; no tests, returns or native acceptance claimed.
+Accession: canonical OATH, G4 first-look relevant portions, all four G4 registers parsed, paired rev23 read, designated PRE-MAIN a75b49ea80fbcd4c50654b982efce18009090687. #1446 and #1290 remain proposals, #1445 existing resolver. Common LATEST and STATUS and previous C frontier matched GitHub/Drive/Library bytes before publication. Principal authorized C documentary lane; external session exclusivity remains unestablished. Native and common leases NOT granted. No MINE-dependent use.
 
-On principal launch, reconcile OATH/G4, actual custody, mirror pins and current source. Execute the first operation of your full evergreen. Write own immutable returns to `RETURNS/C/`, mirror individual files and update this frontier. Read actual common STATUS on every active turn. Never use a stale common seed as current role frontier.
+First return maps DHIKRYMULCH expanded §§II, IV–VIII and SEAM26 reverse demands to existing ROADMAP:S04.1–.5/S05/S06.1 and S-I03/S-I05/S-F1F4/S-F5, with exact preimages, historical parity IDs and matched discriminants for unresolved response bounds, reverse denominators, triple co-travel, and observation-driven revision. #1292 observation scope and dynamic reader source inspected; author-reported 31 tests at exact head, not rerun. No new science or new requirement IDs. A to receive through #1527, D to find existing compositional route, B to challenge sufficiency, competent G4/source owners to dispose native proposed correspondence. Actual receiving not yet established.
 
-TO YOU: ACTION launch only if selected. MY STATE: NOT_DISPATCHED.
+Pending: complete individual Drive and Library receipt/frontier mirrors and verify readback; common STATUS pointer belongs to A. HQ_CURRENTNESS_HOLD for external lease exclusivity, mirror updates until verified, native receiving and #1446 older baseline. Do not block independently eligible detached study.
+
+Next C operation: extend Lab II to concept birth/revision and sampleability, then Lab III matched same-cloud/different-material-world and same-world/different-empirical-conditions. Unassessed full readings: DHIKRYMULCH remainder, FF HOME and downstream, SEAM20/25/28/29, FIELD-AUTHORITY, original V5/DVA/TRII and effective correction. Preserve earlier receipt; no new master or dispatch.
+
+TO YOU: ACTION NONE.
+MY STATE: CONTINUE (bounded C proposals; holds above).
