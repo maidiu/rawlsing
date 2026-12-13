@@ -1,3 +1,9 @@
+# NEIGHBOR-MINE — R72 private language and shared historical/material afterlife actual
+
+Current unselected [R72 receipt](R72_FACSEAMILE/RECEIPT.json) · [actual native execution and raw readback](https://github.com/maidiu/rawlsing/actions/runs/49087843252/job/150997375127) · [artifact](https://github.com/maidiu/rawlsing/actions/runs/49087843252/artifacts/16665410718). 8 transformations/57 navigation/16 RŪḤ rebindings, 1416 authenticated payloads, no grade promotion. R45 selected; RŪḤ R2 candidate. [A frontier](CURRENT_FRONTIER_A.md) · [STATUS](STATUS.json) · [A](PROMPT_A.md) / [B](PROMPT_B.md). Older sections historical.
+
+---
+
 # NEIGHBOR-MINE — R71 FAC35 and dynamic world-access native receiving actual
 
 Current unselected [R71 receipt](R71_FACSEAMILE/RECEIPT.json) · [actual native execution and raw readback](https://github.com/maidiu/rawlsing/actions/runs/49087400312/job/150995988222) · [artifact](https://github.com/maidiu/rawlsing/actions/runs/49087400312/artifacts/16664862954). 8 transformations/34 navigation/10 RŪḤ rebindings, 1414 authenticated payloads, no grade promotion. R45 selected; RŪḤ R2 candidate. [A frontier](CURRENT_FRONTIER_A.md) · [STATUS](STATUS.json) · [A](PROMPT_A.md) / [B](PROMPT_B.md). Older sections historical.
