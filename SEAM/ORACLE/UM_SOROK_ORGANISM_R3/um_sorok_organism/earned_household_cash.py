@@ -14,8 +14,8 @@ OFFER='OFFER_EARNED_HOUSEHOLD_CASH'
 ACCEPT='ACCEPT_EARNED_HOUSEHOLD_CASH'
 DECLINE='DECLINE_EARNED_HOUSEHOLD_CASH'
 RELEASE='RELEASE_RESERVED_EARNED_CASH'
-from .standing_earned import (OPERATIONS as EARNED_STANDING_OPERATIONS,source_consumed,REVIEW as REVIEW_STANDING,REVIEW_SIGN as STANDING_REVIEW_SIGN,own_settlement_statement,qualified_settlement_review_sign)
-CASH_OPERATIONS=frozenset((RESERVE,REQUEST,OFFER,ACCEPT,DECLINE,RELEASE,REVIEW,REVIEW_STANDING))
+from .standing_earned import (OPERATIONS as EARNED_STANDING_OPERATIONS,source_consumed,REVIEW as REVIEW_STANDING,REVIEW_SIGN as STANDING_REVIEW_SIGN,own_settlement_statement,qualified_settlement_review_sign,SUPPLEMENT,supplement_opportunities,supplement_object,review_event_sign)
+CASH_OPERATIONS=frozenset((RESERVE,REQUEST,OFFER,ACCEPT,DECLINE,RELEASE,REVIEW,REVIEW_STANDING,SUPPLEMENT))
 OPERATIONS=CASH_OPERATIONS|EARNED_STANDING_OPERATIONS
 GROUND='ACTOR_LOCAL_EARNED_HOUSEHOLD_COURSE'
 PREFIX='earned_cash_escrow_'
@@ -108,7 +108,7 @@ def history(world):
     cs=_charters(world)
     rows=world.get('earned_household_cash_history',[])
     if type(rows) is not list:raise ValueError('EARNED_CASH_INVALID_HISTORY')
-    lots={};requests={};offers={};reviews={};closed=set();used=set();seen=set();last=-1
+    lots={};requests={};offers={};reviews={};standing_reviews={};supplements={};closed=set();used=set();seen=set();last=-1
     events_by_ref={}
     for event in world.get('public_history',[]):
         if event.get('earned_household_act_ref') is not None:
@@ -143,6 +143,32 @@ def history(world):
                     or events[0].get('target') is not None or 'cash_transfer' in row
                     or row.get('statement_sources')!=own_settlement_statement(world,a,c['id'],clock-1)):
                 raise ValueError('EARNED_CASH_INVALID_STANDING_REVIEW')
+            standing_reviews[rid]=row
+        elif op==SUPPLEMENT:
+            c=cs.get(row.get('household'));review=standing_reviews.get(row.get('review_ref'))
+            ref=row.get('settlement_ref')
+            q=[q for q in review['statement_sources'] if q['settlement_ref']==ref] if review else []
+            previous=supplements.get((a,ref),0.)
+            if (c is None or review is None or review['actor']!=a or review['household']!=c['id']
+                    or row['site']!=c['site'] or a not in c['contributors'] or review['clock']>=clock
+                    or len(q)!=1 or row.get('reviewed_shortfall')!=q[0]['unfunded']
+                    or row.get('already_supplemented')!=previous
+                    or row.get('not_new_wage_or_enforceable_debt') is not True
+                    or row.get('purse')!=c['purse']
+                    or events[0].get('object_ref')!=supplement_object(world,a,c['id'],ref,row.get('amount'))
+                    or events[0].get('target') is not None):
+                raise ValueError('EARNED_CASH_INVALID_SUPPLEMENT')
+            sign=review_event_sign(world,review)
+            basis=row.get('personal_review_basis',{})
+            if (sign is None or basis.get('review_ref')!=review['id'] or basis.get('review_sign_ref')!=sign['id']
+                    or not all(type(basis.get(k)) is str and basis[k] for k in ('own_review_event_ref','own_review_experience_ref','own_review_sensory_ref','own_review_episode_ref'))
+                    or basis.get('not_inferred_current_recall_or_motive') is not True):
+                raise ValueError('EARNED_CASH_SUPPLEMENT_REVIEW_SOURCE')
+            amount=_money(row['amount']);remaining=_delta(q[0]['unfunded'],-previous)
+            if amount<=0 or amount>remaining or amount!=remaining and amount not in request_amounts(c):
+                raise ValueError('EARNED_CASH_SUPPLEMENT_LIMIT')
+            _transfer_stands(row,a,c['purse'],amount)
+            supplements[(a,ref)]=_delta(previous,amount)
         elif op==REVIEW:
             desk=desk_ref(world,row['site'])
             if (desk is None or row.get('desk_ref')!=desk
@@ -372,6 +398,8 @@ def alternatives(world,actor,access,operation=None):
             'anticipated_difference':None,'beneficiary_as_apprehended':None,'priority':None,'source_grade':GRADE})
     from .standing_earned import opportunities
     for op,hid,basis in opportunities(world,actor,site):add(op,hid,basis=basis)
+    if operation in (None,SUPPLEMENT):
+        for obj,basis in supplement_opportunities(world,actor,site):add(SUPPLEMENT,obj,basis=basis)
     desk=desk_ref(world,site)
     from .world import ordinary_actor_visual_access
     if desk and ordinary_actor_visual_access(world,actor,site):
@@ -468,7 +496,16 @@ def settle(world,actors,attempt,site):
     if len(matches)!=1:return blocked('EARNED_CASH_EXACT_COURSE_UNAVAILABLE')
     q=matches[0];b=q['earned_cash_basis']
     lots,requests,offers,closed,used=history(world);cs=_charters(world)
-    if op==REVIEW_STANDING:
+    if op==SUPPLEMENT:
+        c=cs[b['household_ref']]
+        transfer=_transfer(world,a,c['purse'],b['amount'])
+        if not transfer:return blocked('EARNED_CASH_SUPPLEMENT_CURRENT_CASH_INSUFFICIENT')
+        row=_row(world,a,op,site,household=c['id'],purse=c['purse'],settlement_ref=b['settlement_ref'],
+            review_ref=b['review_ref'],reviewed_shortfall=b['reviewed_shortfall'],already_supplemented=b['already_supplemented'],
+            amount=b['amount'],not_new_wage_or_enforceable_debt=True,cash_transfer=transfer,
+            personal_review_basis={k:copy(b[k]) for k in ('review_ref','review_sign_ref','own_review_event_ref',
+                'own_review_experience_ref','own_review_sensory_ref','own_review_episode_ref','not_inferred_current_recall_or_motive')})
+    elif op==REVIEW_STANDING:
         row=_row(world,a,op,site,household=attempt.object_ref,
             statement_sources=own_settlement_statement(world,a,attempt.object_ref,world['clock']))
     elif op==REVIEW:
