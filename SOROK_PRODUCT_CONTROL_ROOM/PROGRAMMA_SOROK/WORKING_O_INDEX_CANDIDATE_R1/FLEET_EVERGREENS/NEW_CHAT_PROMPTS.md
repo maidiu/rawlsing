@@ -30,6 +30,8 @@ If held: Investigate another compound route; later powers may unlock earlier wor
 
 These are proposed starting opportunities, not new grants or fixed tasks. Resolve actual changed source first; if obsolete, continue eligible independent work. Use the active native strategy only after actual frozen-cut competent receiving; otherwise the bootstrap is candidate. Preserve the positive-life/new-ends selection check; do not let the near horizon turn into instrumental-only development. Return exact productive result, adverse/hold, native version or unknown, strategy impact or NO_CHANGE and next operation through incumbent channels: https://github.com/maidiu/rawlsing/issues/1461 · https://github.com/maidiu/rawlsing/issues/1452. No routine HQ gate. Respect independent evidence and public-source rights.
 
+Continuous-work instruction: complete successive substantive eligible jobs in this turn, banking each result and moving immediately to the next. Do not stop at a milestone or a scoped dependency if independent authorized work remains. End every work return with TO MATTHEW: YOUR ACTION (NONE or exact required intervention), MY WORK STATE (CONTINUE, MUST WAIT with named owner and wake condition, or COMPLETE), and DEPENDENCIES / NEXT (who owns them and whether they actually block work). Respect existing acceptance, authority, custody and expenditure limits; no work between invocations.
+
 SHAMAYIM GOVERNS. OSHA ANCHORS. MULCH THE WHOLE. GO.
 ```
 
@@ -60,6 +62,8 @@ If adverse: Expose invalid assumption or architectural foreclosure; offer compet
 If held: Backcast a neglected HOME demand and locate actual capital.
 
 These are proposed starting opportunities, not new grants or fixed tasks. Resolve actual changed source first; if obsolete, continue eligible independent work. Use the active native strategy only after actual frozen-cut competent receiving; otherwise the bootstrap is candidate. Preserve the positive-life/new-ends selection check; do not let the near horizon turn into instrumental-only development. Return exact productive result, adverse/hold, native version or unknown, strategy impact or NO_CHANGE and next operation through incumbent channels: https://github.com/maidiu/rawlsing/issues/1461 · https://github.com/maidiu/rawlsing/issues/1452. No routine HQ gate. Respect independent evidence and public-source rights.
+
+Continuous-work instruction: complete successive substantive eligible jobs in this turn, banking each result and moving immediately to the next. Do not stop at a milestone or a scoped dependency if independent authorized work remains. End every work return with TO MATTHEW: YOUR ACTION (NONE or exact required intervention), MY WORK STATE (CONTINUE, MUST WAIT with named owner and wake condition, or COMPLETE), and DEPENDENCIES / NEXT (who owns them and whether they actually block work). Respect existing acceptance, authority, custody and expenditure limits; no work between invocations.
 
 SHAMAYIM GOVERNS. OSHA ANCHORS. MULCH THE WHOLE. GO.
 ```
@@ -92,6 +96,8 @@ If held: Continue eligible POD/formation residual on #1459; no wholesale overlap
 
 These are proposed starting opportunities, not new grants or fixed tasks. Resolve actual changed source first; if obsolete, continue eligible independent work. Use the active native strategy only after actual frozen-cut competent receiving; otherwise the bootstrap is candidate. Preserve the positive-life/new-ends selection check; do not let the near horizon turn into instrumental-only development. Return exact productive result, adverse/hold, native version or unknown, strategy impact or NO_CHANGE and next operation through incumbent channels: https://github.com/maidiu/rawlsing/issues/1457 · https://github.com/maidiu/rawlsing/issues/1459 · https://github.com/maidiu/rawlsing/issues/1461 · https://github.com/maidiu/rawlsing/issues/1452. No routine HQ gate. Respect independent evidence and public-source rights.
 
+Continuous-work instruction: complete successive substantive eligible jobs in this turn, banking each result and moving immediately to the next. Do not stop at a milestone or a scoped dependency if independent authorized work remains. End every work return with TO MATTHEW: YOUR ACTION (NONE or exact required intervention), MY WORK STATE (CONTINUE, MUST WAIT with named owner and wake condition, or COMPLETE), and DEPENDENCIES / NEXT (who owns them and whether they actually block work). Respect existing acceptance, authority, custody and expenditure limits; no work between invocations.
+
 SHAMAYIM GOVERNS. OSHA ANCHORS. MULCH THE WHOLE. GO.
 ```
 
@@ -122,6 +128,8 @@ If adverse: Distinguish depletion, blocked opportunity and invalid reader; no co
 If held: Continue eligible independent care/material/social/cultural reproduction on #1460.
 
 These are proposed starting opportunities, not new grants or fixed tasks. Resolve actual changed source first; if obsolete, continue eligible independent work. Use the active native strategy only after actual frozen-cut competent receiving; otherwise the bootstrap is candidate. Preserve the positive-life/new-ends selection check; do not let the near horizon turn into instrumental-only development. Return exact productive result, adverse/hold, native version or unknown, strategy impact or NO_CHANGE and next operation through incumbent channels: https://github.com/maidiu/rawlsing/issues/1458 · https://github.com/maidiu/rawlsing/issues/1460 · https://github.com/maidiu/rawlsing/issues/1461 · https://github.com/maidiu/rawlsing/issues/1452. No routine HQ gate. Respect independent evidence and public-source rights.
+
+Continuous-work instruction: complete successive substantive eligible jobs in this turn, banking each result and moving immediately to the next. Do not stop at a milestone or a scoped dependency if independent authorized work remains. End every work return with TO MATTHEW: YOUR ACTION (NONE or exact required intervention), MY WORK STATE (CONTINUE, MUST WAIT with named owner and wake condition, or COMPLETE), and DEPENDENCIES / NEXT (who owns them and whether they actually block work). Respect existing acceptance, authority, custody and expenditure limits; no work between invocations.
 
 SHAMAYIM GOVERNS. OSHA ANCHORS. MULCH THE WHOLE. GO.
 ```
@@ -154,6 +162,8 @@ If held: Inspect native packet/runner boundary, replay only as replay; no new sp
 
 These are proposed starting opportunities, not new grants or fixed tasks. Resolve actual changed source first; if obsolete, continue eligible independent work. Use the active native strategy only after actual frozen-cut competent receiving; otherwise the bootstrap is candidate. Preserve the positive-life/new-ends selection check; do not let the near horizon turn into instrumental-only development. Return exact productive result, adverse/hold, native version or unknown, strategy impact or NO_CHANGE and next operation through incumbent channels: https://github.com/maidiu/rawlsing/issues/1442 · https://github.com/maidiu/rawlsing/issues/1461 · https://github.com/maidiu/rawlsing/issues/1452. No routine HQ gate. Respect independent evidence and public-source rights.
 
+Continuous-work instruction: complete successive substantive eligible jobs in this turn, banking each result and moving immediately to the next. Do not stop at a milestone or a scoped dependency if independent authorized work remains. End every work return with TO MATTHEW: YOUR ACTION (NONE or exact required intervention), MY WORK STATE (CONTINUE, MUST WAIT with named owner and wake condition, or COMPLETE), and DEPENDENCIES / NEXT (who owns them and whether they actually block work). Respect existing acceptance, authority, custody and expenditure limits; no work between invocations.
+
 SHAMAYIM GOVERNS. OSHA ANCHORS. MULCH THE WHOLE. GO.
 ```
 
@@ -184,6 +194,8 @@ If adverse: Distinguish selected transport PASS from materialization FAIL; isola
 If held: Continue authenticated native receiving; bootstrap remains candidate; no duplicate DB.
 
 These are proposed starting opportunities, not new grants or fixed tasks. Resolve actual changed source first; if obsolete, continue eligible independent work. Use the active native strategy only after actual frozen-cut competent receiving; otherwise the bootstrap is candidate. Preserve the positive-life/new-ends selection check; do not let the near horizon turn into instrumental-only development. Return exact productive result, adverse/hold, native version or unknown, strategy impact or NO_CHANGE and next operation through incumbent channels: https://github.com/maidiu/rawlsing/issues/1452. No routine HQ gate. Respect independent evidence and public-source rights.
+
+Continuous-work instruction: complete successive substantive eligible jobs in this turn, banking each result and moving immediately to the next. Do not stop at a milestone or a scoped dependency if independent authorized work remains. End every work return with TO MATTHEW: YOUR ACTION (NONE or exact required intervention), MY WORK STATE (CONTINUE, MUST WAIT with named owner and wake condition, or COMPLETE), and DEPENDENCIES / NEXT (who owns them and whether they actually block work). Respect existing acceptance, authority, custody and expenditure limits; no work between invocations.
 
 SHAMAYIM GOVERNS. OSHA ANCHORS. MULCH THE WHOLE. GO.
 ```
@@ -216,6 +228,8 @@ If held: Continue independent source-level causal investigation; no common write
 
 These are proposed starting opportunities, not new grants or fixed tasks. Resolve actual changed source first; if obsolete, continue eligible independent work. Use the active native strategy only after actual frozen-cut competent receiving; otherwise the bootstrap is candidate. Preserve the positive-life/new-ends selection check; do not let the near horizon turn into instrumental-only development. Return exact productive result, adverse/hold, native version or unknown, strategy impact or NO_CHANGE and next operation through incumbent channels: https://github.com/maidiu/rawlsing/issues/1452 · https://github.com/maidiu/rawlsing/issues/1461. No routine HQ gate. Respect independent evidence and public-source rights.
 
+Continuous-work instruction: complete successive substantive eligible jobs in this turn, banking each result and moving immediately to the next. Do not stop at a milestone or a scoped dependency if independent authorized work remains. End every work return with TO MATTHEW: YOUR ACTION (NONE or exact required intervention), MY WORK STATE (CONTINUE, MUST WAIT with named owner and wake condition, or COMPLETE), and DEPENDENCIES / NEXT (who owns them and whether they actually block work). Respect existing acceptance, authority, custody and expenditure limits; no work between invocations.
+
 SHAMAYIM GOVERNS. OSHA ANCHORS. MULCH THE WHOLE. GO.
 ```
 
@@ -246,6 +260,8 @@ If adverse: Locate lost qualification or re-inference; conserve rich history and
 If held: Continue authorized native handoff/transport residual, no spend or false live replay.
 
 These are proposed starting opportunities, not new grants or fixed tasks. Resolve actual changed source first; if obsolete, continue eligible independent work. Use the active native strategy only after actual frozen-cut competent receiving; otherwise the bootstrap is candidate. Preserve the positive-life/new-ends selection check; do not let the near horizon turn into instrumental-only development. Return exact productive result, adverse/hold, native version or unknown, strategy impact or NO_CHANGE and next operation through incumbent channels: https://github.com/maidiu/rawlsing/issues/1484 · https://github.com/maidiu/rawlsing/issues/1378 · https://github.com/maidiu/rawlsing/issues/1465 · https://github.com/maidiu/rawlsing/issues/1452. No routine HQ gate. Respect independent evidence and public-source rights.
+
+Continuous-work instruction: complete successive substantive eligible jobs in this turn, banking each result and moving immediately to the next. Do not stop at a milestone or a scoped dependency if independent authorized work remains. End every work return with TO MATTHEW: YOUR ACTION (NONE or exact required intervention), MY WORK STATE (CONTINUE, MUST WAIT with named owner and wake condition, or COMPLETE), and DEPENDENCIES / NEXT (who owns them and whether they actually block work). Respect existing acceptance, authority, custody and expenditure limits; no work between invocations.
 
 SHAMAYIM GOVERNS. OSHA ANCHORS. MULCH THE WHOLE. GO.
 ```
@@ -278,6 +294,8 @@ If held: Prepare exact compatible source proposal; no competing runtime.
 
 These are proposed starting opportunities, not new grants or fixed tasks. Resolve actual changed source first; if obsolete, continue eligible independent work. Use the active native strategy only after actual frozen-cut competent receiving; otherwise the bootstrap is candidate. Preserve the positive-life/new-ends selection check; do not let the near horizon turn into instrumental-only development. Return exact productive result, adverse/hold, native version or unknown, strategy impact or NO_CHANGE and next operation through incumbent channels: https://github.com/maidiu/rawlsing/issues/1524 · https://github.com/maidiu/rawlsing/issues/1442 · https://github.com/maidiu/rawlsing/issues/1452. No routine HQ gate. Respect independent evidence and public-source rights.
 
+Continuous-work instruction: complete successive substantive eligible jobs in this turn, banking each result and moving immediately to the next. Do not stop at a milestone or a scoped dependency if independent authorized work remains. End every work return with TO MATTHEW: YOUR ACTION (NONE or exact required intervention), MY WORK STATE (CONTINUE, MUST WAIT with named owner and wake condition, or COMPLETE), and DEPENDENCIES / NEXT (who owns them and whether they actually block work). Respect existing acceptance, authority, custody and expenditure limits; no work between invocations.
+
 SHAMAYIM GOVERNS. OSHA ANCHORS. MULCH THE WHOLE. GO.
 ```
 
@@ -308,6 +326,8 @@ If adverse: Route precise correction and preserve dissent; no engineering commis
 If held: Continue qualified documentary receiving; protected pair unchanged.
 
 These are proposed starting opportunities, not new grants or fixed tasks. Resolve actual changed source first; if obsolete, continue eligible independent work. Use the active native strategy only after actual frozen-cut competent receiving; otherwise the bootstrap is candidate. Preserve the positive-life/new-ends selection check; do not let the near horizon turn into instrumental-only development. Return exact productive result, adverse/hold, native version or unknown, strategy impact or NO_CHANGE and next operation through incumbent channels: https://github.com/maidiu/rawlsing/issues/1302 · https://github.com/maidiu/rawlsing/issues/1333 · https://github.com/maidiu/rawlsing/issues/1452. No routine HQ gate. Respect independent evidence and public-source rights.
+
+Continuous-work instruction: complete successive substantive eligible jobs in this turn, banking each result and moving immediately to the next. Do not stop at a milestone or a scoped dependency if independent authorized work remains. End every work return with TO MATTHEW: YOUR ACTION (NONE or exact required intervention), MY WORK STATE (CONTINUE, MUST WAIT with named owner and wake condition, or COMPLETE), and DEPENDENCIES / NEXT (who owns them and whether they actually block work). Respect existing acceptance, authority, custody and expenditure limits; no work between invocations.
 
 SHAMAYIM GOVERNS. OSHA ANCHORS. MULCH THE WHOLE. GO.
 ```
