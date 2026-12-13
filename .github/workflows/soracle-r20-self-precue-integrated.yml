@@ -827,6 +827,29 @@ jobs:
           python -O -m unittest test_inference_received_singing_memory -v || status=$?
           test "$status" = 0
 
+      - uses: actions/checkout@v4
+        if: ${{ !cancelled() }}
+        with:
+          ref: 3820e10d38614f02abf6239885718c5f26080a5f
+          path: ie-job133-owner
+          persist-credentials: false
+      - name: Exact JOB133 prospective memory across independent later cultural window
+        if: ${{ !cancelled() }}
+        working-directory: ie-job133-owner/SEAM/ORACLE/UM_SOROK_ORGANISM_R3
+        env:
+          IE_REQUIRE_SINGING_MEMORY: '1'
+        run: |
+          set -e
+          test "$(git rev-parse HEAD)" = "3820e10d38614f02abf6239885718c5f26080a5f"
+          test "$(git hash-object tests/test_h429_cultural_meaning_recurrence.py)" = "f70113342b00386a46ae553bab2aeee12a7ec74d"
+          test "$(git hash-object modern_generation_port_r28.py)" = "7eb525b4a1e8a50c3b24bdc407eada7ccaac05e7"
+          test "$(git hash-object um_sorok_organism/inference_handoffs.py)" = "34421f58ba5da9c187d8bb98c2c3214dc5b246e4"
+          export PYTHONPATH="$PWD:$PWD/tests:$GITHUB_WORKSPACE/ie-job133-owner/SEAM/NEIGHBORMULCH:$GITHUB_WORKSPACE/ie-job133-owner/SEAM/NEIGHBORMULCH/tests:$GITHUB_WORKSPACE/ie-job133-owner/WORKER_RETURNS/SOROK-P6-ONE-LIVING-HOUSE-R1"
+          status=0
+          python -m unittest test_inference_received_singing_memory.ReceivedSingingMemoryIE.test_actual_independent_cultural_course_exact_memory_selection -v || status=$?
+          python -O -m unittest test_inference_received_singing_memory.ReceivedSingingMemoryIE.test_actual_independent_cultural_course_exact_memory_selection -v || status=$?
+          test "$status" = 0
+
   h16-r23:
     if: github.ref_name == 'agent/inference-economy-h16-r23-convergence-20261205-r1'
     runs-on: ubuntu-latest
