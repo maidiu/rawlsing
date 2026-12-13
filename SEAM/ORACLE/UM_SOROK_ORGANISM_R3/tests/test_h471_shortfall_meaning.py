@@ -13,7 +13,7 @@ from test_h40_m2_household_reproduction import household_world
 
 class ShortfallMeaning(unittest.TestCase):
     def test_source_qualified_differentiated_currents(self):
-        for arm in ('approach','withhold','both','none'):
+        for arm in ('approach','withhold','both','none','approach_no_cash'):
             with self.subTest(arm=arm),TemporaryDirectory() as d:
                 state={'op':None,'amount':None,'form':False,'offers':[]}
                 def model(task,p):
@@ -27,10 +27,11 @@ class ShortfallMeaning(unittest.TestCase):
                             state['offers']=deepcopy(offers)
                             if offers and arm!='none':
                                 q=offers[0]
-                                polarity=['APPROACH','WITHHOLD'] if arm=='both' else [arm.upper()]
+                                polarity=['APPROACH','WITHHOLD'] if arm=='both' else ['APPROACH' if arm=='approach_no_cash' else arm.upper()]
                                 meanings={'approach':'I can make a separate contribution when my wages fail.',
                                     'withhold':'The extra contribution threatens what I can keep for myself.',
-                                    'both':'I want to help and also retain some control over my own means.'}
+                                    'both':'I want to help and also retain some control over my own means.',
+                                    'approach_no_cash':'The shortfall still matters to me.'}
                                 form={'id':'shortfall-meaning','kind':'TENSION','content':meanings[arm],
                                     'cues':[REVIEW_SIGN],'enables':[],'scope':{'locations':[q['location']]},
                                     'tendencies':[{'action':SUPPLEMENT,'polarity':pol,'cue_terms':[REVIEW_SIGN]} for pol in polarity]}
@@ -40,16 +41,16 @@ class ShortfallMeaning(unittest.TestCase):
                     raise AssertionError(task)
                 r=ConstitutiveRuntime(str(Path(d)/'life'),semantic=ValidatingSemanticService(CallbackLLMProvider(model)))
                 try:
-                    w,people=household_world();w['accounts']['father']=.75;w['accounts']['workshop_steward']=0.
+                    w,people=household_world();w['accounts']['father']=.1 if arm=='approach_no_cash' else .75;w['accounts']['workshop_steward']=0.
                     c=w['household_reproduction_charters']['household']
                     c.update(earned_standing_worksite='workshop',standing_interval=4,standing_count=1,earned_cash_request_units=[.1,.25])
                     r.ledger.initialize(w,people)
                     reg=r.register_sourcefree_work_regime({'grade':'EXPLICIT_SOURCEFREE_INSTITUTIONAL_SCENARIO','source_ref':'h471-meaning',
                         'site':'workshop','controller':'workshop_steward','eligible_workers':['father'],'delegates':['father']})
                     def act(op,**kw):self.assertEqual(r.step('father',requested_action=op,**kw)['status'],'PERFORMED')
-                    def choose(op,amount=None,expected=None):
+                    def choose(op,amount=None,expected=None,status='PERFORMED'):
                         state.update(op=op,amount=amount);x=r.step('father')
-                        self.assertEqual((x['attempt'],x['status']),(expected or op,'PERFORMED'))
+                        self.assertEqual((x['attempt'],x['status']),(expected or op,status))
                     act('INSPECT',object_ref=reg['terms_notice_ref']);act('ACCEPT_WORK_TERMS');act('MOVE',object_ref='home')
                     choose(PLEDGE);r.background(4,[]);state['form']=True;choose(REVIEW)
                     self.assertFalse(state['offers'])
@@ -57,12 +58,25 @@ class ShortfallMeaning(unittest.TestCase):
                     state['form']=True;choose(REVIEW);state['form']=False
                     self.assertEqual(len(state['offers']),1)
                     w=r.ledger.world()[1];a=r.ledger.actor('father')[1]
+                    origin=state['offers'][0]['formation_basis']['cue_refs'][0]
+                    self.assertIn(origin,[q['id'] for q in actor_access(a,w).cues])
+                    r.background(8,[])
+                    w=r.ledger.world()[1];a=r.ledger.actor('father')[1]
+                    self.assertFalse(any(q['kind']==REVIEW_SIGN for q in actor_access(a,w).cues))
+                    dormant=compose(materialize(a,w),actor_access(a,w))
+                    self.assertNotIn('shortfall-meaning',[q['id'] for q in dormant.recruited])
+                    self.assertTrue(alternatives(w,a,actor_access(a,w),SUPPLEMENT))
+                    # Actual fresh encounter, not a re-created genesis sign.
+                    choose(REVIEW)
+                    w=r.ledger.world()[1];a=r.ledger.actor('father')[1]
+                    fresh=[q for q in actor_access(a,w).cues if q['kind']==REVIEW_SIGN]
+                    self.assertEqual(len(fresh),1);self.assertNotEqual(fresh[0]['id'],origin)
                     view=compose(materialize(a,w),actor_access(a,w))
                     self.assertEqual('shortfall-meaning' in a['forms'],arm!='none')
                     if arm!='none':
                         self.assertIn('shortfall-meaning',[q['id'] for q in view.recruited])
                         currents=[q for q in view.currents if q.get('form_ref')=='shortfall-meaning' and q.get('action')==SUPPLEMENT]
-                        self.assertEqual({q['polarity'] for q in currents},{'APPROACH','WITHHOLD'} if arm=='both' else {arm.upper()})
+                        self.assertEqual({q['polarity'] for q in currents},{'APPROACH','WITHHOLD'} if arm=='both' else {'APPROACH' if arm=='approach_no_cash' else arm.upper()})
                         damaged=deepcopy(a)
                         cue=state['offers'][0]['formation_basis']['cue_refs'][0]
                         for p in damaged['evidence_paths']:
@@ -71,7 +85,7 @@ class ShortfallMeaning(unittest.TestCase):
                         self.assertNotIn('shortfall-meaning',[q['id'] for q in v.recruited])
                     if arm=='both':self.assertTrue(any(q['action']==SUPPLEMENT for q in view.antagonisms))
                     self.assertTrue(alternatives(w,a,actor_access(a,w),SUPPLEMENT))
-                    choose(SUPPLEMENT,.15,expected='WAIT' if arm=='withhold' else SUPPLEMENT)
-                    self.assertAlmostEqual(r.ledger.world()[1]['accounts']['household-purse'],.1 if arm=='withhold' else .25)
+                    choose(SUPPLEMENT,.15,expected='WAIT' if arm=='withhold' else SUPPLEMENT,status='BLOCKED' if arm=='approach_no_cash' else 'PERFORMED')
+                    self.assertAlmostEqual(r.ledger.world()[1]['accounts']['household-purse'],.1 if arm in ('withhold','approach_no_cash') else .25)
                     self.assertTrue(r.verify()['valid'])
                 finally:r.close()

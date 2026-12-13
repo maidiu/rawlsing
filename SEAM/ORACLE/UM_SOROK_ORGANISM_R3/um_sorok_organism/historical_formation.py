@@ -1763,10 +1763,12 @@ def contextual_meaning_standing(owner,form,formation):
     b=row['formation_basis'];aid=_get(owner,'id',_get(owner,'actor'))
     from .standing_earned import SHORTFALL_FAMILY,SUPPLEMENT,REVIEW,qualified_shortfall_form
     shortfall=row.get('source_family')==SHORTFALL_FAMILY
+    scope=form.get('scope',{});locations=scope.get('locations',[]) if type(scope) is dict else []
+    local=locations[0] if type(locations) is list and len(locations)==1 else None
     if (row.get('actor')!=aid or row.get('event')!=formation.get('event')
             or CONTEXTUAL_MEANING_OPERATIONS.get(row.get('source_family'))!=row.get('operation')
             or row.get('no_new_means_or_motive') is not True
-            or (not qualified_shortfall_form(form,b,form.get('scope',{}).get('locations',[None])[0])
+            or (not qualified_shortfall_form(form,b,local)
                 or formation.get('qualified_operations')!=[SUPPLEMENT] if shortfall
                 else form.get('kind')!='MEDIATOR' or form.get('enables')!=[] or form.get('tendencies') or formation.get('qualified_operations')!=[])
             or formation.get('activity_refs') or formation.get('new_undertaking_ref')
