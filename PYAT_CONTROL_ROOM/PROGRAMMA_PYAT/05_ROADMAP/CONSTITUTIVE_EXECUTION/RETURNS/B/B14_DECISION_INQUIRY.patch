@@ -1,0 +1,188 @@
+--- a/rawlsing_next/pre553_saved_durable_delivery.py
++++ b/rawlsing_next/pre553_saved_durable_delivery.py
+@@ -1561,6 +1561,17 @@
+ def read_country_s04_same_cohort_decisions_selected(left_source, right_source, *,
+         left_query_ref, right_query_ref, left_event_cell, right_event_cell,
+         questions, minimum_probabilities):
++    """Explicit finite-sample sufficiency diagnostic; not an observed joint."""
++    result, _, _ = _same_cohort_decision_readers(left_source, right_source,
++        left_query_ref=left_query_ref, right_query_ref=right_query_ref,
++        left_event_cell=left_event_cell, right_event_cell=right_event_cell,
++        questions=questions, minimum_probabilities=minimum_probabilities)
++    return result
++
++
++def _same_cohort_decision_readers(left_source, right_source, *,
++        left_query_ref, right_query_ref, left_event_cell, right_event_cell,
++        questions, minimum_probabilities):
+     """An explicitly requested finite-sample sufficiency diagnostic.
+ 
+     Both exact unary observations must describe the same verified respondent
+@@ -1617,10 +1628,166 @@
+     # a repertoire or sampler. The original source observations remain reusable.
+     events = tuple({k:v for k,v in event.items() if k!="extremal_witnesses"} for event in events)
+     current()
+-    return SelectedCountrySameCohortDecisions(comparison,(l,r),events,minimum_probabilities,decisions,
++    result = SelectedCountrySameCohortDecisions(comparison,(l,r),events,minimum_probabilities,decisions,
+         tuple({"root_identity":reader.archive.root,
+                "selected_unit_hashes":tuple(sorted(reader.verified_units)),
+                "blobs_read":reader.archive.blobs_read} for reader in (left,right)))
++    return result, left, right
++
++
++@dataclass(frozen=True)
++class SelectedCountryDecisionInquiry:
++    """Research effort allocation only, not individual or institutional policy."""
++    marginal_decisions: SelectedCountrySameCohortDecisions
++    search: object
++    observed_joint: object | None
++    refined_events: tuple
++    minimum_probability_decisions: tuple
++    inquiry_state: str
++    joint_offer: tuple | None
++    joint_offer_state: str
++    selected_sources: tuple
++    verification_scope: str = "BOUNDED_SAMPLE_RESEARCH_DECISION_ONLY__NO_ACTOR_OR_WORLD_AUTHORITY"
++
++
++def read_country_s04_decision_inquiry_selected(left_source, right_source, *,
++        left_query_ref, right_query_ref, left_event_cell, right_event_cell,
++        questions, minimum_probabilities, discovery_authority, authority_registry,
++        root_rule, child_rule, budget, joint_source=None, joint_query_ref=None):
++    """Use existing I05 scheduling to spend inquiry only on unresolved demands.
++
++    A supplied joint is only a candidate for a *research* decision. The caller
++    independently admits its archive and exact query. No source or semantic
++    issuance, joint synthesis, population inference, or actor/policy effect.
++    """
++    from fractions import Fraction
++    from rawlsing_next.pre553_empirical_objects import semantic_hash
++    from rawlsing_next.pre553_discovery_adaptive import (
++        AdaptiveExplorationUnit, AdaptiveUnitOutcome, execute_adaptive_exploration,
++    )
++    from rawlsing_next import pre553_s04_partially_identified_repertoire as finite
++    _require(type(budget) is int and budget >= 1, "POSITIVE_INQUIRY_BUDGET_REQUIRED")
++    _require(type(left_source) is SelectedCountryQuestionSource
++             and type(right_source) is SelectedCountryQuestionSource,
++             "EXPLICIT_SELECTED_UNARY_SOURCES_REQUIRED")
++    _require((joint_source is None and joint_query_ref is None) or
++             (type(joint_source) is SelectedCountryQuestionSource
++              and type(joint_query_ref) is ExactRef
++              and (joint_source.host,joint_source.purpose)==(left_source.host,left_source.purpose)
++              and joint_source.expected_root not in (left_source.expected_root,right_source.expected_root)),
++             "EXPLICIT_DISTINCT_SAME_USE_JOINT_OFFER_REQUIRED")
++    plan = finite._event_questions(questions)
++    def seal(kind, body):
++        digest=semantic_hash(body)
++        return ExactRef(kind,"urn:rawlsing:s04:decision-inquiry:"+kind.lower()+":"+digest,digest)
++    determinant=seal("S04_DECISION_INQUIRY_DETERMINANT", {
++        "unary_roots":(left_source.expected_root,right_source.expected_root),
++        "unary_query_refs":(left_query_ref,right_query_ref),
++        "events":(left_event_cell,right_event_cell),"questions":plan,
++        "minimums":minimum_probabilities,"use":(left_source.host,left_source.purpose),
++        "joint_offer":None if joint_source is None else (joint_source.expected_root,joint_query_ref),
++        "policy":"EXACT_SAME_SAMPLE_MINIMUM_SUFFICIENCY_ONLY"})
++    root=AdaptiveExplorationUnit(seal("S04_DECISION_INQUIRY_UNIT",(determinant,"MARGINALS")),
++        root_rule,0,0,(determinant,))
++    readers=[]
++    initial=None
++    observed=None
++    refined=()
++    decisions=()
++    state=None
++    def current():
++        for reader in readers:
++            reader._live()
++            reader.scope.current_only()
++    def evaluate(unit, history):
++        nonlocal initial, observed, refined, decisions, state
++        current()
++        if unit.unit_ref==root.unit_ref:
++            initial,left,right=_same_cohort_decision_readers(left_source,right_source,
++                left_query_ref=left_query_ref,right_query_ref=right_query_ref,
++                left_event_cell=left_event_cell,right_event_cell=right_event_cell,
++                questions=plan,minimum_probabilities=minimum_probabilities)
++            readers.extend((left,right))
++            decisions=initial.minimum_probability_decisions
++            unresolved=tuple(i for i,(a,d) in enumerate(zip(initial.events,decisions))
++                if d.startswith("MINIMUM_UNRESOLVED") or
++                   a["conditioning_state"]=="ZERO_POSSIBLE__BOUND_WHERE_DEFINED")
++            held=any(a["conditioning_state"]=="ALWAYS_ZERO__CONDITIONAL_UNDEFINED" for a in initial.events)
++            state=("FURTHER_AUTHORIZED_JOINT_REQUIRED" if unresolved else
++                   "UNDEFINED_CONDITION__REVISE_DEMAND" if held else "MARGINAL_EVIDENCE_SUFFICIENT")
++            sealed=seal("S04_DECISION_INQUIRY_RESULT",{
++                "determinant":determinant,"cohort":initial.cohort_comparison.ref,
++                "marginals":initial.marginal_evidence,"events":initial.events,
++                "decisions":decisions,"state":state})
++            children=()
++            if unresolved and joint_source is not None:
++                child=AdaptiveExplorationUnit(seal("S04_DECISION_INQUIRY_UNIT",(determinant,"JOINT")),
++                    child_rule,1,0,(determinant,sealed),root.unit_ref)
++                children=(child,)
++            return AdaptiveUnitOutcome(unit.unit_ref,sealed,
++                seal("S04_DECISION_INQUIRY_BASIS",(sealed,state)),state,children)
++        _require(initial is not None and len(readers)==2 and len(history)==1,
++                 "SEALED_MARGINAL_INQUIRY_REQUIRED")
++        left,right=readers
++        joint=_SelectedCountryQuestionReader(joint_source)
++        readers.append(joint)
++        current()
++        # Use the existing B10 router from *both* unary bases, sharing all
++        # selected reads. This checks both target topologies and actual cohorts.
++        targets=tuple(exact_ref(x["target_ref"]) for x in initial.marginal_evidence)
++        demand=((targets,{}),)
++        a=_project_retained_questions(left,(left,joint),left_query_ref,demand,1)[0]
++        b=_project_retained_questions(right,(right,joint),right_query_ref,demand,1)[0]
++        _require(a["answer"] is not None and b["answer"] is not None
++                 and a["selected_query_ref"]==b["selected_query_ref"]==joint_query_ref
++                 and a["selected_product_root"]==b["selected_product_root"]==joint_source.expected_root
++                 and a["answer"].ref==b["answer"].ref,
++                 "EXACT_JOINT_MUST_MATCH_BOTH_UNARY_BASES")
++        observed=a["answer"]
++        m=observed.material(); n=initial.marginal_evidence[0]["eligible_raw_n"]
++        _require(m["state"]=="OBSERVED_FULL_CASE_SUPPORT"
++                 and m["raw_source_eligible_n"]==m["raw_original_full_joint_resolved_n"]
++                 ==m["raw_selected_full_case_n"]==n,"COMPLETE_RAW_JOINT_REQUIRED")
++        counts={c:0 for c in finite._EVENT_CELLS}
++        for row in m["complete_output_cells"]:
++            x,y=row["output_states"]
++            x=canonical_json(x)==canonical_json(left_event_cell)
++            y=canonical_json(y)==canonical_json(right_event_cell)
++            cell="A_AND_B" if x and y else "A_ONLY" if x else "B_ONLY" if y else "NEITHER"
++            counts[cell]+=row["raw_count"]
++        _require(sum(counts.values())==n and
++                 counts["A_AND_B"]+counts["A_ONLY"]==initial.marginal_evidence[0]["event_raw_n"] and
++                 counts["A_AND_B"]+counts["B_ONLY"]==initial.marginal_evidence[1]["event_raw_n"],
++                 "OBSERVED_JOINT_CONTRADICTS_RETAINED_MARGINS")
++        # Existing event ratio projection over the SINGLE actual observed
++        # table, not a selected hypothetical coupling. Retain its source ref.
++        actual={k:finite._fraction(Fraction(v,n)) for k,v in counts.items()}
++        rows=finite._event_constraint_answers(plan,(actual,))
++        refined=tuple({**{k:v for k,v in r.items() if k!="extremal_witnesses"},
++                       "identification":"EXACT_OBSERVED_JOINT_SAMPLE" if r["interval"] is not None else r["identification"],
++                       "observed_projection_ref":observed.ref.as_dict()} for r in rows)
++        decisions=_minimum_probability_decisions(refined,minimum_probabilities)
++        state=("UNDEFINED_CONDITION__REVISE_DEMAND" if any(
++            r["conditioning_state"]=="ALWAYS_ZERO__CONDITIONAL_UNDEFINED" for r in refined)
++            else "OBSERVED_JOINT_DECISIONS_RESOLVED")
++        current()
++        sealed=seal("S04_DECISION_INQUIRY_RESULT",{"determinant":determinant,
++            "parent":history[0].outcome.sealed_result_ref,"projection":observed.ref,
++            "events":refined,"decisions":decisions,"state":state})
++        return AdaptiveUnitOutcome(unit.unit_ref,sealed,
++            seal("S04_DECISION_INQUIRY_BASIS",(sealed,state)),state)
++    search=execute_adaptive_exploration(discovery_authority=discovery_authority,
++        authority_registry=authority_registry,determinant_state_ref=determinant,
++        initial_units=(root,),evaluate_unit=evaluate,budget=budget)
++    current()
++    offer = None if joint_source is None else (joint_source.expected_root,joint_query_ref)
++    offer_state = ("NO_EXPLICIT_JOINT_OFFER" if offer is None else
++        "SELECTED_ACTUAL_OBSERVED_JOINT" if observed is not None else
++        "OFFERED_SCHEDULED_UNKNOWN_UNVISITED" if search.unvisited_unit_refs else
++        "OFFERED_NOT_SELECTED_FOR_THIS_DEMAND__EMPIRICAL_CONTENT_UNKNOWN")
++    return SelectedCountryDecisionInquiry(initial,search,observed,refined,decisions,state,offer,offer_state,
++        tuple({"root_identity":r.archive.root,"selected_unit_hashes":tuple(sorted(r.verified_units)),
++               "blobs_read":r.archive.blobs_read} for r in readers))
+ 
+ 
+ @dataclass(frozen=True)
