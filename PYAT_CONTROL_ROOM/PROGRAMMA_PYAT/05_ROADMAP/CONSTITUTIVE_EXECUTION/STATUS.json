@@ -1,17 +1,17 @@
 {
   "schema": "PYAT_CEI_APPARATUS_BOOTSTRAP@2",
-  "status": "A_R6_EXECUTED_DETACHED__A07_CONSTRUCTIONAL_USE__R4_LIVE_OPERATOR_AND_INDEPENDENT_COURTS__17_ROLE_RETURNS_RECEIVED__UNSELECTED",
+  "status": "A_R6_EXECUTED_DETACHED__A07_A08_CONSTRUCTIONAL_USE__19_ROLE_RETURNS_RECEIVED__UNSELECTED",
   "scope": "apparatus only, not product status",
   "selected_release": null,
   "candidate_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/00_START_HERE.md",
   "source_owner_lease": null,
   "roles": {
     "A": {
-      "state": "R6_CANDIDATE_PUBLISHED__A07_PRODUCTIVE_USE",
+      "state": "R6_CANDIDATE_PUBLISHED__A08_PRODUCTIVE_USE",
       "lease": "PRINCIPAL_SELECTED_CURRENT_SESSION_BOUNDED_CANDIDATE_WRITES_ONLY",
       "branch": "agent/pyat-cei-common-20261213-r1",
       "frontier_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/CURRENT_FRONTIER_A.md",
-      "receipt_locator": "https://github.com/maidiu/rawlsing/blob/9ea6c0e1d6481c86b7d3c84b783cdd5bace62ffc/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/20261213_A07_CONSTRUCTIONAL_USE.md",
+      "receipt_locator": "https://github.com/maidiu/rawlsing/blob/b6ec99adfcc1d939f9f6a85b92dfd9d5e72aa521/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/20261213_A08_CUMULATIVE_CONSTRUCTION.md",
       "founding_head": "c411065827017942f167153e5536101a5ce0c260",
       "code_commit": "057a1299013f756baf77e7bf19ae332590715553"
     },
@@ -20,7 +20,7 @@
       "lease": "ROLE_BOUNDED__EXTERNAL_EXCLUSIVITY_NOT_ATTESTED",
       "branch": "agent/pyat-cei-b-20261213-r1",
       "frontier_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-b-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/CURRENT_FRONTIER_B.md",
-      "receipt_locator": "https://github.com/maidiu/rawlsing/blob/c36194d73196a5443d2cd92074a1f3e3cd5b8625/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/B/20261213_B07_R17_MATERIAL_WORLD_COURT.md",
+      "receipt_locator": "https://github.com/maidiu/rawlsing/blob/bc4dd2171d384c4d02380f569e7222a0bfa888e7/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/B/20261213_B08_CUMULATIVE_SCIENTIFIC_INTELLIGENCE.md",
       "founding_head": "c411065827017942f167153e5536101a5ce0c260",
       "received": [
         {
@@ -78,16 +78,24 @@
           "locator": "https://github.com/maidiu/rawlsing/blob/c36194d73196a5443d2cd92074a1f3e3cd5b8625/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/B/20261213_B07_R17_MATERIAL_WORLD_COURT.md",
           "disposition": "RECEIVED_EXECUTED_DETACHED_GENERATED_COMPOSITION_AND_TESTED_OWNER_PROPOSAL",
           "scope": "R16→R17→actual #1524 solo world.resolve, 5/5 positive; 8 outer mutations accepted; proposed R17 correction 20/20 and 8/8 hostile refused. Exact B07 receipt Git/Library verified, B triple report; no install, original, qualified N10W, full runtime, native or protected grade."
+        },
+        {
+          "id": "B08",
+          "source_commit": "bc4dd2171d384c4d02380f569e7222a0bfa888e7",
+          "blob": "dae99ce6b5c1862658c61315fd689fe472d551aa",
+          "locator": "https://github.com/maidiu/rawlsing/blob/bc4dd2171d384c4d02380f569e7222a0bfa888e7/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/B/20261213_B08_CUMULATIVE_SCIENTIFIC_INTELLIGENCE.md",
+          "disposition": "RECEIVED_EXECUTED_DETACHED_GENERATED_COMPOSITION_AND_TESTED_OWNER_PROPOSAL",
+          "scope": "55/55 mixed-cut +54/54 inherited; actual retained→separately fixture-issued new I03→retained R16/R17 changes; actual C4/C5/C6 offers differ, R112 nonissuing held. B08 exact patch composed mechanically with B04 by A; runtime and selected-router integration NOT_RUN. No install/native/automatic issuer/actor/G5."
         }
       ],
-      "observed_head": "2fce45fe0b32db9ebdda37c87f64d26290719c8e"
+      "observed_head": "c1c44550e73cb0718efe36d7d868e11dcafaaeb6"
     },
     "C": {
       "state": "PRINCIPAL_LAUNCH_REPORTED__RETURN_OBSERVED",
       "lease": "ROLE_BOUNDED__EXTERNAL_EXCLUSIVITY_NOT_ATTESTED",
       "branch": "agent/pyat-cei-c-20261213-r1",
       "frontier_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-c-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/CURRENT_FRONTIER_C.md",
-      "receipt_locator": "https://github.com/maidiu/rawlsing/blob/aaa9bcdf1ac889be76797b435235638366e09012/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/C/C07_PROGRESSIVE_SELECTION_WITHOUT_FALSE_JOINT.md",
+      "receipt_locator": "https://github.com/maidiu/rawlsing/blob/7daf4edc64483c4cfba7e26acf80f457e24987db/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/C/C08_CONSTITUTIVE_REDUCTION_AND_IRREDUCIBLE_TRANSFORMATIONS.md",
       "founding_head": "c411065827017942f167153e5536101a5ce0c260",
       "received": [
         {
@@ -145,9 +153,17 @@
           "locator": "https://github.com/maidiu/rawlsing/blob/aaa9bcdf1ac889be76797b435235638366e09012/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/C/C07_PROGRESSIVE_SELECTION_WITHOUT_FALSE_JOINT.md",
           "disposition": "RECEIVED_SOURCE_STATIC_CORRESPONDENCE",
           "scope": "C5/C6 same-risk progressive selection and R112 nonissuer; disclosure/unknown/minority, no false joint. Exact C S10.3 proposal preferred, actual A R6 evidence preview, no native write."
+        },
+        {
+          "id": "C08",
+          "source_commit": "7daf4edc64483c4cfba7e26acf80f457e24987db",
+          "blob": "4297c8c1f87aefea1f2bc03e4ba3b5c789fcdb31",
+          "locator": "https://github.com/maidiu/rawlsing/blob/7daf4edc64483c4cfba7e26acf80f457e24987db/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/C/C08_CONSTITUTIVE_REDUCTION_AND_IRREDUCIBLE_TRANSFORMATIONS.md",
+          "disposition": "RECEIVED_SOURCE_STATIC_PROPOSED_CONSTITUTIVE_REDUCTION",
+          "scope": "Three recurrent computational movements with irreducible warrants and rival realization routes. A08 actual G4 dependencies and S05 conditional lifecycle correspondence; no new engine, architecture selection, product execution or grade."
         }
       ],
-      "observed_head": "158ecb43637b0f79eea87cb72df1ea111b283e29"
+      "observed_head": "2b015305a9073d89ea10e0bdeb3993fb18bc5855"
     },
     "D": {
       "state": "FINITE_ROLE_EXIT_REPORTED__D03_RECEIVED_AT_SOURCE_STATIC_SCOPE",
@@ -221,12 +237,12 @@
     "recorded_older_baseline": "827714e83743056939894a39736d72ea16bdc6dd",
     "grade": "SOURCE_STATIC_OBSERVED_NOT_COMPLETE_LIVE_RECONCILIATION"
   },
-  "publication_state": "FOUNDING_PLUS_A_R6_UNSELECTED_CANDIDATE_AND_A07_PRODUCTIVE_USE",
+  "publication_state": "FOUNDING_PLUS_A_R6_UNSELECTED_CANDIDATE_AND_A07_A08_PRODUCTIVE_USE",
   "common_branch": "agent/pyat-cei-common-20261213-r1",
   "drive_home": "https://drive.google.com/drive/folders/18UOnBdbTHwpfiAETPSgUW3dVfxz0HPM4",
   "library_home": "/Rawlsing/PYAT-G4-HQ/CONSTITUTIVE_EXECUTION",
   "coordination_pr": "https://github.com/maidiu/rawlsing/pull/1527",
-  "sync": "R6_CHANGED_CODE_AND_A07_FILES_EXACT_TRIPLE_BYTE_MATCH__SAME_ID",
+  "sync": "R6_CHANGED_CODE_AND_A07_A08_FILES_EXACT_TRIPLE_BYTE_MATCH__SAME_ID",
   "founding_content_commit": "c411065827017942f167153e5536101a5ce0c260",
   "manifest_sha256": "173232840be8d7969ecd888da83cf75b61aa1acfe91c047572eb2e8ab1e83281",
   "founding_file_count": 35,
@@ -368,6 +384,50 @@
       "native_adoption": "NOT_ESTABLISHED",
       "product_or_strategy_change": "NO_CHANGE",
       "new_apparatus_code": false
+    },
+    "a08": {
+      "code_commit": "057a1299013f756baf77e7bf19ae332590715553",
+      "receipt_commit": "b6ec99adfcc1d939f9f6a85b92dfd9d5e72aa521",
+      "receipt_blob": "9a783c1610e51117e604155e933d9e2fb7d3d712",
+      "actual_queries": 16,
+      "query_bytes": 135828,
+      "receiving_previews": {
+        "ROADMAP:S04.3": "59a05161dcae95ac7922950b8b947a7c43e27107143d9c99a416b9bf8a38e8a3",
+        "S-I05": "dc6455b40d50f53a6ce7b020e0e421d2939626eb37b075fd2e151a1a9987b11a",
+        "S-POSS": "6a463985c808f0dad6e86aea8c0aa85cb27a3f1e9b31c1d3064f338da7c50b19"
+      },
+      "role_returns_received_total": 19,
+      "composite_patch": {
+        "base": "774cfc1234489d10a15d8b6e2107da44dfeba797",
+        "b04": "c17c2b902d13f360895b4e2c98f6f3a2bac65de2",
+        "b08": "92f8621045d63bf502b66c33276cb29fba27b0fe",
+        "composite": "9754f93f27762061b086866eb6a406a36af4fa80",
+        "composite_sha256": "18e937a5fc985ce936cd50ea6cb13087347d4ca232c19c8157cb337bf6dff97b",
+        "patch_blob": "234ab37e60b541c9ab88ccb35e7684cc4e791276",
+        "patch_sha256": "373918541417afeb487b7cb1eb6135c00ef1a25395fca99d77172bf650ddf1df",
+        "patch_bytes": 15812,
+        "source_bytes": 75755,
+        "both_orders_identical": true,
+        "syntax_compile": true,
+        "combined_patch_replay": true,
+        "runtime_tests": "NOT_RUN",
+        "actual_selected_router_integration": "NOT_IMPLEMENTED_BY_MECHANICAL_MERGE",
+        "locator": "https://github.com/maidiu/rawlsing/blob/b6ec99adfcc1d939f9f6a85b92dfd9d5e72aa521/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/A08_B04_B08_COMPOSITE.patch"
+      },
+      "dossier": "https://github.com/maidiu/rawlsing/blob/b6ec99adfcc1d939f9f6a85b92dfd9d5e72aa521/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/A08_CUMULATIVE_CONSTRUCTION_DOSSIER.md",
+      "dossier_chars": 2763,
+      "mirror": "SIX_CHANGED_FILES_EXACT_GITHUB_DRIVE_LIBRARY_BYTES",
+      "owner_routes": {
+        "1447": 7679139780,
+        "1327": 7679140335,
+        "1173": 7679140846,
+        "1446": 7679141348
+      },
+      "native_adoption": "NOT_ESTABLISHED",
+      "actual_external_builder_use": "NOT_ESTABLISHED",
+      "new_apparatus_code": false,
+      "product_or_strategy_change": "NO_CHANGE",
+      "pending_C09": "OBSERVED_FRONTIER_ONLY_NOT_RECEIVED"
     }
   }
 }
