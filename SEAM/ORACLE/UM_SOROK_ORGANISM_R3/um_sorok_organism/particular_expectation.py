@@ -172,7 +172,8 @@ def particular_affect_bases(owner, exp, experience, event):
     paths=owner.get('evidence_paths',[])
     earlier=_one([i for i,p in enumerate(paths) if p.get('event')==prior['event']])
     current=_one([i for i,p in enumerate(paths) if p.get('event')==event])
-    if earlier is None or current is None or earlier>=current:return []
+    if (earlier is None or current is None or earlier>=current
+            or paths[current].get('particular_address_receipt_location_analytic_only')!=experience['location']):return []
     if any(a.get('basis',{}).get('appraisal_event_ref')==prior['event']
            and a.get('basis',{}).get(KEY)==exp[KEY] for a in exp.get('affective_organizations',[])):return []
     out=[]
