@@ -402,6 +402,46 @@ def alternatives(world,actor,access,operation=None):
     return out[:48]
 
 
+def counts_in_relief_wage_basis(world,source,regime):
+    """Match the incumbent labor owner's exact attribution scope.
+
+    This is an earned-capacity bound over fungible money, not a claim
+    that actual coins remained unchanged since the historical payment.
+    """
+    if source.get('site')!=regime['site']:return False
+    if 'claim_index' in source:
+        q=world['material_claims'][source['claim_index']-1]
+        return q.get('controller')==regime['controller']
+    if source.get('source_kind')=='AGGREGATE_WAGE':
+        rows=world.get('wage_labor_periods',[])
+        key='work_regime_ref'
+    elif source.get('source_kind')=='ACTUAL_ARREARS_REPAYMENT':
+        rows=world.get('wage_arrears_settlements',[])
+        key='regime_ref'
+    else:raise ValueError('EARNED_CASH_UNKNOWN_ATTRIBUTION_SOURCE')
+    matches=[r for r in rows if r.get('id')==source['source_ref']]
+    if len(matches)!=1:raise ValueError('EARNED_CASH_MISSING_ATTRIBUTION_SOURCE')
+    return matches[0].get(key)==regime['id'] and matches[0].get('controller')==regime['controller']
+
+
+def committed_wage_attribution(world,regime,worker):
+    """Live reserved balances plus already transferred amounts.
+
+    Released funds no longer occupy the shared earned-capacity bound.
+    A household's accepted transfer remains assigned even if the purse
+    subsequently buys food; no duplicated claim on the same earned power.
+    """
+    from decimal import Decimal
+    if not world.get('earned_household_cash_history'):return Decimal(0)
+    lots,_,_,_,_=history(world)
+    scoped={ref:v for ref,v in lots.items() if v['row']['actor']==worker
+        and counts_in_relief_wage_basis(world,v['row']['wage_source'],regime)}
+    held=sum((Decimal(str(v['balance'])) for v in scoped.values()),Decimal(0))
+    spent=sum((Decimal(str(row['amount'])) for row in world['earned_household_cash_history']
+        if row['operation']==ACCEPT and row['lot_ref'] in scoped),Decimal(0))
+    return held+spent
+
+
 def settle(world,actors,attempt,site):
     """Requalify a single actual actor's own course at the world owner."""
     from .constitution import actor_access
@@ -427,6 +467,14 @@ def settle(world,actors,attempt,site):
             s=wage_source(world,a,sign['wage_claim_index']);extra={}
         escrow=_escrow(world,s)
         if escrow in world['accounts']:return blocked('EARNED_CASH_SOURCE_ALREADY_RESERVED')
+        # A wage-funded household course and a wage-funded collective relief
+        # course compete for the same historically qualified earning capacity,
+        # even where unearned opening cash would physically fund both.
+        regime=world.get('work_regimes',{}).get(site)
+        if regime and counts_in_relief_wage_basis(world,s,regime):
+            from .labor_dependency import _uncommitted_paid_wage
+            if _uncommitted_paid_wage(world,regime,a,site)<s['paid']:
+                return blocked('EARNED_CASH_PRIOR_WAGE_ATTRIBUTION_COMMITTED')
         transfer=_transfer(world,a,escrow,s['paid'])
         if not transfer:return blocked('EARNED_CASH_CURRENT_BALANCE_INSUFFICIENT')
         row=_row(world,a,op,site,wage_source=s,escrow=escrow,amount=s['paid'],cash_transfer=transfer,**extra)
