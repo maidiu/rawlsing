@@ -1431,6 +1431,8 @@ class ConstitutiveRuntime:
                            selected_alternative.get('origin_orientation_ref')
                            if selected_alternative else None),
                        'material_object_not_automatically_owned_by_actor':True}
+            if selected_alternative and selected_alternative.get('operation')=='SUPPLEMENT_OWN_EARNED_SHORTFALL' and selected_alternative.get('grounds_status')=='ACTOR_LOCAL_EARNED_HOUSEHOLD_COURSE':
+                practical['selected_shortfall_response_analytic_only']=copy(selected_alternative)
             if (selected_alternative and selected_alternative.get('grounds_status')==
                     'OWN_LIVED_HOUSEHOLD_PURCHASE_CONTINUATION'):
                 # The exact H223 gate has already requalified this election.
@@ -2300,6 +2302,8 @@ class ConstitutiveRuntime:
                     experience['own_practical_selection']['selected_public_destination_analytic_only'])}
                    if (experience.get('own_practical_selection') or {}).get('selected_public_destination_analytic_only') else {}),
                 'event':objective_ref,'experience_ref':experience['ref'],
+                **({'selected_shortfall_response_analytic_only':copy(experience['own_practical_selection']['selected_shortfall_response_analytic_only'])}
+                    if (experience.get('own_practical_selection') or {}).get('selected_shortfall_response_analytic_only') else {}),
                 'own_action':own,'purpose_status':own_selection['status'],
                 'selected_project_ref':own_selection.get('project_id'),
                 'practical_option_ref':(

@@ -16,6 +16,7 @@ OPERATIONS=frozenset((PLEDGE,WITHDRAW))
 POLICY='FUTURE_PAID_EARNINGS_FIXED_DUE_WINDOW_R1'
 REVIEW='REVIEW_OWN_EARNED_HOUSEHOLD_SETTLEMENTS'
 REVIEW_SIGN='own_earned_household_settlement_review'
+SUPPLEMENT='SUPPLEMENT_OWN_EARNED_SHORTFALL'
 FIELD='standing_earned_scope'
 BASIS='standing_earned_basis'
 SLICES='standing_earned_source_slices'
@@ -257,3 +258,89 @@ def qualified_settlement_review_sign(world,actor,cue,site):
         and r['statement_sources']==cue.get('reviewed_settlements')
         and len([e for e in world.get('public_history',[]) if e.get('earned_household_act_ref')==r['id']
             and e.get('earned_standing_review_cue_ref')==cue.get('id')])==1)
+
+
+def review_event_sign(world,row):
+    """Exact world-side sign and review, without granting a sensory receipt."""
+    events=[e for e in world.get('public_history',[]) if e.get('earned_household_act_ref')==row['id']
+            and e.get('actor')==row['actor'] and e.get('action')==REVIEW
+            and e.get('status')=='PERFORMED' and e.get('clock')==row['clock']
+            and e.get('object_ref')==row['household']]
+    if len(events)!=1:return None
+    signs=[q for q in world.get('cues',[]) if q.get('id')==events[0].get('earned_standing_review_cue_ref')]
+    if len(signs)!=1:return None
+    q=signs[0]
+    if (q.get('kind')!=REVIEW_SIGN or q.get('private_to')!=row['actor']
+            or q.get('source_actor')!=row['actor'] or q.get('modality')!='visual'
+            or q.get('location')!=row['site'] or q.get('clock')!=row['clock']
+            or q.get('earned_standing_review_ref')!=row['id']
+            or q.get('reviewed_settlements')!=row['statement_sources']):return None
+    return q
+
+
+def received_own_review(world,actor,row):
+    """Historical own enacted review, not current recollection or duty."""
+    from .modality_history import qualified_modalities,FIELD
+    from .historical_symbolic_means import performed_episode
+    a=actor['id']
+    if row['actor']!=a or row['operation']!=REVIEW:return None
+    q=review_event_sign(world,row)
+    if q is None:return None
+    ref=q['id'];paths=[]
+    expected={'ref':ref,'kind':REVIEW_SIGN,'tags':q['tags'],'source_actor':a}
+    for p in actor.get('evidence_paths',[]):
+        if (p.get('own_action')!=REVIEW or ref not in p.get('received_cue_refs',[])
+                or not p.get('practical_option_ref')
+                or [x for x in p.get('lived_affect_signs_analytic_only',[]) if x.get('ref')==ref]!=[expected]
+                or 'visual' not in qualified_modalities(a,p)
+                or [ref,'visual'] not in p[FIELD]['received_sign_modalities']):continue
+        eps=[x for x in actor.get('lived_genesis_episodes',[]) if x.get('actor')==a
+            and x.get('event_ref')==p['event'] and x.get('experience_ref')==p['experience_ref']
+            and x.get('clock')==row['clock'] and x.get('location')==row['site']
+            and x.get('actor_felt_attempt')==REVIEW and ref in x.get('received_sign_refs',[])
+            and x.get('selection_source')=='ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE'
+            and x.get('selected_practical_option_ref')==p['practical_option_ref']]
+        if len(eps)==1 and performed_episode(actor,eps[0]):
+            paths.append((p,eps[0]))
+    if len(paths)!=1:return None
+    p,ep=paths[0]
+    return {'review_ref':row['id'],'review_sign_ref':ref,'own_review_event_ref':p['event'],
+        'own_review_experience_ref':p['experience_ref'],'own_review_sensory_ref':p[FIELD]['id'],
+        'own_review_episode_ref':ep['id'],'not_inferred_current_recall_or_motive':True}
+
+
+def supplement_object(world,actor,household,settlement,amount):
+    return stable_id('own_reviewed_shortfall_supplement',{'world':world['id'],'actor':actor,
+        'household':household,'settlement':settlement,'amount':amount})
+
+
+def supplement_opportunities(world,actor,site):
+    """One possible practical response, never a duty or revived debt.
+
+    General personal cash can be used voluntarily, without describing it
+    as new wages. Prior supplements bound the remaining historical amount;
+    the original standing settlement is never rewritten.
+    """
+    from .household_reproduction import _charters
+    from .earned_household_cash import request_amounts
+    a=actor['id'];cs=_charters(world);rows=world.get('earned_household_cash_history',[])
+    latest={}
+    for r in rows:
+        if r.get('operation')==REVIEW and r.get('actor')==a and r.get('site')==site:
+            b=received_own_review(world,actor,r)
+            if b:latest[r['household']]=(r,b)
+    for hid,(review,witness) in sorted(latest.items()):
+        c=cs.get(hid)
+        if c is None or c['site']!=site or a not in c['contributors']:continue
+        for q in reversed(review['statement_sources']):
+            if not _q(q['unfunded']):continue
+            already=sum((_q(r['amount']) for r in rows if r.get('operation')==SUPPLEMENT
+                and r.get('actor')==a and r.get('settlement_ref')==q['settlement_ref']),ZERO)
+            remaining=_q(q['unfunded'])-already
+            if remaining<=0:continue
+            amounts=sorted({float(remaining),*[v for v in request_amounts(c) if _q(v)<=remaining]})
+            for amount in amounts:
+                obj=supplement_object(world,a,hid,q['settlement_ref'],amount)
+                yield obj,{**witness,'household_ref':hid,'settlement_ref':q['settlement_ref'],
+                    'reviewed_shortfall':q['unfunded'],'already_supplemented':float(already),
+                    'amount':amount,'not_new_wage_or_enforceable_debt':True}
