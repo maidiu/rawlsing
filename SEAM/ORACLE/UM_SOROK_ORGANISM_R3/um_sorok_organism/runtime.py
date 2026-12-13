@@ -2485,7 +2485,7 @@ class ConstitutiveRuntime:
             lived_affects=possible_lived_affects(affect_view,experience,objective_ref,affective_selection,private_rehearsal,
                                                 household_courses=cargo_affect_sources)
             from .reflective_regulation import possible_received_event_memories
-            from .relational_metabolism import possible_affective_motifs, possible_coactivation_motifs, possible_coactivation_revisions
+            from .relational_metabolism import possible_affective_motifs, possible_coactivation_motifs, possible_coactivation_revisions, possible_coenactment_associations
             coactivation_motifs=possible_coactivation_motifs(actors[aid],experience,objective_ref)
             affective_motifs=possible_affective_motifs(actors[aid],experience,objective_ref,affective_selection,private_rehearsal)
             from .ordinary_course_formation import possible_ordinary_course_end_bases,possible_ordinary_course_takeups
@@ -2541,6 +2541,8 @@ class ConstitutiveRuntime:
                 **({'historically_possible_ordinary_course_takeups':copy(course_takeups)} if course_takeups else {}),
                 'historically_possible_affective_motifs':copy(affective_motifs),
                 **({'historically_possible_coactivation_motifs':coactivation_motifs} if coactivation_motifs else {}),
+                **({'historically_possible_coenactment_associations':associations}
+                   if (associations:=possible_coenactment_associations(actors[aid],experience,objective_ref)) else {}),
                 **({'historically_possible_coactivation_revisions':revisions} if (revisions:=possible_coactivation_revisions(actors[aid],experience,objective_ref)) else {}),
                 'actual_private_rehearsal_analyst_only':copy(private_rehearsal),
                 **({'historically_possible_received_event_memories':received_memories}

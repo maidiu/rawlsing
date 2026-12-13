@@ -500,7 +500,7 @@ def _admit_in_place(actor,experience,event_ref,candidates,*,issued_relation_revi
                 except InvalidRelationalMotif as exc:raise InvalidDevelopment(str(exc)) from exc
                 report.append({'kind':op,'motif':ident,'revision':revision['id'],'status':'ADMITTED_SOURCEFREE_COACTIVATION_REVISION'})
                 continue
-            if 'coactivation_origin' in found and set(c)!={'kind','motif_id','status'}:
+            if ('coactivation_origin' in found or 'coenactment_association_origin' in found) and set(c)!={'kind','motif_id','status'}:
                 raise InvalidDevelopment('COACTIVATION_MOTIF_REQUIRES_NEW_QUALIFIED_CONFIGURATION')
             if 'affective_motif_revision_basis_ref' in c:raise InvalidDevelopment('AFFECTIVE_MOTIF_REVISION_WRONG_OWNER')
             # Changes to an existing learned configuration are themselves

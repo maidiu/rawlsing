@@ -707,6 +707,8 @@ def compose(constitution,access,limit=50):
                 'ref':fid,'motif_ref':route['motif_ref'],
                 'qualified_source_forms':route['source_form_refs'],
                 'had_inhibited_source':bool(route['suppressed_source_refs']),
+                **({'coenactment_association_basis_ref':route['coenactment_association_basis_ref']}
+                   if 'coenactment_association_basis_ref' in route else {}),
                 'not_actor_conscious_retrieval':True})
     # History-made links to activities can recruit an ongoing project under
     # a new cue. Its object/motive remains separate from its possible means.
