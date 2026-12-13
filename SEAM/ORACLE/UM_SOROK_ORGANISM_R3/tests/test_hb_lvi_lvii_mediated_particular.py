@@ -84,6 +84,20 @@ class HBIndirect(unittest.TestCase):
         a,e=make_course();x,p=indirect(other='c',words='B has time now.')
         self.assertFalse(appraise(a,e,x,p))  # not an independently qualified report about B
 
+    def test_indirect_receipt_retention_only_for_existing_relevant_course(self):
+        a,e=make_course();x,p=indirect()
+        self.assertEqual(h.retained_indirect_signs(a,x),h.indirect_signs(x))
+        # No arbitrary chronological cutoff; unrelated recent life is not
+        # evidence that this earlier particular anticipation ceased to exist.
+        a['expectations'] += [{'id':str(i),'actor':'a','project_id':'other'} for i in range(300)]
+        self.assertEqual(h.retained_indirect_signs(a,x),h.indirect_signs(x))
+        y,_=indirect(other='c');self.assertEqual(h.retained_indirect_signs(a,y),[])
+        y,_=indirect(kind='performed_work',tags=['work'],modality='visual')
+        self.assertEqual(h.retained_indirect_signs(a,y),[])
+        self.assertEqual(h.retained_indirect_signs({'id':'a','expectations':[]},x),[])
+        self.assertEqual(h.retained_indirect_signs(a,{**x,'actor':'c'}),[])
+        y,_=receipt();self.assertEqual(h.retained_indirect_signs(a,y),[])
+
     def test_visible_act_and_mixed_affective_afterlife(self):
         a,e=make_course();a['projects']=[{'id':'talk','status':'active'}]
         e['anticipated_difference']['sign_tags'].append('work')
