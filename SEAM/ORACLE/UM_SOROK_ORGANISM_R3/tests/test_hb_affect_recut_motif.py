@@ -45,7 +45,8 @@ class HBAffectRecutMotif(unittest.TestCase):
                 elif case=='middle_receipt_cut':a['evidence_paths']=[p for p in a['evidence_paths'] if p['event']!='ev200']
                 elif case=='wrong_depth':a['forms'][ids[200]]['lived_affect']['depth']=999
                 elif case=='excluded':excluded=frozenset([ids[100]])
-                def basis(owner,receipt,kind,sign,comparison,parent,household,motif):
+                def basis(owner,receipt,kind,sign,comparison,parent,household,motif,address):
+                    if address is not None:return None
                     b=expected[receipt[1]['event_ref']];calls.append(b['current_event_ref'])
                     if (kind,sign,comparison,parent,household,motif)!=(b['source_kind'],b['current_cue_ref'],
                         b['private_comparison_ref'],b['object_affect_ref'],b.get('own_household_cargo_course'),

@@ -43,7 +43,8 @@ class ParticularCareAffect(unittest.TestCase):
                 try:
                     w=blank_world()
                     w['sites']['home']['ordinary_environment']={'source_ref':'care visibility','origin_clock':0,
-                        'phases':[{'ticks':12,'light':'dark' if mode in ('anonymous','unseen') else 'lit','sound_path':'audible'}]}
+                        'phases':[{'ticks':12,'light':'dark' if mode in ('anonymous','unseen') else 'lit','sound_path':'audible'},
+                                  {'ticks':12,'light':'lit' if mode in ('anonymous','unseen') else 'dark','sound_path':'audible'}]}
                     if mode=='anonymous':
                         w['sites']['home']['direct_care_contact']={'policy':POLICY,'source_ref':'contact','quality':'warm','threshold':.05}
                     child=newborn('child','Child');child['body']['comfort']=.30
