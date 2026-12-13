@@ -1,0 +1,17 @@
+test_collective_rule_change_and_residual_sanction_are_distinct (__a14_subset__.R18WorldPower.test_collective_rule_change_and_residual_sanction_are_distinct) ... ok
+test_enclosure_requires_prior_inspection_and_private_material_transfer (__a14_subset__.R18WorldPower.test_enclosure_requires_prior_inspection_and_private_material_transfer) ... ok
+test_expired_unaccepted_transfer_cannot_install_new_controller (__a14_subset__.R18WorldPower.test_expired_unaccepted_transfer_cannot_install_new_controller) ... ok
+test_grant_without_actor_enactment_has_no_control (__a14_subset__.R18WorldPower.test_grant_without_actor_enactment_has_no_control) ... ok
+test_legal_gate_persists_when_enforcement_expires (__a14_subset__.R18WorldPower.test_legal_gate_persists_when_enforcement_expires) ... ok
+test_material_counterstock_survives_institutional_exclusion (__a14_subset__.R18WorldPower.test_material_counterstock_survives_institutional_exclusion) ... ok
+test_no_other_persons_identity_or_conscious_theory_issued (__a14_subset__.R18WorldPower.test_no_other_persons_identity_or_conscious_theory_issued) ... ok
+test_no_private_food_no_material_commons (__a14_subset__.R18WorldPower.test_no_private_food_no_material_commons) ... ok
+test_paid_reproduction_of_control_extends_effective_exclusion (__a14_subset__.R18WorldPower.test_paid_reproduction_of_control_extends_effective_exclusion) ... ok
+test_property_transmission_is_two_independent_material_acts (__a14_subset__.R18WorldPower.test_property_transmission_is_two_independent_material_acts) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.013s
+
+OK
+{"errors": 0, "failures": 0, "scope": "EXACT_DIRECT_MATERIAL_TEST_BODIES_ONLY__NO_RUNTIME_OR_COMPRESSION_COURT", "skipped": 0, "tests": 10}
+{"initial_digest": "d86588bb75afb877cdbae843a0766a88a26f6bd288983ee530cc80250bc0bf81", "rows": [{"allowed": true, "clock": 7, "controller_cash": 4.0, "enforced_through": 4, "feed": {"material_feeding_ref": "independently_performed_feeding_ebc7045333039e47", "outcome": "MATERIAL_FOOD_GIVEN", "status": "PERFORMED"}, "formal_rule": "CONTROLLED", "nutrition_after": 0.9, "nutrition_before": 0.78, "paid_renewal": false, "renewal": null, "stock_after": 13.0, "stock_before": 14.0}, {"allowed": false, "clock": 7, "controller_cash": 3.0, "enforced_through": 8, "feed": {"material_feeding_ref": null, "outcome": "HOUSEHOLD_FOOD_ACCESS_RESTRICTED", "status": "BLOCKED"}, "formal_rule": "CONTROLLED", "nutrition_after": 0.78, "nutrition_before": 0.78, "paid_renewal": true, "renewal": {"enforcement_ref": "paid_enforcement_21d6919de6789262", "outcome": "PANTRY_CONTROL_REPRODUCED", "status": "PERFORMED"}, "stock_after": 14.0, "stock_before": 14.0}], "scope": "MATCHED_AUTHORED_MATERIAL_FORKS__NO_EMPIRICAL_INPUT_OR_ACTOR_AUTHORITY"}

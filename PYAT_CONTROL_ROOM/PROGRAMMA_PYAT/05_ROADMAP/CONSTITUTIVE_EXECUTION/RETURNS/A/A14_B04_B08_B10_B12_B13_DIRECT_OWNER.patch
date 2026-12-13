@@ -1,0 +1,568 @@
+--- a/rawlsing_next/pre553_saved_durable_delivery.py
++++ b/rawlsing_next/pre553_saved_durable_delivery.py
+@@ -11,7 +11,7 @@
+ from dataclasses import dataclass
+ from pathlib import Path
+ from time import monotonic
+-from typing import Callable
++from typing import Callable, Mapping
+ 
+ from rawlsing_next.pre553_batch_runner import BatchManifest, BatchUnitSpec
+ from rawlsing_next.pre553_empirical_objects import ExactRef, canonical_json, exact_ref
+@@ -28,7 +28,9 @@
+ from rawlsing_next.pre553_route_b_production import RouteBEmpiricalObjectGraph
+ from rawlsing_next.pre553_s2e_exact_conservation import census_native_batch
+ from rawlsing_next.pre553_s04_first_consumer import receive_s04_first_consumer
+-from rawlsing_next.pre553_s04_observed_research import receive_s04_observation_scope
++from rawlsing_next.pre553_s04_observed_research import (
++    receive_s04_observation_scope, compare_s04_observation_scopes,
++)
+ from rawlsing_next.pre553_s04_general_joint_algebra import S04GeneralJointWorkspace
+ from rawlsing_next.pre553_s04_i05_reception import receive_s04_i05_role
+ 
+@@ -410,6 +412,18 @@
+             _require(index is None or type(index) is int,"EXACT_CONDITIONER_INDEX_REQUIRED")
+             plan.append((ExactRef(ref.kind,ref.object_id,ref.content_hash),index))
+         self._live()
++        live_item=self._item_current_guard()
++        results=[]
++        for ref,index in plan:
++            live_item()
++            results.append(self._read_s04_retained(ref,conditioner_index=index))
++            live_item()
++        self._live()
++        live_item()
++        return tuple(results)
++
++    def _item_current_guard(self):
++        """Existing retained batch item check, within full admission brackets."""
+         record_pin=canonical_json(material(self._record))
+         decision=self._record.decision_ref
+         decision=ExactRef(decision.kind,decision.object_id,decision.content_hash)
+@@ -421,14 +435,7 @@
+                 _require(type(current) is IssuedWorkloadRecord
+                          and canonical_json(material(current))==record_pin,
+                          "CURRENT_CHANGED_DURING_COLD_BATCH_SERVING")
+-        results=[]
+-        for ref,index in plan:
+-            live_item()
+-            results.append(self._read_s04_retained(ref,conditioner_index=index))
+-            live_item()
+-        self._live()
+-        live_item()
+-        return tuple(results)
++        return live_item
+ 
+     def _read_s04_retained(self, query_ref: ExactRef, *, conditioner_index=None):
+         ref = exact_ref(query_ref)
+@@ -461,6 +468,46 @@
+         k = read.first_consumer.knowledge
+         return S04GeneralJointWorkspace(
+             knowledge=k, expected_knowledge_ref=k.ref, current_guard=self._live)
++
++    def project_retained_questions(self, basis_query_ref: ExactRef, requests, *,
++                                   additional_products=(), max_workspaces=16):
++        """Route new sample-descriptive questions over one exact acquired cohort.
++
++        Not a native I03 replacement, new query issuer, cross-fact join or
++        population estimator. Only explicitly supplied complete generated-source products are
++        searched; failure to cover a question is not universal absence.
++        The caller explicitly selects the cohort/estimand through basis_query_ref.
++        Returned projection receipts are the existing S04 algebra's products.
++        """
++        _require(self.complete and self._record.scope == "TEST_ONLY_SOURCEFREE",
++                 "COMPLETE_SOURCEFREE_RETAINED_PRODUCT_REQUIRED")
++        _require(type(basis_query_ref) is ExactRef and type(requests) in (list, tuple)
++                 and bool(requests), "EXACT_BASIS_AND_NONEMPTY_QUESTIONS_REQUIRED")
++        _require(type(additional_products) is tuple
++                 and all(type(p) is ColdSavedProduct and p.complete
++                         and p._record.scope == "TEST_ONLY_SOURCEFREE"
++                         and p._host == self._host and p._purpose == self._purpose
++                         for p in additional_products),
++                 "SAME_USE_COMPLETE_SOURCEFREE_RETAINED_PRODUCTS_REQUIRED")
++        products = (self,) + additional_products
++        _require(len({id(p) for p in products}) == len(products),
++                 "DUPLICATE_RETAINED_PRODUCT")
++        _require(type(max_workspaces) is int and max_workspaces>0,
++                 "POSITIVE_WORKSPACE_BUDGET_REQUIRED")
++        return _project_retained_questions(self, products, basis_query_ref, requests, max_workspaces)
++
++    def _question_query(self, ref):
++        return self._closure.query_by_ref(ref)
++
++    def _question_catalog(self):
++        query_index = {q.ref.key:q for q in self._closure.object_graph.executed_queries}
++        for execution in self._queries.values():
++            ref = execution.query_ref
++            if self._first_reads[ref.key]["status"] == "S04_RETAINED_NATIVE_BASIS":
++                yield ref, query_index[ref.key]
++
++    def _question_root(self):
++        return self._closure.root_identity
+ 
+     def read_i05_role(self, candidate_receipt_ref: ExactRef, query_role: str):
+         self._live()
+@@ -1031,6 +1078,7 @@
+     reads: tuple[ColdS04Read,...]
+     blobs_read: int
+     verification_scope: str = "SELECTED_I03_S04_ONLY__NOT_FULL_ARCHIVE_AUDIT"
++    projection_answers: tuple = ()
+ 
+ 
+ def _selected_country_binding(closure_path,*,expected_root,expected_release_ref,
+@@ -1092,7 +1140,8 @@
+ 
+ def read_country_s04_selected(closure_path,*,expected_root,expected_release_ref,
+                               country_receipt,workload,resolver,host,purpose,requests,
+-                              original_delivery_current=None,recipe_binding=None):
++                              original_delivery_current=None,recipe_binding=None,
++                              projections=()):
+     """Cold request-scoped reading from existing S2-F CAS without full hydration.
+ 
+     Uses the full independent U43 decision and external root. Verifies only
+@@ -1108,10 +1157,27 @@
+         index=item[1]
+         _require(index is None or type(index) is int,"EXACT_CONDITIONER_INDEX_REQUIRED")
+         plan.append((ExactRef(ref.kind,ref.object_id,ref.content_hash),index))
++    # Optional finite analytical projections of the already selected joint(s).
++    # No new native query, authority, or original-result-use grant. Restrict
++    # this extension to the existing generated-source construction scope.
++    from rawlsing_next.pre553_s04_general_joint_algebra import S04Projection
++    _require(type(projections) in (tuple,list),"EXACT_PROJECTION_BATCH_REQUIRED")
++    projection_plan=[]
++    selected_refs={ref.key for ref,_ in plan}
++    for item in projections:
++        _require(type(item) in (tuple,list) and len(item)==2,"EXACT_SELECTED_PROJECTION_REQUEST_REQUIRED")
++        ref,projection=exact_ref(item[0]),item[1]
++        _require(ref.key in selected_refs and type(projection) is S04Projection,
++                 "PROJECTION_REQUIRES_EXACT_SELECTED_QUERY_AND_TYPED_PROJECTION")
++        projection_plan.append((ExactRef(ref.kind,ref.object_id,ref.content_hash),projection))
++    _require(not projection_plan or original_delivery_current is None,
++             "ORIGINAL_SELECTED_PROJECTION_AUTHORITY_HELD")
+     scope,record,archive,manifest,states=_selected_country_binding(
+         closure_path,expected_root=expected_root,expected_release_ref=expected_release_ref,
+         country_receipt=country_receipt,workload=workload,resolver=resolver,host=host,purpose=purpose,
+         original_delivery_current=original_delivery_current,recipe_binding=recipe_binding)
++    _require(not projection_plan or record.scope=="TEST_ONLY_SOURCEFREE",
++             "ORIGINAL_SELECTED_PROJECTION_AUTHORITY_HELD")
+     units={u.job_ref.key:u for u in manifest.units if u.job_kind=="QUERY"}
+     _require(set(archive.direct)<=set(units) and set(states["s04_first_reads"])==set(archive.direct),
+              "ARCHIVE_NATIVE_OUTPUT_CENSUS_DRIFT")
+@@ -1145,9 +1211,416 @@
+                  "COLD_S04_FIRST_READ_IDENTITY_DRIFT")
+         reads.append(read)
+         scope.current_only()
++    # Each query owns one authenticated knowledge value and one bounded
++    # workspace. Use the same CURRENT scope for every projection, not a
++    # caller-created unguarded derivative. The wrapper returns None on
++    # successful checking (the scope itself returns the issued record).
++    def projection_current():
++        scope.current_only()
++    known={ref.key:read.first_consumer.knowledge for (ref,_),read in zip(plan,reads)}
++    workspaces={}
++    answers=[]
++    for ref,projection in projection_plan:
++        projection_current()
++        if ref.key not in workspaces:
++            knowledge=known[ref.key]
++            workspaces[ref.key]=S04GeneralJointWorkspace(
++                knowledge=knowledge,expected_knowledge_ref=knowledge.ref,
++                current_guard=projection_current)
++        answers.append(workspaces[ref.key].query(projection))
++        projection_current()
+     _require(_record(workload,resolver,host,purpose,country_scope=scope)==record,
+              "CURRENT_CHANGED_DURING_SELECTED_COLD_SERVING")
+-    return SelectedCountryS04Reads(archive.root,tuple(sorted(outputs)),tuple(reads),archive.blobs_read)
++    projection_current()
++    return SelectedCountryS04Reads(archive.root,tuple(sorted(outputs)),tuple(reads),archive.blobs_read,
++                                  projection_answers=tuple(answers))
++
++
++def _retained_query_signature(q):
++    """Existing exact B08 declaration comparison, excluding target topology."""
++    return canonical_json({k: getattr(q, k) for k in (
++        "condition_predicate_ref", "risk_set_ref", "empirical_universe_refs",
++        "scope_refs", "measure_basis_ref", "requested_output_grain",
++        "query_authority_refs", "authority_snapshot_refs", "dependency_refs",
++    )})
++
++
++def _project_retained_questions(self, products, basis_query_ref, requests, max_workspaces):
++    """Shared B08 routing algebra; callers establish their actual admission/read boundaries."""
++    guards = {}
++    for p in products:
++        p._live()
++        guards[p] = p._item_current_guard()
++    guards[self]()
++    basis = self._read_s04_retained(basis_query_ref)
++    guards[self]()
++    origin = basis.first_consumer.knowledge.material()
++    basis_query = self._question_query(basis_query_ref)
++    # Match the existing query's complete estimand declarations, except
++    # ordered target topology. Actual eligible membership still must agree.
++    def components(q):
++        return {exact_ref(c["target_ref"]): canonical_json(c)
++                for c in q.target_arity_and_topology["components"]}
++    basis_signature = _retained_query_signature(basis_query)
++    basis_components = components(basis_query)
++    catalog = []
++    for p in products:
++        for ref, query in p._question_catalog():
++            targets = tuple(exact_ref(x) for x in query.target_refs)
++            catalog.append((p, ref, query, targets, _retained_query_signature(query)))
++    catalog.sort(key=lambda x: (len(x[3]), x[:2] != (self, basis_query_ref), x[1].key))
++    # Transient target postings over actual retained metadata. No new
++    # registry, persistent store, joint synthesis or full answer lattice.
++    postings = {}
++    for i, (_, _, _, targets, _) in enumerate(catalog):
++        for ref in targets:
++            postings.setdefault(ref,set()).add(i)
++    workspaces, comparisons, answers = OrderedDict(), {}, {}
++    results = []
++    for request in requests:
++        guards[self]()
++        _require(type(request) in (tuple, list) and len(request) == 2,
++                 "EXACT_RETAINED_QUESTION_REQUIRED")
++        outputs, conditions = request
++        _require(type(outputs) is tuple and isinstance(conditions, Mapping)
++                 and all(type(ref) is ExactRef for ref in (*outputs, *conditions))
++                 and len(set(outputs)) == len(outputs) and not set(outputs)&set(conditions),
++                 "EXACT_DISJOINT_RETAINED_TARGETS_REQUIRED")
++        required = set(outputs) | set(conditions)
++        _require(required, "NONEMPTY_RETAINED_QUESTION_REQUIRED")
++        # Preserve the supplied demand in the diagnostic; never synthesize
++        # a new native query ref or treat a failed search as observed zero.
++        demand = {"output_refs": [r.as_dict() for r in outputs],
++                  "conditions": [{"ref":r.as_dict(),"value":v}
++                                 for r,v in sorted(conditions.items(),key=lambda x:x[0].key)]}
++        route = "NO_SINGLE_RETAINED_JOINT__FURTHER_AUTHORIZED_EVIDENCE_REQUIRED"
++        chosen = selected_product = answer = comparison = None
++        blockers = []
++        if origin["state"] != "SUPPORTED_SAMPLE_DESCRIPTIVE":
++            route = "BASIS_HELD__NO_POSITIVE_COMPOSITION"
++        else:
++            possible = set.intersection(*(postings.get(r,set()) for r in required))
++            for index in sorted(possible):
++                p, ref, q, targets, sig = catalog[index]
++                candidate = (p, ref)
++                if sig != basis_signature:
++                    blockers.append((p._question_root(), ref, "ESTIMAND_OR_SCOPE_MISMATCH")); continue
++                other = components(q)
++                if any(other[r] != basis_components[r] for r in other.keys() & basis_components.keys()):
++                    blockers.append((p._question_root(), ref, "SHARED_TARGET_INTERPRETATION_MISMATCH")); continue
++                guards[p]()
++                if candidate not in comparisons:
++                    read = p._read_s04_retained(ref)
++                    comparisons[candidate] = compare_s04_observation_scopes(
++                        basis.observation_scope, read.observation_scope)
++                guards[p]()
++                witness = comparisons[candidate]
++                if witness.material()["state"] != "SAME_ACTUAL_I03_COHORT__SAMPLE_DESCRIPTIVE_ONLY":
++                    blockers.append((p._question_root(), ref, witness.material()["state"])); continue
++                key = (candidate, canonical_json(demand))
++                if key not in answers:
++                    if candidate not in workspaces:
++                        read = p._read_s04_retained(ref)
++                        k = read.first_consumer.knowledge
++                        workspaces[candidate] = S04GeneralJointWorkspace(
++                            knowledge=k, expected_knowledge_ref=k.ref, current_guard=guards[p])
++                        if len(workspaces)>max_workspaces:
++                            workspaces.popitem(last=False)
++                    workspaces.move_to_end(candidate)
++                    answers[key] = workspaces[candidate].query_by_refs(outputs, conditions)
++                chosen, selected_product, answer, comparison = ref, p, answers[key], witness
++                guards[p]()
++                route = "EXACT_RETAINED_PROJECTION"
++                break
++            if answer is None and blockers:
++                route = "COVERING_JOINT_NOT_COMPATIBLE__FURTHER_AUTHORIZED_EVIDENCE_REQUIRED"
++        results.append({"route": route, "demand": demand,
++            "basis_observation_ref": basis.observation_scope.ref,
++            "selected_query_ref": chosen, "answer": answer,
++            "selected_product_root": None if selected_product is None else selected_product._question_root(),
++            "cohort_comparison": comparison, "rejected_covering_queries": tuple(blockers),
++            "new_i03_executions": 0, "scope": "EXPLICIT_COMPLETE_RETAINED_PRODUCTS_ONLY"})
++        guards[self]()
++    for p in products:
++        p._live()
++        guards[p]()
++    return tuple(results)
++
++
++@dataclass(frozen=True)
++class SelectedCountryQuestionSource:
++    """Explicit retained-source pins, not a grant or full product audit."""
++    closure_path: object
++    expected_root: str
++    expected_release_ref: ExactRef
++    country_receipt: object
++    workload: NativeWorkload
++    resolver: object
++    host: str
++    purpose: str
++
++
++@dataclass(frozen=True)
++class SelectedCountryQuestionReads:
++    results: tuple
++    selected_sources: tuple
++    verification_scope: str = "SELECTED_I03_S04_QUESTION_ROUTING__NOT_FULL_ARCHIVE_AUDIT"
++
++
++class _SelectedCountryQuestionReader:
++    """Request-local adapter over the incumbent B04 selected S2F reader owners.
++
++    Metadata is the root-pinned manifest plus externally admitted workload.
++    Only consulted units undergo native preimage and S04 identity checks.
++    Never claims the unvisited archive is healthy.
++    """
++    def __init__(self, source):
++        self.source=source
++        self.scope,self.record,self.archive,self.manifest,self.states=_selected_country_binding(
++            source.closure_path,expected_root=source.expected_root,
++            expected_release_ref=source.expected_release_ref,country_receipt=source.country_receipt,
++            workload=source.workload,resolver=source.resolver,host=source.host,purpose=source.purpose)
++        _require(self.record.scope=="TEST_ONLY_SOURCEFREE", "ORIGINAL_SELECTED_PROJECTION_AUTHORITY_HELD")
++        self.units={u.job_ref.key:u for u in self.manifest.units if u.job_kind=="QUERY"}
++        _require(set(self.archive.direct)<=set(self.units) and set(self.states["s04_first_reads"])==set(self.archive.direct),
++                 "ARCHIVE_NATIVE_OUTPUT_CENSUS_DRIFT")
++        self.reads={}
++        self.verified_units=set()
++        self.query_index={key:source.workload.catalog.resolve_query_exact(exact_ref(row["query_ref"]))
++                          for key,row in self.archive.direct.items()}
++
++    def _live(self):
++        s=self.source
++        _require(_record(s.workload,s.resolver,s.host,s.purpose,country_scope=self.scope)==self.record,
++                 "CURRENT_CHANGED_DURING_SELECTED_COLD_SERVING")
++
++    def _item_current_guard(self):
++        def check():
++            self.scope.current_only()
++        return check
++
++    def _question_root(self):
++        return self.archive.root
++
++    def _question_query(self, ref):
++        _require(ref.key in self.query_index,"QUERY_NOT_IN_RETAINED_DIRECT_WORKLOAD")
++        return self.query_index[ref.key]
++
++    def _question_catalog(self):
++        for key,q in self.query_index.items():
++            if self.states["s04_first_reads"][key]["status"]=="S04_RETAINED_NATIVE_BASIS":
++                yield q.ref,q
++
++    def _read_s04_retained(self, ref):
++        self.scope.current_only()
++        q=self._question_query(ref)
++        if ref.key not in self.reads:
++            unit=self.units[ref.key]
++            receipts,authorities=_selected_country_receipts(self.archive,self.states,
++                {unit.unit_ref.key:unit},self.source.workload)
++            query,predicate,execution=self.archive.query(ref,authorities)
++            _require(query==q and predicate==self.source.workload.catalog.resolve_predicate_exact(query.condition_predicate_ref),
++                     "SELECTED_ARCHIVE_QUERY_CATALOG_DRIFT")
++            _verify_selected_country_units(self.manifest,receipts,{unit.unit_hash:execution},self.states,self.source.workload)
++            expected=self.states["s04_first_reads"][ref.key]
++            _require(expected["status"]=="S04_RETAINED_NATIVE_BASIS","S04_SCOPE_NOT_APPLICABLE")
++            read=_read_s04(query,execution,None)
++            actual=_s04_refs(read)
++            _require(all(canonical_json(actual[k])==canonical_json(expected[k]) for k in ("knowledge_ref","observation_ref","receipt_ref")),
++                     "COLD_S04_FIRST_READ_IDENTITY_DRIFT")
++            self.reads[ref.key]=read
++            self.verified_units.add(unit.unit_hash)
++        self.scope.current_only()
++        return self.reads[ref.key]
++
++
++def read_country_s04_questions_selected(source, *, basis_query_ref, requests,
++                                        additional_sources=(), max_workspaces=16):
++    """B08 exact question routing over B04 selected cold evidence, no I03 issue.
++
++    Searches explicit complete TEST_ONLY_SOURCEFREE sources only. Candidate
++    metadata can exclude units without reading their fact/replay bodies.
++    Every positive projection has the original S04 receipt and cohort witness.
++    No selected result escapes after scope revocation.
++    """
++    _require(type(source) is SelectedCountryQuestionSource and type(additional_sources) is tuple
++             and all(type(s) is SelectedCountryQuestionSource and (s.host,s.purpose)==(source.host,source.purpose)
++                     for s in additional_sources),"SAME_USE_SELECTED_COUNTRY_SOURCES_REQUIRED")
++    sources=(source,)+additional_sources
++    _require(len({s.expected_root for s in sources})==len(sources),"DUPLICATE_RETAINED_PRODUCT")
++    _require(type(basis_query_ref) is ExactRef and type(requests) in (list,tuple) and bool(requests),
++             "EXACT_BASIS_AND_NONEMPTY_QUESTIONS_REQUIRED")
++    _require(type(max_workspaces) is int and max_workspaces>0,"POSITIVE_WORKSPACE_BUDGET_REQUIRED")
++    products=tuple(_SelectedCountryQuestionReader(s) for s in sources)
++    results=_project_retained_questions(products[0],products,basis_query_ref,requests,max_workspaces)
++    return SelectedCountryQuestionReads(results,tuple({"root_identity":p.archive.root,
++        "selected_unit_hashes":tuple(sorted(p.verified_units)),"blobs_read":p.archive.blobs_read}
++        for p in products))
++
++
++def _minimum_probability_decisions(answers, minimum_probabilities):
++    from fractions import Fraction
++    decisions=[]
++    for answer,minimum in zip(answers, minimum_probabilities or (None,)*len(answers)):
++        if minimum is None:
++            decision="NO_DECISION_DEMAND"
++        elif answer["interval"] is None or answer["conditioning_state"]!="STRICTLY_POSITIVE":
++            decision="HELD_OR_POSSIBLY_UNDEFINED__FURTHER_PREMISE_REQUIRED"
++        else:
++            bounds=answer["interval"]
++            lo,hi=(Fraction(bounds[k]["numerator"],bounds[k]["denominator"]) for k in ("lower","upper"))
++            decision=("MINIMUM_MET_IN_ALL_ADMISSIBLE_COUPLINGS" if lo>=minimum else
++                      "MINIMUM_NOT_MET_IN_ANY_ADMISSIBLE_COUPLING" if hi<minimum else
++                      "MINIMUM_UNRESOLVED__FURTHER_EVIDENCE_OR_PREMISE_REQUIRED")
++        decisions.append(decision)
++    return tuple(decisions)
++
++
++@dataclass(frozen=True)
++class SelectedCountryBoundedReads:
++    relation: object
++    events: dict
++    selected_sources: tuple
++    minimum_probability_decisions: tuple
++    verification_scope: str = "SELECTED_COLD_UNARY_CONSTRAINTS__NOT_OBSERVED_JOINT_OR_FULL_AUDIT"
++
++
++def read_country_s04_bounded_events_selected(left_source, right_source, *,
++        left_query_ref, right_query_ref, left_event_cell, right_event_cell,
++        questions, method, authority_registry=None, common_frame_authority_ref=None,
++        left_interval_authority=None, right_interval_authority=None,
++        common_population_authority=None, minimum_probabilities=None):
++    """Explicit, separately qualified Q018/Q020 route over existing selected readers.
++
++    This is NOT an automatic fallback for a failed same-source exact question.
++    Neither archive admission nor matching sample size supplies a common-frame
++    or population bridge. All mathematical premises are checked by the existing
++    Q018/Q020 owners. Optional exact minimum-probability demands are evaluated
++    over the entire feasible family; no source issuance or selected coupling.
++    """
++    from fractions import Fraction
++    from rawlsing_next import pre553_s04_partially_identified_repertoire as finite
++    from rawlsing_next import pre553_s04_uncertain_repertoire as uncertain
++    _require(type(left_source) is SelectedCountryQuestionSource
++             and type(right_source) is SelectedCountryQuestionSource
++             and (left_source.host,left_source.purpose)==(right_source.host,right_source.purpose)
++             and left_source.expected_root!=right_source.expected_root,
++             "TWO_DISTINCT_EXPLICIT_SAME_USE_RETAINED_ROOTS_REQUIRED")
++    _require(type(left_query_ref) is ExactRef and type(right_query_ref) is ExactRef,
++             "EXACT_UNARY_QUERY_REFS_REQUIRED")
++    _require(method in ("FINITE_FRAME", "ISSUED_POPULATION_INTERVALS"),
++             "EXPLICIT_BOUNDED_METHOD_REQUIRED")
++    _require((method=="FINITE_FRAME" and all(x is None for x in
++              (left_interval_authority,right_interval_authority,common_population_authority)))
++             or (method=="ISSUED_POPULATION_INTERVALS" and common_frame_authority_ref is None),
++             "NO_MIXED_BOUNDED_AUTHORITY_METHODS")
++    plan=finite._event_questions(questions)
++    if minimum_probabilities is not None:
++        _require(type(minimum_probabilities) is tuple and len(minimum_probabilities)==len(plan)
++                 and all(x is None or type(x) is Fraction and 0<=x<=1 for x in minimum_probabilities),
++                 "EXACT_MINIMUM_PROBABILITY_PER_QUESTION_REQUIRED")
++    left,right=(_SelectedCountryQuestionReader(s) for s in (left_source,right_source))
++    def current():
++        for reader in (left,right):
++            reader._live()
++            reader.scope.current_only()
++    current()
++    a=left._read_s04_retained(left_query_ref).first_consumer.knowledge
++    current()
++    b=right._read_s04_retained(right_query_ref).first_consumer.knowledge
++    current()
++    source=dict(left=a,right=b,left_event_cell=left_event_cell,right_event_cell=right_event_cell)
++    if method=="FINITE_FRAME":
++        source.update(authority_registry=authority_registry,common_frame_authority_ref=common_frame_authority_ref)
++        relation=finite.identify_unobserved_overlap(**source)
++        events=finite.ask_partial_repertoire_events(relation=relation,questions=plan,**source)
++    else:
++        source.update(registry=authority_registry,left_interval_authority=left_interval_authority,
++                      right_interval_authority=right_interval_authority,common_population_authority=common_population_authority)
++        relation=uncertain.identify_uncertain_unobserved_overlap(**source)
++        events=uncertain.ask_uncertain_repertoire_events(relation=relation,questions=plan,**source)
++    decisions = _minimum_probability_decisions(events["answers"], minimum_probabilities)
++    current()
++    return SelectedCountryBoundedReads(relation,events,tuple({"root_identity":p.archive.root,
++        "selected_unit_hashes":tuple(sorted(p.verified_units)),"blobs_read":p.archive.blobs_read}
++        for p in (left,right)),tuple(decisions))
++
++
++@dataclass(frozen=True)
++class SelectedCountrySameCohortDecisions:
++    """Sample-descriptive logical decisions, never an observed F4 joint or F6."""
++    cohort_comparison: object
++    marginal_evidence: tuple
++    events: tuple
++    minimum_probabilities: tuple
++    minimum_probability_decisions: tuple
++    selected_sources: tuple
++    verification_scope: str = "SAME_OBSERVED_COHORT_LOGICAL_DECISION_ONLY__NO_JOINT_OR_POPULATION"
++
++
++def read_country_s04_same_cohort_decisions_selected(left_source, right_source, *,
++        left_query_ref, right_query_ref, left_event_cell, right_event_cell,
++        questions, minimum_probabilities):
++    """An explicitly requested finite-sample sufficiency diagnostic.
++
++    Both exact unary observations must describe the same verified respondent
++    cohort with identical query scope declarations. This does not relax the
++    independent-source Q018/Q020 authority checks, issue a repertoire, or
++    replace an actual respondent joint. It asks only whether the requested
++    threshold follows even in the outer family consistent with the two
++    acquired marginals. The actual joint belongs to that family; additional
++    retained constraints may narrow it. No automatic fallback or issuance.
++    """
++    from fractions import Fraction
++    from rawlsing_next import pre553_s04_partially_identified_repertoire as finite
++    from rawlsing_next import pre553_s04_uncertain_repertoire as uncertain
++    _require(type(left_source) is SelectedCountryQuestionSource
++             and type(right_source) is SelectedCountryQuestionSource
++             and (left_source.host,left_source.purpose)==(right_source.host,right_source.purpose)
++             and left_source.expected_root!=right_source.expected_root,
++             "TWO_DISTINCT_EXPLICIT_SAME_USE_RETAINED_ROOTS_REQUIRED")
++    _require(type(left_query_ref) is ExactRef and type(right_query_ref) is ExactRef
++             and left_query_ref != right_query_ref, "TWO_DISTINCT_EXACT_UNARY_QUERY_REFS_REQUIRED")
++    plan = finite._event_questions(questions)
++    _require(type(minimum_probabilities) is tuple and len(minimum_probabilities)==len(plan)
++             and all(type(x) is Fraction and 0<=x<=1 for x in minimum_probabilities),
++             "EXACT_MINIMUM_PROBABILITY_PER_QUESTION_REQUIRED")
++    left,right = (_SelectedCountryQuestionReader(s) for s in (left_source,right_source))
++    def current():
++        for reader in (left,right):
++            reader._live()
++            reader.scope.current_only()
++    current()
++    lq,rq = left._question_query(left_query_ref),right._question_query(right_query_ref)
++    _require(len(lq.target_refs)==len(rq.target_refs)==1
++             and exact_ref(lq.target_refs[0])!=exact_ref(rq.target_refs[0]),
++             "DISTINCT_UNARY_TARGETS_REQUIRED")
++    _require(_retained_query_signature(lq)==_retained_query_signature(rq),
++             "SAME_COHORT_QUERY_SCOPE_DECLARATIONS_DIFFER")
++    a = left._read_s04_retained(left_query_ref)
++    current()
++    b = right._read_s04_retained(right_query_ref)
++    current()
++    comparison = compare_s04_observation_scopes(a.observation_scope,b.observation_scope)
++    _require(comparison.material()["state"]=="SAME_ACTUAL_I03_COHORT__SAMPLE_DESCRIPTIVE_ONLY",
++             "EXACT_SAME_OBSERVED_COHORT_REQUIRED")
++    l,p = finite._marginal(a.first_consumer.knowledge,positive_cell=left_event_cell,label="LEFT")
++    r,q = finite._marginal(b.first_consumer.knowledge,positive_cell=right_event_cell,label="RIGHT")
++    _require(l["eligible_raw_n"]==r["eligible_raw_n"], "SAME_COHORT_DENOMINATOR_DRIFT")
++    # Reuse the existing 2x2 feasible-family math at degenerate exact marginals.
++    # Endpoints are integer-compatible on this exact sample denominator.
++    # Witnesses are hypothetical tables, never observed respondent configurations.
++    vertices = uncertain._event_polytope_vertices(p,p,q,q)
++    events = finite._event_constraint_answers(plan,vertices)
++    decisions = _minimum_probability_decisions(events,minimum_probabilities)
++    # Retain only bounds, not countercouplings: the decision diagnostic is not
++    # a repertoire or sampler. The original source observations remain reusable.
++    events = tuple({k:v for k,v in event.items() if k!="extremal_witnesses"} for event in events)
++    current()
++    return SelectedCountrySameCohortDecisions(comparison,(l,r),events,minimum_probabilities,decisions,
++        tuple({"root_identity":reader.archive.root,
++               "selected_unit_hashes":tuple(sorted(reader.verified_units)),
++               "blobs_read":reader.archive.blobs_read} for reader in (left,right)))
+ 
+ 
+ @dataclass(frozen=True)
