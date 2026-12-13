@@ -17,7 +17,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 642bb27161b8b13628f41b0e1659e59821f5fac3
+          ref: 800449a5c4a10b533b5fba0fa62ad520675afdc0
           fetch-depth: 8
           persist-credentials: false
       - uses: actions/setup-python@v5
@@ -25,10 +25,10 @@ jobs:
           python-version: '3.12'
       - name: verify exact M2 C-compatible candidate
         run: |
-          test "$(git rev-parse HEAD)" = 642bb27161b8b13628f41b0e1659e59821f5fac3
-          test "$(git rev-parse HEAD^)" = 05a2365b655c755fd4f51a43037bc6043248c155
-          test "$(git rev-parse HEAD^^^)" = d3bcf2f5e28a1a57f0426e37130d1d0f604ffaf9
-          test "$(git rev-parse HEAD^^^^)" = e8bdd65925a2b4dc6b114cea86dc3e50c684cc44
+          test "$(git rev-parse HEAD)" = 800449a5c4a10b533b5fba0fa62ad520675afdc0
+          test "$(git rev-parse HEAD^)" = 642bb27161b8b13628f41b0e1659e59821f5fac3
+          test "$(git rev-parse HEAD^^^^)" = d3bcf2f5e28a1a57f0426e37130d1d0f604ffaf9
+          test "$(git rev-parse HEAD^^^^^)" = e8bdd65925a2b4dc6b114cea86dc3e50c684cc44
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/institutional_lifecycle.py)" = 3d6936648e3ff4a80b57706c4ea63de878393e79
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h413_changing_price_life.py)" = 6ba6e00cab6f657ee6aa5ebf6ec23ecf4d8f6864
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/labor_dependency.py)" = 5935b03799bfcde0ddca53983765d4b87f8f35a8
@@ -42,6 +42,7 @@ jobs:
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py)" = 496a51f468f1007eccc7d68374cdb7c2e0d0a07d
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h425_received_other_cultural_course.py)" = f3db269ee0b066d0302b9b2b2a9a197214135876
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h429_cultural_meaning_recurrence.py)" = 665df220a275c542cabd84b00a24958be0453578
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_m1_particular_received_care_affect.py)" = 09f3032593c79776b65dfd98864d5ac8225c90fc
       - name: actual changing life and incumbent lifecycle, material and household regression
         working-directory: SEAM/ORACLE/UM_SOROK_ORGANISM_R3
         env:
@@ -55,7 +56,7 @@ jobs:
           optimized=$?
           echo "normal=$normal optimized=$optimized"
           test "$normal" = 0 && test "$optimized" = 0
-      - name: separately retain C inherited particular care adverse court
+      - name: separate C particular-care court with phase fixture repair
         if: always()
         working-directory: SEAM/ORACLE/UM_SOROK_ORGANISM_R3
         env:
