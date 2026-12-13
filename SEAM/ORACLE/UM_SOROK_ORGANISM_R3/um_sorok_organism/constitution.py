@@ -403,6 +403,11 @@ def actor_access(actor,world):
     local=AccessibleEncounter(actor['id'],world['clock'],location,cues,sorted(set(env)),receipts,counted)
     env.extend(op for op in sorted(OC_OPS|OC_ACTS|{'INSPECT'})
                if preproject_occasion_alternatives(world,actor,local,op))
+    # A personally visible ordinary public sign is an inspection opening
+    # before composition, including acquired contrary currents. No words
+    # or success are available until the existing actual INSPECT occurs.
+    from .world import general_visible_notice_alternatives
+    if general_visible_notice_alternatives(world,actor,local):env.append('INSPECT')
     from .household_reproduction import own_cargo_household_refs,presently_received_household_delivery_refs,own_purchase_affordance
     cargo_refs=own_cargo_household_refs(world,actor,local)
     delivery_refs=presently_received_household_delivery_refs(world,actor,local)
@@ -960,8 +965,11 @@ def compose(constitution,access,limit=50):
         if ok:
             actions.setdefault('INSPECT',{
                 'action':'INSPECT','score':.078,
-                'basis':['CURRENT_MATERIAL_OBJECT_VISIBLE'],
-                'opportunity':'MATERIAL_OBJECT_CAN_BE_INSPECTED_NOT_A_GOAL'})
+                'basis':['CURRENT_MATERIAL_OBJECT_VISIBLE' if any(q.get('kind')=='material_object_present' for q in access.cues)
+                         else 'CURRENT_PUBLIC_NOTICE_VISIBLE' if any(q.get('kind')=='public_notice_visible' for q in access.cues)
+                         else 'CURRENT_ACTOR_ACCESSIBLE_INSPECTION'],
+                'opportunity':'MATERIAL_OBJECT_CAN_BE_INSPECTED_NOT_A_GOAL' if any(q.get('kind')=='material_object_present' for q in access.cues)
+                              else 'ACTUAL_INSPECTION_OPENING_NOT_A_GOAL'})
     invested=invested_material_action_options(constitution,access)
     currents+=invested['recruitment']['currents']
     for candidate in invested['proposals']:

@@ -104,6 +104,14 @@ def visible_notice_alternatives(world,actor,access):
     return out[:24]
 
 
+def general_visible_notice_alternatives(world,actor,access):
+    """Existing general notice course, excluding separately owned desks."""
+    specialized={n['id'] for n in world.get('public_notices',[]) if isinstance(n,dict)
+        and ('public_dependent_care' in n.get('public_terms',[]) or any(site.get('prospective_course_statement_notice_ref')==n.get('id') for site in world['sites'].values()))}
+    return [q for q in visible_notice_alternatives(world,actor,access)
+            if q['world_request']['material_object_ref'] not in specialized]
+
+
 def is_posted_notice_ref(world,ref):
     return isinstance(ref,str) and any(n.get('id')==ref for n in world.get('public_notices',[]) if isinstance(n,dict))
 
