@@ -437,6 +437,21 @@ def _historical_relation_object(history, memory, relation_ref):
             or memory.get('experience')!=receipt.get('experience_ref')
             or not reconstitutive_link_standing(history if isinstance(history,dict) else {**vars(history),'id':_relation_actor(history)},link)):
         return None
+    # A personally received independent sign can be the founding source
+    # of the relation. Do not require a fabricated own attempted episode.
+    # Admit this narrow entrance only when the exact sign in the memory is
+    # also a retained constitutive sign of this very relation.
+    received=memory.get('received_event_memory')
+    if received is not None:
+        aid=_relation_actor(history)
+        current=receipt.get('reconstitutive_current_witness',{})
+        if (not isinstance(received,dict) or not received_event_memory_standing(history,aid,memory)
+                or current.get('kind')!='RECEIVED_OTHER_SIGN'
+                or received.get('sign_ref') not in current.get('received_sign_refs',[])
+                or len([q for q in receipt.get('received_signs',[])
+                        if q.get('ref')==received.get('sign_ref')
+                        and q.get('source_actor')==received.get('source_actor')
+                        and q.get('kind')==received.get('sign_kind')])!=1):return None
     return {'relation_ref':relation_ref,'source_form_ref':link['source'],'target_form_ref':link['target'],
             'original_receipt_digest':digest(receipt),'original_contexts':copy(link.get('contexts',[])),
             'not_current_activation_or_objective_fact':True}
@@ -635,7 +650,7 @@ def _comparison_source_witness(history, aid, option, *, product_validator=None):
     if received is not None or 'received_event_memory' in option:
         if (not received or received!=option.get('received_event_memory') or not received_event_memory_standing(history,aid,m)
                 or type(option.get('as_of_clock')) is not int or received['clock']>option['as_of_clock']
-                or option.get('affect_ref') is not None or any(k in option for k in ('relation_object','affective_motif_object'))):return None
+                or option.get('affect_ref') is not None or 'affective_motif_object' in option):return None
         if 'lived_affect_object' in option:
             from .historical_private_self import addressed_affect_memory_object
             obj=option['lived_affect_object']
