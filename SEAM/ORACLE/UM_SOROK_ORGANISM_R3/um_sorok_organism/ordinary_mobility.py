@@ -4,6 +4,7 @@ The existing world owns settlement; no autonomous movement or travel scheduler.
 """
 from .types import stable_id, digest, copy, GRADE
 from .organism import ACTIONS
+from .ordinary_route_interruptions import interruption_sources, withheld_refs
 
 POLICY='SOURCEFREE_ORDINARY_ROUTE_NETWORK_R1'
 CARE_POLICY='SOURCEFREE_DEPENDENT_MOBILITY_R1'
@@ -76,7 +77,7 @@ def _validate_fare_receipt(world,edge,row):
 def _network(world):
     n=world.get('ordinary_route_network')
     if n is None:
-        if (world.get('ordinary_mobility_history') or any(q.get('kind')=='TRANSPORT_FARE' for q in world.get('material_claims',[]))):
+        if (world.get('ordinary_mobility_history') or world.get('ordinary_route_interruptions') or any(q.get('kind')=='TRANSPORT_FARE' for q in world.get('material_claims',[]))):
             raise ValueError('MOBILITY_NETWORK_REMOVED')
         return None
     if (type(n) is not dict or n.get('policy')!=POLICY or not isinstance(n.get('source_ref'),str)
@@ -91,6 +92,7 @@ def _network(world):
             or any(m not in ('ACTOR','HUMAN','DEPENDENT','OBJECT') for m in e['modes'])):
             raise ValueError('INVALID_ROUTE_EDGE')
         ids.add(e['id']);_fare_terms(world,e)
+    interruptions=interruption_sources(world,n)
     seen=set();expected_fares=[]
     for r in world.get('ordinary_mobility_history',[]):
         if r.get('network_digest')!=digest(n):raise ValueError('MOBILITY_NETWORK_CHANGED')
@@ -100,6 +102,8 @@ def _network(world):
             and type(r.get('clock')) is int and e['first_clock']<=r['clock']-1<=e['last_clock']]
         if key in seen or key!=stable_id('ordinary_mobility',basis) or len(edges)!=1:
             raise ValueError('INVALID_MOBILITY_HISTORY')
+        if withheld_refs(interruptions,edges[0]['id'],r['clock']-1):
+            raise ValueError('MOBILITY_CROSSING_DURING_ROUTE_INTERRUPTION')
         seen.add(key)
         fare_claim=_validate_fare_receipt(world,edges[0],r)
         if fare_claim is not None:expected_fares.append(fare_claim)
@@ -125,6 +129,8 @@ def route_available(world,origin,destination,mode,clock=None):
     rows=[e for e in n['edges'] if e['origin']==origin and e['destination']==destination
         and e['first_clock']<=clock<=e['last_clock'] and mode in e['modes']]
     if len(rows)>1:raise ValueError('AMBIGUOUS_ACTIVE_ROUTE')
+    if rows and withheld_refs(interruption_sources(world,n),rows[0]['id'],clock):
+        return False,None
     return bool(rows),rows[0] if rows else None
 
 def _authority(world,child):
@@ -263,6 +269,8 @@ def record_crossing(world,participant,origin,destination,mode,edge,*,dependent=N
     if (edge not in n['edges'] or edge['origin']!=origin or edge['destination']!=destination
             or mode not in edge['modes'] or not edge['first_clock']<=world['clock']<=edge['last_clock']):
         raise ValueError('UNQUALIFIED_MOBILITY_CROSSING')
+    if withheld_refs(interruption_sources(world,n),edge['id'],world['clock']):
+        raise ValueError('MOBILITY_ROUTE_INTERRUPTED')
     fare=route_fare_plan(world,participant,edge)
     if fare is None:raise ValueError('MOBILITY_FARE_UNAFFORDABLE')
     row={'clock':world['clock']+1,'participant':participant,'origin':origin,'destination':destination,
