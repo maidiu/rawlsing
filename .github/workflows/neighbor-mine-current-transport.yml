@@ -6,7 +6,7 @@ permissions:
   contents: read
 jobs:
   transport:
-    if: ${{ !contains(github.event.head_commit.message, '[r67-first-only]') && !contains(github.event.head_commit.message, '[r67-readback-only]') && !contains(github.event.head_commit.message, '[r68-first-only]') && !contains(github.event.head_commit.message, '[r68-publish-only]') && !contains(github.event.head_commit.message, '[r69-first-only]') && !contains(github.event.head_commit.message, '[r69-publish-only]') }}
+    if: ${{ !contains(github.event.head_commit.message, '[r67-first-only]') && !contains(github.event.head_commit.message, '[r67-readback-only]') && !contains(github.event.head_commit.message, '[r68-first-only]') && !contains(github.event.head_commit.message, '[r68-publish-only]') && !contains(github.event.head_commit.message, '[r69-first-only]') && !contains(github.event.head_commit.message, '[r69-publish-only]') && !contains(github.event.head_commit.message, '[r70-first-only]') && !contains(github.event.head_commit.message, '[r70-publish-only]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -647,4 +647,49 @@ jobs:
             apt-get update -qq
             apt-get install -y -qq --no-install-recommends python3
             python3 -B /repo/SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R69/readback.py /out/r69-returned/NAHAG_R69.zip /out/r69-candidate/FIRST_EXECUTION_RECEIPT.json
+          '
+
+  r70-first:
+    if: ${{ contains(github.event.head_commit.message, '[r70-first-only]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R70/
+      - uses: actions/download-artifact@v4
+        with:
+          name: neighbor-mine-r69-first-candidate
+          run-id: 49075148939
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/r69-exact-input
+      - name: R70 exact native first execution
+        run: |
+          docker run --rm -v "$GITHUB_WORKSPACE:/repo:ro" -v "$RUNNER_TEMP:/out" debian:13-slim sh -ec '
+            apt-get update -qq
+            apt-get install -y -qq --no-install-recommends python3
+            python3 -B /repo/SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R70/first_execution.py /out/r69-exact-input/NAHAG_R69.zip /out/r70-candidate
+          '
+      - uses: actions/upload-artifact@v4
+        with:
+          name: neighbor-mine-r70-first-candidate
+          path: ${{ runner.temp }}/r70-candidate/
+          if-no-files-found: error
+          retention-days: 30
+          compression-level: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: neighbor-mine-r70-first-candidate
+          path: ${{ runner.temp }}/r70-returned
+      - name: R70 raw artifact roundtrip and cold query
+        run: |
+          docker run --rm -v "$GITHUB_WORKSPACE:/repo:ro" -v "$RUNNER_TEMP:/out" debian:13-slim sh -ec '
+            apt-get update -qq
+            apt-get install -y -qq --no-install-recommends python3
+            python3 -B /repo/SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R70/readback.py /out/r70-returned/NAHAG_R70.zip /out/r70-candidate/FIRST_EXECUTION_RECEIPT.json
           '
