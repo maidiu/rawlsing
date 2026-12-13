@@ -1,0 +1,27 @@
+{
+  "state": "R65_EXACT_R2_BASE_SOURCE_QUALIFIED_PLAN_NOT_EXECUTED",
+  "base": {
+    "archive_bytes": 208183990,
+    "archive_sha256": "e231bec7bcfec552af92fd2166a5ed04384c7a60e0f24ee639b8232bef4a0058",
+    "manifest": "f056fa6e13bb6809bac8b4ef11e9c335f343dc3bc07349dc8ee10a3e430c79f0",
+    "db": "23a5ce473396ece12b1ded5fd8253e53a9a04a96066dc4aa965e0cbc9618fe24",
+    "receipt": "5123c7930f73ca0c8aeeba9e94c9e8e14a9b62fed61903274f0ac29d948f8b17",
+    "apply_sha256": "bb0a09210b0cdcb5c2f82403a4e06483626fa7b40b78721d7122b6060ba5662e",
+    "payloads": 1400
+  },
+  "transformation_pins": {
+    "B17:preproject": "a0779a6b13aa9ecb482e66e87c5d3ecdb60da49e2b39e2acb282915b124a79ec",
+    "MINE_B26:nutrition_and_actual_food": "6ca5310b4cfe14ff40ad9d7f295fb2aa65804811b3ee72b9dea7316460ad6c40",
+    "B16:institutional_inquiry": "d199b009e60f9a79eb753055b88bbe5f67369477a4a14d4c764552f86af56986",
+    "B17:notice": "a0d41fa5d080d031d951810c888f0810a74f13a8921b68c8109ce651d248d094",
+    "MINE_B30:generic_semantic_admission": "be1da407801c0abfae03dade40ffd6d899b3ecce87ccbafe7f09a70dafece276",
+    "B18:affect": "f986c1ac4c15e8943bccad6e34ef9fbd4f1347d2c734b598ca87caacc527e185",
+    "B18:private": "f17ed57aaf17cd857da746e4fe1556fd661d819228d20047be52768465f27c4f",
+    "B19:self": "1d504402c2beec99330db2361f99df48acfef52ec764fbd9b07e3fd5030d61b9"
+  },
+  "scope": "Eight exact existing transformation revisions, no grade changes. Actual H411 owner log pass vs C joined adverse. R2 permanent replay running; no R65 execution claim.",
+  "source_blobs": {
+    "PLAN.json": "509d45f4ae1931d88f26abc129c660bd16a42c09",
+    "generate_r65.py": "ee20e57aedec67763545c8fd14ae70dc2ce5917d"
+  }
+}
