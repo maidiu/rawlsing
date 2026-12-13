@@ -28,6 +28,33 @@ def _money(value):
     return _cash_amount(value,'EARNED_CASH_INVALID_AMOUNT')
 
 
+def request_amounts(charter):
+    """A finite locally declared denomination menu, not an inferred need.
+
+    The earlier single contribution unit remains the default. A richer
+    fictional household may specify multiple positive amounts.
+    """
+    base=_money(charter['cash_unit'])
+    values=charter.get('earned_cash_request_units',[base])
+    if type(values) is not list or not 1<=len(values)<=8:
+        raise ValueError('EARNED_CASH_INVALID_REQUEST_DENOMINATIONS')
+    amounts=[_money(v) for v in values]
+    if any(v<=0 for v in amounts) or len(set(amounts))!=len(amounts) or base not in amounts:
+        raise ValueError('EARNED_CASH_INVALID_REQUEST_DENOMINATIONS')
+    return sorted(amounts)
+
+
+def _request_object(charter,amount):
+    if amount==_money(charter['cash_unit']):return charter['id']
+    return stable_id('earned_cash_request_course',{'household':charter['id'],'amount':amount})
+
+
+def _offer_object(lot,request,amount):
+    basis={'lot':lot,'request':request['id']}
+    if amount!=request['amount']:basis['amount']=amount
+    return stable_id('earned_cash_offer_course',basis)
+
+
 def wage_source(world,actor,index):
     """Detailed completed actual external wage only; no salary owed or forecast."""
     claims=world.get('material_claims',[])
@@ -124,8 +151,8 @@ def history(world):
             if (c is None or row['site']!=c['site'] or a not in c['members']
                     or other==a or other not in c['contributors']
                     or row.get('charter_digest')!=digest(c)
-                    or row.get('amount')!=_money(c['cash_unit'])
-                    or events[0].get('object_ref')!=c['id'] or events[0].get('target')!=other
+                    or row.get('amount') not in request_amounts(c)
+                    or events[0].get('object_ref')!=_request_object(c,row['amount']) or events[0].get('target')!=other
                     or row.get('expires_at')!=clock+REQUEST_TICKS
                     or 'cash_transfer' in row):
                 raise ValueError('EARNED_CASH_INVALID_REQUEST')
@@ -134,10 +161,11 @@ def history(world):
             q=requests.get(row.get('request_ref'));lot=lots.get(row.get('lot_ref'))
             if (q is None or lot is None or q['id'] in closed or q['other']!=a
                     or row['site']!=q['site'] or row.get('other')!=q['actor']
-                    or row.get('amount')!=q['amount'] or lot['row']['actor']!=a
-                    or lot['offer'] is not None or lot['balance']<q['amount']
+                    or row.get('amount') not in request_amounts(cs[q['household']])
+                    or row['amount']>q['amount'] or lot['row']['actor']!=a
+                    or lot['offer'] is not None or lot['balance']<row['amount']
                     or any(z['request_ref']==q['id'] for z in offers.values())
-                    or events[0].get('object_ref')!=stable_id('earned_cash_offer_course',{'lot':row.get('lot_ref'),'request':q['id']})
+                    or events[0].get('object_ref')!=_offer_object(row.get('lot_ref'),q,row['amount'])
                     or row.get('expires_at')!=min(q['expires_at'],clock+OFFER_TICKS)
                     or events[0].get('target')!=q['actor'] or 'cash_transfer' in row):
                 raise ValueError('EARNED_CASH_INVALID_OFFER')
@@ -323,18 +351,22 @@ def alternatives(world,actor,access,operation=None):
             request=row
             if any(z['request_ref']==request['id'] for z in offers.values()):continue
             for lid,v in lots.items():
-                if v['row']['actor']==a and v['balance']>=request['amount'] and v['offer'] is None:
-                    ref=stable_id('earned_cash_offer_course',{'lot':lid,'request':request['id']})
+                if v['row']['actor']!=a or v['offer'] is not None:continue
+                for amount in request_amounts(cs[request['household']]):
+                    if amount>min(v['balance'],request['amount']):continue
+                    ref=_offer_object(lid,request,amount)
                     add(OFFER,ref,request['actor'],{**basis,'lot_ref':lid,'request_ref':request['id'],
-                        'amount':request['amount'],'expires_at':request['expires_at']})
+                        'amount':amount,'requested_amount':request['amount'],'expires_at':request['expires_at']})
         else:
             offer=row
             for op in (ACCEPT,DECLINE):
-                add(op,offer['id'],offer['actor'],{**basis,'amount':offer['amount'],'expires_at':offer['expires_at']})
+                add(op,offer['id'],offer['actor'],{**basis,'amount':offer['amount'],
+                    'requested_amount':requests[offer['request_ref']]['amount'],'expires_at':offer['expires_at']})
     for hid,c in cs.items():
         if site==c['site'] and a in c['members']:
             for other in sorted(set(c['contributors']) & visible - {a}):
-                add(REQUEST,hid,other,{'amount':_money(c['cash_unit'])})
+                for amount in request_amounts(c):
+                    add(REQUEST,_request_object(c,amount),other,{'amount':amount,'household_ref':hid})
     for lid,v in lots.items():
         if v['row']['actor']==a and v['balance']>0:
             add(RELEASE,lid,basis={'amount':v['balance']})
@@ -361,9 +393,9 @@ def settle(world,actors,attempt,site):
         if not transfer:return blocked('EARNED_CASH_CURRENT_BALANCE_INSUFFICIENT')
         row=_row(world,a,op,site,wage_source=s,escrow=escrow,amount=s['paid'],cash_transfer=transfer)
     elif op==REQUEST:
-        c=cs[attempt.object_ref]
+        c=cs[b['household_ref']]
         row=_row(world,a,op,site,household=c['id'],charter_digest=digest(c),
-                 other=attempt.target,amount=_money(c['cash_unit']),expires_at=world['clock']+1+REQUEST_TICKS)
+                 other=attempt.target,amount=b['amount'],expires_at=world['clock']+1+REQUEST_TICKS)
     elif op==OFFER:
         row=_row(world,a,op,site,lot_ref=b['lot_ref'],request_ref=b['request_ref'],
                  other=attempt.target,amount=b['amount'],expires_at=min(requests[b['request_ref']]['expires_at'],world['clock']+1+OFFER_TICKS))

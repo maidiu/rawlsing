@@ -213,4 +213,56 @@ class ParticularEarnedCash(unittest.TestCase):
                     self.assertTrue(r.verify()['valid'])
                 finally:r.close()
 
+    def test_partial_counteroffer_is_selected_not_automatically_assigned(self):
+        for arm in ('accept','decline'):
+            with self.subTest(arm=arm),TemporaryDirectory() as d:
+                state={'op':None,'amount':None,'offered':[]}
+                def cb(task,p):
+                    if task=='actor_attempt':
+                        opts=[q for q in p['practical_options'] if q.get('grounds_status')==GROUND
+                              and q['operation']==state['op']]
+                        state['offered']=deepcopy(opts)
+                        if state['amount'] is not None:
+                            opts=[q for q in opts if q['earned_cash_basis']['amount']==state['amount']]
+                        return {'task':task,'practical_option_id':opts[0]['option_id']} if opts else {'task':task,'action':'WAIT'}
+                    if task=='development':return {'task':task,'candidates':[]}
+                    if task=='expression':return {'task':task,'surface':'Ordinary life.'}
+                    raise AssertionError(task)
+                svc=ValidatingSemanticService(CallbackLLMProvider(cb))
+                r=ConstitutiveRuntime(str(Path(d)/'life'),semantic=svc)
+                try:
+                    w,people=household_world()
+                    w['institutions']['workshop_steward']['wage']=.5
+                    w['household_reproduction_charters']['household']['earned_cash_request_units']=[.25,.5,.75]
+                    total=sum(w['accounts'].values())
+                    r.ledger.initialize(w,people)
+                    def choose(who,op,amount=None):
+                        state.update(op=op,amount=amount);x=r.step(who)
+                        self.assertEqual((x['attempt'],x['status']),(op,'PERFORMED'))
+                    self.assertEqual(r.step('father',requested_action='WORK')['status'],'PERFORMED')
+                    choose('father',RESERVE)
+                    self.assertEqual(r.step('father',requested_action='MOVE',object_ref='home')['status'],'PERFORMED')
+                    choose('mother',REQUEST,.75)
+                    self.assertEqual({q['earned_cash_basis']['amount'] for q in state['offered']},{.25,.5,.75})
+                    self.assertEqual(len({q['option_id'] for q in state['offered']}),3)
+                    choose('father',OFFER,.25)
+                    self.assertEqual({q['earned_cash_basis']['amount'] for q in state['offered']},{.25,.5})
+                    self.assertEqual(len({q['option_id'] for q in state['offered']}),2)
+                    w=r.ledger.world()[1];lots,requests,offers,closed,_=history(w)
+                    lot=next(iter(lots.values()));escrow=lot['row']['escrow']
+                    self.assertEqual(w['accounts'][escrow],.5)
+                    self.assertEqual(w['accounts']['household-purse'],0.)
+                    self.assertEqual(next(iter(requests.values()))['amount'],.75)
+                    self.assertEqual(next(iter(offers.values()))['amount'],.25)
+                    choose('mother',ACCEPT if arm=='accept' else DECLINE,.25)
+                    w=r.ledger.world()[1]
+                    self.assertEqual(w['accounts']['household-purse'],.25 if arm=='accept' else 0.)
+                    self.assertEqual(w['accounts'][escrow],.25 if arm=='accept' else .5)
+                    self.assertEqual(state['offered'][0]['earned_cash_basis']['requested_amount'],.75)
+                    self.assertAlmostEqual(sum(w['accounts'].values()),total)
+                    # Neither a partial offer nor refusal creates a residual debt.
+                    self.assertEqual(len(history(w)[3]),1)
+                    self.assertTrue(r.verify()['valid'])
+                finally:r.close()
+
 if __name__=='__main__':unittest.main()
