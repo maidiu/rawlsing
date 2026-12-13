@@ -3,6 +3,7 @@ from .types import copy
 import math
 
 ACTIONS = {
+    'REVIEW_OWN_EARNED_PAYMENTS':{'motor':0.10,'language':0.35,'cost':0.02},
     'RESERVE_EARNED_CASH':{'motor':0.18,'language':0.28,'cost':0.03},
     'REQUEST_HOUSEHOLD_CASH':{'motor':0.18,'language':0.35,'cost':0.03},
     'OFFER_EARNED_HOUSEHOLD_CASH':{'motor':0.18,'language':0.35,'cost':0.03},

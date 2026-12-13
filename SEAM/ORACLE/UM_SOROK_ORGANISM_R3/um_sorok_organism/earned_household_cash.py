@@ -6,6 +6,7 @@ Request, offer, acceptance and release are distinct actual actor acts.
 """
 from .types import stable_id, digest, copy, GRADE
 from .organism import eligible
+from .earned_payment_review import (REVIEW,REVIEW_SIGN,source_key,actual_source,review_sources,desk_ref,qualified_review_sign)
 
 RESERVE='RESERVE_EARNED_CASH'
 REQUEST='REQUEST_HOUSEHOLD_CASH'
@@ -13,7 +14,7 @@ OFFER='OFFER_EARNED_HOUSEHOLD_CASH'
 ACCEPT='ACCEPT_EARNED_HOUSEHOLD_CASH'
 DECLINE='DECLINE_EARNED_HOUSEHOLD_CASH'
 RELEASE='RELEASE_RESERVED_EARNED_CASH'
-OPERATIONS=frozenset((RESERVE,REQUEST,OFFER,ACCEPT,DECLINE,RELEASE))
+OPERATIONS=frozenset((RESERVE,REQUEST,OFFER,ACCEPT,DECLINE,RELEASE,REVIEW))
 GROUND='ACTOR_LOCAL_EARNED_HOUSEHOLD_COURSE'
 PREFIX='earned_cash_escrow_'
 SIGN='addressed_earned_household_terms'
@@ -105,7 +106,7 @@ def history(world):
     cs=_charters(world)
     rows=world.get('earned_household_cash_history',[])
     if type(rows) is not list:raise ValueError('EARNED_CASH_INVALID_HISTORY')
-    lots={};requests={};offers={};closed=set();used=set();seen=set();last=-1
+    lots={};requests={};offers={};reviews={};closed=set();used=set();seen=set();last=-1
     events_by_ref={}
     for event in world.get('public_history',[]):
         if event.get('earned_household_act_ref') is not None:
@@ -134,17 +135,34 @@ def history(world):
         if len(events)!=1:raise ValueError('EARNED_CASH_MISSING_ACT')
         expire(clock-1)
         seen.add(rid);last=clock
-        if op==RESERVE:
-            s=row.get('wage_source',{});actual=wage_source(world,a,s.get('claim_index'))
-            if (actual is None or actual!=s or clock!=s['clock']+1
-                    or s['site']!=row['site'] or s['claim_index'] in used
+        if op==REVIEW:
+            desk=desk_ref(world,row['site'])
+            if (desk is None or row.get('desk_ref')!=desk
+                    or events[0].get('object_ref')!=desk or events[0].get('target') is not None
+                    or row.get('statement_sources')!=review_sources(world,a,row['site'],clock-1,used)
+                    or 'cash_transfer' in row):
+                raise ValueError('EARNED_CASH_INVALID_REVIEW')
+            reviews[rid]=row
+        elif op==RESERVE:
+            s=row.get('wage_source',{})
+            if 'claim_index' in s:
+                actual=wage_source(world,a,s.get('claim_index'))
+                timely=actual is not None and clock==s['clock']+1 and 'review_ref' not in row
+            else:
+                actual=actual_source(world,a,s,clock-1)
+                review=reviews.get(row.get('review_ref'))
+                timely=(review is not None and review['actor']==a and review['site']==row['site']
+                    and clock==review['clock']+1 and s in review['statement_sources']
+                    and row.get('designation_not_historical_cash_retention') is True)
+            if (actual is None or actual!=s or not timely
+                    or s['site']!=row['site'] or source_key(s) in used
                     or row.get('escrow')!=_escrow(world,s)
-                    or row.get('amount')!=s['paid']):
+                    or row.get('amount')!=s['paid'] or s['paid']<=0):
                 raise ValueError('EARNED_CASH_INVALID_RESERVATION')
             transfer=_transfer_stands(row,a,row['escrow'],s['paid'])
             if transfer['recipient_before']!=0 or events[0].get('object_ref')!=_source_ref(world,s) or events[0].get('target') is not None:
                 raise ValueError('EARNED_CASH_RESERVATION_SOURCE_DIVERGENCE')
-            used.add(s['claim_index'])
+            used.add(source_key(s))
             lots[rid]={'row':row,'balance':_money(row['amount']),'offer':None}
         elif op==REQUEST:
             c=cs.get(row.get('household'));other=row.get('other')
@@ -256,6 +274,7 @@ def qualified_sign(world,actor,cue,site):
             and len([e for e in world.get('public_history',[]) if e.get('actor')==a
                 and e.get('primary_occurrence_cue_ref')==s['work_sign_ref']
                 and e.get('earned_payment_cue_ref')==cue.get('id')])==1)
+    if cue.get('kind')==REVIEW_SIGN:return qualified_review_sign(world,actor,cue,site)
     if cue.get('kind')!=SIGN:return False
     lots,requests,offers,closed,_=history(world)
     row=({**requests,**offers}).get(cue.get('earned_household_terms_ref'))
@@ -320,7 +339,7 @@ def alternatives(world,actor,access,operation=None):
     a=actor['id'];site=access.location;now=world['clock']
     lots,requests,offers,closed,used=history(world);cs=_charters(world)
     visible={q.get('source_actor') for q in access.cues if q.get('kind')=='coactor_present'}
-    signs=[q for q in access.cues if q.get('kind') in (PAY,SIGN) and qualified_sign(world,actor,q,site)]
+    signs=[q for q in access.cues if q.get('kind') in (PAY,SIGN,REVIEW_SIGN) and qualified_sign(world,actor,q,site)]
     # Current sign or qualified personally received history. Historical
     # reception is an optional source for composition, not a memory claim.
     current={q['earned_household_terms_ref']:q for q in signs if q['kind']==SIGN}
@@ -341,8 +360,18 @@ def alternatives(world,actor,access,operation=None):
             'binding_status':'OWN_RECEIPT_OR_ADDRESSED_TERMS_NOT_SUCCESS_OR_MOTIVE',
             'world_request':req,'earned_cash_basis':copy(basis or {}),
             'anticipated_difference':None,'beneficiary_as_apprehended':None,'priority':None,'source_grade':GRADE})
+    desk=desk_ref(world,site)
+    from .world import ordinary_actor_visual_access
+    if desk and ordinary_actor_visual_access(world,actor,site):
+        add(REVIEW,desk,basis={'own_payment_review_not_current_payment_facts':True})
     for q in signs:
-        if q['kind']==PAY:
+        if q['kind']==REVIEW_SIGN and q['clock']==now:
+            for s in q['reviewed_sources']:
+                if s['paid']>0 and source_key(s) not in used:
+                    add(RESERVE,_source_ref(world,s),basis={'review_sign_ref':q['id'],
+                        'review_ref':q['earned_review_ref'],'source_kind':s['source_kind'],
+                        'amount':s['paid'],'designation_not_historical_cash_retention':True})
+        elif q['kind']==PAY:
             s=wage_source(world,a,q['wage_claim_index'])
             if s['clock']==now and s['claim_index'] not in used:
                 add(RESERVE,_source_ref(world,s),basis={'payment_sign_ref':q['id'],'amount':s['paid']})
@@ -385,13 +414,22 @@ def settle(world,actors,attempt,site):
     if len(matches)!=1:return blocked('EARNED_CASH_EXACT_COURSE_UNAVAILABLE')
     q=matches[0];b=q['earned_cash_basis']
     lots,requests,offers,closed,used=history(world);cs=_charters(world)
-    if op==RESERVE:
-        sign=next(z for z in world['cues'] if z['id']==b['payment_sign_ref'])
-        s=wage_source(world,a,sign['wage_claim_index']);escrow=_escrow(world,s)
+    if op==REVIEW:
+        row=_row(world,a,op,site,desk_ref=attempt.object_ref,
+            statement_sources=review_sources(world,a,site,world['clock'],used))
+    elif op==RESERVE:
+        if 'review_sign_ref' in b:
+            sign=next(z for z in world['cues'] if z['id']==b['review_sign_ref'])
+            s=next(z for z in sign['reviewed_sources'] if _source_ref(world,z)==attempt.object_ref)
+            extra={'review_ref':b['review_ref'],'designation_not_historical_cash_retention':True}
+        else:
+            sign=next(z for z in world['cues'] if z['id']==b['payment_sign_ref'])
+            s=wage_source(world,a,sign['wage_claim_index']);extra={}
+        escrow=_escrow(world,s)
         if escrow in world['accounts']:return blocked('EARNED_CASH_SOURCE_ALREADY_RESERVED')
         transfer=_transfer(world,a,escrow,s['paid'])
         if not transfer:return blocked('EARNED_CASH_CURRENT_BALANCE_INSUFFICIENT')
-        row=_row(world,a,op,site,wage_source=s,escrow=escrow,amount=s['paid'],cash_transfer=transfer)
+        row=_row(world,a,op,site,wage_source=s,escrow=escrow,amount=s['paid'],cash_transfer=transfer,**extra)
     elif op==REQUEST:
         c=cs[b['household_ref']]
         row=_row(world,a,op,site,household=c['id'],charter_digest=digest(c),

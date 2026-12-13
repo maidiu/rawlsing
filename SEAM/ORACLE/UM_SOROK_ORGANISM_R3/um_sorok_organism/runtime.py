@@ -192,6 +192,11 @@ def actor_received_sign_surface(cue):
     if cue.get('kind')=='own_detailed_wage_payment' and cue.get('modality')=='visual':
         amount=cue.get('paid_amount')
         if type(amount) in (int,float) and 0<amount<1e12:row['own_paid_amount']=amount
+    if cue.get('kind')=='own_earned_payments_review' and cue.get('modality')=='visual':
+        sources=cue.get('reviewed_sources')
+        if isinstance(sources,list) and len(sources)<=24:
+            row['reviewed_own_payment_amounts']=[{k:copy(s[k]) for k in ('source_kind','paid','due','unpaid') if k in s}
+                for s in sources if isinstance(s,dict) and s.get('source_kind') in ('AGGREGATE_WAGE','ACTUAL_ARREARS_REPAYMENT')]
     if cue.get('kind')=='addressed_earned_household_terms' and cue.get('modality')=='visual':
         amount=cue.get('amount');expiry=cue.get('expires_at')
         if (type(amount) in (int,float) and 0<amount<1e12 and type(expiry) is int
@@ -1997,7 +2002,7 @@ class ConstitutiveRuntime:
             # actual recipient's independently filtered access may retain it.
             # The passage of time must not turn received assent into either
             # omniscient knowledge or a lost historical opportunity.
-            for field in ('occasion_offer_cue_ref','occasion_response_cue_ref','own_contribution_payment_cue_ref','own_arrival_cue_ref','earned_payment_cue_ref','earned_terms_cue_ref'):
+            for field in ('occasion_offer_cue_ref','occasion_response_cue_ref','own_contribution_payment_cue_ref','own_arrival_cue_ref','earned_payment_cue_ref','earned_terms_cue_ref','earned_review_cue_ref'):
                 if summary.get(field) is not None:contribution_refs.add(summary[field])
             personal_cues += [x for x in access.cues if x['id'] in contribution_refs
                               and x['id'] not in {c['id'] for c in personal_cues}]
