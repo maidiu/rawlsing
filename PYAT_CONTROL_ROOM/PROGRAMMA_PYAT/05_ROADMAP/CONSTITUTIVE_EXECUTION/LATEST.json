@@ -1,0 +1,43 @@
+{
+  "schema": "PYAT_CEI_LATEST@1",
+  "release": "R3",
+  "state": "DOCUMENTARY_BOOTSTRAP_PUBLISHED_NOT_DISPATCHED",
+  "content_commit": "c411065827017942f167153e5536101a5ce0c260",
+  "content_manifest_sha256": "173232840be8d7969ecd888da83cf75b61aa1acfe91c047572eb2e8ab1e83281",
+  "founding_file_count": 35,
+  "manifest": "https://github.com/maidiu/rawlsing/blob/c411065827017942f167153e5536101a5ce0c260/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/MANIFEST.json",
+  "immutable_foundation": "https://github.com/maidiu/rawlsing/blob/c411065827017942f167153e5536101a5ce0c260/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/00_START_HERE.md",
+  "live_start": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/00_START_HERE.md",
+  "status": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/STATUS.json",
+  "initial_live_status_sha256": "9745446eb13734a6c4b57e9d2c6fdd6dbbfde8cc2316842e98fb90a07035bafc",
+  "initial_live_status_note": "publication checkpoint only; later STATUS and per-role frontiers are live overlays, not required to equal frozen founding preimages",
+  "drive_home": "https://drive.google.com/drive/folders/18UOnBdbTHwpfiAETPSgUW3dVfxz0HPM4",
+  "library_home": "/Rawlsing/PYAT-G4-HQ/CONSTITUTIVE_EXECUTION",
+  "coordination_pr": "https://github.com/maidiu/rawlsing/pull/1527",
+  "role_lanes": {
+    "A": {
+      "branch": "agent/pyat-cei-common-20261213-r1",
+      "frontier": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/CURRENT_FRONTIER_A.md",
+      "evergreen": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/ROLES/A_EVERGREEN.md"
+    },
+    "B": {
+      "branch": "agent/pyat-cei-b-20261213-r1",
+      "frontier": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-b-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/CURRENT_FRONTIER_B.md",
+      "evergreen": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/ROLES/B_EVERGREEN.md"
+    },
+    "C": {
+      "branch": "agent/pyat-cei-c-20261213-r1",
+      "frontier": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-c-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/CURRENT_FRONTIER_C.md",
+      "evergreen": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/ROLES/C_EVERGREEN.md"
+    },
+    "D": {
+      "branch": "agent/pyat-cei-d-20261213-r1",
+      "frontier": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-d-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/CURRENT_FRONTIER_D.md",
+      "evergreen": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/ROLES/D_EVERGREEN.md"
+    }
+  },
+  "selected_release": null,
+  "native_receiving": "NOT_ESTABLISHED",
+  "sync_contract": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/10_CROSS_SURFACE_CUSTODY.md",
+  "scope": "35 exact founding files at content commit; STATUS/LATEST and role frontiers separately versioned. No selection, dispatch, protected write or science grant. Live pointer parity is verified by separate readback; cross-account and automatic sync not established."
+}
