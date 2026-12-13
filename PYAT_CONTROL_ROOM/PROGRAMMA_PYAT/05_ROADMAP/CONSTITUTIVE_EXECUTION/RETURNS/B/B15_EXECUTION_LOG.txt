@@ -1,0 +1,45 @@
+FINAL B15 NEW COURT (6 tests):
+False aligned repertoire FF selected reads [16, 13] B14 unary advice [13, 13]
+.OPPOSED contradictory repertoire FF selected reads [16, 13] B14 unary advice [13, 13]
+.sufficient: 16 FF blobs; corrupt unselected offered root unopened
+.same exact query reuses authenticated unit; wrong predicate and visited-root revocation refused
+..full/selected FF01 and observation refs agree at 3 anchor choices, 13 CAS; selected wrong root and duplicate exact route refused
+.
+6 passed in 12.62s
+
+INHERITED REGRESSION (same final code; 19 tests):
+full archive unique CAS reads 20; selected 2 units 16; one/100 repeated 13; zero new I03
+..fresh independently fixture-issued joint becomes reusable across two separately guarded retained roots
+...sufficient: one actual scheduler visit, two unary roots, no joint read
+.False: two actual scheduler visits; observed intersection 1/2, UNDEFINED_CONDITION__REVISE_DEMAND; selected roots 13+13+13
+.OPPOSED: two actual scheduler visits; observed intersection 0, OBSERVED_JOINT_DECISIONS_RESOLVED; selected roots 13+13+13
+............
+19 passed in 14.20s
+
+INITIAL ANCHOR TEST RED (incorrect expected blob count; implementation unchanged):
+False aligned repertoire FF selected reads [16, 13] B14 unary advice [13, 13]
+.OPPOSED contradictory repertoire FF selected reads [16, 13] B14 unary advice [13, 13]
+.sufficient: 16 FF blobs; corrupt unselected offered root unopened
+.same exact query reuses authenticated unit; wrong predicate and visited-root revocation refused
+..F
+=================================== FAILURES ===================================
+_________________ test_selected_anchor_parity_and_foreign_root _________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-11/test_selected_anchor_parity_an0')
+
+    def test_selected_anchor_parity_and_foreign_root(tmp_path):
+        e,menu,plan,*_=setup(tmp_path);s=session(plan);q=menu['entitlement']['question']
+        with s:
+            for index in (0,1,None,0):
+                a=s.ask(replace(q,conditioner_index=index))
+                full=e['cold'].read_s04(q.query_ref,conditioner_index=index)
+                assert a.original.receipt.ref==full.first_consumer.receipt.ref
+                assert a.original.knowledge.ref==full.first_consumer.knowledge.ref
+                assert a.observation_scope.ref==full.observation_scope.ref
+>               assert s.stats()['selected_sources'][0]['blobs_read']==14
+E               assert 13 == 14
+
+returns/B15_SELECTED_CONCEPT_COURT.py:107: AssertionError
+=========================== short test summary info ============================
+FAILED returns/B15_SELECTED_CONCEPT_COURT.py::test_selected_anchor_parity_and_foreign_root - assert 13 == 14
+1 failed, 5 passed in 12.51s
