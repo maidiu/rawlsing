@@ -365,6 +365,7 @@ CONTEXTUAL_MEANING_OFFER_FIELDS={
     "PROCUREMENT_FORMED_INQUIRY":"historically_possible_procurement_formed_inquiries",
     "PUBLIC_DESTINATION_ARRIVAL":"historically_possible_public_destination_arrivals",
     "STOCK_INPUT_CHANGE":"historically_possible_stock_input_changes",
+    "STOCK_CIRCULATION_RESULT":"historically_possible_stock_circulation_results",
 }
 
 def contextual_meaning_operations():
@@ -3473,6 +3474,80 @@ class ConditionalPolicy:
                 return self.local.propose(task,fallback)
         self.routes["existing_local_"+task]+=1
         return self.local.propose(task,packet)
+
+def separate_dynamic_election_sources(world,actors,days,active,explicit_refs,electors):
+    """Keep the existing continuity cut, but do not spend the same acquired
+    source as both its dynamically included routine and an elected course.
+    Native election remains the authority for the actual offered choices.
+    Explicit authored baseline is never silently removed.
+    """
+    from um_sorok_organism.release_course_election import (
+        release_course_options,company_course_options,ordinary_own_course_options)
+    domain=set()
+    for aid in electors:
+        for reader in (release_course_options,company_course_options,ordinary_own_course_options):
+            domain.update((aid,q["source_ref"]) for q in reader(world,actors[aid],days))
+    return [p for p in active if p["source_ref"] in explicit_refs
+            or (p["actor"],p["source_ref"]) not in domain]
+
+
+def project_actual_course_period(world,receipt,event):
+    """Analyst-only, compact projection of native election and settlement.
+    No retrospective actor receipt, psychological interpretation or new writer.
+    The existing native material-delivery reader distinguishes time allocated
+    from the actual delivery of food, wages and purchases.
+    """
+    from um_sorok_organism.prospective_course_selection import settle_policy_elections
+    from um_sorok_organism.prospective_course_statement import own_material_delivery
+    period=receipt["period"];elections=receipt["prospective_course_policy_elections"]
+    settled=receipt["prospective_course_material_settlements"]
+    payload=event["envelope"]["payload"]
+    require(event["kind"]=="COMPRESSED_ORDINARY_LIFE" and event["id"]==receipt["receipt"]
+            and event["clock"]==period["end"] and payload["period"]==period
+            and payload["prospective_course_policy_elections"]==elections
+            and payload["prospective_course_material_settlements"]==settled,
+            "GEN_COURSE_PERIOD_RECEIPT_DIVERGENCE")
+    require(settle_policy_elections(world,period,elections)==settled,
+            "GEN_COURSE_PERIOD_SETTLEMENT_DIVERGENCE")
+    by_actor={}
+    for e,q in zip(elections,settled):
+        aid=e["actor"]
+        require(aid==q["actor"] and aid not in by_actor
+                and q["policy_election_ref"]==e["id"],"GEN_COURSE_PERIOD_ACTOR_DIVERGENCE")
+        offers={row["option"]["option_id"]:row["option"] for row in e["issued_options"]}
+        rows=[]
+        for outcome in q["outcomes"]:
+            option=offers[outcome["option_id"]]
+            row={k:outcome[k] for k in ("option_id","source_ref","operation","scope","status",
+                  "effective_modeled_hours","withheld_family","release_time_use_ref",
+                  "supported_practice_ref","supported_practice_hours") if k in outcome}
+            row.update(project_ref=option["project_ref"],location=option["location"])
+            if outcome["status"]=="ELECTED_AND_ALLOCATED":
+                delivery=own_material_delivery(world,period,aid,outcome,option,ordinary=True)
+                if delivery is not None:row["actual_own_material_delivery"]=delivery
+            rows.append(row)
+        by_actor[aid]={"election_ref":e["id"],"settlement_ref":q["id"],
+                       "no_issued_courses":q["no_issued_courses"],"outcomes":rows}
+    return detached({"native_receipt":event["id"],"chain_hash":event["chain_hash"],
+        "period_ref":period["id"],"allocation_ref":period["qualified_material_time_allocation_ref"],
+        "start":period["start"],"end":period["end"],"by_actor":by_actor,
+        "analyst_only_not_experienced_occurrence":True})
+
+
+def checkpoint_course_afterlives(history):
+    """Derived from the exact preceding P2 journal, never actor-accessible."""
+    require(digest(history["records"])==history["history_hash"],"GEN_COURSE_HISTORY_DIVERGENCE")
+    events=[]
+    for record in history["records"]:
+        rows=record["objective"].get("interval_course_results_analyst_only",[])
+        if not rows:continue
+        require(all(q["chain_hash"] in record["readset"] for q in rows),
+                "GEN_COURSE_HISTORY_UNBOUND")
+        events.append({"event_id":record["event_id"],"periods":rows})
+    if not events:return None
+    return detached({"batch_id":history["batch_id"],"history_hash":history["history_hash"],
+        "events":events,"not_actor_access_or_observed_daily_occurrences":True})
+
 
 class ModernDevelopmentOwner:
     """Adapter to the existing modern runtime, not an independent state writer.

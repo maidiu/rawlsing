@@ -30,6 +30,32 @@ def opts(p):return dict(endpoint=p.endpoint,model=p.model,api_key="not-a-key",
     completion_limit_field="max_tokens",metrics_capacity=128)
 
 class HandoffCourt(unittest.TestCase):
+    def test_historical_wire_optional_owner_and_exact_move_instruction(self):
+        from types import SimpleNamespace
+        from importlib import import_module
+        owner="um_sorok_organism.household_reproduction"
+        def missing(name):
+            if name==owner:raise ModuleNotFoundError(name,name=name)
+            return import_module(name)
+        def supported(name):
+            if name==owner:return SimpleNamespace(_procurement_inquiry_option=lambda:None)
+            return import_module(name)
+        def broken(name):
+            if name==owner:raise ModuleNotFoundError("dependency",name="dependency")
+            return import_module(name)
+        for profile in (SONNET,DEEP):
+            for loader,present in ((missing,False),(supported,True)):
+                with patch("um_sorok_organism.inference_handoffs.prompt",return_value=("BASE",())),patch("importlib.import_module",side_effect=loader):
+                    wire,_=compile_wire(profile,"developmental_checkpoint",{"mode":"BOOTSTRAP"},"unused",{},100,"max_tokens")
+                    self.assertIn("For an actual issued historical MOVE",system(wire))
+                    self.assertEqual("Procurement-formed inquiry:" in system(wire),present)
+                    terminal,_=compile_wire(profile,"developmental_checkpoint",{"mode":"TERMINAL"},"unused",{},100,"max_tokens")
+                    self.assertNotIn("For an actual issued historical MOVE",system(terminal))
+                    self.assertNotIn("Procurement-formed inquiry:",system(terminal))
+            with patch("um_sorok_organism.inference_handoffs.prompt",return_value=("BASE",())),patch("importlib.import_module",side_effect=broken):
+                with self.assertRaisesRegex(ModuleNotFoundError,"dependency"):
+                    compile_wire(profile,"developmental_checkpoint",{"mode":"BOOTSTRAP"},"unused",{},100,"max_tokens")
+
     def test_development_local_relay_exact_phase_and_bounded_inverse(self):
         from copy import deepcopy
         from um_sorok_organism.live_psychological_llm import (

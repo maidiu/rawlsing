@@ -1932,13 +1932,18 @@ def compile_wire(profile,task,packet,incumbent,body,cap,cap_field):
     if task=="actor_attempt" and profile.actor_attempt_scaffold:
         instructions+=actor_attempt_index_instructions(packet)
     if task=="live_conditional_turn" or task=="developmental_checkpoint" and packet.get("mode")!="TERMINAL":
-        incumbent+="\nFor an actual issued historical MOVE, use option_match with grounds_status:HISTORICALLY_FAMILIAR_DESTINATION or FICTIONAL_AGGREGATE_HISTORICAL_DESTINATION, and world_request:{operation:MOVE,addressed_party_ref:null,material_object_ref:site}. The former requires own lived receipt; the latter only fictional aggregate antecedent. Neither proves present entry, route, destination success, conscious memory or another's history. Do not substitute one source kind for the other. A later lived receipt can change the available source kind; an exact old rule then remains unmet."
+        instructions+="\nFor an actual issued historical MOVE, use option_match with grounds_status:HISTORICALLY_FAMILIAR_DESTINATION or FICTIONAL_AGGREGATE_HISTORICAL_DESTINATION, and world_request:{operation:MOVE,addressed_party_ref:null,material_object_ref:site}. The former requires own lived receipt; the latter only fictional aggregate antecedent. Neither proves present entry, route, destination success, conscious memory or another's history. Do not substitute one source kind for the other. A later lived receipt can change the available source kind; an exact old rule then remains unmet."
     if task=="live_conditional_turn" or task=="developmental_checkpoint" and packet.get("mode")!="TERMINAL":
         from um_sorok_organism import practical_inquiry
         if callable(getattr(practical_inquiry,"public_destination_option",None)):
             instructions+="\nPublicly received destination selection uses grounds_status:PERSONALLY_INSPECTED_PUBLIC_DESTINATION, exact MOVE world_request, and received_destination_source:{notice_ref,destination_ref,exposure_ref?}. A current indexed selection binds its exact exposure; an explicitly conditional future rule may name the existing notice and destination without predicting a future receipt. Another notice, unbound source or mere remembered name does not substitute for it. Present access, route, consent and arrival remain unknown."
     if task=="live_conditional_turn" or task=="developmental_checkpoint" and packet.get("mode")!="TERMINAL":
-        from um_sorok_organism import household_reproduction
+        from importlib import import_module
+        try:
+            household_reproduction=import_module("um_sorok_organism.household_reproduction")
+        except ModuleNotFoundError as exc:
+            if exc.name!="um_sorok_organism.household_reproduction":raise
+            household_reproduction=None
         if callable(getattr(household_reproduction,"_procurement_inquiry_option",None)):
             instructions+="\nProcurement-formed inquiry: select INSPECT, grounds_status RECRUITED_PROCUREMENT_FORM_AND_PRESENT_PUBLIC_NOTICE, exact world_request for the present notice and procurement_form_source:{form_ref,course_ref}. The computer binds the actual recruited form and independently issued notice; no new public words, inferred motive, or automatic inquiry. If this specific source is unmet, a different historical procurement inquiry is not an implicit substitute. A separate generic inspection or other issued action is lawful without the historical attribution."
     if task=="live_conditional_turn" and profile.live_principal_scaffold:
