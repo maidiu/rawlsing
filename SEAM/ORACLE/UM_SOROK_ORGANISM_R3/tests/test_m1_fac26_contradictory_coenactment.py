@@ -269,6 +269,16 @@ class ContradictoryCoenactment(unittest.TestCase):
                                       and q.get('ref')=='new-rest'],[route['id']])
                     from um_sorok_organism.relational_metabolism import project_coenactment_association
                     self.assertIsNotNone(project_coenactment_association(a,route))
+                    self.assertIn(origin['current_receipt_ref'],after.readset)
+                    self.assertIn(origin['coenactment_ref'],after.readset)
+                    # The acquired route remains standing but cannot revive
+                    # a lifecycle-dormant or bodily ineligible target.
+                    cut=copy.deepcopy(a);cut['forms']['new-rest']['lifecycle']='DORMANT'
+                    self.assertIsNotNone(project_coenactment_association(cut,route))
+                    self.assertNotIn('new-rest',{q['id'] for q in compose(materialize(cut,world),actor_access(cut,world)).recruited})
+                    cut=copy.deepcopy(a);cut['forms']['new-rest']['body_min']=1.0;cut['body']['motor']=.5
+                    self.assertIsNotNone(project_coenactment_association(cut,route))
+                    self.assertNotIn('new-rest',{q['id'] for q in compose(materialize(cut,world),actor_access(cut,world)).recruited})
                     cut=copy.deepcopy(a);cut['evidence_paths']=[p for p in cut['evidence_paths'] if p.get('event')!=origin['current_event_ref']]
                     self.assertIsNone(project_coenactment_association(cut,route))
                     cut=copy.deepcopy(a);cut['relational_motifs']=[m for m in cut['relational_motifs'] if m['id']!=route['id']]

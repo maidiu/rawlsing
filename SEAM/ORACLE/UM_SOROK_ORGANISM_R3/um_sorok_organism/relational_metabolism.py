@@ -205,6 +205,15 @@ def derive_relational_metabolism(constitution, access, active_forms, inhibited):
             elif effect["kind"] == "RECRUIT_FORM":
                 if any((source,effect['target_form']) in partitions for source in sources):
                     continue
+                association=motif.get('coenactment_association_origin')
+                if association:
+                    readset.update(association['source_form_refs'])
+                    readset.update(association[k] for k in ('id','target_form_ref','target_origin_event_ref',
+                        'target_origin_episode_ref','coenactment_formation_source_ref','coenactment_ref',
+                        'current_event_ref','current_experience_ref','current_episode_ref','current_receipt_ref','current_sign_ref'))
+                    for version in association['operative_motif_versions']:
+                        readset.add(version['motif_ref'])
+                        if version['effect_revision_ref']:readset.add(version['effect_revision_ref'])
                 recruitment_candidates.append({
                     "target_form": effect["target_form"],
                     "motif_ref": mid,
@@ -646,8 +655,7 @@ def _coenactment_association_basis(actor,target_ref,event,experience_ref):
             or now.get('actor_felt_attempt') not in ('SING','REST')
             or now.get('selected_project_refs') or now.get('selected_addressed_party_ref')
             or target.get('scope',{}).get('locations')!=[now['location']]
-            or target.get('scope',{}).get('counterpart')
-            or not historical_form_standing(actor,target)):return None
+            or target.get('scope',{}).get('counterpart')):return None
     paths=actor.get('evidence_paths',[])
     current=[p for p in paths if p.get('event')==event and p.get('experience_ref')==experience_ref]
     if len(current)!=1:return None
@@ -662,7 +670,15 @@ def _coenactment_association_basis(actor,target_ref,event,experience_ref):
              if ((p.get('pre_world_operative_policy_witness_analytic_only') or {}).get('relational_coenactment') or {}).get('id')==joint.get('coenactment_ref')]
     if len(earlier)!=1:return None
     election=earlier[0]['pre_world_operative_policy_witness_analytic_only']['relational_coenactment']
-    if digest(election)!=joint.get('coenactment_digest'):return None
+    original=_coactivation_receipt(actor,earlier[0])
+    if (digest(election)!=joint.get('coenactment_digest') or not original
+            or original['receipt_clock']>=prior['clock']
+            or target_ref in original['form_origin_digests']):return None
+    # Enforce historical direction before entering the specialized standing
+    # reader. The later target cannot be one of its own earlier sources.
+    direct_refs=([election.get('direct_form_ref')] if election.get('direct_form_ref') else [])
+    direct_refs.extend(q.get('form_ref') for q in election.get('additional_direct_grounds',[])+election.get('retained_opposition',[]))
+    if target_ref in direct_refs or any(ref not in original['form_origin_digests'] for ref in direct_refs):return None
     # All original mediated configurations contribute their source forms.
     # Respect the native motif arity; do not truncate or invent a substitute.
     grounds=[election,*election.get('additional_mediated_grounds',[]),*election.get('retained_mediated_opposition',[])]
@@ -673,11 +689,12 @@ def _coenactment_association_basis(actor,target_ref,event,experience_ref):
         if len(matches)!=1:return None
         m=matches[0];origin=m.get('coactivation_origin')
         if not isinstance(origin,dict) or digest(origin)!=g.get('motif_origin_digest'):return None
+        refs=set(m['source_forms'])
+        if (target_ref in refs or not refs<=set(original['form_origin_digests'])):return None
         projected=project_coactivation_motif(actor,m)
         if not projected:return None
         before=[v for v in projected.get('coactivation_effect_revisions',[]) if v['basis']['clock']<=receipt['pre_clock']]
         e=before[-1]['new_effect'] if before else m.get('coactivation_initial_effect',m['effects'][0])
-        refs=set(m['source_forms'])
         if (e.get('kind')!='RELATION_MEDIATION' or e.get('mediated_action')!=now['actor_felt_attempt']
                 or e.get('target') not in direct or not refs<=direct|inhibited
                 or any(ref not in actor['forms'] or digest(actor['forms'][ref].get('origin'))!=receipt['form_origin_digests'].get(ref)
@@ -688,7 +705,7 @@ def _coenactment_association_basis(actor,target_ref,event,experience_ref):
         versions.append({'motif_ref':m['id'],'effect_digest':digest(e),
                          'effect_revision_ref':before[-1]['id'] if before else None})
     if (not approach or not 2<=len(sources)<=4 or target_ref in sources
-            or not sources&direct):return None
+            or not sources&direct or not historical_form_standing(actor,target)):return None
     basis={'actor':actor['id'],'location':now['location'],'target_form_ref':target_ref,
            'target_formation_digest':digest(formation),'target_origin_event_ref':formation['event'],
            'target_origin_episode_ref':prior['id'],'target_origin_episode_digest':digest(prior),
@@ -720,9 +737,13 @@ def possible_coenactment_associations(actor,experience,event):
 
 
 def _coenactment_association_effect_allowed(motif,b):
-    return (sorted(motif.get('source_forms',[]))==b['source_form_refs']
+    refs=motif.get('source_forms')
+    return (isinstance(refs,list) and all(isinstance(ref,str) for ref in refs)
+            and sorted(refs)==b.get('source_form_refs')
+            and isinstance(b.get('location'),str)
             and motif.get('locations')==[b['location']] and not motif.get('cue_terms')
             and motif.get('witnessed_source_actor_ref') is None
+            and isinstance(b.get('target_form_ref'),str)
             and motif.get('effects')==[{'kind':'RECRUIT_FORM','target_form':b['target_form_ref']}])
 
 
@@ -731,7 +752,9 @@ def project_coenactment_association(actor,motif):
     if (not isinstance(b,dict) or any(k in motif for k in
             ('coactivation_origin','care_authority_mediation_basis','affective_motif_origin'))
             or b.get('id')!=stable_id('coenactment_association_basis',{k:v for k,v in b.items() if k!='id'})):return None
-    if (motif.get('origin')!=[b.get('current_event_ref')]
+    if (any(not isinstance(b.get(k),str) or not b[k] for k in
+            ('target_form_ref','current_event_ref','current_experience_ref'))
+            or motif.get('origin')!=[b.get('current_event_ref')]
             or motif.get('experience_ref')!=b.get('current_experience_ref')
             or motif.get('status') not in ('ACTIVE','DORMANT')
             or not _coenactment_association_effect_allowed(motif,b)):return None
