@@ -1,7 +1,7 @@
 {
   "kind": "FACSEAMILE_R70_FIRST_NATIVE_RECEIVING_NOT_SELECTED",
-  "common_commit": "d0fbc0181e21bd01f50a6faf08849153368690da",
-  "plan_blob": "5f9d01911d3a2a017cc9935897493c7b7837719d",
+  "common_commit": "3642770c9c5f5c3dbcf5914f7bf2921b2598fe1b",
+  "plan_blob": "7904846fee5327c1d222bdcc0f2b2d5930c5763a",
   "generator_blob": "c74562ab50c6c4e67a062acf4e99272829f64463",
   "source_apply_r69_sha256": "db1e4aab505e167569127063664894d47a821a374d8fdcad72763f2606a4bba1",
   "base": {
@@ -18,5 +18,10 @@
   "known_output": {
     "payloads": 1412
   },
-  "scope": "First execution from exact authenticated R69. No selected or grade change."
+  "scope": "First execution from exact authenticated R69. No selected or grade change.",
+  "previous_refusal": {
+    "run": 49075666853,
+    "job": 150959004932,
+    "cold_query_job": 150959589549
+  }
 }
