@@ -435,6 +435,93 @@ def _coactivation_motif_standing(actor,motif):
             and motif.get('experience_ref')==current['experience_ref'])
 
 
+def _elected_contradiction_revaluation(actor,motif,row,episode,previous_ref,previous_effect):
+    """An own performed election can occasion revaluation of one mediation.
+
+    The prior operative effect is supplied by the incumbent revision reader.
+    Re-read the retained election and contemporaneous mediation receipts,
+    never today's effects of the other motifs (which may have since changed).
+    Do not recursively project this motif through its own new revision.
+    """
+    from .psychodynamics import coenactment_current_partition,coenactment_mediated_ground
+    paths=[p for p in actor.get('evidence_paths',[]) if p.get('event')==row['event_ref']
+           and p.get('experience_ref')==row['experience_ref']]
+    if len(paths)!=1:return None
+    path=paths[0];w=path.get('pre_world_operative_policy_witness_analytic_only') or {}
+    election=w.get('relational_coenactment')
+    if not isinstance(election,dict):return None
+    partition=coenactment_current_partition(election)
+    if not partition:return None
+    support,opposed=partition
+    op=episode['actor_felt_attempt'];clock=row['pre_clock']
+    # A mere independently performed operation is not evidence of an
+    # elected contradictory course. Require a witnessed contrary mediation.
+    contrary=election.get('retained_mediated_opposition',[])
+    if (not contrary or not opposed or election.get('semantic_selection_only') is not True
+            or election.get('contradiction_not_resolved_by_positive_joint_course') is not True
+            or election.get('id')!=stable_id('relational_coenactment',{k:v for k,v in election.items() if k!='id'})
+            or election.get('actor')!=actor['id'] or election.get('location')!=row['location']
+            or election.get('operation')!=op or election.get('as_of_clock')!=clock
+            or w.get('actor')!=actor['id'] or w.get('as_of_clock')!=clock
+            or w.get('chosen_operation')!=op
+            or w.get('policy_path')!='SEMANTIC_EXPLICIT_RELATIONAL_COENACTMENT_NOT_CAUSAL_PROOF'
+            or w.get('recruited_ground_refs_at_choice')!=support
+            or w.get('retained_countercurrent_refs')!=opposed
+            or w.get('affected_option_refs')!=[election.get('option_ref')]
+            or not isinstance(election.get('option_ref'),str)
+            or path.get('practical_option_ref')!=election['option_ref']
+            or episode.get('selected_practical_option_ref')!=election['option_ref']
+            or episode.get('selected_project_refs')!=[] or w.get('selected_project_refs')!=[]
+            or episode.get('selected_addressed_party_ref') is not None
+            or episode.get('selected_possible_end_trial_ref') is not None
+            or _coactivation_receipt(actor,path)!=row):return None
+    # These revisions concern the elected activity, not a new attribution
+    # of material-object significance. Keep the initial extension local
+    # to targetless SING/REST; other operations need their own exact joins.
+    if op not in ('SING','REST') or 'practical_binding' in election:return None
+    if election['option_ref']!=stable_id('practical_option',{'actor':actor['id'],'clock':clock,'action':op,'project_ref':None}):return None
+    keys=('motif_ref','motif_origin_digest','motif_effect_digest',
+          'motif_effect_revision_ref','motif_origin_receipt_refs','mediated_current')
+    primary={k:election.get(k) for k in keys}
+    grounds=[primary,*election.get('additional_mediated_grounds',[]),*contrary]
+    direct=set(row['direct_form_refs']);inhibited=set(row['reached_inhibited_form_refs'])
+    found=[];actual=[]
+    for g in grounds:
+        mid=g.get('motif_ref');current=g.get('mediated_current')
+        if not isinstance(current,dict):return None
+        matches=[m for m in actor.get('relational_motifs',[]) if m.get('id')==mid]
+        if len(matches)!=1:return None
+        m=matches[0];origin=m.get('coactivation_origin')
+        if not isinstance(origin,dict) or digest(origin)!=g.get('motif_origin_digest'):return None
+        # Conserve the exact recorded pre-election version of each other
+        # mediation, without invoking their current revision projections.
+        history=m.get('coactivation_effect_revisions',[])
+        versions=[v for v in history if v.get('basis',{}).get('clock',clock+1)<=clock]
+        prior=versions[-1]['id'] if versions else None
+        effect=versions[-1]['new_effect'] if versions else m.get('coactivation_initial_effect',m['effects'][0])
+        if mid==motif['id']:
+            if prior!=previous_ref or effect!=previous_effect:return None
+            found.append(g)
+        at={**m,'effects':[effect],'coactivation_effect_revisions':versions}
+        if coenactment_mediated_ground(at,current,op,current.get('polarity'))!=g:return None
+        sources=set(m['source_forms'])
+        exact={**{k:v for k,v in effect.items() if k!='kind'},'motif_ref':mid}
+        if (row.get('operative_mediations',[]).count(exact)!=1 or effect['target'] not in direct
+                or not sources<=direct|inhibited
+                or current.get('has_inhibited_source') is not bool(sources&inhibited)
+                or any(ref not in actor['forms'] or digest(actor['forms'][ref].get('origin'))!=row['form_origin_digests'].get(ref)
+                       for ref in sources)):return None
+        actual.append(exact)
+    if len(found)!=1:return None
+    signs=[s['cue_ref'] for s in episode.get('personally_perceived_sign_sources',[])
+           if s.get('source_actor')==actor['id'] and s.get('kind')=='performed_'+op.lower()]
+    if len(signs)!=1 or signs[0] not in path.get('received_cue_refs',[]):return None
+    return {'coenactment_ref':election['id'],'coenactment_digest':digest(election),
+            'own_performed_sign_ref':signs[0],'selected_mediation':copy(found[0]),
+            'actual_mediation_receipts':copy(actual),'retained_countercurrent_refs':copy(opposed),
+            'not_proof_of_resolution_or_automatic_revaluation':True}
+
+
 def _coactivation_revision_basis(actor,motif,row,previous_ref,previous_effect):
     """A new own performed course while the exact earlier mediation was operative.
 
@@ -456,14 +543,20 @@ def _coactivation_revision_basis(actor,motif,row,previous_ref,previous_effect):
     if (e.get('id')!=stable_id('personally_lived_genesis_episode',{'actor':actor['id'],'event':row['event_ref'],'experience':row['experience_ref']})
             or e.get('clock')!=row['receipt_clock'] or e.get('location')!=row['location']
             or e.get('selection_source')!='ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE'
-            or op in (None,'WAIT',previous_effect['mediated_action'])
+            or op in (None,'WAIT')
             or op not in motif['coactivation_origin']['direct_target_means'].get(previous_effect['target'],[])
             or not performed_episode(actor,e)):return None
+    elected=None
+    if op==previous_effect['mediated_action']:
+        elected=_elected_contradiction_revaluation(actor,motif,row,e,previous_ref,previous_effect)
+        if not elected:return None
     return {'actor':actor['id'],'motif_ref':motif['id'],'origin_digest':digest(motif['coactivation_origin']),
             'receipt_ref':row['id'],'receipt_digest':digest(row),'episode_ref':e['id'],'episode_digest':digest(e),
             'event_ref':row['event_ref'],'experience_ref':row['experience_ref'],'clock':row['receipt_clock'],
             'previous_revision_ref':previous_ref,'previous_effect':copy(previous_effect),
-            'actual_different_performed_operation':op,'not_proof_of_cause_or_resolution':True}
+            **({'actual_elected_contradictory_operation':op,'elected_contradiction_receipt':elected}
+               if elected else {'actual_different_performed_operation':op}),
+            'not_proof_of_cause_or_resolution':True}
 
 
 def project_coactivation_motif(actor,motif):
