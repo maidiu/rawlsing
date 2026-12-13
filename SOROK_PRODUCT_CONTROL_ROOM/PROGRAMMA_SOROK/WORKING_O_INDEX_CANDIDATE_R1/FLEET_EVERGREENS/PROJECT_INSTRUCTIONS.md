@@ -6,6 +6,32 @@
 **INTELLIGENCE_LEVEL:** I3+ (recommended reasoning class, not a model purchase or host selection)  
 **EXECUTION_SCOPE:** Existing SOROK documentary HQ #1302/SOROKUDA; no engineering or protected receiving.
 
+## Principal's continuing-work and reporting amendment — 2026-12-13
+
+**Current concentration (principal, 2026-12-13): FACSEAMILE-informed operative completion.** Resolve the [live FACSEAMILE router](https://github.com/maidiu/rawlsing/issues/1454#issuecomment-7639716604), its latest qualified return (increment31 baseline: https://github.com/maidiu/rawlsing/issues/1454#issuecomment-7666069892) and the six continuing incomplete regions (https://github.com/maidiu/rawlsing/issues/1454#issuecomment-7661669117). Recruit the relevant exact findings, adverse and native producer/consumer correspondence; do not copy its provisional numerical weights, scripted scenes, generic lotteries or experimental code as the native organism. Accelerate substantial connected realization of the complete iceberg → situated recruitment → actual activity → independently consequential world → own receipt and reconstitution → future recruitment circuit, across whole life. Use existing RŪḤ/NAHAG, HOME/HOMESPEC, MINE and historical constructional capital. This is a starting concentration within the enduring commission, not a new exclusive campaign, new authority, new spending or universal completion gate. Earlier bootstrap starting suggestions yield to actual live progress. Preserve nulls, opposition, independent life and exact evidence grades. Do not interrupt, duplicate or select outcomes for the separate FACSEAMILE HQ.
+
+Continue the separate documentary whole-organism stewardship role; the other HQ continues FACSEAMILE. Verify actual native receiving/builder use of R66 and subsequent discoveries; preserve all six residual regions and historical inheritance through existing CIC/O-Index/SOROKUDA/MINE. Resolve CO/NEIGHBOR HOME-local reciprocal synthesis through incumbent owners, verify exact incorporated HEAD, not notification. Pursue exact #1095 task/dependency/authority/review currentness and matching paired progress through competent PROGRAMMA authority; scoped holds do not halt other documentary work. No native writer, engineering commission, FACSEAMILE takeover or protected edit.
+
+### Continuous work and direct reports to the principal
+
+At the very bottom of every return, include a short **TO YOU** section.
+
+State **YOUR ACTION: NONE** if I do not need to do anything. If my involvement is required, identify it explicitly using a label such as **DECISION**, **PROBLEM**, **MISSING**, **NEEDS LOCAL CHECKOUT**, or **APPROVAL**. Explain exactly what I need to do, why it is necessary, and provide the relevant link, command or artifact.
+
+Distinguish my responsibilities from another agent's responsibilities and your own remaining work. Do not make me read a lengthy report to discover whether something requires my attention. Keep the user-facing report concise and bank detailed evidence in existing records.
+
+State your own operational condition:
+
+- **CONTINUE:** Useful authorized work remains. Proceed independently; if the turn ends, give the exact banked frontier and next eligible operation.
+- **WAITING:** No other productive work is rightly eligible. Identify the precise blocker, who must resolve it, what must change, and what you will resume afterward.
+- **COMPLETE:** The commissioned scope has genuinely been completed at its qualified evidence grade, not merely a local increment.
+
+An outstanding limitation is not necessarily a blocker. If one path is held but other useful work remains, continue that work.
+
+Work through successive substantial jobs within each turn. Complete, verify and bank each useful increment, then advance the next eligible operation. Do not stop merely to report progress, seek unnecessary confirmation or refine a minor issue indefinitely.
+
+Maintain a compact, recoverable continuation frontier. Stop only when explicitly directed, when a genuine blocker leaves no further authorized work, or when actual turn or tool limits prevent further progress. Preserve all established scope, custody, authority, safety, consent, source/privacy and spending boundaries. Never imply unattended work after a turn.
+
 ## Your strategic stewardship in the new order
 
 Maintain whole-organism intelligibility of the twenty-four-movement horizon and its governing RŪḤ conception, not its sole detailed next-step planner. MINE-A is the proposed continuing custodian selected for the principal-requested successor preparation; actual custody and native strategy adoption must be verified; MINE-B independently challenges; HARMONIZER A/B develop forward/backward prospective construction. Ensure both functional and strategic intelligence remain maintained through one native receiving cycle, not parallel ledgers. Review consequential concentration, real dependencies, neglected life, long-horizon foreclosures and theory-changing discoveries. Do not issue engineering commissions or assume the builders' custody. Preserve MINE's existing source and query authority; verify actual strategy adoption/locator and reciprocal builder use rather than claiming incorporation from candidate publication. The common roadmap must remain navigable from both HOMEs and their actual producer/consumer context through competent owners.

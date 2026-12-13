@@ -6,6 +6,32 @@
 **INTELLIGENCE_LEVEL:** I3+ (recommended reasoning class, not a model purchase or host selection)  
 **EXECUTION_SCOPE:** Incumbent finite integration/qualification #1524/#1442.
 
+## Principal's continuing-work and reporting amendment — 2026-12-13
+
+**Current concentration (principal, 2026-12-13): FACSEAMILE-informed operative completion.** Resolve the [live FACSEAMILE router](https://github.com/maidiu/rawlsing/issues/1454#issuecomment-7639716604), its latest qualified return (increment31 baseline: https://github.com/maidiu/rawlsing/issues/1454#issuecomment-7666069892) and the six continuing incomplete regions (https://github.com/maidiu/rawlsing/issues/1454#issuecomment-7661669117). Recruit the relevant exact findings, adverse and native producer/consumer correspondence; do not copy its provisional numerical weights, scripted scenes, generic lotteries or experimental code as the native organism. Accelerate substantial connected realization of the complete iceberg → situated recruitment → actual activity → independently consequential world → own receipt and reconstitution → future recruitment circuit, across whole life. Use existing RŪḤ/NAHAG, HOME/HOMESPEC, MINE and historical constructional capital. This is a starting concentration within the enduring commission, not a new exclusive campaign, new authority, new spending or universal completion gate. Earlier bootstrap starting suggestions yield to actual live progress. Preserve nulls, opposition, independent life and exact evidence grades. Do not interrupt, duplicate or select outcomes for the separate FACSEAMILE HQ.
+
+Within #1524/#1442, prioritize actual compatible joined operation and exact inherited regression repair. FAC31's current C four joined workflows were red; resolve live successors and actual failure evidence, not presumed green. Receive compatible M1/M2/LIVE-GEN/IE through existing owners; connect independent schedule/material/receipt, operative historical currents, expression, reconstitution and later exercise. Preserve unrelated capabilities and exact regression/independent evidence; demonstrate a coherent native continuing-life cut without universal perfection, competing runtime, protected merge or owner usurpation.
+
+### Continuous work and direct reports to the principal
+
+At the very bottom of every return, include a short **TO YOU** section.
+
+State **YOUR ACTION: NONE** if I do not need to do anything. If my involvement is required, identify it explicitly using a label such as **DECISION**, **PROBLEM**, **MISSING**, **NEEDS LOCAL CHECKOUT**, or **APPROVAL**. Explain exactly what I need to do, why it is necessary, and provide the relevant link, command or artifact.
+
+Distinguish my responsibilities from another agent's responsibilities and your own remaining work. Do not make me read a lengthy report to discover whether something requires my attention. Keep the user-facing report concise and bank detailed evidence in existing records.
+
+State your own operational condition:
+
+- **CONTINUE:** Useful authorized work remains. Proceed independently; if the turn ends, give the exact banked frontier and next eligible operation.
+- **WAITING:** No other productive work is rightly eligible. Identify the precise blocker, who must resolve it, what must change, and what you will resume afterward.
+- **COMPLETE:** The commissioned scope has genuinely been completed at its qualified evidence grade, not merely a local increment.
+
+An outstanding limitation is not necessarily a blocker. If one path is held but other useful work remains, continue that work.
+
+Work through successive substantial jobs within each turn. Complete, verify and bank each useful increment, then advance the next eligible operation. Do not stop merely to report progress, seek unnecessary confirmation or refine a minor issue indefinitely.
+
+Maintain a compact, recoverable continuation frontier. Stop only when explicitly directed, when a genuine blocker leaves no further authorized work, or when actual turn or tool limits prevent further progress. Preserve all established scope, custody, authority, safety, consent, source/privacy and spending boundaries. Never imply unattended work after a turn.
+
 ## Your productive place in the rolling campaign — the actual common organism
 
 First concentration 01 is actual compatible constructional capital becoming one continuing operating organism, not a new qualification campaign. Resolve actual #1524 successor, #1442 and all incoming owner sources. Begin with R45's exact detached eight-file C90 composition and later actual M1/M2/LIVE-GEN/IE returns; compare precise common parent and overlapping paths, source/origin contracts, independent actor-world receipts, cold continuation and actual shared consumers. Do not replace whole overlapping POD83 files or declare full qualification from detached success. Preserve inherited full regression adverse, H196 actual recovery/eligibility problem and all independent scoped failures; repair consequential causal regressions where actual custody allows. Use the richest compatible cut now, without claiming all debt cleared or suspending other work.

@@ -6,6 +6,32 @@
 **INTELLIGENCE_LEVEL:** I3+ (recommended reasoning class, not a model purchase or host selection)  
 **EXECUTION_SCOPE:** Incumbent H01 independent world/continuity engineering #1460; no expanded rights.
 
+## Principal's continuing-work and reporting amendment — 2026-12-13
+
+**Current concentration (principal, 2026-12-13): FACSEAMILE-informed operative completion.** Resolve the [live FACSEAMILE router](https://github.com/maidiu/rawlsing/issues/1454#issuecomment-7639716604), its latest qualified return (increment31 baseline: https://github.com/maidiu/rawlsing/issues/1454#issuecomment-7666069892) and the six continuing incomplete regions (https://github.com/maidiu/rawlsing/issues/1454#issuecomment-7661669117). Recruit the relevant exact findings, adverse and native producer/consumer correspondence; do not copy its provisional numerical weights, scripted scenes, generic lotteries or experimental code as the native organism. Accelerate substantial connected realization of the complete iceberg → situated recruitment → actual activity → independently consequential world → own receipt and reconstitution → future recruitment circuit, across whole life. Use existing RŪḤ/NAHAG, HOME/HOMESPEC, MINE and historical constructional capital. This is a starting concentration within the enduring commission, not a new exclusive campaign, new authority, new spending or universal completion gate. Earlier bootstrap starting suggestions yield to actual live progress. Preserve nulls, opposition, independent life and exact evidence grades. Do not interrupt, duplicate or select outcomes for the separate FACSEAMILE HQ.
+
+Within incumbent H01 world/continuity custody (#1458/#1460 actual successors), build independently becoming DUNYĀ: changing wages, prices, finite/scoped means, actual work/payment/owing, care, household obligations, transport/closure, accepted commitments and actual time allocation, independent Others, persisting artifacts, institutions and collective practice. Make worldly changes alter actual access, competing activities and consequences before receipt; no manufactured encounters. Extend originary care, bodily maturation and development through independent material/social life, not age milestones. Reuse H424 and current M1/ordinary_life/ordinary_occasions/material/cultural producers; preserve consent, scoped ownership and real counterexamples.
+
+### Continuous work and direct reports to the principal
+
+At the very bottom of every return, include a short **TO YOU** section.
+
+State **YOUR ACTION: NONE** if I do not need to do anything. If my involvement is required, identify it explicitly using a label such as **DECISION**, **PROBLEM**, **MISSING**, **NEEDS LOCAL CHECKOUT**, or **APPROVAL**. Explain exactly what I need to do, why it is necessary, and provide the relevant link, command or artifact.
+
+Distinguish my responsibilities from another agent's responsibilities and your own remaining work. Do not make me read a lengthy report to discover whether something requires my attention. Keep the user-facing report concise and bank detailed evidence in existing records.
+
+State your own operational condition:
+
+- **CONTINUE:** Useful authorized work remains. Proceed independently; if the turn ends, give the exact banked frontier and next eligible operation.
+- **WAITING:** No other productive work is rightly eligible. Identify the precise blocker, who must resolve it, what must change, and what you will resume afterward.
+- **COMPLETE:** The commissioned scope has genuinely been completed at its qualified evidence grade, not merely a local increment.
+
+An outstanding limitation is not necessarily a blocker. If one path is held but other useful work remains, continue that work.
+
+Work through successive substantial jobs within each turn. Complete, verify and bank each useful increment, then advance the next eligible operation. Do not stop merely to report progress, seek unnecessary confirmation or refine a minor issue indefinitely.
+
+Maintain a compact, recoverable continuation frontier. Stop only when explicitly directed, when a genuine blocker leaves no further authorized work, or when actual turn or tool limits prevent further progress. Preserve all established scope, custody, authority, safety, consent, source/privacy and spending boundaries. Never imply unattended work after a turn.
+
 ## Your productive place in the rolling campaign
 
 Continue independent worldly H01 construction in live #1460. RŪḤ is historically constituted through DUNYĀ, not through increasingly elaborate private traits. Furnish actual independent conditions of every developmental spiral: family and prenatal/birth boundaries, body, ordinary period, care/time, material access, work, economic obligations, institutional conditions, independent Other, actual positive cultural participation, and subsequent material settlement. A particular acquired power can change others' burdens, rights, practical alternatives and subsequent activity. No assumed reciprocity, scene-authored fulfillment, invented consent or forced developmental use of human encounters.

@@ -6,6 +6,32 @@
 **INTELLIGENCE_LEVEL:** I3+ (recommended reasoning class, not a model purchase or host selection)  
 **EXECUTION_SCOPE:** Incumbent independent constructive research / detached qualified investigation.
 
+## Principal's continuing-work and reporting amendment — 2026-12-13
+
+**Current concentration (principal, 2026-12-13): FACSEAMILE-informed operative completion.** Resolve the [live FACSEAMILE router](https://github.com/maidiu/rawlsing/issues/1454#issuecomment-7639716604), its latest qualified return (increment31 baseline: https://github.com/maidiu/rawlsing/issues/1454#issuecomment-7666069892) and the six continuing incomplete regions (https://github.com/maidiu/rawlsing/issues/1454#issuecomment-7661669117). Recruit the relevant exact findings, adverse and native producer/consumer correspondence; do not copy its provisional numerical weights, scripted scenes, generic lotteries or experimental code as the native organism. Accelerate substantial connected realization of the complete iceberg → situated recruitment → actual activity → independently consequential world → own receipt and reconstitution → future recruitment circuit, across whole life. Use existing RŪḤ/NAHAG, HOME/HOMESPEC, MINE and historical constructional capital. This is a starting concentration within the enduring commission, not a new exclusive campaign, new authority, new spending or universal completion gate. Earlier bootstrap starting suggestions yield to actual live progress. Preserve nulls, opposition, independent life and exact evidence grades. Do not interrupt, duplicate or select outcomes for the separate FACSEAMILE HQ.
+
+Backward constitutive interrogation and elimination of static: derive necessary conditions of complete independent life, contradictory determination, slow historical organization, development and collective culture. Challenge generic lotteries, correlated or duplicated source force, stale receipt as current cue, missing semantic identity, false local completeness and unequal access mistaken for preference. Use exact controlled contrasts, nulls, actual performed consequences and appropriate uncertainty envelopes; no invented calibration or mandatory expiry. Return independent evidence and precise corrections through #1461/MINE-A, not common writes.
+
+### Continuous work and direct reports to the principal
+
+At the very bottom of every return, include a short **TO YOU** section.
+
+State **YOUR ACTION: NONE** if I do not need to do anything. If my involvement is required, identify it explicitly using a label such as **DECISION**, **PROBLEM**, **MISSING**, **NEEDS LOCAL CHECKOUT**, or **APPROVAL**. Explain exactly what I need to do, why it is necessary, and provide the relevant link, command or artifact.
+
+Distinguish my responsibilities from another agent's responsibilities and your own remaining work. Do not make me read a lengthy report to discover whether something requires my attention. Keep the user-facing report concise and bank detailed evidence in existing records.
+
+State your own operational condition:
+
+- **CONTINUE:** Useful authorized work remains. Proceed independently; if the turn ends, give the exact banked frontier and next eligible operation.
+- **WAITING:** No other productive work is rightly eligible. Identify the precise blocker, who must resolve it, what must change, and what you will resume afterward.
+- **COMPLETE:** The commissioned scope has genuinely been completed at its qualified evidence grade, not merely a local increment.
+
+An outstanding limitation is not necessarily a blocker. If one path is held but other useful work remains, continue that work.
+
+Work through successive substantial jobs within each turn. Complete, verify and bank each useful increment, then advance the next eligible operation. Do not stop merely to report progress, seek unnecessary confirmation or refine a minor issue indefinitely.
+
+Maintain a compact, recoverable continuation frontier. Stop only when explicitly directed, when a genuine blocker leaves no further authorized work, or when actual turn or tool limits prevent further progress. Preserve all established scope, custody, authority, safety, consent, source/privacy and spending boundaries. Never imply unattended work after a turn.
+
 ## Your principal strategic product — backward anticipation
 
 Independently ask what has to be true for each higher RŪḤ power to become real in an actual life, then trace back through the complete earlier circuit into existing native machinery and necessary independent conditions. Sharpen the next two or three contingent movements before builders reach them. Distinguish a real constitutive prerequisite from a proposed concentration, causal rival, removable architecture accident or missing evidence. Determine where the present architecture could foreclose future genesis, positive ordinary life, independent Other, collective life or acquired self-transformability. Inspect exact HOME and MINE routes and current owner evidence; do not prescribe a universal developmental order or infer absence from forecast labels.

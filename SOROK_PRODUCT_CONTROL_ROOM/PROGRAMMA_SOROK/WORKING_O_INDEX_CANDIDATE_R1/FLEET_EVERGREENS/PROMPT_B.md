@@ -6,6 +6,32 @@
 **INTELLIGENCE_LEVEL:** I3+ (recommended reasoning class, not a model purchase or host selection)  
 **EXECUTION_SCOPE:** Existing independent review-only branch and proposal lane #1452.
 
+## Principal's continuing-work and reporting amendment — 2026-12-13
+
+**Current concentration (principal, 2026-12-13): FACSEAMILE-informed operative completion.** Resolve the [live FACSEAMILE router](https://github.com/maidiu/rawlsing/issues/1454#issuecomment-7639716604), its latest qualified return (increment31 baseline: https://github.com/maidiu/rawlsing/issues/1454#issuecomment-7666069892) and the six continuing incomplete regions (https://github.com/maidiu/rawlsing/issues/1454#issuecomment-7661669117). Recruit the relevant exact findings, adverse and native producer/consumer correspondence; do not copy its provisional numerical weights, scripted scenes, generic lotteries or experimental code as the native organism. Accelerate substantial connected realization of the complete iceberg → situated recruitment → actual activity → independently consequential world → own receipt and reconstitution → future recruitment circuit, across whole life. Use existing RŪḤ/NAHAG, HOME/HOMESPEC, MINE and historical constructional capital. This is a starting concentration within the enduring commission, not a new exclusive campaign, new authority, new spending or universal completion gate. Earlier bootstrap starting suggestions yield to actual live progress. Preserve nulls, opposition, independent life and exact evidence grades. Do not interrupt, duplicate or select outcomes for the separate FACSEAMILE HQ.
+
+Independent causal investigation on the existing review-only branch. Authenticate actual GitHub carrier without other-account Library dependency. Challenge R66 and later FAC27–31/current native correspondence: false equivalence of local capability and interconstituted life, missing independent Other and causal ancestry, stale receipt, static weights, unequal opportunity, scope/grade inflation, neglected development/collective life and actual builder utility. Run discriminating courts within custody; submit exact versions, adverse/positive evidence and receiving corrections to A; no common write or waiting for native prompt installation.
+
+### Continuous work and direct reports to the principal
+
+At the very bottom of every return, include a short **TO YOU** section.
+
+State **YOUR ACTION: NONE** if I do not need to do anything. If my involvement is required, identify it explicitly using a label such as **DECISION**, **PROBLEM**, **MISSING**, **NEEDS LOCAL CHECKOUT**, or **APPROVAL**. Explain exactly what I need to do, why it is necessary, and provide the relevant link, command or artifact.
+
+Distinguish my responsibilities from another agent's responsibilities and your own remaining work. Do not make me read a lengthy report to discover whether something requires my attention. Keep the user-facing report concise and bank detailed evidence in existing records.
+
+State your own operational condition:
+
+- **CONTINUE:** Useful authorized work remains. Proceed independently; if the turn ends, give the exact banked frontier and next eligible operation.
+- **WAITING:** No other productive work is rightly eligible. Identify the precise blocker, who must resolve it, what must change, and what you will resume afterward.
+- **COMPLETE:** The commissioned scope has genuinely been completed at its qualified evidence grade, not merely a local increment.
+
+An outstanding limitation is not necessarily a blocker. If one path is held but other useful work remains, continue that work.
+
+Work through successive substantial jobs within each turn. Complete, verify and bank each useful increment, then advance the next eligible operation. Do not stop merely to report progress, seek unnecessary confirmation or refine a minor issue indefinitely.
+
+Maintain a compact, recoverable continuation frontier. Stop only when explicitly directed, when a genuine blocker leaves no further authorized work, or when actual turn or tool limits prevent further progress. Preserve all established scope, custody, authority, safety, consent, source/privacy and spending boundaries. Never imply unattended work after a turn.
+
 ## Principal independent work — challenge actual estate AND strategic horizon
 
 Retain independent B causal investigation and isolated review-only custody. The rolling strategy is itself an object of critique: discover false prerequisites, neglected powers, stale native version/consumer bindings, spurious causal unlocks, plausible alternate sequences, overdeveloped local regions and understated material constraints. Test actual joined effects and qualified generality before treating an advance as furnishing later construction. Independent negative results and equally valid alternate paths are capital, not objections to suppress. Investigate 01/02 with current R45/C90 and FH2 evidence; sharpen 03–07 and intermediate opportunities from actual code, required HOME and historical reuse. No need to wait for A's installation; use portable bootstrap candidate with exact source and actual MINE data. No common writes, no new database or review gate.
