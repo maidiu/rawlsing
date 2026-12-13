@@ -1,0 +1,29 @@
+{
+  "id": "ROADMAP:S07.2",
+  "source_lock": {
+    "cut": "f66d102ff09d76b6a125307e775669222b363b1a",
+    "path": "PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/COMPONENT_STATUS.jsonl",
+    "blob": "50f5f0237b003648bd4282b257a0dcadaec34b00",
+    "policy": "UNRECEIVED_NAMED_CANDIDATE"
+  },
+  "expected_row_blob": "f72f250c980b383b675ac7df70a4ef5a5ea15a36",
+  "field": "g4_missing_task",
+  "expected_before": "Current nonpooling composition with uncovered mass/uncertainty then exact N9 receiver",
+  "proposed_after": "Current nonpooling composition with uncovered mass/uncertainty then exact N9 receiver\nCEI-B11 reports actual detached generated Q018/Q020 event/conditional constraint extension: 54/54 inherited, 60/60 combined, 1280 finite-lattice comparisons. Existing exact replay and feasible coupling owners retained. CEI-B12 reports 79/79 composed detached tests: independently fixture-issued unary I03->S2F, source removed, exact selected reader 13 CAS paths per root, relation and complete event result parity with in-memory owner. Finite union [1/2,1], one marginal point 1/2; explicit minimum met/impossible/unresolved/possibly undefined; Q020 simultaneous coverage lower bound 9/10 conditional on issued premises. Absent or wrong bridge held, mixed methods and same-source distinct unary roots refused; separately fixture-issued exact joint subsequently reusable. Acquisition entrypoint/kernel instrumented to raise during main cold test; no calls. No automatic fallback, joint construction, selected coupling, or new issuer. A13 exact owner patch composition reproduces B12 three tested postimages from actual #1447/#1443 unchanged preimages; compiled, not A runtime rerun. Nonpooled candidate event reader, actual N9 receiver still not established.",
+  "evidence": [
+    {
+      "commit": "dc8de3651d4ecebb161485e646e4a5b1c06c1fa0",
+      "path": "PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/B/20261213_B11_EVENT_CONSTRAINTS.md",
+      "blob": "bc9469559f544a01fe2fbf0a6ee08f80dc2705d6",
+      "grade": "INDEPENDENT_ROLE_REPORTED_EXECUTED_DETACHED_GENERATED_COMPONENT"
+    },
+    {
+      "commit": "af61a79ab04428762eea02839a0b82574067d416",
+      "path": "PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/B/20261213_B12_COLD_CONSTRAINTS.md",
+      "blob": "d3d9c9387b7348ac2a5b32d1fccb33e2b87d643d",
+      "grade": "INDEPENDENT_ROLE_REPORTED_EXECUTED_DETACHED_GENERATED_COMPOSITION"
+    }
+  ],
+  "justification": " Preserve exact preimage and append B11/B12 positive and adverse evidence; no status/rights edit. A13 same-preimage cumulative proposal supersedes older unreceived A proposal only.",
+  "adverse": " Generated fixture-only evidence; not native source authority, arbitrary multi-source/same-source bounds, live interval issuer or independent bridge revocation, actual N9/N10W/FF receiver, native-scale performance, G5 or protected adoption. Preserve source/local semantic authority, FORGE/FF pause and seven baseline locks."
+}
