@@ -324,6 +324,28 @@ class PrivateSelfReconstitution(unittest.TestCase):
                     ctl['social_affect']=val['id']
                     self.assertTrue(lived_affect_standing(aa,val))
                     self.assertEqual(val['scope'],{'locations':['workshop'],'counterpart':'b'})
+                    receipt=val['lived_affect']['basis']
+                    episode,=[e for e in aa['lived_genesis_episodes']
+                               if e['event_ref']==receipt['current_event_ref']
+                               and e['experience_ref']==receipt['current_experience_ref']]
+                    self.assertIsNone(episode['actor_felt_attempt'])
+                    self.assertEqual(episode['received_relief'],{})
+                    self.assertEqual(episode['selection_source'],'NO_OWN_SELECTED_ATTEMPT')
+                    self.assertEqual([q['sign_ref'] for q in episode['observed_address_receipts']],
+                                     [receipt['current_cue_ref']])
+                    self.assertEqual([q['other_ref'] for q in episode['observed_address_receipts']],['b'])
+                    # No fabricated own participation or generic observed
+                    # episode can replace the actual addressed receipt.
+                    for cut_kind in ('marker','other','receipt'):
+                        severed=deepcopy(aa)
+                        e=next(e for e in severed['lived_genesis_episodes'] if e['id']==episode['id'])
+                        if cut_kind=='marker':e.pop('observed_address_receipts')
+                        elif cut_kind=='other':e['observed_address_receipts'][0]['other_ref']='c'
+                        else:
+                            for path in severed['evidence_paths']:
+                                if path['event']==e['event_ref']:
+                                    path.pop('received_event_source_analytic_only',None)
+                        self.assertFalse(lived_affect_standing(severed,val),cut_kind)
                     def recruited():return any(q.get('ref')==val['id'] and q.get('directly_recruited') is True
                                                for q in rt.situated('a')['currents'])
                     self.assertTrue(recruited())

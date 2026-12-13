@@ -56,6 +56,31 @@ def _adverse_body_course(before,after):
     return observed
 
 
+def qualified_observed_address_receipts(actor,path,event_ref,experience_ref,clock,location):
+    """Actual own receipt of another's address, without own action or relief.
+
+    Reuse the existing personally received lexical/event-source owner. Do
+    not extend this witness to mere co-presence, unheard words or an inferred
+    response to an earlier utterance.
+    """
+    from .historical_private_self import _addressed_expression_standing
+    from .types import digest
+    if (not isinstance(path,dict) or path.get('event')!=event_ref
+            or path.get('experience_ref')!=experience_ref or path.get('own_action') is not None
+            or path.get('purpose_status')!='NO_ACTOR_AUTHORED_ATTEMPT'
+            or path.get('practical_option_ref') is not None):return []
+    records=[]
+    for row in path.get('addressed_self_expression_analytic_only',[]):
+        if (not isinstance(row,dict) or row.get('kind')!='RECEIVED_ADDRESS_FROM_OTHER'
+                or row.get('clock')!=clock or row.get('location')!=location
+                or not _addressed_expression_standing(actor,path,row)):continue
+        records.append({'receipt_ref':row['id'],'sign_ref':row['sign_ref'],
+                        'other_ref':row['other_ref'],'receipt_digest':digest(row)})
+    if (len({r['receipt_ref'] for r in records})!=len(records)
+            or len({r['sign_ref'] for r in records})!=len(records)):return []
+    return sorted(records,key=lambda r:r['receipt_ref'])
+
+
 def conserve_lived_episode(actor,experience,event_ref,before,after,
                            source_selection=None):
     """Distinct written subjective/felt witness, never an objective cause."""
@@ -84,8 +109,18 @@ def conserve_lived_episode(actor,experience,event_ref,before,after,
     # "care" by a preverbal infant. Require actual sensory/bodily receipt.
     received=bool(refs) and bool(relief) and experience.get(
         "participated") is True
+    # A personally received address can constitute an actual experiential
+    # occasion without an attempted act, bodily relief or inferred assent.
+    observed=[]
     if not attempted and not received:
-        return None
+        if own is None and experience.get('status')=='OBSERVED':
+            paths=[p for p in actor.get('evidence_paths',[]) if p.get('event')==event_ref
+                   and p.get('experience_ref')==experience['ref']]
+            if len(paths)==1:
+                observed=qualified_observed_address_receipts(actor,paths[0],event_ref,
+                    experience['ref'],experience['clock'],experience.get('location'))
+                if not {r['sign_ref'] for r in observed}<=set(refs):observed=[]
+        if not observed:return None
     ref=stable_id("personally_lived_genesis_episode",{
         "actor":actor["id"],"event":event_ref,
         "experience":experience["ref"]})
@@ -99,6 +134,8 @@ def conserve_lived_episode(actor,experience,event_ref,before,after,
         "actor_felt_attempt":own if attempted else None,
         "unfinished_own_activity":bool(incomplete),
         "received_relief":copy(relief) if received else {},
+        **({"observed_address_receipts":observed,
+            "received_address_not_own_attempt_or_bodily_relief":True} if observed else {}),
         "personally_lived_adverse_course":copy(adverse) if attempted else {},
         "adverse_course_not_objective_causation":True,
         "received_sign_refs":refs,

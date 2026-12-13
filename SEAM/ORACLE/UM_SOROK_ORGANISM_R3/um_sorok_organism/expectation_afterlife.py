@@ -1322,6 +1322,22 @@ def _lived_receipt(owner,event,experience):
     p=_one([q for q in a.get('evidence_paths',[]) if q.get('event')==event and q.get('experience_ref')==experience])
     e=_one([q for q in a.get('lived_genesis_episodes',[]) if q.get('event_ref')==event and q.get('experience_ref')==experience and q.get('actor')==a['id']])
     if not p or not e or type(e.get('clock')) is not int or e.get('id')!=stable_id('personally_lived_genesis_episode',{'actor':a['id'],'event':event,'experience':experience}):return None
+    observed=e.get('observed_address_receipts')
+    # Previously legitimate episodes required either own attempt or actual
+    # participated bodily relief. A new addressed observation must retain
+    # and requalify its exact receipt, not impersonate either of those.
+    if observed is not None or (e.get('actor_felt_attempt') is None and not e.get('received_relief')):
+        from .psychic_genesis import qualified_observed_address_receipts
+        if (not isinstance(observed,list) or not observed
+                or e.get('received_address_not_own_attempt_or_bodily_relief') is not True
+                or e.get('actor_felt_attempt') is not None or e.get('received_relief')
+                or e.get('personally_lived_adverse_course') or e.get('unfinished_own_activity') is not False
+                or e.get('selection_source')!='NO_OWN_SELECTED_ATTEMPT'
+                or e.get('selected_practical_option_ref') is not None
+                or e.get('selected_addressed_party_ref') is not None
+                or e.get('selected_possible_end_trial_ref') is not None
+                or observed!=qualified_observed_address_receipts(a,p,event,experience,e['clock'],e['location'])
+                or not {r['sign_ref'] for r in observed}<=set(e.get('received_sign_refs',[]))):return None
     return p,e
 
 
@@ -1429,6 +1445,12 @@ def _material_comparison_affect_basis(a,e,r,opts,b):
 
 def _lived_affect_basis(owner,receipt,kind,sign=None,comparison=None,parent=None,household_course=None,motif_ref=None,address_ref=None):
     a=_lived_owner(owner);p,e=receipt
+    observed=e.get('observed_address_receipts')
+    # The new observer route does not create an own performed exercise or
+    # a generic affect over every coincident cue. Qualify the actual address
+    # against the actor's historically particular prior self-expression.
+    if observed is not None and (kind!='ADDRESSED_SELF_ENCOUNTER'
+            or sign not in {r['sign_ref'] for r in observed}):return None
     b={'formation_source':'LIVED_FORM_AFFECT','actor':a['id'],'current_event_ref':e['event_ref'],
        'current_experience_ref':e['experience_ref'],'clock':e['clock'],'location':e['location'],
        'path_digest':digest(p),'episode_digest':digest(e),'source_kind':kind,
