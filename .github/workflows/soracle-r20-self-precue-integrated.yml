@@ -940,6 +940,27 @@ jobs:
           python -O -m unittest test_inference_historical_power_checkpoint -v || status=$?
           test "$status" = 0
 
+      - uses: actions/checkout@v4
+        if: ${{ !cancelled() }}
+        with:
+          ref: 33caa3fb2f8e33265cbb503be85b438cb9bf2c72
+          path: ie-job139-owner
+          persist-credentials: false
+      - name: Exact JOB139 optional joint exercised powers and selective historical cut
+        if: ${{ !cancelled() }}
+        working-directory: ie-job139-owner/SEAM/ORACLE/UM_SOROK_ORGANISM_R3
+        run: |
+          set -e
+          test "$(git rev-parse HEAD)" = "33caa3fb2f8e33265cbb503be85b438cb9bf2c72"
+          test "$(git hash-object um_sorok_organism/inference_handoffs.py)" = "b2e2a813f99dec2f0fb3d3324e1bf4ab025237b2"
+          test "$(git hash-object tests/test_m1_project_free_formation_afterlife.py)" = "0299a37c1f99cd91ac1c5b849c85fa3946c15dfd"
+          test "$(git hash-object tests/test_inference_joint_historical_powers.py)" = "c1e7129d9aa9c29776b1eecf51579de07b316598"
+          export PYTHONPATH="$PWD:$PWD/tests:$GITHUB_WORKSPACE/ie-job139-owner/SEAM/NEIGHBORMULCH:$GITHUB_WORKSPACE/ie-job139-owner/SEAM/NEIGHBORMULCH/tests:$GITHUB_WORKSPACE/ie-job139-owner/WORKER_RETURNS/SOROK-P6-ONE-LIVING-HOUSE-R1"
+          status=0
+          python -m unittest test_inference_joint_historical_powers test_inference_historical_power_checkpoint -v || status=$?
+          python -O -m unittest test_inference_joint_historical_powers test_inference_historical_power_checkpoint -v || status=$?
+          test "$status" = 0
+
   h16-r23:
     if: github.ref_name == 'agent/inference-economy-h16-r23-convergence-20261205-r1'
     runs-on: ubuntu-latest
