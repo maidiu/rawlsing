@@ -48,7 +48,6 @@ def test_cycle(tmp_path, mode):
         assert s.calls == 1
     else:
         assert isinstance(outcome, Range) and outcome.lower==outcome.upper==F(1,2)
-        assert s.calls == 1
         # Even a point-identified agreement rate is no observed cloud.
         outcome = trail[2][1]
         assert outcome.rate == F(1,2) and outcome.disposition=="FRACTURE"
@@ -75,3 +74,45 @@ def test_incomplete_and_ancestry(tmp_path):
     s.meanings["Y"] = replace(s.meanings["Y"],ancestry=("X",))
     with pytest.raises(ValueError):
         s.learn("XWYZ")
+
+
+@pytest.mark.parametrize("mode",["ALIGNED","OPPOSED"])
+def test_terminal(tmp_path,mode):
+    from mastra.recipient import serve, c6, Situated
+    from mastra.test_field import town
+    from rawlsing_next.tests.test_pre553_discovery_adaptive import _authority
+    from rawlsing_next.pre553_c6_seam_contextual_entrances import ENTRY_PARENT,ENTRY_NADIA
+    from rawlsing_next.pre553_empirical_objects import exact_ref
+    e = acquire(tmp_path,mode)
+    s = study(e)
+    s.learn("XWYZ")
+    s.learn("XWPQ")
+    trail,_ = s.explore(issuer=lambda axes:issue_followup(e,targets=axes)[0],budget=1)
+    finding = trail[0][1]
+    e["path"].unlink()
+    authority = _authority("MASTRA-TEST-ONLY")
+    opened = town(clinic=False)
+    closed = town(clinic=False,renewal=False)
+    ref = exact_ref(finding.receipt.material()["source_query_ref"])
+    parent = Situated("parent",opened.scope,ref,"test correspondence",("0","0"),("shift","return"))
+    other = replace(parent,role="possible neighbour",position=("1","0"),activities=("meeting",))
+    _,(p,o) = serve(s,finding,authority,opened,[parent,other])
+    _,(blocked,still) = serve(s,finding,authority,closed,[parent,other])
+    assert p["alternatives"]==blocked["alternatives"] and o["alternatives"]==still["alternatives"]
+    assert p["reachable_alternatives"] and not blocked["reachable_alternatives"]
+    assert still["reachable_alternatives"] and o["contact_probability"] is None
+    assert sum(x["raw_count"] for x in p["alternatives"])==4
+    assert all((x["motif"][0]==x["motif"][1])==(mode=="ALIGNED") for x in p["alternatives"])
+    for entrance in (ENTRY_PARENT,ENTRY_NADIA):
+        m = c6(s,finding,parent.position,entrance=entrance,seed=19,slot="test",
+               min_disclosure_cell_n=2).material()
+        values = [c["candidate_state"] for c in m["hypothetical_joint_configuration"]]
+        assert (values[2]==values[3])==(mode=="ALIGNED")
+        assert m["actor_state_transition"] is None and m["world_or_actor_issuer"] is None
+    assert s.calls == 1
+    with pytest.raises(Held):
+        serve(s,finding,authority,opened,[replace(parent,history_scope=())])
+    fresh = s.acquired[0]
+    fresh._resolver.record = replace(fresh._resolver.record,currentness="REVOKED")
+    with pytest.raises(ValueError):
+        serve(s,finding,authority,opened,[parent])

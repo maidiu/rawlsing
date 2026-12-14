@@ -1,0 +1,148 @@
+"""Generated source only. Actor-independent offers through R16/R17 and C6."""
+from dataclasses import dataclass
+from fractions import Fraction as F
+from rawlsing_next.pre553_empirical_objects import canonical_json, exact_ref
+from rawlsing_next.pre553_s04_dynamic_research import (
+    S04DynamicQuestion, S04DynamicResearchSession, SOURCEFREE_ONLY_ASSERTION)
+from rawlsing_next.pre553_s04_cold_custody import SOURCEFREE_ASSERTION
+from rawlsing_next.pre553_s04_field_forge_v3_bridge import build_empirical_field_forge_v3_handoff
+from rawlsing_next.pre553_s04_dhikr_comparative import DHIKRComparisonRequest
+from rawlsing_next.pre553_ff_prev3_possibility_navigation import run_v3_sourcefree_context_path
+from rawlsing_next.pre553_c6_seam_contextual_entrances import assemble_c6_contextual_entrance
+from mastra.families import Held
+
+
+@dataclass(frozen=True)
+class Situated:
+    """Explicit modeled correspondence, never a survey-to-rule translation."""
+    role: str
+    history_scope: tuple
+    source_query: object
+    crosswalk: str
+    position: tuple
+    activities: tuple
+
+
+def _resolve(s, finding):
+    q = finding.question
+    s._live(q)
+    r = s._read(q.axes)
+    if r["answer"].ref != finding.receipt.ref:
+        raise Held("new measurement requires interpretation")
+    owner = next(p for p in [s.cold,*s.acquired] if p._question_root()==r["selected_product_root"])
+    query = owner._question_query(r["selected_query_ref"])
+    if tuple(map(exact_ref,query.target_refs)) != tuple(s.refs[a] for a in q.axes):
+        raise Held("recipient requires exact ordered question")
+    return owner,query
+
+
+def repertoire(s,finding,authority,*,min_position_n=2):
+    from relational_context import develop_social_concept
+    from authored_world_handoff import formation_repertoire_offers
+    owner,query = _resolve(s,finding)
+    q = finding.question
+    if len(s.positions)!=2:
+        raise Held("this recipient requires two explicit position axes")
+    auth,registry,root,child = authority
+    roles = q.meanings
+    desc = " and ".join(m.meaning for m in roles[-2:])
+    spec = dict(question=S04DynamicQuestion(query.ref,exact_ref(query.condition_predicate_ref),0),
+                description=desc,position_axes=(0,1),repertoire_axes=(2,3),
+                axis_meanings={i:m.meaning for i,m in enumerate(roles)},
+                active_ancestry={i:m.ancestry for i,m in enumerate(roles)},
+                budget=3,max_position_order=2,min_position_n=min_position_n)
+
+    def interpret(view):
+        return dict(concept=desc,rival=q.rival,question="Where does co-travel change?",
+                    preferred_axis=next(iter(view["eligible_extension_axes"]),None))
+
+    def revise(view,proposal,motifs):
+        return dict(interpretation="Contrasting measured configurations "+canonical_json(proposal["motifs"]),
+                    remaining_question="Does the contrast survive changes of position?",
+                    recipient_possibility="Keep both source configurations available")
+
+    def develop(view):
+        raw = view["evidence"]["baseline"]
+        if not raw:
+            raise Held("no usable R16 joint")
+        joint = {}
+        for c in finding.receipt.material()["complete_output_cells"]:
+            key = canonical_json(c["output_states"][-2:])
+            joint[key] = joint.get(key,0)+c["raw_count"]
+        if joint != {canonical_json(c["output_states"]):c["raw_count"] for c in raw}:
+            raise Held("different R16 answer")
+        # Produce the interpretation from observed evidence at this call.
+        agree = sum(n for states,n in ((c["output_states"],c["raw_count"]) for c in raw)
+                    if (canonical_json(states[0]) in roles[-2].positive)==
+                       (canonical_json(states[1]) in roles[-1].positive))
+        n = sum(c["raw_count"] for c in raw)
+        if F(agree,n)!=finding.rate:
+            raise Held("changed event")
+        disposition = finding.disposition
+        return dict(concept=f"{desc} | {disposition} | {agree}/{n} matched",
+                    rival=q.rival, disposition=disposition,
+                    reason=f"Threshold {q.criterion} under {roles[-1].contrast}",
+                    measurement_question=f"Next contrast {finding.next_pair or 'unresolved'}",
+                    next_inquiry=None)
+
+    with S04DynamicResearchSession.from_retained_product(
+            product=owner,sourcefree_origin_assertion=SOURCEFREE_ONLY_ASSERTION) as session:
+        record = develop_social_concept(session,inquiries={"bridge":spec},seed="bridge",
+                    initial_concept=q.rival,discovery_authority=auth,authority_registry=registry,
+                    root_rule=root,child_rule=child,query_budget=1,interpret=interpret,
+                    revise=revise,develop=develop,observation_diagnostics=True)
+        offers = formation_repertoire_offers(record)
+    _resolve(s,finding)
+    return record,offers
+
+
+def serve(s,finding,authority,field,requests,*,min_position_n=2):
+    """One repertoire computation for all candidate positions at this site.
+
+    Return separately usable material and empirical results. Reachability
+    filters situated offers, never renormalizes evidence or implies contact.
+    """
+    requests = tuple(requests)
+    ref = exact_ref(finding.receipt.material()["source_query_ref"])
+    for x in requests:
+        if (not x.crosswalk or not x.role or x.history_scope != field.scope or
+                x.source_query != ref or len(x.position)!=len(s.positions)):
+            raise Held("unbound correspondence")
+    record,offers = repertoire(s,finding,authority,min_position_n=min_position_n)
+    by_id = {o["id"]:o for o in offers["offers"]}
+    result = []
+    for x in requests:
+        courses = field.options(x.activities)
+        sl = next((r for r in offers["slices"] if r["position_axes"]==[0,1] and
+                   canonical_json([c["value"] for c in r["conditions"]])==canonical_json(x.position)),None)
+        alternatives = tuple(by_id[i] for i in sl["offer_ids"]) if sl else ()
+        if sl:
+            total = sum(o["raw_count"] for o in alternatives)
+            if total != sl["raw_selected_n"] or sl["source_scope"]["source_query_ref"] != ref.as_dict():
+                raise Held("unconserved support")
+        result.append(dict(request=x,material=courses,empirical_slice=sl,alternatives=alternatives,
+                           reachable_alternatives=alternatives if courses.state=="FEASIBLE" else (),
+                           empirical_state="SUPPORTED" if sl else "NO_QUALIFIED_SLICE",
+                           contact_probability=None, route_probability=None, actor=None))
+    _resolve(s,finding)
+    return record,tuple(result)
+
+
+def c6(s,finding,position,*,entrance,seed,slot,min_disclosure_cell_n):
+    """Existing hypothetical C6 reader. Its N10W/world handoff stays held."""
+    owner,q = _resolve(s,finding)
+    if len(position)!=len(s.positions) or len(s.positions)!=2:
+        raise Held("two position coordinates required")
+    ret = owner.read_s04(q.ref,conditioner_index=0)
+    build = build_empirical_field_forge_v3_handoff(
+        query=q,execution=ret.first_consumer.execution,conditioner_index=0,
+        comparison_request=DHIKRComparisonRequest(target_axis=2,predictor_axes=(0,1,3),max_depth=2),
+        sourcefree_origin_assertion=SOURCEFREE_ASSERTION)
+    if build.first_consumer.knowledge.ref != ret.first_consumer.knowledge.ref:
+        raise Held("C6 source drift")
+    path = run_v3_sourcefree_context_path(envelope=build.envelope,external_pin=build.external_pin,
+               starting_conditions={},steps=tuple(enumerate(position)),seed=seed)
+    packet = assemble_c6_contextual_entrance(envelope=build.envelope,external_pin=build.external_pin,
+               path=path,entrance=entrance,slot=slot,min_disclosure_cell_n=min_disclosure_cell_n)
+    _resolve(s,finding)
+    return packet
