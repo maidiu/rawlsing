@@ -386,6 +386,10 @@ def project_recursive_actor_sign(world, actor, cue, location):
     if environment is not None and ((cue.get('modality')=='visual' and environment['light']!='lit')
             or (cue.get('modality')=='auditory' and environment['sound_path']!='audible')):
         return None
+    if cue.get('kind')=='own_contribution_payment' and 'acquired_contribution_basis_ref' in cue:
+        from .labor_dependency import historical_remunerated_contribution
+        b=historical_remunerated_contribution(world,actor['id'],cue.get('wage_claim_index'),actor)
+        if not b or b['payment_sign_ref']!=cue.get('id'):return None
     if cue.get('kind') in ('own_detailed_wage_payment','addressed_earned_household_terms','own_earned_payments_review','own_earned_household_settlement_review'):
         from .earned_household_cash import qualified_sign
         if not qualified_sign(world,actor,cue,location):return None
@@ -2101,7 +2105,9 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
             ['own_contribution_payment','paid:'+str(row['wage']),'due:'+str(row['wage_due']),'unpaid:'+str(row['wage_unpaid'])],
             location=loc,modality='visual',private_to=aid,source_actor=aid,
             description='Own contribution statement: paid '+str(row['wage'])+'; due '+str(row['wage_due'])+'; unpaid '+str(row['wage_unpaid'])+'.')
-        event_summary['own_contribution_payment_cue_ref']=receipt['id']
+        receipt.update(wage_claim_index=claim_ref,own_contribution_amounts={'paid':row['wage'],'due':row['wage_due'],'unpaid':row['wage_unpaid']},
+                       acquired_contribution_basis_ref=row['actual_acquired_contribution_basis']['id'])
+        event_summary['own_contribution_payment_cue_ref']=public_event['own_contribution_payment_cue_ref']=receipt['id']
     # Explicit source identity survives unrelated same-clock transport tails.
     event_summary['primary_occurrence_cue_ref']=sign['id']
     public_event['primary_occurrence_cue_ref']=sign['id']
