@@ -874,6 +874,28 @@ jobs:
           python -O -m unittest test_inference_received_singing_memory test_inference_contextual_meaning -v || status=$?
           test "$status" = 0
 
+      - uses: actions/checkout@v4
+        if: ${{ !cancelled() }}
+        with:
+          ref: 87f87a4bb44e4ca066b0f135b870d00d9864e59f
+          path: ie-job136-owner
+          persist-credentials: false
+      - name: Exact JOB136 recursively acquired power and prospective binding
+        if: ${{ !cancelled() }}
+        working-directory: ie-job136-owner/SEAM/ORACLE/UM_SOROK_ORGANISM_R3
+        run: |
+          set -e
+          test "$(git rev-parse HEAD)" = "87f87a4bb44e4ca066b0f135b870d00d9864e59f"
+          test "$(git hash-object modern_generation_port_r28.py)" = "00329c380a19ac08ba525efced1f13ed71de9405"
+          test "$(git hash-object um_sorok_organism/inference_handoffs.py)" = "e7341d24fe16d4da8043fbd7bf2b201cd364ecd7"
+          test "$(git hash-object tests/test_m1_project_free_formation_afterlife.py)" = "b550e39ff7fbe989b5b327a740a2e074ca5def92"
+          test "$(git hash-object tests/test_inference_historical_power_checkpoint.py)" = "13657750109ca6eb34ae06559417e96287384d21"
+          export PYTHONPATH="$PWD:$PWD/tests:$GITHUB_WORKSPACE/ie-job136-owner/SEAM/NEIGHBORMULCH:$GITHUB_WORKSPACE/ie-job136-owner/SEAM/NEIGHBORMULCH/tests:$GITHUB_WORKSPACE/ie-job136-owner/WORKER_RETURNS/SOROK-P6-ONE-LIVING-HOUSE-R1"
+          status=0
+          python -m unittest test_inference_historical_power_checkpoint -v || status=$?
+          python -O -m unittest test_inference_historical_power_checkpoint -v || status=$?
+          test "$status" = 0
+
   h16-r23:
     if: github.ref_name == 'agent/inference-economy-h16-r23-convergence-20261205-r1'
     runs-on: ubuntu-latest
