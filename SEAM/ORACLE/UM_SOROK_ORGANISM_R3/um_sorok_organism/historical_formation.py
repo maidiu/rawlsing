@@ -1574,6 +1574,7 @@ def coenactment_formation_sources(owner,event_ref,experience_ref,*,prior_ref=Non
         f=forms.get(r.get('direct_form_ref'));m=_unique([m for m in _get(owner,'relational_motifs',[]) if m.get('id')==r.get('motif_ref')])
         if (not receipt or not m or digest(m.get('coactivation_origin'))!=r.get('motif_origin_digest')):continue
         from .psychodynamics import coenactment_current_partition
+        from .relational_metabolism import coactivation_form_matches_receipt
         partition=coenactment_current_partition(r)
         if not partition:continue
         support,opposed=partition
@@ -1583,7 +1584,7 @@ def coenactment_formation_sources(owner,event_ref,experience_ref,*,prior_ref=Non
         elif (not f or not historical_form_standing(owner,f)
                 or not f.get('historical_formation') or digest(f['historical_formation'])!=r.get('direct_formation_digest')
                 or f.get('origin')!=r.get('direct_form_origin') or f['id'] not in receipt['direct_form_refs']
-                or digest(f['origin'])!=receipt['form_origin_digests'].get(f['id'])
+                or not coactivation_form_matches_receipt(f,f['id'],receipt)
                 or not _unique([p for p in paths if p.get('event')==f['origin'][0]
                     and p.get('experience_ref')==r.get('direct_origin_experience_ref')
                     and p.get('received_cue_refs')])):continue
@@ -1610,7 +1611,7 @@ def coenactment_formation_sources(owner,event_ref,experience_ref,*,prior_ref=Non
                             or digest(df['historical_formation'])!=g.get('formation_digest')
                             or not historical_form_standing(owner,df)
                             or df['id'] not in receipt['direct_form_refs']
-                            or digest(origin)!=receipt['form_origin_digests'].get(df['id'])
+                            or not coactivation_form_matches_receipt(df,df['id'],receipt)
                             or not _unique([p for p in paths if p.get('event')==origin[0]
                                 and p.get('experience_ref')==g.get('origin_experience_ref')
                                 and p.get('received_cue_refs')])):

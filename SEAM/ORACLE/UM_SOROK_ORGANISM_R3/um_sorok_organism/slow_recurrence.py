@@ -9,7 +9,7 @@ from .recurrence_context import recurrent_context
 
 
 def _coactivation_configuration(actor, path, episode, form_stands, origin_clocks):
-    from .relational_metabolism import _coactivation_receipt
+    from .relational_metabolism import _coactivation_receipt,coactivation_form_matches_receipt
     r = _coactivation_receipt(actor, path)
     if not r or r.get('participated') is not True or r.get('not_actor_conscious_or_causal_proof') is not True:
         return None
@@ -35,9 +35,11 @@ def _coactivation_configuration(actor, path, episode, form_stands, origin_clocks
         if (not isinstance(f, dict) or f.get('actor') != actor['id']
                 or not isinstance(f.get('origin'), list) or not f['origin']
                 or any(type(e) is not str or e not in origin_clocks or origin_clocks[e] > before for e in f['origin'])
-                or digest(f['origin']) != origins[ref] or not form_stands(f)):
+                or not coactivation_form_matches_receipt(f,ref,r) or not form_stands(f)):
             return None
+        meanings=r.get('form_meaning_digests',{})
         configuration.append({'form_ref': ref, 'origin_digest': origins[ref],
+                              **({'meaning_digest':meanings[ref]} if ref in meanings else {}),
                               'situated_role': 'DIRECT' if ref in direct else 'REACHED_INHIBITED'})
     mediations=r.get('operative_mediations',[])
     if not isinstance(mediations,list) or len(mediations)>8:return None

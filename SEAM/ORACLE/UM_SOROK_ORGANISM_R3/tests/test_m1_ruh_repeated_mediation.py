@@ -71,6 +71,18 @@ class RepeatedConfiguration(unittest.TestCase):
                     # of a formerly mediated receipt into a direct recurrence.
                     cut=deepcopy(a);cut['relational_motifs']=[]
                     self.assertEqual(situated_recurrence_context(cut,packets[-1],p['event']),[])
+                    # Same refs, receipts and operations, different acquired
+                    # semantic content is not the same historical power.
+                    from um_sorok_organism.relational_metabolism import project_coactivation_motif
+                    cut=deepcopy(a);cut['forms']['f1']['content']='A different acquired meaning'
+                    self.assertEqual(cut['forms']['f1']['historical_formation'],a['forms']['f1']['historical_formation'])
+                    self.assertIsNone(project_coactivation_motif(cut,cut['relational_motifs'][0]))
+                    self.assertEqual(situated_recurrence_context(cut,packets[-1],p['event']),[])
+                    # The native owner permits contextual scope changes; do
+                    # not confuse later availability with historical identity.
+                    cut=deepcopy(a);cut['forms']['f1']['scope']={'locations':['elsewhere']}
+                    self.assertIsNotNone(project_coactivation_motif(cut,cut['relational_motifs'][0]))
+                    self.assertEqual(situated_recurrence_context(cut,packets[-1],p['event']),history[-1])
                     cut=deepcopy(a);path=cut['evidence_paths'][-1]
                     receipt=path['situated_coactivation_analytic_only']
                     receipt['operative_mediations'][0]['polarity']='WITHHOLD' if polarity=='APPROACH' else 'APPROACH'

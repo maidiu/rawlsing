@@ -280,6 +280,30 @@ def derive_relational_metabolism(constitution, access, active_forms, inhibited):
     }
 
 
+def retained_formation_meaning(form):
+    """Particular acquired semantic organization, not today's scope or access.
+
+    Reuse the retained-method-meaning principle for the ordinary form owner.
+    The existing ADD_FORM/DIFFERENTIATE writer creates new identities;
+    changes of recruitment scope/lifecycle are not replacement of meaning.
+    Legacy unbound forms and receipts are not silently upgraded.
+    """
+    if (not isinstance(form,dict) or not isinstance(form.get('historical_formation'),dict)
+            or not isinstance(form.get('content'),str)):return None
+    return digest({'kind':form.get('kind'),'content':form['content'],
+                   'historical_formation':form['historical_formation']})
+
+
+def coactivation_form_matches_receipt(form,ref,receipt):
+    if not isinstance(form,dict) or form.get('id')!=ref:return False
+    if digest(form.get('origin'))!=receipt.get('form_origin_digests',{}).get(ref):return False
+    meanings=receipt.get('form_meaning_digests',{})
+    if not isinstance(meanings,dict):return False
+    if ref in meanings:
+        return isinstance(meanings[ref],str) and retained_formation_meaning(form)==meanings[ref]
+    return True  # earlier receipt has no claim of exact semantic identity
+
+
 def freeze_situated_coactivation(actor, prior, experience, event):
     """One sparse conjunction, not pairwise learned links or self-knowledge.
 
@@ -303,8 +327,10 @@ def freeze_situated_coactivation(actor, prior, experience, event):
                 for c in prior.get('currents',[])
                 if c.get('kind')=='RELATIONALLY_MEDIATED_ACTION_CURRENT'
                 and c.get('mediation_mode')=='HISTORICALLY_ACQUIRED_RELATION_TRANSDUCTION']
+    meanings={ref:q for ref in refs if (q:=retained_formation_meaning(forms[ref])) is not None}
     basis={'actor':actor['id'],'event_ref':event,'experience_ref':experience['ref'],
            **({'operative_mediations':mediations} if mediations else {}),
+           **({'form_meaning_digests':meanings} if meanings else {}),
            'pre_clock':prior['clock'],'receipt_clock':experience['clock'],
            'location':prior['location'],'direct_form_refs':active,'reached_inhibited_form_refs':inhibited,
            'form_origin_digests':{ref:digest(forms[ref]['origin']) for ref in refs},
@@ -333,7 +359,8 @@ def _coactivation_basis(actor, first, current):
     forms=actor['forms'];refs=[]
     for ref,origin in current['form_origin_digests'].items():
         if (first['form_origin_digests'].get(ref)==origin and ref in forms
-                and digest(forms[ref].get('origin'))==origin
+                and coactivation_form_matches_receipt(forms[ref],ref,first)
+                and coactivation_form_matches_receipt(forms[ref],ref,current)
                 and historical_form_standing(actor,forms[ref])):refs.append(ref)
     direct=sorted(set(refs)&set(first['direct_form_refs'])&set(current['direct_form_refs']))
     means={ref:sorted(set(forms[ref].get('enables',[]))) for ref in direct}
@@ -342,7 +369,7 @@ def _coactivation_basis(actor, first, current):
     # distinct earlier receipt remain necessary after acquisition.
     targets=sorted(ref for ref in first['direct_form_refs']
         if ref not in current['form_origin_digests'] and ref in forms
-        and digest(forms[ref].get('origin'))==first['form_origin_digests'].get(ref)
+        and coactivation_form_matches_receipt(forms[ref],ref,first)
         and historical_form_standing(actor,forms[ref]))
     if len(refs)<2 or not direct or not (any(means.values()) or targets):return None
     basis={'actor':actor['id'],'location':current['location'],'earlier_receipt_ref':first['id'],
@@ -434,14 +461,16 @@ def _coactivation_motif_standing(actor,motif):
     from .historical_formation import historical_form_standing
     for ref in motif.get('source_forms',[]):
         f=actor['forms'].get(ref)
-        if (not f or not historical_form_standing(actor,f) or digest(f.get('origin'))!=first['form_origin_digests'].get(ref)
+        if (not f or not historical_form_standing(actor,f)
+                or not coactivation_form_matches_receipt(f,ref,first)
+                or not coactivation_form_matches_receipt(f,ref,current)
                 or first['form_origin_digests'].get(ref)!=current['form_origin_digests'].get(ref)):return False
     for effect in motif.get('effects',[]):
         if effect.get('kind')=='RECRUIT_FORM':
             ref=effect.get('target_form');f=actor['forms'].get(ref)
             if (not f or not historical_form_standing(actor,f)
                     or ref not in first['direct_form_refs'] or ref in current['form_origin_digests']
-                    or digest(f.get('origin'))!=first['form_origin_digests'].get(ref)):return False
+                    or not coactivation_form_matches_receipt(f,ref,first)):return False
     return (_coactivation_effect_allowed(motif,b) and motif.get('origin')==[current['event_ref']]
             and motif.get('experience_ref')==current['experience_ref'])
 
@@ -520,7 +549,7 @@ def _elected_contradiction_revaluation(actor,motif,row,episode,previous_ref,prev
         if (row.get('operative_mediations',[]).count(exact)!=1 or effect['target'] not in direct
                 or not sources<=direct|inhibited
                 or current.get('has_inhibited_source') is not bool(sources&inhibited)
-                or any(ref not in actor['forms'] or digest(actor['forms'][ref].get('origin'))!=row['form_origin_digests'].get(ref)
+                or any(not coactivation_form_matches_receipt(actor['forms'].get(ref),ref,row)
                        for ref in sources)):return None
         actual.append(exact)
     if len(found)!=1:return None
@@ -543,7 +572,7 @@ def _coactivation_revision_basis(actor,motif,row,previous_ref,previous_effect):
     if (previous_effect.get('kind')!='RELATION_MEDIATION' or row['location']!=motif['locations'][0]
             or not set(motif['source_forms'])<=set(row['form_origin_digests'])
             or previous_effect['target'] not in row['direct_form_refs']
-            or any(digest(actor['forms'].get(ref,{}).get('origin'))!=row['form_origin_digests'].get(ref)
+            or any(not coactivation_form_matches_receipt(actor['forms'].get(ref),ref,row)
                    for ref in motif['source_forms'])):return None
     exact={k:v for k,v in previous_effect.items() if k!='kind'};exact['motif_ref']=motif['id']
     if row.get('operative_mediations',[]).count(exact)!=1:return None
@@ -628,7 +657,7 @@ def coactivation_mediation_at_receipt(actor,receipt,motif_ref):
     origins_at_receipt=receipt.get('form_origin_digests')
     if (effect.get('kind')!='RELATION_MEDIATION' or not isinstance(origins_at_receipt,dict)
             or effect.get('target') not in direct or not sources<=direct|inhibited
-            or any(ref not in actor['forms'] or digest(actor['forms'][ref].get('origin'))!=origins_at_receipt.get(ref)
+            or any(not coactivation_form_matches_receipt(actor['forms'].get(ref),ref,receipt)
                    for ref in sources)):return None
     exact={**{k:v for k,v in effect.items() if k!='kind'},'motif_ref':motif_ref}
     if receipt.get('operative_mediations',[]).count(exact)!=1:return None
@@ -743,7 +772,7 @@ def _coenactment_association_basis(actor,target_ref,event,experience_ref):
         e=before[-1]['new_effect'] if before else m.get('coactivation_initial_effect',m['effects'][0])
         if (e.get('kind')!='RELATION_MEDIATION' or e.get('mediated_action')!=now['actor_felt_attempt']
                 or e.get('target') not in direct or not refs<=direct|inhibited
-                or any(ref not in actor['forms'] or digest(actor['forms'][ref].get('origin'))!=receipt['form_origin_digests'].get(ref)
+                or any(not coactivation_form_matches_receipt(actor['forms'].get(ref),ref,receipt)
                        for ref in refs)):return None
         exact={**{k:v for k,v in e.items() if k!='kind'},'motif_ref':m['id']}
         if receipt.get('operative_mediations',[]).count(exact)!=1:return None
