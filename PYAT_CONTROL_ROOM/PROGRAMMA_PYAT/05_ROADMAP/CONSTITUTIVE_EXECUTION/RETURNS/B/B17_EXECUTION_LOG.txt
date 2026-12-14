@@ -1,0 +1,84 @@
+Python 3.13.5; detached generated fixture source closure. Commands: python -m pytest -q -s <court> -k <selector> (individual new tests; joint parametrizations; A17; B16 split).
+Final pass totals: new 4, A17 2, B16 8 = 14. Earlier failure and interrupted baseline not counted.
+
+--- new1 ---
+cold CAS reads [13, 13]
+.
+1 passed in 3.30s
+
+
+--- new2 ---
+.
+1 passed in 3.45s
+
+
+--- new3-final ---
+False joint decisions ('MINIMUM_MET_IN_ALL_ADMISSIBLE_COUPLINGS',) CAS reads [13, 13, 13]
+.OPPOSED joint decisions ('MINIMUM_NOT_MET_IN_ANY_ADMISSIBLE_COUPLING',) CAS reads [13, 13, 13]
+.
+2 passed, 2 deselected in 6.98s
+
+
+--- a17 ---
+..
+2 passed in 7.25s
+
+
+--- b16 ---
+......
+6 passed, 2 deselected in 18.77s
+
+
+--- b16-extra ---
+..
+2 passed, 6 deselected in 10.74s
+
+
+--- new3 ---
+F
+=================================== FAILURES ===================================
+_ test_observed_joint_cold_and_unvisited_offer_stays_unopened[False-MINIMUM_SATISFIED] _
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-4/test_observed_joint_cold_and_u0')
+mode = False, expected = 'MINIMUM_SATISFIED'
+
+    @pytest.mark.parametrize('mode,expected',[(False,'MINIMUM_SATISFIED'),('OPPOSED','MINIMUM_NOT_SATISFIED')])
+    def test_observed_joint_cold_and_unvisited_offer_stays_unopened(tmp_path,mode,expected):
+        from B08_ECONOMY_FIXTURE import acquire,issue_followup
+        from B10_SELECTED_ROUTING_COURT import source
+        e=acquire(tmp_path,mode)
+        a,aq,_=issue_followup(e,targets=('Y',));b,bq,_=issue_followup(e,targets=('P',))
+        j,jq,_=issue_followup(e,targets=('Y','P'))
+        case=(e,None,((jq.ref,source(e,j)),),source(e,a),aq.ref,source(e,b),bq.ref)
+        e['path'].unlink()
+        left,right,kw=args(case,minimum=F(1,4),demand=(b16.CELLS[:1],b16.CELLS),budget=2,joint=True)
+        with patch.object(kernel,'execute_empirical_query',side_effect=AssertionError('new I03')),patch.object(d,'execute_issued_workload',side_effect=AssertionError('new issuance')):
+>           first=d.read_country_s04_decision_inquiry_selected(left,right,**kw)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+B17_COLD_ADVISORY_COURT.py:81: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+rawlsing_next/pre553_saved_durable_delivery.py:1832: in read_country_s04_decision_inquiry_selected
+    search=execute_adaptive_exploration(discovery_authority=discovery_authority,
+rawlsing_next/pre553_discovery_adaptive.py:636: in execute_adaptive_exploration
+    outcome = evaluate_unit(unit, tuple(visits))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+rawlsing_next/pre553_saved_durable_delivery.py:1794: in evaluate
+    _require(a["answer"] is not None and b["answer"] is not None
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+ok = False, message = 'EXACT_JOINT_MUST_MATCH_BOTH_UNARY_BASES'
+
+    def _require(ok, message):
+        if not ok:
+>           raise SavedDeliveryError(message)
+E           rawlsing_next.pre553_saved_durable_delivery.SavedDeliveryError: EXACT_JOINT_MUST_MATCH_BOTH_UNARY_BASES
+
+rawlsing_next/pre553_saved_durable_delivery.py:46: SavedDeliveryError
+=========================== short test summary info ============================
+FAILED B17_COLD_ADVISORY_COURT.py::test_observed_joint_cold_and_unvisited_offer_stays_unopened[False-MINIMUM_SATISFIED] - rawlsing_next.pre553_saved_durable_delivery.SavedDeliveryError: EXACT_JOINT_MUST_MATCH_BOTH_UNARY_BASES
+1 failed in 2.57s
+
+
+--- baseline ---
+.........
