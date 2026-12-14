@@ -185,21 +185,29 @@ def pursue(study, panel, *, target, value, predictors, lenses, offers,
                            rivals,request))
         if not request:
             break
-        read = study.project(request)
-        if read["answer"] is None:
-            if not read["route"].startswith("NO_SINGLE_RETAINED_JOINT"):
-                raise Held(read["route"])
-            if not jobs:
-                break
-            fresh = issuer(request)
-            study.calls += 1
-            jobs -= 1
-            study.acquired.append(fresh)
-            try:
-                study.learn(request)
-            except Exception:
-                study.acquired.pop()
-                raise
-        else:
-            study.learn(request)
+        received,fresh = _receive(study,request,issuer if jobs else None)
+        jobs -= fresh
+        if not received:
+            break
     return tuple(trail)
+
+
+def _receive(study,request,issuer):
+    """One admitted projection, with fresh acquisition only when needed."""
+    read = study.project(request)
+    if read["answer"] is not None:
+        study.learn(request)
+        return True,0
+    if not read["route"].startswith("NO_SINGLE_RETAINED_JOINT"):
+        raise Held(read["route"])
+    if issuer is None:
+        return False,0
+    fresh = issuer(request)
+    study.calls += 1
+    study.acquired.append(fresh)
+    try:
+        study.learn(request)
+    except Exception:
+        study.acquired.pop()
+        raise
+    return True,1
