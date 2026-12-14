@@ -7,11 +7,11 @@
   "source_owner_lease": null,
   "roles": {
     "A": {
-      "state": "R6_CANDIDATE_PUBLISHED__A16_PRODUCTIVE_USE",
+      "state": "R6_CANDIDATE_PUBLISHED__A17_COMPOSED_RECIPIENT",
       "lease": "PRINCIPAL_SELECTED_CURRENT_SESSION_BOUNDED_CANDIDATE_WRITES_ONLY",
       "branch": "agent/pyat-cei-common-20261213-r1",
       "frontier_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/CURRENT_FRONTIER_A.md",
-      "receipt_locator": "https://github.com/maidiu/rawlsing/blob/09a4a127871200cbe595cffb26864f8da0f9410c/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/20261213_A16_RETAINED_MODE_CONSTRUCTION.md",
+      "receipt_locator": "https://github.com/maidiu/rawlsing/blob/eb77f7771d41159fd9482e80d73cd85981f34443/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/20261213_A17_COMPOSED_ADVISORY_RECIPIENT.md",
       "founding_head": "c411065827017942f167153e5536101a5ce0c260",
       "code_commit": "057a1299013f756baf77e7bf19ae332590715553"
     },
@@ -20,7 +20,7 @@
       "lease": "ROLE_BOUNDED__EXTERNAL_EXCLUSIVITY_NOT_ATTESTED",
       "branch": "agent/pyat-cei-b-20261213-r1",
       "frontier_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-b-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/CURRENT_FRONTIER_B.md",
-      "receipt_locator": "https://github.com/maidiu/rawlsing/blob/c287bd6ed147ef29d29b5ca77511da9f7764a61b/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/B/20261213_B15_SELECTED_CONCEPT.md",
+      "receipt_locator": "https://github.com/maidiu/rawlsing/blob/0be649389c766acb3aba8d747001b7d17a1eecf1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/B/20261213_B16_ADVISORY_DEPENDENCY.md",
       "founding_head": "c411065827017942f167153e5536101a5ce0c260",
       "received": [
         {
@@ -142,16 +142,24 @@
           "locator": "https://github.com/maidiu/rawlsing/blob/c287bd6ed147ef29d29b5ca77511da9f7764a61b/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/B/20261213_B15_SELECTED_CONCEPT.md",
           "disposition": "RECEIVED_REPORTED_EXECUTED_DETACHED_GENERATED_COMPOSITION__A16_RERUN_AND_COMBINED",
           "scope": "B15 reported 25/25 two batches; A exact six focused rerun then A16 combined full/selected session and R16 11 inherited +2 new matched. Zero instrumented I03/issuance; B14 advisory transitive closure/restart not established. B15 exact triple receipt."
+        },
+        {
+          "id": "B16",
+          "source_commit": "0be649389c766acb3aba8d747001b7d17a1eecf1",
+          "blob": "3f7e807dddf3c1cf90b3bcd8dbfc0a5f402b50c0",
+          "locator": "https://github.com/maidiu/rawlsing/blob/0be649389c766acb3aba8d747001b7d17a1eecf1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/B/20261213_B16_ADVISORY_DEPENDENCY.md",
+          "disposition": "RECEIVED_EXECUTED_GENERATED__A17_COMPOSED_RECIPIENT",
+          "scope": "8 new +19 inherited reported B passes; A17 exact eight B16 plus combined mode/outer frontier and inherited tests. Explicit typed advisory only, no hidden dependency claim or cold re-admission, no owner install. B reported custody; independent A readback not established."
         }
       ],
-      "observed_head": "1193ff5d97c88320bda3455a53421d92e49bc229"
+      "observed_head": "834a2bb44f0799c8ae3f1ab109b2c10f7b937924"
     },
     "C": {
       "state": "PRINCIPAL_LAUNCH_REPORTED__RETURN_OBSERVED",
       "lease": "ROLE_BOUNDED__EXTERNAL_EXCLUSIVITY_NOT_ATTESTED",
       "branch": "agent/pyat-cei-c-20261213-r1",
       "frontier_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-c-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/CURRENT_FRONTIER_C.md",
-      "receipt_locator": "https://github.com/maidiu/rawlsing/blob/445bc272c19bdff7fbf8f037502a1280feafc425/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/C/C19_COUNTER_CONDITIONAL_COMPARISON_AND_WALKBACK.md",
+      "receipt_locator": "https://github.com/maidiu/rawlsing/blob/b12d365a567e68ce6913f5b14d7927325ba890a0/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/C/C21_COMPARATIVE_CONSTITUTIVE_SYNTHESIS_FOR_ASTRA.md",
       "founding_head": "c411065827017942f167153e5536101a5ce0c260",
       "received": [
         {
@@ -305,6 +313,22 @@
           "locator": "https://github.com/maidiu/rawlsing/blob/445bc272c19bdff7fbf8f037502a1280feafc425/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/C/C19_COUNTER_CONDITIONAL_COMPARISON_AND_WALKBACK.md",
           "disposition": "RECEIVED_SOURCE_STATIC__MIRROR_HELD",
           "scope": "Distinguish conditional restriction/walkback, source meaning, independent material rule and downstream selection; A16 actual observation-sensitive inquiry not general walkback. Git exact, mirror pending."
+        },
+        {
+          "id": "C20",
+          "source_commit": "dbc29fc2bbf9bac33ae312274a9854d433eef40c",
+          "blob": "1b6845e4f3d122f946c6b8e6e5481d8d569bf92b",
+          "locator": "https://github.com/maidiu/rawlsing/blob/dbc29fc2bbf9bac33ae312274a9854d433eef40c/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/C/C20_INHABITED_WORLD_AND_PLURAL_CAUSAL_ROUTES.md",
+          "disposition": "RECEIVED_SOURCE_STATIC__MIRROR_HELD",
+          "scope": "Use-relative local sufficiency; material condition, public account, institutional consequence and acquired actor meaning distinct. Multiple causal routes; no world/actor inference."
+        },
+        {
+          "id": "C21",
+          "source_commit": "b12d365a567e68ce6913f5b14d7927325ba890a0",
+          "blob": "c7e8f70f9f2ecea60c04ca7190c515d173c9d78f",
+          "locator": "https://github.com/maidiu/rawlsing/blob/b12d365a567e68ce6913f5b14d7927325ba890a0/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/C/C21_COMPARATIVE_CONSTITUTIVE_SYNTHESIS_FOR_ASTRA.md",
+          "disposition": "RECEIVED_SOURCE_STATIC__MIRROR_HELD",
+          "scope": "Qualified interrogation, relational composition, reflective re-entry; compare direct/decision-directed retained/selective views within compact regenerable hybrid; no architecture selection."
         }
       ],
       "observed_head": "a6661e942f018e1bfd22d51669b0e1424930bb6f"
@@ -386,7 +410,7 @@
   "drive_home": "https://drive.google.com/drive/folders/18UOnBdbTHwpfiAETPSgUW3dVfxz0HPM4",
   "library_home": "/Rawlsing/PYAT-G4-HQ/CONSTITUTIVE_EXECUTION",
   "coordination_pr": "https://github.com/maidiu/rawlsing/pull/1527",
-  "sync": "A16_SEVEN_RETURNS_EXACT_GITHUB_DRIVE__FOUR_LIBRARY_RAW_EXACT_THREE_DEPOSITED_RAW_HELD__A15_ROOT_GIT_DRIVE_EXACT_LIBRARY_A14_PREIMAGES__A16_CONTROL_REPAIR_PENDING_READBACK",
+  "sync": "A17_SIX_RETURNS_EXACT_GITHUB_DRIVE_LIBRARY__A16_SEVEN_EXACT_TRIPLE__A16_CONTROLS_EXACT_TRIPLE__A17_MUTABLE_CONTROL_MIRROR_PENDING",
   "founding_content_commit": "c411065827017942f167153e5536101a5ce0c260",
   "manifest_sha256": "173232840be8d7969ecd888da83cf75b61aa1acfe91c047572eb2e8ab1e83281",
   "founding_file_count": 35,
@@ -994,6 +1018,61 @@
       "new_apparatus_code": false,
       "product_or_strategy_change": "NO_CHANGE",
       "next": "C20/C21 observed newer frontier but not received; B independently owns advisory transitive closure; actual external builder and native adoption outstanding."
+    },
+    "a17": {
+      "receipt_commit": "eb77f7771d41159fd9482e80d73cd85981f34443",
+      "receipt_blob": "d33368715584aba2281b20363b173e89f335d1e0",
+      "role_returns_received_total": 40,
+      "code_commit": "057a1299013f756baf77e7bf19ae332590715553",
+      "a16_custody_closure": {
+        "all_seven_exact_triple": true,
+        "controls_at": "aefeaf6998afd8016ea2e6b3514c651e501d9bb4",
+        "STATUS_library_v14": "cdeb2b9b0c27730a992e51d5073266b3c9f87b43",
+        "frontier_library_v13": "7351bfa615ef81c948f8c14e0e70ec7b14c3b128",
+        "LATEST": "70d6f3773e139b8e3fba019d1f1b16cd905fdf4b"
+      },
+      "execution": {
+        "files": 78,
+        "focused_B16_A16": 10,
+        "composed_and_B05_B15": 13,
+        "outer_mutations_refused": 8,
+        "first_new_court": "1 pass 1 failed no-op mutation; corrected and rerun",
+        "scope": "DETACHED_GENERATED_NO_NATIVE_OR_EXTERNAL_BUILDER"
+      },
+      "owner_routes": {
+        "1447": 7685882698,
+        "1327": 7685883101,
+        "1446": 7685883512,
+        "1527": 7685883972
+      },
+      "owner_patches": {
+        "1447": {
+          "patch_blob": "fd956c17b19e3dd3be553a938b0a662806f06e3d",
+          "delivery_post": "16936721f587a2c036df346cbffff16b043ac7ca",
+          "dynamic_post": "608dfc61683a753957a29f151102ebd7c0ae1242"
+        },
+        "1327": {
+          "patch_blob": "fc7df59e4f450eb6b23c2eaa9f9d0d6ac198ef30",
+          "R16_post": "5e80eb7c53a59fa311937543aaf4ee17023a6421",
+          "R17_post": "fa7a4e3ec48a11b4ca41ee7061957cad51a73309"
+        },
+        "B11_math": "UNCHANGED_REQUIRED_BOUNDED_SCOPE"
+      },
+      "mirror": {
+        "six_exact_triple": true,
+        "control_readback": "PENDING",
+        "files": {
+          "A17_COMPOSED_SOURCE_PINS.json": "4aba3286b43725acfede26ccb512245bf91b5267",
+          "A17_R5_COMPOSED_OWNER.patch": "fd956c17b19e3dd3be553a938b0a662806f06e3d",
+          "A17_R16_R17_COMPOSED_OWNER.patch": "fc7df59e4f450eb6b23c2eaa9f9d0d6ac198ef30",
+          "A17_COMPOSED_EXECUTION.log": "8311d6b8806bfc8060425b37daeee2c1c2327ec7",
+          "20261213_A17_COMPOSED_ADVISORY_RECIPIENT.md": "d33368715584aba2281b20363b173e89f335d1e0",
+          "A17_COMPOSED_RECIPIENT_COURT.py": "ff9851b3a4c54ad009e4c79147184c60be35fb01"
+        }
+      },
+      "native_adoption": "NOT_ESTABLISHED",
+      "external_incumbent_builder_use": "NOT_ESTABLISHED",
+      "next": "Receive actual owner returns; B independently cold re-admits typed dependencies; actual eligible non-sampling downstream recipient and external builder use; C finite residual. No new apparatus."
     }
   }
 }
