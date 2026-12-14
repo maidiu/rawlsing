@@ -249,14 +249,22 @@ def separate(domains, basis, bounds, focus, decision, offers, *, cell_budget=655
     expression. Each trial only needs bags for focus, offer and evidence.
     A solver timeout or a cell cap cannot certify insufficiency or optimality.
     """
+    return separate_each(domains,basis,bounds,focus,lambda t:(decision(t),),offers,
+                         cell_budget=cell_budget,timeout_ms=timeout_ms)[0]
+
+
+def separate_each(domains,basis,bounds,focus,decisions,offers,*,cell_budget=65536,
+                  timeout_ms=10000):
+    """Share the compatible laws across decisions on the same focus.
+    One witness can defeat many claims. One unsatisfiable disjunction can
+    certify all remaining claims. Each claim keeps its own cheapest job.
+    """
     if not basis.frame:
         raise Held("finite common frame required")
     bounds = tuple(bounds)
     domains = {a:tuple(v) for a,v in domains.items()}
     focus = tuple(focus)
-    rejected = []
     peak = 0
-    conflict = ()
     offers = tuple(map(tuple,offers))
     if not all(offers):
         raise ValueError("empty candidate measurement")
@@ -269,12 +277,12 @@ def separate(domains, basis, bounds, focus, decision, offers, *, cell_budget=655
                 domains,basis,bounds,questions,cell_budget//2)
             solver.add(*conditions)
             t = marginal(focus)
-            return t, decision(t), marginal(offer), size
+            return t, tuple(decisions(t)), marginal(offer), size
         x, dx, a, size = copy()
         y, dy, b, _ = copy()
         peak = max(peak,2*size)
-        def sat():
-            result = solver.check()
+        def sat(*args):
+            result = solver.check(*args)
             if result == z.unknown:
                 raise Held(solver.reason_unknown())
             return result == z.sat
@@ -283,18 +291,39 @@ def separate(domains, basis, bounds, focus, decision, offers, *, cell_budget=655
                 raise Inconsistent("no common law")
             model = solver.model()
             example = {k:n for k,v in x.items() if (n:=model.eval(v).as_long())}
-        solver.add(dx != dy, *(a[k] == b[k] for k in a))
-        if not sat():
-            return Separation(example,conflict,offer,tuple(rejected),peak)
-        model = solver.model()
-        def witness(t):
-            return {k:n for k,v in t.items() if (n:=model.eval(v).as_long())}
-        pair = (witness(x),witness(y))
-        if not offer:
-            conflict = pair
-        else:
-            rejected.append((offer,witness(a),pair))
-    return Separation(example,conflict,None,tuple(rejected),peak)
+            pending = set(range(len(dx)))
+            answers = [None]*len(dx)
+            conflicts = [()]*len(dx)
+            rejected = [[] for _ in dx]
+        if not dx or len(dx)!=len(answers) or len(dy)!=len(answers):
+            raise ValueError("fixed nonempty decision sequence required")
+        solver.add(*(a[k]==b[k] for k in a))
+        differences = [l!=r for l,r in zip(dx,dy)]
+        differences = [z.BoolVal(v) if type(v) is bool else v for v in differences]
+        undecided = pending.copy()
+        while undecided and sat(z.Or(*(differences[i] for i in undecided))):
+            model = solver.model()
+            def witness(t):
+                return {k:n for k,v in t.items() if (n:=model.eval(v).as_long())}
+            pair = witness(x),witness(y)
+            common = witness(a)
+            changed = {i for i in undecided if z.is_true(model.eval(differences[i]))}
+            if not changed:
+                raise Held("unresolved witness")
+            for i in changed:
+                if offer:
+                    rejected[i].append((offer,common,pair))
+                else:
+                    conflicts[i] = pair
+            undecided -= changed
+        for i in undecided:
+            answers[i] = Separation(example,conflicts[i],offer,tuple(rejected[i]),peak)
+        pending -= undecided
+        if not pending:
+            break
+    for i in pending:
+        answers[i] = Separation(example,conflicts[i],None,tuple(rejected[i]),peak)
+    return tuple(answers)
 
 
 @dataclass(frozen=True)

@@ -4,15 +4,16 @@ The payer of a fee, the holder of a veto and the subject reporting an
 activity need not coincide. A reporting implication must be separately
 supplied. An unmarked alternative can defeat the entire reporting test.
 """
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+from json import loads
 from fractions import Fraction as F
 from math import prod
 import z3 as z
 
-from mastra.families import Held, separate
+from mastra.families import Held, separate_each
 from mastra.field import minimal_hits
 from mastra.predict import cells
-from mastra.rivals import _receive
+from mastra.rivals import _receive, _positions
 
 
 @dataclass(frozen=True)
@@ -24,6 +25,16 @@ class Report:
     subject: str
     period: str
     warrant: str
+
+
+@dataclass(frozen=True)
+class Search:
+    panel: tuple
+    predictors: tuple
+    readings: tuple
+    # Warrant to apply the reporting limit separately in each position.
+    warrant: str
+    budget: int = 128
 
 
 @dataclass(frozen=True)
@@ -40,6 +51,7 @@ class Account:
     warrant: str
     # Optional measured location, exact canonical state per position axis.
     position: tuple = ()
+    search: Search | None = None
 
 
 @dataclass(frozen=True)
@@ -54,6 +66,9 @@ class Test:
     conclusion: str
     proof: object = None
     observation: object = None
+    atlas: object = None
+    # Local tests in the order of atlas.motifs[1:]. The root is pooled.
+    branches: tuple = ()
 
 
 @dataclass(frozen=True)
@@ -136,11 +151,27 @@ def _test(study,field,account,evidence,offers,route_budget):
     if missing and not all_c and known==(frozenset(),):
         return finish("MISSING_REPORT")
     names = sorted(set().union(*known,*all_c))
-    focus = (*pos,a.success.axis,*names)
+    atlas = None
+    locations = [a.position]
+    predictors = tuple(pos)
+    if a.search:
+        q = a.search
+        predictors = q.predictors
+        if (pos or not q.warrant or not set(predictors)<=set(study.positions)
+                or not set((*predictors,a.success.axis))<=set(q.panel)
+                or q.panel not in study.panels or len(a.success.reading.positive)!=1
+                or q.readings!=tuple(study.meanings[k] for k in predictors)):
+            raise Held("unbound conditional reporting scope")
+        atlas,by_index = _positions(study,q.panel,a.success.axis,
+                                    loads(next(iter(a.success.reading.positive))),
+                                    predictors,q.budget)
+        locations.extend(tuple((by_index[j],v) for j,v in m.generator)
+                         for m in atlas.motifs[1:])
+    focus = (*predictors,a.success.axis,*names)
     study._roles(focus)
-    offset = len(pos)
+    offset = len(predictors)
     def flag(c):
-        if c[:offset]!=tuple(pos.values()) or c[offset] not in a.success.reading.positive:
+        if c[offset] not in a.success.reading.positive:
             return None
         values = dict(zip(names,c[offset+1:]))
         # A certain conflict needs explicit denials covering every possible
@@ -151,30 +182,33 @@ def _test(study,field,account,evidence,offers,route_budget):
             return all(values[k] not in reports[k].reading.positive for k in clause)
         return (any(map(denied,all_c)),any(map(unsupported,known)))
 
+    filters = [tuple((focus.index(k),v) for k,v in location) for location in locations]
+
     def counts(table):
-        totals = [0,0,0]
+        totals = [[0,0,0] for _ in locations]
         for c,n in table.items():
             flags = flag(c)
-            if flags is not None:
-                totals[0] += n
-                for j,yes in enumerate(flags,1):
-                    if yes:
-                        totals[j] += n
-        return tuple(totals)
+            if flags is None:
+                continue
+            for t,where in zip(totals,filters):
+                if all(c[i]==v for i,v in where):
+                    t[0] += n
+                    if flags[0]:
+                        t[1] += n
+                    if flags[1]:
+                        t[2] += n
+        return tuple(tuple(t) for t in totals)
 
-    def classify(table):
-        success,low,high = counts(table)
+    def classify(totals):
+        success,low,high = totals
         allowed = a.tolerance.numerator*success
         return z.If(success==0,0,z.If(low*a.tolerance.denominator>allowed,1,
                     z.If(high*a.tolerance.denominator<=allowed,2,3)))
-    sep = separate(domains,basis,bs,focus,classify,offers)
-    if sep.selected is None:
-        return finish("NO_SUFFICIENT_OFFER",all_c,known,focus,sep)
-    if sep.selected:
-        return finish("UNRESOLVED",all_c,known,focus,sep)
-    result = ("NO_REPORTED_SUCCESS","CONTRADICTED","NOT_CONTRADICTED",
-              "REPORT_OR_ACCESS_UNRESOLVED")[z.simplify(classify(sep.example)).as_long()]
-    obs = None
+
+    proofs = separate_each(domains,basis,bs,focus,
+                           lambda table:map(classify,counts(table)),offers)
+    example = counts(proofs[0].example)
+    seen = [None]*len(locations)
     for panel in study.panels.values():
         if set(focus)<=set(panel.axes):
             ix = tuple(panel.axes.index(k) for k in focus)
@@ -183,9 +217,24 @@ def _test(study,field,account,evidence,offers,route_budget):
                 key = tuple(row[i] for i in ix)
                 table[key] = table.get(key,0)+n
             counter = tuple((c,n) for c,n in table.items() if n and flag(c) and flag(c)[0])
-            obs = panel.receipt.ref,counts(table),counter
+            for j,(summary,where) in enumerate(zip(counts(table),filters)):
+                seen[j] = panel.receipt.ref,summary,tuple(
+                    (c,n) for c,n in counter if all(c[i]==v for i,v in where))
             break
-    return finish(result,all_c,known,focus,sep,obs)
+    tests = []
+    for j,sep in enumerate(proofs):
+        if sep.selected is None:
+            label = "NO_SUFFICIENT_OFFER"
+        elif sep.selected:
+            label = "UNRESOLVED"
+        else:
+            label = ("NO_REPORTED_SUCCESS","CONTRADICTED","NOT_CONTRADICTED",
+                     "REPORT_OR_ACCESS_UNRESOLVED")[z.simplify(classify(example[j])).as_long()]
+        test = finish(label,all_c,known,focus,sep,seen[j])
+        if j:
+            test = replace(test,account=replace(a,position=locations[j],search=None))
+        tests.append(test)
+    return replace(tests[0],atlas=atlas,branches=tuple(tests[1:]))
 
 
 def confront(study,accounts,*,offers,issuer=None,jobs=0,route_budget=128):
@@ -210,7 +259,8 @@ def confront(study,accounts,*,offers,issuer=None,jobs=0,route_budget=128):
         cost = lambda q:(prod(len(domains[x]) for x in q),len(q))
         menu.sort(key=cost)
         tests = tuple(_test(study,field,a,evidence,menu,route_budget) for field,a in accounts)
-        request = min((t.proof.selected for t in tests if t.conclusion=="UNRESOLVED"),
+        request = min((t.proof.selected for root in tests for t in (root,*root.branches)
+                       if t.conclusion=="UNRESOLVED"),
                       key=cost,default=None)
         history.append(Revision(tuple(p.receipt.ref for p in study.panels.values()),
                                 tests,request,tuple(held.items())))

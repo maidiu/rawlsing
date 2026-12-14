@@ -130,3 +130,33 @@ def test_union_route_can_save_one_position_without_a_new_survey(tmp_path):
     e["path"].unlink()
     replay, = confront(s,cases,offers=())
     assert replay.grounds==after.grounds and not replay.request
+
+
+def test_unnamed_local_failure_under_pooled_tolerance(tmp_path,monkeypatch):
+    from mastra.referrals import Search
+    e,s = reports(tmp_path,monkeypatch,True)
+    f,r = account(s)
+    search = Search(tuple("XWYZ"),s.positions,tuple(s.meanings[k] for k in s.positions),
+                    "generated limit applies separately to each position")
+    a = replace(r,tolerance=F(1,4),search=search)
+    trail = confront(s,[(f,a)],offers=("YP","XWYP"),jobs=2,
+                     issuer=lambda q:issue_followup(e,targets=q)[0])
+    assert [row.request for row in trail]==[tuple("YP"),tuple("XWYP"),None]
+    pooled = trail[1].tests[0]
+    assert pooled.conclusion=="NOT_CONTRADICTED"
+    assert any(b.conclusion=="UNRESOLVED" for b in pooled.branches)
+    root = trail[-1].tests[0]
+    assert root.atlas.complete and len(root.branches)==8
+    assert root.observation[1]==(6,1,1)
+    local, = [b for b in root.branches if b.conclusion=="CONTRADICTED"]
+    assert local.account.position==(("X",'"1"'),("W",'"1"'))
+    assert local.observation[1]==(3,1,1)
+    # Both single-axis branches pass at the tolerance boundary.
+    assert all(b.conclusion=="NOT_CONTRADICTED" for b in root.branches
+               if len(b.account.position)==1)
+    limited = replace(a,search=replace(search,budget=2))
+    out, = confront(s,[(f,limited)],offers=())
+    assert not out.tests[0].atlas.complete and len(out.tests[0].branches)==1
+    s.meanings["W"] = replace(s.meanings["W"],edition="revised")
+    with pytest.raises(Held,match="conditional reporting scope"):
+        confront(s,[(f,a)],offers=())

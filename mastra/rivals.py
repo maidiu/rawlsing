@@ -133,6 +133,21 @@ def _challenge(study, field, lens, generator, target, event, evidence, offers):
     return finish("RESIDUAL" if any(differences(sep.example).values()) else "EQUAL_WITHIN",sep)
 
 
+def _positions(study,panel,target,value,predictors,extent_budget):
+    study._roles(panel)
+    read = study._read(panel)
+    if read["answer"].ref != study.panels[panel].receipt.ref:
+        raise Held("changed discovery joint")
+    owner = next(p for p in (study.cold,*study.acquired)
+                 if p._question_root()==read["selected_product_root"])
+    w = owner.joint_workspace(read["selected_query_ref"])
+    indices = dict(zip(panel,(a["index"] for a in read["answer"].material()["output_axes"])))
+    names = {i:a for a,i in indices.items()}
+    atlas = discover(w,target=indices[target],value=value,
+                     predictors=tuple(indices[a] for a in predictors),budget=extent_budget)
+    return atlas,names
+
+
 def pursue(study, panel, *, target, value, predictors, lenses, offers,
            field=None, extent_budget=128, issuer=None, jobs=0):
     """Follow one strongest supported contrast. Recompute *all* linked
@@ -147,17 +162,7 @@ def pursue(study, panel, *, target, value, predictors, lenses, offers,
         if not q:
             raise ValueError("empty offer")
         study._roles(q)
-    study._roles(panel)
-    read = study._read(panel)
-    if read["answer"].ref != study.panels[panel].receipt.ref:
-        raise Held("changed discovery joint")
-    owner = next(p for p in (study.cold,*study.acquired)
-                 if p._question_root()==read["selected_product_root"])
-    w = owner.joint_workspace(read["selected_query_ref"])
-    indices = dict(zip(panel,(a["index"] for a in read["answer"].material()["output_axes"])))
-    names = {i:a for a,i in indices.items()}
-    atlas = discover(w,target=indices[target],value=value,
-                     predictors=tuple(indices[a] for a in predictors),budget=extent_budget)
+    atlas,names = _positions(study,panel,target,value,predictors,extent_budget)
     base = atlas.motifs[0]
     def rates(m):
         return m.rate,F(base.event_n-m.event_n,base.n-m.n)
