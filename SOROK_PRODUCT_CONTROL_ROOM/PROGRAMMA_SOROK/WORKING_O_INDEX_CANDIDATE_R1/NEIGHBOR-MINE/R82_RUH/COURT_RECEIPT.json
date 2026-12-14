@@ -1,0 +1,146 @@
+{
+  "state": "ACTUAL_EXACT_HOSTED_NORMAL_AND_OPTIMIZED_IDENTICAL",
+  "run": 49227926447,
+  "job": 151444669208,
+  "source_blob": "80808e35d533584d03bad8ec264a2c39893bbede",
+  "source_commit": "2b2cc640368c9b0366f4f577d664537d773b1c7d",
+  "court": {
+    "results": {
+      "different": {
+        "matches": false,
+        "status": null
+      },
+      "equal": {
+        "matches": true,
+        "status": null
+      },
+      "equivalent_recorded": [
+        {
+          "contrasts": [
+            13,
+            19
+          ],
+          "incomparable": [],
+          "matches": true,
+          "meaning": "x",
+          "support": 6
+        },
+        {
+          "contrasts": [
+            21,
+            22
+          ],
+          "incomparable": [],
+          "matches": false,
+          "meaning": "y",
+          "support": 3
+        }
+      ],
+      "family": {
+        "matches": null,
+        "status": "DIFFERENT_RECEIPT_FAMILY_COVERAGE_NOT_PSYCHIC_CONTRAST"
+      },
+      "legacy": {
+        "matches": null,
+        "status": "DIFFERENT_MEANING_WITNESS_COVERAGE_NOT_PSYCHIC_CONTRAST"
+      },
+      "mixed_coverage": [
+        {
+          "contrasts": [],
+          "incomparable": [
+            19,
+            21
+          ],
+          "matches": null,
+          "meaning": null,
+          "support": 3
+        },
+        {
+          "contrasts": [
+            13,
+            19
+          ],
+          "incomparable": [
+            12,
+            22
+          ],
+          "matches": true,
+          "meaning": "x",
+          "support": 3
+        }
+      ]
+    },
+    "scope": "exact entire C30 module, qualified synthetic rows only",
+    "source_blob": "80808e35d533584d03bad8ec264a2c39893bbede"
+  },
+  "prior_R81_reexecution": {
+    "results": {
+      "coverage_only_variant": [
+        "recorded",
+        "legacy"
+      ],
+      "present_content_change": [
+        [
+          [
+            "recorded",
+            "care as shared rest",
+            "RECORDED"
+          ],
+          [
+            "legacy",
+            "current A",
+            "UNRECORDED_LEGACY_USE"
+          ]
+        ],
+        [
+          [
+            "recorded",
+            "care as shared rest",
+            "RECORDED"
+          ],
+          [
+            "legacy",
+            "current B",
+            "UNRECORDED_LEGACY_USE"
+          ]
+        ]
+      ],
+      "same_known_dedup": [
+        "recorded"
+      ],
+      "same_source_different_other": [
+        "recorded",
+        "other2"
+      ],
+      "with_coverage_slot": [
+        "recorded",
+        "legacy",
+        "threat"
+      ],
+      "without_coverage_slot": [
+        "recorded",
+        "threat",
+        "newmeaning"
+      ]
+    },
+    "scope": "exact three HB extracted functions, controlled qualified ports; no native life",
+    "source_checks": {
+      "_bounded_formation_ingredient_offers": [
+        662,
+        "9292dcf2",
+        "feb299d0329b78bf36ae8fab0e90a56d45e43e4ec8eda23386c2f14870dc2f18"
+      ],
+      "_exercise_ingredient_signature": [
+        726,
+        "d6588218",
+        "57017def14d7eaddf8a9087fe1d2a367bbe6f733e623e81aaa01017dd973ddfd"
+      ],
+      "possible_exercised_formation_sources": [
+        2511,
+        "cb639222",
+        "aa63e4ee34ff79e9485dc16a5e16d88cc3d030bfb69c05b037a382282a10af20"
+      ]
+    }
+  },
+  "scope": "Controlled qualified rows, no native life. R80 both defects corrected in exact C30; new bounded support group effect, different meaning still represented as sampled contrast. R81 actual extracted offer discriminator reproduced. No owner adoption of this new court."
+}
