@@ -1,13 +1,13 @@
 {
   "schema": "PYAT_CEI_APPARATUS_BOOTSTRAP@2",
-  "status": "A_R6_UNCHANGED__A21_FINAL_PRE_ASTRA_INTERROGATION__45_ROLE_RETURNS_RECEIVED__A_FINITE_EXIT__UNSELECTED",
+  "status": "A_R6_UNCHANGED__FINAL_PRE_ASTRA_A21_B21_RECEIVED__46_ROLE_RETURNS__A_B_C_D_FINITE_EXIT__UNSELECTED",
   "scope": "apparatus only, not product status",
   "selected_release": null,
   "candidate_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/00_START_HERE.md",
   "source_owner_lease": null,
   "roles": {
     "A": {
-      "state": "EXIT_FINITE_ROLE__A21_FINAL_CONSTRUCTIONAL_INTERROGATION_AVAILABLE",
+      "state": "EXIT_FINITE_ROLE__A21_FINAL_CONSTRUCTIONAL_INTERROGATION_AND_B21_RECEIPT_AVAILABLE",
       "lease": "PRINCIPAL_SELECTED_CURRENT_SESSION_BOUNDED_CANDIDATE_WRITES_ONLY",
       "branch": "agent/pyat-cei-common-20261213-r1",
       "frontier_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/CURRENT_FRONTIER_A.md",
@@ -16,11 +16,11 @@
       "code_commit": "057a1299013f756baf77e7bf19ae332590715553"
     },
     "B": {
-      "state": "PRINCIPAL_LAUNCH_REPORTED__RETURN_OBSERVED",
+      "state": "EXIT_FINITE_ROLE__B21_FINAL_INDEPENDENT_INTELLECTUAL_CHALLENGE_RECEIVED",
       "lease": "ROLE_BOUNDED__EXTERNAL_EXCLUSIVITY_NOT_ATTESTED",
       "branch": "agent/pyat-cei-b-20261213-r1",
       "frontier_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-b-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/CURRENT_FRONTIER_B.md",
-      "receipt_locator": "https://github.com/maidiu/rawlsing/blob/46fc004a41d5bca7a183399783462aaed1c4268f/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/B/20261214_B20_DEVELOPMENT_CAUSAL_DISCRIMINANT.md",
+      "receipt_locator": "https://github.com/maidiu/rawlsing/blob/a8392ff0746414d07644d3fd83c5a6c035b4793e/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/B/20261214_B21_PRE_ASTRA_INTELLECTUAL_CHALLENGE.md",
       "founding_head": "c411065827017942f167153e5536101a5ce0c260",
       "received": [
         {
@@ -182,9 +182,17 @@
           "locator": "https://github.com/maidiu/rawlsing/blob/46fc004a41d5bca7a183399783462aaed1c4268f/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/B/20261214_B20_DEVELOPMENT_CAUSAL_DISCRIMINANT.md",
           "disposition": "RECEIVED_REPORTED_EXECUTED_INDEPENDENT_BOUNDARY_ADVERSE__NOT_NATIVE_G5",
           "scope": "B reports 1 factorial test 6 cells/162 committed transitions; fixed initial material access effect but later project uptake policy-sensitive, both interventions remove later EAT. Inherited false LLM sign-selection grade reproduced; NOT FIXED. Exact Git receipt read, B triple custody reported. A19 is boundary architecture evidence, not validated developmental adequacy. No SOROK mandate. New independent B final intellectual challenge not yet observed."
+        },
+        {
+          "id": "B21",
+          "source_commit": "a8392ff0746414d07644d3fd83c5a6c035b4793e",
+          "blob": "3ce5f78a1e736dda155fb0a690da50f68d8fed34",
+          "locator": "https://github.com/maidiu/rawlsing/blob/a8392ff0746414d07644d3fd83c5a6c035b4793e/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/B/20261214_B21_PRE_ASTRA_INTELLECTUAL_CHALLENGE.md",
+          "disposition": "RECEIVED_AT_EXACT_SCOPE__INDEPENDENT_INTELLECTUAL_CHALLENGE__REPORTED_EXECUTION_NOT_G5",
+          "scope": "Four B-reported local pytest passes (two actual inherited I03/S04 generated fixtures, two finite mathematical witnesses), exact execution log and source pins read; all four files independently raw-byte matched Git/Drive/Library. 330 count worlds -> 2 compatible; actual triple resolves identical lower margins, three separately feasible pairs jointly infeasible; 156 sparse/dense exact projections, held not zero; observation completion and endpoint turnover nonidentification; material joint feasibility and renewal. A21 companion, not supersession. No new owner code, production benchmark, original-source science, native or protected receiving. B finite exit observed."
         }
       ],
-      "observed_head": "15cb83ac83892d7cae519f33ff04e095e8b8bf15"
+      "observed_head": "46137bcb71de5e5ab0d8131c4ee58afe8d75c3ef"
     },
     "C": {
       "state": "FINITE_ROLE_EXIT_REPORTED__C01_THROUGH_C22_SOURCE_STATIC_RECEIVED",
@@ -446,12 +454,12 @@
     "recorded_older_baseline": "827714e83743056939894a39736d72ea16bdc6dd",
     "grade": "SOURCE_STATIC_OBSERVED_NOT_COMPLETE_LIVE_RECONCILIATION"
   },
-  "publication_state": "A21_FINAL_INTEGRATED_A_RETURN__R6_UNCHANGED__NO_SELECTED_RELEASE__INDEPENDENT_B_FINAL_PENDING",
+  "publication_state": "FINITE_PRE_ASTRA_CONCENTRATION_COMPLETE_AT_DOCUMENTARY_AND_SCOPED_EXECUTED_EVIDENCE_GRADES__ASTRA_ACCESSION_NOT_ESTABLISHED",
   "common_branch": "agent/pyat-cei-common-20261213-r1",
   "drive_home": "https://drive.google.com/drive/folders/18UOnBdbTHwpfiAETPSgUW3dVfxz0HPM4",
   "library_home": "/Rawlsing/PYAT-G4-HQ/CONSTITUTIVE_EXECUTION",
   "coordination_pr": "https://github.com/maidiu/rawlsing/pull/1527",
-  "sync": "A20_FIVE_RETURN_FILES_EXACT_GITHUB_DRIVE_LIBRARY__A19_MUTABLE_CONTROLS_CLOSED_7686943378__A20_MUTABLE_CONTROLS_PUBLICATION_PENDING_READBACK",
+  "sync": "A21_AND_B21_FIVE_FINAL_ARTIFACTS_EXACT_GITHUB_DRIVE_LIBRARY__A20_CONTROLS_CLOSED__B21_FRONTIER_AND_LATEST_EXACT_TRIPLE__FINAL_COMMON_CONTROLS_PENDING_MIRROR_READBACK",
   "founding_content_commit": "c411065827017942f167153e5536101a5ce0c260",
   "manifest_sha256": "173232840be8d7969ecd888da83cf75b61aa1acfe91c047572eb2e8ab1e83281",
   "founding_file_count": 35,
@@ -1157,7 +1165,7 @@
         "1446": 7689798066,
         "1527": 7689798655
       },
-      "custody": "five exact triple; control mirror readback pending",
+      "custody": "five exact triple; prior common STATUS b236d31871a21a4830fa95cecec6f130b605a0c8 and frontier ce8d48054dbf6337ea003f33a825956555bec29b raw Library versions 18/17 verified in closure",
       "owner_installation": "NOT_ESTABLISHED",
       "independent_review": "NOT_ESTABLISHED",
       "custody_closure": {
@@ -1172,15 +1180,38 @@
       "role_returns_received_total": 45,
       "code_commit": "057a1299013f756baf77e7bf19ae332590715553",
       "scope": "Finite source-static integrated A constructional delta across S01–S11, two positive purposes, G4 native correspondence, actual acquired functions/evidence/open science/maths/architecture/economics/authority and FAC72/RUH recipient illumination. No tests or code changes this concentration. No new registry/roadmap/architecture or SOROK mandate. A stops; B independent final return not observed; Astra accession not claimed.",
-      "custody": "A21 exact Git/Drive/raw Library; controls pending readback",
+      "custody": "A21 manuscript independently exact Git/Drive/raw Library; final common controls pending readback",
       "receiving": {
         "1527": 7690633842,
         "1446": 7690634498
       },
       "native_adoption": "NOT_ESTABLISHED",
       "external_incumbent_builder_use": "NOT_ESTABLISHED",
-      "independent_final_B": "NOT_OBSERVED",
-      "A_state": "EXIT_FINITE_ROLE"
+      "independent_final_B": "B21_RECEIVED_AT_REPORTED_EXECUTION_AND_INDEPENDENT_INTELLECTUAL_SCOPE__NOT_G5",
+      "A_state": "EXIT_FINITE_ROLE",
+      "final_B_locator": "https://github.com/maidiu/rawlsing/blob/a8392ff0746414d07644d3fd83c5a6c035b4793e/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/B/20261214_B21_PRE_ASTRA_INTELLECTUAL_CHALLENGE.md",
+      "final_B_receipt_count": 46,
+      "final_receiving_supplement": {
+        "1446": 7703748603
+      }
+    },
+    "b21": {
+      "receipt_commit": "a8392ff0746414d07644d3fd83c5a6c035b4793e",
+      "receipt_blob": "3ce5f78a1e736dda155fb0a690da50f68d8fed34",
+      "frontier_commit": "46137bcb71de5e5ab0d8131c4ee58afe8d75c3ef",
+      "frontier_blob": "faa24862887c080f218be63dbd46839b55e10850",
+      "court_blob": "c6fa0cbda4f39609f55846aea60486290d6211ae",
+      "execution_log_blob": "714374533d59b1a21c4586e6c53cd0774ad6a73e",
+      "source_pins_blob": "1e0cf2902b0ef6e5436ab98d47deb782b4afde39",
+      "scope": "Four B-reported local pytest passes (two actual inherited I03/S04 generated fixtures, two finite mathematical witnesses), exact execution log and source pins read; all four files independently raw-byte matched Git/Drive/Library. 330 count worlds -> 2 compatible; actual triple resolves identical lower margins, three separately feasible pairs jointly infeasible; 156 sparse/dense exact projections, held not zero; observation completion and endpoint turnover nonidentification; material joint feasibility and renewal. A21 companion, not supersession. No new owner code, production benchmark, original-source science, native or protected receiving. B finite exit observed.",
+      "custody": "all four exact triple independently verified on final receipt; B frontier exact triple",
+      "role_returns_received_total": 46,
+      "state": "EXIT_FINITE_ROLE",
+      "receiving": {
+        "1446": 7703748603
+      },
+      "astra_accession": "NOT_ESTABLISHED",
+      "native_adoption": "NOT_ESTABLISHED"
     }
   }
 }
