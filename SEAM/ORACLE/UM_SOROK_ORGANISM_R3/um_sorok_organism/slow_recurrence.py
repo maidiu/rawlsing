@@ -18,10 +18,9 @@ def _coactivation_configuration(actor, path, episode, form_stands, origin_clocks
             or r.get('receipt_clock') != episode['clock'] or r.get('location') != episode['location']
             or r.get('received_cue_refs') != sorted(episode.get('received_sign_refs', []))):
         return None
-    # A mediated current needs its own as-of relation owner; don't silently
-    # collapse a changed mediation to the same observed configuration.
-    if r.get('operative_mediations'):
-        return None
+    # Use the existing exact as-of relational effect owner. Neither
+    # dropping the whole receipt nor silently flattening mediation into
+    # its directly recruited sources conserves the acquisition complex.
     direct = r.get('direct_form_refs')
     inhibited = r.get('reached_inhibited_form_refs')
     origins = r.get('form_origin_digests')
@@ -40,6 +39,24 @@ def _coactivation_configuration(actor, path, episode, form_stands, origin_clocks
             return None
         configuration.append({'form_ref': ref, 'origin_digest': origins[ref],
                               'situated_role': 'DIRECT' if ref in direct else 'REACHED_INHIBITED'})
+    mediations=r.get('operative_mediations',[])
+    if not isinstance(mediations,list) or len(mediations)>8:return None
+    if mediations:
+        from .relational_metabolism import coactivation_mediation_at_receipt
+        seen=set()
+        for m in mediations:
+            if not isinstance(m,dict) or not isinstance(m.get('motif_ref'),str) or m['motif_ref'] in seen:return None
+            seen.add(m['motif_ref'])
+            actual=coactivation_mediation_at_receipt(actor,r,m['motif_ref'])
+            if not actual or actual['receipt_effect']!=m:return None
+            # Retain the operative relation and exact historical version
+            # in the comparison key. Mere same operation, labels or form
+            # IDs do not establish recurrent organization.
+            configuration.append({'situated_role':'MEDIATED',
+                **{k:copy(actual[k]) for k in ('motif_ref','motif_origin_digest','motif_effect_digest',
+                     'motif_effect_revision_ref','source_form_refs','inhibited_source_refs')},
+                'effect':copy(actual['effect'])})
+        configuration[len(origins):]=sorted(configuration[len(origins):],key=lambda q:q['motif_ref'])
     return {'family': 'COACTIVATION', 'receipt_ref': r['id'], 'receipt_digest': digest(r),
             'configuration': configuration}
 

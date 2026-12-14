@@ -593,6 +593,52 @@ def project_coactivation_motif(actor,motif):
     return base
 
 
+def coactivation_mediation_at_receipt(actor,receipt,motif_ref):
+    """Exact earlier relational transduction, shared by historical consumers.
+
+    Read the actual original coactivation owner and its valid effect prefix
+    as of pre-event composition. Later changes neither replace the old
+    effect nor make a new historical cause available retroactively.
+    This is a receipt projection, not a new historical or motive store.
+    """
+    clock=receipt.get('pre_clock')
+    if type(clock) is not int or not isinstance(motif_ref,str):return None
+    matches=[m for m in actor.get('relational_motifs',[]) if m.get('id')==motif_ref]
+    if len(matches)!=1:return None
+    m=matches[0];origin=m.get('coactivation_origin')
+    if not isinstance(origin,dict):return None
+    origins=[q for p in actor.get('evidence_paths',[]) if (q:=_coactivation_receipt(actor,p))
+             and q['id']==origin.get('current_receipt_ref')]
+    if (len(origins)!=1 or origins[0]['receipt_clock']>clock
+            or origins[0]['location']!=receipt.get('location')):return None
+    # Preserve valid-prefix semantics; don't ask future revisions to qualify
+    # an earlier acquisition or create a dependency on future forms.
+    history=m.get('coactivation_effect_revisions',[])
+    if not isinstance(history,list):return None
+    prefix=[]
+    for rev in history:
+        if not isinstance(rev,dict) or type(rev.get('basis',{}).get('clock')) is not int:return None
+        if rev['basis']['clock']>clock:break
+        prefix.append(rev)
+    bounded={**m,'coactivation_effect_revisions':prefix}
+    q=project_coactivation_motif(actor,bounded)
+    if not q or len(q.get('coactivation_effect_revisions',[]))!=len(prefix):return None
+    effect=q['effects'][0];sources=set(q['source_forms'])
+    direct=set(receipt.get('direct_form_refs',[]));inhibited=set(receipt.get('reached_inhibited_form_refs',[]))
+    origins_at_receipt=receipt.get('form_origin_digests')
+    if (effect.get('kind')!='RELATION_MEDIATION' or not isinstance(origins_at_receipt,dict)
+            or effect.get('target') not in direct or not sources<=direct|inhibited
+            or any(ref not in actor['forms'] or digest(actor['forms'][ref].get('origin'))!=origins_at_receipt.get(ref)
+                   for ref in sources)):return None
+    exact={**{k:v for k,v in effect.items() if k!='kind'},'motif_ref':motif_ref}
+    if receipt.get('operative_mediations',[]).count(exact)!=1:return None
+    return {'motif':q,'effect':copy(effect),'receipt_effect':exact,
+            'motif_ref':motif_ref,'motif_origin_digest':digest(origin),
+            'motif_effect_digest':digest(effect),
+            'motif_effect_revision_ref':prefix[-1]['id'] if prefix else None,
+            'source_form_refs':sorted(sources),'inhibited_source_refs':sorted(sources&inhibited)}
+
+
 def possible_coactivation_revisions(actor,experience,event):
     if experience.get('actor')!=actor['id']:return []
     rows=[r for p in actor.get('evidence_paths',[]) if (r:=_coactivation_receipt(actor,p))

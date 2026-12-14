@@ -1512,33 +1512,15 @@ def _coenactment_mediated_ground_at_receipt(view,ground,receipt,operation,clock,
     Later revisions are not retroactive. Shared source forms are not
     counted as separate causes; every claimed mediation must have stood.
     """
-    from .relational_metabolism import project_coactivation_motif,_coactivation_receipt
+    from .relational_metabolism import coactivation_mediation_at_receipt
     from .psychodynamics import coenactment_mediated_ground
-    m=_unique([q for q in view.get('relational_motifs',[]) if q.get('id')==ground.get('motif_ref')])
-    if not m or digest(m.get('coactivation_origin'))!=ground.get('motif_origin_digest'):return False
-    projected=project_coactivation_motif(view,m)
-    if not projected:return False
-    origin=m['coactivation_origin']
-    earlier=_unique([r for p in view.get('evidence_paths',[]) if (r:=_coactivation_receipt(view,p))
-                     and r['id']==origin['current_receipt_ref']])
-    if (not earlier or earlier['receipt_clock']>clock or receipt.get('pre_clock')!=clock
-            or receipt.get('location')!=earlier.get('location')):return False
-    before=[v for v in projected.get('coactivation_effect_revisions',[]) if v['basis']['clock']<=clock]
-    effect=before[-1]['new_effect'] if before else m.get('coactivation_initial_effect',m['effects'][0])
-    at={**projected,'effects':[effect],'coactivation_effect_revisions':before}
-    # Reconstruct exactly the issued historical effect and current mapping.
-    expected=coenactment_mediated_ground(at,ground.get('mediated_current') or {},operation,polarity)
-    if expected!=ground:return False
-    exact={**{k:v for k,v in effect.items() if k!='kind'},'motif_ref':m['id']}
-    direct=set(receipt.get('direct_form_refs',[]))
-    inhibited=set(receipt.get('reached_inhibited_form_refs',[]))
-    sources=set(m['source_forms'])
-    if (receipt.get('operative_mediations',[]).count(exact)!=1
-            or effect['target'] not in direct or not sources<=direct|inhibited
-            or ground['mediated_current'].get('has_inhibited_source') is not bool(sources&inhibited)):return False
-    forms=view.get('forms',{})
-    return all(ref in forms and digest(forms[ref].get('origin'))==receipt['form_origin_digests'].get(ref)
-               for ref in m['source_forms'])
+    if receipt.get('pre_clock')!=clock:return False
+    actual=coactivation_mediation_at_receipt(view,receipt,ground.get('motif_ref'))
+    if not actual:return False
+    expected=coenactment_mediated_ground(actual['motif'],ground.get('mediated_current') or {},operation,polarity)
+    return (expected==ground and actual['effect'].get('mediated_action')==operation
+            and actual['effect'].get('polarity')==polarity
+            and ground['mediated_current'].get('has_inhibited_source') is bool(actual['inhibited_source_refs']))
 
 
 def coenactment_formation_sources(owner,event_ref,experience_ref,*,prior_ref=None):
