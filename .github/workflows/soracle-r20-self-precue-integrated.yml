@@ -896,6 +896,30 @@ jobs:
           python -O -m unittest test_inference_historical_power_checkpoint -v || status=$?
           test "$status" = 0
 
+      - uses: actions/checkout@v4
+        if: ${{ !cancelled() }}
+        with:
+          ref: a40aafb6fa052612b10e412661445594bfa41186
+          path: ie-job137-owner
+          persist-credentials: false
+      - name: Exact JOB137 historical power and actual stock-procurement composition
+        if: ${{ !cancelled() }}
+        working-directory: ie-job137-owner/SEAM/ORACLE/UM_SOROK_ORGANISM_R3
+        env:
+          IE_REQUIRE_CONTEXTUAL_MEANING: '1'
+        run: |
+          set -e
+          test "$(git rev-parse HEAD)" = "a40aafb6fa052612b10e412661445594bfa41186"
+          test "$(git hash-object modern_generation_port_r28.py)" = "0fdab9fec69e8146893b0fd8053a88a6b9f08b76"
+          test "$(git hash-object um_sorok_organism/inference_handoffs.py)" = "a53cd60c7362124493dc6e81544dfe400ceaa251"
+          test "$(git hash-object tests/test_inference_contextual_meaning.py)" = "de714cedd01d58ce3e000d98a3cedf2b48317f55"
+          test "$(git hash-object tests/test_h387_public_stock_result.py)" = "0d0c704005b9791d66ea5dcd987bc54fbda19ad7"
+          export PYTHONPATH="$PWD:$PWD/tests:$GITHUB_WORKSPACE/ie-job137-owner/SEAM/NEIGHBORMULCH:$GITHUB_WORKSPACE/ie-job137-owner/SEAM/NEIGHBORMULCH/tests:$GITHUB_WORKSPACE/ie-job137-owner/WORKER_RETURNS/SOROK-P6-ONE-LIVING-HOUSE-R1"
+          status=0
+          python -m unittest test_inference_historical_power_checkpoint test_inference_contextual_meaning test_inference_procurement_inquiry test_inference_public_destination -v || status=$?
+          python -O -m unittest test_inference_historical_power_checkpoint test_inference_contextual_meaning test_inference_procurement_inquiry test_inference_public_destination -v || status=$?
+          test "$status" = 0
+
   h16-r23:
     if: github.ref_name == 'agent/inference-economy-h16-r23-convergence-20261205-r1'
     runs-on: ubuntu-latest
