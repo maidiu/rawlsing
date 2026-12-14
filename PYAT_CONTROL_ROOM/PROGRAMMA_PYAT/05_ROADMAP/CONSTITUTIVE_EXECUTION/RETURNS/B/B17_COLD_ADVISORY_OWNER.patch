@@ -1,0 +1,47 @@
+--- a/rawlsing_next/pre553_saved_durable_delivery.py
++++ b/rawlsing_next/pre553_saved_durable_delivery.py
+@@ -1848,6 +1848,44 @@
+     return replace(result,_dependency_guard=dependency_guard)
+ 
+ 
++def readmit_country_s04_decision_advice_selected(receipt, left_source, right_source, *,
++        left_query_ref, right_query_ref, left_event_cell, right_event_cell,
++        questions, minimum_probabilities, discovery_authority, authority_registry,
++        root_rule, child_rule, budget, joint_source=None, joint_query_ref=None):
++    """Re-admit exact retained advice, never restore a historical live guard.
++
++    The caller supplies independently CURRENT-admitted source routes and the
++    original research demand/authority; the persisted receipt is an expected
++    result, not permission, a route selector, or an empirical observation.
++    Replay the bounded inquiry from selected retained units (not original I03).
++    Return the incumbent typed result only on exact body/ref correspondence.
++    """
++    from rawlsing_next.pre553_empirical_objects import semantic_hash
++    _require(isinstance(receipt, Mapping) and set(receipt)=={"ref","material"},
++             "ADVISORY_READMISSION_RECEIPT_SHAPE")
++    body=receipt["material"]
++    _require(isinstance(body, Mapping) and body.get("contract")=="S04_SELECTED_DECISION_ADVICE@1",
++             "ADVISORY_READMISSION_RECEIPT_CONTRACT")
++    digest=semantic_hash(body)
++    expected_ref=ExactRef("S04_SELECTED_DECISION_ADVICE",
++        "urn:rawlsing:s04:selected-decision-advice:"+digest,digest)
++    _require(canonical_json(receipt["ref"])==canonical_json(expected_ref.as_dict()),
++             "ADVISORY_READMISSION_RECEIPT_IDENTITY")
++    # Freeze the expected material before invoking externally supplied live
++    # resolvers, rather than retaining a caller-mutable receipt reference.
++    expected=canonical_json(receipt)
++    actual=read_country_s04_decision_inquiry_selected(left_source,right_source,
++        left_query_ref=left_query_ref,right_query_ref=right_query_ref,
++        left_event_cell=left_event_cell,right_event_cell=right_event_cell,
++        questions=questions,minimum_probabilities=minimum_probabilities,
++        discovery_authority=discovery_authority,authority_registry=authority_registry,
++        root_rule=root_rule,child_rule=child_rule,budget=budget,
++        joint_source=joint_source,joint_query_ref=joint_query_ref)
++    _require(canonical_json(actual.advisory_dependency())==expected,
++             "ADVISORY_READMISSION_REPLAY_MISMATCH")
++    return actual
++
++
+ @dataclass(frozen=True)
+ class SelectedCountryI05RoleReads:
+     """One complete discovery unit verified; not a full archive audit."""
