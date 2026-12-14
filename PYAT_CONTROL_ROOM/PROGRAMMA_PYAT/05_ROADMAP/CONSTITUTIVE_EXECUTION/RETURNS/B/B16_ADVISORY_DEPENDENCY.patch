@@ -1,0 +1,272 @@
+--- a/rawlsing_next/pre553_saved_durable_delivery.py
++++ b/rawlsing_next/pre553_saved_durable_delivery.py
+@@ -8,7 +8,7 @@
+ from __future__ import annotations
+ 
+ from collections import OrderedDict
+-from dataclasses import dataclass
++from dataclasses import dataclass, field, replace
+ from pathlib import Path
+ from time import monotonic
+ from typing import Callable, Mapping
+@@ -1663,6 +1663,44 @@
+     joint_offer_state: str
+     selected_sources: tuple
+     verification_scope: str = "BOUNDED_SAMPLE_RESEARCH_DECISION_ONLY__NO_ACTOR_OR_WORLD_AUTHORITY"
++
++    # Request-local live admission witness, deliberately not serializable.
++    # Persisted receipt data alone does not confer CURRENT at a later use.
++    _dependency_guard: Callable | None = field(default=None, repr=False, compare=False)
++
++    def _advisory_material(self):
++        from rawlsing_next.pre553_empirical_objects import canonicalize
++        return canonicalize({
++            "contract":"S04_SELECTED_DECISION_ADVICE@1",
++            "scope":self.verification_scope,
++            "determinant_ref":self.search.determinant_state_ref,
++            "search_ref":self.search.result_ref,
++            "checkpoint_ref":self.search.checkpoint.ref,
++            "sealed_results":tuple(v.outcome.sealed_result_ref for v in self.search.checkpoint.visits),
++            "cohort_ref":self.marginal_decisions.cohort_comparison.ref,
++            "marginals":self.marginal_decisions.marginal_evidence,
++            "marginal_events":self.marginal_decisions.events,
++            "minimums":self.marginal_decisions.minimum_probabilities,
++            "marginal_decisions":self.marginal_decisions.minimum_probability_decisions,
++            "observed_projection_ref":None if self.observed_joint is None else self.observed_joint.ref,
++            "refined_events":self.refined_events,
++            "decisions":self.minimum_probability_decisions,
++            "inquiry_state":self.inquiry_state,
++            "joint_offer":self.joint_offer,"joint_offer_state":self.joint_offer_state,
++            "selected_sources":tuple({"root_identity":r["root_identity"],
++                "selected_unit_hashes":r["selected_unit_hashes"]} for r in self.selected_sources),
++            "semantic_truth_effect":False,"actor_v3_effect":False,
++            "currentness":"LIVE_SOURCEFREE_GUARD_REQUIRED_NOT_RESTART_AUTHORITY"})
++
++    def advisory_dependency(self):
++        """Exact research-advice evidence plus CURRENT, not an authority grant."""
++        from rawlsing_next.pre553_empirical_objects import semantic_hash
++        body=self._advisory_material()
++        _require(self._dependency_guard is not None,"ADVISORY_DEPENDENCY_LIVE_GUARD_REQUIRED")
++        self._dependency_guard(body)
++        digest=semantic_hash(body)
++        ref=ExactRef("S04_SELECTED_DECISION_ADVICE", "urn:rawlsing:s04:selected-decision-advice:"+digest,digest)
++        return {"ref":ref.as_dict(),"material":body}
+ 
+ 
+ def read_country_s04_decision_inquiry_selected(left_source, right_source, *,
+@@ -1800,9 +1838,14 @@
+         "SELECTED_ACTUAL_OBSERVED_JOINT" if observed is not None else
+         "OFFERED_SCHEDULED_UNKNOWN_UNVISITED" if search.unvisited_unit_refs else
+         "OFFERED_NOT_SELECTED_FOR_THIS_DEMAND__EMPIRICAL_CONTENT_UNKNOWN")
+-    return SelectedCountryDecisionInquiry(initial,search,observed,refined,decisions,state,offer,offer_state,
++    result=SelectedCountryDecisionInquiry(initial,search,observed,refined,decisions,state,offer,offer_state,
+         tuple({"root_identity":r.archive.root,"selected_unit_hashes":tuple(sorted(r.verified_units)),
+                "blobs_read":r.archive.blobs_read} for r in readers))
++    expected=canonical_json(result._advisory_material())
++    def dependency_guard(body):
++        _require(canonical_json(body)==expected,"ADVISORY_DEPENDENCY_MATERIAL_CHANGED")
++        current()
++    return replace(result,_dependency_guard=dependency_guard)
+ 
+ 
+ @dataclass(frozen=True)
+--- a/data/ddm_build_copy/recovery_integration/semantic_relation_R1_through_Job3/R1_20260825/PRE_MAIN_RECONCILIATION_R1/PROJECT_INHERITANCE_R1/CAMPAIGNS/N028_FIELD_FORGE/HISTORICAL_VISION_SOURCE_LEDGER_20261122/EXTERNAL_STRUCTURAL_EVIDENCE/relational_context.py
++++ b/data/ddm_build_copy/recovery_integration/semantic_relation_R1_through_Job3/R1_20260825/PRE_MAIN_RECONCILIATION_R1/PROJECT_INHERITANCE_R1/CAMPAIGNS/N028_FIELD_FORGE/HISTORICAL_VISION_SOURCE_LEDGER_20261122/EXTERNAL_STRUCTURAL_EVIDENCE/relational_context.py
+@@ -809,6 +809,7 @@
+     from rawlsing_next.pre553_empirical_objects import ExactRef, semantic_hash
+     from rawlsing_next.pre553_s04_general_joint_algebra import S04Projection
+     from rawlsing_next.pre553_s04_observed_research import compare_s04_observation_scopes
++    from rawlsing_next.pre553_saved_durable_delivery import SelectedCountryDecisionInquiry
+ 
+     if (type(inquiries) is not dict or not inquiries or seed not in inquiries
+             or not isinstance(initial_concept,str) or not initial_concept.strip()
+@@ -862,6 +863,7 @@
+     generation_cap=cap["maximum_generation"]
+     frontier_cap=cap["maximum_frontier_size"]
+     selected, records, workspaces = {}, {}, {}
++    advisory = {}  # exact typed live dependencies, not an issuer or registry
+ 
+     def unit(key,parent=None,sealed=None):
+         ref=seal("FF_CONCEPT_INQUIRY_UNIT",{"determinant":determinant.as_dict(),"id":key})
+@@ -877,6 +879,9 @@
+         # accepting further semantic work or returning a result.
+         for r in workspaces.values():
+             r.joint_workspace.query(S04Projection((),{}))
++        for dependency, expected in advisory.values():
++            if dependency.advisory_dependency()!=expected:
++                raise ValueError("ADVISORY_DEPENDENCY_MATERIAL_CHANGED")
+ 
+     def evaluate(u,history):
+         key=selected[u.unit_ref.key]
+@@ -932,7 +937,25 @@
+                 "axis_meanings":{str(a):v for a,v in menu[k]["axis_meanings"].items()}}
+                 for k in available],
+             scope="SOURCE_LOCAL_CONCEPTUAL_COMPARISON_ONLY__NO_POOLED_ESTIMAND")
+-        development=deepcopy(develop(deepcopy(view)))
++        proposed=develop(deepcopy(view))
++        dependencies=[]
++        # Legacy callbacks may still return their existing six-field dict.
++        # A caller relying on external B14 evidence must explicitly return
++        # (development, tuple_of_actual_decision_inquiries); text is not proof.
++        if type(proposed) is tuple:
++            if len(proposed)!=2 or type(proposed[1]) is not tuple or not proposed[1]:
++                raise ValueError("ADVISORY_DEPENDENCY_EXPLICIT_TYPED_TUPLE_REQUIRED")
++            proposed, supplied=proposed
++            for dependency in supplied:
++                if type(dependency) is not SelectedCountryDecisionInquiry:
++                    raise ValueError("ADVISORY_DEPENDENCY_EXACT_TYPE_REQUIRED")
++                checked=dependency.advisory_dependency()
++                key_ref=checked["ref"]["content_hash"]
++                if key_ref in advisory:
++                    raise ValueError("ADVISORY_DEPENDENCY_DUPLICATE")
++                advisory[key_ref]=(dependency,checked)
++                dependencies.append(checked)
++        development=deepcopy(proposed)
+         if (type(development) is not dict or set(development)!=
+                 {"concept","rival","disposition","reason","measurement_question","next_inquiry"}
+                 or any(not isinstance(development[k],str) or not development[k].strip()
+@@ -954,6 +977,8 @@
+                 "local_discovery":local,"cohort_comparisons":comparisons,
+                 "development":development,"next_inquiry_limit":limit,
+                 "interpretation_grade":"PROVISIONAL_CONCEPT_HYPOTHESIS_NOT_SOURCE_MEANING_OR_TRUTH"}
++        if dependencies:
++            record["advisory_dependencies"]=dependencies
+         records[u.unit_ref.key]=record
+         sealed=seal("FF_CONCEPT_INQUIRY_RESULT",record)
+         children=() if next_key is None or limit else (unit(next_key,u,sealed),)
+--- a/data/ddm_build_copy/recovery_integration/semantic_relation_R1_through_Job3/R1_20260825/PRE_MAIN_RECONCILIATION_R1/PROJECT_INHERITANCE_R1/CAMPAIGNS/N028_FIELD_FORGE/HISTORICAL_VISION_SOURCE_LEDGER_20261122/EXTERNAL_STRUCTURAL_EVIDENCE/authored_world_handoff.py
++++ b/data/ddm_build_copy/recovery_integration/semantic_relation_R1_through_Job3/R1_20260825/PRE_MAIN_RECONCILIATION_R1/PROJECT_INHERITANCE_R1/CAMPAIGNS/N028_FIELD_FORGE/HISTORICAL_VISION_SOURCE_LEDGER_20261122/EXTERNAL_STRUCTURAL_EVIDENCE/authored_world_handoff.py
+@@ -140,9 +140,11 @@
+     if len({n["id"] for n in public_notices}) != len(public_notices):
+         raise ValueError("duplicate public account")
+ 
+-def verify_handoff(packet):
++def verify_handoff(packet, *, advisory_dependencies=()):
+     """Verify exact replay; not an authorization or incumbent admission check."""
+     evidence = packet["evidence"]
++    if advisory_dependencies and evidence.get("grade")!="SOURCEFREE_FORMATION_ALTERNATIVES_NOT_WORLD_AUTHORITY":
++        raise ValueError("ADVISORY_DEPENDENCY_WRONG_RECIPIENT")
+     if evidence.get("grade") == "SOURCEFREE_REPERTOIRE_AND_FICTIONAL_ACCOUNT_NOT_WORLD_AUTHORITY":
+         return prepare_repertoire_authored_history(
+             evidence["inquiry"], public_notices=evidence["public_notices"],
+@@ -150,12 +152,12 @@
+     if evidence.get("grade") == "SOURCEFREE_FORMATION_ALTERNATIVES_NOT_WORLD_AUTHORITY":
+         return prepare_formation_authored_history(
+             evidence["concept_inquiry"], formation_choices=evidence["formation_choices"],
+-            public_notices=evidence["public_notices"],
++            public_notices=evidence["public_notices"],advisory_dependencies=advisory_dependencies,
+             **packet["fictional_choice"]) == packet
+     return prepare_authored_history(evidence, **packet["fictional_choice"]) == packet
+ 
+ 
+-def repertoire_source_seals(packet):
++def repertoire_source_seals(packet, *, advisory_dependencies=()):
+     """Prepare actual ResearchLedger genesis input for sourcefree sidecar custody.
+ 
+     The receiving owner performs the atomic initialization and verifies the
+@@ -166,7 +168,7 @@
+     if (packet.get("evidence", {}).get("grade") not in (
+             "SOURCEFREE_REPERTOIRE_AND_FICTIONAL_ACCOUNT_NOT_WORLD_AUTHORITY",
+             "SOURCEFREE_FORMATION_ALTERNATIVES_NOT_WORLD_AUTHORITY")
+-            or not verify_handoff(packet)):
++            or not verify_handoff(packet,advisory_dependencies=advisory_dependencies)):
+         raise ValueError("exact sourcefree repertoire sidecar required")
+     spec = packet["authored_structural_history"]
+     return [
+@@ -176,7 +178,7 @@
+     ]
+ 
+ 
+-def formation_repertoire_offers(concept_inquiry):
++def formation_repertoire_offers(concept_inquiry, *, advisory_dependencies=()):
+     """R17: exact source-local alternative repertoire offers from R16.
+ 
+     Use existing sealed I05 inquiry and R15/S04 projection receipts. A
+@@ -202,6 +204,21 @@
+     if (concept_inquiry["concept"]!=records[-1]["development"]["concept"]
+             or concept_inquiry["determinant_ref"]!=checkpoint.determinant_state_ref.as_dict()):
+         raise ValueError("concept result/checkpoint mismatch")
++    # Advisory research affects selection of the inspected world, not the
++    # observed cells. Replay the exact dependency census and live guards.
++    from rawlsing_next.pre553_saved_durable_delivery import SelectedCountryDecisionInquiry
++    if type(advisory_dependencies) is not tuple:
++        raise ValueError("ADVISORY_DEPENDENCY_TYPED_TUPLE_REQUIRED")
++    supplied={}
++    for dependency in advisory_dependencies:
++        if type(dependency) is not SelectedCountryDecisionInquiry:
++            raise ValueError("ADVISORY_DEPENDENCY_EXACT_TYPE_REQUIRED")
++        checked=dependency.advisory_dependency()
++        key=checked["ref"]["content_hash"]
++        if key in supplied:
++            raise ValueError("ADVISORY_DEPENDENCY_DUPLICATE")
++        supplied[key]=(dependency,checked)
++    used={}
+     offers, slices = {}, []
+     for rec, visit in zip(records,checkpoint.visits):
+         sealed=visit.outcome.sealed_result_ref
+@@ -209,6 +226,11 @@
+                 or sealed.kind!="FF_CONCEPT_INQUIRY_RESULT"
+                 or sealed.object_id!="urn:rawlsing:ff:r16:ff_concept_inquiry_result:"+sealed.content_hash):
+             raise ValueError("concept inquiry sealed record mismatch")
++        for evidence in rec.get("advisory_dependencies",[]):
++            key=evidence["ref"]["content_hash"]
++            if key in used or key not in supplied or supplied[key][1]!=evidence:
++                raise ValueError("ADVISORY_DEPENDENCY_EXACT_REPLAY_REQUIRED")
++            used[key]=evidence
+         local=rec["local_discovery"]
+         if (local["grade"]!="INTERNAL_SOURCEFREE_FF_DISCOVERY_NOT_SOURCE_SCIENCE_OR_WORLD_ISSUANCE"
+                 or any(local[k] is not False for k in (
+@@ -237,6 +259,8 @@
+                     "source_scope":{k:m[k] for k in ("source_fact_ref","source_query_ref",
+                                                       "source_release_ref","source_risk_set_ref")},
+                     "state":"OBSERVED_SOURCEFREE_FULL_CASE_SLICE"}
++                if used:
++                    sl["advisory_dependency_refs"]=[v["ref"] for v in used.values()]
+                 sid="ff:formation-slice:sha256:"+_digest(sl)
+                 ids=[]
+                 for cell in m["complete_output_cells"]:
+@@ -251,14 +275,21 @@
+                     oid="ff:formation-offer:sha256:"+_digest(offer)
+                     offers[oid]=dict(offer,id=oid);ids.append(oid)
+                 slices.append(dict(sl,id=sid,offer_ids=ids))
+-    return {"grade":"SOURCEFREE_FORMATION_REPERTOIRE_OFFERS_NOT_SOCIAL_MEMBERSHIP",
++    if set(used)!=set(supplied):
++        raise ValueError("ADVISORY_DEPENDENCY_CENSUS_MISMATCH")
++    for dependency, expected in supplied.values():
++        if dependency.advisory_dependency()!=expected:
++            raise ValueError("ADVISORY_DEPENDENCY_MATERIAL_CHANGED")
++    return {**({"advisory_dependencies":list(used.values())} if used else {}),
++            "grade":"SOURCEFREE_FORMATION_REPERTOIRE_OFFERS_NOT_SOCIAL_MEMBERSHIP",
+             "concept":concept_inquiry["concept"],"slices":slices,
+             "offers":list(offers.values()),"unexamined":deepcopy(concept_inquiry["unexamined"]),
+             "pooled_joint":None}
+ 
+ 
+ def prepare_formation_authored_history(concept_inquiry, *, formation_choices, scenario_id,
+-                                       rationale, positions, rules, public_notices):
++                                       rationale, positions, rules, public_notices,
++                                       advisory_dependencies=()):
+     """Compose overlapping possible formations with independent authored relations.
+ 
+     Formation choices are fictional hypotheses: arena, possible carrier
+@@ -267,7 +298,7 @@
+     institutional rules, membership, contact, assent or psychology.
+     Actual rules/notices retain their existing R36/R48 ABI and owner.
+     """
+-    available=formation_repertoire_offers(concept_inquiry)
++    available=formation_repertoire_offers(concept_inquiry,advisory_dependencies=advisory_dependencies)
+     _validate_public_notices(public_notices)
+     if type(formation_choices) is not list or not formation_choices:
+         raise ValueError("explicit possible formation choices required")
+@@ -354,4 +385,10 @@
+         "unresolved":["actual formation membership","actual institutional control and reproduction",
+                       "public enactment beyond authored notices","encounter and actor appropriation"],
+         "pooled_joint":None}
+-    return _prepare(evidence,scenario_id=scenario_id,rationale=rationale,positions=positions,rules=rules)
++    packet=_prepare(evidence,scenario_id=scenario_id,rationale=rationale,positions=positions,rules=rules)
++    if advisory_dependencies:
++        current_rows=[d.advisory_dependency() for d in advisory_dependencies]
++        if sorted(current_rows,key=lambda x:x["ref"]["content_hash"])!=sorted(
++                available["advisory_dependencies"],key=lambda x:x["ref"]["content_hash"]):
++            raise ValueError("ADVISORY_DEPENDENCY_MATERIAL_CHANGED")
++    return packet

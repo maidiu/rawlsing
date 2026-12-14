@@ -1,0 +1,17 @@
+Baseline exact B15: legacy undeclared advice revocation demonstrator (observed continued execution; limitation):
+.                                                                        [100%]
+1 passed in 2.77s
+
+Initial B16 seven tests:
+.......                                                                  [100%]
+7 passed in 17.00s
+
+Combined invocation timed out after all 14 dots but before final summary; NOT counted.
+..............                                                           [100%]
+Completed final new tests: python -m pytest -q B16_ADVISORY_COURT.py; exit 0
+........                                                                 [100%]
+8 passed in 20.21s
+
+Completed inherited tests: python -m pytest -q B15_SELECTED_CONCEPT_COURT.py B10_SELECTED_ROUTING_COURT.py rawlsing_next/tests/test_pre553_discovery_adaptive.py; exit 0
+...................                                                      [100%]
+19 passed in 17.06s
