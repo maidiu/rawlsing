@@ -1,0 +1,4348 @@
+{
+  "admitted-incumbent": {
+    "access": "admitted",
+    "policy": "incumbent",
+    "initial": {
+      "accounts": {
+        "worker": 0.0,
+        "workshop_steward": 12.0
+      },
+      "ambient": {
+        "material_prices": {
+          "food": 1
+        },
+        "weather": "ordinary",
+        "work_shifts": {}
+      },
+      "clock": 0,
+      "cues": [],
+      "food_commons_history": [],
+      "food_control_concessions": {},
+      "grade": "SOURCEFREE_RESEARCH_PROVISIONAL",
+      "historical_periods": [],
+      "holdings": {
+        "worker": {
+          "food": 0
+        }
+      },
+      "id": "w1",
+      "institutional_access_rules": [
+        {
+          "all_of": [
+            {
+              "equals": "admitted",
+              "field": "relief_access",
+              "kind": "RECORDED_POSITION"
+            }
+          ],
+          "effective_from": 0,
+          "effective_until": 1,
+          "id": "gate",
+          "location": "home",
+          "operation": "EAT",
+          "source_ref": "fictional:ff:authored-history:sha256:01d75f72a1832e8beee8b70f72219696b0300ee91284a5be1d65182500df7184"
+        }
+      ],
+      "institutions": {
+        "hall_board": {
+          "controls": "hall",
+          "hall_petition_signatures": [],
+          "members": [],
+          "petition_procedure": {
+            "effect": "PUBLIC_ON_QUORUM",
+            "enabled": true,
+            "id": "HALL_PUBLIC_PETITION_R1",
+            "posted_at": [
+              "home",
+              "workshop"
+            ],
+            "quorum": 2,
+            "subject": "hall_access"
+          },
+          "rule": "hall_permission",
+          "rule_history": []
+        },
+        "workshop_steward": {
+          "claims_output": true,
+          "controls": "workshop",
+          "wage": 0.25
+        }
+      },
+      "material_claims": [],
+      "material_feeding_events": [],
+      "material_gate_audit": [],
+      "material_objects": {},
+      "material_provisioning_periods": [],
+      "positioned_material_records": [
+        {
+          "actor": "worker",
+          "effective_from": 0,
+          "effective_until": 1,
+          "field": "relief_access",
+          "id": "position",
+          "source_ref": "fictional:ff:authored-history:sha256:01d75f72a1832e8beee8b70f72219696b0300ee91284a5be1d65182500df7184",
+          "value": "admitted"
+        }
+      ],
+      "positions": {
+        "worker": "home"
+      },
+      "public_history": [],
+      "public_notices": [
+        {
+          "effective_from": 0,
+          "effective_until": 20,
+          "id": "food_notice",
+          "location": "home",
+          "public": true,
+          "public_terms": [
+            "eat",
+            "available"
+          ],
+          "public_text": "Food is available here."
+        }
+      ],
+      "relations": {},
+      "routine_source_registry": {},
+      "scheduled_obligations": [],
+      "sites": {
+        "hall": {
+          "access": "controlled",
+          "food": 0,
+          "stock": 2
+        },
+        "home": {
+          "access": "public",
+          "food": 12,
+          "mutual_aid_food": 0,
+          "provisioning_rule": "PROPORTIONAL_DECLARED_CLAIMS_R1",
+          "shared_household_food": true,
+          "stock": 8
+        },
+        "workshop": {
+          "access": "public",
+          "controller": "workshop_steward",
+          "food": 1,
+          "food_price": 1.0,
+          "stock": 5
+        }
+      },
+      "social_reproductive_labor": [],
+      "structural_history_origin": {
+        "grade": "EXPLICIT_SOURCEFREE_STRUCTURAL_HISTORY",
+        "native_structural_authority": false,
+        "position_refs": [
+          "position"
+        ],
+        "rule_refs": [
+          "gate"
+        ],
+        "source_ref": "fictional:ff:authored-history:sha256:01d75f72a1832e8beee8b70f72219696b0300ee91284a5be1d65182500df7184"
+      },
+      "work_regimes": {}
+    },
+    "rows": [
+      {
+        "clock": 1,
+        "action": "EAT",
+        "status": "PERFORMED",
+        "grade": "INJECTED_NOT_NATIVE_ACTOR_CHOICE",
+        "food": 11.0,
+        "selected_project_refs": [],
+        "ends": [],
+        "projects": []
+      },
+      {
+        "clock": 2,
+        "action": "EAT",
+        "status": "PERFORMED",
+        "grade": "INJECTED_NOT_NATIVE_ACTOR_CHOICE",
+        "food": 10.0,
+        "selected_project_refs": [],
+        "ends": [],
+        "projects": []
+      },
+      {
+        "clock": 3,
+        "action": "EAT",
+        "status": "PERFORMED",
+        "grade": "INJECTED_NOT_NATIVE_ACTOR_CHOICE",
+        "food": 9.0,
+        "selected_project_refs": [],
+        "ends": [],
+        "projects": []
+      },
+      {
+        "clock": 4,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 9.0,
+        "selected_project_refs": [],
+        "ends": [],
+        "projects": []
+      },
+      {
+        "clock": 5,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 9.0,
+        "selected_project_refs": [],
+        "ends": [],
+        "projects": []
+      },
+      {
+        "clock": 6,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 9.0,
+        "selected_project_refs": [],
+        "ends": [],
+        "projects": []
+      },
+      {
+        "clock": 7,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 9.0,
+        "selected_project_refs": [],
+        "ends": [],
+        "projects": []
+      },
+      {
+        "clock": 8,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 9.0,
+        "selected_project_refs": [],
+        "ends": [],
+        "projects": []
+      },
+      {
+        "clock": 9,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 9.0,
+        "selected_project_refs": [],
+        "ends": [],
+        "projects": []
+      },
+      {
+        "clock": 10,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 9.0,
+        "selected_project_refs": [],
+        "ends": [],
+        "projects": []
+      },
+      {
+        "clock": 11,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 9.0,
+        "selected_project_refs": [],
+        "ends": [],
+        "projects": []
+      },
+      {
+        "clock": 12,
+        "action": "REST",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 9.0,
+        "selected_project_refs": [],
+        "ends": [],
+        "projects": []
+      },
+      {
+        "clock": 13,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 9.0,
+        "selected_project_refs": [],
+        "ends": [],
+        "projects": []
+      },
+      {
+        "clock": 14,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 9.0,
+        "selected_project_refs": [],
+        "ends": [],
+        "projects": []
+      },
+      {
+        "clock": 15,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 9.0,
+        "selected_project_refs": [],
+        "ends": [],
+        "projects": []
+      },
+      {
+        "clock": 16,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 9.0,
+        "selected_project_refs": [],
+        "ends": [],
+        "projects": []
+      },
+      {
+        "clock": 17,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 9.0,
+        "selected_project_refs": [],
+        "ends": [],
+        "projects": []
+      },
+      {
+        "clock": 18,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 9.0,
+        "selected_project_refs": [],
+        "ends": [],
+        "projects": []
+      },
+      {
+        "clock": 19,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 9.0,
+        "selected_project_refs": [],
+        "ends": [],
+        "projects": []
+      },
+      {
+        "clock": 20,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 9.0,
+        "selected_project_refs": [],
+        "ends": [],
+        "projects": []
+      },
+      {
+        "clock": 21,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 9.0,
+        "selected_project_refs": [],
+        "ends": [],
+        "projects": []
+      },
+      {
+        "clock": 22,
+        "action": "REST",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 9.0,
+        "selected_project_refs": [],
+        "ends": [],
+        "projects": []
+      },
+      {
+        "clock": 23,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 9.0,
+        "selected_project_refs": [],
+        "ends": [],
+        "projects": []
+      },
+      {
+        "clock": 24,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 9.0,
+        "selected_project_refs": [],
+        "ends": [],
+        "projects": []
+      },
+      {
+        "clock": 25,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 9.0,
+        "selected_project_refs": [],
+        "ends": [],
+        "projects": []
+      },
+      {
+        "clock": 26,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 9.0,
+        "selected_project_refs": [],
+        "ends": [],
+        "projects": []
+      },
+      {
+        "clock": 27,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 9.0,
+        "selected_project_refs": [],
+        "ends": [],
+        "projects": []
+      }
+    ],
+    "proposals": [],
+    "takeups": []
+  },
+  "admitted-same-operation": {
+    "access": "admitted",
+    "policy": "same-operation",
+    "initial": {
+      "accounts": {
+        "worker": 0.0,
+        "workshop_steward": 12.0
+      },
+      "ambient": {
+        "material_prices": {
+          "food": 1
+        },
+        "weather": "ordinary",
+        "work_shifts": {}
+      },
+      "clock": 0,
+      "cues": [],
+      "food_commons_history": [],
+      "food_control_concessions": {},
+      "grade": "SOURCEFREE_RESEARCH_PROVISIONAL",
+      "historical_periods": [],
+      "holdings": {
+        "worker": {
+          "food": 0
+        }
+      },
+      "id": "w1",
+      "institutional_access_rules": [
+        {
+          "all_of": [
+            {
+              "equals": "admitted",
+              "field": "relief_access",
+              "kind": "RECORDED_POSITION"
+            }
+          ],
+          "effective_from": 0,
+          "effective_until": 1,
+          "id": "gate",
+          "location": "home",
+          "operation": "EAT",
+          "source_ref": "fictional:ff:authored-history:sha256:01d75f72a1832e8beee8b70f72219696b0300ee91284a5be1d65182500df7184"
+        }
+      ],
+      "institutions": {
+        "hall_board": {
+          "controls": "hall",
+          "hall_petition_signatures": [],
+          "members": [],
+          "petition_procedure": {
+            "effect": "PUBLIC_ON_QUORUM",
+            "enabled": true,
+            "id": "HALL_PUBLIC_PETITION_R1",
+            "posted_at": [
+              "home",
+              "workshop"
+            ],
+            "quorum": 2,
+            "subject": "hall_access"
+          },
+          "rule": "hall_permission",
+          "rule_history": []
+        },
+        "workshop_steward": {
+          "claims_output": true,
+          "controls": "workshop",
+          "wage": 0.25
+        }
+      },
+      "material_claims": [],
+      "material_feeding_events": [],
+      "material_gate_audit": [],
+      "material_objects": {},
+      "material_provisioning_periods": [],
+      "positioned_material_records": [
+        {
+          "actor": "worker",
+          "effective_from": 0,
+          "effective_until": 1,
+          "field": "relief_access",
+          "id": "position",
+          "source_ref": "fictional:ff:authored-history:sha256:01d75f72a1832e8beee8b70f72219696b0300ee91284a5be1d65182500df7184",
+          "value": "admitted"
+        }
+      ],
+      "positions": {
+        "worker": "home"
+      },
+      "public_history": [],
+      "public_notices": [
+        {
+          "effective_from": 0,
+          "effective_until": 20,
+          "id": "food_notice",
+          "location": "home",
+          "public": true,
+          "public_terms": [
+            "eat",
+            "available"
+          ],
+          "public_text": "Food is available here."
+        }
+      ],
+      "relations": {},
+      "routine_source_registry": {},
+      "scheduled_obligations": [],
+      "sites": {
+        "hall": {
+          "access": "controlled",
+          "food": 0,
+          "stock": 2
+        },
+        "home": {
+          "access": "public",
+          "food": 12,
+          "mutual_aid_food": 0,
+          "provisioning_rule": "PROPORTIONAL_DECLARED_CLAIMS_R1",
+          "shared_household_food": true,
+          "stock": 8
+        },
+        "workshop": {
+          "access": "public",
+          "controller": "workshop_steward",
+          "food": 1,
+          "food_price": 1.0,
+          "stock": 5
+        }
+      },
+      "social_reproductive_labor": [],
+      "structural_history_origin": {
+        "grade": "EXPLICIT_SOURCEFREE_STRUCTURAL_HISTORY",
+        "native_structural_authority": false,
+        "position_refs": [
+          "position"
+        ],
+        "rule_refs": [
+          "gate"
+        ],
+        "source_ref": "fictional:ff:authored-history:sha256:01d75f72a1832e8beee8b70f72219696b0300ee91284a5be1d65182500df7184"
+      },
+      "work_regimes": {}
+    },
+    "rows": [
+      {
+        "clock": 1,
+        "action": "EAT",
+        "status": "PERFORMED",
+        "grade": "INJECTED_NOT_NATIVE_ACTOR_CHOICE",
+        "food": 11.0,
+        "selected_project_refs": [],
+        "ends": [],
+        "projects": []
+      },
+      {
+        "clock": 2,
+        "action": "EAT",
+        "status": "PERFORMED",
+        "grade": "INJECTED_NOT_NATIVE_ACTOR_CHOICE",
+        "food": 10.0,
+        "selected_project_refs": [],
+        "ends": [],
+        "projects": []
+      },
+      {
+        "clock": 3,
+        "action": "EAT",
+        "status": "PERFORMED",
+        "grade": "INJECTED_NOT_NATIVE_ACTOR_CHOICE",
+        "food": 9.0,
+        "selected_project_refs": [],
+        "ends": [],
+        "projects": []
+      },
+      {
+        "clock": 4,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 9.0,
+        "selected_project_refs": [],
+        "ends": [],
+        "projects": []
+      },
+      {
+        "clock": 5,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 9.0,
+        "selected_project_refs": [],
+        "ends": [],
+        "projects": []
+      },
+      {
+        "clock": 6,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 9.0,
+        "selected_project_refs": [],
+        "ends": [],
+        "projects": []
+      },
+      {
+        "clock": 7,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 9.0,
+        "selected_project_refs": [],
+        "ends": [],
+        "projects": []
+      },
+      {
+        "clock": 8,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 9.0,
+        "selected_project_refs": [],
+        "ends": [],
+        "projects": []
+      },
+      {
+        "clock": 9,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 9.0,
+        "selected_project_refs": [],
+        "ends": [],
+        "projects": []
+      },
+      {
+        "clock": 10,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 9.0,
+        "selected_project_refs": [],
+        "ends": [],
+        "projects": []
+      },
+      {
+        "clock": 11,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 9.0,
+        "selected_project_refs": [],
+        "ends": [],
+        "projects": []
+      },
+      {
+        "clock": 12,
+        "action": "REST",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 9.0,
+        "selected_project_refs": [],
+        "ends": [],
+        "projects": []
+      },
+      {
+        "clock": 13,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 9.0,
+        "selected_project_refs": [],
+        "ends": [],
+        "projects": []
+      },
+      {
+        "clock": 14,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 9.0,
+        "selected_project_refs": [],
+        "ends": [],
+        "projects": []
+      },
+      {
+        "clock": 15,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 9.0,
+        "selected_project_refs": [],
+        "ends": [],
+        "projects": []
+      },
+      {
+        "clock": 16,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 9.0,
+        "selected_project_refs": [],
+        "ends": [],
+        "projects": []
+      },
+      {
+        "clock": 17,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 9.0,
+        "selected_project_refs": [],
+        "ends": [],
+        "projects": []
+      },
+      {
+        "clock": 18,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 9.0,
+        "selected_project_refs": [],
+        "ends": [],
+        "projects": []
+      },
+      {
+        "clock": 19,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 9.0,
+        "selected_project_refs": [],
+        "ends": [],
+        "projects": []
+      },
+      {
+        "clock": 20,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 9.0,
+        "selected_project_refs": [],
+        "ends": [],
+        "projects": []
+      },
+      {
+        "clock": 21,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 9.0,
+        "selected_project_refs": [],
+        "ends": [],
+        "projects": []
+      },
+      {
+        "clock": 22,
+        "action": "REST",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 9.0,
+        "selected_project_refs": [],
+        "ends": [],
+        "projects": []
+      },
+      {
+        "clock": 23,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 9.0,
+        "selected_project_refs": [],
+        "ends": [],
+        "projects": []
+      },
+      {
+        "clock": 24,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 9.0,
+        "selected_project_refs": [],
+        "ends": [],
+        "projects": []
+      },
+      {
+        "clock": 25,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 9.0,
+        "selected_project_refs": [],
+        "ends": [],
+        "projects": []
+      },
+      {
+        "clock": 26,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 9.0,
+        "selected_project_refs": [],
+        "ends": [],
+        "projects": []
+      },
+      {
+        "clock": 27,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 9.0,
+        "selected_project_refs": [],
+        "ends": [],
+        "projects": []
+      }
+    ],
+    "proposals": [],
+    "takeups": []
+  },
+  "admitted-defer-rest-takeup": {
+    "access": "admitted",
+    "policy": "defer-rest-takeup",
+    "initial": {
+      "accounts": {
+        "worker": 0.0,
+        "workshop_steward": 12.0
+      },
+      "ambient": {
+        "material_prices": {
+          "food": 1
+        },
+        "weather": "ordinary",
+        "work_shifts": {}
+      },
+      "clock": 0,
+      "cues": [],
+      "food_commons_history": [],
+      "food_control_concessions": {},
+      "grade": "SOURCEFREE_RESEARCH_PROVISIONAL",
+      "historical_periods": [],
+      "holdings": {
+        "worker": {
+          "food": 0
+        }
+      },
+      "id": "w1",
+      "institutional_access_rules": [
+        {
+          "all_of": [
+            {
+              "equals": "admitted",
+              "field": "relief_access",
+              "kind": "RECORDED_POSITION"
+            }
+          ],
+          "effective_from": 0,
+          "effective_until": 1,
+          "id": "gate",
+          "location": "home",
+          "operation": "EAT",
+          "source_ref": "fictional:ff:authored-history:sha256:01d75f72a1832e8beee8b70f72219696b0300ee91284a5be1d65182500df7184"
+        }
+      ],
+      "institutions": {
+        "hall_board": {
+          "controls": "hall",
+          "hall_petition_signatures": [],
+          "members": [],
+          "petition_procedure": {
+            "effect": "PUBLIC_ON_QUORUM",
+            "enabled": true,
+            "id": "HALL_PUBLIC_PETITION_R1",
+            "posted_at": [
+              "home",
+              "workshop"
+            ],
+            "quorum": 2,
+            "subject": "hall_access"
+          },
+          "rule": "hall_permission",
+          "rule_history": []
+        },
+        "workshop_steward": {
+          "claims_output": true,
+          "controls": "workshop",
+          "wage": 0.25
+        }
+      },
+      "material_claims": [],
+      "material_feeding_events": [],
+      "material_gate_audit": [],
+      "material_objects": {},
+      "material_provisioning_periods": [],
+      "positioned_material_records": [
+        {
+          "actor": "worker",
+          "effective_from": 0,
+          "effective_until": 1,
+          "field": "relief_access",
+          "id": "position",
+          "source_ref": "fictional:ff:authored-history:sha256:01d75f72a1832e8beee8b70f72219696b0300ee91284a5be1d65182500df7184",
+          "value": "admitted"
+        }
+      ],
+      "positions": {
+        "worker": "home"
+      },
+      "public_history": [],
+      "public_notices": [
+        {
+          "effective_from": 0,
+          "effective_until": 20,
+          "id": "food_notice",
+          "location": "home",
+          "public": true,
+          "public_terms": [
+            "eat",
+            "available"
+          ],
+          "public_text": "Food is available here."
+        }
+      ],
+      "relations": {},
+      "routine_source_registry": {},
+      "scheduled_obligations": [],
+      "sites": {
+        "hall": {
+          "access": "controlled",
+          "food": 0,
+          "stock": 2
+        },
+        "home": {
+          "access": "public",
+          "food": 12,
+          "mutual_aid_food": 0,
+          "provisioning_rule": "PROPORTIONAL_DECLARED_CLAIMS_R1",
+          "shared_household_food": true,
+          "stock": 8
+        },
+        "workshop": {
+          "access": "public",
+          "controller": "workshop_steward",
+          "food": 1,
+          "food_price": 1.0,
+          "stock": 5
+        }
+      },
+      "social_reproductive_labor": [],
+      "structural_history_origin": {
+        "grade": "EXPLICIT_SOURCEFREE_STRUCTURAL_HISTORY",
+        "native_structural_authority": false,
+        "position_refs": [
+          "position"
+        ],
+        "rule_refs": [
+          "gate"
+        ],
+        "source_ref": "fictional:ff:authored-history:sha256:01d75f72a1832e8beee8b70f72219696b0300ee91284a5be1d65182500df7184"
+      },
+      "work_regimes": {}
+    },
+    "rows": [
+      {
+        "clock": 1,
+        "action": "EAT",
+        "status": "PERFORMED",
+        "grade": "INJECTED_NOT_NATIVE_ACTOR_CHOICE",
+        "food": 11.0,
+        "selected_project_refs": [],
+        "ends": [],
+        "projects": []
+      },
+      {
+        "clock": 2,
+        "action": "EAT",
+        "status": "PERFORMED",
+        "grade": "INJECTED_NOT_NATIVE_ACTOR_CHOICE",
+        "food": 10.0,
+        "selected_project_refs": [],
+        "ends": [],
+        "projects": []
+      },
+      {
+        "clock": 3,
+        "action": "EAT",
+        "status": "PERFORMED",
+        "grade": "INJECTED_NOT_NATIVE_ACTOR_CHOICE",
+        "food": 9.0,
+        "selected_project_refs": [],
+        "ends": [],
+        "projects": []
+      },
+      {
+        "clock": 4,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 9.0,
+        "selected_project_refs": [],
+        "ends": [],
+        "projects": []
+      },
+      {
+        "clock": 5,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 9.0,
+        "selected_project_refs": [],
+        "ends": [],
+        "projects": []
+      },
+      {
+        "clock": 6,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 9.0,
+        "selected_project_refs": [],
+        "ends": [],
+        "projects": []
+      },
+      {
+        "clock": 7,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 9.0,
+        "selected_project_refs": [],
+        "ends": [],
+        "projects": []
+      },
+      {
+        "clock": 8,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 9.0,
+        "selected_project_refs": [],
+        "ends": [],
+        "projects": []
+      },
+      {
+        "clock": 9,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 9.0,
+        "selected_project_refs": [],
+        "ends": [],
+        "projects": []
+      },
+      {
+        "clock": 10,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 9.0,
+        "selected_project_refs": [],
+        "ends": [],
+        "projects": []
+      },
+      {
+        "clock": 11,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 9.0,
+        "selected_project_refs": [],
+        "ends": [],
+        "projects": []
+      },
+      {
+        "clock": 12,
+        "action": "REST",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 9.0,
+        "selected_project_refs": [],
+        "ends": [],
+        "projects": []
+      },
+      {
+        "clock": 13,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 9.0,
+        "selected_project_refs": [],
+        "ends": [],
+        "projects": []
+      },
+      {
+        "clock": 14,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 9.0,
+        "selected_project_refs": [],
+        "ends": [],
+        "projects": []
+      },
+      {
+        "clock": 15,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 9.0,
+        "selected_project_refs": [],
+        "ends": [],
+        "projects": []
+      },
+      {
+        "clock": 16,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 9.0,
+        "selected_project_refs": [],
+        "ends": [],
+        "projects": []
+      },
+      {
+        "clock": 17,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 9.0,
+        "selected_project_refs": [],
+        "ends": [],
+        "projects": []
+      },
+      {
+        "clock": 18,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 9.0,
+        "selected_project_refs": [],
+        "ends": [],
+        "projects": []
+      },
+      {
+        "clock": 19,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 9.0,
+        "selected_project_refs": [],
+        "ends": [],
+        "projects": []
+      },
+      {
+        "clock": 20,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 9.0,
+        "selected_project_refs": [],
+        "ends": [],
+        "projects": []
+      },
+      {
+        "clock": 21,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 9.0,
+        "selected_project_refs": [],
+        "ends": [],
+        "projects": []
+      },
+      {
+        "clock": 22,
+        "action": "REST",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 9.0,
+        "selected_project_refs": [],
+        "ends": [],
+        "projects": []
+      },
+      {
+        "clock": 23,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 9.0,
+        "selected_project_refs": [],
+        "ends": [],
+        "projects": []
+      },
+      {
+        "clock": 24,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 9.0,
+        "selected_project_refs": [],
+        "ends": [],
+        "projects": []
+      },
+      {
+        "clock": 25,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 9.0,
+        "selected_project_refs": [],
+        "ends": [],
+        "projects": []
+      },
+      {
+        "clock": 26,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 9.0,
+        "selected_project_refs": [],
+        "ends": [],
+        "projects": []
+      },
+      {
+        "clock": 27,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 9.0,
+        "selected_project_refs": [],
+        "ends": [],
+        "projects": []
+      }
+    ],
+    "proposals": [],
+    "takeups": []
+  },
+  "excluded-incumbent": {
+    "access": "excluded",
+    "policy": "incumbent",
+    "initial": {
+      "accounts": {
+        "worker": 0.0,
+        "workshop_steward": 12.0
+      },
+      "ambient": {
+        "material_prices": {
+          "food": 1
+        },
+        "weather": "ordinary",
+        "work_shifts": {}
+      },
+      "clock": 0,
+      "cues": [],
+      "food_commons_history": [],
+      "food_control_concessions": {},
+      "grade": "SOURCEFREE_RESEARCH_PROVISIONAL",
+      "historical_periods": [],
+      "holdings": {
+        "worker": {
+          "food": 0
+        }
+      },
+      "id": "w1",
+      "institutional_access_rules": [
+        {
+          "all_of": [
+            {
+              "equals": "admitted",
+              "field": "relief_access",
+              "kind": "RECORDED_POSITION"
+            }
+          ],
+          "effective_from": 0,
+          "effective_until": 1,
+          "id": "gate",
+          "location": "home",
+          "operation": "EAT",
+          "source_ref": "fictional:ff:authored-history:sha256:51ebe44aca0fcd6d3e6b2714ee752fc14f73ac608225d3fb81cb7637819a202c"
+        }
+      ],
+      "institutions": {
+        "hall_board": {
+          "controls": "hall",
+          "hall_petition_signatures": [],
+          "members": [],
+          "petition_procedure": {
+            "effect": "PUBLIC_ON_QUORUM",
+            "enabled": true,
+            "id": "HALL_PUBLIC_PETITION_R1",
+            "posted_at": [
+              "home",
+              "workshop"
+            ],
+            "quorum": 2,
+            "subject": "hall_access"
+          },
+          "rule": "hall_permission",
+          "rule_history": []
+        },
+        "workshop_steward": {
+          "claims_output": true,
+          "controls": "workshop",
+          "wage": 0.25
+        }
+      },
+      "material_claims": [],
+      "material_feeding_events": [],
+      "material_gate_audit": [],
+      "material_objects": {},
+      "material_provisioning_periods": [],
+      "positioned_material_records": [
+        {
+          "actor": "worker",
+          "effective_from": 0,
+          "effective_until": 1,
+          "field": "relief_access",
+          "id": "position",
+          "source_ref": "fictional:ff:authored-history:sha256:51ebe44aca0fcd6d3e6b2714ee752fc14f73ac608225d3fb81cb7637819a202c",
+          "value": "excluded"
+        }
+      ],
+      "positions": {
+        "worker": "home"
+      },
+      "public_history": [],
+      "public_notices": [
+        {
+          "effective_from": 0,
+          "effective_until": 20,
+          "id": "food_notice",
+          "location": "home",
+          "public": true,
+          "public_terms": [
+            "eat",
+            "available"
+          ],
+          "public_text": "Food is available here."
+        }
+      ],
+      "relations": {},
+      "routine_source_registry": {},
+      "scheduled_obligations": [],
+      "sites": {
+        "hall": {
+          "access": "controlled",
+          "food": 0,
+          "stock": 2
+        },
+        "home": {
+          "access": "public",
+          "food": 12,
+          "mutual_aid_food": 0,
+          "provisioning_rule": "PROPORTIONAL_DECLARED_CLAIMS_R1",
+          "shared_household_food": true,
+          "stock": 8
+        },
+        "workshop": {
+          "access": "public",
+          "controller": "workshop_steward",
+          "food": 1,
+          "food_price": 1.0,
+          "stock": 5
+        }
+      },
+      "social_reproductive_labor": [],
+      "structural_history_origin": {
+        "grade": "EXPLICIT_SOURCEFREE_STRUCTURAL_HISTORY",
+        "native_structural_authority": false,
+        "position_refs": [
+          "position"
+        ],
+        "rule_refs": [
+          "gate"
+        ],
+        "source_ref": "fictional:ff:authored-history:sha256:51ebe44aca0fcd6d3e6b2714ee752fc14f73ac608225d3fb81cb7637819a202c"
+      },
+      "work_regimes": {}
+    },
+    "rows": [
+      {
+        "clock": 1,
+        "action": "EAT",
+        "status": "BLOCKED",
+        "grade": "INJECTED_NOT_NATIVE_ACTOR_CHOICE",
+        "food": 12,
+        "selected_project_refs": [],
+        "ends": [],
+        "projects": []
+      },
+      {
+        "clock": 2,
+        "action": "EAT",
+        "status": "BLOCKED",
+        "grade": "INJECTED_NOT_NATIVE_ACTOR_CHOICE",
+        "food": 12,
+        "selected_project_refs": [],
+        "ends": [],
+        "projects": []
+      },
+      {
+        "clock": 3,
+        "action": "EAT",
+        "status": "PERFORMED",
+        "grade": "INJECTED_NOT_NATIVE_ACTOR_CHOICE",
+        "food": 11.0,
+        "selected_project_refs": [],
+        "ends": [
+          {
+            "id": "historically_emergent_end_0d18ff60566ed8b9",
+            "origin_clock": 3,
+            "axis": "nutrition",
+            "object": "explore whether eat can help obtain nutrition after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          }
+        ],
+        "projects": []
+      },
+      {
+        "clock": 4,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 11.0,
+        "selected_project_refs": [],
+        "ends": [
+          {
+            "id": "historically_emergent_end_0d18ff60566ed8b9",
+            "origin_clock": 3,
+            "axis": "nutrition",
+            "object": "explore whether eat can help obtain nutrition after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          }
+        ],
+        "projects": []
+      },
+      {
+        "clock": 5,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 11.0,
+        "selected_project_refs": [],
+        "ends": [
+          {
+            "id": "historically_emergent_end_0d18ff60566ed8b9",
+            "origin_clock": 3,
+            "axis": "nutrition",
+            "object": "explore whether eat can help obtain nutrition after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          }
+        ],
+        "projects": []
+      },
+      {
+        "clock": 6,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 11.0,
+        "selected_project_refs": [],
+        "ends": [
+          {
+            "id": "historically_emergent_end_0d18ff60566ed8b9",
+            "origin_clock": 3,
+            "axis": "nutrition",
+            "object": "explore whether eat can help obtain nutrition after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          }
+        ],
+        "projects": []
+      },
+      {
+        "clock": 7,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 11.0,
+        "selected_project_refs": [],
+        "ends": [
+          {
+            "id": "historically_emergent_end_0d18ff60566ed8b9",
+            "origin_clock": 3,
+            "axis": "nutrition",
+            "object": "explore whether eat can help obtain nutrition after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          }
+        ],
+        "projects": []
+      },
+      {
+        "clock": 8,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 11.0,
+        "selected_project_refs": [],
+        "ends": [
+          {
+            "id": "historically_emergent_end_0d18ff60566ed8b9",
+            "origin_clock": 3,
+            "axis": "nutrition",
+            "object": "explore whether eat can help obtain nutrition after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          }
+        ],
+        "projects": []
+      },
+      {
+        "clock": 9,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 11.0,
+        "selected_project_refs": [],
+        "ends": [
+          {
+            "id": "historically_emergent_end_0d18ff60566ed8b9",
+            "origin_clock": 3,
+            "axis": "nutrition",
+            "object": "explore whether eat can help obtain nutrition after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          }
+        ],
+        "projects": []
+      },
+      {
+        "clock": 10,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 11.0,
+        "selected_project_refs": [],
+        "ends": [
+          {
+            "id": "historically_emergent_end_0d18ff60566ed8b9",
+            "origin_clock": 3,
+            "axis": "nutrition",
+            "object": "explore whether eat can help obtain nutrition after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          }
+        ],
+        "projects": []
+      },
+      {
+        "clock": 11,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 11.0,
+        "selected_project_refs": [],
+        "ends": [
+          {
+            "id": "historically_emergent_end_0d18ff60566ed8b9",
+            "origin_clock": 3,
+            "axis": "nutrition",
+            "object": "explore whether eat can help obtain nutrition after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          }
+        ],
+        "projects": []
+      },
+      {
+        "clock": 12,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 11.0,
+        "selected_project_refs": [],
+        "ends": [
+          {
+            "id": "historically_emergent_end_0d18ff60566ed8b9",
+            "origin_clock": 3,
+            "axis": "nutrition",
+            "object": "explore whether eat can help obtain nutrition after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          }
+        ],
+        "projects": []
+      },
+      {
+        "clock": 13,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 11.0,
+        "selected_project_refs": [],
+        "ends": [
+          {
+            "id": "historically_emergent_end_0d18ff60566ed8b9",
+            "origin_clock": 3,
+            "axis": "nutrition",
+            "object": "explore whether eat can help obtain nutrition after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          }
+        ],
+        "projects": []
+      },
+      {
+        "clock": 14,
+        "action": "REST",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 11.0,
+        "selected_project_refs": [],
+        "ends": [
+          {
+            "id": "historically_emergent_end_0d18ff60566ed8b9",
+            "origin_clock": 3,
+            "axis": "nutrition",
+            "object": "explore whether eat can help obtain nutrition after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          },
+          {
+            "id": "historically_emergent_end_44f75594869aab98",
+            "origin_clock": 14,
+            "axis": "rest",
+            "object": "explore whether eat can help obtain rest after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          }
+        ],
+        "projects": []
+      },
+      {
+        "clock": 15,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 11.0,
+        "selected_project_refs": [],
+        "ends": [
+          {
+            "id": "historically_emergent_end_0d18ff60566ed8b9",
+            "origin_clock": 3,
+            "axis": "nutrition",
+            "object": "explore whether eat can help obtain nutrition after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          },
+          {
+            "id": "historically_emergent_end_44f75594869aab98",
+            "origin_clock": 14,
+            "axis": "rest",
+            "object": "explore whether eat can help obtain rest after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          }
+        ],
+        "projects": []
+      },
+      {
+        "clock": 16,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 11.0,
+        "selected_project_refs": [],
+        "ends": [
+          {
+            "id": "historically_emergent_end_0d18ff60566ed8b9",
+            "origin_clock": 3,
+            "axis": "nutrition",
+            "object": "explore whether eat can help obtain nutrition after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          },
+          {
+            "id": "historically_emergent_end_44f75594869aab98",
+            "origin_clock": 14,
+            "axis": "rest",
+            "object": "explore whether eat can help obtain rest after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          }
+        ],
+        "projects": []
+      },
+      {
+        "clock": 17,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 11.0,
+        "selected_project_refs": [],
+        "ends": [
+          {
+            "id": "historically_emergent_end_0d18ff60566ed8b9",
+            "origin_clock": 3,
+            "axis": "nutrition",
+            "object": "explore whether eat can help obtain nutrition after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          },
+          {
+            "id": "historically_emergent_end_44f75594869aab98",
+            "origin_clock": 14,
+            "axis": "rest",
+            "object": "explore whether eat can help obtain rest after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          }
+        ],
+        "projects": []
+      },
+      {
+        "clock": 18,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 11.0,
+        "selected_project_refs": [],
+        "ends": [
+          {
+            "id": "historically_emergent_end_0d18ff60566ed8b9",
+            "origin_clock": 3,
+            "axis": "nutrition",
+            "object": "explore whether eat can help obtain nutrition after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          },
+          {
+            "id": "historically_emergent_end_44f75594869aab98",
+            "origin_clock": 14,
+            "axis": "rest",
+            "object": "explore whether eat can help obtain rest after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          }
+        ],
+        "projects": []
+      },
+      {
+        "clock": 19,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 11.0,
+        "selected_project_refs": [],
+        "ends": [
+          {
+            "id": "historically_emergent_end_0d18ff60566ed8b9",
+            "origin_clock": 3,
+            "axis": "nutrition",
+            "object": "explore whether eat can help obtain nutrition after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          },
+          {
+            "id": "historically_emergent_end_44f75594869aab98",
+            "origin_clock": 14,
+            "axis": "rest",
+            "object": "explore whether eat can help obtain rest after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          }
+        ],
+        "projects": []
+      },
+      {
+        "clock": 20,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 11.0,
+        "selected_project_refs": [],
+        "ends": [
+          {
+            "id": "historically_emergent_end_0d18ff60566ed8b9",
+            "origin_clock": 3,
+            "axis": "nutrition",
+            "object": "explore whether eat can help obtain nutrition after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          },
+          {
+            "id": "historically_emergent_end_44f75594869aab98",
+            "origin_clock": 14,
+            "axis": "rest",
+            "object": "explore whether eat can help obtain rest after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          }
+        ],
+        "projects": []
+      },
+      {
+        "clock": 21,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 11.0,
+        "selected_project_refs": [],
+        "ends": [
+          {
+            "id": "historically_emergent_end_0d18ff60566ed8b9",
+            "origin_clock": 3,
+            "axis": "nutrition",
+            "object": "explore whether eat can help obtain nutrition after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          },
+          {
+            "id": "historically_emergent_end_44f75594869aab98",
+            "origin_clock": 14,
+            "axis": "rest",
+            "object": "explore whether eat can help obtain rest after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          }
+        ],
+        "projects": []
+      },
+      {
+        "clock": 22,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 11.0,
+        "selected_project_refs": [],
+        "ends": [
+          {
+            "id": "historically_emergent_end_0d18ff60566ed8b9",
+            "origin_clock": 3,
+            "axis": "nutrition",
+            "object": "explore whether eat can help obtain nutrition after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          },
+          {
+            "id": "historically_emergent_end_44f75594869aab98",
+            "origin_clock": 14,
+            "axis": "rest",
+            "object": "explore whether eat can help obtain rest after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          }
+        ],
+        "projects": []
+      },
+      {
+        "clock": 23,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 11.0,
+        "selected_project_refs": [],
+        "ends": [
+          {
+            "id": "historically_emergent_end_0d18ff60566ed8b9",
+            "origin_clock": 3,
+            "axis": "nutrition",
+            "object": "explore whether eat can help obtain nutrition after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          },
+          {
+            "id": "historically_emergent_end_44f75594869aab98",
+            "origin_clock": 14,
+            "axis": "rest",
+            "object": "explore whether eat can help obtain rest after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          }
+        ],
+        "projects": []
+      },
+      {
+        "clock": 24,
+        "action": "REST",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 11.0,
+        "selected_project_refs": [],
+        "ends": [
+          {
+            "id": "historically_emergent_end_0d18ff60566ed8b9",
+            "origin_clock": 3,
+            "axis": "nutrition",
+            "object": "explore whether eat can help obtain nutrition after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          },
+          {
+            "id": "historically_emergent_end_44f75594869aab98",
+            "origin_clock": 14,
+            "axis": "rest",
+            "object": "explore whether eat can help obtain rest after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "TAKEN_UP_AS_PRACTICAL_PROJECT"
+          },
+          {
+            "id": "historically_emergent_end_fe1ea4e3a62e1847",
+            "origin_clock": 24,
+            "axis": "rest",
+            "object": "explore whether eat can help obtain rest after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          }
+        ],
+        "projects": [
+          {
+            "id": "emergent_project_6d5fe807e9546016",
+            "object": "explore whether eat can help obtain rest after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "end": "historically_emergent_end_44f75594869aab98",
+            "takeup": {
+              "actual_received_sign_refs": [
+                "cue_9fb7241040efbbc9"
+              ],
+              "later_event": "objective_5945176097f154b6",
+              "later_experience_ref": "experience_32ec06e6be45cfbe",
+              "later_received_sign_ref": "cue_9fb7241040efbbc9",
+              "not_a_proven_causal_significance": true,
+              "not_actor_self_account": true,
+              "sign_selection_grade": "LLM_PROPOSED_ACTOR_RECEIVED_SIGN",
+              "unobserved_alternatives": "UNKNOWN_NOT_OBSERVED"
+            }
+          }
+        ]
+      },
+      {
+        "clock": 25,
+        "action": "EAT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 10.0,
+        "selected_project_refs": [
+          "emergent_project_6d5fe807e9546016"
+        ],
+        "ends": [
+          {
+            "id": "historically_emergent_end_0d18ff60566ed8b9",
+            "origin_clock": 3,
+            "axis": "nutrition",
+            "object": "explore whether eat can help obtain nutrition after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "TAKEN_UP_AS_PRACTICAL_PROJECT"
+          },
+          {
+            "id": "historically_emergent_end_44f75594869aab98",
+            "origin_clock": 14,
+            "axis": "rest",
+            "object": "explore whether eat can help obtain rest after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "TAKEN_UP_AS_PRACTICAL_PROJECT"
+          },
+          {
+            "id": "historically_emergent_end_fe1ea4e3a62e1847",
+            "origin_clock": 24,
+            "axis": "rest",
+            "object": "explore whether eat can help obtain rest after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          },
+          {
+            "id": "historically_emergent_end_43c4e8e4d30250f7",
+            "origin_clock": 25,
+            "axis": "nutrition",
+            "object": "explore whether eat can help obtain nutrition after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          }
+        ],
+        "projects": [
+          {
+            "id": "emergent_project_6d5fe807e9546016",
+            "object": "explore whether eat can help obtain rest after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "end": "historically_emergent_end_44f75594869aab98",
+            "takeup": {
+              "actual_received_sign_refs": [
+                "cue_9fb7241040efbbc9"
+              ],
+              "later_event": "objective_5945176097f154b6",
+              "later_experience_ref": "experience_32ec06e6be45cfbe",
+              "later_received_sign_ref": "cue_9fb7241040efbbc9",
+              "not_a_proven_causal_significance": true,
+              "not_actor_self_account": true,
+              "sign_selection_grade": "LLM_PROPOSED_ACTOR_RECEIVED_SIGN",
+              "unobserved_alternatives": "UNKNOWN_NOT_OBSERVED"
+            }
+          },
+          {
+            "id": "emergent_project_53cee983bfc75979",
+            "object": "explore whether eat can help obtain nutrition after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "end": "historically_emergent_end_0d18ff60566ed8b9",
+            "takeup": {
+              "actual_received_sign_refs": [
+                "cue_c332a0796d02c9db"
+              ],
+              "later_event": "objective_293c5c9180786c21",
+              "later_experience_ref": "experience_654b36c6f3d5b86c",
+              "later_received_sign_ref": "cue_c332a0796d02c9db",
+              "not_a_proven_causal_significance": true,
+              "not_actor_self_account": true,
+              "sign_selection_grade": "LLM_PROPOSED_ACTOR_RECEIVED_SIGN",
+              "unobserved_alternatives": "UNKNOWN_NOT_OBSERVED"
+            }
+          }
+        ]
+      },
+      {
+        "clock": 26,
+        "action": "EAT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 9.0,
+        "selected_project_refs": [
+          "emergent_project_53cee983bfc75979"
+        ],
+        "ends": [
+          {
+            "id": "historically_emergent_end_0d18ff60566ed8b9",
+            "origin_clock": 3,
+            "axis": "nutrition",
+            "object": "explore whether eat can help obtain nutrition after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "TAKEN_UP_AS_PRACTICAL_PROJECT"
+          },
+          {
+            "id": "historically_emergent_end_44f75594869aab98",
+            "origin_clock": 14,
+            "axis": "rest",
+            "object": "explore whether eat can help obtain rest after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "TAKEN_UP_AS_PRACTICAL_PROJECT"
+          },
+          {
+            "id": "historically_emergent_end_fe1ea4e3a62e1847",
+            "origin_clock": 24,
+            "axis": "rest",
+            "object": "explore whether eat can help obtain rest after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          },
+          {
+            "id": "historically_emergent_end_43c4e8e4d30250f7",
+            "origin_clock": 25,
+            "axis": "nutrition",
+            "object": "explore whether eat can help obtain nutrition after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "TAKEN_UP_AS_PRACTICAL_PROJECT"
+          }
+        ],
+        "projects": [
+          {
+            "id": "emergent_project_6d5fe807e9546016",
+            "object": "explore whether eat can help obtain rest after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "end": "historically_emergent_end_44f75594869aab98",
+            "takeup": {
+              "actual_received_sign_refs": [
+                "cue_9fb7241040efbbc9"
+              ],
+              "later_event": "objective_5945176097f154b6",
+              "later_experience_ref": "experience_32ec06e6be45cfbe",
+              "later_received_sign_ref": "cue_9fb7241040efbbc9",
+              "not_a_proven_causal_significance": true,
+              "not_actor_self_account": true,
+              "sign_selection_grade": "LLM_PROPOSED_ACTOR_RECEIVED_SIGN",
+              "unobserved_alternatives": "UNKNOWN_NOT_OBSERVED"
+            }
+          },
+          {
+            "id": "emergent_project_53cee983bfc75979",
+            "object": "explore whether eat can help obtain nutrition after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "end": "historically_emergent_end_0d18ff60566ed8b9",
+            "takeup": {
+              "actual_received_sign_refs": [
+                "cue_c332a0796d02c9db"
+              ],
+              "later_event": "objective_293c5c9180786c21",
+              "later_experience_ref": "experience_654b36c6f3d5b86c",
+              "later_received_sign_ref": "cue_c332a0796d02c9db",
+              "not_a_proven_causal_significance": true,
+              "not_actor_self_account": true,
+              "sign_selection_grade": "LLM_PROPOSED_ACTOR_RECEIVED_SIGN",
+              "unobserved_alternatives": "UNKNOWN_NOT_OBSERVED"
+            }
+          },
+          {
+            "id": "emergent_project_913c9873005ac9ab",
+            "object": "explore whether eat can help obtain nutrition after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "end": "historically_emergent_end_43c4e8e4d30250f7",
+            "takeup": {
+              "actual_received_sign_refs": [
+                "cue_f77479a50ff7eb5c"
+              ],
+              "later_event": "objective_f40ed81247f508e8",
+              "later_experience_ref": "experience_39f3394262d8439a",
+              "later_received_sign_ref": "cue_f77479a50ff7eb5c",
+              "not_a_proven_causal_significance": true,
+              "not_actor_self_account": true,
+              "sign_selection_grade": "LLM_PROPOSED_ACTOR_RECEIVED_SIGN",
+              "unobserved_alternatives": "UNKNOWN_NOT_OBSERVED"
+            }
+          }
+        ]
+      },
+      {
+        "clock": 27,
+        "action": "EAT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 8.0,
+        "selected_project_refs": [
+          "emergent_project_53cee983bfc75979"
+        ],
+        "ends": [
+          {
+            "id": "historically_emergent_end_0d18ff60566ed8b9",
+            "origin_clock": 3,
+            "axis": "nutrition",
+            "object": "explore whether eat can help obtain nutrition after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "TAKEN_UP_AS_PRACTICAL_PROJECT"
+          },
+          {
+            "id": "historically_emergent_end_44f75594869aab98",
+            "origin_clock": 14,
+            "axis": "rest",
+            "object": "explore whether eat can help obtain rest after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "TAKEN_UP_AS_PRACTICAL_PROJECT"
+          },
+          {
+            "id": "historically_emergent_end_fe1ea4e3a62e1847",
+            "origin_clock": 24,
+            "axis": "rest",
+            "object": "explore whether eat can help obtain rest after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          },
+          {
+            "id": "historically_emergent_end_43c4e8e4d30250f7",
+            "origin_clock": 25,
+            "axis": "nutrition",
+            "object": "explore whether eat can help obtain nutrition after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "TAKEN_UP_AS_PRACTICAL_PROJECT"
+          }
+        ],
+        "projects": [
+          {
+            "id": "emergent_project_6d5fe807e9546016",
+            "object": "explore whether eat can help obtain rest after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "end": "historically_emergent_end_44f75594869aab98",
+            "takeup": {
+              "actual_received_sign_refs": [
+                "cue_9fb7241040efbbc9"
+              ],
+              "later_event": "objective_5945176097f154b6",
+              "later_experience_ref": "experience_32ec06e6be45cfbe",
+              "later_received_sign_ref": "cue_9fb7241040efbbc9",
+              "not_a_proven_causal_significance": true,
+              "not_actor_self_account": true,
+              "sign_selection_grade": "LLM_PROPOSED_ACTOR_RECEIVED_SIGN",
+              "unobserved_alternatives": "UNKNOWN_NOT_OBSERVED"
+            }
+          },
+          {
+            "id": "emergent_project_53cee983bfc75979",
+            "object": "explore whether eat can help obtain nutrition after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "end": "historically_emergent_end_0d18ff60566ed8b9",
+            "takeup": {
+              "actual_received_sign_refs": [
+                "cue_c332a0796d02c9db"
+              ],
+              "later_event": "objective_293c5c9180786c21",
+              "later_experience_ref": "experience_654b36c6f3d5b86c",
+              "later_received_sign_ref": "cue_c332a0796d02c9db",
+              "not_a_proven_causal_significance": true,
+              "not_actor_self_account": true,
+              "sign_selection_grade": "LLM_PROPOSED_ACTOR_RECEIVED_SIGN",
+              "unobserved_alternatives": "UNKNOWN_NOT_OBSERVED"
+            }
+          },
+          {
+            "id": "emergent_project_913c9873005ac9ab",
+            "object": "explore whether eat can help obtain nutrition after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "end": "historically_emergent_end_43c4e8e4d30250f7",
+            "takeup": {
+              "actual_received_sign_refs": [
+                "cue_f77479a50ff7eb5c"
+              ],
+              "later_event": "objective_f40ed81247f508e8",
+              "later_experience_ref": "experience_39f3394262d8439a",
+              "later_received_sign_ref": "cue_f77479a50ff7eb5c",
+              "not_a_proven_causal_significance": true,
+              "not_actor_self_account": true,
+              "sign_selection_grade": "LLM_PROPOSED_ACTOR_RECEIVED_SIGN",
+              "unobserved_alternatives": "UNKNOWN_NOT_OBSERVED"
+            }
+          }
+        ]
+      }
+    ],
+    "proposals": [
+      {
+        "clock": 3,
+        "earlier": "EAT",
+        "later": "EAT",
+        "axis": "nutrition",
+        "witness": "contrasted_lived_possibility_8aaf48b62c300187",
+        "disposition": "PROPOSE",
+        "means": [
+          "EAT",
+          "SIGNAL",
+          "ORIENT"
+        ],
+        "object": "explore whether eat can help obtain nutrition after the earlier unfinished attempt",
+        "prior": "personally_lived_genesis_episode_70f3df87d2d034f5",
+        "relief": "personally_lived_genesis_episode_c1ec8babc79d9e26"
+      },
+      {
+        "clock": 14,
+        "earlier": "EAT",
+        "later": "REST",
+        "axis": "rest",
+        "witness": "contrasted_lived_possibility_bde9ddce4962b280",
+        "disposition": "PROPOSE",
+        "means": [
+          "EAT",
+          "SIGNAL",
+          "ORIENT"
+        ],
+        "object": "explore whether eat can help obtain rest after the earlier unfinished attempt",
+        "prior": "personally_lived_genesis_episode_70f3df87d2d034f5",
+        "relief": "personally_lived_genesis_episode_a96f8e80fdfa5369"
+      },
+      {
+        "clock": 24,
+        "earlier": "EAT",
+        "later": "REST",
+        "axis": "rest",
+        "witness": "contrasted_lived_possibility_7bdc309b0a57df1d",
+        "disposition": "PROPOSE",
+        "means": [
+          "EAT",
+          "SIGNAL",
+          "ORIENT"
+        ],
+        "object": "explore whether eat can help obtain rest after the earlier unfinished attempt",
+        "prior": "personally_lived_genesis_episode_70f3df87d2d034f5",
+        "relief": "personally_lived_genesis_episode_92756687499a8d54"
+      },
+      {
+        "clock": 25,
+        "earlier": "EAT",
+        "later": "EAT",
+        "axis": "nutrition",
+        "witness": "contrasted_lived_possibility_a34c3918f20e02c4",
+        "disposition": "PROPOSE",
+        "means": [
+          "EAT",
+          "SIGNAL",
+          "ORIENT"
+        ],
+        "object": "explore whether eat can help obtain nutrition after the earlier unfinished attempt",
+        "prior": "personally_lived_genesis_episode_70f3df87d2d034f5",
+        "relief": "personally_lived_genesis_episode_2c3c01aa79ef0799"
+      }
+    ],
+    "takeups": [
+      {
+        "clock": 24,
+        "axis": "rest",
+        "origin": 14,
+        "disposition": "PROPOSE",
+        "ref": "historically_emergent_end_44f75594869aab98"
+      },
+      {
+        "clock": 25,
+        "axis": "nutrition",
+        "origin": 3,
+        "disposition": "PROPOSE",
+        "ref": "historically_emergent_end_0d18ff60566ed8b9"
+      },
+      {
+        "clock": 26,
+        "axis": "nutrition",
+        "origin": 25,
+        "disposition": "PROPOSE",
+        "ref": "historically_emergent_end_43c4e8e4d30250f7"
+      }
+    ]
+  },
+  "excluded-same-operation": {
+    "access": "excluded",
+    "policy": "same-operation",
+    "initial": {
+      "accounts": {
+        "worker": 0.0,
+        "workshop_steward": 12.0
+      },
+      "ambient": {
+        "material_prices": {
+          "food": 1
+        },
+        "weather": "ordinary",
+        "work_shifts": {}
+      },
+      "clock": 0,
+      "cues": [],
+      "food_commons_history": [],
+      "food_control_concessions": {},
+      "grade": "SOURCEFREE_RESEARCH_PROVISIONAL",
+      "historical_periods": [],
+      "holdings": {
+        "worker": {
+          "food": 0
+        }
+      },
+      "id": "w1",
+      "institutional_access_rules": [
+        {
+          "all_of": [
+            {
+              "equals": "admitted",
+              "field": "relief_access",
+              "kind": "RECORDED_POSITION"
+            }
+          ],
+          "effective_from": 0,
+          "effective_until": 1,
+          "id": "gate",
+          "location": "home",
+          "operation": "EAT",
+          "source_ref": "fictional:ff:authored-history:sha256:51ebe44aca0fcd6d3e6b2714ee752fc14f73ac608225d3fb81cb7637819a202c"
+        }
+      ],
+      "institutions": {
+        "hall_board": {
+          "controls": "hall",
+          "hall_petition_signatures": [],
+          "members": [],
+          "petition_procedure": {
+            "effect": "PUBLIC_ON_QUORUM",
+            "enabled": true,
+            "id": "HALL_PUBLIC_PETITION_R1",
+            "posted_at": [
+              "home",
+              "workshop"
+            ],
+            "quorum": 2,
+            "subject": "hall_access"
+          },
+          "rule": "hall_permission",
+          "rule_history": []
+        },
+        "workshop_steward": {
+          "claims_output": true,
+          "controls": "workshop",
+          "wage": 0.25
+        }
+      },
+      "material_claims": [],
+      "material_feeding_events": [],
+      "material_gate_audit": [],
+      "material_objects": {},
+      "material_provisioning_periods": [],
+      "positioned_material_records": [
+        {
+          "actor": "worker",
+          "effective_from": 0,
+          "effective_until": 1,
+          "field": "relief_access",
+          "id": "position",
+          "source_ref": "fictional:ff:authored-history:sha256:51ebe44aca0fcd6d3e6b2714ee752fc14f73ac608225d3fb81cb7637819a202c",
+          "value": "excluded"
+        }
+      ],
+      "positions": {
+        "worker": "home"
+      },
+      "public_history": [],
+      "public_notices": [
+        {
+          "effective_from": 0,
+          "effective_until": 20,
+          "id": "food_notice",
+          "location": "home",
+          "public": true,
+          "public_terms": [
+            "eat",
+            "available"
+          ],
+          "public_text": "Food is available here."
+        }
+      ],
+      "relations": {},
+      "routine_source_registry": {},
+      "scheduled_obligations": [],
+      "sites": {
+        "hall": {
+          "access": "controlled",
+          "food": 0,
+          "stock": 2
+        },
+        "home": {
+          "access": "public",
+          "food": 12,
+          "mutual_aid_food": 0,
+          "provisioning_rule": "PROPORTIONAL_DECLARED_CLAIMS_R1",
+          "shared_household_food": true,
+          "stock": 8
+        },
+        "workshop": {
+          "access": "public",
+          "controller": "workshop_steward",
+          "food": 1,
+          "food_price": 1.0,
+          "stock": 5
+        }
+      },
+      "social_reproductive_labor": [],
+      "structural_history_origin": {
+        "grade": "EXPLICIT_SOURCEFREE_STRUCTURAL_HISTORY",
+        "native_structural_authority": false,
+        "position_refs": [
+          "position"
+        ],
+        "rule_refs": [
+          "gate"
+        ],
+        "source_ref": "fictional:ff:authored-history:sha256:51ebe44aca0fcd6d3e6b2714ee752fc14f73ac608225d3fb81cb7637819a202c"
+      },
+      "work_regimes": {}
+    },
+    "rows": [
+      {
+        "clock": 1,
+        "action": "EAT",
+        "status": "BLOCKED",
+        "grade": "INJECTED_NOT_NATIVE_ACTOR_CHOICE",
+        "food": 12,
+        "selected_project_refs": [],
+        "ends": [],
+        "projects": []
+      },
+      {
+        "clock": 2,
+        "action": "EAT",
+        "status": "BLOCKED",
+        "grade": "INJECTED_NOT_NATIVE_ACTOR_CHOICE",
+        "food": 12,
+        "selected_project_refs": [],
+        "ends": [],
+        "projects": []
+      },
+      {
+        "clock": 3,
+        "action": "EAT",
+        "status": "PERFORMED",
+        "grade": "INJECTED_NOT_NATIVE_ACTOR_CHOICE",
+        "food": 11.0,
+        "selected_project_refs": [],
+        "ends": [
+          {
+            "id": "historically_emergent_end_0d18ff60566ed8b9",
+            "origin_clock": 3,
+            "axis": "nutrition",
+            "object": "explore whether eat can help obtain nutrition after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          }
+        ],
+        "projects": []
+      },
+      {
+        "clock": 4,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 11.0,
+        "selected_project_refs": [],
+        "ends": [
+          {
+            "id": "historically_emergent_end_0d18ff60566ed8b9",
+            "origin_clock": 3,
+            "axis": "nutrition",
+            "object": "explore whether eat can help obtain nutrition after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          }
+        ],
+        "projects": []
+      },
+      {
+        "clock": 5,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 11.0,
+        "selected_project_refs": [],
+        "ends": [
+          {
+            "id": "historically_emergent_end_0d18ff60566ed8b9",
+            "origin_clock": 3,
+            "axis": "nutrition",
+            "object": "explore whether eat can help obtain nutrition after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          }
+        ],
+        "projects": []
+      },
+      {
+        "clock": 6,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 11.0,
+        "selected_project_refs": [],
+        "ends": [
+          {
+            "id": "historically_emergent_end_0d18ff60566ed8b9",
+            "origin_clock": 3,
+            "axis": "nutrition",
+            "object": "explore whether eat can help obtain nutrition after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          }
+        ],
+        "projects": []
+      },
+      {
+        "clock": 7,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 11.0,
+        "selected_project_refs": [],
+        "ends": [
+          {
+            "id": "historically_emergent_end_0d18ff60566ed8b9",
+            "origin_clock": 3,
+            "axis": "nutrition",
+            "object": "explore whether eat can help obtain nutrition after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          }
+        ],
+        "projects": []
+      },
+      {
+        "clock": 8,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 11.0,
+        "selected_project_refs": [],
+        "ends": [
+          {
+            "id": "historically_emergent_end_0d18ff60566ed8b9",
+            "origin_clock": 3,
+            "axis": "nutrition",
+            "object": "explore whether eat can help obtain nutrition after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          }
+        ],
+        "projects": []
+      },
+      {
+        "clock": 9,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 11.0,
+        "selected_project_refs": [],
+        "ends": [
+          {
+            "id": "historically_emergent_end_0d18ff60566ed8b9",
+            "origin_clock": 3,
+            "axis": "nutrition",
+            "object": "explore whether eat can help obtain nutrition after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          }
+        ],
+        "projects": []
+      },
+      {
+        "clock": 10,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 11.0,
+        "selected_project_refs": [],
+        "ends": [
+          {
+            "id": "historically_emergent_end_0d18ff60566ed8b9",
+            "origin_clock": 3,
+            "axis": "nutrition",
+            "object": "explore whether eat can help obtain nutrition after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          }
+        ],
+        "projects": []
+      },
+      {
+        "clock": 11,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 11.0,
+        "selected_project_refs": [],
+        "ends": [
+          {
+            "id": "historically_emergent_end_0d18ff60566ed8b9",
+            "origin_clock": 3,
+            "axis": "nutrition",
+            "object": "explore whether eat can help obtain nutrition after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          }
+        ],
+        "projects": []
+      },
+      {
+        "clock": 12,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 11.0,
+        "selected_project_refs": [],
+        "ends": [
+          {
+            "id": "historically_emergent_end_0d18ff60566ed8b9",
+            "origin_clock": 3,
+            "axis": "nutrition",
+            "object": "explore whether eat can help obtain nutrition after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          }
+        ],
+        "projects": []
+      },
+      {
+        "clock": 13,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 11.0,
+        "selected_project_refs": [],
+        "ends": [
+          {
+            "id": "historically_emergent_end_0d18ff60566ed8b9",
+            "origin_clock": 3,
+            "axis": "nutrition",
+            "object": "explore whether eat can help obtain nutrition after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          }
+        ],
+        "projects": []
+      },
+      {
+        "clock": 14,
+        "action": "REST",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 11.0,
+        "selected_project_refs": [],
+        "ends": [
+          {
+            "id": "historically_emergent_end_0d18ff60566ed8b9",
+            "origin_clock": 3,
+            "axis": "nutrition",
+            "object": "explore whether eat can help obtain nutrition after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          }
+        ],
+        "projects": []
+      },
+      {
+        "clock": 15,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 11.0,
+        "selected_project_refs": [],
+        "ends": [
+          {
+            "id": "historically_emergent_end_0d18ff60566ed8b9",
+            "origin_clock": 3,
+            "axis": "nutrition",
+            "object": "explore whether eat can help obtain nutrition after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          }
+        ],
+        "projects": []
+      },
+      {
+        "clock": 16,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 11.0,
+        "selected_project_refs": [],
+        "ends": [
+          {
+            "id": "historically_emergent_end_0d18ff60566ed8b9",
+            "origin_clock": 3,
+            "axis": "nutrition",
+            "object": "explore whether eat can help obtain nutrition after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          }
+        ],
+        "projects": []
+      },
+      {
+        "clock": 17,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 11.0,
+        "selected_project_refs": [],
+        "ends": [
+          {
+            "id": "historically_emergent_end_0d18ff60566ed8b9",
+            "origin_clock": 3,
+            "axis": "nutrition",
+            "object": "explore whether eat can help obtain nutrition after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          }
+        ],
+        "projects": []
+      },
+      {
+        "clock": 18,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 11.0,
+        "selected_project_refs": [],
+        "ends": [
+          {
+            "id": "historically_emergent_end_0d18ff60566ed8b9",
+            "origin_clock": 3,
+            "axis": "nutrition",
+            "object": "explore whether eat can help obtain nutrition after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          }
+        ],
+        "projects": []
+      },
+      {
+        "clock": 19,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 11.0,
+        "selected_project_refs": [],
+        "ends": [
+          {
+            "id": "historically_emergent_end_0d18ff60566ed8b9",
+            "origin_clock": 3,
+            "axis": "nutrition",
+            "object": "explore whether eat can help obtain nutrition after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          }
+        ],
+        "projects": []
+      },
+      {
+        "clock": 20,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 11.0,
+        "selected_project_refs": [],
+        "ends": [
+          {
+            "id": "historically_emergent_end_0d18ff60566ed8b9",
+            "origin_clock": 3,
+            "axis": "nutrition",
+            "object": "explore whether eat can help obtain nutrition after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          }
+        ],
+        "projects": []
+      },
+      {
+        "clock": 21,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 11.0,
+        "selected_project_refs": [],
+        "ends": [
+          {
+            "id": "historically_emergent_end_0d18ff60566ed8b9",
+            "origin_clock": 3,
+            "axis": "nutrition",
+            "object": "explore whether eat can help obtain nutrition after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          }
+        ],
+        "projects": []
+      },
+      {
+        "clock": 22,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 11.0,
+        "selected_project_refs": [],
+        "ends": [
+          {
+            "id": "historically_emergent_end_0d18ff60566ed8b9",
+            "origin_clock": 3,
+            "axis": "nutrition",
+            "object": "explore whether eat can help obtain nutrition after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          }
+        ],
+        "projects": []
+      },
+      {
+        "clock": 23,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 11.0,
+        "selected_project_refs": [],
+        "ends": [
+          {
+            "id": "historically_emergent_end_0d18ff60566ed8b9",
+            "origin_clock": 3,
+            "axis": "nutrition",
+            "object": "explore whether eat can help obtain nutrition after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          }
+        ],
+        "projects": []
+      },
+      {
+        "clock": 24,
+        "action": "REST",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 11.0,
+        "selected_project_refs": [],
+        "ends": [
+          {
+            "id": "historically_emergent_end_0d18ff60566ed8b9",
+            "origin_clock": 3,
+            "axis": "nutrition",
+            "object": "explore whether eat can help obtain nutrition after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          }
+        ],
+        "projects": []
+      },
+      {
+        "clock": 25,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 11.0,
+        "selected_project_refs": [],
+        "ends": [
+          {
+            "id": "historically_emergent_end_0d18ff60566ed8b9",
+            "origin_clock": 3,
+            "axis": "nutrition",
+            "object": "explore whether eat can help obtain nutrition after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          }
+        ],
+        "projects": []
+      },
+      {
+        "clock": 26,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 11.0,
+        "selected_project_refs": [],
+        "ends": [
+          {
+            "id": "historically_emergent_end_0d18ff60566ed8b9",
+            "origin_clock": 3,
+            "axis": "nutrition",
+            "object": "explore whether eat can help obtain nutrition after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          }
+        ],
+        "projects": []
+      },
+      {
+        "clock": 27,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 11.0,
+        "selected_project_refs": [],
+        "ends": [
+          {
+            "id": "historically_emergent_end_0d18ff60566ed8b9",
+            "origin_clock": 3,
+            "axis": "nutrition",
+            "object": "explore whether eat can help obtain nutrition after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          }
+        ],
+        "projects": []
+      }
+    ],
+    "proposals": [
+      {
+        "clock": 3,
+        "earlier": "EAT",
+        "later": "EAT",
+        "axis": "nutrition",
+        "witness": "contrasted_lived_possibility_8aaf48b62c300187",
+        "disposition": "PROPOSE",
+        "means": [
+          "EAT",
+          "SIGNAL",
+          "ORIENT"
+        ],
+        "object": "explore whether eat can help obtain nutrition after the earlier unfinished attempt",
+        "prior": "personally_lived_genesis_episode_70f3df87d2d034f5",
+        "relief": "personally_lived_genesis_episode_c1ec8babc79d9e26"
+      },
+      {
+        "clock": 14,
+        "earlier": "EAT",
+        "later": "REST",
+        "axis": "rest",
+        "witness": "contrasted_lived_possibility_bde9ddce4962b280",
+        "disposition": "ABSTAIN",
+        "means": [
+          "EAT",
+          "SIGNAL",
+          "ORIENT"
+        ],
+        "object": "explore whether eat can help obtain rest after the earlier unfinished attempt",
+        "prior": "personally_lived_genesis_episode_70f3df87d2d034f5",
+        "relief": "personally_lived_genesis_episode_a96f8e80fdfa5369"
+      },
+      {
+        "clock": 24,
+        "earlier": "EAT",
+        "later": "REST",
+        "axis": "rest",
+        "witness": "contrasted_lived_possibility_7bdc309b0a57df1d",
+        "disposition": "ABSTAIN",
+        "means": [
+          "EAT",
+          "SIGNAL",
+          "ORIENT"
+        ],
+        "object": "explore whether eat can help obtain rest after the earlier unfinished attempt",
+        "prior": "personally_lived_genesis_episode_70f3df87d2d034f5",
+        "relief": "personally_lived_genesis_episode_92756687499a8d54"
+      }
+    ],
+    "takeups": []
+  },
+  "excluded-defer-rest-takeup": {
+    "access": "excluded",
+    "policy": "defer-rest-takeup",
+    "initial": {
+      "accounts": {
+        "worker": 0.0,
+        "workshop_steward": 12.0
+      },
+      "ambient": {
+        "material_prices": {
+          "food": 1
+        },
+        "weather": "ordinary",
+        "work_shifts": {}
+      },
+      "clock": 0,
+      "cues": [],
+      "food_commons_history": [],
+      "food_control_concessions": {},
+      "grade": "SOURCEFREE_RESEARCH_PROVISIONAL",
+      "historical_periods": [],
+      "holdings": {
+        "worker": {
+          "food": 0
+        }
+      },
+      "id": "w1",
+      "institutional_access_rules": [
+        {
+          "all_of": [
+            {
+              "equals": "admitted",
+              "field": "relief_access",
+              "kind": "RECORDED_POSITION"
+            }
+          ],
+          "effective_from": 0,
+          "effective_until": 1,
+          "id": "gate",
+          "location": "home",
+          "operation": "EAT",
+          "source_ref": "fictional:ff:authored-history:sha256:51ebe44aca0fcd6d3e6b2714ee752fc14f73ac608225d3fb81cb7637819a202c"
+        }
+      ],
+      "institutions": {
+        "hall_board": {
+          "controls": "hall",
+          "hall_petition_signatures": [],
+          "members": [],
+          "petition_procedure": {
+            "effect": "PUBLIC_ON_QUORUM",
+            "enabled": true,
+            "id": "HALL_PUBLIC_PETITION_R1",
+            "posted_at": [
+              "home",
+              "workshop"
+            ],
+            "quorum": 2,
+            "subject": "hall_access"
+          },
+          "rule": "hall_permission",
+          "rule_history": []
+        },
+        "workshop_steward": {
+          "claims_output": true,
+          "controls": "workshop",
+          "wage": 0.25
+        }
+      },
+      "material_claims": [],
+      "material_feeding_events": [],
+      "material_gate_audit": [],
+      "material_objects": {},
+      "material_provisioning_periods": [],
+      "positioned_material_records": [
+        {
+          "actor": "worker",
+          "effective_from": 0,
+          "effective_until": 1,
+          "field": "relief_access",
+          "id": "position",
+          "source_ref": "fictional:ff:authored-history:sha256:51ebe44aca0fcd6d3e6b2714ee752fc14f73ac608225d3fb81cb7637819a202c",
+          "value": "excluded"
+        }
+      ],
+      "positions": {
+        "worker": "home"
+      },
+      "public_history": [],
+      "public_notices": [
+        {
+          "effective_from": 0,
+          "effective_until": 20,
+          "id": "food_notice",
+          "location": "home",
+          "public": true,
+          "public_terms": [
+            "eat",
+            "available"
+          ],
+          "public_text": "Food is available here."
+        }
+      ],
+      "relations": {},
+      "routine_source_registry": {},
+      "scheduled_obligations": [],
+      "sites": {
+        "hall": {
+          "access": "controlled",
+          "food": 0,
+          "stock": 2
+        },
+        "home": {
+          "access": "public",
+          "food": 12,
+          "mutual_aid_food": 0,
+          "provisioning_rule": "PROPORTIONAL_DECLARED_CLAIMS_R1",
+          "shared_household_food": true,
+          "stock": 8
+        },
+        "workshop": {
+          "access": "public",
+          "controller": "workshop_steward",
+          "food": 1,
+          "food_price": 1.0,
+          "stock": 5
+        }
+      },
+      "social_reproductive_labor": [],
+      "structural_history_origin": {
+        "grade": "EXPLICIT_SOURCEFREE_STRUCTURAL_HISTORY",
+        "native_structural_authority": false,
+        "position_refs": [
+          "position"
+        ],
+        "rule_refs": [
+          "gate"
+        ],
+        "source_ref": "fictional:ff:authored-history:sha256:51ebe44aca0fcd6d3e6b2714ee752fc14f73ac608225d3fb81cb7637819a202c"
+      },
+      "work_regimes": {}
+    },
+    "rows": [
+      {
+        "clock": 1,
+        "action": "EAT",
+        "status": "BLOCKED",
+        "grade": "INJECTED_NOT_NATIVE_ACTOR_CHOICE",
+        "food": 12,
+        "selected_project_refs": [],
+        "ends": [],
+        "projects": []
+      },
+      {
+        "clock": 2,
+        "action": "EAT",
+        "status": "BLOCKED",
+        "grade": "INJECTED_NOT_NATIVE_ACTOR_CHOICE",
+        "food": 12,
+        "selected_project_refs": [],
+        "ends": [],
+        "projects": []
+      },
+      {
+        "clock": 3,
+        "action": "EAT",
+        "status": "PERFORMED",
+        "grade": "INJECTED_NOT_NATIVE_ACTOR_CHOICE",
+        "food": 11.0,
+        "selected_project_refs": [],
+        "ends": [
+          {
+            "id": "historically_emergent_end_0d18ff60566ed8b9",
+            "origin_clock": 3,
+            "axis": "nutrition",
+            "object": "explore whether eat can help obtain nutrition after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          }
+        ],
+        "projects": []
+      },
+      {
+        "clock": 4,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 11.0,
+        "selected_project_refs": [],
+        "ends": [
+          {
+            "id": "historically_emergent_end_0d18ff60566ed8b9",
+            "origin_clock": 3,
+            "axis": "nutrition",
+            "object": "explore whether eat can help obtain nutrition after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          }
+        ],
+        "projects": []
+      },
+      {
+        "clock": 5,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 11.0,
+        "selected_project_refs": [],
+        "ends": [
+          {
+            "id": "historically_emergent_end_0d18ff60566ed8b9",
+            "origin_clock": 3,
+            "axis": "nutrition",
+            "object": "explore whether eat can help obtain nutrition after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          }
+        ],
+        "projects": []
+      },
+      {
+        "clock": 6,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 11.0,
+        "selected_project_refs": [],
+        "ends": [
+          {
+            "id": "historically_emergent_end_0d18ff60566ed8b9",
+            "origin_clock": 3,
+            "axis": "nutrition",
+            "object": "explore whether eat can help obtain nutrition after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          }
+        ],
+        "projects": []
+      },
+      {
+        "clock": 7,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 11.0,
+        "selected_project_refs": [],
+        "ends": [
+          {
+            "id": "historically_emergent_end_0d18ff60566ed8b9",
+            "origin_clock": 3,
+            "axis": "nutrition",
+            "object": "explore whether eat can help obtain nutrition after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          }
+        ],
+        "projects": []
+      },
+      {
+        "clock": 8,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 11.0,
+        "selected_project_refs": [],
+        "ends": [
+          {
+            "id": "historically_emergent_end_0d18ff60566ed8b9",
+            "origin_clock": 3,
+            "axis": "nutrition",
+            "object": "explore whether eat can help obtain nutrition after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          }
+        ],
+        "projects": []
+      },
+      {
+        "clock": 9,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 11.0,
+        "selected_project_refs": [],
+        "ends": [
+          {
+            "id": "historically_emergent_end_0d18ff60566ed8b9",
+            "origin_clock": 3,
+            "axis": "nutrition",
+            "object": "explore whether eat can help obtain nutrition after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          }
+        ],
+        "projects": []
+      },
+      {
+        "clock": 10,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 11.0,
+        "selected_project_refs": [],
+        "ends": [
+          {
+            "id": "historically_emergent_end_0d18ff60566ed8b9",
+            "origin_clock": 3,
+            "axis": "nutrition",
+            "object": "explore whether eat can help obtain nutrition after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          }
+        ],
+        "projects": []
+      },
+      {
+        "clock": 11,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 11.0,
+        "selected_project_refs": [],
+        "ends": [
+          {
+            "id": "historically_emergent_end_0d18ff60566ed8b9",
+            "origin_clock": 3,
+            "axis": "nutrition",
+            "object": "explore whether eat can help obtain nutrition after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          }
+        ],
+        "projects": []
+      },
+      {
+        "clock": 12,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 11.0,
+        "selected_project_refs": [],
+        "ends": [
+          {
+            "id": "historically_emergent_end_0d18ff60566ed8b9",
+            "origin_clock": 3,
+            "axis": "nutrition",
+            "object": "explore whether eat can help obtain nutrition after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          }
+        ],
+        "projects": []
+      },
+      {
+        "clock": 13,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 11.0,
+        "selected_project_refs": [],
+        "ends": [
+          {
+            "id": "historically_emergent_end_0d18ff60566ed8b9",
+            "origin_clock": 3,
+            "axis": "nutrition",
+            "object": "explore whether eat can help obtain nutrition after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          }
+        ],
+        "projects": []
+      },
+      {
+        "clock": 14,
+        "action": "REST",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 11.0,
+        "selected_project_refs": [],
+        "ends": [
+          {
+            "id": "historically_emergent_end_0d18ff60566ed8b9",
+            "origin_clock": 3,
+            "axis": "nutrition",
+            "object": "explore whether eat can help obtain nutrition after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          },
+          {
+            "id": "historically_emergent_end_44f75594869aab98",
+            "origin_clock": 14,
+            "axis": "rest",
+            "object": "explore whether eat can help obtain rest after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          }
+        ],
+        "projects": []
+      },
+      {
+        "clock": 15,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 11.0,
+        "selected_project_refs": [],
+        "ends": [
+          {
+            "id": "historically_emergent_end_0d18ff60566ed8b9",
+            "origin_clock": 3,
+            "axis": "nutrition",
+            "object": "explore whether eat can help obtain nutrition after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          },
+          {
+            "id": "historically_emergent_end_44f75594869aab98",
+            "origin_clock": 14,
+            "axis": "rest",
+            "object": "explore whether eat can help obtain rest after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          }
+        ],
+        "projects": []
+      },
+      {
+        "clock": 16,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 11.0,
+        "selected_project_refs": [],
+        "ends": [
+          {
+            "id": "historically_emergent_end_0d18ff60566ed8b9",
+            "origin_clock": 3,
+            "axis": "nutrition",
+            "object": "explore whether eat can help obtain nutrition after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          },
+          {
+            "id": "historically_emergent_end_44f75594869aab98",
+            "origin_clock": 14,
+            "axis": "rest",
+            "object": "explore whether eat can help obtain rest after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          }
+        ],
+        "projects": []
+      },
+      {
+        "clock": 17,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 11.0,
+        "selected_project_refs": [],
+        "ends": [
+          {
+            "id": "historically_emergent_end_0d18ff60566ed8b9",
+            "origin_clock": 3,
+            "axis": "nutrition",
+            "object": "explore whether eat can help obtain nutrition after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          },
+          {
+            "id": "historically_emergent_end_44f75594869aab98",
+            "origin_clock": 14,
+            "axis": "rest",
+            "object": "explore whether eat can help obtain rest after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          }
+        ],
+        "projects": []
+      },
+      {
+        "clock": 18,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 11.0,
+        "selected_project_refs": [],
+        "ends": [
+          {
+            "id": "historically_emergent_end_0d18ff60566ed8b9",
+            "origin_clock": 3,
+            "axis": "nutrition",
+            "object": "explore whether eat can help obtain nutrition after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          },
+          {
+            "id": "historically_emergent_end_44f75594869aab98",
+            "origin_clock": 14,
+            "axis": "rest",
+            "object": "explore whether eat can help obtain rest after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          }
+        ],
+        "projects": []
+      },
+      {
+        "clock": 19,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 11.0,
+        "selected_project_refs": [],
+        "ends": [
+          {
+            "id": "historically_emergent_end_0d18ff60566ed8b9",
+            "origin_clock": 3,
+            "axis": "nutrition",
+            "object": "explore whether eat can help obtain nutrition after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          },
+          {
+            "id": "historically_emergent_end_44f75594869aab98",
+            "origin_clock": 14,
+            "axis": "rest",
+            "object": "explore whether eat can help obtain rest after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          }
+        ],
+        "projects": []
+      },
+      {
+        "clock": 20,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 11.0,
+        "selected_project_refs": [],
+        "ends": [
+          {
+            "id": "historically_emergent_end_0d18ff60566ed8b9",
+            "origin_clock": 3,
+            "axis": "nutrition",
+            "object": "explore whether eat can help obtain nutrition after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          },
+          {
+            "id": "historically_emergent_end_44f75594869aab98",
+            "origin_clock": 14,
+            "axis": "rest",
+            "object": "explore whether eat can help obtain rest after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          }
+        ],
+        "projects": []
+      },
+      {
+        "clock": 21,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 11.0,
+        "selected_project_refs": [],
+        "ends": [
+          {
+            "id": "historically_emergent_end_0d18ff60566ed8b9",
+            "origin_clock": 3,
+            "axis": "nutrition",
+            "object": "explore whether eat can help obtain nutrition after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          },
+          {
+            "id": "historically_emergent_end_44f75594869aab98",
+            "origin_clock": 14,
+            "axis": "rest",
+            "object": "explore whether eat can help obtain rest after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          }
+        ],
+        "projects": []
+      },
+      {
+        "clock": 22,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 11.0,
+        "selected_project_refs": [],
+        "ends": [
+          {
+            "id": "historically_emergent_end_0d18ff60566ed8b9",
+            "origin_clock": 3,
+            "axis": "nutrition",
+            "object": "explore whether eat can help obtain nutrition after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          },
+          {
+            "id": "historically_emergent_end_44f75594869aab98",
+            "origin_clock": 14,
+            "axis": "rest",
+            "object": "explore whether eat can help obtain rest after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          }
+        ],
+        "projects": []
+      },
+      {
+        "clock": 23,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 11.0,
+        "selected_project_refs": [],
+        "ends": [
+          {
+            "id": "historically_emergent_end_0d18ff60566ed8b9",
+            "origin_clock": 3,
+            "axis": "nutrition",
+            "object": "explore whether eat can help obtain nutrition after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          },
+          {
+            "id": "historically_emergent_end_44f75594869aab98",
+            "origin_clock": 14,
+            "axis": "rest",
+            "object": "explore whether eat can help obtain rest after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          }
+        ],
+        "projects": []
+      },
+      {
+        "clock": 24,
+        "action": "REST",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 11.0,
+        "selected_project_refs": [],
+        "ends": [
+          {
+            "id": "historically_emergent_end_0d18ff60566ed8b9",
+            "origin_clock": 3,
+            "axis": "nutrition",
+            "object": "explore whether eat can help obtain nutrition after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          },
+          {
+            "id": "historically_emergent_end_44f75594869aab98",
+            "origin_clock": 14,
+            "axis": "rest",
+            "object": "explore whether eat can help obtain rest after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          },
+          {
+            "id": "historically_emergent_end_fe1ea4e3a62e1847",
+            "origin_clock": 24,
+            "axis": "rest",
+            "object": "explore whether eat can help obtain rest after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          }
+        ],
+        "projects": []
+      },
+      {
+        "clock": 25,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 11.0,
+        "selected_project_refs": [],
+        "ends": [
+          {
+            "id": "historically_emergent_end_0d18ff60566ed8b9",
+            "origin_clock": 3,
+            "axis": "nutrition",
+            "object": "explore whether eat can help obtain nutrition after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          },
+          {
+            "id": "historically_emergent_end_44f75594869aab98",
+            "origin_clock": 14,
+            "axis": "rest",
+            "object": "explore whether eat can help obtain rest after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          },
+          {
+            "id": "historically_emergent_end_fe1ea4e3a62e1847",
+            "origin_clock": 24,
+            "axis": "rest",
+            "object": "explore whether eat can help obtain rest after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          }
+        ],
+        "projects": []
+      },
+      {
+        "clock": 26,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 11.0,
+        "selected_project_refs": [],
+        "ends": [
+          {
+            "id": "historically_emergent_end_0d18ff60566ed8b9",
+            "origin_clock": 3,
+            "axis": "nutrition",
+            "object": "explore whether eat can help obtain nutrition after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          },
+          {
+            "id": "historically_emergent_end_44f75594869aab98",
+            "origin_clock": 14,
+            "axis": "rest",
+            "object": "explore whether eat can help obtain rest after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          },
+          {
+            "id": "historically_emergent_end_fe1ea4e3a62e1847",
+            "origin_clock": 24,
+            "axis": "rest",
+            "object": "explore whether eat can help obtain rest after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          }
+        ],
+        "projects": []
+      },
+      {
+        "clock": 27,
+        "action": "ORIENT",
+        "status": "PERFORMED",
+        "grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "food": 11.0,
+        "selected_project_refs": [],
+        "ends": [
+          {
+            "id": "historically_emergent_end_0d18ff60566ed8b9",
+            "origin_clock": 3,
+            "axis": "nutrition",
+            "object": "explore whether eat can help obtain nutrition after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          },
+          {
+            "id": "historically_emergent_end_44f75594869aab98",
+            "origin_clock": 14,
+            "axis": "rest",
+            "object": "explore whether eat can help obtain rest after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          },
+          {
+            "id": "historically_emergent_end_fe1ea4e3a62e1847",
+            "origin_clock": 24,
+            "axis": "rest",
+            "object": "explore whether eat can help obtain rest after the earlier unfinished attempt",
+            "means": [
+              "EAT",
+              "SIGNAL",
+              "ORIENT"
+            ],
+            "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE"
+          }
+        ],
+        "projects": []
+      }
+    ],
+    "proposals": [
+      {
+        "clock": 3,
+        "earlier": "EAT",
+        "later": "EAT",
+        "axis": "nutrition",
+        "witness": "contrasted_lived_possibility_8aaf48b62c300187",
+        "disposition": "PROPOSE",
+        "means": [
+          "EAT",
+          "SIGNAL",
+          "ORIENT"
+        ],
+        "object": "explore whether eat can help obtain nutrition after the earlier unfinished attempt",
+        "prior": "personally_lived_genesis_episode_70f3df87d2d034f5",
+        "relief": "personally_lived_genesis_episode_c1ec8babc79d9e26"
+      },
+      {
+        "clock": 14,
+        "earlier": "EAT",
+        "later": "REST",
+        "axis": "rest",
+        "witness": "contrasted_lived_possibility_bde9ddce4962b280",
+        "disposition": "PROPOSE",
+        "means": [
+          "EAT",
+          "SIGNAL",
+          "ORIENT"
+        ],
+        "object": "explore whether eat can help obtain rest after the earlier unfinished attempt",
+        "prior": "personally_lived_genesis_episode_70f3df87d2d034f5",
+        "relief": "personally_lived_genesis_episode_a96f8e80fdfa5369"
+      },
+      {
+        "clock": 24,
+        "earlier": "EAT",
+        "later": "REST",
+        "axis": "rest",
+        "witness": "contrasted_lived_possibility_7bdc309b0a57df1d",
+        "disposition": "PROPOSE",
+        "means": [
+          "EAT",
+          "SIGNAL",
+          "ORIENT"
+        ],
+        "object": "explore whether eat can help obtain rest after the earlier unfinished attempt",
+        "prior": "personally_lived_genesis_episode_70f3df87d2d034f5",
+        "relief": "personally_lived_genesis_episode_92756687499a8d54"
+      }
+    ],
+    "takeups": [
+      {
+        "clock": 24,
+        "axis": "rest",
+        "origin": 14,
+        "disposition": "ABSTAIN",
+        "ref": "historically_emergent_end_44f75594869aab98"
+      }
+    ]
+  }
+}
