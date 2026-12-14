@@ -1,0 +1,40 @@
+Python Python 3.13.5
+
+Final source: 635d5852a35c7e0e6fcde87177ce2aac86ac128f
+
+Final separate batches:
+concept {'pid': 2003, 'pin': 'a264648750549bf50a94f31339ce9f6b0c317e1883377f8c7c861910aaca8dc3', 'mode': 'concept'} {'pid': 2038, 'reads': [13, 13], 'decisions': ['MINIMUM_MET_IN_ALL_ADMISSIBLE_COUPLINGS'], 'visits': 1, 'formation': True, 'joint_offer_state': 'NO_EXPLICIT_JOINT_OFFER'} {'pid': 2058, 'refused': 'CURRENT_COMPETENT_SOURCE_AND_SCIENCE_DECISION_REQUIRED'}
+.unselected revoked offer {'pid': 2068, 'pin': '798ee86667af6dcf698701ee4e55e054d8c1e144cbe10cdcbc83166cd473b770', 'mode': 'sufficient'} {'pid': 2088, 'reads': [13, 13], 'decisions': ['MINIMUM_MET_IN_ALL_ADMISSIBLE_COUPLINGS'], 'visits': 1, 'formation': False, 'joint_offer_state': 'OFFERED_NOT_SELECTED_FOR_THIS_DEMAND__EMPIRICAL_CONTENT_UNKNOWN'}
+.
+2 passed, 2 deselected in 27.17s
+aligned {'pid': 2125, 'pin': 'cc69c0249ff7d07a1a13eee46f1991e2d374d5653eb883bfc8904e7ebd03106f', 'mode': 'aligned'} {'pid': 2135, 'reads': [13, 13, 13], 'decisions': ['MINIMUM_MET_IN_ALL_ADMISSIBLE_COUPLINGS'], 'visits': 2, 'formation': False, 'joint_offer_state': 'SELECTED_ACTUAL_OBSERVED_JOINT'} {'pid': 2155, 'refused': 'CURRENT_COMPETENT_SOURCE_AND_SCIENCE_DECISION_REQUIRED'}
+.opposed {'pid': 2165, 'pin': 'e4ae9af048f39dd208d3c663e4a474212783295a40ff868b78e0553face2fc9c', 'mode': 'opposed'} {'pid': 2175, 'reads': [13, 13, 13], 'decisions': ['MINIMUM_NOT_MET_IN_ANY_ADMISSIBLE_COUPLING'], 'visits': 2, 'formation': False, 'joint_offer_state': 'SELECTED_ACTUAL_OBSERVED_JOINT'} {'pid': 2195, 'refused': 'CURRENT_COMPETENT_SOURCE_AND_SCIENCE_DECISION_REQUIRED'}
+.
+2 passed, 2 deselected in 18.44s
+
+Prior adverse run (test expectation corrected, owner unchanged):
+Funselected revoked offer {'pid': 1950, 'pin': '549101d306df27327eefa84b8418290e25f3e609052908107a1937e2d338c427', 'mode': 'sufficient'} {'pid': 1970, 'reads': [13, 13], 'decisions': ['MINIMUM_MET_IN_ALL_ADMISSIBLE_COUPLINGS'], 'visits': 1, 'formation': False, 'joint_offer_state': 'OFFERED_NOT_SELECTED_FOR_THIS_DEMAND__EMPIRICAL_CONTENT_UNKNOWN'}
+.
+=================================== FAILURES ===================================
+______________ test_process_boundary[concept-MINIMUM_MET-reads0] _______________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-11/test_process_boundary_concept_0')
+mode = 'concept', expected = 'MINIMUM_MET', reads = [13, 13]
+
+    @pytest.mark.parametrize('mode,expected,reads',[('concept','MINIMUM_MET',[13,13]),('aligned','MINIMUM_MET',[13,13,13]),('opposed','MINIMUM_NOT_MET',[13,13,13])])
+    def test_process_boundary(tmp_path,mode,expected,reads):
+        producer=proc('produce',tmp_path,mode)
+        if mode=='concept':
+            bad=subprocess.run([sys.executable,__file__,'consume',str(tmp_path),'0'*64,'positive'],capture_output=True,text=True)
+            assert bad.returncode!=0 and 'fixture route pin mismatch' in bad.stderr
+            original=(tmp_path/'left.grant.json').read_bytes();(tmp_path/'left.grant.json').unlink()
+>           missing=proc('consume',tmp_path,producer['pin'],'refuse');assert 'left.grant.json' in missing['refused']
+                                                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError: assert 'left.grant.json' in 'CURRENT_DECISION_RESOLVER_REFUSED'
+
+B18_PROCESS_READMISSION_COURT.py:132: AssertionError
+=========================== short test summary info ============================
+FAILED B18_PROCESS_READMISSION_COURT.py::test_process_boundary[concept-MINIMUM_MET-reads0] - AssertionError: assert 'left.grant.json' in 'CURRENT_DECISION_RESOLVER_REFUSED'
+1 failed, 1 passed, 2 deselected in 23.18s
+
+A17 composed closure rehashed: 78/78, delivery B17 postimage; all matched.
