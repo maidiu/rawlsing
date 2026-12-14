@@ -22,6 +22,10 @@ class RemuneratedCulturalCourse(unittest.TestCase):
                 return {'task':task,'selected_option_ids':[rows[0]['option_id']] if mode!='no_training' else []}
             if task=='actor_attempt':
                 if p['actor']['id']!='a':return {'task':task,'action':'WAIT'}
+                if stage.get('reserve'):
+                    opts=[q for q in p['practical_options'] if q['operation']=='RESERVE_EARNED_CASH']
+                    self.assertEqual(len(opts),1)
+                    return {'task':task,'practical_option_id':opts[0]['option_id']}
                 if stage['trial']:
                     rows=[q for q in p.get('possible_end_trials',[]) if q.get('ordinary_course_basis_ref')]
                     return {'task':task,'possible_end_trial_id':rows[0]['trial_id']} if rows else {'task':task,'action':'WAIT'}
@@ -117,6 +121,35 @@ class RemuneratedCulturalCourse(unittest.TestCase):
                 self.assertAlmostEqual(w2['accounts']['music_venue'],w['accounts']['music_venue']-amount)
                 self.assertAlmostEqual(w2['accounts']['a'],w['accounts']['a']+amount)
             else:self.assertEqual(w2['accounts'],w['accounts'])
+            if paid:
+                from um_sorok_organism.labor_dependency import historical_remunerated_contribution
+                from um_sorok_organism.runtime import actor_received_sign_surface
+                from um_sorok_organism.earned_household_cash import alternatives,RESERVE,history
+                from um_sorok_organism.constitution import actor_access
+                a2=r.ledger.actor('a')[1];idx=len(w2['material_claims'])
+                source=historical_remunerated_contribution(w2,'a',idx,a2)
+                self.assertIsNotNone(source)
+                self.assertEqual(source['amounts'],{'paid':amount,'due':.25,'unpaid':round(.25-amount,5)})
+                surface=actor_received_sign_surface(own[0])
+                self.assertEqual(surface['own_contribution_amounts'],source['amounts'])
+                self.assertFalse(set(surface)&{'wage_claim_index','acquired_contribution_basis_ref','practice_ref','contract_ref'})
+                for cut in ('allocation','practice','accepted','sign'):
+                    ww,aa=deepcopy(w2),deepcopy(a2)
+                    if cut=='allocation':ww['historical_time_allocations']=[]
+                    elif cut=='practice':aa['practice_exposures']=[]
+                    elif cut=='accepted':ww['public_history']=[e for e in ww['public_history'] if e['action']!='ACCEPT_WORK_TERMS']
+                    else:ww['cues']=[q for q in ww['cues'] if q['id']!=source['payment_sign_ref']]
+                    self.assertIsNone(historical_remunerated_contribution(ww,'a',idx,aa),cut)
+                opts=alternatives(w2,a2,actor_access(a2,w2),RESERVE)
+                self.assertEqual(len(opts),1)
+                self.assertEqual(opts[0]['earned_cash_basis']['amount'],amount)
+                if mode=='reserve':
+                    stage['choice']=None;stage['reserve']=True
+                    self.assertEqual(r.step('a')['status'],'PERFORMED');stage['reserve']=False
+                    w3=r.ledger.world()[1];lots=history(w3)[0]
+                    self.assertEqual(len(lots),1)
+                    self.assertEqual(next(iter(lots.values()))['balance'],amount)
+                    self.assertAlmostEqual(w3['accounts']['a'],w['accounts']['a'])
             if mode in ('affect','affect_decline'):
                 for phase in ('appraise','form'):
                     stage['affect_phase']=None;r.step('a',requested_action='REST');stage['affect_phase']=phase
@@ -148,7 +181,7 @@ class RemuneratedCulturalCourse(unittest.TestCase):
 
     def test_paid_unpaid_declined_untrained_and_shortfall(self):
         with TemporaryDirectory() as d:
-            for mode in ('paid','unpaid','decline','no_training','shortfall'):
+            for mode in ('paid','unpaid','decline','no_training','shortfall','reserve'):
                 with self.subTest(mode=mode):self.arm(Path(d)/mode,mode)
 
     def test_paid_and_unpaid_affective_significance_remain_distinct(self):

@@ -1005,8 +1005,78 @@ def settle_remunerated_contribution(world,actor,attempt):
     row={'clock':world['clock'],'worker':aid,'site':b['site'],'controller':controller,
          'wage':paid,'wage_due':due,'wage_unpaid':unpaid,'worker_control_of_output':False,
          'work_regime_ref':r['id'],'contribution_operation':'SING','accepted_contract_ref':b['contract_ref'],
-         'economic_grade':'SOURCEFREE_EXACT_REMUNERATED_CONTRIBUTION'}
+         'economic_grade':'SOURCEFREE_EXACT_REMUNERATED_CONTRIBUTION',
+         'actual_acquired_contribution_basis':copy(b)}
     world.setdefault('material_claims',[]).append(row)
     if unpaid>0:retain_wage_arrears(world,{'clock':world['clock'],'worker':aid,'controller':controller,'site':b['site'],
         'amount':unpaid,'material_claim_index':len(world['material_claims'])},r)
     return {'status':'PERFORMED','outcome':'REMUNERATED_CONTRIBUTION_PERFORMED','claim_ref':len(world['material_claims'])}
+
+
+def historical_remunerated_contribution(world,worker,index,actor=None):
+    """Rejoin an actual settlement to its pre-act acquired power and terms.
+
+    This is an analytic historical read, never a current contract grant.
+    If the actor is supplied, reuse the recursive practice owner rather
+    than accepting a claimed dose. No current position or cash requirement.
+    Old unbound settlements are not retrospectively upgraded.
+    """
+    from decimal import Decimal
+    from .mediated_efficacy import settled_aggregate_practice_witness
+    try:
+        claims=world.get('material_claims',[])
+        if type(index) is not int or not 1<=index<=len(claims):return None
+        q=claims[index-1];b=q['actual_acquired_contribution_basis']
+        clock=q['clock'];site=q['site'];controller=q['controller']
+        if (q.get('worker')!=worker or q.get('contribution_operation')!='SING'
+                or q.get('economic_grade')!='SOURCEFREE_EXACT_REMUNERATED_CONTRIBUTION'
+                or q.get('worker_control_of_output') is not False or controller==worker
+                or controller not in world['institutions'] or type(clock) is not int
+                or not 0<=clock<world['clock'] or b['actor']!=worker or b['site']!=site
+                or b['clock']!=clock or b['operation']!='SING'
+                or b['contract_ref']!=q['accepted_contract_ref'] or b['regime_ref']!=q['work_regime_ref']
+                or b['id']!=stable_id('remunerated_contribution_basis',{k:v for k,v in b.items() if k!='id'})):return None
+        values={k:_money(q[k],'CONTRIBUTION_HISTORICAL_AMOUNT') for k in ('wage','wage_due','wage_unpaid')}
+        if Decimal(str(values['wage']))+Decimal(str(values['wage_unpaid']))!=Decimal(str(values['wage_due'])):return None
+        events=[e for e in world.get('public_history',[]) if e.get('actor')==worker
+            and e.get('action')=='SING' and e.get('status')=='PERFORMED'
+            and e.get('clock')==clock+1 and e.get('material_claim_ref')==index]
+        accepted=[e for e in world.get('public_history',[]) if e.get('actor')==worker
+            and e.get('action')==ACCEPT and e.get('status')=='PERFORMED'
+            and e.get('institutional_policy_ref')==b['contract_ref'] and e.get('clock',clock+1)<=clock]
+        notices=[n for n in world.get('public_notices',[]) if n.get('id')==b['terms_notice_ref']
+            and n.get('origin_rule_ref')==b['regime_ref'] and n.get('location')==site
+            and n.get('public') is True and 'remunerated_contribution:sing' in n.get('public_terms',[])]
+        if len(events)!=1 or len(accepted)!=1 or len(notices)!=1:return None
+        if b['contract_ref']!=stable_id('accepted_wage_contract',{'actor':worker,'site':site,
+                'clock':accepted[0]['clock'],'source':b['regime_ref']}):return None
+        ev=events[0];ref=ev.get('own_contribution_payment_cue_ref')
+        signs=[s for s in world.get('cues',[]) if s.get('id')==ref]
+        if len(signs)!=1:return None
+        sign=signs[0];amounts={'paid':values['wage'],'due':values['wage_due'],'unpaid':values['wage_unpaid']}
+        if (sign.get('kind')!='own_contribution_payment' or sign.get('private_to')!=worker
+                or sign.get('source_actor')!=worker or sign.get('location')!=site
+                or sign.get('modality')!='visual' or sign.get('clock')!=clock+1
+                or sign.get('wage_claim_index')!=index or sign.get('own_contribution_amounts')!=amounts
+                or sign.get('acquired_contribution_basis_ref')!=b['id']
+                or not ev.get('primary_occurrence_cue_ref')):return None
+        periods=[p for p in world.get('historical_periods',[]) if b['practice_ref'] in p.get('qualified_aggregate_practice_refs',[])]
+        if len(periods)!=1:return None
+        p=periods[0];doses=[d for d in p.get('supported_practice_doses',[]) if d.get('id')==b['dose_ref']
+            and d.get('actual_practice_exposure_ref')==b['practice_ref'] and d.get('actor')==worker
+            and d.get('operation')=='SING' and d.get('supported_hours',0)>0]
+        allocations=[a for a in world.get('historical_time_allocations',[]) if a.get('id')==p.get('qualified_material_time_allocation_ref')]
+        if (len(doses)!=1 or len(allocations)!=1 or p['end']>=clock
+                or allocations[0].get('supported_practice_doses')!=p.get('supported_practice_doses')):return None
+        if actor is not None:
+            if actor['id']!=worker or not _was_inspected(actor,b['terms_notice_ref'],accepted[0]['clock']-1):return None
+            receipts=[r for r in actor.get('practice_exposures',[]) if r.get('id')==b['practice_ref']]
+            if len(receipts)!=1 or digest(receipts[0])!=b['practice_digest']:return None
+            witness=settled_aggregate_practice_witness(world,actor,b['practice_ref'])
+            if not witness or witness['dose_ref']!=b['dose_ref'] or witness['period_ref']!=p['id']:return None
+        return {'claim_index':index,'claim_digest':digest(q),'worker':worker,'site':site,
+            'clock':clock+1,'amounts':amounts,'practice_ref':b['practice_ref'],'dose_ref':b['dose_ref'],
+            'period_ref':p['id'],'allocation_ref':allocations[0]['id'],'contract_ref':b['contract_ref'],
+            'payment_sign_ref':ref,'work_sign_ref':ev['primary_occurrence_cue_ref'],
+            'not_actor_causal_knowledge_or_current_contract':True}
+    except (KeyError,TypeError,ValueError,ArithmeticError):return None

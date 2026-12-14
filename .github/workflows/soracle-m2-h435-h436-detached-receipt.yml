@@ -1,4 +1,4 @@
-name: M2 H479 RUH qualified material course contrast
+name: M2 H481 RUH trained contribution and earned means
 on:
   push:
     branches:
@@ -14,28 +14,28 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: c10cf4672a8fd572c3f9ae8c9aea42163cd3b314
+          ref: 6677f89bcb1c0fd242750e4f1fa3352e5657c728
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - name: exact immutable candidate
         run: |
-          test "$(git rev-parse HEAD)" = c10cf4672a8fd572c3f9ae8c9aea42163cd3b314
+          test "$(git rev-parse HEAD)" = 6677f89bcb1c0fd242750e4f1fa3352e5657c728
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/ordinary_route_interruptions.py)" = 4f1049ad01e6396d4f2405d976f917318fba77a0
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/ordinary_mobility.py)" = 889ed770a121f23db43cfa10ad223b9dcaa527f1
-          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py)" = eaea003d50d1a6fcc430f62ea78df0d02f99088e
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py)" = 228a66ac462ff06f11d8a2dd95fca74acfda5a8a
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h435_dynamic_carrier_route.py)" = ae15cc75205883dc7615e889d843368499e58b98
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h438_new_carrier_route.py)" = 8a127f3fd2c936f764ca83f338695e03dfa237ac
-          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/world.py)" = 9630a70bbdbce7c92013257b9d5356987a483491
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/world.py)" = 3a3f39ca3cd5368f2008b6faeaeb80bb55a3cf40
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/constitution.py)" = 38df7902b1c1e4046872163b9f779230638cadda
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h441_public_notice_composition.py)" = 682878a5ef3f651ecb4bae23a04ba8fd4d59bfaa
-          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/earned_household_cash.py)" = 7015f420f2c0ffc5ce0c95807d8535fe2d7eb916
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/earned_household_cash.py)" = f0578b5eb13d8bdfaf58480e3eb2c90c91fe5231
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/organism.py)" = dbc30cacf3cf62a596aa5debb2c9b9556a70d326
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h443_particular_earned_cash.py)" = 4db8e9561ecd1a7c8a4d3ed02a6a19efa2651157
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/earned_payment_review.py)" = 5a1eedcf1cc67959135d265e17171f6ef9c30dc5
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h453_compressed_earned_means.py)" = 46279aa410610a7cd76a5ccfafb0ca94118da2fd
-          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/labor_dependency.py)" = b7a8a685e9029a2589305ae617c39236b7cb5ef9
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/labor_dependency.py)" = 61eca2fccf5628db17c0c9621b395dbc777e0f1b
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/standing_earned.py)" = a7565bdcec672faaa1d2907fc88bee0d71459fdc
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/household_reproduction.py)" = 18a389254147ffec091a41e6fff0b1a9f047f59f
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h459_standing_earned_household.py)" = 247e65e79c44e6486f3e13ef5046288a42bcc4c7
@@ -46,13 +46,14 @@ jobs:
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h475_particular_shortfall.py)" = 519cb5e3de1e62889e01ea3ed35d0875daa2849b
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/historical_social_reproduction.py)" = 8a609d8aaaa0c469e7447fb072c96ad916e3de32
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h477_ruh_material_acquisition.py)" = 036ac66d0c0ad4239b0ed8b9cb0fc27216b8efcf
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_ag104r_remunerated_cultural_course.py)" = 009740829be110b2c7714c3786f113b5ddf5295b
       - name: exact native causal tests and mobility cultural regression
         working-directory: SEAM/ORACLE/UM_SOROK_ORGANISM_R3
         env:
           PYTHONPATH: ".:tests"
         run: |
           set +e
-          tests=(tests.test_h477_ruh_material_acquisition tests.test_h12_m2_distributed_practice tests.test_h78_m2_released_plural_practice tests.test_h475_particular_shortfall tests.test_h471_shortfall_meaning tests.test_h465_experienced_shortfall tests.test_h459_standing_earned_household tests.test_h453_compressed_earned_means tests.test_h443_particular_earned_cash tests.test_h417_changing_wage_life tests.test_labor_dependency_r19 tests.test_h441_public_notice_composition tests.test_ha_inspected_alternative_market tests.test_convergence_prospective_public_notice tests.test_h342_prospective_stock_input_notice tests.test_h438_new_carrier_route tests.test_h435_dynamic_carrier_route tests.test_h421_paid_ordinary_mobility tests.test_h39_m2_dependent_mobility tests.test_h253_dependent_transport_reception tests.test_h425_received_other_cultural_course tests.test_h429_cultural_meaning_recurrence tests.test_h423_irregular_cultural_life tests.test_h130_ordinary_cultural_series tests.test_h40_m2_household_reproduction)
+          tests=(tests.test_ag104r_remunerated_cultural_course tests.test_h477_ruh_material_acquisition tests.test_h12_m2_distributed_practice tests.test_h78_m2_released_plural_practice tests.test_h475_particular_shortfall tests.test_h471_shortfall_meaning tests.test_h465_experienced_shortfall tests.test_h459_standing_earned_household tests.test_h453_compressed_earned_means tests.test_h443_particular_earned_cash tests.test_h417_changing_wage_life tests.test_labor_dependency_r19 tests.test_h441_public_notice_composition tests.test_ha_inspected_alternative_market tests.test_convergence_prospective_public_notice tests.test_h342_prospective_stock_input_notice tests.test_h438_new_carrier_route tests.test_h435_dynamic_carrier_route tests.test_h421_paid_ordinary_mobility tests.test_h39_m2_dependent_mobility tests.test_h253_dependent_transport_reception tests.test_h425_received_other_cultural_course tests.test_h429_cultural_meaning_recurrence tests.test_h423_irregular_cultural_life tests.test_h130_ordinary_cultural_series tests.test_h40_m2_household_reproduction)
           python -m unittest -v "${tests[@]}"
           normal=$?
           python -O -m unittest -v "${tests[@]}"
