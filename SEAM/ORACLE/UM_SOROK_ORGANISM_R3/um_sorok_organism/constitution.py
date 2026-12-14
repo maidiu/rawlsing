@@ -1296,6 +1296,19 @@ def compose(constitution,access,limit=50):
             candidate_history_refs.update(row['mediated_current']['source_form_refs'])
         candidate_history_refs.update(coenactment_extended_refs(row))
         if row['motif_effect_revision_ref']:candidate_history_refs.add(row['motif_effect_revision_ref'])
+    # The ordinary graph already consumes the new articulation. Preserve
+    # the actual selected historical ingredients in the compose readset;
+    # the remainder of the semantic offer is not an operative dependency.
+    for f in active.values():
+        formation=f.get('historical_formation') or {}
+        recognition=formation.get('symbolic_recognition_basis')
+        if not recognition:continue
+        candidate_history_refs.update(recognition[k] for k in
+            ('id','event_ref','experience_ref','address_ref','current_sign_ref'))
+        selected=set(formation['source_form_refs'])
+        for q in recognition['targets']:
+            if q['form_ref'] not in selected:continue
+            candidate_history_refs.update((q['form_ref'],q['origin_event_ref'],q['origin_episode_ref']))
     ordered=sorted((o for o in dynamics['candidate_actions']
                     if o['action'] not in MEETING_ACTIONS or o.get('practical_alternatives')),
                    key=lambda x:(-x['score'],x['action']))[:limit]
