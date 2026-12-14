@@ -275,3 +275,31 @@ class Study:
             if isinstance(outcome,Finding):
                 pending.sort(key=lambda q:q.axes[-2:] != outcome.next_pair)
         return tuple(trail),tuple(pending)
+
+
+def completion(scope, *, positive, negative, unresolved, warrant):
+    """Finite eligible completion of an explicitly defined unary event.
+
+    The caller must partition the exact asked domain, including typed
+    nonanswers. Do not infer admissible completion from a missing code.
+    """
+    from rawlsing_next.pre553_s04_observed_research import S04ObservationScope
+    if type(scope) is not S04ObservationScope or not warrant:
+        raise Held("explicit observation and event warrant required")
+    material = scope.material()
+    summary = material["source_asked_eligible_raw_summary"]
+    if not summary or summary["asked_eligible_n"] is None:
+        raise Held("no complete eligible observation")
+    domain = {canonical_json(c["exact_target_cell"]): c["raw_n"]
+              for c in summary["source_typed_response_counts"]}
+    a,b,u = (set(map(canonical_json,x)) for x in (positive,negative,unresolved))
+    if not a or not b or a&b or a&u or b&u or a|b|u != domain.keys():
+        raise Held("explicit disjoint event, complement and unknown states required")
+    total = summary["asked_eligible_n"]
+    yes = sum(domain[v] for v in a)
+    unknown = sum(domain[v] for v in u)
+    return dict(observation=scope.ref,warrant=warrant,
+                event=(tuple(sorted(a)),tuple(sorted(b)),tuple(sorted(u))),
+                eligible=total,positive=yes,unresolved=unknown,
+                among_resolved=F(yes,total-unknown) if total>unknown else None,
+                completion=(F(yes,total),F(yes+unknown,total)),population=None)

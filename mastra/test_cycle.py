@@ -78,7 +78,7 @@ def test_incomplete_and_ancestry(tmp_path):
 
 @pytest.mark.parametrize("mode",["ALIGNED","OPPOSED"])
 def test_terminal(tmp_path,mode):
-    from mastra.recipient import serve, c6, Situated, circulation
+    from mastra.recipient import serve, c6, Situated, circulation, refine
     from mastra.test_field import town
     from rawlsing_next.tests.test_pre553_discovery_adaptive import _authority
     from rawlsing_next.pre553_c6_seam_contextual_entrances import ENTRY_PARENT,ENTRY_NADIA
@@ -99,6 +99,20 @@ def test_terminal(tmp_path,mode):
     _,(p,o) = serve(s,finding,authority,opened,[parent,other])
     _,(blocked,still) = serve(s,finding,authority,closed,
                                [replace(x,history_scope=closed.scope) for x in (parent,other)])
+    sl=exact_ref(p["empirical_slice"]["projection_ref"])
+    def check(prefix,proposed,world=opened):
+        return refine(s,finding,world,replace(parent,history_scope=world.scope),
+                      slice_ref=sl,prefix=prefix,proposed=proposed)
+    positive=tuple(p["alternatives"][0]["motif"])
+    opposite=(positive[0],str(1-int(positive[1])))
+    assert check((),positive)["usable_in_model"]
+    assert not check((),positive,closed)["usable_in_model"]
+    assert check((),opposite)["empirical_state"]=="OBSERVED_ZERO"
+    assert check(positive[:1],positive[1:])["source_full_case_law"]==((positive[1:],F(1)),)
+    assert check(opposite,None)["empirical_state"]=="NO_OBSERVED_PREFIX"
+    assert check((),("0","unknown"))["empirical_state"]=="OUTSIDE_RESPONSE_DOMAIN"
+    with pytest.raises(Held):
+        refine(s,finding,opened,other,slice_ref=sl)
     channels=[replace(parent,activities=("shift",)),
               replace(other,activities=("other_shift",))]
     before=circulation(s,finding,opened,channels)

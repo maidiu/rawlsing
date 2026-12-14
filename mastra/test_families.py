@@ -45,3 +45,20 @@ def test_sparse_chain_and_unsearched():
     assert q.cells < 320 and q.lower == q.upper == 1
     with pytest.raises(Held):
         identify(domains,P,bs,match(**dict.fromkeys(domains,1)))
+
+
+def test_observation_completion_preserves_typed_silence_and_excluded_cases():
+    from rawlsing_next.tests.test_pre553_asked_eligible_raw_distribution import _case, _run
+    from rawlsing_next.pre553_s04_observed_research import (
+        receive_s04_i03_research, receive_s04_observation_scope)
+    from mastra.inquiry import completion
+    source,qa,pred,q = _case()
+    ex = _run(source,qa,pred,q)
+    k = receive_s04_i03_research(query=q,execution=ex)
+    scope = receive_s04_observation_scope(query=q,execution=ex,knowledge=k)
+    unknown = [{"typed_response_state":s} for s in ("MISSING","REFUSAL","DK","SOURCE_SPECIFIC_SPECIAL")]
+    result = completion(scope,positive=["1"],negative=["0"],unresolved=unknown,warrant="binary scenario")
+    assert result["eligible"]==6 and result["among_resolved"]==F(1,2)
+    assert result["completion"]==(F(1,6),F(5,6))
+    with pytest.raises(Held):
+        completion(scope,positive=["1"],negative=["0"],unresolved=unknown[:-1],warrant="incomplete")
