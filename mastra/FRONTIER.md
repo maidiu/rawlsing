@@ -1,5 +1,5 @@
 # Detached construction · current frontier
 
-A18 and B11 applied directly to #1447, COMMITTED_UNTESTED. Next implement exact sparse compatible families and shared historical access, then connect retained observations, discriminating new I03 and changed recipient offers. B08 generated issuance c6102fd442b6547ae8417da6dd9a5b0e72a4b5c0, #1327 A19 direct abc44941781a9afc58a47f2902f0c1b8b8726b20. Use no original sources.
+Sharp n-way event bounds built in families.py, three generated author tests passed before commit. A18 and B11 on #1447 await integration tests. Next implement shared historical access and connect retained observations, discriminating new I03 and changed recipient offers. B08 generated issuance c6102fd442b6547ae8417da6dd9a5b0e72a4b5c0, #1327 A19 direct abc44941781a9afc58a47f2902f0c1b8b8726b20. Use no original sources.
 
 HQ_CURRENTNESS_HOLD for owner incorporation, seven #1446 baseline locks, independent review and native qualification. PRE-MAIN a75b49ea80fbcd4c50654b982efce18009090687 rev23 and candidate #1446 f66d102ff09d76b6a125307e775669222b363b1a remain separate. No protected writer lease.

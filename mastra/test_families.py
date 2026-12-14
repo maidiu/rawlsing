@@ -1,0 +1,47 @@
+from itertools import combinations, product
+import pytest
+from mastra.families import Basis, Bound, Event, F, Held, Inconsistent, identify, match
+
+B = Basis("generated", "wave", "raw", "same cohort", ("members-a", 4))
+P = Basis("population", "period", "proportion", "declared common target")
+D = dict.fromkeys("abc", (0, 1))
+
+
+def test_equal_pairs_incompatible_cycle_and_decision():
+    pairs = tuple(combinations(D, 2))
+    bs = [Bound(B, "joint", match(**dict(zip(k, v))), F(1,4), F(1,4))
+          for k in pairs for v in product((0,1), repeat=2)]
+    q = identify(D, B, bs, match(c=1), match(a=1,b=1))
+    assert (q.lower, q.upper, q.may_be_undefined) == (0, 1, False)
+    assert q.decide(F(1,2)) == "DISCRIMINATING_EVIDENCE_NEEDED"
+    assert len(q.witnesses[0][1]) == 4
+    assert q.witnesses[0] != q.witnesses[1]
+    anti = [Bound(B, "pair", Event(k, frozenset([(1,0),(0,1)])), 1, 1) for k in pairs]
+    with pytest.raises(Inconsistent):
+        identify(D, B, anti, match(a=1))
+
+
+def test_uncertainty_and_empty():
+    bs = [Bound(P,"left",match(a=1),F(7,10),F(7,10)),
+          Bound(P,"right",match(b=1),F(3,5),F(3,5))]
+    q = identify(D,P,bs,match(b=1),match(a=1))
+    assert (q.lower,q.upper) == (F(3,7),F(6,7))
+    assert q.decide(F(2,5)) == "ROBUST_YES"
+    assert identify(D,P,bs,match(b=1),match(c=1)).may_be_undefined
+    zero = identify(D,P,[Bound(P,"never",match(c=1),0,0)],match(b=1),match(c=1))
+    assert zero.upper is None and zero.may_be_undefined
+    with pytest.raises(ValueError):
+        identify(D,B,bs,match(a=1))
+    with pytest.raises(Inconsistent):
+        identify(D,B,[Bound(B,"half case",match(c=1),F(1,8),F(1,8))],match(c=1))
+
+
+def test_sparse_chain_and_unsearched():
+    domains = {f"x{i}": (0,1) for i in range(40)}
+    same = frozenset([(0,0),(1,1)])
+    bs = [Bound(P,str(i),Event((f"x{i}", f"x{i+1}"),same),1,1) for i in range(39)]
+    bs.append(Bound(P,"start",match(x0=1),F(1,5),F(2,5)))
+    q = identify(domains,P,bs,match(x39=1),match(x0=1))
+    assert q.cells < 320 and q.lower == q.upper == 1
+    with pytest.raises(Held):
+        identify(domains,P,bs,match(**dict.fromkeys(domains,1)))
