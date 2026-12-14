@@ -961,6 +961,27 @@ jobs:
           python -O -m unittest test_inference_joint_historical_powers test_inference_historical_power_checkpoint -v || status=$?
           test "$status" = 0
 
+      - uses: actions/checkout@v4
+        if: ${{ !cancelled() }}
+        with:
+          ref: e07ea97cfa4b12917a4d433551a37fa672471b1f
+          path: ie-job140-owner
+          persist-credentials: false
+      - name: Exact JOB140 livelihood and material cultural reconstitution
+        if: ${{ !cancelled() }}
+        working-directory: ie-job140-owner/SEAM/ORACLE/UM_SOROK_ORGANISM_R3
+        run: |
+          set -e
+          test "$(git rev-parse HEAD)" = "e07ea97cfa4b12917a4d433551a37fa672471b1f"
+          test "$(git hash-object modern_generation_port_r28.py)" = "22770ec6ba20a7a1483c0277c2d3fe6bc7808ac1"
+          test "$(git hash-object um_sorok_organism/inference_handoffs.py)" = "3fe2f70b53e1974d1074a14524891f7a3d01e951"
+          test "$(git hash-object tests/test_inference_material_cultural_powers.py)" = "6d789c919a3b6e82b4ed9e2aff33d82651355537"
+          export PYTHONPATH="$PWD:$PWD/tests:$GITHUB_WORKSPACE/ie-job140-owner/SEAM/NEIGHBORMULCH:$GITHUB_WORKSPACE/ie-job140-owner/SEAM/NEIGHBORMULCH/tests:$GITHUB_WORKSPACE/ie-job140-owner/WORKER_RETURNS/SOROK-P6-ONE-LIVING-HOUSE-R1"
+          status=0
+          python -m unittest test_inference_material_cultural_powers -v || status=$?
+          python -O -m unittest test_inference_material_cultural_powers -v || status=$?
+          test "$status" = 0
+
   h16-r23:
     if: github.ref_name == 'agent/inference-economy-h16-r23-convergence-20261205-r1'
     runs-on: ubuntu-latest
