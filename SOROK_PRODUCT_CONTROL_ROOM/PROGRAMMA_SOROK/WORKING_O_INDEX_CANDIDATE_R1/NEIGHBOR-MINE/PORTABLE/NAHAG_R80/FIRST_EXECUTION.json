@@ -14,7 +14,21 @@
     "sqlite": "3.46.1",
     "zlib": "1.3.1"
   },
-  "known_output": {},
-  "scope": "First R80 execution; no selected or grade change; fresh artifact readback.",
-  "source_apply_r79_sha256": "a282d321c9293effc66025658646334f41db4b3f632accfa8b09c457261900b3"
+  "known_output": {
+    "apply_sha256": "ea3017b2e94eb02567cfaa3e7be595d53dce545aed096b3ad989138528f6fabc",
+    "archive_bytes": 211747291,
+    "archive_sha256": "bf27412afdab5441aa4cf3c4d5b57f3449c010a8ac775557ce9abc9be507f52e",
+    "db_sha256": "d60d53adb053b14484cbe53ce6c56e326aae23040a631dbb1e7c259af85410d5",
+    "manifest_sha256": "dd0b3efab9f05732187a4fd9224c810532a56e7c1bd1612ee2ebb3df31f44817",
+    "payloads": 1432,
+    "receipt_sha256": "72dfc9423839c50493917acb88d53a0776528c1a2ac2c969067f037f2db3bdde"
+  },
+  "scope": "Exact R80 previously hosted output; permanent replay validates all known hashes, no selected or grade change.",
+  "source_apply_r79_sha256": "a282d321c9293effc66025658646334f41db4b3f632accfa8b09c457261900b3",
+  "first_execution": {
+    "run": 49216923196,
+    "job": 151409394224,
+    "artifact": 16718939102,
+    "carrier": "e9752315bbbb5fd993469adced53161111a12906"
+  }
 }
