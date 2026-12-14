@@ -1743,6 +1743,9 @@ def _local_historical_form_standing(owner, form):
     if not particular_repair_standing(owner,formation):return False
     if not aggregate_practice_formation_standing(owner,formation):return False
     if not coenactment_formation_standing(owner,formation):return False
+    if 'recurrent_configuration_basis' in formation:
+        from .slow_recurrence import recurrent_formation_standing
+        if not recurrent_formation_standing(owner,formation):return False
     from .expectation_afterlife import exercised_affect_uses_standing
     if not exercised_affect_uses_standing(owner,formation):return False
     from .co_regulation_history import exercised_coregulation_uses_standing
@@ -1879,7 +1882,7 @@ def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_agg
     """Return exact derived basis and explicitly proposed native source links."""
     basis = candidate.get('formation_basis')
     required={'experience_ref','cue_refs','prior_episode_refs','source_form_refs'}
-    require(type(basis) is dict and required<=set(basis)<=required|{'exercised_form_source_refs','changed_encounter_basis_ref','exercised_affect_source_ref','exercised_coregulation_source_ref','exercised_cultural_inquiry_source_ref','vocal_livelihood_source_ref','vocal_livelihood_recruitment_mode','vocal_reproduction_source_ref','material_cultural_reconstitution_ref','retain_named_prior_episode_witnesses','retain_current_receipt_witness','private_comparison_ref','nondeclarative_representation_ref','aggregate_practice_basis_ref','aggregate_recruitment_mode','coenactment_formation_basis_ref','exercised_material_concern_ref'},
+    require(type(basis) is dict and required<=set(basis)<=required|{'exercised_form_source_refs','changed_encounter_basis_ref','exercised_affect_source_ref','exercised_coregulation_source_ref','exercised_cultural_inquiry_source_ref','vocal_livelihood_source_ref','vocal_livelihood_recruitment_mode','vocal_reproduction_source_ref','material_cultural_reconstitution_ref','retain_named_prior_episode_witnesses','retain_current_receipt_witness','private_comparison_ref','nondeclarative_representation_ref','aggregate_practice_basis_ref','aggregate_recruitment_mode','coenactment_formation_basis_ref','exercised_material_concern_ref','recurrent_configuration_basis_ref'},
             'BASIS_REQUIRED')
     require(basis['experience_ref'] == experience.get('ref') and
             experience.get('actor') == actor['id'], 'FOREIGN_EXPERIENCE')
@@ -2226,6 +2229,24 @@ def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_agg
                 and effects=={coenactment['receiving_operation']} and private is None and aggregate is None
                 and not links and not candidate.get('new_undertaking') and not candidate.get('activity_refs'),
                 'COENACTMENT_FORMATION_REQUIRES_NEW_LOCAL_RECEIVING_MEANS')
+    recurrence=None
+    if 'recurrent_configuration_basis_ref' in basis:
+        from .slow_recurrence import recurrent_formation_sources
+        recurrence=_unique([r for r in recurrent_formation_sources(actor,event_ref,experience['ref'])
+                            if r['id']==basis['recurrent_configuration_basis_ref']])
+        require(recurrence is not None,'UNQUALIFIED_RECURRENT_CONFIGURATION_SOURCE')
+        require(set(basis)==required|{'recurrent_configuration_basis_ref'}
+                and prior_refs==recurrence['prior_episode_refs']
+                and cue_refs==[recurrence['current_sign_ref']]
+                and not source_refs and not links and not activity_refs and not new_undertaking
+                and private is None and symbolic is None
+                and form.get('kind')=='TENSION' and bool(form.get('tendencies'))
+                and scope=={'locations':[recurrence['location']]}
+                and effects=={recurrence['receiving_operation']}
+                and triggers<=set().union(*(terms(c) for c in selected))
+                and all({t.casefold() for t in tnd.get('cue_terms',[])}<=set().union(*(terms(c) for c in selected))
+                        for tnd in form.get('tendencies',[])),
+                'RECURRENT_CONFIGURATION_REQUIRES_LOCAL_RECEIVED_MEANING')
     receipt = {'actor':actor['id'], 'event':event_ref, 'experience_ref':experience['ref'],
         'received_signs':[{'ref':c['id'],'kind':c.get('kind'),'tags':copy(c.get('tags', [])),
                            'source_actor':c.get('source_actor')} for c in selected],
@@ -2233,6 +2254,7 @@ def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_agg
         'source_form_refs':copy(source_refs),'activity_refs':copy(activity_refs),
         **({'aggregate_practice_basis':copy(aggregate)} if aggregate else {}),
         **({'coenactment_formation_basis':copy(coenactment)} if coenactment else {}),
+        **({'recurrent_configuration_basis':copy(recurrence)} if recurrence else {}),
         **({'aggregate_recruitment_mode':recruitment_mode} if recruitment_mode is not None else {}),
         **({'regulatory_method_uses':copy(method_uses)} if method_uses else {}),
         **({'exercised_form_source_refs':copy(exercised_refs),'exercised_formation_uses':copy(formation_uses)} if exercised_refs else {}),

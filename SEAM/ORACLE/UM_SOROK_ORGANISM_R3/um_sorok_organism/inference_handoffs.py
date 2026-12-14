@@ -700,6 +700,8 @@ def prompt(profile, task, packet, incumbent):
     incumbent+=exercised_power_instructions(task,packet,indexed=development_scaffold)
     incumbent+=lived_relational_instructions(task,packet,indexed=development_scaffold)
     incumbent+=private_comparison_instructions(task,packet)
+    if task=="development" and packet.get("historically_possible_recurrent_formations"):
+        incumbent+=("\nRECURRENT ACQUISITION: optional full native ADD_FORM of kind TENSION, formation_basis.recurrent_configuration_basis_ref from issued id, exactly prior_episode_refs and current_sign_ref as the only cue ref, empty source_form_refs, local scope, only the actual receiving operation in enables/tendencies. Construct a particular historically plausible meaning, including resistance or ambivalence; never infer identification from repetition. No new means, source links, project or mandatory acquisition. Abstention is lawful.")
     if task=='development' and packet.get('historical_psychodynamic_context',{}).get('qualified_local_recurrence_hypotheses'):
         incumbent+=("\nLOCAL RECURRENCE EVIDENCE: distinct performed personal occasions in a bounded same-place, same-operation, known perceived-company sample. Consider recurring configurations, contrary current or prior configurations, and alternative meanings. These are co-recruitment observations, not a personality type, conscious motive, acquired slow organizer, causal proof or exhaustive frequency estimate. Use only existing exact issued formation routes, optionally abstain; do not count the evidence as a new psychological current or infer unrecorded absences.")
     nondecl_future=task=="live_conditional_turn" or task=="developmental_checkpoint" and packet.get("mode")!="TERMINAL"

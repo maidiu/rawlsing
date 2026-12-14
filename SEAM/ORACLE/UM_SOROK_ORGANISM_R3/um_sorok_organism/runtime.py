@@ -2519,8 +2519,10 @@ class ConstitutiveRuntime:
                 'historically_possible_public_destination_arrivals':arrival_formations,
                 'historically_possible_stock_input_changes':stock_input_changes,
                 'historically_possible_stock_circulation_results':stock_result_formations})
-            from .slow_recurrence import situated_recurrence_context
+            from .slow_recurrence import situated_recurrence_context,recurrent_formation_sources
             recurrence_context=situated_recurrence_context(actors[aid],experience,objective_ref)
+            recurrent_formations=recurrent_formation_sources(actors[aid],objective_ref,experience['ref'],
+                                                               hypotheses=recurrence_context) if recurrence_context else []
             development_packet={'actor':{'id':aid,'role':actors[aid]['role'],
                 'body':copy(actors[aid]['body']),'location':actors[aid]['location']},
                 'clock':world['clock'],'experience':experience,
@@ -2528,6 +2530,7 @@ class ConstitutiveRuntime:
                 **({'historically_possible_reconstitutive_relation_revisions':copy(relation_revisions)} if relation_revisions else {}),
                 'actor_forms':copy(actors[aid]['forms']),
                 'historically_possible_lived_affects':copy(lived_affects),
+                **({'historically_possible_recurrent_formations':recurrent_formations} if recurrent_formations else {}),
                 **({'historically_possible_procurement_formed_inquiries':procurement_inquiries} if procurement_inquiries else {}),
                 **({'historically_possible_public_destination_arrivals':arrival_formations} if arrival_formations else {}),
                 **({'historically_possible_stock_input_changes':stock_input_changes} if stock_input_changes else {}),
