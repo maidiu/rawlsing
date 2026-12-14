@@ -920,6 +920,26 @@ jobs:
           python -O -m unittest test_inference_historical_power_checkpoint test_inference_contextual_meaning test_inference_procurement_inquiry test_inference_public_destination -v || status=$?
           test "$status" = 0
 
+      - uses: actions/checkout@v4
+        if: ${{ !cancelled() }}
+        with:
+          ref: a95b55fa50f39de6326df73ddb9ed3cf75ce066e
+          path: ie-job138-owner
+          persist-credentials: false
+      - name: Exact JOB138 world-qualified ancestry and both indexed developmental transitions
+        if: ${{ !cancelled() }}
+        working-directory: ie-job138-owner/SEAM/ORACLE/UM_SOROK_ORGANISM_R3
+        run: |
+          set -e
+          test "$(git rev-parse HEAD)" = "a95b55fa50f39de6326df73ddb9ed3cf75ce066e"
+          test "$(git hash-object modern_generation_port_r28.py)" = "4dbdb375cfc0dd705f64fac7feb2558198fe71be"
+          test "$(git hash-object tests/test_inference_historical_power_checkpoint.py)" = "8e97f020d9b34988d05614b743ce7bd15b6403fc"
+          export PYTHONPATH="$PWD:$PWD/tests:$GITHUB_WORKSPACE/ie-job138-owner/SEAM/NEIGHBORMULCH:$GITHUB_WORKSPACE/ie-job138-owner/SEAM/NEIGHBORMULCH/tests:$GITHUB_WORKSPACE/ie-job138-owner/WORKER_RETURNS/SOROK-P6-ONE-LIVING-HOUSE-R1"
+          status=0
+          python -m unittest test_inference_historical_power_checkpoint -v || status=$?
+          python -O -m unittest test_inference_historical_power_checkpoint -v || status=$?
+          test "$status" = 0
+
   h16-r23:
     if: github.ref_name == 'agent/inference-economy-h16-r23-convergence-20261205-r1'
     runs-on: ubuntu-latest
