@@ -1,3 +1,8 @@
+# NEIGHBOR-MINE — R78 actual, R79 preparation
+[R79 constructional joint](R79_RUH/CONSTRUCTIONAL_JOINT.md) · [plan](R79_RUH/PLAN.json) NOT_RUN. [R78 actual receipt](R78_FACSEAMILE/RECEIPT.json) remains current unselected; R45 selected. [A frontier](CURRENT_FRONTIER_A.md) · [STATUS](STATUS.json).
+
+---
+
 # NEIGHBOR-MINE — R78 actual receiving
 
 Current unselected [R78 receipt](R78_FACSEAMILE/RECEIPT.json), [execution](https://github.com/maidiu/rawlsing/actions/runs/49172337900), [artifact](https://github.com/maidiu/rawlsing/actions/runs/49172337900/artifacts/16700582163). R45 selected; RŪḤ R2 candidate. [A frontier](CURRENT_FRONTIER_A.md) · [STATUS](STATUS.json) · [A](PROMPT_A.md) / [B](PROMPT_B.md). Older sections historical.
