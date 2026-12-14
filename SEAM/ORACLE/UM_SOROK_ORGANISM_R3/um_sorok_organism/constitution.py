@@ -556,6 +556,9 @@ def compose(constitution,access,limit=50):
                 else True if addressed_self else self_affect_solicited(f,access,historical['currents']) if self_affect is not None
                 else household_affect_solicited(f,access) if household is not None
                 else particular_cross_object or bool(match & (cues|project_tags) or f.get('always_recruitable')))
+        if (f.get('historical_formation') or {}).get('symbolic_recognition_basis'):
+            from .slow_recurrence import symbolic_recognition_solicited
+            direct=symbolic_recognition_solicited(f,access)
         if work_care or direct or inhabited_aggregate_context(f,access) or inhabited_vocal_livelihood_context(f,access):
             active[fid]=copy(f)
     # SOURCE-JOIN P012 (R15/R18 -> richer R3): an inhibitor that has

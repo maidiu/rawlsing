@@ -255,3 +255,121 @@ def recurrent_formation_standing(owner,formation):
     if claim is None:return True
     if not isinstance(claim,dict):return False
     return claim in recurrent_formation_sources(owner,formation.get('event'),formation.get('experience_ref'))
+
+
+def symbolic_recognition_sources(owner,event,experience_ref,words,sign_ref,*,limit=4):
+    """Actual addressed words and earlier acquired recurrent organizations.
+
+    This is a semantic opportunity, not a resemblance metric, doctrine
+    classifier, automatic identification or a claim about another mind.
+    Reuse the existing addressed receipt, recurrence and form owners.
+    """
+    from .historical_private_self import _addressed_expression_standing
+    from .historical_formation import historical_form_standing_reader
+    actor=owner if isinstance(owner,dict) else {**vars(owner),'id':owner.actor}
+    if not isinstance(words,str) or not words.strip() or len(words)>500:return []
+    paths=[p for p in actor.get('evidence_paths',[]) if p.get('event')==event
+           and p.get('experience_ref')==experience_ref]
+    if len(paths)!=1:return []
+    path=paths[0]
+    addresses=[q for q in path.get('addressed_self_expression_analytic_only',[])
+               if q.get('kind')=='RECEIVED_ADDRESS_FROM_OTHER' and q.get('sign_ref')==sign_ref
+               and q.get('words_digest')==digest(words)
+               and _addressed_expression_standing(actor,path,q)]
+    if len(addresses)!=1:return []
+    address=addresses[0];clock=address['clock'];site=address['location']
+    if not isinstance(clock,int):return []
+    episodes=actor.get('lived_genesis_episodes',[])
+    # Only powers already constituted before this encounter qualify.
+    # The full native earlier recurrence is retained as historical material,
+    # not flattened to an approach/withhold score.
+    targets=[]
+    stands=historical_form_standing_reader(actor)
+    for ref,f in sorted(actor.get('forms',{}).items()):
+        formation=f.get('historical_formation') or {}
+        b=formation.get('recurrent_configuration_basis')
+        if (not isinstance(b,dict) or b.get('location')!=site or type(b.get('clock')) is not int
+                or b['clock']>=clock or f.get('id')!=ref
+                or f.get('origin')!=[b.get('event_ref')]
+                or formation.get('event')!=b.get('event_ref')
+                or formation.get('experience_ref')!=b.get('experience_ref')
+                or f.get('lifecycle','ACTIVE')=='ENDED'):continue
+        ep=[e for e in episodes if e.get('actor')==actor['id'] and e.get('id')==b.get('current_episode_ref')
+            and e.get('event_ref')==b['event_ref'] and e.get('experience_ref')==b['experience_ref']
+            and e.get('clock')==b['clock']]
+        if len(ep)!=1 or not stands(f):continue
+        hypotheses=_recurrence_at_receipt(actor,b['event_ref'],b['experience_ref'],b['clock'],site)
+        exact=[q for q in hypotheses if digest(q)==b.get('recurrence_hypothesis_digest')]
+        if len(exact)!=1:continue
+        # Semantic content and tendencies constitute the power. Current
+        # scope/lifecycle are not substituted for its historical substance.
+        semantic={k:copy(f.get(k)) for k in ('kind','content','object','cues','enables','tendencies')}
+        targets.append({'form_ref':ref,'form_meaning_digest':digest(semantic),
+                        'personal_meaning':semantic,'formation_digest':digest(formation),
+                        'origin_episode_ref':ep[0]['id'],'origin_event_ref':ep[0]['event_ref'],
+                        'origin_clock':ep[0]['clock'],'recurrent_configuration':copy(exact[0]['recurring_configuration']),
+                        'recurrence_hypothesis_digest':digest(exact[0])})
+    # Offer a bounded genuinely plural field. A source may be inhibited or
+    # not presently recruited. No ranking by perceived ideological affinity.
+    targets.sort(key=lambda q:(-q['origin_clock'],q['form_ref']))
+    targets=targets[:limit]
+    if not targets:return []
+    b={'actor':actor['id'],'event_ref':event,'experience_ref':experience_ref,'clock':clock,
+       'location':site,'current_sign_ref':sign_ref,'address_ref':address['id'],
+       'address_digest':digest(address),'source_actor':address['other_ref'],
+       'received_words':words,'words_digest':digest(words),'targets':targets,
+       'not_assent_truth_comprehension_or_automatic_formation':True}
+    return [{'id':stable_id('symbolic_recognition_source',b),**b}]
+
+
+def possible_symbolic_recognitions(actor,experience,event):
+    if (experience.get('actor')!=actor['id'] or experience.get('status')!='OBSERVED'
+            or experience.get('own_action') is not None):return []
+    out=[]
+    for q in experience.get('perceived_cues',[]):
+        if (q.get('kind')!='performed_speak' or q.get('lexical_acquisition_route')!='VOLUNTARILY_ADDRESSED_TO_SELF'
+                or q.get('utterance_grade')!='SOURCEFREE_REALIZED_LEXICAL_OCCURRENCE'
+                or q.get('utterance_text_hash')!=digest(q.get('spoken_text'))
+                or q.get('clock')!=experience.get('clock') or q.get('location')!=experience.get('location')):continue
+        out.extend(symbolic_recognition_sources(actor,event,experience['ref'],q.get('spoken_text'),q.get('id')))
+    return out[:4]
+
+
+def symbolic_recognition_standing(owner,form,formation):
+    b=formation.get('symbolic_recognition_basis')
+    if b is None:return True
+    if not isinstance(b,dict) or b.get('event_ref')!=formation.get('event') or b.get('experience_ref')!=formation.get('experience_ref'):return False
+    # The stored field contains the actual received words, validated by the
+    # native addressed receipt's digest. Earlier histories remain operative.
+    fresh=symbolic_recognition_sources(owner,b['event_ref'],b['experience_ref'],b.get('received_words'),b.get('current_sign_ref'))
+    if b not in fresh:return False
+    refs=formation.get('source_form_refs',[])
+    targets={q['form_ref']:q for q in b['targets']}
+    links=formation.get('reconstitutive_source_links',[])
+    if (not refs or not set(refs)<=targets.keys() or len(refs)!=len(set(refs))
+            or {q.get('source_form_ref') for q in links}!=set(refs)
+            or len(links)!=len(refs)
+            or [q['ref'] for q in formation.get('prior_episodes',[])]!=[targets[ref]['origin_episode_ref'] for ref in refs]
+            or [q['ref'] for q in formation.get('received_signs',[])]!=[b['current_sign_ref']]
+            or form.get('kind')!='MEDIATOR' or form.get('enables')!=[] or form.get('tendencies')
+            or formation.get('qualified_operations')!=[] or form.get('scope')!={'locations':[b['location']]}
+            or form.get('cues')!=['speech'] or formation.get('activity_refs') or formation.get('new_undertaking_ref')
+            or formation.get('retained_prior_episode_dependency') is not True
+            or formation.get('retained_current_receipt_dependency') is not True):return False
+    return True
+
+
+def symbolic_recognition_solicited(form,access):
+    """Exact renewed lexical solicitation, not generic speech or word overlap.
+
+    Other qualified associative links may also recruit this form. Neither
+    source identity nor truth is inferred from an audible articulation.
+    """
+    b=(form.get('historical_formation') or {}).get('symbolic_recognition_basis')
+    if not isinstance(b,dict):return False
+    return any(q.get('kind')=='performed_speak'
+               and q.get('utterance_grade')=='SOURCEFREE_REALIZED_LEXICAL_OCCURRENCE'
+               and q.get('lexical_comprehension')=='SOURCEFREE_CAPACITY_ELIGIBLE'
+               and q.get('utterance_text_hash')==b['words_digest']
+               and digest(q.get('spoken_text'))==b['words_digest']
+               for q in access.cues)

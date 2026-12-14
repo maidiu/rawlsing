@@ -1739,6 +1739,9 @@ def _local_historical_form_standing(owner, form):
     if not reconstitutive_formation_standing(owner,form):return False
     if not explicit_current_formation_standing(owner,formation):return False
     if not contextual_meaning_standing(owner,form,formation):return False
+    if 'symbolic_recognition_basis' in formation:
+        from .slow_recurrence import symbolic_recognition_standing
+        if not symbolic_recognition_standing(owner,form,formation):return False
     if not exercised_material_concern_standing(owner,formation):return False
     if not particular_repair_standing(owner,formation):return False
     if not aggregate_practice_formation_standing(owner,formation):return False
@@ -1878,11 +1881,11 @@ def contextual_meaning_standing(owner,form,formation):
                               'participation_history':_get(owner,'participation_history',[])},e))
 
 
-def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_aggregate_practice_sources=(),issued_exercised_coregulation_sources=(),issued_vocal_livelihood_sources=(),issued_vocal_reproduction_sources=(),issued_material_cultural_reconstitutions=(),issued_statement_method_uses=(),issued_contextual_meanings=(),issued_recurrent_formations=()):
+def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_aggregate_practice_sources=(),issued_exercised_coregulation_sources=(),issued_vocal_livelihood_sources=(),issued_vocal_reproduction_sources=(),issued_material_cultural_reconstitutions=(),issued_statement_method_uses=(),issued_contextual_meanings=(),issued_recurrent_formations=(),issued_symbolic_recognitions=()):
     """Return exact derived basis and explicitly proposed native source links."""
     basis = candidate.get('formation_basis')
     required={'experience_ref','cue_refs','prior_episode_refs','source_form_refs'}
-    require(type(basis) is dict and required<=set(basis)<=required|{'exercised_form_source_refs','changed_encounter_basis_ref','exercised_affect_source_ref','exercised_coregulation_source_ref','exercised_cultural_inquiry_source_ref','vocal_livelihood_source_ref','vocal_livelihood_recruitment_mode','vocal_reproduction_source_ref','material_cultural_reconstitution_ref','retain_named_prior_episode_witnesses','retain_current_receipt_witness','private_comparison_ref','nondeclarative_representation_ref','aggregate_practice_basis_ref','aggregate_recruitment_mode','coenactment_formation_basis_ref','exercised_material_concern_ref','recurrent_configuration_basis_ref'},
+    require(type(basis) is dict and required<=set(basis)<=required|{'exercised_form_source_refs','changed_encounter_basis_ref','exercised_affect_source_ref','exercised_coregulation_source_ref','exercised_cultural_inquiry_source_ref','vocal_livelihood_source_ref','vocal_livelihood_recruitment_mode','vocal_reproduction_source_ref','material_cultural_reconstitution_ref','retain_named_prior_episode_witnesses','retain_current_receipt_witness','private_comparison_ref','nondeclarative_representation_ref','aggregate_practice_basis_ref','aggregate_recruitment_mode','coenactment_formation_basis_ref','exercised_material_concern_ref','recurrent_configuration_basis_ref','symbolic_recognition_basis_ref'},
             'BASIS_REQUIRED')
     require(basis['experience_ref'] == experience.get('ref') and
             experience.get('actor') == actor['id'], 'FOREIGN_EXPERIENCE')
@@ -2249,6 +2252,28 @@ def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_agg
                 and all({t.casefold() for t in tnd.get('cue_terms',[])}<=set().union(*(terms(c) for c in selected))
                         for tnd in form.get('tendencies',[])),
                 'RECURRENT_CONFIGURATION_REQUIRES_LOCAL_RECEIVED_MEANING')
+    recognition=None
+    if 'symbolic_recognition_basis_ref' in basis:
+        from .slow_recurrence import possible_symbolic_recognitions
+        recognition=_unique([q for q in possible_symbolic_recognitions(actor,experience,event_ref)
+                            if q['id']==basis['symbolic_recognition_basis_ref']])
+        require(recognition is not None and recognition in issued_symbolic_recognitions,
+                'UNISSUED_SYMBOLIC_RECOGNITION')
+        targets={q['form_ref']:q for q in recognition['targets']}
+        require(set(basis)==required|{'symbolic_recognition_basis_ref','retain_current_receipt_witness'}
+                and basis.get('retain_current_receipt_witness') is True
+                and set(candidate)=={'kind','form','formation_basis','source_links'} and candidate['kind']=='ADD_FORM'
+                and bool(source_refs) and set(source_refs)<=targets.keys()
+                and prior_refs==[targets[ref]['origin_episode_ref'] for ref in source_refs]
+                and cue_refs==[recognition['current_sign_ref']]
+                and len(directed)==len(links)==len(source_refs)
+                and {q['source_form_ref'] for q in directed}==set(source_refs)
+                and not any('contexts' in q for q in directed)
+                and private is None and symbolic is None and not effects and not activity_refs
+                and form.get('kind')=='MEDIATOR' and form.get('enables')==[] and not form.get('tendencies')
+                and scope=={'locations':[recognition['location']]} and form.get('cues')==['speech']
+                and form.get('access')=='articulated',
+                'SYMBOLIC_RECOGNITION_REQUIRES_PARTICULAR_HISTORICAL_RECONSTITUTION')
     receipt = {'actor':actor['id'], 'event':event_ref, 'experience_ref':experience['ref'],
         'received_signs':[{'ref':c['id'],'kind':c.get('kind'),'tags':copy(c.get('tags', [])),
                            'source_actor':c.get('source_actor')} for c in selected],
@@ -2257,6 +2282,7 @@ def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_agg
         **({'aggregate_practice_basis':copy(aggregate)} if aggregate else {}),
         **({'coenactment_formation_basis':copy(coenactment)} if coenactment else {}),
         **({'recurrent_configuration_basis':copy(recurrence)} if recurrence else {}),
+        **({'symbolic_recognition_basis':copy(recognition)} if recognition else {}),
         **({'aggregate_recruitment_mode':recruitment_mode} if recruitment_mode is not None else {}),
         **({'regulatory_method_uses':copy(method_uses)} if method_uses else {}),
         **({'exercised_form_source_refs':copy(exercised_refs),'exercised_formation_uses':copy(formation_uses)} if exercised_refs else {}),
