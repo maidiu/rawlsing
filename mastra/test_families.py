@@ -62,3 +62,22 @@ def test_observation_completion_preserves_typed_silence_and_excluded_cases():
     assert result["completion"]==(F(1,6),F(5,6))
     with pytest.raises(Held):
         completion(scope,positive=["1"],negative=["0"],unresolved=unknown[:-1],warrant="incomplete")
+
+
+def test_identical_pairs_cannot_discriminate_three_way_parity():
+    from mastra.families import separate
+    pairs = tuple(combinations(D, 2))
+    bs = [Bound(B, "joint", match(**dict(zip(k, v))), F(1,4), F(1,4))
+          for k in pairs for v in product((0,1), repeat=2)]
+    def even(t):
+        return t[0,0,0] > 0
+    result = separate(D,B,bs,"abc",even,(*pairs,"abc"))
+    assert result.selected == tuple("abc")
+    assert len(result.rejected)==3
+    for axes,shared,(x,y) in result.rejected:
+        assert ((0,0,0) in x) != ((0,0,0) in y)
+        assert set(shared.values())=={1} and len(shared)==4
+    assert separate(D,B,bs,"abc",even,pairs).selected is None
+    assert separate(D,B,bs,"abc",lambda t:sum(t.values())==4,pairs).selected==()
+    with pytest.raises(Inconsistent):
+        separate(D,B,bs+[Bound(B,"never",match(a=0),0,0)],"abc",even,())

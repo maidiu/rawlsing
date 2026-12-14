@@ -101,12 +101,8 @@ def rational(v):
     return F(v.as_long()) if z.is_int_value(v) else F(v.numerator_as_long(), v.denominator_as_long())
 
 
-def identify(domains, basis, bounds, event, given=match(), *, cell_budget=65536,
-             timeout_ms=10000):
-    """Bound P(event | given). Restrictions are inclusive, conditional bounds
-    are vacuous on empty conditioning cells. Supply positivity separately.
-    """
-    bounds = tuple(bounds)
+def _system(domains, basis, bounds, questions, cell_budget):
+    """Compile local tables once for a specified set of projections."""
     domains = {k: tuple(v) for k, v in domains.items()}
     if not domains or any(not v or len(set(v)) != len(v) for v in domains.values()):
         raise ValueError("invalid state domains")
@@ -118,7 +114,7 @@ def identify(domains, basis, bounds, event, given=match(), *, cell_budget=65536,
                 raise ValueError("invalid cell")
         return set(e.axes)
 
-    scopes = [scope(event) | scope(given)]
+    scopes = [scope(x) for x in questions]
     for b in bounds:
         if b.basis != basis or not b.source:
             raise ValueError("unaligned evidence")
@@ -148,7 +144,7 @@ def identify(domains, basis, bounds, event, given=match(), *, cell_budget=65536,
     for i, bag in enumerate(reversed(order)):
         sep = bag[1:]
         parent = find(set(sep)) if sep else None
-        make = z.Int if integer else z.Real
+        make = z.FreshInt if integer else z.FreshReal
         tables[bag] = t = {c: make(f"b{i}_{j}") for j, c in
                            enumerate(product(*(domains[a] for a in bag)))}
         conditions.extend(v >= 0 for v in t.values())
@@ -163,11 +159,27 @@ def identify(domains, basis, bounds, event, given=match(), *, cell_budget=65536,
         tests = [(tuple(bag.index(a) for a in e.axes), e.cells) for e in events]
         return z.Sum([v for c, v in tables[bag].items()
                       if all(tuple(c[i] for i in ix) in cells for ix, cells in tests)] + [z.IntVal(0)])
-    for b, s in zip(bounds, scopes[1:]):
+    for b, s in zip(bounds, scopes[len(questions):]):
         n, d = mass(s, b.event, b.given), mass(s, b.given)
         for a, sign in ((F(b.lo), 1), (F(b.hi), -1)):
             conditions.append(sign * a.denominator*n >= sign * a.numerator*d)
-    n, d = mass(scopes[0], event, given), mass(scopes[0], given)
+    def marginal(axes):
+        return projection(find(set(axes)), axes)
+    return conditions, marginal, mass, size, total
+
+
+def identify(domains, basis, bounds, event, given=match(), *, cell_budget=65536,
+             timeout_ms=10000):
+    """Bound P(event | given). Restrictions are inclusive, conditional bounds
+    are vacuous on empty conditioning cells. Supply positivity separately.
+    """
+    bounds = tuple(bounds)
+    integer = basis.frame is not None
+    joint = tuple(dict.fromkeys(event.axes + given.axes))
+    questions = (Event(joint, frozenset()), event, given)
+    conditions, marginal, mass, size, total = _system(domains,basis,bounds,questions,cell_budget)
+    scope = set(joint)
+    n, d = mass(scope, event, given), mass(scope, given)
     solver = z.Solver()
     solver.set(timeout=timeout_ms)
     solver.add(*conditions)
@@ -203,11 +215,73 @@ def identify(domains, basis, bounds, event, given=match(), *, cell_budget=65536,
             new = val(n) / val(d)
             opt.pop()
             if not integer or new == q:
-                axes = tuple(sorted(scopes[0]))
-                w = {k: val(v)/val(total) for k, v in projection(find(scopes[0]), axes).items()
+                axes = tuple(sorted(scope))
+                w = {k: val(v)/val(total) for k, v in marginal(axes).items()
                      if val(v)}
                 return new, (axes, w)
             q = new
     lo, left = extreme(-1)
     hi, right = extreme(1)
     return Range(lo, hi, empty, (left, right), size, sources)
+
+
+@dataclass(frozen=True)
+class Separation:
+    # Two feasible target tables giving different decisions despite identical
+    # proposed observations. Empty if no such pair can exist.
+    conflict: tuple
+    selected: tuple | None
+    rejected: tuple
+    cells: int
+
+
+def separate(domains, basis, bounds, focus, decision, offers, *, cell_budget=65536,
+             timeout_ms=10000):
+    """First sufficient single projection in supplied cost order.
+
+    decision is a pure function of the focus count table returning a Z3
+    expression. Each trial only needs bags for focus, offer and evidence.
+    A solver timeout or a cell cap cannot certify insufficiency or optimality.
+    """
+    if not basis.frame:
+        raise Held("finite common frame required")
+    bounds = tuple(bounds)
+    domains = {a:tuple(v) for a,v in domains.items()}
+    focus = tuple(focus)
+    rejected = []
+    peak = 0
+    conflict = ()
+    for offer in ((), *map(tuple,offers)):
+        if offer and not conflict:
+            break
+        questions = tuple(Event(a,frozenset()) for a in (focus,offer))
+        solver = z.Solver()
+        solver.set(timeout=timeout_ms)
+        def copy():
+            conditions, marginal, _, size, _ = _system(
+                domains,basis,bounds,questions,cell_budget//2)
+            solver.add(*conditions)
+            t = marginal(focus)
+            return t, decision(t), marginal(offer), size
+        x, dx, a, size = copy()
+        y, dy, b, _ = copy()
+        peak = max(peak,2*size)
+        def sat():
+            result = solver.check()
+            if result == z.unknown:
+                raise Held(solver.reason_unknown())
+            return result == z.sat
+        if not offer and not sat():
+            raise Inconsistent("no common law")
+        solver.add(dx != dy, *(a[k] == b[k] for k in a))
+        if not sat():
+            return Separation(conflict,offer,tuple(rejected),peak)
+        model = solver.model()
+        def witness(t):
+            return {k:n for k,v in t.items() if (n:=model.eval(v).as_long())}
+        pair = (witness(x),witness(y))
+        if not offer:
+            conflict = pair
+        else:
+            rejected.append((offer,witness(a),pair))
+    return Separation(conflict,None,tuple(rejected),peak)
