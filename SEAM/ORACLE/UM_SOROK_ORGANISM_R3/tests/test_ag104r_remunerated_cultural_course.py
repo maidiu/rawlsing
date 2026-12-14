@@ -54,7 +54,14 @@ class RemuneratedCulturalCourse(unittest.TestCase):
                     self.assertTrue(rows,'no differentiated actual course affect')
                     if mode=='affect_decline':return {'task':task,'candidates':[]}
                     q=rows[0];paid=q['singing_course_context']['kind']=='REMUNERATED_SINGING'
-                    return {'task':task,'candidates':[{'kind':'ACQUIRE_ACTIVITY_AFFECT','basis':q,'affect_name':'weariness' if paid else 'delight','personal_sense':'This contracted activity can feel burdensome' if paid else 'This own exercise can be enjoyable','course_orientation':'WITHHOLD' if paid else 'APPROACH'}]}
+                    if paid:
+                        receipts=q['personally_received_payment_course']
+                        expected=[.1,0.,0.] if mode.startswith('affect_shortfall') else [.25,.25,.25]
+                        self.assertEqual([receipts[k]['paid'] for k in ('origin','appraisal','current')],expected)
+                    approach=not paid or mode=='affect_shortfall_approach'
+                    sense=('Even when poorly paid, this activity still matters to me.' if paid and approach
+                        else 'I feel the cost of the contracted exercise.' if paid else 'This own exercise can be enjoyable')
+                    return {'task':task,'candidates':[{'kind':'ACQUIRE_ACTIVITY_AFFECT','basis':q,'affect_name':'delight' if approach else 'weariness','personal_sense':sense,'course_orientation':'APPROACH' if approach else 'WITHHOLD'}]}
                 if stage['notice']:
                     rows=p.get('historically_possible_ordinary_course_ends',[])
                     if rows:
@@ -68,7 +75,7 @@ class RemuneratedCulturalCourse(unittest.TestCase):
         svc=ValidatingSemanticService(CallbackLLMProvider(policy))
         r=ConstitutiveRuntime(str(db),semantic=svc)
         try:
-            w=habitat();w['sites']['home']['controller']='music_venue';w['institutions']['music_venue']={'controls':'home','wage':.25,'claims_output':True};w['accounts']['music_venue']=.1 if mode=='shortfall' else 2.
+            w=habitat();w['sites']['home']['controller']='music_venue';w['institutions']['music_venue']={'controls':'home','wage':.25,'claims_output':True};w['accounts']['music_venue']=.1 if mode in ('shortfall','affect_shortfall','affect_shortfall_approach') else 2.
             r.ledger.initialize(w,[adult(a,a.upper()) for a in ('a','b','c')])
             r.background(4);self.assertEqual(r.step('a',requested_action='SING',object_ref=drop_in_ref('evening'))['status'],'PERFORMED')
             stage.update(action='SING',notice=True);r.step('a');stage['notice']=False
@@ -80,7 +87,7 @@ class RemuneratedCulturalCourse(unittest.TestCase):
             stage.update(choice=None,routine=False,action='WAIT')
             r.step('a',requested_action='REST');r.background(2,[],electing_actor_ids=['a'])
             r.step('a',requested_action='REST')
-            if mode in ('affect','affect_decline'):
+            if mode in ('affect','affect_decline','affect_shortfall','affect_shortfall_approach'):
                 stage.update(choice='ordinary',affect_phase='configure');r.step('a')
                 for phase in (None,'appraise','form'):
                     stage['affect_phase']=None;r.step('a',requested_action='REST');stage['affect_phase']=phase
@@ -116,7 +123,7 @@ class RemuneratedCulturalCourse(unittest.TestCase):
                 self.assertEqual(len(own),1);self.assertFalse(any(c['kind']=='own_contribution_payment' for aid,cs in seen if aid!='a' for c in cs))
                 self.assertEqual(w2['public_history'][-1]['outcome'],'SING_PERFORMED')
                 row=w2['material_claims'][-1];self.assertEqual(row['contribution_operation'],'SING');self.assertNotIn('goods_produced',row)
-                amount=.1 if mode=='shortfall' else .25
+                amount=.1 if mode in ('shortfall','affect_shortfall','affect_shortfall_approach') else .25
                 self.assertEqual((row['wage'],row['wage_due'],row['wage_unpaid']),(amount,.25,round(.25-amount,5)))
                 self.assertAlmostEqual(w2['accounts']['music_venue'],w['accounts']['music_venue']-amount)
                 self.assertAlmostEqual(w2['accounts']['a'],w['accounts']['a']+amount)
@@ -133,13 +140,17 @@ class RemuneratedCulturalCourse(unittest.TestCase):
                 surface=actor_received_sign_surface(own[0])
                 self.assertEqual(surface['own_contribution_amounts'],source['amounts'])
                 self.assertFalse(set(surface)&{'wage_claim_index','acquired_contribution_basis_ref','practice_ref','contract_ref'})
-                for cut in ('allocation','practice','accepted','sign'):
+                for cut in ('allocation','practice','accepted','sign','amount_tags','stripped_receipt'):
                     ww,aa=deepcopy(w2),deepcopy(a2)
                     if cut=='allocation':ww['historical_time_allocations']=[]
                     elif cut=='practice':aa['practice_exposures']=[]
                     elif cut=='accepted':ww['public_history']=[e for e in ww['public_history'] if e['action']!='ACCEPT_WORK_TERMS']
-                    else:ww['cues']=[q for q in ww['cues'] if q['id']!=source['payment_sign_ref']]
+                    elif cut=='sign':ww['cues']=[q for q in ww['cues'] if q['id']!=source['payment_sign_ref']]
+                    elif cut=='amount_tags':next(q for q in ww['cues'] if q['id']==source['payment_sign_ref'])['tags'].append('paid:999')
+                    else:
+                        q=next(q for q in ww['cues'] if q['id']==source['payment_sign_ref']);q.pop('acquired_contribution_basis_ref');q.pop('wage_claim_index');q.pop('own_contribution_amounts');q['tags'].remove('historically_bound_contribution_payment')
                     self.assertIsNone(historical_remunerated_contribution(ww,'a',idx,aa),cut)
+                    if cut=='stripped_receipt':self.assertFalse(any(q['id']==source['payment_sign_ref'] for q in actor_access(aa,ww).cues))
                 opts=alternatives(w2,a2,actor_access(a2,w2),RESERVE)
                 self.assertEqual(len(opts),1)
                 self.assertEqual(opts[0]['earned_cash_basis']['amount'],amount)
@@ -150,24 +161,30 @@ class RemuneratedCulturalCourse(unittest.TestCase):
                     self.assertEqual(len(lots),1)
                     self.assertEqual(next(iter(lots.values()))['balance'],amount)
                     self.assertAlmostEqual(w3['accounts']['a'],w['accounts']['a'])
-            if mode in ('affect','affect_decline'):
+            if mode in ('affect','affect_decline','affect_shortfall','affect_shortfall_approach'):
                 for phase in ('appraise','form'):
                     stage['affect_phase']=None;r.step('a',requested_action='REST');stage['affect_phase']=phase
                     self.assertEqual(r.step('a')['status'],'PERFORMED')
                 stage['affect_phase']=None;r.step('a',requested_action='REST')
                 a2=r.ledger.actor('a')[1];forms=[f for e in a2['expectations'] for f in e.get('affective_organizations',[]) if f.get('basis',{}).get('singing_course_context')]
-                self.assertEqual(len(forms),2 if mode=='affect' else 0)
+                self.assertEqual(len(forms),0 if mode=='affect_decline' else 2)
                 stage['choice']='ordinary';r.plan('a')
                 both={q['singing_course_context']['kind']:q for q in offered if q.get('singing_course_context')}
                 self.assertEqual(set(both),{'UNPAID_SINGING','REMUNERATED_SINGING'})
-                if mode=='affect':
-                    for kind,orientation in (('UNPAID_SINGING','APPROACH'),('REMUNERATED_SINGING','WITHHOLD')):
+                if mode!='affect_decline':
+                    for kind,orientation in (('UNPAID_SINGING','APPROACH'),('REMUNERATED_SINGING','APPROACH' if mode=='affect_shortfall_approach' else 'WITHHOLD')):
                         self.assertEqual([f['course_orientation'] for f in both[kind]['course_affective_organizations'] if f['basis'].get('singing_course_context')],[orientation])
                     from um_sorok_organism.expectation_afterlife import annotate_singing_context
                     for f in forms:
                         ctx=f['basis']['singing_course_context'];bad=deepcopy(a2)
                         bad['evidence_paths']=[p for p in bad['evidence_paths'] if p.get('event')!=f['basis']['appraisal_event_ref']]
                         self.assertEqual(annotate_singing_context(bad,deepcopy(both[ctx['kind']]),'home'),[])
+                        if ctx['kind']=='REMUNERATED_SINGING':
+                            from um_sorok_organism.modality_history import FIELD
+                            bad=deepcopy(a2)
+                            p=next(p for p in bad['evidence_paths'] if p['event']==f['basis']['current_event_ref'])
+                            p.pop(FIELD,None)
+                            self.assertEqual(annotate_singing_context(bad,deepcopy(both[ctx['kind']]),'home'),[])
                 else:self.assertFalse(any(q.get('course_affective_organizations') for q in both.values()))
             self.assertEqual(r.step('a',requested_action='WORK')['status'],'BLOCKED')
             if qualified:
@@ -186,5 +203,5 @@ class RemuneratedCulturalCourse(unittest.TestCase):
 
     def test_paid_and_unpaid_affective_significance_remain_distinct(self):
         with TemporaryDirectory() as d:
-            for mode in ('affect','affect_decline'):
+            for mode in ('affect','affect_decline','affect_shortfall','affect_shortfall_approach'):
                 with self.subTest(mode=mode):self.arm(Path(d)/mode,mode)

@@ -107,6 +107,52 @@ def _singing_path(owner,path,project_ref,ctx,sign_ref=None):
     return len(parts)==1 and parts[0].get('joint_participation_perceived') is False and performed_episode({'id':aid,'participation_history':_history(owner,'participation_history'),'evidence_paths':_history(owner,'evidence_paths')},ep)
 
 
+def received_contribution_amounts(owner,path,sign_ref=None):
+    """Derive from the existing received sign and sensory witness.
+
+    No second autobiographical ledger or hidden actual earnings. Even a
+    zero-paid statement can be personally received and psychologically
+    consequential. The world-side qualification precedes personal receipt.
+    """
+    from decimal import Decimal,InvalidOperation
+    from .modality_history import qualified_modalities,FIELD
+    aid=owner.get('id') if isinstance(owner,dict) else owner.actor
+    signs=[s for s in path.get('lived_affect_signs_analytic_only',[])
+        if s.get('kind')=='own_contribution_payment' and s.get('source_actor')==aid
+        and s.get('ref') in path.get('received_cue_refs',[])
+        and (sign_ref is None or s['ref']==sign_ref)]
+    if len(signs)!=1:return None
+    sign=signs[0];tags=sign.get('tags',[])
+    if ('visual' not in qualified_modalities(aid,path)
+            or [sign['ref'],'visual'] not in path[FIELD]['received_sign_modalities']):return None
+    try:
+        values={}
+        for key in ('paid','due','unpaid'):
+            terms=[s[len(key)+1:] for s in tags if type(s) is str and s.startswith(key+':')]
+            if len(terms)!=1:return None
+            v=Decimal(terms[0])
+            if not v.is_finite() or not 0<=v<Decimal('1e12') or Decimal(str(float(v)))!=v:return None
+            values[key]=v
+        if values['paid']+values['unpaid']!=values['due']:return None
+        return {'received_sign_ref':sign['ref'],**{k:float(v) for k,v in values.items()}}
+    except (InvalidOperation,ValueError,TypeError,ArithmeticError):return None
+
+
+def _contribution_affect_course(owner,origin,prior,current,prior_ref,current_ref):
+    """Only the three personally received occasions already owned by affect genesis."""
+    paths=(origin,prior,current)
+    marked=any('historically_bound_contribution_payment' in s.get('tags',[])
+        for p in paths for s in p.get('lived_affect_signs_analytic_only',[])
+        if s.get('kind')=='own_contribution_payment')
+    if not marked:return None
+    receipts=[received_contribution_amounts(owner,p,ref)
+        for p,ref in zip(paths,(None,prior_ref,current_ref))]
+    if any(r is None for r in receipts):return False
+    if len({r['received_sign_ref'] for r in receipts})!=3:return False
+    return {'origin':receipts[0],'appraisal':receipts[1],'current':receipts[2],
+            'not_inferred_motive_or_current_causal_knowledge':True}
+
+
 def remove_singing_context(alt):
     """An addressed or group refinement cannot inherit the solo scope."""
     alt.pop('singing_course_context',None)
@@ -654,6 +700,10 @@ def possible_activity_affects(actor, experience, event_ref):
                        'current_cue_ref':cue['id'],'cue_terms':matching,
                        'location':experience['location'],'object_affect_ref':target}
                 if ctx is not None:basis['singing_course_context']=copy(ctx)
+                if ctx and ctx.get('kind')=='REMUNERATED_SINGING':
+                    payments=_contribution_affect_course(actor,origin[1],previous[1],current[1],sign,cue['id'])
+                    if payments is False:continue
+                    if payments is not None:basis['personally_received_payment_course']=payments
                 if target in parents and parents[target].get('depth',1)>1:
                     basis['object_affect_constitution_digest']=lineage_digests[target]
                 offers.append(basis)
@@ -1007,6 +1057,10 @@ def _affect_history_step(owner, expectation, aff):
     ctx=expectation.get('singing_course_context')
     if b.get('singing_course_context')!=ctx:return False
     if ctx is not None and (not _singing_path(owner,origin[1],expectation['project_id'],ctx) or not _singing_path(owner,prior[1],expectation['project_id'],ctx,b['appraisal_cue_ref']) or not _singing_path(owner,current[1],expectation['project_id'],ctx,b['current_cue_ref'])):return False
+    if ctx and ctx.get('kind')=='REMUNERATED_SINGING':
+        payments=_contribution_affect_course(owner,origin[1],prior[1],current[1],b['appraisal_cue_ref'],b['current_cue_ref'])
+        if payments is False or b.get('personally_received_payment_course')!=payments:return False
+    elif 'personally_received_payment_course' in b:return False
     target=b.get('object_affect_ref')
     if target is None:return aff.get('depth')==1 and 'object_affect_constitution_digest' not in b
     pair=_one([(e,a) for e in _history(owner,'expectations') for a in e.get('affective_organizations',[])

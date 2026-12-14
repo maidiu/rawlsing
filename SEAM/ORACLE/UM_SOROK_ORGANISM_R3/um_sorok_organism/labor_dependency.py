@@ -1059,6 +1059,8 @@ def historical_remunerated_contribution(world,worker,index,actor=None):
                 or sign.get('modality')!='visual' or sign.get('clock')!=clock+1
                 or sign.get('wage_claim_index')!=index or sign.get('own_contribution_amounts')!=amounts
                 or sign.get('acquired_contribution_basis_ref')!=b['id']
+                or sign.get('tags') not in (['own_contribution_payment','paid:'+str(q['wage']),'due:'+str(q['wage_due']),'unpaid:'+str(q['wage_unpaid'])],
+                    ['own_contribution_payment','paid:'+str(q['wage']),'due:'+str(q['wage_due']),'unpaid:'+str(q['wage_unpaid']),'historically_bound_contribution_payment'])
                 or not ev.get('primary_occurrence_cue_ref')):return None
         periods=[p for p in world.get('historical_periods',[]) if b['practice_ref'] in p.get('qualified_aggregate_practice_refs',[])]
         if len(periods)!=1:return None
