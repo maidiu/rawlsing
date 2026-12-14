@@ -2530,7 +2530,6 @@ class ConstitutiveRuntime:
                 **({'historically_possible_reconstitutive_relation_revisions':copy(relation_revisions)} if relation_revisions else {}),
                 'actor_forms':copy(actors[aid]['forms']),
                 'historically_possible_lived_affects':copy(lived_affects),
-                **({'historically_possible_recurrent_formations':recurrent_formations} if recurrent_formations else {}),
                 **({'historically_possible_procurement_formed_inquiries':procurement_inquiries} if procurement_inquiries else {}),
                 **({'historically_possible_public_destination_arrivals':arrival_formations} if arrival_formations else {}),
                 **({'historically_possible_stock_input_changes':stock_input_changes} if stock_input_changes else {}),
@@ -2769,7 +2768,15 @@ class ConstitutiveRuntime:
                     'objective_event_ref':objective_ref},
                 'grade':'SOURCEFREE_DEVELOPMENTAL_HYPOTHESIS'}
             from .recurrence_context import attach_recurrence_context
-            proposal=self.semantic.proposal('development',attach_recurrence_context(development_packet,recurrence_context))
+            development_packet=attach_recurrence_context(development_packet,recurrence_context)
+            # An offer must travel with its actual analytic recurrence
+            # source, not a digest divorced from the semantic constructor.
+            if recurrent_formations and development_packet.get('historical_psychodynamic_context',{}).get('qualified_local_recurrence_hypotheses')==recurrence_context:
+                from .types import canonical
+                enriched={**development_packet,'historically_possible_recurrent_formations':recurrent_formations}
+                if len(canonical(enriched).encode('utf-8'))<=128000:development_packet=enriched
+            issued_recurrent_formations=development_packet.get('historically_possible_recurrent_formations',[])
+            proposal=self.semantic.proposal('development',development_packet)
             developmental_candidates=copy(proposal['candidates'])
             require_regulation_admission_sources(world,actors[aid],developmental_candidates)
             require_vocal_livelihood_ancestry(world,actors[aid],developmental_candidates)
@@ -2787,7 +2794,7 @@ class ConstitutiveRuntime:
                     })
             developmental[aid]=admit(actors[aid],experience,objective_ref,
                                     developmental_candidates,
-                                    issued_trial=issued_trial,issued_relation_revisions=relation_revisions,issued_lived_affects=lived_affects,issued_course_affect_revisions=course_affect_revisions,issued_related_self=related_self,issued_received_courses=received_courses,issued_affective_motifs=affective_motifs,issued_aggregate_practice_sources=aggregate_sources,issued_ordinary_course_end_bases=course_end_bases,issued_ordinary_course_takeups=course_takeups,issued_co_regulation=care_genesis,issued_plural_care=plural_care_genesis,issued_reopened_care=renewed_relational_possibility,issued_co_regulation_revision=care_revision,issued_exercised_coregulation_sources=coregulation_sources,issued_vocal_livelihood_sources=vocal_livelihood,issued_vocal_reproduction_sources=vocal_reproduction,issued_material_cultural_interactivity=material_cultural_interactivity,issued_material_cultural_reconstitutions=material_reconstitutions,issued_contextual_meanings=contextual_meanings,**statement_method_issuers(regulatory_methods,routine_revisions,method_sources))
+                                    issued_trial=issued_trial,issued_relation_revisions=relation_revisions,issued_lived_affects=lived_affects,issued_course_affect_revisions=course_affect_revisions,issued_related_self=related_self,issued_received_courses=received_courses,issued_affective_motifs=affective_motifs,issued_aggregate_practice_sources=aggregate_sources,issued_ordinary_course_end_bases=course_end_bases,issued_ordinary_course_takeups=course_takeups,issued_co_regulation=care_genesis,issued_plural_care=plural_care_genesis,issued_reopened_care=renewed_relational_possibility,issued_co_regulation_revision=care_revision,issued_exercised_coregulation_sources=coregulation_sources,issued_vocal_livelihood_sources=vocal_livelihood,issued_vocal_reproduction_sources=vocal_reproduction,issued_material_cultural_interactivity=material_cultural_interactivity,issued_material_cultural_reconstitutions=material_reconstitutions,issued_contextual_meanings=contextual_meanings,**({'issued_recurrent_formations':issued_recurrent_formations} if issued_recurrent_formations else {}),**statement_method_issuers(regulatory_methods,routine_revisions,method_sources))
             for report in developmental[aid]:
                 if report.get('kind')=='ACQUIRE_RECURRENT_ROUTINE':
                     report['source_ref']=register_admitted_routine(world,actors[aid],report,objective_ref)

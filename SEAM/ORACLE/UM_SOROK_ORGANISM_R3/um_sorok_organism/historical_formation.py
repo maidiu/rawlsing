@@ -1878,7 +1878,7 @@ def contextual_meaning_standing(owner,form,formation):
                               'participation_history':_get(owner,'participation_history',[])},e))
 
 
-def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_aggregate_practice_sources=(),issued_exercised_coregulation_sources=(),issued_vocal_livelihood_sources=(),issued_vocal_reproduction_sources=(),issued_material_cultural_reconstitutions=(),issued_statement_method_uses=(),issued_contextual_meanings=()):
+def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_aggregate_practice_sources=(),issued_exercised_coregulation_sources=(),issued_vocal_livelihood_sources=(),issued_vocal_reproduction_sources=(),issued_material_cultural_reconstitutions=(),issued_statement_method_uses=(),issued_contextual_meanings=(),issued_recurrent_formations=()):
     """Return exact derived basis and explicitly proposed native source links."""
     basis = candidate.get('formation_basis')
     required={'experience_ref','cue_refs','prior_episode_refs','source_form_refs'}
@@ -2235,7 +2235,9 @@ def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_agg
         recurrence=_unique([r for r in recurrent_formation_sources(actor,event_ref,experience['ref'])
                             if r['id']==basis['recurrent_configuration_basis_ref']])
         require(recurrence is not None,'UNQUALIFIED_RECURRENT_CONFIGURATION_SOURCE')
+        require(recurrence in issued_recurrent_formations,'UNISSUED_RECURRENT_CONFIGURATION_SOURCE')
         require(set(basis)==required|{'recurrent_configuration_basis_ref'}
+                and set(candidate)=={'kind','form','formation_basis'} and candidate['kind']=='ADD_FORM'
                 and prior_refs==recurrence['prior_episode_refs']
                 and cue_refs==[recurrence['current_sign_ref']]
                 and not source_refs and not links and not activity_refs and not new_undertaking

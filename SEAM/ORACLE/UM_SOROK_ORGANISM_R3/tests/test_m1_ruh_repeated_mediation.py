@@ -79,7 +79,7 @@ class RepeatedConfiguration(unittest.TestCase):
                 self.assertEqual(direct,expected)
                 mediation=[x['polarity'] for x in currents if x['kind']=='RELATIONALLY_MEDIATED_ACTION_CURRENT']
                 self.assertEqual(mediation,[polarity] if polarity else [])
-                self.assertEqual(counts[11:14],[[9],[9],[9]] if polarity else [[9],[10],[11]])
+                self.assertEqual(counts[11:14],[[9],[10],[10]] if polarity else [[9],[10],[11]])
                 if polarity:
                     self.assertFalse(history[12][0]['current_matches'])
                     current=history[12][0]['current_receipt']
