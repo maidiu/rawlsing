@@ -1,3 +1,8 @@
+# CURRENT FRONTIER A — R80 acquisition-of-acquisition preparation
+[R80 joint](R80_RUH/CONSTRUCTIONAL_JOINT.md) · [plan](R80_RUH/PLAN.json) PREPARED_NOT_RUN. R79 remains actual working candidate. Seven exact existing transformations; actual method use, counterpart time obstruction, optional symbolic acquisition, M1 as-of mediation untested, IE140 scoped pass/overall red. No new owner, grade, selection or protected change. YOUR ACTION NONE. MY STATE CONTINUE.
+
+---
+
 # CURRENT FRONTIER A — R79 actual + repetition/semantic successor qualification
 [R79 actual](R79_RUH/RECEIPT.json) · [next constructional joint](R79_RUH/SUCCESSOR_QUALIFICATION.md). R79 counts unchanged. Independent B repeated-signature projection contrast and C R29 actual 42 steps/mode author-attributed, exact source and test read: recurrence evidence ceases under operative mediation. HB LXVII selected ingredient uses component scope, HB LXVI private comparison component scope, IE139 raw named step PASS; no joined or active adoption. Next sourcewise as-of mediated recurrence plus actual independent material and symbolic acquisition→exercise→further consequence. No new store or recurrence mechanism. No FAC64–65. **TO YOU:** YOUR ACTION NONE. MY STATE CONTINUE.
 
