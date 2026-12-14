@@ -1751,7 +1751,77 @@ EXERCISED_POWER_SOURCE_FIELDS={
     "EXERCISED_FORM_CONTINUATION":("historically_exercised_formation_sources","exercised_form_source_refs"),
 }
 
+MATERIAL_CULTURAL_CONSTRUCTS={
+    "VOCAL_LIVELIHOOD_FORMATION":("historically_possible_vocal_livelihood_sources","vocal_livelihood_source","vocal_livelihood_source_ref"),
+    "VOCAL_REPRODUCTION_FORMATION":("historically_possible_vocal_reproduction_sources","vocal_material_reproduction_source","vocal_reproduction_source_ref"),
+    "MATERIAL_CULTURAL_RECONSTITUTION":("historically_possible_material_cultural_reconstitutions","material_cultural_reconstitution","material_cultural_reconstitution_ref"),
+}
+
+def material_cultural_meaning_check(kind,v):
+    relation=kind=="MATERIAL_CULTURAL_RECONSTITUTION"
+    allowed=("relation",) if relation else (("undertaking","recruitment_mode") if kind=="VOCAL_LIVELIHOOD_FORMATION" else ("undertaking",))
+    require(exact_keys(v,("form","relation") if relation else ("form",),allowed),"GEN_MATERIAL_CULTURAL_AUGMENT")
+    f=v["form"]
+    require(exact_keys(f,("id","kind","content"),("access","strength")) and text(f["id"],120)
+            and f["kind"] in (("TENSION","RELATIONAL_INVESTMENT") if relation else ("MEDIATOR","TENSION","RELATIONAL_INVESTMENT","PRACTICE"))
+            and text(f["content"],1024),"GEN_MATERIAL_CULTURAL_FORM")
+    if "access" in f:require(f["access"] in ("tacit","articulated","controlled"),"GEN_MATERIAL_CULTURAL_ACCESS")
+    if "strength" in f:require(type(f["strength"]) in (int,float) and isfinite(f["strength"]) and 0<=f["strength"]<=1,"GEN_MATERIAL_CULTURAL_STRENGTH")
+    if relation:require(v["relation"] in RELATIONS,"GEN_MATERIAL_CULTURAL_RELATION")
+    if "recruitment_mode" in v:require(v["recruitment_mode"] in ("SITUATED_SIGN","INHABITED_LOCAL_CONTEXT"),"GEN_MATERIAL_CULTURAL_MODE")
+    if "undertaking" in v:
+        u=v["undertaking"]
+        require(exact_keys(u,("id","object","motive"),("priority",)) and all(text(u[k],512) for k in ("id","object","motive")),"GEN_MATERIAL_CULTURAL_UNDERTAKING")
+        if "priority" in u:require(type(u["priority"]) in (int,float) and isfinite(u["priority"]) and 0<=u["priority"]<=1,"GEN_MATERIAL_CULTURAL_PRIORITY")
+
+def material_cultural_candidate(kind,q,v,packet):
+    # Native issued actual material/cultural receipt, not a new world reader.
+    # Only meaning, relation and optional undertaking are proposed.
+    from um_sorok_organism.types import stable_id
+    if type(q) is not dict or type(packet) is not dict:return None
+    e=packet.get("experience",{});a=packet.get("actor",{}).get("id")
+    ev=packet.get("evidence_path",{}).get("event");loc=e.get("location")
+    field,identity,basis_key=MATERIAL_CULTURAL_CONSTRUCTS[kind]
+    if (not text(a,512) or q.get("actor")!=a or e.get("actor")!=a
+            or not text(e.get("ref"),512) or not text(ev,512) or not text(loc,512)
+            or type(e.get("clock")) is not int or not text(q.get("id"),512)
+            or sum(type(row) is dict and row.get("id")==q["id"] for row in packet.get(field,[]))!=1
+            or q["id"]!=stable_id(identity,{k:x for k,x in q.items() if k!="id"})):return None
+    relation=kind=="MATERIAL_CULTURAL_RECONSTITUTION"
+    obstruction=relation and q.get("source_kind")=="LIVED_LIVELIHOOD_OBSTRUCTION"
+    if e.get("status")!=("BLOCKED" if obstruction else "PERFORMED"):return None
+    if not obstruction and (e.get("participated") is not True or
+            (e.get("own_practical_selection") or {}).get("status")!="ACTOR_POLICY_PRACTICAL_ATTEMPT"):return None
+    try:
+        if kind=="VOCAL_LIVELIHOOD_FORMATION":
+            op="WORK";current=q["work"];sign=current["sign_ref"]
+            priors=[q["vocal"]["episode_ref"]];sources=[]
+        elif kind=="VOCAL_REPRODUCTION_FORMATION":
+            op="SING";current=q["vocal"];sign=current["own_sign_ref"]
+            priors=[q[k]["episode_ref"] for k in ("work","purchase","meal")];sources=[q["livelihood_form_ref"]]
+        else:
+            op=q["receiving_operation"];current=q["receiving"];sign=q["current_sign_ref"]
+            priors=q["prior_episode_refs"];sources=[q["livelihood_form_ref"]]
+            if op not in ("WORK","SING") or (obstruction and op!="WORK"):return None
+        if (e.get("own_action")!=op or current.get("event_ref")!=ev or current.get("experience_ref")!=e["ref"]
+                or current.get("clock")!=e["clock"] or current.get("location")!=loc
+                or not text(sign,512) or not isinstance(priors,list) or not priors
+                or not all(text(x,512) for x in priors+sources)
+                or len(set(priors))!=len(priors)
+                or sum(type(s) is dict and s.get("id")==sign and s.get("source_actor")==a
+                       and s.get("kind")=="performed_"+op.lower() for s in e.get("perceived_cues",[]))!=1):return None
+    except (KeyError,TypeError,AttributeError):return None
+    f={**detached(v["form"]),"cues":[op.lower()],"enables":[] if relation else [op],"scope":{"locations":[loc]}}
+    basis={"experience_ref":e["ref"],"cue_refs":[sign],"prior_episode_refs":detached(priors),
+           "source_form_refs":sources,basis_key:q["id"]}
+    if "recruitment_mode" in v:basis["vocal_livelihood_recruitment_mode"]=v["recruitment_mode"]
+    c={"kind":"ADD_FORM","form":f,"formation_basis":basis}
+    if relation:c["source_links"]=[{"source_form_ref":sources[0],"relation":v["relation"],"direction":"FROM_NEW_FORM"}]
+    if "undertaking" in v:c["new_undertaking"]={**detached(v["undertaking"]),"means":[op]}
+    return c
+
 TYPED_FORMATION_OFFERS = {
+    **{kind:(spec[0],) for kind,spec in MATERIAL_CULTURAL_CONSTRUCTS.items()},
     **{kind:(fields[0],) for kind,fields in EXERCISED_POWER_SOURCE_FIELDS.items()},
     "DELAYED_APPRAISAL": ("historically_possible_delayed_appraisals",),
     "ACTIVITY_AFFECT": ("historically_possible_activity_affects",
@@ -2397,6 +2467,7 @@ def rich_meaning_check(kind,v):
     if kind in CARE_CONSTRUCTS:require(v=={},"GEN_CARE_SOURCE_ONLY")
     elif kind in _LIVED_RELATIONAL_CONSTRUCTS:lived_relational_meaning_check(kind,v)
     elif kind in EXERCISED_POWER_SOURCE_FIELDS:exercised_power_meaning_check(kind,v)
+    elif kind in MATERIAL_CULTURAL_CONSTRUCTS:material_cultural_meaning_check(kind,v)
     elif kind=="RETROSPECTIVE_REVALUATION":
         require(exact_keys(v,("interpretive_hypothesis",)) and text(v["interpretive_hypothesis"]),
                 "GEN_RETROSPECTIVE_MEANING")
@@ -2990,6 +3061,7 @@ def rich_candidate(kind,q,v,packet=None):
         return receiving_formation_candidate(kind,q,v,packet)
     if kind in _LIVED_RELATIONAL_CONSTRUCTS:return lived_relational_candidate(kind,q,v,packet)
     if kind in EXERCISED_POWER_SOURCE_FIELDS:return exercised_power_candidate(kind,q,v,packet)
+    if kind in MATERIAL_CULTURAL_CONSTRUCTS:return material_cultural_candidate(kind,q,v,packet)
     if kind=="RETROSPECTIVE_REVALUATION":
         # An analyst read, past memory, or imagined rehearsal is insufficient.
         # Native R61 owner must have issued the fresh candidate AFTER actual
