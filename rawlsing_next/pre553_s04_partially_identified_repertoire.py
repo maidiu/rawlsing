@@ -431,9 +431,87 @@ def ask_partial_repertoire_configuration(
     }
 
 
+_EVENT_CELLS = ("A_AND_B", "A_ONLY", "B_ONLY", "NEITHER")
+
+
+def _event_questions(questions):
+    """A finite ordered batch of (event cell set, conditioning cell set)."""
+    if type(questions) not in (tuple, list) or not questions:
+        raise PartialIdentificationError("EXACT_EVENT_QUESTION_BATCH_REQUIRED")
+    def cells(value):
+        if (type(value) is not tuple or any(type(c) is not str or c not in _EVENT_CELLS for c in value)
+                or len(set(value)) != len(value)):
+            raise PartialIdentificationError("EXACT_DISTINCT_EVENT_CELLS_REQUIRED")
+        return tuple(c for c in _EVENT_CELLS if c in value)
+    out = []
+    for question in questions:
+        if type(question) is not tuple or len(question) != 2:
+            raise PartialIdentificationError("EXACT_EVENT_AND_CONDITION_REQUIRED")
+        out.append((cells(question[0]), cells(question[1])))
+    return tuple(out)
+
+
+def _event_constraint_answers(questions, couplings):
+    """Project a *shared* feasible family, never add independent cell extrema.
+
+    For a convex hull, a conditional ratio with positive denominator is a
+    denominator-weighted average of ratios at positive-denominator vertices.
+    Zero-denominator vertices do not define a conditional and are retained
+    separately as feasible undefined cases. Both extrema are attained at
+    supplied feasible vertices. Caller must establish their sufficiency.
+    """
+    vertices = tuple({c: Fraction(v[c]["numerator"], v[c]["denominator"])
+                      for c in _EVENT_CELLS} for v in couplings)
+    answers = []
+    for event, given in questions:
+        base = {"event_cells": list(event), "given_cells": list(given),
+                "interval": None, "conditioning_mass_interval": None,
+                "conditioning_state": "UNASSESSABLE", "identification": "HELD",
+                "extremal_witnesses": None}
+        if not vertices:
+            answers.append(base)
+            continue
+        numerators = [sum((v[c] for c in event if c in given), Fraction(0)) for v in vertices]
+        denominators = [sum((v[c] for c in given), Fraction(0)) for v in vertices]
+        dmin, dmax = min(denominators), max(denominators)
+        base["conditioning_mass_interval"] = {"lower": _fraction(dmin), "upper": _fraction(dmax)}
+        if dmax == 0:
+            answers.append({**base, "conditioning_state": "ALWAYS_ZERO__CONDITIONAL_UNDEFINED",
+                            "identification": "UNDEFINED"})
+            continue
+        ratios = [(n/d, i) for i, (n,d) in enumerate(zip(numerators, denominators)) if d > 0]
+        lo, low_i = min(ratios); hi, high_i = max(ratios)
+        answers.append({**base, "conditioning_state": "ZERO_POSSIBLE__BOUND_WHERE_DEFINED" if dmin == 0 else "STRICTLY_POSITIVE",
+            "identification": "POINT_IDENTIFIED_NOT_OBSERVED" if lo == hi else
+                "UNINFORMATIVE_UNIT_INTERVAL" if lo == 0 and hi == 1 else "SHARP_NONPOINT_BOUND",
+            "interval": {"lower": _fraction(lo), "upper": _fraction(hi)},
+            "extremal_witnesses": {"lower": couplings[low_i], "upper": couplings[high_i]}})
+    return answers
+
+
+def ask_partial_repertoire_events(*, relation: PartiallyIdentifiedRepertoire,
+                                  questions, **source):
+    """Replay the existing finite-frame relation once, then answer a batch.
+
+    Each event and conditioner is a union of the four existing disjoint
+    configurations. No new I03, frame, respondent joint or coupling choice.
+    Finite-frame endpoints are integer-compatible and attain the extrema.
+    """
+    plan = _event_questions(questions)
+    fresh = replay_unobserved_overlap(relation=relation, **source)
+    m = fresh.material()
+    positive = m["state"] == "SHARP_PARTIAL_IDENTIFICATION_CONDITIONAL_ON_COMMON_FINITE_FRAME"
+    couplings = tuple(m["countercouplings"].values()) if positive else ()
+    return {"contract": "S04_PARTIAL_REPERTOIRE_EVENT_CONSTRAINTS@1",
+            "relation_ref": fresh.ref.as_dict(), "state": m["state"],
+            "grade": m.get("grade"), "hold_reason": m.get("hold_reason"),
+            "answers": _event_constraint_answers(plan, couplings),
+            "selected_coupling": None, "not_an_observed_joint_or_person": True}
+
+
 __all__ = [
     "CONTRACT", "BRIDGE_OPERATION", "BRIDGE_KIND", "GRADE",
     "PartialIdentificationError", "PartiallyIdentifiedRepertoire",
     "identify_unobserved_overlap", "replay_unobserved_overlap",
-    "ask_partial_repertoire_configuration",
+    "ask_partial_repertoire_configuration", "ask_partial_repertoire_events",
 ]

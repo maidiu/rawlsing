@@ -33,6 +33,7 @@ from rawlsing_next.pre553_empirical_objects import (
 from rawlsing_next.pre553_s04_observed_research import S04ObservedKnowledge
 from rawlsing_next.pre553_s04_partially_identified_repertoire import (
     PartialIdentificationError, _marginal, _fraction,
+    _event_questions, _event_constraint_answers,
 )
 
 CONTRACT = "S04_SOURCE_QUALIFIED_UNCERTAIN_REPERTOIRE@1"
@@ -423,6 +424,50 @@ def ask_uncertain_repertoire_configuration(
         "simultaneous_coverage_lower_bound": m["simultaneous_coverage_lower_bound"],
         "not_an_observed_joint": True,
     }
+
+
+def _event_polytope_vertices(al, au, bl, bu):
+    """Vertices of existing 2x2 Fréchet feasible polytope.
+
+    The overlap lies between max(0,a+b-1) and min(a,b). Each
+    boundary graph is affine on the rectangle split by a+b=1 or a=b.
+    Its extrema vertices project to rectangle corners or edge crossings.
+    Include both overlap endpoints at each such point. Extra feasible
+    points cannot widen the sharp range. Exact rational arithmetic only.
+    """
+    points = {(a,b) for a in (al,au) for b in (bl,bu)}
+    for a in (al,au):
+        points.update((a,b) for b in (a,1-a) if bl <= b <= bu)
+    for b in (bl,bu):
+        points.update((a,b) for a in (b,1-b) if al <= a <= au)
+    return tuple(_coupling(a,b,j) for a,b in sorted(points)
+                 for j in sorted({max(Fraction(0),a+b-1), min(a,b)}))
+
+
+def ask_uncertain_repertoire_events(*, relation: UncertainRepertoire,
+                                    questions, **source):
+    """Source-replay and project joint constraints without selecting a law.
+
+    Coverage is inherited from the same simultaneous marginal guarantees;
+    no new estimation, confidence method, independence, or person sampling.
+    A possible zero conditioning mass is explicitly distinct from certainty.
+    """
+    plan = _event_questions(questions)
+    fresh = replay_uncertain_unobserved_overlap(receipt=relation, **source)
+    m = fresh.material()
+    positive = m["state"] == "SHARP_PARTIAL_ID_UNDER_ISSUED_POPULATION_INTERVALS"
+    vertices = ()
+    if positive:
+        l, r = m["left_issued_population_interval"], m["right_issued_population_interval"]
+        vertices = _event_polytope_vertices(
+            _rat(l["parameter_lower"], "A_LO"), _rat(l["parameter_upper"], "A_HI"),
+            _rat(r["parameter_lower"], "B_LO"), _rat(r["parameter_upper"], "B_HI"))
+    return {"contract": "S04_UNCERTAIN_REPERTOIRE_EVENT_CONSTRAINTS@1",
+            "relation_ref": fresh.ref.as_dict(), "state": m["state"],
+            "grade": m.get("grade"), "hold_reason": m.get("hold_reason"),
+            "simultaneous_coverage_lower_bound": m["simultaneous_coverage_lower_bound"],
+            "answers": _event_constraint_answers(plan, vertices),
+            "selected_coupling": None, "not_an_observed_joint_or_person": True}
 
 
 __all__ = [
