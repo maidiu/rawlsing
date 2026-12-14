@@ -33,6 +33,8 @@ class MaterialAcquisition(unittest.TestCase):
                     for a,other in ((father,'mother'),(mother,'father')):
                         a['body'].update(rest=.99,nutrition=.9)
                         a['projects']=[{'id':'song','object':'shared song','means':['SING'],'addressed_party_ref':other,'status':'active'}]
+                    father['projects'] += [{'id':'livelihood','object':'wage livelihood','means':['WORK'],'status':'active'},
+                        {'id':'care','object':'care for Nadia','means':['CARE'],'addressed_party_ref':'nadia','status':'active'}]
                     r.ledger.initialize(w,[father,mother,child])
                     reg=r.register_sourcefree_work_regime({'grade':'EXPLICIT_SOURCEFREE_INSTITUTIONAL_SCENARIO','source_ref':'ruh-work',
                         'site':'workshop','controller':'workshop_steward','eligible_workers':['father'],'delegates':['father']})
