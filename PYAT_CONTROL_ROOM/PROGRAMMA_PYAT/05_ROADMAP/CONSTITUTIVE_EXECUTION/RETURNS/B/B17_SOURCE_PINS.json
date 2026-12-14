@@ -1,0 +1,86 @@
+{
+  "scope": "Detached generated fixture; no native or protected authority",
+  "base_A17_commit": "eb77f7771d41159fd9482e80d73cd85981f34443",
+  "A17_manifest": {
+    "blob": "4aba3286b43725acfede26ccb512245bf91b5267",
+    "sha256": "5da0f146e46b5914b3a12240548401676c34b8a762701d3d8d68e9929051c053",
+    "bytes": 28813
+  },
+  "inherited_exact_artifacts": {
+    "A17_R16_R17_COMPOSED_OWNER.patch": {
+      "blob": "fc7df59e4f450eb6b23c2eaa9f9d0d6ac198ef30",
+      "sha256": "2d0f342d791a897e27c691e2d46bc2476d062fc5b47c8d1ade5f54a7fc09bc2b",
+      "bytes": 23615
+    },
+    "A17_R5_COMPOSED_OWNER.patch": {
+      "blob": "fd956c17b19e3dd3be553a938b0a662806f06e3d",
+      "sha256": "344ddf8387784a24398572f8ca6ee92ad0cebdaee5fed5bc831745195fcde14a",
+      "bytes": 55423
+    },
+    "B11_EVENT_CONSTRAINTS.patch": {
+      "blob": "4da676464de6339687c396c2d84b967d23259f45",
+      "sha256": "04b771d2506b874aa35b65c4fd35b002bfda5ddb2a6a37d25d3d1ec11da21d94",
+      "bytes": 7769
+    },
+    "A17_COMPOSED_RECIPIENT_COURT.py": {
+      "blob": "ff9851b3a4c54ad009e4c79147184c60be35fb01",
+      "sha256": "b9ea4eb5774486c6f8c471a4b9eae5a139c8073152f5479d50e7b0b5ccd8f15a",
+      "bytes": 3017
+    },
+    "B14_DECISION_INQUIRY_COURT.py": {
+      "blob": "d503035d744fd914b83ce5bfbf481ca9644eafb8",
+      "sha256": "fd7de1405d33ecd322ab83642e07f57472e49ec45ddeee0d2dc0a155732efd6f",
+      "bytes": 6884
+    },
+    "B16_ADVISORY_COURT.py": {
+      "blob": "0c4c25073edb3edd36498330e9dc72c232d6168c",
+      "sha256": "8b6c5f544bfeb2664d53819f67060d0bea70d6fb56d6bb5749e2c7928e40ba91",
+      "bytes": 9156
+    }
+  },
+  "owner_file": "rawlsing_next/pre553_saved_durable_delivery.py",
+  "preimage": {
+    "blob": "16936721f587a2c036df346cbffff16b043ac7ca",
+    "sha256": "82da664e80d85a0107e3d3257eb7ec05e96907ad10ae29a32aedb47d2380ab90",
+    "bytes": 104400
+  },
+  "postimage": {
+    "blob": "79b16534f40eec435c0b6b76ea2097f1a39e0755",
+    "sha256": "e68600b05913e7529d38202817fc5614637501d9c5f8da98b8cc5bd6b12c1d35",
+    "bytes": 106727
+  },
+  "other_composed_owner_files": {
+    "rawlsing_next/pre553_s04_dynamic_research.py": {
+      "blob": "608dfc61683a753957a29f151102ebd7c0ae1242",
+      "sha256": "1434ee083b36f0a20a8810569f6167bf921df46a6c295d07d7546e86bba245c8",
+      "bytes": 17317
+    },
+    "relational_context.py": {
+      "blob": "5e80eb7c53a59fa311937543aaf4ee17023a6421",
+      "sha256": "be3f8fef14cdebc725b566292c1100bf24f636fc2d652d2456287e9127050587",
+      "bytes": 61897
+    },
+    "authored_world_handoff.py": {
+      "blob": "fa7a4e3ec48a11b4ca41ee7061957cad51a73309",
+      "sha256": "6038e983b7a451b62b56485423d22e8da9accf1961d365124c1ba3de16efa049",
+      "bytes": 28480
+    }
+  },
+  "new_artifacts": {
+    "B17_COLD_ADVISORY_OWNER.patch": {
+      "blob": "ffd6c1ee9237bccd5cc48c99a57f2e63ad8419f3",
+      "sha256": "0d2afad29aae68bcbac4feaed112d0c40bceedf14ae4b0325faaa97f3bfe5ea0",
+      "bytes": 2697
+    },
+    "B17_COLD_ADVISORY_COURT.py": {
+      "blob": "13783103330b238087c86a94bc6f13e11738d16c",
+      "sha256": "1287bdd42fba8a965b09e4583b0ad8cf577b38fb4cf9385be6877892bb1bf23d",
+      "bytes": 6586
+    },
+    "B17_EXECUTION_LOG.txt": {
+      "blob": "1f2b29ba1e15345a241cef0f73e03447df0c44aa",
+      "sha256": "e6b4df8534b656039cd631e9c91a9c60dc92f3c29dc4c9385c43a9fd30004a14",
+      "bytes": 3510
+    }
+  }
+}
