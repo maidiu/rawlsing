@@ -1,3 +1,8 @@
+# CURRENT FRONTIER A — R80 actual acquisition-of-acquisition receiving
+[R80 receipt](R80_RUH/RECEIPT.json) · [constructional joint](R80_RUH/CONSTRUCTIONAL_JOINT.md) · [actual component coverage court](R80_RUH/COVERAGE_COURT.md) · [actual run](https://github.com/maidiu/rawlsing/actions/runs/49216923196/job/151409394224). 7 transformations +46 navigation incl14 RŪḤ rebindings; 311 participant bindings; 53 stale refusals/rollback-reapplications; prior rows/14 tables preserved. 1432 payloads, 53 current heads, 7 cold BUILD/IMPACT each, DB unchanged. 19965 objects/26989 versions/89938 participants. Permanent replay carrier 131d84908e80ba92b11131be7e6e496fb314f365; full chain not rerun. R30/R31 actual method use vs unused, same words with different ancestry or lawful nonformation; M2 shared course obstruction/resumption; M1 source-inspected untested. Actual separate exact coverage court: both C/M1 confuse legacy/new semantic coverage with changed organization; M1 additionally loses existing C family-coverage distinction. Next sourcewise correction and actual joined life, no new mechanism. R45 selected, RŪḤ R2 unselected, C RED/H196, native adoption and paired/HOME/Drive receiving held. **TO YOU:** YOUR ACTION NONE. MY STATE CONTINUE.
+
+---
+
 # CURRENT FRONTIER A — R80 exact recurrence coverage court
 [Actual component court](R80_RUH/COVERAGE_COURT.md): exact C/M1 modules, 5 cases per reader per normal/-O; semantic coverage-only false contrast in both; C family-coverage null lost in M1. Controlled qualified rows, no native joined defect claim. R80 frozen native run separate. Owner sourcewise repair route, no new architecture. YOUR ACTION NONE. MY STATE CONTINUE.
 
