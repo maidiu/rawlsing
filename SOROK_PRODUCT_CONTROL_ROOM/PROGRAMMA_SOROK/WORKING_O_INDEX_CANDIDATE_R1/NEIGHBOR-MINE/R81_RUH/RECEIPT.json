@@ -1,0 +1,367 @@
+{
+  "state": "R81_HOSTED_NATIVE_EXECUTED_AND_RAW_ARTIFACT_COLD_AUTHENTICATED",
+  "source": {
+    "common": "bb4cde52f3814c08aa5304bc9c8e690a7c78c306",
+    "plan_blob": "39b0ad7ba781bb88da5e0e591b1fc9fd3184a4ab",
+    "generator_blob": "5fd98b8287733220e99d688344220b87b04a877f"
+  },
+  "base": {
+    "apply_sha256": "ea3017b2e94eb02567cfaa3e7be595d53dce545aed096b3ad989138528f6fabc",
+    "archive_bytes": 211747291,
+    "archive_sha256": "bf27412afdab5441aa4cf3c4d5b57f3449c010a8ac775557ce9abc9be507f52e",
+    "db_sha256": "d60d53adb053b14484cbe53ce6c56e326aae23040a631dbb1e7c259af85410d5",
+    "manifest_sha256": "dd0b3efab9f05732187a4fd9224c810532a56e7c1bd1612ee2ebb3df31f44817",
+    "payloads": 1432,
+    "receipt_sha256": "72dfc9423839c50493917acb88d53a0776528c1a2ac2c969067f037f2db3bdde"
+  },
+  "output": {
+    "apply_sha256": "9600af71545b95b3d35dd091260c319f36c83456423053517f2e69582b24033c",
+    "archive_bytes": 211936580,
+    "archive_sha256": "3b90efabb0473c38578505873d6a95786b96a6ab2a39f7393af1c166f929257c",
+    "db_sha256": "41945fff8d32803a3205d382ffaa1a54f55dc8cc3b01ff89d78b95e6d51a27b3",
+    "manifest_sha256": "d1a640bb6ed259545c454e77b3bf4e7ed146d6cc4f24c957b41c714ac1ca000c",
+    "payloads": 1434,
+    "receipt_sha256": "4b9a004e026099b3799265d0c1efbc377169a8b857928e27c62b333921783024"
+  },
+  "counts": {
+    "direct": 3255,
+    "distribution": {
+      "bounded_local_realization": 83,
+      "joined_interconstitution": 104,
+      "partial": 85
+    },
+    "new_participants": 311,
+    "new_versions": 53,
+    "objects": 19965,
+    "participants": 90249,
+    "uncompared": 343,
+    "versions": 27042
+  },
+  "conservation": {
+    "all_prior_rows": true,
+    "grade_promotions": 0,
+    "rollback_repeat": 53,
+    "source_tables": 14,
+    "stale_refusals": 53
+  },
+  "decisions": {
+    "B18:affect": "73bae654d38456303fde244c943fe292e2aead3bdbdd87b058520b27c6a68e47",
+    "B20:motif": "d2c8e9d38cf0b13119566ea60e3ee04a6cd17c4516271c920f1b845eabd8fae0",
+    "MINE_B24:relation_object_higher_order": "ece64052b33e935c73498c368371488f6f68a551ea6ec21515f751a264fb546a",
+    "MINE_B41:temporal_retention_refunction_and_opposed_courses": "303057a8f6f0ef3a9915912a8cc6d3e9ab7c66bf35dc53d7d9df78acda329c89",
+    "MINE_B29:ordinary_intervals_distinct_processes": "ef2524a88efa8730a68e43a4320ea75ee09b4e160c1fb3a3c507b64f77022fa9",
+    "B18:material_life": "1199f4b88a0582d825a3173d666482e003a1ca269a61a5d864d9c6eb4efe31e2",
+    "WAGE:material_terms_and_household": "e938db74800a0567cdf4ead9eff832cd290389f1f0a79f81c210c197a3df9303"
+  },
+  "decision_receipts": [
+    {
+      "after": "73bae654d38456303fde244c943fe292e2aead3bdbdd87b058520b27c6a68e47",
+      "before": "fa0ea4c28350f61056f06a28b95932a736129e2a7e193df8f6848277af3c3df2",
+      "grade": "INDEPENDENT_PROPOSED_CONSTRUCTION_RESIDUAL",
+      "id": "TRANSFORMATION:R87:B18:affect"
+    },
+    {
+      "after": "d2c8e9d38cf0b13119566ea60e3ee04a6cd17c4516271c920f1b845eabd8fae0",
+      "before": "b1da0d557124da6a25e01e4b4fd3fb98090a454757176f5878f9e2bd0de0394e",
+      "grade": "INDEPENDENT_PROPOSED_CONSTRUCTION_RESIDUAL",
+      "id": "TRANSFORMATION:R87:B20:motif"
+    },
+    {
+      "after": "ece64052b33e935c73498c368371488f6f68a551ea6ec21515f751a264fb546a",
+      "before": "0a118803e93d12a886c27b73d124699a7af8d8a48e8059ebc77452f261b15428",
+      "grade": "INDEPENDENT_PROPOSED_CONSTRUCTION_RESIDUAL",
+      "id": "TRANSFORMATION:R87:MINE_B24:relation_object_higher_order"
+    },
+    {
+      "after": "303057a8f6f0ef3a9915912a8cc6d3e9ab7c66bf35dc53d7d9df78acda329c89",
+      "before": "b7610ba940ca03e42654b2775b806831c068a08a1028abe2a7ad29e5cf925e1a",
+      "grade": "INDEPENDENT_PROPOSED_CONSTRUCTION_RESIDUAL",
+      "id": "TRANSFORMATION:R87:MINE_B41:temporal_retention_refunction_and_opposed_courses"
+    },
+    {
+      "after": "ef2524a88efa8730a68e43a4320ea75ee09b4e160c1fb3a3c507b64f77022fa9",
+      "before": "3451d2c82d4c699dd90b0c1951846e9cb535ad13597932a1d8f3e57ba68e1ff4",
+      "grade": "INDEPENDENT_PROPOSED_CONSTRUCTION_RESIDUAL",
+      "id": "TRANSFORMATION:R87:MINE_B29:ordinary_intervals_distinct_processes"
+    },
+    {
+      "after": "1199f4b88a0582d825a3173d666482e003a1ca269a61a5d864d9c6eb4efe31e2",
+      "before": "ee4c1e3f42dbb58782fd40ff579e1ecd7e59469183e25a2db18252a918951ee6",
+      "grade": "INDEPENDENT_PROPOSED_CONSTRUCTION_RESIDUAL",
+      "id": "TRANSFORMATION:R87:B18:material_life"
+    },
+    {
+      "after": "e938db74800a0567cdf4ead9eff832cd290389f1f0a79f81c210c197a3df9303",
+      "before": "6e8dd67b6e8592ac23b4820620b2a341b70a41058d115144238f06b096066131",
+      "grade": "A_SUCCESSOR_PROPOSED_CONSTRUCTION_RESIDUAL",
+      "id": "TRANSFORMATION:R87:WAGE:material_terms_and_household"
+    }
+  ],
+  "navigation": [
+    {
+      "after": "201f3628672faffa91102e0e6a35161cc593ec876bc2ce5de29c2bbb157becef",
+      "before": "a1f2e2888cde77169a2774654b8934f5b9952c4afa9ad02dc38db422fb75dc7a",
+      "id": "PROPOSAL:NAHAG:R2:EDGE:00a769b440098429cb273c589d9e9afd7e48f9c9cc963a8ff897e7ce5e3f3477"
+    },
+    {
+      "after": "2ce31afe52d4f0c44175fc0d3f5335e5cd230d49d829462133dd2d28492711e6",
+      "before": "35830cad91c278f2dfe86aeaa9f3c63710d08ec22a17f0149dd747ac33f45b24",
+      "id": "PROPOSAL:NAHAG:R2:EDGE:05d32fcaa658faad0b470578e18db90c17cec16f29e244a35bdd0fbcac7009b8"
+    },
+    {
+      "after": "14e800c3ef4114118fa660a0486f214641dd3f6bdd597fd6b1f08067d9c45a81",
+      "before": "058c39b7fdb39d63dbec99677509cab89a2046b8be8c9d41cad6dda09d2dbad0",
+      "id": "PROPOSAL:NAHAG:R2:EDGE:1e4dfa3837e23947893e68540669673b246029054810567e88541dbe23acda8f"
+    },
+    {
+      "after": "88d15c51376da72f5f54d4bb73a27c9a2e6b2aee3172e7b678ea0caf6447f290",
+      "before": "9b627a8e347c2abff2d49b54ee193d2ea53bc3f7cc63cb0406d5d8b2b4d692fc",
+      "id": "PROPOSAL:NAHAG:R2:EDGE:260c1c394d46ce92a07c7b597a007a9b8547896e67b54a807cac5addf977f191"
+    },
+    {
+      "after": "34e4a09976f8826ba7af0c0677c3583970841ee8ef9309f008665ccf30e17b8f",
+      "before": "26e5e933258855a7f5845de377e7dcd9ffb31463299c78061fb2c19ea317fc07",
+      "id": "PROPOSAL:NAHAG:R2:EDGE:2f9d59c6a2d3140a296721d04180c2d55bb6cb02d4a552fcb41fc4d8e342c278"
+    },
+    {
+      "after": "b196db3e975fdeea26d2036e10e99196d4fbdba853380caa9152c2a89cd96faf",
+      "before": "6f4b097df5bff5a8e84679846355ca91a49521a5aad5748d270ed57e70afee6e",
+      "id": "PROPOSAL:NAHAG:R2:EDGE:366f6f2363d07f79c062d9fb3e807d133252f6b48dc175bd5c2c8b62bd70ed41"
+    },
+    {
+      "after": "d8bb205fcdbdae7d9dca3b5b5d8d06ff2145ea70603f8f3148fbfc6e5f08c1eb",
+      "before": "4480bebb4f3f77cf76662bb8a283167c4ae31333e752c51a29c5b189b8471dd9",
+      "id": "PROPOSAL:NAHAG:R2:EDGE:409e96526a61280074eca8b69e92d8464ceec4c87bc26a6b8145c0b6780db692"
+    },
+    {
+      "after": "0ce5a0a16d6e59a7d43c332cdd381202cdefc1e285d8d832cf02f36395553833",
+      "before": "0c26b7042045054be06aff7e7e4eb638b1e1ea42bc219221a5a724570feee7d0",
+      "id": "PROPOSAL:NAHAG:R2:EDGE:467776f3adeb8196cceed73ebf540e820b01c5eaed34aa3eaabf2ce74ebb19b4"
+    },
+    {
+      "after": "02707d9a914c0e249eba363e96fc3a9c26926dcd0fc7a6f6f866c40d45a8f81e",
+      "before": "8b12ada9298e859334853d63a9ef9a30e42ae2f3e44f056c926e5f0bcd7d6d25",
+      "id": "PROPOSAL:NAHAG:R2:EDGE:4840a88fe99026d10feb9eede511214070a0c186f458771307a8b75e5f2673b2"
+    },
+    {
+      "after": "d6f90fa7bbaf0d57cd6267c53dac9556eb54b69bfe9e2f7767efa7e0167bad5e",
+      "before": "91066a508e651b5c590f4505aa2eb98672a3a7251550f142ac5312b83a7d3198",
+      "id": "PROPOSAL:NAHAG:R2:EDGE:4ab11d8d69ce42bec6a6fe19eb949cf2bd6f38e37ea742aae32937df001ca876"
+    },
+    {
+      "after": "cb9289427fd6de7138e5ace7e6c5cacc925e368759fbf5acbc57b3c16fa991c6",
+      "before": "d1fb9018d6ad0b8fe9d604dc3f623441e315e6d5ef197183ae3b11bde360d034",
+      "id": "PROPOSAL:NAHAG:R2:EDGE:4f7809140293c5dddb17f843f0c8835252263bd6e1be20ae9669ff0baf6fe2bf"
+    },
+    {
+      "after": "745da2e125e0e6c0c79cedd853d46eec5dcaec12c3c5752c5f74def11d0de468",
+      "before": "45536fa50f8c963f02aed319c84437ffbefa4a75950d0f2282e64168bb2fe01f",
+      "id": "PROPOSAL:NAHAG:R2:EDGE:54229ebd067c35d2e87ed726b81840c9760102fbb46540876a6b8b551791dc50"
+    },
+    {
+      "after": "1fb0347bb1b7a9cc31cf05fa96b30019a48e13f092ccd63ca8411f319c5c164e",
+      "before": "8ad2db085f07a156ea4f48b79a74e1a4c2056beb6cfb351ba383dcb1a38dac4a",
+      "id": "PROPOSAL:NAHAG:R2:EDGE:5a2267b94da0f38c3dc5cddaeeb6c93fe04a8a00392f117d8c53011703ca4922"
+    },
+    {
+      "after": "dc73f4b25c2e1e0a6d5f2b37b6dc399125b583256d07b9cb47d2bf713447f4fb",
+      "before": "5a5d0513be82ca8b16774f366fa0331719b7ab86b2b5468dd68d857dc3c1d5ac",
+      "id": "PROPOSAL:NAHAG:R2:EDGE:6dbaab66749e81c3c23f9f330e73f0cbb656a63f66494c8c32f5dbc47ed359cf"
+    },
+    {
+      "after": "a8df13075bd63c9a0fdbec55059572542bf5f0fe9b02d94eab22c44437d05cfb",
+      "before": "fcc95e0d9eb0be9b5b19ef9fcad5864457d5bedcd5f0b1e66eddb1e5b0db8eef",
+      "id": "PROPOSAL:NAHAG:R2:EDGE:7363382a9de1d89bf2c7f2954593cecda5ffc5b23fe091b647c01313e33ff901"
+    },
+    {
+      "after": "081fcef253f6ec6cf385513f1139c2981c2bcce237ab04786324498ca102d0e4",
+      "before": "1dd132a93c6e7f3cc385ffea2e902d0fc9446c5586fd4ff121ac591e57299578",
+      "id": "PROPOSAL:NAHAG:R2:EDGE:74e3580c2214c4a89327b23ce8de87e4a626753ce93af1bf15edfce7384cc662"
+    },
+    {
+      "after": "554f669811f6e3a9773424bc0cf325c3780f1964858093ee3e62487bd0f3c920",
+      "before": "bb85376211a0ed55edd14c304e48039eb06a9f20ac4bca18cc8da94c9cf3cf96",
+      "id": "PROPOSAL:NAHAG:R2:EDGE:8a1f99f467c5e8aa66d150fe6b315f98ee1a0a451d5c188702d7d782b7f71016"
+    },
+    {
+      "after": "304f809aedb4216c69adc34707ad1f18b60b4b06cfd012ab69ce7bb63ae675cc",
+      "before": "53546ae3ea403fa46995d36fd5659964e28e532e6716229aefa7082efb018e0a",
+      "id": "PROPOSAL:NAHAG:R2:EDGE:9aef79b5cbab5b8696e12980432baa7a8c13318ad649bb9fa0557959ce354b06"
+    },
+    {
+      "after": "4283cb3d8df42b100db132c00d58cfc6e8b0f440c898e95806c92a94c920eab6",
+      "before": "e30ffa055f3740de7cdf019150013e23bebeefff16978285fe4372d7d2bae485",
+      "id": "PROPOSAL:NAHAG:R2:EDGE:a6bdc162d697ef2c9b04e43c4b111f768f0fce031164e672a9fc69956b61f400"
+    },
+    {
+      "after": "f89501bf5340ae20a53537245ec949c79affacb6325ba556a2fc32970536de89",
+      "before": "4af929b83707ccdcdcae9897d29bfc30ad41610ace81cdd1ff6153d54660a71e",
+      "id": "PROPOSAL:NAHAG:R2:EDGE:a9099f22db5d94655565d526b8a173fd335ef27194bca9baefec02204cfb1ccb"
+    },
+    {
+      "after": "fda72af46c5401629b68e87ae0ca0e5d06385c926fcdd4b0be7a33ab85830104",
+      "before": "f6ff9f9046c6ed32e76cedf189a2acbf8c4e48f3fd590914c9ccd1bd79081548",
+      "id": "PROPOSAL:NAHAG:R2:EDGE:ac3bf9eb3e1c3cbf0bd528f12d1b9ee0c95549dac389709a88a40e0d4f9254ee"
+    },
+    {
+      "after": "1cf203420de2e6c21af32715bf0acb7515f027f7677a63ecf1662c98093f8af8",
+      "before": "c29a5af2a91e7e13aa8aff8b537dab9dec50b0cb4111343273101b1b873736ec",
+      "id": "PROPOSAL:NAHAG:R2:EDGE:af9b6f8ee98319692442dc52d406c496791cf877ee14855b603bcfad59e9eb35"
+    },
+    {
+      "after": "e734ed5e7e9946d147f952013ab531232589cf7bc78c6ff3b05d710a17962ac1",
+      "before": "513599d14abffb42182da121948e1293f0e4ba420850721d5bc14c9528ce8e76",
+      "id": "PROPOSAL:NAHAG:R2:EDGE:b1e985241c66a88c2be3f3d714384ae0bbc223c674422a0947e1134909117f4b"
+    },
+    {
+      "after": "c5a7b089520a09adea24b73ae65fcc5a6570ef4316628f6726963147d51177fc",
+      "before": "205a8b168e4c48de14f0f0b84d569089eded9143f0c1f2f256823ebf3780f406",
+      "id": "PROPOSAL:NAHAG:R2:EDGE:b6079f16d2a4a33870f8e33acc6f483721a277f52a30b8d03049a3a60c63793d"
+    },
+    {
+      "after": "6ce536ef5d6e6a99806f95cbc3001505ea0383291c7451fd112d5b04d3c11bbe",
+      "before": "3ab612f66a261e0757bad4cf25b2878f57e0c861bd503c23d7730356294acb55",
+      "id": "PROPOSAL:NAHAG:R2:EDGE:bf0234b33d21f3c3af133890a87ae2695f1475da6b87f2c81501bfc1cbf982c0"
+    },
+    {
+      "after": "0b38ae41c3139b458596a450d008e47fb29b5465cc1cf8fbcd6d17d4e6c41c55",
+      "before": "7fdbf428ada39792d17826ac60b14c74a6801e2487689caf6a4dd08c23b1a6ea",
+      "id": "PROPOSAL:NAHAG:R2:EDGE:c78ecb133df7af201b8d421c517d76f06ae77266f5e2647de571be6109448c20"
+    },
+    {
+      "after": "3920f8652e2eb18f0a2feb88a5c17633e1f77ddfd1b4dafeaae6d20d3c51d276",
+      "before": "de41ec9d626bb65db25a16d8a83c1c3565fac2d7efbd524ab1ce6c2a0620dc40",
+      "id": "PROPOSAL:NAHAG:R2:EDGE:c866eeb0809ce5ef33be44788befcc0c49bd8f1227d2f1743c6058bc93b6d0ce"
+    },
+    {
+      "after": "dd6a0c89e37089b53936b069113404706d676247fd0e6c6f43b02802505102e4",
+      "before": "434f3903b3e931b3b915d671a4e0a7b19b2ca16c6abf5a1b47da52932750331f",
+      "id": "PROPOSAL:NAHAG:R2:EDGE:d868c2bfe16c1a6c39ddaa8d1b3c9085c6d60e90b42600394275091e11ceaa5a"
+    },
+    {
+      "after": "5fb84f56e3add6fb61d0c616a787be61eb41519953dfc0505b0ecaca6c1c16ee",
+      "before": "bd90d2343e3c161b950d74a913a241041e46288a0d3d5ae0a7e259a2df44fd84",
+      "id": "PROPOSAL:NAHAG:R2:EDGE:de16a343b7ca4c58ae71cb90cdc044b223a4f6d534f1039e258fa08600fa8ffc"
+    },
+    {
+      "after": "107b07e68bdc0d13fbbab4a747d2466141a6d32c6b5437f3931200a4d086b827",
+      "before": "8e323b287b9e8bac3fa75e39cbd913d98445fef069e7b9fde62947f76a48d3ac",
+      "id": "PROPOSAL:NAHAG:R2:EDGE:ef19914390efb7cf3dde915884fca4be6b5586aaecfca8bc4b1a1488785029aa"
+    },
+    {
+      "after": "2823ae45bdc9fe291cbd15b3d3dd492496ae05285d7da5cd6db7e1e1c8e8c4e7",
+      "before": "d918b7b92e411d86a6d8fc31107ab12ce80206434fbd4c5649fcce6a7aaf071c",
+      "id": "PROPOSAL:NAHAG:R2:EDGE:f26ea00ccba8a709b04ba60d512287042d57015a0686ea5c9da5d03c847a3b58"
+    },
+    {
+      "after": "97749b7e63cc4b1d2fbb41228f9ef16e793e8173a5299635c359fff8440fdc2b",
+      "before": "66454c53530cccaf8e8f8e02b2aca1edbe705137cc9c42f29b0dcefccb714b62",
+      "id": "PROPOSAL:NAHAG:R2:EDGE:fe84e2b7bfa814148b86de3951fd59d1afb273609618c2d537be85522f40cde2"
+    },
+    {
+      "after": "ec394ee3eec35a3751c9cc42d2fe3684caff6dc0e508b425493e7f9784b671b5",
+      "before": "e716f7c72668f8ef2b07ac4a0429802fbf7e5d142c380a5c709aa9aa7bd8daf9",
+      "id": "PROPOSAL:RUH:RUH-03:MEM:TRANSFORMATION:R87:MINE_B29:ordinary_intervals_distinct_processes"
+    },
+    {
+      "after": "dc0cba85501f228c508f1f63aba0f015e587e7280021238ea9f89fc9f6e140f6",
+      "before": "11ceb6a03b38cbffb4f1f6c865dc5d2adcab80a9f33441e77fefe3cb81c8064e",
+      "id": "PROPOSAL:RUH:RUH-05:MEM:TRANSFORMATION:R87:B18:affect"
+    },
+    {
+      "after": "7e684abc5569900bdb49a2f8d30f5ff1eef2a7d0e9fe1e5bef7bab2c5f189fb3",
+      "before": "efc7d77b7bf2b20716ccef11fe52d79eff04c75b0677de0b7913c5bd5670c863",
+      "id": "PROPOSAL:RUH:RUH-05:MEM:TRANSFORMATION:R87:MINE_B24:relation_object_higher_order"
+    },
+    {
+      "after": "77b320426e4ede4b1db9da198be67e83b3e0b78f8c811ea7793df63a4a667eaa",
+      "before": "6a6cfa915241e6a5543d87330d7a1e4fa4c136ba3478a104d5f0f037a464c3ae",
+      "id": "PROPOSAL:RUH:RUH-06:MEM:TRANSFORMATION:R87:B18:material_life"
+    },
+    {
+      "after": "6c17486b6da968fec511cabfb2e56c0a7197083a14ccfbd9a0893e6c89b57afa",
+      "before": "0a23c06285172cbc495c0211802364212db54d70ca0bf1aecc0d78d97af1af8f",
+      "id": "PROPOSAL:RUH:RUH-07:MEM:TRANSFORMATION:R87:MINE_B29:ordinary_intervals_distinct_processes"
+    },
+    {
+      "after": "230e181ace629c33894287ac9b2b206089beffeedac1fe49a96149a06ece1649",
+      "before": "36782c608e0e21ffe34b14840392132c4a4ee56c9589aa2c3b16431785695aa4",
+      "id": "PROPOSAL:RUH:RUH-07:MEM:TRANSFORMATION:R87:MINE_B41:temporal_retention_refunction_and_opposed_courses"
+    },
+    {
+      "after": "8b6d00d0e0a4e9e713b3ca6d58d5b89ec95933fa62e710e823380dd047e58c81",
+      "before": "f74ef9c36c96b5f2cf18026ed12e003ed6671f74eb496f88258e5d299b763124",
+      "id": "PROPOSAL:RUH:RUH-09:MEM:TRANSFORMATION:R87:MINE_B24:relation_object_higher_order"
+    },
+    {
+      "after": "a1ec17d34449a85faf110254951a0ffdd8b63182e608d4ae9e234b0712d60a22",
+      "before": "b8c754ccd3cdf186824daa88277b2eb56927c54335456cb2e6e808e880d929f4",
+      "id": "PROPOSAL:RUH:RUH-12:MEM:TRANSFORMATION:R87:MINE_B24:relation_object_higher_order"
+    },
+    {
+      "after": "f95bcfc856f82afc9c119b939959ad848ccebceef0b78732cdca4bf9a69cc2be",
+      "before": "193beafff4134aed1348c1d04b40c4100d9f09af2a91af5b012ff1076ad0a4c5",
+      "id": "PROPOSAL:RUH:RUH-14:MEM:TRANSFORMATION:R87:B18:material_life"
+    },
+    {
+      "after": "0fb0e8bab56be45d942b07b4242a476a26c2dce3a8bd1140e279fec175898b7f",
+      "before": "8d7cc1ffb971b99f574047a0981a4a3e713f88afa59867f57e6b43bdffe9fb84",
+      "id": "PROPOSAL:RUH:RUH-14:MEM:TRANSFORMATION:R87:WAGE:material_terms_and_household"
+    },
+    {
+      "after": "ebd83cfd75052278d57fcdc13a23eea28459c668dce42b6c7c3f6abff4cb8052",
+      "before": "fbbf12e8db29139560de7b4ae5324bc45bf7895de2f4f5685a0c3bc6feaf2244",
+      "id": "PROPOSAL:RUH:RUH-15:MEM:TRANSFORMATION:R87:B18:material_life"
+    },
+    {
+      "after": "508930c2a32f75232a3d720a1137b31572e8bc6b40edbb1c8161a6c4b2f09f4d",
+      "before": "7f49cd6faa3418640937555dd93673c67c5bb88d4fed8b126b3e69f22c8f16da",
+      "id": "PROPOSAL:RUH:RUH-16:MEM:TRANSFORMATION:R87:MINE_B41:temporal_retention_refunction_and_opposed_courses"
+    },
+    {
+      "after": "9e2b09bd4a116caa5af8554a68f39e5f31004bb3c44ec73f94e107cba4d78d75",
+      "before": "384a9fd218f6b95cc4ea87e6e4dd1ae98feceb7307c57776193f84a416c9f4a9",
+      "id": "PROPOSAL:RUH:RUH-20:MEM:TRANSFORMATION:R87:B18:affect"
+    },
+    {
+      "after": "10e144dc330bcf1e2d98dae6a5d6aaf68d355c32ca4599f8e8e92b808948fd45",
+      "before": "f713ee405f1f59ebef3c7de5fe553a8b841283d2ab649aafcde3330715b55179",
+      "id": "PROPOSAL:RUH:RUH-22:MEM:TRANSFORMATION:R87:MINE_B41:temporal_retention_refunction_and_opposed_courses"
+    }
+  ],
+  "ruh": {
+    "current_membership_successors": [
+      "PROPOSAL:RUH:RUH-03:MEM:TRANSFORMATION:R87:MINE_B29:ordinary_intervals_distinct_processes",
+      "PROPOSAL:RUH:RUH-05:MEM:TRANSFORMATION:R87:B18:affect",
+      "PROPOSAL:RUH:RUH-05:MEM:TRANSFORMATION:R87:MINE_B24:relation_object_higher_order",
+      "PROPOSAL:RUH:RUH-06:MEM:TRANSFORMATION:R87:B18:material_life",
+      "PROPOSAL:RUH:RUH-07:MEM:TRANSFORMATION:R87:MINE_B29:ordinary_intervals_distinct_processes",
+      "PROPOSAL:RUH:RUH-07:MEM:TRANSFORMATION:R87:MINE_B41:temporal_retention_refunction_and_opposed_courses",
+      "PROPOSAL:RUH:RUH-09:MEM:TRANSFORMATION:R87:MINE_B24:relation_object_higher_order",
+      "PROPOSAL:RUH:RUH-12:MEM:TRANSFORMATION:R87:MINE_B24:relation_object_higher_order",
+      "PROPOSAL:RUH:RUH-14:MEM:TRANSFORMATION:R87:B18:material_life",
+      "PROPOSAL:RUH:RUH-14:MEM:TRANSFORMATION:R87:WAGE:material_terms_and_household",
+      "PROPOSAL:RUH:RUH-15:MEM:TRANSFORMATION:R87:B18:material_life",
+      "PROPOSAL:RUH:RUH-16:MEM:TRANSFORMATION:R87:MINE_B41:temporal_retention_refunction_and_opposed_courses",
+      "PROPOSAL:RUH:RUH-20:MEM:TRANSFORMATION:R87:B18:affect",
+      "PROPOSAL:RUH:RUH-22:MEM:TRANSFORMATION:R87:MINE_B41:temporal_retention_refunction_and_opposed_courses"
+    ],
+    "later_28_proposals": "RECEIVED_NAVIGATION_ONLY_UNSELECTED_R2",
+    "next": "Historically retained semantic substance of recursively exercised powers, materially constrained opportunities and qualified evidence coverage.",
+    "prior_route_versions_retained": true,
+    "source_revision": "RUH_NATIVE_R2",
+    "strategic_hypothesis_edges": "NO_CHANGE"
+  },
+  "transport": {
+    "first_commit": "e9a8838071643ca112d390df45cf0bcad369f6f4",
+    "run": 49225814532,
+    "job": 151437834716,
+    "artifact": 16722277983,
+    "permanent_commit": "ba341b6ca617ed83e3e9d777b0da3ab64d4bd91e",
+    "replay_index_blob": "132aeb1f032339e8382f0d2d4e97c1881211bbb8",
+    "readback_run": 49225814532,
+    "readback_job": 151437834716,
+    "readback": "Fresh hosted artifact download; exact tuple, all 1434 payload hashes, DB integrity/FK0, 53 current heads, 7 cold BUILD/IMPACT each, DB unchanged. Full ancestral replay not rerun."
+  },
+  "scope": "Actual documentary receiving, not organism execution. R33 owner-attributed actual detached, HB69 source/component, HA source/extracted, prior R80 coverage court received. R81 ingredient court after frozen plan separately banked; no grade, selected or protected change."
+}
