@@ -290,3 +290,49 @@ def separate(domains, basis, bounds, focus, decision, offers, *, cell_budget=655
         else:
             rejected.append((offer,witness(a),pair))
     return Separation(example,conflict,None,tuple(rejected),peak)
+
+
+@dataclass(frozen=True)
+class Envelope:
+    lower: F
+    upper: F
+    # Each extremum is a limit. Only attained ends have a witness.
+    witnesses: tuple
+    sources: tuple
+
+
+def supported_range(domains,basis,bounds,event,given,required,*,cell_budget=65536,
+                    timeout_ms=10000):
+    """Conditional envelope under simultaneous strict support requirements.
+
+    Continuous calibrated laws only. Convex mixing of an extremizer with
+    any strictly feasible law proves sharpness, not endpoint attainment.
+    """
+    if basis.frame:
+        raise Held("strict-support closure requires divisible model mass")
+    bounds = tuple(bounds)
+    domains = {a:tuple(v) for a,v in domains.items()}
+    scope = set(event.axes) | set(given.axes)
+    axes = tuple(sorted(scope))
+    questions = (Event(axes,frozenset()),event,given,*required)
+    constraints, marginal, mass, _, total = _system(domains,basis,bounds,questions,cell_budget)
+    solver = z.Solver()
+    solver.set(timeout=timeout_ms)
+    n,d = mass(scope,event,given),mass(scope,given)
+    solver.add(*constraints,total==1,d>0,*(mass(set(e.axes),e)>0 for e in questions[3:]))
+    def feasible(*args):
+        flag = solver.check(*args)
+        if flag==z.unknown:
+            raise Held(solver.reason_unknown())
+        return flag==z.sat
+    if not feasible():
+        raise Inconsistent("no common law supports the requested prefixes")
+    limits = identify(domains,basis,bounds,event,given,cell_budget=cell_budget,
+                      timeout_ms=timeout_ms)
+    def attain(q):
+        if not feasible(q.denominator*n==q.numerator*d):
+            return None
+        model = solver.model()
+        return axes,{c:p for c,x in marginal(axes).items() if (p:=rational(model.eval(x)))}
+    return Envelope(limits.lower,limits.upper,tuple(map(attain,(limits.lower,limits.upper))),
+                    limits.sources)

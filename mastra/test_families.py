@@ -81,3 +81,15 @@ def test_identical_pairs_cannot_discriminate_three_way_parity():
     assert separate(D,B,bs,"abc",lambda t:sum(t.values())==4,pairs).selected==()
     with pytest.raises(Inconsistent):
         separate(D,B,bs+[Bound(B,"never",match(a=0),0,0)],"abc",even,())
+
+
+def test_boundary_can_be_approachable_but_unusable():
+    from mastra.families import supported_range
+    # Enforcing the support of a previous branch rules out exactly zero,
+    # yet every positive rational epsilon remains feasible.
+    r = supported_range(D,P,[],match(a=1),match(),[match(a=1)])
+    assert (r.lower,r.upper)==(0,1)
+    assert r.witnesses[0] is None and r.witnesses[1] is not None
+    with pytest.raises(Inconsistent):
+        supported_range(D,P,[Bound(P,"absent",match(a=1),0,0)],match(b=1),
+                        match(),[match(a=1)])
