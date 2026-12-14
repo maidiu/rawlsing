@@ -108,7 +108,7 @@ def _unique_refs(values: Any, label: str) -> tuple[ExactRef, ...]:
     return refs
 
 
-def _domains(query: EmpiricalQuerySpec) -> tuple[tuple[ExactRef, ...], tuple[tuple[Any, ...], ...]]:
+def _domains(query: EmpiricalQuerySpec, *, whole_patterns=False) -> tuple[tuple[ExactRef, ...], tuple[tuple[Any, ...], ...]]:
     targets = _unique_refs(query.target_refs, "target")
     topo = query.target_arity_and_topology
     if not isinstance(topo, Mapping) or not targets or topo.get("arity") != len(targets):
@@ -122,8 +122,10 @@ def _domains(query: EmpiricalQuerySpec) -> tuple[tuple[ExactRef, ...], tuple[tup
         raise S04KnowledgeError("target components do not cover selected refs")
     out: list[tuple[Any, ...]] = []
     for ref, raw in zip(targets, components):
+        from rawlsing_next._pre553_query_common import TARGET_TOPOLOGIES
         if (not isinstance(raw, Mapping) or _exact(raw.get("target_ref"), "target component") != ref
-                or raw.get("topology") != "SCALAR_SINGULAR"):
+                or raw.get("topology") not in TARGET_TOPOLOGIES
+                or (not whole_patterns and raw["topology"] != "SCALAR_SINGULAR")):
             raise S04KnowledgeError("repeated/multiselect or changed component role is held")
         _exact(raw.get("target_domain_replay_ref"), "component domain replay")
         values = raw.get("domain")
@@ -142,6 +144,7 @@ def receive_s04_i03_research(
     *,
     query: EmpiricalQuerySpec,
     execution: QueryExecutionResult,
+    whole_patterns: bool = False,
 ) -> S04ObservedKnowledge:
     """Promote no new authority; preserve actual I03 fact and its typed science.
 
@@ -199,7 +202,12 @@ def receive_s04_i03_research(
     if (not issuers or not authorities or not issuers.issubset(authorities)
             or not set(query.authority_snapshot_refs).issubset(authorities)):
         raise S04KnowledgeError("I03 operation issuer/authority closure absent")
-    targets, domains = _domains(query)
+    # Explicit analytical opt-in only. Preserve each complete I03 component
+    # value (including order, repetitions and referent), never count its
+    # members as exclusive outcomes. Existing FF01 callers remain scalar.
+    if type(whole_patterns) is not bool:
+        raise S04KnowledgeError("explicit topology mode required")
+    targets, domains = _domains(query, whole_patterns=whole_patterns)
     eligible = fact.raw_denominator_support
     resolved = fact.raw_numerator_support
     if type(eligible) is not int or type(resolved) is not int or min(eligible, resolved) < 0 or resolved > eligible:
@@ -236,7 +244,7 @@ def receive_s04_i03_research(
                 if len(keys) != len(expected_keys) or set(keys) != expected_keys:
                     raise S04KnowledgeError("source joint domain changed or incomplete")
         components = [
-            {"target_ref": ref.as_dict(), "topology": "SCALAR_SINGULAR",
+            {"target_ref": ref.as_dict(), "topology": component["topology"],
              "domain": list(domain),
              "target_domain_replay_ref": _exact(
                  component.get("target_domain_replay_ref"), "target domain replay"
@@ -269,7 +277,8 @@ def receive_s04_i03_research(
             if len(targets) == 1:
                 # I03 represents scalar F1 cells as scalar domain values, not
                 # one-element tuples. The S04 research ABI stays k-wide.
-                if isinstance(native_cell, (list, tuple)):
+                if (components[0]["topology"] == "SCALAR_SINGULAR"
+                        and isinstance(native_cell, (list, tuple))):
                     raise S04KnowledgeError("unary scalar source cell is not an array")
                 cell = canonicalize([native_cell])
             else:

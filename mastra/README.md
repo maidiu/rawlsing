@@ -32,8 +32,8 @@ This extends the separate empirical balances and individual modeled options of s
 Use Python 3.11 with the R5 test dependencies (pytest, pandas, numpy and pyarrow) plus z3-solver (tested with 5.5.0.0). From the repository root, fetch the exact ancestral objects if absent.
 
 ```sh
-git fetch --no-tags --no-write-fetch-head origin refs/pull/1327/head refs/pull/1527/head refs/heads/agent/pyat-cei-b-20261213-r1
-python3 mastra/check.py mastra B08_ECONOMY_COURT B11_EVENT_CONSTRAINT_COURT B14_DECISION_INQUIRY_COURT B21_PRE_ASTRA_DISCRIMINANTS
+git fetch --no-tags --no-write-fetch-head origin refs/pull/1327/head refs/pull/1527/head refs/heads/agent/pyat-cei-b-20261213-r1 f8fe03cc6e6a482f428bed9e03c08e50ce1e6479
+python3 mastra/check.py mastra A20_TEMPORAL_JOINT_COURT B08_ECONOMY_COURT B11_EVENT_CONSTRAINT_COURT B14_DECISION_INQUIRY_COURT B21_PRE_ASTRA_DISCRIMINANTS
 ```
 
 check.py recovers pinned sourcefree tests and #1327 modules into a temporary directory. It applies A19 alone to #1327, yielding 5e80eb7c53a59fa311937543aaf4ee17023a6421 and d827e5ec711cdeb496791b0bae7b8be707355480. B08's generated-only issuer builds a new workload on the same carrier. No fixture identifier or permission can stand in for an original survey.
@@ -47,3 +47,9 @@ A surprising failed author expectation is useful. In B08, Z=X xor W xor Y and Q=
 ## Recipient
 
 The generated B08 tests remove the physical carrier before the recipient call. recipient.repertoire passes the actual retained question into A19 R16 discovery with incumbent adaptive I05, then obtains sealed R17 offers. serve computes shared material feasibility for each explicit request. A multiple-party demand must name every simultaneous activity in ONE request. Alternative requests are separate what-ifs. Reachable means a modeled channel is available to a position, never that it was used, or that a measured answer travels through it. A changed channel cannot change the denominator. A changed observation cannot change who controls a channel. Exact codes are only used under a supplied position correspondence. There is no product of the two measures. The C6 function exercises the existing hypothetical parent and continuing context readers separately. Their downstream N10W issuance remains held. Sourcefree tests alone can assume the role alignment and disclose fixture-only counts here.
+
+## Changing times and response forms
+
+P07 at f8fe03cc6e6a482f428bed9e03c08e50ce1e6479 plus A20 direct 97fecc863f70834ebcfe3c60cdde9c9a81391074 produces cba9d06e3d0021bc953fd7951848b902f7da8683. history.backfill requires its qualified comparison. Only under an additional hypothetical path premise does it impose the raw endpoint tables as calibration constraints. Every adjacent transition requires an explicit support including any period before the earlier anchor. Turnover, conditional earlier possibilities, a forced rupture, impossibility and noncomparability then differ computably. No trajectory extraction from cross sections. The assumed population of paths is closed. Migration requires an explicit entry/exit model. The caller supplies the anchor mapping and ordered time domains. Zero cells belong to that domain too.
+
+S04's default scalar gate remains. The opt-in whole_patterns mode uses the actual I03 query component topology in the domain hash and wraps each unary pattern once. No flattening into multiple cases. Ordered sequences and repeated IDs remain distinct. predict.incidence counts a selector once per option and separately reports mentions. A missing act stays unresolved. This mode is for internal observation and projection, without FF01, retained issuance or actor transfer. Existing S04 RAW, exact eligible risk and 16384-cell limits remain. A source issuing event-specific identifiers may therefore be too wide or too disclosive. No permission to aggregate across identifiers by discarding them.

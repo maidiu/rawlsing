@@ -99,3 +99,29 @@ def exceptions(answer, forecast):
         for y, n in counts.items():
             if n < max(counts.values()):
                 yield dict(zip(forecast.best.predictors,values)), y, n
+
+
+def incidence(workspace,axis,given):
+    """Simultaneous incidence and multiplicity for admitted whole selections.
+
+    Never decompose ordered/repeated acts as if they were set choices.
+    Support fractions denominator is people, not selections.
+    """
+    from rawlsing_next.pre553_s04_general_joint_algebra import S04Projection
+    answer = workspace.query(S04Projection((axis,),given))
+    topology = workspace._material["full_query_target_topology"]["components"][axis]["topology"]
+    if topology not in ("UNORDERED_MULTISELECT_SET","MULTISELECT","UNORDERED_MULTISELECT"):
+        raise Held("option incidence requires selection topology")
+    m = answer.material()
+    if m["state"]!="OBSERVED_FULL_CASE_SUPPORT":
+        raise Held(m["state"])
+    people, mentions = Counter(), Counter()
+    for cell in m["complete_output_cells"]:
+        pattern = cell["output_states"][0]
+        if not isinstance(pattern,list):
+            raise Held("no explicit selection pattern")
+        n = cell["raw_count"]
+        for option,k in Counter(map(canonical_json,pattern)).items():
+            people[option] += n
+            mentions[option] += k*n
+    return answer,people,mentions
