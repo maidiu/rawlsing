@@ -210,6 +210,8 @@ def annotate_project_free_formation_exercises(actor,situated,options,location):
                 b={'actor':aid,'as_of_clock':clock,'location':location,'operation':op,'option_ref':alt['option_id'],
                     'source_form_ref':fid,'source_form_origin':copy(form.get('origin',[])),
                     'formation_digest':digest(basis),'not_a_causal_self_explanation':True}
+                meaning=_formed_course_semantic_witness(form)
+                if meaning is not None:b['semantic_substance_at_choice']=meaning
                 rows.append({'id':stable_id('project_free_formation_exercise',b),**b})
             if rows:alt['historical_form_exercise_choices']=rows[:16]
 
@@ -252,6 +254,13 @@ def project_free_formation_source_rows(owner,form,location,before_clock,episode_
         expected={'actor':aid,'as_of_clock':clock-1,'location':location,'operation':op,'option_ref':opt,
             'source_form_ref':fid,'source_form_origin':copy(form.get('origin',[])),
             'formation_digest':digest(formation),'not_a_causal_self_explanation':True}
+        # Historical meaning belongs to the issued/elected use, not to a
+        # reconstruction from the form's present, possibly revised content.
+        # The legacy shape remains readable without inventing missing meaning.
+        if 'semantic_substance_at_choice' in use:
+            meaning=use['semantic_substance_at_choice']
+            if not _valid_formed_course_semantic_witness(meaning):continue
+            expected['semantic_substance_at_choice']=copy(meaning)
         if use!={'id':stable_id('project_free_formation_exercise',expected),**expected}:continue
         part=_unique([q for q in parts if q.get('actor')==aid and q.get('event_ref')==ev
             and q.get('experience_ref')==ex and q.get('own_attempted_operation')==op and q.get('own_status')=='PERFORMED'])
@@ -266,6 +275,8 @@ def project_free_formation_source_rows(owner,form,location,before_clock,episode_
             'received_sign_refs':signs,'witness_digest':digest(use),'episode_digest':digest(ep),
             'operational_receipt_digest':digest(part),'lived_receipt_digest':digest(path),
             'use_kind':'EXPLICIT_PROJECT_FREE_FORM_EXERCISE','not_a_conscious_reason_or_new_means_grant':True,'grade':GRADE}
+        if 'semantic_substance_at_choice' in expected:
+            b['semantic_substance_at_choice']=copy(expected['semantic_substance_at_choice'])
         rows.append((clock,{'id':stable_id('exercised_formation_source',b),**b}))
     return [q for _,q in sorted(rows,key=lambda x:(x[0],x[1]['id']),reverse=True)]
 
