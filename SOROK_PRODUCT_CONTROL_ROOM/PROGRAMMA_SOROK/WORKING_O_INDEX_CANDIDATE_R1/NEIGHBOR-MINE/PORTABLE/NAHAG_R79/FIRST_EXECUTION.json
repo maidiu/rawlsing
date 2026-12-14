@@ -1,0 +1,20 @@
+{
+  "kind": "RUH_R79_FIRST_NATIVE_RECEIVING_NOT_SELECTED",
+  "common_commit": "2241c708a88c9cb8c074f20b608430aa7655fec7",
+  "plan_blob": "99236bc089971c731c5baab5a59e372f36a8d9d7",
+  "generator_blob": "d45b74ede226b0e91c91c8a67fe586115ad1f291",
+  "source_apply_r78_sha256": "3d58135ec7f2795f6bb4a39714da9960ef4bb52d8b3d1bf6a87b1470ad162b4f",
+  "base": {
+    "archive_sha256": "2b2f78539b9abb0802c5b5ab57e901dde917624017ce351dab6783deb2277807",
+    "manifest": "876b6be690c2aa8e7b6894d0431bb08ae075e24c6a74946af5e513d1dc61949e",
+    "db": "30dfbcc14df62feb372e69e76f2f039d70833801f6b5d233da681344d9a42c06",
+    "payloads": 1428
+  },
+  "runtime": {
+    "python": "3.13.5",
+    "sqlite": "3.46.1",
+    "zlib": "1.3.1"
+  },
+  "known_output": {},
+  "scope": "First R79 execution; no selected or grade change. Output tuple independently authenticated by fresh hosted readback; later exact tuple bank after completion."
+}
