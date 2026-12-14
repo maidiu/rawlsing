@@ -1,0 +1,20 @@
+{
+  "kind": "RUH_R82_FIRST_NATIVE_RECEIVING_NOT_SELECTED",
+  "common_commit": "01d55a08c2dee33a9d7546fd8f0243c86b1e2b0b",
+  "plan_blob": "5043c47bc65b2996240c8b50336c9c033c654a95",
+  "generator_blob": "37df5de3588527923a984173c67cf8786519067a",
+  "base": {
+    "archive_sha256": "3b90efabb0473c38578505873d6a95786b96a6ab2a39f7393af1c166f929257c",
+    "manifest": "d1a640bb6ed259545c454e77b3bf4e7ed146d6cc4f24c957b41c714ac1ca000c",
+    "db": "41945fff8d32803a3205d382ffaa1a54f55dc8cc3b01ff89d78b95e6d51a27b3",
+    "payloads": 1434
+  },
+  "runtime": {
+    "python": "3.13.5",
+    "sqlite": "3.46.1",
+    "zlib": "1.3.1"
+  },
+  "known_output": {},
+  "scope": "First R82 execution and fresh artifact readback, unselected.",
+  "source_apply_r81_sha256": "9600af71545b95b3d35dd091260c319f36c83456423053517f2e69582b24033c"
+}
