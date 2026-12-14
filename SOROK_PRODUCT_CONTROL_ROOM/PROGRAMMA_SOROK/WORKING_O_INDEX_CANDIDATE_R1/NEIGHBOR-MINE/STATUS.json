@@ -31928,5 +31928,14 @@
       "B18:material_life": "9fffb1a91b3bf3db89db035b1752b6822460f99cf6b59118e37dd04f3c3a4675",
       "WAGE:material_terms_and_household": "64f61e14bdabe43f0d2f29a00f53f6fe1501f8435dea72242a64ff3de17be0ad"
     }
+  },
+  "r80_coverage_court": {
+    "state": "ACTUAL_EXACT_COMPONENT_COMPARISON_NORMAL_OPTIMIZED",
+    "scope": "Controlled already-qualified rows, no native runtime",
+    "C": "a004e3a387b081e9fe98362f17b116f76dc95044",
+    "M1": "9a9512f403fb46e3069193257dc2aac5f226ea0d",
+    "stdout_sha256": "fa06fdc8ea18656557285797de0def41b1cc07ad1632a84131d97d077d118dda",
+    "path": "R80_RUH/COVERAGE_COURT.md",
+    "result": "Within-family semantic coverage false contrast both; existing C family coverage null lost in M1 detached. Owner repair/actual joined receiving held."
   }
 }

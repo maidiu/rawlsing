@@ -1,3 +1,8 @@
+# CURRENT FRONTIER A — R80 exact recurrence coverage court
+[Actual component court](R80_RUH/COVERAGE_COURT.md): exact C/M1 modules, 5 cases per reader per normal/-O; semantic coverage-only false contrast in both; C family-coverage null lost in M1. Controlled qualified rows, no native joined defect claim. R80 frozen native run separate. Owner sourcewise repair route, no new architecture. YOUR ACTION NONE. MY STATE CONTINUE.
+
+---
+
 # CURRENT FRONTIER A — R80 acquisition-of-acquisition preparation
 [R80 joint](R80_RUH/CONSTRUCTIONAL_JOINT.md) · [plan](R80_RUH/PLAN.json) PREPARED_NOT_RUN. R79 remains actual working candidate. Seven exact existing transformations; actual method use, counterpart time obstruction, optional symbolic acquisition, M1 as-of mediation untested, IE140 scoped pass/overall red. No new owner, grade, selection or protected change. YOUR ACTION NONE. MY STATE CONTINUE.
 
