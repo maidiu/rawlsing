@@ -15,6 +15,20 @@
     "sqlite": "3.46.1",
     "zlib": "1.3.1"
   },
-  "known_output": {},
-  "scope": "First R79 execution; no selected or grade change. Output tuple independently authenticated by fresh hosted readback; later exact tuple bank after completion."
+  "known_output": {
+    "apply_sha256": "a282d321c9293effc66025658646334f41db4b3f632accfa8b09c457261900b3",
+    "archive_bytes": 211553002,
+    "archive_sha256": "385270468675b4e284e0ac56fbad51fc326f716620545fdf93851bac979befab",
+    "db_sha256": "66618148939465b595036ae259d976e3561c33f2da3a59f901b3709c6eb6efae",
+    "manifest_sha256": "a726d50a42325959cb3db62d62adea4ce7d03c42a8f33dcdae4f0fa6e8dd59d3",
+    "payloads": 1430,
+    "receipt_sha256": "66bbdaacd0dc3d725426d00ef2257613a87a1f90ad059488cb0906be8d7a3ddb"
+  },
+  "scope": "Exact R79 previously hosted output; permanent replay validates all known hashes, no selected or grade change.",
+  "first_execution": {
+    "run": 49208547179,
+    "job": 151382573154,
+    "artifact": 16715114212,
+    "carrier": "b087ac5b7c03bcd75e23ac47848164a1e9655d87"
+  }
 }
