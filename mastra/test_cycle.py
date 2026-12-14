@@ -78,7 +78,7 @@ def test_incomplete_and_ancestry(tmp_path):
 
 @pytest.mark.parametrize("mode",["ALIGNED","OPPOSED"])
 def test_terminal(tmp_path,mode):
-    from mastra.recipient import serve, c6, Situated
+    from mastra.recipient import serve, c6, Situated, circulation
     from mastra.test_field import town
     from rawlsing_next.tests.test_pre553_discovery_adaptive import _authority
     from rawlsing_next.pre553_c6_seam_contextual_entrances import ENTRY_PARENT,ENTRY_NADIA
@@ -97,7 +97,22 @@ def test_terminal(tmp_path,mode):
     parent = Situated("parent",opened.scope,ref,"test correspondence",("0","0"),("shift","return"))
     other = replace(parent,role="possible neighbour",position=("1","0"),activities=("meeting",))
     _,(p,o) = serve(s,finding,authority,opened,[parent,other])
-    _,(blocked,still) = serve(s,finding,authority,closed,[parent,other])
+    _,(blocked,still) = serve(s,finding,authority,closed,
+                               [replace(x,history_scope=closed.scope) for x in (parent,other)])
+    channels=[replace(parent,activities=("shift",)),
+              replace(other,activities=("other_shift",))]
+    before=circulation(s,finding,opened,channels)
+    after=circulation(s,finding,opened,channels,withdrawn=("parish",))
+    assert before["observation"]==after["observation"]
+    for motif,row in before["motifs"].items():
+        if row["total"]:
+            assert row["positive_positions"]==4 and row["prevalence"]==F(1,2)
+            assert row["capacity"]==(1,1)
+            assert after["motifs"][motif]["capacity"]==(0,0)
+        else:
+            assert row["capacity"] is None
+    with pytest.raises(Held):
+        circulation(s,finding,closed,channels)
     assert p["alternatives"]==blocked["alternatives"] and o["alternatives"]==still["alternatives"]
     assert p["reachable_alternatives"] and not blocked["reachable_alternatives"]
     assert still["reachable_alternatives"] and o["contact_probability"] is None

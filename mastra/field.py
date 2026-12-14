@@ -4,7 +4,10 @@ All results are conditional on the supplied opportunity set. A course is a
 conjunction of dated activities. There is no propensity or encounter model.
 """
 from collections import Counter
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field, replace
+from hashlib import sha256
+from json import dumps
+from types import MappingProxyType
 from itertools import chain
 from typing import Mapping
 import z3 as z
@@ -74,7 +77,10 @@ class Field:
     resource, bearer and arena by the caller. Outputs mature next period.
     """
     def __init__(self, site, edition, as_of, stocks, activities, *, committed=()):
-        self.scope = (site, edition, as_of)
+        activities = tuple(activities)
+        committed = tuple(committed)
+        body = [stocks, [asdict(a) for a in activities],sorted(committed)]
+        self.scope = (site, edition, as_of, sha256(dumps(body,sort_keys=True).encode()).hexdigest())
         if not site or not edition:
             raise ValueError("site and history edition required")
         self.rules = {}
@@ -83,9 +89,11 @@ class Field:
                 raise ValueError("unbound or duplicate activity")
             if a.admitted is not None and type(a.admitted) is not bool:
                 raise ValueError("admission")
-            self.rules[a.key] = a
+            self.rules[a.key] = replace(a, **{k:MappingProxyType(dict(getattr(a,k)))
+                                              for k in ("uses","yields","requires","burdens")})
         if not self.rules:
             raise ValueError("no supplied scope")
+        self.rules = MappingProxyType(self.rules)
         self.committed = frozenset(committed)
         if not self.committed <= self.rules.keys():
             raise ValueError("unbound commitment")
@@ -181,3 +189,33 @@ class Field:
                  "CONTINGENT" if routes else "BLOCKED_IN_MODEL")
         cuts = minimal_hits([r.vetoes for r in routes], cut_budget) if complete and known else None
         return Options(state, tuple(routes), complete, cuts, self.scope)
+
+    def capacity(self, demands, *, withdrawn=()):
+        """Simultaneous reach of position-specific demands, ignoring prevalence.
+
+        A role offers a disjunction of acceptable courses. A course requires
+        all its named activities. Optimise the number jointly supportable,
+        with no selection law over feasible beneficiaries.
+        """
+        if not demands or any(not paths or any(not path for path in paths)
+                              for paths in demands.values()):
+            raise ValueError("nonempty role alternatives required")
+        reached = {name:z.Or(*(z.And(*(self.choices[k] for k in path)) for path in paths))
+                   for name,paths in demands.items()}
+        revoked = {k for k,a in self.rules.items()
+                   if k not in self.committed and set(withdrawn).intersection(a.veto)}
+        def maximum(blocked):
+            restrictions = [z.Not(self.choices[k]) for k in blocked]
+            if not self._sat(*restrictions):
+                return None
+            low,high = 0,len(reached)
+            while low<high:
+                n = (low+high+1)//2
+                if self._sat(*restrictions,z.AtLeast(*reached.values(),n)):
+                    low = n
+                else:
+                    high = n-1
+            return low
+        conservative = maximum(revoked | self.unknown)
+        optimistic = maximum(revoked) if self.unknown else conservative
+        return conservative,optimistic

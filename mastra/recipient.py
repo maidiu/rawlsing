@@ -146,3 +146,65 @@ def c6(s,finding,position,*,entrance,seed,slot,min_disclosure_cell_n):
                path=path,entrance=entrance,slot=slot,min_disclosure_cell_n=min_disclosure_cell_n)
     _resolve(s,finding)
     return packet
+
+
+def circulation(s,finding,field,channels,*,withdrawn=()):
+    """Compare empirical reach with opportunities for symbolic circulation.
+
+    A channel names roles in an independently supplied model. Do not
+    multiply empirical cases by material capacity. Multiple roles can map
+    to the same position. A scalar combination would double count evidence.
+    """
+    _resolve(s,finding)
+    keys=s.positions
+    ref=exact_ref(finding.receipt.material()["source_query_ref"])
+    if not channels:
+        raise ValueError("explicit modeled channels required")
+    roles={}
+    subjects={}
+    for x in channels:
+        if (not x.role or not x.crosswalk or x.history_scope!=field.scope
+                or x.source_query!=ref or len(x.position)!=len(keys)):
+            raise Held("unqualified position correspondence")
+        key=canonical_json(x.position)
+        if subjects.setdefault(x.role,key)!=key:
+            raise Held("different positions for one role")
+        roles.setdefault(x.role,[]).append(x.activities)
+    # Empirical positions are disjoint full tuples. Preserve the denominator,
+    # including source positions with no supplied channel.
+    by_position={}
+    for cell in finding.receipt.material()["complete_output_cells"]:
+        pos=canonical_json(cell["output_states"][:-2])
+        motif=canonical_json(cell["output_states"][-2:])
+        by_position.setdefault(pos,{})[motif]=cell["raw_count"]
+    if not set(subjects.values())<=by_position.keys():
+        raise Held("position outside admitted response domain")
+    motifs={}
+    for pos,counts in by_position.items():
+        n=sum(counts.values())
+        locations={name:paths for name,paths in roles.items() if subjects[name]==pos}
+        for motif,count in counts.items():
+            row=motifs.setdefault(motif,dict(total=0,positions={},potential_channels={}))
+            row["total"]+=count
+            row["positions"][pos]=dict(count=count,n=n,within=F(count,n) if n else None)
+            if count:
+                row["potential_channels"].update(locations)
+    total=sum(row["total"] for row in motifs.values())
+    memo={}
+    for row in motifs.values():
+        row["prevalence"]=F(row["total"],total)
+        for v in row["positions"].values():
+            v["reverse"]=F(v["count"],row["total"]) if row["total"] else None
+        selected=row.pop("potential_channels")
+        row["modeled_roles"]=tuple(sorted(selected))
+        row["positive_positions"]=sum(v["count"]>0 for v in row["positions"].values())
+        if not selected:
+            row["capacity"]=None
+        else:
+            if row["modeled_roles"] not in memo:
+                memo[row["modeled_roles"]]=field.capacity(selected,withdrawn=withdrawn)
+            row["capacity"]=memo[row["modeled_roles"]]
+    _resolve(s,finding)
+    return dict(observation=finding.receipt.ref,history=field.scope,channels=tuple(channels),
+                withdrawn=tuple(withdrawn),motifs=motifs,institutional_alignment=None,
+                actual_encounters=None,hegemony=None)
