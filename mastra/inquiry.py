@@ -131,7 +131,7 @@ class Study:
     def _partition(self, name, states):
         role = self.meanings[name]
         if (not role.positive or not role.negative or role.positive & role.negative
-                or role.positive | role.negative != states):
+                or role.positive | role.negative != frozenset(states)):
             raise Held(f"unclassified or ambiguous response role: {name}")
 
     def _question(self, pair, grounds, threshold):
