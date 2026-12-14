@@ -1,0 +1,177 @@
+"""Practical security under different histories and unequal access to news.
+
+The alternatives, decision jurisdictions and means of learning are supplied
+premises. Solve for possibility across them, without probabilities or actors.
+"""
+from dataclasses import dataclass
+from itertools import combinations
+import z3 as z
+from mastra.families import Held
+from mastra.field import minimal_hits
+
+
+@dataclass(frozen=True)
+class Notice:
+    at: int
+    audience: str
+    source: str
+    # One public content token per history, in declared history order.
+    contents: tuple[str,...]
+    # Earlier activities required for delivery. Absence at the deadline
+    # is itself observable to the specified audience.
+    via: tuple[str,...] = ()
+
+
+@dataclass(frozen=True)
+class Strategy:
+    controllers: frozenset
+    # One feasible contingent implementation per minimal set of controllers.
+    # Each row lists its active keys and their original sources.
+    branches: tuple
+
+
+@dataclass(frozen=True)
+class Security:
+    scope: tuple
+    withdrawn: frozenset
+    demands: tuple
+    # Reach if each history were perfectly known, worst-case count with
+    # actual information, then count of the SAME roles secure in every case.
+    retrospective: tuple
+    guaranteed_count: int
+    guaranteed_same: int
+    strategies: tuple
+    exhaustive: bool
+    cuts: tuple | None
+
+
+class Horizon:
+    """Matched scenarios of the same decision problem.
+
+    Under the supplied correspondence the same choice key has the same
+    date, meaning and deciding office in every history. The offices can
+    coordinate before uncertainty resolves, then act on local notices only.
+    Each Field encodes resolved material constraints, NOT local knowledge.
+    """
+    def __init__(self, fields, offices, notices, *, correspondence):
+        fields,notices = tuple(fields),tuple(notices)
+        if not fields or not correspondence:
+            raise Held("explicit historical alternatives and correspondence required")
+        first = fields[0]
+        keys = first.rules.keys()
+        free = keys-first.committed
+        if set(offices)!=free or not all(offices.values()):
+            raise Held("decision jurisdiction required")
+        for f in fields:
+            if (f.unknown or f.committed!=first.committed or f.rules.keys()!=keys
+                    or any(f.rules[k].at!=first.rules[k].at for k in keys)):
+                raise Held("unmatched choices, commitments or unresolved history")
+        for n in notices:
+            if (not n.source or n.audience not in offices.values() or
+                    len(n.contents)!=len(fields) or not all(type(c) is str and c for c in n.contents)
+                    or any(k not in keys or first.rules[k].at>=n.at for k in n.via)):
+                raise Held("unbound notice or delivery too late")
+        self.fields = fields
+        self.scope = (tuple(f.scope for f in fields),tuple(sorted(offices.items())),
+                      notices,correspondence)
+        self.solver = z.Solver()
+        self.solver.set(timeout=10000)
+        self.rows = []
+        self.controls = {}
+        for f in fields:
+            # Reuse the actual joint resource, timing and admission constraints.
+            x = {k:z.FreshBool("course") for k in keys}
+            rename = [(f.choices[k],x[k]) for k in keys]
+            self.solver.add(*(z.substitute(t,*rename) for t in f.solver.assertions()))
+            self.rows.append(x)
+            for k in free:
+                for v in f.rules[k].veto:
+                    self.controls.setdefault(v,[]).append(x[k])
+        self.controls = {v:z.Or(*xs) for v,xs in self.controls.items()}
+        for i,j in combinations(range(len(fields)),2):
+            def different(n):
+                # 0 denotes no delivery. A positive code identifies content,
+                # never a hidden history identifier.
+                def message(h):
+                    delivery = z.And(*(self.rows[h][a] for a in n.via))
+                    return z.If(delivery,n.contents.index(n.contents[h])+1,0)
+                return message(i)!=message(j)
+            for k in free:
+                learned = [different(n) for n in notices if n.audience==offices[k]
+                           and n.at<=first.rules[k].at]
+                self.solver.add(z.Implies(self.rows[i][k]!=self.rows[j][k],z.Or(*learned)))
+        if not self._sat():
+            raise Held("incompatible historical premises")
+
+    def _sat(self,*args):
+        result = self.solver.check(*args)
+        if result==z.unknown:
+            raise Held(self.solver.reason_unknown())
+        return result==z.sat
+
+    def assess(self, demands, *, withdrawn=(), budget=64, cut_budget=2048):
+        """Each role has alternative conjunctions as in Field.capacity.
+        Cuts here defeat the joint guarantee, not necessarily each role.
+        """
+        if not demands or type(budget) is not int or budget<1:
+            raise ValueError("roles and positive strategy budget required")
+        demands = {r:tuple(tuple(path) for path in paths) for r,paths in demands.items()}
+        withdrawn = frozenset(withdrawn)
+        known = tuple(f.capacity(demands,withdrawn=withdrawn)[0] for f in self.fields)
+        rows = [tuple(z.Or(*(z.And(*(x[k] for k in path)) for path in paths))
+                      for paths in demands.values()) for x in self.rows]
+        same = tuple(z.And(*column) for column in zip(*rows))
+
+        def maximum(groups):
+            lo,hi = 0,min(known)
+            while lo<hi:
+                n = (lo+hi+1)//2
+                if self._sat(*(z.AtLeast(*group,n) for group in groups)):
+                    lo = n
+                else:
+                    hi = n-1
+            return lo
+
+        def deny(names):
+            return [z.Not(self.controls[v]) for v in names if v in self.controls]
+        def used():
+            m = self.solver.model()
+            return frozenset(v for v,expr in self.controls.items()
+                             if z.is_true(m.eval(expr,model_completion=True)))
+
+        self.solver.push()
+        try:
+            self.solver.add(*deny(withdrawn))
+            if not self._sat():
+                raise Held("inconsistent withdrawal premise")
+            count = maximum(rows)
+            stable = maximum([same]) if count else 0
+            strategies = []
+            complete = True
+            cuts = None
+            if stable==len(demands):
+                self.solver.add(*same)
+                while self._sat():
+                    if len(strategies)>=budget:
+                        complete = False
+                        break
+                    # Remove entire controllers, allowing a different policy.
+                    # Minimize dependence, not activity count or cost.
+                    keep = used()
+                    for v in sorted(keep):
+                        if self._sat(*deny((self.controls.keys()-keep)|{v})):
+                            keep = used()
+                    if not self._sat(*deny(self.controls.keys()-keep)):
+                        raise Held("lost strategy witness")
+                    model = self.solver.model()
+                    branches = tuple(tuple((k,f.rules[k].source) for k,t in x.items()
+                                     if z.is_true(model.eval(t,model_completion=True)))
+                                     for f,x in zip(self.fields,self.rows))
+                    strategies.append(Strategy(keep,branches))
+                    self.solver.add(z.Or(*deny(keep)))
+                if complete:
+                    cuts = minimal_hits([s.controllers for s in strategies],cut_budget)
+            return Security(self.scope,withdrawn,tuple(demands.items()),known,count,stable,
+                            tuple(strategies),complete,cuts)
+        finally:
+            self.solver.pop()
