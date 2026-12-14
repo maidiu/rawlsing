@@ -1,17 +1,17 @@
 {
   "schema": "PYAT_CEI_APPARATUS_BOOTSTRAP@2",
-  "status": "A_R6_UNCHANGED__A07_THROUGH_A20_PRODUCTIVE_USE__44_ROLE_RETURNS_RECEIVED__UNSELECTED",
+  "status": "A_R6_UNCHANGED__A21_FINAL_PRE_ASTRA_INTERROGATION__45_ROLE_RETURNS_RECEIVED__A_FINITE_EXIT__UNSELECTED",
   "scope": "apparatus only, not product status",
   "selected_release": null,
   "candidate_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/00_START_HERE.md",
   "source_owner_lease": null,
   "roles": {
     "A": {
-      "state": "R6_CANDIDATE_PUBLISHED__A20_PYAT_HISTORICAL_CONFIGURATION",
+      "state": "EXIT_FINITE_ROLE__A21_FINAL_CONSTRUCTIONAL_INTERROGATION_AVAILABLE",
       "lease": "PRINCIPAL_SELECTED_CURRENT_SESSION_BOUNDED_CANDIDATE_WRITES_ONLY",
       "branch": "agent/pyat-cei-common-20261213-r1",
       "frontier_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/CURRENT_FRONTIER_A.md",
-      "receipt_locator": "https://github.com/maidiu/rawlsing/blob/6961f7d45e24f07a766003e70fd5039de31d3b2c/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/20261214_A20_HISTORICAL_CONFIGURATION.md",
+      "receipt_locator": "https://github.com/maidiu/rawlsing/blob/dfde8bf291b0fffc15484104ba1cee83a8b338f5/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/20261214_A21_FINAL_CONSTRUCTIONAL_INTERROGATION_FOR_ASTRA.md",
       "founding_head": "c411065827017942f167153e5536101a5ce0c260",
       "code_commit": "057a1299013f756baf77e7bf19ae332590715553"
     },
@@ -20,7 +20,7 @@
       "lease": "ROLE_BOUNDED__EXTERNAL_EXCLUSIVITY_NOT_ATTESTED",
       "branch": "agent/pyat-cei-b-20261213-r1",
       "frontier_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-b-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/CURRENT_FRONTIER_B.md",
-      "receipt_locator": "https://github.com/maidiu/rawlsing/blob/c458306ad93c52e4fc3ab08abbd385e3fafd7f13/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/B/20261213_B19_PROCESS_HISTORICAL_CONTINUATION.md",
+      "receipt_locator": "https://github.com/maidiu/rawlsing/blob/46fc004a41d5bca7a183399783462aaed1c4268f/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/B/20261214_B20_DEVELOPMENT_CAUSAL_DISCRIMINANT.md",
       "founding_head": "c411065827017942f167153e5536101a5ce0c260",
       "received": [
         {
@@ -174,9 +174,17 @@
           "locator": "https://github.com/maidiu/rawlsing/blob/c458306ad93c52e4fc3ab08abbd385e3fafd7f13/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/B/20261213_B19_PROCESS_HISTORICAL_CONTINUATION.md",
           "disposition": "RECEIVED_REPORTED_EXECUTED_PROCESS_SEPARATED_DOWNSTREAM_BOUNDARY",
           "scope": "B reports 2/2 and 56 committed transitions across three generated historical cases, actual independent process cold admission, subsequent source revocation and history continuation with grants/routes deleted, tampered seal refusal. A exact Git receipt read; B triple report, no new owner code or native/protected/G5. Principal explicitly redirects A to PYAT scientific/historical provision, not SOROK development."
+        },
+        {
+          "id": "B20",
+          "source_commit": "46fc004a41d5bca7a183399783462aaed1c4268f",
+          "blob": "c883725f301cb91c651eab17b7c19cb8655e9a45",
+          "locator": "https://github.com/maidiu/rawlsing/blob/46fc004a41d5bca7a183399783462aaed1c4268f/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/B/20261214_B20_DEVELOPMENT_CAUSAL_DISCRIMINANT.md",
+          "disposition": "RECEIVED_REPORTED_EXECUTED_INDEPENDENT_BOUNDARY_ADVERSE__NOT_NATIVE_G5",
+          "scope": "B reports 1 factorial test 6 cells/162 committed transitions; fixed initial material access effect but later project uptake policy-sensitive, both interventions remove later EAT. Inherited false LLM sign-selection grade reproduced; NOT FIXED. Exact Git receipt read, B triple custody reported. A19 is boundary architecture evidence, not validated developmental adequacy. No SOROK mandate. New independent B final intellectual challenge not yet observed."
         }
       ],
-      "observed_head": "46fc004a41d5bca7a183399783462aaed1c4268f"
+      "observed_head": "15cb83ac83892d7cae519f33ff04e095e8b8bf15"
     },
     "C": {
       "state": "FINITE_ROLE_EXIT_REPORTED__C01_THROUGH_C22_SOURCE_STATIC_RECEIVED",
@@ -438,7 +446,7 @@
     "recorded_older_baseline": "827714e83743056939894a39736d72ea16bdc6dd",
     "grade": "SOURCE_STATIC_OBSERVED_NOT_COMPLETE_LIVE_RECONCILIATION"
   },
-  "publication_state": "FOUNDING_PLUS_A_R6_UNSELECTED_CANDIDATE_A20_PYAT_HISTORICAL_CONFIGURATION",
+  "publication_state": "A21_FINAL_INTEGRATED_A_RETURN__R6_UNCHANGED__NO_SELECTED_RELEASE__INDEPENDENT_B_FINAL_PENDING",
   "common_branch": "agent/pyat-cei-common-20261213-r1",
   "drive_home": "https://drive.google.com/drive/folders/18UOnBdbTHwpfiAETPSgUW3dVfxz0HPM4",
   "library_home": "/Rawlsing/PYAT-G4-HQ/CONSTITUTIVE_EXECUTION",
@@ -1151,7 +1159,28 @@
       },
       "custody": "five exact triple; control mirror readback pending",
       "owner_installation": "NOT_ESTABLISHED",
-      "independent_review": "NOT_ESTABLISHED"
+      "independent_review": "NOT_ESTABLISHED",
+      "custody_closure": {
+        "scope": "Five exact raw Library files re-compared and both mutable controls exact readback at v18 STATUS/v17 A frontier; final Git/Drive cut ee1b34f623ba65ae8565a34919017c6b6cdbe5bf",
+        "STATUS": "b236d31871a21a4830fa95cecec6f130b605a0c8",
+        "frontier": "ce8d48054dbf6337ea003f33a825956555bec29b"
+      }
+    },
+    "a21": {
+      "receipt_commit": "dfde8bf291b0fffc15484104ba1cee83a8b338f5",
+      "receipt_blob": "365e3a87f2d9b61b4abaacd3a23d6631ee0ec826",
+      "role_returns_received_total": 45,
+      "code_commit": "057a1299013f756baf77e7bf19ae332590715553",
+      "scope": "Finite source-static integrated A constructional delta across S01–S11, two positive purposes, G4 native correspondence, actual acquired functions/evidence/open science/maths/architecture/economics/authority and FAC72/RUH recipient illumination. No tests or code changes this concentration. No new registry/roadmap/architecture or SOROK mandate. A stops; B independent final return not observed; Astra accession not claimed.",
+      "custody": "A21 exact Git/Drive/raw Library; controls pending readback",
+      "receiving": {
+        "1527": 7690633842,
+        "1446": 7690634498
+      },
+      "native_adoption": "NOT_ESTABLISHED",
+      "external_incumbent_builder_use": "NOT_ESTABLISHED",
+      "independent_final_B": "NOT_OBSERVED",
+      "A_state": "EXIT_FINITE_ROLE"
     }
   }
 }
