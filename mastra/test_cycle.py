@@ -11,7 +11,7 @@ def study(e):
     # Synthetic contrast for this experiment only. No general inference from
     # numerically equal codes of different items.
     meanings = {k:Reading(name,(k,),"test-1",frozenset([canonical_json("1")]),
-                          "fixture affirmative" if k not in "XW" else "")
+                          "fixture affirmative" if k not in "XW" else "",frozenset([canonical_json("0")]))
                 for k,name in zip("XWYZPQAB",("resources","credentials","priority",
                 "membership","property","redistribution","authority","obedience"))}
     return Study(e["cold"],e["menu"]["entitlement"]["question"].query_ref,
@@ -55,7 +55,7 @@ def test_cycle(tmp_path, mode):
     e["path"].unlink()
     assert s.investigate(q).receipt.ref==result.receipt.ref
     old = len(s.numerical)
-    s.meanings["P"] = replace(s.meanings["P"],edition="test-2",positive=frozenset([canonical_json("0")]))
+    s.meanings["P"] = replace(s.meanings["P"],edition="test-2",negative=s.meanings["P"].positive,positive=frozenset([canonical_json("0")]))
     with pytest.raises(Held):
         s.investigate(q)
     changed = s.investigate(next(x for x in s.propose() if x.axes==q.axes))
@@ -145,3 +145,31 @@ def test_terminal(tmp_path,mode):
     fresh._resolver.record = replace(fresh._resolver.record,currentness="REVOKED")
     with pytest.raises(ValueError):
         serve(s,finding,authority,opened,[parent])
+
+
+def test_nonbasis_definition_and_unclassified_role(tmp_path,monkeypatch):
+    import B08_ECONOMY_FIXTURE as fixture
+    e=acquire(tmp_path,"ALIGNED")
+    s=study(e)
+    s.learn("XWYZ")
+    s.learn("XWPQ")
+    original=s.meanings["P"]
+    s.meanings["P"]=replace(original,negative=frozenset())
+    with pytest.raises(Held,match="unclassified"):
+        s.investigate(s.propose()[0])
+    s.meanings["P"]=original
+    prior=fixture._query
+    def revised(*args,**kwargs):
+        q=prior(*args,**kwargs)
+        topo=dict(q.target_arity_and_topology)
+        components=list(topo["components"])
+        components[-1]=dict(components[-1],target_domain_replay_ref=fixture._ref("TARGET_DOMAIN","P-v2"))
+        topo["components"]=components
+        return type(q)(typed_state=q.typed_state,authority_snapshot_refs=q.authority_snapshot_refs,
+                       dependency_refs=q.dependency_refs,producer_replay_locator_or_reference_root=
+                       q.producer_replay_locator_or_reference_root,
+                       **{**q.semantic_fields,"target_arity_and_topology":topo})
+    monkeypatch.setattr(fixture,"_query",revised)
+    with pytest.raises(Held,match="shared component definition changed: P"):
+        s.investigate(s.propose()[0],issuer=lambda axes:issue_followup(e,targets=axes)[0])
+    assert not s.acquired and not s.findings and len(s.panels)==2

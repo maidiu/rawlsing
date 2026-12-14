@@ -6,7 +6,7 @@ changes the contrast, never the source definition. No original issuance.
 from dataclasses import dataclass
 from itertools import combinations, product
 from fractions import Fraction as F
-from rawlsing_next.pre553_empirical_objects import canonical_json, semantic_hash
+from rawlsing_next.pre553_empirical_objects import canonical_json, semantic_hash, exact_ref
 from rawlsing_next.pre553_s04_dhikr_comparative import DHIKRComparisonRequest
 from mastra.families import Basis, Bound, Event, Held, identify, match
 from mastra.predict import cells, forecast
@@ -21,6 +21,7 @@ class Reading:
     # as canonical JSON. The complement need not mean opposition.
     positive: frozenset
     contrast: str
+    negative: frozenset
 
 
 @dataclass(frozen=True)
@@ -28,6 +29,7 @@ class Panel:
     axes: tuple
     receipt: object
     scores: dict
+    components: tuple
 
 
 @dataclass(frozen=True)
@@ -89,12 +91,26 @@ class Study:
         if (m["state"] != "OBSERVED_FULL_CASE_SUPPORT" or
                 m["raw_source_eligible_n"] != m["raw_selected_full_case_n"]):
             raise Held("incomplete observation for common-frame contrast")
-        return r
+        # A18 compares each query to the basis. Two later queries may
+        # share a target absent from that basis. Pin its full I03 definition
+        # across the study, including domain replay and authority identities.
+        owner = next(p for p in (self.cold,*self.acquired)
+                     if p._question_root() == r["selected_product_root"])
+        query = owner._question_query(r["selected_query_ref"])
+        defs = {exact_ref(c["target_ref"]):canonical_json(c)
+                for c in query.target_arity_and_topology["components"]}
+        selected = {a:defs[self.refs[a]] for a in axes}
+        for panel in self.panels.values():
+            for name, definition in panel.components:
+                if name in selected and selected[name] != definition:
+                    raise Held(f"shared component definition changed: {name}")
+        return dict(r, components=tuple(selected.items()))
 
     def learn(self, axes, *, budget=32):
         axes = tuple(axes)
         self._roles(axes)
-        a = self._read(axes)["answer"]
+        read = self._read(axes)
+        a = read["answer"]
         scores = {}
         for i, name in enumerate(axes):
             if name in self.positions:
@@ -104,13 +120,19 @@ class Study:
                 self.numerical[key] = forecast(a,i,tuple(j for j in range(len(axes)) if j!=i),
                                                budget=budget)
             scores[name] = self.numerical[key]
-        self.panels[axes] = Panel(axes,a,scores)
+        self.panels[axes] = Panel(axes,a,scores,read["components"])
         return self.panels[axes]
 
     def _comparison(self, a, b):
         r, s = self.meanings[a], self.meanings[b]
         if not r.contrast or r.contrast != s.contrast or not r.positive or not s.positive:
             raise ValueError("no common comparison semantics")
+
+    def _partition(self, name, states):
+        role = self.meanings[name]
+        if (not role.positive or not role.negative or role.positive & role.negative
+                or role.positive | role.negative != states):
+            raise Held(f"unclassified or ambiguous response role: {name}")
 
     def _question(self, pair, grounds, threshold):
         axes = self.positions + pair
@@ -150,6 +172,8 @@ class Study:
         self._roles(q.axes)
         if q.meanings != tuple(self.meanings[a] for a in q.axes):
             raise Held("meaning changed, regenerate interpretation")
+        if not set(q.grounds) <= {p.receipt.ref for p in self.panels.values()}:
+            raise Held("missing question grounds")
         for panel in self.panels.values():
             if panel.receipt.ref in q.grounds:
                 if self._read(panel.axes)["answer"].ref != panel.receipt.ref:
@@ -179,8 +203,8 @@ class Study:
                 constraints.append(Bound(basis,answer.content_hash,
                                          Event(panel.axes,frozenset([c])),mass,mass))
         pos = self.meanings[a].positive, self.meanings[b].positive
-        if not pos[0] <= domains[a] or not pos[1] <= domains[b]:
-            raise Held("contrast outside admitted state domain")
+        for name in (a,b):
+            self._partition(name, domains[name])
         agree = frozenset((x,y) for x,y in product(domains[a],domains[b])
                           if (x in pos[0]) == (y in pos[1]))
         result = identify({k:sorted(v) for k,v in domains.items()},basis,constraints,
@@ -216,9 +240,8 @@ class Study:
         a,b = q.axes[-2:]
         pos = self.meanings[a].positive, self.meanings[b].positive
         raw = cells(panel.receipt)
-        for i,p in zip((-2,-1),pos):
-            if not p <= {c[i] for c,n in raw}:
-                raise Held("unadmitted response coding")
+        for i,name in zip((-2,-1),(a,b)):
+            self._partition(name, {c[i] for c,n in raw})
         counts = {}
         for c,n in raw:
             if not n:
