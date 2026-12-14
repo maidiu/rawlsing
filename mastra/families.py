@@ -229,6 +229,7 @@ def identify(domains, basis, bounds, event, given=match(), *, cell_budget=65536,
 class Separation:
     # Two feasible target tables giving different decisions despite identical
     # proposed observations. Empty if no such pair can exist.
+    example: dict
     conflict: tuple
     selected: tuple | None
     rejected: tuple
@@ -251,9 +252,10 @@ def separate(domains, basis, bounds, focus, decision, offers, *, cell_budget=655
     rejected = []
     peak = 0
     conflict = ()
-    for offer in ((), *map(tuple,offers)):
-        if offer and not conflict:
-            break
+    offers = tuple(map(tuple,offers))
+    if not all(offers):
+        raise ValueError("empty candidate measurement")
+    for offer in ((), *offers):
         questions = tuple(Event(a,frozenset()) for a in (focus,offer))
         solver = z.Solver()
         solver.set(timeout=timeout_ms)
@@ -271,11 +273,14 @@ def separate(domains, basis, bounds, focus, decision, offers, *, cell_budget=655
             if result == z.unknown:
                 raise Held(solver.reason_unknown())
             return result == z.sat
-        if not offer and not sat():
-            raise Inconsistent("no common law")
+        if not offer:
+            if not sat():
+                raise Inconsistent("no common law")
+            model = solver.model()
+            example = {k:n for k,v in x.items() if (n:=model.eval(v).as_long())}
         solver.add(dx != dy, *(a[k] == b[k] for k in a))
         if not sat():
-            return Separation(conflict,offer,tuple(rejected),peak)
+            return Separation(example,conflict,offer,tuple(rejected),peak)
         model = solver.model()
         def witness(t):
             return {k:n for k,v in t.items() if (n:=model.eval(v).as_long())}
@@ -284,4 +289,4 @@ def separate(domains, basis, bounds, focus, decision, offers, *, cell_budget=655
             conflict = pair
         else:
             rejected.append((offer,witness(a),pair))
-    return Separation(conflict,None,tuple(rejected),peak)
+    return Separation(example,conflict,None,tuple(rejected),peak)

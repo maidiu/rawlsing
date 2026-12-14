@@ -179,11 +179,8 @@ class Study:
                 if self._read(panel.axes)["answer"].ref != panel.receipt.ref:
                     raise Held("changed grounds")
 
-    def bounds(self, q, *, given=None):
-        """Ask whether the contrasts already follow from retained observations."""
-        self._live(q)
-        a,b = q.axes[-2:]
-        self._comparison(a,b)
+    def evidence(self):
+        """Revalidate every retained joint before reasoning over their margins."""
         obs = self.cold.read_s04(self.basis_ref).observation_scope.material()
         basis = Basis(semantic_hash(obs["source_universe_ref"]),semantic_hash(obs["source_release_ref"]),
                       semantic_hash(obs["source_measure_basis_ref"]),semantic_hash(obs["source_response_semantics_ref"]),
@@ -202,6 +199,14 @@ class Study:
                 mass = F(n,basis.frame[1])
                 constraints.append(Bound(basis,answer.content_hash,
                                          Event(panel.axes,frozenset([c])),mass,mass))
+        return basis,{a:tuple(sorted(v)) for a,v in domains.items()},tuple(constraints)
+
+    def bounds(self, q, *, given=None):
+        """Ask whether the contrasts already follow from retained observations."""
+        self._live(q)
+        a,b = q.axes[-2:]
+        self._comparison(a,b)
+        basis,domains,constraints = self.evidence()
         pos = self.meanings[a].positive, self.meanings[b].positive
         for name in (a,b):
             self._partition(name, domains[name])
