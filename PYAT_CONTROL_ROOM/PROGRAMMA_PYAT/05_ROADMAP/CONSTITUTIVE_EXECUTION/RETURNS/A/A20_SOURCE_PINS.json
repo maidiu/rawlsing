@@ -1,0 +1,742 @@
+{
+  "scope": "Detached generated PYAT temporal joint; 78 previously composed PYAT-side source/fixture objects and 3 additional source objects; not all imported or exercised; no SOROK code",
+  "prior_A19_manifest_blob": "126295ce88929ce46f60e5ed3ae54c2019d2a051",
+  "inherited_78": [
+    {
+      "path": "B04_SELECTED_PROJECTION_TESTS.py",
+      "source": {
+        "commit": "37d25caf585b00bc7390afb92a025ddac45985e7",
+        "path": "PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/B/B04_SELECTED_PROJECTION_TESTS.py",
+        "blob": "777c97fa119852782636421d0c6ada03feaf1fe5"
+      },
+      "composed_blob": "777c97fa119852782636421d0c6ada03feaf1fe5"
+    },
+    {
+      "path": "B04_SELECTED_READER_COURT.py",
+      "source": {
+        "commit": "37d25caf585b00bc7390afb92a025ddac45985e7",
+        "path": "PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/B/B04_SELECTED_READER_COURT.py",
+        "blob": "1af312dcecd3ade5cc423f3e9c4567a42b2d8743"
+      },
+      "composed_blob": "1af312dcecd3ade5cc423f3e9c4567a42b2d8743"
+    },
+    {
+      "path": "B05_RETAINED_RECURSION_COURT.py",
+      "source": {
+        "commit": "41fa7949b0b73fa99d02ce8b79d6ac1e3065e423",
+        "path": "PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/B/B05_RETAINED_RECURSION_COURT.py",
+        "blob": "dcc1ca1c547a109b386011e1ac6b5470f74adfe1"
+      },
+      "composed_blob": "dcc1ca1c547a109b386011e1ac6b5470f74adfe1"
+    },
+    {
+      "path": "B08_ECONOMY_FIXTURE.py",
+      "source": {
+        "commit": "bc4dd2171d384c4d02380f569e7222a0bfa888e7",
+        "path": "PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/B/B08_ECONOMY_FIXTURE.py",
+        "blob": "c6102fd442b6547ae8417da6dd9a5b0e72a4b5c0"
+      },
+      "composed_blob": "c6102fd442b6547ae8417da6dd9a5b0e72a4b5c0"
+    },
+    {
+      "path": "B10_SELECTED_ROUTING_COURT.py",
+      "source": {
+        "commit": "5c5a5f0f7fe6ed17f27c85ae20d8840751d8310d",
+        "path": "PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/B/B10_SELECTED_ROUTING_COURT.py",
+        "blob": "feaf48996aed1cec87fec821db66f605b727932e"
+      },
+      "composed_blob": "feaf48996aed1cec87fec821db66f605b727932e"
+    },
+    {
+      "path": "B15_SELECTED_CONCEPT_COURT.py",
+      "source": {
+        "commit": "c287bd6ed147ef29d29b5ca77511da9f7764a61b",
+        "path": "PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/B/B15_SELECTED_CONCEPT_COURT.py",
+        "blob": "a13e5a60d4cd981ec9c58af67cd4957d4a3060ea"
+      },
+      "composed_blob": "a13e5a60d4cd981ec9c58af67cd4957d4a3060ea"
+    },
+    {
+      "path": "native_priority_readers.py",
+      "source": {
+        "commit": "8ec6886cd1e5d3939bf56fcc4622ab85c9c4af16",
+        "path": "data/ddm_build_copy/recovery_integration/semantic_relation_R1_through_Job3/R1_20260825/PRE_MAIN_RECONCILIATION_R1/PROJECT_INHERITANCE_R1/CAMPAIGNS/N028_FIELD_FORGE/HISTORICAL_VISION_SOURCE_LEDGER_20261122/EXTERNAL_STRUCTURAL_EVIDENCE/native_priority_readers.py",
+        "blob": "97168f879adaea2cffa35ca89ff6eed92ec70a37"
+      },
+      "composed_blob": "97168f879adaea2cffa35ca89ff6eed92ec70a37"
+    },
+    {
+      "path": "rawlsing_next/_pre553_c11_execution_view.py",
+      "source": {
+        "commit": "eac0b1a123a0a197c4ba7be6f12b32210f6bc412",
+        "path": "rawlsing_next/_pre553_c11_execution_view.py",
+        "blob": "b6f41cb76cc70af21e196115d95796b401cdafc4"
+      },
+      "composed_blob": "b6f41cb76cc70af21e196115d95796b401cdafc4"
+    },
+    {
+      "path": "rawlsing_next/_pre553_country_preparation.py",
+      "source": {
+        "commit": "eac0b1a123a0a197c4ba7be6f12b32210f6bc412",
+        "path": "rawlsing_next/_pre553_country_preparation.py",
+        "blob": "99650d83322696b9d6f2fb4212d4ce5b175485de"
+      },
+      "composed_blob": "99650d83322696b9d6f2fb4212d4ce5b175485de"
+    },
+    {
+      "path": "rawlsing_next/_pre553_direct_i02_sourcefree.py",
+      "source": {
+        "commit": "eac0b1a123a0a197c4ba7be6f12b32210f6bc412",
+        "path": "rawlsing_next/_pre553_direct_i02_sourcefree.py",
+        "blob": "451727511af7f727b082c518aae2f4a3dbe2ba3a"
+      },
+      "composed_blob": "451727511af7f727b082c518aae2f4a3dbe2ba3a"
+    },
+    {
+      "path": "rawlsing_next/_pre553_external_i02_certificate.py",
+      "source": {
+        "commit": "eac0b1a123a0a197c4ba7be6f12b32210f6bc412",
+        "path": "rawlsing_next/_pre553_external_i02_certificate.py",
+        "blob": "2af16c6d9097333570a3417519995bd8dc7fcaa0"
+      },
+      "composed_blob": "2af16c6d9097333570a3417519995bd8dc7fcaa0"
+    },
+    {
+      "path": "rawlsing_next/_pre553_query_common.py",
+      "source": {
+        "commit": "eac0b1a123a0a197c4ba7be6f12b32210f6bc412",
+        "path": "rawlsing_next/_pre553_query_common.py",
+        "blob": "cdc78e67abb6cf4491afe6b9d8a3bf3679db6845"
+      },
+      "composed_blob": "cdc78e67abb6cf4491afe6b9d8a3bf3679db6845"
+    },
+    {
+      "path": "rawlsing_next/_pre553_query_eval.py",
+      "source": {
+        "commit": "eac0b1a123a0a197c4ba7be6f12b32210f6bc412",
+        "path": "rawlsing_next/_pre553_query_eval.py",
+        "blob": "37a61bdaade6a75c345e3c65a16f7e14755272b9"
+      },
+      "composed_blob": "37a61bdaade6a75c345e3c65a16f7e14755272b9"
+    },
+    {
+      "path": "rawlsing_next/_pre553_query_predicate.py",
+      "source": {
+        "commit": "eac0b1a123a0a197c4ba7be6f12b32210f6bc412",
+        "path": "rawlsing_next/_pre553_query_predicate.py",
+        "blob": "f10484fd01d5cd61f50decbb97622f62b42361f6"
+      },
+      "composed_blob": "f10484fd01d5cd61f50decbb97622f62b42361f6"
+    },
+    {
+      "path": "rawlsing_next/_pre553_verified_semantic_range.py",
+      "source": {
+        "commit": "eac0b1a123a0a197c4ba7be6f12b32210f6bc412",
+        "path": "rawlsing_next/_pre553_verified_semantic_range.py",
+        "blob": "bd3b2bcc9cb244942d0257ede87c4a64a020af8b"
+      },
+      "composed_blob": "bd3b2bcc9cb244942d0257ede87c4a64a020af8b"
+    },
+    {
+      "path": "rawlsing_next/field_forge_conditional_support.py",
+      "source": {
+        "commit": "eac0b1a123a0a197c4ba7be6f12b32210f6bc412",
+        "path": "rawlsing_next/field_forge_conditional_support.py",
+        "blob": "a70decb20747d84cbcbe27d1280babc6de88ef33"
+      },
+      "composed_blob": "a70decb20747d84cbcbe27d1280babc6de88ef33"
+    },
+    {
+      "path": "rawlsing_next/field_forge_generic_empirical_ingress.py",
+      "source": {
+        "commit": "eac0b1a123a0a197c4ba7be6f12b32210f6bc412",
+        "path": "rawlsing_next/field_forge_generic_empirical_ingress.py",
+        "blob": "fef4c6ec13e0c764db0b542c86272bcfd616c485"
+      },
+      "composed_blob": "fef4c6ec13e0c764db0b542c86272bcfd616c485"
+    },
+    {
+      "path": "rawlsing_next/pre553_asked_eligible_raw_distribution.py",
+      "source": {
+        "commit": "eac0b1a123a0a197c4ba7be6f12b32210f6bc412",
+        "path": "rawlsing_next/pre553_asked_eligible_raw_distribution.py",
+        "blob": "2c9ab29aa3b7446132af87d3c4a3fe31a3ece757"
+      },
+      "composed_blob": "2c9ab29aa3b7446132af87d3c4a3fe31a3ece757"
+    },
+    {
+      "path": "rawlsing_next/pre553_batch_runner.py",
+      "source": {
+        "commit": "eac0b1a123a0a197c4ba7be6f12b32210f6bc412",
+        "path": "rawlsing_next/pre553_batch_runner.py",
+        "blob": "e72d892525112b2e4f040792c3cc474ea1447985"
+      },
+      "composed_blob": "e72d892525112b2e4f040792c3cc474ea1447985"
+    },
+    {
+      "path": "rawlsing_next/pre553_c11_ingest.py",
+      "source": {
+        "commit": "eac0b1a123a0a197c4ba7be6f12b32210f6bc412",
+        "path": "rawlsing_next/pre553_c11_ingest.py",
+        "blob": "fcc4fc2a540d5592d8801afc85fca44e7f8e89d6"
+      },
+      "composed_blob": "fcc4fc2a540d5592d8801afc85fca44e7f8e89d6"
+    },
+    {
+      "path": "rawlsing_next/pre553_c11_integrity.py",
+      "source": {
+        "commit": "eac0b1a123a0a197c4ba7be6f12b32210f6bc412",
+        "path": "rawlsing_next/pre553_c11_integrity.py",
+        "blob": "cfc244282afa628108d41b1f54c3c76ee98adb22"
+      },
+      "composed_blob": "cfc244282afa628108d41b1f54c3c76ee98adb22"
+    },
+    {
+      "path": "rawlsing_next/pre553_c11_repository.py",
+      "source": {
+        "commit": "eac0b1a123a0a197c4ba7be6f12b32210f6bc412",
+        "path": "rawlsing_next/pre553_c11_repository.py",
+        "blob": "10e16948793f7bdb6718311485ed49dd1900d7b4"
+      },
+      "composed_blob": "10e16948793f7bdb6718311485ed49dd1900d7b4"
+    },
+    {
+      "path": "rawlsing_next/pre553_carrier_execution.py",
+      "source": {
+        "commit": "eac0b1a123a0a197c4ba7be6f12b32210f6bc412",
+        "path": "rawlsing_next/pre553_carrier_execution.py",
+        "blob": "ad1164f21f5f7422a03a19b1b856636edb89cb03"
+      },
+      "composed_blob": "ad1164f21f5f7422a03a19b1b856636edb89cb03"
+    },
+    {
+      "path": "rawlsing_next/pre553_country_numeric_carrier.py",
+      "source": {
+        "commit": "eac0b1a123a0a197c4ba7be6f12b32210f6bc412",
+        "path": "rawlsing_next/pre553_country_numeric_carrier.py",
+        "blob": "9293aec33100b981a448f519a5b4ced10a32fe2a"
+      },
+      "composed_blob": "9293aec33100b981a448f519a5b4ced10a32fe2a"
+    },
+    {
+      "path": "rawlsing_next/pre553_direct_estate_i03.py",
+      "source": {
+        "commit": "eac0b1a123a0a197c4ba7be6f12b32210f6bc412",
+        "path": "rawlsing_next/pre553_direct_estate_i03.py",
+        "blob": "9fd39efb858be48c6883e0238266a4991ac6de49"
+      },
+      "composed_blob": "9fd39efb858be48c6883e0238266a4991ac6de49"
+    },
+    {
+      "path": "rawlsing_next/pre553_discovery_adaptive.py",
+      "source": {
+        "commit": "eac0b1a123a0a197c4ba7be6f12b32210f6bc412",
+        "path": "rawlsing_next/pre553_discovery_adaptive.py",
+        "blob": "58e32770381fa8d901701d6a2c676f28261aa3e3"
+      },
+      "composed_blob": "58e32770381fa8d901701d6a2c676f28261aa3e3"
+    },
+    {
+      "path": "rawlsing_next/pre553_discovery_exact.py",
+      "source": {
+        "commit": "eac0b1a123a0a197c4ba7be6f12b32210f6bc412",
+        "path": "rawlsing_next/pre553_discovery_exact.py",
+        "blob": "9727614ac3e898b5e74950ba4f7e85059384e2d3"
+      },
+      "composed_blob": "9727614ac3e898b5e74950ba4f7e85059384e2d3"
+    },
+    {
+      "path": "rawlsing_next/pre553_distinct_cold_i03_batch.py",
+      "source": {
+        "commit": "eac0b1a123a0a197c4ba7be6f12b32210f6bc412",
+        "path": "rawlsing_next/pre553_distinct_cold_i03_batch.py",
+        "blob": "d9ce764deb47f32ae4ec30b8da0184c600a5eac8"
+      },
+      "composed_blob": "d9ce764deb47f32ae4ec30b8da0184c600a5eac8"
+    },
+    {
+      "path": "rawlsing_next/pre553_distinct_cold_s04_batch.py",
+      "source": {
+        "commit": "eac0b1a123a0a197c4ba7be6f12b32210f6bc412",
+        "path": "rawlsing_next/pre553_distinct_cold_s04_batch.py",
+        "blob": "5eb250313dad214c7a625e678b181ce95c928699"
+      },
+      "composed_blob": "5eb250313dad214c7a625e678b181ce95c928699"
+    },
+    {
+      "path": "rawlsing_next/pre553_durable_empirical_closure.py",
+      "source": {
+        "commit": "eac0b1a123a0a197c4ba7be6f12b32210f6bc412",
+        "path": "rawlsing_next/pre553_durable_empirical_closure.py",
+        "blob": "968e85ea4a640d9230f3b5cd1ae5e814caec5fa3"
+      },
+      "composed_blob": "968e85ea4a640d9230f3b5cd1ae5e814caec5fa3"
+    },
+    {
+      "path": "rawlsing_next/pre553_durable_empirical_fragments.py",
+      "source": {
+        "commit": "eac0b1a123a0a197c4ba7be6f12b32210f6bc412",
+        "path": "rawlsing_next/pre553_durable_empirical_fragments.py",
+        "blob": "b29ef20ba71ecb193ba39bbb5df33718ed3792c8"
+      },
+      "composed_blob": "b29ef20ba71ecb193ba39bbb5df33718ed3792c8"
+    },
+    {
+      "path": "rawlsing_next/pre553_durable_learned_lifecycle.py",
+      "source": {
+        "commit": "eac0b1a123a0a197c4ba7be6f12b32210f6bc412",
+        "path": "rawlsing_next/pre553_durable_learned_lifecycle.py",
+        "blob": "3d4e8f5b04688c56b7dd13a7e60512c6cb7611d1"
+      },
+      "composed_blob": "3d4e8f5b04688c56b7dd13a7e60512c6cb7611d1"
+    },
+    {
+      "path": "rawlsing_next/pre553_empirical_authority.py",
+      "source": {
+        "commit": "eac0b1a123a0a197c4ba7be6f12b32210f6bc412",
+        "path": "rawlsing_next/pre553_empirical_authority.py",
+        "blob": "ca65a7fd4d52f0c44447434559b1d09412e7aa39"
+      },
+      "composed_blob": "ca65a7fd4d52f0c44447434559b1d09412e7aa39"
+    },
+    {
+      "path": "rawlsing_next/pre553_empirical_objects.py",
+      "source": {
+        "commit": "eac0b1a123a0a197c4ba7be6f12b32210f6bc412",
+        "path": "rawlsing_next/pre553_empirical_objects.py",
+        "blob": "87a030bf075d1ebd250d916021df4e1ed0557053"
+      },
+      "composed_blob": "87a030bf075d1ebd250d916021df4e1ed0557053"
+    },
+    {
+      "path": "rawlsing_next/pre553_empirical_query.py",
+      "source": {
+        "commit": "eac0b1a123a0a197c4ba7be6f12b32210f6bc412",
+        "path": "rawlsing_next/pre553_empirical_query.py",
+        "blob": "ca6bac37c2e9d40376f907a74cf849d3a3092fa6"
+      },
+      "composed_blob": "ca6bac37c2e9d40376f907a74cf849d3a3092fa6"
+    },
+    {
+      "path": "rawlsing_next/pre553_interpretation_qualification.py",
+      "source": {
+        "commit": "eac0b1a123a0a197c4ba7be6f12b32210f6bc412",
+        "path": "rawlsing_next/pre553_interpretation_qualification.py",
+        "blob": "35bad900bca082e49e69485ebc101fcef805f3d6"
+      },
+      "composed_blob": "35bad900bca082e49e69485ebc101fcef805f3d6"
+    },
+    {
+      "path": "rawlsing_next/pre553_issued_workload.py",
+      "source": {
+        "commit": "eac0b1a123a0a197c4ba7be6f12b32210f6bc412",
+        "path": "rawlsing_next/pre553_issued_workload.py",
+        "blob": "08a1540c260010e77c3b3b33ca8c175b7b2c8bea"
+      },
+      "composed_blob": "08a1540c260010e77c3b3b33ca8c175b7b2c8bea"
+    },
+    {
+      "path": "rawlsing_next/pre553_learned_empirical_adjudication.py",
+      "source": {
+        "commit": "eac0b1a123a0a197c4ba7be6f12b32210f6bc412",
+        "path": "rawlsing_next/pre553_learned_empirical_adjudication.py",
+        "blob": "761db5924639eacf1c7c8b78a209326c1c51e2c5"
+      },
+      "composed_blob": "761db5924639eacf1c7c8b78a209326c1c51e2c5"
+    },
+    {
+      "path": "rawlsing_next/pre553_learned_world_composition.py",
+      "source": {
+        "commit": "eac0b1a123a0a197c4ba7be6f12b32210f6bc412",
+        "path": "rawlsing_next/pre553_learned_world_composition.py",
+        "blob": "adbcc3316920c708580097dfe9f5aef4c9ca82fb"
+      },
+      "composed_blob": "adbcc3316920c708580097dfe9f5aef4c9ca82fb"
+    },
+    {
+      "path": "rawlsing_next/pre553_native_workload_binding.py",
+      "source": {
+        "commit": "eac0b1a123a0a197c4ba7be6f12b32210f6bc412",
+        "path": "rawlsing_next/pre553_native_workload_binding.py",
+        "blob": "56919f78327ac4480de186004bb8f3c579db7659"
+      },
+      "composed_blob": "56919f78327ac4480de186004bb8f3c579db7659"
+    },
+    {
+      "path": "rawlsing_next/pre553_parquet_carrier.py",
+      "source": {
+        "commit": "eac0b1a123a0a197c4ba7be6f12b32210f6bc412",
+        "path": "rawlsing_next/pre553_parquet_carrier.py",
+        "blob": "9dad6713a3aae66717d4ab046e802a72c9b2aa90"
+      },
+      "composed_blob": "9dad6713a3aae66717d4ab046e802a72c9b2aa90"
+    },
+    {
+      "path": "rawlsing_next/pre553_physical_c11_bridge.py",
+      "source": {
+        "commit": "eac0b1a123a0a197c4ba7be6f12b32210f6bc412",
+        "path": "rawlsing_next/pre553_physical_c11_bridge.py",
+        "blob": "3e3497a6eb730524be33bb3d453f6cc63565052c"
+      },
+      "composed_blob": "3e3497a6eb730524be33bb3d453f6cc63565052c"
+    },
+    {
+      "path": "rawlsing_next/pre553_physical_decoder.py",
+      "source": {
+        "commit": "eac0b1a123a0a197c4ba7be6f12b32210f6bc412",
+        "path": "rawlsing_next/pre553_physical_decoder.py",
+        "blob": "ebebe14b496d17a7d6cd1f1d2b58e6fefa9b1545"
+      },
+      "composed_blob": "ebebe14b496d17a7d6cd1f1d2b58e6fefa9b1545"
+    },
+    {
+      "path": "rawlsing_next/pre553_prepared_saved_i03.py",
+      "source": {
+        "commit": "eac0b1a123a0a197c4ba7be6f12b32210f6bc412",
+        "path": "rawlsing_next/pre553_prepared_saved_i03.py",
+        "blob": "77c7468ff2ec86b286bbc55161ab404e18fc3c19"
+      },
+      "composed_blob": "77c7468ff2ec86b286bbc55161ab404e18fc3c19"
+    },
+    {
+      "path": "rawlsing_next/pre553_r5_codec.py",
+      "source": {
+        "commit": "eac0b1a123a0a197c4ba7be6f12b32210f6bc412",
+        "path": "rawlsing_next/pre553_r5_codec.py",
+        "blob": "f5f64d9b8b6c9af1d1b755f86b44fe43a8e741b7"
+      },
+      "composed_blob": "f5f64d9b8b6c9af1d1b755f86b44fe43a8e741b7"
+    },
+    {
+      "path": "rawlsing_next/pre553_route_b_production.py",
+      "source": {
+        "commit": "eac0b1a123a0a197c4ba7be6f12b32210f6bc412",
+        "path": "rawlsing_next/pre553_route_b_production.py",
+        "blob": "5b28d6c0c4f9bc032088cf660834ad574b8c8446"
+      },
+      "composed_blob": "5b28d6c0c4f9bc032088cf660834ad574b8c8446"
+    },
+    {
+      "path": "rawlsing_next/pre553_runtime_authority.py",
+      "source": {
+        "commit": "eac0b1a123a0a197c4ba7be6f12b32210f6bc412",
+        "path": "rawlsing_next/pre553_runtime_authority.py",
+        "blob": "896c7094124a4aaea23eec550178e4bf8e73ac68"
+      },
+      "composed_blob": "896c7094124a4aaea23eec550178e4bf8e73ac68"
+    },
+    {
+      "path": "rawlsing_next/pre553_runtime_composition.py",
+      "source": {
+        "commit": "eac0b1a123a0a197c4ba7be6f12b32210f6bc412",
+        "path": "rawlsing_next/pre553_runtime_composition.py",
+        "blob": "3753c183ddb25b1b0eb0ce84db1868f39f50d3fa"
+      },
+      "composed_blob": "3753c183ddb25b1b0eb0ce84db1868f39f50d3fa"
+    },
+    {
+      "path": "rawlsing_next/pre553_runtime_context.py",
+      "source": {
+        "commit": "eac0b1a123a0a197c4ba7be6f12b32210f6bc412",
+        "path": "rawlsing_next/pre553_runtime_context.py",
+        "blob": "4fc50793871e176f164442c04ef2501eba9d5dfa"
+      },
+      "composed_blob": "4fc50793871e176f164442c04ef2501eba9d5dfa"
+    },
+    {
+      "path": "rawlsing_next/pre553_s04_determinicity_cycle.py",
+      "source": {
+        "commit": "eac0b1a123a0a197c4ba7be6f12b32210f6bc412",
+        "path": "rawlsing_next/pre553_s04_determinicity_cycle.py",
+        "blob": "eaf83cf340ddbe10fc8c53c4dd57d0f1afd247c2"
+      },
+      "composed_blob": "eaf83cf340ddbe10fc8c53c4dd57d0f1afd247c2"
+    },
+    {
+      "path": "rawlsing_next/pre553_s04_dhikr_comparative.py",
+      "source": {
+        "commit": "eac0b1a123a0a197c4ba7be6f12b32210f6bc412",
+        "path": "rawlsing_next/pre553_s04_dhikr_comparative.py",
+        "blob": "4db55a5d82fbea630a0a8e9eeed29dcd84ca9748"
+      },
+      "composed_blob": "4db55a5d82fbea630a0a8e9eeed29dcd84ca9748"
+    },
+    {
+      "path": "rawlsing_next/pre553_s04_dynamic_research.py",
+      "source": {
+        "commit": "eac0b1a123a0a197c4ba7be6f12b32210f6bc412",
+        "path": "rawlsing_next/pre553_s04_dynamic_research.py",
+        "blob": "248b231277c7a9a2803d0ec9f0efc134a2afcb88"
+      },
+      "composed_blob": "608dfc61683a753957a29f151102ebd7c0ae1242"
+    },
+    {
+      "path": "rawlsing_next/pre553_s04_ff01_consumer.py",
+      "source": {
+        "commit": "eac0b1a123a0a197c4ba7be6f12b32210f6bc412",
+        "path": "rawlsing_next/pre553_s04_ff01_consumer.py",
+        "blob": "527eecbd3d5c0e980fe63b95229565441c310ce8"
+      },
+      "composed_blob": "527eecbd3d5c0e980fe63b95229565441c310ce8"
+    },
+    {
+      "path": "rawlsing_next/pre553_s04_first_consumer.py",
+      "source": {
+        "commit": "eac0b1a123a0a197c4ba7be6f12b32210f6bc412",
+        "path": "rawlsing_next/pre553_s04_first_consumer.py",
+        "blob": "1364521fdf9cf789ea107d2afd9199bd8c38929d"
+      },
+      "composed_blob": "1364521fdf9cf789ea107d2afd9199bd8c38929d"
+    },
+    {
+      "path": "rawlsing_next/pre553_s04_general_joint_algebra.py",
+      "source": {
+        "commit": "eac0b1a123a0a197c4ba7be6f12b32210f6bc412",
+        "path": "rawlsing_next/pre553_s04_general_joint_algebra.py",
+        "blob": "fd45ff372783b7d4f787be1fb9aaed05563579c3"
+      },
+      "composed_blob": "fd45ff372783b7d4f787be1fb9aaed05563579c3"
+    },
+    {
+      "path": "rawlsing_next/pre553_s04_i05_reception.py",
+      "source": {
+        "commit": "eac0b1a123a0a197c4ba7be6f12b32210f6bc412",
+        "path": "rawlsing_next/pre553_s04_i05_reception.py",
+        "blob": "069f320782498fa4513e2a565954daa540d188d6"
+      },
+      "composed_blob": "069f320782498fa4513e2a565954daa540d188d6"
+    },
+    {
+      "path": "rawlsing_next/pre553_s04_observed_research.py",
+      "source": {
+        "commit": "eac0b1a123a0a197c4ba7be6f12b32210f6bc412",
+        "path": "rawlsing_next/pre553_s04_observed_research.py",
+        "blob": "55428b2fe66490ca92770ca4d7cc374b5e98da85"
+      },
+      "composed_blob": "55428b2fe66490ca92770ca4d7cc374b5e98da85"
+    },
+    {
+      "path": "rawlsing_next/pre553_s04_partially_identified_repertoire.py",
+      "source": {
+        "commit": "eac0b1a123a0a197c4ba7be6f12b32210f6bc412",
+        "path": "rawlsing_next/pre553_s04_partially_identified_repertoire.py",
+        "blob": "54b069d6b61e27efbc67469da8642d8fbe61b757"
+      },
+      "composed_blob": "58f493b46e5bd62beb29c94ec901bcea0010b7cd"
+    },
+    {
+      "path": "rawlsing_next/pre553_s04_research_batch.py",
+      "source": {
+        "commit": "eac0b1a123a0a197c4ba7be6f12b32210f6bc412",
+        "path": "rawlsing_next/pre553_s04_research_batch.py",
+        "blob": "6a0d2f5911f8d2939c95140c9c1b8ee6f1d6953c"
+      },
+      "composed_blob": "6a0d2f5911f8d2939c95140c9c1b8ee6f1d6953c"
+    },
+    {
+      "path": "rawlsing_next/pre553_s04_uncertain_repertoire.py",
+      "source": {
+        "commit": "eac0b1a123a0a197c4ba7be6f12b32210f6bc412",
+        "path": "rawlsing_next/pre553_s04_uncertain_repertoire.py",
+        "blob": "172643f6f866d4a026fbe28c3f55fe6b4394abbf"
+      },
+      "composed_blob": "73f1e7cec2e208597d5cdacd68541904ea90df0e"
+    },
+    {
+      "path": "rawlsing_next/pre553_s2e_exact_conservation.py",
+      "source": {
+        "commit": "eac0b1a123a0a197c4ba7be6f12b32210f6bc412",
+        "path": "rawlsing_next/pre553_s2e_exact_conservation.py",
+        "blob": "b3fd84f6a3cc69aaa4f704d69f935ac67add8706"
+      },
+      "composed_blob": "b3fd84f6a3cc69aaa4f704d69f935ac67add8706"
+    },
+    {
+      "path": "rawlsing_next/pre553_saved_c11_admission.py",
+      "source": {
+        "commit": "eac0b1a123a0a197c4ba7be6f12b32210f6bc412",
+        "path": "rawlsing_next/pre553_saved_c11_admission.py",
+        "blob": "22749addc1fca5f0b90e12728847c390aafa7a84"
+      },
+      "composed_blob": "22749addc1fca5f0b90e12728847c390aafa7a84"
+    },
+    {
+      "path": "rawlsing_next/pre553_saved_durable_delivery.py",
+      "source": {
+        "commit": "eac0b1a123a0a197c4ba7be6f12b32210f6bc412",
+        "path": "rawlsing_next/pre553_saved_durable_delivery.py",
+        "blob": "774cfc1234489d10a15d8b6e2107da44dfeba797"
+      },
+      "composed_blob": "79b16534f40eec435c0b6b76ea2097f1a39e0755"
+    },
+    {
+      "path": "rawlsing_next/pre553_source_backed_c11_facade.py",
+      "source": {
+        "commit": "eac0b1a123a0a197c4ba7be6f12b32210f6bc412",
+        "path": "rawlsing_next/pre553_source_backed_c11_facade.py",
+        "blob": "f5d22ea6d4efb0f5ef53e38c0924b7002ecae988"
+      },
+      "composed_blob": "f5d22ea6d4efb0f5ef53e38c0924b7002ecae988"
+    },
+    {
+      "path": "rawlsing_next/pre553_source_direct_parquet_estate.py",
+      "source": {
+        "commit": "eac0b1a123a0a197c4ba7be6f12b32210f6bc412",
+        "path": "rawlsing_next/pre553_source_direct_parquet_estate.py",
+        "blob": "e8622ac6bf59c4d1ec052e21410e63aab7dd9aa1"
+      },
+      "composed_blob": "e8622ac6bf59c4d1ec052e21410e63aab7dd9aa1"
+    },
+    {
+      "path": "rawlsing_next/tests/test_pre553_country_numeric_carrier.py",
+      "source": {
+        "commit": "eac0b1a123a0a197c4ba7be6f12b32210f6bc412",
+        "path": "rawlsing_next/tests/test_pre553_country_numeric_carrier.py",
+        "blob": "e20ceec573f23da0db79ef71d9f7917a2a9dd48c"
+      },
+      "composed_blob": "e20ceec573f23da0db79ef71d9f7917a2a9dd48c"
+    },
+    {
+      "path": "rawlsing_next/tests/test_pre553_discovery_adaptive.py",
+      "source": {
+        "commit": "eac0b1a123a0a197c4ba7be6f12b32210f6bc412",
+        "path": "rawlsing_next/tests/test_pre553_discovery_adaptive.py",
+        "blob": "fb7d00ad0ee2690dede339dd029476b64158824b"
+      },
+      "composed_blob": "fb7d00ad0ee2690dede339dd029476b64158824b"
+    },
+    {
+      "path": "rawlsing_next/tests/test_pre553_discovery_exact.py",
+      "source": {
+        "commit": "eac0b1a123a0a197c4ba7be6f12b32210f6bc412",
+        "path": "rawlsing_next/tests/test_pre553_discovery_exact.py",
+        "blob": "b53039aeb95e012993c5233a7575c1dad5a14929"
+      },
+      "composed_blob": "b53039aeb95e012993c5233a7575c1dad5a14929"
+    },
+    {
+      "path": "rawlsing_next/tests/test_pre553_distinct_cold_i03_batch.py",
+      "source": {
+        "commit": "eac0b1a123a0a197c4ba7be6f12b32210f6bc412",
+        "path": "rawlsing_next/tests/test_pre553_distinct_cold_i03_batch.py",
+        "blob": "1a45619205af111bcd1a1d8ef82214b7bd96fd6c"
+      },
+      "composed_blob": "1a45619205af111bcd1a1d8ef82214b7bd96fd6c"
+    },
+    {
+      "path": "rawlsing_next/tests/test_pre553_empirical_query.py",
+      "source": {
+        "commit": "eac0b1a123a0a197c4ba7be6f12b32210f6bc412",
+        "path": "rawlsing_next/tests/test_pre553_empirical_query.py",
+        "blob": "11fffaaff13ee3fde6e9d0e537814d0cc1f1fd07"
+      },
+      "composed_blob": "11fffaaff13ee3fde6e9d0e537814d0cc1f1fd07"
+    },
+    {
+      "path": "rawlsing_next/tests/test_pre553_s04_general_joint_algebra.py",
+      "source": {
+        "commit": "eac0b1a123a0a197c4ba7be6f12b32210f6bc412",
+        "path": "rawlsing_next/tests/test_pre553_s04_general_joint_algebra.py",
+        "blob": "e7b984c183834e749b46463943e10b35325e22f4"
+      },
+      "composed_blob": "e7b984c183834e749b46463943e10b35325e22f4"
+    },
+    {
+      "path": "rawlsing_next/tests/test_pre553_s04_observed_research.py",
+      "source": {
+        "commit": "eac0b1a123a0a197c4ba7be6f12b32210f6bc412",
+        "path": "rawlsing_next/tests/test_pre553_s04_observed_research.py",
+        "blob": "175bc3cf9bdf4917c87ad9a95ca3fa0c1801c37d"
+      },
+      "composed_blob": "175bc3cf9bdf4917c87ad9a95ca3fa0c1801c37d"
+    },
+    {
+      "path": "rawlsing_next/tests/test_pre553_s04_partially_identified_repertoire.py",
+      "source": {
+        "commit": "eac0b1a123a0a197c4ba7be6f12b32210f6bc412",
+        "path": "rawlsing_next/tests/test_pre553_s04_partially_identified_repertoire.py",
+        "blob": "fdd6cffd41511da8d98f03b87a748926330e7882"
+      },
+      "composed_blob": "fdd6cffd41511da8d98f03b87a748926330e7882"
+    },
+    {
+      "path": "rawlsing_next/tests/test_pre553_s04_uncertain_repertoire.py",
+      "source": {
+        "commit": "eac0b1a123a0a197c4ba7be6f12b32210f6bc412",
+        "path": "rawlsing_next/tests/test_pre553_s04_uncertain_repertoire.py",
+        "blob": "1a9046b9b7efa6a814cbaf871f807d559d7b0963"
+      },
+      "composed_blob": "1a9046b9b7efa6a814cbaf871f807d559d7b0963"
+    },
+    {
+      "path": "rawlsing_next/tests/test_pre553_source_backed_c11_facade.py",
+      "source": {
+        "commit": "eac0b1a123a0a197c4ba7be6f12b32210f6bc412",
+        "path": "rawlsing_next/tests/test_pre553_source_backed_c11_facade.py",
+        "blob": "daf9368a0c3ff277da0b46c4f27e4686c1de8b12"
+      },
+      "composed_blob": "daf9368a0c3ff277da0b46c4f27e4686c1de8b12"
+    },
+    {
+      "path": "relational_context.py",
+      "source": {
+        "commit": "8ec6886cd1e5d3939bf56fcc4622ab85c9c4af16",
+        "path": "data/ddm_build_copy/recovery_integration/semantic_relation_R1_through_Job3/R1_20260825/PRE_MAIN_RECONCILIATION_R1/PROJECT_INHERITANCE_R1/CAMPAIGNS/N028_FIELD_FORGE/HISTORICAL_VISION_SOURCE_LEDGER_20261122/EXTERNAL_STRUCTURAL_EVIDENCE/relational_context.py",
+        "blob": "12d318b6eea82482b871e65a14aab24d4a3e21cc"
+      },
+      "composed_blob": "5e80eb7c53a59fa311937543aaf4ee17023a6421"
+    },
+    {
+      "path": "authored_world_handoff.py",
+      "source": {
+        "blob": "2f1c53e4168037e3ad22f63dccaad14a30561438",
+        "commit": "8ec6886cd1e5d3939bf56fcc4622ab85c9c4af16"
+      },
+      "composed_blob": "d827e5ec711cdeb496791b0bae7b8be707355480"
+    },
+    {
+      "path": "test_repertoire_world_handoff.py",
+      "source": {
+        "blob": "37dec00d3963c63cc2da9f2ccdbec3e9a93b44de",
+        "commit": "8ec6886cd1e5d3939bf56fcc4622ab85c9c4af16"
+      },
+      "composed_blob": "37dec00d3963c63cc2da9f2ccdbec3e9a93b44de"
+    }
+  ],
+  "additional_3": [
+    {
+      "path": "WORKER_RETURNS/PYAT-F7-P07-RECOVERY/candidate/temporal_method_candidate.py",
+      "source_commit": "f8fe03cc6e6a482f428bed9e03c08e50ce1e6479",
+      "source_blob": "f93fc79c182b1962dc3b3a25915b8d93afe7e5c7",
+      "executed_blob": "cba9d06e3d0021bc953fd7951848b902f7da8683"
+    },
+    {
+      "path": "WORKER_RETURNS/PYAT-F7-P07-RECOVERY/candidate/test_temporal_method_candidate.py",
+      "source_commit": "f8fe03cc6e6a482f428bed9e03c08e50ce1e6479",
+      "source_blob": "dbcd2c626560776b70902c3f542b92bb997f2083",
+      "executed_blob": "dbcd2c626560776b70902c3f542b92bb997f2083"
+    },
+    {
+      "path": "rawlsing_next/pre553_source_relations.py",
+      "source_commit": "eac0b1a123a0a197c4ba7be6f12b32210f6bc412",
+      "source_blob": "5b67e3f98a5faf95a6c82700af2346fef6e306a5",
+      "executed_blob": "5b67e3f98a5faf95a6c82700af2346fef6e306a5"
+    }
+  ],
+  "composition_patches": [
+    "738ba169ac70057397a9a145d9845861d7848f84",
+    "abc44941781a9afc58a47f2902f0c1b8b8726b20",
+    "4da676464de6339687c396c2d84b967d23259f45"
+  ],
+  "new_patch": {
+    "path": "A20_P07_DIRECT_OWNER.patch",
+    "blob": "97fecc863f70834ebcfe3c60cdde9c9a81391074",
+    "owner_path": "WORKER_RETURNS/PYAT-F7-P07-RECOVERY/candidate/temporal_method_candidate.py",
+    "preimage": "f93fc79c182b1962dc3b3a25915b8d93afe7e5c7",
+    "postimage": "cba9d06e3d0021bc953fd7951848b902f7da8683"
+  },
+  "new_court": {
+    "path": "A20_TEMPORAL_JOINT_COURT.py",
+    "blob": "d9b0c73056d516c9f40242eedba4a14376484b17"
+  }
+}
