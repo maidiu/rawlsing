@@ -1,0 +1,8 @@
+admitted incumbent proposals [] takeups [] later EAT [] final 0 0 9.0
+admitted same-operation proposals [] takeups [] later EAT [] final 0 0 9.0
+admitted defer-rest-takeup proposals [] takeups [] later EAT [] final 0 0 9.0
+excluded incumbent proposals [(3, 'EAT', 'EAT', 'nutrition', 'PROPOSE'), (14, 'EAT', 'REST', 'rest', 'PROPOSE'), (24, 'EAT', 'REST', 'rest', 'PROPOSE'), (25, 'EAT', 'EAT', 'nutrition', 'PROPOSE')] takeups [(24, 'rest', 'PROPOSE'), (25, 'nutrition', 'PROPOSE'), (26, 'nutrition', 'PROPOSE')] later EAT [25, 26, 27] final 4 3 8.0
+excluded same-operation proposals [(3, 'EAT', 'EAT', 'nutrition', 'PROPOSE'), (14, 'EAT', 'REST', 'rest', 'ABSTAIN'), (24, 'EAT', 'REST', 'rest', 'ABSTAIN')] takeups [] later EAT [] final 1 0 11.0
+excluded defer-rest-takeup proposals [(3, 'EAT', 'EAT', 'nutrition', 'PROPOSE'), (14, 'EAT', 'REST', 'rest', 'PROPOSE'), (24, 'EAT', 'REST', 'rest', 'PROPOSE')] takeups [(24, 'rest', 'ABSTAIN')] later EAT [] final 3 0 11.0
+.
+1 passed in 8.86s
