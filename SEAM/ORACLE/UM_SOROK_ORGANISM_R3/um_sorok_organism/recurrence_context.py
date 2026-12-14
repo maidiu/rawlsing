@@ -40,6 +40,25 @@ def configuration(row):
                    for s in row['sources']], key=lambda s: s['family'])
 
 
+def comparison_status(a, b):
+    """Distinguish observable coverage from an actual configuration contrast.
+
+    Legacy missing semantic identity is unknown, never evidence of change.
+    Compare meaning coverage for shared formed identities, without treating
+    different actual form rosters or mediation as missing semantic coverage.
+    """
+    if [s['family'] for s in a] != [s['family'] for s in b]:
+        return 'DIFFERENT_RECEIPT_FAMILY_COVERAGE_NOT_PSYCHIC_CONTRAST'
+    def meanings(rows):
+        return {x['form_ref']: bool(x.get('meaning_digest'))
+                for s in rows if s['family']=='COACTIVATION'
+                for x in s['configuration'] if isinstance(x,dict) and 'form_ref' in x}
+    left,right=meanings(a),meanings(b)
+    if any(left[k]!=right[k] for k in left.keys() & right.keys()):
+        return 'DIFFERENT_MEANING_WITNESS_COVERAGE_NOT_PSYCHIC_CONTRAST'
+    return None
+
+
 def recurrent_context(rows, actor, current_event, clock, *, min_span=8):
     """One bounded local comparison, using already qualified receipt rows.
 
@@ -83,17 +102,18 @@ def recurrent_context(rows, actor, current_event, clock, *, min_span=8):
         # actual observations, but separate them from comparable contrasts.
         recurring = configuration(group[0])
         families = tuple(s['family'] for s in recurring)
-        same_roster = lambda r: tuple(s['family'] for s in configuration(r)) == families
-        contrast = [r for r in prior if same_roster(r) and _key(configuration(r)) != key][-2:]
-        incomparable = [r for r in prior if not same_roster(r)][-2:]
-        comparable_current = current_families == families
+        comparable = lambda r: comparison_status(recurring, configuration(r)) is None
+        contrast = [r for r in prior if comparable(r) and _key(configuration(r)) != key][-2:]
+        incomparable = [r for r in prior if not comparable(r)][-2:]
+        status = comparison_status(recurring, current_configuration)
+        comparable_current = status is None
         out.append({'actor': actor, 'as_of_clock': clock,
                     'location': scope[0], 'operation': scope[1], 'perceived_company': deepcopy(scope[2]),
                     'recurring_configuration': recurring,
                     'prior_support': deepcopy(selected), 'prior_qualified_contrasts': deepcopy(contrast),
                     'current_receipt': deepcopy(current),
                     'current_matches': (current_key == key) if comparable_current else None,
-                    **({'current_comparison_status': 'DIFFERENT_RECEIPT_FAMILY_COVERAGE_NOT_PSYCHIC_CONTRAST'}
+                    **({'current_comparison_status': status}
                        if not comparable_current else {}),
                     **({'prior_incomparable_observations': deepcopy(incomparable)} if incomparable else {}),
                     'sampled_prior_support_count': len(group),

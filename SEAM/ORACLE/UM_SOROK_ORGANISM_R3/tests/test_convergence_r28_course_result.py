@@ -42,8 +42,9 @@ class NewCourseDesk(unittest.TestCase):
     def test_native_new_reporting_does_not_retroactively_release_old_periods(self):
         # Existing unrelated desk causes earlier policy records to be retained.
         # The new local desk must NOT report them as its historical service.
-        for take in (False,True):
-            with self.subTest(take=take),TemporaryDirectory() as d:
+        for mode in ('none','broad','particular'):
+            take=mode!='none'
+            with self.subTest(mode=mode),TemporaryDirectory() as d:
                 original=service();phase={'name':'quiet'};offers=[];chosen=[]
                 def cb(task,p):
                     if task=='actor_attempt':
@@ -52,9 +53,14 @@ class NewCourseDesk(unittest.TestCase):
                             self.assertEqual(len(rows),1);return {'task':task,'practical_option_id':rows[0]['option_id']}
                     if task=='development' and phase['name']=='inspect':
                         rows=[q for q in p.get('historically_possible_lived_affects',[]) if q['source_kind']=='OWN_MATERIAL_COURSE_RESULT']
-                        offers.extend(deepcopy(rows));self.assertEqual(len(rows),1)
+                        offers.extend(deepcopy(rows))
+                        broad=[q for q in rows if 'acquisition_relation' not in q['own_material_course_scope']]
+                        particular=[q for q in rows if 'acquisition_relation' in q['own_material_course_scope']]
+                        self.assertEqual(len(broad),1);self.assertEqual(len(particular),1)
+                        self.assertEqual(broad[0]['own_material_course_source'],particular[0]['own_material_course_source'])
                         if take:
-                            chosen.append(rows[0]);return {'task':task,'candidates':[{'kind':'ACQUIRE_ACTIVITY_AFFECT','basis':rows[0],
+                            basis=(particular if mode=='particular' else broad)[0]
+                            chosen.append(basis);return {'task':task,'candidates':[{'kind':'ACQUIRE_ACTIVITY_AFFECT','basis':basis,
                                 'affect_name':'A limited return','personal_sense':'The work brings some means, not necessarily all that was due.',
                                 'course_orientation':'APPROACH'}]}
                     return original.proposal(task,p)
@@ -77,7 +83,8 @@ class NewCourseDesk(unittest.TestCase):
                     fs=[f for f in a['forms'].values() if f.get('lived_affect',{}).get('basis',{}).get('own_material_course_source')==src]
                     self.assertEqual(len(fs),int(take))
                     if take:
-                        f=fs[0];self.assertTrue(lived_affect_standing(materialize(a,w),f))
+                        f=fs[0];self.assertEqual(f['lived_affect']['basis'],chosen[0])
+                        self.assertTrue(lived_affect_standing(materialize(a,w),f))
                         bad=deepcopy(w);bad['prospective_policy_period_records']=[]
                         self.assertFalse(lived_affect_standing(materialize(a,bad),f))
                     r.background(2,[]);a=r.ledger.actor('parent')[1];w=r.ledger.world()[1]

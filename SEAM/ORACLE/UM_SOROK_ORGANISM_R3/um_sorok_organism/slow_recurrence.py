@@ -4,12 +4,12 @@ No acquired state, personality class, probability, new motive, action or world
 right is minted. This is a narrow evidence reader preceding optional semantics.
 """
 from collections import Counter
-from .types import canonical, copy, digest
+from .types import canonical, copy, digest, stable_id
 from .recurrence_context import recurrent_context
 
 
 def _coactivation_configuration(actor, path, episode, form_stands, origin_clocks):
-    from .relational_metabolism import _coactivation_receipt
+    from .relational_metabolism import _coactivation_receipt,coactivation_form_matches_receipt
     r = _coactivation_receipt(actor, path)
     if not r or r.get('participated') is not True or r.get('not_actor_conscious_or_causal_proof') is not True:
         return None
@@ -18,10 +18,9 @@ def _coactivation_configuration(actor, path, episode, form_stands, origin_clocks
             or r.get('receipt_clock') != episode['clock'] or r.get('location') != episode['location']
             or r.get('received_cue_refs') != sorted(episode.get('received_sign_refs', []))):
         return None
-    # A mediated current needs its own as-of relation owner; don't silently
-    # collapse a changed mediation to the same observed configuration.
-    if r.get('operative_mediations'):
-        return None
+    # Use the existing exact as-of relational effect owner. Neither
+    # dropping the whole receipt nor silently flattening mediation into
+    # its directly recruited sources conserves the acquisition complex.
     direct = r.get('direct_form_refs')
     inhibited = r.get('reached_inhibited_form_refs')
     origins = r.get('form_origin_digests')
@@ -36,10 +35,30 @@ def _coactivation_configuration(actor, path, episode, form_stands, origin_clocks
         if (not isinstance(f, dict) or f.get('actor') != actor['id']
                 or not isinstance(f.get('origin'), list) or not f['origin']
                 or any(type(e) is not str or e not in origin_clocks or origin_clocks[e] > before for e in f['origin'])
-                or digest(f['origin']) != origins[ref] or not form_stands(f)):
+                or not coactivation_form_matches_receipt(f,ref,r) or not form_stands(f)):
             return None
+        meanings=r.get('form_meaning_digests',{})
         configuration.append({'form_ref': ref, 'origin_digest': origins[ref],
+                              **({'meaning_digest':meanings[ref]} if ref in meanings else {}),
                               'situated_role': 'DIRECT' if ref in direct else 'REACHED_INHIBITED'})
+    mediations=r.get('operative_mediations',[])
+    if not isinstance(mediations,list) or len(mediations)>8:return None
+    if mediations:
+        from .relational_metabolism import coactivation_mediation_at_receipt
+        seen=set()
+        for m in mediations:
+            if not isinstance(m,dict) or not isinstance(m.get('motif_ref'),str) or m['motif_ref'] in seen:return None
+            seen.add(m['motif_ref'])
+            actual=coactivation_mediation_at_receipt(actor,r,m['motif_ref'])
+            if not actual or actual['receipt_effect']!=m:return None
+            # Retain the operative relation and exact historical version
+            # in the comparison key. Mere same operation, labels or form
+            # IDs do not establish recurrent organization.
+            configuration.append({'situated_role':'MEDIATED',
+                **{k:copy(actual[k]) for k in ('motif_ref','motif_origin_digest','motif_effect_digest',
+                     'motif_effect_revision_ref','source_form_refs','inhibited_source_refs')},
+                'effect':copy(actual['effect'])})
+        configuration[len(origins):]=sorted(configuration[len(origins):],key=lambda q:q['motif_ref'])
     return {'family': 'COACTIVATION', 'receipt_ref': r['id'], 'receipt_digest': digest(r),
             'configuration': configuration}
 
@@ -98,24 +117,34 @@ def situated_recurrence_context(actor, experience, event):
     missing receipts, compressed periods, adult backfill or passage of time.
     Current standing is conservative; this is not a historical as-of database.
     """
-    from .historical_formation import historical_form_standing_reader
-    from .expectation_afterlife import _lived_receipt
     if (experience.get('actor') != actor['id'] or experience.get('status') != 'PERFORMED'
             or experience.get('participated') is not True or type(experience.get('clock')) is not int):
         return []
+    return _recurrence_at_receipt(actor,event,experience.get('ref'),experience['clock'],
+                                  experience.get('location'),require_latest=True)
+
+
+def _recurrence_at_receipt(actor,event,experience_ref,clock,location,*,require_latest=False):
+    """Same native bounded sample at its actual historical receiving cut.
+
+    No replayed or invented experience. The original path and own episode
+    are still necessary; later paths cannot join its earlier sample.
+    """
+    from .historical_formation import historical_form_standing_reader
+    from .expectation_afterlife import _lived_receipt
     paths = actor.get('evidence_paths', [])
     positions = [i for i,p in enumerate(paths) if p.get('event') == event]
-    if len(positions) != 1 or positions[0] != len(paths)-1:
+    if len(positions) != 1 or (require_latest and positions[0] != len(paths)-1):
         return []
     current = paths[positions[0]]
-    if current.get('experience_ref') != experience.get('ref') or not any(k in current for k in
+    if current.get('experience_ref') != experience_ref or not any(k in current for k in
             ('historical_pressure_context_analytic_only','situated_coactivation_analytic_only')):
         return []
     # Cheap necessary-condition filter: do not read all source histories on
     # a new or isolated course. This is a sample boundary, not forgetting.
     candidates = [p for p in paths[max(0, positions[0]-63):positions[0]]
                   if p.get('own_action') == current.get('own_action') and any(
-                      isinstance(p.get(k),dict) and p[k].get('location') == experience.get('location')
+                      isinstance(p.get(k),dict) and p[k].get('location') == location
                       for k in ('historical_pressure_context_analytic_only','situated_coactivation_analytic_only'))]
     if len(candidates) < 3:
         return []
@@ -145,7 +174,7 @@ def situated_recurrence_context(actor, experience, event):
                 return False
         return standing(f)
     now = _receipt(actor, current, form_stands, origin_clocks)
-    if not now or now['clock'] != experience['clock'] or now['location'] != experience.get('location'):
+    if not now or now['clock'] != clock or now['location'] != location:
         return []
     rows = [now]
     for p in candidates:
@@ -166,3 +195,63 @@ def situated_recurrence_context(actor, experience, event):
         if len(canonical(kept+[hypothesis]).encode('utf-8')) <= 24576:
             kept.append(hypothesis)
     return kept
+
+
+def recurrent_formation_sources(owner,event,experience_ref,*,hypotheses=None):
+    """Optional further acquisition from genuinely repeated mediation.
+
+    Keep a compact identity of the existing recurrence result, not another
+    history store. Only a received, performed local course qualifies.
+    An observation does not force any particular new meaning or formation.
+    """
+    from .historical_formation import _receiving_exercise
+    actor=owner if isinstance(owner,dict) else {**vars(owner),'id':owner.actor}
+    ep=_receiving_exercise(actor,event,experience_ref)
+    if (not ep or ep.get('actor_felt_attempt') not in ('SING','REST')
+            or ep.get('selected_project_refs') or ep.get('selected_addressed_party_ref')
+            or type(ep.get('clock')) is not int):return []
+    op=ep['actor_felt_attempt'];clock=ep['clock']
+    if ep.get('selected_practical_option_ref')!=stable_id('practical_option',
+            {'actor':actor['id'],'clock':clock-1,'action':op,'project_ref':None}):return []
+    paths=[p for p in actor.get('evidence_paths',[]) if p.get('event')==event
+           and p.get('experience_ref')==experience_ref]
+    signs=[q['cue_ref'] for q in ep.get('personally_perceived_sign_sources',[])
+           if q.get('source_actor')==actor['id'] and q.get('kind')=='performed_'+op.lower()]
+    if (len(paths)!=1 or len(signs)!=1 or signs[0] not in paths[0].get('received_cue_refs',[])
+            or paths[0].get('practical_option_ref')!=ep['selected_practical_option_ref']):return []
+    if hypotheses is None:
+        hypotheses=_recurrence_at_receipt(actor,event,experience_ref,clock,ep['location'])
+    result=[]
+    for q in hypotheses:
+        current=q.get('current_receipt',{})
+        if (q.get('current_matches') is not True or current.get('episode_ref')!=ep['id']
+                or current.get('episode_digest')!=digest(ep)
+                or current.get('event_ref')!=event or q.get('operation')!=op
+                or q.get('location')!=ep['location'] or q.get('as_of_clock')!=clock):continue
+        # Earlier direct-only recurrence stays analytic in this first
+        # extension. Require the newly connected, particular mediated
+        # configuration; legacy unknown meaning is not exact constitution.
+        configurations=[x for source in q['recurring_configuration'] if source['family']=='COACTIVATION'
+                        for x in source['configuration']]
+        if (not any(x.get('situated_role')=='MEDIATED' for x in configurations)
+                or any('form_ref' in x and not x.get('meaning_digest') for x in configurations)):continue
+        support=q['prior_support']
+        if len(support)<3:continue
+        b={'actor':actor['id'],'event_ref':event,'experience_ref':experience_ref,'clock':clock,
+           'location':ep['location'],'receiving_operation':op,'current_sign_ref':signs[0],
+           'current_episode_ref':ep['id'],'current_episode_digest':digest(ep),
+           'prior_episode_refs':[v['episode_ref'] for v in support],
+           'prior_event_refs':[v['event_ref'] for v in support],
+           'configuration_digest':digest(q['recurring_configuration']),
+           'recurrence_hypothesis_digest':digest(q),
+           'sampled_prior_support_count':q['sampled_prior_support_count'],
+           'no_automatic_formation_or_new_means':True}
+        result.append({'id':stable_id('recurrent_formation_source',b),**b})
+    return result
+
+
+def recurrent_formation_standing(owner,formation):
+    claim=formation.get('recurrent_configuration_basis')
+    if claim is None:return True
+    if not isinstance(claim,dict):return False
+    return claim in recurrent_formation_sources(owner,formation.get('event'),formation.get('experience_ref'))

@@ -611,7 +611,11 @@ def compose(constitution,access,limit=50):
     historical_source_stands=historical_form_standing_reader(constitution)
     def source_available(f):
         if not historical_source_stands(f):return False
+        from .standing_earned import particular_shortfall_solicited
+        if not particular_shortfall_solicited(f,access):return False
         formation=f.get('historical_formation') or {}
+        from .historical_formation import compared_affect_reconstitution_available
+        if not compared_affect_reconstitution_available(formation,access.location,access.cues):return False
         affect_basis=(f.get('lived_affect') or {}).get('basis',{})
         from .historical_private_self import addressed_self_affect_available
         if not addressed_self_affect_available(f,access):return False
@@ -701,22 +705,14 @@ def compose(constitution,access,limit=50):
             active[fid]=copy(f)
     # Both historical valuation origins enter one dependency closure. Neither
     # can supply its own independently acquired practice through that closure.
-    from .particular_practice_affect import SCOPE as PRACTICE_SCOPE,scope_available
-    practice_bound={}
-    for fid in sorted(qualified):
-        basis=(forms[fid].get('lived_affect') or {}).get('basis',{})
-        scopes=[]
-        if basis.get(PRACTICE_SCOPE) is not None:scopes.append(basis[PRACTICE_SCOPE])
-        if basis.get('mediated_practice_scope') is not None:
-            s=basis['mediated_practice_scope']
-            scopes.append({**s,'practice_form_ref':s['target_form_ref']})
-        if scopes:practice_bound[fid]=scopes
+    from .expectation_afterlife import practice_affect_scope_available
+    practice_bound={fid:forms[fid]['lived_affect']['basis'] for fid in qualified
+        if any(key in (forms[fid].get('lived_affect') or {}).get('basis',{})
+               for key in ('mediated_practice_scope','particular_practice_scope'))}
     def available_dependents(support):
         courses=eligible_activities(constitution,support,access)
-        return {fid for fid,scopes in practice_bound.items()
-                if all(scope_available(scope,access.location,courses,support)
-                       and scope['operation'] in forms[scope['practice_form_ref']].get('enables',[])
-                       for scope in scopes)}
+        return {fid for fid,basis in practice_bound.items()
+                if practice_affect_scope_available(basis,access.location,courses,support,forms)}
     seed=set(active)
     valid_links=[link for link in situated_relation_links(constitution.links,access.location)
         if link.get('source') in forms and link.get('target') in forms
@@ -772,6 +768,8 @@ def compose(constitution,access,limit=50):
                    if 'addressed_self_affect_scope' in aff['basis'] else {}),
                 **({'mediated_practice_scope':copy(aff['basis']['mediated_practice_scope'])}
                    if 'mediated_practice_scope' in aff['basis'] else {}),
+                **({'own_material_course_scope':copy(aff['basis']['own_material_course_scope'])}
+                   if 'own_material_course_scope' in aff['basis'] else {}),
                 **({'ensemble_affect_scope':copy(aff['basis']['ensemble_affect_scope'])}
                    if 'ensemble_affect_scope' in aff['basis'] else {}),
                 **({'particular_received_comparison_scope':copy(aff['basis']['particular_received_comparison_scope'])}
@@ -810,6 +808,8 @@ def compose(constitution,access,limit=50):
                 'ref':fid,'motif_ref':route['motif_ref'],
                 'qualified_source_forms':route['source_form_refs'],
                 'had_inhibited_source':bool(route['suppressed_source_refs']),
+                **({'coenactment_association_basis_ref':route['coenactment_association_basis_ref']}
+                   if 'coenactment_association_basis_ref' in route else {}),
                 'not_actor_conscious_retrieval':True})
     # History-made links to activities can recruit an ongoing project under
     # a new cue. Its object/motive remains separate from its possible means.

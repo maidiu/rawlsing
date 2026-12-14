@@ -683,7 +683,15 @@ class ConstitutiveRuntime:
         if requested_action is None and requesting_actor is None:
             for o in options:
                 if o['action'] in EARNED_CASH_OPERATIONS:
-                    o['practical_alternatives']=earned_cash_alternatives(world,actor,e,o['action'])
+                    from .standing_earned import particular_currents
+                    alts=earned_cash_alternatives(world,actor,e,o['action'])
+                    alts,suspended,opposed=particular_currents(situated,alts)
+                    o['practical_alternatives']=alts
+                    if suspended or opposed:
+                        o['particular_shortfall_suspended']=suspended
+                        o['particular_shortfall_antagonisms']=opposed
+                        situated.setdefault('particular_shortfall_suspended',[]).extend(suspended)
+                        situated.setdefault('particular_shortfall_antagonisms',[]).extend(opposed)
                     o['project_courses']=[]
             options=[o for o in options if o['action'] not in EARNED_CASH_OPERATIONS or o.get('practical_alternatives')]
         if requested_action is None and requesting_actor is None:
@@ -2623,7 +2631,7 @@ class ConstitutiveRuntime:
             lived_affects=possible_lived_affects(affect_view,experience,objective_ref,affective_selection,private_rehearsal,
                                                 household_courses=cargo_affect_sources)
             from .reflective_regulation import possible_received_event_memories
-            from .relational_metabolism import possible_affective_motifs, possible_coactivation_motifs, possible_coactivation_revisions
+            from .relational_metabolism import possible_affective_motifs, possible_coactivation_motifs, possible_coactivation_revisions, possible_coenactment_associations
             coactivation_motifs=possible_coactivation_motifs(actors[aid],experience,objective_ref)
             affective_motifs=possible_affective_motifs(actors[aid],experience,objective_ref,affective_selection,private_rehearsal)
             from .ordinary_course_formation import possible_ordinary_course_end_bases,possible_ordinary_course_takeups
@@ -2660,8 +2668,10 @@ class ConstitutiveRuntime:
                 'historically_possible_public_destination_arrivals':arrival_formations,
                 'historically_possible_stock_input_changes':stock_input_changes,
                 'historically_possible_stock_circulation_results':stock_result_formations})
-            from .slow_recurrence import situated_recurrence_context
+            from .slow_recurrence import situated_recurrence_context,recurrent_formation_sources
             recurrence_context=situated_recurrence_context(actors[aid],experience,objective_ref)
+            recurrent_formations=recurrent_formation_sources(actors[aid],objective_ref,experience['ref'],
+                                                               hypotheses=recurrence_context) if recurrence_context else []
             development_packet={'actor':{'id':aid,'role':actors[aid]['role'],
                 'body':copy(actors[aid]['body']),'location':actors[aid]['location']},
                 'clock':world['clock'],'experience':experience,
@@ -2683,6 +2693,8 @@ class ConstitutiveRuntime:
                 **({'historically_possible_ordinary_course_takeups':copy(course_takeups)} if course_takeups else {}),
                 'historically_possible_affective_motifs':copy(affective_motifs),
                 **({'historically_possible_coactivation_motifs':coactivation_motifs} if coactivation_motifs else {}),
+                **({'historically_possible_coenactment_associations':associations}
+                   if (associations:=possible_coenactment_associations(actors[aid],experience,objective_ref)) else {}),
                 **({'historically_possible_coactivation_revisions':revisions} if (revisions:=possible_coactivation_revisions(actors[aid],experience,objective_ref)) else {}),
                 'actual_private_rehearsal_analyst_only':copy(private_rehearsal),
                 **({'historically_possible_received_event_memories':received_memories}
@@ -2906,7 +2918,15 @@ class ConstitutiveRuntime:
                     'objective_event_ref':objective_ref},
                 'grade':'SOURCEFREE_DEVELOPMENTAL_HYPOTHESIS'}
             from .recurrence_context import attach_recurrence_context
-            proposal=self.semantic.proposal('development',attach_recurrence_context(development_packet,recurrence_context))
+            development_packet=attach_recurrence_context(development_packet,recurrence_context)
+            # An offer must travel with its actual analytic recurrence
+            # source, not a digest divorced from the semantic constructor.
+            if recurrent_formations and development_packet.get('historical_psychodynamic_context',{}).get('qualified_local_recurrence_hypotheses')==recurrence_context:
+                from .types import canonical
+                enriched={**development_packet,'historically_possible_recurrent_formations':recurrent_formations}
+                if len(canonical(enriched).encode('utf-8'))<=128000:development_packet=enriched
+            issued_recurrent_formations=development_packet.get('historically_possible_recurrent_formations',[])
+            proposal=self.semantic.proposal('development',development_packet)
             developmental_candidates=copy(proposal['candidates'])
             require_regulation_admission_sources(world,actors[aid],developmental_candidates)
             require_vocal_livelihood_ancestry(world,actors[aid],developmental_candidates)
@@ -2924,7 +2944,7 @@ class ConstitutiveRuntime:
                     })
             developmental[aid]=admit(actors[aid],experience,objective_ref,
                                     developmental_candidates,
-                                    issued_trial=issued_trial,issued_relation_revisions=relation_revisions,issued_lived_affects=lived_affects,issued_course_affect_revisions=course_affect_revisions,issued_related_self=related_self,issued_received_courses=received_courses,issued_affective_motifs=affective_motifs,issued_aggregate_practice_sources=aggregate_sources,issued_ordinary_course_end_bases=course_end_bases,issued_ordinary_course_takeups=course_takeups,issued_co_regulation=care_genesis,issued_plural_care=plural_care_genesis,issued_reopened_care=renewed_relational_possibility,issued_co_regulation_revision=care_revision,issued_exercised_coregulation_sources=coregulation_sources,issued_vocal_livelihood_sources=vocal_livelihood,issued_vocal_reproduction_sources=vocal_reproduction,issued_material_cultural_interactivity=material_cultural_interactivity,issued_material_cultural_reconstitutions=material_reconstitutions,issued_contextual_meanings=contextual_meanings,**statement_method_issuers(regulatory_methods,routine_revisions,method_sources))
+                                    issued_trial=issued_trial,issued_relation_revisions=relation_revisions,issued_lived_affects=lived_affects,issued_course_affect_revisions=course_affect_revisions,issued_related_self=related_self,issued_received_courses=received_courses,issued_affective_motifs=affective_motifs,issued_aggregate_practice_sources=aggregate_sources,issued_ordinary_course_end_bases=course_end_bases,issued_ordinary_course_takeups=course_takeups,issued_co_regulation=care_genesis,issued_plural_care=plural_care_genesis,issued_reopened_care=renewed_relational_possibility,issued_co_regulation_revision=care_revision,issued_exercised_coregulation_sources=coregulation_sources,issued_vocal_livelihood_sources=vocal_livelihood,issued_vocal_reproduction_sources=vocal_reproduction,issued_material_cultural_interactivity=material_cultural_interactivity,issued_material_cultural_reconstitutions=material_reconstitutions,issued_contextual_meanings=contextual_meanings,**({'issued_recurrent_formations':issued_recurrent_formations} if issued_recurrent_formations else {}),**statement_method_issuers(regulatory_methods,routine_revisions,method_sources))
             for report in developmental[aid]:
                 if report.get('kind')=='ACQUIRE_RECURRENT_ROUTINE':
                     report['source_ref']=register_admitted_routine(world,actors[aid],report,objective_ref)

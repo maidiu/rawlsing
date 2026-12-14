@@ -50,6 +50,21 @@ def _get(owner,key,default=None):
 def _unique(rows):return rows[0] if len(rows)==1 else None
 
 
+def _formed_course_semantic_witness(form):
+    """Small as-of semantic substance, not a hash of a mutable whole form."""
+    content=form.get('content')
+    if type(content) is not str or not content.strip():return None
+    return {'content':content,'kind':form.get('kind'),
+            'not_a_conscious_self_account':True}
+
+
+def _valid_formed_course_semantic_witness(w):
+    return (isinstance(w,dict) and set(w)=={'content','kind','not_a_conscious_self_account'}
+            and type(w['content']) is str and bool(w['content'].strip())
+            and (w['kind'] is None or type(w['kind']) is str)
+            and w['not_a_conscious_self_account'] is True)
+
+
 def freeze_formation_courses(actor,situated):
     """Compact pre-world handles to actual formed project courses in composition.
 
@@ -74,6 +89,8 @@ def freeze_formation_courses(actor,situated):
                      'operation':option['action'],'formation_digest':digest(basis),
                      'link_digest':digest(link),'at_choice_clock':situated['clock'],
                      'not_policy_reason_or_self_knowledge':True}
+                meaning=_formed_course_semantic_witness(f)
+                if meaning is not None:row['semantic_substance_at_choice']=meaning
                 if row not in rows:rows.append(row)
     return rows
 
@@ -156,6 +173,10 @@ def exercised_formation_source_rows(owner,form,location,before_clock,episode_ref
                'witness_digest':digest(w),'episode_digest':digest(ep),
                'operational_receipt_digest':digest(own),'lived_receipt_digest':digest(felt),
                'not_a_conscious_reason_or_new_means_grant':True,'grade':GRADE}
+            if 'semantic_substance_at_choice' in w:
+                meaning=w['semantic_substance_at_choice']
+                if not _valid_formed_course_semantic_witness(meaning):continue
+                b['semantic_substance_at_choice']=copy(meaning)
             rows.append((ep['clock'],{'id':stable_id('exercised_formation_source',b),**b}))
     return [r for _,r in sorted(rows,key=lambda x:(x[0],x[1]['id']),reverse=True)]
 
@@ -189,6 +210,8 @@ def annotate_project_free_formation_exercises(actor,situated,options,location):
                 b={'actor':aid,'as_of_clock':clock,'location':location,'operation':op,'option_ref':alt['option_id'],
                     'source_form_ref':fid,'source_form_origin':copy(form.get('origin',[])),
                     'formation_digest':digest(basis),'not_a_causal_self_explanation':True}
+                meaning=_formed_course_semantic_witness(form)
+                if meaning is not None:b['semantic_substance_at_choice']=meaning
                 rows.append({'id':stable_id('project_free_formation_exercise',b),**b})
             if rows:alt['historical_form_exercise_choices']=rows[:16]
 
@@ -231,6 +254,13 @@ def project_free_formation_source_rows(owner,form,location,before_clock,episode_
         expected={'actor':aid,'as_of_clock':clock-1,'location':location,'operation':op,'option_ref':opt,
             'source_form_ref':fid,'source_form_origin':copy(form.get('origin',[])),
             'formation_digest':digest(formation),'not_a_causal_self_explanation':True}
+        # The old exercise may have been a different interpretation of the
+        # same form. Qualify the as-of witness, never reconstruct it from
+        # today's content; legacy uses keep their exact original identity.
+        if 'semantic_substance_at_choice' in use:
+            meaning=use['semantic_substance_at_choice']
+            if not _valid_formed_course_semantic_witness(meaning):continue
+            expected['semantic_substance_at_choice']=copy(meaning)
         if use!={'id':stable_id('project_free_formation_exercise',expected),**expected}:continue
         part=_unique([q for q in parts if q.get('actor')==aid and q.get('event_ref')==ev
             and q.get('experience_ref')==ex and q.get('own_attempted_operation')==op and q.get('own_status')=='PERFORMED'])
@@ -245,6 +275,8 @@ def project_free_formation_source_rows(owner,form,location,before_clock,episode_
             'received_sign_refs':signs,'witness_digest':digest(use),'episode_digest':digest(ep),
             'operational_receipt_digest':digest(part),'lived_receipt_digest':digest(path),
             'use_kind':'EXPLICIT_PROJECT_FREE_FORM_EXERCISE','not_a_conscious_reason_or_new_means_grant':True,'grade':GRADE}
+        if 'semantic_substance_at_choice' in use:
+            b['semantic_substance_at_choice']=copy(use['semantic_substance_at_choice'])
         rows.append((clock,{'id':stable_id('exercised_formation_source',b),**b}))
     return [q for _,q in sorted(rows,key=lambda x:(x[0],x[1]['id']),reverse=True)]
 
@@ -446,10 +478,98 @@ def exercised_material_concern_standing(owner,formation):
     return len(_material_concern_uses(owner,formation.get('event'),formation.get('experience_ref'),expected=use))==1
 
 
+def _exercise_received_features(owner,use):
+    """Actor's actual retained exercise receipts, not objective context or prose.
+
+    Keep exact sign identities in the offer. Only personally received signs
+    of this exercise are read, never another actor's private circumstances.
+    """
+    path=_unique([p for p in _get(owner,'evidence_paths',[])
+                  if p.get('event')==use['event_ref'] and p.get('experience_ref')==use['experience_ref']])
+    ep=_unique([e for e in _get(owner,'lived_genesis_episodes',[])
+                if e.get('id')==use['episode_ref'] and e.get('event_ref')==use['event_ref']
+                and e.get('experience_ref')==use['experience_ref']
+                and e.get('actor')==use['actor'] and digest(e)==use['episode_digest']])
+    if not path or not ep:return []
+    # The own-course receipt proves an exercise. Its co-received material
+    # and interpersonal circumstances need not themselves be own acts.
+    # Never expand to signs outside this personally received episode.
+    refs=set(path.get('received_cue_refs',[])) & set(ep.get('received_sign_refs',[]))
+    anchors=set(use['received_sign_refs'])
+    if not anchors or not anchors<=refs:return []
+    native=ep.get('personally_perceived_sign_sources',[])
+    rows=path.get('lived_affect_signs_analytic_only',[])
+    out=[]
+    for ref in sorted(refs):
+        s=_unique([q for q in rows if q.get('ref')==ref])
+        n=_unique([q for q in native if q.get('cue_ref')==ref])
+        if (not s or not n or n.get('source_actor')!=s.get('source_actor')
+                or n.get('kind')!=s.get('kind')):continue
+        out.append({'ref':ref,'kind':s.get('kind'),'source_actor':s.get('source_actor'),
+                    'tags':copy(s.get('tags',[]))})
+    return out
+
+
+def _exercise_ingredient_offer(owner,form,use):
+    """Project existing acquisition and exercise; do not invent a new store.
+
+    A semantic constructor can distinguish histories without attributing
+    explicit awareness of the whole history to the actor.
+    """
+    b=form['historical_formation']
+    received=_exercise_received_features(owner,use)
+    return {'exercise_use_ref':use['id'],'acquisition_event_ref':b.get('event'),
+            'acquisition_received_signs':copy(b.get('received_signs',[])),
+            'acquisition_source_form_refs':copy(b.get('source_form_refs',[])),
+            'acquisition_exercised_use_refs':[q['id'] for q in b.get('exercised_formation_uses',[])],
+            'exercised_project_ref':use.get('project_ref'),
+            'exercise_received_signs':received,
+            'exercise_anchor_sign_refs':copy(use['received_sign_refs']),
+            **({'semantic_substance_at_exercise':copy(use['semantic_substance_at_choice'])}
+               if _valid_formed_course_semantic_witness(use.get('semantic_substance_at_choice')) else
+               {'semantic_substance_at_exercise_status':'UNRECORDED_LEGACY_USE'}),
+            'historical_ingredients_not_actor_self_knowledge':True}
+
+
+def _exercise_ingredient_signature(use,ingredient):
+    # Do not create diversity merely from event/sign IDs, order or clock.
+    # Different actual course or received source/feature may matter; the
+    # semantic constructor can still produce equal meanings or nonformation.
+    signs=sorted({digest({'kind':s.get('kind'),'source_actor':s.get('source_actor'),
+                          'tags':sorted({t.casefold() for t in s.get('tags',[]) if isinstance(t,str)})})
+                  for s in ingredient['exercise_received_signs']})
+    meaning=ingredient.get('semantic_substance_at_exercise')
+    return (use.get('project_ref'),use.get('operation'),tuple(signs),
+            digest(meaning) if meaning is not None else None)
+
+
+def _select_formation_use(uses,requested=None):
+    if requested is None:return uses[0] if uses else None
+    return _unique([q for q in uses if q.get('id')==requested])
+
+
+def _bounded_formation_ingredient_offers(local,cross,variants):
+    """Keep legacy prefix and cross-site opportunity, then a bounded contrast.
+
+    This is an offer budget, not a claim of psychological priority.
+    """
+    primary=(local[:6]+cross[:max(2,8-min(6,len(local)))])[:8] if cross else local[:8]
+    if not variants:return primary
+    reserve=min(2,len(variants))
+    keep=primary[:8-reserve]
+    if cross and not any('source_location' in q for q in keep):
+        keep=keep[:-1]+[cross[0]] if keep else [cross[0]]
+    out=keep+variants[:reserve]
+    for q in primary:
+        if len(out)>=8:break
+        if q not in out:out.append(q)
+    return out
+
+
 def possible_exercised_formation_sources(actor,experience,event_ref):
     if (experience.get('actor')!=actor['id'] or experience.get('status')!='PERFORMED'
             or not experience.get('participated') or not experience.get('own_practical_selection')):return []
-    result=[];cross_result=[]
+    result=[];cross_result=[];variants=[]
     receiving=_receiving_exercise(actor,event_ref,experience['ref'])
     source_stands=historical_form_standing_reader(actor)
     for f in actor.get('forms',{}).values():
@@ -460,22 +580,29 @@ def possible_exercised_formation_sources(actor,experience,event_ref):
         # does not expose previously unoffered legacy project ancestry.
         legacy_project=bool(f['historical_formation'].get('new_undertaking_ref') or
                             f['historical_formation'].get('activity_refs'))
-        seen_locations=set()
+        seen={}
         for q in rows:
             if not legacy_project and q.get('use_kind')!='EXPLICIT_PROJECT_FREE_FORM_EXERCISE':continue
             loc=q['location'];key=(loc,q.get('use_kind'))
-            if key in seen_locations:continue
-            seen_locations.add(key)
+            ingredient=_exercise_ingredient_offer(actor,f,q)
+            sig=_exercise_ingredient_signature(q,ingredient)
+            previous=seen.setdefault(key,set())
+            if sig in previous:continue
+            alternate=bool(previous)
+            previous.add(sig)
             offer={**({'actual_use_kind':q['use_kind']} if 'use_kind' in q else {}),'source_form_ref':f['id'],'prior_episode_ref':q['episode_ref'],
-                'exercised_operation':q['operation'],'meaning_hypothesis':f['content'],
+                'exercised_operation':q['operation'],
+                'meaning_hypothesis':(ingredient.get('semantic_substance_at_exercise') or {}).get('content',f['content']),
+                'historical_ingredient':ingredient,
                 'optional_historical_ingredient_not_current_permission_or_self_account':True}
-            if loc==experience['location']:result.append(offer)
-            else:cross_result.append({**offer,'source_location':loc,'receiving_location':experience['location'],
-                                      'requires_independently_exercised_receiving_means':True})
-    # Preserve local offers; at least one qualified other-setting ingredient
-    # can surface even when many local forms compete for the bounded packet.
-    if cross_result:return (result[:6]+cross_result[:max(2,8-min(6,len(result)))])[:8]
-    return result[:8]
+            if loc!=experience['location']:
+                offer.update(source_location=loc,receiving_location=experience['location'],
+                             requires_independently_exercised_receiving_means=True)
+            if alternate:
+                if len(variants)<2:variants.append(offer)
+            elif loc==experience['location']:result.append(offer)
+            else:cross_result.append(offer)
+    return _bounded_formation_ingredient_offers(result,cross_result,variants)
 
 
 
@@ -581,6 +708,11 @@ def exercised_formation_uses_standing(owner,formation):
             or any(not isinstance(u,dict) for u in uses) or len(claims)!=len(set(claims))
             or len(claims)!=len(uses) or {u.get('source_form_ref') for u in uses}!=set(claims)
             or not set(claims)<=set(formation.get('source_form_refs',[]))):return False
+    selected=formation.get('selected_exercised_formation_use_refs')
+    if 'selected_exercised_formation_use_refs' in formation:
+        if (not isinstance(selected,dict) or not claims or selected!={u['source_form_ref']:u.get('id') for u in uses}
+                or formation.get('retained_prior_episode_dependency') is not True
+                or not all(isinstance(x,str) and x for x in selected.values())):return False
     forms=_get(owner,'forms',{});prior={e['ref'] for e in formation.get('prior_episodes',[])}
     cross=formation.get('cross_setting_exercised_formation_receipt')
     # New explicitly indispensable retained-history dependency is opt-in;
@@ -899,6 +1031,54 @@ def _adult_reconstitution_target_witness(owner, target, formation, *, compared_e
     return None
 
 
+def _compared_affect_reconstitution_sources(owner,private):
+    """Exact selected affect objects, not every form sharing their origins.
+
+    Existing private-comparison standing checks both retained memory sources.
+    This bounded entrance accepts independently constituted received-sign
+    valuations. It does not transfer their persons or grant their means.
+    """
+    from .expectation_afterlife import _comparison_record,_lived_affect_object
+    if not isinstance(private,dict) or private.get('kind')!='PRIVATE_COMPARISON':return None
+    rec=_comparison_record(owner,private.get('comparison_ref'))
+    if (not rec or rec.get('realization_mode')!='ACTOR_LIMITED_SELF_LANGUAGE'
+            or digest(rec)!=private.get('comparison_digest')):return None
+    forms=_get(owner,'forms',{});aid=_get(owner,'id',_get(owner,'actor'))
+    sources=rec.get('comparison_sources',[])
+    if len(sources)!=2:return None
+    out=[]
+    for row in sources:
+        opt=row.get('option',{});obj=opt.get('lived_affect_object')
+        if not isinstance(obj,dict) or any(k in opt for k in
+                ('relation_object','affective_motif_object','material_investment_object','operative_self_object')):return None
+        f=forms.get(obj.get('form_ref'),{});aff=f.get('lived_affect') or {}
+        b=aff.get('basis',{});scope=b.get('particular_received_comparison_scope')
+        if (not isinstance(scope,dict) or not scope.get('contexts') or f.get('actor')!=aid
+                or f.get('origin')!=[opt.get('memory_event_ref')]
+                or type(b.get('clock')) is not int or b['clock']>=rec['clock']
+                or _lived_affect_object(owner,f)!=obj):return None
+        out.append({'form_ref':f['id'],'origins':copy(f['origin']),
+                    'kind':'EXACT_COMPARED_LIVED_AFFECT_OBJECT','affect_object':copy(obj),
+                    'received_scope':copy(scope)})
+    if len({q['form_ref'] for q in out})!=2 or len({q['origins'][0] for q in out})!=2:return None
+    return out
+
+
+def compared_affect_reconstitution_available(formation,location,cues):
+    """One actual receiving field can solicit a newly constituted relation.
+
+    The other source need not be present; it remains historical ancestry,
+    not a currently accessible person. Existing target gates still apply.
+    """
+    if 'compared_affect_object_refs' not in formation:return True
+    from .expectation_afterlife import particular_received_affect_solicited
+    witnesses=formation.get('compared_affect_source_witnesses')
+    if (not isinstance(witnesses,list) or len(witnesses)!=2
+            or [q.get('form_ref') for q in witnesses]!=formation['compared_affect_object_refs']):return False
+    return any(particular_received_affect_solicited(q['received_scope'],location,cues)
+               for q in witnesses)
+
+
 def _reconstitutive_target_witnesses(owner, formation):
     """A prior formation can be a new historical power in its own right."""
     forms=_get(owner,'forms',{}); prior=formation.get('prior_episodes',[])
@@ -912,6 +1092,16 @@ def _reconstitutive_target_witnesses(owner, formation):
         if private is None:return None
         compared=set(private['source_events'])
     directions=formation.get('reconstitutive_source_links',[])
+    if 'compared_affect_object_refs' in formation:
+        if compared is None or represented is not None:return None
+        pair=_compared_affect_reconstitution_sources(owner,private)
+        if (pair is None or formation['compared_affect_object_refs']!=[q['form_ref'] for q in pair]
+                or formation.get('compared_affect_source_witnesses')!=pair
+                or set(formation.get('source_form_refs',[]))!={q['form_ref'] for q in pair}):return None
+        byref={q['form_ref']:q for q in pair}
+        if (not directions or len({q['source_form_ref'] for q in directions})!=len(directions)
+                or any(q['source_form_ref'] not in byref or q['contexts']!=[private['location']] for q in directions)):return None
+        return [copy(byref[q['source_form_ref']]) for q in directions]
     # Historical legacy genesis used one identical context list for every
     # outgoing edge. A genuinely distributed local genesis names distinct
     # single-site edges, each anchored in its own actual target origin.
@@ -977,7 +1167,8 @@ def _comparison_targets_stand(formation, targets, witness):
 def reconstitutive_formation_standing(owner, form):
     formation=form.get('historical_formation') or {}
     directions=formation.get('reconstitutive_source_links')
-    if directions is None:return not ({'reconstitutive_current_witness','reconstitutive_target_witnesses','private_comparison_ref','nondeclarative_representation_ref'} & formation.keys())
+    if directions is None:return not ({'reconstitutive_current_witness','reconstitutive_target_witnesses','private_comparison_ref','nondeclarative_representation_ref','compared_affect_object_refs','compared_affect_source_witnesses'} & formation.keys())
+    if ('compared_affect_object_refs' in formation)!=('compared_affect_source_witnesses' in formation):return False
     if (not isinstance(directions,list) or not directions or not all(
             type(q) is dict and set(q)=={'source_form_ref','relation','direction','contexts'}
             and q['direction']=='FROM_NEW_FORM' and type(q['relation']) is str and q['relation'] in RECONSTITUTIVE_RELATIONS
@@ -985,6 +1176,9 @@ def reconstitutive_formation_standing(owner, form):
             and type(q['contexts']) is list and bool(q['contexts'])
             and all(type(c) is str and c for c in q['contexts']) for q in directions)):
         return False
+    if 'compared_affect_object_refs' in formation and (form.get('enables') or form.get('tendencies')
+            or formation.get('qualified_operations') or formation.get('activity_refs')
+            or formation.get('new_undertaking_ref') or form.get('scope')!={'locations':directions[0]['contexts']}):return False
     if ((formation.get('prior_episodes') and formation.get('retained_prior_episode_dependency') is not True)
             or formation.get('actor')!=_get(owner,'id',_get(owner,'actor'))
             or formation.get('event') not in form.get('origin',[])):return False
@@ -1603,33 +1797,15 @@ def _coenactment_mediated_ground_at_receipt(view,ground,receipt,operation,clock,
     Later revisions are not retroactive. Shared source forms are not
     counted as separate causes; every claimed mediation must have stood.
     """
-    from .relational_metabolism import project_coactivation_motif,_coactivation_receipt
+    from .relational_metabolism import coactivation_mediation_at_receipt
     from .psychodynamics import coenactment_mediated_ground
-    m=_unique([q for q in view.get('relational_motifs',[]) if q.get('id')==ground.get('motif_ref')])
-    if not m or digest(m.get('coactivation_origin'))!=ground.get('motif_origin_digest'):return False
-    projected=project_coactivation_motif(view,m)
-    if not projected:return False
-    origin=m['coactivation_origin']
-    earlier=_unique([r for p in view.get('evidence_paths',[]) if (r:=_coactivation_receipt(view,p))
-                     and r['id']==origin['current_receipt_ref']])
-    if (not earlier or earlier['receipt_clock']>clock or receipt.get('pre_clock')!=clock
-            or receipt.get('location')!=earlier.get('location')):return False
-    before=[v for v in projected.get('coactivation_effect_revisions',[]) if v['basis']['clock']<=clock]
-    effect=before[-1]['new_effect'] if before else m.get('coactivation_initial_effect',m['effects'][0])
-    at={**projected,'effects':[effect],'coactivation_effect_revisions':before}
-    # Reconstruct exactly the issued historical effect and current mapping.
-    expected=coenactment_mediated_ground(at,ground.get('mediated_current') or {},operation,polarity)
-    if expected!=ground:return False
-    exact={**{k:v for k,v in effect.items() if k!='kind'},'motif_ref':m['id']}
-    direct=set(receipt.get('direct_form_refs',[]))
-    inhibited=set(receipt.get('reached_inhibited_form_refs',[]))
-    sources=set(m['source_forms'])
-    if (receipt.get('operative_mediations',[]).count(exact)!=1
-            or effect['target'] not in direct or not sources<=direct|inhibited
-            or ground['mediated_current'].get('has_inhibited_source') is not bool(sources&inhibited)):return False
-    forms=view.get('forms',{})
-    return all(ref in forms and digest(forms[ref].get('origin'))==receipt['form_origin_digests'].get(ref)
-               for ref in m['source_forms'])
+    if receipt.get('pre_clock')!=clock:return False
+    actual=coactivation_mediation_at_receipt(view,receipt,ground.get('motif_ref'))
+    if not actual:return False
+    expected=coenactment_mediated_ground(actual['motif'],ground.get('mediated_current') or {},operation,polarity)
+    return (expected==ground and actual['effect'].get('mediated_action')==operation
+            and actual['effect'].get('polarity')==polarity
+            and ground['mediated_current'].get('has_inhibited_source') is bool(actual['inhibited_source_refs']))
 
 
 def coenactment_formation_sources(owner,event_ref,experience_ref,*,prior_ref=None):
@@ -1683,6 +1859,7 @@ def coenactment_formation_sources(owner,event_ref,experience_ref,*,prior_ref=Non
         f=forms.get(r.get('direct_form_ref'));m=_unique([m for m in _get(owner,'relational_motifs',[]) if m.get('id')==r.get('motif_ref')])
         if (not receipt or not m or digest(m.get('coactivation_origin'))!=r.get('motif_origin_digest')):continue
         from .psychodynamics import coenactment_current_partition
+        from .relational_metabolism import coactivation_form_matches_receipt
         partition=coenactment_current_partition(r)
         if not partition:continue
         support,opposed=partition
@@ -1692,7 +1869,7 @@ def coenactment_formation_sources(owner,event_ref,experience_ref,*,prior_ref=Non
         elif (not f or not historical_form_standing(owner,f)
                 or not f.get('historical_formation') or digest(f['historical_formation'])!=r.get('direct_formation_digest')
                 or f.get('origin')!=r.get('direct_form_origin') or f['id'] not in receipt['direct_form_refs']
-                or digest(f['origin'])!=receipt['form_origin_digests'].get(f['id'])
+                or not coactivation_form_matches_receipt(f,f['id'],receipt)
                 or not _unique([p for p in paths if p.get('event')==f['origin'][0]
                     and p.get('experience_ref')==r.get('direct_origin_experience_ref')
                     and p.get('received_cue_refs')])):continue
@@ -1719,7 +1896,7 @@ def coenactment_formation_sources(owner,event_ref,experience_ref,*,prior_ref=Non
                             or digest(df['historical_formation'])!=g.get('formation_digest')
                             or not historical_form_standing(owner,df)
                             or df['id'] not in receipt['direct_form_refs']
-                            or digest(origin)!=receipt['form_origin_digests'].get(df['id'])
+                            or not coactivation_form_matches_receipt(df,df['id'],receipt)
                             or not _unique([p for p in paths if p.get('event')==origin[0]
                                 and p.get('experience_ref')==g.get('origin_experience_ref')
                                 and p.get('received_cue_refs')])):
@@ -1851,6 +2028,9 @@ def _local_historical_form_standing(owner, form):
     if not particular_repair_standing(owner,formation):return False
     if not aggregate_practice_formation_standing(owner,formation):return False
     if not coenactment_formation_standing(owner,formation):return False
+    if 'recurrent_configuration_basis' in formation:
+        from .slow_recurrence import recurrent_formation_standing
+        if not recurrent_formation_standing(owner,formation):return False
     from .expectation_afterlife import exercised_affect_uses_standing
     if not exercised_affect_uses_standing(owner,formation):return False
     from .co_regulation_history import exercised_coregulation_uses_standing
@@ -1926,7 +2106,8 @@ def contextual_meaning_issuers(packet):
         offers=packet.get(key,[])
         if type(offers) is not list or any(type(q) is not dict or type(q.get('formation_basis')) is not dict for q in offers):
             raise ValueError('CONTEXTUAL_MEANING_ISSUER_SHAPE')
-        rows.extend({'source_family':family,'formation_basis':copy(q['formation_basis'])} for q in offers)
+        rows.extend({'source_family':family,'formation_basis':copy(q['formation_basis']),
+            **({'particular_settlement_ref':q['particular_settlement_ref']} if family=='EXERCISED_SHORTFALL_REVIEW' and 'particular_settlement_ref' in q else {})} for q in offers)
     return rows
 
 
@@ -1957,8 +2138,13 @@ def issued_contextual_meaning(actor,experience,event_ref,candidate,form,issued):
           and CONTEXTUAL_MEANING_OPERATIONS.get(row.get('source_family'))==experience.get('own_action')
           and row.get('formation_basis')==b]
     if len(hits)!=1:return None
+    particular={}
+    if shortfall and form.get('object') is not None:
+        ref=hits[0].get('particular_settlement_ref')
+        if type(ref) is not str or not ref or form['object']!=ref:return None
+        particular={'particular_settlement_ref':ref}
     return {'source_family':hits[0]['source_family'],'actor':actor['id'],'event':event_ref,
-            'operation':experience['own_action'],'formation_basis':copy(b),
+            'operation':experience['own_action'],'formation_basis':copy(b),**particular,
             'no_new_means_or_motive':True}
 
 
@@ -1995,16 +2181,22 @@ def contextual_meaning_standing(owner,form,formation):
         if ([ep.get('actor_felt_attempt') for ep in prior]!=[REVIEW,SUPPLEMENT]
                 or any(ep.get('location')!=e.get('location') for ep in prior)
                 or form.get('scope')!={'locations':[e.get('location')]}):return False
+        ref=row.get('particular_settlement_ref')
+        if ref is not None:
+            paths=[p for p in _get(owner,'evidence_paths',[]) if p.get('event')==prior[1].get('event_ref')
+                and p.get('experience_ref')==prior[1].get('experience_ref')]
+            if (type(ref) is not str or not ref or form.get('object')!=ref or len(paths)!=1
+                    or paths[0].get('selected_shortfall_response_analytic_only',{}).get('earned_cash_basis',{}).get('settlement_ref')!=ref):return False
     return (e.get('actor_felt_attempt')==row['operation'] and e.get('unfinished_own_activity') is False
         and performed_episode({'id':aid,'evidence_paths':_get(owner,'evidence_paths',[]),
                               'participation_history':_get(owner,'participation_history',[])},e))
 
 
-def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_aggregate_practice_sources=(),issued_exercised_coregulation_sources=(),issued_vocal_livelihood_sources=(),issued_vocal_reproduction_sources=(),issued_material_cultural_reconstitutions=(),issued_statement_method_uses=(),issued_contextual_meanings=()):
+def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_aggregate_practice_sources=(),issued_exercised_coregulation_sources=(),issued_vocal_livelihood_sources=(),issued_vocal_reproduction_sources=(),issued_material_cultural_reconstitutions=(),issued_statement_method_uses=(),issued_contextual_meanings=(),issued_recurrent_formations=()):
     """Return exact derived basis and explicitly proposed native source links."""
     basis = candidate.get('formation_basis')
     required={'experience_ref','cue_refs','prior_episode_refs','source_form_refs'}
-    require(type(basis) is dict and required<=set(basis)<=required|{'exercised_form_source_refs','changed_encounter_basis_ref','exercised_affect_source_ref','exercised_coregulation_source_ref','exercised_cultural_inquiry_source_ref','vocal_livelihood_source_ref','vocal_livelihood_recruitment_mode','vocal_reproduction_source_ref','material_cultural_reconstitution_ref','retain_named_prior_episode_witnesses','retain_current_receipt_witness','private_comparison_ref','nondeclarative_representation_ref','aggregate_practice_basis_ref','aggregate_recruitment_mode','coenactment_formation_basis_ref','exercised_material_concern_ref'},
+    require(type(basis) is dict and required<=set(basis)<=required|{'exercised_form_source_refs','changed_encounter_basis_ref','exercised_affect_source_ref','exercised_coregulation_source_ref','exercised_cultural_inquiry_source_ref','vocal_livelihood_source_ref','vocal_livelihood_recruitment_mode','vocal_reproduction_source_ref','material_cultural_reconstitution_ref','retain_named_prior_episode_witnesses','retain_current_receipt_witness','private_comparison_ref','nondeclarative_representation_ref','aggregate_practice_basis_ref','aggregate_recruitment_mode','coenactment_formation_basis_ref','exercised_material_concern_ref','compared_affect_object_refs','exercised_formation_use_refs','recurrent_configuration_basis_ref'},
             'BASIS_REQUIRED')
     require(basis['experience_ref'] == experience.get('ref') and
             experience.get('actor') == actor['id'], 'FOREIGN_EXPERIENCE')
@@ -2019,6 +2211,15 @@ def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_agg
     source_refs = refs(basis['source_form_refs'])
     exercised_refs=refs(basis.get('exercised_form_source_refs',[]))
     require(set(exercised_refs)<=set(source_refs),'UNNAMED_EXERCISED_FORM_SOURCE')
+    exact_uses=None
+    if 'exercised_formation_use_refs' in basis:
+        selected_uses=refs(basis['exercised_formation_use_refs'])
+        require(bool(exercised_refs) and len(selected_uses)==len(exercised_refs) and bool(prior_refs),
+                'EXACT_EXERCISED_FORMATION_USE_REFS')
+        exact_uses=dict(zip(exercised_refs,selected_uses))
+        # The selected actual circumstances, including the personally
+        # received path and independent settlement, remain constitutive.
+        retain_prior=True
     cues = {c['id']: c for c in experience.get('perceived_cues', [])
             if type(c) is dict and type(c.get('id')) is str}
     private=None
@@ -2031,6 +2232,14 @@ def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_agg
         require(type(basis['private_comparison_ref']) is str,'PRIVATE_COMPARISON_REF_TYPE')
         private=_private_comparison_witness(actor,actor['id'],basis['private_comparison_ref'],event_ref,experience['ref'])
         require(private is not None and private['location']==experience['location'],'PRIVATE_COMPARISON_FORMATION_SOURCE')
+    compared_affects=None
+    if 'compared_affect_object_refs' in basis:
+        compared_affects=_compared_affect_reconstitution_sources(actor,private)
+        require(compared_affects is not None and basis['compared_affect_object_refs']==[q['form_ref'] for q in compared_affects]
+                and set(source_refs)==set(basis['compared_affect_object_refs']) and not cue_refs and not prior_refs
+                and not exercised_refs
+                and any(q['location']==experience['location'] for row in compared_affects for q in row['received_scope']['contexts']),
+                'COMPARED_AFFECT_OBJECT_SOURCE')
     require((bool(cue_refs) or private is not None) and set(cue_refs) <= cues.keys(), 'UNRECEIVED_SIGN')
     selected = [cues[k] for k in cue_refs]
     require(private is not None or any(c.get('kind') not in ('coactor_present', 'material_object_present',
@@ -2088,8 +2297,9 @@ def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_agg
             uses=_formation_ingredients(actor,f,experience['location'],experience['clock'],prior_refs,
                 cross=receiving_episode is not None,
                 receiving_operation=receiving_episode.get('actor_felt_attempt') if receiving_episode else None)
-            require(bool(uses),'UNEXERCISED_FORMATION_SOURCE')
-            form_use=uses[0];formation_uses.append(form_use)
+            form_use=_select_formation_use(uses,exact_uses[fid] if exact_uses is not None else None)
+            require(form_use is not None,'UNEXERCISED_FORMATION_SOURCE')
+            formation_uses.append(form_use)
         method_use=None
         if f.get('routine_reorganization_basis'):
             # Explicitly recruiting a historically learned method as a source
@@ -2120,7 +2330,7 @@ def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_agg
             {'event':event_ref,'experience_ref':experience['ref'],'prior_episodes':[{'ref':e['id'],'event':e['event_ref'],'experience_ref':e['experience_ref']} for e in prior]}) is not None)
         require(f.get('actor', actor['id']) == actor['id'] and origins and
                 event_ref not in origins and
-                (origins & previous_events or (private and private['kind']=='NONDECLARATIVE_REPRESENTATION' and fid in private['source_forms']) or reconstitutive_source or adult_reconstitutive_source or pre_event_adult_link or method_use is not None or form_use is not None or
+                (origins & previous_events or (private and private['kind']=='NONDECLARATIVE_REPRESENTATION' and fid in private['source_forms']) or (compared_affects is not None and fid in basis['compared_affect_object_refs']) or reconstitutive_source or adult_reconstitutive_source or pre_event_adult_link or method_use is not None or form_use is not None or
                  {t.casefold() for t in f.get('cues', [])} & available_terms),
                 'UNRELATED_SOURCE_FORM')
         # A prior dormant form can contribute historical vocabulary, not
@@ -2165,6 +2375,12 @@ def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_agg
             and l['source_form_ref'] in source_refs and l['relation'] in RELATIONS for l in links),
             'UNQUALIFIED_SOURCE_LINK')
     directed=[l for l in links if l.get('direction')=='FROM_NEW_FORM']
+    if compared_affects is not None:
+        require(bool(directed) and len(directed)==len(links)
+                and len({l['source_form_ref'] for l in directed})==len(directed)
+                and not effects and not candidate.get('new_undertaking') and not candidate.get('activity_refs')
+                and scope=={'locations':[experience['location']]},
+                'COMPARED_AFFECT_OBJECT_LOCAL_RECONSTITUTION_ONLY')
     local_targets=any('contexts' in l for l in directed)
     if local_targets:
         require(private is None and len(directed)>=2 and all(
@@ -2359,6 +2575,26 @@ def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_agg
                 and effects=={coenactment['receiving_operation']} and private is None and aggregate is None
                 and not links and not candidate.get('new_undertaking') and not candidate.get('activity_refs'),
                 'COENACTMENT_FORMATION_REQUIRES_NEW_LOCAL_RECEIVING_MEANS')
+    recurrence=None
+    if 'recurrent_configuration_basis_ref' in basis:
+        from .slow_recurrence import recurrent_formation_sources
+        recurrence=_unique([r for r in recurrent_formation_sources(actor,event_ref,experience['ref'])
+                            if r['id']==basis['recurrent_configuration_basis_ref']])
+        require(recurrence is not None,'UNQUALIFIED_RECURRENT_CONFIGURATION_SOURCE')
+        require(recurrence in issued_recurrent_formations,'UNISSUED_RECURRENT_CONFIGURATION_SOURCE')
+        require(set(basis)==required|{'recurrent_configuration_basis_ref'}
+                and set(candidate)=={'kind','form','formation_basis'} and candidate['kind']=='ADD_FORM'
+                and prior_refs==recurrence['prior_episode_refs']
+                and cue_refs==[recurrence['current_sign_ref']]
+                and not source_refs and not links and not activity_refs and not new_undertaking
+                and private is None and symbolic is None
+                and form.get('kind')=='TENSION' and bool(form.get('tendencies'))
+                and scope=={'locations':[recurrence['location']]}
+                and effects=={recurrence['receiving_operation']}
+                and triggers<=set().union(*(terms(c) for c in selected))
+                and all({t.casefold() for t in tnd.get('cue_terms',[])}<=set().union(*(terms(c) for c in selected))
+                        for tnd in form.get('tendencies',[])),
+                'RECURRENT_CONFIGURATION_REQUIRES_LOCAL_RECEIVED_MEANING')
     receipt = {'actor':actor['id'], 'event':event_ref, 'experience_ref':experience['ref'],
         'received_signs':[{'ref':c['id'],'kind':c.get('kind'),'tags':copy(c.get('tags', [])),
                            'source_actor':c.get('source_actor')} for c in selected],
@@ -2366,9 +2602,11 @@ def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_agg
         'source_form_refs':copy(source_refs),'activity_refs':copy(activity_refs),
         **({'aggregate_practice_basis':copy(aggregate)} if aggregate else {}),
         **({'coenactment_formation_basis':copy(coenactment)} if coenactment else {}),
+        **({'recurrent_configuration_basis':copy(recurrence)} if recurrence else {}),
         **({'aggregate_recruitment_mode':recruitment_mode} if recruitment_mode is not None else {}),
         **({'regulatory_method_uses':copy(method_uses)} if method_uses else {}),
         **({'exercised_form_source_refs':copy(exercised_refs),'exercised_formation_uses':copy(formation_uses)} if exercised_refs else {}),
+        **({'selected_exercised_formation_use_refs':copy(exact_uses)} if exact_uses is not None else {}),
         **({'changed_encounter_basis_ref':changed['id'],'changed_encounter_basis':copy(changed)} if changed is not None else {}),
         **({'exercised_material_concern_ref':material_concern['id'],'exercised_material_concern_use':copy(material_concern)} if material_concern else {}),
         **({'exercised_affect_source_ref':affect_use['id'],'exercised_affect_use':copy(affect_use)} if affect_use else {}),
@@ -2407,6 +2645,9 @@ def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_agg
             key='nondeclarative_representation_ref' if private['kind']=='NONDECLARATIVE_REPRESENTATION' else 'private_comparison_ref'
             receipt[key]=basis[key]
         receipt['reconstitutive_source_links']=[{**copy(l),'contexts':copy(l.get('contexts',scope['locations']))} for l in directed]
+        if compared_affects is not None:
+            receipt['compared_affect_object_refs']=copy(basis['compared_affect_object_refs'])
+            receipt['compared_affect_source_witnesses']=copy(compared_affects)
         targets=_reconstitutive_target_witnesses(actor,receipt)
         require(targets is not None,'RECONSTITUTION_TARGET_ORIGIN_NOT_CITED')
         if private is not None:require(_comparison_targets_stand(receipt,targets,private),'PRIVATE_COMPARISON_UNRELATED_TARGET')

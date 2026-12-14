@@ -16,7 +16,7 @@ class ContradictoryCoenactment(unittest.TestCase):
         op='INSPECT' if material else 'SING'
         sign_kind='performed_'+op.lower()
         stage={'new':not material,'act':'WAIT','acquire':3 if plural else 1,'direct':False,'extra':False,'counter':False};offers=[]
-        objects=[];revision_offers=[];revision_target=[]
+        objects=[];revision_offers=[];revision_target=[];association_offers=[]
         def bound_options(p):
             return [a for o in p['options'] if o['action']==op for a in o.get('practical_alternatives',[])
                     if a.get('grounds_status')=='PRESENT_MATERIAL_OBJECT_NOT_ASSUMED_MOTIVE']
@@ -103,6 +103,15 @@ class ContradictoryCoenactment(unittest.TestCase):
                         'motif_id':revision_target[0],
                         'coactivation_revision_basis_ref':'invented' if mode=='forge_revision' else q['basis_ref'],
                         'new_relation':'COMPETES','new_polarity':'WITHHOLD'}]}
+            if stage.get('associate'):
+                rows=p.get('historically_possible_coenactment_associations',[])
+                association_offers.extend(copy.deepcopy(rows))
+                q,=[q for q in rows if q['target_form_ref']=='new-rest']
+                if mode=='decline_association':return {'task':task,'candidates':[]}
+                return {'task':task,'candidates':[{'kind':'ACQUIRE_RELATIONAL_MOTIF',
+                    'coenactment_association_basis_ref':'invented' if mode=='forge_association' else q['id'],
+                    'motif':{'source_forms':q['source_form_refs'],'locations':[q['location']],
+                             'cue_terms':[],'effects':[{'kind':'RECRUIT_FORM','target_form':'new-rest'}]}}]}
             if stage['act']=='REST':
                 rows=p.get('historically_possible_coenactment_formations',[]);offers.extend(copy.deepcopy(rows))
                 if rows and mode not in ('abstain','unattributed'):
@@ -190,7 +199,7 @@ class ContradictoryCoenactment(unittest.TestCase):
                 with self.assertRaisesRegex(InvalidDevelopment,'UNQUALIFIED_COENACTMENT_FORMATION_SOURCE'):rt.step('a')
                 self.assertEqual(rt.ledger.actor('a')[1],old);self.assertEqual(rt.ledger.world()[1],w);return
             self.assertEqual(rt.step('a')['status'],'PERFORMED');a=rt.ledger.actor('a')[1];w=rt.ledger.world()[1]
-            self.assertEqual(bool(offers),mode!='unattributed');formed=mode in ('admit','revise','decline_revision');self.assertEqual('new-rest' in a['forms'],formed)
+            self.assertEqual(bool(offers),mode!='unattributed');formed=mode in ('admit','revise','decline_revision','associate','decline_association','forge_association');self.assertEqual('new-rest' in a['forms'],formed)
             if formed:
                 f=a['forms']['new-rest'];b=f['historical_formation']['coenactment_formation_basis'];self.assertTrue(historical_form_standing(a,f))
                 for field,ref in [('lived_genesis_episodes',b['prior_episode_ref']),('lived_genesis_episodes',b['receiving_episode_ref']),('relational_motifs',b['motif_ref'])]:
@@ -231,6 +240,51 @@ class ContradictoryCoenactment(unittest.TestCase):
                     for q in forged['object_encounters']:
                         if q['id']==material_receipt['encounter_ref']:q['material_object_ref']=objects[1]
                     self.assertFalse(historical_form_standing(forged,f))
+            if mode in ('associate','decline_association','forge_association'):
+                # Let the actual receiving sign expire. The target must be
+                # absent before a new associative course is even offered.
+                stage['act']='WAIT'
+                for _ in range(8):rt.step('a')
+                a=rt.ledger.actor('a')[1];world=rt.ledger.world()[1]
+                pre=compose(materialize(a,world),actor_access(a,world))
+                self.assertNotIn('new-rest',{q['id'] for q in pre.recruited})
+                stage.update(act=op,associate=True)
+                if mode=='forge_association':
+                    before=rt.ledger.actor('a');world=rt.ledger.world()
+                    with self.assertRaisesRegex(InvalidDevelopment,'COENACTMENT_ASSOCIATION_UNQUALIFIED'):
+                        rt.step('a')
+                    self.assertEqual(rt.ledger.actor('a'),before);self.assertEqual(rt.ledger.world(),world)
+                    return
+                self.assertEqual(rt.step('a')['status'],'PERFORMED')
+                stage['associate']=False
+                self.assertEqual(len(association_offers),1)
+                a=rt.ledger.actor('a')[1];world=rt.ledger.world()[1]
+                routes=[m for m in a['relational_motifs'] if 'coenactment_association_origin' in m]
+                self.assertEqual(len(routes),int(mode=='associate'))
+                after=compose(materialize(a,world),actor_access(a,world))
+                self.assertEqual('new-rest' in {q['id'] for q in after.recruited},mode=='associate')
+                if routes:
+                    route=routes[0];origin=route['coenactment_association_origin']
+                    self.assertEqual([q['motif_ref'] for q in after.currents if q.get('kind')=='HISTORICALLY_RECRUITED_VIA_MOTIF'
+                                      and q.get('ref')=='new-rest'],[route['id']])
+                    from um_sorok_organism.relational_metabolism import project_coenactment_association
+                    self.assertIsNotNone(project_coenactment_association(a,route))
+                    self.assertIn(origin['current_receipt_ref'],after.readset)
+                    self.assertIn(origin['coenactment_ref'],after.readset)
+                    # The acquired route remains standing but cannot revive
+                    # a lifecycle-dormant or bodily ineligible target.
+                    cut=copy.deepcopy(a);cut['forms']['new-rest']['lifecycle']='DORMANT'
+                    self.assertIsNotNone(project_coenactment_association(cut,route))
+                    self.assertNotIn('new-rest',{q['id'] for q in compose(materialize(cut,world),actor_access(cut,world)).recruited})
+                    cut=copy.deepcopy(a);cut['forms']['new-rest']['body_min']=1.0;cut['body']['motor']=.5
+                    self.assertIsNotNone(project_coenactment_association(cut,route))
+                    self.assertNotIn('new-rest',{q['id'] for q in compose(materialize(cut,world),actor_access(cut,world)).recruited})
+                    cut=copy.deepcopy(a);cut['evidence_paths']=[p for p in cut['evidence_paths'] if p.get('event')!=origin['current_event_ref']]
+                    self.assertIsNone(project_coenactment_association(cut,route))
+                    cut=copy.deepcopy(a);cut['relational_motifs']=[m for m in cut['relational_motifs'] if m['id']!=route['id']]
+                    self.assertTrue(historical_form_standing(cut,cut['forms']['new-rest']))
+                    self.assertNotIn('new-rest',{q['id'] for q in compose(materialize(cut,world),actor_access(cut,world)).recruited})
+                formed=mode=='associate'  # next practical recruitment, not form existence
             self.assertTrue(rt.verify()['valid'])
         finally:rt.close()
         stage['act']='LATER';cold=ConstitutiveRuntime(db,semantic=svc)
@@ -267,5 +321,11 @@ class ContradictoryCoenactment(unittest.TestCase):
     def test_elected_contradiction_can_reorganize_one_mediation(self):
         with tempfile.TemporaryDirectory() as d:
             for mode in ('revise','decline_revision','forge_revision'):
+                with self.subTest(mode=mode):
+                    self.arm(str(Path(d)/(mode+'.db')),mode,plural=True,mediated_only=True)
+
+    def test_lived_conjunction_can_acquire_new_associative_recruitment(self):
+        with tempfile.TemporaryDirectory() as d:
+            for mode in ('associate','decline_association','forge_association'):
                 with self.subTest(mode=mode):
                     self.arm(str(Path(d)/(mode+'.db')),mode,plural=True,mediated_only=True)

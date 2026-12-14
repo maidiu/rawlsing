@@ -448,16 +448,21 @@ def qualify_period_allocation(world,actors,processes,start_clock,days):
         # those alone fit, do NOT silently choose among an actor's competing
         # contingent acquired routines. Conserve the unresolved whole set;
         # only later actor-local admission can revise its distribution.
-        removed=set()
+        removed=set();direct_obstructions={}
         for i,raw,lived,amount in claims:
             a=raw['actor']
             if a not in over or not lived:continue
             removed.add(i)
+            competition=[{'source_ref':q['source_ref'],'kind':q['kind'],'hours_per_day':dose,'lived_candidate':bool(is_lived)}
+                for j,q,is_lived,dose in claims if q['actor']==a]
+            competition.sort(key=lambda q:(q['source_ref'],q['kind'],q['hours_per_day']))
+            direct_obstructions[i]=raw['source_ref']
             situationally_withheld.append({'input_index':i,'source_ref':raw['source_ref'],
                 'actor':a,'location':raw['location'],'start_clock':start_clock,
                 'end_clock':start_clock+days,'reason':'UNRESOLVED_COMPETING_ROUTINE_TIME_CLAIMS',
                 'total_modeled_actor_hours_claimed_per_day':over[a],
                 'daily_active_hour_ceiling':ACTIVE_HOURS,'proposed_routine':copy(raw),
+                'competing_time_claims':competition,
                 'unexecuted_premise_not_missed_duty_or_sensed_event':True,
                 'no_choice_between_routines_or_actor_knowledge_inferred':True})
             fraction_by_actor[a]-=amount
@@ -472,6 +477,11 @@ def qualify_period_allocation(world,actors,processes,start_clock,days):
                     or raw.get('plural_routine_group_ref') in lost_groups):
                 removed.add(i);fraction_by_actor[raw['actor']]-=amount
                 hold_joint(i,raw,'RECIPROCAL_COUNTERPART_TIME_UNRESOLVED')
+                # Trace only exact matched partners removed by the same time cut.
+                situationally_withheld[-1]['obstructing_counterpart_source_refs']=sorted({direct_obstructions[j]
+                    for j,q,_,_ in claims if j in direct_obstructions and (
+                        raw.get('reciprocal_routine_pair_ref') is not None and raw.get('reciprocal_routine_pair_ref')==q.get('reciprocal_routine_pair_ref')
+                        or raw.get('plural_routine_group_ref') is not None and raw.get('plural_routine_group_ref')==q.get('plural_routine_group_ref'))})
         still_over={a for a,x in fraction_by_actor.items() if x>ACTIVE_HOURS+1e-9}
         if still_over:
             raise ValueError('HISTORICAL_TIME_OVERBOOKED_ACTOR:'+','.join(sorted(still_over)))
@@ -835,3 +845,73 @@ def apply_period_allocation(world,actors,allocation):
         'grade':GRADE}
     world.setdefault('historical_time_allocations',[]).append(receipt)
     return receipt
+
+
+def qualified_routine_time_obstruction(world,period_ref,source_ref):
+    """Read actual competing material claims from the existing period owner.
+
+    Analyst-only join; neither a new history nor the actor's appraisal. A
+    qualified proposal denied by competing time claims is not a lived failed
+    act. Its counterpart can lose the joint course without having any such
+    competing obligation of their own.
+    """
+    def one(rows):return rows[0] if len(rows)==1 else None
+    p=one([r for r in world.get('historical_periods',[]) if r.get('id')==period_ref])
+    if not p:return None
+    a=one([r for r in world.get('historical_time_allocations',[]) if r.get('id')==p.get('qualified_material_time_allocation_ref')])
+    if not a or (a.get('start_clock'),a.get('end_clock'))!=(p.get('start'),p.get('end')):return None
+    withheld=p.get('situationally_withheld_processes',[])
+    if withheld!=a.get('situationally_withheld_processes',[]):return None
+    row=one([q for q in withheld if q.get('source_ref')==source_ref])
+    if not row:return None
+    def direct(q):
+        if q.get('reason')!='UNRESOLVED_COMPETING_ROUTINE_TIME_CLAIMS':return None
+        terms=q.get('competing_time_claims')
+        if not isinstance(terms,list) or not terms:return None
+        aid=q['actor'];total=sum(t['hours_per_day'] for t in terms)
+        if (abs(total-q['total_modeled_actor_hours_claimed_per_day'])>1e-6
+                or total<=ACTIVE_HOURS or q['daily_active_hour_ceiling']!=ACTIVE_HOURS):return None
+        if len({t['source_ref'] for t in terms})!=len(terms):return None
+        facts=[]
+        for t in terms:
+            candidates=[x for x in p['processes'] if x['source_ref']==t['source_ref'] and x['actor']==aid]
+            denied=[x for x in withheld if x.get('source_ref')==t['source_ref'] and x.get('actor')==aid]
+            if len(candidates)+len(denied)!=1:return None
+            proc=candidates[0] if candidates else denied[0]['proposed_routine']
+            if (proc['kind']!=t['kind'] or abs(proc['hours_per_active_day']*proc['provisional_exposure_fraction']-t['hours_per_day'])>1e-8):return None
+            if candidates and t['source_ref'] not in a['source_qualified_process_refs']:return None
+            fact={**copy(t),'disposition':'SETTLED_PROCESS' if candidates else 'WITHHELD_PROPOSAL'}
+            if candidates and t['kind']=='QUALIFIED_WAGE_LABOR':
+                w=one([x for x in world.get('wage_labor_periods',[]) if x.get('source_ref')==t['source_ref']
+                    and x.get('worker')==aid and x.get('id') in a['wage_period_refs']
+                    and (x.get('start_clock'),x.get('end_clock'))==(p['start'],p['end'])])
+                if not w:return None
+                fact.update(wage_period_ref=w['id'],actual_paid=w['actual_paid_model'],owed=w['wage_arrears'])
+            if candidates and t['kind']=='QUALIFIED_REPRODUCTIVE_CARE':
+                c=one([x for x in world.get('reproductive_labor_periods',[]) if x.get('source_ref')==t['source_ref']
+                    and x.get('giver')==aid and x.get('id') in a['care_period_refs']
+                    and (x.get('start_clock'),x.get('end_clock'))==(p['start'],p['end'])])
+                if not c:return None
+                fact.update(care_period_ref=c['id'],actual_modeled_labor_hours=c['modeled_labor_hours'])
+            facts.append(fact)
+        if not any(t['source_ref']==q['source_ref'] and t['disposition']=='WITHHELD_PROPOSAL' for t in facts):return None
+        return {'actor':aid,'source_ref':q['source_ref'],'competing_claims':facts}
+    try:
+        if row['reason']=='UNRESOLVED_COMPETING_ROUTINE_TIME_CLAIMS':
+            causes=[direct(row)]
+        elif row['reason']=='RECIPROCAL_COUNTERPART_TIME_UNRESOLVED':
+            refs=row.get('obstructing_counterpart_source_refs',[])
+            if not refs or len(set(refs))!=len(refs):return None
+            causes=[]
+            for ref in refs:
+                q=one([x for x in withheld if x['source_ref']==ref])
+                if not q or q['actor']==row['actor']:return None
+                own=row['proposed_routine'];other=q['proposed_routine']
+                if not any(own.get(k) and own[k]==other.get(k) for k in ('reciprocal_routine_pair_ref','plural_routine_group_ref')):return None
+                causes.append(direct(q))
+        else:return None
+        if not causes or any(q is None for q in causes):return None
+        return {'period_ref':p['id'],'allocation_ref':a['id'],'actor':row['actor'],'source_ref':source_ref,
+            'reason':row['reason'],'actual_competing_time_sources':causes,
+            'not_actor_receipt_or_motive_or_alienation':True}
+    except (KeyError,TypeError,ValueError,ArithmeticError):return None

@@ -427,6 +427,25 @@ def qualified_material_course_refs(world,actor):
                    if world_material_course_standing(world,actor,row)})
 
 
+def material_course_acquisition_scope(course,site):
+    """A narrower possible acquired organization of an actually received result.
+
+    The institution supplies own quantities and course identity. No hidden
+    controller motive, inferred compulsion, or affect follows from them.
+    """
+    base=material_course_scope(course,site)
+    source=course.get('source_ref')
+    if base is None or type(source) is not str or not source:return None
+    d=course['own_material_delivery'];actual=d[base['quantity_kind']]
+    due_key={'purchased_food_units':'requested_food_units',
+             'consumed_food_units':'requested_food_units',
+             'actual_paid_model':'wage_due_sourcefree_model',
+             'stock_units_produced':'requested_stock_units'}[base['quantity_kind']]
+    due=d[due_key]
+    relation='NONE_DELIVERED' if actual==0 else 'FULFILLED' if actual==due else 'PARTIAL'
+    return {**base,'acquisition_relation':{'source_ref':source,'settlement_relation':relation}}
+
+
 def material_course_affect_solicited(scope,access):
     """Only an actual present own statement of this material course type.
 
@@ -438,5 +457,7 @@ def material_course_affect_solicited(scope,access):
         if cue.get('source_actor')!=access.actor or cue.get('kind')!='performed_inspect':continue
         statement=cue.get('own_course_statement')
         if not isinstance(statement,dict) or statement.get('actor')!=access.actor:continue
-        if any(material_course_scope(q,access.location)==scope for q in statement.get('courses',[])):return True
+        reader=(material_course_acquisition_scope if 'acquisition_relation' in scope
+                else material_course_scope)
+        if any(reader(q,access.location)==scope for q in statement.get('courses',[])):return True
     return False
