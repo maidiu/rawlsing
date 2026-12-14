@@ -1,0 +1,20 @@
+{
+  "kind": "RUH_R80_FIRST_NATIVE_RECEIVING_NOT_SELECTED",
+  "common_commit": "0fef00f08498ae04b8d42c1c018fcab0da6effc8",
+  "plan_blob": "63da86b6aacec1029c1685a1b22974b022e5ec3e",
+  "generator_blob": "b5d4a62e2743e181d30724636dbbf7c29bca14a3",
+  "base": {
+    "archive_sha256": "385270468675b4e284e0ac56fbad51fc326f716620545fdf93851bac979befab",
+    "manifest": "a726d50a42325959cb3db62d62adea4ce7d03c42a8f33dcdae4f0fa6e8dd59d3",
+    "db": "66618148939465b595036ae259d976e3561c33f2da3a59f901b3709c6eb6efae",
+    "payloads": 1430
+  },
+  "runtime": {
+    "python": "3.13.5",
+    "sqlite": "3.46.1",
+    "zlib": "1.3.1"
+  },
+  "known_output": {},
+  "scope": "First R80 execution; no selected or grade change; fresh artifact readback.",
+  "source_apply_r79_sha256": "a282d321c9293effc66025658646334f41db4b3f632accfa8b09c457261900b3"
+}
