@@ -1,0 +1,9 @@
+Detached exact-source composition. 78 source files hash checked. Four merge conflicts resolved: R16 diagnostics/typed tuple and record fields; R17 function signature/frontier call plus advisory replay; R17 source mode permits full and selected.
+First focused command: python -m pytest -q B16_ADVISORY_COURT.py A16_MODE_PARITY_COURT.py
+..........                                                               [100%]
+10 passed in 24.83s
+Initial new court: 1 pass / 1 test failure; scheduler mutation was identical to actual value; diagnostic rerun confirmed bad==out. Corrected to actual changed state and asserted each mutation differs.
+Final command: python -m pytest -q A17_COMPOSED_RECIPIENT_COURT.py B05_RETAINED_RECURSION_COURT.py B15_SELECTED_CONCEPT_COURT.py
+.............                                                            [100%]
+13 passed in 23.22s
+Python 3.13.5
