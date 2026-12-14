@@ -257,7 +257,7 @@ def recurrent_formation_standing(owner,formation):
     return claim in recurrent_formation_sources(owner,formation.get('event'),formation.get('experience_ref'))
 
 
-def symbolic_recognition_sources(owner,event,experience_ref,words,sign_ref,*,limit=4):
+def symbolic_recognition_sources(owner,event,experience_ref,words,sign_ref,*,limit=4,only_targets=None):
     """Actual addressed words and earlier acquired recurrent organizations.
 
     This is a semantic opportunity, not a resemblance metric, doctrine
@@ -286,6 +286,7 @@ def symbolic_recognition_sources(owner,event,experience_ref,words,sign_ref,*,lim
     targets=[]
     stands=historical_form_standing_reader(actor)
     for ref,f in sorted(actor.get('forms',{}).items()):
+        if only_targets is not None and ref not in only_targets:continue
         formation=f.get('historical_formation') or {}
         b=formation.get('recurrent_configuration_basis')
         if (not isinstance(b,dict) or b.get('location')!=site or type(b.get('clock')) is not int
@@ -293,7 +294,7 @@ def symbolic_recognition_sources(owner,event,experience_ref,words,sign_ref,*,lim
                 or f.get('origin')!=[b.get('event_ref')]
                 or formation.get('event')!=b.get('event_ref')
                 or formation.get('experience_ref')!=b.get('experience_ref')
-                or f.get('lifecycle','ACTIVE')=='ENDED'):continue
+                or (only_targets is None and f.get('lifecycle','ACTIVE')=='ENDED')):continue
         ep=[e for e in episodes if e.get('actor')==actor['id'] and e.get('id')==b.get('current_episode_ref')
             and e.get('event_ref')==b['event_ref'] and e.get('experience_ref')==b['experience_ref']
             and e.get('clock')==b['clock']]
@@ -338,18 +339,30 @@ def possible_symbolic_recognitions(actor,experience,event):
 def symbolic_recognition_standing(owner,form,formation):
     b=formation.get('symbolic_recognition_basis')
     if b is None:return True
-    if not isinstance(b,dict) or b.get('event_ref')!=formation.get('event') or b.get('experience_ref')!=formation.get('experience_ref'):return False
-    # The stored field contains the actual received words, validated by the
-    # native addressed receipt's digest. Earlier histories remain operative.
-    fresh=symbolic_recognition_sources(owner,b['event_ref'],b['experience_ref'],b.get('received_words'),b.get('current_sign_ref'))
-    if b not in fresh:return False
+    if (not isinstance(b,dict) or b.get('event_ref')!=formation.get('event')
+            or b.get('experience_ref')!=formation.get('experience_ref')
+            or b.get('id')!=stable_id('symbolic_recognition_source',{k:v for k,v in b.items() if k!='id'})
+            or not isinstance(b.get('targets'),list) or not 1<=len(b['targets'])<=4
+            or any(not isinstance(q,dict) or not isinstance(q.get('form_ref'),str) for q in b['targets'])):return False
     refs=formation.get('source_form_refs',[])
     targets={q['form_ref']:q for q in b['targets']}
+    if (not isinstance(refs,list) or not refs or any(not isinstance(ref,str) for ref in refs)
+            or not set(refs)<=targets.keys() or len(targets)!=len(b['targets'])):return False
+    # Requalify exactly the selected historical ingredients. A merely
+    # available alternative is not a dependency of the acquired form.
+    # Later lifecycle or roster changes do not rewrite the earlier offer.
+    fresh=symbolic_recognition_sources(owner,b['event_ref'],b['experience_ref'],b.get('received_words'),
+                                      b.get('current_sign_ref'),only_targets=set(refs))
+    if len(fresh)!=1:return False
+    live=fresh[0]
+    if ({k:v for k,v in live.items() if k not in ('id','targets')}!=
+            {k:v for k,v in b.items() if k not in ('id','targets')}
+            or {q['form_ref']:q for q in live['targets']}!={ref:targets[ref] for ref in refs}):return False
     links=formation.get('reconstitutive_source_links',[])
     if (not refs or not set(refs)<=targets.keys() or len(refs)!=len(set(refs))
             or {q.get('source_form_ref') for q in links}!=set(refs)
             or len(links)!=len(refs)
-            or [q['ref'] for q in formation.get('prior_episodes',[])]!=[targets[ref]['origin_episode_ref'] for ref in refs]
+            or [q['ref'] for q in formation.get('prior_episodes',[])]!=list(dict.fromkeys(targets[ref]['origin_episode_ref'] for ref in refs))
             or [q['ref'] for q in formation.get('received_signs',[])]!=[b['current_sign_ref']]
             or form.get('kind')!='MEDIATOR' or form.get('enables')!=[] or form.get('tendencies')
             or formation.get('qualified_operations')!=[] or form.get('scope')!={'locations':[b['location']]}

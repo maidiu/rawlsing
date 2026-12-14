@@ -2264,7 +2264,7 @@ def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_agg
                 and basis.get('retain_current_receipt_witness') is True
                 and set(candidate)=={'kind','form','formation_basis','source_links'} and candidate['kind']=='ADD_FORM'
                 and bool(source_refs) and set(source_refs)<=targets.keys()
-                and prior_refs==[targets[ref]['origin_episode_ref'] for ref in source_refs]
+                and prior_refs==list(dict.fromkeys(targets[ref]['origin_episode_ref'] for ref in source_refs))
                 and cue_refs==[recognition['current_sign_ref']]
                 and len(directed)==len(links)==len(source_refs)
                 and {q['source_form_ref'] for q in directed}==set(source_refs)

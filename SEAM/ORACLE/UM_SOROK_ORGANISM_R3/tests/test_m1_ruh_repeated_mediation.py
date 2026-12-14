@@ -10,17 +10,56 @@ from um_sorok_organism.constitution import materialize,actor_access,compose
 from um_sorok_organism.slow_recurrence import situated_recurrence_context
 
 class RepeatedConfiguration(unittest.TestCase):
-    def arm(self,polarity,form_mode=None):
+    def arm(self,polarity,form_mode=None,symbolic_mode=None):
         packets=[];counts=[];mediation=[];history=[];formation_offers=[]
+        recognition_offers=[]
+        phase={'speech':False,'words':'Quiet need not be something you earn.'}
         def cb(task,p):
-            if task=='expression':return {'task':task,'surface':'An ordinary interval.'}
+            if task=='expression':
+                if p.get('expression_phase')=='LEXICAL_REALIZATION_BEFORE_EXPERIENCE':
+                    return {'task':task,'speech':phase['words']}
+                return {'task':task,'surface':'An ordinary interval.'}
+            aid=p.get('actor',{}).get('id')
+            if symbolic_mode and aid=='b':
+                if task!='actor_attempt':return {'task':task,'candidates':[]}
+                if not phase['speech']:return {'task':task,'action':'WAIT'}
+                if symbolic_mode=='unaddressed':
+                    return {'task':task,'action':'SPEAK','speech_intent':'Say a thought aloud.'}
+                q,=[q for q in p.get('addressed_lexical_options',[]) if
+                    q['world_request'].get('addressed_party_ref')=='a' and q.get('project_id') is None]
+                return {'task':task,'practical_option_id':q['option_id'],'speech_intent':'Speak to A.'}
             if task=='actor_attempt':
                 if form_mode and len(packets)>=25:
                     currents=[q for o in p['options'] if o['action']=='REST'
                               for q in o.get('opposed_currents',{}).get('withhold',[])]
                     return {'task':task,'action':'WAIT' if 'recurrent-tension' in currents else 'REST'}
                 return {'task':task,'action':'REST'}
-            e=p['experience'];t=e['clock'];packets.append(e)
+            e=p['experience'];t=e['clock']
+            if symbolic_mode and phase['speech'] and e.get('status')=='OBSERVED':
+                offers=p.get('historically_possible_symbolic_recognitions',[])
+                recognition_offers.append(deepcopy(offers))
+                if symbolic_mode=='unaddressed':
+                    self.assertFalse(offers)
+                    return {'task':task,'candidates':[]}
+                self.assertTrue(offers)
+                q=offers[0];target,=[x for x in q['targets'] if x['form_ref']=='recurrent-tension']
+                self.assertEqual(q['received_words'],phase['words'])
+                self.assertTrue(any(x.get('situated_role')=='MEDIATED'
+                    for source in target['recurrent_configuration'] for x in source['configuration']))
+                if symbolic_mode=='decline' or phase.get('subsequent'):
+                    return {'task':task,'candidates':[]}
+                return {'task':task,'candidates':[{'kind':'ADD_FORM',
+                    'form':{'id':'articulation','kind':'MEDIATOR',
+                            'content':'Quiet can be mine without being a reward.',
+                            'cues':['speech'],'scope':{'locations':['home']},'enables':[],
+                            'access':'articulated'},
+                    'source_links':[{'source_form_ref':'recurrent-tension','relation':'RECRUITS',
+                                     'direction':'FROM_NEW_FORM'}],
+                    'formation_basis':{'experience_ref':e['ref'],'cue_refs':[q['current_sign_ref']],
+                         'prior_episode_refs':[target['origin_episode_ref']],
+                         'source_form_refs':['recurrent-tension'],'retain_current_receipt_witness':True,
+                         'symbolic_recognition_basis_ref':'invented' if symbolic_mode=='forge' else q['id']}}]}
+            packets.append(e)
             rows=p.get('historical_psychodynamic_context',{}).get('qualified_local_recurrence_hypotheses',[])
             cs=[]
             if t<=2:
@@ -57,7 +96,22 @@ class RepeatedConfiguration(unittest.TestCase):
             r=ConstitutiveRuntime(str(Path(d)/'life'),semantic=ValidatingSemanticService(CallbackLLMProvider(cb)))
             try:
                 a=adult('a','A');a['body'].update(rest=.99,nutrition=.99,comfort=.99)
-                r.ledger.initialize(blank_world(),[a])
+                peers=[]
+                if symbolic_mode:
+                    b=adult('b','B')
+                    b['forms']['ordinary-speech']={'id':'ordinary-speech','actor':'b',
+                        'kind':'PRACTICE','content':'Fictional incumbent speaking practice',
+                        'enables':['SPEAK'],'origin':['sourcefree-fictional-adult-fixture'],
+                        'cues':[],'always_recruitable':True,'scope':{'locations':['home']},
+                        'access':'tacit','lifecycle':'ACTIVE','strength':.5}
+                    peers=[b]
+                r.ledger.initialize(blank_world(),[a,*peers])
+                if symbolic_mode:
+                    r.register_sourcefree_recursive_encounter_paths({'grade':'SOURCEFREE_TEST_ONLY',
+                        'source_ref':'fictional-symbolic-court','paths':[
+                        {'observer':x,'source_actor':y,'location':'home','from_clock':0,'through_clock':150,
+                         'hearing':True,'sound_path':'audible','visual':True,'light':'lit',
+                         'sightline':'unobstructed','facing':'source'} for x,y in [('a','b'),('b','a')]]})
                 for i in range(25):
                     if i==24 and form_mode=='forge':
                         from um_sorok_organism.development import InvalidDevelopment
@@ -129,6 +183,43 @@ class RepeatedConfiguration(unittest.TestCase):
                     if form_mode=='admit':
                         again=r.ledger.actor('a')[1]
                         self.assertTrue(historical_form_standing(again,again['forms']['recurrent-tension']))
+                if symbolic_mode:
+                    # Earlier rest signs must expire, so the old form is
+                    # dormant in the reached set, not deleted or lifecycle-ended.
+                    for _ in range(8):r.step('a',requested_action='WAIT')
+                    a=r.ledger.actor('a')[1];world=r.ledger.world()[1]
+                    self.assertNotIn('recurrent-tension',{q['id'] for q in compose(materialize(a,world),actor_access(a,world)).recruited})
+                    phase['speech']=True
+                    if symbolic_mode=='forge':
+                        from um_sorok_organism.development import InvalidDevelopment
+                        before=r.ledger.actor('a');world=r.ledger.world()
+                        with self.assertRaisesRegex(InvalidDevelopment,'UNISSUED_SYMBOLIC_RECOGNITION'):
+                            r.step('b')
+                        self.assertEqual(r.ledger.actor('a'),before);self.assertEqual(r.ledger.world(),world)
+                        return
+                    self.assertEqual(r.step('b')['status'],'PERFORMED')
+                    phase['speech']=False
+                    a=r.ledger.actor('a')[1];world=r.ledger.world()[1]
+                    self.assertEqual('articulation' in a['forms'],symbolic_mode=='admit')
+                    situated=compose(materialize(a,world),actor_access(a,world))
+                    self.assertEqual('recurrent-tension' in {q['id'] for q in situated.recruited},symbolic_mode=='admit')
+                    if symbolic_mode=='admit':
+                        f=a['forms']['articulation'];formation=f['historical_formation'];basis=formation['symbolic_recognition_basis']
+                        self.assertTrue(historical_form_standing(a,f))
+                        cut=deepcopy(a);cut['evidence_paths']=[p for p in cut['evidence_paths'] if p['event']!=basis['event_ref']]
+                        self.assertFalse(historical_form_standing(cut,f))
+                        self.assertTrue(historical_form_standing(cut,cut['forms']['recurrent-tension']))
+                        cut=deepcopy(a);cut['forms']['recurrent-tension']['content']='Altered meaning'
+                        self.assertFalse(historical_form_standing(cut,f))
+                        for _ in range(8):r.step('a',requested_action='WAIT')
+                        phase.update(speech=True,subsequent=True,words='The weather is ordinary.')
+                        self.assertEqual(r.step('b')['status'],'PERFORMED')
+                        a=r.ledger.actor('a')[1];world=r.ledger.world()[1]
+                        self.assertNotIn('articulation',{q['id'] for q in compose(materialize(a,world),actor_access(a,world)).recruited})
+                        phase['words']=basis['received_words']
+                        self.assertEqual(r.step('b')['status'],'PERFORMED')
+                        a=r.ledger.actor('a')[1];world=r.ledger.world()[1]
+                        self.assertIn('recurrent-tension',{q['id'] for q in compose(materialize(a,world),actor_access(a,world)).recruited})
                 self.assertTrue(r.verify()['valid'])
                 print(polarity or 'NULL', 'support',counts[11:],'mediation',mediation)
                 return w,a['body'],history[-1]
@@ -141,5 +232,9 @@ class RepeatedConfiguration(unittest.TestCase):
     def test_repetition_may_constitute_new_meaning_or_not(self):
         for mode in ('admit','decline','forge'):
             with self.subTest(mode=mode):self.arm('APPROACH',mode)
+
+    def test_symbolic_recognition_optional_and_exact_later_solicitation(self):
+        for mode in ('admit','decline','forge','unaddressed'):
+            with self.subTest(mode=mode):self.arm('APPROACH','admit',symbolic_mode=mode)
 
 if __name__=='__main__':unittest.main()
