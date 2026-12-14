@@ -221,7 +221,7 @@ def circulation(s,finding,field,channels,*,withdrawn=(),horizon=None):
                 actual_encounters=None,hegemony=None)
 
 
-def refine(s, finding, field, request, *, slice_ref, prefix=(), proposed=None):
+def refine(s, finding, field, request, *, slice_ref, prefix=(), proposed=None, withdrawn=()):
     """Test a downstream proposal without sampling or stitching marginals.
 
     A prefix names already proposed repertoire states in the original order.
@@ -245,7 +245,7 @@ def refine(s, finding, field, request, *, slice_ref, prefix=(), proposed=None):
     out=targets[k+len(prefix):]
     answer=workspace.query_by_refs(out,given)
     m=answer.material()
-    courses=field.options(request.activities)
+    courses=field.options(request.activities,withdrawn=withdrawn)
     status="NO_OBSERVED_PREFIX"
     law=()
     if m["state"]=="OBSERVED_FULL_CASE_SUPPORT":
@@ -291,6 +291,36 @@ class Proposal:
     premise: str
 
 
+def _calibration(finding,field,model,proposals,raw):
+    """Bind a hypothetical model, retaining all conditional constraints."""
+    from mastra.families import Bound, match
+    if (model.observation!=finding.receipt.ref or model.meanings!=finding.question.meanings
+            or model.history_scope!=field.scope or model.basis.frame is not None):
+        raise Held("changed calibration scope or non-model basis")
+    axes = finding.question.axes
+    domains = dict(model.domains)
+    if (not domains or len(domains)!=len(model.domains) or set(domains)&set(axes)
+            or not model.bounds):
+        raise Held("distinct calibrated circumstance domain required")
+    external = set(domains)
+    if not external<=set(a for b in model.bounds for a in b.event.axes+b.given.axes):
+        raise Held("unconstrained circumstance")
+    constraints = list(model.bounds)
+    for i,a in enumerate(axes):
+        domains[a] = tuple(sorted({c[i] for c,_ in raw}))
+    for prop in proposals:
+        weights = dict(prop.probabilities)
+        if (not prop.premise or prop.axis not in external or prop.axis in prop.given.axes
+                or len(weights)!=len(prop.probabilities) or weights.keys()!=set(domains[prop.axis])
+                or any(type(p) not in (F,int) or not 0<=p<=1 for p in weights.values())
+                or sum(weights.values())!=1):
+            raise Held("incomplete or invalid proposed conditional law")
+        for state,p in weights.items():
+            constraints.append(Bound(model.basis,prop.premise,match(**{prop.axis:state}),
+                                     p,p,prop.given))
+    return domains,constraints
+
+
 def extend(s,finding,field,request,*,slice_ref,configuration,model,event,
            context=(),proposals=()):
     """Hold fixed the received empirical joint, including the selected tip.
@@ -302,41 +332,22 @@ def extend(s,finding,field,request,*,slice_ref,configuration,model,event,
     base = refine(s,finding,field,request,slice_ref=slice_ref,proposed=configuration)
     if base["empirical_state"]!="OBSERVED":
         raise Held("no measured configuration to extend")
-    if (model.observation!=finding.receipt.ref or model.meanings!=finding.question.meanings
-            or model.history_scope!=field.scope or model.basis.frame is not None):
-        raise Held("changed calibration scope or non-model basis")
     axes = finding.question.axes
-    domains = dict(model.domains)
-    if (not domains or len(domains)!=len(model.domains) or set(domains)&set(axes)
-            or not model.bounds or not set(event.axes)<=domains.keys()):
-        raise Held("distinct calibrated circumstance domain required")
-    external = set(domains)
-    if not external<=set(a for b in model.bounds for a in b.event.axes+b.given.axes):
-        raise Held("unconstrained circumstance")
+    raw = cells(finding.receipt)
     context,proposals = tuple(context),tuple(proposals)
+    domains,constraints = _calibration(finding,field,model,proposals,raw)
+    external = set(domains)-set(axes)
+    if not set(event.axes)<=external:
+        raise Held("expected an external circumstance")
     if len(dict(context))!=len(context) or not dict(context).keys()<=external:
         raise Held("context cannot overwrite measured configuration")
     given = match(**dict(zip(axes,map(canonical_json,(*request.position,*configuration)))),
                   **dict(context))
-    raw = cells(finding.receipt)
     total = sum(n for _,n in raw)
-    constraints = list(model.bounds)
-    for i,a in enumerate(axes):
-        domains[a] = tuple(sorted({c[i] for c,_ in raw}))
     for c,n in raw:
         p = F(n,total)
         constraints.append(Bound(model.basis,finding.receipt.content_hash,
                                  match(**dict(zip(axes,c))),p,p))
-    for prop in proposals:
-        weights = dict(prop.probabilities)
-        if (not prop.premise or prop.axis not in external or prop.axis in prop.given.axes
-                or len(weights)!=len(prop.probabilities) or weights.keys()!=set(domains[prop.axis])
-                or any(type(p) not in (F,int) or not 0<=p<=1 for p in weights.values())
-                or sum(weights.values())!=1):
-            raise Held("incomplete or invalid proposed conditional law")
-        for state,p in weights.items():
-            constraints.append(Bound(model.basis,prop.premise,match(**{prop.axis:state}),
-                                     p,p,prop.given))
     answer = supported_range(domains,model.basis,constraints,event,given,
                              tuple(p.given for p in proposals))
     _resolve(s,finding)
