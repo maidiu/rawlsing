@@ -1,3 +1,8 @@
+# NEIGHBOR-MINE — R83 actual
+Current unselected [R83 receipt](R83_RUH/RECEIPT.json) · [constructional joint](R83_RUH/CONSTRUCTIONAL_JOINT.md) · [comparison route](R83_RUH/COMPARISON_ROUTE.md) · [execution](https://github.com/maidiu/rawlsing/actions/runs/49228723042) · [artifact](https://github.com/maidiu/rawlsing/actions/runs/49228723042/artifacts/16724666058). R45 selected. [Frontier](CURRENT_FRONTIER_A.md) · [STATUS](STATUS.json).
+
+---
+
 # NEIGHBOR-MINE — R82 actual, R83 preparation
 [R83 joint](R83_RUH/CONSTRUCTIONAL_JOINT.md) · [R82 actual](R82_RUH/RECEIPT.json). R45 selected. [Frontier](CURRENT_FRONTIER_A.md) · [STATUS](STATUS.json).
 
