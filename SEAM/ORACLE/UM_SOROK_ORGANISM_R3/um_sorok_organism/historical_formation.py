@@ -50,6 +50,21 @@ def _get(owner,key,default=None):
 def _unique(rows):return rows[0] if len(rows)==1 else None
 
 
+def _formed_course_semantic_witness(form):
+    """Small as-of semantic substance, not a hash of a mutable whole form."""
+    content=form.get('content')
+    if type(content) is not str or not content.strip():return None
+    return {'content':content,'kind':form.get('kind'),
+            'not_a_conscious_self_account':True}
+
+
+def _valid_formed_course_semantic_witness(w):
+    return (isinstance(w,dict) and set(w)=={'content','kind','not_a_conscious_self_account'}
+            and type(w['content']) is str and bool(w['content'].strip())
+            and (w['kind'] is None or type(w['kind']) is str)
+            and w['not_a_conscious_self_account'] is True)
+
+
 def freeze_formation_courses(actor,situated):
     """Compact pre-world handles to actual formed project courses in composition.
 
@@ -74,6 +89,8 @@ def freeze_formation_courses(actor,situated):
                      'operation':option['action'],'formation_digest':digest(basis),
                      'link_digest':digest(link),'at_choice_clock':situated['clock'],
                      'not_policy_reason_or_self_knowledge':True}
+                meaning=_formed_course_semantic_witness(f)
+                if meaning is not None:row['semantic_substance_at_choice']=meaning
                 if row not in rows:rows.append(row)
     return rows
 
@@ -156,6 +173,10 @@ def exercised_formation_source_rows(owner,form,location,before_clock,episode_ref
                'witness_digest':digest(w),'episode_digest':digest(ep),
                'operational_receipt_digest':digest(own),'lived_receipt_digest':digest(felt),
                'not_a_conscious_reason_or_new_means_grant':True,'grade':GRADE}
+            if 'semantic_substance_at_choice' in w:
+                meaning=w['semantic_substance_at_choice']
+                if not _valid_formed_course_semantic_witness(meaning):continue
+                b['semantic_substance_at_choice']=copy(meaning)
             rows.append((ep['clock'],{'id':stable_id('exercised_formation_source',b),**b}))
     return [r for _,r in sorted(rows,key=lambda x:(x[0],x[1]['id']),reverse=True)]
 
@@ -459,7 +480,12 @@ def _exercise_received_features(owner,use):
                 and e.get('experience_ref')==use['experience_ref']
                 and e.get('actor')==use['actor'] and digest(e)==use['episode_digest']])
     if not path or not ep:return []
-    refs=set(use['received_sign_refs']) & set(path.get('received_cue_refs',[])) & set(ep.get('received_sign_refs',[]))
+    # The own-course receipt proves an exercise. Its co-received material
+    # and interpersonal circumstances need not themselves be own acts.
+    # Never expand to signs outside this personally received episode.
+    refs=set(path.get('received_cue_refs',[])) & set(ep.get('received_sign_refs',[]))
+    anchors=set(use['received_sign_refs'])
+    if not anchors or not anchors<=refs:return []
     native=ep.get('personally_perceived_sign_sources',[])
     rows=path.get('lived_affect_signs_analytic_only',[])
     out=[]
@@ -487,6 +513,10 @@ def _exercise_ingredient_offer(owner,form,use):
             'acquisition_exercised_use_refs':[q['id'] for q in b.get('exercised_formation_uses',[])],
             'exercised_project_ref':use.get('project_ref'),
             'exercise_received_signs':received,
+            'exercise_anchor_sign_refs':copy(use['received_sign_refs']),
+            **({'semantic_substance_at_exercise':copy(use['semantic_substance_at_choice'])}
+               if _valid_formed_course_semantic_witness(use.get('semantic_substance_at_choice')) else
+               {'semantic_substance_at_exercise_status':'UNRECORDED_LEGACY_USE'}),
             'historical_ingredients_not_actor_self_knowledge':True}
 
 
@@ -497,7 +527,9 @@ def _exercise_ingredient_signature(use,ingredient):
     signs=sorted({digest({'kind':s.get('kind'),'source_actor':s.get('source_actor'),
                           'tags':sorted({t.casefold() for t in s.get('tags',[]) if isinstance(t,str)})})
                   for s in ingredient['exercise_received_signs']})
-    return (use.get('project_ref'),use.get('operation'),tuple(signs))
+    meaning=ingredient.get('semantic_substance_at_exercise')
+    return (use.get('project_ref'),use.get('operation'),tuple(signs),
+            digest(meaning) if meaning is not None else None)
 
 
 def _select_formation_use(uses,requested=None):
@@ -548,7 +580,8 @@ def possible_exercised_formation_sources(actor,experience,event_ref):
             alternate=bool(previous)
             previous.add(sig)
             offer={**({'actual_use_kind':q['use_kind']} if 'use_kind' in q else {}),'source_form_ref':f['id'],'prior_episode_ref':q['episode_ref'],
-                'exercised_operation':q['operation'],'meaning_hypothesis':f['content'],
+                'exercised_operation':q['operation'],
+                'meaning_hypothesis':(ingredient.get('semantic_substance_at_exercise') or {}).get('content',f['content']),
                 'historical_ingredient':ingredient,
                 'optional_historical_ingredient_not_current_permission_or_self_account':True}
             if loc!=experience['location']:
