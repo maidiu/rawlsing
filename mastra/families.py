@@ -101,7 +101,7 @@ def rational(v):
     return F(v.as_long()) if z.is_int_value(v) else F(v.numerator_as_long(), v.denominator_as_long())
 
 
-def _system(domains, basis, bounds, questions, cell_budget):
+def _system(domains, basis, bounds, questions, cell_budget, *, point=None):
     """Compile local tables once for a specified set of projections."""
     domains = {k: tuple(v) for k, v in domains.items()}
     if not domains or any(not v or len(set(v)) != len(v) for v in domains.values()):
@@ -148,6 +148,11 @@ def _system(domains, basis, bounds, questions, cell_budget):
         tables[bag] = t = {c: make(f"b{i}_{j}") for j, c in
                            enumerate(product(*(domains[a] for a in bag)))}
         conditions.extend(v >= 0 for v in t.values())
+        if point is not None:
+            # A consistent choice of one positive row per bag can occur
+            # together in an extension by gluing those rows first.
+            conditions.append(z.Or(*(z.And(v>0,*(point[a]==domains[a].index(x)
+                for a,x in zip(bag,c))) for c,v in t.items())))
         if parent is None:
             conditions.append(z.Sum(list(t.values())) == total)
         else:
