@@ -1,17 +1,17 @@
 {
   "schema": "PYAT_CEI_APPARATUS_BOOTSTRAP@2",
-  "status": "A_R6_UNCHANGED__A07_THROUGH_A19_PRODUCTIVE_USE__43_ROLE_RETURNS_RECEIVED__UNSELECTED",
+  "status": "A_R6_UNCHANGED__A07_THROUGH_A20_PRODUCTIVE_USE__44_ROLE_RETURNS_RECEIVED__UNSELECTED",
   "scope": "apparatus only, not product status",
   "selected_release": null,
   "candidate_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/00_START_HERE.md",
   "source_owner_lease": null,
   "roles": {
     "A": {
-      "state": "R6_CANDIDATE_PUBLISHED__A19_COMMITTED_HISTORICAL_BECOMING",
+      "state": "R6_CANDIDATE_PUBLISHED__A20_PYAT_HISTORICAL_CONFIGURATION",
       "lease": "PRINCIPAL_SELECTED_CURRENT_SESSION_BOUNDED_CANDIDATE_WRITES_ONLY",
       "branch": "agent/pyat-cei-common-20261213-r1",
       "frontier_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/CURRENT_FRONTIER_A.md",
-      "receipt_locator": "https://github.com/maidiu/rawlsing/blob/79fc2edef83c75cc35694c6d212de60857a36732/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/20261213_A19_COMMITTED_HISTORICAL_BECOMING.md",
+      "receipt_locator": "https://github.com/maidiu/rawlsing/blob/6961f7d45e24f07a766003e70fd5039de31d3b2c/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/20261214_A20_HISTORICAL_CONFIGURATION.md",
       "founding_head": "c411065827017942f167153e5536101a5ce0c260",
       "code_commit": "057a1299013f756baf77e7bf19ae332590715553"
     },
@@ -20,7 +20,7 @@
       "lease": "ROLE_BOUNDED__EXTERNAL_EXCLUSIVITY_NOT_ATTESTED",
       "branch": "agent/pyat-cei-b-20261213-r1",
       "frontier_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-b-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/CURRENT_FRONTIER_B.md",
-      "receipt_locator": "https://github.com/maidiu/rawlsing/blob/c04ff90be51ed01a1cb4dc307df04e43005c4317/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/B/20261213_B18_PROCESS_READMISSION.md",
+      "receipt_locator": "https://github.com/maidiu/rawlsing/blob/c458306ad93c52e4fc3ab08abbd385e3fafd7f13/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/B/20261213_B19_PROCESS_HISTORICAL_CONTINUATION.md",
       "founding_head": "c411065827017942f167153e5536101a5ce0c260",
       "received": [
         {
@@ -166,12 +166,20 @@
           "locator": "https://github.com/maidiu/rawlsing/blob/c04ff90be51ed01a1cb4dc307df04e43005c4317/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/B/20261213_B18_PROCESS_READMISSION.md",
           "disposition": "RECEIVED_REPORTED_EXECUTED_PROCESS_SEPARATED_FIXTURE_READMISSION",
           "scope": "4 B passes, exact producer exit/fresh consumer, independently supplied route pin and canonical fixture authority, 26/39 CAS, actual checkpoint and R17 packet exact; external-process revocation, selected denial/unselected unknown. No new owner code, production wire/issuer, mid-search continuation or A19 combined independent runtime review. B reports exact triple, A exact Git receipt read."
+        },
+        {
+          "id": "B19",
+          "source_commit": "c458306ad93c52e4fc3ab08abbd385e3fafd7f13",
+          "blob": "121234c1758b65fc07aefa7d84fafca9ed90d03e",
+          "locator": "https://github.com/maidiu/rawlsing/blob/c458306ad93c52e4fc3ab08abbd385e3fafd7f13/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/B/20261213_B19_PROCESS_HISTORICAL_CONTINUATION.md",
+          "disposition": "RECEIVED_REPORTED_EXECUTED_PROCESS_SEPARATED_DOWNSTREAM_BOUNDARY",
+          "scope": "B reports 2/2 and 56 committed transitions across three generated historical cases, actual independent process cold admission, subsequent source revocation and history continuation with grants/routes deleted, tampered seal refusal. A exact Git receipt read; B triple report, no new owner code or native/protected/G5. Principal explicitly redirects A to PYAT scientific/historical provision, not SOROK development."
         }
       ],
-      "observed_head": "8403d55882385cdec6b7c20dbd6de0766ebba7af"
+      "observed_head": "46fc004a41d5bca7a183399783462aaed1c4268f"
     },
     "C": {
-      "state": "PRINCIPAL_LAUNCH_REPORTED__RETURN_OBSERVED",
+      "state": "FINITE_ROLE_EXIT_REPORTED__C01_THROUGH_C22_SOURCE_STATIC_RECEIVED",
       "lease": "ROLE_BOUNDED__EXTERNAL_EXCLUSIVITY_NOT_ATTESTED",
       "branch": "agent/pyat-cei-c-20261213-r1",
       "frontier_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-c-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/CURRENT_FRONTIER_C.md",
@@ -355,7 +363,8 @@
           "scope": "Historical regime/measurement discontinuity, independent material event vs interpolated estimate, inverse consistency not identified adult biography, common causal semantics across resolutions. No native or architecture selection."
         }
       ],
-      "observed_head": "87d9ff5f310443c6319a02ded977bccc189c502b"
+      "observed_head": "e8aebbe79aab7c8d83ee4c70e29a45d757f4419c",
+      "mirror_closure": "C17–20/C22 and final C exit frontier mirror closure held; C21 exact triple reported; no further founding role work selected."
     },
     "D": {
       "state": "FINITE_ROLE_EXIT_REPORTED__D03_RECEIVED_AT_SOURCE_STATIC_SCOPE",
@@ -429,12 +438,12 @@
     "recorded_older_baseline": "827714e83743056939894a39736d72ea16bdc6dd",
     "grade": "SOURCE_STATIC_OBSERVED_NOT_COMPLETE_LIVE_RECONCILIATION"
   },
-  "publication_state": "FOUNDING_PLUS_A_R6_UNSELECTED_CANDIDATE_A19_COMMITTED_HISTORICAL_BECOMING",
+  "publication_state": "FOUNDING_PLUS_A_R6_UNSELECTED_CANDIDATE_A20_PYAT_HISTORICAL_CONFIGURATION",
   "common_branch": "agent/pyat-cei-common-20261213-r1",
   "drive_home": "https://drive.google.com/drive/folders/18UOnBdbTHwpfiAETPSgUW3dVfxz0HPM4",
   "library_home": "/Rawlsing/PYAT-G4-HQ/CONSTITUTIVE_EXECUTION",
   "coordination_pr": "https://github.com/maidiu/rawlsing/pull/1527",
-  "sync": "A19_SIX_RETURN_FILES_EXACT_GITHUB_DRIVE_LIBRARY__A18_MUTABLE_CONTROLS_CLOSED_7686323806__A19_MUTABLE_CONTROLS_PUBLICATION_PENDING_READBACK",
+  "sync": "A20_FIVE_RETURN_FILES_EXACT_GITHUB_DRIVE_LIBRARY__A19_MUTABLE_CONTROLS_CLOSED_7686943378__A20_MUTABLE_CONTROLS_PUBLICATION_PENDING_READBACK",
   "founding_content_commit": "c411065827017942f167153e5536101a5ce0c260",
   "manifest_sha256": "173232840be8d7969ecd888da83cf75b61aa1acfe91c047572eb2e8ab1e83281",
   "founding_file_count": 35,
@@ -1124,6 +1133,23 @@
         "1527": 7686618590
       },
       "custody": "six exact triple, control mirror readback pending",
+      "owner_installation": "NOT_ESTABLISHED",
+      "independent_review": "NOT_ESTABLISHED"
+    },
+    "a20": {
+      "receipt_commit": "6961f7d45e24f07a766003e70fd5039de31d3b2c",
+      "receipt_blob": "4a4567c1b2c8477b89393fe511835f3c38738445",
+      "role_returns_received_total": 44,
+      "code_commit": "057a1299013f756baf77e7bf19ae332590715553",
+      "scope": "Principal corrected jurisdiction to PYAT. Existing P07 comparator extended; actual S04 joint comparison, two independent generated cold country products, 45/45 author tests 10 new +35 inherited; exact P07 demand and all 8 surfaces, descriptive composition/within/support accounting and total variation, typed no movement and source revocation. 26 archive load calls then zero new reads/issuance/I03. No SOROK code changed/imported/executed, no original wave/science or N8S/N9 selection.",
+      "patch_blob": "97fecc863f70834ebcfe3c60cdde9c9a81391074",
+      "p07_postimage": "cba9d06e3d0021bc953fd7951848b902f7da8683",
+      "receiving": {
+        "571": 7689797449,
+        "1446": 7689798066,
+        "1527": 7689798655
+      },
+      "custody": "five exact triple; control mirror readback pending",
       "owner_installation": "NOT_ESTABLISHED",
       "independent_review": "NOT_ESTABLISHED"
     }
