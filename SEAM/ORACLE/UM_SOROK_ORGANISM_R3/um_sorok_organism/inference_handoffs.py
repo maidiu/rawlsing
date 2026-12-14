@@ -2262,6 +2262,9 @@ def development_decision_instructions(packet):
         "Do not copy its source IDs into augment; use EXACT with empty augment only for a complete offered candidate. "
         "Do not use an index for cross-actor evidence, imagined outcomes, a different packet, or a future offer. "
         "Ambiguous identical offers are refused; an unavailable or inadmissible nomination is not an automatic fallback. "
+        "Only for EXERCISED_FORM_CONTINUATION, index may instead be an ordered list of 2–8 distinct offered indices of separately explicitly exercised project-free forms, each a distinct source form. "
+        "This constructs ONE new form with their exact joint native ancestry; every constituent must qualify independently. A single index or nonformation remains available. "
+        "Do not use a list for other constructs, duplicate a source, or infer integration merely because multiple sources are available. "
         "For CONTEXTUAL_MEANING_FORM, augment is {form:{id,content,cues,access,strength?},locations?}; "
         "the exact selected source basis is preserved, with no new means. Default scope is the current lived site; "
         "explicit sites must be qualified by the selected historical witnesses. "
@@ -2307,6 +2310,41 @@ def expand_development_decisions(packet,response):
         if set(item)!={"offer","index","construct","augment"}:
             raise ValueError("DEVELOPMENT_INDEXED_DECISION_SHAPE")
         field,index,kind,augment=(item[k] for k in ("offer","index","construct","augment"))
+        # One semantic formation may have several separately exercised
+        # historical constituents. Keep the native plural basis; do not
+        # create one new form per source or infer joint appropriation.
+        if type(index) is list:
+            from modern_generation_port_r28 import exercised_power_meaning_check,exercised_power_candidate
+            if (kind!="EXERCISED_FORM_CONTINUATION" or field!="historically_exercised_formation_sources"
+                    or kind not in vocabulary.get(field,[]) or not 2<=len(index)<=8
+                    or any(type(j) is not int or not 0<=j<len(packet[field]) for j in index)
+                    or len(set(index))!=len(index) or type(augment) is not dict):
+                raise ValueError("DEVELOPMENT_JOINT_EXERCISED_INDICES")
+            exercised_power_meaning_check(kind,augment)
+            compiled=[];sources=set()
+            for j in index:
+                row=packet[field][j]
+                if (type(row) is not dict or row.get("actual_use_kind")!="EXPLICIT_PROJECT_FREE_FORM_EXERCISE"
+                        or type(row.get("source_form_ref")) is not str
+                        or row["source_form_ref"] in sources
+                        or sum(type(q) is dict and q.get("source_form_ref")==row["source_form_ref"]
+                               and q.get("prior_episode_ref")==row.get("prior_episode_ref")
+                               for q in packet[field])!=1):
+                    raise ValueError("DEVELOPMENT_JOINT_EXERCISED_SOURCE")
+                part=exercised_power_candidate(kind,row,augment,packet)
+                if part is None:
+                    raise ValueError("DEVELOPMENT_INDEXED_OFFER_UNMET")
+                sources.add(row["source_form_ref"]);compiled.append(part)
+            from .types import copy
+            candidate=copy(compiled[0]);basis=candidate["formation_basis"]
+            for part in compiled[1:]:
+                pb=part["formation_basis"]
+                for key in ("prior_episode_refs","source_form_refs","exercised_form_source_refs"):
+                    basis[key].extend(ref for ref in pb[key] if ref not in basis[key])
+                if "source_links" in part:
+                    candidate["source_links"].extend(part["source_links"])
+            candidates.append(candidate)
+            continue
         if (type(field) is not str or type(kind) is not str or
                 kind not in vocabulary.get(field,[]) or type(index) is not int or
                 not 0<=index<len(packet[field]) or type(augment) is not dict):
