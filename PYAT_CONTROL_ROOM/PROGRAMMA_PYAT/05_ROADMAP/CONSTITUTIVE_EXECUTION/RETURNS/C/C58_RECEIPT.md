@@ -1,0 +1,16 @@
+# C58 — Independently observed institutional succession revises the earlier comparative inquiry
+
+The prospective path of C57 is conserved; observed intervening decisions now take a separate explicit path through actual MASTRA succession.revise. Preserve the original comparison's finite calibration and rival constraints under an independently admitted hypothetical profile-continuity warrant. Join independently admitted predecessor/successor records, explicitly conserve earlier independent answer cuts, add only correspondence links within the intervening activity window, derive a new scoped menu and translated answers for separate external admission, and replay the original and revised inquiry. Require the new explanatory signature set to be a subset of the original. This is not a new observation issuer, native authority, real respondent transport, causal identification or autonomous actor.
+
+The participant offer's optional through cut fixes a substantive temporal defect: earlier confirmed inactivity is not a later inactivity observation. Validation requires an original bound activity at or before the inquiry cut. All copies of the finite cohort law enforce the exact earlier activity window. Existing default behavior preserved. C57 prospective helper still rejects intervening observations. The actual owner splice preserves historical records and institutional material accounting.
+
+Positive bounded court: old SAME and DISTINCT remain compatible; independently modeled later training classification rules out SAME while a previously inactive bearer now participates. Old inactivity receipt stays bound at cut 1, new independent record at cut 2. Negative: missing separate prepared admission and retrospective activity link rejected; deliberately retiming old inactivity to the new cut is inconsistent before rival profiles. Initial test exception regex was corrected from "recorded premises" to actual "recorded practice premises"; the negative control itself correctly refused. Final actual bounded regression: 42 passed in 7.84s on the same local exact owner excerpts and alternate native libz3 bridge as C57. New learned-origin wrapper authored, not separately executed; actual native retained/official/independent C58 NOT_RUN. Controlled finite studies, not original data.
+
+Exact source:
+- C41_PRACTICE_CHANGE.py 26a17ac66f7db649ef0f9023c0797d665ec94f38
+- C57_SUCCESSOR_COURSE.py ac10c839cbc681927fb3e95643414a90e4f490e2
+- C58_OBSERVED_SUCCESSION.py 8ce4777f9ccd31d0426b5242b20d75e704d3b57d
+- test_C58_OBSERVED_SUCCESSION.py 35ae9e113d98f045a28b7241805527cbd7f9bc24
+- execution cut 9504a64144b7234425e25f2b41036e7155306718.
+
+Current common A55 4a6f1dcfb65a6bccd692f353f2144888ea2a118c reports actual signed progressive common closure 59; B51 ba73863fa872cef454a5cab542665c93b1b5de05 transport quota hold, D20 ee1c72e87dbaf46f31856198c675ba829a7dc54d cumulative retained history, six actual tests and independent receiving pending. C55–58 convergence remains for A sole writer. No protected, native, science, original-source or actor authority change. Exact G4/paired receiving via #1446 owner; C role candidate only.
