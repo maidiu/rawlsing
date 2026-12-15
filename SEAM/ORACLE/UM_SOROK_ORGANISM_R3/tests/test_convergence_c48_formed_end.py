@@ -7,15 +7,20 @@ from um_sorok_organism.runtime import ConstitutiveRuntime
 from um_sorok_organism.types import adult,newborn,blank_world
 from um_sorok_organism.semantics import CallbackLLMProvider,ValidatingSemanticService
 from um_sorok_organism.historical_formation import historical_form_standing
+from um_sorok_organism.ordinary_life import LIVED_COURSE_POLICY
+from um_sorok_organism.mediated_efficacy import settled_aggregate_practice_witness
 from um_sorok_organism.ordinary_course_formation import (FORMED_SOURCE,ordinary_course_end_standing,
     ordinary_course_world_standing,ordinary_project_world_available)
 
 
 class FormedEnd(unittest.TestCase):
     def arm(self,db,mode):
-        s={'stage':'origin'};formed=mode=='takeup'
+        s={'stage':'origin'};formed=mode in ('takeup','rhythm')
         def policy(task,p):
             stage=s['stage']
+            if task=='prospective_course_election':
+                rows=[q['option'] for q in p['options'] if q['scope']=='ORDINARY_OWN' and q['option'].get('project_ref')==s.get('project') and q['option'].get('operation')=='PRACTICE']
+                return {'task':task,'selected_option_ids':[q['option_id'] for q in rows]}
             if task=='expression':return {'task':task,'surface':'Ordinary life.'}
             if p.get('actor',{}).get('id') not in (None,'a'):
                 return {'task':task,'action':'WAIT'} if task=='actor_attempt' else {'task':task,'candidates':[]}
@@ -31,6 +36,7 @@ class FormedEnd(unittest.TestCase):
                     self.assertEqual(len(rows),int(formed))
                     if rows:return {'task':task,'possible_end_trial_id':rows[0]['trial_id']}
                     return {'task':task,'action':'WAIT'}
+                if stage=='rest':return {'task':task,'action':'REST'}
                 if stage=='project':
                     rows=[q for q in p['practical_options'] if q.get('project_id')==s.get('project') and q['operation']=='PRACTICE'] if formed else []
                     self.assertEqual(len(rows),int(formed))
@@ -52,12 +58,15 @@ class FormedEnd(unittest.TestCase):
             if stage=='takeup':
                 rows=[q for q in p.get('historically_possible_ordinary_course_takeups',[]) if q['possible_end_ref']==s.get('end')]
                 self.assertEqual(len(rows),int(formed));cs=rows
+            if stage=='project' and mode=='rhythm':
+                cs=[{'kind':'ACQUIRE_RECURRENT_ROUTINE','basis':q['basis'],'window_days':30,'hours_per_active_day':1.,'provisional_exposure_fraction':1.} for q in p.get('historically_possible_recurrent_routines',[])]
             return {'task':task,'candidates':cs}
         svc=ValidatingSemanticService(CallbackLLMProvider(policy))
         def reopen():return ConstitutiveRuntime(str(db),semantic=svc)
         r=reopen()
         try:
-            r.ledger.initialize(blank_world(),[newborn('a','A'),adult('b','B')])
+            w=blank_world();w['sites']['home']['ordinary_lived_course']=LIVED_COURSE_POLICY
+            r.ledger.initialize(w,[newborn('a','A'),adult('b','B')])
             for stage in ('origin','exercise','focal'):
                 s['stage']=stage
                 if mode=='forge' and stage=='focal':
@@ -96,8 +105,28 @@ class FormedEnd(unittest.TestCase):
         r=reopen()
         try:
             s['stage']='project';out=r.step('a');self.assertEqual((out['attempt'],out['status']),('PRACTICE' if formed else 'WAIT','PERFORMED'))
+            if mode=='rhythm':
+                for _ in range(2):
+                    s['stage']='rest';r.step('a')
+                    s['stage']='project';out=r.step('a');self.assertEqual((out['attempt'],out['status']),('PRACTICE','PERFORMED'))
+                a=r.ledger.actor('a')[1];project=a['projects'][0];self.assertEqual(len(project['recurrent_routines']),1)
+                ref=project['recurrent_routines'][0]['id']
+                s['stage']='rest';r.step('a')
+                period=r.background(2,[],electing_actor_ids=['a'])['period']
+                self.assertIn(ref,[p['source_ref'] for p in period['processes']])
+                a=r.ledger.actor('a')[1];w=r.ledger.world()[1];rows=[q for q in a['practice_exposures'] if q.get('source_ref')==ref]
+                self.assertEqual(len(rows),1);pr=rows[0]['id']
+                self.assertIsNotNone(settled_aggregate_practice_witness(w,a,pr))
+                cut=deepcopy(a);cut['forms'].pop('practice-power')
+                self.assertIsNone(settled_aggregate_practice_witness(w,cut,pr))
+                b=a['possible_ends'][0]['ordinary_course_end_basis']
+                cut=deepcopy(w);cut['public_history']=[q for q in cut['public_history'] if q.get('primary_occurrence_cue_ref')!=b['source']['world_occurrence']['own_sign_ref']]
+                self.assertIsNone(settled_aggregate_practice_witness(cut,a,pr))
             self.assertTrue(r.verify()['valid'])
         finally:r.close()
+
+    def test_formed_end_becomes_settled_rhythm(self):
+        with TemporaryDirectory() as d:self.arm(Path(d)/'life','rhythm')
 
     def test_actual_form_generates_optional_new_end_and_undertaking(self):
         for mode in ('takeup','unelected','decline','forge'):

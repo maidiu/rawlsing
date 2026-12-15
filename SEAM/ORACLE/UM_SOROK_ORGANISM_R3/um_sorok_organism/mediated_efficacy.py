@@ -578,7 +578,7 @@ def settled_aggregate_practice_witness(world,actor,practice_ref):
     period; cycles, duplicates and nondecreasing clocks fail closed. No
     recursion, persistent memo, invented biography or rewritten receipt.
     """
-    from .ordinary_course_formation import _practice_source_from_witness,ordinary_course_world_standing
+    from .ordinary_course_formation import _practice_source_from_witness,ordinary_course_world_standing,FORMED_SOURCE
     try:
         root=None;seen=set();expected=None;successor_start=None
         while True:
@@ -592,7 +592,7 @@ def settled_aggregate_practice_witness(world,actor,practice_ref):
             if root is None:root=witness
             if ancestry is None:return root
             source=ancestry['source']
-            if source.get('source_kind')=='PERSONALLY_LIVED_DROP_IN':
+            if source.get('source_kind') in ('PERSONALLY_LIVED_DROP_IN',FORMED_SOURCE):
                 return root if ordinary_course_world_standing(world,actor,ancestry) else None
             if source.get('source_kind') is not None:return None
             # Local typed takeup already establishes origin < trial < own
