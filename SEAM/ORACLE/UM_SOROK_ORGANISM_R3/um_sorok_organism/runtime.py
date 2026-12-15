@@ -2978,6 +2978,21 @@ class ConstitutiveRuntime:
                 enriched={**development_packet,'historically_possible_work_care_obstructions':work_care_obstruction_offers(issued_work_care_obstructions)}
                 if len(canonical(enriched).encode('utf-8'))<=128000:development_packet=enriched
                 else:issued_work_care_obstructions=[]
+            from .historical_received_care_affect import issue_world_care_explorations,care_exploration_offers
+            issued_care_explorations=issue_world_care_explorations(world,actors[aid],experience,objective_ref)
+            if issued_care_explorations:
+                from .types import canonical
+                enriched={**development_packet,'historically_possible_care_explorations':care_exploration_offers(issued_care_explorations)}
+                if len(canonical(enriched).encode('utf-8'))<=128000:development_packet=enriched
+                else:issued_care_explorations=[]
+            from .historical_received_care_affect import issue_world_plural_care_configurations,plural_care_configuration_offers
+            issued_plural_care_configurations=issue_world_plural_care_configurations(world,actors[aid],experience,objective_ref)
+            if issued_plural_care_configurations:
+                from .types import canonical
+                enriched={**development_packet,'historically_possible_plural_care_configurations':plural_care_configuration_offers(issued_plural_care_configurations)}
+                if len(canonical(enriched).encode('utf-8'))<=128000:
+                    development_packet=enriched
+                    issued_care_explorations+=issued_plural_care_configurations
             if formation_sources:
                 development_packet=attach_apprehension_projections(development_packet,formation_sources)
             recurrent_ids={q['id'] for q in development_packet.get('historically_possible_recurrent_work_care_concerns',[])}
@@ -3001,7 +3016,7 @@ class ConstitutiveRuntime:
                     })
             developmental[aid]=admit(actors[aid],experience,objective_ref,
                                     developmental_candidates,
-                                    issued_trial=issued_trial,issued_relation_revisions=relation_revisions,issued_lived_affects=lived_affects,issued_course_affect_revisions=course_affect_revisions,issued_related_self=related_self,issued_received_courses=received_courses,issued_affective_motifs=affective_motifs,issued_aggregate_practice_sources=aggregate_sources,issued_ordinary_course_end_bases=course_end_bases,issued_ordinary_course_takeups=course_takeups,issued_co_regulation=care_genesis,issued_plural_care=plural_care_genesis,issued_reopened_care=renewed_relational_possibility,issued_co_regulation_revision=care_revision,issued_exercised_coregulation_sources=coregulation_sources,issued_vocal_livelihood_sources=vocal_livelihood,issued_vocal_reproduction_sources=vocal_reproduction,issued_material_cultural_interactivity=material_cultural_interactivity,issued_material_cultural_reconstitutions=material_reconstitutions,issued_contextual_meanings=contextual_meanings,**({'issued_recurrent_formations':issued_recurrent_formations} if issued_recurrent_formations else {}),**({'issued_symbolic_recognitions':issued_symbolic_recognitions} if issued_symbolic_recognitions else {}),**({'issued_symbolic_participations':issued_symbolic_participations} if issued_symbolic_participations else {}),**({'issued_recurrent_work_care':issued_recurrent_work_care} if issued_recurrent_work_care else {}),**({'issued_work_care_obstructions':issued_work_care_obstructions} if issued_work_care_obstructions else {}),**statement_method_issuers(regulatory_methods,routine_revisions,method_sources))
+                                    issued_trial=issued_trial,issued_relation_revisions=relation_revisions,issued_lived_affects=lived_affects,issued_course_affect_revisions=course_affect_revisions,issued_related_self=related_self,issued_received_courses=received_courses,issued_affective_motifs=affective_motifs,issued_aggregate_practice_sources=aggregate_sources,issued_ordinary_course_end_bases=course_end_bases,issued_ordinary_course_takeups=course_takeups,issued_co_regulation=care_genesis,issued_plural_care=plural_care_genesis,issued_reopened_care=renewed_relational_possibility,issued_co_regulation_revision=care_revision,issued_exercised_coregulation_sources=coregulation_sources,issued_vocal_livelihood_sources=vocal_livelihood,issued_vocal_reproduction_sources=vocal_reproduction,issued_material_cultural_interactivity=material_cultural_interactivity,issued_material_cultural_reconstitutions=material_reconstitutions,issued_contextual_meanings=contextual_meanings,**({'issued_recurrent_formations':issued_recurrent_formations} if issued_recurrent_formations else {}),**({'issued_symbolic_recognitions':issued_symbolic_recognitions} if issued_symbolic_recognitions else {}),**({'issued_symbolic_participations':issued_symbolic_participations} if issued_symbolic_participations else {}),**({'issued_recurrent_work_care':issued_recurrent_work_care} if issued_recurrent_work_care else {}),**({'issued_work_care_obstructions':issued_work_care_obstructions} if issued_work_care_obstructions else {}),**({'issued_care_explorations':issued_care_explorations} if issued_care_explorations else {}),**statement_method_issuers(regulatory_methods,routine_revisions,method_sources))
             for report in developmental[aid]:
                 if report.get('kind')=='ACQUIRE_RECURRENT_ROUTINE':
                     report['source_ref']=register_admitted_routine(world,actors[aid],report,objective_ref)

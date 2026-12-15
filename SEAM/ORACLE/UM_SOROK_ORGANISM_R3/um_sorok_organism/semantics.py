@@ -443,7 +443,7 @@ def _semantic_private_settlement_projection(value):
     if isinstance(value,dict):
         out={}
         for k,v in value.items():
-            if (k in ('objective_settlements','objective_work_obstruction','objective_work_reopening')
+            if (k in ('objective_settlements','objective_work_obstruction','objective_work_reopening','objective_care_exploration','objective_plural_care_configuration')
                     and isinstance(v,dict)
                     and (v.get('not_actor_accessible_account_or_current_work_permission') is True
                          or v.get('not_actor_knowledge_of_hidden_cause') is True)):

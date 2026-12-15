@@ -726,6 +726,7 @@ def world_qualified_formation_view(world,actor):
     """Analyst-side qualification only; never replace native actor history."""
     from .historical_vocal_livelihood import qualified_vocal_livelihood_source_refs
     from .historical_work_care import qualified_recurrent_work_care_refs
+    from .historical_received_care_affect import qualified_care_exploration_refs
     from .ordinary_life import projected_regulation_orientations
     from .historical_routine_reorganization import statement_method_world_view
     from .collective_interruption import qualified_interruption_refs
@@ -734,6 +735,7 @@ def world_qualified_formation_view(world,actor):
           'qualified_aggregate_practice_world_refs':aggregate_practice_world_refs(world,actor),
           'qualified_vocal_livelihood_source_refs':qualified_vocal_livelihood_source_refs(world,actor),
           'qualified_recurrent_work_care_refs':qualified_recurrent_work_care_refs(world,actor),
+          'qualified_care_exploration_refs':qualified_care_exploration_refs(world,actor),
           'co_regulation_orientations':projected_regulation_orientations(world,actor)}
 
 
@@ -2224,6 +2226,12 @@ def _local_historical_form_standing(owner, form):
     if 'work_care_obstruction_basis' in formation:
         from .historical_work_care import work_care_obstruction_standing
         if not work_care_obstruction_standing(owner,form,formation):return False
+    if 'care_exploration_basis' in formation:
+        from .historical_received_care_affect import care_exploration_standing
+        if not care_exploration_standing(owner,form,formation):return False
+    if 'plural_care_configuration_basis' in formation:
+        from .historical_received_care_affect import plural_care_configuration_standing
+        if not plural_care_configuration_standing(owner,form,formation):return False
     if (b:=formation.get('symbolic_means_basis')) is not None:
         from .historical_symbolic_means import symbolic_basis_standing
         view=owner

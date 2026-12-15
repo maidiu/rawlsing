@@ -47,3 +47,69 @@ class OpenMaterialExploration(unittest.TestCase):
                 with self.assertRaises(ValueError):ordinary_object_state(bad,bad['material_objects']['tile'])
                 self.assertTrue(r.verify()['valid'])
             finally:r.close()
+
+
+class ActorSelectedContinuingExploration(unittest.TestCase):
+    def test_no_formed_motive_required_for_repeated_bodily_and_material_activity(self):
+        s=setting();s['ordinary_objects']['tile']['ordinary_handling'].update(
+            participants=[],handling_policy=OPEN_EXPLORATION_POLICY)
+        initial=prepare_originary_world('w1',s,list(s['adult_locations']))
+        w=blank_world();w['sites']['garden']=deepcopy(initial['sites']['garden'])
+        w['material_objects']=deepcopy(initial['material_objects'])
+        people=[adult(a,a.title(),s['adult_locations'][a]) for a in s['adult_locations']]
+        people.append(newborn('nadia','Nadia','garden'))
+        state={'stage':'practice','offers':[]}
+        def policy(task,p):
+            if task=='expression':return {'task':task,'surface':'Ordinary activity.'}
+            if task=='development':return {'task':task,'candidates':[]}
+            if task!='actor_attempt':raise AssertionError(task)
+            if p['actor']['id']!='nadia':return {'task':task,'action':'WAIT'}
+            op='PRACTICE' if state['stage']=='practice' else 'TURN_OBJECT'
+            rows=[q for q in p['practical_options'] if q['operation']==op and q.get('project_id') is None]
+            if op=='TURN_OBJECT':rows=[q for q in rows if q['world_request'].get('material_object_ref')=='tile']
+            else:rows=[q for q in rows if not q['world_request'].get('material_object_ref')]
+            self.assertEqual(len(rows),1)
+            state['offers'].append(deepcopy(p['options']))
+            return {'task':task,'practical_option_id':rows[0]['option_id']}
+        semantic=ValidatingSemanticService(CallbackLLMProvider(policy))
+        with TemporaryDirectory() as d:
+            db=Path(d)/'life';r=ConstitutiveRuntime(str(db),semantic=semantic)
+            try:
+                r.ledger.initialize(w,people)
+                from um_sorok_organism.mediated_efficacy import prior_unpurposed_bodily_exploration
+                from um_sorok_organism.constitution import materialize,actor_access,compose
+                self.assertFalse(eligible(r.ledger.actor('nadia')[1]['body'],'TURN_OBJECT')[0])
+                for _ in range(4):
+                    self.assertEqual(r.step('nadia')['status'],'PERFORMED')
+                a=r.ledger.actor('nadia')[1];w=r.ledger.world()[1]
+                self.assertFalse(a['forms']);self.assertFalse(a['projects']);self.assertFalse(a['possible_ends'])
+                self.assertTrue(eligible(a['body'],'TURN_OBJECT')[0])
+                for packet in state['offers'][1:]:
+                    q=next(o for o in packet if o['action']=='PRACTICE')
+                    self.assertIn(q['opportunity'],('HISTORICALLY_EXERCISED_POSSIBILITY','RENEWED_EXPLORATION_NOT_ACQUIRED_PURPOSE'))
+                    self.assertIn('ACTUALLY_EXERCISED_PREPROJECT_BODY',q['basis'])
+                    self.assertTrue(q['prior_exploration_receipt']['not_a_motive_or_new_means_or_world_permission'])
+                self.assertTrue(prior_unpurposed_bodily_exploration(a,'garden',w['clock']))
+                cut=deepcopy(a);cut['evidence_paths']=[]
+                self.assertFalse(prior_unpurposed_bodily_exploration(cut,'garden',w['clock']))
+                options=compose(materialize(cut,w),actor_access(cut,w)).candidate_actions
+                # Removing the elected path withdraws only its particular warrant.
+                # An independent exercised repertoire can still remain.
+                self.assertFalse(any(q.get('prior_exploration_receipt') for q in options if q['action']=='PRACTICE'))
+                self.assertFalse(any('ACTUALLY_EXERCISED_PREPROJECT_BODY' in q.get('basis',[]) for q in options if q['action']=='PRACTICE'))
+                cut=deepcopy(a);cut['body']['rest']=.01
+                options=compose(materialize(cut,w),actor_access(cut,w)).candidate_actions
+                self.assertFalse(any(q['action']=='PRACTICE' for q in options))
+                self.assertTrue(r.verify()['valid'])
+            finally:r.close()
+            r=ConstitutiveRuntime(str(db),semantic=semantic)
+            try:
+                state['stage']='material'
+                self.assertEqual(r.step('nadia')['status'],'PERFORMED')
+                w=r.ledger.world()[1];obj=w['material_objects']['tile']
+                self.assertEqual(ordinary_object_state(w,obj)['face'],1)
+                self.assertEqual(obj['ordinary_handling_history'][0]['participant'],'nadia')
+                a=r.ledger.actor('nadia')[1]
+                self.assertFalse(a['projects']);self.assertFalse(a['forms'])
+                self.assertTrue(r.verify()['valid'])
+            finally:r.close()

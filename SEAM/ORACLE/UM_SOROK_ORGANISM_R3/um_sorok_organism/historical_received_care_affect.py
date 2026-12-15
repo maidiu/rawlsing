@@ -122,3 +122,368 @@ def particular_call_relief_source(owner,path,ep,sign,parent):
             'prior_affect_ref':parent,'prior_affect_digest':digest(aff),
             'selected_particular_current_digest':digest(annotation),
             'not_love_assurance_or_future_response_inferred':True}
+
+
+def _view(owner):
+    return owner if isinstance(owner,dict) else {**vars(owner),'id':owner.actor}
+
+
+def care_exploration_sources(owner,event,experience,*,expected=None):
+    """Repeated particular care can participate in own bodily exploration.
+
+    Use the existing lived care-affect, independent care receipt and own
+    selected activity owners. No inference that relief causes exploration
+    or that the child represents a caregiver's mental state.
+    """
+    from .historical_formation import _receiving_exercise
+    from .expectation_afterlife import lived_affect_standing
+    from .types import copy
+    actor=_view(owner);aid=actor['id']
+    if actor.get('role')!='child':return []
+    ep=_receiving_exercise(actor,event,experience)
+    if (not ep or ep.get('actor_felt_attempt')!='PRACTICE'
+            or ep.get('selected_project_refs')!=[] or ep.get('selected_addressed_party_ref') is not None
+            or type(ep.get('clock')) is not int):return []
+    clock=ep['clock'];site=ep['location'];paths=actor.get('evidence_paths',[])
+    p=_one([q for q in paths if q.get('event')==event and q.get('experience_ref')==experience])
+    part=_one([q for q in actor.get('participation_history',[]) if q.get('actor')==aid
+              and q.get('event_ref')==event and q.get('experience_ref')==experience
+              and q.get('own_attempted_operation')=='PRACTICE' and q.get('own_status')=='PERFORMED'])
+    if (not p or not part or p.get('own_action')!='PRACTICE'
+            or p.get('selected_project_refs')!=[] or p.get('practical_option_ref')!=ep.get('selected_practical_option_ref')
+            or ep.get('selected_practical_option_ref')!=stable_id('practical_option',
+                {'actor':aid,'clock':clock-1,'action':'PRACTICE','project_ref':None})):return []
+    sign=_one([q for q in ep.get('personally_perceived_sign_sources',[])
+              if q.get('kind')=='performed_practice' and q.get('source_actor')==aid])
+    if not sign or not all(sign['cue_ref'] in row for row in
+        (ep.get('received_sign_refs',[]),p.get('received_cue_refs',[]),part.get('received_cue_refs',[]))):return []
+    motor=_one([q for q in part.get('bodily_differences_objective_analytic_not_actor_beliefs',[])
+                if q.get('feature')=='motor' and q.get('source')=='ACTUAL_ACTOR_BODY_DELTA'])
+    if not motor or not 0<=motor.get('prior',-1)<motor.get('after',-1)<=1:return []
+    active=p.get('pre_event_affective_recruitment_analytic_only',[])
+    if not isinstance(active,list) or len(active)!=len(set(active)):return []
+    forms=actor.get('forms',{});out=[]
+    for ref in sorted(set(active)):
+        if expected is not None and ref!=expected.get('affect_form_ref'):continue
+        f=forms.get(ref,{})
+        b=(f.get('lived_affect') or {}).get('basis',{})
+        scope=b.get('received_care_affect_scope') or {}
+        giver=scope.get('giver_ref')
+        if (b.get('source_kind')!='RECEIVED_PARTICULAR_CARE' or scope.get('location')!=site
+                or type(b.get('clock')) is not int or b['clock']>=clock or not isinstance(giver,str)
+                or not lived_affect_standing(actor,f)):continue
+        presence=_one([q for q in ep.get('personally_perceived_sign_sources',[])
+                       if q.get('kind')=='coactor_present' and q.get('source_actor')==giver])
+        if not presence or not all(presence['cue_ref'] in row for row in
+            (ep.get('received_sign_refs',[]),p.get('received_cue_refs',[]),part.get('received_cue_refs',[]))):continue
+        prior=[]
+        for old in actor.get('lived_genesis_episodes',[]):
+            if (old.get('actor')!=aid or old.get('location')!=site
+                    or type(old.get('clock')) is not int or old['clock']>=clock):continue
+            path=_one([q for q in paths if q.get('event')==old.get('event_ref') and q.get('experience_ref')==old.get('experience_ref')])
+            if not path:continue
+            for cue in old.get('personally_perceived_sign_sources',[]):
+                if cue.get('source_actor')!=giver or cue.get('kind') not in ('performed_care','performed_feed'):continue
+                source=received_care_affect_source(actor,path,old,cue['cue_ref'])
+                if source:
+                    prior.append({'episode_ref':old['id'],'event_ref':old['event_ref'],'experience_ref':old['experience_ref'],
+                                  'clock':old['clock'],'source':source,'episode_digest':digest(old),'path_digest':digest(path)})
+        origin=_one([q for q in prior if q['event_ref']==b.get('current_event_ref')
+                     and q['source']['received_sign_ref']==b.get('current_cue_ref')])
+        if not origin:continue
+        earlier=[q for q in prior if q['event_ref']!=origin['event_ref'] and q['clock']<origin['clock']]
+        if not earlier:continue
+        # A retained exact history, not an arbitrary numerical attachment
+        # score. Two distinct actually received care courses are enough
+        # for this provisional offer, not a universal developmental law.
+        previous=max(earlier,key=lambda q:(q['clock'],q['episode_ref']))
+        if expected is not None and expected.get('prior_care')!=[previous,origin]:continue
+        fields={'actor':aid,'event_ref':event,'experience_ref':experience,'clock':clock,'location':site,
+                'giver_ref':giver,'affect_form_ref':ref,'affect_digest':digest(f['lived_affect']),
+                'prior_care':[previous,origin],
+                'current_episode_ref':ep['id'],'current_episode_digest':digest(ep),
+                'current_participation_digest':digest(part),'current_path_digest':digest(p),
+                'current_sign_ref':sign['cue_ref'],'presence_ref':presence['cue_ref'],
+                'not_causal_proof_or_automatic_attachment_or_new_means':True}
+        q={'id':stable_id('care_exploration_source',fields),**fields}
+        if expected is None or q==expected:out.append(q)
+        if expected is None and len(out)>=4:break
+    return out
+
+
+def possible_care_explorations(actor,experience,event):
+    if (experience.get('actor')!=actor['id'] or experience.get('own_action')!='PRACTICE'
+            or experience.get('status')!='PERFORMED' or experience.get('participated') is not True):return []
+    seen={q['id'] for q in experience.get('perceived_cues',[])}
+    return [b for b in care_exploration_sources(actor,event,experience['ref'])
+            if {b['current_sign_ref'],b['presence_ref']}<=seen]
+
+
+def _world_care_exploration_receipt(world,actor,basis):
+    """Bind the native independently settled occurrences to personal receipt.
+
+    No new care law, account, institutional permission or causal assertion.
+    The receipt is analyst-only and must not become the child's experience.
+    A contemporaneous principal CARE/FEED occurrence is necessary here;
+    indirect or aggregated care keeps its separate native owner.
+    """
+    try:
+        aid=actor['id'];giver=basis['giver_ref'];rows=world['public_history']
+        if basis['actor']!=aid or len(basis['prior_care'])!=2:return None
+        receipts=[]
+        for prior in basis['prior_care']:
+            src=prior['source'];sign=src['received_sign_ref']
+            path=_one([q for q in actor.get('evidence_paths',[]) if q.get('event')==prior['event_ref']
+                       and q.get('experience_ref')==prior['experience_ref']])
+            op={'RECEIVED_CARE':'CARE','RECEIVED_FEEDING':'FEED'}.get((path or {}).get('own_action'))
+            occ=_one([q for q in rows if q.get('primary_occurrence_cue_ref')==sign])
+            if (not op or not occ or src['giver_ref']!=giver
+                    or (occ.get('actor'),occ.get('action'),occ.get('status'),occ.get('clock'),occ.get('target'))!=
+                        (giver,op,'PERFORMED',prior['clock'],aid)):return None
+            receipts.append({'episode_ref':prior['episode_ref'],'sign_ref':sign,'operation':op,
+                             'occurrence_digest':digest(occ)})
+        own=_one([q for q in rows if q.get('primary_occurrence_cue_ref')==basis['current_sign_ref']])
+        if (not own or (own.get('actor'),own.get('action'),own.get('status'),own.get('clock'))!=
+                (aid,'PRACTICE','PERFORMED',basis['clock'])):return None
+        if len({q['sign_ref'] for q in receipts}|{basis['current_sign_ref']})!=3:return None
+        fields={'actor':aid,'source_ref':basis['id'],'care_occurrences':receipts,
+                'own_occurrence_digest':digest(own),'not_actor_knowledge_of_hidden_cause':True}
+        return {'id':stable_id('care_exploration_world_receipt',fields),**fields}
+    except (KeyError,TypeError,ValueError):return None
+
+
+def issue_world_care_explorations(world,actor,experience,event):
+    issued=[]
+    for b in possible_care_explorations(actor,experience,event):
+        receipt=_world_care_exploration_receipt(world,actor,b)
+        if receipt:issued.append({**b,'objective_care_exploration':receipt})
+    return issued
+
+
+def _care_exploration_local_standing(owner,b):
+    if not isinstance(b,dict):return False
+    receipt=b.get('objective_care_exploration')
+    local={k:v for k,v in b.items() if k!='objective_care_exploration'}
+    if (not isinstance(receipt,dict) or receipt.get('source_ref')!=b.get('id')
+            or receipt.get('actor')!=b.get('actor')
+            or receipt.get('not_actor_knowledge_of_hidden_cause') is not True
+            or receipt.get('id')!=stable_id('care_exploration_world_receipt',{k:v for k,v in receipt.items() if k!='id'})):
+        return False
+    return care_exploration_sources(owner,b.get('event_ref'),b.get('experience_ref'),expected=local)==[local]
+
+
+def qualified_care_exploration_refs(world,actor):
+    refs=set()
+    for form in actor.get('forms',{}).values():
+        b=(form.get('historical_formation') or {}).get('care_exploration_basis')
+        if (_care_exploration_local_standing(actor,b)
+                and _world_care_exploration_receipt(world,actor,b)==b.get('objective_care_exploration')):
+            refs.add(b['id'])
+    for form in actor.get('forms',{}).values():
+        b=(form.get('historical_formation') or {}).get('plural_care_configuration_basis')
+        if (_plural_care_local_standing(actor,b)
+                and _world_plural_care_receipt(world,actor,b,refs)==b.get('objective_plural_care_configuration')):
+            refs.add(b['id'])
+    return sorted(refs)
+
+
+def care_exploration_offers(issued):
+    return [{'id':b['id'],'affect_form_ref':b['affect_form_ref'],'giver_ref':b['giver_ref'],
+             'location':b['location'],'prior_episode_refs':[q['episode_ref'] for q in b['prior_care']],
+             'current_sign_ref':b['current_sign_ref'],'presence_ref':b['presence_ref'],
+             'not_automatic_attachment_or_formation':True} for b in issued]
+
+
+def _care_exploration_formation_shape(form,formation,b):
+    return (formation.get('event')==b['event_ref'] and formation.get('experience_ref')==b['experience_ref']
+            and formation.get('source_form_refs')==[b['affect_form_ref']]
+            and [q.get('ref') for q in formation.get('prior_episodes',[])]==[q['episode_ref'] for q in b['prior_care']]
+            and [q.get('ref') for q in formation.get('received_signs',[])]==[b['current_sign_ref'],b['presence_ref']]
+            and formation.get('retained_prior_episode_dependency') is True
+            and formation.get('retained_current_receipt_dependency') is True
+            and formation.get('qualified_operations')==['PRACTICE']
+            and not formation.get('activity_refs') and not formation.get('new_undertaking_ref')
+            and not formation.get('reconstitutive_source_links')
+            and form.get('kind')=='TENSION' and form.get('access','tacit')=='tacit'
+            and form.get('scope')=={'locations':[b['location']],'counterpart':b['giver_ref']}
+            and form.get('cues')==['practice'] and form.get('enables')==['PRACTICE']
+            and bool(form.get('tendencies'))
+            and all(q.get('action')=='PRACTICE' and q.get('polarity') in ('APPROACH','WITHHOLD')
+                    and not q.get('cue_terms') for q in form['tendencies']))
+
+
+def qualify_care_exploration(actor,experience,event,candidate,form,formation,issued):
+    b=_one([q for q in issued if q.get('id')==candidate.get('care_exploration_basis_ref')])
+    if (not b or not _care_exploration_local_standing(actor,b)
+            or {k:v for k,v in b.items() if k!='objective_care_exploration'} not in possible_care_explorations(actor,experience,event)):
+        raise ValueError('UNISSUED_CARE_EXPLORATION')
+    if (candidate.get('kind')!='ADD_FORM'
+            or set(candidate)!={'kind','form','formation_basis','care_exploration_basis_ref'}
+            or not _care_exploration_formation_shape(form,formation,b)):
+        raise ValueError('CARE_EXPLORATION_REQUIRES_LOCAL_TACIT_FORMATION')
+    from .types import copy
+    return copy(b)
+
+
+def care_exploration_standing(owner,form,formation):
+    b=formation.get('care_exploration_basis')
+    if not _care_exploration_local_standing(owner,b):return False
+    refs=owner.get('qualified_care_exploration_refs') if isinstance(owner,dict) else owner.qualified_care_exploration_refs
+    return ((refs is None or b['id'] in refs)
+            and _care_exploration_formation_shape(form,formation,b))
+
+
+def care_exploration_solicited(form,access):
+    b=(form.get('historical_formation') or {}).get('care_exploration_basis')
+    if not b:return False
+    return any(q.get('kind')=='coactor_present' and q.get('source_actor')==b['giver_ref'] for q in access.cues)
+
+
+def plural_care_configuration_sources(owner,event,experience,*,expected=None):
+    """The actual child can encounter differently constituted relations together.
+
+    Two distinct earlier exploratory formations, each from its own particular
+    received-care history, must be co-recruited in a later selected own act.
+    No comparison is attributed to the child, no generic attachment category,
+    no caregiver's motive or interchangeability, no new action is licensed.
+    """
+    from itertools import combinations
+    from .historical_formation import _receiving_exercise,historical_form_standing
+    actor=_view(owner);aid=actor['id']
+    if actor.get('role')!='child':return []
+    ep=_receiving_exercise(actor,event,experience)
+    if (not ep or ep.get('actor_felt_attempt')!='PRACTICE'
+            or ep.get('selected_project_refs')!=[] or ep.get('selected_addressed_party_ref') is not None
+            or type(ep.get('clock')) is not int):return []
+    clock=ep['clock'];site=ep['location']
+    if ep.get('selected_practical_option_ref')!=stable_id('practical_option',
+        {'actor':aid,'clock':clock-1,'action':'PRACTICE','project_ref':None}):return []
+    p=_one([q for q in actor.get('evidence_paths',[]) if q.get('event')==event and q.get('experience_ref')==experience])
+    part=_one([q for q in actor.get('participation_history',[]) if q.get('actor')==aid
+              and q.get('event_ref')==event and q.get('experience_ref')==experience
+              and q.get('own_attempted_operation')=='PRACTICE' and q.get('own_status')=='PERFORMED'])
+    if (not p or not part or p.get('own_action')!='PRACTICE'
+            or p.get('selected_project_refs')!=[]
+            or p.get('practical_option_ref')!=ep.get('selected_practical_option_ref')):return []
+    received=set(ep.get('received_sign_refs',[]))&set(p.get('received_cue_refs',[]))&set(part.get('received_cue_refs',[]))
+    signs=[q for q in ep.get('personally_perceived_sign_sources',[]) if q.get('cue_ref') in received]
+    sign=_one([q for q in signs if q.get('kind')=='performed_practice' and q.get('source_actor')==aid])
+    active=p.get('pre_event_affective_recruitment_analytic_only',[])
+    if not sign or not isinstance(active,list) or len(active)!=len(set(active)):return []
+    roots=[]
+    for fid in sorted(active):
+        f=actor.get('forms',{}).get(fid,{})
+        b=(f.get('historical_formation') or {}).get('care_exploration_basis')
+        if (not b or b.get('location')!=site or type(b.get('clock')) is not int or b['clock']>=clock
+                or not historical_form_standing(owner,f)):continue
+        giver=b['giver_ref']
+        presence=_one([q for q in signs if q.get('kind')=='coactor_present' and q.get('source_actor')==giver])
+        if presence:
+            roots.append({'form_ref':fid,'care_exploration_ref':b['id'],'giver_ref':giver,
+                          'origin_episode_ref':b['current_episode_ref'],'origin_clock':b['clock'],
+                          'presence_ref':presence['cue_ref'],'formation_digest':digest(f['historical_formation'])})
+    out=[]
+    for a,b in combinations(roots,2):
+        if (a['giver_ref']==b['giver_ref'] or a['origin_episode_ref']==b['origin_episode_ref']
+                or a['origin_clock']==b['origin_clock']):continue
+        fields={'actor':aid,'event_ref':event,'experience_ref':experience,'clock':clock,'location':site,
+                'roots':[a,b],'current_episode_ref':ep['id'],'current_sign_ref':sign['cue_ref'],
+                'episode_digest':digest(ep),'path_digest':digest(p),'participation_digest':digest(part),
+                'not_conscious_comparison_or_automatic_integration':True}
+        q={'id':stable_id('plural_care_exploration_source',fields),**fields}
+        if expected is None or q==expected:out.append(q)
+        if expected is None and len(out)>=4:break
+    return out
+
+
+def _world_plural_care_receipt(world,actor,basis,refs):
+    try:
+        if not all(q['care_exploration_ref'] in refs for q in basis['roots']):return None
+        own=_one([q for q in world['public_history'] if q.get('primary_occurrence_cue_ref')==basis['current_sign_ref']])
+        if (not own or (own.get('actor'),own.get('action'),own.get('status'),own.get('clock'))!=
+                (actor['id'],'PRACTICE','PERFORMED',basis['clock'])):return None
+        fields={'source_ref':basis['id'],'actor':actor['id'],
+                'source_receipts':[actor['forms'][q['form_ref']]['historical_formation']['care_exploration_basis']['objective_care_exploration']['id']
+                                    for q in basis['roots']],
+                'own_occurrence_digest':digest(own),'not_actor_knowledge_of_hidden_cause':True}
+        return {'id':stable_id('plural_care_world_receipt',fields),**fields}
+    except (KeyError,TypeError,ValueError):return None
+
+
+def issue_world_plural_care_configurations(world,actor,experience,event):
+    if (experience.get('actor')!=actor['id'] or experience.get('own_action')!='PRACTICE'
+            or experience.get('status')!='PERFORMED' or experience.get('participated') is not True):return []
+    refs=qualified_care_exploration_refs(world,actor)
+    out=[]
+    seen={q['id'] for q in experience.get('perceived_cues',[])}
+    for b in plural_care_configuration_sources(actor,event,experience['ref']):
+        if not {b['current_sign_ref'],*(q['presence_ref'] for q in b['roots'])}<=seen:continue
+        receipt=_world_plural_care_receipt(world,actor,b,refs)
+        if receipt:out.append({**b,'objective_plural_care_configuration':receipt})
+    return out
+
+
+def plural_care_configuration_offers(issued):
+    return [{'id':b['id'],'location':b['location'],'current_sign_ref':b['current_sign_ref'],
+             'source_form_refs':[q['form_ref'] for q in b['roots']],
+             'prior_episode_refs':[q['origin_episode_ref'] for q in b['roots']],
+             'presence_refs':[q['presence_ref'] for q in b['roots']],
+             'giver_refs':[q['giver_ref'] for q in b['roots']],
+             'not_compulsory_reconstitution':True} for b in issued]
+
+
+def _plural_care_local_standing(owner,b):
+    if not isinstance(b,dict):return False
+    receipt=b.get('objective_plural_care_configuration')
+    local={k:v for k,v in b.items() if k!='objective_plural_care_configuration'}
+    if (not isinstance(receipt,dict) or receipt.get('source_ref')!=b.get('id')
+            or receipt.get('actor')!=b.get('actor')
+            or receipt.get('not_actor_knowledge_of_hidden_cause') is not True
+            or receipt.get('id')!=stable_id('plural_care_world_receipt',{k:v for k,v in receipt.items() if k!='id'})):
+        return False
+    return plural_care_configuration_sources(owner,b.get('event_ref'),b.get('experience_ref'),expected=local)==[local]
+
+
+def _plural_care_shape(form,formation,b):
+    from .historical_formation import RECONSTITUTIVE_RELATIONS
+    refs=[q['form_ref'] for q in b['roots']]
+    links=formation.get('reconstitutive_source_links',[])
+    return (form.get('kind')=='MEDIATOR' and form.get('access','tacit')=='tacit'
+            and form.get('cues')==['practice'] and form.get('scope')=={'locations':[b['location']]}
+            and form.get('enables')==[] and not form.get('tendencies')
+            and formation.get('event')==b['event_ref'] and formation.get('experience_ref')==b['experience_ref']
+            and formation.get('source_form_refs')==refs
+            and [q['ref'] for q in formation.get('prior_episodes',[])]==[q['origin_episode_ref'] for q in b['roots']]
+            and [q['ref'] for q in formation.get('received_signs',[])]==[b['current_sign_ref']]+[q['presence_ref'] for q in b['roots']]
+            and formation.get('retained_prior_episode_dependency') is True
+            and formation.get('retained_current_receipt_dependency') is True
+            and formation.get('qualified_operations')==[] and not formation.get('activity_refs')
+            and len(links)==2 and {q['source_form_ref'] for q in links}==set(refs)
+            and all(q.get('direction')=='FROM_NEW_FORM' and q.get('contexts')==[b['location']]
+                    and q.get('relation') in RECONSTITUTIVE_RELATIONS for q in links))
+
+
+def qualify_plural_care_configuration(actor,experience,event,candidate,form,formation,issued):
+    b=_one([q for q in issued if q.get('id')==candidate.get('plural_care_configuration_basis_ref')])
+    if (not b or not _plural_care_local_standing(actor,b)
+            or b.get('event_ref')!=event or b.get('experience_ref')!=experience.get('ref')):
+        raise ValueError('UNISSUED_PLURAL_CARE_CONFIGURATION')
+    if (set(candidate)!={'kind','form','formation_basis','source_links','plural_care_configuration_basis_ref'}
+            or candidate.get('kind')!='ADD_FORM' or not _plural_care_shape(form,formation,b)):
+        raise ValueError('PLURAL_CARE_CONFIGURATION_REQUIRES_TWO_PARTICULAR_RECONSTITUTIVE_LINKS')
+    from .types import copy
+    return copy(b)
+
+
+def plural_care_configuration_standing(owner,form,formation):
+    b=formation.get('plural_care_configuration_basis')
+    if not _plural_care_local_standing(owner,b):return False
+    refs=owner.get('qualified_care_exploration_refs') if isinstance(owner,dict) else owner.qualified_care_exploration_refs
+    return (refs is None or b['id'] in refs) and _plural_care_shape(form,formation,b)
+
+
+def plural_care_configuration_solicited(form,access):
+    b=(form.get('historical_formation') or {}).get('plural_care_configuration_basis')
+    if not b:return False
+    present={q.get('source_actor') for q in access.cues if q.get('kind')=='coactor_present'}
+    return access.location==b['location'] and {q['giver_ref'] for q in b['roots']}<=present
