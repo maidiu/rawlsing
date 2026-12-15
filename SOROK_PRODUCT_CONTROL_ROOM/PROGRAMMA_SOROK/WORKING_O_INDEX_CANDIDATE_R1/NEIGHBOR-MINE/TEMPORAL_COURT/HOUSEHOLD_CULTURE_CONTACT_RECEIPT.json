@@ -1,0 +1,397 @@
+{
+  "owner_source": "fe85be24869c0207165124a3239aa5b5f66df824",
+  "owner_tests": {
+    "H267": "82b375415cd954dce61348eea39abbb7a149af12",
+    "H39": "d4734db0be8b0929336a376a1eaeb4d68eed4334"
+  },
+  "head": "162d69d8d2565d9753af33c68f056816713c60b9",
+  "run": 49473905998,
+  "jobs": [
+    {
+      "id": 152300726011,
+      "name": "household-culture (optimized)",
+      "conclusion": "success"
+    },
+    {
+      "id": 152300726511,
+      "name": "household-culture (normal)",
+      "conclusion": "success"
+    }
+  ],
+  "equal_mode_rows": true,
+  "rows": [
+    {
+      "child_location": "workshop",
+      "development_packets": [
+        {
+          "clock": 5,
+          "experience_ref": "experience_ad413e2f69ebc5ef",
+          "lived_affects": [],
+          "offer_counts": {},
+          "own_action": null,
+          "perceived_cues": [
+            {
+              "clock": 5,
+              "description": "SOLO_PRACTICE",
+              "id": "cue_7c2be3a90ba5e3a6",
+              "kind": "performed_sing",
+              "last_access_clock": 5,
+              "location": "workshop",
+              "modality": "auditory",
+              "private_to": null,
+              "source_actor": "neighbor",
+              "tags": [
+                "sing",
+                "solo_practice"
+              ],
+              "threshold": 0.05
+            }
+          ],
+          "phase": "song"
+        },
+        {
+          "clock": 6,
+          "experience_ref": "experience_c18c1e4abe61582a",
+          "lived_affects": [
+            {
+              "actor": "nadia",
+              "clock": 6,
+              "cue_terms": [
+                "orient",
+                "orienting_performed",
+                "performed_orient"
+              ],
+              "current_cue_ref": "cue_921ae856787862b5",
+              "current_event_ref": "objective_7e1b522500797ebe",
+              "current_experience_ref": "experience_c18c1e4abe61582a",
+              "episode_digest": "03a43690d7a7d7b1ffc4a70eff8c999252f3e4aa46ddc686b88cd603fee70f4a",
+              "formation_source": "LIVED_FORM_AFFECT",
+              "location": "workshop",
+              "not_conscious_reason_or_world_fact": true,
+              "object_affect_ref": null,
+              "path_digest": "42e371fffda5fb79bf5e7a2b46dc351691be4d8c45cd9a8edc17dd875b2192f5",
+              "private_comparison_ref": null,
+              "source_kind": "RECEIVED_SIGN"
+            }
+          ],
+          "offer_counts": {
+            "historically_possible_lived_affects": 1,
+            "historically_possible_plural_care": 1
+          },
+          "own_action": "ORIENT",
+          "perceived_cues": [
+            {
+              "clock": 6,
+              "description": "ORIENTING_PERFORMED",
+              "id": "cue_921ae856787862b5",
+              "kind": "performed_orient",
+              "last_access_clock": 6,
+              "location": "workshop",
+              "modality": "visual",
+              "private_to": null,
+              "source_actor": "nadia",
+              "tags": [
+                "orient",
+                "orienting_performed"
+              ],
+              "threshold": 0.05
+            },
+            {
+              "clock": 6,
+              "description": "co-present other actor",
+              "id": "presence:father:6",
+              "kind": "coactor_present",
+              "location": "workshop",
+              "modality": "present",
+              "source_actor": "father",
+              "tags": [
+                "coactor",
+                "father"
+              ]
+            },
+            {
+              "clock": 6,
+              "description": "co-present other actor",
+              "id": "presence:mother:6",
+              "kind": "coactor_present",
+              "location": "workshop",
+              "modality": "present",
+              "source_actor": "mother",
+              "tags": [
+                "coactor",
+                "mother"
+              ]
+            },
+            {
+              "clock": 6,
+              "description": "co-present other actor",
+              "id": "presence:neighbor:6",
+              "kind": "coactor_present",
+              "location": "workshop",
+              "modality": "present",
+              "source_actor": "neighbor",
+              "tags": [
+                "coactor",
+                "neighbor"
+              ]
+            }
+          ],
+          "phase": "orient"
+        }
+      ],
+      "mode": "audible",
+      "objective_course": true,
+      "orientation_status": "PERFORMED",
+      "prior_affects_recruited": [],
+      "prior_affects_standing": [
+        "lived_form_affect_c9b519fbc87d0b8c",
+        "lived_form_affect_f6cf0a8c80b0a89f"
+      ],
+      "received": true
+    },
+    {
+      "child_location": "workshop",
+      "development_packets": [
+        {
+          "clock": 6,
+          "experience_ref": "experience_c18c1e4abe61582a",
+          "lived_affects": [
+            {
+              "actor": "nadia",
+              "clock": 6,
+              "cue_terms": [
+                "orient",
+                "orienting_performed",
+                "performed_orient"
+              ],
+              "current_cue_ref": "cue_921ae856787862b5",
+              "current_event_ref": "objective_7e1b522500797ebe",
+              "current_experience_ref": "experience_c18c1e4abe61582a",
+              "episode_digest": "03a43690d7a7d7b1ffc4a70eff8c999252f3e4aa46ddc686b88cd603fee70f4a",
+              "formation_source": "LIVED_FORM_AFFECT",
+              "location": "workshop",
+              "not_conscious_reason_or_world_fact": true,
+              "object_affect_ref": null,
+              "path_digest": "42e371fffda5fb79bf5e7a2b46dc351691be4d8c45cd9a8edc17dd875b2192f5",
+              "private_comparison_ref": null,
+              "source_kind": "RECEIVED_SIGN"
+            }
+          ],
+          "offer_counts": {
+            "historically_possible_lived_affects": 1,
+            "historically_possible_plural_care": 1
+          },
+          "own_action": "ORIENT",
+          "perceived_cues": [
+            {
+              "clock": 6,
+              "description": "ORIENTING_PERFORMED",
+              "id": "cue_921ae856787862b5",
+              "kind": "performed_orient",
+              "last_access_clock": 6,
+              "location": "workshop",
+              "modality": "visual",
+              "private_to": null,
+              "source_actor": "nadia",
+              "tags": [
+                "orient",
+                "orienting_performed"
+              ],
+              "threshold": 0.05
+            },
+            {
+              "clock": 6,
+              "description": "co-present other actor",
+              "id": "presence:father:6",
+              "kind": "coactor_present",
+              "location": "workshop",
+              "modality": "present",
+              "source_actor": "father",
+              "tags": [
+                "coactor",
+                "father"
+              ]
+            },
+            {
+              "clock": 6,
+              "description": "co-present other actor",
+              "id": "presence:mother:6",
+              "kind": "coactor_present",
+              "location": "workshop",
+              "modality": "present",
+              "source_actor": "mother",
+              "tags": [
+                "coactor",
+                "mother"
+              ]
+            },
+            {
+              "clock": 6,
+              "description": "co-present other actor",
+              "id": "presence:neighbor:6",
+              "kind": "coactor_present",
+              "location": "workshop",
+              "modality": "present",
+              "source_actor": "neighbor",
+              "tags": [
+                "coactor",
+                "neighbor"
+              ]
+            }
+          ],
+          "phase": "orient"
+        }
+      ],
+      "mode": "blocked_sound",
+      "objective_course": true,
+      "orientation_status": "PERFORMED",
+      "prior_affects_recruited": [],
+      "prior_affects_standing": [
+        "lived_form_affect_c9b519fbc87d0b8c",
+        "lived_form_affect_f6cf0a8c80b0a89f"
+      ],
+      "received": false
+    },
+    {
+      "child_location": "home",
+      "development_packets": [
+        {
+          "clock": 6,
+          "experience_ref": "experience_3fff3024fe001dc0",
+          "lived_affects": [
+            {
+              "actor": "nadia",
+              "clock": 6,
+              "cue_terms": [
+                "orient",
+                "orienting_performed",
+                "performed_orient"
+              ],
+              "current_cue_ref": "cue_921ae856787862b5",
+              "current_event_ref": "objective_7e1b522500797ebe",
+              "current_experience_ref": "experience_3fff3024fe001dc0",
+              "episode_digest": "8fe6338d154431bdd9e64cbe195b8e01f311255783618a23b406fd9d57975293",
+              "formation_source": "LIVED_FORM_AFFECT",
+              "location": "home",
+              "not_conscious_reason_or_world_fact": true,
+              "object_affect_ref": null,
+              "path_digest": "676f859f6a945dd03d02457839320a04c9e6046bfb3e5514da58f1391f5c1bc6",
+              "private_comparison_ref": null,
+              "source_kind": "RECEIVED_SIGN"
+            },
+            {
+              "actor": "nadia",
+              "clock": 6,
+              "cue_terms": [
+                "orient",
+                "orienting_performed",
+                "performed_orient"
+              ],
+              "current_cue_ref": "cue_921ae856787862b5",
+              "current_event_ref": "objective_7e1b522500797ebe",
+              "current_experience_ref": "experience_3fff3024fe001dc0",
+              "episode_digest": "8fe6338d154431bdd9e64cbe195b8e01f311255783618a23b406fd9d57975293",
+              "formation_source": "LIVED_FORM_AFFECT",
+              "location": "home",
+              "not_conscious_reason_or_world_fact": true,
+              "object_affect_constitution": {
+                "affect_constitution_digest": "154bb4d6389f7299fc94384195b69b45924efe0e7f0d53d46dbe2c43683bb936",
+                "depth": 1,
+                "form_ref": "lived_form_affect_f6cf0a8c80b0a89f",
+                "origin_event_ref": "objective_88f6acb9ec4c9f8b"
+              },
+              "object_affect_ref": "lived_form_affect_f6cf0a8c80b0a89f",
+              "path_digest": "676f859f6a945dd03d02457839320a04c9e6046bfb3e5514da58f1391f5c1bc6",
+              "private_comparison_ref": null,
+              "received_care_affect_scope": {
+                "giver_ref": "mother",
+                "location": "home"
+              },
+              "source_kind": "RECEIVED_SIGN"
+            },
+            {
+              "actor": "nadia",
+              "clock": 6,
+              "cue_terms": [
+                "orient",
+                "orienting_performed",
+                "performed_orient"
+              ],
+              "current_cue_ref": "cue_921ae856787862b5",
+              "current_event_ref": "objective_7e1b522500797ebe",
+              "current_experience_ref": "experience_3fff3024fe001dc0",
+              "episode_digest": "8fe6338d154431bdd9e64cbe195b8e01f311255783618a23b406fd9d57975293",
+              "formation_source": "LIVED_FORM_AFFECT",
+              "location": "home",
+              "not_conscious_reason_or_world_fact": true,
+              "object_affect_constitution": {
+                "affect_constitution_digest": "4180a295b1ff6f090f6bcdcb01bc05e445cee2fadea74e7cced35bab0a5f04d0",
+                "depth": 1,
+                "form_ref": "lived_form_affect_c9b519fbc87d0b8c",
+                "origin_event_ref": "objective_e8d1d156918311a6"
+              },
+              "object_affect_ref": "lived_form_affect_c9b519fbc87d0b8c",
+              "path_digest": "676f859f6a945dd03d02457839320a04c9e6046bfb3e5514da58f1391f5c1bc6",
+              "private_comparison_ref": null,
+              "received_care_affect_scope": {
+                "giver_ref": "mother",
+                "location": "home"
+              },
+              "source_kind": "RECEIVED_SIGN"
+            }
+          ],
+          "offer_counts": {
+            "historically_possible_lived_affects": 3,
+            "historically_possible_plural_care": 1
+          },
+          "own_action": "ORIENT",
+          "perceived_cues": [
+            {
+              "clock": 6,
+              "description": "ORIENTING_PERFORMED",
+              "id": "cue_921ae856787862b5",
+              "kind": "performed_orient",
+              "last_access_clock": 6,
+              "location": "home",
+              "modality": "visual",
+              "private_to": null,
+              "source_actor": "nadia",
+              "tags": [
+                "orient",
+                "orienting_performed"
+              ],
+              "threshold": 0.05
+            },
+            {
+              "clock": 6,
+              "description": "co-present other actor",
+              "id": "presence:mother:6",
+              "kind": "coactor_present",
+              "location": "home",
+              "modality": "present",
+              "source_actor": "mother",
+              "tags": [
+                "coactor",
+                "mother"
+              ]
+            }
+          ],
+          "phase": "orient"
+        }
+      ],
+      "mode": "route_denied",
+      "objective_course": false,
+      "orientation_status": "PERFORMED",
+      "prior_affects_recruited": [
+        "lived_form_affect_c9b519fbc87d0b8c",
+        "lived_form_affect_f6cf0a8c80b0a89f"
+      ],
+      "prior_affects_standing": [
+        "lived_form_affect_c9b519fbc87d0b8c",
+        "lived_form_affect_f6cf0a8c80b0a89f"
+      ],
+      "received": false
+    }
+  ],
+  "interpretation": "Two opposed prior care affects survive as standing across actual dependent relocation; not recruited at workshop. Independent singing has own received contact only when audibly accessible and actually arrived; no qualified lived affect formation offer on passive receipt; subsequent ORIENT offers own-action basis, not direct singing-specific acquisition. This is bounded diagnostic, no universal absence or autonomous inference."
+}
