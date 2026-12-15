@@ -252,6 +252,9 @@ def admit_authored_structural_history(world, actor_ids, spec):
                 valid=set(clause)=={'kind','equals'} and clause['equals'] in world['sites']
             elif kind=='MATERIAL_OBJECT_CONDITION':
                 valid=_valid_material_condition_clause(clause)
+            elif kind=='ORDINARY_OBJECT_STATE':
+                from .material_objects import ordinary_object_state_clause_valid
+                valid=ordinary_object_state_clause_valid(world,clause)
             elif kind=='BORROWED_ARTIFACT_MEANS':
                 valid=_valid_borrowed_means_clause(clause,row['operation'],row.get('target_object_ref'))
             elif kind=='INSTITUTIONAL_PRACTICE_OPENING':
@@ -327,10 +330,13 @@ def _material_condition(world,location,p):
             'ACTUAL_PARTICULAR_ARTIFACT_CONDITION')
 
 
-def _predicate(world,actor,location,p,operation=None,target_object_ref=None):
+def _predicate(world,actor,location,p,operation=None,target_object_ref=None,*,ordinary_state_world=None):
     kind=p.get('kind')
     if kind=='MATERIAL_OBJECT_CONDITION':
         return _material_condition(world,location,p)
+    if kind=='ORDINARY_OBJECT_STATE':
+        from .material_objects import ordinary_object_state_condition
+        return ordinary_object_state_condition(ordinary_state_world if ordinary_state_world is not None else world,location,p,as_of=world['clock'])
     if kind=='BORROWED_ARTIFACT_MEANS':
         if not _valid_borrowed_means_clause(p,operation,target_object_ref):
             raise ValueError('CONJUNCTION_INVALID_BORROWED_MEANS')
@@ -387,7 +393,7 @@ def _predicate(world,actor,location,p,operation=None,target_object_ref=None):
     raise ValueError('CONJUNCTION_UNSUPPORTED_PREDICATE')
 
 
-def evaluate_material_conjunction(world,actor,location,operation,*,object_ref=None,recipient_ref=None):
+def evaluate_material_conjunction(world,actor,location,operation,*,object_ref=None,recipient_ref=None,_ordinary_state_world=None):
     if operation in PARTICULAR_OBJECT_RULE_OPERATIONS:
         _particular_object_rule_pins(world)
     _particular_recipient_rule_pins(world)
@@ -414,7 +420,7 @@ def evaluate_material_conjunction(world,actor,location,operation,*,object_ref=No
             raise ValueError('CONJUNCTION_BORROWED_MEANS_WRONG_OPERATION')
         values=([('UNKNOWN','PARTICULAR_RECIPIENT_NOT_RESOLVED')]
                 if 'target_recipient_ref' in rule and recipient_ref is None else
-                [_predicate(world,actor,location,p,operation,rule.get('target_object_ref')) for p in clauses])
+                [_predicate(world,actor,location,p,operation,rule.get('target_object_ref'),ordinary_state_world=_ordinary_state_world) for p in clauses])
         decision=('BLOCKED' if any(v[0]=='NOT_MET' for v in values)
                   else 'UNRESOLVED' if any(v[0]=='UNKNOWN' for v in values)
                   else 'PERMITTED_BY_RULE')
@@ -545,6 +551,12 @@ def temporal_material_gate_boundaries(world,actor,location,operation,start,end,*
                 for station in practice_opening_station_conditions(world,actor,p):add_wear_boundary(station)
             if p.get('kind')=='SHIFT_OCCUPIED':shift=True
             if p.get('kind')=='MATERIAL_OBJECT_CONDITION':add_wear_boundary(p)
+            if p.get('kind')=='ORDINARY_OBJECT_STATE':
+                from .material_objects import ordinary_object_state_clause_valid
+                from .material_afterlife import charter,terminal_state
+                if not ordinary_object_state_clause_valid(world,p):raise ValueError('CONJUNCTION_INVALID_ORDINARY_OBJECT_STATE')
+                obj=world['material_objects'][p['object_ref']];lifecycle=charter(world,obj)
+                if lifecycle and not terminal_state(world,obj):add(obj['created_clock']+lifecycle['service_ticks'])
             if p.get('kind')=='BORROWED_ARTIFACT_MEANS':
                 from .material_objects import borrowed_means_boundaries
                 for t in borrowed_means_boundaries(world,p['object_ref'],start,end):add(t)
@@ -562,8 +574,8 @@ def temporal_material_gate_boundaries(world,actor,location,operation,start,end,*
                         add(s.get('start'));add(s.get('end'))
     out=[]
     for t in sorted(times):
-        before=evaluate_material_conjunction(wear_view(t-1),actor,location,operation,object_ref=object_ref,recipient_ref=recipient_ref)
-        after=evaluate_material_conjunction(wear_view(t),actor,location,operation,object_ref=object_ref,recipient_ref=recipient_ref)
+        before=evaluate_material_conjunction(wear_view(t-1),actor,location,operation,object_ref=object_ref,recipient_ref=recipient_ref,_ordinary_state_world=world)
+        after=evaluate_material_conjunction(wear_view(t),actor,location,operation,object_ref=object_ref,recipient_ref=recipient_ref,_ordinary_state_world=world)
         if before!=after:
             out.append({'at':t,'kind':'STRUCTURAL_GATE_TRANSITION',
                         'actor':actor,'location':location,'operation':operation,
@@ -617,4 +629,4 @@ def qualify_aggregate_material_gate(world,actor,location,operation,start,days,*,
     if temporal_material_gate_boundaries(world,actor,location,operation,
                                          start,start+days-1,recipient_ref=recipient_ref):
         raise ValueError('HISTORICAL_TIME_SPLIT_AT_STRUCTURAL_GATE')
-    return evaluate_material_conjunction({**world,'clock':start},actor,location,operation,recipient_ref=recipient_ref)
+    return evaluate_material_conjunction({**world,'clock':start},actor,location,operation,recipient_ref=recipient_ref,_ordinary_state_world=world)
