@@ -210,3 +210,40 @@ def read_learned_historical_itinerary(sources,studies,fields,learned,itinerary,*
     sources,studies,fields,admitted=tuple(sources),tuple(studies),tuple(fields),frozenset(admitted)
     return _itinerary(studies,fields,itinerary,admitted,lambda p:read_learned(sources,studies,fields,learned,p.original,
         admitted=admitted,answers=p.original_answers,**limits)[0],limits)
+
+
+@dataclass(frozen=True)
+class ItineraryCourseReading:
+    history: ItineraryReading
+    courses: object
+    grade: str = 'HYPOTHETICAL_CONTINUATION_OF_REPLAYED_HISTORY__NO_WORLD_OR_ACTOR_ISSUANCE'
+
+
+def project_itinerary_courses(studies,fields,itinerary,courses,*,admitted,answers,
+                              sources=(),learned=None,**limits):
+    """Project through the actual rederived current field, not a saved witness."""
+    from mastra.succession import identity
+    from C41_PRACTICE_CHANGE import project_courses
+    studies,fields,admitted,courses,answers,sources=(tuple(studies),tuple(fields),frozenset(admitted),
+                                                   tuple(courses),tuple(answers),tuple(sources))
+    if learned is None:
+        if sources: raise Held('learned itinerary sources require exact prepared origin')
+        read=lambda:read_historical_itinerary(studies,fields,itinerary,admitted=admitted,**limits)
+    else:
+        read=lambda:read_learned_historical_itinerary(sources,studies,fields,learned,itinerary,
+                                                      admitted=admitted,**limits)
+    before=read(); last=before.steps[-1].prepared
+    if answers[:len(last.answers)]!=last.answers:
+        raise Held('itinerary course omitted or changed predecessor evidence')
+    if any(c.premise!=last.menu.premise for c in courses):
+        raise Held('itinerary course does not bind current historical premise')
+    result=project_courses(studies,(fields[0],before.current.fields[0]),last.menu,courses,
+                           admitted=admitted,answers=answers,**limits)
+    def keys(r): return {(w.pair,w.identity,w.comparison.pattern) for w in r.alternatives}
+    if not keys(result.historical)<=keys(before.steps[-1].after):
+        raise Held('itinerary continuation expanded historical support')
+    after=read()
+    if (identity(before.current)!=identity(after.current) or
+            any(keys(a.after)!=keys(b.after) for a,b in zip(before.steps,after.steps))):
+        raise Held('changed institutional itinerary during course inquiry')
+    return ItineraryCourseReading(before,result)
