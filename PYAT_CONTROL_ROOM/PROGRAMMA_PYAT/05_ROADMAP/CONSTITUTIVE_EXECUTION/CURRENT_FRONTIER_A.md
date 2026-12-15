@@ -1,4 +1,4 @@
-# CURRENT FRONTIER A — R4.1 A40 actual information convergence
+# CURRENT FRONTIER A — R4.1 A41 D17 and owner bootstrap
 2026-12-15 | Completion-oriented continuing construction, existing CEI common candidate lane only. Native/strategy NO_CHANGE. PRE-MAIN a75b49ea80fbcd4c50654b982efce18009090687 at last verification; full HQ/current owner receiving not claimed. All predecessors preserved.
 
 ## Latest consequential acquisitions
@@ -34,3 +34,6 @@ A36 exact #1446 current cut f66d102ff09d76b6a125307e775669222b363b1a; component 
 
 ## A40 acquisition
 [Receipt](https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/20261215_A40_ACTUAL_POLICY_INFORMATION_CONVERGENCE.md). C38/C39 actual retained information discrimination 8 pass with A38, C40 adapted live supplier and two guard checks 7 pass with C35/36. Converged single profile_policy exact C39, preserve A38 guard. B36 independent economy/bootstrap and D17 actual distinct-source evidence received scoped. Next integrate exact owner-required bootstrap and D17 new test into common replay, not new detached variants. Official and original/native authority open.
+
+## A41 acquisition
+[Receipt](https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/20261215_A41_D17_OWNER_BOOTSTRAP_RECEIVING.md). D17 actual distinct-source YP target contradiction independently executed after supplier adaptation, plus exact owner-required context bootstrap (B36) and all six terminal cycle/two field tests: nine pass. D17 now common policy replay. Next full owner suite with complete prescribed bootstrap, preserve official binding and original/source/native boundaries.
