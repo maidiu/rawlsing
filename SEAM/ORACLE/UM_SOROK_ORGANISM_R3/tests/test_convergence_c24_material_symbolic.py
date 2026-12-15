@@ -24,6 +24,10 @@ class MaterialSymbolic(unittest.TestCase):
                     if not stage['speech']:return {'task':task,'action':'REST'}
                     q,=[q for q in p.get('addressed_lexical_options',[]) if q['world_request'].get('addressed_party_ref')=='nadia' and q.get('project_id') is None]
                     return {'task':task,'practical_option_id':q['option_id'],'speech_intent':'Speak to Nadia.'}
+                if stage.get('exercise'):
+                    rows=[(o,q) for o in p['practical_options'] for q in o.get('historical_form_exercise_choices',[]) if o['operation']=='SING' and q['source_form_ref']=='play']
+                    self.assertEqual(len(rows),1,p['practical_options']);o,q=rows[0]
+                    return {'task':task,'practical_option_id':o['option_id'],'historical_form_exercise_ref':q['id']}
                 if stage['op']=='SIGNAL' and stage['other']:
                     q,=[q for q in p['practical_options'] if q.get('grounds_status')=='PREPROJECT_ORDINARY_VOCAL_EXPLORATION' and q['world_request']['addressed_party_ref']==stage['other']]
                     return {'task':task,'practical_option_id':q['option_id']}
@@ -41,6 +45,11 @@ class MaterialSymbolic(unittest.TestCase):
                 if rows:
                     q,t=rows[0]
                     cs.append({'kind':'ADD_FORM','form':{'id':'song-meaning','kind':'MEDIATOR','content':'Song is a way to enjoy movement.','cues':['speech'],'scope':{'locations':['home']},'enables':[],'access':'articulated'},'source_links':[{'source_form_ref':'play','relation':'RECRUITS','direction':'FROM_NEW_FORM'}],'formation_basis':{'experience_ref':e['ref'],'cue_refs':[q['current_sign_ref']],'prior_episode_refs':[t['origin_episode_ref']],'source_form_refs':['play'],'retain_current_receipt_witness':True,'symbolic_recognition_basis_ref':q['id']}})
+            if aid=='nadia' and stage.get('receive'):
+                rows=[q for q in p.get('historically_possible_symbolic_participations',[]) if q['target_ref']=='play' and q['mediator_ref']=='song-meaning']
+                self.assertEqual(len(rows),1,p.keys());q=rows[0]
+                self.assertEqual((q['source_operation'],q['receiving_operation'],q['target_formation_kind']),('SING','REST','AGGREGATE_PRACTICE'))
+                cs.append({'kind':'ADD_FORM','form':{'id':'song-rest','kind':'TENSION','content':'Rest can sustain the pleasure of song.','cues':['performed_rest'],'scope':{'locations':['home']},'enables':['REST'],'tendencies':[{'action':'REST','polarity':'APPROACH'}]},'formation_basis':{'experience_ref':e['ref'],'cue_refs':q['current_sign_refs'],'prior_episode_refs':[q['source_episode_ref']],'source_form_refs':[q['mediator_ref'],q['target_ref']],'retain_named_prior_episode_witnesses':True,'retain_current_receipt_witness':True,'symbolic_participation_basis_ref':q['id']}})
             return {'task':task,'candidates':cs}
         svc=ValidatingSemanticService(CallbackLLMProvider(cb))
         with TemporaryDirectory() as d:
@@ -89,6 +98,13 @@ class MaterialSymbolic(unittest.TestCase):
                 a=child();w=r.ledger.world()[1];self.assertTrue(seen);self.assertEqual(seen[-1][1]['target_formation_kind'],'AGGREGATE_PRACTICE')
                 g=a['forms']['song-meaning'];self.assertTrue(historical_form_standing(materialize(a,w),g))
                 self.assertIn(g['id'],{q['id'] for q in compose(materialize(a,w),actor_access(a,w)).recruited})
+                stage.update(speech=False,exercise=True,other=None);self.assertEqual(r.step('nadia')['status'],'PERFORMED')
+                stage.update(exercise=False,receive=True,op='REST');self.assertEqual(r.step('nadia')['status'],'PERFORMED')
+                a=child();w=r.ledger.world()[1];h=a['forms']['song-rest'];basis=h['historical_formation']['symbolic_participation_basis']
+                self.assertTrue(historical_form_standing(materialize(a,w),h))
+                for sign in [basis['current_sign_refs'][0],next(q['cue_ref'] for ep in a['lived_genesis_episodes'] if ep['id']==basis['source_episode_ref'] for q in ep['personally_perceived_sign_sources'] if q['kind']=='performed_sing' and q['source_actor']=='nadia')]:
+                    cut=deepcopy(w);cut['public_history']=[row for row in cut['public_history'] if row.get('primary_occurrence_cue_ref')!=sign]
+                    self.assertFalse(historical_form_standing(materialize(a,cut),h));self.assertTrue(historical_form_standing(materialize(a,cut),g))
                 bad=deepcopy(w);bad['historical_periods']=[]
                 self.assertFalse(historical_form_standing(materialize(a,bad),g));self.assertTrue(r.verify()['valid']);snap=(r.ledger.world(),r.ledger.actors())
             finally:r.close()

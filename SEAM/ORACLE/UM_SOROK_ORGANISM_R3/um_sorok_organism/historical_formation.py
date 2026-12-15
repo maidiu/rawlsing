@@ -799,7 +799,7 @@ def world_qualified_formation_view(world,actor):
     from .collective_interruption import qualified_interruption_refs
     from .mediated_efficacy import projected_preproject_practice
     practice_view=projected_preproject_practice(world,actor)
-    return {**statement_method_world_view(world,actor),
+    view={**statement_method_world_view(world,actor),
           'practice_exposures':practice_view['rows'],
           'qualified_collective_interruption_refs':qualified_interruption_refs(world,actor),
           'qualified_aggregate_practice_world_refs':sorted(set(aggregate_practice_world_refs(world,actor))|set(practice_view['qualified_refs'])),
@@ -809,6 +809,9 @@ def world_qualified_formation_view(world,actor):
           'qualified_own_care_response_refs':qualified_own_care_response_refs(world,actor),
           'qualified_household_cargo_course_refs':qualified_household_cargo_course_refs(world,actor),
           'co_regulation_orientations':projected_regulation_orientations(world,actor)}
+    from .slow_recurrence import qualified_symbolic_participation_world_refs
+    view['qualified_symbolic_participation_world_refs']=qualified_symbolic_participation_world_refs(world,view)
+    return view
 
 
 def world_qualified_exercised_formation_sources(world,actor,experience,event_ref):

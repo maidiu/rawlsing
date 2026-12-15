@@ -92,6 +92,9 @@ def materialize(actor,world):
                'qualified_statement_method_application_refs':application_refs,
                'qualified_statement_method_course_refs':course_refs,
                'co_regulation_orientations':care_orientations}
+    from .slow_recurrence import qualified_symbolic_participation_world_refs
+    symbolic_world_refs=qualified_symbolic_participation_world_refs(world,projected)
+    projected['qualified_symbolic_participation_world_refs']=symbolic_world_refs
     world_rels=[copy(v) for v in world['relations'].values() if actor['id'] in v.get('participants',[])]
     return Constitution(actor=actor['id'],clock=world['clock'],body=copy(actor['body']),
         role=actor['role'],age_days=actor['age_days'],
@@ -117,6 +120,7 @@ def materialize(actor,world):
         qualified_household_cargo_course_refs=household_refs,
         qualified_vocal_livelihood_source_refs=vocal_refs,
         qualified_recurrent_work_care_refs=recurrent_care_refs,
+        qualified_symbolic_participation_world_refs=symbolic_world_refs,
         qualified_care_exploration_refs=exploration_refs,
         qualified_own_care_response_refs=own_care_refs,
         qualified_statement_method_revision_refs=statement_refs,

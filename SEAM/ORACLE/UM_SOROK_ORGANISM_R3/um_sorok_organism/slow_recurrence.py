@@ -162,6 +162,7 @@ def world_qualified_recurrent_offers(world,actor,experience,event):
     formations=recurrent_formation_sources(view,event,experience['ref'],hypotheses=context) if context else []
     recognition=possible_symbolic_recognitions(view,experience,event) if recognition_possible else []
     participation=possible_symbolic_participations(view,experience,event) if participation_possible else []
+    participation=[q for q in participation if not q.get('world_qualified_participation_required') or world_symbolic_participation_standing(world,view,q)]
     return context,formations,recognition,participation
 
 
@@ -799,7 +800,13 @@ def symbolic_participation_sources(owner,event,experience_ref,*,expected=None,so
             # Check historical direction before recursive source readers.
             target_basis=forms[target].get('historical_formation') or {}
             rb,_=_symbolic_target_basis(target_basis,site)
-            if rb is None or rb['clock']>=b['clock']:continue
+            material=False
+            if rb is None:
+                target_row=_other_symbolic_target(actor,target_basis,site,b['clock'])
+                if not target_row or target_row[1]['target_formation_kind']!='AGGREGATE_PRACTICE':continue
+                if target not in f['historical_formation'].get('source_form_refs',[]):continue
+                material=True
+            elif rb['clock']>=b['clock']:continue
             if not (historical_form_standing(actor,f) if source_stands is None else source_stands(f)):continue
             if source_stands is not None and not source_stands(forms[target]):continue
             if not _historical_symbolic_edge(actor,row,j,**({'source_stands':source_stands} if source_stands is not None else {})):continue
@@ -816,6 +823,7 @@ def symbolic_participation_sources(owner,event,experience_ref,*,expected=None,so
                     'source_operation':prior['actor_felt_attempt'],'source_use':uses[0],
                     'source_coactivation_digest':digest(receipt),'edge':copy(row),
                     'not_transferred_skill_assent_or_sole_cause':True}
+            if material:fields.update(target_formation_kind='AGGREGATE_PRACTICE',world_qualified_participation_required=True)
             candidate={'id':stable_id('symbolic_participation_source',fields),**fields}
             if expected is None or candidate==expected:out.append(candidate)
             if expected is None and len(out)>=4:return out
@@ -853,6 +861,9 @@ def symbolic_participation_standing(owner,form,formation,*,source_stands=None):
             or formation.get('retained_prior_episode_dependency') is not True
             or formation.get('retained_current_receipt_dependency') is not True
             or formation.get('activity_refs') or formation.get('new_undertaking_ref')):return False
+    if b.get('world_qualified_participation_required'):
+        refs=owner.get('qualified_symbolic_participation_world_refs') if isinstance(owner,dict) else owner.qualified_symbolic_participation_world_refs
+        if refs is not None and b.get('id') not in refs:return False
     op=b.get('receiving_operation');tendencies=form.get('tendencies',[])
     enables=form.get('enables',[])
     if (not isinstance(op,str) or not isinstance(tendencies,list) or not tendencies
@@ -870,6 +881,32 @@ def symbolic_participation_standing(owner,form,formation,*,source_stands=None):
                    for t in tendencies)):return False
     return symbolic_participation_sources(owner,b['event_ref'],b['experience_ref'],expected=b,
         **({'source_stands':source_stands} if source_stands is not None else {}))==[b]
+
+
+def world_symbolic_participation_standing(world,owner,b):
+    """Objective existence of both own acts, not psychological causation.
+
+    The aggregate target's own qualified world ancestry is checked through
+    the existing exercised-occurrence owner. No relief or pay is inferred.
+    """
+    from .historical_formation import qualified_exercised_occurrence
+    if b.get('target_formation_kind')!='AGGREGATE_PRACTICE' or b.get('world_qualified_participation_required') is not True:return False
+    prior=qualified_exercised_occurrence(world,owner,b.get('source_use'))
+    if not prior or prior['actor']!=b.get('actor') or prior['operation']!=b.get('source_operation') or prior['occurrence_clock']>=b.get('clock',-1):return False
+    signs=b.get('current_sign_refs')
+    if not isinstance(signs,list) or not signs:return False
+    for sign in signs:
+        rows=[r for r in world.get('public_history',[]) if r.get('primary_occurrence_cue_ref')==sign]
+        if len(rows)!=1 or any(rows[0].get(k)!=v for k,v in {'actor':b.get('actor'),'action':b.get('receiving_operation'),'status':'PERFORMED','clock':b.get('clock')}.items()):return False
+    return True
+
+
+def qualified_symbolic_participation_world_refs(world,owner):
+    refs=[]
+    for f in owner.get('forms',{}).values():
+        b=(f.get('historical_formation') or {}).get('symbolic_participation_basis')
+        if isinstance(b,dict) and b.get('world_qualified_participation_required') and world_symbolic_participation_standing(world,owner,b):refs.append(b['id'])
+    return sorted(set(refs))
 
 
 def _history_paths(owner):
