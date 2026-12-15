@@ -17,9 +17,9 @@ class Arm:
     correspondence: object
 
 
-def describe(joined):
+def describe(joined, model=None):
     return Arm(joined.field.scope,joined.history.record,
-               joined.history.exposures,joined.correspondence)
+               joined.history.exposures,joined.correspondence if model is None else model)
 
 
 @dataclass(frozen=True)
@@ -63,7 +63,7 @@ class Result:
 
 
 def secure(study, joined, premise, demands, *, minimum, admitted, offers=(),
-           withdrawn=(), history_budget=128, budget=128, cell_budget=65536):
+           withdrawn=(), history_budget=128, budget=128, cell_budget=65536, prospective=None):
     import z3 as z
     from mastra.horizon import Horizon, Notice, Strategy, _instructions
     from mastra.participation import _bind
@@ -74,9 +74,11 @@ def secure(study, joined, premise, demands, *, minimum, admitted, offers=(),
     demands = {k:tuple(tuple(path) for path in paths) for k,paths in demands.items()}
     offers = tuple(dict.fromkeys(tuple(q) for q in offers))
     withdrawn = frozenset(withdrawn)
+    models = tuple(j.correspondence for j in joined) if prospective is None else tuple(prospective)
     basis,domains,bounds = study.evidence()
     if (type(premise) is not Premise or premise not in admitted or len(joined)<2
-            or premise.arms!=tuple(map(describe,joined)) or premise.basis!=basis or not basis.frame
+            or len(models)!=len(joined) or premise.arms!=tuple(describe(j,m) for j,m in zip(joined,models))
+            or premise.basis!=basis or not basis.frame
             or not all((premise.correspondence,premise.same_bearers,premise.preintervention_profile))
             or len(dict(premise.offices))!=len(premise.offices)
             or type(premise.profile_tick) is not int or type(budget) is not int or budget<1
@@ -86,7 +88,6 @@ def secure(study, joined, premise, demands, *, minimum, admitted, offers=(),
     if len({f.scope for f in roots})!=len(roots):
         raise Held('duplicate scenario root')
     records = tuple(j.history.record for j in joined)
-    models = tuple(j.correspondence for j in joined)
     first=roots[0]; cut=records[0].through
     if (premise.profile_tick>cut or any(r.through!=cut for r in records)
             or any(not paths or any(not p or any(k not in first.rules or first.rules[k].at<=cut
@@ -98,8 +99,16 @@ def secure(study, joined, premise, demands, *, minimum, admitted, offers=(),
     if not withdrawn<=controllers:
         raise Held('unknown withdrawal controller')
     names=[]
-    for j in joined:
-        f,m,r=j.field,j.correspondence,j.history.record
+    for j,m in zip(joined,models):
+        f,r=j.field,j.history.record
+        base=j.correspondence
+        if (base not in admitted or m.basis!=base.basis or m.scope!=base.scope
+                or m.source!=base.source or not set(base.axes)<=set(m.axes)
+                or m.links[:len(base.links)]!=base.links
+                or any(l.activity not in f.rules or f.rules[l.activity].at<=cut
+                       or not any((l.activity,l.bearer)==(x.activity,x.bearer) for x in base.links)
+                       for l in m.links[len(base.links):])):
+            raise Held('prospective restriction changed historical or scientific correspondence')
         if (j.revision.joined.field is not f or f.prefix is not None or r not in admitted
                 or m not in admitted or r.scope!=f.scope or f.rules.keys()!=first.rules.keys()
                 or any(f.rules[k].parties!=first.rules[k].parties for k in first.rules)):
@@ -120,11 +129,12 @@ def secure(study, joined, premise, demands, *, minimum, admitted, offers=(),
                      admitted=admitted,budget=history_budget)
     material=h.assess(demands,withdrawn=withdrawn,budget=budget)
     by_scope={j.field.scope:j for j in joined}
+    model_by_scope=dict(zip((f.scope for f in roots),models))
     histories=tuple((f.scope,f.prefix,exposure_signature(
         by_scope[f.prefix.record.scope].history.exposures,f.prefix.occurred)) for f in h.fields)
     choices={(i,k):v for i,row in enumerate(h.rows) for k,v in row.items()}
     block=Block('common',study,tuple(zip(roots,models)),tuple(
-        (i,f,by_scope[f.prefix.record.scope].correspondence) for i,f in enumerate(h.fields)))
+        (i,f,model_by_scope[f.prefix.record.scope]) for i,f in enumerate(h.fields)))
     conditions=list(h.solver.assertions())
     conditions.extend(z.Not(h.controls[v]) for v in withdrawn if v in h.controls)
     same={r:z.And(*(z.Or(*(z.And(*(row[k] for k in p)) for p in paths))
