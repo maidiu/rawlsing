@@ -1,4 +1,4 @@
-name: M2 COMPOSED-1 R2 lived destination and material consequences
+name: M2 OCCASION-1 independently issued cultural possibilities
 on:
   push:
     branches:
@@ -14,17 +14,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: f148a70e724166a53209b80080338df68e9e9af0
+          ref: 985ea06c9debe5d5be6f5a350611345603bc0ae6
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - name: exact immutable candidate
         run: |
-          test "$(git rev-parse HEAD)" = f148a70e724166a53209b80080338df68e9e9af0
+          test "$(git rev-parse HEAD)" = 985ea06c9debe5d5be6f5a350611345603bc0ae6
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/ordinary_route_interruptions.py)" = 4b6edc61ba951428c86c98e62975b0fc861e734c
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/ordinary_mobility.py)" = 69b09ac4b63d71ee86dc133f2b629539ca1edbf8
-          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py)" = 5bc75ed08106ab2d72ceab67508878712bfe3b50
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py)" = 3bff34412617fa09ed812f6602f2bd7c4ebd7997
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h435_dynamic_carrier_route.py)" = ae15cc75205883dc7615e889d843368499e58b98
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h438_new_carrier_route.py)" = 8a127f3fd2c936f764ca83f338695e03dfa237ac
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/world.py)" = 8fe1c188fb5b96e797e87c24ac6870d3a39f778d
@@ -66,20 +66,22 @@ jobs:
           test "$(git rev-parse HEAD:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h579_particular_care_course_meaning.py)" = "1f8698181639502d87b34bc44551e78ef773ca2d"
           test "$(git rev-parse HEAD:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/inference_handoffs.py)" = "f2b09ef726b99acf4b6d486ed21d80372b3016ed"
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_m2_fare_succession.py)" = 81e59103770e513203d4be63f769f093715766a5
-          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/practical_inquiry.py)" = f808bc0f5c10b354e925abae767c62751cdcd8d9
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/practical_inquiry.py)" = e37caec1fbcf11b48f32779185a46ec54f8ce95c
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_m2_fare_cultural_life.py)" = 8a1b341136760cdc8fe93865926125523103766b
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/material_objects.py)" = bd7531bf024202d1355599620ce40513eb0c9381
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_m2_artifact_departure.py)" = b5a52564a187bbb5ce0d7efdea6444461947bcb3
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/institutional_lifecycle.py)" = 1917099d9d600de3630968a81bd7f7d380ecca46
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_m2_lifecycle_succession.py)" = 39bd037675a0df12864e6cbf3c1c52ac2c82083f
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_m2_composed_material_life.py)" = 19ec9c2bab2ee9a0c09b15b93bd2183efe68c5e8
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/ordinary_occasions.py)" = d98cedad0d6b9b8198b180582df93ba3a848d42d
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_m2_open_occasion_issuance.py)" = 95a1d12d867e8794648103b8532abd4168e85034
       - name: exact native causal tests and mobility cultural regression
         working-directory: SEAM/ORACLE/UM_SOROK_ORGANISM_R3
         env:
           PYTHONPATH: ".:tests"
         run: |
           set +e
-          tests=(tests.test_m2_composed_material_life tests.test_m2_lifecycle_succession tests.test_m2_artifact_departure tests.test_m2_fare_cultural_life tests.test_m2_fare_succession tests.test_h07_m1_artifact_activity tests.test_h07_m2_artifact_circulation tests.test_h63_m2_actual_care_departure tests.test_h46_m2_residential_continuity tests.test_h413_changing_price_life tests.test_h417_changing_wage_life)
+          tests=(tests.test_m2_open_occasion_issuance tests.test_h423_irregular_cultural_life tests.test_h438_new_carrier_route tests.test_m2_composed_material_life tests.test_m2_lifecycle_succession tests.test_m2_artifact_departure tests.test_m2_fare_cultural_life tests.test_m2_fare_succession tests.test_h07_m1_artifact_activity tests.test_h07_m2_artifact_circulation tests.test_h63_m2_actual_care_departure tests.test_h46_m2_residential_continuity tests.test_h413_changing_price_life tests.test_h417_changing_wage_life)
           python -m unittest -v "${tests[@]}"
           normal=$?
           python -O -m unittest -v "${tests[@]}"
