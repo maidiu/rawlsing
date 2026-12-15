@@ -698,7 +698,7 @@ def _ordinary_lived_symbolic_target(actor,form,site,before):
     """
     from .historical_formation import _receiving_exercise,explicit_current_formation_standing
     f=form.get('historical_formation') or {}
-    if (_symbolic_target_family(f) is not None or not isinstance(f,dict)
+    if (not isinstance(f,dict) or _symbolic_target_family(f) is not None
             or f.get('actor')!=actor['id'] or form.get('actor',actor['id'])!=actor['id']
             or form.get('kind') not in ('TENSION','PRACTICE','VALUE','CONCERN')
             or form.get('origin')!=[f.get('event')]

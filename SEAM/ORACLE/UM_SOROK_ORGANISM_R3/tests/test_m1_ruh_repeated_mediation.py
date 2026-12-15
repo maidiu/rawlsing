@@ -10,7 +10,7 @@ from um_sorok_organism.constitution import materialize,actor_access,compose
 from um_sorok_organism.slow_recurrence import situated_recurrence_context
 
 class RepeatedConfiguration(unittest.TestCase):
-    def arm(self,polarity,form_mode=None,symbolic_mode=None,participation_mode=None,cross_mode=None,recursive_mode=None,competition=False,care_mode=None,inhabited=None,revised=False,generic_shared=False):
+    def arm(self,polarity,form_mode=None,symbolic_mode=None,participation_mode=None,cross_mode=None,recursive_mode=None,competition=False,care_mode=None,inhabited=None,revised=False,generic_shared=False,ordinary_target=False):
         packets=[];counts=[];mediation=[];history=[];formation_offers=[]
         recognition_offers=[]
         phase={'speech':False,'words':'Quiet need not be something you earn.'}
@@ -109,11 +109,18 @@ class RepeatedConfiguration(unittest.TestCase):
                 if symbolic_mode=='unaddressed':
                     self.assertFalse(offers)
                     return {'task':task,'candidates':[]}
-                self.assertTrue(offers)
-                q=offers[0];target,=[x for x in q['targets'] if x['form_ref']=='recurrent-tension']
-                self.assertEqual(q['received_words'],phase['words'])
-                self.assertTrue(any(x.get('situated_role')=='MEDIATED'
-                    for source in target['recurrent_configuration'] for x in source['configuration']))
+                if ordinary_target:
+                    self.assertFalse(any(x['form_ref']=='recurrent-tension' for q in offers for x in q['targets']))
+                    sign,=[x for x in e['perceived_cues'] if x.get('kind')=='performed_speak'
+                        and x.get('source_actor')=='b' and x.get('clock')==t
+                        and x.get('lexical_acquisition_route')=='VOLUNTARILY_ADDRESSED_TO_SELF']
+                    q={'current_sign_ref':sign['id']};target={'origin_episode_ref':phase['ordinary_origin_episode_ref']}
+                else:
+                    self.assertTrue(offers)
+                    q=offers[0];target,=[x for x in q['targets'] if x['form_ref']=='recurrent-tension']
+                    self.assertEqual(q['received_words'],phase['words'])
+                    self.assertTrue(any(x.get('situated_role')=='MEDIATED'
+                        for source in target['recurrent_configuration'] for x in source['configuration']))
                 if symbolic_mode=='decline' or phase.get('subsequent'):
                     return {'task':task,'candidates':[]}
                 return {'task':task,'candidates':[{'kind':'ADD_FORM',
@@ -214,7 +221,8 @@ class RepeatedConfiguration(unittest.TestCase):
                          'tendencies':[{'action':'REST','polarity':'WITHHOLD'}]},
                          'formation_basis':{'experience_ref':e['ref'],'cue_refs':[q['current_sign_ref']],
                           'prior_episode_refs':q['prior_episode_refs'],'source_form_refs':[],
-                          'recurrent_configuration_basis_ref':'invented' if form_mode=='forge' else q['id'],
+                          **({'retain_current_receipt_witness':True,'retain_named_prior_episode_witnesses':True}
+                             if ordinary_target else {'recurrent_configuration_basis_ref':'invented' if form_mode=='forge' else q['id']}),
                           **({'recurrent_recruitment_mode':'INHABITED_RECEIVED_COMPANY_FIELD' if inhabited=='admit' else 'invented'} if inhabited else {})}}]
             return {'task':task,'candidates':cs}
         with TemporaryDirectory() as d:
@@ -313,9 +321,17 @@ class RepeatedConfiguration(unittest.TestCase):
                     from um_sorok_organism.historical_formation import historical_form_standing
                     self.assertEqual(len(formation_offers),1)
                     if form_mode=='admit':
-                        f=a['forms']['recurrent-tension'];basis=f['historical_formation']['recurrent_configuration_basis']
-                        self.assertEqual(basis,formation_offers[0]);self.assertTrue(historical_form_standing(a,f))
-                        cut=deepcopy(a);cut['evidence_paths']=[q for q in cut['evidence_paths'] if q.get('event')!=basis['prior_event_refs'][0]]
+                        f=a['forms']['recurrent-tension'];formation=f['historical_formation']
+                        if ordinary_target:
+                            self.assertNotIn('recurrent_configuration_basis',formation)
+                            self.assertEqual(formation['explicit_current_receipt_witness']['kind'],'LIVED_EPISODE')
+                            phase['ordinary_origin_episode_ref']=formation['explicit_current_receipt_witness']['witness']['episode_ref']
+                            origin_event=formation['event']
+                        else:
+                            basis=formation['recurrent_configuration_basis']
+                            self.assertEqual(basis,formation_offers[0]);origin_event=basis['prior_event_refs'][0]
+                        self.assertTrue(historical_form_standing(a,f))
+                        cut=deepcopy(a);cut['evidence_paths']=[q for q in cut['evidence_paths'] if q.get('event')!=origin_event]
                         self.assertFalse(historical_form_standing(cut,f))
                         self.assertTrue(historical_form_standing(cut,cut['forms']['f1']))
                     later=r.step('a')
@@ -467,6 +483,16 @@ class RepeatedConfiguration(unittest.TestCase):
                                     self.assertEqual(b['edge']['operative_context_scope'],['home','hall'])
                                     from um_sorok_organism.historical_formation import world_qualified_formation_view
                                     self.assertTrue(historical_form_standing(world_qualified_formation_view(world,a),f))
+                                    if ordinary_target:
+                                        origin=b['ordinary_lived_target_origin']
+                                        self.assertEqual(origin['episode_ref'],phase['ordinary_origin_episode_ref'])
+                                        self.assertNotIn('material_target_kind',b)
+                                        for source_sign in (origin['own_sign_ref'],b['historical_mediation_source']['received_sign_ref']):
+                                            severed=deepcopy(world);severed['public_history']=[q for q in severed['public_history']
+                                                if q.get('primary_occurrence_cue_ref')!=source_sign]
+                                            self.assertFalse(historical_form_standing(world_qualified_formation_view(severed,a),f))
+                                            self.assertNotIn('symbolic-meal',{q['id'] for q in compose(
+                                                materialize(a,severed),actor_access(a,severed)).recruited})
                                     cut=deepcopy(a);source=b['historical_mediation_source']
                                     old=next(p for p in cut['evidence_paths'] if p['event']==source['event_ref'])
                                     old['addressed_self_expression_analytic_only']=[]
@@ -603,6 +629,12 @@ class RepeatedConfiguration(unittest.TestCase):
         for mode in ('admit','decline','omit'):
             with self.subTest(mode=mode):
                 self.arm('APPROACH','admit',symbolic_mode='admit',participation_mode=mode,revised=True,generic_shared=True)
+
+    def test_ordinary_lived_target_through_shared_mediation_into_further_life(self):
+        for mode in ('admit','decline','omit'):
+            with self.subTest(mode=mode):
+                self.arm('APPROACH','admit',symbolic_mode='admit',participation_mode=mode,
+                         revised=True,generic_shared=True,ordinary_target=True)
 
     def test_symbolically_constituted_power_becomes_later_symbolic_ingredient(self):
         for mode in ('admit','decline','omit','forge'):
