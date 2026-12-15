@@ -1,4 +1,4 @@
-name: M2 FIELD-1 independent shared room and direction
+name: M2 joined circulating cultural object
 on:
   push:
     branches:
@@ -14,14 +14,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: f254dba65c401bf8e4bd9aca56fd18beb72ad529
+          ref: 4d59b9f74af33496e3dafa5ba0e90ac313e7c2d4
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - name: exact immutable candidate
         run: |
-          test "$(git rev-parse HEAD)" = f254dba65c401bf8e4bd9aca56fd18beb72ad529
+          test "$(git rev-parse HEAD)" = 4d59b9f74af33496e3dafa5ba0e90ac313e7c2d4
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/ordinary_route_interruptions.py)" = 4b6edc61ba951428c86c98e62975b0fc861e734c
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/ordinary_mobility.py)" = 69b09ac4b63d71ee86dc133f2b629539ca1edbf8
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py)" = 69296b8ceb0bc96b3fa90ed1c795cc4093c20ccc
@@ -77,13 +77,14 @@ jobs:
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_m2_open_occasion_issuance.py)" = 95a1d12d867e8794648103b8532abd4168e85034
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_m2_adult_object_speech.py)" = e73c73776466d982277efd12c081f95a35406a72
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_m2_shared_sensory_field.py)" = 41056be640c82471f215baa6fee35d6ab77acda3
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_m2_circulating_cultural_object.py)" = 19b12077f9e049db378b8c25fa3854ab1e8a1b2f
       - name: exact native causal tests and mobility cultural regression
         working-directory: SEAM/ORACLE/UM_SOROK_ORGANISM_R3
         env:
           PYTHONPATH: ".:tests"
         run: |
           set +e
-          tests=(tests.test_m2_shared_sensory_field tests.test_convergence_c42_sensory_afterlife tests.test_convergence_c44_sensory_history tests.test_m2_adult_object_speech tests.test_cultural_mediation_r3 tests.test_social_vocal_development_r3 tests.test_h07_m1_artifact_activity tests.test_m2_composed_material_life tests.test_m2_open_occasion_issuance tests.test_m2_fare_cultural_life tests.test_h423_irregular_cultural_life)
+          tests=(tests.test_m2_circulating_cultural_object tests.test_m2_shared_sensory_field tests.test_convergence_c42_sensory_afterlife tests.test_convergence_c44_sensory_history tests.test_m2_adult_object_speech tests.test_cultural_mediation_r3 tests.test_social_vocal_development_r3 tests.test_h07_m1_artifact_activity tests.test_m2_composed_material_life tests.test_m2_open_occasion_issuance tests.test_m2_fare_cultural_life tests.test_h423_irregular_cultural_life)
           python -m unittest -v "${tests[@]}"
           normal=$?
           python -O -m unittest -v "${tests[@]}"
