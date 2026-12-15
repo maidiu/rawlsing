@@ -151,6 +151,36 @@ def _particular_company_history(world,actor,q):
             'not_present_perception_shared_motive_or_future_assent':True}
 
 
+def _qualified_particular_care_affects(actor,q,alt,recipient):
+    """Receive the M2 acquired activity-affect owner at the exact care course.
+
+    Project identity alone does not prove the same performed recipient or
+    operation. Retain the source owner's full historical check and bind the
+    expectation's origin to an actual independently selected care exercise.
+    """
+    from .expectation_afterlife import _affect_history
+    if alt.get('grounds_status')!='AVAILABLE_SINGLE_PROJECT_COURSE':return []
+    rows=[]
+    for aff in alt.get('course_affective_organizations',[]):
+        owners=[e for e in actor.get('expectations',[]) if e.get('id')==aff.get('expectation_ref')
+                and e.get('project_id')==q['project_ref'] and e.get('actor')==actor['id']]
+        if len(owners)!=1 or aff.get('basis',{}).get('singing_course_context') is not None:continue
+        exp=owners[0]
+        paths=[p for p in actor.get('evidence_paths',[]) if p.get('event')==exp.get('origin_event')
+               and p.get('experience_ref')==exp.get('origin_experience_ref')]
+        if len(paths)!=1:continue
+        path=paths[0];ex=path.get('routine_exercise_analytic_only',{})
+        if (path.get('purpose_status')!='ACTOR_POLICY_SELECTED_PROJECT_COURSE'
+                or path.get('selected_project_refs')!=[q['project_ref']]
+                or path.get('practical_option_ref')!=exp.get('practical_option_id')
+                or ex.get('actor')!=actor['id'] or ex.get('project_ref')!=q['project_ref']
+                or ex.get('operation')!=q['operation'] or ex.get('recipient')!=recipient
+                or ex.get('location')!=q.get('location') or ex.get('event_ref')!=path.get('event')
+                or ex.get('experience_ref')!=path.get('experience_ref')):continue
+        if _affect_history(actor,exp,aff):rows.append(copy(aff))
+    return rows
+
+
 def _situated_course_context(world, actor, q, option):
     """Carry actual composed purpose and scoped significance into election.
 
@@ -197,7 +227,18 @@ def _situated_course_context(world, actor, q, option):
                 'beneficiary_as_apprehended','course_historical_currents',
                 'course_psychodynamic_status','course_affective_organizations',
                 'affective_course_status','prior_actor_appraisals','mediated_practice_affective_organizations')
-        selected.append({k:copy(a[k]) for k in fields if k in a})
+        row={k:copy(a[k]) for k in fields if k in a}
+        if q['operation'] in ('CARE','FEED'):
+            # No unqualified project-wide affect passes through the older
+            # generic field when projecting an exact particular care course.
+            row.pop('course_affective_organizations',None);row.pop('affective_course_status',None)
+            rows=_qualified_particular_care_affects(actor,q,a,target)
+            if rows:
+                row['course_affective_organizations']=rows
+                row['affective_course_status']=('OPPOSED_AFFECTIVE_ORIENTATIONS' if
+                    {'APPROACH','WITHHOLD'}<={x['course_orientation'] for x in rows}
+                    else 'DIFFERENTIATED_AFFECTIVE_SIGNIFICANCE')
+        selected.append(row)
     if selected:
         result['situated_course_alternatives']=selected
         result['present_significance_not_future_permission_or_selected_intent']=True

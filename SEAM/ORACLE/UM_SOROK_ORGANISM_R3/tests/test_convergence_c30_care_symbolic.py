@@ -34,6 +34,10 @@ class ParticularCare(unittest.TestCase):
                 q,=rows
                 self.assertEqual([c['form_ref'] for c in q['particular_symbolic_care_currents']],['particular-care'])
                 self.assertEqual(q['particular_symbolic_care_currents'][0]['recipient_ref'],'b')
+                alt,=q['situated_course_alternatives']
+                affect,=alt['course_affective_organizations']
+                self.assertEqual(affect['course_orientation'],'WITHHOLD')
+                self.assertEqual(affect['expectation_ref'],state['expectation'])
                 return {'task':task,'selected_option_ids':[q['option']['option_id']] if state['elect_period'] else []}
             if task=='actor_attempt':
                 if aid=='b':
@@ -74,11 +78,17 @@ class ParticularCare(unittest.TestCase):
             if stage=='routine':
                 rows=[q for q in p.get('historically_possible_recurrent_routines',[]) if q['basis']['operation']=='CARE']
                 cs=[{'kind':'ACQUIRE_RECURRENT_ROUTINE','basis':q['basis'],'window_days':30,'hours_per_active_day':1.,'provisional_exposure_fraction':1.} for q in rows]
+                if state.get('appraise'):
+                    q=next(q for q in p['historically_possible_delayed_appraisals'] if q['expectation_ref']==state['expectation'])
+                    cs.append({'kind':'APPRAISE_EXPECTED_DIFFERENCE','expectation_ref':q['expectation_ref'],'perceived_cue_ref':q['source_perceived_cue_ref'],'appraisal':'ACTOR_INTERPRETS_SUPPORTED'})
+                if state.get('form_affect'):
+                    q=next(q for q in p['historically_possible_activity_affects'] if q['expectation_ref']==state['expectation'] and q['object_affect_ref'] is None)
+                    cs.append({'kind':'ACQUIRE_ACTIVITY_AFFECT','basis':q,'affect_name':'care matters','personal_sense':'This particular care matters even when I am tired.','course_orientation':'WITHHOLD'})
             return {'task':task,'candidates':cs}
         with TemporaryDirectory() as d:
             db=str(Path(d)/'life');r=ConstitutiveRuntime(db,semantic=ValidatingSemanticService(CallbackLLMProvider(cb)))
             try:
-                a=adult('a','A');a['projects']=[{'id':'care','object':'Attend to B','means':['CARE'],'addressed_party_ref':'b','status':'active'}];a['body'].update(rest=.99,nutrition=.99,comfort=.99)
+                a=adult('a','A');a['projects']=[{'id':'care','object':'Attend to B','means':['CARE'],'addressed_party_ref':'b','status':'active',**({'expected_difference':{'feature':'comfort','direction':'MORE','sign_tags':['b']}} if period else {})}];a['body'].update(rest=.99,nutrition=.99,comfort=.99)
                 b=adult('b','B');b['body']['comfort']=.1;b['forms']['speech']={'id':'speech','actor':'b','kind':'PRACTICE','content':'Speaking','enables':['SPEAK'],'origin':['sourcefree-fictional-adult-fixture'],'cues':[],'always_recruitable':True,'scope':{},'access':'tacit','lifecycle':'ACTIVE','strength':.5}
                 r.ledger.initialize(blank_world(),[a,b]);r.register_sourcefree_recursive_encounter_paths({'grade':'SOURCEFREE_TEST_ONLY','source_ref':'fictional local speech','paths':[{'observer':'a','source_actor':'b','location':'home','from_clock':0,'through_clock':100,'hearing':True,'sound_path':'audible','visual':True,'light':'lit','sightline':'unobstructed','facing':'source'}]})
                 for i in range(25):
@@ -129,7 +139,11 @@ class ParticularCare(unittest.TestCase):
                 absent=deepcopy(w);absent['positions']['b']='workshop';self.assertTrue(historical_form_standing(materialize(a,absent),f));self.assertNotIn(f['id'],{q['id'] for q in compose(materialize(a,absent),actor_access(a,absent)).recruited})
                 if period:
                     state['stage']='routine'
-                    for _ in range(2):self.assertEqual(r.step('a')['status'],'PERFORMED')
+                    state.update(expectation=r.ledger.actor('a')[1]['expectations'][0]['id'],appraise=True)
+                    self.assertEqual(r.step('a')['status'],'PERFORMED')
+                    state.update(appraise=False,form_affect=True)
+                    self.assertEqual(r.step('a')['status'],'PERFORMED')
+                    state['form_affect']=False
                     aa=r.ledger.actor('a')[1];ww=r.ledger.world()[1]
                     routine,=aa['projects'][0]['recurrent_routines'];self.assertEqual(routine['recipient'],'b')
                     self.assertEqual(len(routine['basis']['exercises']),3)
@@ -137,6 +151,12 @@ class ParticularCare(unittest.TestCase):
                     cut=deepcopy(aa);cut['care_contribution_episodes']=[]
                     rows=[q for q in prospective_course_packet(ww,cut,1)['options'] if q['option']['operation']=='CARE']
                     self.assertFalse(any(q.get('particular_symbolic_care_currents') for q in rows))
+                    cut=deepcopy(aa)
+                    exp=next(x for x in cut['expectations'] if x['id']==state['expectation'])
+                    exp['appraisal_history']=[]
+                    row,=[q for q in prospective_course_packet(ww,cut,1)['options'] if q['option']['operation']=='CARE']
+                    self.assertTrue(row['particular_symbolic_care_currents'])
+                    self.assertFalse(any(a.get('course_affective_organizations') for a in row['situated_course_alternatives']))
                     state['elect_period']=False;before=len(ww.get('reproductive_labor_periods',[]))
                     declined=r.background(1,[],electing_actor_ids=['a'])
                     self.assertFalse(declined['period']['processes']);self.assertEqual(len(r.ledger.world()[1].get('reproductive_labor_periods',[])),before)
