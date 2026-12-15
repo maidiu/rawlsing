@@ -325,3 +325,9 @@ After aaa43c4d9, test_learn_and_break_practice_analogies passed in 4.99 s, 6.05 
 ### Transfer directs the next observation · after 22e38aa13
 
 /tmp/mastra-env/bin/python mastra/check.py mastra/test_participation.py -x passed all 8 in 28.58 s, 29.76 wall, 183906304 bytes maximum RSS. Includes prior practice changes, discovery and fresh receiving measurement. See README for the negative result across all candidates. The full suite has not run since bd797cbdb. R2 scope unchanged. Keep the scientific possibility that the permitted vocabulary has missed the organization of participation, even when every measured rule fails. Further measurement alone need not recover it.
+
+### Combined verification · cross-district discovery and revision
+
+EXECUTED_AT_SHA 0ac31c0ed544f3ae9fac750f26a4c56138ef40be · /tmp/mastra-env/bin/python mastra/check.py mastra -x · 117 passed in 324.44 s, 325.75 wall, 328372224 bytes maximum RSS. Includes the complete participation suite and prior retained-owner integrations. This entry changes documentation only.
+
+The fourth district defeats both minimal rules at the supplied exclusion threshold. It does not refute all less selective profiles or show that the individuals, instruments or material relations are interchangeable. The open scientific problem is distinguishing changed organization of practice from changed reporting and selection when local regularities fail elsewhere. Reuse the retained analogies, independent dated material evidence, adverse witnesses and actual measurement machinery. Do not turn routine rule variants into the primary project. Reassess leverage across the original R2 §9 undertaking. Generated author evidence only. Native scale, general scientific autonomy, original-source qualification, independent receiving and protected adoption remain open. HQ_CURRENTNESS_HOLD unchanged.
