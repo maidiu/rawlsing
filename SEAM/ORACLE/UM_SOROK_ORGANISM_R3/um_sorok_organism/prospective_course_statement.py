@@ -234,6 +234,55 @@ def received_course_history(world,actor,site,source_ref,*,at=None):
     return sorted(unique.values(),key=lambda q:(q['course']['end_clock'],q['course']['elected_course_ref']))[-8:]
 
 
+def received_predecessor_remunerated_courses(world,actor,option):
+    """An earlier actually received paid course may solicit a later window.
+
+    Both institutional envelopes must qualify independently. Neither the
+    expiration of the predecessor nor the new registration fabricates a
+    memory, a current assent, payment, or the actor's knowledge of its causes.
+    """
+    from .labor_dependency import qualified_remunerated_period_source
+    aid=actor['id'];site=option.get('location');ref=option.get('source_ref')
+    now=world['clock'];opening=option.get('remunerated_period_basis')
+    if (option.get('actor')!=aid or world['positions'].get(aid)!=site
+        or option.get('operation')!='SING' or type(opening) is not dict
+        or opening.get('clock')!=now or option.get('start_clock')!=now):return []
+    registry=world.get('routine_source_registry',{});target=registry.get(ref,{})
+    scope=qualified_remunerated_period_source(world,ref)
+    if not scope or not target['from_clock']<=now<target['through_clock']:return []
+    def identity(b):
+        return tuple(b.get(k) for k in ('actor','site','operation','project_ref','regime_ref','contract_ref'))
+    identity_now=identity(opening)
+    if identity(scope['registration_basis'])!=identity_now or opening.get('project_ref')!=option.get('project_ref'):return []
+    out=[]
+    # Candidate sources are restricted to the already personally received
+    # statement. Never enumerate others' private history into the packet.
+    refs=set()
+    for cue in world.get('cues',[]):
+        clock=cue.get('clock')
+        if (cue.get('private_to')==aid and cue.get('source_actor')==aid and cue.get('location')==site
+                and type(clock) is int and 0<=now-clock<=30 and cue.get('kind')=='performed_inspect'
+                and type(cue.get('own_course_statement')) is dict):
+            refs.update(row.get('source_ref') for row in cue['own_course_statement'].get('courses',[])
+                        if type(row) is dict and row.get('operation')=='SING' and type(row.get('source_ref')) is str)
+    for prior in sorted(refs):
+        if prior==ref:continue
+        source=registry.get(prior,{})
+        if (source.get('actor')!=aid or source.get('location')!=site
+                or type(source.get('through_clock')) is not int or source['through_clock']>target['from_clock']):continue
+        previous=qualified_remunerated_period_source(world,prior)
+        if not previous or identity(previous['registration_basis'])!=identity_now:continue
+        for receipt in received_course_history(world,actor,site,prior):
+            course=receipt['course'];d=course.get('own_material_delivery',{})
+            if (course.get('status')!='ELECTED_AND_ALLOCATED' or course.get('operation')!='SING'
+                or course.get('end_clock',now)>target['from_clock']
+                or type(d) is not dict or set(d)!={'wage_due_sourcefree_model','actual_paid_model','wage_arrears'}):continue
+            out.append({'received_predecessor_course':receipt,'relation':'DISTINCT_WINDOW_SAME_ACCEPTED_CULTURAL_UNDERTAKING',
+                        'current_window_ref':ref,'not_current_permission_payment_or_required_choice':True})
+    return sorted(out,key=lambda q:(q['received_predecessor_course']['course']['end_clock'],
+        q['received_predecessor_course']['course']['elected_course_ref']))[-8:]
+
+
 def statement_desk_alternatives(constitution,access):
     """Presence only: no access to the private record before chosen inquiry."""
     from .organism import eligible
