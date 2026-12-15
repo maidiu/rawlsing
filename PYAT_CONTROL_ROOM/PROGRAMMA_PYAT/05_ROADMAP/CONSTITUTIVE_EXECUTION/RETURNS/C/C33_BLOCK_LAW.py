@@ -26,17 +26,82 @@ class Outcome:
     cells: int
     schedules: int
     sources: tuple
+    robust: object = None
 
 
-def solve(blocks,material,choices,*,offers,budget,cell_budget,on_possible):
+@dataclass(frozen=True)
+class Robust:
+    conclusion: str
+    policy: object
+    # Concrete compatible law projections sufficient to rule out common policy
+    # if conclusion is NO_ONE_POLICY. They are not observed cohorts.
+    counterlaws: tuple
+    trials: int
+    quantifier: str = 'EXISTS_ONE_POLICY_FORALL_COMPATIBLE_LAWS_EXISTS_ASSIGNMENT'
+
+
+def _robust(physical,assignment_rules,choices,law_rules,table,slots,pool_slots,
+            usage,budget,cell_budget,on_possible):
+    """Counterexample-guided fixed-schedule support using incumbent Hall test.
+
+    Candidate constraints share actual material choices; only assignment
+    variables are fresh for each counter-law. A failed schedule is witnessed
+    by a compatible finite count law, not by a guessed missing person.
+    """
+    import z3 as z
+    from mastra.families import Held
+    from mastra.participation import _assignment,_Failures,_check,_counts
+    def solver(rules):
+        s=z.Solver(); s.set(timeout=10000); s.add(*rules); return s
+    law=solver(law_rules)
+    if _check(law)!=z.sat: raise Held('unbound robust law')
+    master=solver(physical)
+    seen=[]
+    assignment_cells=sum(len(local)*len(keys) for local,keys in pool_slots)
+    def add_law(counts):
+        if counts in seen: raise Held('robust separation did not progress')
+        if (len(seen)+1)*assignment_cells>cell_budget:
+            raise Held('common-policy assignment budget exceeded')
+        seen.append(counts)
+        rules=[]; assignments={}
+        for local,keys in pool_slots:
+            p,u=_assignment(rules,choices,{r:[(k,c,True) for k,c in links]
+                                           for r,links in local.items()},
+                            {c:table[c] for c in keys})
+            rules.extend(u[c]<=counts.get(c,0) for c in keys)
+            assignments.update(p)
+        master.add(*rules)
+        return assignments
+    seed=_counts(table,law.model())
+    seed_assignment=add_law(seed)
+    trials=0
+    while _check(master)==z.sat:
+        if trials>=budget: raise Held('incomplete common-policy separation')
+        trials+=1; candidate=master.model()
+        fixed=[v==z.is_true(candidate.eval(v,model_completion=True)) for v in choices.values()]
+        # Reuse the actual owner Hall separator with a single fixed schedule.
+        # Its outer law query asks for a deficit, inner is exact assignment.
+        outer=solver(law_rules)
+        inner=solver((*law_rules,*assignment_rules,*(usage[c]<=table[c] for c in table),*fixed))
+        failure=_Failures(outer,inner,table,slots,choices,1)
+        if failure.check()==z.unsat:
+            assigned={r:c for r,row in seed_assignment.items() for c,t in row.items()
+                      if z.is_true(candidate.eval(t,model_completion=True))}
+            return Robust('ONE_POLICY_ALL_COHORTS',on_possible(seed,assigned,candidate),tuple(seen),trials)
+        add_law(_counts(table,failure.model()))
+    return Robust('NO_ONE_POLICY',None,tuple(seen),trials)
+
+
+def solve(blocks,material,choices,*,offers,budget,cell_budget,on_possible,robust_budget=0):
     """Internal only: callers must validate external authority and premises."""
     import z3 as z
     from mastra.families import Event,Held,Inconsistent,_system,separating_sets
     from mastra.participation import _bind,_slots,_assignment,_Failures,_check,_counts
     blocks,material,offers=tuple(blocks),list(material),tuple(offers)
+    physical=tuple(material); law_rules=[]; pool_slots=[]
     if (not blocks or len({b.name for b in blocks})!=len(blocks)
             or type(cell_budget) is not int or cell_budget<2 or type(budget) is not int or budget<1
-            or len(set(offers))!=len(offers)):
+            or len(set(offers))!=len(offers) or type(robust_budget) is not int or robust_budget<0):
         raise Held('invalid block law budget or identity')
     outer,inner=z.Solver(),z.Solver()
     for solver in (outer,inner): solver.set(timeout=10000)
@@ -78,6 +143,7 @@ def solve(blocks,material,choices,*,offers,budget,cell_budget,on_possible):
         if cost!=cost2: raise Held('unmatched law compilation')
         size+=cost
         outer.add(*left,*right); inner.add(*left,*right)
+        law_rules.extend(right)
         local_slots={}; row_ids=set(); seen_scopes=set()
         for i,f,m in block.rows:
             # A Field reader can bind a materialized prefix directly; a
@@ -101,18 +167,21 @@ def solve(blocks,material,choices,*,offers,budget,cell_budget,on_possible):
         if assignment_size>cell_budget: raise Held('partitioned assignment exceeds budget')
         loc_p,loc_u=_assignment(material,choices,{r:[(k,c,True) for k,c in links]
                                 for r,links in tagged_slots.items()},tagged)
+        pool_slots.append((tagged_slots,tuple(tagged)))
         x.update(tagged); y.update({(name,c):t for c,t in v.items()})
         slots.update(tagged_slots); placed.update(loc_p); usage.update(loc_u)
         am.update(zip(((name,q) for q in local_offers),a)); bm.update(zip(((name,q) for q in local_offers),b))
         sources.extend((name,w.source) for w in bounds)
     if set(am)!=set(offers): raise Held('offer outside staffing partition')
     if _check(outer)==z.unsat: raise Inconsistent('inconsistent local empirical family')
+    robust=_robust(physical,material,choices,law_rules,y,slots,pool_slots,usage,
+                   robust_budget,cell_budget,on_possible) if robust_budget else None
     outer.add(*material,*(usage[c]<=x[c] for c in x))
     inner.add(*material,*(usage[c]<=y[c] for c in y))
     def finish(conclusion,possible=None,excluded=None,packages=(),counterexamples=(),schedules=0):
         if any(snapshot(s,f)!=old for s,f,old in snapshots): raise Held('changed retained evidence or interpretation')
         return Outcome(tuple(focus_by_pool),conclusion,possible,excluded,packages,counterexamples,
-                       2*size,schedules,tuple(dict.fromkeys(sources)))
+                       2*size,schedules,tuple(dict.fromkeys(sources)),robust)
     if _check(outer)==z.unsat: return finish('IMPOSSIBLE')
     m=outer.model()
     assignment={r:c for r,row in placed.items() for c,t in row.items() if z.is_true(m.eval(t))}
