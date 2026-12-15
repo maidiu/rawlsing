@@ -20,7 +20,7 @@ class CirculatingCulturalObject(unittest.TestCase):
                     if task=='expression':
                         if p.get('expression_phase')=='LEXICAL_REALIZATION_BEFORE_EXPERIENCE':
                             self.assertEqual(p['actor_accessible']['selected_present_material_object']['material_object_ref'],state['obj'])
-                            return {'task':task,'speech':'This piece came from the hall.'}
+                            return {'task':task,'speech':'This piece came from the hall.','material_reference_realized':True}
                         return {'task':task,'surface':'Ordinary life.'}
                     if task=='development':
                         rows=p.get('historically_possible_cultural_references',[])

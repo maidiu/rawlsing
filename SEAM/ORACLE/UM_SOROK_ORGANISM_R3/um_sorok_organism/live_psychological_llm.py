@@ -1088,6 +1088,11 @@ class ExplicitJSONLLMProvider:
                     "Do not narrate additional acts, private contents, truth, reception "
                     "or effects. The owner binds the occurrence before experience; "
                     "ordinary expression is not an occurrence.")
+                if packet.get("actor_accessible",{}).get("selected_present_material_object") is not None:
+                    instructions+=(" Only for this selected object-bound act, also return material_reference_realized as a boolean: "
+                        "true if the actual expression makes this particular material object its referent; "
+                        "false if the speech redirects or does not make that reference. The selected object alone does not "
+                        "establish an actual reference. This is an authored expressive component, not semantic truth or reception.")
             if task=="development" and packet.get("historically_possible_lexical_project_revaluations"):
                 instructions+=(" For historically_possible_lexical_project_revaluations "
                     "you may abstain or emit REORGANIZE_PROJECT with exactly kind, "
@@ -1437,6 +1442,11 @@ class ExplicitJSONLLMProvider:
                     "Do not narrate additional acts, private contents, truth, reception "
                     "or effects. The owner binds the occurrence before experience; "
                     "ordinary expression is not an occurrence.")
+                if packet.get("actor_accessible",{}).get("selected_present_material_object") is not None:
+                    instructions+=(" Only for this selected object-bound act, also return material_reference_realized as a boolean: "
+                        "true if the actual expression makes this particular material object its referent; "
+                        "false if the speech redirects or does not make that reference. The selected object alone does not "
+                        "establish an actual reference. This is an authored expressive component, not semantic truth or reception.")
             if task=="development" and packet.get("historically_possible_lexical_project_revaluations"):
                 instructions+=(" For historically_possible_lexical_project_revaluations "
                     "you may abstain or emit REORGANIZE_PROJECT with exactly kind, "
@@ -1873,7 +1883,9 @@ or become relevant through actual next life; no fake option ids or guaranteed
 outcomes. An option_match must uniquely bind a fresh exact practical option.
 For independent SPEAK only, speech_intent is prospective, not actual utterance.
 The actual lexical phase (where owner supports it) may use expression.speech,
-a nonblank string <=500. expression.surface is limited to actor-accessible
+a nonblank string <=500. For selected object-bound SPEAK, expression.material_reference_realized
+may be true only when the authored speech makes the selected object its referent; false or absent
+leaves that component unestablished. This does not author reception. expression.surface is limited to actor-accessible
 situated expression, never privileged analyst information or private
 interpretations. The world/other's actual response is never authored here.
 Absent/ambiguous matches fall through other alternatives, then the existing
@@ -2050,7 +2062,7 @@ or blocked. No forced disclosure or drama.
 
 actor_policy: {actions:[conditional alternatives in order],formation?:{base:
 "LOCAL" or "NONE",rules:[...]},expression?:{speech?:nonblank <=500,surface?:
-nonblank <=500}}. Select actual operation names from options. Alternatives may
+nonblank <=500,material_reference_realized?:boolean}}. Select actual operation names from options. Alternatives may
 be {action,project_id?}, {action,option_match:{operation?,project_id?,
 world_request?:{addressed_party_ref?,material_object_ref?,operation?},
 binding_status?,grounds_status?,selected_self_meal_source?,selected_feeding_source?},pool?}, or
@@ -2062,7 +2074,9 @@ The optional pool is practical_options, addressed_lexical_options or
 possible_end_trials; unique fresh match required. For possible-end trial match
 source_material_object_ref or genesis_family. For voluntary SPEAK include
 speech_intent (nonblank <=500) and actual expression.speech (nonblank <=500);
-speech_intent is not the utterance, and the owner must realize it. An absent
+speech_intent is not the utterance, and the owner must realize it. For selected object-bound
+SPEAK, expression.material_reference_realized=true authors actual reference to that selected object;
+false or absent does not establish reference. An absent
 option is not an act; fall through to another conditional alternative or local
 policy. For an addressed SIGNAL, optional rank_by
 LATEST_PERSONALLY_SENSED_REGULATION only with grounds_status

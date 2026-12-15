@@ -415,7 +415,7 @@ def next_participant_path_boundary(world,horizon):
     return min(out,key=lambda r:(r['at'],r['source_ref']),default=None)
 
 
-def attach_actual_utterance(world,attempt,summary,text):
+def attach_actual_utterance(world,attempt,summary,text,*,material_reference_realized=None):
     """Attach exact lexical content to the existing uncommitted SPEAK sign.
 
     Runtime is the sole caller in the same world transaction, before personal
@@ -441,6 +441,20 @@ def attach_actual_utterance(world,attempt,summary,text):
     binding={'utterance_cue_ref':cue['id'],'utterance_text_hash':digest(text),
              'utterance_grade':'SOURCEFREE_REALIZED_LEXICAL_OCCURRENCE'}
     address=attempt.practical_selection.get('selected_speech_address')
+    material_basis=address.get('material_reference_basis') if address is not None else None
+    if material_reference_realized is not None and (material_basis is None or type(material_reference_realized) is not bool):
+        raise ValueError('LEXICAL_MATERIAL_REFERENCE_REALIZATION_INVALID')
+    if material_basis is not None:
+        if (cue.get('material_object_ref')!=attempt.object_ref
+                or cue.get('actual_spoken_object_demonstration') is not True):
+            raise ValueError('LEXICAL_MATERIAL_REFERENCE_NOT_BOUND')
+        # Authored expressive component, not semantic truth or listener comprehension.
+        binding['material_reference_realization']=('AUTHORED_SELECTED_OBJECT_REFERENCE'
+            if material_reference_realized is True else 'NOT_REALIZED_OR_UNESTABLISHED')
+        if material_reference_realized is not True:
+            cue.pop('material_object_ref',None)
+            cue.pop('actual_spoken_object_demonstration',None)
+            cue['tags']=[t for t in cue['tags'] if t not in ('public_object_reference','object_present')]
     if address is not None:
         if (address.get('recipient')!=attempt.target or summary.get('target')!=attempt.target
                 or public.get('target')!=attempt.target):

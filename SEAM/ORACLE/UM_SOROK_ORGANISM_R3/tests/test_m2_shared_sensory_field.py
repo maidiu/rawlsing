@@ -39,7 +39,7 @@ class SharedEncounterField(unittest.TestCase):
                         return {'task':task,'action':'WAIT'}
                     if task=='expression':
                         if p.get('expression_phase')=='LEXICAL_REALIZATION_BEFORE_EXPERIENCE':
-                            return {'task':task,'speech':'I like this shape.'}
+                            return {'task':task,'speech':'I like this shape.','material_reference_realized':True}
                         return {'task':task,'surface':'Ordinary life.'}
                     if task=='development':return {'task':task,'candidates':[]}
                     raise AssertionError(task)

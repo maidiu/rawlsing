@@ -1593,8 +1593,11 @@ def policy_check(policy):
         if "speech_intent" in rule:
             require(rule["action"]=="SPEAK" and text(rule["speech_intent"],500),"GEN_SPEECH_INTENT")
     if "expression" in policy:
-        require(exact_keys(policy["expression"],(),("speech","surface")) and
-                all(text(v,500) for v in policy["expression"].values()),"GEN_EXPRESSION_POLICY")
+        require(exact_keys(policy["expression"],(),("speech","surface","material_reference_realized")) and
+                all(text(v,500) for k,v in policy["expression"].items() if k!="material_reference_realized") and
+                ("material_reference_realized" not in policy["expression"] or
+                 ("speech" in policy["expression"] and type(policy["expression"]["material_reference_realized"]) is bool)),
+                "GEN_EXPRESSION_POLICY")
     formation=policy.get("formation",{"base":"LOCAL","rules":[]})
     require(exact_keys(formation,("base","rules")) and formation["base"] in ("LOCAL","NONE") and
             isinstance(formation["rules"],list) and len(formation["rules"])<=MAX_POLICY_ITEMS,
@@ -3252,7 +3255,10 @@ class ConditionalPolicy:
             if packet.get("expression_phase")=="LEXICAL_REALIZATION_BEFORE_EXPERIENCE":
                 if "speech" in expr:
                     self.routes["checkpoint_lexical"]+=1
-                    return {"task":task,"speech":expr["speech"]}
+                    return {"task":task,"speech":expr["speech"],
+                            **({"material_reference_realized":expr["material_reference_realized"]}
+                               if "material_reference_realized" in expr and
+                               packet.get("actor_accessible",{}).get("selected_present_material_object") is not None else {})}
                 # No fake spoken words: let the owner reject the unavailable
                 # local lexical response, not invent a narrative occurrence.
             elif "surface" in expr:

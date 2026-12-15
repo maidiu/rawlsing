@@ -2043,7 +2043,8 @@ class ConstitutiveRuntime:
                 'expression_phase':'LEXICAL_REALIZATION_BEFORE_EXPERIENCE',
                 'restriction':'ONLY_SPOKEN_WORDS_NO_NEW_ACTS_OR_WORLD_FACTS; CLAIMS_NOT_TRUTH'})
             from .world import attach_actual_utterance
-            attach_actual_utterance(world,principal,summary,lexical_expression.get('speech'))
+            attach_actual_utterance(world,principal,summary,lexical_expression.get('speech'),
+                material_reference_realized=lexical_expression.get('material_reference_realized'))
         correspondence_cue=None
         chosen_correspondence=principal.practical_selection.get('correspondence_attention')
         if chosen_correspondence is not None and summary['status']=='PERFORMED':

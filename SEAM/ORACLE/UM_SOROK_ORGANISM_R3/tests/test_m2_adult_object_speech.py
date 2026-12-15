@@ -13,7 +13,7 @@ from um_sorok_organism.material_objects import adult_object_speech_alternatives,
 
 class AdultObjectSpeech(unittest.TestCase):
     def test_actual_object_reference_is_elected_and_other_may_or_may_not_acquire(self):
-        for arm in ('speak_acquire','speak_decline','silent','hidden_speaker','inaudible'):
+        for arm in ('speak_acquire','speak_decline','silent','hidden_speaker','inaudible','redirected','unestablished'):
             with self.subTest(arm=arm),TemporaryDirectory() as d:
                 state={'stage':'ordinary','obj':None};packets=[]
                 def choose(task,p):
@@ -38,7 +38,8 @@ class AdultObjectSpeech(unittest.TestCase):
                             self.assertEqual(material['material_object_ref'],state['obj'])
                             self.assertNotIn('source',material)
                             self.assertEqual(material['visible_surface']['kind'],'material_object_present')
-                            return {'task':task,'speech':'Look at the shape of this piece.'}
+                            return {'task':task,'speech':'The weather is pleasant.' if arm in ('redirected','unestablished') else 'Look at the shape of this piece.',
+                                    **({} if arm=='unestablished' else {'material_reference_realized':arm!='redirected'})}
                         return {'task':task,'surface':'Ordinary life.'}
                     if task=='development':
                         rows=p.get('historically_possible_cultural_references',[])
