@@ -1,0 +1,19 @@
+# C33 — Consolidation: one block-law engine for field, matched cohort and heterogeneous history
+2026-12-15 | Continuing C | No native or strategy promotion
+
+## Construction
+C31 and C32 no longer implement parallel law/assignment searches. Shared C33_BLOCK_LAW invokes actual MASTRA _system, _bind, _slots, _assignment, _Failures and separating_sets. Per-pool tables and assignments remain local/tagged; material choices are shared over all blocks and all expanded historical prefixes. Actual Horizon and Field wrappers preserve their independent material-only results, scope, admissions and result shape. C31 single cohort untagged compatibility contract retained. C33_HORIZON_BLOCKS extends the same kernel to separately admitted fixed pre-intervention, genuinely disjoint hypothetical source frames across matched regimes, not an actual source join or probabilistic independence. One named bearer cannot consume different pools even in mutually exclusive regimes. Each pool uses a common law and a common bearer assignment across its rows. Information control remains the actual Horizon notice/office constraints; quantifier forall product law exists nonanticipating policy, not a policy robust to unknown law. No selected history/person or empirical-to-psychological inference.
+
+## Exact pins and execution
+Successor head 9a6d5323ddc25175220faf573f8cb76ac5162241. All five GitHub blobs re-read and matched local git hash-object:
+- C33_BLOCK_LAW.py 5d0968b207ce3c143fbc819e18e28ff2c931aab7
+- C33_HORIZON_BLOCKS.py e5aea1db142e5cd772558092b32a4a72a9c0d680
+- test_C33_HORIZON_BLOCKS.py 9bcfa15384f9f2b01c3f9fab5d40630dba534017
+- C31_HORIZON_PARTICIPATION.py 1f1933e1f475749c6e533c3a690cf7c7bcf72e2d
+- C32_PARTITIONED_PARTICIPATION.py 427e70bc6b000c9afa10744bef22a965e5b354d3
+C31 original and C32 original commits remain immutable; current wrappers now require C33_BLOCK_LAW.py. First combined regression 16 pass / 1 fail: duplicate-bearer validation order changed to owner activity rejection. Corrected to check cross-pool declaration before matching; old boundary preserved. Final combined command:
+PYTHONPATH=/tmp/cei_c/owner_court:/tmp/cei_c python with horizon_bridge.install(), pytest -q C26_INTERPENETRATION.py C27_JOINED_HISTORY.py C29_HYPOTHESIS_IDENTITY.py test_C30_JOINED_READER.py test_C31_HORIZON_PARTICIPATION.py test_C32_PARTITIONED_PARTICIPATION.py test_C33_HORIZON_BLOCKS.py
+**19 passed in 0.57s** including two new actual C33 integrated tests. With distinct pools same timely regime-specific policy is materially secure but empirical support depends on local worker AB; independent carer law need not be joined. Local alignment yields ALL_COHORTS, anti-alignment IMPOSSIBLE while material security unchanged, late notice independent material block. Cross-pool bearer and missing admission/truncated history refused. Same actual bounded owner excerpts, A26 and C31 test-only C API bridge, generated finite Study adapter; not full retained Study, official z3, full native suite or independent receiving. Existing C30/C31 replay remains historical exact; C33 needs updated replay closure.
+
+## Receiving / residual
+A29 common b5519ece3cda4911c7e2439477301ae625b4775b / STATUS 16100c5d96f9e8711c7b5e0f386900ad1e406411 received C26–28. C29–33 await common receiving at actual scope. A30 pursues owner patch/retained reader integration; route C33 shared kernel plus successor wrappers as ONE candidate, not three competing products. Actual unknown-overlap/temporally changing membership needs admitted bridge, not disjointness fiction. Crucial next movement: exact replay closure and receiving interface for downstream role histories/exposures and material+empirical restrictions, with unresolved law/policy remaining explicit. S06.4/S07/S09/S10.3 only. Native/strategy NO_CHANGE; mirrors/native/paired/owner/science/source/actor HOLD.
