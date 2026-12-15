@@ -299,8 +299,9 @@ class WorkCareLife(unittest.TestCase):
             with self.subTest(mode=mode),tempfile.TemporaryDirectory() as d:
                 self.recurrent_arm(Path(d)/'life.db',mode)
 
-    def interrupted_relief_arm(self,path,mode):
-        state={'op':'WORK','cycle':0,'offers':[]}
+    def interrupted_relief_arm(self,path,mode,direction_mode=None):
+        state={'op':'WORK','cycle':0,'offers':[],'direction_offers':0,'trials':0,'takeups':0,
+               'elect_relief':False,'object':None}
         relief_mode=mode in ('relief','relief_decline','relief_injected','relief_empty','relief_ordinary','relief_forge')
         obstructed=mode in ('blocked','blocked_decline','blocked_forge','blocked_injected') or relief_mode
         def policy(task,p):
@@ -310,13 +311,64 @@ class WorkCareLife(unittest.TestCase):
             if task=='actor_attempt':
                 op=state['op'];pid={'WORK':'work','CARE':'care'}.get(op)
                 if op=='DRAW_WAGE_RELIEF':
+                    if state['elect_relief']:
+                        rows=[(o,q) for o in p['practical_options'] if o['operation']==op
+                              for q in o.get('historical_form_exercise_choices',[])
+                              if q['source_form_ref']=='recurrent-work-care']
+                        self.assertEqual(len(rows),1)
+                        o,q=rows[0]
+                        return {'task':task,'practical_option_id':o['option_id'],
+                                'historical_form_exercise_ref':q['id']}
                     return {'task':task,'action':op}
+                if op in ('TRAIN_REPAIR','DIRECTION_INSPECT','DIRECTION_REPAIR'):
+                    action='INSPECT' if op=='DIRECTION_INSPECT' else 'REPAIR'
+                    rows=[o for o in p['practical_options'] if o['operation']==action
+                          and o.get('project_id') is None and o['world_request'].get('material_object_ref')==state['object']
+                          and o.get('grounds_status')=='PRESENT_MATERIAL_OBJECT_NOT_ASSUMED_MOTIVE']
+                    self.assertEqual(len(rows),1,(op,rows))
+                    return {'task':task,'practical_option_id':rows[0]['option_id']}
+                if op=='DIRECTION_TRIAL':
+                    rows=[q for q in p.get('possible_end_trials',[]) if q['operation']=='INSPECT'
+                          and q.get('source_material_object_ref')==state['object']]
+                    if rows:
+                        self.assertEqual(len(rows),1);state['trials']+=1
+                        return {'task':task,'action':'INSPECT','possible_end_trial_id':rows[0]['trial_id']}
+                if op=='DIRECTION_FUTURE':
+                    rows=[q for q in p['practical_options'] if q['operation']=='REPAIR'
+                          and str(q.get('project_id','')).startswith('emergent_project_')]
+                    if rows:
+                        self.assertEqual(len(rows),1)
+                        return {'task':task,'practical_option_id':rows[0]['option_id']}
                 if not pid:return {'task':task,'action':'WAIT'}
                 options=[q for q in p['practical_options'] if q['operation']==op and q.get('project_id')==pid
                          and q['world_request'].get('addressed_party_ref')==(None if op=='WORK' else 'nadia')]
                 self.assertTrue(options)
                 return {'task':task,'practical_option_id':options[0]['option_id']}
             if task!='development':raise AssertionError(task)
+            if state['op']=='TRAIN_REPAIR':
+                return {'task':task,'candidates':p.get('historically_possible_repair_techniques',[])}
+            if state['op']=='DIRECTION_INSPECT':
+                rows=[q for q in p.get('historically_possible_independent_directions',[])
+                      if q['incidental_object_end_basis']['relation_kind']=='NEW_DIRECTION_AFTER_EXERCISED_ALTERNATIVE_PROVISION']
+                state['direction_offers']+=len(rows)
+                if not rows or direction_mode=='decline':return {'task':task,'candidates':[]}
+                q,=rows;b=copy(q['incidental_object_end_basis'])
+                self.assertNotIn('objective_settlements',b)
+                self.assertNotIn('released_effort_hours',str(b))
+                if direction_mode=='forge':b['relief_formation_ref']='invented'
+                return {'task':task,'candidates':[{'kind':'NOTICE_POSSIBLE_END',
+                    'possible_object':'Restore a particular object for a new practical interest of my own.',
+                    'possible_means':['INSPECT','REPAIR'],'cue_terms':['material_object'],
+                    'origin_material_object_ref':q['world_material_object_ref'],
+                    'perceived_cue_ref':q['source_cue_ref'],'incidental_object_end_basis':b}]}
+            if state['op']=='DIRECTION_REPAIR':
+                rows=[q for q in p.get('historically_possible_incidental_takeup',[]) if q.get('historical_direction_basis_ref')]
+                state['takeups']+=len(rows)
+                if rows and direction_mode!='no_takeup':
+                    q,=rows
+                    return {'task':task,'candidates':[{'kind':'TAKE_UP_POSSIBLE_END',
+                        'possible_end_ref':q['possible_end_ref'],'later_perceived_cue_ref':q['later_perceived_cue_ref'],
+                        'incidental_takeup_basis':q,'means':['REPAIR']}]}
             offers=p.get('historically_possible_recurrent_work_care_concerns',[])
             if state['op']!='CARE':return {'task':task,'candidates':[]}
             state['offers'].append(copy(offers))
@@ -368,7 +420,31 @@ class WorkCareLife(unittest.TestCase):
                           {'id':'care','object':'Nadia care','means':['CARE'],'addressed_party_ref':'nadia','status':'active'}]
             n=newborn('nadia','Nadia','workshop');n['body']['comfort']=.1
             peers=[adult('father','Father','workshop')] if obstructed else []
+            if direction_mode:
+                w['sites']['workshop']['stock']=80
+                w['holdings']={'mother':{'food':30},'father':{'food':20},'nadia':{'food':20}}
+                a['projects'].append({'id':'repair_training','object':'ordinary maintenance',
+                                       'means':['REPAIR'],'status':'active'})
             rt.ledger.initialize(w,[a,n,*peers])
+            if direction_mode and direction_mode!='no_facility':
+                src=rt.register_historical_routine_source({'kind':'QUALIFIED_ROUTINE_PRACTICE',
+                    'actor':'mother','location':'workshop','start_clock':0,'end_clock':7,
+                    'max_hours_per_active_day':3,'description':'modeled ordinary material practice'})
+                rt.background(7,processes=[{'kind':'QUALIFIED_ROUTINE_PRACTICE','actor':'mother',
+                    'location':'workshop','source_ref':src['source_ref'],'hours_per_active_day':3,
+                    'provisional_exposure_fraction':1.,'operation':'REPAIR','mode':'SOLO_COMPONENT_PRACTICE'}])
+                for _ in range(2):
+                    state['op']='REST'
+                    rt.step('mother',requested_action='EAT')
+                    rt.step('mother',requested_action='REST')
+                    prior=set(rt.ledger.world()[1]['material_objects'])
+                    self.assertEqual(rt.step('mother',requested_action='MAKE_OBJECT')['status'],'PERFORMED')
+                    obj=(set(rt.ledger.world()[1]['material_objects'])-prior).pop()
+                    rt.step('mother',requested_action='REST')
+                    state.update(op='TRAIN_REPAIR',object=obj)
+                    self.assertEqual(rt.step('mother')['status'],'PERFORMED')
+                from um_sorok_organism.practical_powers import active_repair_technique
+                self.assertTrue(active_repair_technique(rt.ledger.actor('mother')[1],'workshop'))
             if obstructed:
                 from tests.test_labor_dependency_r19 import employment_spec
                 notice=rt.register_sourcefree_work_regime(employment_spec())['terms_notice_ref']
@@ -381,6 +457,7 @@ class WorkCareLife(unittest.TestCase):
             for j in range(3):
                 state.update(cycle=j,op='REST')
                 for _ in range(3):rt.step('mother',requested_action='REST')
+                if direction_mode:rt.step('mother',requested_action='EAT')
                 state['op']='WORK'
                 if obstructed and j==1:
                     self.assertEqual(rt.step('father',requested_action='SUSPEND_WAGE_WORK',target='mother')['status'],'PERFORMED')
@@ -448,11 +525,70 @@ class WorkCareLife(unittest.TestCase):
                     aa=rt.ledger.actor('mother')[1];ww=rt.ledger.world()[1]
                     ss=compose(materialize(aa,ww),actor_access(aa,ww))
                     self.assertIn(f['id'],next(q for q in ss.candidate_actions if q['action']=='DRAW_WAGE_RELIEF')['basis'])
-                    state['op']='DRAW_WAGE_RELIEF'
+                    state.update(op='DRAW_WAGE_RELIEF',elect_relief=bool(direction_mode and direction_mode!='no_election'))
                     self.assertEqual(rt.step('mother')['status'],'PERFORMED')
                     aa=rt.ledger.actor('mother')[1];ww=rt.ledger.world()[1]
                     self.assertEqual(aa['forms'][f['id']]['historical_formation']['work_care_basis'],b)
                     self.assertIn(b['id'],qualified_recurrent_work_care_refs(ww,aa))
+                    if direction_mode:
+                        from um_sorok_organism.historical_new_direction import qualified_relief_direction_refs
+                        state.update(op='REST',elect_relief=False)
+                        rt.step('mother',requested_action='REST')
+                        rt.step('mother',requested_action='EAT')
+                        prior=set(rt.ledger.world()[1]['material_objects'])
+                        self.assertEqual(rt.step('father',requested_action='MAKE_OBJECT')['status'],'PERFORMED')
+                        obj=(set(rt.ledger.world()[1]['material_objects'])-prior).pop()
+                        state.update(op='DIRECTION_INSPECT',object=obj)
+                        before=rt.ledger.world(),rt.ledger.actors(),rt.verify()['events']
+                        if direction_mode=='forge':
+                            with self.assertRaises(ValueError):rt.step('mother')
+                            self.assertEqual(before,(rt.ledger.world(),rt.ledger.actors(),rt.verify()['events']))
+                            return
+                        self.assertEqual(rt.step('mother')['status'],'PERFORMED')
+                        offered=direction_mode not in ('no_election','no_facility')
+                        formed=offered and direction_mode!='decline'
+                        self.assertEqual(state['direction_offers'],int(offered))
+                        self.assertEqual(len(rt.snapshot('mother')['possible_ends']),int(formed))
+                        rt.close();rt=ConstitutiveRuntime(str(path),semantic=svc)
+                        state['op']='DIRECTION_TRIAL' if direction_mode!='no_trial' else 'REST'
+                        res=rt.step('mother')
+                        tried=formed and direction_mode!='no_trial'
+                        self.assertEqual(state['trials'],int(tried))
+                        self.assertEqual(res['attempt'],'INSPECT' if tried else 'WAIT')
+                        state['op']='REST';rt.step('mother',requested_action='REST')
+                        state['op']='DIRECTION_REPAIR'
+                        self.assertEqual(rt.step('mother')['status'],'PERFORMED')
+                        self.assertEqual(state['takeups'],int(tried))
+                        taken=tried and direction_mode!='no_takeup'
+                        aa=rt.ledger.actor('mother')[1];ww=rt.ledger.world()[1]
+                        projects=[p for p in aa['projects'] if p.get('possible_end_ref')]
+                        self.assertEqual(len(projects),int(taken))
+                        if taken:
+                            pr,=projects;end,=aa['possible_ends'];basis=end['incidental_object_end_basis']
+                            self.assertIn(basis['id'],qualified_relief_direction_refs(ww,aa))
+                            def options(actor,world):
+                                return [q for o in compose(materialize(actor,world),actor_access(actor,world)).candidate_actions
+                                        for q in o.get('practical_alternatives',[]) if q.get('project_id')==pr['id']]
+                            self.assertTrue(options(aa,ww))
+                            cut=copy(aa);ev=basis['relief_use']['event_ref']
+                            next(p for p in cut['evidence_paths'] if p['event']==ev).pop('pre_world_operative_policy_witness_analytic_only')
+                            self.assertFalse(options(cut,ww))
+                            # Cut only the second actual draw; the original
+                            # relief-backed form remains historically valid.
+                            cut=copy(ww);clock=basis['relief_exercise_clock']
+                            claim=next(q for q in cut['material_claims'] if q.get('kind')=='TEMPORARY_WORKER_RELIEF_DRAW'
+                                       and q.get('recipient')=='mother' and q['clock']==clock)
+                            claim['amount']=0.
+                            self.assertIn(b['id'],qualified_recurrent_work_care_refs(cut,aa))
+                            self.assertNotIn(basis['id'],qualified_relief_direction_refs(cut,aa))
+                            self.assertFalse(options(aa,cut))
+                            rt.close();rt=ConstitutiveRuntime(str(path),semantic=svc)
+                            state['op']='REST';rt.step('mother',requested_action='REST')
+                            state['op']='DIRECTION_FUTURE'
+                            before=rt.ledger.world()[1]['material_objects'][obj]['condition']
+                            result=rt.step('mother');self.assertEqual((result['attempt'],result['status']),('REPAIR','PERFORMED'))
+                            self.assertGreater(rt.ledger.world()[1]['material_objects'][obj]['condition'],before)
+                            self.assertEqual(rt.ledger.world()[1]['material_objects'][obj]['owner'],'father')
                 for pair in b['recurrent_work_care_courses']:
                     for key in ('work','care'):
                         q=pair[key];cut=copy(a)
@@ -472,3 +608,8 @@ class WorkCareLife(unittest.TestCase):
         for mode in ('relief','relief_decline','relief_injected','relief_empty','relief_ordinary','relief_forge'):
             with self.subTest(mode=mode),tempfile.TemporaryDirectory() as d:
                 self.interrupted_relief_arm(Path(d)/'life.db',mode)
+
+    def test_relief_related_power_may_participate_in_independent_new_direction(self):
+        for mode in ('admit','decline','no_election','no_facility','no_trial','no_takeup','forge'):
+            with self.subTest(mode=mode),tempfile.TemporaryDirectory() as d:
+                self.interrupted_relief_arm(Path(d)/'life.db','relief',direction_mode=mode)

@@ -12,14 +12,20 @@ from .practical_powers import active_repair_technique
 from .historical_symbolic_means import performed_episode
 
 KIND='NEW_DIRECTION_AFTER_RECEIVED_CHANGE_IN_CARE'
+RELIEF_KIND='NEW_DIRECTION_AFTER_EXERCISED_ALTERNATIVE_PROVISION'
+DIRECTION_KINDS=frozenset((KIND,RELIEF_KIND))
+
+
+def is_direction_basis(b):
+    return isinstance(b,dict) and b.get('relation_kind') in DIRECTION_KINDS
 CHOSEN='ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE'
 
 
 def _view(owner):
     if isinstance(owner,dict):return owner
-    return {'id':owner.actor,**{k:getattr(owner,k,[]) for k in (
-        'evidence_paths','lived_genesis_episodes','participation_history','power_exercises',
-        'practice_exposures','object_encounters','possible_ends','projects')}}
+    # The new direction reads the actual form and its prior native
+    # work/care ancestry as well as the original H14 object history.
+    return {**vars(owner),'id':owner.actor}
 
 
 def _one(rows):return rows[0] if len(rows)==1 else None
@@ -62,10 +68,55 @@ def _facility(actor,site):
             'objects':copy(facility['basis']['distinct_worked_objects'])}
 
 
+def _relief_uses(a,site,clock,*,expected=None):
+    """A constituted relief-related form is actually exercised again.
+
+    Mere receipt of money or recruitment of the form is insufficient.
+    Use the incumbent explicitly elected project-free exercise reader.
+    """
+    from .historical_formation import historical_form_standing,project_free_formation_source_rows
+    for fid,f in sorted(a.get('forms',{}).items()):
+        if expected and fid!=expected.get('source_form_ref'):continue
+        formation=f.get('historical_formation') or {}
+        workcare=formation.get('work_care_basis') or {}
+        if ('relief_source' not in workcare or 'DRAW_WAGE_RELIEF' not in formation.get('qualified_operations',[])
+                or not historical_form_standing(a,f)):continue
+        before=workcare['care']['clock']
+        refs=[expected['episode_ref']] if expected else None
+        for use in project_free_formation_source_rows(a,f,site,clock,refs):
+            if use['operation']!='DRAW_WAGE_RELIEF' or (expected and use!=expected):continue
+            ep=_one([e for e in a['lived_genesis_episodes'] if e.get('id')==use['episode_ref']])
+            if not ep or ep['clock']<=before:continue
+            if 'real_wage_relief_transferred' not in ep.get('received_sign_tags',[]):continue
+            yield f,workcare,use,ep
+
+
+def _relief_direction_standing(a,b):
+    try:
+        use=b['relief_use'];o=b['origin_inspection'];site=b['location']
+        rows=list(_relief_uses(a,site,o['clock'],expected=use))
+        if len(rows)!=1:return False
+        f,workcare,actual,ep=rows[0]
+        if (b['relief_formation_ref']!=f['id'] or b['relief_formation_digest']!=digest(f['historical_formation'])
+                or b['relief_work_care_ref']!=workcare['id']
+                or b['relief_exercise_clock']!=ep['clock'] or actual!=use
+                or b.get('not_reallocated_time_or_compulsory_new_end') is not True
+                or b.get('not_relief_purchase_or_transfer_of_competence') is not True):return False
+        facility=_facility(a,site)
+        if not facility or facility!=b['facility']:return False
+        if max(q['clock'] for q in facility['sources'])>=ep['clock']:return False
+        if b['world_material_object_ref'] in facility['objects']:return False
+        return (_occurrence(a,o['event_ref'],o['experience_ref'],'INSPECT',b['world_material_object_ref'],o['sign_ref'])==o
+                and o['location']==site and ep['clock']<o['clock']
+                and b['origin_event_ref']==o['event_ref'] and b['source_cue_ref']==o['sign_ref'])
+    except (KeyError,TypeError,ValueError,AttributeError):return False
+
+
 def _standing(owner,b):
     a=_view(owner)
-    if not isinstance(b,dict) or b.get('relation_kind')!=KIND or b.get('actor')!=a['id']:return False
+    if not is_direction_basis(b) or b.get('actor')!=a['id']:return False
     if b.get('id')!=stable_id('independent_direction_basis',{k:v for k,v in b.items() if k!='id'}):return False
+    if b['relation_kind']==RELIEF_KIND:return _relief_direction_standing(a,b)
     f=_facility(a,b['location'])
     if f!=b.get('facility'):return False
     w=_one([p['witnessed_autonomy_basis_analytic_only'] for p in a['evidence_paths']
@@ -89,7 +140,8 @@ def possible_independent_directions(actor,experience,event_ref):
     if not o:return []
     f=_facility(actor,o['location'])
     if not f or obj in f['objects']:return []
-    if any(e.get('origin_material_object_ref')==obj and (e.get('incidental_object_end_basis') or {}).get('relation_kind')==KIND for e in actor['possible_ends']):return []
+    if any(e.get('origin_material_object_ref')==obj and is_direction_basis(e.get('incidental_object_end_basis')) for e in actor['possible_ends']):return []
+    out=[]
     for p in reversed(actor['evidence_paths']):
         w=p.get('witnessed_autonomy_basis_analytic_only')
         if not w or w['location']!=o['location'] or not max(x['clock'] for x in f['sources'])<w['clock']<o['clock']:continue
@@ -99,14 +151,100 @@ def possible_independent_directions(actor,experience,event_ref):
             'origin_inspection':o,'origin_event_ref':event_ref,'source_cue_ref':s['id'],'world_material_object_ref':obj,
             'not_reallocated_time_or_compulsory_new_end':True,'grade':GRADE}
         b['id']=stable_id('independent_direction_basis',b)
-        if _standing(actor,b):return [{'incidental_object_end_basis':b,'source_cue_ref':s['id'],
-            'world_material_object_ref':obj,'candidate_future_activities':['INSPECT','REPAIR'],
-            'optional_distinct_personal_object_not_maintenance_of_care':True,'source_grade':GRADE}]
-    return []
+        if _standing(actor,b):
+            out.append({'incidental_object_end_basis':b,'source_cue_ref':s['id'],
+                'world_material_object_ref':obj,'candidate_future_activities':['INSPECT','REPAIR'],
+                'optional_distinct_personal_object_not_maintenance_of_care':True,'source_grade':GRADE})
+            break
+    # A genuinely different historical entrance to the same prospective
+    # machinery, not a reinterpretation of the old care-change receipt.
+    for form,workcare,use,ep in _relief_uses(actor,o['location'],o['clock']):
+        if max(x['clock'] for x in f['sources'])>=ep['clock']:continue
+        b={'relation_kind':RELIEF_KIND,'actor':actor['id'],'location':o['location'],
+            'facility':f,'relief_formation_ref':form['id'],
+            'relief_formation_digest':digest(form['historical_formation']),
+            'relief_work_care_ref':workcare['id'],'relief_use':use,
+            'relief_exercise_clock':ep['clock'],'origin_inspection':o,
+            'origin_event_ref':event_ref,'source_cue_ref':s['id'],'world_material_object_ref':obj,
+            'not_reallocated_time_or_compulsory_new_end':True,
+            'not_relief_purchase_or_transfer_of_competence':True,'grade':GRADE}
+        b['id']=stable_id('independent_direction_basis',b)
+        if not _standing(actor,b):continue
+        out.append({'incidental_object_end_basis':b,'source_cue_ref':s['id'],
+                    'world_material_object_ref':obj,'candidate_future_activities':['INSPECT','REPAIR'],
+                    'optional_distinct_personal_object_not_maintenance_of_care':True,
+                    'source_grade':GRADE})
+        if len(out)>=4:break
+    return out
+
+
+def world_relief_direction_standing(world,actor,b):
+    """World-side source guard, separate from the semantic meaning.
+
+    The original work-care basis retains its exact H264 and material
+    ancestry. The later elected draw must also have an actual public
+    occurrence and exact native transfer. Not a claim that it paid for the
+    newly encountered object or changed the person's hours.
+    """
+    from .historical_work_care import qualified_recurrent_work_care_refs
+    from .historical_formation import qualified_exercised_occurrence
+    from .labor_dependency import RELIEF_UNIT
+    try:
+        refs=qualified_recurrent_work_care_refs(world,actor)
+        if b.get('relief_work_care_ref') not in refs:return False
+        a={**actor,'qualified_recurrent_work_care_refs':refs}
+        if not _standing(a,b):return False
+        use=b['relief_use'];sign=qualified_exercised_occurrence(world,a,use)
+        if not sign:return False
+        clock=sign['occurrence_clock'];aid=actor['id'];site=b['location']
+        event=_one([e for e in world['public_history'] if e.get('primary_occurrence_cue_ref')==sign['own_sign_ref']])
+        regime=world['work_regimes'][site];pool=regime['relief_pool_ref']
+        ref=stable_id('sourcefree_labor_account_transfer',{'payer':pool,'receiver':aid,'clock':clock,
+                        'amount':RELIEF_UNIT,'kind':'TEMPORARY_WORKER_RELIEF_DRAW'})
+        claim=_one([q for q in world['material_claims'] if q.get('kind')=='TEMPORARY_WORKER_RELIEF_DRAW'
+                    and q.get('recipient')==aid and q.get('clock')==clock])
+        return bool(event and event.get('outcome')=='REAL_WAGE_RELIEF_TRANSFERRED'
+            and event.get('institutional_policy_ref')==ref and claim
+            and claim.get('payer')==pool and claim.get('source_ref')==regime['id']
+            and claim.get('amount')==RELIEF_UNIT and claim.get('actor_selection_source')==CHOSEN
+            and any(s.get('worker')==aid and s['start_clock']<=clock-1<=s['through_clock']
+                    for s in regime['suspensions']))
+    except (KeyError,TypeError,ValueError,AttributeError):return False
+
+
+def qualified_relief_direction_refs(world,actor):
+    return sorted({b['id'] for e in actor.get('possible_ends',[])
+        if (b:=e.get('incidental_object_end_basis')) and b.get('relation_kind')==RELIEF_KIND
+        and world_relief_direction_standing(world,actor,b)})
+
+
+def world_qualified_independent_directions(world,actor,experience,event_ref):
+    return [q for q in possible_independent_directions(actor,experience,event_ref)
+            if q['incidental_object_end_basis']['relation_kind']!=RELIEF_KIND
+            or world_relief_direction_standing(world,actor,q['incidental_object_end_basis'])]
+
+
+def require_world_direction_candidates(world,actor,candidates,issued,trial=None):
+    """Only actual issued new-direction offers can enter native admission."""
+    for q in candidates:
+        b=q.get('incidental_object_end_basis') or {}
+        if q.get('kind')=='NOTICE_POSSIBLE_END' and b.get('relation_kind')==RELIEF_KIND:
+            if not any(row['incidental_object_end_basis']==b for row in issued) or not world_relief_direction_standing(world,actor,b):
+                raise ValueError('UNISSUED_WORLD_BACKED_RELIEF_DIRECTION')
+    ends={e['id']:e for e in actor.get('possible_ends',[])}
+    refs=[q.get('possible_end_ref') for q in candidates if q.get('kind')=='TAKE_UP_POSSIBLE_END']
+    if trial:refs.append(trial.get('possible_end_ref'))
+    for ref in refs:
+        b=(ends.get(ref) or {}).get('incidental_object_end_basis') or {}
+        if b.get('relation_kind')==RELIEF_KIND and not world_relief_direction_standing(world,actor,b):
+            raise ValueError('RELIEF_DIRECTION_WORLD_ANCESTRY_SEVERED')
 
 
 def direction_basis_available(owner,b,location):
-    return not b or b.get('relation_kind')!=KIND or (b['location']==location and _standing(owner,b))
+    if not is_direction_basis(b):return True
+    refs=_view(owner).get('qualified_relief_direction_refs')
+    if b['relation_kind']==RELIEF_KIND and refs is not None and b['id'] not in refs:return False
+    return b['location']==location and _standing(owner,b)
 
 
 def _trial_occurrence(actor,end,t):
@@ -145,7 +283,7 @@ def direction_project_available(owner,project,location):
                         and t.get('origin_incidental_good_ref')==b.get('id')
                         and project.get('material_object_ref')==b.get('world_material_object_ref')
                         and selected_attention_end_standing(owner,end))
-        return not (end and b.get('relation_kind')==KIND)
+        return not (end and is_direction_basis(b))
     if not end:return False
     b=end.get('incidental_object_end_basis') or {}
     if b.get('id')!=t['historical_direction_basis_ref'] or not direction_basis_available(a,b,location) or project.get('means')!=['REPAIR'] or project.get('material_object_ref')!=b['world_material_object_ref']:return False

@@ -61,7 +61,7 @@ from .historical_symbolic_means import symbolic_formation_sources
 from .practical_inquiry import retain_personal_notice_exposure
 from .material_investments import (
     retain_personal_object_encounter, possible_object_investments, freeze_open_material_exercise, possible_open_material_revisions)
-from .historical_new_direction import possible_independent_directions
+from .historical_new_direction import world_qualified_independent_directions, require_world_direction_candidates, RELIEF_KIND, world_relief_direction_standing
 from .unintended_goods import (possible_unintended_goods, qualify_incidental_object_takeup,
                                possible_cross_object_significance)
 from .expectation_afterlife import (source_qualified_appraisal_candidates,
@@ -2878,12 +2878,14 @@ class ConstitutiveRuntime:
                    if (cross_object:=possible_cross_object_significance(
                        actors[aid],experience,objective_ref)) else {}),
                 **({'historically_possible_independent_directions':directions}
-                   if (directions:=possible_independent_directions(actors[aid],experience,objective_ref)) else {}),
+                   if (directions:=world_qualified_independent_directions(world,actors[aid],experience,objective_ref)) else {}),
                 **({'historically_possible_source_product_takeups':product_takeups}
                    if (product_takeups:=possible_product_takeups(actors[aid],experience,objective_ref)) else {}),
                 'historically_possible_incidental_takeup':[
                     q for end in actors[aid].get('possible_ends',[])
                     if end.get('status')=='POSSIBLE_NOT_ACQUIRED_MOTIVE'
+                    and ((end.get('incidental_object_end_basis') or {}).get('relation_kind')!=RELIEF_KIND
+                         or world_relief_direction_standing(world,actors[aid],end['incidental_object_end_basis']))
                     for q in [qualify_incidental_object_takeup(
                         actors[aid],experience,objective_ref,end)] if q is not None],
                 'historically_possible_delayed_appraisals':copy(
@@ -3041,6 +3043,8 @@ class ConstitutiveRuntime:
                         'kind':'RECORD_POSSIBLE_END_TRIAL',
                         'trial':copy(issued_trial),
                     })
+            require_world_direction_candidates(world,actors[aid],developmental_candidates,
+                development_packet.get('historically_possible_independent_directions',[]),issued_trial)
             developmental[aid]=admit(actors[aid],experience,objective_ref,
                                     developmental_candidates,
                                     vocal_world=world,issued_remunerated_work_care=issued_remunerated_work_care,issued_trial=issued_trial,issued_relation_revisions=relation_revisions,issued_lived_affects=lived_affects,issued_course_affect_revisions=course_affect_revisions,issued_related_self=related_self,issued_received_courses=received_courses,issued_affective_motifs=affective_motifs,issued_aggregate_practice_sources=aggregate_sources,issued_ordinary_course_end_bases=course_end_bases,issued_ordinary_course_takeups=course_takeups,issued_co_regulation=care_genesis,issued_plural_care=plural_care_genesis,issued_reopened_care=renewed_relational_possibility,issued_co_regulation_revision=care_revision,issued_exercised_coregulation_sources=coregulation_sources,issued_vocal_livelihood_sources=vocal_livelihood,issued_vocal_reproduction_sources=vocal_reproduction,issued_material_cultural_interactivity=material_cultural_interactivity,issued_material_cultural_reconstitutions=material_reconstitutions,issued_contextual_meanings=contextual_meanings,**({'issued_recurrent_formations':issued_recurrent_formations} if issued_recurrent_formations else {}),**({'issued_symbolic_recognitions':issued_symbolic_recognitions} if issued_symbolic_recognitions else {}),**({'issued_symbolic_participations':issued_symbolic_participations} if issued_symbolic_participations else {}),**({'issued_recurrent_work_care':issued_recurrent_work_care} if issued_recurrent_work_care else {}),**({'issued_work_care_obstructions':issued_work_care_obstructions} if issued_work_care_obstructions else {}),**({'issued_care_explorations':issued_care_explorations} if issued_care_explorations else {}),**statement_method_issuers(regulatory_methods,routine_revisions,method_sources))
