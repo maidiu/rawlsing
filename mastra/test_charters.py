@@ -204,6 +204,68 @@ def test_a_past_recognition_can_outlive_its_repeal(tmp_path):
 
         return tuple(hearing(*case) for case in ((None,True),(7,True),(8,True),(7,False)))
 
+    def new_board(worlds,role,base):
+        from mastra.field import Record
+        from mastra.formation import constitute
+        from mastra.horizon import DatedInquiry, Notice
+        from mastra.succession import identity, Succession, Transfer, revise, standing_account
+
+        def syllabus(work):
+            # The successor catalogues the old award under another name.
+            # Its catalogue alone cannot establish that it was obtained.
+            terms = (Practice("entry",2,"carer","hall","completed",work=work),
+                     Practice("class",4,"reader","library","meeting",
+                              conditions=(Condition("carer","library","guide"),),work=work),
+                     Recognition("library","guide","hall","completed",3,5,work=work))
+            texts = [Document("library-"+str(i),"town",3,str(t)) for i,t in enumerate(terms)]
+            uses = [Interpretation(d.ref,d.text,"new syllabus",t) for d,t in zip(texts,terms)]
+            return constitute(texts,uses,site="town",edition="library",as_of=3,stocks={},
+                              demand="class",admitted=tuple(zip(texts,uses)))
+
+        first = worlds[0]
+        library = syllabus("public accounting")
+        with pytest.raises(Held,match="different historical award"):
+            standing_account(first,syllabus("bookbinding"),5,"seminar","entry")
+        token = standing_account(first,library,5,"seminar","entry")
+        original = tuple(w.field for w in worlds)
+        roll = Notice(5,"school","old slip",("attended",)*len(worlds),("seminar",))
+        prior = tuple(Record(f.scope,5,(("obtain",True),),"ticket register") for f in original)
+        before = DatedInquiry(original,tuple(dict.fromkeys(first.field.rules,"school").items()),
+                              (roll,),"old charter",prior)
+        later = (library.field,)*len(original)
+        recent = tuple(Record(f.scope,6,(),"board appointed") for f in later)
+        after = DatedInquiry(later,tuple(dict.fromkeys(library.field.rules,"library").items()),
+                             (),"new charter",recent)
+        old_edge, = (k for k,a in first.field.rules.items() if a.at==7)
+        new_edge, = (k for k,a in library.field.rules.items() if a.at==7)
+        assert old_edge!=new_edge
+        fresh = tuple((r,None) for k in ("class",new_edge) for r in library.field.rules[k].yields)
+        for linked,heard,attended in ((True,True,True),(True,False,True),
+                                      (False,True,True),(True,True,False)):
+            evidence = tuple(Record(f.scope,5,(("seminar",attended),),"attendance book")
+                             for f in original)
+            acts = ((old_edge,None),("teach",None))
+            transfer = (Transfer(0,"library",6,"forwarded completion slip"),) if heard else ()
+            accounts = (*fresh,token if linked else (token[0],None))
+            change = Succession(identity(before),identity(after),acts,accounts,transfer,
+                                "generated school reform")
+            result = revise(before,after,change,admitted=(*prior,*recent,*evidence,change),
+                            given=evidence)
+            q = result.inquiry
+            scope = dict(given=result.given,admitted=result.admitted)
+            ref = q.reference(**scope)
+            assert "entry" not in ref.rules and "teach" not in ref.rules
+            assert ("seminar" in ref.prefix.occurred)==attended
+            channel = replace(role,history_scope=ref.scope,activities=("class",),
+                              crosswalk="library reader")
+            view = circulation(s,finding,ref,[channel],projected=q,**scope)
+            assert view["observation"]==base["observation"]
+            for key,row in view["motifs"].items():
+                assert row["positions"]==base["motifs"][key]["positions"]
+                if row["modeled_roles"]:
+                    assert row["capacity"]==(int(linked and attended),)*2
+                    assert row["security"].guaranteed_same==int(linked and heard and attended)
+
     def offer(granted):
         text = "Parish ticket alone "+("accepted" if granted else "refused")+" for a hall seal on day 2."
         doc = Document("file-2","town",3,text)
@@ -226,6 +288,8 @@ def test_a_past_recognition_can_outlive_its_repeal(tmp_path):
                     correspondence="common historical syllabus and board")
         role = Situated("reader",fields[0].scope,query,"generated neighborhood",("0","0"),("teach",))
         base = circulation(s,finding,fields[0],[role],horizon=h)
+        if granted:
+            new_board(family.worlds,role,base)
         return base,continued(fields,role,h.scope[3]) if granted else ()
     (yes,after),(no,_) = offer(True),offer(False)
     assert yes["observation"]==no["observation"]

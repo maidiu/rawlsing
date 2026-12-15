@@ -227,3 +227,24 @@ def revise(before,after,change,*,admitted,given=()):
         private.extend(replace(p,scope=joined.scope,through=end) for p in given if p.scope==a.scope)
     q = DatedInquiry(tuple(fields),offices+later,tuple(news),stamp,tuple(records),after.budget)
     return Revision(q,change,frozenset([*records,*private]),tuple(private),tuple(excluded))
+
+
+def standing_account(earlier,later,cut,old_name,new_name):
+    """Propose a unit-preserving link for an explicitly matched past award.
+
+    A renamed entry may stand for the same dated practice. Its qualification
+    and bearer must survive the match. Reissue or conversion needs a new act.
+    The resulting pair must still be warranted within the exact succession.
+    """
+    from mastra.formation import Practice
+    def award(formation,key):
+        step = dict(formation.transmissions).get(key)
+        if type(step) is not Practice or formation.field.rules[key].at>cut:
+            raise Held("past practice required")
+        token, = formation.field.rules[key].yields
+        return token,(step.day,step.provider,step.bearer,step.standing,step.work)
+    old,original = award(earlier,old_name)
+    new,proposed = award(later,new_name)
+    if original!=proposed:
+        raise Held("different historical award")
+    return new,old
