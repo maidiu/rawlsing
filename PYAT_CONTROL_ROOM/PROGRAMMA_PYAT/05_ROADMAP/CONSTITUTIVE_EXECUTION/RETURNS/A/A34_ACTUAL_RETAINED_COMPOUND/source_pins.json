@@ -261,5 +261,39 @@
       "mastra/test_referrals.py::test_adaptive_screen[3]",
       "mastra/test_referrals.py::test_funding_news_changes_practical_security_without_rewriting_evidence"
     ]
-  }
+  },
+  "peer_blobs": {
+    "comparative": {
+      "C41_PRACTICE_CHANGE.py": "dfc19acc8f16dc156f5cbfafed99007f26bf1e29",
+      "test_C41_PRACTICE_CHANGE.py": "4e52e652e0aaebb4f42dffc6980417107e451041",
+      "test_C42_RIVAL_CHANGE.py": "99c47922f6adb98eb7147fe87130c27e5d4a62c0",
+      "test_B40_linear_comparison.py": "83572b79bc39f99f3821974dbaeaa782313d4955",
+      "test_B41_actual_learned_candidates.py": "3d01d7e85fd2aeb5bdf735d1758d2e6578c1459c",
+      "test_guarded_target_information.py": "fece5a09fd72d9666c031b30a057265ac25c18b4"
+    },
+    "world": {
+      "independent_world_context.py": "68f840ca4d9c815c0ff2eebb92d4e77e7790d2db",
+      "test_independent_world_context.py": "fc5d82db4cf2118c7e423a62635d784b4cf7a9eb",
+      "nonparent_structural_split.patch": "84696e09c1de0652d318f1ddded6e21464cf6d6b",
+      "rawlsing_next/sourcefree_world/world.py": "06a74caebda69f7d1baa8719a99138ef57d9c07b",
+      "rawlsing_next/m1_temporal_v554_admission_dedup.py": "e8bd6376720a2de132b384e7771d71d8d39cf261",
+      "rawlsing_next/m2_v555_atomic_route.py": "deef8a60613635a10faf7d89cd8cdf0c3b8a0710",
+      "rawlsing_next/m3_v556_higher_order_structural.py": "9a4b26b214686364a43d108dabf0d57dac0ed3b2",
+      "rawlsing_next/m4_v557_v558_publication_repository.py": "8ec5c8e1c1a3cb7e998bb6cf0972ac87f396e360",
+      "rawlsing_next/m5_runtime_rsc_peer_prior.py": "18735bdb31a220aed032aa722574d685e2bdddf5"
+    }
+  },
+  "peer_batches": {
+    "comparative": [
+      "test_B41_actual_learned_candidates.py",
+      "test_B40_linear_comparison.py",
+      "test_C41_PRACTICE_CHANGE.py",
+      "test_C42_RIVAL_CHANGE.py",
+      "test_guarded_target_information.py"
+    ],
+    "world": [
+      "test_independent_world_context.py"
+    ]
+  },
+  "nonparent_postimage": "46f313cc1b4e603d74c8b81539e700e69cb5d135"
 }
