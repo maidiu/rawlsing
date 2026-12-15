@@ -10,7 +10,7 @@ from um_sorok_organism.constitution import materialize,actor_access,compose
 from um_sorok_organism.slow_recurrence import situated_recurrence_context
 
 class RepeatedConfiguration(unittest.TestCase):
-    def arm(self,polarity,form_mode=None,symbolic_mode=None,participation_mode=None):
+    def arm(self,polarity,form_mode=None,symbolic_mode=None,participation_mode=None,cross_mode=None):
         packets=[];counts=[];mediation=[];history=[];formation_offers=[]
         recognition_offers=[]
         phase={'speech':False,'words':'Quiet need not be something you earn.'}
@@ -29,6 +29,13 @@ class RepeatedConfiguration(unittest.TestCase):
                     q['world_request'].get('addressed_party_ref')=='a' and q.get('project_id') is None]
                 return {'task':task,'practical_option_id':q['option_id'],'speech_intent':'Speak to A.'}
             if task=='actor_attempt':
+                if phase.get('participation') in ('travel_inspect','travel_move'):
+                    from um_sorok_organism.practical_inquiry import PUBLIC_DESTINATION_GROUND
+                    inspect=phase['participation']=='travel_inspect'
+                    q,=[o for o in p['practical_options'] if o.get('grounds_status')==
+                        ('ACTOR_ACCESSIBLE_UNREAD_PUBLIC_NOTICE' if inspect else PUBLIC_DESTINATION_GROUND)
+                        and o['world_request']['material_object_ref']==('public-hall-direction' if inspect else 'hall')]
+                    return {'task':task,'practical_option_id':q['option_id']}
                 if phase.get('participation')=='elect':
                     choices=[(o,q) for o in p['practical_options'] for q in o.get('historical_form_exercise_choices',[])
                              if o['operation']=='REST' and q['source_form_ref']=='recurrent-tension']
@@ -70,24 +77,35 @@ class RepeatedConfiguration(unittest.TestCase):
                          'prior_episode_refs':[target['origin_episode_ref']],
                          'source_form_refs':['recurrent-tension'],'retain_current_receipt_witness':True,
                          'symbolic_recognition_basis_ref':'invented' if symbolic_mode=='forge' else q['id']}}]}
+            if phase.get('participation') in ('travel_inspect','travel_move'):
+                return {'task':task,'candidates':[]}
             if phase.get('participation')=='receive':
                 offers=p.get('historically_possible_symbolic_participations',[])
                 phase['participation_offers']=deepcopy(offers)
-                if participation_mode=='omit':
+                if participation_mode=='omit' or cross_mode=='injected':
                     self.assertFalse(offers);return {'task':task,'candidates':[]}
                 self.assertEqual(len(offers),1)
                 q=offers[0]
                 self.assertEqual((q['mediator_ref'],q['target_ref'],q['source_operation'],q['receiving_operation']),
                                  ('articulation','recurrent-tension','REST','EAT'))
+                prior=[q['source_episode_ref']]
+                if cross_mode:
+                    self.assertEqual(q['source_location'],'home')
+                    self.assertEqual(q['location'],'hall')
+                    arrival=q['cross_setting_arrival']
+                    self.assertEqual(arrival['selection']['departure_site'],'home')
+                    self.assertEqual(arrival['location'],'hall')
+                    prior.append(arrival['arrival_receipt']['episode_ref'])
+                else:self.assertNotIn('cross_setting_arrival',q)
                 if participation_mode=='decline':return {'task':task,'candidates':[]}
                 return {'task':task,'candidates':[{'kind':'ADD_FORM',
                     'form':{'id':'symbolic-meal','kind':'TENSION',
                             'content':'Feeding myself need not be a reward for usefulness.',
-                            'cues':['performed_eat'],'scope':{'locations':['home']},
+                            'cues':['performed_eat'],'scope':{'locations':['hall' if cross_mode else 'home']},
                             'enables':['EAT'] if participation_mode!='forge_means' else ['EAT','REST'],
                             'tendencies':[{'action':'EAT','polarity':'APPROACH'}]},
                     'formation_basis':{'experience_ref':e['ref'],'cue_refs':q['current_sign_refs'],
-                         'prior_episode_refs':[q['source_episode_ref']],
+                         'prior_episode_refs':prior if cross_mode!='omit_arrival' else prior[:1],
                          'source_form_refs':[q['mediator_ref'],q['target_ref']],
                          'retain_named_prior_episode_witnesses':True,'retain_current_receipt_witness':True,
                          'symbolic_participation_basis_ref':'invented' if participation_mode=='forge' else q['id']}}]}
@@ -137,7 +155,15 @@ class RepeatedConfiguration(unittest.TestCase):
                         'cues':[],'always_recruitable':True,'scope':{'locations':['home']},
                         'access':'tacit','lifecycle':'ACTIVE','strength':.5}
                     peers=[b]
-                r.ledger.initialize(blank_world(),[a,*peers])
+                w=blank_world()
+                if cross_mode:
+                    w['sites']['hall']['access']='public'
+                    w['sites']['hall']['food']=20
+                    w['holdings']={'a':{'food':20}}
+                    w['public_notices']=[{'id':'public-hall-direction','location':'home',
+                        'public':True,'effective_from':0,'public_terms':['destination:hall'],
+                        'public_text':'The hall is a named destination.'}]
+                r.ledger.initialize(w,[a,*peers])
                 if symbolic_mode:
                     r.register_sourcefree_recursive_encounter_paths({'grade':'SOURCEFREE_TEST_ONLY',
                         'source_ref':'fictional-symbolic-court','paths':[
@@ -257,8 +283,16 @@ class RepeatedConfiguration(unittest.TestCase):
                             q=r.step('a');self.assertEqual((q['attempt'],q['status']),('REST','PERFORMED'))
                             aa=r.ledger.actor('a')[1];source=aa['evidence_paths'][-1]
                             self.assertTrue(source['symbolic_course_edges_analytic_only'])
+                            if cross_mode:
+                                phase['participation']='travel_inspect'
+                                if cross_mode!='injected':
+                                    x=r.step('a');self.assertEqual((x['attempt'],x['status']),('INSPECT','PERFORMED'))
+                                phase['participation']='travel_move'
+                                x=r.step('a',requested_action='MOVE',object_ref='hall') if cross_mode=='injected' else r.step('a')
+                                self.assertEqual((x['attempt'],x['status']),('MOVE','PERFORMED'))
+                                self.assertEqual(r.ledger.world()[1]['positions']['a'],'hall')
                             phase['participation']='receive'
-                            if participation_mode in ('forge','forge_means'):
+                            if participation_mode in ('forge','forge_means') or cross_mode=='omit_arrival':
                                 from um_sorok_organism.development import InvalidDevelopment
                                 before=r.ledger.actor('a');world=r.ledger.world()
                                 with self.assertRaises(InvalidDevelopment):r.step('a')
@@ -266,10 +300,29 @@ class RepeatedConfiguration(unittest.TestCase):
                                 return
                             q=r.step('a');self.assertEqual((q['attempt'],q['status']),('EAT','PERFORMED'))
                             a=r.ledger.actor('a')[1];world=r.ledger.world()[1]
-                            self.assertEqual('symbolic-meal' in a['forms'],participation_mode=='admit')
-                            if participation_mode=='admit':
+                            formed=participation_mode=='admit' and cross_mode!='injected'
+                            self.assertEqual('symbolic-meal' in a['forms'],formed)
+                            if formed:
                                 f=a['forms']['symbolic-meal'];b=f['historical_formation']['symbolic_participation_basis']
                                 self.assertTrue(historical_form_standing(a,f))
+                                if cross_mode:
+                                    from um_sorok_organism.historical_formation import world_qualified_formation_view
+                                    from um_sorok_organism.slow_recurrence import qualified_material_symbolic_participation_refs
+                                    self.assertTrue(historical_form_standing(world_qualified_formation_view(world,a),f))
+                                    self.assertIn(b['id'],qualified_material_symbolic_participation_refs(world,a))
+                                    arrival=b['cross_setting_arrival']['arrival_receipt']
+                                    cut=deepcopy(a);cut['evidence_paths']=[p for p in cut['evidence_paths'] if p['event']!=arrival['event_ref']]
+                                    self.assertFalse(historical_form_standing(cut,f))
+                                    self.assertTrue(historical_form_standing(cut,cut['forms']['articulation']))
+                                    severed=deepcopy(world);severed['public_history']=[q for q in severed['public_history']
+                                        if q.get('own_arrival_cue_ref')!=arrival['perceived_cue_ref']]
+                                    view=world_qualified_formation_view(severed,a)
+                                    self.assertFalse(historical_form_standing(view,f))
+                                    self.assertTrue(historical_form_standing(view,a['forms']['articulation']))
+                                    self.assertNotIn('symbolic-meal',{q['id'] for q in compose(
+                                        materialize(a,severed),actor_access(a,severed)).recruited})
+                                    self.assertNotIn('articulation',{q['id'] for q in compose(
+                                        materialize(a,world),actor_access(a,world)).recruited})
                                 for field in ('symbolic_course_edges_analytic_only','pre_world_operative_policy_witness_analytic_only'):
                                     cut=deepcopy(a)
                                     next(p for p in cut['evidence_paths'] if p['event']==b['source_event_ref']).pop(field)
@@ -304,5 +357,11 @@ class RepeatedConfiguration(unittest.TestCase):
     def test_symbolic_articulation_becomes_material_participation_ingredient(self):
         for mode in ('admit','decline','omit','forge','forge_means'):
             with self.subTest(mode=mode):self.arm('APPROACH','admit',symbolic_mode='admit',participation_mode=mode)
+
+    def test_symbolic_participation_after_actual_independently_elected_arrival(self):
+        for mode,travel in (('admit','elected'),('decline','elected'),('omit','elected'),
+                            ('admit','injected'),('admit','omit_arrival'),('forge','elected')):
+            with self.subTest(mode=mode,travel=travel):
+                self.arm('APPROACH','admit',symbolic_mode='admit',participation_mode=mode,cross_mode=travel)
 
 if __name__=='__main__':unittest.main()
