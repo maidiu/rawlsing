@@ -1,3 +1,7 @@
+# CURRENT FRONTIER A — R99 actual collective-cultural continuation; R100 prepared
+[R99 R2 actual](R99_RUH/EXECUTION_RECEIPT.json) 8/8 arms, both modes identical: two independent signers + configured finite capacity + actual independent support allow child practice .45→.458; optional acquired form recruits later PRACTICE .466 after reload; abstain WAIT .458; no expansion/no quorum blocked, .45 unchanged. Incumbent place conserved. R1 invalid initial public cache refused and retained. R100 native receiving prepared from exact R92 head; not executed yet. R92 actual unselected; R45 selected, all holds conserved.
+
+## Previous frontier
 # CURRENT FRONTIER A — R98 private language actually enters material life
 [R98 actual receipt](R98_RUH/EXECUTION_RECEIPT.json): all 8 arms pass, normal/optimized rows equal. Deferred actor-limited expression after actual WAIT, paired/private-only form recruits actual later WORK after reopen (10→12 stock), abstention WAIT (10→10), forged unselected ancestry refused transaction. R96/R97 original adverse retained. No owner code edit. R99 collective-cultural integration prepared; execution not yet received. R92 working candidate remains authenticated and unselected, R45 selected; all holds conserved.
 
