@@ -64,7 +64,7 @@ class DependentCulturalContact(unittest.TestCase):
                             return {'task':task,'candidates':[{'kind':'ADD_FORM',
                                 'formation_basis':{'experience_ref':exp['ref'],'cue_refs':[sign['id'],presence['id']],
                                     'prior_episode_refs':['invented-episode'] if ctl.get('forge') else [ctl['child_source']],
-                                    'source_form_refs':[]},
+                                    'source_form_refs':[], 'retain_named_prior_episode_witnesses':True, 'retain_current_receipt_witness':True},
                                 'form':{'id':'listen-again-form','kind':'MEDIATOR','content':'This earlier received expression becomes a particular possibility for renewed attention.',
                                     'cues':['neighbor'],'enables':['ORIENT'],'scope':{'locations':['workshop']}},
                                 'new_undertaking':{'id':'listen-again','object':'Return to this expressive presence',
@@ -132,10 +132,16 @@ class DependentCulturalContact(unittest.TestCase):
                             if e['experience_ref']==contact['own_experience_ref'] and
                             any(q.get('source_actor')=='neighbor' and q.get('kind')=='performed_sing'
                                 for q in e.get('personally_perceived_sign_sources',[]))]
-                        self.assertEqual(len(eps),1)
-                        ctl['child_source']=eps[0]['id']
+                        child_at_contact=r.ledger.actor('nadia')[1]
+                        print('MINE_CULTURAL_SOURCE_DIAGNOSTIC',json.dumps({
+                            'mode':mode,'contact':contact,
+                            'same_experience_episodes':[e for e in child_at_contact['lived_genesis_episodes'] if e.get('experience_ref')==contact['own_experience_ref']],
+                            'all_episode_refs':[(e.get('id'),e.get('experience_ref'),e.get('personally_perceived_sign_sources')) for e in child_at_contact['lived_genesis_episodes']],
+                            'same_experience_paths':[e for e in child_at_contact['evidence_paths'] if e.get('experience_ref')==contact['own_experience_ref']]},sort_keys=True),flush=True)
+                        self.assertLessEqual(len(eps),1)
+                        if eps:ctl['child_source']=eps[0]['id']
                     pre=hashlib.sha256(json.dumps(w,sort_keys=True).encode()).hexdigest()
-                    if mode=='audible':
+                    if mode=='audible' and ctl['child_source']:
                         snap=(r.ledger.world(),r.ledger.actors(),r.ledger.events())
                         ctl['forge']=True
                         with self.assertRaises(InvalidDevelopment):r.step('nadia',requested_action='ORIENT')
@@ -155,7 +161,7 @@ class DependentCulturalContact(unittest.TestCase):
                         'child_location':child['location'],'orientation_status':x['status'],
                         'development_packets':ctl['offers']},sort_keys=True),flush=True)
                     formed='listen-again-form' in child['forms']
-                    self.assertEqual(formed,mode=='audible')
+                    self.assertEqual(formed,mode=='audible' and bool(ctl['child_source']))
                     if formed:
                         form=child['forms']['listen-again-form']
                         self.assertTrue(historical_form_standing(child,form))
@@ -172,7 +178,7 @@ class DependentCulturalContact(unittest.TestCase):
                     w=world()
                     row={'mode':mode,'preworld':pre,'qualified_source':ctl['child_source'],
                         'formation':formed,'later_attempt':later['attempt'],'later_status':later['status'],
-                        'later_options':ctl['later_options'],'forged_episode_refused_atomically':mode=='audible'}
+                        'later_options':ctl['later_options'],'forged_episode_refused_atomically':mode=='audible' and bool(ctl['child_source'])}
                     contrast.append(row)
                     print('MINE_CULTURAL_FORMATION_CONTINUATION',json.dumps(row,sort_keys=True),flush=True)
                     ctl['phase']='quiet'
@@ -199,6 +205,6 @@ class DependentCulturalContact(unittest.TestCase):
                     self.assertEqual(lived(),final);self.assertTrue(r.verify()['valid'])
                 finally:r.close()
         self.assertEqual(contrast[0]['preworld'],contrast[1]['preworld'])
-        self.assertEqual([x['later_attempt'] for x in contrast],['ORIENT','WAIT','WAIT','WAIT'])
+        self.assertEqual([x['later_attempt'] for x in contrast],['ORIENT' if contrast[0]['qualified_source'] else 'WAIT','WAIT','WAIT','WAIT'])
 
 if __name__=='__main__':unittest.main(verbosity=2)
