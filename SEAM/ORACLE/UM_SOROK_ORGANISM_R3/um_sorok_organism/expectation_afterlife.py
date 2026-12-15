@@ -446,7 +446,7 @@ def possible_course_affect_revisions(actor,experience,event_ref):
             if pair is None:continue
             prefix=_course_revision_prefix(actor,*pair[0])
             dep=_course_reconstitution_basis(actor,b['target_affect_ref'],b['related_affect_ref'],event_ref,
-                    notices[0]['id'],prefix[-1] if prefix else None,use)
+                    source['id'],prefix[-1] if prefix else None,use)
             if dep is not None:out.append(dep)
             if len(out)>=8:break
     # Across settings, no unexercised pair is offered. Bind the exact

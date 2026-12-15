@@ -21,8 +21,10 @@ class RemuneratedCulturalCourse(unittest.TestCase):
         standing=mode in ('standing_full','standing_partial','standing_repaid')
         feeding=bool(generativity and generativity.startswith('feed_'))
         spoken_words='A voice is not exhausted by the wage paid for its exercise.'
+        second_words='What we freely give can still cost us more than we can spare.'
+        recursive_speech=spoken in ('recursive_local','recursive_remote','recursive_unexercised')
         def policy(task,p):
-            if task=='expression':return {'task':task,'surface':'Ordinary activity.',**({'speech':spoken_words} if p.get('expression_phase')=='LEXICAL_REALIZATION_BEFORE_EXPERIENCE' else {})}
+            if task=='expression':return {'task':task,'surface':'Ordinary activity.',**({'speech':second_words if stage.get('speech_second') else spoken_words} if p.get('expression_phase')=='LEXICAL_REALIZATION_BEFORE_EXPERIENCE' else {})}
             if task=='prospective_course_election':
                 rows=[q['option'] for q in p['options'] if q['scope']=='ORDINARY_OWN' and q['option']['actor']=='a' and q['option']['operation']=='SING']
                 self.assertEqual(len(rows),1)
@@ -94,7 +96,14 @@ class RemuneratedCulturalCourse(unittest.TestCase):
                 if stage.get('speech'):
                     rows=p.get('historically_possible_course_affect_revisions',[])
                     stage['speech_offers']=deepcopy(rows)
-                    if spoken in ('accept','forge'):
+                    if stage.get('speech_second'):
+                        derived=[q for q in rows if q.get('related_exercised_affect_use')]
+                        if spoken=='recursive_unexercised':self.assertEqual(derived,[]);return {'task':task,'candidates':[]}
+                        q,=[q for q in derived if q['target_singing_course_context']['kind']=='UNPAID_SINGING']
+                        self.assertEqual(q['personally_received_course_articulation'],second_words)
+                        self.assertEqual(bool(q.get('cross_setting_symbolic_reconstitution')),spoken=='recursive_remote')
+                        return {'task':task,'candidates':[{'kind':'REVISE_ACTIVITY_AFFECT','basis':q,'affect_name':'cost of freely given song','personal_sense':'Giving expression freely is no guarantee of freedom from exhaustion.','course_orientation':'WITHHOLD'}]}
+                    if spoken in ('accept','forge') or recursive_speech:
                         q,=[q for q in rows if q['target_singing_course_context']['kind']=='REMUNERATED_SINGING']
                         self.assertEqual(q['personally_received_course_articulation'],spoken_words)
                         self.assertEqual(q['received_lexical_source_actor'],'b')
@@ -495,11 +504,13 @@ class RemuneratedCulturalCourse(unittest.TestCase):
                     self.assertTrue(r.verify()['valid']);return
                 x=r.step('b');self.assertEqual((x['attempt'],x['status']),('SPEAK','PERFORMED'))
                 stage['speech']=False
-                self.assertEqual(len(stage['speech_offers']),2 if spoken in ('accept','decline') and mode!='affect_decline' else 0)
-                before=r.ledger.world()[1]['accounts']['a'];stage['choice']='probe';self.assertEqual(r.step('a')['attempt'],'SING')
-                self.assertAlmostEqual(r.ledger.world()[1]['accounts']['a']-before,.25 if spoken=='accept' or mode=='affect_decline' else 0.)
+                self.assertEqual(len(stage['speech_offers']),2 if (spoken in ('accept','decline') or recursive_speech) and mode!='affect_decline' else 0)
+                before=r.ledger.world()[1]['accounts']['a'];stage['choice']='probe'
+                if spoken=='recursive_unexercised':r.step('a',requested_action='REST')
+                else:self.assertEqual(r.step('a')['attempt'],'SING')
+                self.assertAlmostEqual(r.ledger.world()[1]['accounts']['a']-before,.25 if spoken in ('accept','recursive_local','recursive_remote') or mode=='affect_decline' else 0.)
                 aa=r.ledger.actor('a')[1];revs=[(e,q) for e in aa['expectations'] for q in e.get('course_value_revisions',[])]
-                self.assertEqual(len(revs),int(spoken=='accept'))
+                self.assertEqual(len(revs),int(spoken=='accept' or recursive_speech))
                 if revs:
                     ex,rev=revs[0];b=rev['basis'];aff=next(f for f in ex['affective_organizations'] if f['id']==b['target_affect_ref'])
                     self.assertEqual(project_course_affect(aa,ex,aff)['course_orientation'],'APPROACH')
@@ -507,6 +518,30 @@ class RemuneratedCulturalCourse(unittest.TestCase):
                         bad=deepcopy(aa);next(p for p in bad['evidence_paths'] if p['event']==b['event_ref']).pop(cut,None)
                         be=next(e for e in bad['expectations'] if e['id']==ex['id']);bf=next(f for f in be['affective_organizations'] if f['id']==aff['id'])
                         self.assertEqual(project_course_affect(bad,be,bf)['course_orientation'],'WITHHOLD',cut)
+                if recursive_speech:
+                    stage.update(choice=None,speech_second=True)
+                    site='workshop' if spoken=='recursive_remote' else 'home'
+                    if site=='workshop':
+                        for who in ('a','b'):self.assertEqual(r.step(who,requested_action='MOVE',object_ref=site)['status'],'PERFORMED')
+                    self.assertEqual(r.step('b',requested_action='REST')['status'],'PERFORMED')
+                    at=r.ledger.world()[1]['clock']
+                    r.register_sourcefree_recursive_encounter_paths({'grade':'SOURCEFREE_TEST_ONLY','source_ref':'second actual lexical encounter','paths':[{'observer':'a','source_actor':'b','location':site,'from_clock':at,'through_clock':at+5,'hearing':True,'sound_path':'audible','visual':True,'light':'lit','sightline':'unobstructed','facing':'source'}]})
+                    stage['speech']=True;self.assertEqual(r.step('b')['status'],'PERFORMED');stage.update(speech=False,speech_second=False)
+                    aa=r.ledger.actor('a')[1];new=[(ex,q) for ex in aa['expectations'] for q in ex.get('course_value_revisions',[]) if q['basis'].get('related_exercised_affect_use')]
+                    self.assertEqual(len(new),int(spoken!='recursive_unexercised'))
+                    if new:
+                        ex,q=new[0];basis=q['basis'];aff=next(f for f in ex['affective_organizations'] if f['id']==basis['target_affect_ref'])
+                        self.assertEqual(project_course_affect(aa,ex,aff)['course_orientation'],'WITHHOLD')
+                        if site=='workshop':self.assertEqual(basis['cross_setting_symbolic_reconstitution']['origin_lexical_exposure_ref'],b['lexical_exposure_ref'])
+                        for ev in (basis['event_ref'],basis['related_exercised_affect_use']['event_ref'],b['event_ref']):
+                            cut=deepcopy(aa);cut['evidence_paths']=[p for p in cut['evidence_paths'] if p['event']!=ev]
+                            ce=next(p for p in cut['expectations'] if p['id']==ex['id']);cf=next(f for f in ce['affective_organizations'] if f['id']==aff['id'])
+                            self.assertEqual(project_course_affect(cut,ce,cf)['course_orientation'],'APPROACH')
+                    if site=='workshop':self.assertEqual(r.step('a',requested_action='MOVE',object_ref='home')['status'],'PERFORMED')
+                    for _ in range(3):r.step('a',requested_action='REST')
+                    before=r.ledger.world()[1]['accounts']['a'];stage['choice']='counterpart_probe';self.assertEqual(r.step('a')['attempt'],'SING')
+                    self.assertAlmostEqual(r.ledger.world()[1]['accounts']['a']-before,.25 if new else 0.)
+                    self.assertTrue(r.verify()['valid']);return
             if articulation:
                 from um_sorok_organism.expectation_afterlife import project_course_affect,annotate_singing_context
                 from um_sorok_organism.development import InvalidDevelopment
@@ -711,3 +746,8 @@ class RemuneratedCulturalCourse(unittest.TestCase):
         with TemporaryDirectory() as d:
             for arm in ('wagecare_withhold','wagecare_both','wagecare_decline','wagecare_unpaid','wagecare_reverse','wagecare_reverse_decline','wagecare_affect','wagecare_affect_withhold'):
                 with self.subTest(arm=arm):self.arm(Path(d)/arm,arm)
+
+    def test_actual_spoken_revision_exercised_before_second_lexical_encounter(self):
+        with TemporaryDirectory() as d:
+            for arm in ('recursive_local','recursive_remote','recursive_unexercised'):
+                with self.subTest(arm=arm):self.arm(Path(d)/arm,'affect',spoken=arm)
