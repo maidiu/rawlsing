@@ -1263,17 +1263,28 @@ def historical_destination_fallback_view(packet,*,destinations=True,procurement=
     return result
 
 
+def valid_course_affect_matches(matches):
+    return (isinstance(matches,list) and 1<=len(matches)<=4
+            and all((exact_keys(m,("ref","orientation")) and text(m["ref"],512) or
+                     exact_keys(m,("expectation_ref","orientation")) and text(m["expectation_ref"],512))
+                    and m["orientation"] in ("APPROACH","WITHHOLD","NO_DIRECT_TENDENCY") for m in matches)
+            and len({canonical(m) for m in matches})==len(matches)
+            and len({m["ref"] for m in matches if "ref" in m})==sum("ref" in m for m in matches))
+
+
 def prospective_policy_check(rules):
     """Bounded conditional selectors, not schedules or pre-issued election IDs."""
     require(type(rules) is list and len(rules)<=8,"GEN_PROSPECTIVE_RULES")
     for rule in rules:
-        require(exact_keys(rule,("scope","operation","course"),("source_ref","project_ref","location","received_payment","recipient_ref","received_provision"))
+        require(exact_keys(rule,("scope","operation","course"),("source_ref","project_ref","location","received_payment","recipient_ref","received_provision","course_affect_matches"))
                 and rule["scope"] in ("RELEASE","ORDINARY_COMPANY","ORDINARY_OWN")
                 and text(rule["operation"],80) and rule["course"] in ("REMUNERATED_CULTURAL","OTHER")
                 and all(text(rule[k]) for k in ("source_ref","project_ref","location") if k in rule),
                 "GEN_PROSPECTIVE_RULE")
         if rule["course"]=="REMUNERATED_CULTURAL":
             require(rule["scope"]=="ORDINARY_OWN" and rule["operation"]=="SING","GEN_PROSPECTIVE_PAID_SCOPE")
+        if "course_affect_matches" in rule:
+            require(valid_course_affect_matches(rule["course_affect_matches"]),"GEN_PROSPECTIVE_AFFECT_MATCH")
         if "recipient_ref" in rule:
             require(rule["course"]=="OTHER" and rule["scope"] in ("ORDINARY_OWN","RELEASE")
                     and rule["operation"]=="FEED" and text(rule["recipient_ref"]),"GEN_PROSPECTIVE_PARTICULAR_CARE")
@@ -1326,6 +1337,42 @@ def _received_provision_matches(row,recipient,guard):
     return False
 
 
+def _prospective_affects_match(packet,row,matches):
+    # Native prospective projection, not an invented micro-event or a
+    # cross-mode affect transfer. All conditions bind distinct own standing
+    # organizations on this SAME currently offered particular undertaking.
+    q=row["option"];meaning=row.get("course_constitution",{})
+    access=packet.get("accessible",{});situated=packet.get("situated",{})
+    aid=packet["actor"]["id"];clock=packet.get("clock");site=q.get("location")
+    pid=q.get("project_ref");ctx=meaning.get("singing_course_context")
+    if (not text(pid,512) or q.get("start_clock")!=clock or q.get("actor")!=aid
+            or access.get("actor")!=aid or access.get("world_clock")!=clock
+            or access.get("location")!=site or situated.get("actor")!=aid
+            or situated.get("clock")!=clock
+            or len([p for p in meaning.get("project_courses",[]) if p.get("project_id")==pid])!=1):
+        return False
+    affects=meaning.get("course_affective_organizations",[])
+    if not isinstance(affects,list):return False
+    if q.get("remunerated_period_basis") and (ctx!=q.get("singing_course_context")
+            or affects!=q.get("course_affective_organizations",[])):return False
+    used=set()
+    for match in matches:
+        rows=[a for a in affects if isinstance(a,dict) and
+              (a.get("id")==match["ref"] if "ref" in match else
+               a.get("expectation_ref")==match["expectation_ref"] and a.get("course_orientation")==match["orientation"])]
+        if len(rows)!=1:return False
+        a=rows[0];b=a.get("basis",{});ref=a.get("id")
+        if (not text(ref,512) or ref in used or sum(isinstance(v,dict) and v.get("id")==ref for v in affects)!=1
+                or a.get("actor")!=aid or a.get("project_ref")!=pid
+                or a.get("course_orientation")!=match["orientation"] or not isinstance(b,dict)
+                or b.get("project_ref")!=pid or b.get("location")!=site
+                or b.get("expectation_ref")!=a.get("expectation_ref") or not text(a.get("expectation_ref"),512)
+                or (b.get("singing_course_context") is not None and b["singing_course_context"]!=ctx)):
+            return False
+        used.add(ref)
+    return True
+
+
 def bind_prospective_policy(rules,packet):
     prospective_policy_check(rules)
     selected=[]
@@ -1338,6 +1385,7 @@ def bind_prospective_policy(rules,packet):
             paid=bool(q.get("remunerated_period_basis"))
             if paid!=(rule["course"]=="REMUNERATED_CULTURAL"):continue
             if any(q.get(k)!=rule[k] for k in ("source_ref","project_ref","location") if k in rule):continue
+            if "course_affect_matches" in rule and not _prospective_affects_match(packet,row,rule["course_affect_matches"]):continue
             if "recipient_ref" in rule and row.get("particular_care_recipient_ref")!=rule["recipient_ref"]:continue
             if "received_provision" in rule and not _received_provision_matches(row,rule["recipient_ref"],rule["received_provision"]):continue
             if "received_payment" in rule and not _received_payment_matches(row,rule["received_payment"]):continue
@@ -1499,12 +1547,7 @@ def policy_check(policy):
         if "course_affect_matches" in rule:
             matches=rule["course_affect_matches"]
             require("option_match" in rule and rule.get("pool","practical_options")=="practical_options"
-                    and isinstance(matches,list) and 1<=len(matches)<=4
-                    and all((exact_keys(m,("ref","orientation")) and text(m["ref"],512) or
-                             exact_keys(m,("expectation_ref","orientation")) and text(m["expectation_ref"],512))
-                        and m["orientation"] in ("APPROACH","WITHHOLD","NO_DIRECT_TENDENCY") for m in matches)
-                    and len({canonical(m) for m in matches})==len(matches)
-                    and len({m["ref"] for m in matches if "ref" in m})==sum("ref" in m for m in matches),
+                    and valid_course_affect_matches(matches),
                     "GEN_COURSE_AFFECT_MATCH")
         if "exclude_affect" in rule:
             m=rule["exclude_affect"]
@@ -3417,7 +3460,8 @@ class ModernDevelopmentOwner:
                              "read_days_bounds":[1,30],"scopes":["RELEASE","ORDINARY_COMPANY","ORDINARY_OWN"],
                              "course_classes":["REMUNERATED_CULTURAL","OTHER"],
                              "required_selector_fields":["scope","operation","course"],
-                             "optional_selector_fields":["source_ref","project_ref","location","received_payment","recipient_ref","received_provision"],
+                             "optional_selector_fields":["source_ref","project_ref","location","received_payment","recipient_ref","received_provision","course_affect_matches"],
+                             "course_affect_matches":{"minimum":1,"maximum":4,"same_course":True,"expectation_ref_requires_existing_own_expectation":True},
                              "received_provision":{"operation":"FEED","requires":"recipient_ref","results":["SHORTFALL","FULL_DELIVERY"]},
                              "received_payment":{"relations":["CURRENT","PREDECESSOR","EITHER"],"results":["SHORTFALL","FULL_PAYMENT"]},
                              "empty_rules_mean_abstention":True,"not_preissued_future_option_ids":True},
@@ -3677,6 +3721,11 @@ def bind_checkpoint_expectation_sources(request,response,owner):
         if not isinstance(policies,dict):continue
         for aid,policy in policies.items():
             if not isinstance(policy,dict) or not isinstance(policy.get("actions",[]),list):continue
+            for rule in policy.get("prospective_courses",[]):
+                if not isinstance(rule,dict) or "course_affect_matches" not in rule:continue
+                policy_check(policy)
+                for match in rule["course_affect_matches"]:
+                    if "expectation_ref" in match:refs.setdefault(aid,set()).add(match["expectation_ref"])
             for rule in policy.get("actions",[]):
                 if not isinstance(rule,dict):continue
                 if "received_course_match" in rule:

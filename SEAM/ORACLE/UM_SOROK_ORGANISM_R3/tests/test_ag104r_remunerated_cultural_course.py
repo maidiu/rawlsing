@@ -961,11 +961,40 @@ class RemuneratedCulturalCourse(unittest.TestCase):
                     self.assertEqual(packet['accessible'],{k:v for k,v in asdict(access).items() if k!='inaccessible_count'})
                     self.assertEqual(packet['situated'],{k:v for k,v in asdict(compose(materialize(aa,ww),access)).items() if k!='candidate_actions'})
                     self.assertEqual(r.ledger.world()[1],ww);self.assertEqual(r.ledger.actor('a')[1],aa)
-                    stage['prospective_affect_election']=True
-                    out=r.background(2,[],electing_actor_ids=['a']);stage['prospective_affect_election']=False
-                    self.assertEqual(stage['prospective_affect_packet'],packet)
+                    if prospective_affect=='checkpoint':
+                        from modern_generation_port_r28 import ModernDevelopmentOwner,bind_prospective_policy,bind_checkpoint_expectation_sources
+                        from developmental_recursion.contracts import EventProposal,RecursionRefusal
+                        refs={}
+                        for kind in ('UNPAID_SINGING','REMUNERATED_SINGING'):
+                            ex=[e for e in aa['expectations'] if e.get('singing_course_context',{}).get('kind')==kind]
+                            formed=[e for e in ex if e.get('affective_organizations')]
+                            refs[kind]=(formed or ex)[0]['id']
+                        paid={'scope':'ORDINARY_OWN','operation':'SING','course':'REMUNERATED_CULTURAL',
+                              'course_affect_matches':[{'expectation_ref':refs['REMUNERATED_SINGING'],'orientation':'APPROACH'}]}
+                        unpaid={'scope':'ORDINARY_OWN','operation':'SING','course':'OTHER',
+                              'course_affect_matches':[{'expectation_ref':refs['UNPAID_SINGING'],'orientation':'WITHHOLD' if mode=='affect_shortfall_approach' else 'APPROACH'}]}
+                        wrong=deepcopy(paid);wrong['course_affect_matches'][0]['expectation_ref']=refs['UNPAID_SINGING']
+                        self.assertEqual(bind_prospective_policy([wrong],packet),[])
+                        owner=ModernDevelopmentOwner(r,'a',str(Path(db).with_suffix('.affectcheckpoint')),sourcefree_attested=True)
+                        try:
+                            before=owner.snapshot()
+                            own={'actions':[{'action':'WAIT'}],'prospective_courses':[paid,unpaid]}
+                            request={'context':owner.context()};response={'prospective':[{'circumstances':{'policies':{'a':own}}}]}
+                            self.assertEqual(bind_checkpoint_expectation_sources(request,response,owner),2)
+                            bad=deepcopy(response);bad['prospective'][0]['circumstances']['policies']['a']['prospective_courses'][0]['course_affect_matches'][0]['expectation_ref']='unconstituted-future'
+                            with self.assertRaises(RecursionRefusal):bind_checkpoint_expectation_sources(request,bad,owner)
+                            proposal=EventProposal('affective-election',before.clock+3,'CONTINUE_ACTOR_LIFE',
+                                (owner.source_ref,),('a',),{'policies':{'a':own}},{'mode':'ACTUAL','span':2})
+                            result=owner.realize('affective-election',proposal,before)
+                            self.assertEqual(result.status,'REALIZED');out=result.objective['interval']
+                        finally:owner.close()
+                    else:
+                        stage['prospective_affect_election']=True
+                        out=r.background(2,[],electing_actor_ids=['a']);stage['prospective_affect_election']=False
+                        self.assertEqual(stage['prospective_affect_packet'],packet)
                     after=r.ledger.world()[1]
-                    self.assertEqual(after['public_history'],ww['public_history'])
+                    if prospective_affect=='checkpoint':self.assertEqual(after['public_history'][:len(ww['public_history'])],ww['public_history'])
+                    else:self.assertEqual(after['public_history'],ww['public_history'])
                     wages=after['wage_labor_periods'][len(ww['wage_labor_periods']):]
                     self.assertEqual(len(wages),int(mode=='affect_shortfall_approach'))
                     if wages:
@@ -1220,6 +1249,11 @@ class RemuneratedCulturalCourse(unittest.TestCase):
         with TemporaryDirectory() as d:
             for mode in ('affect','affect_decline','affect_shortfall_approach'):
                 with self.subTest(mode=mode):self.arm(Path(d)/mode,mode,prospective_affect=True)
+
+    def test_checkpoint_prospective_affect_guards_preserve_distinct_course_meaning(self):
+        with TemporaryDirectory() as d:
+            for mode in ('affect','affect_decline','affect_shortfall_approach'):
+                with self.subTest(mode=mode):self.arm(Path(d)/mode,mode,prospective_affect='checkpoint')
 
     def test_public_articulation_optional_reconstitution_with_actual_earnings(self):
         with TemporaryDirectory() as d:

@@ -1821,7 +1821,7 @@ actor_policy may contain actions (ordered conditional alternatives),
 formation, expression, and prospective_courses (only on a positive ACTUAL
 interval on CONTINUE_ACTOR_LIFE). Optional prospective_courses is a list of
 at most eight selectors {scope,operation,course,source_ref?,project_ref?,
-location?,received_payment?,recipient_ref?,received_provision?}. scope is ORDINARY_OWN, ORDINARY_COMPANY or
+location?,received_payment?,recipient_ref?,received_provision?,course_affect_matches?}. scope is ORDINARY_OWN, ORDINARY_COMPANY or
 RELEASE; course is REMUNERATED_CULTURAL (ORDINARY_OWN SING only) or OTHER.
 Each selector must bind exactly one fresh native actor-local issued option
 at interval entry. An absent or ambiguous match is non-election, not a
@@ -1836,7 +1836,13 @@ particular addressee of the currently offered course. Optional
 received_provision requires recipient_ref and {result:SHORTFALL|FULL_DELIVERY};
 it matches the same actor's personally inspected prior delivery for that
 same routine and recipient. It does not report the child's subjective
-experience, impose a moral conclusion, promise food, or require election. A prior
+experience, impose a moral conclusion, promise food, or require election.
+Optional course_affect_matches has the same distinct {ref,orientation} or
+{expectation_ref,orientation} grammar as action selectors. Match one to
+four currently recruited own organizations on the SAME offered course's
+course_constitution; an expectation_ref must already exist at issuance.
+Do not substitute an unpaid valuation for a paid one, predict a future
+affect ID, or use an affect belonging to another project, site or actor. A prior
 shortfall can be soliciting or inhibiting; choose the particular actor's
 meaning without presuming economic optimization. Each actor's policy is
 independent. Source windows, bodily limits, time, wages, actual supply,
