@@ -438,3 +438,131 @@ def discover_obstructions(study,field,model,*,activities=None,budget=256,cell_bu
                                   part(groups,len(acts)+len(controllers)),tuple(neighbors)))
     return Obstructions(field.scope,model,tuple(dict.fromkeys(b.source for b in bounds)),
                         tuple(result),len(trials))
+
+
+@dataclass(frozen=True)
+class PracticeAnalogy:
+    """Proposed transfer of a necessary profile, never a respondent join."""
+    panel: tuple
+    receipt: object
+    readings: tuple
+    outcome: str
+    # Source axis, receiving axis, receiving reference and reading. The
+    # premise covers the common coding as well as the practice analogy.
+    alignment: tuple
+    basis: object
+    scope: tuple
+    participants: tuple
+    premise: str
+
+
+@dataclass(frozen=True)
+class ProfileRival:
+    predictors: tuple
+    # Source counts of reports, other cases admitted, other cases excluded.
+    counts: tuple
+    unseen: Event
+    narrow: Correspondence
+    broad: Correspondence
+    narrow_test: LinkChallenge
+    broad_test: LinkChallenge
+
+    @property
+    def conclusion(self):
+        if self.broad_test.conflicts:
+            return "CONTRADICTED"
+        if self.narrow_test.conflicts:
+            return "REQUIRES_UNSEEN_PROFILE"
+        return "COMPATIBLE"
+
+
+@dataclass(frozen=True)
+class PracticeDiscovery:
+    analogy: PracticeAnalogy
+    record: object
+    min_excluded: int
+    rivals: tuple
+    trials: int
+
+
+def discover_profiles(source,study,field,analogy,record,*,admitted,min_excluded,
+                      budget=128,cell_budget=65536):
+    """Learn rival necessary conditions, then confront independent practice.
+
+    Preserve every positive report. Refine profiles until their union excludes
+    at least min_excluded negative reports. Only minimal axis sets survive.
+    Distinguish a recorded contradiction from a gap in source support.
+    """
+    from mastra.predict import cells,monotone_boundary
+    if any(type(n) is not int or n<1 for n in (min_excluded,budget,cell_budget)):
+        raise ValueError("positive exclusion count and search limits required")
+    a = analogy
+    source._roles(a.panel)
+    panel = source.panels.get(a.panel)
+    if (not a.premise or panel is None or a.outcome not in a.panel
+            or panel.receipt.ref!=a.receipt or source._read(a.panel)["answer"].ref!=a.receipt
+            or tuple(source.meanings[k] for k in a.panel)!=a.readings):
+        raise Held("changed source practice interpretation")
+    basis,domains,_ = study.evidence()
+    names = tuple(k for k,_,_,_ in a.alignment)
+    dest = tuple(k for _,k,_,_ in a.alignment)
+    study._roles(dest)
+    if (not names or len(set(names))!=len(names) or not set(names)<=set(a.panel)-{a.outcome}
+            or basis!=a.basis or field.scope!=a.scope or not a.participants
+            or any(k not in field.rules or r not in field.rules[k].parties for k,r in a.participants)
+            or any(k not in domains or study.refs[k]!=ref or study.meanings[k]!=reading
+                   for _,k,ref,reading in a.alignment)):
+        raise Held("unbound practice analogy")
+    raw = cells(panel.receipt)
+    for k,d in zip(names,dest):
+        if {c[a.panel.index(k)] for c,n in raw}!=set(domains[d]):
+            raise Held("different response coding")
+    target = a.panel.index(a.outcome)
+    source._partition(a.outcome,{c[target] for c,n in raw})
+    yes = source.meanings[a.outcome].positive
+    reports = sum(n for c,n in raw if c[target] in yes)
+    if not reports:
+        raise Held("no reported practice")
+    cache = {}
+    def projection(keys):
+        index = tuple(a.panel.index(names[i]) for i in keys)
+        positive,negative = set(),{}
+        for c,n in raw:
+            if not n:
+                continue
+            key = tuple(c[j] for j in index)
+            if c[target] in yes:
+                positive.add(key)
+            else:
+                negative[key] = negative.get(key,0)+n
+        return positive,negative
+
+    def excluded(keys):
+        if keys not in cache:
+            if len(cache)>=budget:
+                raise Held("incomplete practice discovery")
+            positive,negative = projection(keys)
+            cache[keys] = sum(n for c,n in negative.items() if c not in positive)
+        return cache[keys]
+
+    good,_,_ = monotone_boundary(tuple(range(len(names))),excluded,lambda n:n>=min_excluded)
+    rivals = []
+    admitted = frozenset(admitted)
+    for keys,loss in good:
+        positive,negative = projection(keys)
+        axes = tuple(dest[i] for i in keys)
+        bindings = tuple(a.alignment[i][1:] for i in keys)
+        universe = {tuple(c[a.panel.index(names[i])] for i in keys) for c,n in raw}
+        unseen = frozenset(universe-positive-negative.keys())
+        def test(allowed):
+            event = Event(axes,frozenset(allowed))
+            links = tuple(Participation(k,r,event,a.premise) for k,r in a.participants)
+            model = Correspondence(basis,field.scope,bindings,links,a.premise)
+            return model,challenge_links(study,field,model,record,admitted=admitted,
+                                         budget=budget,cell_budget=cell_budget)
+        narrow,strict = test(positive)
+        broad,liberal = test(positive|unseen) if unseen else (narrow,strict)
+        counts = reports,sum(negative.values())-loss,loss
+        rivals.append(ProfileRival(tuple(names[i] for i in keys),counts,Event(axes,unseen),
+                                   narrow,broad,strict,liberal))
+    return PracticeDiscovery(a,record,min_excluded,tuple(rivals),len(cache))

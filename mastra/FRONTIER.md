@@ -317,3 +317,7 @@ After 3c1b6e2ab, LinkChallenge.discriminants derives identifying questions over 
 ### Joint control across practices · after 236dea852
 
 /tmp/mastra-env/bin/python mastra/check.py mastra/test_participation.py::test_unanticipated_joint_control -x passed in 3.15 s, 4.45 wall, 165711872 bytes maximum RSS. No new measurement jobs. The mixed obstruction and the independent-place counterhistory are described at the end of README. Only this test ran for this addition. The earlier 114-test run predates the last three participation developments. This discovers combinations, while the interpretation of who might occupy a position still comes from supplied links. Reassess the largest R2 gaps before any further variants. No independent or native qualification. HQ_CURRENTNESS_HOLD unchanged.
+
+### From discovered report configurations to rival field explanations
+
+After aaa43c4d9, test_learn_and_break_practice_analogies passed in 4.99 s, 6.05 wall, 164155392 bytes maximum RSS. Three generated districts. Retained discovery and two independent material confrontations after removal of carriers. See README. The candidate rules are learned. Meaning, coverage, the activity analogy and the finite cohort remain hypotheses. Scope remains generated and detached.

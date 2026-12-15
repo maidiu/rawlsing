@@ -250,3 +250,60 @@ def test_unanticipated_joint_control(tmp_path,monkeypatch):
     with pytest.raises(Held,match="incomplete obstruction"):
         discover_obstructions(s,f,m,budget=1,**args)
     assert s.calls==0
+
+
+def test_learn_and_break_practice_analogies(tmp_path,monkeypatch):
+    from types import SimpleNamespace
+    import B08_ECONOMY_FIXTURE as fixture
+    from mastra.test_cycle import study
+    from mastra.field import Record
+    from mastra.participation import PracticeAnalogy,discover_profiles
+    pd = fixture.pd
+    original = fixture._fixture
+    def district(name):
+        def frame(rows,columns):
+            for i,row in enumerate(rows):
+                pair = ("00","11","01" if name!="unseen" else "10")[min(i%4,2)]
+                y = int(pair=="01")
+                x = y if name=="origin" else int(i<2)
+                row[:4] = [str(x),pair[0],str(y),pair[1]]
+            return pd.DataFrame(rows,columns=columns)
+        path = tmp_path/name
+        path.mkdir()
+        with monkeypatch.context() as m:
+            m.setattr(fixture,"pd",SimpleNamespace(DataFrame=frame))
+            m.setattr(fixture,"_fixture",lambda tag:original(tag+name))
+            e = fixture.acquire(path)
+        s = study(e)
+        for k,term in zip("XWYZ",("long residence","shift work","reported tutoring","club")):
+            s.meanings[k] = replace(s.meanings[k],meaning=term)
+        s.learn("XWYZ" if name=="origin" else "XWZ")
+        e["path"].unlink()
+        return s
+
+    origin = district("origin")
+    axes = tuple("XWYZ")
+    f = Field("school","term",2,{},[A(str(i),2,(str(i),"school"),"lesson") for i in range(4)])
+    record = Record(f.scope,2,tuple((k,True) for k in f.rules),"generated attendance")
+    for name in ("receiving","unseen"):
+        s = district(name)
+        a = PracticeAnalogy(axes,origin.panels[axes].receipt.ref,
+            tuple(origin.meanings[k] for k in axes),"Y",
+            tuple((k,k,s.refs[k],s.meanings[k]) for k in "XWZ"),
+            s.evidence()[0],f.scope,tuple((k,k) for k in f.rules),"generated comparable teaching")
+        def run(**kw):
+            return discover_profiles(origin,s,f,a,record,admitted=(record,),min_excluded=8,**kw)
+        result = run()
+        rules = {r.predictors:r for r in result.rivals}
+        assert set(rules)=={("X",),("W","Z")}
+        assert all(r.counts==(8,0,8) for r in rules.values())
+        assert rules["X",].conclusion=="CONTRADICTED"
+        joint = rules["W","Z"]
+        assert joint.unseen.cells=={('"1"','"0"')}
+        assert joint.conclusion==("REQUIRES_UNSEEN_PROFILE" if name=="unseen" else "COMPATIBLE")
+        assert not origin.calls and not s.calls
+        with pytest.raises(Held,match="incomplete practice"):
+            run(budget=1)
+        s.meanings["W"] = replace(s.meanings["W"],edition="changed")
+        with pytest.raises(Held,match="unbound practice analogy"):
+            run()
