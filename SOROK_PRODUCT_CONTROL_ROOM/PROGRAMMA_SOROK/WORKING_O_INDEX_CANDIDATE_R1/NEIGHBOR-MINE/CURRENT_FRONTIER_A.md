@@ -1,3 +1,8 @@
+# CURRENT FRONTIER A — R84 actual trial, independent consequence and culturally reconstituted power
+[R84 receipt](R84_RUH/RECEIPT.json) · [constructional joint](R84_RUH/CONSTRUCTIONAL_JOINT.md) · [independent court](R84_RUH/INDEPENDENT_COURT.md) · [actual native job](https://github.com/maidiu/rawlsing/actions/runs/49433877453/job/152165697697). 8 transformations +41 navigation, 285 bindings, 49 stale refusals/rollback-repeat, all prior rows/14 tables conserved. 1440 payloads, 49 current heads, 8 cold BUILD/IMPACT each, DB unchanged. 19965/27171/91028. R36 actual detached owner bounded commons trial/takeup, H486/H488 raw 63/64 per mode, HB70/HA80 exact source; M1 H13 untested. Independent post-freeze court confirms R81 primary repair, new secondary-context coverage displacement and HA first-path projection flagged. R82 recurrence budget separate. Carrier decad1cfe0b40f0beb8c6c1f195adac3fd77a64c; full chain not rerun. R45 selected, RŪḤ R2 unselected, active C/H196 and protected/paired/HOME/Drive receiving held. **TO YOU:** YOUR ACTION NONE. MY STATE CONTINUE.
+
+---
+
 # CURRENT FRONTIER A — R84 preparation
 [R84 joint](R84_RUH/CONSTRUCTIONAL_JOINT.md) · [plan](R84_RUH/PLAN.json) PREPARED_NOT_RUN. R83 actual remains current. R35/R36, H486/H488 named logs, HB70/HA80, M1 untested. YOUR ACTION NONE. MY STATE CONTINUE.
 
