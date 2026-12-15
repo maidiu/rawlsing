@@ -373,3 +373,111 @@ def learn_boundary(study,targets,predictors,*,offers,jobs=0,issuer=None,**kw):
         if not received:
             return tuple(trail)
         jobs -= fresh
+
+
+@dataclass(frozen=True)
+class RuleInquiry:
+    targets: tuple
+    predictors: tuple
+    context: tuple
+    offers: tuple
+    sources: tuple
+    readings: tuple
+    # Pairs of required input values and required population tables.
+    minimal: tuple
+    conflicts: tuple
+    cells: int
+    tests: int
+
+
+def shared_rules(study,targets,predictors,*,context=(),offers=(),budget=128,cell_budget=65536):
+    """Find all minimal combinations identifying one exact prediction rule.
+
+    A rule may use a future table's answer and the focal case's predictors.
+    Two compatible laws need not be the same, even at zero modal error.
+    """
+    import z3 as z
+    from mastra.families import _system,Event,Inconsistent,separating_sets
+
+    targets,predictors,context = tuple(targets),tuple(predictors),tuple(context)
+    fixed = tuple(a for a,v in context)
+    axes = targets+predictors+fixed
+    study._roles(axes)
+    if not targets or type(budget) is not int or budget<1:
+        raise ValueError("targets and a positive search budget required")
+    offers = tuple(dict.fromkeys(map(tuple,offers)))
+    basis,domains,bounds = study.evidence()
+    if (not basis.frame or not set(axes)<=domains.keys()
+            or any(v not in domains[a] for a,v in context)):
+        raise Held("unbound rule context")
+    for offer in offers:
+        study._roles(offer)
+        if not offer or not set(offer)<=domains.keys():
+            raise Held("unknown rule measurement")
+    questions = tuple(Event(o,frozenset()) for o in offers)
+    solver = z.Solver()
+    solver.set(timeout=10000)
+
+    def copy():
+        row = {a:z.FreshInt("case") for a in domains}
+        rules,marginal,_,size,_ = _system(domains,basis,bounds,questions,
+                                          cell_budget//2,point=row)
+        solver.add(*rules)
+        solver.add(*(row[a]==domains[a].index(v) for a,v in context))
+        return row,tuple(map(marginal,offers)),size
+
+    l,left,size = copy()
+    r,right,_ = copy()
+    state = solver.check()
+    if state==z.unknown:
+        raise Held(solver.reason_unknown())
+    if state==z.unsat:
+        if context:
+            raise Held("no compatible supported context")
+        raise Inconsistent("no common law")
+    solver.add(z.Or(*(l[a]!=r[a] for a in targets)))
+    agreed = tuple(l[a]==r[a] for a in predictors)+tuple(
+        z.And(*(p[c]==q[c] for c in p)) for p,q in zip(left,right))
+    def witness(m):
+        return tuple((tuple(domains[a][m.eval(row[a]).as_long()] for a in axes),
+                      tuple({c:n for c,v in t.items() if (n:=m.eval(v).as_long())}
+                            for t in tables)) for row,tables in ((l,left),(r,right)))
+    conflicts,proved,tests = separating_sets(solver,agreed,witness,budget)
+    if proved is None:
+        raise Held("incomplete rule search")
+    minimal = tuple((tuple(a for i,a in enumerate(predictors) if i in keys),
+                     tuple(o for i,o in enumerate(offers,len(predictors)) if i in keys))
+                    for keys in proved)
+    readings = tuple((a,study.refs[a],study.meanings[a]) for a in
+                     dict.fromkeys((*axes,*(a for o in offers for a in o))))
+    return RuleInquiry(targets,predictors,context,offers,tuple(dict.fromkeys(
+        b.source for b in bounds)),readings,minimal,conflicts,2*size,tests)
+
+
+def learn_rule(study,targets,predictors,*,context=(),offers=(),jobs=0,issuer=None,
+               budget=128,cell_budget=65536):
+    """Acquire until a common rule is identified or no sufficient offer remains."""
+    from math import prod
+    from mastra.rivals import _receive
+
+    if type(jobs) is not int or jobs<0:
+        raise ValueError("nonnegative job budget required")
+    targets,predictors = tuple(targets),tuple(predictors)
+    context,offers = tuple(context),tuple(map(tuple,offers))
+    trail = []
+    while True:
+        result = shared_rules(study,targets,predictors,context=context,offers=offers,
+                              budget=budget,cell_budget=cell_budget)
+        if not result.minimal or any(not tables for keys,tables in result.minimal):
+            return (*trail,(result,None))
+        _,domains,_ = study.evidence()
+        def cost(names):
+            return prod(len(domains[a]) for a in names)
+        package = min((tables for keys,tables in result.minimal),
+                      key=lambda p:(sum(map(cost,p)),len(p),p))
+        request = min(package,key=cost)
+        trail.append((result,request))
+        received,fresh = _receive(study,request,issuer if jobs else None)
+        if not received:
+            return tuple(trail)
+        jobs -= fresh

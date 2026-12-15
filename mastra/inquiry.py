@@ -30,6 +30,7 @@ class Panel:
     receipt: object
     scores: dict
     components: tuple
+    product_root: str
 
 
 @dataclass(frozen=True)
@@ -84,7 +85,25 @@ class Study:
             additional_products=tuple(self.acquired))[0]
 
     def _read(self, axes):
+        axes = tuple(axes)
         r = self.project(axes)
+        current = self._checked(axes,r)
+        panel = self.panels.get(axes)
+        if panel is None or current["answer"].ref==panel.receipt.ref:
+            return current
+        # A smaller follow-up can win the router's cost ordering. Replay
+        # the earlier owner through the same cohort and component guards.
+        products = tuple(p for p in self.acquired if p._question_root()==panel.product_root)
+        pinned = self.cold.project_retained_questions(self.basis_ref,
+            [(tuple(self.refs[a] for a in axes),{})],additional_products=products)[0]
+        original = self._checked(axes,pinned)
+        if (original["selected_product_root"]!=panel.product_root
+                or original["answer"].ref!=panel.receipt.ref
+                or dict(cells(current["answer"]))!=dict(cells(original["answer"]))):
+            raise Held("observation changed")
+        return original
+
+    def _checked(self,axes,r):
         if r["answer"] is None:
             raise Held(r["route"])
         m = r["answer"].material()
@@ -120,7 +139,7 @@ class Study:
                 self.numerical[key] = forecast(a,i,tuple(j for j in range(len(axes)) if j!=i),
                                                budget=budget)
             scores[name] = self.numerical[key]
-        self.panels[axes] = Panel(axes,a,scores,read["components"])
+        self.panels[axes] = Panel(axes,a,scores,read["components"],read["selected_product_root"])
         return self.panels[axes]
 
     def _comparison(self, a, b):

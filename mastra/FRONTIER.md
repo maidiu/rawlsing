@@ -297,3 +297,7 @@ After fdf6849f2, added sparse proposal, whole-boundary certification and fresh m
 ### F6 · distinct source instruments reaching the recipient
 
 After e1478b315, test_extension passed 2 in 15.60 s. Added the ambiguous-cell discrimination and ran test_partial_coverage_from_separate_instruments plus test_continuation, 4 passed in 25.59 s, 26.53 wall, 181293056 bytes maximum RSS. Test bridges are authored hypotheses on generated local panels after carrier removal. No common respondents asserted. No original-source, actor, native or independent authority.
+
+### Predictive rule identification and retained replay
+
+Full run launched at e1478b315 passed 112 in 293.95 s, 295.41 wall, 325124096 bytes maximum RSS. Later F6 edits were made during that run and independently tested. The subsequent rule test exposed rerouting when a smaller joint becomes available. Repaired original product replay and tested changed routing, preserved XP receipt, branch-specific inquiry and observed opposite answers in 4.25 s. Keep certification of perfect fit separate from identification of a shared rule.

@@ -120,3 +120,36 @@ def test_shared_separator_requires_two_places():
     # profiles cannot both occupy its only place.
     assert not pair(1)(("A",))
     assert pair(2)(("A",))
+
+
+def test_perfect_fit_can_leave_the_rule_unidentified(tmp_path,monkeypatch):
+    from types import SimpleNamespace
+    import B08_ECONOMY_FIXTURE as fixture
+    from mastra.test_cycle import study
+    from mastra.predict import family_boundary,learn_rule,shared_rules
+    pd = fixture.pd
+    def rare(rows,columns):
+        for i,row in enumerate(rows):
+            row[0],row[2],row[4] = str(int(i<2)),str(i%2),str(1-i%2)
+        return pd.DataFrame(rows,columns=columns)
+    monkeypatch.setattr(fixture,"pd",SimpleNamespace(DataFrame=rare))
+    e = fixture.acquire(tmp_path)
+    s = study(e)
+    s.learn("XY")
+    s.learn("XP")
+    where = (("X",'"1"'),)
+    modal = family_boundary(s,"Y","P",context=where,offers=())
+    assert modal.sufficient==(("P",),) and modal.insufficient==((),)
+    assert not shared_rules(s,"Y","P",context=where,offers=("YP",)).minimal
+    (before,job),(after,end) = learn_rule(s,"Y","P",context=where,offers=("YP","XYP"),
+        jobs=1,issuer=lambda q:fixture.issue_followup(e,targets=q)[0])
+    assert before.minimal==((("P",),(tuple("XYP"),)),)
+    assert job==tuple("XYP") and s.calls==1 and end is None
+    assert s.project("XP")["answer"].ref!=s.panels[tuple("XP")].receipt.ref
+    assert s._read("XP")["answer"].ref==s.panels[tuple("XP")].receipt.ref
+    assert after.minimal==((("P",),()),)
+    assert any(a[0][1]==b[0][1] and a[0][0]!=b[0][0] for _,(a,b) in before.conflicts)
+    # The actual orientation comes from the returned measurement.
+    from mastra.predict import cells
+    assert {(p,y) for (x,y,p),n in cells(s.panels[job].receipt) if n and x=='"1"'}=={
+        ('"1"','"0"'),('"0"','"1"')}
