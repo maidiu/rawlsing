@@ -157,6 +157,14 @@ def discover_breaks(study, panel, *, tolerance, budget=256, extent_budget=128):
 
 
 @dataclass(frozen=True)
+class Condition:
+    """Standing required of a specified party before an office."""
+    bearer: str
+    office: str
+    slot: str
+
+
+@dataclass(frozen=True)
 class Practice:
     """One dated opportunity for a bearer to obtain a public standing.
 
@@ -171,6 +179,11 @@ class Practice:
     slots: tuple = ()
     spend: tuple = ()
     veto: tuple = ()
+    conditions: tuple = ()
+    work: str = ""  # exact public content, without an uptake claim
+
+    def requirements(self):
+        return tuple(Condition(self.bearer,self.provider,s) for s in self.slots)+self.conditions
 
 
 @dataclass(frozen=True)
@@ -182,6 +195,7 @@ class Recognition:
     start: int
     end: int  # exclusive
     veto: tuple = ()
+    work: str = ""  # when specified, the standing alone is insufficient
 
 
 @dataclass(frozen=True)
@@ -208,6 +222,11 @@ class Formation:
     withheld: tuple
     demand: str
     archive: tuple
+    transmissions: tuple
+
+    def trace(self, route):
+        """Public acts and recognitions on one witness, in date order."""
+        return tuple(step for key,step in self.transmissions if key in route.activities)
 
 
 def constitute(documents, readings, *, site, edition, as_of, stocks, demand,
@@ -254,13 +273,17 @@ def constitute(documents, readings, *, site, edition, as_of, stocks, demand,
         # A changed source or reading cannot silently inherit an old decision.
         known = (d,r) in admitted
         sources[t] = (r,known,digest([asdict(d),asdict(r),known]))
-        if not t.standing or not all(t.veto):
+        if not t.standing or not all(t.veto) or type(t.work) is not str:
             raise Held("unbound standing or control")
         if isinstance(t,Practice):
             if (not known or not t.name or t.name in acts or not t.bearer or not t.provider
                     or type(t.day) is not int or len(set(t.slots))!=len(t.slots)
                     or not all(t.slots) or len(dict(t.spend))!=len(t.spend)):
                 raise Held("unconfirmed or ambiguous opportunity")
+            req = t.requirements()
+            if (len(set(req))!=len(req) or any(type(c) is not Condition or
+                    not all((c.bearer,c.office,c.slot)) for c in req)):
+                raise Held("unbound or repeated standing condition")
             acts[t.name] = t
             producers[t.provider,t.standing,t.bearer].append(t)
         else:
@@ -276,6 +299,7 @@ def constitute(documents, readings, *, site, edition, as_of, stocks, demand,
     # recognition rules through *the same bearer*, office, and effective time.
     todo = [demand,*committed]
     seen, used, gaps, rules = set(),[],[],[]
+    steps = {}
     initial = dict(stocks)
     def channel(*args):
         return "@"+digest(args)
@@ -292,25 +316,28 @@ def constitute(documents, readings, *, site, edition, as_of, stocks, demand,
         token = channel("standing",name)
         initial[token] = 0
         needs = {}
-        for slot in a.slots:
-            port = channel("accept",name,slot)
+        steps[name] = a
+        for c in a.requirements():
+            port = channel("accept",name,asdict(c))
             needs[port] = 1
             initial[port] = 0
             candidates = []
-            for law in charters[a.provider,slot]:
+            for law in charters[c.office,c.slot]:
                 if not law.start <= a.day < law.end:
                     continue
-                for prior in producers[law.issuer,law.standing,a.bearer]:
-                    if prior.day < a.day:
+                for prior in producers[law.issuer,law.standing,c.bearer]:
+                    if prior.day < a.day and (not law.work or law.work==prior.work):
                         candidates.append((law,prior))
             if not candidates:
-                gaps.append((name,slot))
+                gaps.append((name,c))
             for law,prior in candidates:
                 todo.append(prior.name)
                 edge = sources[law]
                 used.append(edge)
-                rules.append(Activity(channel(name,slot,prior.name,edge[2]),2*a.day-1,
-                    (a.bearer,law.office,law.issuer),edge[2],
+                key = channel(port,prior.name,edge[2])
+                steps[key] = (prior.name,law,c,name)
+                rules.append(Activity(key,2*a.day-1,
+                    (c.bearer,law.office,law.issuer),edge[2],
                     requires={channel("standing",prior.name):1},yields={port:1},
                     veto=law.veto,admitted=True if edge[1] else None,
                     admission_known_at=as_of))
@@ -318,7 +345,9 @@ def constitute(documents, readings, *, site, edition, as_of, stocks, demand,
                               requires=needs,yields={token:1},uses=dict(a.spend),
                               veto=a.veto,admission_known_at=as_of))
     f = Field(site,edition,as_of,initial,rules,committed=committed)
-    return Formation(f,tuple(dict.fromkeys(used)),tuple(gaps),tuple(withheld),demand,tuple(sources.values()))
+    ordered = sorted(steps.items(),key=lambda p:(f.rules[p[0]].at,p[0]))
+    return Formation(f,tuple(dict.fromkeys(used)),tuple(gaps),tuple(withheld),demand,
+                     tuple(sources.values()),tuple(ordered))
 
 
 @dataclass(frozen=True)
@@ -419,7 +448,7 @@ def _questions(before, links, site, edition, as_of):
     for t in evidence:
         if live(t):
             by_slot[t.office,t.slot].append(t)
-            peers[t.slot,t.issuer,t.standing].append(t)
+            peers[t.slot,t.issuer,t.standing,t.work].append(t)
         elif isinstance(t,Practice) and t.bearer==goal.bearer and t.day<goal.day:
             offers[t.provider,t.standing].append(t)
     present = {(r.term.slot,r.term.issuer,r.term.standing) for r,_,_ in f.archive
@@ -429,15 +458,17 @@ def _questions(before, links, site, edition, as_of):
     for slot in goal.slots:
         for local in by_slot[goal.provider,slot]:
             for original in offers[local.issuer,local.standing]:
-                if (original.name not in links or links[original.name].axis not in b.markers
+                if ((local.work and local.work!=original.work) or original.name not in links or links[original.name].axis not in b.markers
                         or not any(original.name in r.activities for r in routes)):
                     continue
-                for shared in peers[slot,local.issuer,local.standing]:
+                for shared in peers[slot,local.issuer,local.standing,local.work]:
                     for alt in by_slot[shared.office,slot]:
                         key = slot,alt.issuer,alt.standing
                         if key in present:
                             continue
                         for substitute in offers[alt.issuer,alt.standing]:
+                            if alt.work and alt.work!=substitute.work:
+                                continue
                             if substitute.name in links and links[substitute.name].axis in b.markers:
                                 continue
                             paths[key].append(tuple(evidence[t] for t in

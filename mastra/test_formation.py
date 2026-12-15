@@ -49,7 +49,7 @@ def test_discover(tmp_path,monkeypatch):
     assert not discover_breaks(s,"XWYZ",tolerance=F(1,2)).breaks
 
 
-from mastra.formation import Practice, Recognition, Document, Interpretation, constitute, reopen
+from mastra.formation import Condition, Practice, Recognition, Document, Interpretation, constitute, reopen
 from mastra.referrals import Report
 
 
@@ -113,7 +113,7 @@ def test_institution_rewrites_question(tmp_path,monkeypatch,other):
         return reopen(s,r,b,f,correspondence(s),correspondence="generated term",
                       issuer=issue,jobs=1)
     before = examine(archive(cut=3))
-    assert before.formation.open_slots == (("circle","room"),)
+    assert before.formation.open_slots == (("circle",Condition("reader","circle","room")),)
     assert not before.revisions
     assert not before.alternatives and not calls
     assert not examine(archive(coin=0)).alternatives
@@ -172,3 +172,65 @@ def test_peer_precedent_is_only_a_question(tmp_path,monkeypatch):
     assert found.before.revisions[-1].tests[0].conclusion=="CONTRADICTED"
     assert found.after.revisions[-1].tests[0].conclusion=="NOT_CONTRADICTED"
     assert calls==[tuple("XWYPZ")]
+
+
+def hearing(*,past=True,independent=True,coin=1,work="hear both parties"):
+    # A registrar teaches a procedure, but can refuse to renew the venue.
+    # Only the cooperative needs the earlier facilitator and an actual room.
+    entries = [
+        ("Hall",0,"Day 1 seminar for the facilitator on "+work,
+         Practice("seminar",1,"facilitator","hall","attendance",veto=("registrar",),work=work)),
+        ("Hall",0,"Day 3 the hall may sponsor the reader at registrar discretion.",
+         Practice("official",3,"reader","hall","sponsorship",veto=("registrar",))),
+        ("Union",1,"Day 3 sponsorship requires a prepared facilitator and union premises.",
+         Practice("mutual",3,"reader","union","sponsorship",veto=("members",),conditions=(
+             Condition("facilitator","union","procedure"),Condition("union","union","venue")))),
+        ("Union",1,"Only the hall seminar on hearing both parties qualifies.",
+         Recognition("union","procedure","hall","attendance",1,5,work="hear both parties")),
+        ("Union",1,"A lease from the commons suffices.",
+         Recognition("union","venue","commons","lease",1,5)),
+        ("Commons",1,"Day 2 lease for a coin "+("by right" if independent else "by registrar assent"),
+         Practice("lease",2,"union","commons","lease",spend=(("coin",1),),
+                  veto=() if independent else ("registrar",))),
+        ("Board",1,"Day 4 a sponsored reader may challenge the registrar.",
+         Practice("appeal",4,"reader","board","public hearing",("sponsor",))),
+        ("Board",1,"Hall sponsorship accepted.",Recognition("board","sponsor","hall","sponsorship",1,5)),
+        ("Board",1,"Union sponsorship accepted.",Recognition("board","sponsor","union","sponsorship",1,5))]
+    docs,rs,accepted = materials(entries)
+    return constitute(docs,rs,admitted=accepted,site="town",edition="term",as_of=1,
+                      stocks={"coin":coin},demand="appeal",committed=("seminar",) if past else ())
+
+
+def test_past_instruction_can_move_authority_at_the_recipient(tmp_path):
+    from mastra.recipient import serve, Situated, refine
+    from rawlsing_next.tests.test_pre553_discovery_adaptive import _authority
+    from rawlsing_next.pre553_empirical_objects import exact_ref
+    def cuts(f):
+        return f.field.options(("appeal",)).cuts
+    live = hearing()
+    assert cuts(live)==(frozenset(("registrar","members")),)
+    for other in (hearing(past=False),hearing(independent=False),hearing(coin=0)):
+        assert cuts(other)==(frozenset(("registrar",)),)
+    wrong = hearing(work="follow the chair")
+    assert wrong.open_slots==(("mutual",Condition("facilitator","union","procedure")),)
+    e = fixture.acquire(tmp_path,"ALIGNED")
+    s = study(e)
+    s.learn("XWYZ")
+    s.learn("XWPQ")
+    trail,_ = s.explore(issuer=lambda axes:fixture.issue_followup(e,targets=axes)[0],budget=1)
+    finding = trail[0][1]
+    ref = exact_ref(finding.receipt.material()["source_query_ref"])
+    req = Situated("reader",live.field.scope,ref,"generated district",("0","0"),("appeal",))
+    _,(entry,) = serve(s,finding,_authority("MASTRA-TEST-ONLY"),live.field,[req])
+    sl = exact_ref(entry["empirical_slice"]["projection_ref"])
+    def reach(f):
+        return refine(s,finding,f.field,replace(req,history_scope=f.field.scope),
+                      slice_ref=sl,withdrawn=("registrar",))
+    secure,dependent = reach(live),reach(hearing(independent=False))
+    assert secure["source_full_case_law"]==dependent["source_full_case_law"]
+    assert secure["usable_in_model"] and not dependent["usable_in_model"]
+    assert secure["selection"] is None and secure["route_probability"] is None
+    route, = secure["material"].routes
+    steps = live.trace(route)
+    assert [t.name for t in steps if isinstance(t,Practice)]==["seminar","lease","mutual","appeal"]
+    assert steps[0].work=="hear both parties"
