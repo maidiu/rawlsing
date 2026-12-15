@@ -4208,6 +4208,70 @@ class ModernDevelopmentOwner:
             return result
     def close(self):self.db.close()
 
+def bind_checkpoint_material_cultural_pairs(request,response,owner,actor_cache=None):
+    """Qualify named historical courses/relations once at issuance.
+
+    This is NOT an option roster: the later own situated read determines
+    actual co-availability and whether the explicitly elected relation is
+    currently operative. No predicted source IDs or inherited permission.
+    """
+    needs={}
+    for event in response.get("prospective") or []:
+        for aid,policy in event["circumstances"].get("policies",{}).items():
+            rules=[q for q in policy.get("actions",[]) if "material_cultural_pair_match" in q]
+            if not rules:continue
+            policy_check(policy)
+            for q in rules:
+                m=q["material_cultural_pair_match"];op=q["action"]
+                selected=q["option_match"]["project_id"];other=m["other_project_ref"]
+                # The same existing pair can later be exercised in either direction.
+                pairs=((selected,op),(other,"SING" if op=="WORK" else "WORK"))
+                needs.setdefault(aid,set()).add((tuple(sorted(pairs)),m.get("relation_ref")))
+    if not needs:return 0
+    from um_sorok_organism.historical_vocal_livelihood import (
+        material_cultural_interactivity_standing,world_material_cultural_interactivity_standing,
+        MATERIAL_CULTURAL_INTERACTIVITY)
+    from um_sorok_organism.types import stable_id
+    actor_cache={} if actor_cache is None else actor_cache
+    context=request["context"];contexts=context.get("actor_contexts",{})
+    world=None;qualified=0
+    for aid,selectors in needs.items():
+        require(aid in contexts,"GEN_CHECKPOINT_MATERIAL_CULTURAL_ACTOR")
+        if aid not in actor_cache:actor_cache[aid]=owner.rt.ledger.actor(aid)[1]
+        actor=actor_cache[aid];projects=actor.get("projects",[])
+        index=contexts[aid].get("exact_analytic_domain_index",{}).get("projects",{})
+        require(actor.get("id")==aid and type(projects) is list
+                and index.get("count")==len(projects) and index.get("digest")==digest(projects),
+                "GEN_CHECKPOINT_MATERIAL_CULTURAL_PROJECTS_MOVED")
+        by_id={};relations={}
+        for p in projects:
+            by_id.setdefault(p.get("id"),[]).append(p)
+            for rec in p.get("interactivity_relations",[]):
+                relations.setdefault(rec.get("id"),[]).append((p,rec))
+        for pairs,ref in sorted(selectors,key=canonical):
+            for pid,op in pairs:
+                rows=by_id.get(pid,[])
+                require(len(rows)==1 and op in rows[0].get("means",[]),
+                        "GEN_CHECKPOINT_MATERIAL_CULTURAL_PROJECT_NOT_ISSUED")
+            if ref is not None:
+                hits=relations.get(ref,[])
+                require(len(hits)==1,"GEN_CHECKPOINT_MATERIAL_CULTURAL_RELATION_NOT_ISSUED")
+                p,rec=hits[0];basis=rec.get("basis") or {}
+                require(rec.get("status")=="ACTIVE" and basis.get("course_relation_kind")==MATERIAL_CULTURAL_INTERACTIVITY
+                        and basis.get("actor")==aid and basis.get("selected_project")==p.get("id")
+                        and set(pairs)=={(basis.get("selected_project"),basis.get("selected_operation")),
+                                          (basis.get("deferred_project"),basis.get("deferred_operation"))}
+                        and ref==stable_id("interactivity_relation",basis),
+                        "GEN_CHECKPOINT_MATERIAL_CULTURAL_RELATION_NOT_ISSUED")
+                if world is None:
+                    world=owner.rt.ledger.world(owner.rt.world_id)[1]
+                    require(world.get("clock")==context.get("clock"),"GEN_CHECKPOINT_MATERIAL_CULTURAL_WORLD_MOVED")
+                require(material_cultural_interactivity_standing(actor,basis)
+                        and world_material_cultural_interactivity_standing(world,actor,basis),
+                        "GEN_CHECKPOINT_MATERIAL_CULTURAL_RELATION_NOT_STANDING")
+            qualified+=1
+    return qualified
+
 def bind_checkpoint_expectation_sources(request,response,owner,actor_cache=None):
     """Bind future-affect selectors to expectations already constituted at issuance.
 
@@ -4566,6 +4630,8 @@ class CheckpointProvider:
             response=self.bind(request,raw)
             actor_cache={}
             rec["prospective_expectation_source_count"]=bind_checkpoint_expectation_sources(request,response,self.owner,actor_cache)
+            pair_count=bind_checkpoint_material_cultural_pairs(request,response,self.owner,actor_cache)
+            if pair_count:rec["prospective_material_cultural_pair_count"]=pair_count
             count=bind_checkpoint_singing_memory_sources(request,response,self.owner,actor_cache)
             if count:rec["prospective_singing_memory_source_count"]=count
             count=bind_checkpoint_relational_sources(request,response,self.owner,actor_cache)
