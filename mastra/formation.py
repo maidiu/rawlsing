@@ -227,11 +227,31 @@ class Tally:
 
 
 @dataclass(frozen=True)
+class Dispatch:
+    """A standing circular on issue, or on validation for a named slot.
+
+    Start, end and arrival are activity ticks. Each eligible act sends
+    a distinct receipt. Non-arrival is observable at the deadline.
+    """
+    edition: str
+    issuer: str
+    standing: str
+    bearer: str
+    audience: str
+    start: int
+    end: int
+    arrival: int
+    veto: tuple
+    validation: Condition | None = None
+    work: str = ""
+
+
+@dataclass(frozen=True)
 class Interpretation:
     document: str
     excerpt: str
     origin: str
-    term: Practice | Recognition | Ruling | Tally
+    term: Practice | Recognition | Ruling | Tally | Dispatch
 
 
 @dataclass(frozen=True)
@@ -1191,3 +1211,65 @@ def circulation(study,inquiry,record,*,common,admitted,offices,correspondence,
     def named(rows):
         return tuple((tuple(menu[i] for i in indices),result) for indices,result in rows)
     return condition,named(good),named(bad),todo
+
+
+@dataclass(frozen=True)
+class Distribution:
+    scope: tuple
+    # Notice, controlling parties, document, reading and triggering step.
+    channels: tuple
+    withheld: tuple
+    unmatched: tuple
+
+
+def distribution(formation,readings,*,admitted):
+    """Join admitted dispatch rules to the actual dated transmission graph."""
+    from dataclasses import asdict
+    from hashlib import sha256
+    from json import dumps
+    from mastra.horizon import Notice
+    f = formation.field
+    site,edition,cut,_ = f.scope
+    steps = dict(formation.transmissions)
+    admitted = frozenset(admitted)
+    channels,withheld,unmatched = [],[],[]
+    docs = {}
+    for d,r in readings:
+        t = r.term
+        if (not d.ref or docs.setdefault(d.ref,d)!=d or r.document!=d.ref
+                or type(t) is not Dispatch or type(d.published) is not int):
+            raise Held("ambiguous dispatch source")
+        if (d.site!=site or t.edition!=edition or d.published>cut or (d,r) not in admitted):
+            withheld.append((d,r))
+            continue
+        if (not r.origin or not r.excerpt.strip() or r.excerpt not in d.text
+                or not all((t.issuer,t.standing,t.bearer,t.audience))
+                or type(t.veto) is not tuple or not all(t.veto)
+                or not all(type(i) is int for i in (t.start,t.end,t.arrival))
+                or t.start>=t.end or (t.validation is not None and type(t.validation) is not Condition)):
+            raise Held("unbound dispatch")
+        found = False
+        for key,step in formation.transmissions:
+            if not t.start<=f.rules[key].at<t.end:
+                continue
+            if isinstance(step,Practice):
+                if t.validation is not None:
+                    continue
+                source = step
+            else:
+                prior,law,condition,_ = step
+                if t.validation!=condition:
+                    continue
+                source = steps[prior]
+            if ((source.provider,source.standing,source.bearer)!=(t.issuer,t.standing,t.bearer)
+                    or (t.work and t.work!=source.work)):
+                continue
+            if f.rules[key].at>=t.arrival or key in f.unknown:
+                raise Held("unresolved or mistimed dispatch")
+            digest = sha256(dumps([f.scope,key,asdict(d),asdict(r)],sort_keys=True).encode()).hexdigest()
+            notice = Notice(t.arrival,t.audience,digest,(source.standing,),(key,))
+            channels.append((notice,t.veto,d,r,step))
+            found = True
+        if not found:
+            unmatched.append((d,r))
+    return Distribution(f.scope,tuple(channels),tuple(withheld),tuple(unmatched))

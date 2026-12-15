@@ -457,11 +457,24 @@ def test_discovered_measurement(tmp_path,monkeypatch,other):
             assert all(result.instructions for _,result in good)
             # One body can control both institutional and information
             # channels. The librarian has no residual veto over past rent.
-            control = {minutes:{"clerk"},delayed:set(),seal_notice:{"porter","registrar"},
-                       direct:{"messenger"}}
+            from mastra.formation import Dispatch,Condition,distribution
+            def circular(audience,when,veto,validation=None,work="",date=1):
+                text = f"Send {work} minutes to {audience} at {when} via {veto} on {validation}."
+                doc = Document(text,"town",date,text)
+                term = Dispatch("test","circle","minutes","reader",audience,1,10,when,
+                                veto,validation,work)
+                return doc,Interpretation(text,text,"term circular",term)
+            papers = [circular("registrar",9,("clerk",)),circular("registrar",10,()),
+                      circular("hall",10,("porter","registrar"),Condition("reader","hall","seal")),
+                      circular("hall",10,("messenger",)),circular("hall",10,(),work="choir"),
+                      circular("hall",10,("later",),date=6),circular("hall",10,("unconfirmed",))]
+            archive = distribution(result.after.formation,papers,admitted=papers[:-1])
+            assert archive.withheld==tuple(papers[-2:]) and archive.unmatched==(papers[4],)
+            control = {n:v for n,v,*_ in archive.channels}
+            assert [n.via for n in control]==[("circle",),("circle",),(key,),("circle",)]
             _,supports,failures,unfinished = circulation(s,result.after,roll,common=public,
                 admitted={roll,public},offices=offices,correspondence="generated desks",
-                channels=news,admitted_channels=news,carriers=control)
+                channels=tuple(control),admitted_channels=control,carriers=control)
             assert unfinished is None
             assert {frozenset(names) for names,_ in supports}=={
                 frozenset(("registrar","clerk",last)) for last in ("porter","messenger")}
