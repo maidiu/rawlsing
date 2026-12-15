@@ -11,7 +11,7 @@ from um_sorok_organism.ordinary_occasions import drop_in_ref
 from um_sorok_organism.labor_dependency import CONTRIBUTION_POLICY,remunerated_contribution_basis
 
 class RemuneratedCulturalCourse(unittest.TestCase):
-    def arm(self,db,mode,articulation=None,portable=None,generativity=None,spoken=None,period_revision=None,period_continuation=None,care_receipt=False,care_checkpoint=None,prospective_affect=False):
+    def arm(self,db,mode,articulation=None,portable=None,generativity=None,spoken=None,period_revision=None,period_continuation=None,care_receipt=False,care_checkpoint=None,prospective_affect=False,care_period=False):
         stage={'action':'WAIT','notice':False,'trial':False,'takeup':False,'routine':False,'choice':None,'affect_phase':None}
         offered=[];seen=[]
         coarse_paid=mode.startswith('coarse_paid')
@@ -29,6 +29,15 @@ class RemuneratedCulturalCourse(unittest.TestCase):
         def policy(task,p):
             if task=='expression':return {'task':task,'surface':'Ordinary activity.',**({'speech':second_words if stage.get('speech_second') else spoken_words} if p.get('expression_phase')=='LEXICAL_REALIZATION_BEFORE_EXPERIENCE' else {})}
             if task=='prospective_course_election':
+                if stage.get('care_period_election'):
+                    rows=[q for q in p['options'] if q['option']['operation']=='CARE']
+                    self.assertEqual(len(rows),int(not carewithhold))
+                    if rows:
+                        q,=rows;c=q['course_constitution']
+                        self.assertEqual(q['particular_care_recipient_ref'],'nadia')
+                        self.assertEqual(c['particular_care_course_context'],{'recipient_ref':'nadia','operation':'CARE'})
+                        self.assertEqual({x['polarity'] for x in c.get('course_historical_currents',[])},{'APPROACH'} if mode=='wagecare_both' else set())
+                    return {'task':task,'selected_option_ids':[q['option']['option_id'] for q in rows]}
                 if stage.get('prospective_affect_election'):
                     self.assertEqual(p['accessible']['actor'],'a')
                     self.assertEqual(p['situated']['actor'],'a')
@@ -118,7 +127,7 @@ class RemuneratedCulturalCourse(unittest.TestCase):
                     self.assertEqual(len(rows),1);self.assertEqual(rows[0]['world_request']['addressed_party_ref'],'c')
                     self.assertFalse(any(q.get('project_id')=='particular-care' and q['operation']=='CARE' for q in p['practical_options']))
                     return {'task':task,'practical_option_id':rows[0]['option_id']}
-                if stage.get('wagecare'):
+                if stage.get('wagecare') or stage.get('care_period_training'):
                     rows=[q for q in p['practical_options'] if q.get('project_id')=='particular-care' and q['operation']=='CARE' and q['world_request']['addressed_party_ref']=='nadia']
                     self.assertEqual(len(rows),1);return {'task':task,'practical_option_id':rows[0]['option_id']}
                 if stage.get('feed_generation'):
@@ -160,6 +169,9 @@ class RemuneratedCulturalCourse(unittest.TestCase):
             if task=='development':
                 seen.append((p['actor']['id'],deepcopy(p['experience']['perceived_cues'])))
                 if p['actor']['id']!='a':return {'task':task,'candidates':[]}
+                if stage.get('care_period_training'):
+                    rows=[q for q in p.get('historically_possible_recurrent_routines',[]) if q['basis']['operation']=='CARE']
+                    return {'task':task,'candidates':[{'kind':'ACQUIRE_RECURRENT_ROUTINE','basis':rows[0]['basis'],'window_days':30,'hours_per_active_day':1.,'provisional_exposure_fraction':1.}]} if rows else {'task':task,'candidates':[]}
                 if stage.get('care_training'):
                     rows=[q for q in p.get('historically_possible_recurrent_routines',[]) if q['basis']['operation']=='FEED']
                     if rows:return {'task':task,'candidates':[{'kind':'ACQUIRE_RECURRENT_ROUTINE','basis':rows[0]['basis'],'window_days':30,'hours_per_active_day':1.,'provisional_exposure_fraction':1.,'food_units_per_active_day':1.}]}
@@ -359,6 +371,13 @@ class RemuneratedCulturalCourse(unittest.TestCase):
                     stage['affect_phase']=None;r.step('a',requested_action='REST');stage['affect_phase']=phase
                     self.assertEqual(r.step('a')['status'],'PERFORMED')
                 stage.update(choice=None,affect_phase=None);r.step('a',requested_action='REST')
+            if care_period:
+                stage['care_period_training']=True
+                for _ in range(3):
+                    self.assertEqual(r.step('a')['status'],'PERFORMED')
+                stage['care_period_training']=False;r.step('a',requested_action='REST')
+                a=r.ledger.actor('a')[1];routine,=[q for p in a['projects'] for q in p.get('recurrent_routines',[]) if q['operation']=='CARE']
+                care_ref=routine['id']
             r.register_sourcefree_work_regime({'grade':'EXPLICIT_SOURCEFREE_INSTITUTIONAL_SCENARIO','site':'home','controller':'music_venue','eligible_workers':['a'],'delegates':['b'],'source_ref':'fictional paid cultural contribution','remunerated_operation':'SING','contribution_policy':CONTRIBUTION_POLICY,**({'arrears_repayment_policy':'SOURCEFREE_PROPORTIONAL_ARREARS_FROM_ACTUAL_SALE_R1'} if arrears or mode in ('standing_repaid','coarse_paid_shortfall','coarse_paid_elected_shortfall') else {})})
             notice=r.ledger.world()[1]['work_regimes']['home']['terms_notice_ref']
             self.assertEqual(r.step('a',requested_action='INSPECT',object_ref=notice)['status'],'PERFORMED')
@@ -783,6 +802,26 @@ class RemuneratedCulturalCourse(unittest.TestCase):
                     extra=deepcopy(aa);extra['projects'].append({'id':'other-care','object':'Other actual concern','means':['CARE'],'addressed_party_ref':'c','status':'active'})
                     ww=r.ledger.world()[1]
                     if not carewithhold:self.assertIn('wage-care',{f['id'] for f in compose(materialize(extra,ww),actor_access(extra,ww)).recruited})
+                if care_period:
+                    from um_sorok_organism.prospective_course_selection import prospective_course_packet
+                    from um_sorok_organism.release_course_election import ordinary_own_course_options
+                    ww=r.ledger.world()[1];aa=r.ledger.actor('a')[1]
+                    packet=prospective_course_packet(ww,aa,2)
+                    rows=[q for q in packet['options'] if q['option']['operation']=='CARE']
+                    self.assertEqual(len(rows),int(not carewithhold))
+                    self.assertEqual(len([q for q in ordinary_own_course_options(ww,aa,2) if q['operation']=='CARE']),len(rows))
+                    if carewithhold:
+                        proc=deepcopy(ww['routine_source_registry'][care_ref]['process'])
+                        before=(r.ledger.world(),r.ledger.actors(),r.ledger.events())
+                        with self.assertRaisesRegex(ValueError,'PROSPECTIVE_BASELINE_DUPLICATES_ACQUIRED_CARE_SLOT'):
+                            r.background(2,[proc],electing_actor_ids=['a'])
+                        self.assertEqual((r.ledger.world(),r.ledger.actors(),r.ledger.events()),before)
+                    stage['care_period_election']=True
+                    result=r.background(2,[],electing_actor_ids=['a']);after=r.ledger.world()[1]
+                    self.assertEqual(after['public_history'],ww['public_history'])
+                    self.assertEqual(len([p for p in result['period']['processes'] if p['source_ref']==care_ref]),int(not carewithhold))
+                    self.assertEqual(len(after.get('reproductive_labor_periods',[]))-len(ww.get('reproductive_labor_periods',[])),int(not carewithhold))
+                    self.assertTrue(r.verify()['valid']);return
                 if mode in ('wagecare_withhold','wagecare_both'):
                     from um_sorok_organism.prospective_course_selection import prospective_course_packet
                     from um_sorok_organism.release_course_election import resolve_ordinary_own_course_election
@@ -1345,3 +1384,8 @@ class RemuneratedCulturalCourse(unittest.TestCase):
             for arm in ('checkpoint_transport_paid','checkpoint_transport_unseen','checkpoint_principal_paid','checkpoint_principal_unseen'):
                 with self.subTest(arm=arm):
                     self.arm(Path(d)/arm,'coarse_paid_elected_shortfall',period_continuation=arm)
+
+    def test_h579_particular_care_current_gates_elected_period(self):
+        for mode in ('wagecare_both','wagecare_carewithhold','wagecare_decline'):
+            with self.subTest(mode=mode),TemporaryDirectory() as d:
+                self.arm(Path(d)/'life',mode,care_period=True)

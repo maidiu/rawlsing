@@ -1831,7 +1831,7 @@ behavior. Optional received_payment only on REMUNERATED_CULTURAL is
 {relation:CURRENT|PREDECESSOR|EITHER,result:SHORTFALL|FULL_PAYMENT}; it
 matches actual personally received and historically qualified payment
 outcomes, not a projected wage or analyst's unseen accounting. For OTHER
-FEED in ORDINARY_OWN or RELEASE, optional recipient_ref matches the actual
+CARE or FEED in ORDINARY_OWN (FEED also in RELEASE), optional recipient_ref matches the actual
 particular addressee of the currently offered course. Optional
 received_provision requires recipient_ref and {result:SHORTFALL|FULL_DELIVERY};
 it matches the same actor's personally inspected prior delivery for that

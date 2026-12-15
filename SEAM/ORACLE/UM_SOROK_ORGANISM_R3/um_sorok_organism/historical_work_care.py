@@ -215,6 +215,19 @@ def remunerated_care_current_scope(form,action):
     return None
 
 
+def particular_remunerated_care_currents(situated,operation,project_ref,recipient_ref=None,singing_context=None):
+    """One already-recruited scope owner for micro and aggregate elections."""
+    rows=[]
+    for q in situated.get('currents',[]):
+        if q.get('kind')!='ACQUIRED_REMUNERATED_CARE_CURRENT':continue
+        sc=q['course_scope']
+        if q['action']!=operation or sc['project_ref']!=project_ref:continue
+        if operation=='SING' and singing_context!=sc.get('singing_course_context'):continue
+        if operation=='CARE' and recipient_ref!=sc.get('recipient_ref'):continue
+        rows.append(copy(q))
+    return rows
+
+
 def apply_remunerated_care_currents(situated,options):
     """Do not globally withhold singing or care on the strength of a
     concern of one actual remunerated course and one particular child."""
@@ -223,13 +236,8 @@ def apply_remunerated_care_currents(situated,options):
     for o in options:
         retained=[];suspended_projects=set()
         for alt in o.get('practical_alternatives',[]):
-            rows=[]
-            for q in currents:
-                sc=q['course_scope']
-                if q['action']!=alt.get('operation') or sc['project_ref']!=alt.get('project_id'):continue
-                if q['action']=='SING' and alt.get('singing_course_context')!=sc.get('singing_course_context'):continue
-                if q['action']=='CARE' and alt.get('world_request',{}).get('addressed_party_ref')!=sc.get('recipient_ref'):continue
-                rows.append(copy(q))
+            rows=particular_remunerated_care_currents(situated,alt.get('operation'),alt.get('project_id'),
+                alt.get('world_request',{}).get('addressed_party_ref'),alt.get('singing_course_context'))
             # The already qualified, separately constituted valuation of
             # this exact paid course also bears on its availability. Never
             # turn a generic project affect or unpaid valuation into a vote.

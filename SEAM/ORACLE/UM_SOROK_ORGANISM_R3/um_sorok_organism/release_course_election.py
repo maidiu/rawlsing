@@ -125,7 +125,7 @@ def _known_company(process):
 
 def _course_options(world,actor,days,*,received=None,ordinary_own=False):
     now=world['clock'];aid=actor['id'];site=world['positions'].get(aid)
-    out=[]
+    out=[];care_situated=None
     for ref,source in sorted(world.get('routine_source_registry',{}).items()):
         if (source.get('evidence_class')!=LIVED_CLASS or source.get('actor')!=aid
                 or source.get('location')!=site or not source['from_clock']<=now<now+days<=source['through_clock']):continue
@@ -140,6 +140,14 @@ def _course_options(world,actor,days,*,received=None,ordinary_own=False):
             if kind!='QUALIFIED_ROUTINE_PRACTICE' or p.get('mode') not in ('RECIPROCAL_COMPONENT_PRACTICE','PLURAL_COMPONENT_PRACTICE') or op!='SING':continue
         elif kind=='QUALIFIED_ROUTINE_PRACTICE' and (p.get('mode')!='SOLO_COMPONENT_PRACTICE' or op not in ('SING','PRACTICE')):continue
         if live_routine_situational_reason(world,{aid:actor},p) or not eligible(actor['body'],op)[0]:continue
+        if kind=='QUALIFIED_REPRODUCTIVE_CARE' and op=='CARE':
+            if care_situated is None:
+                from dataclasses import asdict
+                from .constitution import compose,materialize,actor_access
+                care_situated=asdict(compose(materialize(actor,world),actor_access(actor,world)))
+            from .historical_work_care import particular_remunerated_care_currents
+            currents=particular_remunerated_care_currents(care_situated,'CARE',p['routine_project_ref'],p['recipient'])
+            if {c['polarity'] for c in currents}=={'WITHHOLD'}:continue
         effective=realized_lived_process(world,p)
         q={'actor':aid,'location':site,'source_ref':ref,'operation':op,
             'project_ref':p['routine_project_ref'],'kind':kind,'start_clock':now,'days':days,
