@@ -491,12 +491,12 @@ class RemuneratedCulturalCourse(unittest.TestCase):
                     rows=own_course_rows(ww,'a','home',ww['clock']);rr,=[q for q in rows if q['source_ref']==ref]
                     self.assertEqual(rr['own_material_delivery'],{'wage_due_sourcefree_model':.25,'actual_paid_model':.1,'wage_arrears':.15})
                     if period_continuation:
-                        if period_continuation not in ('unseen','checkpoint_unseen','checkpoint_qualified_unseen'):
+                        if period_continuation not in ('unseen','checkpoint_unseen','checkpoint_qualified_unseen','checkpoint_transport_unseen','checkpoint_principal_unseen'):
                             self.assertEqual(r.step('a',requested_action='INSPECT',object_ref=nref)['status'],'PERFORMED')
                         else:self.assertEqual(r.step('a',requested_action='REST')['status'],'PERFORMED')
                         opening=r.ledger.world()[1];aa=r.ledger.actor('a')[1];now=opening['clock']
                         self.assertGreaterEqual(now,opening['routine_source_registry'][ref]['through_clock'])
-                        self.assertEqual(bool(received_course_history(opening,aa,'home',ref)),period_continuation not in ('unseen','checkpoint_unseen','checkpoint_qualified_unseen'))
+                        self.assertEqual(bool(received_course_history(opening,aa,'home',ref)),period_continuation not in ('unseen','checkpoint_unseen','checkpoint_qualified_unseen','checkpoint_transport_unseen','checkpoint_principal_unseen'))
                         nextref=r.register_historical_routine_source({**envelope,'start_clock':now,'end_clock':now+2,
                             'description':'Independently registered successor paid cultural window'})['source_ref']
                         from um_sorok_organism.prospective_course_statement import received_predecessor_remunerated_courses
@@ -505,7 +505,7 @@ class RemuneratedCulturalCourse(unittest.TestCase):
                         opt,=remunerated_period_options(opening,aa,2)
                         self.assertEqual(opt['source_ref'],nextref)
                         related=received_predecessor_remunerated_courses(opening,aa,opt)
-                        self.assertEqual(len(related),int(period_continuation not in ('unseen','checkpoint_unseen','checkpoint_qualified_unseen')))
+                        self.assertEqual(len(related),int(period_continuation not in ('unseen','checkpoint_unseen','checkpoint_qualified_unseen','checkpoint_transport_unseen','checkpoint_principal_unseen')))
                         self.assertEqual(received_predecessor_remunerated_courses(opening,r.ledger.actor('b')[1],opt),[])
                         self.assertEqual(received_predecessor_remunerated_courses(opening,aa,{**opt,'source_ref':ref}),[])
                         if related:
@@ -523,6 +523,7 @@ class RemuneratedCulturalCourse(unittest.TestCase):
                             qualified_cut=period_continuation.startswith('checkpoint_qualified_')
                             owner=ModernDevelopmentOwner(r,'a',str(Path(db).with_suffix('.checkpoint')),sourcefree_attested=True,
                                 qualified_interval_cuts=qualified_cut)
+                            generation=None
                             try:
                                 before=owner.snapshot()
                                 read={'kind':'ACTOR_PROSPECTIVE_COURSES','actor':'a','days':2}
@@ -536,24 +537,74 @@ class RemuneratedCulturalCourse(unittest.TestCase):
                                 with self.assertRaises(RecursionRefusal):policy_check({'prospective_courses':[{**rule,'option_id':'forged'}]})
                                 proposal=EventProposal('continued-paid-window',before.clock+3,'CONTINUE_ACTOR_LIFE',
                                     (owner.source_ref,),('a',),{'policies':{'a':own}}, {'mode':'ACTUAL','span':2})
-                                result=owner.realize('continued-paid-window',proposal,before)
-                                self.assertEqual(result.status,'REALIZED')
-                                successor=result.objective['interval']
-                                segments=successor.get('segments',[successor])
-                                self.assertEqual(result.consequences['local_semantic_tasks']['prospective_course_election'],len(segments))
-                                self.assertEqual(result.consequences['conditional_routes'][
-                                    'checkpoint_prospective_selected' if period_continuation in ('checkpoint_paid','checkpoint_qualified_paid') else 'checkpoint_prospective_abstained'],len(segments))
-                                self.assertEqual(result.objective['attempt'],'WAIT')
-                                self.assertEqual(owner.realize('continued-paid-window',proposal,before),result)
-                                successor=result.objective['interval']
-                            finally:owner.close()
+                                remote=period_continuation.startswith(('checkpoint_transport_','checkpoint_principal_'))
+                                if remote:
+                                    from dataclasses import replace
+                                    from modern_generation_port_r28 import ModernGeneration
+                                    from um_sorok_organism.live_psychological_llm import ExplicitDevelopmentalCheckpointProvider
+                                    from test_inference_handoffs_r1 import SONNET,DEEP,opts,body,system,reply
+                                    from test_modern_generation_port_r28 import event,retro
+                                    principal=period_continuation.startswith('checkpoint_principal_')
+                                    profile=replace(DEEP,checkpoint_scaffold=True,checkpoint_principal_policy=True) if principal else SONNET
+                                    calls=[]
+                                    def wire(request):
+                                        q=body(request);calls.append(q['mode'])
+                                        if q['mode']=='TERMINAL':
+                                            readback,=q['context']['selected_exact_analytic_reads']
+                                            self.assertEqual(readback['request'],read)
+                                            self.assertEqual(readback['value']['clock'],q['context']['clock'])
+                                            self.assertFalse(any(x['option'].get('remunerated_period_basis') for x in readback['value']['options']))
+                                            return reply(profile,{'retrospective':[[] for _ in q['previous']['events']] if principal else retro(q),'prospective':None})
+                                        self.assertEqual(q['mode'],'BOOTSTRAP')
+                                        self.assertIn('prospective_courses',system(request))
+                                        self.assertIn('ACTOR_PROSPECTIVE_COURSES',system(request))
+                                        self.assertEqual(q['context']['prospective_course_policy_contract']['maximum_rules'],8)
+                                        # Choose by type and personally received history, not a
+                                        # future option ID or hidden material state supplied by fixture.
+                                        conditional={**own,'prospective_courses':[{k:v for k,v in rule.items() if k!='source_ref'}]}
+                                        wait={'actions':[{'action':'WAIT'}],'formation':{'base':'NONE','rules':[]}}
+                                        if principal:
+                                            rows=[{'principal':'a','operation':'CONTINUE_ACTOR_LIFE','principal_policy':pol,'circumstances':{},
+                                                   **({'span':2} if i==0 else {})}
+                                                  for i,pol in enumerate([conditional,wait,wait])]
+                                        else:
+                                            ctx=q['context'];clock=ctx['clock']
+                                            rows=[event(ctx,'paid-window',clock+3,'a',{'a':conditional},span=2),
+                                                  event(ctx,'later-1',clock+4,'a',{'a':wait}),
+                                                  event(ctx,'later-2',clock+5,'a',{'a':wait})]
+                                        rows[-1]['circumstances']['next_analytic_reads']=[read]
+                                        return reply(profile,{'retrospective':None,'prospective':rows})
+                                    provider=ExplicitDevelopmentalCheckpointProvider(**opts(profile),sourcefree_checkpoint_attested=True,transport=wire)
+                                    generation=ModernGeneration(owner,provider,Path(db).with_suffix('.batch'),Path(db).with_suffix('.cycle'))
+                                    batch=generation.bootstrap()
+                                    record=batch['records'][0]
+                                    self.assertEqual(record['status'],'REALIZED')
+                                    objective=record['objective'];consequences=record['consequences']
+                                    self.assertEqual(len(batch['records']),3)
+                                    self.assertTrue(all(row['objective']['attempt']=='WAIT' for row in batch['records']))
+                                    generation.finish();generation.terminal_handoff()
+                                    self.assertTrue(generation.engine.verify())
+                                    self.assertEqual(calls,['BOOTSTRAP','TERMINAL'])
+                                else:
+                                    result=owner.realize('continued-paid-window',proposal,before)
+                                    self.assertEqual(result.status,'REALIZED')
+                                    self.assertEqual(owner.realize('continued-paid-window',proposal,before),result)
+                                    objective=result.objective;consequences=result.consequences
+                                successor=objective['interval'];segments=successor.get('segments',[successor])
+                                self.assertEqual(consequences['local_semantic_tasks']['prospective_course_election'],len(segments))
+                                self.assertEqual(consequences['conditional_routes'][
+                                    'checkpoint_prospective_selected' if period_continuation in ('checkpoint_paid','checkpoint_qualified_paid','checkpoint_transport_paid','checkpoint_principal_paid') else 'checkpoint_prospective_abstained'],len(segments))
+                                self.assertEqual(objective['attempt'],'WAIT')
+                            finally:
+                                if generation is not None:generation.close()
+                                else:owner.close()
                         else:successor=r.background(2,[],electing_actor_ids=['a'])
                         ww2=r.ledger.world()[1]
                         self.assertEqual(ww2['accounts'],opening['accounts'])
                         if checkpoint:self.assertEqual(ww2['public_history'][:len(opening['public_history'])],opening['public_history'])
                         else:self.assertEqual(ww2['public_history'],opening['public_history'])
                         segments=successor.get('segments',[successor])
-                        selected_paid=period_continuation in ('continue_paid','checkpoint_paid','checkpoint_qualified_paid')
+                        selected_paid=period_continuation in ('continue_paid','checkpoint_paid','checkpoint_qualified_paid','checkpoint_transport_paid','checkpoint_principal_paid')
                         for segment in segments:
                             p=segment['period'];settled,=segment['prospective_course_material_settlements']
                             statuses={q['source_ref']:q['status'] for q in settled['outcomes']}
@@ -1107,5 +1158,11 @@ class RemuneratedCulturalCourse(unittest.TestCase):
     def test_checkpoint_actor_local_period_election_uses_received_predecessor(self):
         with TemporaryDirectory() as d:
             for arm in ('checkpoint_paid','checkpoint_unseen','checkpoint_qualified_paid','checkpoint_qualified_unseen'):
+                with self.subTest(arm=arm):
+                    self.arm(Path(d)/arm,'coarse_paid_elected_shortfall',period_continuation=arm)
+
+    def test_native_and_principal_checkpoint_transports_elect_actual_periods(self):
+        with TemporaryDirectory() as d:
+            for arm in ('checkpoint_transport_paid','checkpoint_transport_unseen','checkpoint_principal_paid','checkpoint_principal_unseen'):
                 with self.subTest(arm=arm):
                     self.arm(Path(d)/arm,'coarse_paid_elected_shortfall',period_continuation=arm)

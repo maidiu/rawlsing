@@ -1815,7 +1815,30 @@ forced subsequent family stage. Do not invent private actor experience of
 genealogy/birth. Every actual next event will recheck current eligibility.
 
 actor_policy may contain actions (ordered conditional alternatives),
-formation, expression. actions:[{action:operation name, option_match?:{project_id?,
+formation, expression, and prospective_courses (only on a positive ACTUAL
+interval on CONTINUE_ACTOR_LIFE). Optional prospective_courses is a list of
+at most eight selectors {scope,operation,course,source_ref?,project_ref?,
+location?,received_payment?}. scope is ORDINARY_OWN, ORDINARY_COMPANY or
+RELEASE; course is REMUNERATED_CULTURAL (ORDINARY_OWN SING only) or OTHER.
+Each selector must bind exactly one fresh native actor-local issued option
+at interval entry. An absent or ambiguous match is non-election, not a
+refusal or fallback to an automatic course. An explicitly empty list is
+abstention; omitting this field retains the existing non-elective interval
+behavior. Optional received_payment only on REMUNERATED_CULTURAL is
+{relation:CURRENT|PREDECESSOR|EITHER,result:SHORTFALL|FULL_PAYMENT}; it
+matches actual personally received and historically qualified payment
+outcomes, not a projected wage or analyst's unseen accounting. A prior
+shortfall can be soliciting or inhibiting; choose the particular actor's
+meaning without presuming economic optimization. Each actor's policy is
+independent. Source windows, bodily limits, time, wages, actual supply,
+care, and matching company are settled by the native owners. Do not
+repeat selected courses in the authored period_ref. No future option IDs,
+automatic assent, fabricated daily acts, or guaranteed payment. An
+ACTOR_PROSPECTIVE_COURSES analytic read {kind,actor,days:1..30} on the final
+surface's next_analytic_reads asks for the then-current exact native
+opportunity packet; it is analyst evidence only, not an election or
+future authority. Existing qualified interval cuts reissue opportunities
+at their new actual entry cuts. actions:[{action:operation name, option_match?:{project_id?,
 world_request?:{material_object_ref?,addressed_party_ref?,operation?},binding_status?,
 grounds_status?,operation?,selected_self_meal_source?,selected_feeding_source?},project_id?:id,speech_intent?:nonblank <=500,rank_by?}].
 For EAT/FEED, only an actually offered explicit source refinement may match
