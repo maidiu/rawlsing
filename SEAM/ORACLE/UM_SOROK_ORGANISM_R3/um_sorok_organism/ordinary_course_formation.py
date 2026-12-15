@@ -7,6 +7,7 @@ from .types import copy,digest,stable_id,GRADE
 from .mediated_efficacy import settled_aggregate_practice_witness
 
 OPERATIONS=('PRACTICE','SING')
+FORMED_SOURCE='ACTUALLY_EXERCISED_HISTORICAL_FORM'
 
 def _get(owner,key,default=None):
     return owner.get(key,default) if isinstance(owner,dict) else getattr(owner,key,default)
@@ -53,6 +54,49 @@ def supported_own_cultural_sources(world,actor,operation):
                 'location':q['site'],'operation':operation,'end_clock':q['clock'],
                 'not_preexisting_motive_or_shared_affiliation':True})
     return sorted(out,key=lambda q:(q['end_clock'],q['lived_occasion_ref']))
+
+
+def _formed_source(owner,use,occurrence):
+    """One exact elected acquired-form exercise, also settled in the world."""
+    return {'source_kind':FORMED_SOURCE,'source_form_ref':use['source_form_ref'],
+            'exercise_use':copy(use),'world_occurrence':copy(occurrence),
+            'operation':use['operation'],'location':use['location'],
+            'end_clock':occurrence['occurrence_clock'],
+            'not_preexisting_end_or_transferred_means':True}
+
+
+def supported_own_formed_sources(world,actor,operation,location,before_clock):
+    from .historical_formation import (historical_form_standing_reader,
+        project_free_formation_source_rows,qualified_exercised_occurrence)
+    if operation not in OPERATIONS:return []
+    stands=historical_form_standing_reader(actor);out=[]
+    for f in actor.get('forms',{}).values():
+        if operation not in (f.get('historical_formation') or {}).get('qualified_operations',[]) or not stands(f):continue
+        for use in project_free_formation_source_rows(actor,f,location,before_clock):
+            if use['operation']!=operation:continue
+            occurrence=qualified_exercised_occurrence(world,actor,use)
+            if occurrence:
+                out.append(_formed_source(actor,use,occurrence));break
+    return sorted(out,key=lambda q:(q['end_clock'],q['exercise_use']['id']),reverse=True)
+
+
+def _formed_source_standing(owner,source,origin_clock):
+    from .historical_formation import historical_form_standing,project_free_formation_source_rows
+    use=source.get('exercise_use');occ=source.get('world_occurrence')
+    if not isinstance(use,dict) or not isinstance(occ,dict):return False
+    f=_get(owner,'forms',{}).get(source.get('source_form_ref'))
+    if (not f or use.get('source_form_ref')!=f.get('id') or use.get('as_of_clock')!=origin_clock
+            or use.get('use_kind')!='EXPLICIT_PROJECT_FREE_FORM_EXERCISE'
+            or use.get('operation')!=source.get('operation') or use.get('location')!=source.get('location')
+            or not historical_form_standing(owner,f)):return False
+    if use not in project_free_formation_source_rows(owner,f,source['location'],origin_clock,[use.get('episode_ref')]):return False
+    if (occ.get('id')!=stable_id('exercised_formation_occurrence',{k:v for k,v in occ.items() if k!='id'})
+            or occ.get('actor')!=_aid(owner) or occ.get('use_ref')!=use.get('id')
+            or occ.get('operation')!=use.get('operation') or occ.get('own_sign_ref') not in use.get('received_sign_refs',[])
+            or occ.get('not_settled_domain_effect_or_permission') is not True):return False
+    prior=_course_occurrence(owner,use['episode_ref'],use['operation'])
+    return bool(prior and prior['clock']==occ.get('occurrence_clock') and prior['location']==source['location']
+        and prior['sign_ref']==occ['own_sign_ref'] and source==_formed_source(owner,use,occ))
 
 
 def _own_focal(actor,experience,event_ref):
@@ -111,8 +155,13 @@ def possible_ordinary_course_end_bases(world,actor,experience,event_ref):
         arrival=next((a for a in reversed(arrivals) if cross_setting_course_relation(q,a,loc,clock)),None)
         if arrival is not None:eligible.append((q,arrival))
     eligible.sort(key=lambda pair:(pair[0]['end_clock'],digest(pair[0])),reverse=True)
+    # Existing ordinary-course sources keep their offer budget. A prior
+    # acquired organization can furnish another actual historical route.
+    eligible=eligible[:8]
+    if len(eligible)<8:
+        eligible.extend((q,None) for q in supported_own_formed_sources(world,actor,op,loc,clock)[:8-len(eligible)])
     out=[]
-    for source,arrival in eligible[:8]:
+    for source,arrival in eligible:
         body={'actor':actor['id'],'source':source,'origin_event':event_ref,
             'origin_experience_ref':experience['ref'],'origin_clock':clock,
             'focal_episode_ref':episode['id'],'focal_episode_digest':digest(episode),
@@ -156,6 +205,8 @@ def ordinary_course_end_standing(owner,basis):
             and p.get('own_status')=='PERFORMED' and q.get('unfinished_own_activity') is False
             and source.get('perceived_cue_ref') in q.get('received_sign_refs',[])
             and source.get('perceived_cue_ref') in p.get('received_cue_refs',[])):return False
+    elif source.get('source_kind')==FORMED_SOURCE:
+        if not _formed_source_standing(owner,source,basis['origin_clock']):return False
     elif source.get('source_kind') is None:
         practices=[q for q in _get(owner,'practice_exposures',[]) if q.get('id')==source.get('practice_ref')]
         if len(practices)!=1:return False
@@ -198,6 +249,9 @@ def ordinary_course_world_standing(world,actor,basis):
             from .practical_inquiry import personally_lived_public_destination_arrivals
             return arrival in personally_lived_public_destination_arrivals(world,actor,basis['location'],
                 after_clock=source['end_clock'],before_clock=basis['origin_clock'])
+        if source.get('source_kind')==FORMED_SOURCE:
+            from .historical_formation import qualified_exercised_occurrence
+            return qualified_exercised_occurrence(world,actor,source['exercise_use'])==source['world_occurrence']
         rows=[q for q in actor.get('practice_exposures',[]) if q.get('id')==source.get('practice_ref')]
         if len(rows)!=1:return False
         witness=settled_aggregate_practice_witness(world,actor,source['practice_ref'])
@@ -346,7 +400,7 @@ def ordinary_project_local_history_basis(actor,project,location,clock):
     if len(ends)!=1:return None
     end=ends[0];basis=end.get('ordinary_course_end_basis')
     if not basis or not ordinary_course_end_matches(actor,end):return None
-    if basis['source'].get('source_kind') not in (None,'PERSONALLY_LIVED_DROP_IN'):return None
+    if basis['source'].get('source_kind') not in (None,'PERSONALLY_LIVED_DROP_IN',FORMED_SOURCE):return None
     projected={**actor,'possible_ends':[{**end,'ordinary_course_source_unavailable':False}]}
     if not ordinary_course_project_available(projected,project,AccessibleEncounter(actor['id'],clock,location,[],[],[])):return None
     return basis
