@@ -1,7 +1,7 @@
-# MINE-B current frontier — J27
+# MINE-B current frontier — J28
 
-- J26 predecessor 33b720be22d69ed6dfd3aa1d5f641e3f0bf1ed0d preserved.
-- J27 [witnessed power comparison](B_R87_CARE_WITNESSED_POWER.md), [court](B_R87_CARE_WITNESSED_POWER_COURT/native_care_witnessed_power.py). 32 actual native arms baseline/variant normal/-O exact. Witnessed third-party adversity in moved site now qualifies optional KEEP/SUSPEND with exact later packet/effect; same-site/foreign/absent entire records conserved.
-- Cumulative J1–27: 260 controlled component checks, 266 native arms, 152 offline mock dispatches. Not all rerun this turn.
-- Wider HQ_CURRENTNESS_HOLD, R87 unselected, active C RED, NO_CHANGE; A sole common writer.
-- Next actual institutionally enacted pantry power and qualified local refunction; verify owner successor and current common receiving.
+- J27 predecessor 4786f653dc123fa8977146e59acc4251d17e3e77 conserved.
+- J28 [actual institutional sanction comparison](B_R88_CARE_SANCTION_POWER.md), [court](B_R88_CARE_SANCTION_POWER_COURT/native_care_sanction_power.py). 32 native arms normal/-O exact, actual inspection/install/paid sanction, actor received outward sign distinct from objective subject. Variant moved-site refunction qualifies; same-site/foreign/absent arms unchanged.
+- Cumulative J1–28: 260 controlled component checks, 298 native arms, 152 offline mock dispatches; not all rerun this turn.
+- A R88 actual/R89 evidence e1bd09a150cac468121ea3779189ee9b8311ca42, R45 selected, RUH R2 unselected, active C RED, wider HQ_CURRENTNESS_HOLD, NO_CHANGE; A sole common writer.
+- Next exact recruitment standing and owner reconciliation, no parallel source owner.
