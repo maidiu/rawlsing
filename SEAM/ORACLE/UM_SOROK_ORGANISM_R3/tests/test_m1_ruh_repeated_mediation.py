@@ -10,7 +10,7 @@ from um_sorok_organism.constitution import materialize,actor_access,compose
 from um_sorok_organism.slow_recurrence import situated_recurrence_context
 
 class RepeatedConfiguration(unittest.TestCase):
-    def arm(self,polarity,form_mode=None,symbolic_mode=None,participation_mode=None,cross_mode=None,recursive_mode=None):
+    def arm(self,polarity,form_mode=None,symbolic_mode=None,participation_mode=None,cross_mode=None,recursive_mode=None,competition=False):
         packets=[];counts=[];mediation=[];history=[];formation_offers=[]
         recognition_offers=[]
         phase={'speech':False,'words':'Quiet need not be something you earn.'}
@@ -114,7 +114,7 @@ class RepeatedConfiguration(unittest.TestCase):
                             'content':'Quiet can be mine without being a reward.',
                             'cues':['speech'],'scope':{'locations':['home']},'enables':[],
                             'access':'articulated'},
-                    'source_links':[{'source_form_ref':'recurrent-tension','relation':'RECRUITS',
+                    'source_links':[{'source_form_ref':'recurrent-tension','relation':'COMPETES' if competition else 'RECRUITS',
                                      'direction':'FROM_NEW_FORM'}],
                     'formation_basis':{'experience_ref':e['ref'],'cue_refs':[q['current_sign_ref']],
                          'prior_episode_refs':[target['origin_episode_ref']],
@@ -131,6 +131,8 @@ class RepeatedConfiguration(unittest.TestCase):
                 q=offers[0]
                 self.assertEqual((q['mediator_ref'],q['target_ref'],q['source_operation'],q['receiving_operation']),
                                  ('articulation','recurrent-tension','REST','EAT'))
+                if competition:self.assertEqual(q['edge']['competing_relation'],'COMPETES')
+                else:self.assertNotIn('competing_relation',q['edge'])
                 prior=[q['source_episode_ref']]
                 if cross_mode:
                     self.assertEqual(q['source_location'],'home')
@@ -304,7 +306,7 @@ class RepeatedConfiguration(unittest.TestCase):
                     a=r.ledger.actor('a')[1];world=r.ledger.world()[1]
                     self.assertEqual('articulation' in a['forms'],symbolic_mode=='admit')
                     situated=compose(materialize(a,world),actor_access(a,world))
-                    self.assertEqual('recurrent-tension' in {q['id'] for q in situated.recruited},symbolic_mode=='admit')
+                    self.assertEqual('recurrent-tension' in {q['id'] for q in situated.recruited},symbolic_mode=='admit' and not competition)
                     if symbolic_mode=='admit':
                         f=a['forms']['articulation'];formation=f['historical_formation'];basis=formation['symbolic_recognition_basis']
                         self.assertTrue(historical_form_standing(a,f))
@@ -318,10 +320,20 @@ class RepeatedConfiguration(unittest.TestCase):
                         self.assertEqual(r.step('b')['status'],'PERFORMED')
                         a=r.ledger.actor('a')[1];world=r.ledger.world()[1]
                         self.assertNotIn('articulation',{q['id'] for q in compose(materialize(a,world),actor_access(a,world)).recruited})
+                        if competition:
+                            # Supply the target's independent sensory route.
+                            # This injected priming act is not the later
+                            # independently elected source exercise.
+                            x=r.step('a',requested_action='REST')
+                            self.assertEqual((x['attempt'],x['status']),('REST','PERFORMED'))
                         phase['words']=basis['received_words']
                         self.assertEqual(r.step('b')['status'],'PERFORMED')
                         a=r.ledger.actor('a')[1];world=r.ledger.world()[1]
-                        self.assertIn('recurrent-tension',{q['id'] for q in compose(materialize(a,world),actor_access(a,world)).recruited})
+                        situated=compose(materialize(a,world),actor_access(a,world))
+                        self.assertIn('recurrent-tension',{q['id'] for q in situated.recruited})
+                        if competition:
+                            self.assertIn({'a':'articulation','b':'recurrent-tension','reason':'ADMITTED_COMPETITION'},
+                                          situated.disagreements)
                         if participation_mode:
                             phase.update(speech=False,participation='elect')
                             q=r.step('a');self.assertEqual((q['attempt'],q['status']),('REST','PERFORMED'))
@@ -443,6 +455,11 @@ class RepeatedConfiguration(unittest.TestCase):
                             ('admit','injected'),('admit','omit_arrival'),('forge','elected')):
             with self.subTest(mode=mode,travel=travel):
                 self.arm('APPROACH','admit',symbolic_mode='admit',participation_mode=mode,cross_mode=travel)
+
+    def test_actual_competing_symbolic_powers_can_participate_without_resolution(self):
+        for mode in ('admit','decline','omit','forge'):
+            with self.subTest(mode=mode):
+                self.arm('APPROACH','admit',symbolic_mode='admit',participation_mode=mode,competition=True)
 
     def test_symbolically_constituted_power_becomes_later_symbolic_ingredient(self):
         for mode in ('admit','decline','omit','forge'):
