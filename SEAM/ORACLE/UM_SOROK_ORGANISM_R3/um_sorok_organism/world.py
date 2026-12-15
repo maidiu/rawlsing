@@ -1808,7 +1808,12 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
     bodily_rows=settle_work_beat(world,actors,event_summary,loc)
     if bodily_rows:event_summary['bodily_material_effect_refs']=[x['id'] for x in bodily_rows]
     if bodily_support_receipt is not None and status=='PERFORMED':event_summary['bodily_material_effect_refs']=[bodily_support_receipt['receipt_ref']]
-    settle_finite_hall_window(world)
+    # A trained remunerated contribution is already materially settled at
+    # this clock. Complete its exact event/sign linkage before the same
+    # clock's independently due household allocation reads that source.
+    # All other actions preserve their existing common boundary ordering.
+    contribution_boundary=(output=='REMUNERATED_CONTRIBUTION_PERFORMED' and claim_ref is not None)
+    if not contribution_boundary:settle_finite_hall_window(world)
     bodily_material_history(world)
     # New cues are actual public world consequences, not actor introspection.
     # World effects persist even when no participant currently perceives them.
@@ -2120,6 +2125,9 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
     # Explicit source identity survives unrelated same-clock transport tails.
     event_summary['primary_occurrence_cue_ref']=sign['id']
     public_event['primary_occurrence_cue_ref']=sign['id']
+    if contribution_boundary:
+        settle_finite_hall_window(world)
+        bodily_material_history(world)
     from .earned_household_cash import payment_sign, terms_sign, history as earned_cash_history
     if attempt.action=='WORK' and status=='PERFORMED' and claim_ref is not None:
         pay_ref=payment_sign(world,aid,claim_ref,loc)
