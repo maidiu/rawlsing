@@ -77,6 +77,9 @@ class Revision:
     tests: tuple
     request: tuple | None
     held: tuple
+    # Cumulative domain cells charged to fresh acquisitions in this call.
+    spent: int = 0
+    deferred: tuple = ()
 
 
 def _marker_status(study,r,domains):
@@ -237,16 +240,23 @@ def _test(study,field,account,evidence,offers,route_budget):
     return replace(tests[0],atlas=atlas,branches=tuple(tests[1:]))
 
 
-def confront(study,accounts,*,offers,issuer=None,jobs=0,route_budget=128,cover=False):
+def confront(study,accounts,*,offers,issuer=None,jobs=0,route_budget=128,cover=False,
+             fresh_cells=None):
     """Test competing field accounts. Buy the smallest individually decisive
     observation first, then reopen every implication with the new evidence.
     With cover=True prefer retained answers, then a single offered joint
     containing every currently selected measurement on this common frame.
-    This minimizes fresh calls for this cover, not expected total cost.
+    fresh_cells caps the sum of nominal joint sizes of fresh jobs, including
+    rejected returns. Retained projections are free against this cap.
+    With no affordable full cover, prefer the offer settling the most
+    pending decisions by containment, then fewer cells.
     """
     accounts,offers = tuple(accounts),tuple(map(tuple,offers))
     if (not accounts or type(jobs) is not int or jobs<0 or (jobs and issuer is None)):
         raise ValueError("supply accounts and finite authorized job budget")
+    if fresh_cells is not None and (type(fresh_cells) is not int or fresh_cells<0):
+        raise ValueError("nonnegative fresh cell budget required")
+    spent = 0
     history = []
     held = {}
     while True:
@@ -262,29 +272,43 @@ def confront(study,accounts,*,offers,issuer=None,jobs=0,route_budget=128,cover=F
         cost = lambda q:(prod(len(domains[x]) for x in q),len(q))
         menu.sort(key=cost)
         tests = tuple(_test(study,field,a,evidence,menu,route_budget) for field,a in accounts)
-        pending = tuple(dict.fromkeys(t.proof.selected for root in tests for t in (root,*root.branches)
-                                      if t.conclusion=="UNRESOLVED"))
+        pending = [t.proof.selected for root in tests for t in (root,*root.branches)
+                   if t.conclusion=="UNRESOLVED"]
         request = min(pending,key=cost,default=None)
-        if cover and pending:
-            # Under exact full-case incidence, equality of this joint implies
-            # equality of every selected marginal. Do not invent a new offer.
-            needed = set().union(*pending)
-            shared = [q for q in menu if needed<=set(q)]
-            candidates = dict.fromkeys([*shared,*sorted(pending,key=cost)])
-            request = next((q for q in candidates if study.project(q)["answer"] is not None),
-                           shared[0] if shared else request)
+        deferred = []
+        if pending and (cover or fresh_cells is not None):
+            # An offered joint settles at least the decisions whose selected
+            # axes it contains. A favourable answer can settle more.
+            def coverage(q):
+                axes = set(q)
+                return sum(axes.issuperset(p) for p in pending)
+            candidates = [q for q in dict.fromkeys(menu) if coverage(q)]
+            if cover:
+                candidates.sort(key=lambda q:-coverage(q))  # stable cell cost ties
+            request = None
+            for q in candidates:
+                if study.project(q)["answer"] is not None:
+                    request = q
+                    break
+                if fresh_cells is not None and spent+cost(q)[0]>fresh_cells:
+                    deferred.append((q,cost(q)[0]))
+                elif request is None:
+                    request = q
         history.append(Revision(tuple(p.receipt.ref for p in study.panels.values()),
-                                tests,request,tuple(held.items())))
+                                tests,request,tuple(held.items()),spent,tuple(deferred)))
         if not request:
             break
         before = study.calls
         try:
             received,fresh = _receive(study,request,issuer if jobs else None)
         except Held as exc:
-            jobs -= study.calls-before
+            fresh = study.calls-before
+            jobs -= fresh
+            spent += fresh*cost(request)[0]
             held[request] = str(exc)
             continue
         jobs -= fresh
+        spent += fresh*cost(request)[0]
         if not received:
             break
     return tuple(history)

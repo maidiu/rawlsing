@@ -298,3 +298,73 @@ def test_successor_local_cover(tmp_path,monkeypatch):
     assert replayed.grounds==final.grounds
     assert [[b.observation for b in t.branches] for t in replayed.tests]==[
         [b.observation for b in t.branches] for t in final.tests]
+
+
+@pytest.mark.parametrize("shift",[False,True])
+def test_successor_measurement_economy(tmp_path,monkeypatch,shift):
+    from mastra.inquiry import Study
+    from mastra.predict import cells
+    from mastra.referrals import Search
+    e,s = reports(tmp_path,monkeypatch,shift)
+    search = Search(tuple("XWYZ"),s.positions,tuple(s.meanings[k] for k in s.positions),
+                    "quarter limit at each position")
+    cases = [(f,replace(a,tolerance=F(1,4),search=search)) for f,a in successor_cases(s)]
+    menu = ("YP","YPQ","XWYP","XWYPQ")
+
+    def fresh():
+        t = Study(s.cold,s.basis_ref,s.refs,s.meanings,s.positions)
+        for panel in s.panels:
+            t.learn(panel)
+        return t
+
+    def run(name,cover):
+        t = fresh()
+        output = tmp_path/name
+        output.mkdir()
+        jobs = []
+        def issue(q):
+            product,_,elapsed = issue_followup(dict(e,products=output),targets=q)
+            jobs.append((q,elapsed))
+            return product
+        trail = confront(t,cases,offers=menu,issuer=issue,jobs=4,cover=cover)
+        assert t.calls==len(jobs) and not trail[-1].request
+        sizes = [(''.join(q),len(cells(t.panels[q].receipt))) for q,_ in jobs]
+        print("shift",shift,name,sizes,"publisher seconds",sum(dt for _,dt in jobs))
+        assert trail[0].grounds==tuple(p.receipt.ref for p in s.panels.values())
+        return t,trail[-1],sizes
+
+    adaptive,a,small = run("individual",False)
+    _,b,wide = run("shared",True)
+    def answers(r):
+        return [(t.account.position,t.conclusion,t.clauses) for root in r.tests
+                for t in (root,*root.branches)]
+    assert answers(a)==answers(b)
+    assert wide==[("XWYPQ",32)] and small[0]==("YP",4)
+    assert small==[("YP",4)]+([("XWYP",16)] if shift else [])
+    assert a.spent==sum(n for _,n in small) and b.spent==32
+    assert all(t.conclusion!="UNRESOLVED" for t in a.tests)
+    # With a single 16-cell job available the planner can choose a partial
+    # cover. Check the actual result, not just the initial bound.
+    bounded = fresh()
+    destination = tmp_path/"bounded"
+    destination.mkdir()
+    def acquire(q):
+        return issue_followup(dict(e,products=destination),targets=q)[0]
+    plan = confront(bounded,cases,offers=menu,issuer=acquire,jobs=1,cover=True,fresh_cells=16)
+    assert plan[0].request==tuple("XWYP") and (tuple("XWYPQ"),32) in plan[0].deferred
+    assert bounded.calls==1 and plan[-1].spent==16
+    assert answers(plan[-1])==answers(a)
+    # A retained smaller answer should take precedence over fresh issuance.
+    t = fresh()
+    t.acquired.append(adaptive.acquired[0])
+    e["path"].unlink()
+    reused = confront(t,cases,offers=menu,cover=True,fresh_cells=0)
+    assert reused[0].request==tuple("YP") and t.calls==0
+    assert reused[-1].spent==0 and not reused[-1].request
+    assert bool(reused[-1].deferred)==shift
+    assert any(b.conclusion=="UNRESOLVED" for r in reused[-1].tests for b in r.branches)==shift
+    if not shift:
+        assert answers(reused[-1])==answers(a)
+    else:
+        missing = confront(t,cases,offers=("YP",),cover=True)[-1]
+        assert any(t.conclusion=="NO_SUFFICIENT_OFFER" for t in missing.tests[1].branches)
