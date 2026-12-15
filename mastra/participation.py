@@ -127,6 +127,20 @@ def _slots(field,model,focus,table):
     return slots
 
 
+def _assignment(material,choices,slots,x):
+    # Exact assignments for one candidate schedule. No variable per
+    # respondent, and no independent draw on each successive activity.
+    placed = {r:{c:z.FreshBool("assigned") for c in x} for r in slots}
+    for r,links in slots.items():
+        row = placed[r]
+        active = z.Or(*(choices[k] for k,_,_ in links))
+        material.append(z.Sum([z.If(t,1,0) for t in row.values()])==z.If(active,1,0))
+        for k,cells,assumption in links:
+            material.append(z.Implies(z.And(choices[k],assumption),z.Or(*(row[c] for c in cells))))
+    usage = {c:z.Sum([z.If(row[c],1,0) for row in placed.values()]) for c in x}
+    return placed,usage
+
+
 def reach(study,field,model,demands,*,minimum,offers=(),withdrawn=(),
           budget=128,cell_budget=65536):
     """Can at least minimum roles be realized together, given full foresight?
@@ -176,16 +190,8 @@ def reach(study,field,model,demands,*,minimum,offers=(),withdrawn=(),
         roles.append(z.Or(*(z.And(*(choices[k] for k in p)) for p in paths)))
     material.append(z.AtLeast(*roles,minimum))
 
-    # Exact assignments for one candidate schedule. No variable per
-    # respondent, and no independent draw on each successive activity.
-    placed = {r:{c:z.FreshBool("assigned") for c in x} for r in slots}
-    for r,links in slots.items():
-        row = placed[r]
-        active = z.Or(*(choices[k] for k,_ in links))
-        material.append(z.Sum([z.If(t,1,0) for t in row.values()])==z.If(active,1,0))
-        for k,cells in links:
-            material.append(z.Implies(choices[k],z.Or(*(row[c] for c in cells))))
-    usage = {c:z.Sum([z.If(row[c],1,0) for row in placed.values()]) for c in x}
+    guarded = {r:[(k,cells,True) for k,cells in links] for r,links in slots.items()}
+    placed,usage = _assignment(material,choices,guarded,x)
     outer.add(*material,*(usage[c]<=x[c] for c in x))
     inner.add(*material,*(usage[c]<=y[c] for c in y))
     sources = tuple(dict.fromkeys(v.source for v in bounds))
@@ -235,3 +241,85 @@ def investigate(study,field,model,demands,*,minimum,offers,issuer=None,jobs=0,
         if not received:
             return tuple(trail)
         jobs -= fresh
+
+
+@dataclass(frozen=True)
+class LinkChallenge:
+    record: object
+    sources: tuple
+    assumptions: tuple
+    conflicts: tuple
+    revisions: tuple
+    trials: int
+
+
+def challenge_links(study,field,model,record,*,admitted,budget=128,cell_budget=65536):
+    """Confront proposed practice/profile requirements with a dated record.
+
+    A hypothesis is the same sourced profile requirement across its linked
+    activities. Relaxing it preserves everyone and every material condition.
+    No unrecorded decision is treated as false.
+    """
+    from mastra.field import Record
+    from mastra.predict import monotone_boundary
+
+    if type(budget) is not int or budget<1:
+        raise ValueError("positive inquiry budget required")
+    if (type(record) is not Record or record not in admitted or not record.source
+            or record.scope!=field.scope or type(record.through) is not int
+            or record.through>field.scope[2] or not record.decisions
+            or len(dict(record.decisions))!=len(record.decisions)
+            or any(k not in field.rules or field.rules[k].at>record.through
+                   or type(v) is not bool for k,v in record.decisions)):
+        raise Held("unbound practice record")
+    basis,domains,bounds = study.evidence()
+    focus = _bind(study,field,model,basis,domains)
+    rules,marginal,_,_,_ = _system(domains,basis,bounds,(Event(focus,frozenset()),),cell_budget)
+    table = marginal(focus)
+    slots = _slots(field,model,focus,table)
+    if len(slots)*len(table)>cell_budget:
+        raise Held("cohort assignment exceeds budget")
+    choices = field.choices
+    solver = z.Solver()
+    solver.set(timeout=10000)
+    solver.add(*field.solver.assertions(),*(choices[k]==v for k,v in record.decisions))
+    if _check(solver)==z.unsat:
+        raise Held("record contradicts independent material conditions")
+    solver.add(*rules)
+    if _check(solver)==z.unsat:
+        raise Inconsistent("no common finite cohort")
+    groups = tuple(dict.fromkeys((link.source,link.profile) for link in model.links))
+    enforce = {g:z.FreshBool("requirement") for g in groups}
+    guards = {r:[] for r in slots}
+    for link in model.links:
+        guards[link.bearer].append(enforce[link.source,link.profile])
+    guarded = {r:[(k,cells,g) for (k,cells),g in zip(links,guards[r])]
+               for r,links in slots.items()}
+    material = []
+    placed,usage = _assignment(material,choices,guarded,table)
+    solver.add(*material,*(usage[c]<=table[c] for c in table))
+    switches = tuple(enforce.values())
+    if _check(solver,*(z.Not(v) for v in switches))==z.unsat:
+        raise Held("cohort cannot supply the distinct recorded participants")
+    cache = {}
+    def trial(relaxed):
+        if relaxed not in cache:
+            if len(cache)>=budget:
+                raise Held("incomplete link challenge")
+            state = _check(solver,*(z.Not(v) if i in relaxed else v
+                                    for i,v in enumerate(switches)))
+            cache[relaxed] = None
+            if state==z.sat:
+                m = solver.model()
+                cache[relaxed] = (_counts(table,m),
+                    tuple(k for k,v in choices.items() if z.is_true(m.eval(v))),
+                    {r:c for r,row in placed.items() for c,v in row.items() if z.is_true(m.eval(v))})
+        return cache[relaxed] is not None
+
+    # A maximal failing relaxation leaves a minimal incompatible conjunction.
+    # A minimal passing relaxation gives a candidate revision and a witness.
+    good,bad,_ = monotone_boundary(tuple(range(len(groups))),trial,bool)
+    conflicts = tuple(tuple(g for i,g in enumerate(groups) if i not in keys) for keys,_ in bad)
+    revisions = tuple((tuple(groups[i] for i in keys),cache[keys]) for keys,_ in good)
+    return LinkChallenge(record,tuple(dict.fromkeys(b.source for b in bounds)),groups,
+                         conflicts,revisions,len(cache))

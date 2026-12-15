@@ -179,3 +179,36 @@ def test_compressed_injections():
     n,laws,work = _allocations({"a":500000,"b":500000},dict.fromkeys(range(64),"ab"),64)
     assert n==perm(1000000,64) and work==64
     assert all(v=={"a":Fraction(1,2),"b":Fraction(1,2)} for v in laws.values())
+
+
+def test_dated_practice_refutes_joint_requirement(tmp_path,monkeypatch):
+    from mastra.field import Record
+    from mastra.participation import challenge_links
+    e,s = generated(tmp_path,monkeypatch,True)
+    f,m,roles = care(s,6)
+    record = Record(f.scope,2,tuple((k,True) for k in f.rules if k.startswith("meet")),
+                    "generated attendance record")
+    def challenge(item,**kw):
+        return challenge_links(s,f,m,item,admitted=(item,),**kw)
+    # One completion fits before measuring the joint. This is no confirmation.
+    early = challenge(record)
+    assert early.conflicts==() and early.revisions[0][0]==()
+    investigation = investigate(s,f,m,roles,minimum=6,offers=("YP",),
+        issuer=lambda axes:issue_followup(e,targets=axes)[0],jobs=1)
+    assert investigation[-1].conclusion=="IMPOSSIBLE"
+    e["path"].unlink()
+    result = challenge(record)
+    assert result.conflicts==(result.assumptions,) and len(result.assumptions)==2
+    assert {drop for drop,_ in result.revisions}=={(a,) for a in result.assumptions}
+    for drop,(counts,acts,people) in result.revisions:
+        assert len(people)==6 and len(acts)==12
+        assert counts['"1"','"1"']==5
+    # Omission of the sixth attendance permits an explanation without it.
+    assert not challenge(replace(record,decisions=record.decisions[:-1])).conflicts
+    with pytest.raises(Held,match="independent material"):
+        challenge(replace(record,decisions=record.decisions+(("leave0",False),)))
+    with pytest.raises(Held,match="incomplete link"):
+        challenge(record,budget=1)
+    with pytest.raises(Held,match="unbound practice"):
+        challenge_links(s,f,m,record,admitted=())
+    assert s.calls==1
