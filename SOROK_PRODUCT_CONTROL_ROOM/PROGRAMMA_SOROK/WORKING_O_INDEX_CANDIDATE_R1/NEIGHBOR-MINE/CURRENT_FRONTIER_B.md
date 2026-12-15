@@ -1,7 +1,7 @@
-# MINE-B current frontier — J25
+# MINE-B current frontier — J26
 
-- J24 predecessor 3e87715066f1096f3338be27b97d129823441a00 conserved.
-- J25 [native cross-site care](B_R87_CARE_CROSS_SITE.md), [court](B_R87_CARE_CROSS_SITE_COURT/native_care_cross_site.py). 8 actual native arms normal/-O exact. Legal mixed-site origin practice and transferred practice recruit but current local revision qualifier requires both original costs at that site, producing verified asymmetry.
-- Cumulative J1–25: 250 controlled component checks, 202 native arms, 152 offline mock dispatches; not all rerun this turn.
-- R87 unselected; active C RED; wider HQ_CURRENTNESS_HOLD, NO_CHANGE. A sole common writer.
-- Next: bounded sourcewise comparison retaining current-site scope and exact historical source identity but permitting actually received adverse at a different site; report to owner, not adopt.
+- J25 predecessor 3f020663509e9bd85658b4ae3c659b0f6e30c066, actual geographic transfer/revision asymmetry.
+- J26 [site-separated historical qualification alternative](B_R87_CARE_SITE_ALTERNATIVE.md), [driver](B_R87_CARE_SITE_ALTERNATIVE_COURT/native_care_cross_site_alternative.py), [delta](B_R87_CARE_SITE_ALTERNATIVE_COURT/care_cross_site_delta.py). Exact older C final copy, one existing source reader reused; 20 new native arms, 12 identical same-site regression arms, 10 analytical source-cut checks; normal/-O exact. Local suspension preserved. No adoption.
+- Cumulative J1–26: 260 controlled component checks, 234 native arms, 152 offline mock dispatches. Not all rerun this turn.
+- Wider HQ_CURRENTNESS_HOLD, R87 unselected, active C RED, NO_CHANGE. A sole common writer.
+- Next: actual witnessed third-party adverse and refunction under current local conditions, then owner candidate/currentness reconciliation.
