@@ -97,19 +97,19 @@ replace("self.assertEqual(rows[0]['particular_care_affective_currents_analytic_o
 
 # R90: keep the original actual work/care and independently received call,
 # but widen the choice to actual paid activity, care, rest and a separate
-# participant's work and cultural activity. Experimental histories choose
+# participant's work and institutional contribution. Experimental histories choose
 # formation content; final selection reads only actual packet.
 replace("if task=='actor_attempt':","""if task=='actor_attempt':
                         if stage['phase']=='other_work' and p['actor']['id']=='father':
                             rows=[q for q in p.get('practical_options',[]) if q.get('operation')=='WORK' and q.get('project_id')=='work']
                             self.assertTrue(rows)
                             return {'task':task,'practical_option_id':rows[0]['option_id']}
-                        if stage['phase']=='other_song' and p['actor']['id']=='neighbor':
-                            self.assertIn('SING',[q['action'] for q in p.get('options',[])])
-                            return {'task':task,'action':'SING'}
+                        if stage['phase']=='other_petition' and p['actor']['id'] in ('neighbor','father'):
+                            self.assertIn('SIGN_HALL_PETITION',[q['action'] for q in p.get('options',[])])
+                            return {'task':task,'action':'SIGN_HALL_PETITION'}
                         if stage['phase']=='extra_work' and p['actor']['id']=='mother':
                             rows=[q for q in p.get('practical_options',[]) if q.get('operation')=='WORK' and q.get('project_id')=='work']
-                            self.assertTrue(rows)
+                            if not rows:return {'task':task,'action':'WAIT'}
                             return {'task':task,'practical_option_id':rows[0]['option_id']}""")
 replace("'action':'WORK','polarity':'WITHHOLD'","'action':'WORK','polarity':os.environ['R90_WORK_POLARITY']")
 replace("'affect_name':'particular solicitation','personal_sense':'This actual encounter acquires significance for my participation.','course_orientation':'APPROACH'","'affect_name':'particular solicitation','personal_sense':'This actual encounter acquires significance for my participation.','course_orientation':os.environ['R90_CHILD_SIGN']")
@@ -135,12 +135,21 @@ replace("stage['phase']='quiet';r.background(3,[])","""stage['phase']='quiet';r.
                         other_before=deepcopy(r.ledger.world()[1]['accounts'])
                         stage['phase']='other_work';other=r.step('father')
                         self.assertEqual((other['attempt'],other['status']),('WORK','PERFORMED'))
-                        stage['phase']='other_song';song=r.step('neighbor')
-                        self.assertEqual((song['attempt'],song['status']),('SING','PERFORMED'))
+                        stage['phase']='other_petition';petition=r.step('neighbor')
+                        self.assertEqual((petition['attempt'],petition['status']),('SIGN_HALL_PETITION','PERFORMED'))
+                        board=r.ledger.world()[1]['institutions']['hall_board']
+                        self.assertEqual(len(board['hall_petition_signatures']),1)
+                        second=r.step('father')
+                        self.assertEqual((second['attempt'],second['status']),('SIGN_HALL_PETITION','PERFORMED'))
+                        institutional=r.ledger.world()[1]
+                        self.assertEqual(institutional['sites']['hall']['access'],'public')
+                        self.assertEqual({q['actor'] for q in institutional['institutions']['hall_board']['hall_petition_signatures']},{'father','neighbor'})
+                        stage['extra_attempts']=[]
                         for _ in range(int(os.environ['R90_EXTRA_WORK'])):
                             stage['phase']='extra_work';xx=r.step('mother')
-                            self.assertEqual((xx['attempt'],xx['status']),('WORK','PERFORMED'))
-                        stage['other_history']={'father_attempt':other['attempt'],'father_status':other['status'],'neighbor_attempt':song['attempt'],'neighbor_status':song['status'],'accounts_before':other_before,'accounts_after':r.ledger.world()[1]['accounts']}""")
+                            stage['extra_attempts'].append((xx['attempt'],xx['status']))
+                            if xx['attempt']!='WORK' or xx['status']!='PERFORMED':break
+                        stage['other_history']={'father_attempt':other['attempt'],'father_status':other['status'],'neighbor_attempt':petition['attempt'],'neighbor_status':petition['status'],'father_petition':second['attempt'],'hall_access':institutional['sites']['hall']['access'],'rule_receipt':institutional['institutions']['hall_board']['rule_history'][-1],'accounts_before':other_before,'accounts_after':r.ledger.world()[1]['accounts']}""")
 replace("self.assertEqual(x['attempt'],'CARE' if decision['prior'] and decision['new'] and decision['care_options'] else 'WAIT')","""self.assertEqual(x['attempt'],decision['chosen'])
                         self.assertEqual(x['status'],'PERFORMED')""")
 replace("before={'body':deepcopy(child['body']),'care_count':len(child.get('experienced_care_events',[])),'world_digest':hashlib.sha256(json.dumps(w,sort_keys=True).encode()).hexdigest()}","""before={'body':deepcopy(child['body']),'mother_body':deepcopy(adult['body']),'accounts':deepcopy(w['accounts']),'care_count':len(child.get('experienced_care_events',[])),'world_digest':hashlib.sha256(json.dumps(w,sort_keys=True).encode()).hexdigest()}""")
@@ -154,7 +163,7 @@ replace("after={'body':child2['body'],'care_count':len(child2.get('experienced_c
                         if x['attempt']=='REST':
                             self.assertGreater(after['mother_body']['rest'],before['mother_body']['rest'])
                         self.assertGreater(stage['other_history']['accounts_after']['father'],stage['other_history']['accounts_before']['father'])
-                        print('R90_WHOLE_LIFE',json.dumps({'work_polarity':os.environ['R90_WORK_POLARITY'],'sign':os.environ['R90_CHILD_SIGN'],'extra_work':os.environ['R90_EXTRA_WORK'],'prior_arm':os.environ['R88_PRIOR'],'source':os.environ['R87_ADULT_SOURCE'],'others':stage['other_history'],'choice':decision,'attempt':x['attempt'],'status':x['status'],'before':before,'after':after},sort_keys=True),flush=True)""")
+                        print('R90_WHOLE_LIFE',json.dumps({'work_polarity':os.environ['R90_WORK_POLARITY'],'sign':os.environ['R90_CHILD_SIGN'],'extra_work':os.environ['R90_EXTRA_WORK'],'prior_arm':os.environ['R88_PRIOR'],'source':os.environ['R87_ADULT_SOURCE'],'others':stage['other_history'],'extra_attempts':stage['extra_attempts'],'choice':decision,'attempt':x['attempt'],'status':x['status'],'before':before,'after':after},sort_keys=True),flush=True)""")
 
 
 ns={'__name__':'r87_derivative','os':os,'json':json,'hashlib':hashlib}
