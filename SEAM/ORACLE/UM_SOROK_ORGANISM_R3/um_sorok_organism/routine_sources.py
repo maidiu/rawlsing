@@ -74,6 +74,18 @@ def register_sourcefree_period_envelope(world,actors,spec):
                 or not qualified_project_exercise_basis(actors[actor],p,x,op,location,world['clock'])):
             raise ValueError('PROJECT_SOURCE_NO_ACTUAL_SELECTED_EXERCISE')
         developmental={'practice_project_ref':p,'project_exercise_ref':x,'practice_operation':op}
+    if spec.get('operation')=='SING' and spec['kind']=='QUALIFIED_WAGE_LABOR' or 'remunerated_project_ref' in spec or 'prior_contribution_claim_index' in spec:
+        from .labor_dependency import remunerated_contribution_basis,historical_remunerated_contribution
+        pid=spec.get('remunerated_project_ref');index=spec.get('prior_contribution_claim_index')
+        if developmental or spec['kind']!='QUALIFIED_WAGE_LABOR' or spec.get('operation')!='SING' or not isinstance(pid,str):
+            raise ValueError('REMUNERATED_PERIOD_UNQUALIFIED_SOURCE_SCOPE')
+        current=remunerated_contribution_basis(world,actors[actor],pid)
+        prior=historical_remunerated_contribution(world,actor,index,actors[actor])
+        if (not current or not prior or prior['site']!=location or prior['contract_ref']!=current['contract_ref']
+                or world['material_claims'][index-1]['actual_acquired_contribution_basis']['project_ref']!=pid):
+            raise ValueError('REMUNERATED_PERIOD_REQUIRES_ACTUAL_PRIOR_CONTRIBUTION')
+        developmental={'remunerated_wage_source':{'project_ref':pid,'prior_contribution':prior,
+            'registration_basis':current,'not_an_actor_election_of_future_daily_work':True}}
     # An explicitly bounded supplementary course is not inferred from age,
     # capacity, affection, or another actor's admission. It is a separate
     # fictional world premise, confined to one actual recipient and site.
@@ -151,6 +163,16 @@ def verify_qualified_period_envelope(world,process,start_clock,days):
                        'practice_operation':source['practice_operation']}
     elif 'practice_project_ref' in process or 'project_exercise_ref' in process:
         raise ValueError('PROJECT_ROUTINE_UNREGISTERED_BASIS')
+    if source.get('remunerated_wage_source') is not None:
+        from .labor_dependency import qualified_remunerated_period_source
+        scope=qualified_remunerated_period_source(world,source['id'])
+        if (not scope or process.get('operation')!='SING' or process.get('remunerated_project_ref')!=scope['project_ref']
+                or process.get('prior_contribution_claim_index')!=scope['prior_contribution']['claim_index']):
+            raise ValueError('REMUNERATED_PERIOD_SOURCE_SCOPE_MISMATCH')
+        developmental['remunerated_wage_source']=scope
+    elif (source['kind']=='QUALIFIED_WAGE_LABOR' and process.get('operation')=='SING' or 'remunerated_project_ref' in process or 'prior_contribution_claim_index' in process):
+        raise ValueError('REMUNERATED_PERIOD_UNREGISTERED_SOURCE')
+    if 'remunerated_wage_source' in process or 'remunerated_wage_opening' in process:raise ValueError('REMUNERATED_PERIOD_BASIS_MUST_BE_OWNER_DERIVED')
     if source.get('feeding_policy') is not None:
         if (source['evidence_class']!=SCENARIO_CLASS
                 or source['kind']!='QUALIFIED_MATERIAL_FEEDING'
@@ -834,7 +856,7 @@ def live_routine_situational_reason(world,actors,process):
     return None
 
 
-def lived_work_permission_boundaries(world,actor,site,start,end):
+def lived_work_permission_boundaries(world,actor,site,start,end,*,operation='WORK'):
     """The existing wage-regime owner's inclusive sanctions are temporal facts.
 
     Only actual permission changes at known boundaries matter. This avoids
@@ -850,8 +872,8 @@ def lived_work_permission_boundaries(world,actor,site,start,end):
             for t in (item.get('start_clock'),item.get('through_clock',-1)+1):
                 if type(t) is int and start<t<=end:times.add(t)
     permission_changes={t for t in times
-            if work_permission({**world,'clock':t-1},actor,site)!=
-               work_permission({**world,'clock':t},actor,site)}
+            if work_permission({**world,'clock':t-1},actor,site,operation=operation)!=
+               work_permission({**world,'clock':t},actor,site,operation=operation)}
     # Exact capacity-source transitions require the same temporal split,
     # even if two consecutive windows happen to have equal ceilings.
     return sorted(permission_changes|set(recurring_work_capacity_boundaries(world,actor,site,start,end)))

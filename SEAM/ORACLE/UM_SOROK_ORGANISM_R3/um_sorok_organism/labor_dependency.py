@@ -615,6 +615,8 @@ def _qualified_debts(world,regime,clock):
             valid=(source.get("end_clock")==due_clock and
                    source.get("grade")=="SOURCEFREE_QUALIFIED_AGGREGATE_WAGE" and
                    source.get("wage_arrears")==float(amount))
+            if regime.get('remunerated_operation')=='SING' or source.get('contribution_operation') is not None:
+                valid=valid and qualified_aggregate_remunerated_contribution(world,source,as_of) is not None
         due=_money(source.get("wage_due" if "material_claim_index" in debt else "wage_due_sourcefree_model"),"ORIGINAL_WAGE_DUE")
         paid=_money(source.get("wage" if "material_claim_index" in debt else "actual_paid_model"),"ORIGINAL_WAGE_PAID")
         if (Decimal(str(due))!=Decimal(str(paid))+amount or not valid or type(due_clock) is not int or due_clock<0
@@ -803,6 +805,8 @@ def _uncommitted_paid_wage(world,regime,who,site):
                 src.get('kind')!='QUALIFIED_WAGE_LABOR' or
                 not src.get('from_clock',end)<=start<end<=src.get('through_clock',-1)):
             raise ValueError('R19_UNQUALIFIED_AGGREGATE_WAGE_PROVENANCE')
+        if (regime.get('remunerated_operation')=='SING' or row.get('contribution_operation') is not None) and not qualified_aggregate_remunerated_contribution(world,row,world['clock']):
+            raise ValueError('R19_UNQUALIFIED_AGGREGATE_REMUNERATED_CONTRIBUTION')
         actual=_money(row.get('actual_paid_model'),'AGGREGATE_WAGE_PAID')
         due=_money(row.get('wage_due_sourcefree_model'),'AGGREGATE_WAGE_DUE')
         arrears=_money(row.get('wage_arrears'),'AGGREGATE_WAGE_ARREARS')
@@ -1093,4 +1097,60 @@ def historical_remunerated_contribution(world,worker,index,actor=None):
             'period_ref':p['id'],'allocation_ref':allocations[0]['id'],'contract_ref':b['contract_ref'],
             'payment_sign_ref':ref,'work_sign_ref':ev['primary_occurrence_cue_ref'],
             'not_actor_causal_knowledge_or_current_contract':True}
+    except (KeyError,TypeError,ValueError,ArithmeticError):return None
+
+
+def qualified_remunerated_period_source(world,ref):
+    """Exact declared coarse premise with a real preceding contribution.
+    No new actor election, source authority or current work permission.
+    """
+    try:
+        row=world['routine_source_registry'][ref];scope=row['remunerated_wage_source']
+        a=row['actor'];site=row['location'];opening=scope['registration_basis'];prior=scope['prior_contribution']
+        if (row['kind']!='QUALIFIED_WAGE_LABOR' or row['evidence_class']!='EXPLICIT_SOURCEFREE_HISTORICAL_FIXTURE'
+                or row['id']!=ref or ref!=stable_id('routine_sourcefree_envelope',{'world':world['id'],'actor':a,
+                    'kind':row['kind'],'location':site,'start':row['from_clock'],'end':row['through_clock'],
+                    'max_hours':row['max_hours_per_active_day'],'description':row['description'],'remunerated_wage_source':scope})
+                or opening['id']!=stable_id('remunerated_contribution_basis',{k:v for k,v in opening.items() if k!='id'})
+                or opening['actor']!=a or opening['site']!=site or opening['operation']!='SING'
+                or opening['project_ref']!=scope['project_ref'] or opening['clock']!=row['registered_at_world_clock']
+                or prior['clock']>opening['clock'] or scope['not_an_actor_election_of_future_daily_work'] is not True
+                or historical_remunerated_contribution(world,a,prior['claim_index'])!=prior
+                or world['material_claims'][prior['claim_index']-1]['actual_acquired_contribution_basis']['project_ref']!=scope['project_ref']
+                or prior['contract_ref']!=opening['contract_ref']):return None
+        return copy(scope)
+    except (KeyError,TypeError,ValueError,ArithmeticError):return None
+
+
+def qualified_aggregate_remunerated_contribution(world,row,as_of):
+    """Rejoin settled paid cultural hours to the incumbent period receipt.
+    The period is not an autobiography, a new practice dose or a micro-act.
+    Works at the actual due boundary before the outer historical period row
+    is appended; the allocation owner has already settled and conserved it.
+    """
+    try:
+        scope=qualified_remunerated_period_source(world,row['source_ref'])
+        opening=row['remunerated_wage_opening'];start=row['start_clock'];end=row['end_clock'];a=row['worker'];site=row['site']
+        source=world['routine_source_registry'][row['source_ref']]
+        if (not scope or row.get('contribution_operation')!='SING' or row.get('no_individual_singing_events_or_additional_practice_dose') is not True
+                or row.get('physical_goods_output')!='NOT_INFERRED_WITHOUT_MATERIAL_PRODUCTION_MODEL'
+                or not source['from_clock']<=start<end<=min(as_of,source['through_clock'])
+                or source['actor']!=a or source['location']!=site
+                or opening['clock']!=start or opening['actor']!=a or opening['site']!=site or opening['operation']!='SING'
+                or opening['project_ref']!=scope['project_ref'] or opening['contract_ref']!=scope['registration_basis']['contract_ref']
+                or opening['regime_ref']!=row['work_regime_ref'] or opening['regime_ref']!=scope['registration_basis']['regime_ref']
+                or opening['id']!=stable_id('remunerated_contribution_basis',{k:v for k,v in opening.items() if k!='id'})
+                or row['id']!=stable_id('aggregate_wage_work',{'world':world['id'],'worker':a,'controller':row['controller'],
+                    'source':row['source_ref'],'start':start,'days':end-start})):return None
+        allocs=[q for q in world.get('historical_time_allocations',[]) if row['id'] in q.get('wage_period_refs',[])]
+        if len(allocs)!=1:return None
+        alloc=allocs[0];expected={'wage_ref':row['id'],'wage_digest':digest(row),'source_ref':row['source_ref'],
+            'opening_basis_ref':opening['id'],'reserve_claim_ref':row['simultaneous_reserve_claim_ref']}
+        if (alloc['start_clock']!=start or alloc['end_clock']!=end or alloc.get('source_qualified_process_refs',[]).count(row['source_ref'])!=1
+                or alloc.get('remunerated_wage_period_witnesses',[]).count(expected)!=1):return None
+        reserve=[q for q in alloc['simultaneous_body_reserve_claims'] if q['id']==expected['reserve_claim_ref']]
+        if (len(reserve)!=1 or reserve[0]['actor']!=a or reserve[0]['source_ref']!=row['source_ref'] or reserve[0]['kind']!='QUALIFIED_WAGE_LABOR'
+                or round(reserve[0]['modeled_hours'],3)!=row['modeled_labor_hours']
+                or reserve[0]['realized_rest_expenditure_model']!=row['worker_rest_expenditure_model']):return None
+        return expected
     except (KeyError,TypeError,ValueError,ArithmeticError):return None

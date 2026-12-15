@@ -63,6 +63,9 @@ def aggregate_source(world,actor,row,as_of):
             or len(proc)!=1 or proc[0].get('kind')!='QUALIFIED_WAGE_LABOR'
             or proc[0].get('actor')!=actor or proc[0].get('location')!=site):
         raise ValueError('EARNED_REVIEW_AGGREGATE_PROCESS')
+    from .labor_dependency import qualified_aggregate_remunerated_contribution
+    if (world.get('work_regimes',{}).get(site,{}).get('remunerated_operation')=='SING' or row.get('contribution_operation') is not None) and not qualified_aggregate_remunerated_contribution(world,row,as_of):
+        raise ValueError('EARNED_REVIEW_UNQUALIFIED_AGGREGATE_REMUNERATED_CONTRIBUTION')
     paid=_money(row.get('actual_paid_model'));due=_money(row.get('wage_due_sourcefree_model'))
     unpaid=_money(row.get('wage_arrears'))
     if Decimal(str(paid))+Decimal(str(unpaid))!=Decimal(str(due)):
