@@ -227,6 +227,9 @@ class WorkCareLife(unittest.TestCase):
             peers=[adult('father','Father','workshop')] if obstructed else []
             if direction_mode:
                 w['sites']['workshop']['stock']=80
+                # Independently granted material use, never permission
+                # inferred from the new concern or the repair facility.
+                w['sites']['workshop']['material_use_grants']=['mother','father']
                 w['holdings']={'mother':{'food':30},'father':{'food':20},'nadia':{'food':20}}
                 a['projects'].append({'id':'repair_training','object':'ordinary maintenance',
                                        'means':['REPAIR'],'status':'active'})

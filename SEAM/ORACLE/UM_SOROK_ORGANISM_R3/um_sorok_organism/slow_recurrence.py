@@ -63,6 +63,8 @@ def _coactivation_configuration(actor, path, episode, form_stands, origin_clocks
         from .relational_metabolism import _direct_recurrent_current_partition
         rows=r['operative_direct_currents']
         if (not _direct_recurrent_current_partition(actor['forms'],rows)
+                or before!=episode['clock']-1
+                or rows!=sorted(rows,key=lambda q:(q['form_ref'],q['polarity']))
                 or any(q['form_ref'] not in direct or q['operation']!=episode['actor_felt_attempt']
                        or q['meaning_digest']!=r.get('form_meaning_digests',{}).get(q['form_ref'])
                        or q['origin_digest']!=origins[q['form_ref']] for q in rows)
