@@ -10,7 +10,7 @@ from um_sorok_organism.constitution import materialize,actor_access,compose
 from um_sorok_organism.slow_recurrence import situated_recurrence_context
 
 class RepeatedConfiguration(unittest.TestCase):
-    def arm(self,polarity,form_mode=None,symbolic_mode=None,participation_mode=None,cross_mode=None,recursive_mode=None,competition=False,care_mode=None,inhabited=None):
+    def arm(self,polarity,form_mode=None,symbolic_mode=None,participation_mode=None,cross_mode=None,recursive_mode=None,competition=False,care_mode=None,inhabited=None,revised=False):
         packets=[];counts=[];mediation=[];history=[];formation_offers=[]
         recognition_offers=[]
         phase={'speech':False,'words':'Quiet need not be something you earn.'}
@@ -43,6 +43,7 @@ class RepeatedConfiguration(unittest.TestCase):
                     o,q=choices[0]
                     if participation_mode=='omit':return {'task':task,'practical_option_id':o['option_id']}
                     return {'task':task,'practical_option_id':o['option_id'],'historical_form_exercise_ref':q['id']}
+                if phase.get('participation')=='revise':return {'task':task,'action':'REST'}
                 if phase.get('participation')=='second_elect':
                     choices=[(o,q) for o in p['practical_options'] for q in o.get('historical_form_exercise_choices',[])
                              if o['operation']=='EAT' and q['source_form_ref']=='symbolic-meal']
@@ -128,6 +129,15 @@ class RepeatedConfiguration(unittest.TestCase):
                          'symbolic_recognition_basis_ref':'invented' if symbolic_mode=='forge' else q['id']}}]}
             if phase.get('participation') in ('travel_inspect','travel_move'):
                 return {'task':task,'candidates':[]}
+            if phase.get('participation')=='revise':
+                offers=p.get('historically_possible_reconstitutive_relation_revisions',[])
+                q,=[q for q in offers if q['basis']['source_form_ref']=='articulation'
+                     and q['basis']['target_form_ref']=='recurrent-tension']
+                self.assertIn('SUPPORTS',q['allowed_relations'])
+                phase['revision_offer']=deepcopy(q)
+                return {'task':task,'candidates':[{'kind':'REVALUE_RELATION',
+                    'relation_id':q['basis']['relation_ref'],'new_relation':'SUPPORTS',
+                    'reconstitution_basis_ref':q['basis_ref']}]}
             if phase.get('participation')=='receive':
                 offers=p.get('historically_possible_symbolic_participations',[])
                 phase['participation_offers']=deepcopy(offers)
@@ -380,6 +390,15 @@ class RepeatedConfiguration(unittest.TestCase):
                             self.assertIn({'a':'articulation','b':'recurrent-tension','reason':'ADMITTED_COMPETITION'},
                                           situated.disagreements)
                         if participation_mode:
+                            if revised:
+                                phase.update(speech=False,participation='revise')
+                                self.assertEqual(r.step('a')['status'],'PERFORMED')
+                                aa=r.ledger.actor('a')[1]
+                                edge=next(l for l in aa['links'] if l['source']=='articulation' and l['target']=='recurrent-tension')
+                                self.assertEqual(edge['relation'],'SUPPORTS')
+                                phase['revision']=deepcopy(edge['relational_history'][-1])
+                                phase.update(speech=True,participation=None)
+                                self.assertEqual(r.step('b')['status'],'PERFORMED')
                             phase.update(speech=False,participation='elect')
                             q=r.step('a');self.assertEqual((q['attempt'],q['status']),('REST','PERFORMED'))
                             aa=r.ledger.actor('a')[1];source=aa['evidence_paths'][-1]
@@ -423,6 +442,17 @@ class RepeatedConfiguration(unittest.TestCase):
                             if formed:
                                 f=a['forms']['symbolic-meal'];b=f['historical_formation']['symbolic_participation_basis']
                                 self.assertTrue(historical_form_standing(a,f))
+                                if revised:
+                                    rev=phase['revision'];row=b['edge']
+                                    self.assertEqual(row['operative_revision_ref'],rev['reconstitutive_revision']['id'])
+                                    self.assertEqual(row['operative_revision_event_ref'],rev['event'])
+                                    cut=deepcopy(a)
+                                    cut['evidence_paths']=[p for p in cut['evidence_paths'] if p['event']!=rev['event']]
+                                    self.assertFalse(historical_form_standing(cut,f))
+                                    self.assertTrue(historical_form_standing(cut,cut['forms']['articulation']))
+                                    cut=deepcopy(a);edge=next(l for l in cut['links'] if l['id']==row['edge_ref'])
+                                    edge['relational_history']=[];edge['relation']='RECRUITS'
+                                    self.assertFalse(historical_form_standing(cut,f))
                                 if cross_mode:
                                     from um_sorok_organism.historical_formation import world_qualified_formation_view
                                     from um_sorok_organism.slow_recurrence import qualified_material_symbolic_participation_refs
@@ -531,6 +561,9 @@ class RepeatedConfiguration(unittest.TestCase):
         for mode in ('admit','decline','omit','forge'):
             with self.subTest(mode=mode):
                 self.arm('APPROACH','admit',symbolic_mode='admit',participation_mode=mode,competition=True)
+
+    def test_revalued_symbolic_relation_becomes_later_participation_ingredient(self):
+        self.arm('APPROACH','admit',symbolic_mode='admit',participation_mode='admit',revised=True)
 
     def test_symbolically_constituted_power_becomes_later_symbolic_ingredient(self):
         for mode in ('admit','decline','omit','forge'):
