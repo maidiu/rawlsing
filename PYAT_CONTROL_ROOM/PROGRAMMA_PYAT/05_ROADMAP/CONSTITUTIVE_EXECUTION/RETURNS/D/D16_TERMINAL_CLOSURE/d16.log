@@ -1,0 +1,200 @@
+...FF...                                                                 [100%]
+=================================== FAILURES ===================================
+____________________________ test_terminal[ALIGNED] ____________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-5/test_terminal_ALIGNED_0')
+mode = 'ALIGNED'
+
+    @pytest.mark.parametrize("mode",["ALIGNED","OPPOSED"])
+    def test_terminal(tmp_path,mode):
+        from mastra.recipient import serve, c6, Situated, circulation, refine
+        from mastra.test_field import town
+        from rawlsing_next.tests.test_pre553_discovery_adaptive import _authority
+        from rawlsing_next.pre553_c6_seam_contextual_entrances import ENTRY_PARENT,ENTRY_NADIA
+        from rawlsing_next.pre553_empirical_objects import exact_ref
+        e = acquire(tmp_path,mode)
+        s = study(e)
+        s.learn("XWYZ")
+        s.learn("XWPQ")
+        trail,_ = s.explore(issuer=lambda axes:issue_followup(e,targets=axes)[0],budget=1)
+        finding = trail[0][1]
+        e["path"].unlink()
+        authority = _authority("MASTRA-TEST-ONLY")
+        opened = town(clinic=False)
+        closed = town(clinic=False,renewal=False)
+        ref = exact_ref(finding.receipt.material()["source_query_ref"])
+        parent = Situated("parent",opened.scope,ref,"test correspondence",("0","0"),("shift","return"))
+        other = replace(parent,role="possible neighbour",position=("1","0"),activities=("meeting",))
+>       _,(p,o) = serve(s,finding,authority,opened,[parent,other])
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+../cei_d15_work/mastra/test_cycle.py:99: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+mastra/recipient.py:113: in serve
+    record,offers = repertoire(s,finding,authority,min_position_n=min_position_n)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+s = <mastra.inquiry.Study object at 0x7f26546e9220>
+finding = Finding(question=Question(axes=('X', 'W', 'Y', 'P'), grounds=(ExactRef(kind='S04_GENERAL_SOURCE_EXACT_JOINT_PROJECTION...SAMPLE_COMPARISON","target_axis":3}', content_hash='5922bb56721eaf5984f353102ce78a5a570cfec4067bc7418579a8a8ba6fed6c'))
+authority = (DiscoveryAuthority(object_id='urn:rawlsing:pre553:DiscoveryAuthority:sha256:47c78ac566a53a5c49766c0d982bf9e2d0de6f0f5...roposal_rule:child-MASTRA-TEST-ONLY', content_hash='badba70d52ae3e2d0b645064b94c705383c16a73a59e1c46543b4e3be5dbc430'))
+
+    def repertoire(s,finding,authority,*,min_position_n=2):
+        from relational_context import develop_social_concept
+        from authored_world_handoff import formation_repertoire_offers
+        owner,query = _resolve(s,finding)
+        q = finding.question
+        if len(s.positions)!=2:
+            raise Held("this recipient requires two explicit position axes")
+        auth,registry,root,child = authority
+        roles = q.meanings
+        desc = " and ".join(m.meaning for m in roles[-2:])
+        spec = dict(question=S04DynamicQuestion(query.ref,exact_ref(query.condition_predicate_ref),0),
+                    description=desc,position_axes=(0,1),repertoire_axes=(2,3),
+                    axis_meanings={i:m.meaning for i,m in enumerate(roles)},
+                    active_ancestry={i:m.ancestry for i,m in enumerate(roles)},
+                    budget=3,max_position_order=2,min_position_n=min_position_n)
+    
+        def interpret(view):
+            return dict(concept=desc,rival=q.rival,question="Where does co-travel change?",
+                        preferred_axis=next(iter(view["eligible_extension_axes"]),None))
+    
+        def revise(view,proposal,motifs):
+            return dict(interpretation="Contrasting measured configurations "+canonical_json(proposal["motifs"]),
+                        remaining_question="Does the contrast survive changes of position?",
+                        recipient_possibility="Keep both source configurations available")
+    
+        def develop(view):
+            raw = view["evidence"]["baseline"]
+            if not raw:
+                raise Held("no usable R16 joint")
+            joint = {}
+            for c in finding.receipt.material()["complete_output_cells"]:
+                key = canonical_json(c["output_states"][-2:])
+                joint[key] = joint.get(key,0)+c["raw_count"]
+            if joint != {canonical_json(c["output_states"]):c["raw_count"] for c in raw}:
+                raise Held("different R16 answer")
+            # Produce the interpretation from observed evidence at this call.
+            agree = sum(n for states,n in ((c["output_states"],c["raw_count"]) for c in raw)
+                        if (canonical_json(states[0]) in roles[-2].positive)==
+                           (canonical_json(states[1]) in roles[-1].positive))
+            n = sum(c["raw_count"] for c in raw)
+            if F(agree,n)!=finding.rate:
+                raise Held("changed event")
+            disposition = finding.disposition
+            return dict(concept=f"{desc} | {disposition} | {agree}/{n} matched",
+                        rival=q.rival, disposition=disposition,
+                        reason=f"Threshold {q.criterion} under {roles[-1].contrast}",
+                        measurement_question=f"Next contrast {finding.next_pair or 'unresolved'}",
+                        next_inquiry=None)
+    
+        with S04DynamicResearchSession.from_retained_product(
+                product=owner,sourcefree_origin_assertion=SOURCEFREE_ONLY_ASSERTION) as session:
+>           record = develop_social_concept(session,inquiries={"bridge":spec},seed="bridge",
+                        initial_concept=q.rival,discovery_authority=auth,authority_registry=registry,
+                        root_rule=root,child_rule=child,query_budget=1,interpret=interpret,
+                        revise=revise,develop=develop,observation_diagnostics=True)
+E           TypeError: develop_social_concept() got an unexpected keyword argument 'observation_diagnostics'
+
+mastra/recipient.py:92: TypeError
+____________________________ test_terminal[OPPOSED] ____________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-5/test_terminal_OPPOSED_0')
+mode = 'OPPOSED'
+
+    @pytest.mark.parametrize("mode",["ALIGNED","OPPOSED"])
+    def test_terminal(tmp_path,mode):
+        from mastra.recipient import serve, c6, Situated, circulation, refine
+        from mastra.test_field import town
+        from rawlsing_next.tests.test_pre553_discovery_adaptive import _authority
+        from rawlsing_next.pre553_c6_seam_contextual_entrances import ENTRY_PARENT,ENTRY_NADIA
+        from rawlsing_next.pre553_empirical_objects import exact_ref
+        e = acquire(tmp_path,mode)
+        s = study(e)
+        s.learn("XWYZ")
+        s.learn("XWPQ")
+        trail,_ = s.explore(issuer=lambda axes:issue_followup(e,targets=axes)[0],budget=1)
+        finding = trail[0][1]
+        e["path"].unlink()
+        authority = _authority("MASTRA-TEST-ONLY")
+        opened = town(clinic=False)
+        closed = town(clinic=False,renewal=False)
+        ref = exact_ref(finding.receipt.material()["source_query_ref"])
+        parent = Situated("parent",opened.scope,ref,"test correspondence",("0","0"),("shift","return"))
+        other = replace(parent,role="possible neighbour",position=("1","0"),activities=("meeting",))
+>       _,(p,o) = serve(s,finding,authority,opened,[parent,other])
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+../cei_d15_work/mastra/test_cycle.py:99: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+mastra/recipient.py:113: in serve
+    record,offers = repertoire(s,finding,authority,min_position_n=min_position_n)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+s = <mastra.inquiry.Study object at 0x7f26546e9cd0>
+finding = Finding(question=Question(axes=('X', 'W', 'Y', 'P'), grounds=(ExactRef(kind='S04_GENERAL_SOURCE_EXACT_JOINT_PROJECTION...SAMPLE_COMPARISON","target_axis":3}', content_hash='5d9574d5afb0b883dc475e891716d5a778daa65e37cfc2f018ec3ecbe38f8057'))
+authority = (DiscoveryAuthority(object_id='urn:rawlsing:pre553:DiscoveryAuthority:sha256:47c78ac566a53a5c49766c0d982bf9e2d0de6f0f5...roposal_rule:child-MASTRA-TEST-ONLY', content_hash='badba70d52ae3e2d0b645064b94c705383c16a73a59e1c46543b4e3be5dbc430'))
+
+    def repertoire(s,finding,authority,*,min_position_n=2):
+        from relational_context import develop_social_concept
+        from authored_world_handoff import formation_repertoire_offers
+        owner,query = _resolve(s,finding)
+        q = finding.question
+        if len(s.positions)!=2:
+            raise Held("this recipient requires two explicit position axes")
+        auth,registry,root,child = authority
+        roles = q.meanings
+        desc = " and ".join(m.meaning for m in roles[-2:])
+        spec = dict(question=S04DynamicQuestion(query.ref,exact_ref(query.condition_predicate_ref),0),
+                    description=desc,position_axes=(0,1),repertoire_axes=(2,3),
+                    axis_meanings={i:m.meaning for i,m in enumerate(roles)},
+                    active_ancestry={i:m.ancestry for i,m in enumerate(roles)},
+                    budget=3,max_position_order=2,min_position_n=min_position_n)
+    
+        def interpret(view):
+            return dict(concept=desc,rival=q.rival,question="Where does co-travel change?",
+                        preferred_axis=next(iter(view["eligible_extension_axes"]),None))
+    
+        def revise(view,proposal,motifs):
+            return dict(interpretation="Contrasting measured configurations "+canonical_json(proposal["motifs"]),
+                        remaining_question="Does the contrast survive changes of position?",
+                        recipient_possibility="Keep both source configurations available")
+    
+        def develop(view):
+            raw = view["evidence"]["baseline"]
+            if not raw:
+                raise Held("no usable R16 joint")
+            joint = {}
+            for c in finding.receipt.material()["complete_output_cells"]:
+                key = canonical_json(c["output_states"][-2:])
+                joint[key] = joint.get(key,0)+c["raw_count"]
+            if joint != {canonical_json(c["output_states"]):c["raw_count"] for c in raw}:
+                raise Held("different R16 answer")
+            # Produce the interpretation from observed evidence at this call.
+            agree = sum(n for states,n in ((c["output_states"],c["raw_count"]) for c in raw)
+                        if (canonical_json(states[0]) in roles[-2].positive)==
+                           (canonical_json(states[1]) in roles[-1].positive))
+            n = sum(c["raw_count"] for c in raw)
+            if F(agree,n)!=finding.rate:
+                raise Held("changed event")
+            disposition = finding.disposition
+            return dict(concept=f"{desc} | {disposition} | {agree}/{n} matched",
+                        rival=q.rival, disposition=disposition,
+                        reason=f"Threshold {q.criterion} under {roles[-1].contrast}",
+                        measurement_question=f"Next contrast {finding.next_pair or 'unresolved'}",
+                        next_inquiry=None)
+    
+        with S04DynamicResearchSession.from_retained_product(
+                product=owner,sourcefree_origin_assertion=SOURCEFREE_ONLY_ASSERTION) as session:
+>           record = develop_social_concept(session,inquiries={"bridge":spec},seed="bridge",
+                        initial_concept=q.rival,discovery_authority=auth,authority_registry=registry,
+                        root_rule=root,child_rule=child,query_budget=1,interpret=interpret,
+                        revise=revise,develop=develop,observation_diagnostics=True)
+E           TypeError: develop_social_concept() got an unexpected keyword argument 'observation_diagnostics'
+
+mastra/recipient.py:92: TypeError
+=========================== short test summary info ============================
+FAILED mastra/test_cycle.py::test_terminal[ALIGNED] - TypeError: develop_social_concept() got an unexpected keyword argument 'observation_diagnostics'
+FAILED mastra/test_cycle.py::test_terminal[OPPOSED] - TypeError: develop_social_concept() got an unexpected keyword argument 'observation_diagnostics'
+2 failed, 6 passed in 10.49s
