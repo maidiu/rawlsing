@@ -19,14 +19,14 @@ class PreparedSuccession:
     excluded: tuple
 
 
-def _revision(field, record, before, after, change, admitted):
+def _revision(field, record, before, after, change, admitted, *, observed=False):
     from mastra.horizon import DatedInquiry
     from mastra.succession import revise
     if (type(before) is not DatedInquiry or type(after) is not DatedInquiry
             or before not in admitted or after not in admitted
             or before.fields!=(field,) or before.records!=(record,)
             or len(after.fields)!=1 or len(after.records)!=1
-            or after.records[0].decisions):
+            or bool(after.records[0].decisions)!=observed):
         raise Held('unadmitted prospective institutional succession or intervening observation')
     return revise(before,after,change,admitted=admitted)
 
