@@ -107,6 +107,7 @@ class WorkCareLife(unittest.TestCase):
     def recurrent_arm(self,path,mode):
         state={'op':'WORK','cycle':0,'offers':[],'obstruction_offers':[],'semantic_form_views':0}
         obstruct=mode.startswith('obstruction_')
+        symbolic=mode.startswith('symbolic_')
         def policy(task,p):
             # Inspect actual model packets, not the native actor or the
             # world view. Local histories survive the packet projection.
@@ -122,7 +123,12 @@ class WorkCareLife(unittest.TestCase):
                 elif isinstance(x,list):
                     for v in x:check(v)
             check(p)
-            if task=='expression':return {'task':task,'surface':'Ordinary activity.'}
+            if task=='expression':
+                if symbolic and p.get('expression_phase')=='LEXICAL_REALIZATION_BEFORE_EXPERIENCE':return {'task':task,'speech':'Work and care are both ways of keeping life going.'}
+                return {'task':task,'surface':'Ordinary activity.'}
+            if symbolic and p['actor']['id']=='father' and task=='actor_attempt' and state.get('address'):
+                q,=[q for q in p.get('addressed_lexical_options',[]) if q['world_request'].get('addressed_party_ref')=='mother' and q.get('project_id') is None]
+                return {'task':task,'practical_option_id':q['option_id'],'speech_intent':'Speak to Mother.'}
             if p['actor']['id']!='mother':
                 return {'task':task,'action':'WAIT'} if task=='actor_attempt' else {'task':task,'candidates':[]}
             if task=='actor_attempt':
@@ -133,6 +139,15 @@ class WorkCareLife(unittest.TestCase):
                 self.assertTrue(options)
                 return {'task':task,'practical_option_id':options[0]['option_id']}
             if task!='development':raise AssertionError(task)
+            if symbolic and state.get('address') and p['experience'].get('status')=='OBSERVED':
+                rows=[(q,t) for q in p.get('historically_possible_symbolic_recognitions',[]) for t in q['targets'] if t['form_ref']=='recurrent-work-care']
+                state['symbolic_offers']=copy(rows)
+                q,t=rows[0]
+                self.assertEqual(len(rows),1);self.assertEqual(t['target_formation_kind'],'RECURRENT_WORK_CARE')
+                self.assertEqual(len(t['historical_constituents']['particular_courses']),3)
+                self.assertNotIn('objective_settlements',str(t));self.assertNotIn('material_claim_ref',str(t))
+                if mode=='symbolic_decline':return {'task':task,'candidates':[]}
+                return {'task':task,'candidates':[{'kind':'ADD_FORM','form':{'id':'work-care-meaning','kind':'MEDIATOR','content':'Care and earning are different and inseparable parts of our lives.','cues':['speech'],'scope':{'locations':['workshop']},'enables':[],'access':'articulated'},'source_links':[{'source_form_ref':'recurrent-work-care','relation':'RECRUITS','direction':'FROM_NEW_FORM'}],'formation_basis':{'experience_ref':p['experience']['ref'],'cue_refs':[q['current_sign_ref']],'prior_episode_refs':[t['origin_episode_ref']],'source_form_refs':['recurrent-work-care'],'retain_current_receipt_witness':True,'symbolic_recognition_basis_ref':q['id']}}]}
             offers=p.get('historically_possible_recurrent_work_care_concerns',[])
             if state.get('reopening'):
                 rows=[q for q in p.get('historically_possible_reconstitutive_relation_revisions',[])
@@ -194,7 +209,10 @@ class WorkCareLife(unittest.TestCase):
                           {'id':'care','object':'Nadia care','means':['CARE'],'addressed_party_ref':'nadia','status':'active'}]
             n=newborn('nadia','Nadia','workshop');n['body']['comfort']=.1
             actors=[a,n]
-            if obstruct:actors.append(adult('father','Father','workshop'))
+            if obstruct or symbolic:
+                father=adult('father','Father','workshop')
+                if symbolic:father['forms']['speech']={'id':'speech','actor':'father','kind':'PRACTICE','content':'Speaking','enables':['SPEAK'],'origin':['sourcefree-fictional-adult-fixture'],'cues':[],'always_recruitable':True,'scope':{},'access':'tacit','lifecycle':'ACTIVE','strength':.5}
+                actors.append(father)
             rt.ledger.initialize(w,actors)
             for j in range(3):
                 state.update(cycle=j,op='REST')
@@ -211,8 +229,8 @@ class WorkCareLife(unittest.TestCase):
                 q=rt.step('mother');self.assertEqual((q['attempt'],q['status']),('CARE','PERFORMED'))
             self.assertEqual([bool(q) for q in state['offers']],[False,False,mode!='interrupted'])
             a=rt.ledger.actor('mother')[1]
-            self.assertEqual('recurrent-work-care' in a['forms'],mode in ('admit','unpaid') or obstruct)
-            if mode in ('admit','unpaid') or obstruct:
+            self.assertEqual('recurrent-work-care' in a['forms'],mode in ('admit','unpaid') or obstruct or symbolic)
+            if mode in ('admit','unpaid') or obstruct or symbolic:
                 from um_sorok_organism.historical_formation import historical_form_standing,world_qualified_formation_view
                 f=a['forms']['recurrent-work-care'];b=f['historical_formation']['work_care_basis']
                 self.assertTrue(historical_form_standing(a,f))
@@ -239,6 +257,19 @@ class WorkCareLife(unittest.TestCase):
                         self.assertFalse(historical_form_standing(cut,f))
                 absent=copy(world);absent['positions']['nadia']='home'
                 self.assertNotIn(f['id'],{q['id'] for q in compose(materialize(a,absent),actor_access(a,absent)).recruited})
+            if symbolic:
+                rt.register_sourcefree_recursive_encounter_paths({'grade':'SOURCEFREE_TEST_ONLY','source_ref':'fictional workshop address','paths':[{'observer':'mother','source_actor':'father','location':'workshop','from_clock':world['clock'],'through_clock':world['clock']+5,'hearing':True,'sound_path':'audible','visual':True,'light':'lit','sightline':'unobstructed','facing':'source'}]})
+                state.update(op='REST',address=True)
+                self.assertEqual(rt.step('father')['status'],'PERFORMED');state['address']=False
+                a=rt.ledger.actor('mother')[1];world=rt.ledger.world()[1]
+                self.assertTrue(state['symbolic_offers']);self.assertEqual('work-care-meaning' in a['forms'],mode!='symbolic_decline')
+                if mode!='symbolic_decline':
+                    g=a['forms']['work-care-meaning'];self.assertTrue(historical_form_standing(materialize(a,world),g))
+                    self.assertIn(g['id'],{q['id'] for q in compose(materialize(a,world),actor_access(a,world)).recruited})
+                    bad=copy(world);bad['material_claims'][b['objective_settlements']['settlements'][0]['material_claim_ref']-1]['controller']='unrelated'
+                    self.assertTrue(historical_form_standing(a,g));self.assertFalse(historical_form_standing(materialize(a,bad),g))
+                    rt.close();rt=ConstitutiveRuntime(str(path),semantic=svc)
+                    self.assertEqual(rt.ledger.actor('mother')[1],a);self.assertEqual(rt.ledger.world()[1],world)
             if obstruct:
                 # Native H264 institution introduction, after actual paid
                 # work. No new employer motivation or actor belief asserted.
@@ -309,6 +340,10 @@ class WorkCareLife(unittest.TestCase):
         for mode in ('admit','unpaid','abstain','interrupted','forge','cut_prior'):
             with self.subTest(mode=mode),tempfile.TemporaryDirectory() as d:
                 self.recurrent_arm(Path(d)/'life.db',mode)
+
+    def test_actual_work_care_material_symbolic_recognition(self):
+        for mode in ('symbolic_admit','symbolic_decline'):
+            with self.subTest(mode=mode),tempfile.TemporaryDirectory() as d:self.recurrent_arm(Path(d)/'life.db',mode)
 
     def test_actual_changed_work_condition_reconstitutes_care_concern(self):
         for mode in ('obstruction_admit','obstruction_decline','obstruction_injected','obstruction_forge',
