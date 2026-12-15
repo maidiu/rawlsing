@@ -1046,6 +1046,28 @@ jobs:
           python -O -m unittest test_inference_checkpoint_material_interactivity -v || status=$?
           test "$status" = 0
 
+      - uses: actions/checkout@v4
+        if: ${{ !cancelled() }}
+        with:
+          ref: db9853e024f0641811c80c45513b18af77e608cb
+          path: ie-job144-owner
+          persist-credentials: false
+      - name: Exact JOB144 acquired relation same-call wire and linear roster reuse
+        if: ${{ !cancelled() }}
+        working-directory: ie-job144-owner/SEAM/ORACLE/UM_SOROK_ORGANISM_R3
+        run: |
+          set -e
+          test "$(git rev-parse HEAD)" = "db9853e024f0641811c80c45513b18af77e608cb"
+          test "$(git hash-object modern_generation_port_r28.py)" = "abb1f9cb75fe75910f5fdd040c36cd9ee676c6c9"
+          test "$(git hash-object um_sorok_organism/inference_handoffs.py)" = "48a7dbdf17c6c33623e213cc641c05e07226282e"
+          test "$(git hash-object tests/test_inference_material_cultural_powers.py)" = "a7c1eb9b64b3da4b164f5f8715c716e09446480b"
+          test "$(git hash-object tests/test_inference_fresh_roster_economy.py)" = "c96f61bb05f91b779576f1fde51da9763f7d1586"
+          export PYTHONPATH="$PWD:$PWD/tests:$GITHUB_WORKSPACE/ie-job144-owner/SEAM/NEIGHBORMULCH:$GITHUB_WORKSPACE/ie-job144-owner/SEAM/NEIGHBORMULCH/tests:$GITHUB_WORKSPACE/ie-job144-owner/WORKER_RETURNS/SOROK-P6-ONE-LIVING-HOUSE-R1"
+          status=0
+          python -m unittest test_inference_material_cultural_powers test_inference_fresh_roster_economy -v || status=$?
+          python -O -m unittest test_inference_material_cultural_powers test_inference_fresh_roster_economy -v || status=$?
+          test "$status" = 0
+
   h16-r23:
     if: github.ref_name == 'agent/inference-economy-h16-r23-convergence-20261205-r1'
     runs-on: ubuntu-latest
