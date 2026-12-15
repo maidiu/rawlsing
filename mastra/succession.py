@@ -498,6 +498,15 @@ def common_funding(before,after,alternatives,*,admitted,given=()):
                for f in after.fields):
             raise Held("changed account outside successor expenditure")
     revisions = tuple(revise(before,after,w,admitted=admitted,given=given) for w in warrants)
+    if given:
+        # The union of scored rows can otherwise look nonempty even when
+        # a whole contract conflicts with the historian's private record.
+        for index,r in enumerate(revisions):
+            if not any(f.scope==p.scope and f._sat(
+                    *(f.choices[k]==v for k,v in record.decisions+p.decisions))
+                    for f,record in zip(r.inquiry.fields,r.inquiry.records)
+                    for p in r.given):
+                raise Held(f"no compatible archival case for funding alternative {index}")
     template = revisions[0].inquiry
     origins = tuple((i,j) for i,r in enumerate(revisions) for j in range(len(r.inquiry.fields)))
     notices = [replace(n,contents=n.contents*len(warrants)) for n in template.notices]

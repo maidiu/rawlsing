@@ -238,3 +238,21 @@ def test_rival_funding_requires_local_news():
     assert rules["west"].decide({0:"fees"}) and not rules["west"].decide({0:"dues"})
     with pytest.raises(Held,match="unbound funding"):
         common_funding(a,b,replace(joint.alternatives,circulars=()),admitted=(*evidence,joint.alternatives))
+
+
+def test_joint_funding_cannot_hide_an_incompatible_private_record():
+    from mastra.succession import common_funding,FundingAlternatives
+    a = stage(Field("town","past",1,{"dues":1,"fees":1},[
+        A("rent",1,("reader",),"lease",uses={"fees":1})]),1,"reader")
+    b = stage(Field("town","now",2,{"coin":1},[
+        A("file",2,("desk",),"receipt",uses={"coin":1}),
+        A("teach",3,("desk",),"class")]),2,"desk",facts=(("file",True),))
+    agreements = tuple(Succession(identity(a),identity(b),(),(("coin",payer),),(),
+                                   "dated contract") for payer in ("dues","fees"))
+    terms = FundingAlternatives(agreements,(),"same class")
+    private = Record(a.fields[0].scope,1,(("rent",True),),"private lease")
+    evidence = (*a.records,*b.records,*agreements,terms,private)
+    assert assess(common_funding(a,b,terms,admitted=evidence),
+                  {"teacher":[("teach",)]}).security.guaranteed_same==1
+    with pytest.raises(Held,match="no compatible archival case for funding alternative 1"):
+        common_funding(a,b,terms,admitted=evidence,given=(private,))
