@@ -522,7 +522,7 @@ def _questions(study, before, links, site, edition, as_of, documents, readings,
                 return [a for a in offers[law.issuer,law.standing,c.bearer]
                         if a.day<day and (not law.work or law.work==a.work)]
             local_rules = [t for t in by_slot[c.office,c.slot] if live(t)]
-            present = {(r.term.issuer,r.term.standing) for r,_,_ in f.archive
+            present = {(r.term.issuer,r.term.standing,r.term.work) for r,_,_ in f.archive
                        if isinstance(r.term,Recognition) and live(r.term)
                        and (r.term.office,r.term.slot)==(c.office,c.slot)}
             for local in local_rules:
@@ -534,7 +534,8 @@ def _questions(study, before, links, site, edition, as_of, documents, readings,
                     if not live(shared) or shared.office==c.office:
                         continue
                     for alt in by_slot[shared.office,c.slot]:
-                        if not live(alt) or (alt.issuer,alt.standing) in present:
+                        if (not live(alt) or (alt.issuer,alt.standing,alt.work) in present
+                                or (alt.issuer,alt.standing,"") in present):
                             continue
                         for substitute in prior(alt):
                             # A work-specific precedent cannot establish a

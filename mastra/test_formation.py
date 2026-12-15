@@ -293,6 +293,8 @@ def test_joint_documentary_abduction(tmp_path,monkeypatch):
          Recognition("workshop","seal","college","diploma",2,6)),
         ("Workshop",2,"Workshop admits circle minutes as seals.",
          Recognition("workshop","seal","circle","minutes",2,6)),
+        ("Club",1,"Circle accepts a commons key for choir practice.",
+         Recognition("circle","room","commons","key",1,5,work="choir")),
         ("Guild",1,"Guild accepts library leases as rooms.",
          Recognition("guild","room","library","lease",1,5)),
         ("Guild",1,"Guild accepts a donated key for a room.",
