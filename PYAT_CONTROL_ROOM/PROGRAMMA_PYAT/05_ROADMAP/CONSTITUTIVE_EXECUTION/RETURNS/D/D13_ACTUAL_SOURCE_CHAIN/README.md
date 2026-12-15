@@ -1,0 +1,17 @@
+# D13 — Actual retained-source compound court
+
+**Scope:** generated B08 source only; actual C11 country SQLite, I03, durable S2F, S04 and MASTRA inquiry, actual C26–30/D12 composition, actual C4/FF01/C5/C6, actual held-world prefix. No original survey rights, actor construction, world issuance, production accreditation or native/protected adoption.
+
+## Executed result
+
+The 16-row actual B08 carrier is acquired by its incumbent path. Actual Study learns XWYZ and XWPQ; compatible-law bounds initially allow either alignment. Its own inquiry chooses XWYP and calls a separately issued follow-up once. After this, the country SQLite file is deleted. The retained owner supplies the actual conditional projection and actual C6 assembly; no synthetic workspace or C6 function replacement is used. D12 is consumed without modification; the only MASTRA postimage is A24's previously proposed refine_many addition (exact blob in source_pins.json).
+
+Three actual integration tests pass. Aligned: four material histories, two positive C6 profiles per history, only study history material-feasible; 00 impossible vs 11 ALL_COHORTS under the admitted same-bearer premise. Provider withdrawal blocks joint material. Opposed: recorded study stays materially feasible and both disclosed profiles remain; actual scientific challenge finds two minimal revisions, no prospective profile solve. Exact C6 held-world state and no issued actor verified. Disclosure threshold 3 withholds all count-2 cells; unadmitted binding, changed interpretation and revoked follow-up issuer refuse. Reopening both actual durable archives after carrier deletion preserves exact packet refs and grades, while keeping the existing Study's in-memory interpreted finding. Not a fully persisted Study reconstruction.
+
+Measured single local run: aligned initial carrier acquisition 0.638s, inquiry 0.813s, retained bytes 72,303; first compound 1.914s, repeat 2.170s, fresh archive reopen 0.394s and compound 2.372s. Opposed acquisition 0.610s, inquiry 0.816s, retained bytes 71,722, compound 1.042s. No extra I03 acquisition in recipient reads (Study.calls stays 1, carrier gone). These are small fixture measurements, not representative production benchmarks. Three tests passed in 16.01s.
+
+## Reproduction and boundary
+
+`source_pins.json` records all exact upstream Git blobs; `replay.py` reconstructs from a local object store and verifies A24 postimage. `z3.py` extends the existing A26 narrow test bridge with actual native libz3 4.13.3.0 Optimize C calls and numeral inspection for incumbent MASTRA integer-law extrema; it does not replace the solver or implement new algorithms. Official Python z3 and pyarrow unavailable in this environment. SQLite lane executed; parquet lane not run. Replay script newly authored, local source-tree court executed; full replay in Git checkout and official binding remain unexecuted here. D13 is stronger than D12's generated workspace/C6 court, but still test-only source and alternate Python binding. Source bytes were transported through noncanonical temporary Docs within assigned Drive folder and locally hash-verified; Git is authoritative. Do not use these staging docs as a new source estate. Raw bank mirrors and hashes verified separately.
+
+Next: independent B rerun (prefer --official-z3), A receiving into common first compound candidate, actual retained reader economy (revalidation dominates), and qualified downstream consumption subject to existing gates. No protected, native, strategy or paired-progress writes. No user action required.
