@@ -1090,6 +1090,27 @@ jobs:
           python -O -m unittest test_inference_world_backed_power_economy test_inference_historical_power_checkpoint -v || status=$?
           test "$status" = 0
 
+      - uses: actions/checkout@v4
+        if: ${{ !cancelled() }}
+        with:
+          ref: 78faeb670a3657596e9cea28ae69345fe1c5361b
+          path: ie-job146-owner
+          persist-credentials: false
+      - name: Exact JOB146 recurrent configuration and addressed symbolic recognition
+        if: ${{ !cancelled() }}
+        working-directory: ie-job146-owner/SEAM/ORACLE/UM_SOROK_ORGANISM_R3
+        run: |
+          set -e
+          test "$(git rev-parse HEAD)" = "78faeb670a3657596e9cea28ae69345fe1c5361b"
+          test "$(git hash-object modern_generation_port_r28.py)" = "5626c86f19ea3e6aeec98b54bf19457bf056bd50"
+          test "$(git hash-object um_sorok_organism/inference_handoffs.py)" = "cbbce166e56d0e8205a291ea80b3336888aefc8d"
+          test "$(git hash-object tests/test_inference_recurrent_symbolic_powers.py)" = "ff6d20753cf7f1a83a5ad4164c6b7641b004e9d7"
+          export PYTHONPATH="$PWD:$PWD/tests:$GITHUB_WORKSPACE/ie-job146-owner/SEAM/NEIGHBORMULCH:$GITHUB_WORKSPACE/ie-job146-owner/SEAM/NEIGHBORMULCH/tests:$GITHUB_WORKSPACE/ie-job146-owner/WORKER_RETURNS/SOROK-P6-ONE-LIVING-HOUSE-R1"
+          status=0
+          python -m unittest test_inference_recurrent_symbolic_powers.RecurrentSymbolicHandoff -v || status=$?
+          python -O -m unittest test_inference_recurrent_symbolic_powers.RecurrentSymbolicHandoff -v || status=$?
+          test "$status" = 0
+
   h16-r23:
     if: github.ref_name == 'agent/inference-economy-h16-r23-convergence-20261205-r1'
     runs-on: ubuntu-latest
