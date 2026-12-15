@@ -15,7 +15,7 @@ from um_sorok_organism.plural_care_paths import choose_one_grounded_plural_acqui
 
 class CompoundContrastedCall(unittest.TestCase):
     def test_contrasted_calls_and_own_form_enter_further_attention(self):
-        for mode in ('join','decline','forge'):
+        for mode in ('join','join_culture_decline','decline','forge'):
             with self.subTest(mode=mode),TemporaryDirectory() as d:
                 state={'stage':'train','count':0,'second':False}
                 def cb(task,p):
@@ -45,9 +45,23 @@ class CompoundContrastedCall(unittest.TestCase):
                         if aid=='nadia' and stage=='further':
                             q,=[o for o in p['practical_options'] if o['operation']=='REST' and o.get('project_id') is None]
                             return {'task':task,'practical_option_id':q['option_id']}
+                        if aid=='nadia' and stage in ('culture_acquire','culture_cross'):
+                            if stage=='culture_acquire':rows=[q for q in p['practical_options'] if q.get('grounds_status')=='UNTESTED_PERSONALLY_HEARD_PUBLIC_OBJECT_REFERENCE']
+                            else:rows=[q for q in p['practical_options'] if q.get('cross_object_attention_analytic_only') and q.get('world_request',{}).get('material_object_ref')==state['new']]
+                            self.assertEqual(len(rows),1,(stage,rows));return {'task':task,'practical_option_id':rows[0]['option_id']}
+                        if aid=='nadia' and stage in ('rest_exercise','culture_receive','culture_later'):
+                            op='REST' if stage=='rest_exercise' else 'ORIENT'
+                            q,=[q for q in p['practical_options'] if q['operation']==op and q.get('project_id') is None]
+                            if stage!='culture_receive':
+                                fid='care-informed-rest' if stage=='rest_exercise' else 'care-and-culture'
+                                rows=[x for x in q.get('historical_form_exercise_choices',[]) if x['source_form_ref']==fid]
+                                if stage=='culture_later' and mode=='join_culture_decline':
+                                    self.assertFalse(rows);return {'task':task,'action':'WAIT'}
+                                self.assertEqual(len(rows),1,(stage,rows));return {'task':task,'practical_option_id':q['option_id'],'historical_form_exercise_ref':rows[0]['id']}
+                            return {'task':task,'practical_option_id':q['option_id']}
                         if aid=='nadia' and stage=='later':
                             rows=[(o,q) for o in p['practical_options'] for q in o.get('historical_form_exercise_choices',[]) if q['source_form_ref']=='supported_own_play' and o['operation']=='ORIENT']
-                            self.assertEqual(bool(rows),mode=='join')
+                            self.assertEqual(bool(rows),mode in ('join','join_culture_decline'))
                             if rows:
                                 o,q=rows[0];return {'task':task,'practical_option_id':o['option_id'],'historical_form_exercise_ref':q['id']}
                             return {'task':task,'action':'WAIT'}
@@ -82,7 +96,16 @@ class CompoundContrastedCall(unittest.TestCase):
                         if mode=='decline':return {'task':task,'candidates':[]}
                         if mode=='forge':c['formation_basis']['source_form_refs'].pop()
                         return {'task':task,'candidates':[c]}
-                    if stage=='further' and mode=='join':
+                    if stage=='culture_acquire':return {'task':task,'candidates':p.get('historically_possible_cultural_references',[])}
+                    if stage=='culture_receive':
+                        from modern_generation_port_r28 import exercised_power_candidate,exercised_power_meaning_check
+                        q,=[x for x in p.get('historically_exercised_cultural_inquiry_sources',[]) if x.get('source_kind')=='ACTUALLY_EXERCISED_CROSS_OBJECT_ATTENTION']
+                        f=next(x for x in p['historically_exercised_formation_sources'] if x['source_form_ref']=='care-informed-rest' and x.get('actual_use_occurrence_ref'))
+                        self.assertTrue(any(x.get('source_kind')=='CONTRASTED_PARTICULAR_CALLS' for x in f['historical_ingredient']['acquisition_apprehension_ancestry']['sources']))
+                        v={'form':{'id':'care-and-culture','kind':'PRACTICE','content':'The differences in calls and shared looking can both matter to my own attention.','cues':['performed_orient'],'enables':['ORIENT'],'scope':{'locations':['home']},'access':'tacit'},'receiving_signs':[{'kind':'performed_orient','source_actor':aid}],'additional_power_matches':[{'kind':'EXERCISED_CULTURAL_INQUIRY_FORMATION','source_ref':q['id'],'prior_episode_ref':q['episode_ref']}]}
+                        exercised_power_meaning_check('EXERCISED_FORM_CONTINUATION',v);c=exercised_power_candidate('EXERCISED_FORM_CONTINUATION',f,v,p);self.assertIsNotNone(c)
+                        return {'task':task,'candidates':[c] if mode=='join' else []}
+                    if stage=='further' and mode in ('join','join_culture_decline'):
                         from modern_generation_port_r28 import exercised_power_candidate
                         q=next(q for q in p['historically_exercised_formation_sources'] if q.get('source_form_ref')=='supported_own_play' and q.get('actual_use_occurrence_ref'))
                         a=q['historical_ingredient']['acquisition_apprehension_ancestry']['sources'];care=next(x for x in a if x['source_kind']=='CONTRASTED_PARTICULAR_CALLS')
@@ -101,7 +124,7 @@ class CompoundContrastedCall(unittest.TestCase):
                     return {'task':task,'candidates':[{'kind':'ACQUIRE_ACTIVITY_AFFECT','basis':q,'affect_name':'particular significance','personal_sense':'This relation can matter differently in this experience.','course_orientation':'WITHHOLD' if stage=='train' else 'APPROACH'}]}
                 r=ConstitutiveRuntime(str(Path(d)/'life'),semantic=ValidatingSemanticService(CallbackLLMProvider(cb)))
                 try:
-                    w=blank_world();w['sites']['home']['ordinary_lived_course']=LIVED_COURSE_POLICY;w['holdings']={'mother':{'food':8.}}
+                    w=blank_world();w['sites']['home']['ordinary_lived_course']=LIVED_COURSE_POLICY;w['holdings']={'mother':{'food':40. if mode in ('join','join_culture_decline') else 8.}}
                     m=adult('mother','Mother');m['projects']=[{'id':'care','object':'nourishment','means':['CARE','FEED'],'addressed_party_ref':'nadia','status':'active'}]
                     n=newborn('nadia','Nadia');n['body'].update(comfort=.12,nutrition=.15)
                     r.ledger.initialize(w,[m,n])
@@ -163,11 +186,33 @@ class CompoundContrastedCall(unittest.TestCase):
                             self.assertFalse(historical_form_standing(materialize(n,cut),h))
                         if mode=='decline':
                             r.close();r=ConstitutiveRuntime(str(Path(d)/'life'),semantic=ValidatingSemanticService(CallbackLLMProvider(cb)))
-                        state['stage']='later';later=r.step('nadia');self.assertEqual(later['attempt'],'ORIENT' if mode=='join' else 'WAIT')
+                        state['stage']='later';later=r.step('nadia');self.assertEqual(later['attempt'],'ORIENT' if mode in ('join','join_culture_decline') else 'WAIT')
                         state['stage']='further';self.assertEqual(r.step('nadia')['status'],'PERFORMED')
-                        n=r.ledger.actor('nadia')[1];self.assertEqual('care-informed-rest' in n['forms'],mode=='join');self.assertFalse(n['projects']);self.assertFalse(n['self_model'])
-                        if mode=='join':
+                        n=r.ledger.actor('nadia')[1];self.assertEqual('care-informed-rest' in n['forms'],mode in ('join','join_culture_decline'));self.assertFalse(n['projects']);self.assertFalse(n['self_model'])
+                        if mode in ('join','join_culture_decline'):
                             cut=deepcopy(r.ledger.world()[1]);cut['material_provisioning_periods']=[]
                             self.assertFalse(historical_form_standing(materialize(n,cut),n['forms']['care-informed-rest']))
+                            # Continue the very same newborn history, no replacement body or psyche.
+                            state['stage']='rest_exercise';self.assertEqual(r.step('nadia')['status'],'PERFORMED')
+                            n=r.ledger.actor('nadia')[1];prior_age=n['age_days'];prior_motor=n['body']['motor'];prior_world=r.ledger.world()[1]
+                            state['stage']='period';pp=r.background(12,[],electing_actor_ids=['mother'])
+                            grown=r.ledger.actor('nadia')[1];self.assertEqual(grown['age_days'],prior_age+12);self.assertGreaterEqual(grown['body']['motor'],prior_motor)
+                            self.assertEqual(grown['experienced_care_events'],n['experienced_care_events']);self.assertEqual(r.ledger.world()[1]['public_history'],prior_world['public_history']);self.assertEqual(r.ledger.world()[1]['material_provisioning_periods'][-1]['consumed_food_units'],12.)
+                            state['stage']='quiet';self.assertEqual(r.step('mother',requested_action='MAKE_OBJECT')['status'],'PERFORMED');state['old']=next(iter(r.ledger.world()[1]['material_objects']))
+                            self.assertEqual(r.step('mother',requested_action='SPEAK',object_ref=state['old'])['status'],'PERFORMED')
+                            state['stage']='culture_acquire';self.assertEqual(r.step('nadia')['attempt'],'INSPECT');self.assertEqual(len(r.ledger.actor('nadia')[1]['cultural_reference_practices']),1)
+                            state['stage']='quiet';self.assertEqual(r.step('mother',requested_action='REST')['status'],'PERFORMED');self.assertEqual(r.step('mother',requested_action='MAKE_OBJECT')['status'],'PERFORMED');state['new']=next(x for x in r.ledger.world()[1]['material_objects'] if x!=state['old'])
+                            state['stage']='culture_cross';self.assertEqual(r.step('nadia')['attempt'],'INSPECT')
+                            state['stage']='culture_receive';self.assertEqual(r.step('nadia')['status'],'PERFORMED')
+                            n=r.ledger.actor('nadia')[1];w=r.ledger.world()[1];self.assertEqual('care-and-culture' in n['forms'],mode=='join');self.assertFalse(n['projects']);self.assertFalse(n['self_model']);self.assertEqual(n['body']['language'],0.)
+                            if mode=='join':
+                                h=n['forms']['care-and-culture'];self.assertTrue(historical_form_standing(materialize(n,w),h))
+                                for sign in [v['sign_ref'] for v in h['historical_formation']['exact_composition_world_receipts']['cultural_inquiry_occurrences']['occurrences'].values()]:
+                                    cut=deepcopy(w);cut['public_history']=[q for q in cut['public_history'] if q.get('primary_occurrence_cue_ref')!=sign];self.assertFalse(historical_form_standing(materialize(n,cut),h))
+                                cut=deepcopy(w);cut['material_provisioning_periods']=[];self.assertFalse(historical_form_standing(materialize(n,cut),h))
+                            else:self.assertTrue(historical_form_standing(materialize(n,w),n['forms']['care-informed-rest']))
+                            r.close();r=ConstitutiveRuntime(str(Path(d)/'life'),semantic=ValidatingSemanticService(CallbackLLMProvider(cb)))
+                            state['stage']='culture_later';self.assertEqual(r.step('nadia')['attempt'],'ORIENT' if mode=='join' else 'WAIT')
+
                     self.assertTrue(r.verify()['valid'])
                 finally:r.close()
