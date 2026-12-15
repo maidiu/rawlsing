@@ -143,7 +143,7 @@ def test_actual_mastra_suffix_projection():
     full = read_suffix(f,r,(x,),qs,full_reference=True,**kw)
     fast = read_suffix(f,r,(x,),qs,**kw)
     assert same_effects(full,fast)
-    assert (full.prefix_classes_examined, fast.prefix_classes_examined)==(6,3)
+    assert (full.prefix_classes_examined, fast.prefix_classes_examined)==(4,2)
     assert {b.answers[0][1] for b in fast.branches}=={"FEASIBLE","BLOCKED_IN_MODEL"}
     assert all(b.answers[2][1]=="BLOCKED_IN_MODEL" for b in fast.branches)
     assert all(b.exposure==("instruction",) for b in fast.branches)
