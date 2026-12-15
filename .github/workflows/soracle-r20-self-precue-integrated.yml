@@ -1217,6 +1217,26 @@ jobs:
           python -O -m unittest test_inference_symbolic_participation.SymbolicParticipationHandoff.test_future_named_target_binds_actual_origin_not_roster_position -v || status=$?
           test "$status" = 0
 
+      - uses: actions/checkout@v4
+        if: ${{ !cancelled() }}
+        with:
+          ref: 63e5786d09b2fa8cfc44388b2370ca9f77a62d13
+          path: ie-job153-owner
+          persist-credentials: false
+      - name: Exact JOB153 prior conditional recurrent work-care and reopening
+        if: ${{ !cancelled() }}
+        working-directory: ie-job153-owner/SEAM/ORACLE/UM_SOROK_ORGANISM_R3
+        run: |
+          set -e
+          test "$(git rev-parse HEAD)" = "63e5786d09b2fa8cfc44388b2370ca9f77a62d13"
+          test "$(git hash-object um_sorok_organism/inference_handoffs.py)" = "4d2af9d4d2b60334674c431c9858127ee3c5374a"
+          test "$(git hash-object tests/test_inference_recurrent_work_care.py)" = "baafcc4fa92ef53b93b8e153c5c78b14d1c970f1"
+          export PYTHONPATH="$PWD:$PWD/tests:$GITHUB_WORKSPACE/ie-job153-owner/SEAM/NEIGHBORMULCH:$GITHUB_WORKSPACE/ie-job153-owner/SEAM/NEIGHBORMULCH/tests:$GITHUB_WORKSPACE/ie-job153-owner/WORKER_RETURNS/SOROK-P6-ONE-LIVING-HOUSE-R1"
+          status=0
+          python -m unittest test_inference_recurrent_work_care.WorkCareEconomy.test_prior_conditional_meaning_across_actual_recurrent_work_care -v || status=$?
+          python -O -m unittest test_inference_recurrent_work_care.WorkCareEconomy.test_prior_conditional_meaning_across_actual_recurrent_work_care -v || status=$?
+          test "$status" = 0
+
   h16-r23:
     if: github.ref_name == 'agent/inference-economy-h16-r23-convergence-20261205-r1'
     runs-on: ubuntu-latest
