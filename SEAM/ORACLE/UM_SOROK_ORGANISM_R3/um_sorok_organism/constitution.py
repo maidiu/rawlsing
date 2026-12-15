@@ -510,6 +510,9 @@ def compose(constitution,access,limit=50):
         if not addressed_self_affect_available(f,access):return False
         from .historical_received_care_affect import care_affect_available
         if not care_affect_available(f,access):return False
+        if (formation.get('symbolic_participation_basis') or {}).get('receiving_care'):
+            from .slow_recurrence import symbolic_care_available
+            if not symbolic_care_available(f,access):return False
         material_affect=affect_basis.get('material_investment_object') or affect_basis.get('material_affect_scope')
         if material_affect is not None and not any(
                 c.get('kind')=='material_object_present' and c.get('material_object_ref')==material_affect['material_object_ref']

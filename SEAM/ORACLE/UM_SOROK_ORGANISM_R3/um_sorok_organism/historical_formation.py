@@ -2028,18 +2028,16 @@ def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_agg
     require(set(source_refs) <= source_forms.keys(), 'UNKNOWN_SOURCE_FORM')
     symbolic_participation=None
     if 'symbolic_participation_basis_ref' in basis:
-        from .slow_recurrence import (possible_symbolic_participations,symbolic_participation_sources,
+        from .slow_recurrence import (symbolic_participation_sources,
                                       symbolic_participation_prior_refs,symbolic_participation_scope)
         issued=_unique([q for q in issued_symbolic_participations if q.get('id')==basis['symbolic_participation_basis_ref']])
-        if issued and issued.get('cross_setting_arrival'):
-            # Exact world-issued arrival is an independently qualified
-            # constituent. Rebuild its personal side; no arrival is minted
-            # from a candidate or inferred from a change in coordinates.
+        if issued:
+            # Rebuild the exact personal side of the world-issued source.
+            # An actor-only offer cap or a severed unrelated alternative
+            # must not replace an issued candidate. No candidate-minted
+            # arrival, care receipt, or source is accepted.
             symbolic_participation=_unique(symbolic_participation_sources(actor,event_ref,
                                                experience['ref'],expected=issued))
-        else:
-            symbolic_participation=_unique([q for q in possible_symbolic_participations(actor,experience,event_ref)
-                                if q['id']==basis['symbolic_participation_basis_ref']])
         require(symbolic_participation is not None and symbolic_participation in issued_symbolic_participations,
                 'UNISSUED_SYMBOLIC_PARTICIPATION')
         require(set(basis)==required|{'symbolic_participation_basis_ref','retain_named_prior_episode_witnesses','retain_current_receipt_witness'}

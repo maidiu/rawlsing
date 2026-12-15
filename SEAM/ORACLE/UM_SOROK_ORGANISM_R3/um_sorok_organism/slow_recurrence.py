@@ -643,8 +643,19 @@ def _requires_material_symbolic_world(b):
 def symbolic_participation_scope(b):
     scope={'locations':[b.get('location')]}
     if 'receiving_care' in b:
-        scope['counterpart']=b['receiving_care']['target']
+        care=b['receiving_care']
+        if not isinstance(care,dict) or not isinstance(care.get('target'),str) or not care['target']:return None
+        scope['counterpart']=care['target']
     return scope
+
+
+def symbolic_care_available(form,access):
+    """A particular care tension may stand without its Other being here."""
+    b=(form.get('historical_formation') or {}).get('symbolic_participation_basis') or {}
+    care=b.get('receiving_care')
+    return care is None or (isinstance(care,dict) and any(
+        q.get('kind')=='coactor_present' and q.get('source_actor')==care.get('target')
+        for q in access.cues))
 
 
 def symbolic_participation_prior_refs(b):
@@ -855,7 +866,7 @@ def world_material_symbolic_participation_standing(world,owner,b):
         rows=[e for e in world['public_history'] if e.get('primary_occurrence_cue_ref')==primary]
         return (len(rows)==1 and (rows[0].get('actor'),rows[0].get('action'),rows[0].get('status'),
                                  rows[0].get('clock'))==(aid,b['receiving_operation'],'PERFORMED',b['clock'])
-                and (not care or rows[0].get('target')==care['target']))
+                and (not care or (rows[0].get('target')==care['target'] and rows[0].get('outcome')=='CARE_GIVEN')))
     except (KeyError,TypeError,ValueError,AttributeError):return False
 
 
