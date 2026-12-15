@@ -97,3 +97,34 @@ def test_actual_semantic_revision_cold_reentry(tmp_path):
     p=next(iter(products.values()));p._resolver.record=replace(p._resolver.record,currentness='REVOKED')
     with pytest.raises((Held,WorkloadAdmissionError)):resume(*args,**kw)
     print('SEMANTIC REENTRY',len(raw.encode()),'bytes; findings',[f.rate for f in n.findings], 'currentness',restored.finding_states,'replay seconds',round(elapsed,3),'historical/new calls',restored.historical_calls,n.calls,flush=True)
+
+
+def test_live_interpretation_history_cannot_be_omitted(tmp_path):
+    e=acquire(tmp_path,'ALIGNED');s=study(e);initial=start(s);original=dict(s.meanings)
+    steps=[learn_step(s.learn('XWYZ'))];e['path'].unlink();old=s.meanings['P']
+    m2=dict(original,P=replace(old,edition='test-2',positive=old.negative,negative=old.positive))
+    r2=propose_revision(s,m2,warrant='admitted generated reinterpretation without a finding')
+    steps.append(revise_step(s,r2,m2,admitted=(r2,)))
+    m3=dict(original,P=replace(old,edition='test-3'))
+    r3=propose_revision(s,m3,warrant='admitted new edition without a finding')
+    steps.append(revise_step(s,r3,m3,admitted=(r3,)))
+    assert not s.findings and s.calls==0
+    revive=propose_revision(s,m2,warrant='attempt to revive intermediate edition without itinerary')
+    with pytest.raises(Held,match='historical interpretation edition reused'):
+        revise_step(s,revive,m2,admitted=(revive,))
+    assert s.meanings==m3
+    # A coherent invented short path cannot replace the actual transitions.
+    direct=replace(r3,before=r2.before,changes=(('P',old.edition,'test-3'),))
+    forged=dict(op='interpret',revision=json.loads(canonical_json(vars(direct))))
+    with pytest.raises(Held,match='interpretation chronology'):
+        recipe(s,initial,(steps[0],forged))
+    raw=recipe(s,initial,steps);kw=dict(products={},receipt=raw,expected_hash=semantic_hash(json.loads(raw)),
+        revisions={r2.after:(r2,m2),r3.after:(r3,m3)},admitted_revisions=(r2,r3))
+    n=resume(reopen(s.cold,e['receipt']),s.basis_ref,s.refs,original,s.positions,**kw).study
+    assert n.meanings==m3 and n.calls==0 and not n.findings
+    revive=propose_revision(n,m2,warrant='attempt after independent cold reentry')
+    with pytest.raises(Held,match='historical interpretation edition reused'):
+        revise_step(n,revive,m2,admitted=(revive,))
+    m4=dict(original,P=replace(old,edition='test-4'));r4=propose_revision(n,m4,warrant='fresh admitted edition')
+    steps.append(revise_step(n,r4,m4,admitted=(r4,)))
+    assert n.meanings==m4 and json.loads(recipe(n,initial,steps))['final']['interpretation']==r4.after

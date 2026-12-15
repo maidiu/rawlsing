@@ -35,7 +35,7 @@ def _header(s):
 
 
 def start(s):
-    if s.panels or s.findings or s.acquired or s.calls:
+    if s.panels or s.findings or s.acquired or s.calls or _interpretation_history(s):
         raise Held('record itinerary at actual initial Study boundary')
     return _header(s)
 
@@ -119,6 +119,20 @@ def propose_revision(s, meanings, *, warrant):
     return InterpretationRevision(_interpretation(s.meanings),_interpretation(meanings),changed,warrant)
 
 
+def _interpretation_history(s):
+    """Live Study-local revision ledger, including editions without findings.
+
+    The frozen revisions are reconstructed by resume; they are not an issuer
+    or a separate persistent archive. Arbitrary direct Study mutation is not
+    a supported revision operation.
+    """
+    return getattr(s, '_reentry_interpretation_history', ())
+
+
+def _revision_steps(history):
+    return tuple(_material(dict(op='interpret',revision=asdict(r))) for r in history)
+
+
 def revise_step(s, revision, meanings, *, admitted, prior_steps=()):
     """Execute a receiver-admitted edition transition through the owner Study.
 
@@ -132,9 +146,12 @@ def revise_step(s, revision, meanings, *, admitted, prior_steps=()):
     if propose_revision(s,new,warrant=revision.warrant)!=revision:
         raise Held('changed interpretation revision binding')
     step=_material(dict(op='interpret',revision=asdict(revision)))
-    prior_steps=tuple(prior_steps)
-    prior=tuple(x['revision'] for x in prior_steps if x.get('op')=='interpret')
-    _edition_chain(prior[0]['before'] if prior else revision.before,(*prior_steps,step),revision.after)
+    history=_interpretation_history(s)
+    prior=_revision_steps(history)
+    supplied=tuple(x for x in prior_steps if x.get('op')=='interpret')
+    if supplied and supplied!=prior:
+        raise Held('changed live interpretation chronology')
+    _edition_chain(history[0].before if history else revision.before,(*prior,step),revision.after)
     # Even a caller omitting the earlier itinerary cannot silently revive an
     # edition that already has an actual historical finding in this Study.
     for name,_,edition in revision.changes:
@@ -149,6 +166,7 @@ def revise_step(s, revision, meanings, *, admitted, prior_steps=()):
     except BaseException:
         s.meanings=old
         raise
+    s._reentry_interpretation_history=(*history,revision)
     return step
 
 
@@ -203,6 +221,8 @@ def _final(s,*,versioned=False):
 def recipe(s,initial,steps):
     """Record exactly the operations observed by the caller, not infer a past."""
     steps=tuple(steps);now=_header(s);versioned=any(x.get('op')=='interpret' for x in steps)
+    if tuple(x for x in steps if x.get('op')=='interpret')!=_revision_steps(_interpretation_history(s)):
+        raise Held('changed live interpretation chronology')
     if versioned:
         if {k:v for k,v in now.items() if k!='interpretation'}!={k:v for k,v in initial.items() if k!='interpretation'}:
             raise Held('changed Study origin during interpretation revision')
