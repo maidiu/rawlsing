@@ -1,3 +1,8 @@
+# NEIGHBOR-MINE — R88 actual, R89 recursive native evidence
+[R88 receipt](R88_RUH/RECEIPT.json) · [prior-work-care](R88_RUH/PRIOR_DIAGNOSTIC.md) · [R89 recursive child](R89_RUH/RECURSIVE_DIAGNOSTIC.md) · [native artifact](https://github.com/maidiu/rawlsing/actions/runs/49445872221/artifacts/16836480026). R45 selected; R88 and RUH R2 unselected. [Frontier](CURRENT_FRONTIER_A.md) · [STATUS](STATUS.json).
+
+---
+
 # NEIGHBOR-MINE — R89 actual recursive diagnostic
 [R89 native diagnostic](R89_RUH/RECURSIVE_DIAGNOSTIC.md) · [R88 actual prior arms](R88_RUH/PRIOR_DIAGNOSTIC.md) · [R87 actual common](R87_RUH/RECEIPT.json). R88 materialization repair pending. R45 selected.
 
