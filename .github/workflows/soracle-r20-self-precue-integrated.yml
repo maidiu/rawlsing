@@ -1265,18 +1265,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ccdd910f8cee5ca83b6613e6ee6c3b698f03e370
-      - name: Exact JOB155-164 child plural care, independent direction and actual multi-target index court
+          ref: 1f34cf5066f3f17f67b520e85b9a5c906ac18d79
+      - name: Exact JOB155-164 R2 child plural care, independent direction and actual multi-commitment index court
         working-directory: SEAM/ORACLE/UM_SOROK_ORGANISM_R3
         run: |
-          test "$(git rev-parse HEAD)" = "ccdd910f8cee5ca83b6613e6ee6c3b698f03e370"
+          test "$(git rev-parse HEAD)" = "1f34cf5066f3f17f67b520e85b9a5c906ac18d79"
           test "$(git hash-object modern_generation_port_r28.py)" = "45cabe05e28d8b4a3e494e8cd8b7c62b2643d35d"
           test "$(git hash-object um_sorok_organism/inference_handoffs.py)" = "d24093597aac23cecbde01da13cec74d43e033b3"
           test "$(git hash-object um_sorok_organism/semantics.py)" = "6f2d6c929328c2127cfa8a2c7cd093332146637a"
           test "$(git hash-object tests/native_b_r87_care_commitment.py)" = "dd5563d9ddae7c43a6a6e90b61f7f73245e3776d"
           test "$(git hash-object tests/test_inference_costly_care.py)" = "a3e6150254360f49f6dbc2a05ef0f3f26d82c828"
           test "$(git hash-object tests/test_inference_costly_care_revision.py)" = "4595ce0a1e533b771c17658394b9a245960f0d6a"
-          test "$(git hash-object tests/test_inference_actual_multi_care_index.py)" = "72c643e83380cf2554dcfa73f79b9fd42ca97e93"
+          test "$(git hash-object tests/test_inference_actual_multi_care_index.py)" = "75107b88842fc0b026882a2e3c9e173225a64ea6"
           test "$(git hash-object tests/test_inference_independent_direction.py)" = "3c3699aa25527550bcc2bde70f07feea7ba31ca3"
           test "$(git hash-object tests/test_h14_m1_independent_direction.py)" = "e636daf42b57704860b0ef53d61753e2c24cd3d9"
           export PYTHONPATH="$PWD:$PWD/tests:$GITHUB_WORKSPACE/SEAM/NEIGHBORMULCH:$GITHUB_WORKSPACE/SEAM/NEIGHBORMULCH/tests:$GITHUB_WORKSPACE/WORKER_RETURNS/SOROK-P6-ONE-LIVING-HOUSE-R1"
@@ -1303,6 +1303,26 @@ jobs:
           status=0
           python -m unittest test_inference_expanded_reproduction.ExpandedReproductionHandoff -v || status=$?
           python -O -m unittest test_inference_expanded_reproduction.ExpandedReproductionHandoff -v || status=$?
+          test "$status" = 0
+
+      - uses: actions/checkout@v4
+        if: ${{ !cancelled() }}
+        with:
+          ref: eb6e3b22fdae79356c72ad1b84b1054ef1e9178d
+          path: ie-household-reciprocity
+          persist-credentials: false
+      - name: Exact JOB165 MINE R102 household to recursive particular care
+        if: ${{ !cancelled() }}
+        working-directory: ie-household-reciprocity/SEAM/ORACLE/UM_SOROK_ORGANISM_R3
+        run: |
+          test "$(git rev-parse HEAD)" = "eb6e3b22fdae79356c72ad1b84b1054ef1e9178d"
+          test "$(git hash-object modern_generation_port_r28.py)" = "8a954fb49305eb0877189fe239029edc44aadd04"
+          test "$(git hash-object tests/native_mine_r102_household_reciprocity.py)" = "d17b0d1b39f3af49ea4bbc76d2970183ea8dd619"
+          test "$(git hash-object tests/test_inference_household_reciprocity.py)" = "f97a9b53f93463626097576b1ac6e5b6935a8cee"
+          export PYTHONPATH="$PWD:$PWD/tests:$GITHUB_WORKSPACE/ie-household-reciprocity/SEAM/NEIGHBORMULCH:$GITHUB_WORKSPACE/ie-household-reciprocity/SEAM/NEIGHBORMULCH/tests:$GITHUB_WORKSPACE/ie-household-reciprocity/WORKER_RETURNS/SOROK-P6-ONE-LIVING-HOUSE-R1"
+          status=0
+          python -m unittest test_inference_household_reciprocity.HouseholdReciprocityHandoff -v || status=$?
+          python -O -m unittest test_inference_household_reciprocity.HouseholdReciprocityHandoff -v || status=$?
           test "$status" = 0
 
   h16-r23:
