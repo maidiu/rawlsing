@@ -1753,7 +1753,7 @@ def _local_historical_form_standing(owner, form):
     if not coenactment_formation_standing(owner,formation):return False
     if 'recurrent_configuration_basis' in formation:
         from .slow_recurrence import recurrent_formation_standing
-        if not recurrent_formation_standing(owner,formation):return False
+        if not recurrent_formation_standing(owner,formation,form):return False
     from .expectation_afterlife import exercised_affect_uses_standing
     if not exercised_affect_uses_standing(owner,formation):return False
     from .co_regulation_history import exercised_coregulation_uses_standing
@@ -2271,6 +2271,10 @@ def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_agg
                 and all({t.casefold() for t in tnd.get('cue_terms',[])}<=set().union(*(terms(c) for c in selected))
                         for tnd in form.get('tendencies',[])),
                 'RECURRENT_CONFIGURATION_REQUIRES_LOCAL_RECEIVED_MEANING')
+        if recurrence.get('configuration_kind')=='EXACT_OPERATIVE_DIRECT_CURRENT_RECURRENCE':
+            require(set(form.get('enables',[]))=={recurrence['receiving_operation']},
+                    'DIRECT_RECURRENT_CONFIGURATION_NO_NEW_MEANS')
+            retain_prior=retain_current=True
     if symbolic_participation is not None:
         require(private is None and symbolic is None and not links and not activity_refs and not new_undertaking
                 and form.get('kind')=='TENSION' and bool(form.get('tendencies'))

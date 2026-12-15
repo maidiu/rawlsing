@@ -304,6 +304,64 @@ def coactivation_form_matches_receipt(form,ref,receipt):
     return True  # earlier receipt has no claim of exact semantic identity
 
 
+# Initial extension to actually performed, targetless embodied exploration
+# and signaling. Existing REST/SING mediated receipt shapes remain intact.
+DIRECT_RECURRENT_OPERATIONS=frozenset(('PRACTICE','SIGNAL'))
+
+
+def direct_current_source(form,operation,polarity):
+    if (operation not in DIRECT_RECURRENT_OPERATIONS or polarity not in ('APPROACH','WITHHOLD')
+            or operation not in (form.get('historical_formation') or {}).get('qualified_operations',[])
+            or operation not in form.get('enables',[])):return None
+    ts=[t for t in form.get('tendencies',[]) if t.get('action')==operation and t.get('polarity')==polarity]
+    meaning=retained_formation_meaning(form)
+    if not ts or not meaning or not form.get('origin'):return None
+    return {'form_ref':form['id'],'operation':operation,'polarity':polarity,
+            'origin_digest':digest(form['origin']),'meaning_digest':meaning,
+            'tendency_family_digest':digest(ts)}
+
+
+def _direct_recurrent_current_partition(forms,rows):
+    if not isinstance(rows,list) or not 2<=len(rows)<=16:return False
+    seen=set();independent=[]
+    for q in rows:
+        if not isinstance(q,dict):return False
+        f=forms.get(q.get('form_ref'))
+        if not f or direct_current_source(f,q.get('operation'),q.get('polarity'))!=q:return False
+        k=(q['form_ref'],q['operation'],q['polarity'])
+        if k in seen:return False
+        seen.add(k);independent.append(set(f['origin']))
+    # Two distinct formations, not two polarity labels on one identity or
+    # two copies of a single event. No assertion that they are sole causes.
+    return (len({q['form_ref'] for q in rows})>=2
+            and len({q['operation'] for q in rows})==1
+            and any(q['polarity']=='APPROACH' for q in rows)
+            and any(not a&b for j,a in enumerate(independent) for b in independent[j+1:]))
+
+
+def freeze_direct_recurrent_currents(actor,prior,experience,active):
+    op=experience.get('own_action');sel=experience.get('own_practical_selection') or {}
+    if (op not in DIRECT_RECURRENT_OPERATIONS or experience.get('status')!='PERFORMED'
+            or experience.get('participated') is not True or sel.get('status')!='ACTOR_POLICY_PRACTICAL_ATTEMPT'
+            or sel.get('selected_project_refs')!=[] or sel.get('possible_end_trial') is not None
+            or sel.get('world_request')!={'operation':op,'addressed_party_ref':None,'material_object_ref':None}
+            or sel.get('option_id')!=stable_id('practical_option',{'actor':actor['id'],
+                'clock':prior['clock'],'action':op,'project_ref':None})):return []
+    rows={}
+    for q in prior.get('currents',[]):
+        if (q.get('kind')!='ACQUIRED_ACTION_CURRENT' or q.get('action')!=op
+                or q.get('form_ref') not in active):continue
+        f=actor['forms'][q['form_ref']]
+        if f.get('actor')!=actor['id']:return []
+        src=direct_current_source(f,op,q.get('polarity'))
+        # Do not discard an unqualified co-current to manufacture a pure
+        # configuration. An unsupported history remains analytic only.
+        if src is None:return []
+        rows[(src['form_ref'],src['polarity'])]=src
+    out=[rows[k] for k in sorted(rows)]
+    return out if _direct_recurrent_current_partition(actor['forms'],out) else []
+
+
 def freeze_situated_coactivation(actor, prior, experience, event):
     """One sparse conjunction, not pairwise learned links or self-knowledge.
 
@@ -328,7 +386,9 @@ def freeze_situated_coactivation(actor, prior, experience, event):
                 if c.get('kind')=='RELATIONALLY_MEDIATED_ACTION_CURRENT'
                 and c.get('mediation_mode')=='HISTORICALLY_ACQUIRED_RELATION_TRANSDUCTION']
     meanings={ref:q for ref in refs if (q:=retained_formation_meaning(forms[ref])) is not None}
+    direct_currents=freeze_direct_recurrent_currents(actor,prior,experience,active)
     basis={'actor':actor['id'],'event_ref':event,'experience_ref':experience['ref'],
+           **({'operative_direct_currents':direct_currents} if direct_currents else {}),
            **({'operative_mediations':mediations} if mediations else {}),
            **({'form_meaning_digests':meanings} if meanings else {}),
            'pre_clock':prior['clock'],'receipt_clock':experience['clock'],
