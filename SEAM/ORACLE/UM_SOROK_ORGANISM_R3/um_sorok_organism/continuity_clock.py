@@ -1130,20 +1130,39 @@ def mixed_history_interval(schedule,clock,limit):
     return limit,active
 
 
-def qualified_recurrent_interval(world,schedule,clock,limit):
+def qualified_recurrent_interval(world,schedule,clock,limit,*,electing_actor_ids=()):
     """One shared owner read for both mixed history and checkpoint generation.
 
     A newly admitted ordinary-life source is operative without the analyst
     repeating it in a period catalog. Its exact original basis still enters
     the existing allocator, which resolves the current revision and pairing.
     """
-    from .routine_sources import acquired_routine_processes,lived_work_permission_boundaries
+    from .routine_sources import acquired_routine_processes,lived_work_permission_boundaries,LIVED_CLASS
     from .food_access_struggle import shared_food_permission_boundaries
     live=acquired_routine_processes(world)
     explicit_refs={row['source_ref'] for _,_,row in schedule}
     dynamic=qualify_mixed_history_schedule(world,[p for p in live
                 if p['source_ref'] not in explicit_refs])
     end,active=mixed_history_interval(schedule+dynamic,clock,limit)
+    electing=set(electing_actor_ids)
+    registry=world.get('routine_source_registry',{})
+    if electing:
+        # The acquired source contributes its exact time boundaries even
+        # when the actor abstains. Do not install it as an automatic process
+        # in the actor's explicitly elective interval.
+        if any(row['actor'] in electing and registry[row['source_ref']].get('evidence_class')==LIVED_CLASS
+                for _,_,row in schedule):
+            raise ValueError('MIXED_HISTORY_EXPLICIT_ACQUIRED_ELECTION_DOMAIN')
+        # Independently registered finite cultural work has no automatic
+        # acquired routine. Its window and institutional cuts still matter.
+        for src in registry.values():
+            if src.get('actor') not in electing or not src.get('remunerated_wage_source'):continue
+            start=src['from_clock'];through=src['through_clock']
+            if clock<start:end=min(end,start)
+            elif clock<through:
+                end=min(end,through)
+                times=lived_work_permission_boundaries(world,src['actor'],src['location'],clock,end,operation='SING')
+                if times:end=min(end,times[0])
     for p in active:
         if p['kind']=='QUALIFIED_WAGE_LABOR':
             times=lived_work_permission_boundaries(world,p['actor'],p['location'],clock,end)
@@ -1154,6 +1173,8 @@ def qualified_recurrent_interval(world,schedule,clock,limit):
     renewal=reproduction_settlement_limits(world,active,clock)
     if renewal:end=min(end,*(r['next_boundary'] for r in renewal))
     if end<=clock:raise ValueError('MIXED_HISTORY_EMPTY_ROUTINE_INTERVAL')
+    if electing:
+        active=[p for p in active if not (p['actor'] in electing and registry[p['source_ref']].get('evidence_class')==LIVED_CLASS)]
     return end,active
 
 
