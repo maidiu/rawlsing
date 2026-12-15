@@ -1237,6 +1237,27 @@ jobs:
           python -O -m unittest test_inference_recurrent_work_care.WorkCareEconomy.test_prior_conditional_meaning_across_actual_recurrent_work_care -v || status=$?
           test "$status" = 0
 
+  ie-current-native-ruh-composition:
+    if: github.ref_name == 'agent/inference-economy-live-rosters-20261206-r1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: af40e60731ae3e2d5ee7fb1b737eadf8704e1580
+      - name: Exact JOB154 current native recognition, recurrent care and semantic wire composition
+        working-directory: SEAM/ORACLE/UM_SOROK_ORGANISM_R3
+        run: |
+          test "$(git rev-parse HEAD)" = "af40e60731ae3e2d5ee7fb1b737eadf8704e1580"
+          test "$(git hash-object modern_generation_port_r28.py)" = "fc986b69ac2a267a59a6800ea230e06843d51008"
+          test "$(git hash-object um_sorok_organism/inference_handoffs.py)" = "e0eebef4263e9fe77fa54aa78d936a4f10ff2a4c"
+          test "$(git hash-object um_sorok_organism/semantics.py)" = "06899adcab64df22eff50317b5ffa65f977a7e50"
+          export PYTHONPATH="$PWD:$PWD/tests:$GITHUB_WORKSPACE/SEAM/NEIGHBORMULCH:$GITHUB_WORKSPACE/SEAM/NEIGHBORMULCH/tests:$GITHUB_WORKSPACE/WORKER_RETURNS/SOROK-P6-ONE-LIVING-HOUSE-R1"
+          status=0
+          python -m unittest test_inference_symbolic_participation test_inference_recurrent_work_care test_inference_workcare_semantic_wire -v || status=$?
+          python -O -m unittest test_inference_symbolic_participation test_inference_recurrent_work_care test_inference_workcare_semantic_wire -v || status=$?
+          test "$status" = 0
+
   h16-r23:
     if: github.ref_name == 'agent/inference-economy-h16-r23-convergence-20261205-r1'
     runs-on: ubuntu-latest
