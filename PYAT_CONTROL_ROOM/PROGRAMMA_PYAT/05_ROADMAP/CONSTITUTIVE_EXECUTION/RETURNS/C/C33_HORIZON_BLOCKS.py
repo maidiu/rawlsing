@@ -6,7 +6,7 @@ This is forall product law exists a policy, not one policy for unknown laws.
 """
 from dataclasses import dataclass
 from C31_HORIZON_PARTICIPATION import PolicyWitness
-from C33_BLOCK_LAW import Block,Outcome,solve
+from C33_BLOCK_LAW import Block,Outcome,solve,validate_information
 
 
 @dataclass(frozen=True)
@@ -48,7 +48,7 @@ class Result:
 
 
 def secure(studies,roots,premise,demands,*,minimum,admitted,offers=(),withdrawn=(),
-           history_budget=128,budget=128,cell_budget=65536,robust_budget=0):
+           history_budget=128,budget=128,cell_budget=65536,robust_budget=0,information=None):
     import z3 as z
     from mastra.horizon import Horizon,Notice,Strategy,_instructions
     from mastra.families import Held
@@ -78,6 +78,7 @@ def secure(studies,roots,premise,demands,*,minimum,admitted,offers=(),withdrawn=
             or any(not paths or any(not p or any(k not in first.rules or first.rules[k].at<=cut
                    for k in p) for p in paths) for paths in demands.values())):
         raise Held('nonprospective inquiry or unmatched profile clock')
+    validate_information(information,premise,cut,dict(premise.offices).values(),offers,admitted,robust_budget)
     if any(type(n) is not Notice or n not in admitted for n in premise.notices):
         raise Held('unadmitted office notice')
     controllers={v for f in roots for a in f.rules.values() for v in a.veto}
@@ -110,5 +111,5 @@ def secure(studies,roots,premise,demands,*,minimum,admitted,offers=(),withdrawn=
             for f,row in zip(h.fields,h.rows)))
         return PolicyWitness(counts,assignment,tuple(r for r,t in same.items() if true(t)),
                              strategy,_instructions(h,strategy))
-    result=solve(blocks,conditions,choices,offers=offers,budget=budget,cell_budget=cell_budget,on_possible=witness,robust_budget=robust_budget)
+    result=solve(blocks,conditions,choices,offers=offers,budget=budget,cell_budget=cell_budget,on_possible=witness,robust_budget=robust_budget,information=information)
     return Result(premise,h.scope,material,history,result)
