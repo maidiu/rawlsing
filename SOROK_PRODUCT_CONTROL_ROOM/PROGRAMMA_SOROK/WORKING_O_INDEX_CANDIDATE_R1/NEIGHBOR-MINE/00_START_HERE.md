@@ -1,3 +1,8 @@
+# NEIGHBOR-MINE — R89 actual recursive diagnostic
+[R89 native diagnostic](R89_RUH/RECURSIVE_DIAGNOSTIC.md) · [R88 actual prior arms](R88_RUH/PRIOR_DIAGNOSTIC.md) · [R87 actual common](R87_RUH/RECEIPT.json). R88 materialization repair pending. R45 selected.
+
+---
+
 # NEIGHBOR-MINE — R88 actual experimental continuation
 [8 prior arms](R88_RUH/PRIOR_DIAGNOSTIC.md) · [24 follow arms](R88_RUH/FOLLOW_DIAGNOSTIC.json) · [R87 actual common receipt](R87_RUH/RECEIPT.json). R88 documentary run not yet complete. R45 selected.
 
