@@ -7,6 +7,9 @@ constrain each law independently. A comparison is not a reconstructed history.
 from dataclasses import dataclass, replace
 from C35_TARGET_FAMILY import capture, Snapshot
 from mastra.families import Event, Held, Inconsistent
+from C55_MATERIAL_OVERLAY import FutureOverlay, validate_overlay, restrict_prefix
+from C56_WORLD_MATERIAL import WorldMaterialInput, resolve_world_material, check_world_material
+from C57_SUCCESSOR_COURSE import PreparedSuccession, resolve_successor, successor_prefix
 
 
 @dataclass(frozen=True)
@@ -45,6 +48,7 @@ class ParticipantOffer:
     bearer: str
     axes: tuple[str, ...]
     warrant: str  # separately justified local profile inquiry, not a survey join
+    through: int | None = None  # explicit earlier activity cut; None = receiving record cut
 
 
 @dataclass(frozen=True)
@@ -84,6 +88,7 @@ class Continuation:
     warrant: str
     route_budget: int = 128
     coverage_budget: int = 0  # zero preserves existential-only reader
+    material: FutureOverlay | WorldMaterialInput | PreparedSuccession | None = None
 
 
 @dataclass(frozen=True)
@@ -132,6 +137,8 @@ def _validate_continuation(course,premise,admitted):
         for _,member in course.courses: _validate_continuation(member,premise,admitted)
         if len({frozenset(c.withdrawn) for _,c in course.courses})!=1:
             raise Held('choice menu cannot vary independent controller withdrawal')
+        if len({c.material for _,c in course.courses})!=1:
+            raise Held('choice menu cannot vary independent material overlay')
         spec=course.information
         if spec is not None and (type(spec) is not ChoiceInformation or spec not in admitted
                 or spec.premise!=premise or type(spec.available_at) is not int
@@ -424,7 +431,7 @@ def _compare(studies,fields,premise,*,admitted,offers,history_budget,
     native=getattr(sys.modules.get('mastra.inquiry'),'Study',None)
     if native is not None and any(isinstance(s,native) for s in studies):
         raise Held('native comparison needs incumbent source qualification; use admitted modeled families')
-    contexts=[]; frames=set(); common=None
+    contexts=[]; frames=set(); common=None; world_checks=[]
     for i,(s,f,a) in enumerate(zip(studies,fields,premise.arms)):
         if capture(s)!=a.snapshot: raise Held('changed comparative evidence')
         basis,domains,bounds=s.evidence()
@@ -469,8 +476,10 @@ def _compare(studies,fields,premise,*,admitted,offers,history_budget,
             raise Held('unbound dated material offer')
         bearers={l.bearer for l in a.model.links}
         for o in participant_offers:
+            cut=a.record.through if o.through is None else o.through
             if (o.bearer not in bearers or not o.axes or len(set(o.axes))!=len(o.axes)
-                    or not set(o.axes)<=domains.keys()):
+                    or not set(o.axes)<=domains.keys() or type(cut) is not int or cut>a.record.through
+                    or not any(l.bearer==o.bearer and f.rules[l.activity].at<=cut for l in a.model.links)):
                 raise Held('unbound local participant offer')
             s._roles(o.axes)
             focus=tuple(dict.fromkeys((*focus,*o.axes)))
@@ -480,22 +489,36 @@ def _compare(studies,fields,premise,*,admitted,offers,history_budget,
         worlds=f.prefixes(a.record,admitted=admitted,budget=history_budget)
         if not worlds: raise Held('record has no independent material alternative')
         future=course if i==1 else None
-        alternatives=tuple((w,None,None) for w in worlds)
+        alternatives=tuple((w,None,None) for w in worlds); route_field=f
         if future is not None:
-            extended=[]
+            extended=[]; restricted={}
             for key,member in _course_members(future):
-                if (any(k not in f.rules or f.rules[k].at<=a.record.through for k in member.demand)
-                        or any(l.activity not in f.rules or f.rules[l.activity].at<=a.record.through
+                if type(member.material) is PreparedSuccession:
+                    if not restricted:
+                        route_field=resolve_successor(f,a.record,member.material,admitted)
+                        restricted={w.scope:successor_prefix(f,w,route_field) for w in worlds}
+                elif member.material is not None:
+                    if type(member.material) is WorldMaterialInput:
+                        overlay,frontier=resolve_world_material(f,a.record,member.material,admitted)
+                        if not world_checks: world_checks.append((f,a.record,member.material,frontier))
+                    else:
+                        overlay=validate_overlay(f,a.record,member.material,admitted)
+                    if not restricted:
+                        restricted={w.scope:restrict_prefix(f,w,overlay) for w in worlds}
+                if (any(k not in route_field.rules or route_field.rules[k].at<=a.record.through for k in member.demand)
+                        or any(l.activity not in route_field.rules or route_field.rules[l.activity].at<=a.record.through
                                for l in member.model.links)
-                        or not set(member.withdrawn)<={v for rule in f.rules.values() for v in rule.veto}):
+                        or not set(member.withdrawn)<={v for rule in route_field.rules.values() for v in rule.veto}):
                     raise Held('unbound prospective activity or controller')
-                focus=tuple(dict.fromkeys((*focus,*_bind(s,f,member.model,basis,domains))))
+                focus=tuple(dict.fromkeys((*focus,*_bind(s,route_field,member.model,basis,domains))))
                 member_routes=0
                 # One actual minimal enabling set for one member; never
                 # splice schedules from different choice alternatives.
                 for w in worlds:
-                    options=w.options(member.demand,withdrawn=member.withdrawn,
-                                      budget=member.route_budget,cut_budget=1)
+                    active,absent=restricted[w.scope] if member.material is not None else (w,())
+                    if active is None: continue
+                    options=active.options(member.demand,withdrawn=member.withdrawn,forbidden=absent,
+                                          budget=member.route_budget,cut_budget=1)
                     if not options.exhaustive: raise Held('incomplete prospective route search')
                     extended.extend((w,route,key) for route in options.routes)
                     member_routes+=len(options.routes)
@@ -503,13 +526,13 @@ def _compare(studies,fields,premise,*,admitted,offers,history_budget,
                         raise Held('incomplete prospective route search')
             alternatives=tuple(extended)
         contexts.append((s,f,a,basis,domains,bounds,names,codes,focus,local_offers,alternatives,candidates,
-                         material_offers,participant_offers,future,worlds))
+                         material_offers,participant_offers,future,worlds,route_field))
     size=0; assignments=0
     def compile_pair(solver,include_future=True):
         nonlocal size,assignments
         local=[]; margins={}; selectors=[]
         enable=z.FreshBool('relation_hypotheses') if menu is not None else None
-        for i,(_,f,a,basis,domains,bounds,names,codes,focus,qs,alternatives,candidates,material_offers,participant_offers,future,worlds) in enumerate(contexts):
+        for i,(_,f,a,basis,domains,bounds,names,codes,focus,qs,alternatives,candidates,material_offers,participant_offers,future,worlds,route_field) in enumerate(contexts):
             if not include_future:
                 alternatives=tuple((w,None,None) for w in worlds); future=None
             joint=tuple(dict.fromkeys((*focus,*names)))
@@ -540,9 +563,14 @@ def _compare(studies,fields,premise,*,admitted,offers,history_budget,
                 slots={r:[(k,c,True) for k,c in links]
                        for r,links in _slots(f,a.model,joint,table).items()}
             past_active={r:z.Or(*(past_choices[k] for k,_,_ in links)) for r,links in slots.items()}
+            # A previously admitted record answer must retain its own dated
+            # activity window when a successor extends the receiving record.
+            offer_active={o:z.Or(*(past_choices[k] for k,_,_ in slots[o.bearer]
+                                  if f.rules[k].at<=(a.record.through if o.through is None else o.through)))
+                          for o in participant_offers}
             if future is not None:
                 for key,member in _course_members(future):
-                    for r,links in _slots(f,member.model,joint,table).items():
+                    for r,links in _slots(route_field,member.model,joint,table).items():
                         for k,c in links:
                             # Owner assignment activity keys activate bearer
                             # occupancy even when a link's assumption is false.
@@ -578,7 +606,7 @@ def _compare(studies,fields,premise,*,admitted,offers,history_budget,
                 idx=tuple(joint.index(k) for k in o.axes)
                 buckets={}
                 for c,v in placed[o.bearer].items():
-                    buckets.setdefault(tuple(c[j] for j in idx),[]).append(z.If(z.And(v,past_active[o.bearer]),1,0))
+                    buckets.setdefault(tuple(c[j] for j in idx),[]).append(z.If(z.And(v,offer_active[o]),1,0))
                 margins[o]={k:z.Sum(vs) for k,vs in buckets.items()}
         # These constraints are independent of the selected explanation.
         # Apply them to every law copy, including the no-rival baseline.
@@ -643,6 +671,7 @@ def _compare(studies,fields,premise,*,admitted,offers,history_budget,
             if course is not None:
                 if any(capture(s)!=a.snapshot for s,a in zip(studies,premise.arms)):
                     raise Held('changed comparative evidence during inquiry')
+                for f,r,material,frontier in world_checks: check_world_material(f,r,material,admitted,frontier)
                 raise _CourseUnavailable('NO_COMPATIBLE_BASELINE_CONTINUATION')
             raise Inconsistent('independent recorded practice premises incompatible before rival profiles')
         baseline=witness(local,fs,solver.model())
@@ -716,6 +745,7 @@ def _compare(studies,fields,premise,*,admitted,offers,history_budget,
                                 information=_choice_information(info,info_rows) if info is not None else None)
     if any(capture(s)!=a.snapshot for s,a in zip(studies,premise.arms)):
         raise Held('changed comparative evidence during inquiry')
+    for f,r,material,frontier in world_checks: check_world_material(f,r,material,admitted,frontier)
     identification = ('NO_SURVIVING_HYPOTHESIS' if not alternatives else
                       'ALREADY_IDENTIFIED' if len(alternatives)==1 else
                       'SUFFICIENT_OFFERS' if packages else
@@ -920,11 +950,19 @@ class CourseReading:
     grade: str = 'EXISTENTIAL_MODELED_CONTINUATIONS__NO_WORLD_OR_ACTOR_ISSUANCE'
 
 
-def _courses(read,courses):
+def _courses(read,courses,*,world=None):
     courses=tuple(courses)
     if (not courses or any(type(c) not in (Continuation,ContinuationChoice) for c in courses)
             or len(set(courses))!=len(courses)):
         raise Held('distinct continuation inquiries required')
+    checks=[]
+    if world is not None:
+        f,r,admitted=world
+        materials=tuple(dict.fromkeys(member.material for c in courses for _,member in _course_members(c)
+                                    if type(member.material) is WorldMaterialInput))
+        for material in materials:
+            _,frontier=resolve_world_material(f,r,material,admitted)
+            checks.append((material,frontier))
     historical=read(None)
     def keys(r): return {(w.pair,w.identity,w.comparison.pattern) for w in r.alternatives}
     old=keys(historical); results=[]
@@ -943,6 +981,7 @@ def _courses(read,courses):
                'POSSIBLE_FOR_SOME_EXPLANATORY_SIGNATURES')
         results.append(CourseResult(course,state,tuple(sorted(current,key=repr)),
                                     tuple(sorted(old-current,key=repr)),research))
+    for material,frontier in checks: check_world_material(f,r,material,admitted,frontier)
     return CourseReading(historical,tuple(results))
 
 
@@ -951,17 +990,21 @@ def project_courses(studies,fields,menu,courses,*,admitted,answers=(),history_bu
     """Existential support by historical signature, NOT guarantee for every law."""
     if type(menu) is not Menu: raise Held('exact comparative rival menu required')
     studies,fields,admitted,answers=tuple(studies),tuple(fields),tuple(admitted),tuple(answers)
+    if len(fields)!=2 or type(menu.premise) is not Premise or len(menu.premise.arms)!=2:
+        raise Held('unadmitted dated comparative premise')
     return _courses(lambda course:_compare(studies,fields,menu.premise,admitted=admitted,offers=(),
         history_budget=history_budget,pattern_budget=pattern_budget,budget=budget,cell_budget=cell_budget,
-        menu=menu,answers=answers,course=course),courses)
+        menu=menu,answers=answers,course=course),courses,world=(fields[1],menu.premise.arms[1].record,admitted))
 
 
 def project_learned_courses(sources,studies,fields,prepared,menu,courses,*,admitted,answers=(),**limits):
     """Live learned-origin validation on both historical and prospective cuts."""
     sources,studies,fields=tuple(sources),tuple(studies),tuple(fields)
     admitted,answers=tuple(admitted),tuple(answers)
+    if type(menu) is not Menu or len(fields)!=2 or type(menu.premise) is not Premise or len(menu.premise.arms)!=2:
+        raise Held('unadmitted dated comparative premise')
     return _courses(lambda course:_read_learned(sources,studies,fields,prepared,menu,admitted=admitted,
-        answers=answers,course=course,**limits)[0],courses)
+        answers=answers,course=course,**limits)[0],courses,world=(fields[1],menu.premise.arms[1].record,admitted))
 
 
 @dataclass(frozen=True)
@@ -1032,6 +1075,18 @@ def read_modeled_course_context(context):
         item={'course_key':name,'state':row.state,'signatures':grades,
               **({'alternative_course_keys':[k for k,_ in course.courses]}
                  if type(course) is ContinuationChoice else {})}
+        overlay=_course_members(course)[0][1].material
+        if type(overlay) is WorldMaterialInput:
+            item['material_basis']={'grade':'TEST_ONLY_SELECTED_VALUES_INDEPENDENTLY_MODELED_NOT_NATIVE_CROSSWALK',
+                                    'snapshot_hash':overlay.prepared.spec.snapshot_hash,
+                                    'overlay_hash':overlay.prepared.overlay.origin}
+        elif type(overlay) is PreparedSuccession:
+            item['material_basis']={'grade':'OWNER_JOINED_HYPOTHETICAL_INSTITUTIONAL_SUCCESSION',
+                                    'joined_scope_hash':overlay.joined_scope[3]}
+        elif overlay is not None:
+            from hashlib import sha256
+            item['material_basis']={'grade':'INDEPENDENTLY_ADMITTED_MODELED_FUTURE_RESTRICTIONS',
+                                    'overlay_hash':sha256(repr(overlay).encode()).hexdigest()}
         if type(course) is ContinuationChoice and course.information is not None:
             analysis=coverage.information if coverage is not None else None
             if analysis is None:
