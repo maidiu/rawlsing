@@ -379,13 +379,62 @@ class HouseholdAdultCulturalRecurrence(unittest.TestCase):
                         self.assertTrue(lived_affect_standing(materialize(child_post,w_post),formed[0]))
                         ctl['reconstituted_form']=deepcopy(formed[0])
                         maternal_response={'attempt':response['attempt'],'status':response['status'],'child_body_before':deepcopy(own_after['body']),'child_body_after':deepcopy(child_post['body']),'child_development':ctl.get('child_after_maternal_response_development'),'child_new_forms':[deepcopy(v) for k,v in child_post['forms'].items() if k not in own_after['forms']]}
+                    # R15: native cross-setting affect standing, source-specific dependence,
+                    # and later situated availability. No new organism owner or induced formation.
+                    if conversational:
+                        new=ctl['reconstituted_form']
+                        parent_ref=new['lived_affect']['basis']['object_affect_ref']
+                        source=new['lived_affect']['basis']['received_care_affect_source']['care_event_ref']
+                        parent=child_post['forms'][parent_ref]
+                        parent_source=parent['lived_affect']['basis']['received_care_affect_source']['care_event_ref']
+                        self.assertNotEqual(source,parent_source)
+                        def standing(a,f):return lived_affect_standing(materialize(a,world()),f)
+                        def active_ids(a):return {q['id'] for q in compose(materialize(a,world()),actor_access(a,world())).recruited}
+                        before_ids=active_ids(child_post)
+                        root_ids={f['id'] for f in roots}
+                        cuts={}
+                        for name,cut_ref in (('new',source),('parent',parent_source)):
+                            bad=deepcopy(child_post)
+                            before=len(bad['experienced_care_events'])
+                            bad['experienced_care_events']=[x for x in bad['experienced_care_events'] if x['id']!=cut_ref]
+                            self.assertEqual(len(bad['experienced_care_events']),before-1)
+                            cuts[name]={'new':standing(bad,new),'roots':{f['id']:standing(bad,f) for f in roots},
+                                'own_expression':standing(bad,ctl['child_own_form'])}
+                        self.assertFalse(cuts['new']['new'])
+                        self.assertTrue(all(cuts['new']['roots'].values()))
+                        self.assertFalse(cuts['parent']['new'])
+                        self.assertFalse(cuts['parent']['roots'][parent_ref])
+                        self.assertTrue(all(v for k,v in cuts['parent']['roots'].items() if k!=parent_ref))
+                        self.assertTrue(all(c['own_expression'] for c in cuts.values()))
+                        checkpoint=(r.ledger.world(),r.ledger.actors(),r.ledger.events())
+                        r.close();r=ConstitutiveRuntime(db,semantic=svc)
+                        self.assertEqual((r.ledger.world(),r.ledger.actors(),r.ledger.events()),checkpoint)
+                        self.assertTrue(standing(r.ledger.actor('nadia')[1],new))
+                        self.assertEqual(active_ids(r.ledger.actor('nadia')[1]),before_ids)
+                        print('MINE_R15_CROSS_SETTING_STANDING',json.dumps({'new':new['id'],'parent':parent_ref,
+                            'workshop_active':sorted(before_ids & (root_ids|{new['id']})),
+                            'cuts':cuts,'cold_reload':True},sort_keys=True),flush=True)
                     ctl['phase']='quiet'
                     self.assertEqual(r.step('mother',requested_action='CARRY_CHILD',target='nadia',object_ref='home')['status'],'PERFORMED')
                     child=r.ledger.actor('nadia')[1];w=world()
                     cchild=materialize(child,w)
                     active={q['id'] for q in compose(cchild,actor_access(child,w)).recruited}
                     self.assertTrue({f['id'] for f in roots}<=active)
-                    if conversational:self.assertTrue(lived_affect_standing(cchild,ctl['reconstituted_form']))
+                    if conversational:
+                        new=ctl['reconstituted_form']
+                        self.assertTrue(lived_affect_standing(cchild,new))
+                        self.assertNotIn(new['id'],active)
+                        home_active=sorted(active & ({f['id'] for f in roots}|{new['id']}))
+                        trip=r.step('mother',requested_action='CARRY_CHILD',target='nadia',object_ref='workshop')
+                        again=r.ledger.actor('nadia')[1]
+                        again_active=active_ids(again)
+                        self.assertTrue(standing(again,new))
+                        self.assertTrue(all(standing(again,f) for f in roots))
+                        self.assertTrue(r.verify()['valid'])
+                        print('MINE_R15_SITUATED_RETURN',json.dumps({'home_active':home_active,'return_attempt':trip['attempt'],
+                            'return_status':trip['status'],'location':again['location'],
+                            'return_active':sorted(again_active & ({f['id'] for f in roots}|{new['id']})),
+                            'new_standing':True},sort_keys=True),flush=True)
                     self.assertTrue(r.verify()['valid'])
                     row={'acquire':acquire,'exercise':exercise,'conversational':conversational,'preworld':pre,'mother_received':received['mother'],
                          'child_received_mother_after_own_choice':child_received_mother,'child_prior_care_recruited_at_home':sorted(active & {f['id'] for f in roots}),
