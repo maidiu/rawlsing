@@ -101,20 +101,38 @@ def particular_call_relief_source(owner,path,ep,sign,parent):
     """Independently answered own call with personally lived bodily relief.
 
     Reuse the existing exercised-co-regulation receipt, not a parallel care
-    event. This bounded entrance uses high-resolution original care only;
-    aggregate-backed orientation requires its separate world-owner gate.
+    event. An aggregate origin may participate through the already admitted,
+    independently world-qualified orientation. Runtime offers from its
+    projected care view and constitution reprojects that same world gate.
+    Nutrition-origin use additionally requires the exact earlier lived
+    nutrition evidence in the orientation's own source list, not recognition
+    inferred from aggregate food delivery.
     """
     selected=_selected_particular_call_parent(owner,path,ep,parent)
     if not selected:return None
     a,scope,annotation,aff=selected
     clock=ep.get('clock')
     if type(clock) is not int:return None
-    from .co_regulation_history import exercised_coregulation_sources
+    from .co_regulation_history import exercised_coregulation_sources,qualified_aggregate_regulation_origin
     sources=[q for q in exercised_coregulation_sources(owner,scope['location'],clock+1,[ep['id']])
         if q.get('event_ref')==ep.get('event_ref') and q.get('caregiver_ref')==scope['giver_ref']
-        and q.get('clock')==clock and not q.get('aggregate_origin_care_refs')]
+        and q.get('clock')==clock]
     source=_one(sources)
     if not source:return None
+    if source.get('aggregate_origin_care_refs'):
+        o=_one([q for q in a.get('co_regulation_orientations',[]) if q.get('id')==source['orientation_ref']])
+        if not o:return None
+        origin_path=_one([q for q in a.get('evidence_paths',[]) if q.get('event')==o.get('origin_event')
+                         and q.get('experience_ref')==o.get('experience_ref')
+                         and o.get('current_perceived_cue_ref') in q.get('received_cue_refs',[])])
+        if not origin_path:return None
+        prior_nutrition=any(q.get('id') in o.get('source_lived_care_event_refs',[])
+            and digest(q) in source.get('original_care_digests',[])
+            and q.get('actual_felt_body_change_model',{}).get('nutrition',0)>0
+            for q in a.get('experienced_care_events',[]))
+        origins=qualified_aggregate_regulation_origin(owner,o,origin_path,prior_nutrition=prior_nutrition)
+        if not origins or [q['period_ref'] for q in origins]!=source['aggregate_origin_care_refs']:return None
+        if [q['period_digest'] for q in origins]!=source['aggregate_origin_care_digests']:return None
     c=_one([q for q in a.get('experienced_care_events',[]) if q.get('id')==source['care_ref']
             and q.get('received_cue_ref')==sign])
     if not c or not any(type(v) in (int,float) and v>=.025 for v in c.get('actual_felt_body_change_model',{}).values()):return None
