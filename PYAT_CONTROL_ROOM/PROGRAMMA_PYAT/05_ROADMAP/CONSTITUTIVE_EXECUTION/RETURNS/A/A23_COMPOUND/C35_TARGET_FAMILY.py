@@ -6,6 +6,7 @@ modeled axes, not reconstructed identities. Reuse MASTRA's law compiler.
 from dataclasses import dataclass, asdict
 from fractions import Fraction as F
 from types import MappingProxyType
+import sys
 from mastra.families import Basis, Bound, Event, Held, match
 
 
@@ -98,7 +99,15 @@ class TargetFamily:
         if not axes or len(set(axes))!=len(axes) or not set(axes)<=self.refs.keys():
             raise Held('unbound target role')
 
+    def _check_source_authority(self):
+        # Native Study instances have already loaded their owning module.
+        # Avoid importing optional native dependencies for detached model courts.
+        native=getattr(sys.modules.get("mastra.inquiry"),"Study",None)
+        if native is not None and any(isinstance(s,native) for s in self._studies.values()):
+            raise Held("native retained sources require current I07 relation binding")
+
     def evidence(self):
+        self._check_source_authority()
         p=self.premise
         b=p.basis
         dom={a.name:a.states for a in p.axes}
@@ -154,6 +163,7 @@ class TargetFamily:
                 e,g=lift_event(s,v.event),lift_event(s,v.given)
                 given=Event((*g.axes,s.member_axis),frozenset((*c,1) for c in g.cells))
                 result.append(Bound(b,s.name+':'+v.source,e,v.lo,v.hi,given))
+        self._check_source_authority()
         return b,dom,tuple(result)
 
 
@@ -161,25 +171,33 @@ def bind_native(studies,premise,*,admitted,resolver,source_refs,semantic_ref,ove
                 effective_scope,composition_operation):
     """Required route for native sources; actual I07 guard precedes revalidation.
 
-    TargetFamily alone is a detached modeling component, not source authority.
+    resolver is a caller-supplied current resolver supplier, not an immutable
+    historical registry. Recheck before and after each source evidence read.
+    This is an API admission guard, not a sandbox for hostile Python code.
     No native authorization issued here.
     """
     from rawlsing_next.pre553_empirical_objects import exact_ref,semantic_hash
-    from rawlsing_next.pre553_source_relations import guard_estimand_composition
+    from rawlsing_next.pre553_source_relations import guard_estimand_composition,SourceRelationResolver
     if type(premise) is not Premise or premise not in admitted:
         raise Held('unadmitted target-law premise')
     refs=tuple(exact_ref(r) for r in source_refs)
     if len(refs)!=len(premise.sources) or tuple(semantic_hash(r.as_dict()) for r in refs)!=tuple(
             s.snapshot.basis.target for s in premise.sources):
         raise Held('source universe identity mismatch')
-    guard=dict(resolver=resolver,source_universe_refs=refs,operation_scope=asdict(premise),
+    if not callable(resolver):
+        raise Held("current I07 resolver supplier required")
+    guard=dict(source_universe_refs=refs,operation_scope=asdict(premise),
                target_use='HYPOTHETICAL_PARTIAL_COVERAGE_TARGET_LAW',effective_scope=effective_scope,
                semantic_equivalence_ref=semantic_ref,overlap_nonduplication_ref=overlap_ref,
                estimand_composition_ref=composition_ref,composition_authority_operation=composition_operation)
-    receipt=guard_estimand_composition(**guard)
+    def current():
+        resolved=resolver()
+        if not isinstance(resolved,SourceRelationResolver):
+            raise Held("current I07 resolver required")
+        return guard_estimand_composition(resolver=resolved,**guard)
+    receipt=current()
     class LiveGuarded(TargetFamily):
-        def evidence(self):
-            if guard_estimand_composition(**guard)!=receipt:
-                raise Held('changed native source relation')
-            return super().evidence()
+        def _check_source_authority(self):
+            if current()!=receipt:
+                raise Held("changed native source relation")
     return LiveGuarded(studies,premise,admitted=admitted),receipt

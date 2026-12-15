@@ -1,4 +1,4 @@
-# CURRENT FRONTIER A — R4.1 A37 robust/economy convergence
+# CURRENT FRONTIER A — R4.1 A38 actual distinct-source admission
 2026-12-15 | Completion-oriented continuing construction, existing CEI common candidate lane only. Native/strategy NO_CHANGE. PRE-MAIN a75b49ea80fbcd4c50654b982efce18009090687 at last verification; full HQ/current owner receiving not claimed. All predecessors preserved.
 
 ## Latest consequential acquisitions
@@ -25,3 +25,6 @@ A36 exact #1446 current cut f66d102ff09d76b6a125307e775669222b363b1a; component 
 
 ## A37 acquisition
 [Receipt](https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/20261215_A37_ROBUST_ECONOMY_CONVERGENCE.md) exact D15 batch postimage (72→31 routes, 333→169 admissions, local median 1.618→1.149s), B34 nonauthor D14 acceptance, B35 actual retained nonminimal inquiry independently rerun, C36/37 exact robust shared kernel and actual A35 retained profile read forwards optional robust_support separately. Combined 21 pass then focused 8 pass. A34 replay --policy --economy exact pins. C38 in flight not silently substituted; C35/36 I07 native guard unexecuted. Official full solver/parquet owner review, native/paired receiving and original world authority held. A36 routed #1527/#1446. Next real qualified source and world/structural receiving; robust observation search only when actual C successor arrives. No new rights.
+
+## A38 acquisition
+[Receipt](https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/20261215_A38_NATIVE_RELATION_TARGET_POLICY.md). Exact incumbent I07 24 passes; C35 guard repair and actual two generated retained Studies to I07/C35/C36/C31 target policy, six focused passes. Native API needs live resolver supplier, refuses direct Study bypass; exact source membership/clock/model scope retained. Both carriers removed, zero new I03, material/history invariant under hypothetical profile restriction; no inferred respondent linkage or target C6 issuance. Official owner environment and independent receiving remain open. Next consolidate exact replay and obtain incumbent receiving, no repeated settled component experiments.
