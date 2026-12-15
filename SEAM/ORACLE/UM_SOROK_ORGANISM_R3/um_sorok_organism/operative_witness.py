@@ -109,7 +109,7 @@ def freeze_operative_witness(actor_id,clock,options,chosen_action,proposal,provi
         if (q.get('actor')!=actor_id or q.get('as_of_clock')!=clock or q.get('operation')!=chosen_action
                 or q.get('option_ref')!=alt['option_id'] or q.get('source_form_ref') not in chosen[0].get('basis',[])
                 or q.get('not_a_causal_self_explanation') is not True
-                or {k:q[k] for k in ('ordinary_object_binding',) if k in q}!=binding
+                or {k:q[k] for k in ('ordinary_object_binding','addressed_vocal_binding') if k in q}!=binding
                 or q.get('id')!=stable_id('project_free_formation_exercise',{k:v for k,v in q.items() if k!='id'})):
             raise ValueError('OPERATIVE_UNQUALIFIED_PROJECT_FREE_FORM_EXERCISE')
         recorded.update(policy_path='SEMANTIC_EXPLICIT_PROJECT_FREE_FORM_EXERCISE_NOT_CAUSAL_PROOF',

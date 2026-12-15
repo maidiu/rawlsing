@@ -215,6 +215,14 @@ def _ordinary_act_binding(actor,clock,obj,op,target):
             **({'selected_material_target':target} if target is not None else {})}
 
 
+def _addressed_vocal_binding(actor,clock,other,source):
+    if (not isinstance(other,str) or not other or other==actor or not isinstance(source,str)
+            or not source or type(clock) is not int):return None
+    return {'addressed_party_ref':other,'ordinary_vocal_basis_ref':source,
+            'option_ref':stable_id('preproject_addressed_vocal_trial',{
+                'actor':actor,'clock':clock,'other':other,'ordinary_basis':source})}
+
+
 def project_free_exercise_binding(alt,actor,clock,op):
     """Bind an actual issued option, including a bounded ordinary object act.
 
@@ -228,12 +236,44 @@ def project_free_exercise_binding(alt,actor,clock,op):
             and alt.get('grounds_status')=='EXPLORATORY_OR_UNRESOLVED_PROJECT_END'
             and req=={'operation':op,'addressed_party_ref':None,'material_object_ref':None}
             and alt.get('option_id')==stable_id('practical_option',{'actor':actor,'clock':clock,'action':op,'project_ref':None})):return {}
+    if (op=='SIGNAL' and alt.get('grounds_status')=='PREPROJECT_ORDINARY_VOCAL_EXPLORATION'
+            and alt.get('binding_status')=='QUALIFIED_AS_PRESENT'
+            and alt.get('other_response_not_assumed') is True
+            and req=={'operation':op,'addressed_party_ref':req.get('addressed_party_ref'),'material_object_ref':None}):
+        b=_addressed_vocal_binding(actor,clock,req.get('addressed_party_ref'),alt.get('source_aggregate_ref'))
+        return {'addressed_vocal_binding':b} if b and b['option_ref']==alt.get('option_id') else None
     if (op not in _FORM_ORDINARY_OPERATIONS or alt.get('binding_status')!='CURRENT_ORDINARY_OBJECT_NOT_ASSUMED_MOTIVE'
             or alt.get('grounds_status')!='ACTOR_ACCESSIBLE_ORDINARY_OBJECT_COURSE'
             or set(req)!={'operation','addressed_party_ref','material_object_ref'}
             or req.get('operation')!=op):return None
     b=_ordinary_act_binding(actor,clock,req.get('material_object_ref'),op,req.get('addressed_party_ref'))
     return {'ordinary_object_binding':b} if b and b['option_ref']==alt.get('option_id') else None
+
+
+def _own_addressed_vocal_receipt(owner,ep,binding):
+    """Elected ordinary addressed signal and actual independently received reply.
+
+    Reuses the existing actor-local vocal and responsive-reception owners;
+    no expectation of another reply or lexical knowledge is inferred.
+    """
+    from .mediated_efficacy import preproject_vocal_basis
+    from .ordinary_course_formation import _other_activity_receipt
+    aid=_get(owner,'id',_get(owner,'actor'));other=ep.get('selected_addressed_party_ref')
+    if (not isinstance(binding,dict) or ep.get('actor_felt_attempt')!='SIGNAL' or type(ep.get('clock')) is not int
+            or _get(owner,'role')!='child' or binding!=_addressed_vocal_binding(aid,ep['clock']-1,other,binding.get('ordinary_vocal_basis_ref'))
+            or binding['option_ref']!=ep.get('selected_practical_option_ref')):return None
+    view={'id':aid,'role':'child',**{k:_get(owner,k,[]) for k in ('power_exercises','evidence_paths','practice_exposures')}}
+    view['practice_exposures']=[q for q in view['practice_exposures'] if q.get('id')==binding['ordinary_vocal_basis_ref']]
+    if len(view['practice_exposures'])!=1:return None
+    dose=preproject_vocal_basis(view,ep['location'],ep['clock']-1)
+    if not dose:return None
+    path=_unique([q for q in view['evidence_paths'] if q.get('event')==ep.get('event_ref') and q.get('experience_ref')==ep.get('experience_ref')])
+    if not path:return None
+    sign=_unique([q for q in path.get('lived_affect_signs_analytic_only',[]) if q.get('source_actor')==other
+        and q.get('kind')=='performed_speak' and 'independent_coactor_contribution' in q.get('tags',[])])
+    receipt=_other_activity_receipt(owner,path,sign) if sign else None
+    if not receipt or receipt['receipt'].get('participated_vocal_response',{}).get('own_episode_ref')!=ep['id']:return None
+    return {'binding':copy(binding),'personal_response':receipt,'not_assured_future_response':True}
 
 
 def _own_ordinary_act_receipt(owner,ep,*,binding=None):
@@ -316,6 +356,7 @@ def annotate_project_free_formation_exercises(actor,situated,options,location):
                 if (not basis or form.get('actor',aid)!=aid or form.get('lifecycle','ACTIVE')!='ACTIVE'
                         or op not in form.get('enables',[]) or op not in basis.get('qualified_operations',[])
                         or active[fid].get('historical_formation')!=basis):continue
+                if 'addressed_vocal_binding' in binding and form.get('scope',{}).get('counterpart') not in (None,binding['addressed_vocal_binding']['addressed_party_ref']):continue
                 b={'actor':aid,'as_of_clock':clock,'location':location,'operation':op,'option_ref':alt['option_id'],
                     'source_form_ref':fid,'source_form_origin':copy(form.get('origin',[])),
                     'formation_digest':digest(basis),'not_a_causal_self_explanation':True,**binding}
@@ -344,7 +385,7 @@ def project_free_formation_source_rows(owner,form,location,before_clock,episode_
                 or clock>=before_clock or ev==formation.get('event') or op not in formation.get('qualified_operations',[])
                 or ep.get('selection_source')!='ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE'
                 or ep.get('selected_project_refs')!=[] or ep.get('selected_possible_end_trial_ref')
-                or (ep.get('selected_addressed_party_ref') is not None and op not in ('PLACE_OBJECT','CARRY_OBJECT'))
+                or (ep.get('selected_addressed_party_ref') is not None and op not in ('PLACE_OBJECT','CARRY_OBJECT','SIGNAL'))
                 or ep.get('id')!=stable_id('personally_lived_genesis_episode',{'actor':aid,'event':ev,'experience':ex})
                 or (episode_refs is not None and ep.get('id') not in episode_refs)):continue
         path=_unique([q for q in paths if q.get('event')==ev and q.get('experience_ref')==ex])
@@ -352,12 +393,17 @@ def project_free_formation_source_rows(owner,form,location,before_clock,episode_
         w=path.get('pre_world_operative_policy_witness_analytic_only') or {}
         use=w.get('historical_form_exercise')
         opt=stable_id('practical_option',{'actor':aid,'clock':clock-1,'action':op,'project_ref':None})
-        object_receipt=None;binding={}
+        object_receipt=None;vocal_receipt=None;binding={}
         if isinstance(use,dict) and 'ordinary_object_binding' in use:
             if op not in _FORM_ORDINARY_OPERATIONS or not isinstance(use['ordinary_object_binding'],dict):continue
             object_receipt=_own_ordinary_act_receipt(owner,ep,binding=use['ordinary_object_binding'])
             if not object_receipt:continue
             binding={'ordinary_object_binding':object_receipt['binding']};opt=object_receipt['binding']['option_ref']
+        elif isinstance(use,dict) and 'addressed_vocal_binding' in use:
+            vocal_receipt=_own_addressed_vocal_receipt(owner,ep,use['addressed_vocal_binding'])
+            if not vocal_receipt:continue
+            binding={'addressed_vocal_binding':vocal_receipt['binding']};opt=vocal_receipt['binding']['option_ref']
+            if form.get('scope',{}).get('counterpart') not in (None,ep.get('selected_addressed_party_ref')):continue
         elif ep.get('selected_addressed_party_ref') is not None:continue
         if (not isinstance(use,dict) or w.get('policy_path')!='SEMANTIC_EXPLICIT_PROJECT_FREE_FORM_EXERCISE_NOT_CAUSAL_PROOF'
                 or w.get('actor')!=aid or w.get('as_of_clock')!=clock-1 or w.get('chosen_operation')!=op
@@ -396,6 +442,7 @@ def project_free_formation_source_rows(owner,form,location,before_clock,episode_
         if 'semantic_substance_at_choice' in expected:
             b['semantic_substance_at_choice']=copy(expected['semantic_substance_at_choice'])
         if object_receipt:b['ordinary_object_receipt']=object_receipt
+        if vocal_receipt:b['addressed_vocal_receipt']=vocal_receipt
         rows.append((clock,{'id':stable_id('exercised_formation_source',b),**b}))
     return [q for _,q in sorted(rows,key=lambda x:(x[0],x[1]['id']),reverse=True)]
 
@@ -445,6 +492,19 @@ def qualified_exercised_occurrence(world,owner,use):
         material=_ordinary_act_world_receipt(world,owner,ep,occurrence,use['ordinary_object_receipt'])
         if not material:return None
         b['ordinary_object_occurrence']=material
+    if 'addressed_vocal_receipt' in use:
+        from .ordinary_course_formation import _other_activity_world_witness
+        from .mediated_efficacy import settled_aggregate_practice_witness
+        local=use['addressed_vocal_receipt'];binding=local['binding'];other=binding['addressed_party_ref']
+        if occurrence.get('target')!=other or occurrence.get('coactor')!=other or occurrence.get('coactor_action')!='SPEAK':return None
+        reply=_other_activity_world_witness(world,local['personal_response'])
+        if not reply or reply.get('occurrence_digest')!=digest(occurrence):return None
+        # The elected ordinary option must have been grounded in actual practice,
+        # not an actor-local dose row unbacked by the material historical period.
+        view=owner if isinstance(owner,dict) else {'id':aid,'role':_get(owner,'role'),**{k:_get(owner,k,[]) for k in ('power_exercises','practice_exposures','evidence_paths','participation_history','lived_genesis_episodes','projects','forms','activity_links','possible_ends')}}
+        dose=settled_aggregate_practice_witness(world,view,binding['ordinary_vocal_basis_ref'])
+        if not dose:return None
+        b['addressed_vocal_occurrence']={'response_world_witness':reply,'ordinary_vocal_basis_ref':binding['ordinary_vocal_basis_ref'],'settled_practice_witness_digest':digest(dose),'not_future_response':True}
     return {'id':stable_id('exercised_formation_occurrence',b),**b}
 
 def _receiving_exercise(owner,event_ref,experience_ref):
@@ -963,6 +1023,15 @@ def _exercise_received_features(owner,use):
     return out
 
 
+def _addressed_vocal_apprehension(use):
+    local=use.get('addressed_vocal_receipt')
+    if not isinstance(local,dict):return None
+    response=local['personal_response']
+    return {'addressed_party_ref':local['binding']['addressed_party_ref'],
+            'own_operation':'SIGNAL','received_response_kind':response['receipt']['sign_kind'],
+            'modality':response['modality'],'not_assured_future_response':True}
+
+
 def _project_acquisition_mediation(row,via):
     if via is not None:
         row['mediating_exercise_ref']=via.get('id')
@@ -1001,6 +1070,15 @@ def _exercised_apprehension_ancestry_offer(owner,form):
                 'source_kind':'ACTUALLY_EXERCISED_REFUNCTIONED_UNDERTAKING',
                 'source_episode_ref':use['episode_ref'],'exercise_use_ref':use['id'],
                 'location':use['location'],'refunctioned_undertaking_at_exercise':copy(use['project_refunctioning_at_choice']),
+                'exercised_ancestry_depth':depth},via))
+        for use in b.get('exercised_formation_uses',[]):
+            projection=_addressed_vocal_apprehension(use)
+            if not projection:continue
+            if len(out)>=4:truncated=True;break
+            out.append(_project_acquisition_mediation({'acquired_form_ref':fid,
+                'source_kind':'ACTUALLY_EXERCISED_ADDRESSED_VOCAL_ACTIVITY',
+                'source_episode_ref':use['episode_ref'],'exercise_use_ref':use['id'],
+                'location':use['location'],'addressed_vocal_exercise_as_received':projection,
                 'exercised_ancestry_depth':depth},via))
         source=b.get('exercised_cultural_inquiry_use')
         if (isinstance(source,dict)
@@ -1181,6 +1259,7 @@ def _exercise_ingredient_offer(owner,form,use):
                 **({'selected_material_target':use['ordinary_object_receipt']['binding']['selected_material_target']}
                    if 'selected_material_target' in use['ordinary_object_receipt']['binding'] else {}),
                 **({k:use['ordinary_object_receipt'][k] for k in ('selected_departure_location','received_arrival_location') if k in use['ordinary_object_receipt']})}} if 'ordinary_object_receipt' in use else {}),
+            **({'addressed_vocal_exercise_as_received':_addressed_vocal_apprehension(use)} if 'addressed_vocal_receipt' in use else {}),
             'exercise_anchor_sign_refs':copy(use['received_sign_refs']),
             **({'acquisition_apprehension_ancestry':apprehension} if apprehension is not None else {}),
             **({'semantic_substance_at_exercise':copy(use['semantic_substance_at_choice'])}
@@ -3670,6 +3749,8 @@ def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_agg
     project_free_use=bool(free_uses)
     if any(u['operation']=='CARRY_OBJECT' for u in free_uses):
         require(exact_world,'CIRCULATION_REQUIRES_EXACT_WORLD_COMPOSITION')
+    if any('addressed_vocal_receipt' in u for u in free_uses):
+        require(exact_world,'ADDRESSED_VOCAL_REQUIRES_EXACT_WORLD_COMPOSITION')
     if any(u['operation']==experience.get('own_action') for u in free_uses):
         require(exact_uses is not None,'REPEATED_FORMATION_REQUIRES_EXACT_PRIOR_USE')
         retain_prior=True
