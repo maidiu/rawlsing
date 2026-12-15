@@ -1,3 +1,7 @@
+# CURRENT FRONTIER A — R100 actual authenticated native working candidate
+[R100 receipt](R100_RUH/RECEIPT.json) · [first native](https://github.com/maidiu/rawlsing/actions/runs/49456410284/job/152242435873) · [fresh cold readback](https://github.com/maidiu/rawlsing/actions/runs/49456624665/job/152243154992). 19,965 objects, 27,514 versions, 93,023 bindings; 1,454 payloads; eight existing transformation successors and 41 navigation; all prior rows, 49 stale-refusals and rollback-repeat, no grade changes. Same-job artifact not-found preserved; separate download passed exact tuple, integrity and native queries. R94/R95/R98/R99 actual evidence received. R101 household continuation launched; result not yet received. R45 selected, R100 unselected, RŪḤ R2 unselected; active C/HOME/paired/Drive/protected holds conserved. FACSEAMILE first, NAHAG second.
+
+## Previous frontier
 # CURRENT FRONTIER A — R99 actual collective-cultural continuation; R100 prepared
 [R99 R2 actual](R99_RUH/EXECUTION_RECEIPT.json) 8/8 arms, both modes identical: two independent signers + configured finite capacity + actual independent support allow child practice .45→.458; optional acquired form recruits later PRACTICE .466 after reload; abstain WAIT .458; no expansion/no quorum blocked, .45 unchanged. Incumbent place conserved. R1 invalid initial public cache refused and retained. R100 native receiving prepared from exact R92 head; not executed yet. R92 actual unselected; R45 selected, all holds conserved.
 
