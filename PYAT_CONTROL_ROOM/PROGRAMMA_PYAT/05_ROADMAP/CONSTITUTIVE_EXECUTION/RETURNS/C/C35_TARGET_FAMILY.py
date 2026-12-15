@@ -40,12 +40,20 @@ def capture(study):
 
 
 @dataclass(frozen=True)
+class Clock:
+    source_time: str
+    target_time: str
+    warrant: str
+
+
+@dataclass(frozen=True)
 class Source:
     name: str
     snapshot: Snapshot
     member_axis: str
     maps: tuple[Map,...]
     coverage_warrant: str
+    clock: Clock | None = None
 
 
 @dataclass(frozen=True)
@@ -98,9 +106,15 @@ class TargetFamily:
                 raise Held('changed source evidence or interpretation')
             local=s.snapshot.basis
             if (not s.name or not s.coverage_warrant or not local.frame
-                    or local.frame[1]>b.frame[1] or local.time!=b.time
+                    or local.frame[1]>b.frame[1]
                     or local.frame[0]==b.frame[0] or local.frame[0] in frames):
                 raise Held('unbound subset frame or time; same-frame route separate')
+            if s.clock is not None:
+                if (type(s.clock) is not Clock or s.clock.source_time!=local.time
+                        or s.clock.target_time!=b.time or not s.clock.warrant):
+                    raise Held('unbound measurement clock')
+            elif local.time!=b.time:
+                raise Held('distinct releases require explicit clock correspondence')
             frames.add(local.frame[0])
             old={a.name:a.states for a in s.snapshot.axes}
             maps={m.source:m for m in s.maps}
@@ -136,10 +150,15 @@ class TargetFamily:
 
 def bind_native(studies,premise,*,admitted,resolver,source_refs,semantic_ref,overlap_ref,composition_ref,
                 effective_scope,composition_operation):
-    """Optional existing I07 exact guard. No native authorization issued here."""
+    """Required route for native sources; actual I07 guard precedes revalidation.
+
+    TargetFamily alone is a detached modeling component, not source authority.
+    No native authorization issued here.
+    """
     from rawlsing_next.pre553_empirical_objects import exact_ref,semantic_hash
     from rawlsing_next.pre553_source_relations import guard_estimand_composition
-    family=TargetFamily(studies,premise,admitted=admitted)
+    if type(premise) is not Premise or premise not in admitted:
+        raise Held('unadmitted target-law premise')
     refs=tuple(exact_ref(r) for r in source_refs)
     if len(refs)!=len(premise.sources) or tuple(semantic_hash(r.as_dict()) for r in refs)!=tuple(
             s.snapshot.basis.target for s in premise.sources):
