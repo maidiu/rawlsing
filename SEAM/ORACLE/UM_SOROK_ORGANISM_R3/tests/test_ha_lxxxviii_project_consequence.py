@@ -28,7 +28,9 @@ class ProjectConsequence(unittest.TestCase):
 
         def policy(task,p):
             stage=state['stage']
-            if task=='expression':return {'task':task,'surface':'Ordinary life.'}
+            if task=='expression':
+                if p.get('expression_phase')=='PRIVATE_SELF_LANGUAGE_AFTER_SETTLEMENT':return {'task':task,'private_self_language':PRIVATE}
+                return {'task':task,'surface':'Ordinary life.'}
             if task=='actor_attempt':
                 if stage=='origin':return {'task':task,'action':'REST'}
                 if stage in ('first','second'):
@@ -47,7 +49,7 @@ class ProjectConsequence(unittest.TestCase):
                                    'affective_motif_object','operative_self_object','material_investment_object'))]
                         self.assertEqual(len(rows),1,rows);return rows[0]['rehearsal_id']
                     return {'task':task,'action':'WAIT','private_rehearsal_id':plain(FIRST),
-                            'private_rehearsal_companion_id':plain(SECOND),'private_rehearsal_content':PRIVATE}
+                            'private_rehearsal_companion_id':plain(SECOND),'private_rehearsal_realization':'ACTOR_LIMITED_SELF_LANGUAGE'}
                 if stage in ('receive','later','independent'):
                     if stage=='later':
                         state['later_link']=any('FORM_LINK:'+FID in c.get('recruitment_basis',[])
@@ -111,6 +113,9 @@ class ProjectConsequence(unittest.TestCase):
             r.ledger.initialize(blank_world(),[a])
             for stage in ('origin','first','second'):step(r,stage,'REST')
             step(r,'compare','WAIT')
+            recs=[q for m in actor(r).get('memories',[]) for q in m.get('private_rehearsals',[])]
+            self.assertTrue(any(q.get('realization_mode')=='ACTOR_LIMITED_SELF_LANGUAGE' for q in recs))
+            print('R98_REALIZATION',mode,flush=True)
             r.cue(kind='ritual',tags=['opening_ritual'])
             before=(world(r),r.ledger.actors(),r.ledger.events())
             if mode=='forge':
@@ -119,7 +124,7 @@ class ProjectConsequence(unittest.TestCase):
                 with self.assertRaisesRegex(InvalidDevelopment,'UNEXERCISED_ACTIVITY'):
                     r.step('a')
                 self.assertEqual((world(r),r.ledger.actors(),r.ledger.events()),before)
-                self.assertTrue(r.verify()['valid']);return
+                self.assertTrue(r.verify()['valid']);print('R98_FORGE_REFUSED',mode,flush=True);return
             old=stock(r);step(r,'receive','WORK');self.assertEqual(stock(r),old+2)
             a=actor(r);self.assertEqual(FID in a['forms'],formed)
             if formed:
@@ -139,6 +144,7 @@ class ProjectConsequence(unittest.TestCase):
             old=stock(r);step(r,'later','WORK' if formed else 'WAIT')
             self.assertEqual(state['later_link'],formed)
             self.assertEqual(stock(r),old+2 if formed else old)
+            print('R98_LATER',mode,'WORK' if formed else 'WAIT',old,stock(r),flush=True)
             if formed:
                 a=actor(r);rows=exercised_formation_source_rows(a,a['forms'][FID],'home',world(r)['clock']+1)
                 self.assertEqual(len(rows),1,rows);self.assertEqual(rows[0]['project_ref'],PID)

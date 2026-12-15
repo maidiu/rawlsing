@@ -422,13 +422,12 @@ class RemuneratedCulturalCourse(unittest.TestCase):
                         self.assertTrue(work_care_standing(aa,b),fault)
                         self.assertFalse(work_care_standing({**aa,'qualified_recurrent_work_care_refs':refs},b),fault)
                         if fault=='payment':
-                            altered=compose(materialize(extra,bad),actor_access(extra,bad))
-                            self.assertNotIn('wage-care',{q['id'] for q in altered.recruited})
+                            # Payment sign deletion makes the entire remunerated claim
+                            # provenance invalid; actor_access cannot treat that as a lawful world.
+                            with self.assertRaisesRegex(ValueError,'R19_UNQUALIFIED_REMUNERATED_WAGE_PROVENANCE'):
+                                actor_access(extra,bad)
                             original=compose(materialize(extra,ww),actor_access(extra,ww))
-                            def ordinary(s):
-                                return [(q.get('project_id'),q.get('grounds_status')) for o in s.candidate_actions if o.get('action')=='SING'
-                                        for q in o.get('practical_alternatives',[]) if q.get('grounds_status')=='AVAILABLE_SINGLE_PROJECT_COURSE']
-                            self.assertEqual(ordinary(altered),ordinary(original))
+                            print('R95_PAYMENT_WORLD_REFUSED',mode,flush=True)
                     self.assertEqual((aa,ww),saved)
                     self.assertIn(b['id'],qualified_recurrent_work_care_refs(ww,aa))
                 if carewithhold:
