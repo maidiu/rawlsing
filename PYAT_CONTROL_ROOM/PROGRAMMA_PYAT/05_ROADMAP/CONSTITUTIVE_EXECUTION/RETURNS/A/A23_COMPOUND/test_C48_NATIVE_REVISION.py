@@ -44,7 +44,7 @@ def test_native_retained_answer_revision(tmp_path):
         assert receipt.operation_kind=='ESTIMAND_COMPOSITION'
         field=Field('C48-site',str(tick),tick,{},(Activity('work',tick,('p',),'test material practice'),))
         record=Record(field.scope,tick,(('work',True),),'independent generated work record')
-        model=Correspondence(b,field.scope,tuple((k,f.refs[k],f.meanings[k]) for k in ('left','A')),
+        model=Correspondence(b,field.scope,tuple((k,f.refs[k],f.meanings[k]) for k in (('left','A') if tick==1 else ('A',))),
             (Participation('work','p',match(left=1,A=states[1]) if tick==1 else match(A=states[1]),
                            'independent test-only practice-position correspondence'),),
             'hypothetical roster, not source respondent assignment')

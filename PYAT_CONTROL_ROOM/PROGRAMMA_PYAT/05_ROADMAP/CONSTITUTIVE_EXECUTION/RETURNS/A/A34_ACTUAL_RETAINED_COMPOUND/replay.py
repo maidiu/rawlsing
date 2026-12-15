@@ -5,7 +5,7 @@ Default: native C API test bridge. --official-z3: installed Python z3 binding.
 import argparse, json, subprocess, sys, tempfile, shutil
 from hashlib import sha1
 from pathlib import Path
-p=argparse.ArgumentParser();p.add_argument('--official-z3',action='store_true');p.add_argument('--policy',action='store_true');p.add_argument('--economy',action='store_true');p.add_argument('--court',choices=('compound','policy','economy'));p.add_argument('--owner-batch',choices=('a','b','c','d','formation1','formation2','referrals1','referrals2','referrals3'));p.add_argument('--peer-court',choices=('comparative','world','reentry'));args=p.parse_args()
+p=argparse.ArgumentParser();p.add_argument('--official-z3',action='store_true');p.add_argument('--policy',action='store_true');p.add_argument('--economy',action='store_true');p.add_argument('--court',choices=('compound','policy','economy'));p.add_argument('--owner-batch',choices=('a','b','c','d','formation1','formation2','referrals1','referrals2','referrals3'));p.add_argument('--peer-court',choices=('comparative','world','reentry'));p.add_argument('--peer-case',action='append',default=[],help='Run named member(s) of the selected peer court; default is the entire court');args=p.parse_args()
 if args.peer_court and args.owner_batch:p.error('--peer-court and --owner-batch are mutually exclusive')
 if args.owner_batch or args.peer_court:
     if args.court:p.error('--owner-batch/--peer-court and --court are mutually exclusive')
@@ -15,6 +15,8 @@ if args.court=='economy' and not args.economy:p.error('--court economy requires 
 here=Path(__file__).resolve().parent
 root=subprocess.check_output(['git','rev-parse','--show-toplevel'],cwd=here,text=True).strip()
 pins=json.loads((here/'source_pins.json').read_text())
+if args.peer_case and (not args.peer_court or len(set(args.peer_case))!=len(args.peer_case) or not set(args.peer_case)<=set(pins['peer_batches'][args.peer_court])):
+    p.error('--peer-case requires distinct exact members of the selected --peer-court')
 def checked(b,h):
     assert sha1(b'blob '+str(len(b)).encode()+b'\0'+b).hexdigest()==h,h
     return b
@@ -51,7 +53,7 @@ with tempfile.TemporaryDirectory(prefix='cei-d14-') as d:
     if args.owner_batch:
         tests=pins['owner_batches'][args.owner_batch]
     if args.peer_court:
-        tests=pins['peer_batches'][args.peer_court]
+        tests=args.peer_case or pins['peer_batches'][args.peer_court]
     if args.policy and not args.official_z3:
         subprocess.run([sys.executable,'-c',
             'import C31_HORIZON_TEST_BRIDGE as b;b.install();import pytest;raise SystemExit(pytest.main('+repr(['-q','-s',*tests])+'))'],
