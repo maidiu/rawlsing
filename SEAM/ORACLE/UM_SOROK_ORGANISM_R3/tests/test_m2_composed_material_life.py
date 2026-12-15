@@ -28,6 +28,8 @@ class ComposedMaterialLife(unittest.TestCase):
                 r.ledger.initialize(w,p);cash=sum(w['accounts'].values())
                 def step(a,op,**kw):return r.step(a,requested_action=op,**kw)['status']
                 for a in ('teacher','boarder'):
+                    # Initial location alone is not a personally lived site.
+                    self.assertEqual(step(a,'REST'),'PERFORMED')
                     self.assertEqual(step(a,'MOVE',object_ref='hall'),'PERFORMED')
                     self.assertEqual(step(a,'REST'),'PERFORMED')
                 self.assertEqual(step('teacher','MAKE_OBJECT'),'PERFORMED')
