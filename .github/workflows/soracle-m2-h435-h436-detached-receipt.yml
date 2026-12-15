@@ -1,4 +1,4 @@
-name: M2 H529 RUH particular care affect and elected co-regulation
+name: M2 H533 RUH particular care affect and elected co-regulation
 on:
   push:
     branches:
@@ -14,14 +14,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: f5e8ed06278a6f74688994490d3c52269b7050ba
+          ref: faf1445824935d0a9db12fdcbb5f986c06507b26
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - name: exact immutable candidate
         run: |
-          test "$(git rev-parse HEAD)" = f5e8ed06278a6f74688994490d3c52269b7050ba
+          test "$(git rev-parse HEAD)" = faf1445824935d0a9db12fdcbb5f986c06507b26
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/ordinary_route_interruptions.py)" = 4f1049ad01e6396d4f2405d976f917318fba77a0
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/ordinary_mobility.py)" = 889ed770a121f23db43cfa10ad223b9dcaa527f1
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py)" = e43747f8a1f6296fa7381f47af66052ac16588e7
@@ -33,10 +33,10 @@ jobs:
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/earned_household_cash.py)" = f0578b5eb13d8bdfaf58480e3eb2c90c91fe5231
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/organism.py)" = dbc30cacf3cf62a596aa5debb2c9b9556a70d326
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h443_particular_earned_cash.py)" = 4db8e9561ecd1a7c8a4d3ed02a6a19efa2651157
-          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/earned_payment_review.py)" = 5a1eedcf1cc67959135d265e17171f6ef9c30dc5
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/earned_payment_review.py)" = d02efb48aff1b6876f50da03b9beb51ea6989211
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h453_compressed_earned_means.py)" = 46279aa410610a7cd76a5ccfafb0ca94118da2fd
-          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/labor_dependency.py)" = ce087d62301846f32bf4f2c34b526537e471dc86
-          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/standing_earned.py)" = b1da3a4047d856701b494b3bcdfbb653d477c917
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/labor_dependency.py)" = bfb560d69ab920430f8ca3f1527c10e27896868a
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/standing_earned.py)" = 5b07d0553aee9ea69b5f85cdd8f57375d6e223f1
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/household_reproduction.py)" = 18a389254147ffec091a41e6fff0b1a9f047f59f
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h459_standing_earned_household.py)" = 247e65e79c44e6486f3e13ef5046288a42bcc4c7
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h465_experienced_shortfall.py)" = ea0da7b0073c94a5d3e8990791563a6ae41ee540
@@ -44,9 +44,9 @@ jobs:
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h471_shortfall_meaning.py)" = bab076e675a1dec87cc9a2690706cccc10543e23
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/psychodynamics.py)" = 93235355004e9d112bdf3f66d3378dab2ba7bbe5
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h475_particular_shortfall.py)" = 519cb5e3de1e62889e01ea3ed35d0875daa2849b
-          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/historical_social_reproduction.py)" = 8a609d8aaaa0c469e7447fb072c96ad916e3de32
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/historical_social_reproduction.py)" = c7d86f9a19f12da31b498b0ca3474b95ed898b5a
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h477_ruh_material_acquisition.py)" = 036ac66d0c0ad4239b0ed8b9cb0fc27216b8efcf
-          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_ag104r_remunerated_cultural_course.py)" = 67b046cc8da20940bd5c692698ac9c60d00fbb47
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_ag104r_remunerated_cultural_course.py)" = 36a51a3b20e107c8588d9863aac0a5365be43178
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/expectation_afterlife.py)" = c8b8054ad59c0cba0d3f9506f5e2e9a9aab9d5cc
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/modality_history.py)" = dc9efafa27eda777c43c9a623db8138827c8979d
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h509_received_care_reconstitution.py)" = b994f170383a513a00821eed4067e0c22929b7d6
@@ -54,6 +54,8 @@ jobs:
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/plural_care_paths.py)" = d0a2404af2bff6a806b82ee3c35ed98131c21cc0
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/historical_received_care_affect.py)" = de63b431b38f77677a25de2feff1acbe1b315094
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/historical_work_care.py)" = 88d315ab502e589c734bf38bef18920e7623f1c6
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/routine_sources.py)" = b6ce2b1b58ebb40e3998493d652b4441b57e6c81
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/material_provisioning.py)" = 2436757a4b84e84b8f7d624678f7daac2f29ef96
       - name: exact native causal tests and mobility cultural regression
         working-directory: SEAM/ORACLE/UM_SOROK_ORGANISM_R3
         env:

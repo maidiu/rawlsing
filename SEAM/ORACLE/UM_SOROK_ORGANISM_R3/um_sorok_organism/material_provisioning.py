@@ -983,6 +983,7 @@ def settle_period_food_production(world, wages, allocation):
         raise ValueError('FOOD_PRODUCTION_SPLIT_AT_CHARTER_ACTIVATION')
     pools={};by_ref={};models={}
     for w in wages:
+        if w.get('contribution_operation')=='SING':continue
         loc=w['site'];model=material_conversion_contract(world,loc)
         if model is None or start<model['effective_from']:continue
         if (w['start_clock'],w['end_clock'],w['controller'])!=(start,end,model['controller']):
