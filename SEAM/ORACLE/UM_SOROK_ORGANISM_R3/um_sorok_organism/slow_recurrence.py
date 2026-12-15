@@ -689,6 +689,52 @@ def _world_received_address_mediation_standing(world,owner,b,occurrence):
     except (KeyError,TypeError,ValueError,AttributeError):return False
 
 
+def _ordinary_lived_symbolic_target(actor,form,site,before):
+    """A native ordinary acquisition, before its later articulation.
+
+    This is not a new developmental family. The prior power must have an
+    explicit retained own lived origin and independently elected performed
+    activity. Specialized target courts are never bypassed by this route.
+    """
+    from .historical_formation import _receiving_exercise,explicit_current_formation_standing
+    f=form.get('historical_formation') or {}
+    if (_symbolic_target_family(f) is not None or not isinstance(f,dict)
+            or f.get('actor')!=actor['id'] or form.get('actor',actor['id'])!=actor['id']
+            or form.get('kind') not in ('TENSION','PRACTICE','VALUE','CONCERN')
+            or form.get('origin')!=[f.get('event')]
+            or not all(isinstance(f.get(k),str) and f[k] for k in ('event','experience_ref'))
+            or f.get('retained_current_receipt_dependency') is not True):return None
+    witness=f.get('explicit_current_receipt_witness')
+    if not isinstance(witness,dict) or witness.get('kind')!='LIVED_EPISODE':return None
+    ep=_receiving_exercise(actor,f['event'],f['experience_ref'])
+    if (not ep or type(ep.get('clock')) is not int or ep['clock']>=before or ep.get('location')!=site
+            or ep.get('selected_project_refs')!=[] or ep.get('selected_addressed_party_ref') is not None):return None
+    op=ep.get('actor_felt_attempt')
+    if (op not in ('REST','EAT','PRACTICE','SIGNAL','SING')
+            or op not in f.get('qualified_operations',[])
+            or not explicit_current_formation_standing(actor,f)):return None
+    signs=[q.get('cue_ref') for q in ep.get('personally_perceived_sign_sources',[])
+           if q.get('kind')=='performed_'+op.lower() and q.get('source_actor')==actor['id']
+           and q.get('cue_ref') in ep.get('received_sign_refs',[])
+           and isinstance(q.get('cue_ref'),str)]
+    if len(signs)!=1 or signs[0] not in {q.get('ref') for q in f.get('received_signs',[])}:return None
+    return {'event_ref':f['event'],'experience_ref':f['experience_ref'],'episode_ref':ep['id'],
+            'episode_digest':digest(ep),'clock':ep['clock'],'location':site,'operation':op,
+            'own_sign_ref':signs[0],'current_witness_digest':digest(witness),
+            'not_new_skill_or_remembered_explanation':True}
+
+
+def _world_ordinary_symbolic_target_standing(world,owner,b):
+    try:
+        origin=b['ordinary_lived_target_origin'];mediation=b['historical_mediation_source']
+        f=owner['forms'][b['target_ref']]
+        if origin!=_ordinary_lived_symbolic_target(owner,f,origin['location'],mediation['clock']):return False
+        rows=[q for q in world['public_history'] if q.get('primary_occurrence_cue_ref')==origin['own_sign_ref']]
+        return (len(rows)==1 and (rows[0].get('actor'),rows[0].get('action'),rows[0].get('status'),
+                                  rows[0].get('clock'))==(owner['id'],origin['operation'],'PERFORMED',origin['clock']))
+    except (KeyError,TypeError,ValueError,AttributeError):return False
+
+
 def _symbolic_edge_identity(link):
     return {k:copy(link.get(k)) for k in
             ('id','source','target','relation','contexts','origin','historically_reconstitutive_edge','evidence')}
@@ -866,7 +912,7 @@ def _historical_symbolic_edge(actor,row,path_index):
 
 def _requires_material_symbolic_world(b):
     return ('material_target_kind' in b or 'cross_setting_arrival' in b or 'receiving_care' in b
-            or 'historical_mediation_source' in b)
+            or 'historical_mediation_source' in b or 'ordinary_lived_target_origin' in b)
 
 
 def symbolic_participation_scope(b):
@@ -1014,8 +1060,13 @@ def symbolic_participation_sources(owner,event,experience_ref,*,expected=None,ar
                     or digest(f.get('content'))!=row.get('mediator_meaning_digest')):continue
             # Check historical direction before recursive source readers.
             target_basis=forms[target].get('historical_formation') or {}
-            family=_symbolic_target_family(target_basis)
-            if family=='RECURRENT_CONFIGURATION':
+            family=_symbolic_target_family(target_basis);ordinary_origin=None
+            if family is None and mediator_source is not None:
+                # The generic received-address route may recruit an ordinary
+                # native power without installing a recurrence classification.
+                ordinary_origin=_ordinary_lived_symbolic_target(actor,forms[target],source_site,b['clock'])
+                if ordinary_origin is None or op not in ('REST','EAT','PRACTICE','SIGNAL','SING','CARE'):continue
+            elif family=='RECURRENT_CONFIGURATION':
                 rb=target_basis.get('recurrent_configuration_basis') or {}
                 if type(rb.get('clock')) is not int or rb['clock']>=b['clock']:continue
             else:
@@ -1046,9 +1097,10 @@ def symbolic_participation_sources(owner,event,experience_ref,*,expected=None,ar
                     **({'receiving_care':copy(care),'not_new_care_project_or_recipient_assent':True} if care else {}),
                     **({'cross_setting_arrival':arrival,'source_location':source_site,
                         'not_portable_means_or_current_access':True} if arrival is not None else {}),
+                    **({'ordinary_lived_target_origin':ordinary_origin} if ordinary_origin is not None else {}),
                     **({'material_target_kind':family,
                         'not_objective_entitlement_or_transferred_resource':True}
-                       if family!='RECURRENT_CONFIGURATION' else {}),
+                       if family is not None and family!='RECURRENT_CONFIGURATION' else {}),
                     'not_transferred_skill_assent_or_sole_cause':True}
             candidate={'id':stable_id('symbolic_participation_source',fields),**fields}
             if expected is None or candidate==expected:out.append(candidate)
@@ -1087,6 +1139,7 @@ def world_material_symbolic_participation_standing(world,owner,b):
         if occurrence['occurrence_clock']>=b['clock']:return False
         if 'historical_mediation_source' in b and not _world_received_address_mediation_standing(
                 world,owner,b,occurrence):return False
+        if 'ordinary_lived_target_origin' in b and (family is not None or not _world_ordinary_symbolic_target_standing(world,owner,b)):return False
         arrival=b.get('cross_setting_arrival')
         if use['location']!=b['location']:
             from .practical_inquiry import personally_lived_public_destination_arrivals
