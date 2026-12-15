@@ -133,3 +133,9 @@ reconstruct(project_for=tuple(d.question for d in disclosures)) blocks repeated 
 ### Latest copied-folder checkpoint · after c1d956f
 
 Positive effect verified too. Twelve policies versus three representatives agree on guaranteed reach 0 without news and 1 with timely circle recognition. Changed notice scope held. Focused projected test passed in 1.52s. All work through Horizon projection is done at generated scope. Start here on Medium, ignore older next entries. Next connect the symbolic filing candidates to disclosure search under separately warranted channels. Keep diagnostic and practical questions distinct, including cases where constant capacity still needs news. No renewed accession.
+
+### Warranted disclosure search · Medium
+
+EXECUTED_AT_SHA 390192e2c920cf6b063dfc9ee6f2fe6ff0b6ebeb · /tmp/mastra-env/bin/python mastra/check.py mastra/test_charters.py mastra/test_horizon.py mastra/test_predict.py -x passed 14 in 10.32 s, 11.05 s wall, 236023808 bytes maximum RSS. Full enumeration agreed on guaranteed roles, counts and cuts with and without warden withdrawal. Reusing the narrow desk map failed on changed register evidence. Retained that rejection and used the wide formation's actual keys. Of 26 singleton filings only one was offered at two dates. Three representatives cover 50,331,648 policies under the joint grant. Timely notice guaranteed one and late notice zero. Separate warrants are supplied in generated scope only.
+
+Next Medium problem is the same search when all 26 singleton channels are offered. Exact answer projection grows to 50,331,648 rows. Preserve correlated signals and delivery effects. A shared feasible answer vector across all action environments can certify that some extra questions need no branching for guarantees. Never use such witnesses to infer archival certainty.
