@@ -1926,15 +1926,17 @@ def historical_concern_candidate(kind,q,v,packet):
 def exercised_power_meaning_check(kind,v):
     # Optional native ADD_FORM and distinct undertaking. The owner, not
     # this carrier, qualifies actual exercised means and enduring standing.
-    optional=("new_undertaking","source_relation","additional_ingredient_matches") if kind=="EXERCISED_FORM_CONTINUATION" else (() if kind=="EXERCISED_MATERIAL_CONCERN_FORMATION" else ("new_undertaking",))
+    optional=("new_undertaking","source_relation","additional_ingredient_matches","intervening_other_activity_ref") if kind=="EXERCISED_FORM_CONTINUATION" else (() if kind=="EXERCISED_MATERIAL_CONCERN_FORMATION" else ("new_undertaking",))
     require(exact_keys(v,("form","receiving_signs"),optional),"GEN_EXERCISED_POWER_AUGMENT")
     if "source_relation" in v:
         require(v["source_relation"]=="DERIVED_FROM","GEN_EXERCISED_FORM_RELATION")
     if "additional_ingredient_matches" in v:
         m=v["additional_ingredient_matches"]
-        require(kind=="EXERCISED_FORM_CONTINUATION" and type(m) is list and 1<=len(m)<=7
+        require(kind=="EXERCISED_FORM_CONTINUATION" and type(m) is list and 0<=len(m)<=7
                 and all(exact_keys(x,("source_form_ref","actual_use_ref")) and all(text(y,512) for y in x.values()) for x in m)
                 and len({x["source_form_ref"] for x in m})==len(m),"GEN_EXACT_EXERCISED_INGREDIENTS")
+    if "intervening_other_activity_ref" in v:
+        require("additional_ingredient_matches" in v and text(v["intervening_other_activity_ref"],512),"GEN_EXACT_INTERVENING_OTHER")
     f=v["form"]
     require(exact_keys(f,("id","kind","content","cues","enables","scope"),
                        ("access","strength","tendencies")) and text(f["id"],120)
@@ -2042,6 +2044,10 @@ def exercised_power_candidate(kind,q,v,packet):
                 exact_exercised_world_occurrence_refs={x["source_form_ref"]:x["actual_use_occurrence_ref"] for x in rows},
                 exact_receiving_world_occurrence_ref=q["actual_receiving_occurrence_ref"],
                 retain_named_prior_episode_witnesses=True,retain_current_receipt_witness=True)
+            if "intervening_other_activity_ref" in v:
+                ref=v["intervening_other_activity_ref"]
+                if not all(len([x for x in row.get("available_intervening_other_activities",[]) if x.get("id")==ref])==1 for row in rows):return None
+                basis["exact_intervening_other_activity_ref"]=ref
         if "source_relation" in v:
             c["source_links"]=[{"source_form_ref":fid,"relation":v["source_relation"]}]
     else:
