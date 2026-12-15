@@ -112,7 +112,7 @@ replace("if task=='actor_attempt':","""if task=='actor_attempt':
                             self.assertTrue(rows)
                             return {'task':task,'practical_option_id':rows[0]['option_id']}""")
 replace("'action':'WORK','polarity':'WITHHOLD'","'action':'WORK','polarity':os.environ['R90_WORK_POLARITY']")
-replace("'course_orientation':'APPROACH'}]}","'course_orientation':os.environ['R90_CHILD_SIGN']}]}") 
+replace("'affect_name':'particular solicitation','personal_sense':'This actual encounter acquires significance for my participation.','course_orientation':'APPROACH'","'affect_name':'particular solicitation','personal_sense':'This actual encounter acquires significance for my participation.','course_orientation':os.environ['R90_CHILD_SIGN']")
 replace("stage['later_choice']={'prior':prior,'new':[(f['id'],f['lived_affect']['course_orientation']) for f in new],'care_options':len(rows)}\n                                if not (prior and any(f['lived_affect']['course_orientation']=='APPROACH' for f in new)):\n                                    return {'task':task,'action':'WAIT'}","""work=[q for q in p.get('practical_options',[]) if q.get('operation')=='WORK' and q.get('project_id')=='work']
                                 tendencies=[t['polarity'] for f in forms if f['id']=='work_care' for t in f.get('tendencies',[]) if t.get('action')=='WORK']
                                 approach=any(f['lived_affect']['course_orientation']=='APPROACH' for f in new)
