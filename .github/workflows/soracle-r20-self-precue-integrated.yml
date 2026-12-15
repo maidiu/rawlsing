@@ -1265,13 +1265,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 411efebc543ed77236500d8f8611d43920f20bbe
-      - name: Exact JOB155-156 actual child particular and plural care configurations
+          ref: 1bc27f4cc91fc252152c5ba97c1a7d39685f9318
+      - name: Exact JOB155-157 actual child particular and plural care and prior pair binding
         working-directory: SEAM/ORACLE/UM_SOROK_ORGANISM_R3
         run: |
-          test "$(git rev-parse HEAD)" = "411efebc543ed77236500d8f8611d43920f20bbe"
-          test "$(git hash-object modern_generation_port_r28.py)" = "897be52dacfbaa6ce7a57b714910067a73ecd4e3"
-          test "$(git hash-object um_sorok_organism/inference_handoffs.py)" = "614114fb9e807ecd4f9772cdc60e7462d624696f"
+          test "$(git rev-parse HEAD)" = "1bc27f4cc91fc252152c5ba97c1a7d39685f9318"
+          test "$(git hash-object modern_generation_port_r28.py)" = "91804e2a65863c15ee399033f1f6597c3c2fefb8"
+          test "$(git hash-object um_sorok_organism/inference_handoffs.py)" = "433749105edfbc957a69eb44d150b97592a0833d"
           test "$(git hash-object um_sorok_organism/semantics.py)" = "6f2d6c929328c2127cfa8a2c7cd093332146637a"
           export PYTHONPATH="$PWD:$PWD/tests:$GITHUB_WORKSPACE/SEAM/NEIGHBORMULCH:$GITHUB_WORKSPACE/SEAM/NEIGHBORMULCH/tests:$GITHUB_WORKSPACE/WORKER_RETURNS/SOROK-P6-ONE-LIVING-HOUSE-R1"
           status=0
