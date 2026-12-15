@@ -315,19 +315,25 @@ def confront(study,accounts,*,offers,issuer=None,jobs=0,route_budget=128,cover=F
                    if t.conclusion=="UNRESOLVED"]
         request = None if package_budget is not None else min(pending,key=cost,default=None)
         deferred,plan = [],()
-        if pending and package_budget is not None:
+        if package_budget is not None and any(
+                t.conclusion in ("UNRESOLVED","NO_SUFFICIENT_OFFER")
+                for root in tests for t in (root,*root.branches)):
+            # An already retained margin can resolve the actual case even
+            # when it does not separate all possible decision disagreements.
+            request = next((q for q in menu if not any(
+                set(q)<=set(axes) for axes in study.panels)
+                and study.project(q)["answer"] is not None),None)
+        if package_budget is not None and pending and request is None:
             alternatives = [t.proof.packages for root in tests for t in (root,*root.branches)
                             if t.conclusion=="UNRESOLVED"]
             relevant = {q for choices in alternatives for bundle in choices for q in bundle}
             candidates = [q for q in dict.fromkeys(menu) if q in relevant]
-            request = next((q for q in candidates if study.project(q)["answer"] is not None),None)
-            if request is None:
-                remaining = None if fresh_cells is None else fresh_cells-spent
-                deferred = [(q,cost(q)[0]) for q in candidates
-                            if remaining is not None and cost(q)[0]>remaining]
-                plan = _portfolio(alternatives,candidates,cost,jobs,remaining,packages=True)
-                request = plan[0] if plan else None
-        elif pending and (cover or fresh_cells is not None):
+            remaining = None if fresh_cells is None else fresh_cells-spent
+            deferred = [(q,cost(q)[0]) for q in candidates
+                        if remaining is not None and cost(q)[0]>remaining]
+            plan = _portfolio(alternatives,candidates,cost,jobs,remaining,packages=True)
+            request = plan[0] if plan else None
+        elif package_budget is None and pending and (cover or fresh_cells is not None):
             # An offered joint settles at least the decisions whose selected
             # axes it contains. A favourable answer can settle more.
             def coverage(q):

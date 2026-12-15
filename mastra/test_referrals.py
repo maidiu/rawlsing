@@ -449,6 +449,30 @@ def test_joint_margin(tmp_path,monkeypatch):
     assert last.spent==8 and last.tests[0].conclusion=="NOT_CONTRADICTED"
     assert last.tests[0].observation is None
     assert len(calls)==2
+    comparison = study(e)
+    comparison.meanings.update(s.meanings)
+    comparison.learn("XWYZ")
+    comparison.learn("XWPQ")
+    start = perf_counter()
+    joint,observed = confront(comparison,[(f,a)],offers=("YP","YQ","YPQ"),
+                              issuer=issue,jobs=2,fresh_cells=8,package_budget=16)
+    print("single joint",calls[-1],"wall",perf_counter()-start)
+    assert joint.plan==(tuple("YPQ"),)
+    assert observed.spent==8 and observed.tests[0].observation[1]==(8,0,0)
+    assert observed.tests[0].conclusion==last.tests[0].conclusion
     e["path"].unlink()
     replay, = run(0,0)
     assert replay.spent==0 and replay.tests[0].conclusion=="NOT_CONTRADICTED"
+
+
+def test_joint_margin_retained_actual_answer(tmp_path,monkeypatch):
+    e,s = reports(tmp_path,monkeypatch,False)
+    a = account(s,union=True)
+    before, = confront(s,[a],offers=("YP",),package_budget=16)
+    assert before.tests[0].conclusion=="NO_SUFFICIENT_OFFER"
+    s.acquired.append(issue_followup(e,targets=tuple("YP"))[0])
+    e["path"].unlink()
+    pending,after = confront(s,[a],offers=("YP",),package_budget=16,fresh_cells=0)
+    assert pending.request==tuple("YP")
+    assert after.tests[0].conclusion=="NOT_CONTRADICTED"
+    assert after.spent==0 and after.tests[0].observation is None
