@@ -271,7 +271,12 @@ def _course_reconstitution_basis_checked(owner,target_ref,related_ref,event,expo
     pair=_course_affect_pair(owner,target_ref,related_ref);receipt=_course_pressure_receipt(owner,event,exposure_ref)
     if not pair or not receipt:return None
     (te,t),(re,r)=pair;n,p,e=receipt;site=e['location']
-    if site!=t['basis']['location']:return None
+    origin=t['basis']['location'];cross=site!=origin
+    # A distinct setting is not a universal transfer of affect. A previously
+    # appropriated symbolic relation must have become an actually exercised
+    # ingredient of life at its origin before it can mediate this encounter.
+    if cross and (related_use is None or _course_articulation(n['public_words_available']) is None):return None
+    portable=None
     if related_use is not None:
         # Require the counterpart's actually exercised revision, not its
         # present projected orientation, mere revision or shared occasion.
@@ -279,8 +284,21 @@ def _course_reconstitution_basis_checked(owner,target_ref,related_ref,event,expo
                 or related_use.get('operation')!='SING' or related_use.get('project_ref')!=r['project_ref']
                 or not isinstance(related_use.get('episode_ref'),str)
                 or not related_use.get('exercised_course_revision_receipt')):return None
-        rows=exercised_affect_source_rows(owner,site,e['clock'],[related_use['episode_ref']])
+        rows=exercised_affect_source_rows(owner,origin,e['clock'],[related_use['episode_ref']])
         if _one([q for q in rows if q==related_use]) is None:return None
+        if cross:
+            receipt=related_use['exercised_course_revision_receipt']
+            earlier=_course_revision_prefix(owner,re,r,before_clock=receipt['as_of_exercise_clock'])
+            if not earlier:return None
+            old=earlier[-1];ob=old['basis']
+            if (old['id']!=receipt['revision_ref'] or ob.get('location')!=origin
+                    or not ob.get('personally_received_course_articulation')
+                    or ob.get('received_cue_ref')==n['received_cue_ref']
+                    or ob.get('personally_received_course_articulation')==_course_articulation(n['public_words_available'])):return None
+            portable={'origin_location':origin,'new_encounter_location':site,
+                'exercised_revision_ref':old['id'],'origin_articulation':ob['personally_received_course_articulation'],
+                'origin_notice_exposure_ref':ob['notice_exposure_ref'],
+                'not_automatic_transfer_of_ability_or_belief':True}
     for f in (t,r):
         previous=_lived_receipt(owner,f['origin_event_ref'],f['basis']['current_experience_ref'])
         if not previous or previous[1]['clock']>=e['clock']:return None
@@ -298,6 +316,7 @@ def _course_reconstitution_basis_checked(owner,target_ref,related_ref,event,expo
             **({'personally_received_course_articulation':_course_articulation(n['public_words_available'])}
                 if _course_articulation(n['public_words_available']) is not None else {}),
             **({'related_exercised_affect_use':copy(related_use)} if related_use is not None else {}),
+            **({'cross_setting_symbolic_reconstitution':portable} if portable is not None else {}),
             'not_subject_identity_or_hidden_cause_or_actor_comprehension':True}
 
 
@@ -386,6 +405,26 @@ def possible_course_affect_revisions(actor,experience,event_ref):
                     notices[0]['id'],prefix[-1] if prefix else None,use)
             if dep is not None:out.append(dep)
             if len(out)>=8:break
+    # Across settings, no unexercised pair is offered. Bind the exact
+    # earlier exercised revision of the counterpart, then re-use the same
+    # admission and immutable revision chain as local reconstitution.
+    if _course_articulation(notices[0]['public_words_available']) is not None and len(out)<8:
+        remote=[(x,f) for x in actor.get('expectations',[])[-128:]
+                if x.get('project_id') in active for f in x.get('affective_organizations',[])
+                if f.get('depth')==1 and f.get('basis',{}).get('singing_course_context')
+                and f['basis'].get('location')!=experience.get('location')]
+        for exp,t in remote:
+            prefix=_course_revision_prefix(actor,exp,t)
+            if len(prefix)!=sum(isinstance(q,dict) and isinstance(q.get('basis'),dict) and q['basis'].get('target_affect_ref')==t['id'] for q in exp.get('course_value_revisions',[])):continue
+            for _,r in remote:
+                pair=_course_affect_pair(actor,t['id'],r['id'])
+                if not pair:continue
+                uses=exercised_affect_source_rows(actor,t['basis']['location'],experience['clock'])
+                for use in uses:
+                    if use.get('affect_ref')!=r['id'] or not use.get('exercised_course_revision_receipt'):continue
+                    b=_course_reconstitution_basis(actor,t['id'],r['id'],event_ref,notices[0]['id'],prefix[-1] if prefix else None,use)
+                    if b:out.append(b);break
+                if len(out)>=8:return out
     return out
 
 
