@@ -751,7 +751,7 @@ def investigate(study, discovery, fracture, *, documents, readings, admitted,
                 site, edition, as_of, stocks, links, correspondence, consult,
                 demand=None, committed=(), issuer=None, jobs=0, route_budget=128,
                 package_budget=None, fresh_cells=None):
-    """Seek documentary evidence first. Only a grounded revision may issue.
+    """Test grounded premises and seek documentary evidence for contradictions.
 
     consult(question) returns None, a document and reading, or a Docket.
     Admission is external, never inferred from the return or later fit.
@@ -769,10 +769,18 @@ def investigate(study, discovery, fracture, *, documents, readings, admitted,
     def examine(jobs):
         f = constitute(documents,readings,site=site,edition=edition,as_of=as_of,
                        stocks=stocks,demand=demand,admitted=admitted,committed=committed)
+        if f.field.unknown:
+            jobs = 0
         return reopen(study,discovery,fracture,f,links,correspondence=correspondence,
                       issuer=issuer,jobs=jobs,route_budget=route_budget,
                       package_budget=package_budget,fresh_cells=fresh_cells)
-    before = examine(0)
+    # A known alternative can itself require measurement before the
+    # contradiction that motivates a documentary question is identifiable.
+    initial_calls = study.calls
+    before = examine(jobs)
+    jobs -= study.calls-initial_calls
+    if fresh_cells is not None and before.revisions:
+        fresh_cells -= before.revisions[-1].spent
     questions,explanations = _questions(study,before,links,site,edition,as_of,documents,readings,
                                          admitted,stocks,committed,route_budget)
     returns,deductions = [],[]

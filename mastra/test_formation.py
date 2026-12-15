@@ -330,16 +330,21 @@ def test_joint_documentary_abduction(tmp_path,monkeypatch):
     assert calls==[tuple("XWYPZ")]
     # Reopen after the hall charter is known. The paid route exists but
     # requires a library report denied by the uncovered instructor.
-    s.acquired.append(fixture.issue_followup(e,targets=tuple("XWYPQZ"))[0])
-    s.learn("XWYPQZ")
+    (tmp_path/"reentry").mkdir()
+    e,s = town(tmp_path/"reentry",monkeypatch,"crowded")
+    discovery = discover_breaks(s,"XWYZ",tolerance=F(1,4))
+    b, = discovery.breaks
     revised = correspondence(s)
     revised["rent"] = replace(revised["circle"],axis="Q",target=s.refs["Q"],reading=s.meanings["Q"])
-    e["path"].unlink()
     def retry(returned):
         return investigate(s,discovery,b,documents=docs+[seal[0]],readings=rs+[seal[1]],
             admitted=accepted,site="town",edition="test",as_of=5,stocks={"coin":1},
-            links=revised,correspondence="generated library condition",consult=lambda q:returned)
+            links=revised,correspondence="generated library condition",consult=lambda q:returned,
+            issuer=issue,jobs=1,fresh_cells=64)
     trial = retry(room)
+    assert calls==[tuple("XWYPZ"),tuple("XWYPQZ")]
+    assert trial.before.revisions[-1].spent==64 and trial.after.revisions[-1].spent==0
+    e["path"].unlink()
     assert trial.before.alternatives
     assert trial.before.revisions[-1].tests[0].conclusion=="CONTRADICTED"
     assert [q.slot for q in trial.questions]==["room"]
