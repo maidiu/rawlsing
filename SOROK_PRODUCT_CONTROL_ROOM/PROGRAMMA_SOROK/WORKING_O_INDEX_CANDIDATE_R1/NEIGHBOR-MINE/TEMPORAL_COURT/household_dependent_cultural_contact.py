@@ -211,6 +211,18 @@ class HouseholdAdultCulturalRecurrence(unittest.TestCase):
     """H429's native passive-reception memory route in actual shared household life.
     No child maturation or memory is assigned. Mother retains independent activity.
     """
+    MODEL_DECISIONS={}
+    class CaptureComplete(RuntimeError):pass
+    def bridge(self,task,p,slot):
+        digest=hashlib.sha256(json.dumps(p,sort_keys=True,separators=(',',':'),ensure_ascii=True).encode()).hexdigest()
+        row=self.MODEL_DECISIONS.get(slot)
+        if row is None:
+            print('MINE_ADULT_MODEL_CAPTURE',json.dumps({'slot':slot,'task':task,'digest':digest,'packet':p},sort_keys=True),flush=True)
+            raise self.CaptureComplete(slot)
+        if row['packet_sha256']!=digest or row['proposal'].get('task')!=task:raise ValueError('MODEL_ENCOUNTER_PACKET_MISMATCH')
+        print('MINE_ADULT_MODEL_APPLIED',json.dumps({'slot':slot,'digest':digest,'proposal':row['proposal']},sort_keys=True),flush=True)
+        return deepcopy(row['proposal'])
+
     def test_adult_received_meaning_optional_exercise_after_care_and_transport(self):
         from um_sorok_organism.ordinary_occasions import (DROP_IN_SERIES_POLICY,history,
             read_personally_received_cultural_contacts)
@@ -219,8 +231,9 @@ class HouseholdAdultCulturalRecurrence(unittest.TestCase):
         from um_sorok_organism.ordinary_occasions import _present_received_singing_history
         self.assertEqual(gitblob('tests/test_h429_cultural_meaning_recurrence.py'),'665df220a275c542cabd84b00a24958be0453578')
         outcomes=[]
-        for acquire,exercise in ((False,False),(True,False),(True,True)):
-            with self.subTest(acquire=acquire,exercise=exercise), TemporaryDirectory() as d:
+        captures=[]
+        for acquire,exercise,conversational in ((False,False,False),(True,False,False),(True,True,False),(True,True,True)):
+            with self.subTest(acquire=acquire,exercise=exercise,conversational=conversational), TemporaryDirectory() as d:
                 db=str(Path(d)/'life')
                 ctl={'phase':'feed','mother_offers':[],'child_offers':[],'options':[]}
                 def policy(task,p):
@@ -230,6 +243,7 @@ class HouseholdAdultCulturalRecurrence(unittest.TestCase):
                         if ctl['phase']=='later' and aid=='mother':
                             opts=[q for q in p.get('practical_options',[]) if q.get('received_singing_memory_choice')]
                             ctl['options']=deepcopy(opts)
+                            if conversational:return self.bridge(task,p,'maternal_cultural_action')
                             if exercise and opts:return {'task':task,'practical_option_id':opts[0]['option_id']}
                         return {'task':task,'action':'REFUSE' if p.get('requesting_actor') else 'WAIT'}
                     self.assertEqual(task,'development')
@@ -241,6 +255,7 @@ class HouseholdAdultCulturalRecurrence(unittest.TestCase):
                     if ctl['phase']=='song' and aid in ('mother','nadia'):
                         offers=p.get('historically_possible_received_event_memories',[])
                         ctl['mother_offers' if aid=='mother' else 'child_offers'].extend(deepcopy(offers))
+                        if aid=='mother' and conversational:return self.bridge(task,p,'maternal_cultural_development')
                         if aid=='mother' and acquire and offers:
                             return {'task':task,'candidates':[{'kind':'MEMORY','received_event_memory_ref':offers[0]['received_event_memory_ref'],
                                 'content':'That song remains a distinct possibility of ordinary life.','cue_terms':['sing']}]}
@@ -268,7 +283,13 @@ class HouseholdAdultCulturalRecurrence(unittest.TestCase):
                     self.assertEqual(world()['clock'],5)
                     first,second=drop_in_ref('free-song',5),drop_in_ref('free-song',10)
                     ctl['phase']='song'
-                    self.assertEqual(r.step('neighbor',requested_action='SING',object_ref=first)['status'],'PERFORMED')
+                    snapshot=(r.ledger.world(),r.ledger.actors(),r.ledger.events())
+                    try:result=r.step('neighbor',requested_action='SING',object_ref=first)
+                    except self.CaptureComplete as e:
+                        self.assertTrue(conversational)
+                        self.assertEqual((r.ledger.world(),r.ledger.actors(),r.ledger.events()),snapshot)
+                        captures.append(str(e));continue
+                    self.assertEqual(result['status'],'PERFORMED')
                     received={a:read_personally_received_cultural_contacts(r.ledger,a,5,6)['contacts'] for a in ('mother','nadia')}
                     self.assertTrue(all(len(v)==1 for v in received.values()))
                     self.assertTrue(ctl['mother_offers'])
@@ -290,7 +311,11 @@ class HouseholdAdultCulturalRecurrence(unittest.TestCase):
                     r.close();r=ConstitutiveRuntime(db,semantic=svc)
                     self.assertEqual((r.ledger.world(),r.ledger.actors(),r.ledger.events()),checkpoint)
                     ctl['phase']='later'
-                    result=r.step('mother')
+                    try:result=r.step('mother')
+                    except self.CaptureComplete as e:
+                        self.assertTrue(conversational)
+                        self.assertEqual((r.ledger.world(),r.ledger.actors(),r.ledger.events()),checkpoint)
+                        captures.append(str(e));continue
                     self.assertEqual((result['attempt'],result['status']),('SING' if exercise else 'WAIT','PERFORMED'))
                     self.assertEqual(bool(ctl['options']),acquire)
                     m=r.ledger.actor('mother')[1]
@@ -302,7 +327,18 @@ class HouseholdAdultCulturalRecurrence(unittest.TestCase):
                     child=r.ledger.actor('nadia')[1]
                     for f in roots:self.assertTrue(lived_affect_standing(materialize(child,w),f))
                     self.assertTrue(r.verify()['valid'])
-                    row={'acquire':acquire,'exercise':exercise,'preworld':pre,'mother_received':received['mother'],
+                    child_received_mother=read_personally_received_cultural_contacts(r.ledger,'nadia',10,11)['contacts']
+                    self.assertEqual([x['other_as_received'] for x in child_received_mother],['mother'] if exercise else [])
+                    self.assertFalse(any(x.get('own_experience_ref')==q.get('experience_ref') for x in child_received_mother for q in child.get('lived_genesis_episodes',[])))
+                    ctl['phase']='quiet'
+                    self.assertEqual(r.step('mother',requested_action='CARRY_CHILD',target='nadia',object_ref='home')['status'],'PERFORMED')
+                    child=r.ledger.actor('nadia')[1];w=world()
+                    cchild=materialize(child,w)
+                    active={q['id'] for q in compose(cchild,actor_access(child,w)).recruited}
+                    self.assertTrue({f['id'] for f in roots}<=active)
+                    self.assertTrue(r.verify()['valid'])
+                    row={'acquire':acquire,'exercise':exercise,'conversational':conversational,'preworld':pre,'mother_received':received['mother'],
+                         'child_received_mother_after_own_choice':child_received_mother,'child_prior_care_recruited_at_home':sorted(active & {f['id'] for f in roots}),
                          'nadia_received':received['nadia'],'mother_memory_offers':ctl['mother_offers'],
                          'child_memory_offers':ctl['child_offers'],'memory_ref':memories[0]['id'] if memories else None,
                          'actual_attempt':result['attempt'],'actual_status':result['status'],'selected':selected,
@@ -311,6 +347,9 @@ class HouseholdAdultCulturalRecurrence(unittest.TestCase):
                     print('MINE_HOUSEHOLD_ADULT_CULTURAL_RECURRENCE',json.dumps(row,sort_keys=True),flush=True)
                 finally:r.close()
         self.assertEqual(len({x['preworld'] for x in outcomes}),1)
-        self.assertEqual([x['actual_attempt'] for x in outcomes],['WAIT','WAIT','SING'])
+        self.assertEqual([x['actual_attempt'] for x in outcomes[:3]],['WAIT','WAIT','SING'])
+        self.assertEqual(len(outcomes)+len(captures),4)
+        if captures:print('MINE_ADULT_MODEL_CAPTURE_ONLY',json.dumps(captures),flush=True)
+        else:self.assertEqual(outcomes[-1]['actual_attempt'],'SING')
 
 if __name__=='__main__':unittest.main(verbosity=2)
