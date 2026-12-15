@@ -15,6 +15,7 @@ class RemuneratedCulturalCourse(unittest.TestCase):
         stage={'action':'WAIT','notice':False,'trial':False,'takeup':False,'routine':False,'choice':None,'affect_phase':None}
         offered=[];seen=[]
         arrears=mode in ('arrears_household','arrears_household_decline')
+        standing=mode in ('standing_full','standing_partial','standing_repaid')
         def policy(task,p):
             if task=='expression':return {'task':task,'surface':'Ordinary activity.'}
             if task=='prospective_course_election':
@@ -139,6 +140,15 @@ class RemuneratedCulturalCourse(unittest.TestCase):
                 w['public_notices'].append({'id':'later-articulation','location':'workshop','public':True,
                     'effective_from':0,'effective_until':1000,'public_text':words[-1][len('articulation:'):],'public_terms':words})
             people=[adult(a,a.upper()) for a in ('a','b','c')]
+            if standing:
+                from um_sorok_organism.household_reproduction import POLICY as HOUSEHOLD_POLICY
+                w['accounts'].update({'a':0.,'b':.15,'household-purse':0.,'music_venue':.5 if mode=='standing_full' else .35})
+                w['sites']['home'].update(food=1,food_price=.15)
+                w['sites']['workshop']['shared_household_food']=True
+                w['household_reproduction_charters']={'household':{'id':'household','policy':HOUSEHOLD_POLICY,'source_ref':'standing-trained-singing',
+                    'site':'workshop','purse':'household-purse','members':['a','b'],'contributors':['a','b'],
+                    'shoppers':['b'],'markets':['home'],'cash_unit':.25,'standing_interval':2,'standing_count':2,
+                    'earned_standing_worksite':'home'}}
             if arrears:
                 from um_sorok_organism.household_reproduction import POLICY as HOUSEHOLD_POLICY
                 from um_sorok_organism.earned_payment_review import POLICY as REVIEW_POLICY
@@ -168,7 +178,7 @@ class RemuneratedCulturalCourse(unittest.TestCase):
                     stage['affect_phase']=None;r.step('a',requested_action='REST');stage['affect_phase']=phase
                     self.assertEqual(r.step('a')['status'],'PERFORMED')
                 stage.update(choice=None,affect_phase=None);r.step('a',requested_action='REST')
-            r.register_sourcefree_work_regime({'grade':'EXPLICIT_SOURCEFREE_INSTITUTIONAL_SCENARIO','site':'home','controller':'music_venue','eligible_workers':['a'],'delegates':['b'],'source_ref':'fictional paid cultural contribution','remunerated_operation':'SING','contribution_policy':CONTRIBUTION_POLICY,**({'arrears_repayment_policy':'SOURCEFREE_PROPORTIONAL_ARREARS_FROM_ACTUAL_SALE_R1'} if arrears else {})})
+            r.register_sourcefree_work_regime({'grade':'EXPLICIT_SOURCEFREE_INSTITUTIONAL_SCENARIO','site':'home','controller':'music_venue','eligible_workers':['a'],'delegates':['b'],'source_ref':'fictional paid cultural contribution','remunerated_operation':'SING','contribution_policy':CONTRIBUTION_POLICY,**({'arrears_repayment_policy':'SOURCEFREE_PROPORTIONAL_ARREARS_FROM_ACTUAL_SALE_R1'} if arrears or mode=='standing_repaid' else {})})
             notice=r.ledger.world()[1]['work_regimes']['home']['terms_notice_ref']
             self.assertEqual(r.step('a',requested_action='INSPECT',object_ref=notice)['status'],'PERFORMED')
             if mode!='decline':
@@ -236,6 +246,61 @@ class RemuneratedCulturalCourse(unittest.TestCase):
                     self.assertEqual(len(lots),1)
                     self.assertEqual(next(iter(lots.values()))['balance'],amount)
                     self.assertAlmostEqual(w3['accounts']['a'],w['accounts']['a'])
+            if standing:
+                from um_sorok_organism.standing_earned import PLEDGE,REVIEW as STANDING_REVIEW,BASIS,SLICES
+                from um_sorok_organism.household_reproduction import _history,next_household_boundary
+                from um_sorok_organism.labor_dependency import _uncommitted_paid_wage
+                stage['choice']=None
+                self.assertEqual(r.step('a',requested_action='MOVE',object_ref='workshop')['status'],'PERFORMED')
+                stage['household_op']=PLEDGE
+                x=r.step('a');self.assertEqual((x['attempt'],x['status']),(PLEDGE,'PERFORMED'))
+                stage['household_op']=None
+                pledge=r.ledger.world()[1]['household_support_history'][-1]
+                self.assertEqual(r.ledger.world()[1]['accounts']['a'],.25)
+                self.assertEqual(r.ledger.world()[1]['accounts']['household-purse'],0.)
+                self.assertEqual(r.step('a',requested_action='MOVE',object_ref='home')['status'],'PERFORMED')
+                self.assertEqual(next_household_boundary(r.ledger.world()[1],1)['at'],pledge['first_due'])
+                stage['choice']='paid';x=r.step('a')
+                self.assertEqual((x['attempt'],x['status']),('SING','PERFORMED'));stage['choice']=None
+                ww=r.ledger.world()[1];row=deepcopy(ww['household_support_history'][-1])
+                pay=.25 if mode=='standing_full' else .1
+                self.assertEqual((row['clock'],row['cash_paid']), (pledge['first_due'],pay))
+                self.assertAlmostEqual(row['cash_unfunded'],.25-pay)
+                self.assertEqual(row[BASIS]['eligible_paid'],pay)
+                self.assertEqual(len(row[SLICES]),1)
+                index=len(ww['material_claims']);self.assertEqual(row[SLICES][0]['source_key'],index)
+                self.assertEqual(ww['accounts']['a'],.25)
+                self.assertEqual(ww['accounts']['household-purse'],pay)
+                self.assertTrue(ww['public_history'][-1]['own_contribution_payment_cue_ref'])
+                self.assertEqual(_uncommitted_paid_wage(ww,ww['work_regimes']['home'],'a','home'),.25)
+                for cut in ('sign','allocation','contract'):
+                    bad=deepcopy(ww)
+                    if cut=='sign':bad['cues']=[q for q in bad['cues'] if q['id']!=ww['public_history'][-1]['own_contribution_payment_cue_ref']]
+                    elif cut=='allocation':bad['historical_time_allocations']=[]
+                    else:bad['public_history']=[q for q in bad['public_history'] if q['action']!='ACCEPT_WORK_TERMS']
+                    with self.assertRaises(ValueError):_history(bad)
+                # A fresh due window cannot silently recycle the first wage.
+                if mode=='standing_repaid':
+                    self.assertEqual(r.step('b',requested_action='BUY_FOOD')['status'],'PERFORMED')
+                    self.assertEqual(r.ledger.world()[1]['wage_arrears_settlements'][-1]['paid_total'],.15)
+                    self.assertEqual(r.step('a',requested_action='WAIT')['status'],'PERFORMED')
+                else:r.background(2,[])
+                ww=r.ledger.world()[1];last=ww['household_support_history'][-1]
+                expected=.15 if mode=='standing_repaid' else 0.
+                self.assertEqual(last['cash_paid'],expected);self.assertEqual(ww['household_support_history'][-2],row)
+                self.assertEqual(ww['accounts']['a'],.25)
+                self.assertAlmostEqual(ww['accounts']['household-purse'],pay+expected)
+                self.assertEqual(last[BASIS]['eligible_paid'],expected)
+                self.assertEqual(len(last[SLICES]),int(expected>0))
+                if expected:self.assertTrue(last[SLICES][0]['source_key'].startswith('ACTUAL_ARREARS_REPAYMENT:'))
+                self.assertEqual(r.step('a',requested_action='MOVE',object_ref='workshop')['status'],'PERFORMED')
+                stage['household_op']=STANDING_REVIEW
+                x=r.step('a');self.assertEqual((x['attempt'],x['status']),(STANDING_REVIEW,'PERFORMED'))
+                stage['household_op']=None
+                ww=r.ledger.world()[1]
+                self.assertAlmostEqual(sum(ww['accounts'].values()),initial_cash)
+                self.assertTrue(r.verify()['valid'])
+                self.assertEqual(r.step('a',requested_action='MOVE',object_ref='home')['status'],'PERFORMED')
             if arrears:
                 from um_sorok_organism.earned_household_cash import REQUEST,OFFER,ACCEPT,DECLINE,RESERVE,history
                 from um_sorok_organism.earned_payment_review import REVIEW
@@ -258,7 +323,7 @@ class RemuneratedCulturalCourse(unittest.TestCase):
                 self.assertEqual(w3['material_claims'][source['claim_index']-1],original)
                 self.assertEqual(w3['wage_arrears_settlements'][-1]['paid_total'],.15)
                 self.assertAlmostEqual(w3['accounts']['a'],.15)
-                self.assertEqual(_qualified_debts(w3,reg,w3['clock'])[0][original_debt['id']]['paid'],.15)
+                self.assertEqual(float(_qualified_debts(w3,reg,w3['clock'])[0][original_debt['id']]['paid']),.15)
                 choose('a',REVIEW);choose('a',RESERVE,.15)
                 w3=r.ledger.world()[1];lots=history(w3)[0]
                 self.assertEqual(sorted(v['balance'] for v in lots.values()),[.1,.15])
@@ -458,4 +523,9 @@ class RemuneratedCulturalCourse(unittest.TestCase):
     def test_remunerated_cultural_arrears_fund_independent_household_reproduction(self):
         with TemporaryDirectory() as d:
             for mode in ('arrears_household','arrears_household_decline'):
+                with self.subTest(mode=mode):self.arm(Path(d)/mode,mode)
+
+    def test_trained_contribution_and_repayment_at_actual_standing_due_cuts(self):
+        with TemporaryDirectory() as d:
+            for mode in ('standing_full','standing_partial','standing_repaid'):
                 with self.subTest(mode=mode):self.arm(Path(d)/mode,mode)
