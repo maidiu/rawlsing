@@ -202,6 +202,19 @@ def annotate_singing_context(owner,alt,location):
 # undertaking or affect taxonomy. Original affects remain immutable.
 _COURSE_PRESSURE_WORDS=['inspect','public_notice','employment_suspension','income_access']
 _COURSE_ORIENTATIONS=('APPROACH','WITHHOLD','NO_DIRECT_TENDENCY')
+# A public articulation concerning the two already lived modes of singing.
+# The marker identifies its subject, not its truth, the actor's beliefs,
+# or a causal prescription. Preserve the actual finite wording.
+def _course_articulation(words):
+    if (type(words) is not list or len(words)!=6
+            or words[:5]!=['inspect','public_notice','cultural_course_articulation','singing','livelihood']
+            or type(words[5]) is not str or not words[5].startswith('articulation:')
+            or not 0<len(words[5][len('articulation:'):].strip())<=240):return None
+    return words[5][len('articulation:'):]
+
+
+def _course_notice_words(words):
+    return words==_COURSE_PRESSURE_WORDS or _course_articulation(words) is not None
 
 
 @_course_read(memo=True)
@@ -209,7 +222,7 @@ def _course_pressure_receipt(owner,event,exposure_ref):
     from .historical_symbolic_means import performed_episode
     a=_lived_owner(owner)
     n=_one([q for q in a.get('notice_exposures',[]) if q.get('id')==exposure_ref and q.get('event_ref')==event])
-    if (not n or n.get('public_words_available')!=_COURSE_PRESSURE_WORDS
+    if (not n or not _course_notice_words(n.get('public_words_available'))
             or n.get('actor_comprehension')!='NOT_ESTABLISHED'
             or n.get('actual_hidden_rule_caused_prior_block')!='NOT_ESTABLISHED'):return None
     ref=n.get('public_notice_ref');cue=n.get('received_cue_ref');ex=n.get('experience_ref')
@@ -222,7 +235,11 @@ def _course_pressure_receipt(owner,event,exposure_ref):
             or e.get('selected_possible_end_trial_ref') or e.get('selected_project_refs')!=[]
             or e.get('clock')!=n.get('inspected_at_clock') or e.get('selected_practical_option_ref')!=p.get('practical_option_ref')
             or not performed_episode(a,e) or cue not in p.get('received_cue_refs',[]) or cue not in e.get('received_sign_refs',[])):return None
-    expected={'ref':cue,'kind':'performed_inspect','source_actor':a['id'],'tags':_COURSE_PRESSURE_WORDS}
+    words=n['public_words_available']
+    if _course_articulation(words) is not None:
+        from .modality_history import qualified_modalities,FIELD
+        if 'visual' not in qualified_modalities(a['id'],p) or [cue,'visual'] not in p[FIELD]['received_sign_modalities']:return None
+    expected={'ref':cue,'kind':'performed_inspect','source_actor':a['id'],'tags':words}
     if expected not in p.get('lived_affect_signs_analytic_only',[]) or {'cue_ref':cue,'kind':'performed_inspect','source_actor':a['id']} not in e.get('personally_perceived_sign_sources',[]):return None
     return n,p,e
 
@@ -278,6 +295,8 @@ def _course_reconstitution_basis_checked(owner,target_ref,related_ref,event,expo
             'event_ref':event,'experience_ref':e['experience_ref'],'clock':e['clock'],
             'notice_exposure_ref':n['id'],'notice_exposure_digest':digest(n),'received_cue_ref':n['received_cue_ref'],
             'inspection_path_digest':digest(p),'inspection_episode_digest':digest(e),
+            **({'personally_received_course_articulation':_course_articulation(n['public_words_available'])}
+                if _course_articulation(n['public_words_available']) is not None else {}),
             **({'related_exercised_affect_use':copy(related_use)} if related_use is not None else {}),
             'not_subject_identity_or_hidden_cause_or_actor_comprehension':True}
 
@@ -337,9 +356,9 @@ def _project_course_revision(aff,rev):
 def possible_course_affect_revisions(actor,experience,event_ref):
     if (experience.get('actor')!=actor['id'] or experience.get('own_action')!='INSPECT' or experience.get('status')!='PERFORMED'
             or experience.get('participated') is not True):return []
-    notices=[n for n in actor.get('notice_exposures',[]) if n.get('event_ref')==event_ref and n.get('experience_ref')==experience.get('ref') and n.get('public_words_available')==_COURSE_PRESSURE_WORDS]
+    notices=[n for n in actor.get('notice_exposures',[]) if n.get('event_ref')==event_ref and n.get('experience_ref')==experience.get('ref') and _course_notice_words(n.get('public_words_available'))]
     if len(notices)!=1:return []
-    if not any(c.get('id')==notices[0].get('received_cue_ref') and c.get('kind')=='performed_inspect' and c.get('tags')==_COURSE_PRESSURE_WORDS and c.get('source_actor')==actor['id'] and c.get('private_to')==actor['id'] for c in experience.get('perceived_cues',[])):return []
+    if not any(c.get('id')==notices[0].get('received_cue_ref') and c.get('kind')=='performed_inspect' and c.get('tags')==notices[0]['public_words_available'] and c.get('source_actor')==actor['id'] and c.get('private_to')==actor['id'] for c in experience.get('perceived_cues',[])):return []
     active={p['id'] for p in actor.get('projects',[]) if p.get('status','active')=='active'}
     candidates=[(x,f) for x in actor.get('expectations',[])[-128:] if x.get('project_id') in active for f in x.get('affective_organizations',[]) if f.get('depth')==1 and f.get('basis',{}).get('singing_course_context') and f['basis'].get('location')==experience.get('location')]
     out=[]
