@@ -457,7 +457,7 @@ def test_discovered_measurement(tmp_path,monkeypatch,other):
             assert all(result.instructions for _,result in good)
             # One body can control both institutional and information
             # channels. The librarian has no residual veto over past rent.
-            from mastra.formation import Dispatch,Condition,distribution
+            from mastra.formation import Dispatch,Condition,documented_circulation
             def circular(audience,when,veto,validation=None,work="",date=1):
                 text = f"Send {work} minutes to {audience} at {when} via {veto} on {validation}."
                 doc = Document(text,"town",date,text)
@@ -468,18 +468,25 @@ def test_discovered_measurement(tmp_path,monkeypatch,other):
                       circular("hall",10,("porter","registrar"),Condition("reader","hall","seal")),
                       circular("hall",10,("messenger",)),circular("hall",10,(),work="choir"),
                       circular("hall",10,("later",),date=6),circular("hall",10,("unconfirmed",))]
-            archive = distribution(result.after.formation,papers,admitted=papers[:-1])
+            def documented(evidence):
+                return documented_circulation(s,result.after,roll,common=public,
+                    admitted={roll,public,*evidence},offices=offices,
+                    correspondence="generated desks",readings=papers)
+            archive,(_,supports,failures,unfinished) = documented(papers[:-1])
             assert archive.withheld==tuple(papers[-2:]) and archive.unmatched==(papers[4],)
             control = {n:v for n,v,*_ in archive.channels}
             assert [n.via for n in control]==[("circle",),("circle",),(key,),("circle",)]
-            _,supports,failures,unfinished = circulation(s,result.after,roll,common=public,
-                admitted={roll,public},offices=offices,correspondence="generated desks",
-                channels=tuple(control),admitted_channels=control,carriers=control)
             assert unfinished is None
             assert {frozenset(names) for names,_ in supports}=={
                 frozenset(("registrar","clerk",last)) for last in ("porter","messenger")}
             assert {p.security.withdrawn for _,p in failures}=={
                 frozenset(["registrar"]),frozenset(["clerk"]),frozenset(["porter","messenger"])}
+            restricted,(_,supports,failures,unfinished) = documented(papers[1:-1])
+            assert papers[0] in restricted.withheld
+            assert not supports and unfinished is None
+            (_,failure), = failures
+            assert not failure.security.withdrawn and not failure.security.guaranteed_same
+            assert set(failure.security.retrospective)=={1}
             public_gap = replace(public,decisions=(("course",False),))
             split,yes,no,unfinished = circulation(s,result.after,gap,common=public_gap,
                 admitted={gap,public_gap},offices=offices,correspondence="generated desks",

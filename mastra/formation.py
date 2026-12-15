@@ -1273,3 +1273,15 @@ def distribution(formation,readings,*,admitted):
         if not found:
             unmatched.append((d,r))
     return Distribution(f.scope,tuple(channels),tuple(withheld),tuple(unmatched))
+
+
+def documented_circulation(study,inquiry,record,*,common,admitted,offices,correspondence,
+                            readings,budget=128,package_budget=128):
+    """Reconstitute channels in this formation, with this admission set."""
+    admitted = frozenset(admitted)
+    archive = distribution(inquiry.formation,readings,admitted=admitted)
+    channels = tuple(n for n,*_ in archive.channels)
+    carriers = {n:v for n,v,*_ in archive.channels}
+    return archive,circulation(study,inquiry,record,common=common,admitted=admitted,
+        offices=offices,correspondence=correspondence,channels=channels,
+        admitted_channels=channels,carriers=carriers,budget=budget,package_budget=package_budget)
