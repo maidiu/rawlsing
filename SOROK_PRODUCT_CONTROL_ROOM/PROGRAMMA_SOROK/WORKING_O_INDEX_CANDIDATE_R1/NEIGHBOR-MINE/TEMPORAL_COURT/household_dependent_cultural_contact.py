@@ -1,0 +1,143 @@
+"""MINE-A: prior actual nourishment and care, dependent travel, independent cultural act,
+and actor-local developmental offer discrimination. H267 exact derivative, no owner edits.
+Controlled action and semantic policies are not autonomous actor inference.
+"""
+import hashlib,json
+from um_sorok_organism.semantics import CallbackLLMProvider,ValidatingSemanticService
+from um_sorok_organism.constitution import materialize,actor_access,compose
+from um_sorok_organism.expectation_afterlife import lived_affect_standing
+from copy import deepcopy
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+from tests.test_h39_m2_dependent_mobility import mobility_world
+from test_h37_m2_food_production_household import semantic
+from um_sorok_organism.runtime import ConstitutiveRuntime
+from um_sorok_organism.ordinary_occasions import (DROP_IN_POLICY,OPEN_ROSTER_POLICY,drop_in_ref,occasion_terms,
+    feasible_cultural_contact_after_dependent_arrival,actual_cultural_contact_after_dependent_arrival,
+    read_lived_cultural_contact_after_dependent_arrival)
+from um_sorok_organism.continuity_clock import qualify_contingent_world_notice
+
+def gitblob(path):
+    b=Path(path).read_bytes()
+    return hashlib.sha1(b"blob "+str(len(b)).encode()+b"\0"+b).hexdigest()
+if gitblob("tests/test_h267_dependent_cultural_contact.py")!="82b375415cd954dce61348eea39abbb7a149af12":raise ValueError("H267_SOURCE_PIN")
+if gitblob("tests/test_h39_m2_dependent_mobility.py")!="d4734db0be8b0929336a376a1eaeb4d68eed4334":raise ValueError("H39_SOURCE_PIN")
+
+class DependentCulturalContact(unittest.TestCase):
+    def test_same_other_singing_distinct_child_material_arrival_and_personal_reception(self):
+        for mode in ('audible','blocked_sound','route_denied'):
+            with self.subTest(mode=mode),TemporaryDirectory() as d:
+                db=str(Path(d)/'life');ctl={'phase':'feed','offers':[]}
+                def model(task,p):
+                    if task=='expression':return {'task':task,'surface':'Ordinary life.'}
+                    if task=='actor_attempt':return {'task':task,'action':'REFUSE' if p.get('requesting_actor') else 'WAIT'}
+                    self.assertEqual(task,'development')
+                    if p['actor']['id']=='nadia':
+                        rows=p.get('historically_possible_lived_affects',[])
+                        own=p.get('experience',{}).get('own_action')
+                        if (ctl['phase'],own) in (('feed','RECEIVED_FEEDING'),('care','RECEIVED_CARE')):
+                            bases=[q for q in rows if q['source_kind']=='RECEIVED_PARTICULAR_CARE']
+                            self.assertEqual(len(bases),1)
+                            return {'task':task,'candidates':[{'kind':'ACQUIRE_ACTIVITY_AFFECT','basis':bases[0],
+                                'affect_name':'particular prior bodily encounter '+ctl['phase'],
+                                'personal_sense':'This actual particular encounter can bear its own significance.',
+                                'course_orientation':'WITHHOLD' if ctl['phase']=='feed' else 'APPROACH'}]}
+                        if ctl['phase'] in ('song','orient'):
+                            ctl['offers'].append({'phase':ctl['phase'],'own_action':own,
+                                'clock':p.get('clock'),'experience_ref':p.get('experience',{}).get('ref'),
+                                'perceived_cues':p.get('experience',{}).get('perceived_cues',[]),
+                                'lived_affects':rows,
+                                'offer_counts':{k:len(v) for k,v in p.items() if k.startswith('historically_possible') and isinstance(v,list) and v}})
+                    return {'task':task,'candidates':[]}
+                svc=ValidatingSemanticService(CallbackLLMProvider(model));r=ConstitutiveRuntime(db,semantic=svc)
+                try:
+                    w,people=mobility_world()
+                    if mode=='route_denied':w['ordinary_route_network']['edges'][0]['modes']=['ACTOR','HUMAN']
+                    sound='blocked' if mode=='blocked_sound' else 'audible'
+                    w['sites']['workshop']['ordinary_environment']={'source_ref':'independent workshop acoustics',
+                        'origin_clock':0,'phases':[{'ticks':20,'light':'lit','sound_path':sound},
+                           {'ticks':20,'light':'dark','sound_path':'audible' if sound=='blocked' else 'blocked'}]}
+                    p={'id':'free-song','policy':DROP_IN_POLICY,'source_ref':'fictional open singing',
+                       'site':'workshop','activity':'SING','participants':[],'places':2,'start':1,'end':20,
+                       'eligibility_policy':OPEN_ROSTER_POLICY,'public_notice_ref':'song-notice'}
+                    w['ordinary_occasion_charters']={p['id']:p}
+                    w['public_notices'].append({'id':'song-notice','location':'workshop','public':True,
+                        'effective_from':0,'effective_until':20,'public_text':'A free singing occasion.',
+                        'ordinary_occasion_terms':occasion_terms(p)})
+                    r.ledger.initialize(w,people)
+                    def world():return r.ledger.world()[1]
+                    self.assertEqual(r.step('mother',requested_action='FEED',target='nadia')['status'],'PERFORMED')
+                    ctl['phase']='care'
+                    self.assertEqual(r.step('mother',requested_action='CARE',target='nadia')['status'],'PERFORMED')
+                    ctl['phase']='quiet'
+                    self.assertEqual(r.step('mother',requested_action='REST')['status'],'PERFORMED')
+                    child=r.ledger.actor('nadia')[1]
+                    roots=[f for f in child['forms'].values() if f.get('lived_affect',{}).get('basis',{}).get('source_kind')=='RECEIVED_PARTICULAR_CARE']
+                    self.assertEqual({f['lived_affect']['course_orientation'] for f in roots},{'APPROACH','WITHHOLD'})
+                    self.assertEqual(len(roots),2)
+                    root_ids={f['id'] for f in roots}
+                    for f in roots:self.assertTrue(lived_affect_standing(materialize(child,world()),f))
+                    result=r.step('mother',requested_action='CARRY_CHILD',target='nadia',object_ref='workshop')
+                    self.assertEqual(result['status'],'BLOCKED' if mode=='route_denied' else 'PERFORMED')
+                    w=world();crossing=w['ordinary_mobility_history'][-1]['id'] if mode!='route_denied' else 'absent'
+                    def opening(w,actors):return feasible_cultural_contact_after_dependent_arrival(
+                        w,actors,'workshop','nadia','neighbor',crossing,'free-song','SING',4)
+                    q={'kind':'DEPENDENT_ARRIVAL_OTHER_CULTURAL_OPENING','child_ref':'nadia','other_ref':'neighbor',
+                       'crossing_ref':crossing,'program_ref':'free-song','activity':'SING','max_crossing_gap':4}
+                    notice={'offer_id':'arrival-opportunity','at_world_clock':w['clock'],'location':'workshop',
+                       'kind':'ordinary_contact','tags':['ordinary'],'description':'An ordinary song may be heard.',
+                       'required_actor_locations':{},'required_context':[q]}
+                    snap=(r.ledger.world(),r.ledger.actors())
+                    self.assertEqual(opening(w,snap[1]) is not None,mode!='route_denied')
+                    self.assertEqual(qualify_contingent_world_notice(w,snap[1],notice)['status'],
+                        'INAPPLICABLE_ACTUAL_CONTEXT_DIVERGED' if mode=='route_denied' else 'ELIGIBLE_SOURCEFREE_NOTICE_ONLY')
+                    self.assertEqual((r.ledger.world(),r.ledger.actors()),snap)
+                    window=drop_in_ref('free-song')
+                    ctl['phase']='song'
+                    self.assertEqual(r.step('neighbor',requested_action='SING',object_ref=window)['status'],'PERFORMED')
+                    w=world()
+                    def actual(w):return actual_cultural_contact_after_dependent_arrival(w,'nadia','neighbor',
+                        crossing,'free-song',window,4)
+                    def lived():return read_lived_cultural_contact_after_dependent_arrival(r.ledger,'nadia','neighbor',
+                        crossing,'free-song',window,4)
+                    basis=actual(w);received=lived()
+                    ctl['phase']='orient'
+                    x=r.step('nadia',requested_action='ORIENT')
+                    self.assertEqual(x['status'],'PERFORMED')
+                    child=r.ledger.actor('nadia')[1];w=world()
+                    forms=child['forms']
+                    self.assertTrue(root_ids<=set(forms))
+                    for f in roots:self.assertTrue(lived_affect_standing(materialize(child,w),f))
+                    active={q['id'] for q in compose(materialize(child,w),actor_access(child,w)).recruited}
+                    print('MINE_WIDER_CULTURAL_CONTACT',json.dumps({'mode':mode,
+                        'received':bool(received and received.get('own_received_cultural_contact')),
+                        'objective_course':bool(basis),'prior_affects_standing':sorted(root_ids),
+                        'prior_affects_recruited':sorted(root_ids&active),
+                        'child_location':child['location'],'orientation_status':x['status'],
+                        'development_packets':ctl['offers']},sort_keys=True),flush=True)
+                    ctl['phase']='quiet'
+                    if mode=='route_denied':
+                        self.assertIsNone(basis);self.assertIsNone(received)
+                    else:
+                        self.assertEqual(received['actual_material_course_analyst_only'],basis)
+                        self.assertEqual(received['own_received_cultural_contact'] is not None,mode=='audible')
+                        self.assertEqual(received['own_transport_receipt']['actor'],'nadia')
+                        self.assertIsNotNone(received['own_transport_receipt']['own_participated_receipt_ref'])
+                        self.assertFalse(any(e['actor']=='nadia' and e['action'] in ('MOVE','SING') for e in w['public_history']))
+                        self.assertIsNone(actual_cultural_contact_after_dependent_arrival(w,'nadia','father',
+                            crossing,'free-song',window,4))
+                        self.assertEqual(r.step('mother',requested_action='CARRY_CHILD',target='nadia',object_ref='home')['status'],'PERFORMED')
+                        w=world();self.assertEqual(actual(w),basis)
+                        self.assertIsNone(opening(w,r.ledger.actors()))
+                        self.assertEqual(lived()['own_received_cultural_contact'],received['own_received_cultural_contact'])
+                    self.assertTrue(r.verify()['valid']);snap=(r.ledger.world(),r.ledger.actors())
+                    final=lived()
+                finally:r.close()
+                r=ConstitutiveRuntime(db,semantic=svc)
+                try:
+                    self.assertEqual((r.ledger.world(),r.ledger.actors()),snap)
+                    self.assertEqual(lived(),final);self.assertTrue(r.verify()['valid'])
+                finally:r.close()
+
+if __name__=='__main__':unittest.main(verbosity=2)
