@@ -247,11 +247,19 @@ def test_projected_policies_preserve_information():
     assert signatures(full)==signatures(small)
     with pytest.raises(Held,match="projection"):
         diagnose(small,EITHER)
-    def compare(f):
+    def compare(f,notice=file):
         result = provision(f,EITHER,offices=dict.fromkeys(f.worlds[0].field.rules,"desk"),
-            correspondence="common desk",disclosures=(Disclosure(file,2,"desk","register"),))
+            correspondence="common desk",disclosures=(Disclosure(notice,2,"desk","register"),))
         return [(keys,s.guaranteed_same,s.guaranteed_count,s.cuts)
                 for keys,s in result.sufficient+result.insufficient]
     assert compare(full)==compare(small)
     wide = estates(tuple(range(27)),extra=24,budget=4,method=partial(reconstruct,project_for=()))
     assert len(wide.rows)==4
+
+    useful = Filing(h,(("circle","minutes"),))
+    compressed = reduced((useful,),3)
+    positive = compare(compressed,useful)
+    assert positive==compare(full,useful)
+    assert {keys:same for keys,same,count,cuts in positive}=={():0,(0,):1}
+    with pytest.raises(Held,match="projection"):
+        compare(compressed,file)

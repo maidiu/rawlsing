@@ -129,3 +129,7 @@ Copied-folder continuation · shared_filings now accepts the symbolic proof and 
 ### AFTER aa8352d · projected Horizon implemented
 
 reconstruct(project_for=tuple(d.question for d in disclosures)) blocks repeated vectors of active law bits and announced answers. Each row is a representative, never a frequency. Default None still enumerates everything. Projection onto no notices uses (). An unprojected filing cannot be answered from a representative. Equal constraints and notices allow extension of a strategy by copying the representative actions, including all via dependencies. Restriction to representatives proves the converse. Equal capacities alone do not suffice. Six charter tests passed in 11.80s. Twelve policies compressed to six with a message or three without. 2^26 unrestricted policies compressed to four action environments. Next compare a positive informational effect under projection and preserve notice scope.
+
+### Latest copied-folder checkpoint · after c1d956f
+
+Positive effect verified too. Twelve policies versus three representatives agree on guaranteed reach 0 without news and 1 with timely circle recognition. Changed notice scope held. Focused projected test passed in 1.52s. All work through Horizon projection is done at generated scope. Start here on Medium, ignore older next entries. Next connect the symbolic filing candidates to disclosure search under separately warranted channels. Keep diagnostic and practical questions distinct, including cases where constant capacity still needs news. No renewed accession.
