@@ -1,0 +1,60 @@
+{
+  "head": "98587e1e373d6dbc5a727513e18434531fb62cbb",
+  "native_source": "fe85be24869c0207165124a3239aa5b5f66df824",
+  "predecessor_receipt": "a913026bf797860580262c280cc74c94705f5224",
+  "run": 49630672037,
+  "jobs": [
+    152850578462,
+    152850578659
+  ],
+  "modes_equal": true,
+  "rows": [
+    {
+      "kind": "MINE_R15_CROSS_SETTING_STANDING",
+      "row": {
+        "cold_reload": true,
+        "cuts": {
+          "new": {
+            "new": false,
+            "own_expression": true,
+            "roots": {
+              "lived_form_affect_c9b519fbc87d0b8c": true,
+              "lived_form_affect_f6cf0a8c80b0a89f": true
+            }
+          },
+          "parent": {
+            "new": false,
+            "own_expression": true,
+            "roots": {
+              "lived_form_affect_c9b519fbc87d0b8c": false,
+              "lived_form_affect_f6cf0a8c80b0a89f": true
+            }
+          }
+        },
+        "new": "lived_form_affect_9d496c4a0b8f7636",
+        "parent": "lived_form_affect_c9b519fbc87d0b8c",
+        "workshop_active": [
+          "lived_form_affect_9d496c4a0b8f7636"
+        ]
+      }
+    },
+    {
+      "kind": "MINE_R15_SITUATED_RETURN",
+      "row": {
+        "home_active": [
+          "lived_form_affect_c9b519fbc87d0b8c",
+          "lived_form_affect_f6cf0a8c80b0a89f"
+        ],
+        "location": "home",
+        "new_standing": true,
+        "return_active": [
+          "lived_form_affect_c9b519fbc87d0b8c",
+          "lived_form_affect_f6cf0a8c80b0a89f"
+        ],
+        "return_attempt": "CARRY_CHILD",
+        "return_status": "BLOCKED"
+      }
+    }
+  ],
+  "scope": "Two methods per mode passed; two additional R15 diagnostic rows match across modes. Source cuts on copies, no actual alteration of ledger. Second carry blocked, no reentry claim. Model-origin R14 packet replay retained; no live inference, no grade promotion."
+}
