@@ -150,7 +150,8 @@ def c6(s,finding,position,*,entrance,seed,slot,min_disclosure_cell_n):
     return packet
 
 
-def circulation(s,finding,field,channels,*,withdrawn=(),horizon=None,given=(),admitted=()):
+def circulation(s,finding,field,channels,*,withdrawn=(),horizon=None,given=(),admitted=(),
+                projected=None):
     """Compare empirical reach with opportunities for symbolic circulation.
 
     A channel names roles in an independently supplied model. Do not
@@ -165,7 +166,13 @@ def circulation(s,finding,field,channels,*,withdrawn=(),horizon=None,given=(),ad
     if not channels:
         raise ValueError("explicit modeled channels required")
     given,admitted = tuple(given),frozenset(admitted)
-    if given and horizon is None:
+    if projected is not None:
+        from mastra.horizon import DatedInquiry
+        if horizon is not None or type(projected) is not DatedInquiry:
+            raise Held("one dated inquiry required")
+        if projected.reference(given=given,admitted=admitted).scope!=field.scope:
+            raise Held("unmatched projected reference")
+    elif given and horizon is None:
         raise Held("archival conditions require a historical horizon")
     if horizon is not None:
         cases = horizon.cases(given,admitted=admitted)
@@ -216,7 +223,13 @@ def circulation(s,finding,field,channels,*,withdrawn=(),horizon=None,given=(),ad
             if row["modeled_roles"] not in memo:
                 memo[row["modeled_roles"]]=field.capacity(selected,withdrawn=withdrawn)
             row["capacity"]=memo[row["modeled_roles"]]
-            if horizon is not None:
+            if projected is not None:
+                if row["modeled_roles"] not in guarantees:
+                    guarantees[row["modeled_roles"]]=projected.prospects(
+                        selected,withdrawn=withdrawn,given=given,admitted=admitted)
+                row["prospects"]=guarantees[row["modeled_roles"]]
+                row["security"]=row["prospects"].security
+            elif horizon is not None:
                 if row["modeled_roles"] not in guarantees:
                     guarantees[row["modeled_roles"]]=horizon.assess(
                         selected,withdrawn=withdrawn,given=given,admitted=admitted)

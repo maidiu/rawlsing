@@ -271,6 +271,19 @@ class Horizon:
             raise Held(self.solver.reason_unknown())
         return result==z.sat
 
+    @staticmethod
+    def _check_archive(fields,through,given,admitted):
+        for r in given:
+            if (type(r) is not Record or r.scope not in fields or not r.source
+                    or type(r.through) is not int or r.through!=through
+                    or r not in admitted):
+                raise Held("unbound archival condition")
+            f = fields[r.scope]
+            if (len(dict(r.decisions))!=len(r.decisions)
+                    or any(k not in f.rules or f.rules[k].at>r.through or type(v) is not bool
+                           for k,v in r.decisions)):
+                raise Held("invalid archival decision")
+
     def cases(self, given=(), *, admitted=()):
         """Rows compatible with any listed archival alternative at this cut.
 
@@ -280,17 +293,11 @@ class Horizon:
         if not given:
             return tuple(range(len(self.fields)))
         fields = {f.prefix.record.scope:f for f in self.fields if f.prefix}
+        if not fields:
+            raise Held("unbound archival condition")
+        self._check_archive(fields,self.fields[0].prefix.record.through,given,admitted)
         selected = set()
         for r in given:
-            if (type(r) is not Record or r.scope not in fields or not r.source
-                    or type(r.through) is not int or r.through!=fields[r.scope].prefix.record.through
-                    or r not in admitted):
-                raise Held("unbound archival condition")
-            f = fields[r.scope]
-            if (len(dict(r.decisions))!=len(r.decisions)
-                    or any(k not in f.rules or f.rules[k].at>r.through or type(v) is not bool
-                           for k,v in r.decisions)):
-                raise Held("invalid archival decision")
             selected.update(i for i,a in enumerate(self.fields) if a.prefix.record.scope==r.scope
                             and all((k in a.prefix.occurred)==v for k,v in r.decisions))
         if not selected:
@@ -366,3 +373,36 @@ class Horizon:
                             tuple(strategies),complete,cuts,cases,given)
         finally:
             self.solver.pop()
+
+@dataclass(frozen=True)
+class DatedInquiry:
+    """Inputs for separate role projections with a common reference past."""
+    fields: tuple
+    offices: tuple
+    notices: tuple
+    correspondence: str
+    records: tuple
+    budget: int = 128
+
+    def reference(self, *, given=(), admitted):
+        """First scored past in full expansion order, independent of roles."""
+        given,admitted = tuple(given),frozenset(admitted)
+        if (not self.fields or len(self.fields)!=len(self.records)
+                or any(type(r) is not Record or r.through!=self.records[0].through
+                       or r.scope!=f.scope or r not in admitted
+                       for f,r in zip(self.fields,self.records))):
+            raise Held("unmatched history records")
+        Horizon._check_archive({f.scope:f for f in self.fields},self.records[0].through,
+                               given,admitted)
+        for f,r in zip(self.fields,self.records):
+            alternatives = [a.decisions for a in given if a.scope==f.scope] if given else [()]
+            if alternatives:
+                rows = f._prefixes(r,admitted,1,None,first_matching=alternatives)
+                if rows:
+                    return rows[0]
+        raise Held("no compatible archival case")
+
+    def prospects(self, demands, *, given, admitted, withdrawn):
+        return Horizon.prospects(self.fields,dict(self.offices),self.notices,demands,
+                                 correspondence=self.correspondence,records=self.records,
+                                 admitted=admitted,given=given,withdrawn=withdrawn,budget=self.budget)

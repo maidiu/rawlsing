@@ -192,7 +192,7 @@ class Field:
                 terms.append(z.If(value>=cap,cap,value))
         return terms
 
-    def _prefixes(self, record, admitted, budget, retain):
+    def _prefixes(self, record, admitted, budget, retain, *, first_matching=None):
         if (self.unknown or self.prefix is not None or type(record) is not Record
                 or record.scope!=self.scope or type(record.through) is not int
                 or not record.source or record not in admitted):
@@ -208,6 +208,18 @@ class Field:
         solver = z.Solver()
         solver.set(timeout=10000)
         solver.add(*self.solver.assertions(), *(past[k]==v for k,v in known.items()))
+        if first_matching is not None:
+            # Same False-before-True order as sorted(rows) below. Pin each
+            # bit only if some compatible completion still exists.
+            solver.add(z.Or(*(z.And(*(past[k]==v for k,v in decisions))
+                              for decisions in first_matching)))
+            if solver.check()==z.unsat:
+                return ()
+            for x in past.values():
+                state = solver.check(z.Not(x))
+                if state==z.unknown:
+                    raise Held(solver.reason_unknown())
+                solver.add(x if state==z.unsat else z.Not(x))
         rows = []
         while True:
             result = solver.check()

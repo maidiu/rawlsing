@@ -96,6 +96,45 @@ def test_repertoire_circulation_under_unequal_news(tmp_path):
             assert "security" not in row
 
 
+    from dataclasses import replace
+    from mastra.field import Record
+    from mastra.horizon import DatedInquiry
+    club = dues_hall(26)
+    public = Record(club.scope,1,(),"ledger missing")
+    private = Record(club.scope,1,(("0",True),),"stub")
+    news = Notice(2,"union","posted receipt",("paid",),("0",))
+    inquiry = DatedInquiry((club,),tuple(dict.fromkeys(club.rules,"union").items()),
+                           (news,),"one club",(public,),budget=3)
+    evidence = dict(admitted=(public,private),given=(private,))
+    ref = inquiry.reference(**evidence)
+    assert ref.prefix.occurred=={"0"}
+    role = Situated("class",ref.scope,exact_ref(f.receipt.material()["source_query_ref"]),
+                    "club crosswalk",("0","0"),("rent",))
+    def present(q,**kw):
+        return circulation(s,f,ref,[role],projected=q,**evidence,**kw)
+    seen = present(inquiry)
+    blind = present(replace(inquiry,notices=()))
+    denied = present(inquiry,withdrawn=("owner",))
+    assert seen["observation"]==blind["observation"]==a["observation"]
+    supported = []
+    for k,row in seen["motifs"].items():
+        assert row["positions"]==a["motifs"][k]["positions"]
+        if row["modeled_roles"]:
+            supported.append(row["prospects"])
+            assert len(row["prospects"].witnesses)==3
+            assert row["capacity"]==(1,1) and row["security"].guaranteed_same==1
+            assert blind["motifs"][k]["security"].guaranteed_same==0
+            assert denied["motifs"][k]["capacity"]==(0,0)
+            assert denied["motifs"][k]["security"].guaranteed_same==0
+        else:
+            assert row["capacity"] is None and "prospects" not in row
+    assert len(supported)>1 and all(p is supported[0] for p in supported)
+    with pytest.raises(Held,match="reference"):
+        circulation(s,f,club,[role],projected=inquiry,**evidence)
+    with pytest.raises(Held,match="incomplete history"):
+        present(replace(inquiry,budget=2))
+
+
 def test_resume_from_publication():
     from dataclasses import replace
     from mastra.field import Record
@@ -181,20 +220,21 @@ def test_partial_past_is_uncertainty_not_a_choice():
         run(budget=1)
 
 
+def dues_hall(n):
+    # Independent old contributions leave an uncertain balance. Any one
+    # can cover the hall, but only the first carries a public receipt.
+    rules = [A(str(i),1,("member",),"dues",yields={"coin":1}) for i in range(n)]
+    rules.append(A("rent",2,("union",),"lease",uses={"coin":1},veto=("owner",)))
+    return Field("hall","winter",2,{"coin":0},rules)
+
+
 def test_projected_past_and_future_security():
     from mastra.field import Record
-
-    def hall(n):
-        # Independent old contributions leave an uncertain balance. Any one
-        # can cover the hall, but only the first carries a public receipt.
-        rules = [A(str(i),1,("member",),"dues",yields={"coin":1}) for i in range(n)]
-        rules.append(A("rent",2,("union",),"lease",uses={"coin":1},veto=("owner",)))
-        return Field("hall","winter",2,{"coin":0},rules)
 
     role = {"class":[("rent",)]}
     receipt = Notice(2,"union","one posted receipt",("paid",),("0",))
     def compare(n,news,condition,demands=role):
-        f = hall(n)
+        f = dues_hall(n)
         blank = Record(f.scope,1,(),"ledger missing")
         private = Record(f.scope,1,(("0",True),),"retained stub")
         given = (private,) if condition else ()

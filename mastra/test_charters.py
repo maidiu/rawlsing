@@ -183,8 +183,24 @@ def test_a_past_recognition_can_outlive_its_repeal(tmp_path):
                           for f in fields)
             i = h.cases(given,admitted=given)[0]
             ref = h.fields[i]
-            return circulation(s,finding,ref,[replace(role,history_scope=ref.scope)],
-                               horizon=h,given=given,admitted=given)
+            from mastra.horizon import DatedInquiry
+            inquiry = DatedInquiry(fields,tuple(offices.items()),notices,correspondence,records)
+            mapped = [replace(role,history_scope=ref.scope)]
+            exact = circulation(s,finding,ref,mapped,horizon=h,given=given,admitted=given)
+            reduced = circulation(s,finding,ref,mapped,projected=inquiry,given=given,
+                                  admitted=(*records,*given))
+            assert exact["history"]==reduced["history"]
+            for key,row in exact["motifs"].items():
+                other = reduced["motifs"][key]
+                assert {k:v for k,v in row.items() if k!="security"}=={
+                    k:v for k,v in other.items() if k not in ("security","prospects")}
+                if "security" in row:
+                    def result(sec):
+                        return sec.guaranteed_same,sec.guaranteed_count,sec.cuts,set(sec.retrospective)
+                    assert result(row["security"])==result(other["prospects"].security)
+                else:
+                    assert "security" not in other and "prospects" not in other
+            return exact
 
         return tuple(hearing(*case) for case in ((None,True),(7,True),(8,True),(7,False)))
 
