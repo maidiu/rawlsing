@@ -22,6 +22,39 @@ class FormedEnd(unittest.TestCase):
                 rows=[q['option'] for q in p['options'] if q['scope']=='ORDINARY_OWN' and q['option'].get('project_ref')==s.get('project') and q['option'].get('operation')=='PRACTICE']
                 return {'task':task,'selected_option_ids':[q['option_id'] for q in rows]}
             if task=='expression':return {'task':task,'surface':'Ordinary life.'}
+            if p.get('actor',{}).get('id')=='b' and stage.startswith('reciprocal_'):
+                if task=='actor_attempt':
+                    if stage=='reciprocal_exercise':
+                        choices=[(o,q) for o in p['practical_options'] for q in o.get('historical_form_exercise_choices',[])
+                                 if q['source_form_ref']=='other-own-practice' and o['operation']=='PRACTICE']
+                        self.assertEqual(len(choices),1);o,q=choices[0]
+                        return {'task':task,'practical_option_id':o['option_id'],'historical_form_exercise_ref':q['id']}
+                    if stage=='reciprocal_trial':
+                        rows=[q for q in p.get('possible_end_trials',[]) if q['possible_end_ref']==s['other_end']]
+                        self.assertEqual(len(rows),1);return {'task':task,'possible_end_trial_id':rows[0]['trial_id']}
+                    if stage=='reciprocal_project':
+                        rows=[q for q in p['practical_options'] if q.get('project_id')==s['other_project'] and q['operation']=='PRACTICE']
+                        self.assertEqual(len(rows),1);return {'task':task,'practical_option_id':rows[0]['option_id']}
+                    return {'task':task,'action':'PRACTICE' if stage!='reciprocal_rest' else 'REST'}
+                if task=='development':
+                    e=p['experience'];cs=[]
+                    if stage=='reciprocal_origin':
+                        sign=next(c for c in e['perceived_cues'] if c['kind']=='performed_practice' and c.get('source_actor')=='b')
+                        cs=[{'kind':'ADD_FORM','form':{'id':'other-own-practice','kind':'PRACTICE','content':'Restful hand movements after work.',
+                            'cues':[sign['kind']],'enables':['PRACTICE'],'scope':{'locations':['home']},'access':'tacit'},
+                            'formation_basis':{'experience_ref':e['ref'],'cue_refs':[sign['id']],'prior_episode_refs':[],'source_form_refs':[]}}]
+                    if stage=='reciprocal_focal':
+                        rows=[q for q in p.get('historically_possible_ordinary_course_ends',[]) if q['source'].get('source_form_ref')=='other-own-practice'
+                              and q.get('intervening_other_activity',{}).get('personal_receipt',{}).get('receipt',{}).get('sign_ref')==s['outward_sign']]
+                        self.assertEqual(len(rows),1);q=rows[0];other=q['intervening_other_activity']['personal_receipt']['receipt']
+                        self.assertEqual(other['source_actor'],'a');self.assertEqual(other['actor'],'b')
+                        self.assertNotIn('social-rhythm-form',str(q));self.assertNotIn('attending-to-making',str(q))
+                        cs=[{'kind':'NOTICE_POSSIBLE_END','possible_object':'Make room for a pause near the younger person’s movement.',
+                            'possible_means':['PRACTICE'],'cue_terms':[],'perceived_cue_ref':q['perceived_cue_ref'],'ordinary_course_end_basis':q}]
+                    if stage=='reciprocal_takeup':
+                        cs=[q for q in p.get('historically_possible_ordinary_course_takeups',[]) if q['possible_end_ref']==s['other_end']]
+                        self.assertEqual(len(cs),1)
+                    return {'task':task,'candidates':cs}
             if p.get('actor',{}).get('id')=='b' and stage=='other_produces' and task=='actor_attempt' and mode!='social_no_production':
                 rows=[q for q in p['practical_options'] if q.get('project_id')=='produce' and q['operation']=='MAKE_OBJECT']
                 self.assertEqual(len(rows),1);return {'task':task,'practical_option_id':rows[0]['option_id']}
@@ -91,8 +124,8 @@ class FormedEnd(unittest.TestCase):
                 plain=[q for q in rows if 'intervening_other_activity' not in q];self.assertEqual(len(plain),1)
                 joint=[q for q in rows if q.get('intervening_other_activity',{}).get('personal_receipt',{}).get('receipt',{}).get('sign_kind')=='performed_make_object']
                 self.assertEqual(len(joint),int(social and mode!='social_no_production'))
-                chosen=joint[0] if mode=='social_rhythm' else plain[0]
-                cs=[{'kind':'NOTICE_POSSIBLE_END','possible_object':('Return to a movement of my own alongside the making I received.' if mode=='social_rhythm' else 'Find a different movement for a quiet morning.'),
+                chosen=joint[0] if mode in ('social_rhythm','social_reciprocal') else plain[0]
+                cs=[{'kind':'NOTICE_POSSIBLE_END','possible_object':('Return to a movement of my own alongside the making I received.' if mode in ('social_rhythm','social_reciprocal') else 'Find a different movement for a quiet morning.'),
                     'possible_means':['PRACTICE'],'cue_terms':[],'perceived_cue_ref':chosen['perceived_cue_ref'],'ordinary_course_end_basis':chosen}]
             if stage=='takeup':
                 rows=[q for q in p.get('historically_possible_ordinary_course_takeups',[]) if q['possible_end_ref']==s.get('end')]
@@ -106,6 +139,9 @@ class FormedEnd(unittest.TestCase):
         try:
             w=blank_world();w['sites']['home']['ordinary_lived_course']=LIVED_COURSE_POLICY
             b=adult('b','B');b['projects']=[{'id':'produce','object':'make a thing','means':['MAKE_OBJECT'],'status':'active','priority':.5}] if social else []
+            if mode=='social_reciprocal':
+                b['forms']['adult-practice-seed']={'id':'adult-practice-seed','actor':'b','kind':'PRACTICE','content':'Existing ordinary hand practice.',
+                    'enables':['PRACTICE'],'origin':['sourcefree-fictional-adult-fixture'],'cues':[],'always_recruitable':True,'scope':{},'access':'tacit','lifecycle':'ACTIVE','strength':.5}
             r.ledger.initialize(w,[newborn('a','A'),b])
             for stage in ('origin','exercise','focal'):
                 s['stage']=stage
@@ -203,7 +239,7 @@ class FormedEnd(unittest.TestCase):
                 self.assertIsNone(settled_aggregate_practice_witness(w,cut,pr2))
                 cut=deepcopy(w);cut['public_history']=[x for x in cut['public_history'] if x.get('primary_occurrence_cue_ref')!=b['source']['world_occurrence']['own_sign_ref']]
                 self.assertIsNone(settled_aggregate_practice_witness(cut,a,pr2))
-                if mode=='social_rhythm':
+                if mode in ('social_rhythm','social_reciprocal'):
                     other=e['ordinary_course_end_basis']['intervening_other_activity']['personal_receipt']['receipt']
                     cut=deepcopy(a);cut['evidence_paths']=[p for p in cut['evidence_paths'] if p['event']!=other['event_ref']]
                     self.assertIsNone(settled_aggregate_practice_witness(w,cut,pr2));self.assertIsNotNone(settled_aggregate_practice_witness(w,cut,pr))
@@ -214,11 +250,15 @@ class FormedEnd(unittest.TestCase):
                 snap=(r.ledger.world(),r.ledger.actors());r.close();r=reopen()
                 self.assertEqual((r.ledger.world(),r.ledger.actors()),snap)
                 self.assertIsNotNone(settled_aggregate_practice_witness(r.ledger.world()[1],r.ledger.actor('a')[1],pr2))
-                if mode=='social_rhythm':
+                if mode in ('social_rhythm','social_reciprocal'):
                     from um_sorok_organism.historical_formation import world_qualified_formation_view
                     s['second_practice']=pr2
+                    if mode=='social_reciprocal':
+                        for stage,op in (('reciprocal_rest','REST'),('reciprocal_origin','PRACTICE'),('reciprocal_exercise','PRACTICE')):
+                            s['stage']=stage;z=r.step('b');self.assertEqual((z['attempt'],z['status']),(op,'PERFORMED'))
                     for stage,op in (('joint_course_formation','PRACTICE'),('rest','REST'),('joint_course_exercise','PRACTICE'),('joint_course_further','ORIENT')):
                         s['stage']=stage;z=r.step('a');self.assertEqual((z['attempt'],z['status']),(op,'PERFORMED'))
+                        if stage=='joint_course_exercise':s['outward_sign']=r.ledger.world()[1]['public_history'][-1]['primary_occurrence_cue_ref']
                     a=r.ledger.actor('a')[1];w=r.ledger.world()[1]
                     f=a['forms']['attending-to-making'];self.assertTrue(historical_form_standing(world_qualified_formation_view(w,a),f))
                     cut=deepcopy(a);cut['evidence_paths']=[p for p in cut['evidence_paths'] if p['event']!=other['event_ref']]
@@ -226,6 +266,21 @@ class FormedEnd(unittest.TestCase):
                     self.assertFalse(historical_form_standing(cut,cut['forms']['attending-to-making']))
                     cut=deepcopy(w);cut['material_claims']=[q for q in cut['material_claims'] if q.get('kind')!='OBJECT_PRODUCED']
                     self.assertFalse(historical_form_standing(world_qualified_formation_view(cut,a),f))
+                    if mode=='social_reciprocal':
+                        s['stage']='reciprocal_focal';z=r.step('b');self.assertEqual((z['attempt'],z['status']),('PRACTICE','PERFORMED'))
+                        b=r.ledger.actor('b')[1];self.assertEqual(len(b['possible_ends']),1);end=b['possible_ends'][0];s['other_end']=end['id']
+                        for stage,op in (('reciprocal_trial','PRACTICE'),('reciprocal_rest','REST'),('reciprocal_takeup','PRACTICE')):
+                            s['stage']=stage;z=r.step('b');self.assertEqual((z['attempt'],z['status']),(op,'PERFORMED'))
+                        b=r.ledger.actor('b')[1];w=r.ledger.world()[1];q=next(q for q in b['projects'] if q.get('possible_end_ref')==s['other_end']);s['other_project']=q['id']
+                        self.assertTrue(ordinary_project_world_available(w,b,q,'home',w['clock']))
+                        cut=deepcopy(b);ref=end['ordinary_course_end_basis']['intervening_other_activity']['personal_receipt']['receipt']['event_ref']
+                        cut['evidence_paths']=[p for p in cut['evidence_paths'] if p['event']!=ref]
+                        self.assertFalse(ordinary_project_world_available(w,cut,q,'home',w['clock']))
+                        cut=deepcopy(w);cut['public_history']=[p for p in cut['public_history'] if p.get('primary_occurrence_cue_ref')!=s['outward_sign']]
+                        self.assertFalse(ordinary_project_world_available(cut,b,q,'home',w['clock']))
+                        self.assertIsNotNone(settled_aggregate_practice_witness(cut,a,pr2))
+                        self.assertTrue(r.verify()['valid']);r.close();r=reopen()
+                        s['stage']='reciprocal_project';z=r.step('b');self.assertEqual((z['attempt'],z['status']),('PRACTICE','PERFORMED'))
             self.assertTrue(r.verify()['valid'])
         finally:r.close()
 
@@ -239,3 +294,6 @@ class FormedEnd(unittest.TestCase):
     def test_other_actual_production_jointly_constitutes_second_rhythm(self):
         for mode in ("social_rhythm","social_decline","social_no_production"):
             with self.subTest(mode=mode),TemporaryDirectory() as d:self.arm(Path(d)/"life",mode)
+
+    def test_reciprocal_independent_other_acquires_own_end_from_outward_exercise(self):
+        with TemporaryDirectory() as d:self.arm(Path(d)/"life","social_reciprocal")
