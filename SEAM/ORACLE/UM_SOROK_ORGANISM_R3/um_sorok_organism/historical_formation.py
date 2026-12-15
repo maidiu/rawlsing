@@ -433,8 +433,20 @@ def _exact_world_composition(world,owner,formation):
     result={'sources':occurrences,'receiving':receiving}
     claim=formation.get('exact_intervening_other_activity_ref')
     if claim is not None:
-        other=_unique([q for q in _exact_intervening_other_rows(world,owner,occurrences,receiving)
-                       if _exact_intervening_other_ref(q)==claim])
+        retained=(formation.get('exact_composition_world_receipts') or {}).get('intervening_other_activity')
+        if retained is not None:
+            # Standing requalifies the actual retained basis, not today's offer
+            # budget or new receipt grammar. Legacy generic receipts retain
+            # their old IDs; newer exact material acts cannot fall back to them.
+            from .ordinary_course_formation import _intervening_other_standing,intervening_other_world_standing
+            context=_exact_intervening_other_context(owner,occurrences,receiving)
+            if (not isinstance(retained,dict) or claim!=_exact_intervening_other_ref(retained) or not context
+                    or not _intervening_other_standing(owner,{**context,'intervening_other_activity':retained})
+                    or not intervening_other_world_standing(world,{'intervening_other_activity':retained})):return None
+            other=retained
+        else:
+            other=_unique([q for q in _exact_intervening_other_rows(world,owner,occurrences,receiving)
+                           if _exact_intervening_other_ref(q)==claim])
         if not other:return None
         result['intervening_other_activity']=other
     claim=formation.get('exact_intervening_block_ref')
@@ -847,6 +859,7 @@ def _exercised_apprehension_ancestry_offer(owner,form):
                     row['other_activity_as_received']={k:copy(r[k]) for k in ('event_ref','experience_ref','sign_ref','source_actor','sign_kind','clock','location')}
                     row['other_activity_as_received']['modality']=receipt['modality']
                     if 'received_object_ref' in receipt:row['other_activity_as_received']['received_object_ref']=receipt['received_object_ref']
+                    if 'received_ordinary_act' in receipt:row['other_activity_as_received']['received_ordinary_act']=copy(receipt['received_ordinary_act'])
                 if isinstance(block,dict):
                     r=block['personal_receipt']
                     row['own_unfinished_activity']={k:copy(r[k]) for k in ('episode_ref','event_ref','experience_ref','clock','location','operation','selected_project_refs','own_status','own_sign_ref')}

@@ -133,7 +133,7 @@ def cross_setting_course_relation(source,arrival,location,clock):
         and arrival.get('location')==location and source['end_clock']<arrival['clock']<clock)
 
 
-def _other_activity_receipt(owner,path,sign):
+def _other_activity_receipt(owner,path,sign,*,qualify_material_act=False):
     """Personally received performance, never the Other's private history."""
     from .reflective_regulation import _received_event_memory_witness
     from .modality_history import FIELD,qualified_modalities
@@ -147,7 +147,9 @@ def _other_activity_receipt(owner,path,sign):
     if len(modality)!=1 or modality[0] not in ('visual','auditory','tactile'):return None
     row={'receipt':witness,'modality':modality[0],'modality_receipt_ref':path[FIELD]['id'],
          'not_other_intention_or_own_performance':True}
-    if kind=='performed_make_object':
+    from .material_objects import ORDINARY_OBJECT_ACTIONS
+    material_act=qualify_material_act and kind[10:].upper() in ORDINARY_OBJECT_ACTIONS
+    if kind=='performed_make_object' or material_act:
         matches=[q for q in _get(owner,'object_encounters',[]) if q.get('actor')==aid
             and q.get('event_ref')==witness['event_ref'] and q.get('experience_ref')==witness['experience_ref']
             and q.get('perceived_cue_ref')==ref and q.get('source_kind')==kind
@@ -155,7 +157,15 @@ def _other_activity_receipt(owner,path,sign):
             and q.get('id')==stable_id('object_experience',{'actor':aid,'event':witness['event_ref'],
                 'cue':ref,'object':q['material_object_ref']})]
         if len(matches)!=1:return None
-        row.update(received_object_ref=matches[0]['material_object_ref'],object_receipt_digest=digest(matches[0]))
+        encounter=matches[0];row.update(received_object_ref=encounter['material_object_ref'],object_receipt_digest=digest(encounter))
+        if material_act:
+            from .material_investments import _material_variation_course
+            choices=[q for q in _material_variation_course(owner,encounter['material_object_ref'],limit=None)
+                if q['encounter_ref']==encounter['id'] and q['own_attempt_as_felt'] is None]
+            if len(choices)!=1 or modality[0]!='visual':return None
+            v=choices[0]['received_material_variation']
+            if v.get('source_actor_as_received')!=witness['source_actor']:return None
+            row['received_ordinary_act']=copy(v)
     return row
 
 
@@ -177,6 +187,26 @@ def _other_activity_world_witness(world,received):
             and q.get('object_ref')==obj and q.get('worker')==r['source_actor'] and q.get('clock')==r['clock']]
         if len(claims)!=1 or claims[0].get('material_used')!=2:return None
         out['material_production_digest']=digest(claims[0])
+    variation=received.get('received_ordinary_act')
+    if variation is not None:
+        from .material_objects import ORDINARY_OBJECT_ACTIONS,ordinary_object_state,ordinary_glance_features
+        obj=world.get('material_objects',{}).get(received.get('received_object_ref'))
+        if (op not in ORDINARY_OBJECT_ACTIONS or not isinstance(variation,dict) or not isinstance(obj,dict)
+                or variation.get('source_actor_as_received')!=r['source_actor'] or variation.get('modality')!='visual'
+                or variation.get('not_own_act_or_other_motive_inferred') is not True
+                or c.get('material_object_ref')!=obj.get('id') or e.get('object_ref')!=obj.get('id')
+                or c.get('ordinary_object_act_ref')!=variation.get('act_ref') or e.get('ordinary_object_act_ref')!=variation.get('act_ref')):return None
+        try:
+            if ordinary_object_state(world,obj) is None:return None
+            rows=[q for q in obj.get('ordinary_handling_history',[]) if q.get('id')==variation['act_ref']]
+            if len(rows)!=1:return None
+            act=rows[0]
+            if (act['participant_kind']!='ACTOR' or act['participant']!=r['source_actor'] or act['clock']!=r['clock']
+                    or act['operation']!=op or act['after']['location']!=r['location']
+                    or c.get('material_surface_features')!=variation.get('surface')
+                    or ordinary_glance_features(obj['ordinary_handling']['faces'][act['after']['face']])!=variation.get('surface')):return None
+        except (ValueError,KeyError,TypeError,IndexError):return None
+        out['ordinary_object_act_digest']=digest(act)
     return out
 
 
@@ -187,7 +217,7 @@ def _intervening_other_rows(world,actor,source,location,clock):
         r=path.get('received_event_source_analytic_only') or {}
         if type(r.get('clock')) is not int or not source['end_clock']<r['clock']<clock or r.get('location')!=location:continue
         for sign in r.get('signs',[]):
-            receipt=_other_activity_receipt(actor,path,sign)
+            receipt=_other_activity_receipt(actor,path,sign,qualify_material_act=True)
             if receipt:
                 world_basis=_other_activity_world_witness(world,receipt)
                 if world_basis:rows.append({'personal_receipt':receipt,'objective_witness_analytic_only':world_basis})
@@ -205,7 +235,9 @@ def _intervening_other_standing(owner,basis):
     paths=[p for p in _get(owner,'evidence_paths',[]) if p.get('event')==r.get('event_ref') and p.get('experience_ref')==r.get('experience_ref')]
     if len(paths)!=1:return False
     signs=[q for q in paths[0].get('lived_affect_signs_analytic_only',[]) if q.get('ref')==r.get('sign_ref')]
-    return len(signs)==1 and _other_activity_receipt(owner,paths[0],signs[0])==received
+    # Earlier generic receipts keep their original identity; new material-act
+    # receipts may not silently degrade to a generic performed sign.
+    return len(signs)==1 and _other_activity_receipt(owner,paths[0],signs[0],qualify_material_act='received_ordinary_act' in received)==received
 
 
 def intervening_other_world_standing(world,basis):
