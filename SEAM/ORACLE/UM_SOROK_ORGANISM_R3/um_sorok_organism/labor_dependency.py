@@ -197,7 +197,7 @@ def register_work_regime(world,actors,spec):
         # singing into work, or all work into cultural participation.
         from .material_provisioning import material_conversion_contract
         if (contribution!="SING" or spec.get("contribution_policy")!=CONTRIBUTION_POLICY
-                or repayment is not None or "aggregate_work_capacity_windows" in spec
+                or "aggregate_work_capacity_windows" in spec
                 or material_conversion_contract(world,site) is not None):
             raise ValueError("R19_UNQUALIFIED_REMUNERATED_CONTRIBUTION")
     elif "contribution_policy" in spec:raise ValueError("R19_MISSING_REMUNERATED_OPERATION")
@@ -596,8 +596,17 @@ def _qualified_debts(world,regime,clock):
             if type(n) is not int or not 1<=n<=len(rows):
                 raise ValueError("R19_ARREARS_MICRO_SOURCE_ABSENT")
             source=rows[n-1];due_clock=debt.get("clock",-1)+1
-            valid=(source.get("clock")==debt.get("clock") and
-                   source.get("goods_produced",0)>0 and source.get("wage_unpaid")==float(amount))
+            valid=(source.get("clock")==debt.get("clock") and source.get("wage_unpaid")==float(amount))
+            if source.get("contribution_operation")=="SING":
+                # A trained cultural contribution can create a wage liability
+                # without becoming a physical-production claim. Reuse its
+                # original independently settled and event-bound source.
+                witness=historical_remunerated_contribution(world,who,n)
+                valid=(valid and regime.get("remunerated_operation")=="SING"
+                       and regime.get("contribution_policy")==CONTRIBUTION_POLICY
+                       and witness is not None and witness["clock"]==due_clock
+                       and witness["amounts"]["unpaid"]==float(amount))
+            else:valid=valid and source.get("goods_produced",0)>0
         else:
             rows=[r for r in world.get("wage_labor_periods",[])
                   if r.get("id")==debt.get("aggregate_labor_ref")]
@@ -759,13 +768,16 @@ def _uncommitted_paid_wage(world,regime,who,site):
     collective resource.
     """
     from decimal import Decimal
-    paid=sum((Decimal(str(_money(x["wage"],"WAGE_PROVENANCE"))) for x in
-        world.get("material_claims",[])
-        if type(x) is dict and x.get("worker")==who
-        and x.get("site")==site
-        and x.get("controller")==regime["controller"]
-        and type(x.get("clock")) is int and x["clock"]<=world["clock"]
-        and type(x.get("wage")) in (int,float)),Decimal(0))
+    paid=Decimal(0)
+    for i,x in enumerate(world.get("material_claims",[]),1):
+        if (type(x) is not dict or x.get("worker")!=who or x.get("site")!=site
+                or x.get("controller")!=regime["controller"] or type(x.get("clock")) is not int
+                or x["clock"]>world["clock"] or type(x.get("wage")) not in (int,float)):continue
+        if x.get("contribution_operation")=="SING":
+            witness=historical_remunerated_contribution(world,who,i)
+            if not witness or x.get("work_regime_ref")!=regime["id"]:
+                raise ValueError("R19_UNQUALIFIED_REMUNERATED_WAGE_PROVENANCE")
+        paid+=Decimal(str(_money(x["wage"],"WAGE_PROVENANCE")))
     # The existing world has actually settled coarse wages. Compression
     # must not erase materially earned capacity for independent solidarity.
     # Old rows without exact regime identity and unrelated cash stay out.
