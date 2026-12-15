@@ -328,6 +328,8 @@ class HistoricalAccount:
             raise Held("no compatible historical report case")
 
     def options(self,demand,*,budget):
+        if type(budget) is not int or budget<1:
+            raise ValueError("positive route budget required")
         routes,origins = [],[]
         complete = True
         for i,world in self.alternatives:

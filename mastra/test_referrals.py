@@ -210,7 +210,7 @@ def test_hiring_after_succession(tmp_path,monkeypatch,shift):
     a,b,c,d = trail[-1].tests
     assert a.conclusion==b.conclusion==("CONTRADICTED" if shift else "NOT_CONTRADICTED")
     assert a.observation[1]==(6,int(shift),int(shift))
-    assert b.observation[1]==(6,1,1) if shift else b.observation is None
+    assert (b.observation[1]==(6,1,1)) if shift else (b.observation is None)
     e["path"].unlink()
     cold = Study(s.cold,s.basis_ref,s.refs,s.meanings,s.positions)
     cold.acquired.extend(s.acquired)
@@ -225,3 +225,34 @@ def test_hiring_after_succession(tmp_path,monkeypatch,shift):
     cold.meanings["Q"] = replace(cold.meanings["Q"],edition="new population")
     with pytest.raises(Held,match="interpretation"):
         confront(cold,cases[1:2],offers=())
+
+
+def test_successor_reports_across_archival_cases():
+    from mastra.field import Record
+    from mastra.referrals import HistoricalAccount
+    from mastra.test_succession import stage,joint
+    old = Field("ward","old",1,{"pass":0},[
+        Activity("early",0,("board",),"old gate",yields={"pass":1})])
+    start = stage(old,0,"office")
+    miss = replace(start.records[0],decisions=(("early",False),))
+    start = replace(start,fields=(old,old),records=(miss,start.records[0]))
+    later = Field("ward","new",2,{"pass":0},[
+        Activity("test",1,("union",),"qualification",yields={"pass":1}),
+        Activity("hire",2,("firm",),"entry",uses={"pass":1})])
+    end = stage(later,1,"office")
+    failed = replace(end.records[0],decisions=(("test",False),))
+    end = replace(end,fields=(later,later),records=(end.records[0],failed))
+    def check(given):
+        return HistoricalAccount(joint(start,end,(),(("pass","pass"),),given=given))
+    all_rows = check(())
+    both = all_rows.options(("hire",),budget=2)
+    assert both.origins==(0,1) and both.exhaustive
+    assert {r.activities for r in both.routes}=={frozenset(("early","hire")),frozenset(("test","hire"))}
+    assert not all_rows.options(("hire",),budget=1).exhaustive
+    early = Record(old.scope,0,(("early",True),),"private file")
+    specific = check((early,))
+    assert specific.scope!=all_rows.scope
+    one = specific.options(("hire",),budget=1)
+    assert one.origins==(1,) and one.exhaustive and one.routes[0].activities=={"early","hire"}
+    with pytest.raises(ValueError,match="positive route"):
+        specific.options(("hire",),budget=0)
