@@ -41,6 +41,47 @@ def _ordinary_turn_source(actor,row):
     return basis if basis and basis.get('anchor_actual_event_ref')==row.get('originating_own_vocal_event_ref') else None
 
 
+def _ordinary_turn_receipt(actor,row):
+    """Rejoin the child's own selected, personally received reciprocal turn.
+
+    A surviving material-practice dose alone does not establish a response.
+    Keep the historical receipt distinct from present counterpart availability.
+    """
+    aid=actor.get('id');event=row.get('event_ref');exp=row.get('experience_ref')
+    other=row.get('independently_responding_other_ref');sign=row.get('personally_received_response_sign_ref')
+    clock=row.get('clock');site=row.get('ordinary_location')
+    if (row.get('actor')!=aid or not all(type(x) is str and x for x in (aid,event,exp,other,sign,site))
+            or other==aid or type(clock) is not int or row.get('childs_own_attempted_operation')!='SIGNAL'
+            or row.get('id')!=stable_id('social_vocal_turn',{'actor':aid,'event':event,'sign':sign,'other':other})):
+        return None
+    def one(rows):return rows[0] if len(rows)==1 else None
+    ep=one([e for e in actor.get('lived_genesis_episodes',[]) if e.get('actor')==aid
+        and e.get('event_ref')==event and e.get('experience_ref')==exp])
+    path=one([p for p in actor.get('evidence_paths',[]) if p.get('event')==event and p.get('experience_ref')==exp])
+    own=one([p for p in actor.get('participation_history',[]) if p.get('actor')==aid
+        and p.get('event_ref')==event and p.get('experience_ref')==exp and p.get('own_attempted_operation')=='SIGNAL'])
+    if not ep or not path or not own:return None
+    option=ep.get('selected_practical_option_ref')
+    if (ep.get('id')!=stable_id('personally_lived_genesis_episode',{'actor':aid,'event':event,'experience':exp})
+            or ep.get('clock')!=clock or ep.get('location')!=site or ep.get('actor_felt_attempt')!='SIGNAL'
+            or ep.get('unfinished_own_activity') or ep.get('selection_source')!='ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE'
+            or ep.get('selected_addressed_party_ref')!=other or ep.get('selected_project_refs')!=[]
+            or not isinstance(option,str) or not option
+            or ep.get('selected_possible_end_trial_ref')!=row.get('open_social_trial_ref')
+            or sign not in ep.get('received_sign_refs',[])
+            or {'cue_ref':sign,'kind':'performed_signal','source_actor':aid} not in ep.get('personally_perceived_sign_sources',[])
+            or path.get('own_action')!='SIGNAL' or path.get('practical_option_ref')!=option
+            or path.get('selected_project_refs')!=[]
+            or path.get('provisional_end_trial_ref_analytic_only')!=row.get('open_social_trial_ref')
+            or sign not in path.get('received_cue_refs',[])
+            or own.get('id')!=stable_id('participation',{'actor':aid,'event':event,'experience':exp,'operation':'SIGNAL'})
+            or own.get('experienced_clock')!=clock or own.get('own_status')!='PERFORMED'
+            or own.get('own_selected_addressed_party_ref')!=other
+            or own.get('reciprocated_partner_actor_visible')!=other or own.get('joint_participation_perceived') is not True
+            or sign not in own.get('received_cue_refs',[])):return None
+    return ep
+
+
 def conserve_reciprocated_vocal_turn(actor,experience,event_ref,*,world=None):
     if (experience.get("actor")!=actor.get("id") or
             type(event_ref) is not str or not event_ref):
@@ -117,9 +158,9 @@ def conserve_reciprocated_vocal_turn(actor,experience,event_ref,*,world=None):
         "no_received_lexical_content":True,
         "not_an_assumption_about_other_motive":True,
         "grade":GRADE}
-    if open_trial:
-        record.update(open_trial)
-        if not open_vocal_turn_standing(_vocal_practice_view(actor,world),record,pending_experience=experience):return None
+    if open_trial:record.update(open_trial)
+    if early is not None and not open_vocal_turn_standing(
+            _vocal_practice_view(actor,world),record,pending_experience=experience):return None
     rows.append(record)
     return record
 
@@ -132,7 +173,7 @@ def open_vocal_turn_standing(actor,row,*,pending_experience=None):
     """
     if (row.get('ordinary_preproject_vocal_basis_ref') is not None
             or row.get('source_route')=='ORDINARY_ACTOR_ADDRESSED_RESPONSIVE_LIFE'):
-        if _ordinary_turn_source(actor,row) is None:return False
+        if _ordinary_turn_source(actor,row) is None or _ordinary_turn_receipt(actor,row) is None:return False
     b=row.get('open_social_trial_basis')
     if b is None:return True
     from .functional_correspondence import _open_social_origin,received_open_situated_correspondence
@@ -148,7 +189,7 @@ def open_vocal_turn_standing(actor,row,*,pending_experience=None):
             or other==origin['other_ref'] or b.get('location')!=site or b.get('operation')!='SIGNAL'
             or row.get('childs_own_attempted_operation')!='SIGNAL'
             or row.get('id')!=stable_id('social_vocal_turn',{'actor':aid,'event':event,'sign':sign,'other':other})):return False
-    early=preproject_vocal_basis(actor,site,clock-1)
+    early=_ordinary_turn_source(actor,row)
     if (not early or early['id']!=b.get('current_ordinary_basis_ref') or early['id']!=row.get('ordinary_preproject_vocal_basis_ref')
             or early.get('anchor_actual_event_ref')!=row.get('originating_own_vocal_event_ref')):return False
     option=stable_id('preproject_addressed_vocal_trial',{'actor':aid,'clock':clock-1,'other':other,'ordinary_basis':early['id']})
@@ -296,53 +337,26 @@ def admit_vocal_coordination(actor,experience,event_ref,proposal,*,world=None):
 
 
 def ordinary_expressive_opportunity(constitution,access):
-    """Actually acquired vocal coordination is now recruited into expression.
+    """Actual social acquisition opens expression only in qualified company.
 
-    The prior responder must be present, but need not participate again.
-    The operation is bodily/public SPEAK, not a lexical realization or a
-    proposition. A model remains free to select another act or no act.
+    The independently responsive Other need not participate again. No lexical
+    competence, present consent, motive or remembered history is inferred.
     """
     if (constitution.actor!=access.actor or constitution.role!='child'
-            or not eligible(constitution.body,'SPEAK')[0]):
-        return None
-    present={c.get('source_actor') for c in access.cues
-             if c.get('kind')=='coactor_present'}
-    turns={v['id']:v for v in constitution.vocal_turn_experiences
-           if v.get('actor')==constitution.actor and type(v.get('id')) is str
-            and open_vocal_turn_standing(ordinary_vocal_actor_view(constitution),v)}
-    own={'id':constitution.actor,'role':constitution.role,
-         'practice_exposures':constitution.practice_exposures,
-         'power_exercises':constitution.power_exercises,
-         'evidence_paths':constitution.evidence_paths}
-    early=preproject_vocal_basis(own,access.location,access.world_clock)
-    if early is None:return None
-    for acquired in reversed(constitution.vocal_coordination_practices):
-        if (acquired.get('actor')!=constitution.actor
-                or acquired.get('source_route')!='ORDINARY_ACTOR_ADDRESSED_RESPONSIVE_LIFE'):
-            continue
-        a=turns.get(acquired.get('origin_earlier_turn_ref'))
-        b=turns.get(acquired.get('origin_later_turn_ref'))
-        if (a is None or b is None or a.get('event_ref')==b.get('event_ref')
-                or acquired.get('origin_event')!=b.get('event_ref')
-                or a.get('ordinary_location')!=access.location
-                or b.get('ordinary_location')!=access.location
-                or acquired.get('earlier_source_other_ref')!=a.get('independently_responding_other_ref')
-                or acquired.get('source_other_ref')!=b.get('independently_responding_other_ref')
-                or acquired.get('ordinary_basis_refs')!=[a.get('ordinary_preproject_vocal_basis_ref'),
-                                                          b.get('ordinary_preproject_vocal_basis_ref')]
-                or not present.intersection({acquired.get('source_other_ref'),
-                                             acquired.get('earlier_source_other_ref')})
-                or type(b.get('clock')) is not int or b['clock']>=access.world_clock
-                or type(a.get('age_days')) is not int or type(b.get('age_days')) is not int
-                or b['age_days']-a['age_days']<MIN_AGE_GAP_DAYS):
-            continue
+            or not eligible(constitution.body,'SPEAK')[0]):return None
+    present={c.get('source_actor') for c in access.cues if c.get('kind')=='coactor_present'}
+    own=ordinary_vocal_actor_view(constitution)
+    if preproject_vocal_basis(own,access.location,access.world_clock) is None:return None
+    for r in reversed(qualified_ordinary_vocal_ancestry(own,access.location,access.world_clock)):
+        a=r['earlier_turn'];b=r['later_turn']
+        if not present.intersection({a['independently_responding_other_ref'],b['independently_responding_other_ref']}):continue
         return {'action':'SPEAK','score':.03,
                 'basis':[a['experience_ref'],b['experience_ref']],
                 'source_event_refs':[a['event_ref'],b['event_ref']],
-                'source_aggregate_refs':list(dict.fromkeys(acquired['ordinary_basis_refs'])),
+                'source_aggregate_refs':list(dict.fromkeys(r['ordinary_basis_refs'])),
                 'historical_support_statuses':['ACQUIRED_ORDINARY_SOCIAL_VOCAL_COORDINATION_NOT_WORDS'],
                 'opportunity':'HISTORICALLY_MEDIATED_PUBLIC_VOCAL_EXPRESSION',
-                'vocal_coordination_practice_ref':acquired['id'],
+                'vocal_coordination_practice_ref':r['practice_ref'],
                 'grade':GRADE}
     return None
 
@@ -362,31 +376,20 @@ def qualified_ordinary_vocal_ancestry(actor,location,clock):
               and type(r.get('age_days')) is int]
         if len(rows)!=1:return None
         r=rows[0]
-        sources=[q for q in actor.get('practice_exposures',[])
-                 if q.get('id')==r.get('ordinary_preproject_vocal_basis_ref')
-                 and q.get('actor')==aid and q.get('location')==location
-                 and q.get('operation')=='SIGNAL'
-                 and q.get('grade')=='SOURCEFREE_CONDITIONED_AGGREGATE_PRACTICE'
-                 and type(q.get('end_clock')) is int and q['end_clock']<=r['clock']
-                 and type(q.get('modeled_practice_hours')) in (int,float)
-                 and 0<q['modeled_practice_hours']<=3650*16
-                 and q.get('anchor_actual_event_ref')==r.get('originating_own_vocal_event_ref')
-                 and preproject_exercise_basis(actor,'SIGNAL',location,
-                          q.get('preproject_exercise_ref'),q.get('start_clock'))]
-        paths=[p for p in actor.get('evidence_paths',[])
-               if p.get('event')==r.get('event_ref') and p.get('experience_ref')==r.get('experience_ref')
-               and p.get('own_action')=='SIGNAL']
-        return r if len(sources)==len(paths)==1 and open_vocal_turn_standing(actor,r) else None
+        return r if open_vocal_turn_standing(actor,r) else None
     out=[]
     for p in actor.get('vocal_coordination_practices',[]):
         if p.get('actor')!=aid or p.get('source_route')!='ORDINARY_ACTOR_ADDRESSED_RESPONSIVE_LIFE':continue
         a=turn(p.get('origin_earlier_turn_ref'));b=turn(p.get('origin_later_turn_ref'))
         if (a is None or b is None or a['clock']>=b['clock'] or a['event_ref']==b['event_ref']
+                or p.get('id')!=stable_id('sourcequalified_vocal_coordination',{
+                    'actor':aid,'earlier':a['id'],'later':b['id']})
                 or b['age_days']-a['age_days']<MIN_AGE_GAP_DAYS
                 or p.get('origin_event')!=b['event_ref']
                 or p.get('earlier_source_other_ref')!=a.get('independently_responding_other_ref')
                 or p.get('source_other_ref')!=b.get('independently_responding_other_ref')
                 or p.get('ordinary_basis_refs')!=[a['ordinary_preproject_vocal_basis_ref'],b['ordinary_preproject_vocal_basis_ref']]):continue
+        if sum(q.get('id')==p['id'] for q in actor.get('vocal_coordination_practices',[]))!=1:continue
         out.append({'practice_ref':p['id'],'earlier_turn':a,'later_turn':b,
                     'ordinary_basis_refs':copy(p['ordinary_basis_refs'])})
     return out
