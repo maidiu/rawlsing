@@ -2108,6 +2108,11 @@ def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_agg
         if coregulation_use.get('joined_particular_affect'):
             require(coregulation_use['joined_particular_affect']['form_ref'] in source_refs,
                     'UNNAMED_PARTICULAR_CARE_AFFECT_SOURCE')
+        if coregulation_use.get('contrasted_particular_call_sources'):
+            components=coregulation_use['contrasted_particular_call_sources']
+            require({x['episode_ref'] for x in components}<=set(prior_refs)
+                    and {x['joined_particular_affect']['form_ref'] for x in components}<=set(source_refs),
+                    'UNNAMED_CONTRASTED_PARTICULAR_CALL_SOURCE')
         if coregulation_use.get('aggregate_origin_care_refs'):
             require(coregulation_use in issued_exercised_coregulation_sources,'UNISSUED_WORLD_BACKED_EXERCISED_CARE_SOURCE')
     cultural_use=None

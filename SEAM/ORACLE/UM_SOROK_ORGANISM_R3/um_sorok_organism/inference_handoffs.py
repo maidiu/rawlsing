@@ -452,7 +452,7 @@ def exercised_power_instructions(task,packet,*,indexed=False):
           if prospective or (type(packet.get(field)) is list and packet[field])]
     if not rows:return ""
     listing="; ".join(kind+" on "+field for kind,field,basis in rows)
-    listing+=". An EXERCISED_COREGULATION_FORMATION offer with joined_particular_affect also retains the exact affect form as a historical source; its unjoined fulfilled alternative remains distinct where issued. A particular_unfinished_call joined offer is actual unfinished solicitation with constituted affect, not completed co-regulation or received relief; the later performed means qualify independently."
+    listing+=". An EXERCISED_COREGULATION_FORMATION offer with joined_particular_affect also retains the exact affect form as a historical source; its unjoined fulfilled alternative remains distinct where issued. A particular_unfinished_call joined offer is actual unfinished solicitation with constituted affect, not completed co-regulation or received relief; the later performed means qualify independently. A contrasted_particular_call_sources offer conserves two separate affective and exercised histories: the indexed compiler binds both prior episode and form refs, without dictating reconciliation."
     if prospective or indexed:
         carrier=("Future conditional formation.rules {offer,construct,match?,augment}." if prospective
                  else "Actual indexed decisions {offer,index,construct,augment}.")
