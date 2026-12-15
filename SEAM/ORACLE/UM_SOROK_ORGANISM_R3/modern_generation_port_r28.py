@@ -1291,7 +1291,7 @@ def _received_payment_matches(row,guard):
     for receipt in receipts:
         course=receipt.get("course",{})
         delivery=course.get("own_material_delivery",{})
-        due=delivery.get("wage_due");paid=delivery.get("actual_paid_model");arrears=delivery.get("wage_arrears")
+        due=delivery.get("wage_due_sourcefree_model");paid=delivery.get("actual_paid_model");arrears=delivery.get("wage_arrears")
         if course.get("status")!="ELECTED_AND_ALLOCATED" or course.get("operation")!="SING":
             continue
         # The packet is already actor-local and source-qualified by the native owner.

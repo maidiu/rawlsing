@@ -1,4 +1,4 @@
-name: M2 H553 RUH particular care affect and elected co-regulation
+name: M2 H555 RUH particular care affect and elected co-regulation
 on:
   push:
     branches:
@@ -14,14 +14,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: d95e09f77375c72a4a1ff0054fa14b2cad8201ee
+          ref: b331484888bbe603fed4216c9a77fc80cc5158a7
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - name: exact immutable candidate
         run: |
-          test "$(git rev-parse HEAD)" = d95e09f77375c72a4a1ff0054fa14b2cad8201ee
+          test "$(git rev-parse HEAD)" = b331484888bbe603fed4216c9a77fc80cc5158a7
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/ordinary_route_interruptions.py)" = 4f1049ad01e6396d4f2405d976f917318fba77a0
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/ordinary_mobility.py)" = 889ed770a121f23db43cfa10ad223b9dcaa527f1
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py)" = e43747f8a1f6296fa7381f47af66052ac16588e7
@@ -59,7 +59,7 @@ jobs:
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/release_course_election.py)" = 67ad7ba8f72584a0c23040e5f6bf0db9a31f8c77
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/prospective_course_selection.py)" = 6b461b2ee3f1e092b0ae4d01c0b401410c7a1b21
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/prospective_course_statement.py)" = 5b2cad1bc5a233bec722a30faa3247ebde08dde2
-          test "$(git rev-parse HEAD:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/modern_generation_port_r28.py)" = "d22b58a34f8f59eb95f9ea241c5c4976605e30ea"
+          test "$(git rev-parse HEAD:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/modern_generation_port_r28.py)" = "34a8e63dd322738290c6a7e7ed8f59b7b35745f0"
       - name: exact native causal tests and mobility cultural regression
         working-directory: SEAM/ORACLE/UM_SOROK_ORGANISM_R3
         env:
