@@ -1,4 +1,4 @@
-name: M2 H579 RUH particular care affect and elected co-regulation
+name: M2 H581 RUH particular care affect and elected co-regulation
 on:
   push:
     branches:
@@ -14,14 +14,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 4e6ee66645176befda14fcd527eed43cb32c2a8b
+          ref: bf072387fa6bbd22f53d6c45334db742fe8102e7
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - name: exact immutable candidate
         run: |
-          test "$(git rev-parse HEAD)" = 4e6ee66645176befda14fcd527eed43cb32c2a8b
+          test "$(git rev-parse HEAD)" = bf072387fa6bbd22f53d6c45334db742fe8102e7
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/ordinary_route_interruptions.py)" = 4f1049ad01e6396d4f2405d976f917318fba77a0
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/ordinary_mobility.py)" = 889ed770a121f23db43cfa10ad223b9dcaa527f1
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py)" = e43747f8a1f6296fa7381f47af66052ac16588e7
@@ -63,7 +63,7 @@ jobs:
           test "$(git rev-parse HEAD:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/continuity_clock.py)" = "85b15d1fd42d400a9c9785db3b27b91f13e0e985"
           test "$(git rev-parse HEAD:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/live_psychological_llm.py)" = "71685fb2fa72461b405269a2bfac5a1ee09e6959"
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h573_aggregate_particular_care_affect.py)" = c410260f7c9ac49b3f0b037b0c9eeb84135dbefc
-          test "$(git rev-parse HEAD:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h579_particular_care_course_meaning.py)" = "a023e1b46b0bad932c5e1f83eea1cf29255820d0"
+          test "$(git rev-parse HEAD:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h579_particular_care_course_meaning.py)" = "1f8698181639502d87b34bc44551e78ef773ca2d"
       - name: exact native causal tests and mobility cultural regression
         working-directory: SEAM/ORACLE/UM_SOROK_ORGANISM_R3
         env:
