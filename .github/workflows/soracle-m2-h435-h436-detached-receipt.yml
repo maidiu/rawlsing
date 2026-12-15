@@ -1,4 +1,4 @@
-name: M2 EXPOSURE-1 elective adult object reference
+name: M2 EXPOSURE-1 R2 directional sensory contrast
 on:
   push:
     branches:
@@ -14,14 +14,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 94066414e664da9ff6e7dcd94b468cefd5360260
+          ref: 63163b642952dc68af2b4adeb1da1021ab7d8ab9
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - name: exact immutable candidate
         run: |
-          test "$(git rev-parse HEAD)" = 94066414e664da9ff6e7dcd94b468cefd5360260
+          test "$(git rev-parse HEAD)" = 63163b642952dc68af2b4adeb1da1021ab7d8ab9
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/ordinary_route_interruptions.py)" = 4b6edc61ba951428c86c98e62975b0fc861e734c
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/ordinary_mobility.py)" = 69b09ac4b63d71ee86dc133f2b629539ca1edbf8
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py)" = 857325f2b15cf328e5abfa0650fc3370c8d7a95f
@@ -75,7 +75,7 @@ jobs:
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_m2_composed_material_life.py)" = 19ec9c2bab2ee9a0c09b15b93bd2183efe68c5e8
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/ordinary_occasions.py)" = d98cedad0d6b9b8198b180582df93ba3a848d42d
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_m2_open_occasion_issuance.py)" = 95a1d12d867e8794648103b8532abd4168e85034
-          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_m2_adult_object_speech.py)" = 9435946362359343b9e530972478161ff9768bc6
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_m2_adult_object_speech.py)" = 68e52b02c717e188ca28a2a0ad5937ba3f60af48
       - name: exact native causal tests and mobility cultural regression
         working-directory: SEAM/ORACLE/UM_SOROK_ORGANISM_R3
         env:
