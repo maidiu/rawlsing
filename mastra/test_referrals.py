@@ -527,3 +527,51 @@ def test_adaptive_screen(tmp_path,monkeypatch,district):
     assert path[-1].tests[0].conclusion==("NOT_CONTRADICTED" if district<3 else "CONTRADICTED")
     assert all(p.obstruction for p in path[0].pilots[:-1])
     assert not path[0].pilots[-1].obstruction
+
+
+def test_funding_news_changes_practical_security_without_rewriting_evidence(tmp_path,monkeypatch):
+    from mastra.succession import (identity,Succession,FundingAlternatives,
+                                  PayerNotice,common_funding,revise)
+    from mastra.referrals import HistoricalAccount
+    from mastra.test_succession import stage,assess
+    e,s = reports(tmp_path,monkeypatch,True)
+    _,template = account(s)
+    before = stage(Field("market","first",1,{"rent":1,"dues":1},[
+        Activity("paid",1,("worker",),"lease",uses={"rent":1})]),1,"worker",
+        facts=(("paid",True),))
+    after = stage(Field("market","second",2,{"left":0,"right":0,"ticket":0},[
+        Activity("patron",3,("patron",),"sponsorship",uses={"left":1},yields={"ticket":1}),
+        Activity("union",3,("union",),"agreement",uses={"right":1},yields={"ticket":1}),
+        Activity("hire",4,("firm",),"terms",uses={"ticket":1})]),2,"desk")
+    terms = tuple(Succession(identity(before),identity(after),(),
+                             (("left",l),("right",r),("ticket",None)),(),
+                             "generated terms "+l) for l,r in (("dues","rent"),("rent","dues")))
+    evidence = (*before.records,*after.records,*terms)
+    def rival(messages):
+        arrangement = FundingAlternatives(terms,messages,"same hiring desk")
+        return common_funding(before,after,arrangement,admitted=(*evidence,arrangement))
+    private = rival(())
+    posted = rival((PayerNotice("left","desk",3,"certified payer bulletin"),))
+    roles = {"worker":[("hire",)]}
+    assert assess(private,roles).security.guaranteed_same==0
+    assert assess(posted,roles).security.guaranteed_same==1
+
+    def claim(revision):
+        h = HistoricalAccount(revision)
+        return h,replace(template,scope=h.scope,warrant="same report implications under both contracts")
+    single = claim(revise(before,after,terms[0],admitted=evidence))
+    hidden,public = claim(private),claim(posted)
+    with pytest.raises(Held,match="unbound account"):
+        confront(s,[(public[0],hidden[1])],offers=())
+    initial,final = confront(s,[single,hidden],offers=("YP","YPQ"),cover=True,
+                             jobs=1,fresh_cells=8,issuer=lambda q:issue_followup(e,targets=q)[0])
+    assert initial.request==tuple("YPQ") and final.spent==8 and s.calls==1
+    one,both = final.tests
+    assert one.clauses==({"P"},) and both.clauses==({"P","Q"},)
+    assert both.access.origins==(0,1) and both.observation[1]==(6,1,1)
+    e["path"].unlink()
+    replay, = confront(s,[public],offers=(),fresh_cells=0)
+    again, = replay.tests
+    assert again.clauses==both.clauses and again.observation==both.observation
+    assert again.conclusion==both.conclusion=="CONTRADICTED"
+    assert again.account.scope!=both.account.scope and replay.spent==0 and s.calls==1

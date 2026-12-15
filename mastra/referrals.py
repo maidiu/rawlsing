@@ -420,9 +420,9 @@ class HistoricalAccount:
     """
     def __init__(self, revision):
         from copy import copy
-        from mastra.succession import Revision,identity
+        from mastra.succession import JointFunding,Revision,identity
         from mastra.horizon import Horizon
-        if type(revision) is not Revision:
+        if type(revision) not in (Revision,JointFunding):
             raise Held("joined history required")
         q = revision.inquiry
         self.scope = (identity(q),revision.given)
