@@ -55,6 +55,11 @@ class FormedEnd(unittest.TestCase):
                     s['basis']=deepcopy(rows[0]);cs=[{'kind':'NOTICE_POSSIBLE_END','possible_object':'Find a movement to return to in the evening.',
                         'possible_means':['PRACTICE'],'cue_terms':[],'perceived_cue_ref':rows[0]['perceived_cue_ref'],'ordinary_course_end_basis':deepcopy(rows[0])}]
                     if mode=='forge':cs[0]['ordinary_course_end_basis']['source']['exercise_use']['id']='invented'
+            if stage=='renewed_end':
+                rows=[q for q in p.get('historically_possible_ordinary_course_ends',[]) if q['source'].get('practice_ref')==s['practice']]
+                self.assertEqual(len(rows),1)
+                cs=[{'kind':'NOTICE_POSSIBLE_END','possible_object':'Find a different movement for a quiet morning.',
+                    'possible_means':['PRACTICE'],'cue_terms':[],'perceived_cue_ref':rows[0]['perceived_cue_ref'],'ordinary_course_end_basis':rows[0]}]
             if stage=='takeup':
                 rows=[q for q in p.get('historically_possible_ordinary_course_takeups',[]) if q['possible_end_ref']==s.get('end')]
                 self.assertEqual(len(rows),int(formed));cs=rows
@@ -122,6 +127,48 @@ class FormedEnd(unittest.TestCase):
                 b=a['possible_ends'][0]['ordinary_course_end_basis']
                 cut=deepcopy(w);cut['public_history']=[q for q in cut['public_history'] if q.get('primary_occurrence_cue_ref')!=b['source']['world_occurrence']['own_sign_ref']]
                 self.assertIsNone(settled_aggregate_practice_witness(cut,a,pr))
+                s['practice']=pr
+                r.close();r=reopen()
+                s['stage']='rest';r.step('a')
+                s['stage']='renewed_end';out=r.step('a');self.assertEqual((out['attempt'],out['status']),('PRACTICE','PERFORMED'))
+                a=r.ledger.actor('a')[1];w=r.ledger.world()[1]
+                ends=[e for e in a['possible_ends'] if e.get('ordinary_course_end_basis',{}).get('source',{}).get('practice_ref')==pr]
+                self.assertEqual(len(ends),1);e=ends[0];s['end']=e['id']
+                self.assertTrue(ordinary_course_world_standing(w,a,e['ordinary_course_end_basis']))
+                self.assertEqual(len(a['projects']),1)
+                s['stage']='trial';out=r.step('a');self.assertEqual((out['attempt'],out['status']),('PRACTICE','PERFORMED'))
+                s['stage']='rest';r.step('a')
+                s['stage']='takeup';out=r.step('a');self.assertEqual((out['attempt'],out['status']),('PRACTICE','PERFORMED'))
+                a=r.ledger.actor('a')[1];w=r.ledger.world()[1];self.assertEqual(len(a['projects']),2)
+                q=next(q for q in a['projects'] if q['possible_end_ref']==s['end'])
+                self.assertTrue(ordinary_project_world_available(w,a,q,'home',w['clock']))
+                cut=deepcopy(a);cut['forms'].pop('practice-power')
+                self.assertFalse(ordinary_project_world_available(w,cut,q,'home',w['clock']))
+                cut=deepcopy(w);cut['public_history']=[x for x in cut['public_history'] if x.get('primary_occurrence_cue_ref')!=b['source']['world_occurrence']['own_sign_ref']]
+                self.assertFalse(ordinary_project_world_available(cut,a,q,'home',w['clock']))
+                s['project']=q['id']
+                for _ in range(3):
+                    s['stage']='rest';r.step('a')
+                    s['stage']='project';out=r.step('a');self.assertEqual((out['attempt'],out['status']),('PRACTICE','PERFORMED'))
+                a=r.ledger.actor('a')[1];q=next(q for q in a['projects'] if q['id']==s['project'])
+                self.assertEqual(len(q['recurrent_routines']),1);ref2=q['recurrent_routines'][0]['id']
+                s['stage']='rest';r.step('a')
+                period=r.background(2,[],electing_actor_ids=['a'])['period']
+                self.assertIn(ref2,[p['source_ref'] for p in period['processes']]);self.assertNotIn(ref,[p['source_ref'] for p in period['processes']])
+                a=r.ledger.actor('a')[1];w=r.ledger.world()[1]
+                rows=[q for q in a['practice_exposures'] if q.get('source_ref')==ref2];self.assertEqual(len(rows),1);pr2=rows[0]['id']
+                self.assertIsNotNone(settled_aggregate_practice_witness(w,a,pr2))
+                cut=deepcopy(a);cut['practice_exposures']=[x for x in cut['practice_exposures'] if x['id']!=pr]
+                self.assertIsNone(settled_aggregate_practice_witness(w,cut,pr2))
+                cut=deepcopy(a);cut['forms'].pop('practice-power')
+                self.assertIsNone(settled_aggregate_practice_witness(w,cut,pr2))
+                cut=deepcopy(w);cut['public_history']=[x for x in cut['public_history'] if x.get('primary_occurrence_cue_ref')!=b['source']['world_occurrence']['own_sign_ref']]
+                self.assertIsNone(settled_aggregate_practice_witness(cut,a,pr2))
+                self.assertNotEqual(pr,pr2)
+                self.assertTrue(rows[0]['individual_microevents_not_invented'])
+                snap=(r.ledger.world(),r.ledger.actors());r.close();r=reopen()
+                self.assertEqual((r.ledger.world(),r.ledger.actors()),snap)
+                self.assertIsNotNone(settled_aggregate_practice_witness(r.ledger.world()[1],r.ledger.actor('a')[1],pr2))
             self.assertTrue(r.verify()['valid'])
         finally:r.close()
 
