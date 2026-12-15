@@ -5,6 +5,7 @@ of a joint submission can leave the responsible credential unidentified.
 """
 from dataclasses import asdict, dataclass, replace
 from hashlib import sha256
+from itertools import combinations
 import json
 import z3 as z
 
@@ -180,27 +181,31 @@ class Separation:
     minimal: tuple | None
 
 
-def diagnose(family, demands, *, width=1, withdrawn=(), budget=512):
-    """Minimal sets of register lookups settling exact simultaneous capacity.
-
-    A filing asks how the named office ruled on that exact presentation.
-    A menu entry does not assert an accessible file or an actual application.
-    """
-    from itertools import combinations
+def _filings(dockets,laws,width,budget):
     if type(width) is not int or width<1 or type(budget) is not int or budget<1:
         raise Held("positive filing width and search bound required")
-    withdrawn = frozenset(withdrawn)
-    outcomes = tuple(w.field.capacity(demands,withdrawn=withdrawn)[0] for w in family.worlds)
     menu = []
-    for docket in family.dockets:
+    for docket in dockets:
         h = docket.register
-        items = tuple((a.issuer,a.standing) for a in family.laws
+        items = tuple((a.issuer,a.standing) for a in laws
                       if (a.office,a.slot,a.start)==(h.office,h.slot,h.day))
         for size in range(1,min(width,len(items))+1):
             for bundle in combinations(items,size):
                 if len(menu)>=budget:
                     raise Held("incomplete filing search")
                 menu.append(Filing(h,bundle))
+    return tuple(menu)
+
+
+def diagnose(family, demands, *, width=1, withdrawn=(), budget=512):
+    """Minimal sets of register lookups settling exact simultaneous capacity.
+
+    A filing asks how the named office ruled on that exact presentation.
+    A menu entry does not assert an accessible file or an actual application.
+    """
+    withdrawn = frozenset(withdrawn)
+    outcomes = tuple(w.field.capacity(demands,withdrawn=withdrawn)[0] for w in family.worlds)
+    menu = _filings(family.dockets,family.laws,width,budget)
     predictions = [q.answers(family) for q in menu]
     pairs = tuple((i,j,frozenset(k for k,v in enumerate(predictions) if v[i]!=v[j]))
                   for i,j in combinations(range(len(outcomes)),2) if outcomes[i]!=outcomes[j])
@@ -277,13 +282,7 @@ class Changes:
     tests: int
 
 
-def changes(*, site, edition, as_of, admitted, dockets, correspondence,
-            tallies=(), budget=512):
-    """Identify unavoidable policy breaks without forming a product of years.
-
-    Only within-register constraints are licensed. A gap names the whole
-    interval between two observed decisions. No dating inside that gap.
-    """
+def _timeline(site,edition,as_of,admitted,dockets,correspondence,tallies,budget):
     dockets,tallies,admitted = tuple(dockets),tuple(tallies),frozenset(admitted)
     entries = correspondence.columns_by_register
     if (not correspondence.warrant or correspondence not in admitted
@@ -306,6 +305,20 @@ def changes(*, site, edition, as_of, admitted, dockets, correspondence,
         columns.append(tuple(row))
     stable = tuple(z.And(*(x==y for x,y in zip(left,right)))
                    for left,right in zip(columns,columns[1:]))
+    return solver,bits,columns,stable
+
+
+def changes(*, site, edition, as_of, admitted, dockets, correspondence,
+            tallies=(), budget=512):
+    """Identify unavoidable policy breaks without forming a product of years.
+
+    Only within-register constraints are licensed. A gap names the whole
+    interval between two observed decisions. No dating inside that gap.
+    """
+    dockets,tallies = tuple(dockets),tuple(tallies)
+    entries = correspondence.columns_by_register
+    solver,bits,columns,stable = _timeline(site,edition,as_of,admitted,dockets,
+                                           correspondence,tallies,budget)
     tests = 0
     def possible(conditions):
         nonlocal tests
@@ -337,3 +350,78 @@ def changes(*, site, edition, as_of, admitted, dockets, correspondence,
                                      for x in row) for row in columns))
     return Changes(correspondence,(site,edition,as_of,dockets,tallies),tuple(conflicts),
                    minima,tuple(witnesses),tests)
+
+
+@dataclass(frozen=True)
+class Localization:
+    correspondence: Correspondence
+    evidence: tuple
+    laws: tuple
+    filings: tuple
+    # Each failed package has one admissible counterhistory per gap.
+    failures: tuple
+    minimal: tuple | None
+    tests: int
+
+
+def localize(*, site, edition, as_of, admitted, dockets, correspondence,
+             tallies=(), width=1, budget=512):
+    """Find records guaranteed to localize at least ONE changing interval.
+
+    The interval may depend on the answers. There need not be a unique
+    intervening change or a unique policy. No minimum-change assumption.
+    """
+    dockets,tallies = tuple(dockets),tuple(tallies)
+    original,bits,_,stable = _timeline(site,edition,as_of,admitted,dockets,
+                                       correspondence,tallies,budget)
+    state = original.check()
+    if state!=z.sat:
+        raise Held("inconsistent or unresolved within-date evidence")
+    menu = _filings(dockets,tuple(bits),width,budget)
+    solver = z.Solver()
+    solver.set(timeout=10000)
+    worlds,answers = [],[]
+    # Failure means a common answer fibre contains, for EACH gap, some
+    # history that is unchanged there. These can be different histories.
+    for unchanged in stable:
+        world = {law:z.FreshBool("alternative") for law in bits}
+        rename = tuple(zip(bits.values(),world.values()))
+        solver.add(*(z.substitute(t,*rename) for t in (*original.assertions(),unchanged)))
+        worlds.append(world)
+        row = []
+        for q in menu:
+            h = q.register
+            row.append(z.Or(*(world[Recognition(h.office,h.slot,*item,h.day,h.day+1,h.veto)]
+                              for item in q.items)))
+        answers.append(row)
+    agreed = tuple(z.And(*(row[i]==answers[0][i] for row in answers[1:]))
+                   for i in range(len(menu)))
+    failures,proved = [],set()
+    tests = 0
+    def finish(sets):
+        return Localization(correspondence,(site,edition,as_of,dockets,tallies),tuple(bits),
+                            menu,tuple(failures),sets,tests)
+    while True:
+        candidates = minimal_hits([difference for difference,_ in failures],budget)
+        if candidates is None:
+            return finish(None)
+        pending = next((keys for keys in candidates if keys not in proved),None)
+        if pending is None:
+            return finish(candidates)
+        if tests>=budget:
+            return finish(None)
+        tests += 1
+        outcome = solver.check(*(agreed[i] for i in pending))
+        if outcome==z.unknown:
+            raise Held("unresolved history separation")
+        if outcome==z.unsat:
+            proved.add(pending)
+            continue
+        model = solver.model()
+        def true(t):
+            return z.is_true(model.eval(t,model_completion=True))
+        difference = frozenset(i for i,x in enumerate(agreed) if not true(x))
+        witnesses = tuple(tuple(true(x) for x in w.values()) for w in worlds)
+        failures.append((difference,witnesses))
+        if not difference:
+            return finish(())

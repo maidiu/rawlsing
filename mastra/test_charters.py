@@ -87,7 +87,7 @@ def test_nonlocal_change_without_pairwise_disagreement():
     def record(t,ref):
         d = Document(ref,"town",t.day,str(t))
         return d,Interpretation(ref,d.text,"generated transcript",t)
-    def compare(days,extra=None,budget=8):
+    def compare(days,extra=None,budget=32,method=changes):
         dockets,tallies,admitted = [],[],[]
         for day in days:
             h = Register("town","term","hall","seal",day,"one recognized item suffices",(),1)
@@ -103,7 +103,7 @@ def test_nonlocal_change_without_pairwise_disagreement():
             admitted.extend((h,*cases,tally))
         link = Correspondence(tuple((d.register,(x,y)) for d in dockets),
                               "same two credential functions on the three rolls")
-        return changes(site="town",edition="term",as_of=3,dockets=dockets,tallies=tallies,
+        return method(site="town",edition="term",as_of=3,dockets=dockets,tallies=tallies,
                        admitted=(*admitted,link),correspondence=link,budget=budget)
     for days in ((1,2),(2,3),(1,3)):
         assert compare(days).schedules==(frozenset(),)
@@ -114,3 +114,14 @@ def test_nonlocal_change_without_pairwise_disagreement():
     assert compare((1,2,3),True).schedules==(frozenset({1}),)
     assert compare((1,2,3),False).schedules==(frozenset({0}),)
     assert compare((1,2,3),budget=1).schedules is None
+
+    from mastra.charters import localize
+    questions = compare((1,2,3),method=localize)
+    assert questions.minimal and all(questions.minimal)
+    assert len(questions.minimal)==1
+    key, = questions.minimal[0]
+    answer = questions.filings[key]
+    assert (answer.register.day,answer.items)==(2,(y,))
+    assert compare((1,2),method=localize).minimal==()
+    assert compare((1,2,3),False,method=localize).minimal==(frozenset(),)
+    assert compare((1,2,3),budget=6,method=localize).tests<=6
