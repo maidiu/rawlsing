@@ -4,7 +4,7 @@ The payer of a fee, the holder of a veto and the subject reporting an
 activity need not coincide. A reporting implication must be separately
 supplied. An unmarked alternative can defeat the entire reporting test.
 """
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from json import loads
 from fractions import Fraction as F
 from math import prod
@@ -78,7 +78,8 @@ class Revision:
     request: tuple | None
     held: tuple
     # Cumulative domain cells charged to fresh acquisitions in this call.
-    spent: int = 0
+    # Replaying identical evidence can have a different acquisition cost.
+    spent: int = field(default=0,compare=False)
     deferred: tuple = ()
     # Provisional fresh jobs, recomputed on every return.
     plan: tuple = ()

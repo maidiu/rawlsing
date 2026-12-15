@@ -143,7 +143,9 @@ def test_institution_rewrites_question(tmp_path,monkeypatch,other):
     assert development["reason"]==("With success 1/1, without 0/2" if other
                                     else "With success 0/1, without 1/2")
     assert not result["semantic_truth_effect"] and not result["actor_v3_effect"]
-    assert examine(archive()).revisions[-1]==after.revisions[-1]
+    replay = examine(archive()).revisions[-1]
+    assert replay==after.revisions[-1]
+    assert replay.spent==0 and after.revisions[-1].spent==32
     assert len(calls)==1
     uncertain = examine(archive(unknown=True)).revisions[-1].tests[0]
     assert uncertain.conclusion==("REPORT_OR_ACCESS_UNRESOLVED" if other else "CONTRADICTED")
