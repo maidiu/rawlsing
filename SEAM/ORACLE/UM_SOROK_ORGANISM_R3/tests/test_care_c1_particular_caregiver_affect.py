@@ -27,13 +27,14 @@ class ParticularCaregiverAffect(unittest.TestCase):
                         return {'task':task,'practical_option_id':q['option_id']}
                     if task=='development':
                         if aid!='mother':return {'task':task,'candidates':[]}
-                        if stage['n']==1:
+                        if stage['n']==0:
                             return {'task':task,'candidates':[{'kind':'REORGANIZE_PROJECT','project_id':'care:mother',
                                 'expected_difference':{'feature':'My particular feeding of Nadia','direction':'UNKNOWN','sign_tags':['feed']}}]}
+                        if stage['n']==1:return {'task':task,'candidates':[]}
                         if stage['n']==2:
                             q=next(q for q in p['historically_possible_delayed_appraisals'] if q['expectation_ref']==stage['expectation'])
                             return {'task':task,'candidates':[{'kind':'APPRAISE_EXPECTED_DIFFERENCE','expectation_ref':q['expectation_ref'],
-                                'perceived_cue_ref':q['source_perceived_cue_ref'],'appraisal':'MEANING_UNRESOLVED'}]}
+                                'perceived_cue_ref':q['source_perceived_cue_ref'],'appraisal':'ACTOR_INTERPRETS_SUPPORTED'}]}
                         q,=[q for q in p['historically_possible_recurrent_routines'] if q['basis']['operation']=='FEED']
                         rows=[q for q in p['historically_possible_activity_affects']
                               if q['expectation_ref']==stage['expectation'] and q['object_affect_ref'] is None]
@@ -59,6 +60,10 @@ class ParticularCaregiverAffect(unittest.TestCase):
                     a['mother']['projects'][0]['addressed_party_ref']='nadia'
                     a['nadia']['body']['nutrition']=.15;w['holdings']={'mother':{'food':8.}}
                     r.ledger.initialize(w,list(a.values()))
+                    # Configure an expectation through an actual own act;
+                    # only the next actually selected course constitutes its origin.
+                    self.assertEqual(r.step('mother')['status'],'PERFORMED')
+                    self.assertFalse(r.ledger.actor('mother')[1]['expectations'])
                     for n in range(1,4):
                         stage['n']=n;self.assertEqual(r.step('mother')['status'],'PERFORMED')
                         if n==1:
@@ -93,7 +98,7 @@ class ParticularCaregiverAffect(unittest.TestCase):
                     self.assertEqual(after['public_history'],before['public_history'])
                     self.assertEqual(len(stage['offers']),1)
                     self.assertEqual(stage['offers'][0]['course_constitution'],c)
-                    self.assertEqual(after['holdings']['mother']['food'],5. if mode=='withhold' else 3.)
+                    self.assertEqual(after['holdings']['mother']['food'],4. if mode=='withhold' else 2.)
                     self.assertEqual(len(r.ledger.actor('nadia')[1]['undergone_care_periods']),int(mode!='withhold'))
                     self.assertTrue(r.verify()['valid'])
                 finally:r.close()
