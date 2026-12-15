@@ -65,6 +65,23 @@ class Premise:
     warrant: str
 
 
+def lift_event(source,event,*,require_membership=False):
+    """Exact local-to-target recoding; membership is never silently added."""
+    old={a.name:a.states for a in source.snapshot.axes}
+    maps={m.source:m for m in source.maps}
+    if (type(event) is not Event or type(require_membership) is not bool
+            or len(set(event.axes))!=len(event.axes) or not set(event.axes)<=maps.keys()):
+        raise Held('unbound source event')
+    mm=tuple(maps[k] for k in event.axes)
+    if any(len(c)!=len(mm) or any(v not in old[k] for k,v in zip(event.axes,c)) for c in event.cells):
+        raise Held('invalid source cell')
+    axes=tuple(m.target for m in mm)
+    cells=frozenset(tuple(dict(m.values)[v] for m,v in zip(mm,c)) for c in event.cells)
+    if require_membership:
+        axes=(*axes,source.member_axis); cells=frozenset((*c,1) for c in cells)
+    return Event(axes,cells)
+
+
 class TargetFamily:
     grade='HYPOTHETICAL_PARTIAL_COVERAGE_TARGET_LAW'
 
@@ -131,18 +148,10 @@ class TargetFamily:
             member=match(**{s.member_axis:1})
             mass=F(local.frame[1],b.frame[1])
             result.append(Bound(b,s.name+':'+s.coverage_warrant,member,mass,mass))
-            def translate(e):
-                if len(set(e.axes))!=len(e.axes) or not set(e.axes)<=maps.keys():
-                    raise Held('unbound source event')
-                mm=tuple(maps[k] for k in e.axes)
-                if any(len(c)!=len(mm) or any(v not in old[k] for k,v in zip(e.axes,c)) for c in e.cells):
-                    raise Held('invalid source cell')
-                return Event(tuple(m.target for m in mm),frozenset(
-                    tuple(dict(m.values)[v] for m,v in zip(mm,c)) for c in e.cells))
             for v in s.snapshot.bounds:
                 if v.basis!=local or not v.source:
                     raise Held('unbound local bound')
-                e,g=translate(v.event),translate(v.given)
+                e,g=lift_event(s,v.event),lift_event(s,v.given)
                 given=Event((*g.axes,s.member_axis),frozenset((*c,1) for c in g.cells))
                 result.append(Bound(b,s.name+':'+v.source,e,v.lo,v.hi,given))
         return b,dom,tuple(result)
