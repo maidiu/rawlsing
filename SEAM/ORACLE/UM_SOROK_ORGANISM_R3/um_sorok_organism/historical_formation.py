@@ -1128,6 +1128,9 @@ def _exercised_apprehension_ancestry_offer(owner,form):
                     if 'participated_vocal_response' in r:
                         own=r['participated_vocal_response']
                         row['other_activity_as_received']['own_addressed_activity']={k:copy(own[k]) for k in ('own_operation','own_episode_ref','selected_addressed_party_ref')}
+                    if 'participated_vocal_initiation' in r:
+                        own=r['participated_vocal_initiation']
+                        row['other_activity_as_received']['own_responsive_activity']={k:copy(own[k]) for k in ('own_operation','own_episode_ref','own_response_sign_ref','selected_addressed_party_ref')}
                     if 'received_object_ref' in receipt:row['other_activity_as_received']['received_object_ref']=receipt['received_object_ref']
                     if 'received_ordinary_act' in receipt:row['other_activity_as_received']['received_ordinary_act']=copy(receipt['received_ordinary_act'])
                 if isinstance(block,dict):
