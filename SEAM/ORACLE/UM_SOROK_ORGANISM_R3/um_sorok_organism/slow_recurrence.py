@@ -5,7 +5,7 @@ right is minted. This is a narrow evidence reader preceding optional semantics.
 """
 from collections import Counter
 from .types import canonical, copy, digest, stable_id
-from .recurrence_context import recurrent_context
+from .recurrence_context import recurrent_context, recurrence_across_perceived_company
 
 
 def _coactivation_configuration(actor, path, episode, form_stands, origin_clocks):
@@ -226,9 +226,16 @@ def _recurrence_at_receipt(actor,event,experience_ref,clock,location,*,require_l
         if not isinstance(raw, dict) or raw.get('location') != now['location']:
             continue
         q = _receipt(actor, p, form_stands, origin_clocks)
-        if q and q['clock'] < now['clock'] and q['perceived_company'] == now['perceived_company']:
+        if q and q['clock'] < now['clock']:
             rows.append(q)
-    out = recurrent_context(rows, actor['id'], event, now['clock'])
+    # Preserve original exact-company hypotheses and their identities.
+    local=[q for q in rows if q['perceived_company']==now['perceived_company']]
+    out = recurrent_context(local, actor['id'], event, now['clock'])
+    from .relational_metabolism import DIRECT_RECURRENT_OPERATIONS
+    if now['operation'] in DIRECT_RECURRENT_OPERATIONS and any(
+            q.get('situated_role')=='DIRECT_CURRENT' for s in now['sources']
+            for q in s['configuration'] if isinstance(q,dict)):
+        out += recurrence_across_perceived_company(rows,actor['id'],event,now['clock'])
     # Refuse whole over-budget hypotheses, never cut receipt ancestry or
     # silently truncate a configuration. No additional provider call.
     kept = []
@@ -290,6 +297,7 @@ def recurrent_formation_sources(owner,event,experience_ref,*,hypotheses=None):
            'configuration_digest':digest(q['recurring_configuration']),
            'recurrence_hypothesis_digest':digest(q),
            'sampled_prior_support_count':q['sampled_prior_support_count'],
+           **({'company_variation':copy(q['company_variation'])} if 'company_variation' in q else {}),
            **({'configuration_kind':'EXACT_OPERATIVE_DIRECT_CURRENT_RECURRENCE'}
               if direct else {}),
            'no_automatic_formation_or_new_means':True}

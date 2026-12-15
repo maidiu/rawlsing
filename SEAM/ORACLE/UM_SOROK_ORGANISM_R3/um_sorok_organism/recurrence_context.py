@@ -88,6 +88,57 @@ def recurrent_context(rows, actor, current_event, clock, *, min_span=8):
     return out
 
 
+def recurrence_across_perceived_company(rows, actor, current_event, clock, *, min_span=8):
+    """Compare one exact organization in two actually received company fields.
+
+    Each field requires two prior qualified occurrences, plus a current match.
+    No disappearance or equivalence of people, no cross-site generalization,
+    no inference from missing events. Each support retains its own company.
+    """
+    if not _text(actor) or not _text(current_event) or type(clock) is not int or type(min_span) is not int or min_span < 1:
+        return []
+    raw = [r for r in rows if type(r) is dict and r.get('actor') == actor]
+    event_counts = Counter(r.get('event_ref') for r in raw if _text(r.get('event_ref')))
+    episode_counts = Counter(r.get('episode_ref') for r in raw if _text(r.get('episode_ref')))
+    clock_counts = Counter(r.get('clock') for r in raw if type(r.get('clock')) is int)
+    valid = [r for r in raw if _valid(r, actor, clock)
+             and event_counts[r['event_ref']] == episode_counts[r['episode_ref']] == clock_counts[r['clock']] == 1]
+    current = next((r for r in valid if r['event_ref'] == current_event and r['clock'] == clock), None)
+    if current is None:
+        return []
+    scope = (current['location'], current['operation'])
+    key = _key(configuration(current))
+    prior = sorted([r for r in valid if r['clock'] < clock and (r['location'], r['operation']) == scope],
+                   key=lambda r: r['clock'])
+    matching = defaultdict(list)
+    for row in prior:
+        if _key(configuration(row)) == key:
+            matching[tuple(row['perceived_company'])].append(row)
+    here = tuple(current['perceived_company'])
+    if len(matching.get(here, [])) < 2:
+        return []
+    other_fields = sorted((k for k,v in matching.items() if k != here and len(v) >= 2),
+                          key=lambda k: (-matching[k][-1]['clock'], k))
+    for other in other_fields:
+        groups = (matching[here], matching[other])
+        selected = sorted([r for group in groups for r in (group[0], group[-1])],
+                          key=lambda r: r['clock'])
+        if selected[-1]['clock'] - selected[0]['clock'] < min_span:
+            continue
+        contrast = [r for r in prior if tuple(r['perceived_company']) in (here,other)
+                    and _key(configuration(r)) != key][-2:]
+        return [{'actor': actor, 'as_of_clock': clock, 'location': scope[0], 'operation': scope[1],
+                 'perceived_company': list(here),
+                 'company_variation': {'company_fields': [list(here), list(other)],
+                    'sampled_matching_counts': [len(g) for g in groups],
+                    'not_interchangeability_or_generalized_social_meaning': True},
+                 'recurring_configuration': configuration(current), 'prior_support': deepcopy(selected),
+                 'prior_qualified_contrasts': deepcopy(contrast), 'current_receipt': deepcopy(current),
+                 'current_matches': True, 'sampled_prior_support_count': sum(map(len, groups)),
+                 'not_causal_or_exhaustive': True, 'proposal_context_only_no_new_current_or_type': True}]
+    return []
+
+
 def attach_recurrence_context(packet, hypotheses, *, raw_cap=128000):
     """Optional enrichment must never push an existing request over its cap."""
     old = packet.get('historical_psychodynamic_context')
