@@ -1920,10 +1920,16 @@ def historical_concern_candidate(kind,q,v,packet):
 def exercised_power_meaning_check(kind,v):
     # Optional native ADD_FORM and distinct undertaking. The owner, not
     # this carrier, qualifies actual exercised means and enduring standing.
-    optional=("new_undertaking","source_relation") if kind=="EXERCISED_FORM_CONTINUATION" else (() if kind=="EXERCISED_MATERIAL_CONCERN_FORMATION" else ("new_undertaking",))
+    optional=("new_undertaking","source_relation","additional_ingredient_matches") if kind=="EXERCISED_FORM_CONTINUATION" else (() if kind=="EXERCISED_MATERIAL_CONCERN_FORMATION" else ("new_undertaking",))
     require(exact_keys(v,("form","receiving_signs"),optional),"GEN_EXERCISED_POWER_AUGMENT")
     if "source_relation" in v:
         require(v["source_relation"]=="DERIVED_FROM","GEN_EXERCISED_FORM_RELATION")
+    if "additional_ingredient_matches" in v:
+        m=v["additional_ingredient_matches"]
+        require(kind=="EXERCISED_FORM_CONTINUATION" and "new_undertaking" not in v
+            and type(m) is list and 1<=len(m)<=7 and all(exact_keys(x,("source_form_ref","actual_use_ref"))
+                and all(text(y,512) for y in x.values()) for x in m)
+            and len({x["source_form_ref"] for x in m})==len(m),"GEN_EXACT_EXERCISED_INGREDIENTS")
     f=v["form"]
     require(exact_keys(f,("id","kind","content","cues","enables","scope"),
                        ("access","strength","tendencies")) and text(f["id"],120)
@@ -1948,6 +1954,48 @@ def exercised_power_meaning_check(kind,v):
             all(type(s) is dict and bool(s) and set(s)<={"id","kind","source_actor","material_object_ref"}
                 and all(text(x,512) for x in s.values()) for s in signs),
             "GEN_EXERCISED_POWER_SIGNS")
+
+def bind_exact_exercised_ingredients(c,q,v,packet):
+    """Extend the incumbent single-input carrier, not a new form owner.
+
+    Every additional constituent is selected from the same current native
+    offer roster. A missing one defeats the conjunction; no fallback to the
+    primary constituent and no import of former operations or permissions.
+    """
+    if "additional_ingredient_matches" not in v:return c
+    actor=packet.get("actor",{}).get("id");e=packet.get("experience",{})
+    roster=packet.get("historically_exercised_formation_sources",[])
+    forms=packet.get("actor_forms",{})
+    if (type(roster) is not list or type(forms) is not dict
+            or (e.get("own_practical_selection") or {}).get("selected_project_refs")!=[]
+            or not text(q.get("actual_use_ref"),512) or not text(q.get("actual_use_occurrence_ref"),512)
+            or c["form"]["scope"]!={"locations":[e.get("location")]} or not c["form"]["enables"]
+            or not set(c["form"]["enables"])<={e.get("own_action")}):return None
+    selected=[q]
+    for match in v["additional_ingredient_matches"]:
+        rows=[x for x in roster if type(x) is dict and all(x.get(k)==y for k,y in match.items())]
+        if len(rows)!=1:return None
+        selected.append(rows[0])
+    ids=[];prior=[];uses={}
+    for row in selected:
+        fid=row.get("source_form_ref");pid=row.get("prior_episode_ref");uid=row.get("actual_use_ref")
+        if (not all(text(x,512) for x in (fid,pid,uid,row.get("actual_use_occurrence_ref")))
+                or [x for x in roster if type(x) is dict and x.get("actual_use_ref")==uid]!=[row]
+                or row.get("optional_historical_ingredient_not_current_permission_or_self_account") is not True
+                or row.get("actor",actor)!=actor or fid in ids or uid in uses.values()
+                or type(forms.get(fid)) is not dict or forms[fid].get("actor",actor)!=actor
+                or c["form"]["id"]==fid
+                or (row.get("actual_use_kind")=="EXPLICIT_PROJECT_FREE_FORM_EXERCISE"
+                    and row.get("exercised_operation")==e.get("own_action"))):return None
+        if "receiving_location" in row and row["receiving_location"]!=e.get("location"):return None
+        ids.append(fid);uses[fid]=uid
+        if pid not in prior:prior.append(pid)
+    out=detached(c);out["formation_basis"].update(source_form_refs=ids,prior_episode_refs=prior,
+        exercised_form_source_refs=ids,exact_exercised_form_use_refs=uses,
+        retain_named_prior_episode_witnesses=True,retain_current_receipt_witness=True)
+    out["source_links"]=[{"source_form_ref":fid,"relation":"DERIVED_FROM"} for fid in ids]
+    return out
+
 
 def exercised_power_candidate(kind,q,v,packet):
     if type(packet) is not dict or type(q) is not dict:return None
@@ -2014,6 +2062,7 @@ def exercised_power_candidate(kind,q,v,packet):
                      exercised_form_source_refs=[fid])
         if "source_relation" in v:
             c["source_links"]=[{"source_form_ref":fid,"relation":v["source_relation"]}]
+        return bind_exact_exercised_ingredients(c,q,v,packet)
     else:
         basis.update(prior_episode_refs=[q["prior_episode_ref"] if kind=="EXERCISED_MATERIAL_CONCERN_FORMATION" else q["episode_ref"]],**{field:q["id"]})
     return c

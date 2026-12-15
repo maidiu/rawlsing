@@ -55,7 +55,7 @@ from .labor_dependency import (
 
 def materialize(actor,world):
     from .ordinary_course_formation import projected_ordinary_course_ends
-    from .historical_formation import aggregate_practice_world_refs,aggregate_formed_anchor_world_refs
+    from .historical_formation import aggregate_practice_world_refs,aggregate_formed_anchor_world_refs,qualified_exercised_composition_world_refs
     from .ordinary_life import projected_regulation_orientations
     from .historical_vocal_livelihood import qualified_vocal_livelihood_source_refs
     from .preproject_agency import project_received_course_expectations
@@ -68,6 +68,7 @@ def materialize(actor,world):
     aggregate_anchor_refs=aggregate_formed_anchor_world_refs(world,actor)
     from .slow_recurrence import qualified_material_symbolic_participation_refs
     symbolic_material_refs=qualified_material_symbolic_participation_refs(world,actor)
+    exact_composition_refs=qualified_exercised_composition_world_refs(world,actor)
     vocal_refs=qualified_vocal_livelihood_source_refs(world,actor)
     from .historical_work_care import qualified_recurrent_work_care_refs
     recurrent_care_refs=qualified_recurrent_work_care_refs(world,actor)
@@ -79,6 +80,7 @@ def materialize(actor,world):
     projected={**actor,'qualified_aggregate_practice_world_refs':world_refs,
               'qualified_aggregate_formed_anchor_refs':aggregate_anchor_refs,
               'qualified_material_symbolic_participation_refs':symbolic_material_refs,
+              'qualified_exercised_composition_world_refs':exact_composition_refs,
                'qualified_household_cargo_course_refs':household_refs,
                'qualified_vocal_livelihood_source_refs':vocal_refs,
                'qualified_recurrent_work_care_refs':recurrent_care_refs,
@@ -108,6 +110,7 @@ def materialize(actor,world):
         qualified_aggregate_practice_world_refs=world_refs,
         qualified_aggregate_formed_anchor_refs=aggregate_anchor_refs,
         qualified_material_symbolic_participation_refs=symbolic_material_refs,
+        qualified_exercised_composition_world_refs=exact_composition_refs,
         qualified_household_cargo_course_refs=household_refs,
         qualified_vocal_livelihood_source_refs=vocal_refs,
         qualified_recurrent_work_care_refs=recurrent_care_refs,
