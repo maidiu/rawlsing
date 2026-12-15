@@ -369,6 +369,10 @@ def test_discovered_measurement(tmp_path,monkeypatch,other):
          Recognition("workshop","seal","college","diploma",2,6)),
         ("Workshop",2,"Workshop accepts circle minutes.",
          Recognition("workshop","seal","circle","minutes",2,6))]
+    if other in ("crowded","tie"):
+        source,day,excerpt,rule = entries[3]
+        entries[3] = (source,day,excerpt+" Registrar may withhold assent.",
+                      replace(rule,veto=("registrar",)))
     docs,rs,accepted = materials(entries)
     seal = docs.pop(3),rs.pop(3)
     calls = []
@@ -410,6 +414,24 @@ def test_discovered_measurement(tmp_path,monkeypatch,other):
         assert all(x.lost is (other=="tie") for x in contrasts)
         assert final.numerators==(1,1 if other=="crowded" else 2)
         assert len(calls)==2 and tuple("XWYPZ") not in s.panels
+        from mastra.field import Record
+        from mastra.formation import passage
+        f = result.after.formation.field
+        roll = Record(f.scope,6,(("circle",True),("course",False)),"independent term roll")
+        def follow(record):
+            return passage(s,result.after,record,admitted={record})
+        if other=="tie":
+            with pytest.raises(Held,match="historical comparison"):
+                follow(replace(roll,decisions=(("circle",True),)))
+            step = follow(roll)
+            assert step.practice=="circle"
+            assert set(step.earlier.cuts)=={frozenset([v]) for v in ("librarian","circle","registrar")}
+            for prefix,access in step.continuations:
+                assert "rent" in prefix.occurred
+                assert access.cuts==(frozenset({"registrar"}),)
+        else:
+            with pytest.raises(Held,match="no established contrast loss"):
+                follow(roll)
     else:
         assert reverse.greater is other
         assert reverse.numerators==((1,0) if other else (0,1))

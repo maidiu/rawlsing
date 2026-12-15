@@ -1029,3 +1029,44 @@ def distinguish(study, inquiry, authority):
                     revise=revise,develop=develop,observation_diagnostics=True)
     _measured(study,inquiry)
     return record,contrasts
+
+
+@dataclass(frozen=True)
+class Passage:
+    losses: tuple
+    practice: str
+    earlier: object
+    continuations: tuple
+
+
+def passage(study,inquiry,record,*,admitted,budget=128,package_budget=128):
+    """Who could still block the transition after an alternative practice?
+
+    A lost contrast nominates a historical question. Only a separate
+    record can locate it in time or establish participation and exclusions.
+    """
+    contrasts = losses(study,inquiry,package_budget=package_budget)
+    relevant = tuple(x for x in contrasts if x.lost is True)
+    if not relevant:
+        raise Held("no established contrast loss")
+    t,b = _grounds(study,inquiry)
+    f = inquiry.formation.field
+    demand = inquiry.formation.demand
+    original = {k for k,r in t.account.markers if r.axis in b.markers}
+    other = {k for k,r in t.account.markers if r.axis in t.focus and r.axis not in b.markers}
+    if len(other)!=1 or not original:
+        raise Held("ambiguous historical counterpart")
+    practice, = other
+    worlds = f.prefixes(record,admitted=admitted,budget=budget)
+    if (not f.rules[practice].at<=record.through<f.rules[demand].at or
+            any(practice not in w.prefix.occurred or original & w.prefix.occurred
+                for w in worlds) or any(f.rules[k].at>record.through for k in original)):
+        raise Held("record does not establish the historical comparison")
+    # Compare initial power over the course including participation
+    # with power remaining after all past choices have been fixed.
+    earlier = f.options((practice,demand),forbidden=original,budget=budget)
+    later = tuple((w.prefix,w.options((demand,),budget=budget)) for w in worlds)
+    if any(not answer.exhaustive or (answer.routes and answer.cuts is None)
+           for answer in (earlier,*(answer for _,answer in later))):
+        raise Held("incomplete blocking comparison")
+    return Passage(relevant,practice,earlier,later)
