@@ -59,10 +59,8 @@ def care_affect_available(form,access):
             and any(q.get('kind')=='coactor_present' and q.get('source_actor')==scope.get('giver_ref')
                     for q in access.cues))
 
-def particular_call_nonresponse_source(owner,path,ep,sign,parent):
-    """A personally attempted, unfinished call under an actually recruited
-    particular valuation. No reading of the other person's motive.
-    """
+def _selected_particular_call_parent(owner,path,ep,parent):
+    """The exact recruited affect on the selected particular call."""
     a=owner if isinstance(owner,dict) else vars(owner)
     aid=a.get('id',a.get('actor'));f=a.get('forms',{}).get(parent,{})
     aff=f.get('lived_affect') or {};b=aff.get('basis') or {}
@@ -75,6 +73,14 @@ def particular_call_nonresponse_source(owner,path,ep,sign,parent):
     witnessed=_one([q for q in annotation.get('currents',[]) if q.get('form_ref')==parent
                     and q.get('affect_digest')==digest(aff) and q.get('orientation')==aff.get('course_orientation')])
     if not witnessed:return None
+    return a,scope,annotation,aff
+
+
+def particular_call_nonresponse_source(owner,path,ep,sign,parent):
+    """Personally attempted unfinished call, not inferred rejection."""
+    selected=_selected_particular_call_parent(owner,path,ep,parent)
+    if not selected:return None
+    a,scope,annotation,aff=selected
     from .co_regulation_history import qualified_unfinished_call
     found=[]
     for o in a.get('co_regulation_orientations',[]):
@@ -90,3 +96,29 @@ def particular_call_nonresponse_source(owner,path,ep,sign,parent):
             'prior_affect_ref':parent,'prior_affect_digest':digest(aff),
             'selected_particular_current_digest':digest(annotation),
             'no_rejection_love_or_other_private_intention_inferred':True}
+
+def particular_call_relief_source(owner,path,ep,sign,parent):
+    """Independently answered own call with personally lived bodily relief.
+
+    Reuse the existing exercised-co-regulation receipt, not a parallel care
+    event. This bounded entrance uses high-resolution original care only;
+    aggregate-backed orientation requires its separate world-owner gate.
+    """
+    selected=_selected_particular_call_parent(owner,path,ep,parent)
+    if not selected:return None
+    a,scope,annotation,aff=selected
+    clock=ep.get('clock')
+    if type(clock) is not int:return None
+    from .co_regulation_history import exercised_coregulation_sources
+    sources=[q for q in exercised_coregulation_sources(owner,scope['location'],clock+1,[ep['id']])
+        if q.get('event_ref')==ep.get('event_ref') and q.get('caregiver_ref')==scope['giver_ref']
+        and q.get('clock')==clock and not q.get('aggregate_origin_care_refs')]
+    source=_one(sources)
+    if not source:return None
+    c=_one([q for q in a.get('experienced_care_events',[]) if q.get('id')==source['care_ref']
+            and q.get('received_cue_ref')==sign])
+    if not c or not any(type(v) in (int,float) and v>=.025 for v in c.get('actual_felt_body_change_model',{}).values()):return None
+    return {'exercised_coregulation_source':source,'response_ref':source['response_ref'],'care_ref':c['id'],
+            'prior_affect_ref':parent,'prior_affect_digest':digest(aff),
+            'selected_particular_current_digest':digest(annotation),
+            'not_love_assurance_or_future_response_inferred':True}
