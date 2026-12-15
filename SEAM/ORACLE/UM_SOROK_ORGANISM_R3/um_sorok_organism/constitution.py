@@ -1301,6 +1301,12 @@ def compose(constitution,access,limit=50):
     # the remainder of the semantic offer is not an operative dependency.
     for f in active.values():
         formation=f.get('historical_formation') or {}
+        participation=formation.get('symbolic_participation_basis')
+        if participation:
+            candidate_history_refs.update(participation[k] for k in ('id','mediator_ref','target_ref',
+                'source_event_ref','source_episode_ref','current_episode_ref'))
+            candidate_history_refs.update((participation['edge']['edge_ref'],participation['source_use']['id']))
+            candidate_history_refs.update(participation['current_sign_refs'])
         recognition=formation.get('symbolic_recognition_basis')
         if not recognition:continue
         candidate_history_refs.update(recognition[k] for k in

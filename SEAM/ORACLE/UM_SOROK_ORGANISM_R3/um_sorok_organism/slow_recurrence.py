@@ -386,3 +386,181 @@ def symbolic_recognition_solicited(form,access):
                and q.get('utterance_text_hash')==b['words_digest']
                and digest(q.get('spoken_text'))==b['words_digest']
                for q in access.cues)
+
+
+# The symbolic articulation supplies no new motor means. It may participate
+# in the exercise of an already acquired power, and that actual exercise may
+# subsequently become a historical ingredient of a different activity.
+_POSITIVE_SYMBOLIC_EDGES=frozenset(('RECRUITS','SUPPORTS','ACTIVATES','REINFORCES'))
+
+
+def _symbolic_edge_identity(link):
+    return {k:copy(link.get(k)) for k in
+            ('id','source','target','relation','contexts','origin','historically_reconstitutive_edge','evidence')}
+
+
+def freeze_symbolic_course_edges(constitution,situated,location):
+    """Compact pre-world witness using the existing qualified graph.
+
+    The first construction admits original positive edges only, not revised
+    or quarantined routes. Co-recruitment is not necessary-cause proof.
+    """
+    from .relational_metabolism import situated_relation_links,quarantine_pairs
+    active={q['id'] for q in situated['recruited']}
+    forms=constitution.forms
+    if not any((forms[ref].get('historical_formation') or {}).get('symbolic_recognition_basis')
+               for ref in active):return []
+    links=situated_relation_links(constitution.links,location)
+    partitions=quarantine_pairs(links,location)
+    out=[]
+    for link in links:
+        source,target=link.get('source'),link.get('target')
+        if (source not in active or target not in active or (source,target) in partitions
+                or link.get('relation') not in _POSITIVE_SYMBOLIC_EDGES
+                or link.get('contexts')!=[location]
+                or link.get('historically_reconstitutive_edge') is not True
+                or link.get('relational_history') or link.get('contextual_revaluations')):continue
+        f=forms[source];formation=f.get('historical_formation') or {}
+        if not formation.get('symbolic_recognition_basis') or target not in formation.get('source_form_refs',[]):continue
+        row={'actor':constitution.actor,'choice_clock':constitution.clock,'location':location,
+             'mediator_ref':source,'target_ref':target,'edge_ref':link['id'],
+             'edge_digest':digest(_symbolic_edge_identity(link)),
+             'mediator_meaning_digest':digest(f['content']),
+             'not_sole_cause_or_actor_self_account':True}
+        out.append({'id':stable_id('symbolic_course_edge',row),**row})
+    return sorted(out,key=lambda q:q['id'])[:16]
+
+
+def _historical_symbolic_edge(actor,row,path_index):
+    """Read only the claimed edge's original version, never future effects.
+
+    A later valid revision need not erase a power constituted earlier.
+    Revised-at-choice routes are outside this initial construction.
+    """
+    from .historical_formation import reconstitutive_link_standing
+    links=[q for q in actor.get('links',[]) if q.get('id')==row.get('edge_ref')]
+    if len(links)!=1:return False
+    link=links[0]
+    paths=actor.get('evidence_paths',[])
+    order={}
+    for n,p in enumerate(paths):
+        ev=p.get('event')
+        if ev in order:return False
+        order[ev]=n
+    if (link.get('source')!=row.get('mediator_ref') or link.get('target')!=row.get('target_ref')
+            or len(link.get('origin',[]))!=1 or order.get(link['origin'][0],path_index)>=path_index):return False
+    hist=link.get('relational_history',[])
+    local=link.get('contextual_revaluations',[])
+    if any(order.get(q.get('event'),-1)<path_index for q in hist):return False
+    if any(order.get(q.get('event_ref'),-1)<path_index for q in local):return False
+    initial=copy(link)
+    if hist:
+        initial['relation']=hist[0].get('relation')
+        initial['contexts']=hist[0].get('contexts')
+    initial.pop('relational_history',None);initial.pop('contextual_revaluations',None)
+    return (initial.get('relation') in _POSITIVE_SYMBOLIC_EDGES
+            and initial.get('contexts')==[row.get('location')]
+            and digest(_symbolic_edge_identity(initial))==row.get('edge_digest')
+            and reconstitutive_link_standing(actor,initial))
+
+
+def symbolic_participation_sources(owner,event,experience_ref,*,expected=None):
+    """Earlier actual symbolic/selected-power co-exercise -> distinct local act.
+
+    The elected target is the operative ground recorded by the incumbent
+    project-free owner. The articulation was actually co-recruited via a
+    qualified positive graph edge, not itself a newly granted motor skill.
+    The receiving activity supplies its own means and material outcome.
+    """
+    from .historical_formation import (_receiving_exercise,project_free_formation_source_rows,
+                                      historical_form_standing)
+    from .relational_metabolism import _coactivation_receipt,coactivation_form_matches_receipt
+    actor=owner if isinstance(owner,dict) else {**vars(owner),'id':owner.actor}
+    now=_receiving_exercise(actor,event,experience_ref)
+    if (not now or type(now.get('clock')) is not int or now.get('selected_project_refs')!=[]
+            or now.get('selected_addressed_party_ref') is not None
+            or now.get('actor_felt_attempt') in (None,'WAIT','SPEAK','MOVE')):return []
+    clock=now['clock'];site=now['location'];op=now['actor_felt_attempt']
+    paths=actor.get('evidence_paths',[]);forms=actor.get('forms',{})
+    current=[p for p in paths if p.get('event')==event and p.get('experience_ref')==experience_ref]
+    if len(current)!=1:return []
+    path=current[0]
+    signs=sorted({q['cue_ref'] for q in now.get('personally_perceived_sign_sources',[])
+                  if q.get('kind')=='performed_'+op.lower() and q.get('source_actor')==actor['id']
+                  and q.get('cue_ref') in path.get('received_cue_refs',[])})
+    if not signs:return []
+    idx=next(n for n,p in enumerate(paths) if p is path)
+    out=[]
+    # Bounded issuance; standing of an admitted exact source is not lost
+    # merely because subsequent history grows beyond the offer window.
+    start=0 if expected is not None else max(0,idx-64)
+    for j in range(idx-1,start-1,-1):
+        p=paths[j]
+        if expected is not None and p.get('event')!=expected.get('source_event_ref'):continue
+        w=p.get('pre_world_operative_policy_witness_analytic_only') or {}
+        use=w.get('historical_form_exercise') or {}
+        target=use.get('source_form_ref')
+        if target not in forms or use.get('operation')==op:continue
+        receipt=_coactivation_receipt(actor,p)
+        if (not receipt or receipt.get('participated') is not True or receipt.get('location')!=site
+                or type(receipt.get('receipt_clock')) is not int or receipt['receipt_clock']>=clock
+                or target not in receipt.get('direct_form_refs',[])):continue
+        prior=_receiving_exercise(actor,p.get('event'),p.get('experience_ref'))
+        if not prior or prior.get('clock')!=receipt['receipt_clock']:continue
+        for row in p.get('symbolic_course_edges_analytic_only',[]):
+            if (not isinstance(row,dict) or row.get('id')!=stable_id('symbolic_course_edge',{k:v for k,v in row.items() if k!='id'})
+                    or row.get('target_ref')!=target or row.get('actor')!=actor['id']
+                    or row.get('choice_clock')!=receipt['pre_clock'] or row.get('location')!=site
+                    or row.get('not_sole_cause_or_actor_self_account') is not True):continue
+            ref=row.get('mediator_ref');f=forms.get(ref,{})
+            b=(f.get('historical_formation') or {}).get('symbolic_recognition_basis')
+            if (not isinstance(b,dict) or type(b.get('clock')) is not int or b['clock']>=prior['clock']
+                    or ref==target or ref not in receipt.get('direct_form_refs',[])
+                    or not coactivation_form_matches_receipt(f,ref,receipt)
+                    or not coactivation_form_matches_receipt(forms[target],target,receipt)
+                    or digest(f.get('content'))!=row.get('mediator_meaning_digest')):continue
+            # Check historical direction before recursive source readers.
+            target_basis=forms[target].get('historical_formation') or {}
+            rb=target_basis.get('recurrent_configuration_basis') or {}
+            if type(rb.get('clock')) is not int or rb['clock']>=b['clock']:continue
+            if not historical_form_standing(actor,f) or not _historical_symbolic_edge(actor,row,j):continue
+            uses=project_free_formation_source_rows(actor,forms[target],site,clock,[prior['id']])
+            if len(uses)!=1:continue
+            fields={'actor':actor['id'],'event_ref':event,'experience_ref':experience_ref,
+                    'clock':clock,'location':site,'receiving_operation':op,'current_sign_refs':signs,
+                    'current_episode_ref':now['id'],'current_episode_digest':digest(now),
+                    'current_path_digest':digest(path),'mediator_ref':ref,'target_ref':target,
+                    'mediator_formation_digest':digest(f['historical_formation']),
+                    'mediator_meaning':f['content'],'target_meaning':forms[target]['content'],
+                    'source_event_ref':p['event'],'source_episode_ref':prior['id'],
+                    'source_operation':prior['actor_felt_attempt'],'source_use':uses[0],
+                    'source_coactivation_digest':digest(receipt),'edge':copy(row),
+                    'not_transferred_skill_assent_or_sole_cause':True}
+            candidate={'id':stable_id('symbolic_participation_source',fields),**fields}
+            if expected is None or candidate==expected:out.append(candidate)
+            if expected is None and len(out)>=4:return out
+    return out
+
+
+def possible_symbolic_participations(actor,experience,event):
+    if (experience.get('actor')!=actor['id'] or experience.get('status')!='PERFORMED'
+            or experience.get('participated') is not True):return []
+    if not any((f.get('historical_formation') or {}).get('symbolic_recognition_basis')
+               for f in actor.get('forms',{}).values()):return []
+    return symbolic_participation_sources(actor,event,experience['ref'])
+
+
+def symbolic_participation_standing(owner,form,formation):
+    b=formation.get('symbolic_participation_basis')
+    if b is None:return True
+    if (not isinstance(b,dict) or b.get('event_ref')!=formation.get('event')
+            or b.get('experience_ref')!=formation.get('experience_ref')
+            or formation.get('source_form_refs')!=[b.get('mediator_ref'),b.get('target_ref')]
+            or [q.get('ref') for q in formation.get('prior_episodes',[])]!=[b.get('source_episode_ref')]
+            or [q.get('ref') for q in formation.get('received_signs',[])]!=b.get('current_sign_refs')
+            or formation.get('qualified_operations')!=[b.get('receiving_operation')]
+            or form.get('kind')!='TENSION' or form.get('scope')!={'locations':[b.get('location')]}
+            or formation.get('retained_prior_episode_dependency') is not True
+            or formation.get('retained_current_receipt_dependency') is not True
+            or formation.get('activity_refs') or formation.get('new_undertaking_ref')):return False
+    return symbolic_participation_sources(owner,b['event_ref'],b['experience_ref'],expected=b)==[b]

@@ -1696,6 +1696,8 @@ class ConstitutiveRuntime:
         # action cannot retroactively manufacture the actor's motives.
         pre_event_psychodynamics={}
         pre_event_formed_courses={}
+        pre_event_symbolic_edges={}
+        from .slow_recurrence import freeze_symbolic_course_edges
         principal_projection=None
         # Optional in-process owner read, only for the principal plan stack.
         # No serialized peer context or new state enters the semantic packet.
@@ -1713,6 +1715,9 @@ class ConstitutiveRuntime:
                 peer_projections[aid]=(encounter,prior)
             if any(f.get('historical_formation') for f in person['forms'].values()):
                 pre_event_formed_courses[aid]=freeze_formation_courses(person,prior)
+            if any((f.get('historical_formation') or {}).get('symbolic_recognition_basis')
+                   for f in prior['recruited']):
+                pre_event_symbolic_edges[aid]=freeze_symbolic_course_edges(constitution,prior,encounter.location)
             pre_event_psychodynamics[aid]={
                 'readset':copy(prior['readset']),
                 'recruited_form_refs':[x['id'] for x in prior['recruited']],
@@ -2179,6 +2184,8 @@ class ConstitutiveRuntime:
                 **({'addressed_self_expression_analytic_only':addressed_self_expression} if addressed_self_expression else {}),
                 **({'received_event_source_analytic_only':reception} if reception else {}),
                 **({'situated_coactivation_analytic_only':coactivation} if coactivation else {}),
+                **({'symbolic_course_edges_analytic_only':pre_event_symbolic_edges[aid]}
+                   if coactivation and pre_event_symbolic_edges.get(aid) else {}),
                 **({'nondeclarative_representation_analytic_only':[q['rehearsal_id'] for q in actor_attempt.practical_selection['private_rehearsal']['nondeclarative_options']]}
                    if personally_done and actor_attempt is not None and actor_attempt.practical_selection.get('private_rehearsal',{}).get('nondeclarative_options') else {}),
                 **({'concurrent_nondeclarative_carrier_analytic_only':{
@@ -2783,6 +2790,13 @@ class ConstitutiveRuntime:
                 enriched={**development_packet,'historically_possible_symbolic_recognitions':recognition}
                 if len(canonical(enriched).encode('utf-8'))<=128000:development_packet=enriched
             issued_symbolic_recognitions=development_packet.get('historically_possible_symbolic_recognitions',[])
+            from .slow_recurrence import possible_symbolic_participations
+            symbolic_participations=possible_symbolic_participations(actors[aid],experience,objective_ref)
+            if symbolic_participations:
+                from .types import canonical
+                enriched={**development_packet,'historically_possible_symbolic_participations':symbolic_participations}
+                if len(canonical(enriched).encode('utf-8'))<=128000:development_packet=enriched
+            issued_symbolic_participations=development_packet.get('historically_possible_symbolic_participations',[])
             proposal=self.semantic.proposal('development',development_packet)
             developmental_candidates=copy(proposal['candidates'])
             require_regulation_admission_sources(world,actors[aid],developmental_candidates)
@@ -2801,7 +2815,7 @@ class ConstitutiveRuntime:
                     })
             developmental[aid]=admit(actors[aid],experience,objective_ref,
                                     developmental_candidates,
-                                    issued_trial=issued_trial,issued_relation_revisions=relation_revisions,issued_lived_affects=lived_affects,issued_course_affect_revisions=course_affect_revisions,issued_related_self=related_self,issued_received_courses=received_courses,issued_affective_motifs=affective_motifs,issued_aggregate_practice_sources=aggregate_sources,issued_ordinary_course_end_bases=course_end_bases,issued_ordinary_course_takeups=course_takeups,issued_co_regulation=care_genesis,issued_plural_care=plural_care_genesis,issued_reopened_care=renewed_relational_possibility,issued_co_regulation_revision=care_revision,issued_exercised_coregulation_sources=coregulation_sources,issued_vocal_livelihood_sources=vocal_livelihood,issued_vocal_reproduction_sources=vocal_reproduction,issued_material_cultural_interactivity=material_cultural_interactivity,issued_material_cultural_reconstitutions=material_reconstitutions,issued_contextual_meanings=contextual_meanings,**({'issued_recurrent_formations':issued_recurrent_formations} if issued_recurrent_formations else {}),**({'issued_symbolic_recognitions':issued_symbolic_recognitions} if issued_symbolic_recognitions else {}),**statement_method_issuers(regulatory_methods,routine_revisions,method_sources))
+                                    issued_trial=issued_trial,issued_relation_revisions=relation_revisions,issued_lived_affects=lived_affects,issued_course_affect_revisions=course_affect_revisions,issued_related_self=related_self,issued_received_courses=received_courses,issued_affective_motifs=affective_motifs,issued_aggregate_practice_sources=aggregate_sources,issued_ordinary_course_end_bases=course_end_bases,issued_ordinary_course_takeups=course_takeups,issued_co_regulation=care_genesis,issued_plural_care=plural_care_genesis,issued_reopened_care=renewed_relational_possibility,issued_co_regulation_revision=care_revision,issued_exercised_coregulation_sources=coregulation_sources,issued_vocal_livelihood_sources=vocal_livelihood,issued_vocal_reproduction_sources=vocal_reproduction,issued_material_cultural_interactivity=material_cultural_interactivity,issued_material_cultural_reconstitutions=material_reconstitutions,issued_contextual_meanings=contextual_meanings,**({'issued_recurrent_formations':issued_recurrent_formations} if issued_recurrent_formations else {}),**({'issued_symbolic_recognitions':issued_symbolic_recognitions} if issued_symbolic_recognitions else {}),**({'issued_symbolic_participations':issued_symbolic_participations} if issued_symbolic_participations else {}),**statement_method_issuers(regulatory_methods,routine_revisions,method_sources))
             for report in developmental[aid]:
                 if report.get('kind')=='ACQUIRE_RECURRENT_ROUTINE':
                     report['source_ref']=register_admitted_routine(world,actors[aid],report,objective_ref)
