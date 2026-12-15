@@ -178,6 +178,35 @@ def possible_independent_directions(actor,experience,event_ref):
     return out
 
 
+def _world_direction_material_standing(world,actor,b):
+    """Qualify the material facility and the separately enacted object encounter.
+
+    Existing practice ownership settles the modeled dose. Personally retained
+    repair and inspection receipts must each join their own public occurrence.
+    Neither a ledger object label nor the relief transfer grants competence.
+    """
+    from .mediated_efficacy import settled_aggregate_practice_witness
+    try:
+        aid=actor['id'];site=b['location'];f=b['facility']
+        actual=active_repair_technique(actor,site)
+        if not actual or actual['id']!=f['facility_ref'] or digest(actual)!=f['facility_digest']:return False
+        refs=actual['basis']['aggregate_practice_refs']
+        if (not refs or len(refs)!=len(set(refs))
+                or any(settled_aggregate_practice_witness(world,actor,ref) is None for ref in refs)):return False
+        sources=f['sources'];objects=f['objects']
+        if len(sources)!=2 or len(objects)!=2 or len(set(objects))!=2:return False
+        pairs=[(src,obj,'REPAIR','worked_material_object_ref') for src,obj in zip(sources,objects)]
+        pairs.append((b['origin_inspection'],b['world_material_object_ref'],'INSPECT','inspected_material_object_ref'))
+        for src,obj,op,field in pairs:
+            occurrence=_one([q for q in world.get('public_history',[]) if q.get('primary_occurrence_cue_ref')==src['sign_ref']])
+            sign=_one([q for q in world.get('cues',[]) if q.get('id')==src['sign_ref']])
+            if (not occurrence or not sign or src['location']!=site
+                    or (occurrence.get('actor'),occurrence.get('action'),occurrence.get('status'),occurrence.get('clock'),occurrence.get(field))!=(aid,op,'PERFORMED',src['clock'],obj)
+                    or (sign.get('source_actor'),sign.get('kind'),sign.get('location'),sign.get('clock'),sign.get('material_object_ref'))!=(aid,'performed_'+op.lower(),site,src['clock'],obj)):return False
+        return True
+    except (KeyError,TypeError,ValueError,AttributeError):return False
+
+
 def world_relief_direction_standing(world,actor,b):
     """World-side source guard, separate from the semantic meaning.
 
@@ -193,7 +222,7 @@ def world_relief_direction_standing(world,actor,b):
         refs=qualified_recurrent_work_care_refs(world,actor)
         if b.get('relief_work_care_ref') not in refs:return False
         a={**actor,'qualified_recurrent_work_care_refs':refs}
-        if not _standing(a,b):return False
+        if not _standing(a,b) or not _world_direction_material_standing(world,a,b):return False
         use=b['relief_use'];sign=qualified_exercised_occurrence(world,a,use)
         if not sign:return False
         clock=sign['occurrence_clock'];aid=actor['id'];site=b['location']

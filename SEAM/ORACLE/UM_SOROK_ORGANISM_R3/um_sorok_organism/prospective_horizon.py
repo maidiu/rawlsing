@@ -546,6 +546,10 @@ def record_possible_end_trial(actor, experience, event_ref, proposal,*,world=Non
             raise ValueError('PRIVATE_END_TRIAL_UNQUALIFIED_REHEARSAL')
     from .historical_new_direction import direction_basis_available,is_direction_basis
     direction=end.get('incidental_object_end_basis') or {}
+    from .historical_new_direction import RELIEF_KIND,world_relief_direction_standing
+    if (world is not None and direction.get('relation_kind')==RELIEF_KIND
+            and not world_relief_direction_standing(world,actor,direction)):
+        raise ValueError('RELIEF_DIRECTION_WORLD_ANCESTRY_SEVERED')
     if is_direction_basis(direction) and (not direction_basis_available(actor,direction,experience.get('location')) or trial['operation']!='INSPECT' or (experience.get('own_practical_selection') or {}).get('possible_end_trial')!=trial):
         raise ValueError('NEW_DIRECTION_TRIAL_UNQUALIFIED')
     novel=trial['operation'] not in end.get('possible_means',[])

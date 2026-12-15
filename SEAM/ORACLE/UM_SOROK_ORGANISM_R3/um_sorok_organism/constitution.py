@@ -88,6 +88,7 @@ def materialize(actor,world):
                'qualified_household_cargo_course_refs':household_refs,
                'qualified_vocal_livelihood_source_refs':vocal_refs,
                'qualified_recurrent_work_care_refs':recurrent_care_refs,
+               'qualified_relief_direction_refs':relief_direction_refs,
                'qualified_care_exploration_refs':exploration_refs,
                'qualified_own_care_response_refs':own_care_refs,
                'qualified_statement_method_revision_refs':statement_refs,

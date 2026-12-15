@@ -37,7 +37,8 @@ from .social_vocal_development import admit_vocal_coordination
 from .prospective_horizon import record_possible_end_trial
 from .unintended_goods import (possible_unintended_goods, qualify_incidental_object_takeup,
                                possible_cross_object_significance)
-from .historical_new_direction import possible_independent_directions, is_direction_basis
+from .historical_new_direction import (possible_independent_directions, world_qualified_independent_directions,
+    is_direction_basis, RELIEF_KIND, world_relief_direction_standing)
 from .functional_correspondence import (admit_functional_correspondence,
                                          admit_functional_revision)
 from .material_investments import admit_material_investment
@@ -754,7 +755,8 @@ def _admit_in_place(actor,experience,event_ref,candidates,*,issued_relation_revi
                     (possible_unintended_goods(actor,experience,
                         experience.get('own_practical_selection'),event_ref)
                      + possible_cross_object_significance(actor,experience,event_ref)
-                     + possible_independent_directions(actor,experience,event_ref))
+                     + (world_qualified_independent_directions(vocal_world,actor,experience,event_ref)
+                        if vocal_world is not None else possible_independent_directions(actor,experience,event_ref)))
                     if q.get('incidental_object_end_basis')==c['incidental_object_end_basis']
                     and q['source_cue_ref']==ref
                     and q['world_material_object_ref']==origin_object]
@@ -972,6 +974,10 @@ def _admit_in_place(actor,experience,event_ref,candidates,*,issued_relation_revi
                 claimed_later_sign=next(iter(later_received))
             incidental=None
             if end.get('incidental_object_end_basis') is not None:
+                direction=end['incidental_object_end_basis']
+                if (vocal_world is not None and direction.get('relation_kind')==RELIEF_KIND
+                        and not world_relief_direction_standing(vocal_world,actor,direction)):
+                    raise InvalidDevelopment('RELIEF_DIRECTION_WORLD_ANCESTRY_SEVERED')
                 incidental=qualify_incidental_object_takeup(actor,experience,event_ref,end)
                 if (incidental is None or c.get('incidental_takeup_basis')!=incidental
                         or claimed_later_sign!=incidental['later_perceived_cue_ref']):
