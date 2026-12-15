@@ -150,7 +150,7 @@ def c6(s,finding,position,*,entrance,seed,slot,min_disclosure_cell_n):
     return packet
 
 
-def circulation(s,finding,field,channels,*,withdrawn=(),horizon=None):
+def circulation(s,finding,field,channels,*,withdrawn=(),horizon=None,given=(),admitted=()):
     """Compare empirical reach with opportunities for symbolic circulation.
 
     A channel names roles in an independently supplied model. Do not
@@ -164,8 +164,13 @@ def circulation(s,finding,field,channels,*,withdrawn=(),horizon=None):
     ref=exact_ref(finding.receipt.material()["source_query_ref"])
     if not channels:
         raise ValueError("explicit modeled channels required")
-    if horizon is not None and horizon.fields[0].scope!=field.scope:
-        raise Held("historical alternatives do not start at the mapped field")
+    given,admitted = tuple(given),frozenset(admitted)
+    if given and horizon is None:
+        raise Held("archival conditions require a historical horizon")
+    if horizon is not None:
+        cases = horizon.cases(given,admitted=admitted)
+        if horizon.fields[cases[0]].scope!=field.scope:
+            raise Held("historical alternatives do not start at the mapped field")
     roles={}
     subjects={}
     for x in channels:
@@ -213,7 +218,8 @@ def circulation(s,finding,field,channels,*,withdrawn=(),horizon=None):
             row["capacity"]=memo[row["modeled_roles"]]
             if horizon is not None:
                 if row["modeled_roles"] not in guarantees:
-                    guarantees[row["modeled_roles"]]=horizon.assess(selected,withdrawn=withdrawn)
+                    guarantees[row["modeled_roles"]]=horizon.assess(
+                        selected,withdrawn=withdrawn,given=given,admitted=admitted)
                 row["security"]=guarantees[row["modeled_roles"]]
     _resolve(s,finding)
     return dict(observation=finding.receipt.ref,history=field.scope,channels=tuple(channels),

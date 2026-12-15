@@ -7,7 +7,7 @@ from dataclasses import dataclass, replace
 from itertools import combinations
 import z3 as z
 from mastra.families import Held
-from mastra.field import minimal_hits
+from mastra.field import Record, minimal_hits
 
 
 @dataclass(frozen=True)
@@ -43,6 +43,10 @@ class Security:
     strategies: tuple
     exhaustive: bool
     cuts: tuple | None
+    # Performance and retrospective capacities use these rows. The policy
+    # witnesses and feasibility constraints still cover the whole horizon.
+    cases: tuple
+    given: tuple
 
 
 class Horizon:
@@ -136,7 +140,34 @@ class Horizon:
             raise Held(self.solver.reason_unknown())
         return result==z.sat
 
-    def assess(self, demands, *, withdrawn=(), budget=64, cut_budget=2048):
+    def cases(self, given=(), *, admitted=()):
+        """Rows compatible with any listed archival alternative at this cut.
+
+        This restricts the question scored, never the policy's information.
+        Each Record refers to its original Field before prefix expansion.
+        """
+        if not given:
+            return tuple(range(len(self.fields)))
+        fields = {f.prefix.record.scope:f for f in self.fields if f.prefix}
+        selected = set()
+        for r in given:
+            if (type(r) is not Record or r.scope not in fields or not r.source
+                    or type(r.through) is not int or r.through!=fields[r.scope].prefix.record.through
+                    or r not in admitted):
+                raise Held("unbound archival condition")
+            f = fields[r.scope]
+            if (len(dict(r.decisions))!=len(r.decisions)
+                    or any(k not in f.rules or f.rules[k].at>r.through or type(v) is not bool
+                           for k,v in r.decisions)):
+                raise Held("invalid archival decision")
+            selected.update(i for i,a in enumerate(self.fields) if a.prefix.record.scope==r.scope
+                            and all((k in a.prefix.occurred)==v for k,v in r.decisions))
+        if not selected:
+            raise Held("no compatible archival case")
+        return tuple(sorted(selected))
+
+    def assess(self, demands, *, withdrawn=(), budget=64, cut_budget=2048,
+               given=(), admitted=()):
         """Each role has alternative conjunctions as in Field.capacity.
         Cuts here defeat the joint guarantee, not necessarily each role.
         """
@@ -144,9 +175,11 @@ class Horizon:
             raise ValueError("roles and positive strategy budget required")
         demands = {r:tuple(tuple(path) for path in paths) for r,paths in demands.items()}
         withdrawn = frozenset(withdrawn)
-        known = tuple(f.capacity(demands,withdrawn=withdrawn)[0] for f in self.fields)
+        given = tuple(given)
+        cases = self.cases(given,admitted=frozenset(admitted))
+        known = tuple(self.fields[i].capacity(demands,withdrawn=withdrawn)[0] for i in cases)
         rows = [tuple(z.Or(*(z.And(*(x[k] for k in path)) for path in paths))
-                      for paths in demands.values()) for x in self.rows]
+                      for paths in demands.values()) for x in (self.rows[i] for i in cases)]
         same = tuple(z.And(*column) for column in zip(*rows))
 
         def maximum(groups):
@@ -199,6 +232,6 @@ class Horizon:
                 if complete:
                     cuts = minimal_hits([s.controllers for s in strategies],cut_budget)
             return Security(self.scope,withdrawn,tuple(demands.items()),known,count,stable,
-                            tuple(strategies),complete,cuts)
+                            tuple(strategies),complete,cuts,cases,given)
         finally:
             self.solver.pop()

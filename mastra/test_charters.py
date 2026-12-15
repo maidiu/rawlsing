@@ -167,6 +167,27 @@ def test_a_past_recognition_can_outlive_its_repeal(tmp_path):
     finding = s.investigate(s.propose()[0],issuer=lambda q:issue_followup(e,targets=q)[0])
     e["path"].unlink()
     query = exact_ref(finding.receipt.material()["source_query_ref"])
+    def continued(fields, role, correspondence):
+        from mastra.field import Record
+        from mastra.horizon import Notice
+        # Administrative evidence common to all branches. Attendance is
+        # missing. The school gets no access to the historian's later roll.
+        offices = {k:("school" if a.at>4 else "hall") for k,a in fields[0].rules.items()}
+        records = tuple(Record(f.scope,4,(("obtain",True),),"ticket counter") for f in fields)
+        def hearing(at,attended):
+            notices = () if at is None else (
+                Notice(at,"school","completion slip",("completed",)*len(fields),("seminar",)),)
+            h = Horizon.resume(fields,offices,notices,correspondence=correspondence,
+                               records=records,admitted=records)
+            given = tuple(Record(f.scope,4,(("seminar",attended),),"attendance roll")
+                          for f in fields)
+            i = h.cases(given,admitted=given)[0]
+            ref = h.fields[i]
+            return circulation(s,finding,ref,[replace(role,history_scope=ref.scope)],
+                               horizon=h,given=given,admitted=given)
+
+        return tuple(hearing(*case) for case in ((None,True),(7,True),(8,True),(7,False)))
+
     def offer(granted):
         text = "Parish ticket alone "+("accepted" if granted else "refused")+" for a hall seal on day 2."
         doc = Document("file-2","town",3,text)
@@ -188,8 +209,9 @@ def test_a_past_recognition_can_outlive_its_repeal(tmp_path):
         h = Horizon(fields,dict.fromkeys(fields[0].rules,"school"),(),
                     correspondence="common historical syllabus and board")
         role = Situated("reader",fields[0].scope,query,"generated neighborhood",("0","0"),("teach",))
-        return circulation(s,finding,fields[0],[role],horizon=h)
-    yes,no = offer(True),offer(False)
+        base = circulation(s,finding,fields[0],[role],horizon=h)
+        return base,continued(fields,role,h.scope[3]) if granted else ()
+    (yes,after),(no,_) = offer(True),offer(False)
     assert yes["observation"]==no["observation"]
     reached = 0
     for key,row in yes["motifs"].items():
@@ -199,6 +221,20 @@ def test_a_past_recognition_can_outlive_its_repeal(tmp_path):
             reached += 1
             assert row["security"].guaranteed_same==1
             assert other["security"].guaranteed_same==0
+            for view,possible,secure in zip(after,(1,1,1,0),(0,1,0,0),strict=True):
+                assert view["observation"]==yes["observation"]
+                later = view["motifs"][key]
+                assert later["positions"]==row["positions"]
+                assert later["capacity"]==(possible,possible)
+                security = later["security"]
+                assert set(security.retrospective)=={possible}
+                assert security.guaranteed_same==secure
+                assert len(security.cases)<len(security.scope[0])
+                if secure:
+                    policy, = security.strategies
+                    assert len(policy.branches)==len(security.scope[0])
+                    for i,branch in enumerate(policy.branches):
+                        assert ("teach" in dict(branch))==(i in security.cases)
     assert reached
 
 

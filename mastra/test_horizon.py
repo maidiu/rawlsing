@@ -163,6 +163,15 @@ def test_partial_past_is_uncertainty_not_a_choice():
     assert all(dict(a.prefix.remaining)=={"coin":0,"token":1} for a in h.fields)
     assert all(a.capacity({"buyer":[("buy",)]})==(0,0) for a in h.fields)
     assert h.assess(role).retrospective==(1,1) and h.assess(role).guaranteed_same==0
+    left = Record(f.scope,1,(("left",True),),"private register")
+    with pytest.raises(Held,match="unbound archival"):
+        h.assess(role,given=(left,))
+    assert h.assess(role,given=(left,),admitted=(left,)).guaranteed_same==0
+    with pytest.raises(Held,match="no compatible"):
+        run((("left",False),)).assess(role,given=(left,),admitted=(left,))
+    future = Record(f.scope,1,(("east",True),),"private register")
+    with pytest.raises(Held,match="invalid archival"):
+        h.assess(role,given=(future,),admitted=(future,))
     public = run(news=(receipt,)).assess(role,withdrawn=("old",))
     assert public.guaranteed_same==1 and set(public.cuts)=={frozenset(["first"]),frozenset(["second"])}
     assert run((("left",False),)).assess(role).cuts==({"second"},)
