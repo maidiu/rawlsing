@@ -321,3 +321,7 @@ After 3c1b6e2ab, LinkChallenge.discriminants derives identifying questions over 
 ### From discovered report configurations to rival field explanations
 
 After aaa43c4d9, test_learn_and_break_practice_analogies passed in 4.99 s, 6.05 wall, 164155392 bytes maximum RSS. Three generated districts. Retained discovery and two independent material confrontations after removal of carriers. See README. The candidate rules are learned. Meaning, coverage, the activity analogy and the finite cohort remain hypotheses. Scope remains generated and detached.
+
+### Transfer directs the next observation · after 22e38aa13
+
+/tmp/mastra-env/bin/python mastra/check.py mastra/test_participation.py -x passed all 8 in 28.58 s, 29.76 wall, 183906304 bytes maximum RSS. Includes prior practice changes, discovery and fresh receiving measurement. See README for the negative result across all candidates. The full suite has not run since bd797cbdb. R2 scope unchanged. Keep the scientific possibility that the permitted vocabulary has missed the organization of participation, even when every measured rule fails. Further measurement alone need not recover it.

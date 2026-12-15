@@ -141,14 +141,28 @@ def _assignment(material,choices,slots,x):
     return placed,usage
 
 
+def _validate_record(field,record,admitted):
+    from mastra.field import Record
+    if (type(record) is not Record or record not in admitted or not record.source
+            or record.scope!=field.scope or type(record.through) is not int
+            or record.through>field.scope[2] or not record.decisions
+            or len(dict(record.decisions))!=len(record.decisions)
+            or any(k not in field.rules or field.rules[k].at>record.through
+                   or type(v) is not bool for k,v in record.decisions)):
+        raise Held("unbound practice record")
+
+
 def reach(study,field,model,demands,*,minimum,offers=(),withdrawn=(),
-          budget=128,cell_budget=65536):
+          budget=128,cell_budget=65536,record=None,admitted=()):
     """Can at least minimum roles be realized together, given full foresight?
 
     Each possible finite table describes a different hypothetical cohort.
     A universal yes permits a different schedule and assignment in each.
     """
-    if type(budget) is not int or budget<1 or type(minimum) is not int or not 1<=minimum<=len(demands):
+    if record is not None:
+        _validate_record(field,record,admitted)
+    floor = 0 if record is not None and not demands else 1
+    if type(budget) is not int or budget<1 or type(minimum) is not int or not floor<=minimum<=len(demands):
         raise ValueError("positive budget and attainable role threshold required")
     basis,domains,bounds = study.evidence()
     focus = _bind(study,field,model,basis,domains)
@@ -177,6 +191,10 @@ def reach(study,field,model,demands,*,minimum,offers=(),withdrawn=(),
     choices = field.choices
     bans = set(withdrawn)
     material = list(field.solver.assertions())
+    if record is not None:
+        if bans:
+            raise Held("separate recorded practice from hypothetical withdrawal")
+        material.extend(choices[k]==v for k,v in record.decisions)
     material.extend(z.Not(choices[k]) for k,v in field.rules.items()
                     if k not in field.committed and bans.intersection(v.veto))
     inner.add(*material)
@@ -188,7 +206,8 @@ def reach(study,field,model,demands,*,minimum,offers=(),withdrawn=(),
         if not paths or any(not p or not set(p)<=choices.keys() for p in paths):
             raise Held("unbound role")
         roles.append(z.Or(*(z.And(*(choices[k] for k in p)) for p in paths)))
-    material.append(z.AtLeast(*roles,minimum))
+    if roles:
+        material.append(z.AtLeast(*roles,minimum))
 
     guarded = {r:[(k,cells,True) for k,cells in links] for r,links in slots.items()}
     placed,usage = _assignment(material,choices,guarded,x)
@@ -284,18 +303,11 @@ def challenge_links(study,field,model,record,*,admitted,budget=128,cell_budget=6
     activities. Relaxing it preserves everyone and every material condition.
     No unrecorded decision is treated as false.
     """
-    from mastra.field import Record
     from mastra.predict import monotone_boundary
 
     if type(budget) is not int or budget<1:
         raise ValueError("positive inquiry budget required")
-    if (type(record) is not Record or record not in admitted or not record.source
-            or record.scope!=field.scope or type(record.through) is not int
-            or record.through>field.scope[2] or not record.decisions
-            or len(dict(record.decisions))!=len(record.decisions)
-            or any(k not in field.rules or field.rules[k].at>record.through
-                   or type(v) is not bool for k,v in record.decisions)):
-        raise Held("unbound practice record")
+    _validate_record(field,record,admitted)
     basis,domains,bounds = study.evidence()
     focus = _bind(study,field,model,basis,domains)
     rules,marginal,_,_,_ = _system(domains,basis,bounds,(Event(focus,frozenset()),),cell_budget)
@@ -566,3 +578,58 @@ def discover_profiles(source,study,field,analogy,record,*,admitted,min_excluded,
         rivals.append(ProfileRival(tuple(names[i] for i in keys),counts,Event(axes,unseen),
                                    narrow,broad,strict,liberal))
     return PracticeDiscovery(a,record,min_excluded,tuple(rivals),len(cache))
+
+
+@dataclass(frozen=True)
+class TransferRound:
+    discovery: PracticeDiscovery
+    # For each rival, test strict source support and the most permissive
+    # extension on source-unobserved profiles against every receiving law.
+    tests: tuple
+    request: tuple | None
+
+
+def investigate_transfer(source,study,field,analogy,record,*,admitted,min_excluded,
+                         offers,jobs=0,issuer=None,budget=128,cell_budget=65536):
+    """Seek receiving evidence that settles the most rival endpoints."""
+    from mastra.referrals import _portfolio
+    from mastra.rivals import _receive
+    if type(jobs) is not int or jobs<0:
+        raise ValueError("nonnegative issuance limit required")
+    offers = tuple(dict.fromkeys(map(tuple,offers)))
+    admitted = frozenset(admitted)
+    trail = []
+    while True:
+        discovery = discover_profiles(source,study,field,analogy,record,admitted=admitted,
+            min_excluded=min_excluded,budget=budget,cell_budget=cell_budget)
+        tests,pending = [],[]
+        for rival in discovery.rivals:
+            def test(model):
+                result = reach(study,field,model,{},minimum=0,record=record,admitted=admitted,
+                               offers=offers,budget=budget,cell_budget=cell_budget)
+                if result.packages:
+                    pending.append(result.packages)
+                return result
+            strict = test(rival.narrow)
+            liberal = test(rival.broad) if rival.unseen.cells else strict
+            tests.append((strict,liberal))
+        if not pending:
+            return (*trail,TransferRound(discovery,tuple(tests),None))
+        _,domains,_ = study.evidence()
+        def cost(q):
+            return (prod(len(domains[k]) for k in q),q)
+        menu = sorted({q for packages in pending for bundle in packages for q in bundle},key=cost)
+        # A retained projection spends no fresh job. Recalculate all
+        # priorities immediately after integrating any such projection.
+        request = next((q for q in menu if study.project(q)["answer"] is not None),None)
+        if request is None:
+            plan = _portfolio(pending,menu,cost,max(1,jobs),None,packages=True)
+            request = plan[0] if plan else None
+        trail.append(TransferRound(discovery,tuple(tests),request))
+        if request is None:
+            break
+        received,fresh = _receive(study,request,issuer if jobs else None)
+        if not received:
+            break
+        jobs -= fresh
+    return tuple(trail)

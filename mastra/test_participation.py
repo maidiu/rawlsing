@@ -267,6 +267,8 @@ def test_learn_and_break_practice_analogies(tmp_path,monkeypatch):
                 y = int(pair=="01")
                 x = y if name=="origin" else int(i<2)
                 row[:4] = [str(x),pair[0],str(y),pair[1]]
+                if name=="hidden":
+                    row[3] = row[4] = str(i%2)
             return pd.DataFrame(rows,columns=columns)
         path = tmp_path/name
         path.mkdir()
@@ -277,6 +279,12 @@ def test_learn_and_break_practice_analogies(tmp_path,monkeypatch):
         s = study(e)
         for k,term in zip("XWYZ",("long residence","shift work","reported tutoring","club")):
             s.meanings[k] = replace(s.meanings[k],meaning=term)
+        if name=="hidden":
+            s.meanings["Z"] = replace(s.meanings["Z"],meaning="shift work")
+            s.meanings["P"] = replace(s.meanings["P"],meaning="club")
+            s.learn("XZ")
+            s.learn("XP")
+            return s,e
         s.learn("XWYZ" if name=="origin" else "XWZ")
         e["path"].unlink()
         return s
@@ -307,3 +315,17 @@ def test_learn_and_break_practice_analogies(tmp_path,monkeypatch):
         s.meanings["W"] = replace(s.meanings["W"],edition="changed")
         with pytest.raises(Held,match="unbound practice analogy"):
             run()
+
+    from mastra.participation import investigate_transfer
+    s,e = district("hidden")
+    alignment = tuple((k,d,s.refs[d],s.meanings[d]) for k,d in zip("XWZ","XZP"))
+    analogy = replace(a,alignment=alignment,basis=s.evidence()[0])
+    args = dict(admitted=(record,),min_excluded=8,offers=("XZ","XP","ZP","XZP"))
+    before,after = investigate_transfer(origin,s,f,analogy,record,**args,jobs=1,
+        issuer=lambda q:fixture.issue_followup(e,targets=q)[0])
+    assert before.request==("Z","P") and after.request is None
+    j = next(i for i,r in enumerate(before.discovery.rivals) if r.predictors==("W","Z"))
+    assert all(t.conclusion=="DEPENDS_ON_COHORT" for t in before.tests[j])
+    assert all(t.conclusion=="IMPOSSIBLE" for t in after.tests[j])
+    assert all(r.conclusion=="CONTRADICTED" for r in after.discovery.rivals)
+    assert s.calls==1
