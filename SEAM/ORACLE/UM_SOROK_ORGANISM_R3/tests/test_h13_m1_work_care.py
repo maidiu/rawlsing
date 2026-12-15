@@ -298,3 +298,177 @@ class WorkCareLife(unittest.TestCase):
                      'obstruction_reopening','obstruction_reopening_decline'):
             with self.subTest(mode=mode),tempfile.TemporaryDirectory() as d:
                 self.recurrent_arm(Path(d)/'life.db',mode)
+
+    def interrupted_relief_arm(self,path,mode):
+        state={'op':'WORK','cycle':0,'offers':[]}
+        relief_mode=mode in ('relief','relief_decline','relief_injected','relief_empty','relief_ordinary','relief_forge')
+        obstructed=mode in ('blocked','blocked_decline','blocked_forge','blocked_injected') or relief_mode
+        def policy(task,p):
+            if task=='expression':return {'task':task,'surface':'Ordinary activity.'}
+            if p['actor']['id']!='mother':
+                return {'task':task,'action':'WAIT'} if task=='actor_attempt' else {'task':task,'candidates':[]}
+            if task=='actor_attempt':
+                op=state['op'];pid={'WORK':'work','CARE':'care'}.get(op)
+                if op=='DRAW_WAGE_RELIEF':
+                    return {'task':task,'action':op}
+                if not pid:return {'task':task,'action':'WAIT'}
+                options=[q for q in p['practical_options'] if q['operation']==op and q.get('project_id')==pid
+                         and q['world_request'].get('addressed_party_ref')==(None if op=='WORK' else 'nadia')]
+                self.assertTrue(options)
+                return {'task':task,'practical_option_id':options[0]['option_id']}
+            if task!='development':raise AssertionError(task)
+            offers=p.get('historically_possible_recurrent_work_care_concerns',[])
+            if state['op']!='CARE':return {'task':task,'candidates':[]}
+            state['offers'].append(copy(offers))
+            if state['cycle']<2 or mode in ('abstain','interrupted','blocked_injected'):
+                return {'task':task,'candidates':[]}
+            if relief_mode:
+                richer=[q for q in offers if 'received_alternative' in q]
+                self.assertEqual(len(richer),int(mode in ('relief','relief_decline','relief_ordinary','relief_forge')))
+                if mode not in ('relief','relief_ordinary','relief_forge'):return {'task':task,'candidates':[]}
+                richer_offer,=richer
+                self.assertEqual(len(offers),2)
+                self.assertEqual(richer_offer['received_alternative']['operation'],'DRAW_WAGE_RELIEF')
+                self.assertNotIn('transfer_digest',str(richer_offer))
+                q=next(x for x in offers if 'received_alternative' not in x) if mode=='relief_ordinary' else richer_offer
+            else:q,=offers
+            if obstructed:
+                self.assertEqual([x.get('work_outcome') for x in q['courses']],
+                                 [None,'OWN_ATTEMPT_UNFINISHED',None])
+                self.assertNotIn('INSTITUTIONALLY_BLOCKED',str(q))
+                self.assertNotIn('obstruction_ref',str(q))
+                if mode=='blocked_decline':return {'task':task,'candidates':[]}
+            self.assertEqual(len(q['courses']),3)
+            self.assertEqual(len(set(q['prior_episode_refs'])),6 if mode in ('relief','relief_forge') else 5)
+            self.assertNotIn('participation_digest',str(q))
+            prior=q['prior_episode_refs'] if mode!='cut_prior' else q['prior_episode_refs'][2:]
+            return {'task':task,'candidates':[{'kind':'ADD_FORM',
+                'work_care_basis_ref':'invented' if mode in ('forge','blocked_forge','relief_forge') else q['id'],
+                'formation_basis':{'experience_ref':p['experience']['ref'],
+                    'cue_refs':[q['care_sign_ref'],q['recipient_presence_ref']],
+                    'prior_episode_refs':prior,'source_form_refs':[],
+                    'retain_named_prior_episode_witnesses':True,'retain_current_receipt_witness':True},
+                'activity_refs':q['project_refs'],
+                'form':{'id':'recurrent-work-care','kind':'TENSION',
+                    'content':('Being there for Nadia need not depend only on my own wages; I have also turned to shared provision.'
+                               if mode in ('relief','relief_forge') else
+                               'Making a living and being there for Nadia recur together, but neither settles the other.'),
+                    'cues':['nadia'],'enables':['WORK','CARE']+(['DRAW_WAGE_RELIEF'] if mode in ('relief','relief_forge') else []),
+                    'scope':{'locations':['workshop'],'counterpart':'nadia'},
+                    'tendencies':[{'action':'WORK','polarity':'APPROACH'},
+                                  {'action':'WORK','polarity':'WITHHOLD'},
+                                  {'action':'CARE','polarity':'APPROACH'}]+(
+                                  [{'action':'DRAW_WAGE_RELIEF','polarity':'APPROACH'}] if mode in ('relief','relief_forge') else [])}}]}
+        svc=ValidatingSemanticService(CallbackLLMProvider(policy))
+        rt=ConstitutiveRuntime(str(path),semantic=svc)
+        try:
+            w=blank_world();w['accounts']['workshop_steward']=0. if mode=='unpaid' else 100.
+            a=adult('mother','Mother','workshop');a['body']['rest']=.99
+            a['projects']=[{'id':'work','object':'livelihood','means':['WORK'],'status':'active'},
+                          {'id':'care','object':'Nadia care','means':['CARE'],'addressed_party_ref':'nadia','status':'active'}]
+            n=newborn('nadia','Nadia','workshop');n['body']['comfort']=.1
+            peers=[adult('father','Father','workshop')] if obstructed else []
+            rt.ledger.initialize(w,[a,n,*peers])
+            if obstructed:
+                from tests.test_labor_dependency_r19 import employment_spec
+                notice=rt.register_sourcefree_work_regime(employment_spec())['terms_notice_ref']
+                for who in ('mother','father'):
+                    self.assertEqual(rt.step(who,requested_action='INSPECT',object_ref=notice)['status'],'PERFORMED')
+                    self.assertEqual(rt.step(who,requested_action='ACCEPT_WORK_TERMS')['status'],'PERFORMED')
+                if relief_mode and mode!='relief_empty':
+                    self.assertEqual(rt.step('father',requested_action='WORK')['status'],'PERFORMED')
+                    self.assertEqual(rt.step('father',requested_action='CONTRIBUTE_WAGE_RELIEF')['status'],'PERFORMED')
+            for j in range(3):
+                state.update(cycle=j,op='REST')
+                for _ in range(3):rt.step('mother',requested_action='REST')
+                state['op']='WORK'
+                if obstructed and j==1:
+                    self.assertEqual(rt.step('father',requested_action='SUSPEND_WAGE_WORK',target='mother')['status'],'PERFORMED')
+                q=rt.step('mother',requested_action='WORK') if j==1 and mode in ('interrupted','blocked_injected') else rt.step('mother')
+                self.assertEqual((q['attempt'],q['status']),('WORK','BLOCKED' if obstructed and j==1 else 'PERFORMED'))
+                if relief_mode and j==1:
+                    state['op']='DRAW_WAGE_RELIEF'
+                    rr=rt.step('mother',requested_action='DRAW_WAGE_RELIEF') if mode in ('relief_injected','relief_empty') else rt.step('mother')
+                    self.assertEqual((rr['attempt'],rr['status']),('DRAW_WAGE_RELIEF','BLOCKED' if mode=='relief_empty' else 'PERFORMED'))
+                state['op']='CARE'
+                if j==2 and mode in ('forge','cut_prior','blocked_forge','relief_forge'):
+                    before=rt.ledger.world(),rt.ledger.actors(),rt.verify()['events']
+                    with self.assertRaises(InvalidDevelopment):rt.step('mother')
+                    self.assertEqual(before,(rt.ledger.world(),rt.ledger.actors(),rt.verify()['events']))
+                    return
+                q=rt.step('mother');self.assertEqual((q['attempt'],q['status']),('CARE','PERFORMED'))
+            self.assertEqual([bool(q) for q in state['offers']],[False,False,mode not in ('interrupted','blocked_injected')])
+            a=rt.ledger.actor('mother')[1]
+            self.assertEqual('recurrent-work-care' in a['forms'],mode in ('admit','unpaid','blocked','relief','relief_ordinary'))
+            if mode in ('admit','unpaid','blocked','relief','relief_ordinary'):
+                from um_sorok_organism.historical_formation import historical_form_standing
+                f=a['forms']['recurrent-work-care'];b=f['historical_formation']['work_care_basis']
+                self.assertTrue(historical_form_standing(a,f))
+                rt.close();rt=ConstitutiveRuntime(str(path),semantic=svc)
+                a=rt.ledger.actor('mother')[1];world=rt.ledger.world()[1]
+                s=compose(materialize(a,world),actor_access(a,world))
+                self.assertIn(f['id'],{q['id'] for q in s.recruited})
+                self.assertTrue(any(q.get('action')=='WORK' for q in s.antagonisms))
+                from um_sorok_organism.historical_work_care import qualified_recurrent_work_care_refs
+                self.assertIn(b['id'],qualified_recurrent_work_care_refs(world,a))
+                for j,settlement in enumerate(b['objective_settlements']['settlements']):
+                    expected='INSTITUTIONALLY_BLOCKED' if obstructed and j==1 else 'UNPAID' if mode=='unpaid' else 'PAID'
+                    self.assertEqual(settlement['settlement_kind'],expected)
+                    bad=copy(world)
+                    if expected=='INSTITUTIONALLY_BLOCKED':
+                        self.assertNotIn('material_claim_ref',settlement)
+                        bad['work_regimes']['workshop']['work_obstructions']=[]
+                        cut=copy(a);cut['labor_dependency_encounters']=[]
+                        self.assertFalse(historical_form_standing(cut,f))
+                        self.assertIn(settlement['obstruction_ref'],s.readset)
+                        self.assertIn(b['recurrent_work_care_courses'][j]['work']['unfinished_work_ref'],s.readset)
+                    else:
+                        bad['material_claims'][settlement['material_claim_ref']-1]['controller']='different_controller'
+                    self.assertNotIn(b['id'],qualified_recurrent_work_care_refs(bad,a))
+                    self.assertNotIn(f['id'],{q['id'] for q in compose(materialize(a,bad),actor_access(a,bad)).recruited})
+                if mode=='relief_ordinary':
+                    self.assertNotIn('relief_source',b)
+                    self.assertNotIn('DRAW_WAGE_RELIEF',f['enables'])
+                if mode=='relief':
+                    self.assertNotIn('DRAW_WAGE_RELIEF',{q['action'] for q in s.candidate_actions})
+                    receipt=b['objective_settlements']['relief_transfer'];src=b['relief_source']
+                    self.assertIn(receipt['transfer_ref'],s.readset)
+                    cut=copy(world);cut['material_claims']=[q for q in cut['material_claims']
+                        if not(q.get('kind')=='TEMPORARY_WORKER_RELIEF_DRAW' and q.get('recipient')=='mother')]
+                    self.assertNotIn(b['id'],qualified_recurrent_work_care_refs(cut,a))
+                    cut=copy(a);cut['participation_history']=[q for q in cut['participation_history'] if q.get('event_ref')!=src['event_ref']]
+                    self.assertFalse(historical_form_standing(cut,f))
+                    # A fresh independently financed interruption and fresh
+                    # transfer are needed for actual subsequent exercise.
+                    state['op']='REST'
+                    rt.step('father',requested_action='REST')
+                    self.assertEqual(rt.step('father',requested_action='WORK')['status'],'PERFORMED')
+                    self.assertEqual(rt.step('father',requested_action='CONTRIBUTE_WAGE_RELIEF')['status'],'PERFORMED')
+                    self.assertEqual(rt.step('father',requested_action='SUSPEND_WAGE_WORK',target='mother')['status'],'PERFORMED')
+                    aa=rt.ledger.actor('mother')[1];ww=rt.ledger.world()[1]
+                    ss=compose(materialize(aa,ww),actor_access(aa,ww))
+                    self.assertIn(f['id'],next(q for q in ss.candidate_actions if q['action']=='DRAW_WAGE_RELIEF')['basis'])
+                    state['op']='DRAW_WAGE_RELIEF'
+                    self.assertEqual(rt.step('mother')['status'],'PERFORMED')
+                    aa=rt.ledger.actor('mother')[1];ww=rt.ledger.world()[1]
+                    self.assertEqual(aa['forms'][f['id']]['historical_formation']['work_care_basis'],b)
+                    self.assertIn(b['id'],qualified_recurrent_work_care_refs(ww,aa))
+                for pair in b['recurrent_work_care_courses']:
+                    for key in ('work','care'):
+                        q=pair[key];cut=copy(a)
+                        cut['participation_history']=[p for p in cut['participation_history'] if p.get('event_ref')!=q['event_ref']]
+                        self.assertFalse(historical_form_standing(cut,f))
+                absent=copy(world);absent['positions']['nadia']='home'
+                self.assertNotIn(f['id'],{q['id'] for q in compose(materialize(a,absent),actor_access(a,absent)).recruited})
+            self.assertTrue(rt.verify()['valid'])
+        finally:rt.close()
+
+    def test_recurrent_work_care_with_actual_institutional_interruption(self):
+        for mode in ('blocked','blocked_decline','blocked_forge','blocked_injected'):
+            with self.subTest(mode=mode),tempfile.TemporaryDirectory() as d:
+                self.interrupted_relief_arm(Path(d)/'life.db',mode)
+
+    def test_recurrent_work_care_with_actual_alternative_relief(self):
+        for mode in ('relief','relief_decline','relief_injected','relief_empty','relief_ordinary','relief_forge'):
+            with self.subTest(mode=mode),tempfile.TemporaryDirectory() as d:
+                self.interrupted_relief_arm(Path(d)/'life.db',mode)
