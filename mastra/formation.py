@@ -1408,3 +1408,46 @@ def seek_circulars(study,inquiry,record,*,common,admitted,offices,correspondence
         papers.append(pair)
         packages = reopen()
     return CorrespondenceSearch(tuple(rounds),tuple(answers),tuple(papers),packages)
+
+
+@dataclass(frozen=True)
+class Challenge:
+    readings: tuple
+    # Each round includes its own dated distribution and policy proofs.
+    rounds: tuple
+    inquiries: tuple
+    untested: tuple
+
+
+def challenge_powers(study,inquiry,record,*,common,admitted,offices,correspondence,
+                     readings,consult,lookups,budget=128,package_budget=128):
+    """Let apparent minimal blockers provoke searches for independent carriers."""
+    if type(lookups) is not int or lookups<0:
+        raise ValueError("nonnegative lookup budget required")
+    papers = tuple(readings)
+    args = dict(common=common,admitted=frozenset(admitted),offices=offices,
+                correspondence=correspondence,budget=budget,package_budget=package_budget)
+    rounds,searches = [],[]
+    tested = set()
+    # Extra warranted channels cannot make an already defeated coalition
+    # sufficient. A new minimal blocker may nevertheless contain an old one.
+    while True:
+        current = documented_circulation(study,inquiry,record,readings=papers,**args)
+        rounds.append(current)
+        _,(_,supports,failures,unfinished) = current
+        if unfinished is not None:
+            raise Held("incomplete cooperation search")
+        pending = {p.security.withdrawn for _,p in failures}-tested
+        while pending and lookups and len(searches)<package_budget:
+            cut = min(pending,key=lambda x:(len(x),sorted(x)))
+            pending.remove(cut)
+            response = seek_circulars(study,inquiry,record,readings=papers,
+                consult=consult,lookups=lookups,withdrawn=cut,**args)
+            tested.add(cut)
+            searches.append((cut,response))
+            lookups -= len(response.returns)
+            if response.readings!=papers:
+                papers = response.readings
+                break
+        else:
+            return Challenge(papers,tuple(rounds),tuple(searches),tuple(sorted(pending,key=sorted)))

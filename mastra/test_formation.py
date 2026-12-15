@@ -524,6 +524,21 @@ def test_discovered_measurement(tmp_path,monkeypatch,other):
             assert {q.event for qs in bypass.rounds[0][0] for q in qs}=={"circle",key}
             fixed = challenge("registrar")
             assert not fixed.remaining and not fixed.returns
+            from mastra.formation import challenge_powers
+            def recover(q):
+                if q.event==key and "porter" not in q.independent_of:
+                    return papers[2]
+                return None
+            changed = challenge_powers(s,result.after,roll,common=public,
+                admitted={roll,public,*papers[:4]},offices=offices,readings=acquired.readings,
+                correspondence="generated desks",consult=recover,lookups=8)
+            assert len(changed.rounds)==2 and not changed.untested
+            def blockers(stage):
+                return {p.security.withdrawn for _,p in stage[1][2]}
+            old,new = map(blockers,changed.rounds)
+            assert old-new=={frozenset(["messenger"])}
+            assert new-old=={frozenset(["messenger","porter"])}
+            assert {cut for cut,_ in changed.inquiries}==old|new
             incomplete = find(papers[1:4],answer)
             assert incomplete.returns[0][2]=="WITHHELD"
             assert incomplete.readings==(papers[3],)
