@@ -392,7 +392,7 @@ def qualified_exercised_occurrence(world,owner,use):
     occurrence=_unique([q for q in world.get('public_history',[]) if q.get('primary_occurrence_cue_ref')==sign['cue_ref']])
     if not occurrence or any(occurrence.get(k)!=v for k,v in {'actor':aid,'action':op,
                     'status':'PERFORMED','clock':ep['clock']}.items()):return None
-    if op=='ORIENT':
+    if op=='ORIENT' and use.get('use_kind')=='EXPLICIT_PROJECT_FREE_FORM_EXERCISE':
         path=_unique([p for p in _get(owner,'evidence_paths',[]) if p.get('event')==ep['event_ref']
                       and p.get('experience_ref')==ep['experience_ref']])
         binding={k:use[k] for k in ('material_orientation_receipt','ambient_orientation_feature_ref',
@@ -794,7 +794,8 @@ def require_world_qualified_formation_ancestry(world,actor,candidates):
             raise ValueError('GENERAL_DESCENDANT_UNQUALIFIED_WORLD_SOURCE')
     for q in candidates:
         basis=q.get('formation_basis') or {}
-        if 'exact_exercised_form_use_refs' not in basis:continue
+        if not any(k in basis for k in ('exact_exercised_form_use_refs',
+                'exact_exercised_world_occurrence_refs','exact_receiving_world_occurrence_ref')):continue
         ex=basis.get('experience_ref');ep=_unique([e for e in actor.get('lived_genesis_episodes',[])
             if e.get('experience_ref')==ex and e.get('actor')==actor['id']])
         if ep is None:raise ValueError('EXACT_COMPOSITION_UNRECEIVED_ACTIVITY')
@@ -2275,7 +2276,8 @@ def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_agg
     source_refs = refs(basis['source_form_refs'])
     exercised_refs=refs(basis.get('exercised_form_source_refs',[]))
     require(set(exercised_refs)<=set(source_refs),'UNNAMED_EXERCISED_FORM_SOURCE')
-    exact_composition='exact_exercised_form_use_refs' in basis
+    exact_composition=any(k in basis for k in ('exact_exercised_form_use_refs',
+        'exact_exercised_world_occurrence_refs','exact_receiving_world_occurrence_ref'))
     if exact_composition:
         require(_exact_exercised_world_claims(basis) is not None and set(exercised_refs)==set(source_refs)
                 and set(basis)==required|{'exercised_form_source_refs','exact_exercised_form_use_refs',

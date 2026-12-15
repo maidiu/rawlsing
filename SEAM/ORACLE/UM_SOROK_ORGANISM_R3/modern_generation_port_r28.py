@@ -1935,7 +1935,8 @@ def exercised_power_meaning_check(kind,v):
         r=v["ingredient_relations"]
         require("additional_ingredient_matches" in v and "source_relation" not in v
             and type(r) is list and 1<=len(r)<=8 and all(exact_keys(x,("source_form_ref","relation"))
-                and text(x["source_form_ref"],512) and x["relation"] in RECONSTITUTIVE_RELATIONS for x in r)
+                and text(x["source_form_ref"],512) and type(x["relation"]) is str
+                and x["relation"] in RECONSTITUTIVE_RELATIONS for x in r)
             and len({(x["source_form_ref"],x["relation"]) for x in r})==len(r),"GEN_EXACT_INGREDIENT_RELATIONS")
     f=v["form"]
     require(exact_keys(f,("id","kind","content","cues","enables","scope"),
@@ -2004,7 +2005,8 @@ def bind_exact_exercised_ingredients(c,q,v,packet):
         ids.append(fid);uses[fid]=uid;occurrences[fid]=row["actual_use_occurrence_ref"]
         if pid not in prior:prior.append(pid)
     from um_sorok_organism.historical_formation import RECONSTITUTIVE_RELATIONS
-    if any(r.get("source_form_ref") not in ids or r.get("relation") not in RECONSTITUTIVE_RELATIONS for r in relations):return None
+    if any(not isinstance(r,dict) or r.get("source_form_ref") not in ids
+            or not isinstance(r.get("relation"),str) or r["relation"] not in RECONSTITUTIVE_RELATIONS for r in relations):return None
     targets={r["source_form_ref"] for r in relations}
     links=[{"source_form_ref":fid,"relation":"DERIVED_FROM"} for fid in ids if fid not in targets]
     links.extend({**detached(r),"direction":"FROM_NEW_FORM"} for r in relations)
