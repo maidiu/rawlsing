@@ -748,7 +748,8 @@ def compose(constitution,access,limit=50):
         particular_portable_care=(port.get('receiving_operation')=='FEED' and port.get('receiving_location')==access.location
             and isinstance(port.get('receiving_counterpart'),str)
             and any(q.get('kind')=='coactor_present' and q.get('source_actor')==port['receiving_counterpart'] for q in access.cues))
-        if work_care or direct or particular_portable_care or inhabited_aggregate_context(f,access) or inhabited_vocal_livelihood_context(f,access):
+        from .slow_recurrence import inhabited_recurrent_context
+        if work_care or direct or particular_portable_care or inhabited_recurrent_context(f,access) or inhabited_aggregate_context(f,access) or inhabited_vocal_livelihood_context(f,access):
             active[fid]=copy(f)
     # Both historical valuation origins enter one dependency closure. Neither
     # can supply its own independently acquired practice through that closure.

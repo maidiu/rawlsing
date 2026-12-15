@@ -11,6 +11,12 @@ from um_sorok_organism.historical_formation import historical_form_standing
 
 class ParticularCare(unittest.TestCase):
     def test_native_particular_care(self):
+        self.arm(False)
+
+    def test_native_inhabited_recurrence_particular_company(self):
+        self.arm(True)
+
+    def arm(self,inhabited):
         state={'stage':'recurrence','count':0}
         def cb(task,p):
             if task=='expression':
@@ -42,7 +48,7 @@ class ParticularCare(unittest.TestCase):
                     cs=[{'kind':'ACQUIRE_RELATIONAL_MOTIF','coactivation_basis_ref':q['id'],'motif':{'source_forms':['movement1','movement2'],'locations':['home'],'cue_terms':[],'effects':[{'kind':'RELATION_MEDIATION','source':'movement1','target':'movement2','relation':'SUPPORTS','mediated_action':'REST','polarity':'APPROACH'}]}}]
                 if n==25:
                     q,=p['historically_possible_recurrent_formations']
-                    cs=[{'kind':'ADD_FORM','form':{'id':'recurrence','kind':'TENSION','content':'Room for movement includes hesitation.','cues':['performed_rest'],'enables':['REST'],'scope':{'locations':['home']},'tendencies':[{'action':'REST','polarity':'APPROACH'}]},'formation_basis':{'experience_ref':e['ref'],'cue_refs':[q['current_sign_ref']],'prior_episode_refs':q['prior_episode_refs'],'source_form_refs':[],'recurrent_configuration_basis_ref':q['id']}}]
+                    cs=[{'kind':'ADD_FORM','form':{'id':'recurrence','kind':'TENSION','content':'Room for movement includes hesitation.','cues':['performed_rest'],'enables':['REST'],'scope':{'locations':['home']},'tendencies':[{'action':'REST','polarity':'APPROACH'}]},'formation_basis':{'experience_ref':e['ref'],'cue_refs':[q['current_sign_ref']],'prior_episode_refs':q['prior_episode_refs'],'source_form_refs':[],'recurrent_configuration_basis_ref':q['id'],**({'recurrent_recruitment_mode':'INHABITED_RECEIVED_COMPANY_FIELD'} if inhabited else {})}}]
             if stage=='address' and e.get('status')=='OBSERVED':
                 q,t=next((q,t) for q in p['historically_possible_symbolic_recognitions'] for t in q['targets'] if t['form_ref']=='recurrence')
                 cs=[{'kind':'ADD_FORM','form':{'id':'meaning','kind':'MEDIATOR','content':'Space for movement need not be mine alone.','cues':['speech'],'scope':{'locations':['home']},'enables':[],'access':'articulated'},'source_links':[{'source_form_ref':'recurrence','relation':'RECRUITS','direction':'FROM_NEW_FORM'}],'formation_basis':{'experience_ref':e['ref'],'cue_refs':[q['current_sign_ref']],'prior_episode_refs':[t['origin_episode_ref']],'source_form_refs':['recurrence'],'retain_current_receipt_witness':True,'symbolic_recognition_basis_ref':q['id']}}]
@@ -61,6 +67,23 @@ class ParticularCare(unittest.TestCase):
                 self.assertIn('recurrence',r.ledger.actor('a')[1]['forms'])
                 state['stage']='rest'
                 for _ in range(8):r.step('a',requested_action='WAIT')
+                if inhabited:
+                    a=r.ledger.actor('a')[1];w=r.ledger.world()[1];f=a['forms']['recurrence']
+                    ctx=f['historical_formation']['recurrent_recruitment_context'];self.assertEqual(ctx['company_fields'],[['b']])
+                    self.assertFalse(any(q.get('kind')=='performed_rest' for q in actor_access(a,w).cues))
+                    self.assertIn(f['id'],{q['id'] for q in compose(materialize(a,w),actor_access(a,w)).recruited})
+                    cut=deepcopy(a);cut['forms'][f['id']]['historical_formation']['recurrent_recruitment_context']['company_fields']=[[]]
+                    self.assertFalse(historical_form_standing(cut,cut['forms'][f['id']]))
+                    self.assertEqual(r.step('b',requested_action='MOVE',object_ref='workshop')['status'],'PERFORMED')
+                    a=r.ledger.actor('a')[1];w=r.ledger.world()[1]
+                    self.assertTrue(historical_form_standing(materialize(a,w),f))
+                    self.assertNotIn(f['id'],{q['id'] for q in compose(materialize(a,w),actor_access(a,w)).recruited})
+                    self.assertEqual(r.step('b',requested_action='MOVE',object_ref='home')['status'],'PERFORMED')
+                    a=r.ledger.actor('a')[1];w=r.ledger.world()[1]
+                    self.assertIn(f['id'],{q['id'] for q in compose(materialize(a,w),actor_access(a,w)).recruited})
+                    r.close();r=ConstitutiveRuntime(db,semantic=ValidatingSemanticService(CallbackLLMProvider(cb)))
+                    state['stage']='elect';self.assertEqual(r.step('a')['status'],'PERFORMED')
+                    a=r.ledger.actor('a')[1];self.assertEqual(a['evidence_paths'][-1]['pre_world_operative_policy_witness_analytic_only']['historical_form_exercise']['source_form_ref'],f['id'])
                 state['stage']='address';self.assertEqual(r.step('b')['status'],'PERFORMED')
                 state['stage']='elect';self.assertEqual(r.step('a')['status'],'PERFORMED')
                 state['stage']='care';self.assertEqual(r.step('a')['status'],'PERFORMED')
