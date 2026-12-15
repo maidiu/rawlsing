@@ -1,0 +1,284 @@
+{
+  "source": "20011085314017b997bc0ec93e328d0b5980ce02",
+  "carrier": "b2847935d0c128b736c14ff1243026d05f97e154",
+  "run": 49453772685,
+  "jobs": [
+    152233502712,
+    152233502263
+  ],
+  "normal_optimized_equal": true,
+  "rows": [
+    {
+      "after": {
+        "body": {
+          "arousal": 0.34534,
+          "comfort": 0.828,
+          "illness": 0,
+          "language": 0,
+          "language_ceiling": 0.10181,
+          "motor": 0.17148,
+          "nutrition": 0.2016,
+          "pain": 0,
+          "regulation": 0.28066,
+          "rest": 0.6309,
+          "sensor": 0.40099
+        },
+        "care_count": 4,
+        "world_digest": "6f22becfb6cf2ec6762e13a434f3ff239f81fee40f721442799942e068341404"
+      },
+      "attempt": "WAIT",
+      "basis": {
+        "actor": "nadia",
+        "clock": 11,
+        "cue_terms": [
+          "care",
+          "care_given",
+          "performed_care"
+        ],
+        "current_cue_ref": "cue_fbe25b292439fed2",
+        "current_event_ref": "objective_48880aba9405b448",
+        "current_experience_ref": "experience_79ce173e16152573",
+        "episode_digest": "b9b781834ab2fec2c5ef5582a3b0afb123a5a3c1df58c7edf3d843375ab4a00d",
+        "formation_source": "LIVED_FORM_AFFECT",
+        "location": "workshop",
+        "not_conscious_reason_or_world_fact": true,
+        "object_affect_constitution": {
+          "affect_constitution_digest": "1272d8cca91afb116a273bcb6e43a681cf5a1c903d2897ff80ea0f979d29188f",
+          "depth": 3,
+          "form_ref": "lived_form_affect_d2f90386516b3be6",
+          "origin_event_ref": "objective_c9fa25a2c3593616"
+        },
+        "object_affect_ref": "lived_form_affect_d2f90386516b3be6",
+        "path_digest": "b76980452bd16ba1ee6000224efab46e5131600b958f4e96a725920912add353",
+        "private_comparison_ref": null,
+        "received_care_affect_scope": {
+          "giver_ref": "mother",
+          "location": "workshop"
+        },
+        "source_kind": "RECEIVED_SIGN"
+      },
+      "choice": {
+        "fallback": null,
+        "qualified_calls": 1,
+        "recruited": [],
+        "typed_refs": [
+          "lived_form_affect_d2f90386516b3be6",
+          "lived_form_affect_d8c499f8ec5c96a7"
+        ],
+        "typed_sources": [
+          "PARTICULAR_CALL_RECEIVED_RELIEF_AFFECT",
+          "RECONSTITUTED_PARTICULAR_CARE"
+        ],
+        "typed_status": "UNRESOLVED_PARTICULAR_CONTRADICTION"
+      },
+      "depth": null,
+      "form": null,
+      "formation": "DECLINE",
+      "parent_preserved": null,
+      "pre": {
+        "body": {
+          "arousal": 0.33547,
+          "comfort": 0.832,
+          "illness": 0,
+          "language": 0,
+          "language_ceiling": 0.10181,
+          "motor": 0.17148,
+          "nutrition": 0.2136,
+          "pain": 0,
+          "regulation": 0.28066,
+          "rest": 0.6369,
+          "sensor": 0.40099
+        },
+        "care_count": 4,
+        "world_digest": "d1670df984973f5853796448c9130f4a6a27581ba7504c2aa73f7105acee0f2e"
+      },
+      "source_cut_standing": null,
+      "status": "PERFORMED"
+    },
+    {
+      "after": {
+        "body": {
+          "arousal": 0.34534,
+          "comfort": 0.828,
+          "illness": 0,
+          "language": 0,
+          "language_ceiling": 0.10181,
+          "motor": 0.17148,
+          "nutrition": 0.2016,
+          "pain": 0,
+          "regulation": 0.28066,
+          "rest": 0.5909,
+          "sensor": 0.40099
+        },
+        "care_count": 4,
+        "world_digest": "59f910fed5080354404ec53562df05cd37b0fa137804239ab2460e3593713fbc"
+      },
+      "attempt": "SIGNAL",
+      "basis": {
+        "actor": "nadia",
+        "clock": 11,
+        "cue_terms": [
+          "care",
+          "care_given",
+          "performed_care"
+        ],
+        "current_cue_ref": "cue_fbe25b292439fed2",
+        "current_event_ref": "objective_48880aba9405b448",
+        "current_experience_ref": "experience_79ce173e16152573",
+        "episode_digest": "b9b781834ab2fec2c5ef5582a3b0afb123a5a3c1df58c7edf3d843375ab4a00d",
+        "formation_source": "LIVED_FORM_AFFECT",
+        "location": "workshop",
+        "not_conscious_reason_or_world_fact": true,
+        "object_affect_constitution": {
+          "affect_constitution_digest": "1272d8cca91afb116a273bcb6e43a681cf5a1c903d2897ff80ea0f979d29188f",
+          "depth": 3,
+          "form_ref": "lived_form_affect_d2f90386516b3be6",
+          "origin_event_ref": "objective_c9fa25a2c3593616"
+        },
+        "object_affect_ref": "lived_form_affect_d2f90386516b3be6",
+        "path_digest": "b76980452bd16ba1ee6000224efab46e5131600b958f4e96a725920912add353",
+        "private_comparison_ref": null,
+        "received_care_affect_scope": {
+          "giver_ref": "mother",
+          "location": "workshop"
+        },
+        "source_kind": "RECEIVED_SIGN"
+      },
+      "choice": {
+        "fallback": null,
+        "qualified_calls": 1,
+        "recruited": [
+          [
+            "lived_form_affect_07de0d8ba849da1b",
+            "APPROACH"
+          ]
+        ],
+        "typed_refs": [
+          "lived_form_affect_d2f90386516b3be6",
+          "lived_form_affect_d8c499f8ec5c96a7"
+        ],
+        "typed_sources": [
+          "PARTICULAR_CALL_RECEIVED_RELIEF_AFFECT",
+          "RECONSTITUTED_PARTICULAR_CARE"
+        ],
+        "typed_status": "UNRESOLVED_PARTICULAR_CONTRADICTION"
+      },
+      "depth": 4,
+      "form": "lived_form_affect_07de0d8ba849da1b",
+      "formation": "APPROACH",
+      "parent_preserved": true,
+      "pre": {
+        "body": {
+          "arousal": 0.33547,
+          "comfort": 0.832,
+          "illness": 0,
+          "language": 0,
+          "language_ceiling": 0.10181,
+          "motor": 0.17148,
+          "nutrition": 0.2136,
+          "pain": 0,
+          "regulation": 0.28066,
+          "rest": 0.6369,
+          "sensor": 0.40099
+        },
+        "care_count": 4,
+        "world_digest": "d1670df984973f5853796448c9130f4a6a27581ba7504c2aa73f7105acee0f2e"
+      },
+      "source_cut_standing": false,
+      "status": "PARTIAL"
+    },
+    {
+      "after": {
+        "body": {
+          "arousal": 0.34534,
+          "comfort": 0.828,
+          "illness": 0,
+          "language": 0,
+          "language_ceiling": 0.10181,
+          "motor": 0.17148,
+          "nutrition": 0.2016,
+          "pain": 0,
+          "regulation": 0.28066,
+          "rest": 0.6309,
+          "sensor": 0.40099
+        },
+        "care_count": 4,
+        "world_digest": "6f22becfb6cf2ec6762e13a434f3ff239f81fee40f721442799942e068341404"
+      },
+      "attempt": "WAIT",
+      "basis": {
+        "actor": "nadia",
+        "clock": 11,
+        "cue_terms": [
+          "care",
+          "care_given",
+          "performed_care"
+        ],
+        "current_cue_ref": "cue_fbe25b292439fed2",
+        "current_event_ref": "objective_48880aba9405b448",
+        "current_experience_ref": "experience_79ce173e16152573",
+        "episode_digest": "b9b781834ab2fec2c5ef5582a3b0afb123a5a3c1df58c7edf3d843375ab4a00d",
+        "formation_source": "LIVED_FORM_AFFECT",
+        "location": "workshop",
+        "not_conscious_reason_or_world_fact": true,
+        "object_affect_constitution": {
+          "affect_constitution_digest": "1272d8cca91afb116a273bcb6e43a681cf5a1c903d2897ff80ea0f979d29188f",
+          "depth": 3,
+          "form_ref": "lived_form_affect_d2f90386516b3be6",
+          "origin_event_ref": "objective_c9fa25a2c3593616"
+        },
+        "object_affect_ref": "lived_form_affect_d2f90386516b3be6",
+        "path_digest": "b76980452bd16ba1ee6000224efab46e5131600b958f4e96a725920912add353",
+        "private_comparison_ref": null,
+        "received_care_affect_scope": {
+          "giver_ref": "mother",
+          "location": "workshop"
+        },
+        "source_kind": "RECEIVED_SIGN"
+      },
+      "choice": {
+        "fallback": null,
+        "qualified_calls": 1,
+        "recruited": [
+          [
+            "lived_form_affect_07de0d8ba849da1b",
+            "WITHHOLD"
+          ]
+        ],
+        "typed_refs": [
+          "lived_form_affect_d2f90386516b3be6",
+          "lived_form_affect_d8c499f8ec5c96a7"
+        ],
+        "typed_sources": [
+          "PARTICULAR_CALL_RECEIVED_RELIEF_AFFECT",
+          "RECONSTITUTED_PARTICULAR_CARE"
+        ],
+        "typed_status": "UNRESOLVED_PARTICULAR_CONTRADICTION"
+      },
+      "depth": 4,
+      "form": "lived_form_affect_07de0d8ba849da1b",
+      "formation": "WITHHOLD",
+      "parent_preserved": true,
+      "pre": {
+        "body": {
+          "arousal": 0.33547,
+          "comfort": 0.832,
+          "illness": 0,
+          "language": 0,
+          "language_ceiling": 0.10181,
+          "motor": 0.17148,
+          "nutrition": 0.2136,
+          "pain": 0,
+          "regulation": 0.28066,
+          "rest": 0.6369,
+          "sensor": 0.40099
+        },
+        "care_count": 4,
+        "world_digest": "d1670df984973f5853796448c9130f4a6a27581ba7504c2aa73f7105acee0f2e"
+      },
+      "source_cut_standing": false,
+      "status": "PERFORMED"
+    }
+  ],
+  "scope": "Generic depth4 received-sign affect does not enter typed particular-care current; two typed historical currents remain contradictory; needy fallback null; explicit policy may elect signal. No generic override."
+}
