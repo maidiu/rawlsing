@@ -1,0 +1,217 @@
+{
+  "schema": "MINE_A_PACKET_BOUND_MODEL_ORIGIN_EXECUTION_V1",
+  "owner_head": "20011085314017b997bc0ec93e328d0b5980ce02",
+  "driver_commit": "55518ed5d2df26025733e82dc1d140a6d0f5317d",
+  "driver_blob": "e5e4094c2684cfc3094b75720ed441f435718a96",
+  "run": 49459659190,
+  "jobs": [
+    152253271755,
+    152253272066
+  ],
+  "normal_optimized_exact_equal": true,
+  "row": {
+    "acquired": false,
+    "adult_basis": {
+      "actor": "mother",
+      "clock": 20,
+      "cue_terms": [
+        "attempt_not_completed",
+        "feed",
+        "performed_feed"
+      ],
+      "current_cue_ref": "cue_3724cbaacc7acf14",
+      "current_event_ref": "objective_1c0a15f271aebed6",
+      "current_experience_ref": "experience_261e668df8182728",
+      "episode_digest": "42b214fc520460f2a3dc989ecdf9dda911077815dbd4299987038f25eb53c350",
+      "formation_source": "LIVED_FORM_AFFECT",
+      "location": "home",
+      "not_conscious_reason_or_world_fact": true,
+      "object_affect_ref": null,
+      "path_digest": "3b71e330a09196c9a111f61cc21206eb1fbb220b8fb267074866dbf4ef4f3652",
+      "private_comparison_ref": null,
+      "source_kind": "RECEIVED_SIGN"
+    },
+    "adult_choice": {
+      "active": [
+        [
+          "lived_form_affect_3f1f9136333f499c",
+          "APPROACH"
+        ]
+      ],
+      "care_options": 1
+    },
+    "adult_follow": {
+      "attempt": "CARE",
+      "care_count_after": 4,
+      "care_count_before": 3,
+      "comfort_after": 0.824,
+      "comfort_before": 0.648,
+      "nutrition_after": 0.6088,
+      "nutrition_before": 0.6208,
+      "status": "PERFORMED"
+    },
+    "adult_formed": true,
+    "adult_offers": 1,
+    "adult_orientation": "APPROACH",
+    "annotation": {
+      "currents": [
+        {
+          "affect_digest": "987254bf845bd1d03dce0cd7df2e65b721aef040deae20e35a8a4735a62a42b9",
+          "form_ref": "lived_form_affect_6fbcd5b952ba3919",
+          "orientation": "WITHHOLD",
+          "own_received_care_ref": "personally_experienced_care_ea295088d6041f35",
+          "parent_affect_ref": null,
+          "source_kind": "RECEIVED_PARTICULAR_CARE"
+        },
+        {
+          "affect_digest": "1acb4bd48e555274379832a3d18056acaa8464b16b594bce19001d589b850d89",
+          "form_ref": "lived_form_affect_a194a4922eb8822d",
+          "orientation": "APPROACH",
+          "own_received_care_ref": "personally_experienced_care_8127635741cfc3ff",
+          "parent_affect_ref": null,
+          "source_kind": "RECEIVED_PARTICULAR_CARE"
+        }
+      ],
+      "giver_ref": "mother",
+      "location": "home",
+      "not_automatic_selection_or_other_consent": true,
+      "status": "UNRESOLVED_PARTICULAR_CONTRADICTION"
+    },
+    "attempt": "FEED",
+    "child_generic_obstruction_offers": 0,
+    "comfort_after": 0.932,
+    "comfort_before": 0.816,
+    "conflict_choice": "MODEL",
+    "cross_setting": {
+      "recruited": false,
+      "standing": true
+    },
+    "father_account": 0.5,
+    "feed_orientation": "WITHHOLD",
+    "inputs": 3,
+    "later_affect": 1,
+    "later_attempt": "SIGNAL",
+    "later_care_root": true,
+    "later_held_after": 0,
+    "later_held_before": 0,
+    "later_status": "PERFORMED",
+    "neighbor_account": 0.5,
+    "nutrition_after": 0.6208,
+    "nutrition_before": 0.6208,
+    "orientation": "APPROACH",
+    "outcome": null,
+    "preworld": "1d391520ed8d417d026c154d44d77f61ddbbf9f8185491f2aaf48d30c090b91c",
+    "received_offer": 0,
+    "recovery": {
+      "buy": "BUY_FOOD",
+      "buy_status": "PERFORMED",
+      "feed": "FEED",
+      "feed_status": "PERFORMED",
+      "nutrition_after": 0.7168,
+      "nutrition_before": 0.6088,
+      "source_count_delta": 1
+    },
+    "root_count": 2,
+    "root_formed": false,
+    "root_orientations": [
+      "APPROACH",
+      "WITHHOLD"
+    ],
+    "status": "BLOCKED",
+    "workshop_food": 3
+  },
+  "applied": [
+    {
+      "digest": "57cbacb9bfb5630396fd3240a30bc998a444d5b8f3cd9fb8b431e1b90227bbfc",
+      "proposal": {
+        "practical_option_id": "historically_addressed_signal_2c285ba535a7ec2c",
+        "task": "actor_attempt"
+      },
+      "task": "actor_attempt"
+    },
+    {
+      "digest": "65f665abbaaa7a2ebfe2ea139194d151c7871b23c6bac53782fd2d8b1ed55978",
+      "proposal": {
+        "candidates": [
+          {
+            "affect_name": "relief amid holding back",
+            "basis": {
+              "actor": "nadia",
+              "clock": 31,
+              "cue_terms": [
+                "coactor_present",
+                "mother"
+              ],
+              "current_cue_ref": "cue_7d33ed9b24ab804e",
+              "current_event_ref": "objective_0758102333dba7ad",
+              "current_experience_ref": "experience_3b3c68dce6300fc3",
+              "episode_digest": "00270215bc9823162d0a2ee3eba410a78ad29a332408beb43ed1241c379d1806",
+              "formation_source": "LIVED_FORM_AFFECT",
+              "location": "home",
+              "not_conscious_reason_or_world_fact": true,
+              "object_affect_constitution": {
+                "affect_constitution_digest": "987254bf845bd1d03dce0cd7df2e65b721aef040deae20e35a8a4735a62a42b9",
+                "depth": 1,
+                "form_ref": "lived_form_affect_6fbcd5b952ba3919",
+                "origin_event_ref": "objective_fb62398ce08dc3e3"
+              },
+              "object_affect_ref": "lived_form_affect_6fbcd5b952ba3919",
+              "particular_call_relief_source": {
+                "care_ref": "personally_experienced_care_4f785e5a17207132",
+                "exercised_coregulation_source": {
+                  "actor": "nadia",
+                  "as_of_clock": 32,
+                  "care_digest": "7646e589eeaa7c5161588b85cd5c6dd1ee7c00227d4e978fddf6d28cd93d0d9f",
+                  "care_ref": "personally_experienced_care_4f785e5a17207132",
+                  "caregiver_ref": "mother",
+                  "clock": 31,
+                  "episode_digest": "00270215bc9823162d0a2ee3eba410a78ad29a332408beb43ed1241c379d1806",
+                  "episode_ref": "personally_lived_genesis_episode_872bd9a9f3e41626",
+                  "event_ref": "objective_0758102333dba7ad",
+                  "experience_ref": "experience_3b3c68dce6300fc3",
+                  "id": "exercised_coregulation_source_83c6712e2a3f2540",
+                  "location": "home",
+                  "not_knowledge_of_other_motive_or_future_response": true,
+                  "orientation_ref": "acquired_coregulation_294a9fb4e2b81c24",
+                  "original_care_digests": [
+                    "3b9e66e5aaf66738dbe04688ad43735fc56725a9391a0de9514a8468247d73f2",
+                    "9006dbee66b54c701693c23e4b2400e83d72e44346ea784c4f8040dee95b4176",
+                    "79483fc9c54f7c1012baa7490a888c345f530bd4a90321c58051e8c067085f8a",
+                    "1444b0f3e1fd6d2ed13688a852114b8a0b25797bc0c87747e344f345c327e2a7",
+                    "a6414fab44814f1f77826777147d5b1dd8238445ab22601ebfda0ccb416ea9bf"
+                  ],
+                  "participation_digest": "18eccead5fdb6288aa7e1d6aa49a6ebb1741a6c728bcb42c4f4b7509672e910b",
+                  "response_digest": "7e07e06505bad0b5e0f33b4173a61b33527969ad9f20285915ea2e756f681ca2",
+                  "response_ref": "lived_co_regulation_response_9deb464e0ed77fb5"
+                },
+                "not_love_assurance_or_future_response_inferred": true,
+                "prior_affect_digest": "987254bf845bd1d03dce0cd7df2e65b721aef040deae20e35a8a4735a62a42b9",
+                "prior_affect_ref": "lived_form_affect_6fbcd5b952ba3919",
+                "response_ref": "lived_co_regulation_response_9deb464e0ed77fb5",
+                "selected_particular_current_digest": "4d80748cff20b7d8f12288c98f80a65dc7984458bacc931e226bab09d5e65d99"
+              },
+              "path_digest": "06237e05589d1ab7185f0bf7ba1a6334d7608ab25d762efc11f97dacb583bfd3",
+              "private_comparison_ref": null,
+              "received_care_affect_scope": {
+                "giver_ref": "mother",
+                "location": "home"
+              },
+              "source_kind": "PARTICULAR_CALL_RECEIVED_RELIEF_AFFECT"
+            },
+            "course_orientation": "APPROACH",
+            "kind": "ACQUIRE_ACTIVITY_AFFECT",
+            "personal_sense": "A tentative reaching toward this familiar bodily presence is followed by easing, even alongside the earlier feeding-related holding back."
+          }
+        ],
+        "task": "development"
+      },
+      "task": "development"
+    }
+  ],
+  "limitations": [
+    "offline GPT-6.2 proposal from actual packet; no live inference endpoint",
+    "controlled fixture history and scripted independent mother response",
+    "two preliminary captures aborted without commit",
+    "not empirical human development or independent receiving"
+  ]
+}
