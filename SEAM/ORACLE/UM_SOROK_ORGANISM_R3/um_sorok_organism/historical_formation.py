@@ -3257,7 +3257,6 @@ def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_agg
     if 'recurrent_configuration_basis_ref' in basis:
         from .slow_recurrence import requalify_issued_recurrent_formation
         recurrence=requalify_issued_recurrent_formation(actor,experience,event_ref,basis['recurrent_configuration_basis_ref'],issued_recurrent_formations)
-        require(any(isinstance(q,dict) and q.get('id')==basis['recurrent_configuration_basis_ref'] for q in issued_recurrent_formations),'UNISSUED_RECURRENT_CONFIGURATION_SOURCE')
         require(recurrence is not None,'UNQUALIFIED_RECURRENT_CONFIGURATION_SOURCE')
         require(set(basis)==required|{'recurrent_configuration_basis_ref'}
                 and set(candidate)=={'kind','form','formation_basis'} and candidate['kind']=='ADD_FORM'
@@ -3277,9 +3276,11 @@ def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_agg
                     'DIRECT_RECURRENT_CONFIGURATION_NO_NEW_MEANS')
             retain_prior=retain_current=True
     if symbolic_participation is not None:
+        from .slow_recurrence import symbolic_participation_scope
         require(private is None and symbolic is None and not links and not activity_refs and not new_undertaking
                 and form.get('kind')=='TENSION' and bool(form.get('tendencies'))
-                and scope=={'locations':[symbolic_participation['location']]}
+                and scope==symbolic_participation_scope(symbolic_participation)
+                and (not symbolic_participation.get('receiving_care') or form.get('enables')==[])
                 and effects=={symbolic_participation['receiving_operation']}
                 and triggers<=set().union(*(terms(c) for c in selected))
                 and all({t.casefold() for t in tnd.get('cue_terms',[])}<=set().union(*(terms(c) for c in selected))

@@ -770,7 +770,7 @@ def symbolic_participation_sources(owner,event,experience_ref,*,expected=None,so
 
     The elected target is the operative ground recorded by the incumbent
     project-free owner. The articulation was actually co-recruited via a
-    qualified positive graph edge, not itself a newly granted motor skill.
+    qualified positive or competing graph edge, not itself a newly granted motor skill.
     The receiving activity supplies its own means and material outcome.
     """
     from .historical_formation import (_receiving_exercise,project_free_formation_source_rows,
@@ -779,10 +779,14 @@ def symbolic_participation_sources(owner,event,experience_ref,*,expected=None,so
     actor=owner if isinstance(owner,dict) else {**vars(owner),'id':owner.actor}
     if source_stands is not None and expected is None:return []
     now=_receiving_exercise(actor,event,experience_ref)
-    if (not now or type(now.get('clock')) is not int or now.get('selected_project_refs')!=[]
-            or now.get('selected_addressed_party_ref') is not None
+    if (not now or type(now.get('clock')) is not int
             or now.get('actor_felt_attempt') in (None,'WAIT','SPEAK','MOVE')):return []
-    clock=now['clock'];site=now['location'];op=now['actor_felt_attempt']
+    clock=now['clock'];site=now['location'];op=now['actor_felt_attempt'];care=None
+    if op=='CARE':
+        from .historical_work_care import _source
+        care=_source(actor,now,'CARE')
+        if care is None:return []
+    elif now.get('selected_project_refs')!=[] or now.get('selected_addressed_party_ref') is not None:return []
     paths=actor.get('evidence_paths',[]);forms=actor.get('forms',{})
     current=[p for p in paths if p.get('event')==event and p.get('experience_ref')==experience_ref]
     if len(current)!=1:return []
@@ -790,7 +794,10 @@ def symbolic_participation_sources(owner,event,experience_ref,*,expected=None,so
     signs=sorted({q['cue_ref'] for q in now.get('personally_perceived_sign_sources',[])
                   if q.get('kind')=='performed_'+op.lower() and q.get('source_actor')==actor['id']
                   and q.get('cue_ref') in path.get('received_cue_refs',[])})
-    if not signs or path.get('own_action')!=op or path.get('selected_project_refs')!=[] or path.get('practical_option_ref')!=now.get('selected_practical_option_ref'):return []
+    if not signs or path.get('own_action')!=op or path.get('selected_project_refs')!=now.get('selected_project_refs') or path.get('practical_option_ref')!=now.get('selected_practical_option_ref'):return []
+    if care:
+        if signs!=[care['own_sign_ref']] or care['presence_ref'] not in path.get('received_cue_refs',[]):return []
+        signs=sorted(set(signs+[care['presence_ref']]))
     part=[p for p in actor.get('participation_history',[]) if p.get('actor')==actor['id']
           and p.get('event_ref')==event and p.get('experience_ref')==experience_ref
           and p.get('own_attempted_operation')==op and p.get('own_status')=='PERFORMED']
@@ -857,6 +864,7 @@ def symbolic_participation_sources(owner,event,experience_ref,*,expected=None,so
                     'source_coactivation_digest':digest(receipt),'edge':copy(row),
                     'not_transferred_skill_assent_or_sole_cause':True}
             if material_kind:fields.update(target_formation_kind=material_kind,world_qualified_participation_required=True)
+            if care:fields.update(receiving_care=copy(care),world_qualified_participation_required=True,not_new_care_project_or_recipient_assent=True)
             candidate={'id':stable_id('symbolic_participation_source',fields),**fields}
             if expected is None or candidate==expected:out.append(candidate)
             if expected is None and len(out)>=4:return out
@@ -881,6 +889,20 @@ def requalify_issued_symbolic_participation(actor,experience,event,issued,ref):
 
 
 
+def symbolic_participation_scope(b):
+    scope={'locations':[b.get('location')]}
+    if 'receiving_care' in b:
+        care=b['receiving_care']
+        if not isinstance(care,dict) or not isinstance(care.get('target'),str) or not care['target']:return None
+        scope['counterpart']=care['target']
+    return scope
+
+def symbolic_care_available(form,access):
+    b=(form.get('historical_formation') or {}).get('symbolic_participation_basis') or {}
+    care=b.get('receiving_care')
+    return care is None or (isinstance(care,dict) and (form.get('scope') or {}).get('counterpart')==care.get('target')
+        and any(q.get('kind')=='coactor_present' and q.get('source_actor')==care.get('target') for q in access.cues))
+
 def symbolic_participation_standing(owner,form,formation,*,source_stands=None):
     b=formation.get('symbolic_participation_basis')
     if b is None:return True
@@ -894,6 +916,7 @@ def symbolic_participation_standing(owner,form,formation,*,source_stands=None):
             or formation.get('retained_prior_episode_dependency') is not True
             or formation.get('retained_current_receipt_dependency') is not True
             or formation.get('activity_refs') or formation.get('new_undertaking_ref')):return False
+    if b.get('receiving_care') is not None and (form.get('enables')!=[] or symbolic_participation_scope(b) is None):return False
     if b.get('world_qualified_participation_required'):
         refs=owner.get('qualified_symbolic_participation_world_refs') if isinstance(owner,dict) else owner.qualified_symbolic_participation_world_refs
         if refs is not None and b.get('id') not in refs:return False
@@ -924,7 +947,8 @@ def world_symbolic_participation_standing(world,owner,b):
     """
     from .historical_formation import qualified_exercised_occurrence
     family=b.get('target_formation_kind')
-    if family not in ('AGGREGATE_PRACTICE','ACTUALLY_FORMED_SYMBOLIC_PARTICIPATION') or b.get('world_qualified_participation_required') is not True:return False
+    care=b.get('receiving_care')
+    if (family not in ('AGGREGATE_PRACTICE','ACTUALLY_FORMED_SYMBOLIC_PARTICIPATION') and not (family is None and isinstance(care,dict))) or b.get('world_qualified_participation_required') is not True:return False
     if family=='ACTUALLY_FORMED_SYMBOLIC_PARTICIPATION':
         target=owner.get('forms',{}).get(b.get('target_ref'),{})
         basis=(target.get('historical_formation') or {}).get('symbolic_participation_basis',{})
@@ -933,9 +957,13 @@ def world_symbolic_participation_standing(world,owner,b):
     if not prior or prior['actor']!=b.get('actor') or prior['operation']!=b.get('source_operation') or prior['occurrence_clock']>=b.get('clock',-1):return False
     signs=b.get('current_sign_refs')
     if not isinstance(signs,list) or not signs:return False
+    if care is not None:
+        if (not isinstance(care,dict) or b.get('receiving_operation')!='CARE' or care.get('clock')!=b.get('clock') or care.get('location')!=b.get('location') or not isinstance(care.get('own_sign_ref'),str) or not isinstance(care.get('presence_ref'),str) or signs!=sorted({care['own_sign_ref'],care['presence_ref']})):return False
+        signs=[care['own_sign_ref']]
     for sign in signs:
         rows=[r for r in world.get('public_history',[]) if r.get('primary_occurrence_cue_ref')==sign]
         if len(rows)!=1 or any(rows[0].get(k)!=v for k,v in {'actor':b.get('actor'),'action':b.get('receiving_operation'),'status':'PERFORMED','clock':b.get('clock')}.items()):return False
+        if care is not None and (rows[0].get('target')!=care.get('target') or rows[0].get('outcome')!='CARE_GIVEN'):return False
     return True
 
 

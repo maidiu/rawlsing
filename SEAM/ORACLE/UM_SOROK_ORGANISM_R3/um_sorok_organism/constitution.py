@@ -630,6 +630,8 @@ def compose(constitution,access,limit=50):
         if not historical_source_stands(f):return False
         from .slow_recurrence import symbolic_scope_available
         if not symbolic_scope_available(f,access.location):return False
+        from .slow_recurrence import symbolic_care_available
+        if not symbolic_care_available(f,access):return False
         from .standing_earned import particular_shortfall_solicited
         if not particular_shortfall_solicited(f,access):return False
         formation=f.get('historical_formation') or {}
