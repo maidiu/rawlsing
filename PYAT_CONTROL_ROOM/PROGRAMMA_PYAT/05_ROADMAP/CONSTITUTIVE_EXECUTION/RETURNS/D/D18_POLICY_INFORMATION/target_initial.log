@@ -1,0 +1,397 @@
+F
+=================================== FAILURES ===================================
+____________________ test_actual_guarded_target_information ____________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-14/test_actual_guarded_target_inf0')
+
+    def test_actual_guarded_target_information(tmp_path):
+        left,l,le=source(tmp_path/'left','ALIGNED')
+        right,r,re=source(tmp_path/'right','OPPOSED')
+        studies={'left':left,'right':right}
+        # The two 16-member source subsets cannot overlap (opposed Y/P), so this
+        # separately admitted modeled target has exactly two unobserved members.
+        p=premise(studies,34);kw,_,_=relation_bundle(p,(l,r))
+        current=[kw['resolver']];kw['resolver']=lambda:current[0]
+        f,receipt=bind_native(studies,p,**kw)
+        b,dom,_=f.evidence();arms=[];models=[];conditions=[]
+        for i in range(2):
+            a=Field('work',str(i),3,{'hours':1},(
+                Activity('entry',0,('p',),'arrival'),
+                Activity('a',2,('p','firm'),'work permit',uses={'hours':1},veto=('firm',))))
+            c=Field('care',str(i),3,{'time':1},(
+                Activity('b',2,('p','bureau'),'care permit',uses={'time':1},veto=('bureau',)),))
+            x=Binding(a.scope,(('hours','hour'),),(('entry','entry'),('a','a')),
+                      (('p','p'),('firm','firm')),(),'shared resource')
+            y=Binding(c.scope,(('time','hour'),),(('b','b'),),
+                      (('p','p'),('bureau','bureau')),(),'shared resource')
+            joint=Conjunction('joint',str(i),3,(x,y),'matched acts and one bearer')
+            rec=Record(a.scope,0,(('entry',True),),'independent baseline')
+            def model(field,act):
+                axes=tuple((k,f.refs[k],f.meanings[k]) for k in ('left','right'))
+                return Correspondence(b,field.scope,axes,(Participation(act,'p',match(left=0,right=0),
+                        'independently stipulated target eligibility outside observed subsets'),),'hypothetical target')
+            m,n=model(a,'a'),model(c,'b')
+            j=assemble(f,(a,c),joint,((rec,()),(None,())),(m,n),admitted=(joint,x,y,rec,m,n));arms.append(j)
+            cs=tuple(Condition(j.field.scope,k,'p','left',p.sources[0].snapshot,
+                               match(Y=canonical_json(str(v))),False,'explicit mapped attribute, NOT source membership')
+                     for k,v in [('a',1),('b',0)])
+            conditions.extend(cs)
+            models.append(restrict(f,j,cs,admitted=(p,j.correspondence,j.history.record,*cs)))
+        offices=tuple((k,'office') for k in ('entry','a','b'))
+        base=Premise(tuple(map(describe,arms)),b,offices,(),0,'matched acts','same bearer','fixed baseline reports')
+        pp=replace(base,arms=tuple(describe(j,m) for j,m in zip(arms,models)))
+        ad=(p,base,pp,*models,*conditions,*(a.correspondence for a in arms),*(a.history.record for a in arms))
+        offers=(('A',),('B',),('left','right'))
+        spec=Information(pp,tuple(('common',q) for q in offers),0,('office',),'hypothetical public baseline information')
+        demands={'service':(('a',),('b',))}
+        original=secure(f,arms,base,demands,minimum=1,admitted=ad,robust_budget=8)
+        actual=secure(f,arms,pp,demands,minimum=1,admitted=(*ad,spec),prospective=tuple(models),
+                      offers=offers,robust_budget=8,information=spec)
+        assert actual.conclusion=='ALL_COHORTS' and actual.material.guaranteed_same==1
+        assert original.robust.conclusion=='ONE_POLICY_ALL_COHORTS'
+        assert actual.robust.conclusion=='NO_ONE_POLICY'
+>       assert actual.history==original.history and actual.material==original.material
+E       AssertionError: assert (((('joint', '...', 1),)), ())) == ((('joint', '...', 1),)), ()))
+E         
+E         Full diff:
+E           (
+E               (
+E                   (
+E                       'joint',
+E                       '0',
+E                       3,
+E                       '966afd19379eba99dfb383562ef526e2f0ead6922b4b654a61231693fb26efbe',
+E                   ),
+E                   Prefix(
+E                       record=Record(
+E                                  scope=(
+E                                            'joint',
+E                                            '0',
+E                                            3,
+E                                            '52dcf754610ea71c062f82577902f00ec9c29c903eec94ee908846d2eb3ddd28',
+E                                        ),
+E                                  through=0,
+E                                  decisions=(
+E                                                (
+E                                                    'entry',
+E                                                    True,
+E                                                ),
+E                                            ),
+E                                  source='1ee9d352bc03088177e77d17c936cf77108a44f59b5b30eed68109ba86098a22',
+E                              ),
+E                       occurred=frozenset({
+E                                    'entry',
+E                                }),
+E                       remaining=(
+E                                     (
+E                                         'hour',
+E                                         1,
+E                                     ),
+E                                 ),
+E                   ),
+E                   (),
+E               ),
+E               (
+E                   (
+E                       'joint',
+E                       '1',
+E                       3,
+E                       '29bb984abee1c0febda487809859b6efab6c1e064c777a6d2b8bf16f686d5084',
+E                   ),
+E                   Prefix(
+E                       record=Record(
+E                                  scope=(
+E                                            'joint',
+E                                            '1',
+E                                            3,
+E                                            '3ca8e4925ccfffadd25f33c2ebba1ca5efe6fef9e30e671d8405c7a3978ea97e',
+E                                        ),
+E                                  through=0,
+E                                  decisions=(
+E                                                (
+E                                                    'entry',
+E                                                    True,
+E                                                ),
+E                                            ),
+E                                  source='e5c8e89590f5cd6d601723d8d7936a3c0e84ffe08035bd6117a60bed64a04f52',
+E                              ),
+E                       occurred=frozenset({
+E                                    'entry',
+E                                }),
+E                       remaining=(
+E                                     (
+E                                         'hour',
+E                                         1,
+E                                     ),
+E                                 ),
+E                   ),
+E                   (),
+E               ),
+E           ) and Security(scop... 1), given=()) == Security(scop... 1), given=())
+E         
+E         Omitting 10 identical items, use -vv to show
+E         Differing attributes:
+E         ['strategies']
+E         
+E         Drill down into differing attribute strategies:
+E           strategies: (Strategy(controllers=frozenset({'firm'}), branches=((('a', 'fc5160aabbf6ffde0067ada0a5d155fcd250a7f3034fdfca562519b3e97d2c3c'), ('entry', 'fe654b52c5c231fed34c7d95e00d3a2a6618d990d74a740d5f48b6cee71f0b1b')), (('a', '3fb62b43c0441dabd12503f6c485d49d82a3b1b41898c95fc60df3f3690c8abd'), ('entry', 'da5207ac6e4851a10bca216ab9b09db95fcf0520246bc0810e9769dcdcb3c6f3')))), Strategy(controllers=frozenset({'bureau'}), branches=((('b', 'c01540cb6ab2d002d2dc5227fd8623e5e21ee0bd1a03bbc9a751bb44d924c826'), ('entry', 'fe654b52c5c231fed34c7d95e00d3a2a6618d990d74a740d5f48b6cee71f0b1b')), (('b', 'b3026838ed9f8dbb23c33cfdfc9af5420af2c612b4751712a5c6dee09eebcc4b'), ('entry', 'da5207ac6e4851a10bca216ab9b09db95fcf0520246bc0810e9769dcdcb3c6f3'))))) != (Strategy(controllers=frozenset({'bureau'}), branches=((('b', 'c01540cb6ab2d002d2dc5227fd8623e5e21ee0bd1a03bbc9a751bb44d924c826'), ('entry', 'fe654b52c5c231fed34c7d95e00d3a2a6618d990d74a740d5f48b6cee71f0b1b')), (('b', 'b3026838ed9f8dbb23c33cfdfc9af5420af2c612b4751712a5c6dee09eebcc4b'), ('entry', 'da5207ac6e4851a10bca216ab9b09db95fcf0520246bc0810e9769dcdcb3c6f3')))), Strategy(controllers=frozenset({'firm'}), branches=((('a', 'fc5160aabbf6ffde0067ada0a5d155fcd250a7f3034fdfca562519b3e97d2c3c'), ('entry', 'fe654b52c5c231fed34c7d95e00d3a2a6618d990d74a740d5f48b6cee71f0b1b')), (('a', '3fb62b43c0441dabd12503f6c485d49d82a3b1b41898c95fc60df3f3690c8abd'), ('entry', 'da5207ac6e4851a10bca216ab9b09db95fcf0520246bc0810e9769dcdcb3c6f3')))))
+E           At index 0 diff: Strategy(controllers=frozenset({'firm'}), branches=((('a', 'fc5160aabbf6ffde0067ada0a5d155fcd250a7f3034fdfca562519b3e97d2c3c'), ('entry', 'fe654b52c5c231fed34c7d95e00d3a2a6618d990d74a740d5f48b6cee71f0b1b')), (('a', '3fb62b43c0441dabd12503f6c485d49d82a3b1b41898c95fc60df3f3690c8abd'), ('entry', 'da5207ac6e4851a10bca216ab9b09db95fcf0520246bc0810e9769dcdcb3c6f3')))) != Strategy(controllers=frozenset({'bureau'}), branches=((('b', 'c01540cb6ab2d002d2dc5227fd8623e5e21ee0bd1a03bbc9a751bb44d924c826'), ('entry', 'fe654b52c5c231fed34c7d95e00d3a2a6618d990d74a740d5f48b6cee71f0b1b')), (('b', 'b3026838ed9f8dbb23c33cfdfc9af5420af2c612b4751712a5c6dee09eebcc4b'), ('entry', 'da5207ac6e4851a10bca216ab9b09db95fcf0520246bc0810e9769dcdcb3c6f3'))))
+E           
+E           Full diff:
+E             (
+E           +     Strategy(
+E           +         controllers=frozenset({
+E           +                         'firm',
+E           +                     }),
+E           +         branches=(
+E           +                      (
+E           +                          (
+E           +                              'a',
+E           +                              'fc5160aabbf6ffde0067ada0a5d155fcd250a7f3034fdfca562519b3e97d2c3c',
+E           +                          ),
+E           +                          (
+E           +                              'entry',
+E           +                              'fe654b52c5c231fed34c7d95e00d3a2a6618d990d74a740d5f48b6cee71f0b1b',
+E           +                          ),
+E           +                      ),
+E           +                      (
+E           +                          (
+E           +                              'a',
+E           +                              '3fb62b43c0441dabd12503f6c485d49d82a3b1b41898c95fc60df3f3690c8abd',
+E           +                          ),
+E           +                          (
+E           +                              'entry',
+E           +                              'da5207ac6e4851a10bca216ab9b09db95fcf0520246bc0810e9769dcdcb3c6f3',
+E           +                          ),
+E           +                      ),
+E           +                  ),
+E           +     ),
+E                 Strategy(
+E                     controllers=frozenset({
+E                                     'bureau',
+E                                 }),
+E                     branches=(
+E                                  (
+E                                      (
+E                                          'b',
+E                                          'c01540cb6ab2d002d2dc5227fd8623e5e21ee0bd1a03bbc9a751bb44d924c826',
+E                                      ),
+E                                      (
+E                                          'entry',
+E                                          'fe654b52c5c231fed34c7d95e00d3a2a6618d990d74a740d5f48b6cee71f0b1b',
+E                                      ),
+E                                  ),
+E                                  (
+E                                      (
+E                                          'b',
+E                                          'b3026838ed9f8dbb23c33cfdfc9af5420af2c612b4751712a5c6dee09eebcc4b',
+E                                      ),
+E                                      (
+E                                          'entry',
+E                                          'da5207ac6e4851a10bca216ab9b09db95fcf0520246bc0810e9769dcdcb3c6f3',
+E                                      ),
+E                                  ),
+E                              ),
+E                 ),
+E           -     Strategy(
+E           -         controllers=frozenset({
+E           -                         'firm',
+E           -                     }),
+E           -         branches=(
+E           -                      (
+E           -                          (
+E           -                              'a',
+E           -                              'fc5160aabbf6ffde0067ada0a5d155fcd250a7f3034fdfca562519b3e97d2c3c',
+E           -                          ),
+E           -                          (
+E           -                              'entry',
+E           -                              'fe654b52c5c231fed34c7d95e00d3a2a6618d990d74a740d5f48b6cee71f0b1b',
+E           -                          ),
+E           -                      ),
+E           -                      (
+E           -                          (
+E           -                              'a',
+E           -                              '3fb62b43c0441dabd12503f6c485d49d82a3b1b41898c95fc60df3f3690c8abd',
+E           -                          ),
+E           -                          (
+E           -                              'entry',
+E           -                              'da5207ac6e4851a10bca216ab9b09db95fcf0520246bc0810e9769dcdcb3c6f3',
+E           -                          ),
+E           -                      ),
+E           -                  ),
+E           -     ),
+E             ))
+
+test_guarded_target_information.py:68: AssertionError
+=========================== short test summary info ============================
+FAILED test_guarded_target_information.py::test_actual_guarded_target_information - AssertionError: assert (((('joint', '...', 1),)), ())) == ((('joint', '...', 1),)), ()))
+  
+  Full diff:
+    (
+        (
+            (
+                'joint',
+                '0',
+                3,
+                '966afd19379eba99dfb383562ef526e2f0ead6922b4b654a61231693fb26efbe',
+            ),
+            Prefix(
+                record=Record(
+                           scope=(
+                                     'joint',
+                                     '0',
+                                     3,
+                                     '52dcf754610ea71c062f82577902f00ec9c29c903eec94ee908846d2eb3ddd28',
+                                 ),
+                           through=0,
+                           decisions=(
+                                         (
+                                             'entry',
+                                             True,
+                                         ),
+                                     ),
+                           source='1ee9d352bc03088177e77d17c936cf77108a44f59b5b30eed68109ba86098a22',
+                       ),
+                occurred=frozenset({
+                             'entry',
+                         }),
+                remaining=(
+                              (
+                                  'hour',
+                                  1,
+                              ),
+                          ),
+            ),
+            (),
+        ),
+        (
+            (
+                'joint',
+                '1',
+                3,
+                '29bb984abee1c0febda487809859b6efab6c1e064c777a6d2b8bf16f686d5084',
+            ),
+            Prefix(
+                record=Record(
+                           scope=(
+                                     'joint',
+                                     '1',
+                                     3,
+                                     '3ca8e4925ccfffadd25f33c2ebba1ca5efe6fef9e30e671d8405c7a3978ea97e',
+                                 ),
+                           through=0,
+                           decisions=(
+                                         (
+                                             'entry',
+                                             True,
+                                         ),
+                                     ),
+                           source='e5c8e89590f5cd6d601723d8d7936a3c0e84ffe08035bd6117a60bed64a04f52',
+                       ),
+                occurred=frozenset({
+                             'entry',
+                         }),
+                remaining=(
+                              (
+                                  'hour',
+                                  1,
+                              ),
+                          ),
+            ),
+            (),
+        ),
+    ) and Security(scop... 1), given=()) == Security(scop... 1), given=())
+  
+  Omitting 10 identical items, use -vv to show
+  Differing attributes:
+  ['strategies']
+  
+  Drill down into differing attribute strategies:
+    strategies: (Strategy(controllers=frozenset({'firm'}), branches=((('a', 'fc5160aabbf6ffde0067ada0a5d155fcd250a7f3034fdfca562519b3e97d2c3c'), ('entry', 'fe654b52c5c231fed34c7d95e00d3a2a6618d990d74a740d5f48b6cee71f0b1b')), (('a', '3fb62b43c0441dabd12503f6c485d49d82a3b1b41898c95fc60df3f3690c8abd'), ('entry', 'da5207ac6e4851a10bca216ab9b09db95fcf0520246bc0810e9769dcdcb3c6f3')))), Strategy(controllers=frozenset({'bureau'}), branches=((('b', 'c01540cb6ab2d002d2dc5227fd8623e5e21ee0bd1a03bbc9a751bb44d924c826'), ('entry', 'fe654b52c5c231fed34c7d95e00d3a2a6618d990d74a740d5f48b6cee71f0b1b')), (('b', 'b3026838ed9f8dbb23c33cfdfc9af5420af2c612b4751712a5c6dee09eebcc4b'), ('entry', 'da5207ac6e4851a10bca216ab9b09db95fcf0520246bc0810e9769dcdcb3c6f3'))))) != (Strategy(controllers=frozenset({'bureau'}), branches=((('b', 'c01540cb6ab2d002d2dc5227fd8623e5e21ee0bd1a03bbc9a751bb44d924c826'), ('entry', 'fe654b52c5c231fed34c7d95e00d3a2a6618d990d74a740d5f48b6cee71f0b1b')), (('b', 'b3026838ed9f8dbb23c33cfdfc9af5420af2c612b4751712a5c6dee09eebcc4b'), ('entry', 'da5207ac6e4851a10bca216ab9b09db95fcf0520246bc0810e9769dcdcb3c6f3')))), Strategy(controllers=frozenset({'firm'}), branches=((('a', 'fc5160aabbf6ffde0067ada0a5d155fcd250a7f3034fdfca562519b3e97d2c3c'), ('entry', 'fe654b52c5c231fed34c7d95e00d3a2a6618d990d74a740d5f48b6cee71f0b1b')), (('a', '3fb62b43c0441dabd12503f6c485d49d82a3b1b41898c95fc60df3f3690c8abd'), ('entry', 'da5207ac6e4851a10bca216ab9b09db95fcf0520246bc0810e9769dcdcb3c6f3')))))
+    At index 0 diff: Strategy(controllers=frozenset({'firm'}), branches=((('a', 'fc5160aabbf6ffde0067ada0a5d155fcd250a7f3034fdfca562519b3e97d2c3c'), ('entry', 'fe654b52c5c231fed34c7d95e00d3a2a6618d990d74a740d5f48b6cee71f0b1b')), (('a', '3fb62b43c0441dabd12503f6c485d49d82a3b1b41898c95fc60df3f3690c8abd'), ('entry', 'da5207ac6e4851a10bca216ab9b09db95fcf0520246bc0810e9769dcdcb3c6f3')))) != Strategy(controllers=frozenset({'bureau'}), branches=((('b', 'c01540cb6ab2d002d2dc5227fd8623e5e21ee0bd1a03bbc9a751bb44d924c826'), ('entry', 'fe654b52c5c231fed34c7d95e00d3a2a6618d990d74a740d5f48b6cee71f0b1b')), (('b', 'b3026838ed9f8dbb23c33cfdfc9af5420af2c612b4751712a5c6dee09eebcc4b'), ('entry', 'da5207ac6e4851a10bca216ab9b09db95fcf0520246bc0810e9769dcdcb3c6f3'))))
+    
+    Full diff:
+      (
+    +     Strategy(
+    +         controllers=frozenset({
+    +                         'firm',
+    +                     }),
+    +         branches=(
+    +                      (
+    +                          (
+    +                              'a',
+    +                              'fc5160aabbf6ffde0067ada0a5d155fcd250a7f3034fdfca562519b3e97d2c3c',
+    +                          ),
+    +                          (
+    +                              'entry',
+    +                              'fe654b52c5c231fed34c7d95e00d3a2a6618d990d74a740d5f48b6cee71f0b1b',
+    +                          ),
+    +                      ),
+    +                      (
+    +                          (
+    +                              'a',
+    +                              '3fb62b43c0441dabd12503f6c485d49d82a3b1b41898c95fc60df3f3690c8abd',
+    +                          ),
+    +                          (
+    +                              'entry',
+    +                              'da5207ac6e4851a10bca216ab9b09db95fcf0520246bc0810e9769dcdcb3c6f3',
+    +                          ),
+    +                      ),
+    +                  ),
+    +     ),
+          Strategy(
+              controllers=frozenset({
+                              'bureau',
+                          }),
+              branches=(
+                           (
+                               (
+                                   'b',
+                                   'c01540cb6ab2d002d2dc5227fd8623e5e21ee0bd1a03bbc9a751bb44d924c826',
+                               ),
+                               (
+                                   'entry',
+                                   'fe654b52c5c231fed34c7d95e00d3a2a6618d990d74a740d5f48b6cee71f0b1b',
+                               ),
+                           ),
+                           (
+                               (
+                                   'b',
+                                   'b3026838ed9f8dbb23c33cfdfc9af5420af2c612b4751712a5c6dee09eebcc4b',
+                               ),
+                               (
+                                   'entry',
+                                   'da5207ac6e4851a10bca216ab9b09db95fcf0520246bc0810e9769dcdcb3c6f3',
+                               ),
+                           ),
+                       ),
+          ),
+    -     Strategy(
+    -         controllers=frozenset({
+    -                         'firm',
+    -                     }),
+    -         branches=(
+    -                      (
+    -                          (
+    -                              'a',
+    -                              'fc5160aabbf6ffde0067ada0a5d155fcd250a7f3034fdfca562519b3e97d2c3c',
+    -                          ),
+    -                          (
+    -                              'entry',
+    -                              'fe654b52c5c231fed34c7d95e00d3a2a6618d990d74a740d5f48b6cee71f0b1b',
+    -                          ),
+    -                      ),
+    -                      (
+    -                          (
+    -                              'a',
+    -                              '3fb62b43c0441dabd12503f6c485d49d82a3b1b41898c95fc60df3f3690c8abd',
+    -                          ),
+    -                          (
+    -                              'entry',
+    -                              'da5207ac6e4851a10bca216ab9b09db95fcf0520246bc0810e9769dcdcb3c6f3',
+    -                          ),
+    -                      ),
+    -                  ),
+    -     ),
+      ))
+1 failed in 3.69s
