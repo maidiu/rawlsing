@@ -240,6 +240,11 @@ class HouseholdAdultCulturalRecurrence(unittest.TestCase):
                     aid=p['actor']['id'] if 'actor' in p else None
                     if task=='expression':return {'task':task,'surface':'Ordinary life.'}
                     if task=='actor_attempt':
+                        if conversational and ctl['phase']=='child_in_cultural_setting' and aid=='nadia':
+                            out=self.bridge(task,p,'child_cultural_setting_action')
+                            selected=[q for q in p['practical_options'] if q['option_id']==out.get('practical_option_id')]
+                            ctl['child_selected']=selected[0]['operation'] if selected else out.get('action')
+                            return out
                         if ctl['phase']=='later' and aid=='mother':
                             opts=[q for q in p.get('practical_options',[]) if q.get('received_singing_memory_choice')]
                             ctl['options']=deepcopy(opts)
@@ -247,6 +252,8 @@ class HouseholdAdultCulturalRecurrence(unittest.TestCase):
                             if exercise and opts:return {'task':task,'practical_option_id':opts[0]['option_id']}
                         return {'task':task,'action':'REFUSE' if p.get('requesting_actor') else 'WAIT'}
                     self.assertEqual(task,'development')
+                    if conversational and ctl['phase']=='child_in_cultural_setting' and aid=='nadia':
+                        out=self.bridge(task,p,'child_cultural_setting_development');ctl['child_development']=deepcopy(out);return out
                     if ctl['phase'] in ('feed','care') and aid=='nadia':
                         bases=[q for q in p.get('historically_possible_lived_affects',[]) if q['source_kind']=='RECEIVED_PARTICULAR_CARE']
                         if bases:return {'task':task,'candidates':[{'kind':'ACQUIRE_ACTIVITY_AFFECT','basis':bases[0],
@@ -330,6 +337,17 @@ class HouseholdAdultCulturalRecurrence(unittest.TestCase):
                     child_received_mother=read_personally_received_cultural_contacts(r.ledger,'nadia',10,11)['contacts']
                     self.assertEqual([x['other_as_received'] for x in child_received_mother],['mother'] if exercise else [])
                     self.assertFalse(any(x.get('own_experience_ref')==q.get('experience_ref') for x in child_received_mother for q in child.get('lived_genesis_episodes',[])))
+                    child_act=None
+                    if conversational:
+                        snap=(r.ledger.world(),r.ledger.actors(),r.ledger.events())
+                        ctl['phase']='child_in_cultural_setting'
+                        try:child_act=r.step('nadia')
+                        except self.CaptureComplete as e:
+                            self.assertEqual((r.ledger.world(),r.ledger.actors(),r.ledger.events()),snap)
+                            captures.append(str(e));continue
+                        self.assertEqual(child_act['attempt'],ctl['child_selected'])
+                        self.assertEqual(child_act['status'],'PERFORMED')
+                        self.assertTrue(r.verify()['valid'])
                     ctl['phase']='quiet'
                     self.assertEqual(r.step('mother',requested_action='CARRY_CHILD',target='nadia',object_ref='home')['status'],'PERFORMED')
                     child=r.ledger.actor('nadia')[1];w=world()
@@ -339,6 +357,7 @@ class HouseholdAdultCulturalRecurrence(unittest.TestCase):
                     self.assertTrue(r.verify()['valid'])
                     row={'acquire':acquire,'exercise':exercise,'conversational':conversational,'preworld':pre,'mother_received':received['mother'],
                          'child_received_mother_after_own_choice':child_received_mother,'child_prior_care_recruited_at_home':sorted(active & {f['id'] for f in roots}),
+                         'child_own_cultural_setting_action':None if child_act is None else {'attempt':child_act['attempt'],'status':child_act['status'],'development_proposal':ctl.get('child_development')},
                          'nadia_received':received['nadia'],'mother_memory_offers':ctl['mother_offers'],
                          'child_memory_offers':ctl['child_offers'],'memory_ref':memories[0]['id'] if memories else None,
                          'actual_attempt':result['attempt'],'actual_status':result['status'],'selected':selected,
