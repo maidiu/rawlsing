@@ -1265,18 +1265,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 1bc27f4cc91fc252152c5ba97c1a7d39685f9318
-      - name: Exact JOB155-157 actual child particular and plural care and prior pair binding
+          ref: 3fe01779aade417ab88cd9d057e6ac80553844b5
+      - name: Exact JOB155-158 child plural care and later adult particular costly care
         working-directory: SEAM/ORACLE/UM_SOROK_ORGANISM_R3
         run: |
-          test "$(git rev-parse HEAD)" = "1bc27f4cc91fc252152c5ba97c1a7d39685f9318"
-          test "$(git hash-object modern_generation_port_r28.py)" = "91804e2a65863c15ee399033f1f6597c3c2fefb8"
-          test "$(git hash-object um_sorok_organism/inference_handoffs.py)" = "433749105edfbc957a69eb44d150b97592a0833d"
+          test "$(git rev-parse HEAD)" = "3fe01779aade417ab88cd9d057e6ac80553844b5"
+          test "$(git hash-object modern_generation_port_r28.py)" = "c0a3dbb1a649d073b43903b34c77f6e192d73d21"
+          test "$(git hash-object um_sorok_organism/inference_handoffs.py)" = "7a525efb0efe652e93b5def9ea9881dae77791f8"
           test "$(git hash-object um_sorok_organism/semantics.py)" = "6f2d6c929328c2127cfa8a2c7cd093332146637a"
+          test "$(git hash-object tests/native_b_r87_care_commitment.py)" = "dd5563d9ddae7c43a6a6e90b61f7f73245e3776d"
+          test "$(git hash-object tests/test_inference_costly_care.py)" = "2c063b39e6727a68663d47464ff839f8613e0f46"
           export PYTHONPATH="$PWD:$PWD/tests:$GITHUB_WORKSPACE/SEAM/NEIGHBORMULCH:$GITHUB_WORKSPACE/SEAM/NEIGHBORMULCH/tests:$GITHUB_WORKSPACE/WORKER_RETURNS/SOROK-P6-ONE-LIVING-HOUSE-R1"
           status=0
-          python -m unittest test_inference_care_exploration test_inference_plural_care_configuration -v || status=$?
-          python -O -m unittest test_inference_care_exploration test_inference_plural_care_configuration -v || status=$?
+          python -m unittest test_inference_care_exploration test_inference_plural_care_configuration test_inference_costly_care -v || status=$?
+          python -O -m unittest test_inference_care_exploration test_inference_plural_care_configuration test_inference_costly_care -v || status=$?
           test "$status" = 0
 
   h16-r23:
