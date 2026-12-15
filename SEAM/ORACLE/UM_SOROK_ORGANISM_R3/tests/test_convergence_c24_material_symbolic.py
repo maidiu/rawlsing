@@ -12,6 +12,12 @@ from um_sorok_organism.constitution import materialize,actor_access,compose
 
 class MaterialSymbolic(unittest.TestCase):
     def test_native_aggregate_then_addressed_meaning(self):
+        self.arm(False)
+
+    def test_native_aggregate_competing_symbolic_participation(self):
+        self.arm(True)
+
+    def arm(self,competition):
         stage={'op':'SIGNAL','form':False,'speech':False,'other':None,'reply':'SPEAK','vocal':False};seen=[]
         def cb(task,p):
             aid=p.get('actor',{}).get('id')
@@ -44,11 +50,12 @@ class MaterialSymbolic(unittest.TestCase):
                 seen.extend(deepcopy(rows))
                 if rows:
                     q,t=rows[0]
-                    cs.append({'kind':'ADD_FORM','form':{'id':'song-meaning','kind':'MEDIATOR','content':'Song is a way to enjoy movement.','cues':['speech'],'scope':{'locations':['home']},'enables':[],'access':'articulated'},'source_links':[{'source_form_ref':'play','relation':'RECRUITS','direction':'FROM_NEW_FORM'}],'formation_basis':{'experience_ref':e['ref'],'cue_refs':[q['current_sign_ref']],'prior_episode_refs':[t['origin_episode_ref']],'source_form_refs':['play'],'retain_current_receipt_witness':True,'symbolic_recognition_basis_ref':q['id']}})
+                    cs.append({'kind':'ADD_FORM','form':{'id':'song-meaning','kind':'MEDIATOR','content':'Song is a way to enjoy movement.','cues':['speech'],'scope':{'locations':['home']},'enables':[],'access':'articulated'},'source_links':[{'source_form_ref':'play','relation':'COMPETES' if competition else 'RECRUITS','direction':'FROM_NEW_FORM'}],'formation_basis':{'experience_ref':e['ref'],'cue_refs':[q['current_sign_ref']],'prior_episode_refs':[t['origin_episode_ref']],'source_form_refs':['play'],'retain_current_receipt_witness':True,'symbolic_recognition_basis_ref':q['id']}})
             if aid=='nadia' and stage.get('receive'):
                 rows=[q for q in p.get('historically_possible_symbolic_participations',[]) if q['target_ref']=='play' and q['mediator_ref']=='song-meaning']
                 self.assertEqual(len(rows),1,p.keys());q=rows[0]
                 self.assertEqual((q['source_operation'],q['receiving_operation'],q['target_formation_kind']),('SING','REST','AGGREGATE_PRACTICE'))
+                self.assertEqual(q['edge'].get('competing_relation'),'COMPETES' if competition else None)
                 cs.append({'kind':'ADD_FORM','form':{'id':'song-rest','kind':'TENSION','content':'Rest can sustain the pleasure of song.','cues':['performed_rest'],'scope':{'locations':['home']},'enables':['REST'],'tendencies':[{'action':'REST','polarity':'APPROACH'}]},'formation_basis':{'experience_ref':e['ref'],'cue_refs':q['current_sign_refs'],'prior_episode_refs':[q['source_episode_ref']],'source_form_refs':[q['mediator_ref'],q['target_ref']],'retain_named_prior_episode_witnesses':True,'retain_current_receipt_witness':True,'symbolic_participation_basis_ref':q['id']}})
             return {'task':task,'candidates':cs}
         svc=ValidatingSemanticService(CallbackLLMProvider(cb))
@@ -98,6 +105,10 @@ class MaterialSymbolic(unittest.TestCase):
                 a=child();w=r.ledger.world()[1];self.assertTrue(seen);self.assertEqual(seen[-1][1]['target_formation_kind'],'AGGREGATE_PRACTICE')
                 g=a['forms']['song-meaning'];self.assertTrue(historical_form_standing(materialize(a,w),g))
                 self.assertIn(g['id'],{q['id'] for q in compose(materialize(a,w),actor_access(a,w)).recruited})
+                if competition:
+                    sit=compose(materialize(a,w),actor_access(a,w))
+                    self.assertIn('play',{q['id'] for q in sit.recruited})
+                    self.assertIn({'a':'song-meaning','b':'play','reason':'ADMITTED_COMPETITION'},sit.disagreements)
                 stage.update(speech=False,exercise=True,other=None);self.assertEqual(r.step('nadia')['status'],'PERFORMED')
                 stage.update(exercise=False,receive=True,op='REST');self.assertEqual(r.step('nadia')['status'],'PERFORMED')
                 a=child();w=r.ledger.world()[1];h=a['forms']['song-rest'];basis=h['historical_formation']['symbolic_participation_basis']

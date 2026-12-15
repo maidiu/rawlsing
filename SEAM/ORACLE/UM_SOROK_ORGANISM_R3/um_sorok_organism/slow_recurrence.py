@@ -687,6 +687,7 @@ def symbolic_recognition_solicited(form,access):
 # in the exercise of an already acquired power, and that actual exercise may
 # subsequently become a historical ingredient of a different activity.
 _POSITIVE_SYMBOLIC_EDGES=frozenset(('RECRUITS','SUPPORTS','ACTIVATES','REINFORCES'))
+_SYMBOLIC_PARTICIPATION_EDGES=_POSITIVE_SYMBOLIC_EDGES|{'COMPETES'}
 
 
 def _symbolic_edge_identity(link):
@@ -697,8 +698,9 @@ def _symbolic_edge_identity(link):
 def freeze_symbolic_course_edges(constitution,situated,location):
     """Compact pre-world witness using the existing qualified graph.
 
-    The first construction admits original positive edges only, not revised
-    or quarantined routes. Co-recruitment is not necessary-cause proof.
+    Original positive routes and actually co-recruited competition qualify.
+    Competition does not recruit the target. No revised, quarantined or
+    vetoed route qualifies; co-recruitment is not necessary-cause proof.
     """
     from .relational_metabolism import situated_relation_links,quarantine_pairs
     active={q['id'] for q in situated['recruited']}
@@ -711,16 +713,19 @@ def freeze_symbolic_course_edges(constitution,situated,location):
     for link in links:
         source,target=link.get('source'),link.get('target')
         if (source not in active or target not in active or (source,target) in partitions
-                or link.get('relation') not in _POSITIVE_SYMBOLIC_EDGES
+                or link.get('relation') not in _SYMBOLIC_PARTICIPATION_EDGES
                 or link.get('contexts')!=[location]
                 or link.get('historically_reconstitutive_edge') is not True
                 or link.get('relational_history') or link.get('contextual_revaluations')):continue
+        competition=link['relation']=='COMPETES'
+        if competition and not any(q.get('a')==source and q.get('b')==target and q.get('reason')=='ADMITTED_COMPETITION' for q in situated.get('disagreements',[])):continue
         f=forms[source];formation=f.get('historical_formation') or {}
         if not formation.get('symbolic_recognition_basis') or target not in formation.get('source_form_refs',[]):continue
         row={'actor':constitution.actor,'choice_clock':constitution.clock,'location':location,
              'mediator_ref':source,'target_ref':target,'edge_ref':link['id'],
              'edge_digest':digest(_symbolic_edge_identity(link)),
              'mediator_meaning_digest':digest(f['content']),
+             **({'competing_relation':'COMPETES'} if competition else {}),
              'not_sole_cause_or_actor_self_account':True}
         out.append({'id':stable_id('symbolic_course_edge',row),**row})
     return sorted(out,key=lambda q:q['id'])[:16]
@@ -753,7 +758,8 @@ def _historical_symbolic_edge(actor,row,path_index,*,source_stands=None):
         initial['relation']=hist[0].get('relation')
         initial['contexts']=hist[0].get('contexts')
     initial.pop('relational_history',None);initial.pop('contextual_revaluations',None)
-    return (initial.get('relation') in _POSITIVE_SYMBOLIC_EDGES
+    return (initial.get('relation') in _SYMBOLIC_PARTICIPATION_EDGES
+            and (row.get('competing_relation')=='COMPETES' if initial['relation']=='COMPETES' else 'competing_relation' not in row)
             and initial.get('contexts')==[row.get('location')]
             and digest(_symbolic_edge_identity(initial))==row.get('edge_digest')
             and reconstitutive_link_standing(actor,initial,**({'source_stands':source_stands} if source_stands is not None else {})))
