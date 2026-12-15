@@ -669,11 +669,15 @@ def _formation_ingredient_group_offers(group):
     if first[3] is None:
         primary=next((s for s in group if s[:3]==first[:3] and s[3] is not None),first)
     distinct=[];uncertain=[]
+    recorded_configurations={sig[:3] for sig in group if sig[3] is not None}
     for sig,offer in group.items():
         if sig==primary:continue
-        # A changed received configuration is a real contrast even when
-        # either meaning is unknown. Missing meaning alone is not.
-        target=distinct if (sig[:3]!=primary[:3] or
+        # Unknown meaning is a coverage distinction whenever the same
+        # actual configuration has recorded substance, not just when it
+        # matches the primary offer. It remains an eligible fallback.
+        # A configuration with only unknown meanings is still distinct.
+        coverage_only=(sig[3] is None and sig[:3] in recorded_configurations)
+        target=distinct if not coverage_only and (sig[:3]!=primary[:3] or
             (sig[3] is not None and primary[3] is not None)) else uncertain
         if len(target)<2:target.append(offer)
     return group[primary],distinct,uncertain

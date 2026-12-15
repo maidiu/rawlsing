@@ -52,6 +52,21 @@ class IngredientCoverage(unittest.TestCase):
         self.assertEqual(set(self.read([use('base','care'),use('same','care')])),{'base'})
         self.assertEqual(set(self.read([use('base','care'),use('unknown')])),{'base','unknown'})
 
+    def test_secondary_context_unknown_does_not_displace_known_expression(self):
+        for rows in ([use('base','care'),use('threat_unknown',other='c'),
+                      use('threat','threat','c'),use('expression','achievement','d')],
+                     [use('base','care'),use('threat','threat','c'),
+                      use('threat_unknown',other='c'),use('expression','achievement','d')]):
+            with self.subTest(rows=[u['id'] for u in rows]):
+                q=self.read(rows)
+                self.assertEqual(set(q),{'base','threat','expression'})
+
+    def test_secondary_unknown_remains_when_capacity_available(self):
+        q=self.read([use('base','care'),use('threat_unknown',other='c'),
+                     use('threat','threat','c')])
+        self.assertEqual(set(q),{'base','threat','threat_unknown'})
+        self.assertNotIn('semantic_substance_at_exercise',q['threat_unknown']['historical_ingredient'])
+
     def test_global_budget_and_cross_setting(self):
         groups=[[use('base','care'),use('unknown')],
                 [use('second','care'),use('different','achievement'),use('other','care','c')],
