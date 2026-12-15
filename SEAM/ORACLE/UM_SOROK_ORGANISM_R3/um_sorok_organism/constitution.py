@@ -708,6 +708,9 @@ def compose(constitution,access,limit=50):
         if (f.get('historical_formation') or {}).get('symbolic_recognition_basis'):
             from .slow_recurrence import symbolic_recognition_solicited
             direct=symbolic_recognition_solicited(f,access)
+        if (f.get('historical_formation') or {}).get('work_care_obstruction_basis'):
+            from .historical_work_care import work_care_obstruction_solicited
+            direct=work_care_obstruction_solicited(f,access)
         if work_care or direct or inhabited_aggregate_context(f,access) or inhabited_vocal_livelihood_context(f,access):
             active[fid]=copy(f)
     # Both historical valuation origins enter one dependency closure. Neither
@@ -1417,6 +1420,11 @@ def compose(constitution,access,limit=50):
     for f in active.values():
         formation=f.get('historical_formation') or {}
         work_care=formation.get('work_care_basis') or {}
+        obstruction=formation.get('work_care_obstruction_basis')
+        if obstruction:
+            candidate_history_refs.update(obstruction[k] for k in ('id','target_form_ref','target_work_care_ref','target_origin_episode_ref','work_project_ref'))
+            candidate_history_refs.update(obstruction['receiving'][k] for k in ('episode_ref','event_ref','experience_ref','sign_ref','failure_ref'))
+            candidate_history_refs.update(obstruction['objective_work_obstruction'][k] for k in ('id','obstruction_ref'))
         if work_care.get('objective_settlements'):
             candidate_history_refs.add(work_care['objective_settlements']['id'])
         for pair in work_care.get('recurrent_work_care_courses',[]):

@@ -1407,6 +1407,11 @@ def _relation_revision_basis(actor, link, experience, event_ref, current, prior_
     elif not signs:return None
     witness=_relation_revision_witness(actor,receipt)
     if witness is None:return None
+    work_care_revision=None
+    if link.get('evidence',{}).get('work_care_obstruction_basis'):
+        from .historical_work_care import reopened_work_care_course
+        work_care_revision=reopened_work_care_course(actor,link,event_ref,experience['ref'])
+        if not work_care_revision or current!=work_care_revision:return None
     material_revision=None
     if link.get('evidence',{}).get('material_cultural_reconstitution_basis'):
         from .historical_vocal_livelihood import material_cultural_revision_receipt
@@ -1418,10 +1423,20 @@ def _relation_revision_basis(actor, link, experience, event_ref, current, prior_
             'origin_receipt_digest':digest(link['evidence']),'current_receipt':receipt,
             'current_witness':witness,'situated_relation_witness':copy(current),
             **({'material_cultural_revision_receipt':material_revision} if material_revision else {}),
+            **({'work_care_reopening_receipt':work_care_revision} if work_care_revision else {}),
             'not_conscious_reason_or_objective_world_fact':True}
 
 
 def _valid_relation_revision_current(current, basis):
+    if isinstance(current,dict) and current.get('kind')=='REOPENED_WORK_CARE_COURSE':
+        return (current==basis.get('work_care_reopening_receipt')
+                and current.get('relation_ref')==basis.get('relation_ref')
+                and current.get('source_form_ref')==basis.get('source_form_ref')
+                and current.get('target_form_ref')==basis.get('target_form_ref')
+                and current.get('relation')==basis.get('previous_relation')
+                and current.get('current_event_ref')==basis.get('current_receipt',{}).get('event')
+                and current.get('current_experience_ref')==basis.get('current_receipt',{}).get('experience_ref')
+                and current.get('current_sign_ref') in {q.get('ref') for q in basis.get('current_receipt',{}).get('received_signs',[])})
     if isinstance(current,dict) and current.get('kind')=='PRIVATE_RELATION_OBJECT':
         w=basis.get('current_witness',{});o=w.get('relation_object',{})
         return (w.get('kind')=='ACTUAL_PRIVATE_RELATION_COMPARISON' and current.get('comparison_ref')==basis.get('current_receipt',{}).get('private_comparison_ref')
@@ -1484,6 +1499,12 @@ def project_reconstitutive_relation_revisions(actor, link):
             fresh=material_cultural_revision_receipt(actor,link,current)
             refs=actor.get('qualified_vocal_livelihood_source_refs')
             if not fresh or fresh!=b.get('material_cultural_revision_receipt') or (refs is not None and rev['basis_ref'] not in refs):break
+        if link.get('evidence',{}).get('work_care_obstruction_basis'):
+            from .historical_work_care import reopened_work_care_course,reopening_receipt_shape
+            fresh=reopened_work_care_course(actor,{**link,'relation':relation},current['event'],current['experience_ref'])
+            refs=actor.get('qualified_recurrent_work_care_refs')
+            if (not fresh or fresh!=b.get('work_care_reopening_receipt') or not reopening_receipt_shape(b)
+                    or (refs is not None and rev['basis_ref'] not in refs)):break
         cw=b.get('situated_relation_witness',{})
         if cw.get('kind')=='RENEWED_NONDECLARATIVE_FORMATIVE_SOURCES' and _nondeclarative_relation_revision_current(actor,link,current,relation)!=cw:break
         accepted.append(copy(old));relation=new;prior=rev['id'];rank=new_rank
@@ -1680,6 +1701,10 @@ def possible_reconstitutive_relation_revisions(actor,experience,event_ref,select
                 receipt={'event':event_ref,'experience_ref':experience['ref'],'nondeclarative_representation_ref':rec['id']}
                 renewed=_nondeclarative_relation_revision_current(actor,link,receipt,link['relation'])
                 if renewed is not None:currents=[renewed]
+        if link.get('evidence',{}).get('work_care_obstruction_basis'):
+            from .historical_work_care import reopened_work_care_course
+            renewed=reopened_work_care_course(actor,link,event_ref,experience['ref'])
+            currents=[renewed] if renewed else []
         if len(currents)!=1:continue
         prior=(link.get('relational_history') or [{}])[-1].get('reconstitutive_revision',{}).get('id')
         b=_relation_revision_basis(actor,link,experience,event_ref,currents[0],prior)
@@ -1719,7 +1744,12 @@ def qualify_reconstitutive_relation_revision(actor,link,experience,event_ref,can
     require(projected.get('relational_history',[])==link.get('relational_history',[])
             and projected['relation']==link['relation'],'RECONSTITUTIVE_RELATION_REVISION_SEVERED_PREFIX')
     prior=(link.get('relational_history') or [{}])[-1].get('reconstitutive_revision',{}).get('id')
-    require(_relation_revision_basis(actor,link,experience,event_ref,b['situated_relation_witness'],prior)==b
+    local=b
+    if link.get('evidence',{}).get('work_care_obstruction_basis'):
+        from .historical_work_care import reopening_receipt_shape
+        require(reopening_receipt_shape(b),'WORK_CARE_REOPENING_WORLD_RECEIPT_REQUIRED')
+        local={k:v for k,v in b.items() if k!='objective_work_reopening'}
+    require(_relation_revision_basis(actor,link,experience,event_ref,b['situated_relation_witness'],prior)==local
             and _valid_relation_revision_current(b['situated_relation_witness'],b)
             and offer['basis_ref']==stable_id('reconstitutive_relation_revision_basis',b),
             'RECONSTITUTIVE_RELATION_REVISION_STALE')
@@ -2186,6 +2216,9 @@ def _local_historical_form_standing(owner, form):
     if (b:=formation.get('work_care_basis')) is not None:
         from .historical_work_care import work_care_formation_standing
         if not work_care_formation_standing(owner,form,formation):return False
+    if 'work_care_obstruction_basis' in formation:
+        from .historical_work_care import work_care_obstruction_standing
+        if not work_care_obstruction_standing(owner,form,formation):return False
     if (b:=formation.get('symbolic_means_basis')) is not None:
         from .historical_symbolic_means import symbolic_basis_standing
         view=owner

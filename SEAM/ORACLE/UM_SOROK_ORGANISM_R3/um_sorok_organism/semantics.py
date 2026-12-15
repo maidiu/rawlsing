@@ -429,10 +429,34 @@ class HeuristicSemanticProvider:
                     'semantic_grade':self.grade}
         raise ValueError('UNSUPPORTED_SEMANTIC_TASK:'+task)
 
+def _semantic_private_settlement_projection(value):
+    """Remove the new RŪḤ audit-only settlement detail at the model boundary.
+
+    The actor-facing development packet intentionally carries personal
+    episode handles. Full forms and graph evidence may also enter a later
+    packet; redact their nested objective receipts, without mutating native
+    state or changing the actor's own actually received signs. Keep the
+    stable source handle only. This is not a general privacy certification.
+    """
+    if isinstance(value,list):
+        return [_semantic_private_settlement_projection(q) for q in value]
+    if isinstance(value,dict):
+        out={}
+        for k,v in value.items():
+            if (k in ('objective_settlements','objective_work_obstruction','objective_work_reopening')
+                    and isinstance(v,dict)
+                    and (v.get('not_actor_accessible_account_or_current_work_permission') is True
+                         or v.get('not_actor_knowledge_of_hidden_cause') is True)):
+                out[k]={'id':v.get('id'),'audit_only_details_withheld':True}
+            else:out[k]=_semantic_private_settlement_projection(v)
+        return out
+    return value
+
+
 class ValidatingSemanticService:
     def __init__(self,provider=None): self.provider=provider or HeuristicSemanticProvider()
     def proposal(self,task,packet):
-        out=self.provider.propose(task,packet)
+        out=self.provider.propose(task,_semantic_private_settlement_projection(packet))
         if not isinstance(out,dict):raise ValueError('BAD_SEMANTIC_PACKET')
         if (task=='actor_attempt' and 'action' not in out
                 and 'practical_option_id' not in out

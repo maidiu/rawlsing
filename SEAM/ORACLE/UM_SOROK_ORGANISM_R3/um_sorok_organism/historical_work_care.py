@@ -203,10 +203,22 @@ def issue_world_recurrent_work_care(world,actor,experience,event_ref):
 def qualified_recurrent_work_care_refs(world,actor):
     out=set()
     for f in actor.get('forms',{}).values():
-        b=(f.get('historical_formation') or {}).get('work_care_basis') or {}
-        if 'recurrent_work_care_courses' not in b:continue
-        if (work_care_standing(actor,b) and _world_recurrent_work_care_receipt(world,actor,b)==b.get('objective_settlements')):
-            out.add(b['id'])
+        h=f.get('historical_formation') or {};b=h.get('work_care_basis') or {}
+        if 'recurrent_work_care_courses' in b:
+            if (work_care_standing(actor,b) and _world_recurrent_work_care_receipt(world,actor,b)==b.get('objective_settlements')):
+                out.add(b['id'])
+        elif (b:=h.get('work_care_obstruction_basis')) is not None:
+            if (_obstruction_local_standing(actor,b) and _world_work_care_obstruction(world,actor,b)==b.get('objective_work_obstruction')):
+                out.add(b['id'])
+    # Native graph revisions of the obstruction edge use the same
+    # world-qualified historical projection; no separate psychology store.
+    for link in actor.get('links',[]):
+        if not (link.get('evidence') or {}).get('work_care_obstruction_basis'):continue
+        for old in link.get('relational_history',[]):
+            rev=old.get('reconstitutive_revision') or {};basis=rev.get('basis') or {}
+            if (rev.get('basis_ref')==stable_id('reconstitutive_relation_revision_basis',basis)
+                    and world_work_care_reopening_standing(world,actor,link,basis)):
+                out.add(rev['basis_ref'])
     return sorted(out)
 
 
@@ -352,3 +364,204 @@ def work_care_attention(owner,access,active_forms):
         cue=_one([q for q in access.cues if q.get('kind')=='coactor_present' and q.get('source_actor')==b['care']['target']])
         if cue:rows.append({'form_ref':fid,'basis_ref':b['id'],'cue_ref':cue['id'],'not_actual_attention_or_shared_motive':True})
     return rows
+
+
+def _work_care_obstruction_sources(owner,event,experience,*,target_ref=None):
+    """An actual unfinished attempt at an already constituted work course."""
+    from .livelihood_history import selected_unfinished_work_receipt
+    from .historical_formation import historical_form_standing
+    blocked=selected_unfinished_work_receipt(owner,event,experience)
+    if not blocked:return []
+    out=[]
+    for ref,f in sorted(_get(owner,'forms',{}).items()):
+        if target_ref is not None and ref!=target_ref:continue
+        formation=f.get('historical_formation') or {};b=formation.get('work_care_basis') or {}
+        if ('recurrent_work_care_courses' not in b or b['work']['project_ref']!=blocked['project_ref']
+                or b['work']['location']!=blocked['location'] or b['care']['clock']>=blocked['clock']
+                or f.get('origin')!=[b['care']['event_ref']] or not historical_form_standing(owner,f)):continue
+        fields={'actor':_aid(owner),'target_form_ref':ref,'target_meaning':f['content'],
+                'target_formation_digest':digest(formation),'target_work_care_ref':b['id'],
+                'target_origin_episode_ref':b['care']['episode_ref'],
+                'recipient_ref':b['care']['target'],'location':blocked['location'],
+                'work_project_ref':blocked['project_ref'],'receiving':blocked,
+                'not_proof_of_employer_motive_or_required_revaluation':True}
+        out.append({'id':stable_id('work_care_obstruction_source',fields),**fields})
+        if len(out)>=4:break
+    return out
+
+
+def _world_work_care_obstruction(world,actor,source):
+    from .labor_dependency import qualified_work_obstruction
+    try:
+        original=actor['forms'][source['target_form_ref']]['historical_formation']['work_care_basis']
+        q=source['receiving'];row=qualified_work_obstruction(world,actor['id'],q['location'],q['clock'],q['sign_ref'])
+        if (not row or original['id']!=source['target_work_care_ref']
+                or _world_recurrent_work_care_receipt(world,actor,original)!=original.get('objective_settlements')):return None
+        if any(world['material_claims'][s['material_claim_ref']-1]['controller']!=row['opening']['controller']
+               for s in original['objective_settlements']['settlements']):return None
+        fields={'source_ref':source['id'],'obstruction_ref':row['id'],'obstruction_digest':digest(row),
+                'not_actor_knowledge_of_hidden_cause':True}
+        return {'id':stable_id('work_care_obstruction_world_receipt',fields),**fields}
+    except (KeyError,TypeError,ValueError,IndexError):return None
+
+
+def issue_world_work_care_obstructions(world,actor,experience,event):
+    if (experience.get('actor')!=actor['id'] or experience.get('own_action')!='WORK'
+            or experience.get('status')!='BLOCKED' or experience.get('participated') is not True):return []
+    seen={q['id'] for q in experience.get('perceived_cues',[])}
+    out=[]
+    for b in _work_care_obstruction_sources(actor,event,experience['ref']):
+        if b['receiving']['sign_ref'] not in seen:continue
+        receipt=_world_work_care_obstruction(world,actor,b)
+        if receipt:out.append({**b,'objective_work_obstruction':receipt})
+    return out
+
+
+def work_care_obstruction_offers(issued):
+    return [{'id':b['id'],'target_form_ref':b['target_form_ref'],'target_meaning':b['target_meaning'],
+             'prior_episode_ref':b['target_origin_episode_ref'],'current_sign_ref':b['receiving']['sign_ref'],
+             'location':b['location'],'recipient_ref':b['recipient_ref'],
+             'not_required_revaluation':True} for b in issued]
+
+
+def _obstruction_local_standing(owner,b):
+    if not isinstance(b,dict):return False
+    receipt=b.get('objective_work_obstruction')
+    local={k:v for k,v in b.items() if k!='objective_work_obstruction'}
+    q=b.get('receiving')
+    if not isinstance(q,dict) or not isinstance(b.get('target_form_ref'),str):return False
+    if (not isinstance(receipt,dict) or receipt.get('source_ref')!=b.get('id')
+            or receipt.get('not_actor_knowledge_of_hidden_cause') is not True
+            or receipt.get('id')!=stable_id('work_care_obstruction_world_receipt',{k:v for k,v in receipt.items() if k!='id'})):return False
+    return local in _work_care_obstruction_sources(owner,q.get('event_ref'),q.get('experience_ref'),target_ref=b['target_form_ref'])
+
+
+def _obstruction_formation_shape(form,formation,b):
+    q=b['receiving'];links=formation.get('reconstitutive_source_links',[])
+    return (formation.get('event')==q['event_ref'] and formation.get('experience_ref')==q['experience_ref']
+            and formation.get('source_form_refs')==[b['target_form_ref']]
+            and [p.get('ref') for p in formation.get('prior_episodes',[])]==[b['target_origin_episode_ref']]
+            and [p.get('ref') for p in formation.get('received_signs',[])]==[q['sign_ref']]
+            and formation.get('retained_prior_episode_dependency') is True
+            and formation.get('retained_current_receipt_dependency') is True
+            and formation.get('qualified_operations')==[] and not formation.get('activity_refs')
+            and not formation.get('new_undertaking_ref')
+            and form.get('kind')=='MEDIATOR' and form.get('enables')==[] and not form.get('tendencies')
+            and form.get('cues')==['attempt_not_completed'] and form.get('scope')=={'locations':[b['location']]}
+            and len(links)==1 and links[0].get('source_form_ref')==b['target_form_ref']
+            and links[0].get('contexts')==[b['location']])
+
+
+def qualify_work_care_obstruction(actor,experience,event,candidate,form,formation,issued):
+    b=_one([q for q in issued if q.get('id')==candidate.get('work_care_obstruction_basis_ref')])
+    if (not b or not _obstruction_local_standing(actor,b)
+            or b['receiving']['event_ref']!=event or b['receiving']['experience_ref']!=experience['ref']):
+        raise ValueError('UNISSUED_WORK_CARE_OBSTRUCTION')
+    if (candidate.get('kind')!='ADD_FORM'
+            or set(candidate)!={'kind','form','formation_basis','source_links','work_care_obstruction_basis_ref'}
+            or not _obstruction_formation_shape(form,formation,b)):
+        raise ValueError('WORK_CARE_OBSTRUCTION_REQUIRES_PARTICULAR_RECONSTITUTION')
+    return copy(b)
+
+
+def work_care_obstruction_standing(owner,form,formation):
+    b=formation.get('work_care_obstruction_basis')
+    if not _obstruction_local_standing(owner,b):return False
+    refs=_get(owner,'qualified_recurrent_work_care_refs')
+    return (refs is None or b['id'] in refs) and _obstruction_formation_shape(form,formation,b)
+
+
+def work_care_obstruction_solicited(form,access):
+    b=(form.get('historical_formation') or {}).get('work_care_obstruction_basis')
+    if not b:return False
+    return any(q.get('kind')=='performed_work' and q.get('source_actor')==access.actor
+               and q.get('description')=='ATTEMPT_NOT_COMPLETED' for q in access.cues)
+
+
+def reopened_work_care_course(owner,link,event,experience):
+    """An actually resumed own work course, not merely renewed permission.
+
+    A prior obstruction need not be currently recruited. Its own historical
+    relation becomes a potential object of revaluation through subsequent
+    actual exercise. The old experience and its underlying meaning survive.
+    """
+    b=(link.get('evidence') or {}).get('work_care_obstruction_basis')
+    if not isinstance(b,dict) or not _obstruction_local_standing(owner,b):return None
+    source=_get(owner,'forms',{}).get(link.get('source'))
+    if (not source or (source.get('historical_formation') or {}).get('work_care_obstruction_basis')!=b
+            or link.get('target')!=b['target_form_ref'] or link.get('contexts')!=[b['location']]):return None
+    ep=_one([q for q in _get(owner,'lived_genesis_episodes',[]) if q.get('actor')==_aid(owner)
+             and q.get('event_ref')==event and q.get('experience_ref')==experience])
+    current=_source(owner,ep,'WORK') if ep else None
+    if (not current or current['clock']<=b['receiving']['clock']
+            or current['project_ref']!=b['work_project_ref'] or current['location']!=b['location']):return None
+    fields={'kind':'REOPENED_WORK_CARE_COURSE','relation_ref':link['id'],
+            'source_form_ref':link['source'],'target_form_ref':link['target'],
+            'relation':link['relation'],'prior_obstruction_source_ref':b['id'],
+            'prior_obstruction_event_ref':b['receiving']['event_ref'],
+            'current_event_ref':event,'current_experience_ref':experience,
+            'current_episode_ref':current['episode_ref'],'current_sign_ref':current['own_sign_ref'],
+            'current_course_digest':digest(current),'not_compulsory_reconciliation_or_new_permission':True}
+    return fields
+
+
+def _world_work_care_reopening_receipt(world,actor,link,basis):
+    """Independent material reopening with exact former controller.
+
+    The new occurrence must actually settle; renewed contract alone is
+    insufficient. No account amounts or institutional cause are returned
+    to the semantic constructor.
+    """
+    if not (link.get('evidence') or {}).get('work_care_obstruction_basis'):return None
+    try:
+        cw=basis['situated_relation_witness'];rec=basis['current_receipt']
+        if cw.get('kind')!='REOPENED_WORK_CARE_COURSE':return None
+        original=link['evidence']['work_care_obstruction_basis']
+        if (_world_work_care_obstruction(world,actor,original)!=original.get('objective_work_obstruction')
+                or reopened_work_care_course(actor,{**link,'relation':basis['previous_relation']},
+                                             rec['event'],rec['experience_ref'])!=cw):return None
+        occurrence=_one([q for q in world['public_history'] if q.get('primary_occurrence_cue_ref')==cw['current_sign_ref']])
+        ep=_one([q for q in actor.get('lived_genesis_episodes',[]) if q.get('id')==cw['current_episode_ref']])
+        if (not occurrence or not ep or (occurrence.get('actor'),occurrence.get('action'),
+                occurrence.get('status'),occurrence.get('clock'))!=(actor['id'],'WORK','PERFORMED',ep['clock'])):return None
+        idx=occurrence.get('material_claim_ref');claims=world['material_claims']
+        if type(idx) is not int or not 1<=idx<=len(claims):return None
+        claim=claims[idx-1]
+        target=actor['forms'][original['target_form_ref']]['historical_formation']['work_care_basis']
+        controllers={claims[row['material_claim_ref']-1]['controller'] for row in target['objective_settlements']['settlements']}
+        from math import isfinite
+        amounts=[claim[k] for k in ('wage','wage_due','wage_unpaid')]
+        if not ((claim.get('worker'),claim.get('site'),claim.get('clock'))==(actor['id'],original['location'],ep['clock']-1)
+                and controllers=={claim.get('controller')} and claim.get('worker_control_of_output') is False
+                and sum((q.get('worker'),q.get('clock'))==(actor['id'],claim['clock']) for q in claims)==1
+                and all(type(v) in (int,float) and isfinite(v) and v>=0 for v in amounts)
+                and amounts[1]>0 and round(amounts[0]+amounts[2],5)==amounts[1]):return None
+        fields={'source_ref':original['id'],'relation_ref':link['id'],'event_ref':cw['current_event_ref'],
+                'occurrence_digest':digest(occurrence),'material_claim_ref':idx,'material_claim_digest':digest(claim),
+                'not_actor_knowledge_of_hidden_cause':True}
+        return {'id':stable_id('work_care_reopening_world_receipt',fields),**fields}
+    except (KeyError,TypeError,ValueError,IndexError,ArithmeticError):return None
+
+
+def reopening_receipt_shape(basis):
+    q=basis.get('objective_work_reopening');cw=basis.get('situated_relation_witness') or {}
+    return (isinstance(q,dict) and q.get('id')==stable_id('work_care_reopening_world_receipt',{k:v for k,v in q.items() if k!='id'})
+            and q.get('source_ref')==cw.get('prior_obstruction_source_ref')
+            and q.get('relation_ref')==basis.get('relation_ref')
+            and q.get('event_ref')==cw.get('current_event_ref')
+            and type(q.get('material_claim_ref')) is int and q['material_claim_ref']>0
+            and all(isinstance(q.get(k),str) and q[k] for k in ('occurrence_digest','material_claim_digest'))
+            and q.get('not_actor_knowledge_of_hidden_cause') is True)
+
+
+def issue_world_work_care_reopening_offer(world,actor,link,offer):
+    if not (link.get('evidence') or {}).get('work_care_obstruction_basis'):return offer
+    q=_world_work_care_reopening_receipt(world,actor,link,offer['basis'])
+    if not q:return None
+    b={**offer['basis'],'objective_work_reopening':q}
+    return {**offer,'basis':b,'basis_ref':stable_id('reconstitutive_relation_revision_basis',b)}
+
+
+def world_work_care_reopening_standing(world,actor,link,basis):
+    if not (link.get('evidence') or {}).get('work_care_obstruction_basis'):return True
+    return reopening_receipt_shape(basis) and _world_work_care_reopening_receipt(world,actor,link,basis)==basis.get('objective_work_reopening')

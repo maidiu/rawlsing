@@ -45,6 +45,64 @@ def conserve_incomplete_work(actor,experience,event_ref):
     return row
 
 
+def selected_unfinished_work_receipt(owner,event,experience):
+    """Reusable actor-local witness of an actually elected unfinished course.
+
+    No inference about the material cause: the independently settled work
+    obstruction owner must separately qualify institutional nonperformance.
+    This extracts the existing POD83 local conditions without requiring
+    the source's particular vocal genesis.
+    """
+    from .types import digest
+    get=owner.get if isinstance(owner,dict) else lambda k,d=None:getattr(owner,k,d)
+    aid=get('id',get('actor'))
+    def one(rows):return rows[0] if len(rows)==1 else None
+    try:
+        f=one([q for q in get('labor_dependency_encounters',[]) if q.get('actor')==aid
+               and q.get('world_event_ref')==event and q.get('experience_ref')==experience])
+        if not f:return None
+        sign=f['received_unfinished_sign_ref'];site=f['location'];clock=f['clock']
+        if (type(clock) is not int or f['id']!=stable_id('lived_unfinished_wage_activity',
+                {'actor':aid,'event':event,'cue':sign})
+                or f.get('own_attempted_work')!='WORK'
+                or f.get('reason_employer_or_body_or_structural')!='NOT_INFERRED'):return None
+        def same(q):return q.get('actor')==aid and q.get('event_ref')==event and q.get('experience_ref')==experience
+        ep=one([q for q in get('lived_genesis_episodes',[]) if same(q)])
+        part=one([q for q in get('participation_history',[]) if same(q)])
+        path=one([q for q in get('evidence_paths',[]) if q.get('event')==event and q.get('experience_ref')==experience])
+        if (not ep or not part or not path
+                or ep.get('id')!=stable_id('personally_lived_genesis_episode',{'actor':aid,'event':event,'experience':experience})
+                or ep.get('actor_felt_attempt')!='WORK' or ep.get('unfinished_own_activity') is not True
+                or ep.get('clock')!=clock or ep.get('location')!=site
+                or ep.get('selection_source')!='ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE'
+                or ep.get('selected_possible_end_trial_ref') is not None
+                or ep.get('selected_addressed_party_ref') is not None
+                or path.get('purpose_status')!='ACTOR_POLICY_SELECTED_PROJECT_COURSE'
+                or path.get('own_action')!='WORK'
+                or part.get('own_attempted_operation')!='WORK' or part.get('own_status')!='BLOCKED'
+                or sign not in ep.get('received_sign_refs',[]) or sign not in path.get('received_cue_refs',[])
+                or sign not in part.get('received_cue_refs',[])
+                or {'cue_ref':sign,'kind':'performed_work','source_actor':aid} not in ep.get('personally_perceived_sign_sources',[])):return None
+        ids=ep.get('selected_project_refs',[])
+        if (not isinstance(ids,list) or len(ids)!=1 or path.get('selected_project_refs')!=ids
+                or not isinstance(path.get('practical_option_ref'),str)
+                or path['practical_option_ref']!=ep.get('selected_practical_option_ref')):return None
+        p=one([q for q in get('projects',[]) if q.get('id')==ids[0]])
+        if not p or p.get('means')!=['WORK']:return None
+        activity=one([q for q in p.get('operational_history',[]) if q.get('event')==event
+                      and q.get('project')==p['id'] and q.get('operation')=='WORK'
+                      and q.get('performed_status')=='BLOCKED'
+                      and q.get('selected_at_actor_attempt') is True
+                      and q.get('intent_attribution')=='ACTOR_POLICY_SELECTED_PROJECT_COURSE'])
+        if not activity:return None
+        return {'actor':aid,'episode_ref':ep['id'],'event_ref':event,'experience_ref':experience,
+                'clock':clock,'location':site,'project_ref':p['id'],'sign_ref':sign,
+                'failure_ref':f['id'],'failure_digest':digest(f),'episode_digest':digest(ep),
+                'path_digest':digest(path),'participation_digest':digest(part),
+                'activity_digest':digest(activity),'not_actor_knowledge_of_hidden_cause':True}
+    except (KeyError,TypeError,ValueError):return None
+
+
 def sourcefree_relief_recruitment(options):
     """The fallible next action remains the actor's option, not relief owed."""
     candidates=[]

@@ -105,7 +105,8 @@ class WorkCareLife(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:self.arm(Path(d)/'life.db','forged')
 
     def recurrent_arm(self,path,mode):
-        state={'op':'WORK','cycle':0,'offers':[]}
+        state={'op':'WORK','cycle':0,'offers':[],'obstruction_offers':[]}
+        obstruct=mode.startswith('obstruction_')
         def policy(task,p):
             if task=='expression':return {'task':task,'surface':'Ordinary activity.'}
             if p['actor']['id']!='mother':
@@ -119,6 +120,34 @@ class WorkCareLife(unittest.TestCase):
                 return {'task':task,'practical_option_id':options[0]['option_id']}
             if task!='development':raise AssertionError(task)
             offers=p.get('historically_possible_recurrent_work_care_concerns',[])
+            if state.get('reopening'):
+                rows=[q for q in p.get('historically_possible_reconstitutive_relation_revisions',[])
+                      if q['basis']['situated_relation_witness'].get('kind')=='REOPENED_WORK_CARE_COURSE']
+                q,=rows
+                self.assertNotIn('material_claim_digest',q['basis']['objective_work_reopening'])
+                if mode=='obstruction_reopening_decline':return {'task':task,'candidates':[]}
+                return {'task':task,'candidates':[{'kind':'REVALUE_RELATION',
+                    'relation_id':q['basis']['relation_ref'],'reconstitution_basis_ref':q['basis_ref'],
+                    'new_relation':'SUPPORTS'}]}
+            if state.get('obstruction'):
+                rows=p.get('historically_possible_work_care_obstructions',[])
+                state['obstruction_offers'].append(copy(rows))
+                self.assertNotIn('settlement_kind',str(p.get('actor_forms',{})))
+                self.assertNotIn('obstruction_digest',str(rows))
+                if mode=='obstruction_injected':
+                    self.assertFalse(rows);return {'task':task,'candidates':[]}
+                q,=rows
+                if mode=='obstruction_decline':return {'task':task,'candidates':[]}
+                return {'task':task,'candidates':[{'kind':'ADD_FORM',
+                    'work_care_obstruction_basis_ref':'invented' if mode=='obstruction_forge' else q['id'],
+                    'form':{'id':'interrupted-livelihood','kind':'MEDIATOR',
+                            'content':'The work I rely on is not always there; I can no longer take that arrangement for granted.',
+                            'cues':['attempt_not_completed'],'enables':[],
+                            'scope':{'locations':['workshop']}},
+                    'formation_basis':{'experience_ref':p['experience']['ref'],'cue_refs':[q['current_sign_ref']],
+                            'prior_episode_refs':[q['prior_episode_ref']],'source_form_refs':[q['target_form_ref']],
+                            'retain_named_prior_episode_witnesses':True,'retain_current_receipt_witness':True},
+                    'source_links':[{'source_form_ref':q['target_form_ref'],'relation':'INHIBITS','direction':'FROM_NEW_FORM'}]}]}
             if state['op']!='CARE':return {'task':task,'candidates':[]}
             state['offers'].append(copy(offers))
             if state['cycle']<2 or mode in ('abstain','interrupted'):
@@ -150,7 +179,9 @@ class WorkCareLife(unittest.TestCase):
             a['projects']=[{'id':'work','object':'livelihood','means':['WORK'],'status':'active'},
                           {'id':'care','object':'Nadia care','means':['CARE'],'addressed_party_ref':'nadia','status':'active'}]
             n=newborn('nadia','Nadia','workshop');n['body']['comfort']=.1
-            rt.ledger.initialize(w,[a,n])
+            actors=[a,n]
+            if obstruct:actors.append(adult('father','Father','workshop'))
+            rt.ledger.initialize(w,actors)
             for j in range(3):
                 state.update(cycle=j,op='REST')
                 for _ in range(3):rt.step('mother',requested_action='REST')
@@ -166,8 +197,8 @@ class WorkCareLife(unittest.TestCase):
                 q=rt.step('mother');self.assertEqual((q['attempt'],q['status']),('CARE','PERFORMED'))
             self.assertEqual([bool(q) for q in state['offers']],[False,False,mode!='interrupted'])
             a=rt.ledger.actor('mother')[1]
-            self.assertEqual('recurrent-work-care' in a['forms'],mode in ('admit','unpaid'))
-            if mode in ('admit','unpaid'):
+            self.assertEqual('recurrent-work-care' in a['forms'],mode in ('admit','unpaid') or obstruct)
+            if mode in ('admit','unpaid') or obstruct:
                 from um_sorok_organism.historical_formation import historical_form_standing
                 f=a['forms']['recurrent-work-care'];b=f['historical_formation']['work_care_basis']
                 self.assertTrue(historical_form_standing(a,f))
@@ -191,10 +222,79 @@ class WorkCareLife(unittest.TestCase):
                         self.assertFalse(historical_form_standing(cut,f))
                 absent=copy(world);absent['positions']['nadia']='home'
                 self.assertNotIn(f['id'],{q['id'] for q in compose(materialize(a,absent),actor_access(a,absent)).recruited})
+            if obstruct:
+                # Native H264 institution introduction, after actual paid
+                # work. No new employer motivation or actor belief asserted.
+                from tests.test_labor_dependency_r19 import employment_spec
+                notice=rt.register_sourcefree_work_regime(employment_spec())['terms_notice_ref']
+                state['op']='REST'
+                self.assertEqual(rt.step('mother',requested_action='REST')['status'],'PERFORMED')
+                self.assertEqual(rt.step('mother',requested_action='INSPECT',object_ref=notice)['status'],'PERFORMED')
+                state.update(op='WORK',obstruction=True)
+                before=rt.ledger.world(),rt.ledger.actors(),rt.verify()['events']
+                if mode=='obstruction_forge':
+                    with self.assertRaisesRegex(InvalidDevelopment,'UNISSUED_WORK_CARE_OBSTRUCTION'):rt.step('mother')
+                    self.assertEqual(before,(rt.ledger.world(),rt.ledger.actors(),rt.verify()['events']))
+                    return
+                q=rt.step('mother',requested_action='WORK') if mode=='obstruction_injected' else rt.step('mother')
+                self.assertEqual((q['attempt'],q['status']),('WORK','BLOCKED'))
+                state['obstruction']=False
+                a=rt.ledger.actor('mother')[1];world=rt.ledger.world()[1]
+                self.assertEqual(world['accounts']['mother'],before[0][1]['accounts']['mother'])
+                formed=mode in ('obstruction_admit','obstruction_reopening','obstruction_reopening_decline')
+                self.assertEqual('interrupted-livelihood' in a['forms'],formed)
+                self.assertEqual(bool(state['obstruction_offers'][-1]),mode!='obstruction_injected')
+                if formed:
+                    f=a['forms']['interrupted-livelihood'];b=f['historical_formation']['work_care_obstruction_basis']
+                    self.assertTrue(historical_form_standing(materialize(a,world),f))
+                    sit=compose(materialize(a,world),actor_access(a,world))
+                    self.assertIn(f['id'],{q['id'] for q in sit.recruited})
+                    self.assertNotIn('recurrent-work-care',{q['id'] for q in sit.recruited})
+                    # Earlier concern remains historically intact despite
+                    # current inhibition. Cut the new independent source.
+                    cut=copy(world);cut['work_regimes']['workshop']['work_obstructions']=[]
+                    self.assertFalse(historical_form_standing(materialize(a,cut),f))
+                    self.assertTrue(historical_form_standing(materialize(a,cut),a['forms']['recurrent-work-care']))
+                    local=copy(a);local['labor_dependency_encounters']=[]
+                    self.assertFalse(historical_form_standing(materialize(local,world),f))
+                    rt.close();rt=ConstitutiveRuntime(str(path),semantic=svc)
+                    a=rt.ledger.actor('mother')[1];world=rt.ledger.world()[1]
+                    self.assertTrue(historical_form_standing(materialize(a,world),f))
+                    if mode.startswith('obstruction_reopening'):
+                        state['op']='REST'
+                        self.assertEqual(rt.step('mother',requested_action='ACCEPT_WORK_TERMS')['status'],'PERFORMED')
+                        # The relation remains as it was after permission
+                        # alone; actual resumed participation is necessary.
+                        a=rt.ledger.actor('mother')[1]
+                        link,=[q for q in a['links'] if q.get('source')==f['id']]
+                        self.assertEqual(link['relation'],'INHIBITS')
+                        state.update(op='WORK',reopening=True)
+                        q=rt.step('mother');self.assertEqual((q['attempt'],q['status']),('WORK','PERFORMED'))
+                        state['reopening']=False
+                        a=rt.ledger.actor('mother')[1];world=rt.ledger.world()[1]
+                        link,=[q for q in a['links'] if q.get('source')==f['id']]
+                        revised=mode=='obstruction_reopening'
+                        self.assertEqual(link['relation'],'SUPPORTS' if revised else 'INHIBITS')
+                        from um_sorok_organism.historical_work_care import qualified_recurrent_work_care_refs
+                        if revised:
+                            rev=link['relational_history'][-1]['reconstitutive_revision']
+                            self.assertIn(rev['basis_ref'],qualified_recurrent_work_care_refs(world,a))
+                            cut=copy(world);idx=rev['basis']['objective_work_reopening']['material_claim_ref']-1
+                            cut['material_claims'][idx]['goods_produced']+=1
+                            self.assertNotIn(rev['basis_ref'],qualified_recurrent_work_care_refs(cut,a))
+                            projected=[q for q in materialize(a,cut).links if q['id']==link['id']]
+                            self.assertEqual(projected[0]['relation'],'INHIBITS')
+                            self.assertTrue(historical_form_standing(materialize(a,cut),f))
             self.assertTrue(rt.verify()['valid'])
         finally:rt.close()
 
     def test_recurrent_work_care_acquisition_and_refusal(self):
         for mode in ('admit','unpaid','abstain','interrupted','forge','cut_prior'):
+            with self.subTest(mode=mode),tempfile.TemporaryDirectory() as d:
+                self.recurrent_arm(Path(d)/'life.db',mode)
+
+    def test_actual_changed_work_condition_reconstitutes_care_concern(self):
+        for mode in ('obstruction_admit','obstruction_decline','obstruction_injected','obstruction_forge',
+                     'obstruction_reopening','obstruction_reopening_decline'):
             with self.subTest(mode=mode),tempfile.TemporaryDirectory() as d:
                 self.recurrent_arm(Path(d)/'life.db',mode)
