@@ -612,6 +612,10 @@ _POSITIVE_SYMBOLIC_EDGES=frozenset(('RECRUITS','SUPPORTS','ACTIVATES','REINFORCE
 _SYMBOLIC_PARTICIPATION_EDGES=_POSITIVE_SYMBOLIC_EDGES|{'COMPETES'}
 
 
+_NONVERBAL_MEDIATION_OPERATIONS={'performed_rest':'REST','performed_eat':'EAT',
+    'performed_practice':'PRACTICE','performed_signal':'SIGNAL','performed_sing':'SING'}
+
+
 def _symbolic_mediator_family(formation):
     """The dedicated recognition or native reconstitution of received words.
 
@@ -625,12 +629,13 @@ def _symbolic_mediator_family(formation):
     signs=formation.get('received_signs',[])
     if (isinstance(witness,dict) and witness.get('kind')=='RECEIVED_OTHER_SIGN'
             and isinstance(signs,list) and len(signs)==1 and isinstance(signs[0],dict)
-            and signs[0].get('kind')=='performed_speak'
+            and isinstance(signs[0].get('kind'),str)
             and all(isinstance(signs[0].get(k),str) and signs[0][k] for k in ('source_actor','ref'))
             and formation.get('reconstitutive_source_links')
             and formation.get('retained_prior_episode_dependency') is True
             and formation.get('retained_current_receipt_dependency') is True):
-        return 'RECEIVED_ADDRESS_RECONSTITUTION'
+        if signs[0]['kind']=='performed_speak':return 'RECEIVED_ADDRESS_RECONSTITUTION'
+        if signs[0]['kind'] in _NONVERBAL_MEDIATION_OPERATIONS:return 'RECEIVED_NONVERBAL_RECONSTITUTION'
     return None
 
 
@@ -669,6 +674,56 @@ def _received_address_mediator_source(actor,form,before):
             'words_digest':q['words_digest'],
             'received_sign_ref':sign['ref'],'current_witness_digest':digest(w),
             'not_assent_truth_or_actor_self_account':True}
+
+
+def _received_nonverbal_mediator_source(actor,form,before):
+    """An acquired mediation can originate in received embodied activity.
+
+    The native retained received-event witness is the source; neither a
+    presumed verbal proposition nor an imported motor skill is required.
+    Keep care, collective settlements, and institutional effects with their
+    particular owners. This route is an ordinary outward sign only.
+    """
+    from .reflective_regulation import _received_event_memory_witness
+    from .historical_formation import explicit_current_formation_standing
+    f=form.get('historical_formation') or {}
+    if (_symbolic_mediator_family(f)!='RECEIVED_NONVERBAL_RECONSTITUTION'
+            or f.get('actor')!=actor['id'] or form.get('origin')!=[f.get('event')]
+            or form.get('kind')!='MEDIATOR' or form.get('enables')!=[] or form.get('tendencies')
+            or f.get('qualified_operations')!=[] or f.get('activity_refs') or f.get('new_undertaking_ref')
+            or not explicit_current_formation_standing(actor,f)):return None
+    sign=f['received_signs'][0]
+    if sign['source_actor']==actor['id']:return None
+    receipt=_received_event_memory_witness(actor,actor['id'],{'origin':[f['event']],
+        'experience':f['experience_ref']},sign['ref'])
+    w=f['reconstitutive_current_witness']
+    if (not receipt or receipt['sign_kind']!=sign['kind'] or receipt['source_actor']!=sign['source_actor']
+            or type(receipt.get('clock')) is not int or receipt['clock']>=before
+            or receipt['path_digest']!=w.get('path_digest') or w.get('received_sign_refs')!=[sign['ref']]):return None
+    return {'kind':'RECEIVED_NONVERBAL_RECONSTITUTION','event_ref':f['event'],
+            'experience_ref':f['experience_ref'],'clock':receipt['clock'],'location':receipt['location'],
+            'source_actor':receipt['source_actor'],'received_sign_ref':sign['ref'],'sign_kind':sign['kind'],
+            'received_source_witness_digest':digest(receipt),'current_witness_digest':digest(w),
+            'not_assent_truth_or_actor_self_account':True}
+
+
+def _world_received_nonverbal_mediation_standing(world,owner,b,occurrence):
+    """One actual earlier outward sign and its independently performed act."""
+    try:
+        source=b['historical_mediation_source']
+        if source!=_received_nonverbal_mediator_source(owner,owner['forms'][b['mediator_ref']],
+                occurrence['occurrence_clock']):return False
+        sign=source['received_sign_ref'];speaker=source['source_actor'];clock=source['clock']
+        kind=source['sign_kind'];location=source['location']
+        cues=[q for q in world['cues'] if q.get('id')==sign]
+        rows=[q for q in world['public_history'] if q.get('primary_occurrence_cue_ref')==sign]
+        return (len(cues)==len(rows)==1 and cues[0].get('modality') in ('auditory','visual')
+                and cues[0].get('private_to') is None
+                and all(cues[0].get(k)==v for k,v in {'kind':kind,'source_actor':speaker,
+                    'clock':clock,'location':location}.items())
+                and all(rows[0].get(k)==v for k,v in {'actor':speaker,'clock':clock,
+                    'action':_NONVERBAL_MEDIATION_OPERATIONS[kind],'status':'PERFORMED'}.items()))
+    except (KeyError,TypeError,ValueError,AttributeError):return False
 
 
 def _world_received_address_mediation_standing(world,owner,b,occurrence):
@@ -842,7 +897,7 @@ def freeze_symbolic_course_edges(constitution,situated,location):
         f=forms[source];formation=f.get('historical_formation') or {}
         family=_symbolic_mediator_family(formation)
         if family is None or target not in formation.get('source_form_refs',[]):continue
-        if family=='RECEIVED_ADDRESS_RECONSTITUTION' and f.get('kind')!='MEDIATOR':continue
+        if family!='ISSUED_SYMBOLIC_RECOGNITION' and f.get('kind')!='MEDIATOR':continue
         row={'actor':constitution.actor,'choice_clock':constitution.clock,'location':location,
              'mediator_ref':source,'target_ref':target,'edge_ref':link['id'],
              'edge_digest':digest(_symbolic_edge_identity(link)),
@@ -1050,7 +1105,9 @@ def symbolic_participation_sources(owner,event,experience_ref,*,expected=None,ar
                 b=formation['symbolic_recognition_basis'];mediator_source=None
             else:
                 if row.get('historical_mediation_kind')!=mediation:continue
-                mediator_source=_received_address_mediator_source(actor,f,prior['clock'])
+                reader=(_received_address_mediator_source if mediation=='RECEIVED_ADDRESS_RECONSTITUTION'
+                        else _received_nonverbal_mediator_source)
+                mediator_source=reader(actor,f,prior['clock'])
                 if mediator_source is None:continue
                 b=mediator_source
             if (type(b.get('clock')) is not int or b['clock']>=prior['clock']
@@ -1137,8 +1194,12 @@ def world_material_symbolic_participation_standing(world,owner,b):
             if use['operation']!='DRAW_WAGE_RELIEF' or not qualified_elected_relief_transfer(
                 world,aid,use['location'],occurrence['occurrence_clock'],occurrence['own_sign_ref']):return False
         if occurrence['occurrence_clock']>=b['clock']:return False
-        if 'historical_mediation_source' in b and not _world_received_address_mediation_standing(
-                world,owner,b,occurrence):return False
+        if 'historical_mediation_source' in b:
+            kind=b['historical_mediation_source'].get('kind')
+            if kind=='RECEIVED_ADDRESS_RECONSTITUTION':reader=_world_received_address_mediation_standing
+            elif kind=='RECEIVED_NONVERBAL_RECONSTITUTION':reader=_world_received_nonverbal_mediation_standing
+            else:return False
+            if not reader(world,owner,b,occurrence):return False
         if 'ordinary_lived_target_origin' in b and (family is not None or not _world_ordinary_symbolic_target_standing(world,owner,b)):return False
         arrival=b.get('cross_setting_arrival')
         if use['location']!=b['location']:
