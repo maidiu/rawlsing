@@ -639,3 +639,31 @@ def test_delivery_succession():
     assert assess(old,(conditional,),payer="guild",filed=True).guaranteed_same==1
     with pytest.raises(Held,match="compatible archival case|incompatible"):
         assess(old,(conditional,),filed=True)
+
+    from mastra.succession import restorations,Sponsorship
+    payment = Sponsorship("coin","guild")
+    filing = (replace(new.records[0],decisions=(("certify",True),),source="courier file"),)
+    def license(payer,records):
+        return Succession(identity(old),identity(replace(new,records=records)),
+                          tuple((k,k) for k in sorted(future)),
+                          tuple((k,payer if k=="coin" else k) for k in sorted(accounts)),
+                          (conditional,),"generated treasury and filing correspondence")
+    base = license("coin",new.records)
+    authority = (*old.records,*new.records,private,*filing,base,
+                 license("coin",filing),license("guild",new.records))
+    def search(*extra,budget=4):
+        return restorations(old,new,base,{"teacher":(("teach",),)},payers=(payment,),
+                            filings=(filing,),admitted=(*authority,*extra),given=(private,),
+                            budget=budget)
+    answer = search(license("guild",filing))
+    winner, = answer.minimal
+    assert winner.premises=={payment,filing} and winner.prospects.security.guaranteed_same==1
+    assert {r.premises for r in answer.insufficient}=={frozenset(),frozenset({payment})}
+    rejected, = answer.held
+    assert rejected.premises=={filing} and rejected.prospects is None
+    assert "compatible archival case" in rejected.held or "incompatible" in rejected.held
+    absent = search()
+    assert not absent.sufficient and len(absent.held)==2
+    assert absent.held[-1].warrant is None and "missing exact" in absent.held[-1].held
+    short = search(license("guild",filing),budget=1)
+    assert short.untested==3 and short.minimal is None
