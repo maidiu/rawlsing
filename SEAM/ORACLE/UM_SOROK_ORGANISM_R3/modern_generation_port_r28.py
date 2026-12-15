@@ -344,7 +344,8 @@ ATTENTION_MEMORY_CONSTRUCTS = {
 # sign during actual exercise. This is a narrow semantic carrier for
 # ordinary material/cultural exercise, not a new source or form owner.
 MATERIAL_EXERCISE_OPERATIONS = frozenset(("INSPECT","TURN_OBJECT","MARK_OBJECT"))
-RECEIPT_CONSTRUCTS = (*ATTENTION_MEMORY_CONSTRUCTS,"MATERIAL_EXERCISE_FORM","PRIVATE_PRODUCT_MEMORY","CONTEXTUAL_MEANING_FORM")
+RECEIPT_CONSTRUCTS = (*ATTENTION_MEMORY_CONSTRUCTS,"MATERIAL_EXERCISE_FORM","PRIVATE_PRODUCT_MEMORY","CONTEXTUAL_MEANING_FORM",
+                      "MATERIAL_ORIENTATION_FORM","RECEIVED_ORDINARY_MEDIATION_FORM")
 
 # These fields are the existing world-backed issuers, in runtime order.
 # Do not create a parallel contextual formation owner.
@@ -543,11 +544,107 @@ def material_exercise_candidate(packet,v,m):
                                "prior_episode_refs":[],"source_form_refs":[]}}
 
 
+def ordinary_mediation_receipt_check(kind,v,m):
+    # Semantic meaning, not a minted event, permission or acquired skill.
+    if kind=="MATERIAL_ORIENTATION_FORM":
+        require(exact_keys(m,(),("ambient_feature_ref",)) and
+                all(text(x,512) for x in m.values()) and
+                exact_keys(v,("form",),("polarity",)) and
+                ("polarity" not in v or v["polarity"] in ("APPROACH","WITHHOLD")),
+                "GEN_ORIENTATION_FORM_MATCH")
+    else:
+        from um_sorok_organism.historical_formation import RECONSTITUTIVE_RELATIONS
+        require(exact_keys(m,("source_form_ref",),("sign_kind","source_actor","sign_ref"))
+                and all(text(x,512) for x in m.values())
+                and exact_keys(v,("form","relation")) and v["relation"] in RECONSTITUTIVE_RELATIONS,
+                "GEN_RECEIVED_MEDIATION_MATCH")
+    f=v["form"]
+    require(exact_keys(f,("id","content","cues"),("access","strength"))
+            and text(f["id"],120) and text(f["content"],1024)
+            and type(f["cues"]) is list and 1<=len(f["cues"])<=12
+            and all(text(x,80) for x in f["cues"])
+            and len({x.casefold() for x in f["cues"]})==len(f["cues"])
+            and f.get("access","tacit") in ("tacit","articulated","controlled")
+            and ("strength" not in f or type(f["strength"]) in (int,float)
+                 and isfinite(f["strength"]) and 0<=f["strength"]<=1),
+            "GEN_ORDINARY_MEDIATION_FORM")
+
+
+def ordinary_mediation_receipt_candidate(kind,v,m,packet):
+    """Use current receipt and retained personal witnesses only.
+
+    The native ADD_FORM owner independently qualifies the proposal. A
+    prior episode outside the current finite packet is not invented.
+    """
+    from um_sorok_organism.types import stable_id
+    from um_sorok_organism.historical_formation import terms,selected_orientation_receipt
+    from um_sorok_organism.reflective_regulation import _received_event_memory_witness
+    ordinary_mediation_receipt_check(kind,v,m)
+    a=packet.get("actor",{});aid=a.get("id");e=packet.get("experience",{});path=packet.get("evidence_path",{})
+    site=e.get("location");clock=e.get("clock");ex=e.get("ref");event=path.get("event")
+    forms=packet.get("actor_forms",{});history=packet.get("recent_personally_lived_genesis_witnesses_analyst_only",[])
+    if (not text(aid,512) or e.get("actor")!=aid or not text(site,512) or type(clock) is not int
+            or not text(ex,512) or not text(event,512) or path.get("experience_ref")!=ex
+            or type(forms) is not dict or type(history) is not list or v["form"]["id"] in forms):return None
+    cues=[x.casefold() for x in v["form"]["cues"]]
+    f={**detached(v["form"]),"cues":cues,"scope":{"locations":[site]}}
+    basis={"experience_ref":ex,"cue_refs":[],"prior_episode_refs":[],"source_form_refs":[],
+           "retain_current_receipt_witness":True}
+    if kind=="MATERIAL_ORIENTATION_FORM":
+        if (e.get("own_action")!="ORIENT" or e.get("status")!="PERFORMED" or e.get("participated") is not True
+                or (e.get("own_practical_selection") or {}).get("status")!="ACTOR_POLICY_PRACTICAL_ATTEMPT"):return None
+        eps=[q for q in history if type(q) is dict and q.get("actor")==aid
+             and q.get("event_ref")==event and q.get("experience_ref")==ex and q.get("clock")==clock]
+        rows=[q for q in e.get("perceived_cues",[]) if type(q) is dict and q.get("kind")=="performed_orient"
+              and q.get("source_actor")==aid and q.get("id") in path.get("received_cue_refs",[])]
+        if len(eps)!=1 or len(rows)!=1:return None
+        sign=rows[0];binding=selected_orientation_receipt(a,eps[0],path,sign["id"])
+        if (not binding or ("ambient_feature_ref" in m and m["ambient_feature_ref"]!=binding["ambient_orientation_feature_ref"])
+                or not set(cues)<=terms(sign)):return None
+        f.update(kind="TENSION",enables=["ORIENT"])
+        if "polarity" in v:f["tendencies"]=[{"action":"ORIENT","polarity":v["polarity"]}]
+        basis["cue_refs"]=[sign["id"]]
+        return {"kind":"ADD_FORM","form":f,"formation_basis":basis}
+    if e.get("status")!="OBSERVED" or e.get("own_action") is not None:return None
+    from um_sorok_organism.slow_recurrence import _NONVERBAL_MEDIATION_OPERATIONS
+    fid=m["source_form_ref"];target=forms.get(fid,{})
+    origin=target.get("historical_formation") or {}
+    witness=origin.get("explicit_current_receipt_witness") or {}
+    if (target.get("actor",aid)!=aid or target.get("origin")!=[origin.get("event")]
+            or origin.get("actor")!=aid or origin.get("retained_current_receipt_dependency") is not True
+            or witness.get("kind")!="LIVED_EPISODE"):return None
+    earlier=[q for q in history if type(q) is dict and q.get("actor")==aid
+             and q.get("event_ref")==origin.get("event") and q.get("experience_ref")==origin.get("experience_ref")
+             and q.get("id")==witness.get("witness",{}).get("episode_ref") and q.get("location")==site
+             and type(q.get("clock")) is int and q["clock"]<clock
+             and q.get("selection_source")=="ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE"
+             and q.get("actor_felt_attempt") in origin.get("qualified_operations",[])]
+    if len(earlier)!=1:return None
+    ep=earlier[0]
+    if ep["id"]!=stable_id("personally_lived_genesis_episode",{"actor":aid,"event":ep["event_ref"],"experience":ep["experience_ref"]}):return None
+    selected=[]
+    for sign in e.get("perceived_cues",[]):
+        if type(sign) is not dict or sign.get("kind") not in _NONVERBAL_MEDIATION_OPERATIONS or not text(sign.get("id"),512):continue
+        if any(k in m and m[k]!=sign.get(j) for k,j in (("sign_kind","kind"),("sign_ref","id"),("source_actor","source_actor"))):continue
+        receipt=_received_event_memory_witness({"id":aid,"evidence_paths":[path]},aid,{"origin":[event],"experience":ex},sign["id"])
+        if (not receipt or receipt["source_actor"]!=sign.get("source_actor") or receipt["sign_kind"]!=sign["kind"]
+                or receipt["clock"]!=clock or receipt["location"]!=site or not set(cues)<=terms(sign)):continue
+        selected.append(sign)
+    if len(selected)!=1:return None
+    f.update(kind="MEDIATOR",enables=[])
+    basis.update(cue_refs=[selected[0]["id"]],prior_episode_refs=[ep["id"]],source_form_refs=[fid],
+                 retain_named_prior_episode_witnesses=True)
+    return {"kind":"ADD_FORM","form":f,"formation_basis":basis,
+            "source_links":[{"source_form_ref":fid,"relation":v["relation"],"direction":"FROM_NEW_FORM"}]}
+
+
 def receipt_construct_check(rule):
     require(exact_keys(rule,("receipt_construct","augment"),("match",)),
             "GEN_RECEIPT_RULE_SHAPE")
     kind=rule["receipt_construct"];v=rule["augment"];m=rule.get("match",{})
     require(kind in RECEIPT_CONSTRUCTS and type(m) is dict,"GEN_RECEIPT_RULE_KIND")
+    if kind in ("MATERIAL_ORIENTATION_FORM","RECEIVED_ORDINARY_MEDIATION_FORM"):
+        ordinary_mediation_receipt_check(kind,v,m);return
     if kind=="CONTEXTUAL_MEANING_FORM":
         contextual_meaning_check(v,m);return
     if kind=="MATERIAL_EXERCISE_FORM":
@@ -567,6 +664,8 @@ def receipt_construct_candidate(rule,packet):
     kind=rule["receipt_construct"];v=rule["augment"];m=rule.get("match",{})
     actor=packet.get("actor",{}).get("id");e=packet.get("experience",{})
     if not text(actor) or e.get("actor")!=actor or not text(e.get("ref"),512):return None
+    if kind in ("MATERIAL_ORIENTATION_FORM","RECEIVED_ORDINARY_MEDIATION_FORM"):
+        return ordinary_mediation_receipt_candidate(kind,v,m,packet)
     if e.get("status")!="PERFORMED" or e.get("participated") is not True:return None
     if kind=="CONTEXTUAL_MEANING_FORM":return contextual_meaning_candidate(packet,v,m)
     if kind=="MATERIAL_EXERCISE_FORM":return material_exercise_candidate(packet,v,m)
@@ -2491,7 +2590,7 @@ def symbolic_participation_candidate(q,v,packet):
     sel=e.get("own_practical_selection") or {}
     if (not text(op,80) or not text(site,512) or type(clock) is not int or not text(ex,512)
             or e.get("status")!="PERFORMED" or e.get("participated") is not True
-            or sel.get("status")!="ACTOR_POLICY_PRACTICAL_ATTEMPT" and op!="CARE"
+            or sel.get("status")!="ACTOR_POLICY_PRACTICAL_ATTEMPT"
             or sel.get("possible_end_trial") or q.get("actor")!=actor
             or (q.get("receiving_operation"),q.get("location"),q.get("clock"),q.get("experience_ref"))!=(op,site,clock,ex)
             or path.get("event")!=q.get("event_ref") or path.get("experience_ref")!=ex
@@ -2502,7 +2601,8 @@ def symbolic_participation_candidate(q,v,packet):
     refs=[q.get("mediator_ref"),q.get("target_ref")]
     if not all(text(x,512) for x in refs) or len(set(refs))!=2 or v["form"]["id"] in refs:return None
     forms=packet.get("actor_forms",{})
-    if type(forms) is not dict or any(type(forms.get(x)) is not dict or forms[x].get("actor",actor)!=actor for x in refs):return None
+    if type(forms) is not dict or v["form"]["id"] in forms or any(
+            type(forms.get(x)) is not dict or forms[x].get("actor",actor)!=actor for x in refs):return None
     prior=symbolic_participation_prior_refs(q);scope=symbolic_participation_scope(q)
     if not prior or not scope:return None
     signs=q.get("current_sign_refs")
