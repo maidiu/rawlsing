@@ -24,6 +24,7 @@ class Histories:
     dockets: tuple
     tallies: tuple
     basis: str
+    projected: tuple | None = None
 
 
 def _basis(dockets,tallies):
@@ -83,7 +84,7 @@ def _registers(documents,admitted,site,edition,as_of,dockets,tallies):
 
 
 def _compile(documents, readings, *, admitted, site, edition, as_of, stocks,
-                demands, dockets, tallies=(), committed=(), budget=128):
+                demands, dockets, tallies=(), committed=(), budget=128, project_for=None):
     """Invert one or more registers, then resolve all uses of a law together.
 
     Positive decisions require at least one item to suffice by itself.
@@ -133,7 +134,7 @@ def _compile(documents, readings, *, admitted, site, edition, as_of, stocks,
 
 
 def reconstruct(documents, readings, *, admitted, site, edition, as_of, stocks,
-                demands, dockets, tallies=(), committed=(), budget=128):
+                demands, dockets, tallies=(), committed=(), budget=128, project_for=None):
     """Invert one or more registers, then resolve all uses of a law together.
 
     Positive decisions require at least one item to suffice by itself.
@@ -144,6 +145,20 @@ def reconstruct(documents, readings, *, admitted, site, edition, as_of, stocks,
     solver,bits,base,edges,dockets,tallies,basis = _compile(
         documents,readings,admitted=admitted,site=site,edition=edition,as_of=as_of,
         stocks=stocks,demands=demands,dockets=dockets,tallies=tallies,committed=committed,budget=budget)
+    # One witness per distinct action environment and answer vector.
+    projection = tuple(bits.values())
+    if project_for is not None:
+        project_for = tuple(project_for)
+        projection = tuple(bits[law] for law in dict.fromkeys(edges.values()))
+        for q in project_for:
+            h = q.register
+            if (h not in {d.register for d in dockets} or not q.items
+                    or len(set(q.items))!=len(q.items)):
+                raise Held("unknown projected filing")
+            laws = [Recognition(h.office,h.slot,*item,h.day,h.day+1,h.veto) for item in q.items]
+            if any(law not in bits for law in laws):
+                raise Held("unknown projected credential")
+            projection += (z.Or(*(bits[law] for law in laws)),)
     # A recognition is one public relation, however many holders use it.
     rows = []
     while True:
@@ -155,7 +170,7 @@ def reconstruct(documents, readings, *, admitted, site, edition, as_of, stocks,
         model = solver.model()
         row = tuple(z.is_true(model.eval(x,model_completion=True)) for x in bits.values())
         rows.append(row)
-        solver.add(z.Or(*(x!=b for x,b in zip(bits.values(),row))))
+        solver.add(z.Or(*(x!=model.eval(x,model_completion=True) for x in projection)))
     if not rows:
         raise Held("inconsistent decision evidence")
     worlds = []
@@ -166,7 +181,7 @@ def reconstruct(documents, readings, *, admitted, site, edition, as_of, stocks,
                    for k,a in base.field.rules.items()]
         field = Field(site,edition,as_of,dict(base.initial),actions,committed=base.field.committed)
         worlds.append(replace(base,field=field))
-    return Histories(tuple(bits),tuple(sorted(rows)),tuple(worlds),dockets,tallies,basis)
+    return Histories(tuple(bits),tuple(sorted(rows)),tuple(worlds),dockets,tallies,basis,project_for)
 
 
 @dataclass(frozen=True)
@@ -175,6 +190,8 @@ class Filing:
     items: tuple
 
     def answers(self, family):
+        if family.projected is not None and self not in family.projected:
+            raise Held("filing outside history projection")
         h = self.register
         if (not any(h==d.register for d in family.dockets) or not self.items
                 or len(set(self.items))!=len(self.items)):

@@ -224,3 +224,34 @@ def test_symbolic_capacity():
     proof = estates(**wide,method=partial(symbolic,roles=BOTH))
     assert tuple(map(len,proof.thresholds))==(2,1)
     assert proof.minimal==(frozenset((0,1)),)
+
+
+def test_projected_policies_preserve_information():
+    from functools import partial
+    from mastra.charters import Filing,Disclosure,provision,diagnose
+    args = dict(totals=(1,),extra=2,grant=True,coin=1)
+    full = estates(**args)
+    h = full.dockets[0].register
+    # Irrelevant credential rulings vary even for equal action supports.
+    args["totals"] = (1,2,3,4)
+    full = estates(**args,budget=16)
+    file = Filing(h,(("other","0"),("other","1")))
+    def reduced(questions,limit=6):
+        return estates(**args,budget=limit,method=partial(reconstruct,project_for=questions))
+    with pytest.raises(Held,match="incomplete"):
+        reduced((file,),5)
+    small = reduced((file,))
+    assert len(full.rows)==12 and len(small.rows)==6 and len(reduced(()).rows)==3
+    def signatures(f):
+        return {(row[:2],v) for row,v in zip(f.rows,file.answers(f))}
+    assert signatures(full)==signatures(small)
+    with pytest.raises(Held,match="projection"):
+        diagnose(small,EITHER)
+    def compare(f):
+        result = provision(f,EITHER,offices=dict.fromkeys(f.worlds[0].field.rules,"desk"),
+            correspondence="common desk",disclosures=(Disclosure(file,2,"desk","register"),))
+        return [(keys,s.guaranteed_same,s.guaranteed_count,s.cuts)
+                for keys,s in result.sufficient+result.insufficient]
+    assert compare(full)==compare(small)
+    wide = estates(tuple(range(27)),extra=24,budget=4,method=partial(reconstruct,project_for=()))
+    assert len(wide.rows)==4
