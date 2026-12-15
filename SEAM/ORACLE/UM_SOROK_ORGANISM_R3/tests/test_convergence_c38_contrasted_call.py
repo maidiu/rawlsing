@@ -8,7 +8,7 @@ from um_sorok_organism.semantics import CallbackLLMProvider,ValidatingSemanticSe
 from um_sorok_organism.types import adult,newborn,blank_world,digest
 from um_sorok_organism.ordinary_life import LIVED_COURSE_POLICY,require_regulation_admission_sources
 from um_sorok_organism.expectation_afterlife import lived_affect_standing
-from um_sorok_organism.constitution import materialize
+from um_sorok_organism.constitution import materialize,actor_access,compose
 from um_sorok_organism.plural_care_paths import choose_one_grounded_plural_acquisition
 
 class ContrastedCall(unittest.TestCase):
@@ -32,6 +32,10 @@ class ContrastedCall(unittest.TestCase):
                             self.assertEqual(q['particular_care_affective_currents_analytic_only']['status'],'UNRESOLVED_PARTICULAR_CONTRADICTION' if state['second'] else 'WITHHOLD')
                             return {'task':task,'practical_option_id':q['option_id']}
                         if aid=='nadia' and stage=='receiving':return {'task':task,'action':'PRACTICE'}
+                        if aid=='nadia' and stage=='exercise':
+                            o,q=next((o,q) for o in p['practical_options'] for q in o.get('historical_form_exercise_choices',[]) if q['source_form_ref']=='supported_own_play' and o['operation']=='PRACTICE')
+                            return {'task':task,'practical_option_id':o['option_id'],'historical_form_exercise_ref':q['id']}
+                        if aid=='nadia' and stage=='attend':return {'task':task,'action':'ORIENT'}
                         return {'task':task,'action':'WAIT'}
                     if task!='development':raise AssertionError(task)
                     if aid=='mother' and stage=='train':
@@ -50,6 +54,12 @@ class ContrastedCall(unittest.TestCase):
                         out=expand_development_decisions(p,{'task':task,'decisions':[{'offer':field,'index':i,'construct':'EXERCISED_COREGULATION_FORMATION','augment':{'form':{'id':'supported_own_play','kind':'MEDIATOR','content':'Movement can matter in its own right.','cues':['performed_practice'],'enables':['PRACTICE'],'scope':{'locations':['home']},'access':'tacit'},'receiving_signs':[{'kind':'performed_practice','source_actor':'nadia'}]}}]})
                         if mode=='forge':out['candidates'][0]['formation_basis']['source_form_refs'].pop()
                         return out
+                    if stage=='attend':
+                        from um_sorok_organism.inference_handoffs import expand_development_decisions
+                        field='historically_exercised_formation_sources'
+                        i,q=next((i,q) for i,q in enumerate(p[field]) if q.get('source_form_ref')=='supported_own_play' and q.get('actual_use_kind')=='EXPLICIT_PROJECT_FREE_FORM_EXERCISE')
+                        state['exercise']=deepcopy(q)
+                        return expand_development_decisions(p,{'task':task,'decisions':[{'offer':field,'index':i,'construct':'EXERCISED_FORM_CONTINUATION','augment':{'form':{'id':'own_attention','kind':'PRACTICE','content':'Turning to what is here.','cues':['performed_orient'],'enables':['ORIENT'],'scope':{'locations':['home']},'access':'tacit'},'receiving_signs':[{'kind':'performed_orient','source_actor':'nadia'}]}}]})
                     kind='RECEIVED_PARTICULAR_CARE'  if stage=='train' else ('PARTICULAR_CALL_RECEIVED_RELIEF_AFFECT' if state['second'] else 'PARTICULAR_CALL_NONRESPONSE_AFFECT')
                     rows=[q for q in p.get('historically_possible_lived_affects',[]) if q['source_kind']==kind]
                     if stage=='train' and state['count']:return {'task':task,'candidates':[]}
@@ -100,5 +110,17 @@ class ContrastedCall(unittest.TestCase):
                             self.assertFalse(historical_form_standing(materialize(n,cut),h))
                             cut=deepcopy(n);del cut['forms'][f['id']]
                             self.assertFalse(historical_form_standing(materialize(cut,w),h))
+                            self.assertIn(h['id'],{q['id'] for q in compose(materialize(n,w),actor_access(n,w)).recruited})
+                            r.close();r=ConstitutiveRuntime(str(Path(d)/'life'),semantic=ValidatingSemanticService(CallbackLLMProvider(cb)))
+                            state['stage']='exercise';self.assertEqual(r.step('nadia')['status'],'PERFORMED')
+                            n=r.ledger.actor('nadia')[1]
+                            self.assertEqual(n['evidence_paths'][-1]['pre_world_operative_policy_witness_analytic_only']['historical_form_exercise']['source_form_ref'],h['id'])
+                            state['stage']='attend';self.assertEqual(r.step('nadia')['status'],'PERFORMED')
+                            n=r.ledger.actor('nadia')[1];w=r.ledger.world()[1];a=n['forms']['own_attention']
+                            self.assertTrue(historical_form_standing(materialize(n,w),a))
+                            self.assertEqual(a['historical_formation']['source_form_refs'],[h['id']])
+                            cut=deepcopy(w);cut['material_provisioning_periods']=[]
+                            self.assertFalse(historical_form_standing(materialize(n,cut),a))
+                            self.assertFalse(n['projects']);self.assertFalse(n['self_model'])
                     self.assertTrue(r.verify()['valid'])
                 finally:r.close()
