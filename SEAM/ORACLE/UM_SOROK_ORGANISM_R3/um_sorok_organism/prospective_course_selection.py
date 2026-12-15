@@ -16,6 +16,58 @@ from .semantics import HeuristicSemanticProvider
 TASK='prospective_course_election'
 
 
+def particular_symbolic_care_currents(world,actor,situated,option,situated_option):
+    """Project only already recruited exact particular CARE currents.
+
+    The existing course option, actual routine owner and situated alternative
+    remain the sole practical gates. This is analytic context for optional
+    election, never a new period source, a child's experience or a vote.
+    """
+    if (option.get('operation')!='CARE' or option.get('kind')!='QUALIFIED_REPRODUCTIVE_CARE'
+            or option.get('actor')!=actor['id'] or situated.actor!=actor['id']
+            or situated.clock!=world['clock'] or option.get('start_clock')!=situated.clock):
+        return []
+    source=world.get('routine_source_registry',{}).get(option.get('source_ref'),{})
+    process=source.get('process',{});recipient=process.get('recipient')
+    pid=option.get('project_ref');site=option.get('location')
+    if (source.get('actor')!=actor['id'] or source.get('location')!=site
+            or source.get('operation')!='CARE' or process.get('kind')!=option['kind']
+            or process.get('routine_project_ref')!=pid or not isinstance(recipient,str)
+            or not recipient or recipient==actor['id']):
+        return []
+    alts=[a for a in situated_option.get('practical_alternatives',[])
+          if a.get('actor')==actor['id'] and a.get('as_of_clock')==situated.clock
+          and a.get('operation')=='CARE' and a.get('project_id')==pid
+          and a.get('grounds_status')=='AVAILABLE_SINGLE_PROJECT_COURSE'
+          and a.get('binding_status')=='QUALIFIED_AS_PRESENT'
+          and a.get('world_request',{}).get('addressed_party_ref')==recipient]
+    if len(alts)!=1:return []
+    active={f['id']:f for f in situated.recruited}
+    rows=[];seen=set()
+    for current in situated.currents:
+        ref=current.get('form_ref');pol=current.get('polarity')
+        if (current.get('kind')!='ACQUIRED_ACTION_CURRENT' or current.get('action')!='CARE'
+                or pol not in ('APPROACH','WITHHOLD') or ref not in active or (ref,pol) in seen):
+            continue
+        f=active[ref];b=(f.get('historical_formation') or {}).get('symbolic_participation_basis') or {}
+        care=b.get('receiving_care') or {}
+        if (f.get('actor')!=actor['id'] or f.get('kind')!='TENSION'
+                or b.get('receiving_operation')!='CARE' or b.get('location')!=site
+                or care.get('target')!=recipient or care.get('project_ref')!=pid
+                or type(b.get('clock')) is not int or b['clock']>situated.clock
+                or f.get('scope')!={'locations':[site],'counterpart':recipient}
+                or not any(t.get('action')=='CARE' and t.get('polarity')==pol for t in f.get('tendencies',[]))
+                or not isinstance(b.get('id'),str)):
+            continue
+        seen.add((ref,pol))
+        rows.append({'form_ref':ref,'symbolic_participation_ref':b['id'],
+            'origin_event_ref':b.get('event_ref'),'personal_meaning':f.get('content'),
+            'polarity':pol,'operation':'CARE','recipient_ref':recipient,
+            'project_ref':pid,'source_practical_option_ref':alts[0]['option_id'],
+            'not_self_account_future_delivery_or_recipient_experience':True})
+    return sorted(rows,key=lambda row:(row['form_ref'],row['polarity']))
+
+
 def _particular_company_history(world,actor,q):
     """Actor-local historical source for one exact acquired plural course.
 
@@ -167,7 +219,9 @@ def prospective_course_packet(world,actor,days):
             from .prospective_course_statement import received_course_history,received_predecessor_remunerated_courses
             history=received_course_history(world,actor,q['location'],q['source_ref'])
             predecessor=received_predecessor_remunerated_courses(world,actor,q) if q.get('remunerated_period_basis') else []
+            symbolic_care=particular_symbolic_care_currents(world,actor,situated,q,o) if scope=='ORDINARY_OWN' else []
             offered.append({'scope':scope,'option':copy(q),
+                            **({'particular_symbolic_care_currents':symbolic_care} if symbolic_care else {}),
                             'psychodynamic_status':o.get('psychodynamic_status','NO_RECORDED_OPPOSED_CURRENT'),
                             'opposed_currents':copy(o.get('opposed_currents',{})),
                             **_situated_course_context(world,actor,q,o),
