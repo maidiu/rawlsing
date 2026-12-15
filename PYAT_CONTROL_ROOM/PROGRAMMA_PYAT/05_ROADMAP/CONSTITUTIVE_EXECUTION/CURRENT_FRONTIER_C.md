@@ -1,4 +1,4 @@
-# CURRENT FRONTIER C — CONTINUING R4.1 / C61
+# CURRENT FRONTIER C — CONTINUING R4.1 / C62
 2026-12-15 | Principal-selected continuing C lane. [C01–54 exact predecessor frontier](https://github.com/maidiu/rawlsing/blob/8223edcfc3e0463831dab9c2c16a87d8250e9b82/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/CURRENT_FRONTIER_C.md); all earlier receipts and adverse evidence conserved.
 
 ## Actual common and independent receiving
@@ -25,11 +25,16 @@ Common A53 f68fee9ef57d5cd0a07b7e573a170eb7664762cd. A50 actual C48 native retai
 ## C61 — continuing observed institutional itinerary
 [Receipt](https://github.com/maidiu/rawlsing/blob/1e4189ad744e3aa1c6c684945092345706235071/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/C/C61_RECEIPT.md) blob b35e5584c1345aef8ff27ab2a8117469f85f6648. Exact owner replay of multi-successor itinerary from root, rederive prior inquiry rather than consume saved intermediate Field; preserve answer dates and complete prior admitted prefix, support contraction. Two successor court, omitted prior answer refusal and corrupted intermediary solver isolation. Actual 47 bounded tests 9.93s, helper 325fe05dfeb513338edaec42cfcd7c7efe121cec, test 9d0c4830a4a01577784902458feef2e847d68db0, kernel unchanged 305cc95b1f483fe822d77ae15a886cc1db936bb6. Learned multi-step wrapper not separately executed; native/official/independent NOT_RUN. 
 
+## C62 — observed itinerary to existing compact course receiver
+[Receipt](https://github.com/maidiu/rawlsing/blob/0beb08fffd1c9ce801ccec4d2ff0a3a581f898eb/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/C/C62_RECEIPT.md) blob 991345598ad84cfba3ae08ea6a96b8de06aaee23. Reuse actual root-rebuilt institutional itinerary as prospective current Field, bind final menu and complete admitted answer prefix, revalidate history and learned origin before/after course, optional itinerary in existing compact receiver. Inherited hour not simulated 99; later record changes viable courses, omission/stale menu refused. Actual 48 bounded tests 11.22s; kernel 8640ec171397aa7e99054c42f1f0388db566ac1d helper 54a61fa1e963f42f2c8719282f116ec94b7d949c test addcee768e99e1cce666fef5c276697e85cbcf37. Learned itinerary course branch not separately executed; native/official/independent C62 NOT_RUN.
+
+Live A56 2def4a312a49356c0c4dd33341a49d15bd238865 commits convergence through C58/B50/D21, fresh execution not attested by commit alone. D22 12dae9189e1b7a5e44b2791a6d3ad07597f59cf9 reports 1 actual 10.64s cold retained C58 learned wrapper pass, including revocation, original work and inherited hour. C58 prior wrapper NOT_RUN now superseded at D22 scope, not C62. C59–62 exact successor and native C56/61/62 remain to receive; no parallel native solver or invented crosswalk.
+
 ## Next
 Actual C56 native M1–M5/D19 court and retained institutional continuation through existing owner/common replay; reconcile A/B and D20, then substantive economy and original-qualified reader. C58 observed succession feedback available. No duplicate solver/census or invented crosswalk.
 
 ## Custody
-C lane only expected-head checks, A sole common writer. MASTRA 6fa7bfa24012f7a991f3407c9104c99f61b32bdd, protected PRE-MAIN a75b49ea80fbcd4c50654b982efce18009090687. OATH opening and prior canonical sources preserved; full canonical/paired/native reconciliation held, C worker not HQ. #1527 common, #1446 paired evidence. A53 proposal only. C11 separate, seven baseline locks, FORGE/FF native pause, source/science/actor rights unchanged. HQ_CURRENTNESS_HOLD exact Drive/Library mirrors C23–61 plus inherited C17–20/C22; official/native/protected/paired receiving. No MINE-dependent action. Native/strategy NO_CHANGE.
+C lane only expected-head checks, A sole common writer. MASTRA 6fa7bfa24012f7a991f3407c9104c99f61b32bdd, protected PRE-MAIN a75b49ea80fbcd4c50654b982efce18009090687. OATH opening and prior canonical sources preserved; full canonical/paired/native reconciliation held, C worker not HQ. #1527 common, #1446 paired evidence. A53 proposal only. C11 separate, seven baseline locks, FORGE/FF native pause, source/science/actor rights unchanged. HQ_CURRENTNESS_HOLD exact Drive/Library mirrors C23–62 plus inherited C17–20/C22; official/native/protected/paired receiving. No MINE-dependent action. Native/strategy NO_CHANGE.
 
 TO YOU: ACTION NONE.
 MY STATE: CONTINUE.
