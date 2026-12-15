@@ -68,6 +68,13 @@ def wage_source(world,actor,index):
             or q.get('controller') not in world.get('institutions',{})
             or type(q.get('clock')) is not int or not 0<=q['clock']<world['clock']
             or 'wage' not in q or _money(q['wage'])<=0):return None
+    if q.get('contribution_operation')=='SING':
+        from .labor_dependency import historical_remunerated_contribution
+        b=historical_remunerated_contribution(world,actor,index)
+        if not b:return None
+        return {'worker':actor,'claim_index':index,'claim_digest':b['claim_digest'],
+                'paid':b['amounts']['paid'],'clock':b['clock'],'site':b['site'],
+                'work_sign_ref':b['work_sign_ref']}
     events=[e for e in world.get('public_history',[]) if e.get('actor')==actor
             and e.get('action')=='WORK' and e.get('status')=='PERFORMED'
             and e.get('clock')==q['clock']+1 and e.get('material_claim_ref')==index]
@@ -301,6 +308,10 @@ def terms_sign(world,row):
 def qualified_sign(world,actor,cue,site):
     a=actor['id']
     if cue.get('private_to')!=a or cue.get('location')!=site or cue.get('modality')!='visual':return False
+    if cue.get('kind')=='own_contribution_payment':
+        from .labor_dependency import historical_remunerated_contribution
+        b=historical_remunerated_contribution(world,a,cue.get('wage_claim_index'),actor)
+        return bool(b and b['payment_sign_ref']==cue.get('id') and b['amounts']['paid']>0)
     if cue.get('kind')==PAY:
         s=wage_source(world,a,cue.get('wage_claim_index'))
         return bool(s and s['clock']==cue.get('clock') and s['site']==site
@@ -375,7 +386,7 @@ def alternatives(world,actor,access,operation=None):
     a=actor['id'];site=access.location;now=world['clock']
     lots,requests,offers,closed,used=history(world);cs=_charters(world)
     visible={q.get('source_actor') for q in access.cues if q.get('kind')=='coactor_present'}
-    signs=[q for q in access.cues if q.get('kind') in (PAY,SIGN,REVIEW_SIGN) and qualified_sign(world,actor,q,site)]
+    signs=[q for q in access.cues if q.get('kind') in (PAY,SIGN,REVIEW_SIGN,'own_contribution_payment') and qualified_sign(world,actor,q,site)]
     # Current sign or qualified personally received history. Historical
     # reception is an optional source for composition, not a memory claim.
     current={q['earned_household_terms_ref']:q for q in signs if q['kind']==SIGN}
@@ -411,7 +422,7 @@ def alternatives(world,actor,access,operation=None):
                     add(RESERVE,_source_ref(world,s),basis={'review_sign_ref':q['id'],
                         'review_ref':q['earned_review_ref'],'source_kind':s['source_kind'],
                         'amount':s['paid'],'designation_not_historical_cash_retention':True})
-        elif q['kind']==PAY:
+        elif q['kind'] in (PAY,'own_contribution_payment'):
             s=wage_source(world,a,q['wage_claim_index'])
             if s['clock']==now and s['claim_index'] not in used and not source_consumed(world,a,source_key(s)):
                 add(RESERVE,_source_ref(world,s),basis={'payment_sign_ref':q['id'],'amount':s['paid']})

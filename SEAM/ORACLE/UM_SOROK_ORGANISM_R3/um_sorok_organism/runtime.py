@@ -189,6 +189,14 @@ def actor_received_sign_surface(cue):
     # These are already recipient-filtered actual material signs. Keep
     # only the personally presented amount/terms, not the other account,
     # source wage claim, escrow identity or analyst settlement.
+    if cue.get('kind')=='own_contribution_payment' and cue.get('modality')=='visual':
+        from decimal import Decimal
+        from math import isfinite
+        amounts=cue.get('own_contribution_amounts')
+        if (type(amounts) is dict and set(amounts)=={'paid','due','unpaid'}
+                and all(type(v) in (int,float) and isfinite(v) and 0<=v<1e12 for v in amounts.values())
+                and Decimal(str(amounts['paid']))+Decimal(str(amounts['unpaid']))==Decimal(str(amounts['due']))):
+            row['own_contribution_amounts']=copy(amounts)
     if cue.get('kind')=='own_detailed_wage_payment' and cue.get('modality')=='visual':
         amount=cue.get('paid_amount')
         if type(amount) in (int,float) and 0<amount<1e12:row['own_paid_amount']=amount

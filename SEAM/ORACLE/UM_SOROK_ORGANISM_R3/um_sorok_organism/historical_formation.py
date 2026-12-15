@@ -2631,6 +2631,15 @@ def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_agg
         affect_use=_unique([u for u in possible_exercised_affect_sources(actor,experience,event_ref)
                              if u['id']==basis['exercised_affect_source_ref'] and u['episode_ref'] in prior_refs])
         require(affect_use is not None,'UNQUALIFIED_EXERCISED_AFFECT_SOURCE')
+        if affect_use.get('cross_setting_exercised_symbolic_affect'):
+            port=affect_use['cross_setting_exercised_symbolic_affect']
+            require(port['receiving_sign_ref'] in cue_refs and effects=={'REST'}
+                    and scope=={'locations':[experience['location']]}
+                    and not private and not symbolic and not activity_refs and not links and not source_refs
+                    and triggers<=set().union(*(terms(c) for c in selected))
+                    and all({t.casefold() for t in tnd.get('cue_terms',[])}<=set().union(*(terms(c) for c in selected)) for tnd in form.get('tendencies',[])),
+                    'PORTABLE_EXERCISED_AFFECT_REQUIRES_LOCAL_RECEIVING_MEANS')
+            retain_prior=True;retain_current=True
     coregulation_use=None
     if 'exercised_coregulation_source_ref' in basis:
         from .co_regulation_history import possible_exercised_coregulation_sources
