@@ -1,4 +1,4 @@
-# CURRENT FRONTIER C — CONTINUING R4.1 / C44
+# CURRENT FRONTIER C — CONTINUING R4.1 / C45
 2026-12-15 | Principal-selected detached C lane. [C01–22 founding frontier](https://github.com/maidiu/rawlsing/blob/e8aebbe79aab7c8d83ee4c70e29a45d757f4419c/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/CURRENT_FRONTIER_C.md), [C23–29](https://github.com/maidiu/rawlsing/blob/921573d5a4a823d2be6a97aea2a8ac586e9004e7/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/CURRENT_FRONTIER_C.md), [C30–35](https://github.com/maidiu/rawlsing/blob/06eeb9e34db519188969827e66bfed568cae5259/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/CURRENT_FRONTIER_C.md), [C36–40](https://github.com/maidiu/rawlsing/blob/fb2704cd5a28eca0efa7ba8d092d7522ad1eef39/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/CURRENT_FRONTIER_C.md). All historical receipts and adverse evidence conserved.
 
 ## Actual receiving and convergence
@@ -16,8 +16,11 @@ Common A41 43c1bf10c23a49697172a7b320effefd4cd05537 / STATUS 469bb87a53790a9ce91
 ## C44 — reciprocal historical transfer
 [Receipt](https://github.com/maidiu/rawlsing/blob/1d5f0cdf9c2a9274234398302b8ef661c19920f0/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/C/C44_RECEIPT.md) blob 256193a8c1c0b697dca1f30415f2c42b20812aa2. Explicit admitted origin plans let both learned origins confront both dates; candidate identity stays separately admitted, contradictions retained. Legacy API conserved. Eleven combined bounded tests pass in 1.21s; code e76a7bcbedac8e0e6e620eb27e42374e8ce3d2cd, test fda483ea32637c93d4a467a2738dc29b0b2120fb. Controlled retained-panel boundary, actual owner discovery and solver. Common A42 ac89ec4a5fc1405b5013548e76d868fa5702e2be reports 117/117 owner identities passing in nine batches on detached joined overlays/test-only libz3, not official/native acceptance.
 
+## C45 — actual retained reciprocal integration court staged
+[Receipt](https://github.com/maidiu/rawlsing/blob/41121e2f5c62528431266c4c362e050751c7985f/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/C/C45_RECEIPT.md) blob 6c92a0a218e67a9b6667f7683c3f6d5406a8243b. Test 0576ef1b244002e7f7a18b6839b36df71c0dbe1f reuses D17 actual retained Y/P products, current A38 live I07 target guard and C44. Same generated calibration, different independently admitted hypothetical practice correspondence at each date, reciprocal hypotheses; expected necessary menu-relative rule change even without distribution changes. Syntax compiled, native execution NOT_RUN, routed to A42 existing environment. No new issuer/authority.
+
 ## Next
-Exercise reciprocal learned comparison with actual retained S04 and guarded C35 target families in existing A42 owner environment. Do not duplicate owner suite or proliferate variants.
+Extend comparative discrimination beyond population projections to separately qualified material record probes; retain source vs historical evidence boundaries. No duplicate owner suite.
 
 ## Custody
 C lane only, expected-head verification. MASTRA 6fa7bfa24012f7a991f3407c9104c99f61b32bdd, PRE-MAIN a75b49ea80fbcd4c50654b982efce18009090687. Canonical OATH/G4/paired rev23 inspected earlier; common A36 rev24 proposal, full owner/native reconciliation incomplete. Existing S04/S06/S07/S09 evidence #1446, A common #1527. C11 allocation, seven baseline locks, FORGE/FF native pause, source/science/actor restrictions unchanged. Exact mirrors C23–41 and frontier, inherited C17–20/C22, official/native/paired adoption held. No MINE-dependent action. Native/strategy NO_CHANGE.
