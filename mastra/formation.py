@@ -1125,3 +1125,36 @@ def filings(study,inquiry,record,*,admitted,available=None,budget=128,package_bu
         raise Held("incomplete filing search")
     return Filing(tuple((k,eligible[k]) for k in keys),tuple(rows),
                   tuple(differences.items()),packages)
+
+
+def circulation(study,inquiry,record,*,common,admitted,offices,correspondence,
+                channels,admitted_channels,budget=128,package_budget=128):
+    """Minimal notice sets for a common policy in the nominated cases.
+
+    The admitted private record restricts scoring alone. Every policy
+    must remain feasible across all pasts under the common record.
+    """
+    from mastra.horizon import Horizon
+    from mastra.predict import monotone_boundary
+    admitted = frozenset(admitted)
+    channels = tuple(channels)
+    if len(set(channels))!=len(channels) or not set(channels)<=set(admitted_channels):
+        raise Held("duplicate or unwarranted channel")
+    condition = passage(study,inquiry,record,admitted=admitted,budget=budget,
+                        package_budget=package_budget)
+    f = inquiry.formation.field
+    demand = inquiry.formation.demand
+    cache = {}
+    def trial(indices):
+        if indices not in cache:
+            if len(cache)>=package_budget:
+                return None
+            cache[indices] = Horizon.prospects((f,),offices,tuple(channels[i] for i in indices),
+                {demand:((demand,),)},correspondence=correspondence,records=(common,),
+                admitted=admitted,given=(record,),budget=budget)
+        return cache[indices]
+    good,bad,todo = monotone_boundary(tuple(range(len(channels))),trial,
+                                      lambda x:x.security.guaranteed_same==1)
+    def named(rows):
+        return tuple((tuple(channels[i] for i in indices),result) for indices,result in rows)
+    return condition,named(good),named(bad),todo

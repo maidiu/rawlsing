@@ -438,7 +438,23 @@ def test_discovered_measurement(tmp_path,monkeypatch,other):
             key, = package
             assert dict(late.menu)[key][0]=="circle"
             assert {v[0] for _,v in late.cases}=={"FEASIBLE","BLOCKED_IN_MODEL"}
-            step = follow(roll)
+            from mastra.horizon import Notice
+            from mastra.formation import circulation
+            public = replace(roll,decisions=(),source="public cut")
+            offices = {k:("hall" if k=="teach" else "registrar") for k in f.rules}
+            minutes = Notice(9,"registrar","minutes delivered",("file",),("circle",))
+            delayed = replace(minutes,at=10)
+            seal_notice = Notice(10,"hall","validated seal",("file",),(key,))
+            direct = Notice(10,"hall","minutes delivered",("file",),("circle",))
+            news = (minutes,delayed,seal_notice,direct)
+            step,good,bad,todo = circulation(s,result.after,roll,common=public,
+                admitted={roll,public},offices=offices,correspondence="generated desks",
+                channels=news,admitted_channels=news)
+            assert todo is None
+            assert {qs for qs,_ in good}=={(minutes,seal_notice),(minutes,direct)}
+            assert all(result.security.guaranteed_same==0 and
+                       set(result.security.retrospective)=={1} for _,result in bad)
+            assert all(result.instructions for _,result in good)
             assert step.practice=="circle"
             assert set(step.earlier.cuts)=={frozenset([v]) for v in ("librarian","circle","registrar")}
             for prefix,access in step.continuations:
