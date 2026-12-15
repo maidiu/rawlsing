@@ -90,3 +90,36 @@ def nominate(original,discovery,receipt,*,cell,prefix_length,limit):
         raise Held("complete common RAW frame required")
     return Retest(receipt,exact_ref(y["fact_ref"]),original.ref,role.ref,
                   tuple(cell),prefix_length,limit)
+
+
+def exception_cell(study,local):
+    """Nominate a single scalar exception only if its raw prefix really
+    denotes the same count fraction. A broader motif needs a different rule.
+    """
+    from mastra.predict import cells
+    if local.conclusion!="CONTRADICTED" or local.observation is None:
+        raise Held("observed exception required")
+    ref,(n,low,high),exceptions = local.observation
+    if len(exceptions)!=1 or low!=high:
+        raise Held("requires an exact single exception cell")
+    (cell,count), = exceptions
+    pos = dict(local.account.position)
+    success = local.account.success
+    if (len(cell)!=len(pos)+2 or local.focus[-2]!=success.axis or
+            success.reading.positive!=frozenset([cell[-2]]) or
+            dict(zip(local.focus[:-2],cell[:-2]))!=pos):
+        raise Held("position is not a complete scalar prefix")
+    study._roles(local.focus)
+    read = study._read(local.focus)
+    if read["answer"].ref!=ref:
+        raise Held("different measured projection")
+    owner = next(p for p in (study.cold,*study.acquired)
+                 if p._question_root()==read["selected_product_root"])
+    query = owner._question_query(read["selected_query_ref"])
+    if tuple(map(exact_ref,query.target_refs))!=tuple(study.refs[k] for k in local.focus):
+        raise Held("retest requires the original ordered joint")
+    table = dict(cells(read["answer"]))
+    if (table.get(cell)!=count or count!=low or
+            sum(v for c,v in table.items() if c[:-1]==cell[:-1])!=n):
+        raise Held("reported fraction differs from the measured cell")
+    return query,tuple(map(loads,cell))

@@ -55,7 +55,13 @@ def test_actual(tmp_path,monkeypatch):
     s.learn("XWYP")
     step, = confront(s,[(f,a)],offers=())
     local, = [t for t in step.tests[0].branches if t.conclusion=="CONTRADICTED"]
-    cold,r = issue(e,q,tuple("1110"))
+    from mastra.adjudication import exception_cell
+    from mastra.families import Held
+    template,cell = exception_cell(s,local)
+    assert template.ref==q.ref and cell==tuple("1110")
+    with pytest.raises(Held):
+        exception_cell(s,replace(local,observation=(local.observation[0],(4,1,1),local.observation[2])))
+    cold,r = issue(e,template,cell)
     k,role = cold.read_i05_role(r.ref,"BASE")
     assert r.typed_state=="DISCOVERED_RESULT_SUPPORTED"
     assert local.observation[1]==(3,1,1)
@@ -64,9 +70,12 @@ def test_actual(tmp_path,monkeypatch):
     original = fresh.read_s04(q.ref).first_consumer.knowledge
     e["path"].unlink()
     auth = _m1_authority("generated-prefix")
+    with pytest.raises(Held,match="retest differs"):
+        nominate(s.cold.read_s04(s.basis_ref).first_consumer.knowledge,cold,r.ref,
+                 cell=cell,prefix_length=3,limit=F(1,4))
     decisions = []
     for threshold in (F(1,4),F(1,3)):
-        test = nominate(original,cold,r.ref,cell=tuple("1110"),prefix_length=3,limit=threshold)
+        test = nominate(original,cold,r.ref,cell=cell,prefix_length=len(cell)-1,limit=threshold)
         binding = replace(_binding(auth,claim_family=FAMILY,claim_rule=RULE),
                           validator_algorithm_identity_if_required=ALGORITHM,
                           validator_parameters_ref=test.ref)
@@ -79,3 +88,10 @@ def test_actual(tmp_path,monkeypatch):
         decisions.append(d)
     assert [d.adjudication_outcome for d in decisions]==["RULE_SATISFIED","RULE_NOT_SATISFIED"]
     assert decisions[0].ref!=decisions[1].ref
+
+    from rawlsing_next.tests.test_pre553_learned_world_composition import _compose_disposition
+    for d in decisions:
+        result,_,_ = _compose_disposition(d,contract=replace(contract,route="M1_M2_B5",
+                    m1_family_rule_binding_ref=d.family_rule_binding_ref))
+        assert result.receipt.terminal_state==d.adjudication_outcome
+        assert not any(result.receipt.side_effects.values())
