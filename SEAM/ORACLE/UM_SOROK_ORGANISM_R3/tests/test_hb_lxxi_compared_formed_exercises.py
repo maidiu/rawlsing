@@ -11,14 +11,17 @@ class ComparedFormExercises(unittest.TestCase):
         self.a={'id':'a','forms':{'f':self.f},'lived_genesis_episodes':[], 'uses':[]}
         for ev,clock,site in [('one',2,'work'),('two',4,'home'),('compare',6,'park')]:
             self.a['lived_genesis_episodes'].append({'id':'ep-'+ev,'actor':'a','event_ref':ev,'experience_ref':'ex-'+ev,'clock':clock,'location':site})
-            if ev!='compare':self.a['uses'].append({'id':'use-'+ev,'source_form_ref':'f','event_ref':ev,'experience_ref':'ex-'+ev,'episode_ref':'ep-'+ev,'location':site,'semantic_substance_at_choice':{'content':'one meaning'},'route':ev})
-        self.p={'kind':'PRIVATE_COMPARISON','source_events':['one','two'],'comparison_ref':'rec','comparison_digest':'digest','location':'park'}
+            if ev!='compare':self.a['uses'].append({'id':'use-'+ev,'actor':'a','operation':'PRACTICE','source_form_ref':'f','event_ref':ev,'experience_ref':'ex-'+ev,'episode_ref':'ep-'+ev,'location':site,'semantic_substance_at_choice':{'content':'one meaning'},'route':ev})
+        rec={'id':'rec','actor':'a','event_ref':'compare','experience_ref':'ex-compare','clock':6,'realization_mode':'ACTOR_LIMITED_SELF_LANGUAGE'}
+        self.a['memories']=[{'private_rehearsals':[rec]}]
+        self.a['lived_genesis_episodes'][-1].update(actor_felt_attempt='WAIT',selected_project_refs=[])
+        self.p={'kind':'PRIVATE_COMPARISON','source_events':['one','two'],'comparison_ref':'rec','comparison_digest':hf.digest(rec),'location':'park'}
         self.b={'event':'compare','experience_ref':'ex-compare','prior_episodes':[{'ref':'ep-'+ev,'event':ev,'experience_ref':'ex-'+ev} for ev in ('one','two')]}
         def rows(route):
             def read(owner,form,site,clock,refs):
                 return [u for u in owner['uses'] if u['route']==route and u['source_form_ref']==form['id'] and u['location']==site and u['episode_ref'] in refs and clock==6]
             return read
-        for name,fn in [('exercised_formation_source_rows',rows('one')),('project_free_formation_source_rows',rows('two')),('_private_comparison_witness',lambda *a:self.p),('historical_form_standing_reader',lambda a:lambda f:True)]:
+        for name,fn in [('exercised_formation_source_rows',rows('one')),('project_free_formation_source_rows',rows('two')),('_private_comparison_witness',lambda *a:self.p),('_receiving_exercise',lambda a,*args:a['lived_genesis_episodes'][-1]),('historical_form_standing_reader',lambda a:lambda f:True)]:
             p=patch.object(hf,name,side_effect=fn);p.start();self.addCleanup(p.stop)
 
     def pair(self):return hf._compared_formed_exercise_pair(self.a,self.f,self.p,self.b)

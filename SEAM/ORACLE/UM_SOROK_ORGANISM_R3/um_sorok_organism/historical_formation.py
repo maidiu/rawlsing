@@ -1354,8 +1354,8 @@ def compared_affect_reconstitution_available(formation,location,cues):
 def _compared_formed_exercise_pair(owner,target,private,formation):
     """Exact two selected lived origins of one previously acquired power.
 
-    Uses the existing exercise readers at the actual comparison cut. This
-    does not make analytic ancestry accessible to the person's memory.
+    Reuse actual selected private WAIT and the common exercise readers at
+    that cut. Analytic ancestry does not become accessible memory.
     """
     aid=_get(owner,'id',_get(owner,'actor'))
     events=private.get('source_events',[]) if isinstance(private,dict) else []
@@ -1365,19 +1365,25 @@ def _compared_formed_exercise_pair(owner,target,private,formation):
             or {q.get('event') for q in prior}!=set(events)
             or target.get('actor')!=aid or not target.get('historical_formation')
             or not target.get('origin') or formation.get('event') in target['origin']):return None
+    rec=_unique([r for m in _get(owner,'memories',[]) for r in m.get('private_rehearsals',[])
+        if r.get('id')==private.get('comparison_ref') and r.get('actor')==aid
+        and r.get('event_ref')==formation.get('event') and r.get('experience_ref')==formation.get('experience_ref')
+        and r.get('realization_mode')=='ACTOR_LIMITED_SELF_LANGUAGE' and digest(r)==private.get('comparison_digest')])
+    if not rec or type(rec.get('clock')) is not int:return None
+    now=_receiving_exercise(owner,rec['event_ref'],rec['experience_ref'])
+    if (not now or now.get('actor_felt_attempt')!='WAIT' or now.get('selected_project_refs')!=[]
+            or now.get('clock')!=rec['clock'] or now.get('location')!=private.get('location')):return None
     episodes=_get(owner,'lived_genesis_episodes',[])
-    now=_unique([e for e in episodes if e.get('actor')==aid and e.get('event_ref')==formation.get('event')
-                 and e.get('experience_ref')==formation.get('experience_ref')])
-    if not now or type(now.get('clock')) is not int or now.get('location')!=private.get('location'):return None
     uses=[]
     for event in events:
         named=_unique([q for q in prior if q.get('event')==event])
         ep=_unique([e for e in episodes if e.get('actor')==aid and e.get('event_ref')==event
                     and e.get('id')==named.get('ref') and e.get('experience_ref')==named.get('experience_ref')])
-        if not ep or type(ep.get('clock')) is not int or ep['clock']>=now['clock']:return None
-        rows=exercised_formation_source_rows(owner,target,ep['location'],now['clock'],[ep['id']])
-        rows+=project_free_formation_source_rows(owner,target,ep['location'],now['clock'],[ep['id']])
-        use=_unique([u for u in rows if u.get('source_form_ref')==target['id'] and u.get('event_ref')==event
+        if (not ep or type(ep.get('clock')) is not int or ep['clock']>=now['clock']
+                or not isinstance(ep.get('location'),str)):return None
+        rows=_formation_use_rows(owner,target,ep['location'],now['clock'],[ep['id']],receiving_operation='WAIT')
+        use=_unique([u for u in rows if u.get('actor')==aid and u.get('source_form_ref')==target['id']
+                     and u.get('event_ref')==event and u.get('operation')!='WAIT'
                      and u.get('episode_ref')==ep['id'] and u.get('experience_ref')==ep['experience_ref']])
         if not use:return None
         uses.append(use)
