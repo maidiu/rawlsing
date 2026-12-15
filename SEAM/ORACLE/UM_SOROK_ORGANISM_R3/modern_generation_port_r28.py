@@ -1863,7 +1863,102 @@ def material_cultural_interactivity_candidate(q,v,packet):
                    for c in e.get("perceived_cues",[]))!=1):return None
     return {"kind":"ACQUIRE_INTERACTIVITY_RELATION","basis":detached(q),"personal_sense":v["personal_sense"]}
 
+RECURRENT_SYMBOLIC_CONSTRUCTS={
+    "RECURRENT_CONFIGURATION_FORMATION":("historically_possible_recurrent_formations","recurrent_formation_source","recurrent_configuration_basis_ref"),
+    "SYMBOLIC_RECOGNITION":("historically_possible_symbolic_recognitions","symbolic_recognition_source","symbolic_recognition_basis_ref"),
+}
+
+def recurrent_symbolic_meaning_check(kind,v):
+    recognition=kind=="SYMBOLIC_RECOGNITION"
+    require(exact_keys(v,("form","targets") if recognition else ("form",)),"GEN_RECURRENT_SYMBOLIC_AUGMENT")
+    f=v["form"]
+    require(exact_keys(f,("id","content") if recognition else ("id","content","cues","tendencies"),
+                       ("strength",) if recognition else ("access","strength"))
+            and text(f["id"],120) and text(f["content"],1024),"GEN_RECURRENT_SYMBOLIC_FORM")
+    if "strength" in f:require(type(f["strength"]) in (int,float) and isfinite(f["strength"]) and 0<=f["strength"]<=1,"GEN_RECURRENT_SYMBOLIC_STRENGTH")
+    if recognition:
+        rows=v["targets"]
+        require(type(rows) is list and 1<=len(rows)<=4 and all(exact_keys(q,("index","relation"))
+            and type(q["index"]) is int and 0<=q["index"]<4 and q["relation"] in RELATIONS for q in rows)
+            and len({q["index"] for q in rows})==len(rows),"GEN_SYMBOLIC_RECOGNITION_TARGETS")
+    else:
+        require("access" not in f or f["access"] in ("tacit","articulated","controlled"),"GEN_RECURRENT_FORM_ACCESS")
+        require(type(f["cues"]) is list and len(f["cues"])<=12 and all(text(x,120) for x in f["cues"])
+                and type(f["tendencies"]) is list and 1<=len(f["tendencies"])<=8
+                and all(exact_keys(t,("action","polarity"),("cue_terms",))
+                    and t["action"] in ("REST","SING") and t["polarity"] in ("APPROACH","WITHHOLD")
+                    and ("cue_terms" not in t or type(t["cue_terms"]) is list and len(t["cue_terms"])<=12
+                        and all(text(x,120) for x in t["cue_terms"])) for t in f["tendencies"]),
+                "GEN_RECURRENT_FORM_TENDENCIES")
+
+def recurrent_symbolic_candidate(kind,q,v,packet):
+    """Native received recurrence/recognition; no semantic affinity or assent oracle."""
+    from um_sorok_organism.types import stable_id,digest as native_digest
+    from um_sorok_organism.historical_formation import terms
+    if type(q) is not dict or type(packet) is not dict:return None
+    field,identity,basis_key=RECURRENT_SYMBOLIC_CONSTRUCTS[kind]
+    e=packet.get("experience",{});a=packet.get("actor",{}).get("id")
+    event=packet.get("evidence_path",{}).get("event");site=e.get("location")
+    if (not text(a,512) or q.get("actor")!=a or e.get("actor")!=a
+            or not text(event,512) or q.get("event_ref")!=event
+            or not text(e.get("ref"),512) or q.get("experience_ref")!=e["ref"]
+            or not text(site,512) or q.get("location")!=site
+            or type(e.get("clock")) is not int or q.get("clock")!=e["clock"]
+            or not text(q.get("id"),512) or q["id"]!=stable_id(identity,{k:x for k,x in q.items() if k!="id"})
+            or sum(type(x) is dict and x.get("id")==q["id"] for x in packet.get(field,[]))!=1
+            or not text(q.get("current_sign_ref"),512)):return None
+    sign=[c for c in e.get("perceived_cues",[]) if type(c) is dict and c.get("id")==q["current_sign_ref"]]
+    if len(sign)!=1:return None
+    sign=sign[0]
+    f=detached(v["form"]);basis={"experience_ref":e["ref"],"cue_refs":[sign["id"]],basis_key:q["id"]}
+    if kind=="RECURRENT_CONFIGURATION_FORMATION":
+        op=q.get("receiving_operation");sel=e.get("own_practical_selection") or {}
+        prior=q.get("prior_episode_refs");events=q.get("prior_event_refs")
+        if (op not in ("REST","SING") or e.get("own_action")!=op or e.get("status")!="PERFORMED"
+                or e.get("participated") is not True or sel.get("actor")!=a
+                or sel.get("status")!="ACTOR_POLICY_PRACTICAL_ATTEMPT" or sel.get("selected_project_refs")!=[]
+                or sel.get("possible_end_trial") or sign.get("kind")!="performed_"+op.lower()
+                or sign.get("source_actor")!=a or q.get("no_automatic_formation_or_new_means") is not True
+                or type(prior) is not list or type(events) is not list or len(prior)<3 or len(prior)!=len(events)
+                or not all(text(x,512) for x in prior+events)
+                or len(set(prior))!=len(prior) or len(set(events))!=len(events)
+                or any(t["action"]!=op for t in f["tendencies"])
+                or not {x.casefold() for x in f["cues"]}<=terms(sign)
+                or any(not {x.casefold() for x in t.get("cue_terms",[])}<=terms(sign) for t in f["tendencies"])):return None
+        f.update(kind="TENSION",enables=[op],scope={"locations":[site]})
+        basis.update(prior_episode_refs=detached(prior),source_form_refs=[])
+        return {"kind":"ADD_FORM","form":f,"formation_basis":basis}
+    words=q.get("received_words")
+    if (e.get("status")!="OBSERVED" or e.get("own_action") is not None
+            or sign.get("kind")!="performed_speak" or sign.get("source_actor")!=q.get("source_actor")
+            or not text(q.get("source_actor"),512) or q["source_actor"]==a
+            or sign.get("lexical_acquisition_route")!="VOLUNTARILY_ADDRESSED_TO_SELF"
+            or sign.get("utterance_grade")!="SOURCEFREE_REALIZED_LEXICAL_OCCURRENCE"
+            or sign.get("clock")!=e["clock"] or sign.get("location")!=site
+            or not text(words,500) or sign.get("spoken_text")!=words
+            or sign.get("utterance_text_hash")!=native_digest(words) or q.get("words_digest")!=native_digest(words)
+            or q.get("not_assent_truth_comprehension_or_automatic_formation") is not True):return None
+    targets=q.get("targets")
+    if type(targets) is not list or not 1<=len(targets)<=4 or any(type(t) is not dict for t in targets):return None
+    refs=[];priors=[];links=[]
+    for choice in v["targets"]:
+        i=choice["index"]
+        if not 0<=i<len(targets):return None
+        t=targets[i];ref=t.get("form_ref");prior=t.get("origin_episode_ref")
+        if (not text(ref,512) or not text(prior,512) or ref in refs
+                or sum(x.get("form_ref")==ref for x in targets)!=1
+                or type(t.get("origin_clock")) is not int or t["origin_clock"]>=e["clock"]
+                or not isinstance(t.get("personal_meaning"),dict)
+                or t.get("form_meaning_digest")!=native_digest(t["personal_meaning"])):return None
+        refs.append(ref)
+        if prior not in priors:priors.append(prior)
+        links.append({"source_form_ref":ref,"relation":choice["relation"],"direction":"FROM_NEW_FORM"})
+    f.update(kind="MEDIATOR",cues=["speech"],scope={"locations":[site]},enables=[],access="articulated")
+    basis.update(prior_episode_refs=priors,source_form_refs=refs,retain_current_receipt_witness=True)
+    return {"kind":"ADD_FORM","form":f,"formation_basis":basis,"source_links":links}
+
 TYPED_FORMATION_OFFERS = {
+    **{kind:(spec[0],) for kind,spec in RECURRENT_SYMBOLIC_CONSTRUCTS.items()},
     "MATERIAL_CULTURAL_INTERACTIVITY": ("historically_possible_interactivity_relations",),
     **{kind:(spec[0],) for kind,spec in MATERIAL_CULTURAL_CONSTRUCTS.items()},
     **{kind:(fields[0],) for kind,fields in EXERCISED_POWER_SOURCE_FIELDS.items()},
@@ -2511,6 +2606,7 @@ def rich_meaning_check(kind,v):
     if kind in CARE_CONSTRUCTS:require(v=={},"GEN_CARE_SOURCE_ONLY")
     elif kind in _LIVED_RELATIONAL_CONSTRUCTS:lived_relational_meaning_check(kind,v)
     elif kind in EXERCISED_POWER_SOURCE_FIELDS:exercised_power_meaning_check(kind,v)
+    elif kind in RECURRENT_SYMBOLIC_CONSTRUCTS:recurrent_symbolic_meaning_check(kind,v)
     elif kind in MATERIAL_CULTURAL_CONSTRUCTS:material_cultural_meaning_check(kind,v)
     elif kind=="MATERIAL_CULTURAL_INTERACTIVITY":require(exact_keys(v,("personal_sense",)) and text(v["personal_sense"],400),"GEN_MATERIAL_CULTURAL_INTERACTIVITY_MEANING")
     elif kind=="RETROSPECTIVE_REVALUATION":
@@ -3106,6 +3202,7 @@ def rich_candidate(kind,q,v,packet=None):
         return receiving_formation_candidate(kind,q,v,packet)
     if kind in _LIVED_RELATIONAL_CONSTRUCTS:return lived_relational_candidate(kind,q,v,packet)
     if kind in EXERCISED_POWER_SOURCE_FIELDS:return exercised_power_candidate(kind,q,v,packet)
+    if kind in RECURRENT_SYMBOLIC_CONSTRUCTS:return recurrent_symbolic_candidate(kind,q,v,packet)
     if kind in MATERIAL_CULTURAL_CONSTRUCTS:return material_cultural_candidate(kind,q,v,packet)
     if kind=="MATERIAL_CULTURAL_INTERACTIVITY":return material_cultural_interactivity_candidate(q,v,packet)
     if kind=="RETROSPECTIVE_REVALUATION":

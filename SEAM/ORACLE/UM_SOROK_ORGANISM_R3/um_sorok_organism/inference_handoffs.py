@@ -2373,7 +2373,9 @@ def development_decision_instructions(packet):
         "MATERIAL_CULTURAL_RECONSTITUTION augment={form:{id,kind,content,access?,strength?},relation}; it changes a relation to the existing livelihood form, not its history or means. "
         "Use exact offered own current receipt, including a qualified unfinished livelihood receipt; do not infer motive, earnings, or permission. All are optional; material sustenance and cultural activity may support or inhibit each other. "
         "MATERIAL_CULTURAL_INTERACTIVITY uses augment={personal_sense}; only a current owner-issued MATERIAL_CULTURAL_USE_TIME basis with actual reverse allocations. No automatic acquisition or preference. "
-        "For unlisted constructions, including new forms and source-bound affect memory, use the full candidate form. "
+        +("RECURRENT_CONFIGURATION_FORMATION augment={form:{id,content,cues,tendencies,access?,strength?}}; actual mediated recurrence and fresh own performed REST/SING. Tendencies use only the actual receiving operation and received cues, not a new motor skill or automatic preference. " if "historically_possible_recurrent_formations" in vocabulary else "")
+        +("SYMBOLIC_RECOGNITION augment={form:{id,content,strength?},targets:[{index,relation}]}; nested target indices refer to distinct exact earlier acquired organizations in this one addressed-word offer. No new means, automatic recognition, assent, truth or another's mind. Nonformation is permitted. " if "historically_possible_symbolic_recognitions" in vocabulary else "")
+        +"For unlisted constructions, including new forms and source-bound affect memory, use the full candidate form. "
         "Preserve ordering when one new organization depends on another. "
         "Consider the same actual activity's contradictory meanings and the different senses it may acquire across settings. "
         "An affect may organize approach, withholding, or no direct tendency; a higher-order affect may concern a prior affect itself. "
