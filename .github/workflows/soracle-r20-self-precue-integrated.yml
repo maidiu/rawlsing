@@ -1265,21 +1265,23 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 12ebb05f16d9383b5bd276cf2090c2eabeb9e602
-      - name: Exact JOB155-161 child plural care and historically bound prospective revision
+          ref: 3a7ec584037290ac0ce2ca04558d02f5402d2106
+      - name: Exact JOB155-162 child plural care, prior revision and independent direction
         working-directory: SEAM/ORACLE/UM_SOROK_ORGANISM_R3
         run: |
-          test "$(git rev-parse HEAD)" = "12ebb05f16d9383b5bd276cf2090c2eabeb9e602"
+          test "$(git rev-parse HEAD)" = "3a7ec584037290ac0ce2ca04558d02f5402d2106"
           test "$(git hash-object modern_generation_port_r28.py)" = "45cabe05e28d8b4a3e494e8cd8b7c62b2643d35d"
-          test "$(git hash-object um_sorok_organism/inference_handoffs.py)" = "7695a4dffbfc1995f197a8afbb151897d6e77032"
+          test "$(git hash-object um_sorok_organism/inference_handoffs.py)" = "d24093597aac23cecbde01da13cec74d43e033b3"
           test "$(git hash-object um_sorok_organism/semantics.py)" = "6f2d6c929328c2127cfa8a2c7cd093332146637a"
           test "$(git hash-object tests/native_b_r87_care_commitment.py)" = "dd5563d9ddae7c43a6a6e90b61f7f73245e3776d"
           test "$(git hash-object tests/test_inference_costly_care.py)" = "a3e6150254360f49f6dbc2a05ef0f3f26d82c828"
           test "$(git hash-object tests/test_inference_costly_care_revision.py)" = "4595ce0a1e533b771c17658394b9a245960f0d6a"
+          test "$(git hash-object tests/test_inference_independent_direction.py)" = "3c3699aa25527550bcc2bde70f07feea7ba31ca3"
+          test "$(git hash-object tests/test_h14_m1_independent_direction.py)" = "e636daf42b57704860b0ef53d61753e2c24cd3d9"
           export PYTHONPATH="$PWD:$PWD/tests:$GITHUB_WORKSPACE/SEAM/NEIGHBORMULCH:$GITHUB_WORKSPACE/SEAM/NEIGHBORMULCH/tests:$GITHUB_WORKSPACE/WORKER_RETURNS/SOROK-P6-ONE-LIVING-HOUSE-R1"
           status=0
-          python -m unittest test_inference_care_exploration test_inference_plural_care_configuration test_inference_costly_care test_inference_costly_care_revision -v || status=$?
-          python -O -m unittest test_inference_care_exploration test_inference_plural_care_configuration test_inference_costly_care test_inference_costly_care_revision -v || status=$?
+          python -m unittest test_inference_care_exploration test_inference_plural_care_configuration test_inference_costly_care test_inference_costly_care_revision test_inference_independent_direction -v || status=$?
+          python -O -m unittest test_inference_care_exploration test_inference_plural_care_configuration test_inference_costly_care test_inference_costly_care_revision test_inference_independent_direction -v || status=$?
           test "$status" = 0
 
   h16-r23:

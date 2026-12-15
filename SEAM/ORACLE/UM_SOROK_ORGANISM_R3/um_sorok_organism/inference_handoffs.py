@@ -2391,6 +2391,23 @@ def development_offer_contract(packet):
         for field in fields:
             if type(packet.get(field)) is list and packet[field]:
                 result.setdefault(field,[]).append(kind)
+    # These two native constructors predate the typed rich-candidate
+    # registry. Expose their *existing* conditional compiler, not a new
+    # developmental rule; a plain incidental uptake is not this route.
+    field="historically_possible_independent_directions"
+    rows=packet.get(field)
+    if type(rows) is list and any(type(q) is dict and
+            type(q.get("incidental_object_end_basis")) is dict and
+            isinstance(q.get("source_cue_ref"),str) and
+            isinstance(q.get("world_material_object_ref"),str) for q in rows):
+        result.setdefault(field,[]).append("INDEPENDENT_DIRECTION_POSSIBLE_END")
+    field="historically_possible_incidental_takeup"
+    rows=packet.get(field)
+    if type(rows) is list and any(type(q) is dict and
+            isinstance(q.get("historical_direction_basis_ref"),str) and
+            isinstance(q.get("possible_end_ref"),str) and
+            isinstance(q.get("later_perceived_cue_ref"),str) for q in rows):
+        result.setdefault(field,[]).append("INDEPENDENT_DIRECTION_TAKEUP")
     for field in _EXACT_DEVELOPMENT_OFFERS:
         if (type(packet.get(field)) is list and packet[field] and
                 all(type(q) is dict and type(q.get("kind")) is str for q in packet[field])):
@@ -2433,6 +2450,8 @@ def development_decision_instructions(packet):
         +("PLURAL_CARE_CONFIGURATION augment={form:{id,content,strength?},relations:[{form_ref,relation}, {form_ref,relation}]}: both distinct actual issued exploratory roots and their separately received care; exact two current root names, relation independently chosen for each, order of relations immaterial. Own later elected PRACTICE and actual both giver presences. No new means, adult comparison, caregiver equivalence or mandatory integration. " if "historically_possible_plural_care_configurations" in vocabulary else "")
         +("COSTLY PARTICULAR CARE: select the complete actual historically_possible_care_practices candidate with EXACT and empty augment, or decline. Distinct independently elected costly care of this actual recipient; no love, future assent, new project or necessary repetition. " if "historically_possible_care_practices" in vocabulary else "")
         +("COSTLY_CARE_PRACTICE_REVISION augment={interpretive_hypothesis}; select the actual issued revision mode and source. Suspension, maintained contradiction or reopening only if independently offered. No assumed love, safety, motive or erasure of history. " if "historically_possible_care_practice_revisions" in vocabulary else "")
+        +("INDEPENDENT_DIRECTION_POSSIBLE_END augment={possible_object,possible_means:[INSPECT,REPAIR],cue_terms}; own prior qualified history and this independently encountered object open only a possible end, not an accomplished purpose. The native basis is copied, not authored. " if "historically_possible_independent_directions" in vocabulary else "")
+        +("INDEPENDENT_DIRECTION_TAKEUP augment={means:[REPAIR]}; select the actual later historical-direction uptake offer, not mere relief, an unexercised possible end or a plain incidental uptake. The owner still admits and future action still needs actual means. " if "historically_possible_incidental_takeup" in vocabulary else "")
         +"For unlisted constructions, including new forms and source-bound affect memory, use the full candidate form. "
         "Preserve ordering when one new organization depends on another. "
         "Consider the same actual activity's contradictory meanings and the different senses it may acquire across settings. "
