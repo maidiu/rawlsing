@@ -404,6 +404,8 @@ def recruit_cross_object_attention(constitution,access):
         constitution.cultural_demonstrations,constitution.object_encounters))
     out=[]
     for practice,demo,exercised in sources:
+        ancestry=_reference_ancestry(constitution,constitution.actor,practice['id'],constitution.clock)
+        if ancestry is None:continue
         for sign in signs:
             obj=sign['material_object_ref']
             if (obj==practice['object_ref']
@@ -426,7 +428,7 @@ def recruit_cross_object_attention(constitution,access):
                    'new_material_object_ref':obj,
                    'current_making_sign_ref':sign['id'],
                    'current_visible_object_cue_ref':present[obj]['id'],
-                   'particular_other_ref':sign['source_actor']}
+                   'particular_other_ref':sign['source_actor'],'source_ancestry':ancestry}
             out.append({**basis,
                 'recruitment_ref':stable_id('cross_object_attention',basis),
                 'kind':'ACQUIRED_SOCIAL_ATTENTION_RECRUITED_ACROSS_OBJECTS',
@@ -512,6 +514,57 @@ def freeze_exercised_cultural_inquiry(actor, experience):
             'received_sign_ref':sign['id'],**a,'not_choice_reason_or_self_knowledge':True}
 
 
+def exercised_cross_object_inquiry_sources(owner,location,before_clock,episode_refs=None):
+    """A way of attending, actually used beyond its original object.
+
+    Reuse the existing selected R56 witness. The Other and original object
+    need not be present in the later receiving activity. No claim of an
+    acquired general concept, conscious analogy, or automatic formation.
+    """
+    from .types import digest
+    from .unintended_goods import selected_cross_object_attention_use
+    if type(before_clock) is not int:return []
+    aid=owner['id'] if isinstance(owner,dict) else owner.actor
+    paths=_history(owner,'evidence_paths')
+    episodes=_history(owner,'lived_genesis_episodes')
+    encounters=_history(owner,'object_encounters')
+    out=[]
+    for p in paths:
+        n=p.get('selected_cross_object_attention_analytic_only')
+        if not isinstance(n,dict) or n.get('actor')!=aid or n.get('location')!=location:continue
+        ev=p.get('event');ex=p.get('experience_ref');obj=n.get('new_material_object_ref')
+        ep=_one([e for e in episodes if e.get('actor')==aid and e.get('event_ref')==ev
+            and e.get('experience_ref')==ex and e.get('location')==location
+            and type(e.get('clock')) is int and e['clock']<before_clock
+            and (episode_refs is None or e.get('id') in episode_refs)])
+        if not ep:continue
+        enc=_one([q for q in encounters if q.get('actor')==aid and q.get('event_ref')==ev
+            and q.get('experience_ref')==ex and q.get('material_object_ref')==obj
+            and q.get('source_kind')=='performed_inspect' and q.get('personally_attempted_operation')=='INSPECT'
+            and q.get('perceived_cue_ref') in p.get('received_cue_refs',[])])
+        if not enc:continue
+        sign=enc['perceived_cue_ref']
+        if not any(z.get('cue_ref')==sign and z.get('kind')=='performed_inspect'
+                   and z.get('source_actor')==aid for z in ep.get('personally_perceived_sign_sources',[])):continue
+        use=selected_cross_object_attention_use(owner,ev,ex,obj,sign)
+        if not use:continue
+        prior=_one([q for q in encounters if q.get('id')==n.get('source_exercised_encounter_ref')])
+        if not prior:continue
+        b={'actor':aid,'reference_ref':use['source_practice_ref'],
+           'speaker_ref':use['source_ancestry']['speaker_ref'],'object_ref':obj,
+           'earlier_object_ref':use['source_ancestry']['object_ref'],
+           'location':location,'clock':ep['clock'],'as_of_clock':before_clock,'episode_ref':ep['id'],
+           'event_ref':ev,'experience_ref':ex,'encounter_ref':enc['id'],
+           'selection_digest':use['nomination_digest'],'episode_digest':digest(ep),'encounter_digest':digest(enc),
+           'source_kind':'ACTUALLY_EXERCISED_CROSS_OBJECT_ATTENTION',
+           'selected_attention_use':use,
+           'earlier_received_description':copy(prior.get('received_public_description')),
+           'exercised_received_description':copy(enc.get('received_public_description')),
+           'not_current_permission_or_speakers_intent':True}
+        out.append({'id':stable_id('exercised_cultural_inquiry_source',b),**b})
+    return sorted(out,key=lambda r:(r['clock'],r['id']),reverse=True)
+
+
 def exercised_cultural_inquiry_sources(owner, location, before_clock, episode_refs=None):
     """Exact prior acquired-reference inquiry, distinct from its first genesis."""
     from .types import digest
@@ -552,21 +605,42 @@ def exercised_cultural_inquiry_sources(owner, location, before_clock, episode_re
            'selection_digest':digest(w),'episode_digest':digest(ep),'encounter_digest':digest(enc),
            'not_current_permission_or_speakers_intent':True}
         out.append({'id':stable_id('exercised_cultural_inquiry_source',b),**b})
+    out.extend(exercised_cross_object_inquiry_sources(owner,location,before_clock,episode_refs))
     return sorted(out,key=lambda r:(r['clock'],r['id']),reverse=True)
+
+
+def _cross_object_receiving_signs(owner,ep):
+    """A later actual selected receiving act must have its own retained path."""
+    p=_one([p for p in _history(owner,'evidence_paths') if p.get('event')==ep.get('event_ref')
+        and p.get('experience_ref')==ep.get('experience_ref')])
+    if (not p or p.get('practical_option_ref')!=ep.get('selected_practical_option_ref')
+            or p.get('own_action')!=ep.get('actor_felt_attempt')):return set()
+    return set(p.get('received_cue_refs',[])) & set(ep.get('received_sign_refs',[]))
 
 
 def possible_exercised_cultural_inquiry_sources(actor, experience, event_ref):
     from .expectation_afterlife import _affect_receiving_episode
     if (not actor.get('cultural_reference_practices') or experience.get('actor')!=actor['id'] or experience.get('status')!='PERFORMED'
             or experience.get('own_action') in (None,'INSPECT','WAIT')
-            or not (experience.get('own_practical_selection') or {}).get('status')=='ACTOR_POLICY_PRACTICAL_ATTEMPT'
-            or not _affect_receiving_episode(actor,event_ref,experience['ref'])):return []
-    out=[]; seen=set()
+            or not (experience.get('own_practical_selection') or {}).get('status')=='ACTOR_POLICY_PRACTICAL_ATTEMPT'):return []
+    ep=_affect_receiving_episode(actor,event_ref,experience['ref'])
+    if not ep:return []
+    cross_receiving=(ep.get('clock')==experience.get('clock') and ep.get('location')==experience.get('location')
+                     and ep.get('actor_felt_attempt')==experience.get('own_action')
+                     and bool(_cross_object_receiving_signs(actor,ep)))
+    out=[];seen=set();routes=set();alternates=[]
     for r in exercised_cultural_inquiry_sources(actor,experience['location'],experience['clock']):
-        if r['reference_ref'] not in seen:
-            seen.add(r['reference_ref']);out.append(r)
+        if r.get('source_kind')=='ACTUALLY_EXERCISED_CROSS_OBJECT_ATTENTION' and not cross_receiving:continue
+        ref=r['reference_ref'];route=(ref,r.get('source_kind','DIRECT_ACQUIRED_REFERENCE_INQUIRY'))
+        if route in routes:continue
+        routes.add(route)
+        if ref not in seen:
+            seen.add(ref);out.append(r)
             if len(out)==8:break
-    return out
+        else:alternates.append(r)
+    # Retain reference diversity first; a different actually exercised
+    # route of that reference can occupy an otherwise unused offer slot.
+    return (out+alternates)[:8]
 
 
 def exercised_cultural_inquiry_uses_standing(owner, formation):
@@ -578,4 +652,6 @@ def exercised_cultural_inquiry_uses_standing(owner, formation):
     if (not ep or ep.get('clock')!=use.get('as_of_clock') or ep.get('location')!=use.get('location')
             or ep.get('actor_felt_attempt') in (None,'INSPECT','WAIT') or not formation.get('received_signs')
             or not {x['ref'] for x in formation['received_signs']}<=set(ep.get('received_sign_refs',[]))):return False
+    if (use.get('source_kind')=='ACTUALLY_EXERCISED_CROSS_OBJECT_ATTENTION'
+            and not {x['ref'] for x in formation['received_signs']}<=_cross_object_receiving_signs(owner,ep)):return False
     return use in exercised_cultural_inquiry_sources(owner,use['location'],use['as_of_clock'],[use['episode_ref']])

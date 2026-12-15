@@ -61,7 +61,9 @@ class CrossObjectGenerability(unittest.TestCase):
                       if a['operation']=='INSPECT'
                       and a.get('world_request',{}).get('material_object_ref')==state['new']
                       and (a.get('project_id') is not None)==(state['phase']=='project')]
-                if opts:return {'task':task,'practical_option_id':opts[0]['option_id']}
+                if opts:
+                    selected=[q for q in opts if q.get('cross_object_attention_analytic_only')]
+                    return {'task':task,'practical_option_id':(selected or opts)[0]['option_id']}
                 return {'task':task,'action':'WAIT'}
             if task=='expression':
                 return {'task':task,'surface':'The ordinary activity continues.'}
@@ -98,6 +100,15 @@ class CrossObjectGenerability(unittest.TestCase):
             if acquired:
                 self.assertEqual(seen[0]['incidental_object_end_basis']['earlier_material_object_ref'],old)
                 self.assertEqual(a['possible_ends'][0]['origin_material_object_ref'],new)
+                from um_sorok_organism.prospective_horizon import received_end_source_standing
+                end=a['possible_ends'][0];use=end['incidental_object_end_basis']['selected_attention_use']
+                self.assertEqual(use['source_practice_ref'],a['cultural_reference_practices'][0]['id'])
+                self.assertTrue(received_end_source_standing(a,end))
+                cut=deepcopy(a);cut['cultural_demonstrations']=[]
+                self.assertFalse(received_end_source_standing(cut,end))
+                cut=deepcopy(a);cut['evidence_paths'][-1].pop('selected_cross_object_attention_analytic_only')
+                self.assertFalse(received_end_source_standing(cut,end))
+                self.assertTrue(received_end_source_standing(a,end))
             self.assertTrue(rt.verify()['valid'])
         finally:rt.close()
         cold=ConstitutiveRuntime(str(db),semantic=service)
@@ -109,7 +120,15 @@ class CrossObjectGenerability(unittest.TestCase):
             cold.step('nadia')
             self.assertEqual(len(cold.snapshot('nadia')['projects']),int(acquired))
             if acquired:
-                self.assertEqual(cold.snapshot('nadia')['projects'][0]['material_object_ref'],new)
+                a=cold.snapshot('nadia');project=a['projects'][0]
+                self.assertEqual(project['material_object_ref'],new)
+                from um_sorok_organism.historical_new_direction import direction_project_available
+                use=a['possible_ends'][0]['incidental_object_end_basis']['selected_attention_use']
+                self.assertEqual(project['incidental_takeup_basis']['selected_attention_use_ref'],use['id'])
+                self.assertTrue(direction_project_available(a,project,use['actual_inspection']['location']))
+                cut=deepcopy(a);cut['cultural_demonstrations']=[]
+                self.assertFalse(direction_project_available(cut,cut['projects'][0],use['actual_inspection']['location']))
+                self.assertTrue(direction_project_available(a,project,use['actual_inspection']['location']))
             state['phase']='project'
             outcome=cold.step('nadia')
             self.assertEqual(outcome['attempt'],'INSPECT' if acquired else 'WAIT')

@@ -137,6 +137,7 @@ def qualify_incidental_object_takeup(actor, experience, event_ref, end):
     from .historical_new_direction import KIND,qualify_direction_takeup
     if basis.get('relation_kind')==KIND:
         return qualify_direction_takeup(actor,experience,event_ref,end)
+    if not selected_attention_end_standing(actor,end):return None
     obj=basis['world_material_object_ref']
     if (experience.get('status')!='PERFORMED'
             or experience.get('participated') is not True
@@ -158,7 +159,75 @@ def qualify_incidental_object_takeup(actor, experience, event_ref, end):
     if len(actual)!=1 or not trials:return None
     return {'possible_end_ref':end['id'],'later_perceived_cue_ref':actual[0]['id'],
             'source_trial_ref':trials[-1]['id'],'source_object_ref':obj,
-            'origin_incidental_good_ref':basis['id']}
+            'origin_incidental_good_ref':basis['id'],
+            **({'selected_attention_use_ref':basis['selected_attention_use']['id']}
+               if basis.get('selected_attention_use') is not None else {})}
+
+
+def selected_cross_object_attention_use(owner,event,experience,obj,sign):
+    """R56 actual selected focal nomination -> R55 further generability.
+
+    Historical source, independent own exercise and current received object
+    are different warrants. Reuse the original source and occurrence owners.
+    Retain historical standing after ordinary later suspension, not after
+    source severance. Never infer conscious reason or transfer permission.
+    """
+    from .historical_new_direction import _view,_occurrence
+    from .cultural_mediation import _history
+    a=_view(owner);aid=a['id']
+    o=_occurrence(a,event,experience,'INSPECT',obj,sign)
+    if o is None:return None
+    paths=[p for p in a['evidence_paths'] if p.get('event')==event and p.get('experience_ref')==experience]
+    if len(paths)!=1:return None
+    p=paths[0];n=p.get('selected_cross_object_attention_analytic_only')
+    if not isinstance(n,dict) or not n.get('source_ancestry'):return None
+    keys=('actor','as_of_clock','location','source_practice_ref','source_demonstration_ref',
+          'source_exercised_encounter_ref','earlier_material_object_ref','new_material_object_ref',
+          'current_making_sign_ref','current_visible_object_cue_ref','particular_other_ref','source_ancestry')
+    if not all(k in n for k in keys):return None
+    clock=n['as_of_clock'];source=n['source_practice_ref']
+    if (type(clock) is not int or clock>=o['clock'] or n['actor']!=aid
+            or n['location']!=o['location'] or n['new_material_object_ref']!=obj
+            or n['earlier_material_object_ref']==obj or n['particular_other_ref']==aid
+            or n.get('kind')!='ACQUIRED_SOCIAL_ATTENTION_RECRUITED_ACROSS_OBJECTS'
+            or n.get('not_actual_attention_or_material_permission') is not True
+            or p.get('purpose_status')!='ACTOR_POLICY_NO_ATTESTED_PROJECT_PURPOSE'
+            or n.get('recruitment_ref')!=stable_id('cross_object_attention',{k:n[k] for k in keys})):return None
+    ancestry=_reference_ancestry(owner,aid,source,clock)
+    if (ancestry is None or ancestry!=n['source_ancestry']
+            or ancestry['object_ref']!=n['earlier_material_object_ref']
+            or ancestry['speaker_ref']!=n['particular_other_ref']):return None
+    practices=[q for q in _history(owner,'cultural_reference_practices') if q.get('id')==source]
+    encounters=[q for q in _history(owner,'object_encounters') if q.get('id')==n['source_exercised_encounter_ref']]
+    if (len(practices)!=1 or len(encounters)!=1
+            or practices[0].get('source_demonstration_ref')!=n['source_demonstration_ref']
+            or encounters[0].get('event_ref')!=practices[0]['source_event_refs'][1]
+            or encounters[0].get('perceived_cue_ref')!=practices[0]['source_investigation_ref']):return None
+    from .types import digest
+    basis={'actor':aid,'nomination_ref':n['recruitment_ref'],'nomination_digest':digest(n),
+           'source_practice_ref':source,'source_ancestry':ancestry,'actual_inspection':o,
+           'not_a_conscious_reason_or_automatic_new_end':True}
+    return {'id':stable_id('selected_cross_object_attention_use',basis),**basis}
+
+
+def selected_attention_end_standing(owner,end):
+    """An optional end formed through actual selected attention retains that source."""
+    b=end.get('incidental_object_end_basis') or {};use=b.get('selected_attention_use')
+    if use is None:return True
+    if not isinstance(use,dict) or not isinstance(use.get('actual_inspection'),dict):return False
+    o=use['actual_inspection']
+    if (b.get('relation_kind')!='POSSIBLE_REFUNCTIONING_OF_ACQUIRED_ATTENTION'
+            or b.get('id')!=stable_id('cross_object_significance',{k:v for k,v in b.items() if k!='id'})
+            or b.get('source_practice_ref')!=use.get('source_practice_ref')
+            or end.get('origin_event')!=b.get('origin_event_ref')
+            or end.get('origin_event')!=o.get('event_ref')
+            or end.get('experience_ref')!=o.get('experience_ref')
+            or end.get('actor_perceived_cue_ref')!=b.get('source_cue_ref')
+            or end.get('actor_perceived_cue_ref')!=o.get('sign_ref')
+            or end.get('origin_material_object_ref')!=b.get('world_material_object_ref')
+            or b.get('current_encounter_ref')!=o.get('encounter_ref')):return False
+    return use==selected_cross_object_attention_use(owner,o['event_ref'],o['experience_ref'],
+        b['world_material_object_ref'],o['sign_ref'])
 
 
 def possible_cross_object_significance(actor, experience, event_ref):
@@ -198,6 +267,7 @@ def possible_cross_object_significance(actor, experience, event_ref):
              and e.get('perceived_cue_ref')==sign['id']
              and e.get('personally_attempted_operation')=='INSPECT']
     if len(current)!=1:return []
+    selected_use=selected_cross_object_attention_use(actor,event_ref,experience['ref'],obj,sign['id'])
     # Do not repeatedly reinterpret the same encounter/old practice pair
     # after an end has already been constituted, even after its takeup.
     seen={(e.get('incidental_object_end_basis',{}).get('source_practice_ref'),
@@ -224,6 +294,8 @@ def possible_cross_object_significance(actor, experience, event_ref):
                'current_project_refs':copy(selection.get('selected_project_refs',[])),
                'relation_kind':'POSSIBLE_REFUNCTIONING_OF_ACQUIRED_ATTENTION',
                'not_proof_of_similarity_or_recollection':True}
+        if selected_use and selected_use['source_practice_ref']==practice['id']:
+            basis['selected_attention_use']=copy(selected_use)
         basis['id']=stable_id('cross_object_significance',basis)
         out.append({'source_cue_ref':sign['id'],'world_material_object_ref':obj,
                     'incidental_object_end_basis':basis,
@@ -237,4 +309,9 @@ def possible_cross_object_significance(actor, experience, event_ref):
     out.sort(key=lambda q: next(p['origin_clock'] for p in
         actor['cultural_reference_practices']
         if p['id']==q['incidental_object_end_basis']['source_practice_ref']))
+    # Actual selected mediation is not interchangeable with any older
+    # historically eligible source. Conserve it in the same two-offer budget.
+    chosen=[q for q in out if 'selected_attention_use' in q['incidental_object_end_basis']]
+    if chosen:
+        return [chosen[0]]+[q for q in reversed(out) if q!=chosen[0]][:1]
     return out if len(out)<=2 else [out[0],out[-1]]

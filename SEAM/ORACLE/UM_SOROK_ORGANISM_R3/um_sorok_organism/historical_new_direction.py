@@ -137,7 +137,15 @@ def direction_project_available(owner,project,location):
     a=_view(owner)
     end=_one([e for e in a['possible_ends'] if e.get('id')==project.get('possible_end_ref') and e.get('status')=='TAKEN_UP_AS_PRACTICAL_PROJECT'])
     if 'historical_direction_basis_ref' not in t:
-        return not (end and (end.get('incidental_object_end_basis') or {}).get('relation_kind')==KIND)
+        b=(end or {}).get('incidental_object_end_basis') or {}
+        use=b.get('selected_attention_use')
+        if use is not None or 'selected_attention_use_ref' in t:
+            from .unintended_goods import selected_attention_end_standing
+            return bool(end and use and t.get('selected_attention_use_ref')==use.get('id')
+                        and t.get('origin_incidental_good_ref')==b.get('id')
+                        and project.get('material_object_ref')==b.get('world_material_object_ref')
+                        and selected_attention_end_standing(owner,end))
+        return not (end and b.get('relation_kind')==KIND)
     if not end:return False
     b=end.get('incidental_object_end_basis') or {}
     if b.get('id')!=t['historical_direction_basis_ref'] or not direction_basis_available(a,b,location) or project.get('means')!=['REPAIR'] or project.get('material_object_ref')!=b['world_material_object_ref']:return False

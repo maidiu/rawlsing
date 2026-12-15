@@ -105,7 +105,7 @@ def validate_activity_priority(value):
     return value
 
 
-def admit(actor,experience,event_ref,candidates,*,issued_trial=None,issued_relation_revisions=(),issued_lived_affects=(),issued_course_affect_revisions=(),issued_related_self=(),issued_received_courses=(),issued_affective_motifs=(),issued_aggregate_practice_sources=(),issued_ordinary_course_end_bases=(),issued_ordinary_course_takeups=(),issued_co_regulation=(),issued_plural_care=(),issued_reopened_care=(),issued_co_regulation_revision=(),issued_exercised_coregulation_sources=(),issued_vocal_livelihood_sources=(),issued_vocal_reproduction_sources=(),issued_material_cultural_interactivity=(),issued_material_cultural_reconstitutions=(),issued_statement_methods=(),issued_statement_method_applications=(),issued_statement_method_uses=(),issued_contextual_meanings=(),issued_recurrent_formations=()):
+def admit(actor,experience,event_ref,candidates,*,issued_trial=None,issued_relation_revisions=(),issued_lived_affects=(),issued_course_affect_revisions=(),issued_related_self=(),issued_received_courses=(),issued_affective_motifs=(),issued_aggregate_practice_sources=(),issued_ordinary_course_end_bases=(),issued_ordinary_course_takeups=(),issued_co_regulation=(),issued_plural_care=(),issued_reopened_care=(),issued_co_regulation_revision=(),issued_exercised_coregulation_sources=(),issued_vocal_livelihood_sources=(),issued_vocal_reproduction_sources=(),issued_material_cultural_interactivity=(),issued_material_cultural_reconstitutions=(),issued_statement_methods=(),issued_statement_method_applications=(),issued_statement_method_uses=(),issued_contextual_meanings=(),issued_recurrent_formations=(),issued_symbolic_recognitions=(),issued_symbolic_participations=(),issued_recurrent_work_care=()):
     """Atomic actor-owned admission; an issued trial cannot become its own motive.
 
     Preserve R3's one actual trial recorder and R13/R18's separate issuer
@@ -223,7 +223,7 @@ def admit(actor,experience,event_ref,candidates,*,issued_trial=None,issued_relat
             candidates=[{'kind':'RECORD_POSSIBLE_END_TRIAL',
                          'trial':copy(issued_trial)}]+candidates
     candidate_actor=copy(actor)
-    result=_admit_in_place(candidate_actor,experience,event_ref,candidates,issued_relation_revisions=issued_relation_revisions,issued_lived_affects=issued_lived_affects,issued_course_affect_revisions=issued_course_affect_revisions,issued_related_self=issued_related_self,issued_received_courses=issued_received_courses,issued_affective_motifs=issued_affective_motifs,issued_aggregate_practice_sources=issued_aggregate_practice_sources,issued_ordinary_course_end_bases=issued_ordinary_course_end_bases,issued_ordinary_course_takeups=issued_ordinary_course_takeups,issued_exercised_coregulation_sources=issued_exercised_coregulation_sources,issued_vocal_livelihood_sources=issued_vocal_livelihood_sources,issued_vocal_reproduction_sources=issued_vocal_reproduction_sources,issued_material_cultural_interactivity=issued_material_cultural_interactivity,issued_material_cultural_reconstitutions=issued_material_cultural_reconstitutions,issued_statement_methods=issued_statement_methods,issued_statement_method_applications=issued_statement_method_applications,issued_statement_method_uses=issued_statement_method_uses,issued_contextual_meanings=issued_contextual_meanings,**({'issued_recurrent_formations':issued_recurrent_formations} if issued_recurrent_formations else {}))
+    result=_admit_in_place(candidate_actor,experience,event_ref,candidates,issued_relation_revisions=issued_relation_revisions,issued_lived_affects=issued_lived_affects,issued_course_affect_revisions=issued_course_affect_revisions,issued_related_self=issued_related_self,issued_received_courses=issued_received_courses,issued_affective_motifs=issued_affective_motifs,issued_aggregate_practice_sources=issued_aggregate_practice_sources,issued_ordinary_course_end_bases=issued_ordinary_course_end_bases,issued_ordinary_course_takeups=issued_ordinary_course_takeups,issued_exercised_coregulation_sources=issued_exercised_coregulation_sources,issued_vocal_livelihood_sources=issued_vocal_livelihood_sources,issued_vocal_reproduction_sources=issued_vocal_reproduction_sources,issued_material_cultural_interactivity=issued_material_cultural_interactivity,issued_material_cultural_reconstitutions=issued_material_cultural_reconstitutions,issued_statement_methods=issued_statement_methods,issued_statement_method_applications=issued_statement_method_applications,issued_statement_method_uses=issued_statement_method_uses,issued_contextual_meanings=issued_contextual_meanings,**({'issued_recurrent_formations':issued_recurrent_formations} if issued_recurrent_formations else {}),**({'issued_symbolic_recognitions':issued_symbolic_recognitions} if issued_symbolic_recognitions else {}),**({'issued_symbolic_participations':issued_symbolic_participations} if issued_symbolic_participations else {}),**({'issued_recurrent_work_care':issued_recurrent_work_care} if issued_recurrent_work_care else {}))
     actor.clear()
     actor.update(candidate_actor)
     return result
@@ -276,7 +276,7 @@ def possible_practice_memory_access_decrease(actor,experience,event_ref):
     return candidates
 
 
-def _admit_in_place(actor,experience,event_ref,candidates,*,issued_relation_revisions=(),issued_lived_affects=(),issued_course_affect_revisions=(),issued_related_self=(),issued_received_courses=(),issued_affective_motifs=(),issued_aggregate_practice_sources=(),issued_ordinary_course_end_bases=(),issued_ordinary_course_takeups=(),issued_exercised_coregulation_sources=(),issued_vocal_livelihood_sources=(),issued_vocal_reproduction_sources=(),issued_material_cultural_interactivity=(),issued_material_cultural_reconstitutions=(),issued_statement_methods=(),issued_statement_method_applications=(),issued_statement_method_uses=(),issued_contextual_meanings=(),issued_recurrent_formations=()):
+def _admit_in_place(actor,experience,event_ref,candidates,*,issued_relation_revisions=(),issued_lived_affects=(),issued_course_affect_revisions=(),issued_related_self=(),issued_received_courses=(),issued_affective_motifs=(),issued_aggregate_practice_sources=(),issued_ordinary_course_end_bases=(),issued_ordinary_course_takeups=(),issued_exercised_coregulation_sources=(),issued_vocal_livelihood_sources=(),issued_vocal_reproduction_sources=(),issued_material_cultural_interactivity=(),issued_material_cultural_reconstitutions=(),issued_statement_methods=(),issued_statement_method_applications=(),issued_statement_method_uses=(),issued_contextual_meanings=(),issued_recurrent_formations=(),issued_symbolic_recognitions=(),issued_symbolic_participations=(),issued_recurrent_work_care=()):
     """Mutates only the stage copy; caller commits atomically with world.
 
     A proposal is admissible only after an event actually occurred to which the
@@ -320,7 +320,7 @@ def _admit_in_place(actor,experience,event_ref,candidates,*,issued_relation_revi
                 raise InvalidDevelopment('UNSUPPORTED_ACQUIRED_OPERATION')
             formation=None
             if 'formation_basis' in c or 'source_links' in c or 'new_undertaking' in c or 'witnessed_relation_model_ref' in c or 'relational_revaluation' in c or 'collective_opening_basis_ref' in c or 'resumed_care_basis_ref' in c or 'witnessed_autonomy_basis_ref' in c or 'cross_setting_concern_basis_ref' in c or 'work_care_basis_ref' in c or form['kind']=='TENSION' or form.get('tendencies'):
-                try:formation, source_links=qualify_formation(actor,experience,event_ref,c,form,issued_aggregate_practice_sources=issued_aggregate_practice_sources,issued_exercised_coregulation_sources=issued_exercised_coregulation_sources,issued_vocal_livelihood_sources=issued_vocal_livelihood_sources,issued_vocal_reproduction_sources=issued_vocal_reproduction_sources,issued_material_cultural_reconstitutions=issued_material_cultural_reconstitutions,issued_statement_method_uses=issued_statement_method_uses,issued_contextual_meanings=issued_contextual_meanings,**({'issued_recurrent_formations':issued_recurrent_formations} if isinstance(c.get('formation_basis'),dict) and 'recurrent_configuration_basis_ref' in c['formation_basis'] else {}))
+                try:formation, source_links=qualify_formation(actor,experience,event_ref,c,form,issued_aggregate_practice_sources=issued_aggregate_practice_sources,issued_exercised_coregulation_sources=issued_exercised_coregulation_sources,issued_vocal_livelihood_sources=issued_vocal_livelihood_sources,issued_vocal_reproduction_sources=issued_vocal_reproduction_sources,issued_material_cultural_reconstitutions=issued_material_cultural_reconstitutions,issued_statement_method_uses=issued_statement_method_uses,issued_contextual_meanings=issued_contextual_meanings,**({'issued_recurrent_formations':issued_recurrent_formations} if isinstance(c.get('formation_basis'),dict) and 'recurrent_configuration_basis_ref' in c['formation_basis'] else {}),**({'issued_symbolic_recognitions':issued_symbolic_recognitions} if isinstance(c.get('formation_basis'),dict) and 'symbolic_recognition_basis_ref' in c['formation_basis'] else {}),**({'issued_symbolic_participations':issued_symbolic_participations} if isinstance(c.get('formation_basis'),dict) and 'symbolic_participation_basis_ref' in c['formation_basis'] else {}))
                 except InvalidHistoricalFormation as exc:raise InvalidDevelopment(str(exc)) from exc
                 if 'witnessed_relation_model_ref' in c:
                     from .historical_relational_formation import qualify_reconstitution
@@ -352,7 +352,7 @@ def _admit_in_place(actor,experience,event_ref,candidates,*,issued_relation_revi
                     except ValueError as exc:raise InvalidDevelopment(str(exc)) from exc
                 if 'work_care_basis_ref' in c:
                     from .historical_work_care import qualify_work_care
-                    try:formation['work_care_basis']=qualify_work_care(actor,experience,event_ref,c,form,formation)
+                    try:formation['work_care_basis']=qualify_work_care(actor,experience,event_ref,c,form,formation,**({'issued_recurrent_work_care':issued_recurrent_work_care} if issued_recurrent_work_care else {}))
                     except ValueError as exc:raise InvalidDevelopment(str(exc)) from exc
                 form['historical_formation']=formation
             form.update({'id':ident,'actor':actor['id'],'origin':[event_ref],
@@ -769,6 +769,11 @@ def _admit_in_place(actor,experience,event_ref,candidates,*,issued_relation_revi
                     raise InvalidDevelopment('MATERIAL_PLAY_END_NOT_QUALIFIED')
                 end['material_play_end_basis']=copy(basis)
                 if not material_play_end_standing(actor,end):raise InvalidDevelopment('MATERIAL_PLAY_END_NOT_STANDING')
+            # New direct-notice alternative: actual commons use cannot confer
+            # an untried direct feeding means. Preserve other end families.
+            from .prospective_horizon import COMMONS_CARE_FAMILY,COMMONS_CARE_OP
+            if set(possible)=={COMMONS_CARE_OP,'FEED'} and not any(k in end for k in ('genesis_family','ordinary_course_end_basis','material_play_end_basis','incidental_object_end_basis')):
+                end['care_alternative_family']=COMMONS_CARE_FAMILY
             actor.setdefault('possible_ends',[]).append(end)
             report.append({'kind':op,'possible_end':end_id,
                            'status':'ADMITTED_PROVISIONAL_END_NOT_YET_MOTIVE'})
@@ -984,6 +989,12 @@ def _admit_in_place(actor,experience,event_ref,candidates,*,issued_relation_revi
                     any(type(x) is not str or x not in end['possible_means']
                         for x in requested) or len(set(requested))!=len(requested)):
                 raise InvalidDevelopment('UNLICENSED_TAKEUP_MEANS')
+            from .prospective_horizon import COMMONS_CARE_FAMILY,COMMONS_CARE_OP,commons_care_takeup_basis
+            if end.get('care_alternative_family')==COMMONS_CARE_FAMILY:
+                if requested!=[COMMONS_CARE_OP]:raise InvalidDevelopment('COMMONS_CARE_UNEXERCISED_MEANS')
+                basis=commons_care_takeup_basis(actor,end,c.get('selected_commons_trial_ref'),event_ref,experience['ref'],claimed_later_sign)
+                if basis is None:raise InvalidDevelopment('COMMONS_CARE_TAKEUP_UNQUALIFIED_HISTORY')
+                takeup_evidence['commons_care_takeup_basis']=basis
             if incidental and 'historical_direction_basis_ref' in incidental and requested!=['REPAIR']:
                 raise InvalidDevelopment('NEW_DIRECTION_TAKEUP_REQUIRES_ACTUALLY_EXERCISED_REPAIR')
             source_product=None
@@ -1120,6 +1131,9 @@ def _admit_in_place(actor,experience,event_ref,candidates,*,issued_relation_revi
             ident=c.get('project_id')
             project=next((p for p in actor['projects'] if p['id']==ident),None)
             if project is None:raise InvalidDevelopment('UNKNOWN_PROJECT')
+            if (project.get('takeup_evidence',{}).get('commons_care_takeup_basis') is not None
+                    and any(k in c for k in ('means','addressed_party_ref','object'))):
+                raise InvalidDevelopment('COMMONS_CARE_REORGANIZATION_REQUIRES_QUALIFIED_NEW_MEANS')
             dependency_basis=c.get('dependency_reorganization_basis')
             dependency_project=bool(project.get('takeup_evidence',{}).get('dependency_takeup_basis'))
             revision_basis=c.get('dependency_means_revision_basis')

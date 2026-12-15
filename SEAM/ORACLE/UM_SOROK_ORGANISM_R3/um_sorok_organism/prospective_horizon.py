@@ -9,7 +9,7 @@ discovery that it worked.
 This is an executable SOURCEFREE architectural hypothesis, not developmental
 science, a clinical account, or a new canonical SOROK psyche owner.
 """
-from .types import copy, stable_id, GRADE
+from .types import copy, digest, stable_id, GRADE
 from .reflective_regulation import private_end_ground
 from .social_vocal_development import ordinary_vocal_actor_view, ordinary_vocal_basis_still_qualified
 
@@ -39,6 +39,8 @@ def received_end_source_standing(owner,end):
     if 'material_play_end_basis' in end:
         from .material_investments import material_play_end_standing
         return material_play_end_standing(owner,end)
+    from .unintended_goods import selected_attention_end_standing
+    if not selected_attention_end_standing(owner,end):return False
     if end.get('ordinary_course_end_basis') is not None:
         from .ordinary_course_formation import ordinary_course_end_matches
         if end.get('ordinary_course_source_unavailable') or not ordinary_course_end_matches(owner,end):return False
@@ -54,6 +56,64 @@ def received_end_source_standing(owner,end):
     return (len(paths)==len(episodes)==1 and cue in paths[0].get('received_cue_refs',[])
         and episodes[0].get('actor')==aid and cue in episodes[0].get('received_sign_refs',[])
         and episodes[0].get('id')==stable_id('personally_lived_genesis_episode',{'actor':aid,'event':event,'experience':exp}))
+
+
+# R36: bounded direct-notice alternative (direct feeding versus independent
+# food commons). Keep the end/project owners and their existing receipts.
+# This is not a general care law or a grant of a new physical means.
+COMMONS_CARE_FAMILY='RECEIVED_ADDRESS_COMMONS_OR_DIRECT_FEED'
+COMMONS_CARE_OP='CONTRIBUTE_FOOD_COMMONS'
+
+
+def commons_care_takeup_basis(owner,end,trial_ref,later_event,later_exp,later_sign):
+    """Own elected commons contribution then actual observed other meal.
+
+    Reuse existing path and performed-episode owners. The later observed
+    sign has a received-event receipt, not a fabricated own lived episode.
+    No claim the other ate this giver's particular lot or welcomed a duty.
+    """
+    from .reflective_regulation import private_trial_path_matches
+    from .historical_symbolic_means import performed_episode
+    def get(k,default=None):
+        return owner.get(k,default) if isinstance(owner,dict) else getattr(owner,k,default)
+    def unique(rows):return rows[0] if len(rows)==1 else None
+    aid=get('id') if isinstance(owner,dict) else get('actor')
+    if (end.get('care_alternative_family')!=COMMONS_CARE_FAMILY
+            or set(end.get('possible_means',[]))!={COMMONS_CARE_OP,'FEED'}
+            or not received_end_source_standing(owner,end)):return None
+    paths=get('evidence_paths',[]);episodes=get('lived_genesis_episodes',[])
+    origin=unique([p for p in paths if p.get('event')==end.get('origin_event') and p.get('experience_ref')==end.get('experience_ref')])
+    if origin is None:return None
+    address=unique([q for q in origin.get('addressed_self_expression_analytic_only',[]) if q.get('kind')=='RECEIVED_ADDRESS_FROM_OTHER' and q.get('actor')==aid and q.get('sign_ref')==end.get('actor_perceived_cue_ref') and q.get('event_ref')==end['origin_event'] and q.get('experience_ref')==end['experience_ref']])
+    if address is None or not isinstance(address.get('other_ref'),str) or address['other_ref']==aid or not isinstance(address.get('words_digest'),str):return None
+    origin_ep=unique([e for e in episodes if e.get('event_ref')==end['origin_event'] and e.get('experience_ref')==end['experience_ref'] and e.get('actor')==aid])
+    if origin_ep is None or address.get('id') not in origin_ep.get('personally_received_address_refs',[]):return None
+    trial=unique([q for q in end.get('trial_history',[]) if q.get('id')==trial_ref])
+    if (trial is None or trial.get('operation')!=COMMONS_CARE_OP or trial.get('actor_experienced_status')!='PERFORMED' or trial.get('eliciting_possible_end_ref')!=end['id'] or trial.get('original_end_origin_event')!=end['origin_event'] or trial.get('id')!=stable_id('lived_end_trial',{'actor':aid,'possible_end':end['id'],'event':trial.get('event_ref'),'option':trial.get('original_situated_trial_ref')}) or not private_trial_path_matches(owner,trial)):return None
+    path=unique([p for p in paths if p.get('event')==trial.get('event_ref') and p.get('experience_ref')==trial.get('experience_ref')]);ep=unique([e for e in episodes if e.get('event_ref')==trial.get('event_ref') and e.get('experience_ref')==trial.get('experience_ref') and e.get('actor')==aid])
+    if path is None or ep is None:return None
+    receipt=path.get('own_commons_receipt_analytic_only') or {};cue=receipt.get('cue_ref')
+    if (ep.get('selected_possible_end_trial_ref')!=trial.get('original_situated_trial_ref') or ep.get('actor_felt_attempt')!=COMMONS_CARE_OP or ep.get('selected_project_refs')!=[] or ep.get('selection_source')!='ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE' or ep.get('unfinished_own_activity') or not performed_episode({'id':aid,'evidence_paths':paths,'participation_history':get('participation_history',[])},ep) or receipt.get('actor')!=aid or receipt.get('event_ref')!=trial.get('event_ref') or receipt.get('experience_ref')!=trial.get('experience_ref') or not isinstance(receipt.get('commons_ref'),str) or receipt.get('site')!=ep.get('location') or receipt.get('clock')!=ep.get('clock') or not isinstance(cue,str) or cue not in trial.get('received_sign_refs',[]) or cue not in ep.get('received_sign_refs',[]) or cue not in path.get('received_cue_refs',[]) or len([s for s in path.get('lived_affect_signs_analytic_only',[]) if s.get('ref')==cue and s.get('kind')=='performed_contribute_food_commons' and s.get('source_actor')==aid and 'independent_food_commons_enlarged' in s.get('tags',[])])!=1):return None
+    later=unique([p for p in paths if p.get('event')==later_event and p.get('experience_ref')==later_exp]);source=(later or {}).get('received_event_source_analytic_only') or {}
+    if (later is None or later.get('own_action') is not None or source.get('actor')!=aid or source.get('event_ref')!=later_event or source.get('experience_ref')!=later_exp or source.get('location')!=ep.get('location') or address.get('location')!=ep.get('location') or not all(type(x) is int for x in (address.get('clock'),ep.get('clock'),source.get('clock'))) or not address['clock']<ep['clock']<source['clock'] or later_sign not in later.get('received_cue_refs',[])):return None
+    sign=unique([q for q in source.get('signs',[]) if q.get('ref')==later_sign and q.get('kind')=='performed_eat' and q.get('source_actor')==address['other_ref'] and 'ate_independent_food_commons' in q.get('tags',[])])
+    if sign is None or len([q for q in later.get('lived_affect_signs_analytic_only',[]) if q==sign])!=1:return None
+    basis={'actor':aid,'end_ref':end['id'],'origin_address_digest':digest(address),'end_meaning_digest':digest({k:end.get(k) for k in ('possible_object','possible_means','cue_terms')}),'trial_ref':trial_ref,'trial_digest':digest(trial),'trial_episode_digest':digest(ep),'commons_receipt_digest':digest(receipt),'later_event':later_event,'later_experience_ref':later_exp,'later_sign_ref':later_sign,'later_source_digest':digest(source),'location':source['location'],'other_ref':address['other_ref'],'operation':COMMONS_CARE_OP,'not_earmarked_food_or_other_intention':True}
+    return {'id':stable_id('commons_care_takeup_basis',basis),**basis}
+
+
+def commons_care_project_available(owner,project,encounter):
+    """Source-specific standing and current local opportunity; old records unchanged."""
+    ends=owner.get('possible_ends',[]) if isinstance(owner,dict) else owner.possible_ends
+    matches=[e for e in ends if e.get('id')==project.get('possible_end_ref') and e.get('care_alternative_family')==COMMONS_CARE_FAMILY]
+    evidence=project.get('takeup_evidence') or {};basis=evidence.get('commons_care_takeup_basis')
+    if not matches and basis is None:return True
+    if len(matches)!=1 or not isinstance(basis,dict):return False
+    end=matches[0]
+    if (end.get('status')!='TAKEN_UP_AS_PRACTICAL_PROJECT' or project.get('object')!=end.get('possible_object') or project.get('means')!=[COMMONS_CARE_OP] or project.get('id')!=stable_id('emergent_project',{'actor':basis.get('actor'),'candidate':end['id'],'event':basis.get('later_event')}) or encounter.location!=basis.get('location') or COMMONS_CARE_OP not in encounter.affordances):return False
+    expected=commons_care_takeup_basis(owner,end,basis.get('trial_ref'),basis.get('later_event'),basis.get('later_experience_ref'),basis.get('later_sign_ref'))
+    if expected!=basis:return False
+    return len([r for r in end.get('subsequent_takeup',[]) if r.get('project_ref')==project['id'] and r.get('event')==basis['later_event'] and r.get('experience_ref')==basis['later_experience_ref'] and r.get('takeup_evidence')==evidence])==1
 
 
 def project_trial_horizons(constitution, access, candidate_actions,

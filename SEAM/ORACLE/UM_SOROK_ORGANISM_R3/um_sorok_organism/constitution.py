@@ -66,6 +66,8 @@ def materialize(actor,world):
     course_refs=statement_view['qualified_statement_method_course_refs']
     world_refs=aggregate_practice_world_refs(world,actor)
     vocal_refs=qualified_vocal_livelihood_source_refs(world,actor)
+    from .historical_work_care import qualified_recurrent_work_care_refs
+    recurrent_care_refs=qualified_recurrent_work_care_refs(world,actor)
     care_orientations=projected_regulation_orientations(world,actor)
     from .household_reproduction import qualified_household_cargo_course_refs
     household_refs=qualified_household_cargo_course_refs(world,actor)
@@ -78,6 +80,7 @@ def materialize(actor,world):
                'qualified_material_course_refs':material_course_refs,
                'qualified_household_cargo_course_refs':household_refs,
                'qualified_vocal_livelihood_source_refs':vocal_refs,
+               'qualified_recurrent_work_care_refs':recurrent_care_refs,
                'qualified_statement_method_revision_refs':statement_refs,
                'qualified_statement_method_application_refs':application_refs,
                'qualified_statement_method_course_refs':course_refs,
@@ -106,6 +109,7 @@ def materialize(actor,world):
         qualified_material_course_refs=material_course_refs,
         qualified_household_cargo_course_refs=household_refs,
         qualified_vocal_livelihood_source_refs=vocal_refs,
+        qualified_recurrent_work_care_refs=recurrent_care_refs,
         qualified_statement_method_revision_refs=statement_refs,
         qualified_statement_method_application_refs=application_refs,
         qualified_statement_method_course_refs=course_refs,
@@ -701,6 +705,9 @@ def compose(constitution,access,limit=50):
         # A practice-bound valuation is seeded only with its actual distinct
         # practice, never by a generic received word or its own project tags.
         if val.get('particular_practice_scope') is not None:continue
+        if (f.get('historical_formation') or {}).get('symbolic_recognition_basis'):
+            from .slow_recurrence import symbolic_recognition_solicited
+            direct=symbolic_recognition_solicited(f,access)
         if work_care or direct or inhabited_aggregate_context(f,access) or inhabited_vocal_livelihood_context(f,access):
             active[fid]=copy(f)
     # Both historical valuation origins enter one dependency closure. Neither
@@ -1404,6 +1411,34 @@ def compose(constitution,access,limit=50):
             candidate_history_refs.update(row['mediated_current']['source_form_refs'])
         candidate_history_refs.update(coenactment_extended_refs(row))
         if row['motif_effect_revision_ref']:candidate_history_refs.add(row['motif_effect_revision_ref'])
+    # The ordinary graph already consumes the new articulation. Preserve
+    # the actual selected historical ingredients in the compose readset;
+    # the remainder of the semantic offer is not an operative dependency.
+    for f in active.values():
+        formation=f.get('historical_formation') or {}
+        work_care=formation.get('work_care_basis') or {}
+        if work_care.get('objective_settlements'):
+            candidate_history_refs.add(work_care['objective_settlements']['id'])
+        for pair in work_care.get('recurrent_work_care_courses',[]):
+            candidate_history_refs.add(pair['id'])
+            for key in ('work','care'):
+                q=pair[key]
+                candidate_history_refs.update(q[k] for k in ('episode_ref','event_ref','experience_ref','own_sign_ref','project_ref'))
+            candidate_history_refs.update((pair['care']['presence_ref'],pair['care']['care_ref']))
+        participation=formation.get('symbolic_participation_basis')
+        if participation:
+            candidate_history_refs.update(participation[k] for k in ('id','mediator_ref','target_ref',
+                'source_event_ref','source_episode_ref','current_episode_ref'))
+            candidate_history_refs.update((participation['edge']['edge_ref'],participation['source_use']['id']))
+            candidate_history_refs.update(participation['current_sign_refs'])
+        recognition=formation.get('symbolic_recognition_basis')
+        if not recognition:continue
+        candidate_history_refs.update(recognition[k] for k in
+            ('id','event_ref','experience_ref','address_ref','current_sign_ref'))
+        selected=set(formation['source_form_refs'])
+        for q in recognition['targets']:
+            if q['form_ref'] not in selected:continue
+            candidate_history_refs.update((q['form_ref'],q['origin_event_ref'],q['origin_episode_ref']))
     ordered=sorted((o for o in dynamics['candidate_actions']
                     if o['action'] not in MEETING_ACTIONS or o.get('practical_alternatives')),
                    key=lambda x:(-x['score'],x['action']))[:limit]
