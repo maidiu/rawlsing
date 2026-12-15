@@ -4,7 +4,7 @@ No causal identification, respondent transport, population inference or native
 source issuance. The dated Field record and its hypothetical staffing relation
 constrain each law independently. A comparison is not a reconstructed history.
 """
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from C35_TARGET_FAMILY import capture, Snapshot
 from mastra.families import Event, Held, Inconsistent
 
@@ -343,7 +343,7 @@ class DiscoverySpec:
 @dataclass(frozen=True)
 class PreparedRivals:
     premise: Premise
-    specs: tuple[DiscoverySpec, DiscoverySpec]
+    specs: tuple
     candidates: tuple[tuple[Candidate, ...], tuple[Candidate, ...]]
 
     @property
@@ -352,39 +352,76 @@ class PreparedRivals:
                 else 'NO_LEARNED_CANDIDATE_IN_AT_LEAST_ONE_ARM')
 
 
+@dataclass(frozen=True)
+class OriginSpec:
+    origin: int  # index into the supplied source tuple
+    discovery: DiscoverySpec
+
+
+def _origin_plan(sources,specs,admitted):
+    # Preserve the original one-origin-per-arm API; explicit nested plans
+    # allow both historical origins to confront each receiving history.
+    if len(specs)!=2:
+        raise Held('two receiving discovery arms required')
+    legacy=all(type(x) is DiscoverySpec for x in specs)
+    if legacy:
+        if len(sources)!=2: raise Held('unmatched discovery origins')
+        return tuple((OriginSpec(i,spec),) for i,spec in enumerate(specs)),True
+    if any(type(row) is not tuple or not row for row in specs):
+        raise Held('explicit origin plan required')
+    for row in specs:
+        if (any(type(x) is not OriginSpec or x not in admitted
+                or type(x.origin) is not int or not 0<=x.origin<len(sources)
+                for x in row) or len(set(row))!=len(row)):
+            raise Held('unadmitted or duplicate discovery origin')
+    return specs,False
+
+
 def prepare_learned(sources,studies,fields,premise,specs,*,admitted,budget=128,cell_budget=65536):
     """Actual owner discovery, no implicit admission of its outputs.
 
-    Source panels must still be readable through the incumbent owner. The
-    receiving modeled families must preserve the independently admitted
-    comparative snapshot. No fresh source acquisition occurs here.
+    The original two DiscoverySpecs route origin i to arm i. An explicit
+    tuple of OriginSpecs for each arm permits reciprocal transfer. The
+    returned discoveries follow arm order, then declared origin order.
+    Source panels must remain readable through the incumbent owner. No
+    fresh acquisition occurs here; cross-date hypothesis identity is still
+    separately admitted, never inferred from common origin or profile text.
     """
     import sys
     from mastra.participation import PracticeAnalogy, discover_profiles
     sources,studies,fields,specs,admitted=tuple(sources),tuple(studies),tuple(fields),tuple(specs),frozenset(admitted)
     if (type(premise) is not Premise or premise not in admitted or not premise.warrant
-            or any(len(v)!=2 for v in (sources,studies,fields,specs,premise.arms))
+            or any(len(v)!=2 for v in (studies,fields,specs,premise.arms))
             or any(type(n) is not int or n<1 for n in (budget,cell_budget))):
         raise Held('unadmitted learned comparative premise')
+    plan,legacy=_origin_plan(sources,specs,admitted)
     native=getattr(sys.modules.get('mastra.inquiry'),'Study',None)
     if native is not None and any(isinstance(s,native) for s in studies):
         raise Held('native comparison needs incumbent source qualification; use admitted modeled families')
     candidates=[]; discoveries=[]
-    for source,study,field,arm,spec in zip(sources,studies,fields,premise.arms,specs):
+    for study,field,arm,row in zip(studies,fields,premise.arms,plan):
         if (type(arm) is not Arm or arm.record not in admitted or arm.model not in admitted
-                or type(spec) is not DiscoverySpec or spec not in admitted
-                or type(spec.analogy) is not PracticeAnalogy or spec.analogy not in admitted
-                or type(spec.min_excluded) is not int or spec.min_excluded<1
-                or spec.analogy.scope!=field.scope or arm.record.scope!=field.scope
-                or spec.analogy.basis!=arm.snapshot.basis
-                or not set(spec.analogy.participants)<={(l.activity,l.bearer) for l in arm.model.links}):
+                or arm.record.scope!=field.scope):
             raise Held('unadmitted learned practice correspondence')
         if capture(study)!=arm.snapshot: raise Held('changed comparative evidence')
-        d=discover_profiles(source,study,field,spec.analogy,arm.record,
-                            admitted=admitted,min_excluded=spec.min_excluded,
-                            budget=budget,cell_budget=cell_budget)
-        candidates.append(learned_candidates(d)); discoveries.append(d)
-        if capture(study)!=arm.snapshot: raise Held('changed comparative evidence during discovery')
+        combined=[]
+        for j,x in enumerate(row):
+            source,spec=sources[x.origin],x.discovery
+            if (type(spec) is not DiscoverySpec or spec not in admitted
+                    or type(spec.analogy) is not PracticeAnalogy or spec.analogy not in admitted
+                    or type(spec.min_excluded) is not int or spec.min_excluded<1
+                    or spec.analogy.scope!=field.scope
+                    or spec.analogy.basis!=arm.snapshot.basis
+                    or not set(spec.analogy.participants)<={(l.activity,l.bearer) for l in arm.model.links}):
+                raise Held('unadmitted learned practice correspondence')
+            d=discover_profiles(source,study,field,spec.analogy,arm.record,
+                                admitted=admitted,min_excluded=spec.min_excluded,
+                                budget=budget,cell_budget=cell_budget)
+            learned=learned_candidates(d)
+            combined.extend(learned if legacy else tuple(replace(c,name=f'{x.origin}:{j}:{c.name}') for c in learned))
+            discoveries.append(d)
+            if capture(study)!=arm.snapshot: raise Held('changed comparative evidence during discovery')
+        candidates.append(tuple(combined))
     return PreparedRivals(premise,specs,tuple(candidates)),tuple(discoveries)
 
 
@@ -404,9 +441,11 @@ def read_learned(sources,studies,fields,prepared,menu,*,admitted,offers=(),
                           history_budget=history_budget,pattern_budget=pattern_budget,
                           budget=budget,cell_budget=cell_budget)
     # Revalidate every exact originating panel after the comparative query.
-    for source,spec in zip(sources,prepared.specs):
-        a=spec.analogy
-        if (source._read(a.panel)['answer'].ref!=a.receipt
-                or tuple(source.meanings[k] for k in a.panel)!=a.readings):
-            raise Held('changed source practice interpretation')
+    plan,_=_origin_plan(sources,prepared.specs,admitted)
+    for row in plan:
+        for x in row:
+            source,a=sources[x.origin],x.discovery.analogy
+            if (source._read(a.panel)['answer'].ref!=a.receipt
+                    or tuple(source.meanings[k] for k in a.panel)!=a.readings):
+                raise Held('changed source practice interpretation')
     return result,discoveries
