@@ -2526,10 +2526,9 @@ class ConstitutiveRuntime:
                 'historically_possible_public_destination_arrivals':arrival_formations,
                 'historically_possible_stock_input_changes':stock_input_changes,
                 'historically_possible_stock_circulation_results':stock_result_formations})
-            from .slow_recurrence import situated_recurrence_context,recurrent_formation_sources
-            recurrence_context=situated_recurrence_context(actors[aid],experience,objective_ref)
-            recurrent_formations=recurrent_formation_sources(actors[aid],objective_ref,experience['ref'],
-                                                               hypotheses=recurrence_context) if recurrence_context else []
+            from .slow_recurrence import world_qualified_recurrent_offers
+            recurrence_context,recurrent_formations,recognition,symbolic_participations=world_qualified_recurrent_offers(
+                world,actors[aid],experience,objective_ref)
             development_packet={'actor':{'id':aid,'role':actors[aid]['role'],
                 'body':copy(actors[aid]['body']),'location':actors[aid]['location']},
                 'clock':world['clock'],'experience':experience,
@@ -2787,15 +2786,11 @@ class ConstitutiveRuntime:
                 enriched={**development_packet,'historically_possible_recurrent_formations':recurrent_formations}
                 if len(canonical(enriched).encode('utf-8'))<=128000:development_packet=enriched
             issued_recurrent_formations=development_packet.get('historically_possible_recurrent_formations',[])
-            from .slow_recurrence import possible_symbolic_recognitions
-            recognition=possible_symbolic_recognitions(actors[aid],experience,objective_ref)
             if recognition:
                 from .types import canonical
                 enriched={**development_packet,'historically_possible_symbolic_recognitions':recognition}
                 if len(canonical(enriched).encode('utf-8'))<=128000:development_packet=enriched
             issued_symbolic_recognitions=development_packet.get('historically_possible_symbolic_recognitions',[])
-            from .slow_recurrence import possible_symbolic_participations
-            symbolic_participations=possible_symbolic_participations(actors[aid],experience,objective_ref)
             if symbolic_participations:
                 from .types import canonical
                 enriched={**development_packet,'historically_possible_symbolic_participations':symbolic_participations}
