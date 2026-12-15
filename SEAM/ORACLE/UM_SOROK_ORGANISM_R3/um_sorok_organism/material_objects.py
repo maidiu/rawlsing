@@ -827,7 +827,40 @@ def ordinary_object_state(world,obj):
 
 
 
+def ordinary_object_state_at(world,obj,clock):
+    """Replay a committed earlier arrangement through the incumbent act owner.
+
+    A terminal object has no current use, but its prior arrangement remains
+    historically real. Lifecycle qualification is a separate predicate.
+    """
+    if type(clock) is not int or not -1<=clock<=world['clock']:
+        raise ValueError('INVALID_ORDINARY_OBJECT_HISTORY_CLOCK')
+    if ordinary_object_state(world,obj) is None:return None
+    start=obj.get('created_clock',-1) if 'ordinary_product_origin' in obj else -1
+    if clock<start:return None
+    state=_ordinary_initial(_ordinary_contract(world,obj))
+    for row in obj.get('ordinary_handling_history',[]):
+        if row['clock']>clock:break
+        state=copy(row['after'])
+    return state
+
+
 ORDINARY_STATE_CONSTRAINTS=frozenset(('location','surface','face','marked','mark_form'))
+
+
+def ordinary_object_state_matches(state,clause):
+    """Pure comparison of an already qualified particular arrangement."""
+    if (type(state) is not dict or type(clause) is not dict
+            or not all(k in state for k in ('location','surface','face'))):return False
+    if any(k in clause and state[k]!=clause[k] for k in ('location','surface','face')):return False
+    marks=state.get('marks')
+    if marks is None:mark_list=[]
+    elif (type(marks) is not list or type(state['face']) is not int
+            or not 0<=state['face']<len(marks) or any(type(x) is not list for x in marks)):return False
+    else:mark_list=marks[state['face']]
+    if 'marked' in clause and bool(mark_list)!=clause['marked']:return False
+    if 'mark_form' in clause and clause['mark_form'] not in mark_list:return False
+    return True
 
 
 def ordinary_object_state_clause_valid(world,clause):
@@ -884,12 +917,37 @@ def ordinary_object_state_condition(world,location,clause,*,as_of=None):
     history=obj.get('ordinary_handling_history',[])
     ref=history[-1]['id'] if history else (obj.get('ordinary_product_origin') or {}).get('id',obj['ordinary_handling']['source_ref'])
     if state['location']!=location:return ('NOT_MET','REQUIRED_ORDINARY_OBJECT_ELSEWHERE',ref)
-    if any(k in clause and state[k]!=clause[k] for k in ('location','surface','face')):
-        return ('NOT_MET','ORDINARY_OBJECT_STATE_MISMATCH',ref)
-    marks=state['marks'][state['face']] if 'marks' in state else []
-    if ('marked' in clause and bool(marks)!=clause['marked']) or ('mark_form' in clause and clause['mark_form'] not in marks):
+    if not ordinary_object_state_matches(state,clause):
         return ('NOT_MET','ORDINARY_OBJECT_STATE_MISMATCH',ref)
     return ('MET','ACTUAL_ORDINARY_OBJECT_STATE',ref)
+
+
+def ordinary_object_absence_clause_valid(world,clause):
+    """Strict particular geographic absence, not nonexistence or retirement."""
+    if (type(clause) is not dict or set(clause)!={'kind','object_ref'}
+            or clause['kind']!='ORDINARY_OBJECT_ABSENCE'):return False
+    ref=clause['object_ref']
+    if type(ref) is not str or not ref:return False
+    obj=world.get('material_objects',{}).get(ref)
+    if type(obj) is not dict or obj.get('id')!=ref or 'ordinary_handling' not in obj:return False
+    try:return _ordinary_contract(world,obj) is not None and ordinary_object_state(world,obj) is not None
+    except (ValueError,KeyError,TypeError):return False
+
+
+def ordinary_object_absence_condition(world,location,clause):
+    """An exact named object is elsewhere; no disappearance or cause inferred.
+
+    Retain the replayed arrangement's last act in the material readset.
+    Service expiry alone does not settle a geographic removal.
+    """
+    if not ordinary_object_absence_clause_valid(world,clause):raise ValueError('CONJUNCTION_INVALID_ORDINARY_OBJECT_ABSENCE')
+    obj=world['material_objects'][clause['object_ref']];state=ordinary_object_state(world,obj)
+    from .material_afterlife import terminal_state
+    terminal_state(world,obj)
+    history=obj.get('ordinary_handling_history',[])
+    ref=history[-1]['id'] if history else (obj.get('ordinary_product_origin') or {}).get('id',obj['ordinary_handling']['source_ref'])
+    if state['location']==location:return ('NOT_MET','ORDINARY_OBJECT_PRESENT_AT_SITE',ref)
+    return ('MET','ACTUAL_ORDINARY_OBJECT_ABSENCE',ref)
 
 
 def ordinary_erased_mark_origin(world,object_ref,erasure_act_ref):

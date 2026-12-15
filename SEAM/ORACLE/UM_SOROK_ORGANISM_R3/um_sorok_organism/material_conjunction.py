@@ -255,6 +255,9 @@ def admit_authored_structural_history(world, actor_ids, spec):
             elif kind=='ORDINARY_OBJECT_STATE':
                 from .material_objects import ordinary_object_state_clause_valid
                 valid=ordinary_object_state_clause_valid(world,clause)
+            elif kind=='ORDINARY_OBJECT_ABSENCE':
+                from .material_objects import ordinary_object_absence_clause_valid
+                valid=ordinary_object_absence_clause_valid(world,clause)
             elif kind=='BORROWED_ARTIFACT_MEANS':
                 valid=_valid_borrowed_means_clause(clause,row['operation'],row.get('target_object_ref'))
             elif kind=='INSTITUTIONAL_PRACTICE_OPENING':
@@ -337,6 +340,9 @@ def _predicate(world,actor,location,p,operation=None,target_object_ref=None,*,or
     if kind=='ORDINARY_OBJECT_STATE':
         from .material_objects import ordinary_object_state_condition
         return ordinary_object_state_condition(ordinary_state_world if ordinary_state_world is not None else world,location,p,as_of=world['clock'])
+    if kind=='ORDINARY_OBJECT_ABSENCE':
+        from .material_objects import ordinary_object_absence_condition
+        return ordinary_object_absence_condition(ordinary_state_world if ordinary_state_world is not None else world,location,p)
     if kind=='BORROWED_ARTIFACT_MEANS':
         if not _valid_borrowed_means_clause(p,operation,target_object_ref):
             raise ValueError('CONJUNCTION_INVALID_BORROWED_MEANS')

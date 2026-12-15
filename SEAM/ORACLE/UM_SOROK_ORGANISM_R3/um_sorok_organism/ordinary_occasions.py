@@ -63,6 +63,18 @@ def _series_windows(p):
     return windows
 
 
+def _valid_required_material_context(world,policy,q):
+    if policy not in DROP_IN_POLICIES or type(q) is not dict:return False
+    if q.get('kind')=='ORDINARY_OBJECT_STATE':
+        from .material_objects import ordinary_object_state_clause_valid
+        return ordinary_object_state_clause_valid(world,q)
+    if q.get('kind')=='ORDINARY_OBJECT_ABSENCE':
+        from .material_objects import ordinary_object_absence_clause_valid
+        return ordinary_object_absence_clause_valid(world,q)
+    from .material_conjunction import _valid_material_condition_clause
+    return bool(_valid_material_condition_clause(q) and q['object_ref'] in world.get('material_objects',{}))
+
+
 def charters(world):
     rows=world.get('ordinary_occasion_charters',{})
     if type(rows) is not dict:raise ValueError('OCCASION_INVALID_CHARTERS')
@@ -91,11 +103,8 @@ def charters(world):
         elif 'series_interval' in p or 'series_occurrences' in p or 'series_overrides' in p:
             raise ValueError('OCCASION_UNEXPECTED_SERIES_FIELDS')
         if 'required_material_context' in p:
-            from .material_conjunction import _valid_material_condition_clause
             q=p['required_material_context']
-            if (p['policy'] not in DROP_IN_POLICIES or type(q) is not dict
-                    or not _valid_material_condition_clause(q)
-                    or q['object_ref'] not in world.get('material_objects',{})):
+            if not _valid_required_material_context(world,p['policy'],q):
                 raise ValueError('OCCASION_INVALID_MATERIAL_CONTEXT')
         if p['activity'] in ({'INSPECT'}|MATERIAL_PLAY_ACTIVITIES):
             if type(p.get('activity_object_ref')) is not str or p['activity_object_ref'] not in world.get('material_objects',{}):
@@ -254,15 +263,27 @@ def drop_in_material_context(world,p):
     """
     q=p.get('required_material_context')
     if q is None:return None
-    from .material_conjunction import _material_condition
-    from .material_objects import material_objects_present
-    if _material_condition(world,p['site'],q)[0]!='MET':return None
-    rows=[o for o in material_objects_present(world,p['site']) if o['id']==q['object_ref']]
-    if len(rows)!=1:return None
-    obj=rows[0]
-    context={'opening_clock':world['clock'],'site':p['site'],'object_ref':q['object_ref'],
-        'requirement_digest':digest(q),'object_snapshot_digest':digest(obj),
-        'opening_condition':obj['condition'],'not_actual_use_or_personal_perception':True}
+    from .material_objects import (material_objects_present,ordinary_object_state,
+        ordinary_object_state_condition,ordinary_object_absence_condition)
+    if q.get('kind') in ('ORDINARY_OBJECT_STATE','ORDINARY_OBJECT_ABSENCE'):
+        predicate=ordinary_object_state_condition if q['kind']=='ORDINARY_OBJECT_STATE' else ordinary_object_absence_condition
+        if predicate(world,p['site'],q)[0]!='MET':return None
+        obj=world['material_objects'][q['object_ref']]
+        if q['kind']=='ORDINARY_OBJECT_STATE' and obj not in material_objects_present(world,p['site']):return None
+        state=ordinary_object_state(world,obj)
+        context={'opening_clock':world['clock'],'site':p['site'],'object_ref':q['object_ref'],
+            'requirement_digest':digest(q),'object_snapshot_digest':digest(obj),
+            'opening_state':copy(state),'opening_state_digest':digest(state),
+            'not_actual_use_or_personal_perception':True}
+    else:
+        from .material_conjunction import _material_condition
+        if _material_condition(world,p['site'],q)[0]!='MET':return None
+        rows=[o for o in material_objects_present(world,p['site']) if o['id']==q['object_ref']]
+        if len(rows)!=1:return None
+        obj=rows[0]
+        context={'opening_clock':world['clock'],'site':p['site'],'object_ref':q['object_ref'],
+            'requirement_digest':digest(q),'object_snapshot_digest':digest(obj),
+            'opening_condition':obj['condition'],'not_actual_use_or_personal_perception':True}
     context['id']=stable_id('ordinary_occasion_material_context',context)
     return context
 
@@ -287,7 +308,7 @@ def drop_in_physical_context(world,p):
     return row
 
 
-def _qualified_historical_material_context(p,t,row):
+def _qualified_historical_material_context(world,p,t,row):
     """Conserve the committed opening receipt, not today's object state.
 
     The actual public occurrence independently names the complete hashed
@@ -298,6 +319,35 @@ def _qualified_historical_material_context(p,t,row):
     if q is None:
         if row is not None:raise ValueError('OCCASION_UNEXPECTED_MATERIAL_CONTEXT_RECEIPT')
         return None
+    if q.get('kind') in ('ORDINARY_OBJECT_STATE','ORDINARY_OBJECT_ABSENCE'):
+        from .material_objects import ordinary_object_state_at,ordinary_object_state_matches
+        from .material_afterlife import terminal_state,charter
+        fields={'id','opening_clock','site','object_ref','requirement_digest','object_snapshot_digest',
+                'opening_state','opening_state_digest','not_actual_use_or_personal_perception'}
+        obj=world.get('material_objects',{}).get(q['object_ref'])
+        if (type(row) is not dict or set(row)!=fields
+                or row['id']!=stable_id('ordinary_occasion_material_context',{k:v for k,v in row.items() if k!='id'})
+                or type(row['opening_clock']) is not int or row['opening_clock']!=t-1
+                or row['site']!=p['site'] or row['object_ref']!=q['object_ref'] or row['requirement_digest']!=digest(q)
+                or type(row['object_snapshot_digest']) is not str or len(row['object_snapshot_digest'])!=64
+                or any(x not in '0123456789abcdef' for x in row['object_snapshot_digest'])
+                or type(row['opening_state']) is not dict or row['opening_state_digest']!=digest(row['opening_state'])
+                or row['not_actual_use_or_personal_perception'] is not True
+                or type(obj) is not dict or obj.get('id')!=q['object_ref']
+                or ordinary_object_state_at(world,obj,row['opening_clock'])!=row['opening_state']):
+            raise ValueError('OCCASION_INVALID_MATERIAL_CONTEXT_RECEIPT')
+        state=row['opening_state'];at=row['opening_clock']
+        if q['kind']=='ORDINARY_OBJECT_STATE':
+            terminal=terminal_state(world,obj,allow_due=True);lifecycle=charter(world,obj)
+            valid=(state['location']==p['site'] and ordinary_object_state_matches(state,q)
+                and (obj.get('visible') is True or (terminal is not None and terminal['clock']>at))
+                and (terminal is None or terminal['clock']>at)
+                and (lifecycle is None or at<obj['created_clock']+lifecycle['service_ticks']))
+        else:
+            terminal_state(world,obj,allow_due=True)
+            valid=state['location']!=p['site']
+        if not valid:raise ValueError('OCCASION_INVALID_MATERIAL_CONTEXT_RECEIPT')
+        return copy(row)
     import math
     fields={'id','opening_clock','site','object_ref','requirement_digest','object_snapshot_digest',
             'opening_condition','not_actual_use_or_personal_perception'}
@@ -319,7 +369,7 @@ def _drop_in_receipt(world,p,t,a,ref,publication,material_context=None,object_ac
     if bounds is None:raise ValueError('OCCASION_INVALID_DROP_IN_WINDOW')
     return _receipt(world,p,t,a,p['activity'],ref,None,**occasion_terms(p,*bounds),
         public_notice_ref=publication['id'],public_notice_digest=digest(publication),
-        **({'material_context_receipt':_qualified_historical_material_context(p,t,material_context)}
+        **({'material_context_receipt':_qualified_historical_material_context(world,p,t,material_context)}
            if 'required_material_context' in p else {}),
         **({'ordinary_object_act_ref':object_act_ref} if p['activity'] in MATERIAL_PLAY_ACTIVITIES else {}),
         no_independent_consent_or_attendance_inferred=True)
@@ -459,7 +509,7 @@ def history(world,*,allow_due=False):
             obj=ref;target=None
             publication=drop_in_publication(world,p,t-1)
             if publication is None:raise ValueError('OCCASION_DROP_IN_PUBLICATION_MISSING')
-            context=_qualified_historical_material_context(p,t,r.get('material_context_receipt'))
+            context=_qualified_historical_material_context(world,p,t,r.get('material_context_receipt'))
             object_act_ref=None
             if op in MATERIAL_PLAY_ACTIVITIES:
                 from .material_objects import ordinary_object_state
