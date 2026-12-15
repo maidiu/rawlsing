@@ -326,6 +326,39 @@ def _bounded_symbolic_targets(targets,limit,only_targets):
     return sorted(keep,key=lambda q:(-q['origin_clock'],q['form_ref']))
 
 
+def symbolic_recontact_reserve(actor,targets,roster,site,clock,words_digest,stands,*,limit=4):
+    if limit<2 or not roster or not targets:return roster
+    by_ref={q['form_ref']:q for q in targets}
+    existing={q['form_ref'] for q in roster}
+    omitted=set(by_ref)-existing
+    if not omitted:return roster
+    found=[]
+    for ref,f in actor.get('forms',{}).items():
+        formation=f.get('historical_formation') or {}
+        b=formation.get('symbolic_recognition_basis')
+        if not isinstance(b,dict) or f.get('actor')!=actor['id'] or f.get('id')!=ref:continue
+        if f.get('lifecycle','ACTIVE')=='ENDED':continue
+        if b.get('location')!=site or b.get('words_digest')!=words_digest:continue
+        origin_clock=b.get('clock')
+        if type(origin_clock) is not int or origin_clock>=clock:continue
+        refs=formation.get('source_form_refs',[])
+        if not isinstance(refs,list) or any(not isinstance(x,str) for x in refs):continue
+        missing=sorted(set(refs)&omitted)
+        if not missing or not stands(f):continue
+        found.extend((-origin_clock,ref,target) for target in missing)
+    if not found:return roster
+    selected=by_ref[min(found)[2]]
+    # Prefer displacement within the same source family, conserving the
+    # incumbent recurrent/further-generation representation where possible.
+    keep=list(roster)
+    if len(keep)>=limit:
+        family=selected.get('source_kind','RECURRENT_CONFIGURATION')
+        positions=[i for i,q in enumerate(keep) if q.get('source_kind','RECURRENT_CONFIGURATION')==family]
+        keep.pop(positions[-1] if positions else -1)
+    keep.append(selected)
+    return sorted(keep,key=lambda q:(-q['origin_clock'],q['form_ref']))
+
+
 def symbolic_recognition_sources(owner,event,experience_ref,words,sign_ref,*,limit=4,only_targets=None):
     """Actual addressed words and earlier acquired recurrent organizations.
 
@@ -358,7 +391,8 @@ def symbolic_recognition_sources(owner,event,experience_ref,words,sign_ref,*,lim
         if only_targets is None and f.get('lifecycle','ACTIVE')=='ENDED':continue
         row=_symbolic_recognition_target_row(actor,ref,f,site,clock,stands)
         if row:targets.append(row)
-    targets=_bounded_symbolic_targets(targets,limit,only_targets)
+    roster=_bounded_symbolic_targets(targets,limit,only_targets)
+    targets=symbolic_recontact_reserve(actor,targets,roster,site,clock,digest(words),stands,limit=limit) if only_targets is None else roster
     if not targets:return []
     b={'actor':actor['id'],'event_ref':event,'experience_ref':experience_ref,'clock':clock,
        'location':site,'current_sign_ref':sign_ref,'address_ref':address['id'],
