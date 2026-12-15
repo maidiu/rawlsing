@@ -460,11 +460,14 @@ class Explanation:
     paths: tuple
     # Counts still incompatible even granting all proposed substitutions.
     residual: int
+    # Sharp conditional rate of explicit failures on retained evidence.
+    conflict: object
+    robust: bool
     # Conditions on a route outside the measured focus still need testing.
     untested: tuple
 
 
-def _questions(before, links, site, edition, as_of, documents, readings,
+def _questions(study, before, links, site, edition, as_of, documents, readings,
                admitted, stocks, committed, route_budget):
     """Which missing recognitions together could remove the measured contradiction?
 
@@ -475,26 +478,6 @@ def _questions(before, links, site, edition, as_of, documents, readings,
     if (not before.revisions or
             before.revisions[-1].tests[0].conclusion!="CONTRADICTED"):
         return (),()
-    test = before.revisions[-1].tests[0]
-    if test.observation is None:
-        # Partial laws can force a contradiction without identifying its
-        # countercells. Do not take an arbitrary table as the explanation.
-        if before.alternatives:
-            return (),()
-        groups = {frozenset(b.markers):b.local.successes-b.local.covered}
-        total = b.local.successes
-        measured = set(b.markers)
-    else:
-        _,(total,low,_),counter = test.observation
-        groups = defaultdict(int)
-        measured = set(test.focus)
-        for row,n in counter:
-            states = dict(zip(test.focus,row))
-            denied = frozenset(r.axis for _,r in test.account.markers
-                               if r.axis in states and states[r.axis] in r.reading.negative)
-            groups[denied] += n
-        if sum(groups.values())!=low:
-            raise Held("countercells do not exhaust the observed lower bound")
     evidence = {r.term:(r,digest) for r,known,digest in f.archive if known}
     by_slot,peers,offers = defaultdict(list),defaultdict(list),defaultdict(list)
     acts = {}
@@ -561,43 +544,84 @@ def _questions(before, links, site, edition, as_of, documents, readings,
     access = hypothetical.field.options((f.demand,),forbidden=forbidden,budget=route_budget)
     if not access.exhaustive:
         raise Held("incomplete counterfactual routes")
-    options = []
-    for route in access.routes:
-        need = frozenset(edges[k] for k in route.activities if k in edges)
-        markers = frozenset(r.axis for k,r in links.items()
-                            if k!=f.demand and k in route.activities)
-        compatible = frozenset(d for d in groups if not markers.intersection(d))
-        if need and compatible:
-            options.append((need,compatible,markers-measured,route))
-    return _explanations(questions,hypothetical,options,groups,
-                         total*before.discovery.tolerance,route_budget)
+    return _explanations(study,before,questions,hypothetical,access.routes,edges,
+                         links,route_budget)
 
 
-def _explanations(questions,hypothetical,options,groups,allowed,budget):
+def _explanations(study,before,questions,hypothetical,routes,edges,links,budget):
+    """Invert the lower reporting test over ALL retained compatible tables."""
+    from itertools import product
+    from math import prod
     from mastra.predict import monotone_boundary
-    relevant = set().union(*(need for need,_,_,_ in options))
-    laws = tuple(law for law in questions if law in relevant)
+    from mastra.referrals import _marker_status
+    from mastra.families import Event,identify
+    laws = tuple(law for law in questions if law in {
+        edges[k] for route in routes for k in route.activities if k in edges})
     if not laws:
         return (),()
+    basis,domains,bounds = study.evidence()
+    b = before.fracture
+    threshold = before.discovery.tolerance
+    success = links[hypothetical.demand]
+    position = dict(b.local.position)
+    marker = {}
+    options = []
+    for route in routes:
+        need = frozenset(edges[k] for k in route.activities if k in edges)
+        reported,missing = set(),set()
+        for k,r in links.items():
+            if k==hypothetical.demand or k not in route.activities:
+                continue
+            if r.axis==success.axis or marker.setdefault(r.axis,r)!=r:
+                raise Held("ambiguous counterfactual marker")
+            if _marker_status(study,r,domains):
+                missing.add(r.axis)
+            else:
+                reported.add(r.axis)
+        options.append((need,reported,frozenset(missing),route))
+    names = tuple(sorted(set().union(*(v for _,v,_,_ in options))))
+    study._roles((*position,success.axis,*names))
+    given = Event((*position,success.axis),frozenset((*position.values(),v)
+                  for v in success.reading.positive))
+    if prod(len(domains[a]) for a in names)>65536:
+        raise Held("unsearched counterfactual support")
+    signatures = {}
+    for row in product(*(domains[a] for a in names)):
+        signatures[row] = {a for a,v in zip(names,row) if v in marker[a].reading.negative}
     cache = {}
     def remaining(indices):
         if indices not in cache:
             if len(cache)>=budget:
                 return None
             chosen = {laws[i] for i in indices}
-            covered = set().union(*(covers for need,covers,_,_ in options if need<=chosen))
-            cache[indices] = sum(n for key,n in groups.items() if key not in covered)
+            active = [reports for need,reports,_,_ in options if need<=chosen]
+            denied = frozenset(row for row,d in signatures.items()
+                               if all(d.intersection(reports) for reports in active))
+            answer = identify(domains,basis,bounds,Event(names,denied),given)
+            if answer.may_be_undefined or answer.lower is None:
+                raise Held("unresolved reporting denominator")
+            cache[indices] = answer
         return cache[indices]
-    minima,_,todo = monotone_boundary(tuple(range(len(laws))),remaining,lambda n:n<=allowed)
-    if todo is not None:
-        raise Held("incomplete documentary explanation search")
+    found = {}
+    for bound in ("lower","upper"):
+        minima,_,todo = monotone_boundary(tuple(range(len(laws))),remaining,
+                                         lambda r:getattr(r,bound)<=threshold)
+        if todo is not None:
+            raise Held("incomplete documentary explanation search")
+        found.update(minima)
     explanations = []
-    for indices,residual in minima:
+    for indices,conflict in found.items():
+        if not indices:
+            raise Held("baseline already escapes the claimed conflict")
         chosen = {laws[i] for i in indices}
-        paths = tuple((hypothetical.trace(route),unmeasured)
-                      for need,_,unmeasured,route in options if need<=chosen)
+        paths = tuple((hypothetical.trace(route),missing)
+                      for need,_,missing,route in options if need and need<=chosen)
+        residual = b.local.successes*conflict.lower
+        if residual.denominator!=1:
+            raise Held("incompatible success count")
         explanations.append(Explanation(tuple(questions[laws[i]] for i in indices),
-                         tuple(p for p,_ in paths),residual,tuple(u for _,u in paths)))
+                         tuple(p for p,_ in paths),int(residual),conflict,conflict.upper<=threshold,
+                         tuple(u for _,u in paths)))
     explanations = tuple(explanations)
     return tuple(dict.fromkeys(q for e in explanations for q in e.required)),explanations
 
@@ -729,7 +753,7 @@ def investigate(study, discovery, fracture, *, documents, readings, admitted,
         return reopen(study,discovery,fracture,f,links,correspondence=correspondence,
                       issuer=issuer,jobs=jobs,route_budget=route_budget)
     before = examine(0)
-    questions,explanations = _questions(before,links,site,edition,as_of,documents,readings,
+    questions,explanations = _questions(study,before,links,site,edition,as_of,documents,readings,
                                          admitted,stocks,committed,route_budget)
     returns,deductions = [],[]
     for q in questions:

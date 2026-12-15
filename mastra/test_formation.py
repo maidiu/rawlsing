@@ -311,6 +311,9 @@ def test_joint_documentary_abduction(tmp_path,monkeypatch):
             correspondence="generated term",consult=lambda q:answers.get(q.slot),issuer=issue,jobs=1)
     paid = examine(1,{})
     assert [q.slot for q in paid.questions]==["seal"]
+    proposal, = paid.explanations
+    assert (proposal.conflict.lower,proposal.conflict.upper)==(0,F(1,2))
+    assert not proposal.robust and len(proposal.conflict.witnesses)==2
     missing = examine(0,{})
     explanation, = missing.explanations
     assert {q.slot for q in explanation.required}=={"seal","room"}
@@ -338,6 +341,7 @@ def test_joint_documentary_abduction(tmp_path,monkeypatch):
     assert trial.before.revisions[-1].tests[0].conclusion=="CONTRADICTED"
     assert [q.slot for q in trial.questions]==["room"]
     assert trial.explanations[0].residual==0
+    assert trial.explanations[0].robust and trial.explanations[0].conflict.upper==0
     assert trial.after.revisions[-1].tests[0].conclusion=="NOT_CONTRADICTED"
     with pytest.raises(Held,match="documentary question"):
         retry((room[0],replace(room[1],term=replace(room[1].term,work="other procedure"))))
