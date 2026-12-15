@@ -69,6 +69,11 @@ def translate(study, fields, premise, models, *, admitted):
     return ParticipationPlan(p,basis,tuple(axes.values()),tuple(links),tuple(sources))
 
 
+def local_hypothesis_source(link):
+    # Local scope + original source; profile is separately the owner's key.
+    return repr(('C28_LOCAL',link.origin[0],link.origin[3]))
+
+
 @dataclass(frozen=True)
 class JoinedParticipation:
     plan: ParticipationPlan
@@ -88,7 +93,9 @@ def materialize(study,fields,premise,models,*,admitted):
     q,f=compose(fields,premise,admitted=admitted)
     if p.material!=q:
         raise ValueError('material plan changed during translation')
-    links=tuple(Participation(l.activity,l.bearer,l.profile,repr(l.origin)) for l in p.links)
+    # The owner groups by (source, profile) across linked acts. Keep
+    # one local hypothesis identity while retaining every origin in p.links.
+    links=tuple(Participation(l.activity,l.bearer,l.profile,local_hypothesis_source(l)) for l in p.links)
     m=Correspondence(p.basis,f.scope,p.axes,links,repr(p.sources))
     return JoinedParticipation(p,f,m)
 
