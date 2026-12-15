@@ -133,6 +133,87 @@ def cross_setting_course_relation(source,arrival,location,clock):
         and arrival.get('location')==location and source['end_clock']<arrival['clock']<clock)
 
 
+def _other_activity_receipt(owner,path,sign):
+    """Personally received performance, never the Other's private history."""
+    from .reflective_regulation import _received_event_memory_witness
+    from .modality_history import FIELD,qualified_modalities
+    aid=_aid(owner);ref=sign.get('ref');kind=sign.get('kind')
+    if not isinstance(kind,str) or not kind.startswith('performed_'):return None
+    witness=_received_event_memory_witness(owner,aid,{'origin':[path.get('event')],
+        'experience':path.get('experience_ref')},ref)
+    if not witness:return None
+    modes=qualified_modalities(aid,path)
+    modality=[m for r,m in path.get(FIELD,{}).get('received_sign_modalities',[]) if r==ref and m in modes]
+    if len(modality)!=1 or modality[0] not in ('visual','auditory','tactile'):return None
+    row={'receipt':witness,'modality':modality[0],'modality_receipt_ref':path[FIELD]['id'],
+         'not_other_intention_or_own_performance':True}
+    if kind=='performed_make_object':
+        matches=[q for q in _get(owner,'object_encounters',[]) if q.get('actor')==aid
+            and q.get('event_ref')==witness['event_ref'] and q.get('experience_ref')==witness['experience_ref']
+            and q.get('perceived_cue_ref')==ref and q.get('source_kind')==kind
+            and q.get('personally_attempted_operation') is None and isinstance(q.get('material_object_ref'),str)
+            and q.get('id')==stable_id('object_experience',{'actor':aid,'event':witness['event_ref'],
+                'cue':ref,'object':q['material_object_ref']})]
+        if len(matches)!=1:return None
+        row.update(received_object_ref=matches[0]['material_object_ref'],object_receipt_digest=digest(matches[0]))
+    return row
+
+
+def _other_activity_world_witness(world,received):
+    """Join the personal receipt to its exact independent world occurrence."""
+    r=received['receipt'];op=r['sign_kind'][10:].upper();ref=r['sign_ref']
+    ev=[e for e in world.get('public_history',[]) if e.get('primary_occurrence_cue_ref')==ref]
+    cues=[c for c in world.get('cues',[]) if c.get('id')==ref]
+    if len(ev)!=1 or len(cues)!=1:return None
+    e,c=ev[0],cues[0]
+    if any(e.get(k)!=v for k,v in {'actor':r['source_actor'],'clock':r['clock'],'action':op,'status':'PERFORMED'}.items()):return None
+    if any(c.get(k)!=v for k,v in {'source_actor':r['source_actor'],'clock':r['clock'],
+        'kind':r['sign_kind'],'location':r['location'],'modality':received['modality']}.items()) or c.get('private_to') not in (None,r['actor']):return None
+    out={'occurrence_digest':digest(e),'not_present_availability_or_ownership':True}
+    if op=='MAKE_OBJECT':
+        obj=received.get('received_object_ref')
+        if not obj or e.get('worked_material_object_ref')!=obj or c.get('material_object_ref')!=obj:return None
+        claims=[q for q in world.get('material_claims',[]) if q.get('kind')=='OBJECT_PRODUCED'
+            and q.get('object_ref')==obj and q.get('worker')==r['source_actor'] and q.get('clock')==r['clock']]
+        if len(claims)!=1 or claims[0].get('material_used')!=2:return None
+        out['material_production_digest']=digest(claims[0])
+    return out
+
+
+def _intervening_other_rows(world,actor,source,location,clock):
+    """A bounded optional conjunction, not automatic assimilation of Others."""
+    rows=[]
+    for path in reversed(actor.get('evidence_paths',[])):
+        r=path.get('received_event_source_analytic_only') or {}
+        if type(r.get('clock')) is not int or not source['end_clock']<r['clock']<clock or r.get('location')!=location:continue
+        for sign in r.get('signs',[]):
+            receipt=_other_activity_receipt(actor,path,sign)
+            if receipt:
+                world_basis=_other_activity_world_witness(world,receipt)
+                if world_basis:rows.append({'personal_receipt':receipt,'objective_witness_analytic_only':world_basis})
+            if len(rows)>=2:return rows
+    return rows
+
+
+def _intervening_other_standing(owner,basis):
+    if 'intervening_other_activity' not in basis:return True
+    x=basis['intervening_other_activity'];received=x.get('personal_receipt') if isinstance(x,dict) else None
+    if not isinstance(received,dict) or not isinstance(x.get('objective_witness_analytic_only'),dict):return False
+    r=received.get('receipt')
+    if (not isinstance(r,dict) or type(r.get('clock')) is not int or r.get('location')!=basis.get('location')
+            or not basis['source']['end_clock']<r['clock']<basis['origin_clock']):return False
+    paths=[p for p in _get(owner,'evidence_paths',[]) if p.get('event')==r.get('event_ref') and p.get('experience_ref')==r.get('experience_ref')]
+    if len(paths)!=1:return False
+    signs=[q for q in paths[0].get('lived_affect_signs_analytic_only',[]) if q.get('ref')==r.get('sign_ref')]
+    return len(signs)==1 and _other_activity_receipt(owner,paths[0],signs[0])==received
+
+
+def intervening_other_world_standing(world,basis):
+    if 'intervening_other_activity' not in basis:return True
+    x=basis['intervening_other_activity']
+    return _other_activity_world_witness(world,x['personal_receipt'])==x['objective_witness_analytic_only']
+
+
 def possible_ordinary_course_end_bases(world,actor,experience,event_ref):
     focal=_own_focal(actor,experience,event_ref)
     if focal is None:return []
@@ -160,7 +241,7 @@ def possible_ordinary_course_end_bases(world,actor,experience,event_ref):
     eligible=eligible[:8]
     if len(eligible)<8:
         eligible.extend((q,None) for q in supported_own_formed_sources(world,actor,op,loc,clock)[:8-len(eligible)])
-    out=[]
+    out=[];joint=[]
     for source,arrival in eligible:
         body={'actor':actor['id'],'source':source,'origin_event':event_ref,
             'origin_experience_ref':experience['ref'],'origin_clock':clock,
@@ -170,7 +251,11 @@ def possible_ordinary_course_end_bases(world,actor,experience,event_ref):
         if arrival is not None:body['cross_setting_arrival']=copy(arrival)
         body['id']=stable_id('ordinary_course_possible_end_basis',body)
         out.append(body)
-    return out
+        for other in _intervening_other_rows(world,actor,source,loc,clock):
+            if len(joint)>=4:break
+            q={**body,'intervening_other_activity':other};q.pop('id')
+            q['id']=stable_id('ordinary_course_possible_end_basis',q);joint.append(q)
+    return out+joint
 
 def ordinary_course_end_standing(owner,basis):
     """Recheck own retained practice and focal witnesses, without a second store."""
@@ -216,7 +301,7 @@ def ordinary_course_end_standing(owner,basis):
             and q.get('operation')==basis['operation'] and q.get('location')==basis.get('location')
             and q.get('end_clock')==source['end_clock']):return False
     else:return False
-    return (e.get('actor')==aid
+    return (_intervening_other_standing(owner,basis) and e.get('actor')==aid
         and digest(e)==basis.get('focal_episode_digest')
         and e.get('event_ref')==basis.get('origin_event') and e.get('experience_ref')==basis.get('origin_experience_ref')
         and e.get('clock')==basis['origin_clock'] and e.get('location')==basis.get('location')
@@ -242,6 +327,7 @@ def ordinary_course_world_standing(world,actor,basis):
     if not ordinary_course_end_standing(actor,basis):return False
     source=basis['source']
     try:
+        if not intervening_other_world_standing(world,basis):return False
         if source.get('source_kind')=='PERSONALLY_LIVED_DROP_IN':
             if source not in supported_own_cultural_sources(world,actor,basis['operation']):return False
             arrival=basis.get('cross_setting_arrival')

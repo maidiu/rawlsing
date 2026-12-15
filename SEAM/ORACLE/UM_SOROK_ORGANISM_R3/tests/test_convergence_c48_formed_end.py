@@ -15,13 +15,16 @@ from um_sorok_organism.ordinary_course_formation import (FORMED_SOURCE,ordinary_
 
 class FormedEnd(unittest.TestCase):
     def arm(self,db,mode):
-        s={'stage':'origin'};formed=mode in ('takeup','rhythm')
+        s={'stage':'origin'};social=mode.startswith('social_');rhythm=mode=='rhythm' or social;formed=mode=='takeup' or rhythm
         def policy(task,p):
             stage=s['stage']
             if task=='prospective_course_election':
                 rows=[q['option'] for q in p['options'] if q['scope']=='ORDINARY_OWN' and q['option'].get('project_ref')==s.get('project') and q['option'].get('operation')=='PRACTICE']
                 return {'task':task,'selected_option_ids':[q['option_id'] for q in rows]}
             if task=='expression':return {'task':task,'surface':'Ordinary life.'}
+            if p.get('actor',{}).get('id')=='b' and stage=='other_produces' and task=='actor_attempt' and mode!='social_no_production':
+                rows=[q for q in p['practical_options'] if q.get('project_id')=='produce' and q['operation']=='MAKE_OBJECT']
+                self.assertEqual(len(rows),1);return {'task':task,'practical_option_id':rows[0]['option_id']}
             if p.get('actor',{}).get('id') not in (None,'a'):
                 return {'task':task,'action':'WAIT'} if task=='actor_attempt' else {'task':task,'candidates':[]}
             if task=='actor_attempt':
@@ -57,13 +60,16 @@ class FormedEnd(unittest.TestCase):
                     if mode=='forge':cs[0]['ordinary_course_end_basis']['source']['exercise_use']['id']='invented'
             if stage=='renewed_end':
                 rows=[q for q in p.get('historically_possible_ordinary_course_ends',[]) if q['source'].get('practice_ref')==s['practice']]
-                self.assertEqual(len(rows),1)
-                cs=[{'kind':'NOTICE_POSSIBLE_END','possible_object':'Find a different movement for a quiet morning.',
-                    'possible_means':['PRACTICE'],'cue_terms':[],'perceived_cue_ref':rows[0]['perceived_cue_ref'],'ordinary_course_end_basis':rows[0]}]
+                plain=[q for q in rows if 'intervening_other_activity' not in q];self.assertEqual(len(plain),1)
+                joint=[q for q in rows if q.get('intervening_other_activity',{}).get('personal_receipt',{}).get('receipt',{}).get('sign_kind')=='performed_make_object']
+                self.assertEqual(len(joint),int(social and mode!='social_no_production'))
+                chosen=joint[0] if mode=='social_rhythm' else plain[0]
+                cs=[{'kind':'NOTICE_POSSIBLE_END','possible_object':('Return to a movement of my own alongside the making I received.' if mode=='social_rhythm' else 'Find a different movement for a quiet morning.'),
+                    'possible_means':['PRACTICE'],'cue_terms':[],'perceived_cue_ref':chosen['perceived_cue_ref'],'ordinary_course_end_basis':chosen}]
             if stage=='takeup':
                 rows=[q for q in p.get('historically_possible_ordinary_course_takeups',[]) if q['possible_end_ref']==s.get('end')]
                 self.assertEqual(len(rows),int(formed));cs=rows
-            if stage=='project' and mode=='rhythm':
+            if stage=='project' and rhythm:
                 cs=[{'kind':'ACQUIRE_RECURRENT_ROUTINE','basis':q['basis'],'window_days':30,'hours_per_active_day':1.,'provisional_exposure_fraction':1.} for q in p.get('historically_possible_recurrent_routines',[])]
             return {'task':task,'candidates':cs}
         svc=ValidatingSemanticService(CallbackLLMProvider(policy))
@@ -71,7 +77,8 @@ class FormedEnd(unittest.TestCase):
         r=reopen()
         try:
             w=blank_world();w['sites']['home']['ordinary_lived_course']=LIVED_COURSE_POLICY
-            r.ledger.initialize(w,[newborn('a','A'),adult('b','B')])
+            b=adult('b','B');b['projects']=[{'id':'produce','object':'make a thing','means':['MAKE_OBJECT'],'status':'active','priority':.5}] if social else []
+            r.ledger.initialize(w,[newborn('a','A'),b])
             for stage in ('origin','exercise','focal'):
                 s['stage']=stage
                 if mode=='forge' and stage=='focal':
@@ -110,7 +117,7 @@ class FormedEnd(unittest.TestCase):
         r=reopen()
         try:
             s['stage']='project';out=r.step('a');self.assertEqual((out['attempt'],out['status']),('PRACTICE' if formed else 'WAIT','PERFORMED'))
-            if mode=='rhythm':
+            if rhythm:
                 for _ in range(2):
                     s['stage']='rest';r.step('a')
                     s['stage']='project';out=r.step('a');self.assertEqual((out['attempt'],out['status']),('PRACTICE','PERFORMED'))
@@ -129,6 +136,10 @@ class FormedEnd(unittest.TestCase):
                 self.assertIsNone(settled_aggregate_practice_witness(cut,a,pr))
                 s['practice']=pr
                 r.close();r=reopen()
+                if social:
+                    s['stage']='other_produces';before=r.ledger.world()[1]['sites']['home']['stock'];z=r.step('b')
+                    self.assertEqual((z['attempt'],z['status']),('WAIT' if mode=='social_no_production' else 'MAKE_OBJECT','PERFORMED'))
+                    self.assertEqual(r.ledger.world()[1]['sites']['home']['stock'],before-(0 if mode=='social_no_production' else 2))
                 s['stage']='rest';r.step('a')
                 s['stage']='renewed_end';out=r.step('a');self.assertEqual((out['attempt'],out['status']),('PRACTICE','PERFORMED'))
                 a=r.ledger.actor('a')[1];w=r.ledger.world()[1]
@@ -164,6 +175,12 @@ class FormedEnd(unittest.TestCase):
                 self.assertIsNone(settled_aggregate_practice_witness(w,cut,pr2))
                 cut=deepcopy(w);cut['public_history']=[x for x in cut['public_history'] if x.get('primary_occurrence_cue_ref')!=b['source']['world_occurrence']['own_sign_ref']]
                 self.assertIsNone(settled_aggregate_practice_witness(cut,a,pr2))
+                if mode=='social_rhythm':
+                    other=e['ordinary_course_end_basis']['intervening_other_activity']['personal_receipt']['receipt']
+                    cut=deepcopy(a);cut['evidence_paths']=[p for p in cut['evidence_paths'] if p['event']!=other['event_ref']]
+                    self.assertIsNone(settled_aggregate_practice_witness(w,cut,pr2));self.assertIsNotNone(settled_aggregate_practice_witness(w,cut,pr))
+                    cut=deepcopy(w);cut['material_claims']=[q for q in cut['material_claims'] if q.get('kind')!='OBJECT_PRODUCED']
+                    self.assertIsNone(settled_aggregate_practice_witness(cut,a,pr2));self.assertIsNotNone(settled_aggregate_practice_witness(cut,a,pr))
                 self.assertNotEqual(pr,pr2)
                 self.assertTrue(rows[0]['individual_microevents_not_invented'])
                 snap=(r.ledger.world(),r.ledger.actors());r.close();r=reopen()
@@ -178,3 +195,7 @@ class FormedEnd(unittest.TestCase):
     def test_actual_form_generates_optional_new_end_and_undertaking(self):
         for mode in ('takeup','unelected','decline','forge'):
             with self.subTest(mode=mode),TemporaryDirectory() as d:self.arm(Path(d)/'life',mode)
+
+    def test_other_actual_production_jointly_constitutes_second_rhythm(self):
+        for mode in ("social_rhythm","social_decline","social_no_production"):
+            with self.subTest(mode=mode),TemporaryDirectory() as d:self.arm(Path(d)/"life",mode)
