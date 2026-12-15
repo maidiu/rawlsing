@@ -29,9 +29,10 @@ class PortableSymbolicMeans(unittest.TestCase):
                     if aid=='nadia' and mode:
                         sources=p.get('historically_qualified_symbolic_means_sources',[])
                         src=[b for b in sources if bool(b.get('transfer_kind'))==(mode!='initial')]
+                        if mode=='return':src=[b for b in src if b.get('source_project_ref')=='new_setting_end']
                         if mode!='initial':seen.append(copy(src))
                         if src and mode not in ('abstain','no_prior'):
-                            b=src[-1];loc=p['experience']['location'];name='origin' if mode=='initial' else 'new_setting'
+                            b=src[-1];loc=p['experience']['location'];name={'initial':'origin','return':'return_setting'}.get(mode,'new_setting')
                             rows.append({'kind':'ADD_FORM','form':{'id':name+'_form','kind':'MEDIATOR',
                                 'content':'A situated invitation to look together.','cues':['material_object'],
                                 'enables':['SPEAK'],'scope':{'locations':[loc]}},
@@ -55,8 +56,8 @@ class PortableSymbolicMeans(unittest.TestCase):
                             if rows:return {'task':task,'practical_option_id':rows[0]['option_id']}
                         return {'task':task,'action':'REST'}
                     action=stage['action']
-                    if action in ('ORIGIN_SPEAK','NEW_SPEAK'):
-                        ref='origin_end' if action=='ORIGIN_SPEAK' else 'new_setting_end'
+                    if action in ('ORIGIN_SPEAK','NEW_SPEAK','RETURN_SPEAK'):
+                        ref={'ORIGIN_SPEAK':'origin_end','NEW_SPEAK':'new_setting_end','RETURN_SPEAK':'return_setting_end'}[action]
                         rows=[o for o in p['practical_options'] if o.get('project_id')==ref and o['operation']=='SPEAK']
                         if rows:return {'task':task,'practical_option_id':rows[0]['option_id']}
                         return {'task':task,'action':'WAIT'}
@@ -64,6 +65,9 @@ class PortableSymbolicMeans(unittest.TestCase):
                         rows=[o for o in p['practical_options'] if o.get('grounds_status') in (
                             'UNTESTED_PERSONALLY_HEARD_PUBLIC_OBJECT_REFERENCE','ACTOR_ACQUIRED_SITUATED_CULTURAL_REFERENCE')]
                         if not rows:rows=[o for o in p['practical_options'] if o.get('grounds_status')=='PRESENT_MATERIAL_OBJECT_NOT_ASSUMED_MOTIVE' and o['operation']=='INSPECT']
+                        if stage['formation']=='return':
+                            self.assertTrue(rows)
+                            rows=sorted(rows,key=lambda o:o['option_id'])[:1]
                         self.assertEqual(len(rows),1)
                         return {'task':task,'practical_option_id':rows[0]['option_id']}
                     if action=='SIGNAL' and stage['other']:
@@ -167,5 +171,41 @@ class PortableSymbolicMeans(unittest.TestCase):
                             self.assertEqual(res['status'],'PERFORMED')
                             stage['visitor_inspect']=True;self.assertEqual(rt.step('visitor')['status'],'PERFORMED')
                             self.assertTrue(any(x['particular_speaker_ref']=='nadia' and x['object_ref']==obj for x in rt.snapshot('visitor')['cultural_reference_practices']))
+                            # The independently owned artifact actually returns.
+                            # Neither circulation nor earlier standing creates a new end.
+                            stage['visitor_inspect']=False
+                            for op,target in (('CARRY_ARTIFACT','home'),('RETURN_ARTIFACT_LOAN','father')):
+                                stage['loan']=('mother',op,target);returned=rt.step('mother')
+                                self.assertEqual(returned['attempt'],op)
+                                self.assertEqual(returned['status'],'PERFORMED')
+                                self.assertEqual(returned['selection_grade'],'ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE')
+                            stage.update(loan=None,action='REST',formation=None)
+                            rt.step('nadia')
+                            self.assertEqual(rt.step('nadia',requested_action='MOVE',object_ref='home')['status'],'PERFORMED')
+                            self.assertEqual(rt.ledger.world()[1]['material_objects'][obj]['location'],'home')
+                            self.assertEqual(len(child(rt)['projects']),2)
+                            stage.update(action='INSPECT',formation='return');seen.clear()
+                            self.assertEqual(rt.step('nadia')['status'],'PERFORMED')
+                            self.assertTrue(seen and seen[-1])
+                            a=child(rt);projects={p['id']:p for p in a['projects']}
+                            self.assertEqual(len(projects),3)
+                            returned=projects['return_setting_end']['symbolic_means_basis']
+                            self.assertEqual(returned['source_symbolic_basis_ref'],new['id'])
+                            self.assertEqual(returned['source_project_ref'],'new_setting_end')
+                            self.assertEqual(returned['origin_location'],'workshop')
+                            self.assertEqual(returned['location'],'home')
+                            self.assertTrue(all(symbolic_basis_standing(a,b) for b in (original,new,returned)))
+                            bad=copy(a)
+                            next(p for p in bad['projects'] if p['id']=='new_setting_end')['operational_history']=[]
+                            self.assertTrue(symbolic_basis_standing(bad,original))
+                            self.assertTrue(symbolic_basis_standing(bad,new))
+                            self.assertFalse(symbolic_basis_standing(bad,returned))
+                            self.assertFalse(any(q.get('project_id')=='return_setting_end' for o in options(rt,bad).candidate_actions for q in o.get('practical_alternatives',[])))
+                            stage.update(formation=None,action='REST');rt.step('nadia')
+                            stage['action']='RETURN_SPEAK'
+                            last=rt.step('nadia')
+                            self.assertEqual(last['attempt'],'SPEAK')
+                            self.assertEqual(last['status'],'PERFORMED')
+                            self.assertEqual(last['selection_grade'],'ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE')
                         self.assertTrue(rt.verify()['valid'])
                     finally:rt.close()
