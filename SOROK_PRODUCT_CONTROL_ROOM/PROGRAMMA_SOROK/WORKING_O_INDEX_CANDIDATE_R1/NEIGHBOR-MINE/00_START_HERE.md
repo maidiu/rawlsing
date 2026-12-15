@@ -1,3 +1,10 @@
+# CURRENT FRONTIER A — R101 actual household reproduction
+[R101 actual receipt](R101_RUH/EXECUTION_RECEIPT.json), all 8 arms, exact normal/-O rows equal. Prior actual purchases optionally constitute recurring purchase routine; all initial held food actually fed to Nadia; two independent continuing wage actors produce food only with inputs; no retrofinanced same-period purchase. Later routine + available earlier output yields two held units and actual FEED at home (nutrition .6208→.7288). Other conditions actual attempted FEED BLOCKED; no invented food or inferred lack of motive. R1 failed diagnostic expectation preserved. R100 authenticated unselected current working candidate (27,514 versions/93,023 bindings); R101 separately banked beyond freeze. R45 selected; no protected, owner, grade or strategy changes. FACSEAMILE first, NAHAG second. Next: join actual household reproduction and dependent mobility with reciprocal psychological history in one continuous life, not merely new detached examples; keep autonomous semantic inference provisional and no-formation independent. All prior holds retained.
+
+[Frontier](CURRENT_FRONTIER_A.md) · [STATUS](STATUS.json)
+
+---
+
 # CURRENT FRONTIER A — R100 actual authenticated native working candidate
 [R100 receipt](R100_RUH/RECEIPT.json) · [first native](https://github.com/maidiu/rawlsing/actions/runs/49456410284/job/152242435873) · [fresh cold readback](https://github.com/maidiu/rawlsing/actions/runs/49456624665/job/152243154992). 19,965 objects, 27,514 versions, 93,023 bindings; 1,454 payloads; eight existing transformation successors and 41 navigation; all prior rows, 49 stale-refusals and rollback-repeat, no grade changes. Same-job artifact not-found preserved; separate download passed exact tuple, integrity and native queries. R94/R95/R98/R99 actual evidence received. R101 household continuation launched; result not yet received. R45 selected, R100 unselected, RŪḤ R2 unselected; active C/HOME/paired/Drive/protected holds conserved. FACSEAMILE first, NAHAG second.
 
