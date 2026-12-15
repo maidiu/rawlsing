@@ -265,7 +265,7 @@
   },
   "peer_blobs": {
     "comparative": {
-      "C41_PRACTICE_CHANGE.py": "01e74c3f864696d7d07cf70b5250452ea1b0bd80",
+      "C41_PRACTICE_CHANGE.py": "1f75df667287193e07c5ab187ea5d3bc394bc26d",
       "test_C41_PRACTICE_CHANGE.py": "4e52e652e0aaebb4f42dffc6980417107e451041",
       "test_C42_RIVAL_CHANGE.py": "99c47922f6adb98eb7147fe87130c27e5d4a62c0",
       "test_B40_linear_comparison.py": "83572b79bc39f99f3821974dbaeaa782313d4955",
@@ -277,7 +277,14 @@
       "test_B42_retained_owner_pin.py": "cd57910338dfd744ec0350eb2bf68e94a0b944a6",
       "test_C45_NATIVE_RECIPROCAL.py": "0576ef1b244002e7f7a18b6839b36df71c0dbe1f",
       "test_C46_INDEPENDENT_RECORD_OFFERS.py": "5dbe14f009988cee631b575140c0f428b48ae310",
-      "test_B45_refinement_frontier.py": "19f5ac15175ff0769d315b7e2171d06c2e40567f"
+      "test_B45_refinement_frontier.py": "19f5ac15175ff0769d315b7e2171d06c2e40567f",
+      "B08_ECONOMY_FIXTURE.py": "73f8877e160dd05d0df592370de9338f07ce0d37",
+      "test_actual_learned_comparison.py": "d2f583711c741a15ea5af885685d37e5bc715fc0",
+      "test_C47_INDEPENDENT_REVISION.py": "74b42d6fe68efaa7f5cdd388d4287414ac3f1274",
+      "test_C48_NATIVE_REVISION.py": "bf7d5db5b44c4cd7543b325ad646350f04e59923",
+      "test_C49_COURSE_CONTINUATION.py": "2623e5e78432e3df17c3b82a9bfbf8da78b4c1a9",
+      "test_C50_REFINEMENT_CONVERGENCE.py": "7663d01a9b7b7b444bef8c0895dea4fb89b963b3",
+      "test_C51_HISTORICAL_COVERAGE.py": "1f30d48c5e281969234d7282d6dc200ab25def0b"
     },
     "world": {
       "independent_world_context.py": "68f840ca4d9c815c0ff2eebb92d4e77e7790d2db",
@@ -303,7 +310,13 @@
       "test_A44_actual_reciprocal.py",
       "test_C45_NATIVE_RECIPROCAL.py",
       "test_C46_INDEPENDENT_RECORD_OFFERS.py",
-      "test_B45_refinement_frontier.py"
+      "test_B45_refinement_frontier.py",
+      "test_actual_learned_comparison.py",
+      "test_C47_INDEPENDENT_REVISION.py",
+      "test_C48_NATIVE_REVISION.py",
+      "test_C49_COURSE_CONTINUATION.py",
+      "test_C50_REFINEMENT_CONVERGENCE.py",
+      "test_C51_HISTORICAL_COVERAGE.py"
     ],
     "world": [
       "test_independent_world_context.py"
