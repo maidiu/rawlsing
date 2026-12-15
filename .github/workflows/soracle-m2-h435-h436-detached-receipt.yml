@@ -1,4 +1,4 @@
-name: M2 H485 RUH public articulation and later material course
+name: M2 H487 RUH exercised symbolic relation across settings
 on:
   push:
     branches:
@@ -14,14 +14,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 8928a1366a2b4241cedb3d7ee16279fa0939c162
+          ref: cbd148755366bebecf76b5ec45b023cd64f20467
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - name: exact immutable candidate
         run: |
-          test "$(git rev-parse HEAD)" = 8928a1366a2b4241cedb3d7ee16279fa0939c162
+          test "$(git rev-parse HEAD)" = cbd148755366bebecf76b5ec45b023cd64f20467
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/ordinary_route_interruptions.py)" = 4f1049ad01e6396d4f2405d976f917318fba77a0
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/ordinary_mobility.py)" = 889ed770a121f23db43cfa10ad223b9dcaa527f1
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py)" = 228a66ac462ff06f11d8a2dd95fca74acfda5a8a
@@ -46,8 +46,8 @@ jobs:
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h475_particular_shortfall.py)" = 519cb5e3de1e62889e01ea3ed35d0875daa2849b
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/historical_social_reproduction.py)" = 8a609d8aaaa0c469e7447fb072c96ad916e3de32
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h477_ruh_material_acquisition.py)" = 036ac66d0c0ad4239b0ed8b9cb0fc27216b8efcf
-          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_ag104r_remunerated_cultural_course.py)" = ec2ff247bcf80b4d57b9b3b18b27232d3747675f
-          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/expectation_afterlife.py)" = 46729504ff1a0f448f46f558087b017654749c06
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_ag104r_remunerated_cultural_course.py)" = 53022edc459a84122beb5d728e1e4bd045b1fa1f
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/expectation_afterlife.py)" = 4d9590d938dd36bc5c28e2430aaef164253cca88
       - name: exact native causal tests and mobility cultural regression
         working-directory: SEAM/ORACLE/UM_SOROK_ORGANISM_R3
         env:

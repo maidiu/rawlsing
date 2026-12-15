@@ -11,7 +11,7 @@ from um_sorok_organism.ordinary_occasions import drop_in_ref
 from um_sorok_organism.labor_dependency import CONTRIBUTION_POLICY,remunerated_contribution_basis
 
 class RemuneratedCulturalCourse(unittest.TestCase):
-    def arm(self,db,mode,articulation=None):
+    def arm(self,db,mode,articulation=None,portable=None):
         stage={'action':'WAIT','notice':False,'trial':False,'takeup':False,'routine':False,'choice':None,'affect_phase':None}
         offered=[];seen=[]
         def policy(task,p):
@@ -23,7 +23,7 @@ class RemuneratedCulturalCourse(unittest.TestCase):
             if task=='actor_attempt':
                 if p['actor']['id']!='a':return {'task':task,'action':'WAIT'}
                 if stage.get('inspect_articulation'):
-                    opts=[q for q in p['practical_options'] if q['operation']=='INSPECT' and q.get('world_request',{}).get('material_object_ref')=='cultural-articulation']
+                    opts=[q for q in p['practical_options'] if q['operation']=='INSPECT' and q.get('world_request',{}).get('material_object_ref')==stage['inspect_articulation']]
                     self.assertEqual(len(opts),1)
                     return {'task':task,'practical_option_id':opts[0]['option_id']}
                 if stage.get('reserve'):
@@ -39,6 +39,11 @@ class RemuneratedCulturalCourse(unittest.TestCase):
                              and q.get('world_request',{}).get('material_object_ref') is None]
                     offered[:]=deepcopy(options)
                     self.assertFalse(any(q.get('singing_course_context') for q in p.get('ensemble_options',[])))
+                    if stage['choice']=='counterpart_probe':
+                        ordinary=[q for q in options if q['grounds_status']=='AVAILABLE_SINGLE_PROJECT_COURSE'
+                            and not any(a['course_orientation']=='WITHHOLD' for a in q.get('course_affective_organizations',[]))]
+                        paid=[q for q in options if q['grounds_status']=='ACTOR_LOCAL_REMUNERATED_CONTRIBUTION']
+                        return {'task':task,'practical_option_id':(ordinary or paid)[0]['option_id']}
                     if stage['choice']=='probe':
                         paid=[q for q in options if q['grounds_status']=='ACTOR_LOCAL_REMUNERATED_CONTRIBUTION'
                               and not any(a['course_orientation']=='WITHHOLD' for a in q.get('course_affective_organizations',[]))]
@@ -53,6 +58,14 @@ class RemuneratedCulturalCourse(unittest.TestCase):
                 if stage.get('inspect_articulation'):
                     rows=p.get('historically_possible_course_affect_revisions',[])
                     stage['articulation_offers']=deepcopy(rows)
+                    if stage['inspect_articulation']=='later-articulation':
+                        if portable=='accept':
+                            q,=[q for q in rows if q.get('cross_setting_symbolic_reconstitution')]
+                            self.assertEqual(q['target_singing_course_context']['kind'],'UNPAID_SINGING')
+                            self.assertEqual(q['personally_received_course_articulation'],'What we give without payment can also cost us something.')
+                            return {'task':task,'candidates':[{'kind':'REVISE_ACTIVITY_AFFECT','basis':q,'affect_name':'ambivalent generosity',
+                                'personal_sense':'Unpaid activity too can claim more of me than I can give.','course_orientation':'WITHHOLD'}]}
+                        return {'task':task,'candidates':[]}
                     if articulation in ('accept','forged'):
                         q,=[q for q in rows if q['target_singing_course_context']['kind']=='REMUNERATED_SINGING']
                         self.assertEqual(q['personally_received_course_articulation'],'A song may support our living without belonging wholly to its buyer.')
@@ -102,6 +115,10 @@ class RemuneratedCulturalCourse(unittest.TestCase):
                 w['public_notices'].append({'id':'cultural-articulation','location':'home','public':True,
                     'effective_from':0,'effective_until':1000,'public_text':'A song may support our living without belonging wholly to its buyer.' if articulation!='irrelevant' else 'Singing schedule.',
                     'public_terms':words})
+            if portable:
+                words=['cultural_course_articulation','singing','livelihood','articulation:What we give without payment can also cost us something.']
+                w['public_notices'].append({'id':'later-articulation','location':'workshop','public':True,
+                    'effective_from':0,'effective_until':1000,'public_text':words[-1][len('articulation:'):],'public_terms':words})
             r.ledger.initialize(w,[adult(a,a.upper()) for a in ('a','b','c')])
             r.background(4);self.assertEqual(r.step('a',requested_action='SING',object_ref=drop_in_ref('evening'))['status'],'PERFORMED')
             stage.update(action='SING',notice=True);r.step('a');stage['notice']=False
@@ -218,7 +235,7 @@ class RemuneratedCulturalCourse(unittest.TestCase):
                 from um_sorok_organism.modality_history import FIELD
                 old=deepcopy(r.ledger.actor('a')[1]['expectations'])
                 if articulation!='unseen':
-                    stage.update(choice=None,inspect_articulation=True)
+                    stage.update(choice=None,inspect_articulation='cultural-articulation')
                     if articulation=='forged':
                         before=(r.ledger.world(),r.ledger.actors())
                         with self.assertRaisesRegex(InvalidDevelopment,'COURSE_AFFECT_REVISION_UNQUALIFIED_HISTORY'):r.step('a')
@@ -228,8 +245,11 @@ class RemuneratedCulturalCourse(unittest.TestCase):
                     stage['inspect_articulation']=False
                     self.assertEqual(len(stage['articulation_offers']),0 if articulation in ('irrelevant','noformation') else 2)
                 before=r.ledger.world()[1]['accounts']['a']
-                stage['choice']='probe';self.assertEqual(r.step('a')['attempt'],'SING')
-                self.assertAlmostEqual(r.ledger.world()[1]['accounts']['a']-before,.25 if articulation in ('accept','noformation') else 0.)
+                if portable=='unexercised':
+                    stage['choice']=None;self.assertEqual(r.step('a',requested_action='REST')['status'],'PERFORMED')
+                else:
+                    stage['choice']='probe';self.assertEqual(r.step('a')['attempt'],'SING')
+                self.assertAlmostEqual(r.ledger.world()[1]['accounts']['a']-before,.25 if articulation in ('accept','noformation') and portable!='unexercised' else 0.)
                 a3=r.ledger.actor('a')[1]
                 revisions=[(e,q) for e in a3['expectations'] for q in e.get('course_value_revisions',[])]
                 self.assertEqual(len(revisions),int(articulation=='accept'))
@@ -247,6 +267,45 @@ class RemuneratedCulturalCourse(unittest.TestCase):
                         be=next(e for e in bad['expectations'] if e['id']==ex['id'])
                         bf=next(f for f in be['affective_organizations'] if f['id']==aff['id'])
                         self.assertEqual(project_course_affect(bad,be,bf)['course_orientation'],'WITHHOLD')
+            if portable:
+                stage['choice']=None
+                from um_sorok_organism.expectation_afterlife import exercised_affect_source_rows
+                aa=r.ledger.actor('a')[1];clock=r.ledger.world()[1]['clock']
+                used=[q for q in exercised_affect_source_rows(aa,'home',clock+1) if q.get('exercised_course_revision_receipt')]
+                self.assertEqual(len(used),0 if portable=='unexercised' else 1)
+                self.assertEqual(r.step('a',requested_action='MOVE',object_ref='workshop')['status'],'PERFORMED')
+                if portable!='unseen':
+                    stage['inspect_articulation']='later-articulation'
+                    self.assertEqual(r.step('a')['status'],'PERFORMED')
+                    stage['inspect_articulation']=False
+                    self.assertEqual(len(stage['articulation_offers']),0 if portable=='unexercised' else 1)
+                self.assertEqual(r.step('a',requested_action='MOVE',object_ref='home')['status'],'PERFORMED')
+                before=r.ledger.world()[1]['accounts']['a']
+                stage['choice']='counterpart_probe'
+                self.assertEqual(r.step('a')['attempt'],'SING')
+                self.assertAlmostEqual(r.ledger.world()[1]['accounts']['a']-before,.25 if portable=='accept' else 0.)
+                aa=r.ledger.actor('a')[1]
+                revs=[(e,q) for e in aa['expectations'] for q in e.get('course_value_revisions',[])]
+                self.assertEqual(len(revs),2 if portable=='accept' else 1)
+                self.assertEqual({f['id']:f for e in aa['expectations'] for f in e.get('affective_organizations',[])},previous)
+                if portable=='accept':
+                    ex,rev=next((e,q) for e,q in revs if q['basis'].get('cross_setting_symbolic_reconstitution'))
+                    b=rev['basis'];use=b['related_exercised_affect_use']
+                    self.assertEqual(b['cross_setting_symbolic_reconstitution']['origin_location'],'home')
+                    self.assertEqual(b['cross_setting_symbolic_reconstitution']['new_encounter_location'],'workshop')
+                    aff=next(f for f in ex['affective_organizations'] if f['id']==b['target_affect_ref'])
+                    self.assertEqual(project_course_affect(aa,ex,aff)['course_orientation'],'WITHHOLD')
+                    for cut in ('use','new_sensory','origin_notice'):
+                        bad=deepcopy(aa)
+                        if cut=='use':
+                            next(p for p in bad['evidence_paths'] if p['event']==use['event_ref']).pop('selected_exercised_affect_candidates_analytic_only',None)
+                        elif cut=='new_sensory':
+                            next(p for p in bad['evidence_paths'] if p['event']==b['event_ref']).pop(FIELD,None)
+                        else:
+                            bad['notice_exposures']=[q for q in bad['notice_exposures'] if q['id']!=b['cross_setting_symbolic_reconstitution']['origin_notice_exposure_ref']]
+                        be=next(e for e in bad['expectations'] if e['id']==ex['id'])
+                        bf=next(f for f in be['affective_organizations'] if f['id']==aff['id'])
+                        self.assertEqual(project_course_affect(bad,be,bf)['course_orientation'],'APPROACH',cut)
             self.assertEqual(r.step('a',requested_action='WORK')['status'],'BLOCKED')
             if qualified:
                 stage.update(choice=None,action='WITHDRAW_FROM_WAGE_WORK');self.assertEqual(r.step('a')['status'],'PERFORMED')
@@ -271,3 +330,8 @@ class RemuneratedCulturalCourse(unittest.TestCase):
         with TemporaryDirectory() as d:
             for arm in ('accept','abstain','irrelevant','unseen','noformation','forged'):
                 with self.subTest(arm=arm):self.arm(Path(d)/arm,'affect_decline' if arm=='noformation' else 'affect',arm)
+
+    def test_exercised_symbolic_reconstitution_becomes_ingredient_elsewhere(self):
+        with TemporaryDirectory() as d:
+            for arm in ('accept','abstain','unexercised','unseen'):
+                with self.subTest(arm=arm):self.arm(Path(d)/arm,'affect','accept',arm)
