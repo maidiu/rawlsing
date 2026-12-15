@@ -1328,23 +1328,25 @@ jobs:
       - uses: actions/checkout@v4
         if: ${{ !cancelled() }}
         with:
-          ref: 28b66b2a4726d5cf499c6caa3afdba015a7e682d
+          ref: c9e1f4aed679a216bc6073fa2974a3c688849959
           path: ie-coenactment-period
           persist-credentials: false
-      - name: Exact JOB166-168 existing powers coenactment and independent period elections
+      - name: Exact JOB166-169 existing powers coenactment and independent period elections
         if: ${{ !cancelled() }}
         working-directory: ie-coenactment-period/SEAM/ORACLE/UM_SOROK_ORGANISM_R3
         run: |
-          test "$(git rev-parse HEAD)" = "28b66b2a4726d5cf499c6caa3afdba015a7e682d"
+          test "$(git rev-parse HEAD)" = "c9e1f4aed679a216bc6073fa2974a3c688849959"
           test "$(git hash-object modern_generation_port_r28.py)" = "d36bd70741d3041ccdcfc7081dd9600fccee35b8"
-          test "$(git hash-object um_sorok_organism/inference_handoffs.py)" = "b001ab7ddc01082ddadc276f7ea65698d077a48c"
+          test "$(git hash-object um_sorok_organism/inference_handoffs.py)" = "0174d8530ac508442a07696c9338207c33b3be69"
           test "$(git hash-object tests/test_inference_coenactment_afterlife.py)" = "ef9299241fd88e41cc7b9f95ef4b5ffad2ab4887"
+          test "$(git hash-object tests/test_inference_independent_direction.py)" = "3c3699aa25527550bcc2bde70f07feea7ba31ca3"
+          test "$(git hash-object tests/test_h14_m1_independent_direction.py)" = "e636daf42b57704860b0ef53d61753e2c24cd3d9"
           test "$(git hash-object tests/test_inference_independent_period_course.py)" = "2fa6f464c188c9f5d3d005018132dd611c222023"
           test "$(git hash-object tests/test_h86_m2_elected_reciprocal_practice.py)" = "ae5f5e02f2f0f92a12c6d6d80cdbd873fe398d3e"
           export PYTHONPATH="$PWD:$PWD/tests:$GITHUB_WORKSPACE/ie-coenactment-period/SEAM/NEIGHBORMULCH:$GITHUB_WORKSPACE/ie-coenactment-period/SEAM/NEIGHBORMULCH/tests:$GITHUB_WORKSPACE/ie-coenactment-period/WORKER_RETURNS/SOROK-P6-ONE-LIVING-HOUSE-R1"
           status=0
-          python -m unittest test_inference_coenactment_afterlife test_inference_independent_period_course -v || status=$?
-          python -O -m unittest test_inference_coenactment_afterlife test_inference_independent_period_course -v || status=$?
+          python -m unittest test_inference_coenactment_afterlife test_inference_independent_period_course test_inference_independent_direction -v || status=$?
+          python -O -m unittest test_inference_coenactment_afterlife test_inference_independent_period_course test_inference_independent_direction -v || status=$?
           test "$status" = 0
 
   h16-r23:
