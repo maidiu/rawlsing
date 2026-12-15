@@ -902,6 +902,16 @@ New `tests/test_inference_c76_compound_powers_carrier.py` (`8b78e9bc92fdf7626a91
 
 **Next eligible operation.** Sourcewise carry JOB174/JOB175 C76 compiler/brief fixes onto exact C78-J `254b0032` and execute the C77-J/C78-J reciprocal-response and addressed-vocal-exercise carrier court, preserving all earlier pins.
 
+### JOB176 — live C78-J reciprocal response and addressed vocal carrier with C76/C59 carry (2026-12-15)
+
+On exact live CONVERGENCE C78-J `254b0032e24399a7c8718f77df04939c60958a94` (parent C77-J `2a673b312bc9c6e93f06f3ee8c658973e15d4dc2`), candidate `a0ce87ad7dea85455f399553901686f49517a3b0` (branch `agent/inference-economy-c78-reciprocal-vocal-carrier-20261215-r1`) sourcewise carries JOB174/JOB175's C76 compiler/brief fixes onto C78's identical compiler blobs: `modern_generation_port_r28.py` `a4c79b9838e226df426dcf37e9de10dad202caed` (activity_refs + intervening receipt validation), `inference_handoffs.py` `cf0c91f030108d43aae8c256421c77f3377c2fe1` (activity_refs + additional_power_matches + additional_material_concern_match briefs). C78 native files unchanged.
+
+New `tests/test_inference_c77_c78_reciprocal_vocal_carrier.py` (`e9de4dcbecebaa729053c3ef54c0be35a49070d7`) bridges actual C77 `ReciprocalResponseFormation` and C78 `AddressedVocalExercise` modes under indexed/conditional lowering, exact candidate equality, state/reopen preservation and hostile duplicate/foreign/missing-receipt/action cuts; copied JOB174-JOB176 tests (`2743d932`/`8b78e9bc`/`76eab78b`) also pass sourcewise on C78. C77/C78 per-mode lowered events: `child-response-attention` 963→560 x2, `mother-response-rest` 961→551 x2, `after-call-attention` 863→469, `after-call-rest` 863→417; C74/C75/C76 and C59 byte projections identical to JOB171/JOB174. Hosted workflow commit `f5b8d4d13106ac411bcfd56d8503183a2e678b71`; [run 49662776782 job 152965623796](https://github.com/maidiu/rawlsing/actions/runs/49662776782/job/152965623796) **PASS normal and -O** (`Ran 5 tests in 21.704s` / `21.394s`). Bytes only; no paid inference, owner ref write, protected promotion or whole-run green.
+
+**Live successor update.** CONVERGENCE C79-J detached `8aba7b0378449d08d4ed3f09ec4f286b42c1a730` (parent C78-J `254b0032`) adds `test_convergence_c79_partial_vocal_formation.py` and edits `modern_generation_port_r28.py`, `inference_handoffs.py`, `live_psychological_llm.py`, `model_provider.py`, `historical_formation.py`; its compiler edits overlap JOB174-JOB176 fixes and need sourcewise reconciliation, not blind overwrite.
+
+**Next eligible operation.** Sourcewise reconcile JOB174-JOB176 compiler/brief fixes with exact C79-J `8aba7b03` (parent C78-J) and execute the partial addressed vocal formation carrier court, preserving all prior pins and adverse evidence.
+
 TO YOU
 YOUR ACTION: NONE
-MY STATE: CONTINUE — banked PR #1484 head `76c68e9c6c8816bba30bb7af8d127e6e1f3208ea` + C76 powers candidate `69ca0fbd02df658cfd59ce527596cce2b0a12576` + this JOB175 handoff; next eligible operation is sourcewise C78-J reciprocal response and addressed vocal carrier court.
+MY STATE: CONTINUE — banked PR #1484 head `f5b8d4d13106ac411bcfd56d8503183a2e678b71` + C78 candidate `a0ce87ad7dea85455f399553901686f49517a3b0` + this JOB176 handoff; next eligible operation is sourcewise C79-J partial vocal formation carrier reconciliation.
