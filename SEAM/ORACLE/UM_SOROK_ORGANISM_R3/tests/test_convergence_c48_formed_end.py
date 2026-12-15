@@ -28,6 +28,12 @@ class FormedEnd(unittest.TestCase):
             if p.get('actor',{}).get('id') not in (None,'a'):
                 return {'task':task,'action':'WAIT'} if task=='actor_attempt' else {'task':task,'candidates':[]}
             if task=='actor_attempt':
+                if stage=='joint_course_exercise':
+                    choices=[(o,q) for o in p['practical_options'] for q in o.get('historical_form_exercise_choices',[])
+                             if q['source_form_ref']=='social-rhythm-form' and o['operation']=='PRACTICE']
+                    self.assertEqual(len(choices),1);o,q=choices[0]
+                    return {'task':task,'practical_option_id':o['option_id'],'historical_form_exercise_ref':q['id']}
+                if stage=='joint_course_further':return {'task':task,'action':'ORIENT'}
                 if stage=='exercise':
                     choices=[(o,q) for o in p['practical_options'] for q in o.get('historical_form_exercise_choices',[])
                              if q['source_form_ref']=='practice-power' and o['operation']=='PRACTICE']
@@ -46,6 +52,28 @@ class FormedEnd(unittest.TestCase):
                     return {'task':task,'practical_option_id':rows[0]['option_id']} if rows else {'task':task,'action':'WAIT'}
                 return {'task':task,'action':'PRACTICE'}
             self.assertEqual(task,'development');e=p['experience'];cs=[]
+            if stage=='joint_course_formation':
+                rows=[q for q in p.get('historically_possible_aggregate_practice_formations',[]) if q['practice_ref']==s['second_practice']]
+                self.assertEqual(len(rows),1);q=rows[0];origin=q['joint_ordinary_course_origin']
+                self.assertEqual(origin['other_as_received'],'b');self.assertEqual(origin['other_received_operation'],'performed_make_object')
+                self.assertEqual(origin['end_ref'],s['end']);s['joint_origin']=deepcopy(origin)
+                cs=[{'kind':'ADD_FORM','form':{'id':'social-rhythm-form','kind':'PRACTICE','content':'A movement may recur beside another’s making.',
+                    'cues':['performed_practice'],'enables':['PRACTICE'],'scope':{'locations':['home']},'access':'tacit'},
+                    'formation_basis':{'experience_ref':e['ref'],'cue_refs':[q['current_sign_ref']],'prior_episode_refs':[q['prior_episode_ref']],
+                    'source_form_refs':[],'aggregate_practice_basis_ref':q['id'],'aggregate_recruitment_mode':'INHABITED_LOCAL_CONTEXT'}}]
+            if stage=='joint_course_further':
+                rows=[q for q in p.get('historically_exercised_formation_sources',[]) if q['source_form_ref']=='social-rhythm-form']
+                self.assertEqual(len(rows),1);q=rows[0];ingredient=q['historical_ingredient']
+                ancestry=ingredient['acquisition_apprehension_ancestry']['sources']
+                joint=[x for x in ancestry if x['source_kind']=='JOINTLY_CONSTITUTED_ORDINARY_COURSE']
+                self.assertEqual(len(joint),1);self.assertEqual(joint[0]['joint_ordinary_course_origin'],s['joint_origin'])
+                sign=next(c for c in e['perceived_cues'] if c['kind']=='performed_orient' and c.get('source_actor')=='a')
+                cs=[{'kind':'ADD_FORM','form':{'id':'attending-to-making','kind':'PRACTICE','content':'Attend to the movement that another’s making occasions.',
+                    'cues':[sign['kind']],'enables':['ORIENT'],'scope':{'locations':['home']},'access':'tacit'},
+                    'formation_basis':{'experience_ref':e['ref'],'cue_refs':[sign['id']],'prior_episode_refs':[q['prior_episode_ref']],
+                    'source_form_refs':[q['source_form_ref']],'exercised_form_source_refs':[q['source_form_ref']],
+                    'exercised_formation_use_refs':[ingredient['exercise_use_ref']],'retain_named_prior_episode_witnesses':True,
+                    'retain_current_receipt_witness':True}}]
             if stage=='origin':
                 sign=next(c for c in e['perceived_cues'] if c['kind']=='performed_practice' and c.get('source_actor')=='a')
                 cs=[{'kind':'ADD_FORM','form':{'id':'practice-power','kind':'PRACTICE','access':'tacit','content':'There is pleasure in finding a movement.',
@@ -186,6 +214,18 @@ class FormedEnd(unittest.TestCase):
                 snap=(r.ledger.world(),r.ledger.actors());r.close();r=reopen()
                 self.assertEqual((r.ledger.world(),r.ledger.actors()),snap)
                 self.assertIsNotNone(settled_aggregate_practice_witness(r.ledger.world()[1],r.ledger.actor('a')[1],pr2))
+                if mode=='social_rhythm':
+                    from um_sorok_organism.historical_formation import world_qualified_formation_view
+                    s['second_practice']=pr2
+                    for stage,op in (('joint_course_formation','PRACTICE'),('rest','REST'),('joint_course_exercise','PRACTICE'),('joint_course_further','ORIENT')):
+                        s['stage']=stage;z=r.step('a');self.assertEqual((z['attempt'],z['status']),(op,'PERFORMED'))
+                    a=r.ledger.actor('a')[1];w=r.ledger.world()[1]
+                    f=a['forms']['attending-to-making'];self.assertTrue(historical_form_standing(world_qualified_formation_view(w,a),f))
+                    cut=deepcopy(a);cut['evidence_paths']=[p for p in cut['evidence_paths'] if p['event']!=other['event_ref']]
+                    self.assertFalse(historical_form_standing(cut,cut['forms']['social-rhythm-form']))
+                    self.assertFalse(historical_form_standing(cut,cut['forms']['attending-to-making']))
+                    cut=deepcopy(w);cut['material_claims']=[q for q in cut['material_claims'] if q.get('kind')!='OBJECT_PRODUCED']
+                    self.assertFalse(historical_form_standing(world_qualified_formation_view(cut,a),f))
             self.assertTrue(r.verify()['valid'])
         finally:r.close()
 

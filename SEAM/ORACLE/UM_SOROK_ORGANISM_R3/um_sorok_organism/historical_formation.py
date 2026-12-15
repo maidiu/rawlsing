@@ -657,6 +657,16 @@ def _exercised_apprehension_ancestry_offer(owner,form):
                     row['prior_affect_play_meaning']=meaning[:512]
                     if len(meaning)>512:row['prior_affect_play_meaning_excerpt']=True
                 out.append(_project_acquisition_mediation(row,via))
+        aggregate=b.get('aggregate_practice_basis') or {}
+        origin=aggregate.get('joint_ordinary_course_origin')
+        if isinstance(origin,dict):
+            if len(out)>=4:truncated=True
+            else:
+                row={'acquired_form_ref':fid,'source_kind':'JOINTLY_CONSTITUTED_ORDINARY_COURSE',
+                     'practice_ref':aggregate['practice_ref'],'source_episode_ref':aggregate['prior_episode_ref'],
+                     'receiving_episode_ref':aggregate['receiving_episode_ref'],'location':aggregate['location'],
+                     'joint_ordinary_course_origin':copy(origin),'exercised_ancestry_depth':depth}
+                out.append(_project_acquisition_mediation(row,via))
         for use in b.get('exercised_formation_uses',[]):
             if not isinstance(use,dict) or not isinstance(use.get('id'),str):continue
             parent=use.get('source_form_ref')
@@ -2204,6 +2214,29 @@ def qualify_reconstitutive_relation_revision(actor,link,experience,event_ref,can
             'basis_ref':offer['basis_ref'],'basis':copy(b),'new_relation':new}
 
 
+def _joint_ordinary_course_origin(owner,project):
+    """Bounded personally received constitution of a socially formed course.
+
+    Existing project and end remain authoritative; this is neither a new
+    memory nor an exhaustive genealogy. None means no joint typed origin.
+    """
+    from .ordinary_course_formation import ordinary_course_end_matches
+    ends=[e for e in _get(owner,'possible_ends',[]) if e.get('id')==project.get('possible_end_ref')]
+    if len(ends)!=1:return None
+    end=ends[0];basis=end.get('ordinary_course_end_basis') or {};other=basis.get('intervening_other_activity')
+    if other is None:return None
+    if not ordinary_course_end_matches(owner,end) or project.get('object')!=end.get('possible_object'):return False
+    receipt=other['personal_receipt'];r=receipt['receipt'];src=basis['source']
+    return {'end_ref':end['id'],'end_basis_ref':basis['id'],'end_basis_digest':digest(basis),
+            'project_ref':project['id'],'possible_object_at_takeup':project['object'][:512],
+            'own_prior_operation':src['operation'],'own_prior_end_clock':src['end_clock'],
+            'other_as_received':r['source_actor'],'other_received_sign_ref':r['sign_ref'],
+            'other_received_operation':r['sign_kind'],'other_received_clock':r['clock'],
+            'other_received_modality':receipt['modality'],
+            **({'other_received_object_ref':receipt['received_object_ref']} if 'received_object_ref' in receipt else {}),
+            'focal_episode_ref':basis['focal_episode_ref'],'not_other_motive_or_actor_memory':True}
+
+
 def aggregate_practice_sources(owner,event_ref,experience_ref,*,practice_ref=None):
     """Actor-owned supported modeled practice + actual new receiving exercise.
 
@@ -2238,6 +2271,7 @@ def aggregate_practice_sources(owner,event_ref,experience_ref,*,practice_ref=Non
                 or type(hours) not in (int,float) or not 0<hours<=16*(end-start)
                 or type(fraction) not in (int,float) or not 0<fraction<=1
                 or (source_operation!=operation and not (source_operation in ('SIGNAL','PRACTICE') and operation=='SING'))):continue
+        joint_origin=None
         if period.get('preproject_exercise_ref'):
             anchor=preproject_exercise_basis(view,source_operation,site,period['preproject_exercise_ref'],start)
         else:
@@ -2248,6 +2282,8 @@ def aggregate_practice_sources(owner,event_ref,experience_ref,*,practice_ref=Non
                 and e.get('encounter_location')==site and e.get('attempt_status_analyst_receipt')=='PERFORMED'
                 and e.get('felt_attempt') is True and type(e.get('event_clock')) is int and e['event_clock']<=start])
             if not project or not anchor:continue
+            joint_origin=_joint_ordinary_course_origin(owner,project)
+            if joint_origin is False:continue
             paths=[p for p in view['evidence_paths'] if p.get('event')==anchor['event_ref']
                    and p.get('experience_ref')==anchor['experience_ref'] and p.get('own_action')==source_operation
                    and p.get('selected_project_refs')==[project['id']] and type(p.get('practical_option_ref')) is str
@@ -2272,7 +2308,8 @@ def aggregate_practice_sources(owner,event_ref,experience_ref,*,practice_ref=Non
                'anchor_ref':anchor['id'],'anchor_digest':digest(anchor),'prior_episode_ref':prior['id'],
                'prior_episode_digest':digest(prior),'receiving_episode_ref':now['id'],
                'receiving_episode_digest':digest(now),'receiving_operation':operation,'current_sign_ref':signs[0],
-               'aggregate_not_microepisode_or_conscious_recollection':True}
+               'aggregate_not_microepisode_or_conscious_recollection':True,
+               **({'joint_ordinary_course_origin':joint_origin} if joint_origin is not None else {})}
         out.append({'id':stable_id('aggregate_formation_source',basis),**basis})
     # Distinct plural sources use the actual group genesis and receiving
     # company rather than reclassifying a joint dose as solo practice.
