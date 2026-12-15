@@ -10,7 +10,7 @@ from um_sorok_organism.constitution import materialize,actor_access,compose
 from um_sorok_organism.slow_recurrence import situated_recurrence_context
 
 class RepeatedConfiguration(unittest.TestCase):
-    def arm(self,polarity,form_mode=None,symbolic_mode=None,participation_mode=None,cross_mode=None,recursive_mode=None,competition=False,care_mode=None):
+    def arm(self,polarity,form_mode=None,symbolic_mode=None,participation_mode=None,cross_mode=None,recursive_mode=None,competition=False,care_mode=None,inhabited=None):
         packets=[];counts=[];mediation=[];history=[];formation_offers=[]
         recognition_offers=[]
         phase={'speech':False,'words':'Quiet need not be something you earn.'}
@@ -36,7 +36,7 @@ class RepeatedConfiguration(unittest.TestCase):
                         ('ACTOR_ACCESSIBLE_UNREAD_PUBLIC_NOTICE' if inspect else PUBLIC_DESTINATION_GROUND)
                         and o['world_request']['material_object_ref']==('public-hall-direction' if inspect else 'hall')]
                     return {'task':task,'practical_option_id':q['option_id']}
-                if phase.get('participation')=='elect':
+                if phase.get('participation') in ('elect','inhabited_elect'):
                     choices=[(o,q) for o in p['practical_options'] for q in o.get('historical_form_exercise_choices',[])
                              if o['operation']=='REST' and q['source_form_ref']=='recurrent-tension']
                     self.assertEqual(len(choices),1)
@@ -204,13 +204,15 @@ class RepeatedConfiguration(unittest.TestCase):
                          'tendencies':[{'action':'REST','polarity':'WITHHOLD'}]},
                          'formation_basis':{'experience_ref':e['ref'],'cue_refs':[q['current_sign_ref']],
                           'prior_episode_refs':q['prior_episode_refs'],'source_form_refs':[],
-                          'recurrent_configuration_basis_ref':'invented' if form_mode=='forge' else q['id']}}]
+                          'recurrent_configuration_basis_ref':'invented' if form_mode=='forge' else q['id'],
+                          **({'recurrent_recruitment_mode':'INHABITED_RECEIVED_COMPANY_FIELD' if inhabited=='admit' else 'invented'} if inhabited else {})}}]
             return {'task':task,'candidates':cs}
         with TemporaryDirectory() as d:
             r=ConstitutiveRuntime(str(Path(d)/'life'),semantic=ValidatingSemanticService(CallbackLLMProvider(cb)))
             try:
                 a=adult('a','A');a['body'].update(rest=.99,nutrition=.99,comfort=.99)
                 peers=[]
+                if inhabited:peers=[adult('visitor','Visitor','workshop')]
                 if symbolic_mode:
                     b=adult('b','B')
                     b['forms']['ordinary-speech']={'id':'ordinary-speech','actor':'b',
@@ -310,6 +312,26 @@ class RepeatedConfiguration(unittest.TestCase):
                     if form_mode=='admit':
                         again=r.ledger.actor('a')[1]
                         self.assertTrue(historical_form_standing(again,again['forms']['recurrent-tension']))
+                if inhabited=='admit':
+                    for _ in range(8):r.step('a',requested_action='WAIT')
+                    a=r.ledger.actor('a')[1];world=r.ledger.world()[1]
+                    f=a['forms']['recurrent-tension'];ctx=f['historical_formation']['recurrent_recruitment_context']
+                    self.assertEqual(ctx['company_fields'],[[]])
+                    self.assertFalse(any(q.get('kind')=='performed_rest' for q in actor_access(a,world).cues))
+                    self.assertIn(f['id'],{q['id'] for q in compose(materialize(a,world),actor_access(a,world)).recruited})
+                    cut=deepcopy(a);cut['forms'][f['id']]['historical_formation']['recurrent_recruitment_context']['company_fields']=[['visitor']]
+                    self.assertFalse(historical_form_standing(cut,cut['forms'][f['id']]))
+                    self.assertEqual(r.step('visitor',requested_action='MOVE',object_ref='home')['status'],'PERFORMED')
+                    a=r.ledger.actor('a')[1];world=r.ledger.world()[1]
+                    self.assertNotIn(f['id'],{q['id'] for q in compose(materialize(a,world),actor_access(a,world)).recruited})
+                    self.assertEqual(r.step('visitor',requested_action='MOVE',object_ref='workshop')['status'],'PERFORMED')
+                    a=r.ledger.actor('a')[1];world=r.ledger.world()[1]
+                    self.assertIn(f['id'],{q['id'] for q in compose(materialize(a,world),actor_access(a,world)).recruited})
+                    r.close();r=ConstitutiveRuntime(str(Path(d)/'life'),semantic=ValidatingSemanticService(CallbackLLMProvider(cb)))
+                    phase['participation']='inhabited_elect'
+                    q=r.step('a');self.assertEqual((q['attempt'],q['status']),('REST','PERFORMED'))
+                    a=r.ledger.actor('a')[1]
+                    self.assertEqual(a['evidence_paths'][-1]['pre_world_operative_policy_witness_analytic_only']['historical_form_exercise']['source_form_ref'],f['id'])
                 if symbolic_mode:
                     # Earlier rest signs must expire, so the old form is
                     # dormant in the reached set, not deleted or lifecycle-ended.
@@ -495,6 +517,9 @@ class RepeatedConfiguration(unittest.TestCase):
                             ('admit','injected'),('admit','omit_arrival'),('forge','elected')):
             with self.subTest(mode=mode,travel=travel):
                 self.arm('APPROACH','admit',symbolic_mode='admit',participation_mode=mode,cross_mode=travel)
+
+    def test_inhabited_recurrence_recruits_after_original_sign_expiry_only_in_received_company(self):
+        self.arm('APPROACH','admit',inhabited='admit')
 
     def test_symbolic_participation_in_independently_selected_particular_costly_care(self):
         for mode,care in (('admit','particular'),('decline','particular'),('omit','particular'),

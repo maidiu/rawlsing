@@ -576,7 +576,8 @@ def compose(constitution,access,limit=50):
         if (f.get('historical_formation') or {}).get('symbolic_recognition_basis'):
             from .slow_recurrence import symbolic_recognition_solicited
             direct=symbolic_recognition_solicited(f,access)
-        if work_care or direct or inhabited_aggregate_context(f,access) or inhabited_vocal_livelihood_context(f,access):
+        from .slow_recurrence import inhabited_recurrent_context
+        if work_care or direct or inhabited_recurrent_context(f,access) or inhabited_aggregate_context(f,access) or inhabited_vocal_livelihood_context(f,access):
             active[fid]=copy(f)
     # SOURCE-JOIN P012 (R15/R18 -> richer R3): an inhibitor that has
     # itself been defeated in an acyclic inhibition graph cannot veto the

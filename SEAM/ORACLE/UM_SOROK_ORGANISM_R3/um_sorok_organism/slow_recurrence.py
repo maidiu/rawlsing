@@ -315,9 +315,50 @@ def recurrent_formation_sources(owner,event,experience_ref,*,hypotheses=None):
     return result
 
 
+RECURRENT_INHABITED_MODE='INHABITED_RECEIVED_COMPANY_FIELD'
+
+
+def recurrent_inhabited_context(owner,claim,*,hypotheses=None):
+    """Exact received ordinary contexts, not an inferred personality gravity.
+
+    The optional acquired solicitation does not require another enactment
+    of the original operation. It neither retains the whole old event nor
+    generalizes to a new site or an unreceived company field.
+    """
+    if (not isinstance(claim,dict) or not all(isinstance(claim.get(k),str) and claim[k]
+            for k in ('event_ref','experience_ref','location','id')) or type(claim.get('clock')) is not int):return None
+    actor=owner if isinstance(owner,dict) else {**vars(owner),'id':owner.actor}
+    if hypotheses is None:
+        hypotheses=_recurrence_at_receipt(actor,claim['event_ref'],claim['experience_ref'],
+                                          claim['clock'],claim['location'])
+    rows=[q for q in hypotheses if q.get('current_matches') is True
+          and digest(q)==claim.get('recurrence_hypothesis_digest')]
+    if len(rows)!=1:return None
+    q=rows[0]
+    fields=q.get('company_variation',{}).get('company_fields',[q.get('perceived_company')])
+    if (not isinstance(fields,list) or not 1<=len(fields)<=2
+            or any(not isinstance(v,list) or any(not isinstance(x,str) or not x or x==actor['id'] for x in v)
+                   or v!=sorted(set(v)) for v in fields)
+            or len({tuple(v) for v in fields})!=len(fields)):return None
+    return {'kind':RECURRENT_INHABITED_MODE,'location':claim['location'],
+            'company_fields':sorted(copy(fields)),'recurrence_source_ref':claim['id'],
+            'not_objective_solitude_conscious_recall_or_automatic_action':True}
+
+
+def inhabited_recurrent_context(form,access):
+    """Current accessible company is not a claim about unperceived Others."""
+    f=form.get('historical_formation') or {}
+    b=f.get('recurrent_recruitment_context')
+    if not isinstance(b,dict) or b.get('kind')!=RECURRENT_INHABITED_MODE or b.get('location')!=access.location:return False
+    company=sorted({q['source_actor'] for q in access.cues if q.get('kind')=='coactor_present'
+                    and isinstance(q.get('source_actor'),str) and q['source_actor']!=access.actor})
+    return company in b.get('company_fields',[])
+
+
 def recurrent_formation_standing(owner,formation,form=None):
     claim=formation.get('recurrent_configuration_basis')
-    if claim is None:return True
+    contextual=formation.get('recurrent_recruitment_context')
+    if claim is None:return 'recurrent_recruitment_context' not in formation
     if not isinstance(claim,dict):return False
     if claim.get('configuration_kind')=='EXACT_OPERATIVE_DIRECT_CURRENT_RECURRENCE':
         op=claim.get('receiving_operation')
@@ -337,6 +378,18 @@ def recurrent_formation_standing(owner,formation,form=None):
         if (any(not isinstance(v,str) or v.casefold() not in terms for v in form.get('cues',[]))
                 or any(any(not isinstance(v,str) or v.casefold() not in terms for v in t.get('cue_terms',[]))
                        for t in form['tendencies'])):return False
+    if 'recurrent_recruitment_context' in formation:
+        if not isinstance(contextual,dict) or contextual.get('kind')!=RECURRENT_INHABITED_MODE:return False
+        if (not isinstance(form,dict) or form.get('scope')!={'locations':[claim.get('location')]}
+                or formation.get('retained_prior_episode_dependency') is not True
+                or formation.get('retained_current_receipt_dependency') is not True
+                or not all(isinstance(claim.get(k),str) and claim[k] for k in ('event_ref','experience_ref','location'))
+                or type(claim.get('clock')) is not int):return False
+        actor=owner if isinstance(owner,dict) else {**vars(owner),'id':owner.actor}
+        hypotheses=_recurrence_at_receipt(actor,claim['event_ref'],claim['experience_ref'],claim['clock'],claim['location'])
+        return (recurrent_inhabited_context(owner,claim,hypotheses=hypotheses)==contextual
+                and claim in recurrent_formation_sources(owner,formation.get('event'),formation.get('experience_ref'),
+                                                           hypotheses=hypotheses))
     return claim in recurrent_formation_sources(owner,formation.get('event'),formation.get('experience_ref'))
 
 
