@@ -1707,7 +1707,7 @@ def reconstitutive_formation_standing(owner, form):
             and targets is not None and targets==formation.get('reconstitutive_target_witnesses'))
 
 
-def reconstitutive_link_standing(actor, link):
+def reconstitutive_link_standing(actor, link, *, source_stands=None):
     """Read a formed graph edge from its original admitted direction.
 
     A later genuine REVALUE_RELATION keeps the original identity and old
@@ -1733,7 +1733,7 @@ def reconstitutive_link_standing(actor, link):
         return form.get('historical_formation')==evidence and link.get('source') in evidence.get('source_form_refs',[])
     form=actor.get('forms',{}).get(link.get('source'))
     if (not form or form.get('historical_formation')!=evidence
-            or not historical_form_standing(actor,form)
+            or not (historical_form_standing(actor,form) if source_stands is None else source_stands(form))
             or link.get('origin')!=[evidence.get('event')]):return False
     history=link.get('relational_history',[])
     original_relation=history[0].get('relation') if history else link.get('relation')
@@ -2492,38 +2492,52 @@ def coenactment_formation_standing(owner,formation):
     return basis in coenactment_formation_sources(owner,formation.get('event'),formation.get('experience_ref'),prior_ref=basis.get('prior_episode_ref'))
 
 
-def _explicit_form_ancestry_standing(owner, form, local, verified, excluded=frozenset()):
-    """Iterative exact explicit ancestry; memo only completed nodes.
+def _explicit_form_ancestry_standing(owner, form, local, verified, excluded=frozenset(), *, local_with_parents=None):
+    """Postorder exact explicit ancestry; memo only completed canonical nodes.
 
-    Caller owns a stable snapshot. No global cache or memo in actor state.
-    The source map's keys must identify their actual native form records.
-    Specialized readers remain independently responsible for their receipts.
+    A specialist may use only its own declared and completed direct parents.
+    Other specialist receipts retain their independent checks. No persistent cache.
     """
     forms=_get(owner,'forms',{})
     active=set(excluded)
-    stack=[(form,False)]
+    stack=[(form,None)]
     while stack:
-        node,exiting=stack.pop()
+        node,refs=stack.pop()
         if not isinstance(node,dict):return False
         fid=node.get('id')
         if fid is not None and not isinstance(fid,str):return False
-        if exiting:
+        if refs is not None:
+            def completed(source):
+                sid=source.get('id') if isinstance(source,dict) else None
+                return (isinstance(sid,str) and sid in refs and sid in verified
+                        and sid not in active and forms.get(sid) is source)
+            if local_with_parents is None:
+                valid=local(owner,node)
+            else:
+                valid=local_with_parents(owner,node,completed)
+            if not valid:return False
             if fid is not None:
                 active.remove(fid)
-                verified.add(fid)
+                if forms.get(fid) is node:verified.add(fid)
             continue
         if fid is not None and fid in active:return False
-        if fid is not None and fid in verified:continue
-        if not local(owner,node):return False
+        if fid is not None and fid in verified and forms.get(fid) is node:continue
         formation=node.get('historical_formation') or {}
         refs=formation.get('source_form_refs',[])
         if (not isinstance(refs,list) or any(not isinstance(r,str) or r not in forms for r in refs)
                 or len(refs)!=len(set(refs))
                 or any(not isinstance(forms[r],dict) or forms[r].get('id')!=r for r in refs)):return False
         if fid is not None:active.add(fid)
-        stack.append((node,True))
-        stack.extend((forms[r],False) for r in reversed(refs))
+        stack.append((node,tuple(refs)))
+        stack.extend((forms[r],None) for r in reversed(refs))
     return True
+
+
+def _local_with_completed_symbolic_parents(owner,form,completed):
+    formation=form.get('historical_formation') or {}
+    if 'symbolic_recognition_basis' in formation or 'symbolic_participation_basis' in formation:
+        return _local_historical_form_standing(owner,form,source_stands=completed)
+    return _local_historical_form_standing(owner,form)
 
 
 def historical_form_standing_reader(owner):
@@ -2535,7 +2549,8 @@ def historical_form_standing_reader(owner):
         # An independent copied/counterfactual root must never borrow a
         # canonical snapshot's earlier verdict merely by matching an ID.
         cache=verified if isinstance(fid,str) and forms.get(fid) is form else set()
-        return _explicit_form_ancestry_standing(owner,form,_local_historical_form_standing,cache)
+        return _explicit_form_ancestry_standing(owner,form,_local_historical_form_standing,cache,
+            local_with_parents=_local_with_completed_symbolic_parents)
     return read
 
 
@@ -2546,10 +2561,11 @@ def historical_form_standing(owner, form, seen=frozenset()):
     depth growth or repeated evaluation of completed shared ancestors.
     Specialized owner readers retain their exact validation and scope.
     """
-    return _explicit_form_ancestry_standing(owner,form,_local_historical_form_standing,set(),seen)
+    return _explicit_form_ancestry_standing(owner,form,_local_historical_form_standing,set(),seen,
+        local_with_parents=_local_with_completed_symbolic_parents)
 
 
-def _local_historical_form_standing(owner, form):
+def _local_historical_form_standing(owner, form, *, source_stands=None):
     """Common reader of existing historical owners, not a recruitment test.
 
     A form's source can stand when it is not currently recruited or its
@@ -2572,10 +2588,10 @@ def _local_historical_form_standing(owner, form):
     if not contextual_meaning_standing(owner,form,formation):return False
     if 'symbolic_recognition_basis' in formation:
         from .slow_recurrence import symbolic_recognition_standing
-        if not symbolic_recognition_standing(owner,form,formation):return False
+        if not symbolic_recognition_standing(owner,form,formation,**({'source_stands':source_stands} if source_stands is not None else {})):return False
     if 'symbolic_participation_basis' in formation:
         from .slow_recurrence import symbolic_participation_standing
-        if not symbolic_participation_standing(owner,form,formation):return False
+        if not symbolic_participation_standing(owner,form,formation,**({'source_stands':source_stands} if source_stands is not None else {})):return False
     if not exercised_material_concern_standing(owner,formation):return False
     if not particular_repair_standing(owner,formation):return False
     if not aggregate_practice_formation_standing(owner,formation):return False

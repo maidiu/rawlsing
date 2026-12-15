@@ -359,7 +359,7 @@ def symbolic_recontact_reserve(actor,targets,roster,site,clock,words_digest,stan
     return sorted(keep,key=lambda q:(-q['origin_clock'],q['form_ref']))
 
 
-def symbolic_recognition_sources(owner,event,experience_ref,words,sign_ref,*,limit=4,only_targets=None):
+def symbolic_recognition_sources(owner,event,experience_ref,words,sign_ref,*,limit=4,only_targets=None,source_stands=None):
     """Actual addressed words and earlier acquired recurrent organizations.
 
     This is a semantic opportunity, not a resemblance metric, doctrine
@@ -385,7 +385,8 @@ def symbolic_recognition_sources(owner,event,experience_ref,words,sign_ref,*,lim
     # ingredients of a new personally received articulation. No word
     # similarity, doctrinal recognition or compulsory uptake is inferred.
     targets=[]
-    stands=historical_form_standing_reader(actor)
+    if source_stands is not None and only_targets is None:return []
+    stands=historical_form_standing_reader(actor) if source_stands is None else source_stands
     for ref,f in sorted(actor.get('forms',{}).items()):
         if only_targets is not None and ref not in only_targets:continue
         if only_targets is None and f.get('lifecycle','ACTIVE')=='ENDED':continue
@@ -437,7 +438,7 @@ def attach_exact_symbolic_offers(packet,key,offers,*,raw_cap=128000):
     return out
 
 
-def symbolic_recognition_standing(owner,form,formation):
+def symbolic_recognition_standing(owner,form,formation,*,source_stands=None):
     b=formation.get('symbolic_recognition_basis')
     if b is None:return True
     if (not isinstance(b,dict) or b.get('event_ref')!=formation.get('event')
@@ -453,7 +454,8 @@ def symbolic_recognition_standing(owner,form,formation):
     # available alternative is not a dependency of the acquired form.
     # Later lifecycle or roster changes do not rewrite the earlier offer.
     fresh=symbolic_recognition_sources(owner,b['event_ref'],b['experience_ref'],b.get('received_words'),
-                                      b.get('current_sign_ref'),only_targets=set(refs))
+                                      b.get('current_sign_ref'),only_targets=set(refs),
+                                      **({'source_stands':source_stands} if source_stands is not None else {}))
     if len(fresh)!=1:return False
     live=fresh[0]
     if ({k:v for k,v in live.items() if k not in ('id','targets')}!=
@@ -532,7 +534,7 @@ def freeze_symbolic_course_edges(constitution,situated,location):
     return sorted(out,key=lambda q:q['id'])[:16]
 
 
-def _historical_symbolic_edge(actor,row,path_index):
+def _historical_symbolic_edge(actor,row,path_index,*,source_stands=None):
     """Read only the claimed edge's original version, never future effects.
 
     A later valid revision need not erase a power constituted earlier.
@@ -562,10 +564,10 @@ def _historical_symbolic_edge(actor,row,path_index):
     return (initial.get('relation') in _POSITIVE_SYMBOLIC_EDGES
             and initial.get('contexts')==[row.get('location')]
             and digest(_symbolic_edge_identity(initial))==row.get('edge_digest')
-            and reconstitutive_link_standing(actor,initial))
+            and reconstitutive_link_standing(actor,initial,**({'source_stands':source_stands} if source_stands is not None else {})))
 
 
-def symbolic_participation_sources(owner,event,experience_ref,*,expected=None):
+def symbolic_participation_sources(owner,event,experience_ref,*,expected=None,source_stands=None):
     """Earlier actual symbolic/selected-power co-exercise -> distinct local act.
 
     The elected target is the operative ground recorded by the incumbent
@@ -577,6 +579,7 @@ def symbolic_participation_sources(owner,event,experience_ref,*,expected=None):
                                       historical_form_standing)
     from .relational_metabolism import _coactivation_receipt,coactivation_form_matches_receipt
     actor=owner if isinstance(owner,dict) else {**vars(owner),'id':owner.actor}
+    if source_stands is not None and expected is None:return []
     now=_receiving_exercise(actor,event,experience_ref)
     if (not now or type(now.get('clock')) is not int or now.get('selected_project_refs')!=[]
             or now.get('selected_addressed_party_ref') is not None
@@ -631,7 +634,9 @@ def symbolic_participation_sources(owner,event,experience_ref,*,expected=None):
             target_basis=forms[target].get('historical_formation') or {}
             rb,_=_symbolic_target_basis(target_basis,site)
             if rb is None or rb['clock']>=b['clock']:continue
-            if not historical_form_standing(actor,f) or not _historical_symbolic_edge(actor,row,j):continue
+            if not (historical_form_standing(actor,f) if source_stands is None else source_stands(f)):continue
+            if source_stands is not None and not source_stands(forms[target]):continue
+            if not _historical_symbolic_edge(actor,row,j,**({'source_stands':source_stands} if source_stands is not None else {})):continue
             uses=project_free_formation_source_rows(actor,forms[target],site,clock,[prior['id']])
             if len(uses)!=1:continue
             fields={'actor':actor['id'],'event_ref':event,'experience_ref':experience_ref,
@@ -659,7 +664,7 @@ def possible_symbolic_participations(actor,experience,event):
     return symbolic_participation_sources(actor,event,experience['ref'])
 
 
-def symbolic_participation_standing(owner,form,formation):
+def symbolic_participation_standing(owner,form,formation,*,source_stands=None):
     b=formation.get('symbolic_participation_basis')
     if b is None:return True
     if (not isinstance(b,dict) or b.get('event_ref')!=formation.get('event')
@@ -687,7 +692,8 @@ def symbolic_participation_standing(owner,form,formation):
     if (not cues or any(not isinstance(v,str) or v.casefold() not in terms for v in cues)
             or any(any(not isinstance(v,str) or v.casefold() not in terms for v in t.get('cue_terms',[]))
                    for t in tendencies)):return False
-    return symbolic_participation_sources(owner,b['event_ref'],b['experience_ref'],expected=b)==[b]
+    return symbolic_participation_sources(owner,b['event_ref'],b['experience_ref'],expected=b,
+        **({'source_stands':source_stands} if source_stands is not None else {}))==[b]
 
 
 def _history_paths(owner):
