@@ -17,7 +17,7 @@ from .semantics import HeuristicSemanticProvider
 TASK='prospective_course_election'
 
 
-def _course_constitution(actor,option,situated_option,scope):
+def _course_constitution(actor,option,situated_option,scope,*,care_process=None,situated=None):
     """Read the very same qualified undertaking and affect as a situated act.
 
     No new state, score, motive or power; distinct modes of the same physical
@@ -44,12 +44,23 @@ def _course_constitution(actor,option,situated_option,scope):
             annotate_singing_context(actor,alt,option['location'])
             for k in ('singing_course_context','course_affective_organizations','affective_course_status','prior_actor_appraisals'):
                 if k in alt:out[k]=copy(alt[k])
+    elif care_process is not None:
+        from .historical_work_care import particular_remunerated_care_currents
+        op=option['operation'];recipient=care_process['recipient']
+        out['particular_care_course_context']={'recipient_ref':recipient,'operation':op,
+            **({'supply_origin':care_process['supply_origin']} if op=='FEED' else {})}
+        currents=particular_remunerated_care_currents(situated,op,pid,recipient)
+        if currents:
+            out['course_historical_currents']=currents
+            if {a['polarity'] for a in currents}=={'APPROACH','WITHHOLD'}:
+                out['particular_remunerated_care_status']='UNRESOLVED_CONTRADICTION'
     return out
 
 
 def prospective_course_packet(world,actor,days):
     access=actor_access(actor,world)
     situated=compose(materialize(actor,world),access)
+    situated_view=asdict(situated)
     surviving={o['action']:o for o in situated.candidate_actions}
     offered=[]
     for scope,options in [('RELEASE',release_course_options(world,actor,days)),
@@ -63,8 +74,8 @@ def prospective_course_packet(world,actor,days):
             from .prospective_course_statement import received_course_history,received_predecessor_remunerated_courses
             history=received_course_history(world,actor,q['location'],q['source_ref'])
             predecessor=received_predecessor_remunerated_courses(world,actor,q) if q.get('remunerated_period_basis') else []
-            particular={}
-            if q['operation']=='FEED':
+            particular={};care_process=None
+            if q['operation'] in ('CARE','FEED') and q['kind'] in ('QUALIFIED_REPRODUCTIVE_CARE','QUALIFIED_MATERIAL_FEEDING'):
                 # The option already qualifies against the actual own project
                 # and its recipient. Do not disclose the child's own history.
                 source=world.get('routine_source_registry',{}).get(q['source_ref'],{})
@@ -72,9 +83,9 @@ def prospective_course_packet(world,actor,days):
                 if (source.get('actor')!=actor['id'] or type(recipient) is not str
                         or not recipient or recipient==actor['id']):
                     raise ValueError('PROSPECTIVE_PARTICULAR_CARE_SOURCE')
-                particular={'particular_care_recipient_ref':recipient}
+                particular={'particular_care_recipient_ref':recipient};care_process=source['process']
             offered.append({'scope':scope,'option':copy(q),**particular,
-                            'course_constitution':_course_constitution(actor,q,o,scope),
+                            'course_constitution':_course_constitution(actor,q,o,scope,care_process=care_process,situated=situated_view),
                             'psychodynamic_status':o.get('psychodynamic_status','NO_RECORDED_OPPOSED_CURRENT'),
                             'opposed_currents':copy(o.get('opposed_currents',{})),
                             **({'own_received_course_history':history} if history else {}),

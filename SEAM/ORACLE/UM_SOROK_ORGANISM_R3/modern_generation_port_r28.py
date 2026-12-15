@@ -1287,9 +1287,9 @@ def prospective_policy_check(rules):
             require(valid_course_affect_matches(rule["course_affect_matches"]),"GEN_PROSPECTIVE_AFFECT_MATCH")
         if "recipient_ref" in rule:
             require(rule["course"]=="OTHER" and rule["scope"] in ("ORDINARY_OWN","RELEASE")
-                    and rule["operation"]=="FEED" and text(rule["recipient_ref"]),"GEN_PROSPECTIVE_PARTICULAR_CARE")
+                    and rule["operation"] in ("CARE","FEED") and text(rule["recipient_ref"]),"GEN_PROSPECTIVE_PARTICULAR_CARE")
         if "received_provision" in rule:
-            require("recipient_ref" in rule and exact_keys(rule["received_provision"],("result",))
+            require(rule["operation"]=="FEED" and "recipient_ref" in rule and exact_keys(rule["received_provision"],("result",))
                     and rule["received_provision"]["result"] in ("SHORTFALL","FULL_DELIVERY"),"GEN_PROSPECTIVE_PROVISION_GUARD")
         if "received_payment" in rule:
             guard=rule["received_payment"]
