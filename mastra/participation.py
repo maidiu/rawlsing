@@ -97,6 +97,36 @@ class _Failures:
         return z.unsat
 
 
+def _bind(study,field,model,basis,domains):
+    if (not basis.frame or model.basis!=basis or field.scope!=model.scope or
+            not model.source or not model.links or field.unknown):
+        raise Held("unbound cohort or unresolved field")
+    focus = tuple(a for a,_,_ in model.axes)
+    study._roles(focus)
+    if (not focus or set(focus)!={a for link in model.links for a in link.profile.axes}
+            or any(a not in domains or study.refs[a]!=ref or study.meanings[a]!=r
+                   for a,ref,r in model.axes)):
+        raise Held("changed cohort interpretation")
+    for link in model.links:
+        axes = link.profile.axes
+        if len(set(axes))!=len(axes) or any(len(c)!=len(axes) or
+                any(v not in domains[k] for k,v in zip(axes,c)) for c in link.profile.cells):
+            raise Held("unbound cohort profile")
+    return focus
+
+
+def _slots(field,model,focus,table):
+    slots = {}
+    for link in model.links:
+        if (not link.source or not link.bearer or link.activity not in field.rules
+                or link.bearer not in field.rules[link.activity].parties):
+            raise Held("unbound activity participant")
+        indexes = tuple(focus.index(k) for k in link.profile.axes)
+        cells = {c for c in table if tuple(c[i] for i in indexes) in link.profile.cells}
+        slots.setdefault(link.bearer,[]).append((link.activity,cells))
+    return slots
+
+
 def reach(study,field,model,demands,*,minimum,offers=(),withdrawn=(),
           budget=128,cell_budget=65536):
     """Can at least minimum roles be realized together, given full foresight?
@@ -107,15 +137,7 @@ def reach(study,field,model,demands,*,minimum,offers=(),withdrawn=(),
     if type(budget) is not int or budget<1 or type(minimum) is not int or not 1<=minimum<=len(demands):
         raise ValueError("positive budget and attainable role threshold required")
     basis,domains,bounds = study.evidence()
-    if (not basis.frame or model.basis!=basis or field.scope!=model.scope or
-            not model.source or not model.links or field.unknown):
-        raise Held("unbound cohort or unresolved field")
-    focus = tuple(a for a,_,_ in model.axes)
-    study._roles(focus)
-    if (not focus or set(focus)!={a for link in model.links for a in link.profile.axes}
-            or any(a not in domains or study.refs[a]!=ref or study.meanings[a]!=r
-                   for a,ref,r in model.axes)):
-        raise Held("changed cohort interpretation")
+    focus = _bind(study,field,model,basis,domains)
     offers = tuple(dict.fromkeys(map(tuple,offers)))
     for axes in offers:
         study._roles(axes)
@@ -128,14 +150,7 @@ def reach(study,field,model,demands,*,minimum,offers=(),withdrawn=(),
         return rules,marginal(focus),tuple(map(marginal,offers)),size
     left,x,a,size = law()
     right,y,b,_ = law()
-    slots = {}
-    for link in model.links:
-        if (not link.source or not link.bearer or link.activity not in field.rules
-                or link.bearer not in field.rules[link.activity].parties):
-            raise Held("unbound activity participant")
-        indexes = tuple(focus.index(k) for k in link.profile.axes)
-        cells = {c for c in x if tuple(c[i] for i in indexes) in link.profile.cells}
-        slots.setdefault(link.bearer,[]).append((link.activity,cells))
+    slots = _slots(field,model,focus,x)
     if len(slots)*len(x)>cell_budget:
         raise Held("cohort assignment exceeds budget")
 

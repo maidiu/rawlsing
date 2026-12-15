@@ -285,3 +285,7 @@ Next distinguish what the school must learn to secure a class from what it must 
 Supersedes the proposed payer continuation. The principal requires continuing global opportunity-cost judgment. Leave bounded variants unlocked by solved methods to cheaper engineering. Prioritize the hardest demonstrated gaps across the original undertaking, especially FIELD FORGE and its empirical and downstream consequences.
 
 participation.py joins Study.evidence, integer families, Field and fresh acquisition. Generated care tests passed 2 in 8.57 s, 10.27 wall, 182734848 bytes maximum RSS. Both measured 124 local cells across the paired laws and one schedule cut. Independent brute-force comparison within the author tests passed in 2.56 s over 27 profile combinations and a schedule-switch case. Earlier 104-test run predates this addition. Scope is conditional fictional cohorts. No original source, independent qualification, native adoption or actor. HQ_CURRENTNESS_HOLD unchanged.
+
+### Shared resident projections · after 20bcdf1cf
+
+Five participation tests passed together in 17.30 s, 19.04 wall, 180322304 bytes maximum RSS. Added explicit out-of-domain profile rejection and ran test_recipient_shared_prefix with the new adverse case in 11.64 s. See README for exact fictional allocation assumptions. Reuses the actual generated source finding and R16 projection refs after removal of the carrier. Scope remains detached. Ordinary engineering can extend the finite household examples. Do not start a separate allocation research program.

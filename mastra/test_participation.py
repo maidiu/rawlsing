@@ -105,3 +105,77 @@ def test_against_all_small_cohorts_and_assignments():
     assert result.conclusion=="ALL_COHORTS" and result.schedules>=2
     with pytest.raises(Held,match="incomplete schedule"):
         reach(*args,minimum=1,budget=1)
+
+
+def test_recipient_shared_prefix(tmp_path):
+    from fractions import Fraction
+    from B08_ECONOMY_FIXTURE import acquire
+    from rawlsing_next.tests.test_pre553_discovery_adaptive import _authority
+    from rawlsing_next.pre553_empirical_objects import exact_ref,canonical_json
+    from mastra.test_cycle import study
+    from mastra.recipient import Situated,serve,household
+
+    e = acquire(tmp_path)
+    s = study(e)
+    s.learn("XWYZ")
+    s.learn("XWPQ")
+    finding = s.investigate(s.propose()[0],issuer=lambda q:issue_followup(e,targets=q)[0])
+    e["path"].unlink()
+    family = ("parent","partner","neighbor")
+    f = Field("district","generation",2,{"hour":1,"access":0},[
+        A("shift",1,("parent","firm"),"work",uses={"hour":1},yields={"access":1}),
+        A("visit",2,(*family,"child"),"shared visit",uses={"access":1},veto=("host",))])
+    links = tuple(Participation(k,r,match(X='"0"',W='"0"'),"generated position")
+                  for k in f.rules for r in family if r in f.rules[k].parties)
+    model = correspondence(s,f,links)
+    ref = exact_ref(finding.receipt.material()["source_query_ref"])
+    reqs = tuple(Situated(r,f.scope,ref,"generated",("0","0"),
+                 tuple(k for k,v in f.rules.items() if r in v.parties)) for r in family)
+    _,offers = serve(s,finding,_authority("SHARED-TEST"),f,reqs)
+    people = tuple((r,exact_ref(o["empirical_slice"]["projection_ref"]))
+                   for r,o in zip(reqs,offers))
+    def read(prefix=(),**kw):
+        return household(s,finding,f,model,schedule=("shift","visit"),residents=people,
+                         premise="generated uniform allocation",prefix=prefix,**kw)
+    a,b = (tuple(o["motif"]) for o in offers[0]["alternatives"])
+    def key(motif):
+        return tuple(map(canonical_json,("0","0",*motif)))
+    with pytest.raises(Held,match="unbound cohort profile"):
+        bad = replace(model,links=(replace(links[0],profile=match(X='"other"',W='"0"')),*links[1:]))
+        household(s,finding,f,bad,schedule=("shift","visit"),residents=people,premise="generated")
+    base = read()
+    assert base["assignments"]==24 and base["transitions"]==3
+    assert base["conditional_profiles"]["parent"][key(a)]==Fraction(1,2)
+    first = read((("parent",a[:1]),))
+    assert first["conditional_profiles"]["partner"][key(a)]==Fraction(1,3)
+    assert first["conditional_profiles"]["partner"][key(b)]==Fraction(2,3)
+    two = (("parent",a),("partner",a))
+    assert read(two)["conditional_profiles"]["neighbor"]=={key(b):1}
+    impossible = read((*two,("neighbor",a)))
+    assert not impossible["usable"] and impossible["assignments"]==0
+    assert all(v["empirical_state"]=="CONDITIONAL_SOURCE_SUPPORT"
+               for v in impossible["residents"].values())
+    blocked = read(withdrawn=("host",))
+    assert not blocked["usable"] and not blocked["conditional_profiles"]
+    assert blocked["assignments"]==24 and s.calls==1
+    with pytest.raises(Held,match="incomplete cohort allocation"):
+        read(budget=1)
+
+
+def test_compressed_injections():
+    from fractions import Fraction
+    from itertools import permutations
+    from math import perm
+    from mastra.recipient import _allocations
+    population = "aabbccd"
+    counts = {c:population.count(c) for c in population}
+    eligible = dict(parent="abc",neighbor="ab",friend="cd",carer="abcd")
+    valid = [p for p in permutations(population,4)
+             if all(c in eligible[r] for r,c in zip(eligible,p))]
+    n,laws,_ = _allocations(counts,eligible,1000)
+    assert n==len(valid)
+    for i,r in enumerate(eligible):
+        assert laws[r]=={c:Fraction(sum(p[i]==c for p in valid),n) for c in eligible[r]}
+    n,laws,work = _allocations({"a":500000,"b":500000},dict.fromkeys(range(64),"ab"),64)
+    assert n==perm(1000000,64) and work==64
+    assert all(v=={"a":Fraction(1,2),"b":Fraction(1,2)} for v in laws.values())

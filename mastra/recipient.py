@@ -373,3 +373,112 @@ def extend(s,finding,field,request,*,slice_ref,configuration,model,event,
     return dict(grade="HYPOTHETICAL_COMMON_MODEL",empirical=base,model=model,
                 given=given,event=event,proposals=proposals,envelope=answer,
                 observed_joint_with_context=None,selected_law=None)
+
+
+def _allocations(counts,eligible,budget):
+    """Uniform injections into labeled fictional places, grouped by eligibility.
+
+    One forward and one reverse pass give all one-person projections of the
+    same joint. Recondition on a proposed profile before taking another.
+    """
+    from collections import defaultdict
+    order = sorted(eligible,key=lambda r:sum(counts[c] for c in eligible[r]))
+    groups = defaultdict(list)
+    for cell,n in counts.items():
+        if n:
+            sig = tuple(i for i,r in enumerate(order) if cell in eligible[r])
+            if sig:
+                groups[sig].append(cell)
+    signatures = tuple(groups)
+    initial = tuple(sum(counts[c] for c in groups[sig]) for sig in signatures)
+    layers = [{initial:1}]
+    work = 0
+
+    def transitions(state,i):
+        for j,sig in enumerate(signatures):
+            if state[j] and i in sig:
+                yield j,state[:j]+(state[j]-1,)+state[j+1:]
+
+    for i in range(len(order)):
+        following = defaultdict(int)
+        for state,paths in layers[-1].items():
+            for j,nxt in transitions(state,i):
+                work += 1
+                if work>budget:
+                    raise Held("incomplete cohort allocation")
+                following[nxt] += paths*state[j]
+        if not following:
+            return 0,{},work
+        layers.append(following)
+    total = sum(layers[-1].values())
+    tail = dict.fromkeys(layers[-1],1)
+    laws = {}
+    for i in reversed(range(len(order))):
+        masses = defaultdict(int)
+        previous = defaultdict(int)
+        for state,paths in layers[i].items():
+            for j,nxt in transitions(state,i):
+                completions = state[j]*tail.get(nxt,0)
+                previous[state] += completions
+                masses[j] += paths*completions
+        # Within an eligibility class, labeled places are exchangeable.
+        laws[order[i]] = {c:F(n*counts[c],total*initial[j])
+                          for j,n in masses.items() if n for c in groups[signatures[j]]}
+        tail = previous
+    return total,laws,work
+
+
+def household(s,finding,field,model,*,schedule,residents,premise,prefix=(),
+              withdrawn=(),budget=65536):
+    """Conditional fictional repertoire laws at a supplied material course.
+
+    Residents are pairs of Situated requests and R16 projection refs.
+    Prefix entries bind one resident and an ordered initial part of their
+    repertoire. No actor, history, contact or allocation is selected.
+    """
+    from mastra.participation import _bind,_slots
+    from mastra.predict import cells
+
+    if not premise or type(budget) is not int or budget<1:
+        raise ValueError("explicit uniform allocation premise and positive budget required")
+    _resolve(s,finding)
+    basis,domains,_ = s.evidence()
+    focus = _bind(s,field,model,basis,domains)
+    axes = finding.question.axes
+    if not set(focus)<=set(axes) or tuple(axes[:-2])!=s.positions:
+        raise Held("one observed joint must cover the household")
+    schedule,withdrawn = frozenset(schedule),frozenset(withdrawn)
+    if not field.committed<=schedule or not schedule<=field.rules.keys() or not schedule:
+        raise Held("unbound or incomplete material course")
+    course = field.options(schedule,forbidden=field.rules.keys()-schedule,withdrawn=withdrawn)
+    raw = dict(cells(finding.receipt))
+    if sum(raw.values())!=basis.frame[1]:
+        raise Held("unmatched cohort count")
+    def project(c):
+        return tuple(c[axes.index(a)] for a in focus)
+    slots = _slots(field,model,focus,set(map(project,raw)))
+    required = {r:{k for k,_ in links if k in schedule} for r,links in slots.items()}
+    required = {r:v for r,v in required.items() if v}
+    residents,prefix = tuple(residents),tuple(prefix)
+    fixed = dict(prefix)
+    if (not required or len(residents)!=len(required) or {x.role for x,_ in residents}!=required.keys()
+            or len(fixed)!=len(prefix) or not fixed.keys()<=required.keys()
+            or any(type(v) is not tuple or len(v)>2 for v in fixed.values())):
+        raise Held("unmatched residents or prefix")
+    eligible,received = {},{}
+    for x,ref in residents:
+        r = x.role
+        if set(x.activities)!=required[r]:
+            raise Held("unmatched resident activities")
+        start = fixed.get(r,())
+        received[r] = refine(s,finding,field,x,slice_ref=ref,prefix=start,withdrawn=withdrawn)
+        wanted = tuple(map(canonical_json,(*x.position,*start)))
+        eligible[r] = {c for c in raw if c[:len(wanted)]==wanted and
+                       all(project(c) in allowed for k,allowed in slots[r] if k in schedule)}
+    total,laws,work = _allocations(raw,eligible,budget)
+    _resolve(s,finding)
+    return dict(grade="HYPOTHETICAL_UNIFORM_INJECTION",premise=premise,model=model,
+                observation=finding.receipt.ref,schedule=schedule,withdrawn=withdrawn,
+                prefix=prefix,residents=received,course=course,assignments=total,
+                transitions=work,conditional_profiles=laws if course.state=="FEASIBLE" else {},
+                usable=bool(total and course.state=="FEASIBLE"),actor=None,contact_probability=None)
