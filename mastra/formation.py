@@ -840,12 +840,29 @@ class Comparison:
     proofs: tuple
 
 
+@dataclass(frozen=True)
+class Loss:
+    broader: tuple
+    denominators: tuple
+    lost: object
+    proof: object
+
+
+def losses(study,inquiry,*,package_budget=128):
+    """Where does a broader positive report contrast vanish in the intersection?"""
+    return _compare(study,inquiry,package_budget,True)
+
+
 def contrast(study,inquiry,*,package_budget=128):
     """Among deniers, compare alternative reporting with vs without success.
 
     The discovery panel fixes both denominators. Each numerator and
     the direction have separate proofs over the same compatible family.
     """
+    return _compare(study,inquiry,package_budget,False)
+
+
+def _compare(study,inquiry,package_budget,across):
     from mastra.families import separate_each
     t,b = _grounds(study,inquiry)
     position = dict(b.local.position)
@@ -859,25 +876,46 @@ def contrast(study,inquiry,*,package_budget=128):
     for k in (y,z,p):
         study._partition(k,domains[k])
 
-    def totals(axes,rows,alternative):
+    def totals(axes,rows,alternative,where):
         result = [0,0]
         for key,n in rows:
             row = dict(zip(axes,key))
-            if (all(row[a]==v for a,v in position.items()) and
+            if (all(row[a]==v for a,v in where) and
                     row[z] in meanings[z].negative and
                     (not alternative or row[p] in meanings[p].positive)):
                 result[int(row[y] in meanings[y].negative)] += n
         return tuple(result)
 
     axes = inquiry.discovery.axes
-    den = totals(axes,cells(study.panels[axes].receipt),False)
+    measured = cells(study.panels[axes].receipt)
+    local = b.local.position
+    den = totals(axes,measured,False,local)
+    broader = tuple(dict.fromkeys(c.position for c in (b.root,*b.parents)))
+    groups = tuple((pos,totals(axes,measured,False,pos)) for pos in broader) if across else ()
     if not all(den):
+        if across:
+            return tuple(Loss(pos,d,None,None) for pos,d in groups)
         return Comparison((y,z,p),den,(None,None),None,())
     def decisions(table):
-        a,c = totals(t.focus,table.items(),True)
-        return a*den[1]>c*den[0],a,c
+        a,c = totals(t.focus,table.items(),True,local)
+        difference = a*den[1]-c*den[0]
+        if not across:
+            return difference>0,a,c
+        # Joint decision. Separate marginal verdicts can obscure that the
+        # conjunction is impossible on any single compatible table.
+        from z3 import And
+        for_group = []
+        for pos,d in groups:
+            u,v = totals(t.focus,table.items(),True,pos)
+            gain = u*d[1]-v*d[0]
+            for_group.append((gain>0 and difference<=0) if type(gain) is int
+                             else And(gain>0,difference<=0))
+        return tuple(for_group)
     proofs = separate_each(domains,basis,bounds,t.focus,decisions,
                            _menu(study,t.focus,package_budget),package_budget=package_budget)
+    if across:
+        return tuple(Loss(pos,d,value if proof.selected==() else None,proof)
+                     for (pos,d),value,proof in zip(groups,decisions(proofs[0].example),proofs))
     greater,a,c = (value if proof.selected==() else None
                    for value,proof in zip(decisions(proofs[0].example),proofs))
     return Comparison((y,z,p),den,(a,c),greater,proofs)

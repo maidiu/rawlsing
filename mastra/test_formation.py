@@ -388,7 +388,7 @@ def test_discovered_measurement(tmp_path,monkeypatch,other):
     assert calls==[tuple("YPZ")] and last.spent==8
     assert last.tests[0].observation is None
     assert last.tests[0].conclusion==("NOT_CONTRADICTED" if other else "CONTRADICTED")
-    from mastra.formation import contrast,reanalyse
+    from mastra.formation import contrast,reanalyse,losses
     with pytest.raises(Held,match="measured joint"):
         reanalyse(s,result.after)
     reverse = contrast(s,result.after)
@@ -397,12 +397,17 @@ def test_discovered_measurement(tmp_path,monkeypatch,other):
     if other in ("crowded","tie"):
         from mastra.rivals import _receive
         assert reverse.greater is None and reverse.numerators==(1,None)
+        pooled,*parents = losses(s,result.after)
+        assert pooled.broader==() and pooled.denominators==(1,8)
+        assert pooled.lost is None and len(parents)==2
         assert reverse.proofs[0].rejected
         choice = min(reverse.proofs[0].packages,key=lambda qs:(len(qs),sum(map(len,qs)),qs))
         assert choice==(tuple("XWPZ"),)
         assert _receive(s,choice[0],issue)==(True,1)
         final = contrast(s,result.after)
         assert final.greater is (other=="crowded")
+        contrasts = losses(s,result.after)
+        assert all(x.lost is (other=="tie") for x in contrasts)
         assert final.numerators==(1,1 if other=="crowded" else 2)
         assert len(calls)==2 and tuple("XWYPZ") not in s.panels
     else:
