@@ -1502,6 +1502,35 @@ jobs:
           python -O -m unittest tests.test_inference_c77_c78_reciprocal_vocal_carrier tests.test_inference_c76_material_vocal_carrier tests.test_inference_c76_compound_powers_carrier tests.test_inference_c59_material_reconstitution -v || status=$?
           test "$status" = 0
 
+  ie-c79-partial-vocal-carrier:
+    if: github.ref_name == 'agent/inference-economy-live-rosters-20261206-r1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 0314bd32d10cc178e13cb6aa3f2799eb2924708a
+          persist-credentials: false
+      - name: Exact JOB177 C79-J partial addressed vocal carrier with reconciled fixed source
+        working-directory: SEAM/ORACLE/UM_SOROK_ORGANISM_R3
+        run: |
+          test "$(git rev-parse HEAD)" = "0314bd32d10cc178e13cb6aa3f2799eb2924708a"
+          test "$(git hash-object modern_generation_port_r28.py)" = "29034bf0e32adf8d28e0e9123854d7e810039d17"
+          test "$(git hash-object um_sorok_organism/inference_handoffs.py)" = "4b43fdf87005ed69575da38eeda141a3207d8dfa"
+          test "$(git hash-object tests/test_inference_c79_partial_vocal_carrier.py)" = "41384165f8614376f23aca4471b691aff96f56c1"
+          test "$(git hash-object tests/test_inference_c77_c78_reciprocal_vocal_carrier.py)" = "e9de4dcbecebaa729053c3ef54c0be35a49070d7"
+          test "$(git hash-object tests/test_inference_c76_material_vocal_carrier.py)" = "2743d932166648cda5e83eb466c9002a92b0bbbb"
+          test "$(git hash-object tests/test_inference_c76_compound_powers_carrier.py)" = "8b78e9bc92fdf7626a91bfdf2b32a7a170f7a2dc"
+          test "$(git hash-object tests/test_inference_c59_material_reconstitution.py)" = "76eab78bad3464cb1e1f5ee236b029f1b7381e0b"
+          test "$(git hash-object tests/test_convergence_c79_partial_vocal_formation.py)" = "1e80c24c5f45a49618e993d8c74b46b5bd6d5ebf"
+          test "$(git hash-object tests/test_convergence_c77_reciprocal_response_formation.py)" = "5bb43b3b904f734e20f51920b8b8661b49835613"
+          test "$(git hash-object tests/test_convergence_c78_addressed_vocal_exercise.py)" = "8fc007c90c5f4391d4a116a118e608cdde81af35"
+          export PYTHONPATH="$PWD:$PWD/tests:$GITHUB_WORKSPACE/SEAM/NEIGHBORMULCH:$GITHUB_WORKSPACE/SEAM/NEIGHBORMULCH/tests:$GITHUB_WORKSPACE/WORKER_RETURNS/SOROK-P6-ONE-LIVING-HOUSE-R1"
+          status=0
+          python -m unittest tests.test_inference_c79_partial_vocal_carrier tests.test_inference_c77_c78_reciprocal_vocal_carrier tests.test_inference_c76_material_vocal_carrier tests.test_inference_c76_compound_powers_carrier tests.test_inference_c59_material_reconstitution -v || status=$?
+          python -O -m unittest tests.test_inference_c79_partial_vocal_carrier tests.test_inference_c77_c78_reciprocal_vocal_carrier tests.test_inference_c76_material_vocal_carrier tests.test_inference_c76_compound_powers_carrier tests.test_inference_c59_material_reconstitution -v || status=$?
+          test "$status" = 0
+
   h16-r23:
     if: github.ref_name == 'agent/inference-economy-h16-r23-convergence-20261205-r1'
     runs-on: ubuntu-latest
