@@ -194,7 +194,7 @@ def subset(row, match):
 # These are existing actor-local opportunity rosters, not new perception or
 # psychological authority. Match only stable, explicitly issued attributes.
 ACTION_OPTION_MATCH_FIELDS = frozenset({"project_id","world_request","binding_status",
-                                               "grounds_status","operation","received_destination_source","procurement_form_source","source_material_object_ref","genesis_family","productive_witness_attention","cross_object_attention_analytic_only","acquired_object_orientations","possible_end_ref","private_rehearsal_ref","counter_due_clock","offered_price","own_care_source_ref","selected_self_meal_source","selected_feeding_source","ordinary_course_basis_ref","hypothesized_difference"})
+                                               "grounds_status","operation","received_destination_source","procurement_form_source","source_material_object_ref","genesis_family","productive_witness_attention","cross_object_attention_analytic_only","acquired_object_orientations","possible_end_ref","private_rehearsal_ref","counter_due_clock","offered_price","own_care_source_ref","selected_self_meal_source","selected_feeding_source","ordinary_course_basis_ref","hypothesized_difference","practice_ref"})
 ATTENTION_POLICY_POOLS = {
     "undertaking_attention_options": ("undertaking_attention_id",
         frozenset(("counterpart_ref","source_kind","source_event_ref","commitment_ref","location"))),
@@ -832,6 +832,30 @@ def current_received_care_offer(packet,rule,actor,rows):
             and o.get("binding_status")=="OWN_CARE_COURSE_NOT_ASSENT_OR_SUCCESS"
             and o.get("world_request",{}).get("material_object_ref")==cue["dependent_care_offer_ref"]
             and o.get("world_request",{}).get("addressed_party_ref")==cue["source_actor"]]
+
+def current_particular_care_options(packet,actor,rows):
+    """Fresh own initiative from an issued recipient-specific practical power."""
+    from um_sorok_organism.types import stable_id
+    access=packet.get("accessible",{});clock=access.get("world_clock")
+    cues=access.get("cues",[]);location=access.get("location")
+    out=[]
+    for q in fresh_own_courses(packet,actor,rows):
+        op=q.get("operation");ref=q.get("practice_ref");w=q.get("world_request",{})
+        recipient=w.get("addressed_party_ref");events=q.get("source_event_refs")
+        if (op not in ("CARE","FEED") or not text(ref,512) or not text(recipient,512)
+                or recipient==actor or q.get("project_id") is not None
+                or q.get("grounds_status")!="HISTORICALLY_PRACTICED_PARTICULAR_CARE"
+                or q.get("binding_status")!="OTHER_PRESENT_WORLD_STILL_QUALIFIES_CARE"
+                or q.get("not_automatic_love_or_recipient_assent") is not True
+                or q.get("future_sufficient_bodily_material_resources")!="WORLD_MUST_CHECK"
+                or w!={"operation":op,"addressed_party_ref":recipient,"material_object_ref":None}
+                or type(events) is not list or len(events)!=2 or not all(text(e,512) for e in events)
+                or len(set(events))!=2 or q.get("option_id")!=stable_id("practiced_care_option",
+                    {"actor":actor,"clock":clock,"practice":ref,"operation":op})):continue
+        if sum(type(c) is dict and c.get("kind")=="coactor_present" and c.get("source_actor")==recipient
+               and c.get("location")==location and c.get("clock")==clock for c in cues)==1:out.append(q)
+    return out
+
 
 def current_bodily_support_options(packet,actor,rows):
     """Bind the actual local material alternative, not a predicted bodily effect."""
@@ -1504,6 +1528,17 @@ def policy_check(policy):
                     and type(w) is dict and w.get("operation")=="INSPECT" and text(w.get("material_object_ref"),512)
                     and w.get("addressed_party_ref") is None
                     and not ({"project_id","rank_by","speech_intent"}&set(rule)),"GEN_COURSE_DESK_EXACT_OPTION")
+        if "practice_ref" in rule.get("option_match",{}) or rule.get("option_match",{}).get("grounds_status")=="HISTORICALLY_PRACTICED_PARTICULAR_CARE":
+            m=rule.get("option_match",{});w=m.get("world_request",{})
+            require(rule["action"] in ("CARE","FEED") and text(m.get("practice_ref"),512)
+                    and m.get("grounds_status")=="HISTORICALLY_PRACTICED_PARTICULAR_CARE"
+                    and m.get("binding_status")=="OTHER_PRESENT_WORLD_STILL_QUALIFIES_CARE"
+                    and m.get("project_id","missing") is None
+                    and type(w) is dict and set(w)=={"operation","addressed_party_ref","material_object_ref"}
+                    and w.get("operation")==rule["action"] and text(w.get("addressed_party_ref"),512)
+                    and w.get("material_object_ref") is None
+                    and rule.get("pool","practical_options")=="practical_options"
+                    and set(rule)<={"action","pool","option_match"},"GEN_PARTICULAR_CARE_SELECTOR")
         if "own_care_source_ref" in rule.get("option_match",{}):
             o=rule["option_match"]
             require(rule["action"]=="USE_BODILY_SUPPORT" and text(o["own_care_source_ref"],512)
@@ -3852,6 +3887,9 @@ class ConditionalPolicy:
                     if {"selected_self_meal_source","selected_feeding_source"}&set(rule["option_match"]):
                         rows=current_food_source_options(packet,actor,rows)
                         self.routes["checkpoint_food_source_"+("matched" if len(rows)==1 else "unmet")]+=1
+                    if "practice_ref" in rule["option_match"]:
+                        rows=current_particular_care_options(packet,actor,rows)
+                        self.routes["checkpoint_particular_care_"+("matched" if len(rows)==1 else "unmet")]+=1
                     if action=="USE_BODILY_SUPPORT":
                         rows=current_bodily_support_options(packet,actor,rows)
                         self.routes["checkpoint_bodily_support_"+("matched" if len(rows)==1 else "unmet")]+=1

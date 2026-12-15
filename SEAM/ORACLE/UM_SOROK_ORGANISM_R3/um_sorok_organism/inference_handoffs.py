@@ -1885,6 +1885,11 @@ def expand_actor_attempt_selection(packet, response):
         from modern_generation_port_r28 import current_procurement_inquiry_options
         if name!="practical_options" or current_procurement_inquiry_options(packet,packet.get("actor",{}).get("id"),[row])!=[row]:
             raise ValueError("ACTOR_INDEX_PROCUREMENT_INQUIRY_UNBOUND")
+    if (row.get("grounds_status")=="HISTORICALLY_PRACTICED_PARTICULAR_CARE"
+            and packet.get("requesting_actor") is None):
+        from modern_generation_port_r28 import current_particular_care_options
+        if name!="practical_options" or current_particular_care_options(packet,packet.get("actor",{}).get("id"),[row])!=[row]:
+            raise ValueError("ACTOR_INDEX_PARTICULAR_CARE_UNBOUND")
     if operation=="USE_BODILY_SUPPORT":
         from modern_generation_port_r28 import current_bodily_support_options
         if name!="practical_options" or current_bodily_support_options(packet,packet.get("actor",{}).get("id"),[row])!=[row]:
@@ -2359,6 +2364,7 @@ def expand_checkpoint_principal_decisions(request,response):
 # Exact complete offers already supported by ConditionalPolicy; other
 # operations use the complete native candidate path until separately traced.
 _EXACT_DEVELOPMENT_OFFERS=(
+    "historically_possible_care_practices",
     "historically_possible_ordinary_context_transfers",
     "historically_possible_source_product_takeups",
     "historically_possible_care_practice_revisions",
@@ -2424,6 +2430,7 @@ def development_decision_instructions(packet):
         +("SYMBOLIC_RECOGNITION augment={form:{id,content,strength?},targets:[{index,relation}]}; nested target indices refer to distinct exact earlier acquired organizations in this one addressed-word offer; alternatively all targets may use {form_ref,origin_episode_ref,relation} naming distinct actual issued earlier powers. No new means, automatic recognition, assent, truth or another's mind. Nonformation is permitted. " if "historically_possible_symbolic_recognitions" in vocabulary else "")
         +("CARE_EXPLORATION augment={form:{id,content,tendencies,strength?}}: own actually performed elected PRACTICE with this present giver, two earlier particular care episodes, the existing affect, tacit local meaning only. Tendencies name PRACTICE APPROACH or WITHHOLD without new cue terms. No attachment diagnosis, new means, or compulsory development. " if "historically_possible_care_explorations" in vocabulary else "")
         +("PLURAL_CARE_CONFIGURATION augment={form:{id,content,strength?},relations:[{form_ref,relation}, {form_ref,relation}]}: both distinct actual issued exploratory roots and their separately received care; exact two current root names, relation independently chosen for each, order of relations immaterial. Own later elected PRACTICE and actual both giver presences. No new means, adult comparison, caregiver equivalence or mandatory integration. " if "historically_possible_plural_care_configurations" in vocabulary else "")
+        +("COSTLY PARTICULAR CARE: select the complete actual historically_possible_care_practices candidate with EXACT and empty augment, or decline. Distinct independently elected costly care of this actual recipient; no love, future assent, new project or necessary repetition. " if "historically_possible_care_practices" in vocabulary else "")
         +"For unlisted constructions, including new forms and source-bound affect memory, use the full candidate form. "
         "Preserve ordering when one new organization depends on another. "
         "Consider the same actual activity's contradictory meanings and the different senses it may acquire across settings. "
