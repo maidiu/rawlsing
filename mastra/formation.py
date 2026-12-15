@@ -637,13 +637,7 @@ def investigate(study, discovery, fracture, *, documents, readings, admitted,
     return Investigation(before,questions,tuple(returns),after,tuple(deductions))
 
 
-def reanalyse(study, inquiry, *, budget=128, tolerance=Fraction(0)):
-    """What, if anything, determines the original outcome on the new joint?
-
-    Return the pooled and local boundaries. Positions remain available
-    predictors outside the local conditioning set. Spend per extent.
-    """
-    from mastra.predict import determinants
+def _measured(study,inquiry):
     if not inquiry.revisions:
         raise Held("no tested report implication")
     t = inquiry.revisions[-1].tests[0]
@@ -661,9 +655,104 @@ def reanalyse(study, inquiry, *, budget=128, tolerance=Fraction(0)):
         raise Held("changed report joint")
     axes = panel.axes
     study._roles(t.focus)
+    return panel,t,b
+
+
+def reanalyse(study, inquiry, *, budget=128, tolerance=Fraction(0)):
+    """What, if anything, determines the original outcome on the new joint?
+
+    Return the pooled and local boundaries. Positions remain available
+    predictors outside the local conditioning set. Spend per extent.
+    """
+    from mastra.predict import determinants
+    panel,t,b = _measured(study,inquiry)
+    axes = panel.axes
     def boundary(position):
         return determinants(panel.receipt,(axes.index(b.outcome),),
             tuple(axes.index(k) for k in t.focus if k!=b.outcome and k not in dict(position)),
             context=tuple((axes.index(k),v) for k,v in position),
             tolerance=tolerance,budget=budget,numerical=study.numerical)
     return axes,boundary(()),boundary(b.local.position)
+
+
+def distinguish(study, inquiry, authority):
+    """R16 rival. Does the additional marker actually distinguish successes
+    among people who deny the original marker in the discovered position?
+    This conditional contrast has its own denominator and can be undefined.
+    """
+    from relational_context import develop_social_concept
+    from rawlsing_next.pre553_empirical_objects import canonical_json,exact_ref
+    from rawlsing_next.pre553_s04_dynamic_research import (
+        S04DynamicQuestion,S04DynamicResearchSession,SOURCEFREE_ONLY_ASSERTION)
+    panel,t,b = _measured(study,inquiry)
+    axes = panel.axes
+    position = dict(b.local.position)
+    extra = set(t.focus)-set(position)-{b.outcome}-set(b.markers)
+    if (len(position)!=2 or len(b.markers)!=1 or len(extra)!=1 or
+            set(t.focus)!=set(axes) or t.clauses!=(frozenset((*b.markers,*extra)),)):
+        raise Held("requires an observed two-position, two-alternative report test")
+    y,z,p = b.outcome,b.markers[0],next(iter(extra))
+    read = study._read(axes)
+    owner = next(o for o in (study.cold,*study.acquired)
+                 if o._question_root()==read["selected_product_root"])
+    query = owner._question_query(read["selected_query_ref"])
+    if tuple(map(exact_ref,query.target_refs))!=tuple(study.refs[a] for a in axes):
+        raise Held("requires the issued joint in exact order")
+    meanings = study.meanings
+    action,original,other = (meanings[k].meaning for k in (y,z,p))
+    concept = f"Among those denying [{original}], [{other}] is more frequent with [{action}]"
+    rival = f"[{other}] is equally or more frequent without [{action}] in this comparison"
+    where = {axes.index(k):v for k,v in position.items()}
+    roles = tuple(axes.index(k) for k in (y,z,p))
+    question = S04DynamicQuestion(query.ref,exact_ref(query.condition_predicate_ref),min(where))
+    spec = dict(question=question,description=concept+" within "+canonical_json(b.local.position),
+                position_axes=tuple(sorted(where)),repertoire_axes=roles,
+                axis_meanings={i:meanings[a].meaning for i,a in enumerate(axes)},
+                active_ancestry={i:meanings[a].ancestry for i,a in enumerate(axes)},
+                budget=3,max_position_order=2,min_position_n=2)
+    contrasts = {}
+    def interpret(view):
+        if tuple(view["repertoire_axes"])!=roles:
+            raise Held("changed output roles")
+        for item in view["contexts"]:
+            key = tuple(sorted((i,canonical_json(v)) for i,v in item["conditions"]))
+            counts = [0]*4  # neither, alternative only, success only, both
+            for row in item["repertoire"]["cells"]:
+                codes = tuple(map(canonical_json,row["output_states"]))
+                if any(v not in meanings[a].positive|meanings[a].negative
+                       for a,v in zip((y,z,p),codes)):
+                    raise Held("unclassified alternative response")
+                if codes[1] in meanings[z].negative:
+                    index = 2*(codes[0] in meanings[y].positive)+(codes[2] in meanings[p].positive)
+                    counts[index] += row["raw_count"]
+            contrasts[key] = tuple(counts)
+        return dict(concept=concept,rival=rival,question="Does the contrast survive intersection?",
+                    preferred_axis=next(iter(view["eligible_extension_axes"]),None))
+
+    def revise(view,proposal,motifs):
+        return dict(interpretation="Compare conditional reports for "+canonical_json(proposal["motifs"]),
+                    remaining_question="Does the alternative distinguish reported success?",
+                    recipient_possibility="Preserve both reported configurations")
+
+    def develop(view):
+        key = tuple(sorted(where.items()))
+        counts = contrasts.get(key)
+        verdict,reason = "UNRESOLVED","Position unavailable or one denominator empty"
+        if counts:
+            neither,alone,only,both = counts
+            if neither+alone and only+both:
+                verdict = "RETAIN" if both*neither>alone*only else "NEGATE"
+                reason = f"With success {both}/{both+only}, without {alone}/{alone+neither}"
+        return dict(concept=concept if verdict!="NEGATE" else rival,rival=rival if verdict!="NEGATE" else concept,
+                    disposition=verdict,reason=reason,next_inquiry=None,
+                    measurement_question="Would the contrast survive a different period or eligibility rule?")
+
+    auth,registry,root,child = authority
+    with S04DynamicResearchSession.from_retained_product(
+            product=owner,sourcefree_origin_assertion=SOURCEFREE_ONLY_ASSERTION) as session:
+        record = develop_social_concept(session,inquiries={"alternative":spec},seed="alternative",
+                    initial_concept=concept,discovery_authority=auth,authority_registry=registry,
+                    root_rule=root,child_rule=child,query_budget=1,interpret=interpret,
+                    revise=revise,develop=develop,observation_diagnostics=True)
+    _measured(study,inquiry)
+    return record,contrasts

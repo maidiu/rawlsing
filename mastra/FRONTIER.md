@@ -85,3 +85,5 @@ Deferred S2-G segment now exercised in test_adjudication.test_historical_prefix.
 ### Verified construction and reentry · Dec 14
 
 The last six sections of README give the mathematics, evidence semantics, assumptions, owner transformations and actual experiments. Full command /usr/bin/time -l /tmp/mastra-env/bin/python mastra/check.py mastra -x at 18a454bcf482c162cbda986fca4b38dc2235622e passed 54 in 172.55 s, 173.57 s wall, 314040320 bytes maximum RSS. The additional historical test at 810557b360d89503aa2bbec6786c4dfa82f20212 passed separately. Author execution on generated evidence only. Previous "next" lines are historical. No S2-G or priority reading restart.
+
+R16 #1327 through A19 now receives the revised question in formation.distinguish. The two affected tests passed after carrier deletion (16.63s). Among deniers in the discovered overlap, alternative rates with versus without reported success are 1/1 versus 0/2 (retain) and 0/1 versus 1/2 (negate). The actual callback uses only local empirical evidence. Keep the documentary inference outside its measured-result authority. No additional I03.

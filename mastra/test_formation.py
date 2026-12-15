@@ -135,6 +135,14 @@ def test_institution_rewrites_question(tmp_path,monkeypatch,other):
         assert not pooled.sufficient and not local.sufficient
         assert local.insufficient==((local.predictors,1),) and local.new_counts==1
     assert not sum(x.new_counts for x in reanalyse(s,after,budget=0)[1:])
+    from mastra.formation import distinguish
+    from rawlsing_next.tests.test_pre553_discovery_adaptive import _authority
+    result,counts = distinguish(s,after,_authority("MASTRA-TEST-ONLY"))
+    development = result["records"][0]["development"]
+    assert development["disposition"]==("RETAIN" if other else "NEGATE")
+    assert development["reason"]==("With success 1/1, without 0/2" if other
+                                    else "With success 0/1, without 1/2")
+    assert not result["semantic_truth_effect"] and not result["actor_v3_effect"]
     assert examine(archive()).revisions[-1]==after.revisions[-1]
     assert len(calls)==1
     uncertain = examine(archive(unknown=True)).revisions[-1].tests[0]
