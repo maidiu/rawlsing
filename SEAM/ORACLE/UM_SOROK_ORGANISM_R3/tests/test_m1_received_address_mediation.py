@@ -61,3 +61,20 @@ class AddressMediation(unittest.TestCase):
             {'received_signs':[None],'reconstitutive_current_witness':{'kind':'RECEIVED_OTHER_SIGN'}}):
             self.assertIsNone(_symbolic_mediator_family(bad))
         self.assertEqual(_symbolic_mediator_family({'symbolic_recognition_basis':{}}),'ISSUED_SYMBOLIC_RECOGNITION')
+
+    def test_native_addressed_observation_is_lived_but_not_own_attempt(self):
+        ep={'id':'observed','clock':3,'location':'home','actor_felt_attempt':None,
+            'received_relief':[],'selection_source':'NO_OWN_SELECTED_ATTEMPT',
+            'received_address_not_own_attempt_or_bodily_relief':True,
+            'observed_address_receipts':[{'receipt_ref':'address','sign_ref':'speech',
+                'other_ref':'b','receipt_digest':digest(self.q)}]}
+        self.f['reconstitutive_current_witness']={'kind':'LIVED_EPISODE','witness':{
+            'episode_ref':'observed','episode_digest':digest(ep),'path_digest':digest(self.path)}}
+        with patch('um_sorok_organism.expectation_afterlife._lived_receipt',return_value=(self.path,ep)), \
+                patch('um_sorok_organism.historical_formation.explicit_current_formation_standing',return_value=True):
+            source=_received_address_mediator_source(self.owner,self.form,4)
+            self.assertEqual(source['observed_episode_ref'],'observed')
+            self.b['historical_mediation_source']=source
+            self.assertTrue(self.standing())
+            ep['actor_felt_attempt']='SPEAK'
+            self.assertIsNone(_received_address_mediator_source(self.owner,self.form,4))

@@ -627,7 +627,7 @@ def _symbolic_mediator_family(formation):
         return 'ISSUED_SYMBOLIC_RECOGNITION' if isinstance(formation['symbolic_recognition_basis'],dict) else None
     witness=formation.get('reconstitutive_current_witness') or {}
     signs=formation.get('received_signs',[])
-    if (isinstance(witness,dict) and witness.get('kind')=='RECEIVED_OTHER_SIGN'
+    if (isinstance(witness,dict) and witness.get('kind') in ('RECEIVED_OTHER_SIGN','LIVED_EPISODE')
             and isinstance(signs,list) and len(signs)==1 and isinstance(signs[0],dict)
             and isinstance(signs[0].get('kind'),str)
             and all(isinstance(signs[0].get(k),str) and signs[0][k] for k in ('source_actor','ref'))
@@ -635,7 +635,8 @@ def _symbolic_mediator_family(formation):
             and formation.get('retained_prior_episode_dependency') is True
             and formation.get('retained_current_receipt_dependency') is True):
         if signs[0]['kind']=='performed_speak':return 'RECEIVED_ADDRESS_RECONSTITUTION'
-        if signs[0]['kind'] in _NONVERBAL_MEDIATION_OPERATIONS:return 'RECEIVED_NONVERBAL_RECONSTITUTION'
+        if witness.get('kind')=='RECEIVED_OTHER_SIGN' and signs[0]['kind'] in _NONVERBAL_MEDIATION_OPERATIONS:
+            return 'RECEIVED_NONVERBAL_RECONSTITUTION'
     return None
 
 
@@ -660,7 +661,23 @@ def _received_address_mediator_source(actor,form,before):
            and p.get('experience_ref')==f.get('experience_ref')]
     if len(paths)!=1:return None
     p=paths[0];sign=f['received_signs'][0];w=f['reconstitutive_current_witness']
-    if (w.get('path_digest')!=digest(p) or w.get('received_sign_refs')!=[sign.get('ref')]):return None
+    observed=None
+    if w.get('kind')=='LIVED_EPISODE':
+        # The incumbent genesis owner now conserves actual addressed
+        # observation as its own lived episode. It is NOT a performed own act.
+        # Reuse that exact reader, not a fabricated RECEIVED_OTHER_SIGN fallback.
+        from .expectation_afterlife import _lived_receipt
+        from .historical_formation import explicit_current_formation_standing
+        lived=_lived_receipt(actor,f['event'],f['experience_ref'])
+        if (not lived or lived[0]!=p or not explicit_current_formation_standing(actor,f)):return None
+        ep=lived[1];prefix=w.get('witness') or {}
+        if (ep.get('actor_felt_attempt') is not None or ep.get('received_relief')
+                or ep.get('selection_source')!='NO_OWN_SELECTED_ATTEMPT'
+                or ep.get('received_address_not_own_attempt_or_bodily_relief') is not True
+                or prefix.get('episode_ref')!=ep.get('id') or prefix.get('episode_digest')!=digest(ep)
+                or prefix.get('path_digest')!=digest(p)):return None
+        observed=ep
+    elif (w.get('path_digest')!=digest(p) or w.get('received_sign_refs')!=[sign.get('ref')]):return None
     addresses=[q for q in p.get('addressed_self_expression_analytic_only',[])
                if isinstance(q,dict) and q.get('kind')=='RECEIVED_ADDRESS_FROM_OTHER'
                and q.get('sign_ref')==sign.get('ref') and q.get('other_ref')==sign.get('source_actor')
@@ -668,11 +685,15 @@ def _received_address_mediator_source(actor,form,before):
                and _addressed_expression_standing(actor,p,q)]
     if len(addresses)!=1:return None
     q=addresses[0]
+    if observed is not None and (observed.get('clock')!=q['clock'] or observed.get('location')!=q['location']
+            or {'receipt_ref':q['id'],'sign_ref':q['sign_ref'],'other_ref':q['other_ref'],
+                'receipt_digest':digest(q)} not in observed.get('observed_address_receipts',[])):return None
     return {'kind':'RECEIVED_ADDRESS_RECONSTITUTION','event_ref':f['event'],
             'experience_ref':f['experience_ref'],'clock':q['clock'],'location':q['location'],
             'address_ref':q['id'],'address_digest':digest(q),'source_actor':q['other_ref'],
             'words_digest':q['words_digest'],
             'received_sign_ref':sign['ref'],'current_witness_digest':digest(w),
+            **({'observed_episode_ref':observed['id'],'observed_episode_digest':digest(observed)} if observed is not None else {}),
             'not_assent_truth_or_actor_self_account':True}
 
 
