@@ -1,0 +1,238 @@
+--- a/um_sorok_organism/prospective_horizon.py
++++ b/um_sorok_organism/prospective_horizon.py
+@@ -396,7 +396,27 @@
+             and all(trial.get(k) is None for k in (
+                 'selected_offer_option_ref','selected_human_food_offer_ref',
+                 'selected_ambient_option_ref','source_qualified_addressee_ref',
+-                'functional_bridge_ref','open_situated_correspondence_basis')))
++                'functional_bridge_ref','open_situated_correspondence_basis',
++                'selected_open_material_option_ref','selected_open_material_world_request')))
++
++
++def open_material_play_trial_shape(trial):
++    """Exact same-object direct open TURN, distinct from a posted occasion."""
++    if type(trial) is not dict:return False
++    obj=trial.get('source_material_object_ref');option=trial.get('selected_open_material_option_ref')
++    return (trial.get('operation')=='TURN_OBJECT' and type(obj) is str and bool(obj)
++            and type(option) is str and bool(option)
++            and trial.get('same_object_world_continuity_not_actor_concept') is True
++            and trial.get('selected_open_material_world_request')=={
++                'operation':'TURN_OBJECT','addressed_party_ref':None,'material_object_ref':obj}
++            and all(trial.get(k) is None for k in (
++                'selected_occasion_option_ref','selected_occasion_world_request','selected_occasion_terms',
++                'selected_offer_option_ref','selected_human_food_offer_ref','selected_ambient_option_ref',
++                'source_qualified_addressee_ref','functional_bridge_ref','open_situated_correspondence_basis')))
++
++
++def material_play_trial_shape(trial):
++    return ordinary_material_play_trial_shape(trial) or open_material_play_trial_shape(trial)
+ 
+ 
+ def bind_ordinary_material_play_trials(option):
+@@ -408,6 +428,18 @@
+     bound=[]
+     for trial in option.get('possible_end_trials',[]):
+         for q in option.get('practical_alternatives',[]):
++            if (q.get('grounds_status')=='ACTOR_ACCESSIBLE_ORDINARY_OBJECT_COURSE'
++                    and q.get('project_id') is None and q.get('operation')==option['action']=='TURN_OBJECT'
++                    and q.get('actor')==trial.get('actor') and q.get('as_of_clock')==trial.get('as_of_clock')):
++                ticket=copy(trial)
++                ticket.update(selected_open_material_option_ref=q['option_id'],
++                    selected_open_material_world_request=copy(q.get('world_request')))
++                if open_material_play_trial_shape(ticket):
++                    ticket['trial_id']=stable_id('end_trial_open_material_play',{
++                        'trial':trial['trial_id'],'option':q['option_id'],
++                        'request':ticket['selected_open_material_world_request']})
++                    bound.append(ticket)
++                continue
+             if (q.get('project_id') is not None
+                     or q.get('operation')!=option['action']
+                     or q.get('operation')!=trial.get('operation')
+@@ -517,7 +549,7 @@
+     if trial.get('operation') != experience.get('own_action'):
+         raise ValueError('POSSIBLE_END_TRIAL_ACTION_NOT_EXPERIENCED')
+     from .ordinary_occasions import MATERIAL_PLAY_ACTIVITIES
+-    if trial.get('operation') in MATERIAL_PLAY_ACTIVITIES and not ordinary_material_play_trial_shape(trial):
++    if trial.get('operation') in MATERIAL_PLAY_ACTIVITIES and not material_play_trial_shape(trial):
+         raise ValueError('POSSIBLE_END_TRIAL_MATERIAL_PLAY_NOT_QUALIFIED')
+     felt = experience.get('felt_enactment') or {}
+     if not experience.get('participated') or felt.get('attempted_operation') != trial['operation']:
+@@ -621,6 +653,15 @@
+         witness['selected_human_food_offer_ref']=trial['selected_human_food_offer_ref']
+         witness['offered_by_ref']=trial['offered_by_ref']
+         witness['selected_offer_option_ref']=trial['selected_offer_option_ref']
++    if trial.get('selected_open_material_option_ref') is not None:
++        selected=experience.get('own_practical_selection') or {}
++        if (not open_material_play_trial_shape(trial) or selected.get('possible_end_trial')!=trial
++                or selected.get('option_id')!=trial['selected_open_material_option_ref']
++                or selected.get('world_request')!=trial['selected_open_material_world_request']
++                or selected.get('selected_open_material_play_course')!=True):
++            raise ValueError('POSSIBLE_END_TRIAL_OPEN_MATERIAL_NOT_SELECTED')
++        witness.update(selected_open_material_option_ref=trial['selected_open_material_option_ref'],
++                       selected_open_material_world_request=copy(trial['selected_open_material_world_request']))
+     if trial.get('selected_occasion_option_ref') is not None:
+         selected=experience.get('own_practical_selection') or {}
+         occasion_course=selected.get('selected_ordinary_occasion_course') or {}
+--- a/um_sorok_organism/runtime.py
++++ b/um_sorok_organism/runtime.py
+@@ -1191,18 +1191,26 @@
+             from .ordinary_occasions import MATERIAL_PLAY_ACTIVITIES
+             bound_material_play_trial=False
+             if trial_choice is not None and action in MATERIAL_PLAY_ACTIVITIES:
+-                from .prospective_horizon import ordinary_material_play_trial_shape
+-                if (not ordinary_material_play_trial_shape(trial_choice)
++                from .prospective_horizon import material_play_trial_shape,open_material_play_trial_shape
++                if (not material_play_trial_shape(trial_choice)
+                         or option_id is not None or selected_refs or requesting_actor is not None):
+                     raise ValueError('MATERIAL_PLAY_TRIAL_NOT_QUALIFIED')
+-                matches=[q for q in alternatives
+-                    if q.get('option_id')==trial_choice['selected_occasion_option_ref']
+-                    and q.get('actor')==actor_id and q.get('as_of_clock')==world['clock']
+-                    and q.get('operation')==action and q.get('project_id') is None
+-                    and q.get('grounds_status')=='ACTOR_LOCAL_PREPROJECT_ORDINARY_OCCASION'
+-                    and q.get('occasion_basis')=='OWN_INSPECTED_PUBLIC_TERMS'
+-                    and q.get('world_request')==trial_choice['selected_occasion_world_request']
+-                    and q.get('occasion_terms')==trial_choice['selected_occasion_terms']]
++                if open_material_play_trial_shape(trial_choice):
++                    matches=[q for q in alternatives
++                        if q.get('option_id')==trial_choice['selected_open_material_option_ref']
++                        and q.get('actor')==actor_id and q.get('as_of_clock')==world['clock']
++                        and q.get('operation')==action and q.get('project_id') is None
++                        and q.get('grounds_status')=='ACTOR_ACCESSIBLE_ORDINARY_OBJECT_COURSE'
++                        and q.get('world_request')==trial_choice['selected_open_material_world_request']]
++                else:
++                    matches=[q for q in alternatives
++                        if q.get('option_id')==trial_choice['selected_occasion_option_ref']
++                        and q.get('actor')==actor_id and q.get('as_of_clock')==world['clock']
++                        and q.get('operation')==action and q.get('project_id') is None
++                        and q.get('grounds_status')=='ACTOR_LOCAL_PREPROJECT_ORDINARY_OCCASION'
++                        and q.get('occasion_basis')=='OWN_INSPECTED_PUBLIC_TERMS'
++                        and q.get('world_request')==trial_choice['selected_occasion_world_request']
++                        and q.get('occasion_terms')==trial_choice['selected_occasion_terms']]
+                 if len(matches)!=1:raise ValueError('MATERIAL_PLAY_TRIAL_OPTION_LOST')
+                 selected_alternative=matches[0];bound_material_play_trial=True
+             if action in ORDINARY_OBJECT_ACTIONS:
+@@ -1250,7 +1258,7 @@
+                 raise ValueError('RECOVERY_EXACT_ACTOR_OPTION_REQUIRED')
+             named_occasion=any(p.get('ordinary_occasion_program_ref') is not None
+                 for p in actor.get('projects',[]) if p['id'] in selected_refs)
+-            bound_occasion_trial=bound_material_play_trial
++            bound_occasion_trial=bound_material_play_trial and trial_choice.get('selected_occasion_option_ref') is not None
+             if (trial_choice is not None and trial_choice.get('selected_occasion_option_ref') is not None
+                     and not bound_material_play_trial):
+                 matches=[q for q in alternatives if q.get('option_id')==trial_choice['selected_occasion_option_ref']
+@@ -1530,6 +1538,11 @@
+             if action==RECYCLE:
+                 practical['selected_recovery_course']={k:copy(selected_alternative[k])
+                     for k in ('option_id','binding_status','opportunity_ref')}
++            if (action=='TURN_OBJECT' and selected_alternative and not selected_refs
++                    and requesting_actor is None
++                    and selected_alternative.get('grounds_status')=='ACTOR_ACCESSIBLE_ORDINARY_OBJECT_COURSE'
++                    and (bound_material_play_trial or proposed.get('practical_option_id')==selected_alternative['option_id'])):
++                practical['selected_open_material_play_course']=True
+             if exact_occasion:
+                 practical['selected_ordinary_occasion_course']={
+                     'grounds_status':selected_alternative['grounds_status'],
+@@ -2363,6 +2376,12 @@
+                     'world_request':copy(experience['own_practical_selection']['world_request'])}}
+                    if (experience.get('own_practical_selection') or {}).get('selected_ordinary_occasion_course',{}).get('grounds_status')=='ACTOR_LOCAL_PREPROJECT_ORDINARY_OCCASION'
+                    and own in ('TURN_OBJECT','MARK_OBJECT','ERASE_OBJECT_MARK') else {}),
++                **({'selected_open_material_play_course_analytic_only':{
++                    'option_id':experience['own_practical_selection']['option_id'],
++                    'selection_status':experience['own_practical_selection']['status'],
++                    'world_request':copy(experience['own_practical_selection']['world_request'])}}
++                   if (experience.get('own_practical_selection') or {}).get('selected_open_material_play_course') is True
++                   and own=='TURN_OBJECT' else {}),
+                 **({'selected_own_purchase_recurrence_analytic_only':copy(
+                     experience['own_practical_selection']['selected_own_purchase_recurrence_analytic_only'])}
+                    if (experience.get('own_practical_selection') or {}).get('selected_own_purchase_recurrence_analytic_only') else {}),
+--- a/um_sorok_organism/development.py
++++ b/um_sorok_organism/development.py
+@@ -136,9 +136,9 @@
+         if any(c.get('kind')=='TAKE_UP_POSSIBLE_END' for c in candidates):
+             raise InvalidDevelopment('CURRENT_TRIAL_NOT_MATURE_MOTIVE')
+         from .ordinary_occasions import MATERIAL_PLAY_ACTIVITIES
+-        from .prospective_horizon import ordinary_material_play_trial_shape
++        from .prospective_horizon import ordinary_material_play_trial_shape,open_material_play_trial_shape,material_play_trial_shape
+         if (issued_trial.get('operation') in MATERIAL_PLAY_ACTIVITIES
+-                and not ordinary_material_play_trial_shape(issued_trial)):
++                and not material_play_trial_shape(issued_trial)):
+             raise InvalidDevelopment('UNISSUED_MATERIAL_PLAY_TRIAL')
+         # The two inherited ticket identities are both real historical
+         # issuers: R13 used "end"; R3's prospective horizon uses
+@@ -170,6 +170,16 @@
+                 'functional_bridge':issued_trial.get('functional_bridge_ref')})
+             valid_ids={stable_id('end_trial_actual_offer',{
+                 'trial':base,'option':option,'offer':offer})}
++        if issued_trial.get('selected_open_material_option_ref') is not None:
++            selected=experience.get('own_practical_selection') or {}
++            option=issued_trial['selected_open_material_option_ref'];request=issued_trial.get('selected_open_material_world_request')
++            if (not open_material_play_trial_shape(issued_trial) or selected.get('possible_end_trial')!=issued_trial
++                    or selected.get('selected_open_material_play_course') is not True
++                    or selected.get('option_id')!=option or selected.get('world_request')!=request):
++                raise InvalidDevelopment('UNISSUED_OPEN_MATERIAL_PLAY_TRIAL')
++            base=stable_id('end_trial',{**identity,'possible_end':issued_trial.get('possible_end_ref'),
++                    'functional_bridge':issued_trial.get('functional_bridge_ref')})
++            valid_ids={stable_id('end_trial_open_material_play',{'trial':base,'option':option,'request':request})}
+         if issued_trial.get('selected_occasion_option_ref') is not None:
+             selected=experience.get('own_practical_selection') or {}
+             course=selected.get('selected_ordinary_occasion_course') or {}
+--- a/um_sorok_organism/material_investments.py
++++ b/um_sorok_organism/material_investments.py
+@@ -269,26 +269,40 @@
+     option=path.get('practical_option_ref')
+     if (type(option) is not str or episode.get('selected_practical_option_ref')!=option):return None
+     prior=path.get('provisional_end_trial_ref_analytic_only')
++    open_course=path.get('selected_open_material_play_course_analytic_only')
++    posted_course=path.get('selected_material_play_course_analytic_only')
++    if open_course is not None and (type(open_course) is not dict or posted_course is not None):return None
+     if trial is not None:
+         if (prior!=trial.get('original_situated_trial_ref') or not prior
+                 or episode.get('selected_possible_end_trial_ref')!=prior
+-                or option!=trial.get('selected_occasion_option_ref')
+                 or cue not in trial.get('received_sign_refs',[])):return None
+-        terms=trial.get('selected_occasion_terms')
+-        request=trial.get('selected_occasion_world_request')
++        if open_course is not None:
++            if (option!=trial.get('selected_open_material_option_ref')
++                    or trial.get('selected_occasion_option_ref') is not None
++                    or trial.get('selected_open_material_world_request')!=open_course.get('world_request')):return None
++            terms=None;request=trial.get('selected_open_material_world_request')
++        else:
++            if option!=trial.get('selected_occasion_option_ref') or trial.get('selected_open_material_option_ref') is not None:return None
++            terms=trial.get('selected_occasion_terms');request=trial.get('selected_occasion_world_request')
+     else:
+         if prior is not None or episode.get('selected_possible_end_trial_ref') is not None:return None
+-        selected=path.get('selected_material_play_course_analytic_only')
++        selected=open_course if open_course is not None else posted_course
+         if (type(selected) is not dict or selected.get('option_id')!=option
+                 or selected.get('selection_status')!='ACTOR_POLICY_PRACTICAL_ATTEMPT'):return None
+         terms=selected.get('occasion_terms');request=selected.get('world_request')
+-    if (type(terms) is not dict or terms.get('activity')!=op
++    if open_course is not None:
++        if (type(open_course) is not dict or open_course.get('option_id')!=option
++                or open_course.get('selection_status')!='ACTOR_POLICY_PRACTICAL_ATTEMPT'
++                or terms is not None or op!='TURN_OBJECT' or request!={
++                    'operation':op,'addressed_party_ref':None,'material_object_ref':enc.get('material_object_ref')}):return None
++    elif (type(terms) is not dict or terms.get('activity')!=op
+             or terms.get('activity_object_ref')!=enc.get('material_object_ref')
+             or type(request) is not dict or request.get('operation')!=op
+             or request.get('addressed_party_ref') is not None
+             or type(request.get('material_object_ref')) is not str):return None
+     return {'encounter':copy(variation),'cue_ref':cue,'clock':clock,'option_ref':option,
+         'occasion_terms':copy(terms),'world_request':copy(request),
++        **({'open_material_route':True} if open_course is not None else {}),
+         'participation_ref':part['id'],'participation_digest':digest(part),
+         'episode_ref':episode['id'],'episode_digest':digest(episode)}
+ 
+@@ -327,7 +341,9 @@
+                     if prior['event_ref']!=ev or prior['experience_ref']!=ex:continue
+                     earlier=_performed_material_course(owner,prior,op,trial=trial)
+                     if (not earlier or earlier['clock']>=later['clock']
+-                            or earlier['world_request']['material_object_ref']==later['world_request']['material_object_ref']
++                            or earlier['option_ref']==later['option_ref']
++                            or (earlier['world_request']['material_object_ref']==later['world_request']['material_object_ref']
++                                and not (earlier.get('open_material_route') and later.get('open_material_route')))
+                             or prior['received_material_variation']['act_ref']==q['received_material_variation']['act_ref']):continue
+                     basis={'actor':aid,'material_object_ref':obj,'origin_event':event_ref,
+                         'origin_experience_ref':experience_ref,'possible_end_ref':end['id'],

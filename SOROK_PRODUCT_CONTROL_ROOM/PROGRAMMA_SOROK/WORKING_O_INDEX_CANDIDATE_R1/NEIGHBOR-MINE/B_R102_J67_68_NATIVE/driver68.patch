@@ -1,0 +1,72 @@
+--- a/driver67.py
++++ b/driver68.py
+@@ -14,7 +14,7 @@
+     if not ok:raise RuntimeError(why)
+ 
+ def arm(db,mode):
+-    state={'stage':'practice','offers':[],'trial':[],'end_offer':[]}
++    state={'stage':'practice','offers':[],'trial':[],'end_offer':[],'investment_offer':[]}
+     def policy(task,p):
+         if task=='expression':return {'task':task,'surface':'Ordinary life.'}
+         who=p['actor']['id'];stage=state['stage']
+@@ -26,13 +26,19 @@
+                 if stage=='later':
+                     state['trial']=cp(p.get('possible_end_trials',[]));state['offers']=cp(rows)
+                     require(len(state['trial'])==int(mode!='decline'),('trial offer',mode,state['trial']))
+-                    if mode=='admit':return {'task':task,'possible_end_trial_id':state['trial'][0]['trial_id']}
++                    if mode in ('admit','no_investment'):return {'task':task,'possible_end_trial_id':state['trial'][0]['trial_id']}
+                 return {'task':task,'practical_option_id':rows[0]['option_id']}
+             if who=='father' and stage=='other':
+                 rows=[q for q in p['practical_options'] if q['operation']=='TURN_OBJECT' and q.get('project_id') is None and q['world_request'].get('material_object_ref')=='tile']
+                 require(len(rows)==1,('other option',rows));return {'task':task,'practical_option_id':rows[0]['option_id']}
+             return {'task':task,'action':'WAIT'}
+         if task=='development':
++            if who=='nadia' and stage=='investment':
++                rows=[v for q in p.get('historically_possible_material_meanings',[]) if q['material_object_ref']=='tile' for v in q.get('historically_possible_play_trial_investments',[])]
++                state['investment_offer']=cp(rows)
++                require(len(rows)==int(mode in ('admit','no_investment')),('investment offer',mode,rows))
++                if mode=='admit':
++                    return {'task':task,'candidates':[{'kind':'INVEST_MATERIAL_OBJECT','material_object_ref':'tile','orientation':'SUSTAIN','material_play_investment_basis':rows[0]}]}
+             if who=='nadia' and stage=='other':
+                 rows=p.get('historically_possible_material_play_ends',[]);state['end_offer']=cp(rows)
+                 require(len(rows)==1,('end offer',rows))
+@@ -66,7 +72,7 @@
+         require(not w.get('public_notices') and not w.get('ordinary_occasion_charters'),'notice or charter exists')
+         require(len(state['trial'])==int(mode!='decline'),('open trial',state['trial']))
+         if mode!='decline':
+-            trials=a['possible_ends'][0].get('trial_history',[]);require(len(trials)==int(mode=='admit'),('actual selected trial',trials))
++            trials=a['possible_ends'][0].get('trial_history',[]);require(len(trials)==int(mode in ('admit','no_investment')),('actual selected trial',trials))
+             if trials:
+                 t=trials[0];require(t['selected_open_material_world_request']=={'operation':'TURN_OBJECT','addressed_party_ref':None,'material_object_ref':'tile'} and t.get('selected_occasion_option_ref') is None,'direct route not occasion')
+                 require(t['actor_experienced_status']=='PERFORMED','actual trial receipt')
+@@ -75,15 +81,28 @@
+                 cut=cp(a);next(p for p in cut['evidence_paths'] if p['event']==t['event_ref']).pop('provisional_end_trial_ref_analytic_only')
+                 require(not private_trial_path_matches(cut,t),'trial path cut')
+         require(ordinary_object_state(w,w['material_objects']['tile'])['face']==1,'ordinary material change')
++        state['stage']='investment';q=r.step('nadia');require((q['attempt'],q['status'])==('TURN_OBJECT','PERFORMED'),q)
++        a=r.ledger.actor('nadia')[1];w=r.ledger.world()[1]
++        require(len(a['material_investments'])==int(mode=='admit'),('optional investment',a['material_investments']))
++        if mode=='admit':
++            from um_sorok_organism.material_investments import material_investment_standing
++            inv=a['material_investments'][0];basis=inv['material_play_investment_basis']
++            require(material_investment_standing(a,inv),'investment not standing')
++            earlier=basis['prior_trial_course'];later=basis['later_independent_course']
++            require(earlier['open_material_route'] and later['open_material_route'] and earlier['world_request']==later['world_request'] and earlier['option_ref']!=later['option_ref'],'distinct actual open courses, same object')
++            for course in (earlier,later):
++                cut=cp(a);next(p for p in cut['evidence_paths'] if p['event']==course['encounter']['event_ref']).pop('selected_open_material_play_course_analytic_only')
++                require(not material_investment_standing(cut,inv) and material_play_end_standing(cut,cut['possible_ends'][0]),'cut investment only')
++        require(ordinary_object_state(w,w['material_objects']['tile'])['face']==0,'separate later material change')
+         require(r.verify()['valid'],'ledger not valid')
+         final=(digest(w),a['body']);end_stands=bool(a['possible_ends'] and material_play_end_standing(a,a['possible_ends'][0]));require(end_stands==(mode!='decline'),'end afterlife')
+         snap=(r.ledger.world(),r.ledger.actors());r.close();r=ConstitutiveRuntime(str(db),semantic=ValidatingSemanticService(CallbackLLMProvider(policy)))
+         require((r.ledger.world(),r.ledger.actors())==snap and r.verify()['valid'],'cold restart')
+-        return {'mode':mode,'end_offer':len(state['end_offer']),'end_stands':end_stands,'open_option':len(state['offers']),'trial':len(state['trial']),'recorded':sum(len(e.get('trial_history',[])) for e in a['possible_ends']),'before_world':before[0],'after_world':final[0],'body':final[1],'events':r.verify()['events']}
++        return {'mode':mode,'end_offer':len(state['end_offer']),'end_stands':end_stands,'open_option':len(state['offers']),'trial':len(state['trial']),'investment_offer':len(state['investment_offer']),'investment':len(a['material_investments']),'recorded':sum(len(e.get('trial_history',[])) for e in a['possible_ends']),'before_world':before[0],'after_world':final[0],'body':final[1],'events':r.verify()['events']}
+     finally:r.close()
+ if __name__=='__main__':
+     results=[]
+-    for mode in ('admit','unselected','decline'):
++    for mode in ('admit','no_investment','unselected','decline'):
+         with TemporaryDirectory() as tmp:results.append(arm(Path(tmp)/'life',mode))
+     require(all(results[0][k]==q[k] for q in results[1:] for k in ('before_world','after_world','body')),'material comparison')
+     print(json.dumps(results,sort_keys=True,separators=(',',':')))
