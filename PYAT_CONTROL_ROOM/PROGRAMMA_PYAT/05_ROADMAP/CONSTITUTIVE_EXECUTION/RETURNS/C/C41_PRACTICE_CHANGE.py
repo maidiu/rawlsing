@@ -7,6 +7,7 @@ constrain each law independently. A comparison is not a reconstructed history.
 from dataclasses import dataclass, replace
 from C35_TARGET_FAMILY import capture, Snapshot
 from mastra.families import Event, Held, Inconsistent
+from C55_MATERIAL_OVERLAY import FutureOverlay, validate_overlay, restrict_prefix
 
 
 @dataclass(frozen=True)
@@ -84,6 +85,7 @@ class Continuation:
     warrant: str
     route_budget: int = 128
     coverage_budget: int = 0  # zero preserves existential-only reader
+    material: FutureOverlay | None = None
 
 
 @dataclass(frozen=True)
@@ -132,6 +134,8 @@ def _validate_continuation(course,premise,admitted):
         for _,member in course.courses: _validate_continuation(member,premise,admitted)
         if len({frozenset(c.withdrawn) for _,c in course.courses})!=1:
             raise Held('choice menu cannot vary independent controller withdrawal')
+        if len({c.material for _,c in course.courses})!=1:
+            raise Held('choice menu cannot vary independent material overlay')
         spec=course.information
         if spec is not None and (type(spec) is not ChoiceInformation or spec not in admitted
                 or spec.premise!=premise or type(spec.available_at) is not int
@@ -482,8 +486,12 @@ def _compare(studies,fields,premise,*,admitted,offers,history_budget,
         future=course if i==1 else None
         alternatives=tuple((w,None,None) for w in worlds)
         if future is not None:
-            extended=[]
+            extended=[]; restricted={}
             for key,member in _course_members(future):
+                if member.material is not None:
+                    validate_overlay(f,a.record,member.material,admitted)
+                    if not restricted:
+                        restricted={w.scope:restrict_prefix(f,w,member.material) for w in worlds}
                 if (any(k not in f.rules or f.rules[k].at<=a.record.through for k in member.demand)
                         or any(l.activity not in f.rules or f.rules[l.activity].at<=a.record.through
                                for l in member.model.links)
@@ -494,8 +502,10 @@ def _compare(studies,fields,premise,*,admitted,offers,history_budget,
                 # One actual minimal enabling set for one member; never
                 # splice schedules from different choice alternatives.
                 for w in worlds:
-                    options=w.options(member.demand,withdrawn=member.withdrawn,
-                                      budget=member.route_budget,cut_budget=1)
+                    active,absent=restricted[w.scope] if member.material is not None else (w,())
+                    if active is None: continue
+                    options=active.options(member.demand,withdrawn=member.withdrawn,forbidden=absent,
+                                          budget=member.route_budget,cut_budget=1)
                     if not options.exhaustive: raise Held('incomplete prospective route search')
                     extended.extend((w,route,key) for route in options.routes)
                     member_routes+=len(options.routes)
@@ -1032,6 +1042,11 @@ def read_modeled_course_context(context):
         item={'course_key':name,'state':row.state,'signatures':grades,
               **({'alternative_course_keys':[k for k,_ in course.courses]}
                  if type(course) is ContinuationChoice else {})}
+        overlay=_course_members(course)[0][1].material
+        if overlay is not None:
+            from hashlib import sha256
+            item['material_basis']={'grade':'INDEPENDENTLY_ADMITTED_MODELED_FUTURE_RESTRICTIONS',
+                                    'overlay_hash':sha256(repr(overlay).encode()).hexdigest()}
         if type(course) is ContinuationChoice and course.information is not None:
             analysis=coverage.information if coverage is not None else None
             if analysis is None:
