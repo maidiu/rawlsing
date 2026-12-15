@@ -1,0 +1,20 @@
+{
+  "kind": "RUH_R92_FIRST_NATIVE_RECEIVING_NOT_SELECTED",
+  "common_commit": "02e71fd8e45af91d44d9cff0478a6f58a8303d79",
+  "plan_blob": "4b830baf7159af2043adb8a10ee10af9962fefff",
+  "generator_blob": "36234d6eba17fc1d5425d275fcd958c69a0df2ad",
+  "base": {
+    "archive_sha256": "1854e335812a14d73f8d771632651dff355ac1617171c939ca0b138d2a3890d3",
+    "manifest": "09fbb960f17b6eb172ab6b7b4704694118c4e1743225047eaa1367b450278c63",
+    "db": "3ff1aa6846e1f9a1fcdfc7728336839b67b8d9d0343c83eca3d447f3c1bc652e",
+    "payloads": 1450
+  },
+  "runtime": {
+    "python": "3.13.5",
+    "sqlite": "3.46.1",
+    "zlib": "1.3.1"
+  },
+  "known_output": {},
+  "source_apply_r89_sha256": "4c1fff1d274049593e370845a9b69c5817503a2f0bf59826c22ef28c263203c2",
+  "scope": "R90 and R91 actual evidence, unselected; first output unknown until executed."
+}

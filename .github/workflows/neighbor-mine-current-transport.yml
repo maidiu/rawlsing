@@ -6,7 +6,7 @@ permissions:
   contents: read
 jobs:
   transport:
-    if: ${{ !contains(github.event.head_commit.message, '[r67-first-only]') && !contains(github.event.head_commit.message, '[r67-readback-only]') && !contains(github.event.head_commit.message, '[r68-first-only]') && !contains(github.event.head_commit.message, '[r68-publish-only]') && !contains(github.event.head_commit.message, '[r69-first-only]') && !contains(github.event.head_commit.message, '[r69-publish-only]') && !contains(github.event.head_commit.message, '[r70-first-only]') && !contains(github.event.head_commit.message, '[r70-publish-only]') && !contains(github.event.head_commit.message, '[r70-base-query-only]') && !contains(github.event.head_commit.message, '[r71-first-only]') && !contains(github.event.head_commit.message, '[r71-publish-only]') && !contains(github.event.head_commit.message, '[r72-first-only]') && !contains(github.event.head_commit.message, '[r72-publish-only]') && !contains(github.event.head_commit.message, '[r73-first-only]') && !contains(github.event.head_commit.message, '[r73-publish-only]') && !contains(github.event.head_commit.message, '[r74-first-only]') && !contains(github.event.head_commit.message, '[r74-publish-only]') && !contains(github.event.head_commit.message, '[r75-first-only]') && !contains(github.event.head_commit.message, '[r75-publish-only]') && !contains(github.event.head_commit.message, '[r76-first-only]') && !contains(github.event.head_commit.message, '[r76-publish-only]') && !contains(github.event.head_commit.message, '[r77-first-only]') && !contains(github.event.head_commit.message, '[r77-publish-only]') && !contains(github.event.head_commit.message, '[r78-first-only]') && !contains(github.event.head_commit.message, '[r78-publish-only]') && !contains(github.event.head_commit.message, '[r79-first-only]') && !contains(github.event.head_commit.message, '[r79-publish-only]') && !contains(github.event.head_commit.message, '[r80-first-only]') && !contains(github.event.head_commit.message, '[r80-publish-only]') && !contains(github.event.head_commit.message, '[r81-first-only]') && !contains(github.event.head_commit.message, '[r81-publish-only]') && !contains(github.event.head_commit.message, '[r82-first-only]') && !contains(github.event.head_commit.message, '[r82-publish-only]') && !contains(github.event.head_commit.message, '[r83-first-only]') && !contains(github.event.head_commit.message, '[r83-publish-only]') && !contains(github.event.head_commit.message, '[r84-first-only]') && !contains(github.event.head_commit.message, '[r84-publish-only]') && !contains(github.event.head_commit.message, '[r84-court-only]') && !contains(github.event.head_commit.message, '[r85-m1-native-only]') && !contains(github.event.head_commit.message, '[r85-first-only]') && !contains(github.event.head_commit.message, '[r85-publish-only]') && !contains(github.event.head_commit.message, '[r85-m1-diagnostic-only]') && !contains(github.event.head_commit.message, '[r86-m1-native-only]') && !contains(github.event.head_commit.message, '[r86-care-fixture-diagnostic-only]') && !contains(github.event.head_commit.message, '[r86-care-complete-checkout-only]') && !contains(github.event.head_commit.message, '[r86-first-only]') && !contains(github.event.head_commit.message, '[r86-publish-only]') && !contains(github.event.head_commit.message, '[r87-first-only]') && !contains(github.event.head_commit.message, '[r87-publish-only]') && !contains(github.event.head_commit.message, '[r87-reciprocal-only]') && !contains(github.event.head_commit.message, '[r88-follow-only]') && !contains(github.event.head_commit.message, '[r88-prior-only]') && !contains(github.event.head_commit.message, '[r88-first-only]') && !contains(github.event.head_commit.message, '[r88-publish-only]') && !contains(github.event.head_commit.message, '[r89-recursive-only]') && !contains(github.event.head_commit.message, '[r89-first-only]') && !contains(github.event.head_commit.message, '[r90-whole-life-only]') && !contains(github.event.head_commit.message, '[r91-typed-only]') && !contains(github.event.head_commit.message, '[r93-hb-native-only]') }}
+    if: ${{ !contains(github.event.head_commit.message, '[r67-first-only]') && !contains(github.event.head_commit.message, '[r67-readback-only]') && !contains(github.event.head_commit.message, '[r68-first-only]') && !contains(github.event.head_commit.message, '[r68-publish-only]') && !contains(github.event.head_commit.message, '[r69-first-only]') && !contains(github.event.head_commit.message, '[r69-publish-only]') && !contains(github.event.head_commit.message, '[r70-first-only]') && !contains(github.event.head_commit.message, '[r70-publish-only]') && !contains(github.event.head_commit.message, '[r70-base-query-only]') && !contains(github.event.head_commit.message, '[r71-first-only]') && !contains(github.event.head_commit.message, '[r71-publish-only]') && !contains(github.event.head_commit.message, '[r72-first-only]') && !contains(github.event.head_commit.message, '[r72-publish-only]') && !contains(github.event.head_commit.message, '[r73-first-only]') && !contains(github.event.head_commit.message, '[r73-publish-only]') && !contains(github.event.head_commit.message, '[r74-first-only]') && !contains(github.event.head_commit.message, '[r74-publish-only]') && !contains(github.event.head_commit.message, '[r75-first-only]') && !contains(github.event.head_commit.message, '[r75-publish-only]') && !contains(github.event.head_commit.message, '[r76-first-only]') && !contains(github.event.head_commit.message, '[r76-publish-only]') && !contains(github.event.head_commit.message, '[r77-first-only]') && !contains(github.event.head_commit.message, '[r77-publish-only]') && !contains(github.event.head_commit.message, '[r78-first-only]') && !contains(github.event.head_commit.message, '[r78-publish-only]') && !contains(github.event.head_commit.message, '[r79-first-only]') && !contains(github.event.head_commit.message, '[r79-publish-only]') && !contains(github.event.head_commit.message, '[r80-first-only]') && !contains(github.event.head_commit.message, '[r80-publish-only]') && !contains(github.event.head_commit.message, '[r81-first-only]') && !contains(github.event.head_commit.message, '[r81-publish-only]') && !contains(github.event.head_commit.message, '[r82-first-only]') && !contains(github.event.head_commit.message, '[r82-publish-only]') && !contains(github.event.head_commit.message, '[r83-first-only]') && !contains(github.event.head_commit.message, '[r83-publish-only]') && !contains(github.event.head_commit.message, '[r84-first-only]') && !contains(github.event.head_commit.message, '[r84-publish-only]') && !contains(github.event.head_commit.message, '[r84-court-only]') && !contains(github.event.head_commit.message, '[r85-m1-native-only]') && !contains(github.event.head_commit.message, '[r85-first-only]') && !contains(github.event.head_commit.message, '[r85-publish-only]') && !contains(github.event.head_commit.message, '[r85-m1-diagnostic-only]') && !contains(github.event.head_commit.message, '[r86-m1-native-only]') && !contains(github.event.head_commit.message, '[r86-care-fixture-diagnostic-only]') && !contains(github.event.head_commit.message, '[r86-care-complete-checkout-only]') && !contains(github.event.head_commit.message, '[r86-first-only]') && !contains(github.event.head_commit.message, '[r86-publish-only]') && !contains(github.event.head_commit.message, '[r87-first-only]') && !contains(github.event.head_commit.message, '[r87-publish-only]') && !contains(github.event.head_commit.message, '[r87-reciprocal-only]') && !contains(github.event.head_commit.message, '[r88-follow-only]') && !contains(github.event.head_commit.message, '[r88-prior-only]') && !contains(github.event.head_commit.message, '[r88-first-only]') && !contains(github.event.head_commit.message, '[r88-publish-only]') && !contains(github.event.head_commit.message, '[r89-recursive-only]') && !contains(github.event.head_commit.message, '[r89-first-only]') && !contains(github.event.head_commit.message, '[r90-whole-life-only]') && !contains(github.event.head_commit.message, '[r91-typed-only]') && !contains(github.event.head_commit.message, '[r93-hb-native-only]') && !contains(github.event.head_commit.message, '[r92-first-only]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -2334,3 +2334,50 @@ jobs:
           if [ "${{ matrix.mode }}" = optimized ]; then mode="-O"; fi
           python $mode -B -m unittest -v tests.test_ag104r_remunerated_cultural_course.RemuneratedCulturalCourse.test_remunerated_singing_care_concern_does_not_inhibit_unpaid_song
           git diff --exit-code
+
+  r92-first:
+    if: ${{ contains(github.event.head_commit.message, '[r92-first-only]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R92/
+      - uses: actions/download-artifact@v4
+        with:
+          name: neighbor-mine-r89-first-candidate
+          run-id: 49453455644
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/r89-exact-input
+      - name: R92 exact native first execution
+        run: |
+          docker run --rm -v "$GITHUB_WORKSPACE:/repo:ro" -v "$RUNNER_TEMP:/out" debian:13-slim sh -ec '
+            apt-get update -qq
+            apt-get install -y -qq --no-install-recommends python3
+            python3 -B /repo/SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R92/first_execution.py /out/r89-exact-input/NAHAG_R89.zip /out/r92-candidate
+          '
+      - uses: actions/upload-artifact@v4
+        with:
+          name: neighbor-mine-r92-first-candidate
+          path: ${{ runner.temp }}/r92-candidate/
+          if-no-files-found: error
+          retention-days: 30
+          compression-level: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: neighbor-mine-r92-first-candidate
+          path: ${{ runner.temp }}/r92-returned
+      - name: R92 raw artifact roundtrip and cold query
+        run: |
+          docker run --rm -v "$GITHUB_WORKSPACE:/repo:ro" -v "$RUNNER_TEMP:/out" debian:13-slim sh -ec '
+            apt-get update -qq
+            apt-get install -y -qq --no-install-recommends python3
+            python3 -B /repo/SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R92/readback.py /out/r92-returned/NAHAG_R92.zip /out/r92-candidate/FIRST_EXECUTION_RECEIPT.json
+          '
+
+
