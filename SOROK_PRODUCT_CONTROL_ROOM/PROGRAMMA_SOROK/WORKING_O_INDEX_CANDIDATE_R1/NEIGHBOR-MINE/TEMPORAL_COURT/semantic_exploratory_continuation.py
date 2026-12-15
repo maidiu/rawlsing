@@ -42,6 +42,12 @@ class ContinuingHousehold(unittest.TestCase):
                     if ctl['phase']=='call' and p['actor']['id']=='mother':
                         out=model_bridge(task,p,'mother_response');ctl['model_mother']=deepcopy(out);return out
                     return {'task':task,'action':'REFUSE'}
+                if p['actor']['id']=='nadia' and ctl['phase']=='wider_life':
+                    out=model_bridge(task,p,'wider_life')
+                    selected=[q for q in p['practical_options'] if q['option_id']==out.get('practical_option_id')]
+                    ctl['wider_operation']=selected[0]['operation'] if selected else out.get('action')
+                    ctl['wider_proposal']=deepcopy(out)
+                    return out
                 if p['actor']['id']=='nadia' and ctl['phase']=='after_exploration':
                     recruited={f['id'] for f in p['situated']['recruited']}
                     self.assertTrue(set(ctl['all_cycle_affects']+ctl['exploration_affect_refs'])<=recruited)
@@ -82,6 +88,10 @@ class ContinuingHousehold(unittest.TestCase):
             self.assertEqual(task,'development')
             if p['actor']['id']=='nadia':
                 offers=p.get('historically_possible_lived_affects',[])
+                if ctl['phase']=='wider_life':
+                    out=model_bridge(task,p,'wider_development')
+                    ctl['wider_development']=deepcopy(out)
+                    return out
                 if ctl['phase']=='next' and p['experience'].get('own_action')=='PRACTICE':
                     out=model_bridge(task,p,'exploration_development');ctl['exploration_development']=deepcopy(out);return out
                 if ctl['phase']=='final_feed':
@@ -348,11 +358,33 @@ class ContinuingHousehold(unittest.TestCase):
             row['after_exploration']={'attempt':after['attempt'],'status':after['status'],'before_body':before,'after_body':final_child['body'],'recruited':ctl['after_recruited'],'receipt':after.get('receipt'),'own_practice_cut_invalidates_only_new':True}
             row.update(exploration_result=ctl['exploration_result'],next_act={'attempt':next_result['attempt'],'status':next_result['status'],'recruited':ctl['next_recruited']},model_mother=ctl.get('model_mother'),cycle_affect_refs=ctl['all_cycle_affects'],new_parent=source_parent,cross_setting=cross,recovery=recovered,root_orientations=sorted(orient_set),root_count=len(new_roots),feed_orientation=feed_orientation,conflict_choice=conflict_choice,orientation=orientation,adult_orientation=adult_orientation,preworld=preworld,received_offer=len(ctl['received_offers']),root_formed=original_child_form,adult_offers=len(ctl['adult_offers']),adult_formed=adult_formed,adult_basis=ctl['adult_basis'],adult_follow=adult_follow,adult_choice=ctl.get('adult_choice'),child_generic_obstruction_offers=len(ctl['child_obstruction_offers']),later_care_root=care_root,annotation=ctl.get('annotation'),later_attempt=xx['attempt'],later_status=xx['status'],later_affect=len(later),comfort_before=before_comfort,comfort_after=after_comfort)
             print('MODEL_EXPLORATION_CONTINUATION_NATIVE',json.dumps(row,sort_keys=True),flush=True)
+            # New continuation: the same settled actor/world/event ledger, not a reset.
+            old=(w(),r.ledger.actors(),r.ledger.events())
+            r.close();r=open_rt()
+            self.assertEqual((w(),r.ledger.actors(),r.ledger.events()),old)
+            ctl['phase']='wider_life'
+            try:wide=r.step('nadia')
+            except CaptureComplete as exc:
+                self.assertEqual((w(),r.ledger.actors(),r.ledger.events()),old)
+                self.assertTrue(r.verify()['valid'])
+                print('MODEL_WIDER_CAPTURE_ABORT_NO_COMMIT',str(exc),flush=True)
+                return {'capture':str(exc)}
+            self.assertEqual(wide['attempt'],ctl['wider_operation'])
+            self.assertTrue(r.verify()['valid'])
+            a=r.ledger.actor('nadia')[1]
+            for f in cycle_affects+newly_formed:
+                self.assertTrue(lived_affect_standing(materialize(a,w()),f))
+            row['wider_life']={'attempt':wide['attempt'],'status':wide['status'],
+                'proposal':ctl['wider_proposal'],'development':ctl.get('wider_development'),
+                'body_before':final_child['body'],'body_after':a['body'],
+                'new_form_ids':sorted(set(a['forms'])-set(final_child['forms'])),
+                'clock_before':old[0]['clock'],'clock_after':w()['clock']}
+            print('MODEL_WIDER_LIFE_NATIVE',json.dumps(row['wider_life'],sort_keys=True),flush=True)
             return row
         finally:r.close()
     def test_ordinary_household_reproduction(self):
         rows=[]
         with tempfile.TemporaryDirectory() as d:
             row=self.arm(Path(d)/'life',False,3,'APPROACH','APPROACH','WITHHOLD','MODEL')
-            self.assertTrue(row.get('capture') in ('actor_attempt','mother_response','development','child_next','exploration_development','after_exploration') or row['later_attempt'] in ('SIGNAL','WAIT'))
+            self.assertTrue(row.get('capture') in ('actor_attempt','mother_response','development','child_next','exploration_development','after_exploration','wider_life','wider_development') or row['later_attempt'] in ('SIGNAL','WAIT'))
 if __name__=='__main__':unittest.main()
