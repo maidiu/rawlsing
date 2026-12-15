@@ -72,15 +72,25 @@ class CulturalCompound(unittest.TestCase):
             a=r.ledger.actor('nadia')[1];w=r.ledger.world()[1];self.assertEqual('cultural-attention' in a['forms'],mode=='accept')
             if mode=='accept':
                 f=a['forms']['cultural-attention'];b=f['historical_formation'];self.assertTrue(historical_form_standing(world_qualified_formation_view(w,a),f));self.assertEqual(b['exercised_cultural_inquiry_use'],s['cultural']);self.assertEqual(len(b['prior_episodes']),2)
-                world_uses=b['exact_composition_world_receipts']['cultural_inquiry_occurrences']['occurrences'];self.assertEqual(set(world_uses),{'demonstration','acquisition_inquiry','exercised_inquiry'})
-                for receipt in world_uses.values():
-                    damaged=deepcopy(w);damaged['public_history']=[q for q in damaged['public_history'] if q.get('primary_occurrence_cue_ref')!=receipt['sign_ref']]
-                    self.assertFalse(historical_form_standing(world_qualified_formation_view(damaged,a),f))
                 damaged=deepcopy(a);damaged['forms'][f['id']]['historical_formation']['exact_composition_world_receipts'].pop('cultural_inquiry_occurrences');self.assertFalse(historical_form_standing(damaged,damaged['forms'][f['id']]))
                 cut=deepcopy(a);cut['cultural_demonstrations']=[];self.assertFalse(historical_form_standing(world_qualified_formation_view(w,cut),f));self.assertTrue(historical_form_standing(cut,cut['forms']['own-practice']))
                 cut=deepcopy(a);cut['evidence_paths']=[p for p in cut['evidence_paths'] if p.get('event')!=s['cultural']['event_ref']];self.assertFalse(historical_form_standing(cut,f))
+                receipts=b['exact_composition_world_receipts']['cultural_inquiry_occurrences']['occurrences']
+                self.assertEqual(set(receipts),{'demonstration','acquisition_inquiry','independent_making','exercised_inquiry'})
+                for label,receipt in receipts.items():
+                    cut=deepcopy(w);cut['public_history']=[row for row in cut['public_history'] if row.get('primary_occurrence_cue_ref')!=receipt['sign_ref']]
+                    self.assertLess(len(cut['public_history']),len(w['public_history']),label)
+                    view=world_qualified_formation_view(cut,a);self.assertFalse(historical_form_standing(view,f),label)
+                    self.assertTrue(historical_form_standing(view,a['forms']['own-practice']),label)
+                s['culture_signs']=[x['sign_ref'] for x in receipts.values()]
             r.close();r=ConstitutiveRuntime(str(db),semantic=svc);s['stage']='later';self.assertEqual(r.step('nadia')['attempt'],'ORIENT' if mode=='accept' else 'WAIT')
             s['stage']='further';self.assertEqual(r.step('nadia')['status'],'PERFORMED');a=r.ledger.actor('nadia')[1];self.assertEqual('cultural-pause' in a['forms'],mode=='accept');self.assertFalse(a['projects']);self.assertTrue(r.verify()['valid'])
+            if mode=='accept':
+                w=r.ledger.world()[1];f=a['forms']['cultural-pause'];self.assertTrue(historical_form_standing(world_qualified_formation_view(w,a),f))
+                for sign in s['culture_signs']:
+                    cut=deepcopy(w);cut['public_history']=[row for row in cut['public_history'] if row.get('primary_occurrence_cue_ref')!=sign]
+                    self.assertFalse(historical_form_standing(world_qualified_formation_view(cut,a),f))
+
         finally:r.close()
     def test_cultural_exercise_and_own_practice(self):
         for mode in ('accept','decline','no_reference'):

@@ -640,6 +640,24 @@ def qualified_cultural_inquiry_occurrences(world,owner,use):
         out[label]={'sign_ref':sign,'actor':actor,'operation':op,'object_ref':obj,
                     'clock':row['clock'],'occurrence_digest':digest(row)}
     if not out['demonstration']['clock']<out['acquisition_inquiry']['clock']<out['exercised_inquiry']['clock']:return None
+    if use.get('source_kind')=='ACTUALLY_EXERCISED_CROSS_OBJECT_ATTENTION':
+        # The new thing was not merely present: the historically qualified
+        # selection recruited through this particular Other's actual making.
+        # Reuse its retained actor-local nomination, not current object title.
+        path=_one([p for p in _history(owner,'evidence_paths') if p.get('event')==use.get('event_ref')
+                   and p.get('experience_ref')==use.get('experience_ref')])
+        nomination=(path or {}).get('selected_cross_object_attention_analytic_only')
+        if not isinstance(nomination,dict):return None
+        sign=nomination.get('current_making_sign_ref')
+        maker=nomination.get('particular_other_ref')
+        clock=nomination.get('as_of_clock')
+        row=_one([q for q in world.get('public_history',[]) if q.get('primary_occurrence_cue_ref')==sign])
+        if (not isinstance(sign,str) or not sign or not row or maker!=use.get('speaker_ref') or maker==aid
+                or row.get('actor')!=maker or row.get('action')!='MAKE_OBJECT' or row.get('status')!='PERFORMED'
+                or row.get('worked_material_object_ref')!=use.get('object_ref') or type(clock) is not int
+                or row.get('clock')!=clock or not out['acquisition_inquiry']['clock']<clock<out['exercised_inquiry']['clock']):return None
+        out['independent_making']={'sign_ref':sign,'actor':maker,'operation':'MAKE_OBJECT',
+            'object_ref':use['object_ref'],'clock':clock,'occurrence_digest':digest(row)}
     b={'use_ref':use['id'],'actor':aid,'occurrences':out,'not_actor_knowledge_or_permission':True}
     return {'id':stable_id('exercised_cultural_inquiry_occurrences',b),**b}
 
