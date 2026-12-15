@@ -747,12 +747,25 @@ def _symbolic_edge_identity(link):
             ('id','source','target','relation','contexts','origin','historically_reconstitutive_edge','evidence')}
 
 
+def _symbolic_revision_identity(history):
+    """The exact qualified single-setting prefix, not a new revision owner."""
+    if not history:return {}
+    last=history[-1]
+    revision=last.get('reconstitutive_revision')
+    if (not isinstance(revision,dict) or not isinstance(revision.get('id'),str)
+            or not isinstance(last.get('event'),str)):return None
+    return {'operative_revision_ref':revision['id'],
+            'operative_revision_event_ref':last['event'],
+            'operative_revision_prefix_digest':digest(history)}
+
+
 def freeze_symbolic_course_edges(constitution,situated,location):
     """Compact pre-world witness using the existing qualified graph.
 
-    Original positive routes and actually co-recruited competition qualify.
-    Competition does not recruit the target. No revised, quarantined or
-    vetoed route qualifies; co-recruitment is not necessary-cause proof.
+    Positive routes and actually co-recruited competition qualify, including
+    a native qualified single-setting revision prefix. Competition does not
+    recruit the target. Contextual revaluations, quarantine and veto remain
+    excluded; co-recruitment is not necessary-cause proof.
     """
     from .relational_metabolism import situated_relation_links,quarantine_pairs
     active={q['id'] for q in situated['recruited']}
@@ -768,7 +781,9 @@ def freeze_symbolic_course_edges(constitution,situated,location):
                 or link.get('relation') not in _SYMBOLIC_PARTICIPATION_EDGES
                 or link.get('contexts')!=[location]
                 or link.get('historically_reconstitutive_edge') is not True
-                or link.get('relational_history') or link.get('contextual_revaluations')):continue
+                or link.get('contextual_revaluations')):continue
+        revision=_symbolic_revision_identity(link.get('relational_history',[]))
+        if revision is None:continue
         competition=link['relation']=='COMPETES'
         if competition and not any(q.get('a')==source and q.get('b')==target and q.get('reason')=='ADMITTED_COMPETITION' for q in situated.get('disagreements',[])):continue
         f=forms[source];formation=f.get('historical_formation') or {}
@@ -778,18 +793,20 @@ def freeze_symbolic_course_edges(constitution,situated,location):
              'edge_digest':digest(_symbolic_edge_identity(link)),
              'mediator_meaning_digest':digest(f['content']),
              **({'competing_relation':'COMPETES'} if competition else {}),
+             **revision,
              'not_sole_cause_or_actor_self_account':True}
         out.append({'id':stable_id('symbolic_course_edge',row),**row})
     return sorted(out,key=lambda q:q['id'])[:16]
 
 
 def _historical_symbolic_edge(actor,row,path_index,*,source_stands=None):
-    """Read only the claimed edge's original version, never future effects.
+    """Reconstruct the native qualified relation as of the source exercise.
 
     A later valid revision need not erase a power constituted earlier.
-    Revised-at-choice routes are outside this initial construction.
+    No present-day edge substitution or inference from a missing revision.
     """
-    from .historical_formation import reconstitutive_link_standing
+    from .historical_formation import (reconstitutive_link_standing,
+                                       project_reconstitutive_relation_revisions)
     links=[q for q in actor.get('links',[]) if q.get('id')==row.get('edge_ref')]
     if len(links)!=1:return False
     link=links[0]
@@ -803,18 +820,32 @@ def _historical_symbolic_edge(actor,row,path_index,*,source_stands=None):
             or len(link.get('origin',[]))!=1 or order.get(link['origin'][0],path_index)>=path_index):return False
     hist=link.get('relational_history',[])
     local=link.get('contextual_revaluations',[])
-    if any(order.get(q.get('event'),-1)<path_index for q in hist):return False
     if any(order.get(q.get('event_ref'),-1)<path_index for q in local):return False
+    # Same-event revisions are admitted after the pre-world choice. Preserve
+    # their future effects without reading them into the earlier exercise.
+    ranks=[order.get(q.get('event'),-1) for q in hist]
+    if any(rank<=order[link['origin'][0]] for rank in ranks) or ranks!=sorted(ranks):return False
+    prefix=[q for q,rank in zip(hist,ranks) if rank<path_index]
     initial=copy(link)
     if hist:
         initial['relation']=hist[0].get('relation')
         initial['contexts']=hist[0].get('contexts')
     initial.pop('relational_history',None);initial.pop('contextual_revaluations',None)
-    return (initial.get('relation') in _SYMBOLIC_PARTICIPATION_EDGES
-            and (row.get('competing_relation')=='COMPETES' if initial['relation']=='COMPETES' else 'competing_relation' not in row)
-            and initial.get('contexts')==[row.get('location')]
-            and digest(_symbolic_edge_identity(initial))==row.get('edge_digest')
-            and reconstitutive_link_standing(actor,initial,**({'source_stands':source_stands} if source_stands is not None else {})))
+    if not reconstitutive_link_standing(actor,initial,**({'source_stands':source_stands} if source_stands is not None else {})):return False
+    projected=initial
+    if prefix:
+        version=copy(initial)
+        version['relational_history']=copy(prefix)
+        projected=project_reconstitutive_relation_revisions(actor,version)
+        if projected.get('relational_history')!=prefix:return False
+    revision=_symbolic_revision_identity(prefix)
+    if revision is None or {k:row[k] for k in ('operative_revision_ref','operative_revision_event_ref',
+            'operative_revision_prefix_digest') if k in row}!=revision:return False
+    return (projected.get('relation') in _SYMBOLIC_PARTICIPATION_EDGES
+            and (row.get('competing_relation')=='COMPETES' if projected['relation']=='COMPETES'
+                 else 'competing_relation' not in row)
+            and projected.get('contexts')==[row.get('location')]
+            and digest(_symbolic_edge_identity(projected))==row.get('edge_digest'))
 
 
 def symbolic_participation_sources(owner,event,experience_ref,*,expected=None,source_stands=None):
