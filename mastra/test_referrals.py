@@ -160,3 +160,68 @@ def test_unnamed_local_failure_under_pooled_tolerance(tmp_path,monkeypatch):
     s.meanings["W"] = replace(s.meanings["W"],edition="revised")
     with pytest.raises(Held,match="conditional reporting scope"):
         confront(s,[(f,a)],offers=())
+
+
+@pytest.mark.parametrize("shift",[False,True])
+def test_hiring_after_succession(tmp_path,monkeypatch,shift):
+    from mastra.inquiry import Study
+    from mastra.referrals import HistoricalAccount
+    from mastra.test_succession import stage,joint
+    e,s = reports(tmp_path,monkeypatch,shift)
+    _,template = account(s)
+    old = stage(Field("market","before",2,{"ticket":0},[
+        Activity("early",0,("board",),"unmarked entrance",yields={"ticket":1}),
+        Activity("patron",2,("patron",),"sponsorship",yields={"ticket":1}),
+        Activity("hire",3,("firm",),"hire",uses={"ticket":1})]),0,"firm")
+
+    def case(union=False,direct=False,missed=True):
+        rules = [Activity("sponsor",2,("patron",),"renewal",yields={"pass":1}),
+                 Activity("appoint",3,("firm",),"terms",uses={"pass":1})]
+        if union:
+            rules.append(Activity("delegate",2,("union",),"agreement",yields={"pass":1}))
+        if direct:
+            rules.append(Activity("exam",2,("agency",),"new exam",yields={"pass":1}))
+        later = stage(Field("market","after",3,{"pass":0},rules),1,"board")
+        before = replace(old,records=(replace(old.records[0],decisions=(("early",False),)),)) if missed else old
+        rev = joint(before,later,(("patron","sponsor" if not direct else None),
+                                 ("hire","appoint")),(("pass","ticket"),))
+        history = HistoricalAccount(rev)
+        def report(k):
+            return Report(k,s.refs[k],s.meanings[k],"applicant","reformed round",
+                          "generated successor reporting rule")
+        markers = (("sponsor",report("P")),)
+        if union:
+            markers += (("delegate",report("Q")),)
+        return history,Account("successor",history.scope,s.basis_ref,("appoint",),report("Y"),
+                               markers,F(0),"all compatible successor appointments")
+    cases = (case(),case(union=True),case(direct=True),case(missed=False))
+    with pytest.raises(Held,match="unbound account"):
+        confront(s,[(cases[0][0],template)],offers=())
+    log = []
+    def issue(q):
+        log.append(q)
+        return issue_followup(e,targets=q)[0]
+    trail = confront(s,cases,offers=("YPQ","YP","YQ"),issuer=issue,jobs=2)
+    a,b,c,d = trail[0].tests
+    assert a.clauses==({"P"},) and b.clauses==({"P","Q"},)
+    assert c.conclusion==d.conclusion=="NO_NECESSARY_REPORT"
+    assert log==[tuple("YP")]+([tuple("YPQ")] if shift else [])
+    assert s.calls==len(log)
+    a,b,c,d = trail[-1].tests
+    assert a.conclusion==b.conclusion==("CONTRADICTED" if shift else "NOT_CONTRADICTED")
+    assert a.observation[1]==(6,int(shift),int(shift))
+    assert b.observation[1]==(6,1,1) if shift else b.observation is None
+    e["path"].unlink()
+    cold = Study(s.cold,s.basis_ref,s.refs,s.meanings,s.positions)
+    cold.acquired.extend(s.acquired)
+    for axes in s.panels:
+        cold.learn(axes)
+    replay, = confront(cold,cases,offers=())
+    assert replay.grounds==trail[-1].grounds and cold.calls==0
+    assert [(t.clauses,t.observation,t.conclusion) for t in replay.tests]==[
+        (t.clauses,t.observation,t.conclusion) for t in trail[-1].tests]
+    limited, = confront(cold,cases[1:2],offers=(),route_budget=1)
+    assert limited.tests[0].conclusion=="UNSEARCHED_ROUTES"
+    cold.meanings["Q"] = replace(cold.meanings["Q"],edition="new population")
+    with pytest.raises(Held,match="interpretation"):
+        confront(cold,cases[1:2],offers=())

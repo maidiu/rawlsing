@@ -277,3 +277,67 @@ def confront(study,accounts,*,offers,issuer=None,jobs=0,route_budget=128):
         if not received:
             break
     return tuple(history)
+
+
+@dataclass(frozen=True)
+class HistoricalRoutes:
+    """Alternative evidence for a necessary report, with no policy claim."""
+    state: str
+    routes: tuple
+    exhaustive: bool
+    scope: tuple
+    # Each route retains its original scenario index. No population weights.
+    origins: tuple
+
+
+class HistoricalAccount:
+    """Material input to confront after institutional succession.
+
+    An Account bound to this scope asserts its own reporting implications
+    throughout the scored alternatives. No implication follows from succession.
+    """
+    def __init__(self, revision):
+        from copy import copy
+        from mastra.succession import Revision,identity
+        from mastra.horizon import Horizon
+        if type(revision) is not Revision:
+            raise Held("joined history required")
+        q = revision.inquiry
+        self.scope = (identity(q),revision.given)
+        self.rules = frozenset(q.fields[0].rules)
+        cut = q.records[0].through
+        Horizon._check_archive({f.scope:f for f in q.fields},cut,
+                               (*q.records,*revision.given),revision.admitted)
+        self.alternatives = []
+        for i,(f,r) in enumerate(zip(q.fields,q.records,strict=True)):
+            if f.scope!=r.scope or f.rules.keys()!=self.rules:
+                raise Held("unmatched historical account")
+            # Leave omissions free. Every feasible route contains a minimal
+            # route. Positive reporting markers persist on every extension.
+            world = copy(f)
+            world.solver = z.Solver()
+            world.solver.set(timeout=10000)
+            x = f.choices
+            world.solver.add(*f.solver.assertions(),*(x[k]==v for k,v in r.decisions))
+            if revision.given:
+                world.solver.add(z.Or(*(z.And(*(x[k]==v for k,v in p.decisions))
+                                        for p in revision.given if p.scope==f.scope)))
+            if world._sat():
+                self.alternatives.append((i,world))
+        if not self.alternatives:
+            raise Held("no compatible historical report case")
+
+    def options(self,demand,*,budget):
+        routes,origins = [],[]
+        complete = True
+        for i,world in self.alternatives:
+            # Even at the bound, check whether later rows are blocked.
+            result = world.options(demand,budget=max(1,budget-len(routes)))
+            part = result.routes[:budget-len(routes)]
+            routes.extend(part)
+            origins.extend([i]*len(part))
+            if not result.exhaustive or len(part)!=len(result.routes):
+                complete = False
+                break
+        state = "FEASIBLE" if routes else "BLOCKED_IN_MODEL" if complete else "UNSEARCHED"
+        return HistoricalRoutes(state,tuple(routes),complete,self.scope,tuple(origins))
