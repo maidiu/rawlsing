@@ -23,7 +23,7 @@ from .historical_collective_formation import received_collective_opening, possib
 from .historical_recovery_formation import received_resumed_care, possible_recovery_formation
 from .historical_witnessed_autonomy import received_witnessed_autonomy, possible_autonomy_formation
 from .historical_cross_setting import possible_cross_setting_concerns
-from .historical_work_care import possible_work_care_concerns
+from .historical_work_care import possible_work_care_concerns, possible_recurrent_work_care_concerns
 from .reflective_regulation import offer_private_rehearsals, perform_private_rehearsal, offer_private_comparisons
 from .historical_routine_reorganization import statement_method_world_view
 from .historical_routine_reorganization import possible_exercised_method_sources, possible_regulatory_methods,statement_method_issuers
@@ -2629,6 +2629,8 @@ class ConstitutiveRuntime:
                        method_view,experience,objective_ref,world=world)) else {}),
                 **({'historically_possible_work_care_concerns':work_care_concerns}
                    if (work_care_concerns:=possible_work_care_concerns(actors[aid],experience,objective_ref)) else {}),
+                **({'historically_possible_recurrent_work_care_concerns':recurrent_work_care}
+                   if (recurrent_work_care:=possible_recurrent_work_care_concerns(actors[aid],experience,objective_ref)) else {}),
                 **({'historically_possible_cross_setting_concerns':cross_setting_concerns}
                    if (cross_setting_concerns:=possible_cross_setting_concerns(actors[aid],experience,objective_ref)) else {}),
                 **({'historically_possible_ordinary_context_transfers':copy(transfers)}

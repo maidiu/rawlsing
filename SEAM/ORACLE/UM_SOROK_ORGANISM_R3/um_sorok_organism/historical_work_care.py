@@ -92,6 +92,80 @@ def _possible(actor,experience,event_ref):
     return []
 
 
+def _repeated_work_care_basis(owner,event_ref,experience_ref):
+    """Three actual non-overlapping work/care courses, not elapsed time.
+
+    Retain the incumbent H13 actor-local episode, project, cost, performed
+    participation and particular care-recipient qualifications for each
+    occurrence. Other activities may intervene, but an unqualified or
+    differently bound WORK/CARE breaks this particular recurrent course.
+    No extrapolation from frequency, employment labels or a shared address.
+    """
+    eps=_get(owner,'lived_genesis_episodes',[])
+    matches=[n for n,e in enumerate(eps) if e.get('event_ref')==event_ref
+             and e.get('experience_ref')==experience_ref and e.get('actor')==_aid(owner)]
+    if len(matches)!=1:return None
+    end=matches[0];care=_source(owner,eps[end],'CARE')
+    if not care:return None
+    # Sample the retained actual history at the acquisition cut, not today's
+    # latest roster. Three pairs suffice for a provisional opportunity only.
+    relevant=[]
+    for ep in reversed(eps[max(0,end-63):end+1]):
+        if ep.get('actor_felt_attempt') not in ('WORK','CARE'):continue
+        relevant.append(ep)
+        if len(relevant)==6:break
+    if len(relevant)!=6:return None
+    relevant.reverse()
+    if [e.get('actor_felt_attempt') for e in relevant]!=['WORK','CARE']*3:return None
+    rows=[]
+    for n in range(0,6,2):
+        pair=_basis(_aid(owner),_source(owner,relevant[n],'WORK'),_source(owner,relevant[n+1],'CARE'))
+        if not pair:return None
+        p,q=pair['work'],pair['care']
+        if (q['target']!=care['target'] or q['project_ref']!=care['project_ref']
+                or q['location']!=care['location']
+                or (rows and (p['project_ref']!=rows[0]['work']['project_ref']
+                              or p['clock']<=rows[-1]['care']['clock']))):return None
+        rows.append(pair)
+    ids=[v[k]['episode_ref'] for v in rows for k in ('work','care')]
+    events=[v[k]['event_ref'] for v in rows for k in ('work','care')]
+    if len(set(ids))!=6 or len(set(events))!=6 or rows[-1]['care']!=care:return None
+    fields={k:copy(v) for k,v in rows[-1].items() if k!='id'}
+    fields['recurrent_work_care_courses']=rows
+    fields['prior_episode_refs']=ids[:-1]
+    fields['not_inferred_wages_attachment_or_cumulative_bodily_cost']=True
+    return {'id':stable_id('recurrent_historical_work_care_concern',fields),**fields}
+
+
+def _recurrent_possible(actor,experience,event_ref):
+    if (experience.get('actor')!=actor['id'] or experience.get('own_action')!='CARE'
+            or experience.get('status')!='PERFORMED' or experience.get('participated') is not True):return []
+    b=_repeated_work_care_basis(actor,event_ref,experience['ref'])
+    if not b:return []
+    c=b['care']
+    if not {c['own_sign_ref'],c['presence_ref']}<={q['id'] for q in experience.get('perceived_cues',[])}:return []
+    if any((f.get('historical_formation') or {}).get('work_care_basis',{}).get('id')==b['id']
+           for f in actor.get('forms',{}).values()):return []
+    return [b]
+
+
+def possible_recurrent_work_care_concerns(actor,experience,event_ref):
+    """Personal handles only; no objective body deltas or institution books."""
+    out=[]
+    for b in _recurrent_possible(actor,experience,event_ref):
+        w,c=b['work'],b['care']
+        out.append({'id':b['id'],'location':c['location'],'recipient_ref':c['target'],
+                    'project_refs':[w['project_ref'],c['project_ref']],
+                    'care_sign_ref':c['own_sign_ref'],'recipient_presence_ref':c['presence_ref'],
+                    'prior_episode_refs':copy(b['prior_episode_refs']),
+                    'courses':[{'work_episode_ref':p['work']['episode_ref'],
+                                'care_episode_ref':p['care']['episode_ref'],
+                                'work_clock':p['work']['clock'],'care_clock':p['care']['clock']}
+                               for p in b['recurrent_work_care_courses']],
+                    'not_compulsory_conflict_or_resolution':True})
+    return out
+
+
 def possible_work_care_concerns(actor,experience,event_ref):
     # Only personal source handles, never body deltas or institution accounts.
     return [{'id':b['id'],'work_episode_ref':b['work']['episode_ref'],'care_sign_ref':b['care']['own_sign_ref'],
@@ -101,7 +175,8 @@ def possible_work_care_concerns(actor,experience,event_ref):
 
 
 def qualify_work_care(actor,experience,event_ref,candidate,form,formation):
-    b=_one([b for b in _possible(actor,experience,event_ref) if b['id']==candidate.get('work_care_basis_ref')])
+    b=_one([b for b in _possible(actor,experience,event_ref)+_recurrent_possible(actor,experience,event_ref)
+            if b['id']==candidate.get('work_care_basis_ref')])
     if not b:raise ValueError('WORK_CARE_UNQUALIFIED_SOURCE')
     w,c=b['work'],b['care'];effects={t.get('action') for t in form.get('tendencies',[])}
     if (form.get('kind') not in ('TENSION','RELATIONAL_INVESTMENT') or set(form.get('enables',[]))!={'WORK','CARE'}
@@ -112,11 +187,43 @@ def qualify_work_care(actor,experience,event_ref,candidate,form,formation):
             or not {c['own_sign_ref'],c['presence_ref']}<={r['ref'] for r in formation['received_signs']}
             or candidate.get('new_undertaking') is not None or candidate.get('source_links') or formation.get('source_form_refs')):
         raise ValueError('WORK_CARE_UNQUALIFIED_SCOPE_OR_MEANS')
+    if 'recurrent_work_care_courses' in b:
+        if (candidate.get('kind')!='ADD_FORM'
+                or set(candidate)!={'kind','form','formation_basis','activity_refs','work_care_basis_ref'}
+                or [q['ref'] for q in formation['prior_episodes']]!=b['prior_episode_refs']
+                or formation.get('retained_prior_episode_dependency') is not True
+                or formation.get('retained_current_receipt_dependency') is not True):
+            raise ValueError('RECURRENT_WORK_CARE_REQUIRES_ALL_ACTUAL_COURSES')
     return copy(b)
+
+
+def work_care_formation_standing(owner,form,formation):
+    """Retain the particular acquired meaning's actual recurrent roots."""
+    b=formation.get('work_care_basis')
+    if not work_care_standing(owner,b):return False
+    if 'recurrent_work_care_courses' not in b:return True
+    w,c=b['work'],b['care']
+    return (formation.get('event')==c['event_ref'] and formation.get('experience_ref')==c['experience_ref']
+            and [q.get('ref') for q in formation.get('prior_episodes',[])]==b['prior_episode_refs']
+            and formation.get('retained_prior_episode_dependency') is True
+            and formation.get('retained_current_receipt_dependency') is True
+            and set(formation.get('activity_refs',[]))=={w['project_ref'],c['project_ref']}
+            and set(formation.get('qualified_operations',[]))=={'WORK','CARE'}
+            and not formation.get('source_form_refs')
+            and {c['own_sign_ref'],c['presence_ref']}<={q.get('ref') for q in formation.get('received_signs',[])}
+            and form.get('kind') in ('TENSION','RELATIONAL_INVESTMENT')
+            and set(form.get('enables',[]))=={'WORK','CARE'}
+            and bool(form.get('tendencies'))
+            and {q.get('action') for q in form['tendencies']}<={'WORK','CARE'}
+            and form.get('scope')=={'locations':[c['location']],'counterpart':c['target']}
+            and form.get('cues')==[c['target']])
 
 
 def work_care_standing(owner,basis):
     if not isinstance(basis,dict) or basis.get('actor')!=_aid(owner):return False
+    if 'recurrent_work_care_courses' in basis:
+        c=basis.get('care') or {}
+        return _repeated_work_care_basis(owner,c.get('event_ref'),c.get('experience_ref'))==basis
     rows=[]
     for key,op in (('work','WORK'),('care','CARE')):
         r=basis.get(key) or {}

@@ -1781,8 +1781,8 @@ def _local_historical_form_standing(owner, form):
         from .historical_relational_formation import _basis_intact
         if not _basis_intact(owner,b):return False
     if (b:=formation.get('work_care_basis')) is not None:
-        from .historical_work_care import work_care_standing
-        if not work_care_standing(owner,b):return False
+        from .historical_work_care import work_care_formation_standing
+        if not work_care_formation_standing(owner,form,formation):return False
     if (b:=formation.get('symbolic_means_basis')) is not None:
         from .historical_symbolic_means import symbolic_basis_standing
         view=owner

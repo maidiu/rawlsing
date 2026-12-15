@@ -103,3 +103,90 @@ class WorkCareLife(unittest.TestCase):
             with self.subTest(mode=mode),tempfile.TemporaryDirectory() as d:self.arm(Path(d)/'life.db',mode)
     def test_forged_basis_atomic(self):
         with tempfile.TemporaryDirectory() as d:self.arm(Path(d)/'life.db','forged')
+
+    def recurrent_arm(self,path,mode):
+        state={'op':'WORK','cycle':0,'offers':[]}
+        def policy(task,p):
+            if task=='expression':return {'task':task,'surface':'Ordinary activity.'}
+            if p['actor']['id']!='mother':
+                return {'task':task,'action':'WAIT'} if task=='actor_attempt' else {'task':task,'candidates':[]}
+            if task=='actor_attempt':
+                op=state['op'];pid={'WORK':'work','CARE':'care'}.get(op)
+                if not pid:return {'task':task,'action':'WAIT'}
+                options=[q for q in p['practical_options'] if q['operation']==op and q.get('project_id')==pid
+                         and q['world_request'].get('addressed_party_ref')==(None if op=='WORK' else 'nadia')]
+                self.assertTrue(options)
+                return {'task':task,'practical_option_id':options[0]['option_id']}
+            if task!='development':raise AssertionError(task)
+            offers=p.get('historically_possible_recurrent_work_care_concerns',[])
+            if state['op']!='CARE':return {'task':task,'candidates':[]}
+            state['offers'].append(copy(offers))
+            if state['cycle']<2 or mode in ('abstain','interrupted'):
+                return {'task':task,'candidates':[]}
+            q,=offers
+            self.assertEqual(len(q['courses']),3)
+            self.assertEqual(len(set(q['prior_episode_refs'])),5)
+            self.assertNotIn('participation_digest',str(q))
+            prior=q['prior_episode_refs'] if mode!='cut_prior' else q['prior_episode_refs'][2:]
+            return {'task':task,'candidates':[{'kind':'ADD_FORM',
+                'work_care_basis_ref':'invented' if mode=='forge' else q['id'],
+                'formation_basis':{'experience_ref':p['experience']['ref'],
+                    'cue_refs':[q['care_sign_ref'],q['recipient_presence_ref']],
+                    'prior_episode_refs':prior,'source_form_refs':[],
+                    'retain_named_prior_episode_witnesses':True,'retain_current_receipt_witness':True},
+                'activity_refs':q['project_refs'],
+                'form':{'id':'recurrent-work-care','kind':'TENSION',
+                    'content':'Making a living and being there for Nadia recur together, but neither settles the other.',
+                    'cues':['nadia'],'enables':['WORK','CARE'],
+                    'scope':{'locations':['workshop'],'counterpart':'nadia'},
+                    'tendencies':[{'action':'WORK','polarity':'APPROACH'},
+                                  {'action':'WORK','polarity':'WITHHOLD'},
+                                  {'action':'CARE','polarity':'APPROACH'}]}}]}
+        svc=ValidatingSemanticService(CallbackLLMProvider(policy))
+        rt=ConstitutiveRuntime(str(path),semantic=svc)
+        try:
+            w=blank_world();w['accounts']['workshop_steward']=100.
+            a=adult('mother','Mother','workshop');a['body']['rest']=.99
+            a['projects']=[{'id':'work','object':'livelihood','means':['WORK'],'status':'active'},
+                          {'id':'care','object':'Nadia care','means':['CARE'],'addressed_party_ref':'nadia','status':'active'}]
+            n=newborn('nadia','Nadia','workshop');n['body']['comfort']=.1
+            rt.ledger.initialize(w,[a,n])
+            for j in range(3):
+                state.update(cycle=j,op='REST')
+                for _ in range(3):rt.step('mother',requested_action='REST')
+                state['op']='WORK'
+                q=rt.step('mother',requested_action='WORK') if j==1 and mode=='interrupted' else rt.step('mother')
+                self.assertEqual((q['attempt'],q['status']),('WORK','PERFORMED'))
+                state['op']='CARE'
+                if j==2 and mode in ('forge','cut_prior'):
+                    before=rt.ledger.world(),rt.ledger.actors(),rt.verify()['events']
+                    with self.assertRaises(InvalidDevelopment):rt.step('mother')
+                    self.assertEqual(before,(rt.ledger.world(),rt.ledger.actors(),rt.verify()['events']))
+                    return
+                q=rt.step('mother');self.assertEqual((q['attempt'],q['status']),('CARE','PERFORMED'))
+            self.assertEqual([bool(q) for q in state['offers']],[False,False,mode!='interrupted'])
+            a=rt.ledger.actor('mother')[1]
+            self.assertEqual('recurrent-work-care' in a['forms'],mode=='admit')
+            if mode=='admit':
+                from um_sorok_organism.historical_formation import historical_form_standing
+                f=a['forms']['recurrent-work-care'];b=f['historical_formation']['work_care_basis']
+                self.assertTrue(historical_form_standing(a,f))
+                rt.close();rt=ConstitutiveRuntime(str(path),semantic=svc)
+                a=rt.ledger.actor('mother')[1];world=rt.ledger.world()[1]
+                s=compose(materialize(a,world),actor_access(a,world))
+                self.assertIn(f['id'],{q['id'] for q in s.recruited})
+                self.assertTrue(any(q.get('action')=='WORK' for q in s.antagonisms))
+                for pair in b['recurrent_work_care_courses']:
+                    for key in ('work','care'):
+                        q=pair[key];cut=copy(a)
+                        cut['participation_history']=[p for p in cut['participation_history'] if p.get('event_ref')!=q['event_ref']]
+                        self.assertFalse(historical_form_standing(cut,f))
+                absent=copy(world);absent['positions']['nadia']='home'
+                self.assertNotIn(f['id'],{q['id'] for q in compose(materialize(a,absent),actor_access(a,absent)).recruited})
+            self.assertTrue(rt.verify()['valid'])
+        finally:rt.close()
+
+    def test_recurrent_work_care_acquisition_and_refusal(self):
+        for mode in ('admit','abstain','interrupted','forge','cut_prior'):
+            with self.subTest(mode=mode),tempfile.TemporaryDirectory() as d:
+                self.recurrent_arm(Path(d)/'life.db',mode)
