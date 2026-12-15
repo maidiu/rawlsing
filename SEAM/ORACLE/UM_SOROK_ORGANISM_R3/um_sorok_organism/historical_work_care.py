@@ -149,10 +149,72 @@ def _recurrent_possible(actor,experience,event_ref):
     return [b]
 
 
-def possible_recurrent_work_care_concerns(actor,experience,event_ref):
-    """Personal handles only; no objective body deltas or institution books."""
+def _world_recurrent_work_care_receipt(world,actor,basis):
+    """Exact objective work settlements and actual care occurrences.
+
+    Use the existing world claims/occurrences, not an imputed wage
+    understanding or the current employer's funds. Paid, partly paid and
+    entirely unpaid externally controlled work are distinct valid cases.
+    Never expose these analyst-side receipts to the semantic constructor.
+    """
+    from math import isfinite
+    try:
+        aid=_aid(actor)
+        if basis.get('actor')!=aid:return None
+        pairs=basis['recurrent_work_care_courses']
+        if len(pairs)!=3:return None
+        rows=[];seen=set()
+        for p in pairs:
+            work,care=p['work'],p['care'];occ={}
+            for k,src in (('WORK',work),('CARE',care)):
+                q=_one([q for q in world['public_history'] if q.get('primary_occurrence_cue_ref')==src['own_sign_ref']])
+                if (not q or (q.get('actor'),q.get('action'),q.get('status'),q.get('clock'),q.get('target'))!=
+                        (aid,k,'PERFORMED',src['clock'],src['target'])):return None
+                occ[k]=q
+            idx=occ['WORK'].get('material_claim_ref')
+            claims=world['material_claims']
+            if type(idx) is not int or not 1<=idx<=len(claims) or idx in seen:return None
+            seen.add(idx);claim=claims[idx-1]
+            if (claim.get('worker'),claim.get('site'),claim.get('clock'))!=(aid,work['location'],work['clock']-1):return None
+            if sum((q.get('worker'),q.get('clock'))==(aid,claim['clock']) for q in claims)!=1:return None
+            paid,due,unpaid=[claim[k] for k in ('wage','wage_due','wage_unpaid')]
+            if (not isinstance(claim.get('controller'),str) or claim['controller']==aid
+                    or claim.get('worker_control_of_output') is not False
+                    or not all(type(x) in (int,float) and isfinite(x) and x>=0 for x in (paid,due,unpaid))
+                    or due<=0 or paid>due or round(paid+unpaid,5)!=due):return None
+            rows.append({'work_event_ref':work['event_ref'],'care_event_ref':care['event_ref'],
+                         'work_occurrence_digest':digest(occ['WORK']),'care_occurrence_digest':digest(occ['CARE']),
+                         'material_claim_ref':idx,'material_claim_digest':digest(claim),
+                         'settlement_kind':'PAID' if unpaid==0 else 'UNPAID' if paid==0 else 'PARTIAL_PAYMENT'})
+        b={'actor':aid,'source_ref':basis['id'],'settlements':rows,
+           'not_actor_accessible_account_or_current_work_permission':True}
+        return {'id':stable_id('recurrent_work_care_world_receipt',b),**b}
+    except (KeyError,TypeError,ValueError,ArithmeticError):return None
+
+
+def issue_world_recurrent_work_care(world,actor,experience,event_ref):
     out=[]
     for b in _recurrent_possible(actor,experience,event_ref):
+        receipt=_world_recurrent_work_care_receipt(world,actor,b)
+        if receipt:out.append({**b,'objective_settlements':receipt})
+    return out
+
+
+def qualified_recurrent_work_care_refs(world,actor):
+    out=set()
+    for f in actor.get('forms',{}).values():
+        b=(f.get('historical_formation') or {}).get('work_care_basis') or {}
+        if 'recurrent_work_care_courses' not in b:continue
+        if (work_care_standing(actor,b) and _world_recurrent_work_care_receipt(world,actor,b)==b.get('objective_settlements')):
+            out.add(b['id'])
+    return sorted(out)
+
+
+def possible_recurrent_work_care_concerns(actor,experience,event_ref,*,world=None):
+    """Personal handles only; no objective body deltas or institution books."""
+    out=[]
+    bases=issue_world_recurrent_work_care(world,actor,experience,event_ref) if world is not None else []
+    for b in bases:
         w,c=b['work'],b['care']
         out.append({'id':b['id'],'location':c['location'],'recipient_ref':c['target'],
                     'project_refs':[w['project_ref'],c['project_ref']],
@@ -174,7 +236,7 @@ def possible_work_care_concerns(actor,experience,event_ref):
         'not_compulsory_conflict_or_resolution':True} for b in _possible(actor,experience,event_ref)]
 
 
-def qualify_work_care(actor,experience,event_ref,candidate,form,formation):
+def qualify_work_care(actor,experience,event_ref,candidate,form,formation,*,issued_recurrent_work_care=()):
     b=_one([b for b in _possible(actor,experience,event_ref)+_recurrent_possible(actor,experience,event_ref)
             if b['id']==candidate.get('work_care_basis_ref')])
     if not b:raise ValueError('WORK_CARE_UNQUALIFIED_SOURCE')
@@ -188,13 +250,34 @@ def qualify_work_care(actor,experience,event_ref,candidate,form,formation):
             or candidate.get('new_undertaking') is not None or candidate.get('source_links') or formation.get('source_form_refs')):
         raise ValueError('WORK_CARE_UNQUALIFIED_SCOPE_OR_MEANS')
     if 'recurrent_work_care_courses' in b:
+        issued=_one([q for q in issued_recurrent_work_care if isinstance(q,dict)
+                     and {k:v for k,v in q.items() if k!='objective_settlements'}==b
+                     and _world_receipt_shape(q.get('objective_settlements'),b)])
+        if not issued:raise ValueError('UNISSUED_WORLD_BACKED_RECURRENT_WORK_CARE')
         if (candidate.get('kind')!='ADD_FORM'
                 or set(candidate)!={'kind','form','formation_basis','activity_refs','work_care_basis_ref'}
                 or [q['ref'] for q in formation['prior_episodes']]!=b['prior_episode_refs']
                 or formation.get('retained_prior_episode_dependency') is not True
                 or formation.get('retained_current_receipt_dependency') is not True):
             raise ValueError('RECURRENT_WORK_CARE_REQUIRES_ALL_ACTUAL_COURSES')
+        b=issued
     return copy(b)
+
+
+def _world_receipt_shape(receipt,basis):
+    if (not isinstance(receipt,dict) or receipt.get('actor')!=basis.get('actor')
+            or receipt.get('source_ref')!=basis.get('id')
+            or receipt.get('not_actor_accessible_account_or_current_work_permission') is not True
+            or receipt.get('id')!=stable_id('recurrent_work_care_world_receipt',{k:v for k,v in receipt.items() if k!='id'})):return False
+    rows=receipt.get('settlements')
+    if not isinstance(rows,list) or len(rows)!=3:return False
+    return all(isinstance(row,dict) and row.get('work_event_ref')==p['work']['event_ref']
+               and row.get('care_event_ref')==p['care']['event_ref']
+               and type(row.get('material_claim_ref')) is int and row['material_claim_ref']>0
+               and row.get('settlement_kind') in ('PAID','UNPAID','PARTIAL_PAYMENT')
+               and all(isinstance(row.get(k),str) and row[k] for k in
+                       ('work_occurrence_digest','care_occurrence_digest','material_claim_digest'))
+               for row,p in zip(rows,basis['recurrent_work_care_courses']))
 
 
 def work_care_formation_standing(owner,form,formation):
@@ -223,7 +306,11 @@ def work_care_standing(owner,basis):
     if not isinstance(basis,dict) or basis.get('actor')!=_aid(owner):return False
     if 'recurrent_work_care_courses' in basis:
         c=basis.get('care') or {}
-        return _repeated_work_care_basis(owner,c.get('event_ref'),c.get('experience_ref'))==basis
+        local={k:v for k,v in basis.items() if k!='objective_settlements'}
+        world_refs=_get(owner,'qualified_recurrent_work_care_refs')
+        return (_repeated_work_care_basis(owner,c.get('event_ref'),c.get('experience_ref'))==local
+                and _world_receipt_shape(basis.get('objective_settlements'),local)
+                and (world_refs is None or basis['id'] in world_refs))
     rows=[]
     for key,op in (('work','WORK'),('care','CARE')):
         r=basis.get(key) or {}

@@ -482,11 +482,13 @@ def possible_exercised_formation_sources(actor,experience,event_ref):
 def world_qualified_formation_view(world,actor):
     """Analyst-side qualification only; never replace native actor history."""
     from .historical_vocal_livelihood import qualified_vocal_livelihood_source_refs
+    from .historical_work_care import qualified_recurrent_work_care_refs
     from .ordinary_life import projected_regulation_orientations
     from .historical_routine_reorganization import statement_method_world_view
     return {**statement_method_world_view(world,actor),
           'qualified_aggregate_practice_world_refs':aggregate_practice_world_refs(world,actor),
           'qualified_vocal_livelihood_source_refs':qualified_vocal_livelihood_source_refs(world,actor),
+          'qualified_recurrent_work_care_refs':qualified_recurrent_work_care_refs(world,actor),
           'co_regulation_orientations':projected_regulation_orientations(world,actor)}
 
 

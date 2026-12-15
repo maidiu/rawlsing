@@ -66,12 +66,15 @@ def materialize(actor,world):
     course_refs=statement_view['qualified_statement_method_course_refs']
     world_refs=aggregate_practice_world_refs(world,actor)
     vocal_refs=qualified_vocal_livelihood_source_refs(world,actor)
+    from .historical_work_care import qualified_recurrent_work_care_refs
+    recurrent_care_refs=qualified_recurrent_work_care_refs(world,actor)
     care_orientations=projected_regulation_orientations(world,actor)
     from .household_reproduction import qualified_household_cargo_course_refs
     household_refs=qualified_household_cargo_course_refs(world,actor)
     projected={**actor,'qualified_aggregate_practice_world_refs':world_refs,
                'qualified_household_cargo_course_refs':household_refs,
                'qualified_vocal_livelihood_source_refs':vocal_refs,
+               'qualified_recurrent_work_care_refs':recurrent_care_refs,
                'qualified_statement_method_revision_refs':statement_refs,
                'qualified_statement_method_application_refs':application_refs,
                'qualified_statement_method_course_refs':course_refs,
@@ -98,6 +101,7 @@ def materialize(actor,world):
         qualified_aggregate_practice_world_refs=world_refs,
         qualified_household_cargo_course_refs=household_refs,
         qualified_vocal_livelihood_source_refs=vocal_refs,
+        qualified_recurrent_work_care_refs=recurrent_care_refs,
         qualified_statement_method_revision_refs=statement_refs,
         qualified_statement_method_application_refs=application_refs,
         qualified_statement_method_course_refs=course_refs,
@@ -1302,6 +1306,8 @@ def compose(constitution,access,limit=50):
     for f in active.values():
         formation=f.get('historical_formation') or {}
         work_care=formation.get('work_care_basis') or {}
+        if work_care.get('objective_settlements'):
+            candidate_history_refs.add(work_care['objective_settlements']['id'])
         for pair in work_care.get('recurrent_work_care_courses',[]):
             candidate_history_refs.add(pair['id'])
             for key in ('work','care'):

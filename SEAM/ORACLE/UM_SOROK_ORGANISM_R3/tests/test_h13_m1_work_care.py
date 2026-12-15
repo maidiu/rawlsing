@@ -145,7 +145,7 @@ class WorkCareLife(unittest.TestCase):
         svc=ValidatingSemanticService(CallbackLLMProvider(policy))
         rt=ConstitutiveRuntime(str(path),semantic=svc)
         try:
-            w=blank_world();w['accounts']['workshop_steward']=100.
+            w=blank_world();w['accounts']['workshop_steward']=0. if mode=='unpaid' else 100.
             a=adult('mother','Mother','workshop');a['body']['rest']=.99
             a['projects']=[{'id':'work','object':'livelihood','means':['WORK'],'status':'active'},
                           {'id':'care','object':'Nadia care','means':['CARE'],'addressed_party_ref':'nadia','status':'active'}]
@@ -166,8 +166,8 @@ class WorkCareLife(unittest.TestCase):
                 q=rt.step('mother');self.assertEqual((q['attempt'],q['status']),('CARE','PERFORMED'))
             self.assertEqual([bool(q) for q in state['offers']],[False,False,mode!='interrupted'])
             a=rt.ledger.actor('mother')[1]
-            self.assertEqual('recurrent-work-care' in a['forms'],mode=='admit')
-            if mode=='admit':
+            self.assertEqual('recurrent-work-care' in a['forms'],mode in ('admit','unpaid'))
+            if mode in ('admit','unpaid'):
                 from um_sorok_organism.historical_formation import historical_form_standing
                 f=a['forms']['recurrent-work-care'];b=f['historical_formation']['work_care_basis']
                 self.assertTrue(historical_form_standing(a,f))
@@ -176,6 +176,14 @@ class WorkCareLife(unittest.TestCase):
                 s=compose(materialize(a,world),actor_access(a,world))
                 self.assertIn(f['id'],{q['id'] for q in s.recruited})
                 self.assertTrue(any(q.get('action')=='WORK' for q in s.antagonisms))
+                from um_sorok_organism.historical_work_care import qualified_recurrent_work_care_refs
+                self.assertIn(b['id'],qualified_recurrent_work_care_refs(world,a))
+                for settlement in b['objective_settlements']['settlements']:
+                    self.assertEqual(settlement['settlement_kind'],'UNPAID' if mode=='unpaid' else 'PAID')
+                    bad=copy(world);claim=bad['material_claims'][settlement['material_claim_ref']-1]
+                    claim['controller']='different_controller'
+                    self.assertNotIn(b['id'],qualified_recurrent_work_care_refs(bad,a))
+                    self.assertNotIn(f['id'],{q['id'] for q in compose(materialize(a,bad),actor_access(a,bad)).recruited})
                 for pair in b['recurrent_work_care_courses']:
                     for key in ('work','care'):
                         q=pair[key];cut=copy(a)
@@ -187,6 +195,6 @@ class WorkCareLife(unittest.TestCase):
         finally:rt.close()
 
     def test_recurrent_work_care_acquisition_and_refusal(self):
-        for mode in ('admit','abstain','interrupted','forge','cut_prior'):
+        for mode in ('admit','unpaid','abstain','interrupted','forge','cut_prior'):
             with self.subTest(mode=mode),tempfile.TemporaryDirectory() as d:
                 self.recurrent_arm(Path(d)/'life.db',mode)
