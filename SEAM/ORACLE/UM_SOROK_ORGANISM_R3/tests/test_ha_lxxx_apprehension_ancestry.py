@@ -81,6 +81,24 @@ class ApprehensionAncestry(unittest.TestCase):
         self.assertEqual(limited['sources'],[])
         self.assertTrue(limited['additional_ancestry_not_projected'])
 
+    def test_affect_projection_exact_meaning_and_mixed_budget(self):
+        from um_sorok_organism.types import digest
+        affect={'id':'affect','affect_name':'unease','personal_sense':'historical meaning','course_orientation':'WITHHOLD'}
+        node=source('node');b=node['historical_formation']
+        b.update(exercised_affect_source_ref='exercise',exercised_affect_use={'id':'exercise','affect_ref':'affect',
+                 'affect_digest':digest(affect),'episode_ref':'old','location':'home','operation':'CARE'})
+        fs={str(i):source(str(i)) for i in range(4)}
+        root=derived('root',['node',*fs]);fs.update(node=node,root=root)
+        owner={'forms':fs,'expectations':[{'affective_organizations':[affect]}]}
+        rows=hf._exercised_apprehension_ancestry_offer(owner,root)
+        self.assertEqual(len(rows['sources']),4);self.assertTrue(rows['additional_ancestry_not_projected'])
+        actual=next(x for x in rows['sources'] if x['source_kind']=='EXERCISED_ACTIVITY_AFFECT')
+        self.assertEqual(actual['constituted_affect']['personal_sense'],'historical meaning')
+        affect['personal_sense']='later meaning'
+        actual=next(x for x in hf._exercised_apprehension_ancestry_offer(owner,root)['sources'] if x['source_kind']=='EXERCISED_ACTIVITY_AFFECT')
+        self.assertNotIn('constituted_affect',actual)
+        self.assertEqual(actual['constituted_affect_status'],'EXACT_HISTORICAL_MEANING_NOT_PROJECTED')
+
     def test_existing_offer_includes_projection_without_new_identity(self):
         a=source('a');b=a['historical_formation'];owner={'forms':{'a':a}}
         u={'id':'actual-use','actor':'a','event_ref':'event','experience_ref':'exp',

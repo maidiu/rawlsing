@@ -83,6 +83,11 @@ class HeterogeneousLife(unittest.TestCase):
                 cs=[{'kind':'ADD_FORM','formation_basis':{'experience_ref':e['ref'],'cue_refs':[sign['id']],'prior_episode_refs':[q['episode_ref']],'source_form_refs':[],'exercised_affect_source_ref':q['id']},'form':{'id':'sustain-recovery','kind':'MEDIATOR','content':'Rest has its own place.','cues':['rest'],'enables':['REST'],'scope':{'locations':['home']}},'new_undertaking':{'id':'sustain_recovery','object':'restorative interval','motive':'recover','means':['REST'],'priority':.9}}]
             if phase=='compound':
                 e=p['experience'];q=next(q for q in p['historically_exercised_formation_sources'] if q['source_form_ref']=='sustain-recovery' and q.get('actual_use_occurrence_ref'));a=p['historically_exercised_affect_sources'][0]
+                historical=q['historical_ingredient']['acquisition_apprehension_ancestry']['sources']
+                meaning=next(x for x in historical if x['source_kind']=='EXERCISED_ACTIVITY_AFFECT')
+                self.assertEqual(meaning['constituted_affect']['personal_sense'],'Closeness and nourishment can pull differently.')
+                self.assertEqual(meaning['constituted_affect']['course_orientation'],'WITHHOLD')
+                self.assertEqual(meaning['operation'],'CARE');self.assertTrue(meaning['not_actor_self_account_or_other_motive'])
                 self.assertNotEqual(q['prior_episode_ref'],a['episode_ref']);s.update(form_offer=q,affect_offer=a)
                 sign=next(q for q in e['perceived_cues'] if q['kind']=='performed_rest' and q.get('source_actor')==aid)
                 v=proposal(sign['id'],[{'kind':'EXERCISED_AFFECT_FORMATION','source_ref':a['id'],'prior_episode_ref':a['episode_ref']}]);exercised_power_meaning_check(KIND,v)

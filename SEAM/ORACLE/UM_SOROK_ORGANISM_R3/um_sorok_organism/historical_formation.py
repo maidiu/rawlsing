@@ -971,7 +971,34 @@ def _exercised_apprehension_ancestry_offer(owner,form):
                     if isinstance(value,str):
                         row[key]=value[:512]
                         if len(value)>512:row[key+'_excerpt']=True
-            out.append(_project_acquisition_mediation(row,via))
+            if len(out)>=4:truncated=True
+            else:out.append(_project_acquisition_mediation(row,via))
+        coreg=b.get('exercised_coregulation_use')
+        if isinstance(coreg,dict) and b.get('exercised_coregulation_source_ref')==coreg.get('id'):
+            from .co_regulation_history import exercised_coregulation_apprehension
+            projection=exercised_coregulation_apprehension(owner,coreg)
+            if projection:
+                if len(out)>=4:truncated=True
+                else:out.append(_project_acquisition_mediation({'acquired_form_ref':fid,
+                    'source_episode_ref':coreg.get('episode_ref'),'location':coreg.get('location'),
+                    'exercised_ancestry_depth':depth,**projection},via))
+        affect=b.get('exercised_affect_use')
+        if (isinstance(affect,dict) and b.get('exercised_affect_source_ref')==affect.get('id')):
+            # Project only the actual selected affect identity/operation and
+            # as-exercised semantic record when its exact digest still exists.
+            es=_get(owner,'expectations',[])
+            rec=_unique([a for e in es for a in e.get('affective_organizations',[])
+                if a.get('id')==affect.get('affect_ref') and digest(a)==affect.get('affect_digest')])
+            row={'acquired_form_ref':fid,'source_kind':'EXERCISED_ACTIVITY_AFFECT',
+                'affect_exercise_ref':affect.get('id'),'affect_ref':affect.get('affect_ref'),
+                'source_episode_ref':affect.get('episode_ref'),'location':affect.get('location'),
+                'operation':affect.get('operation'),'project_ref':affect.get('project_ref'),
+                'exercised_ancestry_depth':depth,'not_actor_self_account_or_other_motive':True}
+            if rec:
+                row['constituted_affect']={k:rec[k] for k in ('affect_name','personal_sense','course_orientation') if k in rec}
+            else:row['constituted_affect_status']='EXACT_HISTORICAL_MEANING_NOT_PROJECTED'
+            if len(out)>=4:truncated=True
+            else:out.append(_project_acquisition_mediation(row,via))
         integration=b.get('exercised_private_integration_use')
         if (isinstance(integration,dict)
                 and b.get('exercised_private_integration_source_ref')==integration.get('id')

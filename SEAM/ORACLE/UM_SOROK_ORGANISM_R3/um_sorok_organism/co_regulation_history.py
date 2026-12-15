@@ -1054,6 +1054,38 @@ def compound_coregulation_dependencies(use):
     return episodes,forms
 
 
+def exercised_coregulation_apprehension(owner,use):
+    """Bounded, analyst-side semantic substance of already qualified calls.
+
+    Retain the difference between unfinished and fulfilled rather than
+    projecting a global attachment type. No objective/private caregiver
+    state, future response prediction, or conscious explanation is supplied.
+    """
+    deps=compound_coregulation_dependencies(use)
+    if deps is None:return None
+    forms=owner.get('forms',{}) if isinstance(owner,dict) else owner.forms
+    parts=use.get('contrasted_particular_call_sources',[use]);rows=[]
+    for part in parts:
+        row={'source_episode_ref':part['episode_ref'],'event_ref':part.get('event_ref'),
+             'location':part.get('location'),'clock':part.get('clock'),
+             'caregiver_ref':part.get('caregiver_ref'),
+             'call_kind':'UNFINISHED_OWN_CALL' if 'particular_unfinished_call' in part else 'ACTUALLY_RECEIVED_RESPONSE'}
+        join=part.get('joined_particular_affect')
+        if join is not None:
+            rec=(forms.get(join['form_ref']) or {}).get('lived_affect')
+            if not isinstance(rec,dict) or digest(rec)!=join.get('affect_digest'):return None
+            # These are constructed personal significances already retained
+            # by the lived-affect owner, not a direct introspective report.
+            row['constituted_affect']={'form_ref':join['form_ref'],
+                'source_kind':rec.get('basis',{}).get('source_kind'),
+                'affect_name':rec.get('affect_name'),'personal_sense':rec.get('personal_sense'),
+                'course_orientation':rec.get('course_orientation')}
+        rows.append(row)
+    return {'source_kind':'CONTRASTED_PARTICULAR_CALLS' if len(parts)==2 else 'EXERCISED_PARTICULAR_CALL',
+            'coregulation_exercise_ref':use['id'],'orientation_ref':use.get('orientation_ref'),
+            'call_constituents':rows,'not_actor_self_account_or_other_motive':True}
+
+
 def possible_exercised_coregulation_sources(actor, experience, event_ref):
     # Fresh independently selected performed receiving act, not passive care or
     # a same-event claim. The existing formation owner qualifies its means.

@@ -42,6 +42,9 @@ class CompoundContrastedCall(unittest.TestCase):
                         if aid=='nadia' and stage=='receiving':
                             q,=[o for o in p['practical_options'] if o['operation']=='ORIENT' and o.get('project_id') is None]
                             return {'task':task,'practical_option_id':q['option_id']}
+                        if aid=='nadia' and stage=='further':
+                            q,=[o for o in p['practical_options'] if o['operation']=='REST' and o.get('project_id') is None]
+                            return {'task':task,'practical_option_id':q['option_id']}
                         if aid=='nadia' and stage=='later':
                             rows=[(o,q) for o in p['practical_options'] for q in o.get('historical_form_exercise_choices',[]) if q['source_form_ref']=='supported_own_play' and o['operation']=='ORIENT']
                             self.assertEqual(bool(rows),mode=='join')
@@ -79,6 +82,16 @@ class CompoundContrastedCall(unittest.TestCase):
                         if mode=='decline':return {'task':task,'candidates':[]}
                         if mode=='forge':c['formation_basis']['source_form_refs'].pop()
                         return {'task':task,'candidates':[c]}
+                    if stage=='further' and mode=='join':
+                        from modern_generation_port_r28 import exercised_power_candidate
+                        q=next(q for q in p['historically_exercised_formation_sources'] if q.get('source_form_ref')=='supported_own_play' and q.get('actual_use_occurrence_ref'))
+                        a=q['historical_ingredient']['acquisition_apprehension_ancestry']['sources'];care=next(x for x in a if x['source_kind']=='CONTRASTED_PARTICULAR_CALLS')
+                        self.assertEqual([x['call_kind'] for x in care['call_constituents']],['UNFINISHED_OWN_CALL','ACTUALLY_RECEIVED_RESPONSE'])
+                        self.assertEqual([x['constituted_affect']['source_kind'] for x in care['call_constituents']],['PARTICULAR_CALL_NONRESPONSE_AFFECT','PARTICULAR_CALL_RECEIVED_RELIEF_AFFECT'])
+                        self.assertEqual([x['constituted_affect']['personal_sense'] for x in care['call_constituents']],['This relation can matter differently in this experience.']*2)
+                        self.assertTrue(care['not_actor_self_account_or_other_motive']);self.assertNotIn('aggregate_origin_care_digests',care)
+                        v={'form':{'id':'care-informed-rest','kind':'PRACTICE','content':'A pause need not settle the earlier difference.','cues':['rest'],'enables':['REST'],'scope':{'locations':['home']},'access':'tacit'},'receiving_signs':[{'kind':'performed_rest','source_actor':'nadia'}],'additional_ingredient_matches':[]}
+                        c=exercised_power_candidate('EXERCISED_FORM_CONTINUATION',q,v,p);self.assertIsNotNone(c);return {'task':task,'candidates':[c]}
                     kind='RECEIVED_PARTICULAR_CARE'  if stage=='train' else ('PARTICULAR_CALL_RECEIVED_RELIEF_AFFECT' if state['second'] else 'PARTICULAR_CALL_NONRESPONSE_AFFECT')
                     rows=[q for q in p.get('historically_possible_lived_affects',[]) if q['source_kind']==kind]
                     if stage=='train' and state['count']:return {'task':task,'candidates':[]}
@@ -151,6 +164,10 @@ class CompoundContrastedCall(unittest.TestCase):
                         if mode=='decline':
                             r.close();r=ConstitutiveRuntime(str(Path(d)/'life'),semantic=ValidatingSemanticService(CallbackLLMProvider(cb)))
                         state['stage']='later';later=r.step('nadia');self.assertEqual(later['attempt'],'ORIENT' if mode=='join' else 'WAIT')
-                        n=r.ledger.actor('nadia')[1];self.assertFalse(n['projects']);self.assertFalse(n['self_model'])
+                        state['stage']='further';self.assertEqual(r.step('nadia')['status'],'PERFORMED')
+                        n=r.ledger.actor('nadia')[1];self.assertEqual('care-informed-rest' in n['forms'],mode=='join');self.assertFalse(n['projects']);self.assertFalse(n['self_model'])
+                        if mode=='join':
+                            cut=deepcopy(r.ledger.world()[1]);cut['material_provisioning_periods']=[]
+                            self.assertFalse(historical_form_standing(materialize(n,cut),n['forms']['care-informed-rest']))
                     self.assertTrue(r.verify()['valid'])
                 finally:r.close()
