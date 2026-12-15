@@ -160,12 +160,18 @@ def stock_result_publication(world,notice_ref):
 
 def personally_lived_stock_result_notice(world,actor,cue_ref):
     """Actual own inspection of published words, not inferred awareness."""
+    return _personally_lived_qualified_notice(world,actor,cue_ref,stock_result_publication,
+        'personally_lived_stock_result_notice','not_current_stock_or_causal_understanding_or_assent')
+
+
+def _personally_lived_qualified_notice(world,actor,cue_ref,qualify,kind,boundary):
+    """One receipt mechanism for source-qualified material public inscriptions."""
     from .ordinary_occasions import _personally_lived_occurrence
     try:
         signs=[q for q in world.get('cues',[]) if q.get('id')==cue_ref]
         if len(signs)!=1:return None
         cue,=signs;aid=actor['id'];t=cue['clock'];ref=cue['public_notice_ref']
-        qualified=stock_result_publication(world,ref)
+        qualified=qualify(world,ref)
         if qualified is None:return None
         n,p=qualified;site=n['location']
         if (not 1<=t<=world['clock'] or n not in notices_present(world,site,t-1)
@@ -185,9 +191,84 @@ def personally_lived_stock_result_notice(world,actor,cue_ref):
         basis={'actor':aid,'site':site,'clock':t,'notice_ref_as_received':ref,
                'words_as_received':cue['description'],'terms_as_received':copy(n['public_terms']),
                'notice_exposure_ref':exposures[0]['id'],'publication_digest_analyst_only':digest(p),
-               **own,'not_current_stock_or_causal_understanding_or_assent':True,'grade':GRADE}
-        return {**basis,'id':stable_id('personally_lived_stock_result_notice',basis)}
+               **own,boundary:True,'grade':GRADE}
+        return {**basis,'id':stable_id(kind,basis)}
     except (KeyError,ValueError,TypeError,ArithmeticError,AttributeError):return None
+
+
+
+POSTED_CARRIER_FARE_POLICY='SOURCEFREE_PUBLIC_CARRIER_FARE_TERMS_R1'
+CARRIER_FARE_TERM='carrier_fare_terms'
+
+
+def _carrier_fare_publication(world,spec):
+    """An explicit departure-site inscription of exact independently dated terms.
+
+    Posting is separate from setting the fare. The dated words may remain
+    present after a later change; they are not a guarantee of current fare.
+    """
+    from .ordinary_mobility import _network
+    from .ordinary_route_interruptions import fare_revision_sources,effective_route_edges
+    fields={'policy','source_ref','at_world_clock','fare_revision_ref','location','effective_until'}
+    if type(spec) is not dict or set(spec)!=fields or spec['policy']!=POSTED_CARRIER_FARE_POLICY:
+        raise ValueError('POSTED_CARRIER_FARE_INVALID_SPEC')
+    source=spec['source_ref'];ref=spec['fare_revision_ref'];loc=spec['location']
+    start=spec['at_world_clock'];end=spec['effective_until']
+    if (any(type(x) is not str or not x.strip() or len(x)>160 for x in (source,ref,loc))
+            or type(start) is not int or not 0<=start<=world['clock']
+            or (end is not None and (type(end) is not int or not start<=end<=start+3650))):
+        raise ValueError('POSTED_CARRIER_FARE_INVALID_TERMS')
+    network=_network(world)
+    rows=[q for q in fare_revision_sources(world,network) if q['id']==ref]
+    if len(rows)!=1 or rows[0]['spec']['at_world_clock']>start:
+        raise ValueError('POSTED_CARRIER_FARE_NO_ISSUED_TERMS')
+    row=rows[0];s=row['spec']
+    edges=[e for e in effective_route_edges(world,network) if e['id']==s['route_ref']]
+    if len(edges)!=1 or edges[0]['origin']!=loc:
+        raise ValueError('POSTED_CARRIER_FARE_WRONG_DEPARTURE_SITE')
+    edge=edges[0]
+    nid=stable_id('posted_carrier_fare_terms',{'world':world['id'],'revision':ref,'site':loc})
+    notice={'id':nid,'location':loc,'public':True,'effective_from':start,'effective_until':end,
+            'public_terms':[CARRIER_FARE_TERM],
+            'public_text':f"Announced fare from {loc} to {edge['destination']}, dated boundary {s['effective_clock']}: {s['amount']} cash units. Later changes possible."}
+    prov={'notice_ref':nid,'source_ref':source,'at_world_clock':start,'policy':POSTED_CARRIER_FARE_POLICY,
+          'spec':copy(spec),'spec_digest':digest(spec),'notice_digest':digest(notice),
+          'fare_revision_ref_analyst_only':ref,'fare_revision_digest_analyst_only':digest(row),
+          'not_actor_reception_or_comprehension':True,'grade':GRADE}
+    return notice,prov
+
+
+def post_sourcefree_carrier_fare_notice(world,spec):
+    """Publish exact dated terms via the incumbent public-notice owner."""
+    notice,prov=_carrier_fare_publication(world,spec)
+    existing=[q for q in world.get('public_notices',[]) if q.get('id')==notice['id']]
+    sources=[q for q in world.get('posted_carrier_fare_sources',[]) if q.get('notice_ref')==notice['id']
+             or q.get('source_ref')==prov['source_ref']]
+    if existing or sources:
+        if existing!=[notice] or sources!=[prov]:raise ValueError('POSTED_CARRIER_FARE_CONFLICTING_REPLAY')
+        return {'status':'ALREADY_POSTED','notice_ref':notice['id'],'source':copy(prov)}
+    if spec['at_world_clock']!=world['clock']:raise ValueError('POSTED_CARRIER_FARE_NOT_CURRENT_CUT')
+    world.setdefault('public_notices',[]).append(notice)
+    world.setdefault('posted_carrier_fare_sources',[]).append(prov)
+    return {'status':'POSTED_SOURCEFREE','notice_ref':notice['id'],'source':copy(prov)}
+
+
+def carrier_fare_publication(world,notice_ref):
+    """Requalify the public words; arbitrary same-tag notices are not fare terms."""
+    try:
+        ns=[q for q in world.get('public_notices',[]) if q.get('id')==notice_ref]
+        ps=[q for q in world.get('posted_carrier_fare_sources',[]) if q.get('notice_ref')==notice_ref]
+        if len(ns)!=1 or len(ps)!=1:return None
+        n,p=_carrier_fare_publication(world,ps[0]['spec'])
+        if ns!=[n] or ps!=[p] or sum(q.get('source_ref')==p['source_ref'] for q in world['posted_carrier_fare_sources'])!=1:return None
+        return n,p
+    except (KeyError,ValueError,TypeError,ArithmeticError,AttributeError):return None
+
+
+def personally_lived_carrier_fare_notice(world,actor,cue_ref):
+    """The actor's own qualified receipt of dated words, not present fare knowledge."""
+    return _personally_lived_qualified_notice(world,actor,cue_ref,carrier_fare_publication,
+        'personally_lived_carrier_fare_notice','not_current_fare_or_causal_understanding_or_assent')
 
 
 def selected_own_local_notice_receipt(world,actor,experience,event_ref,notice,episode_ref):
@@ -275,6 +356,8 @@ def notices_present(world, location, clock):
             # publication. Other ordinary public claims remain unchanged.
             terms=notice.get('public_terms')
             if type(terms) is list and STOCK_RESULT_TERM in terms and stock_result_publication(world,notice['id']) is None:
+                continue
+            if type(terms) is list and CARRIER_FARE_TERM in terms and carrier_fare_publication(world,notice['id']) is None:
                 continue
             out.append(notice)
     return sorted(out,key=lambda n:n['id'])
