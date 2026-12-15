@@ -59,30 +59,43 @@ def tied_source_interleave(entries,key):
     return out
 
 
-def _attention_form_terms(standing_forms):
-    """Keep a particular received valuation out of the universal token pool.
+def _attention_form_terms(standing_forms,*,access=None):
+    """Keep typed particular valuations out of the universal token pool.
 
     A local historical susceptibility can matter without being a conscious
     report or a recruited motive. Its particularity must nevertheless survive
     the focal allocation read. Generic acquired terms retain their old policy.
     """
     from .expectation_afterlife import particular_received_scope
+    from .historical_received_care_affect import care_affect_available
     ordinary=set();particular=[]
     for f in standing_forms:
         terms={t.casefold() for t in f.get('cues',[]) if type(t) is str}
-        scope=particular_received_scope((f.get('lived_affect') or {}).get('basis',{}))
-        if scope is None:ordinary.update(terms)
-        elif terms:particular.append((terms,scope))
+        b=(f.get('lived_affect') or {}).get('basis',{})
+        scope=particular_received_scope(b)
+        care=b.get('received_care_affect_scope')
+        own=b.get('own_care_response_scope')
+        care_actor=None
+        if care is not None or own is not None:
+            # These typed care routes require actual counterpart presence.
+            # Mere historical standing is not current relational availability.
+            if access is None or not care_affect_available(f,access):continue
+            refs=[q.get(k) for q,k in ((care,'giver_ref'),(own,'recipient_ref')) if q is not None]
+            if not refs or any(type(q) is not str or not q for q in refs) or len(set(refs))!=1:continue
+            care_actor=refs[0]
+        if scope is None and care_actor is None:ordinary.update(terms)
+        elif terms:particular.append((terms,scope,care_actor))
     return ordinary,particular
 
 
 def _attention_known(tokens,cue,location,ordinary,particular):
-    """Same scoped solicitation contract, not a second relationship reader."""
+    """Reuse scoped solicitation; do not infer a general learned affinity."""
     from .expectation_afterlife import particular_received_affect_solicited
     tokens=set(tokens)
-    return bool(tokens&ordinary or any(tokens&terms and
-        particular_received_affect_solicited(scope,location,[cue])
-        for terms,scope in particular))
+    return bool(tokens&ordinary or any(tokens&terms
+        and (scope is None or particular_received_affect_solicited(scope,location,[cue]))
+        and (care_actor is None or cue.get('source_actor')==care_actor)
+        for terms,scope,care_actor in particular))
 
 
 def situate_attention(constitution, access, *, ceiling=8, historical=None, active_forms=None):
@@ -126,7 +139,7 @@ def situate_attention(constitution, access, *, ceiling=8, historical=None, activ
                     if f.get('lifecycle','ACTIVE')=='ACTIVE'
                     and not (f.get('historical_formation') or {}).get('work_care_basis')
                     and historical_form_standing(constitution,f)]
-    form_terms,particular_form_terms = _attention_form_terms(standing_forms)
+    form_terms,particular_form_terms = _attention_form_terms(standing_forms,access=access)
     historical_modalities={x.get('source_modality') for x in
         (historical or {}).get('currents',[]) if type(x.get('source_modality')) is str}
     evaluated = []
