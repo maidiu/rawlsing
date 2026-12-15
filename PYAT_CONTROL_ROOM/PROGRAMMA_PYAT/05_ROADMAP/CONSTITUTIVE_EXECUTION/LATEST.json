@@ -1,7 +1,7 @@
 {
   "schema": "PYAT_CEI_LATEST@1",
   "release": "R3",
-  "state": "R4_CONTINUING_ROLE_MANDATE_SELECTED__SESSION_ACCESSIONS_PENDING",
+  "state": "R4_1_CONTINUING_A22_DETACHED_PROJECTION_EXECUTED__COMPOUND_DELIVERY_OPEN",
   "content_commit": "c411065827017942f167153e5536101a5ce0c260",
   "content_manifest_sha256": "173232840be8d7969ecd888da83cf75b61aa1acfe91c047572eb2e8ab1e83281",
   "founding_file_count": 35,
@@ -50,6 +50,11 @@
     "founding_manifest_note": "R3 manifest remains immutable founding evidence, not a digest of R4 mutable controls; resolve common Git HEAD for exact R4.",
     "current_mandate_revision": "R4.1",
     "completion_destination": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/01_CONSTITUTION.md#finite-constructional-destination--r41-clarification-2026-12-15",
-    "founding_validator_scope": "Historical R3 only; immutable founding manifest unchanged"
+    "founding_validator_scope": "Historical R3 only; immutable founding manifest unchanged",
+    "a_latest": {
+      "commit": "ab89c4515621aaa6748d3a7d38e6910a78e9dd6e",
+      "receipt": "https://github.com/maidiu/rawlsing/blob/ab89c4515621aaa6748d3a7d38e6910a78e9dd6e/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/20261215_A22_MASTRA_PRACTICE_TRANSFER.md",
+      "scope": "4 local projection tests, joined runtime NOT_RUN, no native selection"
+    }
   }
 }
