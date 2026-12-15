@@ -2895,10 +2895,10 @@ def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_agg
     require(set(source_refs) <= source_forms.keys(), 'UNKNOWN_SOURCE_FORM')
     symbolic_participation=None
     if 'symbolic_participation_basis_ref' in basis:
-        from .slow_recurrence import possible_symbolic_participations
-        symbolic_participation=_unique([q for q in possible_symbolic_participations(actor,experience,event_ref)
-                            if q['id']==basis['symbolic_participation_basis_ref']])
-        require(symbolic_participation is not None and symbolic_participation in issued_symbolic_participations,
+        from .slow_recurrence import requalify_issued_symbolic_participation
+        symbolic_participation=requalify_issued_symbolic_participation(actor,experience,event_ref,
+                            issued_symbolic_participations,basis['symbolic_participation_basis_ref'])
+        require(symbolic_participation is not None,
                 'UNISSUED_SYMBOLIC_PARTICIPATION')
         require(set(basis)==required|{'symbolic_participation_basis_ref','retain_named_prior_episode_witnesses','retain_current_receipt_witness'}
                 and retain_prior and retain_current and set(candidate)=={'kind','form','formation_basis'}
@@ -3285,10 +3285,10 @@ def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_agg
                 'SYMBOLIC_PARTICIPATION_REQUIRES_ACTUAL_RECEIVING_MEANS')
     recognition=None
     if 'symbolic_recognition_basis_ref' in basis:
-        from .slow_recurrence import possible_symbolic_recognitions
-        recognition=_unique([q for q in possible_symbolic_recognitions(actor,experience,event_ref)
-                            if q['id']==basis['symbolic_recognition_basis_ref']])
-        require(recognition is not None and recognition in issued_symbolic_recognitions,
+        from .slow_recurrence import requalify_issued_symbolic_recognition
+        recognition=requalify_issued_symbolic_recognition(actor,experience,event_ref,
+                            issued_symbolic_recognitions,basis['symbolic_recognition_basis_ref'],source_refs)
+        require(recognition is not None,
                 'UNISSUED_SYMBOLIC_RECOGNITION')
         targets={q['form_ref']:q for q in recognition['targets']}
         require(set(basis)==required|{'symbolic_recognition_basis_ref','retain_current_receipt_witness'}

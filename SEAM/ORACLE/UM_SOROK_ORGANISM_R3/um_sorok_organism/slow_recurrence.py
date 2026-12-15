@@ -476,7 +476,7 @@ def symbolic_recognition_sources(owner,event,experience_ref,words,sign_ref,*,lim
     return [{'id':stable_id('symbolic_recognition_source',b),**b}]
 
 
-def possible_symbolic_recognitions(actor,experience,event):
+def possible_symbolic_recognitions(actor,experience,event,*,only_targets=None,sign_ref=None):
     if (experience.get('actor')!=actor['id'] or experience.get('status')!='OBSERVED'
             or experience.get('own_action') is not None):return []
     out=[]
@@ -485,8 +485,51 @@ def possible_symbolic_recognitions(actor,experience,event):
                 or q.get('utterance_grade')!='SOURCEFREE_REALIZED_LEXICAL_OCCURRENCE'
                 or q.get('utterance_text_hash')!=digest(q.get('spoken_text'))
                 or q.get('clock')!=experience.get('clock') or q.get('location')!=experience.get('location')):continue
-        out.extend(symbolic_recognition_sources(actor,event,experience['ref'],q.get('spoken_text'),q.get('id')))
-    return out[:4]
+        if sign_ref is not None and q.get('id')!=sign_ref:continue
+        out.extend(symbolic_recognition_sources(actor,event,experience['ref'],q.get('spoken_text'),q.get('id'),only_targets=only_targets))
+    return out[:4] if sign_ref is None else out
+
+
+def _selected_symbolic_recognition_matches(b,refs,fresh):
+    """Exact receipt and chosen targets, independent of the bounded roster."""
+    if (not isinstance(b,dict)
+            or b.get('id')!=stable_id('symbolic_recognition_source',{k:v for k,v in b.items() if k!='id'})
+            or not isinstance(b.get('targets'),list) or not 1<=len(b['targets'])<=4
+            or any(not isinstance(q,dict) or not isinstance(q.get('form_ref'),str) for q in b['targets'])
+            or not isinstance(refs,list) or not refs or any(not isinstance(r,str) for r in refs)
+            or len(refs)!=len(set(refs))):return False
+    targets={q['form_ref']:q for q in b['targets']}
+    if len(targets)!=len(b['targets']) or not set(refs)<=targets.keys() or len(fresh)!=1:return False
+    live=fresh[0]
+    if (not isinstance(live,dict) or not isinstance(live.get('targets'),list)
+            or any(not isinstance(q,dict) or not isinstance(q.get('form_ref'),str) for q in live['targets'])
+            or len({q['form_ref'] for q in live['targets']})!=len(live['targets'])):return False
+    return ({k:v for k,v in live.items() if k not in ('id','targets')}==
+            {k:v for k,v in b.items() if k not in ('id','targets')}
+            and {q['form_ref']:q for q in live['targets']}=={ref:targets[ref] for ref in refs})
+
+
+def _issued_basis(issued,ref):
+    if not isinstance(issued,(list,tuple)) or not isinstance(ref,str) or not ref:return None
+    matches=[b for b in issued if isinstance(b,dict) and b.get('id')==ref]
+    return matches[0] if len(matches)==1 else None
+
+
+def requalify_issued_symbolic_recognition(actor,experience,event,issued,ref,source_refs):
+    """The runtime issuer owns the offer; local admission rechecks selection.
+
+    Unchosen alternatives and unrelated earlier signs cannot displace a
+    selected valid source. This does not create a new offer or authorize a
+    world-severed selected form (runtime world ancestry gate remains).
+    """
+    b=_issued_basis(issued,ref)
+    if (not b or b.get('event_ref')!=event or b.get('experience_ref')!=experience.get('ref')
+            or not isinstance(b.get('current_sign_ref'),str)
+            or not isinstance(source_refs,list) or not source_refs
+            or any(not isinstance(r,str) for r in source_refs)):return None
+    fresh=possible_symbolic_recognitions(actor,experience,event,only_targets=set(source_refs),
+                                         sign_ref=b['current_sign_ref'])
+    return b if _selected_symbolic_recognition_matches(b,source_refs,fresh) else None
 
 
 def symbolic_scope_available(form,location):
@@ -515,25 +558,14 @@ def symbolic_recognition_standing(owner,form,formation,*,source_stands=None):
     b=formation.get('symbolic_recognition_basis')
     if b is None:return True
     if (not isinstance(b,dict) or b.get('event_ref')!=formation.get('event')
-            or b.get('experience_ref')!=formation.get('experience_ref')
-            or b.get('id')!=stable_id('symbolic_recognition_source',{k:v for k,v in b.items() if k!='id'})
-            or not isinstance(b.get('targets'),list) or not 1<=len(b['targets'])<=4
-            or any(not isinstance(q,dict) or not isinstance(q.get('form_ref'),str) for q in b['targets'])):return False
+            or b.get('experience_ref')!=formation.get('experience_ref')):return False
     refs=formation.get('source_form_refs',[])
-    targets={q['form_ref']:q for q in b['targets']}
-    if (not isinstance(refs,list) or not refs or any(not isinstance(ref,str) for ref in refs)
-            or not set(refs)<=targets.keys() or len(targets)!=len(b['targets'])):return False
-    # Requalify exactly the selected historical ingredients. A merely
-    # available alternative is not a dependency of the acquired form.
-    # Later lifecycle or roster changes do not rewrite the earlier offer.
+    if (not isinstance(refs,list) or not refs or any(not isinstance(ref,str) for ref in refs)):return False
     fresh=symbolic_recognition_sources(owner,b['event_ref'],b['experience_ref'],b.get('received_words'),
                                       b.get('current_sign_ref'),only_targets=set(refs),
                                       **({'source_stands':source_stands} if source_stands is not None else {}))
-    if len(fresh)!=1:return False
-    live=fresh[0]
-    if ({k:v for k,v in live.items() if k not in ('id','targets')}!=
-            {k:v for k,v in b.items() if k not in ('id','targets')}
-            or {q['form_ref']:q for q in live['targets']}!={ref:targets[ref] for ref in refs}):return False
+    if not _selected_symbolic_recognition_matches(b,refs,fresh):return False
+    targets={q['form_ref']:q for q in b['targets']}
     links=formation.get('reconstitutive_source_links',[])
     if (not refs or not set(refs)<=targets.keys() or len(refs)!=len(set(refs))
             or {q.get('source_form_ref') for q in links}!=set(refs)
@@ -735,6 +767,16 @@ def possible_symbolic_participations(actor,experience,event):
     if not any((f.get('historical_formation') or {}).get('symbolic_recognition_basis')
                for f in actor.get('forms',{}).values()):return []
     return symbolic_participation_sources(actor,event,experience['ref'])
+
+
+def requalify_issued_symbolic_participation(actor,experience,event,issued,ref):
+    """Exact issued witness; do not repeat a bounded offer search at admission."""
+    b=_issued_basis(issued,ref)
+    if (not b or b.get('event_ref')!=event or b.get('experience_ref')!=experience.get('ref')
+            or experience.get('actor')!=actor['id'] or experience.get('status')!='PERFORMED'
+            or experience.get('participated') is not True):return None
+    return b if symbolic_participation_sources(actor,event,experience['ref'],expected=b)==[b] else None
+
 
 
 def symbolic_participation_standing(owner,form,formation,*,source_stands=None):
