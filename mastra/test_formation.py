@@ -577,7 +577,7 @@ def test_delivery_succession():
             ("Courier",4,"A certified package can be sent on day 4 for one coin.",
              Practice("certify",4,"reader","courier","package",spend=(("coin",1),)))])
         form = constitute(docs,rs,site="town",edition=name,as_of=5,
-                          stocks={"coin":1},demand="teach",admitted=accepted,include=("certify",))
+                          stocks={"coin":1,"guild":1},demand="teach",admitted=accepted,include=("certify",))
         f = form.field
         offices = {k:("hall" if k=="teach" else desk) for k in f.rules}
         audience = "hall" if validation else desk
@@ -599,15 +599,17 @@ def test_delivery_succession():
     future = {k for k,a in f.rules.items() if a.at>7}
     accounts = {r for k in future for m in (f.rules[k].requires,f.rules[k].uses,
                                            f.rules[k].yields) for r in m}
-    def assess(before,transfers,discover=False):
-        change = Succession(identity(before),identity(new),tuple((k,k) for k in sorted(future)),
-            tuple((k,k) for k in sorted(accounts)),transfers,"generated continued accounts")
+    def assess(before,transfers,discover=False,*,payer="coin",filed=False):
+        target = replace(new,records=(replace(new.records[0],decisions=(("certify",True),),
+                                              source="courier file"),)) if filed else new
+        change = Succession(identity(before),identity(target),tuple((k,k) for k in sorted(future)),
+            tuple((k,payer if k=="coin" else k) for k in sorted(accounts)),transfers,"generated continued accounts")
         if discover:
             from mastra.succession import handovers
-            return handovers(before,new,change,{"teacher":(("teach",),)},given=(private,),
-                admitted=(*before.records,*new.records,private,change))[0]
-        revision = revise(before,new,change,given=(private,),
-            admitted=(*before.records,*new.records,private,change))
+            return handovers(before,target,change,{"teacher":(("teach",),)},given=(private,),
+                admitted=(*before.records,*target.records,private,change))[0]
+        revision = revise(before,target,change,given=(private,),
+            admitted=(*before.records,*target.records,private,change))
         return revision.inquiry.prospects({"teacher":(("teach",),)},given=revision.given,
             admitted=revision.admitted,withdrawn=()).security
     transfer = Transfer(0,"board",9,"handover register")
@@ -630,3 +632,10 @@ def test_delivery_succession():
     ((again,),) = assess(old,(conditional,),True)
     assert again==question
     assert assess(old,(conditional,transfer),True)==((),)
+
+    # The guild has its own inherited account. Means alone cannot
+    # establish that the courier actually sent the package by the cut.
+    assert assess(old,(conditional,),payer="guild").guaranteed_same==0
+    assert assess(old,(conditional,),payer="guild",filed=True).guaranteed_same==1
+    with pytest.raises(Held,match="compatible archival case|incompatible"):
+        assess(old,(conditional,),filed=True)
