@@ -47,6 +47,23 @@ class ParticipantOffer:
     warrant: str  # separately justified local profile inquiry, not a survey join
 
 
+@dataclass(frozen=True)
+class IndependentAnswer:
+    """Externally admitted answer to an exact dated offer, not a new issuer.
+
+    OCCURRENCE: Boolean tuple in material offer order.
+    ACTIVE_PROFILE: local state tuple in participant offer axis order.
+    INACTIVE: explicitly confirmed inactive modeled bearer; empty tuple.
+    Unavailable, redacted and unknown are not answers.
+    """
+    premise: Premise
+    offer: object
+    state: str
+    values: tuple
+    receipt: str
+    warrant: str
+
+
 def _offer_arm(o):
     return o.arm if type(o) in (MaterialOffer,ParticipantOffer) else o[0]
 
@@ -75,6 +92,7 @@ class Reading:
     cells: int
     identification: str
     grade: str = 'HYPOTHETICAL_COMPARATIVE_LAWS__NOT_CAUSAL_IDENTIFICATION'
+    answers: tuple[IndependentAnswer, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -118,6 +136,7 @@ class RivalReading:
     cells: int
     identification: str
     grade: str = 'HYPOTHETICAL_ADMITTED_RIVALS__NOT_CAUSAL_IDENTIFICATION'
+    answers: tuple[IndependentAnswer, ...] = ()
 
 
 def learned_candidates(discovery):
@@ -140,37 +159,83 @@ def learned_candidates(discovery):
     return tuple(out)
 
 
-def compare(studies, fields, premise, *, admitted, offers=(), history_budget=128,
+def _bounded_product(solver, x, y, limit):
+    """Exact integer multiplication with a bounded count factor.
+
+    _system returns nonnegative finite integer counts. Binary decomposition
+    keeps the comparison in quantifier-free linear integer arithmetic instead
+    of asking an incomplete nonlinear arithmetic solver to compare rates.
+    No rounding, enumeration of whole cohort laws, or zero-cell imputation.
+    """
+    import z3 as z
+    if type(limit) is not int or limit < 1:
+        raise Held('positive exact comparative cohort size required')
+    bits = tuple(z.FreshBool('rate_count_bit') for _ in range(limit.bit_length()))
+    weights = tuple(1 << i for i in range(len(bits)))
+    solver.add(y >= 0, y <= limit,
+               y == z.Sum([z.If(b,w,0) for b,w in zip(bits,weights)]))
+    return z.Sum([z.If(b,w*x,0) for b,w in zip(bits,weights)])
+
+
+def _rate_flags(solver, a, b, d, e, n, m):
+    import z3 as z
+    cross_left = _bounded_product(solver, a, e, m)
+    cross_right = _bounded_product(solver, b, d, n)
+    return (z.And(d>0,e>0,cross_left!=cross_right),
+            z.Or(z.And(d==0,e>0),z.And(d>0,e==0)))
+
+
+def compare(studies, fields, premise, *, admitted, offers=(), answers=(), history_budget=128,
             pattern_budget=32, budget=128, cell_budget=65536):
     return _compare(studies,fields,premise,admitted=admitted,offers=offers,
                     history_budget=history_budget,pattern_budget=pattern_budget,
-                    budget=budget,cell_budget=cell_budget,menu=None)
+                    budget=budget,cell_budget=cell_budget,menu=None,answers=answers)
 
 
-def compare_rivals(studies,fields,menu,*,admitted,offers=(),history_budget=128,
+def compare_rivals(studies,fields,menu,*,admitted,offers=(),answers=(),history_budget=128,
                    pattern_budget=128,budget=128,cell_budget=65536):
     if type(menu) is not Menu:
         raise Held('exact comparative rival menu required')
     return _compare(studies,fields,menu.premise,admitted=admitted,offers=offers,
                     history_budget=history_budget,pattern_budget=pattern_budget,
-                    budget=budget,cell_budget=cell_budget,menu=menu)
+                    budget=budget,cell_budget=cell_budget,menu=menu,answers=answers)
 
 
 def _compare(studies,fields,premise,*,admitted,offers,history_budget,
-             pattern_budget,budget,cell_budget,menu):
+             pattern_budget,budget,cell_budget,menu,answers):
     import sys
     import z3 as z
     from mastra.families import _system, separating_sets
     from mastra.participation import _bind, _slots, _assignment, _validate_record, _check, _counts
     studies, fields, admitted = tuple(studies), tuple(fields), frozenset(admitted)
+    answers=tuple(answers)
+    seen=set()
+    for answer in answers:
+        if (type(answer) is not IndependentAnswer or answer not in admitted
+                or answer.premise!=premise or type(answer.offer) not in (MaterialOffer,ParticipantOffer)
+                or answer.offer not in admitted or not isinstance(answer.receipt,str) or not answer.receipt
+                or not answer.warrant or type(answer.values) is not tuple):
+            raise Held('unadmitted or unmatched independent answer')
+        key=(answer.offer,answer.receipt)
+        if key in seen: raise Held('duplicate independent answer receipt')
+        seen.add(key)
+        o=answer.offer
+        if type(o) is MaterialOffer:
+            if (answer.state!='OCCURRENCE' or len(answer.values)!=len(o.activities)
+                    or any(type(v) is not bool for v in answer.values)):
+                raise Held('invalid material occurrence answer')
+        elif not ((answer.state=='ACTIVE_PROFILE' and len(answer.values)==len(o.axes))
+                  or (answer.state=='INACTIVE' and answer.values==())):
+            raise Held('invalid independent participant answer')
     # Population projections retain the original (arm, axes) syntax.
     # Independent material/profile record probes are prospective inquiries,
     # not observed answers and not authority to acquire participant data.
     offers = tuple(dict.fromkeys(o if type(o) in (MaterialOffer,ParticipantOffer)
                                  else (o[0],tuple(o[1])) for o in offers))
-    if any(type(_offer_arm(o)) is not int or _offer_arm(o) not in (0,1) for o in offers):
+    probes=tuple(dict.fromkeys((*offers,*(a.offer for a in answers))))
+    if any(type(_offer_arm(o)) is not int or _offer_arm(o) not in (0,1) for o in probes):
         raise Held('unbound comparison arm')
-    if any(o not in admitted or not o.warrant for o in offers
+    if any(o not in admitted or not o.warrant for o in probes
            if type(o) in (MaterialOffer,ParticipantOffer)):
         raise Held('unadmitted independent record offer')
     if (type(premise) is not Premise or premise not in admitted or not premise.warrant
@@ -236,8 +301,8 @@ def _compare(studies,fields,premise,*,admitted,offers,history_budget,
         if target!=common or target[1:]!=(frozenset({0,1}),frozenset({0,1})):
             raise Held('unmatched comparison domains; binary practice and report required')
         local_offers=tuple(o[1] for o in offers if type(o) is tuple and i==o[0])
-        material_offers=tuple(o for o in offers if type(o) is MaterialOffer and o.arm==i)
-        participant_offers=tuple(o for o in offers if type(o) is ParticipantOffer and o.arm==i)
+        material_offers=tuple(o for o in probes if type(o) is MaterialOffer and o.arm==i)
+        participant_offers=tuple(o for o in probes if type(o) is ParticipantOffer and o.arm==i)
         if any(not o.activities or len(set(o.activities))!=len(o.activities)
                or any(k not in f.rules or f.rules[k].at>a.record.through for k in o.activities)
                for o in material_offers):
@@ -305,15 +370,27 @@ def _compare(studies,fields,premise,*,admitted,offers,history_budget,
                 for c,v in placed[o.bearer].items():
                     buckets.setdefault(tuple(c[j] for j in idx),[]).append(z.If(v,1,0))
                 margins[o]={k:z.Sum(vs) for k,vs in buckets.items()}
+        # These constraints are independent of the selected explanation.
+        # Apply them to every law copy, including the no-rival baseline.
+        for answer in answers:
+            row=margins[answer.offer]
+            if type(answer.offer) is MaterialOffer:
+                solver.add(*(row[k]==v for k,v in zip(answer.offer.activities,answer.values)))
+            else:
+                if answer.state=='ACTIVE_PROFILE' and answer.values not in row:
+                    raise Held('participant answer outside exact local domain')
+                solver.add(*(v==int(answer.state=='ACTIVE_PROFILE' and k==answer.values)
+                             for k,v in row.items()))
         return local,margins,tuple(selectors),enable
-    def flags(local):
+    def flags(solver,local):
         left,right=(row[0] for row in local)
         def mass(t,where): return z.Sum([v for c,v in t.items() if where(c)])
         n,m=(x[3].frame[1] for x in contexts)
         pos=[]; practice=[]; pm=[]; report=[]; rm=[]
         def contrast(a,b,d,e,changed,unmatched):
-            changed.append(z.And(d>0,e>0,a*e!=b*d))
-            unmatched.append(z.Or(z.And(d==0,e>0),z.And(d>0,e==0)))
+            delta,missing=_rate_flags(solver,a,b,d,e,n,m)
+            changed.append(delta)
+            unmatched.append(missing)
         for k in sorted(common[0],key=repr):
             d=mass(left,lambda c:c[0]==k); e=mass(right,lambda c:c[0]==k)
             pos.append(d*m!=e*n)
@@ -345,7 +422,7 @@ def _compare(studies,fields,premise,*,admitted,offers,history_budget,
         return Explanation(pair,relations.get(pair,'UNRESOLVED'),w)
     def indicators(fs,selectors): return (*fs,*(v for row in selectors for v in row))
     solver=z.Solver(); solver.set(timeout=10000)
-    local,margins,selectors,enable=compile_pair(solver); fs=flags(local)
+    local,margins,selectors,enable=compile_pair(solver); fs=flags(solver,local)
     baseline=None
     if menu is not None:
         if _check(solver,z.Not(enable))!=z.sat:
@@ -362,7 +439,7 @@ def _compare(studies,fields,premise,*,admitted,offers,history_budget,
     packages=(); rejected=()
     if len(alternatives)>1 and offers:
         s=z.Solver(); s.set(timeout=10000)
-        u,a,us,ue=compile_pair(s); v,b,vs,ve=compile_pair(s); x,y=flags(u),flags(v)
+        u,a,us,ue=compile_pair(s); v,b,vs,ve=compile_pair(s); x,y=flags(s,u),flags(s,v)
         if menu is not None: s.add(ue,ve)
         s.add(z.Or(*(l!=r for l,r in zip(indicators(x,us),indicators(y,vs)))))
         agreed=tuple(z.And(*(a[q][c]==b[q][c] for c in a[q])) for q in offers)
@@ -376,13 +453,13 @@ def _compare(studies,fields,premise,*,admitted,offers,history_budget,
                       'SUFFICIENT_OFFERS' if packages else
                       'NO_SUFFICIENT_OFFER' if offers else 'OBSERVATIONS_NOT_REQUESTED')
     if menu is None:
-        return Reading(premise,tuple(alternatives),packages,rejected,size,identification)
+        return Reading(premise,tuple(alternatives),packages,rejected,size,identification,answers=answers)
     identities={w.identity for w in alternatives}
     disposition=('NO_SURVIVING_HYPOTHESIS' if not identities else
                  'SAME_RULE_COMPATIBLE' if 'SAME' in identities else
                  'RULE_CHANGE_REQUIRED_WITHIN_ADMITTED_MENU' if identities=={'DISTINCT'} and 'SAME' in relations.values()
                  else 'CROSS_DATE_IDENTITY_UNRESOLVED')
-    return RivalReading(menu,tuple(alternatives),disposition,baseline,packages,rejected,size,identification)
+    return RivalReading(menu,tuple(alternatives),disposition,baseline,packages,rejected,size,identification,answers=answers)
 
 
 @dataclass(frozen=True)
@@ -476,7 +553,7 @@ def prepare_learned(sources,studies,fields,premise,specs,*,admitted,budget=128,c
     return PreparedRivals(premise,specs,tuple(candidates)),tuple(discoveries)
 
 
-def read_learned(sources,studies,fields,prepared,menu,*,admitted,offers=(),
+def read_learned(sources,studies,fields,prepared,menu,*,admitted,offers=(),answers=(),
                  history_budget=128,pattern_budget=128,budget=128,cell_budget=65536):
     """Reenter the same owner discovery before reading the admitted menu."""
     sources,studies,fields,admitted=tuple(sources),tuple(studies),tuple(fields),frozenset(admitted)
@@ -488,7 +565,7 @@ def read_learned(sources,studies,fields,prepared,menu,*,admitted,offers=(),
     current,discoveries=prepare_learned(sources,studies,fields,prepared.premise,prepared.specs,
                                         admitted=admitted,budget=budget,cell_budget=cell_budget)
     if current!=prepared: raise Held('learned comparative hypotheses changed')
-    result=compare_rivals(studies,fields,menu,admitted=admitted,offers=offers,
+    result=compare_rivals(studies,fields,menu,admitted=admitted,offers=offers,answers=answers,
                           history_budget=history_budget,pattern_budget=pattern_budget,
                           budget=budget,cell_budget=cell_budget)
     # Revalidate every exact originating panel after the comparative query.
@@ -500,3 +577,39 @@ def read_learned(sources,studies,fields,prepared,menu,*,admitted,offers=(),
                     or tuple(source.meanings[k] for k in a.panel)!=a.readings):
                 raise Held('changed source practice interpretation')
     return result,discoveries
+
+
+@dataclass(frozen=True)
+class Revision:
+    before: RivalReading
+    after: RivalReading
+    eliminated: tuple
+    retained: tuple
+    grade: str = 'HYPOTHETICAL_RIVAL_REVISION__INDEPENDENT_ANSWER_REQUIRED'
+
+
+def _revision(read, prior_answers, new_answers):
+    prior,new=tuple(prior_answers),tuple(new_answers)
+    if not new or any(x in prior for x in new):
+        raise Held('new independent answers required')
+    before=read(prior); after=read((*prior,*new))
+    def keys(r): return {(w.pair,w.identity,w.comparison.pattern) for w in r.alternatives}
+    old,current=keys(before),keys(after)
+    if not current<=old:
+        raise Held('independent answer expanded the compatible hypothesis family')
+    return Revision(before,after,tuple(sorted(old-current,key=repr)),tuple(sorted(current,key=repr)))
+
+
+def revise_rivals(studies,fields,menu,*,admitted,prior_answers=(),new_answers,offers=(),**limits):
+    """Recompute both cuts against identical premises; retain prior answer history."""
+    studies,fields,admitted,offers=tuple(studies),tuple(fields),tuple(admitted),tuple(offers)
+    return _revision(lambda answers:compare_rivals(studies,fields,menu,admitted=admitted,
+                        offers=offers,answers=answers,**limits),prior_answers,new_answers)
+
+
+def revise_learned(sources,studies,fields,prepared,menu,*,admitted,prior_answers=(),new_answers,offers=(),**limits):
+    """Keep live origin checks and admitted candidates through the revision."""
+    sources,studies,fields=tuple(sources),tuple(studies),tuple(fields)
+    admitted,offers=tuple(admitted),tuple(offers)
+    return _revision(lambda answers:read_learned(sources,studies,fields,prepared,menu,
+                        admitted=admitted,offers=offers,answers=answers,**limits)[0],prior_answers,new_answers)
