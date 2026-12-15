@@ -1392,12 +1392,60 @@ def _affect_receiving_episode(owner,event,experience_ref):
     return ep
 
 
+def portable_exercised_symbolic_affect_sources(owner,ep):
+    """A revised symbolic valuation actually exercised elsewhere can be an
+    ingredient of a distinct personally enacted restorative activity.
+
+    Reuse the affect source reader, immutable revision prefix and existing
+    receiving episode. No transfer of the source operation's practical power.
+    """
+    if ep.get('actor_felt_attempt')!='REST':return []
+    aid=owner.get('id') if isinstance(owner,dict) else owner.actor
+    current=_lived_receipt(owner,ep['event_ref'],ep['experience_ref'])
+    if not current:return []
+    p,_=current
+    sign=_one([q for q in p.get('lived_affect_signs_analytic_only',[])
+        if q.get('kind')=='performed_rest' and q.get('source_actor')==aid
+        and q.get('ref') in p.get('received_cue_refs',[])
+        and q.get('ref') in ep.get('received_sign_refs',[])])
+    if not sign:return []
+    out=[]
+    locations=sorted({f['basis']['location'] for x in _history(owner,'expectations')
+        for f in x.get('affective_organizations',[]) if f.get('basis',{}).get('singing_course_context')
+        and type(f['basis'].get('location')) is str and f['basis']['location']!=ep['location']})
+    for site in locations:
+        for row in exercised_affect_source_rows(owner,site,ep['clock']):
+            receipt=row.get('exercised_course_revision_receipt')
+            if not receipt:continue
+            pair=_one([(x,f) for x in _history(owner,'expectations') for f in x.get('affective_organizations',[])
+                       if f['id']==row['affect_ref']])
+            if not pair:continue
+            prefix=_course_revision_prefix(owner,*pair,before_clock=receipt['as_of_exercise_clock'])
+            if not prefix or prefix[-1]['id']!=receipt['revision_ref']:continue
+            rev=prefix[-1];b=rev['basis']
+            if not b.get('personally_received_course_articulation'):continue
+            value={**{k:copy(v) for k,v in row.items() if k!='id'},
+                'cross_setting_exercised_symbolic_affect':{
+                    'source_id':row['id'],'origin_articulation':b['personally_received_course_articulation'],
+                    'origin_notice_exposure_ref':b['notice_exposure_ref'],'revision_ref':rev['id'],
+                    'receiving_location':ep['location'],'receiving_operation':'REST',
+                    'receiving_episode_ref':ep['id'],'receiving_event_ref':ep['event_ref'],
+                    'receiving_sign_ref':sign['ref'],'receiving_path_digest':digest(p),
+                    'not_transferred_skill_or_current_belief':True}}
+            out.append({'id':stable_id('portable_exercised_symbolic_affect_source',value),**value})
+            if len(out)>=8:return out
+    return out
+
+
 def possible_exercised_affect_sources(actor,experience,event_ref):
     if (experience.get('actor')!=actor['id'] or experience.get('status')!='PERFORMED'
             or not experience.get('participated') or (experience.get('own_practical_selection') or {}).get('status')!='ACTOR_POLICY_PRACTICAL_ATTEMPT'
             or (experience.get('own_practical_selection') or {}).get('possible_end_trial')):return []
     rows=exercised_affect_source_rows(actor,experience['location'],experience['clock'])
-    if not rows or not _affect_receiving_episode(actor,event_ref,experience['ref']):return []
+    ep=_affect_receiving_episode(actor,event_ref,experience['ref'])
+    if not ep:return []
+    rows=rows+portable_exercised_symbolic_affect_sources(actor,ep)
+    if not rows:return []
     # A distinct actual activity is the receiving occasion; no self-confirming
     # re-description of the same performed operation as a new purpose.
     result=[];seen=set()
@@ -1414,9 +1462,13 @@ def exercised_affect_uses_standing(owner, formation):
     if (not isinstance(claim,str) or not isinstance(use,dict) or claim!=use.get('id')
             or use.get('episode_ref') not in {e['ref'] for e in formation.get('prior_episodes',[])}):return False
     ep=_affect_receiving_episode(owner,formation.get('event'),formation.get('experience_ref'))
-    if (not ep or ep.get('location')!=use.get('location') or ep.get('clock')!=use.get('as_of_clock')
+    portable=use.get('cross_setting_exercised_symbolic_affect')
+    if (not ep or (ep.get('location')!=use.get('location') and portable is None) or ep.get('clock')!=use.get('as_of_clock')
             or ep.get('actor_felt_attempt')==use.get('operation') or not formation.get('received_signs')
             or not {r.get('ref') for r in formation['received_signs']}<=set(ep.get('received_sign_refs',[]))):return False
+    if portable is not None:
+        return (portable.get('receiving_sign_ref') in {q.get('ref') for q in formation['received_signs']}
+                and use in portable_exercised_symbolic_affect_sources(owner,ep))
     return use in exercised_affect_source_rows(owner,use.get('location'),use.get('as_of_clock'),[use.get('episode_ref')])
 
 
