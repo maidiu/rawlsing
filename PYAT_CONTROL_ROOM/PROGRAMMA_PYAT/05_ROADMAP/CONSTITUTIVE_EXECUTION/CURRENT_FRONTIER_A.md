@@ -1,4 +1,4 @@
-# CURRENT FRONTIER A — R4.1 A32 profile-specific convergence
+# CURRENT FRONTIER A — R4.1 A34 actual retained compound
 2026-12-15 | Completion-oriented continuing construction, existing CEI common candidate lane only. Native/strategy NO_CHANGE. PRE-MAIN a75b49ea80fbcd4c50654b982efce18009090687 at last verification; full HQ/current owner receiving not claimed. All predecessors preserved.
 
 ## Latest consequential acquisitions
@@ -13,3 +13,6 @@ First compound delivery remains OPEN; execute and repair A31 in competent existi
 
 ## A33 acquisition
 [Receipt](https://github.com/maidiu/rawlsing/blob/29bfa60478f1e4acf2336788768f4af6d7603f79/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/20261215_A33_ACTUAL_NATIVE_C6.md) 29bfa60478f1e4acf2336788768f4af6d7603f79. Exact unchanged native in-memory I03/S04/C4/C5/C6 generated courts execute locally: C6 14 pass; combined S04/C5/C6 38 pass. No alternate backend required for these native courts. Next join actual retained SQLite B08, Study, and A32 profile-specific C30/C6 with source carrier removed. Owner-only transport, exact blob verification; physical Parquet and official full MASTRA backend still open. No native write, selection, science or actor grant.
+
+## A34 acquisition
+[Receipt](https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/20261215_A34_RETAINED_COMPOUND_RECEIVING.md) exact D14 test, source manifest and B32 adapter now common. Independent A exact reconstruction and execution 3 passed in 14.20s. Actual generated retained SQLite/I03/Study/C6 after carrier removal, all scientific/material/recipient contrasts and cold reentry; alternate libz3 solver only. Official owner receiving, paired G4 progress, original/production and independent full suite held. Next integrate C34/35 actual historical nonanticipative/security and coverage in existing compound path, not reopen settled D14 acquisition. No new authority.
