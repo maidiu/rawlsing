@@ -197,3 +197,7 @@ Verified code 10c66d96d0b70895878c40edacc70cd0b8f26f1c. See README final two sec
 Next Medium after recovery · address jointly informative margins missed by containment alone using families.separate_each and retained full-case constraints. Preserve counterexamples when two individually insufficient margins together still leave a higher-order contrast open. Compare actual material costs. Generated scope only, no native or independent qualification. R2 remains open.
 
 Final verification at 10c66d9 · remaining eight files test_adjudication through test_field passed 29 in 66.63 s, 67.60 wall, 250523648 bytes maximum RSS. All 81 tests passed in two batches at the same code SHA.
+
+### Dec 15 after c549376 · generated joint measurement
+
+families.separate_each(package_budget=...) reuses the counterexample separator extracted from charters. Two separate equal margins AB and BC suffice for the sum of agreement counts. Even all three pair margins can leave the ABC count open. Retain opposed focus tables and the individual margins. 15 author tests in test_families and test_charters passed in 26.63s before commit. Next connect packages to referrals.confront without treating a union as a measured joint. HQ_CURRENTNESS_HOLD unchanged for #1446 and paired progress. PRE-MAIN a75b49e, #1097 and #960 still open. No protected receiving.

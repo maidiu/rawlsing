@@ -254,7 +254,7 @@ def separate(domains, basis, bounds, focus, decision, offers, *, cell_budget=655
 
 
 def separate_each(domains,basis,bounds,focus,decisions,offers,*,cell_budget=65536,
-                  timeout_ms=10000):
+                  timeout_ms=10000,package_budget=None):
     """Share the compatible laws across decisions on the same focus.
     One witness can defeat many claims. One unsatisfiable disjunction can
     certify all remaining claims. Each claim keeps its own cheapest job.
@@ -268,6 +268,9 @@ def separate_each(domains,basis,bounds,focus,decisions,offers,*,cell_budget=6553
     offers = tuple(map(tuple,offers))
     if not all(offers):
         raise ValueError("empty candidate measurement")
+    if package_budget is not None:
+        return _packages(domains,basis,bounds,focus,decisions,offers,
+                         cell_budget,timeout_ms,package_budget)
     for offer in ((), *offers):
         questions = tuple(Event(a,frozenset()) for a in (focus,offer))
         solver = z.Solver()
@@ -370,3 +373,101 @@ def supported_range(domains,basis,bounds,event,given,required,*,cell_budget=6553
         return axes,{c:p for c,x in marginal(axes).items() if (p:=rational(model.eval(x)))}
     return Envelope(limits.lower,limits.upper,tuple(map(attain,(limits.lower,limits.upper))),
                     limits.sources)
+
+
+def separating_sets(solver,agreed,witness,budget):
+    """Minimal equalities excluding every model of the disagreement."""
+    from mastra.field import minimal_hits
+    failures,proved = [],set()
+    tests = 0
+    def finish(sets):
+        return tuple(failures),sets,tests
+    while True:
+        candidates = minimal_hits([difference for difference,_ in failures],budget)
+        if candidates is None:
+            return finish(None)
+        pending = next((keys for keys in candidates if keys not in proved),None)
+        if pending is None:
+            return finish(candidates)
+        if tests>=budget:
+            return finish(None)
+        tests += 1
+        outcome = solver.check(*(agreed[i] for i in pending))
+        if outcome==z.unknown:
+            raise Held("unresolved separation")
+        if outcome==z.unsat:
+            proved.add(pending)
+            continue
+        model = solver.model()
+        def true(t):
+            return z.is_true(model.eval(t,model_completion=True))
+        difference = frozenset(i for i,x in enumerate(agreed) if not true(x))
+        # Remove incidental disagreements before expanding the transversal.
+        for i in sorted(difference):
+            if i not in difference:
+                continue
+            trial = solver.check(*(x for j,x in enumerate(agreed)
+                                   if j==i or j not in difference))
+            if trial==z.sat:
+                model = solver.model()
+                difference = frozenset(j for j,x in enumerate(agreed) if not true(x))
+        witnesses = witness(model)
+        failures.append((difference,witnesses))
+        if not difference:
+            return finish(())
+
+
+
+@dataclass(frozen=True)
+class Packages:
+    example: dict
+    offers: tuple
+    packages: tuple
+    rejected: tuple
+    cells: int
+    tests: int
+
+    @property
+    def selected(self):
+        return self.packages[0] if self.packages else None
+
+
+def _packages(domains,basis,bounds,focus,decisions,offers,cell_budget,timeout_ms,budget):
+    if type(budget) is not int or budget<1:
+        raise ValueError("positive separation budget required")
+    offers = tuple(dict.fromkeys(offers))
+    questions = tuple(Event(a,frozenset()) for a in (focus,*offers))
+    solver = z.Solver()
+    solver.set(timeout=timeout_ms)
+    def copy():
+        constraints,marginal,_,size,_ = _system(domains,basis,bounds,questions,cell_budget//2)
+        solver.add(*constraints)
+        t = marginal(focus)
+        return t,tuple(decisions(t)),tuple(map(marginal,offers)),size
+    x,dx,a,size = copy()
+    y,dy,b,_ = copy()
+    if not dx or len(dx)!=len(dy):
+        raise ValueError("fixed nonempty decision sequence required")
+    result = solver.check()
+    if result==z.unknown:
+        raise Held(solver.reason_unknown())
+    if result==z.unsat:
+        raise Inconsistent("no common law")
+    def counts(t,m):
+        return {k:n for k,v in t.items() if (n:=m.eval(v).as_long())}
+    example = counts(x,solver.model())
+    agreed = tuple(z.And(*(l[k]==r[k] for k in l)) for l,r in zip(a,b))
+    def witness(model):
+        return tuple((counts(t,model),tuple(counts(u,model) for u in margins))
+                     for t,margins in ((x,a),(y,b)))
+    proofs = []
+    for left,right in zip(dx,dy):
+        solver.push()
+        solver.add(left!=right)
+        rejected,sets,tests = separating_sets(solver,agreed,witness,budget)
+        solver.pop()
+        if sets is None:
+            raise Held("incomplete margin search")
+        packages = tuple(tuple(offers[i] for i in sorted(keys)) for keys in sets)
+        proofs.append(Packages(example,offers,packages,rejected,2*size,tests))
+    return tuple(proofs)

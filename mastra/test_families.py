@@ -93,3 +93,18 @@ def test_boundary_can_be_approachable_but_unusable():
     with pytest.raises(Inconsistent):
         supported_range(D,P,[Bound(P,"absent",match(a=1),0,0)],match(b=1),
                         match(),[match(a=1)])
+
+
+def test_joint_margins():
+    from mastra.families import separate_each
+    pairs = tuple(combinations(D,2))
+    def decisions(t):
+        yield sum(n for (a,b,c),n in t.items() if a==b)+sum(n for (a,b,c),n in t.items() if b==c)
+        yield t[0,0,0]
+    additive,triple = separate_each(D,B,[],tuple(D),decisions,pairs,package_budget=32)
+    assert additive.packages==((pairs[0],pairs[2]),)
+    assert triple.selected is None
+    edge,((x,u),(y,v)) = triple.rejected[-1]
+    assert not edge and u==v and x.get((0,0,0),0)!=y.get((0,0,0),0)
+    with pytest.raises(Held,match="incomplete"):
+        separate_each(D,B,[],tuple(D),decisions,pairs,package_budget=1)

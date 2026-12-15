@@ -526,43 +526,11 @@ def _separate(solver,worlds,menu,budget):
         answers.append(row)
     agreed = tuple(z.And(*(row[i]==answers[0][i] for row in answers[1:]))
                    for i in range(len(menu)))
-    failures,proved = [],set()
-    tests = 0
-    def finish(sets):
-        return tuple(failures),sets,tests
-    while True:
-        candidates = minimal_hits([difference for difference,_ in failures],budget)
-        if candidates is None:
-            return finish(None)
-        pending = next((keys for keys in candidates if keys not in proved),None)
-        if pending is None:
-            return finish(candidates)
-        if tests>=budget:
-            return finish(None)
-        tests += 1
-        outcome = solver.check(*(agreed[i] for i in pending))
-        if outcome==z.unknown:
-            raise Held("unresolved history separation")
-        if outcome==z.unsat:
-            proved.add(pending)
-            continue
-        model = solver.model()
-        def true(t):
-            return z.is_true(model.eval(t,model_completion=True))
-        difference = frozenset(i for i,x in enumerate(agreed) if not true(x))
-        # Remove incidental disagreements before expanding the transversal.
-        for i in sorted(difference):
-            if i not in difference:
-                continue
-            trial = solver.check(*(x for j,x in enumerate(agreed)
-                                   if j==i or j not in difference))
-            if trial==z.sat:
-                model = solver.model()
-                difference = frozenset(j for j,x in enumerate(agreed) if not true(x))
-        witnesses = tuple(tuple(true(x) for x in w.values()) for w in worlds)
-        failures.append((difference,witnesses))
-        if not difference:
-            return finish(())
+    from mastra.families import separating_sets
+    def witness(model):
+        return tuple(tuple(z.is_true(model.eval(x,model_completion=True))
+                           for x in w.values()) for w in worlds)
+    return separating_sets(solver,agreed,witness,budget)
 
 
 def shared_filings(localization, separation, *, budget=512):
