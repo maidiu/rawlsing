@@ -598,9 +598,13 @@ def _exact_exercised_world_claims(basis):
 
 def _exact_exercised_ingredient_rows(owner,basis,receiving,prior_refs):
     claims=_exact_exercised_ingredient_map(basis)
-    if (claims is None or not isinstance(receiving,dict) or type(receiving.get('clock')) is not int
+    if not isinstance(receiving,dict):return None
+    projects=receiving.get('selected_project_refs');addressed=receiving.get('selected_addressed_party_ref')
+    if (claims is None or type(receiving.get('clock')) is not int
             or not isinstance(receiving.get('location'),str) or not isinstance(receiving.get('actor_felt_attempt'),str)
-            or receiving.get('selected_project_refs')!=[] or receiving.get('selected_addressed_party_ref') is not None
+            or not isinstance(projects,list) or any(not isinstance(x,str) or not x for x in projects)
+            or len(set(projects))!=len(projects)
+            or not (addressed is None or isinstance(addressed,str) and addressed)
             or not isinstance(prior_refs,list) or any(not isinstance(x,str) for x in prior_refs)
             or len(set(prior_refs))!=len(prior_refs)):return None
     forms=_get(owner,'forms',{})
@@ -621,7 +625,11 @@ def _exact_exercised_ingredient_rows(owner,basis,receiving,prior_refs):
 def _exact_composition_receiving(owner,formation):
     """Retain own actual receiving activity, not its hypothesized meaning."""
     ep=_receiving_exercise(owner,formation.get('event'),formation.get('experience_ref'))
-    if not ep or ep.get('selected_project_refs')!=[] or ep.get('selected_addressed_party_ref') is not None:return None
+    if not ep:return None
+    projects=ep.get('selected_project_refs');addressed=ep.get('selected_addressed_party_ref')
+    if (not isinstance(projects,list) or any(not isinstance(x,str) or not x for x in projects)
+            or len(set(projects))!=len(projects)
+            or not (addressed is None or isinstance(addressed,str) and addressed)):return None
     op=ep.get('actor_felt_attempt');aid=_get(owner,'id',_get(owner,'actor'))
     if not isinstance(op,str) or type(ep.get('clock')) is not int:return None
     selected={q.get('ref') for q in formation.get('received_signs',[])}
@@ -763,8 +771,7 @@ def possible_exercised_formation_sources(actor,experience,event_ref,*,world=None
             or not experience.get('participated') or not experience.get('own_practical_selection')):return []
     result=[];cross_result=[];material_result=[]
     receiving=_receiving_exercise(actor,event_ref,experience['ref'])
-    exact_possible=(world is not None and receiving is not None and receiving.get('selected_project_refs')==[]
-                    and receiving.get('selected_addressed_party_ref') is None)
+    exact_possible=(world is not None and receiving is not None)
     receiving_ref=None;other_refs={}
     if exact_possible:
         current={'event':event_ref,'experience_ref':experience['ref'],
@@ -2347,8 +2354,7 @@ def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_agg
                 and set(basis)-{'exact_received_other_occurrence_refs'}==required|{'exercised_form_source_refs','exact_exercised_form_use_refs',
                     'exact_exercised_world_occurrence_refs','exact_receiving_world_occurrence_ref',
                     'retain_named_prior_episode_witnesses','retain_current_receipt_witness'}
-                and retain_prior and retain_current and not candidate.get('new_undertaking')
-                and not candidate.get('activity_refs'),'EXACT_COMPOSITION_BASIS')
+                and retain_prior and retain_current,'EXACT_COMPOSITION_BASIS')
     cues = {c['id']: c for c in experience.get('perceived_cues', [])
             if type(c) is dict and type(c.get('id')) is str}
     private=None
@@ -2571,6 +2577,14 @@ def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_agg
                 and triggers<=set().union(*(terms(c) for c in selected))
                 and all({t.casefold() for t in tnd.get('cue_terms',[])}<=set().union(*(terms(c) for c in selected))
                     for tnd in form.get('tendencies',[])),'EXACT_COMPOSITION_LOCAL_MEANS')
+        if candidate.get('new_undertaking') or candidate.get('activity_refs'):
+            receiving_ep=_receiving_exercise(actor,event_ref,experience['ref'])
+            selected_projects=receiving_ep.get('selected_project_refs') if receiving_ep else None
+            require(receiving_ep is not None and isinstance(selected_projects,list)
+                    and bool(selected_projects)
+                    and all(isinstance(x,str) and x for x in selected_projects)
+                    and set(refs(candidate.get('activity_refs',[]),8))<=set(selected_projects),
+                    'EXACT_COMPOSITION_NEW_UNDERTAKING_REQUIRES_SELECTED_PROJECT')
     cross_setting=any(u['location']!=experience['location'] for u in formation_uses)
     project_free_use=any(u.get('use_kind')=='EXPLICIT_PROJECT_FREE_FORM_EXERCISE' for u in formation_uses)
     if project_free_use:

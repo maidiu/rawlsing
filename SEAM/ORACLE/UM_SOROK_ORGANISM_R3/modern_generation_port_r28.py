@@ -1926,7 +1926,7 @@ def exercised_power_meaning_check(kind,v):
         require(v["source_relation"]=="DERIVED_FROM","GEN_EXERCISED_FORM_RELATION")
     if "additional_ingredient_matches" in v:
         m=v["additional_ingredient_matches"]
-        require(kind=="EXERCISED_FORM_CONTINUATION" and "new_undertaking" not in v
+        require(kind=="EXERCISED_FORM_CONTINUATION"
             and type(m) is list and 0<=len(m)<=7 and all(exact_keys(x,("source_form_ref","actual_use_ref"))
                 and all(text(y,512) for y in x.values()) for x in m)
             and len({x["source_form_ref"] for x in m})==len(m),"GEN_EXACT_EXERCISED_INGREDIENTS")
@@ -1980,11 +1980,14 @@ def bind_exact_exercised_ingredients(c,q,v,packet):
     receiving=q.get("actual_receiving_occurrence_ref")
     other_refs=q.get("available_received_other_occurrence_refs",{})
     if not isinstance(other_refs,dict) or not all(text(k,512) and text(x,512) for k,x in other_refs.items()):return None
+    selected_projects=(e.get("own_practical_selection") or {}).get("selected_project_refs")
     if (type(roster) is not list or type(forms) is not dict
-            or (e.get("own_practical_selection") or {}).get("selected_project_refs")!=[]
+            or not isinstance(selected_projects,list)
+            or any(not text(x,512) for x in selected_projects)
             or not text(q.get("actual_use_ref"),512) or not text(q.get("actual_use_occurrence_ref"),512)
             or not text(receiving,512) or c["form"]["scope"]!={"locations":[e.get("location")]}
-            or (not effects and not relations) or not effects<={e.get("own_action")}):return None
+            or (not effects and not relations) or not effects<={e.get("own_action")}
+            or ("new_undertaking" in v and not selected_projects)):return None
     selected=[q]
     for match in v["additional_ingredient_matches"]:
         rows=[x for x in roster if type(x) is dict and all(x.get(k)==y for k,y in match.items())]
