@@ -1978,6 +1978,8 @@ def bind_exact_exercised_ingredients(c,q,v,packet):
     effects=set(c["form"]["enables"])|{x.get("action") for x in c["form"].get("tendencies",[])}
     relations=v.get("ingredient_relations",[])
     receiving=q.get("actual_receiving_occurrence_ref")
+    other_refs=q.get("available_received_other_occurrence_refs",{})
+    if not isinstance(other_refs,dict) or not all(text(k,512) and text(x,512) for k,x in other_refs.items()):return None
     if (type(roster) is not list or type(forms) is not dict
             or (e.get("own_practical_selection") or {}).get("selected_project_refs")!=[]
             or not text(q.get("actual_use_ref"),512) or not text(q.get("actual_use_occurrence_ref"),512)
@@ -1996,6 +1998,7 @@ def bind_exact_exercised_ingredients(c,q,v,packet):
                 or [x for x in roster if type(x) is dict and x.get("actual_use_ref")==uid]!=[row]
                 or row.get("optional_historical_ingredient_not_current_permission_or_self_account") is not True
                 or row.get("actor",actor)!=actor or row.get("actual_receiving_occurrence_ref")!=receiving
+                or row.get("available_received_other_occurrence_refs",{})!=other_refs
                 or fid in ids or uid in uses.values()
                 or type(forms.get(fid)) is not dict or forms[fid].get("actor",actor)!=actor
                 or c["form"]["id"]==fid
@@ -2015,6 +2018,8 @@ def bind_exact_exercised_ingredients(c,q,v,packet):
         exercised_form_source_refs=ids,exact_exercised_form_use_refs=uses,
         exact_exercised_world_occurrence_refs=occurrences,exact_receiving_world_occurrence_ref=receiving,
         retain_named_prior_episode_witnesses=True,retain_current_receipt_witness=True)
+    selected_other={k:x for k,x in other_refs.items() if k in out["formation_basis"]["cue_refs"]}
+    if selected_other:out["formation_basis"]["exact_received_other_occurrence_refs"]=selected_other
     out["source_links"]=links
     return out
 

@@ -10,7 +10,8 @@ from modern_generation_port_r28 import bind_exact_exercised_ingredients
 from um_sorok_organism.historical_formation import (
     _exact_exercised_ingredient_map, _exact_exercised_ingredient_rows,
     _exact_composition_receiving, _world_exact_composition_receiving, _world_exact_composition_receiving_ref,
-    _exact_composition_standing, qualified_exercised_composition_world_refs)
+    _exact_composition_standing, qualified_exercised_composition_world_refs,
+    _world_exact_received_other_occurrences)
 from um_sorok_organism.types import digest
 
 
@@ -131,4 +132,35 @@ class ExactExercisedComposition(unittest.TestCase):
         self.world['public_history'][0].pop('outcome')
         self.assertTrue(_world_exact_composition_receiving(self.world,self.actor,self.f,r))
         self.rows[1]['actual_receiving_occurrence_ref']='different-receiving'
+        self.assertIsNone(self.bind())
+
+    def test_independent_other_world_receipt_is_constitutive_if_selected(self):
+        self.ep['received_sign_refs'].append('other-song')
+        self.ep['personally_perceived_sign_sources'].append(
+            {'cue_ref':'other-song','source_actor':'b','kind':'performed_sing'})
+        self.path['received_cue_refs'].append('other-song')
+        self.f['received_signs'].append({'ref':'other-song'})
+        self.world['cues']=[{'id':'other-song','source_actor':'b','kind':'performed_sing','clock':8}]
+        self.world['public_history'].append({'primary_occurrence_cue_ref':'other-song','actor':'b',
+            'clock':8,'action':'SING','status':'PERFORMED'})
+        receiving=_exact_composition_receiving(self.actor,self.f)
+        self.f['exact_exercised_formation_receiving_receipt']=receiving
+        self.f['exact_receiving_world_occurrence_ref']=_world_exact_composition_receiving_ref(self.world,self.actor,self.f,receiving)
+        self.assertFalse(_world_exact_composition_receiving(self.world,self.actor,self.f,receiving))
+        claims=_world_exact_received_other_occurrences(self.world,self.actor,self.f)
+        self.assertEqual(set(claims),{'other-song'})
+        self.f['exact_received_other_occurrence_refs']=claims
+        self.assertTrue(_exact_composition_standing(self.actor,self.f))
+        self.assertTrue(_world_exact_composition_receiving(self.world,self.actor,self.f,receiving))
+        self.world['public_history'][-1]['actor']='c'
+        self.assertFalse(_world_exact_composition_receiving(self.world,self.actor,self.f,receiving))
+        self.f['received_signs'].pop()
+        self.f.pop('exact_received_other_occurrence_refs')
+        self.assertTrue(_world_exact_composition_receiving(self.world,self.actor,self.f,receiving))
+    def test_carrier_only_binds_selected_independent_occurrences(self):
+        for q in self.rows:q['available_received_other_occurrence_refs']={'song':'other-occ','look':'other-look'}
+        self.c['formation_basis']['cue_refs'].append('song')
+        out=self.bind();self.assertIsNotNone(out)
+        self.assertEqual(out['formation_basis']['exact_received_other_occurrence_refs'],{'song':'other-occ'})
+        self.rows[1]['available_received_other_occurrence_refs']={'song':'forged'}
         self.assertIsNone(self.bind())
