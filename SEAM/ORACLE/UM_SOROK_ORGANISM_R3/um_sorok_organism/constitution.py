@@ -565,7 +565,13 @@ def compose(constitution,access,limit=50):
                 else True if addressed_self else self_affect_solicited(f,access,historical['currents']) if self_affect is not None
                 else household_affect_solicited(f,access) if household is not None
                 else particular_cross_object or bool(match & (cues|project_tags) or f.get('always_recruitable')))
-        if work_care or direct or inhabited_aggregate_context(f,access) or inhabited_vocal_livelihood_context(f,access):
+        # Re-recruit the qualified particular feeding undertaking through
+        # actual recipient presence, not the expired originating sign.
+        port=((f.get('historical_formation') or {}).get('exercised_affect_use') or {}).get('cross_setting_exercised_symbolic_affect') or {}
+        particular_portable_care=(port.get('receiving_operation')=='FEED' and port.get('receiving_location')==access.location
+            and isinstance(port.get('receiving_counterpart'),str)
+            and any(q.get('kind')=='coactor_present' and q.get('source_actor')==port['receiving_counterpart'] for q in access.cues))
+        if work_care or direct or particular_portable_care or inhabited_aggregate_context(f,access) or inhabited_vocal_livelihood_context(f,access):
             active[fid]=copy(f)
     # SOURCE-JOIN P012 (R15/R18 -> richer R3): an inhibitor that has
     # itself been defeated in an acyclic inhibition graph cannot veto the

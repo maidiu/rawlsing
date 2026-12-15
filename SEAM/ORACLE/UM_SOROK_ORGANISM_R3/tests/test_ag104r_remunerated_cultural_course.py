@@ -557,6 +557,9 @@ class RemuneratedCulturalCourse(unittest.TestCase):
                 # Allow actual ordinary bodily metabolism, rather than forcing
                 # a nutrition increase beyond the saturated ceiling.
                 r.background(2)
+                if formed:
+                    situated=r.situated('a')
+                    self.assertTrue(any(q.get('project_id')=='feed-after-song' for o in situated['candidate_actions'] for q in o.get('practical_alternatives',[])))
                 stage['generation_later']=True;before=r.ledger.actor('nadia')[1]['body']['nutrition'];x=r.step('a')
                 self.assertEqual((x['attempt'],x['status']),('FEED' if formed else 'WAIT','PERFORMED'))
                 if formed:self.assertGreater(r.ledger.actor('nadia')[1]['body']['nutrition'],before)
