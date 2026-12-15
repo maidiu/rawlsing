@@ -340,3 +340,59 @@ def test_reference_matches_full_order_across_archival_alternatives():
         q.reference(given=(second,),admitted=records)
     with pytest.raises(Held,match="duplicate office"):
         replace(q,offices=(*q.offices,("rent","owner")))
+
+
+def test_local_functions_match_all_feasible_transcripts():
+    from itertools import product
+    import z3 as z
+    fields = [Field("market",str(i),3,{},[
+        A("send",1,("office",),"dispatch"),
+        A("take",2,("school",),"decision",admitted=i!=2),
+        A("late",3,("school",),"second decision")]) for i in range(3)]
+    news = (Notice(1,"office","instructions",("a","a","b")),
+            Notice(2,"school","slip",("yes","no","yes"),("send",)),
+            Notice(3,"school","correction",("x","x","y")))
+    h = Horizon(fields,{"send":"office","take":"school","late":"school"},news,
+                correspondence="matched deadlines")
+    # Independent truth table. The office can vary dispatch by instruction.
+    # The school sees the absence of a slip but never the instructions.
+    expected = set()
+    for values in product((False,True),repeat=9):
+        send,take,late = values[::3],values[1::3],values[2::3]
+        if send[0]!=send[1] or take[2]:
+            continue
+        slip = [news[1].contents[i] if s else None for i,s in enumerate(send)]
+        if any(slip[i]==slip[j] and (take[i]!=take[j] or
+               (news[2].contents[i]==news[2].contents[j] and late[i]!=late[j]))
+               for i in range(3) for j in range(i)):
+            continue
+        expected.add(values)
+    variables = [row[k] for row in h.rows for k in ("send","take","late")]
+    actual = set()
+    while h._sat():
+        model = h.solver.model()
+        values = tuple(z.is_true(model.eval(x,model_completion=True)) for x in variables)
+        actual.add(values)
+        h.solver.add(z.Or(*(x!=v for x,v in zip(variables,values))))
+    assert actual==expected and actual
+
+
+def test_matched_roster_scaling():
+    from time import perf_counter
+    for n in (16,64):
+        fields = [Field("site",str(i),3,{},[
+            A("post",0,("clerk",),"dispatch",veto=("clerk",)),
+            A("east",1,("board",),"roster",admitted=i%2==0),
+            A("west",1,("board",),"roster",admitted=i%2==1),
+            A("teach",2,("teacher",),"class")]) for i in range(n)]
+        news = [Notice(1,"desk","duty",tuple(str(i%2) for i in range(n)),("post",)),
+                Notice(2,"desk","later",tuple(str(i) for i in range(n)))]
+        start = perf_counter()
+        h = Horizon(fields,dict.fromkeys(fields[0].rules,"desk"),news,
+                    correspondence="generated matched roster")
+        elapsed = perf_counter()-start
+        result = h.assess({"teacher":[("east","teach"),("west","teach")]})
+        size = len(h.solver.assertions())
+        print("matched roster",n,size,elapsed,perf_counter()-start)
+        assert result.guaranteed_same==1 and result.cuts==({"clerk"},)
+        assert size<=5*n

@@ -4,7 +4,6 @@ The alternatives, decision jurisdictions and means of learning are supplied
 premises. Solve for possibility across them, without probabilities or actors.
 """
 from dataclasses import dataclass, replace
-from itertools import combinations
 import z3 as z
 from mastra.families import Held
 from mastra.field import Record, minimal_hits
@@ -250,18 +249,26 @@ class Horizon:
                 for v in f.rules[k].veto:
                     self.controls.setdefault(v,[]).append(x[k])
         self.controls = {v:z.Or(*xs) for v,xs in self.controls.items()}
-        for i,j in combinations(range(len(fields)),2):
-            def different(n):
-                # 0 denotes no delivery. A positive code identifies content,
-                # never a hidden history identifier.
-                def message(h):
-                    delivery = z.And(*(self.rows[h][a] for a in n.via))
-                    return z.If(delivery,n.contents.index(n.contents[h])+1,0)
-                return message(i)!=message(j)
-            for k in free:
-                learned = [different(n) for n in notices if n.audience==offices[k]
-                           and n.at<=first.rules[k].at]
-                self.solver.add(z.Implies(self.rows[i][k]!=self.rows[j][k],z.Or(*learned)))
+        # One shared decision function per activity. Congruence forces
+        # equal choices on equal local transcripts, including nondelivery.
+        # A finite assignment satisfying pairwise agreement extends to such
+        # a function by assigning arbitrary values on unreachable inputs.
+        messages = []
+        for n in notices:
+            codes = {token:i+1 for i,token in enumerate(dict.fromkeys(n.contents))}
+            messages.append(tuple(
+                z.If(z.And(*(row[a] for a in n.via)),codes[token],0)
+                if n.via else z.IntVal(codes[token])
+                for row,token in zip(self.rows,n.contents)))
+        for k in free:
+            known = [column for n,column in zip(notices,messages)
+                     if n.audience==offices[k] and n.at<=first.rules[k].at]
+            if not known:
+                self.solver.add(*(row[k]==self.rows[0][k] for row in self.rows[1:]))
+                continue
+            decide = z.FreshFunction(*([z.IntSort()]*len(known)),z.BoolSort())
+            self.solver.add(*(row[k]==decide(*(column[i] for column in known))
+                              for i,row in enumerate(self.rows)))
         if not self._sat():
             raise Held("incompatible historical premises")
 
