@@ -16,6 +16,7 @@ class RemuneratedCulturalCourse(unittest.TestCase):
         offered=[];seen=[]
         wagecare=mode.startswith('wagecare_')
         reverse=mode.startswith('wagecare_reverse')
+        crossaffect=mode.startswith('wagecare_affect')
         arrears=mode in ('arrears_household','arrears_household_decline')
         standing=mode in ('standing_full','standing_partial','standing_repaid')
         feeding=bool(generativity and generativity.startswith('feed_'))
@@ -158,7 +159,7 @@ class RemuneratedCulturalCourse(unittest.TestCase):
                         receipts=q['personally_received_payment_course']
                         expected=[.1,0.,0.] if mode.startswith('affect_shortfall') else [.25,.25,.25]
                         self.assertEqual([receipts[k]['paid'] for k in ('origin','appraisal','current')],expected)
-                    approach=not paid or mode=='affect_shortfall_approach'
+                    approach=not paid or mode in ('affect_shortfall_approach','wagecare_affect')
                     sense=('Even when poorly paid, this activity still matters to me.' if paid and approach
                         else 'I feel the cost of the contracted exercise.' if paid else 'This own exercise can be enjoyable')
                     return {'task':task,'candidates':[{'kind':'ACQUIRE_ACTIVITY_AFFECT','basis':q,'affect_name':'delight' if approach else 'weariness','personal_sense':sense,'course_orientation':'APPROACH' if approach else 'WITHHOLD'}]}
@@ -227,7 +228,7 @@ class RemuneratedCulturalCourse(unittest.TestCase):
             stage.update(choice=None,routine=False,action='WAIT')
             r.step('a',requested_action='REST');r.background(2,[],electing_actor_ids=['a'])
             r.step('a',requested_action='REST')
-            if mode in ('affect','affect_decline','affect_shortfall','affect_shortfall_approach'):
+            if crossaffect or mode in ('affect','affect_decline','affect_shortfall','affect_shortfall_approach'):
                 stage.update(choice='ordinary',affect_phase='configure');r.step('a')
                 for phase in (None,'appraise','form'):
                     stage['affect_phase']=None;r.step('a',requested_action='REST');stage['affect_phase']=phase
@@ -313,11 +314,16 @@ class RemuneratedCulturalCourse(unittest.TestCase):
                     self.assertEqual(next(iter(lots.values()))['balance'],amount)
                     self.assertAlmostEqual(w3['accounts']['a'],w['accounts']['a'])
             if wagecare:
+                if crossaffect:
+                    for phase in ('appraise','form'):
+                        stage['affect_phase']=None;r.step('a',requested_action='REST');stage['affect_phase']=phase
+                        self.assertEqual(r.step('a')['status'],'PERFORMED')
+                    stage.update(affect_phase=None,choice=None);r.step('a',requested_action='REST')
                 if not reverse:
                     stage.update(choice=None,wagecare=True);x=r.step('a');self.assertEqual((x['attempt'],x['status']),('CARE','PERFORMED'))
                     stage['wagecare']=False
                 self.assertEqual(len(stage['wagecare_offers']),int(mode!='wagecare_unpaid'))
-                aa=r.ledger.actor('a')[1];formed=mode in ('wagecare_withhold','wagecare_both','wagecare_reverse');self.assertEqual('wage-care' in aa['forms'],formed)
+                aa=r.ledger.actor('a')[1];formed=mode in ('wagecare_withhold','wagecare_both','wagecare_reverse') or crossaffect;self.assertEqual('wage-care' in aa['forms'],formed)
                 if formed:
                     from um_sorok_organism.historical_work_care import work_care_standing
                     b=aa['forms']['wage-care']['historical_formation']['work_care_basis'];self.assertTrue(work_care_standing(aa,b))
@@ -328,8 +334,14 @@ class RemuneratedCulturalCourse(unittest.TestCase):
                     ww=r.ledger.world()[1]
                     self.assertIn('wage-care',{f['id'] for f in compose(materialize(extra,ww),actor_access(extra,ww)).recruited})
                 stage['choice']='paid';before=r.ledger.world()[1]['accounts']['a'];x=r.step('a')
-                self.assertEqual(x['attempt'],'WAIT' if mode in ('wagecare_withhold','wagecare_reverse') else 'SING')
-                self.assertEqual(r.ledger.world()[1]['accounts']['a']>before,mode not in ('wagecare_withhold','wagecare_reverse'))
+                blocked=mode in ('wagecare_withhold','wagecare_reverse','wagecare_affect_withhold')
+                self.assertEqual(x['attempt'],'WAIT' if blocked else 'SING')
+                self.assertEqual(r.ledger.world()[1]['accounts']['a']>before,not blocked)
+                if mode=='wagecare_affect':
+                    paidopt,=[q for q in offered if q.get('singing_course_context',{}).get('kind')=='REMUNERATED_SINGING']
+                    self.assertEqual(paidopt['particular_remunerated_care_status'],'UNRESOLVED_CONTRADICTION')
+                    self.assertEqual([q['orientation'] for q in paidopt['particular_remunerated_care_affect_sources']],['APPROACH'])
+                    self.assertEqual([q['polarity'] for q in paidopt['course_historical_currents'] if q.get('kind')=='ACQUIRED_REMUNERATED_CARE_CURRENT'],['WITHHOLD'])
                 stage['choice']='ordinary';before=r.ledger.world()[1]['accounts']['a'];x=r.step('a');self.assertEqual(x['attempt'],'SING');self.assertEqual(r.ledger.world()[1]['accounts']['a'],before)
                 self.assertTrue(r.verify()['valid']);return
             if standing:
@@ -697,5 +709,5 @@ class RemuneratedCulturalCourse(unittest.TestCase):
 
     def test_remunerated_singing_care_concern_does_not_inhibit_unpaid_song(self):
         with TemporaryDirectory() as d:
-            for arm in ('wagecare_withhold','wagecare_both','wagecare_decline','wagecare_unpaid','wagecare_reverse','wagecare_reverse_decline'):
+            for arm in ('wagecare_withhold','wagecare_both','wagecare_decline','wagecare_unpaid','wagecare_reverse','wagecare_reverse_decline','wagecare_affect','wagecare_affect_withhold'):
                 with self.subTest(arm=arm):self.arm(Path(d)/arm,arm)

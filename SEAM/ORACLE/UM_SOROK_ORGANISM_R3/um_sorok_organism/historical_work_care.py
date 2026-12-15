@@ -230,12 +230,24 @@ def apply_remunerated_care_currents(situated,options):
                 if q['action']=='SING' and alt.get('singing_course_context')!=sc.get('singing_course_context'):continue
                 if q['action']=='CARE' and alt.get('world_request',{}).get('addressed_party_ref')!=sc.get('recipient_ref'):continue
                 rows.append(copy(q))
-            pol={q['polarity'] for q in rows}
+            # The already qualified, separately constituted valuation of
+            # this exact paid course also bears on its availability. Never
+            # turn a generic project affect or unpaid valuation into a vote.
+            affect=[]
+            if rows and alt.get('singing_course_context'):
+                for q in alt.get('course_affective_organizations',[]):
+                    if q.get('basis',{}).get('singing_course_context')!=alt['singing_course_context'] or q.get('project_ref')!=alt.get('project_id'):continue
+                    orientation=q.get('course_orientation')
+                    if orientation not in ('APPROACH','WITHHOLD'):continue
+                    affect.append({'affect_ref':q['id'],'orientation':orientation,'affect_digest':digest(q),
+                        'reconstitution_ref':q.get('course_reconstitution_ref')})
+            pol={q['polarity'] for q in rows}|{q['orientation'] for q in affect}
             if pol=={'WITHHOLD'}:
-                situated.setdefault('particular_remunerated_care_suspended',[]).append({'option_id':alt['option_id'],'currents':rows,'still_bodily_possible':True})
+                situated.setdefault('particular_remunerated_care_suspended',[]).append({'option_id':alt['option_id'],'currents':rows,'qualified_course_affects':affect,'still_bodily_possible':True})
                 continue
             if rows:
                 alt.setdefault('course_historical_currents',[]).extend(rows)
+                if affect:alt['particular_remunerated_care_affect_sources']=affect
                 if pol=={'APPROACH','WITHHOLD'}:
                     alt['particular_remunerated_care_status']='UNRESOLVED_CONTRADICTION'
             retained.append(alt)
