@@ -1,0 +1,43 @@
+--- a/rawlsing_next/tests/test_preff_c6_seam_contextual_entrances.py
++++ b/rawlsing_next/tests/test_preff_c6_seam_contextual_entrances.py
+@@ -302,19 +302,34 @@
+     assert prefix.step["denominator"] is None
+     assert "WORLD_CAUSAL_RELATION_OR_N10W" in prefix.step["not_issued"]
+ 
+-    class ExistingCatalog:
+-        def read(self, snapshot, key):
+-            assert key == "empirical"
+-            return {"state": "SUPPORTED_TEST_ONLY"}
++    # Use the actual independently selected TEST_ONLY world, not a stub
++    # that bypasses the current catalog/snapshot verification contract.
++    from rawlsing_next.tests.test_l01_reviewed_progressive_world import _progressive_fixture
++    from rawlsing_next.pre553_universal_world_binding import _PROGRESSIVE_CONTEXTS
++    context = _PROGRESSIVE_CONTEXTS[_progressive_fixture()]
++    snapshot = context.snapshots["T0"]
++    catalog = context.catalog
+     actual = consume_world_conditioned_prefixes(
+-        snapshot=SimpleNamespace(snapshot_hash="C6-TEST-WORLD-SNAPSHOT"),
+-        catalog=ExistingCatalog(), prefixes=(prefix,),
++        snapshot=snapshot, catalog=catalog, prefixes=(prefix,),
+     )[0]
++    assert actual.world_snapshot_hash == snapshot.snapshot_hash
++    assert actual.n10e_consumer_hash == packet.content_hash
+     native = actual.material()["native_material"]
+     assert native["state"] == HELD_WORLD_STATE
+     assert native["route_probability"] is None
+     assert native["structural_routes"] == {}
+     assert actual.native_receipt_hash == ""
++    assert native["source_balance_reads"] == []
++    # World revocation is not a positive C6-to-world crosswalk either.
++    catalog.revoke("empirical")
++    revoked = consume_world_conditioned_prefixes(
++        snapshot=snapshot, catalog=catalog, prefixes=(prefix,),
++    )[0]
++    assert revoked.native_material["state"] == "EMPIRICAL_REVOKED_OR_UNAVAILABLE"
++    assert revoked.native_receipt_hash == ""
++    assert revoked.n10e_consumer_hash == packet.content_hash
++    assert revoked.native_material["source_balance_reads"] == []
++    assert prefix.step["state"] == HELD_WORLD_STATE
+ 
+ 
+ def test_native_source_change_prevents_cross_entrance_replay():
