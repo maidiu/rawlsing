@@ -112,7 +112,41 @@ def _possible(actor,experience,event_ref):
     return []
 
 
-def _repeated_work_care_basis(owner,event_ref,experience_ref):
+RELIEF='DRAW_WAGE_RELIEF'
+
+
+def _personal_relief_source(owner,ep,work,care):
+    """An actual, separately selected alternative operation, not pool access."""
+    aid=_aid(owner);ev=ep.get('event_ref');ex=ep.get('experience_ref')
+    if (ep.get('actor')!=aid or ep.get('actor_felt_attempt')!=RELIEF
+            or ep.get('selection_source')!=CHOSEN or ep.get('selected_project_refs')!=[]
+            or ep.get('selected_addressed_party_ref') is not None
+            or ep.get('selected_possible_end_trial_ref') is not None
+            or ep.get('location')!=work['location'] or type(ep.get('clock')) is not int
+            or not work['clock']<ep['clock']<care['clock']
+            or ep.get('id')!=stable_id('personally_lived_genesis_episode',{'actor':aid,'event':ev,'experience':ex})):return None
+    path=_one([p for p in _get(owner,'evidence_paths',[]) if p.get('event')==ev and p.get('experience_ref')==ex])
+    if (not path or path.get('own_action')!=RELIEF or path.get('selected_project_refs')!=[]
+            or path.get('purpose_status')!='ACTOR_POLICY_NO_ATTESTED_PROJECT_PURPOSE'
+            or not isinstance(path.get('practical_option_ref'),str)
+            or path['practical_option_ref']!=ep.get('selected_practical_option_ref')):return None
+    parts=_get(owner,'participation_history',[])
+    if not performed_episode({'id':aid,'evidence_paths':_get(owner,'evidence_paths',[]),'participation_history':parts},ep):return None
+    part=_one([p for p in parts if p.get('actor')==aid and p.get('event_ref')==ev
+              and p.get('experience_ref')==ex and p.get('own_attempted_operation')==RELIEF])
+    sign=_one([s for s in ep.get('personally_perceived_sign_sources',[])
+               if s.get('kind')=='performed_draw_wage_relief' and s.get('source_actor')==aid])
+    if (not sign or not part or sign.get('cue_ref') not in part.get('received_cue_refs',[])
+            or sign['cue_ref'] not in ep.get('received_sign_refs',[])
+            or sign['cue_ref'] not in path.get('received_cue_refs',[])
+            or 'real_wage_relief_transferred' not in ep.get('received_sign_tags',[])):return None
+    return {'episode_ref':ep['id'],'event_ref':ev,'experience_ref':ex,'clock':ep['clock'],
+            'location':ep['location'],'own_sign_ref':sign['cue_ref'],'operation':RELIEF,
+            'unfinished_work_ref':work['unfinished_work_ref'],
+            'episode_digest':digest(ep),'path_digest':digest(path),'participation_digest':digest(part)}
+
+
+def _repeated_work_care_basis(owner,event_ref,experience_ref,*,with_relief=False):
     """Three actual non-overlapping work/care courses, not elapsed time.
 
     Retain the incumbent H13 actor-local episode, project, cost, performed
@@ -161,6 +195,22 @@ def _repeated_work_care_basis(owner,event_ref,experience_ref):
     fields['recurrent_work_care_courses']=rows
     fields['prior_episode_refs']=ids[:-1]
     fields['not_inferred_wages_attachment_or_cumulative_bodily_cost']=True
+    if with_relief:
+        interrupted=_one([p for p in rows if 'unfinished_work_ref' in p['work']])
+        if not interrupted:return None
+        work,care_row=interrupted['work'],interrupted['care']
+        # Do not silently cherry-pick a successful draw among repeated
+        # intervening attempts. This first route is one actual local draw.
+        attempts=[e for e in eps[max(0,end-63):end+1]
+                  if e.get('actor_felt_attempt')==RELIEF
+                  and type(e.get('clock')) is int and work['clock']<e['clock']<care_row['clock']]
+        ep=_one(attempts)
+        relief=_personal_relief_source(owner,ep,work,care_row) if ep else None
+        if not relief or relief['episode_ref'] in ids or relief['event_ref'] in events:return None
+        fields['relief_source']=relief
+        ordered=[v[k] for v in rows for k in ('work','care')]+[relief]
+        fields['prior_episode_refs']=[q['episode_ref'] for q in sorted(ordered,key=lambda q:q['clock'])
+                                      if q['episode_ref']!=rows[-1]['care']['episode_ref']]
     return {'id':stable_id('recurrent_historical_work_care_concern',fields),**fields}
 
 
@@ -171,9 +221,54 @@ def _recurrent_possible(actor,experience,event_ref):
     if not b:return []
     c=b['care']
     if not {c['own_sign_ref'],c['presence_ref']}<={q['id'] for q in experience.get('perceived_cues',[])}:return []
-    if any((f.get('historical_formation') or {}).get('work_care_basis',{}).get('id')==b['id']
-           for f in actor.get('forms',{}).values()):return []
-    return [b]
+    # Preserve the ordinary interrupted concern; a richer source is an
+    # independent optional interpretation, not an inevitable replacement.
+    richer=_repeated_work_care_basis(actor,event_ref,experience['ref'],with_relief=True)
+    used={(f.get('historical_formation') or {}).get('work_care_basis',{}).get('id')
+          for f in actor.get('forms',{}).values()}
+    return [q for q in (b,richer) if q and q['id'] not in used]
+
+
+def _world_relief_source(world,aid,basis,settlements):
+    """Retain independently settled transfer, not inferred permanent support.
+
+    The actual draw owner validates the pool and current exclusion at
+    settlement. Historical requalification joins its exact public event,
+    transfer and the earlier H264 suspension. It does not earmark fungible
+    money to a particular donor or assert consent, knowledge or wage loss.
+    """
+    from .labor_dependency import RELIEF_UNIT, qualified_work_obstruction
+    src=basis['relief_source']
+    pair=_one([p for p in basis['recurrent_work_care_courses']
+               if p['work'].get('unfinished_work_ref')==src['unfinished_work_ref']])
+    if not pair:return None
+    work=pair['work'];site=src['location'];clock=src['clock']
+    obs=qualified_work_obstruction(world,aid,site,work['clock'],work['own_sign_ref'])
+    if not obs or not any(s['start_clock']<=clock-1<=s['through_clock']
+                          for s in obs['opening']['active_suspensions']):return None
+    regime=world['work_regimes'][site]
+    if regime['id']!=obs['opening']['regime_ref']:return None
+    event=_one([e for e in world['public_history'] if e.get('actor')==aid
+               and e.get('action')==RELIEF and e.get('clock')==clock])
+    cue=_one([q for q in world['cues'] if q.get('id')==src['own_sign_ref']])
+    if (not event or not cue or event.get('status')!='PERFORMED'
+            or event.get('outcome')!='REAL_WAGE_RELIEF_TRANSFERRED'
+            or event.get('primary_occurrence_cue_ref')!=src['own_sign_ref']
+            or (cue.get('source_actor'),cue.get('location'),cue.get('clock'),cue.get('kind'),cue.get('description'))!=
+               (aid,site,clock,'performed_draw_wage_relief','REAL_WAGE_RELIEF_TRANSFERRED')):return None
+    pool=regime['relief_pool_ref']
+    claims=[q for q in world['material_claims'] if q.get('kind')=='TEMPORARY_WORKER_RELIEF_DRAW'
+            and q.get('recipient')==aid and q.get('clock')==clock]
+    claim=_one(claims)
+    ref=stable_id('sourcefree_labor_account_transfer',{'payer':pool,'receiver':aid,'clock':clock,
+                    'amount':RELIEF_UNIT,'kind':'TEMPORARY_WORKER_RELIEF_DRAW'})
+    if (not claim or claim.get('payer')!=pool or claim.get('source_ref')!=regime['id']
+            or claim.get('amount')!=RELIEF_UNIT or claim.get('actor_selection_source')!=CHOSEN
+            or event.get('institutional_policy_ref')!=ref
+            or not any(r.get('obstruction_ref')==obs['id'] for r in settlements)):return None
+    return {'transfer_ref':ref,'relief_event_ref':src['event_ref'],'obstruction_ref':obs['id'],
+            'event_digest':digest(event),'cue_digest':digest(cue),'transfer_digest':digest(claim),
+            'not_guaranteed_future_relief_or_earmarked_donor':True}
 
 
 def _world_recurrent_work_care_receipt(world,actor,basis):
@@ -227,6 +322,10 @@ def _world_recurrent_work_care_receipt(world,actor,basis):
                          'settlement_kind':'PAID' if unpaid==0 else 'UNPAID' if paid==0 else 'PARTIAL_PAYMENT'})
         b={'actor':aid,'source_ref':basis['id'],'settlements':rows,
            'not_actor_accessible_account_or_current_work_permission':True}
+        if 'relief_source' in basis:
+            relief=_world_relief_source(world,aid,basis,rows)
+            if relief is None:return None
+            b['relief_transfer']=relief
         return {'id':stable_id('recurrent_work_care_world_receipt',b),**b}
     except (KeyError,TypeError,ValueError,ArithmeticError):return None
 
@@ -266,6 +365,10 @@ def possible_recurrent_work_care_concerns(actor,experience,event_ref,*,world=Non
                                     'unfinished_work_sign_ref':p['work']['own_sign_ref']}
                                    if 'unfinished_work_ref' in p['work'] else {})}
                                for p in b['recurrent_work_care_courses']],
+                    **({'received_alternative':{k:b['relief_source'][k] for k in
+                        ('episode_ref','clock','own_sign_ref','operation')},
+                        'qualified_operations':['WORK','CARE',RELIEF]}
+                       if 'relief_source' in b else {}),
                     'not_compulsory_conflict_or_resolution':True})
     return out
 
@@ -283,9 +386,11 @@ def qualify_work_care(actor,experience,event_ref,candidate,form,formation,*,issu
             if b['id']==candidate.get('work_care_basis_ref')])
     if not b:raise ValueError('WORK_CARE_UNQUALIFIED_SOURCE')
     w,c=b['work'],b['care'];effects={t.get('action') for t in form.get('tendencies',[])}
-    if (form.get('kind') not in ('TENSION','RELATIONAL_INVESTMENT') or set(form.get('enables',[]))!={'WORK','CARE'}
+    means={'WORK','CARE'}|({RELIEF} if 'relief_source' in b else set())
+    if (form.get('kind') not in ('TENSION','RELATIONAL_INVESTMENT') or set(form.get('enables',[]))!=means
             or form.get('scope')!={'locations':[c['location']],'counterpart':c['target']}
-            or form.get('cues')!=[c['target']] or not effects<={'WORK','CARE'} or not effects
+            or form.get('cues')!=[c['target']] or not effects<=means or not effects
+            or ('relief_source' in b and RELIEF not in effects)
             or set(formation['activity_refs'])!={w['project_ref'],c['project_ref']}
             or w['episode_ref'] not in {r['ref'] for r in formation['prior_episodes']}
             or not {c['own_sign_ref'],c['presence_ref']}<={r['ref'] for r in formation['received_signs']}
@@ -328,6 +433,14 @@ def _world_receipt_shape(receipt,basis):
                 or type(row['material_claim_ref']) is not int or row['material_claim_ref']<=0
                 or row['settlement_kind'] not in ('PAID','UNPAID','PARTIAL_PAYMENT')
                 or not isinstance(row['material_claim_digest'],str) or not row['material_claim_digest']):return False
+    if 'relief_source' in basis:
+        r=receipt.get('relief_transfer')
+        if (not isinstance(r,dict) or r.get('relief_event_ref')!=basis['relief_source']['event_ref']
+                or r.get('obstruction_ref') not in {q.get('obstruction_ref') for q in rows}
+                or r.get('not_guaranteed_future_relief_or_earmarked_donor') is not True
+                or any(not isinstance(r.get(k),str) or not r[k] for k in
+                       ('transfer_ref','event_digest','cue_digest','transfer_digest'))):return False
+    elif 'relief_transfer' in receipt:return False
     return True
 
 
@@ -337,18 +450,20 @@ def work_care_formation_standing(owner,form,formation):
     if not work_care_standing(owner,b):return False
     if 'recurrent_work_care_courses' not in b:return True
     w,c=b['work'],b['care']
+    means={'WORK','CARE'}|({RELIEF} if 'relief_source' in b else set())
     return (formation.get('event')==c['event_ref'] and formation.get('experience_ref')==c['experience_ref']
             and [q.get('ref') for q in formation.get('prior_episodes',[])]==b['prior_episode_refs']
             and formation.get('retained_prior_episode_dependency') is True
             and formation.get('retained_current_receipt_dependency') is True
             and set(formation.get('activity_refs',[]))=={w['project_ref'],c['project_ref']}
-            and set(formation.get('qualified_operations',[]))=={'WORK','CARE'}
+            and set(formation.get('qualified_operations',[]))==means
             and not formation.get('source_form_refs')
             and {c['own_sign_ref'],c['presence_ref']}<={q.get('ref') for q in formation.get('received_signs',[])}
             and form.get('kind') in ('TENSION','RELATIONAL_INVESTMENT')
-            and set(form.get('enables',[]))=={'WORK','CARE'}
+            and set(form.get('enables',[]))==means
             and bool(form.get('tendencies'))
-            and {q.get('action') for q in form['tendencies']}<={'WORK','CARE'}
+            and {q.get('action') for q in form['tendencies']}<=means
+            and ('relief_source' not in b or RELIEF in {q.get('action') for q in form['tendencies']})
             and form.get('scope')=={'locations':[c['location']],'counterpart':c['target']}
             and form.get('cues')==[c['target']])
 
@@ -359,7 +474,8 @@ def work_care_standing(owner,basis):
         c=basis.get('care') or {}
         local={k:v for k,v in basis.items() if k!='objective_settlements'}
         world_refs=_get(owner,'qualified_recurrent_work_care_refs')
-        return (_repeated_work_care_basis(owner,c.get('event_ref'),c.get('experience_ref'))==local
+        return (_repeated_work_care_basis(owner,c.get('event_ref'),c.get('experience_ref'),
+                                         with_relief='relief_source' in basis)==local
                 and _world_receipt_shape(basis.get('objective_settlements'),local)
                 and (world_refs is None or basis['id'] in world_refs))
     rows=[]

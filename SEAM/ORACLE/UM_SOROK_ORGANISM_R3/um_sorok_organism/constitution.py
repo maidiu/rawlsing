@@ -791,6 +791,11 @@ def compose(constitution,access,limit=50):
         # Repeated syntax in one form is not independent acquired pressure.
         # Distinct forms still contribute separately, in their original order.
         for a in dict.fromkeys(f.get('enables',[])):
+            # This acquired alternative is a possible orientation to relief,
+            # not a standing grant from a worker's fund. Retain the form when
+            # the world withdraws the opportunity; do not mint a draw option.
+            if (a==LABOR_DRAW and (f.get('historical_formation') or {}).get('work_care_basis',{}).get('relief_source')
+                    and a not in access.affordances):continue
             status,why=eligible(constitution.body,a)
             if status:
                 q=actions.setdefault(a,{'action':a,'score':.1,'basis':[],'opportunity':'ACQUIRED'})
@@ -1308,6 +1313,10 @@ def compose(constitution,access,limit=50):
         work_care=formation.get('work_care_basis') or {}
         if work_care.get('objective_settlements'):
             candidate_history_refs.add(work_care['objective_settlements']['id'])
+            if work_care.get('relief_source'):
+                src=work_care['relief_source']
+                candidate_history_refs.update(src[k] for k in ('episode_ref','event_ref','experience_ref','own_sign_ref'))
+                candidate_history_refs.add(work_care['objective_settlements']['relief_transfer']['transfer_ref'])
             for row in work_care['objective_settlements']['settlements']:
                 if row.get('obstruction_ref'):candidate_history_refs.add(row['obstruction_ref'])
         for pair in work_care.get('recurrent_work_care_courses',[]):
