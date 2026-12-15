@@ -196,6 +196,73 @@ def exercised_formation_source_rows(owner,form,location,before_clock,episode_ref
 
 
 
+def _ordinary_turn_binding(actor,clock,obj):
+    if type(obj) is not str or not obj or type(clock) is not int:return None
+    cue='ordinary_option:material_object_visible:'+obj+':'+str(clock)+':TURN_OBJECT:None'
+    return {'material_object_ref':obj,'option_cue_ref':cue,
+            'option_ref':stable_id('ordinary_practical_option',{'actor':actor,'cue':cue})}
+
+
+def project_free_exercise_binding(alt,actor,clock,op):
+    """Bind an actual issued option, including a bounded ordinary object act.
+
+    An empty mapping is the conserved older unaddressed route. None refuses.
+    A material binding is not a new affordance or an attribution of desire.
+    """
+    if (not isinstance(alt,dict) or alt.get('actor')!=actor or alt.get('as_of_clock')!=clock
+            or alt.get('operation')!=op or alt.get('project_id') is not None or op=='WAIT'):return None
+    req=alt.get('world_request') or {}
+    if (alt.get('binding_status')=='UNATTRIBUTED_OPERATION'
+            and alt.get('grounds_status')=='EXPLORATORY_OR_UNRESOLVED_PROJECT_END'
+            and req=={'operation':op,'addressed_party_ref':None,'material_object_ref':None}
+            and alt.get('option_id')==stable_id('practical_option',{'actor':actor,'clock':clock,'action':op,'project_ref':None})):return {}
+    if (op!='TURN_OBJECT' or alt.get('binding_status')!='CURRENT_ORDINARY_OBJECT_NOT_ASSUMED_MOTIVE'
+            or alt.get('grounds_status')!='ACTOR_ACCESSIBLE_ORDINARY_OBJECT_COURSE'
+            or set(req)!={'operation','addressed_party_ref','material_object_ref'}
+            or req.get('operation')!=op or req.get('addressed_party_ref') is not None):return None
+    b=_ordinary_turn_binding(actor,clock,req.get('material_object_ref'))
+    return {'ordinary_object_binding':b} if b and b['option_ref']==alt.get('option_id') else None
+
+
+def _own_ordinary_turn_receipt(owner,ep,*,binding=None):
+    """Personally received successful own material variation, not present state."""
+    if ep.get('actor_felt_attempt')!='TURN_OBJECT' or type(ep.get('clock')) is not int:return None
+    aid=_get(owner,'id',_get(owner,'actor'))
+    from .material_investments import _material_variation_course
+    signs={q.get('cue_ref') for q in ep.get('personally_perceived_sign_sources',[])
+           if q.get('kind')=='performed_turn_object' and q.get('source_actor')==aid}
+    rows=[]
+    for obj in {q.get('material_object_ref') for q in _get(owner,'object_encounters',[])
+                if q.get('event_ref')==ep.get('event_ref') and q.get('perceived_cue_ref') in signs}:
+        b=_ordinary_turn_binding(aid,ep['clock']-1,obj)
+        if not b or b['option_ref']!=ep.get('selected_practical_option_ref') or (binding is not None and b!=binding):continue
+        for q in _material_variation_course(owner,obj,limit=None):
+            v=q['received_material_variation']
+            if (q['event_ref']==ep['event_ref'] and q['experience_ref']==ep['experience_ref']
+                    and q['own_attempt_as_felt']=='TURN_OBJECT' and v.get('source_actor_as_received')==aid):
+                rows.append({'binding':b,'encounter_ref':q['encounter_ref'],'encounter_digest':q['encounter_digest'],
+                             'received_material_variation':copy(v)})
+    return _unique(rows)
+
+
+def _ordinary_turn_world_receipt(world,owner,ep,occurrence,local):
+    if not local:return None
+    b=local['binding'];v=local['received_material_variation'];obj=world.get('material_objects',{}).get(b['material_object_ref'])
+    if (not obj or occurrence.get('object_ref')!=b['material_object_ref'] or occurrence.get('target') is not None
+            or occurrence.get('ordinary_object_act_ref')!=v.get('act_ref')):return None
+    from .material_objects import ordinary_object_state,ordinary_glance_features
+    try:
+        if ordinary_object_state(world,obj) is None:return None
+        act=_unique([q for q in obj.get('ordinary_handling_history',[]) if q.get('id')==v['act_ref']])
+        if (not act or act.get('participant')!=ep['actor'] or act.get('participant_kind')!='ACTOR'
+                or act.get('operation')!='TURN_OBJECT' or act.get('clock')!=ep['clock']
+                or act.get('target') is not None or act['after']['location']!=ep['location']
+                or ordinary_glance_features(obj['ordinary_handling']['faces'][act['after']['face']])!=v['surface']):return None
+    except (ValueError,TypeError,KeyError,IndexError):return None
+    return {'act_ref':act['id'],'act_digest':digest(act),'personal_receipt':copy(local),
+            'not_current_object_access_or_title':True}
+
+
 def annotate_project_free_formation_exercises(actor,situated,options,location):
     """Annotate only extant unaddressed options of actually recruited forms.
 
@@ -210,11 +277,8 @@ def annotate_project_free_formation_exercises(actor,situated,options,location):
         op=option['action']
         if op=='WAIT':continue
         for alt in option.get('practical_alternatives',[]):
-            if (alt.get('actor')!=aid or alt.get('as_of_clock')!=clock or alt.get('operation')!=op
-                    or alt.get('project_id') is not None or alt.get('binding_status')!='UNATTRIBUTED_OPERATION'
-                    or alt.get('grounds_status')!='EXPLORATORY_OR_UNRESOLVED_PROJECT_END'
-                    or alt.get('world_request')!={'operation':op,'addressed_party_ref':None,'material_object_ref':None}
-                    or alt.get('option_id')!=stable_id('practical_option',{'actor':aid,'clock':clock,'action':op,'project_ref':None})):continue
+            binding=project_free_exercise_binding(alt,aid,clock,op)
+            if binding is None:continue
             rows=[]
             for fid in sorted(set(option.get('basis',[]))&active.keys()):
                 form=forms[fid];basis=form.get('historical_formation') or {}
@@ -223,7 +287,7 @@ def annotate_project_free_formation_exercises(actor,situated,options,location):
                         or active[fid].get('historical_formation')!=basis):continue
                 b={'actor':aid,'as_of_clock':clock,'location':location,'operation':op,'option_ref':alt['option_id'],
                     'source_form_ref':fid,'source_form_origin':copy(form.get('origin',[])),
-                    'formation_digest':digest(basis),'not_a_causal_self_explanation':True}
+                    'formation_digest':digest(basis),'not_a_causal_self_explanation':True,**binding}
                 meaning=_formed_course_semantic_witness(form)
                 if meaning is not None:b['semantic_substance_at_choice']=meaning
                 rows.append({'id':stable_id('project_free_formation_exercise',b),**b})
@@ -257,6 +321,12 @@ def project_free_formation_source_rows(owner,form,location,before_clock,episode_
         w=path.get('pre_world_operative_policy_witness_analytic_only') or {}
         use=w.get('historical_form_exercise')
         opt=stable_id('practical_option',{'actor':aid,'clock':clock-1,'action':op,'project_ref':None})
+        object_receipt=None;binding={}
+        if isinstance(use,dict) and 'ordinary_object_binding' in use:
+            if op!='TURN_OBJECT' or not isinstance(use['ordinary_object_binding'],dict):continue
+            object_receipt=_own_ordinary_turn_receipt(owner,ep,binding=use['ordinary_object_binding'])
+            if not object_receipt:continue
+            binding={'ordinary_object_binding':object_receipt['binding']};opt=object_receipt['binding']['option_ref']
         if (not isinstance(use,dict) or w.get('policy_path')!='SEMANTIC_EXPLICIT_PROJECT_FREE_FORM_EXERCISE_NOT_CAUSAL_PROOF'
                 or w.get('actor')!=aid or w.get('as_of_clock')!=clock-1 or w.get('chosen_operation')!=op
                 or w.get('selected_project_refs')!=[] or w.get('recruited_ground_refs_at_choice')!=[fid]
@@ -267,7 +337,7 @@ def project_free_formation_source_rows(owner,form,location,before_clock,episode_
                 or path.get('provisional_end_trial_ref_analytic_only') is not None):continue
         expected={'actor':aid,'as_of_clock':clock-1,'location':location,'operation':op,'option_ref':opt,
             'source_form_ref':fid,'source_form_origin':copy(form.get('origin',[])),
-            'formation_digest':digest(formation),'not_a_causal_self_explanation':True}
+            'formation_digest':digest(formation),'not_a_causal_self_explanation':True,**binding}
         # Historical meaning belongs to the issued/elected use, not to a
         # reconstruction from the form's present, possibly revised content.
         # The legacy shape remains readable without inventing missing meaning.
@@ -291,6 +361,7 @@ def project_free_formation_source_rows(owner,form,location,before_clock,episode_
             'use_kind':'EXPLICIT_PROJECT_FREE_FORM_EXERCISE','not_a_conscious_reason_or_new_means_grant':True,'grade':GRADE}
         if 'semantic_substance_at_choice' in expected:
             b['semantic_substance_at_choice']=copy(expected['semantic_substance_at_choice'])
+        if object_receipt:b['ordinary_object_receipt']=object_receipt
         rows.append((clock,{'id':stable_id('exercised_formation_source',b),**b}))
     return [q for _,q in sorted(rows,key=lambda x:(x[0],x[1]['id']),reverse=True)]
 
@@ -336,6 +407,10 @@ def qualified_exercised_occurrence(world,owner,use):
     b={'actor':aid,'use_ref':use['id'],'operation':op,'own_sign_ref':sign['cue_ref'],
        'occurrence_clock':ep['clock'],'occurrence_digest':digest(occurrence),
        'not_settled_domain_effect_or_permission':True,'grade':GRADE}
+    if 'ordinary_object_receipt' in use:
+        material=_ordinary_turn_world_receipt(world,owner,ep,occurrence,use['ordinary_object_receipt'])
+        if not material:return None
+        b['ordinary_object_occurrence']=material
     return {'id':stable_id('exercised_formation_occurrence',b),**b}
 
 def _receiving_exercise(owner,event_ref,experience_ref):
@@ -345,7 +420,7 @@ def _receiving_exercise(owner,event_ref,experience_ref):
     return _affect_receiving_episode(owner,event_ref,experience_ref)
 
 
-def _exact_receiving_world_occurrence(world,owner,event,experience_ref):
+def _exact_receiving_world_occurrence(world,owner,event,experience_ref,*,qualify_ordinary_object=True):
     ep=_receiving_exercise(owner,event,experience_ref)
     if not ep:return None
     aid=_get(owner,'id',_get(owner,'actor'));op=ep.get('actor_felt_attempt')
@@ -361,6 +436,10 @@ def _exact_receiving_world_occurrence(world,owner,event,experience_ref):
        'own_sign_ref':sign['cue_ref'],'occurrence_digest':digest(occurrence),
        'selected_project_refs':copy(ep.get('selected_project_refs',[])),
        'not_settled_domain_effect_or_permission':True}
+    if op=='TURN_OBJECT' and qualify_ordinary_object:
+        material=_ordinary_turn_world_receipt(world,owner,ep,occurrence,_own_ordinary_turn_receipt(owner,ep))
+        if not material:return None
+        b['ordinary_object_occurrence']=material
     return {'id':stable_id('exact_formation_receiving_occurrence',b),**b}
 
 
@@ -435,7 +514,9 @@ def _exact_world_composition(world,owner,formation):
     if world is None:return None
     uses=formation.get('exercised_formation_uses',[])
     if not isinstance(uses,list) or not uses or not all(isinstance(u,dict) for u in uses) or len({u['episode_ref'] for u in uses})!=len(uses):return None
-    receiving=_exact_receiving_world_occurrence(world,owner,formation['event'],formation['experience_ref'])
+    retained=formation.get('exact_composition_world_receipts')
+    legacy= isinstance(retained,dict) and not formation.get('ordinary_receiving_occurrence_required') and 'ordinary_object_occurrence' not in (retained.get('receiving') or {})
+    receiving=_exact_receiving_world_occurrence(world,owner,formation['event'],formation['experience_ref'],qualify_ordinary_object=not legacy)
     if not receiving:return None
     occurrences={}
     for u in uses:
@@ -497,6 +578,10 @@ def exact_world_composition_standing(owner,form,formation):
             or r.get('operation')!=ep.get('actor_felt_attempt') or r.get('selected_project_refs')!=ep.get('selected_project_refs')
             or r.get('own_sign_ref') not in ep.get('received_sign_refs',[])
             or (formation.get('new_undertaking_ref') and not r.get('selected_project_refs'))):return False
+    if formation.get('ordinary_receiving_occurrence_required') and 'ordinary_object_occurrence' not in r:return False
+    if 'ordinary_object_occurrence' in r:
+        local=_own_ordinary_turn_receipt(owner,ep)
+        if not local or not isinstance(r['ordinary_object_occurrence'],dict) or r['ordinary_object_occurrence'].get('personal_receipt')!=local:return False
     for u in uses:
         q=sources[u['source_form_ref']]
         if (not isinstance(q,dict) or q.get('id')!=stable_id('exercised_formation_occurrence',{k:v for k,v in q.items() if k!='id'})
@@ -926,6 +1011,8 @@ def _exercise_ingredient_offer(owner,form,use):
             'exercised_project_ref':use.get('project_ref'),
             **({'refunctioned_undertaking_at_exercise':copy(use['project_refunctioning_at_choice'])} if 'project_refunctioning_at_choice' in use else {}),
             'exercise_received_signs':received,
+            **({'ordinary_object_exercise_as_received':{'material_object_ref':use['ordinary_object_receipt']['binding']['material_object_ref'],
+                'variation':copy(use['ordinary_object_receipt']['received_material_variation'])}} if 'ordinary_object_receipt' in use else {}),
             'exercise_anchor_sign_refs':copy(use['received_sign_refs']),
             **({'acquisition_apprehension_ancestry':apprehension} if apprehension is not None else {}),
             **({'semantic_substance_at_exercise':copy(use['semantic_substance_at_choice'])}
@@ -3730,6 +3817,7 @@ def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_agg
                 for fid,ref in exact_uses.items()),'EXACT_INTERVENING_BLOCK_NOT_ISSUED')
         receipt['exact_composition_world_receipts']=actual
         receipt['exact_composition_world_receipts_required']=True
+        if 'ordinary_object_occurrence' in actual['receiving']:receipt['ordinary_receiving_occurrence_required']=True
     if project_free_use:
         receiving=_project_free_receiving_basis(actor,receipt,free_uses)
         require(receiving is not None,'PROJECT_FREE_FORMATION_RECEIVING_EPISODE')

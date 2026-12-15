@@ -1191,6 +1191,7 @@ def current_historical_destination_options(packet,actor,rows):
 def current_historical_form_exercises(packet,actor,rows,source_form_ref):
     """Bind the exact fresh native choice, not an inferred receipt."""
     from um_sorok_organism.types import stable_id, digest as native_digest
+    from um_sorok_organism.historical_formation import project_free_exercise_binding,_formed_course_semantic_witness
     access=packet.get("accessible",{});situated=packet.get("situated",{});clock=access.get("world_clock")
     location=access.get("location")
     if (not text(actor,512) or not text(source_form_ref,512) or type(clock) is not int
@@ -1201,19 +1202,22 @@ def current_historical_form_exercises(packet,actor,rows,source_form_ref):
     if len(forms)!=1 or forms[0].get("actor",actor)!=actor:return []
     form=forms[0];basis=form.get("historical_formation")
     if not isinstance(basis,dict) or not basis:return []
+    basis_digest=native_digest(basis)
+    projection=form.get("historical_formation_projection_witness")
+    if projection is not None:
+        if (type(projection) is not dict or set(projection)!={"native_digest","projected_digest"}
+                or projection["projected_digest"]!=basis_digest or type(projection["native_digest"]) is not str
+                or len(projection["native_digest"])!=64 or any(c not in "0123456789abcdef" for c in projection["native_digest"])):return []
+        basis_digest=projection["native_digest"]
     flat=packet.get("practical_options",[]);options=packet.get("options",[])
     if type(flat) is not list or type(options) is not list:return []
     out=[]
     for alt in rows:
         if type(alt) is not dict:continue
         op=alt.get("operation");ident=alt.get("option_id")
-        if (not text(op,80) or op=="WAIT" or not text(ident,512)
-                or op not in form.get("enables",[]) or op not in basis.get("qualified_operations",[])
-                or alt.get("actor")!=actor or alt.get("as_of_clock")!=clock
-                or alt.get("project_id") is not None or alt.get("binding_status")!="UNATTRIBUTED_OPERATION"
-                or alt.get("grounds_status")!="EXPLORATORY_OR_UNRESOLVED_PROJECT_END"
-                or alt.get("world_request")!={"operation":op,"addressed_party_ref":None,"material_object_ref":None}
-                or ident!=stable_id("practical_option",{"actor":actor,"clock":clock,"action":op,"project_ref":None})):continue
+        binding=project_free_exercise_binding(alt,actor,clock,op)
+        if (not text(op,80) or op=="WAIT" or not text(ident,512) or binding is None
+                or op not in form.get("enables",[]) or op not in basis.get("qualified_operations",[])):continue
         chosen=[o for o in options if type(o) is dict and o.get("action")==op]
         if len(chosen)!=1 or source_form_ref not in chosen[0].get("basis",[]):continue
         nested=[q for o in options if type(o) is dict for q in o.get("practical_alternatives",[]) if type(q) is dict]
@@ -1224,8 +1228,12 @@ def current_historical_form_exercises(packet,actor,rows,source_form_ref):
         if len(matches)!=1:continue
         expected={"actor":actor,"as_of_clock":clock,"location":location,"operation":op,
                   "option_ref":ident,"source_form_ref":source_form_ref,
-                  "source_form_origin":form.get("origin",[]),"formation_digest":native_digest(basis),
-                  "not_a_causal_self_explanation":True}
+                  "source_form_origin":form.get("origin",[]),"formation_digest":basis_digest,
+                  "not_a_causal_self_explanation":True,**binding}
+        if "semantic_substance_at_choice" in matches[0]:
+            meaning=_formed_course_semantic_witness(form)
+            if meaning is None:continue
+            expected["semantic_substance_at_choice"]=meaning
         expected={"id":stable_id("project_free_formation_exercise",expected),**expected}
         if matches[0]!=expected or sum(type(q) is dict and q.get("id")==expected["id"] for q in exercises)!=1:continue
         out.append((alt,matches[0]))

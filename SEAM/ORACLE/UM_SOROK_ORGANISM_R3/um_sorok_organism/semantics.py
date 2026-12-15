@@ -3,7 +3,7 @@ Dependency injection allows any externally authorized LLM. Offline fallback is
 explicitly coarse heuristic fiction, not an LLM and not a human learning law.
 """
 from typing import Protocol, Callable
-from .types import copy, stable_id, GRADE
+from .types import copy, stable_id, digest, GRADE
 from .preproject_agency import fallback_nonproject_orientation, fallback_nonproject_deferral
 from .prospective_horizon import select_bounded_exploratory_trial
 from .distributed_power import choose_uncompelled_assistance
@@ -460,7 +460,17 @@ class ValidatingSemanticService:
         # qualification owner, not the semantic constructor. Preserve all
         # local handles used for exact subsequent admission.
         from .historical_work_care import project_recurrent_work_care_semantic_packet
-        out=self.provider.propose(task,_semantic_private_settlement_projection(project_recurrent_work_care_semantic_packet(packet)))
+        projected=_semantic_private_settlement_projection(project_recurrent_work_care_semantic_packet(packet))
+        if task=='actor_attempt':
+            # An issued exercise binds the native basis, not its lossy semantic
+            # projection. Retain both identities without exposing the audit data.
+            original={f['id']:f for f in packet.get('situated',{}).get('recruited',[]) if isinstance(f,dict) and 'id' in f}
+            for f in projected.get('situated',{}).get('recruited',[]):
+                raw=original.get(f.get('id'),{}).get('historical_formation')
+                visible=f.get('historical_formation')
+                if isinstance(raw,dict) and isinstance(visible,dict) and raw!=visible:
+                    f['historical_formation_projection_witness']={'native_digest':digest(raw),'projected_digest':digest(visible)}
+        out=self.provider.propose(task,projected)
         if not isinstance(out,dict):raise ValueError('BAD_SEMANTIC_PACKET')
         if (task=='actor_attempt' and 'action' not in out
                 and 'practical_option_id' not in out
