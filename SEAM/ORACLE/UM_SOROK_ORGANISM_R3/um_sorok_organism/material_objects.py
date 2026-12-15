@@ -721,7 +721,9 @@ PRODUCT_FORM_POLICY='SOURCEFREE_ORDINARY_PRODUCT_FORM_R1'
 def _product_handling(form,site):
     return {'source_ref':form['source_ref'],'initial':{'location':site,'surface':form['surface'],'face':0},
             'faces':copy(form['faces']),'participants':copy(form['participants']),
-            'destinations':copy(form['destinations']),**({'marking':copy(form['marking'])} if 'marking' in form else {})}
+            'destinations':copy(form['destinations']),
+            **({'handling_policy':form['handling_policy']} if 'handling_policy' in form else {}),
+            **({'marking':copy(form['marking'])} if 'marking' in form else {})}
 
 
 def ordinary_product_forms(world,site):
@@ -735,8 +737,10 @@ def ordinary_product_forms(world,site):
     required={'id','source_ref','policy','controller','surface','faces','participants','destinations'}
     for key,form in rows.items():
         if (type(key) is not str or not key or type(form) is not dict or not required<=set(form)
-                or set(form)-required-{'marking'} or form['id']!=key or form['policy']!=PRODUCT_FORM_POLICY
-                or any(type(form[k]) is not str or not form[k] for k in ('source_ref','controller','surface'))):
+                or set(form)-required-{'marking','handling_policy'} or form['id']!=key or form['policy']!=PRODUCT_FORM_POLICY
+                or any(type(form[k]) is not str or not form[k] for k in ('source_ref','controller','surface'))
+                or ('handling_policy' in form and (form['handling_policy']!=OPEN_EXPLORATION_POLICY
+                    or form['participants'] or 'marking' in form or len(form['destinations'])!=1))):
             raise ValueError('ORDINARY_PRODUCT_INVALID_FORM')
         # The same ordinary material contract validates the physically possible form.
         _ordinary_contract(world,{'kind':'WORKED_MATERIAL_ARTIFACT','grade':GRADE,'owner':form['controller'],
@@ -823,7 +827,8 @@ def _ordinary_contract(world,obj):
         if any(type(x) is not str or not x for x in vals) or len(vals)!=len(set(vals)):
             raise ValueError('INVALID_ORDINARY_OBJECT_CONTRACT')
     if 'handling_policy' in c and (c['handling_policy']!=OPEN_EXPLORATION_POLICY or c['participants']
-            or 'marking' in c or obj.get('kind')!='ORDINARY_MATERIAL_OBJECT'
+            or 'marking' in c or not (obj.get('kind')=='ORDINARY_MATERIAL_OBJECT'
+                or (obj.get('kind')=='WORKED_MATERIAL_ARTIFACT' and 'ordinary_product_origin' in obj))
             or len(c['destinations'])!=1):
         raise ValueError('INVALID_OPEN_EXPLORATION_CONTRACT')
     _marking_contract(c)
@@ -918,6 +923,73 @@ def ordinary_object_state(world,obj):
     if obj.get('ordinary_state',_ordinary_initial(c))!=prior or obj.get('location')!=prior['location']:
         raise ValueError('ORDINARY_OBJECT_STATE_CACHE_MISMATCH')
     return prior
+
+
+ORDINARY_STATE_CONSTRAINTS=frozenset(('location','surface','face','marked','mark_form'))
+
+
+def ordinary_object_state_clause_valid(world,clause):
+    """Validate an authored material condition on one ordinary object's state.
+
+    This is a world premise about a particular physical arrangement, not a
+    person's belief, motive, permission or knowledge. The current object state
+    is always replayed from the incumbent ordinary-object history owner.
+    """
+    if type(clause) is not dict or clause.get('kind')!='ORDINARY_OBJECT_STATE':
+        return False
+    if (not {'kind','object_ref'}<=set(clause)
+            or set(clause)-{'kind','object_ref'}-ORDINARY_STATE_CONSTRAINTS
+            or not any(k in clause for k in ORDINARY_STATE_CONSTRAINTS)):
+        return False
+    ref=clause.get('object_ref')
+    if type(ref) is not str or not ref:return False
+    obj=world.get('material_objects',{}).get(ref)
+    if type(obj) is not dict or obj.get('id')!=ref or 'ordinary_handling' not in obj:return False
+    try:
+        c=_ordinary_contract(world,obj)
+        state=ordinary_object_state(world,obj)
+    except (ValueError,KeyError,TypeError):
+        return False
+    if c is None or state is None:return False
+    if 'location' in clause and (type(clause['location']) is not str or clause['location'] not in world['sites']):return False
+    if 'surface' in clause and (type(clause['surface']) is not str or not clause['surface'] or len(clause['surface'])>80):return False
+    if 'surface' in clause:
+        sites=[clause['location']] if 'location' in clause else sorted(world['sites'])
+        if not any(clause['surface'] in _ordinary_surfaces(world,site) for site in sites):return False
+    if 'face' in clause and (type(clause['face']) is not int or isinstance(clause['face'],bool)
+            or not 0<=clause['face']<len(c['faces'])):return False
+    if 'marked' in clause and type(clause['marked']) is not bool:return False
+    if 'mark_form' in clause:
+        m=_marking_contract(c)
+        if m is None or type(clause['mark_form']) is not str or clause['mark_form'] not in m['forms']:return False
+    return True
+
+
+def ordinary_object_state_condition(world,location,clause):
+    """Actual particular ordinary-object state at the actor's action site.
+
+    Missing/elsewhere objects are NOT_MET; malformed, forged or drifted state
+    history is an integrity fault, never silently treated as an absent object.
+    No actor is told who changed the object or why.
+    """
+    if not ordinary_object_state_clause_valid(world,clause):
+        raise ValueError('CONJUNCTION_INVALID_ORDINARY_OBJECT_STATE')
+    obj=world['material_objects'][clause['object_ref']]
+    state=ordinary_object_state(world,obj)
+    if state is None:return ('UNKNOWN','NO_QUALIFIED_ORDINARY_OBJECT')
+    if state['location']!=location:return ('NOT_MET','REQUIRED_ORDINARY_OBJECT_ELSEWHERE')
+    if 'location' in clause and state['location']!=clause['location']:
+        return ('NOT_MET','ORDINARY_OBJECT_STATE_MISMATCH')
+    if 'surface' in clause and state['surface']!=clause['surface']:
+        return ('NOT_MET','ORDINARY_OBJECT_STATE_MISMATCH')
+    if 'face' in clause and state['face']!=clause['face']:
+        return ('NOT_MET','ORDINARY_OBJECT_STATE_MISMATCH')
+    marks=state['marks'][state['face']] if 'marks' in state else []
+    if 'marked' in clause and bool(marks)!=clause['marked']:
+        return ('NOT_MET','ORDINARY_OBJECT_STATE_MISMATCH')
+    if 'mark_form' in clause and clause['mark_form'] not in marks:
+        return ('NOT_MET','ORDINARY_OBJECT_STATE_MISMATCH')
+    return ('MET','ACTUAL_ORDINARY_OBJECT_STATE')
 
 
 

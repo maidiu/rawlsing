@@ -252,6 +252,9 @@ def admit_authored_structural_history(world, actor_ids, spec):
                 valid=set(clause)=={'kind','equals'} and clause['equals'] in world['sites']
             elif kind=='MATERIAL_OBJECT_CONDITION':
                 valid=_valid_material_condition_clause(clause)
+            elif kind=='ORDINARY_OBJECT_STATE':
+                from .material_objects import ordinary_object_state_clause_valid
+                valid=ordinary_object_state_clause_valid(world,clause)
             elif kind=='BORROWED_ARTIFACT_MEANS':
                 valid=_valid_borrowed_means_clause(clause,row['operation'],row.get('target_object_ref'))
             elif kind=='INSTITUTIONAL_PRACTICE_OPENING':
@@ -331,6 +334,9 @@ def _predicate(world,actor,location,p,operation=None,target_object_ref=None):
     kind=p.get('kind')
     if kind=='MATERIAL_OBJECT_CONDITION':
         return _material_condition(world,location,p)
+    if kind=='ORDINARY_OBJECT_STATE':
+        from .material_objects import ordinary_object_state_condition
+        return ordinary_object_state_condition(world,location,p)
     if kind=='BORROWED_ARTIFACT_MEANS':
         if not _valid_borrowed_means_clause(p,operation,target_object_ref):
             raise ValueError('CONJUNCTION_INVALID_BORROWED_MEANS')

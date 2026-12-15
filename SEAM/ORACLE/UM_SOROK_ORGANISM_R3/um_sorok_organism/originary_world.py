@@ -19,6 +19,7 @@ OPTIONAL={'ordinary_route_network','ordinary_objects','public_notices','ordinary
 SITE_FIELDS={'food','stock','access','admitted','shared_household_food','mutual_aid_food',
              'provisioning_rule','food_price','ordinary_environment','ordinary_surfaces',
              'ordinary_surface_limits','ordinary_surface_orientation','ordinary_lived_course',
+             'ordinary_product_forms',
              'controllerless_stock_production','stock_production_input','controllerless_stock_input_notice_ref'}
 
 
@@ -62,6 +63,9 @@ def _site(world,key,row,adult_ids):
     _site_environment_contract(world,key)
     from .material_provisioning import controllerless_stock_contract
     controllerless_stock_contract(world,key)
+    if 'ordinary_product_forms' in q:
+        from .material_objects import ordinary_product_forms
+        ordinary_product_forms(world,key)
 
 
 def _institution(world,ident,row,adult_ids):
