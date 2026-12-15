@@ -432,7 +432,11 @@ class HeuristicSemanticProvider:
 class ValidatingSemanticService:
     def __init__(self,provider=None): self.provider=provider or HeuristicSemanticProvider()
     def proposal(self,task,packet):
-        out=self.provider.propose(task,packet)
+        # Analytic work/care settlement receipts belong to the native
+        # qualification owner, not the semantic constructor. Preserve all
+        # local handles used for exact subsequent admission.
+        from .historical_work_care import project_recurrent_work_care_semantic_packet
+        out=self.provider.propose(task,project_recurrent_work_care_semantic_packet(packet))
         if not isinstance(out,dict):raise ValueError('BAD_SEMANTIC_PACKET')
         if (task=='actor_attempt' and 'action' not in out
                 and 'practical_option_id' not in out

@@ -330,6 +330,28 @@ def _world_recurrent_work_care_receipt(world,actor,basis):
     except (KeyError,TypeError,ValueError,ArithmeticError):return None
 
 
+def project_recurrent_work_care_semantic_packet(value):
+    """Exclude objective work/care settlements from the model-side view.
+
+    A native form may carry its full world receipt for exact standing, but
+    the semantic constructor only receives the local history and opaque
+    source identity. Apply this to nested copies as well (recruited forms,
+    earlier source links, and development read models). No actor, world,
+    receipt, offer identity or admission input is changed.
+    """
+    if isinstance(value,dict):
+        # The receipt can also be copied as a standalone audit object.
+        if value.get('not_actor_accessible_account_or_current_work_permission') is True:
+            return {'id':value.get('id'),'source_ref':value.get('source_ref'),
+                    'objective_work_care_receipt_not_semantic_evidence':True}
+        is_recurrent_basis='recurrent_work_care_courses' in value
+        return {k:project_recurrent_work_care_semantic_packet(v) for k,v in value.items()
+                if not (is_recurrent_basis and k=='objective_settlements')}
+    if isinstance(value,list):
+        return [project_recurrent_work_care_semantic_packet(v) for v in value]
+    return value
+
+
 def issue_world_recurrent_work_care(world,actor,experience,event_ref):
     out=[]
     for b in _recurrent_possible(actor,experience,event_ref):
