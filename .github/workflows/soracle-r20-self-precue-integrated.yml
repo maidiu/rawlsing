@@ -1258,6 +1258,27 @@ jobs:
           python -O -m unittest test_inference_symbolic_participation test_inference_recurrent_work_care test_inference_workcare_semantic_wire -v || status=$?
           test "$status" = 0
 
+  ie-native-child-ruh-composition:
+    if: github.ref_name == 'agent/inference-economy-live-rosters-20261206-r1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 411efebc543ed77236500d8f8611d43920f20bbe
+      - name: Exact JOB155-156 actual child particular and plural care configurations
+        working-directory: SEAM/ORACLE/UM_SOROK_ORGANISM_R3
+        run: |
+          test "$(git rev-parse HEAD)" = "411efebc543ed77236500d8f8611d43920f20bbe"
+          test "$(git hash-object modern_generation_port_r28.py)" = "897be52dacfbaa6ce7a57b714910067a73ecd4e3"
+          test "$(git hash-object um_sorok_organism/inference_handoffs.py)" = "614114fb9e807ecd4f9772cdc60e7462d624696f"
+          test "$(git hash-object um_sorok_organism/semantics.py)" = "6f2d6c929328c2127cfa8a2c7cd093332146637a"
+          export PYTHONPATH="$PWD:$PWD/tests:$GITHUB_WORKSPACE/SEAM/NEIGHBORMULCH:$GITHUB_WORKSPACE/SEAM/NEIGHBORMULCH/tests:$GITHUB_WORKSPACE/WORKER_RETURNS/SOROK-P6-ONE-LIVING-HOUSE-R1"
+          status=0
+          python -m unittest test_inference_care_exploration test_inference_plural_care_configuration -v || status=$?
+          python -O -m unittest test_inference_care_exploration test_inference_plural_care_configuration -v || status=$?
+          test "$status" = 0
+
   h16-r23:
     if: github.ref_name == 'agent/inference-economy-h16-r23-convergence-20261205-r1'
     runs-on: ubuntu-latest
