@@ -794,10 +794,26 @@ def _ordinary_lived_symbolic_target(actor,form,site,before):
            and q.get('cue_ref') in ep.get('received_sign_refs',[])
            and isinstance(q.get('cue_ref'),str)]
     if len(signs)!=1 or signs[0] not in {q.get('ref') for q in f.get('received_signs',[])}:return None
+    orientation=None
+    if op=='ORIENT':
+        from .historical_formation import selected_orientation_receipt
+        paths=[q for q in actor.get('evidence_paths',[]) if q.get('event')==f['event']
+               and q.get('experience_ref')==f['experience_ref']]
+        if len(paths)!=1:return None
+        orientation=selected_orientation_receipt(actor,ep,paths[0],signs[0])
+        if orientation is None:return None
     return {'event_ref':f['event'],'experience_ref':f['experience_ref'],'episode_ref':ep['id'],
             'episode_digest':digest(ep),'clock':ep['clock'],'location':site,'operation':op,
             'own_sign_ref':signs[0],'current_witness_digest':digest(witness),
+            **({'origin_orientation':orientation} if orientation is not None else {}),
             'not_new_skill_or_remembered_explanation':True}
+
+
+def _world_symbolic_orientation_standing(world,owner,event,experience,sign,binding):
+    from .historical_formation import world_selected_orientation_standing
+    paths=[q for q in owner.get('evidence_paths',[]) if q.get('event')==event and q.get('experience_ref')==experience]
+    eps=[q for q in owner.get('lived_genesis_episodes',[]) if q.get('event_ref')==event and q.get('experience_ref')==experience]
+    return (len(paths)==len(eps)==1 and world_selected_orientation_standing(world,owner,eps[0],paths[0],sign,binding))
 
 
 def _world_ordinary_symbolic_target_standing(world,owner,b):
@@ -805,6 +821,8 @@ def _world_ordinary_symbolic_target_standing(world,owner,b):
         origin=b['ordinary_lived_target_origin'];mediation=b['historical_mediation_source']
         f=owner['forms'][b['target_ref']]
         if origin!=_ordinary_lived_symbolic_target(owner,f,origin['location'],mediation['clock']):return False
+        if origin['operation']=='ORIENT' and not _world_symbolic_orientation_standing(
+                world,owner,origin['event_ref'],origin['experience_ref'],origin['own_sign_ref'],origin.get('origin_orientation')):return False
         rows=[q for q in world['public_history'] if q.get('primary_occurrence_cue_ref')==origin['own_sign_ref']]
         return (len(rows)==1 and (rows[0].get('actor'),rows[0].get('action'),rows[0].get('status'),
                                   rows[0].get('clock'))==(owner['id'],origin['operation'],'PERFORMED',origin['clock']))
@@ -989,7 +1007,8 @@ def _historical_symbolic_edge(actor,row,path_index):
 def _requires_material_symbolic_world(b):
     return ('material_target_kind' in b or 'cross_setting_arrival' in b or 'receiving_care' in b
             or 'historical_mediation_source' in b or 'ordinary_lived_target_origin' in b
-            or 'material_orientation_receipt' in (b.get('source_use') or {}))
+            or 'material_orientation_receipt' in (b.get('source_use') or {})
+            or b.get('source_operation')=='ORIENT' or b.get('receiving_operation')=='ORIENT')
 
 
 def symbolic_participation_scope(b):
@@ -1084,6 +1103,12 @@ def symbolic_participation_sources(owner,event,experience_ref,*,expected=None,ar
           and p.get('event_ref')==event and p.get('experience_ref')==experience_ref
           and p.get('own_attempted_operation')==op and p.get('own_status')=='PERFORMED']
     if len(part)!=1 or not set(signs)<=set(part[0].get('received_cue_refs',[])):return []
+    receiving_orientation=None
+    if op=='ORIENT':
+        from .historical_formation import selected_orientation_receipt
+        if len(signs)!=1:return []
+        receiving_orientation=selected_orientation_receipt(actor,now,path,signs[0])
+        if receiving_orientation is None:return []
     idx=next(n for n,p in enumerate(paths) if p is path)
     out=[]
     # Bounded issuance; standing of an admitted exact source is not lost
@@ -1177,6 +1202,7 @@ def symbolic_participation_sources(owner,event,experience_ref,*,expected=None,ar
                     **({'cross_setting_arrival':arrival,'source_location':source_site,
                         'not_portable_means_or_current_access':True} if arrival is not None else {}),
                     **({'ordinary_lived_target_origin':ordinary_origin} if ordinary_origin is not None else {}),
+                    **({'receiving_orientation':receiving_orientation} if receiving_orientation is not None else {}),
                     **({'material_target_kind':family,
                         'not_objective_entitlement_or_transferred_resource':True}
                        if family is not None and family!='RECURRENT_CONFIGURATION' else {}),
@@ -1209,10 +1235,16 @@ def world_material_symbolic_participation_standing(world,owner,b):
         if family not in ('RECURRENT_WORK_CARE','AGGREGATE_PRACTICE','SYMBOLIC_PARTICIPATION') and not (
                 family is None and (b.get('cross_setting_arrival') or b.get('receiving_care')
                                     or b.get('historical_mediation_source')
-                                    or 'material_orientation_receipt' in (b.get('source_use') or {}))):return False
+                                    or 'material_orientation_receipt' in (b.get('source_use') or {})
+                                    or b.get('source_operation')=='ORIENT' or b.get('receiving_operation')=='ORIENT')):return False
         use=b['source_use'];aid=owner['id']
         occurrence=qualified_exercised_occurrence(world,owner,use)
         if not occurrence or use['source_form_ref']!=b['target_ref']:return False
+        if use['operation']=='ORIENT':
+            binding={k:use[k] for k in ('material_orientation_receipt','ambient_orientation_feature_ref',
+                                        'ambient_orientation_access_ref') if k in use}
+            if not _world_symbolic_orientation_standing(world,owner,use['event_ref'],use['experience_ref'],
+                    occurrence['own_sign_ref'],binding):return False
         if family=='RECURRENT_WORK_CARE':
             if use['operation']!='DRAW_WAGE_RELIEF' or not qualified_elected_relief_transfer(
                 world,aid,use['location'],occurrence['occurrence_clock'],occurrence['own_sign_ref']):return False
@@ -1242,6 +1274,8 @@ def world_material_symbolic_participation_standing(world,owner,b):
         else:
             if len(signs)!=1:return False
             primary=signs[0]
+        if b['receiving_operation']=='ORIENT' and not _world_symbolic_orientation_standing(world,owner,
+                b['event_ref'],b['experience_ref'],primary,b.get('receiving_orientation')):return False
         rows=[e for e in world['public_history'] if e.get('primary_occurrence_cue_ref')==primary]
         return (len(rows)==1 and (rows[0].get('actor'),rows[0].get('action'),rows[0].get('status'),
                                  rows[0].get('clock'))==(aid,b['receiving_operation'],'PERFORMED',b['clock'])

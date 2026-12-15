@@ -202,6 +202,61 @@ def _material_orientation_receipt(path,aid,clock,location,feature):
     return rows[0] if len(rows)==1 else None
 
 
+def selected_orientation_receipt(owner,ep,path,own_sign):
+    """Exact own ordinary ORIENT selection, optionally a particular feature.
+
+    Return {} for the incumbent unbound option, an exact modal binding for
+    native material sound/surface, or None for a severed/unsupported route.
+    A plain ambient or other object option is not silently treated as unbound.
+    """
+    from .modality_history import SOUND_FIELD,SURFACE_FIELD
+    from .ambient_sensory import is_ambient_ref
+    aid=_get(owner,'id',_get(owner,'actor'));clock=ep.get('clock');loc=ep.get('location')
+    if (type(clock) is not int or ep.get('actor')!=aid or ep.get('actor_felt_attempt')!='ORIENT'
+            or ep.get('selection_source')!='ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE'
+            or ep.get('selected_project_refs')!=[] or ep.get('selected_possible_end_trial_ref')
+            or ep.get('selected_addressed_party_ref') is not None
+            or path.get('event')!=ep.get('event_ref') or path.get('experience_ref')!=ep.get('experience_ref')
+            or path.get('own_action')!='ORIENT' or own_sign not in path.get('received_cue_refs',[])
+            or own_sign not in ep.get('received_sign_refs',[])
+            or not any(q.get('cue_ref')==own_sign and q.get('kind')=='performed_orient'
+                       and q.get('source_actor')==aid for q in ep.get('personally_perceived_sign_sources',[]))):return None
+    opt=ep.get('selected_practical_option_ref')
+    if not isinstance(opt,str) or path.get('practical_option_ref')!=opt:return None
+    ordinary=stable_id('practical_option',{'actor':aid,'clock':clock-1,'action':'ORIENT','project_ref':None})
+    fields=[path[k] for k in (SOUND_FIELD,SURFACE_FIELD) if k in path]
+    if opt==ordinary:return {} if not fields else None
+    if len(fields)!=1 or not isinstance(fields[0],dict):return None
+    feature=fields[0].get('ambient_feature_ref')
+    if not is_ambient_ref(feature):return None
+    access=stable_id('ambient_access',{'actor':aid,'clock':clock-1,'feature':feature})
+    if opt!=stable_id('ambient_orientation_option',{'actor':aid,'clock':clock-1,'cue':access}):return None
+    modal=_material_orientation_receipt(path,aid,clock,loc,feature)
+    if not modal or modal['received_sign_ref']!=own_sign:return None
+    return {'ambient_orientation_feature_ref':feature,'ambient_orientation_access_ref':access,
+            'material_orientation_receipt':modal}
+
+
+def world_selected_orientation_standing(world,owner,ep,path,own_sign,binding):
+    """Historical world join at the original act, never a current-access test."""
+    from .modality_history import (SOUND_FIELD,SURFACE_FIELD,qualified_oriented_material_sound,
+                                   qualified_oriented_material_surface)
+    try:
+        fresh=selected_orientation_receipt(owner,ep,path,own_sign)
+        if fresh is None or fresh!=binding:return False
+        rows=[q for q in world.get('public_history',[]) if q.get('primary_occurrence_cue_ref')==own_sign]
+        if len(rows)!=1 or (rows[0].get('actor'),rows[0].get('action'),rows[0].get('status'),rows[0].get('clock'))!=(
+                ep['actor'],'ORIENT','PERFORMED',ep['clock']):return False
+        if not fresh:return rows[0].get('object_ref') is None
+        if not isinstance(owner,dict):return False
+        modal=fresh['material_orientation_receipt']
+        reader={SOUND_FIELD:qualified_oriented_material_sound,SURFACE_FIELD:qualified_oriented_material_surface}.get(modal['field'])
+        if reader is None or rows[0].get('object_ref')!=fresh['ambient_orientation_feature_ref']:return False
+        q=reader(world,owner,path)
+        return bool(q and q.get('receipt_ref')==modal['receipt_ref'] and q.get('received_sign_ref')==own_sign)
+    except (KeyError,TypeError,ValueError,AttributeError):return False
+
+
 def annotate_project_free_formation_exercises(actor,situated,options,location):
     """Annotate only extant unaddressed options of actually recruited forms.
 
@@ -338,17 +393,11 @@ def qualified_exercised_occurrence(world,owner,use):
     if not occurrence or any(occurrence.get(k)!=v for k,v in {'actor':aid,'action':op,
                     'status':'PERFORMED','clock':ep['clock']}.items()):return None
     if 'material_orientation_receipt' in use:
-        from .modality_history import (SOUND_FIELD,SURFACE_FIELD,qualified_oriented_material_sound,qualified_oriented_material_surface)
         path=_unique([p for p in _get(owner,'evidence_paths',[]) if p.get('event')==ep['event_ref']
                       and p.get('experience_ref')==ep['experience_ref']])
-        if path is None or not isinstance(owner,dict):return None
-        modal=use['material_orientation_receipt']
-        reader={SOUND_FIELD:qualified_oriented_material_sound,SURFACE_FIELD:qualified_oriented_material_surface}.get(modal['field'])
-        if reader is None:return None
-        qualified=reader(world,owner,path)
-        if (not qualified or qualified.get('receipt_ref')!=modal['receipt_ref']
-                or qualified.get('received_sign_ref')!=sign['cue_ref']
-                or occurrence.get('object_ref')!=use['ambient_orientation_feature_ref']):return None
+        binding={k:use[k] for k in ('material_orientation_receipt','ambient_orientation_feature_ref',
+                                    'ambient_orientation_access_ref') if k in use}
+        if path is None or not world_selected_orientation_standing(world,owner,ep,path,sign['cue_ref'],binding):return None
     b={'actor':aid,'use_ref':use['id'],'operation':op,'own_sign_ref':sign['cue_ref'],
        'occurrence_clock':ep['clock'],'occurrence_digest':digest(occurrence),
        'not_settled_domain_effect_or_permission':True,'grade':GRADE}
