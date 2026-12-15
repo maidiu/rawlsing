@@ -4894,6 +4894,85 @@ def bind_checkpoint_plural_care_targets(request,response,owner,actor_cache=None)
     return sum(len(pairs) for pairs in needs.values())
 
 
+def bind_checkpoint_costly_care_sources(request,response,owner,actor_cache=None):
+    """Bind named prior own care sources, not present or future permission to care."""
+    needs={}
+    for event in response.get("prospective") or []:
+        for aid,policy in event["circumstances"].get("policies",{}).items():
+            for rule in policy.get("actions",[]):
+                m=rule.get("option_match",{})
+                if "practice_ref" not in m:continue
+                policy_check(policy)
+                needs.setdefault(aid,set()).add((m["practice_ref"],rule["action"],
+                    m["world_request"]["addressed_party_ref"]))
+            for rule in policy.get("formation",{}).get("rules",[]):
+                m=rule.get("match",{})
+                if rule.get("construct")!="COSTLY_CARE_PRACTICE_REVISION" or "practice_ref" not in m:continue
+                policy_check(policy)
+                require(text(m["practice_ref"],512),"GEN_CHECKPOINT_CARE_SOURCE_REF")
+                needs.setdefault(aid,set()).add((m["practice_ref"],None,None))
+    if not needs:return 0
+    from um_sorok_organism.types import stable_id
+    from um_sorok_organism.care_commitment_genesis import ACTS,CHOSEN
+    ctx=request["context"];contexts=ctx.get("actor_contexts",{})
+    world=owner.rt.ledger.world(owner.rt.world_id)[1]
+    require(world.get("clock")==ctx.get("clock"),"GEN_CHECKPOINT_CARE_WORLD_MOVED")
+    actor_cache={} if actor_cache is None else actor_cache
+    total=0
+    for aid,selectors in needs.items():
+        require(aid in contexts,"GEN_CHECKPOINT_CARE_ACTOR")
+        if aid not in actor_cache:actor_cache[aid]=owner.rt.ledger.actor(aid)[1]
+        a=actor_cache[aid];index=contexts[aid].get("exact_analytic_domain_index",{})
+        domains=("care_practical_commitments","care_contribution_episodes","evidence_paths")
+        require(a.get("id")==aid and all(type(a.get(k)) is list and
+                 index.get(k,{}).get("count")==len(a[k]) and
+                 index[k].get("digest")==digest(a[k]) for k in domains),
+                "GEN_CHECKPOINT_CARE_DOMAIN_MOVED")
+        rows,episodes,paths=(a[k] for k in domains)
+        refs={x[0] for x in selectors}
+        qualified={}
+        for ref in refs:
+            hits=[row for row in rows if row.get("id")==ref]
+            require(len(hits)==1,"GEN_CHECKPOINT_CARE_NOT_ISSUED")
+            row=hits[0];other=row.get("recipient_ref");sources=row.get("source_contribution_refs")
+            require(row.get("actor")==aid and text(other,512) and other!=aid
+                    and row.get("operation") in ACTS and
+                    row.get("status")=="HISTORICALLY_PRACTICED_CONTINGENT_CARE" and
+                    type(sources) is list and len(sources)==2 and
+                    all(text(x,512) for x in sources) and sources[0]!=sources[1],
+                    "GEN_CHECKPOINT_CARE_NOT_ISSUED")
+            es=[]
+            for source in sources:
+                matches=[x for x in episodes if x.get("id")==source]
+                require(len(matches)==1,"GEN_CHECKPOINT_CARE_CONTRIBUTION")
+                x=matches[0];clock=x.get("clock");event=x.get("event_ref");op=x.get("operation")
+                require(x.get("actor")==aid and x.get("recipient_ref")==other and
+                        op in ACTS and text(event,512) and type(clock) is int and clock<=ctx["clock"] and
+                        x.get("selection_source")==CHOSEN and x.get("bodily_cost_rest_delta",0)>0 and
+                        x.get("actually_received_attempt_sign") is True and
+                        x.get("world_performed_success_analyst_only") is True and
+                        source==stable_id("costly_personally_offered_care",
+                            {"actor":aid,"target":other,"event":event,"operation":op}) and
+                        any(p.get("event")==event and p.get("experience_ref")==x.get("experience_ref")
+                            and p.get("own_action")==op for p in paths),
+                        "GEN_CHECKPOINT_CARE_CONTRIBUTION")
+                es.append(x)
+            require(es[0]["clock"]<es[1]["clock"] and es[0]["event_ref"]!=es[1]["event_ref"]
+                    and row["operation"]==es[1]["operation"] and
+                    row.get("source_event_refs")==[x["event_ref"] for x in es] and
+                    row.get("source_clock_interval")==[x["clock"] for x in es] and
+                    ref==stable_id("practiced_particular_care",{"actor":aid,"prior":sources[0],
+                        "later":sources[1],"recipient":other}),
+                    "GEN_CHECKPOINT_CARE_HISTORY")
+            qualified[ref]=row
+        for ref,op,other in selectors:
+            row=qualified[ref]
+            require(op is None or (row["operation"]==op and row["recipient_ref"]==other),
+                    "GEN_CHECKPOINT_CARE_SELECTOR_MISMATCH")
+        total+=len(qualified)
+    return total
+
+
 def bind_checkpoint_expectation_sources(request,response,owner,actor_cache=None):
     """Bind future-affect selectors to expectations already constituted at issuance.
 
@@ -5255,6 +5334,8 @@ class CheckpointProvider:
             if count:rec["prospective_symbolic_recognition_target_count"]=count
             count=bind_checkpoint_plural_care_targets(request,response,self.owner,actor_cache)
             if count:rec["prospective_plural_care_pair_count"]=count
+            count=bind_checkpoint_costly_care_sources(request,response,self.owner,actor_cache)
+            if count:rec["prospective_costly_care_source_count"]=count
             rec["prospective_expectation_source_count"]=bind_checkpoint_expectation_sources(request,response,self.owner,actor_cache)
             pair_count=bind_checkpoint_material_cultural_pairs(request,response,self.owner,actor_cache)
             if pair_count:rec["prospective_material_cultural_pair_count"]=pair_count
