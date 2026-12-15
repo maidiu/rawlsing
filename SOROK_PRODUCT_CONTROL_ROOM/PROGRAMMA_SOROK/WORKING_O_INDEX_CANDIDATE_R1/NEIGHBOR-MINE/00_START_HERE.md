@@ -1,3 +1,8 @@
+# NEIGHBOR-MINE — R89 actual common receiving
+[R89 actual receipt](R89_RUH/RECEIPT.json) · [R89 recursive diagnostic](R89_RUH/RECURSIVE_DIAGNOSTIC.md) · [native readback](https://github.com/maidiu/rawlsing/actions/runs/49453455644/job/152232433413) · [R90/R91 queued](https://github.com/maidiu/rawlsing/actions/runs/49453772685). R45 selected; R89 unselected; [Frontier](CURRENT_FRONTIER_A.md) · [STATUS](STATUS.json).
+
+---
+
 # NEIGHBOR-MINE — R89 native receiving prepared
 [R89 plan](R89_RUH/PLAN.json) · [R89 diagnostic](R89_RUH/RECURSIVE_DIAGNOSTIC.md) · [R88 current actual](R88_RUH/RECEIPT.json). R89 materialization NOT_RUN; R45 selected. [Frontier](CURRENT_FRONTIER_A.md) · [STATUS](STATUS.json).
 
