@@ -1,0 +1,20 @@
+{
+  "kind": "RUH_R86_FIRST_NATIVE_RECEIVING_NOT_SELECTED",
+  "common_commit": "2bd78b6e5d0f66369229d004f22cc575a3f75be6",
+  "plan_blob": "133c61a18f2632d3b2e0ac65fea820427d77e9e7",
+  "generator_blob": "ce6d6a0c30005e6522552be45a833fc30c6bc14c",
+  "base": {
+    "archive_sha256": "a12e7f24a6d93fe2ab4275d636b20016a3a812380eb5b4d49fa7c7ace5fc63ed",
+    "manifest": "6026d246205f2653c8f33dfe5cd4c7e6a3a8c96c50021e3bd112f312ad02cd3d",
+    "db": "bc0a279d91bd982b400fc7154d625b66bc7fdbbe56c21d1b3b72ca8f6b2abbd1",
+    "payloads": 1442
+  },
+  "runtime": {
+    "python": "3.13.5",
+    "sqlite": "3.46.1",
+    "zlib": "1.3.1"
+  },
+  "known_output": {},
+  "scope": "R86 exact first documentary native candidate, unselected, no grade change.",
+  "source_apply_r85_sha256": "47232172ffe57794686ba32ad8f1f3943ca05b73706774f704652ab739272f20"
+}
