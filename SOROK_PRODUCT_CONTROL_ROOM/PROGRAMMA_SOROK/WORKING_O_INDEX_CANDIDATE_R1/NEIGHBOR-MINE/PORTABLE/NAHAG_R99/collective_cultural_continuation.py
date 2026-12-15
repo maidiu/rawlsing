@@ -10,6 +10,7 @@ h,=[p for p in pathlib.Path('tests').glob('test_*.py') if gitblob(p)=='059447567
 print('R99_PIN',p,h,flush=True)
 s=p.read_text()
 changes=[
+("world['sites']['hall'].update(access='public',stock=8,material_use_grants=['teacher'])","world['sites']['hall'].update(access='controlled',admitted=['nadia','adult','teacher'],stock=8,material_use_grants=['teacher'])"),
 ("from um_sorok_organism.institutional_reproduction import PRACTICE_OPENING_KIND","from um_sorok_organism.institutional_reproduction import PRACTICE_OPENING_KIND, finite_hall_state"),
 ("for places,admit in ((2,True),(2,False),(1,False)):","for places,admit,quorum in ((2,True,True),(2,False,True),(1,False,True),(2,False,False)):"),
 ("with self.subTest(places=places,admit=admit):","with self.subTest(places=places,admit=admit,quorum=quorum):"),
