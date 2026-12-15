@@ -1,0 +1,72 @@
+--- a/driver.py
++++ b/driver.py
+@@ -14,7 +14,8 @@
+ def require(ok,why):
+     if not ok:raise RuntimeError(why)
+ 
+-def arm(db,maternal):
++def arm(db,gate_mode):
++    maternal="APPROACH"
+     mode="refused"
+     state={'phase':'buy','first':None,'second':None,'annotations':[],'offers':[]}
+     def policy(task,p):
+@@ -31,7 +32,7 @@
+             if p.get('requesting_actor'):
+                 response='CARE' if who=='mother' and (phase=='call1' or (phase=='call2' and mode=='answered')) else 'REFUSE'
+                 return {'task':task,'action':response}
+-            if who=='nadia' and phase in ('call1','call2'):
++            if who=='nadia' and phase in ('call1','call2','renewed_signal'):
+                 rows=[q for q in p['practical_options'] if q.get('grounds_status')=='HISTORICALLY_ACQUIRED_CO_REGULATION' and q['world_request'].get('addressed_party_ref')=='mother']
+                 require(len(rows)==1,('particular call option',phase,rows));q=rows[0]
+                 state['annotations'].append(deepcopy(q['particular_care_affective_currents_analytic_only']))
+@@ -80,7 +81,12 @@
+         x=r.step(actor,requested_action=action,**kw);require((x['attempt'],x['status'])==(action,status),(actor,action,x));return x
+     try:
+         world,people=household(inputs=3,initial_food=3);world['accounts']['mother']=2.
+-        r.ledger.initialize(world,people)
++        from um_sorok_organism.material_conjunction import admit_authored_structural_history
++        structural={'grade':'EXPLICIT_SOURCEFREE_STRUCTURAL_HISTORY','source_ref':'J59-prospective-care-authorization',
++            'positions':[] if gate_mode=='unknown' else [{'id':'care-position','actor':'mother','field':'care_access','value':gate_mode,'source_ref':'J59-position','effective_from':23,'effective_until':23}],
++            'rules':[{'id':'care-gate','operation':'CARE','location':'home','source_ref':'J59-rule','target_recipient_ref':'nadia','all_of':[{'kind':'RECORDED_POSITION','field':'care_access','equals':'allowed'}],'effective_from':23,'effective_until':23}]}
++        admit_authored_structural_history(world,{q['id'] for q in people},structural)
++        r.ledger.initialize(world,people,source_seals=[('authored_structural_history','FICTIONAL_WORLD_CONDITIONING',structural)])
+         for _ in range(3):require(r.step('mother')['status']=='PERFORMED','actual purchase')
+         require(len(acquired_routine_processes(w()))==1,'actual acquired routine')
+         state['phase']='quiet';op('mother','REST');op('mother','MOVE',object_ref='home');state['phase']='feed'
+@@ -117,16 +123,27 @@
+             require(mr not in aa['forms'],'not transferred to child')
+             cut=deepcopy(m);ev=m['forms'][mr]['lived_affect']['basis']['current_event_ref'];cut['evidence_paths']=[x for x in cut['evidence_paths'] if x['event']!=ev]
+             require(not lived_affect_standing(materialize(cut,ww),cut['forms'][mr]),'own receipt cut')
+-        before=(digest(aa),digest(ww));state['phase']='later_care'
+-        before_n=len(aa['experienced_care_events']);q=r.step('mother')
+-        require((q['attempt'],q['status'])==('CARE' if maternal=='APPROACH' else 'WAIT','PERFORMED'),('actual later independent activity',q))
+-        require(state['mother_recruited']==formed,'own independently formed power recruited')
+-        require(len(a()['experienced_care_events'])==before_n+int(maternal=='APPROACH'),'actual child undergone care only on maternal action')
+-        require(all(a()['forms'][k]==v for k,v in aa['forms'].items()),'child acquired forms not overwritten')
++        from um_sorok_organism.material_conjunction import evaluate_material_conjunction
++        require(ww['clock']==23,('gate active clock',ww['clock']))
++        require(mr in {q['id'] for q in compose(materialize(m,ww),actor_access(m,ww)).recruited},'maternal power actually recruited at gate')
++        gate=evaluate_material_conjunction(ww,'mother','home','CARE',recipient_ref='nadia')['decision']
++        require(gate=={'allowed':'PERMITTED_BY_ALL_RULES','denied':'BLOCKED','unknown':'UNRESOLVED'}[gate_mode],gate)
++        before=(digest(aa),digest(m));state['phase']='gated_care';before_n=len(aa['experienced_care_events']);before_labor=len(ww.get('social_reproductive_labor',[]))
++        q=op('mother','CARE',status={'allowed':'PERFORMED','denied':'BLOCKED','unknown':'PARTIAL'}[gate_mode],target='nadia')
++        require(len(a()['experienced_care_events'])==before_n+int(gate_mode=='allowed'),'no counterfeit child receipt on blocked/unknown gate')
++        require(len(w().get('social_reproductive_labor',[]))==before_labor+int(gate_mode=='allowed'),'no counterfeit reproductive labor')
++        require(lived_affect_standing(materialize(r.ledger.actor('mother')[1],w()),r.ledger.actor('mother')[1]['forms'][mr]),'acquired maternal history preserved')
++        after_gate=digest(a());state['phase']='renewed_signal'
++        q2=r.step('nadia');require((q2['attempt'],q2['status'])==('SIGNAL','PARTIAL'),('renewed own call',q2))
++        require(evaluate_material_conjunction(w(),'mother','home','CARE',recipient_ref='nadia')['decision']=='NO_ADDITIONAL_RULE','finite rule expires')
++        before_n=len(a()['experienced_care_events']);state['phase']='later_care';q3=r.step('mother')
++        require((q3['attempt'],q3['status'])==('CARE','PERFORMED'),('reopened independent care',q3))
++        require(state['mother_recruited'] and len(a()['experienced_care_events'])==before_n+1,'actual reopened consequence')
++        require(all(a()['forms'][k]==v for k,v in aa['forms'].items()),'child forms preserved')
+         require(r.verify()['valid'],'native ledger valid')
+-        print(json.dumps({'maternal':maternal,'before':before,'mother_recruited':state['mother_recruited'],'actual':q['attempt'],'child_care_delta':len(a()['experienced_care_events'])-before_n,'actor':digest(a()),'mother':digest(r.ledger.actor('mother')[1]),'world':digest(w())},sort_keys=True,separators=(',',':')),flush=True)
++        print(json.dumps({'gate':gate,'mode':gate_mode,'before':before,'gated_status':q['status'],'after_gate_actor':after_gate,'reopened_status':q3['status'],'actor':digest(a()),'world':digest(w())},sort_keys=True,separators=(',',':')),flush=True)
+         return before
+     finally:r.close()
+ with TemporaryDirectory() as d:
+-    pres=[arm(Path(d)/mode,mode) for mode in ('APPROACH','WITHHOLD','decline')]
+-    require(len(set(pres))==1,'matched actual child and world before maternal later care')
++    pres=[arm(Path(d)/mode,mode) for mode in ('allowed','denied','unknown')]
++    require(len(set(pres))==1,'matched prior actor histories across prospective world gate')
