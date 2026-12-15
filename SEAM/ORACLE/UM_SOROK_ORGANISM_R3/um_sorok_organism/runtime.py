@@ -625,6 +625,18 @@ class ConstitutiveRuntime:
                 'no_actor_awareness_or_assent_inferred':True,'grade':GRADE})
         return {**result,'receipt':committed['id'],'grade':GRADE}
 
+    def post_sourcefree_lifecycle_transition(self,spec):
+        """Independent prospective institutional change; no actor event."""
+        from .institutional_lifecycle import post_sourcefree_lifecycle_transition
+        v,world=self.ledger.world(self.world_id)
+        result=post_sourcefree_lifecycle_transition(world,spec)
+        if result['status']=='ALREADY_POSTED':return result
+        committed=self.ledger.commit(self.world_id,v,world,{}, {},
+            'SOURCEFREE_PROSPECTIVE_LIFECYCLE_SUCCESSION',None,{
+                **result,'world_only_not_actor_experience':True,
+                'no_present_settlement_or_actor_awareness':True,'grade':GRADE})
+        return {**result,'receipt':committed['id'],'grade':GRADE}
+
     def post_sourcefree_stock_result_notice(self,spec):
         """Release actual local material terms, not anyone's reception."""
         from .practical_inquiry import post_sourcefree_stock_result_notice
