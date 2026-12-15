@@ -274,6 +274,13 @@ class HouseholdAdultCulturalRecurrence(unittest.TestCase):
                     aid=p['actor']['id'] if 'actor' in p else None
                     if task=='expression':return {'task':task,'surface':'Ordinary life.'}
                     if task=='actor_attempt':
+                        if ctl['phase']=='reentered_workshop' and aid=='nadia':
+                            print('MINE_R17_REENTRY_PACKET',json.dumps(p,sort_keys=True),flush=True)
+                            if controlled:
+                                opts=[q for q in p['practical_options'] if q['operation']=='SIGNAL' and q['option_id'].startswith('practical_option_')]
+                                self.assertEqual(len(opts),1,opts)
+                                return {'task':task,'practical_option_id':opts[0]['option_id']}
+                            return self.bridge(task,p,'reentry_child_action')
                         if conversational and ctl['phase']=='mother_after_child_signal' and aid=='mother':
                             out=self.bridge(task,p,'mother_after_child_signal_action')
                             selected=[q for q in p['practical_options'] if q['option_id']==out.get('practical_option_id')]
@@ -504,6 +511,19 @@ class HouseholdAdultCulturalRecurrence(unittest.TestCase):
                             print('MINE_R16_RECRUITMENT',json.dumps({'active':sorted(current & (root_ids|{new['id']})),
                                 'controlled':controlled,'all_earlier_stand':all(standing(r.ledger.actor('nadia')[1],f) for f in roots),
                                 'new_stands':True,'cold_reload':True},sort_keys=True),flush=True)
+                            ctl['phase']='reentered_workshop'
+                            snap=(r.ledger.world(),r.ledger.actors(),r.ledger.events())
+                            try:later=r.step('nadia')
+                            except self.CaptureComplete as e:
+                                self.assertEqual((r.ledger.world(),r.ledger.actors(),r.ledger.events()),snap)
+                                print('MINE_R17_CAPTURE_ONLY',str(e),flush=True)
+                            else:
+                                self.assertTrue(r.verify()['valid'])
+                                later_child=r.ledger.actor('nadia')[1]
+                                self.assertTrue(standing(later_child,new))
+                                self.assertTrue(all(standing(later_child,f) for f in roots))
+                                print('MINE_R17_REENTRY_ACTIVITY',json.dumps({'attempt':later['attempt'],'status':later['status'],'controlled':controlled,'body_before':again['body'],'body_after':later_child['body'],'new_standing':True},sort_keys=True),flush=True)
+
                     self.assertTrue(r.verify()['valid'])
                     row={'acquire':acquire,'exercise':exercise,'conversational':conversational,'extended_route':extended,'controlled':controlled,'preworld':pre,'mother_received':received['mother'],
                          'child_received_mother_after_own_choice':child_received_mother,'child_prior_care_recruited_at_home':sorted(active & {f['id'] for f in roots}),
