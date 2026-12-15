@@ -14,7 +14,21 @@
     "sqlite": "3.46.1",
     "zlib": "1.3.1"
   },
-  "known_output": {},
-  "scope": "R85 exact first documentary native candidate, unselected, no grade change.",
-  "source_apply_r84_sha256": "7e3dd681240583dcde0dbc7495a3cbd9f508a7f124b6bacef4e74a3da703b8d5"
+  "known_output": {
+    "apply_sha256": "47232172ffe57794686ba32ad8f1f3943ca05b73706774f704652ab739272f20",
+    "archive_bytes": 212638327,
+    "archive_sha256": "a12e7f24a6d93fe2ab4275d636b20016a3a812380eb5b4d49fa7c7ace5fc63ed",
+    "db_sha256": "bc0a279d91bd982b400fc7154d625b66bc7fdbbe56c21d1b3b72ca8f6b2abbd1",
+    "manifest_sha256": "6026d246205f2653c8f33dfe5cd4c7e6a3a8c96c50021e3bd112f312ad02cd3d",
+    "payloads": 1442,
+    "receipt_sha256": "c4f498c3f55e0418c98c39b085dc0ce465cb022122d4482ceb3d38f899b758de"
+  },
+  "scope": "Exact R85 previously hosted output; replay validates all known hashes, unselected, no grade change.",
+  "source_apply_r84_sha256": "7e3dd681240583dcde0dbc7495a3cbd9f508a7f124b6bacef4e74a3da703b8d5",
+  "first_execution": {
+    "run": 49435314752,
+    "job": 152170602533,
+    "artifact": 16831491229,
+    "carrier": "2c856d42eb74497feb10dd577282ca5c6a41833c"
+  }
 }
