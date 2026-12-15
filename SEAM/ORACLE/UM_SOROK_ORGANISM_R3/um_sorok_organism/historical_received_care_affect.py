@@ -76,6 +76,40 @@ def _selected_particular_call_parent(owner,path,ep,parent):
     return a,scope,annotation,aff
 
 
+def _particular_aggregate_call_origin(owner,orientation):
+    """Keep the exact personally received origin of an aggregate-based call.
+
+    The material origin is independently checked by the projected world
+    view. A child's actual, named earlier nutrition receipt is necessary
+    for the provisioning entrance; another unselected care event cannot
+    silently complete this particular orientation's ancestry.
+    """
+    from .co_regulation_history import qualified_aggregate_regulation_origin
+    a=owner if isinstance(owner,dict) else vars(owner)
+    o=orientation
+    if not o.get('source_care_period_refs'):return []
+    origin_path=_one([q for q in a.get('evidence_paths',[]) if q.get('event')==o.get('origin_event')
+                     and q.get('experience_ref')==o.get('experience_ref')
+                     and o.get('current_perceived_cue_ref') in q.get('received_cue_refs',[])])
+    if not origin_path:return None
+    refs=o.get('source_lived_care_event_refs',[])
+    if type(refs) is not list or len(set(refs))!=len(refs):return None
+    prior=[]
+    for ref in refs:
+        c=_one([q for q in a.get('experienced_care_events',[]) if q.get('id')==ref
+            and q.get('actor')==o.get('actor') and q.get('giver_ref')==o.get('caregiver_ref')
+            and type(q.get('clock')) is int and q['clock']<o['origin_event_clock']])
+        if not c:return None
+        path=_one([q for q in a.get('evidence_paths',[]) if q.get('event')==c.get('event_ref')
+            and q.get('experience_ref')==c.get('experience_ref')
+            and c.get('received_cue_ref') in q.get('received_cue_refs',[])])
+        if (not path or c['id']!=stable_id('personally_experienced_care',{'actor':o['actor'],
+                'event':c['event_ref'],'care_cue':c['received_cue_ref']})):return None
+        prior.append(c)
+    return qualified_aggregate_regulation_origin(owner,o,origin_path,prior_nutrition=any(
+        c.get('actual_felt_body_change_model',{}).get('nutrition',0)>0 for c in prior))
+
+
 def particular_call_nonresponse_source(owner,path,ep,sign,parent):
     """Personally attempted unfinished call, not inferred rejection."""
     selected=_selected_particular_call_parent(owner,path,ep,parent)
@@ -92,7 +126,10 @@ def particular_call_nonresponse_source(owner,path,ep,sign,parent):
     hit=_one(found)
     if not hit:return None
     o,r,q=hit
+    aggregate=_particular_aggregate_call_origin(owner,o)
+    if aggregate is None:return None
     return {'orientation_ref':o['id'],'response_ref':r['id'],'qualified_unfinished_call':q,
+            **({'original_aggregate_care_basis':aggregate} if aggregate else {}),
             'prior_affect_ref':parent,'prior_affect_digest':digest(aff),
             'selected_particular_current_digest':digest(annotation),
             'no_rejection_love_or_other_private_intention_inferred':True}
@@ -113,7 +150,7 @@ def particular_call_relief_source(owner,path,ep,sign,parent):
     a,scope,annotation,aff=selected
     clock=ep.get('clock')
     if type(clock) is not int:return None
-    from .co_regulation_history import exercised_coregulation_sources,qualified_aggregate_regulation_origin
+    from .co_regulation_history import exercised_coregulation_sources
     sources=[q for q in exercised_coregulation_sources(owner,scope['location'],clock+1,[ep['id']])
         if q.get('event_ref')==ep.get('event_ref') and q.get('caregiver_ref')==scope['giver_ref']
         and q.get('clock')==clock]
@@ -122,15 +159,7 @@ def particular_call_relief_source(owner,path,ep,sign,parent):
     if source.get('aggregate_origin_care_refs'):
         o=_one([q for q in a.get('co_regulation_orientations',[]) if q.get('id')==source['orientation_ref']])
         if not o:return None
-        origin_path=_one([q for q in a.get('evidence_paths',[]) if q.get('event')==o.get('origin_event')
-                         and q.get('experience_ref')==o.get('experience_ref')
-                         and o.get('current_perceived_cue_ref') in q.get('received_cue_refs',[])])
-        if not origin_path:return None
-        prior_nutrition=any(q.get('id') in o.get('source_lived_care_event_refs',[])
-            and digest(q) in source.get('original_care_digests',[])
-            and q.get('actual_felt_body_change_model',{}).get('nutrition',0)>0
-            for q in a.get('experienced_care_events',[]))
-        origins=qualified_aggregate_regulation_origin(owner,o,origin_path,prior_nutrition=prior_nutrition)
+        origins=_particular_aggregate_call_origin(owner,o)
         if not origins or [q['period_ref'] for q in origins]!=source['aggregate_origin_care_refs']:return None
         if [q['period_digest'] for q in origins]!=source['aggregate_origin_care_digests']:return None
     c=_one([q for q in a.get('experienced_care_events',[]) if q.get('id')==source['care_ref']
