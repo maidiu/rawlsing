@@ -576,6 +576,31 @@ def qualified_exact_composition_refs(world,actor):
     return sorted(out)
 
 
+_EXACT_OWNER_POWER_FIELDS=(('exercised_affect_source_ref','exercised_affect_use'),
+    ('exercised_coregulation_source_ref','exercised_coregulation_use'),
+    ('exercised_cultural_inquiry_source_ref','exercised_cultural_inquiry_use'))
+
+
+def _exact_composition_prior_accounted(formation, receipts):
+    """Each separately exercised ingredient occupies one distinct prior episode.
+
+    Admission rederives owner receipts; standing rechecks those owners below.
+    The shared world receipt never silently substitutes for an owner receipt.
+    """
+    episodes=[u.get('episode_ref') for u in formation.get('exercised_formation_uses',[])]
+    for ref_key,use_key in _EXACT_OWNER_POWER_FIELDS:
+        if ref_key not in formation and use_key not in formation:continue
+        claim=formation.get(ref_key);use=formation.get(use_key)
+        if (not isinstance(claim,str) or not claim or not isinstance(use,dict) or use.get('id')!=claim
+                or any(k in use for k in ('cross_setting_exercised_symbolic_affect','joined_particular_affect','contrasted_particular_call_sources'))):return False
+        episodes.append(use.get('episode_ref'))
+    if 'intervening_block' in receipts:
+        episodes.append(receipts['intervening_block'].get('personal_receipt',{}).get('episode_ref'))
+    prior=[q.get('ref') for q in formation.get('prior_episodes',[])]
+    return (bool(episodes) and all(isinstance(e,str) and e for e in episodes)
+            and len(set(episodes))==len(episodes) and len(prior)==len(episodes) and set(prior)==set(episodes))
+
+
 def exact_world_composition_standing(owner,form,formation):
     b=formation.get('exact_composition_world_receipts')
     if b is None:return not any(k in formation for k in ('exact_intervening_other_activity_ref','exact_intervening_block_ref')) and not formation.get('exact_composition_world_receipts_required')
@@ -618,6 +643,7 @@ def exact_world_composition_standing(owner,form,formation):
         if (not ctx or not past or _intervening_blocked_attempt(owner,past)!=local
                 or not ctx['source']['end_clock']<local['clock']<ctx['origin_clock'] or local['location']!=ctx['location']
                 or local['episode_ref'] not in {q['ref'] for q in formation.get('prior_episodes',[])}):return False
+    if not _exact_composition_prior_accounted(formation,b):return False
     world_refs=_get(owner,'qualified_exact_composition_world_refs')
     return world_refs is None or form['id'] in world_refs
 
@@ -3267,7 +3293,7 @@ def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_agg
         retain_prior=True
     exact_world=any(k in basis for k in ('exact_exercised_world_occurrence_refs','exact_receiving_world_occurrence_ref','exact_intervening_other_activity_ref','exact_intervening_block_ref'))
     if exact_world:
-        require(set(basis)-{'exact_intervening_other_activity_ref','exact_intervening_block_ref'}==required|{'exercised_form_source_refs','exercised_formation_use_refs',
+        require(set(basis)-{'exact_intervening_other_activity_ref','exact_intervening_block_ref', *[k for k,_ in _EXACT_OWNER_POWER_FIELDS]}==required|{'exercised_form_source_refs','exercised_formation_use_refs',
                 'exact_exercised_world_occurrence_refs','exact_receiving_world_occurrence_ref',
                 'retain_named_prior_episode_witnesses','retain_current_receipt_witness'}
                 and exact_uses is not None and bool(exact_uses) and set(source_refs)==set(exercised_refs)
@@ -3835,6 +3861,7 @@ def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_agg
             require(all(any(q.get('source_form_ref')==fid and q.get('actual_use_ref')==ref and any(
                 x.get('id')==basis['exact_intervening_block_ref'] for x in q.get('available_intervening_blocks',[])) for q in issued)
                 for fid,ref in exact_uses.items()),'EXACT_INTERVENING_BLOCK_NOT_ISSUED')
+        require(_exact_composition_prior_accounted(receipt,actual),'EXACT_COMPOSITION_PRIOR_ACCOUNTING')
         receipt['exact_composition_world_receipts']=actual
         receipt['exact_composition_world_receipts_required']=True
         if 'ordinary_object_occurrence' in actual['receiving']:receipt['ordinary_receiving_occurrence_required']=True

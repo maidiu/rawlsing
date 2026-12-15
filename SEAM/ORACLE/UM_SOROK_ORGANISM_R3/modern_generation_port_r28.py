@@ -1675,6 +1675,36 @@ EXERCISED_POWER_SOURCE_FIELDS={
     "EXERCISED_MATERIAL_CONCERN_FORMATION":("historically_exercised_material_concern_sources","exercised_material_concern_ref"),
 }
 
+
+# M1 JOB23, reconciled with the C65 exact-world and intervening-receipt grammar.
+COMPOUND_EXERCISED_POWER_KINDS=frozenset(("EXERCISED_AFFECT_FORMATION",
+    "EXERCISED_COREGULATION_FORMATION","EXERCISED_CULTURAL_INQUIRY_FORMATION"))
+
+def compound_exercised_power_sources(v,packet,e,actor,current):
+    """Bind separately owned already-issued receipts, not new capacities."""
+    if "additional_power_matches" not in v:return {}
+    matches=v["additional_power_matches"]
+    if type(matches) is not list or not 1<=len(matches)<=3:return None
+    result={}
+    for m in matches:
+        if (not exact_keys(m,("kind","source_ref","prior_episode_ref"))
+                or m["kind"] not in COMPOUND_EXERCISED_POWER_KINDS
+                or not text(m["source_ref"],512) or not text(m["prior_episode_ref"],512)):return None
+        packet_field,basis_field=EXERCISED_POWER_SOURCE_FIELDS[m["kind"]]
+        if basis_field in result:return None
+        rows=[q for q in packet.get(packet_field,[]) if type(q) is dict
+              and q.get("id")==m["source_ref"] and q.get("episode_ref")==m["prior_episode_ref"]]
+        if len(rows)!=1:return None
+        q=rows[0]
+        if (q.get("actor")!=actor or q.get("as_of_clock")!=e["clock"]
+                or q.get("location")!=e.get("location") or not text(q.get("event_ref"),512)
+                or q["event_ref"]==current):return None
+        # Specialized portable/particular/contrasted care routes have their
+        # own additional source-form requirements; do not collapse them here.
+        if any(k in q for k in ("cross_setting_exercised_symbolic_affect","joined_particular_affect","contrasted_particular_call_sources")):return None
+        result[basis_field]=q
+    return result
+
 TYPED_FORMATION_OFFERS = {
     "PROJECT_REFUNCTIONING": ("historically_possible_project_refunctionings",),
     **{kind:(fields[0],) for kind,fields in EXERCISED_POWER_SOURCE_FIELDS.items()},
@@ -1935,7 +1965,7 @@ def historical_concern_candidate(kind,q,v,packet):
 def exercised_power_meaning_check(kind,v):
     # Optional native ADD_FORM and distinct undertaking. The owner, not
     # this carrier, qualifies actual exercised means and enduring standing.
-    optional=("new_undertaking","source_relation","additional_ingredient_matches","intervening_other_activity_ref","intervening_block_ref") if kind=="EXERCISED_FORM_CONTINUATION" else (() if kind=="EXERCISED_MATERIAL_CONCERN_FORMATION" else ("new_undertaking",))
+    optional=("new_undertaking","source_relation","additional_ingredient_matches","intervening_other_activity_ref","intervening_block_ref","additional_power_matches") if kind=="EXERCISED_FORM_CONTINUATION" else (() if kind=="EXERCISED_MATERIAL_CONCERN_FORMATION" else ("new_undertaking",))
     require(exact_keys(v,("form","receiving_signs"),optional),"GEN_EXERCISED_POWER_AUGMENT")
     if "source_relation" in v:
         require(v["source_relation"]=="DERIVED_FROM","GEN_EXERCISED_FORM_RELATION")
@@ -1944,6 +1974,13 @@ def exercised_power_meaning_check(kind,v):
         require(kind=="EXERCISED_FORM_CONTINUATION" and type(m) is list and 0<=len(m)<=7
                 and all(exact_keys(x,("source_form_ref","actual_use_ref")) and all(text(y,512) for y in x.values()) for x in m)
                 and len({x["source_form_ref"] for x in m})==len(m),"GEN_EXACT_EXERCISED_INGREDIENTS")
+    if "additional_power_matches" in v:
+        m=v["additional_power_matches"]
+        require(kind=="EXERCISED_FORM_CONTINUATION" and type(m) is list and 1<=len(m)<=3
+            and all(exact_keys(x,("kind","source_ref","prior_episode_ref"))
+                and x["kind"] in COMPOUND_EXERCISED_POWER_KINDS
+                and text(x["source_ref"],512) and text(x["prior_episode_ref"],512) for x in m)
+            and len({x["kind"] for x in m})==len(m),"GEN_COMPOUND_POWER_MATCHES")
     if "intervening_other_activity_ref" in v:
         require("additional_ingredient_matches" in v and text(v["intervening_other_activity_ref"],512),"GEN_EXACT_INTERVENING_OTHER")
     if "intervening_block_ref" in v:
@@ -2036,9 +2073,9 @@ def exercised_power_candidate(kind,q,v,packet):
         fid=q["source_form_ref"]
         basis.update(prior_episode_refs=[q["prior_episode_ref"]],source_form_refs=[fid],
                      exercised_form_source_refs=[fid])
-        if "additional_ingredient_matches" in v:
+        if "additional_ingredient_matches" in v or "additional_power_matches" in v:
             roster=packet.get("historically_exercised_formation_sources",[]);rows=[q]
-            for match in v["additional_ingredient_matches"]:
+            for match in v.get("additional_ingredient_matches",[]):
                 hits=[x for x in roster if isinstance(x,dict) and all(x.get(k)==y for k,y in match.items())]
                 if len(hits)!=1:return None
                 rows.append(hits[0])
@@ -2055,6 +2092,13 @@ def exercised_power_candidate(kind,q,v,packet):
                 exact_exercised_world_occurrence_refs={x["source_form_ref"]:x["actual_use_occurrence_ref"] for x in rows},
                 exact_receiving_world_occurrence_ref=q["actual_receiving_occurrence_ref"],
                 retain_named_prior_episode_witnesses=True,retain_current_receipt_witness=True)
+            powers=compound_exercised_power_sources(v,packet,e,a,current)
+            if powers is None or len(rows)+len(powers)>8:return None
+            for key,power in powers.items():
+                ep=power["episode_ref"]
+                if ep in basis["prior_episode_refs"]:return None
+                basis["prior_episode_refs"].append(ep)
+                basis[key]=power["id"]
             if "intervening_other_activity_ref" in v:
                 ref=v["intervening_other_activity_ref"]
                 if not all(len([x for x in row.get("available_intervening_other_activities",[]) if x.get("id")==ref])==1 for row in rows):return None
