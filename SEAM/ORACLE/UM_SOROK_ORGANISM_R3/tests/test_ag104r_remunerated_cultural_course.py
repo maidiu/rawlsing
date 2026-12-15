@@ -235,7 +235,15 @@ class RemuneratedCulturalCourse(unittest.TestCase):
                     else:
                         q=next(q for q in ww['cues'] if q['id']==source['payment_sign_ref']);q.pop('acquired_contribution_basis_ref');q.pop('wage_claim_index');q.pop('own_contribution_amounts');q['tags'].remove('historically_bound_contribution_payment')
                     self.assertIsNone(historical_remunerated_contribution(ww,'a',idx,aa),cut)
-                    if cut=='stripped_receipt':self.assertFalse(any(q['id']==source['payment_sign_ref'] for q in actor_access(aa,ww).cues))
+                    if cut=='stripped_receipt':
+                        from um_sorok_organism.world import project_recursive_actor_sign
+                        self.assertIsNone(project_recursive_actor_sign(ww,aa,q,'home'))
+                        # Whole-state relief qualification now refuses the
+                        # malformed objective estate rather than letting a
+                        # forged earning confer a contribution opportunity.
+                        if ww['accounts'].get('a',0)>=.25:
+                            with self.assertRaisesRegex(ValueError,'R19_UNQUALIFIED_REMUNERATED_WAGE_PROVENANCE'):actor_access(aa,ww)
+                        else:self.assertFalse(any(q['id']==source['payment_sign_ref'] for q in actor_access(aa,ww).cues))
                 opts=alternatives(w2,a2,actor_access(a2,w2),RESERVE)
                 self.assertEqual(len(opts),1)
                 self.assertEqual(opts[0]['earned_cash_basis']['amount'],amount)
