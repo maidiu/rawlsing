@@ -1411,8 +1411,18 @@ def policy_check(policy):
     actions=policy.get("actions",[])
     require(isinstance(actions,list) and len(actions)<=MAX_POLICY_ITEMS,"GEN_ACTION_POLICY_SIZE")
     for rule in actions:
-        require(exact_keys(rule,("action",),("option_match","project_id","speech_intent","rank_by","pool","project_course_actions","current_match","relational_current_matches","exclude_affect","course_affect_matches","recruited_form_ref","received_care_offer","title_price_ceiling","ordinary_course_trial","relational_coenactment_match","material_concern_match","open_correspondence_match","posted_occasion_match","care_orientation_match","received_course_match")) and
+        require(exact_keys(rule,("action",),("material_cultural_pair_match","option_match","project_id","speech_intent","rank_by","pool","project_course_actions","current_match","relational_current_matches","exclude_affect","course_affect_matches","recruited_form_ref","received_care_offer","title_price_ceiling","ordinary_course_trial","relational_coenactment_match","material_concern_match","open_correspondence_match","posted_occasion_match","care_orientation_match","received_course_match")) and
                 text(rule["action"],80),"GEN_ACTION_RULE")
+        if "material_cultural_pair_match" in rule:
+            m=rule["material_cultural_pair_match"];selected=rule.get("option_match",{})
+            require(set(rule)<={"action","pool","option_match","material_cultural_pair_match"}
+                    and rule["action"] in ("WORK","SING") and rule.get("pool","practical_options")=="practical_options"
+                    and exact_keys(m,("other_project_ref",),("relation_ref",))
+                    and all(text(v,512) for v in m.values())
+                    and type(selected) is dict and text(selected.get("project_id"),512)
+                    and selected["project_id"]!=m["other_project_ref"]
+                    and selected.get("operation",rule["action"])==rule["action"],
+                    "GEN_MATERIAL_CULTURAL_PAIR_SELECTOR")
         if "received_course_match" in rule:
             m=rule["received_course_match"]
             require(set(rule)=={"action","received_course_match"} and rule["action"] in ("WAIT","TURN_OBJECT")
@@ -3461,6 +3471,16 @@ class ConditionalPolicy:
                             if clocks:ranked.append((max(clocks),o))
                         rows=([o for clock,o in ranked if clock==max(v for v,_ in ranked)]
                               if ranked else [])
+                    if "material_cultural_pair_match" in rule:
+                        # Same exact selection compiler as indexed live use.
+                        # Absence is unmet, never an attributed ordinary action.
+                        from um_sorok_organism.inference_handoffs import current_material_cultural_selection
+                        chosen=current_material_cultural_selection(packet,rows,rule["material_cultural_pair_match"])
+                        if chosen is None:
+                            self.routes["checkpoint_material_cultural_pair_unmet"]+=1
+                            continue
+                        self.routes["checkpoint_material_cultural_pair_selected"]+=1
+                        return chosen
                     if len(rows)!=1:
                         self.routes["option_not_unique_or_absent"]+=1
                         continue

@@ -1726,6 +1726,35 @@ def _lower_material_cultural_selection(packet,response):
     out["practical_option_id"]=a["option_id"]
     return out
 
+def current_material_cultural_selection(packet,selected_rows,match):
+    """Rebind a previously declared pair to its fresh native own alternatives.
+
+    A project or a historical relation identifier is not a current option id.
+    No alternative is assumed to have performed or to be still available.
+    """
+    rows=packet.get("practical_options",[])
+    if type(rows) is not list or any(type(q) is not dict for q in rows):return None
+    if type(match) is not dict or type(selected_rows) is not list:return None
+    lowered=[]
+    for a in selected_rows:
+        if type(a) is not dict:continue
+        first=[i for i,q in enumerate(rows) if q.get("option_id")==a.get("option_id") and q==a]
+        others=[i for i,q in enumerate(rows) if q.get("project_id")==match.get("other_project_ref")
+                and {q.get("operation"),a.get("operation")}=={"WORK","SING"}]
+        if len(first)!=1 or len(others)!=1:continue
+        s={"roster":"practical_options","index":first[0]}
+        if "relation_ref" in match:
+            ref=match["relation_ref"]
+            hits=[j for j,q in enumerate(a.get("interactivity_currents",[])) if type(q) is dict
+                  and q.get("relation_ref")==ref and rows[others[0]].get("option_id") in
+                  (q.get("selected_option_ref"),q.get("deferred_option_ref"))]
+            if len(hits)!=1:continue
+            s["relation_index"]=hits[0]
+        else:s["deferred_index"]=others[0]
+        try:lowered.append(_lower_material_cultural_selection(packet,{"task":"actor_attempt","selection":s}))
+        except ValueError:continue
+    return lowered[0] if len(lowered)==1 else None
+
 def expand_actor_attempt_selection(packet, response):
     """Lower one issued index to the exact old response; do not repair."""
     if "selection" not in response:
@@ -1868,7 +1897,7 @@ def live_principal_index_instructions(packet):
     if not rosters:return ""
     return ("\nCURRENT PRINCIPAL SELECTION ABI (optional). For an actual currently issued "
         "principal option, you may instead return {principal_selection:{selection:{roster,index,"
-        "companion_index?,mature_companion_index?},speech_intent?,private_rehearsal_content?},principal_policy:{formation?,expression?},"
+        "companion_index?,mature_companion_index?,deferred_index?,relation_index?},speech_intent?,private_rehearsal_content?},principal_policy:{formation?,expression?},"
         "other_policies?:[{actor,policy}]}. All indices refer to the complete decoded principal_packet, "
         "never a peer's roster or future checkpoint. principal_policy must not contain an alternative "
         "action or private-selection rule. Supply separately chosen peer policies only for issued peer_tips "
@@ -1969,6 +1998,19 @@ def expand_live_principal_selection(request,response):
             rule["option_match"]={k:v for k,v in m.items() if k in ("operation","possible_end_ref","ordinary_course_basis_ref","hypothesized_difference")}
         elif pool=="possible_end_trials":
             m.pop("hypothesized_difference",None)
+        if "deferred_index" in select or "relation_index" in select:
+            # Exact currently issued pair. For later policy use the acquired
+            # projects/relation, not this beat's ephemeral option identifiers.
+            if "deferred_index" in select:
+                other=p[pool][select["deferred_index"]]
+                pair={"other_project_ref":other["project_id"]}
+            else:
+                q=row["interactivity_currents"][select["relation_index"]]
+                ids=(q["selected_option_ref"],q["deferred_option_ref"])
+                other,=[x for x in p[pool] if x["option_id"] in ids and x["option_id"]!=row["option_id"]]
+                pair={"other_project_ref":other["project_id"],"relation_ref":q["relation_ref"]}
+            rule={"action":row["operation"],"pool":"practical_options","option_match":m,
+                  "material_cultural_pair_match":pair}
         policy["actions"]=[rule]
     policy_check(policy)
     policies={principal:policy}
