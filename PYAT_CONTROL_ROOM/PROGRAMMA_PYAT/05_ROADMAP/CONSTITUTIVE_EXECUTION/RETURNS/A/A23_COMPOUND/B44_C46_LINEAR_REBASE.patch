@@ -1,0 +1,72 @@
+--- a/C41_PRACTICE_CHANGE.py
++++ b/C41_PRACTICE_CHANGE.py
+@@ -140,6 +140,32 @@
+     return tuple(out)
+ 
+ 
++def _bounded_product(solver, x, y, limit):
++    """Exact integer multiplication with a bounded count factor.
++
++    _system returns nonnegative finite integer counts. Binary decomposition
++    keeps the comparison in quantifier-free linear integer arithmetic instead
++    of asking an incomplete nonlinear arithmetic solver to compare rates.
++    No rounding, enumeration of whole cohort laws, or zero-cell imputation.
++    """
++    import z3 as z
++    if type(limit) is not int or limit < 1:
++        raise Held('positive exact comparative cohort size required')
++    bits = tuple(z.FreshBool('rate_count_bit') for _ in range(limit.bit_length()))
++    weights = tuple(1 << i for i in range(len(bits)))
++    solver.add(y >= 0, y <= limit,
++               y == z.Sum([z.If(b,w,0) for b,w in zip(bits,weights)]))
++    return z.Sum([z.If(b,w*x,0) for b,w in zip(bits,weights)])
++
++
++def _rate_flags(solver, a, b, d, e, n, m):
++    import z3 as z
++    cross_left = _bounded_product(solver, a, e, m)
++    cross_right = _bounded_product(solver, b, d, n)
++    return (z.And(d>0,e>0,cross_left!=cross_right),
++            z.Or(z.And(d==0,e>0),z.And(d>0,e==0)))
++
++
+ def compare(studies, fields, premise, *, admitted, offers=(), history_budget=128,
+             pattern_budget=32, budget=128, cell_budget=65536):
+     return _compare(studies,fields,premise,admitted=admitted,offers=offers,
+@@ -306,14 +332,15 @@
+                     buckets.setdefault(tuple(c[j] for j in idx),[]).append(z.If(v,1,0))
+                 margins[o]={k:z.Sum(vs) for k,vs in buckets.items()}
+         return local,margins,tuple(selectors),enable
+-    def flags(local):
++    def flags(solver,local):
+         left,right=(row[0] for row in local)
+         def mass(t,where): return z.Sum([v for c,v in t.items() if where(c)])
+         n,m=(x[3].frame[1] for x in contexts)
+         pos=[]; practice=[]; pm=[]; report=[]; rm=[]
+         def contrast(a,b,d,e,changed,unmatched):
+-            changed.append(z.And(d>0,e>0,a*e!=b*d))
+-            unmatched.append(z.Or(z.And(d==0,e>0),z.And(d>0,e==0)))
++            delta,missing=_rate_flags(solver,a,b,d,e,n,m)
++            changed.append(delta)
++            unmatched.append(missing)
+         for k in sorted(common[0],key=repr):
+             d=mass(left,lambda c:c[0]==k); e=mass(right,lambda c:c[0]==k)
+             pos.append(d*m!=e*n)
+@@ -345,7 +372,7 @@
+         return Explanation(pair,relations.get(pair,'UNRESOLVED'),w)
+     def indicators(fs,selectors): return (*fs,*(v for row in selectors for v in row))
+     solver=z.Solver(); solver.set(timeout=10000)
+-    local,margins,selectors,enable=compile_pair(solver); fs=flags(local)
++    local,margins,selectors,enable=compile_pair(solver); fs=flags(solver,local)
+     baseline=None
+     if menu is not None:
+         if _check(solver,z.Not(enable))!=z.sat:
+@@ -362,7 +389,7 @@
+     packages=(); rejected=()
+     if len(alternatives)>1 and offers:
+         s=z.Solver(); s.set(timeout=10000)
+-        u,a,us,ue=compile_pair(s); v,b,vs,ve=compile_pair(s); x,y=flags(u),flags(v)
++        u,a,us,ue=compile_pair(s); v,b,vs,ve=compile_pair(s); x,y=flags(s,u),flags(s,v)
+         if menu is not None: s.add(ue,ve)
+         s.add(z.Or(*(l!=r for l,r in zip(indicators(x,us),indicators(y,vs)))))
+         agreed=tuple(z.And(*(a[q][c]==b[q][c] for c in a[q])) for q in offers)
