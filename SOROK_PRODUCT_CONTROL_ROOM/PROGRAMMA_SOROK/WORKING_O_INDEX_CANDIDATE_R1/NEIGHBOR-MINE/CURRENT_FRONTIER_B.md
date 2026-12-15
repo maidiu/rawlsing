@@ -1,7 +1,7 @@
-# MINE-B current frontier — J28
+# MINE-B current frontier — J29
 
-- J27 predecessor 4786f653dc123fa8977146e59acc4251d17e3e77 conserved.
-- J28 [actual institutional sanction comparison](B_R88_CARE_SANCTION_POWER.md), [court](B_R88_CARE_SANCTION_POWER_COURT/native_care_sanction_power.py). 32 native arms normal/-O exact, actual inspection/install/paid sanction, actor received outward sign distinct from objective subject. Variant moved-site refunction qualifies; same-site/foreign/absent arms unchanged.
-- Cumulative J1–28: 260 controlled component checks, 298 native arms, 152 offline mock dispatches; not all rerun this turn.
-- A R88 actual/R89 evidence e1bd09a150cac468121ea3779189ee9b8311ca42, R45 selected, RUH R2 unselected, active C RED, wider HQ_CURRENTNESS_HOLD, NO_CHANGE; A sole common writer.
-- Next exact recruitment standing and owner reconciliation, no parallel source owner.
+- J28 predecessor 2fa1feaae66fe96594595eeaa76588c73abbdb78.
+- [J29 compatibility correction](B_R88_CARE_SITE_COMPATIBILITY.md): supersedes J26 original variant fb8eb7c9deb39a36774305e6482c41727f14b66c, NOT join-ready. Actual TypeError reproduced at omitted external caller. New isolated compatible blob 6f7fde980b594a62c830fab4887812f1ef07be48 retains interface and current-site scope. 64 regression arms byte-identical, 28 new native link-revaluation arms, 40 controlled cuts including repeated.
+- Cumulative J1–29: 300 controlled component/source-cut checks, 390 native arms, 152 offline mock dispatches. Includes repeated regression arms and normal/-O executions.
+- A R88 actual/R89 evidence, R45 selected, RŪḤ R2 unselected, active C RED, wider HQ_CURRENTNESS_HOLD, NO_CHANGE; A sole common writer.
+- Next actual care-authority mediation first consumer and current owner receiving reconciliation, not new parallel owner.
