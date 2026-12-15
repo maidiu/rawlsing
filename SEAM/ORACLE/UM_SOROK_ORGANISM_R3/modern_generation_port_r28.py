@@ -2044,6 +2044,7 @@ TYPED_FORMATION_OFFERS = {
     "ACTIVITY_AFFECT": ("historically_possible_activity_affects",
                         "historically_possible_self_expression_affects"),
     "LIVED_FORM_AFFECT": ("historically_possible_lived_affects",),
+    "CARE_EXPLORATION": ("historically_possible_care_explorations",),
     "AFFECTIVE_MOTIF": ("historically_possible_affective_motifs",),
     "PRIVATE_MOTIF_MEMORY": ("historically_possible_affective_motifs",),
     "AFFECTIVE_MOTIF_REVISION": ("historically_possible_affective_motifs",),
@@ -2783,8 +2784,59 @@ def care_candidate(kind,q,packet):
     return rows[0] if len(rows)==1 else None
 
 
+def care_exploration_meaning_check(v):
+    require(exact_keys(v,("form",)),"GEN_CARE_EXPLORATION_AUGMENT")
+    f=v["form"]
+    require(exact_keys(f,("id","content","tendencies"),("strength",))
+            and text(f["id"],120) and text(f["content"],1024)
+            and type(f["tendencies"]) is list and 1<=len(f["tendencies"])<=2
+            and all(exact_keys(t,("action","polarity"),("cue_terms",))
+                    and t["action"]=="PRACTICE" and t["polarity"] in ("APPROACH","WITHHOLD")
+                    and t.get("cue_terms",[])==[] for t in f["tendencies"])
+            and len({t["polarity"] for t in f["tendencies"]})==len(f["tendencies"])
+            and ("strength" not in f or type(f["strength"]) in (float,int)
+                 and isfinite(f["strength"]) and 0<=f["strength"]<=1),
+            "GEN_CARE_EXPLORATION_FORM")
+
+
+def care_exploration_candidate(q,v,packet):
+    # The world owner independently qualifies the actual two care events and
+    # current bodily practice. This lowering uses only its child-local offer.
+    if type(q) is not dict or type(packet) is not dict:return None
+    if not exact_keys(q,("id","affect_form_ref","giver_ref","location","prior_episode_refs",
+                         "current_sign_ref","presence_ref","not_automatic_attachment_or_formation")):return None
+    e=packet.get("experience",{});a=packet.get("actor",{}).get("id")
+    sel=e.get("own_practical_selection") or {};prior=q["prior_episode_refs"]
+    if (not text(a,512) or e.get("actor")!=a or e.get("own_action")!="PRACTICE"
+            or e.get("status")!="PERFORMED" or e.get("participated") is not True
+            or not text(e.get("ref"),512) or type(e.get("clock")) is not int
+            or not text(packet.get("evidence_path",{}).get("event"),512)
+            or sel.get("status")!="ACTOR_POLICY_PRACTICAL_ATTEMPT"
+            or sel.get("selected_project_refs")!=[] or sel.get("possible_end_trial")
+            or not all(text(q[k],512) for k in ("id","affect_form_ref","giver_ref","location","current_sign_ref","presence_ref"))
+            or q["location"]!=e.get("location") or q["giver_ref"]==a
+            or q["not_automatic_attachment_or_formation"] is not True
+            or q["current_sign_ref"]==q["presence_ref"]
+            or type(prior) is not list or len(prior)!=2 or not all(text(x,512) for x in prior)
+            or len(set(prior))!=2):return None
+    offers=packet.get("historically_possible_care_explorations",[])
+    if sum(type(o) is dict and o.get("id")==q["id"] for o in offers)!=1:return None
+    cues=e.get("perceived_cues",[])
+    for ref,kind,source in ((q["current_sign_ref"],"performed_practice",a),
+                            (q["presence_ref"],"coactor_present",q["giver_ref"])):
+        rows=[c for c in cues if type(c) is dict and c.get("id")==ref]
+        if len(rows)!=1 or rows[0].get("kind")!=kind or rows[0].get("source_actor")!=source:return None
+    f={**detached(v["form"]),"kind":"TENSION","access":"tacit","cues":["practice"],
+       "enables":["PRACTICE"],"scope":{"locations":[q["location"]],"counterpart":q["giver_ref"]}}
+    return {"kind":"ADD_FORM","care_exploration_basis_ref":q["id"],"form":f,
+            "formation_basis":{"experience_ref":e["ref"],"cue_refs":[q["current_sign_ref"],q["presence_ref"]],
+                "prior_episode_refs":detached(prior),"source_form_refs":[q["affect_form_ref"]],
+                "retain_named_prior_episode_witnesses":True,"retain_current_receipt_witness":True}}
+
+
 def rich_meaning_check(kind,v):
     if kind in CARE_CONSTRUCTS:require(v=={},"GEN_CARE_SOURCE_ONLY")
+    elif kind=="CARE_EXPLORATION":care_exploration_meaning_check(v)
     elif kind in _LIVED_RELATIONAL_CONSTRUCTS:lived_relational_meaning_check(kind,v)
     elif kind in EXERCISED_POWER_SOURCE_FIELDS:exercised_power_meaning_check(kind,v)
     elif kind in RECURRENT_SYMBOLIC_CONSTRUCTS:recurrent_symbolic_meaning_check(kind,v)
@@ -3383,6 +3435,7 @@ def rich_candidate(kind,q,v,packet=None):
     if kind in CARE_CONSTRUCTS:return care_candidate(kind,q,packet)
     if kind in ("AGGREGATE_PRACTICE_FORMATION","COENACTMENT_FORMATION"):
         return receiving_formation_candidate(kind,q,v,packet)
+    if kind=="CARE_EXPLORATION":return care_exploration_candidate(q,v,packet)
     if kind in _LIVED_RELATIONAL_CONSTRUCTS:return lived_relational_candidate(kind,q,v,packet)
     if kind in EXERCISED_POWER_SOURCE_FIELDS:return exercised_power_candidate(kind,q,v,packet)
     if kind in RECURRENT_SYMBOLIC_CONSTRUCTS:return recurrent_symbolic_candidate(kind,q,v,packet)
