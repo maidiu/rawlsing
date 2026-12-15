@@ -455,6 +455,15 @@ def test_discovered_measurement(tmp_path,monkeypatch,other):
             assert all(result.security.guaranteed_same==0 and
                        set(result.security.retrospective)=={1} for _,result in bad)
             assert all(result.instructions for _,result in good)
+            public_gap = replace(public,decisions=(("course",False),))
+            split,yes,no,unfinished = circulation(s,result.after,gap,common=public_gap,
+                admitted={gap,public_gap},offices=offices,correspondence="generated desks",
+                channels=(minutes,seal_notice),admitted_channels=news)
+            assert unfinished is None and len(yes)==1 and len(no)==2
+            assert all(p.record==public_gap for p,_ in split.continuations)
+            denial = replace(public,decisions=(("circle",False),))
+            with pytest.raises(Held,match="no compatible archival case"):
+                passage(s,result.after,gap,common=denial,admitted={gap,denial})
             assert step.practice=="circle"
             assert set(step.earlier.cuts)=={frozenset([v]) for v in ("librarian","circle","registrar")}
             for prefix,access in step.continuations:

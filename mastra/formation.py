@@ -1039,13 +1039,13 @@ class Passage:
     continuations: tuple
 
 
-def passage(study,inquiry,record,*,admitted,budget=128,package_budget=128):
+def passage(study,inquiry,record,*,admitted,common=None,budget=128,package_budget=128):
     """Who could still block the transition after an alternative practice?
 
     A lost contrast nominates a historical question. Only a separate
     record can locate it in time or establish participation and exclusions.
     """
-    relevant,practice,original,worlds = _histories(study,inquiry,record,admitted,budget,package_budget)
+    relevant,practice,original,worlds = _histories(study,inquiry,record,admitted,budget,package_budget,common)
     if not all(_member(w,practice,original) for w in worlds):
         raise Held("record does not establish the historical comparison")
     f = inquiry.formation.field
@@ -1060,7 +1060,7 @@ def passage(study,inquiry,record,*,admitted,budget=128,package_budget=128):
     return Passage(relevant,practice,earlier,later)
 
 
-def _histories(study,inquiry,record,admitted,budget,package_budget):
+def _histories(study,inquiry,record,admitted,budget,package_budget,common):
     contrasts = losses(study,inquiry,package_budget=package_budget)
     relevant = tuple(x for x in contrasts if x.lost is True)
     if not relevant:
@@ -1073,7 +1073,17 @@ def _histories(study,inquiry,record,admitted,budget,package_budget):
     if len(other)!=1 or not original:
         raise Held("ambiguous historical counterpart")
     practice, = other
-    worlds = f.prefixes(record,admitted=admitted,budget=budget)
+    if common is None:
+        worlds = f.prefixes(record,admitted=admitted,budget=budget)
+    else:
+        from mastra.horizon import Horizon
+        admitted = frozenset(admitted)
+        worlds = f.prefixes(common,admitted=admitted,budget=budget)
+        Horizon._check_archive({f.scope:f},common.through,(record,),admitted)
+        worlds = tuple(w for w in worlds if all((k in w.prefix.occurred)==v
+                                                for k,v in record.decisions))
+        if not worlds:
+            raise Held("no compatible archival case")
     if (not f.rules[practice].at<=record.through<f.rules[demand].at or
             any(f.rules[k].at>record.through for k in original)):
         raise Held("record outside comparison period")
@@ -1093,16 +1103,17 @@ class Filing:
     packages: tuple
 
 
-def filings(study,inquiry,record,*,admitted,available=None,budget=128,package_budget=128):
+def filings(study,inquiry,record,*,admitted,common=None,available=None,budget=128,package_budget=128):
     """Which past filings suffice for membership and remaining veto power?
 
     Only a menu of questions. A missing record is never a negative answer.
     """
     from mastra.field import minimal_hits
-    _,practice,original,worlds = _histories(study,inquiry,record,admitted,budget,package_budget)
+    _,practice,original,worlds = _histories(study,inquiry,record,admitted,budget,package_budget,common)
     formation = inquiry.formation
     eligible = {k:step for k,step in formation.transmissions
-                if formation.field.rules[k].at<=record.through and k not in dict(record.decisions)}
+                if formation.field.rules[k].at<=record.through and k not in dict(record.decisions)
+                and (common is None or k not in dict(common.decisions))}
     keys = tuple(eligible if available is None else dict.fromkeys(available))
     if not set(keys)<=eligible.keys():
         raise Held("not an open historical question")
@@ -1140,7 +1151,7 @@ def circulation(study,inquiry,record,*,common,admitted,offices,correspondence,
     channels = tuple(channels)
     if len(set(channels))!=len(channels) or not set(channels)<=set(admitted_channels):
         raise Held("duplicate or unwarranted channel")
-    condition = passage(study,inquiry,record,admitted=admitted,budget=budget,
+    condition = passage(study,inquiry,record,admitted=admitted,common=common,budget=budget,
                         package_budget=package_budget)
     f = inquiry.formation.field
     demand = inquiry.formation.demand
