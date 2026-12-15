@@ -35,10 +35,12 @@ class HistoricalTransfer:
     executed_reach: int
     next_operation: str
     authority: str = 'CONDITIONAL_MODEL_DISCRIMINANTS_ONLY'
+    conditional_inquiries: tuple = ()  # (history, predictors, endpoint, original Reach)
 
 
 def condition_history(study, field, record, root, *, admitted, root_snapshot,
-                      world_budget=128, reach_budget=128, max_tests=256, hit_budget=2048):
+                      world_budget=128, reach_budget=128, max_tests=256, hit_budget=2048,
+                      empirical_offers=()):
     """Consume an in-process actual transfer result; do not admit serialized claims.
 
     An observed record remains the same record under restriction to a modeled
@@ -49,6 +51,8 @@ def condition_history(study, field, record, root, *, admitted, root_snapshot,
     from mastra.field import Record, minimal_hits
     from mastra.participation import reach
     admitted = frozenset(admitted)
+    empirical_offers = tuple(dict.fromkeys(map(tuple, empirical_offers)))
+    inquiry_args = {"offers": empirical_offers} if empirical_offers else {}
     if (type(record) is not Record or record not in admitted or record.scope != field.scope
             or not record.decisions or field.prefix is not None
             or any(type(n) is not int or n < 1 for n in
@@ -97,7 +101,8 @@ def condition_history(study, field, record, root, *, admitted, root_snapshot,
                     # Restricting the same model cannot create a witness.
                     return Endpoint('IMPOSSIBLE',initial,'INHERITED_ROOT_IMPOSSIBILITY')
                 result=reach(study,w,replace(model,scope=w.scope),{},minimum=0,
-                             record=conditional,admitted=(conditional,),budget=reach_budget)
+                             record=conditional,admitted=(conditional,),budget=reach_budget,
+                             **inquiry_args)
                 executed+=1
                 if result.conclusion not in order or order[result.conclusion]>order[initial.conclusion]:
                     raise Held('history restriction widened root support')
@@ -133,27 +138,49 @@ def condition_history(study, field, record, root, *, admitted, root_snapshot,
                     hits=minimal_hits([x[2] for x in opposing],hit_budget)
                     discriminants.append(MaterialDiscriminant(tuple(rival.predictors),label,
                                          distinction,tuple(opposing),hits))
+    # A label about ALL versus DEPENDS or IMPOSSIBLE cannot encode the
+    # empirical question that would distinguish feasible from failing laws
+    # within one particular historical restriction. Retain original Reach
+    # objects and their exact packages/counterexamples, never pool them.
+    inquiries = tuple((h.scope,tuple(r.predictors),label,h.endpoints[i][j].witness)
+                      for h in histories for i,r in enumerate(rivals)
+                      for j,label in enumerate(('strict','permissive'))
+                      if (not j or r.unseen.cells)
+                      and h.endpoints[i][j].conclusion=='DEPENDS_ON_COHORT')
     if study.calls!=calls or study.evidence()!=before:
         raise Held('retained evidence changed during historical transfer')
     if not rivals:
         next_op='RECONSIDER_VOCABULARY_OR_THRESHOLD'
+    elif (all(b.conclusion=='IMPOSSIBLE' for _,b in tests)
+          and getattr(last.discovery,'refinement_status','NOT_REQUESTED')=='PARTIAL'):
+        next_op='CONTINUE_BOUNDED_PROFILE_REFINEMENT'
     elif all(b.conclusion=='IMPOSSIBLE' for _,b in tests):
         next_op='REOPEN_ANALOGY_REPORTING_SELECTION_AND_MATERIAL_PREMISES'
     elif any(x.observation_sets for x in discriminants):
         next_op='OFFER_INDEPENDENT_DATED_MATERIAL_OBSERVATION'
     elif discriminants:
         next_op='RETAIN_DISCRIMINANT_SEARCH_HOLD'
+    elif any(getattr(x[3],'packages',()) for x in inquiries):
+        next_op='OFFER_HISTORY_CONDITIONED_EMPIRICAL_MEASUREMENT'
+    elif inquiries and empirical_offers:
+        next_op='RETAIN_UNRESOLVED_HISTORY_CONDITIONED_LAWS'
     else:
         next_op='NO_HISTORY_DISCRIMINANT_AT_THIS_SCOPE'
-    return HistoricalTransfer(root,record,tuple(histories),tuple(discriminants),executed,next_op)
+    return HistoricalTransfer(root,record,tuple(histories),tuple(discriminants),executed,next_op,
+                              conditional_inquiries=inquiries)
 
 
 def investigate_history(source, study, field, analogy, record, *, admitted,
-                        min_excluded, offers, jobs=0, issuer=None, **limits):
+                        min_excluded, offers, jobs=0, issuer=None, refinement_budget=0, **limits):
     """Actual A22 producer followed by the historical conditional consumer."""
     from mastra_transfer_reader import transfer_and_project
     admitted=tuple(admitted)
+    offers=tuple(dict.fromkeys(map(tuple,offers)))
+    if type(refinement_budget) is not int or refinement_budget<0:
+        raise ValueError('nonnegative refinement budget required')
+    refine_args = {'refinement_budget':refinement_budget} if refinement_budget else {}
     root=transfer_and_project(source,study,field,analogy,record,admitted=admitted,
-                              min_excluded=min_excluded,offers=offers,jobs=jobs,issuer=issuer)
+                              min_excluded=min_excluded,offers=offers,jobs=jobs,issuer=issuer,**refine_args)
     snapshot=(study.evidence(),study.calls)
-    return condition_history(study,field,record,root,admitted=admitted,root_snapshot=snapshot,**limits)
+    return condition_history(study,field,record,root,admitted=admitted,root_snapshot=snapshot,
+                             empirical_offers=offers,**limits)

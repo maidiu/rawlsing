@@ -50,6 +50,9 @@ def project_transfer(rounds):
                          original_rival=rival))
     if not rows:
         next_op = 'RECONSIDER_VOCABULARY_OR_EXCLUSION_THRESHOLD'
+    elif (all(r['status'] == 'CONTRADICTED_AT_MODELED_SCOPE' for r in rows)
+          and getattr(discovery, 'refinement_status', 'NOT_REQUESTED') == 'PARTIAL'):
+        next_op = 'CONTINUE_BOUNDED_PROFILE_REFINEMENT'
     elif all(r['status'] == 'CONTRADICTED_AT_MODELED_SCOPE' for r in rows):
         next_op = 'REOPEN_PRACTICE_ANALOGY_REPORTING_SELECTION_AND_MATERIAL_PREMISES'
     elif last.request is not None:

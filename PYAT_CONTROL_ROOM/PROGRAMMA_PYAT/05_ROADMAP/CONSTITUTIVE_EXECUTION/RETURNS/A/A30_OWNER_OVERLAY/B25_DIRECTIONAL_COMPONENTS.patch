@@ -1,0 +1,172 @@
+--- a/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/C/C25_CONTRAST_PROFILE.py
++++ b/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/C/C25_CONTRAST_PROFILE.py
+@@ -87,73 +87,102 @@
+             raise ValueError('changed measured position margin')
+         return tuple((v>0)-(v<0) for v in self.terms(table))
+ 
+-    def code(self, table):
+-        import z3 as z
+-        return sum(3**j*z.If(v>0,2,z.If(v<0,0,1)) for j,v in enumerate(self.terms(table)))
+-
+-
+-def discriminate(study, lens, generator, target, event, *, standards, offers,
+-                 package_budget=None, cell_budget=65536):
+-    """Read a directional rival beyond a pooled binary residual test.
+-
+-    Complete retained measurements may be returned as observed profiles.
+-    A family witness remains a witness; a nominated offer is not an issuance.
+-    Institutional lens access is deliberately separate and not inferred.
+-    """
+-    from mastra.rivals import _denominators
+-    from mastra.families import Held, separate_each
+-    from mastra.predict import cells
+-    generator, standards = tuple(generator), tuple(standards)
+-    if not all((lens.referent,lens.period,lens.warrant)):
+-        raise Held('unqualified lens')
+-    basis,domains,bounds = study.evidence()
+-    focus = (*(a for a,_ in generator),target,lens.axis)
+-    study._roles(focus)
+-    if (len(set(focus))!=len(focus) or not set(dict(generator))<=set(study.positions)
+-            or any(a not in domains or v not in domains[a] for a,v in generator)
+-            or target not in domains or event not in domains[target] or lens.axis not in domains):
+-        raise Held('unbound contrast')
+-    margin_axes = (*tuple(a for a,_ in generator),lens.axis)
+-    margin = next((x for x in study.panels.values() if set(margin_axes)<=set(x.axes)),None)
+-    if margin is None or study._read(margin.axes)['answer'].ref!=margin.receipt.ref:
+-        raise Held('missing or changed position x lens observation')
+-    counts = _denominators(study,generator,lens,domains[lens.axis])
+-    if counts is None:
+-        raise Held('position x lens joint required before fixed-denominator inquiry')
+-    p = Profile(generator,event,counts,lens.excluded,standards)
+-    outside = tuple((v,o,i,dict(lens.excluded).get(v,'NO_COMMON_SUPPORT'))
+-                    for v,o,i in counts if v not in p.common and o+i)
+-    offer = tuple(dict.fromkeys(tuple(q) for q in offers))
+-    for q in offer:
+-        study._roles(q)
+-        if not q or not set(q)<=set(focus):
+-            raise Held('unqualified contrast offer')
+-    offer = tuple(sorted(offer,key=lambda q:(prod(len(domains[a]) for a in q),len(q))))
+-    meanings = tuple((a,study.meanings[a]) for a in focus)
+-    proof, = separate_each(domains,basis,bounds,focus,lambda t:(p.code(t),),offer,
+-                            package_budget=package_budget,cell_budget=cell_budget)
+-    witness = p.concrete(proof.example)
+-    fixed = witness if proof.selected==() else None
+-    observed = None
+-    panel = next((x for x in study.panels.values() if set(focus)<=set(x.axes)),None)
+-    if panel is not None:
+-        if study._read(panel.axes)['answer'].ref!=panel.receipt.ref:
+-            raise Held('changed observation')
+-        idx = tuple(panel.axes.index(a) for a in focus)
+-        table = {}
+-        for row,n in cells(panel.receipt):
+-            c = tuple(row[j] for j in idx)
+-            table[c] = table.get(c,0)+n
+-        observed = (panel.receipt.ref,p.concrete(table))
+-        if fixed != observed[1]:
+-            raise Held('family and retained observed profile disagree')
+-    if (study.evidence()!=(basis,domains,bounds)
+-            or any(study.meanings[a]!=m for a,m in meanings)):
+-        raise Held('contrast evidence changed')
+-    return dict(profile=p,lens=lens,basis=basis,margin=margin.receipt.ref,
+-                meanings=meanings,focus=focus,outside=outside,proof=proof,
+-                identified=fixed,observed=observed,witness=witness,
+-                requested=proof.selected if proof.selected else None,
++    def decision_vector(self, table):
++        import z3 as z
++        digits = tuple(z.If(v>0,2,z.If(v<0,0,1)) for v in self.terms(table))
++        # Keep the joint code: component results do not form independent laws.
++        return (sum(3**j*v for j,v in enumerate(digits)), *digits)
++
++    def code(self, table):
++        return self.decision_vector(table)[0]
++
++
++def discriminate(study, lens, generator, target, event, *, standards, offers,
++                 package_budget=None, cell_budget=65536):
++    """Read a directional rival beyond a pooled binary residual test.
++
++    Complete retained measurements may be returned as observed profiles.
++    A family witness remains a witness; a nominated offer is not an issuance.
++    Institutional lens access is deliberately separate and not inferred.
++    """
++    from mastra.rivals import _denominators
++    from mastra.families import Held, separate_each
++    from mastra.predict import cells
++    generator, standards = tuple(generator), tuple(standards)
++    if not all((lens.referent,lens.period,lens.warrant)):
++        raise Held('unqualified lens')
++    basis,domains,bounds = study.evidence()
++    focus = (*(a for a,_ in generator),target,lens.axis)
++    study._roles(focus)
++    if (len(set(focus))!=len(focus) or not set(dict(generator))<=set(study.positions)
++            or any(a not in domains or v not in domains[a] for a,v in generator)
++            or target not in domains or event not in domains[target] or lens.axis not in domains):
++        raise Held('unbound contrast')
++    margin_axes = (*tuple(a for a,_ in generator),lens.axis)
++    margin = next((x for x in study.panels.values() if set(margin_axes)<=set(x.axes)),None)
++    if margin is None or study._read(margin.axes)['answer'].ref!=margin.receipt.ref:
++        raise Held('missing or changed position x lens observation')
++    counts = _denominators(study,generator,lens,domains[lens.axis])
++    if counts is None:
++        raise Held('position x lens joint required before fixed-denominator inquiry')
++    p = Profile(generator,event,counts,lens.excluded,standards)
++    outside = tuple((v,o,i,dict(lens.excluded).get(v,'NO_COMMON_SUPPORT'))
++                    for v,o,i in counts if v not in p.common and o+i)
++    offer = tuple(dict.fromkeys(tuple(q) for q in offers))
++    for q in offer:
++        study._roles(q)
++        if not q or not set(q)<=set(focus):
++            raise Held('unqualified contrast offer')
++    offer = tuple(sorted(offer,key=lambda q:(prod(len(domains[a]) for a in q),len(q))))
++    meanings = tuple((a,study.meanings[a]) for a in focus)
++    proof,*parts = separate_each(domains,basis,bounds,focus,p.decision_vector,offer,
++                                 package_budget=package_budget,cell_budget=cell_budget)
++    if len(parts)!=len(p.labels):
++        raise Held('incomplete contrast decision vector')
++    witness = p.concrete(proof.example)
++    fixed = witness if proof.selected==() else None
++    def inquiry(pr):
++        if pr.selected is None:
++            return 'NO_SUFFICIENT_OFFER',()
++        if pr.selected==():
++            return 'IDENTIFIED',()
++        if package_budget is None:
++            return 'SINGLE_PROJECTION',(tuple(pr.selected),)
++        return 'PACKAGE',tuple(map(tuple,pr.selected))
++    components = []
++    for j,(label,part) in enumerate(zip(p.labels,parts)):
++        example = p.concrete(part.example)[j]
++        identified = example if part.selected==() else None
++        kind,measurements = inquiry(part)
++        components.append(dict(label=label,identified=identified,witness=example,
++                               proof=part,request_kind=kind,measurements=measurements))
++    vector = tuple(r['identified'] for r in components)
++    if ((fixed is not None and fixed!=vector)
++            or (fixed is None and all(x is not None for x in vector))):
++        raise Held('joint and component identification disagree')
++    request_kind,measurements = inquiry(proof)
++    observed = None
++    panel = next((x for x in study.panels.values() if set(focus)<=set(x.axes)),None)
++    if panel is not None:
++        if study._read(panel.axes)['answer'].ref!=panel.receipt.ref:
++            raise Held('changed observation')
++        idx = tuple(panel.axes.index(a) for a in focus)
++        table = {}
++        for row,n in cells(panel.receipt):
++            c = tuple(row[j] for j in idx)
++            table[c] = table.get(c,0)+n
++        observed = (panel.receipt.ref,p.concrete(table))
++        if fixed != observed[1]:
++            raise Held('family and retained observed profile disagree')
++    if (study.evidence()!=(basis,domains,bounds)
++            or any(study.meanings[a]!=m for a,m in meanings)):
++        raise Held('contrast evidence changed')
++    return dict(profile=p,lens=lens,basis=basis,margin=margin.receipt.ref,
++                meanings=meanings,focus=focus,outside=outside,proof=proof,
++                identified=fixed,observed=observed,witness=witness,
++                requested=proof.selected if proof.selected else None,
++                components=tuple(components),request_kind=request_kind,
++                requested_measurements=measurements,
+                 grade='DESCRIPTIVE_COMMON_SUPPORT_ONLY')
+ 
+ 

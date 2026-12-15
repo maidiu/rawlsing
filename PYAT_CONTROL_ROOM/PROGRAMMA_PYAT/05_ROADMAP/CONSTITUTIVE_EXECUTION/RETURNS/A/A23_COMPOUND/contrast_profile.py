@@ -87,9 +87,14 @@ class Profile:
             raise ValueError('changed measured position margin')
         return tuple((v>0)-(v<0) for v in self.terms(table))
 
-    def code(self, table):
+    def decision_vector(self, table):
         import z3 as z
-        return sum(3**j*z.If(v>0,2,z.If(v<0,0,1)) for j,v in enumerate(self.terms(table)))
+        digits = tuple(z.If(v>0,2,z.If(v<0,0,1)) for v in self.terms(table))
+        # Keep the joint code: component results do not form independent laws.
+        return (sum(3**j*v for j,v in enumerate(digits)), *digits)
+
+    def code(self, table):
+        return self.decision_vector(table)[0]
 
 
 def discriminate(study, lens, generator, target, event, *, standards, offers,
@@ -130,10 +135,32 @@ def discriminate(study, lens, generator, target, event, *, standards, offers,
             raise Held('unqualified contrast offer')
     offer = tuple(sorted(offer,key=lambda q:(prod(len(domains[a]) for a in q),len(q))))
     meanings = tuple((a,study.meanings[a]) for a in focus)
-    proof, = separate_each(domains,basis,bounds,focus,lambda t:(p.code(t),),offer,
-                            package_budget=package_budget,cell_budget=cell_budget)
+    proof,*parts = separate_each(domains,basis,bounds,focus,p.decision_vector,offer,
+                                 package_budget=package_budget,cell_budget=cell_budget)
+    if len(parts)!=len(p.labels):
+        raise Held('incomplete contrast decision vector')
     witness = p.concrete(proof.example)
     fixed = witness if proof.selected==() else None
+    def inquiry(pr):
+        if pr.selected is None:
+            return 'NO_SUFFICIENT_OFFER',()
+        if pr.selected==():
+            return 'IDENTIFIED',()
+        if package_budget is None:
+            return 'SINGLE_PROJECTION',(tuple(pr.selected),)
+        return 'PACKAGE',tuple(map(tuple,pr.selected))
+    components = []
+    for j,(label,part) in enumerate(zip(p.labels,parts)):
+        example = p.concrete(part.example)[j]
+        identified = example if part.selected==() else None
+        kind,measurements = inquiry(part)
+        components.append(dict(label=label,identified=identified,witness=example,
+                               proof=part,request_kind=kind,measurements=measurements))
+    vector = tuple(r['identified'] for r in components)
+    if ((fixed is not None and fixed!=vector)
+            or (fixed is None and all(x is not None for x in vector))):
+        raise Held('joint and component identification disagree')
+    request_kind,measurements = inquiry(proof)
     observed = None
     panel = next((x for x in study.panels.values() if set(focus)<=set(x.axes)),None)
     if panel is not None:
@@ -154,6 +181,8 @@ def discriminate(study, lens, generator, target, event, *, standards, offers,
                 meanings=meanings,focus=focus,outside=outside,proof=proof,
                 identified=fixed,observed=observed,witness=witness,
                 requested=proof.selected if proof.selected else None,
+                components=tuple(components),request_kind=request_kind,
+                requested_measurements=measurements,
                 grade='DESCRIPTIVE_COMMON_SUPPORT_ONLY')
 
 
