@@ -66,3 +66,16 @@ def test_admission_same_membership_and_bearer_cross_pool_rejected():
     p=replace(p,pools=(p.pools[0],Pool('c',n)))
     with pytest.raises(Held,match='one bearer'):
         evaluate(s,f,p,(p,p.pools[0].correspondence,n))
+
+
+def test_actual_conditioned_prefix_uses_its_own_model_scope():
+    from mastra.field import Record
+    s,f,p,ad=fixture(overlap=F(1,2))
+    r=Record(f.scope,1,(('work',True),),'independently observed work')
+    worlds=f.prefixes(r,admitted=(r,),budget=8)
+    assert len(worlds)==2
+    for world in worlds:
+        pools=tuple(Pool(a.name,replace(a.correspondence,scope=world.scope)) for a in p.pools)
+        premise=replace(p,scope=world.scope,pools=pools)
+        result=evaluate(s,world,premise,(premise,*(a.correspondence for a in pools)))
+        assert result.conclusion==('ALL_COHORTS' if 'care' in world.prefix.occurred else 'IMPOSSIBLE')
