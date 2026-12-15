@@ -213,7 +213,10 @@ class Field:
             # bit only if some compatible completion still exists.
             solver.add(z.Or(*(z.And(*(past[k]==v for k,v in decisions))
                               for decisions in first_matching)))
-            if solver.check()==z.unsat:
+            state = solver.check()
+            if state==z.unknown:
+                raise Held(solver.reason_unknown())
+            if state==z.unsat:
                 return ()
             for x in past.values():
                 state = solver.check(z.Not(x))

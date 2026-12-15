@@ -290,6 +290,7 @@ class Horizon:
         This restricts the question scored, never the policy's information.
         Each Record refers to its original Field before prefix expansion.
         """
+        given = tuple(given)
         if not given:
             return tuple(range(len(self.fields)))
         fields = {f.prefix.record.scope:f for f in self.fields if f.prefix}
@@ -374,6 +375,7 @@ class Horizon:
         finally:
             self.solver.pop()
 
+
 @dataclass(frozen=True)
 class DatedInquiry:
     """Inputs for separate role projections with a common reference past."""
@@ -383,6 +385,10 @@ class DatedInquiry:
     correspondence: str
     records: tuple
     budget: int = 128
+
+    def __post_init__(self):
+        if len(dict(self.offices))!=len(self.offices):
+            raise Held("duplicate office jurisdiction")
 
     def reference(self, *, given=(), admitted):
         """First scored past in full expansion order, independent of roles."""

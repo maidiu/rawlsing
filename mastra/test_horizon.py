@@ -220,12 +220,12 @@ def test_partial_past_is_uncertainty_not_a_choice():
         run(budget=1)
 
 
-def dues_hall(n):
+def dues_hall(n,edition="winter"):
     # Independent old contributions leave an uncertain balance. Any one
     # can cover the hall, but only the first carries a public receipt.
     rules = [A(str(i),1,("member",),"dues",yields={"coin":1}) for i in range(n)]
     rules.append(A("rent",2,("union",),"lease",uses={"coin":1},veto=("owner",)))
-    return Field("hall","winter",2,{"coin":0},rules)
+    return Field("hall",edition,2,{"coin":0},rules)
 
 
 def test_projected_past_and_future_security():
@@ -317,3 +317,26 @@ def test_local_program_replays_endogenous_news():
     broken = tuple(replace(r,table=(((),False),)) if r.key=="print" else r for r in program)
     with pytest.raises(Held,match="local implementation fails"):
         _certify(original.fields,records,news,result.security,strategy,broken)
+
+
+def test_reference_matches_full_order_across_archival_alternatives():
+    from dataclasses import replace
+    from mastra.field import Record
+    from mastra.horizon import DatedInquiry
+    f,g = dues_hall(3),dues_hall(3,"spring")
+    fields = (f,g)
+    offices = dict.fromkeys(f.rules,"union")
+    records = tuple(Record(w.scope,1,(),"ledger") for w in fields)
+    first,second = (Record(w.scope,1,(("0",True),),"stub") for w in fields)
+    other = replace(second,decisions=(("2",True),))
+    admitted = (*records,first,second,other)
+    q = DatedInquiry(fields,tuple(offices.items()),(),"same hall",records)
+    h = Horizon.resume(fields,offices,(),correspondence=q.correspondence,
+                       records=records,admitted=admitted)
+    for given in ((),(second,),(second,other),(other,first)):
+        i = h.cases(iter(given),admitted=admitted)[0]
+        assert q.reference(given=given,admitted=admitted).scope==h.fields[i].scope
+    with pytest.raises(Held,match="unbound archival"):
+        q.reference(given=(second,),admitted=records)
+    with pytest.raises(Held,match="duplicate office"):
+        replace(q,offices=(*q.offices,("rent","owner")))
