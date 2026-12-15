@@ -155,6 +155,10 @@ def test_a_past_recognition_can_outlive_its_repeal(tmp_path):
     later = diagnose(initial,{"reader":[("teach",)]})
     assert set(later.outcomes)=={0,1}
     (question,), = shared_filings(earlier,later)
+    from mastra.charters import symbolic
+    compact = symbolic(docs,readings,demands=("teach",),stocks={},roles={"reader":[("teach",)]},
+                       **{k:v for k,v in data.items() if k!="correspondence"})
+    assert shared_filings(earlier,compact)==((question,),)
     assert question.register.day==2 and question.items==(("parish","ticket"),)
     e = acquire(tmp_path)
     s = study(e)

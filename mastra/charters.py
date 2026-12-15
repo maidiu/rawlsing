@@ -526,6 +526,10 @@ class CapacityProof:
     minimal: tuple | None
     tests: int
 
+    @property
+    def scopes(self):
+        return (self.formation.field.scope,)
+
     def capacity(self,row):
         """Evaluate on a compatible policy in this proof's law order."""
         if len(row)!=len(self.laws) or any(type(b) is not bool for b in row):
