@@ -2824,7 +2824,7 @@ def contextual_meaning_standing(owner,form,formation):
                               'participation_history':_get(owner,'participation_history',[])},e))
 
 
-def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_aggregate_practice_sources=(),issued_exercised_coregulation_sources=(),issued_vocal_livelihood_sources=(),issued_vocal_reproduction_sources=(),issued_material_cultural_reconstitutions=(),issued_statement_method_uses=(),issued_contextual_meanings=(),issued_recurrent_formations=(),issued_symbolic_recognitions=(),issued_symbolic_participations=()):
+def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_aggregate_practice_sources=(),issued_exercised_coregulation_sources=(),issued_vocal_livelihood_sources=(),issued_vocal_reproduction_sources=(),issued_material_cultural_reconstitutions=(),issued_statement_method_uses=(),issued_contextual_meanings=(),issued_recurrent_formations=(),issued_symbolic_recognitions=(),issued_symbolic_participations=(),symbolic_world=None,issued_symbolic_means=None):
     """Return exact derived basis and explicitly proposed native source links."""
     basis = candidate.get('formation_basis')
     required={'experience_ref','cue_refs','prior_episode_refs','source_form_refs'}
@@ -3014,7 +3014,8 @@ def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_agg
     if 'symbolic_means_basis_ref' in new_undertaking:
         try:
             symbolic = qualify_symbolic_means(actor, experience, event_ref,
-                new_undertaking['symbolic_means_basis_ref'], cue_refs)
+                new_undertaking['symbolic_means_basis_ref'], cue_refs,
+                world=symbolic_world,issued=issued_symbolic_means)
         except ValueError as exc:
             raise InvalidHistoricalFormation(str(exc)) from exc
         operations.add(symbolic['operation'])

@@ -139,7 +139,9 @@ def _portable_rows_from_project(actor,p,location,clock,object_ref):
                if q.get('kind')=='performed_speak' and q.get('source_actor')==actor['id']
                and q.get('cue_ref') in e.get('received_sign_refs',[])
                and _path(actor,e['event_ref'],e['experience_ref'],q.get('cue_ref'),'SPEAK')]
-        if len(paths)==len(acts)==len(signs)==1:
+        if len(paths)==len(acts)==len(signs)==1 and _symbolic_material_occurrence(
+                actor,e['event_ref'],e['experience_ref'],signs[0]['cue_ref'],e['location'],
+                object_ref,e['clock'],'SPEAK'):
             yield {'actor':actor['id'],'location':location,'object_ref':object_ref,
                    'operation':'SPEAK','transfer_kind':'RECONSTITUTED_CROSS_SETTING_SYMBOLIC_MEANS',
                    'origin_location':basis['location'],'source_form_ref':form_ref,
@@ -167,6 +169,53 @@ def _portable_basis_rows(actor, location, clock, object_ref):
         yield from _portable_rows_from_project(actor,p,location,clock,object_ref)
 
 
+def _symbolic_material_occurrence(actor,event,ex,sign,site,obj,clock,operation):
+    """One actual selected, performed and personally retained material act."""
+    aid=actor.get('id')
+    if operation not in ('INSPECT','SPEAK'):return False
+    kind='performed_'+operation.lower()
+    if (not all(type(x) is str and x for x in (aid,event,ex,sign,site,obj))
+            or type(clock) is not int):return False
+    def one(rows):return rows[0] if len(rows)==1 else None
+    ep=one([e for e in actor.get('lived_genesis_episodes',[]) if e.get('actor')==aid
+            and e.get('event_ref')==event and e.get('experience_ref')==ex])
+    path=one([p for p in actor.get('evidence_paths',[]) if p.get('event')==event and p.get('experience_ref')==ex])
+    part=one([p for p in actor.get('participation_history',[]) if p.get('actor')==aid
+              and p.get('event_ref')==event and p.get('experience_ref')==ex
+              and p.get('own_attempted_operation')==operation])
+    if not ep or not path or not part:return False
+    option=ep.get('selected_practical_option_ref')
+    if (ep.get('id')!=stable_id('personally_lived_genesis_episode',{'actor':aid,'event':event,'experience':ex})
+            or ep.get('clock')!=clock or ep.get('location')!=site or ep.get('actor_felt_attempt')!=operation
+            or ep.get('selection_source')!='ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE'
+            or ep.get('selected_possible_end_trial_ref') is not None
+            or type(option) is not str or not option or type(ep.get('selected_project_refs')) is not list
+            or path.get('practical_option_ref')!=option or path.get('selected_project_refs')!=ep['selected_project_refs']
+            or path.get('provisional_end_trial_ref_analytic_only') is not None
+            or not performed_episode(actor,ep)
+            or part.get('id')!=stable_id('participation',{'actor':aid,'event':event,'experience':ex,'operation':operation})
+            or part.get('experienced_clock')!=clock
+            or sign not in ep.get('received_sign_refs',[])
+            or any(sign not in r.get('received_cue_refs',[]) for r in (path,part))):return False
+    signs=[q for q in ep.get('personally_perceived_sign_sources',[]) if q.get('cue_ref')==sign
+           and q.get('kind')==kind and q.get('source_actor')==aid]
+    retained=[q for q in path.get('lived_affect_signs_analytic_only',[]) if q.get('ref')==sign
+              and q.get('kind')==kind and q.get('source_actor')==aid]
+    receipt=one([q for q in actor.get('object_encounters',[]) if q.get('actor')==aid
+                and q.get('event_ref')==event and q.get('experience_ref')==ex and q.get('perceived_cue_ref')==sign])
+    return (len(signs)==len(retained)==1 and bool(receipt)
+            and receipt.get('id')==stable_id('object_experience',{'actor':aid,'event':event,'cue':sign,'object':obj})
+            and receipt.get('material_object_ref')==obj and receipt.get('source_kind')==kind
+            and receipt.get('personally_attempted_operation')==operation)
+
+
+def _symbolic_formation_occurrence(actor,basis):
+    return _symbolic_material_occurrence(actor,
+        *(basis.get(k) for k in ('formation_event_ref','formation_experience_ref',
+                                'formation_sign_ref','location','object_ref','formation_clock')),
+        'INSPECT')
+
+
 def _symbolic_header_standing(actor,basis):
     return (type(basis) is dict and basis.get('actor')==actor.get('id')
             and type(basis.get('formation_clock')) is int
@@ -175,8 +224,7 @@ def _symbolic_header_standing(actor,basis):
             and basis.get('transfer_kind') in (None,'RECONSTITUTED_CROSS_SETTING_SYMBOLIC_MEANS')
             and basis.get('id')==stable_id('symbolic_means_formation_basis',
                                           {k:v for k,v in basis.items() if k!='id'})
-            and _path(actor,basis['formation_event_ref'],basis['formation_experience_ref'],
-                         basis['formation_sign_ref'],'INSPECT'))
+            and _symbolic_formation_occurrence(actor,basis))
 
 
 def symbolic_basis_standing(actor, basis):
@@ -215,7 +263,7 @@ def symbolic_basis_standing(actor, basis):
     return False
 
 
-def symbolic_formation_sources(actor, experience, event_ref):
+def symbolic_formation_sources(actor, experience, event_ref, *, world=None):
     """Expose qualified source ingredients, not a menu of meanings or ends."""
     if (experience.get('actor') != actor['id'] or experience.get('own_action') != 'INSPECT'
             or experience.get('status') != 'PERFORMED' or not eligible(actor['body'], 'SPEAK')[0]):
@@ -229,8 +277,14 @@ def symbolic_formation_sources(actor, experience, event_ref):
     signs = [c for c in experience.get('perceived_cues', [])
              if c.get('kind') == 'performed_inspect' and c.get('source_actor') == actor['id']
              and c.get('material_object_ref') == obj]
-    if len(signs) != 1 or not _path(actor, event_ref, experience['ref'], signs[0]['id'], 'INSPECT'):
-        return []
+    if len(signs) != 1:return []
+    occurrence={'formation_event_ref':event_ref,'formation_experience_ref':experience['ref'],
+                'formation_sign_ref':signs[0]['id'],'formation_clock':experience['clock'],
+                'location':experience['location'],'object_ref':obj}
+    if not _symbolic_formation_occurrence(actor,occurrence):return []
+    if world is not None:
+        from .social_vocal_development import _vocal_practice_view
+        actor=_vocal_practice_view(actor,world)
     rows = []
     from itertools import chain
     for b in chain(_basis_rows(actor,experience['location'],experience['clock'],obj),
@@ -245,11 +299,13 @@ def symbolic_formation_sources(actor, experience, event_ref):
     return rows[-8:]
 
 
-def qualify_symbolic_means(actor, experience, event_ref, proposal, cue_refs):
-    rows = [r for r in symbolic_formation_sources(actor, experience, event_ref)
+def qualify_symbolic_means(actor, experience, event_ref, proposal, cue_refs, *, world=None, issued=None):
+    rows = [r for r in symbolic_formation_sources(actor, experience, event_ref,world=world)
             if r['id'] == proposal and r['formation_sign_ref'] in cue_refs]
     if len(rows) != 1:
         raise ValueError('H01_SYMBOLIC_MEANS_UNQUALIFIED_SOURCE')
+    if issued is not None and sum(r==rows[0] for r in issued)!=1:
+        raise ValueError('H01_SYMBOLIC_MEANS_UNISSUED_WORLD_SOURCE')
     return rows[0]
 
 
