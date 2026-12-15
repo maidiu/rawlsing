@@ -39,7 +39,7 @@ class ProfileSecurity:
     packet_ref: object
     material_guaranteed_roles: int
     support: str
-    common_policy_support: str | None = None
+    robust_support: str | None = None
 
 
 @dataclass(frozen=True)
@@ -50,7 +50,7 @@ class Reading:
 
 
 def prepare(study, finding, joined, premise, demands, *, admitted, packet_budget=128):
-    """Pure derivation of prospective operands; no C6 replay or policy claim.
+    """Nonissuing derivation of prospective operands; no C6 replay or policy claim.
 
     A single mandatory recipient course must be identical across all arms.
     The policy may choose different paths to that course. Different courses
@@ -110,8 +110,8 @@ def prepare(study, finding, joined, premise, demands, *, admitted, packet_budget
 
 
 def read(study,finding,joined,prepared,demands,*,minimum,admitted,offers=(),withdrawn=(),
-         packet_budget=128,history_budget=128,budget=128,cell_budget=65536,
-         robust_budget=0,information_by_packet=()):
+         packet_budget=128,history_budget=128,budget=128,cell_budget=65536,robust_budget=0,
+         information_by_packet=()):
     joined,admitted=tuple(joined),frozenset(admitted)
     if type(prepared) is not PreparedPolicies or prepared not in admitted:
         raise Held('independent derived policy admission required')
@@ -124,7 +124,6 @@ def read(study,finding,joined,prepared,demands,*,minimum,admitted,offers=(),with
         raise Held('invalid robust policy budget')
     offers=tuple(dict.fromkeys(tuple(q) for q in offers))
     withdrawn=tuple(withdrawn)
-    information_by_packet=tuple(information_by_packet)
     info={}
     candidates={c.packet_ref:c for c in current.candidates}
     for ref,spec in information_by_packet:
