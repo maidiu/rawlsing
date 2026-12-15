@@ -449,55 +449,110 @@ class Investigation:
     returns: tuple
     after: Inquiry
     deductions: tuple
+    explanations: tuple
 
 
-def _questions(before, links, site, edition, as_of):
-    """Complete an open rectangle of co-recognition at the demanded office.
+@dataclass(frozen=True)
+class Explanation:
+    required: tuple
+    # Conditional enabling histories, never actual performances.
+    paths: tuple
 
-    A local exception selects an implication. For a slot requiring that
-    report, seek a peer accepting the same credential AND a different one
-    available to this bearer. Peer practice warrants an inquiry only.
+
+def _questions(before, links, site, edition, as_of, documents, readings,
+               admitted, stocks, committed, route_budget):
+    """Which missing co-recognitions together permit a marker-free path?
+
+    Follow earlier offers even behind a conjectured acceptance, respecting
+    the holder of each standing. Only admitted terms can ground analogies.
     """
     f,b = before.formation,before.fracture
     if (not before.revisions or before.alternatives or
             before.revisions[-1].tests[0].conclusion!="CONTRADICTED"):
-        return ()
+        return (),()
     evidence = {r.term:(r,digest) for r,known,digest in f.archive if known}
-    acts = {a.name:a for a in evidence if isinstance(a,Practice)}
-    goal = acts[f.demand]
-    def live(t):
-        return isinstance(t,Recognition) and t.start<=goal.day<t.end
     by_slot,peers,offers = defaultdict(list),defaultdict(list),defaultdict(list)
+    acts = {}
     for t in evidence:
-        if live(t):
+        if isinstance(t,Recognition):
             by_slot[t.office,t.slot].append(t)
             peers[t.slot,t.issuer,t.standing,t.work].append(t)
-        elif isinstance(t,Practice) and t.bearer==goal.bearer and t.day<goal.day:
-            offers[t.provider,t.standing].append(t)
-    present = {(r.term.slot,r.term.issuer,r.term.standing) for r,_,_ in f.archive
-               if live(r.term) and r.term.office==goal.provider}
+        else:
+            acts[t.name] = t
+            offers[t.provider,t.standing,t.bearer].append(t)
     paths = defaultdict(list)
-    routes = before.revisions[-1].tests[0].access.routes
-    for slot in goal.slots:
-        for local in by_slot[goal.provider,slot]:
-            for original in offers[local.issuer,local.standing]:
-                if ((local.work and local.work!=original.work) or original.name not in links or links[original.name].axis not in b.markers
-                        or not any(original.name in r.activities for r in routes)):
+    todo = [acts[f.demand]]
+    visited = set()
+    while todo:
+        goal = todo.pop()
+        if goal in visited:
+            continue
+        visited.add(goal)
+        day = goal.day
+        def live(t):
+            return t.start<=day<t.end
+        for c in goal.requirements():
+            def prior(law):
+                return [a for a in offers[law.issuer,law.standing,c.bearer]
+                        if a.day<day and (not law.work or law.work==a.work)]
+            local_rules = [t for t in by_slot[c.office,c.slot] if live(t)]
+            present = {(r.term.issuer,r.term.standing) for r,_,_ in f.archive
+                       if isinstance(r.term,Recognition) and live(r.term)
+                       and (r.term.office,r.term.slot)==(c.office,c.slot)}
+            for local in local_rules:
+                originals = prior(local)
+                todo.extend(originals)
+                if not originals:
                     continue
-                for shared in peers[slot,local.issuer,local.standing,local.work]:
-                    for alt in by_slot[shared.office,slot]:
-                        key = slot,alt.issuer,alt.standing
-                        if key in present:
+                for shared in peers[c.slot,local.issuer,local.standing,local.work]:
+                    if not live(shared) or shared.office==c.office:
+                        continue
+                    for alt in by_slot[shared.office,c.slot]:
+                        if not live(alt) or (alt.issuer,alt.standing) in present:
                             continue
-                        for substitute in offers[alt.issuer,alt.standing]:
-                            if alt.work and alt.work!=substitute.work:
-                                continue
-                            if substitute.name in links and links[substitute.name].axis in b.markers:
-                                continue
-                            paths[key].append(tuple(evidence[t] for t in
-                                (goal,original,local,shared,alt,substitute)))
-    return tuple(Question(site,edition,as_of,goal.day,goal.provider,*key,tuple(paths[key]))
-                 for key in sorted(paths))
+                        for substitute in prior(alt):
+                            # A work-specific precedent cannot establish a
+                            # general recognition for another public work.
+                            law = Recognition(c.office,c.slot,alt.issuer,alt.standing,
+                                              day,day+1,work=alt.work)
+                            todo.append(substitute)
+                            for original in originals:
+                                paths[law].append(tuple(evidence[t] for t in
+                                    (goal,original,local,shared,alt,substitute)))
+    if not paths:
+        return (),()
+    questions,proposals = {},[]
+    for law,grounds in paths.items():
+        questions[law] = Question(site,edition,as_of,law.start,law.office,law.slot,
+                                  law.issuer,law.standing,tuple(grounds))
+        precedent = grounds[0][4][0]
+        proposals.append(Interpretation(precedent.document,precedent.excerpt,
+                                         "hypothetical transfer only",law))
+    hypothetical = constitute(documents,[*readings,*proposals],site=site,edition=edition,
+                       as_of=as_of,stocks=stocks,demand=f.demand,admitted=admitted,committed=committed)
+    edges = {k:step[1] for k,step in hypothetical.transmissions
+             if type(step) is tuple and step[1] in questions}
+    forbidden = {k for k,r in links.items() if k in hypothetical.field.rules
+                 and r.axis in b.markers}
+    # Do not silently rely on unrelated unconfirmed rules.
+    forbidden.update(hypothetical.field.unknown-edges.keys())
+    if forbidden.intersection(committed):
+        return (),()
+    access = hypothetical.field.options((f.demand,),forbidden=forbidden,budget=route_budget)
+    if not access.exhaustive:
+        raise Held("incomplete counterfactual routes")
+    minima = {}
+    for route in access.routes:
+        need = frozenset(edges[k] for k in route.activities if k in edges)
+        if not need or any(prev<need for prev in minima):
+            continue
+        for prev in tuple(minima):
+            if need<prev:
+                del minima[prev]
+        minima.setdefault(need,[]).append(hypothetical.trace(route))
+    explanations = tuple(Explanation(tuple(q for law,q in questions.items() if law in need),
+                                     tuple(traces)) for need,traces in minima.items())
+    return tuple(dict.fromkeys(q for e in explanations for q in e.required)),explanations
 
 
 @dataclass(frozen=True)
@@ -625,7 +680,8 @@ def investigate(study, discovery, fracture, *, documents, readings, admitted,
         return reopen(study,discovery,fracture,f,links,correspondence=correspondence,
                       issuer=issuer,jobs=jobs,route_budget=route_budget)
     before = examine(0)
-    questions = _questions(before,links,site,edition,as_of)
+    questions,explanations = _questions(before,links,site,edition,as_of,documents,readings,
+                                         admitted,stocks,committed,route_budget)
     returns,deductions = [],[]
     for q in questions:
         result = consult(q)
@@ -652,7 +708,7 @@ def investigate(study, discovery, fracture, *, documents, readings, admitted,
     after = before
     if returns:
         after = examine(jobs if all(entry[-1] for entry in returns) else 0)
-    return Investigation(before,questions,tuple(returns),after,tuple(deductions))
+    return Investigation(before,questions,tuple(returns),after,tuple(deductions),explanations)
 
 
 def _measured(study,inquiry):

@@ -278,3 +278,47 @@ def test_past_instruction_can_move_authority_at_the_recipient(tmp_path):
     steps = live.trace(route)
     assert [t.name for t in steps if isinstance(t,Practice)]==["seminar","lease","mutual","appeal"]
     assert steps[0].work=="hear both parties"
+
+
+def test_joint_documentary_abduction(tmp_path,monkeypatch):
+    from mastra.formation import investigate
+    e,s = town(tmp_path,monkeypatch)
+    discovery = discover_breaks(s,"XWYZ",tolerance=F(1,4))
+    b, = discovery.breaks
+    entries = records()+[
+        ("Workshop",2,"Workshop admits college diplomas as seals.",
+         Recognition("workshop","seal","college","diploma",2,6)),
+        ("Workshop",2,"Workshop admits circle minutes as seals.",
+         Recognition("workshop","seal","circle","minutes",2,6)),
+        ("Guild",1,"Guild accepts library leases as rooms.",
+         Recognition("guild","room","library","lease",1,5)),
+        ("Guild",1,"Guild accepts a donated key for a room.",
+         Recognition("guild","room","commons","key",1,5)),
+        ("Commons",1,"Readers receive free keys on day 2.",
+         Practice("gift",2,"reader","commons","key")),
+        ("Club",2,"Circle admits a commons key for a room.",
+         Recognition("circle","room","commons","key",2,4))]
+    docs,rs,accepted = materials(entries)
+    room = docs.pop(),rs.pop()
+    seal = docs.pop(3),rs.pop(3)
+    calls = []
+    def issue(q):
+        calls.append(q)
+        return fixture.issue_followup(e,targets=q)[0]
+    def examine(coin,answers):
+        return investigate(s,discovery,b,documents=docs,readings=rs,admitted=accepted,
+            site="town",edition="test",as_of=5,stocks={"coin":coin},links=correspondence(s),
+            correspondence="generated term",consult=lambda q:answers.get(q.slot),issuer=issue,jobs=1)
+    paid = examine(1,{})
+    assert [q.slot for q in paid.questions]==["seal"]
+    missing = examine(0,{})
+    explanation, = missing.explanations
+    assert {q.slot for q in explanation.required}=={"seal","room"}
+    path, = explanation.paths
+    assert {a.name for a in path if isinstance(a,Practice)}=={"gift","copy","circle","teach"}
+    assert missing.before is missing.after
+    partial = examine(0,{"seal":seal})
+    assert not partial.after.alternatives and not calls
+    full = examine(0,{"room":room,"seal":seal})
+    assert full.after.revisions[-1].tests[0].conclusion=="NOT_CONTRADICTED"
+    assert calls==[tuple("XWYPZ")]
