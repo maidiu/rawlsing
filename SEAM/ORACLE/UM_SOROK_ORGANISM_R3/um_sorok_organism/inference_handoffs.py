@@ -527,6 +527,8 @@ _PROSPECTIVE_RECONSTITUTIVE_BRIEFS={
         "augment={form:{id,kind,content,access?,strength?},undertaking?:{id,object,motive,priority?}}. Own actually received work, purchase, meal and renewed song; no predicted nourishment or means.",
     "MATERIAL_CULTURAL_RECONSTITUTION":
         "augment={form:{id,kind,content,access?,strength?},relation}. Actual own performed or qualified unfinished receiving course and earlier livelihood power. Change relation, not history or means.",
+    "PLURAL_CARE_CONFIGURATION":
+        "augment={form:{id,content,strength?},relations:[{form_ref,relation},{form_ref,relation}]}. Both named own particular exploratory roots must already stand at the checkpoint. Fresh actually elected PRACTICE and distinct giver presences must later qualify together, not predicted from earlier standing. Choose each relation independently; no new means or compulsory integration.",
     "MATERIAL_CULTURAL_INTERACTIVITY":
         "augment={personal_sense}. Owner-issued MATERIAL_CULTURAL_USE_TIME with actual reverse allocations; no fixed priority or presumed foregone outcome.",
 }

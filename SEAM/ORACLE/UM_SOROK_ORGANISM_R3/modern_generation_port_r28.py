@@ -4731,6 +4731,65 @@ def bind_checkpoint_symbolic_recognition_targets(request,response,owner,actor_ca
     return sum(len(refs) for refs in needs.values())
 
 
+def bind_checkpoint_plural_care_targets(request,response,owner,actor_cache=None):
+    """Bind pairs of already constituted particular powers, never forecast roots."""
+    needs={}
+    for event in response.get("prospective") or []:
+        for aid,policy in event["circumstances"].get("policies",{}).items():
+            rules=[q for q in policy.get("formation",{}).get("rules",[])
+                   if q.get("construct")=="PLURAL_CARE_CONFIGURATION"]
+            if not rules:continue
+            policy_check(policy)
+            for rule in rules:
+                refs=tuple(sorted(q["form_ref"] for q in rule["augment"]["relations"]))
+                needs.setdefault(aid,set()).add(refs)
+    if not needs:return 0
+    from um_sorok_organism.historical_formation import historical_form_standing_reader,world_qualified_formation_view
+    actor_cache={} if actor_cache is None else actor_cache
+    ctx=request["context"];contexts=ctx.get("actor_contexts",{})
+    world=owner.rt.ledger.world(owner.rt.world_id)[1]
+    require(world.get("clock")==ctx.get("clock"),"GEN_CHECKPOINT_PLURAL_CARE_WORLD_MOVED")
+    for aid,pairs in needs.items():
+        require(aid in contexts,"GEN_CHECKPOINT_PLURAL_CARE_ACTOR")
+        if aid not in actor_cache:actor_cache[aid]=owner.rt.ledger.actor(aid)[1]
+        actor=actor_cache[aid];forms=actor.get("forms",{});episodes=actor.get("lived_genesis_episodes",[])
+        indexes=contexts[aid].get("exact_analytic_domain_index",{})
+        require(actor.get("id")==aid and actor.get("role")=="child" and type(forms) is dict and type(episodes) is list
+                and all(indexes.get(k,{}).get("count")==len(value)
+                        and indexes[k].get("digest")==digest(value)
+                        for k,value in (("forms",forms),("lived_genesis_episodes",episodes))),
+                "GEN_CHECKPOINT_PLURAL_CARE_DOMAIN_MOVED")
+        by_episode={}
+        for ep in episodes:
+            if type(ep) is dict:by_episode.setdefault(ep.get("id"),[]).append(ep)
+        view=world_qualified_formation_view(world,actor);stands=historical_form_standing_reader(view)
+        roots={}
+        for ref in sorted({ref for pair in pairs for ref in pair}):
+            form=forms.get(ref);formation=(form or {}).get("historical_formation") or {}
+            basis=formation.get("care_exploration_basis")
+            require(type(basis) is dict,"GEN_CHECKPOINT_PLURAL_CARE_ROOT_NOT_ISSUED")
+            origin=basis.get("current_episode_ref");hits=by_episode.get(origin,[])
+            require(type(form) is dict and form.get("id")==ref and form.get("actor")==aid
+                    and basis.get("actor")==aid and text(basis.get("giver_ref"),512)
+                    and basis["giver_ref"]!=aid and text(basis.get("location"),512)
+                    and form.get("origin")==[basis.get("event_ref")]
+                    and formation.get("event")==basis.get("event_ref")
+                    and formation.get("experience_ref")==basis.get("experience_ref")
+                    and type(basis.get("clock")) is int and basis["clock"]<=ctx["clock"]
+                    and len(hits)==1 and hits[0].get("actor")==aid
+                    and hits[0].get("event_ref")==basis.get("event_ref")
+                    and hits[0].get("experience_ref")==basis.get("experience_ref")
+                    and hits[0].get("clock")==basis["clock"] and stands(form),
+                    "GEN_CHECKPOINT_PLURAL_CARE_ROOT_NOT_STANDING")
+            roots[ref]=basis
+        for x,y in pairs:
+            a,b=roots[x],roots[y]
+            require(a["giver_ref"]!=b["giver_ref"] and a["current_episode_ref"]!=b["current_episode_ref"]
+                    and a["clock"]!=b["clock"] and a["location"]==b["location"],
+                    "GEN_CHECKPOINT_PLURAL_CARE_ROOTS_NOT_DISTINCT_LOCAL")
+    return sum(len(pairs) for pairs in needs.values())
+
+
 def bind_checkpoint_expectation_sources(request,response,owner,actor_cache=None):
     """Bind future-affect selectors to expectations already constituted at issuance.
 
@@ -5090,6 +5149,8 @@ class CheckpointProvider:
             actor_cache={}
             count=bind_checkpoint_symbolic_recognition_targets(request,response,self.owner,actor_cache)
             if count:rec["prospective_symbolic_recognition_target_count"]=count
+            count=bind_checkpoint_plural_care_targets(request,response,self.owner,actor_cache)
+            if count:rec["prospective_plural_care_pair_count"]=count
             rec["prospective_expectation_source_count"]=bind_checkpoint_expectation_sources(request,response,self.owner,actor_cache)
             pair_count=bind_checkpoint_material_cultural_pairs(request,response,self.owner,actor_cache)
             if pair_count:rec["prospective_material_cultural_pair_count"]=pair_count
