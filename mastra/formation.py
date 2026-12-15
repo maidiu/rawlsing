@@ -1045,6 +1045,22 @@ def passage(study,inquiry,record,*,admitted,budget=128,package_budget=128):
     A lost contrast nominates a historical question. Only a separate
     record can locate it in time or establish participation and exclusions.
     """
+    relevant,practice,original,worlds = _histories(study,inquiry,record,admitted,budget,package_budget)
+    if not all(_member(w,practice,original) for w in worlds):
+        raise Held("record does not establish the historical comparison")
+    f = inquiry.formation.field
+    demand = inquiry.formation.demand
+    # Compare initial power over the course including participation
+    # with power remaining after all past choices have been fixed.
+    earlier = f.options((practice,demand),forbidden=original,budget=budget)
+    later = tuple((w.prefix,w.options((demand,),budget=budget)) for w in worlds)
+    if any(not answer.exhaustive or (answer.routes and answer.cuts is None)
+           for answer in (earlier,*(answer for _,answer in later))):
+        raise Held("incomplete blocking comparison")
+    return Passage(relevant,practice,earlier,later)
+
+
+def _histories(study,inquiry,record,admitted,budget,package_budget):
     contrasts = losses(study,inquiry,package_budget=package_budget)
     relevant = tuple(x for x in contrasts if x.lost is True)
     if not relevant:
@@ -1059,14 +1075,53 @@ def passage(study,inquiry,record,*,admitted,budget=128,package_budget=128):
     practice, = other
     worlds = f.prefixes(record,admitted=admitted,budget=budget)
     if (not f.rules[practice].at<=record.through<f.rules[demand].at or
-            any(practice not in w.prefix.occurred or original & w.prefix.occurred
-                for w in worlds) or any(f.rules[k].at>record.through for k in original)):
-        raise Held("record does not establish the historical comparison")
-    # Compare initial power over the course including participation
-    # with power remaining after all past choices have been fixed.
-    earlier = f.options((practice,demand),forbidden=original,budget=budget)
-    later = tuple((w.prefix,w.options((demand,),budget=budget)) for w in worlds)
-    if any(not answer.exhaustive or (answer.routes and answer.cuts is None)
-           for answer in (earlier,*(answer for _,answer in later))):
-        raise Held("incomplete blocking comparison")
-    return Passage(relevant,practice,earlier,later)
+            any(f.rules[k].at>record.through for k in original)):
+        raise Held("record outside comparison period")
+    return relevant,practice,original,worlds
+
+
+def _member(world,practice,original):
+    past = world.prefix.occurred
+    return practice in past and not original & past
+
+
+@dataclass(frozen=True)
+class Filing:
+    menu: tuple
+    cases: tuple
+    differences: tuple
+    packages: tuple
+
+
+def filings(study,inquiry,record,*,admitted,available=None,budget=128,package_budget=128):
+    """Which past filings suffice for membership and remaining veto power?
+
+    Only a menu of questions. A missing record is never a negative answer.
+    """
+    from mastra.field import minimal_hits
+    _,practice,original,worlds = _histories(study,inquiry,record,admitted,budget,package_budget)
+    formation = inquiry.formation
+    eligible = {k:step for k,step in formation.transmissions
+                if formation.field.rules[k].at<=record.through and k not in dict(record.decisions)}
+    keys = tuple(eligible if available is None else dict.fromkeys(available))
+    if not set(keys)<=eligible.keys():
+        raise Held("not an open historical question")
+    rows = []
+    for w in worlds:
+        verdict = None
+        if _member(w,practice,original):
+            answer = w.options((formation.demand,),budget=budget)
+            if not answer.exhaustive or (answer.routes and answer.cuts is None):
+                raise Held("incomplete blocking comparison")
+            verdict = (answer.state,frozenset(answer.cuts or ()))
+        rows.append((w.prefix,verdict))
+    differences = {}
+    for (i,(left,a)),(j,(right,b)) in combinations(enumerate(rows),2):
+        if a!=b:
+            edge = (left.occurred ^ right.occurred).intersection(keys)
+            differences.setdefault(edge,(i,j))
+    packages = minimal_hits(differences,package_budget)
+    if packages is None:
+        raise Held("incomplete filing search")
+    return Filing(tuple((k,eligible[k]) for k in keys),tuple(rows),
+                  tuple(differences.items()),packages)

@@ -423,6 +423,21 @@ def test_discovered_measurement(tmp_path,monkeypatch,other):
         if other=="tie":
             with pytest.raises(Held,match="historical comparison"):
                 follow(replace(roll,decisions=(("circle",True),)))
+            from mastra.formation import filings
+            def ask(r,available=None):
+                return filings(s,result.after,r,admitted={r},available=available)
+            gap = replace(roll,decisions=(("circle",True),))
+            assert ask(gap).packages==(frozenset({"course"}),)
+            silent = ask(gap,["rent","copy"])
+            assert not silent.packages and silent.differences[0][0]==frozenset()
+            assert ask(roll).packages==(frozenset(),)
+            # Once validation time has passed, attendance alone no longer
+            # settles the remaining opportunity. Which office act matters?
+            late = ask(replace(roll,through=9,source="roll and later inventory"))
+            package, = late.packages
+            key, = package
+            assert dict(late.menu)[key][0]=="circle"
+            assert {v[0] for _,v in late.cases}=={"FEASIBLE","BLOCKED_IN_MODEL"}
             step = follow(roll)
             assert step.practice=="circle"
             assert set(step.earlier.cuts)=={frozenset([v]) for v in ("librarian","circle","registrar")}
