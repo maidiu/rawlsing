@@ -74,17 +74,38 @@ def _source(owner,ep,operation):
 
 
 def _basis(aid,work,care):
-    if (not work or not care or work['clock']>=care['clock'] or work['location']!=care['location']
+    if (not work or not care or work['clock']==care['clock'] or work['location']!=care['location']
             or work['project_ref']==care['project_ref']):return None
-    b={'actor':aid,'work':work,'care':care,'not_objective_tradeoff_or_subjective_motive':True,'grade':GRADE}
+    reverse=work['clock']>care['clock']
+    # Reverse entrance initially limited to the trained remunerated course.
+    # Preserve the entire old WORK/CARE source and identity shape.
+    if reverse and work['operation']!='SING':return None
+    b={'actor':aid,'work':work,'care':care,'not_objective_tradeoff_or_subjective_motive':True,'grade':GRADE,
+       **({'sequence':'CARE_THEN_REMUNERATED_SINGING'} if reverse else {})}
     return {'id':stable_id('historical_work_care_concern',b),**b}
 
 
 def _possible(actor,experience,event_ref):
-    if (experience.get('actor')!=actor['id'] or experience.get('own_action')!='CARE'
+    op=experience.get('own_action')
+    if (experience.get('actor')!=actor['id'] or op not in ('CARE','SING')
             or experience.get('status')!='PERFORMED' or experience.get('participated') is not True):return []
     eps=actor.get('lived_genesis_episodes',[])
     now=_one([e for e in eps if e.get('event_ref')==event_ref and e.get('experience_ref')==experience['ref']])
+    if op=='SING':
+        work=_source(actor,now,'SING') if now else None
+        if not work:return []
+        signs={q['id'] for q in experience.get('perceived_cues',[])}
+        if work['own_sign_ref'] not in signs:return []
+        for e in reversed(eps):
+            if e.get('actor_felt_attempt')!='CARE' or e.get('clock',-1)>=work['clock'] or e.get('location')!=work['location']:continue
+            care=_source(actor,e,'CARE')
+            b=_basis(actor['id'],work,care)
+            if not b:continue
+            present=_one([q for q in experience.get('perceived_cues',[]) if q.get('kind')=='coactor_present' and q.get('source_actor')==care['target']])
+            if not present:continue
+            if any((f.get('historical_formation') or {}).get('work_care_basis',{}).get('id')==b['id'] for f in actor['forms'].values()):return []
+            return [b]
+        return []
     care=_source(actor,now,'CARE') if now else None
     if not care:return []
     if not {care['own_sign_ref'],care['presence_ref']}<={c['id'] for c in experience.get('perceived_cues',[])}:return []
@@ -254,6 +275,9 @@ def possible_work_care_concerns(actor,experience,event_ref):
         'recipient_presence_ref':b['care']['presence_ref'],'recipient_ref':b['care']['target'],
         'location':b['care']['location'],'project_refs':[b['work']['project_ref'],b['care']['project_ref']],
         **({'remunerated_singing_course':copy(b['work']['singing_course_context'])} if b['work']['operation']=='SING' else {}),
+        **({'sequence':b['sequence'],'prior_care_episode_ref':b['care']['episode_ref'],
+             'current_work_sign_ref':b['work']['own_sign_ref'],
+             'current_recipient_presence_ref':next(q['id'] for q in experience['perceived_cues'] if q.get('kind')=='coactor_present' and q.get('source_actor')==b['care']['target'])} if b.get('sequence') else {}),
         'not_compulsory_conflict_or_resolution':True} for b in _possible(actor,experience,event_ref)]
 
 
@@ -263,12 +287,18 @@ def qualify_work_care(actor,experience,event_ref,candidate,form,formation,*,issu
     if not b:raise ValueError('WORK_CARE_UNQUALIFIED_SOURCE')
     w,c=b['work'],b['care'];effects={t.get('action') for t in form.get('tendencies',[])}
     means={w['operation'],'CARE'}
+    if b.get('sequence'):
+        prior=c['episode_ref']
+        present=_one([q for q in experience.get('perceived_cues',[]) if q.get('kind')=='coactor_present' and q.get('source_actor')==c['target']])
+        if not present:raise ValueError('WORK_CARE_UNQUALIFIED_CURRENT_RECIPIENT')
+        required={w['own_sign_ref'],present['id']}
+    else:prior=w['episode_ref'];required={c['own_sign_ref'],c['presence_ref']}
     if (form.get('kind') not in ('TENSION','RELATIONAL_INVESTMENT') or set(form.get('enables',[]))!=means
             or form.get('scope')!={'locations':[c['location']],'counterpart':c['target']}
             or form.get('cues')!=[c['target']] or not effects<=means or not effects
             or set(formation['activity_refs'])!={w['project_ref'],c['project_ref']}
-            or w['episode_ref'] not in {r['ref'] for r in formation['prior_episodes']}
-            or not {c['own_sign_ref'],c['presence_ref']}<={r['ref'] for r in formation['received_signs']}
+            or prior not in {r['ref'] for r in formation['prior_episodes']}
+            or not required<={r['ref'] for r in formation['received_signs']}
             or candidate.get('new_undertaking') is not None or candidate.get('source_links') or formation.get('source_form_refs')):
         raise ValueError('WORK_CARE_UNQUALIFIED_SCOPE_OR_MEANS')
     if 'recurrent_work_care_courses' in b:
@@ -353,7 +383,12 @@ def work_care_available(owner,access,basis):
     # Keep this provisional operation-level conflict particular: no pressure
     # projected onto unrelated simultaneously active work or care courses.
     projects=[p for p in _get(owner,'projects',[]) if p.get('status','active')=='active']
-    if ({p['id'] for p in projects if w['operation'] in p.get('means',[])}!={w['project_ref']}
+    if w['operation']=='SING':
+        # These currents now bind exact alternatives, not an operation.
+        # Additional projects do not erase an acquired particular concern.
+        if not any(p['id']==w['project_ref'] and p.get('means')==['SING'] for p in projects):return False
+        if not any(p['id']==c['project_ref'] and p.get('means')==['CARE'] and p.get('addressed_party_ref')==c['target'] for p in projects):return False
+    elif ({p['id'] for p in projects if w['operation'] in p.get('means',[])}!={w['project_ref']}
             or {p['id'] for p in projects if 'CARE' in p.get('means',[])}!={c['project_ref']}):return False
     return any(q.get('kind')=='coactor_present' and q.get('source_actor')==c['target'] for q in access.cues)
 
@@ -364,7 +399,7 @@ def work_care_link_available(owner,access,link):
     if basis is None and pinned is None:return True
     return bool(basis and basis==pinned and work_care_available(owner,access,basis)
         and link.get('target') in (basis['work']['project_ref'],basis['care']['project_ref'])
-        and link.get('origin')==[basis['care']['event_ref']] and link.get('contexts')==[basis['care']['location']])
+        and link.get('origin')==[basis['work' if basis.get('sequence') else 'care']['event_ref']] and link.get('contexts')==[basis['care']['location']])
 
 
 def work_care_attention(owner,access,active_forms):
@@ -594,7 +629,7 @@ def apply_remunerated_care_currents(situated,options):
     currents=[q for q in situated.get('currents',[]) if q.get('kind')=='ACQUIRED_REMUNERATED_CARE_CURRENT']
     if not currents:return
     for o in options:
-        retained=[]
+        retained=[];suspended_projects=set()
         for alt in o.get('practical_alternatives',[]):
             rows=[]
             for q in currents:
@@ -603,13 +638,33 @@ def apply_remunerated_care_currents(situated,options):
                 if q['action']=='SING' and alt.get('singing_course_context')!=sc.get('singing_course_context'):continue
                 if q['action']=='CARE' and alt.get('world_request',{}).get('addressed_party_ref')!=sc.get('recipient_ref'):continue
                 rows.append(copy(q))
-            pol={q['polarity'] for q in rows}
+            # The already qualified, separately constituted valuation of
+            # this exact paid course also bears on its availability. Never
+            # turn a generic project affect or unpaid valuation into a vote.
+            affect=[]
+            if rows and alt.get('singing_course_context'):
+                for q in alt.get('course_affective_organizations',[]):
+                    if q.get('basis',{}).get('singing_course_context')!=alt['singing_course_context'] or q.get('project_ref')!=alt.get('project_id'):continue
+                    orientation=q.get('course_orientation')
+                    if orientation not in ('APPROACH','WITHHOLD'):continue
+                    affect.append({'affect_ref':q['id'],'orientation':orientation,'affect_digest':digest(q),
+                        'reconstitution_ref':q.get('course_reconstitution_ref')})
+            pol={q['polarity'] for q in rows}|{q['orientation'] for q in affect}
             if pol=={'WITHHOLD'}:
-                situated.setdefault('particular_remunerated_care_suspended',[]).append({'option_id':alt['option_id'],'currents':rows,'still_bodily_possible':True})
+                if alt.get('project_id') is not None:suspended_projects.add(alt['project_id'])
+                situated.setdefault('particular_remunerated_care_suspended',[]).append({'option_id':alt['option_id'],'currents':rows,'qualified_course_affects':affect,'still_bodily_possible':True})
                 continue
             if rows:
                 alt.setdefault('course_historical_currents',[]).extend(rows)
+                if affect:alt['particular_remunerated_care_affect_sources']=affect
                 if pol=={'APPROACH','WITHHOLD'}:
                     alt['particular_remunerated_care_status']='UNRESOLVED_CONTRADICTION'
             retained.append(alt)
         o['practical_alternatives']=retained
+        # Keep unqualified project-ID dispatch from recreating a named
+        # course whose last exact alternative was suspended. A surviving
+        # unpaid alternative still conserves the singing project itself.
+        missing=suspended_projects-{a.get('project_id') for a in retained}
+        if missing:
+            o['project_courses']=[p for p in o.get('project_courses',[]) if p['project_id'] not in missing]
+            o['basis']=[b for b in o.get('basis',[]) if not (isinstance(b,str) and b.startswith('project:') and b[8:] in missing)]

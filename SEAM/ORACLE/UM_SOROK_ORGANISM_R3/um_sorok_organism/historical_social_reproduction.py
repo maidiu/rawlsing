@@ -12,7 +12,7 @@ remain the first writer/reader. No new canonical P2/P6/SDTF or native rights.
 """
 import math
 from decimal import Decimal
-from .types import GRADE, copy, stable_id
+from .types import GRADE, copy, stable_id, digest
 from .routine_sources import (verify_qualified_period_envelope, live_routine_situational_reason,
                               LIVED_CLASS, lived_work_permission_boundaries,
                               realized_lived_process, match_reciprocal_routine_claims, REST_RECOVERY_KIND,
@@ -180,8 +180,9 @@ def qualify_period_allocation(world,actors,processes,start_clock,days):
         if lived_source or trial_source:
             if raw['source_ref'] in seen_lived:raise ValueError('LIVED_ROUTINE_DUPLICATE_ALLOCATION')
             seen_lived.add(raw['source_ref'])
+        paid_expression=source_confirmation.get('remunerated_wage_source')
         if raw['kind']=='QUALIFIED_WAGE_LABOR' and lived_work_permission_boundaries(
-                world,a,site,start_clock,start_clock+days-1):
+                world,a,site,start_clock,start_clock+days-1,operation='SING' if paid_expression else 'WORK'):
             raise ValueError('LIVED_ROUTINE_SPLIT_AT_WORK_PERMISSION_CHANGE')
         if (lived_source or trial_source) and conditional!='SITUATED_CONDITIONAL_ROUTINE':
             raise ValueError('LIVED_ROUTINE_REQUIRES_SITUATED_APPLICATION')
@@ -200,7 +201,7 @@ def qualify_period_allocation(world,actors,processes,start_clock,days):
             reason=('ACTOR_ELSEWHERE' if not _actor_at_site(world,actors,a,site) else
                     'RECIPIENT_ELSEWHERE' if care_kind and not _actor_at_site(world,actors,recipient,site) else
                     'NO_ACTIVE_CARE_COURSE' if care_kind and 'CARE' not in active_means else
-                    'NO_ACTIVE_WORK_COURSE' if raw['kind'] in ('QUALIFIED_WAGE_LABOR',STOCK_KIND) and 'WORK' not in active_means else None)
+                    'NO_ACTIVE_WORK_COURSE' if raw['kind'] in ('QUALIFIED_WAGE_LABOR',STOCK_KIND) and ('SING' if paid_expression else 'WORK') not in active_means else None)
             if not reason and lived_source:
                 reason=live_routine_situational_reason(world,actors,raw)
             if reason:
@@ -245,21 +246,35 @@ def qualify_period_allocation(world,actors,processes,start_clock,days):
                     controller==a or
                     institution.get('controls')!=site):
                 raise ValueError('HISTORICAL_TIME_NO_EMPLOYMENT_RELATION')
-            if not any('WORK' in p.get('means',[]) and
-                       p.get('status','active')=='active'
+            op='SING' if paid_expression else 'WORK'
+            if not any(op in p.get('means',[]) and p.get('status','active')=='active'
+                       and (not paid_expression or p.get('id')==paid_expression['project_ref'])
                        for p in actors[a].get('projects',[])):
                 raise ValueError('HISTORICAL_TIME_NO_PRACTICED_WORK_COURSE')
-            from .labor_dependency import work_permission
-            permission=work_permission(world,a,site)
+            from .labor_dependency import work_permission,remunerated_contribution_basis
+            permission=work_permission(world,a,site,operation=op)
             if permission not in ('QUALIFIED_WORK_CONTRACT_ACTIVE','NO_ADDITIONAL_CONTRACT_REGIME'):
                 withheld.append({'input_index':i,'source_ref':raw['source_ref'],
-                    'actor':a,'location':site,'operation':'WORK',
+                    'actor':a,'location':site,'operation':op,
                     'start_clock':start_clock,'end_clock':start_clock+days,
                     'reason':'CURRENT_WORK_PERMISSION_NOT_QUALIFIED:'+permission,
                     'proposed_routine':copy(raw),
                     'actual_time_lost_or_actor_experience':'NOT_INFERRED',
                     'not_a_performed_or_experienced_event':True})
                 continue
+            if paid_expression:
+                current=remunerated_contribution_basis(world,actors[a],paid_expression['project_ref'])
+                initial=paid_expression['registration_basis']
+                if (not current or current['contract_ref']!=initial['contract_ref'] or current['regime_ref']!=initial['regime_ref']):
+                    withheld.append({'input_index':i,'source_ref':raw['source_ref'],'actor':a,'location':site,
+                        'operation':'SING','start_clock':start_clock,'end_clock':start_clock+days,
+                        'reason':'REMUNERATED_PERIOD_CURRENT_ACQUIRED_COURSE_UNQUALIFIED','proposed_routine':copy(raw),
+                        'not_a_performed_or_experienced_event':True})
+                    continue
+                slot=(a,site)
+                if slot in capacity_slots:raise ValueError('REMUNERATED_PERIOD_DUPLICATE_PAID_COURSE')
+                capacity_slots.add(slot)
+                raw={**raw,'remunerated_wage_opening':current}
         if raw['kind']==STOCK_KIND:
             contract=controllerless_stock_opening(world,a,site)
             if (release_choice or raw.get('company_course_option_ref') or contract is None
@@ -268,7 +283,7 @@ def qualify_period_allocation(world,actors,processes,start_clock,days):
                 raise ValueError('STOCK_PERIOD_UNQUALIFIED_OPENING')
             raw={**raw,'controllerless_stock_contract_basis':copy(contract)}
         operation=({'QUALIFIED_REPRODUCTIVE_CARE':'CARE',STOCK_KIND:'WORK',
-                    'QUALIFIED_WAGE_LABOR':'WORK',
+                    'QUALIFIED_WAGE_LABOR':'SING' if paid_expression else 'WORK',
                     PROVISION_KIND:'FEED',SELF_MEAL_KIND:'EAT',PURCHASE_KIND:'BUY_FOOD',
                     REST_RECOVERY_KIND:'REST'}.get(raw['kind']))
         if raw['kind']=='QUALIFIED_ROUTINE_PRACTICE':
@@ -683,6 +698,8 @@ def _work(world,actors,proc,start,days,plan,*,reserve=None):
         'allocation_policy':'PROPORTIONAL_UNORDERED_AGGREGATE_WAGE_CLAIMS_R1',
         'simultaneous_employer_claim_count':claim['simultaneous_claim_count'],
         'employer_opening_balance_model':claim['employer_opening_balance'],
+        **({'contribution_operation':'SING','remunerated_wage_opening':copy(proc['remunerated_wage_opening']),
+            'no_individual_singing_events_or_additional_practice_dose':True} if proc.get('remunerated_wage_opening') else {}),
         'physical_goods_output':'NOT_INFERRED_WITHOUT_MATERIAL_PRODUCTION_MODEL',
         'worker_control_of_output':'NOT_CONFERRED_BY_WAGE',
         'no_observed_individual_work_events':True,
@@ -817,6 +834,9 @@ def apply_period_allocation(world,actors,allocation):
         **({'supplemental_guardian_care_releases':sorted(guardian_release.values(),key=lambda q:q['id'])} if guardian_release else {}),
         **({'care_compensation_period_refs':[x['care_compensation']['id'] for x in care if 'care_compensation' in x]} if any('care_compensation' in x for x in care) else {}),
         'wage_period_refs':[x['id'] for x in wages],
+        **({'remunerated_wage_period_witnesses':[{'wage_ref':x['id'],'wage_digest':digest(x),
+            'source_ref':x['source_ref'],'opening_basis_ref':x['remunerated_wage_opening']['id'],
+            'reserve_claim_ref':x['simultaneous_reserve_claim_ref']} for x in wages if x.get('contribution_operation')=='SING']} if any(x.get('contribution_operation')=='SING' for x in wages) else {}),
         **({'controllerless_stock_period_refs':[x['id'] for x in stock_periods]} if stock_periods else {}),
         **({'bodily_material_effect_refs':[x['id'] for x in bodily_rows]} if bodily_rows else {}),
         **({'food_production_period_refs':production_refs} if production_refs else {}),
