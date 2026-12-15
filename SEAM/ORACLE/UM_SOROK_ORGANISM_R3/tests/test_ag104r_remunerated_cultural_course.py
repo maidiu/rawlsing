@@ -11,7 +11,7 @@ from um_sorok_organism.ordinary_occasions import drop_in_ref
 from um_sorok_organism.labor_dependency import CONTRIBUTION_POLICY,remunerated_contribution_basis
 
 class RemuneratedCulturalCourse(unittest.TestCase):
-    def arm(self,db,mode,articulation=None,portable=None,generativity=None,spoken=None,period_revision=None,period_continuation=None):
+    def arm(self,db,mode,articulation=None,portable=None,generativity=None,spoken=None,period_revision=None,period_continuation=None,care_receipt=False):
         stage={'action':'WAIT','notice':False,'trial':False,'takeup':False,'routine':False,'choice':None,'affect_phase':None}
         offered=[];seen=[]
         coarse_paid=mode.startswith('coarse_paid')
@@ -59,11 +59,22 @@ class RemuneratedCulturalCourse(unittest.TestCase):
                     self.assertNotIn('own_material_delivery',training['course'])
                     self.assertNotEqual(training['course']['period_ref'],received['course']['period_ref'])
                     self.assertEqual(training['statement_event_ref'],received['statement_event_ref'])
-                    return {'task':task,'selected_option_ids':[ordinary['option']['option_id']]}
+                    ids=[ordinary['option']['option_id']]
+                    if care_receipt:
+                        care,=[q for q in p['options'] if q['scope']=='ORDINARY_OWN' and q['option']['operation']=='FEED']
+                        received_care,=care['own_received_course_history']
+                        self.assertEqual(received_care['course']['own_care_recipient_ref'],'nadia')
+                        self.assertEqual(received_care['statement_event_ref'],received['statement_event_ref'])
+                        ids.append(care['option']['option_id'])
+                    return {'task':task,'selected_option_ids':ids}
                 rows=[q['option'] for q in p['options'] if q['scope']=='ORDINARY_OWN' and q['option']['actor']=='a' and q['option']['operation']=='SING']
                 rows=[q for q in rows if bool(q.get('remunerated_period_basis'))==bool(stage.get('coarse_election'))]
                 self.assertEqual(len(rows),1)
-                return {'task':task,'selected_option_ids':[rows[0]['option_id']] if mode!='no_training' and not (mode=='coarse_paid_abstain' and stage.get('coarse_election')) else []}
+                ids=[rows[0]['option_id']] if mode!='no_training' and not (mode=='coarse_paid_abstain' and stage.get('coarse_election')) else []
+                if care_receipt and stage.get('coarse_election'):
+                    care,=[q['option'] for q in p['options'] if q['scope']=='ORDINARY_OWN' and q['option']['operation']=='FEED']
+                    ids.append(care['option_id'])
+                return {'task':task,'selected_option_ids':ids}
             if task=='actor_attempt':
                 if stage.get('period_review') and p['actor']['id']=='a':
                     q,=[q for q in p['practical_options'] if q.get('grounds_status')=='ACTOR_ACCESSIBLE_COURSE_STATEMENT_DESK']
@@ -78,6 +89,10 @@ class RemuneratedCulturalCourse(unittest.TestCase):
                     self.assertEqual(len(opts),1)
                     return {'task':task,'practical_option_id':opts[0]['option_id'],'speech_intent':'Express a view of singing and wages.'}
                 if p['actor']['id']!='a':return {'task':task,'action':'WAIT'}
+                if stage.get('care_training'):
+                    q,=[q for q in p['practical_options'] if q['operation']=='FEED' and q.get('project_id')=='particular-feeding'
+                        and q['world_request']['addressed_party_ref']=='nadia' and q.get('selected_feeding_source')=='GIVER_HELD_FOOD']
+                    return {'task':task,'practical_option_id':q['option_id']}
                 if stage.get('raw_care_probe'):
                     return {'task':task,'action':'CARE','project_id':'particular-care'}
                 if stage.get('other_care_probe'):
@@ -127,18 +142,31 @@ class RemuneratedCulturalCourse(unittest.TestCase):
             if task=='development':
                 seen.append((p['actor']['id'],deepcopy(p['experience']['perceived_cues'])))
                 if p['actor']['id']!='a':return {'task':task,'candidates':[]}
+                if stage.get('care_training'):
+                    rows=[q for q in p.get('historically_possible_recurrent_routines',[]) if q['basis']['operation']=='FEED']
+                    if rows:return {'task':task,'candidates':[{'kind':'ACQUIRE_RECURRENT_ROUTINE','basis':rows[0]['basis'],'window_days':30,'hours_per_active_day':1.,'provisional_exposure_fraction':1.,'food_units_per_active_day':1.}]}
+                    return {'task':task,'candidates':[]}
                 if stage.get('period_review'):
                     offers=p.get('historically_possible_routine_revisions',[])
-                    pair,=[q for q in offers if q['basis'].get('own_course_statement_basis',{}).get('related_received_remunerated_course')]
+                    pair,=[q for q in offers if q['basis'].get('own_course_statement_basis',{}).get('related_received_remunerated_course')
+                        and q['basis']['own_course_statement_basis']['course']['operation']==('FEED' if care_receipt else 'SING')]
                     self.assertTrue(any(q['basis']['routine_ref']==pair['basis']['routine_ref']
                         and 'related_received_remunerated_course' not in q['basis'].get('own_course_statement_basis',{}) for q in offers))
                     b=deepcopy(pair['basis']);related=b['own_course_statement_basis']['related_received_remunerated_course']
                     self.assertEqual(related['course']['own_material_delivery']['wage_arrears'],.15)
                     if period_revision=='abstain':return {'task':task,'candidates':[]}
-                    if period_revision=='forge':related['course']['own_material_delivery']['wage_arrears']=.5
+                    if care_receipt:
+                        own=b['own_course_statement_basis']['course']
+                        self.assertEqual(own['own_care_recipient_ref'],'nadia')
+                        self.assertEqual(own['own_material_delivery'],{'requested_food_units':2.,'consumed_food_units':2.})
+                        self.assertEqual(own['period_ref'],related['course']['period_ref'])
+                    if period_revision=='forge':
+                        if care_receipt:b['own_course_statement_basis']['course']['own_care_recipient_ref']='b'
+                        else:related['course']['own_material_delivery']['wage_arrears']=.5
                     return {'task':task,'candidates':[{'kind':'REVISE_RECURRENT_ROUTINE','basis':b,'mode':'RESIZE',
-                        'dose':{'hours_per_active_day':.5,'provisional_exposure_fraction':1.},
-                        'interpretive_hypothesis':'I want to preserve some free singing, but not exhaust myself while earning.'}]}
+                        'dose':{'hours_per_active_day':.5,'provisional_exposure_fraction':1.,**({'food_units_per_active_day':.5} if care_receipt else {})},
+                        'interpretive_hypothesis':('I will try a smaller regular provision for this particular child with what I have left.' if care_receipt else
+                            'I want to preserve some free singing, but not exhaust myself while earning.')}]}
                 if stage.get('wagecare') or stage.get('reverse_formation'):
                     if reverse and not stage.get('reverse_formation'):return {'task':task,'candidates':[]}
                     rows=p.get('historically_possible_work_care_concerns',[]);stage['wagecare_offers']=deepcopy(rows)
@@ -262,6 +290,10 @@ class RemuneratedCulturalCourse(unittest.TestCase):
                 w['public_notices'].append({'id':'later-articulation','location':'workshop','public':True,
                     'effective_from':0,'effective_until':1000,'public_text':words[-1][len('articulation:'):],'public_terms':words})
             people=[adult(a,a.upper()) for a in ('a','b','c')]
+            if care_receipt:
+                n=newborn('nadia','Nadia','home');n['body']['nutrition']=.35;people.append(n)
+                people[0]['projects']=[{'id':'particular-feeding','object':'Particular nourishment','means':['FEED'],'addressed_party_ref':'nadia','status':'active'}]
+                w.setdefault('holdings',{})['a']={'food':6.}
             if wagecare:
                 n=newborn('nadia','Nadia','home');n['body']['comfort']=.1;people.append(n)
                 people[0]['projects']=[{'id':'particular-care','object':'Care for Nadia','means':['CARE'],'addressed_party_ref':'nadia','status':'active'}]
@@ -297,7 +329,7 @@ class RemuneratedCulturalCourse(unittest.TestCase):
             stage.update(action='SING',notice=True);r.step('a');stage['notice']=False
             stage['trial']=True;self.assertEqual(r.step('a')['attempt'],'SING');stage['trial']=False
             stage['takeup']=True;r.step('a');stage['takeup']=False
-            a=r.ledger.actor('a')[1];self.assertEqual(len(a['projects']),3 if carewithhold else 2 if wagecare else 1);pid=next(q['id'] for q in a['projects'] if q.get('means')==['SING'])
+            a=r.ledger.actor('a')[1];self.assertEqual(len(a['projects']),3 if carewithhold else 2 if wagecare or care_receipt else 1);pid=next(q['id'] for q in a['projects'] if q.get('means')==['SING'])
             stage.update(choice='ordinary',routine=True)
             for _ in range(3):self.assertEqual(r.step('a')['status'],'PERFORMED')
             stage.update(choice=None,routine=False,action='WAIT')
@@ -431,7 +463,14 @@ class RemuneratedCulturalCourse(unittest.TestCase):
                 from um_sorok_organism.labor_dependency import qualified_aggregate_remunerated_contribution,_uncommitted_paid_wage,_qualified_debts
                 from um_sorok_organism.earned_payment_review import aggregate_source
                 from um_sorok_organism.standing_earned import _payment_rows
-                stage['choice']=None;r.step('a',requested_action='REST')
+                stage['choice']=None
+                if care_receipt:
+                    stage['care_training']=True
+                    for _ in range(3):self.assertEqual(r.step('a')['status'],'PERFORMED')
+                    stage['care_training']=False
+                    self.assertEqual(r.ledger.world()[1]['holdings']['a']['food'],3.)
+                    self.assertEqual(len([q for p in r.ledger.actor('a')[1]['projects'] for q in p.get('recurrent_routines',[]) if q['operation']=='FEED']),1)
+                r.step('a',requested_action='REST')
                 opening=r.ledger.world()[1];start=opening['clock'];idx=len(opening['material_claims']);reg=opening['work_regimes']['home']
                 envelope={'kind':'QUALIFIED_WAGE_LABOR','actor':'a','location':'home','operation':'SING','remunerated_project_ref':pid,
                     'prior_contribution_claim_index':idx,'start_clock':start,'end_clock':start+(5 if mode=='coarse_paid_elected_shortfall' and not period_continuation else 2),'max_hours_per_active_day':4,
@@ -462,7 +501,7 @@ class RemuneratedCulturalCourse(unittest.TestCase):
                         self.assertTrue(r.verify()['valid']);return
                     self.assertEqual(outcome['status'],'ELECTED_AND_ALLOCATED')
                     self.assertEqual(outcome['effective_modeled_hours'],8.)
-                    self.assertEqual(p['processes'][0]['ordinary_own_course_option_ref'],paid_option['option_id'])
+                    self.assertEqual(len([q for q in p['processes'] if q.get('ordinary_own_course_option_ref')==paid_option['option_id']]),1)
                 else:p=r.background(2,[proc])['period'];ww=r.ledger.world()[1]
                 wage=ww['wage_labor_periods'][-1];paid=.1 if mode in ('coarse_paid_shortfall','coarse_paid_elected_shortfall') else .25
                 self.assertEqual((wage['modeled_labor_hours'],wage['wage_due_sourcefree_model'],wage['actual_paid_model'],wage['wage_arrears']),(8.,.25,paid,round(.25-paid,5)))
@@ -641,13 +680,22 @@ class RemuneratedCulturalCourse(unittest.TestCase):
                     nextsettled,=subsequent['prospective_course_material_settlements']
                     outcomes={q['source_ref']:q['status'] for q in nextsettled['outcomes']}
                     self.assertEqual(outcomes[ref],'NOT_ELECTED')
-                    self.assertEqual(len(nextp['processes']),1);self.assertEqual(nextp['processes'][0]['kind'],'QUALIFIED_ROUTINE_PRACTICE')
+                    self.assertEqual(len(nextp['processes']),2 if care_receipt else 1)
+                    self.assertEqual(len([q for q in nextp['processes'] if q['kind']=='QUALIFIED_ROUTINE_PRACTICE']),1)
                     self.assertEqual(len(nextp['supported_practice_doses']),1)
-                    self.assertEqual(nextp['supported_practice_doses'][0]['supported_hours'],1. if period_revision=='accept' else 2.)
+                    self.assertEqual(nextp['supported_practice_doses'][0]['supported_hours'],1. if period_revision=='accept' and not care_receipt else 2.)
+                    if care_receipt:
+                        after=r.ledger.world()[1]
+                        care,=[q for q in after['material_provisioning_periods'] if q['id'] in nextp['material_feeding_period_refs']]
+                        self.assertEqual(care['recipient'],'nadia')
+                        self.assertEqual(care['requested_food_units'],1. if period_revision=='accept' else 2.)
+                        self.assertEqual(care['consumed_food_units'],1.)
+                        self.assertEqual(care['uncovered_food_units'],0. if period_revision=='accept' else 1.)
+                        self.assertEqual(after['holdings']['a']['food'],0.)
                     if period_revision:
                         from um_sorok_organism.prospective_course_statement import statement_revision_standing
                         aa=r.ledger.actor('a')[1]
-                        routine,=[q for p in aa['projects'] for q in p.get('recurrent_routines',[]) if q['operation']=='SING']
+                        routine,=[q for p in aa['projects'] for q in p.get('recurrent_routines',[]) if q['operation']==('FEED' if care_receipt else 'SING')]
                         revisions=routine.get('revisions',[])
                         self.assertEqual(len(revisions),int(period_revision=='accept'))
                         if revisions:
@@ -657,6 +705,9 @@ class RemuneratedCulturalCourse(unittest.TestCase):
                             self.assertEqual(linked['course']['source_ref'],ref)
                             forged=deepcopy(rev);forged['basis']['own_course_statement_basis']['related_received_remunerated_course']['course']['own_material_delivery']['wage_arrears']=.5
                             self.assertFalse(statement_revision_standing(r.ledger.world()[1],aa,forged))
+                            if care_receipt:
+                                forged=deepcopy(rev);forged['basis']['own_course_statement_basis']['course']['own_care_recipient_ref']='b'
+                                self.assertFalse(statement_revision_standing(r.ledger.world()[1],aa,forged))
                             bad=deepcopy(aa);bad['evidence_paths']=[p for p in bad['evidence_paths'] if p['event']!=linked['statement_event_ref']]
                             self.assertFalse(statement_revision_standing(r.ledger.world()[1],bad,rev))
                     nextw=r.ledger.world()[1];self.assertEqual(nextw['accounts'],ww['accounts'])
@@ -1148,6 +1199,12 @@ class RemuneratedCulturalCourse(unittest.TestCase):
             for arm in ('accept','abstain','forge'):
                 with self.subTest(arm=arm):
                     self.arm(Path(d)/arm,'coarse_paid_elected_shortfall',period_revision=arm)
+
+    def test_received_paid_shortfall_and_particular_care_can_reorganize_feeding(self):
+        with TemporaryDirectory() as d:
+            for arm in ('accept','abstain','forge'):
+                with self.subTest(arm=arm):
+                    self.arm(Path(d)/arm,'coarse_paid_elected_shortfall',period_revision=arm,care_receipt=True)
 
     def test_expired_paid_window_history_can_inform_distinct_successor_election(self):
         with TemporaryDirectory() as d:

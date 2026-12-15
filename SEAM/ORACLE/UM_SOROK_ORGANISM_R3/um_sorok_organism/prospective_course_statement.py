@@ -9,6 +9,7 @@ from .prospective_course_selection import settle_policy_elections
 
 MATERIAL_PROJECTION='OWN_FINITE_DELIVERY_R1'
 ORDINARY_MATERIAL_PROJECTION='OWN_FINITE_DELIVERY_R2'
+PARTICULAR_CARE_PROJECTION='OWN_FINITE_DELIVERY_R3'
 
 
 def notice_ref(site):
@@ -35,7 +36,7 @@ def retain_settled_courses(world,period,receipts,settlements):
     if any(r['period_ref']==period['id'] for r in records):
         raise ValueError('COURSE_STATEMENT_DUPLICATE_PERIOD')
     row={'period_ref':period['id'],'elections':copy(receipts),'settlements':copy(settlements),
-         'material_projection_policy':ORDINARY_MATERIAL_PROJECTION}
+         'material_projection_policy':PARTICULAR_CARE_PROJECTION}
     row['id']=stable_id('prospective_policy_period_record',row);records.append(row)
 
 
@@ -46,7 +47,7 @@ def own_course_rows(world,actor,site,clock):
         ps=[p for p in world['historical_periods'] if p['id']==r['period_ref']]
         if (len(ps)!=1 or r['period_ref'] in seen or r['id']!=stable_id('prospective_policy_period_record',{k:v for k,v in r.items() if k!='id'})):
             raise ValueError('COURSE_STATEMENT_RECORD_DIVERGENCE')
-        if r.get('material_projection_policy') not in (None,MATERIAL_PROJECTION,ORDINARY_MATERIAL_PROJECTION):raise ValueError('COURSE_STATEMENT_PROJECTION_POLICY')
+        if r.get('material_projection_policy') not in (None,MATERIAL_PROJECTION,ORDINARY_MATERIAL_PROJECTION,PARTICULAR_CARE_PROJECTION):raise ValueError('COURSE_STATEMENT_PROJECTION_POLICY')
         p=ps[0];seen.add(p['id'])
         if p['start']<last or p['end']>world['clock']:raise ValueError('COURSE_STATEMENT_PERIOD_ORDER')
         last=p['end']
@@ -66,9 +67,12 @@ def own_course_rows(world,actor,site,clock):
             if s['status']=='ELECTED_AND_ALLOCATED':
                 item['allocated_modeled_hours']=s['effective_modeled_hours']
                 if 'supported_practice_hours' in s:item['supported_practice_hours']=s['supported_practice_hours']
-                if r.get('material_projection_policy') in (MATERIAL_PROJECTION,ORDINARY_MATERIAL_PROJECTION):
-                    delivery=own_material_delivery(world,p,actor,s,q,ordinary=r['material_projection_policy']==ORDINARY_MATERIAL_PROJECTION)
-                    if delivery is not None:item['own_material_delivery']=delivery
+                if r.get('material_projection_policy') in (MATERIAL_PROJECTION,ORDINARY_MATERIAL_PROJECTION,PARTICULAR_CARE_PROJECTION):
+                    delivery=own_material_delivery(world,p,actor,s,q,ordinary=r['material_projection_policy']!=MATERIAL_PROJECTION)
+                    if delivery is not None:
+                        item['own_material_delivery']=delivery
+                        if q['operation']=='FEED' and r['material_projection_policy']==PARTICULAR_CARE_PROJECTION:
+                            item['own_care_recipient_ref']=_own_care_recipient(world,p,actor,q)
             out.append(item)
     return out[-24:]
 
@@ -158,6 +162,19 @@ def own_material_delivery(world,period,actor,outcome,option,*,ordinary=False):
     return {k:q[k] for k in fields}
 
 
+def _own_care_recipient(world,period,actor,option):
+    """Identify the addressee of this own validated delivery, not their experience."""
+    source=world.get('routine_source_registry',{}).get(option['source_ref'],{})
+    recipient=source.get('process',{}).get('recipient')
+    rows=[q for q in world.get('material_provisioning_periods',[])
+        if q['id'] in period.get('material_feeding_period_refs',[]) and q.get('giver')==actor
+        and q.get('source_ref')==option['source_ref'] and (q['start_clock'],q['end_clock'])==(period['start'],period['end'])]
+    if (type(recipient) is not str or not recipient or recipient==actor
+            or len(rows)!=1 or rows[0].get('recipient')!=recipient):
+        raise ValueError('COURSE_STATEMENT_PARTICULAR_CARE_DIVERGENCE')
+    return recipient
+
+
 def description(q):
     def text(r):
         s=r['operation']+' '+('not allocated' if r['status']=='ELECTED_BUT_WITHHELD' else
@@ -165,7 +182,9 @@ def description(q):
           (', '+str(r['supported_practice_hours'])+' supported practice hours' if 'supported_practice_hours' in r else ''))
         d=r.get('own_material_delivery',{})
         if 'purchased_food_units' in d:s+=f", purchased {d['purchased_food_units']} of {d['requested_food_units']} food units; paid {d['actual_paid_model']} modeled money units"
-        elif 'consumed_food_units' in d:s+=f", delivered {d['consumed_food_units']} of {d['requested_food_units']} food units"
+        elif 'consumed_food_units' in d:
+            s+=f", delivered {d['consumed_food_units']} of {d['requested_food_units']} food units"
+            if 'own_care_recipient_ref' in r:s+=' for '+r['own_care_recipient_ref']
         elif 'wage_due_sourcefree_model' in d:s+=f", paid {d['actual_paid_model']} of {d['wage_due_sourcefree_model']} modeled wage units; arrears {d['wage_arrears']}"
         elif 'stock_units_produced' in d:s+=f", produced {d['stock_units_produced']} modeled stock units"
         return s+' ('+str(r['start_clock'])+'–'+str(r['end_clock'])+')'
@@ -338,21 +357,29 @@ def statement_revision_basis(actor,experience,event_ref,routine_ref):
 
 
 def _paired_remunerated_course(own,related):
-    """A particular received paid course and own supported unpaid practice.
+    """A received paid course with distinct own practice or particular care.
 
-    A same-operation contrast is a possible ingredient of interpretation,
-    not an equivalence of activities or a reason imposed by the constructor.
+    Co-occurrence or contrast can become an ingredient of interpretation;
+    neither imposes motive, a causal diagnosis, or the recipient's experience.
     """
     if type(own) is not dict or type(related) is not dict:return False
     a=own.get('course',{});b=related.get('course',{});d=b.get('own_material_delivery',{})
-    if (a.get('operation')!='SING' or b.get('operation')!='SING'
+    if (a.get('operation') not in ('SING','FEED') or b.get('operation')!='SING'
         or a.get('status')!='ELECTED_AND_ALLOCATED' or b.get('status')!='ELECTED_AND_ALLOCATED'
-        or a.get('source_ref')==b.get('source_ref') or a.get('period_ref')==b.get('period_ref')
-        or type(a.get('supported_practice_hours')) not in (int,float) or a['supported_practice_hours']<=0
-        or 'own_material_delivery' in a
+        or a.get('source_ref')==b.get('source_ref')
         or type(d) is not dict or set(d)!={'wage_due_sourcefree_model','actual_paid_model','wage_arrears'}
         or any(type(v) not in (int,float) for v in d.values())
         or not all(0<=v<1e12 for v in d.values()) or d['wage_due_sourcefree_model']<=0):return False
+    if a['operation']=='SING':
+        if (a.get('period_ref')==b.get('period_ref') or type(a.get('supported_practice_hours')) not in (int,float)
+                or not 0<a['supported_practice_hours']<1e12 or 'own_material_delivery' in a):return False
+    else:
+        food=a.get('own_material_delivery',{});recipient=a.get('own_care_recipient_ref')
+        if (type(recipient) is not str or not recipient or type(food) is not dict
+                or set(food)!={'requested_food_units','consumed_food_units'}
+                or any(type(v) not in (int,float) for v in food.values())
+                or not 0<=food['consumed_food_units']<=food['requested_food_units']<1e12
+                or food['requested_food_units']<=0):return False
     from decimal import Decimal
     if Decimal(str(d['actual_paid_model']))+Decimal(str(d['wage_arrears']))!=Decimal(str(d['wage_due_sourcefree_model'])):return False
     return all(own.get(k)==related.get(k) for k in
