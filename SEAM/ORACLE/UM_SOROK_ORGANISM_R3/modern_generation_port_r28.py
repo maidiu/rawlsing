@@ -2058,6 +2058,7 @@ TYPED_FORMATION_OFFERS = {
                         "historically_possible_self_expression_affects"),
     "LIVED_FORM_AFFECT": ("historically_possible_lived_affects",),
     "CARE_EXPLORATION": ("historically_possible_care_explorations",),
+    "PLURAL_CARE_CONFIGURATION": ("historically_possible_plural_care_configurations",),
     "AFFECTIVE_MOTIF": ("historically_possible_affective_motifs",),
     "PRIVATE_MOTIF_MEMORY": ("historically_possible_affective_motifs",),
     "AFFECTIVE_MOTIF_REVISION": ("historically_possible_affective_motifs",),
@@ -2847,9 +2848,63 @@ def care_exploration_candidate(q,v,packet):
                 "retain_named_prior_episode_witnesses":True,"retain_current_receipt_witness":True}}
 
 
+def plural_care_configuration_meaning_check(v):
+    from um_sorok_organism.historical_formation import RECONSTITUTIVE_RELATIONS
+    require(exact_keys(v,("form","relations")),"GEN_PLURAL_CARE_AUGMENT")
+    f=v["form"];rs=v["relations"]
+    require(exact_keys(f,("id","content"),("strength",))
+            and text(f["id"],120) and text(f["content"],1024)
+            and ("strength" not in f or type(f["strength"]) in (int,float)
+                 and isfinite(f["strength"]) and 0<=f["strength"]<=1)
+            and type(rs) is list and len(rs)==2
+            and all(exact_keys(x,("form_ref","relation")) and text(x["form_ref"],512)
+                    and type(x["relation"]) is str and x["relation"] in RECONSTITUTIVE_RELATIONS for x in rs)
+            and len({x["form_ref"] for x in rs})==2,"GEN_PLURAL_CARE_FORM")
+
+
+def plural_care_configuration_candidate(q,v,packet):
+    # No unissued historical reconstruction: the native owner supplies both
+    # particular roots and independently verifies their actual world receipts.
+    if type(q) is not dict or type(packet) is not dict:return None
+    if not exact_keys(q,("id","location","current_sign_ref","source_form_refs","prior_episode_refs",
+                         "presence_refs","giver_refs","not_compulsory_reconstitution")):return None
+    e=packet.get("experience",{});a=packet.get("actor",{}).get("id")
+    sel=e.get("own_practical_selection") or {}
+    if (not text(a,512) or e.get("actor")!=a or e.get("own_action")!="PRACTICE"
+            or e.get("status")!="PERFORMED" or e.get("participated") is not True
+            or not text(e.get("ref"),512) or type(e.get("clock")) is not int
+            or not text(packet.get("evidence_path",{}).get("event"),512)
+            or sel.get("status")!="ACTOR_POLICY_PRACTICAL_ATTEMPT"
+            or sel.get("selected_project_refs")!=[] or sel.get("possible_end_trial")
+            or not all(text(q[k],512) for k in ("id","location","current_sign_ref"))
+            or q["location"]!=e.get("location") or q["not_compulsory_reconstitution"] is not True):return None
+    for k in ("source_form_refs","prior_episode_refs","presence_refs","giver_refs"):
+        xs=q[k]
+        if type(xs) is not list or len(xs)!=2 or not all(text(x,512) for x in xs) or len(set(xs))!=2:return None
+    if a in q["giver_refs"] or q["current_sign_ref"] in q["presence_refs"]:return None
+    rel={x["form_ref"]:x["relation"] for x in v["relations"]}
+    if set(rel)!=set(q["source_form_refs"]):return None
+    offers=packet.get("historically_possible_plural_care_configurations",[])
+    if sum(type(o) is dict and o.get("id")==q["id"] for o in offers)!=1:return None
+    cues=e.get("perceived_cues",[])
+    for ref,kind,source in [(q["current_sign_ref"],"performed_practice",a)]+[
+            (ref,"coactor_present",giver) for ref,giver in zip(q["presence_refs"],q["giver_refs"])]:
+        rows=[c for c in cues if type(c) is dict and c.get("id")==ref]
+        if len(rows)!=1 or rows[0].get("kind")!=kind or rows[0].get("source_actor")!=source:return None
+    f={**detached(v["form"]),"kind":"MEDIATOR","access":"tacit","cues":["practice"],
+       "enables":[],"scope":{"locations":[q["location"]]}}
+    return {"kind":"ADD_FORM","plural_care_configuration_basis_ref":q["id"],"form":f,
+            "formation_basis":{"experience_ref":e["ref"],"cue_refs":[q["current_sign_ref"]]+detached(q["presence_refs"]),
+                "prior_episode_refs":detached(q["prior_episode_refs"]),"source_form_refs":detached(q["source_form_refs"]),
+                "retain_named_prior_episode_witnesses":True,"retain_current_receipt_witness":True},
+            "source_links":[{"source_form_ref":ref,"relation":rel[ref],"direction":"FROM_NEW_FORM"}
+                            for ref in q["source_form_refs"]]}
+
+
 def rich_meaning_check(kind,v):
     if kind in CARE_CONSTRUCTS:require(v=={},"GEN_CARE_SOURCE_ONLY")
     elif kind=="CARE_EXPLORATION":care_exploration_meaning_check(v)
+    elif kind=="PLURAL_CARE_CONFIGURATION":plural_care_configuration_meaning_check(v)
     elif kind in _LIVED_RELATIONAL_CONSTRUCTS:lived_relational_meaning_check(kind,v)
     elif kind in EXERCISED_POWER_SOURCE_FIELDS:exercised_power_meaning_check(kind,v)
     elif kind in RECURRENT_SYMBOLIC_CONSTRUCTS:recurrent_symbolic_meaning_check(kind,v)
@@ -3449,6 +3504,7 @@ def rich_candidate(kind,q,v,packet=None):
     if kind in ("AGGREGATE_PRACTICE_FORMATION","COENACTMENT_FORMATION"):
         return receiving_formation_candidate(kind,q,v,packet)
     if kind=="CARE_EXPLORATION":return care_exploration_candidate(q,v,packet)
+    if kind=="PLURAL_CARE_CONFIGURATION":return plural_care_configuration_candidate(q,v,packet)
     if kind in _LIVED_RELATIONAL_CONSTRUCTS:return lived_relational_candidate(kind,q,v,packet)
     if kind in EXERCISED_POWER_SOURCE_FIELDS:return exercised_power_candidate(kind,q,v,packet)
     if kind in RECURRENT_SYMBOLIC_CONSTRUCTS:return recurrent_symbolic_candidate(kind,q,v,packet)
