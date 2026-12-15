@@ -61,15 +61,16 @@ class Result:
     quantifier: str = 'FOR_EACH_COMPATIBLE_LAW_EXISTS_POLICY_AND_COMMON_ASSIGNMENT'
     grade: str = 'HYPOTHETICAL_MATCHED_PREINTERVENTION_COHORT_ONLY'
     robust: object = None
+    information: object = None
 
 
 def secure(study, joined, premise, demands, *, minimum, admitted, offers=(),
-           withdrawn=(), history_budget=128, budget=128, cell_budget=65536, prospective=None, robust_budget=0):
+           withdrawn=(), history_budget=128, budget=128, cell_budget=65536, prospective=None, robust_budget=0, information=None):
     import z3 as z
     from mastra.horizon import Horizon, Notice, Strategy, _instructions
     from mastra.participation import _bind
     from mastra.families import Held
-    from C33_BLOCK_LAW import Block,solve
+    from C33_BLOCK_LAW import Block,solve,validate_information
     from exposure import validate_exposures, exposure_signature
     joined, admitted = tuple(joined),frozenset(admitted)
     demands = {k:tuple(tuple(path) for path in paths) for k,paths in demands.items()}
@@ -94,6 +95,8 @@ def secure(study, joined, premise, demands, *, minimum, admitted, offers=(),
             or any(not paths or any(not p or any(k not in first.rules or first.rules[k].at<=cut
                    for k in p) for p in paths) for paths in demands.values())):
         raise Held('nonprospective inquiry or unmatched profile clock')
+    tagged_offers=tuple(('common',q) for q in offers)
+    validate_information(information,premise,cut,dict(premise.offices).values(),tagged_offers,admitted,robust_budget)
     if any(type(n) is not Notice or n not in admitted for n in premise.notices):
         raise Held('unadmitted office notice')
     controllers = {v for f in roots for a in f.rules.values() for v in a.veto}
@@ -149,8 +152,8 @@ def secure(study, joined, premise, demands, *, minimum, admitted, offers=(),
             for f,row in zip(h.fields,h.rows)))
         return PolicyWitness(untag(counts),{r:c for r,(_,c) in assignment.items()},
                              tuple(r for r,t in same.items() if true(t)),strategy,_instructions(h,strategy))
-    r=solve((block,),conditions,choices,offers=tuple(('common',q) for q in offers),
-            budget=budget,cell_budget=cell_budget,on_possible=witness,robust_budget=robust_budget)
+    r=solve((block,),conditions,choices,offers=tagged_offers,
+            budget=budget,cell_budget=cell_budget,on_possible=witness,robust_budget=robust_budget,information=information)
     if before!=(study.evidence(),tuple((a,study.refs[a],study.meanings[a]) for a in focus)):
         raise Held('changed retained evidence or interpretation')
     counterexamples=tuple((d,tuple((untag(t),m) for t,m in pair)) for d,pair in r.counterexamples)
@@ -158,4 +161,4 @@ def secure(study, joined, premise, demands, *, minimum, admitted, offers=(),
     return Result(premise,h.scope,material,histories,focus,r.conclusion,r.possible,
                   None if r.excluded is None else untag(r.excluded),
                   tuple(tuple(q for _,q in package) for package in r.packages),
-                  counterexamples,r.cells,r.schedules,tuple(s for _,s in r.sources),robust=robust)
+                  counterexamples,r.cells,r.schedules,tuple(s for _,s in r.sources),robust=robust,information=r.information)
