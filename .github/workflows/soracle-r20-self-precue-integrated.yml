@@ -1423,6 +1423,33 @@ jobs:
           python -O -m unittest tests.test_inference_m1_compound_carrier -v || status=$?
           test "$status" = 0
 
+  ie-c76-material-vocal-carrier:
+    if: github.ref_name == 'agent/inference-economy-live-rosters-20261206-r1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fe5d339ea76d2c5ef27b81f0c837f4b286c3b062
+          persist-credentials: false
+      - name: Exact JOB174 C76-J material, vocal and response carrier plus ported C59 fixes
+        working-directory: SEAM/ORACLE/UM_SOROK_ORGANISM_R3
+        run: |
+          test "$(git rev-parse HEAD)" = "fe5d339ea76d2c5ef27b81f0c837f4b286c3b062"
+          test "$(git hash-object modern_generation_port_r28.py)" = "a4c79b9838e226df426dcf37e9de10dad202caed"
+          test "$(git hash-object um_sorok_organism/inference_handoffs.py)" = "a7b5be7eebc5156c26a2e979505fd960c06e675c"
+          test "$(git hash-object tests/test_inference_c76_material_vocal_carrier.py)" = "2743d932166648cda5e83eb466c9002a92b0bbbb"
+          test "$(git hash-object tests/test_inference_c59_material_reconstitution.py)" = "76eab78bad3464cb1e1f5ee236b029f1b7381e0b"
+          test "$(git hash-object tests/test_convergence_c74_material_cultural_opening.py)" = "5716087098b90172e4cb1cf7d9f4a9894bca15a7"
+          test "$(git hash-object tests/test_convergence_c75_received_vocal_contribution.py)" = "e0443dab28c00871281eb84cbe08e36244d196a6"
+          test "$(git hash-object tests/test_convergence_c76_participated_response.py)" = "90ba4c54b00b9758df8be043840cc29131bcf284"
+          test "$(git hash-object tests/test_convergence_c54_compound_production.py)" = "2a18aa8faf10fd17068edaee56f3365594ea0a56"
+          export PYTHONPATH="$PWD:$PWD/tests:$GITHUB_WORKSPACE/SEAM/NEIGHBORMULCH:$GITHUB_WORKSPACE/SEAM/NEIGHBORMULCH/tests:$GITHUB_WORKSPACE/WORKER_RETURNS/SOROK-P6-ONE-LIVING-HOUSE-R1"
+          status=0
+          python -m unittest tests.test_inference_c76_material_vocal_carrier tests.test_inference_c59_material_reconstitution -v || status=$?
+          python -O -m unittest tests.test_inference_c76_material_vocal_carrier tests.test_inference_c59_material_reconstitution -v || status=$?
+          test "$status" = 0
+
   h16-r23:
     if: github.ref_name == 'agent/inference-economy-h16-r23-convergence-20261205-r1'
     runs-on: ubuntu-latest
