@@ -1,0 +1,35 @@
+F
+=================================== FAILURES ===================================
+_________________ test_continued_acquisition_after_cold_resume _________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-1/test_continued_acquisition_aft0')
+
+    def test_continued_acquisition_after_cold_resume(tmp_path):
+        e=acquire(tmp_path,'OPPOSED');s,initial,meanings,steps,raw1=first(e)
+        packet1=packet(s,s.findings[-1]);args,products=open_again(s,e,meanings)
+        old=weakref.ref(s);del s;gc.collect();assert old() is None
+        r=resume(*args,products=products,**pinned(raw1));s=r.study
+        assert s.calls==0 and r.historical_calls==1
+>       assert recipe(s,initial,steps)==raw1 # exact unchanged re-emission
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       assert '{"final":{"e...observed"}}]}' == '{"final":{"e...observed"}}]}'
+E         
+E         Skipping 3769 identical leading characters in diff, use -v to show
+E         Skipping 6831 identical trailing characters in diff, use -v to show
+E         - al_calls":1,"initial
+E         ?           ^
+E         + al_calls":0,"initial
+E         ?           ^
+
+test_continuing_reentry.py:45: AssertionError
+=========================== short test summary info ============================
+FAILED test_continuing_reentry.py::test_continued_acquisition_after_cold_resume - assert '{"final":{"e...observed"}}]}' == '{"final":{"e...observed"}}]}'
+  
+  Skipping 3769 identical leading characters in diff, use -v to show
+  Skipping 6831 identical trailing characters in diff, use -v to show
+  - al_calls":1,"initial
+  ?           ^
+  + al_calls":0,"initial
+  ?           ^
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed in 2.76s
