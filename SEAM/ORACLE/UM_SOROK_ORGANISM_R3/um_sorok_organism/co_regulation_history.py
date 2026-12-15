@@ -913,6 +913,114 @@ def exercised_coregulation_sources(owner, location, before_clock, episode_refs=N
     return sorted(out,key=lambda x:(x['clock'],x['id']),reverse=True)
 
 
+def joined_particular_affect_coregulation_sources(owner,rows):
+    """A formed meaning of the actual fulfilled call may enter a new activity.
+
+    Preserve the independent unjoined exercise source. Neither a related
+    affect merely in inventory nor an affect formed at a different call is
+    a witness of this particular conjunction. No new form is mandated.
+    """
+    from .expectation_afterlife import lived_affect_standing
+    forms=owner.get('forms',{}) if isinstance(owner,dict) else owner.forms
+    aid=owner['id'] if isinstance(owner,dict) else owner.actor
+    out=[]
+    def call(q):return {k:v for k,v in q.items() if k not in ('id','as_of_clock')}
+    for row in rows:
+        for fid,f in sorted(forms.items()):
+            a=f.get('lived_affect') or {};b=a.get('basis') or {}
+            if (f.get('id')!=fid or a.get('actor')!=aid or row.get('actor')!=aid
+                    or b.get('source_kind')!='PARTICULAR_CALL_RECEIVED_RELIEF_AFFECT'
+                    or b.get('current_event_ref')!=row['event_ref']
+                    or b.get('current_experience_ref')!=row['experience_ref']
+                    or b.get('clock')!=row['clock'] or b['clock']>=row['as_of_clock']):
+                continue
+            source=(b.get('particular_call_relief_source') or {}).get('exercised_coregulation_source')
+            if (not isinstance(source,dict) or call(source)!=call(row)
+                    or not lived_affect_standing(owner,f)):continue
+            basis={**{k:copy(v) for k,v in row.items() if k!='id'},
+                   'base_exercised_coregulation_ref':row['id'],
+                   'joined_particular_affect':{'form_ref':fid,'affect_digest':digest(a),
+                       'origin_event_ref':row['event_ref'],'origin_experience_ref':row['experience_ref'],
+                       'not_causal_determination_or_future_ability':True}}
+            out.append({'id':stable_id('exercised_coregulation_particular_affect_source',basis),**basis})
+    return out
+
+
+def joined_particular_unfinished_affect_sources(owner,location,before_clock,episode_refs=None):
+    """A constituted meaning of an unfinished own call, not completed care.
+
+    No positive relief is attributed to the call. Its received unfinished
+    sign and any aggregate ancestry remain indispensable; new receiving
+    means must be independently exercised.
+    """
+    from .expectation_afterlife import lived_affect_standing
+    def get(k,default=None):
+        return owner.get(k,default) if isinstance(owner,dict) else getattr(owner,k,default)
+    aid=get('id',get('actor'));out=[]
+    if type(before_clock) is not int or type(location) is not str:return []
+    for fid,f in sorted(get('forms',{}).items()):
+        a=f.get('lived_affect') or {};b=a.get('basis') or {}
+        if (f.get('id')!=fid or a.get('actor')!=aid or b.get('actor')!=aid
+                or b.get('source_kind')!='PARTICULAR_CALL_NONRESPONSE_AFFECT'
+                or b.get('location')!=location or type(b.get('clock')) is not int
+                or b['clock']>=before_clock or not lived_affect_standing(owner,f)):continue
+        source=b.get('particular_call_nonresponse_source',{})
+        q=source.get('qualified_unfinished_call',{})
+        if (q.get('event_ref')!=b['current_event_ref'] or q.get('clock')!=b['clock']
+                or (episode_refs is not None and q.get('episode_ref') not in episode_refs)):continue
+        orientations=[o for o in get('co_regulation_orientations',[]) if o.get('id')==source.get('orientation_ref')
+                      and o.get('actor')==aid]
+        if len(orientations)!=1:continue
+        o=orientations[0];rr=[r for r in o.get('response_history',[]) if r.get('id')==source.get('response_ref')
+                             and r.get('experience_ref')==b['current_experience_ref']]
+        if len(rr)!=1 or qualified_unfinished_call(owner,o,rr[0])!=q:continue
+        aggregate=source.get('original_aggregate_care_basis',[])
+        if [r['period_ref'] for r in aggregate]!=o.get('source_care_period_refs',[]):continue
+        basis={'actor':aid,'orientation_ref':o['id'],'caregiver_ref':o['caregiver_ref'],
+               'event_ref':b['current_event_ref'],'experience_ref':b['current_experience_ref'],
+               'episode_ref':q['episode_ref'],'response_ref':rr[0]['id'],'location':location,'clock':b['clock'],
+               'as_of_clock':before_clock,'particular_unfinished_call':copy(q),
+               **({'aggregate_origin_care_refs':[r['period_ref'] for r in aggregate],
+                   'aggregate_origin_care_digests':[r['period_digest'] for r in aggregate]} if aggregate else {}),
+               'joined_particular_affect':{'form_ref':fid,'affect_digest':digest(a),
+                   'origin_event_ref':b['current_event_ref'],'origin_experience_ref':b['current_experience_ref'],
+                   'not_causal_determination_or_future_ability':True},
+               'not_knowledge_of_other_motive_or_future_response':True,
+               'not_a_completed_care_response_or_received_relief':True}
+        out.append({'id':stable_id('exercised_unfinished_call_particular_affect_source',basis),**basis})
+    return sorted(out,key=lambda q:(q['clock'],q['id']),reverse=True)
+
+
+def contrasted_particular_call_sources(owner,location,before_clock):
+    """Two actually lived, differently settled solicitations, both affectively formed.
+
+    No equivalence of subjective meanings to objective outcomes, no imposed
+    attachment classification or reconciliation. A new act may draw upon both.
+    Each component retains its exact episode, affect and material ancestry.
+    """
+    fulfilled=joined_particular_affect_coregulation_sources(owner,
+        exercised_coregulation_sources(owner,location,before_clock))
+    unfinished=joined_particular_unfinished_affect_sources(owner,location,before_clock)
+    out=[]
+    for a in fulfilled[:8]:
+        for b in unfinished[:8]:
+            if any(a.get(k)!=b.get(k) for k in ('actor','orientation_ref','caregiver_ref','location','as_of_clock',
+                    'aggregate_origin_care_refs','aggregate_origin_care_digests')):continue
+            if (a['event_ref']==b['event_ref'] or a['episode_ref']==b['episode_ref']
+                    or a['clock']==b['clock']
+                    or a['joined_particular_affect']['form_ref']==b['joined_particular_affect']['form_ref']):continue
+            first,last=sorted((a,b),key=lambda q:q['clock'])
+            basis={k:copy(last[k]) for k in ('actor','orientation_ref','caregiver_ref','location','as_of_clock',
+                'clock','event_ref','experience_ref','episode_ref','response_ref')}
+            for k in ('aggregate_origin_care_refs','aggregate_origin_care_digests'):
+                if k in last:basis[k]=copy(last[k])
+            basis.update(contrasted_particular_call_sources=[copy(first),copy(last)],
+                not_causal_determination_or_reconciliation=True,
+                not_knowledge_of_other_motive_or_future_response=True)
+            out.append({'id':stable_id('contrasted_particular_call_affect_source',basis),**basis})
+    return sorted(out,key=lambda q:(q['clock'],q['id']),reverse=True)
+
+
 def possible_exercised_coregulation_sources(actor, experience, event_ref):
     # Fresh independently selected performed receiving act, not passive care or
     # a same-event claim. The existing formation owner qualifies its means.
@@ -921,7 +1029,8 @@ def possible_exercised_coregulation_sources(actor, experience, event_ref):
             or sel.get('status')!='ACTOR_POLICY_PRACTICAL_ATTEMPT' or sel.get('possible_end_trial')
             or experience.get('own_action') in (None,'SIGNAL','WAIT')):return []
     rows=exercised_coregulation_sources(actor,experience['location'],experience['clock'])
-    if not rows:return []
+    unfinished=joined_particular_unfinished_affect_sources(actor,experience['location'],experience['clock'])
+    if not rows and not unfinished:return []
     from .expectation_afterlife import _affect_receiving_episode
     if not _affect_receiving_episode(actor,event_ref,experience['ref']):return []
     # One most recent qualified exercise per particular orientation.
@@ -930,7 +1039,10 @@ def possible_exercised_coregulation_sources(actor, experience, event_ref):
         if row['orientation_ref'] in seen:continue
         seen.add(row['orientation_ref']);out.append(row)
         if len(out)==8:break
-    return out
+    # Keep the original per-orientation offer intact. An older actual
+    # fulfilled call with a formed meaning may remain available alongside
+    # the most recent unjoined call.
+    return out+joined_particular_affect_coregulation_sources(actor,rows)[:8]+unfinished[:8]+contrasted_particular_call_sources(actor,experience['location'],experience['clock'])[:8]
 
 
 def exercised_coregulation_uses_standing(owner, formation):
@@ -944,4 +1056,17 @@ def exercised_coregulation_uses_standing(owner, formation):
     if (not ep or ep.get('clock')!=use.get('as_of_clock') or ep.get('location')!=use.get('location')
             or ep.get('actor_felt_attempt') in (None,'SIGNAL','WAIT') or not formation.get('received_signs')
             or not {x['ref'] for x in formation['received_signs']}<=set(ep.get('received_sign_refs',[]))):return False
-    return use in exercised_coregulation_sources(owner,use['location'],use['as_of_clock'],[use['episode_ref']])
+    if 'contrasted_particular_call_sources' in use:
+        return any(use==q and {x['episode_ref'] for x in q['contrasted_particular_call_sources']}<=prior
+            and {x['joined_particular_affect']['form_ref'] for x in q['contrasted_particular_call_sources']}<=set(formation.get('source_form_refs',[]))
+            for q in contrasted_particular_call_sources(owner,use['location'],use['as_of_clock']))
+    if 'particular_unfinished_call' in use:
+        join=use.get('joined_particular_affect')
+        return (isinstance(join,dict) and join.get('form_ref') in formation.get('source_form_refs',[])
+                and use in joined_particular_unfinished_affect_sources(owner,use['location'],use['as_of_clock'],[use['episode_ref']]))
+    rows=exercised_coregulation_sources(owner,use['location'],use['as_of_clock'],[use['episode_ref']])
+    if 'joined_particular_affect' in use:
+        join=use['joined_particular_affect']
+        return (isinstance(join,dict) and join.get('form_ref') in formation.get('source_form_refs',[])
+                and use in joined_particular_affect_coregulation_sources(owner,rows))
+    return use in rows
