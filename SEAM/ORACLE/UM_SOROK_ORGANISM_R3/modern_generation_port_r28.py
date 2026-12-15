@@ -688,11 +688,14 @@ TITLE_RESPONSES=frozenset(("ACCEPT_OBJECT_TITLE","DECLINE_OBJECT_TITLE"))
 def title_price(v):
     return type(v) in (int,float) and isfinite(v) and v>=0
 
-def fresh_own_courses(packet,actor,rows,*,project_required=False):
+def fresh_own_courses(packet,actor,rows,*,project_required=False,runtime_issued_only=False):
     """Same exact current roster agreement; local linear read for many rows.
 
     A duplicate in ANY owner roster remains disqualifying. No retained
     index, actor state, previous-call reuse or new practical alternative.
+    The default still requires wider situated agreement. Explicit runtime-issued
+    pair refinements use only the two actual issued rosters; the wider field
+    may precede runtime annotation and can never supply a new issued option.
     """
     if packet.get("requesting_actor") is not None or packet.get("actor",{}).get("id")!=actor:return []
     access=packet.get("accessible",{});situated=packet.get("situated",{})
@@ -710,11 +713,12 @@ def fresh_own_courses(packet,actor,rows,*,project_required=False):
         return (a for o in roster if isinstance(o,dict) for a in o.get("practical_alternatives",[])
                 if isinstance(a,dict))
     needed={q["option_id"] for q in candidates}
+    rosters=(flat,nested_rows(issued)) if runtime_issued_only else (flat,nested_rows(issued),nested_rows(wider))
     if len(needed)==1:
         # Single candidate: preserve the inexpensive direct equality path.
         ident=candidates[0]["option_id"]
         matches=[[a for a in roster if isinstance(a,dict) and a.get("option_id")==ident]
-                 for roster in (flat,nested_rows(issued),nested_rows(wider))]
+                 for roster in rosters]
         if any(len(m)!=1 for m in matches):return []
         return [q for q in candidates if all(m[0]==q for m in matches)]
     def index(roster):
@@ -725,7 +729,7 @@ def fresh_own_courses(packet,actor,rows,*,project_required=False):
             if not isinstance(ident,str) or ident not in needed:continue
             hits[ident]=None if ident in hits else row
         return hits
-    indexes=[index(flat),index(nested_rows(issued)),index(nested_rows(wider))]
+    indexes=[index(roster) for roster in rosters]
     return [q for q in candidates if all(m.get(q["option_id"])==q for m in indexes)]
 
 

@@ -1018,7 +1018,7 @@ _SITUATED_SHARED_FIELDS=frozenset((
     "anticipated_difference","course_historical_currents","course_affective_organizations",
     "acquired_object_orientations","situated_component_facility","practical_exercise_sources",
     "historical_support_statuses","practical_aggregate_sources","basis","support_currents",
-    "opposed_currents","practical_objects","motive_hypotheses","recruitment_pressures",
+    "opposed_currents","practical_objects","motive_hypotheses","recruitment_pressures","interactivity_currents",
     "personally_received_singing_contexts","occasion_terms","prior_own_lived_occasion_refs",
 ))
 
@@ -1668,25 +1668,17 @@ def actor_attempt_index_instructions(packet):
 
 def _material_cultural_current_pair(packet,selected,other):
     """Both native courses must be present in the same immutable own roster."""
-    actor=packet.get("actor",{}).get("id");access=packet.get("accessible",{})
-    situated=packet.get("situated",{});clock=access.get("world_clock")
-    flat=packet.get("practical_options",[]);nested=[q for o in packet.get("options",[])
-        if type(o) is dict for q in o.get("practical_alternatives",[]) if type(q) is dict]
-    if (not isinstance(actor,str) or not actor or packet.get("requesting_actor") is not None
-            or access.get("actor")!=actor or situated.get("actor")!=actor
-            or type(clock) is not int or situated.get("clock")!=clock
-            or type(selected) is not dict or type(other) is not dict
+    from modern_generation_port_r28 import fresh_own_courses
+    actor=packet.get("actor",{}).get("id")
+    if (not isinstance(actor,str) or not actor or type(selected) is not dict or type(other) is not dict
             or {selected.get("operation"),other.get("operation")}!={"WORK","SING"}
             or selected.get("project_id")==other.get("project_id")):return False
     for row in (selected,other):
-        if (not isinstance(row.get("project_id"),str) or not row["project_id"]
-                or row.get("actor")!=actor or row.get("as_of_clock")!=clock
-                or row.get("binding_status")!="NO_ADDRESSED_PARTY"
-                or row.get("world_request")!={"operation":row["operation"],"addressed_party_ref":None,"material_object_ref":None}
-                or not isinstance(row.get("option_id"),str)
-                or any([q for q in roster if type(q) is dict and q.get("option_id")==row["option_id"]]!=[row]
-                       for roster in (flat,nested))):return False
-    return True
+        if (row.get("binding_status")!="NO_ADDRESSED_PARTY"
+                or row.get("world_request")!={"operation":row["operation"],"addressed_party_ref":None,"material_object_ref":None}):return False
+    # Native runtime can annotate the issued options after wider composition.
+    # It is precisely the same flat/nested equality used by this pair ABI.
+    return fresh_own_courses(packet,actor,[selected,other],project_required=True,runtime_issued_only=True)==[selected,other]
 
 def _lower_material_cultural_selection(packet,response):
     s=response["selection"];which="deferred_index" if "deferred_index" in s else "relation_index"

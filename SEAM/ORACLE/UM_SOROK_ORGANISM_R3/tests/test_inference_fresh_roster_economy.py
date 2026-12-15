@@ -77,3 +77,16 @@ class FreshRosterEconomy(unittest.TestCase):
         self.assertEqual(fresh_own_courses(p,"a",rows),rows)
         p["options"][0]["practical_alternatives"].pop(0)
         self.assertEqual(fresh_own_courses(p,"a",rows),rows[1:])
+
+    def test_runtime_issued_pair_scope_reuses_linear_reader(self):
+        p=specimen(256);candidates=[dict(q) for q in p["practical_options"][::4]]
+        CountedRow.reads=0
+        self.assertEqual(fresh_own_courses(p,"a",candidates,runtime_issued_only=True),candidates)
+        self.assertEqual(CountedRow.reads,2*256)
+        p["situated"]["candidate_actions"]=[]
+        self.assertEqual(fresh_own_courses(p,"a",candidates),[])
+        self.assertEqual(fresh_own_courses(p,"a",candidates,runtime_issued_only=True),candidates)
+        p["options"][0]["practical_alternatives"].append(deepcopy(candidates[0]))
+        self.assertEqual(fresh_own_courses(p,"a",candidates,runtime_issued_only=True),candidates[1:])
+        p["practical_options"]=[q for q in p["practical_options"] if q["option_id"]!=candidates[1]["option_id"]]
+        self.assertEqual(fresh_own_courses(p,"a",candidates,runtime_issued_only=True),candidates[2:])
