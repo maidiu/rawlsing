@@ -597,9 +597,13 @@ def test_delivery_succession():
     future = {k for k,a in f.rules.items() if a.at>7}
     accounts = {r for k in future for m in (f.rules[k].requires,f.rules[k].uses,
                                            f.rules[k].yields) for r in m}
-    def assess(before,transfers):
+    def assess(before,transfers,discover=False):
         change = Succession(identity(before),identity(new),tuple((k,k) for k in sorted(future)),
             tuple((k,k) for k in sorted(accounts)),transfers,"generated continued accounts")
+        if discover:
+            from mastra.succession import handovers
+            return handovers(before,new,change,{"teacher":(("teach",),)},given=(private,),
+                admitted=(*before.records,*new.records,private,change))[0]
         revision = revise(before,new,change,given=(private,),
             admitted=(*before.records,*new.records,private,change))
         return revision.inquiry.prospects({"teacher":(("teach",),)},given=revision.given,
@@ -611,3 +615,8 @@ def test_delivery_succession():
     assert assess(old,(replace(transfer,at=10),)).guaranteed_same==0
     with pytest.raises(Held,match="undelivered"):
         assess(edition("first",7,"registrar",8,False),(transfer,))
+
+    ((question,),) = assess(old,(),True)
+    assert (question.channel,question.audience,question.by)==(0,"board",9)
+    assert assess(old,(transfer,),True)==((),)
+    assert assess(edition("first",7,"registrar",8,False),(),True)==()

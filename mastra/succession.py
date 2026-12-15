@@ -251,3 +251,59 @@ def standing_account(earlier,later,cut,old_name,new_name):
     if original!=proposed:
         raise Held("different historical award")
     return new,old
+
+
+@dataclass(frozen=True)
+class HandoverQuestion:
+    predecessor: str
+    successor: str
+    channel: int
+    audience: str
+    by: int
+
+
+def handovers(before,after,change,demands,*,admitted,given=(),budget=128):
+    """Which old channels, if made available, could secure all roles?
+
+    Reuse the warranted splice once. Hypothetical unconditional access
+    preserves the old delivery conditions. No new Transfer is admitted.
+    """
+    from mastra.predict import monotone_boundary
+    if type(budget) is not int or budget<1 or not demands:
+        raise ValueError("positive search limit and explicit roles required")
+    demands = {r:tuple(map(tuple,paths)) for r,paths in demands.items()}
+    result = revise(before,after,change,admitted=admitted,given=given)
+    q = result.inquiry
+    cut = before.records[0].through
+    end = q.records[0].through
+    f = q.fields[0]
+    menu = {}
+    for i,n in enumerate(before.notices):
+        if n.at>cut:
+            continue
+        for k,desk in q.offices:
+            at = f.rules[k].at
+            if at<=end or any(t.channel==i and t.audience==desk and not t.via and t.at<=at
+                              for t in change.transfers):
+                continue
+            question = HandoverQuestion(change.before,change.after,i,desk,at)
+            if question not in menu and len(menu)>=budget:
+                raise Held("incomplete handover menu")
+            menu[question] = replace(n,at=at,audience=desk,source="hypothetical handover")
+    keys = tuple(menu)
+    cache = {}
+    def trial(indices):
+        if indices not in cache:
+            if len(cache)>=budget:
+                return None
+            proposed = replace(q,notices=q.notices+tuple(menu[keys[i]] for i in indices))
+            answer = proposed.prospects(demands,given=result.given,
+                                        admitted=result.admitted,withdrawn=())
+            cache[indices] = answer.security.guaranteed_same
+        return cache[indices]
+    good,bad,todo = monotone_boundary(tuple(range(len(keys))),trial,lambda n:n==len(demands))
+    if todo is not None:
+        raise Held("incomplete handover search")
+    def questions(rows):
+        return tuple(tuple(keys[i] for i in indices) for indices,_ in rows)
+    return questions(good),questions(bad)
