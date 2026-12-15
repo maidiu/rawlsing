@@ -196,11 +196,22 @@ def exercised_formation_source_rows(owner,form,location,before_clock,episode_ref
 
 
 
-def _ordinary_turn_binding(actor,clock,obj):
-    if type(obj) is not str or not obj or type(clock) is not int:return None
-    cue='ordinary_option:material_object_visible:'+obj+':'+str(clock)+':TURN_OBJECT:None'
+# Shared existing same-site, visibly received material operations. Mark
+# authorship/erasure and intersite carriage need their own receipt courts.
+_FORM_ORDINARY_OPERATIONS=frozenset(('TURN_OBJECT','PLACE_OBJECT'))
+
+
+def _ordinary_act_binding(actor,clock,obj,op,target):
+    if (type(obj) is not str or not obj or type(clock) is not int
+            or op not in _FORM_ORDINARY_OPERATIONS
+            or (op=='TURN_OBJECT' and target is not None)
+            or (op=='PLACE_OBJECT' and (type(target) is not str or not target))):return None
+    cue=f'ordinary_option:material_object_visible:{obj}:{clock}:{op}:{target}'
+    # Preserve C64 turn identity. Placement's selected physical destination
+    # is not a person, a grant, or evidence of recognizing the arrangement.
     return {'material_object_ref':obj,'option_cue_ref':cue,
-            'option_ref':stable_id('ordinary_practical_option',{'actor':actor,'cue':cue})}
+            'option_ref':stable_id('ordinary_practical_option',{'actor':actor,'cue':cue}),
+            **({'selected_material_target':target} if target is not None else {})}
 
 
 def project_free_exercise_binding(alt,actor,clock,op):
@@ -216,47 +227,50 @@ def project_free_exercise_binding(alt,actor,clock,op):
             and alt.get('grounds_status')=='EXPLORATORY_OR_UNRESOLVED_PROJECT_END'
             and req=={'operation':op,'addressed_party_ref':None,'material_object_ref':None}
             and alt.get('option_id')==stable_id('practical_option',{'actor':actor,'clock':clock,'action':op,'project_ref':None})):return {}
-    if (op!='TURN_OBJECT' or alt.get('binding_status')!='CURRENT_ORDINARY_OBJECT_NOT_ASSUMED_MOTIVE'
+    if (op not in _FORM_ORDINARY_OPERATIONS or alt.get('binding_status')!='CURRENT_ORDINARY_OBJECT_NOT_ASSUMED_MOTIVE'
             or alt.get('grounds_status')!='ACTOR_ACCESSIBLE_ORDINARY_OBJECT_COURSE'
             or set(req)!={'operation','addressed_party_ref','material_object_ref'}
-            or req.get('operation')!=op or req.get('addressed_party_ref') is not None):return None
-    b=_ordinary_turn_binding(actor,clock,req.get('material_object_ref'))
+            or req.get('operation')!=op):return None
+    b=_ordinary_act_binding(actor,clock,req.get('material_object_ref'),op,req.get('addressed_party_ref'))
     return {'ordinary_object_binding':b} if b and b['option_ref']==alt.get('option_id') else None
 
 
-def _own_ordinary_turn_receipt(owner,ep,*,binding=None):
+def _own_ordinary_act_receipt(owner,ep,*,binding=None):
     """Personally received successful own material variation, not present state."""
-    if ep.get('actor_felt_attempt')!='TURN_OBJECT' or type(ep.get('clock')) is not int:return None
+    op=ep.get('actor_felt_attempt');target=ep.get('selected_addressed_party_ref')
+    if op not in _FORM_ORDINARY_OPERATIONS or type(ep.get('clock')) is not int:return None
     aid=_get(owner,'id',_get(owner,'actor'))
     from .material_investments import _material_variation_course
     signs={q.get('cue_ref') for q in ep.get('personally_perceived_sign_sources',[])
-           if q.get('kind')=='performed_turn_object' and q.get('source_actor')==aid}
+           if q.get('kind')=='performed_'+op.lower() and q.get('source_actor')==aid}
     rows=[]
     for obj in {q.get('material_object_ref') for q in _get(owner,'object_encounters',[])
                 if q.get('event_ref')==ep.get('event_ref') and q.get('perceived_cue_ref') in signs}:
-        b=_ordinary_turn_binding(aid,ep['clock']-1,obj)
+        b=_ordinary_act_binding(aid,ep['clock']-1,obj,op,target)
         if not b or b['option_ref']!=ep.get('selected_practical_option_ref') or (binding is not None and b!=binding):continue
         for q in _material_variation_course(owner,obj,limit=None):
             v=q['received_material_variation']
             if (q['event_ref']==ep['event_ref'] and q['experience_ref']==ep['experience_ref']
-                    and q['own_attempt_as_felt']=='TURN_OBJECT' and v.get('source_actor_as_received')==aid):
+                    and q['own_attempt_as_felt']==op and v.get('source_actor_as_received')==aid):
                 rows.append({'binding':b,'encounter_ref':q['encounter_ref'],'encounter_digest':q['encounter_digest'],
                              'received_material_variation':copy(v)})
     return _unique(rows)
 
 
-def _ordinary_turn_world_receipt(world,owner,ep,occurrence,local):
+def _ordinary_act_world_receipt(world,owner,ep,occurrence,local):
     if not local:return None
     b=local['binding'];v=local['received_material_variation'];obj=world.get('material_objects',{}).get(b['material_object_ref'])
-    if (not obj or occurrence.get('object_ref')!=b['material_object_ref'] or occurrence.get('target') is not None
+    op=ep.get('actor_felt_attempt');target=b.get('selected_material_target')
+    if (not obj or occurrence.get('object_ref')!=b['material_object_ref'] or occurrence.get('target')!=target
             or occurrence.get('ordinary_object_act_ref')!=v.get('act_ref')):return None
     from .material_objects import ordinary_object_state,ordinary_glance_features
     try:
         if ordinary_object_state(world,obj) is None:return None
         act=_unique([q for q in obj.get('ordinary_handling_history',[]) if q.get('id')==v['act_ref']])
         if (not act or act.get('participant')!=ep['actor'] or act.get('participant_kind')!='ACTOR'
-                or act.get('operation')!='TURN_OBJECT' or act.get('clock')!=ep['clock']
-                or act.get('target') is not None or act['after']['location']!=ep['location']
+                or act.get('operation')!=op or act.get('clock')!=ep['clock']
+                or act.get('target')!=target or act['after']['location']!=ep['location']
+                or (op=='PLACE_OBJECT' and (act['after']['surface']!=target or act['before']['surface']==target))
                 or ordinary_glance_features(obj['ordinary_handling']['faces'][act['after']['face']])!=v['surface']):return None
     except (ValueError,TypeError,KeyError,IndexError):return None
     return {'act_ref':act['id'],'act_digest':digest(act),'personal_receipt':copy(local),
@@ -313,7 +327,7 @@ def project_free_formation_source_rows(owner,form,location,before_clock,episode_
                 or clock>=before_clock or ev==formation.get('event') or op not in formation.get('qualified_operations',[])
                 or ep.get('selection_source')!='ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE'
                 or ep.get('selected_project_refs')!=[] or ep.get('selected_possible_end_trial_ref')
-                or ep.get('selected_addressed_party_ref') is not None
+                or (ep.get('selected_addressed_party_ref') is not None and op!='PLACE_OBJECT')
                 or ep.get('id')!=stable_id('personally_lived_genesis_episode',{'actor':aid,'event':ev,'experience':ex})
                 or (episode_refs is not None and ep.get('id') not in episode_refs)):continue
         path=_unique([q for q in paths if q.get('event')==ev and q.get('experience_ref')==ex])
@@ -323,10 +337,11 @@ def project_free_formation_source_rows(owner,form,location,before_clock,episode_
         opt=stable_id('practical_option',{'actor':aid,'clock':clock-1,'action':op,'project_ref':None})
         object_receipt=None;binding={}
         if isinstance(use,dict) and 'ordinary_object_binding' in use:
-            if op!='TURN_OBJECT' or not isinstance(use['ordinary_object_binding'],dict):continue
-            object_receipt=_own_ordinary_turn_receipt(owner,ep,binding=use['ordinary_object_binding'])
+            if op not in _FORM_ORDINARY_OPERATIONS or not isinstance(use['ordinary_object_binding'],dict):continue
+            object_receipt=_own_ordinary_act_receipt(owner,ep,binding=use['ordinary_object_binding'])
             if not object_receipt:continue
             binding={'ordinary_object_binding':object_receipt['binding']};opt=object_receipt['binding']['option_ref']
+        elif ep.get('selected_addressed_party_ref') is not None:continue
         if (not isinstance(use,dict) or w.get('policy_path')!='SEMANTIC_EXPLICIT_PROJECT_FREE_FORM_EXERCISE_NOT_CAUSAL_PROOF'
                 or w.get('actor')!=aid or w.get('as_of_clock')!=clock-1 or w.get('chosen_operation')!=op
                 or w.get('selected_project_refs')!=[] or w.get('recruited_ground_refs_at_choice')!=[fid]
@@ -408,7 +423,7 @@ def qualified_exercised_occurrence(world,owner,use):
        'occurrence_clock':ep['clock'],'occurrence_digest':digest(occurrence),
        'not_settled_domain_effect_or_permission':True,'grade':GRADE}
     if 'ordinary_object_receipt' in use:
-        material=_ordinary_turn_world_receipt(world,owner,ep,occurrence,use['ordinary_object_receipt'])
+        material=_ordinary_act_world_receipt(world,owner,ep,occurrence,use['ordinary_object_receipt'])
         if not material:return None
         b['ordinary_object_occurrence']=material
     return {'id':stable_id('exercised_formation_occurrence',b),**b}
@@ -436,8 +451,8 @@ def _exact_receiving_world_occurrence(world,owner,event,experience_ref,*,qualify
        'own_sign_ref':sign['cue_ref'],'occurrence_digest':digest(occurrence),
        'selected_project_refs':copy(ep.get('selected_project_refs',[])),
        'not_settled_domain_effect_or_permission':True}
-    if op=='TURN_OBJECT' and qualify_ordinary_object:
-        material=_ordinary_turn_world_receipt(world,owner,ep,occurrence,_own_ordinary_turn_receipt(owner,ep))
+    if op in _FORM_ORDINARY_OPERATIONS and qualify_ordinary_object:
+        material=_ordinary_act_world_receipt(world,owner,ep,occurrence,_own_ordinary_act_receipt(owner,ep))
         if not material:return None
         b['ordinary_object_occurrence']=material
     return {'id':stable_id('exact_formation_receiving_occurrence',b),**b}
@@ -580,7 +595,7 @@ def exact_world_composition_standing(owner,form,formation):
             or (formation.get('new_undertaking_ref') and not r.get('selected_project_refs'))):return False
     if formation.get('ordinary_receiving_occurrence_required') and 'ordinary_object_occurrence' not in r:return False
     if 'ordinary_object_occurrence' in r:
-        local=_own_ordinary_turn_receipt(owner,ep)
+        local=_own_ordinary_act_receipt(owner,ep)
         if not local or not isinstance(r['ordinary_object_occurrence'],dict) or r['ordinary_object_occurrence'].get('personal_receipt')!=local:return False
     for u in uses:
         q=sources[u['source_form_ref']]
@@ -1012,7 +1027,9 @@ def _exercise_ingredient_offer(owner,form,use):
             **({'refunctioned_undertaking_at_exercise':copy(use['project_refunctioning_at_choice'])} if 'project_refunctioning_at_choice' in use else {}),
             'exercise_received_signs':received,
             **({'ordinary_object_exercise_as_received':{'material_object_ref':use['ordinary_object_receipt']['binding']['material_object_ref'],
-                'variation':copy(use['ordinary_object_receipt']['received_material_variation'])}} if 'ordinary_object_receipt' in use else {}),
+                'variation':copy(use['ordinary_object_receipt']['received_material_variation']),
+                **({'selected_material_target':use['ordinary_object_receipt']['binding']['selected_material_target']}
+                   if 'selected_material_target' in use['ordinary_object_receipt']['binding'] else {})}} if 'ordinary_object_receipt' in use else {}),
             'exercise_anchor_sign_refs':copy(use['received_sign_refs']),
             **({'acquisition_apprehension_ancestry':apprehension} if apprehension is not None else {}),
             **({'semantic_substance_at_exercise':copy(use['semantic_substance_at_choice'])}
@@ -1051,6 +1068,9 @@ def _exercise_ingredient_signature(use,ingredient):
     signs=sorted({digest({'kind':s.get('kind'),'source_actor':s.get('source_actor'),
                           'tags':sorted({t.casefold() for t in s.get('tags',[]) if isinstance(t,str)})})
                   for s in ingredient['exercise_received_signs']})
+    material=ingredient.get('ordinary_object_exercise_as_received',{})
+    if 'selected_material_target' in material:
+        signs.append(digest({'selected_material_target':material['selected_material_target']}))
     meaning=ingredient.get('semantic_substance_at_exercise')
     revision=ingredient.get('refunctioned_undertaking_at_exercise')
     if revision is not None:meaning={'form_meaning':meaning,'refunctioned_undertaking':revision}
