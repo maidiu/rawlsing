@@ -14,7 +14,21 @@
     "sqlite": "3.46.1",
     "zlib": "1.3.1"
   },
-  "known_output": {},
+  "known_output": {
+    "apply_sha256": "4c1fff1d274049593e370845a9b69c5817503a2f0bf59826c22ef28c263203c2",
+    "archive_bytes": 213380511,
+    "archive_sha256": "1854e335812a14d73f8d771632651dff355ac1617171c939ca0b138d2a3890d3",
+    "db_sha256": "3ff1aa6846e1f9a1fcdfc7728336839b67b8d9d0343c83eca3d447f3c1bc652e",
+    "manifest_sha256": "09fbb960f17b6eb172ab6b7b4704694118c4e1743225047eaa1367b450278c63",
+    "payloads": 1450,
+    "receipt_sha256": "7aa4cc3bdac241c02b78143a8192d0107018a5d7c210439a93db5179666a4294"
+  },
   "source_apply_r88_sha256": "88f249574109d98027aa73d12c648e8de35cd7829e61c088115d02f223e9aa21",
-  "scope": "First execution, exact R88 input. Output not yet authenticated or selected."
+  "scope": "Exact R89 hosted output, permanent replay inputs and known hashes, unselected.",
+  "first_execution": {
+    "run": 49453455644,
+    "job": 152232433413,
+    "artifact": 16838911678,
+    "carrier": "c44a96c7bdd010cab7c8d9b13f56b318e757d51a"
+  }
 }
