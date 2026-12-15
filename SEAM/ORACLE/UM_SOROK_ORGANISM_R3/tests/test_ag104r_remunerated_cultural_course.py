@@ -493,6 +493,10 @@ class RemuneratedCulturalCourse(unittest.TestCase):
                 self.assertEqual((x['attempt'],x['status']),('REST' if formed else 'WAIT','PERFORMED'))
                 stage['generation_later']=False;stage['action']='WAIT'
                 self.assertEqual(r.step('a',requested_action='MOVE',object_ref='home')['status'],'PERFORMED')
+            if standing:
+                # The longer material history has exhausted bodily capacity. Recover
+                # through actual rest before testing the independent contract gate.
+                for _ in range(4):self.assertEqual(r.step('a',requested_action='REST')['status'],'PERFORMED')
             self.assertEqual(r.step('a',requested_action='WORK')['status'],'BLOCKED')
             if qualified:
                 stage.update(choice=None,action='WITHDRAW_FROM_WAGE_WORK');self.assertEqual(r.step('a')['status'],'PERFORMED')
