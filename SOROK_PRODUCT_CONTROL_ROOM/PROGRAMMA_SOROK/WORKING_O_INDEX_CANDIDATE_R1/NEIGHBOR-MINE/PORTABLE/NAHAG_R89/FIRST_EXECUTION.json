@@ -1,0 +1,20 @@
+{
+  "kind": "RUH_R89_FIRST_NATIVE_RECEIVING_NOT_SELECTED",
+  "common_commit": "cf0c9c3aab8be3e2431acd626549312b8ee9c770",
+  "plan_blob": "431341869eb2d365f9e4df2686a44170f996cc61",
+  "generator_blob": "2464e91e44d10ff11b9ee5486fa466b11904567a",
+  "base": {
+    "archive_sha256": "14124b64ed2e9140c9d54013b613ae68dbb179bac9fbd944a9da36942fc2a9c8",
+    "manifest": "134dc24c1ca203239de4a2115609a16cab7112d1542edb807d46acbbdbf3c4fc",
+    "db": "ec8a1aff0d8fa78fe3c0771332507b07f560841b3d668a14f7f978ec9eac64f8",
+    "payloads": 1448
+  },
+  "runtime": {
+    "python": "3.13.5",
+    "sqlite": "3.46.1",
+    "zlib": "1.3.1"
+  },
+  "known_output": {},
+  "source_apply_r88_sha256": "88f249574109d98027aa73d12c648e8de35cd7829e61c088115d02f223e9aa21",
+  "scope": "First execution, exact R88 input. Output not yet authenticated or selected."
+}
