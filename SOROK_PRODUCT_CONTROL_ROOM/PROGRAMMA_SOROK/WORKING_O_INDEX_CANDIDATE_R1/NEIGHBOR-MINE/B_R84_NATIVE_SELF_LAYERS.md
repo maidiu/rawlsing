@@ -1,0 +1,13 @@
+# B R84/R85 follow-on 9 — native distinct acquired organizations, independent refunctioning
+2026-12-14 ET. Independent B, R37 3d9e8bbb36a1f271f62dcb7864f0b53b1e6aa13f authenticated exact unchanged source. Driver native_self_layers.py Git 1e2f768870561d9a254e169f4771b8d3f8678894; PYTHONPATH=source python native_self_layers.py and -O; stdout both SHA256 93d5e04d3d2ba8bd78d2fe38c4c887b17538fe906f8ffbdeb39e8acdf7b39e66. Four actual life arms per mode, 8 total, 24 commits each; actual independently performed six-or-five elected WORK (and WAIT on parent-only arm), recovery intervals externally requested. No model calls, no synthetic history, no owner writes.
+ 
+Three actual elected WORK episodes, R25 third acquired APPROACH. Fourth elected WORK actual exercise, acquire a distinct operative self-account WITHHOLD grounded in the earlier orientation; both operative currents coexist. Fifth elected WORK supplies actual later revision occasion. Existing generic R19 revise_orientation/revise_operative_self paths, NOT typed private/self/relief revision. Four independent callback decisions: abstain, inhibit origin, inhibit derived self, inhibit both. At revision cutoff all world digests identical 55b88b2aefa3dd0535f4855b4cfda197d3312ccd72b72cd7ae626d254002a9d1, history except exact revision lists conserved. Cold reopen. Cue-cut pressure projection and subsequent actual actor-attempt callback constrained to current issued work project or WAIT.
+ 
+| Optional refunctioning | Subsequent currents | Later actual WORK option | Later activity | Cash |
+|---|---|---:|---|---:|
+| no revision | origin APPROACH + self WITHHOLD | 1 | WORK | 1.50 |
+| origin only | self WITHHOLD | 0 | WAIT | 1.25 |
+| derived self only | origin APPROACH | 1 | WORK | 1.50 |
+| both | none | 1 | WORK | 1.50 |
+ 
+Conserved origin and descendant not automatically erased, linked origin does not determine descendant's orientation or current. No psychological determinant assumed outside exact owner scope. Generic semantic revision proposals not proof of reflective comparison, institutional cause, empirical conversion or clinical mechanism. Tests prove actual native admission/current/conduct at controlled callback, not all typed revision gates or free agency in general. Actual base project itself independently supports work in no-current arm. No new subsystem needed. Rebind B18/B41/B24 R84 exact 8f405b83…,94dd4661…,ab18c404…; R85 prepared. Scope next: typed revision ancestry/reentry exact native life where available, and semantic boundary consumer isolation. Active C RED/H196, wider paired/task/authority/protected hold. A sole common writer.
