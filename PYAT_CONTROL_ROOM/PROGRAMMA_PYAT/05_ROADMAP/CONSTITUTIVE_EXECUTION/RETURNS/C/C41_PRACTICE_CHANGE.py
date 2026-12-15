@@ -83,6 +83,7 @@ class Continuation:
     same_profile: str
     warrant: str
     route_budget: int = 128
+    coverage_budget: int = 0  # zero preserves existential-only reader
 
 
 @dataclass(frozen=True)
@@ -154,6 +155,21 @@ class Explanation:
 
 
 @dataclass(frozen=True)
+class SignatureCoverage:
+    signature: tuple
+    state: str
+    # Exact projected hypothetical historical state, never an observed person.
+    counterhistory: tuple | None = None
+
+
+@dataclass(frozen=True)
+class CourseCoverage:
+    signatures: tuple[SignatureCoverage, ...]
+    states_checked: int
+    quantifier: str = 'FORALL_COMPATIBLE_PROJECTED_PASTS_EXISTS_CONTINUATION'
+
+
+@dataclass(frozen=True)
 class RivalReading:
     menu: Menu
     alternatives: tuple[Explanation, ...]
@@ -165,6 +181,7 @@ class RivalReading:
     identification: str
     grade: str = 'HYPOTHETICAL_ADMITTED_RIVALS__NOT_CAUSAL_IDENTIFICATION'
     answers: tuple[IndependentAnswer, ...] = ()
+    coverage: CourseCoverage | None = None
 
 
 def learned_candidates(discovery):
@@ -278,7 +295,8 @@ def _compare(studies,fields,premise,*,admitted,offers,history_budget,
             or course.premise!=premise or course.model not in admitted or not course.same_profile
             or not course.warrant or not course.demand or len(set(course.demand))!=len(course.demand)
             or len(set(course.withdrawn))!=len(course.withdrawn)
-            or type(course.route_budget) is not int or course.route_budget<1):
+            or type(course.route_budget) is not int or course.route_budget<1
+            or type(course.coverage_budget) is not int or course.coverage_budget<0):
         raise Held('unadmitted prospective continuation')
     relations={}
     if menu is not None:
@@ -374,13 +392,15 @@ def _compare(studies,fields,premise,*,admitted,offers,history_budget,
                 if len(extended)>future.route_budget: raise Held('incomplete prospective route search')
             alternatives=tuple(extended)
         contexts.append((s,f,a,basis,domains,bounds,names,codes,focus,local_offers,alternatives,candidates,
-                         material_offers,participant_offers,future))
+                         material_offers,participant_offers,future,worlds))
     size=0; assignments=0
-    def compile_pair(solver):
+    def compile_pair(solver,include_future=True):
         nonlocal size,assignments
         local=[]; margins={}; selectors=[]
         enable=z.FreshBool('relation_hypotheses') if menu is not None else None
-        for i,(_,f,a,basis,domains,bounds,names,codes,focus,qs,alternatives,candidates,material_offers,participant_offers,future) in enumerate(contexts):
+        for i,(_,f,a,basis,domains,bounds,names,codes,focus,qs,alternatives,candidates,material_offers,participant_offers,future,worlds) in enumerate(contexts):
+            if not include_future:
+                alternatives=tuple((w,None) for w in worlds); future=None
             joint=tuple(dict.fromkeys((*focus,*names)))
             questions=tuple(Event(q,frozenset()) for q in (joint,names,*qs))
             rules,marginal,_,cost,_=_system(domains,basis,bounds,questions,cell_budget-size)
@@ -419,7 +439,16 @@ def _compare(studies,fields,premise,*,admitted,offers,history_budget,
             placed,usage=_assignment(rules,choices,slots,table)
             solver.add(*rules,*(usage[c]<=table[c] for c in table))
             p={tuple(m[v] for m,v in zip(codes,c)):t for c,t in marginal(names).items()}
-            local.append((p,table,chosen,alternatives,placed,past_active))
+            # Same historical projection in both base and continuation copies.
+            # Keep exact joint counts and the prior activity/occupancy bits;
+            # future-only bearers must not alter the historical key.
+            state={}
+            if course is not None and course.coverage_budget:
+                state={('cell',joint,c):v for c,v in table.items()}
+                state.update({('activity',k):z.If(v,1,0) for k,v in past_choices.items()})
+                state.update({('bearer',r,joint,c):z.If(z.And(v,past_active[r]),1,0)
+                              for r in past_active for c,v in placed[r].items()})
+            local.append((p,table,chosen,alternatives,placed,past_active,state))
             margins.update(((i,q),marginal(q)) for q in qs)
             for o in material_offers:
                 margins[o]={k:past_choices[k] for k in o.activities}
@@ -464,7 +493,7 @@ def _compare(studies,fields,premise,*,admitted,offers,history_budget,
     def truth(model,t): return z.is_true(model.eval(t,model_completion=True))
     def witness(local,fs,model):
         rows=[]; continuation=None
-        for p,table,chosen,alternatives,placed,past_active in local:
+        for p,table,chosen,alternatives,placed,past_active,_ in local:
             actual=[(w.prefix,route) for v,(w,route) in zip(chosen,alternatives) if truth(model,v)]
             if len(actual)!=1: raise Held('unresolved compatible material prefix')
             prefix,route=actual[0]
@@ -500,6 +529,8 @@ def _compare(studies,fields,premise,*,admitted,offers,history_budget,
         baseline=witness(local,fs,solver.model())
         solver.add(enable)
     alternatives=[]; keys=indicators(fs,selectors)
+    # Retain the unblocked exact continuation solver, not one chosen witness.
+    future_assertions=tuple(solver.assertions()) if course is not None and course.coverage_budget else ()
     while _check(solver)==z.sat:
         if len(alternatives)>=pattern_budget: raise Held('incomplete comparative pattern search')
         model=solver.model(); alternatives.append(explanation(local,fs,selectors,model))
@@ -516,6 +547,37 @@ def _compare(studies,fields,premise,*,admitted,offers,history_budget,
         rejected,sets,_=separating_sets(s,agreed,lambda m:(explanation(u,x,us,m),explanation(v,y,vs,m)),budget)
         if sets is None: raise Held('incomplete comparative observation separation')
         packages=tuple(tuple(offers[i] for i in sorted(keys)) for keys in sets)
+    coverage=None
+    if future_assertions:
+        historical=z.Solver(); historical.set(timeout=10000)
+        hist,_,hs,he=compile_pair(historical,include_future=False)
+        hf=flags(historical,hist); historical.add(he)
+        extension=z.Solver(); extension.set(timeout=10000); extension.add(*future_assertions)
+        def projection(rows,switches):
+            return {**{(i,*k):v for i,row in enumerate(rows) for k,v in row[-1].items()},
+                    **{('candidate',i,j):z.If(v,1,0) for i,row in enumerate(switches) for j,v in enumerate(row)}}
+        hp,fp=projection(hist,hs),projection(local,selectors)
+        if hp.keys()!=fp.keys(): raise Held('historical projection changed in continuation')
+        possible={(w.pair,w.identity,w.comparison.pattern) for w in alternatives}
+        checked=0; rows={}
+        while _check(historical)==z.sat:
+            if checked>=course.coverage_budget:
+                raise Held('incomplete historical continuation coverage')
+            m=historical.model(); w=explanation(hist,hf,hs,m)
+            signature=(w.pair,w.identity,w.comparison.pattern)
+            state=tuple((k,m.eval(v,model_completion=True).as_long()) for k,v in hp.items())
+            checked+=1
+            # Existence per signature is known from the ordinary course read.
+            # One counterhistory settles the negative universal side for it.
+            if signature not in possible or _check(extension,*(fp[k]==n for k,n in state))==z.unsat:
+                rows[signature]=SignatureCoverage(signature,
+                    'SOME_PASTS_SUPPORT_CONTINUATION' if signature in possible else 'NO_PAST_SUPPORTS_CONTINUATION',state)
+                historical.add(z.Or(*(v!=truth(m,v) for v in indicators(hf,hs))))
+            else:
+                rows[signature]=SignatureCoverage(signature,'EVERY_PAST_SUPPORTS_CONTINUATION')
+                historical.add(z.Or(*(hp[k]!=n for k,n in state)))
+        if not possible<=rows.keys(): raise Held('continuation coverage lost supported signature')
+        coverage=CourseCoverage(tuple(rows[k] for k in sorted(rows,key=repr)),checked)
     if any(capture(s)!=a.snapshot for s,a in zip(studies,premise.arms)):
         raise Held('changed comparative evidence during inquiry')
     identification = ('NO_SURVIVING_HYPOTHESIS' if not alternatives else
@@ -529,7 +591,7 @@ def _compare(studies,fields,premise,*,admitted,offers,history_budget,
                  'SAME_RULE_COMPATIBLE' if 'SAME' in identities else
                  'RULE_CHANGE_REQUIRED_WITHIN_ADMITTED_MENU' if identities=={'DISTINCT'} and 'SAME' in relations.values()
                  else 'CROSS_DATE_IDENTITY_UNRESOLVED')
-    return RivalReading(menu,tuple(alternatives),disposition,baseline,packages,rejected,size,identification,answers=answers)
+    return RivalReading(menu,tuple(alternatives),disposition,baseline,packages,rejected,size,identification,answers=answers,coverage=coverage)
 
 
 @dataclass(frozen=True)
@@ -736,6 +798,9 @@ def _courses(read,courses):
             research=None
         current=keys(research) if research is not None else set()
         if not current<=old: raise Held('continuation changed historical explanation support')
+        if research is not None and research.coverage is not None:
+            if {r.signature for r in research.coverage.signatures}!=old:
+                raise Held('continuation coverage changed historical signature domain')
         state=('NO_SURVIVING_HISTORICAL_HYPOTHESIS' if not old else
                'NO_COMPATIBLE_CONTINUATION' if not current else
                'POSSIBLE_FOR_EACH_EXPLANATORY_SIGNATURE' if current==old else
