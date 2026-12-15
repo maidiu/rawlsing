@@ -1398,6 +1398,31 @@ jobs:
           python -O -m unittest tests.test_inference_m2_shared_material_carrier -v || status=$?
           test "$status" = 0
 
+  ie-m1-compound-carrier:
+    if: github.ref_name == 'agent/inference-economy-live-rosters-20261206-r1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: d13f4a064c43b4742616eb96f65f5a16a286065f
+          persist-credentials: false
+      - name: Exact JOB173 M1 JOB22 compound and recursive exercised formations carrier
+        working-directory: SEAM/ORACLE/UM_SOROK_ORGANISM_R3
+        run: |
+          test "$(git rev-parse HEAD)" = "d13f4a064c43b4742616eb96f65f5a16a286065f"
+          test "$(git hash-object modern_generation_port_r28.py)" = "eed47609ef22948c7b8eabbbd63b831caf762056"
+          test "$(git hash-object um_sorok_organism/inference_handoffs.py)" = "627d8e92fd21800e8791dd8280efe88ee30f8beb"
+          test "$(git hash-object tests/test_inference_m1_compound_carrier.py)" = "5fd60a8d59db6b33ed878545525ee004b76fac08"
+          test "$(git hash-object tests/test_m1_germinal_compound_life.py)" = "8a5fc294229aaf7f876dd4d016841486841efd08"
+          test "$(git hash-object tests/test_m1_recursive_germinal_composition.py)" = "01c86abc3a35b8276334f803746c468d9d013e79"
+          test "$(git hash-object tests/test_m1_exact_exercised_composition.py)" = "6b97138dd6a131b8ed470825dd77095d62baacf1"
+          export PYTHONPATH="$PWD:$PWD/tests:$GITHUB_WORKSPACE/SEAM/NEIGHBORMULCH:$GITHUB_WORKSPACE/SEAM/NEIGHBORMULCH/tests:$GITHUB_WORKSPACE/WORKER_RETURNS/SOROK-P6-ONE-LIVING-HOUSE-R1"
+          status=0
+          python -m unittest tests.test_inference_m1_compound_carrier -v || status=$?
+          python -O -m unittest tests.test_inference_m1_compound_carrier -v || status=$?
+          test "$status" = 0
+
   h16-r23:
     if: github.ref_name == 'agent/inference-economy-h16-r23-convergence-20261205-r1'
     runs-on: ubuntu-latest
