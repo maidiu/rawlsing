@@ -27,7 +27,10 @@ class ReceivedCareReconstitution(unittest.TestCase):
                     if stage['phase']=='acquire':
                         from um_sorok_organism.plural_care_paths import choose_one_grounded_plural_acquisition
                         return {'task':task,'candidates':choose_one_grounded_plural_acquisition(p.get('historically_possible_plural_care',[]))}
-                    if stage['phase']=='call':return {'task':task,'candidates':[]}
+                    if stage['phase']=='call':
+                        rows=[q for q in p.get('historically_possible_lived_affects',[]) if q['source_kind']=='PARTICULAR_CALL_NONRESPONSE_AFFECT']
+                        self.assertEqual(len(rows),1);stage['call_offers']=deepcopy(rows)
+                        return {'task':task,'candidates':[{'kind':'ACQUIRE_ACTIVITY_AFFECT','basis':rows[0],'affect_name':'unfinished appeal','personal_sense':'An actual unsettled solicitation can acquire a different significance.','course_orientation':'APPROACH'}]}
                     kind='RECEIVED_PARTICULAR_CARE' if stage['phase']=='origin' else 'RECONSTITUTED_PARTICULAR_CARE'
                     rows=[q for q in p.get('historically_possible_lived_affects',[]) if q['source_kind']==kind]
                     if stage['phase']=='later':stage['offers']=deepcopy(rows)
@@ -80,7 +83,16 @@ class ReceivedCareReconstitution(unittest.TestCase):
                         needy={'comfort':.1,'nutrition':.1,'rest':.1}
                         for chooser in (choose_historically_situated_signal,plural_addressed_signal_choice):self.assertIsNone(chooser([{'action':'SIGNAL','practical_alternatives':rows}],needy))
                         stage['phase']='call';x=r.step('nadia');self.assertEqual(x['attempt'],'SIGNAL')
-                        path=r.ledger.actor('nadia')[1]['evidence_paths'][-1]
+                        self.assertEqual(x['status'],'PARTIAL')
+                        aa=r.ledger.actor('nadia')[1];path=aa['evidence_paths'][-1]
                         self.assertEqual(path['selected_particular_care_affective_currents_analytic_only'],annotation)
+                        newer=[f for f in aa['forms'].values() if f.get('lived_affect',{}).get('basis',{}).get('source_kind')=='PARTICULAR_CALL_NONRESPONSE_AFFECT']
+                        self.assertEqual(len(newer),1);n=newer[0];self.assertEqual(n['lived_affect']['depth'],3)
+                        self.assertTrue(lived_affect_standing(materialize(aa,r.ledger.world()[1]),n))
+                        cut=deepcopy(aa);cut['co_regulation_orientations'][0]['response_history']=[]
+                        self.assertFalse(lived_affect_standing(materialize(cut,r.ledger.world()[1]),n))
+                        self.assertTrue(lived_affect_standing(materialize(cut,r.ledger.world()[1]),f))
+                        rows=[q for o in r.situated('nadia')['candidate_actions'] for q in o.get('practical_alternatives',[]) if q.get('grounds_status')=='HISTORICALLY_ACQUIRED_CO_REGULATION']
+                        self.assertEqual(rows[0]['particular_care_affective_currents_analytic_only']['status'],'UNRESOLVED_PARTICULAR_CONTRADICTION')
                     self.assertTrue(r.verify()['valid'])
                 finally:r.close()

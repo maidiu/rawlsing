@@ -1722,6 +1722,15 @@ def _lived_affect_basis(owner,receipt,kind,sign=None,comparison=None,parent=None
                 'prior_care_source_digest':digest(old['received_care_affect_source']),
                 'new_care_source_digest':digest(source),
                 'not_remote_recruitment_identity_recognition_or_new_care_right':True}
+    elif kind=='PARTICULAR_CALL_NONRESPONSE_AFFECT':
+        if parent is None or comparison is not None or household_course is not None:return None
+        from .historical_received_care_affect import particular_call_nonresponse_source
+        source=particular_call_nonresponse_source(a,p,e,sign,parent)
+        if not source:return None
+        prior=a['forms'][parent]['lived_affect']['basis']['received_care_affect_scope']
+        b['particular_call_nonresponse_source']=source
+        b['received_care_affect_scope']=copy(prior)
+        b['cue_terms']=['coactor_present',prior['giver_ref']]
     elif kind=='ADDRESSED_SELF_ENCOUNTER':
         from .historical_private_self import addressed_self_affect_source
         if comparison is not None or parent is not None or household_course is not None:return None
@@ -1936,6 +1945,11 @@ def possible_lived_affects(actor,experience,event_ref,selected=None,private_comp
                             and old['lived_affect']['basis'].get('received_care_affect_scope',{}).get('giver_ref')==c.get('source_actor')
                             and lived_affect_standing(actor,old)):
                         append(_lived_affect_basis(actor,receipt,'RECONSTITUTED_PARTICULAR_CARE',sign=c.get('id'),parent=old['id']))
+    if experience.get('own_action')=='SIGNAL' and experience.get('status')=='PARTIAL':
+        for parent in reversed(parents[-8:]):
+            for c in experience.get('perceived_cues',[]):
+                if c.get('kind')=='performed_signal' and c.get('source_actor')==actor['id']:
+                    append(_lived_affect_basis(actor,receipt,'PARTICULAR_CALL_NONRESPONSE_AFFECT',sign=c.get('id'),parent=parent))
     # Own private articulation entering actual social life can become a
     # new affective concern without requiring a revision of the self.
     if experience.get('own_action') is None and experience.get('status')=='OBSERVED':

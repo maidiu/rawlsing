@@ -58,3 +58,35 @@ def care_affect_available(form,access):
     return (type(scope) is dict and scope.get('location')==access.location
             and any(q.get('kind')=='coactor_present' and q.get('source_actor')==scope.get('giver_ref')
                     for q in access.cues))
+
+def particular_call_nonresponse_source(owner,path,ep,sign,parent):
+    """A personally attempted, unfinished call under an actually recruited
+    particular valuation. No reading of the other person's motive.
+    """
+    a=owner if isinstance(owner,dict) else vars(owner)
+    aid=a.get('id',a.get('actor'));f=a.get('forms',{}).get(parent,{})
+    aff=f.get('lived_affect') or {};b=aff.get('basis') or {}
+    scope=b.get('received_care_affect_scope')
+    annotation=path.get('selected_particular_care_affective_currents_analytic_only')
+    if (not scope or scope.get('location')!=ep.get('location') or not isinstance(annotation,dict)
+            or annotation.get('giver_ref')!=scope.get('giver_ref') or annotation.get('location')!=scope['location']
+            or parent not in path.get('pre_event_affective_recruitment_analytic_only',[])
+            or ep.get('selected_addressed_party_ref')!=scope['giver_ref']):return None
+    witnessed=_one([q for q in annotation.get('currents',[]) if q.get('form_ref')==parent
+                    and q.get('affect_digest')==digest(aff) and q.get('orientation')==aff.get('course_orientation')])
+    if not witnessed:return None
+    from .co_regulation_history import qualified_unfinished_call
+    found=[]
+    for o in a.get('co_regulation_orientations',[]):
+        if o.get('caregiver_ref')!=scope['giver_ref']:continue
+        for r in o.get('response_history',[]):
+            if r.get('event_ref')!=ep.get('event_ref') or r.get('received_sign_ref')!=sign:continue
+            qualified=qualified_unfinished_call(owner,o,r)
+            if qualified:found.append((o,r,qualified))
+    hit=_one(found)
+    if not hit:return None
+    o,r,q=hit
+    return {'orientation_ref':o['id'],'response_ref':r['id'],'qualified_unfinished_call':q,
+            'prior_affect_ref':parent,'prior_affect_digest':digest(aff),
+            'selected_particular_current_digest':digest(annotation),
+            'no_rejection_love_or_other_private_intention_inferred':True}

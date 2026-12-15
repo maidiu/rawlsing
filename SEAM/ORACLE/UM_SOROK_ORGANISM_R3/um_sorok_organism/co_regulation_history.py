@@ -350,11 +350,11 @@ def addressed_signal_alternatives(constitution,access,option,*,active_forms=None
         currents=[]
         for fid,form in sorted((active_forms or {}).items()):
             affect=form.get('lived_affect') or {};basis=affect.get('basis') or {}
-            if (basis.get('source_kind') not in ('RECEIVED_PARTICULAR_CARE','RECONSTITUTED_PARTICULAR_CARE')
+            if (basis.get('source_kind') not in ('RECEIVED_PARTICULAR_CARE','RECONSTITUTED_PARTICULAR_CARE','PARTICULAR_CALL_NONRESPONSE_AFFECT')
                     or basis.get('received_care_affect_scope')!={'giver_ref':giver,'location':access.location}):continue
             currents.append({'form_ref':fid,'affect_digest':digest(affect),
                 'orientation':affect['course_orientation'],'source_kind':basis['source_kind'],
-                'own_received_care_ref':basis['received_care_affect_source']['care_event_ref'],
+                **({'own_received_care_ref':basis['received_care_affect_source']['care_event_ref']} if basis.get('received_care_affect_source') else {'own_unfinished_call_response_ref':basis['particular_call_nonresponse_source']['response_ref']}),
                 'parent_affect_ref':basis.get('object_affect_ref')})
         if currents:
             orientations={q['orientation'] for q in currents}
