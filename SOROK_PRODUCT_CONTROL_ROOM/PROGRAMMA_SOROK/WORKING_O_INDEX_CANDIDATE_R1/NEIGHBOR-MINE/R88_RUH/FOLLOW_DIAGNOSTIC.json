@@ -1,0 +1,713 @@
+{
+  "state": "INDEPENDENT_NATIVE_CONTROLLED_CALLBACK_24_ARMS_PASS",
+  "source": "20011085314017b997bc0ec93e328d0b5980ce02",
+  "owner_test_blob": "b994f170383a513a00821eed4067e0c22929b7d6",
+  "driver_blob": "5f630eb0749c64bc60d5bc7db9c26f7116ffabe9",
+  "carrier": "30f84e55fd7df115bb5fc81977444aa8104c03e4",
+  "run": 49444896442,
+  "jobs": [
+    152203398768,
+    152203398830
+  ],
+  "original_adverse": {
+    "carrier": "42fb3154a3eeac8b463855574983dd524a9686d9",
+    "run": 49444721072,
+    "job": 152202788689,
+    "scope": "SyntaxError in derivative semicolon before compound if, before native execution; corrected harness only."
+  },
+  "rows": [
+    {
+      "active_before": false,
+      "adult_form": null,
+      "after": {
+        "body": {
+          "arousal": 0.32497,
+          "comfort": 0.656,
+          "illness": 0,
+          "language": 0,
+          "motor": 0.17,
+          "nutrition": 0.228,
+          "pain": 0,
+          "regulation": 0.28,
+          "rest": 0.644,
+          "sensor": 0.4
+        },
+        "care_count": 3,
+        "clock": 6,
+        "world_digest": "debf09a5c48082d94b94554b924a5e4ac7f98d07b51abd48d617a2653a6cbca7"
+      },
+      "before": {
+        "body": {
+          "arousal": 0.3138,
+          "comfort": 0.66,
+          "illness": 0,
+          "language": 0,
+          "motor": 0.17,
+          "nutrition": 0.24,
+          "pain": 0,
+          "regulation": 0.28,
+          "rest": 0.69,
+          "sensor": 0.4
+        },
+        "care_count": 3,
+        "clock": 5,
+        "world_digest": "937d74234dde11f3a316365fcf8617c059455a8afded7303b3e928ee67693278"
+      },
+      "cut_active": null,
+      "cut_standing": null,
+      "decision": {
+        "choice": "WAIT",
+        "options": [
+          "CARE",
+          "FEED",
+          "REFUSE",
+          "WAIT"
+        ],
+        "recruited": [],
+        "requester": "nadia"
+      },
+      "delay": 0,
+      "orientation": "APPROACH",
+      "source": "NONE",
+      "status": "PARTIAL"
+    },
+    {
+      "active_before": true,
+      "adult_form": "lived_form_affect_21913e048f1ad8e0",
+      "after": {
+        "body": {
+          "arousal": 0.21217,
+          "comfort": 0.776,
+          "illness": 0,
+          "language": 0,
+          "motor": 0.17,
+          "nutrition": 0.228,
+          "pain": 0,
+          "regulation": 0.28,
+          "rest": 0.644,
+          "sensor": 0.4
+        },
+        "care_count": 4,
+        "clock": 6,
+        "world_digest": "cc32b3ab8a3618389358c95f985c6233742985c6c95c698b46b7d5dd92a7c36e"
+      },
+      "before": {
+        "body": {
+          "arousal": 0.3138,
+          "comfort": 0.66,
+          "illness": 0,
+          "language": 0,
+          "motor": 0.17,
+          "nutrition": 0.24,
+          "pain": 0,
+          "regulation": 0.28,
+          "rest": 0.69,
+          "sensor": 0.4
+        },
+        "care_count": 3,
+        "clock": 5,
+        "world_digest": "937d74234dde11f3a316365fcf8617c059455a8afded7303b3e928ee67693278"
+      },
+      "cut_active": false,
+      "cut_standing": false,
+      "decision": {
+        "choice": "CARE",
+        "options": [
+          "CARE",
+          "FEED",
+          "REFUSE",
+          "WAIT"
+        ],
+        "recruited": [
+          [
+            "lived_form_affect_21913e048f1ad8e0",
+            "APPROACH"
+          ]
+        ],
+        "requester": "nadia"
+      },
+      "delay": 0,
+      "orientation": "APPROACH",
+      "source": "CHILD",
+      "status": "PERFORMED"
+    },
+    {
+      "active_before": true,
+      "adult_form": "lived_form_affect_21913e048f1ad8e0",
+      "after": {
+        "body": {
+          "arousal": 0.32497,
+          "comfort": 0.656,
+          "illness": 0,
+          "language": 0,
+          "motor": 0.17,
+          "nutrition": 0.228,
+          "pain": 0,
+          "regulation": 0.28,
+          "rest": 0.644,
+          "sensor": 0.4
+        },
+        "care_count": 3,
+        "clock": 6,
+        "world_digest": "debf09a5c48082d94b94554b924a5e4ac7f98d07b51abd48d617a2653a6cbca7"
+      },
+      "before": {
+        "body": {
+          "arousal": 0.3138,
+          "comfort": 0.66,
+          "illness": 0,
+          "language": 0,
+          "motor": 0.17,
+          "nutrition": 0.24,
+          "pain": 0,
+          "regulation": 0.28,
+          "rest": 0.69,
+          "sensor": 0.4
+        },
+        "care_count": 3,
+        "clock": 5,
+        "world_digest": "937d74234dde11f3a316365fcf8617c059455a8afded7303b3e928ee67693278"
+      },
+      "cut_active": false,
+      "cut_standing": false,
+      "decision": {
+        "choice": "WAIT",
+        "options": [
+          "CARE",
+          "FEED",
+          "REFUSE",
+          "WAIT"
+        ],
+        "recruited": [
+          [
+            "lived_form_affect_21913e048f1ad8e0",
+            "WITHHOLD"
+          ]
+        ],
+        "requester": "nadia"
+      },
+      "delay": 0,
+      "orientation": "WITHHOLD",
+      "source": "CHILD",
+      "status": "PARTIAL"
+    },
+    {
+      "active_before": true,
+      "adult_form": "lived_form_affect_5c937b7486e1e432",
+      "after": {
+        "body": {
+          "arousal": 0.21217,
+          "comfort": 0.776,
+          "illness": 0,
+          "language": 0,
+          "motor": 0.17,
+          "nutrition": 0.228,
+          "pain": 0,
+          "regulation": 0.28,
+          "rest": 0.644,
+          "sensor": 0.4
+        },
+        "care_count": 4,
+        "clock": 6,
+        "world_digest": "cc32b3ab8a3618389358c95f985c6233742985c6c95c698b46b7d5dd92a7c36e"
+      },
+      "before": {
+        "body": {
+          "arousal": 0.3138,
+          "comfort": 0.66,
+          "illness": 0,
+          "language": 0,
+          "motor": 0.17,
+          "nutrition": 0.24,
+          "pain": 0,
+          "regulation": 0.28,
+          "rest": 0.69,
+          "sensor": 0.4
+        },
+        "care_count": 3,
+        "clock": 5,
+        "world_digest": "937d74234dde11f3a316365fcf8617c059455a8afded7303b3e928ee67693278"
+      },
+      "cut_active": false,
+      "cut_standing": false,
+      "decision": {
+        "choice": "CARE",
+        "options": [
+          "CARE",
+          "FEED",
+          "REFUSE",
+          "WAIT"
+        ],
+        "recruited": [
+          [
+            "lived_form_affect_5c937b7486e1e432",
+            "APPROACH"
+          ]
+        ],
+        "requester": "nadia"
+      },
+      "delay": 0,
+      "orientation": "APPROACH",
+      "source": "OWN_CARE",
+      "status": "PERFORMED"
+    },
+    {
+      "active_before": false,
+      "adult_form": null,
+      "after": {
+        "body": {
+          "arousal": 0.32497,
+          "comfort": 0.656,
+          "illness": 0,
+          "language": 0,
+          "language_ceiling": 0.1006,
+          "motor": 0.17049,
+          "nutrition": 0.2272,
+          "pain": 0,
+          "regulation": 0.28022,
+          "rest": 0.6436,
+          "sensor": 0.40033
+        },
+        "care_count": 3,
+        "clock": 7,
+        "world_digest": "8209b486cedad5223902da4cebc6045103faeb824d9627a63aa2ee08091f9975"
+      },
+      "before": {
+        "body": {
+          "arousal": 0.3138,
+          "comfort": 0.66,
+          "illness": 0,
+          "language": 0,
+          "language_ceiling": 0.1006,
+          "motor": 0.17049,
+          "nutrition": 0.2392,
+          "pain": 0,
+          "regulation": 0.28022,
+          "rest": 0.6896,
+          "sensor": 0.40033
+        },
+        "care_count": 3,
+        "clock": 6,
+        "world_digest": "9a7c18c1c7643bfc4257a9191a21e8c527989c4c55817a7ac19ef562ff0ad7ca"
+      },
+      "cut_active": null,
+      "cut_standing": null,
+      "decision": {
+        "choice": "WAIT",
+        "options": [
+          "CARE",
+          "FEED",
+          "REFUSE",
+          "WAIT"
+        ],
+        "recruited": [],
+        "requester": "nadia"
+      },
+      "delay": 1,
+      "orientation": "APPROACH",
+      "source": "NONE",
+      "status": "PARTIAL"
+    },
+    {
+      "active_before": false,
+      "adult_form": "lived_form_affect_21913e048f1ad8e0",
+      "after": {
+        "body": {
+          "arousal": 0.32497,
+          "comfort": 0.656,
+          "illness": 0,
+          "language": 0,
+          "language_ceiling": 0.1006,
+          "motor": 0.17049,
+          "nutrition": 0.2272,
+          "pain": 0,
+          "regulation": 0.28022,
+          "rest": 0.6436,
+          "sensor": 0.40033
+        },
+        "care_count": 3,
+        "clock": 7,
+        "world_digest": "8209b486cedad5223902da4cebc6045103faeb824d9627a63aa2ee08091f9975"
+      },
+      "before": {
+        "body": {
+          "arousal": 0.3138,
+          "comfort": 0.66,
+          "illness": 0,
+          "language": 0,
+          "language_ceiling": 0.1006,
+          "motor": 0.17049,
+          "nutrition": 0.2392,
+          "pain": 0,
+          "regulation": 0.28022,
+          "rest": 0.6896,
+          "sensor": 0.40033
+        },
+        "care_count": 3,
+        "clock": 6,
+        "world_digest": "9a7c18c1c7643bfc4257a9191a21e8c527989c4c55817a7ac19ef562ff0ad7ca"
+      },
+      "cut_active": false,
+      "cut_standing": false,
+      "decision": {
+        "choice": "WAIT",
+        "options": [
+          "CARE",
+          "FEED",
+          "REFUSE",
+          "WAIT"
+        ],
+        "recruited": [],
+        "requester": "nadia"
+      },
+      "delay": 1,
+      "orientation": "APPROACH",
+      "source": "CHILD",
+      "status": "PARTIAL"
+    },
+    {
+      "active_before": false,
+      "adult_form": "lived_form_affect_21913e048f1ad8e0",
+      "after": {
+        "body": {
+          "arousal": 0.32497,
+          "comfort": 0.656,
+          "illness": 0,
+          "language": 0,
+          "language_ceiling": 0.1006,
+          "motor": 0.17049,
+          "nutrition": 0.2272,
+          "pain": 0,
+          "regulation": 0.28022,
+          "rest": 0.6436,
+          "sensor": 0.40033
+        },
+        "care_count": 3,
+        "clock": 7,
+        "world_digest": "8209b486cedad5223902da4cebc6045103faeb824d9627a63aa2ee08091f9975"
+      },
+      "before": {
+        "body": {
+          "arousal": 0.3138,
+          "comfort": 0.66,
+          "illness": 0,
+          "language": 0,
+          "language_ceiling": 0.1006,
+          "motor": 0.17049,
+          "nutrition": 0.2392,
+          "pain": 0,
+          "regulation": 0.28022,
+          "rest": 0.6896,
+          "sensor": 0.40033
+        },
+        "care_count": 3,
+        "clock": 6,
+        "world_digest": "9a7c18c1c7643bfc4257a9191a21e8c527989c4c55817a7ac19ef562ff0ad7ca"
+      },
+      "cut_active": false,
+      "cut_standing": false,
+      "decision": {
+        "choice": "WAIT",
+        "options": [
+          "CARE",
+          "FEED",
+          "REFUSE",
+          "WAIT"
+        ],
+        "recruited": [],
+        "requester": "nadia"
+      },
+      "delay": 1,
+      "orientation": "WITHHOLD",
+      "source": "CHILD",
+      "status": "PARTIAL"
+    },
+    {
+      "active_before": false,
+      "adult_form": "lived_form_affect_5c937b7486e1e432",
+      "after": {
+        "body": {
+          "arousal": 0.32497,
+          "comfort": 0.656,
+          "illness": 0,
+          "language": 0,
+          "language_ceiling": 0.1006,
+          "motor": 0.17049,
+          "nutrition": 0.2272,
+          "pain": 0,
+          "regulation": 0.28022,
+          "rest": 0.6436,
+          "sensor": 0.40033
+        },
+        "care_count": 3,
+        "clock": 7,
+        "world_digest": "8209b486cedad5223902da4cebc6045103faeb824d9627a63aa2ee08091f9975"
+      },
+      "before": {
+        "body": {
+          "arousal": 0.3138,
+          "comfort": 0.66,
+          "illness": 0,
+          "language": 0,
+          "language_ceiling": 0.1006,
+          "motor": 0.17049,
+          "nutrition": 0.2392,
+          "pain": 0,
+          "regulation": 0.28022,
+          "rest": 0.6896,
+          "sensor": 0.40033
+        },
+        "care_count": 3,
+        "clock": 6,
+        "world_digest": "9a7c18c1c7643bfc4257a9191a21e8c527989c4c55817a7ac19ef562ff0ad7ca"
+      },
+      "cut_active": false,
+      "cut_standing": false,
+      "decision": {
+        "choice": "WAIT",
+        "options": [
+          "CARE",
+          "FEED",
+          "REFUSE",
+          "WAIT"
+        ],
+        "recruited": [],
+        "requester": "nadia"
+      },
+      "delay": 1,
+      "orientation": "APPROACH",
+      "source": "OWN_CARE",
+      "status": "PARTIAL"
+    },
+    {
+      "active_before": false,
+      "adult_form": null,
+      "after": {
+        "body": {
+          "arousal": 0.32497,
+          "comfort": 0.656,
+          "illness": 0,
+          "language": 0,
+          "language_ceiling": 0.10181,
+          "motor": 0.17148,
+          "nutrition": 0.2256,
+          "pain": 0,
+          "regulation": 0.28066,
+          "rest": 0.6429,
+          "sensor": 0.40099
+        },
+        "care_count": 3,
+        "clock": 9,
+        "world_digest": "2806145c6d4ae382613ae1f601f44235d9d251a846bec07c813fe197dd51d4e8"
+      },
+      "before": {
+        "body": {
+          "arousal": 0.3138,
+          "comfort": 0.66,
+          "illness": 0,
+          "language": 0,
+          "language_ceiling": 0.10181,
+          "motor": 0.17148,
+          "nutrition": 0.2376,
+          "pain": 0,
+          "regulation": 0.28066,
+          "rest": 0.6889,
+          "sensor": 0.40099
+        },
+        "care_count": 3,
+        "clock": 8,
+        "world_digest": "19788449be143a233118750fa34c1664509bd2706ed3ac2f160dbc40c4635e23"
+      },
+      "cut_active": null,
+      "cut_standing": null,
+      "decision": {
+        "choice": "WAIT",
+        "options": [
+          "CARE",
+          "FEED",
+          "REFUSE",
+          "WAIT"
+        ],
+        "recruited": [],
+        "requester": "nadia"
+      },
+      "delay": 3,
+      "orientation": "APPROACH",
+      "source": "NONE",
+      "status": "PARTIAL"
+    },
+    {
+      "active_before": false,
+      "adult_form": "lived_form_affect_21913e048f1ad8e0",
+      "after": {
+        "body": {
+          "arousal": 0.32497,
+          "comfort": 0.656,
+          "illness": 0,
+          "language": 0,
+          "language_ceiling": 0.10181,
+          "motor": 0.17148,
+          "nutrition": 0.2256,
+          "pain": 0,
+          "regulation": 0.28066,
+          "rest": 0.6429,
+          "sensor": 0.40099
+        },
+        "care_count": 3,
+        "clock": 9,
+        "world_digest": "2806145c6d4ae382613ae1f601f44235d9d251a846bec07c813fe197dd51d4e8"
+      },
+      "before": {
+        "body": {
+          "arousal": 0.3138,
+          "comfort": 0.66,
+          "illness": 0,
+          "language": 0,
+          "language_ceiling": 0.10181,
+          "motor": 0.17148,
+          "nutrition": 0.2376,
+          "pain": 0,
+          "regulation": 0.28066,
+          "rest": 0.6889,
+          "sensor": 0.40099
+        },
+        "care_count": 3,
+        "clock": 8,
+        "world_digest": "19788449be143a233118750fa34c1664509bd2706ed3ac2f160dbc40c4635e23"
+      },
+      "cut_active": false,
+      "cut_standing": false,
+      "decision": {
+        "choice": "WAIT",
+        "options": [
+          "CARE",
+          "FEED",
+          "REFUSE",
+          "WAIT"
+        ],
+        "recruited": [],
+        "requester": "nadia"
+      },
+      "delay": 3,
+      "orientation": "APPROACH",
+      "source": "CHILD",
+      "status": "PARTIAL"
+    },
+    {
+      "active_before": false,
+      "adult_form": "lived_form_affect_21913e048f1ad8e0",
+      "after": {
+        "body": {
+          "arousal": 0.32497,
+          "comfort": 0.656,
+          "illness": 0,
+          "language": 0,
+          "language_ceiling": 0.10181,
+          "motor": 0.17148,
+          "nutrition": 0.2256,
+          "pain": 0,
+          "regulation": 0.28066,
+          "rest": 0.6429,
+          "sensor": 0.40099
+        },
+        "care_count": 3,
+        "clock": 9,
+        "world_digest": "2806145c6d4ae382613ae1f601f44235d9d251a846bec07c813fe197dd51d4e8"
+      },
+      "before": {
+        "body": {
+          "arousal": 0.3138,
+          "comfort": 0.66,
+          "illness": 0,
+          "language": 0,
+          "language_ceiling": 0.10181,
+          "motor": 0.17148,
+          "nutrition": 0.2376,
+          "pain": 0,
+          "regulation": 0.28066,
+          "rest": 0.6889,
+          "sensor": 0.40099
+        },
+        "care_count": 3,
+        "clock": 8,
+        "world_digest": "19788449be143a233118750fa34c1664509bd2706ed3ac2f160dbc40c4635e23"
+      },
+      "cut_active": false,
+      "cut_standing": false,
+      "decision": {
+        "choice": "WAIT",
+        "options": [
+          "CARE",
+          "FEED",
+          "REFUSE",
+          "WAIT"
+        ],
+        "recruited": [],
+        "requester": "nadia"
+      },
+      "delay": 3,
+      "orientation": "WITHHOLD",
+      "source": "CHILD",
+      "status": "PARTIAL"
+    },
+    {
+      "active_before": false,
+      "adult_form": "lived_form_affect_5c937b7486e1e432",
+      "after": {
+        "body": {
+          "arousal": 0.32497,
+          "comfort": 0.656,
+          "illness": 0,
+          "language": 0,
+          "language_ceiling": 0.10181,
+          "motor": 0.17148,
+          "nutrition": 0.2256,
+          "pain": 0,
+          "regulation": 0.28066,
+          "rest": 0.6429,
+          "sensor": 0.40099
+        },
+        "care_count": 3,
+        "clock": 9,
+        "world_digest": "2806145c6d4ae382613ae1f601f44235d9d251a846bec07c813fe197dd51d4e8"
+      },
+      "before": {
+        "body": {
+          "arousal": 0.3138,
+          "comfort": 0.66,
+          "illness": 0,
+          "language": 0,
+          "language_ceiling": 0.10181,
+          "motor": 0.17148,
+          "nutrition": 0.2376,
+          "pain": 0,
+          "regulation": 0.28066,
+          "rest": 0.6889,
+          "sensor": 0.40099
+        },
+        "care_count": 3,
+        "clock": 8,
+        "world_digest": "19788449be143a233118750fa34c1664509bd2706ed3ac2f160dbc40c4635e23"
+      },
+      "cut_active": false,
+      "cut_standing": false,
+      "decision": {
+        "choice": "WAIT",
+        "options": [
+          "CARE",
+          "FEED",
+          "REFUSE",
+          "WAIT"
+        ],
+        "recruited": [],
+        "requester": "nadia"
+      },
+      "delay": 3,
+      "orientation": "APPROACH",
+      "source": "OWN_CARE",
+      "status": "PARTIAL"
+    }
+  ],
+  "normal_optimized_equal": true,
+  "scope": "Actual 12 matched life arms each mode, exact equal rows. At delay0 adult CHILD/OWN_CARE APPROACH recruited and same controlled policy selects CARE in independent response; child's own SIGNAL PERFORMED, comfort .660→.776, care count 3→4. NONE and WITHHOLD WAIT/PARTIAL .660→.656 count3. At delay1 or3 all forms still standing but dormant, all WAIT. Source-cut read-copy adult form loses standing and recruitment. Source-specific formation and generic location/cue recruitment only, no guaranteed response or actual autonomous model. Original harness syntax failure run 49444721072 preserved."
+}
