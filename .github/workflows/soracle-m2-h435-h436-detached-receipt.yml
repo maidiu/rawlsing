@@ -1,4 +1,4 @@
-name: M2 SHARED-MATERIAL-1 independent shared material consequence
+name: M2 SHARED-MATERIAL-2 open shared circulation
 on:
   push:
     branches:
@@ -14,14 +14,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 47b5f4599e19a0cc10d9f2010090fd20a843b1b7
+          ref: 528d03ea3f90ce7c59dcfa62cf847a58ec0fb28d
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - name: exact immutable candidate
         run: |
-          test "$(git rev-parse HEAD)" = 47b5f4599e19a0cc10d9f2010090fd20a843b1b7
+          test "$(git rev-parse HEAD)" = 528d03ea3f90ce7c59dcfa62cf847a58ec0fb28d
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/ordinary_route_interruptions.py)" = 4b6edc61ba951428c86c98e62975b0fc861e734c
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/ordinary_mobility.py)" = 69b09ac4b63d71ee86dc133f2b629539ca1edbf8
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py)" = 214a79297e71db40236a0ccb152eedccc3c15749
@@ -68,10 +68,10 @@ jobs:
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_m2_fare_succession.py)" = 81e59103770e513203d4be63f769f093715766a5
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/practical_inquiry.py)" = e37caec1fbcf11b48f32779185a46ec54f8ce95c
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_m2_fare_cultural_life.py)" = 8a1b341136760cdc8fe93865926125523103766b
-          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/material_objects.py)" = 307aadfb2ec688fb85638769e09c4f4599086ab2
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/material_objects.py)" = 4dd16f147f8c125c3c9a5998d0572991f9b43ebc
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/material_conjunction.py)" = 80fd2e4421379f5b818281aa2a5f199b993d98b4
-          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/originary_world.py)" = 8f621fa3c8bf74377ecc94e576d378faa4e1c60b
-          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_m2_shared_material_consequence.py)" = b5f74b5eb3f22483f54c9bc9ee8ad093d073f5bd
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/originary_world.py)" = 0920fb808d7bab9e7cfba52a1ff8c8b736c6c053
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_m2_shared_material_consequence.py)" = 482cf09c8598234bcbb9cae362cb0f2003ecae55
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_m2_artifact_departure.py)" = b5a52564a187bbb5ce0d7efdea6444461947bcb3
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/institutional_lifecycle.py)" = 1917099d9d600de3630968a81bd7f7d380ecca46
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_m2_lifecycle_succession.py)" = 39bd037675a0df12864e6cbf3c1c52ac2c82083f
