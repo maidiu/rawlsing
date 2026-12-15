@@ -609,6 +609,41 @@ def exercised_cultural_inquiry_sources(owner, location, before_clock, episode_re
     return sorted(out,key=lambda r:(r['clock'],r['id']),reverse=True)
 
 
+def qualified_cultural_inquiry_occurrences(world,owner,use):
+    """Requalify the actual demonstration, first investigation and later use.
+
+    The actor-local reader retains what was personally heard and perceived;
+    this separate analytic witness does not turn public settlement into
+    knowledge of the speaker's intention or a general semantic category.
+    """
+    from .types import digest
+    if not isinstance(use,dict) or not isinstance(world,dict):return None
+    aid=owner['id'] if isinstance(owner,dict) else owner.actor
+    if use not in exercised_cultural_inquiry_sources(owner,use.get('location'),use.get('as_of_clock'),[use.get('episode_ref')]):return None
+    ref=_one([q for q in _history(owner,'cultural_reference_practices') if q.get('id')==use.get('reference_ref')])
+    if not ref:return None
+    demo=_one([q for q in _history(owner,'cultural_demonstrations') if q.get('id')==ref.get('source_demonstration_ref')])
+    original=_one([q for q in _history(owner,'object_encounters') if q.get('perceived_cue_ref')==ref.get('source_investigation_ref')])
+    actual=_one([q for q in _history(owner,'object_encounters') if q.get('id')==use.get('encounter_ref')])
+    if not demo or not original or not actual:return None
+    out={}
+    for label,sign,actor,op,obj,clock in (
+            ('demonstration',demo.get('received_public_sign_ref'),use.get('speaker_ref'),'SPEAK',ref.get('object_ref'),demo.get('clock')),
+            ('acquisition_inquiry',original.get('perceived_cue_ref'),aid,'INSPECT',ref.get('object_ref'),original.get('clock')),
+            ('exercised_inquiry',actual.get('perceived_cue_ref'),aid,'INSPECT',use.get('object_ref'),use.get('clock'))):
+        if not all(isinstance(v,str) and v for v in (sign,actor,obj)):return None
+        row=_one([q for q in world.get('public_history',[]) if q.get('primary_occurrence_cue_ref')==sign])
+        if (not row or row.get('actor')!=actor or row.get('action')!=op or row.get('status')!='PERFORMED'
+                or row.get('object_ref')!=obj or type(row.get('clock')) is not int
+                or (clock is not None and row['clock']!=clock)
+                or (op=='INSPECT' and row.get('inspected_material_object_ref')!=obj)):return None
+        out[label]={'sign_ref':sign,'actor':actor,'operation':op,'object_ref':obj,
+                    'clock':row['clock'],'occurrence_digest':digest(row)}
+    if not out['demonstration']['clock']<out['acquisition_inquiry']['clock']<out['exercised_inquiry']['clock']:return None
+    b={'use_ref':use['id'],'actor':aid,'occurrences':out,'not_actor_knowledge_or_permission':True}
+    return {'id':stable_id('exercised_cultural_inquiry_occurrences',b),**b}
+
+
 def _cross_object_receiving_signs(owner,ep):
     """A later actual selected receiving act must have its own retained path."""
     p=_one([p for p in _history(owner,'evidence_paths') if p.get('event')==ep.get('event_ref')

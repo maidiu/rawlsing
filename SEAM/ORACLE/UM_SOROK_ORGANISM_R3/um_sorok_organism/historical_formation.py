@@ -559,6 +559,12 @@ def _exact_world_composition(world,owner,formation):
         occurrences[u['source_form_ref']]=q
     if len({q['own_sign_ref'] for q in occurrences.values()}|{receiving['own_sign_ref']})!=len(uses)+1:return None
     result={'sources':occurrences,'receiving':receiving}
+    cultural=formation.get('exercised_cultural_inquiry_use')
+    if cultural is not None:
+        from .cultural_mediation import qualified_cultural_inquiry_occurrences
+        receipt=qualified_cultural_inquiry_occurrences(world,owner,cultural)
+        if not receipt:return None
+        result['cultural_inquiry_occurrences']=receipt
     claim=formation.get('exact_intervening_other_activity_ref')
     if claim is not None:
         retained=(formation.get('exact_composition_world_receipts') or {}).get('intervening_other_activity')
@@ -634,7 +640,7 @@ def _exact_composition_prior_accounted(formation, receipts):
 def exact_world_composition_standing(owner,form,formation):
     b=formation.get('exact_composition_world_receipts')
     if b is None:return not any(k in formation for k in ('exact_intervening_other_activity_ref','exact_intervening_block_ref')) and not formation.get('exact_composition_world_receipts_required')
-    if not isinstance(b,dict) or set(b)-{'intervening_other_activity','intervening_block'}!={'sources','receiving'}:return False
+    if not isinstance(b,dict) or set(b)-{'intervening_other_activity','intervening_block','cultural_inquiry_occurrences'}!={'sources','receiving'}:return False
     uses=formation.get('exercised_formation_uses',[]);sources=b['sources'];r=b['receiving']
     if (not isinstance(sources,dict) or not isinstance(r,dict) or not uses
             or set(sources)!={u.get('source_form_ref') for u in uses}
@@ -673,6 +679,13 @@ def exact_world_composition_standing(owner,form,formation):
         if (not ctx or not past or _intervening_blocked_attempt(owner,past)!=local
                 or not ctx['source']['end_clock']<local['clock']<ctx['origin_clock'] or local['location']!=ctx['location']
                 or local['episode_ref'] not in {q['ref'] for q in formation.get('prior_episodes',[])}):return False
+    cultural=formation.get('exercised_cultural_inquiry_use');world_cultural=b.get('cultural_inquiry_occurrences')
+    if cultural is not None or world_cultural is not None:
+        if (not isinstance(cultural,dict) or not isinstance(world_cultural,dict)
+                or world_cultural.get('use_ref')!=cultural.get('id')
+                or world_cultural.get('actor')!=cultural.get('actor')
+                or world_cultural.get('id')!=stable_id('exercised_cultural_inquiry_occurrences',{k:v for k,v in world_cultural.items() if k!='id'})):
+            return False
     if not _exact_composition_prior_accounted(formation,b):return False
     world_refs=_get(owner,'qualified_exact_composition_world_refs')
     return world_refs is None or form['id'] in world_refs
