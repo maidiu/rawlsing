@@ -12,6 +12,7 @@ from C31_HORIZON_PARTICIPATION import Premise,describe
 from compound_profile_recipient import ProfileBinding
 from c6_provision_replay import PinnedEntrance
 from profile_policy import PolicyProfilePremise,prepare,read
+from C33_BLOCK_LAW import Information
 from test_actual_retained_compound import fixture
 
 
@@ -75,3 +76,41 @@ def test_actual_opposed_retained_profiles_have_no_secure_course(tmp_path):
     result=read(s,e.finding,arms,plan,demands,minimum=1,admitted=ad,robust_budget=8)
     assert all(g.material_guaranteed_roles==1 and g.support=='IMPOSSIBLE' and g.robust_support=='NO_ONE_POLICY' for g in result.recipient)
     assert len(result.recipient)==2 and s.calls==1 and not e.e['path'].exists()
+
+
+def test_c39_actual_retained_common_policy_is_separate_and_cold(tmp_path):
+    e=fixture(tmp_path,'ALIGNED');out=e.read();s=e.s
+    arms,plan,ad,demands=policy(e,out,1)
+    specs=tuple((c.packet_ref,Information(c.policy,(('common',('Y',)),),
+                                        0,('office',),'prospective public baseline'))
+                for c in plan.candidates)
+    admitted=(*ad,*(spec for _,spec in specs))
+    result=read(s,e.finding,arms,plan,demands,minimum=1,admitted=admitted,
+                offers=(('Y',),),robust_budget=32,information_by_packet=specs)
+    grades={g.packet_ref:g for g in result.recipient}
+    research=dict(result.research)
+    for ref,g in grades.items():
+        assert g.robust_support==research[ref].robust.conclusion
+        assert not hasattr(g,'information') and not hasattr(g,'policy')
+        if g.support=='ALL_COHORTS':
+            assert g.robust_support=='ONE_POLICY_ALL_COHORTS'
+            assert tuple(x.offers for x in research[ref].information.minimal)==((),)
+        else:
+            assert g.support=='IMPOSSIBLE'
+            assert g.robust_support=='NO_ONE_POLICY'
+            assert not research[ref].information.minimal
+    plain=read(s,e.finding,arms,plan,demands,minimum=1,admitted=ad)
+    assert all(g.robust_support is None for g in plain.recipient)
+    assert [g.support for g in plain.recipient]==[g.support for g in result.recipient]
+    ref,spec=specs[0]
+    with pytest.raises(Held,match='unadmitted or unmatched'):
+        read(s,e.finding,arms,plan,demands,minimum=1,admitted=ad,
+             offers=(('Y',),),robust_budget=32,information_by_packet=((ref,spec),))
+    late=replace(spec,available_at=1)
+    with pytest.raises(Held,match='unadmitted or late'):
+        read(s,e.finding,arms,plan,demands,minimum=1,admitted=(*ad,late),
+             offers=(('Y',),),robust_budget=32,information_by_packet=((ref,late),))
+    with pytest.raises(Held,match='unadmitted or unmatched'):
+        read(s,e.finding,arms,plan,demands,minimum=1,admitted=admitted,
+             offers=(('Y',),),robust_budget=32,information_by_packet=((ref,spec),(ref,spec)))
+    assert s.calls==1 and not e.e['path'].exists()

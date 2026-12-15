@@ -27,6 +27,7 @@ class Outcome:
     schedules: int
     sources: tuple
     robust: object = None
+    information: object = None
 
 
 @dataclass(frozen=True)
@@ -92,7 +93,100 @@ def _robust(physical,assignment_rules,choices,law_rules,table,slots,pool_slots,
     return Robust('NO_ONE_POLICY',None,tuple(seen),trials)
 
 
-def solve(blocks,material,choices,*,offers,budget,cell_budget,on_possible,robust_budget=0):
+@dataclass(frozen=True)
+class Information:
+    """Admitted prospective capability, not an acquired observation."""
+    premise: object
+    offers: tuple  # (block name, tuple of axes)
+    available_at: int
+    audiences: tuple
+    warrant: str
+    package_budget: int = 32
+    class_budget: int = 128
+
+
+@dataclass(frozen=True)
+class PolicyClass:
+    projection: tuple
+    result: Robust
+
+
+@dataclass(frozen=True)
+class PolicyPackage:
+    offers: tuple
+    classes: tuple[PolicyClass,...]
+    sufficient: bool
+
+
+@dataclass(frozen=True)
+class InformationResult:
+    premise: Information
+    minimal: tuple[PolicyPackage,...]
+    maximal_failures: tuple[PolicyPackage,...]
+    packages_tested: int
+    classes_tested: int
+    grade: str = 'HYPOTHETICAL_PRECOORDINATION_OBSERVATION_CAPABILITY_ONLY'
+
+
+def validate_information(spec,premise,cut,offices,offers,admitted,robust_budget):
+    from mastra.families import Held
+    if spec is None: return None
+    if (type(spec) is not Information or spec not in admitted or spec.premise!=premise
+            or not spec.warrant or type(spec.available_at) is not int
+            or not premise.profile_tick<=spec.available_at<=cut
+            or len(set(spec.audiences))!=len(spec.audiences) or set(spec.audiences)!=set(offices)
+            or len(set(spec.offers))!=len(spec.offers) or not set(spec.offers)<=set(offers)
+            or any(type(n) is not int or n<1 for n in (spec.package_budget,spec.class_budget,robust_budget))):
+        raise Held('unadmitted or late common-policy information capability')
+    return spec
+
+
+def _information(spec,law_rules,margins,robust,unconditional):
+    """Exact finite observation classes; no observation is actually acquired.
+
+    A package succeeds if every possible value class has one common policy.
+    More observations can only refine classes, so use incumbent monotone
+    boundary. A failing class retains a counterlaw certificate.
+    """
+    import z3 as z
+    from mastra.families import Held
+    from mastra.participation import _check,_counts
+    from mastra.predict import monotone_boundary
+    if unconditional.conclusion=='ONE_POLICY_ALL_COHORTS':
+        row=PolicyPackage((),(PolicyClass((),unconditional),),True)
+        return InformationResult(spec,(row,),(),1,1)
+    cache={}; classes=0
+    def evaluate(keys):
+        nonlocal classes
+        if keys in cache: return cache[keys]
+        if len(cache)>=spec.package_budget: return None
+        qs=tuple(spec.offers[i] for i in keys)
+        if not qs:
+            if classes>=spec.class_budget: return None
+            classes+=1
+            r=unconditional
+            out=PolicyPackage((),(PolicyClass((),r),),r.conclusion=='ONE_POLICY_ALL_COHORTS')
+            cache[keys]=out; return out
+        solver=z.Solver(); solver.set(timeout=10000); solver.add(*law_rules)
+        rows=[]
+        while _check(solver)==z.sat:
+            if classes>=spec.class_budget: return None
+            model=solver.model()
+            values=tuple((q,_counts(margins[q],model)) for q in qs)
+            fixed=tuple(t==v.get(c,0) for q,v in values for c,t in margins[q].items())
+            result=robust((*law_rules,*fixed)); classes+=1
+            rows.append(PolicyClass(values,result))
+            if result.conclusion!='ONE_POLICY_ALL_COHORTS':
+                out=PolicyPackage(qs,tuple(rows),False); cache[keys]=out; return out
+            solver.add(z.Not(z.And(*fixed)))
+        if not rows: raise Held('empty compatible observation family')
+        out=PolicyPackage(qs,tuple(rows),True); cache[keys]=out; return out
+    good,bad,pending=monotone_boundary(tuple(range(len(spec.offers))),evaluate,lambda p:p.sufficient)
+    if pending is not None: raise Held('incomplete policy-information separation')
+    return InformationResult(spec,tuple(v for _,v in good),tuple(v for _,v in bad),len(cache),classes)
+
+
+def solve(blocks,material,choices,*,offers,budget,cell_budget,on_possible,robust_budget=0,information=None):
     """Internal only: callers must validate external authority and premises."""
     import z3 as z
     from mastra.families import Event,Held,Inconsistent,_system,separating_sets
@@ -101,7 +195,8 @@ def solve(blocks,material,choices,*,offers,budget,cell_budget,on_possible,robust
     physical=tuple(material); law_rules=[]; pool_slots=[]
     if (not blocks or len({b.name for b in blocks})!=len(blocks)
             or type(cell_budget) is not int or cell_budget<2 or type(budget) is not int or budget<1
-            or len(set(offers))!=len(offers) or type(robust_budget) is not int or robust_budget<0):
+            or len(set(offers))!=len(offers) or type(robust_budget) is not int or robust_budget<0
+            or information is not None and (type(information) is not Information or not robust_budget)):
         raise Held('invalid block law budget or identity')
     outer,inner=z.Solver(),z.Solver()
     for solver in (outer,inner): solver.set(timeout=10000)
@@ -174,14 +269,17 @@ def solve(blocks,material,choices,*,offers,budget,cell_budget,on_possible,robust
         sources.extend((name,w.source) for w in bounds)
     if set(am)!=set(offers): raise Held('offer outside staffing partition')
     if _check(outer)==z.unsat: raise Inconsistent('inconsistent local empirical family')
-    robust=_robust(physical,material,choices,law_rules,y,slots,pool_slots,usage,
-                   robust_budget,cell_budget,on_possible) if robust_budget else None
+    def robust_read(rules):
+        return _robust(physical,material,choices,rules,y,slots,pool_slots,usage,
+                       robust_budget,cell_budget,on_possible)
+    robust=robust_read(law_rules) if robust_budget else None
+    info=None if information is None else _information(information,law_rules,bm,robust_read,robust)
     outer.add(*material,*(usage[c]<=x[c] for c in x))
     inner.add(*material,*(usage[c]<=y[c] for c in y))
     def finish(conclusion,possible=None,excluded=None,packages=(),counterexamples=(),schedules=0):
         if any(snapshot(s,f)!=old for s,f,old in snapshots): raise Held('changed retained evidence or interpretation')
         return Outcome(tuple(focus_by_pool),conclusion,possible,excluded,packages,counterexamples,
-                       2*size,schedules,tuple(dict.fromkeys(sources)),robust)
+                       2*size,schedules,tuple(dict.fromkeys(sources)),robust,info)
     if _check(outer)==z.unsat: return finish('IMPOSSIBLE')
     m=outer.model()
     assignment={r:c for r,row in placed.items() for c,t in row.items() if z.is_true(m.eval(t))}

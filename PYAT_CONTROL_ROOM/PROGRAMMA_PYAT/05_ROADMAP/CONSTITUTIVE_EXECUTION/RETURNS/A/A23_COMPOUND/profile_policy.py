@@ -5,6 +5,7 @@ replays the actual source before evaluating every admitted profile.
 """
 from dataclasses import dataclass, replace
 from C31_HORIZON_PARTICIPATION import describe, secure
+from C33_BLOCK_LAW import Information, validate_information
 from c6_provision_replay import PinnedEntrance, replay_provisions
 from compound_profile_recipient import ProfileBinding, _profile_model
 from mastra.families import Held
@@ -109,7 +110,8 @@ def prepare(study, finding, joined, premise, demands, *, admitted, packet_budget
 
 
 def read(study,finding,joined,prepared,demands,*,minimum,admitted,offers=(),withdrawn=(),
-         packet_budget=128,history_budget=128,budget=128,cell_budget=65536,robust_budget=0):
+         packet_budget=128,history_budget=128,budget=128,cell_budget=65536,robust_budget=0,
+         information_by_packet=()):
     joined,admitted=tuple(joined),frozenset(admitted)
     if type(prepared) is not PreparedPolicies or prepared not in admitted:
         raise Held('independent derived policy admission required')
@@ -118,6 +120,21 @@ def read(study,finding,joined,prepared,demands,*,minimum,admitted,offers=(),with
     if current!=prepared or any(c.policy not in admitted or any(m not in admitted for m in c.models)
                                 for c in current.candidates):
         raise Held('changed or unadmitted derived policy')
+    if type(robust_budget) is not int or robust_budget<0:
+        raise Held('invalid robust policy budget')
+    offers=tuple(dict.fromkeys(tuple(q) for q in offers))
+    withdrawn=tuple(withdrawn)
+    info={}
+    candidates={c.packet_ref:c for c in current.candidates}
+    for ref,spec in information_by_packet:
+        if (ref in info or ref not in candidates or type(spec) is not Information
+                or spec not in admitted or not robust_budget):
+            raise Held('unadmitted or unmatched packet information capability')
+        policy=candidates[ref].policy
+        validate_information(spec,policy,joined[0].history.record.through,
+                             dict(policy.offices).values(),
+                             tuple(('common',q) for q in offers),admitted,robust_budget)
+        info[ref]=spec
     before=study.evidence(),study.calls
     packets=replay_provisions(study,finding,current.premise.entries,packet_budget=packet_budget)
     if tuple(p.ref for p,_ in packets)!=tuple(c.packet_ref for c in current.candidates):
@@ -126,7 +143,10 @@ def read(study,finding,joined,prepared,demands,*,minimum,admitted,offers=(),with
     for c in current.candidates:
         result=secure(study,joined,c.policy,dict(current.demands),minimum=minimum,
                       admitted=admitted,prospective=c.models,offers=offers,withdrawn=withdrawn,
-                      history_budget=history_budget,budget=budget,cell_budget=cell_budget,robust_budget=robust_budget)
+                      history_budget=history_budget,budget=budget,cell_budget=cell_budget,
+                      robust_budget=robust_budget,information=info.get(c.packet_ref))
+        if robust_budget and result.robust is None:
+            raise Held('missing common-policy result')
         results.append((c.packet_ref,result))
         grades.append(ProfileSecurity(c.packet_ref,result.material.guaranteed_same,result.conclusion,
                                       None if result.robust is None else result.robust.conclusion))

@@ -1,4 +1,4 @@
-# CURRENT FRONTIER A — R4.1 A39 exact object replay
+# CURRENT FRONTIER A — R4.1 A40 actual information convergence
 2026-12-15 | Completion-oriented continuing construction, existing CEI common candidate lane only. Native/strategy NO_CHANGE. PRE-MAIN a75b49ea80fbcd4c50654b982efce18009090687 at last verification; full HQ/current owner receiving not claimed. All predecessors preserved.
 
 ## Latest consequential acquisitions
@@ -31,3 +31,6 @@ A36 exact #1446 current cut f66d102ff09d76b6a125307e775669222b363b1a; component 
 
 ## A39 acquisition
 [Receipt](https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/20261215_A39_EXACT_OBJECT_REPLAY.md). Complete selected 120-blob fresh git object reconstruction: first combined timeout (45s), then independently reconstruct each court: 3 compound +43 policy/I07 +3 economy/transfer pass. Exact replay patch verifies copied D14 test and supports --court. Owner official Python Z3/parquet/full suite and native paired receiving held. No more replay-only construction required absent new owner or integration evidence. Next incorporate consequential newly received peer powers and pursue real authorized material/source consumer, not new parallel control plane.
+
+## A40 acquisition
+[Receipt](https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/20261215_A40_ACTUAL_POLICY_INFORMATION_CONVERGENCE.md). C38/C39 actual retained information discrimination 8 pass with A38, C40 adapted live supplier and two guard checks 7 pass with C35/36. Converged single profile_policy exact C39, preserve A38 guard. B36 independent economy/bootstrap and D17 actual distinct-source evidence received scoped. Next integrate exact owner-required bootstrap and D17 new test into common replay, not new detached variants. Official and original/native authority open.
