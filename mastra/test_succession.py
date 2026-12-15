@@ -256,3 +256,48 @@ def test_joint_funding_cannot_hide_an_incompatible_private_record():
                   {"teacher":[("teach",)]}).security.guaranteed_same==1
     with pytest.raises(Held,match="no compatible archival case for funding alternative 1"):
         common_funding(a,b,terms,admitted=evidence,given=(private,))
+
+
+def test_payer_partitions():
+    from mastra.succession import common_funding,FundingAlternatives,PayerNotice,payer_information
+    a = stage(Field("ward","past",1,{"a":1,"b":1,"c":0,"d":0},[
+        A("open",1,("club",),"register")]),1,"club")
+    b = stage(Field("ward","now",2,{"east":0,"west":0},[
+        A(k,4,("teacher",),"lesson",uses={k:1}) for k in ("east","west")]),2,"school")
+    agreements = tuple(Succession(identity(a),identity(b),(),(("east",x),("west",y)),
+                        (),"contract "+x) for x,y in zip("abcd","cdab"))
+    def linked(*news):
+        terms = FundingAlternatives(agreements,news,"matched rooms")
+        return common_funding(a,b,terms,admitted=(*a.records,*b.records,*agreements,terms))
+    role = {"class":[("east",),("west",)]}
+    east = PayerNotice("east","school",4,"east notice")
+    result = payer_information(linked(east),role)
+    assert (result.silent,result.constant,result.full)==(0,0,1)
+    assert result.minimal==(tuple((0,x,y) for x in "ab" for y in "cd"),)
+    assert result.trials<=16  # 15 partitions plus silence
+    late = payer_information(linked(replace(east,at=5)),role)
+    assert late.full==0 and late.minimal==()
+    with pytest.raises(Held,match="incomplete payer information search"):
+        payer_information(linked(east),role,budget=6)
+    # Two correlated announcements. Either alone suffices.
+    agreements = agreements[::2]
+    both = payer_information(linked(east,replace(east,account="west",source="west notice")),role)
+    assert set(both.minimal)=={((0,"a","c"),),((1,"a","c"),)}
+
+
+def test_delivery_alone_informs():
+    from mastra.succession import common_funding,FundingAlternatives,PayerNotice,payer_information
+    a = stage(Field("ward","past",1,{"a":1,"b":1},[
+        A("open",1,("club",),"register")]),1,"club")
+    b = stage(Field("ward","now",2,{"postage":1,"ticket":0},[
+        A("post",2,("press",),"dispatch",uses={"postage":1},yields={"ticket":1},excludes=("west",)),
+        A("east",4,("teacher",),"lesson",uses={"ticket":1}),
+        A("west",4,("teacher",),"lesson")]),2,"school")
+    agreements = tuple(Succession(identity(a),identity(b),(),(("postage",x),("ticket",None)),
+                        (),"contract "+x) for x in "ab")
+    news = PayerNotice("postage","school",3,"receipt",("post",))
+    terms = FundingAlternatives(agreements,(news,),"matched rooms")
+    joint = common_funding(a,b,terms,admitted=(*a.records,*b.records,*agreements,terms))
+    result = payer_information(joint,{"class":[("east",),("west",)]})
+    assert (result.silent,result.constant,result.full)==(0,1,1)
+    assert result.minimal==((),)

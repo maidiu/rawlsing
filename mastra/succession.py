@@ -528,3 +528,73 @@ def common_funding(before,after,alternatives,*,admitted,given=()):
     inquiry = DatedInquiry(fields,template.offices,tuple(notices),
                            _digest(asdict(alternatives)),records,after.budget)
     return JointFunding(inquiry,alternatives,origins,evidence,private)
+
+
+@dataclass(frozen=True)
+class PayerInformation:
+    silent: int
+    constant: int
+    full: int
+    # Each solution lists (circular index, payer, payer) distinctions.
+    minimal: tuple
+    trials: int
+
+
+def payer_information(joint,demands,*,withdrawn=(),budget=128):
+    """Coarsest adequate recodings of the warranted payer circulars.
+
+    Silence removes the channels. A constant message preserves delivery
+    and observable absence. All other notices are fixed. These questions
+    confer no authority to publish or change an actual bulletin.
+    """
+    from itertools import combinations
+    from mastra.predict import monotone_boundary
+
+    if not demands or type(budget) is not int or budget<1:
+        raise ValueError("roles and positive information budget required")
+    demands = {r:tuple(map(tuple,paths)) for r,paths in demands.items()}
+    withdrawn = tuple(withdrawn)
+    q = joint.inquiry
+    start = len(q.notices)-len(joint.alternatives.circulars)
+    fixed,channels = q.notices[:start],q.notices[start:]
+    menu = []
+    for i,n in enumerate(channels):
+        names = sorted(set(n.contents))
+        if len(menu)+len(names)*(len(names)-1)//2>budget:
+            raise Held("incomplete payer distinction menu")
+        menu.extend((i,a,b) for a,b in combinations(names,2))
+
+    cache = {}
+    def score(news):
+        if news not in cache:
+            if len(cache)>=budget:
+                raise Held("incomplete payer information search")
+            proof = replace(q,notices=fixed+news).prospects(demands,given=joint.given,
+                admitted=joint.admitted,withdrawn=withdrawn)
+            cache[news] = proof.security.guaranteed_same
+        return cache[news]
+
+    def trial(indices):
+        # A forbidden distinction enforces equality. Connected components
+        # give the finest permitted local partition. More permissions can
+        # only refine it, and a policy can always ignore extra distinctions.
+        allowed = set(indices)
+        labels = [{x:x for x in n.contents} for n in channels]
+        for j,(i,a,b) in enumerate(menu):
+            if j in allowed:
+                continue
+            table = labels[i]
+            lo,hi = sorted((table[a],table[b]))
+            if lo!=hi:
+                for x in table:
+                    if table[x]==hi:
+                        table[x] = lo
+        return score(tuple(replace(n,contents=tuple(table[x] for x in n.contents))
+                           for n,table in zip(channels,labels)))
+
+    silent,constant,full = score(()),trial(()),score(channels)
+    # An unused permission within a component could be removed without
+    # changing the score. Thus minimal passes identify exact partitions.
+    good,_,_ = monotone_boundary(tuple(range(len(menu))),trial,lambda n:n==len(demands))
+    minimal = tuple(tuple(menu[i] for i in indices) for indices,_ in good)
+    return PayerInformation(silent,constant,full,minimal,len(cache))
