@@ -31,7 +31,7 @@ class PortableSymbolicMeans(unittest.TestCase):
                         src=[b for b in sources if bool(b.get('transfer_kind'))==(mode!='initial')]
                         if mode!='initial':seen.append(copy(src))
                         if src and mode not in ('abstain','no_prior'):
-                            b=src[-1];loc=p['experience']['location'];name='origin' if mode=='initial' else 'new_setting'
+                            b=src[-1];loc=p['experience']['location'];name={'initial':'origin','return':'return_setting'}.get(mode,'new_setting')
                             rows.append({'kind':'ADD_FORM','form':{'id':name+'_form','kind':'MEDIATOR',
                                 'content':'A situated invitation to look together.','cues':['material_object'],
                                 'enables':['SPEAK'],'scope':{'locations':[loc]}},
@@ -55,8 +55,8 @@ class PortableSymbolicMeans(unittest.TestCase):
                             if rows:return {'task':task,'practical_option_id':rows[0]['option_id']}
                         return {'task':task,'action':'REST'}
                     action=stage['action']
-                    if action in ('ORIGIN_SPEAK','NEW_SPEAK'):
-                        ref='origin_end' if action=='ORIGIN_SPEAK' else 'new_setting_end'
+                    if action in ('ORIGIN_SPEAK','NEW_SPEAK','RETURN_SPEAK'):
+                        ref={'ORIGIN_SPEAK':'origin_end','NEW_SPEAK':'new_setting_end','RETURN_SPEAK':'return_setting_end'}[action]
                         rows=[o for o in p['practical_options'] if o.get('project_id')==ref and o['operation']=='SPEAK']
                         if rows:return {'task':task,'practical_option_id':rows[0]['option_id']}
                         return {'task':task,'action':'WAIT'}
@@ -116,7 +116,7 @@ class PortableSymbolicMeans(unittest.TestCase):
                 self.assertTrue(symbolic_basis_standing(child(rt),original))
                 self.assertTrue(rt.verify()['valid'])
             finally:rt.close()
-            for mode in ('formed','abstain','no_prior','forged'):
+            for mode in ('formed','formed_no_return_use','abstain','no_prior','forged'):
                 with self.subTest(mode=mode):
                     db=root/(mode+'.db');shutil.copyfile(baseline,db);rt=runtime(db)
                     try:
@@ -145,13 +145,13 @@ class PortableSymbolicMeans(unittest.TestCase):
                             self.assertEqual(before,(rt.ledger.actors(),rt.ledger.world(),rt.verify()['events']));continue
                         self.assertEqual(rt.step('nadia')['status'],'PERFORMED')
                         self.assertEqual(bool(seen and seen[-1]),mode!='no_prior')
-                        self.assertEqual(len(child(rt)['projects']),2 if mode=='formed' else 1)
+                        self.assertEqual(len(child(rt)['projects']),2 if mode.startswith('formed') else 1)
                         stage.update(formation=None,action='REST');rt.step('nadia')
                         stage.update(action='NEW_SPEAK')
                     finally:rt.close()
                     rt=runtime(db)
                     try:
-                        if mode=='formed':
+                        if mode.startswith('formed'):
                             a=child(rt);new=next(p['symbolic_means_basis'] for p in a['projects'] if p['id']=='new_setting_end')
                             self.assertEqual(new['source_symbolic_basis_ref'],original['id'])
                             self.assertTrue(symbolic_basis_standing(a,new))
@@ -162,10 +162,40 @@ class PortableSymbolicMeans(unittest.TestCase):
                                 if field=='forms':bad[field].pop('origin_form')
                                 else:bad[field]=[]
                                 self.assertFalse(any(q.get('project_id')=='new_setting_end' for o in options(rt,bad).candidate_actions for q in o.get('practical_alternatives',[])))
-                        res=rt.step('nadia');self.assertEqual(res['attempt'],'SPEAK' if mode=='formed' else 'WAIT')
+                        if mode=='formed_no_return_use':stage['action']='REST'
+                        res=rt.step('nadia');self.assertEqual(res['attempt'],'SPEAK' if mode=='formed' else 'REST' if mode=='formed_no_return_use' else 'WAIT')
                         if mode=='formed':
                             self.assertEqual(res['status'],'PERFORMED')
                             stage['visitor_inspect']=True;self.assertEqual(rt.step('visitor')['status'],'PERFORMED')
                             self.assertTrue(any(x['particular_speaker_ref']=='nadia' and x['object_ref']==obj for x in rt.snapshot('visitor')['cultural_reference_practices']))
+                        if mode.startswith('formed'):
+                            # Actually return the loan and child to the origin setting.
+                            # Only an exercised second-setting organization may supply
+                            # the new third generation, even in the original setting.
+                            stage.update(formation=None,visitor_inspect=False,loan=None,action='REST')
+                            rt.step('mother');rt.step('nadia')
+                            for op,target in [('CARRY_ARTIFACT','home'),('RETURN_ARTIFACT_LOAN','father')]:
+                                stage['loan']=('mother',op,target)
+                                self.assertEqual(rt.step('mother')['status'],'PERFORMED')
+                            stage['loan']=None
+                            self.assertEqual(rt.ledger.world()[1]['material_objects'][obj]['location'],'home')
+                            self.assertEqual(rt.step('nadia',requested_action='MOVE',object_ref='home')['status'],'PERFORMED')
+                            stage.update(action='INSPECT',formation='return');seen.clear()
+                            self.assertEqual(rt.step('nadia')['status'],'PERFORMED')
+                            a=child(rt)
+                            self.assertEqual(bool(seen[-1]),mode=='formed')
+                            self.assertEqual(len(a['projects']),3 if mode=='formed' else 2)
+                            if mode=='formed':
+                                third=next(p['symbolic_means_basis'] for p in a['projects'] if p['id']=='return_setting_end')
+                                self.assertEqual(third['source_symbolic_basis_ref'],new['id'])
+                                self.assertEqual(third['origin_location'],'workshop')
+                                self.assertEqual(third['location'],'home')
+                                self.assertTrue(symbolic_basis_standing(a,third))
+                                for cut in ('origin_end','new_setting_end'):
+                                    bad=copy(a);bad['projects']=[p for p in bad['projects'] if p['id']!=cut]
+                                    self.assertFalse(symbolic_basis_standing(bad,third))
+                                stage.update(formation=None,action='REST');rt.step('nadia')
+                                stage['action']='RETURN_SPEAK'
+                                res=rt.step('nadia');self.assertEqual((res['attempt'],res['status']),('SPEAK','PERFORMED'))
                         self.assertTrue(rt.verify()['valid'])
                     finally:rt.close()

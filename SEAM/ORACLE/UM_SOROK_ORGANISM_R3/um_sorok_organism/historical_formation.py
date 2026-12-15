@@ -2679,7 +2679,7 @@ def _local_historical_form_standing(owner, form, *, source_stands=None):
             for name in ('evidence_paths','lived_genesis_episodes','participation_history','power_exercises',
                          'practice_exposures','vocal_turn_experiences','vocal_coordination_practices',
                          'cultural_reference_practices','cultural_demonstrations','object_encounters',
-                         'projects','forms','activity_links'):
+                         'projects','forms','activity_links','possible_ends'):
                 view[name]=getattr(owner,name,[])
         if not symbolic_basis_standing(view,b):return False
     # Explicit ancestry is separately traversed by the common graph reader.
