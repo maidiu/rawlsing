@@ -1374,6 +1374,30 @@ jobs:
           python -O -m unittest test_inference_c59_material_reconstitution -v || status=$?
           test "$status" = 0
 
+  ie-m2-shared-material-carrier:
+    if: github.ref_name == 'agent/inference-economy-live-rosters-20261206-r1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 7111a80ad7343e5fcf147f8ac75fc2bb1528192e
+          persist-credentials: false
+      - name: Exact JOB172 M2 shared-material consequence and cultural context carrier
+        working-directory: SEAM/ORACLE/UM_SOROK_ORGANISM_R3
+        run: |
+          test "$(git rev-parse HEAD)" = "7111a80ad7343e5fcf147f8ac75fc2bb1528192e"
+          test "$(git hash-object modern_generation_port_r28.py)" = "39f6741785cbb16d5fb0778348beba660e4ad043"
+          test "$(git hash-object um_sorok_organism/inference_handoffs.py)" = "f2b09ef726b99acf4b6d486ed21d80372b3016ed"
+          test "$(git hash-object tests/test_inference_m2_shared_material_carrier.py)" = "eddd88d37c3dbf9695efe3fc453feaa08bb2ae28"
+          test "$(git hash-object tests/test_m2_shared_material_consequence.py)" = "482cf09c8598234bcbb9cae362cb0f2003ecae55"
+          test "$(git hash-object tests/test_m2_shared_material_cultural_context.py)" = "ee70915cb50f5cb1d20ba31de12799b577c4eaf2"
+          export PYTHONPATH="$PWD:$GITHUB_WORKSPACE/SEAM/NEIGHBORMULCH:$GITHUB_WORKSPACE/SEAM/NEIGHBORMULCH/tests:$GITHUB_WORKSPACE/WORKER_RETURNS/SOROK-P6-ONE-LIVING-HOUSE-R1"
+          status=0
+          python -m unittest tests.test_inference_m2_shared_material_carrier -v || status=$?
+          python -O -m unittest tests.test_inference_m2_shared_material_carrier -v || status=$?
+          test "$status" = 0
+
   h16-r23:
     if: github.ref_name == 'agent/inference-economy-h16-r23-convergence-20261205-r1'
     runs-on: ubuntu-latest
