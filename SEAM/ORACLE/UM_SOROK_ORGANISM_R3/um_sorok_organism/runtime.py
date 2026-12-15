@@ -1625,6 +1625,8 @@ class ConstitutiveRuntime:
                 if len(rows)!=1 or len(selected_refs)!=1:
                     raise ValueError('INTERACTIVITY_UNISSUED_RELATION')
                 practical['interactivity_relation_analytic_only']=copy(rows[0])
+            if selected_alternative and selected_alternative.get('particular_care_affective_currents_analytic_only'):
+                practical['particular_care_affective_currents_analytic_only']=copy(selected_alternative['particular_care_affective_currents_analytic_only'])
             if selected_alternative and selected_alternative.get('care_contradictions_analytic_only'):
                 practical['care_contradictions_analytic_only']=copy(selected_alternative['care_contradictions_analytic_only'])
             if selected_alternative and selected_alternative.get('course_historical_currents'):
@@ -2362,6 +2364,9 @@ class ConstitutiveRuntime:
                        'cue_ref':witness['witnessed_cue_ref']}}
                    if (witness:=next((v for v in possible_witnessed_third_party_relation(
                        actors[aid],experience) if v['witnessed_act']=='IMPOSE'),None)) else {}),
+                **({'selected_particular_care_affective_currents_analytic_only':copy(
+                       experience['own_practical_selection']['particular_care_affective_currents_analytic_only'])}
+                   if (experience.get('own_practical_selection') or {}).get('particular_care_affective_currents_analytic_only') else {}),
                 **({'selected_care_contradictions_analytic_only':copy(
                        experience['own_practical_selection']['care_contradictions_analytic_only'])}
                    if (experience.get('own_practical_selection') or {}).get(

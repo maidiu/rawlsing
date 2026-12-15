@@ -16,9 +16,18 @@ class ReceivedCareReconstitution(unittest.TestCase):
                 stage={'phase':'origin','offers':[]}
                 def policy(task,p):
                     if task=='expression':return {'task':task,'surface':'Ordinary life.'}
-                    if task=='actor_attempt':return {'task':task,'action':'WAIT'}
+                    if task=='actor_attempt':
+                        if p.get('actor',{}).get('id')=='nadia' and stage['phase']=='call':
+                            rows=[q for q in p.get('practical_options',[]) if q.get('grounds_status')=='HISTORICALLY_ACQUIRED_CO_REGULATION' and q['world_request']['addressed_party_ref']=='mother']
+                            self.assertEqual(len(rows),1);self.assertEqual(rows[0]['particular_care_affective_currents_analytic_only']['status'],'WITHHOLD')
+                            return {'task':task,'practical_option_id':rows[0]['option_id']}
+                        return {'task':task,'action':'WAIT'}
                     if task!='development':raise AssertionError(task)
                     if p['actor']['id']!='nadia':return {'task':task,'candidates':[]}
+                    if stage['phase']=='acquire':
+                        from um_sorok_organism.plural_care_paths import choose_one_grounded_plural_acquisition
+                        return {'task':task,'candidates':choose_one_grounded_plural_acquisition(p.get('historically_possible_plural_care',[]))}
+                    if stage['phase']=='call':return {'task':task,'candidates':[]}
                     kind='RECEIVED_PARTICULAR_CARE' if stage['phase']=='origin' else 'RECONSTITUTED_PARTICULAR_CARE'
                     rows=[q for q in p.get('historically_possible_lived_affects',[]) if q['source_kind']==kind]
                     if stage['phase']=='later':stage['offers']=deepcopy(rows)
@@ -61,5 +70,17 @@ class ReceivedCareReconstitution(unittest.TestCase):
                         for ev in (b['current_event_ref'],roots[0]['lived_affect']['basis']['current_event_ref']):
                             cut=deepcopy(a);cut['experienced_care_events']=[q for q in cut['experienced_care_events'] if q['event_ref']!=ev]
                             self.assertFalse(lived_affect_standing(materialize(cut,w),f))
+                        stage['phase']='acquire';self.assertEqual(r.step('nadia',requested_action='ORIENT')['status'],'PERFORMED')
+                        view=r.situated('nadia');rows=[q for o in view['candidate_actions'] for q in o.get('practical_alternatives',[]) if q.get('grounds_status')=='HISTORICALLY_ACQUIRED_CO_REGULATION']
+                        self.assertEqual(len(rows),1)
+                        annotation=rows[0]['particular_care_affective_currents_analytic_only'];self.assertEqual(annotation['status'],'WITHHOLD')
+                        self.assertEqual([q['form_ref'] for q in annotation['currents']],[f['id']])
+                        from um_sorok_organism.co_regulation_history import choose_historically_situated_signal
+                        from um_sorok_organism.plural_care_paths import plural_addressed_signal_choice
+                        needy={'comfort':.1,'nutrition':.1,'rest':.1}
+                        for chooser in (choose_historically_situated_signal,plural_addressed_signal_choice):self.assertIsNone(chooser([{'action':'SIGNAL','practical_alternatives':rows}],needy))
+                        stage['phase']='call';x=r.step('nadia');self.assertEqual(x['attempt'],'SIGNAL')
+                        path=r.ledger.actor('nadia')[1]['evidence_paths'][-1]
+                        self.assertEqual(path['selected_particular_care_affective_currents_analytic_only'],annotation)
                     self.assertTrue(r.verify()['valid'])
                 finally:r.close()
