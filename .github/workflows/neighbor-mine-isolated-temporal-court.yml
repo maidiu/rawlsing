@@ -6,6 +6,7 @@ permissions:
   contents: read
 jobs:
   temporal:
+    if: ${{ !contains(github.event.head_commit.message, '[maternal-obstruction]') && !contains(github.event.head_commit.message, '[receipt-only]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     strategy:
@@ -40,4 +41,42 @@ jobs:
           mode=""
           if [ "${{ matrix.mode }}" = optimized ]; then mode="-O"; fi
           python $mode -B "$GITHUB_WORKSPACE/court/SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/TEMPORAL_COURT/household_partition_reciprocity.py"
+          git diff --exit-code
+
+  maternal-obstruction:
+    if: ${{ contains(github.event.head_commit.message, '[maternal-obstruction]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [normal, optimized]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 20011085314017b997bc0ec93e328d0b5980ce02
+          path: source
+          persist-credentials: false
+          sparse-checkout: |
+            SEAM/ORACLE/UM_SOROK_ORGANISM_R3/
+            WORKER_RETURNS/SOROK-DEVELOPMENTAL-RECURSION-ENGINE-R1/
+      - uses: actions/checkout@v4
+        with:
+          path: court
+          persist-credentials: false
+          sparse-checkout: |
+            SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/TEMPORAL_COURT/maternal_obstruction_reciprocity.py
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Actual blocked material attempt and further maternal/child organization, owner unmodified
+        working-directory: source/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/
+        run: |
+          test "$(git rev-parse HEAD)" = "20011085314017b997bc0ec93e328d0b5980ce02"
+          test "$(git hash-object tests/test_h37_m2_food_production_household.py)" = "d5a35b553c3ae63058536c4aa660f473ec736984"
+          export PYTHONPATH="$PWD:$PWD/tests"
+          mode=""
+          if [ "${{ matrix.mode }}" = optimized ]; then mode="-O"; fi
+          python $mode -B "$GITHUB_WORKSPACE/court/SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/TEMPORAL_COURT/maternal_obstruction_reciprocity.py"
           git diff --exit-code
