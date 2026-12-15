@@ -221,7 +221,7 @@ def apply_remunerated_care_currents(situated,options):
     currents=[q for q in situated.get('currents',[]) if q.get('kind')=='ACQUIRED_REMUNERATED_CARE_CURRENT']
     if not currents:return
     for o in options:
-        retained=[]
+        retained=[];suspended_projects=set()
         for alt in o.get('practical_alternatives',[]):
             rows=[]
             for q in currents:
@@ -243,6 +243,7 @@ def apply_remunerated_care_currents(situated,options):
                         'reconstitution_ref':q.get('course_reconstitution_ref')})
             pol={q['polarity'] for q in rows}|{q['orientation'] for q in affect}
             if pol=={'WITHHOLD'}:
+                if alt.get('project_id') is not None:suspended_projects.add(alt['project_id'])
                 situated.setdefault('particular_remunerated_care_suspended',[]).append({'option_id':alt['option_id'],'currents':rows,'qualified_course_affects':affect,'still_bodily_possible':True})
                 continue
             if rows:
@@ -252,3 +253,10 @@ def apply_remunerated_care_currents(situated,options):
                     alt['particular_remunerated_care_status']='UNRESOLVED_CONTRADICTION'
             retained.append(alt)
         o['practical_alternatives']=retained
+        # Keep unqualified project-ID dispatch from recreating a named
+        # course whose last exact alternative was suspended. A surviving
+        # unpaid alternative still conserves the singing project itself.
+        missing=suspended_projects-{a.get('project_id') for a in retained}
+        if missing:
+            o['project_courses']=[p for p in o.get('project_courses',[]) if p['project_id'] not in missing]
+            o['basis']=[b for b in o.get('basis',[]) if not (isinstance(b,str) and b.startswith('project:') and b[8:] in missing)]
