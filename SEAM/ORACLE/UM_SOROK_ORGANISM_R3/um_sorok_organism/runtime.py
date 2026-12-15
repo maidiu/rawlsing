@@ -2646,6 +2646,9 @@ class ConstitutiveRuntime:
                 'historically_possible_stock_circulation_results':stock_result_formations})
             from .slow_recurrence import situated_recurrence_context
             recurrence_context=situated_recurrence_context(actors[aid],experience,objective_ref)
+            from .historical_formation import possible_compared_formed_exercises,world_qualified_formation_view
+            compared_exercises=(possible_compared_formed_exercises(world_qualified_formation_view(world,actors[aid]),
+                experience,objective_ref,private_rehearsal) if private_rehearsal and private_rehearsal.get('comparison_sources') else [])
             development_packet={'actor':{'id':aid,'role':actors[aid]['role'],
                 'body':copy(actors[aid]['body']),'location':actors[aid]['location']},
                 'clock':world['clock'],'experience':experience,
@@ -2669,6 +2672,7 @@ class ConstitutiveRuntime:
                 **({'historically_possible_coactivation_motifs':coactivation_motifs} if coactivation_motifs else {}),
                 **({'historically_possible_coactivation_revisions':revisions} if (revisions:=possible_coactivation_revisions(actors[aid],experience,objective_ref)) else {}),
                 'actual_private_rehearsal_analyst_only':copy(private_rehearsal),
+                **({'historically_possible_compared_formed_exercises':compared_exercises} if compared_exercises else {}),
                 **({'historically_possible_received_event_memories':received_memories}
                    if (received_memories:=possible_received_event_memories(actors[aid],experience,objective_ref)) else {}),
                 **({'historically_possible_private_product_memory':{'kind':'MEMORY','private_product_ref':private_rehearsal['id'],'content':private_rehearsal['imagined_content']}}
