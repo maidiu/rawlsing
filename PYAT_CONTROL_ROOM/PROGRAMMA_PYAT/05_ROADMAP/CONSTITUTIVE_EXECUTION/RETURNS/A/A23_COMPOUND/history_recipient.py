@@ -24,7 +24,7 @@ class HistoricalReading:
 
 def read_history(study, finding, field, record, claims, request, *,
                  admitted, slice_ref, prefix=(), proposed=None, withdrawn=(),
-                 event_queries=(), budget=128):
+                 event_queries=(), budget=128, batch=False):
     """Full bounded prefix enumeration, then the incumbent recipient per world.
 
     Do not group on stocks or exposure signature: either can hide a different
@@ -39,6 +39,8 @@ def read_history(study, finding, field, record, claims, request, *,
             or not request.role or not request.crosswalk
             or not request.activities or not set(request.activities) <= field.rules.keys()):
         raise Held('unbound historical recipient')
+    if type(batch) is not bool:
+        raise ValueError("explicit batch mode required")
     validate_exposures(field, record, claims, admitted, budget)
     if any(c.role != request.role for c in claims):
         raise Held('exposure belongs to another recipient')
@@ -50,8 +52,7 @@ def read_history(study, finding, field, record, claims, request, *,
     if not worlds:
         raise Held('no complete historical alternatives')
     events = answer_many(study, event_queries)
-    alternatives = []
-    empirical = None
+    cases = []
     seen = set()
     for world in worlds:
         past = world.prefix
@@ -60,8 +61,21 @@ def read_history(study, finding, field, record, claims, request, *,
             raise Held('unbound or duplicate derived history')
         seen.add(world.scope)
         bound = replace(request, history_scope=world.scope)
-        answer = refine(study, finding, world, bound, slice_ref=slice_ref,
-                        prefix=prefix, proposed=proposed, withdrawn=withdrawn)
+        cases.append((world, bound))
+    if batch:
+        from mastra.recipient import refine_many
+        answers = refine_many(study, finding, cases, slice_ref=slice_ref,
+                              prefix=prefix, proposed=proposed, withdrawn=withdrawn)
+    else:
+        answers = tuple(refine(study, finding, world, bound, slice_ref=slice_ref,
+                               prefix=prefix, proposed=proposed, withdrawn=withdrawn)
+                        for world, bound in cases)
+    if len(answers) != len(cases):
+        raise Held('recipient lost historical alternatives')
+    alternatives = []
+    empirical = None
+    for (world, bound), answer in zip(cases, answers):
+        past = world.prefix
         current = tuple(answer[k] for k in ('source','base','prefix','empirical_state',
                                             'source_full_case_law'))
         if empirical is None:

@@ -122,3 +122,25 @@ def test_changed_receipt_and_family_refuse(setup,monkeypatch):
     monkeypatch.setattr(s,'evidence',lambda:next(reads))
     with pytest.raises(Held,match='evidence changed'):
         read()
+
+
+def test_batch_mode_calls_real_proposed_refine_many(setup,monkeypatch):
+    from pathlib import Path
+    s,f,rec,c,request,mod,read=setup
+    baseline=read()
+    prefix=f.prefixes
+    def worlds(*a,**kw):
+        out=prefix(*a,**kw)
+        for w in out:
+            w.options=lambda activities,withdrawn,w=w: N(scope=w.scope,state='FEASIBLE' if w.scope[-1]=='workshop' and not withdrawn else 'BLOCKED_IN_MODEL')
+        return out
+    monkeypatch.setattr(f,'prefixes',worlds)
+    ns=dict(Situated=Situated,Held=Held,refine=mod.refine,_resolve=lambda s,finding:None)
+    exec(Path(__file__).with_name('refine_many.py').read_text(),ns)
+    monkeypatch.setattr(mod,'refine_many',ns['refine_many'],raising=False)
+    assert read(batch=True)==baseline
+    with pytest.raises(ValueError,match='explicit batch'):
+        read(batch='yes')
+    monkeypatch.setattr(mod,'refine_many',lambda *a,**kw:())
+    with pytest.raises(Held,match='lost historical'):
+        read(batch=True)
