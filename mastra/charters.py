@@ -26,6 +26,11 @@ class Histories:
     basis: str
 
 
+def _basis(dockets,tallies):
+    return sha256(json.dumps([[asdict(dk) for dk in dockets],
+                  [[asdict(d),asdict(r)] for d,r in tallies]],sort_keys=True).encode()).hexdigest()
+
+
 def _registers(documents,admitted,site,edition,as_of,dockets,tallies):
     by_ref = {}
     def locate(d):
@@ -110,8 +115,7 @@ def reconstruct(documents, readings, *, admitted, site, edition, as_of, stocks,
                 solver.add(x)
                 bound[law] = t
 
-    basis = sha256(json.dumps([[asdict(dk) for dk in dockets],
-                  [[asdict(d),asdict(r)] for d,r in tallies]],sort_keys=True).encode()).hexdigest()
+    basis = _basis(dockets,tallies)
     for law,(d,r) in origins.items():
         if law not in bound:
             if d not in documents:
@@ -425,3 +429,51 @@ def localize(*, site, edition, as_of, admitted, dockets, correspondence,
         failures.append((difference,witnesses))
         if not difference:
             return finish(())
+
+
+def shared_filings(localization, separation, *, budget=512):
+    """All minimal packages meeting both specifications independently.
+
+    A sufficient package for both contains a sufficient package for each.
+    Neither experiment silently gains the premises of the other.
+    """
+    if (localization.minimal is None or separation.minimal is None
+            or type(budget) is not int or budget<1):
+        raise Held("require completed discoveries and finite comparison budget")
+    site,edition,as_of,dockets,tallies = localization.evidence
+    if (localization.filings!=separation.filings or
+            any(scope[:3]!=(site,edition,as_of) for scope in separation.scopes)
+            or _basis(dockets,tallies)!=separation.basis):
+        raise Held("different filing basis")
+    cover = []
+    for earlier in localization.minimal:
+        for later in separation.minimal:
+            choice = earlier | later
+            if any(other<=choice for other in cover):
+                continue
+            cover = [other for other in cover if not choice<other]
+            cover.append(choice)
+            if len(cover)>budget:
+                raise Held("incomplete common filing search")
+    return tuple(tuple(localization.filings[i] for i in sorted(s))
+                 for s in sorted(cover,key=lambda c:(len(c),sorted(c))))
+
+
+def receive(dockets, question, result, *, admitted, as_of):
+    """Append one independently interpreted disposition to its actual docket."""
+    from mastra.formation import Ruling
+    h = question.register
+    dockets = tuple(dockets)
+    if sum(d.register==h for d in dockets)!=1:
+        raise Held("missing or ambiguous register")
+    doc,r = result
+    if (type(r.term) is not Ruling or set(r.term.presented)!=set(question.items)
+            or doc.published<h.day):
+        raise Held("decision does not answer this filing")
+    revised = []
+    for docket in dockets:
+        if docket.register==h:
+            docket = replace(docket,cases=(*docket.cases,result))
+            _cases(docket,admitted,h.site,h.edition,as_of,h.office,h.slot,h.day)
+        revised.append(docket)
+    return tuple(revised)

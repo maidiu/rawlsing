@@ -81,38 +81,40 @@ def test_records_and_practical_news_are_different():
     assert ask(estates((1,)),2,budget=1).unfinished is not None
 
 
-def test_nonlocal_change_without_pairwise_disagreement():
-    from mastra.charters import Correspondence,changes
+def tribunal(days):
+    from mastra.charters import Correspondence
     x,y = ("circle","minutes"),("parish","ticket")
     def record(t,ref):
         d = Document(ref,"town",t.day,str(t))
         return d,Interpretation(ref,d.text,"generated transcript",t)
-    def compare(days,extra=None,budget=32,method=changes):
-        dockets,tallies,admitted = [],[],[]
-        for day in days:
-            h = Register("town","term","hall","seal",day,"one recognized item suffices",(),1)
-            items = {1:(x,y),2:(x,),3:(y,)}[day]
-            case = record(Ruling("hall","seal",day,items,day==1),f"ruling-{day}")
-            cases = [case]
-            if day==2 and extra is not None:
-                cases.append(record(Ruling("hall","seal",day,(y,),extra),"middle"))
-            # Dated inventory names both items, leaves all counts open.
-            tally = record(Tally("hall","seal",day,(x,y),(0,1,2)),f"list-{day}")
-            dockets.append(Docket(h,tuple(cases)))
-            tallies.append(tally)
-            admitted.extend((h,*cases,tally))
-        link = Correspondence(tuple((d.register,(x,y)) for d in dockets),
-                              "same two credential functions on the three rolls")
-        return method(site="town",edition="term",as_of=3,dockets=dockets,tallies=tallies,
-                       admitted=(*admitted,link),correspondence=link,budget=budget)
+    dockets,tallies,admitted = [],[],[]
+    for day in days:
+        h = Register("town","term","hall","seal",day,"one recognized item suffices",(),1)
+        items = {1:(x,y),2:(x,),3:(y,)}[day]
+        case = record(Ruling("hall","seal",day,items,day==1),f"ruling-{day}")
+        cases = [case]
+        # Dated inventory names both items, leaves all counts open.
+        tally = record(Tally("hall","seal",day,(x,y),(0,1,2)),f"list-{day}")
+        dockets.append(Docket(h,tuple(cases)))
+        tallies.append(tally)
+        admitted.extend((h,*cases,tally))
+    link = Correspondence(tuple((d.register,(x,y)) for d in dockets),
+                          "same two credential functions on the three rolls")
+    return dict(site="town",edition="term",as_of=3,dockets=dockets,tallies=tallies,
+                admitted=(*admitted,link),correspondence=link)
+
+
+def test_nonlocal_change_without_pairwise_disagreement():
+    from mastra.charters import changes
+    y = ("parish","ticket")
+    def compare(days,budget=32,method=changes):
+        return method(**tribunal(days),budget=budget)
     for days in ((1,2),(2,3),(1,3)):
         assert compare(days).schedules==(frozenset(),)
     history = compare((1,2,3))
     assert history.conflicts==((0,2),) and history.schedules==(frozenset({0}),frozenset({1}))
     for gaps,rows in zip(history.schedules,history.witnesses):
         assert gaps=={i for i,(a,b) in enumerate(zip(rows,rows[1:])) if a!=b}
-    assert compare((1,2,3),True).schedules==(frozenset({1}),)
-    assert compare((1,2,3),False).schedules==(frozenset({0}),)
     assert compare((1,2,3),budget=1).schedules is None
 
     from mastra.charters import localize
@@ -123,5 +125,74 @@ def test_nonlocal_change_without_pairwise_disagreement():
     answer = questions.filings[key]
     assert (answer.register.day,answer.items)==(2,(y,))
     assert compare((1,2),method=localize).minimal==()
-    assert compare((1,2,3),False,method=localize).minimal==(frozenset(),)
     assert compare((1,2,3),budget=6,method=localize).tests<=6
+
+
+def test_a_past_recognition_can_outlive_its_repeal(tmp_path):
+    from B08_ECONOMY_FIXTURE import acquire,issue_followup
+    from mastra.test_cycle import study
+    from mastra.charters import localize,changes,diagnose,receive,shared_filings,Horizon
+    from mastra.formation import Condition,Recognition
+    from mastra.recipient import Situated,circulation
+    from rawlsing_next.pre553_empirical_objects import exact_ref
+    data = tribunal((1,2,3))
+    # A later district can use a procedure taught earlier. The old ticket
+    # is no longer valid for entry by day 3, regardless of day 2.
+    acts = (
+        Practice("obtain",1,"carer","parish","ticket"),
+        Practice("seminar",2,"carer","hall","completed",("seal",),work="public accounting"),
+        Practice("teach",4,"reader","union","course",
+                 conditions=(Condition("carer","union","tutor"),),work="public accounting"),
+        Recognition("union","tutor","hall","completed",3,5,work="public accounting"))
+    docs = [Document("school-"+str(i),"town",1,str(t)) for i,t in enumerate(acts)]
+    readings = [Interpretation(d.ref,d.text,"generated syllabus",t) for d,t in zip(docs,acts)]
+    data["admitted"] += tuple(zip(docs,readings))
+    def histories(info):
+        return reconstruct(docs,readings,demands=("teach",),stocks={},
+                           **{k:v for k,v in info.items() if k!="correspondence"})
+    earlier = localize(**data)
+    initial = histories(data)
+    later = diagnose(initial,{"reader":[("teach",)]})
+    assert set(later.outcomes)=={0,1}
+    (question,), = shared_filings(earlier,later)
+    assert question.register.day==2 and question.items==(("parish","ticket"),)
+    e = acquire(tmp_path)
+    s = study(e)
+    s.learn("XWYZ")
+    s.learn("XWPQ")
+    finding = s.investigate(s.propose()[0],issuer=lambda q:issue_followup(e,targets=q)[0])
+    e["path"].unlink()
+    query = exact_ref(finding.receipt.material()["source_query_ref"])
+    def offer(granted):
+        text = "Parish ticket alone "+("accepted" if granted else "refused")+" for a hall seal on day 2."
+        doc = Document("file-2","town",3,text)
+        reading = Interpretation(doc.ref,text,"generated filing",Ruling("hall","seal",2,
+                                                                      question.items,granted))
+        with pytest.raises(Held,match="evidence"):
+            receive(data["dockets"],question,(doc,reading),admitted=data["admitted"],as_of=3)
+        admitted = (*data["admitted"],(doc,reading))
+        dockets = receive(data["dockets"],question,(doc,reading),admitted=admitted,as_of=3)
+        revised = dict(data,dockets=dockets,admitted=admitted)
+        expected = 1 if granted else 0
+        assert changes(**revised).schedules==(frozenset({expected}),)
+        assert localize(**revised).minimal==(frozenset(),)
+        family = histories(revised)
+        assert len(family.worlds)>1
+        with pytest.raises(Held,match="basis"):
+            shared_filings(earlier,diagnose(family,{"reader":[("teach",)]}))
+        fields = tuple(w.field for w in family.worlds)
+        h = Horizon(fields,dict.fromkeys(fields[0].rules,"school"),(),
+                    correspondence="common historical syllabus and board")
+        role = Situated("reader",fields[0].scope,query,"generated neighborhood",("0","0"),("teach",))
+        return circulation(s,finding,fields[0],[role],horizon=h)
+    yes,no = offer(True),offer(False)
+    assert yes["observation"]==no["observation"]
+    reached = 0
+    for key,row in yes["motifs"].items():
+        other = no["motifs"][key]
+        assert row["positions"]==other["positions"]
+        if "security" in row:
+            reached += 1
+            assert row["security"].guaranteed_same==1
+            assert other["security"].guaranteed_same==0
+    assert reached
