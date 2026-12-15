@@ -1,17 +1,17 @@
 {
   "schema": "PYAT_CEI_APPARATUS_BOOTSTRAP@2",
-  "status": "R4_1_A29_JOINED_FIELD_ENTRANCE__ACTUAL_FIELD_REACH_CONTROLLED_C6__FULL_JOIN_OPEN",
+  "status": "R4_1_A31_CONVERGED_OWNER_REPLAY_READY__FULL_RUNTIME_NOT_RUN",
   "scope": "CEI apparatus and continuing orchestration only; no product selection or adoption",
   "selected_release": null,
   "candidate_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/00_START_HERE.md",
   "source_owner_lease": null,
   "roles": {
     "A": {
-      "state": "A29_CONVERGED_MATERIAL_AND_COHORT__CONTROLLED_RECIPIENT",
+      "state": "A31_EXACT_ISOLATED_OWNER_REPLAY__OFFICIAL_EXECUTION_OPEN",
       "lease": "PRINCIPAL_LAUNCH__EXPECTED_HEAD_REPOSITORY_CAS__NO_EXTERNAL_HOST_EXCLUSIVITY_OR_NATIVE_LEASE",
       "branch": "agent/pyat-cei-common-20261213-r1",
       "frontier_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/CURRENT_FRONTIER_A.md",
-      "receipt_locator": "https://github.com/maidiu/rawlsing/blob/038df8ee1dcac94b892aaf407e855a5aecd7f3b0/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/20261215_A29_JOINED_FIELD_ENTRANCE.md",
+      "receipt_locator": "https://github.com/maidiu/rawlsing/blob/44c05f95d03b080777f634fda49f72398d4012c3/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/20261215_A31_OWNER_REPLAY.md",
       "founding_head": "c411065827017942f167153e5536101a5ce0c260",
       "code_commit": "057a1299013f756baf77e7bf19ae332590715553",
       "pre_R4_state": {
@@ -21,13 +21,13 @@
       "evergreen": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/ROLES/A_EVERGREEN.md",
       "first_movement": "Start from A21/B21/C21/C22 and all 46 founding returns, not another accession campaign. Resolve actual live MASTRA (seed 6fa7bfa24012f7a991f3407c9104c99f61b32bdd), compare code to pre-MASTRA G4 and incumbent owners. In the first useful increment integrate at least one coherent acquired power into the existing CEI resource (INTENT/STATE/BUILD/FRONTIER/IMPACT/RECEIVE); determine exact native G4/paired-progress delta, current consumer, and what has changed from scientific discovery to integration. Receive B/C/D's independent work promptly. Prefer an actual executable joined construction over an inventory; coordinate disjoint owner patches and assemble a coherent detached candidate, with exact dependency pins and no loss of existing operation. First focus: shared empirical-law/participation/material-world correspondence, subject to stronger live evidence. Do not wait for exhaustive MASTRA assessment. Own common branch and common resource; native code incorporation only under incumbent scope and independent receiving.",
       "pre_R4_receipt_locator": "https://github.com/maidiu/rawlsing/blob/dfde8bf291b0fffc15484104ba1cee83a8b338f5/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/20261214_A21_FINAL_CONSTRUCTIONAL_INTERROGATION_FOR_ASTRA.md",
-      "current_increment_code": "038df8ee1dcac94b892aaf407e855a5aecd7f3b0",
-      "first_compound_delivery": "OPEN__ACTUAL_RETAINED_C6_AND_OFFICIAL_RUNTIME_NOT_RUN",
+      "current_increment_code": "44c05f95d03b080777f634fda49f72398d4012c3",
+      "first_compound_delivery": "OPEN__OFFICIAL_RETAINED_JOIN_AND_INDEPENDENT_RECEIVING_NOT_RUN",
       "receiving_proposals": [
         "A22_S04_3_PROPOSAL.json",
         "A22_S06_4_PROPOSAL.json"
       ],
-      "prior_increment": "f320cdb3ad72a8e48ae8d3ee0ebd65c0adb0e901",
+      "prior_increment": "b5519ece3cda4911c7e2439477301ae625b4775b",
       "owner_patch": {
         "path": "PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/A23_COMPOUND/A24_RECIPIENT_SHARED_READ.patch",
         "blob": "867d3e80269d388c6c70d767100b88ae8698816c",
@@ -39,6 +39,17 @@
         "head": "8aba756919e535a9a9e4fdf20d15d3aa6a7cd36b",
         "state": "C24_C25_RECEIPTS_OBSERVED",
         "source": "887f804aac67ec71d0be27f0436e719b5f6bc457"
+      },
+      "owner_overlay": {
+        "participation": {
+          "preimage": "4e5012bfebdec745de650ffc80022f3cdafb25a7",
+          "postimage": "1ff99ccb62b2b2922579bf7ff7482fd52ed8ff4d"
+        },
+        "recipient": {
+          "preimage": "12c2750498640c2b5dada43977c4594f64d716b1",
+          "postimage": "d5a7a8df4680fc8c9d62b94e3b0c08c3c0d63a45"
+        },
+        "status": "EXACT_DETACHED_OVERLAY__NOT_NATIVE_INSTALL"
       }
     },
     "B": {
@@ -243,11 +254,11 @@
         },
         {
           "id": "B24",
-          "source_commit": "8ab5472d786a1a8c6645dfe24ad71c9f7d9f6905",
+          "source_commit": "cb9d7a9b95e60b1cb28c06d744edeea5149ad077",
           "blob": "bcd225bf26451c58bb2668cf63f499b93335e23d",
-          "locator": "https://github.com/maidiu/rawlsing/blob/8ab5472d786a1a8c6645dfe24ad71c9f7d9f6905/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/B/20261215_B24_HISTORY_CONDITIONED_INQUIRY.md",
-          "disposition": "RECEIVED_EXACT_REVIEW__PATCH_INTEGRATION_NEXT",
-          "scope": "A25 independent five reported, eight candidate, conditional inquiry adverse survives; integrate next."
+          "locator": "https://github.com/maidiu/rawlsing/blob/cb9d7a9b95e60b1cb28c06d744edeea5149ad077/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/B/20261215_B24_HISTORY_CONDITIONED_INQUIRY.md",
+          "disposition": "INCORPORATED_EXACT_PATCH_IN_A30",
+          "scope": "Conditional inquiry packages and partial refinement retained; B29 actual finite evidence."
         },
         {
           "id": "B27",
@@ -256,6 +267,46 @@
           "locator": "https://github.com/maidiu/rawlsing/blob/8ab5472d786a1a8c6645dfe24ad71c9f7d9f6905/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/B/20261215_B27_ACTUAL_DIRECTIONAL_SOLVER.md",
           "disposition": "RECEIVED_ACTUAL_ALTERNATE_BACKEND_EVIDENCE__PATCH_INTEGRATION_NEXT",
           "scope": "6 B reported tests; 330 laws/851 comparisons; B25 fixed components; actual retained open."
+        },
+        {
+          "id": "B23",
+          "source_commit": "cb9d7a9b95e60b1cb28c06d744edeea5149ad077",
+          "blob": "9117bfb142e23d9bf1605c03abe20f0bf0d44e36",
+          "locator": "https://github.com/maidiu/rawlsing/blob/cb9d7a9b95e60b1cb28c06d744edeea5149ad077/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/B/20261215_B23_NONMINIMAL_PRACTICE_REFINEMENT.md",
+          "disposition": "INCORPORATED_EXACT_PATCH_IN_A30__FULL_RUNTIME_NOT_RUN",
+          "scope": "B23 refined unseen interactions, B22 disjoint routing combined; original actual test banked for A31."
+        },
+        {
+          "id": "B25",
+          "source_commit": "cb9d7a9b95e60b1cb28c06d744edeea5149ad077",
+          "blob": "2fcea8cc917b522086e837c99a4e5503d8076d13",
+          "locator": "https://github.com/maidiu/rawlsing/blob/cb9d7a9b95e60b1cb28c06d744edeea5149ad077/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/B/20261215_B25_DIRECTIONAL_COMPONENTS.md",
+          "disposition": "INCORPORATED_EXACT_PATCH_IN_A30",
+          "scope": "Separate joint/component identification and request kind. B27 actual finite evidence; full retained runtime not run."
+        },
+        {
+          "id": "B28",
+          "source_commit": "cb9d7a9b95e60b1cb28c06d744edeea5149ad077",
+          "blob": "8b12c541d4955da47bbb7b0cde0187f2a5f742ec",
+          "locator": "https://github.com/maidiu/rawlsing/blob/cb9d7a9b95e60b1cb28c06d744edeea5149ad077/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/B/20261215_B28_ACTUAL_PRACTICE_REFINEMENT.md",
+          "disposition": "RECEIVED_REPORTED_ACTUAL_FINITE_ALTERNATE_BACKEND",
+          "scope": "3 B-reported actual finite tests, generated source adapter; A30 patch incorporated."
+        },
+        {
+          "id": "B29",
+          "source_commit": "cb9d7a9b95e60b1cb28c06d744edeea5149ad077",
+          "blob": "8db4b3c172f49c43c7678a47a5a26ec42a52e626",
+          "locator": "https://github.com/maidiu/rawlsing/blob/cb9d7a9b95e60b1cb28c06d744edeea5149ad077/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/B/20261215_B29_ACTUAL_HISTORICAL_INQUIRY.md",
+          "disposition": "RECEIVED_REPORTED_ACTUAL_FINITE_ALTERNATE_BACKEND",
+          "scope": "3 B-reported actual finite tests, exact B24 patch incorporated."
+        },
+        {
+          "id": "B30",
+          "source_commit": "cb9d7a9b95e60b1cb28c06d744edeea5149ad077",
+          "blob": "76ec3a589b84e291fecef5827794a9c6f580cab7",
+          "locator": "https://github.com/maidiu/rawlsing/blob/cb9d7a9b95e60b1cb28c06d744edeea5149ad077/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/B/20261215_B30_ACTUAL_CROSS_FIELD.md",
+          "disposition": "RECEIVED_NONAUTHOR_REPORTED_ACTUAL_FINITE_COURT",
+          "scope": "12 B-reported passes, shared bearer, local hypothesis identity and revisions; full retained source held."
         }
       ],
       "observed_head": "8399381066ffb9b5d2f18944da7a5f1ef4859db7",
@@ -497,6 +548,22 @@
           "locator": "https://github.com/maidiu/rawlsing/blob/f8626f74ca8b7a30d7f4a91db0223dd8f2bf4664/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/C/C28_RECEIPT.md",
           "disposition": "INCORPORATED_EXACT_SUCCESSOR__A29_ACTUAL_GENERATED_REACH",
           "scope": "Two contract tests pass; latest source b5fb44... preserves local hypothesis identity; A29 actual generated joined bearer reaches DEPENDS vs local ALL, actual original Study test unrun."
+        },
+        {
+          "id": "C29",
+          "source_commit": "ac464b9117a7a46503c88d5a0891012f1c582f9b",
+          "blob": "6d247df8000e821267555fea37311795827151a0",
+          "locator": "https://github.com/maidiu/rawlsing/blob/ac464b9117a7a46503c88d5a0891012f1c582f9b/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/C/C29_RECEIPT.md",
+          "disposition": "INCORPORATED_EXACT_COMPONENT_IN_A30",
+          "scope": "Distinct local hypotheses unless admitted equivalence; B30 positive bounded review."
+        },
+        {
+          "id": "C30",
+          "source_commit": "ac464b9117a7a46503c88d5a0891012f1c582f9b",
+          "blob": "dc0755f27f08b607ac6c80774918867bf845ac3d",
+          "locator": "https://github.com/maidiu/rawlsing/blob/ac464b9117a7a46503c88d5a0891012f1c582f9b/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/C/C30_RECEIPT.md",
+          "disposition": "INCORPORATED_EXACT_ONE_FIELD_ASSEMBLY_IN_A30",
+          "scope": "13 C-reported tests, A29 two rerun on A30 one-field assembly with controlled source/C6."
         }
       ],
       "observed_head": "d550a878dea61cb486709002282cb1c52f567f6a",
@@ -555,6 +622,14 @@
           "locator": "https://github.com/maidiu/rawlsing/blob/682be41e83806ff1f29805f410ac2e803ea18fa2/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/D/D10_HISTORICAL_C6_PROVISION/README.md",
           "disposition": "INCORPORATED_WITH_B26_AND_A29_STAFFING__CONTROLLED_RECIPIENT",
           "scope": "D10 same guarded historical read, D08 frozen event reader, A24 narrow refine, B26 binding and threshold no-build; actual C6 owner unrun."
+        },
+        {
+          "id": "D11",
+          "source_commit": "5b6b93b96544f16fbcff5ccc4b68bfd80f33ac96",
+          "blob": "3210e8a98d6e99b6a1d312e89e1b03b0b9218a94",
+          "locator": "https://github.com/maidiu/rawlsing/blob/5b6b93b96544f16fbcff5ccc4b68bfd80f33ac96/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/D/D11_ACTUAL_MATERIAL_JOIN/README.md",
+          "disposition": "RECEIVED_REPORTED_ACTUAL_MATERIAL_REFINEMENT",
+          "scope": "3 D-reported actual Field/refine body tests, retained/C6 controlled."
         }
       ],
       "observed_head": "0b7e5669b847e2e7d33aedb52516d4c43ca7843f",
