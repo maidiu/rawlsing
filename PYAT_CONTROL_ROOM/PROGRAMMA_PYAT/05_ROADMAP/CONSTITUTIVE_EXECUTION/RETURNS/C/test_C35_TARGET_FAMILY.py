@@ -4,7 +4,7 @@ import pytest
 from mastra.families import Basis,Bound,match,Held,Inconsistent
 from mastra.field import Field,Activity
 from mastra.participation import Correspondence,Participation,reach
-from C35_TARGET_FAMILY import Axis,Map,Source,Premise,TargetFamily,capture
+from C35_TARGET_FAMILY import Axis,Map,Clock,Source,Premise,TargetFamily,capture
 
 
 class Local:
@@ -65,3 +65,17 @@ def test_no_self_admission_changed_source_mapping_or_impossible_coverage():
     with pytest.raises(Held,match='bijective'): TargetFamily(s,q,admitted=(q,))
     s,p=fixture(F(3,4))
     with pytest.raises(Inconsistent): evaluate(s,p)
+
+
+def test_source_release_clock_requires_explicit_mapping():
+    s,p=fixture()
+    s['L'].basis=replace(s['L'].basis,time='release-L')
+    a=replace(p.sources[0],snapshot=capture(s['L']))
+    q=replace(p,sources=(a,p.sources[1]))
+    with pytest.raises(Held,match='clock correspondence'): TargetFamily(s,q,admitted=(q,))
+    a=replace(a,clock=Clock('release-L','period','same independently qualified reference period'))
+    q=replace(p,sources=(a,p.sources[1]))
+    assert evaluate(s,q).conclusion=='DEPENDS_ON_COHORT'
+    wrong=replace(a,clock=Clock('release-X','period','wrong release'))
+    q=replace(p,sources=(wrong,p.sources[1]))
+    with pytest.raises(Held,match='unbound measurement clock'): TargetFamily(s,q,admitted=(q,))
