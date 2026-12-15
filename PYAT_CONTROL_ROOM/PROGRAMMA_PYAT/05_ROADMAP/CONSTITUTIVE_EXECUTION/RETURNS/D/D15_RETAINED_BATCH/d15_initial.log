@@ -1,0 +1,41 @@
+SOURCE ALIGNED country acquisition 0.572 inquiry 0.725 retained bytes 72303
+READ 1.825 histories 4 profile reaches 2
+READ 1.901 histories 4 profile reaches 2
+FRESH_ARCHIVE_REOPEN 0.161
+READ 1.741 histories 4 profile reaches 2
+B32_REENTRY 0.173
+.SOURCE OPPOSED country acquisition 0.637 inquiry 0.79 retained bytes 71722
+READ 0.783 histories 1 profile reaches 0
+.SOURCE ALIGNED country acquisition 0.725 inquiry 0.681 retained bytes 72303
+.ALIGNED ('X', 'W', 'Y', 'P') RETAIN ('Z', 'Q') 1 cached forecasts 6 semantic revision NEGATE
+.OPPOSED ('X', 'W', 'Y', 'P') NEGATE ('Y', 'Q') 2 cached forecasts 8 semantic revision RETAIN
+..FF.
+=================================== FAILURES ===================================
+____________________________ test_terminal[ALIGNED] ____________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-3/test_terminal_ALIGNED_0')
+mode = 'ALIGNED'
+
+    @pytest.mark.parametrize("mode",["ALIGNED","OPPOSED"])
+    def test_terminal(tmp_path,mode):
+        from mastra.recipient import serve, c6, Situated, circulation, refine
+>       from mastra.test_field import town
+E       ModuleNotFoundError: No module named 'mastra.test_field'
+
+../cei_d13_work/mastra/test_cycle.py:82: ModuleNotFoundError
+____________________________ test_terminal[OPPOSED] ____________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-3/test_terminal_OPPOSED_0')
+mode = 'OPPOSED'
+
+    @pytest.mark.parametrize("mode",["ALIGNED","OPPOSED"])
+    def test_terminal(tmp_path,mode):
+        from mastra.recipient import serve, c6, Situated, circulation, refine
+>       from mastra.test_field import town
+E       ModuleNotFoundError: No module named 'mastra.test_field'
+
+../cei_d13_work/mastra/test_cycle.py:82: ModuleNotFoundError
+=========================== short test summary info ============================
+FAILED mastra/test_cycle.py::test_terminal[ALIGNED] - ModuleNotFoundError: No module named 'mastra.test_field'
+FAILED mastra/test_cycle.py::test_terminal[OPPOSED] - ModuleNotFoundError: No module named 'mastra.test_field'
+2 failed, 7 passed in 23.79s

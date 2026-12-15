@@ -1,0 +1,59 @@
+--- a/mastra/inquiry.py
++++ b/mastra/inquiry.py
+@@ -86,7 +86,26 @@
+ 
+     def _read(self, axes):
+         axes = tuple(axes)
+-        r = self.project(axes)
++        return self._accept_projection(axes,self.project(axes))
++
++    def _read_many(self, scopes):
++        """One incumbent retained routing batch; retain every panel's owner pin.
++
++        No new evidence cache. The router's complete admission brackets and
++        independent per-item guards remain operative. A winning smaller
++        follow-up cannot replace an earlier panel's exact observation.
++        """
++        scopes = tuple(map(tuple,scopes))
++        if not scopes:
++            return ()
++        requests = [(tuple(self.refs[a] for a in axes),{}) for axes in scopes]
++        reads = self.cold.project_retained_questions(self.basis_ref,requests,
++                    additional_products=tuple(self.acquired))
++        if len(reads)!=len(scopes):
++            raise Held("incomplete retained projection batch")
++        return tuple(self._accept_projection(axes,r) for axes,r in zip(scopes,reads))
++
++    def _accept_projection(self,axes,r):
+         current = self._checked(axes,r)
+         panel = self.panels.get(axes)
+         if panel is None or current["answer"].ref==panel.receipt.ref:
+@@ -193,10 +212,11 @@
+             raise Held("meaning changed, regenerate interpretation")
+         if not set(q.grounds) <= {p.receipt.ref for p in self.panels.values()}:
+             raise Held("missing question grounds")
+-        for panel in self.panels.values():
+-            if panel.receipt.ref in q.grounds:
+-                if self._read(panel.axes)["answer"].ref != panel.receipt.ref:
+-                    raise Held("changed grounds")
++        grounds = tuple(p for p in self.panels.values() if p.receipt.ref in q.grounds)
++        reads = self._read_many(p.axes for p in grounds)
++        for panel,read in zip(grounds,reads):
++            if read["answer"].ref != panel.receipt.ref:
++                raise Held("changed grounds")
+ 
+     def evidence(self):
+         """Revalidate every retained joint before reasoning over their margins."""
+@@ -205,8 +225,10 @@
+                       semantic_hash(obs["source_measure_basis_ref"]),semantic_hash(obs["source_response_semantics_ref"]),
+                       (obs["verified_eligible_member_set_sha256"],obs["i03_known_true_condition_n"]))
+         domains, constraints = {}, []
+-        for panel in self.panels.values():
+-            answer = self._read(panel.axes)["answer"]
++        panels = tuple(self.panels.values())
++        reads = self._read_many(p.axes for p in panels)
++        for panel,read in zip(panels,reads):
++            answer = read["answer"]
+             if answer.ref != panel.receipt.ref:
+                 raise Held("observation changed")
+             raw = cells(answer)
