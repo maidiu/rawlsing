@@ -697,7 +697,7 @@ def compose(constitution,access,limit=50):
         addressed_self=(f.get('lived_affect') or {}).get('basis',{}).get('source_kind')=='ADDRESSED_SELF_ENCOUNTER'
         remembered=val.get('remembered_addressed_affect_scope')
         particular_received=val.get('particular_received_comparison_scope') is not None
-        direct=(True if val.get('source_kind')=='RECEIVED_PARTICULAR_CARE' or particular_received or val.get('ensemble_affect_scope') is not None
+        direct=(True if val.get('source_kind') in ('RECEIVED_PARTICULAR_CARE','RECONSTITUTED_PARTICULAR_CARE','PARTICULAR_CALL_NONRESPONSE_AFFECT','PARTICULAR_CALL_RECEIVED_RELIEF_AFFECT') or particular_received or val.get('ensemble_affect_scope') is not None
                 else remembered_addressed_affect_solicited(f,access) if remembered is not None
                 else True if addressed_self else self_affect_solicited(f,access,historical['currents']) if self_affect is not None
                 else household_affect_solicited(f,access) if household is not None
@@ -711,7 +711,13 @@ def compose(constitution,access,limit=50):
         if (f.get('historical_formation') or {}).get('work_care_obstruction_basis'):
             from .historical_work_care import work_care_obstruction_solicited
             direct=work_care_obstruction_solicited(f,access)
-        if work_care or direct or inhabited_aggregate_context(f,access) or inhabited_vocal_livelihood_context(f,access):
+        # Re-recruit the qualified particular feeding undertaking through
+        # actual recipient presence, not the expired originating sign.
+        port=((f.get('historical_formation') or {}).get('exercised_affect_use') or {}).get('cross_setting_exercised_symbolic_affect') or {}
+        particular_portable_care=(port.get('receiving_operation')=='FEED' and port.get('receiving_location')==access.location
+            and isinstance(port.get('receiving_counterpart'),str)
+            and any(q.get('kind')=='coactor_present' and q.get('source_actor')==port['receiving_counterpart'] for q in access.cues))
+        if work_care or direct or particular_portable_care or inhabited_aggregate_context(f,access) or inhabited_vocal_livelihood_context(f,access):
             active[fid]=copy(f)
     # Both historical valuation origins enter one dependency closure. Neither
     # can supply its own independently acquired practice through that closure.
@@ -1315,7 +1321,7 @@ def compose(constitution,access,limit=50):
         option['practical_alternatives']+=cultural_object_alternatives(
             constitution,attention['focus_access'],option)
         option['practical_alternatives']+=addressed_signal_alternatives(
-            constitution,attention['focus_access'],option)
+            constitution,attention['focus_access'],option,active_forms=active)
         option['practical_alternatives']+=project_repeat_feeding(
             constitution,attention['focus_access'],option)
         option['practical_alternatives']+=practiced_care_alternatives(

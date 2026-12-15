@@ -2187,6 +2187,11 @@ def _local_historical_form_standing(owner, form):
         if not recurrent_formation_standing(owner,formation):return False
     from .expectation_afterlife import exercised_affect_uses_standing
     if not exercised_affect_uses_standing(owner,formation):return False
+    port=(formation.get('exercised_affect_use') or {}).get('cross_setting_exercised_symbolic_affect')
+    if port:
+        scope={'locations':[port['receiving_location']]}
+        if port.get('receiving_counterpart') is not None:scope['counterpart']=port['receiving_counterpart']
+        if form.get('scope')!=scope or set(form.get('enables',[]))|{q['action'] for q in form.get('tendencies',[])}!={port['receiving_operation']}:return False
     from .co_regulation_history import exercised_coregulation_uses_standing
     if not exercised_coregulation_uses_standing(owner,formation):return False
     from .cultural_mediation import exercised_cultural_inquiry_uses_standing
@@ -2666,8 +2671,11 @@ def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_agg
         require(affect_use is not None,'UNQUALIFIED_EXERCISED_AFFECT_SOURCE')
         if affect_use.get('cross_setting_exercised_symbolic_affect'):
             port=affect_use['cross_setting_exercised_symbolic_affect']
-            require(port['receiving_sign_ref'] in cue_refs and effects=={'REST'}
-                    and scope=={'locations':[experience['location']]}
+            expected_scope={'locations':[experience['location']]}
+            if port.get('receiving_counterpart') is not None:expected_scope['counterpart']=port['receiving_counterpart']
+            require(port['receiving_sign_ref'] in cue_refs and effects=={port['receiving_operation']}
+                    and scope==expected_scope
+                    and (not new_undertaking or new_undertaking.get('addressed_party_ref')==port.get('receiving_counterpart'))
                     and not private and not symbolic and not activity_refs and not links and not source_refs
                     and triggers<=set().union(*(terms(c) for c in selected))
                     and all({t.casefold() for t in tnd.get('cue_terms',[])}<=set().union(*(terms(c) for c in selected)) for tnd in form.get('tendencies',[])),
@@ -2952,6 +2960,10 @@ def qualify_new_undertaking(actor, experience, event_ref, candidate, form, recei
     sources = {x['source_actor'] for x in receipt['received_signs'] if
                x['kind'] != 'coactor_present' and x['source_actor'] not in (None,actor['id'])}
     triadic = receipt.get('witnessed_relational_basis')
+    portable=(receipt.get('exercised_affect_use') or {}).get('cross_setting_exercised_symbolic_affect')
+    if portable and portable.get('receiving_counterpart') is not None:
+        require(target==portable['receiving_counterpart'] and means==[portable['receiving_operation']], 'PORTABLE_EXERCISED_AFFECT_EXACT_RECIPIENT')
+        sources.add(target) # independently selected and materially performed FEED, not mere co-presence
     if target is not None:
         require(type(target) is str and (target in sources or (triadic is not None and
                 target==triadic['witness']['target_actor_ref'] and triadic.get('new_undertaking_ref')==p['id'])) and

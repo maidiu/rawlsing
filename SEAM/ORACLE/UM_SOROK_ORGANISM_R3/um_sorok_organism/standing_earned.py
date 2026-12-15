@@ -95,8 +95,9 @@ def _payment_rows(world,a,s,start,end):
         out.append({'source_key':key,'kind':kind,'clock':clock,'paid':float(amount),
             'source_digest':digest(row),**({'due':float(_q(due))} if due is not None else {}),
             **({'allocation_ref':allocation} if allocation is not None else {})})
-    # Actual performed detailed work. At the common boundary the public act
-    # and accounting claim exist, before its outward sensory sign is emitted.
+    # Actual performed detailed work. Ordinary WORK uses the native public
+    # act and claim. A trained SING contribution additionally retains its
+    # exact acquired-power and completed event/sign ancestry at this cut.
     events={}
     for ev in world.get('public_history',[]):
         if (ev.get('actor')==a and ev.get('action') in ('WORK','SING')
@@ -112,6 +113,14 @@ def _payment_rows(world,a,s,start,end):
                 or row.get('work_regime_ref',regime_ref)!=regime_ref
                 or _q(row['wage'])+_q(row['wage_unpaid'])!=_q(row['wage_due'])):
             raise ValueError('EARNED_STANDING_DETAILED_SOURCE')
+        action=events[i][0]['action']
+        if action=='SING':
+            from .labor_dependency import historical_remunerated_contribution
+            witness=historical_remunerated_contribution(world,a,i)
+            if witness is None or witness['clock']!=clock or witness['amounts']['paid']!=row['wage']:
+                raise ValueError('EARNED_STANDING_UNQUALIFIED_TRAINED_CONTRIBUTION')
+        elif row.get('contribution_operation') is not None:
+            raise ValueError('EARNED_STANDING_CONTRIBUTION_ACTION_MISMATCH')
         append(i,'DETAILED_WAGE',row,clock,row['wage'],row['wage_due'])
     for row in world.get('wage_labor_periods',[]):
         if (row.get('worker')!=a or row.get('site')!=site or row.get('controller')!=controller

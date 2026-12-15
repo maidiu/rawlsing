@@ -313,10 +313,10 @@ def recruit_co_regulation(constitution,access):
             'suspended_after_contradiction':suspended,'grade':GRADE}
 
 
-def addressed_signal_alternatives(constitution,access,option):
+def addressed_signal_alternatives(constitution,access,option,*,active_forms=None):
     if option.get('action')!='SIGNAL':return []
     history=recruit_co_regulation(constitution,access)
-    return [{
+    alternatives=[{
         'option_id':stable_id('historically_addressed_signal',{
             'actor':constitution.actor,'clock':constitution.clock,
             'partner':p['caregiver_ref'],'orientation':p['orientation_ref']}),
@@ -342,6 +342,27 @@ def addressed_signal_alternatives(constitution,access,option):
         'not_a_conscious_reason_or_love_claim':True,
         'source_grade':GRADE}
         for p in history['offered']]
+    # Only the already-standing, presently recruited particular valuation
+    # may qualify an existing addressed course. No new SIGNAL power or
+    # caregiver permission follows from affect, nor is affect a scalar vote.
+    for alt in alternatives:
+        giver=alt['world_request']['addressed_party_ref']
+        currents=[]
+        for fid,form in sorted((active_forms or {}).items()):
+            affect=form.get('lived_affect') or {};basis=affect.get('basis') or {}
+            if (basis.get('source_kind') not in ('RECEIVED_PARTICULAR_CARE','RECONSTITUTED_PARTICULAR_CARE','PARTICULAR_CALL_NONRESPONSE_AFFECT','PARTICULAR_CALL_RECEIVED_RELIEF_AFFECT')
+                    or basis.get('received_care_affect_scope')!={'giver_ref':giver,'location':access.location}):continue
+            currents.append({'form_ref':fid,'affect_digest':digest(affect),
+                'orientation':affect['course_orientation'],'source_kind':basis['source_kind'],
+                **({'own_received_care_ref':basis['received_care_affect_source']['care_event_ref']} if basis.get('received_care_affect_source') else {'own_unfinished_call_response_ref':basis['particular_call_nonresponse_source']['response_ref']} if basis.get('particular_call_nonresponse_source') else {'own_responded_call_care_ref':basis['particular_call_relief_source']['care_ref']}),
+                'parent_affect_ref':basis.get('object_affect_ref')})
+        if currents:
+            orientations={q['orientation'] for q in currents}
+            alt['particular_care_affective_currents_analytic_only']={
+                'giver_ref':giver,'location':access.location,'currents':currents,
+                'status':('UNRESOLVED_PARTICULAR_CONTRADICTION' if len(orientations)>1 else next(iter(orientations))),
+                'not_automatic_selection_or_other_consent':True}
+    return alternatives
 
 
 def choose_historically_situated_signal(options,body):
@@ -370,6 +391,8 @@ def choose_historically_situated_signal(options,body):
             if alt.get('grounds_status')=='HISTORICALLY_ACQUIRED_CO_REGULATION':
                 qualified.append(alt)
     if len(qualified)!=1:return None
+    if any(q.get('particular_care_affective_currents_analytic_only',{}).get('status')
+            in ('WITHHOLD','UNRESOLVED_PARTICULAR_CONTRADICTION') for q in qualified):return None
     return {
         'action':'SIGNAL','practical_option_id':qualified[0]['option_id'],
         'project_id':None,

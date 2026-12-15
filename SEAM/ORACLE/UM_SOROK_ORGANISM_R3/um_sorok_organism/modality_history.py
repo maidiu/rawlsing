@@ -200,3 +200,64 @@ def qualified_oriented_material_surface(world,actor,path):
         if state['location']!=loc or features!=r['ordinary_surface_features'] or ordinary_surface_text(features)!=r['ambient_quality'] or r['ambient_feature_ref']!=stable_id('ambient_feature',{'world':world['id'],'site':loc,'policy':policy,'object':objref,'visible_features':features}):return None
         return {'receipt_ref':r['id'],'received_sign_ref':sign,'clock':clock,'location':loc,'object_ref':objref,'received_surface':copy(features),'material_state_act_ref_analytic_only':last,'not_recognition_or_current_permission':True}
     except (KeyError,TypeError,ValueError):return None
+
+
+# Exact words from the existing contemporaneous sensory projection. This is
+# a receipt on the incumbent path, never a second autobiographical store.
+LEXICAL_FIELD='received_lexical_articulations_analytic_only'
+
+def conserve_received_lexical_articulations(actor,experience,event,path,world):
+    from .types import digest
+    aid=actor['id']
+    if (experience.get('actor')!=aid or path.get('event')!=event
+            or path.get('experience_ref')!=experience.get('ref')):
+        raise ValueError('LEXICAL_RECEIPT_SOURCE_MISMATCH')
+    if (experience.get('status')!='OBSERVED' or experience.get('participated') is not False
+            or experience.get('own_action') is not None):return
+    rows=[]
+    for c in experience.get('perceived_cues',[]):
+        words=c.get('spoken_text');source=c.get('source_actor');ref=c.get('id')
+        if (c.get('kind')!='performed_speak' or not isinstance(source,str) or source==aid
+                or c.get('clock')!=experience.get('clock') or c.get('location')!=experience.get('location')
+                or c.get('utterance_grade')!='SOURCEFREE_REALIZED_LEXICAL_OCCURRENCE'
+                or c.get('lexical_comprehension')!='SOURCEFREE_CAPACITY_ELIGIBLE'
+                or not isinstance(words,str) or not words.strip() or len(words)>500
+                or c.get('utterance_text_hash')!=digest(words)
+                or 'auditory' not in qualified_modalities(aid,path)
+                or [ref,'auditory'] not in path[FIELD]['received_sign_modalities']):continue
+        actual=[q for q in world.get('public_history',[]) if q.get('utterance_cue_ref')==ref
+                and q.get('actor')==source and q.get('clock')==c['clock']
+                and q.get('action')=='SPEAK' and q.get('status')=='PERFORMED'
+                and q.get('utterance_text_hash')==digest(words)]
+        if len(actual)!=1:continue
+        row={'actor':aid,'event_ref':event,'experience_ref':experience['ref'],
+            'clock':c['clock'],'location':c['location'],'received_cue_ref':ref,
+            'source_actor':source,'words':words,'words_digest':digest(words),
+            'route':c.get('lexical_acquisition_route','IDENTIFIABLE_HEARD_SPEECH'),
+            'not_assent_truth_or_comprehension':True}
+        row['id']=stable_id('received_lexical_articulation',row);rows.append(row)
+    if rows:
+        if len({q['received_cue_ref'] for q in rows})!=len(rows):raise ValueError('LEXICAL_RECEIPT_DUPLICATE')
+        path[LEXICAL_FIELD]=rows
+
+def qualified_received_lexical_articulation(actor,path,row):
+    from .types import digest
+    aid=actor['id'];ref=row.get('received_cue_ref');words=row.get('words')
+    if (row.get('actor')!=aid or row.get('event_ref')!=path.get('event')
+            or row.get('experience_ref')!=path.get('experience_ref')
+            or path.get('own_action') is not None or path.get('purpose_status')!='NO_ACTOR_AUTHORED_ATTEMPT'
+            or not isinstance(words,str) or not words.strip() or len(words)>500
+            or row.get('words_digest')!=digest(words)
+            or not isinstance(row.get('source_actor'),str) or row['source_actor']==aid
+            or row.get('not_assent_truth_or_comprehension') is not True
+            or row.get('id')!=stable_id('received_lexical_articulation',{k:v for k,v in row.items() if k!='id'})
+            or 'auditory' not in qualified_modalities(aid,path)
+            or [ref,'auditory'] not in path[FIELD]['received_sign_modalities']):return False
+    reception=path.get('received_event_source_analytic_only') or {}
+    if (reception.get('actor')!=aid or reception.get('event_ref')!=row['event_ref']
+            or reception.get('experience_ref')!=row['experience_ref'] or reception.get('clock')!=row.get('clock')
+            or reception.get('location')!=row.get('location')):return False
+    signs=[q for q in reception.get('signs',[]) if q.get('ref')==ref]
+    native=[q for q in path.get('lived_affect_signs_analytic_only',[]) if q.get('ref')==ref]
+    return (len(signs)==1 and signs==native and signs[0].get('source_actor')==row['source_actor']
+            and signs[0].get('kind')=='performed_speak')

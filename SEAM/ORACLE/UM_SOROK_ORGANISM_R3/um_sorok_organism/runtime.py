@@ -1657,6 +1657,8 @@ class ConstitutiveRuntime:
                 if len(rows)!=1 or len(selected_refs)!=1:
                     raise ValueError('INTERACTIVITY_UNISSUED_RELATION')
                 practical['interactivity_relation_analytic_only']=copy(rows[0])
+            if selected_alternative and selected_alternative.get('particular_care_affective_currents_analytic_only'):
+                practical['particular_care_affective_currents_analytic_only']=copy(selected_alternative['particular_care_affective_currents_analytic_only'])
             if selected_alternative and selected_alternative.get('care_contradictions_analytic_only'):
                 practical['care_contradictions_analytic_only']=copy(selected_alternative['care_contradictions_analytic_only'])
             if selected_alternative and selected_alternative.get('course_historical_currents'):
@@ -2428,6 +2430,9 @@ class ConstitutiveRuntime:
                        'cue_ref':witness['witnessed_cue_ref']}}
                    if (witness:=next((v for v in possible_witnessed_third_party_relation(
                        actors[aid],experience) if v['witnessed_act']=='IMPOSE'),None)) else {}),
+                **({'selected_particular_care_affective_currents_analytic_only':copy(
+                       experience['own_practical_selection']['particular_care_affective_currents_analytic_only'])}
+                   if (experience.get('own_practical_selection') or {}).get('particular_care_affective_currents_analytic_only') else {}),
                 **({'selected_care_contradictions_analytic_only':copy(
                        experience['own_practical_selection']['care_contradictions_analytic_only'])}
                    if (experience.get('own_practical_selection') or {}).get(
@@ -2458,6 +2463,8 @@ class ConstitutiveRuntime:
                 'grade':GRADE})
             from .modality_history import conserve_received_modalities, conserve_oriented_material_sound, conserve_oriented_material_surface
             conserve_received_modalities(actors[aid],experience,objective_ref,actors[aid]['evidence_paths'][-1])
+            from .modality_history import conserve_received_lexical_articulations
+            conserve_received_lexical_articulations(actors[aid],experience,objective_ref,actors[aid]['evidence_paths'][-1],world)
             conserve_oriented_material_sound(actors[aid],experience,objective_ref,actors[aid]['evidence_paths'][-1],world)
             conserve_oriented_material_surface(actors[aid],experience,objective_ref,actors[aid]['evidence_paths'][-1],world)
             # Actor-owned practical afterlife is separate from world objective
