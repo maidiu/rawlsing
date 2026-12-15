@@ -11,11 +11,11 @@ from mastra.test_referrals import reports,account
 from mastra.referrals import Search,confront
 
 
-def issue(e,q,cell):
+def issue(e,q,cell,kind="BRANCH"):
     tag = "generated-local-"+semantic_hash([q.ref,cell])
     d = i05._d_auth(tag)
     pred = e["predicate"]
-    grammar = i05._grammar(operation="I03-OP-"+tag,atoms=[i05._atom("ALL",pred,"BRANCH")],
+    grammar = i05._grammar(operation="I03-OP-"+tag,atoms=[i05._atom("ALL",pred,kind)],
         templates=[i05._qt("joint",q)],rules=[i05._rule("cell",
             "BOUNDED_K_WAY_RESPONSE_CONFIGURATION","BASE_QUERY",baseline_atom_id="ALL",
             query_template_id="joint",target_cells=(cell,),
@@ -95,3 +95,85 @@ def test_actual(tmp_path,monkeypatch):
                     m1_family_rule_binding_ref=d.family_rule_binding_ref))
         assert result.receipt.terminal_state==d.adjudication_outcome
         assert not any(result.receipt.side_effects.values())
+
+
+def test_historical_prefix(tmp_path,monkeypatch):
+    """Preserve a positive conditional exception without any current selection."""
+    from rawlsing_next.tests.test_pre553_empirical_query import _predicate,_response_leaf
+    from rawlsing_next.tests import c1_at08_at13_fixture as fx
+    from rawlsing_next.pre553_analytical_composition import compose_positioned_subject_possibility
+    from rawlsing_next.pre553_durable_learned_lifecycle import LearnedConsumerDeterminants
+    from rawlsing_next.pre553_empirical_authority import AuthorityRegistry
+    from rawlsing_next.pre553_empirical_objects import ExactRef,exact_ref
+    from rawlsing_next.pre553_learned_product_lifecycle import LearnedProductLifecycleExecutor
+    from rawlsing_next.pre553_learned_product_release import M2Repository
+    from mastra.adjudication import nominate,FAMILY,RULE,ALGORITHM
+    e,s = reports(tmp_path,monkeypatch,True)
+    tag = "generated-archival-exception"
+    # The generated frame has all 16 records in the original branch.
+    # Bind X explicitly in the producer predicate, keeping W,Y,P joint.
+    leaf = _response_leaf(e["src"],e["qa"],"X","1")
+    pred = _predicate(e["src"],e["qa"],leaf,tag=tag)
+    conditioned = dict(e,tag=tag,predicate=pred)
+    fresh,q,_ = b.issue_followup(conditioned,targets=tuple("WYP"))
+    cell = tuple("110")
+    cold,r = issue(conditioned,q,cell,"RESPONSE")
+    e["path"].unlink()
+    original = fresh.read_s04(q.ref).first_consumer.knowledge
+    test = nominate(original,cold,r.ref,cell=cell,prefix_length=2,limit=F(1,4))
+    closure = cold._closure
+    discovery = closure.discovery_by_receipt(r.ref)
+    release = closure.release_identities[0].release_ref
+    universe, = map(exact_ref,q.empirical_universe_refs)
+    x = e["refs"]["X"]
+    pairing = fx.make_pairing_authority(tag)
+    binding = fx.make_conditioner_binding(binding_id="X",
+        subject_fact_ref=ExactRef(**fx.subject_fact_ref(e["src"],"X","1")),
+        empirical_coordinate_ref=x,comparability_authority_ref=pairing,
+        source_universe_ref=universe,release_ref=release)
+    consumer = fx.make_multi_conditioner_consumer_query(query_id=tag,
+        subject_ref=ExactRef("TEST_ONLY_SUBJECT","urn:test:"+tag,semantic_hash({"tag":tag})),
+        target_ref=e["refs"]["W"],source_universe_ref=universe,release_ref=release,
+        bindings=[binding],projection_kind="TEST_ONLY_SAVED_LEARNED")
+    # I05 materializes a new query identity from the I03 template.
+    from rawlsing_next.pre553_analytical_composition import _validate_discovery_consumption
+    from rawlsing_next.pre553_discovery_exact import _cell_counts
+    from rawlsing_next.pre553_empirical_objects import canonical_json
+    fact,pred,q = _validate_discovery_consumption(discovery_result=discovery,
+                                      consumer_query=consumer,receipt_ref=r.ref)
+    counts,n = _cell_counts(fact)
+    assert n==8 and counts[canonical_json(cell)]==1
+    assert sum(counts[canonical_json(("1","1",v))] for v in "01")==3
+    witness = fx.build_witness_for_binding(witness_object_id="urn:test:"+tag+":witness",
+        consumer_query=consumer,producer_query=q,producer_predicate=pred,
+        bindings=[binding],coordinate_value_pairs=[(x,"1")],pairing_authority=pairing,
+        source_universe_ref=universe,release_ref=release)
+    model = fx.make_model_rule(universe,tag)
+    composition = compose_positioned_subject_possibility(repository=None,
+        empirical_query=q,predicate=pred,release_refs=(release,),consumer_query=consumer,
+        authority_registry=AuthorityRegistry(closure.object_graph.authority_snapshots),
+        model_rule=model,condition_binding_witness=witness,discovery_result=discovery,
+        discovery_receipt_ref=r.ref)
+    result = composition.consumer_result_or_null
+    assert result.result_state=="EXACT_SUPPORTED"
+    auth = _m1_authority(tag)
+    rule = replace(_binding(auth,claim_family=FAMILY,claim_rule=RULE),
+                   validator_algorithm_identity_if_required=ALGORITHM,
+                   validator_parameters_ref=test.ref)
+    ingress = _contract(route="M01_M1_M2_B5",binding=rule,tag=tag)
+    product = _contract(route="M1_M2_B5",binding=rule,tag=tag,actions=("REGISTER","PUBLISH"))
+    determinants = LearnedConsumerDeterminants(s2f_root_identity=closure.root_identity,
+        discovery_receipt_ref=r.ref,producer_query_ref=q.ref,producer_predicate_ref=pred.ref,
+        release_ref=release,consumer_query=consumer,model_rule=model,condition_binding_witness=witness,
+        expected_composition_identity=composition.composed_result_identity_hash,
+        expected_consumer_result_hash=result.result_hash,purpose_ref=product.consumer_product_purpose_ref)
+    archive,replay = cold.publish_learned(ingress_contract=ingress,product_contract=product,
+        family_rule_binding=rule,requested_scope=test.material(),validator_registry=_registry(rule,test.validate),
+        determinants=determinants,additional_authority_snapshots=(auth,),m2_repository=M2Repository(),
+        lifecycle_executor=LearnedProductLifecycleExecutor(),root_dir=tmp_path/"archive",
+        require_current_selection=False)
+    assert archive.selection_receipt_ref is None
+    expected = dict(expected_root=archive.root_identity,expected_purpose_ref=determinants.purpose_ref)
+    assert cold.read_learned(archive.artifact_path,**expected).state=="REFUSED"
+    history = cold.read_learned(archive.artifact_path,require_current_selection=False,**expected)
+    assert history.consumer_result_hash==replay.consumer_result_hash==result.result_hash
