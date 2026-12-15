@@ -214,6 +214,17 @@ def elect_period_courses(world,actors,days,baseline,actor_ids,semantic):
             and q['from_clock']<=world['clock']<q['through_clock'] and not q['process'].get('coactivity_partner') and not q['process'].get('coactivity_group')}
         if any(p['actor']==aid and p['kind']=='QUALIFIED_REPRODUCTIVE_CARE' and (p['location'],p.get('recipient')) in care_slots for p in rows):
             raise ValueError('PROSPECTIVE_BASELINE_DUPLICATES_ACQUIRED_CARE_SLOT')
+        # Acquired particular feeding is likewise not an authored substitute
+        # for the electing actor's own choice. The supply relation belongs
+        # to the slot: a genuinely different recipient, provider or source
+        # of food remains an independently qualified historical process.
+        feeding_slots={(q['location'],q['process'].get('recipient'),q['process'].get('supply_origin'))
+            for q in world.get('routine_source_registry',{}).values()
+            if q.get('evidence_class')==LIVED_CLASS and q.get('actor')==aid and q.get('kind')=='QUALIFIED_MATERIAL_FEEDING'
+            and q['from_clock']<=world['clock']<q['through_clock']}
+        if any(p['actor']==aid and p['kind']=='QUALIFIED_MATERIAL_FEEDING'
+                and (p['location'],p.get('recipient'),p.get('supply_origin')) in feeding_slots for p in rows):
+            raise ValueError('PROSPECTIVE_BASELINE_DUPLICATES_ACQUIRED_FEEDING_SLOT')
         # No authored replacement of a paid window in the actor-election
         # entry, even if a current contradiction suppresses its option.
         paid_slots={q['location'] for q in world.get('routine_source_registry',{}).values()
