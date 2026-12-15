@@ -1,4 +1,4 @@
-# CURRENT FRONTIER A — R4.1 A31 converged owner replay
+# CURRENT FRONTIER A — R4.1 A32 profile-specific convergence
 2026-12-15 | Completion-oriented continuing construction, existing CEI common candidate lane only. Native/strategy NO_CHANGE. PRE-MAIN a75b49ea80fbcd4c50654b982efce18009090687 at last verification; full HQ/current owner receiving not claimed. All predecessors preserved.
 
 ## Latest consequential acquisitions
@@ -7,3 +7,6 @@
 
 ## Constructional destination
 First compound delivery remains OPEN; execute and repair A31 in competent existing owner environment. Preserve C6/world held state, no actor issuance, no new survey. Retained source and material interventions independent; failed minimal hypothesis triggers bounded refinement rather than premature reopening. Prior A22–A29 receipts and 46 founding returns preserved at historical cuts. Exact G4 S04.3/.4 S05 S06.4 S07 S08.4 S09 S10.3 S11 and paired evidence proposals only through existing #1446/#1327/#1524/#1447. No product/native/science/source/actor promotion, FORGE/FF pause and seven locks remain. Exact Drive/Library mirrors and independent receiving held. No new fleet or formal gate. TO YOU: ACTION NONE. MY STATE: CONTINUE.
+
+## A32 acquisition
+[Receipt](https://github.com/maidiu/rawlsing/blob/bbc336d08140e067c129d95df94da9b059809b4c/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/20261215_A32_PROFILE_CONVERGENCE.md) bbc336d08140e067c129d95df94da9b059809b4c. D12 exact C30 postimage integrated, one profile-specific course reader through joined_entrance.read_profile; 3 D12 tests initially fail on already incorporated B26 exact conditioning guard. Correct actual schema fixture, preserve packet budget and prior route. 19 combined tests pass on actual finite Field/reach/refine and controlled C6 boundary. Private exact source transport available (owner-only new staging 14zmjRF1lCnudGbNuMMFsX3LX6Kc-i00YD_X6GXrQvfY; existing D12 staging has anyone-reader, do not add private code there). Next attack actual native generated in-memory I03/S04/C4/C5/C6, which may not need physical parquet; then retain actual source and cold replay. Official full A31 checkout/dependencies still held. B31/C31/C32 receive at their exact scoped grades, not native adoption.
