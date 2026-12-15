@@ -1,0 +1,570 @@
+{
+  "schema": "MINE_A_NATIVE_EXECUTION_RECEIPT_V1",
+  "owner_head": "20011085314017b997bc0ec93e328d0b5980ce02",
+  "driver_commit": "dd6722f354952a5ab7be4c68d402c42ead1ac781",
+  "driver_blob": "8577325e952bdafdb906a30b3eb2666f3304bdfa",
+  "fixture_blob": "d5a35b553c3ae63058536c4aa660f473ec736984",
+  "run": 49458874519,
+  "jobs": [
+    {
+      "id": 152250671370,
+      "name": "continuation-rhythm (normal)",
+      "conclusion": "success"
+    },
+    {
+      "id": 152250671847,
+      "name": "continuation-rhythm (optimized)",
+      "conclusion": "success"
+    }
+  ],
+  "normal_optimized_rows_exactly_equal": true,
+  "life_arms": 12,
+  "rows": [
+    {
+      "acquired": true,
+      "actual_partitions": [
+        2
+      ],
+      "annotation": {},
+      "attempt": "FEED",
+      "comfort_after": 0.64,
+      "comfort_before": 0.644,
+      "father_account": 0.25,
+      "inputs": 3,
+      "later_affect": 0,
+      "later_attempt": "WAIT",
+      "later_held_after": 0,
+      "later_held_before": 0,
+      "later_status": "PERFORMED",
+      "neighbor_account": 0.25,
+      "nutrition_after": 0.62,
+      "nutrition_before": 0.62,
+      "opening_actors": "e4b5bee1b8c4c2bf47cb4d8611cb3dac598da40f66e63d21f1c446577530a375",
+      "orientation": "APPROACH",
+      "outcome": null,
+      "partition_opening": "4fe5771abf085e26fafc38fa7853111e9f1a46a1f1b1e002aaf7518c7fc01bb4",
+      "partitions": [
+        2
+      ],
+      "preworld": "2f9d4f43ca8365c3c1fb3b379593430c7bc65c9af58bff997726c81349e3a9ba",
+      "received_offer": 0,
+      "rhythm": 0,
+      "root_formed": false,
+      "settlements": [
+        {
+          "bought": 0,
+          "end": 17,
+          "held": 0,
+          "produced": 3,
+          "purchase_refs": [
+            "aggregate_purchase_claim_d0ef35f421ebcff9"
+          ],
+          "start": 15,
+          "stock": 0,
+          "wage_refs": [
+            "aggregate_wage_work_fd42cad13e0af8a6",
+            "aggregate_wage_work_10a0f35330c6551c"
+          ]
+        }
+      ],
+      "status": "BLOCKED",
+      "workshop_food": 3
+    },
+    {
+      "acquired": true,
+      "actual_partitions": [
+        1,
+        1
+      ],
+      "annotation": {
+        "currents": [
+          {
+            "affect_digest": "bbf90abec323f6773ab18effd1df74f2e7be54f22de5aaeb757d8b3e4830e95b",
+            "form_ref": "lived_form_affect_f135577c574bb27c",
+            "orientation": "APPROACH",
+            "own_received_care_ref": "personally_experienced_care_7e5bc1765bccd535",
+            "parent_affect_ref": null,
+            "source_kind": "RECEIVED_PARTICULAR_CARE"
+          }
+        ],
+        "giver_ref": "mother",
+        "location": "home",
+        "not_automatic_selection_or_other_consent": true,
+        "status": "APPROACH"
+      },
+      "attempt": "FEED",
+      "comfort_after": 0.756,
+      "comfort_before": 0.64,
+      "father_account": 0.25,
+      "inputs": 3,
+      "later_affect": 1,
+      "later_attempt": "SIGNAL",
+      "later_held_after": 0,
+      "later_held_before": 1,
+      "later_status": "PERFORMED",
+      "neighbor_account": 0.25,
+      "nutrition_after": 0.728,
+      "nutrition_before": 0.62,
+      "opening_actors": "e4b5bee1b8c4c2bf47cb4d8611cb3dac598da40f66e63d21f1c446577530a375",
+      "orientation": "APPROACH",
+      "outcome": null,
+      "partition_opening": "4fe5771abf085e26fafc38fa7853111e9f1a46a1f1b1e002aaf7518c7fc01bb4",
+      "partitions": [
+        1,
+        1
+      ],
+      "preworld": "c56c1269b2603ba3d66ae8804376f2a4145de82c4826641948b9823f083792c7",
+      "received_offer": 1,
+      "rhythm": 0,
+      "root_formed": true,
+      "settlements": [
+        {
+          "bought": 0,
+          "end": 16,
+          "held": 0,
+          "produced": 2,
+          "purchase_refs": [
+            "aggregate_purchase_claim_c9260d898cc5e686"
+          ],
+          "start": 15,
+          "stock": 1,
+          "wage_refs": [
+            "aggregate_wage_work_809dc35b65a8b64a",
+            "aggregate_wage_work_e02c42714392f37e"
+          ]
+        },
+        {
+          "bought": 1,
+          "end": 17,
+          "held": 1,
+          "produced": 1,
+          "purchase_refs": [
+            "aggregate_purchase_claim_fed6b2db3637f0c7"
+          ],
+          "start": 16,
+          "stock": 0,
+          "wage_refs": [
+            "aggregate_wage_work_2d19afb2ee39fbb5",
+            "aggregate_wage_work_71d2572ed859422c"
+          ]
+        }
+      ],
+      "status": "PERFORMED",
+      "workshop_food": 2
+    },
+    {
+      "acquired": true,
+      "actual_partitions": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "annotation": {
+        "currents": [
+          {
+            "affect_digest": "54b49bf555fde95e755f10f3c907c7801a9bf05db06c14311d6ce822b332d295",
+            "form_ref": "lived_form_affect_184631b1ee825bb1",
+            "orientation": "APPROACH",
+            "own_received_care_ref": "personally_experienced_care_9a97ce436716ba03",
+            "parent_affect_ref": null,
+            "source_kind": "RECEIVED_PARTICULAR_CARE"
+          }
+        ],
+        "giver_ref": "mother",
+        "location": "home",
+        "not_automatic_selection_or_other_consent": true,
+        "status": "APPROACH"
+      },
+      "attempt": "FEED",
+      "comfort_after": 0.756,
+      "comfort_before": 0.64,
+      "father_account": 0.5,
+      "inputs": 3,
+      "later_affect": 1,
+      "later_attempt": "SIGNAL",
+      "later_held_after": 2,
+      "later_held_before": 3,
+      "later_status": "PERFORMED",
+      "neighbor_account": 0.5,
+      "nutrition_after": 0.7264,
+      "nutrition_before": 0.6184,
+      "opening_actors": "e4b5bee1b8c4c2bf47cb4d8611cb3dac598da40f66e63d21f1c446577530a375",
+      "orientation": "APPROACH",
+      "outcome": null,
+      "partition_opening": "e1ca6098d452a6254dad03f346c9ae9f75169255774216c2618cfe459204bcbd",
+      "partitions": [
+        4
+      ],
+      "preworld": "07c26f0c0300aa62f3c2915d90de66b970c16be9d0b8e68452e2ae7ea4a9215e",
+      "received_offer": 1,
+      "rhythm": 1,
+      "root_formed": true,
+      "settlements": [
+        {
+          "bought": 0,
+          "end": 16,
+          "held": 0,
+          "produced": 2,
+          "purchase_refs": [
+            "aggregate_purchase_claim_c9260d898cc5e686"
+          ],
+          "start": 15,
+          "stock": 1,
+          "wage_refs": [
+            "aggregate_wage_work_809dc35b65a8b64a",
+            "aggregate_wage_work_e02c42714392f37e"
+          ]
+        },
+        {
+          "bought": 1,
+          "end": 17,
+          "held": 1,
+          "produced": 1,
+          "purchase_refs": [
+            "aggregate_purchase_claim_fed6b2db3637f0c7"
+          ],
+          "start": 16,
+          "stock": 0,
+          "wage_refs": [
+            "aggregate_wage_work_2d19afb2ee39fbb5",
+            "aggregate_wage_work_71d2572ed859422c"
+          ]
+        },
+        {
+          "bought": 1,
+          "end": 18,
+          "held": 2,
+          "produced": 0,
+          "purchase_refs": [
+            "aggregate_purchase_claim_9963571020b93616"
+          ],
+          "start": 17,
+          "stock": 0,
+          "wage_refs": [
+            "aggregate_wage_work_3468bc7c9697a09c",
+            "aggregate_wage_work_3a509fd0d19eb73c"
+          ]
+        },
+        {
+          "bought": 1,
+          "end": 19,
+          "held": 3,
+          "produced": 0,
+          "purchase_refs": [
+            "aggregate_purchase_claim_8a31a76602dfb3dc"
+          ],
+          "start": 18,
+          "stock": 0,
+          "wage_refs": [
+            "aggregate_wage_work_72e09a887c176d61",
+            "aggregate_wage_work_2d0727a3f186394b"
+          ]
+        }
+      ],
+      "status": "PERFORMED",
+      "workshop_food": 0
+    },
+    {
+      "acquired": true,
+      "actual_partitions": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "annotation": {
+        "currents": [
+          {
+            "affect_digest": "54b49bf555fde95e755f10f3c907c7801a9bf05db06c14311d6ce822b332d295",
+            "form_ref": "lived_form_affect_184631b1ee825bb1",
+            "orientation": "APPROACH",
+            "own_received_care_ref": "personally_experienced_care_9a97ce436716ba03",
+            "parent_affect_ref": null,
+            "source_kind": "RECEIVED_PARTICULAR_CARE"
+          }
+        ],
+        "giver_ref": "mother",
+        "location": "home",
+        "not_automatic_selection_or_other_consent": true,
+        "status": "APPROACH"
+      },
+      "attempt": "FEED",
+      "comfort_after": 0.756,
+      "comfort_before": 0.64,
+      "father_account": 0.5,
+      "inputs": 3,
+      "later_affect": 1,
+      "later_attempt": "SIGNAL",
+      "later_held_after": 2,
+      "later_held_before": 3,
+      "later_status": "PERFORMED",
+      "neighbor_account": 0.5,
+      "nutrition_after": 0.7264,
+      "nutrition_before": 0.6184,
+      "opening_actors": "e4b5bee1b8c4c2bf47cb4d8611cb3dac598da40f66e63d21f1c446577530a375",
+      "orientation": "APPROACH",
+      "outcome": null,
+      "partition_opening": "e1ca6098d452a6254dad03f346c9ae9f75169255774216c2618cfe459204bcbd",
+      "partitions": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "preworld": "07c26f0c0300aa62f3c2915d90de66b970c16be9d0b8e68452e2ae7ea4a9215e",
+      "received_offer": 1,
+      "rhythm": 1,
+      "root_formed": true,
+      "settlements": [
+        {
+          "bought": 0,
+          "end": 16,
+          "held": 0,
+          "produced": 2,
+          "purchase_refs": [
+            "aggregate_purchase_claim_c9260d898cc5e686"
+          ],
+          "start": 15,
+          "stock": 1,
+          "wage_refs": [
+            "aggregate_wage_work_809dc35b65a8b64a",
+            "aggregate_wage_work_e02c42714392f37e"
+          ]
+        },
+        {
+          "bought": 1,
+          "end": 17,
+          "held": 1,
+          "produced": 1,
+          "purchase_refs": [
+            "aggregate_purchase_claim_fed6b2db3637f0c7"
+          ],
+          "start": 16,
+          "stock": 0,
+          "wage_refs": [
+            "aggregate_wage_work_2d19afb2ee39fbb5",
+            "aggregate_wage_work_71d2572ed859422c"
+          ]
+        },
+        {
+          "bought": 1,
+          "end": 18,
+          "held": 2,
+          "produced": 0,
+          "purchase_refs": [
+            "aggregate_purchase_claim_9963571020b93616"
+          ],
+          "start": 17,
+          "stock": 0,
+          "wage_refs": [
+            "aggregate_wage_work_3468bc7c9697a09c",
+            "aggregate_wage_work_3a509fd0d19eb73c"
+          ]
+        },
+        {
+          "bought": 1,
+          "end": 19,
+          "held": 3,
+          "produced": 0,
+          "purchase_refs": [
+            "aggregate_purchase_claim_8a31a76602dfb3dc"
+          ],
+          "start": 18,
+          "stock": 0,
+          "wage_refs": [
+            "aggregate_wage_work_72e09a887c176d61",
+            "aggregate_wage_work_2d0727a3f186394b"
+          ]
+        }
+      ],
+      "status": "PERFORMED",
+      "workshop_food": 0
+    },
+    {
+      "acquired": true,
+      "actual_partitions": [
+        2,
+        2
+      ],
+      "annotation": {
+        "currents": [
+          {
+            "affect_digest": "885973d93e6708a80dcc77d5c90522f25b65bcc1dc790518c5338e9b3b3fe602",
+            "form_ref": "lived_form_affect_92327102da328c3e",
+            "orientation": "APPROACH",
+            "own_received_care_ref": "personally_experienced_care_9a97ce436716ba03",
+            "parent_affect_ref": null,
+            "source_kind": "RECEIVED_PARTICULAR_CARE"
+          }
+        ],
+        "giver_ref": "mother",
+        "location": "home",
+        "not_automatic_selection_or_other_consent": true,
+        "status": "APPROACH"
+      },
+      "attempt": "FEED",
+      "comfort_after": 0.756,
+      "comfort_before": 0.64,
+      "father_account": 0.5,
+      "inputs": 3,
+      "later_affect": 1,
+      "later_attempt": "SIGNAL",
+      "later_held_after": 1,
+      "later_held_before": 2,
+      "later_status": "PERFORMED",
+      "neighbor_account": 0.5,
+      "nutrition_after": 0.7264,
+      "nutrition_before": 0.6184,
+      "opening_actors": "e4b5bee1b8c4c2bf47cb4d8611cb3dac598da40f66e63d21f1c446577530a375",
+      "orientation": "APPROACH",
+      "outcome": null,
+      "partition_opening": "e0950ef331445b53df029b048199040f4fc68664f605adbb453454aba89bcc35",
+      "partitions": [
+        4
+      ],
+      "preworld": "9e8ab2b81e42fc3f2af2a4c1d86bf242162e97619c41c8c4092e4adedee74d03",
+      "received_offer": 1,
+      "rhythm": 2,
+      "root_formed": true,
+      "settlements": [
+        {
+          "bought": 0,
+          "end": 17,
+          "held": 0,
+          "produced": 3,
+          "purchase_refs": [
+            "aggregate_purchase_claim_d0ef35f421ebcff9"
+          ],
+          "start": 15,
+          "stock": 0,
+          "wage_refs": [
+            "aggregate_wage_work_fd42cad13e0af8a6",
+            "aggregate_wage_work_10a0f35330c6551c"
+          ]
+        },
+        {
+          "bought": 2,
+          "end": 19,
+          "held": 2,
+          "produced": 0,
+          "purchase_refs": [
+            "aggregate_purchase_claim_c9f0792c7005b8e5"
+          ],
+          "start": 17,
+          "stock": 0,
+          "wage_refs": [
+            "aggregate_wage_work_546da26377bf4611",
+            "aggregate_wage_work_cee8d5d96127a40a"
+          ]
+        }
+      ],
+      "status": "PERFORMED",
+      "workshop_food": 1
+    },
+    {
+      "acquired": true,
+      "actual_partitions": [
+        1,
+        1,
+        2
+      ],
+      "annotation": {
+        "currents": [
+          {
+            "affect_digest": "a5ed6324e2b6c0b7240df6f231c3919c42732829ce8e7b8b6b91da6cee50d53b",
+            "form_ref": "lived_form_affect_692a1feecd740d45",
+            "orientation": "APPROACH",
+            "own_received_care_ref": "personally_experienced_care_9a97ce436716ba03",
+            "parent_affect_ref": null,
+            "source_kind": "RECEIVED_PARTICULAR_CARE"
+          }
+        ],
+        "giver_ref": "mother",
+        "location": "home",
+        "not_automatic_selection_or_other_consent": true,
+        "status": "APPROACH"
+      },
+      "attempt": "FEED",
+      "comfort_after": 0.756,
+      "comfort_before": 0.64,
+      "father_account": 0.5,
+      "inputs": 3,
+      "later_affect": 1,
+      "later_attempt": "SIGNAL",
+      "later_held_after": 2,
+      "later_held_before": 3,
+      "later_status": "PERFORMED",
+      "neighbor_account": 0.5,
+      "nutrition_after": 0.7264,
+      "nutrition_before": 0.6184,
+      "opening_actors": "e4b5bee1b8c4c2bf47cb4d8611cb3dac598da40f66e63d21f1c446577530a375",
+      "orientation": "APPROACH",
+      "outcome": null,
+      "partition_opening": "e0950ef331445b53df029b048199040f4fc68664f605adbb453454aba89bcc35",
+      "partitions": [
+        1,
+        3
+      ],
+      "preworld": "2d9495a962cf209615ad4f1f3971c56d858b91c4e60001e8a70b1a80e8ccb4f4",
+      "received_offer": 1,
+      "rhythm": 2,
+      "root_formed": true,
+      "settlements": [
+        {
+          "bought": 0,
+          "end": 16,
+          "held": 0,
+          "produced": 2,
+          "purchase_refs": [
+            "aggregate_purchase_claim_c9260d898cc5e686"
+          ],
+          "start": 15,
+          "stock": 1,
+          "wage_refs": [
+            "aggregate_wage_work_809dc35b65a8b64a",
+            "aggregate_wage_work_e02c42714392f37e"
+          ]
+        },
+        {
+          "bought": 1,
+          "end": 17,
+          "held": 1,
+          "produced": 1,
+          "purchase_refs": [
+            "aggregate_purchase_claim_fed6b2db3637f0c7"
+          ],
+          "start": 16,
+          "stock": 0,
+          "wage_refs": [
+            "aggregate_wage_work_2d19afb2ee39fbb5",
+            "aggregate_wage_work_71d2572ed859422c"
+          ]
+        },
+        {
+          "bought": 2,
+          "end": 19,
+          "held": 3,
+          "produced": 0,
+          "purchase_refs": [
+            "aggregate_purchase_claim_c9f0792c7005b8e5"
+          ],
+          "start": 17,
+          "stock": 0,
+          "wage_refs": [
+            "aggregate_wage_work_546da26377bf4611",
+            "aggregate_wage_work_cee8d5d96127a40a"
+          ]
+        }
+      ],
+      "status": "PERFORMED",
+      "workshop_food": 0
+    }
+  ],
+  "limitations": [
+    "controlled semantic policy; no live inference",
+    "authored fictional rhythm not empirical temporal calibration",
+    "caller target cuts are committed settlement events in existing public API; no observation-only equivalence claim",
+    "no owner, common, carrier, protected mutation or independent receiving"
+  ]
+}
