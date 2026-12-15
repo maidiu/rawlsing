@@ -382,7 +382,7 @@ class Inquiry:
 
 
 def reopen(study, discovery, fracture, formation, links, *, correspondence,
-           issuer=None, jobs=0, route_budget=128):
+           issuer=None, jobs=0, route_budget=128, package_budget=None, fresh_cells=None):
     """Ask which report(s) an independent alternative would require.
 
     links binds acts to separately interpreted reports. No inferred role
@@ -421,8 +421,22 @@ def reopen(study, discovery, fracture, formation, links, *, correspondence,
     t = trial.tests[0]
     if t.conclusion == "NO_SUFFICIENT_OFFER":
         focus = t.focus
-        revisions = confront(study,[(f,a)],offers=(focus,),issuer=issuer,jobs=jobs,
-                             route_budget=route_budget)
+        offers = (focus,)
+        if package_budget is not None:
+            # Only projections of this report question. Skip subsets
+            # already implied by a retained complete common-frame panel.
+            menu = []
+            for size in range(1,len(focus)+1):
+                for axes in combinations(focus,size):
+                    if any(set(axes)<=set(panel) for panel in study.panels):
+                        continue
+                    if len(menu)>=package_budget:
+                        raise Held("incomplete projection menu")
+                    menu.append(axes)
+            offers = tuple(menu)
+        revisions = confront(study,[(f,a)],offers=offers,issuer=issuer,jobs=jobs,
+                             route_budget=route_budget,package_budget=package_budget,
+                             fresh_cells=fresh_cells,adaptive=package_budget is not None)
     else:
         revisions = (trial,)
     current()
@@ -731,7 +745,8 @@ def infer_recognition(q, docket, admitted):
 
 def investigate(study, discovery, fracture, *, documents, readings, admitted,
                 site, edition, as_of, stocks, links, correspondence, consult,
-                demand=None, committed=(), issuer=None, jobs=0, route_budget=128):
+                demand=None, committed=(), issuer=None, jobs=0, route_budget=128,
+                package_budget=None, fresh_cells=None):
     """Seek documentary evidence first. Only a grounded revision may issue.
 
     consult(question) returns None, a document and reading, or a Docket.
@@ -751,7 +766,8 @@ def investigate(study, discovery, fracture, *, documents, readings, admitted,
         f = constitute(documents,readings,site=site,edition=edition,as_of=as_of,
                        stocks=stocks,demand=demand,admitted=admitted,committed=committed)
         return reopen(study,discovery,fracture,f,links,correspondence=correspondence,
-                      issuer=issuer,jobs=jobs,route_budget=route_budget)
+                      issuer=issuer,jobs=jobs,route_budget=route_budget,
+                      package_budget=package_budget,fresh_cells=fresh_cells)
     before = examine(0)
     questions,explanations = _questions(study,before,links,site,edition,as_of,documents,readings,
                                          admitted,stocks,committed,route_budget)

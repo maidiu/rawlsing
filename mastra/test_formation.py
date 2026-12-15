@@ -345,3 +345,36 @@ def test_joint_documentary_abduction(tmp_path,monkeypatch):
     assert trial.after.revisions[-1].tests[0].conclusion=="NOT_CONTRADICTED"
     with pytest.raises(Held,match="documentary question"):
         retry((room[0],replace(room[1],term=replace(room[1].term,work="other procedure"))))
+
+
+@pytest.mark.parametrize("other",[True,False])
+def test_discovered_measurement(tmp_path,monkeypatch,other):
+    from time import perf_counter
+    from mastra.formation import investigate
+    e,s = town(tmp_path,monkeypatch,other)
+    discovery = discover_breaks(s,"XWYZ",tolerance=F(1,4))
+    b, = discovery.breaks
+    entries = records()+[
+        ("Workshop",2,"Workshop accepts college diplomas.",
+         Recognition("workshop","seal","college","diploma",2,6)),
+        ("Workshop",2,"Workshop accepts circle minutes.",
+         Recognition("workshop","seal","circle","minutes",2,6))]
+    docs,rs,accepted = materials(entries)
+    seal = docs.pop(3),rs.pop(3)
+    calls = []
+    def issue(q):
+        calls.append(q)
+        return fixture.issue_followup(e,targets=q)[0]
+    def consult(q):
+        assert (q.office,q.issuer)==("hall","circle")
+        return seal
+    start = perf_counter()
+    result = investigate(s,discovery,b,documents=docs,readings=rs,admitted=accepted,
+        site="town",edition="test",as_of=5,stocks={"coin":1},links=correspondence(s),
+        correspondence="generated term",consult=consult,issuer=issue,jobs=1,
+        package_budget=128,fresh_cells=8)
+    first,last = result.after.revisions
+    print("derived measurement",calls,"seconds",perf_counter()-start,first.tests[0].proof.packages)
+    assert calls==[tuple("YPZ")] and last.spent==8
+    assert last.tests[0].observation is None
+    assert last.tests[0].conclusion==("NOT_CONTRADICTED" if other else "CONTRADICTED")
