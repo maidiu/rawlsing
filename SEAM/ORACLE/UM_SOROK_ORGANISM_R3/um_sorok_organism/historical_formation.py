@@ -196,16 +196,17 @@ def exercised_formation_source_rows(owner,form,location,before_clock,episode_ref
 
 
 
-# Shared existing same-site, visibly received material operations. Mark
-# authorship/erasure and intersite carriage need their own receipt courts.
-_FORM_ORDINARY_OPERATIONS=frozenset(('TURN_OBJECT','PLACE_OBJECT'))
+# Shared visibly received material operations. Carriage preserves the
+# elected departure setting separately from the lived arrival. Mark
+# authorship/erasure retain their separate receipt courts.
+_FORM_ORDINARY_OPERATIONS=frozenset(('TURN_OBJECT','PLACE_OBJECT','CARRY_OBJECT'))
 
 
 def _ordinary_act_binding(actor,clock,obj,op,target):
     if (type(obj) is not str or not obj or type(clock) is not int
             or op not in _FORM_ORDINARY_OPERATIONS
             or (op=='TURN_OBJECT' and target is not None)
-            or (op=='PLACE_OBJECT' and (type(target) is not str or not target))):return None
+            or (op in ('PLACE_OBJECT','CARRY_OBJECT') and (type(target) is not str or not target))):return None
     cue=f'ordinary_option:material_object_visible:{obj}:{clock}:{op}:{target}'
     # Preserve C64 turn identity. Placement's selected physical destination
     # is not a person, a grant, or evidence of recognizing the arrangement.
@@ -243,6 +244,18 @@ def _own_ordinary_act_receipt(owner,ep,*,binding=None):
     from .material_investments import _material_variation_course
     signs={q.get('cue_ref') for q in ep.get('personally_perceived_sign_sources',[])
            if q.get('kind')=='performed_'+op.lower() and q.get('source_actor')==aid}
+    circulation={}
+    if op=='CARRY_OBJECT':
+        if target!=ep.get('location'):return None
+        path=_unique([q for q in _get(owner,'evidence_paths',[]) if q.get('event')==ep.get('event_ref') and q.get('experience_ref')==ep.get('experience_ref')])
+        if not path:return None
+        election=(path.get('pre_world_operative_policy_witness_analytic_only') or {}).get('historical_form_exercise')
+        circulation={'received_arrival_location':target}
+        if isinstance(election,dict) and election.get('operation')==op:
+            origin=election.get('location')
+            if not isinstance(origin,str) or not origin or origin==target:return None
+            circulation['selected_departure_location']=origin
+        elif binding is not None:return None
     rows=[]
     for obj in {q.get('material_object_ref') for q in _get(owner,'object_encounters',[])
                 if q.get('event_ref')==ep.get('event_ref') and q.get('perceived_cue_ref') in signs}:
@@ -253,7 +266,7 @@ def _own_ordinary_act_receipt(owner,ep,*,binding=None):
             if (q['event_ref']==ep['event_ref'] and q['experience_ref']==ep['experience_ref']
                     and q['own_attempt_as_felt']==op and v.get('source_actor_as_received')==aid):
                 rows.append({'binding':b,'encounter_ref':q['encounter_ref'],'encounter_digest':q['encounter_digest'],
-                             'received_material_variation':copy(v)})
+                             'received_material_variation':copy(v),**circulation})
     return _unique(rows)
 
 
@@ -271,9 +284,13 @@ def _ordinary_act_world_receipt(world,owner,ep,occurrence,local):
                 or act.get('operation')!=op or act.get('clock')!=ep['clock']
                 or act.get('target')!=target or act['after']['location']!=ep['location']
                 or (op=='PLACE_OBJECT' and (act['after']['surface']!=target or act['before']['surface']==target))
+                or (op=='CARRY_OBJECT' and (act['after']['location']!=target or act['before']['location']==target
+                    or local.get('received_arrival_location')!=target or ('selected_departure_location' in local
+                        and act['before']['location']!=local['selected_departure_location'])))
                 or ordinary_glance_features(obj['ordinary_handling']['faces'][act['after']['face']])!=v['surface']):return None
     except (ValueError,TypeError,KeyError,IndexError):return None
     return {'act_ref':act['id'],'act_digest':digest(act),'personal_receipt':copy(local),
+            **({'actual_departure_location':act['before']['location'],'actual_arrival_location':act['after']['location']} if op=='CARRY_OBJECT' else {}),
             'not_current_object_access_or_title':True}
 
 
@@ -327,7 +344,7 @@ def project_free_formation_source_rows(owner,form,location,before_clock,episode_
                 or clock>=before_clock or ev==formation.get('event') or op not in formation.get('qualified_operations',[])
                 or ep.get('selection_source')!='ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE'
                 or ep.get('selected_project_refs')!=[] or ep.get('selected_possible_end_trial_ref')
-                or (ep.get('selected_addressed_party_ref') is not None and op!='PLACE_OBJECT')
+                or (ep.get('selected_addressed_party_ref') is not None and op not in ('PLACE_OBJECT','CARRY_OBJECT'))
                 or ep.get('id')!=stable_id('personally_lived_genesis_episode',{'actor':aid,'event':ev,'experience':ex})
                 or (episode_refs is not None and ep.get('id') not in episode_refs)):continue
         path=_unique([q for q in paths if q.get('event')==ev and q.get('experience_ref')==ex])
@@ -350,7 +367,9 @@ def project_free_formation_source_rows(owner,form,location,before_clock,episode_
                     'not_actor_self_knowledge','not_objective_world_cause'))
                 or ep.get('selected_practical_option_ref')!=opt or path.get('practical_option_ref')!=opt
                 or path.get('provisional_end_trial_ref_analytic_only') is not None):continue
-        expected={'actor':aid,'as_of_clock':clock-1,'location':location,'operation':op,'option_ref':opt,
+        choice_location=object_receipt.get('selected_departure_location') if op=='CARRY_OBJECT' and object_receipt else location
+        if op=='CARRY_OBJECT' and (not choice_location or choice_location==location):continue
+        expected={'actor':aid,'as_of_clock':clock-1,'location':choice_location,'operation':op,'option_ref':opt,
             'source_form_ref':fid,'source_form_origin':copy(form.get('origin',[])),
             'formation_digest':digest(formation),'not_a_causal_self_explanation':True,**binding}
         # Historical meaning belongs to the issued/elected use, not to a
@@ -1055,7 +1074,8 @@ def _exercise_ingredient_offer(owner,form,use):
             **({'ordinary_object_exercise_as_received':{'material_object_ref':use['ordinary_object_receipt']['binding']['material_object_ref'],
                 'variation':copy(use['ordinary_object_receipt']['received_material_variation']),
                 **({'selected_material_target':use['ordinary_object_receipt']['binding']['selected_material_target']}
-                   if 'selected_material_target' in use['ordinary_object_receipt']['binding'] else {})}} if 'ordinary_object_receipt' in use else {}),
+                   if 'selected_material_target' in use['ordinary_object_receipt']['binding'] else {}),
+                **({k:use['ordinary_object_receipt'][k] for k in ('selected_departure_location','received_arrival_location') if k in use['ordinary_object_receipt']})}} if 'ordinary_object_receipt' in use else {}),
             'exercise_anchor_sign_refs':copy(use['received_sign_refs']),
             **({'acquisition_apprehension_ancestry':apprehension} if apprehension is not None else {}),
             **({'semantic_substance_at_exercise':copy(use['semantic_substance_at_choice'])}
@@ -1097,6 +1117,8 @@ def _exercise_ingredient_signature(use,ingredient):
     material=ingredient.get('ordinary_object_exercise_as_received',{})
     if 'selected_material_target' in material:
         signs.append(digest({'selected_material_target':material['selected_material_target']}))
+    if 'selected_departure_location' in material:
+        signs.append(digest({'departure':material['selected_departure_location'],'arrival':material['received_arrival_location']}))
     meaning=ingredient.get('semantic_substance_at_exercise')
     revision=ingredient.get('refunctioned_undertaking_at_exercise')
     if revision is not None:meaning={'form_meaning':meaning,'refunctioned_undertaking':revision}
@@ -1180,7 +1202,8 @@ def possible_exercised_formation_sources(actor,experience,event_ref):
                 'exercised_operation':q['operation'],
                 'meaning_hypothesis':(ingredient.get('semantic_substance_at_exercise') or {}).get('content',f['content']),
                 'historical_ingredient':ingredient,
-                'optional_historical_ingredient_not_current_permission_or_self_account':True}
+                'optional_historical_ingredient_not_current_permission_or_self_account':True,
+                **({'requires_exact_circulation_binding':True} if q['operation']=='CARRY_OBJECT' and q.get('use_kind')=='EXPLICIT_PROJECT_FREE_FORM_EXERCISE' else {})}
             if receiving and q.get('use_kind')=='EXPLICIT_PROJECT_FREE_FORM_EXERCISE' and q['operation']==receiving['actor_felt_attempt']:
                 repeated=_same_operation_receiving_use(actor,f,loc,experience['clock'],event_ref,q['operation'])
                 if not repeated or loc!=experience['location']:continue
@@ -1339,6 +1362,7 @@ def exercised_formation_uses_standing(owner,formation):
         if (not isinstance(selected,dict) or not claims or selected!={u['source_form_ref']:u.get('id') for u in uses}
                 or formation.get('retained_prior_episode_dependency') is not True
                 or not all(isinstance(x,str) and x for x in selected.values())):return False
+    if any(u.get('operation')=='CARRY_OBJECT' and u.get('use_kind')=='EXPLICIT_PROJECT_FREE_FORM_EXERCISE' for u in uses) and formation.get('exact_composition_world_receipts_required') is not True:return False
     forms=_get(owner,'forms',{});prior={e['ref'] for e in formation.get('prior_episodes',[])}
     cross=formation.get('cross_setting_exercised_formation_receipt')
     # New explicitly indispensable retained-history dependency is opt-in;
@@ -3538,6 +3562,8 @@ def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_agg
     cross_setting=any(u['location']!=experience['location'] for u in formation_uses)
     free_uses=[u for u in formation_uses if u.get('use_kind')=='EXPLICIT_PROJECT_FREE_FORM_EXERCISE']
     project_free_use=bool(free_uses)
+    if any(u['operation']=='CARRY_OBJECT' for u in free_uses):
+        require(exact_world,'CIRCULATION_REQUIRES_EXACT_WORLD_COMPOSITION')
     if any(u['operation']==experience.get('own_action') for u in free_uses):
         require(exact_uses is not None,'REPEATED_FORMATION_REQUIRES_EXACT_PRIOR_USE')
         retain_prior=True

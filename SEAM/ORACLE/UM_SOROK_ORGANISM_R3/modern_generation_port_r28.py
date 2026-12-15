@@ -2073,6 +2073,7 @@ def exercised_power_candidate(kind,q,v,packet):
         fid=q["source_form_ref"]
         basis.update(prior_episode_refs=[q["prior_episode_ref"]],source_form_refs=[fid],
                      exercised_form_source_refs=[fid])
+        if q.get("requires_exact_circulation_binding") is True and not ("additional_ingredient_matches" in v or "additional_power_matches" in v):return None
         if "additional_ingredient_matches" in v or "additional_power_matches" in v:
             roster=packet.get("historically_exercised_formation_sources",[]);rows=[q]
             for match in v.get("additional_ingredient_matches",[]):
