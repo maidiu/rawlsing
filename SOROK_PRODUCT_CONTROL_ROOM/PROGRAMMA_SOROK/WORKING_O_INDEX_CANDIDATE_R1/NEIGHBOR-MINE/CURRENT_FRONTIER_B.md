@@ -1,7 +1,7 @@
-# MINE-B current frontier — J26
+# MINE-B current frontier — J27
 
-- J25 predecessor 3f020663509e9bd85658b4ae3c659b0f6e30c066, actual geographic transfer/revision asymmetry.
-- J26 [site-separated historical qualification alternative](B_R87_CARE_SITE_ALTERNATIVE.md), [driver](B_R87_CARE_SITE_ALTERNATIVE_COURT/native_care_cross_site_alternative.py), [delta](B_R87_CARE_SITE_ALTERNATIVE_COURT/care_cross_site_delta.py). Exact older C final copy, one existing source reader reused; 20 new native arms, 12 identical same-site regression arms, 10 analytical source-cut checks; normal/-O exact. Local suspension preserved. No adoption.
-- Cumulative J1–26: 260 controlled component checks, 234 native arms, 152 offline mock dispatches. Not all rerun this turn.
-- Wider HQ_CURRENTNESS_HOLD, R87 unselected, active C RED, NO_CHANGE. A sole common writer.
-- Next: actual witnessed third-party adverse and refunction under current local conditions, then owner candidate/currentness reconciliation.
+- J26 predecessor 33b720be22d69ed6dfd3aa1d5f641e3f0bf1ed0d preserved.
+- J27 [witnessed power comparison](B_R87_CARE_WITNESSED_POWER.md), [court](B_R87_CARE_WITNESSED_POWER_COURT/native_care_witnessed_power.py). 32 actual native arms baseline/variant normal/-O exact. Witnessed third-party adversity in moved site now qualifies optional KEEP/SUSPEND with exact later packet/effect; same-site/foreign/absent entire records conserved.
+- Cumulative J1–27: 260 controlled component checks, 266 native arms, 152 offline mock dispatches. Not all rerun this turn.
+- Wider HQ_CURRENTNESS_HOLD, R87 unselected, active C RED, NO_CHANGE; A sole common writer.
+- Next actual institutionally enacted pantry power and qualified local refunction; verify owner successor and current common receiving.
