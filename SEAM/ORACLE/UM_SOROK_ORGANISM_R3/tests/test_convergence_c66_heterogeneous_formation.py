@@ -37,6 +37,27 @@ class HeterogeneousBinding(unittest.TestCase):
         self.assertIsNone(exercised_power_candidate(KIND,q,vv,bad))
         bad=deepcopy(v);bad['additional_power_matches'].append(matches[0]);self.assertIsNone(exercised_power_candidate(KIND,q,bad,p))
 
+    def test_material_concern_is_distinct_from_heterogeneous_owners(self):
+        q={'source_form_ref':'form','prior_episode_ref':'ep-form','exercised_operation':'CARE','optional_historical_ingredient_not_current_permission_or_self_account':True,'actual_use_ref':'use','actual_use_occurrence_ref':'occ','actual_receiving_occurrence_ref':'receiving'}
+        p={'actor':{'id':'a'},'evidence_path':{'event':'now'},'experience':{'actor':'a','status':'PERFORMED','participated':True,'ref':'ex','clock':9,'location':'home','own_action':'REST','own_practical_selection':{'status':'ACTOR_POLICY_PRACTICAL_ATTEMPT','selected_project_refs':[]},'perceived_cues':[{'id':'sign','kind':'performed_rest','source_actor':'a'}]},'historically_exercised_formation_sources':[q]}
+        matches=[]
+        for key,name in [('affect','EXERCISED_AFFECT_FORMATION'),('coregulation','EXERCISED_COREGULATION_FORMATION'),('cultural_inquiry','EXERCISED_CULTURAL_INQUIRY_FORMATION')]:
+            p['historically_exercised_'+key+'_sources']=[{'id':key,'episode_ref':'ep-'+key,'actor':'a','as_of_clock':9,'location':'home','event_ref':'event-'+key}]
+            matches.append({'kind':name,'source_ref':key,'prior_episode_ref':'ep-'+key})
+        p['historically_exercised_material_concern_sources']=[{'id':'material','source_investment_ref':'investment','source_material_object_ref':'tile','orientation':'SUSTAIN','prior_episode_ref':'ep-material','source_operation':'TURN_OBJECT','source_location':'home','receiving_operation':'REST','receiving_location':'home','current_sign_refs':['sign'],'not_transferred_skill_or_inferred_motive':True}]
+        v=proposal('sign',matches);v['additional_material_concern_match']={'source_ref':'material','prior_episode_ref':'ep-material'}
+        exercised_power_meaning_check(KIND,v);b=exercised_power_candidate(KIND,q,v,p)['formation_basis']
+        self.assertEqual(set(b['prior_episode_refs']),{'ep-form','ep-affect','ep-coregulation','ep-cultural_inquiry','ep-material'});self.assertEqual(b['exercised_material_concern_ref'],'material')
+        for ep in ('ep-form','ep-affect','ep-coregulation','ep-cultural_inquiry'):
+            bad=deepcopy(p);bad['historically_exercised_material_concern_sources'][0]['prior_episode_ref']=ep
+            vv=deepcopy(v);vv['additional_material_concern_match']['prior_episode_ref']=ep
+            self.assertIsNone(exercised_power_candidate(KIND,q,vv,bad))
+        for key,val in [('current_sign_refs',['foreign']),('receiving_operation','WAIT'),('receiving_location','elsewhere'),('source_operation','REST')]:
+            bad=deepcopy(p);bad['historically_exercised_material_concern_sources'][0][key]=val
+            self.assertIsNone(exercised_power_candidate(KIND,q,v,bad))
+        bad=deepcopy(v);bad['new_undertaking']={'id':'x','object':'x','motive':'x','means':['REST']}
+        self.assertIsNone(exercised_power_candidate(KIND,q,bad,p))
+
     def test_exact_accounting(self):
         f={'source_form_refs':['form'],'exercised_formation_uses':[{'episode_ref':'f','source_form_ref':'form'}],'exercised_affect_source_ref':'a','exercised_affect_use':{'id':'a','episode_ref':'a-ep'},'prior_episodes':[{'ref':'f'},{'ref':'a-ep'},{'ref':'blocked'}]}
         r={'intervening_block':{'personal_receipt':{'episode_ref':'blocked'}}}

@@ -544,6 +544,37 @@ def _exact_intervening_block_rows(world,owner,occurrences,receiving):
     return rows
 
 
+def _exact_material_concern_world_occurrence(world,owner,use):
+    """Qualify the selected material act without assigning motive or title.
+
+    A selected ordinary occasion has its own option identity; do not
+    substitute the generic TURN_OBJECT option or today's object appearance.
+    """
+    if not isinstance(use,dict):return None
+    source=use.get('source_exercise') or {};variation=(source.get('encounter') or {}).get('received_material_variation') or {}
+    aid=_get(owner,'id',_get(owner,'actor'));objref=use.get('source_material_object_ref');op=use.get('source_operation')
+    if use.get('actor')!=aid or not isinstance(objref,str) or not isinstance(op,str):return None
+    ep=_unique([q for q in _get(owner,'lived_genesis_episodes',[]) if q.get('id')==use.get('prior_episode_ref')])
+    row=_unique([q for q in world.get('public_history',[]) if q.get('primary_occurrence_cue_ref')==source.get('cue_ref')])
+    obj=world.get('material_objects',{}).get(objref)
+    if (not ep or not row or not obj or source.get('clock')!=ep.get('clock') or source.get('cue_ref') not in ep.get('received_sign_refs',[])
+            or row.get('actor')!=aid or row.get('action')!=op or row.get('status')!='PERFORMED'
+            or row.get('clock')!=source.get('clock') or row.get('object_ref')!=objref
+            or row.get('ordinary_object_act_ref')!=variation.get('act_ref')):return None
+    from .material_objects import ordinary_object_state,ordinary_glance_features
+    try:
+        if ordinary_object_state(world,obj) is None:return None
+        act=_unique([q for q in obj.get('ordinary_handling_history',[]) if q.get('id')==variation.get('act_ref')])
+        if (not act or act.get('participant')!=aid or act.get('participant_kind')!='ACTOR' or act.get('operation')!=op
+                or act.get('clock')!=source.get('clock') or act['after']['location']!=use.get('source_location')
+                or ordinary_glance_features(obj['ordinary_handling']['faces'][act['after']['face']])!=variation.get('surface')):return None
+    except (ValueError,TypeError,KeyError,IndexError):return None
+    b={'actor':aid,'use_ref':use['id'],'episode_ref':ep['id'],'own_sign_ref':source['cue_ref'],'operation':op,
+       'object_ref':objref,'act_ref':act['id'],'act_digest':digest(act),'occurrence_digest':digest(row),
+       'not_current_access_or_motive':True}
+    return {'id':stable_id('exact_material_concern_occurrence',b),**b}
+
+
 def _exact_world_composition(world,owner,formation):
     if world is None:return None
     uses=formation.get('exercised_formation_uses',[])
@@ -565,6 +596,11 @@ def _exact_world_composition(world,owner,formation):
         receipt=qualified_cultural_inquiry_occurrences(world,owner,cultural)
         if not receipt:return None
         result['cultural_inquiry_occurrences']=receipt
+    material=formation.get('exercised_material_concern_use')
+    if material is not None:
+        receipt=_exact_material_concern_world_occurrence(world,owner,material)
+        if not receipt:return None
+        result['material_concern_occurrence']=receipt
     claim=formation.get('exact_intervening_other_activity_ref')
     if claim is not None:
         retained=(formation.get('exact_composition_world_receipts') or {}).get('intervening_other_activity')
@@ -630,6 +666,11 @@ def _exact_composition_prior_accounted(formation, receipts):
     declared=formation.get('source_form_refs',[])
     if (any(not isinstance(f,str) or not f for f in forms) or len(set(forms))!=len(forms)
             or len(declared)!=len(forms) or set(declared)!=set(forms)):return False
+    material=formation.get('exercised_material_concern_use');claim=formation.get('exercised_material_concern_ref')
+    if material is not None or claim is not None:
+        if (not isinstance(claim,str) or not claim or not isinstance(material,dict)
+                or material.get('id')!=claim):return False
+        episodes.append(material.get('prior_episode_ref'))
     if 'intervening_block' in receipts:
         episodes.append(receipts['intervening_block'].get('personal_receipt',{}).get('episode_ref'))
     prior=[q.get('ref') for q in formation.get('prior_episodes',[])]
@@ -640,7 +681,7 @@ def _exact_composition_prior_accounted(formation, receipts):
 def exact_world_composition_standing(owner,form,formation):
     b=formation.get('exact_composition_world_receipts')
     if b is None:return not any(k in formation for k in ('exact_intervening_other_activity_ref','exact_intervening_block_ref')) and not formation.get('exact_composition_world_receipts_required')
-    if not isinstance(b,dict) or set(b)-{'intervening_other_activity','intervening_block','cultural_inquiry_occurrences'}!={'sources','receiving'}:return False
+    if not isinstance(b,dict) or set(b)-{'intervening_other_activity','intervening_block','cultural_inquiry_occurrences','material_concern_occurrence'}!={'sources','receiving'}:return False
     uses=formation.get('exercised_formation_uses',[]);sources=b['sources'];r=b['receiving']
     if (not isinstance(sources,dict) or not isinstance(r,dict) or not uses
             or set(sources)!={u.get('source_form_ref') for u in uses}
@@ -686,6 +727,12 @@ def exact_world_composition_standing(owner,form,formation):
                 or world_cultural.get('actor')!=cultural.get('actor')
                 or world_cultural.get('id')!=stable_id('exercised_cultural_inquiry_occurrences',{k:v for k,v in world_cultural.items() if k!='id'})):
             return False
+    material=formation.get('exercised_material_concern_use');world_material=b.get('material_concern_occurrence')
+    if material is not None or world_material is not None:
+        if (not isinstance(material,dict) or not isinstance(world_material,dict)
+                or world_material.get('use_ref')!=material.get('id') or world_material.get('actor')!=material.get('actor')
+                or world_material.get('episode_ref')!=material.get('prior_episode_ref')
+                or world_material.get('id')!=stable_id('exact_material_concern_occurrence',{k:v for k,v in world_material.items() if k!='id'})):return False
     if not _exact_composition_prior_accounted(formation,b):return False
     world_refs=_get(owner,'qualified_exact_composition_world_refs')
     return world_refs is None or form['id'] in world_refs
@@ -873,8 +920,9 @@ def exercised_material_concern_standing(owner,formation):
     if formation.get('source_form_refs'):
         uses=formation.get('exercised_formation_uses',[])
         if (not isinstance(uses,list) or not all(isinstance(u,dict) for u in uses)
-                or set(formation['source_form_refs'])!=set(formation.get('exercised_form_source_refs',[]))
-                or len(uses)!=len(formation['source_form_refs'])
+                or (set(formation['source_form_refs'])!=set(formation.get('exercised_form_source_refs',[]))
+                    and not (formation.get('exact_composition_world_receipts_required') and 'exercised_coregulation_source_ref' in formation))
+                or len(uses)!=len(formation.get('exercised_form_source_refs',[]))
                 or formation.get('selected_exercised_formation_use_refs')!={u.get('source_form_ref'):u.get('id') for u in uses}
                 or formation.get('retained_prior_episode_dependency') is not True
                 or formation.get('retained_current_receipt_dependency') is not True):return False
@@ -3368,7 +3416,7 @@ def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_agg
         retain_prior=True
     exact_world=any(k in basis for k in ('exact_exercised_world_occurrence_refs','exact_receiving_world_occurrence_ref','exact_intervening_other_activity_ref','exact_intervening_block_ref'))
     if exact_world:
-        require(set(basis)-{'exact_intervening_other_activity_ref','exact_intervening_block_ref', *[k for k,_ in _EXACT_OWNER_POWER_FIELDS]}==required|{'exercised_form_source_refs','exercised_formation_use_refs',
+        require(set(basis)-{'exact_intervening_other_activity_ref','exact_intervening_block_ref','exercised_material_concern_ref', *[k for k,_ in _EXACT_OWNER_POWER_FIELDS]}==required|{'exercised_form_source_refs','exercised_formation_use_refs',
                 'exact_exercised_world_occurrence_refs','exact_receiving_world_occurrence_ref',
                 'retain_named_prior_episode_witnesses','retain_current_receipt_witness'}
                 and exact_uses is not None and bool(exact_uses)
@@ -3670,14 +3718,15 @@ def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_agg
         require(changed is not None,'UNQUALIFIED_CHANGED_ENCOUNTER')
     material_concern=None
     if 'exercised_material_concern_ref' in basis:
-        require(set(basis)<=required|{'exercised_material_concern_ref','retain_named_prior_episode_witnesses','retain_current_receipt_witness','exercised_form_source_refs','exercised_formation_use_refs'},
-                'MATERIAL_CONCERN_MIXED_SPECIAL_BASIS')
+        allowed=required|{'exercised_material_concern_ref','retain_named_prior_episode_witnesses','retain_current_receipt_witness','exercised_form_source_refs','exercised_formation_use_refs'}
+        if exact_world:allowed|={'exact_exercised_world_occurrence_refs','exact_receiving_world_occurrence_ref','exact_intervening_other_activity_ref','exact_intervening_block_ref', *[k for k,_ in _EXACT_OWNER_POWER_FIELDS]}
+        require(set(basis)<=allowed,'MATERIAL_CONCERN_MIXED_SPECIAL_BASIS')
         # An actual material concern and independently exercised acquired
         # forms may constitute one new organization. Mere citation of a
         # prior form is insufficient: each ingredient has its exact use.
         if source_refs:
-            require(set(source_refs)==set(exercised_refs) and exact_uses is not None
-                    and len(formation_uses)==len(source_refs), 'MATERIAL_CONCERN_REQUIRES_EXACT_FORM_EXERCISES')
+            require((set(source_refs)==set(exercised_refs) or (exact_world and 'exercised_coregulation_source_ref' in basis)) and exact_uses is not None
+                    and len(formation_uses)==len(exercised_refs), 'MATERIAL_CONCERN_REQUIRES_EXACT_FORM_EXERCISES')
             retain_prior=retain_current=True
         offered=_unique([q for q in possible_exercised_material_concern_sources(actor,experience,event_ref)
             if q['id']==basis['exercised_material_concern_ref'] and q['prior_episode_ref'] in prior_refs

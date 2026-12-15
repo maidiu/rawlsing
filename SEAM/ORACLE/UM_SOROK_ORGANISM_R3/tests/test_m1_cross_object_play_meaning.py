@@ -15,7 +15,7 @@ from um_sorok_organism.expectation_afterlife import lived_affect_standing
 from um_sorok_organism.inference_handoffs import expand_actor_attempt_selection,expand_development_decisions
 
 class CrossObjectPlayMeaning(unittest.TestCase):
-    def arm(self,db,mode):
+    def arm(self,db,mode,*,exact_material=False):
         reflect=mode.startswith('reflect_');formed=mode=='accept' or reflect
         mediate=mode.startswith('reflect_mediate')
         recursive=mode.startswith('reflect_mediate_recursive')
@@ -145,6 +145,20 @@ class CrossObjectPlayMeaning(unittest.TestCase):
                         self.assertEqual(len(forms),int(mode!='reflect_mediate_recursive_joint_unexercised'))
                         if not forms or mode=='reflect_mediate_recursive_joint_decline':return {'task':task,'candidates':[]}
                         q=forms[0];prior.append(q['prior_episode_ref']);sources=[q['source_form_ref']]
+                        if exact_material:
+                            from modern_generation_port_r28 import exercised_power_candidate,exercised_power_meaning_check
+                            v={'form':{'id':'new-affect-rest','kind':'PRACTICE','content':'A pause may leave room for the difficult object to be noticed again.',
+                                'cues':['performed_rest'],'enables':['REST'],'scope':{'locations':['home']}},
+                                'receiving_signs':[{'id':b['current_sign_refs'][0]}],
+                                'additional_material_concern_match':{'source_ref':b['id'],'prior_episode_ref':b['prior_episode_ref']}}
+                            exercised_power_meaning_check('EXERCISED_FORM_CONTINUATION',v)
+                            c=exercised_power_candidate('EXERCISED_FORM_CONTINUATION',q,v,p);self.assertIsNotNone(c)
+                            self.assertEqual(set(c['formation_basis']['prior_episode_refs']),set(prior))
+                            bad=deepcopy(v);bad['additional_material_concern_match']['source_ref']='invented'
+                            self.assertIsNone(exercised_power_candidate('EXERCISED_FORM_CONTINUATION',q,bad,p))
+                            bad=deepcopy(p);bad['historically_exercised_material_concern_sources']=[]
+                            self.assertIsNone(exercised_power_candidate('EXERCISED_FORM_CONTINUATION',q,v,bad))
+                            return {'task':task,'candidates':[c]}
                         extra={'exercised_form_source_refs':sources,'exercised_formation_use_refs':[q['historical_ingredient']['exercise_use_ref']],
                             'retain_named_prior_episode_witnesses':True,'retain_current_receipt_witness':True}
                     return {'task':task,'candidates':[{'kind':'ADD_FORM',
@@ -412,6 +426,15 @@ class CrossObjectPlayMeaning(unittest.TestCase):
                                 self.assertFalse(historical_form_standing(cut,cut['forms']['new-affect-rest']))
                                 self.assertTrue(historical_form_standing(cut,cut['forms']['independent-attention']))
                                 self.assertTrue(material_investment_standing(cut,parent))
+                                if exact_material:
+                                    from um_sorok_organism.historical_formation import world_qualified_formation_view
+                                    w=r.ledger.world()[1];receipt=h['exact_composition_world_receipts']['material_concern_occurrence']
+                                    self.assertTrue(historical_form_standing(world_qualified_formation_view(w,a),form))
+                                    self.assertEqual(receipt['use_ref'],basis['id']);self.assertEqual(receipt['act_ref'],basis['source_exercise']['encounter']['received_material_variation']['act_ref'])
+                                    s['material_sign']=receipt['own_sign_ref']
+                                    cut=deepcopy(w);cut['public_history']=[q for q in cut['public_history'] if q.get('primary_occurrence_cue_ref')!=s['material_sign']]
+                                    view=world_qualified_formation_view(cut,a)
+                                    self.assertFalse(historical_form_standing(view,form));self.assertTrue(historical_form_standing(view,a['forms']['independent-attention']))
                             cut=deepcopy(a);cut['forms'].pop(parent['material_affect_play_basis']['affect_ref'])
                             self.assertFalse(historical_form_standing(cut,form))
                             cut=deepcopy(a)
@@ -428,6 +451,12 @@ class CrossObjectPlayMeaning(unittest.TestCase):
                             a=r.ledger.actor('a')[1];self.assertEqual('quiet-attentive-return' in a['forms'],formed_rest)
                             if formed_rest:
                                 self.assertTrue(historical_form_standing(a,a['forms']['quiet-attentive-return']))
+                                if exact_material:
+                                    from um_sorok_organism.historical_formation import world_qualified_formation_view
+                                    w=r.ledger.world()[1];f=a['forms']['quiet-attentive-return']
+                                    self.assertTrue(historical_form_standing(world_qualified_formation_view(w,a),f))
+                                    cut=deepcopy(w);cut['public_history']=[q for q in cut['public_history'] if q.get('primary_occurrence_cue_ref')!=s['material_sign']]
+                                    self.assertFalse(historical_form_standing(world_qualified_formation_view(cut,a),f))
                                 for fid in ('new-affect-rest','independent-attention',parent['material_affect_play_basis']['affect_ref']):
                                     cut=deepcopy(a);cut['forms'].pop(fid)
                                     self.assertFalse(historical_form_standing(cut,cut['forms']['quiet-attentive-return']))
@@ -449,3 +478,7 @@ class CrossObjectPlayMeaning(unittest.TestCase):
     def test_independently_exercised_material_and_attentional_ingredients_constitute_one_new_practice(self):
         for mode in ('reflect_mediate_recursive_joint','reflect_mediate_recursive_joint_unexercised','reflect_mediate_recursive_joint_decline'):
             with self.subTest(mode=mode),TemporaryDirectory() as d:self.arm(Path(d)/'life',mode)
+
+    def test_exact_mixed_material_concern_occurrence_and_descendant(self):
+        for mode in ('reflect_mediate_recursive_joint','reflect_mediate_recursive_joint_unexercised','reflect_mediate_recursive_joint_decline'):
+            with self.subTest(mode=mode),TemporaryDirectory() as d:self.arm(Path(d)/'life',mode,exact_material=True)
