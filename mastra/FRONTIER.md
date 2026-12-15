@@ -267,3 +267,9 @@ EXECUTED_AT_SHA 3a0cda949e0427d7cfdda37449eab436ddb5f9fd · /tmp/mastra-env/bin/
 ### Sponsorship search · after f69665b76cd74c13c140da07dec1fc6df5b0ce2d
 
 EXECUTED_AT_SHA f69665b76cd74c13c140da07dec1fc6df5b0ce2d · /tmp/mastra-env/bin/python mastra/check.py mastra/test_succession.py mastra/test_formation.py::test_delivery_succession -x passed 7 in 7.08 s, 8.38 wall, 180928512 bytes maximum RSS. School result and limits in README. Sparse test checks both documented treasury assignments among 67,108,864 possible assignments in two trials. The rest lack exact warrants. Earlier 95-test run predates these edits. Next distinguish restoring a role separately under two rival sponsorships from a common policy that can work before the office knows which one holds. No renewed accession. Generated only.
+
+### Joint funding and local decision functions · Medium
+
+Full /tmp/mastra-env/bin/python mastra/check.py mastra -x launched at 839c97088205a41e44594cd400821e264e56c9eb passed 100 in 306.30 s, 307.66 wall, 329072640 bytes maximum RSS. The functional encoding preserves all feasible policies in the exhaustive small comparison. Roster at 64 histories used 319 assertions and 0.164 s through assessment in this run. See README last sections. The subsequent independently run private incompatibility test passed in 0.40 s before ed8ee41. Generated hiring test with JointFunding passed in 5.52 s before cc2b823. These two additions were outside the full run. Keep those evidence scopes separate. The same one of six reported hires contradicts the reporting account before and after access improves.
+
+Next practical question is which distinctions among funding agreements a deciding office actually needs, without revealing the whole agreement or treating the analyst's record as an available bulletin. Compare informative content with the effects of conditional delivery. Original scope and HQ_CURRENTNESS_HOLD unchanged.
