@@ -7,3 +7,5 @@ First exact MASTRA evidence: 0ac31c0ed544f3ae9fac750f26a4c56138ef40be author 117
 
 TO YOU: launch role sessions with the [existing launch bank](https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/NEW_CHAT_PROMPTS.md) in authorized tools. No relay or new master.
 MY STATE: READY_FOR_SUCCESSION / CONTINUE on actual A accession.
+
+R4.1 clarifies finite product completion and first compound delivery in [the constitution](https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/01_CONSTITUTION.md#finite-constructional-destination--r41-clarification-2026-12-15); this is the constructive endpoint, not a new programme. External agents remain unlaunched; B/C/D historical finite exits are inherited history, not launch instructions. VOZHD permanent regimen: https://drive.google.com/file/d/15fNIvxByNGFHP1mqae8kF8eLZUAPM1Va/view ; succession reads this live estate and the #1527 coordination receipt, plus canonical shared and sector OATH/paired progress and current actual SOROK/MASTRA routers.
