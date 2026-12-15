@@ -68,7 +68,7 @@ def _mapping(pairs,domain,targets):
 
 
 def _compatible(old, joined, record):
-    """Check equality of the two domains of extendible pasts.
+    """Enforce equality of the two domains of extendible pasts.
 
     A later observation may restrict those pasts. Installing a new suffix
     alone may not. Local Field variable names are reused across editions.
@@ -85,6 +85,7 @@ def _compatible(old, joined, record):
     solver = z.Solver()
     solver.set(timeout=10000)
     solver.add(*(past[k]==v for k,v in record.decisions))
+
     def possible(condition):
         state = solver.check(condition)
         if state==z.unknown:
@@ -157,7 +158,7 @@ def _splice(old,new,record,change,stamp):
                        committed=(old.obligations & past)|new.obligations)
     except ValueError as e:
         raise Held("inconsistent successor history") from e
-    result.scope = (*result.scope[:3],_digest([stamp,old.scope,new.scope,result.scope]))
+    result.scope = (*result.scope[:3],_digest([stamp,old.scope,asdict(record),new.scope,result.scope]))
     return result,_compatible(old,result,record)
 
 
@@ -174,7 +175,7 @@ def _check(q,admitted):
         if (f.prefix or f.unknown or f.rules.keys()!=first.rules.keys()
                 or f.obligations!=first.obligations
                 or any(f.rules[k].at!=first.rules[k].at for k in first.rules)
-                or type(r) is not Record or r.scope!=f.scope or r.through!=cut):
+                or r.scope!=f.scope or r.through!=cut):
             raise Held("unmatched original histories")
     Horizon._check_archive({f.scope:f for f in q.fields},cut,q.records,admitted)
     for n in q.notices:
@@ -221,6 +222,8 @@ def revise(before,after,change,*,admitted,given=()):
     fields,records,private,excluded = [],[],[],[]
     for a,b,r,s in zip(before.fields,after.fields,before.records,after.records):
         joined,extra = _splice(a,b,r,change,stamp)
+        if not joined._sat(*(joined.choices[k]==v for k,v in s.decisions)):
+            raise Held("intervening record incompatible with inherited history")
         excluded.append(extra)
         fields.append(joined)
         records.append(Record(joined.scope,end,r.decisions+s.decisions,stamp))

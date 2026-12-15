@@ -3,7 +3,7 @@ from dataclasses import replace
 import pytest
 
 from mastra.field import Activity as A, Field, Record
-from mastra.horizon import DatedInquiry, Horizon, Notice, Held
+from mastra.horizon import DatedInquiry, Notice, Held
 from mastra.succession import Succession, Transfer, identity, revise
 
 
@@ -123,3 +123,26 @@ def test_reform_cannot_select_the_past():
     assert later.security.guaranteed_same==1
     assert {w.prefix.occurred for w in third.inquiry.fields[0].prefixes(
         third.inquiry.records[0],admitted=third.admitted,budget=2)}=={frozenset(["collect"]),frozenset(["collect","gift"])}
+
+
+def test_intervening_records_and_shared_templates():
+    old = Field("ward","term",1,{"cash":1},[
+        A("spend",1,("hall",),"account",uses={"cash":1})])
+    new = Field("ward","council",2,{"coin":1},[
+        A("file",2,("hall",),"application",uses={"coin":1}),
+        A("teach",3,("hall",),"lesson",uses={"coin":1})])
+    def two(f,t,records):
+        return DatedInquiry((f,f),tuple((k,"desk") for k in f.rules),(),"same site",
+                            tuple(Record(f.scope,t,r,"accounts") for r in records))
+    a = two(old,1,[(("spend",True),),(("spend",False),)])
+    b = two(new,2,[(),()])
+    accounts = (("coin","cash"),)
+    rev = joint(a,b,(),accounts)
+    x,y = rev.inquiry.fields
+    assert x.scope!=y.scope
+    assert x.capacity({"reader":[("teach",)]})==(0,0)
+    assert y.capacity({"reader":[("teach",)]})==(1,1)
+    with pytest.raises(Held,match="intervening record"):
+        joint(a,two(new,2,[(("file",True),),()]),(),accounts)
+    later = joint(a,two(new,2,[(),(("file",True),)]),(),accounts)
+    assert set(assess(later,{"reader":[("teach",)]}).security.retrospective)=={0}
