@@ -2028,16 +2028,25 @@ def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_agg
     require(set(source_refs) <= source_forms.keys(), 'UNKNOWN_SOURCE_FORM')
     symbolic_participation=None
     if 'symbolic_participation_basis_ref' in basis:
-        from .slow_recurrence import possible_symbolic_participations
-        symbolic_participation=_unique([q for q in possible_symbolic_participations(actor,experience,event_ref)
-                            if q['id']==basis['symbolic_participation_basis_ref']])
+        from .slow_recurrence import (possible_symbolic_participations,symbolic_participation_sources,
+                                      symbolic_participation_prior_refs)
+        issued=_unique([q for q in issued_symbolic_participations if q.get('id')==basis['symbolic_participation_basis_ref']])
+        if issued and issued.get('cross_setting_arrival'):
+            # Exact world-issued arrival is an independently qualified
+            # constituent. Rebuild its personal side; no arrival is minted
+            # from a candidate or inferred from a change in coordinates.
+            symbolic_participation=_unique(symbolic_participation_sources(actor,event_ref,
+                                               experience['ref'],expected=issued))
+        else:
+            symbolic_participation=_unique([q for q in possible_symbolic_participations(actor,experience,event_ref)
+                                if q['id']==basis['symbolic_participation_basis_ref']])
         require(symbolic_participation is not None and symbolic_participation in issued_symbolic_participations,
                 'UNISSUED_SYMBOLIC_PARTICIPATION')
         require(set(basis)==required|{'symbolic_participation_basis_ref','retain_named_prior_episode_witnesses','retain_current_receipt_witness'}
                 and retain_prior and retain_current and set(candidate)=={'kind','form','formation_basis'}
                 and candidate['kind']=='ADD_FORM'
                 and source_refs==[symbolic_participation['mediator_ref'],symbolic_participation['target_ref']]
-                and prior_refs==[symbolic_participation['source_episode_ref']]
+                and prior_refs==symbolic_participation_prior_refs(symbolic_participation)
                 and cue_refs==symbolic_participation['current_sign_refs'],
                 'SYMBOLIC_PARTICIPATION_EXACT_SOURCE_BASIS')
     # Resolve an exact already issued aggregate anchor before generic use
