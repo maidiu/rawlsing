@@ -63,9 +63,6 @@ def _site(world,key,row,adult_ids):
     _site_environment_contract(world,key)
     from .material_provisioning import controllerless_stock_contract
     controllerless_stock_contract(world,key)
-    if 'ordinary_product_forms' in q:
-        from .material_objects import ordinary_product_forms
-        ordinary_product_forms(world,key)
 
 
 def _institution(world,ident,row,adult_ids):
@@ -102,6 +99,10 @@ def prepare_originary_world(world_id,spec,adult_ids):
     world=blank_world(world_id)
     if adult_ids&set(world['institutions']):raise ValueError('ORIGINARY_ADULT_INSTITUTION_COLLISION')
     for key,row in spec['sites'].items():_site(world,key,row,adult_ids)
+    from .material_objects import ordinary_product_forms
+    for key in sorted(world['sites']):
+        if 'ordinary_product_forms' in world['sites'][key]:
+            ordinary_product_forms(world,key)
     institutions=spec.get('institutions',{})
     if not _mapping(institutions,32):raise ValueError('ORIGINARY_INSTITUTIONS_UNQUALIFIED')
     for ident,row in institutions.items():_institution(world,ident,row,adult_ids)

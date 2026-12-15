@@ -739,8 +739,9 @@ def ordinary_product_forms(world,site):
         if (type(key) is not str or not key or type(form) is not dict or not required<=set(form)
                 or set(form)-required-{'marking','handling_policy'} or form['id']!=key or form['policy']!=PRODUCT_FORM_POLICY
                 or any(type(form[k]) is not str or not form[k] for k in ('source_ref','controller','surface'))
-                or ('handling_policy' in form and (form['handling_policy']!=OPEN_EXPLORATION_POLICY
-                    or form['participants'] or 'marking' in form or len(form['destinations'])!=1))):
+                or ('handling_policy' in form and (form['handling_policy'] not in (OPEN_EXPLORATION_POLICY,OPEN_SHARED_USE_POLICY)
+                    or form['participants'] or 'marking' in form or not form['destinations']
+                    or (form['handling_policy']==OPEN_EXPLORATION_POLICY and len(form['destinations'])!=1)))):
             raise ValueError('ORDINARY_PRODUCT_INVALID_FORM')
         # The same ordinary material contract validates the physically possible form.
         _ordinary_contract(world,{'kind':'WORKED_MATERIAL_ARTIFACT','grade':GRADE,'owner':form['controller'],
@@ -804,6 +805,7 @@ def ordinary_product_alternatives(world,actor,access,option):
 
 
 OPEN_EXPLORATION_POLICY='ACTUAL_ACTOR_LOCAL_NONDESTRUCTIVE_EXPLORATION'
+OPEN_SHARED_USE_POLICY='ACTUAL_ACTOR_LOCAL_OPEN_SHARED_USE_AND_CIRCULATION'
 
 
 def _ordinary_contract(world,obj):
@@ -826,10 +828,12 @@ def _ordinary_contract(world,obj):
         vals=c[key]
         if any(type(x) is not str or not x for x in vals) or len(vals)!=len(set(vals)):
             raise ValueError('INVALID_ORDINARY_OBJECT_CONTRACT')
-    if 'handling_policy' in c and (c['handling_policy']!=OPEN_EXPLORATION_POLICY or c['participants']
-            or 'marking' in c or not (obj.get('kind')=='ORDINARY_MATERIAL_OBJECT'
+    if 'handling_policy' in c and (c['handling_policy'] not in (OPEN_EXPLORATION_POLICY,OPEN_SHARED_USE_POLICY)
+            or c['participants'] or 'marking' in c
+            or not (obj.get('kind')=='ORDINARY_MATERIAL_OBJECT'
                 or (obj.get('kind')=='WORKED_MATERIAL_ARTIFACT' and 'ordinary_product_origin' in obj))
-            or len(c['destinations'])!=1):
+            or not c['destinations']
+            or (c['handling_policy']==OPEN_EXPLORATION_POLICY and len(c['destinations'])!=1)):
         raise ValueError('INVALID_OPEN_EXPLORATION_CONTRACT')
     _marking_contract(c)
     for face in c['faces']:_surface_features(face)
@@ -847,11 +851,16 @@ def _ordinary_contract(world,obj):
 
 
 def _ordinary_member(world,c,participant,operation,kind='ACTOR'):
-    if c.get('handling_policy')!=OPEN_EXPLORATION_POLICY:return participant in c['participants']
-    # Open does not authorize a visitor, removal, marking, ownership or
-    # any future person before actual world entrance.
-    return (kind=='ACTOR' and participant in world.get('positions',{})
-            and operation in ('TURN_OBJECT','PLACE_OBJECT'))
+    policy=c.get('handling_policy')
+    if policy==OPEN_EXPLORATION_POLICY:
+        # Open exploration does not authorize a visitor, removal, marking,
+        # ownership or any future person before actual world entrance.
+        return (kind=='ACTOR' and participant in world.get('positions',{})
+                and operation in ('TURN_OBJECT','PLACE_OBJECT'))
+    if policy==OPEN_SHARED_USE_POLICY:
+        return (kind=='ACTOR' and participant in world.get('positions',{})
+                and operation in ('TURN_OBJECT','PLACE_OBJECT','CARRY_OBJECT'))
+    return participant in c['participants']
 
 
 def _ordinary_next(world,c,prior,operation,target):

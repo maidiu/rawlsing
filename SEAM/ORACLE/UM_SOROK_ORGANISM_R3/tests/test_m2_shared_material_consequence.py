@@ -15,7 +15,7 @@ from um_sorok_organism.types import adult,newborn,blank_world,GRADE
 from um_sorok_organism.runtime import ConstitutiveRuntime
 from um_sorok_organism.semantics import CallbackLLMProvider,ValidatingSemanticService
 from um_sorok_organism.material_objects import (
-    OPEN_EXPLORATION_POLICY,PRODUCT_FORM_POLICY,ordinary_object_state,ordinary_product_forms)
+    OPEN_EXPLORATION_POLICY,OPEN_SHARED_USE_POLICY,PRODUCT_FORM_POLICY,ordinary_object_state,ordinary_product_forms)
 from um_sorok_organism.material_investments import material_investment_standing
 from um_sorok_organism.material_conjunction import (
     admit_authored_structural_history,evaluate_material_conjunction)
@@ -330,6 +330,107 @@ class SharedMaterialConsequence(unittest.TestCase):
                     self.assertTrue(r.verify()['valid'])
                 finally:r.close()
 
+
+    def test_open_shared_circulation_changes_possibilities_in_two_settings(self):
+        for arm in ('carried','withheld'):
+            with self.subTest(arm=arm),TemporaryDirectory() as d:
+                db=Path(d)/'life';state={'make':None,'child_invest':False}
+                def choose(p):
+                    aid=p['actor']['id']
+                    if aid=='other' and state['make']=='other':
+                        rows=[q for q in p.get('practical_options',[])
+                              if q.get('operation')=='MAKE_OBJECT'
+                              and q.get('grounds_status')=='ACTOR_LOCAL_NAMED_PRODUCTIVE_FORM']
+                        if rows:return {'practical_option_id':rows[0]['option_id']}
+                    return None
+                def develop(p):
+                    if p['actor']['id']=='child' and state.get('child_invest'):
+                        rows=[q for q in p.get('historically_possible_material_meanings',[])
+                              if q.get('material_object_ref')=='workpiece'
+                              and q.get('first_person_source_refs')]
+                        if rows:return [{'kind':'INVEST_MATERIAL_OBJECT',
+                                         'material_object_ref':'workpiece','orientation':'WITHHOLD'}]
+                    return []
+                r=worker_runtime(db,choose,develop)
+                try:
+                    w=blank_world()
+                    w['sites']['workshop'].update(stock=10,material_use_grants=['other'],
+                        ordinary_surfaces=['bench'],ordinary_surface_limits={'bench':1})
+                    w['sites']['home'].update(ordinary_surfaces=['table'],
+                        ordinary_surface_limits={'table':1})
+                    w['sites']['workshop']['ordinary_product_forms']={
+                        'other_form':{'id':'other_form','source_ref':'fiction:other-form',
+                            'policy':PRODUCT_FORM_POLICY,'controller':'workshop_steward',
+                            'surface':'bench',
+                            'faces':[{'hue':'brown','contour':'angular','pattern':'plain'},
+                                     {'hue':'white','contour':'angular','pattern':'plain'}],
+                            'participants':['other'],'destinations':['workshop']}}
+                    w['material_objects']['workpiece']={
+                        'id':'workpiece','kind':'ORDINARY_MATERIAL_OBJECT','location':'workshop',
+                        'visible':True,'grade':GRADE,'condition':.96,'owner':'community',
+                        'ordinary_handling':{
+                            'source_ref':'fiction:open-circulating-workpiece',
+                            'initial':{'location':'workshop','surface':'bench','face':0},
+                            'faces':[{'hue':'blue','contour':'round','pattern':'plain'},
+                                     {'hue':'red','contour':'round','pattern':'striped'}],
+                            'participants':[],'destinations':['workshop','home'],
+                            'handling_policy':OPEN_SHARED_USE_POLICY}}
+                    maker=adult('maker','Maker','workshop')
+                    other=adult('other','Other','workshop')
+                    child=newborn('child','Child','home')
+                    child['body'].update(motor=.45,sensor=.85,rest=.95,nutrition=.95)
+                    child['projects']=[{'id':'movement','object':'practice movement',
+                                        'means':['PRACTICE'],'status':'active','priority':.5}]
+                    other['projects']=[{'id':'make_other','object':'make my own object',
+                        'means':['MAKE_OBJECT'],'material_product_form_ref':'other_form',
+                        'status':'active','priority':.6}]
+                    people=[maker,other,child]
+                    spec={'grade':'EXPLICIT_SOURCEFREE_STRUCTURAL_HISTORY',
+                        'source_ref':'fiction:home-shared-workpiece-rule','positions':[],
+                        'rules':[{'id':'practice-at-home','operation':'PRACTICE','location':'home',
+                            'source_ref':'fiction:home-shared-workpiece-rule','effective_from':0,
+                            'effective_until':None,
+                            'all_of':[{'kind':'ORDINARY_OBJECT_STATE','object_ref':'workpiece',
+                                       'location':'home'}]}]}
+                    admit_authored_structural_history(w,{a['id'] for a in people},spec)
+                    r.ledger.initialize(w,people,source_seals=[
+                        ('state_law','FICTIONAL_WORLD_CONDITIONING',spec)])
+                    # Before the shared object arrives, the child cannot practise at home;
+                    # while the object occupies the finite bench, the other cannot produce.
+                    self.assertEqual(r.step('child',requested_action='PRACTICE')['status'],'BLOCKED')
+                    state['make']='other'
+                    x=r.step('other');self.assertEqual((x['attempt'],x['status']),('MAKE_OBJECT','BLOCKED'))
+                    if arm=='carried':
+                        x=r.step('maker',requested_action='CARRY_OBJECT',object_ref='workpiece',target='home')
+                        self.assertEqual((x['attempt'],x['status']),('CARRY_OBJECT','PERFORMED'))
+                        w2=r.ledger.world()[1]
+                        self.assertEqual(w2['material_objects']['workpiece']['location'],'home')
+                        self.assertEqual(w2['material_objects']['workpiece']['owner'],'community')
+                        self.assertEqual(w2['positions']['maker'],'home')
+                        self.assertEqual(r.step('child',requested_action='PRACTICE')['status'],'PERFORMED')
+                        r.step('other',requested_action='REST')
+                        x=r.step('other');self.assertEqual((x['attempt'],x['status']),('MAKE_OBJECT','PERFORMED'))
+                        self.assertEqual(r.ledger.world()[1]['sites']['workshop']['stock'],8)
+                        state['child_invest']=True
+                        x=r.step('child',requested_action='INSPECT',object_ref='workpiece')
+                        self.assertEqual((x['attempt'],x['status']),('INSPECT','PERFORMED'))
+                        child=r.ledger.actor('child')[1]
+                        self.assertEqual(len(child['material_investments']),1)
+                        self.assertTrue(material_investment_standing(child,child['material_investments'][0]))
+                    else:
+                        # Withholding the independent carry changes neither site's state.
+                        self.assertEqual(r.step('maker',requested_action='REST')['status'],'PERFORMED')
+                        self.assertEqual(r.step('child',requested_action='PRACTICE')['status'],'BLOCKED')
+                        x=r.step('other');self.assertEqual((x['attempt'],x['status']),('MAKE_OBJECT','BLOCKED'))
+                        self.assertEqual(r.ledger.world()[1]['material_objects']['workpiece']['location'],'workshop')
+                    self.assertTrue(r.verify()['valid']);snap=(r.ledger.world()[1],r.ledger.actors())
+                finally:r.close()
+                r=worker_runtime(db,choose,develop)
+                try:
+                    self.assertEqual((r.ledger.world()[1],r.ledger.actors()),snap)
+                    self.assertTrue(r.verify()['valid'])
+                finally:r.close()
+
     def test_marked_shared_state_gates_practice_and_erasure_returns_possibility(self):
         with TemporaryDirectory() as d:
             db=Path(d)/'life';state={}
@@ -421,6 +522,23 @@ class SharedMaterialConsequence(unittest.TestCase):
         bad_obj['material_objects']['workpiece']['ordinary_handling']['participants']=['a']
         with self.assertRaises(ValueError):
             ordinary_object_state(bad_obj,bad_obj['material_objects']['workpiece'])
+        # Open shared-circulation forms allow multiple destinations and still
+        # reject named participants or missing destinations.
+        shared_world=blank_world()
+        shared_world['sites']['workshop'].update(ordinary_surfaces=['bench'])
+        shared_world['sites']['home'].update(ordinary_surfaces=['table'])
+        shared_form={'id':'moving','source_ref':'fiction:moving','policy':PRODUCT_FORM_POLICY,
+            'controller':'workshop_steward','surface':'bench',
+            'faces':[{'hue':'red','contour':'round','pattern':'plain'},
+                     {'hue':'blue','contour':'round','pattern':'plain'}],
+            'participants':[],'destinations':['workshop','home'],
+            'handling_policy':OPEN_SHARED_USE_POLICY}
+        shared_world['sites']['workshop']['ordinary_product_forms']={'moving':shared_form}
+        self.assertEqual(sorted(ordinary_product_forms(shared_world,'workshop')),['moving'])
+        bad_shared=deepcopy(shared_world)
+        bad_shared['sites']['workshop']['ordinary_product_forms']['moving']['destinations']=[]
+        with self.assertRaisesRegex(ValueError,'ORDINARY_PRODUCT_INVALID_FORM'):
+            ordinary_product_forms(bad_shared,'workshop')
         # Originary historical settings admit the same validated shared form.
         form={'id':'shared_form','source_ref':'fiction:originary-shared-form',
               'policy':PRODUCT_FORM_POLICY,'controller':'community','surface':'bench',
