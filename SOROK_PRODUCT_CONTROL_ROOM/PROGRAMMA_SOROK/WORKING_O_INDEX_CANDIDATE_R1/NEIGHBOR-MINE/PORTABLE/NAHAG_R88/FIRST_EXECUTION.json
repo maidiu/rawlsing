@@ -1,8 +1,8 @@
 {
   "kind": "RUH_R88_FIRST_NATIVE_RECEIVING_NOT_SELECTED",
-  "common_commit": "1cb2ba18fe4dda1f34bdee5ad229fb1a41b83497",
+  "common_commit": "61bf22c245fd161a898df1c1df43bd5d02d5088a",
   "plan_blob": "8a2a2734d0fd8b8caa57bc52be570f2cdfc3c4df",
-  "generator_blob": "352aabc4835cf1ddaf7eca15ea1e801bddefb759",
+  "generator_blob": "c7d1bec90ade7843c7259b79f08b88680040a41f",
   "base": {
     "archive_sha256": "9813f53ab9c678748e19cef1a87ac20af196583f1f6eb96a641693a2503437d0",
     "manifest": "06a1913a6719a582e5ce7ab5f0a59b702dbe80dba7a4571d006500292d50c50a",
@@ -16,5 +16,9 @@
   },
   "known_output": {},
   "scope": "First R88 execution and fresh artifact readback, unselected.",
-  "source_apply_r87_sha256": "26fb89e0eb3af0d50c32ac116a2cd2574546104b16e7cfeb96e044c5df347446"
+  "source_apply_r87_sha256": "26fb89e0eb3af0d50c32ac116a2cd2574546104b16e7cfeb96e044c5df347446",
+  "first_adverse": {
+    "run": 49445439136,
+    "job": 152205270105
+  }
 }
