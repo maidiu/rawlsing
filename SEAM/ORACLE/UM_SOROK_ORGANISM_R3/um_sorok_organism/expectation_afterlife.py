@@ -2227,6 +2227,8 @@ def lived_affect_standing(owner,form,seen=frozenset()):
     # neither a raw depth label nor an intact child may substitute for ancestry.
     qualified=a.get('qualified_household_cargo_course_refs')
     for depth,(rec,b,receipt,parent) in enumerate(reversed(chain),1):
+        refs=a.get('qualified_own_care_response_refs')
+        if b.get('source_kind')=='OWN_PARTICULAR_CARE_RESPONSE' and refs is not None and rec['id'] not in refs:return False
         interruption=b.get('own_collective_interruption_source')
         refs=a.get('qualified_collective_interruption_refs')
         if interruption is not None and refs is not None and interruption.get('id') not in refs:return False

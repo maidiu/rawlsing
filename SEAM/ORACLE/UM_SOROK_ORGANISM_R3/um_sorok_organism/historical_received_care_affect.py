@@ -542,3 +542,32 @@ def own_particular_care_response_source(owner,path,ep,sign):
     return {'recipient_ref':other,'location':ep['location'],'call_sign_ref':sign,'own_care_sign_ref':own['ref'],
         'care_contribution_ref':care['id'],'care_contribution_digest':digest(care),'participation_ref':part['id'],
         'participation_digest':digest(part),'not_love_obligation_or_other_private_state':True}
+
+
+
+def world_own_care_response_standing(world, actor, basis):
+    """Independent occurrence gate for the adult's local response source.
+
+    Public event and both objective signs must agree. Neither replaces
+    personal receipt. Historical sign retention is not present availability.
+    """
+    source=basis.get('own_care_response_source') or {}
+    if basis.get('source_kind')!='OWN_PARTICULAR_CARE_RESPONSE':return False
+    aid=actor.get('id');other=source.get('recipient_ref');clock=basis.get('clock')
+    call=source.get('call_sign_ref');care=source.get('own_care_sign_ref')
+    if (not aid or not other or other==aid or type(clock) is not int or not call or not care or call==care):return False
+    event=_one([r for r in world.get('public_history',[]) if r.get('primary_occurrence_cue_ref')==call])
+    if (not event or (event.get('actor'),event.get('target'),event.get('action'),event.get('status'),event.get('coactor'),event.get('coactor_action'),event.get('clock'))
+            !=(other,aid,'SIGNAL','PERFORMED',aid,'CARE',clock)
+            or event.get('coactor_contribution_cue_refs',[]).count(care)!=1):return False
+    for ref,kind,who,tag in ((call,'performed_signal',other,'joint_activity_performed'),(care,'performed_care',aid,'independent_coactor_contribution')):
+        cue=_one([q for q in world.get('cues',[]) if q.get('id')==ref])
+        if (not cue or (cue.get('kind'),cue.get('source_actor'),cue.get('clock'),cue.get('location'))
+                !=(kind,who,clock,source.get('location')) or tag not in cue.get('tags',[])):return False
+        if ref==care and cue.get('actor_accessible_target_ref')!=other:return False
+    return True
+
+
+def qualified_own_care_response_refs(world,actor):
+    return sorted(f['id'] for f in actor.get('forms',{}).values()
+        if world_own_care_response_standing(world,actor,(f.get('lived_affect') or {}).get('basis',{})))

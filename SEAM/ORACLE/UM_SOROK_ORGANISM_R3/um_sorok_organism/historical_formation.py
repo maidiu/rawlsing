@@ -726,7 +726,7 @@ def world_qualified_formation_view(world,actor):
     """Analyst-side qualification only; never replace native actor history."""
     from .historical_vocal_livelihood import qualified_vocal_livelihood_source_refs
     from .historical_work_care import qualified_recurrent_work_care_refs
-    from .historical_received_care_affect import qualified_care_exploration_refs
+    from .historical_received_care_affect import qualified_care_exploration_refs,qualified_own_care_response_refs
     from .ordinary_life import projected_regulation_orientations
     from .historical_routine_reorganization import statement_method_world_view
     from .collective_interruption import qualified_interruption_refs
@@ -736,6 +736,7 @@ def world_qualified_formation_view(world,actor):
           'qualified_vocal_livelihood_source_refs':qualified_vocal_livelihood_source_refs(world,actor),
           'qualified_recurrent_work_care_refs':qualified_recurrent_work_care_refs(world,actor),
           'qualified_care_exploration_refs':qualified_care_exploration_refs(world,actor),
+          'qualified_own_care_response_refs':qualified_own_care_response_refs(world,actor),
           'co_regulation_orientations':projected_regulation_orientations(world,actor)}
 
 

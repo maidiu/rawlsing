@@ -99,6 +99,7 @@ class Constitution:
     qualified_vocal_livelihood_source_refs: list[str] | None = None
     qualified_recurrent_work_care_refs: list[str] | None = None
     qualified_care_exploration_refs: list[str] | None = None
+    qualified_own_care_response_refs: list[str] | None = None
     qualified_statement_method_revision_refs: list[str] | None = None
     qualified_statement_method_application_refs: list[str] | None = None
     qualified_statement_method_course_refs: list[str] | None = None

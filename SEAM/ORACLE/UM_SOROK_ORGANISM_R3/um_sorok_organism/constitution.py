@@ -68,8 +68,9 @@ def materialize(actor,world):
     vocal_refs=qualified_vocal_livelihood_source_refs(world,actor)
     from .historical_work_care import qualified_recurrent_work_care_refs
     recurrent_care_refs=qualified_recurrent_work_care_refs(world,actor)
-    from .historical_received_care_affect import qualified_care_exploration_refs
+    from .historical_received_care_affect import qualified_care_exploration_refs,qualified_own_care_response_refs
     exploration_refs=qualified_care_exploration_refs(world,actor)
+    own_care_refs=qualified_own_care_response_refs(world,actor)
     care_orientations=projected_regulation_orientations(world,actor)
     from .household_reproduction import qualified_household_cargo_course_refs
     household_refs=qualified_household_cargo_course_refs(world,actor)
@@ -84,6 +85,7 @@ def materialize(actor,world):
                'qualified_vocal_livelihood_source_refs':vocal_refs,
                'qualified_recurrent_work_care_refs':recurrent_care_refs,
                'qualified_care_exploration_refs':exploration_refs,
+               'qualified_own_care_response_refs':own_care_refs,
                'qualified_statement_method_revision_refs':statement_refs,
                'qualified_statement_method_application_refs':application_refs,
                'qualified_statement_method_course_refs':course_refs,
@@ -114,6 +116,7 @@ def materialize(actor,world):
         qualified_vocal_livelihood_source_refs=vocal_refs,
         qualified_recurrent_work_care_refs=recurrent_care_refs,
         qualified_care_exploration_refs=exploration_refs,
+        qualified_own_care_response_refs=own_care_refs,
         qualified_statement_method_revision_refs=statement_refs,
         qualified_statement_method_application_refs=application_refs,
         qualified_statement_method_course_refs=course_refs,

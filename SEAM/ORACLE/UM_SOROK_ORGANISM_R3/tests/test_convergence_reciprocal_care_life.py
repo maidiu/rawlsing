@@ -14,7 +14,7 @@ from um_sorok_organism.types import digest
 from tests.test_h39_m2_dependent_mobility import mobility_world
 
 class ReciprocalCareLife(unittest.TestCase):
-    def arm(self,db,mode):
+    def arm(self,db,mode,extended=False):
         phase={'name':'origin','care_offers':[],'child_offers':[]}
         def affect(b,orientation='APPROACH'):
             return {'kind':'ACQUIRE_ACTIVITY_AFFECT','basis':b,'affect_name':'particular significance',
@@ -32,6 +32,24 @@ class ReciprocalCareLife(unittest.TestCase):
                     phase['care_offers'].append(deepcopy(rows))
                     if rows and mode!='decline_exercise':
                         q,=rows;return {'task':task,'practical_option_id':q['option_id']}
+                if extended and aid=='nadia' and stage=='exercise':
+                    rows=[(o,q) for o in p['practical_options'] for q in o.get('historical_form_exercise_choices',[]) if q['source_form_ref']=='reciprocal-exploration' and o['operation']=='PRACTICE']
+                    if rows:
+                        o,q=rows[0];return {'task':task,'practical_option_id':o['option_id'],'historical_form_exercise_ref':q['id']}
+                    return {'task':task,'action':'WAIT'}
+                if extended and aid=='nadia' and stage=='orient':return {'task':task,'action':'ORIENT'}
+                if extended and stage=='produce' and aid=='father':
+                    q,=[q for q in p['practical_options'] if q['operation']=='WORK' and q.get('project_id')=='work']
+                    return {'task':task,'practical_option_id':q['option_id']}
+                if extended and stage=='purchase' and aid=='mother':
+                    q,=[q for q in p['practical_options'] if q['operation']=='BUY_FOOD' and q.get('project_id')=='shopping']
+                    return {'task':task,'practical_option_id':q['option_id']}
+                if extended and stage=='feed' and aid=='mother':
+                    rows=[q for q in p['practical_options'] if q['operation']=='FEED' and q.get('project_id')=='care' and q['world_request']['addressed_party_ref']=='nadia']
+                    # Existing selected feeding source is independent of the motive.
+                    rows=[q for q in rows if q.get('selected_feeding_source')=='GIVER_HELD_FOOD'] or rows
+                    self.assertTrue(rows)
+                    return {'task':task,'practical_option_id':rows[0]['option_id']}
                 if aid=='nadia' and stage=='explore':
                     q,=[q for q in p['practical_options'] if q['operation']=='PRACTICE' and q.get('project_id') is None]
                     return {'task':task,'practical_option_id':q['option_id']}
@@ -56,6 +74,14 @@ class ReciprocalCareLife(unittest.TestCase):
                 rows=[q for q in rows if q['source_kind']==kinds[stage]]
                 if rows and not(stage=='call' and mode=='decline_child'):
                     q,=rows;return {'task':task,'candidates':[affect(q,'WITHHOLD' if stage=='later' else 'APPROACH')]}
+            if extended and stage=='orient':
+                rows=[q for q in p.get('historically_exercised_formation_sources',[]) if q['source_form_ref']=='reciprocal-exploration' and q.get('actual_use_kind')=='EXPLICIT_PROJECT_FREE_FORM_EXERCISE']
+                phase['attention_offers']=deepcopy(rows)
+                if rows:
+                    q=rows[0];e=p['experience'];sign=next(c for c in e['perceived_cues'] if c['kind']=='performed_orient' and c.get('source_actor')=='nadia')
+                    return {'task':task,'candidates':[{'kind':'ADD_FORM',
+                        'form':{'id':'reciprocal-attention','kind':'PRACTICE','content':'Turning toward what is here.','access':'tacit','cues':['performed_orient'],'enables':['ORIENT'],'scope':{'locations':[e['location']]}},
+                        'formation_basis':{'experience_ref':e['ref'],'cue_refs':[sign['id']], 'prior_episode_refs':[q['prior_episode_ref']],'source_form_refs':['reciprocal-exploration'],'exercised_form_source_refs':['reciprocal-exploration']}}]}
             if stage=='explore':
                 rows=p.get('historically_possible_care_explorations',[]);phase['child_offers'].append(deepcopy(rows))
                 if rows and mode!='decline_explore':
@@ -86,6 +112,22 @@ class ReciprocalCareLife(unittest.TestCase):
                 f=roots[0];self.assertTrue(lived_affect_standing(materialize(a,w),f));self.assertEqual(f['scope'],{'locations':['workshop'],'counterpart':'nadia'})
                 for key in ('care_contribution_episodes','participation_history','lived_genesis_episodes','evidence_paths'):
                     cut=deepcopy(a);cut[key]=[];self.assertFalse(lived_affect_standing(materialize(cut,w),f),key)
+                # Objective world cuts do not delete the actor's local history.
+                from um_sorok_organism.historical_received_care_affect import qualified_own_care_response_refs
+                b=f['lived_affect']['basis'];src=b['own_care_response_source']
+                self.assertIn(f['id'],qualified_own_care_response_refs(w,a))
+                for cut in ('event','response','call_sign','care_sign','wrong_target','duplicate'):
+                    bad=deepcopy(w);event=next(q for q in bad['public_history'] if q.get('primary_occurrence_cue_ref')==src['call_sign_ref'])
+                    if cut=='event':bad['public_history'].remove(event)
+                    elif cut=='response':event['coactor_contribution_cue_refs']=[]
+                    elif cut=='call_sign':bad['cues']=[q for q in bad['cues'] if q['id']!=src['call_sign_ref']]
+                    elif cut=='care_sign':bad['cues']=[q for q in bad['cues'] if q['id']!=src['own_care_sign_ref']]
+                    elif cut=='wrong_target':event['target']='father'
+                    else:bad['public_history'].append(deepcopy(event))
+                    self.assertTrue(lived_affect_standing(a,f),cut)
+                    self.assertFalse(lived_affect_standing(materialize(a,bad),f),cut)
+                    self.assertNotIn(f['id'],{q['id'] for q in compose(materialize(a,bad),actor_access(a,bad)).recruited},cut)
+                    self.assertTrue(lived_affect_standing(materialize(a,w),f),cut)
                 from dataclasses import replace
                 access=actor_access(a,w);absent=replace(access,cues=[q for q in access.cues if q.get('source_actor')!='nadia'])
                 self.assertNotIn(f['id'],[q['id'] for q in compose(materialize(a,w),absent).recruited])
@@ -109,7 +151,26 @@ class ReciprocalCareLife(unittest.TestCase):
             self.assertEqual(bool(phase['child_offers'][-1]),elected)
             self.assertEqual('reciprocal-exploration' in a['forms'],formed)
             if formed:self.assertTrue(historical_form_standing(materialize(a,w),a['forms']['reciprocal-exploration']))
-            self.assertFalse(a['projects']);self.assertTrue(r.verify()['valid']);return initial_world
+            self.assertFalse(a['projects']);self.assertTrue(r.verify()['valid'])
+            if extended:
+                phase['name']='exercise';x=r.step('nadia');self.assertEqual((x['attempt'],x['status']),('PRACTICE' if formed else 'WAIT','PERFORMED'))
+                phase['name']='orient';x=r.step('nadia');self.assertEqual((x['attempt'],x['status']),('ORIENT','PERFORMED'))
+                a=r.ledger.actor('nadia')[1];w=r.ledger.world()[1]
+                self.assertEqual('reciprocal-attention' in a['forms'],formed)
+                if formed:self.assertTrue(historical_form_standing(materialize(a,w),a['forms']['reciprocal-attention']))
+                # Independent labor and procurement, not a fictional reward for care.
+                phase['name']='produce';old=r.ledger.world()[1];x=r.step('father');self.assertEqual((x['attempt'],x['status']),('WORK','PERFORMED'))
+                new=r.ledger.world()[1];self.assertEqual(new['accounts']['father']-old['accounts']['father'],.25)
+                self.assertEqual(new['sites']['workshop']['food']-old['sites']['workshop']['food'],2.)
+                phase['name']='purchase';x=r.step('mother');self.assertEqual((x['attempt'],x['status']),('BUY_FOOD','PERFORMED'))
+                phase['name']='feed';nutrition=r.ledger.actor('nadia')[1]['body']['nutrition'];x=r.step('mother');self.assertEqual((x['attempt'],x['status']),('FEED','PERFORMED'))
+                self.assertGreater(r.ledger.actor('nadia')[1]['body']['nutrition'],nutrition)
+                w=r.ledger.world()[1];a=r.ledger.actor('nadia')[1]
+                self.assertEqual(sum(w['accounts'].values()),sum(old['accounts'].values()))
+                self.assertEqual('reciprocal-attention' in a['forms'],formed)
+                snap=(r.ledger.world(),r.ledger.actors(),r.ledger.events());r.close();r=ConstitutiveRuntime(str(db),semantic=svc)
+                self.assertEqual(snap,(r.ledger.world(),r.ledger.actors(),r.ledger.events()));self.assertTrue(r.verify()['valid'])
+            return initial_world
         finally:r.close()
 
     def test_actual_reciprocal_affective_life_and_later_exploration(self):
@@ -119,3 +180,8 @@ class ReciprocalCareLife(unittest.TestCase):
                 h=self.arm(Path(d)/'life',mode)
                 if h is not None:worlds.append(h)
         self.assertEqual(len(set(worlds)),1)
+
+    def test_continuing_attention_and_independent_household_reproduction(self):
+        for mode in ('accept','decline_explore','decline_mother'):
+            with self.subTest(mode=mode),TemporaryDirectory() as d:
+                self.arm(Path(d)/'life',mode,extended=True)

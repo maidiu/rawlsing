@@ -2659,11 +2659,14 @@ class ConstitutiveRuntime:
             cargo_affect_sources=current_selected_cargo_affect_sources(world,actors[aid],experience,objective_ref)
             from .collective_interruption import qualified_interruption_refs
             from .prospective_course_statement import qualified_material_course_refs
-            affect_view={**care_view,'qualified_collective_interruption_refs':qualified_interruption_refs(world,actors[aid]),
+            from .historical_received_care_affect import qualified_own_care_response_refs,world_own_care_response_standing
+            affect_view={**care_view,'qualified_own_care_response_refs':qualified_own_care_response_refs(world,actors[aid]),
+                         'qualified_collective_interruption_refs':qualified_interruption_refs(world,actors[aid]),
                          'qualified_material_course_refs':qualified_material_course_refs(world,actors[aid]),
                          'qualified_household_cargo_course_refs':qualified_household_cargo_course_refs(world,actors[aid])}
             lived_affects=possible_lived_affects(affect_view,experience,objective_ref,affective_selection,private_rehearsal,
                                                 household_courses=cargo_affect_sources)
+            lived_affects=[b for b in lived_affects if b.get('source_kind')!='OWN_PARTICULAR_CARE_RESPONSE' or world_own_care_response_standing(world,actors[aid],b)]
             from .reflective_regulation import possible_received_event_memories
             from .relational_metabolism import possible_affective_motifs, possible_coactivation_motifs, possible_coactivation_revisions, possible_coenactment_associations
             coactivation_motifs=possible_coactivation_motifs(actors[aid],experience,objective_ref)
