@@ -254,14 +254,11 @@ def _course_symbolic_receipt(owner,event,exposure_ref):
     if len(rows)!=1:return None
     p,n=rows[0]
     if not qualified_received_lexical_articulation(a,p,n):return None
-    receipt=_lived_receipt(a,event,n['experience_ref'])
-    if not receipt:return None
-    ep=receipt[1]
-    if (ep.get('actor_felt_attempt') is not None or ep.get('clock')!=n['clock']
-            or ep.get('location')!=n['location'] or n['received_cue_ref'] not in ep.get('received_sign_refs',[])
-            or {'cue_ref':n['received_cue_ref'],'kind':'performed_speak','source_actor':n['source_actor']}
-                 not in ep.get('personally_perceived_sign_sources',[])):return None
-    return n,p,ep
+    # OBSERVED speech is not an actor-performed genesis episode. Re-use
+    # the actual native received-event witness rather than invent one.
+    reception=p['received_event_source_analytic_only']
+    if reception.get('no_own_attempt_or_other_mind_inferred') is not True:return None
+    return n,p,reception
 
 
 def _symbolic_articulation(row):
@@ -346,7 +343,7 @@ def _course_reconstitution_basis_checked(owner,target_ref,related_ref,event,expo
             'event_ref':event,'experience_ref':e['experience_ref'],'clock':e['clock'],
             'received_cue_ref':n['received_cue_ref'],
             **({'lexical_exposure_ref':n['id'],'lexical_exposure_digest':digest(n),
-                'reception_path_digest':digest(p),'reception_episode_digest':digest(e),
+                'reception_path_digest':digest(p),'received_event_source_digest':digest(e),
                 'received_lexical_source_actor':n['source_actor'],'received_lexical_route':n['route']}
                if 'words' in n else {'notice_exposure_ref':n['id'],'notice_exposure_digest':digest(n),
                 'inspection_path_digest':digest(p),'inspection_episode_digest':digest(e)}),
