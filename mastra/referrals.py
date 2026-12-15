@@ -80,6 +80,8 @@ class Revision:
     # Cumulative domain cells charged to fresh acquisitions in this call.
     spent: int = 0
     deferred: tuple = ()
+    # Provisional fresh jobs, recomputed on every return.
+    plan: tuple = ()
 
 
 def _marker_status(study,r,domains):
@@ -240,6 +242,35 @@ def _test(study,field,account,evidence,offers,route_budget):
     return replace(tests[0],atlas=atlas,branches=tuple(tests[1:]))
 
 
+def _portfolio(pending, candidates, cost, jobs, remaining):
+    """Exact maximum decision coverage by containment, then jobs, then cells.
+
+    Order the selected jobs by immediate coverage. A fresh answer can change
+    the entire problem, so only the first of these jobs is requested.
+    """
+    if not candidates or not jobs:
+        return ()
+    axes = [set(q) for q in candidates]
+    sizes = [cost(q)[0] for q in candidates]
+    choose = [z.FreshBool("measure") for q in candidates]
+    n = z.Sum([z.If(x,1,0) for x in choose])
+    cells = z.Sum([z.If(x,c,0) for x,c in zip(choose,sizes)])
+    covered = z.Sum([z.If(z.Or(*(x for x,a in zip(choose,axes) if a.issuperset(p))),1,0)
+                     for p in pending])
+    opt = z.Optimize()
+    opt.set(timeout=10000)
+    opt.add(n<=jobs)
+    if remaining is not None:
+        opt.add(cells<=remaining)
+    # Combine bounded integral priorities into one exact objective.
+    score = (covered*(len(candidates)+1)-n)*(sum(sizes)+1)-cells
+    best = opt.maximize(score)
+    if opt.check()!=z.sat or not z.eq(best.lower(),best.upper()):
+        raise Held("measurement plan not certified")
+    model = opt.model()
+    return tuple(q for q,x in zip(candidates,choose) if z.is_true(model.eval(x)))
+
+
 def confront(study,accounts,*,offers,issuer=None,jobs=0,route_budget=128,cover=False,
              fresh_cells=None):
     """Test competing field accounts. Buy the smallest individually decisive
@@ -248,8 +279,8 @@ def confront(study,accounts,*,offers,issuer=None,jobs=0,route_budget=128,cover=F
     containing every currently selected measurement on this common frame.
     fresh_cells caps the sum of nominal joint sizes of fresh jobs, including
     rejected returns. Retained projections are free against this cap.
-    With no affordable full cover, prefer the offer settling the most
-    pending decisions by containment, then fewer cells.
+    With cover=True and multiple jobs, maximize decision coverage by
+    containment over the remaining budget, then minimize jobs and cells.
     """
     accounts,offers = tuple(accounts),tuple(map(tuple,offers))
     if (not accounts or type(jobs) is not int or jobs<0 or (jobs and issuer is None)):
@@ -275,7 +306,7 @@ def confront(study,accounts,*,offers,issuer=None,jobs=0,route_budget=128,cover=F
         pending = [t.proof.selected for root in tests for t in (root,*root.branches)
                    if t.conclusion=="UNRESOLVED"]
         request = min(pending,key=cost,default=None)
-        deferred = []
+        deferred,plan = [],()
         if pending and (cover or fresh_cells is not None):
             # An offered joint settles at least the decisions whose selected
             # axes it contains. A favourable answer can settle more.
@@ -286,16 +317,24 @@ def confront(study,accounts,*,offers,issuer=None,jobs=0,route_budget=128,cover=F
             if cover:
                 candidates.sort(key=lambda q:-coverage(q))  # stable cell cost ties
             request = None
+            affordable = []
             for q in candidates:
                 if study.project(q)["answer"] is not None:
                     request = q
                     break
                 if fresh_cells is not None and spent+cost(q)[0]>fresh_cells:
                     deferred.append((q,cost(q)[0]))
-                elif request is None:
-                    request = q
+                else:
+                    affordable.append(q)
+            if request is None and affordable:
+                if cover and jobs>1:
+                    plan = _portfolio(pending,affordable,cost,jobs,
+                                      None if fresh_cells is None else fresh_cells-spent)
+                else:
+                    plan = (affordable[0],) if jobs else ()
+                request = plan[0] if plan else affordable[0]
         history.append(Revision(tuple(p.receipt.ref for p in study.panels.values()),
-                                tests,request,tuple(held.items()),spent,tuple(deferred)))
+                                tests,request,tuple(held.items()),spent,tuple(deferred),plan))
         if not request:
             break
         before = study.calls

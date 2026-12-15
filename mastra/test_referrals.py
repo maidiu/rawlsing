@@ -387,3 +387,21 @@ def test_rejected_joint_spends_budget_and_preserves_fallback(tmp_path,monkeypatc
     assert tuple("YPQ") not in s.panels
     with pytest.raises(ValueError,match="cell budget"):
         confront(s,accounts,offers=("YPQ",),fresh_cells=-1)
+
+
+def test_budgeted_joint_portfolio():
+    from itertools import combinations
+    from mastra.referrals import _portfolio
+    pending = tuple(map(tuple,"ABCDEF"))
+    menu = tuple(map(tuple,("ABCD","ABE","CDF","A","B","C","D","E","F")))
+    cost = lambda q:(2**len(q),len(q))
+    # Greedy ABCD wins four immediately but cannot cover both E and F
+    # in the remaining job. Two three-axis queries cover all six.
+    assert _portfolio(pending,menu,cost,2,24)==menu[1:3]
+    for jobs,budget in ((1,16),(2,10),(2,15),(2,None),(3,10),(2,1)):
+        def score(plan):
+            axes = set().union(*plan)
+            return sum(axes.issuperset(p) for p in pending),-len(plan),-sum(cost(q)[0] for q in plan)
+        oracle = max(score(plan) for j in range(jobs+1) for plan in combinations(menu,j)
+                     if budget is None or -score(plan)[2]<=budget)
+        assert score(_portfolio(pending,menu,cost,jobs,budget))==oracle
