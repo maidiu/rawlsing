@@ -105,7 +105,7 @@ def validate_activity_priority(value):
     return value
 
 
-def admit(actor,experience,event_ref,candidates,*,issued_trial=None,issued_relation_revisions=(),issued_lived_affects=(),issued_course_affect_revisions=(),issued_related_self=(),issued_received_courses=(),issued_affective_motifs=(),issued_aggregate_practice_sources=(),issued_ordinary_course_end_bases=(),issued_ordinary_course_takeups=(),issued_co_regulation=(),issued_plural_care=(),issued_reopened_care=(),issued_co_regulation_revision=(),issued_exercised_coregulation_sources=(),issued_vocal_livelihood_sources=(),issued_vocal_reproduction_sources=(),issued_material_cultural_interactivity=(),issued_material_cultural_reconstitutions=(),issued_statement_methods=(),issued_statement_method_applications=(),issued_statement_method_uses=(),issued_contextual_meanings=(),issued_recurrent_formations=(),issued_symbolic_recognitions=(),issued_symbolic_participations=(),issued_recurrent_work_care=(),issued_work_care_obstructions=(),issued_care_explorations=()):
+def admit(actor,experience,event_ref,candidates,*,issued_trial=None,issued_relation_revisions=(),issued_lived_affects=(),issued_course_affect_revisions=(),issued_related_self=(),issued_received_courses=(),issued_affective_motifs=(),issued_aggregate_practice_sources=(),issued_ordinary_course_end_bases=(),issued_ordinary_course_takeups=(),issued_co_regulation=(),issued_plural_care=(),issued_reopened_care=(),issued_co_regulation_revision=(),issued_exercised_coregulation_sources=(),issued_vocal_livelihood_sources=(),issued_vocal_reproduction_sources=(),issued_material_cultural_interactivity=(),issued_material_cultural_reconstitutions=(),issued_statement_methods=(),issued_statement_method_applications=(),issued_statement_method_uses=(),issued_contextual_meanings=(),issued_recurrent_formations=(),issued_symbolic_recognitions=(),issued_symbolic_participations=(),issued_recurrent_work_care=(),issued_work_care_obstructions=(),issued_care_explorations=(),vocal_world=None):
     """Atomic actor-owned admission; an issued trial cannot become its own motive.
 
     Preserve R3's one actual trial recorder and R13/R18's separate issuer
@@ -631,7 +631,7 @@ def _admit_in_place(actor,experience,event_ref,candidates,*,issued_relation_revi
         elif op=='ACQUIRE_SOCIAL_VOCAL_COORDINATION':
             try:
                 report.append(admit_vocal_coordination(
-                    actor,experience,event_ref,c))
+                    actor,experience,event_ref,c,world=vocal_world))
             except ValueError as error:
                 raise InvalidDevelopment(str(error)) from error
         elif op=='ACQUIRE_SITUATED_CULTURAL_REFERENCE':
