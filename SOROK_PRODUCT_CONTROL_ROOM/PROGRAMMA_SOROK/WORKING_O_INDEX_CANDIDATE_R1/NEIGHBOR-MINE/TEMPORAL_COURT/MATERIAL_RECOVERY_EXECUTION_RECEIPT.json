@@ -1,0 +1,746 @@
+{
+  "schema": "MINE_A_NATIVE_EXECUTION_RECEIPT_V1",
+  "owner_head": "20011085314017b997bc0ec93e328d0b5980ce02",
+  "driver_commit": "8ed3d8eff6295fff2b35b1531922063e2dfb303d",
+  "driver_blob": "1dea8c457a280a5808a5467dd858ff71ee017ab5",
+  "fixture_blob": "d5a35b553c3ae63058536c4aa660f473ec736984",
+  "run": 49459183383,
+  "jobs": [
+    {
+      "id": 152251708883,
+      "name": "material-recovery (normal)",
+      "conclusion": "success"
+    },
+    {
+      "id": 152251709286,
+      "name": "material-recovery (optimized)",
+      "conclusion": "success"
+    }
+  ],
+  "normal_optimized_rows_exactly_equal": true,
+  "life_arms": 14,
+  "rows": [
+    {
+      "acquired": false,
+      "adult_basis": {
+        "actor": "mother",
+        "clock": 20,
+        "cue_terms": [
+          "attempt_not_completed",
+          "feed",
+          "performed_feed"
+        ],
+        "current_cue_ref": "cue_3724cbaacc7acf14",
+        "current_event_ref": "objective_1c0a15f271aebed6",
+        "current_experience_ref": "experience_261e668df8182728",
+        "episode_digest": "42b214fc520460f2a3dc989ecdf9dda911077815dbd4299987038f25eb53c350",
+        "formation_source": "LIVED_FORM_AFFECT",
+        "location": "home",
+        "not_conscious_reason_or_world_fact": true,
+        "object_affect_ref": null,
+        "path_digest": "3b71e330a09196c9a111f61cc21206eb1fbb220b8fb267074866dbf4ef4f3652",
+        "private_comparison_ref": null,
+        "source_kind": "RECEIVED_SIGN"
+      },
+      "adult_choice": {
+        "active": [
+          [
+            "lived_form_affect_3f1f9136333f499c",
+            "APPROACH"
+          ]
+        ],
+        "care_options": 1
+      },
+      "adult_follow": {
+        "attempt": "CARE",
+        "care_count_after": 4,
+        "care_count_before": 3,
+        "comfort_after": 0.824,
+        "comfort_before": 0.648,
+        "nutrition_after": 0.6088,
+        "nutrition_before": 0.6208,
+        "status": "PERFORMED"
+      },
+      "adult_formed": true,
+      "adult_offers": 1,
+      "adult_orientation": "APPROACH",
+      "annotation": {
+        "currents": [
+          {
+            "affect_digest": "987254bf845bd1d03dce0cd7df2e65b721aef040deae20e35a8a4735a62a42b9",
+            "form_ref": "lived_form_affect_6fbcd5b952ba3919",
+            "orientation": "WITHHOLD",
+            "own_received_care_ref": "personally_experienced_care_ea295088d6041f35",
+            "parent_affect_ref": null,
+            "source_kind": "RECEIVED_PARTICULAR_CARE"
+          },
+          {
+            "affect_digest": "1acb4bd48e555274379832a3d18056acaa8464b16b594bce19001d589b850d89",
+            "form_ref": "lived_form_affect_a194a4922eb8822d",
+            "orientation": "APPROACH",
+            "own_received_care_ref": "personally_experienced_care_8127635741cfc3ff",
+            "parent_affect_ref": null,
+            "source_kind": "RECEIVED_PARTICULAR_CARE"
+          }
+        ],
+        "giver_ref": "mother",
+        "location": "home",
+        "not_automatic_selection_or_other_consent": true,
+        "status": "UNRESOLVED_PARTICULAR_CONTRADICTION"
+      },
+      "attempt": "FEED",
+      "child_generic_obstruction_offers": 0,
+      "comfort_after": 0.932,
+      "comfort_before": 0.816,
+      "conflict_choice": "SIGNAL",
+      "cross_setting": {
+        "recruited": false,
+        "standing": true
+      },
+      "father_account": 0.5,
+      "feed_orientation": "WITHHOLD",
+      "inputs": 3,
+      "later_affect": 1,
+      "later_attempt": "SIGNAL",
+      "later_care_root": true,
+      "later_held_after": 0,
+      "later_held_before": 0,
+      "later_status": "PERFORMED",
+      "neighbor_account": 0.5,
+      "nutrition_after": 0.6208,
+      "nutrition_before": 0.6208,
+      "orientation": "APPROACH",
+      "outcome": null,
+      "preworld": "1d391520ed8d417d026c154d44d77f61ddbbf9f8185491f2aaf48d30c090b91c",
+      "received_offer": 0,
+      "recovery": {
+        "buy": "BUY_FOOD",
+        "buy_status": "PERFORMED",
+        "feed": "FEED",
+        "feed_status": "PERFORMED",
+        "nutrition_after": 0.7168,
+        "nutrition_before": 0.6088,
+        "source_count_delta": 1
+      },
+      "root_count": 2,
+      "root_formed": false,
+      "root_orientations": [
+        "APPROACH",
+        "WITHHOLD"
+      ],
+      "status": "BLOCKED",
+      "workshop_food": 3
+    },
+    {
+      "acquired": false,
+      "adult_basis": {
+        "actor": "mother",
+        "clock": 20,
+        "cue_terms": [
+          "attempt_not_completed",
+          "feed",
+          "performed_feed"
+        ],
+        "current_cue_ref": "cue_3724cbaacc7acf14",
+        "current_event_ref": "objective_1c0a15f271aebed6",
+        "current_experience_ref": "experience_261e668df8182728",
+        "episode_digest": "42b214fc520460f2a3dc989ecdf9dda911077815dbd4299987038f25eb53c350",
+        "formation_source": "LIVED_FORM_AFFECT",
+        "location": "home",
+        "not_conscious_reason_or_world_fact": true,
+        "object_affect_ref": null,
+        "path_digest": "3b71e330a09196c9a111f61cc21206eb1fbb220b8fb267074866dbf4ef4f3652",
+        "private_comparison_ref": null,
+        "source_kind": "RECEIVED_SIGN"
+      },
+      "adult_choice": {
+        "active": [
+          [
+            "lived_form_affect_3f1f9136333f499c",
+            "APPROACH"
+          ]
+        ],
+        "care_options": 1
+      },
+      "adult_follow": {
+        "attempt": "CARE",
+        "care_count_after": 4,
+        "care_count_before": 3,
+        "comfort_after": 0.824,
+        "comfort_before": 0.648,
+        "nutrition_after": 0.6088,
+        "nutrition_before": 0.6208,
+        "status": "PERFORMED"
+      },
+      "adult_formed": true,
+      "adult_offers": 1,
+      "adult_orientation": "APPROACH",
+      "annotation": {
+        "currents": [
+          {
+            "affect_digest": "987254bf845bd1d03dce0cd7df2e65b721aef040deae20e35a8a4735a62a42b9",
+            "form_ref": "lived_form_affect_6fbcd5b952ba3919",
+            "orientation": "WITHHOLD",
+            "own_received_care_ref": "personally_experienced_care_ea295088d6041f35",
+            "parent_affect_ref": null,
+            "source_kind": "RECEIVED_PARTICULAR_CARE"
+          },
+          {
+            "affect_digest": "1acb4bd48e555274379832a3d18056acaa8464b16b594bce19001d589b850d89",
+            "form_ref": "lived_form_affect_a194a4922eb8822d",
+            "orientation": "APPROACH",
+            "own_received_care_ref": "personally_experienced_care_8127635741cfc3ff",
+            "parent_affect_ref": null,
+            "source_kind": "RECEIVED_PARTICULAR_CARE"
+          }
+        ],
+        "giver_ref": "mother",
+        "location": "home",
+        "not_automatic_selection_or_other_consent": true,
+        "status": "UNRESOLVED_PARTICULAR_CONTRADICTION"
+      },
+      "attempt": "FEED",
+      "child_generic_obstruction_offers": 0,
+      "comfort_after": 0.812,
+      "comfort_before": 0.816,
+      "conflict_choice": "WAIT",
+      "cross_setting": {
+        "recruited": false,
+        "standing": true
+      },
+      "father_account": 0.5,
+      "feed_orientation": "WITHHOLD",
+      "inputs": 3,
+      "later_affect": 0,
+      "later_attempt": "WAIT",
+      "later_care_root": true,
+      "later_held_after": 0,
+      "later_held_before": 0,
+      "later_status": "PERFORMED",
+      "neighbor_account": 0.5,
+      "nutrition_after": 0.6208,
+      "nutrition_before": 0.6208,
+      "orientation": "APPROACH",
+      "outcome": null,
+      "preworld": "1d391520ed8d417d026c154d44d77f61ddbbf9f8185491f2aaf48d30c090b91c",
+      "received_offer": 0,
+      "recovery": {
+        "buy": "BUY_FOOD",
+        "buy_status": "PERFORMED",
+        "feed": "FEED",
+        "feed_status": "PERFORMED",
+        "nutrition_after": 0.7168,
+        "nutrition_before": 0.6088,
+        "source_count_delta": 1
+      },
+      "root_count": 2,
+      "root_formed": false,
+      "root_orientations": [
+        "APPROACH",
+        "WITHHOLD"
+      ],
+      "status": "BLOCKED",
+      "workshop_food": 3
+    },
+    {
+      "acquired": false,
+      "adult_basis": {
+        "actor": "mother",
+        "clock": 20,
+        "cue_terms": [
+          "attempt_not_completed",
+          "feed",
+          "performed_feed"
+        ],
+        "current_cue_ref": "cue_3724cbaacc7acf14",
+        "current_event_ref": "objective_1c0a15f271aebed6",
+        "current_experience_ref": "experience_261e668df8182728",
+        "episode_digest": "42b214fc520460f2a3dc989ecdf9dda911077815dbd4299987038f25eb53c350",
+        "formation_source": "LIVED_FORM_AFFECT",
+        "location": "home",
+        "not_conscious_reason_or_world_fact": true,
+        "object_affect_ref": null,
+        "path_digest": "3b71e330a09196c9a111f61cc21206eb1fbb220b8fb267074866dbf4ef4f3652",
+        "private_comparison_ref": null,
+        "source_kind": "RECEIVED_SIGN"
+      },
+      "adult_choice": {
+        "active": [
+          [
+            "lived_form_affect_3f1f9136333f499c",
+            "APPROACH"
+          ]
+        ],
+        "care_options": 1
+      },
+      "adult_follow": {
+        "attempt": "CARE",
+        "care_count_after": 4,
+        "care_count_before": 3,
+        "comfort_after": 0.824,
+        "comfort_before": 0.648,
+        "nutrition_after": 0.6088,
+        "nutrition_before": 0.6208,
+        "status": "PERFORMED"
+      },
+      "adult_formed": true,
+      "adult_offers": 1,
+      "adult_orientation": "APPROACH",
+      "annotation": {
+        "currents": [
+          {
+            "affect_digest": "6dc4d6d62f72d62c92b86f4ca76e5c437c030c9d53db917307c5024cdbc771ca",
+            "form_ref": "lived_form_affect_6fbcd5b952ba3919",
+            "orientation": "APPROACH",
+            "own_received_care_ref": "personally_experienced_care_ea295088d6041f35",
+            "parent_affect_ref": null,
+            "source_kind": "RECEIVED_PARTICULAR_CARE"
+          },
+          {
+            "affect_digest": "1acb4bd48e555274379832a3d18056acaa8464b16b594bce19001d589b850d89",
+            "form_ref": "lived_form_affect_a194a4922eb8822d",
+            "orientation": "APPROACH",
+            "own_received_care_ref": "personally_experienced_care_8127635741cfc3ff",
+            "parent_affect_ref": null,
+            "source_kind": "RECEIVED_PARTICULAR_CARE"
+          }
+        ],
+        "giver_ref": "mother",
+        "location": "home",
+        "not_automatic_selection_or_other_consent": true,
+        "status": "APPROACH"
+      },
+      "attempt": "FEED",
+      "child_generic_obstruction_offers": 0,
+      "comfort_after": 0.932,
+      "comfort_before": 0.816,
+      "conflict_choice": "SIGNAL",
+      "cross_setting": {
+        "recruited": false,
+        "standing": true
+      },
+      "father_account": 0.5,
+      "feed_orientation": "APPROACH",
+      "inputs": 3,
+      "later_affect": 1,
+      "later_attempt": "SIGNAL",
+      "later_care_root": true,
+      "later_held_after": 0,
+      "later_held_before": 0,
+      "later_status": "PERFORMED",
+      "neighbor_account": 0.5,
+      "nutrition_after": 0.6208,
+      "nutrition_before": 0.6208,
+      "orientation": "APPROACH",
+      "outcome": null,
+      "preworld": "1d391520ed8d417d026c154d44d77f61ddbbf9f8185491f2aaf48d30c090b91c",
+      "received_offer": 0,
+      "recovery": {
+        "buy": "BUY_FOOD",
+        "buy_status": "PERFORMED",
+        "feed": "FEED",
+        "feed_status": "PERFORMED",
+        "nutrition_after": 0.7168,
+        "nutrition_before": 0.6088,
+        "source_count_delta": 1
+      },
+      "root_count": 2,
+      "root_formed": false,
+      "root_orientations": [
+        "APPROACH"
+      ],
+      "status": "BLOCKED",
+      "workshop_food": 3
+    },
+    {
+      "acquired": false,
+      "adult_basis": {
+        "actor": "mother",
+        "clock": 20,
+        "cue_terms": [
+          "attempt_not_completed",
+          "feed",
+          "performed_feed"
+        ],
+        "current_cue_ref": "cue_3724cbaacc7acf14",
+        "current_event_ref": "objective_1c0a15f271aebed6",
+        "current_experience_ref": "experience_261e668df8182728",
+        "episode_digest": "42b214fc520460f2a3dc989ecdf9dda911077815dbd4299987038f25eb53c350",
+        "formation_source": "LIVED_FORM_AFFECT",
+        "location": "home",
+        "not_conscious_reason_or_world_fact": true,
+        "object_affect_ref": null,
+        "path_digest": "3b71e330a09196c9a111f61cc21206eb1fbb220b8fb267074866dbf4ef4f3652",
+        "private_comparison_ref": null,
+        "source_kind": "RECEIVED_SIGN"
+      },
+      "adult_choice": {
+        "active": [
+          [
+            "lived_form_affect_3f1f9136333f499c",
+            "APPROACH"
+          ]
+        ],
+        "care_options": 1
+      },
+      "adult_follow": {
+        "attempt": "CARE",
+        "care_count_after": 4,
+        "care_count_before": 3,
+        "comfort_after": 0.824,
+        "comfort_before": 0.648,
+        "nutrition_after": 0.6088,
+        "nutrition_before": 0.6208,
+        "status": "PERFORMED"
+      },
+      "adult_formed": true,
+      "adult_offers": 1,
+      "adult_orientation": "APPROACH",
+      "annotation": {
+        "currents": [
+          {
+            "affect_digest": "ec908e262d4e937e41d5cbe2912de8dac43907d9c3140ddae4b3e073f36eefdc",
+            "form_ref": "lived_form_affect_c00ed01c2627aa06",
+            "orientation": "APPROACH",
+            "own_received_care_ref": "personally_experienced_care_ea295088d6041f35",
+            "parent_affect_ref": null,
+            "source_kind": "RECEIVED_PARTICULAR_CARE"
+          }
+        ],
+        "giver_ref": "mother",
+        "location": "home",
+        "not_automatic_selection_or_other_consent": true,
+        "status": "APPROACH"
+      },
+      "attempt": "FEED",
+      "child_generic_obstruction_offers": 0,
+      "comfort_after": 0.932,
+      "comfort_before": 0.816,
+      "conflict_choice": "SIGNAL",
+      "cross_setting": {
+        "recruited": false,
+        "standing": true
+      },
+      "father_account": 0.5,
+      "feed_orientation": "APPROACH",
+      "inputs": 3,
+      "later_affect": 1,
+      "later_attempt": "SIGNAL",
+      "later_care_root": false,
+      "later_held_after": 0,
+      "later_held_before": 0,
+      "later_status": "PERFORMED",
+      "neighbor_account": 0.5,
+      "nutrition_after": 0.6208,
+      "nutrition_before": 0.6208,
+      "orientation": "DECLINE",
+      "outcome": null,
+      "preworld": "1d391520ed8d417d026c154d44d77f61ddbbf9f8185491f2aaf48d30c090b91c",
+      "received_offer": 0,
+      "recovery": {
+        "buy": "BUY_FOOD",
+        "buy_status": "PERFORMED",
+        "feed": "FEED",
+        "feed_status": "PERFORMED",
+        "nutrition_after": 0.7168,
+        "nutrition_before": 0.6088,
+        "source_count_delta": 1
+      },
+      "root_count": 1,
+      "root_formed": false,
+      "root_orientations": [
+        "APPROACH"
+      ],
+      "status": "BLOCKED",
+      "workshop_food": 3
+    },
+    {
+      "acquired": false,
+      "adult_basis": {
+        "actor": "mother",
+        "clock": 20,
+        "cue_terms": [
+          "attempt_not_completed",
+          "feed",
+          "performed_feed"
+        ],
+        "current_cue_ref": "cue_3724cbaacc7acf14",
+        "current_event_ref": "objective_1c0a15f271aebed6",
+        "current_experience_ref": "experience_261e668df8182728",
+        "episode_digest": "42b214fc520460f2a3dc989ecdf9dda911077815dbd4299987038f25eb53c350",
+        "formation_source": "LIVED_FORM_AFFECT",
+        "location": "home",
+        "not_conscious_reason_or_world_fact": true,
+        "object_affect_ref": null,
+        "path_digest": "3b71e330a09196c9a111f61cc21206eb1fbb220b8fb267074866dbf4ef4f3652",
+        "private_comparison_ref": null,
+        "source_kind": "RECEIVED_SIGN"
+      },
+      "adult_choice": {
+        "active": [
+          [
+            "lived_form_affect_3f1f9136333f499c",
+            "WITHHOLD"
+          ]
+        ],
+        "care_options": 1
+      },
+      "adult_follow": {
+        "attempt": "WAIT",
+        "care_count_after": 3,
+        "care_count_before": 3,
+        "comfort_after": 0.648,
+        "comfort_before": 0.648,
+        "nutrition_after": 0.6208,
+        "nutrition_before": 0.6208,
+        "status": "PERFORMED"
+      },
+      "adult_formed": true,
+      "adult_offers": 1,
+      "adult_orientation": "WITHHOLD",
+      "annotation": {
+        "currents": [
+          {
+            "affect_digest": "cbb2b6308f365b6824d124df960669aabac54a1ba8cb27a64f7b90e4cf2118ec",
+            "form_ref": "lived_form_affect_03ea8187b24848e0",
+            "orientation": "APPROACH",
+            "own_received_care_ref": "personally_experienced_care_ea295088d6041f35",
+            "parent_affect_ref": null,
+            "source_kind": "RECEIVED_PARTICULAR_CARE"
+          }
+        ],
+        "giver_ref": "mother",
+        "location": "home",
+        "not_automatic_selection_or_other_consent": true,
+        "status": "APPROACH"
+      },
+      "attempt": "FEED",
+      "child_generic_obstruction_offers": 0,
+      "comfort_after": 0.756,
+      "comfort_before": 0.64,
+      "conflict_choice": "SIGNAL",
+      "cross_setting": {
+        "recruited": false,
+        "standing": true
+      },
+      "father_account": 0.5,
+      "feed_orientation": "APPROACH",
+      "inputs": 3,
+      "later_affect": 1,
+      "later_attempt": "SIGNAL",
+      "later_care_root": false,
+      "later_held_after": 0,
+      "later_held_before": 0,
+      "later_status": "PERFORMED",
+      "neighbor_account": 0.5,
+      "nutrition_after": 0.6208,
+      "nutrition_before": 0.6208,
+      "orientation": "APPROACH",
+      "outcome": null,
+      "preworld": "1d391520ed8d417d026c154d44d77f61ddbbf9f8185491f2aaf48d30c090b91c",
+      "received_offer": 0,
+      "recovery": {
+        "buy": "BUY_FOOD",
+        "buy_status": "PERFORMED",
+        "feed": "FEED",
+        "feed_status": "PERFORMED",
+        "nutrition_after": 0.7288,
+        "nutrition_before": 0.6208,
+        "source_count_delta": 1
+      },
+      "root_count": 1,
+      "root_formed": false,
+      "root_orientations": [
+        "APPROACH"
+      ],
+      "status": "BLOCKED",
+      "workshop_food": 3
+    },
+    {
+      "acquired": false,
+      "adult_basis": null,
+      "adult_choice": {
+        "active": [],
+        "care_options": 1
+      },
+      "adult_follow": {
+        "attempt": "WAIT",
+        "care_count_after": 3,
+        "care_count_before": 3,
+        "comfort_after": 0.648,
+        "comfort_before": 0.648,
+        "nutrition_after": 0.6208,
+        "nutrition_before": 0.6208,
+        "status": "PERFORMED"
+      },
+      "adult_formed": false,
+      "adult_offers": 1,
+      "adult_orientation": "DECLINE",
+      "annotation": {
+        "currents": [
+          {
+            "affect_digest": "cbb2b6308f365b6824d124df960669aabac54a1ba8cb27a64f7b90e4cf2118ec",
+            "form_ref": "lived_form_affect_03ea8187b24848e0",
+            "orientation": "APPROACH",
+            "own_received_care_ref": "personally_experienced_care_ea295088d6041f35",
+            "parent_affect_ref": null,
+            "source_kind": "RECEIVED_PARTICULAR_CARE"
+          }
+        ],
+        "giver_ref": "mother",
+        "location": "home",
+        "not_automatic_selection_or_other_consent": true,
+        "status": "APPROACH"
+      },
+      "attempt": "FEED",
+      "child_generic_obstruction_offers": 0,
+      "comfort_after": 0.756,
+      "comfort_before": 0.64,
+      "conflict_choice": "SIGNAL",
+      "cross_setting": {
+        "recruited": false,
+        "standing": false
+      },
+      "father_account": 0.5,
+      "feed_orientation": "APPROACH",
+      "inputs": 3,
+      "later_affect": 1,
+      "later_attempt": "SIGNAL",
+      "later_care_root": false,
+      "later_held_after": 0,
+      "later_held_before": 0,
+      "later_status": "PERFORMED",
+      "neighbor_account": 0.5,
+      "nutrition_after": 0.6208,
+      "nutrition_before": 0.6208,
+      "orientation": "APPROACH",
+      "outcome": null,
+      "preworld": "1d391520ed8d417d026c154d44d77f61ddbbf9f8185491f2aaf48d30c090b91c",
+      "received_offer": 0,
+      "recovery": {
+        "buy": "BUY_FOOD",
+        "buy_status": "PERFORMED",
+        "feed": "FEED",
+        "feed_status": "PERFORMED",
+        "nutrition_after": 0.7288,
+        "nutrition_before": 0.6208,
+        "source_count_delta": 1
+      },
+      "root_count": 1,
+      "root_formed": false,
+      "root_orientations": [
+        "APPROACH"
+      ],
+      "status": "BLOCKED",
+      "workshop_food": 3
+    },
+    {
+      "acquired": false,
+      "adult_basis": {
+        "actor": "mother",
+        "clock": 20,
+        "cue_terms": [
+          "attempt_not_completed",
+          "feed",
+          "performed_feed"
+        ],
+        "current_cue_ref": "cue_3724cbaacc7acf14",
+        "current_event_ref": "objective_1c0a15f271aebed6",
+        "current_experience_ref": "experience_261e668df8182728",
+        "episode_digest": "42b214fc520460f2a3dc989ecdf9dda911077815dbd4299987038f25eb53c350",
+        "formation_source": "LIVED_FORM_AFFECT",
+        "location": "home",
+        "not_conscious_reason_or_world_fact": true,
+        "object_affect_ref": null,
+        "path_digest": "3b71e330a09196c9a111f61cc21206eb1fbb220b8fb267074866dbf4ef4f3652",
+        "private_comparison_ref": null,
+        "source_kind": "RECEIVED_SIGN"
+      },
+      "adult_choice": {
+        "active": [
+          [
+            "lived_form_affect_3f1f9136333f499c",
+            "APPROACH"
+          ]
+        ],
+        "care_options": 1
+      },
+      "adult_follow": {
+        "attempt": "CARE",
+        "care_count_after": 4,
+        "care_count_before": 3,
+        "comfort_after": 0.824,
+        "comfort_before": 0.648,
+        "nutrition_after": 0.6088,
+        "nutrition_before": 0.6208,
+        "status": "PERFORMED"
+      },
+      "adult_formed": true,
+      "adult_offers": 1,
+      "adult_orientation": "APPROACH",
+      "annotation": {
+        "currents": [
+          {
+            "affect_digest": "1acb4bd48e555274379832a3d18056acaa8464b16b594bce19001d589b850d89",
+            "form_ref": "lived_form_affect_a194a4922eb8822d",
+            "orientation": "APPROACH",
+            "own_received_care_ref": "personally_experienced_care_8127635741cfc3ff",
+            "parent_affect_ref": null,
+            "source_kind": "RECEIVED_PARTICULAR_CARE"
+          }
+        ],
+        "giver_ref": "mother",
+        "location": "home",
+        "not_automatic_selection_or_other_consent": true,
+        "status": "APPROACH"
+      },
+      "attempt": "FEED",
+      "child_generic_obstruction_offers": 0,
+      "comfort_after": 0.936,
+      "comfort_before": 0.82,
+      "conflict_choice": "SIGNAL",
+      "cross_setting": {
+        "recruited": false,
+        "standing": true
+      },
+      "father_account": 0.5,
+      "feed_orientation": "APPROACH",
+      "inputs": 0,
+      "later_affect": 1,
+      "later_attempt": "SIGNAL",
+      "later_care_root": true,
+      "later_held_after": 0,
+      "later_held_before": 0,
+      "later_status": "PERFORMED",
+      "neighbor_account": 0.5,
+      "nutrition_after": 0.6208,
+      "nutrition_before": 0.6208,
+      "orientation": "APPROACH",
+      "outcome": null,
+      "preworld": "b18e8da3308f60935b20764d6b66c83844717e005beaae65e4fa5050dfff3a28",
+      "received_offer": 0,
+      "recovery": {
+        "buy": "BUY_FOOD",
+        "buy_status": "BLOCKED",
+        "feed": "FEED",
+        "feed_status": "BLOCKED",
+        "nutrition_after": 0.6088,
+        "nutrition_before": 0.6088,
+        "source_count_delta": 0
+      },
+      "root_count": 1,
+      "root_formed": false,
+      "root_orientations": [
+        "APPROACH"
+      ],
+      "status": "BLOCKED",
+      "workshop_food": 0
+    }
+  ],
+  "limitations": [
+    "controlled semantic policy; no live inference",
+    "actual purchase selected independently of prior localized maternal affect; no assumed cross-setting transfer",
+    "research-injected mobility/rest as explicit fixture",
+    "no owner, common, carrier, protected mutation or independent receiving"
+  ]
+}
