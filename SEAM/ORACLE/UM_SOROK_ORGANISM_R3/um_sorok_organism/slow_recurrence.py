@@ -153,7 +153,7 @@ def world_qualified_recurrent_offers(world,actor,experience,event):
     recurrence_possible=(performed and latest.get('event')==event and
         any(k in latest for k in ('historical_pressure_context_analytic_only','situated_coactivation_analytic_only')))
     recognition_possible=(experience.get('status')=='OBSERVED' and experience.get('own_action') is None
-        and any('recurrent_configuration_basis' in f for f in forms))
+        and any(any(k in f for k in ('recurrent_configuration_basis','symbolic_participation_basis','work_care_basis','aggregate_practice_basis')) for f in forms))
     participation_possible=performed and any('symbolic_recognition_basis' in f for f in forms)
     if not (recurrence_possible or recognition_possible or participation_possible):return [],[],[],[]
     from .historical_formation import world_qualified_formation_view
@@ -339,16 +339,69 @@ def _symbolic_target_basis(formation,site):
     """
     recurrent=formation.get('recurrent_configuration_basis')
     participation=formation.get('symbolic_participation_basis')
-    if recurrent is not None and participation is not None:return None,None
+    if sum(k in formation for k in ('recurrent_configuration_basis','symbolic_participation_basis','work_care_basis','aggregate_practice_basis'))>1:return None,None
     b=recurrent if recurrent is not None else participation
     if not isinstance(b,dict) or b.get('location')!=site or type(b.get('clock')) is not int:return None,None
     kind='RECURRENT_CONFIGURATION' if recurrent is not None else 'ACTUALLY_FORMED_SYMBOLIC_PARTICIPATION'
     return b,kind
 
 
+def _other_symbolic_target(actor,formation,site,before):
+    """Personally received constituents of a native material formation.
+
+    Preserve exact receiving episode; never expose objective settlements or
+    manufacture remembered microepisodes from compressed practice.
+    """
+    claims=[k for k in ('recurrent_configuration_basis','symbolic_participation_basis',
+                        'work_care_basis','aggregate_practice_basis') if k in formation]
+    if len(claims)!=1:return None
+    family=claims[0];b=formation[family]
+    if not isinstance(b,dict):return None
+    if family=='work_care_basis':
+        care=b.get('care');pairs=b.get('recurrent_work_care_courses')
+        if not isinstance(care,dict) or not isinstance(pairs,list) or not pairs:return None
+        if any(not isinstance(p,dict) or any(not isinstance(p.get(k),dict) for k in ('work','care')) for p in pairs):return None
+        origin=(care.get('episode_ref'),care.get('event_ref'),care.get('experience_ref'),care.get('clock'),care.get('location'))
+        episode_digest=care.get('episode_digest');relief=b.get('relief_source')
+        if relief is not None and not isinstance(relief,dict):return None
+        detail={'historical_basis_ref':b.get('id'),'particular_courses':[
+            {k:{n:copy(p[k].get(n)) for n in ('episode_ref','event_ref','clock','operation','target','work_outcome')} for k in ('work','care')} for p in pairs],
+            **({'personally_received_alternative':{k:copy(relief.get(k)) for k in ('episode_ref','event_ref','clock','operation','unfinished_work_ref')}} if relief else {}),
+            'not_inferred_pay_or_objective_institutional_knowledge':True}
+        kind='RECURRENT_WORK_CARE'
+    elif family=='aggregate_practice_basis':
+        receiving=[e for e in actor.get('lived_genesis_episodes',[]) if e.get('actor')==actor['id']
+                   and e.get('id')==b.get('receiving_episode_ref') and digest(e)==b.get('receiving_episode_digest')]
+        if len(receiving)!=1:return None
+        ep=receiving[0];origin=(ep['id'],ep.get('event_ref'),ep.get('experience_ref'),ep.get('clock'),b.get('location'))
+        episode_digest=b.get('receiving_episode_digest')
+        detail={k:copy(b.get(k)) for k in ('id','practice_ref','prior_episode_ref','source_operation','receiving_operation','anchor_formed_source_ref')}
+        detail['not_recalled_microepisode_or_inferred_recurring_meaning']=True
+        kind='AGGREGATE_PRACTICE'
+    else:return None
+    ep_id,event,ex,clock,location=origin
+    if (not all(isinstance(v,str) and v for v in (ep_id,event,ex,episode_digest))
+            or type(clock) is not int or clock>=before or location!=site
+            or formation.get('event')!=event or formation.get('experience_ref')!=ex):return None
+    eps=[e for e in actor.get('lived_genesis_episodes',[]) if e.get('actor')==actor['id']
+         and e.get('id')==ep_id and e.get('event_ref')==event and e.get('experience_ref')==ex
+         and e.get('clock')==clock and e.get('location')==site]
+    if len(eps)!=1 or digest(eps[0])!=episode_digest:return None
+    return eps[0],{'target_formation_kind':kind,'historical_constituents':detail}
+
+
 def _symbolic_recognition_target_row(actor,ref,f,site,clock,stands):
     formation=f.get('historical_formation') or {}
     b,kind=_symbolic_target_basis(formation,site)
+    if b is None:
+        material=_other_symbolic_target(actor,formation,site,clock)
+        if material is None:return None
+        ep,detail=material
+        if f.get('id')!=ref or f.get('actor')!=actor['id'] or f.get('origin')!=[ep['event_ref']] or not stands(f):return None
+        semantic={k:copy(f.get(k)) for k in ('kind','content','object','cues','enables','tendencies')}
+        return {'form_ref':ref,'form_meaning_digest':digest(semantic),'personal_meaning':semantic,
+                'formation_digest':digest(formation),'origin_episode_ref':ep['id'],
+                'origin_event_ref':ep['event_ref'],'origin_clock':ep['clock'],**detail}
     if (b is None or b['clock']>=clock or f.get('id')!=ref or f.get('actor')!=actor['id']
             or f.get('origin')!=[b.get('event_ref')]
             or formation.get('event')!=b.get('event_ref')
@@ -391,6 +444,14 @@ def _bounded_symbolic_targets(targets,limit,only_targets):
     """
     ordered=sorted(targets,key=lambda q:(-q['origin_clock'],q['form_ref']))
     if only_targets is not None:return ordered[:limit]
+    material=[q for q in ordered if 'target_formation_kind' in q]
+    if material and limit>=3:
+        # A material-derived power need not lose all opportunity to a
+        # larger number of recurring or further-generation powers.
+        families=[q for q in ordered if 'target_formation_kind' not in q and 'source_kind' not in q], [q for q in ordered if q.get('source_kind')=='ACTUALLY_FORMED_SYMBOLIC_PARTICIPATION'], material
+        keep=[g[0] for g in families if g]
+        keep+= [q for q in ordered if q not in keep][:limit-len(keep)]
+        return sorted(keep,key=lambda q:(-q['origin_clock'],q['form_ref']))
     earlier=[q for q in ordered if 'source_kind' not in q]
     further=[q for q in ordered if q.get('source_kind')=='ACTUALLY_FORMED_SYMBOLIC_PARTICIPATION']
     if not further or not earlier or limit<2:return ordered[:limit]
@@ -425,8 +486,8 @@ def symbolic_recontact_reserve(actor,targets,roster,site,clock,words_digest,stan
     # incumbent recurrent/further-generation representation where possible.
     keep=list(roster)
     if len(keep)>=limit:
-        family=selected.get('source_kind','RECURRENT_CONFIGURATION')
-        positions=[i for i,q in enumerate(keep) if q.get('source_kind','RECURRENT_CONFIGURATION')==family]
+        family=selected.get('source_kind',selected.get('target_formation_kind','RECURRENT_CONFIGURATION'))
+        positions=[i for i,q in enumerate(keep) if q.get('source_kind',q.get('target_formation_kind','RECURRENT_CONFIGURATION'))==family]
         keep.pop(positions[-1] if positions else -1)
     keep.append(selected)
     return sorted(keep,key=lambda q:(-q['origin_clock'],q['form_ref']))
