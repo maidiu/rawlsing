@@ -317,9 +317,16 @@ class Sponsorship:
 
 
 @dataclass(frozen=True)
+class FiledDecision:
+    scenario: int
+    activity: str
+    occurred: bool
+
+
+@dataclass(frozen=True)
 class Restoration:
-    # Each added record bundle is one independent filing premise.
     premises: frozenset
+    records: tuple
     warrant: Succession | None
     prospects: object
     held: str | None
@@ -343,14 +350,14 @@ def restorations(before,after,baseline,demands,*,payers,filings,admitted,
     Search all combinations of account choices and one bundle (or none).
     Never manufacture authority for a combination from its component parts.
     """
-    from itertools import product
+    from itertools import islice,product
     from math import prod
 
     if not demands or type(budget) is not int or budget<1:
         raise ValueError("roles and positive restoration budget required")
     demands = {r:tuple(map(tuple,paths)) for r,paths in demands.items()}
     given,withdrawn,admitted = tuple(given),tuple(withdrawn),frozenset(admitted)
-    if (baseline not in admitted or baseline.before!=identity(before)
+    if (type(baseline) is not Succession or baseline not in admitted or baseline.before!=identity(before)
             or baseline.after!=identity(after)):
         raise Held("unwarranted restoration baseline")
     cut = _check(before,admitted)
@@ -368,20 +375,21 @@ def restorations(before,after,baseline,demands,*,payers,filings,admitted,
         if p in options:
             raise Held("duplicate payer")
         options.append(p)
-    bundles = [after.records]
+    bundles = {after.records:frozenset()}
     for records in filings:
         records = tuple(records)
         if len(records)!=len(after.records) or records in bundles:
             raise Held("duplicate or unmatched filing")
-        changed = False
-        for original,r in zip(after.records,records):
+        added = set()
+        for i,(original,r) in enumerate(zip(after.records,records)):
             if (type(r) is not Record or r.scope!=original.scope or r.through!=end
                     or not set(original.decisions)<=set(r.decisions)):
                 raise Held("filing changes historical premises")
-            changed |= len(r.decisions)>len(original.decisions)
-        if not changed:
+            added.update(FiledDecision(i,k,v) for k,v in r.decisions
+                         if (k,v) not in original.decisions)
+        if not added:
             raise Held("filing adds no decision")
-        bundles.append(records)
+        bundles[records] = frozenset(added)
     # A separately supplied succession must match the entire account map,
     # practices, transfers and both exact inquiry identities.
     warrants = {}
@@ -394,28 +402,27 @@ def restorations(before,after,baseline,demands,*,payers,filings,admitted,
     warrants[baseline.after,baseline.accounts] = baseline
     total = len(bundles)*prod(map(len,groups.values()))
     yes,no,held = [],[],[]
-    for choices in product(*groups.values()):
+    targets = {}
+    for *choices,records in islice(product(*groups.values(),bundles),budget):
         selected = frozenset(p for p in choices if p is not None)
         links = accounts | {p.account:p.payer for p in selected}
-        for records in bundles:
-            if len(yes)+len(no)+len(held)>=budget:
-                break
+        if records not in targets:
             target = replace(after,records=records)
-            premises = selected if records==after.records else selected|{records}
-            warrant = warrants.get((identity(target),tuple(links.items())))
-            try:
-                if warrant is None:
-                    raise Held("missing exact succession warrant")
-                change = revise(before,target,warrant,admitted=admitted,given=given)
-                proof = change.inquiry.prospects(demands,given=change.given,
-                    admitted=change.admitted,withdrawn=withdrawn)
-            except Held as exc:
-                held.append(Restoration(premises,warrant,None,str(exc)))
-                continue
-            side = yes if proof.security.guaranteed_same==len(demands) else no
-            side.append(Restoration(premises,warrant,proof,None))
-        if len(yes)+len(no)+len(held)>=budget:
-            break
+            targets[records] = target,identity(target)
+        target,key = targets[records]
+        premises = selected|bundles[records]
+        warrant = warrants.get((key,tuple(links.items())))
+        try:
+            if warrant is None:
+                raise Held("missing exact succession warrant")
+            change = revise(before,target,warrant,admitted=admitted,given=given)
+            proof = change.inquiry.prospects(demands,given=change.given,
+                admitted=change.admitted,withdrawn=withdrawn)
+        except Held as exc:
+            held.append(Restoration(premises,records,warrant,None,str(exc)))
+            continue
+        side = yes if proof.security.guaranteed_same==len(demands) else no
+        side.append(Restoration(premises,records,warrant,proof,None))
     untested = total-len(yes)-len(no)-len(held)
     # Held packages are outside the evaluated domain. No minimality claim
     # on a truncated menu, even if an early package restored the role.

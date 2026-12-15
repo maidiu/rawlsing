@@ -146,3 +146,30 @@ def test_intervening_records_and_shared_templates():
         joint(a,two(new,2,[(("file",True),),()]),(),accounts)
     later = joint(a,two(new,2,[(),(("file",True),)]),(),accounts)
     assert set(assess(later,{"reader":[("teach",)]}).security.retrospective)=={0}
+
+
+def test_filing_contents_determine_minimal_support():
+    from mastra.succession import FiledDecision,restorations
+    a = stage(Field("post","1",1,{},[A("open",1,("desk",),"log")]),1,"desk")
+    b = stage(Field("post","2",2,{"pass":0},[
+        A("file",2,("desk",),"file",yields={"pass":1}),
+        A("duplicate",2,("desk",),"copy"),
+        A("use",3,("board",),"entry",uses={"pass":1})]),2,"board")
+    def packet(*decisions):
+        return (replace(b.records[0],decisions=decisions,source="register"),)
+    yes,no = ("file",True),("file",False)
+    full = packet(yes,("duplicate",False))
+    filings = (full,packet(no),packet(yes))
+    def link(records):
+        return Succession(identity(a),identity(replace(b,records=records)),(),
+                          (("pass",None),),(),"recorded change")
+    base = link(b.records)
+    admitted = (*a.records,*b.records,base,*(r[0] for r in filings),*map(link,filings))
+    result = restorations(a,b,base,{"user":[("use",)]},payers=(),filings=filings,admitted=admitted)
+    assert len(result.sufficient)==2 and len(result.insufficient)==2 and not result.held
+    winner, = result.minimal
+    assert winner.premises=={FiledDecision(0,"file",True)}
+    assert winner.records==packet(yes)
+    # The larger packet cannot authorize its own unoffered subset.
+    alone = restorations(a,b,base,{"user":[("use",)]},payers=(),filings=(full,),admitted=admitted)
+    assert alone.minimal[0].records==full and len(alone.minimal[0].premises)==2

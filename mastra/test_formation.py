@@ -640,7 +640,7 @@ def test_delivery_succession():
     with pytest.raises(Held,match="compatible archival case|incompatible"):
         assess(old,(conditional,),filed=True)
 
-    from mastra.succession import restorations,Sponsorship
+    from mastra.succession import restorations,Sponsorship,FiledDecision
     payment = Sponsorship("coin","guild")
     filing = (replace(new.records[0],decisions=(("certify",True),),source="courier file"),)
     def license(payer,records):
@@ -657,10 +657,12 @@ def test_delivery_succession():
                             budget=budget)
     answer = search(license("guild",filing))
     winner, = answer.minimal
-    assert winner.premises=={payment,filing} and winner.prospects.security.guaranteed_same==1
+    fact = FiledDecision(0,"certify",True)
+    assert winner.records==filing
+    assert winner.premises=={payment,fact} and winner.prospects.security.guaranteed_same==1
     assert {r.premises for r in answer.insufficient}=={frozenset(),frozenset({payment})}
     rejected, = answer.held
-    assert rejected.premises=={filing} and rejected.prospects is None
+    assert rejected.premises=={fact} and rejected.prospects is None
     assert "compatible archival case" in rejected.held or "incompatible" in rejected.held
     absent = search()
     assert not absent.sufficient and len(absent.held)==2
