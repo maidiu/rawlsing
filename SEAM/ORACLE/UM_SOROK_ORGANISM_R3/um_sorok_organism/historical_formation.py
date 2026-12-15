@@ -566,10 +566,32 @@ def _bounded_formation_ingredient_offers(local,cross,variants):
     return out
 
 
+def _formation_ingredient_group_offers(group):
+    """Reserve known contrasts, not differences in recording coverage.
+
+    The first eligible use remains primary unless it lacks recorded meaning
+    and a use of the same received configuration has recorded meaning.
+    That is a projection preference, not equivalence of the histories.
+    """
+    first=next(iter(group))
+    primary=first
+    if first[3] is None:
+        primary=next((s for s in group if s[:3]==first[:3] and s[3] is not None),first)
+    distinct=[];uncertain=[]
+    for sig,offer in group.items():
+        if sig==primary:continue
+        # A changed received configuration is a real contrast even when
+        # either meaning is unknown. Missing meaning alone is not.
+        target=distinct if (sig[:3]!=primary[:3] or
+            (sig[3] is not None and primary[3] is not None)) else uncertain
+        if len(target)<2:target.append(offer)
+    return group[primary],distinct,uncertain
+
+
 def possible_exercised_formation_sources(actor,experience,event_ref):
     if (experience.get('actor')!=actor['id'] or experience.get('status')!='PERFORMED'
             or not experience.get('participated') or not experience.get('own_practical_selection')):return []
-    result=[];cross_result=[];variants=[]
+    result=[];cross_result=[];variants=[];uncertain=[]
     receiving=_receiving_exercise(actor,event_ref,experience['ref'])
     source_stands=historical_form_standing_reader(actor)
     for f in actor.get('forms',{}).values():
@@ -586,10 +608,8 @@ def possible_exercised_formation_sources(actor,experience,event_ref):
             loc=q['location'];key=(loc,q.get('use_kind'))
             ingredient=_exercise_ingredient_offer(actor,f,q)
             sig=_exercise_ingredient_signature(q,ingredient)
-            previous=seen.setdefault(key,set())
-            if sig in previous:continue
-            alternate=bool(previous)
-            previous.add(sig)
+            group=seen.setdefault(key,{})
+            if sig in group:continue
             offer={**({'actual_use_kind':q['use_kind']} if 'use_kind' in q else {}),'source_form_ref':f['id'],'prior_episode_ref':q['episode_ref'],
                 'exercised_operation':q['operation'],
                 'meaning_hypothesis':(ingredient.get('semantic_substance_at_exercise') or {}).get('content',f['content']),
@@ -598,12 +618,13 @@ def possible_exercised_formation_sources(actor,experience,event_ref):
             if loc!=experience['location']:
                 offer.update(source_location=loc,receiving_location=experience['location'],
                              requires_independently_exercised_receiving_means=True)
-            if alternate:
-                if len(variants)<2:variants.append(offer)
-            elif loc==experience['location']:result.append(offer)
-            else:cross_result.append(offer)
-    return _bounded_formation_ingredient_offers(result,cross_result,variants)
-
+            group[sig]=offer
+        for (loc,_),group in seen.items():
+            primary,distinct,coverage=_formation_ingredient_group_offers(group)
+            (result if loc==experience['location'] else cross_result).append(primary)
+            variants.extend(distinct[:max(0,2-len(variants))])
+            uncertain.extend(coverage[:max(0,2-len(uncertain))])
+    return _bounded_formation_ingredient_offers(result,cross_result,(variants+uncertain)[:2])
 
 
 def world_qualified_formation_view(world,actor):
