@@ -405,3 +405,50 @@ def test_budgeted_joint_portfolio():
         oracle = max(score(plan) for j in range(jobs+1) for plan in combinations(menu,j)
                      if budget is None or -score(plan)[2]<=budget)
         assert score(_portfolio(pending,menu,cost,jobs,budget))==oracle
+
+
+def test_joint_margin(tmp_path,monkeypatch):
+    import B08_ECONOMY_FIXTURE as fixture
+    from types import SimpleNamespace
+    from mastra.test_cycle import study
+    from time import perf_counter
+    pd = fixture.pd
+    def frame(rows,columns):
+        for i,row in enumerate(rows):
+            j = i%4
+            row[2:6] = [str(int(v)) for v in (j<2,False,j==0,j==1)]
+        return pd.DataFrame(rows,columns=columns)
+    with monkeypatch.context() as m:
+        make = fixture._fixture
+        m.setattr(fixture,"_fixture",lambda tag:make(tag+"-exclusive"))
+        m.setattr(fixture,"pd",SimpleNamespace(DataFrame=frame))
+        e = fixture.acquire(tmp_path)
+    s = study(e)
+    s.learn("XWYZ")
+    s.learn("XWPQ")
+    for k,name in zip("YPQ",("hired","patron referral","union referral")):
+        s.meanings[k] = replace(s.meanings[k],meaning=name,edition="exclusive")
+    f,a = account(s,union=True)
+    calls = []
+    def issue(q):
+        start = perf_counter()
+        product = issue_followup(e,targets=q)[0]
+        calls.append((q,perf_counter()-start))
+        return product
+    def run(jobs,cells):
+        return confront(s,[(f,a)],offers=("YP","YQ"),jobs=jobs,issuer=issue,
+                        fresh_cells=cells,package_budget=16)
+    old, = confront(s,[(f,a)],offers=("YP","YQ"),cover=True)
+    assert old.tests[0].conclusion=="NO_SUFFICIENT_OFFER"
+    assert run(1,8)[0].request is None and run(2,7)[0].request is None and not calls
+    start = perf_counter()
+    first,second,last = run(2,8)
+    print("joint margins",calls,"wall",perf_counter()-start,"proof cells",first.tests[0].proof.cells)
+    assert first.plan==(tuple("YP"),tuple("YQ"))
+    assert second.plan==(tuple("YQ"),)
+    assert last.spent==8 and last.tests[0].conclusion=="NOT_CONTRADICTED"
+    assert last.tests[0].observation is None
+    assert len(calls)==2
+    e["path"].unlink()
+    replay, = run(0,0)
+    assert replay.spent==0 and replay.tests[0].conclusion=="NOT_CONTRADICTED"

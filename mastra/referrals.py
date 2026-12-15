@@ -106,7 +106,7 @@ def _marker_status(study,r,domains):
     return None
 
 
-def _test(study,field,account,evidence,offers,route_budget):
+def _test(study,field,account,evidence,offers,route_budget,package_budget=None):
     basis,domains,bs = evidence
     a = account
     if (not a.warrant or not a.name or a.scope!=field.scope or a.basis_ref!=study.basis_ref
@@ -212,7 +212,7 @@ def _test(study,field,account,evidence,offers,route_budget):
                     z.If(high*a.tolerance.denominator<=allowed,2,3)))
 
     proofs = separate_each(domains,basis,bs,focus,
-                           lambda table:map(classify,counts(table)),offers)
+                           lambda table:map(classify,counts(table)),offers,package_budget=package_budget)
     example = counts(proofs[0].example)
     seen = [None]*len(locations)
     for panel in study.panels.values():
@@ -243,7 +243,7 @@ def _test(study,field,account,evidence,offers,route_budget):
     return replace(tests[0],atlas=atlas,branches=tuple(tests[1:]))
 
 
-def _portfolio(pending, candidates, cost, jobs, remaining):
+def _portfolio(pending, candidates, cost, jobs, remaining, *, packages=False):
     """Exact maximum decision coverage by containment, then jobs, then cells.
 
     Order the selected jobs by immediate coverage. A fresh answer can change
@@ -256,8 +256,13 @@ def _portfolio(pending, candidates, cost, jobs, remaining):
     choose = [z.FreshBool("measure") for q in candidates]
     n = z.Sum([z.If(x,1,0) for x in choose])
     cells = z.Sum([z.If(x,c,0) for x,c in zip(choose,sizes)])
-    covered = z.Sum([z.If(z.Or(*(x for x,a in zip(choose,axes) if a.issuperset(p))),1,0)
-                     for p in pending])
+    if packages:
+        by_query = dict(zip(candidates,choose))
+        settled = [z.Or(*(z.And(*(by_query.get(q,False) for q in bundle))
+                          for bundle in alternatives)) for alternatives in pending]
+    else:
+        settled = [z.Or(*(x for x,a in zip(choose,axes) if a.issuperset(p))) for p in pending]
+    covered = z.Sum([z.If(v,1,0) for v in settled])
     opt = z.Optimize()
     opt.set(timeout=10000)
     opt.add(n<=jobs)
@@ -273,7 +278,7 @@ def _portfolio(pending, candidates, cost, jobs, remaining):
 
 
 def confront(study,accounts,*,offers,issuer=None,jobs=0,route_budget=128,cover=False,
-             fresh_cells=None):
+             fresh_cells=None,package_budget=None):
     """Test competing field accounts. Buy the smallest individually decisive
     observation first, then reopen every implication with the new evidence.
     With cover=True prefer retained answers, then a single offered joint
@@ -283,6 +288,8 @@ def confront(study,accounts,*,offers,issuer=None,jobs=0,route_budget=128,cover=F
     With cover=True and multiple jobs, maximize decision coverage by
     containment over the remaining budget, then minimize jobs and cells.
     """
+    if package_budget is not None and (type(package_budget) is not int or package_budget<1):
+        raise ValueError("positive package search budget required")
     accounts,offers = tuple(accounts),tuple(map(tuple,offers))
     if (not accounts or type(jobs) is not int or jobs<0 or (jobs and issuer is None)):
         raise ValueError("supply accounts and finite authorized job budget")
@@ -303,12 +310,24 @@ def confront(study,accounts,*,offers,issuer=None,jobs=0,route_budget=128,cover=F
                 menu.append(q)
         cost = lambda q:(prod(len(domains[x]) for x in q),len(q))
         menu.sort(key=cost)
-        tests = tuple(_test(study,field,a,evidence,menu,route_budget) for field,a in accounts)
+        tests = tuple(_test(study,field,a,evidence,menu,route_budget,package_budget) for field,a in accounts)
         pending = [t.proof.selected for root in tests for t in (root,*root.branches)
                    if t.conclusion=="UNRESOLVED"]
-        request = min(pending,key=cost,default=None)
+        request = None if package_budget is not None else min(pending,key=cost,default=None)
         deferred,plan = [],()
-        if pending and (cover or fresh_cells is not None):
+        if pending and package_budget is not None:
+            alternatives = [t.proof.packages for root in tests for t in (root,*root.branches)
+                            if t.conclusion=="UNRESOLVED"]
+            relevant = {q for choices in alternatives for bundle in choices for q in bundle}
+            candidates = [q for q in dict.fromkeys(menu) if q in relevant]
+            request = next((q for q in candidates if study.project(q)["answer"] is not None),None)
+            if request is None:
+                remaining = None if fresh_cells is None else fresh_cells-spent
+                deferred = [(q,cost(q)[0]) for q in candidates
+                            if remaining is not None and cost(q)[0]>remaining]
+                plan = _portfolio(alternatives,candidates,cost,jobs,remaining,packages=True)
+                request = plan[0] if plan else None
+        elif pending and (cover or fresh_cells is not None):
             # An offered joint settles at least the decisions whose selected
             # axes it contains. A favourable answer can settle more.
             def coverage(q):
