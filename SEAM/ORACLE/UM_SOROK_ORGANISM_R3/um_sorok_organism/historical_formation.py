@@ -1413,6 +1413,23 @@ def aggregate_practice_sources(owner,event_ref,experience_ref,*,practice_ref=Non
                'receiving_episode_digest':digest(now),'receiving_operation':operation,'current_sign_ref':signs[0],
                'aggregate_not_microepisode_or_conscious_recollection':True}
         out.append({'id':stable_id('aggregate_formation_source',basis),**basis})
+        # An earlier selected bodily exercise may itself have exercised a
+        # historically formed power. Carry that constitution across the
+        # independently supported interval, not a sequence of imagined
+        # repetitions of the earlier psychic configuration.
+        if period.get('preproject_exercise_ref') and source_operation!=operation:
+            witness=anchor_path.get('pre_world_operative_policy_witness_analytic_only') or {}
+            elected=witness.get('historical_form_exercise') or {}
+            fid=elected.get('source_form_ref')
+            f=_get(owner,'forms',{}).get(fid) if isinstance(fid,str) else None
+            if f and (f.get('historical_formation') or {}).get('recurrent_configuration_basis'):
+                uses=project_free_formation_source_rows(owner,f,site,clock,[prior['id']])
+                if len(uses)==1 and uses[0]['event_ref']==anchor['event_ref'] and uses[0]['operation']==source_operation:
+                    joined={**basis,'anchor_formed_source_ref':fid,
+                        'anchor_formed_source_meaning':f['content'],
+                        'anchor_formed_exercise':uses[0],
+                        'not_repeated_psychic_configuration_inside_period':True}
+                    out.append({'id':stable_id('aggregate_formation_source',joined),**joined})
     # This is an offer of source alternatives, not a vote count. The full
     # receipt estate survives; use the newest qualifying bounded projection.
     return out
@@ -1435,8 +1452,11 @@ def issue_world_backed_aggregate_practice_formations(world,actor,experience,even
     from .ordinary_life import qualified_actor_period_practice_refs,actor_local_period_basis
     from .mediated_efficacy import settled_aggregate_practice_witness
     rows=possible_aggregate_practice_formations(actor,experience,event_ref)
-    result=[]
+    result=[];view=None
     for r in rows:
+        if r.get('anchor_formed_source_ref'):
+            if view is None:view=world_qualified_formation_view(world,actor)
+            if qualified_exercised_occurrence(world,view,r['anchor_formed_exercise']) is None:continue
         if settled_aggregate_practice_witness(world,actor,r['practice_ref']) is None:continue
         periods=[p for p in world.get('historical_periods',[]) if any(
             d.get('id')==r['supported_period_practice_ref'] and d.get('actual_practice_exposure_ref')==r['practice_ref']
@@ -1466,6 +1486,12 @@ def aggregate_practice_formation_standing(owner,formation):
     if basis is None:return True
     world_refs=_get(owner,'qualified_aggregate_practice_world_refs')
     if world_refs is not None and basis.get('practice_ref') not in world_refs:return False
+    if basis.get('anchor_formed_source_ref'):
+        fid=basis['anchor_formed_source_ref']
+        if (formation.get('source_form_refs')!=[fid] or formation.get('exercised_form_source_refs')!=[fid]
+                or formation.get('exercised_formation_uses')!=[basis.get('anchor_formed_exercise')]
+                or formation.get('retained_prior_episode_dependency') is not True
+                or formation.get('retained_current_receipt_dependency') is not True):return False
     return any(row==basis for row in aggregate_practice_sources(owner,formation.get('event'),formation.get('experience_ref'),practice_ref=basis.get('practice_ref')))
 
 
@@ -2242,6 +2268,17 @@ def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_agg
                 and triggers<=set().union(*(terms(c) for c in selected))
                 and effects=={aggregate['receiving_operation']} and private is None,
                 'AGGREGATE_FORMATION_REQUIRES_ACTUAL_LOCAL_RECEIVING_MEANS')
+        if aggregate.get('anchor_formed_source_ref'):
+            fid=aggregate['anchor_formed_source_ref']
+            require(source_refs==exercised_refs==[fid] and formation_uses==[aggregate['anchor_formed_exercise']]
+                    and prior_refs==[aggregate['prior_episode_ref']] and cue_refs==[aggregate['current_sign_ref']]
+                    and set(basis)<=required|{'aggregate_practice_basis_ref','aggregate_recruitment_mode',
+                        'exercised_form_source_refs','retain_named_prior_episode_witnesses','retain_current_receipt_witness'}
+                    and set(candidate)=={'kind','form','formation_basis'} and candidate['kind']=='ADD_FORM'
+                    and not activity_refs and not links and not new_undertaking
+                    and not symbolic and scope=={'locations':[experience['location']]},
+                    'AGGREGATE_FORMED_ANCHOR_REQUIRES_EXACT_EXERCISED_ANCESTRY')
+            retain_prior=retain_current=True
     coenactment=None
     if 'coenactment_formation_basis_ref' in basis:
         coenactment=_unique([r for r in possible_coenactment_formations(actor,experience,event_ref)

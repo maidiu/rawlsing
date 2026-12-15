@@ -34,10 +34,27 @@ class ChildFurtherAcquisition(unittest.TestCase):
                     o,q=rows[0]
                     return {'task':task,'practical_option_id':o['option_id'],
                             'historical_form_exercise_ref':q['id']}
-                return {'task':task,'action':'PRACTICE' if stage=='practice' else 'REST'}
+                return {'task':task,'action':'PRACTICE' if stage=='practice' else 'SING' if stage=='aggregate_receive' else 'REST'}
             if task!='development':raise AssertionError(task)
             e=p['experience']
             if e.get('status')!='PERFORMED':return {'task':task,'candidates':[]}
+            if stage=='aggregate_receive' and e.get('own_action')=='SING':
+                rows=[q for q in p.get('historically_possible_aggregate_practice_formations',[])
+                      if q.get('anchor_formed_source_ref')==fid]
+                state['aggregate_offers']=deepcopy(rows)
+                if mode=='aggregate_unsupported':self.assertFalse(rows);return {'task':task,'candidates':[]}
+                q,=rows
+                if mode=='aggregate_decline':return {'task':task,'candidates':[]}
+                return {'task':task,'candidates':[{'kind':'ADD_FORM','form':{
+                    'id':'ordinary-vocal-opening','kind':'PRACTICE',
+                    'content':'The familiar bodily opening has a new vocal possibility.',
+                    'access':'tacit','cues':['performed_sing'],'enables':['SING'],
+                    'scope':{'locations':['home']}},
+                    'formation_basis':{'experience_ref':e['ref'],'cue_refs':[q['current_sign_ref']],
+                        'prior_episode_refs':[q['prior_episode_ref']],
+                        'source_form_refs':[fid],'exercised_form_source_refs':[fid],
+                        'aggregate_practice_basis_ref':q['id'],
+                        'aggregate_recruitment_mode':'INHABITED_LOCAL_CONTEXT'}}]}
             if stage=='receive' and e.get('own_action')=='REST':
                 rows=[q for q in p.get('historically_exercised_formation_sources',[])
                       if q['source_form_ref']==fid and q.get('actual_use_kind')=='EXPLICIT_PROJECT_FREE_FORM_EXERCISE']
@@ -112,13 +129,14 @@ class ChildFurtherAcquisition(unittest.TestCase):
             offered=mode not in ('no_second_current','same_origin')
             self.assertEqual(bool(state['offers']),offered)
             n=r.ledger.actor('nadia')[1];world=r.ledger.world()[1]
-            self.assertEqual(fid in n['forms'],mode=='admit')
+            formed=mode=='admit' or mode.startswith('aggregate_')
+            self.assertEqual(fid in n['forms'],formed)
             self.assertEqual(n['role'],'child')
             self.assertEqual(n['body']['language'],0.)
             self.assertFalse(n['projects'])
             self.assertFalse(n['relational_motifs'])
             self.assertTrue(world['material_feeding_events'])
-            if mode=='admit':
+            if formed:
                 f=n['forms'][fid];b=f['historical_formation']['recurrent_configuration_basis']
                 self.assertTrue(historical_form_standing(n,f))
                 self.assertTrue(f['historical_formation']['retained_prior_episode_dependency'])
@@ -135,6 +153,39 @@ class ChildFurtherAcquisition(unittest.TestCase):
                 r.close();r=ConstitutiveRuntime(str(db),semantic=svc)
                 state['stage']='exercise'
                 q=r.step('nadia');self.assertEqual((q['attempt'],q['status']),('PRACTICE','PERFORMED'))
+                if mode.startswith('aggregate_'):
+                    n=r.ledger.actor('nadia')[1]
+                    anchor=next(x for x in reversed(n['power_exercises'])
+                                if x['operation']=='PRACTICE' and x.get('actor_selected_preproject_exercise'))
+                    start=r.ledger.world()[1]['clock'];days=180
+                    source=r.register_historical_routine_source({'kind':'QUALIFIED_ROUTINE_PRACTICE',
+                        'actor':'nadia','location':'home','start_clock':start,'end_clock':start+days,
+                        'max_hours_per_active_day':1,'description':'bounded ordinary bodily practice',
+                        'operation':'PRACTICE','preproject_exercise_ref':anchor['id']})['source_ref']
+                    proc={'kind':'QUALIFIED_ROUTINE_PRACTICE','actor':'nadia','location':'home',
+                        'source_ref':source,'hours_per_active_day':1,'provisional_exposure_fraction':1.,
+                        'operation':'PRACTICE','mode':'SOLO_COMPONENT_PRACTICE','preproject_exercise_ref':anchor['id']}
+                    prior_episodes=deepcopy(n['lived_genesis_episodes'])
+                    period=r.background(days,[proc] if mode!='aggregate_unsupported' else [])['period']
+                    self.assertEqual(r.ledger.actor('nadia')[1]['lived_genesis_episodes'],prior_episodes)
+                    state['stage']='aggregate_receive'
+                    self.assertEqual(r.step('nadia')['status'],'PERFORMED')
+                    n=r.ledger.actor('nadia')[1];world=r.ledger.world()[1]
+                    accepted=mode=='aggregate_admit'
+                    self.assertEqual('ordinary-vocal-opening' in n['forms'],accepted)
+                    if accepted:
+                        g=n['forms']['ordinary-vocal-opening'];b2=g['historical_formation']['aggregate_practice_basis']
+                        self.assertEqual(b2['anchor_formed_source_ref'],fid)
+                        self.assertIn(b2['practice_ref'],period['qualified_aggregate_practice_refs'])
+                        self.assertTrue(historical_form_standing(materialize(n,world),g))
+                        cut=deepcopy(world);cut['historical_periods']=[]
+                        self.assertFalse(historical_form_standing(materialize(n,cut),g))
+                        self.assertTrue(historical_form_standing(materialize(n,cut),f))
+                        cut=deepcopy(n);path=next(p for p in cut['evidence_paths'] if p['event']==b2['anchor_formed_exercise']['event_ref'])
+                        path.pop('pre_world_operative_policy_witness_analytic_only')
+                        self.assertFalse(historical_form_standing(cut,g))
+                        self.assertTrue(historical_form_standing(cut,f))
+                    self.assertTrue(r.verify()['valid']);return
                 state['stage']='receive'
                 self.assertEqual(r.step('nadia')['status'],'PERFORMED')
                 n=r.ledger.actor('nadia')[1];world=r.ledger.world()[1]
@@ -146,6 +197,11 @@ class ChildFurtherAcquisition(unittest.TestCase):
                 self.assertFalse(n['projects'])
             self.assertTrue(r.verify()['valid'])
         finally:r.close()
+
+    def test_formed_power_across_supported_ordinary_life(self):
+        for mode in ('aggregate_admit','aggregate_decline','aggregate_unsupported'):
+            with self.subTest(mode=mode),tempfile.TemporaryDirectory() as d:
+                self.arm(Path(d)/'life.db',mode)
 
     def test_direct_recurrence_and_further_child_acquisition(self):
         for mode in ('admit','decline','no_second_current','same_origin','forge'):
