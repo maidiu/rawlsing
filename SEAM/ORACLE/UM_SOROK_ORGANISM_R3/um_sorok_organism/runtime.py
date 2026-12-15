@@ -3070,6 +3070,18 @@ class ConstitutiveRuntime:
                 'no_automatic_perception_or_psychic_change':True,'grade':GRADE})
         return {'receipt':receipt['id'],**source}
 
+    def post_sourcefree_shared_encounter_field(self,spec):
+        """Prospective independent shared-room material conditions."""
+        from .world import post_sourcefree_shared_encounter_field
+        v,world=self.ledger.world(self.world_id)
+        result=post_sourcefree_shared_encounter_field(world,spec)
+        if result['status']=='ALREADY_POSTED':return result
+        committed=self.ledger.commit(self.world_id,v,world,{}, {},
+            'SOURCEFREE_SHARED_ACTOR_ENCOUNTER_FIELD',None,{
+                **result,'world_only_not_actor_experience':True,
+                'no_automatic_perception_or_psychic_change':True,'grade':GRADE})
+        return {**result,'receipt':committed['id'],'grade':GRADE}
+
     def register_sourcefree_food_control(self,spec):
         """Configure a fictional material institution in WORLD, not in psyche.
 

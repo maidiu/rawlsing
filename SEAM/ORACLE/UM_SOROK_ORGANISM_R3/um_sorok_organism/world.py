@@ -276,6 +276,81 @@ def register_recursive_encounter_paths(world, actors, spec):
             'not_actor_exposure_or_attention':True,'grade':spec['grade']}
 
 
+SHARED_ENCOUNTER_POLICY='SOURCEFREE_FINITE_SHARED_ROOM_FIELD_R1'
+
+
+def _shared_encounter_field_receipt(world,spec):
+    """An independently declared coarse material room, not actor attention.
+
+    The open-roster field is restricted to currently co-present constituted
+    actors. It supplies a physical possibility only; bodily thresholds,
+    explicit directional obstructions, ambient conditions and actual sensory
+    reception still apply. A site without this source remains unqualified.
+    """
+    fields={'policy','source_ref','site','at_world_clock','from_clock','through_clock',
+            'hearing','visual','sound_path','light','sightline'}
+    if type(spec) is not dict or set(spec)!=fields or spec['policy']!=SHARED_ENCOUNTER_POLICY:
+        raise ValueError('SHARED_ENCOUNTER_FIELD_INVALID_SPEC')
+    at,start,end=spec['at_world_clock'],spec['from_clock'],spec['through_clock']
+    if (type(spec['source_ref']) is not str or not spec['source_ref'].strip()
+            or type(spec['site']) is not str or spec['site'] not in world['sites']
+            or any(type(x) is not int for x in (at,start,end))
+            or not 0<=at<=world['clock'] or not at<=start<=end<=start+3650
+            or type(spec['hearing']) is not bool or type(spec['visual']) is not bool
+            or spec['sound_path'] not in ('audible','blocked','unknown')
+            or spec['light'] not in ('lit','dark','unknown')
+            or spec['sightline'] not in ('unobstructed','partial','blocked','unknown')):
+        raise ValueError('SHARED_ENCOUNTER_FIELD_INVALID_TERMS')
+    basis={'spec':copy(spec),'spec_digest':digest(spec),
+        'not_actor_gaze_attention_receipt_or_comprehension':True,'grade':GRADE}
+    return {**basis,'id':stable_id('shared_actor_encounter_field',{'world':world['id'],**basis})}
+
+
+def shared_encounter_fields(world):
+    rows=world.get('shared_actor_encounter_fields',[])
+    if type(rows) is not list:raise ValueError('SHARED_ENCOUNTER_FIELD_INVALID_HISTORY')
+    sources=set();sites={};prior=-1
+    for row in rows:
+        if type(row) is not dict or row!=_shared_encounter_field_receipt(world,row.get('spec')):
+            raise ValueError('SHARED_ENCOUNTER_FIELD_SOURCE_DIVERGENCE')
+        q=row['spec'];site=q['site']
+        if q['source_ref'] in sources or q['at_world_clock']<prior:
+            raise ValueError('SHARED_ENCOUNTER_FIELD_AMBIGUOUS_SOURCE')
+        if any(max(q['from_clock'],p['from_clock'])<=min(q['through_clock'],p['through_clock'])
+               for p in sites.get(site,[])):
+            raise ValueError('SHARED_ENCOUNTER_FIELD_OVERLAP')
+        sites.setdefault(site,[]).append(q);sources.add(q['source_ref']);prior=q['at_world_clock']
+    return rows
+
+
+def post_sourcefree_shared_encounter_field(world,spec):
+    """Append a new finite shared-room source without rewriting prior access."""
+    rows=shared_encounter_fields(world);r=_shared_encounter_field_receipt(world,spec)
+    same=[q for q in rows if q['spec']['source_ref']==spec['source_ref']]
+    if same:
+        if same!=[r]:raise ValueError('SHARED_ENCOUNTER_FIELD_CONFLICTING_REPLAY')
+        return {'status':'ALREADY_POSTED','source':copy(r)}
+    if spec['at_world_clock']!=world['clock']:raise ValueError('SHARED_ENCOUNTER_FIELD_NOT_CURRENT_CUT')
+    staged={**world,'shared_actor_encounter_fields':[*rows,r]};shared_encounter_fields(staged)
+    world['shared_actor_encounter_fields']=staged['shared_actor_encounter_fields']
+    return {'status':'POSTED_SOURCEFREE','source':copy(r)}
+
+
+def shared_actor_encounter_channels(world,observer,source,location):
+    """Explicit common-room conditions only, not a claim of mutual regard."""
+    positions=world.get('positions',{})
+    if observer==source or observer not in positions or source not in positions or positions[observer]!=location or positions[source]!=location:
+        return None
+    now=world['clock']
+    rows=[r for r in shared_encounter_fields(world) if r['spec']['site']==location
+          and r['spec']['from_clock']<=now<=r['spec']['through_clock']]
+    if not rows:return None
+    r,=rows;p=effective_site_sensory_conditions(world,location,r['spec'])
+    return {'path_ref':stable_id('shared_actor_encounter_path',{'field':r['id'],'observer':observer,'source':source}),
+            'audible':p['hearing'] is True and p['sound_path']=='audible',
+            'visible':p['visual'] is True and p['light']=='lit' and p['sightline']=='unobstructed'}
+
+
 def recursive_encounter_channels(world, observer, source, location):
     """Pure directional channel read; None preserves the inherited coarse gate.
 
@@ -285,11 +360,14 @@ def recursive_encounter_channels(world, observer, source, location):
     """
     if source==observer or source is None:
         return None
-    matches=[p for p in world.get('recursive_encounter_paths',[])
-             if p.get('observer')==observer and p.get('source_actor')==source
-             and p.get('location')==location
-             and p['from_clock']<=world['clock']<=p['through_clock']]
-    if not matches:return None
+    directed=[p for p in world.get('recursive_encounter_paths',[])
+              if p.get('observer')==observer and p.get('source_actor')==source
+              and p.get('location')==location]
+    matches=[p for p in directed if p['from_clock']<=world['clock']<=p['through_clock']]
+    if not matches:
+        # An explicit directed path's gap is not reopened by a shared field.
+        # No shared source means the incumbent missing-path behavior.
+        return None if directed else shared_actor_encounter_channels(world,observer,source,location)
     if len(matches)!=1 or matches[0].get('grade')!='SOURCEFREE_TEST_ONLY':
         raise ValueError('ENCOUNTER_PATH_AMBIGUOUS_OR_UNQUALIFIED')
     p=effective_site_sensory_conditions(world,location,matches[0])
@@ -329,6 +407,11 @@ def next_participant_path_boundary(world,horizon):
         for at in (p['from_clock'],p['through_clock']+1):
             if clock<at<=clock+horizon:out.append({'at':at,'kind':'PARTICIPANT_SENSORY_PATH_TRANSITION',
                 'actor':None,'source_ref':p['id'],'not_actor_attention_or_experience':True,'grade':GRADE})
+    for r in shared_encounter_fields(world):
+        p=r['spec']
+        for at in (p['from_clock'],p['through_clock']+1):
+            if clock<at<=clock+horizon:out.append({'at':at,'kind':'PARTICIPANT_SENSORY_PATH_TRANSITION',
+                'actor':None,'source_ref':r['id'],'not_actor_attention_or_experience':True,'grade':GRADE})
     return min(out,key=lambda r:(r['at'],r['source_ref']),default=None)
 
 
