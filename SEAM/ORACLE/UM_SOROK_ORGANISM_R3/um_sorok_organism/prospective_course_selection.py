@@ -28,12 +28,14 @@ def prospective_course_packet(world,actor,days):
             project_free_maintenance=(scope=='ORDINARY_OWN' and q.get('source_grade')==ADULT_TRIAL_CLASS
                                       and q['operation'] in ('REST','EAT') and q['project_ref'] is None)
             if not o or (not project_free_maintenance and not any(p['project_id']==q['project_ref'] for p in o.get('project_courses',[]))):continue
-            from .prospective_course_statement import received_course_history
+            from .prospective_course_statement import received_course_history,received_predecessor_remunerated_courses
             history=received_course_history(world,actor,q['location'],q['source_ref'])
+            predecessor=received_predecessor_remunerated_courses(world,actor,q) if q.get('remunerated_period_basis') else []
             offered.append({'scope':scope,'option':copy(q),
                             'psychodynamic_status':o.get('psychodynamic_status','NO_RECORDED_OPPOSED_CURRENT'),
                             'opposed_currents':copy(o.get('opposed_currents',{})),
-                            **({'own_received_course_history':history} if history else {})})
+                            **({'own_received_course_history':history} if history else {}),
+                            **({'own_received_related_remunerated_history':predecessor} if predecessor else {})})
     return {'actor':{'id':actor['id'],'role':actor['role'],'body':copy(actor['body'])},
             'clock':world['clock'],'days':days,'options':offered,
             'no_future_material_support_or_counterpart_assent_inferred':True,
