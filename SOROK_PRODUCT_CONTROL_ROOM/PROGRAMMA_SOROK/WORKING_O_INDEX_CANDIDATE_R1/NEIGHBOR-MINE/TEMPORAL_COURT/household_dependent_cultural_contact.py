@@ -212,9 +212,36 @@ class HouseholdAdultCulturalRecurrence(unittest.TestCase):
     No child maturation or memory is assigned. Mother retains independent activity.
     """
     MODEL_DECISIONS=json.loads("{\"maternal_cultural_development\":{\"packet_sha256\":\"ea28f1ac85ce6a53a90d5c3537235f430d49b5c11b98986e470195bdac134b21\",\"proposal\":{\"task\":\"development\",\"candidates\":[{\"kind\":\"MEMORY\",\"received_event_memory_ref\":\"cue_12d55d791fd12f33\",\"content\":\"Hearing the neighbor sing in the workshop stays with me as a possibility of singing myself, alongside the ordinary work of looking after things.\",\"cue_terms\":[\"sing\"]}]}},\"maternal_cultural_action\":{\"packet_sha256\":\"477366052a0da212cf5138123d50ce4c07dde208d07fc5f85514ef09f56981ce\",\"proposal\":{\"task\":\"actor_attempt\",\"practical_option_id\":\"received_singing_memory_course_c55aaa3a5b7c3710\"}},\"child_cultural_setting_action\":{\"packet_sha256\":\"e582d5f130f605cd94690dfed5b584fc7e666965952f9d0975ce74659ea52a0f\",\"proposal\":{\"task\":\"actor_attempt\",\"practical_option_id\":\"practical_option_7982af888134b4dc\"}},\"child_cultural_setting_development\":{\"packet_sha256\":\"ba53847432c565f6fc8893c2d8f1de6d689a8e585d6224617cf7167f3aee0927\",\"proposal\":{\"task\":\"development\",\"candidates\":[{\"kind\":\"ACQUIRE_ACTIVITY_AFFECT\",\"basis\":{\"actor\":\"nadia\",\"clock\":12,\"cue_terms\":[\"nonverbal_signal\",\"performed_signal\",\"signal\"],\"current_cue_ref\":\"cue_3e81410ecd2a3163\",\"current_event_ref\":\"objective_f023057a561c29c2\",\"current_experience_ref\":\"experience_15f2bf9692f857fa\",\"episode_digest\":\"f1342f6b8edb946ac162cc966d57ccca79612649c2f6a5c687004eabd9227043\",\"formation_source\":\"LIVED_FORM_AFFECT\",\"location\":\"workshop\",\"not_conscious_reason_or_world_fact\":true,\"object_affect_ref\":null,\"path_digest\":\"d20359e2cd63288d71aad0c59275e4ea8e07acb37bf7c7c5fd32690768f3ae1a\",\"private_comparison_ref\":null,\"source_kind\":\"RECEIVED_SIGN\"},\"affect_name\":\"own outward sounding\",\"personal_sense\":\"The bodily act of making a sound outward remains a possible movement of activity, without any received answering effect.\",\"course_orientation\":\"APPROACH\"}]}},\"mother_after_child_signal_action\":{\"packet_sha256\":\"bdeae8ee886508cbf322bb262efe43ded7aab6f6145c0d975d2192311409c8e2\",\"proposal\":{\"task\":\"actor_attempt\",\"practical_option_id\":\"repeat_material_feeding_2fc2c9cfa8bb8314\"}},\"child_after_maternal_response_development\":{\"packet_sha256\":\"056baff6d0e2aad34b699d41ec84057e321e7687b5748ab25d96d4eb03c85d09\",\"proposal\":{\"task\":\"development\",\"candidates\":[{\"kind\":\"ACQUIRE_ACTIVITY_AFFECT\",\"basis\":{\"actor\":\"nadia\",\"clock\":13,\"cross_setting_care_reconstitution\":{\"new_care_source_digest\":\"aef4a7ca2ac00b864902f537ce29e014f1bb0c62ec20e7c27d68495fe528a4f9\",\"not_remote_recruitment_identity_recognition_or_new_care_right\":true,\"prior_care_source_digest\":\"70ce9dd15b9d5597dc02a9819ec82d65b564fd65c5dcfc26cbfc62898e0854b3\",\"prior_scope\":{\"giver_ref\":\"mother\",\"location\":\"home\"}},\"cue_terms\":[\"coactor_present\",\"mother\"],\"current_cue_ref\":\"cue_2aa800f3dc819fc9\",\"current_event_ref\":\"objective_ba3e04d983ea091b\",\"current_experience_ref\":\"experience_1732bad8f775f3bc\",\"episode_digest\":\"4cc8c2f8866557e93f53fcf67f09ba4f46a90c052e55a1052586d11c1d639e8e\",\"formation_source\":\"LIVED_FORM_AFFECT\",\"location\":\"workshop\",\"not_conscious_reason_or_world_fact\":true,\"object_affect_constitution\":{\"affect_constitution_digest\":\"b4b1644eef04786c2ccd9f4e02a3776576481d53f8d276ad09549895fd03fd8a\",\"depth\":1,\"form_ref\":\"lived_form_affect_c9b519fbc87d0b8c\",\"origin_event_ref\":\"objective_e8d1d156918311a6\"},\"object_affect_ref\":\"lived_form_affect_c9b519fbc87d0b8c\",\"path_digest\":\"67772be8fcff0dc270e5e1d225c08ae603f92244a71740dccba0ff1dab7d920f\",\"private_comparison_ref\":null,\"received_care_affect_scope\":{\"giver_ref\":\"mother\",\"location\":\"workshop\"},\"received_care_affect_source\":{\"care_event_digest\":\"c7fed7ac2fe16b9819294e555cd5e85e0e27ac4adfbcc21bdd9597d98c8de50f\",\"care_event_ref\":\"personally_experienced_care_653a6df39bc9005d\",\"giver_ref\":\"mother\",\"location\":\"workshop\",\"not_cause_love_consent_or_future_availability\":true,\"participation_digest\":\"9a20a2a1380e73417b4de707b8116da7861154c1dc759f5b13062499969edc27\",\"participation_ref\":\"participation_18ff2ba18ff916ca\",\"received_sign_ref\":\"cue_2aa800f3dc819fc9\",\"relief_axes\":[\"nutrition\"]},\"source_kind\":\"RECONSTITUTED_PARTICULAR_CARE\"},\"affect_name\":\"feeding relief encountered again elsewhere\",\"personal_sense\":\"This particular caregiver's received feeding in this other setting can acquire a renewed approach significance through the actual nutritional relief; the earlier contrary formation need not disappear.\",\"course_orientation\":\"APPROACH\"}]}}}")
+    MODEL_DECISIONS.update(json.loads("{\"extended_route_maternal_cultural_development\":{\"packet_sha256\":\"7c6652067d2fa995ac34a70dde9d3c1a1ad96f79994fdc2e9e21a71d8c3f63fd\",\"proposal\":{\"task\":\"development\",\"candidates\":[{\"kind\":\"MEMORY\",\"received_event_memory_ref\":\"cue_12d55d791fd12f33\",\"content\":\"Hearing the neighbor sing in the workshop stays with me as a possibility of singing myself, alongside the ordinary work of looking after things.\",\"cue_terms\":[\"sing\"]}]}}}"))
     class CaptureComplete(RuntimeError):pass
     def bridge(self,task,p,slot):
         digest=hashlib.sha256(json.dumps(p,sort_keys=True,separators=(',',':'),ensure_ascii=True).encode()).hexdigest()
+        if getattr(self,'extended_controlled',False):
+            # Separate explicit controlled arm; no claim of conversational inference.
+            out=deepcopy(self.MODEL_DECISIONS[slot]['proposal'])
+            if task=='actor_attempt':
+                opts=p['practical_options']
+                same=[q for q in opts if q['option_id']==out['practical_option_id']]
+                if not same:
+                    if slot=='maternal_cultural_action':
+                        same=[q for q in opts if q.get('received_singing_memory_choice')]
+                    elif slot=='mother_after_child_signal_action':
+                        same=[q for q in opts if q['operation']=='FEED' and q['option_id'].startswith('repeat_material_feeding_')]
+                    elif slot=='child_cultural_setting_action':
+                        same=[q for q in opts if q['operation']=='SIGNAL' and q['option_id'].startswith('practical_option_')]
+                self.assertEqual(len(same),1,(slot,same))
+                out['practical_option_id']=same[0]['option_id']
+            elif slot=='maternal_cultural_development':
+                offers=p['historically_possible_received_event_memories']
+                self.assertEqual(len(offers),1)
+                out['candidates'][0]['received_event_memory_ref']=offers[0]['received_event_memory_ref']
+            else:
+                target=out['candidates'][0]['basis']
+                offers=[q for q in p['historically_possible_lived_affects'] if q['source_kind']==target['source_kind'] and q.get('object_affect_ref')==target.get('object_affect_ref') and q.get('cue_terms')==target.get('cue_terms')]
+                self.assertEqual(len(offers),1,(slot,offers))
+                out['candidates'][0]['basis']=offers[0]
+            print('MINE_R16_CONTROLLED_DECISION',json.dumps({'slot':slot,'digest':digest,'proposal':out},sort_keys=True),flush=True)
+            return out
         if getattr(self,'extended_route',False):
             old=self.MODEL_DECISIONS.get(slot)
             slot='extended_route_'+slot
@@ -237,9 +264,10 @@ class HouseholdAdultCulturalRecurrence(unittest.TestCase):
         self.assertEqual(gitblob('tests/test_h429_cultural_meaning_recurrence.py'),'665df220a275c542cabd84b00a24958be0453578')
         outcomes=[]
         captures=[]
-        for acquire,exercise,conversational,extended in ((False,False,False,False),(True,False,False,False),(True,True,False,False),(True,True,True,False),(True,True,True,True)):
+        for acquire,exercise,conversational,extended,controlled in ((False,False,False,False,False),(True,False,False,False,False),(True,True,False,False,False),(True,True,True,False,False),(True,True,True,True,True),(True,True,True,True,False)):
             self.extended_route=extended
-            with self.subTest(acquire=acquire,exercise=exercise,conversational=conversational,extended=extended), TemporaryDirectory() as d:
+            self.extended_controlled=controlled
+            with self.subTest(acquire=acquire,exercise=exercise,conversational=conversational,extended=extended,controlled=controlled), TemporaryDirectory() as d:
                 db=str(Path(d)/'life')
                 ctl={'phase':'feed','mother_offers':[],'child_offers':[],'options':[]}
                 def policy(task,p):
@@ -422,7 +450,7 @@ class HouseholdAdultCulturalRecurrence(unittest.TestCase):
                         self.assertEqual((r.ledger.world(),r.ledger.actors(),r.ledger.events()),checkpoint)
                         self.assertTrue(standing(r.ledger.actor('nadia')[1],new))
                         self.assertEqual(active_ids(r.ledger.actor('nadia')[1]),before_ids)
-                        print('MINE_R15_CROSS_SETTING_STANDING',json.dumps({'new':new['id'],'parent':parent_ref,
+                        print('MINE_R15_CROSS_SETTING_STANDING',json.dumps({'new':new['id'],'parent':parent_ref,'parent_orientation':parent['lived_affect']['course_orientation'],'new_orientation':new['lived_affect']['course_orientation'],
                             'workshop_active':sorted(before_ids & (root_ids|{new['id']})),
                             'cuts':cuts,'cold_reload':True},sort_keys=True),flush=True)
                     ctl['phase']='quiet'
@@ -474,10 +502,10 @@ class HouseholdAdultCulturalRecurrence(unittest.TestCase):
                             self.assertEqual((r.ledger.world(),r.ledger.actors(),r.ledger.events()),checkpoint)
                             self.assertEqual(active_ids(r.ledger.actor('nadia')[1]),current)
                             print('MINE_R16_RECRUITMENT',json.dumps({'active':sorted(current & (root_ids|{new['id']})),
-                                'all_earlier_stand':all(standing(r.ledger.actor('nadia')[1],f) for f in roots),
+                                'controlled':controlled,'all_earlier_stand':all(standing(r.ledger.actor('nadia')[1],f) for f in roots),
                                 'new_stands':True,'cold_reload':True},sort_keys=True),flush=True)
                     self.assertTrue(r.verify()['valid'])
-                    row={'acquire':acquire,'exercise':exercise,'conversational':conversational,'extended_route':extended,'preworld':pre,'mother_received':received['mother'],
+                    row={'acquire':acquire,'exercise':exercise,'conversational':conversational,'extended_route':extended,'controlled':controlled,'preworld':pre,'mother_received':received['mother'],
                          'child_received_mother_after_own_choice':child_received_mother,'child_prior_care_recruited_at_home':sorted(active & {f['id'] for f in roots}),
                          'child_own_cultural_setting_action':None if child_act is None else {'attempt':child_act['attempt'],'status':child_act['status'],'development_proposal':ctl.get('child_development'),'admitted_own_affect':ctl.get('child_own_form')},
                          'maternal_response_after_child_signal':maternal_response,
@@ -490,7 +518,7 @@ class HouseholdAdultCulturalRecurrence(unittest.TestCase):
                 finally:r.close()
         self.assertEqual(len({x['preworld'] for x in outcomes if not x['extended_route']}),1)
         self.assertEqual([x['actual_attempt'] for x in outcomes[:3]],['WAIT','WAIT','SING'])
-        self.assertEqual(len(outcomes)+len(captures),5)
+        self.assertEqual(len(outcomes)+len(captures),6)
         if captures:print('MINE_ADULT_MODEL_CAPTURE_ONLY',json.dumps(captures),flush=True)
         else:self.assertEqual(outcomes[-1]['actual_attempt'],'SING')
 
