@@ -368,3 +368,22 @@ def test_successor_measurement_economy(tmp_path,monkeypatch,shift):
     else:
         missing = confront(t,cases,offers=("YP",),cover=True)[-1]
         assert any(t.conclusion=="NO_SUFFICIENT_OFFER" for t in missing.tests[1].branches)
+
+
+def test_rejected_joint_spends_budget_and_preserves_fallback(tmp_path,monkeypatch):
+    e,s = reports(tmp_path,monkeypatch,True)
+    accounts = successor_cases(s)[:2]
+    log = []
+    def issue(q):
+        log.append(q)
+        return issue_followup(e,targets=q,risk="S" if len(q)==3 else "R")[0]
+    rounds = confront(s,accounts,offers=("YP","YPQ"),cover=True,jobs=2,
+                      fresh_cells=12,issuer=issue)
+    assert log==[tuple("YPQ"),tuple("YP")]
+    assert [r.spent for r in rounds]==[0,8,12]
+    assert rounds[1].held[0][0]==tuple("YPQ")
+    assert len(s.acquired)==1 and s.calls==2
+    assert [t.conclusion for t in rounds[-1].tests]==["CONTRADICTED","NO_SUFFICIENT_OFFER"]
+    assert tuple("YPQ") not in s.panels
+    with pytest.raises(ValueError,match="cell budget"):
+        confront(s,accounts,offers=("YPQ",),fresh_cells=-1)
