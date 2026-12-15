@@ -1,4 +1,6 @@
-# Permanent cross-surface custody and direct reciprocal communication — R3
+# Permanent cross-surface custody and direct reciprocal communication — R4
+
+R4: GitHub common source is sufficient for eligible authorized GitHub-scoped accession and construction when mirrors are inaccessible; report exact mirror drift and route repair, never bypass private/source authority. Preserve individual-file mirrors and prior evidence; no competing masters. R3 founding exits are historical; all four role lanes continue. External sessions, leases and cross-account write capability must be verified rather than inferred.
 
 Principal correction 2026-12-13: no archive handoffs; maintain individual working files in GitHub, Drive and ChatGPT Library. This is a single editable candidate estate with two exact mirrors, not three masters. Native G4, source/science decisions, #1445 selector, actual builder branches, paired progress and existing agenda retain authority. No new product task selection or deployment.
 

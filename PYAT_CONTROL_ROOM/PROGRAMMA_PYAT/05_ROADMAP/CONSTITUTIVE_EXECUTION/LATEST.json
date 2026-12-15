@@ -1,7 +1,7 @@
 {
   "schema": "PYAT_CEI_LATEST@1",
   "release": "R3",
-  "state": "DOCUMENTARY_BOOTSTRAP_PUBLISHED_NOT_DISPATCHED",
+  "state": "R4_CONTINUING_ROLE_MANDATE_SELECTED__SESSION_ACCESSIONS_PENDING",
   "content_commit": "c411065827017942f167153e5536101a5ce0c260",
   "content_manifest_sha256": "173232840be8d7969ecd888da83cf75b61aa1acfe91c047572eb2e8ab1e83281",
   "founding_file_count": 35,
@@ -39,5 +39,14 @@
   "selected_release": null,
   "native_receiving": "NOT_ESTABLISHED",
   "sync_contract": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/10_CROSS_SURFACE_CUSTODY.md",
-  "scope": "35 exact founding files at content commit; STATUS/LATEST and role frontiers separately versioned. No selection, dispatch, protected write or science grant. Live pointer parity is verified by separate readback; cross-account and automatic sync not established."
+  "scope": "35 exact founding files at content commit; STATUS/LATEST and role frontiers separately versioned. No selection, dispatch, protected write or science grant. Live pointer parity is verified by separate readback; cross-account and automatic sync not established.",
+  "continuation_R4": {
+    "predecessor": "924a2e9bda3b87a3e09efb76b0028103305fcf28",
+    "live_front": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/00_START_HERE.md",
+    "live_status": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/STATUS.json",
+    "launch_bank": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/NEW_CHAT_PROMPTS.md",
+    "mastra_seed": "6fa7bfa24012f7a991f3407c9104c99f61b32bdd",
+    "mastra_tested_code": "0ac31c0ed544f3ae9fac750f26a4c56138ef40be",
+    "founding_manifest_note": "R3 manifest remains immutable founding evidence, not a digest of R4 mutable controls; resolve common Git HEAD for exact R4."
+  }
 }
