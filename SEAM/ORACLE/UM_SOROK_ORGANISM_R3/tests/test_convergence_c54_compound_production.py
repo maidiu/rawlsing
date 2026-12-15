@@ -23,8 +23,14 @@ class CompoundProduction(unittest.TestCase):
                     rows=[q for q in p['practical_options'] if q['operation']=='INSPECT' and q['world_request'].get('material_object_ref')==s['product'] and q.get('project_id') is None]
                 elif aid=='other' and phase=='other_produces':
                     rows=[q for q in p['practical_options'] if q['operation']=='MAKE_OBJECT' and q.get('project_id')=='other-work']
+                elif aid=='worker' and phase=='reorient_exercise':
+                    rows=[(o,q) for o in p['practical_options'] for q in o.get('historical_form_exercise_choices',[]) if q['source_form_ref']=='return-after-making' and o['operation']=='REST']
+                    self.assertEqual(len(rows),1);o,q=rows[0];out={'task':task,'practical_option_id':o['option_id']}
+                    if mode!='reciprocal_reorient_omit':out['historical_form_exercise_ref']=q['id']
+                    return out
                 elif aid=='worker':
-                    op,pid={'care_origin':('CARE','care'),'care_use':('CARE','care'),'work_origin':('MAKE_OBJECT','work'),'work_use':('MAKE_OBJECT','work'),'receive':('MAKE_OBJECT','work'),'produce':('MAKE_OBJECT','new-work'),'blocked_produce':('MAKE_OBJECT','new-work'),'return':('REST',None)}.get(phase,('WAIT',None))
+                    op,pid={'care_origin':('CARE','care'),'care_use':('CARE','care'),'work_origin':('MAKE_OBJECT','work'),'work_use':('MAKE_OBJECT','work'),'receive':('MAKE_OBJECT','work'),'produce':('MAKE_OBJECT','new-work'),'blocked_produce':('MAKE_OBJECT','new-work'),'return':('REST',None),'reorient_care':('CARE','care'),'reorient_later':('CARE','care')}.get(phase,('WAIT',None))
+                    if phase=='reorient_later' and not any('FORM_LINK:care-after-obstruction' in q.get('recruitment_basis',[]) for o in p['options'] for q in o.get('project_courses',[]) if q['project_id']==pid):return {'task':task,'action':'WAIT'}
                     if phase=='produce' and not any('FORM_LINK:compound' in q.get('recruitment_basis',[]) for o in p['options'] for q in o.get('project_courses',[]) if q['project_id']==pid):return {'task':task,'action':'WAIT'}
                     rows=[q for q in p['practical_options'] if q['operation']==op and q.get('project_id')==pid]
                 else:return {'task':task,'action':'WAIT'}
@@ -62,7 +68,7 @@ class CompoundProduction(unittest.TestCase):
                     row=offers[0];self.assertEqual(row['personal_receipt']['received_object_ref'],s['other_product'])
                     sign=next(x for x in e['perceived_cues'] if x['kind']=='performed_rest' and x.get('source_actor')==aid)
                     v={'form':{'id':'return-after-making','kind':'PRACTICE','content':'Rest with the particular knowledge that making continues around me.','cues':['performed_rest'],'enables':['REST'],'scope':{'locations':['workshop']}},'receiving_signs':[{'id':sign['id']}],'additional_ingredient_matches':[],'intervening_other_activity_ref':row['id']}
-                    if mode in ('reciprocal_block','reciprocal_block_only','reciprocal_block_forge'):
+                    if mode in ('reciprocal_block','reciprocal_block_only','reciprocal_block_forge','reciprocal_reorient','reciprocal_reorient_omit'):
                         v['intervening_block_ref']=blocks[0]['id']
                         v['form']['content']='An unfinished making can become a moment of rest without being completed.'
                     if mode=='reciprocal_block_only':v.pop('intervening_other_activity_ref')
@@ -71,6 +77,19 @@ class CompoundProduction(unittest.TestCase):
                     if mode=='reciprocal_forge':c['formation_basis']['exact_intervening_other_activity_ref']='invented'
                     if mode=='reciprocal_block_forge':c['formation_basis']['exact_intervening_block_ref']='invented'
                     cs=[c]
+            if aid=='worker' and phase=='reorient_care':
+                rows=[q for q in p.get('historically_exercised_formation_sources',[]) if q['source_form_ref']=='return-after-making']
+                self.assertEqual(len(rows),int(mode=='reciprocal_reorient'))
+                if rows:
+                    q=rows[0];self.assertEqual((q['source_location'],q['receiving_location']),('workshop','home'))
+                    ancestry=q['historical_ingredient']['acquisition_apprehension_ancestry']['sources']
+                    x=next(x for x in ancestry if x['source_kind']=='EXERCISED_COMPOSITION_WITH_INTERVENING_HISTORY')
+                    self.assertEqual(x['own_unfinished_activity']['own_status'],'BLOCKED');self.assertEqual(x['other_activity_as_received']['received_object_ref'],s['other_product'])
+                    self.assertNotIn('world_occurrence_digest',str(x));self.assertNotIn('retained_witness',str(x))
+                    sign=next(x for x in e['perceived_cues'] if x['kind']=='performed_care' and x.get('source_actor')==aid)
+                    v={'form':{'id':'care-after-obstruction','kind':'PRACTICE','content':'Return to the person who needs care when a material undertaking cannot be finished.','cues':['performed_care'],'enables':['CARE'],'scope':{'locations':['home']}},'receiving_signs':[{'id':sign['id']}],'additional_ingredient_matches':[]}
+                    exercised_power_meaning_check('EXERCISED_FORM_CONTINUATION',v)
+                    c=exercised_power_candidate('EXERCISED_FORM_CONTINUATION',q,v,p);self.assertIsNotNone(c);c['activity_refs']=['care'];cs=[c]
             if aid=='other' and phase=='inspect':
                 sign=next(q for q in e['perceived_cues'] if q['kind']=='performed_inspect' and q.get('source_actor')==aid)
                 cs=[{'kind':'ADD_FORM','form':{'id':'other-received','kind':'TENSION','content':'A made thing may be worth attending to.','cues':['performed_inspect'],'enables':[],'scope':{'locations':['workshop']},'tendencies':[{'action':'INSPECT','polarity':'APPROACH'},{'action':'INSPECT','polarity':'WITHHOLD'}]},'formation_basis':{'experience_ref':e['ref'],'cue_refs':[sign['id']],'prior_episode_refs':[],'source_form_refs':[]}}]
@@ -123,7 +142,7 @@ class CompoundProduction(unittest.TestCase):
                         with self.assertRaisesRegex(ValueError,'EXACT_COMPOSITION_WORLD_OCCURRENCES'):r.step('worker')
                         self.assertEqual((r.ledger.world(),r.ledger.actors(),r.ledger.events()),snap);return
                     z=r.step('worker');self.assertEqual((z['attempt'],z['status']),('REST','PERFORMED'))
-                    a=r.ledger.actor('worker')[1];w=r.ledger.world()[1];self.assertEqual('return-after-making' in a['forms'],mode in ('reciprocal_accept','reciprocal_block','reciprocal_block_only'))
+                    a=r.ledger.actor('worker')[1];w=r.ledger.world()[1];self.assertEqual('return-after-making' in a['forms'],mode in ('reciprocal_accept','reciprocal_block','reciprocal_block_only','reciprocal_reorient','reciprocal_reorient_omit'))
                     if mode in ('reciprocal_block','reciprocal_block_only'):
                         form=a['forms']['return-after-making'];b=form['historical_formation']['exact_composition_world_receipts'];block=b['intervening_block'];local=block['personal_receipt']
                         self.assertTrue(historical_form_standing(world_qualified_formation_view(w,a),form))
@@ -150,6 +169,25 @@ class CompoundProduction(unittest.TestCase):
                         self.assertFalse(historical_form_standing(world_qualified_formation_view(cut,a),form));self.assertTrue(historical_form_standing(world_qualified_formation_view(cut,a),a['forms']['compound']))
                         cut=deepcopy(a);cut['forms']['return-after-making']['historical_formation'].pop('exact_composition_world_receipts')
                         self.assertFalse(historical_form_standing(cut,cut['forms']['return-after-making']))
+            if mode.startswith('reciprocal_reorient'):
+                r.close();r=reopen();s['phase']='reorient_exercise';z=r.step('worker');self.assertEqual((z['attempt'],z['status']),('REST','PERFORMED'))
+                # The worker's original workshop project remains; movement is not inferred from the new form.
+                s['phase']='quiet';self.assertEqual(r.step('worker',requested_action='MOVE',object_ref='home')['status'],'PERFORMED')
+                s['phase']='reorient_care';z=r.step('worker');self.assertEqual((z['attempt'],z['status']),('CARE','PERFORMED'))
+                a=r.ledger.actor('worker')[1];w=r.ledger.world()[1];formed=mode=='reciprocal_reorient'
+                self.assertEqual('care-after-obstruction' in a['forms'],formed)
+                if formed:
+                    f=a['forms']['care-after-obstruction'];self.assertTrue(historical_form_standing(world_qualified_formation_view(w,a),f))
+                    b=a['forms']['return-after-making']['historical_formation']['exact_composition_world_receipts'];local=b['intervening_block']['personal_receipt']
+                    cut=deepcopy(w);row=next(q for q in cut['public_history'] if q.get('primary_occurrence_cue_ref')==local['own_sign_ref']);row['status']='PERFORMED'
+                    self.assertFalse(historical_form_standing(world_qualified_formation_view(cut,a),f))
+                r.close();r=reopen();s['phase']='reorient_later';before=r.ledger.world()[1];z=r.step('worker');self.assertEqual((z['attempt'],z['status']),('CARE' if formed else 'WAIT','PERFORMED'))
+                after=r.ledger.world()[1];labor=after['social_reproductive_labor'][len(before['social_reproductive_labor']):]
+                self.assertEqual(len(labor),int(formed))
+                if formed:
+                    self.assertEqual((labor[0]['giver'],labor[0]['recipient'],labor[0]['site']),('worker','child','home'))
+                    self.assertGreater(labor[0]['recipient_comfort_after'],labor[0]['recipient_comfort_before'])
+                    self.assertEqual(labor[0]['recipient_benefit'],'ACTUAL_BODY_MODIFICATION_IN_WORLD_RESOLVER')
             self.assertTrue(r.verify()['valid'])
         finally:r.close()
 
@@ -163,4 +201,8 @@ class CompoundProduction(unittest.TestCase):
 
     def test_actual_block_is_optional_constitutive_ingredient_not_exercised_power(self):
         for mode in ('reciprocal_block','reciprocal_block_only','reciprocal_block_forge'):
+            with self.subTest(mode=mode),TemporaryDirectory() as d:self.arm(Path(d)/'life',mode)
+
+    def test_obstruction_reconstitution_becomes_cross_setting_care(self):
+        for mode in ('reciprocal_reorient','reciprocal_reorient_omit'):
             with self.subTest(mode=mode),TemporaryDirectory() as d:self.arm(Path(d)/'life',mode)

@@ -832,6 +832,25 @@ def _exercised_apprehension_ancestry_offer(owner,form):
                      'receiving_episode_ref':aggregate['receiving_episode_ref'],'location':aggregate['location'],
                      'joint_ordinary_course_origin':copy(origin),'exercised_ancestry_depth':depth}
                 out.append(_project_acquisition_mediation(row,via))
+        exact=b.get('exact_composition_world_receipts') or {}
+        other=exact.get('intervening_other_activity');block=exact.get('intervening_block')
+        if isinstance(other,dict) or isinstance(block,dict):
+            if len(out)>=4:truncated=True
+            else:
+                row={'acquired_form_ref':fid,'source_kind':'EXERCISED_COMPOSITION_WITH_INTERVENING_HISTORY',
+                     'receiving_episode_ref':exact['receiving']['episode_ref'],
+                     'receiving_operation':exact['receiving']['operation'],
+                     'exercised_ancestry_depth':depth,
+                     'not_actor_self_account_or_objective_cause':True}
+                if isinstance(other,dict):
+                    receipt=other['personal_receipt'];r=receipt['receipt']
+                    row['other_activity_as_received']={k:copy(r[k]) for k in ('event_ref','experience_ref','sign_ref','source_actor','sign_kind','clock','location')}
+                    row['other_activity_as_received']['modality']=receipt['modality']
+                    if 'received_object_ref' in receipt:row['other_activity_as_received']['received_object_ref']=receipt['received_object_ref']
+                if isinstance(block,dict):
+                    r=block['personal_receipt']
+                    row['own_unfinished_activity']={k:copy(r[k]) for k in ('episode_ref','event_ref','experience_ref','clock','location','operation','selected_project_refs','own_status','own_sign_ref')}
+                out.append(_project_acquisition_mediation(row,via))
         for use in b.get('exercised_formation_uses',[]):
             if not isinstance(use,dict) or not isinstance(use.get('id'),str):continue
             parent=use.get('source_form_ref')
