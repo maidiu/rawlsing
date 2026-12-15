@@ -292,7 +292,7 @@ class RemuneratedCulturalCourse(unittest.TestCase):
             people=[adult(a,a.upper()) for a in ('a','b','c')]
             if care_receipt:
                 n=newborn('nadia','Nadia','home');n['body']['nutrition']=.35;people.append(n)
-                people[0]['projects']=[{'id':'particular-feeding','object':'Particular nourishment','means':['FEED'],'addressed_party_ref':'nadia','status':'active'}]
+                people[0]['projects']=[{'id':'particular-feeding','object':'Particular nourishment','means':['CARE','FEED'],'addressed_party_ref':'nadia','status':'active'}]
                 w.setdefault('holdings',{})['a']={'food':6.}
             if wagecare:
                 n=newborn('nadia','Nadia','home');n['body']['comfort']=.1;people.append(n)
