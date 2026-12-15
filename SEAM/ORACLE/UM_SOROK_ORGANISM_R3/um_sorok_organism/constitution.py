@@ -560,7 +560,7 @@ def compose(constitution,access,limit=50):
         self_affect=(f.get('lived_affect') or {}).get('basis',{}).get('self_affect_scope')
         addressed_self=(f.get('lived_affect') or {}).get('basis',{}).get('source_kind')=='ADDRESSED_SELF_ENCOUNTER'
         remembered=val.get('remembered_addressed_affect_scope')
-        direct=(True if val.get('source_kind')=='RECEIVED_PARTICULAR_CARE'
+        direct=(True if val.get('source_kind') in ('RECEIVED_PARTICULAR_CARE','RECONSTITUTED_PARTICULAR_CARE')
                 else remembered_addressed_affect_solicited(f,access) if remembered is not None
                 else True if addressed_self else self_affect_solicited(f,access,historical['currents']) if self_affect is not None
                 else household_affect_solicited(f,access) if household is not None
@@ -1211,7 +1211,7 @@ def compose(constitution,access,limit=50):
         option['practical_alternatives']+=cultural_object_alternatives(
             constitution,attention['focus_access'],option)
         option['practical_alternatives']+=addressed_signal_alternatives(
-            constitution,attention['focus_access'],option)
+            constitution,attention['focus_access'],option,active_forms=active)
         option['practical_alternatives']+=project_repeat_feeding(
             constitution,attention['focus_access'],option)
         option['practical_alternatives']+=practiced_care_alternatives(

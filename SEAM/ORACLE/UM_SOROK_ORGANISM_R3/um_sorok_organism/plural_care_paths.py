@@ -201,6 +201,10 @@ def plural_addressed_signal_choice(options,body):
                 continue
             alts.append(alt)
     if not alts:return None
+    # A sourcefree recency selector cannot resolve a particular lived
+    # withholding current. Keep all alternatives for the semantic policy.
+    if any(q.get('particular_care_affective_currents_analytic_only',{}).get('status')
+            in ('WITHHOLD','UNRESOLVED_PARTICULAR_CONTRADICTION') for q in alts):return None
     if len(alts)==1:
         chosen=alts[0]
         contrast='ONE_CURRENTLY_QUALIFIED_RELATION'
