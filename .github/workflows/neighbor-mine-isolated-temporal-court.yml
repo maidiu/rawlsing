@@ -6,7 +6,7 @@ permissions:
   contents: read
 jobs:
   temporal:
-    if: ${{ !contains(github.event.head_commit.message, '[maternal-obstruction]') && !contains(github.event.head_commit.message, '[receipt-only]') && !contains(github.event.head_commit.message, '[continuation-rhythm]') && !contains(github.event.head_commit.message, '[material-recovery]') && !contains(github.event.head_commit.message, '[semantic-encounter]') && !contains(github.event.head_commit.message, '[semantic-cycle]') && !contains(github.event.head_commit.message, '[semantic-exploration]') && !contains(github.event.head_commit.message, '[semantic-exploration-continuation]') && !contains(github.event.head_commit.message, '[successor-material-recovery]') && !contains(github.event.head_commit.message, '[successor-continuation-rhythm]') }}
+    if: ${{ !contains(github.event.head_commit.message, '[maternal-obstruction]') && !contains(github.event.head_commit.message, '[receipt-only]') && !contains(github.event.head_commit.message, '[household-culture]') && !contains(github.event.head_commit.message, '[continuation-rhythm]') && !contains(github.event.head_commit.message, '[material-recovery]') && !contains(github.event.head_commit.message, '[semantic-encounter]') && !contains(github.event.head_commit.message, '[semantic-cycle]') && !contains(github.event.head_commit.message, '[semantic-exploration]') && !contains(github.event.head_commit.message, '[semantic-exploration-continuation]') && !contains(github.event.head_commit.message, '[successor-material-recovery]') && !contains(github.event.head_commit.message, '[successor-continuation-rhythm]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     strategy:
@@ -389,3 +389,40 @@ jobs:
           python $mode -B "$GITHUB_WORKSPACE/court/SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/TEMPORAL_COURT/continuation_rhythm_reciprocity.py"
           git diff --exit-code
 
+
+  household-culture:
+    if: ${{ contains(github.event.head_commit.message, '[household-culture]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [normal, optimized]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fe85be24869c0207165124a3239aa5b5f66df824
+          path: source
+          persist-credentials: false
+          sparse-checkout: |
+            SEAM/ORACLE/UM_SOROK_ORGANISM_R3/
+            WORKER_RETURNS/SOROK-DEVELOPMENTAL-RECURSION-ENGINE-R1/
+      - uses: actions/checkout@v4
+        with:
+          path: court
+          persist-credentials: false
+          sparse-checkout: |
+            SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/TEMPORAL_COURT/household_dependent_cultural_contact.py
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Actual prior household affect, dependent transport and independent cultural contact
+        working-directory: source/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/
+        run: |
+          test "$(git rev-parse HEAD)" = "fe85be24869c0207165124a3239aa5b5f66df824"
+          export PYTHONPATH="$PWD:$PWD/tests"
+          mode=""
+          if [ "${{ matrix.mode }}" = optimized ]; then mode="-O"; fi
+          python $mode -B "$GITHUB_WORKSPACE/court/SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/TEMPORAL_COURT/household_dependent_cultural_contact.py"
+          git diff --exit-code
