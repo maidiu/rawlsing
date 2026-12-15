@@ -1987,7 +1987,7 @@ def historical_concern_candidate(kind,q,v,packet):
 def exercised_power_meaning_check(kind,v):
     # Optional native ADD_FORM and distinct undertaking. The owner, not
     # this carrier, qualifies actual exercised means and enduring standing.
-    optional=("new_undertaking","source_relation","additional_ingredient_matches","intervening_other_activity_ref","intervening_block_ref","additional_power_matches","additional_material_concern_match") if kind=="EXERCISED_FORM_CONTINUATION" else (() if kind=="EXERCISED_MATERIAL_CONCERN_FORMATION" else ("new_undertaking",))
+    optional=("new_undertaking","source_relation","additional_ingredient_matches","intervening_other_activity_ref","intervening_block_ref","intervening_partial_ref","additional_power_matches","additional_material_concern_match") if kind=="EXERCISED_FORM_CONTINUATION" else (() if kind=="EXERCISED_MATERIAL_CONCERN_FORMATION" else ("new_undertaking",))
     require(exact_keys(v,("form","receiving_signs"),optional),"GEN_EXERCISED_POWER_AUGMENT")
     if "source_relation" in v:
         require(v["source_relation"]=="DERIVED_FROM","GEN_EXERCISED_FORM_RELATION")
@@ -2012,6 +2012,8 @@ def exercised_power_meaning_check(kind,v):
         require("additional_ingredient_matches" in v and text(v["intervening_other_activity_ref"],512),"GEN_EXACT_INTERVENING_OTHER")
     if "intervening_block_ref" in v:
         require("additional_ingredient_matches" in v and text(v["intervening_block_ref"],512),"GEN_EXACT_INTERVENING_BLOCK")
+    if "intervening_partial_ref" in v:
+        require("additional_ingredient_matches" in v and text(v["intervening_partial_ref"],512),"GEN_EXACT_INTERVENING_PARTIAL")
     f=v["form"]
     require(exact_keys(f,("id","kind","content","cues","enables","scope"),
                        ("access","strength","tendencies")) and text(f["id"],120)
@@ -2151,6 +2153,14 @@ def exercised_power_candidate(kind,q,v,packet):
                 if not text(ep,512) or ep in basis["prior_episode_refs"] or any(h[0]!=hits[0][0] for h in hits):return None
                 basis["prior_episode_refs"].append(ep)
                 basis["exact_intervening_block_ref"]=ref
+            if "intervening_partial_ref" in v:
+                ref=v["intervening_partial_ref"]
+                hits=[x for row in rows for x in row.get("available_intervening_partials",[]) if x.get("id")==ref]
+                if len(hits)!=1:return None
+                ep=hits[0].get("personal_receipt",{}).get("episode_ref")
+                if not text(ep,512) or ep in basis["prior_episode_refs"]:return None
+                basis["prior_episode_refs"].append(ep)
+                basis["exact_intervening_partial_ref"]=ref
         if "source_relation" in v:
             c["source_links"]=[{"source_form_ref":fid,"relation":v["source_relation"]}]
     else:

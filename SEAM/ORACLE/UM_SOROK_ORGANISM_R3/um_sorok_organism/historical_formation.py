@@ -250,14 +250,9 @@ def project_free_exercise_binding(alt,actor,clock,op):
     return {'ordinary_object_binding':b} if b and b['option_ref']==alt.get('option_id') else None
 
 
-def _own_addressed_vocal_receipt(owner,ep,binding):
-    """Elected ordinary addressed signal and actual independently received reply.
-
-    Reuses the existing actor-local vocal and responsive-reception owners;
-    no expectation of another reply or lexical knowledge is inferred.
-    """
+def _addressed_vocal_basis(owner,ep,binding):
+    """Exact historical ordinary addressed option, apart from its settlement."""
     from .mediated_efficacy import preproject_vocal_basis
-    from .ordinary_course_formation import _other_activity_receipt
     aid=_get(owner,'id',_get(owner,'actor'));other=ep.get('selected_addressed_party_ref')
     if (not isinstance(binding,dict) or ep.get('actor_felt_attempt')!='SIGNAL' or type(ep.get('clock')) is not int
             or _get(owner,'role')!='child' or binding!=_addressed_vocal_binding(aid,ep['clock']-1,other,binding.get('ordinary_vocal_basis_ref'))
@@ -265,9 +260,15 @@ def _own_addressed_vocal_receipt(owner,ep,binding):
     view={'id':aid,'role':'child',**{k:_get(owner,k,[]) for k in ('power_exercises','evidence_paths','practice_exposures')}}
     view['practice_exposures']=[q for q in view['practice_exposures'] if q.get('id')==binding['ordinary_vocal_basis_ref']]
     if len(view['practice_exposures'])!=1:return None
-    dose=preproject_vocal_basis(view,ep['location'],ep['clock']-1)
-    if not dose:return None
-    path=_unique([q for q in view['evidence_paths'] if q.get('event')==ep.get('event_ref') and q.get('experience_ref')==ep.get('experience_ref')])
+    return preproject_vocal_basis(view,ep['location'],ep['clock']-1)
+
+
+def _own_addressed_vocal_receipt(owner,ep,binding):
+    """Actual received reply; no expectation of another reply or lexical knowledge."""
+    from .ordinary_course_formation import _other_activity_receipt
+    if not _addressed_vocal_basis(owner,ep,binding):return None
+    other=ep['selected_addressed_party_ref']
+    path=_unique([q for q in _get(owner,'evidence_paths',[]) if q.get('event')==ep.get('event_ref') and q.get('experience_ref')==ep.get('experience_ref')])
     if not path:return None
     sign=_unique([q for q in path.get('lived_affect_signs_analytic_only',[]) if q.get('source_actor')==other
         and q.get('kind')=='performed_speak' and 'independent_coactor_contribution' in q.get('tags',[])])
@@ -587,6 +588,77 @@ def _intervening_blocked_attempt(owner,ep):
             'not_success_or_knowledge_of_hidden_cause':True}
 
 
+def _intervening_partial_vocal_attempt(owner,ep,source_form_refs):
+    """Actual unfinished addressed election, not successful joint exercise.
+
+    Only a further attempted exercise of a selected, already qualified source
+    form is in scope. Retain the actor's received sign and partial settlement;
+    the inaccessible reason for the Other's nonparticipation is not projected.
+    """
+    aid=_get(owner,'id',_get(owner,'actor'));op=ep.get('actor_felt_attempt');other=ep.get('selected_addressed_party_ref')
+    if (ep.get('actor')!=aid or op!='SIGNAL' or ep.get('unfinished_own_activity') is not True
+            or ep.get('selection_source')!='ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE'
+            or ep.get('selected_project_refs')!=[] or ep.get('selected_possible_end_trial_ref') is not None
+            or not isinstance(other,str) or type(ep.get('clock')) is not int):return None
+    prior={'ref':ep['id'],'event':ep['event_ref'],'experience_ref':ep['experience_ref']}
+    witness=_explicit_prior_witnesses(owner,[prior],retain_participation=True)
+    if not witness or witness[0].get('own_status')!='PARTIAL':return None
+    path=_unique([p for p in _get(owner,'evidence_paths',[]) if p.get('event')==prior['event'] and p.get('experience_ref')==prior['experience_ref']])
+    part=_unique([p for p in _get(owner,'participation_history',[]) if p.get('event_ref')==prior['event'] and p.get('experience_ref')==prior['experience_ref'] and p.get('actor')==aid and p.get('own_attempted_operation')==op])
+    if (not path or not part or path.get('selected_project_refs')!=[] or path.get('purpose_status')!='ACTOR_POLICY_NO_ATTESTED_PROJECT_PURPOSE'
+            or part.get('own_selected_addressed_party_ref')!=other or part.get('joint_participation_perceived') is not False
+            or path.get('practical_option_ref')!=ep.get('selected_practical_option_ref')):return None
+    w=path.get('pre_world_operative_policy_witness_analytic_only') or {};use=w.get('historical_form_exercise')
+    if not isinstance(use,dict):return None
+    fid=use.get('source_form_ref');form=_get(owner,'forms',{}).get(fid)
+    if not form or fid not in source_form_refs or form.get('scope',{}).get('counterpart') not in (None,other):return None
+    basis=form.get('historical_formation') or {};binding=use.get('addressed_vocal_binding');opt=ep['selected_practical_option_ref']
+    if (not _addressed_vocal_basis(owner,ep,binding) or 'SIGNAL' not in basis.get('qualified_operations',[])
+            or w.get('policy_path')!='SEMANTIC_EXPLICIT_PROJECT_FREE_FORM_EXERCISE_NOT_CAUSAL_PROOF'
+            or w.get('actor')!=aid or w.get('as_of_clock')!=ep['clock']-1 or w.get('chosen_operation')!=op
+            or w.get('selected_project_refs')!=[] or w.get('recruited_ground_refs_at_choice')!=[fid]
+            or w.get('affected_option_refs')!=[opt] or path.get('provisional_end_trial_ref_analytic_only') is not None
+            or any(w.get(k) is not True for k in ('other_coexisting_currents_not_overwritten','not_actor_self_knowledge','not_objective_world_cause'))):return None
+    expected={'actor':aid,'as_of_clock':ep['clock']-1,'location':ep['location'],'operation':op,'option_ref':opt,
+        'source_form_ref':fid,'source_form_origin':copy(form.get('origin',[])),'formation_digest':digest(basis),
+        'not_a_causal_self_explanation':True,'addressed_vocal_binding':binding}
+    if 'semantic_substance_at_choice' in use:
+        if not _valid_formed_course_semantic_witness(use['semantic_substance_at_choice']):return None
+        expected['semantic_substance_at_choice']=copy(use['semantic_substance_at_choice'])
+    if use!={'id':stable_id('project_free_formation_exercise',expected),**expected}:return None
+    sign=_unique([q for q in ep.get('personally_perceived_sign_sources',[]) if q.get('kind')=='performed_signal'
+        and q.get('source_actor')==aid and q.get('cue_ref') in ep.get('received_sign_refs',[])
+        and q.get('cue_ref') in part.get('received_cue_refs',[]) and q.get('cue_ref') in path.get('received_cue_refs',[])])
+    if not sign:return None
+    return {'actor':aid,'episode_ref':ep['id'],'event_ref':prior['event'],'experience_ref':prior['experience_ref'],
+        'clock':ep['clock'],'location':ep['location'],'operation':op,'own_status':'PARTIAL','own_sign_ref':sign['cue_ref'],
+        'addressed_party_ref':other,'source_form_ref':fid,'addressed_vocal_binding':copy(binding),
+        'election_digest':digest(use),'retained_witness':witness[0],'not_success_or_knowledge_of_hidden_cause':True}
+
+
+def _exact_intervening_partial_rows(world,owner,occurrences,receiving):
+    from .mediated_efficacy import settled_aggregate_practice_witness
+    ctx=_exact_intervening_other_context(owner,occurrences,receiving)
+    if not ctx:return []
+    rows=[]
+    for ep in _get(owner,'lived_genesis_episodes',[]):
+        if (type(ep.get('clock')) is not int or not ctx['source']['end_clock']<ep['clock']<ctx['origin_clock']
+                or ep.get('location')!=ctx['location']):continue
+        local=_intervening_partial_vocal_attempt(owner,ep,occurrences.keys())
+        if not local:continue
+        e=_unique([q for q in world.get('public_history',[]) if q.get('primary_occurrence_cue_ref')==local['own_sign_ref']])
+        cue=_unique([q for q in world.get('cues',[]) if q.get('id')==local['own_sign_ref']])
+        if (not e or any(e.get(k)!=v for k,v in {'actor':local['actor'],'action':'SIGNAL','clock':local['clock'],
+                'target':local['addressed_party_ref'],'status':'PARTIAL','outcome':'ATTEMPT_NOT_COMPLETED','coactor':None,'coactor_action':None}.items())
+                or e.get('coactor_contribution_cue_refs') or not cue or 'attempt_not_completed' not in cue.get('tags',[]) or any(cue.get(k)!=v for k,v in {'source_actor':local['actor'],
+                'kind':'performed_signal','location':local['location'],'clock':local['clock']}.items())):continue
+        dose=settled_aggregate_practice_witness(world,owner,local['addressed_vocal_binding']['ordinary_vocal_basis_ref'])
+        if not dose:continue
+        row={'personal_receipt':local,'world_occurrence_digest':digest(e),'settled_practice_witness_digest':digest(dose)}
+        rows.append({'id':stable_id('intervening_formation_partial',row),**row})
+    return rows
+
+
 def _exact_intervening_block_rows(world,owner,occurrences,receiving):
     context=_exact_intervening_other_context(owner,occurrences,receiving)
     if not context:return []
@@ -684,6 +756,11 @@ def _exact_world_composition(world,owner,formation):
         block=_unique([q for q in _exact_intervening_block_rows(world,owner,occurrences,receiving) if q['id']==claim])
         if not block or block['personal_receipt']['episode_ref'] not in {q['ref'] for q in formation.get('prior_episodes',[])}:return None
         result['intervening_block']=block
+    claim=formation.get('exact_intervening_partial_ref')
+    if claim is not None:
+        partial=_unique([q for q in _exact_intervening_partial_rows(world,owner,occurrences,receiving) if q['id']==claim])
+        if not partial or partial['personal_receipt']['episode_ref'] not in {q['ref'] for q in formation.get('prior_episodes',[])}:return None
+        result['intervening_partial']=partial
     return result
 
 
@@ -731,8 +808,8 @@ def _exact_composition_prior_accounted(formation, receipts):
         if (not isinstance(claim,str) or not claim or not isinstance(material,dict)
                 or material.get('id')!=claim):return False
         episodes.append(material.get('prior_episode_ref'))
-    if 'intervening_block' in receipts:
-        episodes.append(receipts['intervening_block'].get('personal_receipt',{}).get('episode_ref'))
+    for k in ('intervening_block','intervening_partial'):
+        if k in receipts:episodes.append(receipts[k].get('personal_receipt',{}).get('episode_ref'))
     prior=[q.get('ref') for q in formation.get('prior_episodes',[])]
     return (bool(episodes) and all(isinstance(e,str) and e for e in episodes)
             and len(set(episodes))==len(episodes) and len(prior)==len(episodes) and set(prior)==set(episodes))
@@ -740,8 +817,8 @@ def _exact_composition_prior_accounted(formation, receipts):
 
 def exact_world_composition_standing(owner,form,formation):
     b=formation.get('exact_composition_world_receipts')
-    if b is None:return not any(k in formation for k in ('exact_intervening_other_activity_ref','exact_intervening_block_ref')) and not formation.get('exact_composition_world_receipts_required')
-    if not isinstance(b,dict) or set(b)-{'intervening_other_activity','intervening_block','cultural_inquiry_occurrences','material_concern_occurrence'}!={'sources','receiving'}:return False
+    if b is None:return not any(k in formation for k in ('exact_intervening_other_activity_ref','exact_intervening_block_ref','exact_intervening_partial_ref')) and not formation.get('exact_composition_world_receipts_required')
+    if not isinstance(b,dict) or set(b)-{'intervening_other_activity','intervening_block','intervening_partial','cultural_inquiry_occurrences','material_concern_occurrence'}!={'sources','receiving'}:return False
     uses=formation.get('exercised_formation_uses',[]);sources=b['sources'];r=b['receiving']
     if (not isinstance(sources,dict) or not isinstance(r,dict) or not uses
             or set(sources)!={u.get('source_form_ref') for u in uses}
@@ -778,6 +855,15 @@ def exact_world_composition_standing(owner,form,formation):
         local=block.get('personal_receipt') or {};ctx=_exact_intervening_other_context(owner,sources,r)
         past=_unique([e for e in _get(owner,'lived_genesis_episodes',[]) if e.get('id')==local.get('episode_ref')])
         if (not ctx or not past or _intervening_blocked_attempt(owner,past)!=local
+                or not ctx['source']['end_clock']<local['clock']<ctx['origin_clock'] or local['location']!=ctx['location']
+                or local['episode_ref'] not in {q['ref'] for q in formation.get('prior_episodes',[])}):return False
+    partial=b.get('intervening_partial');claim=formation.get('exact_intervening_partial_ref')
+    if partial is not None or claim is not None:
+        if (not isinstance(partial,dict) or claim!=partial.get('id')
+                or claim!=stable_id('intervening_formation_partial',{k:v for k,v in partial.items() if k!='id'})):return False
+        local=partial.get('personal_receipt') or {};ctx=_exact_intervening_other_context(owner,sources,r)
+        past=_unique([e for e in _get(owner,'lived_genesis_episodes',[]) if e.get('id')==local.get('episode_ref')])
+        if (not ctx or not past or _intervening_partial_vocal_attempt(owner,past,sources.keys())!=local
                 or not ctx['source']['end_clock']<local['clock']<ctx['origin_clock'] or local['location']!=ctx['location']
                 or local['episode_ref'] not in {q['ref'] for q in formation.get('prior_episodes',[])}):return False
     cultural=formation.get('exercised_cultural_inquiry_use');world_cultural=b.get('cultural_inquiry_occurrences')
@@ -1190,8 +1276,8 @@ def _exercised_apprehension_ancestry_offer(owner,form):
                      'joint_ordinary_course_origin':copy(origin),'exercised_ancestry_depth':depth}
                 out.append(_project_acquisition_mediation(row,via))
         exact=b.get('exact_composition_world_receipts') or {}
-        other=exact.get('intervening_other_activity');block=exact.get('intervening_block')
-        if isinstance(other,dict) or isinstance(block,dict):
+        other=exact.get('intervening_other_activity');block=exact.get('intervening_block');partial=exact.get('intervening_partial')
+        if isinstance(other,dict) or isinstance(block,dict) or isinstance(partial,dict):
             if len(out)>=4:truncated=True
             else:
                 row={'acquired_form_ref':fid,'source_kind':'EXERCISED_COMPOSITION_WITH_INTERVENING_HISTORY',
@@ -1214,6 +1300,8 @@ def _exercised_apprehension_ancestry_offer(owner,form):
                 if isinstance(block,dict):
                     r=block['personal_receipt']
                     row['own_unfinished_activity']={k:copy(r[k]) for k in ('episode_ref','event_ref','experience_ref','clock','location','operation','selected_project_refs','own_status','own_sign_ref')}
+                if isinstance(partial,dict):
+                    r=partial['personal_receipt'];row['own_unfinished_addressed_activity']={k:copy(r[k]) for k in ('episode_ref','event_ref','experience_ref','clock','location','operation','own_status','addressed_party_ref','own_sign_ref')}
                 out.append(_project_acquisition_mediation(row,via))
         for use in b.get('exercised_formation_uses',[]):
             if not isinstance(use,dict) or not isinstance(use.get('id'),str):continue
@@ -1454,6 +1542,8 @@ def world_qualified_exercised_formation_sources(world,actor,experience,event_ref
                 'personal_receipt':copy(q['personal_receipt'])} for q in others]
             blocks=_exact_intervening_block_rows(world,actor,{f['id']:occurrence},receiving)
             if blocks:row['available_intervening_blocks']=[{'id':q['id'],'personal_receipt':{k:copy(v) for k,v in q['personal_receipt'].items() if k!='retained_witness'}} for q in blocks[-16:]]
+            partials=_exact_intervening_partial_rows(world,actor,{f['id']:occurrence},receiving)
+            if partials:row['available_intervening_partials']=[{'id':q['id'],'personal_receipt':{k:copy(v) for k,v in q['personal_receipt'].items() if k not in ('retained_witness','election_digest','addressed_vocal_binding')}} for q in partials[-16:]]
     return rows
 
 
@@ -3475,7 +3565,7 @@ def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_agg
     """Return exact derived basis and explicitly proposed native source links."""
     basis = candidate.get('formation_basis')
     required={'experience_ref','cue_refs','prior_episode_refs','source_form_refs'}
-    require(type(basis) is dict and required<=set(basis)<=required|{'exercised_form_source_refs','changed_encounter_basis_ref','exercised_affect_source_ref','exercised_coregulation_source_ref','exercised_cultural_inquiry_source_ref','exercised_private_integration_source_ref','vocal_livelihood_source_ref','vocal_livelihood_recruitment_mode','vocal_reproduction_source_ref','material_cultural_reconstitution_ref','retain_named_prior_episode_witnesses','retain_current_receipt_witness','private_comparison_ref','nondeclarative_representation_ref','aggregate_practice_basis_ref','aggregate_recruitment_mode','coenactment_formation_basis_ref','exercised_material_concern_ref','compared_affect_object_refs','compared_formed_exercise_ref','exercised_formation_use_refs','recurrent_configuration_basis_ref','recurrent_recruitment_mode','symbolic_recognition_basis_ref','symbolic_participation_basis_ref','exact_exercised_world_occurrence_refs','exact_receiving_world_occurrence_ref','exact_intervening_other_activity_ref','exact_intervening_block_ref'},
+    require(type(basis) is dict and required<=set(basis)<=required|{'exercised_form_source_refs','changed_encounter_basis_ref','exercised_affect_source_ref','exercised_coregulation_source_ref','exercised_cultural_inquiry_source_ref','exercised_private_integration_source_ref','vocal_livelihood_source_ref','vocal_livelihood_recruitment_mode','vocal_reproduction_source_ref','material_cultural_reconstitution_ref','retain_named_prior_episode_witnesses','retain_current_receipt_witness','private_comparison_ref','nondeclarative_representation_ref','aggregate_practice_basis_ref','aggregate_recruitment_mode','coenactment_formation_basis_ref','exercised_material_concern_ref','compared_affect_object_refs','compared_formed_exercise_ref','exercised_formation_use_refs','recurrent_configuration_basis_ref','recurrent_recruitment_mode','symbolic_recognition_basis_ref','symbolic_participation_basis_ref','exact_exercised_world_occurrence_refs','exact_receiving_world_occurrence_ref','exact_intervening_other_activity_ref','exact_intervening_block_ref','exact_intervening_partial_ref'},
             'BASIS_REQUIRED')
     require(basis['experience_ref'] == experience.get('ref') and
             experience.get('actor') == actor['id'], 'FOREIGN_EXPERIENCE')
@@ -3499,9 +3589,9 @@ def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_agg
         # The selected actual circumstances, including the personally
         # received path and independent settlement, remain constitutive.
         retain_prior=True
-    exact_world=any(k in basis for k in ('exact_exercised_world_occurrence_refs','exact_receiving_world_occurrence_ref','exact_intervening_other_activity_ref','exact_intervening_block_ref'))
+    exact_world=any(k in basis for k in ('exact_exercised_world_occurrence_refs','exact_receiving_world_occurrence_ref','exact_intervening_other_activity_ref','exact_intervening_block_ref','exact_intervening_partial_ref'))
     if exact_world:
-        require(set(basis)-{'exact_intervening_other_activity_ref','exact_intervening_block_ref','exercised_material_concern_ref', *[k for k,_ in _EXACT_OWNER_POWER_FIELDS]}==required|{'exercised_form_source_refs','exercised_formation_use_refs',
+        require(set(basis)-{'exact_intervening_other_activity_ref','exact_intervening_block_ref','exact_intervening_partial_ref','exercised_material_concern_ref', *[k for k,_ in _EXACT_OWNER_POWER_FIELDS]}==required|{'exercised_form_source_refs','exercised_formation_use_refs',
                 'exact_exercised_world_occurrence_refs','exact_receiving_world_occurrence_ref',
                 'retain_named_prior_episode_witnesses','retain_current_receipt_witness'}
                 and exact_uses is not None and bool(exact_uses)
@@ -3806,7 +3896,7 @@ def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_agg
     material_concern=None
     if 'exercised_material_concern_ref' in basis:
         allowed=required|{'exercised_material_concern_ref','retain_named_prior_episode_witnesses','retain_current_receipt_witness','exercised_form_source_refs','exercised_formation_use_refs'}
-        if exact_world:allowed|={'exact_exercised_world_occurrence_refs','exact_receiving_world_occurrence_ref','exact_intervening_other_activity_ref','exact_intervening_block_ref', *[k for k,_ in _EXACT_OWNER_POWER_FIELDS]}
+        if exact_world:allowed|={'exact_exercised_world_occurrence_refs','exact_receiving_world_occurrence_ref','exact_intervening_other_activity_ref','exact_intervening_block_ref','exact_intervening_partial_ref', *[k for k,_ in _EXACT_OWNER_POWER_FIELDS]}
         require(set(basis)<=allowed,'MATERIAL_CONCERN_MIXED_SPECIAL_BASIS')
         # An actual material concern and independently exercised acquired
         # forms may constitute one new organization. Mere citation of a
@@ -4057,6 +4147,9 @@ def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_agg
         if 'exact_intervening_block_ref' in basis:
             require(isinstance(basis['exact_intervening_block_ref'],str) and basis['exact_intervening_block_ref'],'EXACT_INTERVENING_BLOCK_REF')
             receipt['exact_intervening_block_ref']=basis['exact_intervening_block_ref']
+        if 'exact_intervening_partial_ref' in basis:
+            require(isinstance(basis['exact_intervening_partial_ref'],str) and basis['exact_intervening_partial_ref'],'EXACT_INTERVENING_PARTIAL_REF')
+            receipt['exact_intervening_partial_ref']=basis['exact_intervening_partial_ref']
         actual=_exact_world_composition(world,actor,receipt)
         issued=world_qualified_exercised_formation_sources(world,actor,experience,event_ref) if world is not None else []
         require(all(any(q.get('source_form_ref')==fid and q.get('actual_use_ref')==ref
@@ -4075,6 +4168,10 @@ def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_agg
             require(all(any(q.get('source_form_ref')==fid and q.get('actual_use_ref')==ref and any(
                 x.get('id')==basis['exact_intervening_block_ref'] for x in q.get('available_intervening_blocks',[])) for q in issued)
                 for fid,ref in exact_uses.items()),'EXACT_INTERVENING_BLOCK_NOT_ISSUED')
+        if 'exact_intervening_partial_ref' in basis:
+            require(any(any(q.get('source_form_ref')==fid and q.get('actual_use_ref')==ref and any(
+                x.get('id')==basis['exact_intervening_partial_ref'] for x in q.get('available_intervening_partials',[])) for q in issued)
+                for fid,ref in exact_uses.items()),'EXACT_INTERVENING_PARTIAL_NOT_ISSUED')
         require(_exact_composition_prior_accounted(receipt,actual),'EXACT_COMPOSITION_PRIOR_ACCOUNTING')
         receipt['exact_composition_world_receipts']=actual
         receipt['exact_composition_world_receipts_required']=True
