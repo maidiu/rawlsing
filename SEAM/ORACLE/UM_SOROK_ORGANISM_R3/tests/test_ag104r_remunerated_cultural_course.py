@@ -11,7 +11,7 @@ from um_sorok_organism.ordinary_occasions import drop_in_ref
 from um_sorok_organism.labor_dependency import CONTRIBUTION_POLICY,remunerated_contribution_basis
 
 class RemuneratedCulturalCourse(unittest.TestCase):
-    def arm(self,db,mode,articulation=None,portable=None,generativity=None,spoken=None,period_revision=None,period_continuation=None,care_receipt=False,care_checkpoint=None):
+    def arm(self,db,mode,articulation=None,portable=None,generativity=None,spoken=None,period_revision=None,period_continuation=None,care_receipt=False,care_checkpoint=None,prospective_affect=False):
         stage={'action':'WAIT','notice':False,'trial':False,'takeup':False,'routine':False,'choice':None,'affect_phase':None}
         offered=[];seen=[]
         coarse_paid=mode.startswith('coarse_paid')
@@ -29,6 +29,24 @@ class RemuneratedCulturalCourse(unittest.TestCase):
         def policy(task,p):
             if task=='expression':return {'task':task,'surface':'Ordinary activity.',**({'speech':second_words if stage.get('speech_second') else spoken_words} if p.get('expression_phase')=='LEXICAL_REALIZATION_BEFORE_EXPERIENCE' else {})}
             if task=='prospective_course_election':
+                if stage.get('prospective_affect_election'):
+                    self.assertEqual(p['accessible']['actor'],'a')
+                    self.assertEqual(p['situated']['actor'],'a')
+                    self.assertTrue(p['analytic_recruitment_not_actor_transparent_self_knowledge'])
+                    rows=[q for q in p['options'] if q['scope']=='ORDINARY_OWN' and q['option']['operation']=='SING']
+                    bykind={q['course_constitution']['singing_course_context']['kind']:q for q in rows}
+                    self.assertEqual(set(bykind),{'UNPAID_SINGING','REMUNERATED_SINGING'})
+                    for k,row in bykind.items():
+                        c=row['course_constitution']
+                        self.assertEqual([p['project_id'] for p in c['project_courses']],[row['option']['project_ref']])
+                        self.assertTrue(c['not_conscious_self_account_or_future_exercise'])
+                        vals=[f for f in c.get('course_affective_organizations',[]) if f['basis'].get('singing_course_context')]
+                        self.assertTrue(all(f['basis']['singing_course_context']['kind']==k for f in vals))
+                        expected=[] if mode=='affect_decline' else ['APPROACH' if k=='UNPAID_SINGING' or mode=='affect_shortfall_approach' else 'WITHHOLD']
+                        self.assertEqual([f['course_orientation'] for f in vals],expected)
+                    stage['prospective_affect_packet']=deepcopy(p)
+                    chosen=[] if mode=='affect_decline' else [bykind['REMUNERATED_SINGING' if mode=='affect_shortfall_approach' else 'UNPAID_SINGING']['option']['option_id']]
+                    return {'task':task,'selected_option_ids':chosen}
                 if stage.get('successor_window'):
                     opts=[q for q in p['options'] if q['scope']=='ORDINARY_OWN' and q['option']['operation']=='SING']
                     paid,=[q for q in opts if q['option'].get('remunerated_period_basis')]
@@ -929,6 +947,34 @@ class RemuneratedCulturalCourse(unittest.TestCase):
                 stage['affect_phase']=None;r.step('a',requested_action='REST')
                 a2=r.ledger.actor('a')[1];forms=[f for e in a2['expectations'] for f in e.get('affective_organizations',[]) if f.get('basis',{}).get('singing_course_context')]
                 self.assertEqual(len(forms),0 if mode=='affect_decline' else 2)
+                if prospective_affect:
+                    from um_sorok_organism.prospective_course_selection import prospective_course_packet
+                    from um_sorok_organism.constitution import materialize,actor_access,compose
+                    from dataclasses import asdict
+                    ww=r.ledger.world()[1];start=ww['clock'];idx=len(ww['material_claims'])
+                    ref=r.register_historical_routine_source({'kind':'QUALIFIED_WAGE_LABOR','actor':'a','location':'home',
+                        'operation':'SING','remunerated_project_ref':pid,'prior_contribution_claim_index':idx,
+                        'start_clock':start,'end_clock':start+2,'max_hours_per_active_day':4,
+                        'description':'Independently offered period for already lived cultural livelihood'})['source_ref']
+                    ww=r.ledger.world()[1];aa=r.ledger.actor('a')[1];access=actor_access(aa,ww)
+                    packet=prospective_course_packet(ww,aa,2)
+                    self.assertEqual(packet['accessible'],{k:v for k,v in asdict(access).items() if k!='inaccessible_count'})
+                    self.assertEqual(packet['situated'],{k:v for k,v in asdict(compose(materialize(aa,ww),access)).items() if k!='candidate_actions'})
+                    self.assertEqual(r.ledger.world()[1],ww);self.assertEqual(r.ledger.actor('a')[1],aa)
+                    stage['prospective_affect_election']=True
+                    out=r.background(2,[],electing_actor_ids=['a']);stage['prospective_affect_election']=False
+                    self.assertEqual(stage['prospective_affect_packet'],packet)
+                    after=r.ledger.world()[1]
+                    self.assertEqual(after['public_history'],ww['public_history'])
+                    wages=after['wage_labor_periods'][len(ww['wage_labor_periods']):]
+                    self.assertEqual(len(wages),int(mode=='affect_shortfall_approach'))
+                    if wages:
+                        self.assertEqual(wages[0]['source_ref'],ref)
+                        self.assertEqual((wages[0]['actual_paid_model'],wages[0]['wage_arrears']),(0.,.25))
+                    doses=out['period']['supported_practice_doses']
+                    self.assertEqual(len(doses),int(mode=='affect'))
+                    if doses:self.assertEqual(doses[0]['supported_hours'],2.)
+                    self.assertTrue(r.verify()['valid']);return
                 stage['choice']='ordinary';r.plan('a')
                 both={q['singing_course_context']['kind']:q for q in offered if q.get('singing_course_context')}
                 self.assertEqual(set(both),{'UNPAID_SINGING','REMUNERATED_SINGING'})
@@ -1169,6 +1215,11 @@ class RemuneratedCulturalCourse(unittest.TestCase):
         with TemporaryDirectory() as d:
             for mode in ('affect','affect_decline','affect_shortfall','affect_shortfall_approach'):
                 with self.subTest(mode=mode):self.arm(Path(d)/mode,mode)
+
+    def test_prospective_period_election_receives_distinct_acquired_course_meanings(self):
+        with TemporaryDirectory() as d:
+            for mode in ('affect','affect_decline','affect_shortfall_approach'):
+                with self.subTest(mode=mode):self.arm(Path(d)/mode,mode,prospective_affect=True)
 
     def test_public_articulation_optional_reconstitution_with_actual_earnings(self):
         with TemporaryDirectory() as d:

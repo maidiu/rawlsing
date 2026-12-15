@@ -4,6 +4,7 @@ A derived option is not a motive, current action, promise or actual future
 performance. Existing psychic composition gates options before semantic
 choice; the existing period owner alone settles material support.
 """
+from dataclasses import asdict
 from .types import copy, stable_id, digest
 from .constitution import actor_access, materialize, compose
 from .release_course_election import (release_course_options, company_course_options,
@@ -16,8 +17,39 @@ from .semantics import HeuristicSemanticProvider
 TASK='prospective_course_election'
 
 
+def _course_constitution(actor,option,situated_option,scope):
+    """Read the very same qualified undertaking and affect as a situated act.
+
+    No new state, score, motive or power; distinct modes of the same physical
+    operation must not borrow one another's acquired significance.
+    """
+    o=situated_option;pid=option['project_ref']
+    out={'project_courses':[copy(p) for p in o.get('project_courses',[]) if p['project_id']==pid],
+         'not_conscious_self_account_or_future_exercise':True}
+    if option.get('remunerated_period_basis'):
+        for k in ('singing_course_context','course_affective_organizations','course_historical_currents',
+                  'particular_remunerated_care_status'):
+            if k in option:out[k]=copy(option[k])
+    elif scope=='ORDINARY_OWN' and option['operation']=='SING' and option['kind']=='QUALIFIED_ROUTINE_PRACTICE':
+        # Only exact solo unpaid alternatives. No addressed or ensemble
+        # participant's affect is transplanted into aggregate own practice.
+        alts=[a for a in o.get('practical_alternatives',[])
+              if a.get('project_id')==pid and a.get('grounds_status')=='AVAILABLE_SINGLE_PROJECT_COURSE'
+              and a.get('singing_course_context')=={'kind':'UNPAID_SINGING'}
+              and a.get('world_request',{}).get('addressed_party_ref') is None
+              and a.get('world_request',{}).get('material_object_ref') is None]
+        if len(alts)==1:
+            alt=copy(alts[0])
+            from .expectation_afterlife import annotate_singing_context
+            annotate_singing_context(actor,alt,option['location'])
+            for k in ('singing_course_context','course_affective_organizations','affective_course_status','prior_actor_appraisals'):
+                if k in alt:out[k]=copy(alt[k])
+    return out
+
+
 def prospective_course_packet(world,actor,days):
-    situated=compose(materialize(actor,world),actor_access(actor,world))
+    access=actor_access(actor,world)
+    situated=compose(materialize(actor,world),access)
     surviving={o['action']:o for o in situated.candidate_actions}
     offered=[]
     for scope,options in [('RELEASE',release_course_options(world,actor,days)),
@@ -42,12 +74,19 @@ def prospective_course_packet(world,actor,days):
                     raise ValueError('PROSPECTIVE_PARTICULAR_CARE_SOURCE')
                 particular={'particular_care_recipient_ref':recipient}
             offered.append({'scope':scope,'option':copy(q),**particular,
+                            'course_constitution':_course_constitution(actor,q,o,scope),
                             'psychodynamic_status':o.get('psychodynamic_status','NO_RECORDED_OPPOSED_CURRENT'),
                             'opposed_currents':copy(o.get('opposed_currents',{})),
                             **({'own_received_course_history':history} if history else {}),
                             **({'own_received_related_remunerated_history':predecessor} if predecessor else {})})
     return {'actor':{'id':actor['id'],'role':actor['role'],'body':copy(actor['body'])},
             'clock':world['clock'],'days':days,'options':offered,
+            'accessible':{k:v for k,v in asdict(access).items() if k!='inaccessible_count'},
+            # Preserve active, dormant and contradictory structure. Do not
+            # expose other actors' private states or duplicate unissued acts
+            # as additional available period courses.
+            'situated':{k:v for k,v in asdict(situated).items() if k!='candidate_actions'},
+            'analytic_recruitment_not_actor_transparent_self_knowledge':True,
             'no_future_material_support_or_counterpart_assent_inferred':True,
             'not_individually_observed_future_actions':True}
 
