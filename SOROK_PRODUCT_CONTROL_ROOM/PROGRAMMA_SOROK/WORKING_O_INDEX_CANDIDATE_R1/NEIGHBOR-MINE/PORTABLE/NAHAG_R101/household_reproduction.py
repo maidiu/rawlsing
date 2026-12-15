@@ -76,12 +76,13 @@ class ContinuingHousehold(unittest.TestCase):
             action('mother','REST');action('mother','REST');action('mother','MOVE',object_ref='home')
             pre=nutrition();stock=held();nfeed=len(w()['material_feeding_events'])
             ctl['phase']='feed';x=r.step('mother')
-            self.assertEqual((x['attempt'],x['status']),('FEED' if expected else 'WAIT','PERFORMED'))
+            self.assertEqual((x['attempt'],x['status']),('FEED','PERFORMED' if expected else 'BLOCKED'))
             self.assertEqual(held(),stock-int(bool(expected)))
             self.assertEqual(len(w()['material_feeding_events']),nfeed+int(bool(expected)))
             if expected:self.assertGreater(nutrition(),pre)
+            else:self.assertLessEqual(nutrition(),pre)
             self.assertTrue(r.verify()['valid'])
-            row={'acquired':acquire,'inputs':inputs,'later_held_before':stock,'later_held_after':held(),'attempt':x['attempt'],'nutrition_before':pre,'nutrition_after':nutrition(),'workshop_food':w()['sites']['workshop']['food'],'father_account':w()['accounts']['father'],'neighbor_account':w()['accounts']['neighbor']}
+            row={'acquired':acquire,'inputs':inputs,'later_held_before':stock,'later_held_after':held(),'attempt':x['attempt'],'status':x['status'],'outcome':x.get('outcome'),'nutrition_before':pre,'nutrition_after':nutrition(),'workshop_food':w()['sites']['workshop']['food'],'father_account':w()['accounts']['father'],'neighbor_account':w()['accounts']['neighbor']}
             snap=(w(),r.ledger.actors());r.close();r=open_rt();self.assertEqual((w(),r.ledger.actors()),snap);self.assertTrue(r.verify()['valid'])
             print('R101_HOUSEHOLD',json.dumps(row,sort_keys=True),flush=True)
         finally:r.close()
