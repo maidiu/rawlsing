@@ -322,3 +322,22 @@ def test_joint_documentary_abduction(tmp_path,monkeypatch):
     full = examine(0,{"room":room,"seal":seal})
     assert full.after.revisions[-1].tests[0].conclusion=="NOT_CONTRADICTED"
     assert calls==[tuple("XWYPZ")]
+    # Reopen after the hall charter is known. The paid route exists but
+    # requires a library report denied by the uncovered instructor.
+    s.acquired.append(fixture.issue_followup(e,targets=tuple("XWYPQZ"))[0])
+    s.learn("XWYPQZ")
+    revised = correspondence(s)
+    revised["rent"] = replace(revised["circle"],axis="Q",target=s.refs["Q"],reading=s.meanings["Q"])
+    e["path"].unlink()
+    def retry(returned):
+        return investigate(s,discovery,b,documents=docs+[seal[0]],readings=rs+[seal[1]],
+            admitted=accepted,site="town",edition="test",as_of=5,stocks={"coin":1},
+            links=revised,correspondence="generated library condition",consult=lambda q:returned)
+    trial = retry(room)
+    assert trial.before.alternatives
+    assert trial.before.revisions[-1].tests[0].conclusion=="CONTRADICTED"
+    assert [q.slot for q in trial.questions]==["room"]
+    assert trial.explanations[0].residual==0
+    assert trial.after.revisions[-1].tests[0].conclusion=="NOT_CONTRADICTED"
+    with pytest.raises(Held,match="documentary question"):
+        retry((room[0],replace(room[1],term=replace(room[1].term,work="other procedure"))))

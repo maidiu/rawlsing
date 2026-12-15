@@ -440,6 +440,7 @@ class Question:
     issuer: str
     standing: str
     grounds: tuple  # alternative documentary derivations
+    work: str = ""
 
 
 @dataclass(frozen=True)
@@ -457,19 +458,43 @@ class Explanation:
     required: tuple
     # Conditional enabling histories, never actual performances.
     paths: tuple
+    # Counts still incompatible even granting all proposed substitutions.
+    residual: int
+    # Conditions on a route outside the measured focus still need testing.
+    untested: tuple
 
 
 def _questions(before, links, site, edition, as_of, documents, readings,
                admitted, stocks, committed, route_budget):
-    """Which missing co-recognitions together permit a marker-free path?
+    """Which missing recognitions together could remove the measured contradiction?
 
     Follow earlier offers even behind a conjectured acceptance, respecting
     the holder of each standing. Only admitted terms can ground analogies.
     """
     f,b = before.formation,before.fracture
-    if (not before.revisions or before.alternatives or
+    if (not before.revisions or
             before.revisions[-1].tests[0].conclusion!="CONTRADICTED"):
         return (),()
+    test = before.revisions[-1].tests[0]
+    if test.observation is None:
+        # Partial laws can force a contradiction without identifying its
+        # countercells. Do not take an arbitrary table as the explanation.
+        if before.alternatives:
+            return (),()
+        groups = {frozenset(b.markers):b.local.successes-b.local.covered}
+        total = b.local.successes
+        measured = set(b.markers)
+    else:
+        _,(total,low,_),counter = test.observation
+        groups = defaultdict(int)
+        measured = set(test.focus)
+        for row,n in counter:
+            states = dict(zip(test.focus,row))
+            denied = frozenset(r.axis for _,r in test.account.markers
+                               if r.axis in states and states[r.axis] in r.reading.negative)
+            groups[denied] += n
+        if sum(groups.values())!=low:
+            raise Held("countercells do not exhaust the observed lower bound")
     evidence = {r.term:(r,digest) for r,known,digest in f.archive if known}
     by_slot,peers,offers = defaultdict(list),defaultdict(list),defaultdict(list)
     acts = {}
@@ -524,7 +549,7 @@ def _questions(before, links, site, edition, as_of, documents, readings,
     questions,proposals = {},[]
     for law,grounds in paths.items():
         questions[law] = Question(site,edition,as_of,law.start,law.office,law.slot,
-                                  law.issuer,law.standing,tuple(grounds))
+                                  law.issuer,law.standing,tuple(grounds),law.work)
         precedent = grounds[0][4][0]
         proposals.append(Interpretation(precedent.document,precedent.excerpt,
                                          "hypothetical transfer only",law))
@@ -532,26 +557,48 @@ def _questions(before, links, site, edition, as_of, documents, readings,
                        as_of=as_of,stocks=stocks,demand=f.demand,admitted=admitted,committed=committed)
     edges = {k:step[1] for k,step in hypothetical.transmissions
              if type(step) is tuple and step[1] in questions}
-    forbidden = {k for k,r in links.items() if k in hypothetical.field.rules
-                 and r.axis in b.markers}
-    # Do not silently rely on unrelated unconfirmed rules.
-    forbidden.update(hypothetical.field.unknown-edges.keys())
-    if forbidden.intersection(committed):
-        return (),()
+    forbidden = hypothetical.field.unknown-edges.keys()
     access = hypothetical.field.options((f.demand,),forbidden=forbidden,budget=route_budget)
     if not access.exhaustive:
         raise Held("incomplete counterfactual routes")
-    minima = {}
+    options = []
     for route in access.routes:
         need = frozenset(edges[k] for k in route.activities if k in edges)
-        if not need or any(prev<need for prev in minima):
-            continue
-        for prev in tuple(minima):
-            if need<prev:
-                del minima[prev]
-        minima.setdefault(need,[]).append(hypothetical.trace(route))
-    explanations = tuple(Explanation(tuple(q for law,q in questions.items() if law in need),
-                                     tuple(traces)) for need,traces in minima.items())
+        markers = frozenset(r.axis for k,r in links.items()
+                            if k!=f.demand and k in route.activities)
+        compatible = frozenset(d for d in groups if not markers.intersection(d))
+        if need and compatible:
+            options.append((need,compatible,markers-measured,route))
+    return _explanations(questions,hypothetical,options,groups,
+                         total*before.discovery.tolerance,route_budget)
+
+
+def _explanations(questions,hypothetical,options,groups,allowed,budget):
+    from mastra.predict import monotone_boundary
+    relevant = set().union(*(need for need,_,_,_ in options))
+    laws = tuple(law for law in questions if law in relevant)
+    if not laws:
+        return (),()
+    cache = {}
+    def remaining(indices):
+        if indices not in cache:
+            if len(cache)>=budget:
+                return None
+            chosen = {laws[i] for i in indices}
+            covered = set().union(*(covers for need,covers,_,_ in options if need<=chosen))
+            cache[indices] = sum(n for key,n in groups.items() if key not in covered)
+        return cache[indices]
+    minima,_,todo = monotone_boundary(tuple(range(len(laws))),remaining,lambda n:n<=allowed)
+    if todo is not None:
+        raise Held("incomplete documentary explanation search")
+    explanations = []
+    for indices,residual in minima:
+        chosen = {laws[i] for i in indices}
+        paths = tuple((hypothetical.trace(route),unmeasured)
+                      for need,_,unmeasured,route in options if need<=chosen)
+        explanations.append(Explanation(tuple(questions[laws[i]] for i in indices),
+                         tuple(p for p,_ in paths),residual,tuple(u for _,u in paths)))
+    explanations = tuple(explanations)
     return tuple(dict.fromkeys(q for e in explanations for q in e.required)),explanations
 
 
@@ -625,6 +672,8 @@ def infer_recognition(q, docket, admitted):
     from dataclasses import asdict
     from hashlib import sha256
     import json
+    if q.work:
+        raise Held("register lacks work-specific rulings")
     h = docket.register
     positive,negative = _cases(docket,admitted,q.site,q.edition,q.as_of,q.office,q.slot,q.day)
     wanted = frozenset(((q.issuer,q.standing),))
@@ -697,13 +746,14 @@ def investigate(study, discovery, fracture, *, documents, readings, admitted,
         d,r = result
         t = r.term
         if (d.site!=site or d.published>as_of or d.ref!=r.document or
-                not isinstance(t,Recognition) or not t.start<=q.day<t.end or
+                not isinstance(t,Recognition) or not t.start<=q.day<t.end or t.work!=q.work or
                 (t.office,t.slot,t.issuer,t.standing)!=(q.office,q.slot,q.issuer,q.standing)):
             raise Held("return does not answer the documentary question")
         returns.append((q,d,r,(d,r) in admitted))
         if d not in documents:
             documents.append(d)
-        readings.append(r)
+        if r not in readings:
+            readings.append(r)
     # A proposal alone may expose sensitivity. Do not spend a new job on it.
     after = before
     if returns:
