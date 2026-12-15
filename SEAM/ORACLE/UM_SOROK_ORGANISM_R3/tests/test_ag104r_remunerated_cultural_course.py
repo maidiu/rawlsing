@@ -30,7 +30,9 @@ class RemuneratedCulturalCourse(unittest.TestCase):
                     if stage.get('household_amount') is not None:opts=[q for q in opts if q['earned_cash_basis'].get('amount')==stage['household_amount']]
                     return {'task':task,'practical_option_id':opts[0]['option_id']} if opts else {'task':task,'action':'WAIT'}
                 if p['actor']['id']=='b' and stage.get('speech'):
-                    return {'task':task,'action':'SPEAK','speech_intent':'Express a view of singing and wages.'}
+                    opts=[q for q in p['practical_options'] if q.get('project_id')=='speak-about-work' and q['operation']=='SPEAK']
+                    self.assertEqual(len(opts),1)
+                    return {'task':task,'practical_option_id':opts[0]['option_id'],'speech_intent':'Express a view of singing and wages.'}
                 if p['actor']['id']!='a':return {'task':task,'action':'WAIT'}
                 if stage.get('generation_later'):
                     opts=[q for q in p['practical_options'] if q.get('project_id')=='rest-after-song' and q['operation']=='REST']
@@ -154,6 +156,7 @@ class RemuneratedCulturalCourse(unittest.TestCase):
                 w['public_notices'].append({'id':'later-articulation','location':'workshop','public':True,
                     'effective_from':0,'effective_until':1000,'public_text':words[-1][len('articulation:'):],'public_terms':words})
             people=[adult(a,a.upper()) for a in ('a','b','c')]
+            if spoken:people[1]['projects']=[{'id':'speak-about-work','object':'Share a perspective on expressive work','means':['SPEAK'],'status':'active'}]
             if standing:
                 from um_sorok_organism.household_reproduction import POLICY as HOUSEHOLD_POLICY
                 w['accounts'].update({'a':0.,'b':.15,'household-purse':0.,'music_venue':.5 if mode=='standing_full' else .35})
@@ -410,6 +413,7 @@ class RemuneratedCulturalCourse(unittest.TestCase):
                 if spoken!='unseen':
                     at=r.ledger.world()[1]['clock']
                     r.register_sourcefree_recursive_encounter_paths({'grade':'SOURCEFREE_TEST_ONLY','source_ref':'actual other speech encounter','paths':[{'observer':'a','source_actor':'b','location':'home','from_clock':at,'through_clock':at+5,'hearing':spoken!='blocked','sound_path':'blocked' if spoken=='blocked' else 'audible','visual':True,'light':'lit','sightline':'unobstructed','facing':'source'}]})
+                self.assertEqual(r.step('b',requested_action='REST')['status'],'PERFORMED')
                 stage.update(choice=None,speech=True,speech_offers=[])
                 if spoken=='forge':
                     before=(r.ledger.world(),r.ledger.actors(),r.ledger.events())
