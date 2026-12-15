@@ -1,4 +1,4 @@
-name: M2 SHARED-MATERIAL-3 ordinary state cultural occasion
+name: M2 SHARED-MATERIAL-4 ordinary-object absence cultural court
 on:
   push:
     branches:
@@ -14,14 +14,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 046d8fafb71c3f7a5ad50fa1d352041b7acc41a4
+          ref: ca2ce1533226bfdc90a62b2512eaeaebbf579519
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - name: exact immutable candidate
         run: |
-          test "$(git rev-parse HEAD)" = 046d8fafb71c3f7a5ad50fa1d352041b7acc41a4
+          test "$(git rev-parse HEAD)" = ca2ce1533226bfdc90a62b2512eaeaebbf579519
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/ordinary_route_interruptions.py)" = 4b6edc61ba951428c86c98e62975b0fc861e734c
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/ordinary_mobility.py)" = 69b09ac4b63d71ee86dc133f2b629539ca1edbf8
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py)" = 214a79297e71db40236a0ccb152eedccc3c15749
@@ -68,16 +68,16 @@ jobs:
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_m2_fare_succession.py)" = 81e59103770e513203d4be63f769f093715766a5
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/practical_inquiry.py)" = e37caec1fbcf11b48f32779185a46ec54f8ce95c
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_m2_fare_cultural_life.py)" = 8a1b341136760cdc8fe93865926125523103766b
-          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/material_objects.py)" = 73c3e8e7b12d82b3606cbf222828b9315f3933de
-          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/material_conjunction.py)" = 80fd2e4421379f5b818281aa2a5f199b993d98b4
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/material_objects.py)" = ff2e37a7c19bcfd9bf95b839ccd86ce3cdcd19d6
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/material_conjunction.py)" = 1ae7ace0f0eb5112943aed3f49e67904b9fe4553
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/originary_world.py)" = 0920fb808d7bab9e7cfba52a1ff8c8b736c6c053
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_m2_shared_material_consequence.py)" = 482cf09c8598234bcbb9cae362cb0f2003ecae55
-          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_m2_shared_material_cultural_context.py)" = d689006b58c06a877b73680c89462ceccc5539a8
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_m2_shared_material_cultural_context.py)" = ee70915cb50f5cb1d20ba31de12799b577c4eaf2
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_m2_artifact_departure.py)" = b5a52564a187bbb5ce0d7efdea6444461947bcb3
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/institutional_lifecycle.py)" = 1917099d9d600de3630968a81bd7f7d380ecca46
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_m2_lifecycle_succession.py)" = 39bd037675a0df12864e6cbf3c1c52ac2c82083f
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_m2_composed_material_life.py)" = 19ec9c2bab2ee9a0c09b15b93bd2183efe68c5e8
-          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/ordinary_occasions.py)" = b558cb1feee58181141e0e1f93abf09eabe9ed41
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/ordinary_occasions.py)" = 811d735318fa8805b9c737082cdae2607669dc4e
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_m2_open_occasion_issuance.py)" = 95a1d12d867e8794648103b8532abd4168e85034
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_m2_adult_object_speech.py)" = 7c89036ba5ad5c1754637753f735a6ca99c84ecf
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_m2_shared_sensory_field.py)" = cf4aa35557aa3e3658b6e62e11f3456494aa3b0e
