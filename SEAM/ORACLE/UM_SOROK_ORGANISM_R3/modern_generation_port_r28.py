@@ -1263,8 +1263,80 @@ def historical_destination_fallback_view(packet,*,destinations=True,procurement=
     return result
 
 
+def valid_course_affect_matches(matches):
+    return (isinstance(matches,list) and 1<=len(matches)<=4
+                    and all((exact_keys(m,("ref","orientation")) and text(m["ref"],512) or
+                             exact_keys(m,("expectation_ref","orientation")) and text(m["expectation_ref"],512))
+                        and m["orientation"] in ("APPROACH","WITHHOLD","NO_DIRECT_TENDENCY") for m in matches)
+                    and len({canonical(m) for m in matches})==len(matches)
+                    and len({m["ref"] for m in matches if "ref" in m})==sum("ref" in m for m in matches))
+
+
+def prospective_policy_check(rules):
+    """Conditional policy over native current offers, not a schedule."""
+    require(type(rules) is list and len(rules)<=8,"GEN_PROSPECTIVE_RULES")
+    for rule in rules:
+        require(exact_keys(rule,("scope","operation","course"),("source_ref","project_ref","location","recipient_ref","material_food_source","course_affect_matches"))
+                and rule["scope"] in ("RELEASE","ORDINARY_COMPANY","ORDINARY_OWN")
+                and text(rule["operation"],80) and rule["course"] in ("REMUNERATED_CULTURAL","OTHER")
+                and all(text(rule[k]) for k in ("source_ref","project_ref","location") if k in rule),"GEN_PROSPECTIVE_RULE")
+        if rule["course"]=="REMUNERATED_CULTURAL":
+            require(rule["scope"]=="ORDINARY_OWN" and rule["operation"]=="SING","GEN_PROSPECTIVE_PAID_SCOPE")
+        if "recipient_ref" in rule:
+            require(rule["course"]=="OTHER" and rule["scope"] in ("ORDINARY_OWN","RELEASE")
+                    and rule["operation"] in ("CARE","FEED") and text(rule["recipient_ref"]),"GEN_PROSPECTIVE_PARTICULAR_CARE")
+        if "material_food_source" in rule:
+            require("recipient_ref" in rule and rule["operation"]=="FEED" and rule["material_food_source"] in FOOD_SOURCE_VALUES,"GEN_PROSPECTIVE_FOOD_SOURCE")
+        if "course_affect_matches" in rule:
+            # Same selector grammar as native detailed practical policy.
+            require(valid_course_affect_matches(rule["course_affect_matches"]),"GEN_PROSPECTIVE_AFFECT_MATCH")
+
+
+def _prospective_affects_match(packet,row,matches):
+    """Match different own affects on ONE freshly qualified course alternative."""
+    q=row["option"];aid=packet["actor"]["id"];pid=q.get("project_ref");site=q.get("location")
+    if not text(pid) or q.get("actor")!=aid or q.get("start_clock")!=packet["clock"]:return False
+    alternatives=[x.get("course_affective_organizations",[]) for x in row.get("situated_course_alternatives",[])]
+    if q.get("remunerated_period_basis"):
+        alternatives=[q.get("course_affective_organizations",[])]
+    def qualifies(affects):
+        if not isinstance(affects,list):return False
+        used=set()
+        for m in matches:
+            rows=[a for a in affects if isinstance(a,dict) and
+                  (a.get("id")==m["ref"] if "ref" in m else a.get("expectation_ref")==m["expectation_ref"] and a.get("course_orientation")==m["orientation"])]
+            if len(rows)!=1:return False
+            a=rows[0];b=a.get("basis",{});ref=a.get("id")
+            if (not isinstance(b,dict) or not text(ref) or not text(a.get("expectation_ref")) or ref in used or sum(isinstance(v,dict) and v.get("id")==ref for v in affects)!=1
+                    or a.get("actor")!=aid or a.get("project_ref")!=pid or a.get("course_orientation")!=m["orientation"]
+                    or b.get("project_ref")!=pid or b.get("location")!=site or b.get("expectation_ref")!=a.get("expectation_ref")):return False
+            used.add(ref)
+        return True
+    return sum(qualifies(a) for a in alternatives)==1
+
+
+def bind_prospective_policy(rules,packet):
+    prospective_policy_check(rules)
+    selected=[]
+    for rule in rules:
+        matches=[]
+        for row in packet.get("options",[]):
+            q=row["option"]
+            if (row["scope"]!=rule["scope"] or q["actor"]!=packet["actor"]["id"] or q["operation"]!=rule["operation"]
+                    or q["start_clock"]!=packet["clock"] or q["days"]!=packet["days"]):continue
+            if bool(q.get("remunerated_period_basis"))!=(rule["course"]=="REMUNERATED_CULTURAL"):continue
+            if any(q.get(k)!=rule[k] for k in ("source_ref","project_ref","location") if k in rule):continue
+            if "recipient_ref" in rule and row.get("particular_care_recipient_ref")!=rule["recipient_ref"]:continue
+            if "material_food_source" in rule and row.get("particular_feeding_means",{}).get("material_food_source")!=rule["material_food_source"]:continue
+            if "course_affect_matches" in rule and not _prospective_affects_match(packet,row,rule["course_affect_matches"]):continue
+            matches.append(q["option_id"])
+        if len(matches)==1 and matches[0] not in selected:selected.append(matches[0])
+    return selected
+
+
 def policy_check(policy):
-    require(exact_keys(policy,(),("actions","formation","expression","private_rehearsal","private_comparison","nondeclarative_representation")),"GEN_POLICY_SHAPE")
+    require(exact_keys(policy,(),("actions","formation","expression","private_rehearsal","private_comparison","nondeclarative_representation","prospective_courses")),"GEN_POLICY_SHAPE")
+    if "prospective_courses" in policy:prospective_policy_check(policy["prospective_courses"])
     if "nondeclarative_representation" in policy:
         require(not ({"private_rehearsal","private_comparison"}&set(policy)),"GEN_PRIVATE_SELECTION_CONFLICT")
         nondeclarative_policy_check(policy["nondeclarative_representation"])
@@ -1414,12 +1486,7 @@ def policy_check(policy):
         if "course_affect_matches" in rule:
             matches=rule["course_affect_matches"]
             require("option_match" in rule and rule.get("pool","practical_options")=="practical_options"
-                    and isinstance(matches,list) and 1<=len(matches)<=4
-                    and all((exact_keys(m,("ref","orientation")) and text(m["ref"],512) or
-                             exact_keys(m,("expectation_ref","orientation")) and text(m["expectation_ref"],512))
-                        and m["orientation"] in ("APPROACH","WITHHOLD","NO_DIRECT_TENDENCY") for m in matches)
-                    and len({canonical(m) for m in matches})==len(matches)
-                    and len({m["ref"] for m in matches if "ref" in m})==sum("ref" in m for m in matches),
+                    and valid_course_affect_matches(matches),
                     "GEN_COURSE_AFFECT_MATCH")
         if "exclude_affect" in rule:
             m=rule["exclude_affect"]
@@ -2797,6 +2864,10 @@ class ConditionalPolicy:
         else:self.unattributed_task_counts[task]+=1
         policy=self.policies.get(actor,{})
         retro=self.rehearsal if self.rehearsal and self.rehearsal["actor"]==actor else None
+        if task=="prospective_course_election":
+            selected=bind_prospective_policy(policy.get("prospective_courses",[]),packet)
+            self.routes["checkpoint_prospective_selected" if selected else "checkpoint_prospective_abstained"]+=1
+            return {"task":task,"selected_option_ids":selected}
         if task=="family_pathway_selection":
             require(self.family_choice is not None,"GEN_UNPLANNED_FAMILY_SELECTION")
             chosen=self.family_choice["pathway_id"]
@@ -3259,6 +3330,16 @@ class ModernDevelopmentOwner:
                 identity={"current_state":now.state_hash,"native_ledger_cut":value["ledger_cut"],
                           "reader":kind,"world_id":self.rt.world_id,
                           "maximum_segments":read["maximum_segments"]}
+            elif kind=="ACTOR_PROSPECTIVE_COURSES":
+                require(exact_keys(read,("kind","actor","days")) and type(read["days"]) is int
+                        and 1<=read["days"]<=30,"GEN_PROSPECTIVE_READ_BOUNDS")
+                from um_sorok_organism.prospective_course_selection import prospective_course_packet
+                world=self.rt.ledger.world(self.rt.world_id)[1]
+                value=prospective_course_packet(world,people[aid],read["days"])
+                require(value.get("actor",{}).get("id")==aid and value.get("clock")==now.clock
+                        and value.get("days")==read["days"],"GEN_PROSPECTIVE_READ_DIVERGENCE")
+                identity={"current_state":now.state_hash,"reader":kind,"world_id":self.rt.world_id,
+                          "not_an_election_or_future_option_authority":True}
             elif kind=="ACTUAL_EXPERIENCE":
                 require(exact_keys(read,("kind","actor","objective_ref")) and text(read["objective_ref"]),
                         "GEN_ANALYTIC_READ_SOURCE")
@@ -3327,6 +3408,14 @@ class ModernDevelopmentOwner:
                          "conditional_family_sources_analyst_only":family,
                          "family_stage_analyst_only":world.get("family_genesis",{}).get("stage"),
                          "actor_contexts":result,"period_refs":sorted(self.period_catalog),
+                         "prospective_course_policy_contract":{
+                             "actor_policy_field":"prospective_courses","maximum_rules":8,"read_kind":"ACTOR_PROSPECTIVE_COURSES",
+                             "read_days_bounds":[1,30],"scopes":["RELEASE","ORDINARY_COMPANY","ORDINARY_OWN"],
+                             "course_classes":["REMUNERATED_CULTURAL","OTHER"],
+                             "required_selector_fields":["scope","operation","course"],
+                             "optional_selector_fields":["source_ref","project_ref","location","recipient_ref","material_food_source","course_affect_matches"],
+                             "course_affect_matches":{"minimum":1,"maximum":4,"same_course":True,"expectation_ref_requires_existing_own_expectation":True},
+                             "empty_rules_mean_abstention":True,"not_preissued_future_option_ids":True},
                          "qualified_routine_windows":{key:[{
                             "source_ref":p["source_ref"],
                             "kind":p["kind"],"actor":p["actor"],
@@ -3352,6 +3441,14 @@ class ModernDevelopmentOwner:
         if p.interval is not None:
             require(exact_keys(p.interval,("mode","span")) and p.interval["mode"]=="ACTUAL" and
                     type(p.interval["span"]) is int and 1<=p.interval["span"]<=3650,"GEN_INTERVAL")
+        electing=[a for a,policy in c["policies"].items() if "prospective_courses" in policy]
+        if electing:
+            require(len(electing)<=16 and p.operation=="CONTINUE_ACTOR_LIFE" and p.interval is not None
+                    and (self.qualified_interval_cuts or p.interval["span"]<=30),"GEN_PROSPECTIVE_INTERVAL")
+            from um_sorok_organism.routine_sources import LIVED_CLASS
+            registry=self.rt.ledger.world(self.rt.world_id)[1].get("routine_source_registry",{})
+            require(not any(q.get("actor") in electing and registry.get(q.get("source_ref"),{}).get("evidence_class")==LIVED_CLASS
+                            for q in self.period_catalog.get(c.get("period_ref"),[])),"GEN_EXPLICIT_ACQUIRED_ELECTION_DOMAIN")
         if "period_ref" in c:
             require(p.interval is not None and c["period_ref"] in self.period_catalog,"GEN_PERIOD_REF")
         if "next_analytic_reads" in c:
@@ -3424,7 +3521,7 @@ class ModernDevelopmentOwner:
             return {"kind":kind,"status":"NOT_REALIZED_CONDITIONS_UNMET"}
         return {"kind":kind,"status":"CHILD_BORN","native":self.rt.realize_family_birth()}
 
-    def advance_interval(self,span,processes,*,birth_surface=False,principal=None):
+    def advance_interval(self,span,processes,*,birth_surface=False,principal=None,electing_actor_ids=()):
         """Reuse the joined owner's source windows and discontinuity reader.
 
         No independent calendar or invented event. Passive boundaries are
@@ -3432,11 +3529,13 @@ class ModernDevelopmentOwner:
         is held rather than silently erased by a speculative time budget.
         A planned birth is settled by the existing family operation.
         """
+        election_kw={"electing_actor_ids":list(electing_actor_ids)} if electing_actor_ids else {}
         if not self.qualified_interval_cuts:
-            out=self.rt.background(span,processes=processes)
+            out=self.rt.background(span,processes=processes,**election_kw)
             return [out],[latest_native_event(self.rt)]
         from um_sorok_organism.continuity_clock import (
-            qualify_mixed_history_schedule,qualified_recurrent_interval,next_discontinuity,MAX_HORIZON)
+            qualify_mixed_history_schedule,qualified_recurrent_interval,next_discontinuity,MAX_HORIZON,
+            _elected_history_baseline,_elected_history_limit)
         world=self.rt.ledger.world(self.rt.world_id)[1];target=world["clock"]+span
         require(not any(x.get("present") is True for x in world.get("neighbor_users",{}).values()),
                 "GEN_PRESENT_VISITOR_REQUIRES_LIVE_OWNER")
@@ -3445,6 +3544,9 @@ class ModernDevelopmentOwner:
         while world["clock"]<target:
             clock=world["clock"]
             end,active=qualified_recurrent_interval(world,schedule,clock,min(target,clock+MAX_HORIZON))
+            if electing_actor_ids:
+                end=_elected_history_limit(world,self.rt.ledger.actors(),electing_actor_ids,clock,end)
+                active,_=_elected_history_baseline(world,active,electing_actor_ids)
             boundary=next_discontinuity(world,self.rt.ledger.actors(),end-clock)
             if boundary:
                 kind=boundary["kind"];at=boundary["at"]
@@ -3455,7 +3557,7 @@ class ModernDevelopmentOwner:
                             "GEN_DUE_OCCASION_REQUIRES_EXPLICIT_SURFACE")
                 end=at
             require(end>clock,"GEN_ZERO_INTERVAL")
-            out=self.rt.background(end-clock,processes=active)
+            out=self.rt.background(end-clock,processes=active,**election_kw)
             evt=latest_native_event(self.rt)
             require(evt["id"]==out["receipt"] and evt["clock"]==end,"GEN_NATIVE_INTERVAL_RECEIPT")
             receipts.append(out);events.append(evt);world=self.rt.ledger.world(self.rt.world_id)[1]
@@ -3509,15 +3611,17 @@ class ModernDevelopmentOwner:
             self.db.commit()
             interval=None;interval_events=[]
             c=p.circumstances
-            if span:
-                intervals,interval_events=self.advance_interval(span,detached(self.period_catalog.get(c.get("period_ref"),[])),
-                    birth_surface=p.operation=="REALIZE_FAMILY_BIRTH",principal=p.participants[0])
-                interval=intervals[0] if len(intervals)==1 else {"segments":intervals}
-                require(interval_events[-1]["clock"]==expected.clock+span,"GEN_INTERVAL_RECEIPT_CLOCK")
             policy=ConditionalPolicy(c["policies"],c.get("rehearsal"),c.get("family"))
             old=self.rt.semantic
             step_event=None;out=None;family_result=None
+            electing=sorted(a for a,v in c["policies"].items() if "prospective_courses" in v)
             try:
+                if electing:self.rt.semantic=ValidatingSemanticService(policy)
+                if span:
+                    intervals,interval_events=self.advance_interval(span,detached(self.period_catalog.get(c.get("period_ref"),[])),
+                        birth_surface=p.operation=="REALIZE_FAMILY_BIRTH",principal=p.participants[0],electing_actor_ids=electing)
+                    interval=intervals[0] if len(intervals)==1 else {"segments":intervals}
+                    require(interval_events[-1]["clock"]==expected.clock+span,"GEN_INTERVAL_RECEIPT_CLOCK")
                 self.rt.semantic=ValidatingSemanticService(policy)
                 if p.operation=="CONTINUE_ACTOR_LIFE":
                     out=self.rt.step(p.participants[0]) # no injected action, target or coactor
@@ -3571,6 +3675,11 @@ def bind_checkpoint_expectation_sources(request,response,owner):
         if not isinstance(policies,dict):continue
         for aid,policy in policies.items():
             if not isinstance(policy,dict) or not isinstance(policy.get("actions",[]),list):continue
+            for rule in policy.get("prospective_courses",[]):
+                if not isinstance(rule,dict) or "course_affect_matches" not in rule:continue
+                policy_check(policy)
+                for match in rule["course_affect_matches"]:
+                    if "expectation_ref" in match:refs.setdefault(aid,set()).add(match["expectation_ref"])
             for rule in policy.get("actions",[]):
                 if not isinstance(rule,dict):continue
                 if "received_course_match" in rule:

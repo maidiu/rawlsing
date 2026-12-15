@@ -226,6 +226,7 @@ def _situated_course_context(world, actor, q, option):
                 or p.get('source_ref')!=q['source_ref'] or not p.get('recipient')):
             return result
         target=p['recipient']
+        result['particular_care_recipient_ref']=target
         if q['operation']=='FEED':
             food_origin=p.get('supply_origin')
             if food_origin not in ('GIVER_HELD_FOOD','SHARED_SITE_FOOD','MUTUAL_AID_FOOD'):return result
