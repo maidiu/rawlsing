@@ -4,7 +4,8 @@ from json import loads
 import pytest
 from B08_ECONOMY_FIXTURE import issue_followup
 from rawlsing_next.tests.test_pre553_learned_world_composition import _contract,_ref
-from rawlsing_next.pre553_empirical_objects import semantic_hash
+from rawlsing_next.pre553_empirical_objects import semantic_hash,canonical_json,exact_ref
+from mastra.inquiry import Study
 from mastra.direct import OWNER,CONTRACT,CEILING,Held,recover,receive
 from mastra.test_referrals import reports,account
 from mastra.referrals import Search,confront
@@ -55,6 +56,17 @@ def test_observed_local_reentry(tmp_path,monkeypatch):
         read()
     s.meanings["P"] = old
     assert read().ref==r.ref and s.calls==2
+    # A new study carries no previous decisions, intermediate job or solver
+    # state. Reuse the already opened generated retained products.
+    pin = exact_ref(loads(canonical_json(original.ingress.subject_ref)))
+    fresh = Study(s.cold,s.basis_ref,s.refs,s.meanings,s.positions)
+    fresh.acquired.append(s.acquired[-1])
+    fresh.learn("XWYZ")
+    fresh.learn("XWYP")
+    replay = receive(fresh,f,a,pos,expected=pin,contract=contract).receipt
+    assert replay.ref==r.ref and fresh.calls==0
+    with pytest.raises(Held,match="claim changed"):
+        receive(fresh,f,a,pos,expected=new.ingress.subject_ref,contract=contract)
     del s.panels[tuple("XWYP")]
     with pytest.raises(Held,match="observed local test"):
         read()

@@ -65,6 +65,9 @@ def receive(study,field,account,position,*,expected,contract):
     An old body alone never authorizes reuse. No lifecycle actions.
     """
     actual = recover(study,field,account,position)
-    if actual!=expected:
+    # A successor can carry just the externally pinned exact reference.
+    # It is compared to a fresh computation, never used as evidence.
+    current = actual.ingress.subject_ref if type(expected) is ExactRef else actual
+    if type(expected) not in (ExactRef,LocalClaim) or current!=expected:
         raise Held("direct claim changed since capture")
     return compose_direct_producer(contract,actual.ingress)
