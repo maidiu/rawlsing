@@ -100,6 +100,32 @@ def preproject_vocal_basis(actor, location, as_of):
     return max(rows,key=lambda r:(r['end_clock'],r['id'])) if rows else None
 
 
+def projected_preproject_practice(world,actor):
+    """Current read of the child's actually settled ordinary practice.
+
+    Keep ledger receipts unchanged. Non-preproject and fictional adult
+    practice retain their incumbent readers. A local receipt alone cannot
+    open a new bodily or vocal opportunity; exact earlier own exercise
+    and the separately settled material period must both stand.
+    """
+    rows=actor.get('practice_exposures',[])
+    if actor.get('role')!='child':return {'rows':list(rows),'qualified_refs':[]}
+    from collections import Counter
+    counts=Counter(q.get('id') for q in rows if type(q.get('id')) is str)
+    kept=[];refs=[]
+    for row in rows:
+        if not row.get('preproject_exercise_ref'):
+            kept.append(row);continue
+        ref=row.get('id');op=row.get('operation');site=row.get('location')
+        if type(ref) is not str or counts[ref]!=1:continue
+        anchor=preproject_exercise_basis(actor,op,site,row.get('preproject_exercise_ref'),row.get('start_clock'))
+        if (not anchor or anchor.get('event_ref')!=row.get('anchor_actual_event_ref')
+                or anchor.get('experience_ref')!=row.get('anchor_actual_experience_ref')):continue
+        if settled_aggregate_practice_witness(world,actor,ref) is None:continue
+        kept.append(row);refs.append(ref)
+    return {'rows':kept,'qualified_refs':sorted(refs)}
+
+
 def preproject_motor_readiness(actor):
     """Separate coarse modeled dose from counted, actually performed events.
 

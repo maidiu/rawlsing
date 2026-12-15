@@ -146,6 +146,9 @@ def _payment_rows(world,a,s,start,end):
                     'source':src,'start':first,'days':last-first})
                 or _q(row['actual_paid_model'])+_q(row['wage_arrears'])!=_q(row['wage_due_sourcefree_model'])):
             raise ValueError('EARNED_STANDING_AGGREGATE_SOURCE')
+        from .labor_dependency import qualified_aggregate_remunerated_contribution
+        if (world['work_regimes'][site].get('remunerated_operation')=='SING' or row.get('contribution_operation') is not None) and not qualified_aggregate_remunerated_contribution(world,row,end):
+            raise ValueError('EARNED_STANDING_UNQUALIFIED_AGGREGATE_REMUNERATED_CONTRIBUTION')
         append('AGGREGATE_WAGE:'+ref,'AGGREGATE_WAGE',row,last,row['actual_paid_model'],
                row['wage_due_sourcefree_model'],allocations[0]['id'])
     from .labor_dependency import _qualified_debts,ARREARS_POLICY

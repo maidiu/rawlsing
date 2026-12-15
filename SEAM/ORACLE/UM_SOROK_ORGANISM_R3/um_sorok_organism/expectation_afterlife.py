@@ -446,7 +446,7 @@ def possible_course_affect_revisions(actor,experience,event_ref):
             if pair is None:continue
             prefix=_course_revision_prefix(actor,*pair[0])
             dep=_course_reconstitution_basis(actor,b['target_affect_ref'],b['related_affect_ref'],event_ref,
-                    notices[0]['id'],prefix[-1] if prefix else None,use)
+                    source['id'],prefix[-1] if prefix else None,use)
             if dep is not None:out.append(dep)
             if len(out)>=8:break
     # Across settings, no unexercised pair is offered. Bind the exact
@@ -1791,6 +1791,28 @@ def _particular_received_comparison_basis(a,e,r,opts,b):
             'not_other_intention_or_automatic_relationship':True}
 
 
+def particular_received_scope(basis):
+    """Common recruitment scope, conserving the two historical source kinds."""
+    return basis.get('particular_received_sign_scope') or basis.get('particular_received_comparison_scope')
+
+
+def _direct_received_sign_scope(a,p,e,sign):
+    """The actor's exact received Other-sign, not an inference about the Other."""
+    if sign not in p.get('received_cue_refs',[]) or sign not in e.get('received_sign_refs',[]):return None
+    s=_one([q for q in e.get('personally_perceived_sign_sources',[]) if q.get('cue_ref')==sign])
+    if not s:return None
+    other=s.get('source_actor');kind=s.get('kind');loc=e.get('location')
+    if (not isinstance(other,str) or not other or other==a['id']
+            or not isinstance(kind,str) or not kind
+            or kind in ('coactor_present','material_object_present','public_notice_visible','visitor_vocal_partner')
+            or not isinstance(loc,str) or not loc):return None
+    exact=_one([q for q in p.get('lived_affect_signs_analytic_only',[]) if q.get('ref')==sign
+                and q.get('kind')==kind and q.get('source_actor')==other])
+    if not exact:return None
+    return {'other_ref':other,'contexts':[{'location':loc,'sign_kind':kind}],
+            'origin_event_refs':[e['event_ref']]}
+
+
 def particular_received_affect_solicited(scope,location,cues):
     """A fresh received sign, not person substitution or co-presence alone."""
     if scope.get('mode')==_PORTABLE_COMPARISON_MODE:
@@ -1883,7 +1905,7 @@ def _lived_affect_basis(owner,receipt,kind,sign=None,comparison=None,parent=None
     if material_course_scope_mode not in (None,'PARTICULAR_ACQUISITION_RELATION'):return None
     from .particular_practice_affect import SOURCE as PARTICULAR_PRACTICE, SCOPE as PRACTICE_SCOPE
     if kind!=PARTICULAR_PRACTICE and practice_source is not None:return None
-    if kind in ('RECEIVED_SIGN','EXERCISED_PREPROJECT_RECOVERY','OWN_SELECTED_HOUSEHOLD_COURSE','EXERCISED_LIVED_AFFECT_MOTIF',PARTICULAR_PRACTICE):
+    if kind in ('RECEIVED_SIGN','RECEIVED_PARTICULAR_OTHER_SIGN','EXERCISED_PREPROJECT_RECOVERY','OWN_SELECTED_HOUSEHOLD_COURSE','EXERCISED_LIVED_AFFECT_MOTIF',PARTICULAR_PRACTICE):
         if kind==PARTICULAR_PRACTICE:
             from .particular_practice_affect import sources,scope
             if comparison is not None or parent is not None or household_course is not None or not isinstance(practice_source,dict):return None
@@ -1919,6 +1941,12 @@ def _lived_affect_basis(owner,receipt,kind,sign=None,comparison=None,parent=None
         if not s or s.get('kind') in ('coactor_present','material_object_present','public_notice_visible','visitor_vocal_partner'):return None
         exact=_one([q for q in p.get('lived_affect_signs_analytic_only',[]) if q.get('ref')==sign and q.get('kind')==s.get('kind') and q.get('source_actor')==s.get('source_actor')])
         if not exact:return None
+        if kind=='RECEIVED_PARTICULAR_OTHER_SIGN':
+            if parent is not None or comparison is not None or household_course is not None:return None
+            scope=_direct_received_sign_scope(a,p,e,sign)
+            if scope is None:return None
+            b['particular_received_sign_scope']=scope
+            b['not_other_intention_or_automatic_relationship']=True
         b['cue_terms']=sorted({str(t).lower() for t in [s.get('kind'),*exact.get('tags',[])] if t})
         # Some older episode projections retain tags separately. Use only
         # personally received event tags, not a hidden physical property.
@@ -2147,6 +2175,13 @@ def _lived_affect_basis(owner,receipt,kind,sign=None,comparison=None,parent=None
             if (remembered.get('location')!=e['location'] or not field
                     or remembered.get('other_ref') in field['perceived_other_refs']):return None
             b['remembered_addressed_affect_scope']=copy(remembered)
+        direct=old.get('particular_received_sign_scope')
+        if direct is not None:
+            if kind=='RECEIVED_SIGN':
+                source=_one([q for q in p.get('lived_affect_signs_analytic_only',[]) if q.get('ref')==sign])
+                if not source or not particular_received_affect_solicited(direct,e['location'],[source]):return None
+            elif kind not in ('PRIVATE_COMPARISON','NONDECLARATIVE_REPRESENTATION'):return None
+            b['particular_received_sign_scope']=copy(direct)
         particular=old.get('particular_received_comparison_scope')
         if particular is not None:
             # Preserve the prior particularity even if privately revalued
@@ -2180,7 +2215,7 @@ def _lived_affect_scope(b):
     if isinstance(practice,dict):return {'locations':[practice['location']]}
     ensemble=b.get('ensemble_affect_scope')
     if isinstance(ensemble,dict):return {'locations':[ensemble['location']]}
-    particular=b.get('particular_received_comparison_scope')
+    particular=particular_received_scope(b)
     if isinstance(particular,dict):
         return {'locations':sorted({q['location'] for q in particular['contexts']}),
                 **({} if particular.get('mode')==_PORTABLE_COMPARISON_MODE
@@ -2444,6 +2479,12 @@ def possible_lived_affects(actor,experience,event_ref,selected=None,private_comp
     for b in particular_material_offers:
         if len(offers)>=17:break
         append(b)
+    # Preserve the established generic and particular material prefix. A
+    # personally identified Other may instead become a particular concern;
+    # no automatic preference for particularity over lawful generalization.
+    for c in cues[:8]:
+        if len(offers)>=17:break
+        append(_lived_affect_basis(actor,receipt,'RECEIVED_PARTICULAR_OTHER_SIGN',sign=c['id']))
     return offers[:17]
 
 

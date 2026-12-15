@@ -257,6 +257,108 @@ def recurrent_formation_standing(owner,formation):
     return claim in recurrent_formation_sources(owner,formation.get('event'),formation.get('experience_ref'))
 
 
+def _symbolic_target_basis(formation,site):
+    """An acquired recurrent power or a further actually formed power.
+
+    The second entrance has already undergone symbolic participation and
+    distinct independently performed receiving activity. Neither grants
+    present permission, nor substitutes the earlier articulation for a new one.
+    """
+    recurrent=formation.get('recurrent_configuration_basis')
+    participation=formation.get('symbolic_participation_basis')
+    if recurrent is not None and participation is not None:return None,None
+    b=recurrent if recurrent is not None else participation
+    if not isinstance(b,dict) or b.get('location')!=site or type(b.get('clock')) is not int:return None,None
+    kind='RECURRENT_CONFIGURATION' if recurrent is not None else 'ACTUALLY_FORMED_SYMBOLIC_PARTICIPATION'
+    return b,kind
+
+
+def _symbolic_recognition_target_row(actor,ref,f,site,clock,stands):
+    formation=f.get('historical_formation') or {}
+    b,kind=_symbolic_target_basis(formation,site)
+    if (b is None or b['clock']>=clock or f.get('id')!=ref or f.get('actor')!=actor['id']
+            or f.get('origin')!=[b.get('event_ref')]
+            or formation.get('event')!=b.get('event_ref')
+            or formation.get('experience_ref')!=b.get('experience_ref')):return None
+    ep=[e for e in actor.get('lived_genesis_episodes',[]) if e.get('actor')==actor['id']
+        and e.get('id')==b.get('current_episode_ref') and e.get('event_ref')==b['event_ref']
+        and e.get('experience_ref')==b['experience_ref'] and e.get('clock')==b['clock']]
+    if len(ep)!=1 or not stands(f):return None
+    semantic={k:copy(f.get(k)) for k in ('kind','content','object','cues','enables','tendencies')}
+    row={'form_ref':ref,'form_meaning_digest':digest(semantic),
+         'personal_meaning':semantic,'formation_digest':digest(formation),
+         'origin_episode_ref':ep[0]['id'],'origin_event_ref':ep[0]['event_ref'],'origin_clock':ep[0]['clock']}
+    if kind=='RECURRENT_CONFIGURATION':
+        hypotheses=_recurrence_at_receipt(actor,b['event_ref'],b['experience_ref'],b['clock'],site)
+        exact=[q for q in hypotheses if digest(q)==b.get('recurrence_hypothesis_digest')]
+        if len(exact)!=1:return None
+        return {**row,'recurrent_configuration':copy(exact[0]['recurring_configuration']),
+                'recurrence_hypothesis_digest':digest(exact[0])}
+    use=b.get('source_use')
+    if (not isinstance(use,dict) or not isinstance(use.get('id'),str)
+            or not all(isinstance(b.get(k),str) and b[k] for k in
+                ('id','source_event_ref','source_episode_ref','mediator_ref','target_ref','receiving_operation'))
+            or b.get('receiving_operation')!=ep[0].get('actor_felt_attempt')):return None
+    prior={k:copy(b.get(k)) for k in ('id','source_event_ref','source_episode_ref',
+        'mediator_ref','target_ref','receiving_operation')}
+    prior['source_use_ref']=use['id']
+    for key in ('mediator_meaning','target_meaning'):
+        meaning=b.get(key)
+        if isinstance(meaning,str):
+            prior[key]=meaning[:512]
+            if len(meaning)>512:prior[key+'_excerpt']=True
+    return {**row,'source_kind':kind,'prior_symbolic_participation':prior}
+
+
+def _bounded_symbolic_targets(targets,limit,only_targets):
+    """Conserve the incumbent recurrence roster and one further-generation offer.
+
+    This is a bounded semantic opportunity, not psychological ranking.
+    Requalification of explicitly selected old targets does not use a live reserve.
+    """
+    ordered=sorted(targets,key=lambda q:(-q['origin_clock'],q['form_ref']))
+    if only_targets is not None:return ordered[:limit]
+    earlier=[q for q in ordered if 'source_kind' not in q]
+    further=[q for q in ordered if q.get('source_kind')=='ACTUALLY_FORMED_SYMBOLIC_PARTICIPATION']
+    if not further or not earlier or limit<2:return ordered[:limit]
+    keep=earlier[:limit-1]+further[:1]
+    keep+=further[1:1+max(0,limit-len(keep))]
+    return sorted(keep,key=lambda q:(-q['origin_clock'],q['form_ref']))
+
+
+def symbolic_recontact_reserve(actor,targets,roster,site,clock,words_digest,stands,*,limit=4):
+    if limit<2 or not roster or not targets:return roster
+    by_ref={q['form_ref']:q for q in targets}
+    existing={q['form_ref'] for q in roster}
+    omitted=set(by_ref)-existing
+    if not omitted:return roster
+    found=[]
+    for ref,f in actor.get('forms',{}).items():
+        formation=f.get('historical_formation') or {}
+        b=formation.get('symbolic_recognition_basis')
+        if not isinstance(b,dict) or f.get('actor')!=actor['id'] or f.get('id')!=ref:continue
+        if f.get('lifecycle','ACTIVE')=='ENDED':continue
+        if b.get('location')!=site or b.get('words_digest')!=words_digest:continue
+        origin_clock=b.get('clock')
+        if type(origin_clock) is not int or origin_clock>=clock:continue
+        refs=formation.get('source_form_refs',[])
+        if not isinstance(refs,list) or any(not isinstance(x,str) for x in refs):continue
+        missing=sorted(set(refs)&omitted)
+        if not missing or not stands(f):continue
+        found.extend((-origin_clock,ref,target) for target in missing)
+    if not found:return roster
+    selected=by_ref[min(found)[2]]
+    # Prefer displacement within the same source family, conserving the
+    # incumbent recurrent/further-generation representation where possible.
+    keep=list(roster)
+    if len(keep)>=limit:
+        family=selected.get('source_kind','RECURRENT_CONFIGURATION')
+        positions=[i for i,q in enumerate(keep) if q.get('source_kind','RECURRENT_CONFIGURATION')==family]
+        keep.pop(positions[-1] if positions else -1)
+    keep.append(selected)
+    return sorted(keep,key=lambda q:(-q['origin_clock'],q['form_ref']))
+
+
 def symbolic_recognition_sources(owner,event,experience_ref,words,sign_ref,*,limit=4,only_targets=None):
     """Actual addressed words and earlier acquired recurrent organizations.
 
@@ -279,41 +381,18 @@ def symbolic_recognition_sources(owner,event,experience_ref,words,sign_ref,*,lim
     if len(addresses)!=1:return []
     address=addresses[0];clock=address['clock'];site=address['location']
     if not isinstance(clock,int):return []
-    episodes=actor.get('lived_genesis_episodes',[])
-    # Only powers already constituted before this encounter qualify.
-    # The full native earlier recurrence is retained as historical material,
-    # not flattened to an approach/withhold score.
+    # Both earlier recurrent and actually further-formed powers may be
+    # ingredients of a new personally received articulation. No word
+    # similarity, doctrinal recognition or compulsory uptake is inferred.
     targets=[]
     stands=historical_form_standing_reader(actor)
     for ref,f in sorted(actor.get('forms',{}).items()):
         if only_targets is not None and ref not in only_targets:continue
-        formation=f.get('historical_formation') or {}
-        b=formation.get('recurrent_configuration_basis')
-        if (not isinstance(b,dict) or b.get('location')!=site or type(b.get('clock')) is not int
-                or b['clock']>=clock or f.get('id')!=ref
-                or f.get('origin')!=[b.get('event_ref')]
-                or formation.get('event')!=b.get('event_ref')
-                or formation.get('experience_ref')!=b.get('experience_ref')
-                or (only_targets is None and f.get('lifecycle','ACTIVE')=='ENDED')):continue
-        ep=[e for e in episodes if e.get('actor')==actor['id'] and e.get('id')==b.get('current_episode_ref')
-            and e.get('event_ref')==b['event_ref'] and e.get('experience_ref')==b['experience_ref']
-            and e.get('clock')==b['clock']]
-        if len(ep)!=1 or not stands(f):continue
-        hypotheses=_recurrence_at_receipt(actor,b['event_ref'],b['experience_ref'],b['clock'],site)
-        exact=[q for q in hypotheses if digest(q)==b.get('recurrence_hypothesis_digest')]
-        if len(exact)!=1:continue
-        # Semantic content and tendencies constitute the power. Current
-        # scope/lifecycle are not substituted for its historical substance.
-        semantic={k:copy(f.get(k)) for k in ('kind','content','object','cues','enables','tendencies')}
-        targets.append({'form_ref':ref,'form_meaning_digest':digest(semantic),
-                        'personal_meaning':semantic,'formation_digest':digest(formation),
-                        'origin_episode_ref':ep[0]['id'],'origin_event_ref':ep[0]['event_ref'],
-                        'origin_clock':ep[0]['clock'],'recurrent_configuration':copy(exact[0]['recurring_configuration']),
-                        'recurrence_hypothesis_digest':digest(exact[0])})
-    # Offer a bounded genuinely plural field. A source may be inhibited or
-    # not presently recruited. No ranking by perceived ideological affinity.
-    targets.sort(key=lambda q:(-q['origin_clock'],q['form_ref']))
-    targets=targets[:limit]
+        if only_targets is None and f.get('lifecycle','ACTIVE')=='ENDED':continue
+        row=_symbolic_recognition_target_row(actor,ref,f,site,clock,stands)
+        if row:targets.append(row)
+    roster=_bounded_symbolic_targets(targets,limit,only_targets)
+    targets=symbolic_recontact_reserve(actor,targets,roster,site,clock,digest(words),stands,limit=limit) if only_targets is None else roster
     if not targets:return []
     b={'actor':actor['id'],'event_ref':event,'experience_ref':experience_ref,'clock':clock,
        'location':site,'current_sign_ref':sign_ref,'address_ref':address['id'],
@@ -334,6 +413,28 @@ def possible_symbolic_recognitions(actor,experience,event):
                 or q.get('clock')!=experience.get('clock') or q.get('location')!=experience.get('location')):continue
         out.extend(symbolic_recognition_sources(actor,event,experience['ref'],q.get('spoken_text'),q.get('id')))
     return out[:4]
+
+
+def symbolic_scope_available(form,location):
+    """Genesis site is a historical source bound, not a mutable scope."""
+    formation=form.get('historical_formation') or {}
+    bases=[formation[k] for k in ('symbolic_recognition_basis','symbolic_participation_basis') if k in formation]
+    if not bases:return True
+    if len(bases)!=1 or not isinstance(bases[0],dict):return False
+    site=bases[0].get('location')
+    return isinstance(site,str) and bool(site) and location==site
+
+
+def attach_exact_symbolic_offers(packet,key,offers,*,raw_cap=128000):
+    """Transport complete issued rows; never alter target sets or basis IDs."""
+    from .types import canonical
+    if not offers or key in packet:return packet
+    rows=[];out=packet
+    for row in offers:
+        trial={**packet,key:rows+[row]}
+        if len(canonical(trial).encode('utf-8'))<=raw_cap:
+            rows=rows+[row];out=trial
+    return out
 
 
 def symbolic_recognition_standing(owner,form,formation):
@@ -365,7 +466,7 @@ def symbolic_recognition_standing(owner,form,formation):
             or [q['ref'] for q in formation.get('prior_episodes',[])]!=list(dict.fromkeys(targets[ref]['origin_episode_ref'] for ref in refs))
             or [q['ref'] for q in formation.get('received_signs',[])]!=[b['current_sign_ref']]
             or form.get('kind')!='MEDIATOR' or form.get('enables')!=[] or form.get('tendencies')
-            or formation.get('qualified_operations')!=[] or form.get('scope')!={'locations':[b['location']]}
+            or formation.get('qualified_operations')!=[]
             or form.get('cues')!=['speech'] or formation.get('activity_refs') or formation.get('new_undertaking_ref')
             or formation.get('retained_prior_episode_dependency') is not True
             or formation.get('retained_current_receipt_dependency') is not True):return False
@@ -528,8 +629,8 @@ def symbolic_participation_sources(owner,event,experience_ref,*,expected=None):
                     or digest(f.get('content'))!=row.get('mediator_meaning_digest')):continue
             # Check historical direction before recursive source readers.
             target_basis=forms[target].get('historical_formation') or {}
-            rb=target_basis.get('recurrent_configuration_basis') or {}
-            if type(rb.get('clock')) is not int or rb['clock']>=b['clock']:continue
+            rb,_=_symbolic_target_basis(target_basis,site)
+            if rb is None or rb['clock']>=b['clock']:continue
             if not historical_form_standing(actor,f) or not _historical_symbolic_edge(actor,row,j):continue
             uses=project_free_formation_source_rows(actor,forms[target],site,clock,[prior['id']])
             if len(uses)!=1:continue
@@ -567,7 +668,7 @@ def symbolic_participation_standing(owner,form,formation):
             or [q.get('ref') for q in formation.get('prior_episodes',[])]!=[b.get('source_episode_ref')]
             or [q.get('ref') for q in formation.get('received_signs',[])]!=b.get('current_sign_refs')
             or formation.get('qualified_operations')!=[b.get('receiving_operation')]
-            or form.get('kind')!='TENSION' or form.get('scope')!={'locations':[b.get('location')]}
+            or form.get('kind')!='TENSION'
             or formation.get('retained_prior_episode_dependency') is not True
             or formation.get('retained_current_receipt_dependency') is not True
             or formation.get('activity_refs') or formation.get('new_undertaking_ref')):return False

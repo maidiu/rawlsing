@@ -2553,9 +2553,9 @@ class ConstitutiveRuntime:
             cultural_revision_candidates=possible_reference_revision(
                 actors[aid],experience,objective_ref)
             conserve_reciprocated_vocal_turn(
-                actors[aid],experience,objective_ref)
+                actors[aid],experience,objective_ref,world=world)
             vocal_development_candidates=possible_vocal_coordination(
-                actors[aid],experience,objective_ref)
+                actors[aid],experience,objective_ref,world=world)
             # A model must not invent the child's remembered language or a
             # bodily benefit. Use actual material before/after body plus a
             # sign personally received to propose—not yet admit—one modest
@@ -2711,6 +2711,13 @@ class ConstitutiveRuntime:
             recurrence_context=situated_recurrence_context(actors[aid],experience,objective_ref)
             recurrent_formations=recurrent_formation_sources(actors[aid],objective_ref,experience['ref'],
                                                                hypotheses=recurrence_context) if recurrence_context else []
+            from .historical_formation import possible_compared_formed_exercises,world_qualified_formation_view
+            compared_exercises=[]
+            if private_rehearsal and private_rehearsal.get('comparison_sources'):
+                from .historical_formation import enrich_compared_formed_exercises
+                comparison_view=world_qualified_formation_view(world,actors[aid])
+                compared_exercises=enrich_compared_formed_exercises(comparison_view,
+                    possible_compared_formed_exercises(comparison_view,experience,objective_ref,private_rehearsal))
             development_packet={'actor':{'id':aid,'role':actors[aid]['role'],
                 'body':copy(actors[aid]['body']),'location':actors[aid]['location']},
                 'clock':world['clock'],'experience':experience,
@@ -2959,7 +2966,8 @@ class ConstitutiveRuntime:
                     'objective_event_ref':objective_ref},
                 'grade':'SOURCEFREE_DEVELOPMENTAL_HYPOTHESIS'}
             from .recurrence_context import attach_recurrence_context
-            from .historical_formation import without_apprehension_projections,attach_apprehension_projections
+            from .historical_formation import (without_apprehension_projections,attach_apprehension_projections,
+                attach_comparison_formation_offers,require_issued_compared_formed_exercises)
             if formation_sources:
                 development_packet['historically_exercised_formation_sources']=without_apprehension_projections(formation_sources)
             development_packet=attach_recurrence_context(development_packet,recurrence_context)
@@ -2970,19 +2978,13 @@ class ConstitutiveRuntime:
                 enriched={**development_packet,'historically_possible_recurrent_formations':recurrent_formations}
                 if len(canonical(enriched).encode('utf-8'))<=128000:development_packet=enriched
             issued_recurrent_formations=development_packet.get('historically_possible_recurrent_formations',[])
-            from .slow_recurrence import possible_symbolic_recognitions
+            from .slow_recurrence import possible_symbolic_recognitions,attach_exact_symbolic_offers
             recognition=possible_symbolic_recognitions(actors[aid],experience,objective_ref)
-            if recognition:
-                from .types import canonical
-                enriched={**development_packet,'historically_possible_symbolic_recognitions':recognition}
-                if len(canonical(enriched).encode('utf-8'))<=128000:development_packet=enriched
+            development_packet=attach_exact_symbolic_offers(development_packet,'historically_possible_symbolic_recognitions',recognition)
             issued_symbolic_recognitions=development_packet.get('historically_possible_symbolic_recognitions',[])
             from .slow_recurrence import possible_symbolic_participations
             symbolic_participations=possible_symbolic_participations(actors[aid],experience,objective_ref)
-            if symbolic_participations:
-                from .types import canonical
-                enriched={**development_packet,'historically_possible_symbolic_participations':symbolic_participations}
-                if len(canonical(enriched).encode('utf-8'))<=128000:development_packet=enriched
+            development_packet=attach_exact_symbolic_offers(development_packet,'historically_possible_symbolic_participations',symbolic_participations)
             issued_symbolic_participations=development_packet.get('historically_possible_symbolic_participations',[])
             issued_work_care_obstructions=issue_world_work_care_obstructions(world,actors[aid],experience,objective_ref)
             if issued_work_care_obstructions:
@@ -3005,6 +3007,14 @@ class ConstitutiveRuntime:
                 if len(canonical(enriched).encode('utf-8'))<=128000:
                     development_packet=enriched
                     issued_care_explorations+=issued_plural_care_configurations
+            from .historical_formation import (exercised_private_integration_sources,require_issued_private_integration,
+                enrich_private_integration_comparison_sources)
+            private_integration=exercised_private_integration_sources(actors[aid],objective_ref,experience['ref'])
+            if private_integration:
+                private_integration=enrich_private_integration_comparison_sources(
+                    world_qualified_formation_view(world,actors[aid]),private_integration)
+            development_packet=attach_comparison_formation_offers(
+                development_packet,compared_exercises,private_integration)
             if formation_sources:
                 development_packet=attach_apprehension_projections(development_packet,formation_sources)
             recurrent_ids={q['id'] for q in development_packet.get('historically_possible_recurrent_work_care_concerns',[])}
@@ -3012,6 +3022,8 @@ class ConstitutiveRuntime:
                                        if b['id'] in recurrent_ids] if recurrent_ids else []
             proposal=self.semantic.proposal('development',development_packet)
             developmental_candidates=copy(proposal['candidates'])
+            require_issued_compared_formed_exercises(developmental_candidates,development_packet)
+            require_issued_private_integration(developmental_candidates,development_packet.get('historically_exercised_private_integration_sources',[]))
             require_regulation_admission_sources(world,actors[aid],developmental_candidates)
             require_vocal_livelihood_ancestry(world,actors[aid],developmental_candidates)
             require_world_qualified_formation_ancestry(world,actors[aid],developmental_candidates)
@@ -3028,7 +3040,7 @@ class ConstitutiveRuntime:
                     })
             developmental[aid]=admit(actors[aid],experience,objective_ref,
                                     developmental_candidates,
-                                    issued_trial=issued_trial,issued_relation_revisions=relation_revisions,issued_lived_affects=lived_affects,issued_course_affect_revisions=course_affect_revisions,issued_related_self=related_self,issued_received_courses=received_courses,issued_affective_motifs=affective_motifs,issued_aggregate_practice_sources=aggregate_sources,issued_ordinary_course_end_bases=course_end_bases,issued_ordinary_course_takeups=course_takeups,issued_co_regulation=care_genesis,issued_plural_care=plural_care_genesis,issued_reopened_care=renewed_relational_possibility,issued_co_regulation_revision=care_revision,issued_exercised_coregulation_sources=coregulation_sources,issued_vocal_livelihood_sources=vocal_livelihood,issued_vocal_reproduction_sources=vocal_reproduction,issued_material_cultural_interactivity=material_cultural_interactivity,issued_material_cultural_reconstitutions=material_reconstitutions,issued_contextual_meanings=contextual_meanings,**({'issued_recurrent_formations':issued_recurrent_formations} if issued_recurrent_formations else {}),**({'issued_symbolic_recognitions':issued_symbolic_recognitions} if issued_symbolic_recognitions else {}),**({'issued_symbolic_participations':issued_symbolic_participations} if issued_symbolic_participations else {}),**({'issued_recurrent_work_care':issued_recurrent_work_care} if issued_recurrent_work_care else {}),**({'issued_work_care_obstructions':issued_work_care_obstructions} if issued_work_care_obstructions else {}),**({'issued_care_explorations':issued_care_explorations} if issued_care_explorations else {}),**statement_method_issuers(regulatory_methods,routine_revisions,method_sources))
+                                    vocal_world=world,issued_trial=issued_trial,issued_relation_revisions=relation_revisions,issued_lived_affects=lived_affects,issued_course_affect_revisions=course_affect_revisions,issued_related_self=related_self,issued_received_courses=received_courses,issued_affective_motifs=affective_motifs,issued_aggregate_practice_sources=aggregate_sources,issued_ordinary_course_end_bases=course_end_bases,issued_ordinary_course_takeups=course_takeups,issued_co_regulation=care_genesis,issued_plural_care=plural_care_genesis,issued_reopened_care=renewed_relational_possibility,issued_co_regulation_revision=care_revision,issued_exercised_coregulation_sources=coregulation_sources,issued_vocal_livelihood_sources=vocal_livelihood,issued_vocal_reproduction_sources=vocal_reproduction,issued_material_cultural_interactivity=material_cultural_interactivity,issued_material_cultural_reconstitutions=material_reconstitutions,issued_contextual_meanings=contextual_meanings,**({'issued_recurrent_formations':issued_recurrent_formations} if issued_recurrent_formations else {}),**({'issued_symbolic_recognitions':issued_symbolic_recognitions} if issued_symbolic_recognitions else {}),**({'issued_symbolic_participations':issued_symbolic_participations} if issued_symbolic_participations else {}),**({'issued_recurrent_work_care':issued_recurrent_work_care} if issued_recurrent_work_care else {}),**({'issued_work_care_obstructions':issued_work_care_obstructions} if issued_work_care_obstructions else {}),**({'issued_care_explorations':issued_care_explorations} if issued_care_explorations else {}),**statement_method_issuers(regulatory_methods,routine_revisions,method_sources))
             for report in developmental[aid]:
                 if report.get('kind')=='ACQUIRE_RECURRENT_ROUTINE':
                     report['source_ref']=register_admitted_routine(world,actors[aid],report,objective_ref)
