@@ -288,6 +288,50 @@ def statement_revision_basis(actor,experience,event_ref,routine_ref):
         'inspected_at_clock':t,'course':copy(item),'not_current_perception_or_motive':True}
 
 
+def _paired_remunerated_course(own,related):
+    """A particular received paid course and own supported unpaid practice.
+
+    A same-operation contrast is a possible ingredient of interpretation,
+    not an equivalence of activities or a reason imposed by the constructor.
+    """
+    if type(own) is not dict or type(related) is not dict:return False
+    a=own.get('course',{});b=related.get('course',{});d=b.get('own_material_delivery',{})
+    if (a.get('operation')!='SING' or b.get('operation')!='SING'
+        or a.get('status')!='ELECTED_AND_ALLOCATED' or b.get('status')!='ELECTED_AND_ALLOCATED'
+        or a.get('source_ref')==b.get('source_ref') or a.get('period_ref')==b.get('period_ref')
+        or type(a.get('supported_practice_hours')) not in (int,float) or a['supported_practice_hours']<=0
+        or 'own_material_delivery' in a
+        or type(d) is not dict or set(d)!={'wage_due_sourcefree_model','actual_paid_model','wage_arrears'}
+        or any(type(v) not in (int,float) for v in d.values())
+        or not all(0<=v<1e12 for v in d.values()) or d['wage_due_sourcefree_model']<=0):return False
+    from decimal import Decimal
+    if Decimal(str(d['actual_paid_model']))+Decimal(str(d['wage_arrears']))!=Decimal(str(d['wage_due_sourcefree_model'])):return False
+    return all(own.get(k)==related.get(k) for k in
+        ('statement_cue_ref','statement_event_ref','statement_experience_ref',
+         'statement_participation_ref','inspected_at_clock','not_current_perception_or_motive'))
+
+
+def statement_revision_variants(actor,experience,event_ref,routine_ref):
+    """Offer the original own-course basis and distinct optional integrations.
+
+    Exact two-course receipt, already in the same personally inspected
+    statement. No new memory owner, actual daily events or future payment.
+    """
+    own=statement_revision_basis(actor,experience,event_ref,routine_ref)
+    if own is None:return []
+    out=[own]
+    cue,=[c for c in experience['perceived_cues'] if c.get('id')==own['statement_cue_ref']]
+    seen=set()
+    for item in reversed(cue['own_course_statement']['courses']):
+        related={**own,'course':copy(item)}
+        key=item.get('source_ref')
+        if key in seen or not _paired_remunerated_course(own,related):continue
+        seen.add(key)
+        out.append({**own,'related_received_remunerated_course':related})
+        if len(out)>=5:break
+    return out
+
+
 def statement_revision_standing(world,actor,revision):
     basis=revision.get('basis',{});q=basis.get('own_course_statement_basis')
     if q is None:return True
@@ -295,7 +339,12 @@ def statement_revision_standing(world,actor,revision):
     if (type(q) is not dict or type(t) is not int or q.get('inspected_at_clock')!=t or q.get('statement_event_ref')!=revision.get('event_ref')
         or basis.get('actor')!=a or q.get('course',{}).get('source_ref')!=routine):return False
     # Reconstruct at the original selected inquiry, not today's available cues.
-    if q not in received_course_history(world,actor,site,routine,at=t):return False
+    own={k:v for k,v in q.items() if k!='related_received_remunerated_course'}
+    if own not in received_course_history(world,actor,site,routine,at=t):return False
+    if 'related_received_remunerated_course' in q:
+        related=q['related_received_remunerated_course']
+        if (not _paired_remunerated_course(own,related)
+            or related not in received_course_history(world,actor,site,related['course']['source_ref'],at=t)):return False
     presence='public_notice_visible:'+notice_ref(site)+':'+str(t-1)
     option=stable_id('own_course_statement_inspection',{'actor':a,'clock':t-1,'presence':presence})
     paths=[p for p in actor.get('evidence_paths',[]) if p.get('event')==q['statement_event_ref'] and p.get('experience_ref')==q['statement_experience_ref']

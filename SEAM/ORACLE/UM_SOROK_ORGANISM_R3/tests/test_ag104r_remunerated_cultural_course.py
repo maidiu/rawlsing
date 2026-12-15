@@ -11,7 +11,7 @@ from um_sorok_organism.ordinary_occasions import drop_in_ref
 from um_sorok_organism.labor_dependency import CONTRIBUTION_POLICY,remunerated_contribution_basis
 
 class RemuneratedCulturalCourse(unittest.TestCase):
-    def arm(self,db,mode,articulation=None,portable=None,generativity=None,spoken=None):
+    def arm(self,db,mode,articulation=None,portable=None,generativity=None,spoken=None,period_revision=None):
         stage={'action':'WAIT','notice':False,'trial':False,'takeup':False,'routine':False,'choice':None,'affect_phase':None}
         offered=[];seen=[]
         coarse_paid=mode.startswith('coarse_paid')
@@ -49,6 +49,9 @@ class RemuneratedCulturalCourse(unittest.TestCase):
                 self.assertEqual(len(rows),1)
                 return {'task':task,'selected_option_ids':[rows[0]['option_id']] if mode!='no_training' and not (mode=='coarse_paid_abstain' and stage.get('coarse_election')) else []}
             if task=='actor_attempt':
+                if stage.get('period_review') and p['actor']['id']=='a':
+                    q,=[q for q in p['practical_options'] if q.get('grounds_status')=='ACTOR_ACCESSIBLE_COURSE_STATEMENT_DESK']
+                    return {'task':task,'practical_option_id':q['option_id']}
                 if stage.get('household_op'):
                     from um_sorok_organism.earned_household_cash import GROUND
                     opts=[q for q in p['practical_options'] if q.get('grounds_status')==GROUND and q['operation']==stage['household_op']]
@@ -108,6 +111,18 @@ class RemuneratedCulturalCourse(unittest.TestCase):
             if task=='development':
                 seen.append((p['actor']['id'],deepcopy(p['experience']['perceived_cues'])))
                 if p['actor']['id']!='a':return {'task':task,'candidates':[]}
+                if stage.get('period_review'):
+                    offers=p.get('historically_possible_routine_revisions',[])
+                    pair,=[q for q in offers if q['basis'].get('own_course_statement_basis',{}).get('related_received_remunerated_course')]
+                    self.assertTrue(any(q['basis']['routine_ref']==pair['basis']['routine_ref']
+                        and 'related_received_remunerated_course' not in q['basis'].get('own_course_statement_basis',{}) for q in offers))
+                    b=deepcopy(pair['basis']);related=b['own_course_statement_basis']['related_received_remunerated_course']
+                    self.assertEqual(related['course']['own_material_delivery']['wage_arrears'],.15)
+                    if period_revision=='abstain':return {'task':task,'candidates':[]}
+                    if period_revision=='forge':related['course']['own_material_delivery']['wage_arrears']=.5
+                    return {'task':task,'candidates':[{'kind':'REVISE_RECURRENT_ROUTINE','basis':b,'mode':'RESIZE',
+                        'dose':{'hours_per_active_day':.5,'provisional_exposure_fraction':1.},
+                        'interpretive_hypothesis':'I want to preserve some free singing, but not exhaust myself while earning.'}]}
                 if stage.get('wagecare') or stage.get('reverse_formation'):
                     if reverse and not stage.get('reverse_formation'):return {'task':task,'candidates':[]}
                     rows=p.get('historically_possible_work_care_concerns',[]);stage['wagecare_offers']=deepcopy(rows)
@@ -459,7 +474,17 @@ class RemuneratedCulturalCourse(unittest.TestCase):
                     self.assertEqual(received_course_history(ww,a,'home',ref),[])
                     rows=own_course_rows(ww,'a','home',ww['clock']);rr,=[q for q in rows if q['source_ref']==ref]
                     self.assertEqual(rr['own_material_delivery'],{'wage_due_sourcefree_model':.25,'actual_paid_model':.1,'wage_arrears':.15})
-                    self.assertEqual(r.step('a',requested_action='INSPECT',object_ref=nref)['status'],'PERFORMED')
+                    if period_revision:
+                        stage['period_review']=True
+                        if period_revision=='forge':
+                            from um_sorok_organism.development import InvalidDevelopment
+                            before=(r.ledger.world(),r.ledger.actors(),r.ledger.events())
+                            with self.assertRaisesRegex(InvalidDevelopment,'LIVED_ROUTINE_REVISION_UNQUALIFIED_BASIS'):r.step('a')
+                            self.assertEqual((r.ledger.world(),r.ledger.actors(),r.ledger.events()),before)
+                            self.assertTrue(r.verify()['valid']);return
+                        self.assertEqual(r.step('a')['status'],'PERFORMED')
+                        stage['period_review']=False
+                    else:self.assertEqual(r.step('a',requested_action='INSPECT',object_ref=nref)['status'],'PERFORMED')
                     ww=r.ledger.world()[1];a=r.ledger.actor('a')[1]
                     received,=received_course_history(ww,a,'home',ref)
                     self.assertEqual(received['course'],rr)
@@ -475,6 +500,22 @@ class RemuneratedCulturalCourse(unittest.TestCase):
                     self.assertEqual(outcomes[ref],'NOT_ELECTED')
                     self.assertEqual(len(nextp['processes']),1);self.assertEqual(nextp['processes'][0]['kind'],'QUALIFIED_ROUTINE_PRACTICE')
                     self.assertEqual(len(nextp['supported_practice_doses']),1)
+                    self.assertEqual(nextp['supported_practice_doses'][0]['supported_hours'],1. if period_revision=='accept' else 2.)
+                    if period_revision:
+                        from um_sorok_organism.prospective_course_statement import statement_revision_standing
+                        aa=r.ledger.actor('a')[1]
+                        routine,=[q for p in aa['projects'] for q in p.get('recurrent_routines',[]) if q['operation']=='SING']
+                        revisions=routine.get('revisions',[])
+                        self.assertEqual(len(revisions),int(period_revision=='accept'))
+                        if revisions:
+                            rev=revisions[0]
+                            self.assertTrue(statement_revision_standing(r.ledger.world()[1],aa,rev))
+                            linked=rev['basis']['own_course_statement_basis']['related_received_remunerated_course']
+                            self.assertEqual(linked['course']['source_ref'],ref)
+                            forged=deepcopy(rev);forged['basis']['own_course_statement_basis']['related_received_remunerated_course']['course']['own_material_delivery']['wage_arrears']=.5
+                            self.assertFalse(statement_revision_standing(r.ledger.world()[1],aa,forged))
+                            bad=deepcopy(aa);bad['evidence_paths']=[p for p in bad['evidence_paths'] if p['event']!=linked['statement_event_ref']]
+                            self.assertFalse(statement_revision_standing(r.ledger.world()[1],bad,rev))
                     nextw=r.ledger.world()[1];self.assertEqual(nextw['accounts'],ww['accounts'])
                     self.assertEqual(nextw['wage_labor_periods'],ww['wage_labor_periods'])
                     self.assertEqual(nextw['public_history'],ww['public_history'])
@@ -958,3 +999,9 @@ class RemuneratedCulturalCourse(unittest.TestCase):
         with TemporaryDirectory() as d:
             for arm in ('coarse_paid_full','coarse_paid_shortfall','coarse_paid_elected','coarse_paid_abstain','coarse_paid_elected_shortfall'):
                 with self.subTest(arm=arm):self.arm(Path(d)/arm,arm)
+
+    def test_received_paid_shortfall_can_reorganize_distinct_unpaid_practice(self):
+        with TemporaryDirectory() as d:
+            for arm in ('accept','abstain','forge'):
+                with self.subTest(arm=arm):
+                    self.arm(Path(d)/arm,'coarse_paid_elected_shortfall',period_revision=arm)
