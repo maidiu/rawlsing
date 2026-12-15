@@ -46,5 +46,20 @@ with TemporaryDirectory(prefix="cei-c30-") as temp:
         ("C30_JOINED_READER.py","5d619cb49fe59eb2b9b70b4b7b4924a7bf9ef31f"),
         ("test_C30_JOINED_READER.py","3c475e4f35f9030269ffb681f4e51d32ce257b3c")):
         (p/n).write_bytes(read(C,BASE+"RETURNS/C/"+n,h))
-    subprocess.run([sys.executable,"-m","pytest","-q","C26_INTERPENETRATION.py",
-        "C27_JOINED_HISTORY.py","C29_HYPOTHESIS_IDENTITY.py","test_C30_JOINED_READER.py"],cwd=p,check=True)
+    tests=["-q","C26_INTERPENETRATION.py","C27_JOINED_HISTORY.py",
+           "C29_HYPOTHESIS_IDENTITY.py","test_C30_JOINED_READER.py"]
+    if "--horizon" in sys.argv:
+        s=read(M,"mastra/horizon.py","869ff9296d22eda2d5fa939532cf6562ba6b5d8d").decode()
+        a=s.index("def _certify("); b=s.index("@dataclass(frozen=True)\nclass Prospects:")
+        e=s.index("@dataclass(frozen=True)\nclass DatedInquiry:")
+        (p/"mastra/horizon.py").write_bytes(checked(s[:a]+s[b:e].rstrip()+"\n","7c9ababc4bbf6cf61030261c089ba6e76cb6f13f"))
+        pin="2f42f2c7ff50e011b6737baa4d422c547b61c10d"
+        for n,h in (
+            ("C31_HORIZON_PARTICIPATION.py","3c0e2866b365188645a941599194db99d52fae06"),
+            ("test_C31_HORIZON_PARTICIPATION.py","ea5921736c68a1790fe3e7d26a70d7462da40a2d"),
+            ("C31_HORIZON_TEST_BRIDGE.py","96cea4594929814e56bf4d2a1e7dc72f1aef4538")):
+            (p/n).write_bytes(read(pin,BASE+"RETURNS/C/"+n,h))
+        tests.append("test_C31_HORIZON_PARTICIPATION.py")
+        subprocess.run([sys.executable,"-c","import C31_HORIZON_TEST_BRIDGE as h; h.install(); import pytest,sys; raise SystemExit(pytest.main(sys.argv[1:]))",*tests],cwd=p,check=True)
+    else:
+        subprocess.run([sys.executable,"-m","pytest",*tests],cwd=p,check=True)
