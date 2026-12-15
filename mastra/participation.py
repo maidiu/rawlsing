@@ -252,6 +252,30 @@ class LinkChallenge:
     revisions: tuple
     trials: int
 
+    def discriminants(self,*,available=None,budget=128):
+        """Minimal tests separating all surviving minimal revisions.
+
+        A test asks if any linked participant in the practice violates
+        the named profile condition. This requires independent evidence
+        about participants, not another unlinked population margin.
+        """
+        from itertools import combinations
+        from mastra.field import minimal_hits
+        if type(budget) is not int or budget<1:
+            raise ValueError("positive discrimination budget required")
+        allowed = set(self.assumptions if available is None else available)
+        if not allowed<=set(self.assumptions):
+            raise Held("unknown participation question")
+        # Every model of a minimal revision violates *each* dropped
+        # condition. Otherwise that condition could be reinstated.
+        signatures = [set(drop)&allowed for drop,_ in self.revisions]
+        differences = [frozenset(a^b) for a,b in combinations(signatures,2)]
+        index = {g:i for i,g in enumerate(self.assumptions)}
+        packages = minimal_hits([frozenset(index[g] for g in d) for d in differences],budget)
+        if packages is None:
+            raise Held("incomplete participation discrimination")
+        return tuple(tuple(self.assumptions[i] for i in sorted(p)) for p in packages)
+
 
 def challenge_links(study,field,model,record,*,admitted,budget=128,cell_budget=65536):
     """Confront proposed practice/profile requirements with a dated record.

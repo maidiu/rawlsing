@@ -200,7 +200,15 @@ def test_dated_practice_refutes_joint_requirement(tmp_path,monkeypatch):
     result = challenge(record)
     assert result.conflicts==(result.assumptions,) and len(result.assumptions)==2
     assert {drop for drop,_ in result.revisions}=={(a,) for a in result.assumptions}
+    assert early.discriminants()==((),)
+    assert set(result.discriminants())=={(a,) for a in result.assumptions}
+    assert result.discriminants(available=())==()
+    assert result.discriminants(available=result.assumptions[:1])==(result.assumptions[:1],)
     for drop,(counts,acts,people) in result.revisions:
+        for g in result.assumptions:
+            _,event = g
+            idx = tuple(k for k,_,_ in m.axes).index(event.axes[0])
+            assert any((c[idx],) not in event.cells for c in people.values())==(g in drop)
         assert len(people)==6 and len(acts)==12
         assert counts['"1"','"1"']==5
     # Omission of the sixth attendance permits an explanation without it.
