@@ -60,3 +60,16 @@ def read_science(study,prepared,demands,*,admitted,**limits):
     from C30_JOINED_READER import read as read_joined
     _,admitted=_bound(prepared,admitted)
     return read_joined(study,prepared.joined,demands,admitted=admitted,**limits)
+
+
+def read_profile(study,finding,prepared,binding,demands,*,minimum,admitted,**limits):
+    """One C30 scientific/material read with D12 profile-specific C6 support.
+
+    The separately admitted prospective binding is not inferred from the C6
+    packet. Preserve research witnesses and expose only recipient grades.
+    The older history-only read remains available for empty partial records.
+    """
+    from compound_profile_recipient import read_compound
+    _,admitted=_bound(prepared,admitted)
+    return read_compound(study,prepared.joined,demands,minimum=minimum,
+                         admitted=admitted,binding=binding,finding=finding,**limits)

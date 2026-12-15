@@ -73,7 +73,7 @@ class Reading:
 
 
 def read(study, joined, demands, *, minimum, admitted, offers=(), interventions=((),),
-         history_budget=128, budget=128, cell_budget=65536):
+         history_budget=128, budget=128, cell_budget=65536, _recipient=None):
     """One admitted joined scenario, actual owner computations.
 
     Recorded-practice compatibility and prospective demand are different
@@ -102,7 +102,16 @@ def read(study, joined, demands, *, minimum, admitted, offers=(), interventions=
         raise Held('unknown withdrawal controller')
     if h.exposures:
         validate_exposures(f,h.record,h.exposures,admitted,history_budget)
-    before = study.evidence(), tuple((a,study.refs[a],study.meanings[a]) for a,_,_ in m.axes)
+    extra_axes = ()
+    if _recipient is not None:
+        from compound_profile_recipient import _validate
+        extra_axes = _validate(study, joined, _recipient, admitted)
+    axes = tuple(dict.fromkeys((*[a for a,_,_ in m.axes], *extra_axes)))
+    def snapshot():
+        basis, domains, bounds = study.evidence()
+        return (basis, tuple(sorted((a,tuple(v)) for a,v in domains.items())), tuple(bounds),
+                tuple((a,study.refs[a],study.meanings[a]) for a in axes), getattr(study,'calls',None))
+    before = snapshot()
     kw = dict(offers=offers,budget=budget,cell_budget=cell_budget)
     root = reach(study,f,m,{},minimum=0,record=h.record,admitted=admitted,**kw)
     revisions = None
@@ -128,6 +137,12 @@ def read(study, joined, demands, *, minimum, admitted, offers=(), interventions=
         grade = 'INHERITED_ROOT_IMPOSSIBILITY' if historical is root else 'EXECUTED_CHILD_REACH'
         rows.append(Alternative(world.scope,world.prefix,
                       exposure_signature(h.exposures,world.prefix.occurred),historical,grade,material,future))
-    if before != (study.evidence(),tuple((a,study.refs[a],study.meanings[a]) for a,_,_ in m.axes)):
+    research = Reading(f.scope,h.record,root,revisions,tuple(rows))
+    result = research
+    if _recipient is not None:
+        from compound_profile_recipient import _provide
+        result = _provide(study, joined, demands, minimum, interventions, kw,
+                          worlds, research, _recipient)
+    if before != snapshot():
         raise Held('retained family or interpretation changed during reading')
-    return Reading(f.scope,h.record,root,revisions,tuple(rows))
+    return result
