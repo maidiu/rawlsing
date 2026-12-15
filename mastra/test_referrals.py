@@ -162,13 +162,9 @@ def test_unnamed_local_failure_under_pooled_tolerance(tmp_path,monkeypatch):
         confront(s,[(f,a)],offers=())
 
 
-@pytest.mark.parametrize("shift",[False,True])
-def test_hiring_after_succession(tmp_path,monkeypatch,shift):
-    from mastra.inquiry import Study
+def successor_cases(s):
     from mastra.referrals import HistoricalAccount
     from mastra.test_succession import stage,joint
-    e,s = reports(tmp_path,monkeypatch,shift)
-    _,template = account(s)
     old = stage(Field("market","before",2,{"ticket":0},[
         Activity("early",0,("board",),"unmarked entrance",yields={"ticket":1}),
         Activity("patron",2,("patron",),"sponsorship",yields={"ticket":1}),
@@ -194,7 +190,15 @@ def test_hiring_after_succession(tmp_path,monkeypatch,shift):
             markers += (("delegate",report("Q")),)
         return history,Account("successor",history.scope,s.basis_ref,("appoint",),report("Y"),
                                markers,F(0),"all compatible successor appointments")
-    cases = (case(),case(union=True),case(direct=True),case(missed=False))
+    return case(),case(union=True),case(direct=True),case(missed=False)
+
+
+@pytest.mark.parametrize("shift",[False,True])
+def test_hiring_after_succession(tmp_path,monkeypatch,shift):
+    from mastra.inquiry import Study
+    e,s = reports(tmp_path,monkeypatch,shift)
+    _,template = account(s)
+    cases = successor_cases(s)
     with pytest.raises(Held,match="unbound account"):
         confront(s,[(cases[0][0],template)],offers=())
     log = []
@@ -256,3 +260,41 @@ def test_successor_reports_across_archival_cases():
     assert one.origins==(1,) and one.exhaustive and one.routes[0].activities=={"early","hire"}
     with pytest.raises(ValueError,match="positive route"):
         specific.options(("hire",),budget=0)
+
+
+def test_successor_local_cover(tmp_path,monkeypatch):
+    from mastra.referrals import Search
+    from mastra.inquiry import Study
+    e,s = reports(tmp_path,monkeypatch,True)
+    search = Search(tuple("XWYZ"),s.positions,tuple(s.meanings[k] for k in s.positions),
+                    "generated quarter limit separately at each position")
+    cases = [(f,replace(a,tolerance=F(1,4),search=search)) for f,a in successor_cases(s)]
+    log = []
+    def issue(q):
+        log.append(q)
+        return issue_followup(e,targets=q)[0]
+    menu = ("YP","YPQ","XWYP","XWYPQ")
+    cheap, = confront(s,cases,offers=menu)
+    assert cheap.request==tuple("YP")
+    start,final = confront(s,cases,offers=menu,issuer=issue,jobs=1,cover=True)
+    assert log==[tuple("XWYPQ")] and start.request==log[0] and s.calls==1
+    assert not final.request
+    for root in final.tests[:2]:
+        assert root.observation[1]==(6,1,1) and root.conclusion=="NOT_CONTRADICTED"
+        assert root.atlas.complete and len(root.branches)==8
+        local, = [b for b in root.branches if b.conclusion=="CONTRADICTED"]
+        assert local.account.position==(("X",'"1"'),("W",'"1"'))
+        assert local.observation[1]==(3,1,1)
+        assert all(b.conclusion=="NOT_CONTRADICTED" for b in root.branches
+                   if len(b.account.position)==1)
+    assert all(t.conclusion=="NO_NECESSARY_REPORT" and not t.branches for t in final.tests[2:])
+    e["path"].unlink()
+    cold = Study(s.cold,s.basis_ref,s.refs,s.meanings,s.positions)
+    cold.acquired.extend(s.acquired)
+    for panel in ("XWYZ","XWPQ"):
+        cold.learn(panel)
+    planned,replayed = confront(cold,cases,offers=menu,cover=True)
+    assert planned.request==log[0] and cold.calls==0 and not replayed.request
+    assert replayed.grounds==final.grounds
+    assert [[b.observation for b in t.branches] for t in replayed.tests]==[
+        [b.observation for b in t.branches] for t in final.tests]

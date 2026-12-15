@@ -237,9 +237,12 @@ def _test(study,field,account,evidence,offers,route_budget):
     return replace(tests[0],atlas=atlas,branches=tuple(tests[1:]))
 
 
-def confront(study,accounts,*,offers,issuer=None,jobs=0,route_budget=128):
+def confront(study,accounts,*,offers,issuer=None,jobs=0,route_budget=128,cover=False):
     """Test competing field accounts. Buy the smallest individually decisive
     observation first, then reopen every implication with the new evidence.
+    With cover=True prefer retained answers, then a single offered joint
+    containing every currently selected measurement on this common frame.
+    This minimizes fresh calls for this cover, not expected total cost.
     """
     accounts,offers = tuple(accounts),tuple(map(tuple,offers))
     if (not accounts or type(jobs) is not int or jobs<0 or (jobs and issuer is None)):
@@ -259,9 +262,17 @@ def confront(study,accounts,*,offers,issuer=None,jobs=0,route_budget=128):
         cost = lambda q:(prod(len(domains[x]) for x in q),len(q))
         menu.sort(key=cost)
         tests = tuple(_test(study,field,a,evidence,menu,route_budget) for field,a in accounts)
-        request = min((t.proof.selected for root in tests for t in (root,*root.branches)
-                       if t.conclusion=="UNRESOLVED"),
-                      key=cost,default=None)
+        pending = tuple(dict.fromkeys(t.proof.selected for root in tests for t in (root,*root.branches)
+                                      if t.conclusion=="UNRESOLVED"))
+        request = min(pending,key=cost,default=None)
+        if cover and pending:
+            # Under exact full-case incidence, equality of this joint implies
+            # equality of every selected marginal. Do not invent a new offer.
+            needed = set().union(*pending)
+            shared = [q for q in menu if needed<=set(q)]
+            candidates = dict.fromkeys([*shared,*sorted(pending,key=cost)])
+            request = next((q for q in candidates if study.project(q)["answer"] is not None),
+                           shared[0] if shared else request)
         history.append(Revision(tuple(p.receipt.ref for p in study.panels.values()),
                                 tests,request,tuple(held.items())))
         if not request:
