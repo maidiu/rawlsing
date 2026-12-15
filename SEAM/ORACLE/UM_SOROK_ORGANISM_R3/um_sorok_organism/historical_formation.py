@@ -161,6 +161,47 @@ def exercised_formation_source_rows(owner,form,location,before_clock,episode_ref
 
 
 
+def project_free_exercise_option_basis(alt,aid,clock,op):
+    """Exact native ordinary or ambient material option identity.
+
+    An ambient choice is not an unbound ORIENT, and cannot substitute another
+    object after election. The native ambient owner remains the issuer.
+    """
+    from .ambient_sensory import is_ambient_ref
+    if (alt.get('actor')!=aid or alt.get('as_of_clock')!=clock or alt.get('operation')!=op
+            or alt.get('project_id') is not None):return None
+    req=alt.get('world_request')
+    if (alt.get('binding_status')=='UNATTRIBUTED_OPERATION'
+            and alt.get('grounds_status')=='EXPLORATORY_OR_UNRESOLVED_PROJECT_END'
+            and req=={'operation':op,'addressed_party_ref':None,'material_object_ref':None}
+            and alt.get('option_id')==stable_id('practical_option',{'actor':aid,'clock':clock,'action':op,'project_ref':None})):
+        return {}
+    feature=alt.get('ambient_feature_ref')
+    if (op!='ORIENT' or not is_ambient_ref(feature)
+            or alt.get('binding_status')!='PRESENT_PHYSICAL_FEATURE_NOT_ASSUMED_MOTIVE'
+            or alt.get('grounds_status')!='ACTOR_ACCESSIBLE_AMBIENT_ORIENTATION'
+            or req!={'operation':'ORIENT','addressed_party_ref':None,'material_object_ref':feature}
+            or alt.get('modality') not in ('visual','auditory')):return None
+    cue=stable_id('ambient_access',{'actor':aid,'clock':clock,'feature':feature})
+    if alt.get('option_id')!=stable_id('ambient_orientation_option',{'actor':aid,'clock':clock,'cue':cue}):return None
+    return {'ambient_orientation_feature_ref':feature,'ambient_orientation_access_ref':cue}
+
+
+def _material_orientation_receipt(path,aid,clock,location,feature):
+    """Use existing historical modal receipts; no new material history store."""
+    from .modality_history import SOUND_FIELD,SURFACE_FIELD
+    rows=[]
+    for field,kind in ((SOUND_FIELD,'received_oriented_material_sound'),(SURFACE_FIELD,'received_oriented_material_surface')):
+        r=path.get(field)
+        if not isinstance(r,dict):continue
+        if ((r.get('actor'),r.get('event'),r.get('experience_ref'),r.get('clock'),r.get('location'),r.get('ambient_feature_ref'))
+                !=(aid,path.get('event'),path.get('experience_ref'),clock,location,feature)
+                or r.get('received_sign_ref') not in path.get('received_cue_refs',[])
+                or r.get('id')!=stable_id(kind,{k:v for k,v in r.items() if k!='id'})):continue
+        rows.append({'field':field,'receipt_ref':r['id'],'receipt_digest':digest(r),'received_sign_ref':r['received_sign_ref']})
+    return rows[0] if len(rows)==1 else None
+
+
 def annotate_project_free_formation_exercises(actor,situated,options,location):
     """Annotate only extant unaddressed options of actually recruited forms.
 
@@ -175,11 +216,16 @@ def annotate_project_free_formation_exercises(actor,situated,options,location):
         op=option['action']
         if op=='WAIT':continue
         for alt in option.get('practical_alternatives',[]):
-            if (alt.get('actor')!=aid or alt.get('as_of_clock')!=clock or alt.get('operation')!=op
-                    or alt.get('project_id') is not None or alt.get('binding_status')!='UNATTRIBUTED_OPERATION'
-                    or alt.get('grounds_status')!='EXPLORATORY_OR_UNRESOLVED_PROJECT_END'
-                    or alt.get('world_request')!={'operation':op,'addressed_party_ref':None,'material_object_ref':None}
-                    or alt.get('option_id')!=stable_id('practical_option',{'actor':aid,'clock':clock,'action':op,'project_ref':None})):continue
+            binding=project_free_exercise_option_basis(alt,aid,clock,op)
+            if binding is None:continue
+            if binding:
+                # Only material surface/sound access has the retained historical
+                # world reader needed by the later generative consumer.
+                cues=[q for q in situated.get('accessible_cues',[]) if q.get('id')==binding['ambient_orientation_access_ref']
+                      and q.get('ambient_feature_ref')==binding['ambient_orientation_feature_ref']
+                      and q.get('kind')=='ambient_feature_present'
+                      and bool(q.get('ordinary_surface_object_ref'))!=bool(q.get('material_sound_cue_ref'))]
+                if len(cues)!=1:continue
             rows=[]
             for fid in sorted(set(option.get('basis',[]))&active.keys()):
                 form=forms[fid];basis=form.get('historical_formation') or {}
@@ -188,12 +234,12 @@ def annotate_project_free_formation_exercises(actor,situated,options,location):
                         or active[fid].get('historical_formation')!=basis):continue
                 b={'actor':aid,'as_of_clock':clock,'location':location,'operation':op,'option_ref':alt['option_id'],
                     'source_form_ref':fid,'source_form_origin':copy(form.get('origin',[])),
-                    'formation_digest':digest(basis),'not_a_causal_self_explanation':True}
+                    'formation_digest':digest(basis),'not_a_causal_self_explanation':True,**binding}
                 rows.append({'id':stable_id('project_free_formation_exercise',b),**b})
             if rows:alt['historical_form_exercise_choices']=rows[:16]
 
 
-def project_free_formation_source_rows(owner,form,location,before_clock,episode_refs=None):
+def project_free_formation_source_rows(owner,form,location,before_clock,episode_refs=None,*,allow_material_orientation=False):
     """Recover actual earlier elected nonproject use of a native formation.
 
     Omitted election, externally requested acts, blocked or partial world
@@ -220,6 +266,16 @@ def project_free_formation_source_rows(owner,form,location,before_clock,episode_
         w=path.get('pre_world_operative_policy_witness_analytic_only') or {}
         use=w.get('historical_form_exercise')
         opt=stable_id('practical_option',{'actor':aid,'clock':clock-1,'action':op,'project_ref':None})
+        binding={};modal=None
+        if isinstance(use,dict) and 'ambient_orientation_feature_ref' in use:
+            from .ambient_sensory import is_ambient_ref
+            feature=use['ambient_orientation_feature_ref']
+            if not allow_material_orientation or op!='ORIENT' or not is_ambient_ref(feature):continue
+            cue=stable_id('ambient_access',{'actor':aid,'clock':clock-1,'feature':feature})
+            opt=stable_id('ambient_orientation_option',{'actor':aid,'clock':clock-1,'cue':cue})
+            binding={'ambient_orientation_feature_ref':feature,'ambient_orientation_access_ref':cue}
+            modal=_material_orientation_receipt(path,aid,clock,location,feature)
+            if modal is None:continue
         if (not isinstance(use,dict) or w.get('policy_path')!='SEMANTIC_EXPLICIT_PROJECT_FREE_FORM_EXERCISE_NOT_CAUSAL_PROOF'
                 or w.get('actor')!=aid or w.get('as_of_clock')!=clock-1 or w.get('chosen_operation')!=op
                 or w.get('selected_project_refs')!=[] or w.get('recruited_ground_refs_at_choice')!=[fid]
@@ -230,7 +286,7 @@ def project_free_formation_source_rows(owner,form,location,before_clock,episode_
                 or path.get('provisional_end_trial_ref_analytic_only') is not None):continue
         expected={'actor':aid,'as_of_clock':clock-1,'location':location,'operation':op,'option_ref':opt,
             'source_form_ref':fid,'source_form_origin':copy(form.get('origin',[])),
-            'formation_digest':digest(formation),'not_a_causal_self_explanation':True}
+            'formation_digest':digest(formation),'not_a_causal_self_explanation':True,**binding}
         if use!={'id':stable_id('project_free_formation_exercise',expected),**expected}:continue
         part=_unique([q for q in parts if q.get('actor')==aid and q.get('event_ref')==ev
             and q.get('experience_ref')==ex and q.get('own_attempted_operation')==op and q.get('own_status')=='PERFORMED'])
@@ -239,12 +295,13 @@ def project_free_formation_source_rows(owner,form,location,before_clock,episode_
             if s.get('kind')=='performed_'+op.lower() and s.get('source_actor')==aid
             and isinstance(s.get('cue_ref'),str) and s['cue_ref'] in part.get('received_cue_refs',[])
             and s['cue_ref'] in path.get('received_cue_refs',[]) and s['cue_ref'] in ep.get('received_sign_refs',[])})
-        if not signs:continue
+        if not signs or (modal is not None and signs!=[modal['received_sign_ref']]):continue
         b={'actor':aid,'source_form_ref':fid,'project_ref':None,'operation':op,'location':location,
             'as_of_clock':before_clock,'episode_ref':ep['id'],'event_ref':ev,'experience_ref':ex,
             'received_sign_refs':signs,'witness_digest':digest(use),'episode_digest':digest(ep),
             'operational_receipt_digest':digest(part),'lived_receipt_digest':digest(path),
-            'use_kind':'EXPLICIT_PROJECT_FREE_FORM_EXERCISE','not_a_conscious_reason_or_new_means_grant':True,'grade':GRADE}
+            'use_kind':'EXPLICIT_PROJECT_FREE_FORM_EXERCISE','not_a_conscious_reason_or_new_means_grant':True,'grade':GRADE,
+            **({'material_orientation_receipt':modal,**binding} if modal is not None else {})}
         rows.append((clock,{'id':stable_id('exercised_formation_source',b),**b}))
     return [q for _,q in sorted(rows,key=lambda x:(x[0],x[1]['id']),reverse=True)]
 
@@ -268,7 +325,8 @@ def qualified_exercised_occurrence(world,owner,use):
     form=_get(owner,'forms',{}).get(use.get('source_form_ref'))
     if not form or not historical_form_standing(owner,form):return None
     reader=project_free_formation_source_rows if use.get('use_kind')=='EXPLICIT_PROJECT_FREE_FORM_EXERCISE' else exercised_formation_source_rows
-    if use not in reader(owner,form,use.get('location'),use.get('as_of_clock'),[use.get('episode_ref')]):return None
+    kwargs={'allow_material_orientation':True} if reader is project_free_formation_source_rows and 'material_orientation_receipt' in use else {}
+    if use not in reader(owner,form,use.get('location'),use.get('as_of_clock'),[use.get('episode_ref')],**kwargs):return None
     aid=_get(owner,'id',_get(owner,'actor'));op=use['operation']
     ep=_unique([e for e in _get(owner,'lived_genesis_episodes',[]) if e.get('id')==use['episode_ref']])
     if not ep or not isinstance(op,str):return None
@@ -279,6 +337,18 @@ def qualified_exercised_occurrence(world,owner,use):
     occurrence=_unique([q for q in world.get('public_history',[]) if q.get('primary_occurrence_cue_ref')==sign['cue_ref']])
     if not occurrence or any(occurrence.get(k)!=v for k,v in {'actor':aid,'action':op,
                     'status':'PERFORMED','clock':ep['clock']}.items()):return None
+    if 'material_orientation_receipt' in use:
+        from .modality_history import (SOUND_FIELD,SURFACE_FIELD,qualified_oriented_material_sound,qualified_oriented_material_surface)
+        path=_unique([p for p in _get(owner,'evidence_paths',[]) if p.get('event')==ep['event_ref']
+                      and p.get('experience_ref')==ep['experience_ref']])
+        if path is None or not isinstance(owner,dict):return None
+        modal=use['material_orientation_receipt']
+        reader={SOUND_FIELD:qualified_oriented_material_sound,SURFACE_FIELD:qualified_oriented_material_surface}.get(modal['field'])
+        if reader is None:return None
+        qualified=reader(world,owner,path)
+        if (not qualified or qualified.get('receipt_ref')!=modal['receipt_ref']
+                or qualified.get('received_sign_ref')!=sign['cue_ref']
+                or occurrence.get('object_ref')!=use['ambient_orientation_feature_ref']):return None
     b={'actor':aid,'use_ref':use['id'],'operation':op,'own_sign_ref':sign['cue_ref'],
        'occurrence_clock':ep['clock'],'occurrence_digest':digest(occurrence),
        'not_settled_domain_effect_or_permission':True,'grade':GRADE}

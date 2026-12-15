@@ -101,14 +101,15 @@ def freeze_operative_witness(actor_id,clock,options,chosen_action,proposal,provi
         matches=[a for a in chosen[0].get('practical_alternatives',[]) if a.get('option_id')==proposal['practical_option_id']]
         if len(matches)!=1:raise ValueError('OPERATIVE_UNISSUED_PROJECT_FREE_FORM_EXERCISE')
         alt=matches[0];rows=[q for q in alt.get('historical_form_exercise_choices',[]) if q.get('id')==proposal['historical_form_exercise_ref']]
-        if (len(rows)!=1 or alt.get('project_id') is not None or alt.get('binding_status')!='UNATTRIBUTED_OPERATION'
-                or alt.get('world_request')!={'operation':chosen_action,'addressed_party_ref':None,'material_object_ref':None}
-                or alt.get('option_id')!=stable_id('practical_option',{'actor':actor_id,'clock':clock,'action':chosen_action,'project_ref':None})):
+        from .historical_formation import project_free_exercise_option_basis
+        binding=project_free_exercise_option_basis(alt,actor_id,clock,chosen_action)
+        if len(rows)!=1 or binding is None:
             raise ValueError('OPERATIVE_UNISSUED_PROJECT_FREE_FORM_EXERCISE')
         q=rows[0]
         if (q.get('actor')!=actor_id or q.get('as_of_clock')!=clock or q.get('operation')!=chosen_action
                 or q.get('option_ref')!=alt['option_id'] or q.get('source_form_ref') not in chosen[0].get('basis',[])
                 or q.get('not_a_causal_self_explanation') is not True
+                or {k:v for k,v in q.items() if k.startswith('ambient_orientation_')}!=binding
                 or q.get('id')!=stable_id('project_free_formation_exercise',{k:v for k,v in q.items() if k!='id'})):
             raise ValueError('OPERATIVE_UNQUALIFIED_PROJECT_FREE_FORM_EXERCISE')
         recorded.update(policy_path='SEMANTIC_EXPLICIT_PROJECT_FREE_FORM_EXERCISE_NOT_CAUSAL_PROOF',

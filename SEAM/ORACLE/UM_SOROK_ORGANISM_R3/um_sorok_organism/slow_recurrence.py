@@ -988,7 +988,8 @@ def _historical_symbolic_edge(actor,row,path_index):
 
 def _requires_material_symbolic_world(b):
     return ('material_target_kind' in b or 'cross_setting_arrival' in b or 'receiving_care' in b
-            or 'historical_mediation_source' in b or 'ordinary_lived_target_origin' in b)
+            or 'historical_mediation_source' in b or 'ordinary_lived_target_origin' in b
+            or 'material_orientation_receipt' in (b.get('source_use') or {}))
 
 
 def symbolic_participation_scope(b):
@@ -1159,7 +1160,7 @@ def symbolic_participation_sources(owner,event,experience_ref,*,expected=None,ar
                 # from symbolic participation. Bounded independent receipt.
                 if op not in ('REST','EAT','PRACTICE','SIGNAL','SING','CARE','ORIENT'):continue
             if not historical_form_standing(actor,f) or not _historical_symbolic_edge(actor,row,j):continue
-            uses=project_free_formation_source_rows(actor,forms[target],source_site,clock,[prior['id']])
+            uses=project_free_formation_source_rows(actor,forms[target],source_site,clock,[prior['id']],allow_material_orientation=True)
             if len(uses)!=1:continue
             fields={'actor':actor['id'],'event_ref':event,'experience_ref':experience_ref,
                     'clock':clock,'location':site,'receiving_operation':op,'current_sign_refs':signs,
@@ -1189,7 +1190,7 @@ def symbolic_participation_sources(owner,event,experience_ref,*,expected=None,ar
 def possible_symbolic_participations(actor,experience,event,*,arrivals=()):
     if (experience.get('actor')!=actor['id'] or experience.get('status')!='PERFORMED'
             or experience.get('participated') is not True):return []
-    if not any((f.get('historical_formation') or {}).get('symbolic_recognition_basis')
+    if not any(_symbolic_mediator_family(f.get('historical_formation') or {}) is not None
                for f in actor.get('forms',{}).values()):return []
     return symbolic_participation_sources(actor,event,experience['ref'],arrivals=arrivals)
 
@@ -1207,7 +1208,8 @@ def world_material_symbolic_participation_standing(world,owner,b):
         family=b.get('material_target_kind')
         if family not in ('RECURRENT_WORK_CARE','AGGREGATE_PRACTICE','SYMBOLIC_PARTICIPATION') and not (
                 family is None and (b.get('cross_setting_arrival') or b.get('receiving_care')
-                                    or b.get('historical_mediation_source'))):return False
+                                    or b.get('historical_mediation_source')
+                                    or 'material_orientation_receipt' in (b.get('source_use') or {}))):return False
         use=b['source_use'];aid=owner['id']
         occurrence=qualified_exercised_occurrence(world,owner,use)
         if not occurrence or use['source_form_ref']!=b['target_ref']:return False
