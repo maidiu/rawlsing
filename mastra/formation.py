@@ -217,11 +217,21 @@ class Ruling:
 
 
 @dataclass(frozen=True)
+class Tally:
+    """Possible numbers of separately recognized items, not joint awards."""
+    office: str
+    slot: str
+    day: int
+    items: tuple
+    totals: tuple
+
+
+@dataclass(frozen=True)
 class Interpretation:
     document: str
     excerpt: str
     origin: str
-    term: Practice | Recognition | Ruling
+    term: Practice | Recognition | Ruling | Tally
 
 
 @dataclass(frozen=True)
@@ -233,6 +243,7 @@ class Formation:
     demand: str
     archive: tuple
     transmissions: tuple
+    initial: tuple
 
     def trace(self, route):
         """Public acts and recognitions on one witness, in date order."""
@@ -240,7 +251,7 @@ class Formation:
 
 
 def constitute(documents, readings, *, site, edition, as_of, stocks, demand,
-               admitted, committed=()):
+               admitted, committed=(), include=()):
     """Backward slice of dated evidence under one proposed reading.
 
     'admitted' is supplied independently of proposal, at scenario grade
@@ -303,11 +314,12 @@ def constitute(documents, readings, *, site, edition, as_of, stocks, demand,
             charters[t.office,t.slot].append(t)
 
     committed = tuple(committed)
-    if not {demand,*committed} <= acts.keys():
+    include = tuple(include)
+    if not {demand,*committed,*include} <= acts.keys():
         raise Held("unlocated historical demand or commitments")
     # Copy no premise from a respondent. Join documentary offers and
     # recognition rules through *the same bearer*, office, and effective time.
-    todo = [demand,*committed]
+    todo = [demand,*committed,*include]
     seen, used, gaps, rules = set(),[],[],[]
     steps = {}
     initial = dict(stocks)
@@ -357,7 +369,7 @@ def constitute(documents, readings, *, site, edition, as_of, stocks, demand,
     f = Field(site,edition,as_of,initial,rules,committed=committed)
     ordered = sorted(steps.items(),key=lambda p:(f.rules[p[0]].at,p[0]))
     return Formation(f,tuple(dict.fromkeys(used)),tuple(gaps),tuple(withheld),demand,
-                     tuple(sources.values()),tuple(ordered))
+                     tuple(sources.values()),tuple(ordered),tuple(initial.items()))
 
 
 @dataclass(frozen=True)
@@ -524,26 +536,18 @@ class Deduction:
     derived: tuple | None
 
 
-def infer_recognition(q, docket, admitted):
-    """Sharp answer for a singleton under the register's policy class.
-
-    A denial forbids every subset. A positive requires some surviving
-    subbundle. Witnesses may be combined by union of their upward cones.
-    """
-    from dataclasses import asdict
-    from hashlib import sha256
-    import json
+def _cases(docket, admitted, site, edition, as_of, office, slot, day):
     h = docket.register
     if (h not in admitted or not h.warrant or not all(h.veto) or
-            (h.site,h.edition,h.office,h.slot,h.day)!=(q.site,q.edition,q.office,q.slot,q.day)
+            (h.site,h.edition,h.office,h.slot,h.day)!=(site,edition,office,slot,day)
             or (h.max_size is not None and (type(h.max_size) is not int or h.max_size<1))):
         raise Held("unqualified decision regime")
     positive,negative = [],[]
     seen = set()
     for d,r in docket.cases:
         t = r.term
-        if ((d,r) not in admitted or not d.ref or d.ref in seen or d.site!=q.site
-                or d.published>q.as_of or d.ref!=r.document or not r.origin
+        if ((d,r) not in admitted or not d.ref or d.ref in seen or d.site!=site
+                or d.published>as_of or d.ref!=r.document or not r.origin
                 or not r.excerpt.strip() or r.excerpt not in d.text or type(t) is not Ruling
                 or (t.office,t.slot,t.day)!=(h.office,h.slot,h.day)
                 or type(t.accepted) is not bool or len(set(t.presented))!=len(t.presented)
@@ -554,6 +558,20 @@ def infer_recognition(q, docket, admitted):
             positive.append((d,r))
         else:
             negative.append(frozenset(t.presented))
+    return positive,negative
+
+
+def infer_recognition(q, docket, admitted):
+    """Sharp answer for a singleton under the register's policy class.
+
+    A denial forbids every subset. A positive requires some surviving
+    subbundle. Witnesses may be combined by union of their upward cones.
+    """
+    from dataclasses import asdict
+    from hashlib import sha256
+    import json
+    h = docket.register
+    positive,negative = _cases(docket,admitted,q.site,q.edition,q.as_of,q.office,q.slot,q.day)
     wanted = frozenset(((q.issuer,q.standing),))
     def allowed(bundle):
         return not any(bundle<=n for n in negative)
