@@ -6,7 +6,7 @@ and named bearer profiles are conserved across matched scenario arms.
 For each law a different policy may exist; not one policy across all laws.
 No actual respondent, historical probability, or actor issuance.
 """
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 
 @dataclass(frozen=True)
@@ -60,10 +60,11 @@ class Result:
     sources: tuple
     quantifier: str = 'FOR_EACH_COMPATIBLE_LAW_EXISTS_POLICY_AND_COMMON_ASSIGNMENT'
     grade: str = 'HYPOTHETICAL_MATCHED_PREINTERVENTION_COHORT_ONLY'
+    robust: object = None
 
 
 def secure(study, joined, premise, demands, *, minimum, admitted, offers=(),
-           withdrawn=(), history_budget=128, budget=128, cell_budget=65536, prospective=None):
+           withdrawn=(), history_budget=128, budget=128, cell_budget=65536, prospective=None, robust_budget=0):
     import z3 as z
     from mastra.horizon import Horizon, Notice, Strategy, _instructions
     from mastra.participation import _bind
@@ -149,11 +150,12 @@ def secure(study, joined, premise, demands, *, minimum, admitted, offers=(),
         return PolicyWitness(untag(counts),{r:c for r,(_,c) in assignment.items()},
                              tuple(r for r,t in same.items() if true(t)),strategy,_instructions(h,strategy))
     r=solve((block,),conditions,choices,offers=tuple(('common',q) for q in offers),
-            budget=budget,cell_budget=cell_budget,on_possible=witness)
+            budget=budget,cell_budget=cell_budget,on_possible=witness,robust_budget=robust_budget)
     if before!=(study.evidence(),tuple((a,study.refs[a],study.meanings[a]) for a in focus)):
         raise Held('changed retained evidence or interpretation')
     counterexamples=tuple((d,tuple((untag(t),m) for t,m in pair)) for d,pair in r.counterexamples)
+    robust=None if r.robust is None else replace(r.robust,counterlaws=tuple(untag(t) for t in r.robust.counterlaws))
     return Result(premise,h.scope,material,histories,focus,r.conclusion,r.possible,
                   None if r.excluded is None else untag(r.excluded),
                   tuple(tuple(q for _,q in package) for package in r.packages),
-                  counterexamples,r.cells,r.schedules,tuple(s for _,s in r.sources))
+                  counterexamples,r.cells,r.schedules,tuple(s for _,s in r.sources),robust=robust)
