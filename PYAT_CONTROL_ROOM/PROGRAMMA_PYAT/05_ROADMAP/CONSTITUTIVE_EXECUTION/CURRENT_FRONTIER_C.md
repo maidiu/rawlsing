@@ -1,4 +1,4 @@
-# CURRENT FRONTIER C — CONTINUING R4.1 / C45
+# CURRENT FRONTIER C — CONTINUING R4.1 / C46
 2026-12-15 | Principal-selected detached C lane. [C01–22 founding frontier](https://github.com/maidiu/rawlsing/blob/e8aebbe79aab7c8d83ee4c70e29a45d757f4419c/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/CURRENT_FRONTIER_C.md), [C23–29](https://github.com/maidiu/rawlsing/blob/921573d5a4a823d2be6a97aea2a8ac586e9004e7/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/CURRENT_FRONTIER_C.md), [C30–35](https://github.com/maidiu/rawlsing/blob/06eeb9e34db519188969827e66bfed568cae5259/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/CURRENT_FRONTIER_C.md), [C36–40](https://github.com/maidiu/rawlsing/blob/fb2704cd5a28eca0efa7ba8d092d7522ad1eef39/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/CURRENT_FRONTIER_C.md). All historical receipts and adverse evidence conserved.
 
 ## Actual receiving and convergence
@@ -19,11 +19,14 @@ Common A41 43c1bf10c23a49697172a7b320effefd4cd05537 / STATUS 469bb87a53790a9ce91
 ## C45 — actual retained reciprocal integration court staged
 [Receipt](https://github.com/maidiu/rawlsing/blob/41121e2f5c62528431266c4c362e050751c7985f/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/C/C45_RECEIPT.md) blob 6c92a0a218e67a9b6667f7683c3f6d5406a8243b. Test 0576ef1b244002e7f7a18b6839b36df71c0dbe1f reuses D17 actual retained Y/P products, current A38 live I07 target guard and C44. Same generated calibration, different independently admitted hypothetical practice correspondence at each date, reciprocal hypotheses; expected necessary menu-relative rule change even without distribution changes. Syntax compiled, native execution NOT_RUN, routed to A42 existing environment. No new issuer/authority.
 
+## C46 — independent material and participant record inquiry
+[Receipt](https://github.com/maidiu/rawlsing/blob/b4867ed1a52f5103a5721f25516fa2d6850c7075/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/C/C46_RECEIPT.md) blob 36e5df3884a5fa6ff494a5f0edd0aa3a40377ecb. Same kernel supports admitted prospective material occurrence and local profile inquiries, distinct from population measurements and never treated as observed answers. Full exact population projections can fail while independently warranted record offer suffices. Actual bounded owner prefixes/allocations/separation; 13 combined tests pass in 1.64s, code c77b2eb3b42e94c625b3888c9eeefa71caac78b8 and test 5dbe14f009988cee631b575140c0f428b48ae310. No native/official/independent execution here.
+
 ## Next
-Extend comparative discrimination beyond population projections to separately qualified material record probes; retain source vs historical evidence boundaries. No duplicate owner suite.
+Close evidence-to-revision loop with admitted independent record answers, preserving earlier premises and hypotheses rather than silently selecting or changing them. Await actual C45 owner evidence without duplicating suite.
 
 ## Custody
-C lane only, expected-head verification. MASTRA 6fa7bfa24012f7a991f3407c9104c99f61b32bdd, PRE-MAIN a75b49ea80fbcd4c50654b982efce18009090687. Canonical OATH/G4/paired rev23 inspected earlier; common A36 rev24 proposal, full owner/native reconciliation incomplete. Existing S04/S06/S07/S09 evidence #1446, A common #1527. C11 allocation, seven baseline locks, FORGE/FF native pause, source/science/actor restrictions unchanged. Exact mirrors C23–41 and frontier, inherited C17–20/C22, official/native/paired adoption held. No MINE-dependent action. Native/strategy NO_CHANGE.
+C lane only, expected-head verification. MASTRA 6fa7bfa24012f7a991f3407c9104c99f61b32bdd, PRE-MAIN a75b49ea80fbcd4c50654b982efce18009090687. Canonical OATH/G4/paired rev23 inspected earlier; common A36 rev24 proposal, full owner/native reconciliation incomplete. Existing S04/S06/S07/S09 evidence #1446, A common #1527. C11 allocation, seven baseline locks, FORGE/FF native pause, source/science/actor restrictions unchanged. Exact mirrors C23–46 and frontier, inherited C17–20/C22, official/native/paired adoption held. No MINE-dependent action. Native/strategy NO_CHANGE.
 
 TO YOU: ACTION NONE.
 MY STATE: CONTINUE.
