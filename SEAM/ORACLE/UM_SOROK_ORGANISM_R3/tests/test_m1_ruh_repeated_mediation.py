@@ -199,6 +199,7 @@ class RepeatedConfiguration(unittest.TestCase):
                         'access':'tacit','lifecycle':'ACTIVE','strength':.5}
                     peers=[b]
                 w=blank_world()
+                if recursive_mode:w['holdings']={'a':{'food':20}}
                 if cross_mode:
                     w['sites']['hall']['access']='public'
                     w['sites']['hall']['food']=20
