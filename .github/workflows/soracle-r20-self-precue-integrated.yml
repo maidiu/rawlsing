@@ -982,6 +982,27 @@ jobs:
           python -O -m unittest test_inference_material_cultural_powers -v || status=$?
           test "$status" = 0
 
+      - uses: actions/checkout@v4
+        if: ${{ !cancelled() }}
+        with:
+          ref: b9ad37b4cfac4d7b6245542025e08161d147cc90
+          path: ie-job141-owner
+          persist-credentials: false
+      - name: Exact JOB141 reciprocal allocation acquired interactivity and revision
+        if: ${{ !cancelled() }}
+        working-directory: ie-job141-owner/SEAM/ORACLE/UM_SOROK_ORGANISM_R3
+        run: |
+          set -e
+          test "$(git rev-parse HEAD)" = "b9ad37b4cfac4d7b6245542025e08161d147cc90"
+          test "$(git hash-object modern_generation_port_r28.py)" = "868040a15424b5560318167f40dbdc7b515ed139"
+          test "$(git hash-object um_sorok_organism/inference_handoffs.py)" = "f6ce0ecaa020457dcf46687af1a4bf6750fc26dd"
+          test "$(git hash-object tests/test_inference_material_cultural_powers.py)" = "2d8f7c3118683cbad62ca7794abff2c33613725d"
+          export PYTHONPATH="$PWD:$PWD/tests:$GITHUB_WORKSPACE/ie-job141-owner/SEAM/NEIGHBORMULCH:$GITHUB_WORKSPACE/ie-job141-owner/SEAM/NEIGHBORMULCH/tests:$GITHUB_WORKSPACE/ie-job141-owner/WORKER_RETURNS/SOROK-P6-ONE-LIVING-HOUSE-R1"
+          status=0
+          python -m unittest test_inference_material_cultural_powers -v || status=$?
+          python -O -m unittest test_inference_material_cultural_powers -v || status=$?
+          test "$status" = 0
+
   h16-r23:
     if: github.ref_name == 'agent/inference-economy-h16-r23-convergence-20261205-r1'
     runs-on: ubuntu-latest
