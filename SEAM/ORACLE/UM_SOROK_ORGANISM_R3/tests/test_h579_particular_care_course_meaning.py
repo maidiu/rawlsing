@@ -41,7 +41,7 @@ class ParticularCareCourseMeaning(unittest.TestCase):
                         self.assertTrue(rows)
                         if mode!='decline':
                             return {'task':task,'candidates':[{'kind':'ACQUIRE_ACTIVITY_AFFECT','basis':rows[0],
-                                'affect_name':'particular solicitude','personal_sense':'This child's nourishment matters in this ongoing relation.','course_orientation':'APPROACH'}]}
+                                'affect_name':'particular solicitude','personal_sense':"This child\u0027s nourishment matters in this ongoing relation.",'course_orientation':'APPROACH'}]}
                     return {'task':task,'candidates':[]}
                 r=ConstitutiveRuntime(str(Path(d)/'life'),semantic=ValidatingSemanticService(CallbackLLMProvider(model)))
                 try:
