@@ -786,7 +786,7 @@ def _ordinary_lived_symbolic_target(actor,form,site,before):
     if (not ep or type(ep.get('clock')) is not int or ep['clock']>=before or ep.get('location')!=site
             or ep.get('selected_project_refs')!=[] or ep.get('selected_addressed_party_ref') is not None):return None
     op=ep.get('actor_felt_attempt')
-    if (op not in ('REST','EAT','PRACTICE','SIGNAL','SING')
+    if (op not in ('REST','EAT','PRACTICE','SIGNAL','SING','ORIENT')
             or op not in f.get('qualified_operations',[])
             or not explicit_current_formation_standing(actor,f)):return None
     signs=[q.get('cue_ref') for q in ep.get('personally_perceived_sign_sources',[])
@@ -1106,7 +1106,7 @@ def symbolic_participation_sources(owner,event,experience_ref,*,expected=None,ar
                               else arrivals)
             arrival=_symbolic_cross_setting_arrival(actor,allowed_arrivals,source_site,
                                     receipt['receipt_clock'],site,clock)
-            if arrival is None or op not in ('REST','EAT','PRACTICE','SIGNAL','SING','CARE'):continue
+            if arrival is None or op not in ('REST','EAT','PRACTICE','SIGNAL','SING','CARE','ORIENT'):continue
         elif expected and 'cross_setting_arrival' in expected:continue
         prior=_receiving_exercise(actor,p.get('event'),p.get('experience_ref'))
         if (not prior or prior.get('clock')!=receipt['receipt_clock'] or prior.get('location')!=source_site
@@ -1143,7 +1143,7 @@ def symbolic_participation_sources(owner,event,experience_ref,*,expected=None,ar
                 # The generic received-address route may recruit an ordinary
                 # native power without installing a recurrence classification.
                 ordinary_origin=_ordinary_lived_symbolic_target(actor,forms[target],source_site,b['clock'])
-                if ordinary_origin is None or op not in ('REST','EAT','PRACTICE','SIGNAL','SING','CARE'):continue
+                if ordinary_origin is None or op not in ('REST','EAT','PRACTICE','SIGNAL','SING','CARE','ORIENT'):continue
             elif family=='RECURRENT_CONFIGURATION':
                 rb=target_basis.get('recurrent_configuration_basis') or {}
                 if type(rb.get('clock')) is not int or rb['clock']>=b['clock']:continue
@@ -1157,7 +1157,7 @@ def symbolic_participation_sources(owner,event,experience_ref,*,expected=None,ar
                         or 'relief_source' not in target_basis['work_care_basis']):continue
                 # Do not infer new institutional or interpersonal effects
                 # from symbolic participation. Bounded independent receipt.
-                if op not in ('REST','EAT','PRACTICE','SIGNAL','SING','CARE'):continue
+                if op not in ('REST','EAT','PRACTICE','SIGNAL','SING','CARE','ORIENT'):continue
             if not historical_form_standing(actor,f) or not _historical_symbolic_edge(actor,row,j):continue
             uses=project_free_formation_source_rows(actor,forms[target],source_site,clock,[prior['id']])
             if len(uses)!=1:continue

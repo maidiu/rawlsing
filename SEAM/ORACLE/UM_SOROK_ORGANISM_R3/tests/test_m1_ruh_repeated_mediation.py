@@ -10,7 +10,7 @@ from um_sorok_organism.constitution import materialize,actor_access,compose
 from um_sorok_organism.slow_recurrence import situated_recurrence_context
 
 class RepeatedConfiguration(unittest.TestCase):
-    def arm(self,polarity,form_mode=None,symbolic_mode=None,participation_mode=None,cross_mode=None,recursive_mode=None,competition=False,care_mode=None,inhabited=None,revised=False,generic_shared=False,ordinary_target=False):
+    def arm(self,polarity,form_mode=None,symbolic_mode=None,participation_mode=None,cross_mode=None,recursive_mode=None,competition=False,care_mode=None,inhabited=None,revised=False,generic_shared=False,ordinary_target=False,nonverbal=False):
         packets=[];counts=[];mediation=[];history=[];formation_offers=[]
         recognition_offers=[]
         phase={'speech':False,'words':'Quiet need not be something you earn.'}
@@ -23,6 +23,7 @@ class RepeatedConfiguration(unittest.TestCase):
             if symbolic_mode and aid=='b':
                 if task!='actor_attempt':return {'task':task,'candidates':[]}
                 if not phase['speech']:return {'task':task,'action':'WAIT'}
+                if nonverbal:return {'task':task,'action':'SING'}
                 if symbolic_mode=='unaddressed':
                     return {'task':task,'action':'SPEAK','speech_intent':'Say a thought aloud.'}
                 q,=[q for q in p.get('addressed_lexical_options',[]) if
@@ -109,7 +110,12 @@ class RepeatedConfiguration(unittest.TestCase):
                 if symbolic_mode=='unaddressed':
                     self.assertFalse(offers)
                     return {'task':task,'candidates':[]}
-                if ordinary_target:
+                if nonverbal:
+                    self.assertFalse(offers)
+                    sign,=[x for x in e['perceived_cues'] if x.get('kind')=='performed_sing'
+                        and x.get('source_actor')=='b' and x.get('clock')==t]
+                    q={'current_sign_ref':sign['id']};target={'origin_episode_ref':phase['ordinary_origin_episode_ref']}
+                elif ordinary_target:
                     self.assertFalse(any(x['form_ref']=='recurrent-tension' for q in offers for x in q['targets']))
                     sign,=[x for x in e['perceived_cues'] if x.get('kind')=='performed_speak'
                         and x.get('source_actor')=='b' and x.get('clock')==t
@@ -125,8 +131,8 @@ class RepeatedConfiguration(unittest.TestCase):
                     return {'task':task,'candidates':[]}
                 return {'task':task,'candidates':[{'kind':'ADD_FORM',
                     'form':{'id':'articulation','kind':'MEDIATOR',
-                            'content':'Quiet can be mine without being a reward.',
-                            'cues':['speech'],'scope':{'locations':['home','hall'] if generic_shared else ['home']},'enables':[],
+                            'content':'I can make room for unhurried activity.' if nonverbal else 'Quiet can be mine without being a reward.',
+                            'cues':['performed_sing'] if nonverbal else ['speech'],'scope':{'locations':['home','hall'] if generic_shared else ['home']},'enables':[],
                             'access':'articulated'},
                     'source_links':[{'source_form_ref':'recurrent-tension','relation':'COMPETES' if competition else 'RECRUITS',
                                      'direction':'FROM_NEW_FORM'}],
@@ -234,8 +240,8 @@ class RepeatedConfiguration(unittest.TestCase):
                 if symbolic_mode:
                     b=adult('b','B')
                     b['forms']['ordinary-speech']={'id':'ordinary-speech','actor':'b',
-                        'kind':'PRACTICE','content':'Fictional incumbent speaking practice',
-                        'enables':['SPEAK'],'origin':['sourcefree-fictional-adult-fixture'],
+                        'kind':'PRACTICE','content':'Fictional incumbent singing practice' if nonverbal else 'Fictional incumbent speaking practice',
+                        'enables':['SING'] if nonverbal else ['SPEAK'],'origin':['sourcefree-fictional-adult-fixture'],
                         'cues':[],'always_recruitable':True,'scope':{'locations':['home']},
                         'access':'tacit','lifecycle':'ACTIVE','strength':.5}
                     peers=[b]
@@ -479,7 +485,8 @@ class RepeatedConfiguration(unittest.TestCase):
                                 f=a['forms']['symbolic-meal'];b=f['historical_formation']['symbolic_participation_basis']
                                 self.assertTrue(historical_form_standing(a,f))
                                 if generic_shared:
-                                    self.assertEqual(b['historical_mediation_source']['kind'],'RECEIVED_ADDRESS_RECONSTITUTION')
+                                    self.assertEqual(b['historical_mediation_source']['kind'],
+                                        'RECEIVED_NONVERBAL_RECONSTITUTION' if nonverbal else 'RECEIVED_ADDRESS_RECONSTITUTION')
                                     self.assertEqual(b['edge']['operative_context_scope'],['home','hall'])
                                     from um_sorok_organism.historical_formation import world_qualified_formation_view
                                     self.assertTrue(historical_form_standing(world_qualified_formation_view(world,a),f))
@@ -495,7 +502,8 @@ class RepeatedConfiguration(unittest.TestCase):
                                                 materialize(a,severed),actor_access(a,severed)).recruited})
                                     cut=deepcopy(a);source=b['historical_mediation_source']
                                     old=next(p for p in cut['evidence_paths'] if p['event']==source['event_ref'])
-                                    old['addressed_self_expression_analytic_only']=[]
+                                    if nonverbal:old.pop('received_event_source_analytic_only',None)
+                                    else:old['addressed_self_expression_analytic_only']=[]
                                     self.assertFalse(historical_form_standing(cut,f))
                                 if revised:
                                     rev=phase['revision'];row=b['edge']
@@ -635,6 +643,12 @@ class RepeatedConfiguration(unittest.TestCase):
             with self.subTest(mode=mode):
                 self.arm('APPROACH','admit',symbolic_mode='admit',participation_mode=mode,
                          revised=True,generic_shared=True,ordinary_target=True)
+
+    def test_ordinary_lived_target_through_received_nonverbal_activity(self):
+        for mode in ('admit','decline','omit'):
+            with self.subTest(mode=mode):
+                self.arm('APPROACH','admit',symbolic_mode='admit',participation_mode=mode,
+                         revised=True,generic_shared=True,ordinary_target=True,nonverbal=True)
 
     def test_symbolically_constituted_power_becomes_later_symbolic_ingredient(self):
         for mode in ('admit','decline','omit','forge'):
