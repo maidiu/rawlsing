@@ -1284,6 +1284,26 @@ jobs:
           python -O -m unittest test_inference_care_exploration test_inference_plural_care_configuration test_inference_costly_care test_inference_costly_care_revision test_inference_independent_direction -v || status=$?
           test "$status" = 0
 
+      - uses: actions/checkout@v4
+        if: ${{ !cancelled() }}
+        with:
+          ref: 8395e7ec560321752a5abfb43d3e98b6d31ebe22
+          path: ie-expanded-reproduction
+          persist-credentials: false
+      - name: Exact JOB163 M1 expanded reproduction on independent native source
+        if: ${{ !cancelled() }}
+        working-directory: ie-expanded-reproduction/SEAM/ORACLE/UM_SOROK_ORGANISM_R3
+        run: |
+          test "$(git rev-parse HEAD)" = "8395e7ec560321752a5abfb43d3e98b6d31ebe22"
+          test "$(git hash-object um_sorok_organism/inference_handoffs.py)" = "12ce201e1da1856d970fd7c04e33af2f02282c87"
+          test "$(git hash-object tests/test_inference_expanded_reproduction.py)" = "76d0be2540c644daa4822bbc55cad95cb6ea2aac"
+          test "$(git hash-object tests/test_h13_m1_work_care.py)" = "7c31c0d1e43b3c850974f6ab2c5752188aa00aeb"
+          export PYTHONPATH="$PWD:$PWD/tests:$GITHUB_WORKSPACE/ie-expanded-reproduction/SEAM/NEIGHBORMULCH:$GITHUB_WORKSPACE/ie-expanded-reproduction/SEAM/NEIGHBORMULCH/tests:$GITHUB_WORKSPACE/ie-expanded-reproduction/WORKER_RETURNS/SOROK-P6-ONE-LIVING-HOUSE-R1"
+          status=0
+          python -m unittest test_inference_expanded_reproduction.ExpandedReproductionHandoff -v || status=$?
+          python -O -m unittest test_inference_expanded_reproduction.ExpandedReproductionHandoff -v || status=$?
+          test "$status" = 0
+
   h16-r23:
     if: github.ref_name == 'agent/inference-economy-h16-r23-convergence-20261205-r1'
     runs-on: ubuntu-latest
