@@ -1068,6 +1068,28 @@ jobs:
           python -O -m unittest test_inference_material_cultural_powers test_inference_fresh_roster_economy -v || status=$?
           test "$status" = 0
 
+      - uses: actions/checkout@v4
+        if: ${{ !cancelled() }}
+        with:
+          ref: b29a179239fa763540c3b60826c3a15f00bb6717
+          path: ie-job145-owner
+          persist-credentials: false
+      - name: Exact JOB145 shared ancestry and actual independent world-backed power cuts
+        if: ${{ !cancelled() }}
+        working-directory: ie-job145-owner/SEAM/ORACLE/UM_SOROK_ORGANISM_R3
+        run: |
+          set -e
+          test "$(git rev-parse HEAD)" = "b29a179239fa763540c3b60826c3a15f00bb6717"
+          test "$(git hash-object um_sorok_organism/historical_formation.py)" = "9dac50a1738413c3457e732f5c3eb74a55077b05"
+          test "$(git hash-object modern_generation_port_r28.py)" = "9b0537fa285afcf6fdfe461262f356e7699a48bc"
+          test "$(git hash-object tests/test_ag104r_recursive_aggregate_lineage.py)" = "7bf9e0fe7af9214c98efc6694861a8961c8b1c69"
+          test "$(git hash-object tests/test_inference_world_backed_power_economy.py)" = "f75ae50f2c4d7c28416d0a085fc5e79006bfc192"
+          export PYTHONPATH="$PWD:$PWD/tests:$GITHUB_WORKSPACE/ie-job145-owner/SEAM/NEIGHBORMULCH:$GITHUB_WORKSPACE/ie-job145-owner/SEAM/NEIGHBORMULCH/tests:$GITHUB_WORKSPACE/ie-job145-owner/WORKER_RETURNS/SOROK-P6-ONE-LIVING-HOUSE-R1"
+          status=0
+          python -m unittest test_inference_world_backed_power_economy test_inference_historical_power_checkpoint -v || status=$?
+          python -O -m unittest test_inference_world_backed_power_economy test_inference_historical_power_checkpoint -v || status=$?
+          test "$status" = 0
+
   h16-r23:
     if: github.ref_name == 'agent/inference-economy-h16-r23-convergence-20261205-r1'
     runs-on: ubuntu-latest
