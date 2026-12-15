@@ -1195,6 +1195,28 @@ jobs:
           python -O -m unittest test_inference_care_exploration.CareExplorationHandoff -v || status=$?
           test "$status" = 0
 
+      - uses: actions/checkout@v4
+        if: ${{ !cancelled() }}
+        with:
+          ref: 8d8bd5e9a6ed2f4089b04b43b7f98b9050208533
+          path: ie-job152-owner
+          persist-credentials: false
+      - name: Exact JOB152 historical named symbolic target and fresh addressed receipt
+        if: ${{ !cancelled() }}
+        working-directory: ie-job152-owner/SEAM/ORACLE/UM_SOROK_ORGANISM_R3
+        run: |
+          set -e
+          test "$(git rev-parse HEAD)" = "8d8bd5e9a6ed2f4089b04b43b7f98b9050208533"
+          test "$(git hash-object modern_generation_port_r28.py)" = "17acf6de06cc03f958b233bc643f2e6c86d031c7"
+          test "$(git hash-object um_sorok_organism/inference_handoffs.py)" = "8eda1bbf2110018e0fed3e9a6355a560d20f57b2"
+          test "$(git hash-object tests/test_m1_ruh_repeated_mediation.py)" = "11ecbc3bb2f25089c63665d36ec1be41e903bdeb"
+          test "$(git hash-object tests/test_inference_symbolic_participation.py)" = "8058bf9f953282c012fdc5a103226a898ab7e471"
+          export PYTHONPATH="$PWD:$PWD/tests:$GITHUB_WORKSPACE/ie-job152-owner/SEAM/NEIGHBORMULCH:$GITHUB_WORKSPACE/ie-job152-owner/SEAM/NEIGHBORMULCH/tests:$GITHUB_WORKSPACE/ie-job152-owner/WORKER_RETURNS/SOROK-P6-ONE-LIVING-HOUSE-R1"
+          status=0
+          python -m unittest test_inference_symbolic_participation.SymbolicParticipationHandoff.test_future_named_target_binds_actual_origin_not_roster_position -v || status=$?
+          python -O -m unittest test_inference_symbolic_participation.SymbolicParticipationHandoff.test_future_named_target_binds_actual_origin_not_roster_position -v || status=$?
+          test "$status" = 0
+
   h16-r23:
     if: github.ref_name == 'agent/inference-economy-h16-r23-convergence-20261205-r1'
     runs-on: ubuntu-latest
