@@ -60,3 +60,22 @@ def test_actual(tmp_path,monkeypatch):
     assert r.typed_state=="DISCOVERED_RESULT_SUPPORTED"
     assert local.observation[1]==(3,1,1)
     assert k.material()["raw_fully_resolved_joint_n"]==16
+    from mastra.adjudication import nominate,FAMILY,RULE,ALGORITHM
+    original = fresh.read_s04(q.ref).first_consumer.knowledge
+    e["path"].unlink()
+    auth = _m1_authority("generated-prefix")
+    decisions = []
+    for threshold in (F(1,4),F(1,3)):
+        test = nominate(original,cold,r.ref,cell=tuple("1110"),prefix_length=3,limit=threshold)
+        binding = replace(_binding(auth,claim_family=FAMILY,claim_rule=RULE),
+                          validator_algorithm_identity_if_required=ALGORITHM,
+                          validator_parameters_ref=test.ref)
+        contract = _contract(route="M01_M1_M2_B5",binding=binding,tag="prefix")
+        bundle,d = cold.adjudicate_m1(contract=contract,family_rule_binding=binding,
+                    selected_discovery_receipt_refs=(r.ref,),requested_scope=test.material(),
+                    validator_registry=_registry(binding,test.validate),
+                    additional_authority_snapshots=(auth,))
+        print("threshold",threshold,d.adjudication_outcome,d.reason_code)
+        decisions.append(d)
+    assert [d.adjudication_outcome for d in decisions]==["RULE_SATISFIED","RULE_NOT_SATISFIED"]
+    assert decisions[0].ref!=decisions[1].ref
