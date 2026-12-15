@@ -44,7 +44,7 @@ from .activity import (record_activity_afterlife, register_lived_activity_attemp
                         own_commons_receipt, possible_commons_provisioning_reorganizations,
                        possible_dependency_project_reorganizations,
                        possible_dependency_means_revisions, qualify_interactivity_deferral,
-                       possible_lexical_project_revaluations,
+                       possible_lexical_project_revaluations, possible_historical_project_refunctionings,
                        possible_interactivity_relations)
 from .practical_difference import (start_selected_expectations, offer_addressed_lexical_alternatives,
     offer_historically_situated_object_invitations)
@@ -2798,6 +2798,8 @@ class ConstitutiveRuntime:
                     possible_productive_vocal_takeups(actors[aid],experience,objective_ref,world=world)),
                 'historically_possible_dependency_takeups':copy(
                     possible_dependency_project_takeups(actors[aid],experience,objective_ref)),
+                **({'historically_possible_project_refunctionings':copy(refunctionings)}
+                   if (refunctionings:=possible_historical_project_refunctionings(world,actors[aid],experience,objective_ref)) else {}),
                 **({'historically_possible_lexical_project_revaluations':copy(lexical_revaluations)}
                    if (lexical_revaluations:=possible_lexical_project_revaluations(
                        actors[aid],experience,objective_ref)) else {}),

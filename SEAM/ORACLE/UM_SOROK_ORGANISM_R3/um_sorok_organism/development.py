@@ -28,7 +28,7 @@ from .activity import (possible_ordinary_context_transfers, possible_productive_
                        possible_commons_provisioning_reorganizations,
                         possible_dependency_project_reorganizations,
                        possible_dependency_means_revisions, admit_interactivity_relation,
-                       possible_lexical_project_revaluations)
+                       possible_lexical_project_revaluations, admit_historical_project_refunctioning)
 from .joint_practice_genesis import admit_joint_practice
 from .care_commitment_genesis import admit_care_commitment, admit_care_practice_revision
 from .cultural_mediation import (
@@ -1154,7 +1154,12 @@ def _admit_in_place(actor,experience,event_ref,candidates,*,issued_relation_revi
             provisioning_basis=c.get('provisioning_means_basis')
             commons_basis=c.get('commons_provisioning_basis')
             lexical_basis=c.get('lexical_revaluation_basis')
-            if 'lexical_revaluation_basis' in c:
+            if 'historical_refunctioning_basis_ref' in c:
+                try:evidence['historical_refunctioning']=admit_historical_project_refunctioning(vocal_world,actor,experience,event_ref,c,project)
+                except ValueError as exc:raise InvalidDevelopment(str(exc)) from exc
+            elif project.get('historical_refunctioning') and any(k in c for k in ('means','object','motive','status','cue_terms','contextual_only','addressed_party_ref','expected_difference')):
+                raise InvalidDevelopment('HISTORICAL_REFUNCTIONING_REQUIRES_QUALIFIED_REVISION')
+            elif 'lexical_revaluation_basis' in c:
                 # Exact basis issued by this actor's actual received sign and
                 # previously lived course. Preserve the old project and its
                 # history. No objective truth or new means are admitted.

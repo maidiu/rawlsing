@@ -4,7 +4,7 @@ No psychology state is minted by materialization. This module is deliberately re
 import math
 from .types import Constitution, Situated, AccessibleEncounter, copy, GRADE
 from .organism import eligible, ACTIONS
-from .activity import eligible_activities, annotate_interactivity_relations
+from .activity import eligible_activities, annotate_interactivity_relations, qualified_project_refunctioning_refs
 from .psychodynamics import enact_currents
 from .relational_metabolism import derive_relational_metabolism, situated_relation_links, quarantine_pairs, qualified_relation_links, qualified_motifs
 from .plans import qualified_learned_compositions
@@ -117,6 +117,7 @@ def materialize(actor,world):
         fictional_practice_period_refs=copy(actor.get('fictional_practice_period_refs',[])),
         qualified_aggregate_practice_world_refs=world_refs,
         qualified_exact_composition_world_refs=exact_composition_refs,
+        qualified_project_refunctioning_refs=qualified_project_refunctioning_refs(world,actor),
         qualified_collective_interruption_refs=interruption_refs,
         qualified_material_course_refs=material_course_refs,
         qualified_household_cargo_course_refs=household_refs,

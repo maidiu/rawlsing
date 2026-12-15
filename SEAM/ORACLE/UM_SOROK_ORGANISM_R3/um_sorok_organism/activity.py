@@ -389,6 +389,114 @@ def possible_ordinary_context_transfers(actor,experience,event_ref,*,world=None)
     return out[:3]
 
 
+def _refunctioning_source(world,actor,project,form,event,experience_ref):
+    """A prior undertaking's actual obstruction and later elected local means.
+
+    Bounded to the ordinary, unaddressed historical undertaking owner. Typed
+    end, symbolic, institutional and particular-recipient courses are not
+    generalized here. Revalidate the actual source, not the current offer list.
+    """
+    from .historical_formation import (historical_form_standing, world_qualified_formation_view,
+        project_free_formation_source_rows, qualified_exercised_occurrence)
+    h=form.get('historical_formation') or {};u=project.get('historical_undertaking_basis') or {}
+    old=actor.get('forms',{}).get(u.get('form_ref'),{});oh=old.get('historical_formation') or {}
+    block=(h.get('exact_composition_world_receipts') or {}).get('intervening_block',{}).get('personal_receipt') or {}
+    if (not u or not oh.get('exact_composition_world_receipts') or oh.get('new_undertaking_ref')!=project.get('id')
+            or block.get('selected_project_refs')!=[project.get('id')] or project.get('addressed_party_ref') is not None
+            or any(project.get(k) is not None for k in ('possible_end_ref','incidental_takeup_basis','material_object_ref',
+                 'material_product_form_ref','expected_difference','dependency_conditional_means','productive_witness_means','provisioning_means_basis',
+                 'commons_provisioning_basis','particular_repair_basis','symbolic_means_basis','witnessed_relational_basis',
+                 'collective_opening_basis','resumed_care_basis','witnessed_autonomy_basis','ordinary_vocal_genesis_basis'))
+            or any(u.get(k) for k in ('vocal_livelihood_basis','vocal_reproduction_basis','regulatory_method_uses',
+                 'newly_composed_means','exercised_affect_source_ref','exercised_coregulation_source_ref','exercised_cultural_inquiry_source_ref'))
+            or not any(q.get('project_ref')==project['id'] and q.get('source_form_ref')==old['id']
+                       for q in h.get('exercised_formation_uses',[]))):return None
+    view=world_qualified_formation_view(world,actor)
+    if not historical_form_standing(view,form) or not historical_form_standing(view,old):return None
+    ep=[q for q in actor.get('lived_genesis_episodes',[]) if q.get('event_ref')==event and q.get('experience_ref')==experience_ref]
+    if len(ep)!=1 or type(ep[0].get('clock')) is not int:return None
+    ep=ep[0];op=ep.get('actor_felt_attempt')
+    if not isinstance(op,str) or op==block.get('operation') or op not in form.get('enables',[]):return None
+    uses=project_free_formation_source_rows(view,form,ep['location'],ep['clock']+1,[ep['id']])
+    if len(uses)!=1:return None
+    use=uses[0];occ=qualified_exercised_occurrence(world,view,use)
+    if not occ:return None
+    history=[q for q in project.get('operational_history',[]) if q.get('event')==block.get('event_ref')
+        and q.get('project')==project['id'] and q.get('operation')==block['operation'] and q.get('performed_status')=='BLOCKED'
+        and q.get('selected_at_actor_attempt') is True and q.get('intent_attribution')=='ACTOR_POLICY_SELECTED_PROJECT_COURSE']
+    if len(history)!=1:return None
+    source={'actor':actor['id'],'project_ref':project['id'],'source_form_ref':form['id'],'source_form_digest':digest(h),
+        'old_form_ref':old['id'],'old_undertaking_digest':digest(u),'block_episode_ref':block['episode_ref'],
+        'blocked_operation':block['operation'],'blocked_project_occurrence_digest':digest(history[0]),
+        'old_object':history[0]['practical_object'],'old_motive':history[0].get('motive_hypothesis'),
+        'receiving_event_ref':event,'receiving_experience_ref':experience_ref,'receiving_use':use,
+        'receiving_occurrence':occ,'operation':op,'location':ep['location'],
+        'not_permission_or_conscious_reason':True}
+    return {'id':stable_id('historical_project_refunctioning',source),**source}
+
+
+def possible_historical_project_refunctionings(world,actor,experience,event_ref):
+    if world is None or experience.get('actor')!=actor['id'] or experience.get('status')!='PERFORMED':return []
+    # Cheap preflight before invoking the historical readers.
+    if not any((f.get('historical_formation') or {}).get('exact_intervening_block_ref') for f in actor['forms'].values()):return []
+    out=[]
+    for p in actor.get('projects',[]):
+        if p.get('status','active')!='active' or p.get('historical_refunctioning') or not p.get('historical_undertaking_basis'):continue
+        for f in actor['forms'].values():
+            if not (f.get('historical_formation') or {}).get('exact_intervening_block_ref'):continue
+            b=_refunctioning_source(world,actor,p,f,event_ref,experience['ref'])
+            if not b or p.get('means')!=[b['blocked_operation']] or p.get('object')!=b['old_object'] or p.get('motive')!=b['old_motive']:continue
+            out.append({'kind':'REORGANIZE_PROJECT','project_id':p['id'],'historical_refunctioning_basis_ref':b['id'],
+                'source_form_ref':f['id'],'previous_object':p['object'],'previous_operation':b['blocked_operation'],
+                'performed_local_new_operation':b['operation'],'location':b['location'],
+                'not_new_permission_or_compulsory_change':True})
+            if len(out)>=4:return out
+    return out
+
+
+def admit_historical_project_refunctioning(world,actor,experience,event_ref,candidate,project):
+    ref=candidate.get('historical_refunctioning_basis_ref')
+    offers=[q for q in possible_historical_project_refunctionings(world,actor,experience,event_ref)
+        if q['project_id']==project['id'] and q['historical_refunctioning_basis_ref']==ref]
+    if (len(offers)!=1 or set(candidate)!={'kind','project_id','historical_refunctioning_basis_ref','object','motive'}
+            or any(type(candidate.get(k)) is not str or not candidate[k].strip() or len(candidate[k])>512 for k in ('object','motive'))
+            or candidate['object']==project['object']):raise ValueError('HISTORICAL_PROJECT_REFUNCTIONING_UNQUALIFIED')
+    f=actor['forms'][offers[0]['source_form_ref']]
+    b=_refunctioning_source(world,actor,project,f,event_ref,experience['ref'])
+    previous={k:copy(project.get(k)) for k in ('object','motive','means','status')}
+    revised={'object':candidate['object'],'motive':candidate['motive'],'means':[b['operation']],'status':'active'}
+    body={'basis':b,'previous':previous,'revised':revised,'grade':GRADE}
+    receipt={'id':stable_id('project_refunctioning_receipt',body),**body}
+    project['historical_refunctioning']=receipt
+    project.update(copy(revised))
+    # Keep the old link for the old enacted history. Only the new link may
+    # recruit the revised undertaking; the standing reader below enforces it.
+    link={'source':f['id'],'target':project['id'],'relation':'RECRUITS_ACTIVITY','contexts':[b['location']],
+        'origin':[event_ref],'evidence':copy(f['historical_formation']),'grade':GRADE}
+    actor.setdefault('activity_links',[]).append(link)
+    return receipt
+
+
+def qualified_project_refunctioning_refs(world,actor):
+    out=[]
+    for p in actor.get('projects',[]):
+        r=p.get('historical_refunctioning')
+        if not isinstance(r,dict):continue
+        if r.get('id')!=stable_id('project_refunctioning_receipt',{k:v for k,v in r.items() if k!='id'}):continue
+        b=r.get('basis') or {};f=actor.get('forms',{}).get(b.get('source_form_ref'))
+        if len([h for h in p.get('history',[]) if h.get('event')==b.get('receiving_event_ref') and h.get('experience_ref')==b.get('receiving_experience_ref') and h.get('actor')==actor['id'] and h.get('historical_refunctioning')==r])!=1:continue
+        if not f or _refunctioning_source(world,actor,p,f,b.get('receiving_event_ref'),b.get('receiving_experience_ref'))!=b:continue
+        previous=r.get('previous');revised=r.get('revised')
+        if (not isinstance(previous,dict) or previous!={'object':b['old_object'],'motive':b['old_motive'],'means':[b['blocked_operation']],'status':'active'}
+                or not isinstance(revised,dict) or revised.get('means')!=[b['operation']] or revised.get('status')!='active'
+                or set(revised)!={'object','motive','means','status'} or any(p.get(k)!=v for k,v in revised.items())):continue
+        if len([l for l in actor.get('activity_links',[]) if l.get('source')==f['id'] and l.get('target')==p['id']
+                and l.get('relation')=='RECRUITS_ACTIVITY' and l.get('contexts')==[b['location']]
+                and l.get('origin')==[b['receiving_event_ref']] and l.get('evidence')==f['historical_formation']])!=1:continue
+        out.append(b['id'])
+    return out
+
+
 def eligible_activities(constitution, recruited_form_ids, encounter):
     """A project can have its own cues or be recruited through an acquired form.
 
@@ -482,6 +590,13 @@ def eligible_activities(constitution, recruited_form_ids, encounter):
             and (not link.get('contexts') or encounter.location in link['contexts'])
             and cross_setting_link_available(constitution,encounter,link)
             and work_care_link_available(constitution,encounter,link)]
+        if 'historical_refunctioning' in p or any('historical_refunctioning' in h for h in p.get('history',[])):
+            b=(p.get('historical_refunctioning') or {}).get('basis',{})
+            if (b.get('id') not in (getattr(constitution,'qualified_project_refunctioning_refs',None) or [])
+                    or b.get('location')!=encounter.location):continue
+            recruiting=[l for l in recruiting if l.get('source')==b.get('source_form_ref')]
+            if not recruiting:continue
+            cue_match=False
         if p.get('contextual_only') and not (cue_match or recruiting or p.get('incidental_takeup_basis') is not None): continue
         x=copy(p)
         # Retain the stored project and its means, but only project currently
