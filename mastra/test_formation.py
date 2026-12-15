@@ -497,6 +497,25 @@ def test_discovered_measurement(tmp_path,monkeypatch,other):
             assert seek([])=={frozenset((early,(event,"hall",10))) for event in ("circle",key)}
             assert seek(papers[1:-1])=={frozenset([early])}
             assert seek(papers[:-1])=={frozenset()}
+            from mastra.formation import seek_circulars
+            def find(evidence,respond,lookups=3):
+                return seek_circulars(s,result.after,roll,common=public,
+                    admitted={roll,public,*evidence},offices=offices,readings=(),
+                    correspondence="generated desks",consult=respond,lookups=lookups)
+            with pytest.raises(Held,match="delivery question"):
+                find(papers[:4],lambda q:papers[1],1)
+            def answer(q):
+                if q.audience=="registrar":
+                    return papers[0]
+                return papers[3] if q.event=="circle" else None
+            acquired = find(papers[:4],answer)
+            assert acquired.returns[0][0].by==9 and acquired.remaining==((),)
+            assert acquired.readings==(papers[0],papers[3])
+            assert [len(qs) for qs,_ in acquired.rounds]==[2,2,1]
+            incomplete = find(papers[1:4],answer)
+            assert incomplete.returns[0][2]=="WITHHELD"
+            assert incomplete.readings==(papers[3],)
+            assert [q.audience for qs in incomplete.remaining for q in qs]==["registrar"]
             public_gap = replace(public,decisions=(("course",False),))
             split,yes,no,unfinished = circulation(s,result.after,gap,common=public_gap,
                 admitted={gap,public_gap},offices=offices,correspondence="generated desks",

@@ -1349,3 +1349,56 @@ def missing_news(study,inquiry,record,*,common,admitted,offices,correspondence,
     if todo is not None:
         raise Held("incomplete delivery search")
     return tuple(qs for qs,_ in good),tuple(qs for qs,_ in bad)
+
+
+@dataclass(frozen=True)
+class CorrespondenceSearch:
+    rounds: tuple
+    returns: tuple
+    readings: tuple
+    remaining: tuple
+
+
+def seek_circulars(study,inquiry,record,*,common,admitted,offices,correspondence,
+                   readings,consult,lookups,budget=128,package_budget=128):
+    """Ask shared questions first and re-solve after each admitted return.
+
+    The callback returns one (document, reading) pair or None. The
+    independent admission set is frozen before the first consultation.
+    """
+    if type(lookups) is not int or lookups<0:
+        raise ValueError("nonnegative lookup budget required")
+    admitted = frozenset(admitted)
+    papers = list(readings)
+    rounds,answers,asked = [],[],set()
+    def reopen():
+        result = missing_news(study,inquiry,record,common=common,admitted=admitted,
+            offices=offices,correspondence=correspondence,readings=papers,
+            budget=budget,package_budget=package_budget)
+        rounds.append(result)
+        return result[0]
+    packages = reopen()
+    while packages and () not in packages and len(asked)<lookups:
+        live = [qs for qs in packages if not asked.intersection(qs)]
+        # Silence does not refute a possibility. Once every package
+        # has an unanswered item, remaining lookups can still narrow it.
+        candidates = tuple(dict.fromkeys(q for qs in (live or packages) for q in qs if q not in asked))
+        if not candidates:
+            break
+        q = max(candidates,key=lambda item:sum(item in qs for qs in (live or packages)))
+        asked.add(q)
+        pair = consult(q)
+        if pair is None:
+            answers.append((q,None,"MISSING"))
+            continue
+        archive = distribution(inquiry.formation,[pair],admitted=admitted)
+        if archive.withheld:
+            answers.append((q,pair,"WITHHELD"))
+            continue
+        if not any(n.via==(q.event,) and n.audience==q.audience and n.at<=q.by
+                   for n,*_ in archive.channels):
+            raise Held("return does not answer the delivery question")
+        answers.append((q,pair,"ADMITTED"))
+        papers.append(pair)
+        packages = reopen()
+    return CorrespondenceSearch(tuple(rounds),tuple(answers),tuple(papers),packages)
