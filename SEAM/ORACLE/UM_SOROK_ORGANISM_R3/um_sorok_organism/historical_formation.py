@@ -626,6 +626,37 @@ def _exercised_apprehension_ancestry_offer(owner,form):
                 paired=_prior_comparison_pair_ancestry(owner,integration,b.get('source_form_refs',[]))
                 if paired:row['selected_compared_exercise_ancestry']=paired
                 out.append(_project_acquisition_mediation(row,via))
+        concern=b.get('exercised_material_concern_use')
+        if (isinstance(concern,dict) and isinstance(concern.get('id'),str)
+                and b.get('exercised_material_concern_ref')==concern['id']):
+            if len(out)>=4:truncated=True
+            else:
+                course=concern.get('source_exercise') or {}
+                encounter=course.get('encounter') or {}
+                variation=encounter.get('received_material_variation') or {}
+                row={'acquired_form_ref':fid,'material_concern_exercise_ref':concern['id'],
+                     'source_kind':'ACTUALLY_EXERCISED_MATERIAL_CONCERN',
+                     'source_investment_ref':concern.get('source_investment_ref'),
+                     'source_material_object_ref':concern.get('source_material_object_ref'),
+                     'orientation_at_exercise':concern.get('orientation'),
+                     'source_episode_ref':concern.get('prior_episode_ref'),
+                     'source_operation':concern.get('source_operation'),
+                     'source_location':concern.get('source_location'),
+                     'receiving_operation':concern.get('receiving_operation'),
+                     'receiving_episode_ref':concern.get('receiving_episode_ref'),
+                     'location':concern.get('receiving_location'),'exercised_ancestry_depth':depth}
+                # These are historical personal receipts, not today's object
+                # state, objective title, or an inferred Other's experience.
+                surface=variation.get('surface')
+                if isinstance(surface,dict):
+                    row['material_surface_as_received']={k:v[:128] for k,v in surface.items()
+                        if k in ('hue','contour','pattern') and isinstance(v,str)}
+                    if row['material_surface_as_received']!=surface:row['surface_excerpt']=True
+                meaning=concern.get('prior_affect_play_meaning')
+                if isinstance(meaning,str):
+                    row['prior_affect_play_meaning']=meaning[:512]
+                    if len(meaning)>512:row['prior_affect_play_meaning_excerpt']=True
+                out.append(_project_acquisition_mediation(row,via))
         for use in b.get('exercised_formation_uses',[]):
             if not isinstance(use,dict) or not isinstance(use.get('id'),str):continue
             parent=use.get('source_form_ref')

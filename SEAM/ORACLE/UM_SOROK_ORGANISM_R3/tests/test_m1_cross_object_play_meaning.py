@@ -41,7 +41,14 @@ class CrossObjectPlayMeaning(unittest.TestCase):
                     return result
                 if stage=='recursive_rest':return {'task':task,'action':'REST'}
                 if stage=='recursive_rest_probe':
+                    if joint:
+                        choices=[(o,q) for o in p['practical_options'] for q in o.get('historical_form_exercise_choices',[])
+                                 if q['source_form_ref']=='new-affect-rest' and o['operation']=='REST']
+                        if choices:
+                            self.assertEqual(len(choices),1);o,q=choices[0]
+                            return {'task':task,'practical_option_id':o['option_id'],'historical_form_exercise_ref':q['id']}
                     return {'task':task,'action':'REST' if any('new-affect-rest' in o.get('basis',[]) for o in p['options'] if o['action']=='REST') else 'WAIT'}
+                if stage=='joint_further':return {'task':task,'action':'ORIENT'}
                 if stage=='reflect':
                     rows=p.get('private_comparison_options',[])
                     a=[q for q in rows if q.get('material_investment_object',{}).get('investment_ref')==s['parent']]
@@ -98,6 +105,28 @@ class CrossObjectPlayMeaning(unittest.TestCase):
                         'augment':{'orientation':'SUSTAIN','affect_play_meaning':'Even the uneasy surface has become worth exploring.'}}]})['candidates'][0]
                     if mode=='reflect_mediate_forge':c['material_affect_play_basis']['affect_ref']='invented'
                     return {'task':task,'candidates':[c]}
+                if stage=='joint_further':
+                    rows=[q for q in p.get('historically_exercised_formation_sources',[]) if q['source_form_ref']=='new-affect-rest']
+                    expected=mode=='reflect_mediate_recursive_joint'
+                    self.assertEqual(len(rows),int(expected))
+                    if not rows:return {'task':task,'candidates':[]}
+                    q=rows[0];ingredient=q['historical_ingredient']
+                    ancestry=ingredient['acquisition_apprehension_ancestry'];self.assertTrue(ancestry['not_actor_memory_or_complete_ancestry'])
+                    material=[r for r in ancestry['sources'] if r['source_kind']=='ACTUALLY_EXERCISED_MATERIAL_CONCERN']
+                    self.assertEqual(len(material),1);m=material[0]
+                    self.assertEqual(m['source_investment_ref'],s['affect_parent'])
+                    self.assertEqual(m['prior_affect_play_meaning'],'Even the uneasy surface has become worth exploring.')
+                    self.assertEqual(m['material_surface_as_received'],s['expected_surface'])
+                    self.assertEqual(ingredient['acquisition_source_form_refs'],['independent-attention'])
+                    self.assertEqual(len(ingredient['acquisition_exercised_use_refs']),1)
+                    e=p['experience'];sign=next(c for c in e['perceived_cues'] if c['kind']=='performed_orient' and c.get('source_actor')=='a')
+                    return {'task':task,'candidates':[{'kind':'ADD_FORM','form':{'id':'quiet-attentive-return','kind':'PRACTICE',
+                        'content':'I can return to a difficult surface with quiet and attention.', 'access':'tacit',
+                        'cues':[sign['kind']],'enables':['ORIENT'],'scope':{'locations':[e['location']]}},
+                        'formation_basis':{'experience_ref':e['ref'],'cue_refs':[sign['id']],'prior_episode_refs':[q['prior_episode_ref']],
+                        'source_form_refs':[q['source_form_ref']],'exercised_form_source_refs':[q['source_form_ref']],
+                        'exercised_formation_use_refs':[ingredient['exercise_use_ref']],
+                        'retain_named_prior_episode_witnesses':True,'retain_current_receipt_witness':True}}]}
                 if stage=='joint_origin':
                     e=p['experience'];sign=next(c for c in e['perceived_cues'] if c['kind']=='performed_orient' and c.get('source_actor')=='a')
                     return {'task':task,'candidates':[{'kind':'ADD_FORM','form':{'id':'independent-attention','kind':'PRACTICE',
@@ -374,6 +403,7 @@ class CrossObjectPlayMeaning(unittest.TestCase):
                             self.assertEqual(basis['prior_affect_play_meaning'],parent['affect_play_meaning'])
                             self.assertTrue(historical_form_standing(a,form))
                             if joint:
+                                s['expected_surface']=basis['source_exercise']['encounter']['received_material_variation']['surface']
                                 h=form['historical_formation'];u=h['exercised_formation_uses'][0]
                                 self.assertNotEqual(u['episode_ref'],basis['prior_episode_ref'])
                                 self.assertEqual(h['source_form_refs'],['independent-attention'])
@@ -393,6 +423,14 @@ class CrossObjectPlayMeaning(unittest.TestCase):
                         r.close();r=reopen();s['stage']='recursive_rest_probe'
                         self.assertEqual(r.step('a')['attempt'],'REST' if formed_rest else 'WAIT')
                         a=r.ledger.actor('a')[1]
+                        if joint:
+                            s['stage']='joint_further';z=r.step('a');self.assertEqual((z['attempt'],z['status']),('ORIENT','PERFORMED'))
+                            a=r.ledger.actor('a')[1];self.assertEqual('quiet-attentive-return' in a['forms'],formed_rest)
+                            if formed_rest:
+                                self.assertTrue(historical_form_standing(a,a['forms']['quiet-attentive-return']))
+                                for fid in ('new-affect-rest','independent-attention',parent['material_affect_play_basis']['affect_ref']):
+                                    cut=deepcopy(a);cut['forms'].pop(fid)
+                                    self.assertFalse(historical_form_standing(cut,cut['forms']['quiet-attentive-return']))
                     self.assertFalse(a['projects']);self.assertTrue(r.verify()['valid'])
         finally:r.close()
 
