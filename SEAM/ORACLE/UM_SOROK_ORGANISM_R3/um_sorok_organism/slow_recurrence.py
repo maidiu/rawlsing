@@ -618,13 +618,15 @@ def _symbolic_mediator_family(formation):
     Nomination only: the latter is a bounded historical-source route, not a
     relaxation of dedicated recognition admission or inferred understanding.
     """
+    if not isinstance(formation,dict):return None
     if 'symbolic_recognition_basis' in formation:
         return 'ISSUED_SYMBOLIC_RECOGNITION' if isinstance(formation['symbolic_recognition_basis'],dict) else None
     witness=formation.get('reconstitutive_current_witness') or {}
     signs=formation.get('received_signs',[])
-    if (witness.get('kind')=='RECEIVED_OTHER_SIGN' and len(signs)==1
+    if (isinstance(witness,dict) and witness.get('kind')=='RECEIVED_OTHER_SIGN'
+            and isinstance(signs,list) and len(signs)==1 and isinstance(signs[0],dict)
             and signs[0].get('kind')=='performed_speak'
-            and isinstance(signs[0].get('source_actor'),str)
+            and all(isinstance(signs[0].get(k),str) and signs[0][k] for k in ('source_actor','ref'))
             and formation.get('reconstitutive_source_links')
             and formation.get('retained_prior_episode_dependency') is True
             and formation.get('retained_current_receipt_dependency') is True):
@@ -640,18 +642,22 @@ def _received_address_mediator_source(actor,form,before):
     formation, not an assertion of word meaning, assent or shared belief.
     """
     from .historical_private_self import _addressed_expression_standing
+    if not isinstance(form,dict) or not isinstance(actor,dict) or type(before) is not int:return None
     f=form.get('historical_formation') or {}
     if (_symbolic_mediator_family(f)!='RECEIVED_ADDRESS_RECONSTITUTION'
+            or not isinstance(actor.get('id'),str) or not actor['id']
             or f.get('actor')!=actor['id'] or form.get('origin')!=[f.get('event')]
+            or not all(isinstance(f.get(k),str) and f[k] for k in ('event','experience_ref'))
             or form.get('kind')!='MEDIATOR' or form.get('enables')!=[] or form.get('tendencies')
             or f.get('qualified_operations')!=[] or f.get('activity_refs') or f.get('new_undertaking_ref')):return None
-    paths=[p for p in actor.get('evidence_paths',[]) if p.get('event')==f.get('event')
+    if f['received_signs'][0]['source_actor']==actor['id']:return None
+    paths=[p for p in actor.get('evidence_paths',[]) if isinstance(p,dict) and p.get('event')==f.get('event')
            and p.get('experience_ref')==f.get('experience_ref')]
     if len(paths)!=1:return None
     p=paths[0];sign=f['received_signs'][0];w=f['reconstitutive_current_witness']
     if (w.get('path_digest')!=digest(p) or w.get('received_sign_refs')!=[sign.get('ref')]):return None
     addresses=[q for q in p.get('addressed_self_expression_analytic_only',[])
-               if q.get('kind')=='RECEIVED_ADDRESS_FROM_OTHER'
+               if isinstance(q,dict) and q.get('kind')=='RECEIVED_ADDRESS_FROM_OTHER'
                and q.get('sign_ref')==sign.get('ref') and q.get('other_ref')==sign.get('source_actor')
                and type(q.get('clock')) is int and q['clock']<before
                and _addressed_expression_standing(actor,p,q)]
@@ -660,8 +666,27 @@ def _received_address_mediator_source(actor,form,before):
     return {'kind':'RECEIVED_ADDRESS_RECONSTITUTION','event_ref':f['event'],
             'experience_ref':f['experience_ref'],'clock':q['clock'],'location':q['location'],
             'address_ref':q['id'],'address_digest':digest(q),'source_actor':q['other_ref'],
+            'words_digest':q['words_digest'],
             'received_sign_ref':sign['ref'],'current_witness_digest':digest(w),
             'not_assent_truth_or_actor_self_account':True}
+
+
+def _world_received_address_mediation_standing(world,owner,b,occurrence):
+    """Join the personally qualified address to the native lexical world owner.
+
+    Historical identity only: not current audibility, assent, inferred intent,
+    or a grant of access to the Other's own psychological account.
+    """
+    from .world import qualified_addressed_utterance_basis
+    try:
+        source=b['historical_mediation_source']
+        mediator=owner['forms'][b['mediator_ref']]
+        before=occurrence['occurrence_clock']
+        if source!=_received_address_mediator_source(owner,mediator,before):return False
+        actual=qualified_addressed_utterance_basis(world,source['source_actor'],owner['id'],
+            source['received_sign_ref'],source['clock'],source['location'])
+        return bool(actual and actual['utterance_text_hash']==source['words_digest'])
+    except (KeyError,TypeError,ValueError,AttributeError):return False
 
 
 def _symbolic_edge_identity(link):
@@ -1060,6 +1085,8 @@ def world_material_symbolic_participation_standing(world,owner,b):
             if use['operation']!='DRAW_WAGE_RELIEF' or not qualified_elected_relief_transfer(
                 world,aid,use['location'],occurrence['occurrence_clock'],occurrence['own_sign_ref']):return False
         if occurrence['occurrence_clock']>=b['clock']:return False
+        if 'historical_mediation_source' in b and not _world_received_address_mediation_standing(
+                world,owner,b,occurrence):return False
         arrival=b.get('cross_setting_arrival')
         if use['location']!=b['location']:
             from .practical_inquiry import personally_lived_public_destination_arrivals
