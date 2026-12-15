@@ -10,16 +10,16 @@ from C31_HORIZON_PARTICIPATION import Premise,describe,secure
 from test_C30_JOINED_READER import Study
 
 
-def fixture(*,news=1,overlap=None,distinct=False,study=None):
+def fixture(*,news=1,overlap=None,distinct=False,study=None,regime_switch=True):
     s=Study(overlap) if study is None else study
     arms=[]
     for i in range(2):
         second='q' if distinct else 'p'
         a=Field('work',str(i),3,{'hours':1},(
             Activity('entry',0,('p',),'arrival'),
-            Activity('a',2,('p','firm'),'work permit',uses={'hours':1},admitted=i==0,veto=('firm',))))
+            Activity('a',2,('p','firm'),'work permit',uses={'hours':1},admitted=(i==0 or not regime_switch),veto=('firm',))))
         b=Field('care',str(i),3,{'time':1},(
-            Activity('b',2,(second,'bureau'),'care permit',uses={'time':1},admitted=i==1,veto=('bureau',)),))
+            Activity('b',2,(second,'bureau'),'care permit',uses={'time':1},admitted=(i==1 or not regime_switch),veto=('bureau',)),))
         x=Binding(a.scope,(('hours','hour'),),(('entry','entry'),('a','a')),
                   (('p','p'),('firm','firm')),(),'work identity')
         y=Binding(b.scope,(('time','hour'),),(('b','b'),),
