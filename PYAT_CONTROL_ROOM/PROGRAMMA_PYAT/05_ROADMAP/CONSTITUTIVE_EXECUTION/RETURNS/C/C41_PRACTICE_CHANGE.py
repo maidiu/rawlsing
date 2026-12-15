@@ -1061,6 +1061,7 @@ class CourseContextInput:
     fields: tuple
     admitted: tuple
     sources: tuple = ()
+    itinerary: object | None = None  # exact independently admitted observed history
 
 
 def read_modeled_course_context(context):
@@ -1081,7 +1082,16 @@ def read_modeled_course_context(context):
             or len({k for k,_ in scope.courses})!=len(scope.courses)):
         raise Held('unadmitted modeled course context scope')
     courses=tuple(c for _,c in scope.courses)
-    if scope.prepared is None:
+    if context.itinerary is not None:
+        from C58_OBSERVED_SUCCESSION import HistoricalItinerary, project_itinerary_courses
+        itinerary=context.itinerary
+        if (type(itinerary) is not HistoricalItinerary or not itinerary.steps
+                or itinerary.steps[-1].menu!=scope.menu):
+            raise Held('modeled course context does not bind itinerary conclusion')
+        replay=project_itinerary_courses(context.studies,context.fields,itinerary,courses,
+                admitted=admitted,answers=scope.answers,sources=context.sources,learned=scope.prepared)
+        result=replay.courses
+    elif scope.prepared is None:
         if context.sources: raise Held('learned sources require exact prepared inquiry')
         result=project_courses(context.studies,context.fields,scope.menu,courses,
                                admitted=admitted,answers=scope.answers)
