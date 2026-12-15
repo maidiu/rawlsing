@@ -275,6 +275,15 @@ class HouseholdAdultCulturalRecurrence(unittest.TestCase):
                     aid=p['actor']['id'] if 'actor' in p else None
                     if task=='expression':return {'task':task,'surface':'Ordinary life.'}
                     if task=='actor_attempt':
+                        if ctl['phase']=='reentry_mother_response' and aid=='mother':
+                            print('MINE_R18_MOTHER_PACKET',json.dumps(p,sort_keys=True),flush=True)
+                            if controlled:
+                                opts=[q for q in p['practical_options'] if q['operation']=='FEED' and q['option_id'].startswith('repeat_material_feeding_')]
+                                if opts:
+                                    self.assertEqual(len(opts),1)
+                                    return {'task':task,'practical_option_id':opts[0]['option_id']}
+                                return {'task':task,'action':'WAIT'}
+                            return self.bridge(task,p,'reentry_mother_action')
                         if ctl['phase']=='reentered_workshop' and aid=='nadia':
                             print('MINE_R17_REENTRY_PACKET',json.dumps(p,sort_keys=True),flush=True)
                             if controlled:
@@ -524,6 +533,19 @@ class HouseholdAdultCulturalRecurrence(unittest.TestCase):
                                 self.assertTrue(standing(later_child,new))
                                 self.assertTrue(all(standing(later_child,f) for f in roots))
                                 print('MINE_R17_REENTRY_ACTIVITY',json.dumps({'attempt':later['attempt'],'status':later['status'],'controlled':controlled,'body_before':again['body'],'body_after':later_child['body'],'new_standing':True},sort_keys=True),flush=True)
+                                ctl['phase']='reentry_mother_response'
+                                snap=(r.ledger.world(),r.ledger.actors(),r.ledger.events())
+                                try:follow=r.step('mother')
+                                except self.CaptureComplete as e:
+                                    self.assertEqual((r.ledger.world(),r.ledger.actors(),r.ledger.events()),snap)
+                                    print('MINE_R18_CAPTURE_ONLY',str(e),flush=True)
+                                else:
+                                    after_response=r.ledger.actor('nadia')[1]
+                                    self.assertTrue(r.verify()['valid'])
+                                    self.assertTrue(standing(after_response,new))
+                                    self.assertTrue(all(standing(after_response,f) for f in roots))
+                                    print('MINE_R18_INDEPENDENT_RESPONSE',json.dumps({'attempt':follow['attempt'],'status':follow['status'],'controlled':controlled,'body_before':later_child['body'],'body_after':after_response['body'],'new_standing':True,'new_child_forms':sorted(set(after_response['forms'])-set(later_child['forms']))},sort_keys=True),flush=True)
+
 
                     self.assertTrue(r.verify()['valid'])
                     row={'acquire':acquire,'exercise':exercise,'conversational':conversational,'extended_route':extended,'controlled':controlled,'preworld':pre,'mother_received':received['mother'],
