@@ -33,6 +33,25 @@ class Premise:
 
 
 @dataclass(frozen=True)
+class MaterialOffer:
+    arm: int
+    activities: tuple[str, ...]
+    warrant: str  # independent prospective access to dated occurrence records
+
+
+@dataclass(frozen=True)
+class ParticipantOffer:
+    arm: int
+    bearer: str
+    axes: tuple[str, ...]
+    warrant: str  # separately justified local profile inquiry, not a survey join
+
+
+def _offer_arm(o):
+    return o.arm if type(o) in (MaterialOffer,ParticipantOffer) else o[0]
+
+
+@dataclass(frozen=True)
 class Pattern:
     composition_changed: bool
     practice_changed: bool
@@ -144,7 +163,16 @@ def _compare(studies,fields,premise,*,admitted,offers,history_budget,
     from mastra.families import _system, separating_sets
     from mastra.participation import _bind, _slots, _assignment, _validate_record, _check, _counts
     studies, fields, admitted = tuple(studies), tuple(fields), frozenset(admitted)
-    offers = tuple(dict.fromkeys((i, tuple(q)) for i,q in offers))
+    # Population projections retain the original (arm, axes) syntax.
+    # Independent material/profile record probes are prospective inquiries,
+    # not observed answers and not authority to acquire participant data.
+    offers = tuple(dict.fromkeys(o if type(o) in (MaterialOffer,ParticipantOffer)
+                                 else (o[0],tuple(o[1])) for o in offers))
+    if any(type(_offer_arm(o)) is not int or _offer_arm(o) not in (0,1) for o in offers):
+        raise Held('unbound comparison arm')
+    if any(o not in admitted or not o.warrant for o in offers
+           if type(o) in (MaterialOffer,ParticipantOffer)):
+        raise Held('unadmitted independent record offer')
     if (type(premise) is not Premise or premise not in admitted or not premise.warrant
             or len(premise.arms)!=2 or len(studies)!=2 or len(fields)!=2
             or any(type(a) is not Arm or not a.warrant or type(a.tick) is not int
@@ -207,20 +235,32 @@ def _compare(studies,fields,premise,*,admitted,offers,history_budget,
         if common is None: common=target
         if target!=common or target[1:]!=(frozenset({0,1}),frozenset({0,1})):
             raise Held('unmatched comparison domains; binary practice and report required')
-        local_offers=tuple(q for j,q in offers if i==j)
+        local_offers=tuple(o[1] for o in offers if type(o) is tuple and i==o[0])
+        material_offers=tuple(o for o in offers if type(o) is MaterialOffer and o.arm==i)
+        participant_offers=tuple(o for o in offers if type(o) is ParticipantOffer and o.arm==i)
+        if any(not o.activities or len(set(o.activities))!=len(o.activities)
+               or any(k not in f.rules or f.rules[k].at>a.record.through for k in o.activities)
+               for o in material_offers):
+            raise Held('unbound dated material offer')
+        bearers={l.bearer for l in a.model.links}
+        for o in participant_offers:
+            if (o.bearer not in bearers or not o.axes or len(set(o.axes))!=len(o.axes)
+                    or not set(o.axes)<=domains.keys()):
+                raise Held('unbound local participant offer')
+            s._roles(o.axes)
+            focus=tuple(dict.fromkeys((*focus,*o.axes)))
         for q in local_offers:
             s._roles(q)
             if not q or not set(q)<=domains.keys(): raise Held('unbound comparative offer')
         worlds=f.prefixes(a.record,admitted=admitted,budget=history_budget)
         if not worlds: raise Held('record has no independent material alternative')
-        contexts.append((s,f,a,basis,domains,bounds,names,codes,focus,local_offers,worlds,candidates))
-    if any(type(i) is not int or i not in (0,1) for i,_ in offers): raise Held('unbound comparison arm')
+        contexts.append((s,f,a,basis,domains,bounds,names,codes,focus,local_offers,worlds,candidates,material_offers,participant_offers))
     size=0; assignments=0
     def compile_pair(solver):
         nonlocal size,assignments
         local=[]; margins={}; selectors=[]
         enable=z.FreshBool('relation_hypotheses') if menu is not None else None
-        for i,(_,f,a,basis,domains,bounds,names,codes,focus,qs,worlds,candidates) in enumerate(contexts):
+        for i,(_,f,a,basis,domains,bounds,names,codes,focus,qs,worlds,candidates,material_offers,participant_offers) in enumerate(contexts):
             joint=tuple(dict.fromkeys((*focus,*names)))
             questions=tuple(Event(q,frozenset()) for q in (joint,names,*qs))
             rules,marginal,_,cost,_=_system(domains,basis,bounds,questions,cell_budget-size)
@@ -254,6 +294,17 @@ def _compare(studies,fields,premise,*,admitted,offers,history_budget,
             p={tuple(m[v] for m,v in zip(codes,c)):t for c,t in marginal(names).items()}
             local.append((p,table,chosen,worlds,placed))
             margins.update(((i,q),marginal(q)) for q in qs)
+            for o in material_offers:
+                margins[o]={k:choices[k] for k in o.activities}
+            for o in participant_offers:
+                # A one-hot projected local assignment, or all zeros if
+                # the modeled bearer is inactive in this completed history.
+                # This is a possible observation's value, not a respondent ID.
+                idx=tuple(joint.index(k) for k in o.axes)
+                buckets={}
+                for c,v in placed[o.bearer].items():
+                    buckets.setdefault(tuple(c[j] for j in idx),[]).append(z.If(v,1,0))
+                margins[o]={k:z.Sum(vs) for k,vs in buckets.items()}
         return local,margins,tuple(selectors),enable
     def flags(local):
         left,right=(row[0] for row in local)
