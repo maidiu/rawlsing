@@ -1019,6 +1019,10 @@ class ConstitutiveRuntime:
         # action cannot retroactively manufacture the actor's motives.
         pre_event_psychodynamics={}
         principal_projection=None
+        # Optional in-process owner read, only for the principal plan stack.
+        # No serialized peer context or new state enters the semantic packet.
+        peer_reader=getattr(getattr(self.semantic,"provider",None),"_owner_current_peer_read",None)
+        peer_projections={} if callable(peer_reader) else None
         for aid,person in actors.items():
             constitution=materialize(person,world)
             encounter=actor_access(person,world)
@@ -1027,6 +1031,8 @@ class ConstitutiveRuntime:
                 # All audit fields below are independently copied. No world
                 # or actor write, semantic call or phase transition intervenes.
                 principal_projection=(encounter,prior)
+            if peer_projections is not None:
+                peer_projections[aid]=(encounter,prior)
             pre_event_psychodynamics[aid]={
                 'readset':copy(prior['readset']),
                 'recruited_form_refs':[x['id'] for x in prior['recruited']],
@@ -1039,8 +1045,23 @@ class ConstitutiveRuntime:
         # Snapshot physical state before independently authorized world settlement;
         # later psychic inference cannot retcon what this body had undergone.
         bodily_before={aid:copy(person['body']) for aid,person in actors.items()}
-        principal=self._actor_plan(actor_id,world,actors,requested_action,
-                                   _principal_projection=principal_projection)[0]
+        if peer_projections is None:
+            principal=self._actor_plan(actor_id,world,actors,requested_action,
+                                       _principal_projection=principal_projection)[0]
+        else:
+            # Do not lend mutable native bodies to a semantic adapter.
+            positions=copy(world["positions"])
+            people={aid:{"role":p["role"],"body":copy(p["body"])}
+                    for aid,p in actors.items()}
+            def read_projection(aid):
+                if aid not in peer_projections:raise ValueError("LIVE_PEER_PROJECTION_NOT_CURRENT")
+                access,tip=peer_projections[aid]
+                return asdict(access),copy(tip)
+            try:
+                with peer_reader(positions,people,read_projection):
+                    principal=self._actor_plan(actor_id,world,actors,requested_action,
+                                               _principal_projection=principal_projection)[0]
+            finally:peer_projections.clear()
         # A selected lexical act may use the already available actor-local
         # encounter. No new read of another psyche or visitor's private MII.
         speech_intent=principal.practical_selection.get('prospective_speech_intent')

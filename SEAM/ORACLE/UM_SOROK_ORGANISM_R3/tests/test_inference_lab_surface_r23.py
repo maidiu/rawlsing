@@ -49,6 +49,26 @@ class SurfaceIntakeR23(unittest.TestCase):
             if x not in ("source_head","workload_sha256","witness_sha256")}
             for k,v in results.items()}))
 
+    def test_named_successor_profile_remains_complete(self):
+        from unittest.mock import patch
+        import inference_lab_surface_r23 as surface
+        target=surface.IE_R23_DEC12_PINS
+        self.assertEqual(set(target),set(surface.PINS))
+        self.assertIn(target,surface.SOURCE_PROFILES)
+        for key in target:
+            bad={**target,key:"0"*40}
+            def hash_object(args,*,text):
+                return bad[Path(args[-1]).relative_to(surface.REPO).as_posix()]+chr(10)
+            with patch.object(surface.subprocess,"check_output",side_effect=hash_object):
+                with self.assertRaisesRegex(ValueError,"R23_INHERITED_SOURCE_DRIFT"):
+                    surface.capture_surface(HEAD)
+        if surface.source_pins()==target:
+            for arm in surface.ARMS:
+                doc,witness,report=surface.capture_surface(HEAD,arm)
+                self.assertEqual(witness["source_pins"],target)
+                self.assertEqual(report["visitor_surface_semantic_calls"],0)
+                self.assertEqual(report["network_calls"],0)
+
     def test_exact_complete_source_profile_and_unknown_mixed_refusals(self):
         from unittest.mock import patch
         from pathlib import Path

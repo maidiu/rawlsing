@@ -63,7 +63,10 @@ H16_JOINED_PINS={**PINS,
     NEIGHBOR+"/neighbor_runtime.py":"a88686de45d369fb834bec566b5fc18c0d7e38dd",
     R3+"/um_sorok_organism/runtime.py":"d2b29e090310e8855e6379817dbda74de30f367e",
 }
-SOURCE_PROFILES=(PINS,JOINED_PINS,COUNTER_PINS,PURCHASE_PINS,ENSEMBLE_PINS,PLURAL_PINS,PLURAL_OPT_IN_PINS,H06_JOINED_PINS,H16_JOINED_PINS)
+# Exact specialist tuple at a40752b828d7ab315af115bc2faf0acb3120c674; candidate-local only.
+IE_R23_DEC12_PINS={**H16_JOINED_PINS,
+    R3+"/um_sorok_organism/runtime.py":"a95a098b604e9571e09049cf09b3d18316f2f492"}
+SOURCE_PROFILES=(PINS,JOINED_PINS,COUNTER_PINS,PURCHASE_PINS,ENSEMBLE_PINS,PLURAL_PINS,PLURAL_OPT_IN_PINS,H06_JOINED_PINS,H16_JOINED_PINS,IE_R23_DEC12_PINS)
 ARMS={"acquired":{},"unheard":{"visitor_hears":False},
       "unacquired":{"learn":False},"unaddressed":{"acknowledge":False}}
 

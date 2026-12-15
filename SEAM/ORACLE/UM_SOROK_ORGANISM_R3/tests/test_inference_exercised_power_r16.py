@@ -284,6 +284,7 @@ class ExercisedPowerCourt(unittest.TestCase):
                     "saved_wire_bytes":sum(x[0]-x[1] for x in matched)}),flush=True)
 
     def test_scoped_supplemental_grammar_exact_issued_vocabulary(self):
+        import re
         from um_sorok_organism.inference_handoffs import scoped_development_contracts,prompt
         from modern_generation_port_r28 import HISTORICAL_CONCERN_MEANS,DEPENDENT_FORMATION_OFFERS,TYPED_FORMATION_OFFERS
         with self.assertRaises(ValueError):replace(SONNET,development_offer_scoped_contracts=True)
@@ -293,11 +294,12 @@ class ExercisedPowerCourt(unittest.TestCase):
         for kind in (*HISTORICAL_CONCERN_MEANS,*DEPENDENT_FORMATION_OFFERS,"RETROSPECTIVE_REVALUATION"):
             field=TYPED_FORMATION_OFFERS[kind][0];packet={field:[{"source":"present"}]}
             brief=scoped_development_contracts(packet)
-            self.assertIn(kind,brief)
-            self.assertIn(field,brief)
+            token=lambda value: r"(?<![A-Za-z0-9_])"+re.escape(value)+r"(?![A-Za-z0-9_])"
+            self.assertRegex(brief,token(kind))
+            self.assertRegex(brief,token(field))
             if kind=="CHANGED_FORMED_ENCOUNTER":self.assertIn("augment {form:",brief)
             for other in (*HISTORICAL_CONCERN_MEANS,*DEPENDENT_FORMATION_OFFERS,"RETROSPECTIVE_REVALUATION"):
-                if other!=kind:self.assertNotIn(other,brief)
+                if other!=kind:self.assertNotRegex(brief,token(other))
             instructions,ids=prompt(p,"development",packet,"INHERITED FULL NATIVE GRAMMAR")
             full,ids0=prompt(base,"development",packet,"INHERITED FULL NATIVE GRAMMAR")
             self.assertIn("INHERITED FULL NATIVE GRAMMAR",instructions)
