@@ -5,7 +5,7 @@ Default: native C API test bridge. --official-z3: installed Python z3 binding.
 import argparse, json, subprocess, sys, tempfile, shutil
 from hashlib import sha1
 from pathlib import Path
-p=argparse.ArgumentParser();p.add_argument('--official-z3',action='store_true');args=p.parse_args()
+p=argparse.ArgumentParser();p.add_argument('--official-z3',action='store_true');p.add_argument('--policy',action='store_true');args=p.parse_args()
 here=Path(__file__).resolve().parent
 root=subprocess.check_output(['git','rev-parse','--show-toplevel'],cwd=here,text=True).strip()
 pins=json.loads((here/'source_pins.json').read_text())
@@ -14,7 +14,8 @@ def checked(b,h):
     return b
 with tempfile.TemporaryDirectory(prefix='cei-d14-') as d:
     dest=Path(d)
-    for name,h in pins['blobs'].items():
+    selected={**pins['blobs'],**(pins['policy_blobs'] if args.policy else {})}
+    for name,h in selected.items():
         path=dest/name;path.parent.mkdir(parents=True,exist_ok=True)
         path.write_bytes(checked(subprocess.check_output(['git','cat-file','blob',h],cwd=root),h))
     path=dest/'mastra/recipient.py';original=path.read_bytes();anchor=b'@dataclass(frozen=True)\nclass Calibration:'
@@ -22,4 +23,13 @@ with tempfile.TemporaryDirectory(prefix='cei-d14-') as d:
     path.write_bytes(checked(original.replace(anchor,(dest/'refine_many.py').read_bytes()+b'\n\n'+anchor),pins['recipient_postimage']))
     shutil.copyfile(here/'test_actual_retained_compound.py',dest/'test_actual_retained_compound.py')
     if not args.official_z3:(dest/'z3.py').write_bytes(checked(subprocess.check_output(['git','cat-file','blob','a70bc3f12d9b675bd452c1f90b14413ebb28352f'],cwd=root),'a70bc3f12d9b675bd452c1f90b14413ebb28352f'))
-    subprocess.run([sys.executable,'-m','pytest','-q','-s','test_actual_retained_compound.py'],cwd=dest,check=True)
+    tests=['test_actual_retained_compound.py']
+    if args.policy:
+        tests+=['test_actual_profile_policy.py','test_C31_HORIZON_PARTICIPATION.py',
+                'test_C32_PARTITIONED_PARTICIPATION.py','test_C33_HORIZON_BLOCKS.py','test_C35_TARGET_FAMILY.py']
+    if args.policy and not args.official_z3:
+        subprocess.run([sys.executable,'-c',
+            'import C31_HORIZON_TEST_BRIDGE as b;b.install();import pytest;raise SystemExit(pytest.main('+repr(['-q','-s',*tests])+'))'],
+            cwd=dest,check=True)
+    else:
+        subprocess.run([sys.executable,'-m','pytest','-q','-s',*tests],cwd=dest,check=True)

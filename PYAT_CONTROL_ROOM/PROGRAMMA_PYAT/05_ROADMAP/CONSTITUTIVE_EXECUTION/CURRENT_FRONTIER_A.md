@@ -1,4 +1,4 @@
-# CURRENT FRONTIER A — R4.1 A34 actual retained compound
+# CURRENT FRONTIER A — R4.1 A35 actual retained profile policy
 2026-12-15 | Completion-oriented continuing construction, existing CEI common candidate lane only. Native/strategy NO_CHANGE. PRE-MAIN a75b49ea80fbcd4c50654b982efce18009090687 at last verification; full HQ/current owner receiving not claimed. All predecessors preserved.
 
 ## Latest consequential acquisitions
@@ -16,3 +16,6 @@ First compound delivery remains OPEN; execute and repair A31 in competent existi
 
 ## A34 acquisition
 [Receipt](https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/20261215_A34_RETAINED_COMPOUND_RECEIVING.md) exact D14 test, source manifest and B32 adapter now common. Independent A exact reconstruction and execution 3 passed in 14.20s. Actual generated retained SQLite/I03/Study/C6 after carrier removal, all scientific/material/recipient contrasts and cold reentry; alternate libz3 solver only. Official owner receiving, paired G4 progress, original/production and independent full suite held. Next integrate C34/35 actual historical nonanticipative/security and coverage in existing compound path, not reopen settled D14 acquisition. No new authority.
+
+## A35 acquisition
+[Receipt](https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/20261215_A35_ACTUAL_PROFILE_POLICY.md). Actual C31 Horizon/B32 cold-pinned C6/A32 same-bearer profile security integrated; exact full owner overlays and C31–35 tests 12 passed in 10.03s. ALIGNED 11 secure, 00 empirically blocked, timely vs late notice and independent veto material contrast; OPPOSED material secure but no disclosed profile secure. Derived policy externally admitted. Common source/test pins and A34 --policy replay. C35 target family detached only; native I07 guard not run. Next incumbent receiving and C35-qualified source coverage; avoid redoing solved retained compound. Official solver and protected/native receiving open.
