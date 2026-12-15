@@ -658,23 +658,22 @@ def _bounded_formation_ingredient_offers(local,cross,variants):
 
 
 def _formation_ingredient_group_offers(group):
-    """Reserve known contrasts, not differences in recording coverage.
+    """Reserve substantive contrasts, not recording coverage alone.
 
-    The first eligible use remains primary unless it lacks recorded meaning
-    and a use of the same received configuration has recorded meaning.
-    That is a projection preference, not equivalence of the histories.
+    Qualify coverage separately for every received configuration, including
+    secondary contexts. A legacy-only configuration is still a real
+    contextual alternative. No unrecorded meaning is reconstructed.
     """
     first=next(iter(group))
+    known_contexts={s[:3] for s in group if s[3] is not None}
     primary=first
-    if first[3] is None:
-        primary=next((s for s in group if s[:3]==first[:3] and s[3] is not None),first)
+    if first[3] is None and first[:3] in known_contexts:
+        primary=next(s for s in group if s[:3]==first[:3] and s[3] is not None)
     distinct=[];uncertain=[]
     for sig,offer in group.items():
         if sig==primary:continue
-        # A changed received configuration is a real contrast even when
-        # either meaning is unknown. Missing meaning alone is not.
-        target=distinct if (sig[:3]!=primary[:3] or
-            (sig[3] is not None and primary[3] is not None)) else uncertain
+        coverage_only=sig[3] is None and sig[:3] in known_contexts
+        target=uncertain if coverage_only else distinct
         if len(target)<2:target.append(offer)
     return group[primary],distinct,uncertain
 
