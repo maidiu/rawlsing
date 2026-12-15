@@ -1328,17 +1328,17 @@ jobs:
       - uses: actions/checkout@v4
         if: ${{ !cancelled() }}
         with:
-          ref: 1f2288571a9327d3333f7fd649eda9727d5c4f00
+          ref: 28b66b2a4726d5cf499c6caa3afdba015a7e682d
           path: ie-coenactment-period
           persist-credentials: false
-      - name: Exact JOB166-167 existing powers coenactment and independent period elections
+      - name: Exact JOB166-168 existing powers coenactment and independent period elections
         if: ${{ !cancelled() }}
         working-directory: ie-coenactment-period/SEAM/ORACLE/UM_SOROK_ORGANISM_R3
         run: |
-          test "$(git rev-parse HEAD)" = "1f2288571a9327d3333f7fd649eda9727d5c4f00"
-          test "$(git hash-object modern_generation_port_r28.py)" = "09de085611264209c50f5d07b4f09b1b577915ba"
-          test "$(git hash-object um_sorok_organism/inference_handoffs.py)" = "39c2ae5107f9f71cbac7dc697c4cf4114738b728"
-          test "$(git hash-object tests/test_inference_coenactment_afterlife.py)" = "6137f5bec23801526cda8d05d90aaa814eed7831"
+          test "$(git rev-parse HEAD)" = "28b66b2a4726d5cf499c6caa3afdba015a7e682d"
+          test "$(git hash-object modern_generation_port_r28.py)" = "d36bd70741d3041ccdcfc7081dd9600fccee35b8"
+          test "$(git hash-object um_sorok_organism/inference_handoffs.py)" = "b001ab7ddc01082ddadc276f7ea65698d077a48c"
+          test "$(git hash-object tests/test_inference_coenactment_afterlife.py)" = "ef9299241fd88e41cc7b9f95ef4b5ffad2ab4887"
           test "$(git hash-object tests/test_inference_independent_period_course.py)" = "2fa6f464c188c9f5d3d005018132dd611c222023"
           test "$(git hash-object tests/test_h86_m2_elected_reciprocal_practice.py)" = "ae5f5e02f2f0f92a12c6d6d80cdbd873fe398d3e"
           export PYTHONPATH="$PWD:$PWD/tests:$GITHUB_WORKSPACE/ie-coenactment-period/SEAM/NEIGHBORMULCH:$GITHUB_WORKSPACE/ie-coenactment-period/SEAM/NEIGHBORMULCH/tests:$GITHUB_WORKSPACE/ie-coenactment-period/WORKER_RETURNS/SOROK-P6-ONE-LIVING-HOUSE-R1"
