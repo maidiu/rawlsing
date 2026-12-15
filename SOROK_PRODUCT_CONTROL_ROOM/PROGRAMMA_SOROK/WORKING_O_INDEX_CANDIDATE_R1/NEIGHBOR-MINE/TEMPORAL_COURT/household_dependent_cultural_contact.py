@@ -211,7 +211,7 @@ class HouseholdAdultCulturalRecurrence(unittest.TestCase):
     """H429's native passive-reception memory route in actual shared household life.
     No child maturation or memory is assigned. Mother retains independent activity.
     """
-    MODEL_DECISIONS={"maternal_cultural_development":{"packet_sha256":"ea28f1ac85ce6a53a90d5c3537235f430d49b5c11b98986e470195bdac134b21","proposal":{"task":"development","candidates":[{"kind":"MEMORY","received_event_memory_ref":"cue_12d55d791fd12f33","content":"Hearing the neighbor sing in the workshop stays with me as a possibility of singing myself, alongside the ordinary work of looking after things.","cue_terms":["sing"]}]}},"maternal_cultural_action":{"packet_sha256":"477366052a0da212cf5138123d50ce4c07dde208d07fc5f85514ef09f56981ce","proposal":{"task":"actor_attempt","practical_option_id":"received_singing_memory_course_c55aaa3a5b7c3710"}},"child_cultural_setting_action":{"packet_sha256":"e582d5f130f605cd94690dfed5b584fc7e666965952f9d0975ce74659ea52a0f","proposal":{"task":"actor_attempt","practical_option_id":"practical_option_7982af888134b4dc"}}}
+    MODEL_DECISIONS={"maternal_cultural_development":{"packet_sha256":"ea28f1ac85ce6a53a90d5c3537235f430d49b5c11b98986e470195bdac134b21","proposal":{"task":"development","candidates":[{"kind":"MEMORY","received_event_memory_ref":"cue_12d55d791fd12f33","content":"Hearing the neighbor sing in the workshop stays with me as a possibility of singing myself, alongside the ordinary work of looking after things.","cue_terms":["sing"]}]}},"maternal_cultural_action":{"packet_sha256":"477366052a0da212cf5138123d50ce4c07dde208d07fc5f85514ef09f56981ce","proposal":{"task":"actor_attempt","practical_option_id":"received_singing_memory_course_c55aaa3a5b7c3710"}},"child_cultural_setting_action":{"packet_sha256":"e582d5f130f605cd94690dfed5b584fc7e666965952f9d0975ce74659ea52a0f","proposal":{"task":"actor_attempt","practical_option_id":"practical_option_7982af888134b4dc"}},"child_cultural_setting_development":{"packet_sha256":"ba53847432c565f6fc8893c2d8f1de6d689a8e585d6224617cf7167f3aee0927","proposal":{"task":"development","candidates":[{"kind":"ACQUIRE_ACTIVITY_AFFECT","basis":{"actor":"nadia","clock":12,"cue_terms":["nonverbal_signal","performed_signal","signal"],"current_cue_ref":"cue_3e81410ecd2a3163","current_event_ref":"objective_f023057a561c29c2","current_experience_ref":"experience_15f2bf9692f857fa","episode_digest":"f1342f6b8edb946ac162cc966d57ccca79612649c2f6a5c687004eabd9227043","formation_source":"LIVED_FORM_AFFECT","location":"workshop","not_conscious_reason_or_world_fact":true,"object_affect_ref":null,"path_digest":"d20359e2cd63288d71aad0c59275e4ea8e07acb37bf7c7c5fd32690768f3ae1a","private_comparison_ref":null,"source_kind":"RECEIVED_SIGN"},"affect_name":"own outward sounding","personal_sense":"The bodily act of making a sound outward remains a possible movement of activity, without any received answering effect.","course_orientation":"APPROACH"}]}}}
     class CaptureComplete(RuntimeError):pass
     def bridge(self,task,p,slot):
         digest=hashlib.sha256(json.dumps(p,sort_keys=True,separators=(',',':'),ensure_ascii=True).encode()).hexdigest()
@@ -347,6 +347,12 @@ class HouseholdAdultCulturalRecurrence(unittest.TestCase):
                             captures.append(str(e));continue
                         self.assertEqual(child_act['attempt'],ctl['child_selected'])
                         self.assertIn(child_act['status'],('PERFORMED','PARTIAL','BLOCKED'))
+                        own_after=r.ledger.actor('nadia')[1];own_world=world()
+                        proposed=ctl['child_development']['candidates'][0]
+                        child_new=[f for f in own_after['forms'].values() if f.get('lived_affect',{}).get('basis')==proposed['basis']]
+                        self.assertEqual(len(child_new),1)
+                        self.assertTrue(lived_affect_standing(materialize(own_after,own_world),child_new[0]))
+                        ctl['child_own_form']=deepcopy(child_new[0])
                         self.assertTrue(r.verify()['valid'])
                     ctl['phase']='quiet'
                     self.assertEqual(r.step('mother',requested_action='CARRY_CHILD',target='nadia',object_ref='home')['status'],'PERFORMED')
@@ -357,7 +363,7 @@ class HouseholdAdultCulturalRecurrence(unittest.TestCase):
                     self.assertTrue(r.verify()['valid'])
                     row={'acquire':acquire,'exercise':exercise,'conversational':conversational,'preworld':pre,'mother_received':received['mother'],
                          'child_received_mother_after_own_choice':child_received_mother,'child_prior_care_recruited_at_home':sorted(active & {f['id'] for f in roots}),
-                         'child_own_cultural_setting_action':None if child_act is None else {'attempt':child_act['attempt'],'status':child_act['status'],'development_proposal':ctl.get('child_development')},
+                         'child_own_cultural_setting_action':None if child_act is None else {'attempt':child_act['attempt'],'status':child_act['status'],'development_proposal':ctl.get('child_development'),'admitted_own_affect':ctl.get('child_own_form')},
                          'nadia_received':received['nadia'],'mother_memory_offers':ctl['mother_offers'],
                          'child_memory_offers':ctl['child_offers'],'memory_ref':memories[0]['id'] if memories else None,
                          'actual_attempt':result['attempt'],'actual_status':result['status'],'selected':selected,
