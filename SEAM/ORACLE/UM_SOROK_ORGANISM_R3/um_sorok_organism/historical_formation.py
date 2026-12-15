@@ -510,6 +510,72 @@ def _exercise_received_features(owner,use):
     return out
 
 
+def _exercised_apprehension_ancestry_offer(owner,form):
+    """Bounded semantic projection of the already-standing acquisition graph.
+
+    Follow actual exercised-form dependencies, not all associative links.
+    The caller has qualified the complete historical ancestry; this packet
+    neither replaces that standing nor makes its contents actor-accessible.
+    """
+    forms=_get(owner,'forms',{})
+    queue=[(form,None,0)];seen=set();out=[];cursor=0
+    scheduled={form['id']} if isinstance(form.get('id'),str) else set()
+    truncated=False;alternate_routes=False
+    while cursor<len(queue) and len(out)<4:
+        node,via,depth=queue[cursor];cursor+=1
+        fid=node.get('id')
+        if not isinstance(fid,str) or fid in seen:continue
+        seen.add(fid)
+        b=node.get('historical_formation') or {}
+        source=b.get('exercised_cultural_inquiry_use')
+        if (isinstance(source,dict)
+                and b.get('exercised_cultural_inquiry_source_ref')==source.get('id')
+                and isinstance(source.get('id'),str)):
+            row={'acquired_form_ref':fid,'cultural_exercise_ref':source['id'],
+                 'source_kind':source.get('source_kind','DIRECT_ACQUIRED_REFERENCE_INQUIRY'),
+                 'source_episode_ref':source.get('episode_ref'),
+                 'reference_ref':source.get('reference_ref'),'speaker_ref':source.get('speaker_ref'),
+                 'object_ref':source.get('object_ref'),'location':source.get('location'),
+                 'exercised_ancestry_depth':depth}
+            if source.get('source_kind')=='ACTUALLY_EXERCISED_CROSS_OBJECT_ATTENTION':
+                row['earlier_object_ref']=source.get('earlier_object_ref')
+                for key in ('earlier_received_description','exercised_received_description'):
+                    value=source.get(key)
+                    if isinstance(value,str):
+                        row[key]=value[:512]
+                        if len(value)>512:row[key+'_excerpt']=True
+            if via is not None:
+                row['mediating_exercise_ref']=via.get('id')
+                meaning=via.get('semantic_substance_at_choice')
+                if _valid_formed_course_semantic_witness(meaning):
+                    row['semantic_substance_at_mediation']={'content':meaning['content'][:512],
+                        'kind':meaning['kind'],'not_a_conscious_self_account':True}
+                    if len(meaning['content'])>512:row['mediation_content_excerpt']=True
+                else:row['semantic_substance_at_mediation_status']='UNRECORDED_LEGACY_USE'
+            out.append(row)
+        for use in b.get('exercised_formation_uses',[]):
+            if not isinstance(use,dict) or not isinstance(use.get('id'),str):continue
+            parent=use.get('source_form_ref')
+            if (not isinstance(parent,str)
+                    or parent not in b.get('source_form_refs',[])
+                    or parent not in b.get('exercised_form_source_refs',[])):continue
+            ancestor=forms.get(parent)
+            if not isinstance(ancestor,dict) or ancestor.get('id')!=parent:continue
+            if parent in scheduled:
+                alternate_routes=True
+                continue
+            if len(queue)>=64:
+                truncated=True
+                continue
+            scheduled.add(parent)
+            queue.append((ancestor,use,depth+1))
+    truncated=truncated or cursor<len(queue)
+    if not out and not truncated:return None
+    return {'sources':out,'additional_ancestry_not_projected':truncated,
+            'alternate_exercised_routes_not_projected':alternate_routes,
+            'not_actor_memory_or_complete_ancestry':True}
+
+
 def _exercise_ingredient_offer(owner,form,use):
     """Project existing acquisition and exercise; do not invent a new store.
 
@@ -518,6 +584,7 @@ def _exercise_ingredient_offer(owner,form,use):
     """
     b=form['historical_formation']
     received=_exercise_received_features(owner,use)
+    apprehension=_exercised_apprehension_ancestry_offer(owner,form)
     return {'exercise_use_ref':use['id'],'acquisition_event_ref':b.get('event'),
             'acquisition_received_signs':copy(b.get('received_signs',[])),
             'acquisition_source_form_refs':copy(b.get('source_form_refs',[])),
@@ -525,10 +592,34 @@ def _exercise_ingredient_offer(owner,form,use):
             'exercised_project_ref':use.get('project_ref'),
             'exercise_received_signs':received,
             'exercise_anchor_sign_refs':copy(use['received_sign_refs']),
+            **({'acquisition_apprehension_ancestry':apprehension} if apprehension is not None else {}),
             **({'semantic_substance_at_exercise':copy(use['semantic_substance_at_choice'])}
                if _valid_formed_course_semantic_witness(use.get('semantic_substance_at_choice')) else
                {'semantic_substance_at_exercise_status':'UNRECORDED_LEGACY_USE'}),
             'historical_ingredients_not_actor_self_knowledge':True}
+
+
+def without_apprehension_projections(offers):
+    """Preserve all incumbent offer identities and substance."""
+    return [{**q,'historical_ingredient':{
+        k:v for k,v in q['historical_ingredient'].items() if k!='acquisition_apprehension_ancestry'}}
+        if 'acquisition_apprehension_ancestry' in q.get('historical_ingredient',{}) else q for q in offers]
+
+
+def attach_apprehension_projections(packet,offers):
+    """Enrich only spare packet capacity after incumbent routes are allocated."""
+    from .types import canonical
+    key='historically_exercised_formation_sources'
+    base=packet.get(key)
+    if not base or base!=without_apprehension_projections(offers):return packet
+    rows=list(base);out=packet
+    for i,q in enumerate(offers):
+        if 'acquisition_apprehension_ancestry' not in q.get('historical_ingredient',{}):continue
+        trial=list(rows);trial[i]=q
+        candidate={**packet,key:trial}
+        if len(canonical(candidate).encode('utf-8'))<=128000:
+            rows=trial;out=candidate
+    return out
 
 
 def _exercise_ingredient_signature(use,ingredient):
@@ -1161,6 +1252,65 @@ def possible_compared_formed_exercises(owner,experience,event_ref,record):
                         'optional_local_reconstitution_not_recollection':True})
         if len(out)>=4:break
     return out
+
+
+def _compared_exercise_ingredients(owner,form,pair):
+    """Reuse the historical-use semantic reader for both actual exercises.
+
+    This is developmental material after an actual private comparison, not
+    an enlargement of the earlier actor-accessible comparison packet.
+    """
+    ingredients=[_exercise_ingredient_offer(owner,form,u) for u in pair['uses']]
+    # Acquisition ancestry is common to both uses, while their as-of
+    # substance and personally received exercise circumstances are distinct.
+    ancestry=ingredients[0].get('acquisition_apprehension_ancestry')
+    for q in ingredients:q.pop('acquisition_apprehension_ancestry',None)
+    result={'historical_ingredients':ingredients}
+    if ancestry is not None:result['acquisition_apprehension_ancestry']=ancestry
+    return result
+
+
+def attach_compared_formed_exercises(packet,offers,*,raw_cap=128000):
+    """One complete pair or none, within existing optional packet capacity."""
+    from .types import canonical
+    key='historically_possible_compared_formed_exercises'
+    if not offers or key in packet:return packet
+    rows=[];out=packet
+    for offer in offers:
+        # Prefer complete actual exercise circumstances; if the shared
+        # optional deep projection cannot fit, do not discard the pair.
+        base={k:v for k,v in offer.items() if k!='acquisition_apprehension_ancestry'}
+        candidate={**packet,key:rows+[base]}
+        if len(canonical(candidate).encode('utf-8'))>raw_cap:continue
+        rows=rows+[base];out=candidate
+    # Spend only residual room on bounded common ancestry, not in place
+    # of another complete eligible pair.
+    for i,row in enumerate(rows):
+        original=_unique([q for q in offers if q.get('basis_ref')==row.get('basis_ref')])
+        if not original or 'acquisition_apprehension_ancestry' not in original:continue
+        trial=list(rows);trial[i]=original;candidate={**packet,key:trial}
+        if len(canonical(candidate).encode('utf-8'))<=raw_cap:
+            rows=trial;out=candidate
+    return out
+
+
+def require_issued_compared_formed_exercises(candidates,packet):
+    """An omitted analytic offer does not become an admitted source."""
+    offers=packet.get('historically_possible_compared_formed_exercises',[])
+    for q in candidates:
+        if q.get('kind') not in ('ADD_FORM','DIFFERENTIATE'):continue
+        b=q.get('formation_basis')
+        if not isinstance(b,dict) or 'compared_formed_exercise_ref' not in b:continue
+        row=_unique([r for r in offers if r.get('basis_ref')==b['compared_formed_exercise_ref']])
+        if (not row or b.get('private_comparison_ref')!=row.get('comparison_ref')
+                or b.get('source_form_refs')!=[row.get('source_form_ref')]
+                or b.get('prior_episode_refs')!=row.get('prior_episode_refs')):
+            raise ValueError('UNISSUED_COMPARED_FORM_EXERCISES')
+
+
+def enrich_compared_formed_exercises(owner,offers):
+    return [{**q,**_compared_exercise_ingredients(owner,_get(owner,'forms',{})[q['source_form_ref']],
+                    {'uses':q['actual_exercises']})} for q in offers]
 
 
 def _compared_formed_exercise_target(owner,formation,private,directions):

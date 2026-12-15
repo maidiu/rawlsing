@@ -2647,8 +2647,12 @@ class ConstitutiveRuntime:
             from .slow_recurrence import situated_recurrence_context
             recurrence_context=situated_recurrence_context(actors[aid],experience,objective_ref)
             from .historical_formation import possible_compared_formed_exercises,world_qualified_formation_view
-            compared_exercises=(possible_compared_formed_exercises(world_qualified_formation_view(world,actors[aid]),
-                experience,objective_ref,private_rehearsal) if private_rehearsal and private_rehearsal.get('comparison_sources') else [])
+            compared_exercises=[]
+            if private_rehearsal and private_rehearsal.get('comparison_sources'):
+                from .historical_formation import enrich_compared_formed_exercises
+                comparison_view=world_qualified_formation_view(world,actors[aid])
+                compared_exercises=enrich_compared_formed_exercises(comparison_view,
+                    possible_compared_formed_exercises(comparison_view,experience,objective_ref,private_rehearsal))
             development_packet={'actor':{'id':aid,'role':actors[aid]['role'],
                 'body':copy(actors[aid]['body']),'location':actors[aid]['location']},
                 'clock':world['clock'],'experience':experience,
@@ -2672,7 +2676,6 @@ class ConstitutiveRuntime:
                 **({'historically_possible_coactivation_motifs':coactivation_motifs} if coactivation_motifs else {}),
                 **({'historically_possible_coactivation_revisions':revisions} if (revisions:=possible_coactivation_revisions(actors[aid],experience,objective_ref)) else {}),
                 'actual_private_rehearsal_analyst_only':copy(private_rehearsal),
-                **({'historically_possible_compared_formed_exercises':compared_exercises} if compared_exercises else {}),
                 **({'historically_possible_received_event_memories':received_memories}
                    if (received_memories:=possible_received_event_memories(actors[aid],experience,objective_ref)) else {}),
                 **({'historically_possible_private_product_memory':{'kind':'MEMORY','private_product_ref':private_rehearsal['id'],'content':private_rehearsal['imagined_content']}}
@@ -2894,8 +2897,17 @@ class ConstitutiveRuntime:
                     'objective_event_ref':objective_ref},
                 'grade':'SOURCEFREE_DEVELOPMENTAL_HYPOTHESIS'}
             from .recurrence_context import attach_recurrence_context
-            proposal=self.semantic.proposal('development',attach_recurrence_context(development_packet,recurrence_context))
+            from .historical_formation import (without_apprehension_projections,attach_apprehension_projections,
+                attach_compared_formed_exercises,require_issued_compared_formed_exercises)
+            if formation_sources:
+                development_packet['historically_exercised_formation_sources']=without_apprehension_projections(formation_sources)
+            development_packet=attach_recurrence_context(development_packet,recurrence_context)
+            development_packet=attach_compared_formed_exercises(development_packet,compared_exercises)
+            if formation_sources:
+                development_packet=attach_apprehension_projections(development_packet,formation_sources)
+            proposal=self.semantic.proposal('development',development_packet)
             developmental_candidates=copy(proposal['candidates'])
+            require_issued_compared_formed_exercises(developmental_candidates,development_packet)
             require_regulation_admission_sources(world,actors[aid],developmental_candidates)
             require_vocal_livelihood_ancestry(world,actors[aid],developmental_candidates)
             require_world_qualified_formation_ancestry(world,actors[aid],developmental_candidates)
