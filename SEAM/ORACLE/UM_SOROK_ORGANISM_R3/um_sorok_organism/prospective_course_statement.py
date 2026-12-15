@@ -115,6 +115,22 @@ def own_material_delivery(world,period,actor,outcome,option,*,ordinary=False):
             raise ValueError('COURSE_STATEMENT_STOCK_DELIVERY_DIVERGENCE')
         return {'stock_units_produced':row['stock_units_produced'],
                 **({'requested_stock_units':row['requested_stock_units']} if 'requested_stock_units' in row else {})}
+    if option.get('remunerated_period_basis'):
+        if not ordinary or outcome['scope']!='ORDINARY_OWN' or op!='SING':return None
+        from .release_course_election import validate_ordinary_own_election
+        from .labor_dependency import qualified_aggregate_remunerated_contribution
+        processes=[p for p in period['processes'] if p.get('ordinary_own_course_option_ref')==option['option_id']
+                   and p['actor']==actor and p['source_ref']==option['source_ref']]
+        if len(processes)!=1 or processes[0].get('ordinary_own_course_election_basis')!=option:
+            raise ValueError('COURSE_STATEMENT_REMUNERATED_ELECTION_DIVERGENCE')
+        validate_ordinary_own_election(world,processes[0],period['start'],period['end']-period['start'])
+        rows=[w for w in world.get('wage_labor_periods',[]) if w['id'] in period['wage_period_refs']
+              and w.get('worker')==actor and w.get('source_ref')==option['source_ref']]
+        if (len(rows)!=1 or rows[0]['modeled_labor_hours']!=outcome['effective_modeled_hours']
+                or rows[0].get('remunerated_wage_opening')!=option['remunerated_period_basis']
+                or not qualified_aggregate_remunerated_contribution(world,rows[0],period['end'])):
+            raise ValueError('COURSE_STATEMENT_REMUNERATED_DELIVERY_DIVERGENCE')
+        return {k:rows[0][k] for k in ('wage_due_sourcefree_model','actual_paid_model','wage_arrears')}
     if op not in scope or outcome['scope'] not in ('RELEASE','ORDINARY_OWN'):return None
     from .released_care_time import release_time_use_history
     if outcome['scope']=='RELEASE':
