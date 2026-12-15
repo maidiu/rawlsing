@@ -25698,16 +25698,16 @@
     }
   },
   "current_working_candidate": {
-    "revision": "NAHAG_R89",
+    "revision": "NAHAG_R92",
     "state": "R89_HOSTED_NATIVE_EXECUTED_AND_RAW_ARTIFACT_COLD_AUTHENTICATED",
-    "receipt_path": "R89_RUH/RECEIPT.json",
-    "archive_sha256": "1854e335812a14d73f8d771632651dff355ac1617171c939ca0b138d2a3890d3",
-    "archive_bytes": 213380511,
+    "receipt_path": "SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/R92_RUH/RECEIPT.json",
+    "archive_sha256": "12a779825e1386e1a4745cfab00c48848d9998164ba5806e63b6a32d759e0f77",
+    "archive_bytes": 213559886,
     "manifest": "09fbb960f17b6eb172ab6b7b4704694118c4e1743225047eaa1367b450278c63",
     "db": "3ff1aa6846e1f9a1fcdfc7728336839b67b8d9d0343c83eca3d447f3c1bc652e",
     "receipt": "7aa4cc3bdac241c02b78143a8192d0107018a5d7c210439a93db5179666a4294",
-    "apply_sha256": "4c1fff1d274049593e370845a9b69c5817503a2f0bf59826c22ef28c263203c2",
-    "payloads": 1450,
+    "apply_sha256": "6fc32e06d0fde5c9f97fdd7295f9a5c9971b2ca38a2f4b67b9839406ab6f29e4",
+    "payloads": 1452,
     "github_transport": {
       "first_commit": "c44a96c7bdd010cab7c8d9b13f56b318e757d51a",
       "run": 49453455644,
@@ -25719,7 +25719,32 @@
       "readback_job": 152232433413,
       "readback": "Fresh hosted artifact download; exact tuple, all 1450 payload hashes, DB integrity/FK0, 49 heads, 8 cold BUILD/IMPACT each, unchanged DB. Full ancestral replay not rerun."
     },
-    "scope": "Unselected current working candidate; R45 selected separately. Google Drive fresh publication held; full ancestral replay not rerun."
+    "scope": "Unselected current working candidate; R45 selected separately. Google Drive fresh publication held; full ancestral replay not rerun.",
+    "status": "ACTUAL_NATIVE_WORKING_CANDIDATE_UNSELECTED",
+    "db_sha256": "0bd425faf7975e2b2bc5ca715d05186d0cd7935b9c289b0929fd81b193fa9231",
+    "manifest_sha256": "42f76e86b9782b4fa677d54291d992021a3e73bacc8de0d0bd751179328b22f2",
+    "receipt_sha256": "61962a4b3ab9d4a0a091433e3926bdd914b6ed247d785c0728de41fcacea98fa",
+    "counts": {
+      "direct": 3255,
+      "distribution": {
+        "bounded_local_realization": 83,
+        "joined_interconstitution": 104,
+        "partial": 85
+      },
+      "new_participants": 285,
+      "new_versions": 49,
+      "objects": 19965,
+      "participants": 92738,
+      "uncompared": 343,
+      "versions": 27465
+    },
+    "transport": {
+      "carrier": "1821983d5618d4be6a019a0db8197aca8aab4594",
+      "index_blob": "957746fd59cb34825ae78429d69dde5a3254b400",
+      "run": 49454565364,
+      "job": 152236188774,
+      "artifact": 16839942598
+    }
   },
   "facseamile_r66_live_consumer_followup": {
     "state": "FACSEAMILE_FIRST_R66_HOSTED_REPLAY_LOG_PASS__C_JOIN_ADVERSE",
@@ -37039,5 +37064,1092 @@
     "source": "7418aa213b16bbf225d0948282dec437a29e8a1d",
     "test_blob": "67bdc61b1a37b7c390a12747546039b400d978c6",
     "status": "LAUNCHED_NOT_YET_RECEIVED"
+  },
+  "nahag_r92_ruh_native_receiving": {
+    "status": "ACTUAL_NATIVE_WORKING_CANDIDATE_UNSELECTED",
+    "common_plan": "02e71fd8e45af91d44d9cff0478a6f58a8303d79",
+    "carrier": "1c8101d9c66396cc10d96f2567b4afad62625392",
+    "permanent_carrier": "1821983d5618d4be6a019a0db8197aca8aab4594",
+    "index_blob": "957746fd59cb34825ae78429d69dde5a3254b400",
+    "run": 49454565364,
+    "job": 152236188774,
+    "artifact": 16839942598,
+    "first": {
+      "apply_sha256": "6fc32e06d0fde5c9f97fdd7295f9a5c9971b2ca38a2f4b67b9839406ab6f29e4",
+      "archive_bytes": 213559886,
+      "archive_sha256": "12a779825e1386e1a4745cfab00c48848d9998164ba5806e63b6a32d759e0f77",
+      "conservation": {
+        "all_prior_rows": true,
+        "grade_promotions": 0,
+        "rollback_repeat": 49,
+        "source_tables": 14,
+        "stale_refusals": 49
+      },
+      "counts": {
+        "direct": 3255,
+        "distribution": {
+          "bounded_local_realization": 83,
+          "joined_interconstitution": 104,
+          "partial": 85
+        },
+        "new_participants": 285,
+        "new_versions": 49,
+        "objects": 19965,
+        "participants": 92738,
+        "uncompared": 343,
+        "versions": 27465
+      },
+      "db_sha256": "0bd425faf7975e2b2bc5ca715d05186d0cd7935b9c289b0929fd81b193fa9231",
+      "historical_bindings": 238,
+      "manifest_sha256": "42f76e86b9782b4fa677d54291d992021a3e73bacc8de0d0bd751179328b22f2",
+      "navigation": 41,
+      "payloads": 1452,
+      "receipt_sha256": "61962a4b3ab9d4a0a091433e3926bdd914b6ed247d785c0728de41fcacea98fa",
+      "ruh": {
+        "current_membership_successors": [
+          "PROPOSAL:RUH:RUH-05:MEM:TRANSFORMATION:R87:B18:affect",
+          "PROPOSAL:RUH:RUH-05:MEM:TRANSFORMATION:R87:MINE_B24:relation_object_higher_order",
+          "PROPOSAL:RUH:RUH-06:MEM:TRANSFORMATION:R87:B18:material_life",
+          "PROPOSAL:RUH:RUH-07:MEM:TRANSFORMATION:R87:MINE_B41:temporal_retention_refunction_and_opposed_courses",
+          "PROPOSAL:RUH:RUH-09:MEM:TRANSFORMATION:R87:MINE_B24:relation_object_higher_order",
+          "PROPOSAL:RUH:RUH-12:MEM:TRANSFORMATION:R87:MINE_B24:relation_object_higher_order",
+          "PROPOSAL:RUH:RUH-14:MEM:TRANSFORMATION:R87:B18:material_life",
+          "PROPOSAL:RUH:RUH-14:MEM:TRANSFORMATION:R87:WAGE:material_terms_and_household",
+          "PROPOSAL:RUH:RUH-15:MEM:TRANSFORMATION:R87:B18:material_life",
+          "PROPOSAL:RUH:RUH-16:MEM:TRANSFORMATION:R87:MINE_B41:temporal_retention_refunction_and_opposed_courses",
+          "PROPOSAL:RUH:RUH-17:MEM:TRANSFORMATION:R87:B06:operative_qualitative_possible_end",
+          "PROPOSAL:RUH:RUH-20:MEM:TRANSFORMATION:R87:B18:affect",
+          "PROPOSAL:RUH:RUH-22:MEM:TRANSFORMATION:R87:MINE_B41:temporal_retention_refunction_and_opposed_courses"
+        ],
+        "later_28_proposals": "RECEIVED_NAVIGATION_ONLY_UNSELECTED_R2",
+        "next": "Actual broader material and collective life, historically differentiated work options, bodily exhaustion and conserved particular contradiction; recover after rest, qualify cultural activity.",
+        "prior_route_versions_retained": true,
+        "source_revision": "RUH_NATIVE_R2",
+        "strategic_hypothesis_edges": "NO_CHANGE"
+      }
+    },
+    "readback": {
+      "conservation": {
+        "all_prior_rows": true,
+        "grade_promotions": 0,
+        "rollback_repeat": 49,
+        "source_tables": 14,
+        "stale_refusals": 49
+      },
+      "counts": {
+        "direct": 3255,
+        "distribution": {
+          "bounded_local_realization": 83,
+          "joined_interconstitution": 104,
+          "partial": 85
+        },
+        "new_participants": 285,
+        "new_versions": 49,
+        "objects": 19965,
+        "participants": 92738,
+        "uncompared": 343,
+        "versions": 27465
+      },
+      "decisions": [
+        {
+          "after": "7f1618915ba18cc6c34cd6d6e739cc7f30839de44c0b73501f90192d1b5bac9a",
+          "before": "89c6fcf0880c29cf8d55212e8f7b00784ff659add2768b643e859ecf0edfb957",
+          "grade": "B06_PROPOSED_CONSTRUCTION_RESIDUAL",
+          "id": "TRANSFORMATION:R87:B06:operative_qualitative_possible_end"
+        },
+        {
+          "after": "a3894f96de6f0f4def2a34dbb7d500c6d7ba6a1fd27f784d9971b4dad38aa5a4",
+          "before": "43490280472eff899232ac223e985a898fc4f23278ff22fa9651b98eec22b0f2",
+          "grade": "INDEPENDENT_PROPOSED_CONSTRUCTION_RESIDUAL",
+          "id": "TRANSFORMATION:R87:B14:particular_other_symbolic_to_operative_material_activity"
+        },
+        {
+          "after": "7d1421240af6805cffb4c23083bd6abe4a916ed004cd6eb50b4b0d0df4efde6e",
+          "before": "455dffc2961de6c14595a5248601d90e07351b3c93fa4ae533917a43906750f5",
+          "grade": "INDEPENDENT_PROPOSED_CONSTRUCTION_RESIDUAL",
+          "id": "TRANSFORMATION:R87:B18:affect"
+        },
+        {
+          "after": "09d35a4857c06b613f2681e052eb8a3f1eff541061d3f0026caef28774c5f333",
+          "before": "9b67632357a607852bd40fa8b9f85e040091979ba0865c4413491f9966ea9bc5",
+          "grade": "INDEPENDENT_PROPOSED_CONSTRUCTION_RESIDUAL",
+          "id": "TRANSFORMATION:R87:B20:motif"
+        },
+        {
+          "after": "d2d45ee0ccd525d008aff314a170e02f5bba0ea4355e5dc11860153e70628bf5",
+          "before": "c4c96b97ec46f9d993810ea2c0656db9d22f6d80fc4140981ceafa049a6ed2ad",
+          "grade": "INDEPENDENT_PROPOSED_CONSTRUCTION_RESIDUAL",
+          "id": "TRANSFORMATION:R87:MINE_B24:relation_object_higher_order"
+        },
+        {
+          "after": "38aacfd523166d1ec49a7450156a3d3bf1caba06bc0e746fdf1b2409c39d6f1b",
+          "before": "98bc143c7bcbe24251e770f6056e911cdc180a87c809d6c6e742fd0b3c8cf8d4",
+          "grade": "INDEPENDENT_PROPOSED_CONSTRUCTION_RESIDUAL",
+          "id": "TRANSFORMATION:R87:MINE_B41:temporal_retention_refunction_and_opposed_courses"
+        },
+        {
+          "after": "6e204222f71d7d7125a7b0f1b7b5473d09b7fd51364df2bc638a006aa1838d07",
+          "before": "a98ac374a391bd9576019f699830d5240ab83c84005d99cc642e38a57717fd60",
+          "grade": "INDEPENDENT_PROPOSED_CONSTRUCTION_RESIDUAL",
+          "id": "TRANSFORMATION:R87:B18:material_life"
+        },
+        {
+          "after": "e94a2056be0a9ec6524c0ba806f0023f61cac750b7b580a10f748c5c977bc2c3",
+          "before": "745ac4efa35ef2a8b0cccaaeeedce56aca8e3d88ad912d21bd6c5426121fd991",
+          "grade": "A_SUCCESSOR_PROPOSED_CONSTRUCTION_RESIDUAL",
+          "id": "TRANSFORMATION:R87:WAGE:material_terms_and_household"
+        }
+      ],
+      "navigation": [
+        {
+          "after": "16e220fb051144deeac2c23d4561813a5094d4d70fb5b87710826552bb9338b6",
+          "before": "f1dfb220608de392bfec024af520b064c5f89c6541b17d40d69c3b395b2190ed",
+          "id": "PROPOSAL:NAHAG:R2:EDGE:05d32fcaa658faad0b470578e18db90c17cec16f29e244a35bdd0fbcac7009b8"
+        },
+        {
+          "after": "7da9aa67e99c8356ddd2a727cbdb1e8b3f43b3642d3b822c2dbdcda29fd636bf",
+          "before": "3da2a1864784cea5b13695974ff3280dd3400bc54c3888585bd86e4c27dd90d9",
+          "id": "PROPOSAL:NAHAG:R2:EDGE:0e8b322cdedde6a81f6e9a58a5d18fa1fd6275f03a519b01d58945fb155361b2"
+        },
+        {
+          "after": "5a3d8094887fb7db82ef7b26143bd8db68adc0ff302281e5dd1e84a9ac3fac4e",
+          "before": "1f55e7e10c8e61935ae5f4599d34f9627369781959981f123212c850e9d96681",
+          "id": "PROPOSAL:NAHAG:R2:EDGE:260c1c394d46ce92a07c7b597a007a9b8547896e67b54a807cac5addf977f191"
+        },
+        {
+          "after": "8629771a86a912a241cf5debe7c8a13866cc3fbe78ba5903f451de858e8abce0",
+          "before": "d1619d98a38c8b2f3515cc1c93afd01b372ca263bd5ae5cab7427dd1a27f246c",
+          "id": "PROPOSAL:NAHAG:R2:EDGE:366f6f2363d07f79c062d9fb3e807d133252f6b48dc175bd5c2c8b62bd70ed41"
+        },
+        {
+          "after": "48f4b012073e576f1856f31d1c33593e755161e3bed5463ba8948c923e6ddc23",
+          "before": "4384f73c7da12215a63bd37c4cc9d69fd0b53b27f683b34eeb73358e14e89c81",
+          "id": "PROPOSAL:NAHAG:R2:EDGE:409e96526a61280074eca8b69e92d8464ceec4c87bc26a6b8145c0b6780db692"
+        },
+        {
+          "after": "97b856b2156f9f854dd6dc96243f41c4e9a313c769536ef21c7755aca9997838",
+          "before": "c54250f28491a32bbc9ad2019659f3ddee8b92a56aa7f5d29fee0175049e86a7",
+          "id": "PROPOSAL:NAHAG:R2:EDGE:467776f3adeb8196cceed73ebf540e820b01c5eaed34aa3eaabf2ce74ebb19b4"
+        },
+        {
+          "after": "d056b7596213ce6f384ec2e26f2e9913bab8ffcd1bd3a562d1356ed252e2e429",
+          "before": "f57a2a27a75bbec164a49956d9a3fb54c462f57a62810f8d65994765ac42c887",
+          "id": "PROPOSAL:NAHAG:R2:EDGE:4840a88fe99026d10feb9eede511214070a0c186f458771307a8b75e5f2673b2"
+        },
+        {
+          "after": "29124550b4d4c3ce325e8eefe2a60c733b677fd52f63ed7f44d0831c83494e36",
+          "before": "b6fc5eb2274f1877015b43e3da645b9a32cc9df96dc4643e23d7e19b5f5be9e6",
+          "id": "PROPOSAL:NAHAG:R2:EDGE:4ab11d8d69ce42bec6a6fe19eb949cf2bd6f38e37ea742aae32937df001ca876"
+        },
+        {
+          "after": "5b6595a66a6ac9de67175f518498424ab1bda4f1edb5d930de495b72a289aad2",
+          "before": "4aa94e8321833a77a1a0255d040b1e654140aea5c7a354347d5fa8a5bf608253",
+          "id": "PROPOSAL:NAHAG:R2:EDGE:4f7809140293c5dddb17f843f0c8835252263bd6e1be20ae9669ff0baf6fe2bf"
+        },
+        {
+          "after": "32045395e0e035c803252fa83455030aa79e0e382dd988717bab51be84deb82d",
+          "before": "41a15c68728b2549b8e17ab3c9f6454347ba7cf26a119c8c66142e6f65c728bd",
+          "id": "PROPOSAL:NAHAG:R2:EDGE:54229ebd067c35d2e87ed726b81840c9760102fbb46540876a6b8b551791dc50"
+        },
+        {
+          "after": "2f074d1815a4bc4c7ae5d5180882fa4dec3503daa50fee7e35af3c7c5fe1e535",
+          "before": "7adbdc15fc802076ec48eeb9fb2500b7ad62593b8d2ad8e8d849d0ff54be093a",
+          "id": "PROPOSAL:NAHAG:R2:EDGE:56bec485b59e8829e224a6f94e1127211695926222dabafdbcd0782354efe54d"
+        },
+        {
+          "after": "66eced028936425b755567cec39461ad5bd03aadf2ced31a1150ea0e323d4505",
+          "before": "261cf73d726dd86737ba85b4e62d3f1dcfd8fe000627a91e35fb5cc7f0fdc7e9",
+          "id": "PROPOSAL:NAHAG:R2:EDGE:5a2267b94da0f38c3dc5cddaeeb6c93fe04a8a00392f117d8c53011703ca4922"
+        },
+        {
+          "after": "c54149fa64a54a2072343546e06dc8ba24e0c9c7609308b16e6936c3aa9f1e09",
+          "before": "902ce03143013acb94fc6f93ba86e7a0fd6802dcdfe8c81e753e0f33f0ef2b72",
+          "id": "PROPOSAL:NAHAG:R2:EDGE:8a1f99f467c5e8aa66d150fe6b315f98ee1a0a451d5c188702d7d782b7f71016"
+        },
+        {
+          "after": "5eea01b816789a6961ad9020da7e5895a7663b5d59e51806437db09193595b66",
+          "before": "6f9ef2d5fb585229e41aedc8538679c53e34ad5604b4fd63b04168373b8a4934",
+          "id": "PROPOSAL:NAHAG:R2:EDGE:8a995914f40f5bb1587efc3ca0775bc0798b51902fe6aa38484c5ef93a5c904c"
+        },
+        {
+          "after": "5e34560fb6adb9866146ef02c0e1355759ecdd14f3ed4ce10f0badda51db6e71",
+          "before": "0a82a74b2e379f5a49621e5e72618b46471f666eb868dc4e70810f5d37b19965",
+          "id": "PROPOSAL:NAHAG:R2:EDGE:8abe09402c90a7840f2020536c8c5731813463ba0d0688927a1a58b60bd72929"
+        },
+        {
+          "after": "5178a3c8d47b339c78ca6bc8e9309203f5d56f1d6e512e311a2b90023699b894",
+          "before": "d74fe07974aa8fcc81452dc09af3560ec54ca23821b5353b023e45cc84188bfc",
+          "id": "PROPOSAL:NAHAG:R2:EDGE:9747da6ad1846d01e4ba3d3479020d64633753c6aefd53192d1fdc2b9df53b13"
+        },
+        {
+          "after": "13297352fb3b5a1599bd143f9fbbd450cd6e033a63228cda7f9348e4f796d305",
+          "before": "962ed4b5e0e425bab0234a7f9ec266e083cacd3f99b2303cef77f7ba27400651",
+          "id": "PROPOSAL:NAHAG:R2:EDGE:9aef79b5cbab5b8696e12980432baa7a8c13318ad649bb9fa0557959ce354b06"
+        },
+        {
+          "after": "00cbdd33b1196949e8ef05a6e392aff9136ca3997d1b3ec037ebdc24de45014d",
+          "before": "4ce08599e0fb6200b89fd90c02d9de46e1b95a8790a09ec98126493f74f91ed5",
+          "id": "PROPOSAL:NAHAG:R2:EDGE:ac3bf9eb3e1c3cbf0bd528f12d1b9ee0c95549dac389709a88a40e0d4f9254ee"
+        },
+        {
+          "after": "a30bfb924d44dadbbc44be303f3b9037aa596181e286a7425192a83303d4f44c",
+          "before": "99115f6f8e1f7926ce38d109e235012186d928124fec313307d2400b69e068d5",
+          "id": "PROPOSAL:NAHAG:R2:EDGE:af9b6f8ee98319692442dc52d406c496791cf877ee14855b603bcfad59e9eb35"
+        },
+        {
+          "after": "f134a686817d9143015a14e5b123098bc85bb135d5f4820b466ca79f8290273f",
+          "before": "edc06e23ff419fc1e40a72fdbe754709d851e52363a611b883ab98e216308d0b",
+          "id": "PROPOSAL:NAHAG:R2:EDGE:b6079f16d2a4a33870f8e33acc6f483721a277f52a30b8d03049a3a60c63793d"
+        },
+        {
+          "after": "be9b9c97b38fe6ac8dc3f8aa8e20ee265133b95ea557d7eac93a9c204dbe69ac",
+          "before": "5215ded8f0018907840d5084d5df5f3385b4c64fd5afd9c4e278468f034269b2",
+          "id": "PROPOSAL:NAHAG:R2:EDGE:c78ecb133df7af201b8d421c517d76f06ae77266f5e2647de571be6109448c20"
+        },
+        {
+          "after": "c1eb436abef0e3013738ede9b27cc96905e0af662a04fce6688fc52595fbbe54",
+          "before": "30ab29c76acbd62218fe1c538b37c75ad413b52606123a16d97b846cba2b7826",
+          "id": "PROPOSAL:NAHAG:R2:EDGE:d371d64c891d2d6188bcdc604388ce55815717a0e78471a0ac2621bfca1f0ae1"
+        },
+        {
+          "after": "975c3e6f00643900449f2a8ed8190c09104494c74cc1863d8c13d7611d144888",
+          "before": "6da349e12945521ffe46223b0704896a67a00d3c7ba70ece655cfad84cfeac4d",
+          "id": "PROPOSAL:NAHAG:R2:EDGE:d566196a55f7c9d29c48729ba09bf33be8262b7a6b0635c4c67841c142b0778a"
+        },
+        {
+          "after": "4e4b192da7b422d2a2d714ed4cb19796bc4a863ce9675f65970d7f33e3973e6f",
+          "before": "aee9b57a05b03f6915278126e23d3b920aabcc70ef56eb9229db494828bd7384",
+          "id": "PROPOSAL:NAHAG:R2:EDGE:de16a343b7ca4c58ae71cb90cdc044b223a4f6d534f1039e258fa08600fa8ffc"
+        },
+        {
+          "after": "a4e182f0ad7f429199a5d0cffe5359d5324abfe939b875cfe2c925c7fa660b8d",
+          "before": "731ddca79facc0ac0bc6aa3c32d2d89dafbd59aca079de50ab066e9cbfb8755d",
+          "id": "PROPOSAL:NAHAG:R2:EDGE:e055c47c6e27036e508790b3e6721792b5e295da711a036ed4940326297db71c"
+        },
+        {
+          "after": "32b2b4262bd0ac8028ba306626a6de5bc9542cb273dd0123553b3ac83ca74740",
+          "before": "4acc13732341142298c7b97dbc80b83a8ba6d60161933c90d97c80d1555eee36",
+          "id": "PROPOSAL:NAHAG:R2:EDGE:ef19914390efb7cf3dde915884fca4be6b5586aaecfca8bc4b1a1488785029aa"
+        },
+        {
+          "after": "92aee2a111f125a14aa36249c6b186dce6f4dcbe8e24674d46ad89dbb6d8646d",
+          "before": "1b32c04d67169e391845065b47950dc3a085bf68347e0476b6fd731415a977cd",
+          "id": "PROPOSAL:NAHAG:R2:EDGE:f26ea00ccba8a709b04ba60d512287042d57015a0686ea5c9da5d03c847a3b58"
+        },
+        {
+          "after": "f39df4d180291848c7879c316011e180796a4b337a13914ec6eb14a4abe05581",
+          "before": "6edaf5577119b23777ff7156f8c601aa59e8a101138cb715b4b896cb9aedd721",
+          "id": "PROPOSAL:NAHAG:R2:EDGE:fe84e2b7bfa814148b86de3951fd59d1afb273609618c2d537be85522f40cde2"
+        },
+        {
+          "after": "dee2066aa5376067d34f4eb5b669dbeca6e385dcb56cc660461190145d8c07bd",
+          "before": "7c5808def5b2ae568915d82c98ac9c3d657f25ad12ae95f1ed8e5fc8b2e544a1",
+          "id": "PROPOSAL:RUH:RUH-05:MEM:TRANSFORMATION:R87:B18:affect"
+        },
+        {
+          "after": "57a9b955f9e94833d78816e0a8cd9627c2c4d03d5f90c946c7b34e31bd3c72a3",
+          "before": "16014b8f1a1e6394285070d998a15a083e5f214bb5fa24f91214285ef5e8d124",
+          "id": "PROPOSAL:RUH:RUH-05:MEM:TRANSFORMATION:R87:MINE_B24:relation_object_higher_order"
+        },
+        {
+          "after": "f0a9557261260dc8b17890415a56de9c991c096ffe20c38e276559c63280c6e8",
+          "before": "99497575ebacc58253258e7c47e0be5495103b15902b62e6f2a40d6a045f3981",
+          "id": "PROPOSAL:RUH:RUH-06:MEM:TRANSFORMATION:R87:B18:material_life"
+        },
+        {
+          "after": "d3d55ec7bda2bbd718b009aab7747241b934bec9a0f91ea5db61bfb26eb84930",
+          "before": "794fd7a5b770c408c615c43a205ebdc6b3f4248f661de4e85631e9ed237df3e5",
+          "id": "PROPOSAL:RUH:RUH-07:MEM:TRANSFORMATION:R87:MINE_B41:temporal_retention_refunction_and_opposed_courses"
+        },
+        {
+          "after": "57c81bf55cce4d8bd10938f36cb1b08850079d3c417d7d3f7a0c26740273ae0f",
+          "before": "0473d69b724a687582d0ba7287c062396a3e80533dd5fdb4ee5f1f24258d7953",
+          "id": "PROPOSAL:RUH:RUH-09:MEM:TRANSFORMATION:R87:MINE_B24:relation_object_higher_order"
+        },
+        {
+          "after": "6ad5f634a98983e488949b0ab64f2d7d0c5352c776c4b636fe9767ddbb8446b8",
+          "before": "05f935e31fa7e612a90ae31491ea7c11cf339e408d05154fc2b010d3f4a46a98",
+          "id": "PROPOSAL:RUH:RUH-12:MEM:TRANSFORMATION:R87:MINE_B24:relation_object_higher_order"
+        },
+        {
+          "after": "3af4fa4aaaceee31853a20f4ba78b2ffdc4b8ae937be96cff06ecc839268c4d9",
+          "before": "524e6918772a301164742cd6319f3d8803cfab61be2598e41ea35bc06b4bf775",
+          "id": "PROPOSAL:RUH:RUH-14:MEM:TRANSFORMATION:R87:B18:material_life"
+        },
+        {
+          "after": "9d8cf3d4b5f8624d7982039205ae572861a7ce279f3aa88d6d270ceb95b2788b",
+          "before": "47e1f49fc525e47bf9db3af8b3d34b3072438194049939910e71de9f57990abf",
+          "id": "PROPOSAL:RUH:RUH-14:MEM:TRANSFORMATION:R87:WAGE:material_terms_and_household"
+        },
+        {
+          "after": "60b3be5dea91687432f7090dbd9ba712e907479cbb5a10e752ce6b4c875e2f8c",
+          "before": "f1ed4a1a5f84a958529607f985c7fc764ffb5632f3481c25ba125274d066e719",
+          "id": "PROPOSAL:RUH:RUH-15:MEM:TRANSFORMATION:R87:B18:material_life"
+        },
+        {
+          "after": "4b55182d0b02611e0192142919d7ca74a0e187b025ffa72f8b1517c13f11e333",
+          "before": "41801e1447c83c226ff668a2d40a93a699967a4265664d0f5cab95844016d971",
+          "id": "PROPOSAL:RUH:RUH-16:MEM:TRANSFORMATION:R87:MINE_B41:temporal_retention_refunction_and_opposed_courses"
+        },
+        {
+          "after": "c4e37bf640980dcfe6f441ad473b5ed31654c2658fa6323ef4292a0e94070f7a",
+          "before": "303aadc4de70da578fec5215dd7f7060f8d13e60dc81e7d9f433489b65fc80fb",
+          "id": "PROPOSAL:RUH:RUH-17:MEM:TRANSFORMATION:R87:B06:operative_qualitative_possible_end"
+        },
+        {
+          "after": "6aab37830df221a231648ed1ff3abf28299b64eea7ac6db252c7383fb0e0a5db",
+          "before": "4c2512da05c845662907a0f91a76c4341dd066ae72e80ab07cc8b75a81ec7ae7",
+          "id": "PROPOSAL:RUH:RUH-20:MEM:TRANSFORMATION:R87:B18:affect"
+        },
+        {
+          "after": "f0ebc6f4e1fb0424ff824987e473ad21b147e9e4968f63c5636862c43f98fbe3",
+          "before": "9e727558da477fc258d418c813ea543f0e5e00f6178c52fd05f773b26751edf9",
+          "id": "PROPOSAL:RUH:RUH-22:MEM:TRANSFORMATION:R87:MINE_B41:temporal_retention_refunction_and_opposed_courses"
+        }
+      ],
+      "output": {
+        "apply_sha256": "6fc32e06d0fde5c9f97fdd7295f9a5c9971b2ca38a2f4b67b9839406ab6f29e4",
+        "archive_bytes": 213559886,
+        "archive_sha256": "12a779825e1386e1a4745cfab00c48848d9998164ba5806e63b6a32d759e0f77",
+        "db_sha256": "0bd425faf7975e2b2bc5ca715d05186d0cd7935b9c289b0929fd81b193fa9231",
+        "manifest_sha256": "42f76e86b9782b4fa677d54291d992021a3e73bacc8de0d0bd751179328b22f2",
+        "payloads": 1452,
+        "receipt_sha256": "61962a4b3ab9d4a0a091433e3926bdd914b6ed247d785c0728de41fcacea98fa"
+      },
+      "strategy": {
+        "current_membership_successors": [
+          "PROPOSAL:RUH:RUH-05:MEM:TRANSFORMATION:R87:B18:affect",
+          "PROPOSAL:RUH:RUH-05:MEM:TRANSFORMATION:R87:MINE_B24:relation_object_higher_order",
+          "PROPOSAL:RUH:RUH-06:MEM:TRANSFORMATION:R87:B18:material_life",
+          "PROPOSAL:RUH:RUH-07:MEM:TRANSFORMATION:R87:MINE_B41:temporal_retention_refunction_and_opposed_courses",
+          "PROPOSAL:RUH:RUH-09:MEM:TRANSFORMATION:R87:MINE_B24:relation_object_higher_order",
+          "PROPOSAL:RUH:RUH-12:MEM:TRANSFORMATION:R87:MINE_B24:relation_object_higher_order",
+          "PROPOSAL:RUH:RUH-14:MEM:TRANSFORMATION:R87:B18:material_life",
+          "PROPOSAL:RUH:RUH-14:MEM:TRANSFORMATION:R87:WAGE:material_terms_and_household",
+          "PROPOSAL:RUH:RUH-15:MEM:TRANSFORMATION:R87:B18:material_life",
+          "PROPOSAL:RUH:RUH-16:MEM:TRANSFORMATION:R87:MINE_B41:temporal_retention_refunction_and_opposed_courses",
+          "PROPOSAL:RUH:RUH-17:MEM:TRANSFORMATION:R87:B06:operative_qualitative_possible_end",
+          "PROPOSAL:RUH:RUH-20:MEM:TRANSFORMATION:R87:B18:affect",
+          "PROPOSAL:RUH:RUH-22:MEM:TRANSFORMATION:R87:MINE_B41:temporal_retention_refunction_and_opposed_courses"
+        ],
+        "later_28_proposals": "RECEIVED_NAVIGATION_ONLY_UNSELECTED_R2",
+        "next": "Actual broader material and collective life, historically differentiated work options, bodily exhaustion and conserved particular contradiction; recover after rest, qualify cultural activity.",
+        "prior_route_versions_retained": true,
+        "source_revision": "RUH_NATIVE_R2",
+        "strategic_hypothesis_edges": "NO_CHANGE"
+      }
+    },
+    "scope": "Native execution on authenticated exact R89 archive; 8 transformations, 41 navigation revisions, all prior rows conserved, 49 stale refusal and rollback-repeat; raw artifact cold 8 BUILD/IMPACT each, no grade/strategy promotion, R45 selected remains."
+  },
+  "nahag_r94_after_rest_diagnostic": {
+    "source": "20011085314017b997bc0ec93e328d0b5980ce02",
+    "driver_commit": "8f63c5daa20d7cea079241450ce32fcd2c56a728",
+    "carrier": "59342eaa451369510074289d8e96749871718e8a",
+    "run": 49454631752,
+    "jobs": [
+      152236420545,
+      152236420480
+    ],
+    "normal_optimized_equal": true,
+    "rows": [
+      {
+        "after": {
+          "accounts": {
+            "father": 0.25,
+            "mother": 1.25,
+            "nadia": 0,
+            "neighbor": 0,
+            "workshop_steward": 9.5
+          },
+          "care_count": 3,
+          "child_body": {
+            "arousal": 0.33547,
+            "comfort": 0.652,
+            "illness": 0,
+            "language": 0,
+            "language_ceiling": 0.10181,
+            "motor": 0.17148,
+            "nutrition": 0.2136,
+            "pain": 0,
+            "regulation": 0.28066,
+            "rest": 0.5969,
+            "sensor": 0.40099
+          },
+          "mother_body": {
+            "arousal": 0.43514,
+            "comfort": 0.852,
+            "illness": 0,
+            "language": 0.9,
+            "motor": 0.84,
+            "nutrition": 0.6936,
+            "pain": 0,
+            "regulation": 0.68,
+            "rest": 0.5169,
+            "sensor": 0.85
+          },
+          "world_digest": "c884a6ea60aba0f680e81e1cdbcd8d042b0782370b0f39af460eabda4060cb87"
+        },
+        "attempt": "WAIT",
+        "before": {
+          "accounts": {
+            "father": 0.25,
+            "mother": 1.25,
+            "nadia": 0,
+            "neighbor": 0,
+            "workshop_steward": 9.5
+          },
+          "care_count": 3,
+          "child_body": {
+            "arousal": 0.33547,
+            "comfort": 0.652,
+            "illness": 0,
+            "language": 0,
+            "language_ceiling": 0.10181,
+            "motor": 0.17148,
+            "nutrition": 0.2136,
+            "pain": 0,
+            "regulation": 0.28066,
+            "rest": 0.5969,
+            "sensor": 0.40099
+          },
+          "mother_body": {
+            "arousal": 0.431,
+            "comfort": 0.856,
+            "illness": 0,
+            "language": 0.9,
+            "motor": 0.84,
+            "nutrition": 0.7056,
+            "pain": 0,
+            "regulation": 0.68,
+            "rest": 0.5229,
+            "sensor": 0.85
+          },
+          "world_digest": "4bf091d6f86999a9b0a29ae6fffd14d9f142a38146d834a0f10ce3716983039f"
+        },
+        "choice": {
+          "care_options": 1,
+          "chosen": "WAIT",
+          "new": [],
+          "prior": false,
+          "rest": 0.5229,
+          "work_options": 1,
+          "work_tendencies": []
+        },
+        "extra_work": "0",
+        "prior": "NONE",
+        "sign": "APPROACH",
+        "source": "NONE",
+        "status": "PERFORMED",
+        "work_polarity": "WITHHOLD"
+      },
+      {
+        "after": {
+          "accounts": {
+            "father": 0.25,
+            "mother": 1.25,
+            "nadia": 0,
+            "neighbor": 0,
+            "workshop_steward": 9.5
+          },
+          "care_count": 4,
+          "child_body": {
+            "arousal": 0.34534,
+            "comfort": 0.828,
+            "illness": 0,
+            "language": 0,
+            "language_ceiling": 0.10181,
+            "motor": 0.17148,
+            "nutrition": 0.2016,
+            "pain": 0,
+            "regulation": 0.28066,
+            "rest": 0.5909,
+            "sensor": 0.40099
+          },
+          "mother_body": {
+            "arousal": 0.43514,
+            "comfort": 0.872,
+            "illness": 0,
+            "language": 0.9,
+            "motor": 0.84,
+            "nutrition": 0.6936,
+            "pain": 0,
+            "regulation": 0.68,
+            "rest": 0.4169,
+            "sensor": 0.85
+          },
+          "world_digest": "b5b845b1ef9ffce88d49554544252a3aab1c1b4d3babdfbcb49625070682bee6"
+        },
+        "attempt": "CARE",
+        "before": {
+          "accounts": {
+            "father": 0.25,
+            "mother": 1.25,
+            "nadia": 0,
+            "neighbor": 0,
+            "workshop_steward": 9.5
+          },
+          "care_count": 3,
+          "child_body": {
+            "arousal": 0.33547,
+            "comfort": 0.652,
+            "illness": 0,
+            "language": 0,
+            "language_ceiling": 0.10181,
+            "motor": 0.17148,
+            "nutrition": 0.2136,
+            "pain": 0,
+            "regulation": 0.28066,
+            "rest": 0.5969,
+            "sensor": 0.40099
+          },
+          "mother_body": {
+            "arousal": 0.431,
+            "comfort": 0.856,
+            "illness": 0,
+            "language": 0.9,
+            "motor": 0.84,
+            "nutrition": 0.7056,
+            "pain": 0,
+            "regulation": 0.68,
+            "rest": 0.5229,
+            "sensor": 0.85
+          },
+          "world_digest": "4bf091d6f86999a9b0a29ae6fffd14d9f142a38146d834a0f10ce3716983039f"
+        },
+        "choice": {
+          "care_options": 1,
+          "chosen": "CARE",
+          "new": [
+            [
+              "lived_form_affect_519a855c19f7fcbe",
+              "APPROACH"
+            ]
+          ],
+          "prior": true,
+          "rest": 0.5229,
+          "work_options": 0,
+          "work_tendencies": [
+            "WITHHOLD"
+          ]
+        },
+        "extra_work": "0",
+        "prior": "FORMED",
+        "sign": "APPROACH",
+        "source": "CHILD",
+        "status": "PERFORMED",
+        "work_polarity": "WITHHOLD"
+      },
+      {
+        "after": {
+          "accounts": {
+            "father": 0.25,
+            "mother": 1.5,
+            "nadia": 0,
+            "neighbor": 0,
+            "workshop_steward": 9.25
+          },
+          "care_count": 3,
+          "child_body": {
+            "arousal": 0.33547,
+            "comfort": 0.652,
+            "illness": 0,
+            "language": 0,
+            "language_ceiling": 0.10181,
+            "motor": 0.17148,
+            "nutrition": 0.2136,
+            "pain": 0,
+            "regulation": 0.28066,
+            "rest": 0.5969,
+            "sensor": 0.40099
+          },
+          "mother_body": {
+            "arousal": 0.43514,
+            "comfort": 0.852,
+            "illness": 0,
+            "language": 0.9,
+            "motor": 0.84,
+            "nutrition": 0.6936,
+            "pain": 0,
+            "regulation": 0.68,
+            "rest": 0.2969,
+            "sensor": 0.85
+          },
+          "world_digest": "98b963c86b4e40ce7eb53caa93f02fc05174799ca0cf40a1f809dd1ce34880d5"
+        },
+        "attempt": "WORK",
+        "before": {
+          "accounts": {
+            "father": 0.25,
+            "mother": 1.25,
+            "nadia": 0,
+            "neighbor": 0,
+            "workshop_steward": 9.5
+          },
+          "care_count": 3,
+          "child_body": {
+            "arousal": 0.33547,
+            "comfort": 0.652,
+            "illness": 0,
+            "language": 0,
+            "language_ceiling": 0.10181,
+            "motor": 0.17148,
+            "nutrition": 0.2136,
+            "pain": 0,
+            "regulation": 0.28066,
+            "rest": 0.5969,
+            "sensor": 0.40099
+          },
+          "mother_body": {
+            "arousal": 0.431,
+            "comfort": 0.856,
+            "illness": 0,
+            "language": 0.9,
+            "motor": 0.84,
+            "nutrition": 0.7056,
+            "pain": 0,
+            "regulation": 0.68,
+            "rest": 0.5229,
+            "sensor": 0.85
+          },
+          "world_digest": "4bf091d6f86999a9b0a29ae6fffd14d9f142a38146d834a0f10ce3716983039f"
+        },
+        "choice": {
+          "care_options": 1,
+          "chosen": "WORK",
+          "new": [
+            [
+              "lived_form_affect_519a855c19f7fcbe",
+              "APPROACH"
+            ]
+          ],
+          "prior": true,
+          "rest": 0.5229,
+          "work_options": 1,
+          "work_tendencies": [
+            "APPROACH"
+          ]
+        },
+        "extra_work": "0",
+        "prior": "FORMED",
+        "sign": "APPROACH",
+        "source": "CHILD",
+        "status": "PERFORMED",
+        "work_polarity": "APPROACH"
+      },
+      {
+        "after": {
+          "accounts": {
+            "father": 0.25,
+            "mother": 1.25,
+            "nadia": 0,
+            "neighbor": 0,
+            "workshop_steward": 9.5
+          },
+          "care_count": 3,
+          "child_body": {
+            "arousal": 0.33547,
+            "comfort": 0.652,
+            "illness": 0,
+            "language": 0,
+            "language_ceiling": 0.10181,
+            "motor": 0.17148,
+            "nutrition": 0.2136,
+            "pain": 0,
+            "regulation": 0.28066,
+            "rest": 0.5969,
+            "sensor": 0.40099
+          },
+          "mother_body": {
+            "arousal": 0.43514,
+            "comfort": 0.852,
+            "illness": 0,
+            "language": 0.9,
+            "motor": 0.84,
+            "nutrition": 0.6936,
+            "pain": 0,
+            "regulation": 0.68,
+            "rest": 0.5169,
+            "sensor": 0.85
+          },
+          "world_digest": "c884a6ea60aba0f680e81e1cdbcd8d042b0782370b0f39af460eabda4060cb87"
+        },
+        "attempt": "WAIT",
+        "before": {
+          "accounts": {
+            "father": 0.25,
+            "mother": 1.25,
+            "nadia": 0,
+            "neighbor": 0,
+            "workshop_steward": 9.5
+          },
+          "care_count": 3,
+          "child_body": {
+            "arousal": 0.33547,
+            "comfort": 0.652,
+            "illness": 0,
+            "language": 0,
+            "language_ceiling": 0.10181,
+            "motor": 0.17148,
+            "nutrition": 0.2136,
+            "pain": 0,
+            "regulation": 0.28066,
+            "rest": 0.5969,
+            "sensor": 0.40099
+          },
+          "mother_body": {
+            "arousal": 0.431,
+            "comfort": 0.856,
+            "illness": 0,
+            "language": 0.9,
+            "motor": 0.84,
+            "nutrition": 0.7056,
+            "pain": 0,
+            "regulation": 0.68,
+            "rest": 0.5229,
+            "sensor": 0.85
+          },
+          "world_digest": "4bf091d6f86999a9b0a29ae6fffd14d9f142a38146d834a0f10ce3716983039f"
+        },
+        "choice": {
+          "care_options": 1,
+          "chosen": "WAIT",
+          "new": [
+            [
+              "lived_form_affect_519a855c19f7fcbe",
+              "WITHHOLD"
+            ]
+          ],
+          "prior": true,
+          "rest": 0.5229,
+          "work_options": 0,
+          "work_tendencies": [
+            "WITHHOLD"
+          ]
+        },
+        "extra_work": "0",
+        "prior": "FORMED",
+        "sign": "WITHHOLD",
+        "source": "CHILD",
+        "status": "PERFORMED",
+        "work_polarity": "WITHHOLD"
+      },
+      {
+        "after": {
+          "accounts": {
+            "father": 0.25,
+            "mother": 1.5,
+            "nadia": 0,
+            "neighbor": 0,
+            "workshop_steward": 9.25
+          },
+          "care_count": 3,
+          "child_body": {
+            "arousal": 0.33547,
+            "comfort": 0.652,
+            "illness": 0,
+            "language": 0,
+            "language_ceiling": 0.10181,
+            "motor": 0.17148,
+            "nutrition": 0.2136,
+            "pain": 0,
+            "regulation": 0.28066,
+            "rest": 0.5969,
+            "sensor": 0.40099
+          },
+          "mother_body": {
+            "arousal": 0.43514,
+            "comfort": 0.852,
+            "illness": 0,
+            "language": 0.9,
+            "motor": 0.84,
+            "nutrition": 0.6936,
+            "pain": 0,
+            "regulation": 0.68,
+            "rest": 0.2969,
+            "sensor": 0.85
+          },
+          "world_digest": "98b963c86b4e40ce7eb53caa93f02fc05174799ca0cf40a1f809dd1ce34880d5"
+        },
+        "attempt": "WORK",
+        "before": {
+          "accounts": {
+            "father": 0.25,
+            "mother": 1.25,
+            "nadia": 0,
+            "neighbor": 0,
+            "workshop_steward": 9.5
+          },
+          "care_count": 3,
+          "child_body": {
+            "arousal": 0.33547,
+            "comfort": 0.652,
+            "illness": 0,
+            "language": 0,
+            "language_ceiling": 0.10181,
+            "motor": 0.17148,
+            "nutrition": 0.2136,
+            "pain": 0,
+            "regulation": 0.28066,
+            "rest": 0.5969,
+            "sensor": 0.40099
+          },
+          "mother_body": {
+            "arousal": 0.431,
+            "comfort": 0.856,
+            "illness": 0,
+            "language": 0.9,
+            "motor": 0.84,
+            "nutrition": 0.7056,
+            "pain": 0,
+            "regulation": 0.68,
+            "rest": 0.5229,
+            "sensor": 0.85
+          },
+          "world_digest": "4bf091d6f86999a9b0a29ae6fffd14d9f142a38146d834a0f10ce3716983039f"
+        },
+        "choice": {
+          "care_options": 1,
+          "chosen": "WORK",
+          "new": [
+            [
+              "lived_form_affect_519a855c19f7fcbe",
+              "WITHHOLD"
+            ]
+          ],
+          "prior": true,
+          "rest": 0.5229,
+          "work_options": 1,
+          "work_tendencies": [
+            "APPROACH"
+          ]
+        },
+        "extra_work": "0",
+        "prior": "FORMED",
+        "sign": "WITHHOLD",
+        "source": "CHILD",
+        "status": "PERFORMED",
+        "work_polarity": "APPROACH"
+      },
+      {
+        "after": {
+          "accounts": {
+            "father": 0.25,
+            "mother": 1.25,
+            "nadia": 0,
+            "neighbor": 0,
+            "workshop_steward": 9.5
+          },
+          "care_count": 4,
+          "child_body": {
+            "arousal": 0.34534,
+            "comfort": 0.828,
+            "illness": 0,
+            "language": 0,
+            "language_ceiling": 0.10181,
+            "motor": 0.17148,
+            "nutrition": 0.2016,
+            "pain": 0,
+            "regulation": 0.28066,
+            "rest": 0.5909,
+            "sensor": 0.40099
+          },
+          "mother_body": {
+            "arousal": 0.43903,
+            "comfort": 0.868,
+            "illness": 0,
+            "language": 0.9,
+            "motor": 0.84,
+            "nutrition": 0.6816,
+            "pain": 0,
+            "regulation": 0.68,
+            "rest": 0.4109,
+            "sensor": 0.85
+          },
+          "world_digest": "c2a2724cf6f1e91b91a3a7b80cf4141c26088bc4dce233a73fffb3a9be971296"
+        },
+        "attempt": "CARE",
+        "before": {
+          "accounts": {
+            "father": 0.25,
+            "mother": 1.25,
+            "nadia": 0,
+            "neighbor": 0,
+            "workshop_steward": 9.5
+          },
+          "care_count": 3,
+          "child_body": {
+            "arousal": 0.33547,
+            "comfort": 0.652,
+            "illness": 0,
+            "language": 0,
+            "language_ceiling": 0.10181,
+            "motor": 0.17148,
+            "nutrition": 0.2136,
+            "pain": 0,
+            "regulation": 0.28066,
+            "rest": 0.5969,
+            "sensor": 0.40099
+          },
+          "mother_body": {
+            "arousal": 0.43514,
+            "comfort": 0.852,
+            "illness": 0,
+            "language": 0.9,
+            "motor": 0.84,
+            "nutrition": 0.6936,
+            "pain": 0,
+            "regulation": 0.68,
+            "rest": 0.5169,
+            "sensor": 0.85
+          },
+          "world_digest": "ede1deee9a904df6ea9e1aae72a272766140e50632d456ed54a21dd1e78da833"
+        },
+        "choice": {
+          "care_options": 1,
+          "chosen": "CARE",
+          "new": [
+            [
+              "lived_form_affect_519a855c19f7fcbe",
+              "APPROACH"
+            ]
+          ],
+          "prior": true,
+          "rest": 0.5169,
+          "work_options": 0,
+          "work_tendencies": [
+            "WITHHOLD"
+          ]
+        },
+        "extra_work": "3",
+        "prior": "FORMED",
+        "sign": "APPROACH",
+        "source": "CHILD",
+        "status": "PERFORMED",
+        "work_polarity": "WITHHOLD"
+      },
+      {
+        "after": {
+          "accounts": {
+            "father": 0.25,
+            "mother": 1.5,
+            "nadia": 0,
+            "neighbor": 0,
+            "workshop_steward": 9.25
+          },
+          "care_count": 3,
+          "child_body": {
+            "arousal": 0.33547,
+            "comfort": 0.652,
+            "illness": 0,
+            "language": 0,
+            "language_ceiling": 0.10181,
+            "motor": 0.17148,
+            "nutrition": 0.2136,
+            "pain": 0,
+            "regulation": 0.28066,
+            "rest": 0.5969,
+            "sensor": 0.40099
+          },
+          "mother_body": {
+            "arousal": 0.44269,
+            "comfort": 0.904,
+            "illness": 0,
+            "language": 0.9,
+            "motor": 0.84,
+            "nutrition": 0.6696,
+            "pain": 0,
+            "regulation": 0.68,
+            "rest": 0.5149,
+            "sensor": 0.85
+          },
+          "world_digest": "68ab8b0dfa91880907904fb1ecf87ba4b8b092a8583024916c12debf0f165e00"
+        },
+        "attempt": "REST",
+        "before": {
+          "accounts": {
+            "father": 0.25,
+            "mother": 1.5,
+            "nadia": 0,
+            "neighbor": 0,
+            "workshop_steward": 9.25
+          },
+          "care_count": 3,
+          "child_body": {
+            "arousal": 0.33547,
+            "comfort": 0.652,
+            "illness": 0,
+            "language": 0,
+            "language_ceiling": 0.10181,
+            "motor": 0.17148,
+            "nutrition": 0.2136,
+            "pain": 0,
+            "regulation": 0.28066,
+            "rest": 0.5969,
+            "sensor": 0.40099
+          },
+          "mother_body": {
+            "arousal": 0.43903,
+            "comfort": 0.848,
+            "illness": 0,
+            "language": 0.9,
+            "motor": 0.84,
+            "nutrition": 0.6816,
+            "pain": 0,
+            "regulation": 0.68,
+            "rest": 0.2909,
+            "sensor": 0.85
+          },
+          "world_digest": "4493b5aab8f602595402a3be534f7b4eb8deb052d73ddc07579f9a29a7da909c"
+        },
+        "choice": {
+          "care_options": 1,
+          "chosen": "REST",
+          "new": [
+            [
+              "lived_form_affect_519a855c19f7fcbe",
+              "APPROACH"
+            ]
+          ],
+          "prior": true,
+          "rest": 0.2909,
+          "work_options": 1,
+          "work_tendencies": [
+            "APPROACH"
+          ]
+        },
+        "extra_work": "3",
+        "prior": "FORMED",
+        "sign": "APPROACH",
+        "source": "CHILD",
+        "status": "PERFORMED",
+        "work_polarity": "APPROACH"
+      }
+    ],
+    "scope": "7 matched normal/optimized pairs; first five same recovered preworld after actual rest and fresh child signal. CARE only prior plus child approach with work withheld; WORK if work approach and actual option, irrespective child polarity; WAIT nonformation or both withheld. Additional work history not matched: restored options yet still chooses REST due controlled threshold. No autonomous arbitration."
+  },
+  "nahag_r93_hb_native_adverse": {
+    "source": "7418aa213b16bbf225d0948282dec437a29e8a1d",
+    "test_blob": "67bdc61b1a37b7c390a12747546039b400d978c6",
+    "carrier": "f13510b9a02d29dc6c87e4b26bed874adc408b00",
+    "run": 49454280666,
+    "jobs": [
+      152235228070,
+      152235228061
+    ],
+    "status": "FAILED_SIX_FORMED_ARMS_PER_MODE_AT_COUNTERFACTUAL_PAYMENT_CUT",
+    "failure": "test_ag104r_remunerated_cultural_course.py:425 -> actor_access constitution.py:392 -> actor_work_opportunities labor_dependency.py:887 -> _uncommitted_paid_wage line781 R19_UNQUALIFIED_REMUNERATED_WAGE_PROVENANCE",
+    "reader_blob": "bfb560d69ab920430f8ca3f1527c10e27896868a",
+    "scope": "Deliberate copied-world payment sign deletion invalidates wage claim, fails closed in ordinary access projection; not actual paid life failure. Cannot claim independent ordinary SING projection on invalid world. R95 diagnostic explicitly checks refusal then continues unchanged life and other source cuts."
+  },
+  "nahag_r95_hb_native_preparation": {
+    "carrier": "4c4968674689283465ff1da5dbf9e347aca24892",
+    "run": 49454781025,
+    "scope": "Exact HB J13 derivative, no owner edits; explicitly assert corrupt-world refusal."
+  },
+  "nahag_r96_ha_joined_preparation": {
+    "source": "8dd81dcfe8c91ac76fdf550bae3a96d3a37d9014",
+    "carrier": "f81976b481ddabcd42cbc7623edfac6478bc9600",
+    "run": 49454856395,
+    "scope": "Exact HA-C joined 5 test modules normal/-O; no owner edits."
   }
 }

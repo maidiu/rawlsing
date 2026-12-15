@@ -1,0 +1,686 @@
+{
+  "source": "20011085314017b997bc0ec93e328d0b5980ce02",
+  "driver_commit": "8f63c5daa20d7cea079241450ce32fcd2c56a728",
+  "carrier": "59342eaa451369510074289d8e96749871718e8a",
+  "run": 49454631752,
+  "jobs": [
+    152236420545,
+    152236420480
+  ],
+  "normal_optimized_equal": true,
+  "rows": [
+    {
+      "after": {
+        "accounts": {
+          "father": 0.25,
+          "mother": 1.25,
+          "nadia": 0,
+          "neighbor": 0,
+          "workshop_steward": 9.5
+        },
+        "care_count": 3,
+        "child_body": {
+          "arousal": 0.33547,
+          "comfort": 0.652,
+          "illness": 0,
+          "language": 0,
+          "language_ceiling": 0.10181,
+          "motor": 0.17148,
+          "nutrition": 0.2136,
+          "pain": 0,
+          "regulation": 0.28066,
+          "rest": 0.5969,
+          "sensor": 0.40099
+        },
+        "mother_body": {
+          "arousal": 0.43514,
+          "comfort": 0.852,
+          "illness": 0,
+          "language": 0.9,
+          "motor": 0.84,
+          "nutrition": 0.6936,
+          "pain": 0,
+          "regulation": 0.68,
+          "rest": 0.5169,
+          "sensor": 0.85
+        },
+        "world_digest": "c884a6ea60aba0f680e81e1cdbcd8d042b0782370b0f39af460eabda4060cb87"
+      },
+      "attempt": "WAIT",
+      "before": {
+        "accounts": {
+          "father": 0.25,
+          "mother": 1.25,
+          "nadia": 0,
+          "neighbor": 0,
+          "workshop_steward": 9.5
+        },
+        "care_count": 3,
+        "child_body": {
+          "arousal": 0.33547,
+          "comfort": 0.652,
+          "illness": 0,
+          "language": 0,
+          "language_ceiling": 0.10181,
+          "motor": 0.17148,
+          "nutrition": 0.2136,
+          "pain": 0,
+          "regulation": 0.28066,
+          "rest": 0.5969,
+          "sensor": 0.40099
+        },
+        "mother_body": {
+          "arousal": 0.431,
+          "comfort": 0.856,
+          "illness": 0,
+          "language": 0.9,
+          "motor": 0.84,
+          "nutrition": 0.7056,
+          "pain": 0,
+          "regulation": 0.68,
+          "rest": 0.5229,
+          "sensor": 0.85
+        },
+        "world_digest": "4bf091d6f86999a9b0a29ae6fffd14d9f142a38146d834a0f10ce3716983039f"
+      },
+      "choice": {
+        "care_options": 1,
+        "chosen": "WAIT",
+        "new": [],
+        "prior": false,
+        "rest": 0.5229,
+        "work_options": 1,
+        "work_tendencies": []
+      },
+      "extra_work": "0",
+      "prior": "NONE",
+      "sign": "APPROACH",
+      "source": "NONE",
+      "status": "PERFORMED",
+      "work_polarity": "WITHHOLD"
+    },
+    {
+      "after": {
+        "accounts": {
+          "father": 0.25,
+          "mother": 1.25,
+          "nadia": 0,
+          "neighbor": 0,
+          "workshop_steward": 9.5
+        },
+        "care_count": 4,
+        "child_body": {
+          "arousal": 0.34534,
+          "comfort": 0.828,
+          "illness": 0,
+          "language": 0,
+          "language_ceiling": 0.10181,
+          "motor": 0.17148,
+          "nutrition": 0.2016,
+          "pain": 0,
+          "regulation": 0.28066,
+          "rest": 0.5909,
+          "sensor": 0.40099
+        },
+        "mother_body": {
+          "arousal": 0.43514,
+          "comfort": 0.872,
+          "illness": 0,
+          "language": 0.9,
+          "motor": 0.84,
+          "nutrition": 0.6936,
+          "pain": 0,
+          "regulation": 0.68,
+          "rest": 0.4169,
+          "sensor": 0.85
+        },
+        "world_digest": "b5b845b1ef9ffce88d49554544252a3aab1c1b4d3babdfbcb49625070682bee6"
+      },
+      "attempt": "CARE",
+      "before": {
+        "accounts": {
+          "father": 0.25,
+          "mother": 1.25,
+          "nadia": 0,
+          "neighbor": 0,
+          "workshop_steward": 9.5
+        },
+        "care_count": 3,
+        "child_body": {
+          "arousal": 0.33547,
+          "comfort": 0.652,
+          "illness": 0,
+          "language": 0,
+          "language_ceiling": 0.10181,
+          "motor": 0.17148,
+          "nutrition": 0.2136,
+          "pain": 0,
+          "regulation": 0.28066,
+          "rest": 0.5969,
+          "sensor": 0.40099
+        },
+        "mother_body": {
+          "arousal": 0.431,
+          "comfort": 0.856,
+          "illness": 0,
+          "language": 0.9,
+          "motor": 0.84,
+          "nutrition": 0.7056,
+          "pain": 0,
+          "regulation": 0.68,
+          "rest": 0.5229,
+          "sensor": 0.85
+        },
+        "world_digest": "4bf091d6f86999a9b0a29ae6fffd14d9f142a38146d834a0f10ce3716983039f"
+      },
+      "choice": {
+        "care_options": 1,
+        "chosen": "CARE",
+        "new": [
+          [
+            "lived_form_affect_519a855c19f7fcbe",
+            "APPROACH"
+          ]
+        ],
+        "prior": true,
+        "rest": 0.5229,
+        "work_options": 0,
+        "work_tendencies": [
+          "WITHHOLD"
+        ]
+      },
+      "extra_work": "0",
+      "prior": "FORMED",
+      "sign": "APPROACH",
+      "source": "CHILD",
+      "status": "PERFORMED",
+      "work_polarity": "WITHHOLD"
+    },
+    {
+      "after": {
+        "accounts": {
+          "father": 0.25,
+          "mother": 1.5,
+          "nadia": 0,
+          "neighbor": 0,
+          "workshop_steward": 9.25
+        },
+        "care_count": 3,
+        "child_body": {
+          "arousal": 0.33547,
+          "comfort": 0.652,
+          "illness": 0,
+          "language": 0,
+          "language_ceiling": 0.10181,
+          "motor": 0.17148,
+          "nutrition": 0.2136,
+          "pain": 0,
+          "regulation": 0.28066,
+          "rest": 0.5969,
+          "sensor": 0.40099
+        },
+        "mother_body": {
+          "arousal": 0.43514,
+          "comfort": 0.852,
+          "illness": 0,
+          "language": 0.9,
+          "motor": 0.84,
+          "nutrition": 0.6936,
+          "pain": 0,
+          "regulation": 0.68,
+          "rest": 0.2969,
+          "sensor": 0.85
+        },
+        "world_digest": "98b963c86b4e40ce7eb53caa93f02fc05174799ca0cf40a1f809dd1ce34880d5"
+      },
+      "attempt": "WORK",
+      "before": {
+        "accounts": {
+          "father": 0.25,
+          "mother": 1.25,
+          "nadia": 0,
+          "neighbor": 0,
+          "workshop_steward": 9.5
+        },
+        "care_count": 3,
+        "child_body": {
+          "arousal": 0.33547,
+          "comfort": 0.652,
+          "illness": 0,
+          "language": 0,
+          "language_ceiling": 0.10181,
+          "motor": 0.17148,
+          "nutrition": 0.2136,
+          "pain": 0,
+          "regulation": 0.28066,
+          "rest": 0.5969,
+          "sensor": 0.40099
+        },
+        "mother_body": {
+          "arousal": 0.431,
+          "comfort": 0.856,
+          "illness": 0,
+          "language": 0.9,
+          "motor": 0.84,
+          "nutrition": 0.7056,
+          "pain": 0,
+          "regulation": 0.68,
+          "rest": 0.5229,
+          "sensor": 0.85
+        },
+        "world_digest": "4bf091d6f86999a9b0a29ae6fffd14d9f142a38146d834a0f10ce3716983039f"
+      },
+      "choice": {
+        "care_options": 1,
+        "chosen": "WORK",
+        "new": [
+          [
+            "lived_form_affect_519a855c19f7fcbe",
+            "APPROACH"
+          ]
+        ],
+        "prior": true,
+        "rest": 0.5229,
+        "work_options": 1,
+        "work_tendencies": [
+          "APPROACH"
+        ]
+      },
+      "extra_work": "0",
+      "prior": "FORMED",
+      "sign": "APPROACH",
+      "source": "CHILD",
+      "status": "PERFORMED",
+      "work_polarity": "APPROACH"
+    },
+    {
+      "after": {
+        "accounts": {
+          "father": 0.25,
+          "mother": 1.25,
+          "nadia": 0,
+          "neighbor": 0,
+          "workshop_steward": 9.5
+        },
+        "care_count": 3,
+        "child_body": {
+          "arousal": 0.33547,
+          "comfort": 0.652,
+          "illness": 0,
+          "language": 0,
+          "language_ceiling": 0.10181,
+          "motor": 0.17148,
+          "nutrition": 0.2136,
+          "pain": 0,
+          "regulation": 0.28066,
+          "rest": 0.5969,
+          "sensor": 0.40099
+        },
+        "mother_body": {
+          "arousal": 0.43514,
+          "comfort": 0.852,
+          "illness": 0,
+          "language": 0.9,
+          "motor": 0.84,
+          "nutrition": 0.6936,
+          "pain": 0,
+          "regulation": 0.68,
+          "rest": 0.5169,
+          "sensor": 0.85
+        },
+        "world_digest": "c884a6ea60aba0f680e81e1cdbcd8d042b0782370b0f39af460eabda4060cb87"
+      },
+      "attempt": "WAIT",
+      "before": {
+        "accounts": {
+          "father": 0.25,
+          "mother": 1.25,
+          "nadia": 0,
+          "neighbor": 0,
+          "workshop_steward": 9.5
+        },
+        "care_count": 3,
+        "child_body": {
+          "arousal": 0.33547,
+          "comfort": 0.652,
+          "illness": 0,
+          "language": 0,
+          "language_ceiling": 0.10181,
+          "motor": 0.17148,
+          "nutrition": 0.2136,
+          "pain": 0,
+          "regulation": 0.28066,
+          "rest": 0.5969,
+          "sensor": 0.40099
+        },
+        "mother_body": {
+          "arousal": 0.431,
+          "comfort": 0.856,
+          "illness": 0,
+          "language": 0.9,
+          "motor": 0.84,
+          "nutrition": 0.7056,
+          "pain": 0,
+          "regulation": 0.68,
+          "rest": 0.5229,
+          "sensor": 0.85
+        },
+        "world_digest": "4bf091d6f86999a9b0a29ae6fffd14d9f142a38146d834a0f10ce3716983039f"
+      },
+      "choice": {
+        "care_options": 1,
+        "chosen": "WAIT",
+        "new": [
+          [
+            "lived_form_affect_519a855c19f7fcbe",
+            "WITHHOLD"
+          ]
+        ],
+        "prior": true,
+        "rest": 0.5229,
+        "work_options": 0,
+        "work_tendencies": [
+          "WITHHOLD"
+        ]
+      },
+      "extra_work": "0",
+      "prior": "FORMED",
+      "sign": "WITHHOLD",
+      "source": "CHILD",
+      "status": "PERFORMED",
+      "work_polarity": "WITHHOLD"
+    },
+    {
+      "after": {
+        "accounts": {
+          "father": 0.25,
+          "mother": 1.5,
+          "nadia": 0,
+          "neighbor": 0,
+          "workshop_steward": 9.25
+        },
+        "care_count": 3,
+        "child_body": {
+          "arousal": 0.33547,
+          "comfort": 0.652,
+          "illness": 0,
+          "language": 0,
+          "language_ceiling": 0.10181,
+          "motor": 0.17148,
+          "nutrition": 0.2136,
+          "pain": 0,
+          "regulation": 0.28066,
+          "rest": 0.5969,
+          "sensor": 0.40099
+        },
+        "mother_body": {
+          "arousal": 0.43514,
+          "comfort": 0.852,
+          "illness": 0,
+          "language": 0.9,
+          "motor": 0.84,
+          "nutrition": 0.6936,
+          "pain": 0,
+          "regulation": 0.68,
+          "rest": 0.2969,
+          "sensor": 0.85
+        },
+        "world_digest": "98b963c86b4e40ce7eb53caa93f02fc05174799ca0cf40a1f809dd1ce34880d5"
+      },
+      "attempt": "WORK",
+      "before": {
+        "accounts": {
+          "father": 0.25,
+          "mother": 1.25,
+          "nadia": 0,
+          "neighbor": 0,
+          "workshop_steward": 9.5
+        },
+        "care_count": 3,
+        "child_body": {
+          "arousal": 0.33547,
+          "comfort": 0.652,
+          "illness": 0,
+          "language": 0,
+          "language_ceiling": 0.10181,
+          "motor": 0.17148,
+          "nutrition": 0.2136,
+          "pain": 0,
+          "regulation": 0.28066,
+          "rest": 0.5969,
+          "sensor": 0.40099
+        },
+        "mother_body": {
+          "arousal": 0.431,
+          "comfort": 0.856,
+          "illness": 0,
+          "language": 0.9,
+          "motor": 0.84,
+          "nutrition": 0.7056,
+          "pain": 0,
+          "regulation": 0.68,
+          "rest": 0.5229,
+          "sensor": 0.85
+        },
+        "world_digest": "4bf091d6f86999a9b0a29ae6fffd14d9f142a38146d834a0f10ce3716983039f"
+      },
+      "choice": {
+        "care_options": 1,
+        "chosen": "WORK",
+        "new": [
+          [
+            "lived_form_affect_519a855c19f7fcbe",
+            "WITHHOLD"
+          ]
+        ],
+        "prior": true,
+        "rest": 0.5229,
+        "work_options": 1,
+        "work_tendencies": [
+          "APPROACH"
+        ]
+      },
+      "extra_work": "0",
+      "prior": "FORMED",
+      "sign": "WITHHOLD",
+      "source": "CHILD",
+      "status": "PERFORMED",
+      "work_polarity": "APPROACH"
+    },
+    {
+      "after": {
+        "accounts": {
+          "father": 0.25,
+          "mother": 1.25,
+          "nadia": 0,
+          "neighbor": 0,
+          "workshop_steward": 9.5
+        },
+        "care_count": 4,
+        "child_body": {
+          "arousal": 0.34534,
+          "comfort": 0.828,
+          "illness": 0,
+          "language": 0,
+          "language_ceiling": 0.10181,
+          "motor": 0.17148,
+          "nutrition": 0.2016,
+          "pain": 0,
+          "regulation": 0.28066,
+          "rest": 0.5909,
+          "sensor": 0.40099
+        },
+        "mother_body": {
+          "arousal": 0.43903,
+          "comfort": 0.868,
+          "illness": 0,
+          "language": 0.9,
+          "motor": 0.84,
+          "nutrition": 0.6816,
+          "pain": 0,
+          "regulation": 0.68,
+          "rest": 0.4109,
+          "sensor": 0.85
+        },
+        "world_digest": "c2a2724cf6f1e91b91a3a7b80cf4141c26088bc4dce233a73fffb3a9be971296"
+      },
+      "attempt": "CARE",
+      "before": {
+        "accounts": {
+          "father": 0.25,
+          "mother": 1.25,
+          "nadia": 0,
+          "neighbor": 0,
+          "workshop_steward": 9.5
+        },
+        "care_count": 3,
+        "child_body": {
+          "arousal": 0.33547,
+          "comfort": 0.652,
+          "illness": 0,
+          "language": 0,
+          "language_ceiling": 0.10181,
+          "motor": 0.17148,
+          "nutrition": 0.2136,
+          "pain": 0,
+          "regulation": 0.28066,
+          "rest": 0.5969,
+          "sensor": 0.40099
+        },
+        "mother_body": {
+          "arousal": 0.43514,
+          "comfort": 0.852,
+          "illness": 0,
+          "language": 0.9,
+          "motor": 0.84,
+          "nutrition": 0.6936,
+          "pain": 0,
+          "regulation": 0.68,
+          "rest": 0.5169,
+          "sensor": 0.85
+        },
+        "world_digest": "ede1deee9a904df6ea9e1aae72a272766140e50632d456ed54a21dd1e78da833"
+      },
+      "choice": {
+        "care_options": 1,
+        "chosen": "CARE",
+        "new": [
+          [
+            "lived_form_affect_519a855c19f7fcbe",
+            "APPROACH"
+          ]
+        ],
+        "prior": true,
+        "rest": 0.5169,
+        "work_options": 0,
+        "work_tendencies": [
+          "WITHHOLD"
+        ]
+      },
+      "extra_work": "3",
+      "prior": "FORMED",
+      "sign": "APPROACH",
+      "source": "CHILD",
+      "status": "PERFORMED",
+      "work_polarity": "WITHHOLD"
+    },
+    {
+      "after": {
+        "accounts": {
+          "father": 0.25,
+          "mother": 1.5,
+          "nadia": 0,
+          "neighbor": 0,
+          "workshop_steward": 9.25
+        },
+        "care_count": 3,
+        "child_body": {
+          "arousal": 0.33547,
+          "comfort": 0.652,
+          "illness": 0,
+          "language": 0,
+          "language_ceiling": 0.10181,
+          "motor": 0.17148,
+          "nutrition": 0.2136,
+          "pain": 0,
+          "regulation": 0.28066,
+          "rest": 0.5969,
+          "sensor": 0.40099
+        },
+        "mother_body": {
+          "arousal": 0.44269,
+          "comfort": 0.904,
+          "illness": 0,
+          "language": 0.9,
+          "motor": 0.84,
+          "nutrition": 0.6696,
+          "pain": 0,
+          "regulation": 0.68,
+          "rest": 0.5149,
+          "sensor": 0.85
+        },
+        "world_digest": "68ab8b0dfa91880907904fb1ecf87ba4b8b092a8583024916c12debf0f165e00"
+      },
+      "attempt": "REST",
+      "before": {
+        "accounts": {
+          "father": 0.25,
+          "mother": 1.5,
+          "nadia": 0,
+          "neighbor": 0,
+          "workshop_steward": 9.25
+        },
+        "care_count": 3,
+        "child_body": {
+          "arousal": 0.33547,
+          "comfort": 0.652,
+          "illness": 0,
+          "language": 0,
+          "language_ceiling": 0.10181,
+          "motor": 0.17148,
+          "nutrition": 0.2136,
+          "pain": 0,
+          "regulation": 0.28066,
+          "rest": 0.5969,
+          "sensor": 0.40099
+        },
+        "mother_body": {
+          "arousal": 0.43903,
+          "comfort": 0.848,
+          "illness": 0,
+          "language": 0.9,
+          "motor": 0.84,
+          "nutrition": 0.6816,
+          "pain": 0,
+          "regulation": 0.68,
+          "rest": 0.2909,
+          "sensor": 0.85
+        },
+        "world_digest": "4493b5aab8f602595402a3be534f7b4eb8deb052d73ddc07579f9a29a7da909c"
+      },
+      "choice": {
+        "care_options": 1,
+        "chosen": "REST",
+        "new": [
+          [
+            "lived_form_affect_519a855c19f7fcbe",
+            "APPROACH"
+          ]
+        ],
+        "prior": true,
+        "rest": 0.2909,
+        "work_options": 1,
+        "work_tendencies": [
+          "APPROACH"
+        ]
+      },
+      "extra_work": "3",
+      "prior": "FORMED",
+      "sign": "APPROACH",
+      "source": "CHILD",
+      "status": "PERFORMED",
+      "work_polarity": "APPROACH"
+    }
+  ],
+  "scope": "7 matched normal/optimized pairs; first five same recovered preworld after actual rest and fresh child signal. CARE only prior plus child approach with work withheld; WORK if work approach and actual option, irrespective child polarity; WAIT nonformation or both withheld. Additional work history not matched: restored options yet still chooses REST due controlled threshold. No autonomous arbitration."
+}
