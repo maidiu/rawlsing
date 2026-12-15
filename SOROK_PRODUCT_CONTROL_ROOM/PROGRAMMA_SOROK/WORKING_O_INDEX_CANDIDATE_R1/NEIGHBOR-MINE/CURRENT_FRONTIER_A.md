@@ -1,3 +1,8 @@
+# CURRENT FRONTIER A — R86 preparation (R85 actual conserved)
+[R86 plan](R86_RUH/PLAN.json) · [joint](R86_RUH/CONSTRUCTIONAL_JOINT.md). PREPARED_NOT_RUN. M1 actual work-care 4/4 both modes; original Nadia tests invalid fixture, separate legal environment six-arm care-explore-attention method passes both; earlier accept missing P2 dependency, expanded checkout pending. H498 owner raw 68/68 each. HB74/HA85 component, R39/C37/R38 attributed actual. YOUR ACTION NONE. MY STATE CONTINUE.
+
+---
+
 # CURRENT FRONTIER A — R85 actual distinct historical exercises and M1 native receiving
 [R85 receipt](R85_RUH/RECEIPT.json) · [joint](R85_RUH/CONSTRUCTIONAL_JOINT.md) · [diagnostic and reciprocal](R85_RUH/M1_DIAGNOSTIC.md) · [actual native job](https://github.com/maidiu/rawlsing/actions/runs/49435314752/job/152170602533). 8 transformations +41 navigation, 285 bindings, 49 stale refusals/rollback-repeat, prior rows/14 tables conserved; 1442 payloads, 49 current heads, 8 cold BUILD/IMPACT each, unchanged DB. 19965/27220/91313. Independent M1 8/9 methods each mode, five adverse arms exact traced absence of REST under exclusively inhibitory configuration. C R37 attributed actual distinct positive and inhibitory control; HB71/HA83 source and component. Carrier 4b9705b833d653feebd636d51f972f9f505e8d81; full chain not rerun. R45 selected, RUH R2 unselected, C active RED/H196 and protected/paired/HOME/Drive held. **TO YOU:** YOUR ACTION NONE. MY STATE CONTINUE.
 
