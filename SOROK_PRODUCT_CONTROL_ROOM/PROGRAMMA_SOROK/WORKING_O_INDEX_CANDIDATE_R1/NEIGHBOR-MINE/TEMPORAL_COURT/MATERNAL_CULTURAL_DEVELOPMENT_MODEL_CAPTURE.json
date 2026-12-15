@@ -1,0 +1,1474 @@
+{
+  "source": "fe85be24869c0207165124a3239aa5b5f66df824",
+  "head": "cb26901f23aa3a8a9f867cf324c5d8de3a92e1d6",
+  "run": 49475031455,
+  "jobs": [
+    152304414321,
+    152304414805
+  ],
+  "packet": {
+    "digest": "ea28f1ac85ce6a53a90d5c3537235f430d49b5c11b98986e470195bdac134b21",
+    "packet": {
+      "actor": {
+        "body": {
+          "arousal": 0.4266,
+          "comfort": 0.82,
+          "illness": 0,
+          "language": 0.9,
+          "motor": 0.84,
+          "nutrition": 0.72,
+          "pain": 0,
+          "regulation": 0.68,
+          "rest": 0.61,
+          "sensor": 0.85
+        },
+        "id": "mother",
+        "location": "workshop",
+        "role": "adult"
+      },
+      "actor_acquired_cultural_references_analyst_only": [],
+      "actor_expectations_analyst_only": [],
+      "actor_forms": {},
+      "actor_historical_orientations_analyst_only": [],
+      "actor_personally_heard_cultural_demonstrations_analyst_only": [],
+      "actor_personally_practiced_vocal_turns_analyst_only": [],
+      "actor_possible_ends": [],
+      "actor_self_model_analyst_only": {},
+      "actual_lived_high_resolution_care_ref": null,
+      "actual_private_rehearsal_analyst_only": null,
+      "actual_undertaking_attention_analyst_only": null,
+      "bodily_before_actor_analyst_only": {
+        "arousal": 0.4266,
+        "comfort": 0.82,
+        "illness": 0,
+        "language": 0.9,
+        "motor": 0.84,
+        "nutrition": 0.72,
+        "pain": 0,
+        "regulation": 0.68,
+        "rest": 0.61,
+        "sensor": 0.85
+      },
+      "clock": 6,
+      "evidence_path": {
+        "anticipated_difference_analytic_only": null,
+        "event": "objective_1f5cba1a5841e6b8",
+        "experience_ref": "experience_8ebc149e754ca40e",
+        "grade": "SOURCEFREE_RESEARCH_PROVISIONAL",
+        "lived_affect_signs_analytic_only": [
+          {
+            "kind": "performed_sing",
+            "ref": "cue_12d55d791fd12f33",
+            "source_actor": "neighbor",
+            "tags": [
+              "sing",
+              "solo_practice"
+            ]
+          }
+        ],
+        "not_a_counterfactual_comparison": true,
+        "own_action": null,
+        "practical_option_ref": null,
+        "pre_event_affective_recruitment_analytic_only": [],
+        "pre_world_operative_policy_witness_analytic_only": null,
+        "provisional_end_trial_ref_analytic_only": null,
+        "purpose_status": "NO_ACTOR_AUTHORED_ATTEMPT",
+        "received_cue_refs": [
+          "cue_12d55d791fd12f33"
+        ],
+        "received_cue_tags": [
+          "sing",
+          "solo_practice"
+        ],
+        "received_event_source_analytic_only": {
+          "actor": "mother",
+          "clock": 6,
+          "event_ref": "objective_1f5cba1a5841e6b8",
+          "experience_ref": "experience_8ebc149e754ca40e",
+          "location": "workshop",
+          "no_own_attempt_or_other_mind_inferred": true,
+          "signs": [
+            {
+              "kind": "performed_sing",
+              "ref": "cue_12d55d791fd12f33",
+              "source_actor": "neighbor",
+              "tags": [
+                "sing",
+                "solo_practice"
+              ]
+            }
+          ]
+        },
+        "received_local_vocal_context": {
+          "clock": 6,
+          "cue_ref": "cue_12d55d791fd12f33",
+          "location": "workshop",
+          "not_other_motive_or_invitation": true,
+          "other_ref": "neighbor"
+        },
+        "received_sensory_modalities_analytic_only": {
+          "actor": "mother",
+          "event": "objective_1f5cba1a5841e6b8",
+          "experience_ref": "experience_8ebc149e754ca40e",
+          "id": "received_sensory_modalities_6d4b85338349a4c4",
+          "not_attention_or_novelty_report": true,
+          "received_sign_modalities": [
+            [
+              "cue_12d55d791fd12f33",
+              "auditory"
+            ]
+          ]
+        },
+        "selected_project_ref": null,
+        "selected_project_refs": [],
+        "unencountered_alternatives": "UNKNOWN_NOT_OBSERVED"
+      },
+      "experience": {
+        "actor": "mother",
+        "actor_access_grade": "SOURCEFREE_RESEARCH_PROVISIONAL",
+        "clock": 6,
+        "felt_effect": null,
+        "felt_enactment": null,
+        "location": "workshop",
+        "own_action": null,
+        "own_practical_selection": null,
+        "participated": false,
+        "perceived_cues": [
+          {
+            "clock": 6,
+            "description": "SOLO_PRACTICE",
+            "id": "cue_12d55d791fd12f33",
+            "kind": "performed_sing",
+            "last_access_clock": 6,
+            "location": "workshop",
+            "modality": "auditory",
+            "private_to": null,
+            "source_actor": "neighbor",
+            "tags": [
+              "sing",
+              "solo_practice"
+            ],
+            "threshold": 0.05
+          }
+        ],
+        "reciprocated_partner": null,
+        "ref": "experience_8ebc149e754ca40e",
+        "status": "OBSERVED"
+      },
+      "grade": "SOURCEFREE_DEVELOPMENTAL_HYPOTHESIS",
+      "historical_psychodynamic_context": {
+        "after_world_before_formation": {
+          "antagonisms": [],
+          "currents": [
+            {
+              "kind": "HISTORICAL_SIGNAL_PATH_REENCOUNTERED",
+              "no_automatic_belief_update": true,
+              "not_imputed_counterfactual": true,
+              "old_operation": null,
+              "old_selected_project_refs": [],
+              "ref": "experience_8ebc149e754ca40e"
+            },
+            {
+              "kind": "ONGOING_ACTIVITY",
+              "latest_lived_attempt": null,
+              "means": [
+                "BUY_FOOD"
+              ],
+              "motive": "UNSPECIFIED_ACQUIRED_MOTIVE",
+              "object": "household food",
+              "priority": 0.5,
+              "recruitment_basis": [],
+              "ref": "shopping"
+            },
+            {
+              "kind": "ONGOING_ACTIVITY",
+              "latest_lived_attempt": null,
+              "means": [
+                "CARE",
+                "FEED"
+              ],
+              "motive": "UNSPECIFIED_ACQUIRED_MOTIVE",
+              "object": "child care",
+              "priority": 0.5,
+              "recruitment_basis": [],
+              "ref": "care"
+            }
+          ],
+          "grade": "SOURCEFREE_RESEARCH_PROVISIONAL",
+          "inhibited_refs": [],
+          "not_a_public_tip": true,
+          "readset": [
+            "cue_12d55d791fd12f33",
+            "experience_8ebc149e754ca40e",
+            "objective_52bae28b02ad2bbb"
+          ]
+        },
+        "analyst_only_not_actor_self_knowledge": true,
+        "before_objective_transition": {
+          "antagonisms": [],
+          "clock": 5,
+          "currents": [
+            {
+              "kind": "HISTORICAL_SIGNAL_PATH_REENCOUNTERED",
+              "no_automatic_belief_update": true,
+              "not_imputed_counterfactual": true,
+              "old_operation": "INSPECT",
+              "old_selected_project_refs": [],
+              "ref": "experience_bcd9744093ade08f"
+            },
+            {
+              "kind": "ONGOING_ACTIVITY",
+              "latest_lived_attempt": null,
+              "means": [
+                "BUY_FOOD"
+              ],
+              "motive": "UNSPECIFIED_ACQUIRED_MOTIVE",
+              "object": "household food",
+              "priority": 0.5,
+              "recruitment_basis": [],
+              "ref": "shopping"
+            },
+            {
+              "kind": "ONGOING_ACTIVITY",
+              "latest_lived_attempt": null,
+              "means": [
+                "CARE",
+                "FEED"
+              ],
+              "motive": "UNSPECIFIED_ACQUIRED_MOTIVE",
+              "object": "child care",
+              "priority": 0.5,
+              "recruitment_basis": [],
+              "ref": "care"
+            }
+          ],
+          "inhibited_refs": [],
+          "location": "workshop",
+          "not_an_actor_self_account": true,
+          "reached_inhibited_form_refs": [],
+          "readset": [
+            "cue_2c980bc4c50fedcb",
+            "experience_bcd9744093ade08f",
+            "objective_52bae28b02ad2bbb"
+          ],
+          "recruited_form_refs": [],
+          "sourcefree_grade": "SOURCEFREE_RESEARCH_PROVISIONAL"
+        },
+        "objective_event_ref": "objective_1f5cba1a5841e6b8",
+        "reconstruct_from_admitted_current_not_a_recovered_memory": true
+      },
+      "historically_possible_activity_affects": [],
+      "historically_possible_affective_motifs": [],
+      "historically_possible_care_practices": [],
+      "historically_possible_co_regulation": [],
+      "historically_possible_co_regulation_revision": [],
+      "historically_possible_counterhistory_release": [],
+      "historically_possible_cultural_references": [],
+      "historically_possible_cultural_revisions": [],
+      "historically_possible_delayed_appraisals": [],
+      "historically_possible_dependency_ambivalence": [],
+      "historically_possible_dependency_means_revisions": [],
+      "historically_possible_dependency_project_reorganizations": [],
+      "historically_possible_dependency_takeups": [],
+      "historically_possible_expressive_practices": [],
+      "historically_possible_functional_revisions": [],
+      "historically_possible_genetic_ends": [],
+      "historically_possible_incidental_goods": [],
+      "historically_possible_incidental_takeup": [],
+      "historically_possible_institutional_relational_differences": [],
+      "historically_possible_interactivity_relations": [],
+      "historically_possible_joint_practices": [],
+      "historically_possible_lived_affects": [],
+      "historically_possible_lived_cross_context_revaluations": [],
+      "historically_possible_lived_directional_orientation": [],
+      "historically_possible_material_meanings": [],
+      "historically_possible_monitoring_changes": [],
+      "historically_possible_notice_expectations": [],
+      "historically_possible_notice_revisions": [],
+      "historically_possible_plural_care": [],
+      "historically_possible_productive_vocal_takeups": [],
+      "historically_possible_productive_witness_reorganizations": [],
+      "historically_possible_public_procedure_learning": [],
+      "historically_possible_received_event_memories": [
+        {
+          "content_requires_actor_local_semantic_proposal": true,
+          "kind": "MEMORY",
+          "received_event_memory_ref": "cue_12d55d791fd12f33"
+        }
+      ],
+      "historically_possible_recurrent_livelihood_orientation": [],
+      "historically_possible_reopened_care": [],
+      "historically_possible_repair_techniques": [],
+      "historically_possible_social_vocal_development": [],
+      "historically_possible_witnessed_third_party_relations": [],
+      "historically_proposed_functional": [],
+      "historically_proposed_preproject": [],
+      "recent_personally_lived_genesis_witnesses_analyst_only": [
+        {
+          "actor": "mother",
+          "actor_does_not_know_objective_cause": true,
+          "actor_felt_attempt": "FEED",
+          "adverse_course_not_objective_causation": true,
+          "clock": 1,
+          "does_not_prove_original_willingness": true,
+          "event_ref": "objective_e8d1d156918311a6",
+          "experience_ref": "experience_d2f831613101bcd0",
+          "grade": "SOURCEFREE_RESEARCH_PROVISIONAL",
+          "id": "personally_lived_genesis_episode_d946c9e54fbc3574",
+          "location": "home",
+          "not_a_retrospectively_invented_episode": true,
+          "personally_lived_adverse_course": {},
+          "personally_perceived_sign_sources": [
+            {
+              "cue_ref": "cue_b3dde327e6e9dc61",
+              "kind": "performed_feed",
+              "source_actor": "mother"
+            },
+            {
+              "cue_ref": "presence:nadia:1",
+              "kind": "coactor_present",
+              "source_actor": "nadia"
+            }
+          ],
+          "received_relief": {},
+          "received_sign_refs": [
+            "cue_b3dde327e6e9dc61",
+            "presence:nadia:1"
+          ],
+          "received_sign_tags": [
+            "coactor",
+            "feed",
+            "material_food_given",
+            "nadia"
+          ],
+          "selected_addressed_party_ref": null,
+          "selected_possible_end_trial_ref": null,
+          "selected_practical_option_ref": null,
+          "selected_project_refs": null,
+          "selection_source": "INJECTED_NOT_NATIVE_ACTOR_CHOICE",
+          "unfinished_own_activity": false
+        },
+        {
+          "actor": "mother",
+          "actor_does_not_know_objective_cause": true,
+          "actor_felt_attempt": "CARE",
+          "adverse_course_not_objective_causation": true,
+          "clock": 2,
+          "does_not_prove_original_willingness": true,
+          "event_ref": "objective_88f6acb9ec4c9f8b",
+          "experience_ref": "experience_90e5574295db14da",
+          "grade": "SOURCEFREE_RESEARCH_PROVISIONAL",
+          "id": "personally_lived_genesis_episode_96e9db9f18563521",
+          "location": "home",
+          "not_a_retrospectively_invented_episode": true,
+          "personally_lived_adverse_course": {},
+          "personally_perceived_sign_sources": [
+            {
+              "cue_ref": "cue_8859f01d18928486",
+              "kind": "performed_care",
+              "source_actor": "mother"
+            },
+            {
+              "cue_ref": "presence:nadia:2",
+              "kind": "coactor_present",
+              "source_actor": "nadia"
+            }
+          ],
+          "received_relief": {},
+          "received_sign_refs": [
+            "cue_8859f01d18928486",
+            "presence:nadia:2"
+          ],
+          "received_sign_tags": [
+            "care",
+            "care_given",
+            "coactor",
+            "nadia"
+          ],
+          "selected_addressed_party_ref": null,
+          "selected_possible_end_trial_ref": null,
+          "selected_practical_option_ref": null,
+          "selected_project_refs": null,
+          "selection_source": "INJECTED_NOT_NATIVE_ACTOR_CHOICE",
+          "unfinished_own_activity": false
+        },
+        {
+          "actor": "mother",
+          "actor_does_not_know_objective_cause": true,
+          "actor_felt_attempt": "REST",
+          "adverse_course_not_objective_causation": true,
+          "clock": 3,
+          "does_not_prove_original_willingness": true,
+          "event_ref": "objective_e2d3c25f7c37545e",
+          "experience_ref": "experience_84b99f2094ecf3a2",
+          "grade": "SOURCEFREE_RESEARCH_PROVISIONAL",
+          "id": "personally_lived_genesis_episode_74ac17f34c66fe15",
+          "location": "home",
+          "not_a_retrospectively_invented_episode": true,
+          "personally_lived_adverse_course": {},
+          "personally_perceived_sign_sources": [
+            {
+              "cue_ref": "cue_53e62045c5c7c7ca",
+              "kind": "performed_rest",
+              "source_actor": "mother"
+            },
+            {
+              "cue_ref": "presence:nadia:3",
+              "kind": "coactor_present",
+              "source_actor": "nadia"
+            }
+          ],
+          "received_relief": {
+            "comfort": 0.056,
+            "rest": 0.224
+          },
+          "received_sign_refs": [
+            "cue_53e62045c5c7c7ca",
+            "presence:nadia:3"
+          ],
+          "received_sign_tags": [
+            "body_rested",
+            "coactor",
+            "nadia",
+            "rest"
+          ],
+          "selected_addressed_party_ref": null,
+          "selected_possible_end_trial_ref": null,
+          "selected_practical_option_ref": null,
+          "selected_project_refs": null,
+          "selection_source": "INJECTED_NOT_NATIVE_ACTOR_CHOICE",
+          "unfinished_own_activity": false
+        },
+        {
+          "actor": "mother",
+          "actor_does_not_know_objective_cause": true,
+          "actor_felt_attempt": "CARRY_CHILD",
+          "adverse_course_not_objective_causation": true,
+          "clock": 4,
+          "does_not_prove_original_willingness": true,
+          "event_ref": "objective_d88e453fbc9bc864",
+          "experience_ref": "experience_8a948b989fa48b86",
+          "grade": "SOURCEFREE_RESEARCH_PROVISIONAL",
+          "id": "personally_lived_genesis_episode_c55630f69fd4c57c",
+          "location": "workshop",
+          "not_a_retrospectively_invented_episode": true,
+          "personally_lived_adverse_course": {},
+          "personally_perceived_sign_sources": [
+            {
+              "cue_ref": "cue_e9bd007fb474341c",
+              "kind": "performed_carry_child",
+              "source_actor": "mother"
+            },
+            {
+              "cue_ref": "presence:father:4",
+              "kind": "coactor_present",
+              "source_actor": "father"
+            },
+            {
+              "cue_ref": "presence:nadia:4",
+              "kind": "coactor_present",
+              "source_actor": "nadia"
+            },
+            {
+              "cue_ref": "presence:neighbor:4",
+              "kind": "coactor_present",
+              "source_actor": "neighbor"
+            }
+          ],
+          "received_relief": {},
+          "received_sign_refs": [
+            "cue_e9bd007fb474341c",
+            "presence:father:4",
+            "presence:nadia:4",
+            "presence:neighbor:4"
+          ],
+          "received_sign_tags": [
+            "bodily_relocation",
+            "coactor",
+            "dependent_transport",
+            "father",
+            "nadia",
+            "neighbor"
+          ],
+          "selected_addressed_party_ref": null,
+          "selected_possible_end_trial_ref": null,
+          "selected_practical_option_ref": null,
+          "selected_project_refs": null,
+          "selection_source": "INJECTED_NOT_NATIVE_ACTOR_CHOICE",
+          "unfinished_own_activity": false
+        },
+        {
+          "actor": "mother",
+          "actor_does_not_know_objective_cause": true,
+          "actor_felt_attempt": "INSPECT",
+          "adverse_course_not_objective_causation": true,
+          "clock": 5,
+          "does_not_prove_original_willingness": true,
+          "event_ref": "objective_52bae28b02ad2bbb",
+          "experience_ref": "experience_bcd9744093ade08f",
+          "grade": "SOURCEFREE_RESEARCH_PROVISIONAL",
+          "id": "personally_lived_genesis_episode_a0f29d40110a57a9",
+          "location": "workshop",
+          "not_a_retrospectively_invented_episode": true,
+          "personally_lived_adverse_course": {},
+          "personally_perceived_sign_sources": [
+            {
+              "cue_ref": "cue_2c980bc4c50fedcb",
+              "kind": "performed_inspect",
+              "source_actor": "mother"
+            },
+            {
+              "cue_ref": "presence:father:5",
+              "kind": "coactor_present",
+              "source_actor": "father"
+            },
+            {
+              "cue_ref": "presence:nadia:5",
+              "kind": "coactor_present",
+              "source_actor": "nadia"
+            },
+            {
+              "cue_ref": "presence:neighbor:5",
+              "kind": "coactor_present",
+              "source_actor": "neighbor"
+            }
+          ],
+          "received_relief": {},
+          "received_sign_refs": [
+            "cue_2c980bc4c50fedcb",
+            "presence:father:5",
+            "presence:nadia:5",
+            "presence:neighbor:5"
+          ],
+          "received_sign_tags": [
+            "coactor",
+            "father",
+            "inspect",
+            "nadia",
+            "neighbor",
+            "public_notice"
+          ],
+          "selected_addressed_party_ref": null,
+          "selected_possible_end_trial_ref": null,
+          "selected_practical_option_ref": null,
+          "selected_project_refs": null,
+          "selection_source": "INJECTED_NOT_NATIVE_ACTOR_CHOICE",
+          "unfinished_own_activity": false
+        }
+      ],
+      "selected_constitution": {
+        "accessible_cues": [
+          {
+            "clock": 6,
+            "description": "SOLO_PRACTICE",
+            "id": "cue_12d55d791fd12f33",
+            "kind": "performed_sing",
+            "last_access_clock": 6,
+            "location": "workshop",
+            "modality": "auditory",
+            "private_to": null,
+            "source_actor": "neighbor",
+            "tags": [
+              "sing",
+              "solo_practice"
+            ],
+            "threshold": 0.05
+          },
+          {
+            "clock": 6,
+            "description": "co-present other actor",
+            "id": "presence:father:6",
+            "kind": "coactor_present",
+            "location": "workshop",
+            "modality": "present",
+            "source_actor": "father",
+            "tags": [
+              "coactor",
+              "father"
+            ]
+          },
+          {
+            "clock": 6,
+            "description": "co-present other actor",
+            "id": "presence:nadia:6",
+            "kind": "coactor_present",
+            "location": "workshop",
+            "modality": "present",
+            "source_actor": "nadia",
+            "tags": [
+              "coactor",
+              "nadia"
+            ]
+          },
+          {
+            "clock": 6,
+            "description": "co-present other actor",
+            "id": "presence:neighbor:6",
+            "kind": "coactor_present",
+            "location": "workshop",
+            "modality": "present",
+            "source_actor": "neighbor",
+            "tags": [
+              "coactor",
+              "neighbor"
+            ]
+          }
+        ],
+        "actor": "mother",
+        "antagonisms": [],
+        "attention_frame": {
+          "accessible_but_not_focally_selected_refs": [],
+          "actor": "mother",
+          "budget_policy_not_a_human_attention_law": true,
+          "clock": 6,
+          "competing_project_count": 2,
+          "focal_capacity_provisional": 8,
+          "focally_eligible_cue_refs": [
+            "cue_12d55d791fd12f33",
+            "presence:father:6",
+            "presence:nadia:6",
+            "presence:neighbor:6"
+          ],
+          "grade": "SOURCEFREE_RESEARCH_PROVISIONAL",
+          "historical_sensory_bias_is_provisional": false,
+          "nonselected_cues_not_conclusively_unnoticed": true,
+          "pre_attentive_recruitment_uses_full_access": true,
+          "preverbal_tags_not_cognitive_categories": false,
+          "requires_independent_actor_learning_for_durable_bias": true,
+          "somatic_load_components": 0
+        },
+        "candidate_actions": [
+          {
+            "action": "BUY_FOOD",
+            "basis": [
+              "project:shopping"
+            ],
+            "motive_hypotheses": [
+              "UNSPECIFIED_ACQUIRED_MOTIVE"
+            ],
+            "opportunity": "PROJECT",
+            "pooled_basis_is_not_actor_selected_purpose": true,
+            "practical_alternatives": [
+              {
+                "actor": "mother",
+                "anticipated_difference": null,
+                "as_of_clock": 6,
+                "beneficiary_as_apprehended": null,
+                "binding_status": "NO_ADDRESSED_PARTY",
+                "grounds_status": "AVAILABLE_SINGLE_PROJECT_COURSE",
+                "not_actor_self_account": true,
+                "not_world_outcome": true,
+                "operation": "BUY_FOOD",
+                "option_id": "practical_option_b90fa9b7b1c72f91",
+                "priority": 0.5,
+                "project_id": "shopping",
+                "recruitment_pressures": {
+                  "historic_form_or_project_basis": [
+                    "project:shopping"
+                  ],
+                  "not_a_transparent_self_account": true,
+                  "opposed_currents": {},
+                  "psychodynamic_status": "UNQUALIFIED",
+                  "support_currents": []
+                },
+                "source_grade": "SOURCEFREE_RESEARCH_PROVISIONAL",
+                "world_request": {
+                  "addressed_party_ref": null,
+                  "material_object_ref": null,
+                  "operation": "BUY_FOOD"
+                }
+              },
+              {
+                "actor": "mother",
+                "anticipated_difference": null,
+                "as_of_clock": 6,
+                "beneficiary_as_apprehended": null,
+                "binding_status": "UNATTRIBUTED_OPERATION",
+                "grounds_status": "EXPLORATORY_OR_UNRESOLVED_PROJECT_END",
+                "not_actor_self_account": true,
+                "not_world_outcome": true,
+                "operation": "BUY_FOOD",
+                "option_id": "practical_option_4eb501b3050ff290",
+                "priority": null,
+                "project_id": null,
+                "source_grade": "SOURCEFREE_RESEARCH_PROVISIONAL",
+                "world_request": {
+                  "addressed_party_ref": null,
+                  "material_object_ref": null,
+                  "operation": "BUY_FOOD"
+                }
+              }
+            ],
+            "practical_objects": [
+              "household food"
+            ],
+            "project_courses": [
+              {
+                "course_grade": "AVAILABLE_PURPOSE_NOT_SELECTED_INTENT",
+                "motive_hypothesis": "UNSPECIFIED_ACQUIRED_MOTIVE",
+                "object": "household food",
+                "priority": 0.5,
+                "project_id": "shopping",
+                "recruitment_basis": []
+              }
+            ],
+            "project_pressure_ceiling": 0.2,
+            "score": 0.30000000000000004,
+            "score_aggregation": "MAX_AVAILABLE_PROJECT_PRESSURE_NOT_SUM_OF_MOTIVES",
+            "situated_component_facility": {
+              "component_facility": "NOT_MODELED",
+              "grade": "SOURCEFREE_RESEARCH_PROVISIONAL",
+              "not_a_global_mastery_claim": true,
+              "operation": "BUY_FOOD"
+            }
+          },
+          {
+            "action": "CARE",
+            "basis": [
+              "project:care"
+            ],
+            "motive_hypotheses": [
+              "UNSPECIFIED_ACQUIRED_MOTIVE"
+            ],
+            "opportunity": "PROJECT",
+            "pooled_basis_is_not_actor_selected_purpose": true,
+            "practical_alternatives": [
+              {
+                "actor": "mother",
+                "anticipated_difference": null,
+                "as_of_clock": 6,
+                "beneficiary_as_apprehended": null,
+                "binding_status": "QUALIFIED_AS_PRESENT",
+                "grounds_status": "AVAILABLE_SINGLE_PROJECT_COURSE",
+                "not_actor_self_account": true,
+                "not_world_outcome": true,
+                "operation": "CARE",
+                "option_id": "practical_option_3921a71a79731e63",
+                "priority": 0.5,
+                "project_id": "care",
+                "recruitment_pressures": {
+                  "historic_form_or_project_basis": [
+                    "project:care"
+                  ],
+                  "not_a_transparent_self_account": true,
+                  "opposed_currents": {},
+                  "psychodynamic_status": "UNQUALIFIED",
+                  "support_currents": []
+                },
+                "source_grade": "SOURCEFREE_RESEARCH_PROVISIONAL",
+                "world_request": {
+                  "addressed_party_ref": "nadia",
+                  "material_object_ref": null,
+                  "operation": "CARE"
+                }
+              },
+              {
+                "actor": "mother",
+                "anticipated_difference": null,
+                "as_of_clock": 6,
+                "beneficiary_as_apprehended": null,
+                "binding_status": "UNATTRIBUTED_OPERATION",
+                "grounds_status": "EXPLORATORY_OR_UNRESOLVED_PROJECT_END",
+                "not_actor_self_account": true,
+                "not_world_outcome": true,
+                "operation": "CARE",
+                "option_id": "practical_option_6aadf6d531b7afb9",
+                "priority": null,
+                "project_id": null,
+                "source_grade": "SOURCEFREE_RESEARCH_PROVISIONAL",
+                "world_request": {
+                  "addressed_party_ref": null,
+                  "material_object_ref": null,
+                  "operation": "CARE"
+                }
+              }
+            ],
+            "practical_objects": [
+              "child care"
+            ],
+            "project_courses": [
+              {
+                "course_grade": "AVAILABLE_PURPOSE_NOT_SELECTED_INTENT",
+                "motive_hypothesis": "UNSPECIFIED_ACQUIRED_MOTIVE",
+                "object": "child care",
+                "priority": 0.5,
+                "project_id": "care",
+                "recruitment_basis": []
+              }
+            ],
+            "project_pressure_ceiling": 0.2,
+            "score": 0.30000000000000004,
+            "score_aggregation": "MAX_AVAILABLE_PROJECT_PRESSURE_NOT_SUM_OF_MOTIVES",
+            "situated_component_facility": {
+              "component_facility": "NOT_MODELED",
+              "grade": "SOURCEFREE_RESEARCH_PROVISIONAL",
+              "not_a_global_mastery_claim": true,
+              "operation": "CARE"
+            }
+          },
+          {
+            "action": "FEED",
+            "basis": [
+              "project:care"
+            ],
+            "motive_hypotheses": [
+              "UNSPECIFIED_ACQUIRED_MOTIVE"
+            ],
+            "opportunity": "PROJECT",
+            "pooled_basis_is_not_actor_selected_purpose": true,
+            "practical_alternatives": [
+              {
+                "actor": "mother",
+                "anticipated_difference": null,
+                "as_of_clock": 6,
+                "beneficiary_as_apprehended": null,
+                "binding_status": "QUALIFIED_AS_PRESENT",
+                "grounds_status": "AVAILABLE_SINGLE_PROJECT_COURSE",
+                "not_actor_self_account": true,
+                "not_world_outcome": true,
+                "operation": "FEED",
+                "option_id": "practical_option_ece13989ed38ddbd",
+                "priority": 0.5,
+                "project_id": "care",
+                "recruitment_pressures": {
+                  "historic_form_or_project_basis": [
+                    "project:care"
+                  ],
+                  "not_a_transparent_self_account": true,
+                  "opposed_currents": {},
+                  "psychodynamic_status": "UNQUALIFIED",
+                  "support_currents": []
+                },
+                "source_grade": "SOURCEFREE_RESEARCH_PROVISIONAL",
+                "world_request": {
+                  "addressed_party_ref": "nadia",
+                  "material_object_ref": null,
+                  "operation": "FEED"
+                }
+              },
+              {
+                "actor": "mother",
+                "anticipated_difference": null,
+                "as_of_clock": 6,
+                "beneficiary_as_apprehended": null,
+                "binding_status": "UNATTRIBUTED_OPERATION",
+                "grounds_status": "EXPLORATORY_OR_UNRESOLVED_PROJECT_END",
+                "not_actor_self_account": true,
+                "not_world_outcome": true,
+                "operation": "FEED",
+                "option_id": "practical_option_6d366b71aee3c5ac",
+                "priority": null,
+                "project_id": null,
+                "source_grade": "SOURCEFREE_RESEARCH_PROVISIONAL",
+                "world_request": {
+                  "addressed_party_ref": null,
+                  "material_object_ref": null,
+                  "operation": "FEED"
+                }
+              },
+              {
+                "actor": "mother",
+                "anticipated_difference": null,
+                "as_of_clock": 6,
+                "binding_status": "RECIPIENT_PRESENT_AND_MATERIAL_STOCK_AVAILABLE",
+                "grade": "SOURCEFREE_RESEARCH_PROVISIONAL",
+                "grounds_status": "HISTORICALLY_PERFORMED_MATERIAL_FEEDING",
+                "may_choose_refusal": true,
+                "not_a_duty_or_permanent_consent": true,
+                "operation": "FEED",
+                "option_id": "repeat_material_feeding_442c5a488c3f2fb5",
+                "performed_feeding_origin_ref": "experienced_material_feeding_2bb50c838a529e2a",
+                "prior_practical_exercise_does_not_prove_original_willingness": true,
+                "project_id": null,
+                "world_request": {
+                  "addressed_party_ref": "nadia",
+                  "material_object_ref": null,
+                  "operation": "FEED"
+                }
+              }
+            ],
+            "practical_objects": [
+              "child care"
+            ],
+            "project_courses": [
+              {
+                "course_grade": "AVAILABLE_PURPOSE_NOT_SELECTED_INTENT",
+                "motive_hypothesis": "UNSPECIFIED_ACQUIRED_MOTIVE",
+                "object": "child care",
+                "priority": 0.5,
+                "project_id": "care",
+                "recruitment_basis": []
+              }
+            ],
+            "project_pressure_ceiling": 0.2,
+            "score": 0.30000000000000004,
+            "score_aggregation": "MAX_AVAILABLE_PROJECT_PRESSURE_NOT_SUM_OF_MOTIVES",
+            "situated_component_facility": {
+              "component_facility": "NOT_MODELED",
+              "grade": "SOURCEFREE_RESEARCH_PROVISIONAL",
+              "not_a_global_mastery_claim": true,
+              "operation": "FEED"
+            }
+          },
+          {
+            "action": "CONTRIBUTE_FOOD_COMMONS",
+            "basis": [
+              "actual_material_ability:CONTRIBUTE_FOOD_COMMONS"
+            ],
+            "opportunity": "SITUATED_MATERIAL_FOOD_POWER",
+            "practical_alternatives": [
+              {
+                "actor": "mother",
+                "anticipated_difference": null,
+                "as_of_clock": 6,
+                "beneficiary_as_apprehended": null,
+                "binding_status": "UNATTRIBUTED_OPERATION",
+                "grounds_status": "EXPLORATORY_OR_UNRESOLVED_PROJECT_END",
+                "not_actor_self_account": true,
+                "not_world_outcome": true,
+                "operation": "CONTRIBUTE_FOOD_COMMONS",
+                "option_id": "practical_option_c74ba62434c9d86a",
+                "priority": null,
+                "project_id": null,
+                "source_grade": "SOURCEFREE_RESEARCH_PROVISIONAL",
+                "world_request": {
+                  "addressed_party_ref": null,
+                  "material_object_ref": null,
+                  "operation": "CONTRIBUTE_FOOD_COMMONS"
+                }
+              }
+            ],
+            "score": 0.12,
+            "situated_component_facility": {
+              "component_facility": "NOT_MODELED",
+              "grade": "SOURCEFREE_RESEARCH_PROVISIONAL",
+              "not_a_global_mastery_claim": true,
+              "operation": "CONTRIBUTE_FOOD_COMMONS"
+            }
+          },
+          {
+            "action": "INSPECT",
+            "basis": [
+              "exercise:experience_bcd9744093ade08f"
+            ],
+            "historical_support_statuses": [
+              "SITUATIONALLY_REPEATED_OPERATION_NOT_GLOBAL_MASTERY"
+            ],
+            "opportunity": "HISTORICALLY_EXERCISED_POSSIBILITY",
+            "practical_alternatives": [
+              {
+                "actor": "mother",
+                "anticipated_difference": null,
+                "as_of_clock": 6,
+                "beneficiary_as_apprehended": null,
+                "binding_status": "UNATTRIBUTED_OPERATION",
+                "grounds_status": "EXPLORATORY_OR_UNRESOLVED_PROJECT_END",
+                "not_actor_self_account": true,
+                "not_world_outcome": true,
+                "operation": "INSPECT",
+                "option_id": "practical_option_0293b8126e42f90a",
+                "priority": null,
+                "project_id": null,
+                "source_grade": "SOURCEFREE_RESEARCH_PROVISIONAL",
+                "world_request": {
+                  "addressed_party_ref": null,
+                  "material_object_ref": null,
+                  "operation": "INSPECT"
+                }
+              }
+            ],
+            "practical_exercise_sources": [
+              "objective_52bae28b02ad2bbb"
+            ],
+            "score": 0.115,
+            "situated_component_facility": {
+              "component_facility": "NOT_MODELED",
+              "grade": "SOURCEFREE_RESEARCH_PROVISIONAL",
+              "not_a_global_mastery_claim": true,
+              "operation": "INSPECT"
+            }
+          },
+          {
+            "action": "ORIENT",
+            "basis": [
+              "organism"
+            ],
+            "opportunity": "ORGANISM",
+            "practical_alternatives": [
+              {
+                "actor": "mother",
+                "anticipated_difference": null,
+                "as_of_clock": 6,
+                "beneficiary_as_apprehended": null,
+                "binding_status": "UNATTRIBUTED_OPERATION",
+                "grounds_status": "EXPLORATORY_OR_UNRESOLVED_PROJECT_END",
+                "not_actor_self_account": true,
+                "not_world_outcome": true,
+                "operation": "ORIENT",
+                "option_id": "practical_option_bfe04b943e659b10",
+                "priority": null,
+                "project_id": null,
+                "source_grade": "SOURCEFREE_RESEARCH_PROVISIONAL",
+                "world_request": {
+                  "addressed_party_ref": null,
+                  "material_object_ref": null,
+                  "operation": "ORIENT"
+                }
+              }
+            ],
+            "score": 0.06,
+            "situated_component_facility": {
+              "component_facility": "NOT_MODELED",
+              "grade": "SOURCEFREE_RESEARCH_PROVISIONAL",
+              "not_a_global_mastery_claim": true,
+              "operation": "ORIENT"
+            }
+          },
+          {
+            "action": "REST",
+            "basis": [
+              "organism"
+            ],
+            "opportunity": "ORGANISM",
+            "practical_alternatives": [
+              {
+                "actor": "mother",
+                "anticipated_difference": null,
+                "as_of_clock": 6,
+                "beneficiary_as_apprehended": null,
+                "binding_status": "UNATTRIBUTED_OPERATION",
+                "grounds_status": "EXPLORATORY_OR_UNRESOLVED_PROJECT_END",
+                "not_actor_self_account": true,
+                "not_world_outcome": true,
+                "operation": "REST",
+                "option_id": "practical_option_0af9c3d21a7829d3",
+                "priority": null,
+                "project_id": null,
+                "source_grade": "SOURCEFREE_RESEARCH_PROVISIONAL",
+                "world_request": {
+                  "addressed_party_ref": null,
+                  "material_object_ref": null,
+                  "operation": "REST"
+                }
+              }
+            ],
+            "score": 0.06,
+            "situated_component_facility": {
+              "component_facility": "NOT_MODELED",
+              "grade": "SOURCEFREE_RESEARCH_PROVISIONAL",
+              "not_a_global_mastery_claim": true,
+              "operation": "REST"
+            }
+          },
+          {
+            "action": "SIGNAL",
+            "basis": [
+              "organism"
+            ],
+            "opportunity": "ORGANISM",
+            "practical_alternatives": [
+              {
+                "actor": "mother",
+                "anticipated_difference": null,
+                "as_of_clock": 6,
+                "beneficiary_as_apprehended": null,
+                "binding_status": "UNATTRIBUTED_OPERATION",
+                "grounds_status": "EXPLORATORY_OR_UNRESOLVED_PROJECT_END",
+                "not_actor_self_account": true,
+                "not_world_outcome": true,
+                "operation": "SIGNAL",
+                "option_id": "practical_option_3c4d11a41481441b",
+                "priority": null,
+                "project_id": null,
+                "source_grade": "SOURCEFREE_RESEARCH_PROVISIONAL",
+                "world_request": {
+                  "addressed_party_ref": null,
+                  "material_object_ref": null,
+                  "operation": "SIGNAL"
+                }
+              }
+            ],
+            "score": 0.06,
+            "situated_component_facility": {
+              "PERFORMED_not_quality_measurement": true,
+              "actual_participation_events": 0,
+              "epistemic_range": [
+                0,
+                0.56
+              ],
+              "facility_not_actor_self_understanding": true,
+              "facility_not_objective_permission": true,
+              "facility_not_others_consent_or_love": true,
+              "grade": "SOURCEFREE_RESEARCH_PROVISIONAL",
+              "location": "workshop",
+              "mastery_not_an_individual_global_scalar": true,
+              "operation": "SIGNAL",
+              "practical_competence_not_socially_self_originating": true,
+              "provisional_exposure_dose": 0,
+              "qualified_compressed_practice_periods": 0,
+              "same_site_joint_component_events": 0,
+              "same_site_solo_component_events": 0,
+              "source_aggregate_refs": [],
+              "source_world_event_refs": [],
+              "technical_component_facility_estimate": 0.12
+            }
+          },
+          {
+            "action": "WAIT",
+            "basis": [
+              "organism"
+            ],
+            "opportunity": "ORGANISM",
+            "practical_alternatives": [
+              {
+                "actor": "mother",
+                "anticipated_difference": null,
+                "as_of_clock": 6,
+                "beneficiary_as_apprehended": null,
+                "binding_status": "UNATTRIBUTED_OPERATION",
+                "grounds_status": "EXPLORATORY_OR_UNRESOLVED_PROJECT_END",
+                "not_actor_self_account": true,
+                "not_world_outcome": true,
+                "operation": "WAIT",
+                "option_id": "practical_option_3834d771e90c59b8",
+                "priority": null,
+                "project_id": null,
+                "source_grade": "SOURCEFREE_RESEARCH_PROVISIONAL",
+                "world_request": {
+                  "addressed_party_ref": null,
+                  "material_object_ref": null,
+                  "operation": "WAIT"
+                }
+              }
+            ],
+            "score": 0.06,
+            "situated_component_facility": {
+              "component_facility": "NOT_MODELED",
+              "grade": "SOURCEFREE_RESEARCH_PROVISIONAL",
+              "not_a_global_mastery_claim": true,
+              "operation": "WAIT"
+            }
+          },
+          {
+            "action": "SIGN_HALL_PETITION",
+            "basis": [
+              "WORLD_PUBLISHED_INSTITUTIONAL_PROCEDURE"
+            ],
+            "opportunity": "PUBLIC_RIGHT_NOT_PREASSIGNED_SOLIDARITY",
+            "practical_alternatives": [
+              {
+                "actor": "mother",
+                "anticipated_difference": null,
+                "as_of_clock": 6,
+                "beneficiary_as_apprehended": null,
+                "binding_status": "UNATTRIBUTED_OPERATION",
+                "grounds_status": "EXPLORATORY_OR_UNRESOLVED_PROJECT_END",
+                "not_actor_self_account": true,
+                "not_world_outcome": true,
+                "operation": "SIGN_HALL_PETITION",
+                "option_id": "practical_option_c388a9fb16ffd810",
+                "priority": null,
+                "project_id": null,
+                "source_grade": "SOURCEFREE_RESEARCH_PROVISIONAL",
+                "world_request": {
+                  "addressed_party_ref": null,
+                  "material_object_ref": null,
+                  "operation": "SIGN_HALL_PETITION"
+                }
+              }
+            ],
+            "score": 0.055,
+            "situated_component_facility": {
+              "component_facility": "NOT_MODELED",
+              "grade": "SOURCEFREE_RESEARCH_PROVISIONAL",
+              "not_a_global_mastery_claim": true,
+              "operation": "SIGN_HALL_PETITION"
+            }
+          },
+          {
+            "action": "SING",
+            "basis": [
+              "SITUATED_VOCAL_PRACTICE_OPPORTUNITY"
+            ],
+            "opportunity": "INVITATION_NOT_ASSURED_RESPONSE",
+            "practical_alternatives": [
+              {
+                "actor": "mother",
+                "anticipated_difference": null,
+                "as_of_clock": 6,
+                "beneficiary_as_apprehended": null,
+                "binding_status": "UNATTRIBUTED_OPERATION",
+                "grounds_status": "EXPLORATORY_OR_UNRESOLVED_PROJECT_END",
+                "not_actor_self_account": true,
+                "not_world_outcome": true,
+                "operation": "SING",
+                "option_id": "practical_option_79d6dccb95e06e26",
+                "priority": null,
+                "project_id": null,
+                "source_grade": "SOURCEFREE_RESEARCH_PROVISIONAL",
+                "world_request": {
+                  "addressed_party_ref": null,
+                  "material_object_ref": null,
+                  "operation": "SING"
+                }
+              }
+            ],
+            "score": 0.055,
+            "situated_component_facility": {
+              "PERFORMED_not_quality_measurement": true,
+              "actual_participation_events": 0,
+              "epistemic_range": [
+                0,
+                0.56
+              ],
+              "facility_not_actor_self_understanding": true,
+              "facility_not_objective_permission": true,
+              "facility_not_others_consent_or_love": true,
+              "grade": "SOURCEFREE_RESEARCH_PROVISIONAL",
+              "location": "workshop",
+              "mastery_not_an_individual_global_scalar": true,
+              "operation": "SING",
+              "practical_competence_not_socially_self_originating": true,
+              "provisional_exposure_dose": 0,
+              "qualified_compressed_practice_periods": 0,
+              "same_site_joint_component_events": 0,
+              "same_site_solo_component_events": 0,
+              "source_aggregate_refs": [],
+              "source_world_event_refs": [],
+              "technical_component_facility_estimate": 0.12
+            }
+          },
+          {
+            "action": "MOVE",
+            "basis": [
+              "ACTOR_LIVED_FAMILIAR_DESTINATION"
+            ],
+            "opportunity": "POSSIBLE_RETURN_NOT_CURRENT_PERMISSION",
+            "practical_alternatives": [
+              {
+                "actor": "mother",
+                "anticipated_difference": null,
+                "as_of_clock": 6,
+                "beneficiary_as_apprehended": null,
+                "binding_status": "UNATTRIBUTED_OPERATION",
+                "grounds_status": "EXPLORATORY_OR_UNRESOLVED_PROJECT_END",
+                "not_actor_self_account": true,
+                "not_world_outcome": true,
+                "operation": "MOVE",
+                "option_id": "practical_option_dc53f700f8d62efc",
+                "priority": null,
+                "project_id": null,
+                "source_grade": "SOURCEFREE_RESEARCH_PROVISIONAL",
+                "world_request": {
+                  "addressed_party_ref": null,
+                  "material_object_ref": null,
+                  "operation": "MOVE"
+                }
+              },
+              {
+                "actor": "mother",
+                "anticipated_difference": null,
+                "as_of_clock": 6,
+                "beneficiary_as_apprehended": null,
+                "binding_status": "PAST_SITE_EXPERIENCED_CURRENT_ACCESS_NOT_ESTABLISHED",
+                "familiar_destination_basis": {
+                  "episode_ref": "personally_lived_genesis_episode_74ac17f34c66fe15",
+                  "event_ref": "objective_e2d3c25f7c37545e",
+                  "experience_ref": "experience_84b99f2094ecf3a2",
+                  "experienced_clock": 3,
+                  "site": "home"
+                },
+                "grounds_status": "HISTORICALLY_FAMILIAR_DESTINATION",
+                "not_actor_self_account": true,
+                "not_world_outcome": true,
+                "operation": "MOVE",
+                "option_id": "familiar_destination_332008d9694da442",
+                "priority": null,
+                "project_id": null,
+                "source_grade": "SOURCEFREE_RESEARCH_PROVISIONAL",
+                "world_request": {
+                  "addressed_party_ref": null,
+                  "material_object_ref": "home",
+                  "operation": "MOVE"
+                }
+              }
+            ],
+            "score": 0.045,
+            "situated_component_facility": {
+              "component_facility": "NOT_MODELED",
+              "grade": "SOURCEFREE_RESEARCH_PROVISIONAL",
+              "not_a_global_mastery_claim": true,
+              "operation": "MOVE"
+            }
+          },
+          {
+            "action": "PLEDGE_CARE",
+            "basis": [
+              "ACTUAL_CO_PRESENT_POSSIBLE_ADDRESSEE"
+            ],
+            "opportunity": "PROMISE_CAN_BE_MADE_NOT_FUTURE_FULFILLED",
+            "practical_alternatives": [
+              {
+                "actor": "mother",
+                "anticipated_difference": null,
+                "as_of_clock": 6,
+                "beneficiary_as_apprehended": "father",
+                "binding_status": "OTHER_PRESENT_NOT_CONSENT_TO_LATER_CARE",
+                "grounds_status": "POSSIBLE_SITUATED_FUTURE_CARE_PROMISE",
+                "not_a_conscious_motive_deduction": true,
+                "operation": "PLEDGE_CARE",
+                "option_id": "addressed_care_pledge_883200f0a1991813",
+                "project_id": null,
+                "promise_does_not_establish_future_fulfillment": true,
+                "source_grade": "SOURCEFREE_RESEARCH_PROVISIONAL",
+                "world_request": {
+                  "addressed_party_ref": "father",
+                  "material_object_ref": null,
+                  "operation": "PLEDGE_CARE"
+                }
+              },
+              {
+                "actor": "mother",
+                "anticipated_difference": null,
+                "as_of_clock": 6,
+                "beneficiary_as_apprehended": "nadia",
+                "binding_status": "OTHER_PRESENT_NOT_CONSENT_TO_LATER_CARE",
+                "grounds_status": "POSSIBLE_SITUATED_FUTURE_CARE_PROMISE",
+                "not_a_conscious_motive_deduction": true,
+                "operation": "PLEDGE_CARE",
+                "option_id": "addressed_care_pledge_9eab626038a3696f",
+                "project_id": null,
+                "promise_does_not_establish_future_fulfillment": true,
+                "source_grade": "SOURCEFREE_RESEARCH_PROVISIONAL",
+                "world_request": {
+                  "addressed_party_ref": "nadia",
+                  "material_object_ref": null,
+                  "operation": "PLEDGE_CARE"
+                }
+              },
+              {
+                "actor": "mother",
+                "anticipated_difference": null,
+                "as_of_clock": 6,
+                "beneficiary_as_apprehended": "neighbor",
+                "binding_status": "OTHER_PRESENT_NOT_CONSENT_TO_LATER_CARE",
+                "grounds_status": "POSSIBLE_SITUATED_FUTURE_CARE_PROMISE",
+                "not_a_conscious_motive_deduction": true,
+                "operation": "PLEDGE_CARE",
+                "option_id": "addressed_care_pledge_d9d22980b18bdf16",
+                "project_id": null,
+                "promise_does_not_establish_future_fulfillment": true,
+                "source_grade": "SOURCEFREE_RESEARCH_PROVISIONAL",
+                "world_request": {
+                  "addressed_party_ref": "neighbor",
+                  "material_object_ref": null,
+                  "operation": "PLEDGE_CARE"
+                }
+              },
+              {
+                "actor": "mother",
+                "anticipated_difference": null,
+                "as_of_clock": 6,
+                "beneficiary_as_apprehended": null,
+                "binding_status": "UNATTRIBUTED_OPERATION",
+                "grounds_status": "EXPLORATORY_OR_UNRESOLVED_PROJECT_END",
+                "not_actor_self_account": true,
+                "not_world_outcome": true,
+                "operation": "PLEDGE_CARE",
+                "option_id": "practical_option_e3d4598fcae839ae",
+                "priority": null,
+                "project_id": null,
+                "source_grade": "SOURCEFREE_RESEARCH_PROVISIONAL",
+                "world_request": {
+                  "addressed_party_ref": null,
+                  "material_object_ref": null,
+                  "operation": "PLEDGE_CARE"
+                }
+              }
+            ],
+            "score": 0.045,
+            "situated_component_facility": {
+              "component_facility": "NOT_MODELED",
+              "grade": "SOURCEFREE_RESEARCH_PROVISIONAL",
+              "not_a_global_mastery_claim": true,
+              "operation": "PLEDGE_CARE"
+            }
+          }
+        ],
+        "clock": 6,
+        "currents": [
+          {
+            "kind": "HISTORICAL_SIGNAL_PATH_REENCOUNTERED",
+            "no_automatic_belief_update": true,
+            "not_imputed_counterfactual": true,
+            "old_operation": null,
+            "old_selected_project_refs": [],
+            "ref": "experience_8ebc149e754ca40e"
+          },
+          {
+            "kind": "ONGOING_ACTIVITY",
+            "latest_lived_attempt": null,
+            "means": [
+              "BUY_FOOD"
+            ],
+            "motive": "UNSPECIFIED_ACQUIRED_MOTIVE",
+            "object": "household food",
+            "priority": 0.5,
+            "recruitment_basis": [],
+            "ref": "shopping"
+          },
+          {
+            "kind": "ONGOING_ACTIVITY",
+            "latest_lived_attempt": null,
+            "means": [
+              "CARE",
+              "FEED"
+            ],
+            "motive": "UNSPECIFIED_ACQUIRED_MOTIVE",
+            "object": "child care",
+            "priority": 0.5,
+            "recruitment_basis": [],
+            "ref": "care"
+          }
+        ],
+        "disagreements": [],
+        "dormant": [],
+        "inhibited": [],
+        "learned_compositions": [],
+        "reached_inhibited_form_refs": [],
+        "readset": [
+          "cue_12d55d791fd12f33",
+          "experience_8ebc149e754ca40e",
+          "objective_52bae28b02ad2bbb"
+        ],
+        "recruited": [],
+        "suspended_actions": [],
+        "unknowns": [
+          "complete_life_history",
+          "objective_private_respondent_psyche"
+        ]
+      },
+      "selected_purpose_analytic_only": {
+        "project_id": null,
+        "status": "NO_ACTOR_AUTHORED_ATTEMPT"
+      }
+    },
+    "slot": "maternal_cultural_development",
+    "task": "development"
+  },
+  "decision": {
+    "task": "development",
+    "candidates": [
+      {
+        "kind": "MEMORY",
+        "received_event_memory_ref": "cue_12d55d791fd12f33",
+        "content": "Hearing the neighbor sing in the workshop stays with me as a possibility of singing myself, alongside the ordinary work of looking after things.",
+        "cue_terms": [
+          "sing"
+        ]
+      }
+    ]
+  },
+  "decision_origin": "GPT conversational model inspecting actual received native packet; no paid external inference, not provider-autonomous process",
+  "rationale": "Own passive auditory receipt plus two existing household projects, prior own care and inspection; choose to retain a personal possibility not a claim about other intention, observed enjoyment, duty or future outcome."
+}
