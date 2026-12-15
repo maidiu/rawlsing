@@ -1868,6 +1868,83 @@ RECURRENT_SYMBOLIC_CONSTRUCTS={
     "SYMBOLIC_RECOGNITION":("historically_possible_symbolic_recognitions","symbolic_recognition_source","symbolic_recognition_basis_ref"),
 }
 
+def symbolic_participation_meaning_check(v):
+    require(exact_keys(v,("form",)) and
+            exact_keys(v["form"],("id","content","cues","tendencies"),("strength","access")),"GEN_SYMBOLIC_PARTICIPATION_AUGMENT")
+    f=v["form"]
+    require(text(f["id"],120) and text(f["content"],1024)
+            and type(f["cues"]) is list and 1<=len(f["cues"])<=12 and all(text(x,120) for x in f["cues"])
+            and type(f["tendencies"]) is list and 1<=len(f["tendencies"])<=8
+            and all(exact_keys(t,("action","polarity"),("cue_terms",)) and text(t["action"],80)
+                and t["polarity"] in ("APPROACH","WITHHOLD")
+                and ("cue_terms" not in t or (type(t["cue_terms"]) is list and len(t["cue_terms"])<=12
+                     and all(text(x,120) for x in t["cue_terms"]))) for t in f["tendencies"]),
+            "GEN_SYMBOLIC_PARTICIPATION_FORM")
+    if "strength" in f:
+        x=f["strength"];require(type(x) in (int,float) and isfinite(x) and 0<=x<=1,"GEN_SYMBOLIC_PARTICIPATION_STRENGTH")
+    if "access" in f:require(f["access"] in ("tacit","articulated","controlled"),"GEN_SYMBOLIC_PARTICIPATION_ACCESS")
+
+
+def symbolic_participation_candidate(q,v,packet):
+    # Earlier selected exercise and this independently performed different
+    # activity are indispensable. Co-recruitment or words alone mint no skill.
+    from um_sorok_organism.types import stable_id,digest as native_digest
+    from um_sorok_organism.historical_formation import terms
+    e=packet.get("experience",{});a=packet.get("actor",{}).get("id")
+    event=packet.get("evidence_path",{}).get("event");site=e.get("location")
+    sel=e.get("own_practical_selection") or {};op=q.get("receiving_operation")
+    refs=q.get("current_sign_refs");prior=q.get("source_episode_ref")
+    mediator=q.get("mediator_ref");target=q.get("target_ref")
+    if (not text(a) or q.get("actor")!=a or e.get("actor")!=a
+            or not text(event,512) or q.get("event_ref")!=event or q.get("experience_ref")!=e.get("ref")
+            or not text(e.get("ref"),512) or not text(site,512) or q.get("location")!=site
+            or type(e.get("clock")) is not int or q.get("clock")!=e["clock"]
+            or not text(op,80) or op in ("WAIT","SPEAK","MOVE") or e.get("own_action")!=op
+            or e.get("status")!="PERFORMED" or e.get("participated") is not True
+            or sel.get("actor")!=a or sel.get("status")!="ACTOR_POLICY_PRACTICAL_ATTEMPT"
+            or sel.get("selected_project_refs")!=[] or sel.get("possible_end_trial") is not None
+            or not all(text(q.get(k),512) for k in ("id","source_episode_ref","source_event_ref","mediator_ref","target_ref"))
+            or mediator==target or v["form"]["id"] in (mediator,target)
+            or q["source_event_ref"]==event or prior==q.get("current_episode_ref")
+            or not text(q.get("source_operation"),80) or q["source_operation"]==op
+            or q.get("not_transferred_skill_assent_or_sole_cause") is not True
+            or q["id"]!=stable_id("symbolic_participation_source",{k:x for k,x in q.items() if k!="id"})
+            or sum(type(x) is dict and x.get("id")==q["id"] for x in packet.get("historically_possible_symbolic_participations",[]))!=1
+            or type(refs) is not list or not 1<=len(refs)<=8 or not all(text(x,512) for x in refs)
+            or refs!=sorted(set(refs))):return None
+    use=q.get("source_use");edge=q.get("edge")
+    if (type(use) is not dict or type(edge) is not dict
+            or use.get("id")!=stable_id("exercised_formation_source",{k:x for k,x in use.items() if k!="id"})
+            or use.get("use_kind")!="EXPLICIT_PROJECT_FREE_FORM_EXERCISE"
+            or use.get("not_a_conscious_reason_or_new_means_grant") is not True
+            or use.get("actor")!=a or use.get("source_form_ref")!=target
+            or use.get("episode_ref")!=prior or use.get("event_ref")!=q["source_event_ref"]
+            or use.get("operation")!=q["source_operation"] or use.get("location")!=site
+            or use.get("as_of_clock")!=e["clock"] or use.get("project_ref") is not None
+            or edge.get("id")!=stable_id("symbolic_course_edge",{k:x for k,x in edge.items() if k!="id"})
+            or edge.get("actor")!=a or edge.get("mediator_ref")!=mediator or edge.get("target_ref")!=target
+            or edge.get("location")!=site or edge.get("not_sole_cause_or_actor_self_account") is not True
+            or type(edge.get("choice_clock")) is not int or edge["choice_clock"]>=e["clock"]
+            or not text(q.get("mediator_meaning"),1024)
+            or edge.get("mediator_meaning_digest")!=native_digest(q["mediator_meaning"])):return None
+    signs=[]
+    for ref in refs:
+        matches=[c for c in e.get("perceived_cues",[]) if type(c) is dict and c.get("id")==ref
+                 and c.get("kind")=="performed_"+op.lower() and c.get("source_actor")==a]
+        if len(matches)!=1:return None
+        signs+=matches
+    available=set().union(*(terms(c) for c in signs));f=detached(v["form"])
+    if (not {x.casefold() for x in f["cues"]}<=available
+            or any(t["action"]!=op or not {x.casefold() for x in t.get("cue_terms",[])}<=available
+                   for t in f["tendencies"])):return None
+    f.update(kind="TENSION",enables=[op],scope={"locations":[site]})
+    return {"kind":"ADD_FORM","form":f,
+            "formation_basis":{"experience_ref":e["ref"],"cue_refs":detached(refs),
+                               "prior_episode_refs":[prior],"source_form_refs":[mediator,target],
+                               "retain_named_prior_episode_witnesses":True,"retain_current_receipt_witness":True,
+                               "symbolic_participation_basis_ref":q["id"]}}
+
+
 def recurrent_symbolic_meaning_check(kind,v):
     recognition=kind=="SYMBOLIC_RECOGNITION"
     require(exact_keys(v,("form","targets") if recognition else ("form",)),"GEN_RECURRENT_SYMBOLIC_AUGMENT")
@@ -1959,6 +2036,7 @@ def recurrent_symbolic_candidate(kind,q,v,packet):
 
 TYPED_FORMATION_OFFERS = {
     **{kind:(spec[0],) for kind,spec in RECURRENT_SYMBOLIC_CONSTRUCTS.items()},
+    "SYMBOLIC_PARTICIPATION": ("historically_possible_symbolic_participations",),
     "MATERIAL_CULTURAL_INTERACTIVITY": ("historically_possible_interactivity_relations",),
     **{kind:(spec[0],) for kind,spec in MATERIAL_CULTURAL_CONSTRUCTS.items()},
     **{kind:(fields[0],) for kind,fields in EXERCISED_POWER_SOURCE_FIELDS.items()},
@@ -2710,6 +2788,7 @@ def rich_meaning_check(kind,v):
     elif kind in _LIVED_RELATIONAL_CONSTRUCTS:lived_relational_meaning_check(kind,v)
     elif kind in EXERCISED_POWER_SOURCE_FIELDS:exercised_power_meaning_check(kind,v)
     elif kind in RECURRENT_SYMBOLIC_CONSTRUCTS:recurrent_symbolic_meaning_check(kind,v)
+    elif kind=="SYMBOLIC_PARTICIPATION":symbolic_participation_meaning_check(v)
     elif kind=="WORK_CARE_OBSTRUCTION":work_care_obstruction_meaning_check(v)
     elif kind in MATERIAL_CULTURAL_CONSTRUCTS:material_cultural_meaning_check(kind,v)
     elif kind=="MATERIAL_CULTURAL_INTERACTIVITY":require(exact_keys(v,("personal_sense",)) and text(v["personal_sense"],400),"GEN_MATERIAL_CULTURAL_INTERACTIVITY_MEANING")
@@ -3307,6 +3386,7 @@ def rich_candidate(kind,q,v,packet=None):
     if kind in _LIVED_RELATIONAL_CONSTRUCTS:return lived_relational_candidate(kind,q,v,packet)
     if kind in EXERCISED_POWER_SOURCE_FIELDS:return exercised_power_candidate(kind,q,v,packet)
     if kind in RECURRENT_SYMBOLIC_CONSTRUCTS:return recurrent_symbolic_candidate(kind,q,v,packet)
+    if kind=="SYMBOLIC_PARTICIPATION":return symbolic_participation_candidate(q,v,packet)
     if kind=="WORK_CARE_OBSTRUCTION":return work_care_obstruction_candidate(q,v,packet)
     if kind in MATERIAL_CULTURAL_CONSTRUCTS:return material_cultural_candidate(kind,q,v,packet)
     if kind=="MATERIAL_CULTURAL_INTERACTIVITY":return material_cultural_interactivity_candidate(q,v,packet)
