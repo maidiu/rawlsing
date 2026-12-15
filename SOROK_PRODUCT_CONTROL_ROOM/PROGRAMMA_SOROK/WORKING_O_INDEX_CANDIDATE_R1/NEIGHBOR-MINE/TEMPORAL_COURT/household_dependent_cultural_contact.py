@@ -211,7 +211,7 @@ class HouseholdAdultCulturalRecurrence(unittest.TestCase):
     """H429's native passive-reception memory route in actual shared household life.
     No child maturation or memory is assigned. Mother retains independent activity.
     """
-    MODEL_DECISIONS={}
+    MODEL_DECISIONS={"maternal_cultural_development":{"packet_sha256":"ea28f1ac85ce6a53a90d5c3537235f430d49b5c11b98986e470195bdac134b21","proposal":{"task":"development","candidates":[{"kind":"MEMORY","received_event_memory_ref":"cue_12d55d791fd12f33","content":"Hearing the neighbor sing in the workshop stays with me as a possibility of singing myself, alongside the ordinary work of looking after things.","cue_terms":["sing"]}]}}}
     class CaptureComplete(RuntimeError):pass
     def bridge(self,task,p,slot):
         digest=hashlib.sha256(json.dumps(p,sort_keys=True,separators=(',',':'),ensure_ascii=True).encode()).hexdigest()
