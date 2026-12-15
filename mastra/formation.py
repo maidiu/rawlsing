@@ -381,6 +381,20 @@ class Inquiry:
     revisions: tuple
 
 
+def _menu(study,focus,package_budget):
+    # Only projections of this report question. Skip subsets
+    # already implied by a retained complete common-frame panel.
+    menu = []
+    for size in range(1,len(focus)+1):
+        for axes in combinations(focus,size):
+            if any(set(axes)<=set(panel) for panel in study.panels):
+                continue
+            if len(menu)>=package_budget:
+                raise Held("incomplete projection menu")
+            menu.append(axes)
+    return tuple(menu)
+
+
 def reopen(study, discovery, fracture, formation, links, *, correspondence,
            issuer=None, jobs=0, route_budget=128, package_budget=None, fresh_cells=None):
     """Ask which report(s) an independent alternative would require.
@@ -423,17 +437,7 @@ def reopen(study, discovery, fracture, formation, links, *, correspondence,
         focus = t.focus
         offers = (focus,)
         if package_budget is not None:
-            # Only projections of this report question. Skip subsets
-            # already implied by a retained complete common-frame panel.
-            menu = []
-            for size in range(1,len(focus)+1):
-                for axes in combinations(focus,size):
-                    if any(set(axes)<=set(panel) for panel in study.panels):
-                        continue
-                    if len(menu)>=package_budget:
-                        raise Held("incomplete projection menu")
-                    menu.append(axes)
-            offers = tuple(menu)
+            offers = _menu(study,focus,package_budget)
         revisions = confront(study,[(f,a)],offers=offers,issuer=issuer,jobs=jobs,
                              route_budget=route_budget,package_budget=package_budget,
                              fresh_cells=fresh_cells,adaptive=package_budget is not None)
@@ -801,12 +805,12 @@ def investigate(study, discovery, fracture, *, documents, readings, admitted,
     return Investigation(before,questions,tuple(returns),after,tuple(deductions),explanations)
 
 
-def _measured(study,inquiry):
+def _grounds(study,inquiry):
     if not inquiry.revisions:
         raise Held("no tested report implication")
     t = inquiry.revisions[-1].tests[0]
     d,b = inquiry.discovery,inquiry.fracture
-    if not t.observation or not t.focus:
+    if not t.focus:
         raise Held("requires a measured joint")
     if (study.positions!=d.positions or study._read(d.axes)["answer"].ref!=d.receipt or
             tuple(study.meanings[k] for k in d.axes)!=d.readings):
@@ -814,11 +818,69 @@ def _measured(study,inquiry):
     for _,r in t.account.markers:
         if r.axis in t.focus and (study.refs[r.axis]!=r.target or study.meanings[r.axis]!=r.reading):
             raise Held("changed marker")
+    study._roles(t.focus)
+    return t,b
+
+
+@dataclass(frozen=True)
+class Comparison:
+    roles: tuple
+    denominators: tuple
+    numerators: tuple
+    greater: object
+    proofs: tuple
+
+
+def contrast(study,inquiry,*,package_budget=128):
+    """Among deniers, compare alternative reporting with vs without success.
+
+    The discovery panel fixes both denominators. Each numerator and
+    the direction have separate proofs over the same compatible family.
+    """
+    from mastra.families import separate_each
+    t,b = _grounds(study,inquiry)
+    position = dict(b.local.position)
+    extra = set(t.focus)-set(position)-{b.outcome}-set(b.markers)
+    if (len(b.markers)!=1 or len(extra)!=1 or
+            t.clauses!=(frozenset((*b.markers,*extra)),)):
+        raise Held("requires one report alternative")
+    y,z,p = b.outcome,b.markers[0],next(iter(extra))
+    basis,domains,bounds = study.evidence()
+    meanings = study.meanings
+    for k in (y,z,p):
+        study._partition(k,domains[k])
+
+    def totals(axes,rows,alternative):
+        result = [0,0]
+        for key,n in rows:
+            row = dict(zip(axes,key))
+            if (all(row[a]==v for a,v in position.items()) and
+                    row[z] in meanings[z].negative and
+                    (not alternative or row[p] in meanings[p].positive)):
+                result[int(row[y] in meanings[y].negative)] += n
+        return tuple(result)
+
+    axes = inquiry.discovery.axes
+    den = totals(axes,cells(study.panels[axes].receipt),False)
+    if not all(den):
+        return Comparison((y,z,p),den,(None,None),None,())
+    def decisions(table):
+        a,c = totals(t.focus,table.items(),True)
+        return a*den[1]>c*den[0],a,c
+    proofs = separate_each(domains,basis,bounds,t.focus,decisions,
+                           _menu(study,t.focus,package_budget),package_budget=package_budget)
+    greater,a,c = (value if proof.selected==() else None
+                   for value,proof in zip(decisions(proofs[0].example),proofs))
+    return Comparison((y,z,p),den,(a,c),greater,proofs)
+
+
+def _measured(study,inquiry):
+    t,b = _grounds(study,inquiry)
+    if not t.observation:
+        raise Held("requires a measured joint")
     panel = next((p for p in study.panels.values() if p.receipt.ref==t.observation[0]),None)
     if panel is None or study._read(panel.axes)["answer"].ref!=t.observation[0]:
         raise Held("changed report joint")
-    axes = panel.axes
-    study._roles(t.focus)
     return panel,t,b
 
 

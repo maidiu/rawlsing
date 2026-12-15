@@ -19,7 +19,10 @@ def town(path, monkeypatch, other=True, breach=True):
             y = j<2
             z = y and not (breach and focal and j==1)
             p = j==(1 if other else 3)
-            row[2:6] = [str(int(v)) for v in (y,z,p,j==0)]
+            if other in ("crowded","tie"):
+                swap = ["0","0"] if other=="crowded" else ["1","1"]
+                p = j!=(0 if row[:2]==swap else 3)
+            row[2:6] = [str(int(v)) for v in (y,z,p,j==(2 if other in ("crowded","tie") else 0))]
         return pd.DataFrame(rows,columns=columns)
     with monkeypatch.context() as m:
         m.setattr(fixture,"pd",SimpleNamespace(DataFrame=frame))
@@ -347,7 +350,7 @@ def test_joint_documentary_abduction(tmp_path,monkeypatch):
         retry((room[0],replace(room[1],term=replace(room[1].term,work="other procedure"))))
 
 
-@pytest.mark.parametrize("other",[True,False])
+@pytest.mark.parametrize("other",[True,False,"crowded","tie"])
 def test_discovered_measurement(tmp_path,monkeypatch,other):
     from time import perf_counter
     from mastra.formation import investigate
@@ -378,3 +381,23 @@ def test_discovered_measurement(tmp_path,monkeypatch,other):
     assert calls==[tuple("YPZ")] and last.spent==8
     assert last.tests[0].observation is None
     assert last.tests[0].conclusion==("NOT_CONTRADICTED" if other else "CONTRADICTED")
+    from mastra.formation import contrast,reanalyse
+    with pytest.raises(Held,match="measured joint"):
+        reanalyse(s,result.after)
+    reverse = contrast(s,result.after)
+    assert reverse.denominators==(1,2)
+    print("reverse",reverse.numerators,reverse.greater,reverse.proofs[0].packages)
+    if other in ("crowded","tie"):
+        from mastra.rivals import _receive
+        assert reverse.greater is None and reverse.numerators==(1,None)
+        assert reverse.proofs[0].rejected
+        choice = min(reverse.proofs[0].packages,key=lambda qs:(len(qs),sum(map(len,qs)),qs))
+        assert choice==(tuple("XWPZ"),)
+        assert _receive(s,choice[0],issue)==(True,1)
+        final = contrast(s,result.after)
+        assert final.greater is (other=="crowded")
+        assert final.numerators==(1,1 if other=="crowded" else 2)
+        assert len(calls)==2 and tuple("XWYPZ") not in s.panels
+    else:
+        assert reverse.greater is other
+        assert reverse.numerators==((1,0) if other else (0,1))
