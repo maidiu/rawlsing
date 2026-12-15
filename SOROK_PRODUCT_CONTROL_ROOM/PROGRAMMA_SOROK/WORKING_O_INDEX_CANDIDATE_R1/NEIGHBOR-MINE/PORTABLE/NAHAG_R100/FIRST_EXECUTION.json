@@ -14,7 +14,21 @@
     "sqlite": "3.46.1",
     "zlib": "1.3.1"
   },
-  "known_output": {},
+  "known_output": {
+    "apply_sha256": "119d63c35efc041eb78273fbdad10ff25feb8570cf4a8e68eedbe811a9ba2ed2",
+    "archive_bytes": 213752895,
+    "archive_sha256": "506feb17e0a4f0a6a583f25670eb7391c7112fbf0ac3d482a6befe9a9587f196",
+    "db_sha256": "9ea0e16ed56525f10dda687532bac8d13f62db739c454c1248d2ec022159ed7d",
+    "manifest_sha256": "bc738bb000500d3e2a828a44209da565155091048c1130ebd70c74ce9ba3cac4",
+    "payloads": 1454,
+    "receipt_sha256": "890846ba00bef3df3e12f510a9aea6f9169debed3c335d3228cea06de3a0f1c5"
+  },
   "source_apply_r92_sha256": "6fc32e06d0fde5c9f97fdd7295f9a5c9971b2ca38a2f4b67b9839406ab6f29e4",
-  "scope": "Exact R92 authenticated base; unselected R100 first execution."
+  "scope": "Exact R100 first native executed tuple. Immediate same-job artifact lookup failed after successful upload; separate fresh cold readback required.",
+  "first_execution": {
+    "run": 49456410284,
+    "job": 152242435873,
+    "artifact": 16840153418,
+    "carrier": "07d43f14fd6bc8d1a4c966a14a60ad28827aafa4"
+  }
 }
