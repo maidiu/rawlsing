@@ -2248,7 +2248,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Exact H520 H13 wider life, other work and song, actual maternal alternatives
+      - name: Exact H520 H13 wider life, other work and collective petition, actual maternal alternatives
         working-directory: source/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/
         run: |
           export PYTHONPATH="$PWD:$PWD/tests"
