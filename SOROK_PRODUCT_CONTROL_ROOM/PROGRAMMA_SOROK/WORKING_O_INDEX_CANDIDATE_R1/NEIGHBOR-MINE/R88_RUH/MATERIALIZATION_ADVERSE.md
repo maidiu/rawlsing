@@ -1,0 +1,2 @@
+# R88 first native materialization adverse
+Exact carrier cdffe4d8bbe39f3b75616ee425644537059e4a3a, run 49445439136 job 152205270105 failed on `ORG_ID_NOT_LOCATED_NO_ABSENCE_CLAIM:TRANSFORMATION:R88:B06:operative_qualitative_possible_end`. R87 receipt native identity is TRANSFORMATION:R87:<suffix>; generic revision string replacement must not advance the object prefix. Correct only that prefix, conserve plan and stable version pins, retain failed execution. R88 independently actual 24+8 native life arms unaffected. No successful package output from failed run.

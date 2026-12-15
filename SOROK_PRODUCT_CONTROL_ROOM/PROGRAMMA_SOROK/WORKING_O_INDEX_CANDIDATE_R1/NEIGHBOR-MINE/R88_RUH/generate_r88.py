@@ -7,6 +7,8 @@ def rep(s,x,y):
     if x not in s:raise ValueError('INHERITED_GENERATOR_ANCHOR:'+x)
     return s.replace(x,y)
 tail=tail.replace('R87','R88').replace('r87','r88')
+# Native transformation object IDs are stable, not revision labels.
+tail=rep(tail,'TRANSFORMATION:R88:','TRANSFORMATION:R87:')
 tail=rep(tail,'==1444','==1446')
 tail=rep(tail,'(19965,27269,91598)','(19965,27318,91883)')
 tail=rep(tail,'Reciprocal historically constituted powers through independent care, own solicitation and received relief or unfinished response, with distinct adult and child historical organization.','Actual reciprocal acquisition entering later independently elected activity and new bodily receipt; temporal lapse, particular work-care and renewed solicitation.')

@@ -35010,10 +35010,15 @@
     "scope": "Callback-only derivative of exact H520 test, no owner code change. Adult NONE/CHILD/OWN_CARE crossed with child formation/decline; same world in all six. Adult forms exact distinct received sign basis, actor-local standing and no child ownership. Generic received-sign scope location only; no evidence yet of particular-child recruitment, later elected activity, adult prior acquired parent spine, parent backfill or full reciprocal life."
   },
   "nahag_r88_ruh_preparation": {
-    "state": "PREPARED_NOT_RUN",
+    "state": "PREPARED_REPAIR_NOT_RUN",
     "base": "0b59ffc90d8d392bd9c56ec1076ab212b0dae807",
     "plan_path": "R88_RUH/PLAN.json",
-    "scope": "Independent R88 24 actual arms, B19/B20, C child and HB78, H13 source; 8 exact transformation pins, no grade change."
+    "scope": "Independent R88 24 actual arms, B19/B20, C child and HB78, H13 source; 8 exact transformation pins, no grade change.",
+    "adverse": {
+      "run": 49445439136,
+      "job": 152205270105,
+      "reason": "Generator generic string replacement inadvertently advanced stable TRANSFORMATION:R87: ID to R88; exact native lookup refused, no output. Restore only stable prefix."
+    }
   },
   "nahag_r88_follow_diagnostic": {
     "state": "INDEPENDENT_NATIVE_CONTROLLED_CALLBACK_24_ARMS_PASS",
