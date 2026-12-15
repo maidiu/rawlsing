@@ -1,4 +1,4 @@
-name: M2 H579 RUH particular care affect and elected co-regulation
+name: M2 CARE-C1 RUH particular care affect and elected co-regulation
 on:
   push:
     branches:
@@ -14,14 +14,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: a3f5170229f802fb2fd6c42ddceb8c239b143b58
+          ref: 1edd9fd6a43fbe3d3078b1f3e7f8728e43edfbad
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - name: exact immutable candidate
         run: |
-          test "$(git rev-parse HEAD)" = a3f5170229f802fb2fd6c42ddceb8c239b143b58
+          test "$(git rev-parse HEAD)" = 1edd9fd6a43fbe3d3078b1f3e7f8728e43edfbad
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/ordinary_route_interruptions.py)" = 4f1049ad01e6396d4f2405d976f917318fba77a0
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/ordinary_mobility.py)" = 889ed770a121f23db43cfa10ad223b9dcaa527f1
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py)" = e43747f8a1f6296fa7381f47af66052ac16588e7
@@ -57,19 +57,20 @@ jobs:
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/routine_sources.py)" = 96bd0a0f6856b203bb1349f79da51a567289352f
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/material_provisioning.py)" = 2436757a4b84e84b8f7d624678f7daac2f29ef96
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/release_course_election.py)" = 9acad56ef36aabee17c956700076b96b1de04972
-          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/prospective_course_selection.py)" = 94c0255402c8a05c52b966f6f31a4e7bbc77497c
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/prospective_course_selection.py)" = f68e1d462042a692f5096aaa5cc51a8d45d1d61c
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/prospective_course_statement.py)" = 050c144791cb3d53e0388e6cbe5d979f1119263f
           test "$(git rev-parse HEAD:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/modern_generation_port_r28.py)" = "e06238efb999f87bc9c4531353234544a0e0eacb"
           test "$(git rev-parse HEAD:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/continuity_clock.py)" = "85b15d1fd42d400a9c9785db3b27b91f13e0e985"
           test "$(git rev-parse HEAD:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/live_psychological_llm.py)" = "cf04c3c557be87666022550698919f2db2770be0"
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h573_aggregate_particular_care_affect.py)" = c410260f7c9ac49b3f0b037b0c9eeb84135dbefc
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_care_c1_particular_caregiver_affect.py)" = cc97cfb778484b51d7a2e0cba3a620e5baa37158
       - name: exact native causal tests and mobility cultural regression
         working-directory: SEAM/ORACLE/UM_SOROK_ORGANISM_R3
         env:
           PYTHONPATH: ".:tests"
         run: |
           set +e
-          tests=(tests.test_h573_aggregate_particular_care_affect tests.test_h13_m1_work_care tests.test_co_regulation_r14 tests.test_plural_care_paths_r15 tests.test_h509_received_care_reconstitution tests.test_m1_particular_received_care_affect tests.test_ha_anonymous_care_affect tests.test_h25_m1_affect_generativity tests.test_ag104r_remunerated_cultural_course tests.test_h477_ruh_material_acquisition tests.test_h12_m2_distributed_practice tests.test_h78_m2_released_plural_practice tests.test_h475_particular_shortfall tests.test_h471_shortfall_meaning tests.test_h465_experienced_shortfall tests.test_h459_standing_earned_household tests.test_h453_compressed_earned_means tests.test_h443_particular_earned_cash tests.test_h417_changing_wage_life tests.test_labor_dependency_r19 tests.test_h441_public_notice_composition tests.test_ha_inspected_alternative_market tests.test_convergence_prospective_public_notice tests.test_h342_prospective_stock_input_notice tests.test_h438_new_carrier_route tests.test_h435_dynamic_carrier_route tests.test_h421_paid_ordinary_mobility tests.test_h39_m2_dependent_mobility tests.test_h253_dependent_transport_reception tests.test_h425_received_other_cultural_course tests.test_h429_cultural_meaning_recurrence tests.test_h423_irregular_cultural_life tests.test_h130_ordinary_cultural_series tests.test_h40_m2_household_reproduction)
+          tests=(tests.test_care_c1_particular_caregiver_affect tests.test_h573_aggregate_particular_care_affect tests.test_h13_m1_work_care tests.test_co_regulation_r14 tests.test_plural_care_paths_r15 tests.test_h509_received_care_reconstitution tests.test_m1_particular_received_care_affect tests.test_ha_anonymous_care_affect tests.test_h25_m1_affect_generativity tests.test_ag104r_remunerated_cultural_course tests.test_h477_ruh_material_acquisition tests.test_h12_m2_distributed_practice tests.test_h78_m2_released_plural_practice tests.test_h475_particular_shortfall tests.test_h471_shortfall_meaning tests.test_h465_experienced_shortfall tests.test_h459_standing_earned_household tests.test_h453_compressed_earned_means tests.test_h443_particular_earned_cash tests.test_h417_changing_wage_life tests.test_labor_dependency_r19 tests.test_h441_public_notice_composition tests.test_ha_inspected_alternative_market tests.test_convergence_prospective_public_notice tests.test_h342_prospective_stock_input_notice tests.test_h438_new_carrier_route tests.test_h435_dynamic_carrier_route tests.test_h421_paid_ordinary_mobility tests.test_h39_m2_dependent_mobility tests.test_h253_dependent_transport_reception tests.test_h425_received_other_cultural_course tests.test_h429_cultural_meaning_recurrence tests.test_h423_irregular_cultural_life tests.test_h130_ordinary_cultural_series tests.test_h40_m2_household_reproduction)
           python -m unittest -v "${tests[@]}"
           normal=$?
           python -O -m unittest -v "${tests[@]}"
