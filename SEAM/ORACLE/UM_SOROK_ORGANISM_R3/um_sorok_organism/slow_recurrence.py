@@ -488,7 +488,11 @@ def symbolic_participation_sources(owner,event,experience_ref,*,expected=None):
     signs=sorted({q['cue_ref'] for q in now.get('personally_perceived_sign_sources',[])
                   if q.get('kind')=='performed_'+op.lower() and q.get('source_actor')==actor['id']
                   and q.get('cue_ref') in path.get('received_cue_refs',[])})
-    if not signs:return []
+    if not signs or path.get('own_action')!=op or path.get('selected_project_refs')!=[] or path.get('practical_option_ref')!=now.get('selected_practical_option_ref'):return []
+    part=[p for p in actor.get('participation_history',[]) if p.get('actor')==actor['id']
+          and p.get('event_ref')==event and p.get('experience_ref')==experience_ref
+          and p.get('own_attempted_operation')==op and p.get('own_status')=='PERFORMED']
+    if len(part)!=1 or not set(signs)<=set(part[0].get('received_cue_refs',[])):return []
     idx=next(n for n,p in enumerate(paths) if p is path)
     out=[]
     # Bounded issuance; standing of an admitted exact source is not lost
@@ -506,7 +510,10 @@ def symbolic_participation_sources(owner,event,experience_ref,*,expected=None):
                 or type(receipt.get('receipt_clock')) is not int or receipt['receipt_clock']>=clock
                 or target not in receipt.get('direct_form_refs',[])):continue
         prior=_receiving_exercise(actor,p.get('event'),p.get('experience_ref'))
-        if not prior or prior.get('clock')!=receipt['receipt_clock']:continue
+        if (not prior or prior.get('clock')!=receipt['receipt_clock']
+                or receipt.get('pre_clock')!=prior['clock']-1
+                or receipt.get('not_actor_conscious_or_causal_proof') is not True
+                or receipt.get('received_cue_refs')!=sorted(prior.get('received_sign_refs',[]))):continue
         for row in p.get('symbolic_course_edges_analytic_only',[]):
             if (not isinstance(row,dict) or row.get('id')!=stable_id('symbolic_course_edge',{k:v for k,v in row.items() if k!='id'})
                     or row.get('target_ref')!=target or row.get('actor')!=actor['id']
@@ -529,7 +536,8 @@ def symbolic_participation_sources(owner,event,experience_ref,*,expected=None):
             fields={'actor':actor['id'],'event_ref':event,'experience_ref':experience_ref,
                     'clock':clock,'location':site,'receiving_operation':op,'current_sign_refs':signs,
                     'current_episode_ref':now['id'],'current_episode_digest':digest(now),
-                    'current_path_digest':digest(path),'mediator_ref':ref,'target_ref':target,
+                    'current_path_digest':digest(path),'current_participation_digest':digest(part[0]),
+                    'mediator_ref':ref,'target_ref':target,
                     'mediator_formation_digest':digest(f['historical_formation']),
                     'mediator_meaning':f['content'],'target_meaning':forms[target]['content'],
                     'source_event_ref':p['event'],'source_episode_ref':prior['id'],
@@ -563,4 +571,23 @@ def symbolic_participation_standing(owner,form,formation):
             or formation.get('retained_prior_episode_dependency') is not True
             or formation.get('retained_current_receipt_dependency') is not True
             or formation.get('activity_refs') or formation.get('new_undertaking_ref')):return False
+    op=b.get('receiving_operation');tendencies=form.get('tendencies',[])
+    enables=form.get('enables',[])
+    if (not isinstance(op,str) or not isinstance(tendencies,list) or not tendencies
+            or any(not isinstance(t,dict) or t.get('action')!=op for t in tendencies)
+            or not isinstance(enables,list) or any(a!=op for a in enables)):return False
+    current=[p for p in _history_paths(owner) if p.get('event')==b['event_ref']
+             and p.get('experience_ref')==b['experience_ref']]
+    if len(current)!=1:return False
+    terms={v.casefold() for q in current[0].get('lived_affect_signs_analytic_only',[])
+           if q.get('ref') in b['current_sign_refs'] for v in [q.get('kind'),*q.get('tags',[])]
+           if isinstance(v,str)}
+    cues=form.get('cues',[])
+    if (not cues or any(not isinstance(v,str) or v.casefold() not in terms for v in cues)
+            or any(any(not isinstance(v,str) or v.casefold() not in terms for v in t.get('cue_terms',[]))
+                   for t in tendencies)):return False
     return symbolic_participation_sources(owner,b['event_ref'],b['experience_ref'],expected=b)==[b]
+
+
+def _history_paths(owner):
+    return owner.get('evidence_paths',[]) if isinstance(owner,dict) else owner.evidence_paths

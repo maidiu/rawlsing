@@ -10,7 +10,7 @@ from um_sorok_organism.constitution import materialize,actor_access,compose
 from um_sorok_organism.slow_recurrence import situated_recurrence_context
 
 class RepeatedConfiguration(unittest.TestCase):
-    def arm(self,polarity,form_mode=None,symbolic_mode=None):
+    def arm(self,polarity,form_mode=None,symbolic_mode=None,participation_mode=None):
         packets=[];counts=[];mediation=[];history=[];formation_offers=[]
         recognition_offers=[]
         phase={'speech':False,'words':'Quiet need not be something you earn.'}
@@ -29,6 +29,17 @@ class RepeatedConfiguration(unittest.TestCase):
                     q['world_request'].get('addressed_party_ref')=='a' and q.get('project_id') is None]
                 return {'task':task,'practical_option_id':q['option_id'],'speech_intent':'Speak to A.'}
             if task=='actor_attempt':
+                if phase.get('participation')=='elect':
+                    choices=[(o,q) for o in p['practical_options'] for q in o.get('historical_form_exercise_choices',[])
+                             if o['operation']=='REST' and q['source_form_ref']=='recurrent-tension']
+                    self.assertEqual(len(choices),1)
+                    o,q=choices[0]
+                    if participation_mode=='omit':return {'task':task,'practical_option_id':o['option_id']}
+                    return {'task':task,'practical_option_id':o['option_id'],'historical_form_exercise_ref':q['id']}
+                if phase.get('participation')=='receive':return {'task':task,'action':'EAT'}
+                if phase.get('participation')=='probe':
+                    return {'task':task,'action':'EAT' if any('symbolic-meal' in o.get('basis',[])
+                            for o in p['options'] if o['action']=='EAT') else 'WAIT'}
                 if form_mode and len(packets)>=25:
                     currents=[q for o in p['options'] if o['action']=='REST'
                               for q in o.get('opposed_currents',{}).get('withhold',[])]
@@ -59,6 +70,27 @@ class RepeatedConfiguration(unittest.TestCase):
                          'prior_episode_refs':[target['origin_episode_ref']],
                          'source_form_refs':['recurrent-tension'],'retain_current_receipt_witness':True,
                          'symbolic_recognition_basis_ref':'invented' if symbolic_mode=='forge' else q['id']}}]}
+            if phase.get('participation')=='receive':
+                offers=p.get('historically_possible_symbolic_participations',[])
+                phase['participation_offers']=deepcopy(offers)
+                if participation_mode=='omit':
+                    self.assertFalse(offers);return {'task':task,'candidates':[]}
+                self.assertEqual(len(offers),1)
+                q=offers[0]
+                self.assertEqual((q['mediator_ref'],q['target_ref'],q['source_operation'],q['receiving_operation']),
+                                 ('articulation','recurrent-tension','REST','EAT'))
+                if participation_mode=='decline':return {'task':task,'candidates':[]}
+                return {'task':task,'candidates':[{'kind':'ADD_FORM',
+                    'form':{'id':'symbolic-meal','kind':'TENSION',
+                            'content':'Feeding myself need not be a reward for usefulness.',
+                            'cues':['performed_eat'],'scope':{'locations':['home']},
+                            'enables':['EAT'] if participation_mode!='forge_means' else ['EAT','REST'],
+                            'tendencies':[{'action':'EAT','polarity':'APPROACH'}]},
+                    'formation_basis':{'experience_ref':e['ref'],'cue_refs':q['current_sign_refs'],
+                         'prior_episode_refs':[q['source_episode_ref']],
+                         'source_form_refs':[q['mediator_ref'],q['target_ref']],
+                         'retain_named_prior_episode_witnesses':True,'retain_current_receipt_witness':True,
+                         'symbolic_participation_basis_ref':'invented' if participation_mode=='forge' else q['id']}}]}
             packets.append(e)
             rows=p.get('historical_psychodynamic_context',{}).get('qualified_local_recurrence_hypotheses',[])
             cs=[]
@@ -220,6 +252,38 @@ class RepeatedConfiguration(unittest.TestCase):
                         self.assertEqual(r.step('b')['status'],'PERFORMED')
                         a=r.ledger.actor('a')[1];world=r.ledger.world()[1]
                         self.assertIn('recurrent-tension',{q['id'] for q in compose(materialize(a,world),actor_access(a,world)).recruited})
+                        if participation_mode:
+                            phase.update(speech=False,participation='elect')
+                            q=r.step('a');self.assertEqual((q['attempt'],q['status']),('REST','PERFORMED'))
+                            aa=r.ledger.actor('a')[1];source=aa['evidence_paths'][-1]
+                            self.assertTrue(source['symbolic_course_edges_analytic_only'])
+                            phase['participation']='receive'
+                            if participation_mode in ('forge','forge_means'):
+                                from um_sorok_organism.development import InvalidDevelopment
+                                before=r.ledger.actor('a');world=r.ledger.world()
+                                with self.assertRaises(InvalidDevelopment):r.step('a')
+                                self.assertEqual(r.ledger.actor('a'),before);self.assertEqual(r.ledger.world(),world)
+                                return
+                            q=r.step('a');self.assertEqual((q['attempt'],q['status']),('EAT','PERFORMED'))
+                            a=r.ledger.actor('a')[1];world=r.ledger.world()[1]
+                            self.assertEqual('symbolic-meal' in a['forms'],participation_mode=='admit')
+                            if participation_mode=='admit':
+                                f=a['forms']['symbolic-meal'];b=f['historical_formation']['symbolic_participation_basis']
+                                self.assertTrue(historical_form_standing(a,f))
+                                for field in ('symbolic_course_edges_analytic_only','pre_world_operative_policy_witness_analytic_only'):
+                                    cut=deepcopy(a)
+                                    next(p for p in cut['evidence_paths'] if p['event']==b['source_event_ref']).pop(field)
+                                    self.assertFalse(historical_form_standing(cut,f))
+                                    self.assertTrue(historical_form_standing(cut,cut['forms']['articulation']))
+                                cut=deepcopy(a);cut['links']=[l for l in cut['links'] if l['id']!=b['edge']['edge_ref']]
+                                self.assertFalse(historical_form_standing(cut,f))
+                                cut=deepcopy(a);cut['forms']['symbolic-meal']['enables'].append('REST')
+                                self.assertFalse(historical_form_standing(cut,cut['forms']['symbolic-meal']))
+                                r.close()
+                                r=ConstitutiveRuntime(str(Path(d)/'life'),semantic=ValidatingSemanticService(CallbackLLMProvider(cb)))
+                                self.assertTrue(historical_form_standing(r.ledger.actor('a')[1],f))
+                                phase['participation']='probe'
+                                q=r.step('a');self.assertEqual((q['attempt'],q['status']),('EAT','PERFORMED'))
                 self.assertTrue(r.verify()['valid'])
                 print(polarity or 'NULL', 'support',counts[11:],'mediation',mediation)
                 return w,a['body'],history[-1]
@@ -236,5 +300,9 @@ class RepeatedConfiguration(unittest.TestCase):
     def test_symbolic_recognition_optional_and_exact_later_solicitation(self):
         for mode in ('admit','decline','forge','unaddressed'):
             with self.subTest(mode=mode):self.arm('APPROACH','admit',symbolic_mode=mode)
+
+    def test_symbolic_articulation_becomes_material_participation_ingredient(self):
+        for mode in ('admit','decline','omit','forge','forge_means'):
+            with self.subTest(mode=mode):self.arm('APPROACH','admit',symbolic_mode='admit',participation_mode=mode)
 
 if __name__=='__main__':unittest.main()
