@@ -1,3 +1,8 @@
+# CURRENT FRONTIER A — R85 actual distinct historical exercises and M1 native receiving
+[R85 receipt](R85_RUH/RECEIPT.json) · [joint](R85_RUH/CONSTRUCTIONAL_JOINT.md) · [diagnostic and reciprocal](R85_RUH/M1_DIAGNOSTIC.md) · [actual native job](https://github.com/maidiu/rawlsing/actions/runs/49435314752/job/152170602533). 8 transformations +41 navigation, 285 bindings, 49 stale refusals/rollback-repeat, prior rows/14 tables conserved; 1442 payloads, 49 current heads, 8 cold BUILD/IMPACT each, unchanged DB. 19965/27220/91313. Independent M1 8/9 methods each mode, five adverse arms exact traced absence of REST under exclusively inhibitory configuration. C R37 attributed actual distinct positive and inhibitory control; HB71/HA83 source and component. Carrier 4b9705b833d653feebd636d51f972f9f505e8d81; full chain not rerun. R45 selected, RUH R2 unselected, C active RED/H196 and protected/paired/HOME/Drive held. **TO YOU:** YOUR ACTION NONE. MY STATE CONTINUE.
+
+---
+
 # CURRENT FRONTIER A — R85 preparation and independent native M1 actual
 [R85 joint](R85_RUH/CONSTRUCTIONAL_JOINT.md) · [plan](R85_RUH/PLAN.json). PREPARED_NOT_RUN; R84 actual remains. Independent M1 normal/-O 8/9 each; five failures in one participation method before explicit REST election. H13, recurrence, recognition, adult/preverbal afterlife pass. HB71/HA83 exact source and owner component, native join not run. YOUR ACTION NONE. MY STATE CONTINUE.
 
