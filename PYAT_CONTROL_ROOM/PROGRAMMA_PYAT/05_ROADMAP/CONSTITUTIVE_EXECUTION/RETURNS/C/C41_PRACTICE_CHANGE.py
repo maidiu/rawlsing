@@ -48,6 +48,7 @@ class ParticipantOffer:
     bearer: str
     axes: tuple[str, ...]
     warrant: str  # separately justified local profile inquiry, not a survey join
+    through: int | None = None  # explicit earlier activity cut; None = receiving record cut
 
 
 @dataclass(frozen=True)
@@ -475,8 +476,10 @@ def _compare(studies,fields,premise,*,admitted,offers,history_budget,
             raise Held('unbound dated material offer')
         bearers={l.bearer for l in a.model.links}
         for o in participant_offers:
+            cut=a.record.through if o.through is None else o.through
             if (o.bearer not in bearers or not o.axes or len(set(o.axes))!=len(o.axes)
-                    or not set(o.axes)<=domains.keys()):
+                    or not set(o.axes)<=domains.keys() or type(cut) is not int or cut>a.record.through
+                    or not any(l.bearer==o.bearer and f.rules[l.activity].at<=cut for l in a.model.links)):
                 raise Held('unbound local participant offer')
             s._roles(o.axes)
             focus=tuple(dict.fromkeys((*focus,*o.axes)))
@@ -560,6 +563,11 @@ def _compare(studies,fields,premise,*,admitted,offers,history_budget,
                 slots={r:[(k,c,True) for k,c in links]
                        for r,links in _slots(f,a.model,joint,table).items()}
             past_active={r:z.Or(*(past_choices[k] for k,_,_ in links)) for r,links in slots.items()}
+            # A previously admitted record answer must retain its own dated
+            # activity window when a successor extends the receiving record.
+            offer_active={o:z.Or(*(past_choices[k] for k,_,_ in slots[o.bearer]
+                                  if f.rules[k].at<=(a.record.through if o.through is None else o.through)))
+                          for o in participant_offers}
             if future is not None:
                 for key,member in _course_members(future):
                     for r,links in _slots(route_field,member.model,joint,table).items():
@@ -598,7 +606,7 @@ def _compare(studies,fields,premise,*,admitted,offers,history_budget,
                 idx=tuple(joint.index(k) for k in o.axes)
                 buckets={}
                 for c,v in placed[o.bearer].items():
-                    buckets.setdefault(tuple(c[j] for j in idx),[]).append(z.If(z.And(v,past_active[o.bearer]),1,0))
+                    buckets.setdefault(tuple(c[j] for j in idx),[]).append(z.If(z.And(v,offer_active[o]),1,0))
                 margins[o]={k:z.Sum(vs) for k,vs in buckets.items()}
         # These constraints are independent of the selected explanation.
         # Apply them to every law copy, including the no-rival baseline.
