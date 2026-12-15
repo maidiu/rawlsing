@@ -37,10 +37,11 @@ class Result:
     sources: tuple
     quantifier: str = 'FOR_EACH_PRODUCT_LAW_EXISTS_SHARED_SCHEDULE_AND_ASSIGNMENT'
     grade: str = 'HYPOTHETICAL_DISJOINT_STAFFING_POOLS_ONLY'
+    robust: object = None
 
 
 def reach(studies,field,premise,demands,*,minimum,admitted,offers=(),withdrawn=(),
-          record=None,budget=128,cell_budget=65536):
+          record=None,budget=128,cell_budget=65536,robust_budget=0):
     import z3 as z
     from mastra.families import Held
     from mastra.participation import _check, _validate_record
@@ -87,6 +88,6 @@ def reach(studies,field,premise,demands,*,minimum,admitted,offers=(),withdrawn=(
                        ((None,field,p.correspondence),)) for p in premise.pools)
     def witness(counts,assignment,m):
         return counts,tuple(k for k,v in choices.items() if z.is_true(m.eval(v))),assignment
-    r=solve(blocks,material,choices,offers=offers,budget=budget,cell_budget=cell_budget,on_possible=witness)
+    r=solve(blocks,material,choices,offers=offers,budget=budget,cell_budget=cell_budget,on_possible=witness,robust_budget=robust_budget)
     return Result(premise,r.focus,r.conclusion,(capacity,capacity),r.possible,r.excluded,
-                  r.packages,r.counterexamples,r.cells,r.schedules,r.sources)
+                  r.packages,r.counterexamples,r.cells,r.schedules,r.sources,robust=r.robust)
