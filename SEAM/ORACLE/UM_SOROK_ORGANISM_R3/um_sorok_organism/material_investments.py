@@ -12,6 +12,25 @@ from .organism import eligible
 
 ORIENTATIONS=frozenset({'SUSTAIN','WITHHOLD','UNRESOLVED'})
 
+# The acquisition's origin qualifies its standing, not a permanent restriction
+# on its future productivity. All three consumers use the same family boundary.
+_MATERIAL_PLAY_SOURCE_BASES = (
+    'material_play_investment_basis', 'material_play_reconstitution_basis',
+    'cross_object_play_basis', 'material_affect_play_basis',
+)
+
+
+def _is_material_play_source(record):
+    return any(k in record for k in _MATERIAL_PLAY_SOURCE_BASES)
+
+
+def _affect_play_source_meaning(record):
+    # Preserve the actual particular parent meaning without changing old IDs.
+    if 'material_affect_play_basis' not in record:
+        return {}
+    return {'prior_affect_play_meaning': record.get('affect_play_meaning')}
+
+
 
 def retain_personal_object_encounter(actor,experience,event_ref):
     if actor.get('id')!=experience.get('actor') or not event_ref:
@@ -357,7 +376,7 @@ def play_material_exercise_choices(rows,alternative):
              'not_resolution_of_other_investments':True}
             for q in rows if q.get('actor')==alternative.get('actor')
             and q.get('material_object_ref')==obj and q.get('status')=='ACTIVE'
-            and any(k in q for k in ('material_play_investment_basis','material_play_reconstitution_basis','cross_object_play_basis','material_affect_play_basis'))]
+            and _is_material_play_source(q)]
 
 
 def freeze_material_play_exercise(actor,alternative,location,clock,*,selected_investment_ref):
@@ -412,7 +431,7 @@ def _material_play_reconstitution_pairs(owner,obj,event_ref,experience_ref,*,lim
         parent=parents[0]
         if (parent.get('actor')!=aid or parent.get('material_object_ref')!=obj or parent.get('status')!='ACTIVE'
                 or parent.get('orientation')!=selected.get('orientation') or digest(parent)!=selected.get('investment_digest')
-                or not any(k in parent for k in ('material_play_investment_basis','material_play_reconstitution_basis','cross_object_play_basis'))):continue
+                or not _is_material_play_source(parent)):continue
         for prior in course:
             if prior['event_ref']!=path.get('event') or prior['experience_ref']!=path.get('experience_ref'):continue
             exercise=_performed_material_course(owner,prior,op)
@@ -436,7 +455,8 @@ def _material_play_reconstitution_pairs(owner,obj,event_ref,experience_ref,*,lim
                     'origin_experience_ref':experience_ref,'prior_investment_ref':parent['id'],
                     'prior_investment_digest':digest(parent),'selected_exercise':copy(selected),
                     'actual_exercise':exercise,'later_other_encounter':copy(later),
-                    'other_as_received':other,'not_inferred_cause_or_necessary_revaluation':True}
+                    'other_as_received':other,**_affect_play_source_meaning(parent),
+                    'not_inferred_cause_or_necessary_revaluation':True}
                 basis={'id':stable_id('material_play_reconstitution_basis',b),**b}
                 if expected is None or basis==expected:out.append((basis,parent))
     return out
@@ -479,7 +499,7 @@ def _cross_object_play_pairs(owner,obj,event_ref,experience_ref,*,limit=12,expec
         if (parent.get('actor')!=aid or parent.get('material_object_ref')!=source
                 or parent.get('status')!='ACTIVE' or parent.get('orientation')!=selected.get('orientation')
                 or digest(parent)!=selected.get('investment_digest')
-                or not any(k in parent for k in ('material_play_investment_basis','material_play_reconstitution_basis','cross_object_play_basis'))):continue
+                or not _is_material_play_source(parent)):continue
         refs=parent.get('source_personal_encounter_refs',[])
         if type(refs) is not list or not refs or any(type(q) is not str or q not in positions for q in refs):continue
         for prior in _material_variation_course(owner,source,limit=None):
@@ -506,6 +526,7 @@ def _cross_object_play_pairs(owner,obj,event_ref,experience_ref,*,limit=12,expec
                     'prior_investment_ref':parent['id'],'prior_investment_digest':digest(parent),
                     'selected_exercise':copy(selected),'actual_source_exercise':exercise,'actual_receiving_activity':receiving,
                     **({'prior_cross_object_play_meaning':parent.get('cross_object_play_meaning')} if 'cross_object_play_basis' in parent else {}),
+                    **_affect_play_source_meaning(parent),
                     'not_equivalence_transfer_or_necessary_meaning':True}
                 basis={'id':stable_id('cross_object_play_basis',b),**b}
                 if expected is None or expected==basis:out.append((basis,parent))

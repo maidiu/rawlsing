@@ -16,7 +16,9 @@ from um_sorok_organism.inference_handoffs import expand_actor_attempt_selection,
 class CrossObjectPlayMeaning(unittest.TestCase):
     def arm(self,db,mode):
         reflect=mode.startswith('reflect_');formed=mode=='accept' or reflect
-        mediate=mode in ('reflect_mediate','reflect_mediate_decline','reflect_mediate_forge')
+        mediate=mode.startswith('reflect_mediate')
+        recursive=mode.startswith('reflect_mediate_recursive')
+        selected=recursive and mode!='reflect_mediate_recursive_unselected'
         s={'stage':'read','offers':[],'options':[],'cross':[],'affect':[],'expressions':0}
         def policy(task,p):
             stage=s['stage']
@@ -39,17 +41,23 @@ class CrossObjectPlayMeaning(unittest.TestCase):
                 if stage=='trial':
                     rows=[q for q in p.get('possible_end_trials',[]) if q.get('selected_occasion_terms',{}).get('activity_object_ref')=='tile']
                     if rows:return {'task':task,'possible_end_trial_id':rows[0]['trial_id']}
-                op='INSPECT' if stage in ('read','read_second') else 'TURN_OBJECT'
+                op='INSPECT' if stage in ('read','read_second','read_third') else 'TURN_OBJECT'
                 rows=[q for q in p.get('practical_options',[]) if q.get('operation')==op
                       and q.get('grounds_status')=='ACTOR_LOCAL_PREPROJECT_ORDINARY_OCCASION']
-                if stage in ('read','own','later','exercise','read_second','receive','probe','mediate') and rows:
-                    if stage in ('read_second','receive','probe','mediate'):
+                if stage in ('read','own','later','exercise','read_second','receive','probe','mediate','recursive_exercise','read_third','receive_third') and rows:
+                    if stage in ('read_second','receive','probe','mediate','recursive_exercise'):
                         rows=[q for q in rows if q.get('occasion_notice_ref')=='second-poster']
+                    if stage in ('read_third','receive_third'):
+                        rows=[q for q in rows if q.get('occasion_notice_ref')=='third-poster']
                     if not rows:return {'task':task,'action':'WAIT'}
                     s['options'].extend(rows)
                     result={'task':task,'practical_option_id':rows[0]['option_id']}
                     if stage=='exercise' and mode!='no_election':
                         choices=[q for q in rows[0].get('material_exercise_choices',[]) if q['orientation']=='SUSTAIN']
+                        self.assertEqual(len(choices),1)
+                        result['material_exercise_investment_ref']=choices[0]['investment_ref']
+                    if stage=='recursive_exercise' and selected:
+                        choices=[q for q in rows[0].get('material_exercise_choices',[]) if q['investment_ref']==s['affect_parent']]
                         self.assertEqual(len(choices),1)
                         result['material_exercise_investment_ref']=choices[0]['investment_ref']
                     return result
@@ -76,6 +84,17 @@ class CrossObjectPlayMeaning(unittest.TestCase):
                         'offer':'historically_possible_affect_play_meanings','index':0,'construct':'AFFECT_PLAY_MEANING',
                         'augment':{'orientation':'SUSTAIN','affect_play_meaning':'Even the uneasy surface has become worth exploring.'}}]})['candidates'][0]
                     if mode=='reflect_mediate_forge':c['material_affect_play_basis']['affect_ref']='invented'
+                    return {'task':task,'candidates':[c]}
+                if stage in ('recursive_other','receive_third'):
+                    family='historically_possible_play_reconstitutions' if stage=='recursive_other' else 'historically_possible_cross_object_play_meanings'
+                    key='material_play_reconstitution_basis' if stage=='recursive_other' else 'cross_object_play_basis'
+                    obj='second' if stage=='recursive_other' else 'third'
+                    rows=[b for q in p.get('historically_possible_material_meanings',[]) for b in q.get(family,[]) if b.get('prior_investment_ref')==s['affect_parent']]
+                    s[stage]=deepcopy(rows)
+                    self.assertEqual(len(rows),int(selected))
+                    if not rows or mode=='reflect_mediate_recursive_decline':return {'task':task,'candidates':[]}
+                    c={'kind':'INVEST_MATERIAL_OBJECT','material_object_ref':obj,'orientation':'UNRESOLVED',key:rows[0]}
+                    if stage=='receive_third':c['cross_object_play_meaning']='This differently shaped surface invites another way of exploring.'
                     return {'task':task,'candidates':[c]}
                 if stage=='form':
                     rows=p.get('historically_possible_material_play_ends',[])
@@ -139,6 +158,14 @@ class CrossObjectPlayMeaning(unittest.TestCase):
             w['public_notices'].append({'id':'second-poster','location':'home','public':True,
                 'effective_from':35,'effective_until':43,'public_text':'Turn a different patterned object.',
                 'public_terms':['independent second play'],'ordinary_occasion_terms':occasion_terms(p)})
+            if recursive:
+                third=deepcopy(second);third['id']='third';third['ordinary_handling']['source_ref']='third-physical'
+                third['ordinary_handling']['faces']=[{'hue':'blue','contour':'round','pattern':'plain'}, {'hue':'red','contour':'round','pattern':'spotted'}]
+                w['material_objects']['third']=third
+                charter=deepcopy(p);charter.update(id='third-play',source_ref='third-independent-charter',activity_object_ref='third',start=84,end=90,series_occurrences=1,public_notice_ref='third-poster')
+                charter['required_material_context']['object_ref']='third'
+                w['ordinary_occasion_charters']['third-play']=charter
+                w['public_notices'].append({'id':'third-poster','location':'home','public':True,'effective_from':75,'effective_until':83,'public_text':'Try the round object.','public_terms':['independent third play'],'ordinary_occasion_terms':occasion_terms(charter)})
             r.ledger.initialize(w,[adult('a','A'),adult('b','B'),adult('c','C','workshop')])
             self.assertEqual(r.step('a')['status'],'PERFORMED')
             advance(r,4);s['stage']='own';self.assertEqual(r.step('a')['status'],'PERFORMED')
@@ -256,7 +283,7 @@ class CrossObjectPlayMeaning(unittest.TestCase):
                     self.assertEqual(r.step('a')['status'],'PERFORMED')
                     a=r.ledger.actor('a')[1]
                     new=[q for q in a['material_investments'] if 'material_affect_play_basis' in q]
-                    self.assertEqual(len(new),int(mode=='reflect_mediate'))
+                    self.assertEqual(len(new),int(mode=='reflect_mediate' or recursive))
                     self.assertEqual([q for q in a['material_investments'] if 'material_affect_play_basis' not in q],before)
                     for q in new:
                         self.assertTrue(material_investment_standing(a,q))
@@ -276,6 +303,27 @@ class CrossObjectPlayMeaning(unittest.TestCase):
                         option=s['options'][-1]
                         self.assertEqual(option['acquired_object_orientations'],['SUSTAIN','WITHHOLD'])
                         self.assertIn(q['id'],[c['investment_ref'] for c in option['material_exercise_choices']])
+                        if recursive:s['affect_parent']=q['id']
+                    if recursive:
+                        s['stage']='recursive_exercise';self.assertEqual(r.step('a')['status'],'PERFORMED')
+                        s['stage']='recursive_other';self.assertEqual(r.step('b',requested_action='TURN_OBJECT',object_ref=drop_in_ref('second-play',68))['status'],'PERFORMED')
+                        advance(r,76);s['stage']='read_third';self.assertEqual(r.step('a')['status'],'PERFORMED')
+                        advance(r,84);s['stage']='receive_third';self.assertEqual(r.step('a')['status'],'PERFORMED')
+                        a=r.ledger.actor('a')[1];parent=next(q for q in a['material_investments'] if q['id']==s['affect_parent'])
+                        self.assertTrue(material_investment_standing(a,parent))
+                        children=[(q,k) for q in a['material_investments'] for k in ('material_play_reconstitution_basis','cross_object_play_basis') if q.get(k,{}).get('prior_investment_ref')==parent['id']]
+                        self.assertEqual(len(children),2 if selected and mode!='reflect_mediate_recursive_decline' else 0)
+                        for child,k in children:
+                            basis=child[k];self.assertEqual(basis['prior_affect_play_meaning'],parent['affect_play_meaning'])
+                            self.assertTrue(material_investment_standing(a,child))
+                            cut=deepcopy(a);cut['forms'].pop(parent['material_affect_play_basis']['affect_ref'])
+                            self.assertFalse(material_investment_standing(cut,child))
+                            cut=deepcopy(a)
+                            for path in cut['evidence_paths']:
+                                if path.get('selected_material_play_exercise_analytic_only',{}).get('investment_ref')==parent['id']:path.pop('selected_material_play_exercise_analytic_only')
+                            self.assertTrue(material_investment_standing(cut,parent))
+                            self.assertFalse(material_investment_standing(cut,child))
+                        self.assertFalse(r.ledger.actor('b')[1]['material_investments'])
                     self.assertFalse(a['projects']);self.assertTrue(r.verify()['valid'])
         finally:r.close()
 
@@ -285,4 +333,8 @@ class CrossObjectPlayMeaning(unittest.TestCase):
 
     def test_reflection_values_the_actual_cross_object_history_without_rewriting_it(self):
         for mode in ('reflect_accept','reflect_decline','reflect_forge','reflect_legacy','reflect_mediate','reflect_mediate_decline','reflect_mediate_forge'):
+            with self.subTest(mode=mode),TemporaryDirectory() as d:self.arm(Path(d)/'life',mode)
+
+    def test_affect_derived_concern_becomes_constituent_of_two_distinct_further_formations(self):
+        for mode in ('reflect_mediate_recursive','reflect_mediate_recursive_unselected','reflect_mediate_recursive_decline'):
             with self.subTest(mode=mode),TemporaryDirectory() as d:self.arm(Path(d)/'life',mode)
