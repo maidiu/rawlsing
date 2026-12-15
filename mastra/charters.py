@@ -82,7 +82,7 @@ def _registers(documents,admitted,site,edition,as_of,dockets,tallies):
     return solver,bits,origins,by_ref
 
 
-def reconstruct(documents, readings, *, admitted, site, edition, as_of, stocks,
+def _compile(documents, readings, *, admitted, site, edition, as_of, stocks,
                 demands, dockets, tallies=(), committed=(), budget=128):
     """Invert one or more registers, then resolve all uses of a law together.
 
@@ -129,6 +129,21 @@ def reconstruct(documents, readings, *, admitted, site, edition, as_of, stocks,
     edges = {key:step[1] for key,step in base.transmissions if key in base.field.unknown}
     if set(edges)!=base.field.unknown or not set(edges.values())<=bits.keys():
         raise Held("unresolved premise outside registers")
+    return solver,bits,base,edges,dockets,tallies,basis
+
+
+def reconstruct(documents, readings, *, admitted, site, edition, as_of, stocks,
+                demands, dockets, tallies=(), committed=(), budget=128):
+    """Invert one or more registers, then resolve all uses of a law together.
+
+    Positive decisions require at least one item to suffice by itself.
+    Negative decisions exclude every presented item. A separate Tally
+    can couple item recognitions. The enumerated vocabulary consists of
+    items actually named in the registers or tallies.
+    """
+    solver,bits,base,edges,dockets,tallies,basis = _compile(
+        documents,readings,admitted=admitted,site=site,edition=edition,as_of=as_of,
+        stocks=stocks,demands=demands,dockets=dockets,tallies=tallies,committed=committed,budget=budget)
     # A recognition is one public relation, however many holders use it.
     rows = []
     while True:
@@ -384,7 +399,7 @@ def localize(*, site, edition, as_of, admitted, dockets, correspondence,
     menu = _filings(dockets,tuple(bits),width,budget)
     solver = z.Solver()
     solver.set(timeout=10000)
-    worlds,answers = [],[]
+    worlds = []
     # Failure means a common answer fibre contains, for EACH gap, some
     # history that is unchanged there. These can be different histories.
     for unchanged in stable:
@@ -392,6 +407,14 @@ def localize(*, site, edition, as_of, admitted, dockets, correspondence,
         rename = tuple(zip(bits.values(),world.values()))
         solver.add(*(z.substitute(t,*rename) for t in (*original.assertions(),unchanged)))
         worlds.append(world)
+    failures,sets,tests = _separate(solver,worlds,menu,budget)
+    return Localization(correspondence,(site,edition,as_of,dockets,tallies),tuple(bits),
+                        menu,failures,sets,tests)
+
+
+def _separate(solver,worlds,menu,budget):
+    answers = []
+    for world in worlds:
         row = []
         for q in menu:
             h = q.register
@@ -403,8 +426,7 @@ def localize(*, site, edition, as_of, admitted, dockets, correspondence,
     failures,proved = [],set()
     tests = 0
     def finish(sets):
-        return Localization(correspondence,(site,edition,as_of,dockets,tallies),tuple(bits),
-                            menu,tuple(failures),sets,tests)
+        return tuple(failures),sets,tests
     while True:
         candidates = minimal_hits([difference for difference,_ in failures],budget)
         if candidates is None:
@@ -425,6 +447,15 @@ def localize(*, site, edition, as_of, admitted, dockets, correspondence,
         def true(t):
             return z.is_true(model.eval(t,model_completion=True))
         difference = frozenset(i for i,x in enumerate(agreed) if not true(x))
+        # Remove incidental disagreements before expanding the transversal.
+        for i in sorted(difference):
+            if i not in difference:
+                continue
+            trial = solver.check(*(x for j,x in enumerate(agreed)
+                                   if j==i or j not in difference))
+            if trial==z.sat:
+                model = solver.model()
+                difference = frozenset(j for j,x in enumerate(agreed) if not true(x))
         witnesses = tuple(tuple(true(x) for x in w.values()) for w in worlds)
         failures.append((difference,witnesses))
         if not difference:
@@ -477,3 +508,101 @@ def receive(dockets, question, result, *, admitted, as_of):
             _cases(docket,admitted,h.site,h.edition,as_of,h.office,h.slot,h.day)
         revised.append(docket)
     return tuple(revised)
+
+
+@dataclass(frozen=True)
+class CapacityProof:
+    basis: str
+    formation: object
+    dockets: tuple
+    tallies: tuple
+    demands: tuple
+    withdrawn: frozenset
+    laws: tuple
+    # Entry j-1 holds the minimal enabling law sets for capacity >= j.
+    thresholds: tuple
+    filings: tuple
+    failures: tuple
+    minimal: tuple | None
+    tests: int
+
+    def capacity(self,row):
+        """Evaluate on a compatible policy in this proof's law order."""
+        if len(row)!=len(self.laws) or any(type(b) is not bool for b in row):
+            raise Held("unbound policy row")
+        return sum(any(all(row[i] for i in subset) for subset in level)
+                   for level in self.thresholds)
+
+
+def symbolic(documents, readings, *, roles, withdrawn=(), width=1, **scope):
+    """Separate exact simultaneous reach without enumerating charter rows."""
+    budget = scope.get("budget",128)
+    register,bits,base,edges,dockets,tallies,basis = _compile(documents,readings,**scope)
+    f = base.field
+    demands = tuple((r,tuple(map(tuple,paths))) for r,paths in roles.items())
+    if not demands or any(not paths or not all(paths) for _,paths in demands):
+        raise Held("nonempty role alternatives required")
+    withdrawn = frozenset(withdrawn)
+    variables = tuple(bits.values())
+    choices = f.choices
+    reached = tuple(z.Or(*(z.And(*(choices[k] for k in path)) for path in paths))
+                    for _,paths in demands)
+    if register.check()!=z.sat:
+        raise Held("inconsistent or unresolved register")
+    joint = z.Solver()
+    joint.set(timeout=10000)
+    joint.add(*register.assertions(),*f.solver.assertions())
+    joint.add(*(z.Implies(choices[k],bits[law]) for k,law in edges.items()))
+    joint.add(*(z.Not(choices[k]) for k,a in f.rules.items()
+                if k not in f.committed and withdrawn.intersection(a.veto)))
+
+    def sat(s,*args):
+        state = s.check(*args)
+        if state==z.unknown:
+            raise Held(s.reason_unknown())
+        return state==z.sat
+
+    def used():
+        model = joint.model()
+        return {bits[law] for k,law in edges.items()
+                if z.is_true(model.eval(choices[k],model_completion=True))}
+
+    def project(j):
+        joint.push()
+        if j:
+            joint.add(z.AtLeast(*reached,j))
+        minima,terms = [],[]
+        try:
+            while sat(joint):
+                if len(minima)>=budget:
+                    raise Held("incomplete enabling sets")
+                keep = used()
+                for x in variables:
+                    if x not in keep:
+                        continue
+                    # Forbid uses, not law truth. A tied law can be true
+                    # without its corresponding activity being necessary.
+                    if sat(joint,*(z.Not(choices[k]) for k,law in edges.items()
+                                   if bits[law] not in keep-{x})):
+                        keep = used()
+                minima.append(frozenset(i for i,x in enumerate(variables) if x in keep))
+                term = z.And(*keep)
+                terms.append(term)
+                joint.add(z.Not(term))
+        finally:
+            joint.pop()
+        return tuple(minima),z.Or(*terms)
+
+    if f.committed:
+        _,possible = project(0)
+        if sat(register,z.Not(possible)):
+            raise Held("a charter conflicts with committed history or withdrawal")
+    levels,formulas = zip(*(project(j) for j in range(1,len(demands)+1)))
+    twin = {law:z.FreshBool("rival") for law in bits}
+    rename = tuple(zip(variables,twin.values()))
+    register.add(*(z.substitute(t,*rename) for t in register.assertions()))
+    register.add(z.Or(*(t!=z.substitute(t,*rename) for t in formulas)))
+    menu = _filings(dockets,tuple(bits),width,budget)
+    failures,sets,tests = _separate(register,[bits,twin],menu,budget)
+    return CapacityProof(basis,base,dockets,tallies,demands,withdrawn,tuple(bits),
+                         levels,menu,failures,sets,tests)

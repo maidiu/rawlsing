@@ -4,7 +4,7 @@ from mastra.formation import Document, Interpretation, Practice, Register, Rulin
 from mastra.charters import reconstruct, Held
 
 
-def estates(totals=None, *, grant=False, budget=8, coin=2, late=False):
+def estates(totals=None, *, grant=False, budget=8, coin=2, late=False, method=reconstruct, extra=0):
     x,y = ("circle","minutes"),("parish","ticket")
     def record(ref,t,day=2):
         d = Document(ref,"town",day,str(t))
@@ -17,10 +17,10 @@ def estates(totals=None, *, grant=False, budget=8, coin=2, late=False):
     h = Register("town","term","hall","seal",2,"all filings complete, one credential suffices",(),1)
     # A grant on a bundle leaves open which credential worked.
     cases = (record("ruling",Ruling("hall","seal",2,(x,y),True)),) if grant else ()
-    tallies = () if totals is None else (record("roll",Tally("hall","seal",2,(x,y),totals),
+    tallies = () if totals is None else (record("roll",Tally("hall","seal",2,(x,y)+tuple(("other",str(i)) for i in range(extra)),totals),
                                              3 if late else 2),)
     docs,readings = zip(*acts)
-    return reconstruct(docs,readings,site="town",edition="term",as_of=2,stocks={"coin":coin},
+    return method(docs,readings,site="town",edition="term",as_of=2,stocks={"coin":coin},
         demands=("appeal","petition"),admitted=(*acts,h,*cases,*tallies),
         dockets=(Docket(h,cases),),tallies=tallies,budget=budget)
 
@@ -196,3 +196,27 @@ def test_a_past_recognition_can_outlive_its_repeal(tmp_path):
             assert row["security"].guaranteed_same==1
             assert other["security"].guaranteed_same==0
     assert reached
+
+
+def test_symbolic_capacity():
+    from functools import partial
+    from mastra.charters import symbolic,diagnose
+    for opts in (dict(totals=(1,)),dict(totals=(0,2)),dict(grant=True),
+                 dict(grant=True,coin=1),dict(totals=(0,2),grant=True)):
+        family = estates(**opts)
+        for roles in (BOTH,EITHER):
+            for lost in ((),("warden",),("warden","secretary")):
+                oracle = diagnose(family,roles,withdrawn=lost,width=2)
+                proof = estates(**opts,method=partial(symbolic,roles=roles,withdrawn=lost,width=2))
+                assert proof.laws==family.laws and proof.filings==oracle.filings
+                assert tuple(map(proof.capacity,family.rows))==oracle.outcomes
+                assert proof.minimal==oracle.minimal
+                for _,(a,b) in proof.failures:
+                    assert proof.capacity(a)!=proof.capacity(b)
+    # All 2^26 policies are allowed but only the first two items affect reach.
+    wide = dict(totals=tuple(range(27)),extra=24,budget=64)
+    with pytest.raises(Held,match="incomplete charter"):
+        estates(**wide)
+    proof = estates(**wide,method=partial(symbolic,roles=BOTH))
+    assert tuple(map(len,proof.thresholds))==(2,1)
+    assert proof.minimal==(frozenset((0,1)),)
