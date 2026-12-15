@@ -1,3 +1,8 @@
+# NEIGHBOR-MINE — R88 actual experimental continuation
+[8 prior arms](R88_RUH/PRIOR_DIAGNOSTIC.md) · [24 follow arms](R88_RUH/FOLLOW_DIAGNOSTIC.json) · [R87 actual common receipt](R87_RUH/RECEIPT.json). R88 documentary run not yet complete. R45 selected.
+
+---
+
 # NEIGHBOR-MINE — R87 actual, R88 preparation
 [R88 joint](R88_RUH/CONSTRUCTIONAL_JOINT.md) · [R88 actual diagnostic](R88_RUH/FOLLOW_DIAGNOSTIC.json) · [R87 actual](R87_RUH/RECEIPT.json). R45 selected.
 
