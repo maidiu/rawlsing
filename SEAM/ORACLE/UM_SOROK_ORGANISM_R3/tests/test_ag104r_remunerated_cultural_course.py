@@ -586,6 +586,10 @@ class RemuneratedCulturalCourse(unittest.TestCase):
                     if site=='workshop':
                         for who in ('a','b'):self.assertEqual(r.step(who,requested_action='MOVE',object_ref=site)['status'],'PERFORMED')
                     self.assertEqual(r.step('b',requested_action='REST')['status'],'PERFORMED')
+                    # A distinct local source cannot overlap the first finite
+                    # auditory opening. Let actual ordinary time elapse.
+                    if site=='home':
+                        for _ in range(2):self.assertEqual(r.step('b',requested_action='REST')['status'],'PERFORMED')
                     at=r.ledger.world()[1]['clock']
                     r.register_sourcefree_recursive_encounter_paths({'grade':'SOURCEFREE_TEST_ONLY','source_ref':'second actual lexical encounter','paths':[{'observer':'a','source_actor':'b','location':site,'from_clock':at,'through_clock':at+5,'hearing':True,'sound_path':'audible','visual':True,'light':'lit','sightline':'unobstructed','facing':'source'}]})
                     stage['speech']=True;self.assertEqual(r.step('b')['status'],'PERFORMED');stage.update(speech=False,speech_second=False)
