@@ -1,0 +1,35 @@
+{
+  "state": "ACTUAL_8_OF_8_DEFERRED_PRIVATE_LANGUAGE_CONTINUATION",
+  "owner": "8dd81dcfe8c91ac76fdf550bae3a96d3a37d9014",
+  "original_test_blob": "5c5feedd7b12394750ec99617419a3fbf821506c",
+  "original_adverse": "R96_RUH/EXECUTION_RECEIPT.json",
+  "cause": "R97_RUH/EXECUTION_RECEIPT.json",
+  "carrier": "de477a010facc46850214aa1bb426ef32e6b7728",
+  "run": 49455714615,
+  "jobs": [
+    152240074196,
+    152240073976
+  ],
+  "normal": [
+    "R98_REALIZATION paired",
+    "R98_LATER paired WORK 10.0 12.0",
+    "R98_REALIZATION private_only",
+    "R98_LATER private_only WORK 10.0 12.0",
+    "R98_REALIZATION abstain",
+    "R98_LATER abstain WAIT 10.0 10.0",
+    "R98_REALIZATION forge",
+    "R98_FORGE_REFUSED forge"
+  ],
+  "optimized": [
+    "R98_REALIZATION paired",
+    "R98_LATER paired WORK 10.0 12.0",
+    "R98_REALIZATION private_only",
+    "R98_LATER private_only WORK 10.0 12.0",
+    "R98_REALIZATION abstain",
+    "R98_LATER abstain WAIT 10.0 10.0",
+    "R98_REALIZATION forge",
+    "R98_FORGE_REFUSED forge"
+  ],
+  "raw_equal": true,
+  "scope": "Exact owner derivative changes legacy inline comparison to actual selected deferred actor-limited self-language, separate expression after settlement; no forged realization. Both four-arm methods pass: paired and private-only acquire standing form, reopen and WORK adds 2; abstain WAIT then independent ritual WORK; forge refuses transaction and preserves world, actors, events. Original owner source unmodified, adverse retained, no autonomous semantic claim."
+}

@@ -1,3 +1,7 @@
+# CURRENT FRONTIER A — R98 private language actually enters material life
+[R98 actual receipt](R98_RUH/EXECUTION_RECEIPT.json): all 8 arms pass, normal/optimized rows equal. Deferred actor-limited expression after actual WAIT, paired/private-only form recruits actual later WORK after reopen (10→12 stock), abstention WAIT (10→10), forged unselected ancestry refused transaction. R96/R97 original adverse retained. No owner code edit. R99 collective-cultural integration prepared; execution not yet received. R92 working candidate remains authenticated and unselected, R45 selected; all holds conserved.
+
+## Previous frontier
 # CURRENT FRONTIER A — R92 native candidate, R94–R97 actual follow-up
 [R92](R92_RUH/RECEIPT.json) remains unselected actual working candidate; 19,965 objects, 27,465 versions, 92,738 bindings; R45 selected, RŪḤ R2 unselected. Corrected mixed R89/R92 pointer fields against authenticated R92 receipt. [R94](R94_RUH/EXECUTION_RECEIPT.json) 14/14 recovered-life arms; [R95](R95_RUH/EXECUTION_RECEIPT.json) 18/18 paid-cultural derivative; original [R93 adverse](R93_RUH/ADVERSE.json) retained. [R96](R96_RUH/EXECUTION_RECEIPT.json) six exact HA methods pass per mode, project consequence fails; [R97](R97_RUH/EXECUTION_RECEIPT.json) localizes absent qualified producer (not cap) to legacy inline private language. R98 actual deferred realization launched, not received. No owner edits, promotion, selected/protected writes or live inference; existing holds conserved. FACSEAMILE first, NAHAG second.
 
