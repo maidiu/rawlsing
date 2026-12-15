@@ -66,6 +66,8 @@ def materialize(actor,world):
     course_refs=statement_view['qualified_statement_method_course_refs']
     world_refs=aggregate_practice_world_refs(world,actor)
     aggregate_anchor_refs=aggregate_formed_anchor_world_refs(world,actor)
+    from .slow_recurrence import qualified_material_symbolic_participation_refs
+    symbolic_material_refs=qualified_material_symbolic_participation_refs(world,actor)
     vocal_refs=qualified_vocal_livelihood_source_refs(world,actor)
     from .historical_work_care import qualified_recurrent_work_care_refs
     recurrent_care_refs=qualified_recurrent_work_care_refs(world,actor)
@@ -76,6 +78,7 @@ def materialize(actor,world):
     household_refs=qualified_household_cargo_course_refs(world,actor)
     projected={**actor,'qualified_aggregate_practice_world_refs':world_refs,
               'qualified_aggregate_formed_anchor_refs':aggregate_anchor_refs,
+              'qualified_material_symbolic_participation_refs':symbolic_material_refs,
                'qualified_household_cargo_course_refs':household_refs,
                'qualified_vocal_livelihood_source_refs':vocal_refs,
                'qualified_recurrent_work_care_refs':recurrent_care_refs,
@@ -104,6 +107,7 @@ def materialize(actor,world):
         fictional_practice_period_refs=copy(actor.get('fictional_practice_period_refs',[])),
         qualified_aggregate_practice_world_refs=world_refs,
         qualified_aggregate_formed_anchor_refs=aggregate_anchor_refs,
+        qualified_material_symbolic_participation_refs=symbolic_material_refs,
         qualified_household_cargo_course_refs=household_refs,
         qualified_vocal_livelihood_source_refs=vocal_refs,
         qualified_recurrent_work_care_refs=recurrent_care_refs,

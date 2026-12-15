@@ -162,6 +162,8 @@ def world_qualified_recurrent_offers(world,actor,experience,event):
     formations=recurrent_formation_sources(view,event,experience['ref'],hypotheses=context) if context else []
     recognition=possible_symbolic_recognitions(view,experience,event) if recognition_possible else []
     participation=possible_symbolic_participations(view,experience,event) if participation_possible else []
+    participation=[q for q in participation if 'material_target_kind' not in q
+                   or world_material_symbolic_participation_standing(world,view,q)]
     return context,formations,recognition,participation
 
 
@@ -670,8 +672,21 @@ def symbolic_participation_sources(owner,event,experience_ref,*,expected=None):
                     or digest(f.get('content'))!=row.get('mediator_meaning_digest')):continue
             # Check historical direction before recursive source readers.
             target_basis=forms[target].get('historical_formation') or {}
-            rb=target_basis.get('recurrent_configuration_basis') or {}
-            if type(rb.get('clock')) is not int or rb['clock']>=b['clock']:continue
+            family=_symbolic_target_family(target_basis)
+            if family=='RECURRENT_CONFIGURATION':
+                rb=target_basis.get('recurrent_configuration_basis') or {}
+                if type(rb.get('clock')) is not int or rb['clock']>=b['clock']:continue
+            else:
+                if family not in ('RECURRENT_WORK_CARE','AGGREGATE_PRACTICE'):continue
+                earlier=_other_symbolic_target(actor,target_basis,site,b['clock'])
+                if not earlier:continue
+                # Work and care themselves retain their project/Other
+                # owners; initial expanded route uses elected relief only.
+                if family=='RECURRENT_WORK_CARE' and (use.get('operation')!='DRAW_WAGE_RELIEF'
+                        or 'relief_source' not in target_basis['work_care_basis']):continue
+                # Do not infer new institutional or interpersonal effects
+                # from symbolic participation. Bounded independent receipt.
+                if op not in ('REST','EAT','PRACTICE','SIGNAL','SING'):continue
             if not historical_form_standing(actor,f) or not _historical_symbolic_edge(actor,row,j):continue
             uses=project_free_formation_source_rows(actor,forms[target],site,clock,[prior['id']])
             if len(uses)!=1:continue
@@ -685,6 +700,9 @@ def symbolic_participation_sources(owner,event,experience_ref,*,expected=None):
                     'source_event_ref':p['event'],'source_episode_ref':prior['id'],
                     'source_operation':prior['actor_felt_attempt'],'source_use':uses[0],
                     'source_coactivation_digest':digest(receipt),'edge':copy(row),
+                    **({'material_target_kind':family,
+                        'not_objective_entitlement_or_transferred_resource':True}
+                       if family!='RECURRENT_CONFIGURATION' else {}),
                     'not_transferred_skill_assent_or_sole_cause':True}
             candidate={'id':stable_id('symbolic_participation_source',fields),**fields}
             if expected is None or candidate==expected:out.append(candidate)
@@ -700,6 +718,41 @@ def possible_symbolic_participations(actor,experience,event):
     return symbolic_participation_sources(actor,event,experience['ref'])
 
 
+def world_material_symbolic_participation_standing(world,owner,b):
+    """Join actual source and receiving occurrences without exposing accounts.
+
+    Native historical source standing is additional to this objective
+    check. A relief-related target requires a new actual selected draw;
+    the original receipt that constituted that target is not sufficient.
+    """
+    from .historical_formation import qualified_exercised_occurrence
+    from .labor_dependency import qualified_elected_relief_transfer
+    try:
+        if b.get('material_target_kind') not in ('RECURRENT_WORK_CARE','AGGREGATE_PRACTICE'):return False
+        use=b['source_use'];aid=owner['id']
+        occurrence=qualified_exercised_occurrence(world,owner,use)
+        if not occurrence or use['source_form_ref']!=b['target_ref']:return False
+        if b['material_target_kind']=='RECURRENT_WORK_CARE':
+            if use['operation']!='DRAW_WAGE_RELIEF' or not qualified_elected_relief_transfer(
+                world,aid,b['location'],occurrence['occurrence_clock'],occurrence['own_sign_ref']):return False
+        if occurrence['occurrence_clock']>=b['clock']:return False
+        signs=b['current_sign_refs']
+        if not isinstance(signs,list) or len(signs)!=1:return False
+        rows=[e for e in world['public_history'] if e.get('primary_occurrence_cue_ref')==signs[0]]
+        return len(rows)==1 and (rows[0].get('actor'),rows[0].get('action'),rows[0].get('status'),
+                                 rows[0].get('clock'))==(aid,b['receiving_operation'],'PERFORMED',b['clock'])
+    except (KeyError,TypeError,ValueError,AttributeError):return False
+
+
+def qualified_material_symbolic_participation_refs(world,actor):
+    out=set()
+    for f in actor.get('forms',{}).values():
+        b=(f.get('historical_formation') or {}).get('symbolic_participation_basis') or {}
+        if 'material_target_kind' in b and world_material_symbolic_participation_standing(world,actor,b):
+            out.add(b['id'])
+    return sorted(out)
+
+
 def symbolic_participation_standing(owner,form,formation):
     b=formation.get('symbolic_participation_basis')
     if b is None:return True
@@ -713,6 +766,10 @@ def symbolic_participation_standing(owner,form,formation):
             or formation.get('retained_prior_episode_dependency') is not True
             or formation.get('retained_current_receipt_dependency') is not True
             or formation.get('activity_refs') or formation.get('new_undertaking_ref')):return False
+    if 'material_target_kind' in b:
+        refs=owner.get('qualified_material_symbolic_participation_refs') if isinstance(owner,dict) else getattr(
+            owner,'qualified_material_symbolic_participation_refs',None)
+        if refs is not None and b.get('id') not in refs:return False
     op=b.get('receiving_operation');tendencies=form.get('tendencies',[])
     enables=form.get('enables',[])
     if (not isinstance(op,str) or not isinstance(tendencies,list) or not tendencies

@@ -846,6 +846,34 @@ def draw_worker_relief(world,actors,who,site,intention):
             "relief_ref":receipt}
 
 
+def qualified_elected_relief_transfer(world,worker,site,clock,sign_ref):
+    """Historical material settlement of a selected relief draw.
+
+    No assertion about current entitlement, donor earmarking, new skill,
+    or an actor's knowledge. The original H264 obstruction court remains
+    the owner of qualification of an earlier unfinished wage occurrence.
+    """
+    try:
+        if type(clock) is not int or clock<1:return None
+        regime=world['work_regimes'][site];pool=regime['relief_pool_ref']
+        events=[e for e in world['public_history'] if e.get('primary_occurrence_cue_ref')==sign_ref]
+        claims=[q for q in world['material_claims'] if q.get('kind')=='TEMPORARY_WORKER_RELIEF_DRAW'
+                and q.get('recipient')==worker and q.get('clock')==clock]
+        if len(events)!=1 or len(claims)!=1:return None
+        event,claim=events[0],claims[0]
+        ref=stable_id('sourcefree_labor_account_transfer',{'payer':pool,'receiver':worker,
+            'clock':clock,'amount':RELIEF_UNIT,'kind':'TEMPORARY_WORKER_RELIEF_DRAW'})
+        if ((event.get('actor'),event.get('action'),event.get('status'),event.get('clock'),event.get('outcome'))
+                !=(worker,DRAW,'PERFORMED',clock,'REAL_WAGE_RELIEF_TRANSFERRED')
+                or event.get('institutional_policy_ref')!=ref or claim.get('payer')!=pool
+                or claim.get('source_ref')!=regime['id'] or claim.get('amount')!=RELIEF_UNIT
+                or claim.get('actor_selection_source')!='ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE'
+                or not any(x.get('worker')==worker and x['start_clock']<=clock-1<=x['through_clock']
+                           for x in regime['suspensions'])):return None
+        return {'transfer_ref':ref,'occurrence_digest':digest(event),'claim_digest':digest(claim)}
+    except (KeyError,TypeError,ValueError,AttributeError):return None
+
+
 def actor_work_opportunities(world,actor,site):
     regime=_regime(world,site)
     if regime is None or world["positions"].get(actor["id"])!=site:

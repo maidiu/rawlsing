@@ -188,27 +188,15 @@ def world_relief_direction_standing(world,actor,b):
     """
     from .historical_work_care import qualified_recurrent_work_care_refs
     from .historical_formation import qualified_exercised_occurrence
-    from .labor_dependency import RELIEF_UNIT
+    from .labor_dependency import qualified_elected_relief_transfer
     try:
         refs=qualified_recurrent_work_care_refs(world,actor)
         if b.get('relief_work_care_ref') not in refs:return False
         a={**actor,'qualified_recurrent_work_care_refs':refs}
         if not _standing(a,b):return False
         use=b['relief_use'];sign=qualified_exercised_occurrence(world,a,use)
-        if not sign:return False
-        clock=sign['occurrence_clock'];aid=actor['id'];site=b['location']
-        event=_one([e for e in world['public_history'] if e.get('primary_occurrence_cue_ref')==sign['own_sign_ref']])
-        regime=world['work_regimes'][site];pool=regime['relief_pool_ref']
-        ref=stable_id('sourcefree_labor_account_transfer',{'payer':pool,'receiver':aid,'clock':clock,
-                        'amount':RELIEF_UNIT,'kind':'TEMPORARY_WORKER_RELIEF_DRAW'})
-        claim=_one([q for q in world['material_claims'] if q.get('kind')=='TEMPORARY_WORKER_RELIEF_DRAW'
-                    and q.get('recipient')==aid and q.get('clock')==clock])
-        return bool(event and event.get('outcome')=='REAL_WAGE_RELIEF_TRANSFERRED'
-            and event.get('institutional_policy_ref')==ref and claim
-            and claim.get('payer')==pool and claim.get('source_ref')==regime['id']
-            and claim.get('amount')==RELIEF_UNIT and claim.get('actor_selection_source')==CHOSEN
-            and any(s.get('worker')==aid and s['start_clock']<=clock-1<=s['through_clock']
-                    for s in regime['suspensions']))
+        return bool(sign and qualified_elected_relief_transfer(world,actor['id'],b['location'],
+                         sign['occurrence_clock'],sign['own_sign_ref']))
     except (KeyError,TypeError,ValueError,AttributeError):return False
 
 
