@@ -18,42 +18,11 @@ TASK='prospective_course_election'
 
 
 def _particular_caregiver_affect(actor,aff,option,process):
-    """A narrow same-operation, same-recipient, same-material-source read.
-
-    A generic undertaking's affect does not automatically qualify every
-    means of caring. Reuse actual participation and routine-exercise
-    receipts, not a new history or a claim of conscious self-knowledge.
-    """
-    from .expectation_afterlife import _affect_history
-    from .historical_symbolic_means import performed_episode
-    b=aff.get('basis',{});pid=option['project_ref'];op=option['operation']
-    ex=[e for e in actor.get('expectations',[]) if e.get('id')==aff.get('expectation_ref')]
-    if (len(ex)!=1 or b.get('formation_source') is not None or not _affect_history(actor,ex[0],aff)
-            or aff.get('project_ref')!=pid or b.get('location')!=option['location']):return False
-    aid=actor['id'];recipient=process['recipient'];site=option['location']
-    origin=process.get('supply_origin') if op=='FEED' else None
-    refs=[b.get(k) for k in ('origin_event_ref','appraisal_event_ref','current_event_ref')]
-    if None in refs or len(set(refs))!=3:return False
-    for ev in refs:
-        eps=[e for e in actor.get('lived_genesis_episodes',[]) if e.get('event_ref')==ev
-             and e.get('actor')==aid and e.get('location')==site
-             and e.get('actor_felt_attempt')==op and e.get('selected_project_refs')==[pid]
-             and e.get('selected_addressed_party_ref')==recipient
-             and e.get('selection_source')=='ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE']
-        if len(eps)!=1 or not performed_episode(actor,eps[0]):return False
-        paths=[x for x in actor.get('evidence_paths',[]) if x.get('event')==ev
-               and x.get('experience_ref')==eps[0].get('experience_ref')]
-        if len(paths)!=1:return False
-        r=paths[0].get('routine_exercise_analytic_only') or {}
-        if (r.get('actor'),r.get('project_ref'),r.get('operation'),r.get('location'),
-            r.get('recipient'),r.get('food_origin'),r.get('event_ref'),r.get('experience_ref'))!=(
-            aid,pid,op,site,recipient,origin,ev,eps[0].get('experience_ref')):return False
-        if op=='FEED':
-            feeds=[f for f in actor.get('performed_feeding_events',[]) if f.get('event_ref')==ev
-                   and f.get('giver')==aid and f.get('recipient')==recipient and f.get('site')==site
-                   and f.get('original_action_was_actor_selected') is True and f.get('material_food_source')==origin]
-            if len(feeds)!=1:return False
-    return True
+    from .caregiving_practice import particular_caregiver_affect_scope
+    scope=particular_caregiver_affect_scope(actor,aff)
+    return scope=={'actor':actor['id'],'project_ref':option['project_ref'],
+        'operation':option['operation'],'location':option['location'],'recipient':process['recipient'],
+        'supply_origin':process.get('supply_origin') if option['operation']=='FEED' else None}
 
 
 def _course_constitution(actor,option,situated_option,scope,*,care_process=None,situated=None):

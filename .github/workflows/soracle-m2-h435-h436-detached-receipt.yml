@@ -1,4 +1,4 @@
-name: M2 CARE-C2 RUH particular care affect and elected co-regulation
+name: M2 CARE-C3 RUH particular care affect and elected co-regulation
 on:
   push:
     branches:
@@ -14,17 +14,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 5843b8dd2dc84a410a99d4cfdb9861106e1877b9
+          ref: b9a30d2680a099d638c81c9072c8d2247a52fb4e
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - name: exact immutable candidate
         run: |
-          test "$(git rev-parse HEAD)" = 5843b8dd2dc84a410a99d4cfdb9861106e1877b9
+          test "$(git rev-parse HEAD)" = b9a30d2680a099d638c81c9072c8d2247a52fb4e
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/ordinary_route_interruptions.py)" = 4f1049ad01e6396d4f2405d976f917318fba77a0
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/ordinary_mobility.py)" = 889ed770a121f23db43cfa10ad223b9dcaa527f1
-          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py)" = e43747f8a1f6296fa7381f47af66052ac16588e7
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py)" = 2002b818fae911eb54e6eb1274e4cf74b8fdc54d
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h435_dynamic_carrier_route.py)" = ae15cc75205883dc7615e889d843368499e58b98
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h438_new_carrier_route.py)" = 8a127f3fd2c936f764ca83f338695e03dfa237ac
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/world.py)" = 1df3e764b90be69f02218da9b052a210bf7929b4
@@ -57,14 +57,15 @@ jobs:
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/routine_sources.py)" = 96bd0a0f6856b203bb1349f79da51a567289352f
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/material_provisioning.py)" = 2436757a4b84e84b8f7d624678f7daac2f29ef96
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/release_course_election.py)" = 9acad56ef36aabee17c956700076b96b1de04972
-          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/prospective_course_selection.py)" = cca5ec9e69fdeb0a3bcd8e6d88c2c61b656ec540
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/prospective_course_selection.py)" = 7eb598154a04c1a3f108ade639f1abeef4b054ab
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/prospective_course_statement.py)" = 050c144791cb3d53e0388e6cbe5d979f1119263f
           test "$(git rev-parse HEAD:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/modern_generation_port_r28.py)" = "e06238efb999f87bc9c4531353234544a0e0eacb"
           test "$(git rev-parse HEAD:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/continuity_clock.py)" = "85b15d1fd42d400a9c9785db3b27b91f13e0e985"
           test "$(git rev-parse HEAD:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/live_psychological_llm.py)" = "cf04c3c557be87666022550698919f2db2770be0"
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h573_aggregate_particular_care_affect.py)" = c410260f7c9ac49b3f0b037b0c9eeb84135dbefc
-          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_care_c1_particular_caregiver_affect.py)" = cc97cfb778484b51d7a2e0cba3a620e5baa37158
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_care_c1_particular_caregiver_affect.py)" = 87159ea530a7968fe0e75109e02596efe4a7220b
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_care_c2_feeding_slot_custody.py)" = b628c2d2970e5f853dc25e0d56662b501bb38743
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/caregiving_practice.py)" = 192ce14b401577375e47cdb6fe4cceb3ce48432d
       - name: exact native causal tests and mobility cultural regression
         working-directory: SEAM/ORACLE/UM_SOROK_ORGANISM_R3
         env:

@@ -19,6 +19,7 @@ class ParticularCaregiverAffect(unittest.TestCase):
                     aid=p['actor']['id']
                     if task=='actor_attempt':
                         if aid!='mother':return {'task':task,'action':'WAIT'}
+                        if stage['n']==4:stage['micro_options']=deepcopy(p['practical_options'])
                         q,=[q for q in p['practical_options'] if q['operation']=='FEED'
                             and q.get('project_id')=='care:mother'
                             and q['world_request']['addressed_party_ref']=='nadia'
@@ -75,6 +76,18 @@ class ParticularCaregiverAffect(unittest.TestCase):
                         cut=deepcopy(m);cut['participation_history']=[]
                         self.assertFalse(_particular_caregiver_affect(cut,aff,opt,process))
                         self.assertFalse(_particular_caregiver_affect(n,aff,opt,process))
+                    # Micro selection and the period selector use one scope.
+                    stage['n']=4;state=(r.ledger.world(),r.ledger.actors(),r.ledger.events())
+                    r.plan('mother')
+                    self.assertEqual((r.ledger.world(),r.ledger.actors(),r.ledger.events()),state)
+                    micros=[q for q in stage['micro_options'] if q.get('project_id')=='care:mother']
+                    owned,=[q for q in micros if q.get('operation')=='FEED' and q.get('selected_feeding_source')=='GIVER_HELD_FOOD']
+                    shared,=[q for q in micros if q.get('operation')=='FEED' and q.get('selected_feeding_source')=='SHARED_SITE_FOOD']
+                    self.assertEqual(owned.get('course_affective_organizations',[]),affs)
+                    self.assertFalse(shared.get('course_affective_organizations'))
+                    self.assertEqual([b['affect_ref'] for b in owned.get('particular_caregiver_affect_bindings',[])],[a['id'] for a in affs])
+                    self.assertFalse(any(q.get('course_affective_organizations') for q in micros if q['operation']=='CARE'
+                        or (q['operation']=='FEED' and q.get('selected_feeding_source') is None)))
                     self.assertFalse(n.get('undergone_care_periods'))
                     before=deepcopy(w);r.background(2,[],electing_actor_ids=['mother']);after=r.ledger.world()[1]
                     self.assertEqual(after['public_history'],before['public_history'])
