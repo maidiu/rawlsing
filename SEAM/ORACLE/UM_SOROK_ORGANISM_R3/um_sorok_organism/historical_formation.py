@@ -3255,11 +3255,10 @@ def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_agg
                 'COENACTMENT_FORMATION_REQUIRES_NEW_LOCAL_RECEIVING_MEANS')
     recurrence=None
     if 'recurrent_configuration_basis_ref' in basis:
-        from .slow_recurrence import recurrent_formation_sources
-        recurrence=_unique([r for r in recurrent_formation_sources(actor,event_ref,experience['ref'])
-                            if r['id']==basis['recurrent_configuration_basis_ref']])
+        from .slow_recurrence import requalify_issued_recurrent_formation
+        recurrence=requalify_issued_recurrent_formation(actor,experience,event_ref,basis['recurrent_configuration_basis_ref'],issued_recurrent_formations)
+        require(any(isinstance(q,dict) and q.get('id')==basis['recurrent_configuration_basis_ref'] for q in issued_recurrent_formations),'UNISSUED_RECURRENT_CONFIGURATION_SOURCE')
         require(recurrence is not None,'UNQUALIFIED_RECURRENT_CONFIGURATION_SOURCE')
-        require(recurrence in issued_recurrent_formations,'UNISSUED_RECURRENT_CONFIGURATION_SOURCE')
         require(set(basis)==required|{'recurrent_configuration_basis_ref'}
                 and set(candidate)=={'kind','form','formation_basis'} and candidate['kind']=='ADD_FORM'
                 and prior_refs==recurrence['prior_episode_refs']

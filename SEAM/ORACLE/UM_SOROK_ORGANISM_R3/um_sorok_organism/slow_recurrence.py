@@ -123,7 +123,7 @@ def _receipt(actor, path, form_stands, origin_clocks):
             'sources':sources}
 
 
-def situated_recurrence_context(actor, experience, event):
+def situated_recurrence_context(actor, experience, event, *, bind_sample=False):
     """Read at most 64 candidate path rows, only on an actual performed course.
 
     Known company and exact local operation are conserved. No inference from
@@ -134,7 +134,7 @@ def situated_recurrence_context(actor, experience, event):
             or experience.get('participated') is not True or type(experience.get('clock')) is not int):
         return []
     return _recurrence_at_receipt(actor,event,experience.get('ref'),experience['clock'],
-                                  experience.get('location'),require_latest=True)
+                                  experience.get('location'),require_latest=True,bind_sample=bind_sample)
 
 
 def world_qualified_recurrent_offers(world,actor,experience,event):
@@ -158,7 +158,7 @@ def world_qualified_recurrent_offers(world,actor,experience,event):
     if not (recurrence_possible or recognition_possible or participation_possible):return [],[],[],[]
     from .historical_formation import world_qualified_formation_view
     view=world_qualified_formation_view(world,actor)
-    context=situated_recurrence_context(view,experience,event) if recurrence_possible else []
+    context=situated_recurrence_context(view,experience,event,bind_sample=True) if recurrence_possible else []
     formations=recurrent_formation_sources(view,event,experience['ref'],hypotheses=context) if context else []
     recognition=possible_symbolic_recognitions(view,experience,event) if recognition_possible else []
     participation=possible_symbolic_participations(view,experience,event) if participation_possible else []
@@ -166,7 +166,7 @@ def world_qualified_recurrent_offers(world,actor,experience,event):
     return context,formations,recognition,participation
 
 
-def _recurrence_at_receipt(actor,event,experience_ref,clock,location,*,require_latest=False):
+def _recurrence_at_receipt(actor,event,experience_ref,clock,location,*,require_latest=False,bind_sample=False,sample_event_refs=None):
     """Same native bounded sample at its actual historical receiving cut.
 
     No replayed or invented experience. The original path and own episode
@@ -188,6 +188,15 @@ def _recurrence_at_receipt(actor,event,experience_ref,clock,location,*,require_l
                   if p.get('own_action') == current.get('own_action') and any(
                       isinstance(p.get(k),dict) and p[k].get('location') == location
                       for k in ('historical_pressure_context_analytic_only','situated_coactivation_analytic_only'))]
+    # Reconstruct exactly the native-issued qualifying roster at its old cut.
+    if sample_event_refs is not None:
+        if (type(sample_event_refs) is not list or not 4<=len(sample_event_refs)<=64
+                or any(type(x) is not str or not x for x in sample_event_refs)
+                or len(set(sample_event_refs))!=len(sample_event_refs)
+                or sample_event_refs[0]!=event):return []
+        selected=set(sample_event_refs[1:])
+        candidates=[p for p in candidates if p.get('event') in selected]
+        if [p.get('event') for p in candidates]!=sample_event_refs[1:]:return []
     if len(candidates) < 3:
         return []
     # Count ambiguous event identities across retained history. Candidate read
@@ -229,6 +238,8 @@ def _recurrence_at_receipt(actor,event,experience_ref,clock,location,*,require_l
         q = _receipt(actor, p, form_stands, origin_clocks)
         if q and q['clock'] < now['clock']:
             rows.append(q)
+    actual_sample=[q['event_ref'] for q in rows]
+    if sample_event_refs is not None and actual_sample!=sample_event_refs:return []
     # Preserve original exact-company hypotheses and their identities.
     local=[q for q in rows if q['perceived_company']==now['perceived_company']]
     out = recurrent_context(local, actor['id'], event, now['clock'])
@@ -241,12 +252,14 @@ def _recurrence_at_receipt(actor,event,experience_ref,clock,location,*,require_l
     # silently truncate a configuration. No additional provider call.
     kept = []
     for hypothesis in out:
+        if bind_sample or sample_event_refs is not None:
+            hypothesis={**hypothesis,'qualified_sample_event_refs':actual_sample}
         if len(canonical(kept+[hypothesis]).encode('utf-8')) <= 24576:
             kept.append(hypothesis)
     return kept
 
 
-def recurrent_formation_sources(owner,event,experience_ref,*,hypotheses=None):
+def recurrent_formation_sources(owner,event,experience_ref,*,hypotheses=None,sample_event_refs=None):
     """Optional further acquisition from genuinely repeated mediation.
 
     Keep a compact identity of the existing recurrence result, not another
@@ -270,7 +283,7 @@ def recurrent_formation_sources(owner,event,experience_ref,*,hypotheses=None):
     if (len(paths)!=1 or len(signs)!=1 or signs[0] not in paths[0].get('received_cue_refs',[])
             or paths[0].get('practical_option_ref')!=ep['selected_practical_option_ref']):return []
     if hypotheses is None:
-        hypotheses=_recurrence_at_receipt(actor,event,experience_ref,clock,ep['location'])
+        hypotheses=_recurrence_at_receipt(actor,event,experience_ref,clock,ep['location'],sample_event_refs=sample_event_refs)
     result=[]
     for q in hypotheses:
         current=q.get('current_receipt',{})
@@ -298,12 +311,24 @@ def recurrent_formation_sources(owner,event,experience_ref,*,hypotheses=None):
            'configuration_digest':digest(q['recurring_configuration']),
            'recurrence_hypothesis_digest':digest(q),
            'sampled_prior_support_count':q['sampled_prior_support_count'],
+           **({'qualified_sample_event_refs':copy(q['qualified_sample_event_refs'])} if 'qualified_sample_event_refs' in q else {}),
            **({'company_variation':copy(q['company_variation'])} if 'company_variation' in q else {}),
            **({'configuration_kind':'EXACT_OPERATIVE_DIRECT_CURRENT_RECURRENCE'}
               if direct else {}),
            'no_automatic_formation_or_new_means':True}
         result.append({'id':stable_id('recurrent_formation_source',b),**b})
     return result
+
+
+def requalify_issued_recurrent_formation(owner,experience,event,source_ref,issued):
+    """Requalify only a unique native-issued exact sample, including legacy."""
+    if not isinstance(issued,(list,tuple)) or experience.get('actor')!=(owner.get('id') if isinstance(owner,dict) else owner.actor):return None
+    rows=[q for q in issued if isinstance(q,dict) and q.get('id')==source_ref]
+    if len(rows)!=1:return None
+    q=rows[0]
+    if q.get('event_ref')!=event or q.get('experience_ref')!=experience.get('ref'):return None
+    candidates=recurrent_formation_sources(owner,event,experience['ref'],sample_event_refs=q.get('qualified_sample_event_refs'))
+    return q if candidates.count(q)==1 else None
 
 
 def recurrent_formation_standing(owner,formation,form=None):
@@ -328,7 +353,7 @@ def recurrent_formation_standing(owner,formation,form=None):
         if (any(not isinstance(v,str) or v.casefold() not in terms for v in form.get('cues',[]))
                 or any(any(not isinstance(v,str) or v.casefold() not in terms for v in t.get('cue_terms',[]))
                        for t in form['tendencies'])):return False
-    return claim in recurrent_formation_sources(owner,formation.get('event'),formation.get('experience_ref'))
+    return claim in recurrent_formation_sources(owner,formation.get('event'),formation.get('experience_ref'),sample_event_refs=claim.get('qualified_sample_event_refs'))
 
 
 def _symbolic_target_basis(formation,site):
@@ -416,7 +441,7 @@ def _symbolic_recognition_target_row(actor,ref,f,site,clock,stands):
          'personal_meaning':semantic,'formation_digest':digest(formation),
          'origin_episode_ref':ep[0]['id'],'origin_event_ref':ep[0]['event_ref'],'origin_clock':ep[0]['clock']}
     if kind=='RECURRENT_CONFIGURATION':
-        hypotheses=_recurrence_at_receipt(actor,b['event_ref'],b['experience_ref'],b['clock'],site)
+        hypotheses=_recurrence_at_receipt(actor,b['event_ref'],b['experience_ref'],b['clock'],site,sample_event_refs=b.get('qualified_sample_event_refs'))
         exact=[q for q in hypotheses if digest(q)==b.get('recurrence_hypothesis_digest')]
         if len(exact)!=1:return None
         return {**row,'recurrent_configuration':copy(exact[0]['recurring_configuration']),
