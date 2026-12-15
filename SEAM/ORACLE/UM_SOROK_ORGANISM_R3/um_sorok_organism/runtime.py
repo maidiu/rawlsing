@@ -904,6 +904,8 @@ class ConstitutiveRuntime:
             for q in [*ensemble_options,*addressed_options,*[a for o in options for a in o.get('practical_alternatives',[])]]:
                 if q.get('singing_course_context') is not None and (requesting_actor is not None or q.get('grounds_status') not in ('AVAILABLE_SINGLE_PROJECT_COURSE','ACTOR_LOCAL_REMUNERATED_CONTRIBUTION')):
                     remove_singing_context(q)
+            from .historical_work_care import apply_remunerated_care_currents
+            apply_remunerated_care_currents(situated,options)
             if requesting_actor is None:annotate_project_free_formation_exercises(actor,situated,options,e.location)
             flat_alternatives=[copy(alt) for o in options
                                for alt in o.get('practical_alternatives',[])]

@@ -15,6 +15,7 @@ class RemuneratedCulturalCourse(unittest.TestCase):
     def arm(self,db,mode,articulation=None,portable=None,generativity=None,spoken=None):
         stage={'action':'WAIT','notice':False,'trial':False,'takeup':False,'routine':False,'choice':None,'affect_phase':None}
         offered=[];seen=[]
+        wagecare=mode.startswith('wagecare_')
         arrears=mode in ('arrears_household','arrears_household_decline')
         standing=mode in ('standing_full','standing_partial','standing_repaid')
         feeding=bool(generativity and generativity.startswith('feed_'))
@@ -36,6 +37,9 @@ class RemuneratedCulturalCourse(unittest.TestCase):
                     self.assertEqual(len(opts),1)
                     return {'task':task,'practical_option_id':opts[0]['option_id'],'speech_intent':'Express a view of singing and wages.'}
                 if p['actor']['id']!='a':return {'task':task,'action':'WAIT'}
+                if stage.get('wagecare'):
+                    rows=[q for q in p['practical_options'] if q.get('project_id')=='particular-care' and q['operation']=='CARE' and q['world_request']['addressed_party_ref']=='nadia']
+                    self.assertEqual(len(rows),1);return {'task':task,'practical_option_id':rows[0]['option_id']}
                 if stage.get('feed_generation'):
                     opts=[q for q in p['practical_options'] if q.get('grounds_status')=='HISTORICALLY_PERFORMED_MATERIAL_FEEDING' and q['world_request']['addressed_party_ref']=='nadia']
                     self.assertEqual(len(opts),1);return {'task':task,'practical_option_id':opts[0]['option_id']}
@@ -75,6 +79,13 @@ class RemuneratedCulturalCourse(unittest.TestCase):
             if task=='development':
                 seen.append((p['actor']['id'],deepcopy(p['experience']['perceived_cues'])))
                 if p['actor']['id']!='a':return {'task':task,'candidates':[]}
+                if stage.get('wagecare'):
+                    rows=p.get('historically_possible_work_care_concerns',[]);stage['wagecare_offers']=deepcopy(rows)
+                    if mode in ('wagecare_decline','wagecare_unpaid'):return {'task':task,'candidates':[]}
+                    q,=rows;self.assertEqual(q['remunerated_singing_course']['kind'],'REMUNERATED_SINGING')
+                    tendencies=[{'action':'SING','polarity':'WITHHOLD'},{'action':'CARE','polarity':'APPROACH'}]
+                    if mode=='wagecare_both':tendencies.append({'action':'SING','polarity':'APPROACH'})
+                    return {'task':task,'candidates':[{'kind':'ADD_FORM','work_care_basis_ref':q['id'],'formation_basis':{'experience_ref':p['experience']['ref'],'cue_refs':[q['care_sign_ref'],q['recipient_presence_ref']],'prior_episode_refs':[q['work_episode_ref']],'source_form_refs':[]},'form':{'id':'wage-care','kind':'TENSION','content':'These actual paid vocal and particular care activities coexist in contradiction.','cues':['nadia'],'enables':['SING','CARE'],'scope':{'locations':['home'],'counterpart':'nadia'},'tendencies':tendencies},'activity_refs':q['project_refs']} ]}
                 if stage.get('speech'):
                     rows=p.get('historically_possible_course_affect_revisions',[])
                     stage['speech_offers']=deepcopy(rows)
@@ -172,6 +183,9 @@ class RemuneratedCulturalCourse(unittest.TestCase):
                 w['public_notices'].append({'id':'later-articulation','location':'workshop','public':True,
                     'effective_from':0,'effective_until':1000,'public_text':words[-1][len('articulation:'):],'public_terms':words})
             people=[adult(a,a.upper()) for a in ('a','b','c')]
+            if wagecare:
+                n=newborn('nadia','Nadia','home');n['body']['comfort']=.1;people.append(n)
+                people[0]['projects']=[{'id':'particular-care','object':'Care for Nadia','means':['CARE'],'addressed_party_ref':'nadia','status':'active'}]
             if spoken:people[1]['projects']=[{'id':'speak-about-work','object':'Share a perspective on expressive work','means':['SPEAK'],'status':'active'}]
             if feeding:
                 people.append(newborn('nadia','Nadia','workshop'))
@@ -203,7 +217,7 @@ class RemuneratedCulturalCourse(unittest.TestCase):
             stage.update(action='SING',notice=True);r.step('a');stage['notice']=False
             stage['trial']=True;self.assertEqual(r.step('a')['attempt'],'SING');stage['trial']=False
             stage['takeup']=True;r.step('a');stage['takeup']=False
-            a=r.ledger.actor('a')[1];self.assertEqual(len(a['projects']),1);pid=a['projects'][0]['id']
+            a=r.ledger.actor('a')[1];self.assertEqual(len(a['projects']),2 if wagecare else 1);pid=next(q['id'] for q in a['projects'] if q.get('means')==['SING'])
             stage.update(choice='ordinary',routine=True)
             for _ in range(3):self.assertEqual(r.step('a')['status'],'PERFORMED')
             stage.update(choice=None,routine=False,action='WAIT')
@@ -231,13 +245,13 @@ class RemuneratedCulturalCourse(unittest.TestCase):
                     elif cut=='notice':ww['public_notices']=[q for q in ww['public_notices'] if q['id']!=notice]
                     elif cut=='practice':aa['practice_exposures']=[]
                     elif cut=='allocation':ww['historical_time_allocations']=[]
-                    else:aa['projects'][0]['takeup_evidence'].pop('ordinary_course_takeup_basis')
+                    else:next(q for q in aa['projects'] if q['id']==pid)['takeup_evidence'].pop('ordinary_course_takeup_basis')
                     self.assertIsNone(remunerated_contribution_basis(ww,aa,pid),cut)
-            stage['choice']='ordinary' if mode=='unpaid' else 'paid'
-            if qualified and mode!='unpaid':
+            stage['choice']='ordinary' if mode in ('unpaid','wagecare_unpaid') else 'paid'
+            if qualified and mode not in ('unpaid','wagecare_unpaid'):
                 with self.assertRaisesRegex(ValueError,'REMUNERATED_CONTRIBUTION'):r.plan('a',target='b')
             seen.clear();result=r.step('a');w2=r.ledger.world()[1]
-            paid=qualified and mode!='unpaid';self.assertEqual(result['attempt'],'SING' if qualified else 'WAIT')
+            paid=qualified and mode not in ('unpaid','wagecare_unpaid');self.assertEqual(result['attempt'],'SING' if qualified else 'WAIT')
             self.assertEqual(result['status'],'PERFORMED');self.assertEqual(w2['sites']['home']['stock'],w['sites']['home']['stock'])
             self.assertEqual(len(w2['material_claims'])-len(w['material_claims']),int(paid))
             if paid:
@@ -291,6 +305,21 @@ class RemuneratedCulturalCourse(unittest.TestCase):
                     self.assertEqual(len(lots),1)
                     self.assertEqual(next(iter(lots.values()))['balance'],amount)
                     self.assertAlmostEqual(w3['accounts']['a'],w['accounts']['a'])
+            if wagecare:
+                stage.update(choice=None,wagecare=True);x=r.step('a');self.assertEqual((x['attempt'],x['status']),('CARE','PERFORMED'))
+                stage['wagecare']=False
+                self.assertEqual(len(stage['wagecare_offers']),int(mode!='wagecare_unpaid'))
+                aa=r.ledger.actor('a')[1];formed=mode in ('wagecare_withhold','wagecare_both');self.assertEqual('wage-care' in aa['forms'],formed)
+                if formed:
+                    from um_sorok_organism.historical_work_care import work_care_standing
+                    b=aa['forms']['wage-care']['historical_formation']['work_care_basis'];self.assertTrue(work_care_standing(aa,b))
+                    cut=deepcopy(aa);next(p for p in cut['evidence_paths'] if p['event']==b['work']['event_ref']).pop('singing_course_context')
+                    self.assertFalse(work_care_standing(cut,b))
+                stage['choice']='paid';before=r.ledger.world()[1]['accounts']['a'];x=r.step('a')
+                self.assertEqual(x['attempt'],'WAIT' if mode=='wagecare_withhold' else 'SING')
+                self.assertEqual(r.ledger.world()[1]['accounts']['a']>before,mode!='wagecare_withhold')
+                stage['choice']='ordinary';before=r.ledger.world()[1]['accounts']['a'];x=r.step('a');self.assertEqual(x['attempt'],'SING');self.assertEqual(r.ledger.world()[1]['accounts']['a'],before)
+                self.assertTrue(r.verify()['valid']);return
             if standing:
                 from um_sorok_organism.standing_earned import PLEDGE,REVIEW as STANDING_REVIEW,BASIS,SLICES
                 from um_sorok_organism.household_reproduction import _history,next_household_boundary
@@ -653,3 +682,8 @@ class RemuneratedCulturalCourse(unittest.TestCase):
         with TemporaryDirectory() as d:
             for arm in ('feed_accept','feed_abstain','feed_unexercised','feed_wrong_target'):
                 with self.subTest(arm=arm):self.arm(Path(d)/arm,'affect','accept',generativity=arm)
+
+    def test_remunerated_singing_care_concern_does_not_inhibit_unpaid_song(self):
+        with TemporaryDirectory() as d:
+            for arm in ('wagecare_withhold','wagecare_both','wagecare_decline','wagecare_unpaid'):
+                with self.subTest(arm=arm):self.arm(Path(d)/arm,arm)
