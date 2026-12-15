@@ -25699,31 +25699,26 @@
   },
   "current_working_candidate": {
     "revision": "NAHAG_R92",
-    "state": "R89_HOSTED_NATIVE_EXECUTED_AND_RAW_ARTIFACT_COLD_AUTHENTICATED",
+    "state": "R92_HOSTED_NATIVE_EXECUTED_AND_RAW_ARTIFACT_COLD_AUTHENTICATED",
     "receipt_path": "SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/R92_RUH/RECEIPT.json",
     "archive_sha256": "12a779825e1386e1a4745cfab00c48848d9998164ba5806e63b6a32d759e0f77",
     "archive_bytes": 213559886,
-    "manifest": "09fbb960f17b6eb172ab6b7b4704694118c4e1743225047eaa1367b450278c63",
-    "db": "3ff1aa6846e1f9a1fcdfc7728336839b67b8d9d0343c83eca3d447f3c1bc652e",
-    "receipt": "7aa4cc3bdac241c02b78143a8192d0107018a5d7c210439a93db5179666a4294",
+    "manifest": "42f76e86b9782b4fa677d54291d992021a3e73bacc8de0d0bd751179328b22f2",
+    "db": "0bd425faf7975e2b2bc5ca715d05186d0cd7935b9c289b0929fd81b193fa9231",
+    "receipt": "61962a4b3ab9d4a0a091433e3926bdd914b6ed247d785c0728de41fcacea98fa",
     "apply_sha256": "6fc32e06d0fde5c9f97fdd7295f9a5c9971b2ca38a2f4b67b9839406ab6f29e4",
     "payloads": 1452,
     "github_transport": {
-      "first_commit": "c44a96c7bdd010cab7c8d9b13f56b318e757d51a",
-      "run": 49453455644,
-      "job": 152232433413,
-      "artifact": 16838911678,
-      "permanent_commit": "b2847935d0c128b736c14ff1243026d05f97e154",
-      "replay_index_blob": "9ae3245f524da807a667323cba012394299e1d8e",
-      "readback_run": 49453455644,
-      "readback_job": 152232433413,
-      "readback": "Fresh hosted artifact download; exact tuple, all 1450 payload hashes, DB integrity/FK0, 49 heads, 8 cold BUILD/IMPACT each, unchanged DB. Full ancestral replay not rerun."
+      "first_commit": "1c8101d9c66396cc10d96f2567b4afad62625392",
+      "run": 49454565364,
+      "job": 152236188774,
+      "artifact": 16839942598,
+      "permanent_commit": "1821983d5618d4be6a019a0db8197aca8aab4594",
+      "replay_index_blob": "957746fd59cb34825ae78429d69dde5a3254b400",
+      "readback_run": 49454565364,
+      "readback_job": 152236188774,
+      "readback": "Fresh raw artifact; all 1452 payloads, integrity/FK0, 49 heads, 8 cold BUILD/IMPACT each; full ancestral replay not rerun."
     },
-    "scope": "Unselected current working candidate; R45 selected separately. Google Drive fresh publication held; full ancestral replay not rerun.",
-    "status": "ACTUAL_NATIVE_WORKING_CANDIDATE_UNSELECTED",
-    "db_sha256": "0bd425faf7975e2b2bc5ca715d05186d0cd7935b9c289b0929fd81b193fa9231",
-    "manifest_sha256": "42f76e86b9782b4fa677d54291d992021a3e73bacc8de0d0bd751179328b22f2",
-    "receipt_sha256": "61962a4b3ab9d4a0a091433e3926bdd914b6ed247d785c0728de41fcacea98fa",
     "counts": {
       "direct": 3255,
       "distribution": {
@@ -25738,13 +25733,7 @@
       "uncompared": 343,
       "versions": 27465
     },
-    "transport": {
-      "carrier": "1821983d5618d4be6a019a0db8197aca8aab4594",
-      "index_blob": "957746fd59cb34825ae78429d69dde5a3254b400",
-      "run": 49454565364,
-      "job": 152236188774,
-      "artifact": 16839942598
-    }
+    "scope": "Unselected current working candidate; R45 selected separately. Google Drive fresh publication held; full ancestral replay not rerun."
   },
   "facseamile_r66_live_consumer_followup": {
     "state": "FACSEAMILE_FIRST_R66_HOSTED_REPLAY_LOG_PASS__C_JOIN_ADVERSE",
@@ -38151,5 +38140,89 @@
     "carrier": "f81976b481ddabcd42cbc7623edfac6478bc9600",
     "run": 49454856395,
     "scope": "Exact HA-C joined 5 test modules normal/-O; no owner edits."
+  },
+  "nahag_r95_hb_native_receiving": {
+    "state": "ACTUAL_BOUNDED_DERIVATIVE_18_OF_18",
+    "owner": "7418aa213b16bbf225d0948282dec437a29e8a1d",
+    "owner_test_blob": "67bdc61b1a37b7c390a12747546039b400d978c6",
+    "carrier": "4c4968674689283465ff1da5dbf9e347aca24892",
+    "run": 49454781025,
+    "jobs": [
+      152236933005,
+      152236933004
+    ],
+    "refusals_normal": [
+      "R95_PAYMENT_WORLD_REFUSED wagecare_withhold",
+      "R95_PAYMENT_WORLD_REFUSED wagecare_both",
+      "R95_PAYMENT_WORLD_REFUSED wagecare_reverse",
+      "R95_PAYMENT_WORLD_REFUSED wagecare_affect",
+      "R95_PAYMENT_WORLD_REFUSED wagecare_affect_withhold",
+      "R95_PAYMENT_WORLD_REFUSED wagecare_carewithhold"
+    ],
+    "refusals_optimized": [
+      "R95_PAYMENT_WORLD_REFUSED wagecare_withhold",
+      "R95_PAYMENT_WORLD_REFUSED wagecare_both",
+      "R95_PAYMENT_WORLD_REFUSED wagecare_reverse",
+      "R95_PAYMENT_WORLD_REFUSED wagecare_affect",
+      "R95_PAYMENT_WORLD_REFUSED wagecare_affect_withhold",
+      "R95_PAYMENT_WORLD_REFUSED wagecare_carewithhold"
+    ],
+    "scope": "Exact original R93 adverse conserved. Changed only the corrupt-world payment-sign cut expectation to explicit R19_UNQUALIFIED_REMUNERATED_WAGE_PROVENANCE refusal; actual living arms and other source cuts retained. Both nine-arm methods pass. No claim ordinary song remains offerable in an invalid whole world.",
+    "receipt": "R95_RUH/EXECUTION_RECEIPT.json"
+  },
+  "nahag_r96_ha_joined_receiving": {
+    "state": "EXACT_OWNER_6_OF_7_METHODS_PASS_EACH_MODE",
+    "owner": "8dd81dcfe8c91ac76fdf550bae3a96d3a37d9014",
+    "carrier": "f81976b481ddabcd42cbc7623edfac6478bc9600",
+    "run": 49454856395,
+    "jobs": [
+      152237181605,
+      152237181311
+    ],
+    "pass": [
+      "reciprocal particular care",
+      "repeated formation life",
+      "preproject world life",
+      "three ordinary vocal source tests"
+    ],
+    "adverse": "Project consequence all four subtests error: missing compared offer at line74 in paired arm, missing later private integration offer at line83 in others.",
+    "normal": [
+      " ... ",
+      " ... ERROR",
+      " ... ERROR",
+      " ... ERROR",
+      " ... ERROR",
+      " ... ok",
+      " ... ok",
+      " ... ok",
+      " ... ok",
+      " ... ok",
+      " ... ok"
+    ],
+    "optimized": [
+      " ... ",
+      " ... ERROR",
+      " ... ERROR",
+      " ... ERROR",
+      " ... ERROR",
+      " ... ok",
+      " ... ok",
+      " ... ok",
+      " ... ok",
+      " ... ok",
+      " ... ok"
+    ],
+    "receipt": "R96_RUH/EXECUTION_RECEIPT.json"
+  },
+  "nahag_r97_private_offer_adverse": {
+    "state": "ACTUAL_READ_ONLY_CAUSAL_DIAGNOSIS_ORIGINAL_ADVERSE_RETAINED",
+    "run": 49455286600,
+    "receipt": "R97_RUH/EXECUTION_RECEIPT.json",
+    "cause": "Standing private comparison exists, but legacy inline private_rehearsal_content yields absent realization_mode. Native compared-form and exercised-private producers require ACTOR_LIMITED_SELF_LANGUAGE. No offers produced; not packet cap (24,283/23,193 raw bytes vs 128000). R98 exercises actual deferred actor-limited realization rather than authoring marker."
+  },
+  "nahag_r98_private_language_preparation": {
+    "state": "EXECUTION_LAUNCHED_NOT_YET_RECEIVED",
+    "carrier": "de477a010facc46850214aa1bb426ef32e6b7728",
+    "scope": "Actual deferred actor-limited private realization, original exact owner test preserved."
   }
 }

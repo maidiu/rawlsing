@@ -1,3 +1,10 @@
+# CURRENT FRONTIER A — R92 native candidate, R94–R97 actual follow-up
+[R92](R92_RUH/RECEIPT.json) remains unselected actual working candidate; 19,965 objects, 27,465 versions, 92,738 bindings; R45 selected, RŪḤ R2 unselected. Corrected mixed R89/R92 pointer fields against authenticated R92 receipt. [R94](R94_RUH/EXECUTION_RECEIPT.json) 14/14 recovered-life arms; [R95](R95_RUH/EXECUTION_RECEIPT.json) 18/18 paid-cultural derivative; original [R93 adverse](R93_RUH/ADVERSE.json) retained. [R96](R96_RUH/EXECUTION_RECEIPT.json) six exact HA methods pass per mode, project consequence fails; [R97](R97_RUH/EXECUTION_RECEIPT.json) localizes absent qualified producer (not cap) to legacy inline private language. R98 actual deferred realization launched, not received. No owner edits, promotion, selected/protected writes or live inference; existing holds conserved. FACSEAMILE first, NAHAG second.
+
+[Frontier](CURRENT_FRONTIER_A.md) · [STATUS](STATUS.json)
+
+---
+
 # NEIGHBOR-MINE — R89 actual common receiving
 [R89 actual receipt](R89_RUH/RECEIPT.json) · [R89 recursive diagnostic](R89_RUH/RECURSIVE_DIAGNOSTIC.md) · [native readback](https://github.com/maidiu/rawlsing/actions/runs/49453455644/job/152232433413) · [R90/R91 queued](https://github.com/maidiu/rawlsing/actions/runs/49453772685). R45 selected; R89 unselected; [Frontier](CURRENT_FRONTIER_A.md) · [STATUS](STATUS.json).
 
