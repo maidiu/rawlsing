@@ -1450,6 +1450,31 @@ jobs:
           python -O -m unittest tests.test_inference_c76_material_vocal_carrier tests.test_inference_c59_material_reconstitution -v || status=$?
           test "$status" = 0
 
+  ie-c76-compound-powers-carrier:
+    if: github.ref_name == 'agent/inference-economy-live-rosters-20261206-r1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 69ca0fbd02df658cfd59ce527596cce2b0a12576
+          persist-credentials: false
+      - name: Exact JOB175 C76-J heterogeneous compound powers and material concern carrier
+        working-directory: SEAM/ORACLE/UM_SOROK_ORGANISM_R3
+        run: |
+          test "$(git rev-parse HEAD)" = "69ca0fbd02df658cfd59ce527596cce2b0a12576"
+          test "$(git hash-object modern_generation_port_r28.py)" = "a4c79b9838e226df426dcf37e9de10dad202caed"
+          test "$(git hash-object um_sorok_organism/inference_handoffs.py)" = "cf0c91f030108d43aae8c256421c77f3377c2fe1"
+          test "$(git hash-object tests/test_inference_c76_compound_powers_carrier.py)" = "8b78e9bc92fdf7626a91bfdf2b32a7a170f7a2dc"
+          test "$(git hash-object tests/test_convergence_c66_heterogeneous_formation.py)" = "95b146351507d692fe44f67b92d91e117f3b17f5"
+          test "$(git hash-object tests/test_convergence_c69_compound_care.py)" = "fe261e87713293c7fb4992c847dd14b7496109ca"
+          test "$(git hash-object tests/test_convergence_c70_cultural_compound.py)" = "5ac95dff8eb29f301c1a94ac65eb40f70bd2c84b"
+          export PYTHONPATH="$PWD:$PWD/tests:$GITHUB_WORKSPACE/SEAM/NEIGHBORMULCH:$GITHUB_WORKSPACE/SEAM/NEIGHBORMULCH/tests:$GITHUB_WORKSPACE/WORKER_RETURNS/SOROK-P6-ONE-LIVING-HOUSE-R1"
+          status=0
+          python -m unittest tests.test_inference_c76_compound_powers_carrier -v || status=$?
+          python -O -m unittest tests.test_inference_c76_compound_powers_carrier -v || status=$?
+          test "$status" = 0
+
   h16-r23:
     if: github.ref_name == 'agent/inference-economy-h16-r23-convergence-20261205-r1'
     runs-on: ubuntu-latest
