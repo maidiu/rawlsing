@@ -68,6 +68,8 @@ def materialize(actor,world):
     vocal_refs=qualified_vocal_livelihood_source_refs(world,actor)
     from .historical_work_care import qualified_recurrent_work_care_refs
     recurrent_care_refs=qualified_recurrent_work_care_refs(world,actor)
+    from .historical_new_direction import qualified_relief_direction_refs
+    relief_direction_refs=qualified_relief_direction_refs(world,actor)
     care_orientations=projected_regulation_orientations(world,actor)
     from .household_reproduction import qualified_household_cargo_course_refs
     household_refs=qualified_household_cargo_course_refs(world,actor)
@@ -102,6 +104,7 @@ def materialize(actor,world):
         qualified_household_cargo_course_refs=household_refs,
         qualified_vocal_livelihood_source_refs=vocal_refs,
         qualified_recurrent_work_care_refs=recurrent_care_refs,
+        qualified_relief_direction_refs=relief_direction_refs,
         qualified_statement_method_revision_refs=statement_refs,
         qualified_statement_method_application_refs=application_refs,
         qualified_statement_method_course_refs=course_refs,

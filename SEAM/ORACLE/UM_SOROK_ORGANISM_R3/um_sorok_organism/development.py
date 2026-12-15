@@ -37,7 +37,7 @@ from .social_vocal_development import admit_vocal_coordination
 from .prospective_horizon import record_possible_end_trial
 from .unintended_goods import (possible_unintended_goods, qualify_incidental_object_takeup,
                                possible_cross_object_significance)
-from .historical_new_direction import possible_independent_directions, KIND as DIRECTION_KIND
+from .historical_new_direction import possible_independent_directions, is_direction_basis
 from .functional_correspondence import (admit_functional_correspondence,
                                          admit_functional_revision)
 from .material_investments import admit_material_investment
@@ -744,7 +744,7 @@ def _admit_in_place(actor,experience,event_ref,candidates,*,issued_relation_revi
                     and q['world_material_object_ref']==origin_object]
                 if len(matches)!=1 or any(x not in ('INSPECT','REPAIR') for x in possible):
                     raise InvalidDevelopment('INCIDENTAL_END_SOURCE_NOT_QUALIFIED')
-                if matches[0].get('relation_kind')==DIRECTION_KIND and possible!=['INSPECT','REPAIR']:
+                if is_direction_basis(matches[0]) and possible!=['INSPECT','REPAIR']:
                     raise InvalidDevelopment('NEW_DIRECTION_REQUIRES_QUALIFIED_EXPLORATORY_AND_PRACTICAL_MEANS')
                 end['incidental_object_end_basis']=copy(matches[0])
             if c.get('ordinary_course_end_basis') is not None:

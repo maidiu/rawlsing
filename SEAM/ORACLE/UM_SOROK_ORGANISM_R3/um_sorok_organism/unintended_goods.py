@@ -134,8 +134,8 @@ def qualify_incidental_object_takeup(actor, experience, event_ref, end):
     basis=end.get('incidental_object_end_basis')
     if type(basis) is not dict or experience.get('actor')!=actor.get('id'):
         return None
-    from .historical_new_direction import KIND,qualify_direction_takeup
-    if basis.get('relation_kind')==KIND:
+    from .historical_new_direction import is_direction_basis,qualify_direction_takeup
+    if is_direction_basis(basis):
         return qualify_direction_takeup(actor,experience,event_ref,end)
     obj=basis['world_material_object_ref']
     if (experience.get('status')!='PERFORMED'
