@@ -42,6 +42,7 @@ def solve(blocks,material,choices,*,offers,budget,cell_budget,on_possible):
     for solver in (outer,inner): solver.set(timeout=10000)
     x,y,slots,placed,usage,am,bm={},{},{},{},{},{},{}
     focus_by_pool=[]; snapshots=[]; frames=set(); bearers=set(); sources=[]; size=0; assignment_size=0
+    expected_rows=None
     def snapshot(study,axes):
         basis,domains,bounds=study.evidence()
         return basis,{k:tuple(v) for k,v in domains.items()},tuple(bounds),tuple(
@@ -77,15 +78,20 @@ def solve(blocks,material,choices,*,offers,budget,cell_budget,on_possible):
         if cost!=cost2: raise Held('unmatched law compilation')
         size+=cost
         outer.add(*left,*right); inner.add(*left,*right)
-        local_slots={}; row_ids=set()
+        local_slots={}; row_ids=set(); seen_scopes=set()
         for i,f,m in block.rows:
-            scope=f.prefix.record.scope if f.prefix is not None else f.scope
+            # A Field reader can bind a materialized prefix directly; a
+            # Horizon reader binds each expanded prefix to its root model.
+            scope=f.scope if f.scope in root_models else (
+                f.prefix.record.scope if f.prefix is not None else f.scope)
             if root_models.get(scope)!=m or i in row_ids:
                 raise Held('unbound or duplicate law row')
-            row_ids.add(i)
+            row_ids.add(i); seen_scopes.add(scope)
             for r,links in _slots(f,m,focus,u).items():
                 local_slots.setdefault(r,[]).extend((k if i is None else (i,k),cells) for k,cells in links)
-        if set(local_slots)!=declared_bearers: raise Held('incomplete bearer rows in law block')
+        if expected_rows is None: expected_rows=row_ids
+        if row_ids!=expected_rows or seen_scopes!=set(root_models) or set(local_slots)!=declared_bearers:
+            raise Held('incomplete history or bearer rows in law block')
         if any(k not in choices for links in local_slots.values() for k,_ in links):
             raise Held('unbound material choice in law block')
         tagged={(name,c):t for c,t in u.items()}
