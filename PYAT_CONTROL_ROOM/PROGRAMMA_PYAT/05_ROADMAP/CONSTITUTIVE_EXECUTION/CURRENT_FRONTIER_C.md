@@ -1,4 +1,4 @@
-# CURRENT FRONTIER C — CONTINUING R4.1 / C60
+# CURRENT FRONTIER C — CONTINUING R4.1 / C61
 2026-12-15 | Principal-selected continuing C lane. [C01–54 exact predecessor frontier](https://github.com/maidiu/rawlsing/blob/8223edcfc3e0463831dab9c2c16a87d8250e9b82/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/CURRENT_FRONTIER_C.md); all earlier receipts and adverse evidence conserved.
 
 ## Actual common and independent receiving
@@ -22,11 +22,14 @@ Common A53 f68fee9ef57d5cd0a07b7e573a170eb7664762cd. A50 actual C48 native retai
 ## C60 — learned successor origin validation
 [Receipt](https://github.com/maidiu/rawlsing/blob/5e1b0523864f89002c9a01aef471efe1e9d2f224/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/C/C60_RECEIPT.md) blob b7181253d4b518a46c25c7ec3161ccaf84b17c09. Actual owner reciprocal discovery and C58 successor feedback tested together under controlled panel boundary, changed-origin refusal. 46 bounded regression passes 9.47s. No new compiler. Test 2cb7afbd002397f8c3f3bd1d88f17aca112eeaf4; native cold-retained D21/C48 court 334757eda35d099f51abc6be48a63dcb32664ef5 syntax-compiled, NOT_RUN. One C55–60 exact successor routed to common owner A/B; native C56 and C60 remain to execute in existing closure.
 
+## C61 — continuing observed institutional itinerary
+[Receipt](https://github.com/maidiu/rawlsing/blob/1e4189ad744e3aa1c6c684945092345706235071/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/C/C61_RECEIPT.md) blob b35e5584c1345aef8ff27ab2a8117469f85f6648. Exact owner replay of multi-successor itinerary from root, rederive prior inquiry rather than consume saved intermediate Field; preserve answer dates and complete prior admitted prefix, support contraction. Two successor court, omitted prior answer refusal and corrupted intermediary solver isolation. Actual 47 bounded tests 9.93s, helper 325fe05dfeb513338edaec42cfcd7c7efe121cec, test 9d0c4830a4a01577784902458feef2e847d68db0, kernel unchanged 305cc95b1f483fe822d77ae15a886cc1db936bb6. Learned multi-step wrapper not separately executed; native/official/independent NOT_RUN. 
+
 ## Next
 Actual C56 native M1–M5/D19 court and retained institutional continuation through existing owner/common replay; reconcile A/B and D20, then substantive economy and original-qualified reader. C58 observed succession feedback available. No duplicate solver/census or invented crosswalk.
 
 ## Custody
-C lane only expected-head checks, A sole common writer. MASTRA 6fa7bfa24012f7a991f3407c9104c99f61b32bdd, protected PRE-MAIN a75b49ea80fbcd4c50654b982efce18009090687. OATH opening and prior canonical sources preserved; full canonical/paired/native reconciliation held, C worker not HQ. #1527 common, #1446 paired evidence. A53 proposal only. C11 separate, seven baseline locks, FORGE/FF native pause, source/science/actor rights unchanged. HQ_CURRENTNESS_HOLD exact Drive/Library mirrors C23–60 plus inherited C17–20/C22; official/native/protected/paired receiving. No MINE-dependent action. Native/strategy NO_CHANGE.
+C lane only expected-head checks, A sole common writer. MASTRA 6fa7bfa24012f7a991f3407c9104c99f61b32bdd, protected PRE-MAIN a75b49ea80fbcd4c50654b982efce18009090687. OATH opening and prior canonical sources preserved; full canonical/paired/native reconciliation held, C worker not HQ. #1527 common, #1446 paired evidence. A53 proposal only. C11 separate, seven baseline locks, FORGE/FF native pause, source/science/actor rights unchanged. HQ_CURRENTNESS_HOLD exact Drive/Library mirrors C23–61 plus inherited C17–20/C22; official/native/protected/paired receiving. No MINE-dependent action. Native/strategy NO_CHANGE.
 
 TO YOU: ACTION NONE.
 MY STATE: CONTINUE.
