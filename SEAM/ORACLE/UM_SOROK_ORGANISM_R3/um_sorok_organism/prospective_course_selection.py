@@ -31,7 +31,17 @@ def prospective_course_packet(world,actor,days):
             from .prospective_course_statement import received_course_history,received_predecessor_remunerated_courses
             history=received_course_history(world,actor,q['location'],q['source_ref'])
             predecessor=received_predecessor_remunerated_courses(world,actor,q) if q.get('remunerated_period_basis') else []
-            offered.append({'scope':scope,'option':copy(q),
+            particular={}
+            if q['operation']=='FEED':
+                # The option already qualifies against the actual own project
+                # and its recipient. Do not disclose the child's own history.
+                source=world.get('routine_source_registry',{}).get(q['source_ref'],{})
+                recipient=source.get('process',{}).get('recipient')
+                if (source.get('actor')!=actor['id'] or type(recipient) is not str
+                        or not recipient or recipient==actor['id']):
+                    raise ValueError('PROSPECTIVE_PARTICULAR_CARE_SOURCE')
+                particular={'particular_care_recipient_ref':recipient}
+            offered.append({'scope':scope,'option':copy(q),**particular,
                             'psychodynamic_status':o.get('psychodynamic_status','NO_RECORDED_OPPOSED_CURRENT'),
                             'opposed_currents':copy(o.get('opposed_currents',{})),
                             **({'own_received_course_history':history} if history else {}),

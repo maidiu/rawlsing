@@ -11,7 +11,7 @@ from um_sorok_organism.ordinary_occasions import drop_in_ref
 from um_sorok_organism.labor_dependency import CONTRIBUTION_POLICY,remunerated_contribution_basis
 
 class RemuneratedCulturalCourse(unittest.TestCase):
-    def arm(self,db,mode,articulation=None,portable=None,generativity=None,spoken=None,period_revision=None,period_continuation=None,care_receipt=False):
+    def arm(self,db,mode,articulation=None,portable=None,generativity=None,spoken=None,period_revision=None,period_continuation=None,care_receipt=False,care_checkpoint=None):
         stage={'action':'WAIT','notice':False,'trial':False,'takeup':False,'routine':False,'choice':None,'affect_phase':None}
         offered=[];seen=[]
         coarse_paid=mode.startswith('coarse_paid')
@@ -676,15 +676,42 @@ class RemuneratedCulturalCourse(unittest.TestCase):
                     # The subsequent actual choice receives the prior paid
                     # shortfall only through the actor's own inspection.
                     stage['coarse_after_receipt']=True
-                    subsequent=r.background(2,[],electing_actor_ids=['a']);nextp=subsequent['period']
+                    if care_checkpoint:
+                        from modern_generation_port_r28 import ModernDevelopmentOwner,policy_check,bind_prospective_policy
+                        from developmental_recursion.contracts import EventProposal,RecursionRefusal
+                        from um_sorok_organism.prospective_course_selection import prospective_course_packet
+                        packet=prospective_course_packet(ww,a,2)
+                        rule={'scope':'ORDINARY_OWN','operation':'FEED','course':'OTHER',
+                              'recipient_ref':'b' if care_checkpoint=='wrong_child' else 'nadia',
+                              'received_provision':{'result':'SHORTFALL' if care_checkpoint=='wrong_result' else 'FULL_DELIVERY'}}
+                        care_option,=[q for q in packet['options'] if q['scope']=='ORDINARY_OWN' and q['option']['operation']=='FEED']
+                        self.assertEqual(care_option['particular_care_recipient_ref'],'nadia')
+                        self.assertEqual(bind_prospective_policy([rule],packet),[care_option['option']['option_id']] if care_checkpoint=='match' else [])
+                        bad=deepcopy(packet);next(q for q in bad['options'] if q['option']['option_id']==care_option['option']['option_id']).pop('own_received_course_history')
+                        self.assertEqual(bind_prospective_policy([rule],bad),[])
+                        with self.assertRaises(RecursionRefusal):policy_check({'prospective_courses':[{k:v for k,v in rule.items() if k!='recipient_ref'}]})
+                        with self.assertRaises(RecursionRefusal):policy_check({'prospective_courses':[{**rule,'operation':'SING'}]})
+                        owner=ModernDevelopmentOwner(r,'a',str(Path(db).with_suffix('.carecheckpoint')),sourcefree_attested=True)
+                        try:
+                            before=owner.snapshot()
+                            own={'actions':[{'action':'WAIT'}],'prospective_courses':[rule,{'scope':'ORDINARY_OWN','operation':'SING','course':'OTHER'}]}
+                            proposal=EventProposal('care-delivery-conditioned',before.clock+3,'CONTINUE_ACTOR_LIFE',
+                                (owner.source_ref,),('a',),{'policies':{'a':own}},{'mode':'ACTUAL','span':2})
+                            result=owner.realize('care-delivery-conditioned',proposal,before)
+                            self.assertEqual(result.status,'REALIZED')
+                            subsequent=result.objective['interval']
+                        finally:owner.close()
+                    else:subsequent=r.background(2,[],electing_actor_ids=['a'])
+                    nextp=subsequent['period']
                     nextsettled,=subsequent['prospective_course_material_settlements']
                     outcomes={q['source_ref']:q['status'] for q in nextsettled['outcomes']}
                     self.assertEqual(outcomes[ref],'NOT_ELECTED')
-                    self.assertEqual(len(nextp['processes']),2 if care_receipt else 1)
+                    elected_care=care_receipt and care_checkpoint not in ('wrong_child','wrong_result')
+                    self.assertEqual(len(nextp['processes']),2 if elected_care else 1)
                     self.assertEqual(len([q for q in nextp['processes'] if q['kind']=='QUALIFIED_ROUTINE_PRACTICE']),1)
                     self.assertEqual(len(nextp['supported_practice_doses']),1)
                     self.assertEqual(nextp['supported_practice_doses'][0]['supported_hours'],1. if period_revision=='accept' and not care_receipt else 2.)
-                    if care_receipt:
+                    if elected_care:
                         after=r.ledger.world()[1]
                         care,=[q for q in after['material_provisioning_periods'] if q['id'] in nextp['material_feeding_period_refs']]
                         self.assertEqual(care['recipient'],'nadia')
@@ -692,6 +719,9 @@ class RemuneratedCulturalCourse(unittest.TestCase):
                         self.assertEqual(care['consumed_food_units'],1.)
                         self.assertEqual(care['uncovered_food_units'],0. if period_revision=='accept' else 1.)
                         self.assertEqual(after['holdings']['a']['food'],0.)
+                    elif care_receipt:
+                        self.assertEqual(nextp['material_feeding_period_refs'],[])
+                        self.assertEqual(r.ledger.world()[1]['holdings']['a']['food'],1.)
                     if period_revision:
                         from um_sorok_organism.prospective_course_statement import statement_revision_standing
                         aa=r.ledger.actor('a')[1]
@@ -712,7 +742,8 @@ class RemuneratedCulturalCourse(unittest.TestCase):
                             self.assertFalse(statement_revision_standing(r.ledger.world()[1],bad,rev))
                     nextw=r.ledger.world()[1];self.assertEqual(nextw['accounts'],ww['accounts'])
                     self.assertEqual(nextw['wage_labor_periods'],ww['wage_labor_periods'])
-                    self.assertEqual(nextw['public_history'],ww['public_history'])
+                    if care_checkpoint:self.assertEqual(nextw['public_history'][:len(ww['public_history'])],ww['public_history'])
+                    else:self.assertEqual(nextw['public_history'],ww['public_history'])
                 self.assertTrue(r.verify()['valid']);return
             if wagecare:
                 if crossaffect:
@@ -1205,6 +1236,12 @@ class RemuneratedCulturalCourse(unittest.TestCase):
             for arm in ('accept','abstain','forge'):
                 with self.subTest(arm=arm):
                     self.arm(Path(d)/arm,'coarse_paid_elected_shortfall',period_revision=arm,care_receipt=True)
+
+    def test_checkpoint_can_condition_particular_feeding_on_own_delivery_receipt(self):
+        with TemporaryDirectory() as d:
+            for arm in ('match','wrong_child','wrong_result'):
+                with self.subTest(arm=arm):
+                    self.arm(Path(d)/arm,'coarse_paid_elected_shortfall',period_revision='abstain',care_receipt=True,care_checkpoint=arm)
 
     def test_expired_paid_window_history_can_inform_distinct_successor_election(self):
         with TemporaryDirectory() as d:
