@@ -1,0 +1,314 @@
+{
+  "state": "INDEPENDENT_NATIVE_CONTROLLED_CALLBACK_BOTH_MODES_PASS",
+  "source": "20011085314017b997bc0ec93e328d0b5980ce02",
+  "source_test_blob": "b994f170383a513a00821eed4067e0c22929b7d6",
+  "driver_blob": "54365dd173f975caed83b89f88f66eab0a64401c",
+  "carrier": "6b44ebf0e86e3b63ed1e5d2fb6eaff30609e68a1",
+  "run": 49443257932,
+  "jobs": [
+    152197774921,
+    152197775394
+  ],
+  "six_arms_each_mode": [
+    {
+      "adult_basis": null,
+      "adult_formed": false,
+      "adult_packets": [
+        {
+          "cues": [
+            [
+              "performed_signal",
+              "nadia"
+            ],
+            [
+              "performed_care",
+              "mother"
+            ],
+            [
+              "coactor_present",
+              "father"
+            ],
+            [
+              "coactor_present",
+              "nadia"
+            ],
+            [
+              "coactor_present",
+              "neighbor"
+            ]
+          ],
+          "eligible_signs": 0,
+          "own_action": "CARE",
+          "status": "PERFORMED"
+        }
+      ],
+      "child_formed": true,
+      "mode": "responded",
+      "source": "NONE",
+      "world_digest": "937d74234dde11f3a316365fcf8617c059455a8afded7303b3e928ee67693278"
+    },
+    {
+      "adult_basis": null,
+      "adult_formed": false,
+      "adult_packets": [
+        {
+          "cues": [
+            [
+              "performed_signal",
+              "nadia"
+            ],
+            [
+              "performed_care",
+              "mother"
+            ],
+            [
+              "coactor_present",
+              "father"
+            ],
+            [
+              "coactor_present",
+              "nadia"
+            ],
+            [
+              "coactor_present",
+              "neighbor"
+            ]
+          ],
+          "eligible_signs": 0,
+          "own_action": "CARE",
+          "status": "PERFORMED"
+        }
+      ],
+      "child_formed": false,
+      "mode": "responded_decline",
+      "source": "NONE",
+      "world_digest": "937d74234dde11f3a316365fcf8617c059455a8afded7303b3e928ee67693278"
+    },
+    {
+      "adult_basis": {
+        "actor": "mother",
+        "clock": 5,
+        "cue_terms": [
+          "joint_activity_performed",
+          "performed_signal",
+          "signal"
+        ],
+        "current_cue_ref": "cue_eb4f2a061478cfce",
+        "current_event_ref": "objective_3070134da05e5004",
+        "current_experience_ref": "experience_be72c380e56dc598",
+        "episode_digest": "0b23abb2a0a582400799b7eb1fe6aed923d9dcc0a33ef973919c68af040d90db",
+        "formation_source": "LIVED_FORM_AFFECT",
+        "location": "workshop",
+        "not_conscious_reason_or_world_fact": true,
+        "object_affect_ref": null,
+        "path_digest": "abaa092acb7db36d01f3b9d95932d5ee330da60d32804ea3ce7701fa0768d68f",
+        "private_comparison_ref": null,
+        "source_kind": "RECEIVED_SIGN"
+      },
+      "adult_formed": true,
+      "adult_packets": [
+        {
+          "cues": [
+            [
+              "performed_signal",
+              "nadia"
+            ],
+            [
+              "performed_care",
+              "mother"
+            ],
+            [
+              "coactor_present",
+              "father"
+            ],
+            [
+              "coactor_present",
+              "nadia"
+            ],
+            [
+              "coactor_present",
+              "neighbor"
+            ]
+          ],
+          "eligible_signs": 1,
+          "own_action": "CARE",
+          "status": "PERFORMED"
+        }
+      ],
+      "child_formed": true,
+      "mode": "responded",
+      "source": "CHILD",
+      "world_digest": "937d74234dde11f3a316365fcf8617c059455a8afded7303b3e928ee67693278"
+    },
+    {
+      "adult_basis": {
+        "actor": "mother",
+        "clock": 5,
+        "cue_terms": [
+          "joint_activity_performed",
+          "performed_signal",
+          "signal"
+        ],
+        "current_cue_ref": "cue_eb4f2a061478cfce",
+        "current_event_ref": "objective_3070134da05e5004",
+        "current_experience_ref": "experience_be72c380e56dc598",
+        "episode_digest": "0b23abb2a0a582400799b7eb1fe6aed923d9dcc0a33ef973919c68af040d90db",
+        "formation_source": "LIVED_FORM_AFFECT",
+        "location": "workshop",
+        "not_conscious_reason_or_world_fact": true,
+        "object_affect_ref": null,
+        "path_digest": "abaa092acb7db36d01f3b9d95932d5ee330da60d32804ea3ce7701fa0768d68f",
+        "private_comparison_ref": null,
+        "source_kind": "RECEIVED_SIGN"
+      },
+      "adult_formed": true,
+      "adult_packets": [
+        {
+          "cues": [
+            [
+              "performed_signal",
+              "nadia"
+            ],
+            [
+              "performed_care",
+              "mother"
+            ],
+            [
+              "coactor_present",
+              "father"
+            ],
+            [
+              "coactor_present",
+              "nadia"
+            ],
+            [
+              "coactor_present",
+              "neighbor"
+            ]
+          ],
+          "eligible_signs": 1,
+          "own_action": "CARE",
+          "status": "PERFORMED"
+        }
+      ],
+      "child_formed": false,
+      "mode": "responded_decline",
+      "source": "CHILD",
+      "world_digest": "937d74234dde11f3a316365fcf8617c059455a8afded7303b3e928ee67693278"
+    },
+    {
+      "adult_basis": {
+        "actor": "mother",
+        "clock": 5,
+        "cue_terms": [
+          "care",
+          "independent_coactor_contribution",
+          "performed_care"
+        ],
+        "current_cue_ref": "cue_f396b96c59e5f336",
+        "current_event_ref": "objective_3070134da05e5004",
+        "current_experience_ref": "experience_be72c380e56dc598",
+        "episode_digest": "0b23abb2a0a582400799b7eb1fe6aed923d9dcc0a33ef973919c68af040d90db",
+        "formation_source": "LIVED_FORM_AFFECT",
+        "location": "workshop",
+        "not_conscious_reason_or_world_fact": true,
+        "object_affect_ref": null,
+        "path_digest": "abaa092acb7db36d01f3b9d95932d5ee330da60d32804ea3ce7701fa0768d68f",
+        "private_comparison_ref": null,
+        "source_kind": "RECEIVED_SIGN"
+      },
+      "adult_formed": true,
+      "adult_packets": [
+        {
+          "cues": [
+            [
+              "performed_signal",
+              "nadia"
+            ],
+            [
+              "performed_care",
+              "mother"
+            ],
+            [
+              "coactor_present",
+              "father"
+            ],
+            [
+              "coactor_present",
+              "nadia"
+            ],
+            [
+              "coactor_present",
+              "neighbor"
+            ]
+          ],
+          "eligible_signs": 1,
+          "own_action": "CARE",
+          "status": "PERFORMED"
+        }
+      ],
+      "child_formed": true,
+      "mode": "responded",
+      "source": "OWN_CARE",
+      "world_digest": "937d74234dde11f3a316365fcf8617c059455a8afded7303b3e928ee67693278"
+    },
+    {
+      "adult_basis": {
+        "actor": "mother",
+        "clock": 5,
+        "cue_terms": [
+          "care",
+          "independent_coactor_contribution",
+          "performed_care"
+        ],
+        "current_cue_ref": "cue_f396b96c59e5f336",
+        "current_event_ref": "objective_3070134da05e5004",
+        "current_experience_ref": "experience_be72c380e56dc598",
+        "episode_digest": "0b23abb2a0a582400799b7eb1fe6aed923d9dcc0a33ef973919c68af040d90db",
+        "formation_source": "LIVED_FORM_AFFECT",
+        "location": "workshop",
+        "not_conscious_reason_or_world_fact": true,
+        "object_affect_ref": null,
+        "path_digest": "abaa092acb7db36d01f3b9d95932d5ee330da60d32804ea3ce7701fa0768d68f",
+        "private_comparison_ref": null,
+        "source_kind": "RECEIVED_SIGN"
+      },
+      "adult_formed": true,
+      "adult_packets": [
+        {
+          "cues": [
+            [
+              "performed_signal",
+              "nadia"
+            ],
+            [
+              "performed_care",
+              "mother"
+            ],
+            [
+              "coactor_present",
+              "father"
+            ],
+            [
+              "coactor_present",
+              "nadia"
+            ],
+            [
+              "coactor_present",
+              "neighbor"
+            ]
+          ],
+          "eligible_signs": 1,
+          "own_action": "CARE",
+          "status": "PERFORMED"
+        }
+      ],
+      "child_formed": false,
+      "mode": "responded_decline",
+      "source": "OWN_CARE",
+      "world_digest": "937d74234dde11f3a316365fcf8617c059455a8afded7303b3e928ee67693278"
+    }
+  ],
+  "normal_optimized_equal": true,
+  "scope": "Callback-only derivative of exact H520 test, no owner code change. Adult NONE/CHILD/OWN_CARE crossed with child formation/decline; same world in all six. Adult forms exact distinct received sign basis, actor-local standing and no child ownership. Generic received-sign scope location only; no evidence yet of particular-child recruitment, later elected activity, adult prior acquired parent spine, parent backfill or full reciprocal life."
+}
