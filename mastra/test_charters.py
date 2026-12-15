@@ -322,7 +322,7 @@ def test_shared_answers_for_guarantees_only():
         proof = estates(**case, method=partial(symbolic, roles=EITHER))
         channels = tuple(Disclosure(q,2,"desk","roll") for q in proof.filings)
         if extra==1:
-            channels = (*channels[:-1],replace(channels[-1],via=("copy",)))
+            channels = (*channels[:-1],replace(channels[-1],at=3,via=("copy",)))
         search = partial(search_disclosures, roles=EITHER, channels=channels,
                          admitted_channels=channels, correspondence="one continuing desk",
                          offices=dict.fromkeys(proof.formation.field.rules,"desk"))
