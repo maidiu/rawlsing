@@ -1,8 +1,8 @@
-name: M2 H589 RUH particular care affect and elected co-regulation
+name: M2 FARE-1 independent changing material terms
 on:
   push:
     branches:
-      - agent/soracle-m2-h435-h436-detached-execution-20261213-r1
+      - agent/soracle-m2-fare-succession-20261215-r1
     paths:
       - '.github/workflows/soracle-m2-h435-h436-detached-receipt.yml'
 permissions:
@@ -14,17 +14,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: fe85be24869c0207165124a3239aa5b5f66df824
+          ref: 015b183e6a4a18b5ad85c5a855d26f2dfdb6d144
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - name: exact immutable candidate
         run: |
-          test "$(git rev-parse HEAD)" = fe85be24869c0207165124a3239aa5b5f66df824
-          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/ordinary_route_interruptions.py)" = 4f1049ad01e6396d4f2405d976f917318fba77a0
-          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/ordinary_mobility.py)" = 889ed770a121f23db43cfa10ad223b9dcaa527f1
-          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py)" = e43747f8a1f6296fa7381f47af66052ac16588e7
+          test "$(git rev-parse HEAD)" = 015b183e6a4a18b5ad85c5a855d26f2dfdb6d144
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/ordinary_route_interruptions.py)" = 4b6edc61ba951428c86c98e62975b0fc861e734c
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/ordinary_mobility.py)" = 69b09ac4b63d71ee86dc133f2b629539ca1edbf8
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py)" = a711c0335cf57e2da4f5482e09ecddcb3aa30e19
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h435_dynamic_carrier_route.py)" = ae15cc75205883dc7615e889d843368499e58b98
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h438_new_carrier_route.py)" = 8a127f3fd2c936f764ca83f338695e03dfa237ac
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/world.py)" = 1df3e764b90be69f02218da9b052a210bf7929b4
@@ -65,13 +65,14 @@ jobs:
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h573_aggregate_particular_care_affect.py)" = ba94b900bfe570a77cccaf3c7a04116f54ca916e
           test "$(git rev-parse HEAD:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h579_particular_care_course_meaning.py)" = "1f8698181639502d87b34bc44551e78ef773ca2d"
           test "$(git rev-parse HEAD:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/inference_handoffs.py)" = "f2b09ef726b99acf4b6d486ed21d80372b3016ed"
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_m2_fare_succession.py)" = 81e59103770e513203d4be63f769f093715766a5
       - name: exact native causal tests and mobility cultural regression
         working-directory: SEAM/ORACLE/UM_SOROK_ORGANISM_R3
         env:
           PYTHONPATH: ".:tests"
         run: |
           set +e
-          tests=(tests.test_h579_particular_care_course_meaning tests.test_h573_aggregate_particular_care_affect tests.test_h13_m1_work_care tests.test_co_regulation_r14 tests.test_plural_care_paths_r15 tests.test_h509_received_care_reconstitution tests.test_m1_particular_received_care_affect tests.test_ha_anonymous_care_affect tests.test_h25_m1_affect_generativity tests.test_ag104r_remunerated_cultural_course tests.test_h477_ruh_material_acquisition tests.test_h12_m2_distributed_practice tests.test_h78_m2_released_plural_practice tests.test_h475_particular_shortfall tests.test_h471_shortfall_meaning tests.test_h465_experienced_shortfall tests.test_h459_standing_earned_household tests.test_h453_compressed_earned_means tests.test_h443_particular_earned_cash tests.test_h417_changing_wage_life tests.test_labor_dependency_r19 tests.test_h441_public_notice_composition tests.test_ha_inspected_alternative_market tests.test_convergence_prospective_public_notice tests.test_h342_prospective_stock_input_notice tests.test_h438_new_carrier_route tests.test_h435_dynamic_carrier_route tests.test_h421_paid_ordinary_mobility tests.test_h39_m2_dependent_mobility tests.test_h253_dependent_transport_reception tests.test_h425_received_other_cultural_course tests.test_h429_cultural_meaning_recurrence tests.test_h423_irregular_cultural_life tests.test_h130_ordinary_cultural_series tests.test_h40_m2_household_reproduction)
+          tests=(tests.test_m2_fare_succession tests.test_h579_particular_care_course_meaning tests.test_h573_aggregate_particular_care_affect tests.test_h13_m1_work_care tests.test_co_regulation_r14 tests.test_plural_care_paths_r15 tests.test_h509_received_care_reconstitution tests.test_m1_particular_received_care_affect tests.test_ha_anonymous_care_affect tests.test_h25_m1_affect_generativity tests.test_ag104r_remunerated_cultural_course tests.test_h477_ruh_material_acquisition tests.test_h12_m2_distributed_practice tests.test_h78_m2_released_plural_practice tests.test_h475_particular_shortfall tests.test_h471_shortfall_meaning tests.test_h465_experienced_shortfall tests.test_h459_standing_earned_household tests.test_h453_compressed_earned_means tests.test_h443_particular_earned_cash tests.test_h417_changing_wage_life tests.test_labor_dependency_r19 tests.test_h441_public_notice_composition tests.test_ha_inspected_alternative_market tests.test_convergence_prospective_public_notice tests.test_h342_prospective_stock_input_notice tests.test_h438_new_carrier_route tests.test_h435_dynamic_carrier_route tests.test_h421_paid_ordinary_mobility tests.test_h39_m2_dependent_mobility tests.test_h253_dependent_transport_reception tests.test_h425_received_other_cultural_course tests.test_h429_cultural_meaning_recurrence tests.test_h423_irregular_cultural_life tests.test_h130_ordinary_cultural_series tests.test_h40_m2_household_reproduction)
           python -m unittest -v "${tests[@]}"
           normal=$?
           python -O -m unittest -v "${tests[@]}"
