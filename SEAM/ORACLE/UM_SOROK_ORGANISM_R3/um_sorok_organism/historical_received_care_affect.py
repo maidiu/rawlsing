@@ -93,7 +93,8 @@ def _particular_aggregate_call_origin(owner,orientation):
                      and o.get('current_perceived_cue_ref') in q.get('received_cue_refs',[])])
     if not origin_path:return None
     refs=o.get('source_lived_care_event_refs',[])
-    if type(refs) is not list or len(set(refs))!=len(refs):return None
+    if (type(refs) is not list or any(type(ref) is not str or not ref for ref in refs)
+            or len(set(refs))!=len(refs) or type(o.get('origin_event_clock')) is not int):return None
     prior=[]
     for ref in refs:
         c=_one([q for q in a.get('experienced_care_events',[]) if q.get('id')==ref
