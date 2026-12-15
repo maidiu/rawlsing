@@ -1451,3 +1451,20 @@ def challenge_powers(study,inquiry,record,*,common,admitted,offices,corresponden
                 break
         else:
             return Challenge(papers,tuple(rounds),tuple(searches),tuple(sorted(pending,key=sorted)))
+
+
+def dated_distribution(formation,record,*,offices,correspondence,readings,admitted,budget=128):
+    """Bind the current admitted receipts to a single edition for succession.
+
+    Assumes cooperation with delivery. Transfer across editions still
+    requires a separately grounded Succession identifying each channel.
+    """
+    from mastra.horizon import DatedInquiry
+    f = formation.field
+    admitted = frozenset(admitted)
+    if record.scope!=f.scope or record not in admitted or formation.open_slots or f.unknown:
+        raise Held("unresolved dated distribution")
+    archive = distribution(formation,readings,admitted=admitted)
+    inquiry = DatedInquiry((f,),tuple(offices.items()),tuple(n for n,*_ in archive.channels),
+                           correspondence,(record,),budget)
+    return archive,inquiry

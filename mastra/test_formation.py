@@ -563,3 +563,51 @@ def test_discovered_measurement(tmp_path,monkeypatch,other):
     else:
         assert reverse.greater is other
         assert reverse.numerators==((1,0) if other else (0,1))
+
+
+def test_delivery_succession():
+    from mastra.formation import Dispatch,dated_distribution
+    from mastra.field import Record
+    from mastra.succession import Succession,Transfer,identity,revise
+
+    # One independently located term. Its validation desk is replaced
+    # between the issue of minutes and the decision on their standing.
+    def edition(name,cut,desk,arrival,validation):
+        docs,rs,accepted = materials()
+        form = constitute(docs,rs,site="town",edition=name,as_of=5,
+                          stocks={"coin":1},demand="teach",admitted=accepted)
+        f = form.field
+        offices = {k:("hall" if k=="teach" else desk) for k in f.rules}
+        audience = "hall" if validation else desk
+        text = f"{name} sends {'validation' if validation else 'minutes'} to {audience} at {arrival}"
+        d = Document(name,"town",5,text)
+        rule = Dispatch(name,"circle","minutes","reader",audience,1,10,arrival,(),
+                        Condition("reader","hall","seal") if validation else None)
+        pair = d,Interpretation(name,text,"generated circular",rule)
+        public = Record(f.scope,cut,(),"public register "+name)
+        archive,q = dated_distribution(form,public,offices=offices,correspondence=name,
+            readings=(pair,),admitted=(pair,public))
+        assert len(archive.channels)==1
+        return q
+
+    old = edition("first",7,"registrar",7,False)
+    new = edition("second",8,"board",10,True)
+    f = old.fields[0]
+    private = Record(f.scope,7,(("circle",True),("course",False)),"private roll")
+    future = {k for k,a in f.rules.items() if a.at>7}
+    accounts = {r for k in future for m in (f.rules[k].requires,f.rules[k].uses,
+                                           f.rules[k].yields) for r in m}
+    def assess(before,transfers):
+        change = Succession(identity(before),identity(new),tuple((k,k) for k in sorted(future)),
+            tuple((k,k) for k in sorted(accounts)),transfers,"generated continued accounts")
+        revision = revise(before,new,change,given=(private,),
+            admitted=(*before.records,*new.records,private,change))
+        return revision.inquiry.prospects({"teacher":(("teach",),)},given=revision.given,
+            admitted=revision.admitted,withdrawn=()).security
+    transfer = Transfer(0,"board",9,"handover register")
+    absent = assess(old,())
+    assert set(absent.retrospective)=={1} and absent.guaranteed_same==0
+    assert assess(old,(transfer,)).guaranteed_same==1
+    assert assess(old,(replace(transfer,at=10),)).guaranteed_same==0
+    with pytest.raises(Held,match="undelivered"):
+        assess(edition("first",7,"registrar",8,False),(transfer,))
