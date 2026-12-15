@@ -1021,6 +1021,39 @@ def contrasted_particular_call_sources(owner,location,before_clock):
     return sorted(out,key=lambda q:(q['clock'],q['id']),reverse=True)
 
 
+def compound_coregulation_dependencies(use):
+    """Name all constituent call episodes and already constituted affects.
+
+    This is only dependency accounting for a previously issued care-owner
+    row. Admission and standing still rederive that entire row. A contrast
+    is not one exercise, and its unfinished call is not performed relief.
+    """
+    if not isinstance(use,dict):return None
+    parts=use.get('contrasted_particular_call_sources')
+    if parts is not None:
+        if (not isinstance(parts,list) or len(parts)!=2
+                or any(not isinstance(p,dict) or 'contrasted_particular_call_sources' in p
+                       or not isinstance(p.get('joined_particular_affect'),dict) for p in parts)
+                or sum('particular_unfinished_call' in p for p in parts)!=1
+                or any(any(p.get(k)!=use.get(k) for k in ('actor','orientation_ref','caregiver_ref','location','as_of_clock')) for p in parts)
+                or parts[-1].get('episode_ref')!=use.get('episode_ref')
+                or parts[-1].get('event_ref')!=use.get('event_ref')):return None
+    else:parts=[use]
+    episodes=[];forms=[]
+    for p in parts:
+        ep=p.get('episode_ref');j=p.get('joined_particular_affect')
+        if not isinstance(ep,str) or not ep:return None
+        episodes.append(ep)
+        if j is not None:
+            if (not isinstance(j,dict) or not isinstance(j.get('form_ref'),str) or not j['form_ref']
+                    or j.get('origin_event_ref')!=p.get('event_ref')
+                    or j.get('origin_experience_ref')!=p.get('experience_ref')):return None
+            forms.append(j['form_ref'])
+        elif 'particular_unfinished_call' in p:return None
+    if len(set(episodes))!=len(episodes) or len(set(forms))!=len(forms):return None
+    return episodes,forms
+
+
 def possible_exercised_coregulation_sources(actor, experience, event_ref):
     # Fresh independently selected performed receiving act, not passive care or
     # a same-event claim. The existing formation owner qualifies its means.

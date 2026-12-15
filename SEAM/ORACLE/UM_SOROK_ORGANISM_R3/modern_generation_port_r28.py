@@ -1699,9 +1699,12 @@ def compound_exercised_power_sources(v,packet,e,actor,current):
         if (q.get("actor")!=actor or q.get("as_of_clock")!=e["clock"]
                 or q.get("location")!=e.get("location") or not text(q.get("event_ref"),512)
                 or q["event_ref"]==current):return None
-        # Specialized portable/particular/contrasted care routes have their
-        # own additional source-form requirements; do not collapse them here.
-        if any(k in q for k in ("cross_setting_exercised_symbolic_affect","joined_particular_affect","contrasted_particular_call_sources")):return None
+        # Portable affect remains a distinct local-receiving contract.
+        if "cross_setting_exercised_symbolic_affect" in q:return None
+        if basis_field=="exercised_coregulation_source_ref":
+            from um_sorok_organism.co_regulation_history import compound_coregulation_dependencies
+            if compound_coregulation_dependencies(q) is None:return None
+        elif any(k in q for k in ("joined_particular_affect","contrasted_particular_call_sources","particular_unfinished_call")):return None
         result[basis_field]=q
     return result
 
@@ -2096,10 +2099,16 @@ def exercised_power_candidate(kind,q,v,packet):
             powers=compound_exercised_power_sources(v,packet,e,a,current)
             if powers is None or len(rows)+len(powers)>8:return None
             for key,power in powers.items():
-                ep=power["episode_ref"]
-                if ep in basis["prior_episode_refs"]:return None
-                basis["prior_episode_refs"].append(ep)
+                eps,fs=[power["episode_ref"]],[]
+                if key=="exercised_coregulation_source_ref":
+                    from um_sorok_organism.co_regulation_history import compound_coregulation_dependencies
+                    eps,fs=compound_coregulation_dependencies(power)
+                if set(eps)&set(basis["prior_episode_refs"]) or set(fs)&set(basis["source_form_refs"]):return None
+                basis["prior_episode_refs"].extend(eps)
+                # Do not label the call-affect constituents as independently exercised forms.
+                basis["source_form_refs"]=basis["source_form_refs"]+fs
                 basis[key]=power["id"]
+            if len(basis["prior_episode_refs"])>16 or len(basis["source_form_refs"])>16:return None
             if "intervening_other_activity_ref" in v:
                 ref=v["intervening_other_activity_ref"]
                 if not all(len([x for x in row.get("available_intervening_other_activities",[]) if x.get("id")==ref])==1 for row in rows):return None

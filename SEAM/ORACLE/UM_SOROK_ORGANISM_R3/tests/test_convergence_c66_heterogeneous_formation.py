@@ -38,7 +38,7 @@ class HeterogeneousBinding(unittest.TestCase):
         bad=deepcopy(v);bad['additional_power_matches'].append(matches[0]);self.assertIsNone(exercised_power_candidate(KIND,q,bad,p))
 
     def test_exact_accounting(self):
-        f={'exercised_formation_uses':[{'episode_ref':'f'}],'exercised_affect_source_ref':'a','exercised_affect_use':{'id':'a','episode_ref':'a-ep'},'prior_episodes':[{'ref':'f'},{'ref':'a-ep'},{'ref':'blocked'}]}
+        f={'source_form_refs':['form'],'exercised_formation_uses':[{'episode_ref':'f','source_form_ref':'form'}],'exercised_affect_source_ref':'a','exercised_affect_use':{'id':'a','episode_ref':'a-ep'},'prior_episodes':[{'ref':'f'},{'ref':'a-ep'},{'ref':'blocked'}]}
         r={'intervening_block':{'personal_receipt':{'episode_ref':'blocked'}}}
         self.assertTrue(_exact_composition_prior_accounted(f,r))
         for key in ('exercised_affect_source_ref','exercised_affect_use'):

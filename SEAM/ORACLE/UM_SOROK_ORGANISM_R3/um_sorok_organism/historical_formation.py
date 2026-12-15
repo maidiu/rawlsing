@@ -607,12 +607,23 @@ def _exact_composition_prior_accounted(formation, receipts):
     The shared world receipt never silently substitutes for an owner receipt.
     """
     episodes=[u.get('episode_ref') for u in formation.get('exercised_formation_uses',[])]
+    forms=[u.get('source_form_ref') for u in formation.get('exercised_formation_uses',[])]
     for ref_key,use_key in _EXACT_OWNER_POWER_FIELDS:
         if ref_key not in formation and use_key not in formation:continue
         claim=formation.get(ref_key);use=formation.get(use_key)
         if (not isinstance(claim,str) or not claim or not isinstance(use,dict) or use.get('id')!=claim
-                or any(k in use for k in ('cross_setting_exercised_symbolic_affect','joined_particular_affect','contrasted_particular_call_sources'))):return False
-        episodes.append(use.get('episode_ref'))
+                or 'cross_setting_exercised_symbolic_affect' in use):return False
+        if ref_key=='exercised_coregulation_source_ref':
+            from .co_regulation_history import compound_coregulation_dependencies
+            deps=compound_coregulation_dependencies(use)
+            if deps is None:return False
+            eps,fs=deps;episodes.extend(eps);forms.extend(fs)
+        else:
+            if any(k in use for k in ('joined_particular_affect','contrasted_particular_call_sources','particular_unfinished_call')):return False
+            episodes.append(use.get('episode_ref'))
+    declared=formation.get('source_form_refs',[])
+    if (any(not isinstance(f,str) or not f for f in forms) or len(set(forms))!=len(forms)
+            or len(declared)!=len(forms) or set(declared)!=set(forms)):return False
     if 'intervening_block' in receipts:
         episodes.append(receipts['intervening_block'].get('personal_receipt',{}).get('episode_ref'))
     prior=[q.get('ref') for q in formation.get('prior_episodes',[])]
@@ -3320,7 +3331,8 @@ def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_agg
         require(set(basis)-{'exact_intervening_other_activity_ref','exact_intervening_block_ref', *[k for k,_ in _EXACT_OWNER_POWER_FIELDS]}==required|{'exercised_form_source_refs','exercised_formation_use_refs',
                 'exact_exercised_world_occurrence_refs','exact_receiving_world_occurrence_ref',
                 'retain_named_prior_episode_witnesses','retain_current_receipt_witness'}
-                and exact_uses is not None and bool(exact_uses) and set(source_refs)==set(exercised_refs)
+                and exact_uses is not None and bool(exact_uses)
+                and (set(source_refs)==set(exercised_refs) or 'exercised_coregulation_source_ref' in basis)
                 and retain_prior and retain_current,'EXACT_COMPOSITION_BASIS')
     cues = {c['id']: c for c in experience.get('perceived_cues', [])
             if type(c) is dict and type(c.get('id')) is str}
