@@ -2978,19 +2978,13 @@ class ConstitutiveRuntime:
                 enriched={**development_packet,'historically_possible_recurrent_formations':recurrent_formations}
                 if len(canonical(enriched).encode('utf-8'))<=128000:development_packet=enriched
             issued_recurrent_formations=development_packet.get('historically_possible_recurrent_formations',[])
-            from .slow_recurrence import possible_symbolic_recognitions
+            from .slow_recurrence import possible_symbolic_recognitions,attach_exact_symbolic_offers
             recognition=possible_symbolic_recognitions(actors[aid],experience,objective_ref)
-            if recognition:
-                from .types import canonical
-                enriched={**development_packet,'historically_possible_symbolic_recognitions':recognition}
-                if len(canonical(enriched).encode('utf-8'))<=128000:development_packet=enriched
+            development_packet=attach_exact_symbolic_offers(development_packet,'historically_possible_symbolic_recognitions',recognition)
             issued_symbolic_recognitions=development_packet.get('historically_possible_symbolic_recognitions',[])
             from .slow_recurrence import possible_symbolic_participations
             symbolic_participations=possible_symbolic_participations(actors[aid],experience,objective_ref)
-            if symbolic_participations:
-                from .types import canonical
-                enriched={**development_packet,'historically_possible_symbolic_participations':symbolic_participations}
-                if len(canonical(enriched).encode('utf-8'))<=128000:development_packet=enriched
+            development_packet=attach_exact_symbolic_offers(development_packet,'historically_possible_symbolic_participations',symbolic_participations)
             issued_symbolic_participations=development_packet.get('historically_possible_symbolic_participations',[])
             issued_work_care_obstructions=issue_world_work_care_obstructions(world,actors[aid],experience,objective_ref)
             if issued_work_care_obstructions:

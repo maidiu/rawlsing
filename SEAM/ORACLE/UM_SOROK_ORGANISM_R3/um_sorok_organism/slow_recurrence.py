@@ -381,6 +381,28 @@ def possible_symbolic_recognitions(actor,experience,event):
     return out[:4]
 
 
+def symbolic_scope_available(form,location):
+    """Genesis site is a historical source bound, not a mutable scope."""
+    formation=form.get('historical_formation') or {}
+    bases=[formation[k] for k in ('symbolic_recognition_basis','symbolic_participation_basis') if k in formation]
+    if not bases:return True
+    if len(bases)!=1 or not isinstance(bases[0],dict):return False
+    site=bases[0].get('location')
+    return isinstance(site,str) and bool(site) and location==site
+
+
+def attach_exact_symbolic_offers(packet,key,offers,*,raw_cap=128000):
+    """Transport complete issued rows; never alter target sets or basis IDs."""
+    from .types import canonical
+    if not offers or key in packet:return packet
+    rows=[];out=packet
+    for row in offers:
+        trial={**packet,key:rows+[row]}
+        if len(canonical(trial).encode('utf-8'))<=raw_cap:
+            rows=rows+[row];out=trial
+    return out
+
+
 def symbolic_recognition_standing(owner,form,formation):
     b=formation.get('symbolic_recognition_basis')
     if b is None:return True
@@ -410,7 +432,7 @@ def symbolic_recognition_standing(owner,form,formation):
             or [q['ref'] for q in formation.get('prior_episodes',[])]!=list(dict.fromkeys(targets[ref]['origin_episode_ref'] for ref in refs))
             or [q['ref'] for q in formation.get('received_signs',[])]!=[b['current_sign_ref']]
             or form.get('kind')!='MEDIATOR' or form.get('enables')!=[] or form.get('tendencies')
-            or formation.get('qualified_operations')!=[] or form.get('scope')!={'locations':[b['location']]}
+            or formation.get('qualified_operations')!=[]
             or form.get('cues')!=['speech'] or formation.get('activity_refs') or formation.get('new_undertaking_ref')
             or formation.get('retained_prior_episode_dependency') is not True
             or formation.get('retained_current_receipt_dependency') is not True):return False
@@ -612,7 +634,7 @@ def symbolic_participation_standing(owner,form,formation):
             or [q.get('ref') for q in formation.get('prior_episodes',[])]!=[b.get('source_episode_ref')]
             or [q.get('ref') for q in formation.get('received_signs',[])]!=b.get('current_sign_refs')
             or formation.get('qualified_operations')!=[b.get('receiving_operation')]
-            or form.get('kind')!='TENSION' or form.get('scope')!={'locations':[b.get('location')]}
+            or form.get('kind')!='TENSION'
             or formation.get('retained_prior_episode_dependency') is not True
             or formation.get('retained_current_receipt_dependency') is not True
             or formation.get('activity_refs') or formation.get('new_undertaking_ref')):return False
