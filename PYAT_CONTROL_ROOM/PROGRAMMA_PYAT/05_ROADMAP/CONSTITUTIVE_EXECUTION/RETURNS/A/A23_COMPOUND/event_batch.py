@@ -80,33 +80,66 @@ def _direct(query, tables, sources):
                   (source, numerator, denominator))
 
 
-def answer_many(study, queries, *, cell_budget=65536, timeout_ms=10000):
-    """One owner-revalidated family, checked again before return.
+def _covered_family(domains, tables):
+    """Certify a retained family with the incumbent elimination bags.
 
-    Event states are canonical owner codes (not interpreted meanings). No
-    claim of population, respondent reconstruction, or new S04 publication.
-    A nonnested collection requires a common-law feasibility check even when
-    every requested marginal is individually observed. Results never persist.
+    A covered bag is a measured table projection, not a guessed coupling.
+    Equal separator counts imply existence of a common integer extension by
+    the same gluing argument used by families._system. If any bag needs an
+    unobserved fill, defer to the existing general solver; never infer zero.
     """
-    queries = tuple(queries)
-    if not queries:
-        return ()
-    basis, domains, constraints = study.evidence()
-    domains = {a: tuple(v) for a, v in domains.items()}
-    constraints = tuple(constraints)
+    from mastra.families import bags
+    # Preserve the cheapest D04 nested case.
+    for (_, axes), rows in tables.items():
+        if all(set(k[1]) <= set(axes) for k in tables):
+            for (_, keep), other in tables.items():
+                if _marginal(rows, axes, keep) != _marginal(other, keep, keep):
+                    raise Inconsistent("retained projections disagree")
+            return True
+    order = bags(domains, [set(axes) for _,axes in tables])
+    observed = tuple((axes,rows) for (_,axes),rows in tables.items())
+    projections = {}
+    for bag in order:
+        candidates = [(axes,rows) for axes,rows in observed if set(bag)<=set(axes)]
+        if not candidates:
+            return False  # an unobserved fill is not a contradiction
+        axes,rows = min(candidates,key=lambda x:len(x[1]))
+        projections[bag] = _marginal(rows,axes,bag)
+    # Every source restriction must agree with its containing bag; a single
+    # chosen covering observation does not authenticate redundant inputs.
+    for axes,rows in observed:
+        bag = next(b for b in order if set(axes)<=set(b))
+        if _marginal(projections[bag],bag,axes)!=_marginal(rows,axes,axes):
+            raise Inconsistent("retained projections disagree")
+    # Elimination guarantees a later containing bag for every separator.
+    # Empty separators join independently at the common finite frame size.
+    for i,bag in enumerate(order):
+        sep=bag[1:]
+        if not sep:continue
+        parent=next(b for b in order[i+1:] if set(sep)<=set(b))
+        if _marginal(projections[bag],bag,sep)!=_marginal(projections[parent],parent,sep):
+            raise Inconsistent("retained separator projections disagree")
+    return True
+
+
+def _freeze_evidence(evidence):
+    """Internal immutable view of actual Study.evidence's qualified triple."""
+    basis, domains, constraints = evidence
+    return basis, tuple(sorted((a,tuple(v)) for a,v in domains.items())), tuple(constraints)
+
+
+def _answer_frozen(snapshot, queries, *, cell_budget=65536, timeout_ms=10000):
+    """Internal calculation only; caller owns the before/after source guard."""
+    queries=tuple(queries)
+    if not queries:return ()
+    basis, items, constraints=snapshot
+    domains=dict(items)
     for q in queries:
         _validate(q, domains)
     tables = _tables(basis, domains, constraints)
     sources = tuple(dict.fromkeys(b.source for b in constraints))
     solved = {}
-    checked = False
-    for (source, axes), rows in tables.items():
-        if all(set(k[1]) <= set(axes) for k in tables):
-            for (_, keep), other in tables.items():
-                if _marginal(rows, axes, keep) != _marginal(other, keep, keep):
-                    raise Inconsistent("retained projections disagree")
-            checked = True
-            break
+    checked = _covered_family(domains, tables)
     # Solve missing scopes first; identify checks common-law consistency itself.
     for q in dict.fromkeys(queries):
         direct = _direct(q, tables, sources)
@@ -120,8 +153,15 @@ def answer_many(study, queries, *, cell_budget=65536, timeout_ms=10000):
     if not checked:
         identify(domains, basis, constraints, match(), match(),
                  cell_budget=cell_budget, timeout_ms=timeout_ms)
-    latest_basis, latest_domains, latest_constraints = study.evidence()
-    if (latest_basis != basis or {a: tuple(v) for a, v in latest_domains.items()} != domains
-            or tuple(latest_constraints) != constraints):
-        raise Held("retained evidence changed during batch")
     return tuple(solved[q] for q in queries)
+
+
+def answer_many(study, queries, *, cell_budget=65536, timeout_ms=10000):
+    """One owner-revalidated family, checked again before return."""
+    queries=tuple(queries)
+    if not queries:return ()
+    before=_freeze_evidence(study.evidence())
+    answers=_answer_frozen(before,queries,cell_budget=cell_budget,timeout_ms=timeout_ms)
+    if _freeze_evidence(study.evidence())!=before:
+        raise Held("retained evidence changed during batch")
+    return answers
