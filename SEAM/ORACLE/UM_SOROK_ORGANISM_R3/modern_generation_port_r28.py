@@ -4930,9 +4930,33 @@ def bind_checkpoint_costly_care_sources(request,response,owner,actor_cache=None)
                 "GEN_CHECKPOINT_CARE_DOMAIN_MOVED")
         rows,episodes,paths=(a[k] for k in domains)
         refs={x[0] for x in selectors}
+        # The exact domain digest above still authenticates every row. Build
+        # only the requested historical working set; never flatten, rewrite
+        # or cache a semantic choice. Duplicate selected IDs remain adverse.
+        selected_rows={ref:[] for ref in refs}
+        for row in rows:
+            rid=row.get("id")
+            if isinstance(rid,str) and rid in selected_rows:
+                selected_rows[rid].append(row)
+        source_refs=set()
+        for hits in selected_rows.values():
+            if len(hits)==1 and type(hits[0].get("source_contribution_refs")) is list:
+                source_refs.update(x for x in hits[0]["source_contribution_refs"] if isinstance(x,str))
+        selected_episodes={ref:[] for ref in source_refs}
+        for episode in episodes:
+            eid=episode.get("id")
+            if isinstance(eid,str) and eid in selected_episodes:
+                selected_episodes[eid].append(episode)
+        event_refs={x.get("event_ref") for hits in selected_episodes.values()
+                    for x in hits if isinstance(x.get("event_ref"),str)}
+        selected_paths={ref:[] for ref in event_refs}
+        for path in paths:
+            eid=path.get("event")
+            if isinstance(eid,str) and eid in selected_paths:
+                selected_paths[eid].append(path)
         qualified={}
         for ref in refs:
-            hits=[row for row in rows if row.get("id")==ref]
+            hits=selected_rows[ref]
             require(len(hits)==1,"GEN_CHECKPOINT_CARE_NOT_ISSUED")
             row=hits[0];other=row.get("recipient_ref");sources=row.get("source_contribution_refs")
             require(row.get("actor")==aid and text(other,512) and other!=aid
@@ -4943,7 +4967,7 @@ def bind_checkpoint_costly_care_sources(request,response,owner,actor_cache=None)
                     "GEN_CHECKPOINT_CARE_NOT_ISSUED")
             es=[]
             for source in sources:
-                matches=[x for x in episodes if x.get("id")==source]
+                matches=selected_episodes[source]
                 require(len(matches)==1,"GEN_CHECKPOINT_CARE_CONTRIBUTION")
                 x=matches[0];clock=x.get("clock");event=x.get("event_ref");op=x.get("operation")
                 require(x.get("actor")==aid and x.get("recipient_ref")==other and
@@ -4954,7 +4978,7 @@ def bind_checkpoint_costly_care_sources(request,response,owner,actor_cache=None)
                         source==stable_id("costly_personally_offered_care",
                             {"actor":aid,"target":other,"event":event,"operation":op}) and
                         any(p.get("event")==event and p.get("experience_ref")==x.get("experience_ref")
-                            and p.get("own_action")==op for p in paths),
+                            and p.get("own_action")==op for p in selected_paths.get(event,())),
                         "GEN_CHECKPOINT_CARE_CONTRIBUTION")
                 es.append(x)
             require(es[0]["clock"]<es[1]["clock"] and es[0]["event_ref"]!=es[1]["event_ref"]
