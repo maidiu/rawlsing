@@ -1,4 +1,4 @@
-# CURRENT FRONTIER A — R4.1 A38 actual distinct-source admission
+# CURRENT FRONTIER A — R4.1 A39 exact object replay
 2026-12-15 | Completion-oriented continuing construction, existing CEI common candidate lane only. Native/strategy NO_CHANGE. PRE-MAIN a75b49ea80fbcd4c50654b982efce18009090687 at last verification; full HQ/current owner receiving not claimed. All predecessors preserved.
 
 ## Latest consequential acquisitions
@@ -28,3 +28,6 @@ A36 exact #1446 current cut f66d102ff09d76b6a125307e775669222b363b1a; component 
 
 ## A38 acquisition
 [Receipt](https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/20261215_A38_NATIVE_RELATION_TARGET_POLICY.md). Exact incumbent I07 24 passes; C35 guard repair and actual two generated retained Studies to I07/C35/C36/C31 target policy, six focused passes. Native API needs live resolver supplier, refuses direct Study bypass; exact source membership/clock/model scope retained. Both carriers removed, zero new I03, material/history invariant under hypothetical profile restriction; no inferred respondent linkage or target C6 issuance. Official owner environment and independent receiving remain open. Next consolidate exact replay and obtain incumbent receiving, no repeated settled component experiments.
+
+## A39 acquisition
+[Receipt](https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/20261215_A39_EXACT_OBJECT_REPLAY.md). Complete selected 120-blob fresh git object reconstruction: first combined timeout (45s), then independently reconstruct each court: 3 compound +43 policy/I07 +3 economy/transfer pass. Exact replay patch verifies copied D14 test and supports --court. Owner official Python Z3/parquet/full suite and native paired receiving held. No more replay-only construction required absent new owner or integration evidence. Next incorporate consequential newly received peer powers and pursue real authorized material/source consumer, not new parallel control plane.

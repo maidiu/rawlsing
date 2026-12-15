@@ -5,7 +5,9 @@ Default: native C API test bridge. --official-z3: installed Python z3 binding.
 import argparse, json, subprocess, sys, tempfile, shutil
 from hashlib import sha1
 from pathlib import Path
-p=argparse.ArgumentParser();p.add_argument('--official-z3',action='store_true');p.add_argument('--policy',action='store_true');p.add_argument('--economy',action='store_true');args=p.parse_args()
+p=argparse.ArgumentParser();p.add_argument('--official-z3',action='store_true');p.add_argument('--policy',action='store_true');p.add_argument('--economy',action='store_true');p.add_argument('--court',choices=('compound','policy','economy'));args=p.parse_args()
+if args.court=='policy' and not args.policy:p.error('--court policy requires --policy')
+if args.court=='economy' and not args.economy:p.error('--court economy requires --economy')
 here=Path(__file__).resolve().parent
 root=subprocess.check_output(['git','rev-parse','--show-toplevel'],cwd=here,text=True).strip()
 pins=json.loads((here/'source_pins.json').read_text())
@@ -21,13 +23,13 @@ with tempfile.TemporaryDirectory(prefix='cei-d14-') as d:
     path=dest/'mastra/recipient.py';original=path.read_bytes();anchor=b'@dataclass(frozen=True)\nclass Calibration:'
     assert original.count(anchor)==1
     path.write_bytes(checked(original.replace(anchor,(dest/'refine_many.py').read_bytes()+b'\n\n'+anchor),pins['recipient_postimage']))
-    shutil.copyfile(here/'test_actual_retained_compound.py',dest/'test_actual_retained_compound.py')
+    (dest/'test_actual_retained_compound.py').write_bytes(checked((here/'test_actual_retained_compound.py').read_bytes(),'90ab9d352eb9189668d88c3a457b29f457c36d8a'))
     if not args.official_z3:(dest/'z3.py').write_bytes(checked(subprocess.check_output(['git','cat-file','blob','a70bc3f12d9b675bd452c1f90b14413ebb28352f'],cwd=root),'a70bc3f12d9b675bd452c1f90b14413ebb28352f'))
-    tests=['test_actual_retained_compound.py']
-    if args.policy:
+    tests=['test_actual_retained_compound.py'] if args.court in (None,'compound') else []
+    if args.policy and args.court in (None,'policy'):
         tests+=['test_actual_profile_policy.py','test_C31_HORIZON_PARTICIPATION.py',
                 'test_C32_PARTITIONED_PARTICIPATION.py','test_C33_HORIZON_BLOCKS.py','test_C35_TARGET_FAMILY.py','test_C36_PROFILE_CONDITIONS.py','test_C37_ROBUST_POLICY.py','test_A38_native_target_family.py','rawlsing_next/tests/test_pre553_source_relations.py']
-    if args.economy:
+    if args.economy and args.court in (None,'economy'):
         tests+=['test_retained_batch_economy.py','test_B31_actual_retained_transfer.py']
     if args.policy and not args.official_z3:
         subprocess.run([sys.executable,'-c',
