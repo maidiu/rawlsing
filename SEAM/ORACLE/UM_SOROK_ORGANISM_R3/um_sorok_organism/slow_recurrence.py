@@ -137,6 +137,34 @@ def situated_recurrence_context(actor, experience, event):
                                   experience.get('location'),require_latest=True)
 
 
+def world_qualified_recurrent_offers(world,actor,experience,event):
+    """One ephemeral native owner-side join for the three related entrances.
+
+    Coactivation, symbolic recognition and later symbolic participation
+    must not supply new historical meaning from a world-severed source.
+    Do not persist this view or substitute it for actor history. Local
+    receipt standing alone is still useful for historical reconstruction.
+    """
+    if experience.get('actor')!=actor['id']:return [],[],[],[]
+    paths=actor.get('evidence_paths',[])
+    latest=paths[-1] if paths else {}
+    performed=experience.get('status')=='PERFORMED' and experience.get('participated') is True
+    forms=[f.get('historical_formation') or {} for f in actor.get('forms',{}).values()]
+    recurrence_possible=(performed and latest.get('event')==event and
+        any(k in latest for k in ('historical_pressure_context_analytic_only','situated_coactivation_analytic_only')))
+    recognition_possible=(experience.get('status')=='OBSERVED' and experience.get('own_action') is None
+        and any('recurrent_configuration_basis' in f for f in forms))
+    participation_possible=performed and any('symbolic_recognition_basis' in f for f in forms)
+    if not (recurrence_possible or recognition_possible or participation_possible):return [],[],[],[]
+    from .historical_formation import world_qualified_formation_view
+    view=world_qualified_formation_view(world,actor)
+    context=situated_recurrence_context(view,experience,event) if recurrence_possible else []
+    formations=recurrent_formation_sources(view,event,experience['ref'],hypotheses=context) if context else []
+    recognition=possible_symbolic_recognitions(view,experience,event) if recognition_possible else []
+    participation=possible_symbolic_participations(view,experience,event) if participation_possible else []
+    return context,formations,recognition,participation
+
+
 def _recurrence_at_receipt(actor,event,experience_ref,clock,location,*,require_latest=False):
     """Same native bounded sample at its actual historical receiving cut.
 
@@ -286,8 +314,8 @@ def recurrent_formation_standing(owner,formation,form=None):
                 or [q.get('ref') for q in formation.get('received_signs',[])]!=[claim.get('current_sign_ref')]
                 or formation.get('source_form_refs') or formation.get('activity_refs')
                 or formation.get('new_undertaking_ref')):return False
-        terms={v.casefold() for q in formation['received_signs']
-               for v in [q.get('kind'),*q.get('tags',[]),q.get('source_actor')] if isinstance(v,str)}
+        from .historical_formation import terms as cue_terms
+        terms=set().union(*(cue_terms(q) for q in formation['received_signs']))
         if (any(not isinstance(v,str) or v.casefold() not in terms for v in form.get('cues',[]))
                 or any(any(not isinstance(v,str) or v.casefold() not in terms for v in t.get('cue_terms',[]))
                        for t in form['tendencies'])):return False

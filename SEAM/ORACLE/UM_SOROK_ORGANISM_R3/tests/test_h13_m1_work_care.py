@@ -105,9 +105,23 @@ class WorkCareLife(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:self.arm(Path(d)/'life.db','forged')
 
     def recurrent_arm(self,path,mode):
-        state={'op':'WORK','cycle':0,'offers':[],'obstruction_offers':[]}
+        state={'op':'WORK','cycle':0,'offers':[],'obstruction_offers':[],'semantic_form_views':0}
         obstruct=mode.startswith('obstruction_')
         def policy(task,p):
+            # Inspect actual model packets, not the native actor or the
+            # world view. Local histories survive the packet projection.
+            def check(x):
+                if isinstance(x,dict):
+                    if 'recurrent_work_care_courses' in x:
+                        self.assertNotIn('objective_settlements',x)
+                        self.assertTrue(x.get('id'))
+                        state['semantic_form_views']+=1
+                    if x.get('not_actor_accessible_account_or_current_work_permission') is True:
+                        self.fail('objective settlement reached semantic constructor')
+                    for v in x.values():check(v)
+                elif isinstance(x,list):
+                    for v in x:check(v)
+            check(p)
             if task=='expression':return {'task':task,'surface':'Ordinary activity.'}
             if p['actor']['id']!='mother':
                 return {'task':task,'action':'WAIT'} if task=='actor_attempt' else {'task':task,'candidates':[]}
@@ -199,7 +213,7 @@ class WorkCareLife(unittest.TestCase):
             a=rt.ledger.actor('mother')[1]
             self.assertEqual('recurrent-work-care' in a['forms'],mode in ('admit','unpaid') or obstruct)
             if mode in ('admit','unpaid') or obstruct:
-                from um_sorok_organism.historical_formation import historical_form_standing
+                from um_sorok_organism.historical_formation import historical_form_standing,world_qualified_formation_view
                 f=a['forms']['recurrent-work-care'];b=f['historical_formation']['work_care_basis']
                 self.assertTrue(historical_form_standing(a,f))
                 rt.close();rt=ConstitutiveRuntime(str(path),semantic=svc)
@@ -209,11 +223,14 @@ class WorkCareLife(unittest.TestCase):
                 self.assertTrue(any(q.get('action')=='WORK' for q in s.antagonisms))
                 from um_sorok_organism.historical_work_care import qualified_recurrent_work_care_refs
                 self.assertIn(b['id'],qualified_recurrent_work_care_refs(world,a))
+                self.assertTrue(historical_form_standing(world_qualified_formation_view(world,a),f))
                 for settlement in b['objective_settlements']['settlements']:
                     self.assertEqual(settlement['settlement_kind'],'UNPAID' if mode=='unpaid' else 'PAID')
                     bad=copy(world);claim=bad['material_claims'][settlement['material_claim_ref']-1]
                     claim['controller']='different_controller'
                     self.assertNotIn(b['id'],qualified_recurrent_work_care_refs(bad,a))
+                    self.assertTrue(historical_form_standing(a,f))
+                    self.assertFalse(historical_form_standing(world_qualified_formation_view(bad,a),f))
                     self.assertNotIn(f['id'],{q['id'] for q in compose(materialize(a,bad),actor_access(a,bad)).recruited})
                 for pair in b['recurrent_work_care_courses']:
                     for key in ('work','care'):
