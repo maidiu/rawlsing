@@ -28,6 +28,14 @@ class RemuneratedCulturalCourse(unittest.TestCase):
         def policy(task,p):
             if task=='expression':return {'task':task,'surface':'Ordinary activity.',**({'speech':second_words if stage.get('speech_second') else spoken_words} if p.get('expression_phase')=='LEXICAL_REALIZATION_BEFORE_EXPERIENCE' else {})}
             if task=='prospective_course_election':
+                if stage.get('coarse_after_receipt'):
+                    opts=[q for q in p['options'] if q['scope']=='ORDINARY_OWN' and q['option']['operation']=='SING']
+                    paid,=[q for q in opts if q['option'].get('remunerated_period_basis')]
+                    ordinary,=[q for q in opts if not q['option'].get('remunerated_period_basis')]
+                    received,=paid['own_received_course_history']
+                    self.assertEqual(received['course']['own_material_delivery']['wage_arrears'],.15)
+                    self.assertFalse(ordinary.get('own_received_course_history'))
+                    return {'task':task,'selected_option_ids':[ordinary['option']['option_id']]}
                 rows=[q['option'] for q in p['options'] if q['scope']=='ORDINARY_OWN' and q['option']['actor']=='a' and q['option']['operation']=='SING']
                 rows=[q for q in rows if bool(q.get('remunerated_period_basis'))==bool(stage.get('coarse_election'))]
                 self.assertEqual(len(rows),1)
@@ -348,7 +356,7 @@ class RemuneratedCulturalCourse(unittest.TestCase):
                 stage['choice']=None;r.step('a',requested_action='REST')
                 opening=r.ledger.world()[1];start=opening['clock'];idx=len(opening['material_claims']);reg=opening['work_regimes']['home']
                 envelope={'kind':'QUALIFIED_WAGE_LABOR','actor':'a','location':'home','operation':'SING','remunerated_project_ref':pid,
-                    'prior_contribution_claim_index':idx,'start_clock':start,'end_clock':start+2,'max_hours_per_active_day':4,
+                    'prior_contribution_claim_index':idx,'start_clock':start,'end_clock':start+(5 if mode=='coarse_paid_elected_shortfall' else 2),'max_hours_per_active_day':4,
                     'description':'Bounded fictional recurring paid vocal contribution, not daily consent'}
                 before=(r.ledger.world(),r.ledger.actors(),r.ledger.events())
                 with self.assertRaisesRegex(ValueError,'REMUNERATED_PERIOD_REQUIRES_ACTUAL_PRIOR_CONTRIBUTION'):
@@ -411,6 +419,18 @@ class RemuneratedCulturalCourse(unittest.TestCase):
                     self.assertEqual(received_course_history(ww,r.ledger.actor('b')[1],'home',ref),[])
                     bad=deepcopy(ww);bad['historical_time_allocations'][-1].pop('remunerated_wage_period_witnesses')
                     with self.assertRaises(ValueError):own_course_rows(bad,'a','home',bad['clock'])
+                    # The subsequent actual choice receives the prior paid
+                    # shortfall only through the actor's own inspection.
+                    stage['coarse_after_receipt']=True
+                    subsequent=r.background(2,[],electing_actor_ids=['a']);nextp=subsequent['period']
+                    nextsettled,=subsequent['prospective_course_material_settlements']
+                    outcomes={q['source_ref']:q['status'] for q in nextsettled['outcomes']}
+                    self.assertEqual(outcomes[ref],'NOT_ELECTED')
+                    self.assertEqual(len(nextp['processes']),1);self.assertEqual(nextp['processes'][0]['kind'],'QUALIFIED_ROUTINE_PRACTICE')
+                    self.assertEqual(len(nextp['supported_practice_doses']),1)
+                    nextw=r.ledger.world()[1];self.assertEqual(nextw['accounts'],ww['accounts'])
+                    self.assertEqual(nextw['wage_labor_periods'],ww['wage_labor_periods'])
+                    self.assertEqual(nextw['public_history'],ww['public_history'])
                 self.assertTrue(r.verify()['valid']);return
             if wagecare:
                 if crossaffect:
@@ -432,6 +452,33 @@ class RemuneratedCulturalCourse(unittest.TestCase):
                     extra=deepcopy(aa);extra['projects'].append({'id':'other-care','object':'Other actual concern','means':['CARE'],'addressed_party_ref':'c','status':'active'})
                     ww=r.ledger.world()[1]
                     if not carewithhold:self.assertIn('wage-care',{f['id'] for f in compose(materialize(extra,ww),actor_access(extra,ww)).recruited})
+                if mode in ('wagecare_withhold','wagecare_both'):
+                    from um_sorok_organism.prospective_course_selection import prospective_course_packet
+                    from um_sorok_organism.release_course_election import resolve_ordinary_own_course_election
+                    ww=r.ledger.world()[1];start=ww['clock'];idx=len(ww['material_claims'])
+                    ref=r.register_historical_routine_source({'kind':'QUALIFIED_WAGE_LABOR','actor':'a','location':'home',
+                        'operation':'SING','remunerated_project_ref':pid,'prior_contribution_claim_index':idx,
+                        'start_clock':start,'end_clock':start+2,'max_hours_per_active_day':4,
+                        'description':'Paid window after an actual care concern'})['source_ref']
+                    ww=r.ledger.world()[1];aa=r.ledger.actor('a')[1]
+                    packet=prospective_course_packet(ww,aa,2)
+                    singing=[q['option'] for q in packet['options'] if q['scope']=='ORDINARY_OWN' and q['option']['operation']=='SING']
+                    self.assertTrue(any(not q.get('remunerated_period_basis') for q in singing))
+                    paid=[q for q in singing if q.get('remunerated_period_basis')]
+                    if mode=='wagecare_withhold':
+                        self.assertEqual(paid,[])
+                        proc={'kind':'QUALIFIED_WAGE_LABOR','actor':'a','location':'home','operation':'SING',
+                            'remunerated_project_ref':pid,'prior_contribution_claim_index':idx,'source_ref':ref,
+                            'hours_per_active_day':4.,'provisional_exposure_fraction':1.}
+                        before=(r.ledger.world(),r.ledger.actors(),r.ledger.events())
+                        with self.assertRaisesRegex(ValueError,'PROSPECTIVE_BASELINE_DUPLICATES_REMUNERATED_WINDOW'):
+                            r.background(2,[proc],electing_actor_ids=['a'])
+                        self.assertEqual((r.ledger.world(),r.ledger.actors(),r.ledger.events()),before)
+                    else:
+                        q,=paid;self.assertEqual(q['particular_remunerated_care_status'],'UNRESOLVED_CONTRADICTION')
+                        self.assertEqual({x['polarity'] for x in q['course_historical_currents'] if x.get('kind')=='ACQUIRED_REMUNERATED_CARE_CURRENT'},{'APPROACH','WITHHOLD'})
+                        resolved,=resolve_ordinary_own_course_election(ww,aa,2,[q['option_id']])
+                        self.assertEqual(resolved['source_ref'],ref)
                 if carewithhold:
                     stage['raw_care_probe']=True;before=(r.ledger.world(),r.ledger.actors(),r.ledger.events())
                     with self.assertRaisesRegex(ValueError,'MODEL_SELECTED_PURPOSE_NOT_SITUATED_ELIGIBLE'):r.step('a')
