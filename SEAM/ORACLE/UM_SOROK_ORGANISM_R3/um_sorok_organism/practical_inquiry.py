@@ -359,6 +359,9 @@ def notices_present(world, location, clock):
                 continue
             if type(terms) is list and CARRIER_FARE_TERM in terms and carrier_fare_publication(world,notice['id']) is None:
                 continue
+            from .ordinary_occasions import ISSUED_OCCASION_TERM,issued_occasion_publication
+            if type(terms) is list and ISSUED_OCCASION_TERM in terms and not issued_occasion_publication(world,notice):
+                continue
             out.append(notice)
     return sorted(out,key=lambda n:n['id'])
 

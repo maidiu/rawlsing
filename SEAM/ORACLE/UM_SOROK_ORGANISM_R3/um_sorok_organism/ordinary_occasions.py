@@ -12,6 +12,8 @@ DROP_IN_POLICY='SOURCEFREE_ORDINARY_OCCASIONS_R3_DROP_IN'
 DROP_IN_SERIES_POLICY='SOURCEFREE_ORDINARY_OCCASIONS_R4_DROP_IN_SERIES'
 DROP_IN_POLICIES=frozenset((DROP_IN_POLICY,DROP_IN_SERIES_POLICY))
 OPEN_ROSTER_POLICY='ACTUAL_WORLD_ENTRANTS_NOT_PRENAMED'
+ISSUANCE_POLICY='SOURCEFREE_PROSPECTIVE_OPEN_OCCASION_R1'
+ISSUED_OCCASION_TERM='issued_ordinary_occasion'
 DROP_IN_PREFIX='ordinary-drop-in:'
 WINDOW_PREFIX='ordinary-window:'
 COUNTER_PREFIX='ordinary-counter:'
@@ -67,7 +69,7 @@ def charters(world):
     rows=world.get('ordinary_occasion_charters',{})
     if type(rows) is not dict:raise ValueError('OCCASION_INVALID_CHARTERS')
     for k,p in rows.items():
-        if (type(p) is not dict or set(p)-{'public_notice_ref','activity_object_ref','series_interval','series_occurrences','series_overrides','eligibility_policy','required_material_context','activity_mark_form'}!={'id','policy','source_ref','site','activity','participants','places','start','end'}
+        if (type(p) is not dict or set(p)-{'public_notice_ref','activity_object_ref','series_interval','series_occurrences','series_overrides','eligibility_policy','required_material_context','activity_mark_form','prospective_issuance_ref'}!={'id','policy','source_ref','site','activity','participants','places','start','end'}
             or type(k) is not str or not k or p['id']!=k or p['policy'] not in ({POLICY,FLEX_POLICY}|DROP_IN_POLICIES)
             or type(p['source_ref']) is not str or not p['source_ref'] or p['site'] not in world['sites']
             or p['activity'] not in (DROP_IN_ACTIVITIES if p['policy'] in DROP_IN_POLICIES else LEGACY_ACTIVITIES) or type(p['participants']) is not list
@@ -116,6 +118,7 @@ def charters(world):
         program,_,at=k.rpartition('@');series=rows.get(program)
         if series is not None and series['policy']==DROP_IN_SERIES_POLICY and _series_index(series,at) is not None:
             raise ValueError('OCCASION_AMBIGUOUS_DROP_IN_REFERENCE')
+    _validate_issuances(world,rows)
     return rows
 
 
@@ -134,6 +137,90 @@ def occasion_terms(row,start=None,end=None):
                 'series_first_end':row.get('series_first_end',row['end'])}
                if row.get('policy')==DROP_IN_SERIES_POLICY or 'series_interval' in row else {}),
             **({'series_overrides':copy(row['series_overrides'])} if 'series_overrides' in row else {})}
+
+
+def _issued_drop_in(world,spec):
+    """One new, future, open-roster occasion and its actual local public words.
+
+    Sourcefree issuance by a declared site institution is neither observed
+    autonomous administration nor anyone's choice, participation or meaning.
+    """
+    fields={'policy','source_ref','at_world_clock','issuer','program','public_text','visible_until'}
+    if type(spec) is not dict or set(spec)!=fields or spec['policy']!=ISSUANCE_POLICY:
+        raise ValueError('OCCASION_ISSUANCE_INVALID_SPEC')
+    at=spec['at_world_clock'];end=spec['visible_until'];source=spec['source_ref'];issuer=spec['issuer'];p=spec['program']
+    required={'id','site','activity','start','end','places'}
+    if (type(at) is not int or not 0<=at<=world['clock']
+            or type(end) is not int or not at<=end<=at+3650
+            or type(source) is not str or not source.strip() or len(source)>160
+            or type(issuer) is not str or not issuer
+            or type(spec['public_text']) is not str or not spec['public_text'].strip() or len(spec['public_text'])>500
+            or type(p) is not dict or not required<=set(p)<=required|{'activity_object_ref','required_material_context','activity_mark_form'}
+            or type(p['id']) is not str or not p['id'] or '@' in p['id'] or len(p['id'])>160
+            or type(p['site']) is not str or p['site'] not in world['sites']
+            or type(p['start']) is not int or p['start']<=at
+            or world.get('institutions',{}).get(issuer,{}).get('controls')!=p['site']):
+        raise ValueError('OCCASION_ISSUANCE_UNQUALIFIED_FUTURE_TERMS')
+    # Validate scalar activity/window/places before occasion_terms reads them.
+    if type(p['activity']) is not str or p['activity'] not in DROP_IN_ACTIVITIES or type(p['end']) is not int or not p['start']<p['end']<=1000000 or type(p['places']) is not int or not 1<=p['places']<=32:
+        raise ValueError('OCCASION_ISSUANCE_INVALID_PROGRAM')
+    ident=stable_id('prospective_ordinary_occasion',{'world':world['id'],'spec':spec})
+    nid=stable_id('issued_ordinary_occasion_notice',{'world':world['id'],'issuance':ident})
+    charter={**copy(p),'policy':DROP_IN_POLICY,'source_ref':source,'participants':[],
+        'eligibility_policy':OPEN_ROSTER_POLICY,'public_notice_ref':nid,'prospective_issuance_ref':ident}
+    notice={'id':nid,'location':p['site'],'public':True,'effective_from':at,'effective_until':end,
+        'public_text':spec['public_text'],'public_terms':[ISSUED_OCCASION_TERM],
+        'ordinary_occasion_terms':occasion_terms(charter),'prospective_issuance_ref':ident}
+    receipt={'id':ident,'spec':copy(spec),'spec_digest':digest(spec),'charter_digest':digest(charter),
+        'notice_digest':digest(notice),'not_actor_receipt_or_attendance':True,'grade':GRADE}
+    return charter,notice,receipt
+
+
+def _validate_issuances(world,rows):
+    history=world.get('ordinary_occasion_issuances',[])
+    if type(history) is not list:raise ValueError('OCCASION_ISSUANCE_INVALID_HISTORY')
+    initial={p['source_ref'] for p in rows.values() if 'prospective_issuance_ref' not in p}
+    expected={};used=set(initial);at=-1
+    for receipt in history:
+        if type(receipt) is not dict or type(receipt.get('spec')) is not dict:
+            raise ValueError('OCCASION_ISSUANCE_INVALID_HISTORY')
+        p,n,r=_issued_drop_in(world,receipt['spec']);source=p['source_ref']
+        if (receipt!=r or p['id'] in expected or source in used or r['spec']['at_world_clock']<at
+                or rows.get(p['id'])!=p
+                or [q for q in world.get('public_notices',[]) if type(q) is dict and q.get('id')==n['id']]!=[n]):
+            raise ValueError('OCCASION_ISSUANCE_SOURCE_DIVERGENCE')
+        expected[p['id']]=p;used.add(source);at=r['spec']['at_world_clock']
+    if {k:p for k,p in rows.items() if 'prospective_issuance_ref' in p}!=expected:
+        raise ValueError('OCCASION_ISSUANCE_CHARTER_DIVERGENCE')
+
+
+def issued_occasion_publication(world,notice):
+    """Requalify the reserved notice surface, never assume attendance."""
+    try:
+        ps=charters(world)
+        matches=[p for p in ps.values() if p.get('public_notice_ref')==notice.get('id')
+                 and p.get('prospective_issuance_ref')==notice.get('prospective_issuance_ref')
+                 and 'prospective_issuance_ref' in p]
+        return len(matches)==1 and len([n for n in world.get('public_notices',[]) if n==notice])==1
+    except (ValueError,KeyError,TypeError,AttributeError):return False
+
+
+def post_sourcefree_open_occasion(world,spec):
+    """Add an independently issued open cultural opportunity at a real cut."""
+    ps,*_=history(world);p,n,r=_issued_drop_in(world,spec)
+    existing=[q for q in world.get('ordinary_occasion_issuances',[]) if q['spec']['source_ref']==spec['source_ref']]
+    if existing:
+        if existing!=[r]:raise ValueError('OCCASION_ISSUANCE_CONFLICTING_REPLAY')
+        return {'status':'ALREADY_POSTED','issuance':copy(r),'program_ref':p['id'],'notice_ref':n['id']}
+    if spec['at_world_clock']!=world['clock']:raise ValueError('OCCASION_ISSUANCE_NOT_CURRENT_CUT')
+    if p['id'] in ps or any(q.get('id')==n['id'] for q in world.get('public_notices',[])):
+        raise ValueError('OCCASION_ISSUANCE_AMBIGUOUS_IDENTITY')
+    updated={'ordinary_occasion_charters':{**ps,p['id']:p},
+        'public_notices':[*world.get('public_notices',[]),n],
+        'ordinary_occasion_issuances':[*world.get('ordinary_occasion_issuances',[]),r]}
+    history({**world,**updated})
+    world.update(updated)
+    return {'status':'POSTED_SOURCEFREE','issuance':copy(r),'program_ref':p['id'],'notice_ref':n['id']}
 
 
 def inspection_object(world,actor,location,ref):

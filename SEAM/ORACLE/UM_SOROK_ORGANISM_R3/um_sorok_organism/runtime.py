@@ -637,6 +637,18 @@ class ConstitutiveRuntime:
                 'no_present_settlement_or_actor_awareness':True,'grade':GRADE})
         return {**result,'receipt':committed['id'],'grade':GRADE}
 
+    def post_sourcefree_open_occasion(self,spec):
+        """Independently issued new public cultural opportunity; no actor event."""
+        from .ordinary_occasions import post_sourcefree_open_occasion
+        v,world=self.ledger.world(self.world_id)
+        result=post_sourcefree_open_occasion(world,spec)
+        if result['status']=='ALREADY_POSTED':return result
+        committed=self.ledger.commit(self.world_id,v,world,{}, {},
+            'SOURCEFREE_PROSPECTIVE_OPEN_OCCASION',None,{
+                **result,'world_only_not_actor_experience':True,
+                'no_attendance_or_actor_awareness_inferred':True,'grade':GRADE})
+        return {**result,'receipt':committed['id'],'grade':GRADE}
+
     def post_sourcefree_stock_result_notice(self,spec):
         """Release actual local material terms, not anyone's reception."""
         from .practical_inquiry import post_sourcefree_stock_result_notice
