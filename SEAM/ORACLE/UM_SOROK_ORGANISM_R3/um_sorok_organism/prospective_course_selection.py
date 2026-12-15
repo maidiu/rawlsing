@@ -151,33 +151,46 @@ def _particular_company_history(world,actor,q):
             'not_present_perception_shared_motive_or_future_assent':True}
 
 
-def _qualified_particular_care_affects(actor,q,alt,recipient):
-    """Receive the M2 acquired activity-affect owner at the exact care course.
+def _particular_care_expectation_origin(actor,q,recipient,expectation_ref,food_origin):
+    """Particular actual own exercise, not an inferred meaning of food ownership."""
+    owners=[e for e in actor.get('expectations',[]) if e.get('id')==expectation_ref
+            and e.get('project_id')==q['project_ref'] and e.get('actor')==actor['id']]
+    if len(owners)!=1:return None
+    exp=owners[0]
+    paths=[p for p in actor.get('evidence_paths',[]) if p.get('event')==exp.get('origin_event')
+           and p.get('experience_ref')==exp.get('origin_experience_ref')]
+    if len(paths)!=1:return None
+    path=paths[0];ex=path.get('routine_exercise_analytic_only',{})
+    if (path.get('purpose_status')!='ACTOR_POLICY_SELECTED_PROJECT_COURSE'
+            or path.get('selected_project_refs')!=[q['project_ref']]
+            or path.get('practical_option_ref')!=exp.get('practical_option_id')
+            or ex.get('actor')!=actor['id'] or ex.get('project_ref')!=q['project_ref']
+            or ex.get('operation')!=q['operation'] or ex.get('recipient')!=recipient
+            or ex.get('location')!=q.get('location') or ex.get('event_ref')!=path.get('event')
+            or ex.get('experience_ref')!=path.get('experience_ref')):return None
+    if q['operation']=='FEED':
+        if food_origin not in ('GIVER_HELD_FOOD','SHARED_SITE_FOOD','MUTUAL_AID_FOOD') or ex.get('food_origin')!=food_origin:return None
+        feeds=[f for f in actor.get('performed_feeding_events',[]) if f.get('event_ref')==path['event']
+               and f.get('giver')==actor['id'] and f.get('recipient')==recipient
+               and f.get('site')==q['location'] and f.get('original_action_was_actor_selected') is True]
+        if len(feeds)!=1 or feeds[0].get('material_food_source')!=food_origin:return None
+    return exp
 
-    Project identity alone does not prove the same performed recipient or
-    operation. Retain the source owner's full historical check and bind the
-    expectation's origin to an actual independently selected care exercise.
+
+def _qualified_particular_care_affects(actor,q,alt,recipient,food_origin=None):
+    """Read exact acquired CARE/FEED significance without substituting means.
+
+    Keep expectation origin, actual selected recipient and material feeding
+    source distinct. The semantic meaning is still a hypothesis about the
+    actor, not an appraisal of the objective supply or a future meal.
     """
     from .expectation_afterlife import _affect_history
     if alt.get('grounds_status')!='AVAILABLE_SINGLE_PROJECT_COURSE':return []
     rows=[]
     for aff in alt.get('course_affective_organizations',[]):
-        owners=[e for e in actor.get('expectations',[]) if e.get('id')==aff.get('expectation_ref')
-                and e.get('project_id')==q['project_ref'] and e.get('actor')==actor['id']]
-        if len(owners)!=1 or aff.get('basis',{}).get('singing_course_context') is not None:continue
-        exp=owners[0]
-        paths=[p for p in actor.get('evidence_paths',[]) if p.get('event')==exp.get('origin_event')
-               and p.get('experience_ref')==exp.get('origin_experience_ref')]
-        if len(paths)!=1:continue
-        path=paths[0];ex=path.get('routine_exercise_analytic_only',{})
-        if (path.get('purpose_status')!='ACTOR_POLICY_SELECTED_PROJECT_COURSE'
-                or path.get('selected_project_refs')!=[q['project_ref']]
-                or path.get('practical_option_ref')!=exp.get('practical_option_id')
-                or ex.get('actor')!=actor['id'] or ex.get('project_ref')!=q['project_ref']
-                or ex.get('operation')!=q['operation'] or ex.get('recipient')!=recipient
-                or ex.get('location')!=q.get('location') or ex.get('event_ref')!=path.get('event')
-                or ex.get('experience_ref')!=path.get('experience_ref')):continue
-        if _affect_history(actor,exp,aff):rows.append(copy(aff))
+        if aff.get('basis',{}).get('singing_course_context') is not None:continue
+        exp=_particular_care_expectation_origin(actor,q,recipient,aff.get('expectation_ref'),food_origin)
+        if exp is not None and _affect_history(actor,exp,aff):rows.append(copy(aff))
     return rows
 
 
@@ -205,6 +218,7 @@ def _situated_course_context(world, actor, q, option):
             if affects:result['particular_company_affective_organizations']=affects
         return result
     target=company[0] if company else None
+    food_origin=None
     if q['operation'] in ('CARE','FEED'):
         src=world.get('routine_source_registry',{}).get(q['source_ref'],{})
         p=src.get('process',{})
@@ -212,6 +226,11 @@ def _situated_course_context(world, actor, q, option):
                 or p.get('source_ref')!=q['source_ref'] or not p.get('recipient')):
             return result
         target=p['recipient']
+        if q['operation']=='FEED':
+            food_origin=p.get('supply_origin')
+            if food_origin not in ('GIVER_HELD_FOOD','SHARED_SITE_FOOD','MUTUAL_AID_FOOD'):return result
+            result['particular_feeding_means']={'recipient_ref':target,'material_food_source':food_origin,
+                'not_future_availability_or_actor_knowledge_of_supply':True}
     selected=[]
     for a in option.get('practical_alternatives',[]):
         req=a.get('world_request',{})
@@ -232,7 +251,12 @@ def _situated_course_context(world, actor, q, option):
             # No unqualified project-wide affect passes through the older
             # generic field when projecting an exact particular care course.
             row.pop('course_affective_organizations',None);row.pop('affective_course_status',None)
-            rows=_qualified_particular_care_affects(actor,q,a,target)
+            rows=_qualified_particular_care_affects(actor,q,a,target,food_origin)
+            if q['operation']=='FEED':
+                appraisals=[x for x in a.get('prior_actor_appraisals',[])
+                            if _particular_care_expectation_origin(actor,q,target,x.get('expectation_ref'),food_origin) is not None]
+                row.pop('prior_actor_appraisals',None)
+                if appraisals:row['prior_actor_appraisals']=copy(appraisals)
             if rows:
                 row['course_affective_organizations']=rows
                 row['affective_course_status']=('OPPOSED_AFFECTIVE_ORIENTATIONS' if
