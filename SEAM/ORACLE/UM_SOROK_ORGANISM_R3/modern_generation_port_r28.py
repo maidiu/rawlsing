@@ -1267,13 +1267,19 @@ def prospective_policy_check(rules):
     """Bounded conditional selectors, not schedules or pre-issued election IDs."""
     require(type(rules) is list and len(rules)<=8,"GEN_PROSPECTIVE_RULES")
     for rule in rules:
-        require(exact_keys(rule,("scope","operation","course"),("source_ref","project_ref","location","received_payment"))
+        require(exact_keys(rule,("scope","operation","course"),("source_ref","project_ref","location","received_payment","recipient_ref","received_provision"))
                 and rule["scope"] in ("RELEASE","ORDINARY_COMPANY","ORDINARY_OWN")
                 and text(rule["operation"],80) and rule["course"] in ("REMUNERATED_CULTURAL","OTHER")
                 and all(text(rule[k]) for k in ("source_ref","project_ref","location") if k in rule),
                 "GEN_PROSPECTIVE_RULE")
         if rule["course"]=="REMUNERATED_CULTURAL":
             require(rule["scope"]=="ORDINARY_OWN" and rule["operation"]=="SING","GEN_PROSPECTIVE_PAID_SCOPE")
+        if "recipient_ref" in rule:
+            require(rule["course"]=="OTHER" and rule["scope"] in ("ORDINARY_OWN","RELEASE")
+                    and rule["operation"]=="FEED" and text(rule["recipient_ref"]),"GEN_PROSPECTIVE_PARTICULAR_CARE")
+        if "received_provision" in rule:
+            require("recipient_ref" in rule and exact_keys(rule["received_provision"],("result",))
+                    and rule["received_provision"]["result"] in ("SHORTFALL","FULL_DELIVERY"),"GEN_PROSPECTIVE_PROVISION_GUARD")
         if "received_payment" in rule:
             guard=rule["received_payment"]
             require(rule["course"]=="REMUNERATED_CULTURAL"
@@ -1304,6 +1310,22 @@ def _received_payment_matches(row,guard):
     return False
 
 
+def _received_provision_matches(row,recipient,guard):
+    if row.get("particular_care_recipient_ref")!=recipient:return False
+    for receipt in row.get("own_received_course_history",[]):
+        course=receipt.get("course",{});delivery=course.get("own_material_delivery",{})
+        if (course.get("status")!="ELECTED_AND_ALLOCATED" or course.get("operation")!="FEED"
+                or course.get("source_ref")!=row["option"]["source_ref"]
+                or course.get("own_care_recipient_ref")!=recipient
+                or set(delivery)!={"requested_food_units","consumed_food_units"}):continue
+        requested=delivery["requested_food_units"];consumed=delivery["consumed_food_units"]
+        if (any(type(v) not in (int,float) or not isfinite(v) for v in (requested,consumed))
+                or not 0<=consumed<=requested or requested<=0):continue
+        if (guard["result"]=="SHORTFALL" and consumed<requested) or (guard["result"]=="FULL_DELIVERY" and consumed==requested):
+            return True
+    return False
+
+
 def bind_prospective_policy(rules,packet):
     prospective_policy_check(rules)
     selected=[]
@@ -1316,6 +1338,8 @@ def bind_prospective_policy(rules,packet):
             paid=bool(q.get("remunerated_period_basis"))
             if paid!=(rule["course"]=="REMUNERATED_CULTURAL"):continue
             if any(q.get(k)!=rule[k] for k in ("source_ref","project_ref","location") if k in rule):continue
+            if "recipient_ref" in rule and row.get("particular_care_recipient_ref")!=rule["recipient_ref"]:continue
+            if "received_provision" in rule and not _received_provision_matches(row,rule["recipient_ref"],rule["received_provision"]):continue
             if "received_payment" in rule and not _received_payment_matches(row,rule["received_payment"]):continue
             matches.append(q["option_id"])
         # Ambiguity is non-election, not an implicit priority decision.
@@ -3393,7 +3417,8 @@ class ModernDevelopmentOwner:
                              "read_days_bounds":[1,30],"scopes":["RELEASE","ORDINARY_COMPANY","ORDINARY_OWN"],
                              "course_classes":["REMUNERATED_CULTURAL","OTHER"],
                              "required_selector_fields":["scope","operation","course"],
-                             "optional_selector_fields":["source_ref","project_ref","location","received_payment"],
+                             "optional_selector_fields":["source_ref","project_ref","location","received_payment","recipient_ref","received_provision"],
+                             "received_provision":{"operation":"FEED","requires":"recipient_ref","results":["SHORTFALL","FULL_DELIVERY"]},
                              "received_payment":{"relations":["CURRENT","PREDECESSOR","EITHER"],"results":["SHORTFALL","FULL_PAYMENT"]},
                              "empty_rules_mean_abstention":True,"not_preissued_future_option_ids":True},
                          "qualified_routine_windows":{key:[{
