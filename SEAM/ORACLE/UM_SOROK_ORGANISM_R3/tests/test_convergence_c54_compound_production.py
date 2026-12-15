@@ -51,13 +51,25 @@ class CompoundProduction(unittest.TestCase):
                 self.assertEqual(len(rows),1);q=rows[0]
                 offers=[x for x in q.get('available_intervening_other_activities',[]) if x['personal_receipt']['receipt']['sign_kind']=='performed_make_object' and x['personal_receipt']['receipt']['source_actor']=='other']
                 self.assertEqual(len(offers),int(mode!='reciprocal_no_other'))
+                blocks=q.get('available_intervening_blocks',[])
+                self.assertEqual(len(blocks),int(mode!='reciprocal_no_other'))
+                if blocks:
+                    self.assertEqual(blocks[0]['personal_receipt']['own_status'],'BLOCKED')
+                    self.assertEqual(blocks[0]['personal_receipt']['operation'],'MAKE_OBJECT')
+                    self.assertNotIn('world_occurrence_digest',blocks[0])
+                    self.assertNotIn('objective_outcome',blocks[0]['personal_receipt'])
                 if offers and mode!='reciprocal_decline':
                     row=offers[0];self.assertEqual(row['personal_receipt']['received_object_ref'],s['other_product'])
                     sign=next(x for x in e['perceived_cues'] if x['kind']=='performed_rest' and x.get('source_actor')==aid)
                     v={'form':{'id':'return-after-making','kind':'PRACTICE','content':'Rest with the particular knowledge that making continues around me.','cues':['performed_rest'],'enables':['REST'],'scope':{'locations':['workshop']}},'receiving_signs':[{'id':sign['id']}],'additional_ingredient_matches':[],'intervening_other_activity_ref':row['id']}
+                    if mode in ('reciprocal_block','reciprocal_block_only','reciprocal_block_forge'):
+                        v['intervening_block_ref']=blocks[0]['id']
+                        v['form']['content']='An unfinished making can become a moment of rest without being completed.'
+                    if mode=='reciprocal_block_only':v.pop('intervening_other_activity_ref')
                     exercised_power_meaning_check('EXERCISED_FORM_CONTINUATION',v)
                     c=exercised_power_candidate('EXERCISED_FORM_CONTINUATION',q,v,p);self.assertIsNotNone(c)
                     if mode=='reciprocal_forge':c['formation_basis']['exact_intervening_other_activity_ref']='invented'
+                    if mode=='reciprocal_block_forge':c['formation_basis']['exact_intervening_block_ref']='invented'
                     cs=[c]
             if aid=='other' and phase=='inspect':
                 sign=next(q for q in e['perceived_cues'] if q['kind']=='performed_inspect' and q.get('source_actor')==aid)
@@ -107,11 +119,26 @@ class CompoundProduction(unittest.TestCase):
                         s['phase']='blocked_produce';before=deepcopy(w['material_objects']);z=r.step('worker')
                         self.assertEqual((z['attempt'],z['status']),('MAKE_OBJECT','BLOCKED'));self.assertEqual(r.ledger.world()[1]['material_objects'],before)
                     r.close();r=reopen();s['phase']='return';snap=(r.ledger.world(),r.ledger.actors(),r.ledger.events())
-                    if mode=='reciprocal_forge':
+                    if mode in ('reciprocal_forge','reciprocal_block_forge'):
                         with self.assertRaisesRegex(ValueError,'EXACT_COMPOSITION_WORLD_OCCURRENCES'):r.step('worker')
                         self.assertEqual((r.ledger.world(),r.ledger.actors(),r.ledger.events()),snap);return
                     z=r.step('worker');self.assertEqual((z['attempt'],z['status']),('REST','PERFORMED'))
-                    a=r.ledger.actor('worker')[1];w=r.ledger.world()[1];self.assertEqual('return-after-making' in a['forms'],mode=='reciprocal_accept')
+                    a=r.ledger.actor('worker')[1];w=r.ledger.world()[1];self.assertEqual('return-after-making' in a['forms'],mode in ('reciprocal_accept','reciprocal_block','reciprocal_block_only'))
+                    if mode in ('reciprocal_block','reciprocal_block_only'):
+                        form=a['forms']['return-after-making'];b=form['historical_formation']['exact_composition_world_receipts'];block=b['intervening_block'];local=block['personal_receipt']
+                        self.assertTrue(historical_form_standing(world_qualified_formation_view(w,a),form))
+                        self.assertEqual(local['own_status'],'BLOCKED')
+                        self.assertIn(local['episode_ref'],[q['ref'] for q in form['historical_formation']['prior_episodes']])
+                        self.assertEqual(len(form['historical_formation']['exercised_formation_uses']),1)
+                        self.assertEqual(form['historical_formation']['qualified_operations'],['REST'])
+                        for field,ref_key in [('evidence_paths','event'),('participation_history','event_ref')]:
+                            cut=deepcopy(a);cut[field]=[q for q in cut[field] if q.get(ref_key)!=local['event_ref']]
+                            self.assertFalse(historical_form_standing(cut,form));self.assertTrue(historical_form_standing(cut,cut['forms']['compound']))
+                        cut=deepcopy(w);row=next(q for q in cut['public_history'] if q.get('primary_occurrence_cue_ref')==local['own_sign_ref']);row['status']='PERFORMED'
+                        self.assertFalse(historical_form_standing(world_qualified_formation_view(cut,a),form));self.assertTrue(historical_form_standing(world_qualified_formation_view(cut,a),a['forms']['compound']))
+                        cut=deepcopy(a);cut['forms']['return-after-making']['historical_formation']['exact_composition_world_receipts'].pop('intervening_block')
+                        self.assertFalse(historical_form_standing(cut,cut['forms']['return-after-making']))
+                        self.assertEqual('intervening_other_activity' in b,mode=='reciprocal_block')
                     if mode=='reciprocal_accept':
                         form=a['forms']['return-after-making'];b=form['historical_formation']['exact_composition_world_receipts'];o=b['intervening_other_activity']['personal_receipt']['receipt']
                         self.assertTrue(historical_form_standing(world_qualified_formation_view(w,a),form))
@@ -132,4 +159,8 @@ class CompoundProduction(unittest.TestCase):
 
     def test_reciprocal_other_production_is_constitutive_of_further_formation(self):
         for mode in ('reciprocal_accept','reciprocal_decline','reciprocal_no_other','reciprocal_forge'):
+            with self.subTest(mode=mode),TemporaryDirectory() as d:self.arm(Path(d)/'life',mode)
+
+    def test_actual_block_is_optional_constitutive_ingredient_not_exercised_power(self):
+        for mode in ('reciprocal_block','reciprocal_block_only','reciprocal_block_forge'):
             with self.subTest(mode=mode),TemporaryDirectory() as d:self.arm(Path(d)/'life',mode)
