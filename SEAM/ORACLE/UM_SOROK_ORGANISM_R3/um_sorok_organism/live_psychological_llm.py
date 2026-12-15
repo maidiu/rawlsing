@@ -801,6 +801,9 @@ class ExplicitJSONLLMProvider:
                 "option.option_id strings from supplied options. Empty selection is lawful. Choose only this actor's contributions; "
                 "do not assume another participant's willingness, future caregiving, income, material settlement, or actual future experience. "
                 "Do not restore absent options, invent a source, change dose or emit additional fields. Selection is provisional, not performance or self-attested purpose. "
+                "The accessible and situated fields come from the same actor-local recruitment machinery as ordinary acts; they are not the person's fully conscious self-account. "
+                "The course_constitution field joins a particular available course to its operative undertaking and, where qualified, its distinct paid or unpaid affective history. "
+                "Preserve conflict, alienation, and lawful non-election; do not convert the projections into a global score or infer knowledge of another person's private state. "
                 "The existing period owner independently determines material feasibility.")
             body={"task":task,"actor_source_packet":packet}
             legacy={"model":self.model,"messages":[{"role":"system","content":instructions},{"role":"user","content":canonical(body)}],
