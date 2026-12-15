@@ -1920,16 +1920,23 @@ def historical_concern_candidate(kind,q,v,packet):
 def exercised_power_meaning_check(kind,v):
     # Optional native ADD_FORM and distinct undertaking. The owner, not
     # this carrier, qualifies actual exercised means and enduring standing.
-    optional=("new_undertaking","source_relation","additional_ingredient_matches") if kind=="EXERCISED_FORM_CONTINUATION" else (() if kind=="EXERCISED_MATERIAL_CONCERN_FORMATION" else ("new_undertaking",))
+    optional=("new_undertaking","source_relation","additional_ingredient_matches","ingredient_relations") if kind=="EXERCISED_FORM_CONTINUATION" else (() if kind=="EXERCISED_MATERIAL_CONCERN_FORMATION" else ("new_undertaking",))
     require(exact_keys(v,("form","receiving_signs"),optional),"GEN_EXERCISED_POWER_AUGMENT")
     if "source_relation" in v:
         require(v["source_relation"]=="DERIVED_FROM","GEN_EXERCISED_FORM_RELATION")
     if "additional_ingredient_matches" in v:
         m=v["additional_ingredient_matches"]
         require(kind=="EXERCISED_FORM_CONTINUATION" and "new_undertaking" not in v
-            and type(m) is list and 1<=len(m)<=7 and all(exact_keys(x,("source_form_ref","actual_use_ref"))
+            and type(m) is list and 0<=len(m)<=7 and all(exact_keys(x,("source_form_ref","actual_use_ref"))
                 and all(text(y,512) for y in x.values()) for x in m)
             and len({x["source_form_ref"] for x in m})==len(m),"GEN_EXACT_EXERCISED_INGREDIENTS")
+    if "ingredient_relations" in v:
+        from um_sorok_organism.historical_formation import RECONSTITUTIVE_RELATIONS
+        r=v["ingredient_relations"]
+        require("additional_ingredient_matches" in v and "source_relation" not in v
+            and type(r) is list and 1<=len(r)<=8 and all(exact_keys(x,("source_form_ref","relation"))
+                and text(x["source_form_ref"],512) and x["relation"] in RECONSTITUTIVE_RELATIONS for x in r)
+            and len({(x["source_form_ref"],x["relation"]) for x in r})==len(r),"GEN_EXACT_INGREDIENT_RELATIONS")
     f=v["form"]
     require(exact_keys(f,("id","kind","content","cues","enables","scope"),
                        ("access","strength","tendencies")) and text(f["id"],120)
@@ -1967,35 +1974,46 @@ def bind_exact_exercised_ingredients(c,q,v,packet):
     actor=packet.get("actor",{}).get("id");e=packet.get("experience",{})
     roster=packet.get("historically_exercised_formation_sources",[])
     forms=packet.get("actor_forms",{})
+    effects=set(c["form"]["enables"])|{x.get("action") for x in c["form"].get("tendencies",[])}
+    relations=v.get("ingredient_relations",[])
+    receiving=q.get("actual_receiving_occurrence_ref")
     if (type(roster) is not list or type(forms) is not dict
             or (e.get("own_practical_selection") or {}).get("selected_project_refs")!=[]
             or not text(q.get("actual_use_ref"),512) or not text(q.get("actual_use_occurrence_ref"),512)
-            or c["form"]["scope"]!={"locations":[e.get("location")]} or not c["form"]["enables"]
-            or not set(c["form"]["enables"])<={e.get("own_action")}):return None
+            or not text(receiving,512) or c["form"]["scope"]!={"locations":[e.get("location")]}
+            or (not effects and not relations) or not effects<={e.get("own_action")}):return None
     selected=[q]
     for match in v["additional_ingredient_matches"]:
         rows=[x for x in roster if type(x) is dict and all(x.get(k)==y for k,y in match.items())]
         if len(rows)!=1:return None
         selected.append(rows[0])
-    ids=[];prior=[];uses={}
+    ids=[];prior=[];uses={};occurrences={}
     if c["form"]["id"] in forms:return None
     for row in selected:
         fid=row.get("source_form_ref");pid=row.get("prior_episode_ref");uid=row.get("actual_use_ref")
         if (not all(text(x,512) for x in (fid,pid,uid,row.get("actual_use_occurrence_ref")))
                 or [x for x in roster if type(x) is dict and x.get("actual_use_ref")==uid]!=[row]
                 or row.get("optional_historical_ingredient_not_current_permission_or_self_account") is not True
-                or row.get("actor",actor)!=actor or fid in ids or uid in uses.values()
+                or row.get("actor",actor)!=actor or row.get("actual_receiving_occurrence_ref")!=receiving
+                or fid in ids or uid in uses.values()
                 or type(forms.get(fid)) is not dict or forms[fid].get("actor",actor)!=actor
                 or c["form"]["id"]==fid
                 or (row.get("actual_use_kind")=="EXPLICIT_PROJECT_FREE_FORM_EXERCISE"
                     and row.get("exercised_operation")==e.get("own_action"))):return None
         if "receiving_location" in row and row["receiving_location"]!=e.get("location"):return None
-        ids.append(fid);uses[fid]=uid
+        ids.append(fid);uses[fid]=uid;occurrences[fid]=row["actual_use_occurrence_ref"]
         if pid not in prior:prior.append(pid)
+    from um_sorok_organism.historical_formation import RECONSTITUTIVE_RELATIONS
+    if any(r.get("source_form_ref") not in ids or r.get("relation") not in RECONSTITUTIVE_RELATIONS for r in relations):return None
+    targets={r["source_form_ref"] for r in relations}
+    links=[{"source_form_ref":fid,"relation":"DERIVED_FROM"} for fid in ids if fid not in targets]
+    links.extend({**detached(r),"direction":"FROM_NEW_FORM"} for r in relations)
+    if len(links)>8:return None
     out=detached(c);out["formation_basis"].update(source_form_refs=ids,prior_episode_refs=prior,
         exercised_form_source_refs=ids,exact_exercised_form_use_refs=uses,
+        exact_exercised_world_occurrence_refs=occurrences,exact_receiving_world_occurrence_ref=receiving,
         retain_named_prior_episode_witnesses=True,retain_current_receipt_witness=True)
-    out["source_links"]=[{"source_form_ref":fid,"relation":"DERIVED_FROM"} for fid in ids]
+    out["source_links"]=links
     return out
 
 

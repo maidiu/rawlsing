@@ -9,7 +9,7 @@ from unittest.mock import patch
 from modern_generation_port_r28 import bind_exact_exercised_ingredients
 from um_sorok_organism.historical_formation import (
     _exact_exercised_ingredient_map, _exact_exercised_ingredient_rows,
-    _exact_composition_receiving, _world_exact_composition_receiving,
+    _exact_composition_receiving, _world_exact_composition_receiving, _world_exact_composition_receiving_ref,
     _exact_composition_standing, qualified_exercised_composition_world_refs)
 from um_sorok_organism.types import digest
 
@@ -18,7 +18,7 @@ class ExactExercisedComposition(unittest.TestCase):
     def setUp(self):
         self.refs=['surface','rhythm']
         self.rows=[{'source_form_ref':f,'prior_episode_ref':p,'actual_use_ref':u,
-            'actual_use_occurrence_ref':'occ-'+u,'exercised_operation':op,
+            'actual_use_occurrence_ref':'occ-'+u,'actual_receiving_occurrence_ref':'receiving','exercised_operation':op,
             'actual_use_kind':'EXPLICIT_PROJECT_FREE_FORM_EXERCISE',
             'optional_historical_ingredient_not_current_permission_or_self_account':True}
             for f,p,u,op in [('surface','e1','u1','ORIENT'),('rhythm','e2','u2','SING')]]
@@ -44,12 +44,15 @@ class ExactExercisedComposition(unittest.TestCase):
         self.f={'event':'ev3','experience_ref':'x3','received_signs':[{'ref':'rest'}],
             'source_form_refs':self.refs,'exercised_form_source_refs':self.refs,
             'exact_exercised_form_use_refs':{'surface':'u1','rhythm':'u2'},
+            'exact_exercised_world_occurrence_refs':{'surface':'occ-u1','rhythm':'occ-u2'},
             'exercised_formation_uses':self.uses,'prior_episodes':[{'ref':'e1'},{'ref':'e2'}],
             'retained_prior_episode_dependency':True,'retained_current_receipt_dependency':True,
             'qualified_operations':['REST']}
         self.f['exact_exercised_formation_receiving_receipt']=_exact_composition_receiving(self.actor,self.f)
         self.world={'public_history':[{'primary_occurrence_cue_ref':'rest','actor':'a','clock':9,
                                         'action':'REST','status':'PERFORMED'}]}
+        self.f['exact_receiving_world_occurrence_ref']=_world_exact_composition_receiving_ref(
+            self.world,self.actor,self.f,self.f['exact_exercised_formation_receiving_receipt'])
     def bind(self):
         return bind_exact_exercised_ingredients(self.c,self.rows[0],self.v,self.packet)
     def test_common_carrier_exact_plural_and_opposed_tendencies(self):
@@ -95,9 +98,9 @@ class ExactExercisedComposition(unittest.TestCase):
     def test_each_source_independently_required_no_sibling_retirement(self):
         self.actor['forms']['quiet']={'id':'quiet','historical_formation':self.f}
         with patch('um_sorok_organism.historical_formation.historical_form_standing',return_value=True), \
-             patch('um_sorok_organism.historical_formation.qualified_exercised_occurrence',return_value={'id':'ok'}) as q:
+             patch('um_sorok_organism.historical_formation.qualified_exercised_occurrence',side_effect=lambda w,a,u: {'id':'occ-'+u['id']}) as q:
             self.assertEqual(qualified_exercised_composition_world_refs(self.world,self.actor),[digest(self.f)])
-            q.side_effect=lambda w,a,u: None if u['id']=='u2' else {'id':'ok'}
+            q.side_effect=lambda w,a,u: None if u['id']=='u2' else {'id':'occ-'+u['id']}
             self.assertEqual(qualified_exercised_composition_world_refs(self.world,self.actor),[])
             self.assertIn('surface',self.actor['forms']);self.assertIn('rhythm',self.actor['forms'])
     def test_exact_claims_must_be_distinct_and_exhaustive(self):
@@ -105,3 +108,27 @@ class ExactExercisedComposition(unittest.TestCase):
         self.f['exact_exercised_form_use_refs']['rhythm']='u1'
         self.assertIsNone(_exact_exercised_ingredient_map(self.f))
         self.assertFalse(_exact_composition_standing(self.actor,self.f))
+
+    def test_exact_single_is_the_same_route_and_tendency_only(self):
+        self.v['additional_ingredient_matches']=[]
+        self.c['form']['enables']=[]
+        out=self.bind();self.assertIsNotNone(out)
+        self.assertEqual(out['formation_basis']['exact_exercised_form_use_refs'],{'surface':'u1'})
+        self.assertEqual(out['form']['enables'],[])
+        self.assertEqual(len(out['form']['tendencies']),2)
+    def test_same_germinal_carrier_constructs_opposed_local_relations(self):
+        self.c['form']['enables']=[];self.c['form']['tendencies']=[]
+        self.v['ingredient_relations']=[{'source_form_ref':'surface','relation':'SUPPORTS'},
+                                         {'source_form_ref':'rhythm','relation':'INHIBITS'}]
+        out=self.bind();self.assertIsNotNone(out)
+        self.assertEqual(out['source_links'],[{**q,'direction':'FROM_NEW_FORM'} for q in self.v['ingredient_relations']])
+        self.v['ingredient_relations'][1]['source_form_ref']='unreceived'
+        self.assertIsNone(self.bind())
+    def test_same_status_but_changed_actual_world_occurrence_refused(self):
+        r=self.f['exact_exercised_formation_receiving_receipt']
+        self.world['public_history'][0]['outcome']='different material effect'
+        self.assertFalse(_world_exact_composition_receiving(self.world,self.actor,self.f,r))
+        self.world['public_history'][0].pop('outcome')
+        self.assertTrue(_world_exact_composition_receiving(self.world,self.actor,self.f,r))
+        self.rows[1]['actual_receiving_occurrence_ref']='different-receiving'
+        self.assertIsNone(self.bind())
