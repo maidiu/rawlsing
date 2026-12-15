@@ -347,3 +347,94 @@ def challenge_links(study,field,model,record,*,admitted,budget=128,cell_budget=6
     revisions = tuple((tuple(groups[i] for i in keys),cache[keys]) for keys,_ in good)
     return LinkChallenge(record,tuple(dict.fromkeys(b.source for b in bounds)),groups,
                          conflicts,revisions,len(cache))
+
+
+@dataclass(frozen=True)
+class Obstruction:
+    activities: tuple
+    withdrawals: tuple
+    profiles: tuple
+    # One feasible alternative per removed premise, in the order above.
+    alternatives: tuple
+
+
+@dataclass(frozen=True)
+class Obstructions:
+    scope: tuple
+    correspondence: Correspondence
+    sources: tuple
+    minimal: tuple
+    trials: int
+
+
+def discover_obstructions(study,field,model,*,activities=None,budget=256,cell_budget=65536):
+    """Discover minimal joint losses of access across three kinds of premises.
+
+    Search practices, control and profile requirements simultaneously.
+    A mixed obstruction must disappear on removal of ANY one premise.
+    All alternatives keep the same material rules and retained evidence.
+    Compatible completions can differ across alternatives.
+    """
+    from mastra.predict import monotone_boundary
+    if type(budget) is not int or budget<1:
+        raise ValueError("positive discovery budget required")
+    basis,domains,bounds = study.evidence()
+    focus = _bind(study,field,model,basis,domains)
+    rules,marginal,_,_,_ = _system(domains,basis,bounds,(Event(focus,frozenset()),),cell_budget)
+    table = marginal(focus)
+    slots = _slots(field,model,focus,table)
+    if len(slots)*len(table)>cell_budget:
+        raise Held("cohort assignment exceeds budget")
+    acts = tuple(dict.fromkeys(activities if activities is not None else
+                               (l.activity for l in model.links)))
+    if not acts or not set(acts)<=field.rules.keys():
+        raise Held("unbound practice menu")
+    controllers = {}
+    for k,a in field.rules.items():
+        if k not in field.committed:
+            for v in a.veto:
+                controllers.setdefault(v,[]).append(z.Not(field.choices[k]))
+    groups = tuple(dict.fromkeys((l.source,l.profile) for l in model.links))
+    switches = {g:z.FreshBool("requirement") for g in groups}
+    guards = {r:[] for r in slots}
+    for l in model.links:
+        guards[l.bearer].append(switches[l.source,l.profile])
+    guarded = {r:[(k,cells,g) for (k,cells),g in zip(links,guards[r])]
+               for r,links in slots.items()}
+    material = list(field.solver.assertions())
+    placed,usage = _assignment(material,field.choices,guarded,table)
+    solver = z.Solver()
+    solver.set(timeout=10000)
+    solver.add(*rules,*material,*(usage[c]<=table[c] for c in table))
+    if _check(solver)==z.unsat:
+        raise Held("no compatible baseline cohort and field")
+    premises = [field.choices[k] for k in acts]
+    premises.extend(z.And(*conditions) for conditions in controllers.values())
+    premises.extend(switches.values())
+    trials = {}
+    def blocked(keys):
+        if keys not in trials:
+            if len(trials)>=budget:
+                raise Held("incomplete obstruction search")
+            trials[keys] = None
+            if _check(solver,*(premises[i] for i in keys))==z.sat:
+                m = solver.model()
+                trials[keys] = (_counts(table,m),tuple(k for k,v in field.choices.items()
+                    if z.is_true(m.eval(v))),{r:c for r,row in placed.items()
+                    for c,v in row.items() if z.is_true(m.eval(v))})
+        return trials[keys] is None
+    conflicts,_,_ = monotone_boundary(tuple(range(len(premises))),blocked,bool)
+    result = []
+    for keys,_ in conflicts:
+        neighbors = []
+        for i in keys:
+            smaller = tuple(j for j in keys if j!=i)
+            if blocked(smaller):
+                raise Held("nonminimal obstruction")
+            neighbors.append(trials[smaller])
+        def part(values,start):
+            return tuple(v for i,v in enumerate(values,start) if i in keys)
+        result.append(Obstruction(part(acts,0),part(controllers,len(acts)),
+                                  part(groups,len(acts)+len(controllers)),tuple(neighbors)))
+    return Obstructions(field.scope,model,tuple(dict.fromkeys(b.source for b in bounds)),
+                        tuple(result),len(trials))

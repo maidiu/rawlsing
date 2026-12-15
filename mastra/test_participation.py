@@ -220,3 +220,33 @@ def test_dated_practice_refutes_joint_requirement(tmp_path,monkeypatch):
     with pytest.raises(Held,match="unbound practice"):
         challenge_links(s,f,m,record,admitted=())
     assert s.calls==1
+
+
+def test_unanticipated_joint_control(tmp_path,monkeypatch):
+    from mastra.participation import discover_obstructions
+    e,s = generated(tmp_path,monkeypatch,False)
+    # Only one of four cases in the position denies unpaid care.
+    position = match(X='"1"',W='"1"',P='"0"')
+    def district(stock):
+        f = Field("district",str(stock),2,{"places":stock},[
+            A("relief",1,("council",),"replacement",yields={"places":1},veto=("council",)),
+            A("staff",1,("teacher",),"school",yields={"places":1}),
+            A("assist",1,("visitor",),"clinic",yields={"places":1}),
+            A("teach",2,("school",),"lesson",uses={"places":1}),
+            A("visit",2,("clinic",),"visit",uses={"places":1})])
+        links = tuple(Participation(k,r,position,"local volunteers")
+                      for k,r in (("staff","teacher"),("assist","visitor")))
+        return f,correspondence(s,f,links)
+    args = dict(activities=("teach","visit"))
+    f,m = district(0)
+    result = discover_obstructions(s,f,m,**args)
+    obstruction, = result.minimal
+    assert obstruction.activities==("teach","visit")
+    assert obstruction.withdrawals==("council",) and len(obstruction.profiles)==1
+    assert len(obstruction.alternatives)==4
+    assert "relief" in obstruction.alternatives[2][1]
+    assert "relief" not in obstruction.alternatives[3][1]
+    assert not discover_obstructions(s,*district(1),**args).minimal
+    with pytest.raises(Held,match="incomplete obstruction"):
+        discover_obstructions(s,f,m,budget=1,**args)
+    assert s.calls==0
