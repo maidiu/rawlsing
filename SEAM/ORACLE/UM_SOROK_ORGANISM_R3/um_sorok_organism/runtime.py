@@ -2486,7 +2486,7 @@ class ConstitutiveRuntime:
                     actor_attempt.intention if personally_done and
                     actor_attempt is not None else None))
             possible_genetic_end=possible_contrast_end(
-                actors[aid],experience,objective_ref)
+                actors[aid],experience,objective_ref,world=world)
             retain_performed_material_feeding(
                 actors[aid],experience,objective_ref,world)
             routine_exercise=routine_exercise_receipt(actors[aid],experience,objective_ref)
@@ -2796,7 +2796,7 @@ class ConstitutiveRuntime:
                 'actor_possible_ends':copy(actors[aid].get('possible_ends',[])),
                 'historically_possible_genetic_ends':copy(possible_genetic_end),
                 'historically_possible_productive_vocal_takeups':copy(
-                    possible_productive_vocal_takeups(actors[aid],experience,objective_ref)),
+                    possible_productive_vocal_takeups(actors[aid],experience,objective_ref,world=world)),
                 'historically_possible_dependency_takeups':copy(
                     possible_dependency_project_takeups(actors[aid],experience,objective_ref)),
                 **({'historically_possible_lexical_project_revaluations':copy(lexical_revaluations)}
@@ -2824,7 +2824,7 @@ class ConstitutiveRuntime:
                    if (cross_setting_concerns:=possible_cross_setting_concerns(actors[aid],experience,objective_ref)) else {}),
                 **({'historically_possible_ordinary_context_transfers':copy(transfers)}
                    if (transfers:=possible_ordinary_context_transfers(
-                       actors[aid],experience,objective_ref)) else {}),
+                       actors[aid],experience,objective_ref,world=world)) else {}),
                 'historically_possible_productive_witness_reorganizations':copy(
                     possible_productive_witness_reorganizations(actors[aid],experience,objective_ref)),
                 'historically_possible_dependency_project_reorganizations':copy(

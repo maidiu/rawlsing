@@ -484,8 +484,10 @@ def ordinary_productive_vocal_project_standing(actor,project,clock):
     return (len(receipts)==1 and t.get('source_event_refs')==end['source_event_refs']+[trials[0]['event_ref'],e['event_ref']])
 
 
-def possible_productive_vocal_takeups(actor,experience,event_ref):
+def possible_productive_vocal_takeups(actor,experience,event_ref,*,world=None):
     """A distinct independent course after an actually performed issued trial."""
+    from .social_vocal_development import _vocal_practice_view
+    actor=_vocal_practice_view(actor,world)
     own=_own_vocal_episode(actor,experience,event_ref)
     if own is None:return []
     cur,sign=own
@@ -541,7 +543,7 @@ def possible_productive_vocal_takeups(actor,experience,event_ref):
     return candidates[:3]
 
 
-def possible_contrast_end(actor,experience,event_ref):
+def possible_contrast_end(actor,experience,event_ref,*,world=None):
     """A fresh developmental candidate requiring different prior episodes.
 
     A previously lived unsuccessful activity and an *independent* later
@@ -556,7 +558,9 @@ def possible_contrast_end(actor,experience,event_ref):
     if len(current)!=1:return []
     cur=current[0]
     productive=_productive_vocal_contrast(actor,experience,event_ref)
-    if productive is None:productive=_ordinary_productive_vocal_contrast(actor,experience,event_ref)
+    if productive is None:
+        from .social_vocal_development import _vocal_practice_view
+        productive=_ordinary_productive_vocal_contrast(_vocal_practice_view(actor,world),experience,event_ref)
     if productive is not None:return [productive]
     if not cur.get("received_relief"):return []
     dependency=_dependency_contrast(actor,experience,event_ref,cur)
@@ -651,11 +655,11 @@ def possible_contrast_end(actor,experience,event_ref):
         "grade":GRADE}]
 
 
-def admit_contrast_end(actor,experience,event_ref,proposal):
+def admit_contrast_end(actor,experience,event_ref,proposal,*,world=None):
     """Existing development admission calls this on its staged actor copy."""
     if proposal.get("kind")!="ACQUIRE_GENETIC_POSSIBLE_END":
         raise ValueError("GENESIS_UNKNOWN_OPERATION")
-    qualified=possible_contrast_end(actor,experience,event_ref)
+    qualified=possible_contrast_end(actor,experience,event_ref,world=world)
     if len(qualified)!=1:
         raise ValueError("GENESIS_NO_DISTINCT_LIVED_CONTRAST")
     expected=qualified[0]

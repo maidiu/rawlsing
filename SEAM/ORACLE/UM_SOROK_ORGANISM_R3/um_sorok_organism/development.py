@@ -672,7 +672,7 @@ def _admit_in_place(actor,experience,event_ref,candidates,*,issued_relation_revi
         elif op=='ACQUIRE_GENETIC_POSSIBLE_END':
             try:
                 report.append(admit_contrast_end(
-                    actor,experience,event_ref,c))
+                    actor,experience,event_ref,c,world=vocal_world))
             except ValueError as error:
                 raise InvalidDevelopment(str(error)) from error
         elif op=='ACQUIRE_EXPRESSIVE_PRACTICE':
@@ -838,7 +838,7 @@ def _admit_in_place(actor,experience,event_ref,candidates,*,issued_relation_revi
             # A real trial is recorded even when no LLM wishes to declare an
             # acquired motive. The developmental owner retains its afterlife.
             try:
-                report.append(record_possible_end_trial(actor,experience,event_ref,c))
+                report.append(record_possible_end_trial(actor,experience,event_ref,c,world=vocal_world))
             except ValueError as error:
                 raise InvalidDevelopment(str(error)) from error
         elif op=='TAKE_UP_POSSIBLE_END':
@@ -938,7 +938,7 @@ def _admit_in_place(actor,experience,event_ref,candidates,*,issued_relation_revi
                 raise InvalidDevelopment('DEPENDENCY_TAKEUP_WRONG_END_FAMILY')
             productive_takeup=None
             if end.get('genesis_family')==PRODUCTIVE_VOCAL_FAMILY:
-                matches=[p for p in possible_productive_vocal_takeups(actor,experience,event_ref)
+                matches=[p for p in possible_productive_vocal_takeups(actor,experience,event_ref,world=vocal_world)
                          if p['possible_end_ref']==ref
                          and p['productive_vocal_takeup_basis']==c.get('productive_vocal_takeup_basis')
                          and p['later_perceived_cue_ref']==c.get('later_perceived_cue_ref')
@@ -1176,7 +1176,7 @@ def _admit_in_place(actor,experience,event_ref,candidates,*,issued_relation_revi
                     'prior_priority':project.get('priority',.4),'new_priority':priority,
                     'fallible_semantic_hypothesis_not_actor_self_report':True}
             elif 'ordinary_vocal_context_transfer' in c:
-                if c not in possible_ordinary_context_transfers(actor,experience,event_ref):
+                if c not in possible_ordinary_context_transfers(actor,experience,event_ref,world=vocal_world):
                     raise InvalidDevelopment('ORDINARY_VOCAL_CONTEXT_TRANSFER_UNQUALIFIED')
                 project.setdefault('ordinary_vocal_context_transfers',[]).append(
                     copy(c['ordinary_vocal_context_transfer']))
