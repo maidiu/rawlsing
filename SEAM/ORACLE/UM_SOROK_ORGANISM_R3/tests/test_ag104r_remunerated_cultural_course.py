@@ -39,7 +39,7 @@ class RemuneratedCulturalCourse(unittest.TestCase):
                 rows=[q['option'] for q in p['options'] if q['scope']=='ORDINARY_OWN' and q['option']['actor']=='a' and q['option']['operation']=='SING']
                 rows=[q for q in rows if bool(q.get('remunerated_period_basis'))==bool(stage.get('coarse_election'))]
                 self.assertEqual(len(rows),1)
-                return {'task':task,'selected_option_ids':[rows[0]['option_id']] if mode not in ('no_training','coarse_paid_abstain') else []}
+                return {'task':task,'selected_option_ids':[rows[0]['option_id']] if mode!='no_training' and not (mode=='coarse_paid_abstain' and stage.get('coarse_election')) else []}
             if task=='actor_attempt':
                 if stage.get('household_op'):
                     from um_sorok_organism.earned_household_cash import GROUND
