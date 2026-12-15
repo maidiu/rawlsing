@@ -23,6 +23,8 @@ from um_sorok_organism.ordinary_occasions import (DROP_IN_POLICY,drop_in_ref,occ
     drop_in_material_context,personally_lived_drop_in_participation,charters)
 from um_sorok_organism.ordinary_course_formation import (ordinary_course_end_standing,
     ordinary_course_world_standing,projected_ordinary_course_ends)
+from um_sorok_organism.material_conjunction import (admit_authored_structural_history,
+    evaluate_material_conjunction)
 from um_sorok_organism.practical_inquiry import (PUBLIC_DESTINATION_GROUND,
     personally_lived_public_destination_arrivals)
 
@@ -367,6 +369,132 @@ class SharedMaterialCulturalContext(unittest.TestCase):
                 self.assertTrue(r.verify()['valid'])
             finally:r.close()
 
+
+
+    def test_shared_object_absence_opens_cultural_occasion_and_return_closes_it(self):
+        def absence_world():
+            w=cultural_world()
+            w['material_objects']['workpiece']['ordinary_handling']['destinations']=['home','workshop']
+            charter={'id':'clear-table','policy':DROP_IN_POLICY,
+                'source_ref':'fiction:shared-material-clear-table','site':'home',
+                'activity':'SING','participants':['mover','b'],'places':2,
+                'start':4,'end':12,'public_notice_ref':'clear-poster',
+                'required_material_context':{'kind':'ORDINARY_OBJECT_ABSENCE','object_ref':'workpiece'}}
+            w['ordinary_occasion_charters']={'clear-table':charter}
+            w['public_notices']=[{'id':'clear-poster','location':'home','public':True,
+                'effective_from':0,'effective_until':3,
+                'public_text':'Singing is available from 4 through 12 when the table is clear.',
+                'public_terms':['singing','open participation'],
+                'ordinary_occasion_terms':occasion_terms(charter)}]
+            return w
+        def law():
+            return {'grade':'EXPLICIT_SOURCEFREE_STRUCTURAL_HISTORY',
+                'source_ref':'fiction:clear-table-practice-law','positions':[],
+                'rules':[{'id':'practice-needs-clear-table','operation':'PRACTICE',
+                    'location':'home','source_ref':'fiction:clear-table-practice-law',
+                    'effective_from':0,'effective_until':None,
+                    'all_of':[{'kind':'ORDINARY_OBJECT_ABSENCE','object_ref':'workpiece'}]}]}
+        for arm in ('carried','withheld'):
+            with self.subTest(arm=arm),TemporaryDirectory() as d:
+                def cb(task,p):
+                    if task=='expression':return {'task':task,'surface':'Ordinary life.'}
+                    if task=='development':return {'task':task,'candidates':[]}
+                    if task=='actor_attempt':return {'task':task,'action':'WAIT'}
+                    raise AssertionError(task)
+                r=self.runtime(Path(d)/'life',cb)
+                try:
+                    w=absence_world();spec=law()
+                    mover=adult('mover','Mover','home');b=adult('b','B','home')
+                    admit_authored_structural_history(w,{'mover','b'},spec)
+                    self.assertEqual(evaluate_material_conjunction(w,'b','home','PRACTICE')['decision'],
+                                     'BLOCKED')
+                    self.assertIsNone(drop_in_material_context(w,
+                        w['ordinary_occasion_charters']['clear-table']))
+                    r.ledger.initialize(w,[mover,b],source_seals=[
+                        ('state_law','FICTIONAL_WORLD_CONDITIONING',spec)])
+                    r.background(4)
+                    ref=drop_in_ref('clear-table')
+                    x=r.step('b',requested_action='SING',object_ref=ref)
+                    self.assertEqual((x['attempt'],x['status']),('SING','BLOCKED'))
+                    if arm=='carried':
+                        x=r.step('mover',requested_action='CARRY_OBJECT',
+                                 object_ref='workpiece',target='workshop')
+                        self.assertEqual((x['attempt'],x['status']),('CARRY_OBJECT','PERFORMED'))
+                        w1=r.ledger.world()[1]
+                        self.assertEqual(ordinary_object_state(w1,
+                            w1['material_objects']['workpiece'])['location'],'workshop')
+                        self.assertEqual(evaluate_material_conjunction(w1,'b','home','PRACTICE')['decision'],
+                                         'PERMITTED_BY_ALL_RULES')
+                        self.assertIsNotNone(drop_in_material_context(w1,
+                            w1['ordinary_occasion_charters']['clear-table']))
+                        x=r.step('b',requested_action='SING',object_ref=ref)
+                        self.assertEqual((x['attempt'],x['status']),('SING','PERFORMED'))
+                        w2=r.ledger.world()[1];ps,_,_,_,acts=history(w2)
+                        row=acts[ref]['b'];receipt=row['material_context_receipt']
+                        self.assertEqual(receipt['opening_state']['location'],'workshop')
+                        self.assertEqual(receipt['opening_state_digest'],
+                                         digest(receipt['opening_state']))
+                        self.assertEqual(receipt['requirement_digest'],
+                                         digest(ps['clear-table']['required_material_context']))
+                        self.assertTrue(receipt['not_actual_use_or_personal_perception'])
+                        self.assertNotIn('mover',str(receipt))
+                        participation=personally_lived_drop_in_participation(
+                            w2,r.ledger.actor('b')[1],'clear-table')
+                        self.assertEqual(len(participation),1)
+                        self.assertNotIn('mover',str(participation))
+                        # Forged opening state that still looks absent is
+                        # refused by exact replay at the opening clock.
+                        bad=deepcopy(w2)
+                        rr=bad['ordinary_occasion_history'][0]['material_context_receipt']
+                        rr['opening_state']['location']='hall'
+                        rr['opening_state_digest']=digest(rr['opening_state'])
+                        rr.pop('id');rr['id']=stable_id('ordinary_occasion_material_context',rr)
+                        with self.assertRaisesRegex(ValueError,
+                                'OCCASION_INVALID_MATERIAL_CONTEXT_RECEIPT'):
+                            history(bad)
+                        # The return independently closes the same possibility
+                        # without rewriting the earlier attendance.
+                        x=r.step('mover',requested_action='CARRY_OBJECT',
+                                 object_ref='workpiece',target='home')
+                        self.assertEqual((x['attempt'],x['status']),('CARRY_OBJECT','PERFORMED'))
+                        w3=r.ledger.world()[1]
+                        self.assertIsNone(drop_in_material_context(w3,
+                            w3['ordinary_occasion_charters']['clear-table']))
+                        self.assertEqual(evaluate_material_conjunction(w3,'b','home','PRACTICE')['decision'],
+                                         'BLOCKED')
+                        self.assertEqual(history(w3)[4][ref]['b'],row)
+                    else:
+                        self.assertEqual(r.step('mover',requested_action='REST')['status'],'PERFORMED')
+                        self.assertIsNone(drop_in_material_context(r.ledger.world()[1],
+                            r.ledger.world()[1]['ordinary_occasion_charters']['clear-table']))
+                        self.assertEqual(evaluate_material_conjunction(r.ledger.world()[1],
+                            'b','home','PRACTICE')['decision'],'BLOCKED')
+                        self.assertEqual(history(r.ledger.world()[1])[4].get(ref,{}),{})
+                        self.assertEqual(personally_lived_drop_in_participation(
+                            r.ledger.world()[1],r.ledger.actor('b')[1],'clear-table'),[])
+                    self.assertTrue(r.verify()['valid']);snap=(r.ledger.world()[1],r.ledger.actors())
+                finally:r.close()
+                r=self.runtime(Path(d)/'life',cb)
+                try:
+                    self.assertEqual((r.ledger.world()[1],r.ledger.actors()),snap)
+                    self.assertTrue(r.verify()['valid'])
+                finally:r.close()
+        # Malformed absence clauses are refused in both existing owners.
+        base=absence_world();base['positions']={'mover':'home','b':'home'}
+        for bad in ({'kind':'ORDINARY_OBJECT_ABSENCE','object_ref':'missing'},
+                    {'kind':'ORDINARY_OBJECT_ABSENCE','object_ref':'workpiece','location':'home'},
+                    {'kind':'ORDINARY_OBJECT_ABSENCE','object_ref':'workpiece','extra':True},
+                    {'kind':'ORDINARY_OBJECT_ABSENCE','object_ref':''}):
+            trial=deepcopy(base)
+            trial['ordinary_occasion_charters']['clear-table']['required_material_context']=bad
+            trial['public_notices'][0]['ordinary_occasion_terms']=occasion_terms(
+                trial['ordinary_occasion_charters']['clear-table'])
+            with self.subTest(bad=bad),self.assertRaisesRegex(ValueError,
+                    'OCCASION_INVALID_MATERIAL_CONTEXT'):
+                charters(trial)
+            spec=law();spec['rules'][0]['all_of']=[bad]
+            with self.assertRaisesRegex(ValueError,'STRUCTURAL_HISTORY_INVALID_CLAUSE'):
+                admit_authored_structural_history(deepcopy(base),{'mover','b'},spec)
 
 if __name__=='__main__':
     unittest.main()

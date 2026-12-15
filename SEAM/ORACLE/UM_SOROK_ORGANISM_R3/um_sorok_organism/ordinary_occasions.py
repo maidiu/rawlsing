@@ -70,6 +70,9 @@ def _valid_required_material_context(world,policy,q):
     if q.get('kind')=='ORDINARY_OBJECT_STATE':
         from .material_objects import ordinary_object_state_clause_valid
         return ordinary_object_state_clause_valid(world,q)
+    if q.get('kind')=='ORDINARY_OBJECT_ABSENCE':
+        from .material_objects import ordinary_object_absence_clause_valid
+        return ordinary_object_absence_clause_valid(world,q)
     from .material_conjunction import _valid_material_condition_clause
     return bool(_valid_material_condition_clause(q)
         and q['object_ref'] in world.get('material_objects',{}))
@@ -349,7 +352,7 @@ def drop_in_material_context(world,p):
     q=p.get('required_material_context')
     if q is None:return None
     from .material_objects import (material_objects_present,ordinary_object_state,
-        ordinary_object_state_matches,ordinary_object_state_condition)
+        ordinary_object_state_matches,ordinary_object_state_condition,ordinary_object_absence_condition)
     if q.get('kind')=='ORDINARY_OBJECT_STATE':
         if ordinary_object_state_condition(world,p['site'],q)[0]!='MET':return None
         rows=[o for o in material_objects_present(world,p['site']) if o['id']==q['object_ref']]
@@ -357,6 +360,16 @@ def drop_in_material_context(world,p):
         obj=rows[0];state=ordinary_object_state(world,obj)
         if (state is None or state['location']!=p['site']
                 or not ordinary_object_state_matches(state,q)):return None
+        context={'opening_clock':world['clock'],'site':p['site'],'object_ref':q['object_ref'],
+            'requirement_digest':digest(q),'object_snapshot_digest':digest(obj),
+            'opening_state':copy(state),'opening_state_digest':digest(state),
+            'not_actual_use_or_personal_perception':True}
+    elif q.get('kind')=='ORDINARY_OBJECT_ABSENCE':
+        if ordinary_object_absence_condition(world,p['site'],q)[0]!='MET':return None
+        obj=world.get('material_objects',{}).get(q['object_ref'])
+        if type(obj) is not dict or obj.get('id')!=q['object_ref']:return None
+        state=ordinary_object_state(world,obj)
+        if state is None or state['location']==p['site']:return None
         context={'opening_clock':world['clock'],'site':p['site'],'object_ref':q['object_ref'],
             'requirement_digest':digest(q),'object_snapshot_digest':digest(obj),
             'opening_state':copy(state),'opening_state_digest':digest(state),
@@ -405,19 +418,23 @@ def _qualified_historical_material_context(world,p,t,row):
     if q is None:
         if row is not None:raise ValueError('OCCASION_UNEXPECTED_MATERIAL_CONTEXT_RECEIPT')
         return None
-    if q.get('kind')=='ORDINARY_OBJECT_STATE':
+    if q.get('kind') in ('ORDINARY_OBJECT_STATE','ORDINARY_OBJECT_ABSENCE'):
         from .material_objects import ordinary_object_state_at,ordinary_object_state_matches
         fields={'id','opening_clock','site','object_ref','requirement_digest','object_snapshot_digest',
                 'opening_state','opening_state_digest','not_actual_use_or_personal_perception'}
         obj=world.get('material_objects',{}).get(q['object_ref'])
+        expected_state=(type(row) is dict and type(row.get('opening_state')) is dict
+            and (row['opening_state'].get('location')==p['site']
+                 and ordinary_object_state_matches(row['opening_state'],q)
+                 if q['kind']=='ORDINARY_OBJECT_STATE'
+                 else row['opening_state'].get('location')!=p['site']))
         if (type(row) is not dict or set(row)!=fields
                 or row['id']!=stable_id('ordinary_occasion_material_context',{k:v for k,v in row.items() if k!='id'})
                 or type(row['opening_clock']) is not int or row['opening_clock']!=t-1
                 or row['site']!=p['site'] or row['object_ref']!=q['object_ref'] or row['requirement_digest']!=digest(q)
                 or type(row['object_snapshot_digest']) is not str or len(row['object_snapshot_digest'])!=64
                 or any(x not in '0123456789abcdef' for x in row['object_snapshot_digest'])
-                or type(row['opening_state']) is not dict or row['opening_state'].get('location')!=p['site']
-                or not ordinary_object_state_matches(row['opening_state'],q)
+                or not expected_state
                 or type(row['opening_state_digest']) is not str or len(row['opening_state_digest'])!=64
                 or any(x not in '0123456789abcdef' for x in row['opening_state_digest'])
                 or row['opening_state_digest']!=digest(row['opening_state'])

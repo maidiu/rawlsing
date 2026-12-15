@@ -1036,6 +1036,43 @@ def ordinary_object_state_condition(world,location,clause):
 
 
 
+def ordinary_object_absence_clause_valid(world,clause):
+    """Validate a condition on one existing ordinary object being away from site.
+
+    This is the strict complement of ORDINARY_OBJECT_STATE presence at the
+    action site. The named object must exist and replay cleanly; no second
+    absence store or inferred cause is introduced.
+    """
+    if type(clause) is not dict or clause.get('kind')!='ORDINARY_OBJECT_ABSENCE':
+        return False
+    if set(clause)!={'kind','object_ref'}:return False
+    ref=clause.get('object_ref')
+    if type(ref) is not str or not ref:return False
+    obj=world.get('material_objects',{}).get(ref)
+    if type(obj) is not dict or obj.get('id')!=ref or 'ordinary_handling' not in obj:return False
+    try:
+        c=_ordinary_contract(world,obj)
+        state=ordinary_object_state(world,obj)
+    except (ValueError,KeyError,TypeError):
+        return False
+    return c is not None and state is not None
+
+
+def ordinary_object_absence_condition(world,location,clause):
+    """Actual particular ordinary object is not at the action site.
+
+    Present elsewhere is MET; at this site is NOT_MET; malformed or drifted
+    object history is an integrity fault. No actor is told where it is or why.
+    """
+    if not ordinary_object_absence_clause_valid(world,clause):
+        raise ValueError('CONJUNCTION_INVALID_ORDINARY_OBJECT_ABSENCE')
+    obj=world['material_objects'][clause['object_ref']]
+    state=ordinary_object_state(world,obj)
+    if state is None:return ('UNKNOWN','NO_QUALIFIED_ORDINARY_OBJECT')
+    if state['location']==location:return ('NOT_MET','ORDINARY_OBJECT_PRESENT_AT_SITE')
+    return ('MET','ACTUAL_ORDINARY_OBJECT_ABSENCE')
+
+
 def ordinary_erased_mark_origin(world,object_ref,erasure_act_ref):
     """Reconstruct the exact material trace an actual erasure removed.
 
