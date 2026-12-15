@@ -293,3 +293,7 @@ Five participation tests passed together in 17.30 s, 19.04 wall, 180322304 bytes
 ### FORGE · decision-directed predictive discovery
 
 After fdf6849f2, added sparse proposal, whole-boundary certification and fresh measurement through the existing Study. Focused test_predict, test_families and test_history run passed 17 in 25.47 s, 27.60 wall, 288366592 bytes maximum RSS. README records generated parity, search coverage and timing. Scope is full-case common finite incidence only. Original-source claims and adoption remain held.
+
+### F6 · distinct source instruments reaching the recipient
+
+After e1478b315, test_extension passed 2 in 15.60 s. Added the ambiguous-cell discrimination and ran test_partial_coverage_from_separate_instruments plus test_continuation, 4 passed in 25.59 s, 26.53 wall, 181293056 bytes maximum RSS. Test bridges are authored hypotheses on generated local panels after carrier removal. No common respondents asserted. No original-source, actor, native or independent authority.

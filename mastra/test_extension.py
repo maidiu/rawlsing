@@ -60,3 +60,70 @@ def test_cannot_spend_one_external_margin_twice(tmp_path):
         offer(0,model=replace(model,history_scope=town(clinic=False).scope))
     with pytest.raises(Held):
         offer(0,configuration=("0","1"))
+
+
+def test_partial_coverage_from_separate_instruments(tmp_path,monkeypatch):
+    from mastra.recipient import Transport
+    from mastra.predict import cells
+    from mastra.test_rivals import generated
+    for name in ("home","other","third"):
+        (tmp_path/name).mkdir()
+    e = acquire(tmp_path/"home")
+    s = study(e)
+    s.learn("XWYZ")
+    s.learn("XWPQ")
+    f = s.investigate(s.propose()[0],issuer=lambda q:issue_followup(e,targets=q)[0])
+    field = town()
+    req = Situated("worker",field.scope,exact_ref(f.receipt.material()["source_query_ref"]),
+                   "generated",("0","0"),("shift",))
+    _,(o,) = serve(s,f,_authority("TRANSPORT"),field,[req])
+    basis = Basis("modeled district","generated date","calibrated mass","generated alignment")
+    covered = match(cover="yes")
+    model = Calibration(f.receipt.ref,f.question.meanings,field.scope,basis,
+                        (("cover",("yes","no")),),())
+    e2 = acquire(tmp_path/"other","OPPOSED")
+    other = study(e2)
+    other.learn("XWYZ")
+    other.learn("XWPQ")
+    other.investigate(other.propose()[0],issuer=lambda q:issue_followup(e2,targets=q)[0])
+    e3,third = generated(tmp_path/"third",monkeypatch,False)
+    for data in (e,e2,e3):
+        data["path"].unlink()
+
+    def rule(source,axes,where,choose):
+        axes = tuple(axes)
+        panel = source.panels[axes]
+        mapping = tuple((c,frozenset([(choose(c),)])) for c,n in cells(panel.receipt) if n)
+        coverage = Bound(basis,"generated half-frame",where,F(1,2),F(1,2))
+        return Transport(axes,panel.receipt.ref,tuple(source.meanings[a] for a in axes),
+                         coverage,("cover",),mapping,F(0),"fictional reporting relation")
+    x = rule(other,"XWYP",match(X='"0"'),lambda c:"yes" if c[2]!=c[3] else "no")
+    w = rule(third,"XWYZ",match(W='"0"'),lambda c:"yes" if c[-1]=='"1"' else "no")
+    def ask(*sources):
+        return extend(s,f,field,req,slice_ref=exact_ref(o["empirical_slice"]["projection_ref"]),
+                      configuration=tuple(o["alternatives"][0]["motif"]),
+                      model=model,event=covered,transports=sources)["envelope"]
+    assert ask((other,x)).lower==1
+    assert ask((third,w)).upper==0
+    # One of eight equal response configurations permits either reading.
+    # On a half-frame it carries 1/16 of the whole. At a 1/8 tip it can
+    # displace at most half the mass, or none of it.
+    first = x.compatible[0][0]
+    ambiguous = ((first,frozenset([("yes",),("no",)])),*x.compatible[1:])
+    partial = ask((other,replace(x,compatible=ambiguous)))
+    assert (partial.lower,partial.upper)==(F(1,2),1)
+    with pytest.raises(Inconsistent):
+        ask((other,x),(third,w))
+    # The overlap has mass 1/4. Each instrument may miss 1/8 of the
+    # whole. Both allocations at this particular tip remain feasible.
+    loose = replace(x,discrepancy=F(1,4))
+    rival = replace(w,discrepancy=F(1,4))
+    r = ask((other,loose),(third,rival))
+    assert (r.lower,r.upper)==(0,1)
+    with pytest.raises(Inconsistent):
+        ask((other,loose),(third,replace(w,discrepancy=F(1,5))))
+    with pytest.raises(Held,match="unclassified"):
+        ask((other,replace(x,compatible=x.compatible[:-1])))
+    other.meanings["P"] = replace(other.meanings["P"],edition="changed")
+    with pytest.raises(Held,match="source instrument"):
+        ask((other,x))

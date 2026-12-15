@@ -310,7 +310,7 @@ class Proposal:
     premise: str
 
 
-def _calibration(finding,field,model,proposals,raw):
+def _calibration(finding,field,model,proposals,raw,*,transported=()):
     """Bind a hypothetical model, retaining all conditional constraints."""
     from mastra.families import Bound, match
     if (model.observation!=finding.receipt.ref or model.meanings!=finding.question.meanings
@@ -319,10 +319,10 @@ def _calibration(finding,field,model,proposals,raw):
     axes = finding.question.axes
     domains = dict(model.domains)
     if (not domains or len(domains)!=len(model.domains) or set(domains)&set(axes)
-            or not model.bounds):
+            or not (model.bounds or transported)):
         raise Held("distinct calibrated circumstance domain required")
     external = set(domains)
-    if not external<=set(a for b in model.bounds for a in b.event.axes+b.given.axes):
+    if not external<=set(transported)|set(a for b in model.bounds for a in b.event.axes+b.given.axes):
         raise Held("unconstrained circumstance")
     constraints = list(model.bounds)
     for i,a in enumerate(axes):
@@ -341,7 +341,7 @@ def _calibration(finding,field,model,proposals,raw):
 
 
 def extend(s,finding,field,request,*,slice_ref,configuration,model,event,
-           context=(),proposals=()):
+           context=(),proposals=(),transports=()):
     """Hold fixed the received empirical joint, including the selected tip.
     Ask whether proposed additional conditional laws fit one common model.
     No choice of a law or person. A contradictory proposal is refused.
@@ -354,7 +354,10 @@ def extend(s,finding,field,request,*,slice_ref,configuration,model,event,
     axes = finding.question.axes
     raw = cells(finding.receipt)
     context,proposals = tuple(context),tuple(proposals)
-    domains,constraints = _calibration(finding,field,model,proposals,raw)
+    transports = tuple(transports)
+    bridges = tuple(t for _,t in transports)
+    transported = {a for t in bridges for a in (*t.coverage.event.axes,*t.targets)}
+    domains,constraints = _calibration(finding,field,model,proposals,raw,transported=transported)
     external = set(domains)-set(axes)
     if not set(event.axes)<=external:
         raise Held("expected an external circumstance")
@@ -367,11 +370,13 @@ def extend(s,finding,field,request,*,slice_ref,configuration,model,event,
         p = F(n,total)
         constraints.append(Bound(model.basis,finding.receipt.content_hash,
                                  match(**dict(zip(axes,c))),p,p))
+    if transports:
+        _transport(domains,constraints,model,transports)
     answer = supported_range(domains,model.basis,constraints,event,given,
                              tuple(p.given for p in proposals))
     _resolve(s,finding)
     return dict(grade="HYPOTHETICAL_COMMON_MODEL",empirical=base,model=model,
-                given=given,event=event,proposals=proposals,envelope=answer,
+                given=given,event=event,proposals=proposals,envelope=answer,transports=bridges,
                 observed_joint_with_context=None,selected_law=None)
 
 
@@ -482,3 +487,74 @@ def household(s,finding,field,model,*,schedule,residents,premise,prefix=(),
                 prefix=prefix,residents=received,course=course,assignments=total,
                 transitions=work,conditional_profiles=laws if course.state=="FEASIBLE" else {},
                 usable=bool(total and course.state=="FEASIBLE"),actor=None,contact_probability=None)
+
+
+@dataclass(frozen=True)
+class Transport:
+    """One independently measured instrument and its modeled coverage.
+
+    Every positive measured cell maps to a set of compatible circumstance
+    tuples. The discrepancy allowance applies once across the instrument.
+    """
+    panel: tuple
+    receipt: object
+    meanings: tuple
+    coverage: object
+    targets: tuple
+    compatible: tuple
+    discrepancy: F
+    premise: str
+
+
+def _transport(domains,constraints,model,transports):
+    from collections import Counter
+    from mastra.families import Bound,Event,match
+    from mastra.predict import cells
+
+    public = set(domains)
+    if any(not set(b.event.axes+b.given.axes)<=public for b in constraints):
+        raise Held("undeclared circumstance")
+    receipts = set()
+    for i,(study,t) in enumerate(transports):
+        measure = t.coverage
+        if (not t.premise or not t.targets or len(set(t.targets))!=len(t.targets)
+                or not set(t.targets)<=dict(model.domains).keys()
+                or not set(measure.event.axes)<=public or measure.basis!=model.basis
+                or measure.given!=match() or not measure.source or measure.lo<=0
+                or type(t.discrepancy) is not F or not 0<=t.discrepancy<=1):
+            raise Held("unbound transport or coverage")
+        study._roles(t.panel)
+        panel = study.panels.get(t.panel)
+        if (panel is None or panel.receipt.ref!=t.receipt or t.receipt in receipts
+                or study._read(t.panel)["answer"].ref!=t.receipt
+                or tuple(study.meanings[a] for a in t.panel)!=t.meanings):
+            raise Held("changed or duplicated source instrument")
+        receipts.add(t.receipt)
+        raw = {c:n for c,n in cells(panel.receipt) if n}
+        mapping = dict(t.compatible)
+        if len(mapping)!=len(t.compatible) or mapping.keys()!=raw.keys():
+            raise Held("unclassified source configuration")
+        # Equal compatibility neighborhoods are indistinguishable to this
+        # model. Keep their combined mass. Never divide a cell evenly among
+        # its possible meanings or assume independent instruments.
+        groups = Counter()
+        for c,n in raw.items():
+            allowed = mapping[c]
+            if not isinstance(allowed,frozenset) or any(len(row)!=len(t.targets) or
+                    any(v not in domains[a] for a,v in zip(t.targets,row)) for row in allowed):
+                raise Held("invalid circumstance correspondence")
+            groups[allowed] += n
+        private = f"__instrument_{i}"
+        if private in public:
+            raise Held("instrument axis collision")
+        domains[private] = tuple(range(len(groups)))
+        constraints.append(measure)
+        source = panel.receipt.content_hash
+        total = sum(raw.values())
+        accepted = set()
+        for j,(allowed,n) in enumerate(groups.items()):
+            p = F(n,total)
+            constraints.append(Bound(model.basis,source,match(**{private:j}),p,p,measure.event))
+            accepted.update((j,*row) for row in allowed)
+        joint = Event((private,*t.targets),frozenset(accepted))
+        constraints.append(Bound(model.basis,t.premise,joint,1-t.discrepancy,1,measure.event))
