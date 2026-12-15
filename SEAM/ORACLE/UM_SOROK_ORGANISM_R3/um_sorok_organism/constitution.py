@@ -1496,6 +1496,10 @@ def compose(constitution,access,limit=50):
                 q=pair[key]
                 candidate_history_refs.update(q[k] for k in ('episode_ref','event_ref','experience_ref','own_sign_ref','project_ref'))
             candidate_history_refs.update((pair['care']['presence_ref'],pair['care']['care_ref']))
+        recurrence=formation.get('recurrent_configuration_basis') or {}
+        if recurrence.get('configuration_kind')=='EXACT_OPERATIVE_DIRECT_CURRENT_RECURRENCE':
+            candidate_history_refs.update((recurrence['id'],recurrence['current_episode_ref'],recurrence['current_sign_ref']))
+            candidate_history_refs.update(recurrence['prior_episode_refs']+recurrence['prior_event_refs'])
         participation=formation.get('symbolic_participation_basis')
         if participation:
             candidate_history_refs.update(participation[k] for k in ('id','mediator_ref','target_ref',
