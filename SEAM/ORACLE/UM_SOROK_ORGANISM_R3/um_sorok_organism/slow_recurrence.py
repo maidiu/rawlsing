@@ -59,6 +59,19 @@ def _coactivation_configuration(actor, path, episode, form_stands, origin_clocks
                      'motif_effect_revision_ref','source_form_refs','inhibited_source_refs')},
                 'effect':copy(actual['effect'])})
         configuration[len(origins):]=sorted(configuration[len(origins):],key=lambda q:q['motif_ref'])
+    if 'operative_direct_currents' in r:
+        from .relational_metabolism import _direct_recurrent_current_partition
+        rows=r['operative_direct_currents']
+        if (not _direct_recurrent_current_partition(actor['forms'],rows)
+                or before!=episode['clock']-1
+                or rows!=sorted(rows,key=lambda q:(q['form_ref'],q['polarity']))
+                or any(q['form_ref'] not in direct or q['operation']!=episode['actor_felt_attempt']
+                       or q['meaning_digest']!=r.get('form_meaning_digests',{}).get(q['form_ref'])
+                       or q['origin_digest']!=origins[q['form_ref']] for q in rows)
+                or episode.get('selected_project_refs')!=[] or episode.get('selected_addressed_party_ref') is not None
+                or episode.get('selected_practical_option_ref')!=stable_id('practical_option',{
+                    'actor':actor['id'],'clock':before,'action':episode['actor_felt_attempt'],'project_ref':None})):return None
+        configuration.extend({'situated_role':'DIRECT_CURRENT',**copy(q)} for q in rows)
     return {'family': 'COACTIVATION', 'receipt_ref': r['id'], 'receipt_digest': digest(r),
             'configuration': configuration}
 
@@ -207,7 +220,8 @@ def recurrent_formation_sources(owner,event,experience_ref,*,hypotheses=None):
     from .historical_formation import _receiving_exercise
     actor=owner if isinstance(owner,dict) else {**vars(owner),'id':owner.actor}
     ep=_receiving_exercise(actor,event,experience_ref)
-    if (not ep or ep.get('actor_felt_attempt') not in ('SING','REST')
+    from .relational_metabolism import DIRECT_RECURRENT_OPERATIONS
+    if (not ep or ep.get('actor_felt_attempt') not in ({'SING','REST'}|DIRECT_RECURRENT_OPERATIONS)
             or ep.get('selected_project_refs') or ep.get('selected_addressed_party_ref')
             or type(ep.get('clock')) is not int):return []
     op=ep['actor_felt_attempt'];clock=ep['clock']
@@ -228,13 +242,16 @@ def recurrent_formation_sources(owner,event,experience_ref,*,hypotheses=None):
                 or current.get('episode_digest')!=digest(ep)
                 or current.get('event_ref')!=event or q.get('operation')!=op
                 or q.get('location')!=ep['location'] or q.get('as_of_clock')!=clock):continue
-        # Earlier direct-only recurrence stays analytic in this first
-        # extension. Require the newly connected, particular mediated
-        # configuration; legacy unknown meaning is not exact constitution.
+        # Preserve the old mediated route. A new, independent route uses
+        # exact operative direct-current evidence in early bodily activity;
+        # generic co-presence of forms still cannot constitute acquisition.
         configurations=[x for source in q['recurring_configuration'] if source['family']=='COACTIVATION'
                         for x in source['configuration']]
-        if (not any(x.get('situated_role')=='MEDIATED' for x in configurations)
+        mediated=any(x.get('situated_role')=='MEDIATED' for x in configurations)
+        direct=any(x.get('situated_role')=='DIRECT_CURRENT' for x in configurations)
+        if (not (mediated or direct and op in DIRECT_RECURRENT_OPERATIONS)
                 or any('form_ref' in x and not x.get('meaning_digest') for x in configurations)):continue
+        if op in DIRECT_RECURRENT_OPERATIONS and not direct:continue
         support=q['prior_support']
         if len(support)<3:continue
         b={'actor':actor['id'],'event_ref':event,'experience_ref':experience_ref,'clock':clock,
@@ -245,15 +262,35 @@ def recurrent_formation_sources(owner,event,experience_ref,*,hypotheses=None):
            'configuration_digest':digest(q['recurring_configuration']),
            'recurrence_hypothesis_digest':digest(q),
            'sampled_prior_support_count':q['sampled_prior_support_count'],
+           **({'configuration_kind':'EXACT_OPERATIVE_DIRECT_CURRENT_RECURRENCE'}
+              if direct else {}),
            'no_automatic_formation_or_new_means':True}
         result.append({'id':stable_id('recurrent_formation_source',b),**b})
     return result
 
 
-def recurrent_formation_standing(owner,formation):
+def recurrent_formation_standing(owner,formation,form=None):
     claim=formation.get('recurrent_configuration_basis')
     if claim is None:return True
     if not isinstance(claim,dict):return False
+    if claim.get('configuration_kind')=='EXACT_OPERATIVE_DIRECT_CURRENT_RECURRENCE':
+        op=claim.get('receiving_operation')
+        if (not isinstance(form,dict) or form.get('kind')!='TENSION'
+                or not form.get('tendencies') or set(form.get('enables',[]))!={op}
+                or any(t.get('action')!=op for t in form['tendencies'])
+                or form.get('scope')!={'locations':[claim.get('location')]}
+                or formation.get('qualified_operations')!=[op]
+                or formation.get('retained_prior_episode_dependency') is not True
+                or formation.get('retained_current_receipt_dependency') is not True
+                or [q.get('ref') for q in formation.get('prior_episodes',[])]!=claim.get('prior_episode_refs')
+                or [q.get('ref') for q in formation.get('received_signs',[])]!=[claim.get('current_sign_ref')]
+                or formation.get('source_form_refs') or formation.get('activity_refs')
+                or formation.get('new_undertaking_ref')):return False
+        terms={v.casefold() for q in formation['received_signs']
+               for v in [q.get('kind'),*q.get('tags',[]),q.get('source_actor')] if isinstance(v,str)}
+        if (any(not isinstance(v,str) or v.casefold() not in terms for v in form.get('cues',[]))
+                or any(any(not isinstance(v,str) or v.casefold() not in terms for v in t.get('cue_terms',[]))
+                       for t in form['tendencies'])):return False
     return claim in recurrent_formation_sources(owner,formation.get('event'),formation.get('experience_ref'))
 
 
