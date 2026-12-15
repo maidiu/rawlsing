@@ -349,8 +349,11 @@ def _other_symbolic_target(actor,formation,site,before):
     if family=='RECURRENT_WORK_CARE':
         b=formation['work_care_basis'];care=b.get('care') or {}
         origin=(care.get('episode_ref'),care.get('event_ref'),care.get('experience_ref'),care.get('clock'),care.get('location'))
+        episode_digest=care.get('episode_digest')
+        if not isinstance(b.get('recurrent_work_care_courses'),list) or not b['recurrent_work_care_courses']:return None
         courses=[]
         for pair in b['recurrent_work_care_courses']:
+            if not isinstance(pair,dict) or any(not isinstance(pair.get(k),dict) for k in ('work','care')):return None
             courses.append({k:{n:copy(pair[k].get(n)) for n in ('episode_ref','event_ref','clock','operation','target','work_outcome')}
                             for k in ('work','care')})
         relief=b.get('relief_source')
@@ -360,10 +363,15 @@ def _other_symbolic_target(actor,formation,site,before):
                 'not_inferred_pay_or_objective_institutional_knowledge':True}
     elif family=='AGGREGATE_PRACTICE':
         b=formation['aggregate_practice_basis']
-        origin=(b.get('receiving_episode_ref'),b.get('event_ref'),b.get('experience_ref'),b.get('clock'),b.get('location'))
-        # Aggregate bases retain actual receiving identity; use the native
-        # receiving clock where the historical offer calls it as_of_clock.
-        if origin[3] is None:origin=(*origin[:3],b.get('as_of_clock'),origin[4])
+        # Native aggregate source carries receiving episode identity and
+        # digest, not a duplicated event/clock. Obtain those from its actual
+        # retained personal episode and the native formation receipt.
+        receiving=[e for e in actor.get('lived_genesis_episodes',[]) if e.get('actor')==actor['id']
+            and e.get('id')==b.get('receiving_episode_ref') and digest(e)==b.get('receiving_episode_digest')]
+        if len(receiving)!=1:return None
+        ep=receiving[0]
+        origin=(ep['id'],ep.get('event_ref'),ep.get('experience_ref'),ep.get('clock'),b.get('location'))
+        episode_digest=b.get('receiving_episode_digest')
         detail={k:copy(b.get(k)) for k in ('id','practice_ref','prior_episode_ref','source_operation','receiving_operation','anchor_formed_source_ref')}
         detail['not_recalled_microepisode_or_inferred_recurring_meaning']=True
     else:return None
@@ -374,7 +382,7 @@ def _other_symbolic_target(actor,formation,site,before):
     eps=[e for e in actor.get('lived_genesis_episodes',[]) if e.get('actor')==actor['id']
          and e.get('id')==ep_id and e.get('event_ref')==event and e.get('experience_ref')==ex
          and e.get('clock')==clock and e.get('location')==site]
-    if len(eps)!=1:return None
+    if len(eps)!=1 or digest(eps[0])!=episode_digest:return None
     return eps[0],{'target_formation_kind':family,'historical_constituents':detail}
 
 

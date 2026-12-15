@@ -107,6 +107,20 @@ class AggregateFormation(unittest.TestCase):
                 if course_policy:
                     self.assertIn(basis['practice_ref'],own['qualified_personal_aggregate_receipt_refs'])
                 self.assertTrue(historical_form_standing(a,f))
+                # Check the actual stored native receiving identity. An
+                # aggregate symbolic target does not remember microepisodes,
+                # and the target still needs native source standing.
+                from um_sorok_organism.slow_recurrence import _other_symbolic_target
+                origin,detail=_other_symbolic_target(a,f['historical_formation'],'home',w['clock']+1)
+                self.assertEqual(origin['id'],basis['receiving_episode_ref'])
+                self.assertEqual(detail['target_formation_kind'],'AGGREGATE_PRACTICE')
+                self.assertEqual(detail['historical_constituents']['practice_ref'],basis['practice_ref'])
+                self.assertTrue(detail['historical_constituents']['not_recalled_microepisode_or_inferred_recurring_meaning'])
+                self.assertIsNone(_other_symbolic_target(a,f['historical_formation'],'home',origin['clock']))
+                self.assertIsNone(_other_symbolic_target(a,f['historical_formation'],'workshop',w['clock']+1))
+                cut=copy.deepcopy(a)
+                next(e for e in cut['lived_genesis_episodes'] if e['id']==origin['id'])['clock']+=1
+                self.assertIsNone(_other_symbolic_target(cut,f['historical_formation'],'home',w['clock']+1))
                 if world_cut:
                     self.assertEqual(len(captures),1)
                     raw,experience,event,candidates,kwargs=captures[0]
