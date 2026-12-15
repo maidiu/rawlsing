@@ -8,6 +8,7 @@ from dataclasses import dataclass, replace
 from C35_TARGET_FAMILY import capture, Snapshot
 from mastra.families import Event, Held, Inconsistent
 from C55_MATERIAL_OVERLAY import FutureOverlay, validate_overlay, restrict_prefix
+from C56_WORLD_MATERIAL import WorldMaterialInput, resolve_world_material, check_world_material
 
 
 @dataclass(frozen=True)
@@ -85,7 +86,7 @@ class Continuation:
     warrant: str
     route_budget: int = 128
     coverage_budget: int = 0  # zero preserves existential-only reader
-    material: FutureOverlay | None = None
+    material: FutureOverlay | WorldMaterialInput | None = None
 
 
 @dataclass(frozen=True)
@@ -428,7 +429,7 @@ def _compare(studies,fields,premise,*,admitted,offers,history_budget,
     native=getattr(sys.modules.get('mastra.inquiry'),'Study',None)
     if native is not None and any(isinstance(s,native) for s in studies):
         raise Held('native comparison needs incumbent source qualification; use admitted modeled families')
-    contexts=[]; frames=set(); common=None
+    contexts=[]; frames=set(); common=None; world_checks=[]
     for i,(s,f,a) in enumerate(zip(studies,fields,premise.arms)):
         if capture(s)!=a.snapshot: raise Held('changed comparative evidence')
         basis,domains,bounds=s.evidence()
@@ -489,9 +490,13 @@ def _compare(studies,fields,premise,*,admitted,offers,history_budget,
             extended=[]; restricted={}
             for key,member in _course_members(future):
                 if member.material is not None:
-                    validate_overlay(f,a.record,member.material,admitted)
+                    if type(member.material) is WorldMaterialInput:
+                        overlay,frontier=resolve_world_material(f,a.record,member.material,admitted)
+                        if not world_checks: world_checks.append((f,a.record,member.material,frontier))
+                    else:
+                        overlay=validate_overlay(f,a.record,member.material,admitted)
                     if not restricted:
-                        restricted={w.scope:restrict_prefix(f,w,member.material) for w in worlds}
+                        restricted={w.scope:restrict_prefix(f,w,overlay) for w in worlds}
                 if (any(k not in f.rules or f.rules[k].at<=a.record.through for k in member.demand)
                         or any(l.activity not in f.rules or f.rules[l.activity].at<=a.record.through
                                for l in member.model.links)
@@ -653,6 +658,7 @@ def _compare(studies,fields,premise,*,admitted,offers,history_budget,
             if course is not None:
                 if any(capture(s)!=a.snapshot for s,a in zip(studies,premise.arms)):
                     raise Held('changed comparative evidence during inquiry')
+                for f,r,material,frontier in world_checks: check_world_material(f,r,material,admitted,frontier)
                 raise _CourseUnavailable('NO_COMPATIBLE_BASELINE_CONTINUATION')
             raise Inconsistent('independent recorded practice premises incompatible before rival profiles')
         baseline=witness(local,fs,solver.model())
@@ -726,6 +732,7 @@ def _compare(studies,fields,premise,*,admitted,offers,history_budget,
                                 information=_choice_information(info,info_rows) if info is not None else None)
     if any(capture(s)!=a.snapshot for s,a in zip(studies,premise.arms)):
         raise Held('changed comparative evidence during inquiry')
+    for f,r,material,frontier in world_checks: check_world_material(f,r,material,admitted,frontier)
     identification = ('NO_SURVIVING_HYPOTHESIS' if not alternatives else
                       'ALREADY_IDENTIFIED' if len(alternatives)==1 else
                       'SUFFICIENT_OFFERS' if packages else
@@ -930,11 +937,19 @@ class CourseReading:
     grade: str = 'EXISTENTIAL_MODELED_CONTINUATIONS__NO_WORLD_OR_ACTOR_ISSUANCE'
 
 
-def _courses(read,courses):
+def _courses(read,courses,*,world=None):
     courses=tuple(courses)
     if (not courses or any(type(c) not in (Continuation,ContinuationChoice) for c in courses)
             or len(set(courses))!=len(courses)):
         raise Held('distinct continuation inquiries required')
+    checks=[]
+    if world is not None:
+        f,r,admitted=world
+        materials=tuple(dict.fromkeys(member.material for c in courses for _,member in _course_members(c)
+                                    if type(member.material) is WorldMaterialInput))
+        for material in materials:
+            _,frontier=resolve_world_material(f,r,material,admitted)
+            checks.append((material,frontier))
     historical=read(None)
     def keys(r): return {(w.pair,w.identity,w.comparison.pattern) for w in r.alternatives}
     old=keys(historical); results=[]
@@ -953,6 +968,7 @@ def _courses(read,courses):
                'POSSIBLE_FOR_SOME_EXPLANATORY_SIGNATURES')
         results.append(CourseResult(course,state,tuple(sorted(current,key=repr)),
                                     tuple(sorted(old-current,key=repr)),research))
+    for material,frontier in checks: check_world_material(f,r,material,admitted,frontier)
     return CourseReading(historical,tuple(results))
 
 
@@ -961,17 +977,21 @@ def project_courses(studies,fields,menu,courses,*,admitted,answers=(),history_bu
     """Existential support by historical signature, NOT guarantee for every law."""
     if type(menu) is not Menu: raise Held('exact comparative rival menu required')
     studies,fields,admitted,answers=tuple(studies),tuple(fields),tuple(admitted),tuple(answers)
+    if len(fields)!=2 or type(menu.premise) is not Premise or len(menu.premise.arms)!=2:
+        raise Held('unadmitted dated comparative premise')
     return _courses(lambda course:_compare(studies,fields,menu.premise,admitted=admitted,offers=(),
         history_budget=history_budget,pattern_budget=pattern_budget,budget=budget,cell_budget=cell_budget,
-        menu=menu,answers=answers,course=course),courses)
+        menu=menu,answers=answers,course=course),courses,world=(fields[1],menu.premise.arms[1].record,admitted))
 
 
 def project_learned_courses(sources,studies,fields,prepared,menu,courses,*,admitted,answers=(),**limits):
     """Live learned-origin validation on both historical and prospective cuts."""
     sources,studies,fields=tuple(sources),tuple(studies),tuple(fields)
     admitted,answers=tuple(admitted),tuple(answers)
+    if type(menu) is not Menu or len(fields)!=2 or type(menu.premise) is not Premise or len(menu.premise.arms)!=2:
+        raise Held('unadmitted dated comparative premise')
     return _courses(lambda course:_read_learned(sources,studies,fields,prepared,menu,admitted=admitted,
-        answers=answers,course=course,**limits)[0],courses)
+        answers=answers,course=course,**limits)[0],courses,world=(fields[1],menu.premise.arms[1].record,admitted))
 
 
 @dataclass(frozen=True)
@@ -1043,7 +1063,11 @@ def read_modeled_course_context(context):
               **({'alternative_course_keys':[k for k,_ in course.courses]}
                  if type(course) is ContinuationChoice else {})}
         overlay=_course_members(course)[0][1].material
-        if overlay is not None:
+        if type(overlay) is WorldMaterialInput:
+            item['material_basis']={'grade':'TEST_ONLY_SELECTED_VALUES_INDEPENDENTLY_MODELED_NOT_NATIVE_CROSSWALK',
+                                    'snapshot_hash':overlay.prepared.spec.snapshot_hash,
+                                    'overlay_hash':overlay.prepared.overlay.origin}
+        elif overlay is not None:
             from hashlib import sha256
             item['material_basis']={'grade':'INDEPENDENTLY_ADMITTED_MODELED_FUTURE_RESTRICTIONS',
                                     'overlay_hash':sha256(repr(overlay).encode()).hexdigest()}
