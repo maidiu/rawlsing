@@ -9,6 +9,7 @@ from C35_TARGET_FAMILY import capture, Snapshot
 from mastra.families import Event, Held, Inconsistent
 from C55_MATERIAL_OVERLAY import FutureOverlay, validate_overlay, restrict_prefix
 from C56_WORLD_MATERIAL import WorldMaterialInput, resolve_world_material, check_world_material
+from C57_SUCCESSOR_COURSE import PreparedSuccession, resolve_successor, successor_prefix
 
 
 @dataclass(frozen=True)
@@ -86,7 +87,7 @@ class Continuation:
     warrant: str
     route_budget: int = 128
     coverage_budget: int = 0  # zero preserves existential-only reader
-    material: FutureOverlay | WorldMaterialInput | None = None
+    material: FutureOverlay | WorldMaterialInput | PreparedSuccession | None = None
 
 
 @dataclass(frozen=True)
@@ -485,11 +486,15 @@ def _compare(studies,fields,premise,*,admitted,offers,history_budget,
         worlds=f.prefixes(a.record,admitted=admitted,budget=history_budget)
         if not worlds: raise Held('record has no independent material alternative')
         future=course if i==1 else None
-        alternatives=tuple((w,None,None) for w in worlds)
+        alternatives=tuple((w,None,None) for w in worlds); route_field=f
         if future is not None:
             extended=[]; restricted={}
             for key,member in _course_members(future):
-                if member.material is not None:
+                if type(member.material) is PreparedSuccession:
+                    if not restricted:
+                        route_field=resolve_successor(f,a.record,member.material,admitted)
+                        restricted={w.scope:successor_prefix(f,w,route_field) for w in worlds}
+                elif member.material is not None:
                     if type(member.material) is WorldMaterialInput:
                         overlay,frontier=resolve_world_material(f,a.record,member.material,admitted)
                         if not world_checks: world_checks.append((f,a.record,member.material,frontier))
@@ -497,12 +502,12 @@ def _compare(studies,fields,premise,*,admitted,offers,history_budget,
                         overlay=validate_overlay(f,a.record,member.material,admitted)
                     if not restricted:
                         restricted={w.scope:restrict_prefix(f,w,overlay) for w in worlds}
-                if (any(k not in f.rules or f.rules[k].at<=a.record.through for k in member.demand)
-                        or any(l.activity not in f.rules or f.rules[l.activity].at<=a.record.through
+                if (any(k not in route_field.rules or route_field.rules[k].at<=a.record.through for k in member.demand)
+                        or any(l.activity not in route_field.rules or route_field.rules[l.activity].at<=a.record.through
                                for l in member.model.links)
-                        or not set(member.withdrawn)<={v for rule in f.rules.values() for v in rule.veto}):
+                        or not set(member.withdrawn)<={v for rule in route_field.rules.values() for v in rule.veto}):
                     raise Held('unbound prospective activity or controller')
-                focus=tuple(dict.fromkeys((*focus,*_bind(s,f,member.model,basis,domains))))
+                focus=tuple(dict.fromkeys((*focus,*_bind(s,route_field,member.model,basis,domains))))
                 member_routes=0
                 # One actual minimal enabling set for one member; never
                 # splice schedules from different choice alternatives.
@@ -518,13 +523,13 @@ def _compare(studies,fields,premise,*,admitted,offers,history_budget,
                         raise Held('incomplete prospective route search')
             alternatives=tuple(extended)
         contexts.append((s,f,a,basis,domains,bounds,names,codes,focus,local_offers,alternatives,candidates,
-                         material_offers,participant_offers,future,worlds))
+                         material_offers,participant_offers,future,worlds,route_field))
     size=0; assignments=0
     def compile_pair(solver,include_future=True):
         nonlocal size,assignments
         local=[]; margins={}; selectors=[]
         enable=z.FreshBool('relation_hypotheses') if menu is not None else None
-        for i,(_,f,a,basis,domains,bounds,names,codes,focus,qs,alternatives,candidates,material_offers,participant_offers,future,worlds) in enumerate(contexts):
+        for i,(_,f,a,basis,domains,bounds,names,codes,focus,qs,alternatives,candidates,material_offers,participant_offers,future,worlds,route_field) in enumerate(contexts):
             if not include_future:
                 alternatives=tuple((w,None,None) for w in worlds); future=None
             joint=tuple(dict.fromkeys((*focus,*names)))
@@ -557,7 +562,7 @@ def _compare(studies,fields,premise,*,admitted,offers,history_budget,
             past_active={r:z.Or(*(past_choices[k] for k,_,_ in links)) for r,links in slots.items()}
             if future is not None:
                 for key,member in _course_members(future):
-                    for r,links in _slots(f,member.model,joint,table).items():
+                    for r,links in _slots(route_field,member.model,joint,table).items():
                         for k,c in links:
                             # Owner assignment activity keys activate bearer
                             # occupancy even when a link's assumption is false.
@@ -1067,6 +1072,9 @@ def read_modeled_course_context(context):
             item['material_basis']={'grade':'TEST_ONLY_SELECTED_VALUES_INDEPENDENTLY_MODELED_NOT_NATIVE_CROSSWALK',
                                     'snapshot_hash':overlay.prepared.spec.snapshot_hash,
                                     'overlay_hash':overlay.prepared.overlay.origin}
+        elif type(overlay) is PreparedSuccession:
+            item['material_basis']={'grade':'OWNER_JOINED_HYPOTHETICAL_INSTITUTIONAL_SUCCESSION',
+                                    'joined_scope_hash':overlay.joined_scope[3]}
         elif overlay is not None:
             from hashlib import sha256
             item['material_basis']={'grade':'INDEPENDENTLY_ADMITTED_MODELED_FUTURE_RESTRICTIONS',
