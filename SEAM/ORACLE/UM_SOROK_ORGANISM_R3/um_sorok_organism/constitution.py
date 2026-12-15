@@ -627,7 +627,8 @@ def compose(constitution,access,limit=50):
         if course_scope is not None:
             from .prospective_course_statement import material_course_affect_solicited
             if not material_course_affect_solicited(course_scope,access):return False
-        particular=affect_basis.get('particular_received_comparison_scope')
+        from .expectation_afterlife import particular_received_scope
+        particular=particular_received_scope(affect_basis)
         if particular is not None:
             from .expectation_afterlife import particular_received_affect_solicited
             if not particular_received_affect_solicited(particular,access.location,access.cues):return False
@@ -696,7 +697,8 @@ def compose(constitution,access,limit=50):
         self_affect=(f.get('lived_affect') or {}).get('basis',{}).get('self_affect_scope')
         addressed_self=(f.get('lived_affect') or {}).get('basis',{}).get('source_kind')=='ADDRESSED_SELF_ENCOUNTER'
         remembered=val.get('remembered_addressed_affect_scope')
-        particular_received=val.get('particular_received_comparison_scope') is not None
+        from .expectation_afterlife import particular_received_scope
+        particular_received=particular_received_scope(val) is not None
         direct=(True if val.get('source_kind')=='RECEIVED_PARTICULAR_CARE' or particular_received or val.get('ensemble_affect_scope') is not None
                 else remembered_addressed_affect_solicited(f,access) if remembered is not None
                 else True if addressed_self else self_affect_solicited(f,access,historical['currents']) if self_affect is not None
@@ -784,6 +786,8 @@ def compose(constitution,access,limit=50):
                    if 'ensemble_affect_scope' in aff['basis'] else {}),
                 **({'particular_received_comparison_scope':copy(aff['basis']['particular_received_comparison_scope'])}
                    if 'particular_received_comparison_scope' in aff['basis'] else {}),
+                **({'particular_received_sign_scope':copy(aff['basis']['particular_received_sign_scope'])}
+                   if 'particular_received_sign_scope' in aff['basis'] else {}),
                 **({'self_affect_scope':copy(aff['basis']['self_affect_scope'])}
                    if 'self_affect_scope' in aff['basis'] else {}),
                 'not_public_self_knowledge':True,'grade':GRADE})

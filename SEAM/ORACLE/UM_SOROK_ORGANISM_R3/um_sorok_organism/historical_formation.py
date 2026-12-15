@@ -1345,7 +1345,7 @@ def _compared_affect_reconstitution_sources(owner,private):
     This bounded entrance accepts independently constituted received-sign
     valuations. It does not transfer their persons or grant their means.
     """
-    from .expectation_afterlife import _comparison_record,_lived_affect_object
+    from .expectation_afterlife import _comparison_record,_lived_affect_object,particular_received_scope
     if not isinstance(private,dict) or private.get('kind')!='PRIVATE_COMPARISON':return None
     rec=_comparison_record(owner,private.get('comparison_ref'))
     if (not rec or rec.get('realization_mode')!='ACTOR_LIMITED_SELF_LANGUAGE'
@@ -1359,7 +1359,7 @@ def _compared_affect_reconstitution_sources(owner,private):
         if not isinstance(obj,dict) or any(k in opt for k in
                 ('relation_object','affective_motif_object','material_investment_object','operative_self_object')):return None
         f=forms.get(obj.get('form_ref'),{});aff=f.get('lived_affect') or {}
-        b=aff.get('basis',{});scope=b.get('particular_received_comparison_scope')
+        b=aff.get('basis',{});scope=particular_received_scope(b)
         if (not isinstance(scope,dict) or not scope.get('contexts') or f.get('actor')!=aid
                 or f.get('origin')!=[opt.get('memory_event_ref')]
                 or type(b.get('clock')) is not int or b['clock']>=rec['clock']
