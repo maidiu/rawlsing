@@ -573,9 +573,11 @@ def test_delivery_succession():
     # One independently located term. Its validation desk is replaced
     # between the issue of minutes and the decision on their standing.
     def edition(name,cut,desk,arrival,validation):
-        docs,rs,accepted = materials()
+        docs,rs,accepted = materials(records()+[
+            ("Courier",4,"A certified package can be sent on day 4 for one coin.",
+             Practice("certify",4,"reader","courier","package",spend=(("coin",1),)))])
         form = constitute(docs,rs,site="town",edition=name,as_of=5,
-                          stocks={"coin":1},demand="teach",admitted=accepted)
+                          stocks={"coin":1},demand="teach",admitted=accepted,include=("certify",))
         f = form.field
         offices = {k:("hall" if k=="teach" else desk) for k in f.rules}
         audience = "hall" if validation else desk
@@ -620,3 +622,11 @@ def test_delivery_succession():
     assert (question.channel,question.audience,question.by)==(0,"board",9)
     assert assess(old,(transfer,),True)==((),)
     assert assess(edition("first",7,"registrar",8,False),(),True)==()
+
+    # The return names exactly the requested file and deadline, but
+    # requires a new dispatch after rent has exhausted the reader's coin.
+    conditional = replace(transfer,via=("certify",),source="certified handover only")
+    assert assess(old,(conditional,)).guaranteed_same==0
+    ((again,),) = assess(old,(conditional,),True)
+    assert again==question
+    assert assess(old,(conditional,transfer),True)==((),)
