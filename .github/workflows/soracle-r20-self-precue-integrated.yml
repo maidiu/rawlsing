@@ -1111,6 +1111,27 @@ jobs:
           python -O -m unittest test_inference_recurrent_symbolic_powers.RecurrentSymbolicHandoff -v || status=$?
           test "$status" = 0
 
+      - uses: actions/checkout@v4
+        if: ${{ !cancelled() }}
+        with:
+          ref: 4fb860095d6350cc935e1991efd613521d36be6b
+          path: ie-job147-owner
+          persist-credentials: false
+      - name: Exact JOB147 recurrent work-care constitution obstruction reopening
+        if: ${{ !cancelled() }}
+        working-directory: ie-job147-owner/SEAM/ORACLE/UM_SOROK_ORGANISM_R3
+        run: |
+          set -e
+          test "$(git rev-parse HEAD)" = "4fb860095d6350cc935e1991efd613521d36be6b"
+          test "$(git hash-object modern_generation_port_r28.py)" = "cdd9ca47dde03232b74bd9b01cc1f215d303a2fb"
+          test "$(git hash-object um_sorok_organism/inference_handoffs.py)" = "bfd6bfb874a852e234faf129cad1e87550c57233"
+          test "$(git hash-object tests/test_inference_recurrent_work_care.py)" = "55781ff274eff1b5e48b06c2ad144fb96d8f3113"
+          export PYTHONPATH="$PWD:$PWD/tests:$GITHUB_WORKSPACE/ie-job147-owner/SEAM/NEIGHBORMULCH:$GITHUB_WORKSPACE/ie-job147-owner/SEAM/NEIGHBORMULCH/tests:$GITHUB_WORKSPACE/ie-job147-owner/WORKER_RETURNS/SOROK-P6-ONE-LIVING-HOUSE-R1"
+          status=0
+          python -m unittest test_inference_recurrent_work_care.WorkCareEconomy -v || status=$?
+          python -O -m unittest test_inference_recurrent_work_care.WorkCareEconomy -v || status=$?
+          test "$status" = 0
+
   h16-r23:
     if: github.ref_name == 'agent/inference-economy-h16-r23-convergence-20261205-r1'
     runs-on: ubuntu-latest

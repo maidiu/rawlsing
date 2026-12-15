@@ -1994,6 +1994,8 @@ TYPED_FORMATION_OFFERS = {
     "RECURRENT_ROUTINE_REVISION": ("historically_possible_routine_revisions",),
     "ROUTINE_REVISION": ("historically_possible_routine_revisions",),
     "WORK_CARE_CONCERN": ("historically_possible_work_care_concerns",),
+    "RECURRENT_WORK_CARE_CONCERN": ("historically_possible_recurrent_work_care_concerns",),
+    "WORK_CARE_OBSTRUCTION": ("historically_possible_work_care_obstructions",),
     "CROSS_SETTING_CONCERN": ("historically_possible_cross_setting_concerns",),
     "RECOVERY_CONCERN": ("historically_possible_recovery_formations",),
     "AUTONOMY_CONCERN": ("historically_possible_autonomy_formations",),
@@ -2134,6 +2136,7 @@ def dependent_formation_candidate(kind,q,v,packet):
 # Semantic choice only; native ADD_FORM and historical standing remain owners.
 HISTORICAL_CONCERN_MEANS = {
     "WORK_CARE_CONCERN": ("WORK","CARE"),
+    "RECURRENT_WORK_CARE_CONCERN": ("WORK","CARE"),
     "CROSS_SETTING_CONCERN": ("SING",),
     "RECOVERY_CONCERN": ("REST",),
     "AUTONOMY_CONCERN": ("CARE","FEED"),
@@ -2160,7 +2163,7 @@ def historical_concern_meaning_check(kind,v):
     require(type(tendencies) is list and len(tendencies)<=8 and
             all(exact_keys(q,("action","polarity")) and q["action"] in means
                 and q["polarity"] in ("APPROACH","WITHHOLD") for q in tendencies)
-            and (kind!="WORK_CARE_CONCERN" or bool(tendencies)),"GEN_CONCERN_TENDENCIES")
+            and (kind not in ("WORK_CARE_CONCERN","RECURRENT_WORK_CARE_CONCERN") or bool(tendencies)),"GEN_CONCERN_TENDENCIES")
     if project:
         u=v["undertaking"]
         require(exact_keys(u,("id","object","motive"),("priority",)) and
@@ -2170,6 +2173,76 @@ def historical_concern_meaning_check(kind,v):
             x=u["priority"]
             require(type(x) in (int,float) and isfinite(x) and 0<=x<=1,"GEN_CONCERN_PRIORITY")
 
+def work_care_obstruction_meaning_check(v):
+    require(exact_keys(v,("form","relation"))
+            and type(v["relation"]) is str and v["relation"] in RELATIONS
+            and exact_keys(v["form"],("id","content"),("strength",))
+            and text(v["form"]["id"],120) and text(v["form"]["content"],1024),
+            "GEN_WORK_CARE_OBSTRUCTION_MEANING")
+    if "strength" in v["form"]:
+        x=v["form"]["strength"]
+        require(type(x) in (int,float) and isfinite(x) and 0<=x<=1,"GEN_CONCERN_STRENGTH")
+
+
+def recurrent_work_care_receipt(packet,q):
+    # Only the personal handles the actual owner supplies. Objective
+    # settlement records are not reconstructed or exposed here.
+    e=packet.get("experience",{});a=packet.get("actor",{}).get("id")
+    sel=e.get("own_practical_selection") or {};site=q.get("location")
+    recipient=q.get("recipient_ref");projects=q.get("project_refs")
+    rows=q.get("courses");prior=q.get("prior_episode_refs")
+    if (not text(a) or e.get("actor")!=a or e.get("own_action")!="CARE"
+            or e.get("status")!="PERFORMED" or e.get("participated") is not True
+            or not text(site,512) or e.get("location")!=site
+            or not text(recipient,512) or recipient==a or not text(q.get("id"),512)
+            or q.get("not_compulsory_conflict_or_resolution") is not True
+            or type(projects) is not list or len(projects)!=2
+            or not all(text(x,512) for x in projects) or len(set(projects))!=2
+            or sel.get("status")!="ACTOR_POLICY_PRACTICAL_ATTEMPT"
+            or sel.get("actor")!=a or sel.get("selected_project_refs")!=[projects[1]]
+            or sel.get("possible_end_trial") is not None
+            or type(rows) is not list or len(rows)!=3 or any(type(x) is not dict for x in rows)
+            or type(e.get("clock")) is not int):return False
+    episodes=[];clocks=[]
+    for row in rows:
+        for op in ("work","care"):
+            ref=row.get(op+"_episode_ref");clock=row.get(op+"_clock")
+            if not text(ref,512) or type(clock) is not int:return False
+            episodes.append(ref);clocks.append(clock)
+    if (len(set(episodes))!=6 or prior!=episodes[:-1] or clocks[-1]!=e["clock"]
+            or any(x>=y for x,y in zip(clocks,clocks[1:]))):return False
+    signs=e.get("perceived_cues",[])
+    for ref,kind,source in ((q.get("care_sign_ref"),"performed_care",a),
+                            (q.get("recipient_presence_ref"),"coactor_present",recipient)):
+        if not text(ref,512) or sum(type(c) is dict and c.get("id")==ref
+                and c.get("kind")==kind and c.get("source_actor")==source for c in signs)!=1:return False
+    return q["care_sign_ref"]!=q["recipient_presence_ref"]
+
+
+def work_care_obstruction_candidate(q,v,packet):
+    e=packet.get("experience",{});a=packet.get("actor",{}).get("id")
+    sel=e.get("own_practical_selection") or {};site=q.get("location")
+    target=q.get("target_form_ref");sign=q.get("current_sign_ref")
+    if (not text(a) or e.get("actor")!=a or e.get("own_action")!="WORK"
+            or e.get("status")!="BLOCKED" or e.get("participated") is not True
+            or not text(e.get("ref"),512) or not text(site,512) or e.get("location")!=site
+            or sel.get("status")!="ACTOR_POLICY_PRACTICAL_ATTEMPT" or sel.get("actor")!=a
+            or type(sel.get("selected_project_refs")) is not list or len(sel["selected_project_refs"])!=1
+            or sel.get("possible_end_trial") is not None
+            or q.get("not_required_revaluation") is not True
+            or not all(text(q.get(k),512) for k in ("id","target_form_ref","prior_episode_ref","current_sign_ref","recipient_ref"))
+            or v["form"]["id"]==target or q["recipient_ref"]==a
+            or sum(type(c) is dict and c.get("id")==sign and c.get("kind")=="performed_work"
+                   and c.get("source_actor")==a for c in e.get("perceived_cues",[]))!=1):return None
+    return {"kind":"ADD_FORM","work_care_obstruction_basis_ref":q["id"],
+            "form":{**detached(v["form"]),"kind":"MEDIATOR","cues":["attempt_not_completed"],
+                    "enables":[],"scope":{"locations":[site]}},
+            "formation_basis":{"experience_ref":e["ref"],"cue_refs":[sign],
+                               "prior_episode_refs":[q["prior_episode_ref"]],"source_form_refs":[target],
+                               "retain_named_prior_episode_witnesses":True,"retain_current_receipt_witness":True},
+            "source_links":[{"source_form_ref":target,"relation":v["relation"],"direction":"FROM_NEW_FORM"}]}
+
+
 def historical_concern_candidate(kind,q,v,packet):
     # Unique fresh actor-local offer only; no invented receipt or scope.
     e=packet.get("experience",{})
@@ -2177,10 +2250,11 @@ def historical_concern_candidate(kind,q,v,packet):
         return None
     form=detached(v["form"]);means=list(HISTORICAL_CONCERN_MEANS[kind])
     activity=None;project=detached(v.get("undertaking"))
-    if kind=="WORK_CARE_CONCERN":
+    if kind in ("WORK_CARE_CONCERN","RECURRENT_WORK_CARE_CONCERN"):
+        if kind=="RECURRENT_WORK_CARE_CONCERN" and not recurrent_work_care_receipt(packet,q):return None
         key="work_care_basis_ref";target=q["recipient_ref"]
         cues=[q["care_sign_ref"],q["recipient_presence_ref"]]
-        prior=[q["work_episode_ref"]];activity=q["project_refs"]
+        prior=q["prior_episode_refs"] if kind=="RECURRENT_WORK_CARE_CONCERN" else [q["work_episode_ref"]];activity=q["project_refs"]
         tags=[target];scope={"locations":[q["location"]],"counterpart":target}
     elif kind=="CROSS_SETTING_CONCERN":
         key="cross_setting_concern_basis_ref";earlier,later=q["courses"]
@@ -2214,6 +2288,8 @@ def historical_concern_candidate(kind,q,v,packet):
     c={"kind":"ADD_FORM",key:q["id"],"form":form,
        "formation_basis":{"experience_ref":e["ref"],"cue_refs":cues,
                            "prior_episode_refs":prior,"source_form_refs":[]}}
+    if kind=="RECURRENT_WORK_CARE_CONCERN":
+        c["formation_basis"].update(retain_named_prior_episode_witnesses=True,retain_current_receipt_witness=True)
     if activity is not None:c["activity_refs"]=activity
     if project is not None:c["new_undertaking"]={**project,"means":means}
     return detached(c)
@@ -2490,7 +2566,34 @@ def lived_relational_candidate(kind,q,v,packet):
             return None
         witness=b.get("situated_relation_witness",{})
         if witness.get("relation_ref")!=b["relation_ref"] or witness.get("relation")!=b.get("previous_relation"):return None
-        if witness.get("kind")=="PRIVATE_RELATION_OBJECT":
+        if witness.get("kind")=="REOPENED_WORK_CARE_COURSE":
+            # The world owner has separately issued a receipt; the semantic
+            # projection may expose only its audit handle. Do not rebuild it.
+            objective=b.get("objective_work_reopening");sel=e.get("own_practical_selection") or {}
+            if (e.get("own_action")!="WORK" or e.get("status")!="PERFORMED"
+                    or e.get("participated") is not True or sel.get("actor")!=a
+                    or sel.get("status")!="ACTOR_POLICY_PRACTICAL_ATTEMPT"
+                    or type(sel.get("selected_project_refs")) is not list or len(sel["selected_project_refs"])!=1
+                    or sel.get("possible_end_trial") is not None
+                    or witness!=b.get("work_care_reopening_receipt")
+                    or witness.get("source_form_ref")!=b.get("source_form_ref")
+                    or witness.get("target_form_ref")!=b.get("target_form_ref")
+                    or witness.get("current_event_ref")!=event or witness.get("current_experience_ref")!=e["ref"]
+                    or witness.get("not_compulsory_reconciliation_or_new_permission") is not True
+                    or not all(text(witness.get(k),512) for k in ("prior_obstruction_source_ref","prior_obstruction_event_ref",
+                            "current_episode_ref","current_sign_ref","current_course_digest"))
+                    or witness["prior_obstruction_event_ref"]==event
+                    or type(objective) is not dict or not text(objective.get("id"),512)
+                    or not (objective.get("audit_only_details_withheld") is True
+                            or objective.get("not_actor_knowledge_of_hidden_cause") is True)
+                    or type(receipt.get("received_signs")) is not list
+                    or sum(type(c) is dict and c.get("ref")==witness["current_sign_ref"]
+                           and c.get("kind")=="performed_work" and c.get("source_actor")==a
+                           for c in receipt["received_signs"])!=1
+                    or sum(type(c) is dict and c.get("id")==witness["current_sign_ref"]
+                           and c.get("kind")=="performed_work" and c.get("source_actor")==a
+                           for c in e.get("perceived_cues",[]))!=1):return None
+        elif witness.get("kind")=="PRIVATE_RELATION_OBJECT":
             rec=packet.get("actual_private_rehearsal_analyst_only") or {}
             if (not text(witness.get("comparison_ref"),512) or rec.get("id")!=witness["comparison_ref"]
                     or receipt.get("private_comparison_ref")!=rec["id"] or rec.get("event_ref")!=event
@@ -2607,6 +2710,7 @@ def rich_meaning_check(kind,v):
     elif kind in _LIVED_RELATIONAL_CONSTRUCTS:lived_relational_meaning_check(kind,v)
     elif kind in EXERCISED_POWER_SOURCE_FIELDS:exercised_power_meaning_check(kind,v)
     elif kind in RECURRENT_SYMBOLIC_CONSTRUCTS:recurrent_symbolic_meaning_check(kind,v)
+    elif kind=="WORK_CARE_OBSTRUCTION":work_care_obstruction_meaning_check(v)
     elif kind in MATERIAL_CULTURAL_CONSTRUCTS:material_cultural_meaning_check(kind,v)
     elif kind=="MATERIAL_CULTURAL_INTERACTIVITY":require(exact_keys(v,("personal_sense",)) and text(v["personal_sense"],400),"GEN_MATERIAL_CULTURAL_INTERACTIVITY_MEANING")
     elif kind=="RETROSPECTIVE_REVALUATION":
@@ -3203,6 +3307,7 @@ def rich_candidate(kind,q,v,packet=None):
     if kind in _LIVED_RELATIONAL_CONSTRUCTS:return lived_relational_candidate(kind,q,v,packet)
     if kind in EXERCISED_POWER_SOURCE_FIELDS:return exercised_power_candidate(kind,q,v,packet)
     if kind in RECURRENT_SYMBOLIC_CONSTRUCTS:return recurrent_symbolic_candidate(kind,q,v,packet)
+    if kind=="WORK_CARE_OBSTRUCTION":return work_care_obstruction_candidate(q,v,packet)
     if kind in MATERIAL_CULTURAL_CONSTRUCTS:return material_cultural_candidate(kind,q,v,packet)
     if kind=="MATERIAL_CULTURAL_INTERACTIVITY":return material_cultural_interactivity_candidate(q,v,packet)
     if kind=="RETROSPECTIVE_REVALUATION":
