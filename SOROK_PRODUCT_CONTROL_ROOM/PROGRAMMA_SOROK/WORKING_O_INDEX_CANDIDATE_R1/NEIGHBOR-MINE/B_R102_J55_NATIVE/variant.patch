@@ -1,0 +1,18 @@
+--- a/um_sorok_organism/semantics.py
++++ b/um_sorok_organism/semantics.py
+@@ -441,6 +441,15 @@
+     if isinstance(value,list):
+         return [_semantic_private_settlement_projection(q) for q in value]
+     if isinstance(value,dict):
++        # B candidate: the native remunerated-care receipt authenticates the
++        # world but is not an actor-accessible account. Preserve its opaque
++        # handles and the separate personally received payment row.
++        if (set(value)=={'id','actor','local_source_ref','contribution','care_occurrence_digest',
++                         'not_actor_causal_knowledge_or_current_contract'}
++                and value.get('not_actor_causal_knowledge_or_current_contract') is True
++                and isinstance(value.get('contribution'),dict)):
++            return {'id':value.get('id'),'local_source_ref':value.get('local_source_ref'),
++                    'audit_only_details_withheld':True}
+         out={}
+         for k,v in value.items():
+             if (k in ('objective_settlements','objective_work_obstruction','objective_work_reopening','objective_care_exploration','objective_plural_care_configuration')
