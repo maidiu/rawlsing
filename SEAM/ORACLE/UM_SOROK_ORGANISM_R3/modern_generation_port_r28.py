@@ -2055,6 +2055,14 @@ def exercised_power_candidate(kind,q,v,packet):
                     or join.get("origin_event_ref")!=q.get("event_ref")
                     or join.get("origin_experience_ref")!=q.get("experience_ref")):return None
             basis["source_form_refs"]=[join["form_ref"]]
+        if kind=="EXERCISED_COREGULATION_FORMATION" and "contrasted_particular_call_sources" in q:
+            parts=q["contrasted_particular_call_sources"]
+            if (type(parts) is not list or len(parts)!=2 or any(not isinstance(x,dict) or not text(x.get("episode_ref"),512)
+                    or not isinstance(x.get("joined_particular_affect"),dict) or not text(x["joined_particular_affect"].get("form_ref"),512) for x in parts)):
+                return None
+            basis["prior_episode_refs"]=[x["episode_ref"] for x in parts]
+            basis["source_form_refs"]=[x["joined_particular_affect"]["form_ref"] for x in parts]
+            if len(set(basis["prior_episode_refs"]))!=2 or len(set(basis["source_form_refs"]))!=2:return None
     return c
 
 _LIVED_RELATIONAL_CONSTRUCTS=frozenset(("LIVED_FORM_AFFECT","AFFECTIVE_MOTIF","AFFECTIVE_MOTIF_REVISION","RECONSTITUTIVE_RELATION_REVISION","PRIVATE_MOTIF_MEMORY"))

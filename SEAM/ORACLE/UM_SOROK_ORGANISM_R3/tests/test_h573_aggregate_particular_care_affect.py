@@ -17,11 +17,12 @@ from um_sorok_organism.constitution import materialize,actor_access,compose
 
 class AggregateParticularCareAffect(unittest.TestCase):
     def test_qualified_care_and_qualified_provision_into_distinct_optional_affect(self):
-        for mode in ('care_accept','feed_accept','feed_decline','feed_forged','feed_unnamed_prior','care_unfinished','feed_unfinished','feed_unfinished_decline','feed_unfinished_forged','feed_unfinished_unnamed_prior','feed_elected','feed_elected_abstain','feed_elected_unfinished','feed_elected_join','feed_elected_nojoin','feed_elected_badjoin','feed_elected_unfinished_join','feed_elected_unfinished_nojoin','feed_elected_unfinished_badjoin'):
+        for mode in ('care_accept','feed_accept','feed_decline','feed_forged','feed_unnamed_prior','care_unfinished','feed_unfinished','feed_unfinished_decline','feed_unfinished_forged','feed_unfinished_unnamed_prior','feed_elected','feed_elected_abstain','feed_elected_unfinished','feed_elected_join','feed_elected_nojoin','feed_elected_badjoin','feed_elected_unfinished_join','feed_elected_unfinished_nojoin','feed_elected_unfinished_badjoin','feed_elected_pair_join','feed_elected_pair_nojoin','feed_elected_pair_badjoin'):
             with self.subTest(mode=mode),TemporaryDirectory() as d:
                 elected='elected' in mode
                 abstained=mode.endswith('abstain')
-                unfinished='unfinished' in mode
+                paired='_pair_' in mode
+                unfinished='unfinished' in mode or paired
                 unnamed=mode.endswith('unnamed_prior')
                 forged=mode.endswith('forged')
                 declined=mode.endswith('decline')
@@ -51,7 +52,7 @@ class AggregateParticularCareAffect(unittest.TestCase):
                         if stage['phase']=='call' and aid=='nadia':
                             rows=[q for q in p.get('practical_options',[]) if q.get('grounds_status')=='HISTORICALLY_ACQUIRED_CO_REGULATION' and q['world_request']['addressed_party_ref']=='mother']
                             self.assertEqual(len(rows),1)
-                            self.assertEqual(rows[0]['particular_care_affective_currents_analytic_only']['status'],'WITHHOLD')
+                            self.assertEqual(rows[0]['particular_care_affective_currents_analytic_only']['status'],'UNRESOLVED_PARTICULAR_CONTRADICTION' if stage.get('second_call') else 'WITHHOLD')
                             return {'task':task,'practical_option_id':rows[0]['option_id']}
                         return {'task':task,'action':'WAIT'}
                     if task!='development':raise AssertionError(task)
@@ -63,12 +64,19 @@ class AggregateParticularCareAffect(unittest.TestCase):
                     if stage['phase']=='receiving':
                         from um_sorok_organism.inference_handoffs import expand_development_decisions
                         field='historically_exercised_coregulation_sources';rows=p.get(field,[])
-                        joined=[(i,q) for i,q in enumerate(rows) if q.get('joined_particular_affect')]
-                        self.assertEqual(len(joined),1)
-                        self.assertEqual(any('joined_particular_affect' not in q for q in rows),not unfinished)
-                        i,q=joined[0];stage['join']=deepcopy(q)
-                        self.assertEqual('particular_unfinished_call' in q,unfinished)
-                        if unfinished:self.assertTrue(q['not_a_completed_care_response_or_received_relief'])
+                        if paired:
+                            joins=[(i,q) for i,q in enumerate(rows) if q.get('contrasted_particular_call_sources')]
+                            self.assertEqual(len(joins),1)
+                            i,q=joins[0];stage['join']=deepcopy(q)
+                            self.assertEqual([bool(x.get('particular_unfinished_call')) for x in q['contrasted_particular_call_sources']],[True,False])
+                            self.assertEqual(len([x for x in rows if x.get('joined_particular_affect')]),2)
+                        else:
+                            joined=[(i,q) for i,q in enumerate(rows) if q.get('joined_particular_affect')]
+                            self.assertEqual(len(joined),1)
+                            self.assertEqual(any('joined_particular_affect' not in q for q in rows),not unfinished)
+                            i,q=joined[0];stage['join']=deepcopy(q)
+                            self.assertEqual('particular_unfinished_call' in q,unfinished)
+                            if unfinished:self.assertTrue(q['not_a_completed_care_response_or_received_relief'])
                         if mode.endswith('_nojoin'):return {'task':task,'candidates':[]}
                         answer=expand_development_decisions(p,{'task':task,'decisions':[{'offer':field,'index':i,
                             'construct':'EXERCISED_COREGULATION_FORMATION','augment':{'form':{
@@ -83,7 +91,9 @@ class AggregateParticularCareAffect(unittest.TestCase):
                         return {'task':task,'candidates':choose_one_grounded_plural_acquisition(p.get('historically_possible_plural_care',[]))}
                     kind='RECEIVED_PARTICULAR_CARE' if stage['phase']=='origin' else ('PARTICULAR_CALL_NONRESPONSE_AFFECT' if unfinished else 'PARTICULAR_CALL_RECEIVED_RELIEF_AFFECT')
                     rows=[q for q in p.get('historically_possible_lived_affects',[]) if q['source_kind']==kind]
-                    if stage['phase']=='call':stage['offers']=deepcopy(rows)
+                    if stage['phase']=='call':
+                        if stage.get('second_call'):rows=[q for q in rows if q.get('object_affect_ref')==stage['first_affect']]
+                        stage['offers']=deepcopy(rows)
                     if not rows or stage['phase'] not in ('origin','call') or (stage['phase']=='call' and declined):
                         return {'task':task,'candidates':[]}
                     self.assertEqual(len(rows),1)
@@ -186,11 +196,20 @@ class AggregateParticularCareAffect(unittest.TestCase):
                                 require_regulation_admission_sources(cut,n,[{'kind':'ADD_FORM','formation_basis':{'source_form_refs':[f['id']]}}])
                         cut=deepcopy(n);cut['co_regulation_orientations'][0]['response_history']=[]
                         self.assertFalse(lived_affect_standing(materialize(cut,w),f))
+                        expected_forms=[f['id']]
+                        if paired:
+                            stage.update(second_call=True,first_affect=f['id']);unfinished=False
+                            x=r.step('nadia');self.assertEqual((x['attempt'],x['status']),('SIGNAL','PERFORMED'))
+                            nn=r.ledger.actor('nadia')[1];ww=r.ledger.world()[1]
+                            second,=[q for q in nn['forms'].values() if q.get('lived_affect',{}).get('basis',{}).get('source_kind')=='PARTICULAR_CALL_RECEIVED_RELIEF_AFFECT']
+                            self.assertEqual(second['lived_affect']['basis']['object_affect_ref'],f['id'])
+                            self.assertTrue(lived_affect_standing(materialize(nn,ww),second))
+                            expected_forms.append(second['id'])
                         if mode.endswith(('_join','_nojoin','_badjoin')):
                             stage['phase']='receiving'
                             before=(r.ledger.world(),r.ledger.actors(),r.ledger.events())
                             if mode.endswith('_badjoin'):
-                                with self.assertRaisesRegex(ValueError,'UNNAMED_PARTICULAR_CARE_AFFECT_SOURCE'):r.step('nadia')
+                                with self.assertRaisesRegex(ValueError,'UNNAMED_CONTRASTED_PARTICULAR_CALL_SOURCE' if paired else 'UNNAMED_PARTICULAR_CARE_AFFECT_SOURCE'):r.step('nadia')
                                 self.assertEqual((r.ledger.world(),r.ledger.actors(),r.ledger.events()),before)
                             else:
                                 result=r.step('nadia');self.assertEqual((result['attempt'],result['status']),('PRACTICE','PERFORMED'))
@@ -199,7 +218,7 @@ class AggregateParticularCareAffect(unittest.TestCase):
                                 if mode.endswith('_join'):
                                     from um_sorok_organism.historical_formation import historical_form_standing
                                     form=nn['forms']['supported_own_play'];b=form['historical_formation']
-                                    self.assertEqual(b['source_form_refs'],[f['id']])
+                                    self.assertEqual(b['source_form_refs'],expected_forms)
                                     self.assertEqual(b['exercised_coregulation_use'],stage['join'])
                                     self.assertTrue(historical_form_standing(materialize(nn,ww),form))
                                     bad=deepcopy(nn);bad['forms'].pop(f['id'])
