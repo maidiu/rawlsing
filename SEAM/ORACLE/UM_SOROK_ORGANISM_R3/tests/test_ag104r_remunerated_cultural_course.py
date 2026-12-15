@@ -45,7 +45,13 @@ class RemuneratedCulturalCourse(unittest.TestCase):
                         self.assertEqual(source['own_material_delivery']['wage_arrears'],.15)
                         self.assertEqual(related['current_window_ref'],paid['option']['source_ref'])
                         self.assertNotEqual(source['source_ref'],related['current_window_ref'])
-                    return {'task':task,'selected_option_ids':[(paid if period_continuation=='continue_paid' else ordinary)['option']['option_id']]}
+                    from modern_generation_port_r28 import bind_prospective_policy
+                    guard={'scope':'ORDINARY_OWN','operation':'SING','course':'REMUNERATED_CULTURAL','received_payment':{'relation':'PREDECESSOR','result':'SHORTFALL'}}
+                    prior=bind_prospective_policy([guard],p)
+                    self.assertEqual(prior,[] if period_continuation=='unseen' else [paid['option']['option_id']])
+                    self.assertFalse(bind_prospective_policy([{**guard,'received_payment':{'relation':'CURRENT','result':'SHORTFALL'}}],p))
+                    self.assertFalse(bind_prospective_policy([{**guard,'received_payment':{'relation':'PREDECESSOR','result':'FULL_PAYMENT'}}],p))
+                    return {'task':task,'selected_option_ids':prior if period_continuation=='continue_paid' else [ordinary['option']['option_id']]}
                 if stage.get('coarse_after_receipt'):
                     opts=[q for q in p['options'] if q['scope']=='ORDINARY_OWN' and q['option']['operation']=='SING']
                     paid,=[q for q in opts if q['option'].get('remunerated_period_basis')]

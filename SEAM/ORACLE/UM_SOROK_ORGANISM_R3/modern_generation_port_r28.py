@@ -1276,7 +1276,7 @@ def prospective_policy_check(rules):
     """Conditional policy over native current offers, not a schedule."""
     require(type(rules) is list and len(rules)<=8,"GEN_PROSPECTIVE_RULES")
     for rule in rules:
-        require(exact_keys(rule,("scope","operation","course"),("source_ref","project_ref","location","recipient_ref","material_food_source","course_affect_matches"))
+        require(exact_keys(rule,("scope","operation","course"),("source_ref","project_ref","location","recipient_ref","material_food_source","course_affect_matches","received_provision","received_payment"))
                 and rule["scope"] in ("RELEASE","ORDINARY_COMPANY","ORDINARY_OWN")
                 and text(rule["operation"],80) and rule["course"] in ("REMUNERATED_CULTURAL","OTHER")
                 and all(text(rule[k]) for k in ("source_ref","project_ref","location") if k in rule),"GEN_PROSPECTIVE_RULE")
@@ -1287,6 +1287,14 @@ def prospective_policy_check(rules):
                     and rule["operation"] in ("CARE","FEED") and text(rule["recipient_ref"]),"GEN_PROSPECTIVE_PARTICULAR_CARE")
         if "material_food_source" in rule:
             require("recipient_ref" in rule and rule["operation"]=="FEED" and rule["material_food_source"] in FOOD_SOURCE_VALUES,"GEN_PROSPECTIVE_FOOD_SOURCE")
+        if "received_provision" in rule:
+            require("recipient_ref" in rule and rule["operation"]=="FEED" and exact_keys(rule["received_provision"],("result",))
+                    and rule["received_provision"]["result"] in ("SHORTFALL","FULL_DELIVERY"),"GEN_PROSPECTIVE_PROVISION_GUARD")
+        if "received_payment" in rule:
+            guard=rule["received_payment"]
+            require(rule["course"]=="REMUNERATED_CULTURAL" and exact_keys(guard,("relation","result"))
+                    and guard["relation"] in ("CURRENT","PREDECESSOR","EITHER")
+                    and guard["result"] in ("SHORTFALL","FULL_PAYMENT"),"GEN_PROSPECTIVE_PAYMENT_GUARD")
         if "course_affect_matches" in rule:
             # Same selector grammar as native detailed practical policy.
             require(valid_course_affect_matches(rule["course_affect_matches"]),"GEN_PROSPECTIVE_AFFECT_MATCH")
@@ -1315,6 +1323,41 @@ def _prospective_affects_match(packet,row,matches):
     return sum(qualifies(a) for a in alternatives)==1
 
 
+def _received_provision_matches(row,recipient,guard):
+    # The existing native receipt reader verifies actual own inspection and
+    # the exact source's historical settlement, including recipient and means.
+    # The source identity is conserved across the report and present offer.
+    if row.get("particular_care_recipient_ref")!=recipient:return False
+    for receipt in row.get("own_received_course_history",[]):
+        course=receipt.get("course",{});delivery=course.get("own_material_delivery",{})
+        if (course.get("status")!="ELECTED_AND_ALLOCATED" or course.get("operation")!="FEED"
+                or course.get("source_ref")!=row["option"]["source_ref"]
+                or not exact_keys(delivery,("requested_food_units","consumed_food_units"))):continue
+        requested=delivery["requested_food_units"];consumed=delivery["consumed_food_units"]
+        if (any(type(v) not in (int,float) or not isfinite(v) for v in (requested,consumed))
+                or not 0<=consumed<=requested or requested<=0):continue
+        if (guard["result"]=="SHORTFALL" and consumed<requested) or (guard["result"]=="FULL_DELIVERY" and consumed==requested):return True
+    return False
+
+
+def _received_payment_matches(row,guard):
+    q=row["option"];receipts=[]
+    if guard["relation"] in ("CURRENT","EITHER"):
+        receipts.extend(r for r in row.get("own_received_course_history",[]) if r.get("course",{}).get("source_ref")==q["source_ref"])
+    if guard["relation"] in ("PREDECESSOR","EITHER"):
+        receipts.extend(r["received_predecessor_course"] for r in row.get("own_received_related_remunerated_history",[])
+            if r.get("relation")=="DISTINCT_WINDOW_SAME_ACCEPTED_CULTURAL_UNDERTAKING" and r.get("current_window_ref")==q["source_ref"])
+    for receipt in receipts:
+        course=receipt.get("course",{});delivery=course.get("own_material_delivery",{})
+        if (course.get("status")!="ELECTED_AND_ALLOCATED" or course.get("operation")!="SING"
+                or not exact_keys(delivery,("wage_due_sourcefree_model","actual_paid_model","wage_arrears"))):continue
+        due,paid,arrears=(delivery[k] for k in ("wage_due_sourcefree_model","actual_paid_model","wage_arrears"))
+        if (any(type(v) not in (int,float) or not isfinite(v) or v<0 for v in (due,paid,arrears))
+                or due<=0 or abs(due-paid-arrears)>1e-8):continue
+        if (guard["result"]=="SHORTFALL" and arrears>0) or (guard["result"]=="FULL_PAYMENT" and arrears==0):return True
+    return False
+
+
 def bind_prospective_policy(rules,packet):
     prospective_policy_check(rules)
     selected=[]
@@ -1329,6 +1372,8 @@ def bind_prospective_policy(rules,packet):
             if "recipient_ref" in rule and row.get("particular_care_recipient_ref")!=rule["recipient_ref"]:continue
             if "material_food_source" in rule and row.get("particular_feeding_means",{}).get("material_food_source")!=rule["material_food_source"]:continue
             if "course_affect_matches" in rule and not _prospective_affects_match(packet,row,rule["course_affect_matches"]):continue
+            if "received_provision" in rule and not _received_provision_matches(row,rule["recipient_ref"],rule["received_provision"]):continue
+            if "received_payment" in rule and not _received_payment_matches(row,rule["received_payment"]):continue
             matches.append(q["option_id"])
         if len(matches)==1 and matches[0] not in selected:selected.append(matches[0])
     return selected
@@ -3413,8 +3458,10 @@ class ModernDevelopmentOwner:
                              "read_days_bounds":[1,30],"scopes":["RELEASE","ORDINARY_COMPANY","ORDINARY_OWN"],
                              "course_classes":["REMUNERATED_CULTURAL","OTHER"],
                              "required_selector_fields":["scope","operation","course"],
-                             "optional_selector_fields":["source_ref","project_ref","location","recipient_ref","material_food_source","course_affect_matches"],
+                             "optional_selector_fields":["source_ref","project_ref","location","recipient_ref","material_food_source","course_affect_matches","received_provision","received_payment"],
                              "course_affect_matches":{"minimum":1,"maximum":4,"same_course":True,"expectation_ref_requires_existing_own_expectation":True},
+                             "received_provision":{"operation":"FEED","requires":"recipient_ref","results":["SHORTFALL","FULL_DELIVERY"]},
+                             "received_payment":{"relations":["CURRENT","PREDECESSOR","EITHER"],"results":["SHORTFALL","FULL_PAYMENT"]},
                              "empty_rules_mean_abstention":True,"not_preissued_future_option_ids":True},
                          "qualified_routine_windows":{key:[{
                             "source_ref":p["source_ref"],
