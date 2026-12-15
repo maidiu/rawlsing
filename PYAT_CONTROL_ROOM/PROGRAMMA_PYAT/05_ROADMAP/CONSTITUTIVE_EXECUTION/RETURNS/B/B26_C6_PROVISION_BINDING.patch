@@ -1,0 +1,130 @@
+--- a/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/D/D06_C6_PROVISIONS/c6_provisions.py
++++ b/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/D/D06_C6_PROVISIONS/c6_provisions.py
+@@ -45,52 +45,67 @@
+ 
+ 
+ def provisions(s,finding,cases,*,slice_ref,entrance,slot,seed,prefix=(),withdrawn=(),
+-               min_disclosure_cell_n=2,budget=128):
+-    """Supply every qualified observed full configuration, never sample a life.
+-
+-    Keep material and source axes separate, including blocked material histories.
+-    Never use full-cell conditions to bypass C6 disclosure. Low-support values
+-    and counts stay out of the returned entrance list (only withheld flag).
+-    The sourcefree world reader remains explicitly nonpositive.
+-    """
+-    from mastra import recipient as r
+-    from mastra.families import Held
+-    from rawlsing_next.pre553_c6_seam_contextual_entrances import (
+-        ENTRY_PARENT,ENTRY_NADIA,HELD_WORLD_STATE,as_nonissuing_world_conditioned_prefix)
+-    cases=tuple(cases)
+-    if (entrance not in (ENTRY_PARENT,ENTRY_NADIA) or type(slot) is not str or not slot.strip()
+-            or len(slot)>96 or type(seed) is not int or seed<0 or type(min_disclosure_cell_n) is not int
+-            or not 2<=min_disclosure_cell_n<=1000 or type(budget) is not int or budget<1):
+-        raise ValueError('invalid bounded sourcefree provision request')
+-    if not cases:return ()
+-    calls=s.calls
+-    refined=r.refine_many(s,finding,cases,slice_ref=slice_ref,prefix=prefix,withdrawn=withdrawn)
+-    owner,q=r._resolve(s,finding)
+-    if len(s.positions)!=2 or len(q.target_refs)!=4:
+-        raise Held('C6 requires two position and two repertoire axes')
+-    raw=finding.receipt.material()['complete_output_cells']
+-    if any(len(c['output_states'])!=len(q.target_refs) for c in raw):
+-        raise Held('changed full joint arity')
+-    plans=_plans(raw,cases,refined,prefix,r.canonical_json,Held)
+-    all_cells={k:vn for plan in plans for k,vn in plan.items()}
+-    if len(all_cells)>budget:raise Held('incomplete plural C6 budget')
+-    packets={}
+-    if all_cells:
+-        ret=owner.read_s04(q.ref,conditioner_index=0)
+-        build=r.build_empirical_field_forge_v3_handoff(
+-            query=q,execution=ret.first_consumer.execution,conditioner_index=0,
+-            comparison_request=r.DHIKRComparisonRequest(target_axis=2,predictor_axes=(0,1,3),max_depth=2),
+-            sourcefree_origin_assertion=r.SOURCEFREE_ASSERTION)
+-        if build.first_consumer.knowledge.ref!=ret.first_consumer.knowledge.ref:
+-            raise Held('C6 source drift')
+-        required=max(min_disclosure_cell_n,build.envelope.material()['min_branch_n'])
+-        for key,(values,n) in all_cells.items():
+-            if n<required:continue  # never put an under-threshold cell into C6 conditions
+-            path=r.run_v3_sourcefree_context_path(envelope=build.envelope,external_pin=build.external_pin,
+-                starting_conditions=dict(enumerate(values)),steps=(),seed=seed,min_context_n=required)
+-            receipt=r.assemble_c6_contextual_entrance(envelope=build.envelope,external_pin=build.external_pin,
+-                path=path,entrance=entrance,slot=slot,min_disclosure_cell_n=min_disclosure_cell_n)
+-            m=receipt.material()
++               min_disclosure_cell_n=2,budget=128,packet_budget=None):
++    """Supply every qualified observed full configuration, never sample a life.
++
++    Keep material and source axes separate, including blocked material histories.
++    Never use full-cell conditions to bypass C6 disclosure. Low-support values
++    and counts stay out of the returned entrance list (only withheld flag).
++    The sourcefree world reader remains explicitly nonpositive.
++    """
++    from mastra import recipient as r
++    from mastra.families import Held
++    from rawlsing_next.pre553_c6_seam_contextual_entrances import (
++        ENTRY_PARENT,ENTRY_NADIA,HELD_WORLD_STATE,as_nonissuing_world_conditioned_prefix)
++    cases=tuple(cases)
++    if (entrance not in (ENTRY_PARENT,ENTRY_NADIA) or type(slot) is not str or not slot.strip()
++            or len(slot)>96 or type(seed) is not int or seed<0 or type(min_disclosure_cell_n) is not int
++            or not 2<=min_disclosure_cell_n<=1000 or type(budget) is not int or budget<1):
++        raise ValueError('invalid bounded sourcefree provision request')
++    if packet_budget is not None and (type(packet_budget) is not int or packet_budget<1):
++        raise ValueError('positive packet budget required')
++    if not cases:return ()
++    calls=s.calls
++    refined=r.refine_many(s,finding,cases,slice_ref=slice_ref,prefix=prefix,withdrawn=withdrawn)
++    owner,q=r._resolve(s,finding)
++    if len(s.positions)!=2 or len(q.target_refs)!=4:
++        raise Held('C6 requires two position and two repertoire axes')
++    raw=finding.receipt.material()['complete_output_cells']
++    if any(len(c['output_states'])!=len(q.target_refs) for c in raw):
++        raise Held('changed full joint arity')
++    plans=_plans(raw,cases,refined,prefix,r.canonical_json,Held)
++    all_cells={k:vn for plan in plans for k,vn in plan.items()}
++    if len(all_cells)>budget:raise Held('incomplete plural C6 budget')
++    packets={}
++    # Every cell was checked against the exact retained conditional law above.
++    # A higher incumbent branch threshold cannot make any of these eligible.
++    # Do not build C4/C5/C6 merely to withhold everything.
++    candidates={k:vn for k,vn in all_cells.items() if vn[1]>=min_disclosure_cell_n}
++    if candidates:
++        ret=owner.read_s04(q.ref,conditioner_index=0)
++        build=r.build_empirical_field_forge_v3_handoff(
++            query=q,execution=ret.first_consumer.execution,conditioner_index=0,
++            comparison_request=r.DHIKRComparisonRequest(target_axis=2,predictor_axes=(0,1,3),max_depth=2),
++            sourcefree_origin_assertion=r.SOURCEFREE_ASSERTION)
++        if build.first_consumer.knowledge.ref!=ret.first_consumer.knowledge.ref:
++            raise Held('C6 source drift')
++        required=max(min_disclosure_cell_n,build.envelope.material()['min_branch_n'])
++        qualified={k:vn for k,vn in candidates.items() if vn[1]>=required}
++        if packet_budget is not None and len(qualified)>packet_budget:
++            raise Held('incomplete plural C6 packet budget')
++        for key,(values,n) in qualified.items():
++            path=r.run_v3_sourcefree_context_path(envelope=build.envelope,external_pin=build.external_pin,
++                starting_conditions=dict(enumerate(values)),steps=(),seed=seed,min_context_n=required)
++            receipt=r.assemble_c6_contextual_entrance(envelope=build.envelope,external_pin=build.external_pin,
++                path=path,entrance=entrance,slot=slot,min_disclosure_cell_n=min_disclosure_cell_n)
++            m=receipt.material()
++            if (m.get('entrance')!=entrance or m.get('scenario_slot_not_actor_id')!=slot.strip()
++                    or m.get('min_disclosure_cell_n')!=min_disclosure_cell_n
++                    or m.get('conditioned_raw_n_if_disclosable')!=n
++                    or r.canonical_json(tuple((x['axis'],x['exact_state'])
++                            for x in m.get('source_states_conditioning',())))
++                       !=r.canonical_json(tuple(enumerate(values)))):
++                raise Held('C6 requested entrance or conditioning changed')
+             if (m['whole_case_state']!='SOURCEFREE_CELL_PROPOSAL_ONLY__NO_PERSON'
+                     or r.canonical_json([x['candidate_state'] for x in m['hypothetical_joint_configuration']])!=key
+                     or m['original_selected_cell_n_if_disclosable']!=n
+--- a/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/D/D06_C6_PROVISIONS/test_c6_provisions.py
++++ b/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/D/D06_C6_PROVISIONS/test_c6_provisions.py
+@@ -38,7 +38,10 @@
+     rec.run_v3_sourcefree_context_path=run
+     def assemble(**kw):
+         v=kw['path'];n=next(c['raw_count'] for c in rows if tuple(c['output_states'])==v)
+-        return Packet(dict(whole_case_state='SOURCEFREE_CELL_PROPOSAL_ONLY__NO_PERSON',hypothetical_joint_configuration=[dict(candidate_state=x) for x in v],
++        return Packet(dict(entrance=kw['entrance'],scenario_slot_not_actor_id=kw['slot'].strip(),
++                           min_disclosure_cell_n=kw['min_disclosure_cell_n'],conditioned_raw_n_if_disclosable=n,
++                           source_states_conditioning=[dict(axis=i,exact_state=x) for i,x in enumerate(v)],
++                           whole_case_state='SOURCEFREE_CELL_PROPOSAL_ONLY__NO_PERSON',hypothetical_joint_configuration=[dict(candidate_state=x) for x in v],
+                            original_selected_cell_n_if_disclosable=n,original_data_usable=False,world_or_actor_issuer=None,actor_state_transition=None),(kw['entrance'],v))
+     rec.assemble_c6_contextual_entrance=assemble
+     mastra=ModuleType('mastra');mastra.recipient=rec;fam=ModuleType('mastra.families');fam.Held=Held
