@@ -301,10 +301,22 @@ class WorkCareLife(unittest.TestCase):
 
     def interrupted_relief_arm(self,path,mode,direction_mode=None):
         state={'op':'WORK','cycle':0,'offers':[],'direction_offers':0,'trials':0,'takeups':0,
-               'elect_relief':False,'object':None}
+               'elect_relief':False,'object':None,'semantic_form_views':0}
         relief_mode=mode in ('relief','relief_decline','relief_injected','relief_empty','relief_ordinary','relief_forge')
         obstructed=mode in ('blocked','blocked_decline','blocked_forge','blocked_injected') or relief_mode
         def policy(task,p):
+            def check(x):
+                if isinstance(x,dict):
+                    if 'recurrent_work_care_courses' in x:
+                        self.assertNotIn('objective_settlements',x)
+                        self.assertTrue(x.get('id'))
+                        state['semantic_form_views']+=1
+                    if x.get('not_actor_accessible_account_or_current_work_permission') is True:
+                        self.fail('objective settlement reached semantic constructor')
+                    for v in x.values():check(v)
+                elif isinstance(x,list):
+                    for v in x:check(v)
+            check(p)
             if task=='expression':return {'task':task,'surface':'Ordinary activity.'}
             if p['actor']['id']!='mother':
                 return {'task':task,'action':'WAIT'} if task=='actor_attempt' else {'task':task,'candidates':[]}
@@ -422,6 +434,7 @@ class WorkCareLife(unittest.TestCase):
             peers=[adult('father','Father','workshop')] if obstructed else []
             if direction_mode:
                 w['sites']['workshop']['stock']=80
+                w['sites']['workshop']['material_use_grants']=['mother','father']
                 w['holdings']={'mother':{'food':30},'father':{'food':20},'nadia':{'food':20}}
                 a['projects'].append({'id':'repair_training','object':'ordinary maintenance',
                                        'means':['REPAIR'],'status':'active'})
@@ -530,6 +543,8 @@ class WorkCareLife(unittest.TestCase):
                     aa=rt.ledger.actor('mother')[1];ww=rt.ledger.world()[1]
                     self.assertEqual(aa['forms'][f['id']]['historical_formation']['work_care_basis'],b)
                     self.assertIn(b['id'],qualified_recurrent_work_care_refs(ww,aa))
+                    self.assertGreater(state['semantic_form_views'],0)
+                    self.assertIn('objective_settlements',aa['forms']['recurrent-work-care']['historical_formation']['work_care_basis'])
                     if direction_mode:
                         from um_sorok_organism.historical_new_direction import qualified_relief_direction_refs
                         state.update(op='REST',elect_relief=False)

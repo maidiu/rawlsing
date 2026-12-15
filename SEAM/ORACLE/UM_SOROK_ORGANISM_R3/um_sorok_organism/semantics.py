@@ -441,8 +441,13 @@ def _semantic_private_settlement_projection(value):
     if isinstance(value,list):
         return [_semantic_private_settlement_projection(q) for q in value]
     if isinstance(value,dict):
+        if value.get('not_actor_accessible_account_or_current_work_permission') is True:
+            return {'id':value.get('id'),'source_ref':value.get('source_ref'),
+                    'objective_work_care_receipt_not_semantic_evidence':True}
         out={}
         for k,v in value.items():
+            if k=='objective_settlements' and 'recurrent_work_care_courses' in value:
+                continue
             if (k in ('objective_settlements','objective_work_obstruction','objective_work_reopening','objective_care_exploration','objective_plural_care_configuration')
                     and isinstance(v,dict)
                     and (v.get('not_actor_accessible_account_or_current_work_permission') is True
