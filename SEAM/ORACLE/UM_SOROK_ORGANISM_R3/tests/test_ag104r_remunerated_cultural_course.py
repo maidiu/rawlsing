@@ -20,7 +20,8 @@ class RemuneratedCulturalCourse(unittest.TestCase):
         crossaffect=mode.startswith('wagecare_affect')
         carewithhold=mode=='wagecare_carewithhold'
         arrears=mode in ('arrears_household','arrears_household_decline')
-        standing=mode in ('standing_full','standing_partial','standing_repaid')
+        coarse_standing=mode in ('coarse_paid_standing_full','coarse_paid_standing_partial')
+        standing=mode in ('standing_full','standing_partial','standing_repaid') or coarse_standing
         feeding=bool(generativity and generativity.startswith('feed_'))
         spoken_words='A voice is not exhausted by the wage paid for its exercise.'
         second_words='What we freely give can still cost us more than we can spare.'
@@ -234,7 +235,7 @@ class RemuneratedCulturalCourse(unittest.TestCase):
                 w['sites']['workshop'].update(food=3,shared_household_food=True,provisioning_rule='PROPORTIONAL_DECLARED_CLAIMS_R1')
             if standing:
                 from um_sorok_organism.household_reproduction import POLICY as HOUSEHOLD_POLICY
-                w['accounts'].update({'a':0.,'b':.15,'household-purse':0.,'music_venue':.5 if mode=='standing_full' else .35})
+                w['accounts'].update({'a':0.,'b':.15,'household-purse':0.,'music_venue':.5 if mode in ('standing_full','coarse_paid_standing_full') else .35})
                 w['sites']['home'].update(food=1,food_price=.15)
                 w['sites']['workshop']['shared_household_food']=True
                 w['household_reproduction_charters']={'household':{'id':'household','policy':HOUSEHOLD_POLICY,'source_ref':'standing-trained-singing',
@@ -349,6 +350,45 @@ class RemuneratedCulturalCourse(unittest.TestCase):
                     self.assertEqual(len(lots),1)
                     self.assertEqual(next(iter(lots.values()))['balance'],amount)
                     self.assertAlmostEqual(w3['accounts']['a'],w['accounts']['a'])
+            if coarse_standing:
+                from um_sorok_organism.standing_earned import PLEDGE,BASIS,SLICES
+                from um_sorok_organism.household_reproduction import _history,next_household_boundary
+                from um_sorok_organism.labor_dependency import _uncommitted_paid_wage,qualified_aggregate_remunerated_contribution
+                stage['choice']=None;r.step('a',requested_action='REST')
+                self.assertEqual(r.step('a',requested_action='MOVE',object_ref='workshop')['status'],'PERFORMED')
+                stage['household_op']=PLEDGE;self.assertEqual(r.step('a')['status'],'PERFORMED');stage['household_op']=None
+                pledge=r.ledger.world()[1]['household_support_history'][-1]
+                self.assertEqual(r.step('a',requested_action='MOVE',object_ref='home')['status'],'PERFORMED')
+                opening=r.ledger.world()[1];start=opening['clock'];idx=len(opening['material_claims'])
+                self.assertEqual(next_household_boundary(opening,1)['at'],pledge['first_due'])
+                ref=r.register_historical_routine_source({'kind':'QUALIFIED_WAGE_LABOR','actor':'a','location':'home','operation':'SING',
+                    'remunerated_project_ref':pid,'prior_contribution_claim_index':idx,'start_clock':start,'end_clock':start+1,
+                    'max_hours_per_active_day':8,'description':'Actual paid window at household due boundary'})['source_ref']
+                stage['coarse_election']=True
+                result=r.background(1,[],electing_actor_ids=['a']);ww=r.ledger.world()[1]
+                wage=ww['wage_labor_periods'][-1];row=deepcopy(ww['household_support_history'][-1])
+                pay=.25 if mode=='coarse_paid_standing_full' else .1
+                self.assertEqual(wage['modeled_labor_hours'],8.)
+                self.assertEqual((wage['actual_paid_model'],wage['wage_arrears']),(pay,round(.25-pay,5)))
+                self.assertEqual((row['clock'],row['cash_paid']),(pledge['first_due'],pay))
+                self.assertAlmostEqual(row['cash_unfunded'],.25-pay)
+                self.assertEqual(row[BASIS]['eligible_paid'],pay)
+                self.assertEqual(len(row[SLICES]),1)
+                self.assertIn(wage['id'],row[SLICES][0]['source_key'])
+                self.assertEqual(ww['accounts']['a'],.25)
+                self.assertEqual(ww['accounts']['household-purse'],pay)
+                self.assertEqual(_uncommitted_paid_wage(ww,ww['work_regimes']['home'],'a','home'),.25)
+                self.assertIsNotNone(qualified_aggregate_remunerated_contribution(ww,wage,ww['clock']))
+                self.assertEqual(ww['public_history'],opening['public_history'])
+                self.assertEqual(result['period']['supported_practice_doses'],[])
+                bad=deepcopy(ww);bad['historical_time_allocations'][-1].pop('remunerated_wage_period_witnesses')
+                with self.assertRaises(ValueError):_history(bad)
+                r.background(2,[]);ww=r.ledger.world()[1]
+                self.assertEqual(ww['household_support_history'][-2],row)
+                self.assertEqual(ww['household_support_history'][-1]['cash_paid'],0.)
+                self.assertEqual(ww['accounts']['household-purse'],pay)
+                self.assertAlmostEqual(sum(ww['accounts'].values()),initial_cash)
+                self.assertTrue(r.verify()['valid']);return
             if coarse_paid:
                 from um_sorok_organism.labor_dependency import qualified_aggregate_remunerated_contribution,_uncommitted_paid_wage,_qualified_debts
                 from um_sorok_organism.earned_payment_review import aggregate_source
@@ -901,6 +941,11 @@ class RemuneratedCulturalCourse(unittest.TestCase):
         with TemporaryDirectory() as d:
             for arm in ('recursive_local','recursive_remote','recursive_unexercised'):
                 with self.subTest(arm=arm):self.arm(Path(d)/arm,'affect',spoken=arm)
+
+    def test_elected_paid_cultural_period_supports_household_at_same_due_boundary(self):
+        with TemporaryDirectory() as d:
+            for arm in ('coarse_paid_standing_full','coarse_paid_standing_partial'):
+                with self.subTest(arm=arm):self.arm(Path(d)/arm,arm)
 
     def test_bounded_remunerated_cultural_period_uses_actual_acquired_course(self):
         with TemporaryDirectory() as d:
