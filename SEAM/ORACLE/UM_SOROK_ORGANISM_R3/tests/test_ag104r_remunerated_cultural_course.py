@@ -11,7 +11,7 @@ from um_sorok_organism.ordinary_occasions import drop_in_ref
 from um_sorok_organism.labor_dependency import CONTRIBUTION_POLICY,remunerated_contribution_basis
 
 class RemuneratedCulturalCourse(unittest.TestCase):
-    def arm(self,db,mode,articulation=None,portable=None,generativity=None,spoken=None,period_revision=None,period_continuation=None,care_receipt=False,care_checkpoint=None,prospective_affect=False):
+    def arm(self,db,mode,articulation=None,portable=None,generativity=None,spoken=None,period_revision=None,period_continuation=None,care_receipt=False,care_checkpoint=None,prospective_affect=False,revision_checkpoint=None):
         stage={'action':'WAIT','notice':False,'trial':False,'takeup':False,'routine':False,'choice':None,'affect_phase':None}
         offered=[];seen=[]
         coarse_paid=mode.startswith('coarse_paid')
@@ -674,7 +674,32 @@ class RemuneratedCulturalCourse(unittest.TestCase):
                             self.assertTrue(all(w['source_ref']==nextref and w['actual_paid_model']==0. for w in wages))
                             self.assertAlmostEqual(sum(w['wage_arrears'] for w in wages),.25)
                         self.assertTrue(r.verify()['valid']);return
-                    if period_revision:
+                    if revision_checkpoint:
+                        from modern_generation_port_r28 import ModernDevelopmentOwner,policy_check
+                        from developmental_recursion.contracts import EventProposal
+                        own={'operation':'FEED' if care_receipt else 'SING'}
+                        if care_receipt:own['own_care_recipient_ref']='b' if revision_checkpoint=='wrong_recipient' else 'nadia'
+                        paired={'course':own,'related_received_remunerated_course':{'course':{
+                            'source_ref':ref,'own_material_delivery':{'wage_arrears':.5 if revision_checkpoint=='wrong_payment' else .15}}}}
+                        rule={'offer':'historically_possible_routine_revisions','construct':'RECURRENT_ROUTINE_REVISION',
+                            'match':{'basis':{'own_course_statement_basis':paired}},
+                            'augment':{'mode':'RESIZE','dose':{'hours_per_active_day':.5,'provisional_exposure_fraction':1.,
+                                **({'food_units_per_active_day':.5} if care_receipt else {})},
+                                'interpretive_hypothesis':'I want to maintain this distinct activity while making room for other concerns.'}}
+                        policy={'actions':[{'action':'INSPECT','option_match':{'grounds_status':'ACTOR_ACCESSIBLE_COURSE_STATEMENT_DESK'}}],
+                                'formation':{'base':'NONE','rules':[rule]}}
+                        policy_check(policy)
+                        owner=ModernDevelopmentOwner(r,'a',str(Path(db).with_suffix('.revisioncheckpoint')),sourcefree_attested=True)
+                        try:
+                            before=owner.snapshot()
+                            proposal=EventProposal('received-course-revision',before.clock+1,'CONTINUE_ACTOR_LIFE',
+                                (owner.source_ref,),('a',),{'policies':{'a':policy}})
+                            result=owner.realize('received-course-revision',proposal,before)
+                            self.assertEqual(result.status,'REALIZED')
+                            self.assertEqual(result.objective['attempt'],'INSPECT')
+                            self.assertEqual(owner.realize('received-course-revision',proposal,before),result)
+                        finally:owner.close()
+                    elif period_revision:
                         stage['period_review']=True
                         if period_revision=='forge':
                             from um_sorok_organism.development import InvalidDevelopment
@@ -1321,6 +1346,13 @@ class RemuneratedCulturalCourse(unittest.TestCase):
             for arm in ('accept','abstain','forge'):
                 with self.subTest(arm=arm):
                     self.arm(Path(d)/arm,'coarse_paid_elected_shortfall',period_revision=arm,care_receipt=True)
+
+    def test_checkpoint_can_reconstitute_own_routine_from_paired_received_statement(self):
+        with TemporaryDirectory() as d:
+            for care,arm in ((False,'match'),(False,'wrong_payment'),(True,'match'),(True,'wrong_recipient'),(True,'wrong_payment')):
+                with self.subTest(care=care,arm=arm):
+                    self.arm(Path(d)/str((care,arm)),'coarse_paid_elected_shortfall',
+                        period_revision='accept' if arm=='match' else 'abstain',care_receipt=care,revision_checkpoint=arm)
 
     def test_checkpoint_can_condition_particular_feeding_on_own_delivery_receipt(self):
         with TemporaryDirectory() as d:
