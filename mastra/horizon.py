@@ -49,6 +49,14 @@ class Security:
     given: tuple
 
 
+@dataclass(frozen=True)
+class Prospects:
+    """One witness per relevant past state. No assertion of multiplicities."""
+    origins: tuple
+    witnesses: tuple
+    security: Security
+
+
 class Horizon:
     """Matched scenarios of the same decision problem.
 
@@ -66,6 +74,25 @@ class Horizon:
         uncertainty without creating office knowledge. Delivery via an earlier
         action follows its value in each completion. No source row is dropped.
         """
+        return cls._expand(fields,offices,notices,correspondence,records,admitted,budget,None)[0]
+
+    @classmethod
+    def prospects(cls, fields, offices, notices, demands, *, correspondence, records,
+                  admitted, given=(), withdrawn=(), budget=128, strategy_budget=64,
+                  cut_budget=2048):
+        """Assess one fixed question without enumerating redundant pasts."""
+        notices,given,admitted = tuple(notices),tuple(given),frozenset(admitted)
+        demands = {r:tuple(map(tuple,paths)) for r,paths in demands.items()}
+        retain = {k for paths in demands.values() for path in paths for k in path}
+        retain.update(k for n in notices for k in n.via)
+        retain.update(k for r in given if type(r) is Record for k,v in r.decisions)
+        h,origins = cls._expand(fields,offices,notices,correspondence,records,admitted,budget,retain)
+        security = h.assess(demands,given=given,admitted=admitted,withdrawn=withdrawn,
+                            budget=strategy_budget,cut_budget=cut_budget)
+        return Prospects(origins,tuple(f.prefix for f in h.fields),security)
+
+    @classmethod
+    def _expand(cls,fields,offices,notices,correspondence,records,admitted,budget,retain):
         fields,records,notices = tuple(fields),tuple(records),tuple(notices)
         admitted = frozenset(admitted)
         if (not fields or len(fields)!=len(records) or type(budget) is not int
@@ -73,11 +100,11 @@ class Horizon:
             raise Held("unmatched evidence or notice rows")
         expanded,origins = [],[]
         for i,(f,record) in enumerate(zip(fields,records)):
-            branches = f.prefixes(record,admitted=admitted,budget=budget-len(expanded))
+            branches = f._prefixes(record,admitted,budget-len(expanded),retain)
             expanded.extend(branches)
             origins.extend([i]*len(branches))
         news = tuple(replace(n,contents=tuple(n.contents[i] for i in origins)) for n in notices)
-        return cls(expanded,offices,news,correspondence=correspondence)
+        return cls(expanded,offices,news,correspondence=correspondence),tuple(origins)
 
     def __init__(self, fields, offices, notices, *, correspondence):
         fields,notices = tuple(fields),tuple(notices)

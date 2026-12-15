@@ -179,3 +179,68 @@ def test_partial_past_is_uncertainty_not_a_choice():
         run((("left",False),("right",False)))
     with pytest.raises(Held,match="incomplete"):
         run(budget=1)
+
+
+def test_projected_past_and_future_security():
+    from mastra.field import Record
+
+    def hall(n):
+        # Independent old contributions leave an uncertain balance. Any one
+        # can cover the hall, but only the first carries a public receipt.
+        rules = [A(str(i),1,("member",),"dues",yields={"coin":1}) for i in range(n)]
+        rules.append(A("rent",2,("union",),"lease",uses={"coin":1},veto=("owner",)))
+        return Field("hall","winter",2,{"coin":0},rules)
+
+    role = {"class":[("rent",)]}
+    receipt = Notice(2,"union","one posted receipt",("paid",),("0",))
+    def compare(n,news,condition,demands=role):
+        f = hall(n)
+        blank = Record(f.scope,1,(),"ledger missing")
+        private = Record(f.scope,1,(("0",True),),"retained stub")
+        given = (private,) if condition else ()
+        args = dict(fields=[f],offices=dict.fromkeys(f.rules,"union"),notices=news,
+                    records=[blank],admitted=(blank,private),correspondence="one club")
+        reduced = Horizon.prospects(**args,demands=demands,given=given,budget=4)
+        def result(s):
+            return (s.guaranteed_count,s.guaranteed_same,s.cuts,set(s.retrospective),
+                    {p.controllers for p in s.strategies})
+        if n==4:
+            full = Horizon.resume(**args,budget=16)
+            assert len(full.fields)==16
+            assert result(full.assess(demands,given=given,admitted=(private,)))==result(reduced.security)
+        else:
+            with pytest.raises(Held,match="incomplete history"):
+                Horizon.resume(**args,budget=4)
+        return reduced
+
+    assert len(compare(4,(),False).witnesses)==2
+    assert len(compare(4,(),False,{"member":[("0","rent")]}).witnesses)==3
+    assert len(compare(4,(receipt,),False).witnesses)==3
+    for n in (4,26):
+        blind = compare(n,(),True)
+        assert len(blind.witnesses)==3 and blind.security.guaranteed_same==0
+        seen = compare(n,(receipt,),True)
+        assert len(seen.witnesses)==3 and seen.security.guaranteed_same==1
+        assert seen.security.cuts==({"owner"},)
+        assert len(seen.security.cases)==1 and seen.origins==(0,0,0)
+        assert "0" in seen.witnesses[seen.security.cases[0]].occurred
+
+
+def test_projection_preserves_spending_before_thresholds_and_cross_cut_conflicts():
+    from mastra.field import Record
+    rules = [A(str(i),1,("member",),"dues",yields={"coin":1}) for i in range(3)]
+    rules.extend([A("bar",1,("owner",),"decree",excludes=("sit",)),
+                  A("pay",2,("union",),"lease",uses={"coin":1}),
+                  A("sit",3,("reader",),"bond",requires={"coin":1})])
+    f = Field("club","term",3,{"coin":0},rules)
+    r = Record(f.scope,1,(),"missing papers")
+    args = dict(fields=[f],offices=dict.fromkeys(f.rules,"club"),notices=(),
+                records=[r],admitted=[r],correspondence="same library")
+    role = {"reader":[("pay","sit")]}
+    full = Horizon.resume(**args).assess(role)
+    reduced = Horizon.prospects(**args,demands=role,budget=6)
+    assert len(full.retrospective)==16 and sum(full.retrospective)==4
+    assert len(reduced.witnesses)==6 and sum(reduced.security.retrospective)==1
+    assert full.guaranteed_count==reduced.security.guaranteed_count==0
+    with pytest.raises(Held,match="incomplete history"):
+        Horizon.prospects(**args,demands=role,budget=5)

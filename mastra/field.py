@@ -140,6 +140,7 @@ class Field:
             for j in a.excludes:
                 add(z.Not(z.And(x[k], x[j])))
         balances = dict(stocks)
+        self._updates = []
         for t in sorted({a.at for a in self.rules.values()}):
             now = [a for a in self.rules.values() if a.at == t]
             for a in now:
@@ -151,6 +152,7 @@ class Field:
                 if not isinstance(spend, int):
                     add(balances[r] >= spend)
                 balances[r] = balances[r] - spend + gain
+                self._updates.append((t,r,balances[r]))
         if not self._sat():
             raise ValueError("inconsistent supplied history")
 
@@ -167,6 +169,30 @@ class Field:
         yields, old role prerequisites and future obligations. Only project
         the enumeration, never the constraints of the continuation.
         """
+        return self._prefixes(record,admitted,budget,None)
+
+    def _signature(self, through, past, retain):
+        """Sufficient state for one future feasibility and information inquiry."""
+        keep = set(retain)
+        spend,threshold = Counter(),Counter()
+        for k,a in self.rules.items():
+            if a.at>through:
+                spend.update(a.uses)
+                threshold |= Counter(a.requires)
+                keep.update(a.excludes)
+            elif any(j not in past for j in a.excludes):
+                keep.add(k)
+        balances = {r:value for t,r,value in self._updates if t<=through}
+        terms = [x for k,x in past.items() if k in keep]
+        # Even consuming every future input cannot distinguish stocks above
+        # total consumption plus the largest nonconsuming requirement.
+        for r,cap in (spend+threshold).items():
+            if r in balances:
+                value = balances[r]
+                terms.append(z.If(value>=cap,cap,value))
+        return terms
+
+    def _prefixes(self, record, admitted, budget, retain):
         if (self.unknown or self.prefix is not None or type(record) is not Record
                 or record.scope!=self.scope or type(record.through) is not int
                 or not record.source or record not in admitted):
@@ -174,6 +200,7 @@ class Field:
         if type(budget) is not int or budget<1:
             raise Held("incomplete history expansion")
         past = {k:x for k,x in self.choices.items() if self.rules[k].at<=record.through}
+        terms = past.values() if retain is None else self._signature(record.through,past,retain)
         known = dict(record.decisions)
         if (len(known)!=len(record.decisions) or not known.keys()<=past.keys()
                 or any(type(v) is not bool for v in known.values())):
@@ -191,7 +218,7 @@ class Field:
             model = solver.model()
             row = tuple(z.is_true(model.eval(x,model_completion=True)) for x in past.values())
             rows.append(row)
-            solver.add(z.Or(*(x!=v for x,v in zip(past.values(),row))))
+            solver.add(z.Or(*(x!=model.eval(x,model_completion=True) for x in terms)))
         if not rows:
             raise Held("record incompatible with material history")
         worlds = []
