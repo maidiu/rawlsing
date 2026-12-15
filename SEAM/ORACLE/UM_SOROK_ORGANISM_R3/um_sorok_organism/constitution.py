@@ -68,6 +68,9 @@ def materialize(actor,world):
     vocal_refs=qualified_vocal_livelihood_source_refs(world,actor)
     from .historical_work_care import qualified_recurrent_work_care_refs
     recurrent_care_refs=qualified_recurrent_work_care_refs(world,actor)
+    from .historical_received_care_affect import qualified_care_exploration_refs,qualified_own_care_response_refs
+    exploration_refs=qualified_care_exploration_refs(world,actor)
+    own_care_refs=qualified_own_care_response_refs(world,actor)
     care_orientations=projected_regulation_orientations(world,actor)
     from .household_reproduction import qualified_household_cargo_course_refs
     household_refs=qualified_household_cargo_course_refs(world,actor)
@@ -81,6 +84,8 @@ def materialize(actor,world):
                'qualified_household_cargo_course_refs':household_refs,
                'qualified_vocal_livelihood_source_refs':vocal_refs,
                'qualified_recurrent_work_care_refs':recurrent_care_refs,
+               'qualified_care_exploration_refs':exploration_refs,
+               'qualified_own_care_response_refs':own_care_refs,
                'qualified_statement_method_revision_refs':statement_refs,
                'qualified_statement_method_application_refs':application_refs,
                'qualified_statement_method_course_refs':course_refs,
@@ -110,6 +115,8 @@ def materialize(actor,world):
         qualified_household_cargo_course_refs=household_refs,
         qualified_vocal_livelihood_source_refs=vocal_refs,
         qualified_recurrent_work_care_refs=recurrent_care_refs,
+        qualified_care_exploration_refs=exploration_refs,
+        qualified_own_care_response_refs=own_care_refs,
         qualified_statement_method_revision_refs=statement_refs,
         qualified_statement_method_application_refs=application_refs,
         qualified_statement_method_course_refs=course_refs,
@@ -642,6 +649,12 @@ def compose(constitution,access,limit=50):
             if not ensemble_affect_solicited(plural,access.location,access.cues):return False
         from .historical_received_care_affect import care_affect_available
         if not care_affect_available(f,access):return False
+        if (f.get('historical_formation') or {}).get('care_exploration_basis'):
+            from .historical_received_care_affect import care_exploration_solicited
+            if not care_exploration_solicited(f,access):return False
+        if (f.get('historical_formation') or {}).get('plural_care_configuration_basis'):
+            from .historical_received_care_affect import plural_care_configuration_solicited
+            if not plural_care_configuration_solicited(f,access):return False
         material_affect=affect_basis.get('material_investment_object') or affect_basis.get('material_affect_scope')
         if material_affect is not None and not any(
                 c.get('kind')=='material_object_present' and c.get('material_object_ref')==material_affect['material_object_ref']
@@ -699,7 +712,7 @@ def compose(constitution,access,limit=50):
         remembered=val.get('remembered_addressed_affect_scope')
         from .expectation_afterlife import particular_received_scope
         particular_received=particular_received_scope(val) is not None
-        direct=(True if val.get('source_kind')=='RECEIVED_PARTICULAR_CARE' or particular_received or val.get('ensemble_affect_scope') is not None
+        direct=(True if val.get('source_kind') in ('RECEIVED_PARTICULAR_CARE','RECONSTITUTED_PARTICULAR_CARE','PARTICULAR_CALL_NONRESPONSE_AFFECT','PARTICULAR_CALL_RECEIVED_RELIEF_AFFECT','OWN_PARTICULAR_CARE_RESPONSE') or particular_received or val.get('ensemble_affect_scope') is not None
                 else remembered_addressed_affect_solicited(f,access) if remembered is not None
                 else True if addressed_self else self_affect_solicited(f,access,historical['currents']) if self_affect is not None
                 else household_affect_solicited(f,access) if household is not None
@@ -713,7 +726,19 @@ def compose(constitution,access,limit=50):
         if (f.get('historical_formation') or {}).get('work_care_obstruction_basis'):
             from .historical_work_care import work_care_obstruction_solicited
             direct=work_care_obstruction_solicited(f,access)
-        if work_care or direct or inhabited_aggregate_context(f,access) or inhabited_vocal_livelihood_context(f,access):
+        if (f.get('historical_formation') or {}).get('care_exploration_basis'):
+            from .historical_received_care_affect import care_exploration_solicited
+            direct=care_exploration_solicited(f,access)
+        if (f.get('historical_formation') or {}).get('plural_care_configuration_basis'):
+            from .historical_received_care_affect import plural_care_configuration_solicited
+            direct=plural_care_configuration_solicited(f,access)
+        # Re-recruit the qualified particular feeding undertaking through
+        # actual recipient presence, not the expired originating sign.
+        port=((f.get('historical_formation') or {}).get('exercised_affect_use') or {}).get('cross_setting_exercised_symbolic_affect') or {}
+        particular_portable_care=(port.get('receiving_operation')=='FEED' and port.get('receiving_location')==access.location
+            and isinstance(port.get('receiving_counterpart'),str)
+            and any(q.get('kind')=='coactor_present' and q.get('source_actor')==port['receiving_counterpart'] for q in access.cues))
+        if work_care or direct or particular_portable_care or inhabited_aggregate_context(f,access) or inhabited_vocal_livelihood_context(f,access):
             active[fid]=copy(f)
     # Both historical valuation origins enter one dependency closure. Neither
     # can supply its own independently acquired practice through that closure.
@@ -1133,6 +1158,25 @@ def compose(constitution,access,limit=50):
         actions.setdefault('PRACTICE',{'action':'PRACTICE','score':.025,
             'basis':['BODILY_EXPLORATION_POSSIBLE_WITHOUT_PRIOR_PRACTICE'],
             'opportunity':'FIRST_EXERCISE_NOT_ACQUIRED_PURPOSE'})
+    # Declining semantic acquisition must not extinguish the immature
+    # organism's opportunity to explore its own body. An earlier genuinely
+    # selected local exercise, present site access and body eligibility can
+    # leave a further unpurposed act possible. Acquired opposition still
+    # passes through the same downstream psychodynamics before selection.
+    if (constitution.role=='child'
+            and 'SITE_ACCESS' in access.affordances and eligible(constitution.body,'PRACTICE')[0]):
+        from .mediated_efficacy import prior_unpurposed_bodily_exploration
+        view={**vars(constitution),'id':constitution.actor}
+        earlier=prior_unpurposed_bodily_exploration(view,access.location,access.world_clock)
+        if earlier:
+            # An independent exercised-power warrant may already have opened
+            # this operation. Conserve it and attach the more particular
+            # elected, project-free ancestry without summing pressure.
+            entry=actions.setdefault('PRACTICE',{'action':'PRACTICE','score':.025,
+                'basis':[],'opportunity':'RENEWED_EXPLORATION_NOT_ACQUIRED_PURPOSE'})
+            entry['basis'].append('ACTUALLY_EXERCISED_PREPROJECT_BODY')
+            entry['prior_exploration_receipt']=earlier
+            candidate_history_refs.update(earlier[k] for k in ('exercise_ref','episode_ref','event_ref','experience_ref'))
     # A personally accessible contribution can open a distinct exploratory
     # course even after other forms/powers have developed. In particular,
     # earlier vocal exercise must not exhaust bodily exploration. This is a
@@ -1319,11 +1363,11 @@ def compose(constitution,access,limit=50):
         option['practical_alternatives']+=cultural_object_alternatives(
             constitution,attention['focus_access'],option)
         option['practical_alternatives']+=addressed_signal_alternatives(
-            constitution,attention['focus_access'],option)
+            constitution,attention['focus_access'],option,active_forms=active)
         option['practical_alternatives']+=project_repeat_feeding(
             constitution,attention['focus_access'],option)
         option['practical_alternatives']+=practiced_care_alternatives(
-            constitution,attention['focus_access'],option)
+            constitution,attention['focus_access'],option,active_forms=active)
         option['practical_alternatives']+=situated_suspension_targets(
             constitution,attention['focus_access'],option)
         if option['action'] in MEETING_ACTIONS:
@@ -1423,6 +1467,17 @@ def compose(constitution,access,limit=50):
     # the remainder of the semantic offer is not an operative dependency.
     for f in active.values():
         formation=f.get('historical_formation') or {}
+        exploration=formation.get('care_exploration_basis')
+        if exploration:
+            candidate_history_refs.update(exploration[k] for k in ('id','affect_form_ref','current_episode_ref','current_sign_ref','presence_ref'))
+            for q in exploration['prior_care']:
+                candidate_history_refs.update((q['episode_ref'],q['event_ref'],q['experience_ref'],
+                    q['source']['care_event_ref'],q['source']['participation_ref'],q['source']['received_sign_ref']))
+        plural=formation.get('plural_care_configuration_basis')
+        if plural:
+            candidate_history_refs.update(plural[k] for k in ('id','event_ref','experience_ref','current_episode_ref','current_sign_ref'))
+            for q in plural['roots']:
+                candidate_history_refs.update(q[k] for k in ('form_ref','care_exploration_ref','giver_ref','origin_episode_ref','presence_ref'))
         work_care=formation.get('work_care_basis') or {}
         obstruction=formation.get('work_care_obstruction_basis')
         if obstruction:

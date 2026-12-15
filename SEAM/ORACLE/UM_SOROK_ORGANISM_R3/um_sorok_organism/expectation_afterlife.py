@@ -244,6 +244,36 @@ def _course_pressure_receipt(owner,event,exposure_ref):
     return n,p,e
 
 
+def _course_symbolic_receipt(owner,event,exposure_ref):
+    notice=_course_pressure_receipt(owner,event,exposure_ref)
+    if notice:return notice
+    from .modality_history import LEXICAL_FIELD,qualified_received_lexical_articulation
+    a=_lived_owner(owner)
+    rows=[(p,q) for p in a.get('evidence_paths',[]) if p.get('event')==event
+          for q in p.get(LEXICAL_FIELD,[]) if q.get('id')==exposure_ref]
+    if len(rows)!=1:return None
+    p,n=rows[0]
+    if not qualified_received_lexical_articulation(a,p,n):return None
+    # OBSERVED speech is not an actor-performed genesis episode. Re-use
+    # the actual native received-event witness rather than invent one.
+    reception=p['received_event_source_analytic_only']
+    if reception.get('no_own_attempt_or_other_mind_inferred') is not True:return None
+    return n,p,reception
+
+
+def _symbolic_articulation(row):
+    return row.get('words') if 'words' in row else _course_articulation(row['public_words_available'])
+
+
+def _revision_exposure(b):
+    return b.get('notice_exposure_ref') or b.get('lexical_exposure_ref')
+
+
+def _origin_exposure(b):
+    return ({'origin_notice_exposure_ref':b['notice_exposure_ref']} if 'notice_exposure_ref' in b
+            else {'origin_lexical_exposure_ref':b['lexical_exposure_ref']})
+
+
 @_course_read(memo=True)
 def _course_affect_pair(owner,target_ref,related_ref):
     if target_ref==related_ref:return None
@@ -261,21 +291,21 @@ def _course_affect_pair(owner,target_ref,related_ref):
 @_course_read()
 def _course_reconstitution_basis(owner,target_ref,related_ref,event,exposure_ref,prior,related_use=None,before_clock=None):
     if before_clock is not None:
-        receipt = _course_pressure_receipt(owner,event,exposure_ref)
+        receipt = _course_symbolic_receipt(owner,event,exposure_ref)
         if not receipt or receipt[2]['clock'] >= before_clock:return None
     return _course_reconstitution_basis_checked(owner,target_ref,related_ref,event,exposure_ref,prior,related_use)
 
 
 @_course_read(memo=True)
 def _course_reconstitution_basis_checked(owner,target_ref,related_ref,event,exposure_ref,prior,related_use):
-    pair=_course_affect_pair(owner,target_ref,related_ref);receipt=_course_pressure_receipt(owner,event,exposure_ref)
+    pair=_course_affect_pair(owner,target_ref,related_ref);receipt=_course_symbolic_receipt(owner,event,exposure_ref)
     if not pair or not receipt:return None
     (te,t),(re,r)=pair;n,p,e=receipt;site=e['location']
     origin=t['basis']['location'];cross=site!=origin
     # A distinct setting is not a universal transfer of affect. A previously
     # appropriated symbolic relation must have become an actually exercised
     # ingredient of life at its origin before it can mediate this encounter.
-    if cross and (related_use is None or _course_articulation(n['public_words_available']) is None):return None
+    if cross and (related_use is None or _symbolic_articulation(n) is None):return None
     portable=None
     if related_use is not None:
         # Require the counterpart's actually exercised revision, not its
@@ -294,10 +324,10 @@ def _course_reconstitution_basis_checked(owner,target_ref,related_ref,event,expo
             if (old['id']!=receipt['revision_ref'] or ob.get('location')!=origin
                     or not ob.get('personally_received_course_articulation')
                     or ob.get('received_cue_ref')==n['received_cue_ref']
-                    or ob.get('personally_received_course_articulation')==_course_articulation(n['public_words_available'])):return None
+                    or ob.get('personally_received_course_articulation')==_symbolic_articulation(n)):return None
             portable={'origin_location':origin,'new_encounter_location':site,
                 'exercised_revision_ref':old['id'],'origin_articulation':ob['personally_received_course_articulation'],
-                'origin_notice_exposure_ref':ob['notice_exposure_ref'],
+                **_origin_exposure(ob),
                 'not_automatic_transfer_of_ability_or_belief':True}
     for f in (t,r):
         previous=_lived_receipt(owner,f['origin_event_ref'],f['basis']['current_experience_ref'])
@@ -311,10 +341,14 @@ def _course_reconstitution_basis_checked(owner,target_ref,related_ref,event,expo
             'prior_revision_ref':prior['id'] if prior else None,
             'previous_orientation':prior['course_orientation'] if prior else t['course_orientation'],
             'event_ref':event,'experience_ref':e['experience_ref'],'clock':e['clock'],
-            'notice_exposure_ref':n['id'],'notice_exposure_digest':digest(n),'received_cue_ref':n['received_cue_ref'],
-            'inspection_path_digest':digest(p),'inspection_episode_digest':digest(e),
-            **({'personally_received_course_articulation':_course_articulation(n['public_words_available'])}
-                if _course_articulation(n['public_words_available']) is not None else {}),
+            'received_cue_ref':n['received_cue_ref'],
+            **({'lexical_exposure_ref':n['id'],'lexical_exposure_digest':digest(n),
+                'reception_path_digest':digest(p),'received_event_source_digest':digest(e),
+                'received_lexical_source_actor':n['source_actor'],'received_lexical_route':n['route']}
+               if 'words' in n else {'notice_exposure_ref':n['id'],'notice_exposure_digest':digest(n),
+                'inspection_path_digest':digest(p),'inspection_episode_digest':digest(e)}),
+            **({'personally_received_course_articulation':_symbolic_articulation(n)}
+                if _symbolic_articulation(n) is not None else {}),
             **({'related_exercised_affect_use':copy(related_use)} if related_use is not None else {}),
             **({'cross_setting_symbolic_reconstitution':portable} if portable is not None else {}),
             'not_subject_identity_or_hidden_cause_or_actor_comprehension':True}
@@ -332,7 +366,7 @@ def _course_revision_row_standing(owner,aff,rev,prior):
     # immutable row and predecessor need the exact basis and ID checks only
     # once in the surrounding read. No row or authority persists in this cache.
     b=rev['basis']
-    fresh=_course_reconstitution_basis_checked(owner,aff['id'],b.get('related_affect_ref'),b.get('event_ref'),b.get('notice_exposure_ref'),prior,b.get('related_exercised_affect_use'))
+    fresh=_course_reconstitution_basis_checked(owner,aff['id'],b.get('related_affect_ref'),b.get('event_ref'),_revision_exposure(b),prior,b.get('related_exercised_affect_use'))
     if fresh is None or fresh!=b or rev['course_orientation']==fresh['previous_orientation']:return False
     return rev['id']==stable_id('course_affect_reconstitution',{k:v for k,v in rev.items() if k!='id'})
 
@@ -352,7 +386,7 @@ def _course_revision_prefix(owner,exp,aff,before_clock=None):
         # earlier than the caller's actual clock. Same-event candidates remain
         # independent; they cannot constitute each other's historical source.
         if before_clock is not None:
-            receipt=_course_pressure_receipt(owner,b.get('event_ref'),b.get('notice_exposure_ref'))
+            receipt=_course_symbolic_receipt(owner,b.get('event_ref'),_revision_exposure(b))
             if not receipt or receipt[2]['clock']>=before_clock:break
         if not _course_revision_row_standing(owner,aff,rev,out[-1] if out else None):break
         out.append(rev)
@@ -373,11 +407,21 @@ def _project_course_revision(aff,rev):
 
 @_course_read(memo=False)
 def possible_course_affect_revisions(actor,experience,event_ref):
-    if (experience.get('actor')!=actor['id'] or experience.get('own_action')!='INSPECT' or experience.get('status')!='PERFORMED'
-            or experience.get('participated') is not True):return []
-    notices=[n for n in actor.get('notice_exposures',[]) if n.get('event_ref')==event_ref and n.get('experience_ref')==experience.get('ref') and _course_notice_words(n.get('public_words_available'))]
-    if len(notices)!=1:return []
-    if not any(c.get('id')==notices[0].get('received_cue_ref') and c.get('kind')=='performed_inspect' and c.get('tags')==notices[0]['public_words_available'] and c.get('source_actor')==actor['id'] and c.get('private_to')==actor['id'] for c in experience.get('perceived_cues',[])):return []
+    if experience.get('actor')!=actor['id']:return []
+    if experience.get('own_action')=='INSPECT' and experience.get('status')=='PERFORMED' and experience.get('participated') is True:
+        notices=[n for n in actor.get('notice_exposures',[]) if n.get('event_ref')==event_ref and n.get('experience_ref')==experience.get('ref') and _course_notice_words(n.get('public_words_available'))]
+        if len(notices)!=1:return []
+        if not any(c.get('id')==notices[0].get('received_cue_ref') and c.get('kind')=='performed_inspect' and c.get('tags')==notices[0]['public_words_available'] and c.get('source_actor')==actor['id'] and c.get('private_to')==actor['id'] for c in experience.get('perceived_cues',[])):return []
+        source=notices[0]
+    elif experience.get('status')=='OBSERVED' and experience.get('participated') is False and experience.get('own_action') is None:
+        from .modality_history import LEXICAL_FIELD
+        rows=[q for p in actor.get('evidence_paths',[]) if p.get('event')==event_ref and p.get('experience_ref')==experience.get('ref') for q in p.get(LEXICAL_FIELD,[])]
+        if len(rows)!=1:return []
+        source=rows[0]
+        if not any(c.get('id')==source['received_cue_ref'] and c.get('spoken_text')==source['words']
+                and c.get('source_actor')==source['source_actor'] for c in experience.get('perceived_cues',[])):return []
+    else:return []
+    if not _course_symbolic_receipt(actor,event_ref,source['id']):return []
     active={p['id'] for p in actor.get('projects',[]) if p.get('status','active')=='active'}
     candidates=[(x,f) for x in actor.get('expectations',[])[-128:] if x.get('project_id') in active for f in x.get('affective_organizations',[]) if f.get('depth')==1 and f.get('basis',{}).get('singing_course_context') and f['basis'].get('location')==experience.get('location')]
     out=[]
@@ -385,7 +429,7 @@ def possible_course_affect_revisions(actor,experience,event_ref):
         prefix=_course_revision_prefix(actor,exp,t)
         if len(prefix)!=sum(isinstance(q,dict) and isinstance(q.get('basis'),dict) and q['basis'].get('target_affect_ref')==t['id'] for q in exp.get('course_value_revisions',[])):continue
         for _,r in candidates:
-            b=_course_reconstitution_basis(actor,t['id'],r['id'],event_ref,notices[0]['id'],prefix[-1] if prefix else None)
+            b=_course_reconstitution_basis(actor,t['id'],r['id'],event_ref,source['id'],prefix[-1] if prefix else None)
             if b:out.append(b)
             if len(out)>=8:return out
     # Conserve existing original-pair offers first. A bounded extra option
@@ -408,7 +452,7 @@ def possible_course_affect_revisions(actor,experience,event_ref):
     # Across settings, no unexercised pair is offered. Bind the exact
     # earlier exercised revision of the counterpart, then re-use the same
     # admission and immutable revision chain as local reconstitution.
-    if _course_articulation(notices[0]['public_words_available']) is not None and len(out)<8:
+    if _symbolic_articulation(source) is not None and len(out)<8:
         remote=[(x,f) for x in actor.get('expectations',[])[-128:]
                 if x.get('project_id') in active for f in x.get('affective_organizations',[])
                 if f.get('depth')==1 and f.get('basis',{}).get('singing_course_context')
@@ -422,7 +466,7 @@ def possible_course_affect_revisions(actor,experience,event_ref):
                 uses=exercised_affect_source_rows(actor,t['basis']['location'],experience['clock'])
                 for use in uses:
                     if use.get('affect_ref')!=r['id'] or not use.get('exercised_course_revision_receipt'):continue
-                    b=_course_reconstitution_basis(actor,t['id'],r['id'],event_ref,notices[0]['id'],prefix[-1] if prefix else None,use)
+                    b=_course_reconstitution_basis(actor,t['id'],r['id'],event_ref,source['id'],prefix[-1] if prefix else None,use)
                     if b:out.append(b);break
                 if len(out)>=8:return out
     return out
@@ -1439,16 +1483,31 @@ def portable_exercised_symbolic_affect_sources(owner,ep):
     Reuse the affect source reader, immutable revision prefix and existing
     receiving episode. No transfer of the source operation's practical power.
     """
-    if ep.get('actor_felt_attempt')!='REST':return []
+    operation=ep.get('actor_felt_attempt')
+    if operation not in ('REST','FEED'):return []
     aid=owner.get('id') if isinstance(owner,dict) else owner.actor
     current=_lived_receipt(owner,ep['event_ref'],ep['experience_ref'])
     if not current:return []
     p,_=current
     sign=_one([q for q in p.get('lived_affect_signs_analytic_only',[])
-        if q.get('kind')=='performed_rest' and q.get('source_actor')==aid
+        if q.get('kind')=='performed_'+operation.lower() and q.get('source_actor')==aid
         and q.get('ref') in p.get('received_cue_refs',[])
         and q.get('ref') in ep.get('received_sign_refs',[])])
     if not sign:return []
+    target=ep.get('selected_addressed_party_ref');feed=None
+    if operation=='FEED':
+        feed=_one([q for q in _history(owner,'performed_feeding_events')
+            if q.get('event_ref')==ep['event_ref'] and q.get('giver')==aid and q.get('recipient')==target
+            and q.get('clock')==ep['clock'] and q.get('site')==ep['location']
+            and q.get('received_action_sign_ref')==sign['ref']
+            and q.get('original_action_was_actor_selected') is True
+            and q.get('actual_action_selection_source')=='ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE'
+            and q.get('own_somatic_enactment_qualified') is True
+            and q.get('id')==stable_id('experienced_material_feeding',{'actor':aid,'event':ep['event_ref'],'receipt':q.get('world_feeding_ref')})])
+        if (not feed or not isinstance(target,str) or target==aid
+                or not any(q.get('source_actor')==target and q.get('kind')=='coactor_present'
+                           for q in p.get('lived_affect_signs_analytic_only',[]))):return []
+    elif target is not None:return []
     out=[]
     locations=sorted({f['basis']['location'] for x in _history(owner,'expectations')
         for f in x.get('affective_organizations',[]) if f.get('basis',{}).get('singing_course_context')
@@ -1467,8 +1526,10 @@ def portable_exercised_symbolic_affect_sources(owner,ep):
             value={**{k:copy(v) for k,v in row.items() if k!='id'},
                 'cross_setting_exercised_symbolic_affect':{
                     'source_id':row['id'],'origin_articulation':b['personally_received_course_articulation'],
-                    'origin_notice_exposure_ref':b['notice_exposure_ref'],'revision_ref':rev['id'],
-                    'receiving_location':ep['location'],'receiving_operation':'REST',
+                    **_origin_exposure(b),'revision_ref':rev['id'],
+                    'receiving_location':ep['location'],'receiving_operation':operation,
+                    **({'receiving_counterpart':target,'actual_feeding_receipt_ref':feed['id'],
+                        'actual_feeding_receipt_digest':digest(feed)} if feed else {}),
                     'receiving_episode_ref':ep['id'],'receiving_event_ref':ep['event_ref'],
                     'receiving_sign_ref':sign['ref'],'receiving_path_digest':digest(p),
                     'not_transferred_skill_or_current_belief':True}}
@@ -1507,7 +1568,8 @@ def exercised_affect_uses_standing(owner, formation):
             or ep.get('actor_felt_attempt')==use.get('operation') or not formation.get('received_signs')
             or not {r.get('ref') for r in formation['received_signs']}<=set(ep.get('received_sign_refs',[]))):return False
     if portable is not None:
-        return (portable.get('receiving_sign_ref') in {q.get('ref') for q in formation['received_signs']}
+        return (formation.get('qualified_operations')==[portable.get('receiving_operation')]
+                and portable.get('receiving_sign_ref') in {q.get('ref') for q in formation['received_signs']}
                 and use in portable_exercised_symbolic_affect_sources(owner,ep))
     return use in exercised_affect_source_rows(owner,use.get('location'),use.get('as_of_clock'),[use.get('episode_ref')])
 
@@ -1928,14 +1990,45 @@ def _lived_affect_basis(owner,receipt,kind,sign=None,comparison=None,parent=None
         b['ensemble_affect_scope']={k:copy(source[k]) for k in ('project_ref','location','company_refs')}
         b['cue_terms']=sorted({s['kind'] for s in source['received_member_signs']})
         if parent is not None and parent not in p.get('pre_event_affective_recruitment_analytic_only',[]):return None
-    elif kind=='RECEIVED_PARTICULAR_CARE':
+    elif kind in ('RECEIVED_PARTICULAR_CARE','RECONSTITUTED_PARTICULAR_CARE'):
         from .historical_received_care_affect import received_care_affect_source
-        if comparison is not None or parent is not None or household_course is not None:return None
+        if comparison is not None or household_course is not None:return None
+        if (kind=='RECEIVED_PARTICULAR_CARE')!=(parent is None):return None
         source=received_care_affect_source(a,p,e,sign)
         if not source:return None
         b['received_care_affect_source']=source
         b['received_care_affect_scope']={'giver_ref':source['giver_ref'],'location':source['location']}
         b['cue_terms']=['coactor_present',source['giver_ref']]
+        if kind=='RECONSTITUTED_PARTICULAR_CARE':
+            # A new bodily encounter, not remote activation or recognition
+            # inferred from a move, can make an earlier valuation an object.
+            f=a.get('forms',{}).get(parent);old=(f or {}).get('lived_affect',{}).get('basis',{})
+            scope=old.get('received_care_affect_scope')
+            if (old.get('source_kind') not in ('RECEIVED_PARTICULAR_CARE','RECONSTITUTED_PARTICULAR_CARE')
+                    or not scope or scope.get('giver_ref')!=source['giver_ref']
+                    or scope.get('location')==source['location'] or old.get('clock',e['clock'])>=e['clock']):return None
+            b['cross_setting_care_reconstitution']={'prior_scope':copy(scope),
+                'prior_care_source_digest':digest(old['received_care_affect_source']),
+                'new_care_source_digest':digest(source),
+                'not_remote_recruitment_identity_recognition_or_new_care_right':True}
+    elif kind in ('PARTICULAR_CALL_NONRESPONSE_AFFECT','PARTICULAR_CALL_RECEIVED_RELIEF_AFFECT'):
+        if parent is None or comparison is not None or household_course is not None:return None
+        from .historical_received_care_affect import particular_call_nonresponse_source,particular_call_relief_source
+        reader=particular_call_nonresponse_source if kind=='PARTICULAR_CALL_NONRESPONSE_AFFECT' else particular_call_relief_source
+        source=reader(a,p,e,sign,parent)
+        if not source:return None
+        prior=a['forms'][parent]['lived_affect']['basis']['received_care_affect_scope']
+        b['particular_call_nonresponse_source' if kind=='PARTICULAR_CALL_NONRESPONSE_AFFECT' else 'particular_call_relief_source']=source
+        b['received_care_affect_scope']=copy(prior)
+        b['cue_terms']=['coactor_present',prior['giver_ref']]
+    elif kind=='OWN_PARTICULAR_CARE_RESPONSE':
+        if parent is not None or comparison is not None or household_course is not None:return None
+        from .historical_received_care_affect import own_particular_care_response_source
+        source=own_particular_care_response_source(a,p,e,sign)
+        if not source:return None
+        b['own_care_response_source']=source
+        b['own_care_response_scope']={'recipient_ref':source['recipient_ref'],'location':source['location']}
+        b['cue_terms']=['coactor_present',source['recipient_ref']]
     elif kind=='ADDRESSED_SELF_ENCOUNTER':
         from .historical_private_self import addressed_self_affect_source
         if comparison is not None or parent is not None or household_course is not None:return None
@@ -2049,10 +2142,17 @@ def _lived_affect_basis(owner,receipt,kind,sign=None,comparison=None,parent=None
             # generic sign cannot silently turn it into a different group.
             if kind not in ('OWN_PARTICULAR_ENSEMBLE','PRIVATE_COMPARISON','NONDECLARATIVE_REPRESENTATION'):return None
             b['ensemble_affect_scope']=copy(ensemble)
+        own_care=old.get('own_care_response_scope')
+        if own_care is not None:
+            # Further generic valuation cannot silently lose particularity.
+            if own_care.get('location')!=e['location'] or not any(q.get('kind')=='coactor_present' and q.get('source_actor')==own_care.get('recipient_ref') for q in p.get('lived_affect_signs_analytic_only',[])):return None
+            b['own_care_response_scope']=copy(own_care)
         care=old.get('received_care_affect_scope')
         if care is not None:
-            if (care.get('location')!=e['location'] or not any(q.get('kind')=='coactor_present' and q.get('source_actor')==care.get('giver_ref') for q in p.get('lived_affect_signs_analytic_only',[]))):return None
-            b['received_care_affect_scope']=copy(care)
+            if kind!='RECONSTITUTED_PARTICULAR_CARE':
+                if (care.get('location')!=e['location'] or not any(q.get('kind')=='coactor_present' and q.get('source_actor')==care.get('giver_ref') for q in p.get('lived_affect_signs_analytic_only',[]))):return None
+                b['received_care_affect_scope']=copy(care)
+            elif care.get('giver_ref')!=b['received_care_affect_scope']['giver_ref']:return None
         social=old.get('addressed_self_affect_scope')
         if social is not None:
             # The distinct remembered-address route has actual selected
@@ -2121,6 +2221,8 @@ def _lived_affect_scope(b):
                 **({} if particular.get('mode')==_PORTABLE_COMPARISON_MODE
                     else {'counterpart':particular['other_ref']})}
     source=b.get('self_affect_scope')
+    own=b.get('own_care_response_scope')
+    if isinstance(own,dict):return {'locations':[own['location']],'counterpart':own['recipient_ref']}
     care=b.get('received_care_affect_scope')
     if isinstance(care,dict):return {'locations':[care.get('location')],'counterpart':care.get('giver_ref')}
     social=b.get('addressed_self_affect_scope')
@@ -2160,6 +2262,8 @@ def lived_affect_standing(owner,form,seen=frozenset()):
     # neither a raw depth label nor an intact child may substitute for ancestry.
     qualified=a.get('qualified_household_cargo_course_refs')
     for depth,(rec,b,receipt,parent) in enumerate(reversed(chain),1):
+        refs=a.get('qualified_own_care_response_refs')
+        if b.get('source_kind')=='OWN_PARTICULAR_CARE_RESPONSE' and refs is not None and rec['id'] not in refs:return False
         interruption=b.get('own_collective_interruption_source')
         refs=a.get('qualified_collective_interruption_refs')
         if interruption is not None and refs is not None and interruption.get('id') not in refs:return False
@@ -2295,6 +2399,23 @@ def possible_lived_affects(actor,experience,event_ref,selected=None,private_comp
         for c in experience.get('perceived_cues',[]):
             if c.get('kind') in ('performed_care','performed_feed'):
                 append(_lived_affect_basis(actor,receipt,'RECEIVED_PARTICULAR_CARE',sign=c.get('id')))
+                # New actual received care is the typed bridge, not prior
+                # recruitment at a location where the old form is dormant.
+                for old in reversed(list(actor['forms'].values())[-16:]):
+                    if (old.get('lived_affect',{}).get('basis',{}).get('source_kind') in ('RECEIVED_PARTICULAR_CARE','RECONSTITUTED_PARTICULAR_CARE')
+                            and old['lived_affect']['basis'].get('received_care_affect_scope',{}).get('giver_ref')==c.get('source_actor')
+                            and lived_affect_standing(actor,old)):
+                        append(_lived_affect_basis(actor,receipt,'RECONSTITUTED_PARTICULAR_CARE',sign=c.get('id'),parent=old['id']))
+    if experience.get('own_action')=='CARE' and experience.get('status')=='PERFORMED':
+        for c in experience.get('perceived_cues',[]):
+            if c.get('kind')=='performed_signal':
+                append(_lived_affect_basis(actor,receipt,'OWN_PARTICULAR_CARE_RESPONSE',sign=c.get('id')))
+    if experience.get('own_action')=='SIGNAL' and experience.get('status') in ('PARTIAL','PERFORMED'):
+        kind='PARTICULAR_CALL_NONRESPONSE_AFFECT' if experience['status']=='PARTIAL' else 'PARTICULAR_CALL_RECEIVED_RELIEF_AFFECT'
+        for parent in reversed(parents[-8:]):
+            for c in experience.get('perceived_cues',[]):
+                if c.get('kind')=='performed_signal' and c.get('source_actor')==actor['id']:
+                    append(_lived_affect_basis(actor,receipt,kind,sign=c.get('id'),parent=parent))
     # Own private articulation entering actual social life can become a
     # new affective concern without requiring a revision of the self.
     if experience.get('own_action') is None and experience.get('status')=='OBSERVED':

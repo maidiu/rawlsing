@@ -753,6 +753,7 @@ def world_qualified_formation_view(world,actor):
     """Analyst-side qualification only; never replace native actor history."""
     from .historical_vocal_livelihood import qualified_vocal_livelihood_source_refs
     from .historical_work_care import qualified_recurrent_work_care_refs
+    from .historical_received_care_affect import qualified_care_exploration_refs,qualified_own_care_response_refs
     from .ordinary_life import projected_regulation_orientations
     from .historical_routine_reorganization import statement_method_world_view
     from .collective_interruption import qualified_interruption_refs
@@ -761,6 +762,8 @@ def world_qualified_formation_view(world,actor):
           'qualified_aggregate_practice_world_refs':aggregate_practice_world_refs(world,actor),
           'qualified_vocal_livelihood_source_refs':qualified_vocal_livelihood_source_refs(world,actor),
           'qualified_recurrent_work_care_refs':qualified_recurrent_work_care_refs(world,actor),
+          'qualified_care_exploration_refs':qualified_care_exploration_refs(world,actor),
+          'qualified_own_care_response_refs':qualified_own_care_response_refs(world,actor),
           'co_regulation_orientations':projected_regulation_orientations(world,actor)}
 
 
@@ -2536,6 +2539,11 @@ def _local_historical_form_standing(owner, form):
         if not recurrent_formation_standing(owner,formation):return False
     from .expectation_afterlife import exercised_affect_uses_standing
     if not exercised_affect_uses_standing(owner,formation):return False
+    port=(formation.get('exercised_affect_use') or {}).get('cross_setting_exercised_symbolic_affect')
+    if port:
+        scope={'locations':[port['receiving_location']]}
+        if port.get('receiving_counterpart') is not None:scope['counterpart']=port['receiving_counterpart']
+        if form.get('scope')!=scope or set(form.get('enables',[]))|{q['action'] for q in form.get('tendencies',[])}!={port['receiving_operation']}:return False
     from .co_regulation_history import exercised_coregulation_uses_standing
     if not exercised_coregulation_uses_standing(owner,formation):return False
     from .cultural_mediation import exercised_cultural_inquiry_uses_standing
@@ -2569,6 +2577,12 @@ def _local_historical_form_standing(owner, form):
     if 'work_care_obstruction_basis' in formation:
         from .historical_work_care import work_care_obstruction_standing
         if not work_care_obstruction_standing(owner,form,formation):return False
+    if 'care_exploration_basis' in formation:
+        from .historical_received_care_affect import care_exploration_standing
+        if not care_exploration_standing(owner,form,formation):return False
+    if 'plural_care_configuration_basis' in formation:
+        from .historical_received_care_affect import plural_care_configuration_standing
+        if not plural_care_configuration_standing(owner,form,formation):return False
     if (b:=formation.get('symbolic_means_basis')) is not None:
         from .historical_symbolic_means import symbolic_basis_standing
         view=owner
@@ -3031,8 +3045,11 @@ def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_agg
         require(affect_use is not None,'UNQUALIFIED_EXERCISED_AFFECT_SOURCE')
         if affect_use.get('cross_setting_exercised_symbolic_affect'):
             port=affect_use['cross_setting_exercised_symbolic_affect']
-            require(port['receiving_sign_ref'] in cue_refs and effects=={'REST'}
-                    and scope=={'locations':[experience['location']]}
+            expected_scope={'locations':[experience['location']]}
+            if port.get('receiving_counterpart') is not None:expected_scope['counterpart']=port['receiving_counterpart']
+            require(port['receiving_sign_ref'] in cue_refs and effects=={port['receiving_operation']}
+                    and scope==expected_scope
+                    and (not new_undertaking or new_undertaking.get('addressed_party_ref')==port.get('receiving_counterpart'))
                     and not private and not symbolic and not activity_refs and not links and not source_refs
                     and triggers<=set().union(*(terms(c) for c in selected))
                     and all({t.casefold() for t in tnd.get('cue_terms',[])}<=set().union(*(terms(c) for c in selected)) for tnd in form.get('tendencies',[])),
@@ -3338,6 +3355,10 @@ def qualify_new_undertaking(actor, experience, event_ref, candidate, form, recei
     sources = {x['source_actor'] for x in receipt['received_signs'] if
                x['kind'] != 'coactor_present' and x['source_actor'] not in (None,actor['id'])}
     triadic = receipt.get('witnessed_relational_basis')
+    portable=(receipt.get('exercised_affect_use') or {}).get('cross_setting_exercised_symbolic_affect')
+    if portable and portable.get('receiving_counterpart') is not None:
+        require(target==portable['receiving_counterpart'] and means==[portable['receiving_operation']], 'PORTABLE_EXERCISED_AFFECT_EXACT_RECIPIENT')
+        sources.add(target) # independently selected and materially performed FEED, not mere co-presence
     if target is not None:
         require(type(target) is str and (target in sources or (triadic is not None and
                 target==triadic['witness']['target_actor_ref'] and triadic.get('new_undertaking_ref')==p['id'])) and

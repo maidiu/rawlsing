@@ -54,6 +54,33 @@ def preproject_exercise_basis(actor, operation, location, source_ref, as_of):
     return row if len(paths)==1 else None
 
 
+def prior_unpurposed_bodily_exploration(actor,location,as_of):
+    """A still available bodily operation need not acquire a project.
+
+    This reader is intentionally local and actor-owned. Reuse the actual
+    independent preproject-exercise witness; no dose, purpose, event,
+    skill, joint intent or worldly permission is added by this read.
+    """
+    rows=[]
+    if actor.get('role')!='child' or type(as_of) is not int:return None
+    for row in actor.get('power_exercises',[]):
+        if row.get('operation')!='PRACTICE':continue
+        basis=preproject_exercise_basis(actor,'PRACTICE',location,row.get('id'),as_of)
+        if basis is None:continue
+        # A body record alone is not the personally performed course.
+        from .historical_formation import _receiving_exercise
+        ep=_receiving_exercise(actor,basis.get('event_ref'),basis.get('experience_ref'))
+        if (not ep or ep.get('actor_felt_attempt')!='PRACTICE' or ep.get('location')!=location
+                or ep.get('clock')!=basis.get('event_clock') or ep.get('selected_project_refs')!=[]
+                or ep.get('selected_addressed_party_ref') is not None):continue
+        rows.append((basis,ep))
+    if not rows:return None
+    basis,ep=max(rows,key=lambda p:(p[0]['event_clock'],p[0]['id']))
+    return {'exercise_ref':basis['id'],'episode_ref':ep['id'],'event_ref':ep['event_ref'],
+            'experience_ref':ep['experience_ref'],'location':location,
+            'not_a_motive_or_new_means_or_world_permission':True}
+
+
 def preproject_vocal_basis(actor, location, as_of):
     """Earlier actually initiated signal + qualified ordinary participation.
     This is not an acquired desire to communicate, a word, or an Other's consent.

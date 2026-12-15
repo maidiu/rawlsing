@@ -64,6 +64,10 @@ def enact_currents(constitution, access, active_forms, candidates, relational=No
             if t.get('cue_terms') and not (set(v.lower() for v in t['cue_terms']) & cues):
                 continue
             a=t['action'];pol=t['polarity'];ident=form['id']
+            from .historical_work_care import remunerated_care_current_scope
+            if (scope:=remunerated_care_current_scope(form,a)) is not None:
+                currents.append({'kind':'ACQUIRED_REMUNERATED_CARE_CURRENT','action':a,'polarity':pol,'form_ref':ident,'course_scope':scope,'grade':GRADE,'not_global_operation_inhibition':True})
+                continue
             from .standing_earned import particular_shortfall_scope
             ref=particular_shortfall_scope(form)
             if ref is not None:

@@ -904,6 +904,8 @@ class ConstitutiveRuntime:
             for q in [*ensemble_options,*addressed_options,*[a for o in options for a in o.get('practical_alternatives',[])]]:
                 if q.get('singing_course_context') is not None and (requesting_actor is not None or q.get('grounds_status') not in ('AVAILABLE_SINGLE_PROJECT_COURSE','ACTOR_LOCAL_REMUNERATED_CONTRIBUTION')):
                     remove_singing_context(q)
+            from .historical_work_care import apply_remunerated_care_currents
+            apply_remunerated_care_currents(situated,options)
             if requesting_actor is None:annotate_project_free_formation_exercises(actor,situated,options,e.location)
             flat_alternatives=[copy(alt) for o in options
                                for alt in o.get('practical_alternatives',[])]
@@ -1657,6 +1659,12 @@ class ConstitutiveRuntime:
                 if len(rows)!=1 or len(selected_refs)!=1:
                     raise ValueError('INTERACTIVITY_UNISSUED_RELATION')
                 practical['interactivity_relation_analytic_only']=copy(rows[0])
+            if selected_alternative and selected_alternative.get('particular_care_affective_currents_analytic_only'):
+                practical['particular_care_affective_currents_analytic_only']=copy(selected_alternative['particular_care_affective_currents_analytic_only'])
+            if selected_alternative and selected_alternative.get('grounds_status')=='PARTICULAR_CARE_RESPONSE_AFFECT_COURSE':
+                if (proposed.get('practical_option_id')!=selected_alternative['option_id'] or requesting_actor is not None or trial_choice is not None or selected_refs):
+                    raise ValueError('PARTICULAR_CARE_RESPONSE_REQUIRES_EXACT_VOLUNTARY_SELECTION')
+                practical['particular_care_response_currents_analytic_only']=copy(selected_alternative['particular_care_response_currents_analytic_only'])
             if selected_alternative and selected_alternative.get('care_contradictions_analytic_only'):
                 practical['care_contradictions_analytic_only']=copy(selected_alternative['care_contradictions_analytic_only'])
             if selected_alternative and selected_alternative.get('course_historical_currents'):
@@ -2428,6 +2436,12 @@ class ConstitutiveRuntime:
                        'cue_ref':witness['witnessed_cue_ref']}}
                    if (witness:=next((v for v in possible_witnessed_third_party_relation(
                        actors[aid],experience) if v['witnessed_act']=='IMPOSE'),None)) else {}),
+                **({'selected_particular_care_affective_currents_analytic_only':copy(
+                       experience['own_practical_selection']['particular_care_affective_currents_analytic_only'])}
+                   if (experience.get('own_practical_selection') or {}).get('particular_care_affective_currents_analytic_only') else {}),
+                **({'selected_particular_care_response_currents_analytic_only':copy(
+                       experience['own_practical_selection']['particular_care_response_currents_analytic_only'])}
+                   if (experience.get('own_practical_selection') or {}).get('particular_care_response_currents_analytic_only') else {}),
                 **({'selected_care_contradictions_analytic_only':copy(
                        experience['own_practical_selection']['care_contradictions_analytic_only'])}
                    if (experience.get('own_practical_selection') or {}).get(
@@ -2458,6 +2472,8 @@ class ConstitutiveRuntime:
                 'grade':GRADE})
             from .modality_history import conserve_received_modalities, conserve_oriented_material_sound, conserve_oriented_material_surface
             conserve_received_modalities(actors[aid],experience,objective_ref,actors[aid]['evidence_paths'][-1])
+            from .modality_history import conserve_received_lexical_articulations
+            conserve_received_lexical_articulations(actors[aid],experience,objective_ref,actors[aid]['evidence_paths'][-1],world)
             conserve_oriented_material_sound(actors[aid],experience,objective_ref,actors[aid]['evidence_paths'][-1],world)
             conserve_oriented_material_surface(actors[aid],experience,objective_ref,actors[aid]['evidence_paths'][-1],world)
             # Actor-owned practical afterlife is separate from world objective
@@ -2645,11 +2661,14 @@ class ConstitutiveRuntime:
             cargo_affect_sources=current_selected_cargo_affect_sources(world,actors[aid],experience,objective_ref)
             from .collective_interruption import qualified_interruption_refs
             from .prospective_course_statement import qualified_material_course_refs
-            affect_view={**care_view,'qualified_collective_interruption_refs':qualified_interruption_refs(world,actors[aid]),
+            from .historical_received_care_affect import qualified_own_care_response_refs,world_own_care_response_standing
+            affect_view={**care_view,'qualified_own_care_response_refs':qualified_own_care_response_refs(world,actors[aid]),
+                         'qualified_collective_interruption_refs':qualified_interruption_refs(world,actors[aid]),
                          'qualified_material_course_refs':qualified_material_course_refs(world,actors[aid]),
                          'qualified_household_cargo_course_refs':qualified_household_cargo_course_refs(world,actors[aid])}
             lived_affects=possible_lived_affects(affect_view,experience,objective_ref,affective_selection,private_rehearsal,
                                                 household_courses=cargo_affect_sources)
+            lived_affects=[b for b in lived_affects if b.get('source_kind')!='OWN_PARTICULAR_CARE_RESPONSE' or world_own_care_response_standing(world,actors[aid],b)]
             from .reflective_regulation import possible_received_event_memories
             from .relational_metabolism import possible_affective_motifs, possible_coactivation_motifs, possible_coactivation_revisions, possible_coenactment_associations
             coactivation_motifs=possible_coactivation_motifs(actors[aid],experience,objective_ref)
@@ -2979,6 +2998,21 @@ class ConstitutiveRuntime:
                 enriched={**development_packet,'historically_possible_work_care_obstructions':work_care_obstruction_offers(issued_work_care_obstructions)}
                 if len(canonical(enriched).encode('utf-8'))<=128000:development_packet=enriched
                 else:issued_work_care_obstructions=[]
+            from .historical_received_care_affect import issue_world_care_explorations,care_exploration_offers
+            issued_care_explorations=issue_world_care_explorations(world,actors[aid],experience,objective_ref)
+            if issued_care_explorations:
+                from .types import canonical
+                enriched={**development_packet,'historically_possible_care_explorations':care_exploration_offers(issued_care_explorations)}
+                if len(canonical(enriched).encode('utf-8'))<=128000:development_packet=enriched
+                else:issued_care_explorations=[]
+            from .historical_received_care_affect import issue_world_plural_care_configurations,plural_care_configuration_offers
+            issued_plural_care_configurations=issue_world_plural_care_configurations(world,actors[aid],experience,objective_ref)
+            if issued_plural_care_configurations:
+                from .types import canonical
+                enriched={**development_packet,'historically_possible_plural_care_configurations':plural_care_configuration_offers(issued_plural_care_configurations)}
+                if len(canonical(enriched).encode('utf-8'))<=128000:
+                    development_packet=enriched
+                    issued_care_explorations+=issued_plural_care_configurations
             from .historical_formation import (exercised_private_integration_sources,require_issued_private_integration,
                 enrich_private_integration_comparison_sources)
             private_integration=exercised_private_integration_sources(actors[aid],objective_ref,experience['ref'])
@@ -3012,7 +3046,7 @@ class ConstitutiveRuntime:
                     })
             developmental[aid]=admit(actors[aid],experience,objective_ref,
                                     developmental_candidates,
-                                    issued_trial=issued_trial,issued_relation_revisions=relation_revisions,issued_lived_affects=lived_affects,issued_course_affect_revisions=course_affect_revisions,issued_related_self=related_self,issued_received_courses=received_courses,issued_affective_motifs=affective_motifs,issued_aggregate_practice_sources=aggregate_sources,issued_ordinary_course_end_bases=course_end_bases,issued_ordinary_course_takeups=course_takeups,issued_co_regulation=care_genesis,issued_plural_care=plural_care_genesis,issued_reopened_care=renewed_relational_possibility,issued_co_regulation_revision=care_revision,issued_exercised_coregulation_sources=coregulation_sources,issued_vocal_livelihood_sources=vocal_livelihood,issued_vocal_reproduction_sources=vocal_reproduction,issued_material_cultural_interactivity=material_cultural_interactivity,issued_material_cultural_reconstitutions=material_reconstitutions,issued_contextual_meanings=contextual_meanings,**({'issued_recurrent_formations':issued_recurrent_formations} if issued_recurrent_formations else {}),**({'issued_symbolic_recognitions':issued_symbolic_recognitions} if issued_symbolic_recognitions else {}),**({'issued_symbolic_participations':issued_symbolic_participations} if issued_symbolic_participations else {}),**({'issued_recurrent_work_care':issued_recurrent_work_care} if issued_recurrent_work_care else {}),**({'issued_work_care_obstructions':issued_work_care_obstructions} if issued_work_care_obstructions else {}),**statement_method_issuers(regulatory_methods,routine_revisions,method_sources))
+                                    issued_trial=issued_trial,issued_relation_revisions=relation_revisions,issued_lived_affects=lived_affects,issued_course_affect_revisions=course_affect_revisions,issued_related_self=related_self,issued_received_courses=received_courses,issued_affective_motifs=affective_motifs,issued_aggregate_practice_sources=aggregate_sources,issued_ordinary_course_end_bases=course_end_bases,issued_ordinary_course_takeups=course_takeups,issued_co_regulation=care_genesis,issued_plural_care=plural_care_genesis,issued_reopened_care=renewed_relational_possibility,issued_co_regulation_revision=care_revision,issued_exercised_coregulation_sources=coregulation_sources,issued_vocal_livelihood_sources=vocal_livelihood,issued_vocal_reproduction_sources=vocal_reproduction,issued_material_cultural_interactivity=material_cultural_interactivity,issued_material_cultural_reconstitutions=material_reconstitutions,issued_contextual_meanings=contextual_meanings,**({'issued_recurrent_formations':issued_recurrent_formations} if issued_recurrent_formations else {}),**({'issued_symbolic_recognitions':issued_symbolic_recognitions} if issued_symbolic_recognitions else {}),**({'issued_symbolic_participations':issued_symbolic_participations} if issued_symbolic_participations else {}),**({'issued_recurrent_work_care':issued_recurrent_work_care} if issued_recurrent_work_care else {}),**({'issued_work_care_obstructions':issued_work_care_obstructions} if issued_work_care_obstructions else {}),**({'issued_care_explorations':issued_care_explorations} if issued_care_explorations else {}),**statement_method_issuers(regulatory_methods,routine_revisions,method_sources))
             for report in developmental[aid]:
                 if report.get('kind')=='ACQUIRE_RECURRENT_ROUTINE':
                     report['source_ref']=register_admitted_routine(world,actors[aid],report,objective_ref)
