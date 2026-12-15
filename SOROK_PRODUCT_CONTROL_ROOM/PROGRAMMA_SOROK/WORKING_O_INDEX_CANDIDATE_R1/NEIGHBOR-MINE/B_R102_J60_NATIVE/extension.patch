@@ -1,0 +1,108 @@
+--- a/driver.py
++++ b/driver.py
+@@ -14,12 +14,23 @@
+ def require(ok,why):
+     if not ok:raise RuntimeError(why)
+ 
+-def arm(db,mode):
++def arm(db,exploration):
++    mode="refused"
+     state={'phase':'buy','first':None,'second':None,'annotations':[],'offers':[]}
+     def policy(task,p):
+         if task=='expression':return {'task':task,'surface':'Ordinary life.'}
+         who=p['actor']['id'];phase=state['phase']
+         if task=='actor_attempt':
++            if who=='nadia' and phase in ('explore','exercise','orient_after','turn'):
++                operation={'explore':'PRACTICE','exercise':'PRACTICE','orient_after':'ORIENT','turn':'TURN_OBJECT'}[phase]
++                rows=[q for q in p['practical_options'] if q['operation']==operation and q.get('project_id') is None]
++                rows=[q for q in rows if q['world_request'].get('material_object_ref')==('tile' if phase=='turn' else None)]
++                require(len(rows)==1,('own nonlinguistic option',phase,rows))
++                q=rows[0];answer={'task':task,'practical_option_id':q['option_id']}
++                if phase=='exercise' and exploration!='decline':
++                    opts=[v for v in q.get('historical_form_exercise_choices',[]) if v['source_form_ref']=='household-exploration']
++                    require(len(opts)==1,('actual historical exercise choice',opts));answer['historical_form_exercise_ref']=opts[0]['id']
++                return answer
+             if p.get('requesting_actor'):
+                 response='CARE' if who=='mother' and (phase=='call1' or (phase=='call2' and mode=='answered')) else 'REFUSE'
+                 return {'task':task,'action':response}
+@@ -44,7 +55,21 @@
+         if phase=='orient':
+             from um_sorok_organism.plural_care_paths import choose_one_grounded_plural_acquisition
+             return {'task':task,'candidates':choose_one_grounded_plural_acquisition(p.get('historically_possible_plural_care',[]))}
+-        kind={'final_feed':'RECEIVED_PARTICULAR_CARE','call1':'PARTICULAR_CALL_RECEIVED_RELIEF_AFFECT','call2':'PARTICULAR_CALL_RECEIVED_RELIEF_AFFECT' if mode=='answered' else 'PARTICULAR_CALL_NONRESPONSE_AFFECT'}.get(phase)
++        if phase=='explore':
++            offers=p.get('historically_possible_care_explorations',[]);state['exploration_offers']=deepcopy(offers)
++            require(len(offers)==1,('own actual care exploration',offers))
++            if exploration=='decline':return {'task':task,'candidates':[]}
++            q=offers[0];return {'task':task,'candidates':[{'kind':'ADD_FORM','care_exploration_basis_ref':q['id'],
++                'form':{'id':'household-exploration','kind':'TENSION','content':'Movement amid a particular presence.','access':'tacit','cues':['practice'],'enables':['PRACTICE'],'scope':{'locations':[q['location']],'counterpart':q['giver_ref']},'tendencies':[{'action':'PRACTICE','polarity':'APPROACH','cue_terms':[]}]},
++                'formation_basis':{'experience_ref':p['experience']['ref'],'cue_refs':[q['current_sign_ref'],q['presence_ref']],'prior_episode_refs':q['prior_episode_refs'],'source_form_refs':[q['affect_form_ref']],'retain_named_prior_episode_witnesses':True,'retain_current_receipt_witness':True}}]}
++        if phase=='orient_after':
++            rows=[q for q in p.get('historically_exercised_formation_sources',[]) if q['source_form_ref']=='household-exploration' and q.get('actual_use_kind')=='EXPLICIT_PROJECT_FREE_FORM_EXERCISE']
++            state['attention_offers']=deepcopy(rows)
++            require(bool(rows)==(exploration!='decline'),'actual selected prior exercise is necessary')
++            if exploration!='accept':return {'task':task,'candidates':[]}
++            q=rows[0];e=p['experience'];sign=next(c for c in e['perceived_cues'] if c['kind']=='performed_orient' and c.get('source_actor')=='nadia')
++            return {'task':task,'candidates':[{'kind':'ADD_FORM','form':{'id':'household-attention','kind':'PRACTICE','content':'Turning toward what is here.','access':'tacit','cues':['performed_orient'],'enables':['ORIENT'],'scope':{'locations':[e['location']]}},'formation_basis':{'experience_ref':e['ref'],'cue_refs':[sign['id']],'prior_episode_refs':[q['prior_episode_ref']],'source_form_refs':['household-exploration'],'exercised_form_source_refs':['household-exploration']}}]}
++        kind={'final_feed' :'RECEIVED_PARTICULAR_CARE','call1':'PARTICULAR_CALL_RECEIVED_RELIEF_AFFECT','call2':'PARTICULAR_CALL_RECEIVED_RELIEF_AFFECT' if mode=='answered' else 'PARTICULAR_CALL_NONRESPONSE_AFFECT'}.get(phase)
+         if kind:
+             rows=[q for q in p.get('historically_possible_lived_affects',[]) if q['source_kind']==kind]
+             if phase=='call2':
+@@ -62,7 +87,15 @@
+     def op(actor,action,status='PERFORMED',**kw):
+         x=r.step(actor,requested_action=action,**kw);require((x['attempt'],x['status'])==(action,status),(actor,action,x));return x
+     try:
+-        world,people=household(inputs=3,initial_food=3);world['accounts']['mother']=2.;r.ledger.initialize(world,people)
++        world,people=household(inputs=3,initial_food=3);world['accounts']['mother']=2.
++        from tests.test_h137_originary_world import setting
++        from um_sorok_organism.originary_world import prepare_originary_world
++        from um_sorok_organism.material_objects import OPEN_EXPLORATION_POLICY
++        spec=setting();obj=spec['ordinary_objects']['tile'];obj['location']='home';obj['ordinary_handling'].update(initial={'location':'home','surface':'bench','face':0},participants=[],destinations=['home'],handling_policy=OPEN_EXPLORATION_POLICY)
++        spec['sites']['home']['opening']['ordinary_surfaces']=['bench']
++        initial=prepare_originary_world('w1',spec,list(spec['adult_locations']))
++        world['sites']['home']['ordinary_surfaces']=['bench'];world['material_objects']=deepcopy(initial['material_objects'])
++        r.ledger.initialize(world,people)
+         for _ in range(3):require(r.step('mother')['status']=='PERFORMED','actual purchase')
+         require(len(acquired_routine_processes(w()))==1,'actual acquired routine')
+         state['phase']='quiet';op('mother','REST');op('mother','MOVE',object_ref='home');state['phase']='feed'
+@@ -92,9 +125,36 @@
+             require(lived_affect_standing(materialize(cut,ww),f),'prior generation survives second response cut')
+         require(aa['forms'][root['id']]==root and aa['forms'][f['id']]==f,'earlier forms preserved')
+         require(r.verify()['valid'],'native ledger valid')
+-        print(json.dumps({'mode':mode,'prior_world':prior,'prior_actor':prior_a,'actual':expected,'deep':len(deep),'offers':len(state['offers']),'currents':len(state['annotations'][-1]['currents']),'actor':digest(aa),'world':digest(ww),'comfort':aa['body']['comfort']},sort_keys=True,separators=(',',':')),flush=True)
+-        return prior,prior_a
++        before=(digest(aa),digest(ww));state['phase']='quiet';op('nadia','REST');op('nadia','REST')
++        state['phase']='explore';q=r.step('nadia');require((q['attempt'],q['status'])==('PRACTICE','PERFORMED'),'actual own exploration')
++        formed=exploration!='decline';require(('household-exploration' in a()['forms'])==formed,'optional new exploration formation')
++        from um_sorok_organism.historical_formation import historical_form_standing
++        from um_sorok_organism.historical_received_care_affect import qualified_care_exploration_refs
++        if formed:
++            e=a()['forms']['household-exploration'];basis=e['historical_formation']['care_exploration_basis'];require(basis['id'] in qualified_care_exploration_refs(w(),a()),'actual care and exploration receipt')
++            require(basis['affect_form_ref']==root['id'],'actual received care root is source')
++            require(historical_form_standing(materialize(a(),w()),e),'new exploration stands')
++            cut=deepcopy(w());ref=basis['prior_care'][0]['source']['received_sign_ref'];cut['public_history']=[v for v in cut['public_history'] if v.get('primary_occurrence_cue_ref')!=ref]
++            require(not historical_form_standing(materialize(a(),cut),e),'world prior care cut defeats qualified exploration')
++        state['phase']='exercise';q=r.step('nadia');require((q['attempt'],q['status'])==('PRACTICE','PERFORMED'),'actual exercise')
++        state['phase']='orient_after';q=r.step('nadia');require((q['attempt'],q['status'])==('ORIENT','PERFORMED'),'actual distinct own attention')
++        require(('household-attention' in a()['forms'])==(exploration=='accept'),'optional descendant')
++        if exploration=='accept':require(historical_form_standing(materialize(a(),w()),a()['forms']['household-attention']),'attention descendant stands')
++        from um_sorok_organism.organism import eligible
++        state['phase']='quiet';op('nadia','REST')
++        # Actual physical exercise, independent of acquired motive or meaning.
++        k=0
++        while not eligible(a()['body'],'TURN_OBJECT')[0]:
++            require(k<8,('body cannot reach open object',a()['body']));op('nadia','PRACTICE');k+=1;op('nadia','REST')
++        state['phase']='turn';q=r.step('nadia');require((q['attempt'],q['status'])==('TURN_OBJECT','PERFORMED'),'actual material manipulation')
++        from um_sorok_organism.material_objects import ordinary_object_state
++        require(ordinary_object_state(w(),w()['material_objects']['tile'])['face']==1,'actual worldly object altered')
++        require(not a()['projects'] and a()['body']['language']==0.,'no adult projection or project needed')
++        require(all(a()['forms'][k]==v for k,v in aa['forms'].items()),'earlier powers preserved')
++        require(r.verify()['valid'],'native ledger valid')
++        print(json.dumps({'mode':exploration,'before':before,'exploration_offers':len(state['exploration_offers']),'attention_offers':len(state['attention_offers']),'additional_practice':k,'motor':a()['body']['motor'],'actor':digest(a()),'world':digest(w())},sort_keys=True,separators=(',',':')),flush=True)
++        return before,digest(w())
+     finally:r.close()
+ with TemporaryDirectory() as d:
+-    pres=[arm(Path(d)/mode,mode) for mode in ('answered','refused','decline','no_call')]
+-    require(len(set(pres))==1,'matched exact pre-second-call histories')
++    pres=[arm(Path(d)/mode,mode) for mode in ('accept','decline_attention','decline')]
++    require(len(set(pres))==1,'matched prior actor/world and final material world')
