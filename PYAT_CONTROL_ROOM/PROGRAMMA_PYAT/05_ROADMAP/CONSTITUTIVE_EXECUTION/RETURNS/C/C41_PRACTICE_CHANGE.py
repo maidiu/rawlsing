@@ -332,3 +332,81 @@ def _compare(studies,fields,premise,*,admitted,offers,history_budget,
                  'RULE_CHANGE_REQUIRED_WITHIN_ADMITTED_MENU' if identities=={'DISTINCT'} and 'SAME' in relations.values()
                  else 'CROSS_DATE_IDENTITY_UNRESOLVED')
     return RivalReading(menu,tuple(alternatives),disposition,baseline,packages,rejected,size,identification)
+
+
+@dataclass(frozen=True)
+class DiscoverySpec:
+    analogy: object
+    min_excluded: int
+
+
+@dataclass(frozen=True)
+class PreparedRivals:
+    premise: Premise
+    specs: tuple[DiscoverySpec, DiscoverySpec]
+    candidates: tuple[tuple[Candidate, ...], tuple[Candidate, ...]]
+
+    @property
+    def disposition(self):
+        return ('CANDIDATES_FOR_EXTERNAL_ADMISSION' if all(self.candidates)
+                else 'NO_LEARNED_CANDIDATE_IN_AT_LEAST_ONE_ARM')
+
+
+def prepare_learned(sources,studies,fields,premise,specs,*,admitted,budget=128,cell_budget=65536):
+    """Actual owner discovery, no implicit admission of its outputs.
+
+    Source panels must still be readable through the incumbent owner. The
+    receiving modeled families must preserve the independently admitted
+    comparative snapshot. No fresh source acquisition occurs here.
+    """
+    import sys
+    from mastra.participation import PracticeAnalogy, discover_profiles
+    sources,studies,fields,specs,admitted=tuple(sources),tuple(studies),tuple(fields),tuple(specs),frozenset(admitted)
+    if (type(premise) is not Premise or premise not in admitted or not premise.warrant
+            or any(len(v)!=2 for v in (sources,studies,fields,specs,premise.arms))
+            or any(type(n) is not int or n<1 for n in (budget,cell_budget))):
+        raise Held('unadmitted learned comparative premise')
+    native=getattr(sys.modules.get('mastra.inquiry'),'Study',None)
+    if native is not None and any(isinstance(s,native) for s in studies):
+        raise Held('native comparison needs incumbent source qualification; use admitted modeled families')
+    candidates=[]; discoveries=[]
+    for source,study,field,arm,spec in zip(sources,studies,fields,premise.arms,specs):
+        if (type(arm) is not Arm or arm.record not in admitted or arm.model not in admitted
+                or type(spec) is not DiscoverySpec or spec not in admitted
+                or type(spec.analogy) is not PracticeAnalogy or spec.analogy not in admitted
+                or type(spec.min_excluded) is not int or spec.min_excluded<1
+                or spec.analogy.scope!=field.scope or arm.record.scope!=field.scope
+                or spec.analogy.basis!=arm.snapshot.basis
+                or not set(spec.analogy.participants)<={(l.activity,l.bearer) for l in arm.model.links}):
+            raise Held('unadmitted learned practice correspondence')
+        if capture(study)!=arm.snapshot: raise Held('changed comparative evidence')
+        d=discover_profiles(source,study,field,spec.analogy,arm.record,
+                            admitted=admitted,min_excluded=spec.min_excluded,
+                            budget=budget,cell_budget=cell_budget)
+        candidates.append(learned_candidates(d)); discoveries.append(d)
+        if capture(study)!=arm.snapshot: raise Held('changed comparative evidence during discovery')
+    return PreparedRivals(premise,specs,tuple(candidates)),tuple(discoveries)
+
+
+def read_learned(sources,studies,fields,prepared,menu,*,admitted,offers=(),
+                 history_budget=128,pattern_budget=128,budget=128,cell_budget=65536):
+    """Reenter the same owner discovery before reading the admitted menu."""
+    sources,studies,fields,admitted=tuple(sources),tuple(studies),tuple(fields),frozenset(admitted)
+    if (type(prepared) is not PreparedRivals or prepared not in admitted
+            or type(menu) is not Menu or menu not in admitted
+            or menu.premise!=prepared.premise or menu.candidates!=prepared.candidates
+            or prepared.disposition!='CANDIDATES_FOR_EXTERNAL_ADMISSION'):
+        raise Held('independent learned menu admission required')
+    current,discoveries=prepare_learned(sources,studies,fields,prepared.premise,prepared.specs,
+                                        admitted=admitted,budget=budget,cell_budget=cell_budget)
+    if current!=prepared: raise Held('learned comparative hypotheses changed')
+    result=compare_rivals(studies,fields,menu,admitted=admitted,offers=offers,
+                          history_budget=history_budget,pattern_budget=pattern_budget,
+                          budget=budget,cell_budget=cell_budget)
+    # Revalidate every exact originating panel after the comparative query.
+    for source,spec in zip(sources,prepared.specs):
+        a=spec.analogy
+        if (source._read(a.panel)['answer'].ref!=a.receipt
+                or tuple(source.meanings[k] for k in a.panel)!=a.readings):
+            raise Held('changed source practice interpretation')
+    return result,discoveries
