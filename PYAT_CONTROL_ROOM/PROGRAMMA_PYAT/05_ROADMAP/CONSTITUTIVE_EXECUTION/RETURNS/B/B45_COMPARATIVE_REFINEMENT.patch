@@ -1,0 +1,65 @@
+--- a/C41_PRACTICE_CHANGE.py
++++ b/C41_PRACTICE_CHANGE.py
+@@ -416,6 +416,7 @@
+ class DiscoverySpec:
+     analogy: object
+     min_excluded: int
++    refinement_budget: int = 0
+ 
+ 
+ @dataclass(frozen=True)
+@@ -423,9 +424,14 @@
+     premise: Premise
+     specs: tuple
+     candidates: tuple[tuple[Candidate, ...], tuple[Candidate, ...]]
++    # Exact owner refinement frontier, in receiving arm and declared origin order.
++    frontiers: tuple = ()
+ 
+     @property
+     def disposition(self):
++        if any(status == "PARTIAL" for row in self.frontiers
++               for status, _, _ in row):
++            return "REFINEMENT_FRONTIER_PARTIAL"
+         return ('CANDIDATES_FOR_EXTERNAL_ADMISSION' if all(self.candidates)
+                 else 'NO_LEARNED_CANDIDATE_IN_AT_LEAST_ONE_ARM')
+ 
+@@ -476,31 +482,34 @@
+     native=getattr(sys.modules.get('mastra.inquiry'),'Study',None)
+     if native is not None and any(isinstance(s,native) for s in studies):
+         raise Held('native comparison needs incumbent source qualification; use admitted modeled families')
+-    candidates=[]; discoveries=[]
++    candidates=[]; discoveries=[]; frontiers=[]
+     for study,field,arm,row in zip(studies,fields,premise.arms,plan):
+         if (type(arm) is not Arm or arm.record not in admitted or arm.model not in admitted
+                 or arm.record.scope!=field.scope):
+             raise Held('unadmitted learned practice correspondence')
+         if capture(study)!=arm.snapshot: raise Held('changed comparative evidence')
+-        combined=[]
++        combined=[]; frontier=[]
+         for j,x in enumerate(row):
+             source,spec=sources[x.origin],x.discovery
+             if (type(spec) is not DiscoverySpec or spec not in admitted
+                     or type(spec.analogy) is not PracticeAnalogy or spec.analogy not in admitted
+                     or type(spec.min_excluded) is not int or spec.min_excluded<1
++                    or type(spec.refinement_budget) is not int or spec.refinement_budget<0
+                     or spec.analogy.scope!=field.scope
+                     or spec.analogy.basis!=arm.snapshot.basis
+                     or not set(spec.analogy.participants)<={(l.activity,l.bearer) for l in arm.model.links}):
+                 raise Held('unadmitted learned practice correspondence')
+             d=discover_profiles(source,study,field,spec.analogy,arm.record,
+                                 admitted=admitted,min_excluded=spec.min_excluded,
+-                                budget=budget,cell_budget=cell_budget)
++                                budget=budget,cell_budget=cell_budget,
++                                refinement_budget=spec.refinement_budget)
++            frontier.append((d.refinement_status,d.refinements_visited,d.refinement_next))
+             learned=learned_candidates(d)
+             combined.extend(learned if legacy else tuple(replace(c,name=f'{x.origin}:{j}:{c.name}') for c in learned))
+             discoveries.append(d)
+             if capture(study)!=arm.snapshot: raise Held('changed comparative evidence during discovery')
+-        candidates.append(tuple(combined))
+-    return PreparedRivals(premise,specs,tuple(candidates)),tuple(discoveries)
++        candidates.append(tuple(combined)); frontiers.append(tuple(frontier))
++    return PreparedRivals(premise,specs,tuple(candidates),tuple(frontiers)),tuple(discoveries)
+ 
+ 
+ def read_learned(sources,studies,fields,prepared,menu,*,admitted,offers=(),
