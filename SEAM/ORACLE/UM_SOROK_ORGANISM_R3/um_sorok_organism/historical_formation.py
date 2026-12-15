@@ -332,6 +332,77 @@ def _receiving_exercise(owner,event_ref,experience_ref):
     return _affect_receiving_episode(owner,event_ref,experience_ref)
 
 
+def _exact_receiving_world_occurrence(world,owner,event,experience_ref):
+    ep=_receiving_exercise(owner,event,experience_ref)
+    if not ep:return None
+    aid=_get(owner,'id',_get(owner,'actor'));op=ep.get('actor_felt_attempt')
+    if not isinstance(op,str):return None
+    sign=_unique([q for q in ep.get('personally_perceived_sign_sources',[])
+        if q.get('kind')=='performed_'+op.lower() and q.get('source_actor')==aid
+        and q.get('cue_ref') in ep.get('received_sign_refs',[])])
+    if not sign:return None
+    occurrence=_unique([q for q in world.get('public_history',[]) if q.get('primary_occurrence_cue_ref')==sign['cue_ref']])
+    if not occurrence or any(occurrence.get(k)!=v for k,v in {'actor':aid,'action':op,
+            'status':'PERFORMED','clock':ep['clock']}.items()):return None
+    b={'actor':aid,'episode_ref':ep['id'],'episode_digest':digest(ep),'operation':op,
+       'own_sign_ref':sign['cue_ref'],'occurrence_digest':digest(occurrence),
+       'selected_project_refs':copy(ep.get('selected_project_refs',[])),
+       'not_settled_domain_effect_or_permission':True}
+    return {'id':stable_id('exact_formation_receiving_occurrence',b),**b}
+
+
+def _exact_world_composition(world,owner,formation):
+    if world is None:return None
+    uses=formation.get('exercised_formation_uses',[])
+    if len(uses)<2 or len({u['episode_ref'] for u in uses})!=len(uses):return None
+    receiving=_exact_receiving_world_occurrence(world,owner,formation['event'],formation['experience_ref'])
+    if not receiving:return None
+    occurrences={}
+    for u in uses:
+        q=qualified_exercised_occurrence(world,owner,u)
+        if not q:return None
+        occurrences[u['source_form_ref']]=q
+    if len({q['own_sign_ref'] for q in occurrences.values()}|{receiving['own_sign_ref']})!=len(uses)+1:return None
+    return {'sources':occurrences,'receiving':receiving}
+
+
+def qualified_exact_composition_refs(world,actor):
+    """Transient world qualification; the historical form remains the owner."""
+    out=[]
+    for f in actor.get('forms',{}).values():
+        b=f.get('historical_formation') or {}
+        if 'exact_composition_world_receipts' in b and _exact_world_composition(world,actor,b)==b['exact_composition_world_receipts']:
+            out.append(f['id'])
+    return sorted(out)
+
+
+def exact_world_composition_standing(owner,form,formation):
+    b=formation.get('exact_composition_world_receipts')
+    if b is None:return True
+    if not isinstance(b,dict) or set(b)!={'sources','receiving'}:return False
+    uses=formation.get('exercised_formation_uses',[]);sources=b['sources'];r=b['receiving']
+    if (not isinstance(sources,dict) or not isinstance(r,dict) or len(uses)<2
+            or set(sources)!={u.get('source_form_ref') for u in uses}
+            or formation.get('selected_exercised_formation_use_refs')!={u['source_form_ref']:u['id'] for u in uses}
+            or formation.get('retained_prior_episode_dependency') is not True
+            or formation.get('retained_current_receipt_dependency') is not True
+            or len({u['episode_ref'] for u in uses})!=len(uses)):return False
+    ep=_receiving_exercise(owner,formation.get('event'),formation.get('experience_ref'))
+    if (not ep or r.get('id')!=stable_id('exact_formation_receiving_occurrence',{k:v for k,v in r.items() if k!='id'})
+            or r.get('episode_ref')!=ep['id'] or r.get('episode_digest')!=digest(ep)
+            or r.get('operation')!=ep.get('actor_felt_attempt') or r.get('selected_project_refs')!=ep.get('selected_project_refs')
+            or r.get('own_sign_ref') not in ep.get('received_sign_refs',[])
+            or (formation.get('new_undertaking_ref') and not r.get('selected_project_refs'))):return False
+    for u in uses:
+        q=sources[u['source_form_ref']]
+        if (not isinstance(q,dict) or q.get('id')!=stable_id('exercised_formation_occurrence',{k:v for k,v in q.items() if k!='id'})
+                or q.get('use_ref')!=u['id'] or q.get('actor')!=u['actor'] or q.get('operation')!=u['operation']
+                or q.get('own_sign_ref') not in u['received_sign_refs']):return False
+    if len({q['own_sign_ref'] for q in sources.values()}|{r['own_sign_ref']})!=len(uses)+1:return False
+    world_refs=_get(owner,'qualified_exact_composition_world_refs')
+    return world_refs is None or form['id'] in world_refs
+
+
 def _formation_ingredients(owner,form,location,clock,episode_refs=None,*,cross=False,receiving_operation=None,receiving_event=None):
     local=_formation_use_rows(owner,form,location,clock,episode_refs,receiving_operation=receiving_operation,receiving_event=receiving_event)
     if not cross:return local
@@ -856,6 +927,7 @@ def world_qualified_formation_view(world,actor):
           'practice_exposures':practice_view['rows'],
           'qualified_collective_interruption_refs':qualified_interruption_refs(world,actor),
           'qualified_aggregate_practice_world_refs':sorted(set(aggregate_practice_world_refs(world,actor))|set(practice_view['qualified_refs'])),
+          'qualified_exact_composition_world_refs':qualified_exact_composition_refs(world,actor),
           'qualified_vocal_livelihood_source_refs':qualified_vocal_livelihood_source_refs(world,actor),
           'qualified_recurrent_work_care_refs':qualified_recurrent_work_care_refs(world,actor),
           'qualified_care_exploration_refs':qualified_care_exploration_refs(world,actor),
@@ -869,7 +941,21 @@ def world_qualified_formation_view(world,actor):
 
 def world_qualified_exercised_formation_sources(world,actor,experience,event_ref):
     """Same historical world qualification at offer and admission."""
-    return possible_exercised_formation_sources(world_qualified_formation_view(world,actor),experience,event_ref)
+    view=world_qualified_formation_view(world,actor)
+    rows=possible_exercised_formation_sources(view,experience,event_ref)
+    receiving=_exact_receiving_world_occurrence(world,actor,event_ref,experience['ref'])
+    if not receiving:return rows
+    for row in rows:
+        f=actor['forms'][row['source_form_ref']]
+        use_ref=row['historical_ingredient']['exercise_use_ref']
+        uses=_formation_ingredients(actor,f,experience['location'],experience['clock'],[row['prior_episode_ref']],
+            cross=True,receiving_operation=receiving['operation'],receiving_event=event_ref)
+        use=_unique([u for u in uses if u['id']==use_ref])
+        occurrence=qualified_exercised_occurrence(world,actor,use) if use else None
+        if occurrence:
+            row.update(actual_use_ref=use_ref,actual_use_occurrence_ref=occurrence['id'],
+                       actual_receiving_occurrence_ref=receiving['id'])
+    return rows
 
 
 def require_world_qualified_formation_ancestry(world,actor,candidates):
@@ -2694,6 +2780,7 @@ def _local_historical_form_standing(owner, form, *, source_stands=None):
     formation=form.get('historical_formation') or {}
     if not reconstitutive_formation_standing(owner,form):return False
     if not explicit_current_formation_standing(owner,formation):return False
+    if not exact_world_composition_standing(owner,form,formation):return False
     if not contextual_meaning_standing(owner,form,formation):return False
     if 'symbolic_recognition_basis' in formation:
         from .slow_recurrence import symbolic_recognition_standing
@@ -2884,11 +2971,11 @@ def contextual_meaning_standing(owner,form,formation):
                               'participation_history':_get(owner,'participation_history',[])},e))
 
 
-def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_aggregate_practice_sources=(),issued_exercised_coregulation_sources=(),issued_vocal_livelihood_sources=(),issued_vocal_reproduction_sources=(),issued_material_cultural_reconstitutions=(),issued_statement_method_uses=(),issued_contextual_meanings=(),issued_recurrent_formations=(),issued_symbolic_recognitions=(),issued_symbolic_participations=()):
+def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_aggregate_practice_sources=(),issued_exercised_coregulation_sources=(),issued_vocal_livelihood_sources=(),issued_vocal_reproduction_sources=(),issued_material_cultural_reconstitutions=(),issued_statement_method_uses=(),issued_contextual_meanings=(),issued_recurrent_formations=(),issued_symbolic_recognitions=(),issued_symbolic_participations=(),world=None):
     """Return exact derived basis and explicitly proposed native source links."""
     basis = candidate.get('formation_basis')
     required={'experience_ref','cue_refs','prior_episode_refs','source_form_refs'}
-    require(type(basis) is dict and required<=set(basis)<=required|{'exercised_form_source_refs','changed_encounter_basis_ref','exercised_affect_source_ref','exercised_coregulation_source_ref','exercised_cultural_inquiry_source_ref','exercised_private_integration_source_ref','vocal_livelihood_source_ref','vocal_livelihood_recruitment_mode','vocal_reproduction_source_ref','material_cultural_reconstitution_ref','retain_named_prior_episode_witnesses','retain_current_receipt_witness','private_comparison_ref','nondeclarative_representation_ref','aggregate_practice_basis_ref','aggregate_recruitment_mode','coenactment_formation_basis_ref','exercised_material_concern_ref','compared_affect_object_refs','compared_formed_exercise_ref','exercised_formation_use_refs','recurrent_configuration_basis_ref','recurrent_recruitment_mode','symbolic_recognition_basis_ref','symbolic_participation_basis_ref'},
+    require(type(basis) is dict and required<=set(basis)<=required|{'exercised_form_source_refs','changed_encounter_basis_ref','exercised_affect_source_ref','exercised_coregulation_source_ref','exercised_cultural_inquiry_source_ref','exercised_private_integration_source_ref','vocal_livelihood_source_ref','vocal_livelihood_recruitment_mode','vocal_reproduction_source_ref','material_cultural_reconstitution_ref','retain_named_prior_episode_witnesses','retain_current_receipt_witness','private_comparison_ref','nondeclarative_representation_ref','aggregate_practice_basis_ref','aggregate_recruitment_mode','coenactment_formation_basis_ref','exercised_material_concern_ref','compared_affect_object_refs','compared_formed_exercise_ref','exercised_formation_use_refs','recurrent_configuration_basis_ref','recurrent_recruitment_mode','symbolic_recognition_basis_ref','symbolic_participation_basis_ref','exact_exercised_world_occurrence_refs','exact_receiving_world_occurrence_ref'},
             'BASIS_REQUIRED')
     require(basis['experience_ref'] == experience.get('ref') and
             experience.get('actor') == actor['id'], 'FOREIGN_EXPERIENCE')
@@ -2912,6 +2999,13 @@ def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_agg
         # The selected actual circumstances, including the personally
         # received path and independent settlement, remain constitutive.
         retain_prior=True
+    exact_world=any(k in basis for k in ('exact_exercised_world_occurrence_refs','exact_receiving_world_occurrence_ref'))
+    if exact_world:
+        require(set(basis)==required|{'exercised_form_source_refs','exercised_formation_use_refs',
+                'exact_exercised_world_occurrence_refs','exact_receiving_world_occurrence_ref',
+                'retain_named_prior_episode_witnesses','retain_current_receipt_witness'}
+                and exact_uses is not None and len(exact_uses)>=2 and set(source_refs)==set(exercised_refs)
+                and retain_prior and retain_current,'EXACT_COMPOSITION_BASIS')
     cues = {c['id']: c for c in experience.get('perceived_cues', [])
             if type(c) is dict and type(c.get('id')) is str}
     private=None
@@ -3142,6 +3236,13 @@ def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_agg
     elif not effects and not directed:
         contextual_meaning=issued_contextual_meaning(actor,experience,event_ref,candidate,form,issued_contextual_meanings)
     require((effects or directed or contextual_meaning) and effects <= operations, 'UNQUALIFIED_OPERATIVE_MEANS')
+    if exact_world:
+        ep=_receiving_exercise(actor,event_ref,experience['ref'])
+        require(ep is not None and effects=={experience['own_action']} and scope=={'locations':[experience['location']]}
+                and triggers<=set().union(*(terms(c) for c in selected)) and symbolic is None
+                and all({t.casefold() for t in tnd.get('cue_terms',[])}<=set().union(*(terms(c) for c in selected)) for tnd in form.get('tendencies',[]))
+                and (not (candidate.get('new_undertaking') or candidate.get('activity_refs')) or bool(ep.get('selected_project_refs')))
+                and set(candidate.get('activity_refs',[]))<=set(ep.get('selected_project_refs',[])), 'EXACT_COMPOSITION_LOCAL_MEANS')
     cross_setting=any(u['location']!=experience['location'] for u in formation_uses)
     free_uses=[u for u in formation_uses if u.get('use_kind')=='EXPLICIT_PROJECT_FREE_FORM_EXERCISE']
     project_free_use=bool(free_uses)
@@ -3442,6 +3543,18 @@ def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_agg
         'qualified_operations':sorted(effects),
         **({'symbolic_means_basis':copy(symbolic)} if symbolic is not None else {}),
         'grade':GRADE,'meaning_is_fallible_analytic_hypothesis':True}
+    if exact_world:
+        actual=_exact_world_composition(world,actor,receipt)
+        issued=world_qualified_exercised_formation_sources(world,actor,experience,event_ref) if world is not None else []
+        require(all(any(q.get('source_form_ref')==fid and q.get('actual_use_ref')==ref
+                and q.get('actual_use_occurrence_ref')==basis['exact_exercised_world_occurrence_refs'].get(fid)
+                and q.get('actual_receiving_occurrence_ref')==basis['exact_receiving_world_occurrence_ref'] for q in issued)
+                for fid,ref in exact_uses.items()) if isinstance(basis['exact_exercised_world_occurrence_refs'],dict) else False,
+                'EXACT_COMPOSITION_WORLD_OCCURRENCES')
+        require(actual is not None and basis['exact_exercised_world_occurrence_refs']=={k:v['id'] for k,v in actual['sources'].items()}
+                and basis['exact_receiving_world_occurrence_ref']==actual['receiving']['id']
+                and actual['receiving']['own_sign_ref'] in cue_refs,'EXACT_COMPOSITION_WORLD_OCCURRENCES')
+        receipt['exact_composition_world_receipts']=actual
     if project_free_use:
         receiving=_project_free_receiving_basis(actor,receipt,free_uses)
         require(receiving is not None,'PROJECT_FREE_FORMATION_RECEIVING_EPISODE')
