@@ -47,7 +47,7 @@ with tempfile.TemporaryDirectory(prefix='cei-d14-') as d:
         tests+=['test_actual_profile_policy.py','test_C31_HORIZON_PARTICIPATION.py',
                 'test_C32_PARTITIONED_PARTICIPATION.py','test_C33_HORIZON_BLOCKS.py','test_C35_TARGET_FAMILY.py','test_C36_PROFILE_CONDITIONS.py','test_C37_ROBUST_POLICY.py','test_A38_native_target_family.py','rawlsing_next/tests/test_pre553_source_relations.py','test_C38_POLICY_INFORMATION.py','test_C40_NATIVE_TARGET_GUARD.py','test_D17_native_target_family.py']
     if args.economy and args.court in (None,'economy'):
-        tests+=['test_retained_batch_economy.py','test_B31_actual_retained_transfer.py']
+        tests+=['test_retained_batch_economy.py','test_B31_actual_retained_transfer.py','test_B42_retained_owner_pin.py']
     if args.owner_batch:
         tests=pins['owner_batches'][args.owner_batch]
     if args.peer_court:

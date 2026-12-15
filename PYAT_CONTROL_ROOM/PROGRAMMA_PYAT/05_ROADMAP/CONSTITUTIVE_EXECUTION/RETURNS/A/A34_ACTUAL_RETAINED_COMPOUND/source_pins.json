@@ -123,7 +123,7 @@
   "policy_c_head": "fb2704cd5a28eca0efa7ba8d092d7522ad1eef39",
   "economy_blobs": {
     "inquiry_original.py": "66203eb50e8dfd24c697702873b3d36359f955ef",
-    "mastra/inquiry.py": "ed2b53224a0515b4f959bd4149c60a80325d5c2b",
+    "mastra/inquiry.py": "eb8ca893e36290f15f03a5e68c1fd81cde7a14f0",
     "test_retained_batch_economy.py": "ae7c6999752d8f41c3fbfd80c073bc9ab165c915",
     "test_B31_actual_retained_transfer.py": "004bd624e51f21d494c5e3aea61b9ccd52c14963",
     "mastra_transfer_reader.py": "05bf18f20e26a2ced73b1ea735950864a5585913",
@@ -131,7 +131,8 @@
     "mastra/referrals.py": "8226fc770186bf7c309d6af83c7c9e355d6cb354",
     "mastra/rivals.py": "aa5be59f1f8cf488310228c6ce5e5c115ca3cb48",
     "mastra/motifs.py": "8392ccb6d889432127c071f0a6b26439ab51fa63",
-    "mastra/test_field.py": "9198168b3ab231e1471996336edc1b925e7ad853"
+    "mastra/test_field.py": "9198168b3ab231e1471996336edc1b925e7ad853",
+    "test_B42_retained_owner_pin.py": "cd57910338dfd744ec0350eb2bf68e94a0b944a6"
   },
   "economy_d_head": "c8a8dbdcc2d94649afd85d1f0cca2861446f8a3c",
   "transfer_b_head": "d09433fc7879d4d64141b8412d6db4dcbed7091f",
@@ -264,12 +265,16 @@
   },
   "peer_blobs": {
     "comparative": {
-      "C41_PRACTICE_CHANGE.py": "dfc19acc8f16dc156f5cbfafed99007f26bf1e29",
+      "C41_PRACTICE_CHANGE.py": "7257e8ef9a95d7bf16ee634a1c36bd1d273d93ec",
       "test_C41_PRACTICE_CHANGE.py": "4e52e652e0aaebb4f42dffc6980417107e451041",
       "test_C42_RIVAL_CHANGE.py": "99c47922f6adb98eb7147fe87130c27e5d4a62c0",
       "test_B40_linear_comparison.py": "83572b79bc39f99f3821974dbaeaa782313d4955",
       "test_B41_actual_learned_candidates.py": "3d01d7e85fd2aeb5bdf735d1758d2e6578c1459c",
-      "test_guarded_target_information.py": "fece5a09fd72d9666c031b30a057265ac25c18b4"
+      "test_guarded_target_information.py": "fece5a09fd72d9666c031b30a057265ac25c18b4",
+      "test_C43_LEARNED_REENTRY.py": "9009c88eb2fc29a70d81bb05564d3fd7d1bb4fa3",
+      "test_C44_RECIPROCAL_TRANSFER.py": "fda483ea32637c93d4a467a2738dc29b0b2120fb",
+      "test_A44_actual_reciprocal.py": "2712964d796c4f44443aadec84cd50b8a0ad853e",
+      "test_B42_retained_owner_pin.py": "cd57910338dfd744ec0350eb2bf68e94a0b944a6"
     },
     "world": {
       "independent_world_context.py": "68f840ca4d9c815c0ff2eebb92d4e77e7790d2db",
@@ -289,7 +294,10 @@
       "test_B40_linear_comparison.py",
       "test_C41_PRACTICE_CHANGE.py",
       "test_C42_RIVAL_CHANGE.py",
-      "test_guarded_target_information.py"
+      "test_guarded_target_information.py",
+      "test_C43_LEARNED_REENTRY.py",
+      "test_C44_RECIPROCAL_TRANSFER.py",
+      "test_A44_actual_reciprocal.py"
     ],
     "world": [
       "test_independent_world_context.py"

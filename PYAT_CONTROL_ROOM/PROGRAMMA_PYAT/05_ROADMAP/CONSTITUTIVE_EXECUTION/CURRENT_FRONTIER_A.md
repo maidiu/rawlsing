@@ -1,4 +1,4 @@
-# CURRENT FRONTIER A — R4.1 A43 comparative/material convergence
+# CURRENT FRONTIER A — R4.1 A44 reciprocal learning and custody
 2026-12-15 | Completion-oriented continuing construction, existing CEI common candidate lane only. Native/strategy NO_CHANGE. PRE-MAIN a75b49ea80fbcd4c50654b982efce18009090687 at last verification; full HQ/current owner receiving not claimed. All predecessors preserved.
 
 ## Latest consequential acquisitions
@@ -43,3 +43,6 @@ A36 exact #1446 current cut f66d102ff09d76b6a125307e775669222b363b1a; component 
 
 ## A43 acquisition
 [Receipt](https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/20261215_A43_COMPARATIVE_MATERIAL_CONVERGENCE.md). B38 independent 117/117 owner census, A42 fresh object replay --owner-batch d 12 pass with 177 selected names. C42/B41 exact linear postimage, retained learned rivals and D18 source information 12 pass, D18 adapted canonical helper 1 pass; D19 exact independent selected material world plus held C6 1 pass. Common single comparative kernel and separate material receiver, exact nonparent proposal, --peer-court comparative/world authored. C lane actual native comparative admission in flight. No crosswalk or world/actor issuance. Official/paired/protected receiving held. Next route A42–43 to existing owners; actual native comparison and independent material-world response only at competent authority, no new fleet.
+
+## A44 acquisition
+[Receipt](https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/20261215_A44_RECIPROCAL_LEARNING_AND_EXACT_OWNER_CUSTODY.md). Exact B42 inquiry overlay eb8ca893..., C44+B41 comparative postimage 7257e8ef..., focused 14 pass, actual reciprocal retained I07 1 pass, compound/economy/transfer/world 7 pass. Both origins tested at each date and qualified hypothetical rule change distinguished; no real historical identification. Exact owner root preserved despite equal answer; withdrawal refused. Prior full 117 tests explicitly pre-B42. Current common replay manifest updated; fresh successor object runner and full post-B42 census not run. Official/paired/native/protected adoption and source/actor authority held. Next existing owner/paired routing and consequential qualified source-world integration; do not duplicate historical census unnecessarily.
