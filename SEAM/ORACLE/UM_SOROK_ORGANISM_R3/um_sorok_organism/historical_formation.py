@@ -611,10 +611,16 @@ def exercised_formation_uses_standing(owner,formation):
             # episode, including removal of the optional cross-setting tag.
             return False
     free=[u for u in uses if u.get('use_kind')=='EXPLICIT_PROJECT_FREE_FORM_EXERCISE']
+    aggregate=formation.get('aggregate_practice_basis') or {}
+    # Only the independently settled aggregate lane may preserve an
+    # earlier elected exercise of the same operation as an indispensable
+    # historical ingredient. Generic project-free transfer stays distinct.
+    aggregate_use=aggregate.get('anchor_formed_exercise')
     if free or 'project_free_formation_receiving_receipt' in formation:
         fresh=_receiving_basis(owner,formation)
         if (not free or not fresh or fresh!=formation.get('project_free_formation_receiving_receipt')
-                or any(u['as_of_clock']!=fresh['clock'] or u['operation']==fresh['operation'] for u in free)
+                or any(u['as_of_clock']!=fresh['clock'] or
+                       (u['operation']==fresh['operation'] and u!=aggregate_use) for u in free)
                 or not set(formation.get('qualified_operations',[]))<={fresh['operation']}
                 or not set(formation.get('activity_refs',[]))<=set(fresh['selected_project_refs'])):return False
     for u in uses:
@@ -1418,12 +1424,20 @@ def aggregate_practice_sources(owner,event_ref,experience_ref,*,practice_ref=Non
         # historically formed power. Carry that constitution across the
         # independently supported interval, not a sequence of imagined
         # repetitions of the earlier psychic configuration.
-        if period.get('preproject_exercise_ref') and source_operation!=operation:
+        if period.get('preproject_exercise_ref'):
             witness=anchor_path.get('pre_world_operative_policy_witness_analytic_only') or {}
             elected=witness.get('historical_form_exercise') or {}
             fid=elected.get('source_form_ref')
             f=_get(owner,'forms',{}).get(fid) if isinstance(fid,str) else None
-            if f and (f.get('historical_formation') or {}).get('recurrent_configuration_basis'):
+            formation=(f or {}).get('historical_formation') or {}
+            # A later generation may exercise an earlier aggregate-derived
+            # power, not only a directly recurrent power. The source's
+            # constitution must predate the actual selected anchor.
+            genesis=_unique([ep for ep in _get(owner,'lived_genesis_episodes',[])
+                if ep.get('actor')==aid and ep.get('event_ref')==formation.get('event')
+                and ep.get('experience_ref')==formation.get('experience_ref')
+                and type(ep.get('clock')) is int and ep['clock']<prior['clock']]) if formation else None
+            if f and genesis and (formation.get('recurrent_configuration_basis') or formation.get('aggregate_practice_basis')):
                 uses=project_free_formation_source_rows(owner,f,site,clock,[prior['id']])
                 if len(uses)==1 and uses[0]['event_ref']==anchor['event_ref'] and uses[0]['operation']==source_operation:
                     joined={**basis,'anchor_formed_source_ref':fid,
@@ -2024,6 +2038,11 @@ def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_agg
                 and prior_refs==[symbolic_participation['source_episode_ref']]
                 and cue_refs==symbolic_participation['current_sign_refs'],
                 'SYMBOLIC_PARTICIPATION_EXACT_SOURCE_BASIS')
+    # Resolve an exact already issued aggregate anchor before generic use
+    # selection, which deliberately refuses same-operation project-free
+    # transfer. The full aggregate source is recomputed and validated below.
+    formed_aggregate_offer=_unique([q for q in issued_aggregate_practice_sources
+        if q.get('id')==basis.get('aggregate_practice_basis_ref') and q.get('anchor_formed_source_ref')])
     method_uses=[];formation_uses=[]
     for fid in source_refs:
         f = source_forms[fid]
@@ -2037,6 +2056,10 @@ def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_agg
             uses=_formation_ingredients(actor,f,experience['location'],experience['clock'],prior_refs,
                 cross=receiving_episode is not None,
                 receiving_operation=receiving_episode.get('actor_felt_attempt') if receiving_episode else None)
+            if formed_aggregate_offer and formed_aggregate_offer['anchor_formed_source_ref']==fid:
+                exact=formed_aggregate_offer.get('anchor_formed_exercise')
+                uses=[u for u in project_free_formation_source_rows(
+                    actor,f,experience['location'],experience['clock'],prior_refs) if u==exact]
             require(bool(uses),'UNEXERCISED_FORMATION_SOURCE')
             form_use=uses[0];formation_uses.append(form_use)
         method_use=None

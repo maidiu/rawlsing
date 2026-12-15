@@ -27,32 +27,37 @@ class ChildFurtherAcquisition(unittest.TestCase):
                 return {'task':task,'action':'WAIT'} if task=='actor_attempt' else {'task':task,'candidates':[]}
             stage=state['stage']
             if task=='actor_attempt':
-                if stage=='exercise':
+                if stage in ('exercise','exercise_aggregate'):
+                    source=fid if stage=='exercise' else 'ordinary-practice-reorganization'
                     rows=[(o,q) for o in p['practical_options'] if o['operation']=='PRACTICE'
-                          for q in o.get('historical_form_exercise_choices',[]) if q['source_form_ref']==fid]
+                          for q in o.get('historical_form_exercise_choices',[]) if q['source_form_ref']==source]
                     self.assertEqual(len(rows),1)
                     o,q=rows[0]
                     return {'task':task,'practical_option_id':o['option_id'],
                             'historical_form_exercise_ref':q['id']}
-                return {'task':task,'action':'PRACTICE' if stage=='practice' else 'SING' if stage=='aggregate_receive' else 'SIGNAL' if stage=='signal' else 'REST'}
+                return {'task':task,'action':'PRACTICE' if stage in ('practice','aggregate_repractice') else 'SING' if stage in ('aggregate_receive','aggregate_recursive_receive') else 'SIGNAL' if stage=='signal' else 'REST'}
             if task!='development':raise AssertionError(task)
             e=p['experience']
             if e.get('status')!='PERFORMED':return {'task':task,'candidates':[]}
-            if stage=='aggregate_receive' and e.get('own_action')=='SING':
+            if stage in ('aggregate_receive','aggregate_repractice','aggregate_recursive_receive'):
+                receiving='PRACTICE' if stage=='aggregate_repractice' else 'SING'
+                source='ordinary-practice-reorganization' if stage=='aggregate_recursive_receive' else fid
+                self.assertEqual(e.get('own_action'),receiving)
                 rows=[q for q in p.get('historically_possible_aggregate_practice_formations',[])
-                      if q.get('anchor_formed_source_ref')==fid]
+                      if q.get('anchor_formed_source_ref')==source and q.get('receiving_operation')==receiving]
                 state['aggregate_offers']=deepcopy(rows)
                 if mode=='aggregate_unsupported':self.assertFalse(rows);return {'task':task,'candidates':[]}
                 q,=rows
                 if mode=='aggregate_decline':return {'task':task,'candidates':[]}
                 return {'task':task,'candidates':[{'kind':'ADD_FORM','form':{
-                    'id':'ordinary-vocal-opening','kind':'PRACTICE',
-                    'content':'The familiar bodily opening has a new vocal possibility.',
-                    'access':'tacit','cues':['performed_sing'],'enables':['SING'],
+                    'id':'ordinary-practice-reorganization' if receiving=='PRACTICE' else 'ordinary-vocal-opening',
+                    'kind':'PRACTICE',
+                    'content':'A continued bodily practice can have a different personal significance.' if receiving=='PRACTICE' else 'The familiar bodily opening has a new vocal possibility.',
+                    'access':'tacit','cues':['performed_'+receiving.lower()],'enables':[receiving],
                     'scope':{'locations':['home']}},
                     'formation_basis':{'experience_ref':e['ref'],'cue_refs':[q['current_sign_ref']],
                         'prior_episode_refs':[q['prior_episode_ref']],
-                        'source_form_refs':[fid],'exercised_form_source_refs':[fid],
+                        'source_form_refs':[source],'exercised_form_source_refs':[source],
                         'aggregate_practice_basis_ref':q['id'],
                         'aggregate_recruitment_mode':'INHABITED_LOCAL_CONTEXT'}}]}
             if stage=='receive' and e.get('own_action')=='REST':
@@ -195,9 +200,51 @@ class ChildFurtherAcquisition(unittest.TestCase):
                         self.assertEqual(r.step('mother',requested_action='REST')['status'],'PERFORMED')
                         self.assertEqual(r.step('mother',requested_action='FEED',target='nadia')['status'],'PERFORMED')
                     state['stage']='rest';self.assertEqual(r.step('nadia')['status'],'PERFORMED')
-                    state['stage']='aggregate_receive'
+                    state['stage']='aggregate_repractice' if mode=='aggregate_recursive' else 'aggregate_receive'
                     self.assertEqual(r.step('nadia')['status'],'PERFORMED')
                     n=r.ledger.actor('nadia')[1];world=r.ledger.world()[1]
+                    if mode=='aggregate_recursive':
+                        first=n['forms']['ordinary-practice-reorganization']
+                        first_basis=first['historical_formation']['aggregate_practice_basis']
+                        self.assertEqual(first_basis['source_operation'],first_basis['receiving_operation'])
+                        self.assertIn(first_basis['practice_ref'],period['qualified_aggregate_practice_refs'])
+                        self.assertTrue(historical_form_standing(materialize(n,world),first))
+                        # A second elected actual exercise and independent
+                        # interval, not reuse of the first period's dose.
+                        state['stage']='exercise_aggregate'
+                        self.assertEqual(r.step('nadia')['status'],'PERFORMED')
+                        n=r.ledger.actor('nadia')[1]
+                        anchor=next(x for x in reversed(n['power_exercises']) if x['operation']=='PRACTICE'
+                                    and x.get('actor_selected_preproject_exercise'))
+                        start=r.ledger.world()[1]['clock'];days=30
+                        source=r.register_historical_routine_source({'kind':'QUALIFIED_ROUTINE_PRACTICE',
+                            'actor':'nadia','location':'home','start_clock':start,'end_clock':start+days,
+                            'max_hours_per_active_day':1,'description':'later bounded bodily practice',
+                            'operation':'PRACTICE','preproject_exercise_ref':anchor['id']})['source_ref']
+                        proc={**proc,'source_ref':source,'preproject_exercise_ref':anchor['id']}
+                        earlier=deepcopy(n['lived_genesis_episodes'])
+                        second=r.background(days,[proc])['period']
+                        self.assertEqual(r.ledger.actor('nadia')[1]['lived_genesis_episodes'],earlier)
+                        state['stage']='feed';r.step('mother',requested_action='REST')
+                        self.assertEqual(r.step('mother',requested_action='FEED',target='nadia')['status'],'PERFORMED')
+                        state['stage']='rest';r.step('nadia')
+                        state['stage']='aggregate_recursive_receive'
+                        self.assertEqual(r.step('nadia')['status'],'PERFORMED')
+                        n=r.ledger.actor('nadia')[1];world=r.ledger.world()[1]
+                        g=n['forms']['ordinary-vocal-opening'];last=g['historical_formation']['aggregate_practice_basis']
+                        self.assertEqual(last['anchor_formed_source_ref'],first['id'])
+                        self.assertIn(last['practice_ref'],second['qualified_aggregate_practice_refs'])
+                        self.assertNotEqual(last['practice_ref'],first_basis['practice_ref'])
+                        self.assertTrue(historical_form_standing(materialize(n,world),g))
+                        # Losing either earlier or later material support
+                        # must remove the dependent meaning, not its root.
+                        for doomed in (period['id'],second['id']):
+                            cut=deepcopy(world)
+                            cut['historical_periods']=[q for q in cut['historical_periods'] if q['id']!=doomed]
+                            self.assertFalse(historical_form_standing(materialize(n,cut),g))
+                            self.assertTrue(historical_form_standing(materialize(n,cut),f))
+                            self.assertEqual(historical_form_standing(materialize(n,cut),first),doomed==second['id'])
+                        self.assertTrue(r.verify()['valid']);return
                     accepted=mode=='aggregate_admit'
                     self.assertEqual('ordinary-vocal-opening' in n['forms'],accepted)
                     if accepted:
@@ -233,7 +280,7 @@ class ChildFurtherAcquisition(unittest.TestCase):
         finally:r.close()
 
     def test_formed_power_across_supported_ordinary_life(self):
-        for mode in ('aggregate_admit','aggregate_decline','aggregate_unsupported'):
+        for mode in ('aggregate_admit','aggregate_decline','aggregate_unsupported','aggregate_recursive'):
             with self.subTest(mode=mode),tempfile.TemporaryDirectory() as d:
                 self.arm(Path(d)/'life.db',mode)
 
