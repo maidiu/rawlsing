@@ -2730,6 +2730,7 @@ def rich_candidate(kind,q,v,packet=None):
                 or q.get("performed_local_new_operation")!=e.get("own_action")
                 or q.get("performed_local_new_operation")==q.get("previous_operation")
                 or q.get("previous_object")==v["object"] or q.get("not_new_permission_or_compulsory_change") is not True
+                or (q.get("revision_mode")=="RENEW" and q.get("renewed_object")!=v["object"])
                 or not all(text(q.get(k),512) for k in ("project_id","historical_refunctioning_basis_ref","source_form_ref"))):return None
         if [x for x in packet.get("historically_possible_project_refunctionings",[])
                 if x.get("historical_refunctioning_basis_ref")==q["historical_refunctioning_basis_ref"]]!=[q]:return None
