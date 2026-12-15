@@ -59,6 +59,32 @@ def tied_source_interleave(entries,key):
     return out
 
 
+def _attention_form_terms(standing_forms):
+    """Keep a particular received valuation out of the universal token pool.
+
+    A local historical susceptibility can matter without being a conscious
+    report or a recruited motive. Its particularity must nevertheless survive
+    the focal allocation read. Generic acquired terms retain their old policy.
+    """
+    from .expectation_afterlife import particular_received_scope
+    ordinary=set();particular=[]
+    for f in standing_forms:
+        terms={t.casefold() for t in f.get('cues',[]) if type(t) is str}
+        scope=particular_received_scope((f.get('lived_affect') or {}).get('basis',{}))
+        if scope is None:ordinary.update(terms)
+        elif terms:particular.append((terms,scope))
+    return ordinary,particular
+
+
+def _attention_known(tokens,cue,location,ordinary,particular):
+    """Same scoped solicitation contract, not a second relationship reader."""
+    from .expectation_afterlife import particular_received_affect_solicited
+    tokens=set(tokens)
+    return bool(tokens&ordinary or any(tokens&terms and
+        particular_received_affect_solicited(scope,location,[cue])
+        for terms,scope in particular))
+
+
 def situate_attention(constitution, access, *, ceiling=8, historical=None, active_forms=None):
     if constitution.actor != access.actor:
         raise ValueError('ATTENTION_FOREIGN_ACTOR')
@@ -100,14 +126,13 @@ def situate_attention(constitution, access, *, ceiling=8, historical=None, activ
                     if f.get('lifecycle','ACTIVE')=='ACTIVE'
                     and not (f.get('historical_formation') or {}).get('work_care_basis')
                     and historical_form_standing(constitution,f)]
-    form_terms = set(t.casefold() for f in standing_forms
-                     for t in f.get('cues',[]) if type(t) is str)
+    form_terms,particular_form_terms = _attention_form_terms(standing_forms)
     historical_modalities={x.get('source_modality') for x in
         (historical or {}).get('currents',[]) if type(x.get('source_modality')) is str}
     evaluated = []
     for index,cue in enumerate(cues):
         tokens = _feature(cue,language)
-        known = bool(set(tokens)&form_terms) if language >= .25 else False
+        known = _attention_known(tokens,cue,access.location,form_terms,particular_form_terms) if language >= .25 else False
         purposeful = bool(set(tokens)&project_terms) if language >= .25 else False
         rarity = min((exposure[t] for t in tokens),default=0)
         same_person = cue.get('source_actor') in {
