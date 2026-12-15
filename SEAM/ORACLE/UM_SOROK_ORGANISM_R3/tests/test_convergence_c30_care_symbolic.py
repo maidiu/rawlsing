@@ -19,13 +19,22 @@ class ParticularCare(unittest.TestCase):
     def test_native_revised_symbolic_relation_particular_care(self):
         self.arm(False,revised=True)
 
-    def arm(self,inhabited,revised=False):
+    def test_native_symbolic_care_period_election(self):
+        self.arm(False,revised=True,period=True)
+
+    def arm(self,inhabited,revised=False,period=False):
         state={'stage':'recurrence','count':0}
         def cb(task,p):
             if task=='expression':
                 if p.get('expression_phase')=='LEXICAL_REALIZATION_BEFORE_EXPERIENCE':return {'task':task,'speech':'One can make space for another.'}
                 return {'task':task,'surface':'Ordinary life.'}
             aid=p.get('actor',{}).get('id');stage=state['stage']
+            if task=='prospective_course_election':
+                rows=[q for q in p['options'] if q['scope']=='ORDINARY_OWN' and q['option']['operation']=='CARE']
+                q,=rows
+                self.assertEqual([c['form_ref'] for c in q['particular_symbolic_care_currents']],['particular-care'])
+                self.assertEqual(q['particular_symbolic_care_currents'][0]['recipient_ref'],'b')
+                return {'task':task,'selected_option_ids':[q['option']['option_id']] if state['elect_period'] else []}
             if task=='actor_attempt':
                 if aid=='b':
                     if stage in ('address','revise'):
@@ -35,7 +44,7 @@ class ParticularCare(unittest.TestCase):
                 if stage=='elect':
                     o,q=next((o,q) for o in p['practical_options'] for q in o.get('historical_form_exercise_choices',[]) if o['operation']=='REST' and q['source_form_ref']=='recurrence')
                     return {'task':task,'practical_option_id':o['option_id'],'historical_form_exercise_ref':q['id']}
-                if stage=='care':
+                if stage in ('care','routine'):
                     q,=[q for q in p['practical_options'] if q['operation']=='CARE' and q.get('project_id')=='care' and q['world_request'].get('addressed_party_ref')=='b']
                     return {'task':task,'practical_option_id':q['option_id']}
                 return {'task':task,'action':'REST'}
@@ -62,6 +71,9 @@ class ParticularCare(unittest.TestCase):
             if stage=='care' and e.get('own_action')=='CARE':
                 q,=[q for q in p.get('historically_possible_symbolic_participations',[]) if q['target_ref']=='recurrence'];self.assertEqual(q['receiving_care']['target'],'b')
                 cs=[{'kind':'ADD_FORM','form':{'id':'particular-care','kind':'TENSION','content':'I can make space for B without losing my own movement.','cues':['coactor_present'],'scope':{'locations':['home'],'counterpart':'b'},'enables':[],'tendencies':[{'action':'CARE','polarity':'APPROACH'}]},'formation_basis':{'experience_ref':e['ref'],'cue_refs':q['current_sign_refs'],'prior_episode_refs':[q['source_episode_ref']],'source_form_refs':[q['mediator_ref'],q['target_ref']],'retain_named_prior_episode_witnesses':True,'retain_current_receipt_witness':True,'symbolic_participation_basis_ref':q['id']}}]
+            if stage=='routine':
+                rows=[q for q in p.get('historically_possible_recurrent_routines',[]) if q['basis']['operation']=='CARE']
+                cs=[{'kind':'ACQUIRE_RECURRENT_ROUTINE','basis':q['basis'],'window_days':30,'hours_per_active_day':1.,'provisional_exposure_fraction':1.} for q in rows]
             return {'task':task,'candidates':cs}
         with TemporaryDirectory() as d:
             db=str(Path(d)/'life');r=ConstitutiveRuntime(db,semantic=ValidatingSemanticService(CallbackLLMProvider(cb)))
@@ -115,6 +127,26 @@ class ParticularCare(unittest.TestCase):
                 bad=deepcopy(w);next(q for q in bad['public_history'] if q.get('primary_occurrence_cue_ref')==basis['receiving_care']['own_sign_ref'])['outcome']='UNRELATED';self.assertFalse(historical_form_standing(materialize(a,bad),f))
                 changed=deepcopy(a);changed['forms'][f['id']]['scope']['counterpart']='another';self.assertTrue(historical_form_standing(materialize(changed,w),changed['forms'][f['id']]));self.assertNotIn(f['id'],{q['id'] for q in compose(materialize(changed,w),actor_access(changed,w)).recruited})
                 absent=deepcopy(w);absent['positions']['b']='workshop';self.assertTrue(historical_form_standing(materialize(a,absent),f));self.assertNotIn(f['id'],{q['id'] for q in compose(materialize(a,absent),actor_access(a,absent)).recruited})
+                if period:
+                    state['stage']='routine'
+                    for _ in range(2):self.assertEqual(r.step('a')['status'],'PERFORMED')
+                    aa=r.ledger.actor('a')[1];ww=r.ledger.world()[1]
+                    routine,=aa['projects'][0]['recurrent_routines'];self.assertEqual(routine['recipient'],'b')
+                    self.assertEqual(len(routine['basis']['exercises']),3)
+                    from um_sorok_organism.prospective_course_selection import prospective_course_packet
+                    cut=deepcopy(aa);cut['care_contribution_episodes']=[]
+                    rows=[q for q in prospective_course_packet(ww,cut,1)['options'] if q['option']['operation']=='CARE']
+                    self.assertFalse(any(q.get('particular_symbolic_care_currents') for q in rows))
+                    state['elect_period']=False;before=len(ww.get('reproductive_labor_periods',[]))
+                    declined=r.background(1,[],electing_actor_ids=['a'])
+                    self.assertFalse(declined['period']['processes']);self.assertEqual(len(r.ledger.world()[1].get('reproductive_labor_periods',[])),before)
+                    state['elect_period']=True;out=r.background(2,[],electing_actor_ids=['a'])
+                    process,=[q for q in out['period']['processes'] if q.get('source_ref')==routine['id']]
+                    self.assertEqual(process['recipient'],'b')
+                    settlement,=[q for q in out['prospective_course_material_settlements'][0]['outcomes'] if q['source_ref']==routine['id']]
+                    self.assertEqual(settlement['status'],'ELECTED_AND_ALLOCATED')
+                    care=r.ledger.world()[1]['reproductive_labor_periods'][-1]
+                    self.assertEqual((care['giver'],care['recipient']),('a','b'))
                 self.assertTrue(r.verify()['valid']);snap=(r.ledger.world(),r.ledger.actors())
             finally:r.close()
             r=ConstitutiveRuntime(db);self.assertEqual((r.ledger.world(),r.ledger.actors()),snap);self.assertTrue(r.verify()['valid']);r.close()
