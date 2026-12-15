@@ -1955,9 +1955,15 @@ def recurrent_symbolic_meaning_check(kind,v):
     if "strength" in f:require(type(f["strength"]) in (int,float) and isfinite(f["strength"]) and 0<=f["strength"]<=1,"GEN_RECURRENT_SYMBOLIC_STRENGTH")
     if recognition:
         rows=v["targets"]
-        require(type(rows) is list and 1<=len(rows)<=4 and all(exact_keys(q,("index","relation"))
-            and type(q["index"]) is int and 0<=q["index"]<4 and q["relation"] in RELATIONS for q in rows)
-            and len({q["index"] for q in rows})==len(rows),"GEN_SYMBOLIC_RECOGNITION_TARGETS")
+        require(type(rows) is list and 1<=len(rows)<=4,"GEN_SYMBOLIC_RECOGNITION_TARGETS")
+        indexed=all(exact_keys(q,("index","relation")) and type(q["index"]) is int
+                    and 0<=q["index"]<4 and q["relation"] in RELATIONS for q in rows)
+        named=all(exact_keys(q,("form_ref","origin_episode_ref","relation"))
+                  and text(q["form_ref"],512) and text(q["origin_episode_ref"],512)
+                  and q["relation"] in RELATIONS for q in rows)
+        require((indexed and len({q["index"] for q in rows})==len(rows))
+                or (named and len({q["form_ref"] for q in rows})==len(rows)),
+                "GEN_SYMBOLIC_RECOGNITION_TARGETS")
     else:
         require("access" not in f or f["access"] in ("tacit","articulated","controlled"),"GEN_RECURRENT_FORM_ACCESS")
         require(type(f["cues"]) is list and len(f["cues"])<=12 and all(text(x,120) for x in f["cues"])
@@ -2019,9 +2025,16 @@ def recurrent_symbolic_candidate(kind,q,v,packet):
     if type(targets) is not list or not 1<=len(targets)<=4 or any(type(t) is not dict for t in targets):return None
     refs=[];priors=[];links=[]
     for choice in v["targets"]:
-        i=choice["index"]
-        if not 0<=i<len(targets):return None
-        t=targets[i];ref=t.get("form_ref");prior=t.get("origin_episode_ref")
+        if "index" in choice:
+            i=choice["index"]
+            if not 0<=i<len(targets):return None
+            t=targets[i]
+        else:
+            hits=[t for t in targets if t.get("form_ref")==choice["form_ref"]
+                  and t.get("origin_episode_ref")==choice["origin_episode_ref"]]
+            if len(hits)!=1:return None
+            t=hits[0]
+        ref=t.get("form_ref");prior=t.get("origin_episode_ref")
         if (not text(ref,512) or not text(prior,512) or ref in refs
                 or sum(x.get("form_ref")==ref for x in targets)!=1
                 or type(t.get("origin_clock")) is not int or t["origin_clock"]>=e["clock"]
@@ -4611,6 +4624,57 @@ def bind_checkpoint_material_cultural_pairs(request,response,owner,actor_cache=N
             qualified+=1
     return qualified
 
+def bind_checkpoint_symbolic_recognition_targets(request,response,owner,actor_cache=None):
+    """Qualify named existing own recurrent powers, never future positions."""
+    needs={}
+    for event in response.get("prospective") or []:
+        for aid,policy in event["circumstances"].get("policies",{}).items():
+            rules=[q for q in policy.get("formation",{}).get("rules",[])
+                   if q.get("construct")=="SYMBOLIC_RECOGNITION"]
+            if not rules:continue
+            policy_check(policy)
+            for rule in rules:
+                for q in rule["augment"]["targets"]:
+                    require("form_ref" in q,"GEN_CHECKPOINT_SYMBOLIC_TARGET_NEEDS_NAMED_SOURCE")
+                    needs.setdefault(aid,set()).add((q["form_ref"],q["origin_episode_ref"]))
+    if not needs:return 0
+    from um_sorok_organism.historical_formation import historical_form_standing_reader,world_qualified_formation_view
+    actor_cache={} if actor_cache is None else actor_cache
+    ctx=request["context"];contexts=ctx.get("actor_contexts",{})
+    world=owner.rt.ledger.world(owner.rt.world_id)[1]
+    require(world.get("clock")==ctx.get("clock"),"GEN_CHECKPOINT_SYMBOLIC_WORLD_MOVED")
+    for aid,selectors in needs.items():
+        require(aid in contexts,"GEN_CHECKPOINT_SYMBOLIC_ACTOR")
+        if aid not in actor_cache:actor_cache[aid]=owner.rt.ledger.actor(aid)[1]
+        actor=actor_cache[aid];forms=actor.get("forms",{});episodes=actor.get("lived_genesis_episodes",[])
+        indexes=contexts[aid].get("exact_analytic_domain_index",{})
+        require(actor.get("id")==aid and type(forms) is dict and type(episodes) is list
+                and all(indexes.get(k,{}).get("count")==len(value)
+                        and indexes[k].get("digest")==digest(value)
+                        for k,value in (("forms",forms),("lived_genesis_episodes",episodes))),
+                "GEN_CHECKPOINT_SYMBOLIC_DOMAIN_MOVED")
+        by_episode={}
+        for ep in episodes:
+            if type(ep) is dict:by_episode.setdefault(ep.get("id"),[]).append(ep)
+        view=world_qualified_formation_view(world,actor)
+        stands=historical_form_standing_reader(view)
+        for ref,origin in sorted(selectors):
+            form=forms.get(ref);formation=(form or {}).get("historical_formation") or {}
+            basis=formation.get("recurrent_configuration_basis");hits=by_episode.get(origin,[])
+            require(type(form) is dict and form.get("id")==ref and form.get("actor")==aid
+                    and type(basis) is dict and basis.get("current_episode_ref")==origin
+                    and form.get("origin")==[basis.get("event_ref")]
+                    and formation.get("event")==basis.get("event_ref")
+                    and formation.get("experience_ref")==basis.get("experience_ref")
+                    and type(basis.get("clock")) is int and basis["clock"]<=ctx["clock"]
+                    and len(hits)==1 and hits[0].get("actor")==aid
+                    and hits[0].get("event_ref")==basis.get("event_ref")
+                    and hits[0].get("experience_ref")==basis.get("experience_ref")
+                    and hits[0].get("clock")==basis["clock"] and stands(form),
+                    "GEN_CHECKPOINT_SYMBOLIC_TARGET_NOT_STANDING")
+    return sum(len(refs) for refs in needs.values())
+
+
 def bind_checkpoint_expectation_sources(request,response,owner,actor_cache=None):
     """Bind future-affect selectors to expectations already constituted at issuance.
 
@@ -4968,6 +5032,8 @@ class CheckpointProvider:
             rec["outcome"]="RESPONSE_REJECTED"
             response=self.bind(request,raw)
             actor_cache={}
+            count=bind_checkpoint_symbolic_recognition_targets(request,response,self.owner,actor_cache)
+            if count:rec["prospective_symbolic_recognition_target_count"]=count
             rec["prospective_expectation_source_count"]=bind_checkpoint_expectation_sources(request,response,self.owner,actor_cache)
             pair_count=bind_checkpoint_material_cultural_pairs(request,response,self.owner,actor_cache)
             if pair_count:rec["prospective_material_cultural_pair_count"]=pair_count
