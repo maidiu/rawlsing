@@ -6,6 +6,8 @@ import hashlib,json
 from um_sorok_organism.semantics import CallbackLLMProvider,ValidatingSemanticService
 from um_sorok_organism.constitution import materialize,actor_access,compose
 from um_sorok_organism.expectation_afterlife import lived_affect_standing
+from um_sorok_organism.historical_formation import historical_form_standing
+from um_sorok_organism.development import InvalidDevelopment
 from copy import deepcopy
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -26,12 +28,18 @@ if gitblob("tests/test_h39_m2_dependent_mobility.py")!="d4734db0be8b0929336a376a
 
 class DependentCulturalContact(unittest.TestCase):
     def test_same_other_singing_distinct_child_material_arrival_and_personal_reception(self):
-        for mode in ('audible','blocked_sound','route_denied'):
+        contrast=[]
+        for mode in ('audible','audible_decline','blocked_sound','route_denied'):
             with self.subTest(mode=mode),TemporaryDirectory() as d:
                 db=str(Path(d)/'life');ctl={'phase':'feed','offers':[]}
                 def model(task,p):
                     if task=='expression':return {'task':task,'surface':'Ordinary life.'}
-                    if task=='actor_attempt':return {'task':task,'action':'REFUSE' if p.get('requesting_actor') else 'WAIT'}
+                    if task=='actor_attempt':
+                        if ctl['phase']=='later' and p['actor']['id']=='nadia':
+                            options=[q for q in p['practical_options'] if q['operation']=='ORIENT' and q.get('project_id')=='listen-again']
+                            ctl['later_options']=deepcopy(options)
+                            if options:return {'task':task,'practical_option_id':options[0]['option_id']}
+                        return {'task':task,'action':'REFUSE' if p.get('requesting_actor') else 'WAIT'}
                     self.assertEqual(task,'development')
                     if p['actor']['id']=='nadia':
                         rows=p.get('historically_possible_lived_affects',[])
@@ -49,6 +57,19 @@ class DependentCulturalContact(unittest.TestCase):
                                 'perceived_cues':p.get('experience',{}).get('perceived_cues',[]),
                                 'lived_affects':rows,
                                 'offer_counts':{k:len(v) for k,v in p.items() if k.startswith('historically_possible') and isinstance(v,list) and v}})
+                        if ctl['phase']=='orient' and ctl.get('child_source') and (mode=='audible' or ctl.get('forge')):
+                            exp=p['experience']
+                            sign,=[q for q in exp['perceived_cues'] if q.get('kind')=='performed_orient' and q.get('source_actor')=='nadia']
+                            presence,=[q for q in exp['perceived_cues'] if q.get('kind')=='coactor_present' and q.get('source_actor')=='neighbor']
+                            return {'task':task,'candidates':[{'kind':'ADD_FORM',
+                                'formation_basis':{'experience_ref':exp['ref'],'cue_refs':[sign['id'],presence['id']],
+                                    'prior_episode_refs':['invented-episode'] if ctl.get('forge') else [ctl['child_source']],
+                                    'source_form_refs':[]},
+                                'form':{'id':'listen-again-form','kind':'MEDIATOR','content':'This earlier received expression becomes a particular possibility for renewed attention.',
+                                    'cues':['neighbor'],'enables':['ORIENT'],'scope':{'locations':['workshop']}},
+                                'new_undertaking':{'id':'listen-again','object':'Return to this expressive presence',
+                                    'motive':'Renewed attention toward an experienced possibility, not inferred conscious reason',
+                                    'means':['ORIENT'],'priority':.7}}]}
                     return {'task':task,'candidates':[]}
                 svc=ValidatingSemanticService(CallbackLLMProvider(model));r=ConstitutiveRuntime(db,semantic=svc)
                 try:
@@ -103,6 +124,23 @@ class DependentCulturalContact(unittest.TestCase):
                         crossing,'free-song',window,4)
                     basis=actual(w);received=lived()
                     ctl['phase']='orient'
+                    contact=received.get('own_received_cultural_contact') if received else None
+                    self.assertEqual(bool(contact),mode.startswith('audible'))
+                    ctl['child_source']=None
+                    if contact:
+                        eps=[e for e in r.ledger.actor('nadia')[1]['lived_genesis_episodes']
+                            if e['experience_ref']==contact['own_experience_ref'] and
+                            any(q.get('source_actor')=='neighbor' and q.get('kind')=='performed_sing'
+                                for q in e.get('personally_perceived_sign_sources',[]))]
+                        self.assertEqual(len(eps),1)
+                        ctl['child_source']=eps[0]['id']
+                    pre=hashlib.sha256(json.dumps(w,sort_keys=True).encode()).hexdigest()
+                    if mode=='audible':
+                        snap=(r.ledger.world(),r.ledger.actors(),r.ledger.events())
+                        ctl['forge']=True
+                        with self.assertRaises(InvalidDevelopment):r.step('nadia',requested_action='ORIENT')
+                        self.assertEqual((r.ledger.world(),r.ledger.actors(),r.ledger.events()),snap)
+                        ctl['forge']=False
                     x=r.step('nadia',requested_action='ORIENT')
                     self.assertEqual(x['status'],'PERFORMED')
                     child=r.ledger.actor('nadia')[1];w=world()
@@ -116,12 +154,33 @@ class DependentCulturalContact(unittest.TestCase):
                         'prior_affects_recruited':sorted(root_ids&active),
                         'child_location':child['location'],'orientation_status':x['status'],
                         'development_packets':ctl['offers']},sort_keys=True),flush=True)
+                    formed='listen-again-form' in child['forms']
+                    self.assertEqual(formed,mode=='audible')
+                    if formed:
+                        form=child['forms']['listen-again-form']
+                        self.assertTrue(historical_form_standing(child,form))
+                        bad=deepcopy(child)
+                        bad['lived_genesis_episodes']=[e for e in bad['lived_genesis_episodes'] if e['id']!=ctl['child_source']]
+                        self.assertFalse(historical_form_standing(bad,form))
+                        for f in roots:self.assertTrue(lived_affect_standing(materialize(bad,w),f))
+                    checkpoint=(r.ledger.world(),r.ledger.actors(),r.ledger.events())
+                    r.close();r=ConstitutiveRuntime(db,semantic=svc)
+                    self.assertEqual((r.ledger.world(),r.ledger.actors(),r.ledger.events()),checkpoint)
+                    ctl['phase']='later';later=r.step('nadia')
+                    self.assertEqual((later['attempt'],later['status']),('ORIENT' if formed else 'WAIT','PERFORMED'))
+                    self.assertEqual(bool(ctl['later_options']),formed)
+                    w=world()
+                    row={'mode':mode,'preworld':pre,'qualified_source':ctl['child_source'],
+                        'formation':formed,'later_attempt':later['attempt'],'later_status':later['status'],
+                        'later_options':ctl['later_options'],'forged_episode_refused_atomically':mode=='audible'}
+                    contrast.append(row)
+                    print('MINE_CULTURAL_FORMATION_CONTINUATION',json.dumps(row,sort_keys=True),flush=True)
                     ctl['phase']='quiet'
                     if mode=='route_denied':
                         self.assertIsNone(basis);self.assertIsNone(received)
                     else:
                         self.assertEqual(received['actual_material_course_analyst_only'],basis)
-                        self.assertEqual(received['own_received_cultural_contact'] is not None,mode=='audible')
+                        self.assertEqual(received['own_received_cultural_contact'] is not None,mode.startswith('audible'))
                         self.assertEqual(received['own_transport_receipt']['actor'],'nadia')
                         self.assertIsNotNone(received['own_transport_receipt']['own_participated_receipt_ref'])
                         self.assertFalse(any(e['actor']=='nadia' and e['action'] in ('MOVE','SING') for e in w['public_history']))
@@ -139,5 +198,7 @@ class DependentCulturalContact(unittest.TestCase):
                     self.assertEqual((r.ledger.world(),r.ledger.actors()),snap)
                     self.assertEqual(lived(),final);self.assertTrue(r.verify()['valid'])
                 finally:r.close()
+        self.assertEqual(contrast[0]['preworld'],contrast[1]['preworld'])
+        self.assertEqual([x['later_attempt'] for x in contrast],['ORIENT','WAIT','WAIT','WAIT'])
 
 if __name__=='__main__':unittest.main(verbosity=2)
