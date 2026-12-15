@@ -66,8 +66,9 @@ def secure(study, joined, premise, demands, *, minimum, admitted, offers=(),
            withdrawn=(), history_budget=128, budget=128, cell_budget=65536):
     import z3 as z
     from mastra.horizon import Horizon, Notice, Strategy, _instructions
-    from mastra.participation import _bind, _slots, _assignment, _Failures, _check, _counts
-    from mastra.families import Event, Held, Inconsistent, _system, separating_sets
+    from mastra.participation import _bind
+    from mastra.families import Held
+    from C33_BLOCK_LAW import Block,solve
     from exposure import validate_exposures, exposure_signature
     joined, admitted = tuple(joined),frozenset(admitted)
     demands = {k:tuple(tuple(path) for path in paths) for k,paths in demands.items()}
@@ -121,55 +122,28 @@ def secure(study, joined, premise, demands, *, minimum, admitted, offers=(),
     by_scope={j.field.scope:j for j in joined}
     histories=tuple((f.scope,f.prefix,exposure_signature(
         by_scope[f.prefix.record.scope].history.exposures,f.prefix.occurred)) for f in h.fields)
-    queries=tuple(Event(a,frozenset()) for a in (focus,*offers))
-    def law():
-        rules,marginal,_,size,_=_system(domains,basis,bounds,queries,cell_budget//2)
-        return rules,marginal(focus),tuple(map(marginal,offers)),size
-    left,x,a,size=law(); right,y,b,_=law()
-    outer,inner=z.Solver(),z.Solver()
-    for solver in (outer,inner): solver.set(timeout=10000)
-    outer.add(*left,*right)
-    if _check(outer)==z.unsat: raise Inconsistent('no common finite cohort')
     choices={(i,k):v for i,row in enumerate(h.rows) for k,v in row.items()}
-    slots={}
-    for i,f in enumerate(h.fields):
-        m=by_scope[f.prefix.record.scope].correspondence
-        for bearer,links in _slots(f,m,focus,x).items():
-            slots.setdefault(bearer,[]).extend(((i,k),cells) for k,cells in links)
-    if len(slots)*len(x)>cell_budget: raise Held('common cohort assignment exceeds budget')
+    block=Block('common',study,tuple(zip(roots,models)),tuple(
+        (i,f,by_scope[f.prefix.record.scope].correspondence) for i,f in enumerate(h.fields)))
     conditions=list(h.solver.assertions())
     conditions.extend(z.Not(h.controls[v]) for v in withdrawn if v in h.controls)
     same={r:z.And(*(z.Or(*(z.And(*(row[k] for k in p)) for p in paths))
                     for row in h.rows)) for r,paths in demands.items()}
     conditions.append(z.AtLeast(*same.values(),minimum))
-    guarded={r:[(k,c,True) for k,c in links] for r,links in slots.items()}
-    placed,usage=_assignment(conditions,choices,guarded,x)
-    outer.add(*conditions,*(usage[c]<=x[c] for c in x))
-    inner.add(*conditions,*(usage[c]<=y[c] for c in y))
-    sources=tuple(dict.fromkeys(b.source for b in bounds))
-    def finish(conclusion,possible=None,excluded=None,packages=(),counterexamples=(),schedules=0):
-        if before!=(study.evidence(),tuple((a,study.refs[a],study.meanings[a]) for a in focus)):
-            raise Held('changed retained evidence or interpretation')
-        return Result(premise,h.scope,material,histories,focus,conclusion,possible,excluded,
-                      packages,counterexamples,2*size,schedules,sources)
-    if _check(outer)==z.unsat:
-        return finish('IMPOSSIBLE')
-    m=outer.model()
-    def true(t): return z.is_true(m.eval(t,model_completion=True))
-    strategy=Strategy(frozenset(v for v,t in h.controls.items() if true(t)),tuple(
-        tuple((k,f.rules[k].source) for k,t in row.items() if true(t))
-        for f,row in zip(h.fields,h.rows)))
-    witness=PolicyWitness(_counts(x,m),{r:c for r,row in placed.items() for c,t in row.items() if true(t)},
-                          tuple(r for r,t in same.items() if true(t)),strategy,_instructions(h,strategy))
-    failures=_Failures(outer,inner,y,slots,choices,budget)
-    if failures.check()==z.unsat:
-        return finish('ALL_COHORTS',witness,schedules=failures.schedules)
-    excluded=_counts(y,failures.model())
-    agreed=tuple(z.And(*(p[c]==q[c] for c in p)) for p,q in zip(a,b))
-    def pair(m):
-        return tuple((_counts(t,m),tuple(_counts(u,m) for u in margins))
-                     for t,margins in ((x,a),(y,b)))
-    rejected,sets,_=separating_sets(failures,agreed,pair,budget)
-    if sets is None: raise Held('incomplete common-cohort observation search')
-    packages=tuple(tuple(offers[i] for i in sorted(keys)) for keys in sets)
-    return finish('DEPENDS_ON_COHORT',witness,excluded,packages,rejected,failures.schedules)
+    def untag(counts): return {c:n for (_,c),n in counts.items()}
+    def witness(counts,assignment,m):
+        def true(t): return z.is_true(m.eval(t,model_completion=True))
+        strategy=Strategy(frozenset(v for v,t in h.controls.items() if true(t)),tuple(
+            tuple((k,f.rules[k].source) for k,t in row.items() if true(t))
+            for f,row in zip(h.fields,h.rows)))
+        return PolicyWitness(untag(counts),{r:c for r,(_,c) in assignment.items()},
+                             tuple(r for r,t in same.items() if true(t)),strategy,_instructions(h,strategy))
+    r=solve((block,),conditions,choices,offers=tuple(('common',q) for q in offers),
+            budget=budget,cell_budget=cell_budget,on_possible=witness)
+    if before!=(study.evidence(),tuple((a,study.refs[a],study.meanings[a]) for a in focus)):
+        raise Held('changed retained evidence or interpretation')
+    counterexamples=tuple((d,tuple((untag(t),m) for t,m in pair)) for d,pair in r.counterexamples)
+    return Result(premise,h.scope,material,histories,focus,r.conclusion,r.possible,
+                  None if r.excluded is None else untag(r.excluded),
+                  tuple(tuple(q for _,q in package) for package in r.packages),
+                  counterexamples,r.cells,r.schedules,tuple(s for _,s in r.sources))
