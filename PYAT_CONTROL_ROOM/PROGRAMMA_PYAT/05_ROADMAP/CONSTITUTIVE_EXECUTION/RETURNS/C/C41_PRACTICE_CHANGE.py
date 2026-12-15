@@ -87,6 +87,17 @@ class Continuation:
 
 
 @dataclass(frozen=True)
+class ChoiceInformation:
+    """Hypothetical disclosure at the later historical cut, not an acquisition."""
+    premise: Premise
+    offers: tuple[MaterialOffer | ParticipantOffer, ...]
+    available_at: int
+    audience: str
+    warrant: str
+    package_budget: int = 32
+
+
+@dataclass(frozen=True)
 class ContinuationChoice:
     """Disjunction of independently admitted courses under one institution.
 
@@ -98,6 +109,7 @@ class ContinuationChoice:
     warrant: str
     route_budget: int = 128
     coverage_budget: int = 0
+    information: ChoiceInformation | None = None
 
 
 def _course_members(course):
@@ -120,6 +132,16 @@ def _validate_continuation(course,premise,admitted):
         for _,member in course.courses: _validate_continuation(member,premise,admitted)
         if len({frozenset(c.withdrawn) for _,c in course.courses})!=1:
             raise Held('choice menu cannot vary independent controller withdrawal')
+        spec=course.information
+        if spec is not None and (type(spec) is not ChoiceInformation or spec not in admitted
+                or spec.premise!=premise or type(spec.available_at) is not int
+                or spec.available_at!=premise.arms[1].record.through
+                or not spec.audience or not spec.warrant or not course.coverage_budget
+                or type(spec.package_budget) is not int or spec.package_budget<1
+                or type(spec.offers) is not tuple or len(set(spec.offers))!=len(spec.offers)
+                or any(type(o) not in (MaterialOffer,ParticipantOffer) or o.arm!=1
+                       or o not in admitted or not o.warrant for o in spec.offers)):
+            raise Held('unadmitted predecision choice information')
     elif (course.model not in admitted or not course.same_profile or not course.demand
           or len(set(course.demand))!=len(course.demand)
           or len(set(course.withdrawn))!=len(course.withdrawn)):
@@ -204,10 +226,59 @@ class SignatureCoverage:
 
 
 @dataclass(frozen=True)
+class ChoiceInformationClass:
+    answers: tuple
+    common_members: tuple[str, ...]
+
+
+@dataclass(frozen=True)
+class ChoiceInformationPackage:
+    offers: tuple
+    classes: tuple[ChoiceInformationClass, ...]
+    sufficient: bool
+
+
+@dataclass(frozen=True)
+class ChoiceInformationResult:
+    minimal: tuple[ChoiceInformationPackage, ...]
+    maximal_failures: tuple[ChoiceInformationPackage, ...]
+    packages_tested: int
+    quantifier: str = 'FORALL_OBSERVATION_CLASSES_EXISTS_MEMBER_FORALL_CLASS_PASTS_EXISTS_ROUTE'
+    grade: str = 'HYPOTHETICAL_TIMELY_INFORMATION_NOT_ACQUIRED_OR_COMMON_ROUTE'
+
+
+def _choice_information(spec,rows):
+    """Reuse incumbent monotone boundary over exact observation classes.
+
+    Within a class intersect feasible member sets, not pairwise overlap.
+    The selected member may still require a different route per past.
+    """
+    from mastra.predict import monotone_boundary
+    cache={}
+    def evaluate(indices):
+        if indices in cache: return cache[indices]
+        if len(cache)>=spec.package_budget: return None
+        classes={}
+        for values,members in rows:
+            key=tuple(values[i] for i in indices)
+            if key in classes: classes[key].intersection_update(members)
+            else: classes[key]=set(members)
+        result=tuple(ChoiceInformationClass(k,tuple(sorted(v)))
+                     for k,v in sorted(classes.items(),key=lambda x:repr(x[0])))
+        package=ChoiceInformationPackage(tuple(spec.offers[i] for i in indices),result,
+                                         bool(result) and all(c.common_members for c in result))
+        cache[indices]=package; return package
+    good,bad,pending=monotone_boundary(tuple(range(len(spec.offers))),evaluate,lambda p:p.sufficient)
+    if pending is not None: raise Held('incomplete predecision information search')
+    return ChoiceInformationResult(tuple(v for _,v in good),tuple(v for _,v in bad),len(cache))
+
+
+@dataclass(frozen=True)
 class CourseCoverage:
     signatures: tuple[SignatureCoverage, ...]
     states_checked: int
     quantifier: str = 'FORALL_COMPATIBLE_PROJECTED_PASTS_EXISTS_CONTINUATION'
+    information: ChoiceInformationResult | None = None
 
 
 @dataclass(frozen=True)
@@ -333,6 +404,8 @@ def _compare(studies,fields,premise,*,admitted,offers,history_budget,
             or any(type(n) is not int or n<1 for n in (history_budget,pattern_budget,budget,cell_budget))):
         raise Held('unadmitted dated comparative premise')
     if course is not None: _validate_continuation(course,premise,admitted)
+    info=course.information if type(course) is ContinuationChoice else None
+    if info is not None: probes=tuple(dict.fromkeys((*probes,*info.offers)))
     relations={}
     if menu is not None:
         if (menu not in admitted or not menu.warrant or len(menu.candidates)!=2
@@ -596,7 +669,7 @@ def _compare(studies,fields,premise,*,admitted,offers,history_budget,
     coverage=None
     if future_assertions:
         historical=z.Solver(); historical.set(timeout=10000)
-        hist,_,hs,he=compile_pair(historical,include_future=False)
+        hist,hmargins,hs,he=compile_pair(historical,include_future=False)
         hf=flags(historical,hist); historical.add(he)
         extension=z.Solver(); extension.set(timeout=10000); extension.add(*future_assertions)
         def projection(rows,switches):
@@ -605,7 +678,11 @@ def _compare(studies,fields,premise,*,admitted,offers,history_budget,
         hp,fp=projection(hist,hs),projection(local,selectors)
         if hp.keys()!=fp.keys(): raise Held('historical projection changed in continuation')
         possible={(w.pair,w.identity,w.comparison.pattern) for w in alternatives}
-        checked=0; rows={}
+        checked=0; rows={}; info_rows=[]
+        members={}
+        if info is not None:
+            for key,_ in course.courses:
+                members[key]=z.Or(*(v for v,(_,_,which) in zip(local[1][2],local[1][3]) if which==key))
         while _check(historical)==z.sat:
             if checked>=course.coverage_budget:
                 raise Held('incomplete historical continuation coverage')
@@ -613,17 +690,30 @@ def _compare(studies,fields,premise,*,admitted,offers,history_budget,
             signature=(w.pair,w.identity,w.comparison.pattern)
             state=tuple((k,m.eval(v,model_completion=True).as_long()) for k,v in hp.items())
             checked+=1
-            # Existence per signature is known from the ordinary course read.
-            # One counterhistory settles the negative universal side for it.
-            if signature not in possible or _check(extension,*(fp[k]==n for k,n in state))==z.unsat:
+            fixed=tuple(fp[k]==n for k,n in state)
+            if info is not None:
+                support=frozenset(k for k,v in members.items() if _check(extension,v,*fixed)==z.sat)
+                values=tuple(tuple((k,int(truth(m,v)) if type(o) is MaterialOffer
+                                      else m.eval(v,model_completion=True).as_long())
+                                   for k,v in hmargins[o].items()) for o in info.offers)
+                info_rows.append((values,support))
+                blocked=not support
+            else:
+                blocked=signature not in possible or _check(extension,*fixed)==z.unsat
+            if blocked:
                 rows[signature]=SignatureCoverage(signature,
                     'SOME_PASTS_SUPPORT_CONTINUATION' if signature in possible else 'NO_PAST_SUPPORTS_CONTINUATION',state)
-                historical.add(z.Or(*(v!=truth(m,v) for v in indicators(hf,hs))))
+                if info is None:
+                    # One counterhistory settles universal failure; an info
+                    # inquiry instead needs every compatible projected past.
+                    historical.add(z.Or(*(v!=truth(m,v) for v in indicators(hf,hs))))
+                    continue
             else:
-                rows[signature]=SignatureCoverage(signature,'EVERY_PAST_SUPPORTS_CONTINUATION')
-                historical.add(z.Or(*(hp[k]!=n for k,n in state)))
+                rows.setdefault(signature,SignatureCoverage(signature,'EVERY_PAST_SUPPORTS_CONTINUATION'))
+            historical.add(z.Or(*(hp[k]!=n for k,n in state)))
         if not possible<=rows.keys(): raise Held('continuation coverage lost supported signature')
-        coverage=CourseCoverage(tuple(rows[k] for k in sorted(rows,key=repr)),checked)
+        coverage=CourseCoverage(tuple(rows[k] for k in sorted(rows,key=repr)),checked,
+                                information=_choice_information(info,info_rows) if info is not None else None)
     if any(capture(s)!=a.snapshot for s,a in zip(studies,premise.arms)):
         raise Held('changed comparative evidence during inquiry')
     identification = ('NO_SURVIVING_HYPOTHESIS' if not alternatives else
@@ -939,9 +1029,21 @@ def read_modeled_course_context(context):
             # a positive witness alone never certifies universal coverage.
             state=cover.get(k,('EXISTENTIAL_ONLY' if possible else 'NO_PAST_SUPPORTS_CONTINUATION'))
             grades.append({'signature':ids[k],'possible':possible,'historical_coverage':state})
-        rows.append({'course_key':name,'state':row.state,'signatures':grades,
-                     **({'alternative_course_keys':[k for k,_ in course.courses]}
-                        if type(course) is ContinuationChoice else {})})
+        item={'course_key':name,'state':row.state,'signatures':grades,
+              **({'alternative_course_keys':[k for k,_ in course.courses]}
+                 if type(course) is ContinuationChoice else {})}
+        if type(course) is ContinuationChoice and course.information is not None:
+            analysis=coverage.information if coverage is not None else None
+            if analysis is None:
+                item['choice_information']={'state':'NO_COMPATIBLE_CONTINUATION_OR_HYPOTHESIS'}
+            else:
+                index={o:i for i,o in enumerate(course.information.offers)}
+                item['choice_information']={
+                    'state':'SUFFICIENT_PACKAGES' if analysis.minimal else 'NO_SUFFICIENT_PACKAGE',
+                    'quantifier':analysis.quantifier,'grade':analysis.grade,
+                    'offer_identity_scope':'THIS_INQUIRY_ONLY',
+                    'minimal_packages':[[index[o] for o in p.offers] for p in analysis.minimal]}
+        rows.append(item)
     return {'grade':'MODELED_COURSE_RESEARCH_CONTEXT_ONLY',
             'inquiry':scope.name,'signature_identity_scope':'THIS_INQUIRY_ONLY',
             'historical_disposition':result.historical.disposition,
