@@ -42,8 +42,9 @@ class Result:
 def reach(studies,field,premise,demands,*,minimum,admitted,offers=(),withdrawn=(),
           record=None,budget=128,cell_budget=65536):
     import z3 as z
-    from mastra.families import Held, Inconsistent, Event, _system, separating_sets
-    from mastra.participation import _bind, _slots, _assignment, _Failures, _check, _counts, _validate_record
+    from mastra.families import Held
+    from mastra.participation import _check, _validate_record
+    from C33_BLOCK_LAW import Block,solve
     admitted=frozenset(admitted)
     demands={k:tuple(tuple(path) for path in paths) for k,paths in demands.items()}
     offers=tuple(dict.fromkeys((name,tuple(axes)) for name,axes in offers))
@@ -66,8 +67,7 @@ def reach(studies,field,premise,demands,*,minimum,admitted,offers=(),withdrawn=(
     if record is not None: material.extend(choices[k]==v for k,v in record.decisions)
     material.extend(z.Not(choices[k]) for k,v in field.rules.items()
                     if k not in field.committed and withdrawn.intersection(v.veto))
-    outer,inner=z.Solver(),z.Solver()
-    for solver in (outer,inner): solver.set(timeout=10000)
+    inner=z.Solver(); inner.set(timeout=10000)
     inner.add(*material)
     if _check(inner)==z.unsat: raise Held('inconsistent material restriction')
     roles=[]
@@ -83,69 +83,10 @@ def reach(studies,field,premise,demands,*,minimum,admitted,offers=(),withdrawn=(
         else: hi=mid-1
     capacity=lo
     material.append(z.AtLeast(*roles,minimum))
-    x,y,slots,placed,usage,am,bm={},{},{},{},{},{},{}
-    focus_by_pool=[]; snapshots=[]; frames=set(); used_bearers=set(); sources=[]; size=0; assignment_size=0
-    def snapshot(study,focus):
-        basis,domains,bounds=study.evidence()
-        return basis,{k:tuple(v) for k,v in domains.items()},tuple(bounds),tuple(
-            (a,study.refs[a],study.meanings[a]) for a in focus)
-    for pool in premise.pools:
-        name,model=pool.name,pool.correspondence
-        study=studies[name]
-        declared=tuple(a for a,_,_ in model.axes)
-        old=snapshot(study,declared)
-        basis,domains,bounds,_=old
-        focus=_bind(study,field,model,basis,domains)
-        if basis.frame[0] in frames: raise Held('same membership must use one qualified cohort')
-        frames.add(basis.frame[0]); focus_by_pool.append((name,basis,focus))
-        snapshots.append((study,focus,old))
-        bearers={l.bearer for l in model.links}
-        if used_bearers & bearers: raise Held('one bearer cannot consume two unlinked pools')
-        used_bearers.update(bearers)
-        local_offers=tuple(axes for key,axes in offers if key==name)
-        for axes in local_offers:
-            study._roles(axes)
-            if not axes or not set(axes)<=domains.keys(): raise Held('unbound local offer')
-        queries=tuple(Event(a,frozenset()) for a in (focus,*local_offers))+tuple(l.profile for l in model.links)
-        def law():
-            rules,marginal,_,cost,_=_system(domains,basis,bounds,queries,cell_budget//2-size)
-            return rules,marginal(focus),tuple(map(marginal,local_offers)),cost
-        left,u,a,cost=law(); right,v,b,cost2=law()
-        if cost!=cost2: raise Held('unmatched law compilation')
-        size+=cost
-        outer.add(*left,*right); inner.add(*left,*right)
-        local_slots=_slots(field,model,focus,u)
-        # Compile only within each pool, so no cross-product of frame cells.
-        tagged={(name,c):t for c,t in u.items()}
-        tagged_slots={r:[(k,{(name,c) for c in cells}) for k,cells in links]
-                      for r,links in local_slots.items()}
-        assignment_size+=len(tagged_slots)*len(tagged)
-        if assignment_size>cell_budget: raise Held('partitioned assignment exceeds budget')
-        loc_p,loc_u=_assignment(material,choices,{r:[(k,c,True) for k,c in links]
-                                for r,links in tagged_slots.items()},tagged)
-        x.update(tagged); y.update({(name,c):t for c,t in v.items()})
-        slots.update(tagged_slots); placed.update(loc_p); usage.update(loc_u)
-        am.update(zip(((name,q) for q in local_offers),a)); bm.update(zip(((name,q) for q in local_offers),b))
-        sources.extend((name,w.source) for w in bounds)
-    if set(am)!=set(offers): raise Held('offer outside staffing partition')
-    if _check(outer)==z.unsat: raise Inconsistent('inconsistent local empirical family')
-    outer.add(*material,*(usage[c]<=x[c] for c in x))
-    inner.add(*material,*(usage[c]<=y[c] for c in y))
-    def finish(conclusion,possible=None,excluded=None,packages=(),counterexamples=(),schedules=0):
-        if any(snapshot(s,f)!=old for s,f,old in snapshots): raise Held('changed retained evidence or interpretation')
-        return Result(premise,tuple(focus_by_pool),conclusion,(capacity,capacity),possible,excluded,
-                      packages,counterexamples,2*size,schedules,tuple(dict.fromkeys(sources)))
-    if _check(outer)==z.unsat: return finish('IMPOSSIBLE')
-    m=outer.model()
-    possible=(_counts(x,m),tuple(k for k,v in choices.items() if z.is_true(m.eval(v))),
-              {r:c for r,row in placed.items() for c,v in row.items() if z.is_true(m.eval(v))})
-    failures=_Failures(outer,inner,y,slots,choices,budget)
-    if failures.check()==z.unsat: return finish('ALL_COHORTS',possible,schedules=failures.schedules)
-    excluded=_counts(y,failures.model())
-    agreed=tuple(z.And(*(am[q][c]==bm[q][c] for c in am[q])) for q in offers)
-    def witness(m):
-        return tuple((_counts(t,m),tuple(_counts(margins[q],m) for q in offers)) for t,margins in ((x,am),(y,bm)))
-    rejected,sets,_=separating_sets(failures,agreed,witness,budget)
-    if sets is None: raise Held('incomplete partitioned observation search')
-    packages=tuple(tuple(offers[i] for i in sorted(keys)) for keys in sets)
-    return finish('DEPENDS_ON_COHORT',possible,excluded,packages,rejected,failures.schedules)
+    blocks=tuple(Block(p.name,studies[p.name],((field,p.correspondence),),
+                       ((None,field,p.correspondence),)) for p in premise.pools)
+    def witness(counts,assignment,m):
+        return counts,tuple(k for k,v in choices.items() if z.is_true(m.eval(v))),assignment
+    r=solve(blocks,material,choices,offers=offers,budget=budget,cell_budget=cell_budget,on_possible=witness)
+    return Result(premise,r.focus,r.conclusion,(capacity,capacity),r.possible,r.excluded,
+                  r.packages,r.counterexamples,r.cells,r.schedules,r.sources)
