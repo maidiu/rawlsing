@@ -79,3 +79,38 @@ def test_records_and_practical_news_are_different():
     # With money to prepare both filings, learning at validation still suffices.
     assert len(ask(estates((1,),coin=2),3).sufficient)==2
     assert ask(estates((1,)),2,budget=1).unfinished is not None
+
+
+def test_nonlocal_change_without_pairwise_disagreement():
+    from mastra.charters import Correspondence,changes
+    x,y = ("circle","minutes"),("parish","ticket")
+    def record(t,ref):
+        d = Document(ref,"town",t.day,str(t))
+        return d,Interpretation(ref,d.text,"generated transcript",t)
+    def compare(days,extra=None,budget=8):
+        dockets,tallies,admitted = [],[],[]
+        for day in days:
+            h = Register("town","term","hall","seal",day,"one recognized item suffices",(),1)
+            items = {1:(x,y),2:(x,),3:(y,)}[day]
+            case = record(Ruling("hall","seal",day,items,day==1),f"ruling-{day}")
+            cases = [case]
+            if day==2 and extra is not None:
+                cases.append(record(Ruling("hall","seal",day,(y,),extra),"middle"))
+            # Dated inventory names both items, leaves all counts open.
+            tally = record(Tally("hall","seal",day,(x,y),(0,1,2)),f"list-{day}")
+            dockets.append(Docket(h,tuple(cases)))
+            tallies.append(tally)
+            admitted.extend((h,*cases,tally))
+        link = Correspondence(tuple((d.register,(x,y)) for d in dockets),
+                              "same two credential functions on the three rolls")
+        return changes(site="town",edition="term",as_of=3,dockets=dockets,tallies=tallies,
+                       admitted=(*admitted,link),correspondence=link,budget=budget)
+    for days in ((1,2),(2,3),(1,3)):
+        assert compare(days).schedules==(frozenset(),)
+    history = compare((1,2,3))
+    assert history.conflicts==((0,2),) and history.schedules==(frozenset({0}),frozenset({1}))
+    for gaps,rows in zip(history.schedules,history.witnesses):
+        assert gaps=={i for i,(a,b) in enumerate(zip(rows,rows[1:])) if a!=b}
+    assert compare((1,2,3),True).schedules==(frozenset({1}),)
+    assert compare((1,2,3),False).schedules==(frozenset({0}),)
+    assert compare((1,2,3),budget=1).schedules is None

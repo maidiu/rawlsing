@@ -25,20 +25,7 @@ class Histories:
     basis: str
 
 
-def reconstruct(documents, readings, *, admitted, site, edition, as_of, stocks,
-                demands, dockets, tallies=(), committed=(), budget=128):
-    """Invert one or more registers, then resolve all uses of a law together.
-
-    Positive decisions require at least one item to suffice by itself.
-    Negative decisions exclude every presented item. A separate Tally
-    can couple item recognitions. The enumerated vocabulary consists of
-    items actually named in the registers or tallies.
-    """
-    documents,readings = list(documents),list(readings)
-    dockets,tallies,admitted = tuple(dockets),tuple(tallies),frozenset(admitted)
-    demands = tuple(dict.fromkeys(demands))
-    if not dockets or not demands or type(budget) is not int or budget<1:
-        raise Held("demand, decision evidence and finite history budget required")
+def _registers(documents,admitted,site,edition,as_of,dockets,tallies):
     by_ref = {}
     def locate(d):
         if d.ref in by_ref and by_ref[d.ref]!=d:
@@ -86,6 +73,24 @@ def reconstruct(documents, readings, *, admitted, site, edition, as_of, stocks,
     if not bits:
         raise Held("no named recognitions")
 
+    return solver,bits,origins,by_ref
+
+
+def reconstruct(documents, readings, *, admitted, site, edition, as_of, stocks,
+                demands, dockets, tallies=(), committed=(), budget=128):
+    """Invert one or more registers, then resolve all uses of a law together.
+
+    Positive decisions require at least one item to suffice by itself.
+    Negative decisions exclude every presented item. A separate Tally
+    can couple item recognitions. The enumerated vocabulary consists of
+    items actually named in the registers or tallies.
+    """
+    documents,readings = list(documents),list(readings)
+    dockets,tallies,admitted = tuple(dockets),tuple(tallies),frozenset(admitted)
+    demands = tuple(dict.fromkeys(demands))
+    if not dockets or not demands or type(budget) is not int or budget<1:
+        raise Held("demand, decision evidence and finite history budget required")
+    solver,bits,origins,by_ref = _registers(documents,admitted,site,edition,as_of,dockets,tallies)
     # Do not add a second version of an already documented live law.
     # An independent confirmed observation also constrains the same bit.
     bound = {}
@@ -251,3 +256,84 @@ def provision(family, demands, *, offices, correspondence, disclosures,
     good,bad,todo = monotone_boundary(tuple(range(len(disclosures))),assess,
                                        lambda s:s.guaranteed_same==len(demands))
     return Provision(disclosures,good,bad,todo,len(cache))
+
+
+@dataclass(frozen=True)
+class Correspondence:
+    """Column i compares specific credentials across separately dated regimes."""
+    columns_by_register: tuple  # ordered pairs (Register, tuple of credential pairs)
+    warrant: str
+
+
+@dataclass(frozen=True)
+class Changes:
+    correspondence: Correspondence
+    evidence: tuple
+    conflicts: tuple
+    # Indices of adjacent gaps, indexed from zero. All inclusion minima.
+    schedules: tuple | None
+    # A full recognition history for each reported minimum, in column order.
+    witnesses: tuple
+    tests: int
+
+
+def changes(*, site, edition, as_of, admitted, dockets, correspondence,
+            tallies=(), budget=512):
+    """Identify unavoidable policy breaks without forming a product of years.
+
+    Only within-register constraints are licensed. A gap names the whole
+    interval between two observed decisions. No dating inside that gap.
+    """
+    dockets,tallies,admitted = tuple(dockets),tuple(tallies),frozenset(admitted)
+    entries = correspondence.columns_by_register
+    if (not correspondence.warrant or correspondence not in admitted
+            or len(entries)<2 or len(entries)!=len(dockets)
+            or {h for h,items in entries}!={d.register for d in dockets}
+            or any(l[0].day>=r[0].day for l,r in zip(entries,entries[1:]))
+            or type(budget) is not int or budget<1):
+        raise Held("explicit ordered regime correspondence required")
+    solver,bits,_,_ = _registers((),admitted,site,edition,as_of,dockets,tallies)
+    columns = []
+    for h,items in entries:
+        if not items or len(items)!=len(entries[0][1]) or len(set(items))!=len(items):
+            raise Held("unmatched regime comparison")
+        row = []
+        for item in items:
+            law = Recognition(h.office,h.slot,*item,h.day,h.day+1,h.veto)
+            if law not in bits:
+                raise Held("unlocated comparison item")
+            row.append(bits[law])
+        columns.append(tuple(row))
+    stable = tuple(z.And(*(x==y for x,y in zip(left,right)))
+                   for left,right in zip(columns,columns[1:]))
+    tests = 0
+    def possible(conditions):
+        nonlocal tests
+        tests += 1
+        result = solver.check(*conditions)
+        if result==z.unknown:
+            raise Held("unresolved policy comparison")
+        return result==z.sat
+    if not possible(()):
+        raise Held("inconsistent within-date evidence")
+    # [left,right] is the first impossible constant interval at this
+    # left endpoint. Remove prefixes until every remaining gap is needed.
+    conflicts = []
+    left = 0
+    for right in range(1,len(entries)):
+        if possible(stable[left:right]):
+            continue
+        while left+1<right and not possible(stable[left+1:right]):
+            left += 1
+        conflicts.append((left,right))
+        left += 1
+    minima = minimal_hits([frozenset(range(i,j)) for i,j in conflicts],budget)
+    witnesses = []
+    for gaps in minima or ():
+        if not possible([x for i,x in enumerate(stable) if i not in gaps]):
+            raise Held("cross-date dependence outside interval model")
+        model = solver.model()
+        witnesses.append(tuple(tuple(z.is_true(model.eval(x,model_completion=True))
+                                     for x in row) for row in columns))
+    return Changes(correspondence,(site,edition,as_of,dockets,tallies),tuple(conflicts),
+                   minima,tuple(witnesses),tests)
