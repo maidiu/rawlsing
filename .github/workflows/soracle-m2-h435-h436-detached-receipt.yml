@@ -1,4 +1,4 @@
-name: M2 H495 RUH trained contribution arrears and standing due boundary
+name: M2 H497 RUH trained contribution arrears and standing due boundary
 on:
   push:
     branches:
@@ -14,14 +14,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 0e7c423542975c79ec5320aa5ee5366f081b8523
+          ref: c10cf54b389af9b9c9dc0474f7a6d29b26cdee63
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - name: exact immutable candidate
         run: |
-          test "$(git rev-parse HEAD)" = 0e7c423542975c79ec5320aa5ee5366f081b8523
+          test "$(git rev-parse HEAD)" = c10cf54b389af9b9c9dc0474f7a6d29b26cdee63
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/ordinary_route_interruptions.py)" = 4f1049ad01e6396d4f2405d976f917318fba77a0
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/ordinary_mobility.py)" = 889ed770a121f23db43cfa10ad223b9dcaa527f1
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py)" = 228a66ac462ff06f11d8a2dd95fca74acfda5a8a
@@ -46,7 +46,7 @@ jobs:
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h475_particular_shortfall.py)" = 519cb5e3de1e62889e01ea3ed35d0875daa2849b
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/historical_social_reproduction.py)" = 8a609d8aaaa0c469e7447fb072c96ad916e3de32
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h477_ruh_material_acquisition.py)" = 036ac66d0c0ad4239b0ed8b9cb0fc27216b8efcf
-          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_ag104r_remunerated_cultural_course.py)" = be0e91853472d00155388629ff7bd8c072a034ea
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_ag104r_remunerated_cultural_course.py)" = b72b4bee2b4ca58271894719498aa509d0817be9
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/expectation_afterlife.py)" = 4050f1300c5420cad88cb5798242bbbde98ed645
       - name: exact native causal tests and mobility cultural regression
         working-directory: SEAM/ORACLE/UM_SOROK_ORGANISM_R3
