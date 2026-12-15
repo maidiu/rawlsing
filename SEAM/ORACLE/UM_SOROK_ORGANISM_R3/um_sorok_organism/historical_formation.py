@@ -571,6 +571,7 @@ def _exercised_apprehension_ancestry_offer(owner,form):
                      'comparison_ref':integration.get('comparison_ref'),
                      'compared_source_events':copy((integration.get('comparison_witness') or {}).get('source_events',[])),
                      'receiving_operation':receiving.get('operation'),'receiving_episode_ref':receiving.get('episode_ref'),
+                     **({'receiving_project_ref':receiving['project_receipt']['project_ref']} if receiving.get('project_receipt') else {}),
                      'location':receiving.get('location'),'exercised_ancestry_depth':depth}
                 content=integration.get('actual_private_articulation')
                 if isinstance(content,str):
@@ -1063,22 +1064,45 @@ def _private_integration_receiving(owner,event,experience):
     ep=_receiving_exercise(owner,event,experience)
     if (not ep or ep.get('actor_felt_attempt') in (None,'WAIT')
             or type(ep.get('clock')) is not int or not isinstance(ep.get('location'),str)
-            or ep.get('selected_project_refs')!=[]
+            or type(ep.get('selected_project_refs')) is not list or len(ep['selected_project_refs'])>1
             or ep.get('selected_addressed_party_ref') is not None
             or ep.get('selected_material_object_ref') is not None):return None
     path=_unique([p for p in _get(owner,'evidence_paths',[]) if p.get('event')==event
                  and p.get('experience_ref')==experience])
     if (not path or path.get('own_action')!=ep['actor_felt_attempt']
-            or path.get('practical_option_ref')!=ep.get('selected_practical_option_ref')):return None
+            or path.get('practical_option_ref')!=ep.get('selected_practical_option_ref')
+            or path.get('selected_project_refs')!=ep['selected_project_refs']):return None
     signs=sorted({s['cue_ref'] for s in ep.get('personally_perceived_sign_sources',[])
         if s.get('source_actor')==_get(owner,'id',_get(owner,'actor'))
         and s.get('kind')=='performed_'+ep['actor_felt_attempt'].lower()
         and isinstance(s.get('cue_ref'),str)
         and s['cue_ref'] in path.get('received_cue_refs',[]) and s['cue_ref'] in ep.get('received_sign_refs',[])})
     if not signs:return None
-    return {'event_ref':event,'experience_ref':experience,'episode_ref':ep['id'],
+    result={'event_ref':event,'experience_ref':experience,'episode_ref':ep['id'],
             'episode_digest':digest(ep),'path_digest':digest(path),'clock':ep['clock'],
             'location':ep['location'],'operation':ep['actor_felt_attempt'],'own_sign_refs':signs}
+    if ep['selected_project_refs']:
+        # Keep own actual activity and its independent project settlement
+        # distinct. This is not a current project capability grant.
+        aid=_get(owner,'id',_get(owner,'actor'));pid=ep['selected_project_refs'][0]
+        op=ep['actor_felt_attempt']
+        purpose='ACTOR_POLICY_SELECTED_PROJECT_COURSE'
+        if (not isinstance(pid,str) or op not in ('WORK','PRACTICE','REST','PLAY')
+                or path.get('purpose_status')!=purpose or path.get('selected_project_refs')!=[pid]
+                or ep['selected_practical_option_ref']!=stable_id('practical_option',
+                    {'actor':aid,'clock':ep['clock']-1,'action':op,'project_ref':pid,
+                     'expected_difference':path.get('anticipated_difference_analytic_only'),'addressed_party_ref':None})):return None
+        project=_unique([p for p in _get(owner,'projects',[]) if p.get('id')==pid])
+        if not project:return None
+        own=_unique([q for q in project.get('operational_history',[]) if q.get('event')==event
+             and q.get('project')==pid and q.get('operation')==op and q.get('performed_status')=='PERFORMED'
+             and q.get('selected_at_actor_attempt') is True and q.get('intent_attribution')==purpose])
+        lived=_unique([q for q in project.get('lived_attempt_history',[]) if q.get('event')==event
+             and q.get('project')==pid and q.get('attempted_operation')==op and q.get('felt')=='SOMATIC_ATTEMPT_ONLY'])
+        if not own or not lived or not set(signs)&set(lived.get('accessible_cue_refs',[])):return None
+        result['project_receipt']={'project_ref':pid,'operational_receipt_digest':digest(own),
+            'lived_receipt_digest':digest(lived),'not_current_permission_or_project_motive':True}
+    return result
 
 
 def exercised_private_integration_sources(owner,event,experience,comparison_ref=None):
@@ -1121,11 +1145,15 @@ def private_integration_formation_standing(owner,formation):
     claim=formation.get('exercised_private_integration_source_ref')
     use=formation.get('exercised_private_integration_use')
     if claim is None and use is None:return True
+    receiving=use.get('receiving') if isinstance(use,dict) else None
+    project=receiving.get('project_receipt') if isinstance(receiving,dict) else None
+    if project is not None and (not isinstance(project,dict) or not isinstance(project.get('project_ref'),str)):return False
     if (not isinstance(claim,str) or not isinstance(use,dict) or claim!=use.get('id')
             or not isinstance(use.get('comparison_ref'),str)
             or not isinstance(use.get('receiving'),dict)
             or use.get('comparison_episode_ref') not in {p.get('ref') for p in formation.get('prior_episodes',[])}
             or formation.get('qualified_operations')!=[use['receiving'].get('operation')]
+            or not set(formation.get('activity_refs',[]))<=({project['project_ref']} if project is not None else set())
             or not {p.get('ref') for p in formation.get('received_signs',[])}&set(use['receiving'].get('own_sign_refs',[]))
             or formation.get('retained_prior_episode_dependency') is not True):return False
     return use in exercised_private_integration_sources(owner,formation.get('event'),
@@ -3021,7 +3049,8 @@ def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_agg
                 and scope=={'locations':[experience['location']]}
                 and triggers<=set().union(*(terms(c) for c in selected))
                 and all({t.casefold() for t in q.get('cue_terms',[])}<=set().union(*(terms(c) for c in selected)) for q in form.get('tendencies',[]))
-                and private is None and symbolic is None and not new_undertaking and not activity_refs
+                and private is None and symbolic is None and not new_undertaking
+                and set(activity_refs)<=({private_integration['receiving']['project_receipt']['project_ref']} if private_integration['receiving'].get('project_receipt') else set())
                 and not directed,
                 'PRIVATE_INTEGRATION_REQUIRES_DISTINCT_LOCAL_RECEIVING_MEANS')
         retain_prior=True
