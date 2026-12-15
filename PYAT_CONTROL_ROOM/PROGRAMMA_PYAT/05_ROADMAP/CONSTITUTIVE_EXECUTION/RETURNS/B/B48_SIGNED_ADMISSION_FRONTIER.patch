@@ -1,0 +1,99 @@
+--- a/rawlsing_next/pre553_universal_world_binding.py
++++ b/rawlsing_next/pre553_universal_world_binding.py
+@@ -957,6 +957,7 @@
+     snapshots: Mapping[str, Any]
+     structural_revision: bool
+     invalid_reason: str | None = None
++    evidence_pins: tuple[Any, ...] = ()
+ 
+ 
+ _PROGRESSIVE_CONTEXTS: dict[str, _ProgressiveWorldContext] = {}
+@@ -1114,6 +1115,50 @@
+     return identity
+ 
+ 
++def _progressive_evidence_pins(prefixes):
++    """Pin the exact host admission, not just its equal-valued observation.
++
++    Reuse R08 envelope/object verification without rerunning source queries or
++    the possibility evaluator. The verifier reference stays process-local.
++    """
++    from rawlsing_next.pre553_universal_evidence_binding import (
++        EvidenceConsumerReader, _objects_match_envelope,
++    )
++    pins = []
++    for prefix in prefixes:
++        reader = prefix.evidence_reader
++        if reader is None:
++            pins.append(None)
++            continue
++        try:
++            if type(reader) is not EvidenceConsumerReader:
++                raise ValueError("reader type")
++            result = reader.result
++            verifier = reader.verifier
++            envelope = result.execution_envelope
++            if (verifier is None or envelope is None
++                    or not verifier.verify_envelope(envelope, result.envelope_signature)
++                    or not _objects_match_envelope(result.evidence_object,
++                        result.consumer_query_object, result.model_rule_object, envelope)):
++                raise ValueError("signed binding")
++            pins.append((reader, verifier, reader.request.key, result.result_identity_hash))
++        except (ValueError, TypeError, KeyError, AttributeError) as exc:
++            raise WorldBindingError("R08_CONFIGURED_ADMISSION_CHANGED") from exc
++    return tuple(pins)
++
++
++def _require_progressive_evidence_pins(prefixes, expected):
++    actual = _progressive_evidence_pins(prefixes)
++    if len(actual) != len(expected):
++        raise WorldBindingError("R08_CONFIGURED_ADMISSION_CHANGED")
++    for a, b in zip(actual, expected):
++        if a is None and b is None:
++            continue
++        if (a is None or b is None or a[0] is not b[0]
++                or a[1] is not b[1] or a[2:] != b[2:]):
++            raise WorldBindingError("R08_CONFIGURED_ADMISSION_CHANGED")
++
++
+ def configure_progressive_world_context(
+     *,
+     target_ref: ExactRef,
+@@ -1126,6 +1171,7 @@
+ ) -> str:
+     if not prefixes or len(prefixes) != len(conditions):
+         raise WorldBindingError("PROGRESSIVE_PREFIX_COUNT_MISMATCH")
++    evidence_pins = _progressive_evidence_pins(prefixes)
+     extensions = []
+     for index, prefix in enumerate(prefixes):
+         if prefix.target_ref != target_ref:
+@@ -1141,6 +1187,7 @@
+         if extension.consumer_result_or_null.result_state != "EXACT_SUPPORTED":
+             raise WorldBindingError("PROGRESSIVE_PRODUCER_NOT_EXACT_SUPPORTED")
+         extensions.append(extension)
++    _require_progressive_evidence_pins(prefixes, evidence_pins)
+     identity_problem = _progressive_world_identity(prefixes, world_empirical)
+     if identity_problem is None:
+         handle = "r107ctx-" + hashlib.sha256(os.urandom(32)).hexdigest()
+@@ -1165,6 +1212,7 @@
+         target_ref=target_ref, conditions=conditions, purpose=purpose,
+         prefixes=prefixes, extensions=tuple(extensions), catalog=catalog,
+         snapshots=snapshots, structural_revision=structural_revision,
++        evidence_pins=evidence_pins,
+     )
+     handle = "r107ctx-" + hashlib.sha256(os.urandom(32)).hexdigest()
+     _PROGRESSIVE_CONTEXTS[handle] = context
+@@ -1367,11 +1415,13 @@
+                                     context.target_ref, len(context.prefixes))
+     try:
+         authority_before = selected_world_read_guard(context.catalog, snapshot)
++        _require_progressive_evidence_pins(context.prefixes, context.evidence_pins)
+ 
+         def check_authority():
+             if (context.snapshots.get(request.snapshot_key) is not snapshot
+                     or selected_world_read_guard(context.catalog, snapshot) != authority_before):
+                 raise WorldBindingError("WORLD_AUTHORITY_CHANGED_DURING_PREFIX_READ")
++            _require_progressive_evidence_pins(context.prefixes, context.evidence_pins)
+ 
+         receipt = _progressive_world_receipt(context, request)
+         check_authority()
