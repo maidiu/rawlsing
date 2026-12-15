@@ -29,8 +29,9 @@ class RemuneratedCulturalCourse(unittest.TestCase):
             if task=='expression':return {'task':task,'surface':'Ordinary activity.',**({'speech':second_words if stage.get('speech_second') else spoken_words} if p.get('expression_phase')=='LEXICAL_REALIZATION_BEFORE_EXPERIENCE' else {})}
             if task=='prospective_course_election':
                 rows=[q['option'] for q in p['options'] if q['scope']=='ORDINARY_OWN' and q['option']['actor']=='a' and q['option']['operation']=='SING']
+                rows=[q for q in rows if bool(q.get('remunerated_period_basis'))==bool(stage.get('coarse_election'))]
                 self.assertEqual(len(rows),1)
-                return {'task':task,'selected_option_ids':[rows[0]['option_id']] if mode!='no_training' else []}
+                return {'task':task,'selected_option_ids':[rows[0]['option_id']] if mode not in ('no_training','coarse_paid_abstain') else []}
             if task=='actor_attempt':
                 if stage.get('household_op'):
                     from um_sorok_organism.earned_household_cash import GROUND
@@ -353,7 +354,24 @@ class RemuneratedCulturalCourse(unittest.TestCase):
                 before=(r.ledger.world(),r.ledger.actors(),r.ledger.events())
                 with self.assertRaisesRegex(ValueError,'REMUNERATED_PERIOD_SOURCE_SCOPE_MISMATCH'):r.background(2,[{**proc,'operation':'WORK'}])
                 self.assertEqual((r.ledger.world(),r.ledger.actors(),r.ledger.events()),before)
-                p=r.background(2,[proc])['period'];ww=r.ledger.world()[1]
+                if mode in ('coarse_paid_elected','coarse_paid_abstain'):
+                    stage['coarse_election']=True
+                    before=(r.ledger.world(),r.ledger.actors(),r.ledger.events())
+                    with self.assertRaisesRegex(ValueError,'PROSPECTIVE_BASELINE_DUPLICATES'):
+                        r.background(2,[proc],electing_actor_ids=['a'])
+                    self.assertEqual((r.ledger.world(),r.ledger.actors(),r.ledger.events()),before)
+                    result=r.background(2,[],electing_actor_ids=['a']);p=result['period'];ww=r.ledger.world()[1]
+                    election,=result['prospective_course_policy_elections'];settlement,=result['prospective_course_material_settlements']
+                    paid_option,=[q['option'] for q in election['issued_options'] if q['option'].get('remunerated_period_basis')]
+                    outcome,=[q for q in settlement['outcomes'] if q['option_id']==paid_option['option_id']]
+                    if mode=='coarse_paid_abstain':
+                        self.assertEqual(outcome['status'],'NOT_ELECTED');self.assertEqual(p['processes'],[])
+                        self.assertEqual(ww['accounts'],opening['accounts']);self.assertEqual(ww['public_history'],opening['public_history'])
+                        self.assertTrue(r.verify()['valid']);return
+                    self.assertEqual(outcome['status'],'ELECTED_AND_ALLOCATED')
+                    self.assertEqual(outcome['effective_modeled_hours'],8.)
+                    self.assertEqual(p['processes'][0]['ordinary_own_course_option_ref'],paid_option['option_id'])
+                else:p=r.background(2,[proc])['period'];ww=r.ledger.world()[1]
                 wage=ww['wage_labor_periods'][-1];paid=.1 if mode=='coarse_paid_shortfall' else .25
                 self.assertEqual((wage['modeled_labor_hours'],wage['wage_due_sourcefree_model'],wage['actual_paid_model'],wage['wage_arrears']),(8.,.25,paid,round(.25-paid,5)))
                 self.assertEqual(wage['contribution_operation'],'SING');self.assertEqual(ww['public_history'],opening['public_history'])
@@ -820,5 +838,5 @@ class RemuneratedCulturalCourse(unittest.TestCase):
 
     def test_bounded_remunerated_cultural_period_uses_actual_acquired_course(self):
         with TemporaryDirectory() as d:
-            for arm in ('coarse_paid_full','coarse_paid_shortfall'):
+            for arm in ('coarse_paid_full','coarse_paid_shortfall','coarse_paid_elected','coarse_paid_abstain'):
                 with self.subTest(arm=arm):self.arm(Path(d)/arm,arm)

@@ -64,7 +64,57 @@ def company_course_options(world,actor,days):
 def ordinary_own_course_options(world,actor,days):
     """Own acquired nonjoint activities can spend ordinary, not released, time."""
     if type(days) is not int or not 1<=days<=30:raise ValueError('RELEASE_ELECTION_HORIZON')
-    return _course_options(world,actor,days,ordinary_own=True)+adult_trial_course_options(world,actor,days)
+    return _course_options(world,actor,days,ordinary_own=True)+adult_trial_course_options(world,actor,days)+remunerated_period_options(world,actor,days)
+
+
+def remunerated_period_options(world,actor,days):
+    """Elect a declared finite paid window, not each of its fictional days."""
+    from dataclasses import asdict
+    from .constitution import compose,materialize,actor_access
+    from .labor_dependency import qualified_remunerated_period_source,remunerated_contribution_alternatives
+    from .expectation_afterlife import annotate_singing_context
+    from .historical_work_care import apply_remunerated_care_currents
+    aid=actor['id'];now=world['clock'];site=world['positions'].get(aid)
+    candidates=[]
+    for ref,source in sorted(world.get('routine_source_registry',{}).items()):
+        if (source.get('actor')==aid and source.get('location')==site and source.get('remunerated_wage_source')
+                and source['from_clock']<=now<now+days<=source['through_clock']):
+            b=qualified_remunerated_period_source(world,ref)
+            if b:candidates.append((ref,source,b))
+    if not candidates:return []
+    access=actor_access(actor,world);situated=asdict(compose(materialize(actor,world),access))
+    options=[o for o in situated['candidate_actions'] if o['action']=='SING']
+    for o in options:
+        paid=remunerated_contribution_alternatives(world,actor,o)
+        for alt in paid:annotate_singing_context(actor,alt,site)
+        o['practical_alternatives']=paid
+    apply_remunerated_care_currents(situated,options)
+    out=[]
+    for ref,source,b in candidates:
+        matches=[a for o in options for a in o['practical_alternatives'] if a['project_id']==b['project_ref']
+            and a['remunerated_contribution_basis']['contract_ref']==b['registration_basis']['contract_ref']]
+        if len(matches)!=1:continue
+        a=matches[0]
+        q={'actor':aid,'location':site,'source_ref':ref,'operation':'SING','project_ref':b['project_ref'],
+           'kind':'QUALIFIED_WAGE_LABOR','start_clock':now,'days':days,
+           'hours_per_active_day':source['max_hours_per_active_day'],'provisional_exposure_fraction':1.,
+           'ordinary_own_basis_status':'OWN_ELECTABLE_TRAINED_REMUNERATED_WINDOW_NOT_FUTURE_WORK',
+           'remunerated_period_basis':copy(a['remunerated_contribution_basis']),
+           'singing_course_context':copy(a['singing_course_context']),
+           'course_historical_currents':copy(a.get('course_historical_currents',[])),
+           'course_affective_organizations':copy(a.get('course_affective_organizations',[])),
+           'particular_remunerated_care_status':a.get('particular_remunerated_care_status'),
+           'future_release_and_material_success_not_guaranteed':True}
+        q['option_id']=stable_id('prospective_ordinary_own_course',q);out.append(q)
+    return out
+
+
+def _remunerated_period_process(world,q):
+    source=world['routine_source_registry'][q['source_ref']]['remunerated_wage_source']
+    return {'kind':q['kind'],'actor':q['actor'],'location':q['location'],'operation':'SING',
+            'remunerated_project_ref':q['project_ref'],'prior_contribution_claim_index':source['prior_contribution']['claim_index'],
+            'source_ref':q['source_ref'],'hours_per_active_day':q['hours_per_active_day'],
+            'provisional_exposure_fraction':q['provisional_exposure_fraction']}
 
 
 def _known_company(process):
@@ -128,7 +178,7 @@ def _resolve(world,actor,days,selected_ids,*,release,ordinary_own=False):
     out=[];slots=set()
     for ref in selected_ids:
         q=available[ref]
-        p=adult_trial_process(q) if q.get('source_grade')==ADULT_TRIAL_CLASS else copy(world['routine_source_registry'][q['source_ref']]['process'])
+        p=_remunerated_period_process(world,q) if q.get('remunerated_period_basis') else adult_trial_process(q) if q.get('source_grade')==ADULT_TRIAL_CLASS else copy(world['routine_source_registry'][q['source_ref']]['process'])
         slot=course_slot(p)
         if slot in slots:raise ValueError('RELEASE_ELECTION_DUPLICATE_COURSE_SLOT')
         slots.add(slot);p.update(routine_window_application='SITUATED_CONDITIONAL_ROUTINE')
@@ -170,6 +220,20 @@ def validate_ordinary_own_election(world,process,start,days):
     def fail():raise ValueError('ORDINARY_OWN_ELECTION_HISTORICAL_BASIS_DIVERGENCE')
     if type(q) is not dict or q.get('option_id')!=ref or ref!=stable_id('prospective_ordinary_own_course',{k:v for k,v in q.items() if k!='option_id'}):fail()
     source=world.get('routine_source_registry',{}).get(process['source_ref'],{});original=source.get('process',{})
+    if source.get('remunerated_wage_source'):
+        from .labor_dependency import qualified_remunerated_period_source
+        b=qualified_remunerated_period_source(world,source['id']);opening=process.get('remunerated_wage_opening')
+        if (not b or not opening or opening!=q.get('remunerated_period_basis')
+                or opening['clock']!=start or opening['contract_ref']!=b['registration_basis']['contract_ref']
+                or q.get('ordinary_own_basis_status')!='OWN_ELECTABLE_TRAINED_REMUNERATED_WINDOW_NOT_FUTURE_WORK'
+                or (q.get('start_clock'),q.get('days'))!=(start,days)
+                or not source['from_clock']<=start<start+days<=source['through_clock']
+                or q.get('singing_course_context')!={'kind':'REMUNERATED_SINGING','regime_ref':opening['regime_ref']}
+                or q.get('future_release_and_material_success_not_guaranteed') is not True
+                or q.get('hours_per_active_day')!=source['max_hours_per_active_day'] or q.get('provisional_exposure_fraction')!=1.
+                or any(process.get(k)!=v for k,v in _remunerated_period_process(world,q).items())
+                or process.get('contingent_on_guardian_release') or process.get('release_course_option_ref') or process.get('company_course_option_ref')):fail()
+        return
     if source.get('evidence_class')==ADULT_TRIAL_CLASS:
         if (not adult_trial_envelope_matches(world,process) or (q.get('start_clock'),q.get('days'))!=(start,days)
                 or not 1<=days<=ADULT_TRIAL_MAX_DAYS

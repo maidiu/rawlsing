@@ -99,6 +99,14 @@ def elect_period_courses(world,actors,days,baseline,actor_ids,semantic):
             and q['from_clock']<=world['clock']<q['through_clock'] and not q['process'].get('coactivity_partner') and not q['process'].get('coactivity_group')}
         if any(p['actor']==aid and p['kind']=='QUALIFIED_REPRODUCTIVE_CARE' and (p['location'],p.get('recipient')) in care_slots for p in rows):
             raise ValueError('PROSPECTIVE_BASELINE_DUPLICATES_ACQUIRED_CARE_SLOT')
+        # No authored replacement of a paid window in the actor-election
+        # entry, even if a current contradiction suppresses its option.
+        paid_slots={q['location'] for q in world.get('routine_source_registry',{}).values()
+            if q.get('actor')==aid and q.get('remunerated_wage_source')
+            and q['from_clock']<=world['clock']<q['through_clock']}
+        if any(p['actor']==aid and p['kind']=='QUALIFIED_WAGE_LABOR' and p.get('operation')=='SING'
+                and p['location'] in paid_slots for p in rows):
+            raise ValueError('PROSPECTIVE_BASELINE_DUPLICATES_REMUNERATED_WINDOW')
         trial_slots={course_slot(p) for p in chosen if any(q['option'].get('source_grade')==ADULT_TRIAL_CLASS and q['option']['source_ref']==p['source_ref'] for q in receipt['issued_options'])}
         if any(course_slot(p) in trial_slots for p in rows):raise ValueError('ADULT_TRIAL_DUPLICATE_BASELINE_SLOT')
         for p in chosen:
