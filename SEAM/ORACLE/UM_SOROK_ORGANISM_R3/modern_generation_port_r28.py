@@ -1987,10 +1987,15 @@ def historical_concern_candidate(kind,q,v,packet):
 def exercised_power_meaning_check(kind,v):
     # Optional native ADD_FORM and distinct undertaking. The owner, not
     # this carrier, qualifies actual exercised means and enduring standing.
-    optional=("new_undertaking","source_relation","additional_ingredient_matches","intervening_other_activity_ref","intervening_block_ref","intervening_partial_ref","additional_power_matches","additional_material_concern_match") if kind=="EXERCISED_FORM_CONTINUATION" else (() if kind=="EXERCISED_MATERIAL_CONCERN_FORMATION" else ("new_undertaking",))
+    optional=("new_undertaking","source_relation","additional_ingredient_matches","intervening_other_activity_ref","intervening_block_ref","intervening_partial_ref","additional_power_matches","additional_material_concern_match","activity_refs") if kind=="EXERCISED_FORM_CONTINUATION" else (() if kind=="EXERCISED_MATERIAL_CONCERN_FORMATION" else ("new_undertaking",))
     require(exact_keys(v,("form","receiving_signs"),optional),"GEN_EXERCISED_POWER_AUGMENT")
     if "source_relation" in v:
         require(v["source_relation"]=="DERIVED_FROM","GEN_EXERCISED_FORM_RELATION")
+    if "activity_refs" in v:
+        a=v["activity_refs"]
+        require(kind=="EXERCISED_FORM_CONTINUATION" and type(a) is list and 1<=len(a)<=8
+                and all(text(x,512) for x in a) and len(set(a))==len(a),
+                "GEN_EXERCISED_POWER_ACTIVITY_REFS")
     if "additional_ingredient_matches" in v:
         m=v["additional_ingredient_matches"]
         require(kind=="EXERCISED_FORM_CONTINUATION" and type(m) is list and 0<=len(m)<=7
@@ -2038,6 +2043,29 @@ def exercised_power_meaning_check(kind,v):
             all(type(s) is dict and bool(s) and set(s)<={"id","kind","source_actor","material_object_ref"}
                 and all(text(x,512) for x in s.values()) for s in signs),
             "GEN_EXERCISED_POWER_SIGNS")
+
+def _intervening_other_activity_receipt_valid(row):
+    if not isinstance(row,dict):return False
+    pr=row.get("personal_receipt")
+    if not isinstance(pr,dict):return False
+    r=pr.get("receipt")
+    if not isinstance(r,dict) or type(r.get("clock")) is not int:return False
+    if not all(text(r.get(k),512) for k in ("actor","source_actor","sign_kind","sign_ref","event_ref","experience_ref","location")):
+        return False
+    kind=r["sign_kind"]
+    if not kind.startswith("performed_"):return False
+    if kind=="performed_make_object":
+        return text(pr.get("received_object_ref"),512)
+    from um_sorok_organism.material_objects import ORDINARY_OBJECT_ACTIONS
+    if kind[10:].upper() in ORDINARY_OBJECT_ACTIONS:
+        v=pr.get("received_ordinary_act")
+        return (text(pr.get("received_object_ref"),512) and isinstance(v,dict)
+            and text(v.get("act_ref"),512) and isinstance(v.get("surface"),dict) and bool(v["surface"])
+            and text(v.get("source_actor_as_received"),512)
+            and v.get("source_actor_as_received")==r["source_actor"]
+            and v.get("modality")==pr.get("modality")
+            and v.get("not_own_act_or_other_motive_inferred") is True)
+    return True
 
 def exercised_power_candidate(kind,q,v,packet):
     if type(packet) is not dict or type(q) is not dict:return None
@@ -2143,14 +2171,22 @@ def exercised_power_candidate(kind,q,v,packet):
             if len(basis["prior_episode_refs"])>16 or len(basis["source_form_refs"])>16:return None
             if "intervening_other_activity_ref" in v:
                 ref=v["intervening_other_activity_ref"]
-                if not all(len([x for x in row.get("available_intervening_other_activities",[]) if x.get("id")==ref])==1 for row in rows):return None
+                hits=[[x for x in row.get("available_intervening_other_activities",[]) if isinstance(x,dict) and x.get("id")==ref] for row in rows]
+                if not all(len(h)==1 and _intervening_other_activity_receipt_valid(h[0]) for h in hits):return None
                 basis["exact_intervening_other_activity_ref"]=ref
             if "intervening_block_ref" in v:
                 ref=v["intervening_block_ref"]
-                hits=[[x for x in row.get("available_intervening_blocks",[]) if x.get("id")==ref] for row in rows]
+                hits=[[x for x in row.get("available_intervening_blocks",[]) if isinstance(x,dict) and x.get("id")==ref] for row in rows]
                 if not all(len(h)==1 for h in hits):return None
-                ep=hits[0][0].get("personal_receipt",{}).get("episode_ref")
-                if not text(ep,512) or ep in basis["prior_episode_refs"] or any(h[0]!=hits[0][0] for h in hits):return None
+                pr=hits[0][0].get("personal_receipt")
+                if not isinstance(pr,dict):return None
+                ep=pr.get("episode_ref")
+                if (not text(ep,512) or ep in basis["prior_episode_refs"]
+                        or any(h[0]!=hits[0][0] for h in hits)
+                        or type(pr.get("clock")) is not int
+                        or pr.get("own_status")!="BLOCKED"
+                        or not all(text(pr.get(k),512) for k in ("actor","event_ref","experience_ref","location","operation","own_sign_ref"))):
+                    return None
                 basis["prior_episode_refs"].append(ep)
                 basis["exact_intervening_block_ref"]=ref
             if "intervening_partial_ref" in v:
@@ -2163,6 +2199,19 @@ def exercised_power_candidate(kind,q,v,packet):
                 basis["exact_intervening_partial_ref"]=ref
         if "source_relation" in v:
             c["source_links"]=[{"source_form_ref":fid,"relation":v["source_relation"]}]
+        if "activity_refs" in v:
+            activity=v["activity_refs"]
+            selected=(e.get("own_practical_selection") or {}).get("selected_project_refs")
+            current_selected_required=(exact or
+                q.get("actual_use_kind")=="EXPLICIT_PROJECT_FREE_FORM_EXERCISE" or
+                (any(k in q for k in ("source_location","receiving_location")) and
+                 q.get("source_location")!=q.get("receiving_location")))
+            if (type(activity) is not list or not 1<=len(activity)<=8
+                    or any(not text(x,512) for x in activity) or len(set(activity))!=len(activity)
+                    or (current_selected_required and
+                        (type(selected) is not list or not set(activity)<=set(selected)))):
+                return None
+            c["activity_refs"]=list(activity)
     else:
         basis.update(prior_episode_refs=[q["prior_episode_ref"] if kind=="EXERCISED_MATERIAL_CONCERN_FORMATION" else q["episode_ref"]],**{field:q["id"]})
         if kind=="EXERCISED_COREGULATION_FORMATION" and "joined_particular_affect" in q:
