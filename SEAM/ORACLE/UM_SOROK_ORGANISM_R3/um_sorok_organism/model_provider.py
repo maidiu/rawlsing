@@ -11,6 +11,47 @@ integration interface, not a claim that an LLM was actually called here.
 import json, os, urllib.request, urllib.error
 from .types import copy
 
+_SYMBOLIC_DEVELOPMENT_RULES=(
+    ('historically_possible_recurrent_formations',
+     'An offered recurrent configuration may optionally constitute a new particular TENSION. '
+     'Return ADD_FORM with only kind, form and formation_basis. Set formation_basis.experience_ref '
+     'to the current experience ref, recurrent_configuration_basis_ref to the offer id, '
+     'prior_episode_refs to its exact ordered prior_episode_refs, cue_refs to [current_sign_ref], '
+     'and source_form_refs to []. Use scope locations [location], nonempty tendencies for '
+     'receiving_operation alone, with APPROACH or WITHHOLD and actually received cue terms; '
+     'enables must be empty or contain only that operation. No source links, project or undertaking. '
+     'Recurrence is not a count-based motive, proof of cause or compulsory formation.'),
+    ('historically_possible_symbolic_recognitions',
+     'An offered personally received symbolic articulation may optionally acquire a new particular meaning. '
+     'Return ADD_FORM with kind, form, formation_basis and source_links. In formation_basis use current '
+     'experience_ref, symbolic_recognition_basis_ref equal to the offer id, retain_current_receipt_witness true, '
+     'cue_refs [current_sign_ref], nonempty source_form_refs selected from offered targets form_ref, and '
+     'prior_episode_refs equal to those targets origin_episode_ref in selected order without duplicates. '
+     'Use MEDIATOR, articulated access, cues [speech], enables [], no tendencies, and scope locations [location]. '
+     'Give exactly one FROM_NEW_FORM link to each selected form using RECRUITS, SUPPORTS, ACTIVATES, '
+     'REINFORCES, INHIBITS, SUPPRESSES or COMPETES; omit link contexts. A target marked '
+     'ACTUALLY_FORMED_SYMBOLIC_PARTICIPATION is eligible as an earlier acquired power. '
+     'No synonym assumption, assent, new means or undertaking. Nonformation is lawful.'),
+    ('historically_possible_symbolic_participations',
+     'An offered actual symbolic participation may optionally constitute a further TENSION. '
+     'Return ADD_FORM with only kind, form and formation_basis. Set current experience_ref, '
+     'symbolic_participation_basis_ref to offer id, source_form_refs to [mediator_ref,target_ref] '
+     'in that order, prior_episode_refs to [source_episode_ref], cue_refs to exact current_sign_refs, '
+     'retain_named_prior_episode_witnesses true and retain_current_receipt_witness true. '
+     'Use scope locations [location], nonempty tendencies for receiving_operation alone, '
+     'with APPROACH or WITHHOLD and only actually received cue terms; enables must be empty '
+     'or contain only that operation. No links, project or undertaking. Actual earlier co-exercise '
+     'and distinct current performance are historical ingredients, not proof of causation, '
+     'a new permission or mandatory development.'),
+)
+
+
+def symbolic_development_instructions(packet):
+    """Only describe existing issued families; do not serialize their contents into rules."""
+    return ''.join('\n'+rule for key,rule in _SYMBOLIC_DEVELOPMENT_RULES
+                   if isinstance(packet.get(key),list) and packet[key])
+
+
 SEMANTIC_TASK_INSTRUCTIONS={
  'adult_constructor': (
   'Construct a rich, contradictory but materially intelligible FICTIONAL adult '+
@@ -156,7 +197,8 @@ class OpenAICompatibleJSONProvider:
               'messages':[{'role':'system','content':(
                   'You are a provisional semantic constructor for the Rawlsing '+
                   'research FICTION. Return ONLY a JSON object. '+
-                  SEMANTIC_TASK_INSTRUCTIONS[task])},
+                  SEMANTIC_TASK_INSTRUCTIONS[task]+
+                  (symbolic_development_instructions(packet) if task=='development' else ''))},
                   {'role':'user','content':json.dumps({'task':task,'packet':copy(packet)},ensure_ascii=False)}]}
         req=urllib.request.Request(self.endpoint,data=json.dumps(body).encode('utf-8'),
                 headers={'Authorization':'Bearer '+self.key,'Content-Type':'application/json'},

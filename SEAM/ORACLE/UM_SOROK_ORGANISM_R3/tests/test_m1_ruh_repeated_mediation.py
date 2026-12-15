@@ -10,7 +10,7 @@ from um_sorok_organism.constitution import materialize,actor_access,compose
 from um_sorok_organism.slow_recurrence import situated_recurrence_context
 
 class RepeatedConfiguration(unittest.TestCase):
-    def arm(self,polarity,form_mode=None,symbolic_mode=None,participation_mode=None):
+    def arm(self,polarity,form_mode=None,symbolic_mode=None,participation_mode=None,continuation=None):
         packets=[];counts=[];mediation=[];history=[];formation_offers=[]
         recognition_offers=[]
         phase={'speech':False,'words':'Quiet need not be something you earn.'}
@@ -28,6 +28,9 @@ class RepeatedConfiguration(unittest.TestCase):
                 q,=[q for q in p.get('addressed_lexical_options',[]) if
                     q['world_request'].get('addressed_party_ref')=='a' and q.get('project_id') is None]
                 return {'task':task,'practical_option_id':q['option_id'],'speech_intent':'Speak to A.'}
+            if continuation is not None:
+                proposed=continuation.propose(task,p,phase)
+                if proposed is not None:return proposed
             if task=='actor_attempt':
                 if phase.get('participation')=='elect':
                     choices=[(o,q) for o in p['practical_options'] for q in o.get('historical_form_exercise_choices',[])
@@ -299,6 +302,7 @@ class RepeatedConfiguration(unittest.TestCase):
                                 self.assertTrue(historical_form_standing(r.ledger.actor('a')[1],f))
                                 phase['participation']='probe'
                                 q=r.step('a');self.assertEqual((q['attempt'],q['status']),('EAT','PERFORMED'))
+                                if continuation is not None:continuation.run(r,phase)
                 self.assertTrue(r.verify()['valid'])
                 print(polarity or 'NULL', 'support',counts[11:],'mediation',mediation)
                 return w,a['body'],history[-1]
