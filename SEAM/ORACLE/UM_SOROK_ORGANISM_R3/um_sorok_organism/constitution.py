@@ -64,7 +64,9 @@ def materialize(actor,world):
     statement_refs=statement_view['qualified_statement_method_revision_refs']
     application_refs=statement_view['qualified_statement_method_application_refs']
     course_refs=statement_view['qualified_statement_method_course_refs']
-    world_refs=aggregate_practice_world_refs(world,actor)
+    from .mediated_efficacy import projected_preproject_practice
+    practice_view=projected_preproject_practice(world,actor)
+    world_refs=sorted(set(aggregate_practice_world_refs(world,actor))|set(practice_view['qualified_refs']))
     vocal_refs=qualified_vocal_livelihood_source_refs(world,actor)
     from .historical_work_care import qualified_recurrent_work_care_refs
     recurrent_care_refs=qualified_recurrent_work_care_refs(world,actor)
@@ -78,7 +80,7 @@ def materialize(actor,world):
     interruption_refs=qualified_interruption_refs(world,actor)
     from .prospective_course_statement import qualified_material_course_refs
     material_course_refs=qualified_material_course_refs(world,actor)
-    projected={**actor,'qualified_aggregate_practice_world_refs':world_refs,
+    projected={**actor,'practice_exposures':practice_view['rows'],'qualified_aggregate_practice_world_refs':world_refs,
                'qualified_collective_interruption_refs':interruption_refs,
                'qualified_material_course_refs':material_course_refs,
                'qualified_household_cargo_course_refs':household_refs,
@@ -107,7 +109,7 @@ def materialize(actor,world):
         notice_exposures=copy(actor.get('notice_exposures',[])),
         object_encounters=copy(actor.get('object_encounters',[])),
         material_investments=copy(actor.get('material_investments',[])),
-        practice_exposures=copy(actor.get('practice_exposures',[])),
+        practice_exposures=copy(practice_view['rows']),
         fictional_practice_period_refs=copy(actor.get('fictional_practice_period_refs',[])),
         qualified_aggregate_practice_world_refs=world_refs,
         qualified_collective_interruption_refs=interruption_refs,

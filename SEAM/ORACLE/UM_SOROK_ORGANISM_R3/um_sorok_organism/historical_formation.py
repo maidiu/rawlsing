@@ -795,9 +795,12 @@ def world_qualified_formation_view(world,actor):
     from .ordinary_life import projected_regulation_orientations
     from .historical_routine_reorganization import statement_method_world_view
     from .collective_interruption import qualified_interruption_refs
+    from .mediated_efficacy import projected_preproject_practice
+    practice_view=projected_preproject_practice(world,actor)
     return {**statement_method_world_view(world,actor),
+          'practice_exposures':practice_view['rows'],
           'qualified_collective_interruption_refs':qualified_interruption_refs(world,actor),
-          'qualified_aggregate_practice_world_refs':aggregate_practice_world_refs(world,actor),
+          'qualified_aggregate_practice_world_refs':sorted(set(aggregate_practice_world_refs(world,actor))|set(practice_view['qualified_refs'])),
           'qualified_vocal_livelihood_source_refs':qualified_vocal_livelihood_source_refs(world,actor),
           'qualified_recurrent_work_care_refs':qualified_recurrent_work_care_refs(world,actor),
           'qualified_care_exploration_refs':qualified_care_exploration_refs(world,actor),
