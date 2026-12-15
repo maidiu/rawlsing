@@ -79,8 +79,9 @@ def explain(challenge,scenario):
     index={}
     for key,profile,origin in scenario.origins:
         index.setdefault((key,profile),[]).append(origin)
-    if set(challenge.assumptions)!=index.keys():
-        raise ValueError('challenge belongs to different hypothesis set')
+    if (challenge.record.scope!=scenario.joined.field.scope
+            or set(challenge.assumptions)!=index.keys()):
+        raise ValueError('challenge belongs to different field or hypothesis set')
     def decode(groups):
         return tuple((g,tuple(index[g])) for g in groups)
     return {'conflicts':tuple(decode(g) for g in challenge.conflicts),
@@ -127,10 +128,16 @@ def test_explain_retains_all_local_origins_and_witness():
     l=_links(); keys=group_sources(l)
     origins=tuple((k,x.profile,x.origin) for k,x in zip(keys,l))
     a,b=tuple(dict.fromkeys((k,p) for k,p,_ in origins))
+    scope=('joined','one',2,'digest')
     c=SimpleNamespace(assumptions=(a,b),conflicts=((a,b),),
         revisions=(((a,),('witness-a',)),((b,),('witness-b',))),
-        discriminants=lambda:((a,),(b,)),record='record',sources=('evidence',))
-    out=explain(c,SimpleNamespace(origins=origins))
+        discriminants=lambda:((a,),(b,)),record=SimpleNamespace(scope=scope),sources=('evidence',))
+    scenario=SimpleNamespace(origins=origins,joined=SimpleNamespace(field=SimpleNamespace(scope=scope)))
+    out=explain(c,scenario)
     assert len(out['conflicts'][0][0][1])==2
     assert out['revisions'][0][1]==('witness-a',)
     assert len(out['observational_packages'][0][0][1])==2
+    import pytest
+    c.record.scope=('other',)
+    with pytest.raises(ValueError,match='different field'):
+        explain(c,scenario)
