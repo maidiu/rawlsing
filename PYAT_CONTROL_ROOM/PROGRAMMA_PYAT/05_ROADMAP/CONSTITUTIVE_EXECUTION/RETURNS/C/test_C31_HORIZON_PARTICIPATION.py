@@ -10,8 +10,8 @@ from C31_HORIZON_PARTICIPATION import Premise,describe,secure
 from test_C30_JOINED_READER import Study
 
 
-def fixture(*,news=1,overlap=None,distinct=False):
-    s=Study(overlap)
+def fixture(*,news=1,overlap=None,distinct=False,study=None):
+    s=Study(overlap) if study is None else study
     arms=[]
     for i in range(2):
         second='q' if distinct else 'p'
@@ -27,12 +27,12 @@ def fixture(*,news=1,overlap=None,distinct=False):
         c=Conjunction('joint',str(i),3,(x,y),'same dated resource and bearer identities')
         r=Record(a.scope,0,(('entry',True),),'independent baseline')
         def model(f,act,role,k):
-            return Correspondence(s.basis,f.scope,((k,s.refs[k],s.meanings[k]),),
+            return Correspondence(s.evidence()[0],f.scope,((k,s.refs[k],s.meanings[k]),),
                 (Participation(act,role,match(**{k:1}),'baseline profile '+k),),'common modeled frame')
         m,n=model(a,'a','p','A'),model(b,'b',second,'B')
         arms.append(assemble(s,(a,b),c,((r,()),(None,())),(m,n),admitted=(c,x,y,r,m,n)))
     notices=() if news is None else (Notice(news,'office','independent public notice',('A','B')),)
-    p=Premise(tuple(map(describe,arms)),s.basis,(('entry','office'),('a','office'),('b','office')),
+    p=Premise(tuple(map(describe,arms)),s.evidence()[0],(('entry','office'),('a','office'),('b','office')),
               notices,0,'matched prospective acts and jurisdiction','same named pre-intervention bearers',
               'hypothetical fixed baseline reports across matched interventions')
     admitted=(p,*notices,*(a.history.record for a in arms),*(a.correspondence for a in arms))
