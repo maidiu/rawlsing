@@ -322,6 +322,49 @@ class EarlyOrdinaryPractice(unittest.TestCase):
         cold=runtime()
         try:
             self.assertEqual(self.child(cold),child)
+            # Exact acquired powers survive independent changes of evidence.
+            # Cuts are read-only counterfactuals, never new ledger events.
+            from copy import deepcopy
+            from um_sorok_organism.constitution import materialize, actor_access
+            from um_sorok_organism.social_vocal_development import (
+                qualified_ordinary_vocal_ancestry, ordinary_vocal_actor_view,
+                ordinary_expressive_opportunity, ordinary_vocal_self_exercise)
+            world=cold.ledger.world()[1]
+            original=deepcopy(child);original_world=deepcopy(world)
+            def projection(a):
+                c=materialize(a,world);access=actor_access(a,world)
+                rows=qualified_ordinary_vocal_ancestry(ordinary_vocal_actor_view(c),access.location,access.world_clock)
+                return ({r['practice_ref'] for r in rows},ordinary_expressive_opportunity(c,access),
+                        ordinary_vocal_self_exercise(c,access))
+            refs,speech,solo=projection(child)
+            self.assertEqual(refs,{p['id'] for p in child['vocal_coordination_practices']})
+            self.assertEqual(bool(speech),admit)
+            if eligible(child['body'],'SING')[0]:self.assertEqual(bool(solo),admit)
+            for turn in child['vocal_turn_experiences']:
+                altered=deepcopy(child)
+                matching=[p for p in altered['participation_history']
+                          if p.get('event_ref')==turn['event_ref'] and p.get('experience_ref')==turn['experience_ref']
+                          and p.get('own_attempted_operation')=='SIGNAL']
+                self.assertEqual(len(matching),1)
+                matching[0]['received_cue_refs'].remove(turn['personally_received_response_sign_ref'])
+                remaining={p['id'] for p in child['vocal_coordination_practices']
+                           if turn['id'] not in (p['origin_earlier_turn_ref'],p['origin_later_turn_ref'])}
+                actual,public,own=projection(altered)
+                self.assertEqual(actual,remaining)
+                if public:self.assertIn(public['vocal_coordination_practice_ref'],remaining)
+                if own:self.assertIn(own['vocal_coordination_practice_ref'],remaining)
+                self.assertEqual(altered['body'],original['body'])
+            altered=deepcopy(child)
+            for turn in child['vocal_turn_experiences']:
+                for p in altered['participation_history']:
+                    if p.get('event_ref')==turn['event_ref'] and p.get('experience_ref')==turn['experience_ref']:
+                        p['received_cue_refs']=[r for r in p.get('received_cue_refs',[])
+                                                if r!=turn['personally_received_response_sign_ref']]
+            self.assertEqual(projection(altered),(set(),None,None))
+            self.assertEqual(altered['body'],original['body'])
+            self.assertEqual(projection(child),(refs,speech,solo))
+            self.assertEqual(self.child(cold),original)
+            self.assertEqual(cold.ledger.world()[1],original_world)
             stage['action']='LATER';stage['other']=None
             if admit:
                 option=next(o for o in cold.situated('nadia')['candidate_actions'] if o['action']=='SPEAK')

@@ -4,7 +4,8 @@ from types import SimpleNamespace
 from unittest.mock import patch
 import unittest
 from test_ha_c_ordinary_vocal_source import two_sources
-from um_sorok_organism.types import stable_id
+from um_sorok_organism.types import stable_id, GRADE
+from um_sorok_organism.modality_history import FIELD, conserve_received_modalities
 from um_sorok_organism.social_vocal_development import (
     _vocal_practice_view, _ordinary_turn_receipt, open_vocal_turn_standing,
     qualified_ordinary_vocal_ancestry, ordinary_expressive_opportunity,
@@ -29,7 +30,10 @@ def life():
             'selected_practical_option_ref':option,'received_sign_refs':[sign],
             'personally_perceived_sign_sources':[{'cue_ref':sign,'kind':'performed_signal','source_actor':aid}]})
         a['evidence_paths'].append({'event':event,'experience_ref':exp,'own_action':'SIGNAL',
-            'practical_option_ref':option,'selected_project_refs':[],'received_cue_refs':[sign]})
+            'practical_option_ref':option,'selected_project_refs':[],'received_cue_refs':[sign],
+            'lived_affect_signs_analytic_only':[{'ref':sign,'kind':'performed_signal','source_actor':aid}]})
+        conserve_received_modalities(a,{'actor':aid,'ref':exp,'perceived_cues':[{'id':sign,'modality':'auditory'}]},
+                                      event,a['evidence_paths'][-1])
         a['participation_history'].append({'actor':aid,'event_ref':event,'experience_ref':exp,
             'id':stable_id('participation',{'actor':aid,'event':event,'experience':exp,'operation':'SIGNAL'}),
             'experienced_clock':clock,'own_attempted_operation':'SIGNAL','own_status':'PERFORMED',
@@ -40,7 +44,9 @@ def life():
         'id':stable_id('sourcequalified_vocal_coordination',{'actor':aid,'earlier':first['id'],'later':last['id']}),
         'origin_earlier_turn_ref':first['id'],'origin_later_turn_ref':last['id'],
         'origin_event':last['event_ref'],'earlier_source_other_ref':'mother','source_other_ref':'father',
-        'ordinary_basis_refs':['period','later']}]
+        'ordinary_basis_refs':['period','later'],'grade':GRADE,
+        'no_word_semantics_or_syntactic_mastery_claim':True,'not_independent_scientific_maturation_law':True,
+        'expressive_capacity_before':.1,'expressive_capacity_after':.17,'sourcefree_capacity_increment':.07}]
     return a
 
 
@@ -76,6 +82,8 @@ class ReciprocalVocalReceipt(unittest.TestCase):
                   ('lived_genesis_episodes',index,'id','forged'),
                   ('evidence_paths',index+1,'practical_option_ref','unissued'),
                   ('evidence_paths',index+1,'received_cue_refs',[]),
+                  ('evidence_paths',index+1,FIELD,None),
+                  ('evidence_paths',index+1,'lived_affect_signs_analytic_only',[]),
                   ('participation_history',index,'own_status','PARTIAL'),
                   ('participation_history',index,'joint_participation_perceived',False),
                   ('participation_history',index,'reciprocated_partner_actor_visible','unrelated'),
@@ -89,6 +97,25 @@ class ReciprocalVocalReceipt(unittest.TestCase):
                                  ('participation_history',0),('vocal_coordination_practices',0)]:
             z=deepcopy(a);z[collection].append(deepcopy(z[collection][index]))
             self.assertEqual(read(z,['mother']),([],None,None),collection)
+        self.assertEqual(a,before)
+
+    def test_exact_auditory_sign_and_bounded_acquisition(self):
+        a=life();before=deepcopy(a)
+        for field,value in [('grade','UNKNOWN'),('expressive_capacity_after',.18),
+                            ('sourcefree_capacity_increment',.071),('expressive_capacity_before',True),
+                            ('no_word_semantics_or_syntactic_mastery_claim',False),
+                            ('not_independent_scientific_maturation_law',False)]:
+            z=deepcopy(a);z['vocal_coordination_practices'][0][field]=value
+            self.assertEqual(read(z,['mother']),([],None,None),field)
+        z=deepcopy(a);p=z['evidence_paths'][1];turn=z['vocal_turn_experiences'][0]
+        p.pop(FIELD);p['received_cue_refs'].append('unrelated-sound')
+        conserve_received_modalities(z,{'actor':z['id'],'ref':turn['experience_ref'],
+            'perceived_cues':[{'id':turn['personally_received_response_sign_ref'],'modality':'visual'},
+                              {'id':'unrelated-sound','modality':'auditory'}]},turn['event_ref'],p)
+        self.assertEqual(read(z,['mother']),([],None,None))
+        z=deepcopy(a);second=deepcopy(z['vocal_coordination_practices'][0]);second['id']='other-acquisition'
+        z['vocal_coordination_practices'].append(second)
+        self.assertEqual(read(z,['mother']),([],None,None))
         self.assertEqual(a,before)
 
     def test_world_source_and_acquisition_identity_are_separate(self):

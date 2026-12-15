@@ -69,7 +69,6 @@ def _ordinary_turn_receipt(actor,row):
             or not isinstance(option,str) or not option
             or ep.get('selected_possible_end_trial_ref')!=row.get('open_social_trial_ref')
             or sign not in ep.get('received_sign_refs',[])
-            or {'cue_ref':sign,'kind':'performed_signal','source_actor':aid} not in ep.get('personally_perceived_sign_sources',[])
             or path.get('own_action')!='SIGNAL' or path.get('practical_option_ref')!=option
             or path.get('selected_project_refs')!=[]
             or path.get('provisional_end_trial_ref_analytic_only')!=row.get('open_social_trial_ref')
@@ -79,6 +78,14 @@ def _ordinary_turn_receipt(actor,row):
             or own.get('own_selected_addressed_party_ref')!=other
             or own.get('reciprocated_partner_actor_visible')!=other or own.get('joint_participation_perceived') is not True
             or sign not in own.get('received_cue_refs',[])):return None
+    from .modality_history import FIELD,qualified_modalities
+    if ('auditory' not in qualified_modalities(aid,path)
+            or [sign,'auditory'] not in path[FIELD]['received_sign_modalities']):return None
+    own_sign=[q for q in ep.get('personally_perceived_sign_sources',[]) if q.get('cue_ref')==sign
+              and q.get('kind')=='performed_signal' and q.get('source_actor')==aid]
+    retained=[q for q in path.get('lived_affect_signs_analytic_only',[]) if q.get('ref')==sign
+              and q.get('kind')=='performed_signal' and q.get('source_actor')==aid]
+    if len(own_sign)!=1 or len(retained)!=1:return None
     return ep
 
 
@@ -361,6 +368,28 @@ def ordinary_expressive_opportunity(constitution,access):
     return None
 
 
+def _ordinary_coordination_receipt(actor,p,a,b):
+    """Read the actual bounded acquisition, not merely a plausible turn pair."""
+    aid=actor.get('id');rows=actor.get('vocal_coordination_practices',[])
+    ident=stable_id('sourcequalified_vocal_coordination',{'actor':aid,'earlier':a['id'],'later':b['id']})
+    if (p.get('actor')!=aid or p.get('source_route')!='ORDINARY_ACTOR_ADDRESSED_RESPONSIVE_LIFE'
+            or p.get('id')!=ident or p.get('origin_earlier_turn_ref')!=a['id']
+            or p.get('origin_later_turn_ref')!=b['id']
+            or sum(r.get('id')==ident for r in rows)!=1
+            or sum(r.get('origin_later_turn_ref')==b['id'] for r in rows)!=1
+            or p.get('origin_event')!=b.get('event_ref')
+            or p.get('earlier_source_other_ref')!=a.get('independently_responding_other_ref')
+            or p.get('source_other_ref')!=b.get('independently_responding_other_ref')
+            or p.get('ordinary_basis_refs')!=[a.get('ordinary_preproject_vocal_basis_ref'),b.get('ordinary_preproject_vocal_basis_ref')]
+            or p.get('grade')!=GRADE
+            or p.get('no_word_semantics_or_syntactic_mastery_claim') is not True
+            or p.get('not_independent_scientific_maturation_law') is not True):return False
+    before,after,gain=(p.get(k) for k in ('expressive_capacity_before','expressive_capacity_after','sourcefree_capacity_increment'))
+    return (all(type(v) in (int,float) and math.isfinite(v) for v in (before,after,gain))
+            and 0<=before<after<=1 and 0<gain<=STRENGTH_PER_PRACTICED_PAIR
+            and round(before+gain,5)==after)
+
+
 def qualified_ordinary_vocal_ancestry(actor,location,clock):
     """Actual acquired coordination and its two personally lived sources.
     No present responder, desire, lexical competence or world right inferred.
@@ -382,14 +411,9 @@ def qualified_ordinary_vocal_ancestry(actor,location,clock):
         if p.get('actor')!=aid or p.get('source_route')!='ORDINARY_ACTOR_ADDRESSED_RESPONSIVE_LIFE':continue
         a=turn(p.get('origin_earlier_turn_ref'));b=turn(p.get('origin_later_turn_ref'))
         if (a is None or b is None or a['clock']>=b['clock'] or a['event_ref']==b['event_ref']
-                or p.get('id')!=stable_id('sourcequalified_vocal_coordination',{
-                    'actor':aid,'earlier':a['id'],'later':b['id']})
                 or b['age_days']-a['age_days']<MIN_AGE_GAP_DAYS
-                or p.get('origin_event')!=b['event_ref']
-                or p.get('earlier_source_other_ref')!=a.get('independently_responding_other_ref')
-                or p.get('source_other_ref')!=b.get('independently_responding_other_ref')
-                or p.get('ordinary_basis_refs')!=[a['ordinary_preproject_vocal_basis_ref'],b['ordinary_preproject_vocal_basis_ref']]):continue
-        if sum(q.get('id')==p['id'] for q in actor.get('vocal_coordination_practices',[]))!=1:continue
+                or b['age_days']<MIN_MATURATION_AGE_DAYS
+                or not _ordinary_coordination_receipt(actor,p,a,b)):continue
         out.append({'practice_ref':p['id'],'earlier_turn':a,'later_turn':b,
                     'ordinary_basis_refs':copy(p['ordinary_basis_refs'])})
     return out
