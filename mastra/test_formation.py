@@ -167,7 +167,7 @@ def test_peer_precedent_is_only_a_question(tmp_path,monkeypatch):
         return investigate(s,discovery,b,documents=docs,readings=sources,
             admitted=decisions,site="town",edition="test",as_of=5,stocks={"coin":1},
             links=correspondence(s),correspondence="generated term",consult=consult,
-            demand="teach",issuer=issue,jobs=1)
+            issuer=issue,jobs=1)
     assert not run((d,r),sources=rs[:-1]).questions and not asked
     missing = run(None)
     q, = missing.questions
@@ -178,7 +178,31 @@ def test_peer_precedent_is_only_a_question(tmp_path,monkeypatch):
     pending = run((d,r),decisions=set(accepted)-{(d,r)})
     assert not pending.returns[0][-1] and pending.after.alternatives[0].unresolved
     assert not calls
-    found = run((d,r))
+    from mastra.formation import Docket, Register, Ruling, infer_recognition
+    h = Register("town","test","hall","seal",5,"same hearing, complete independent files",())
+    x,y = ("circle","minutes"),("parish","ticket")
+    def case(ref,bundle,ok):
+        text = f"{bundle} were the entire presentation. Seal {'granted' if ok else 'denied'}."
+        doc = Document(ref,"town",5,text)
+        return doc,Interpretation(ref,text,"register reading",Ruling("hall","seal",5,bundle,ok))
+    yes,no = case("A",(x,y),True),case("B",(y,),False)
+    cases = (yes,no)
+    decisions = set(accepted)-{(d,r)} | set(cases) | {h}
+    ambiguous = run(Docket(h,cases),decisions)
+    inference, = ambiguous.deductions
+    assert inference.conclusion=="OPEN" and inference.counterpolicy==((x,y),)
+    assert not ambiguous.returns and not calls
+    denied = case("C",(x,),False)
+    assert infer_recognition(q,Docket(h,(*cases,denied)),decisions|{denied}).conclusion=="DENIED"
+    single = replace(h,max_size=1,warrant="seal granted on any one recognized item")
+    with pytest.raises(Held,match="regime"):
+        infer_recognition(q,Docket(single,cases),decisions)
+    decisions.add(single)
+    contradiction = infer_recognition(q,Docket(single,(*cases,denied)),decisions|{denied})
+    assert contradiction.conclusion=="INCONSISTENT" and contradiction.derived is None
+    found = run(Docket(single,cases),decisions)
+    assert found.deductions[0].conclusion=="ENTAILED"
+    assert found.returns[0][2].term==replace(r.term,start=5,end=6)
     assert found.before.revisions[-1].tests[0].conclusion=="CONTRADICTED"
     assert found.after.revisions[-1].tests[0].conclusion=="NOT_CONTRADICTED"
     assert calls==[tuple("XWYPZ")]

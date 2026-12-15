@@ -207,11 +207,21 @@ class Document:
 
 
 @dataclass(frozen=True)
+class Ruling:
+    """An isolated decision on a complete bundle for this particular slot."""
+    office: str
+    slot: str
+    day: int
+    presented: tuple  # (issuer, standing) pairs
+    accepted: bool
+
+
+@dataclass(frozen=True)
 class Interpretation:
     document: str
     excerpt: str
     origin: str
-    term: Practice | Recognition
+    term: Practice | Recognition | Ruling
 
 
 @dataclass(frozen=True)
@@ -426,6 +436,7 @@ class Investigation:
     questions: tuple
     returns: tuple
     after: Inquiry
+    deductions: tuple
 
 
 def _questions(before, links, site, edition, as_of):
@@ -477,15 +488,118 @@ def _questions(before, links, site, edition, as_of):
                  for key in sorted(paths))
 
 
+@dataclass(frozen=True)
+class Register:
+    """Independent scenario warrant for comparable, deterministic decisions.
+
+    Within this cut acceptance is increasing with the presented bundle,
+    empty presentation fails, and a sufficient subbundle of at most
+    max_size credentials exists in every accepted case. Veto is separately
+    warranted. None imposes no size limit.
+    """
+    site: str
+    edition: str
+    office: str
+    slot: str
+    day: int
+    warrant: str
+    veto: tuple
+    max_size: int | None = None
+
+
+@dataclass(frozen=True)
+class Docket:
+    register: Register
+    cases: tuple  # (Document, Interpretation) pairs
+
+
+@dataclass(frozen=True)
+class Deduction:
+    question: Question
+    docket: Docket
+    conclusion: str
+    # For each positive decision, a sufficient bundle in one possible
+    # policy that never has to accept the queried singleton, if any.
+    counterpolicy: tuple
+    derived: tuple | None
+
+
+def infer_recognition(q, docket, admitted):
+    """Sharp answer for a singleton under the register's policy class.
+
+    A denial forbids every subset. A positive requires some surviving
+    subbundle. Witnesses may be combined by union of their upward cones.
+    """
+    from dataclasses import asdict
+    from hashlib import sha256
+    import json
+    h = docket.register
+    if (h not in admitted or not h.warrant or not all(h.veto) or
+            (h.site,h.edition,h.office,h.slot,h.day)!=(q.site,q.edition,q.office,q.slot,q.day)
+            or (h.max_size is not None and (type(h.max_size) is not int or h.max_size<1))):
+        raise Held("unqualified decision regime")
+    positive,negative = [],[]
+    seen = set()
+    for d,r in docket.cases:
+        t = r.term
+        if ((d,r) not in admitted or not d.ref or d.ref in seen or d.site!=q.site
+                or d.published>q.as_of or d.ref!=r.document or not r.origin
+                or not r.excerpt.strip() or r.excerpt not in d.text or type(t) is not Ruling
+                or (t.office,t.slot,t.day)!=(h.office,h.slot,h.day)
+                or type(t.accepted) is not bool or len(set(t.presented))!=len(t.presented)
+                or any(type(k) is not tuple or len(k)!=2 or not all(k) for k in t.presented)):
+            raise Held("unqualified decision evidence")
+        seen.add(d.ref)
+        if t.accepted:
+            positive.append((d,r))
+        else:
+            negative.append(frozenset(t.presented))
+    wanted = frozenset(((q.issuer,q.standing),))
+    def allowed(bundle):
+        return not any(bundle<=n for n in negative)
+    counter = []
+    forced = None
+    for d,r in positive:
+        keys = r.term.presented
+        n = min(h.max_size or len(keys),len(keys))
+        # Checking largest permitted bundles suffices by monotonicity.
+        # A non-singleton cannot be a subset of the queried singleton.
+        witness = next((b for b in combinations(keys,n)
+                        if b and frozenset(b)!=wanted and allowed(frozenset(b))),None)
+        if witness:
+            counter.append(witness)
+        elif wanted<=set(keys) and allowed(wanted):
+            forced = d,r
+        else:
+            return Deduction(q,docket,"INCONSISTENT",(),None)
+    if not forced:
+        return Deduction(q,docket,"OPEN" if allowed(wanted) else "DENIED",tuple(counter),None)
+    # Keep the actual positive excerpt and bind *all* decisions and the
+    # model warrant. A derivation never masquerades as a quoted statute.
+    d,r = forced
+    key = sha256(json.dumps(asdict(docket),sort_keys=True).encode()).hexdigest()
+    rule = Recognition(q.office,q.slot,q.issuer,q.standing,q.day,q.day+1,h.veto)
+    result = Interpretation(d.ref,r.excerpt,"derived under register "+key,rule)
+    return Deduction(q,docket,"ENTAILED",(),(d,result))
+
+
 def investigate(study, discovery, fracture, *, documents, readings, admitted,
                 site, edition, as_of, stocks, links, correspondence, consult,
-                demand, committed=(), issuer=None, jobs=0, route_budget=128):
+                demand=None, committed=(), issuer=None, jobs=0, route_budget=128):
     """Seek documentary evidence first. Only a grounded revision may issue.
 
-    consult(question) returns None or a document and proposed reading.
+    consult(question) returns None, a document and reading, or a Docket.
     Admission is external, never inferred from the return or later fit.
     """
     documents,readings,admitted = list(documents),list(readings),frozenset(admitted)
+    if demand is None:
+        names = {r.term.name for r in readings if type(r.term) is Practice and
+                 r.term.name in links and links[r.term.name].axis==fracture.outcome
+                 and any(d.ref==r.document and d.site==site and d.published<=as_of
+                         and (d,r) in admitted for d in documents)}
+        if len(names)!=1:
+            raise Held("ambiguous or absent outcome correspondence")
+        demand, = names
     committed = tuple(committed)
     def examine(jobs):
         f = constitute(documents,readings,site=site,edition=edition,as_of=as_of,
@@ -494,11 +608,18 @@ def investigate(study, discovery, fracture, *, documents, readings, admitted,
                       issuer=issuer,jobs=jobs,route_budget=route_budget)
     before = examine(0)
     questions = _questions(before,links,site,edition,as_of)
-    returns = []
+    returns,deductions = [],[]
     for q in questions:
         result = consult(q)
         if result is None:
             continue
+        if type(result) is Docket:
+            decision = infer_recognition(q,result,admitted)
+            deductions.append(decision)
+            if not decision.derived:
+                continue
+            result = decision.derived
+            admitted = admitted | {result}
         d,r = result
         t = r.term
         if (d.site!=site or d.published>as_of or d.ref!=r.document or
@@ -513,7 +634,7 @@ def investigate(study, discovery, fracture, *, documents, readings, admitted,
     after = before
     if returns:
         after = examine(jobs if all(entry[-1] for entry in returns) else 0)
-    return Investigation(before,questions,tuple(returns),after)
+    return Investigation(before,questions,tuple(returns),after,tuple(deductions))
 
 
 def reanalyse(study, inquiry, *, budget=128, tolerance=Fraction(0)):
