@@ -154,3 +154,228 @@ def discover_breaks(study, panel, *, tolerance, budget=256, extent_budget=128):
     return SearchResult(axes,answer.ref,tuple(study.meanings[a] for a in axes),
                         positions,tolerance,tuple(found),seen,skipped,
                         opportunity-seen-skipped,atlas)
+
+
+@dataclass(frozen=True)
+class Practice:
+    """One dated opportunity for a bearer to obtain a public standing.
+
+    Slots are conjunctive. Standing is non-rival here, means are not.
+    A standing can license many subsequent acts without being consumed.
+    """
+    name: str
+    day: int
+    bearer: str
+    provider: str
+    standing: str
+    slots: tuple = ()
+    spend: tuple = ()
+    veto: tuple = ()
+
+
+@dataclass(frozen=True)
+class Recognition:
+    office: str
+    slot: str
+    issuer: str
+    standing: str
+    start: int
+    end: int  # exclusive
+    veto: tuple = ()
+
+
+@dataclass(frozen=True)
+class Document:
+    ref: str
+    site: str
+    published: int
+    text: str
+
+
+@dataclass(frozen=True)
+class Interpretation:
+    document: str
+    excerpt: str
+    origin: str
+    term: Practice | Recognition
+
+
+@dataclass(frozen=True)
+class Formation:
+    field: object
+    selected: tuple
+    open_slots: tuple
+    withheld: tuple
+    demand: str
+
+
+def constitute(documents, readings, *, site, edition, as_of, stocks, demand,
+               admitted, committed=()):
+    """Backward slice of dated evidence under one proposed reading.
+
+    'admitted' is supplied independently of proposal, at scenario grade
+    only. A conjectured acceptance supports a possible route. Unconfirmed
+    specifications of an act cannot define its mandatory prerequisites.
+    """
+    from mastra.field import Activity, Field
+    from hashlib import sha256
+    from dataclasses import asdict
+    import json
+
+    def digest(value):
+        return sha256(json.dumps(value,sort_keys=True).encode()).hexdigest()
+
+    docs = {}
+    for d in documents:
+        if not d.ref or not d.text or d.ref in docs or type(d.published) is not int:
+            raise Held("missing or ambiguous document")
+        docs[d.ref] = d
+    if type(as_of) is not int or not site or not edition:
+        raise Held("unbound historical cut")
+    admitted = frozenset(admitted)
+    sources, acts = {}, {}
+    producers, charters = defaultdict(list),defaultdict(list)
+    withheld = []
+    for r in readings:
+        d = docs.get(r.document)
+        if d is None:
+            raise Held("no document for interpretation")
+        if d.site != site or d.published > as_of:
+            withheld.append(d.ref)
+            continue
+        if not r.origin or not r.excerpt.strip() or r.excerpt not in d.text:
+            raise Held("unlocated interpretation")
+        t = r.term
+        if type(t) not in (Practice,Recognition):
+            raise Held("untyped interpretation")
+        if t in sources:
+            raise Held("resolve duplicate interpretations before composition")
+        # A changed source or reading cannot silently inherit an old decision.
+        known = (d,r) in admitted
+        sources[t] = (r,known,digest([asdict(d),asdict(r),known]))
+        if not t.standing or not all(t.veto):
+            raise Held("unbound standing or control")
+        if isinstance(t,Practice):
+            if (not known or not t.name or t.name in acts or not t.bearer or not t.provider
+                    or type(t.day) is not int or len(set(t.slots))!=len(t.slots)
+                    or not all(t.slots) or len(dict(t.spend))!=len(t.spend)):
+                raise Held("unconfirmed or ambiguous opportunity")
+            acts[t.name] = t
+            producers[t.provider,t.standing,t.bearer].append(t)
+        else:
+            if (not all((t.office,t.slot,t.issuer)) or type(t.start) is not int
+                    or type(t.end) is not int or t.start>=t.end):
+                raise Held("unbound recognition")
+            charters[t.office,t.slot].append(t)
+
+    committed = tuple(committed)
+    if not {demand,*committed} <= acts.keys():
+        raise Held("unlocated historical demand or commitments")
+    # Copy no premise from a respondent. Join documentary offers and
+    # recognition rules through *the same bearer*, office, and effective time.
+    todo = [demand,*committed]
+    seen, used, gaps, rules = set(),[],[],[]
+    initial = dict(stocks)
+    def channel(*args):
+        return "@"+digest(args)
+    if any(not k or k.startswith("@") for k in (*acts,*initial)):
+        raise Held("reserved internal identity")
+    while todo:
+        name = todo.pop()
+        if name in seen:
+            continue
+        seen.add(name)
+        a = acts[name]
+        src = sources[a]
+        used.append(src)
+        token = channel("standing",name)
+        initial[token] = 0
+        needs = {}
+        for slot in a.slots:
+            port = channel("accept",name,slot)
+            needs[port] = 1
+            initial[port] = 0
+            candidates = []
+            for law in charters[a.provider,slot]:
+                if not law.start <= a.day < law.end:
+                    continue
+                for prior in producers[law.issuer,law.standing,a.bearer]:
+                    if prior.day < a.day:
+                        candidates.append((law,prior))
+            if not candidates:
+                gaps.append((name,slot))
+            for law,prior in candidates:
+                todo.append(prior.name)
+                edge = sources[law]
+                used.append(edge)
+                rules.append(Activity(channel(name,slot,prior.name,edge[2]),2*a.day-1,
+                    (a.bearer,law.office,law.issuer),edge[2],
+                    requires={channel("standing",prior.name):1},yields={port:1},
+                    veto=law.veto,admitted=True if edge[1] else None,
+                    admission_known_at=as_of))
+        rules.append(Activity(name,2*a.day,(a.provider,a.bearer),src[2],
+                              requires=needs,yields={token:1},uses=dict(a.spend),
+                              veto=a.veto,admission_known_at=as_of))
+    f = Field(site,edition,as_of,initial,rules,committed=committed)
+    return Formation(f,tuple(dict.fromkeys(used)),tuple(gaps),tuple(withheld),demand)
+
+
+@dataclass(frozen=True)
+class Inquiry:
+    discovery: SearchResult
+    fracture: Break
+    formation: Formation
+    alternatives: tuple
+    revisions: tuple
+
+
+def reopen(study, discovery, fracture, formation, links, *, correspondence,
+           issuer=None, jobs=0, route_budget=128):
+    """Ask which report(s) an independent alternative would require.
+
+    links binds acts to separately interpreted reports. No inferred role
+    from a matching string. No report is demanded from an unmarked route.
+    """
+    from mastra.referrals import Account, confront
+
+    def current():
+        if (study.positions != discovery.positions or
+                tuple(study.meanings[k] for k in discovery.axes)!=discovery.readings or
+                study._read(discovery.axes)["answer"].ref!=discovery.receipt):
+            raise Held("changed discovery evidence or meaning")
+    current()
+    if fracture not in discovery.breaks or not correspondence:
+        raise Held("no grounded exception")
+    f = formation.field
+    success = links[formation.demand]
+    if success.axis != fracture.outcome:
+        raise Held("wrong outcome")
+    markers = tuple((k,r) for k,r in links.items() if k in f.rules and k!=formation.demand)
+    access = f.options((formation.demand,),budget=route_budget)
+    if not access.exhaustive:
+        raise Held("incomplete route search")
+    # The alternative must not itself require any member of the
+    # challenged disjunction. Other, non-reporting acts may be pivotal.
+    alternatives = tuple(r for r in access.routes if not any(
+        k in r.activities and m.axis in fracture.markers for k,m in markers))
+    a = Account(formation.demand,f.scope,study.basis_ref,(formation.demand,),success,
+                markers,discovery.tolerance,correspondence,position=fracture.local.position)
+    # Let the actual necessary clauses determine which axes are relevant.
+    # The first pass can settle the question with no further measurement.
+    _,domains,_ = study.evidence()
+    prefix = tuple(k for k,_ in a.position)
+    offered = tuple(dict.fromkeys((*prefix,success.axis,*sorted({
+        m.axis for k,m in markers if m.axis in domains and
+        any(k in r.activities for r in access.routes)}))))
+    trial = confront(study,[(f,a)],offers=(),route_budget=route_budget)[0]
+    t = trial.tests[0]
+    if t.conclusion == "NO_SUFFICIENT_OFFER":
+        focus = t.focus
+        if not set(focus)<=set(offered):
+            raise Held("unbound measurement")
+        revisions = confront(study,[(f,a)],offers=(focus,),issuer=issuer,jobs=jobs,
+                             route_budget=route_budget)
+    else:
+        revisions = (trial,)
+    current()
+    return Inquiry(discovery,fracture,formation,alternatives,revisions)

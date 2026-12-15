@@ -47,3 +47,83 @@ def test_discover(tmp_path,monkeypatch):
     limited = discover_breaks(s,"XWYZ",tolerance=F(1,4),budget=1,extent_budget=3)
     assert not limited.breaks and limited.unvisited==1 and not limited.atlas.complete
     assert not discover_breaks(s,"XWYZ",tolerance=F(1,2)).breaks
+
+
+from mastra.formation import Practice, Recognition, Document, Interpretation, constitute, reopen
+from mastra.referrals import Report
+
+
+def records():
+    # Separate notices. No route or set of report alternatives supplied.
+    return [
+        ("Hall",1,"The hall admits district readers to instruct on day 5 with a seal.",
+         Practice("teach",5,"reader","hall","lesson",("seal",))),
+        ("College",1,"College course on day 3 issues a diploma at the dean's discretion.",
+         Practice("course",3,"reader","college","diploma",veto=("dean",))),
+        ("Charter",1,"Hall recognizes college diplomas as seals through day 6.",
+         Recognition("hall","seal","college","diploma",1,7)),
+        ("Charter",1,"Hall recognizes circle minutes as seals through day 6.",
+         Recognition("hall","seal","circle","minutes",1,7)),
+        ("Club",1,"On day 3 the circle issues minutes to readers with text and a room.",
+         Practice("circle",3,"reader","circle","minutes",("text","room"),veto=("circle",))),
+        ("Club",1,"Circle accepts a college copy as text.",
+         Recognition("circle","text","college","copy",1,4)),
+        ("College",1,"Copies distributed to readers on day 1.",
+         Practice("copy",1,"reader","college","copy")),
+        ("Club",1,"Circle accepts a library lease for a room.",
+         Recognition("circle","room","library","lease",1,4)),
+        ("Library",4,"On day 2 readers could rent for a coin subject to librarian assent.",
+         Practice("rent",2,"reader","library","lease",spend=(("coin",1),),veto=("librarian",))),
+    ]
+
+
+def archive(*,cut=5,coin=1,unknown=False,entries=None,committed=()):
+    docs,readings,accepted = [],[],[]
+    for i,(source,day,text,term) in enumerate(records() if entries is None else entries):
+        d = Document(f"{source}-{i}","town",day,text)
+        r = Interpretation(d.ref,text,"generated reading",term)
+        docs.append(d)
+        readings.append(r)
+        if not unknown or i!=3:
+            accepted.append((d,r))
+    return constitute(docs,readings,site="town",edition="test",as_of=cut,
+                      stocks={"coin":coin},demand="teach",admitted=accepted,committed=committed)
+
+
+def correspondence(s):
+    return {k:Report(a,s.refs[a],s.meanings[a],"reader","term-1","generated implication")
+            for k,a in zip(("teach","course","circle"),"YZP")}
+
+
+@pytest.mark.parametrize("other",[True,False])
+def test_institution_rewrites_question(tmp_path,monkeypatch,other):
+    e,s = town(tmp_path,monkeypatch,other)
+    r = discover_breaks(s,"XWYZ",tolerance=F(1,4))
+    b, = r.breaks
+    calls = []
+    def issue(q):
+        calls.append(q)
+        return fixture.issue_followup(e,targets=q)[0]
+    def examine(f):
+        return reopen(s,r,b,f,correspondence(s),correspondence="generated term",
+                      issuer=issue,jobs=1)
+    before = examine(archive(cut=3))
+    assert before.formation.open_slots == (("circle","room"),)
+    assert before.revisions[-1].tests[0].conclusion=="CONTRADICTED"
+    assert not before.alternatives and not calls
+    assert not examine(archive(coin=0)).alternatives
+    after = examine(archive())
+    assert len(after.alternatives)==1
+    assert calls==[tuple("XWYPZ")]
+    assert after.revisions[0].tests[0].clauses==({"Z","P"},)
+    final = after.revisions[-1].tests[0]
+    assert final.conclusion==("NOT_CONTRADICTED" if other else "CONTRADICTED")
+    assert final.observation[1]==(2,int(not other),int(not other))
+    e["path"].unlink()
+    assert examine(archive()).revisions[-1]==after.revisions[-1]
+    assert len(calls)==1
+    uncertain = examine(archive(unknown=True)).revisions[-1].tests[0]
+    assert uncertain.conclusion==("REPORT_OR_ACCESS_UNRESOLVED" if other else "CONTRADICTED")
+    s.meanings["Z"]=replace(s.meanings["Z"],edition="new wording")
+    with pytest.raises(Held,match="meaning"):
+        examine(archive())
