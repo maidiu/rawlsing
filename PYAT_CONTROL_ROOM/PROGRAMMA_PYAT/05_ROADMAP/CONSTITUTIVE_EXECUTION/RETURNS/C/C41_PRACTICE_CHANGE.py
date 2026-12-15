@@ -87,9 +87,50 @@ class Continuation:
 
 
 @dataclass(frozen=True)
+class ContinuationChoice:
+    """Disjunction of independently admitted courses under one institution.
+
+    This is a menu of alternatives, not a combined schedule, selected
+    outcome, common policy, or permission to choose a world intervention.
+    """
+    premise: Premise
+    courses: tuple[tuple[str, Continuation], ...]
+    warrant: str
+    route_budget: int = 128
+    coverage_budget: int = 0
+
+
+def _course_members(course):
+    return course.courses if type(course) is ContinuationChoice else ((None,course),)
+
+
+def _validate_continuation(course,premise,admitted):
+    if (type(course) not in (Continuation,ContinuationChoice) or course not in admitted
+            or course.premise!=premise or not course.warrant
+            or type(course.route_budget) is not int or course.route_budget<1
+            or type(course.coverage_budget) is not int or course.coverage_budget<0):
+        raise Held('unadmitted prospective continuation')
+    if type(course) is ContinuationChoice:
+        if (type(course.courses) is not tuple or len(course.courses)<2
+                or any(type(row) is not tuple or len(row)!=2 or not isinstance(row[0],str)
+                       or not row[0] or type(row[1]) is not Continuation for row in course.courses)
+                or len({k for k,_ in course.courses})!=len(course.courses)
+                or len({c for _,c in course.courses})!=len(course.courses)):
+            raise Held('invalid prospective choice menu')
+        for _,member in course.courses: _validate_continuation(member,premise,admitted)
+        if len({frozenset(c.withdrawn) for _,c in course.courses})!=1:
+            raise Held('choice menu cannot vary independent controller withdrawal')
+    elif (course.model not in admitted or not course.same_profile or not course.demand
+          or len(set(course.demand))!=len(course.demand)
+          or len(set(course.withdrawn))!=len(course.withdrawn)):
+        raise Held('unadmitted prospective continuation')
+
+
+@dataclass(frozen=True)
 class ContinuationWitness:
     route: object
     assignment: tuple  # exact hypothetical local bearer/cell pairs
+    member: str | None = None  # inquiry-local option, never a chosen outcome
 
 
 class _CourseUnavailable(Exception):
@@ -291,13 +332,7 @@ def _compare(studies,fields,premise,*,admitted,offers,history_budget,
             or premise.arms[0].tick>=premise.arms[1].tick
             or any(type(n) is not int or n<1 for n in (history_budget,pattern_budget,budget,cell_budget))):
         raise Held('unadmitted dated comparative premise')
-    if course is not None and (type(course) is not Continuation or course not in admitted
-            or course.premise!=premise or course.model not in admitted or not course.same_profile
-            or not course.warrant or not course.demand or len(set(course.demand))!=len(course.demand)
-            or len(set(course.withdrawn))!=len(course.withdrawn)
-            or type(course.route_budget) is not int or course.route_budget<1
-            or type(course.coverage_budget) is not int or course.coverage_budget<0):
-        raise Held('unadmitted prospective continuation')
+    if course is not None: _validate_continuation(course,premise,admitted)
     relations={}
     if menu is not None:
         if (menu not in admitted or not menu.warrant or len(menu.candidates)!=2
@@ -372,24 +407,27 @@ def _compare(studies,fields,premise,*,admitted,offers,history_budget,
         worlds=f.prefixes(a.record,admitted=admitted,budget=history_budget)
         if not worlds: raise Held('record has no independent material alternative')
         future=course if i==1 else None
-        alternatives=tuple((w,None) for w in worlds)
+        alternatives=tuple((w,None,None) for w in worlds)
         if future is not None:
-            if (any(k not in f.rules or f.rules[k].at<=a.record.through for k in future.demand)
-                    or any(l.activity not in f.rules or f.rules[l.activity].at<=a.record.through
-                           for l in future.model.links)
-                    or not set(future.withdrawn)<={v for rule in f.rules.values() for v in rule.veto}):
-                raise Held('unbound prospective activity or controller')
-            focus=tuple(dict.fromkeys((*focus,*_bind(s,f,future.model,basis,domains))))
             extended=[]
-            # Actual owner minimal enabling sets preserve all prior decisions.
-            # Optional extras can only impose more profile constraints, never
-            # rescue staffing of a feasible subroute, for this existential read.
-            for w in worlds:
-                options=w.options(future.demand,withdrawn=future.withdrawn,
-                                  budget=future.route_budget,cut_budget=1)
-                if not options.exhaustive: raise Held('incomplete prospective route search')
-                extended.extend((w,route) for route in options.routes)
-                if len(extended)>future.route_budget: raise Held('incomplete prospective route search')
+            for key,member in _course_members(future):
+                if (any(k not in f.rules or f.rules[k].at<=a.record.through for k in member.demand)
+                        or any(l.activity not in f.rules or f.rules[l.activity].at<=a.record.through
+                               for l in member.model.links)
+                        or not set(member.withdrawn)<={v for rule in f.rules.values() for v in rule.veto}):
+                    raise Held('unbound prospective activity or controller')
+                focus=tuple(dict.fromkeys((*focus,*_bind(s,f,member.model,basis,domains))))
+                member_routes=0
+                # One actual minimal enabling set for one member; never
+                # splice schedules from different choice alternatives.
+                for w in worlds:
+                    options=w.options(member.demand,withdrawn=member.withdrawn,
+                                      budget=member.route_budget,cut_budget=1)
+                    if not options.exhaustive: raise Held('incomplete prospective route search')
+                    extended.extend((w,route,key) for route in options.routes)
+                    member_routes+=len(options.routes)
+                    if member_routes>member.route_budget or len(extended)>future.route_budget:
+                        raise Held('incomplete prospective route search')
             alternatives=tuple(extended)
         contexts.append((s,f,a,basis,domains,bounds,names,codes,focus,local_offers,alternatives,candidates,
                          material_offers,participant_offers,future,worlds))
@@ -400,7 +438,7 @@ def _compare(studies,fields,premise,*,admitted,offers,history_budget,
         enable=z.FreshBool('relation_hypotheses') if menu is not None else None
         for i,(_,f,a,basis,domains,bounds,names,codes,focus,qs,alternatives,candidates,material_offers,participant_offers,future,worlds) in enumerate(contexts):
             if not include_future:
-                alternatives=tuple((w,None) for w in worlds); future=None
+                alternatives=tuple((w,None,None) for w in worlds); future=None
             joint=tuple(dict.fromkeys((*focus,*names)))
             questions=tuple(Event(q,frozenset()) for q in (joint,names,*qs))
             rules,marginal,_,cost,_=_system(domains,basis,bounds,questions,cell_budget-size)
@@ -411,11 +449,9 @@ def _compare(studies,fields,premise,*,admitted,offers,history_budget,
             # separately, then use fresh selectors for their existential choice.
             chosen=tuple(z.FreshBool('history') for _ in alternatives)
             rules.append(z.Sum([z.If(v,1,0) for v in chosen])==1)
-            past_choices={k:z.Or(*(v for v,(w,_) in zip(chosen,alternatives) if k in w.prefix.occurred))
+            past_choices={k:z.Or(*(v for v,(w,_,_) in zip(chosen,alternatives) if k in w.prefix.occurred))
                           for k in f.rules}
-            choices=past_choices if future is None else {
-                k:z.Or(*(v for v,(_,route) in zip(chosen,alternatives) if k in route.activities))
-                for k in f.rules}
+            choices=dict(past_choices)
             if candidates:
                 switches=tuple(z.FreshBool('candidate') for c in candidates)
                 rules.append(z.Sum([z.If(v,1,0) for v in switches])==1)
@@ -432,8 +468,18 @@ def _compare(studies,fields,premise,*,admitted,offers,history_budget,
                        for r,links in _slots(f,a.model,joint,table).items()}
             past_active={r:z.Or(*(past_choices[k] for k,_,_ in links)) for r,links in slots.items()}
             if future is not None:
-                for r,links in _slots(f,future.model,joint,table).items():
-                    slots.setdefault(r,[]).extend((k,c,True) for k,c in links)
+                for key,member in _course_members(future):
+                    for r,links in _slots(f,member.model,joint,table).items():
+                        for k,c in links:
+                            # Owner assignment activity keys activate bearer
+                            # occupancy even when a link's assumption is false.
+                            # Use member-local keys, not mere assumption guards,
+                            # so unselected alternatives cannot consume slots.
+                            tag=(key,k)
+                            if tag not in choices:
+                                choices[tag]=z.Or(*(v for v,(_,route,which) in zip(chosen,alternatives)
+                                                    if which==key and k in route.activities))
+                            slots.setdefault(r,[]).append((tag,c,True))
             assignments+=len(slots)*len(table)
             if assignments>cell_budget: raise Held('comparative assignment budget exceeded')
             placed,usage=_assignment(rules,choices,slots,table)
@@ -494,14 +540,14 @@ def _compare(studies,fields,premise,*,admitted,offers,history_budget,
     def witness(local,fs,model):
         rows=[]; continuation=None
         for p,table,chosen,alternatives,placed,past_active,_ in local:
-            actual=[(w.prefix,route) for v,(w,route) in zip(chosen,alternatives) if truth(model,v)]
+            actual=[(w.prefix,route,key) for v,(w,route,key) in zip(chosen,alternatives) if truth(model,v)]
             if len(actual)!=1: raise Held('unresolved compatible material prefix')
-            prefix,route=actual[0]
+            prefix,route,key=actual[0]
             assignment={r:c for r,row in placed.items() for c,v in row.items() if truth(model,v)}
             rows.append((_counts(p,model),prefix,{r:c for r,c in assignment.items()
                                                    if r in past_active and truth(model,past_active[r])}))
             if route is not None:
-                continuation=ContinuationWitness(route,tuple(sorted(assignment.items())))
+                continuation=ContinuationWitness(route,tuple(sorted(assignment.items())),key)
         return Witness(Pattern(*(truth(model,t) for t in fs)),tuple(rows),continuation)
     def selected(selectors,model):
         pair=[]
@@ -770,7 +816,7 @@ def revise_learned(sources,studies,fields,prepared,menu,*,admitted,prior_answers
 
 @dataclass(frozen=True)
 class CourseResult:
-    course: Continuation
+    course: Continuation | ContinuationChoice
     state: str
     supported: tuple
     unsupported: tuple
@@ -786,7 +832,7 @@ class CourseReading:
 
 def _courses(read,courses):
     courses=tuple(courses)
-    if (not courses or any(type(c) is not Continuation for c in courses)
+    if (not courses or any(type(c) not in (Continuation,ContinuationChoice) for c in courses)
             or len(set(courses))!=len(courses)):
         raise Held('distinct continuation inquiries required')
     historical=read(None)
@@ -837,7 +883,7 @@ class CourseContextScope:
     """
     name: str
     menu: Menu
-    courses: tuple[tuple[str, Continuation], ...]
+    courses: tuple[tuple[str, Continuation | ContinuationChoice], ...]
     answers: tuple[IndependentAnswer, ...] = ()
     prepared: PreparedRivals | None = None
 
@@ -865,7 +911,7 @@ def read_modeled_course_context(context):
             or not isinstance(scope.name,str) or not scope.name
             or type(scope.courses) is not tuple or not scope.courses
             or any(type(row) is not tuple or len(row)!=2 or not isinstance(row[0],str)
-                   or not row[0] or type(row[1]) is not Continuation for row in scope.courses)
+                   or not row[0] or type(row[1]) not in (Continuation,ContinuationChoice) for row in scope.courses)
             or len({k for k,_ in scope.courses})!=len(scope.courses)):
         raise Held('unadmitted modeled course context scope')
     courses=tuple(c for _,c in scope.courses)
@@ -893,7 +939,9 @@ def read_modeled_course_context(context):
             # a positive witness alone never certifies universal coverage.
             state=cover.get(k,('EXISTENTIAL_ONLY' if possible else 'NO_PAST_SUPPORTS_CONTINUATION'))
             grades.append({'signature':ids[k],'possible':possible,'historical_coverage':state})
-        rows.append({'course_key':name,'state':row.state,'signatures':grades})
+        rows.append({'course_key':name,'state':row.state,'signatures':grades,
+                     **({'alternative_course_keys':[k for k,_ in course.courses]}
+                        if type(course) is ContinuationChoice else {})})
     return {'grade':'MODELED_COURSE_RESEARCH_CONTEXT_ONLY',
             'inquiry':scope.name,'signature_identity_scope':'THIS_INQUIRY_ONLY',
             'historical_disposition':result.historical.disposition,
