@@ -2049,6 +2049,12 @@ def exercised_power_candidate(kind,q,v,packet):
             c["source_links"]=[{"source_form_ref":fid,"relation":v["source_relation"]}]
     else:
         basis.update(prior_episode_refs=[q["prior_episode_ref"] if kind=="EXERCISED_MATERIAL_CONCERN_FORMATION" else q["episode_ref"]],**{field:q["id"]})
+        if kind=="EXERCISED_COREGULATION_FORMATION" and "joined_particular_affect" in q:
+            join=q["joined_particular_affect"]
+            if (not isinstance(join,dict) or not text(join.get("form_ref"),512)
+                    or join.get("origin_event_ref")!=q.get("event_ref")
+                    or join.get("origin_experience_ref")!=q.get("experience_ref")):return None
+            basis["source_form_refs"]=[join["form_ref"]]
     return c
 
 _LIVED_RELATIONAL_CONSTRUCTS=frozenset(("LIVED_FORM_AFFECT","AFFECTIVE_MOTIF","AFFECTIVE_MOTIF_REVISION","RECONSTITUTIVE_RELATION_REVISION","PRIVATE_MOTIF_MEMORY"))
