@@ -9,6 +9,7 @@ from um_sorok_organism.types import adult
 from um_sorok_organism.semantics import CallbackLLMProvider,ValidatingSemanticService
 from um_sorok_organism.ordinary_occasions import drop_in_ref,history,occasion_terms,next_boundary
 from um_sorok_organism.material_investments import material_investment_standing
+from um_sorok_organism.historical_formation import historical_form_standing
 from um_sorok_organism.development import InvalidDevelopment
 from um_sorok_organism.expectation_afterlife import lived_affect_standing
 from um_sorok_organism.inference_handoffs import expand_actor_attempt_selection,expand_development_decisions
@@ -29,6 +30,9 @@ class CrossObjectPlayMeaning(unittest.TestCase):
                     return {'task':task,'private_self_language':'I can be drawn to one surface and recoil from another.'}
                 return {'task':task,'surface':'Ordinary life.'}
             if task=='actor_attempt':
+                if stage=='recursive_rest':return {'task':task,'action':'REST'}
+                if stage=='recursive_rest_probe':
+                    return {'task':task,'action':'REST' if any('new-affect-rest' in o.get('basis',[]) for o in p['options'] if o['action']=='REST') else 'WAIT'}
                 if stage=='reflect':
                     rows=p.get('private_comparison_options',[])
                     a=[q for q in rows if q.get('material_investment_object',{}).get('investment_ref')==s['parent']]
@@ -85,6 +89,17 @@ class CrossObjectPlayMeaning(unittest.TestCase):
                         'augment':{'orientation':'SUSTAIN','affect_play_meaning':'Even the uneasy surface has become worth exploring.'}}]})['candidates'][0]
                     if mode=='reflect_mediate_forge':c['material_affect_play_basis']['affect_ref']='invented'
                     return {'task':task,'candidates':[c]}
+                if stage=='recursive_rest':
+                    rows=[b for b in p.get('historically_exercised_material_concern_sources',[]) if b['source_investment_ref']==s['affect_parent']]
+                    self.assertEqual(len(rows),int(selected))
+                    if not rows or mode=='reflect_mediate_recursive_decline':return {'task':task,'candidates':[]}
+                    b=rows[0];self.assertEqual(b['receiving_operation'],'REST')
+                    self.assertEqual(b['prior_affect_play_meaning'],'Even the uneasy surface has become worth exploring.')
+                    return {'task':task,'candidates':[{'kind':'ADD_FORM',
+                        'form':{'id':'new-affect-rest','kind':'PRACTICE','content':'A pause may leave room for the difficult object to be noticed again.',
+                            'cues':['performed_rest'],'enables':['REST'],'scope':{'locations':['home']}},
+                        'formation_basis':{'experience_ref':p['experience']['ref'],'cue_refs':[b['current_sign_refs'][0]],
+                            'prior_episode_refs':[b['prior_episode_ref']],'source_form_refs':[],'exercised_material_concern_ref':b['id']}}]}
                 if stage in ('recursive_other','receive_third'):
                     family='historically_possible_play_reconstitutions' if stage=='recursive_other' else 'historically_possible_cross_object_play_meanings'
                     key='material_play_reconstitution_basis' if stage=='recursive_other' else 'cross_object_play_basis'
@@ -324,6 +339,25 @@ class CrossObjectPlayMeaning(unittest.TestCase):
                             self.assertTrue(material_investment_standing(cut,parent))
                             self.assertFalse(material_investment_standing(cut,child))
                         self.assertFalse(r.ledger.actor('b')[1]['material_investments'])
+                        s['stage']='recursive_rest';self.assertEqual(r.step('a')['status'],'PERFORMED')
+                        a=r.ledger.actor('a')[1];formed_rest=selected and mode!='reflect_mediate_recursive_decline'
+                        self.assertEqual('new-affect-rest' in a['forms'],formed_rest)
+                        if formed_rest:
+                            form=a['forms']['new-affect-rest'];basis=form['historical_formation']['exercised_material_concern_use']
+                            self.assertEqual(basis['source_investment_ref'],parent['id'])
+                            self.assertEqual(basis['prior_affect_play_meaning'],parent['affect_play_meaning'])
+                            self.assertTrue(historical_form_standing(a,form))
+                            cut=deepcopy(a);cut['forms'].pop(parent['material_affect_play_basis']['affect_ref'])
+                            self.assertFalse(historical_form_standing(cut,form))
+                            cut=deepcopy(a)
+                            for ep in cut['evidence_paths']:
+                                if ep.get('selected_material_play_exercise_analytic_only',{}).get('investment_ref')==parent['id']:ep.pop('selected_material_play_exercise_analytic_only')
+                            self.assertFalse(historical_form_standing(cut,form))
+                            self.assertTrue(material_investment_standing(cut,parent))
+                        self.assertTrue(r.verify()['valid'])
+                        r.close();r=reopen();s['stage']='recursive_rest_probe'
+                        self.assertEqual(r.step('a')['attempt'],'REST' if formed_rest else 'WAIT')
+                        a=r.ledger.actor('a')[1]
                     self.assertFalse(a['projects']);self.assertTrue(r.verify()['valid'])
         finally:r.close()
 

@@ -423,7 +423,7 @@ def _material_concern_uses(owner,event_ref,experience_ref,*,expected=None):
     This is a read, not a new psychological store or a causal self-report.
     """
     from .material_investments import (_material_variation_course,_performed_material_course,
-        material_investment_standing)
+        material_investment_standing,_is_material_play_source,_affect_play_source_meaning)
     from .ordinary_occasions import MATERIAL_PLAY_ACTIVITIES
     aid=_get(owner,'id',_get(owner,'actor'))
     receiving=_receiving_exercise(owner,event_ref,experience_ref)
@@ -456,7 +456,7 @@ def _material_concern_uses(owner,event_ref,experience_ref,*,expected=None):
         parent=_unique([q for q in records if q.get('id')==sel.get('investment_ref')])
         if (not parent or parent.get('actor')!=aid or parent.get('material_object_ref')!=source
                 or parent.get('orientation')!=sel.get('orientation') or digest(parent)!=sel.get('investment_digest')
-                or not any(k in parent for k in ('material_play_investment_basis','material_play_reconstitution_basis','cross_object_play_basis'))
+                or not _is_material_play_source(parent)
                 or not material_investment_standing(owner,parent)):continue
         for q in _material_variation_course(owner,source,limit=None):
             if (q['event_ref']!=earlier_path.get('event') or q['experience_ref']!=earlier_path.get('experience_ref')
@@ -473,6 +473,7 @@ def _material_concern_uses(owner,event_ref,experience_ref,*,expected=None):
                     or encounters.index(origin['id'])>=encounters.index(q['encounter_ref'])):continue
             b={'actor':aid,'source_investment_ref':parent['id'],'source_investment_digest':digest(parent),
                 'source_material_object_ref':source,'orientation':parent['orientation'],
+                **_affect_play_source_meaning(parent),
                 'selected_exercise':copy(sel),'source_exercise':prior,
                 'prior_episode_ref':prior['episode_ref'],'source_operation':earlier_op,
                 'source_location':sel['location'],'receiving_operation':op,'receiving_location':receiving['location'],
@@ -497,7 +498,8 @@ def possible_exercised_material_concern_sources(actor,experience,event_ref):
         seen.add(q['source_investment_ref'])
         out.append({k:copy(q[k]) for k in ('id','source_investment_ref','source_material_object_ref','orientation',
             'prior_episode_ref','source_operation','source_location','receiving_operation','receiving_location',
-            'current_sign_refs','not_transferred_skill_or_inferred_motive','grade')})
+            'current_sign_refs','not_transferred_skill_or_inferred_motive','grade',
+            'prior_affect_play_meaning') if k in q})
         if len(out)==8:break
     return out
 
