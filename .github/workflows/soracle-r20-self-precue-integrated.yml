@@ -1325,6 +1325,28 @@ jobs:
           python -O -m unittest test_inference_household_reciprocity.HouseholdReciprocityHandoff -v || status=$?
           test "$status" = 0
 
+      - uses: actions/checkout@v4
+        if: ${{ !cancelled() }}
+        with:
+          ref: 1f2288571a9327d3333f7fd649eda9727d5c4f00
+          path: ie-coenactment-period
+          persist-credentials: false
+      - name: Exact JOB166-167 existing powers coenactment and independent period elections
+        if: ${{ !cancelled() }}
+        working-directory: ie-coenactment-period/SEAM/ORACLE/UM_SOROK_ORGANISM_R3
+        run: |
+          test "$(git rev-parse HEAD)" = "1f2288571a9327d3333f7fd649eda9727d5c4f00"
+          test "$(git hash-object modern_generation_port_r28.py)" = "09de085611264209c50f5d07b4f09b1b577915ba"
+          test "$(git hash-object um_sorok_organism/inference_handoffs.py)" = "39c2ae5107f9f71cbac7dc697c4cf4114738b728"
+          test "$(git hash-object tests/test_inference_coenactment_afterlife.py)" = "6137f5bec23801526cda8d05d90aaa814eed7831"
+          test "$(git hash-object tests/test_inference_independent_period_course.py)" = "2fa6f464c188c9f5d3d005018132dd611c222023"
+          test "$(git hash-object tests/test_h86_m2_elected_reciprocal_practice.py)" = "ae5f5e02f2f0f92a12c6d6d80cdbd873fe398d3e"
+          export PYTHONPATH="$PWD:$PWD/tests:$GITHUB_WORKSPACE/ie-coenactment-period/SEAM/NEIGHBORMULCH:$GITHUB_WORKSPACE/ie-coenactment-period/SEAM/NEIGHBORMULCH/tests:$GITHUB_WORKSPACE/ie-coenactment-period/WORKER_RETURNS/SOROK-P6-ONE-LIVING-HOUSE-R1"
+          status=0
+          python -m unittest test_inference_coenactment_afterlife test_inference_independent_period_course -v || status=$?
+          python -O -m unittest test_inference_coenactment_afterlife test_inference_independent_period_course -v || status=$?
+          test "$status" = 0
+
   h16-r23:
     if: github.ref_name == 'agent/inference-economy-h16-r23-convergence-20261205-r1'
     runs-on: ubuntu-latest
