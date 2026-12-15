@@ -1139,11 +1139,13 @@ def filings(study,inquiry,record,*,admitted,common=None,available=None,budget=12
 
 
 def circulation(study,inquiry,record,*,common,admitted,offices,correspondence,
-                channels,admitted_channels,budget=128,package_budget=128):
+                channels,admitted_channels,budget=128,package_budget=128,carriers=None):
     """Minimal notice sets for a common policy in the nominated cases.
 
     The admitted private record restricts scoring alone. Every policy
     must remain feasible across all pasts under the common record.
+    With an explicit Notice -> veto holders map, search cooperation
+    instead of notices. Complements of maximal failures are minimal cuts.
     """
     from mastra.horizon import Horizon
     from mastra.predict import monotone_boundary
@@ -1155,17 +1157,37 @@ def circulation(study,inquiry,record,*,common,admitted,offices,correspondence,
                         package_budget=package_budget)
     f = inquiry.formation.field
     demand = inquiry.formation.demand
+    if carriers is None:
+        menu = channels
+    else:
+        if set(carriers)!=set(channels):
+            raise Held("missing or extraneous channel control")
+        control = {n:frozenset(carriers[n]) for n in channels}
+        if any(isinstance(carriers[n],str) for n in channels):
+            raise Held("expected a set of channel controllers")
+        prospective = {v for k,a in f.rules.items()
+                       if a.at>common.through and k not in f.obligations for v in a.veto}
+        holders = prospective.union(*control.values())
+        if any(type(v) is not str or not v for v in holders):
+            raise Held("unbound channel controller")
+        menu = tuple(sorted(holders))
     cache = {}
     def trial(indices):
         if indices not in cache:
             if len(cache)>=package_budget:
                 return None
-            cache[indices] = Horizon.prospects((f,),offices,tuple(channels[i] for i in indices),
+            keep = tuple(menu[i] for i in indices)
+            if carriers is None:
+                news,withdrawn = keep,()
+            else:
+                news = tuple(n for n in channels if control[n]<=set(keep))
+                withdrawn = holders.difference(keep)
+            cache[indices] = Horizon.prospects((f,),offices,news,
                 {demand:((demand,),)},correspondence=correspondence,records=(common,),
-                admitted=admitted,given=(record,),budget=budget)
+                admitted=admitted,given=(record,),budget=budget,withdrawn=withdrawn)
         return cache[indices]
-    good,bad,todo = monotone_boundary(tuple(range(len(channels))),trial,
+    good,bad,todo = monotone_boundary(tuple(range(len(menu))),trial,
                                       lambda x:x.security.guaranteed_same==1)
     def named(rows):
-        return tuple((tuple(channels[i] for i in indices),result) for indices,result in rows)
+        return tuple((tuple(menu[i] for i in indices),result) for indices,result in rows)
     return condition,named(good),named(bad),todo

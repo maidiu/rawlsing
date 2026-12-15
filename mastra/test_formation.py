@@ -455,6 +455,18 @@ def test_discovered_measurement(tmp_path,monkeypatch,other):
             assert all(result.security.guaranteed_same==0 and
                        set(result.security.retrospective)=={1} for _,result in bad)
             assert all(result.instructions for _,result in good)
+            # One body can control both institutional and information
+            # channels. The librarian has no residual veto over past rent.
+            control = {minutes:{"clerk"},delayed:set(),seal_notice:{"porter","registrar"},
+                       direct:{"messenger"}}
+            _,supports,failures,unfinished = circulation(s,result.after,roll,common=public,
+                admitted={roll,public},offices=offices,correspondence="generated desks",
+                channels=news,admitted_channels=news,carriers=control)
+            assert unfinished is None
+            assert {frozenset(names) for names,_ in supports}=={
+                frozenset(("registrar","clerk",last)) for last in ("porter","messenger")}
+            assert {p.security.withdrawn for _,p in failures}=={
+                frozenset(["registrar"]),frozenset(["clerk"]),frozenset(["porter","messenger"])}
             public_gap = replace(public,decisions=(("course",False),))
             split,yes,no,unfinished = circulation(s,result.after,gap,common=public_gap,
                 admitted={gap,public_gap},offices=offices,correspondence="generated desks",
