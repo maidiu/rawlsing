@@ -17,15 +17,19 @@ from um_sorok_organism.constitution import materialize,actor_access,compose
 
 class AggregateParticularCareAffect(unittest.TestCase):
     def test_qualified_care_and_qualified_provision_into_distinct_optional_affect(self):
-        for mode in ('care_accept','feed_accept','feed_decline','feed_forged','feed_unnamed_prior'):
+        for mode in ('care_accept','feed_accept','feed_decline','feed_forged','feed_unnamed_prior','care_unfinished','feed_unfinished','feed_unfinished_decline','feed_unfinished_forged','feed_unfinished_unnamed_prior'):
             with self.subTest(mode=mode),TemporaryDirectory() as d:
+                unfinished='unfinished' in mode
+                unnamed=mode.endswith('unnamed_prior')
+                forged=mode.endswith('forged')
+                declined=mode.endswith('decline')
                 stage={'phase':'origin','offers':[]}
                 def policy(task,p):
                     aid=p['actor']['id'] if task!='expression' else None
                     if task=='expression':return {'task':task,'surface':'Ordinary life.'}
                     if task=='actor_attempt':
                         if stage['phase']=='call' and aid=='mother' and p.get('requesting_actor')=='nadia':
-                            return {'task':task,'action':'CARE'}
+                            return {'task':task,'action':'WAIT' if unfinished else 'CARE'}
                         if stage['phase']=='call' and aid=='nadia':
                             rows=[q for q in p.get('practical_options',[]) if q.get('grounds_status')=='HISTORICALLY_ACQUIRED_CO_REGULATION' and q['world_request']['addressed_party_ref']=='mother']
                             self.assertEqual(len(rows),1)
@@ -35,18 +39,19 @@ class AggregateParticularCareAffect(unittest.TestCase):
                     if task!='development':raise AssertionError(task)
                     if aid!='nadia':return {'task':task,'candidates':[]}
                     if stage['phase']=='acquire':
-                        if mode=='feed_unnamed_prior':
+                        if unnamed:
                             return {'task':task,'candidates':sourcefree_co_regulation_proposal(p.get('historically_possible_co_regulation',[]))}
                         return {'task':task,'candidates':choose_one_grounded_plural_acquisition(p.get('historically_possible_plural_care',[]))}
-                    kind='RECEIVED_PARTICULAR_CARE' if stage['phase']=='origin' else 'PARTICULAR_CALL_RECEIVED_RELIEF_AFFECT'
+                    kind='RECEIVED_PARTICULAR_CARE' if stage['phase']=='origin' else ('PARTICULAR_CALL_NONRESPONSE_AFFECT' if unfinished else 'PARTICULAR_CALL_RECEIVED_RELIEF_AFFECT')
                     rows=[q for q in p.get('historically_possible_lived_affects',[]) if q['source_kind']==kind]
                     if stage['phase']=='call':stage['offers']=deepcopy(rows)
-                    if not rows or stage['phase'] not in ('origin','call') or (stage['phase']=='call' and mode=='feed_decline'):
+                    if not rows or stage['phase'] not in ('origin','call') or (stage['phase']=='call' and declined):
                         return {'task':task,'candidates':[]}
                     self.assertEqual(len(rows),1)
                     b=deepcopy(rows[0])
-                    if stage['phase']=='call' and mode=='feed_forged':
-                        b['particular_call_relief_source']['exercised_coregulation_source']['aggregate_origin_care_refs']=['invented']
+                    if stage['phase']=='call' and forged:
+                        if unfinished:b['particular_call_nonresponse_source']['original_aggregate_care_basis'][0]['period_ref']='invented'
+                        else:b['particular_call_relief_source']['exercised_coregulation_source']['aggregate_origin_care_refs']=['invented']
                     return {'task':task,'candidates':[{'kind':'ACQUIRE_ACTIVITY_AFFECT','basis':b,'affect_name':'particular bodily significance',
                         'personal_sense':'This lived encounter can have a different significance.',
                         'course_orientation':'WITHHOLD' if stage['phase']=='origin' else 'APPROACH'}]}
@@ -73,21 +78,25 @@ class AggregateParticularCareAffect(unittest.TestCase):
                     stage['phase']='acquire';self.assertEqual(r.step('nadia',requested_action='ORIENT')['status'],'PERFORMED')
                     n=r.ledger.actor('nadia')[1];o,=n['co_regulation_orientations']
                     self.assertEqual(o['source_care_period_refs'],[exposure['id']])
-                    self.assertEqual(len(o['source_lived_care_event_refs']),int(mode!='feed_unnamed_prior'))
+                    self.assertEqual(len(o['source_lived_care_event_refs']),int(not unnamed))
                     stage['phase']='call'
-                    if mode=='feed_forged':
+                    if forged:
                         snap=(r.ledger.world(),r.ledger.actors(),r.ledger.events())
                         with self.assertRaises(ValueError):r.step('nadia')
                         self.assertEqual((r.ledger.world(),r.ledger.actors(),r.ledger.events()),snap)
                         self.assertEqual(len(stage['offers']),1);self.assertTrue(r.verify()['valid']);continue
-                    x=r.step('nadia');self.assertEqual((x['attempt'],x['status']),('SIGNAL','PERFORMED'))
-                    self.assertEqual(len(stage['offers']),int(mode!='feed_unnamed_prior'))
+                    x=r.step('nadia');self.assertEqual((x['attempt'],x['status']),('SIGNAL','PARTIAL' if unfinished else 'PERFORMED'))
+                    self.assertEqual(len(stage['offers']),int(not unnamed))
                     n=r.ledger.actor('nadia')[1];w=r.ledger.world()[1]
-                    later=[f for f in n['forms'].values() if f.get('lived_affect',{}).get('basis',{}).get('source_kind')=='PARTICULAR_CALL_RECEIVED_RELIEF_AFFECT']
-                    self.assertEqual(len(later),int(mode in ('care_accept','feed_accept')))
+                    kind='PARTICULAR_CALL_NONRESPONSE_AFFECT' if unfinished else 'PARTICULAR_CALL_RECEIVED_RELIEF_AFFECT'
+                    later=[f for f in n['forms'].values() if f.get('lived_affect',{}).get('basis',{}).get('source_kind')==kind]
+                    self.assertEqual(len(later),int(not declined and not unnamed))
                     if later:
-                        f=later[0];b=f['lived_affect']['basis'];s=b['particular_call_relief_source']['exercised_coregulation_source']
-                        self.assertEqual(s['aggregate_origin_care_refs'],[exposure['id']])
+                        f=later[0];b=f['lived_affect']['basis']
+                        if unfinished:
+                            from um_sorok_organism.types import digest
+                            self.assertEqual(b['particular_call_nonresponse_source']['original_aggregate_care_basis'],[{'period_ref':exposure['id'],'period_digest':digest(exposure)}])
+                        else:self.assertEqual(b['particular_call_relief_source']['exercised_coregulation_source']['aggregate_origin_care_refs'],[exposure['id']])
                         self.assertEqual(n['forms'][root['id']],root)
                         self.assertEqual(f['lived_affect']['depth'],2)
                         self.assertTrue(lived_affect_standing(materialize(n,w),f))
