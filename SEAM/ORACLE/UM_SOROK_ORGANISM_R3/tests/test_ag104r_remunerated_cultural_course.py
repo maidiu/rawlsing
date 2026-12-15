@@ -35,7 +35,14 @@ class RemuneratedCulturalCourse(unittest.TestCase):
                     ordinary,=[q for q in opts if not q['option'].get('remunerated_period_basis')]
                     received,=paid['own_received_course_history']
                     self.assertEqual(received['course']['own_material_delivery']['wage_arrears'],.15)
-                    self.assertFalse(ordinary.get('own_received_course_history'))
+                    # Same actual statement also reported the earlier training.
+                    # Preserve it without making the paid shortfall an unpaid-course fact.
+                    training,=ordinary['own_received_course_history']
+                    self.assertEqual(training['course']['source_ref'],ordinary['option']['source_ref'])
+                    self.assertEqual(training['course']['supported_practice_hours'],2.)
+                    self.assertNotIn('own_material_delivery',training['course'])
+                    self.assertNotEqual(training['course']['period_ref'],received['course']['period_ref'])
+                    self.assertEqual(training['statement_event_ref'],received['statement_event_ref'])
                     return {'task':task,'selected_option_ids':[ordinary['option']['option_id']]}
                 rows=[q['option'] for q in p['options'] if q['scope']=='ORDINARY_OWN' and q['option']['actor']=='a' and q['option']['operation']=='SING']
                 rows=[q for q in rows if bool(q.get('remunerated_period_basis'))==bool(stage.get('coarse_election'))]
