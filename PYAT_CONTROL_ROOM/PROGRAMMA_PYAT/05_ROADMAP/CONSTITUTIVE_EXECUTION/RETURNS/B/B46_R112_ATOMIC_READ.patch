@@ -1,0 +1,77 @@
+--- a/rawlsing_next/pre553_world_conditioned_progressive_service.py
++++ b/rawlsing_next/pre553_world_conditioned_progressive_service.py
+@@ -5,6 +5,7 @@
+ """
+ from __future__ import annotations
+ 
++from copy import deepcopy
+ from dataclasses import dataclass
+ from typing import Any, Mapping, Sequence
+ 
+@@ -107,6 +108,19 @@
+     return consume
+ 
+ 
++def selected_world_read_guard(catalog, snapshot) -> str:
++    """Exact TEST_ONLY snapshot and current permission frontier for one read."""
++    catalog.verify()
++    snapshot.verify()
++    return semantic_hash([snapshot.snapshot_hash, catalog.catalog_hash,
++                          catalog.revocations, sorted(catalog.revoked)])
++
++
++def _prefix_inputs_hash(prefixes) -> str:
++    return semantic_hash([[p.prefix_id, p.target, p.conditioners, p.step]
++                          for p in prefixes])
++
++
+ def consume_world_conditioned_prefixes(
+     *,
+     snapshot: Any,
+@@ -116,10 +130,23 @@
+ ) -> tuple[WorldConditionedPrefixResult, ...]:
+     if not prefixes:
+         raise WorldConditionedProgressiveError("NONEMPTY_PREFIXES_REQUIRED")
++    prefixes = tuple(prefixes)
++    authority_before = selected_world_read_guard(catalog, snapshot)
++    input_before = _prefix_inputs_hash(prefixes)
++    # A receipt must not retain mutable descendants of caller-owned inputs.
++    retained = deepcopy(prefixes)
++
++    def checked(results):
++        if selected_world_read_guard(catalog, snapshot) != authority_before:
++            raise WorldConditionedProgressiveError("WORLD_AUTHORITY_CHANGED_DURING_PREFIX_READ")
++        if _prefix_inputs_hash(prefixes) != input_before:
++            raise WorldConditionedProgressiveError("WORLD_PREFIX_INPUT_CHANGED_DURING_READ")
++        return tuple(results)
++
+     consume = _pinned_nonparent_consume()
+     empirical = catalog.read(snapshot, "empirical")
+     if empirical.get("state") != "SUPPORTED_TEST_ONLY":
+-        return tuple(
++        return checked(
+             WorldConditionedPrefixResult(
+                 prefix_id=prefix.prefix_id, target=prefix.target,
+                 conditioners=prefix.conditioners,
+@@ -135,10 +162,10 @@
+                     "typed_unavailable_reason": empirical.get("state"),
+                 },
+             )
+-            for prefix in prefixes
++            for prefix in retained
+         )
+     results = []
+-    for prefix in prefixes:
++    for prefix in retained:
+         if prefix.step.get("state") != "EXACT_SUPPORTED":
+             results.append(WorldConditionedPrefixResult(
+                 prefix_id=prefix.prefix_id, target=prefix.target,
+@@ -171,7 +198,7 @@
+             native_receipt_hash=result["receipt_hash"],
+             native_material=material,
+         ))
+-    return tuple(results)
++    return checked(results)
+ 
+ 
+ __all__ = [
