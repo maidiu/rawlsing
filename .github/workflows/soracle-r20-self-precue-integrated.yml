@@ -1475,6 +1475,33 @@ jobs:
           python -O -m unittest tests.test_inference_c76_compound_powers_carrier -v || status=$?
           test "$status" = 0
 
+  ie-c78-vocal-carrier:
+    if: github.ref_name == 'agent/inference-economy-live-rosters-20261206-r1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: a0ce87ad7dea85455f399553901686f49517a3b0
+          persist-credentials: false
+      - name: Exact JOB176 C78-J reciprocal response and addressed vocal carrier
+        working-directory: SEAM/ORACLE/UM_SOROK_ORGANISM_R3
+        run: |
+          test "$(git rev-parse HEAD)" = "a0ce87ad7dea85455f399553901686f49517a3b0"
+          test "$(git hash-object modern_generation_port_r28.py)" = "a4c79b9838e226df426dcf37e9de10dad202caed"
+          test "$(git hash-object um_sorok_organism/inference_handoffs.py)" = "cf0c91f030108d43aae8c256421c77f3377c2fe1"
+          test "$(git hash-object tests/test_inference_c77_c78_reciprocal_vocal_carrier.py)" = "e9de4dcbecebaa729053c3ef54c0be35a49070d7"
+          test "$(git hash-object tests/test_inference_c76_material_vocal_carrier.py)" = "2743d932166648cda5e83eb466c9002a92b0bbbb"
+          test "$(git hash-object tests/test_inference_c76_compound_powers_carrier.py)" = "8b78e9bc92fdf7626a91bfdf2b32a7a170f7a2dc"
+          test "$(git hash-object tests/test_inference_c59_material_reconstitution.py)" = "76eab78bad3464cb1e1f5ee236b029f1b7381e0b"
+          test "$(git hash-object tests/test_convergence_c77_reciprocal_response_formation.py)" = "5bb43b3b904f734e20f51920b8b8661b49835613"
+          test "$(git hash-object tests/test_convergence_c78_addressed_vocal_exercise.py)" = "8fc007c90c5f4391d4a116a118e608cdde81af35"
+          export PYTHONPATH="$PWD:$PWD/tests:$GITHUB_WORKSPACE/SEAM/NEIGHBORMULCH:$GITHUB_WORKSPACE/SEAM/NEIGHBORMULCH/tests:$GITHUB_WORKSPACE/WORKER_RETURNS/SOROK-P6-ONE-LIVING-HOUSE-R1"
+          status=0
+          python -m unittest tests.test_inference_c77_c78_reciprocal_vocal_carrier tests.test_inference_c76_material_vocal_carrier tests.test_inference_c76_compound_powers_carrier tests.test_inference_c59_material_reconstitution -v || status=$?
+          python -O -m unittest tests.test_inference_c77_c78_reciprocal_vocal_carrier tests.test_inference_c76_material_vocal_carrier tests.test_inference_c76_compound_powers_carrier tests.test_inference_c59_material_reconstitution -v || status=$?
+          test "$status" = 0
+
   h16-r23:
     if: github.ref_name == 'agent/inference-economy-h16-r23-convergence-20261205-r1'
     runs-on: ubuntu-latest
