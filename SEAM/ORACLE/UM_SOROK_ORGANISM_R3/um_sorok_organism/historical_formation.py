@@ -510,6 +510,18 @@ def _exercise_received_features(owner,use):
     return out
 
 
+def _project_acquisition_mediation(row,via):
+    if via is not None:
+        row['mediating_exercise_ref']=via.get('id')
+        meaning=via.get('semantic_substance_at_choice')
+        if _valid_formed_course_semantic_witness(meaning):
+            row['semantic_substance_at_mediation']={'content':meaning['content'][:512],
+                'kind':meaning['kind'],'not_a_conscious_self_account':True}
+            if len(meaning['content'])>512:row['mediation_content_excerpt']=True
+        else:row['semantic_substance_at_mediation_status']='UNRECORDED_LEGACY_USE'
+    return row
+
+
 def _exercised_apprehension_ancestry_offer(owner,form):
     """Bounded semantic projection of the already-standing acquisition graph.
 
@@ -544,15 +556,29 @@ def _exercised_apprehension_ancestry_offer(owner,form):
                     if isinstance(value,str):
                         row[key]=value[:512]
                         if len(value)>512:row[key+'_excerpt']=True
-            if via is not None:
-                row['mediating_exercise_ref']=via.get('id')
-                meaning=via.get('semantic_substance_at_choice')
-                if _valid_formed_course_semantic_witness(meaning):
-                    row['semantic_substance_at_mediation']={'content':meaning['content'][:512],
-                        'kind':meaning['kind'],'not_a_conscious_self_account':True}
-                    if len(meaning['content'])>512:row['mediation_content_excerpt']=True
-                else:row['semantic_substance_at_mediation_status']='UNRECORDED_LEGACY_USE'
-            out.append(row)
+            out.append(_project_acquisition_mediation(row,via))
+        integration=b.get('exercised_private_integration_use')
+        if (isinstance(integration,dict)
+                and b.get('exercised_private_integration_source_ref')==integration.get('id')
+                and isinstance(integration.get('id'),str)):
+            if len(out)>=4:truncated=True
+            else:
+                receiving=integration.get('receiving') or {}
+                row={'acquired_form_ref':fid,
+                     'private_integration_ref':integration['id'],
+                     'source_kind':'ACTUALLY_EXERCISED_PRIVATE_INTEGRATION',
+                     'source_episode_ref':integration.get('comparison_episode_ref'),
+                     'comparison_ref':integration.get('comparison_ref'),
+                     'compared_source_events':copy((integration.get('comparison_witness') or {}).get('source_events',[])),
+                     'receiving_operation':receiving.get('operation'),'receiving_episode_ref':receiving.get('episode_ref'),
+                     'location':receiving.get('location'),'exercised_ancestry_depth':depth}
+                content=integration.get('actual_private_articulation')
+                if isinstance(content,str):
+                    row['actual_private_articulation']=content[:512]
+                    if len(content)>512:row['articulation_excerpt']=True
+                paired=_prior_comparison_pair_ancestry(owner,integration,b.get('source_form_refs',[]))
+                if paired:row['selected_compared_exercise_ancestry']=paired
+                out.append(_project_acquisition_mediation(row,via))
         for use in b.get('exercised_formation_uses',[]):
             if not isinstance(use,dict) or not isinstance(use.get('id'),str):continue
             parent=use.get('source_form_ref')
@@ -1023,6 +1049,141 @@ def _private_comparison_witness(owner, aid, ref, event, experience_ref):
     return {'kind':'PRIVATE_COMPARISON','comparison_ref':ref,'comparison_digest':digest(rec),
             'source_events':[q['memory_event_ref'] for q in options],
             'location':rec['location'],'interval_witness':own[0]}
+
+
+def _private_integration_receiving(owner,event,experience):
+    """A distinct later actually selected and received local activity."""
+    ep=_receiving_exercise(owner,event,experience)
+    if (not ep or ep.get('actor_felt_attempt') in (None,'WAIT')
+            or type(ep.get('clock')) is not int or not isinstance(ep.get('location'),str)
+            or ep.get('selected_project_refs')!=[]
+            or ep.get('selected_addressed_party_ref') is not None
+            or ep.get('selected_material_object_ref') is not None):return None
+    path=_unique([p for p in _get(owner,'evidence_paths',[]) if p.get('event')==event
+                 and p.get('experience_ref')==experience])
+    if (not path or path.get('own_action')!=ep['actor_felt_attempt']
+            or path.get('practical_option_ref')!=ep.get('selected_practical_option_ref')):return None
+    signs=sorted({s['cue_ref'] for s in ep.get('personally_perceived_sign_sources',[])
+        if s.get('source_actor')==_get(owner,'id',_get(owner,'actor'))
+        and s.get('kind')=='performed_'+ep['actor_felt_attempt'].lower()
+        and isinstance(s.get('cue_ref'),str)
+        and s['cue_ref'] in path.get('received_cue_refs',[]) and s['cue_ref'] in ep.get('received_sign_refs',[])})
+    if not signs:return None
+    return {'event_ref':event,'experience_ref':experience,'episode_ref':ep['id'],
+            'episode_digest':digest(ep),'path_digest':digest(path),'clock':ep['clock'],
+            'location':ep['location'],'operation':ep['actor_felt_attempt'],'own_sign_refs':signs}
+
+
+def exercised_private_integration_sources(owner,event,experience,comparison_ref=None):
+    """Earlier actual actor-limited comparison as a later formation ingredient.
+
+    No memory made accessible, no proof of introspective accuracy, no cause
+    attributed to the current choice. The actual private product and both
+    original selected sources stand through their incumbent owner.
+    """
+    receiving=_private_integration_receiving(owner,event,experience)
+    if not receiving:return []
+    aid=_get(owner,'id',_get(owner,'actor'));out=[]
+    records=[r for m in _get(owner,'memories',[]) for r in m.get('private_rehearsals',[])
+             if isinstance(r,dict) and r.get('actor')==aid
+             and r.get('realization_mode')=='ACTOR_LIMITED_SELF_LANGUAGE'
+             and type(r.get('clock')) is int and r['clock']<receiving['clock']
+             and r.get('location')==receiving['location']
+             and (comparison_ref is None or r.get('id')==comparison_ref)]
+    for rec in sorted(records,key=lambda r:(r['clock'],str(r.get('id'))),reverse=True):
+        if not isinstance(rec.get('id'),str) or not isinstance(rec.get('imagined_content'),str):continue
+        origin=_private_comparison_witness(owner,aid,rec['id'],rec.get('event_ref'),rec.get('experience_ref'))
+        if not origin:continue
+        ep=_unique([e for e in _get(owner,'lived_genesis_episodes',[]) if e.get('actor')==aid
+                    and e.get('event_ref')==rec['event_ref'] and e.get('experience_ref')==rec['experience_ref']])
+        if (not ep or ep.get('actor_felt_attempt')!='WAIT'
+                or ep.get('selection_source')!='ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE'
+                or ep.get('selected_project_refs')!=[] or ep.get('selected_possible_end_trial_ref')
+                or ep.get('clock')!=rec['clock'] or ep.get('location')!=rec['location']):continue
+        b={'actor':aid,'comparison_ref':rec['id'],'comparison_episode_ref':ep['id'],
+            'comparison_event_ref':rec['event_ref'],'comparison_experience_ref':rec['experience_ref'],
+            'comparison_clock':rec['clock'],'comparison_witness':origin,
+            'actual_private_articulation':rec['imagined_content'],
+            'receiving':receiving,'not_current_memory_or_causal_self_explanation':True}
+        out.append({'id':stable_id('exercised_private_integration_source',b),**b})
+        if len(out)==4:break
+    return out
+
+
+def private_integration_formation_standing(owner,formation):
+    claim=formation.get('exercised_private_integration_source_ref')
+    use=formation.get('exercised_private_integration_use')
+    if claim is None and use is None:return True
+    if (not isinstance(claim,str) or not isinstance(use,dict) or claim!=use.get('id')
+            or not isinstance(use.get('comparison_ref'),str)
+            or not isinstance(use.get('receiving'),dict)
+            or use.get('comparison_episode_ref') not in {p.get('ref') for p in formation.get('prior_episodes',[])}
+            or formation.get('qualified_operations')!=[use['receiving'].get('operation')]
+            or not {p.get('ref') for p in formation.get('received_signs',[])}&set(use['receiving'].get('own_sign_refs',[]))
+            or formation.get('retained_prior_episode_dependency') is not True):return False
+    return use in exercised_private_integration_sources(owner,formation.get('event'),
+        formation.get('experience_ref'),use.get('comparison_ref'))
+
+
+def require_issued_private_integration(candidates,issued):
+    """A new optional packet route cannot be elected when it was not offered."""
+    refs={q['id'] for q in issued}
+    for c in candidates:
+        if c.get('kind') not in ('ADD_FORM','DIFFERENTIATE'):continue
+        b=c.get('formation_basis')
+        if isinstance(b,dict) and 'exercised_private_integration_source_ref' in b:
+            ref=b['exercised_private_integration_source_ref']
+            if not isinstance(ref,str) or ref not in refs:
+                raise ValueError('UNISSUED_EXERCISED_PRIVATE_INTEGRATION')
+
+
+def _prior_comparison_pair_ancestry(owner,integration,source_refs=None):
+    """Actual previously constituted relation, not every comparison possibility.
+
+    When source_refs is supplied, project only the selected historical
+    sources of the receiving form. The caller has already qualified their
+    standing. On the offer side, separately qualify candidate source forms.
+    """
+    forms=_get(owner,'forms',{})
+    event=integration.get('comparison_event_ref');comparison=integration.get('comparison_ref')
+    if not isinstance(event,str) or not isinstance(comparison,str):return []
+    candidates=source_refs if source_refs is not None else forms.keys()
+    stands=historical_form_standing_reader(owner) if source_refs is None else None
+    rows=[]
+    for fid in candidates:
+        f=forms.get(fid,{});b=f.get('historical_formation') or {}
+        if (b.get('event')!=event or b.get('private_comparison_ref')!=comparison
+                or not isinstance(b.get('compared_formed_exercise_ref'),str)
+                or (stands is not None and not stands(f))):continue
+        pair=_unique([q for q in b.get('reconstitutive_target_witnesses',[])
+                      if q.get('kind')=='COMPARED_FORM_EXERCISES'
+                      and q.get('id')==b['compared_formed_exercise_ref']
+                      and q.get('comparison_ref')==comparison])
+        if not pair or len(pair.get('uses',[]))!=2:continue
+        uses=[]
+        for u in pair['uses']:
+            row={k:u.get(k) for k in ('id','event_ref','episode_ref','location','operation','as_of_clock')}
+            meaning=u.get('semantic_substance_at_choice')
+            if _valid_formed_course_semantic_witness(meaning):
+                row['semantic_substance_at_exercise']={'content':meaning['content'][:512],
+                    'kind':meaning['kind'],'not_a_conscious_self_account':True}
+                if len(meaning['content'])>512:row['meaning_excerpt']=True
+            else:row['semantic_substance_at_exercise_status']='UNRECORDED_LEGACY_USE'
+            uses.append(row)
+        rows.append({'source_form_ref':fid,'compared_form_ref':pair['form_ref'],
+                     'comparison_pair_ref':pair['id'],'actual_exercises':uses,
+                     'historically_formed_not_current_recruitment_or_recollection':True})
+        if len(rows)>=2:break
+    return rows
+
+
+def enrich_private_integration_comparison_sources(owner,offers):
+    """Retain exact HA source identity; offer optional actual HB ancestry."""
+    out=[]
+    for q in offers:
+        forms=_prior_comparison_pair_ancestry(owner,q)
+        out.append({**q,**({'prior_comparison_reconstitution_forms':forms} if forms else {})})
+    return out
 
 
 def _nondeclarative_reconstitution_witness(owner, aid, ref, event, experience_ref):
@@ -2304,6 +2465,7 @@ def _local_historical_form_standing(owner, form):
     if not material_cultural_reconstitution_standing(owner,formation):return False
     if not vocal_livelihood_standing(owner,formation) or not vocal_reproduction_standing(owner,formation):return False
     if not method_formation_sources_standing(owner,formation) or not exercised_formation_uses_standing(owner,formation) or not changed_encounter_standing(owner,formation):return False
+    if not private_integration_formation_standing(owner,formation):return False
     # Retain differentiated owners: no current access or activity status is
     # manufactured from a standing result. Only consult owners with a basis.
     if (b:=formation.get('cross_setting_concern_basis')) is not None:
@@ -2447,7 +2609,7 @@ def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_agg
     """Return exact derived basis and explicitly proposed native source links."""
     basis = candidate.get('formation_basis')
     required={'experience_ref','cue_refs','prior_episode_refs','source_form_refs'}
-    require(type(basis) is dict and required<=set(basis)<=required|{'exercised_form_source_refs','changed_encounter_basis_ref','exercised_affect_source_ref','exercised_coregulation_source_ref','exercised_cultural_inquiry_source_ref','vocal_livelihood_source_ref','vocal_livelihood_recruitment_mode','vocal_reproduction_source_ref','material_cultural_reconstitution_ref','retain_named_prior_episode_witnesses','retain_current_receipt_witness','private_comparison_ref','nondeclarative_representation_ref','aggregate_practice_basis_ref','aggregate_recruitment_mode','coenactment_formation_basis_ref','exercised_material_concern_ref','compared_affect_object_refs','exercised_formation_use_refs','compared_formed_exercise_ref'},
+    require(type(basis) is dict and required<=set(basis)<=required|{'exercised_form_source_refs','changed_encounter_basis_ref','exercised_affect_source_ref','exercised_coregulation_source_ref','exercised_cultural_inquiry_source_ref','exercised_private_integration_source_ref','vocal_livelihood_source_ref','vocal_livelihood_recruitment_mode','vocal_reproduction_source_ref','material_cultural_reconstitution_ref','retain_named_prior_episode_witnesses','retain_current_receipt_witness','private_comparison_ref','nondeclarative_representation_ref','aggregate_practice_basis_ref','aggregate_recruitment_mode','coenactment_formation_basis_ref','exercised_material_concern_ref','compared_affect_object_refs','exercised_formation_use_refs','compared_formed_exercise_ref'},
             'BASIS_REQUIRED')
     require(basis['experience_ref'] == experience.get('ref') and
             experience.get('actor') == actor['id'], 'FOREIGN_EXPERIENCE')
@@ -2773,6 +2935,22 @@ def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_agg
         cultural_use=_unique([u for u in possible_exercised_cultural_inquiry_sources(actor,experience,event_ref)
                              if u['id']==basis['exercised_cultural_inquiry_source_ref'] and u['episode_ref'] in prior_refs])
         require(cultural_use is not None,'UNQUALIFIED_EXERCISED_CULTURAL_INQUIRY_SOURCE')
+    private_integration=None
+    if 'exercised_private_integration_source_ref' in basis:
+        private_integration=_unique([u for u in exercised_private_integration_sources(actor,event_ref,experience['ref'])
+            if u['id']==basis['exercised_private_integration_source_ref']])
+        require(private_integration is not None,'UNQUALIFIED_EXERCISED_PRIVATE_INTEGRATION')
+        require(private_integration['comparison_episode_ref'] in prior_refs
+                and bool(set(private_integration['receiving']['own_sign_refs'])&set(cue_refs))
+                and effects=={private_integration['receiving']['operation']}
+                and scope=={'locations':[experience['location']]}
+                and triggers<=set().union(*(terms(c) for c in selected))
+                and all({t.casefold() for t in q.get('cue_terms',[])}<=set().union(*(terms(c) for c in selected)) for q in form.get('tendencies',[]))
+                and private is None and symbolic is None and not new_undertaking and not activity_refs
+                and not directed,
+                'PRIVATE_INTEGRATION_REQUIRES_DISTINCT_LOCAL_RECEIVING_MEANS')
+        retain_prior=True
+        retain_current=True
     vocal_livelihood=None
     livelihood_mode=basis.get('vocal_livelihood_recruitment_mode')
     require('vocal_livelihood_recruitment_mode' not in basis or ('vocal_livelihood_source_ref' in basis and livelihood_mode in ('SITUATED_SIGN','INHABITED_LOCAL_CONTEXT')), 'UNQUALIFIED_VOCAL_LIVELIHOOD_RECRUITMENT_MODE')
@@ -2857,6 +3035,7 @@ def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_agg
         **({'exercised_affect_source_ref':affect_use['id'],'exercised_affect_use':copy(affect_use)} if affect_use else {}),
         **({'exercised_coregulation_source_ref':coregulation_use['id'],'exercised_coregulation_use':copy(coregulation_use)} if coregulation_use else {}),
         **({'exercised_cultural_inquiry_source_ref':cultural_use['id'],'exercised_cultural_inquiry_use':copy(cultural_use)} if cultural_use else {}),
+        **({'exercised_private_integration_source_ref':private_integration['id'],'exercised_private_integration_use':copy(private_integration)} if private_integration else {}),
         **({'vocal_livelihood_source_ref':vocal_livelihood['id'],'vocal_livelihood_basis':copy(vocal_livelihood),**({'vocal_livelihood_recruitment_mode':livelihood_mode} if livelihood_mode is not None else {})} if vocal_livelihood else {}),
         **({'vocal_reproduction_source_ref':vocal_reproduction['id'],'vocal_reproduction_basis':copy(vocal_reproduction)} if vocal_reproduction else {}),
         **({'material_cultural_reconstitution_ref':material_reconstitution['id'],'material_cultural_reconstitution_basis':copy(material_reconstitution)} if material_reconstitution else {}),
