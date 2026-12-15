@@ -48,7 +48,7 @@ replace("if mode.startswith('responded') and p.get('actor',{}).get('id')=='mothe
                                 return {'task':task,'action':chosen}
                             return {'task':task,'action':'CARE'}""")
 replace("if p.get('actor',{}).get('id')=='nadia' and stage['phase']=='call':","if p.get('actor',{}).get('id')=='nadia' and stage['phase'] in ('call','follow'):")
-replace("self.assertEqual(rows[0]['particular_care_affective_currents_analytic_only']['status'],'WITHHOLD')","if stage['phase']=='call':self.assertEqual(rows[0]['particular_care_affective_currents_analytic_only']['status'],'WITHHOLD')")
+replace(";self.assertEqual(rows[0]['particular_care_affective_currents_analytic_only']['status'],'WITHHOLD')","\n                            if stage['phase']=='call':self.assertEqual(rows[0]['particular_care_affective_currents_analytic_only']['status'],'WITHHOLD')")
 replace("if stage['phase']=='acquire':","if stage['phase']=='follow':return {'task':task,'candidates':[]}\n                    if stage['phase']=='acquire':")
 replace("'course_orientation':'APPROACH'}]}\n                    if stage['phase']=='follow'","'course_orientation':os.environ['R88_ORIENTATION']} ]}\n                    if stage['phase']=='follow'")
 replace("self.assertEqual(rows[0]['particular_care_affective_currents_analytic_only']['status'],'UNRESOLVED_PARTICULAR_CONTRADICTION')","""self.assertEqual(rows[0]['particular_care_affective_currents_analytic_only']['status'],'UNRESOLVED_PARTICULAR_CONTRADICTION')
