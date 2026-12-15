@@ -1265,16 +1265,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 8ebfe4f4049e49fb71fcc9d08003bc3b6c6d8bfe
-      - name: Exact JOB155-159 child plural care and adult costly care reconstitution
+          ref: 79698b529862399f926eef263e0aa95e8f2d176f
+      - name: Exact JOB155-160 child plural care and prior particular care checkpoint
         working-directory: SEAM/ORACLE/UM_SOROK_ORGANISM_R3
         run: |
-          test "$(git rev-parse HEAD)" = "8ebfe4f4049e49fb71fcc9d08003bc3b6c6d8bfe"
-          test "$(git hash-object modern_generation_port_r28.py)" = "0868051e6da5a5153a5f3665db4b701f2ac9b694"
+          test "$(git rev-parse HEAD)" = "79698b529862399f926eef263e0aa95e8f2d176f"
+          test "$(git hash-object modern_generation_port_r28.py)" = "fb20c5484c16556f3280463ca038488940af33df"
           test "$(git hash-object um_sorok_organism/inference_handoffs.py)" = "7695a4dffbfc1995f197a8afbb151897d6e77032"
           test "$(git hash-object um_sorok_organism/semantics.py)" = "6f2d6c929328c2127cfa8a2c7cd093332146637a"
           test "$(git hash-object tests/native_b_r87_care_commitment.py)" = "dd5563d9ddae7c43a6a6e90b61f7f73245e3776d"
-          test "$(git hash-object tests/test_inference_costly_care.py)" = "2c063b39e6727a68663d47464ff839f8613e0f46"
+          test "$(git hash-object tests/test_inference_costly_care.py)" = "a3e6150254360f49f6dbc2a05ef0f3f26d82c828"
           test "$(git hash-object tests/test_inference_costly_care_revision.py)" = "df19fb66d58a76c468ee9be281e579f8a36f9be9"
           export PYTHONPATH="$PWD:$PWD/tests:$GITHUB_WORKSPACE/SEAM/NEIGHBORMULCH:$GITHUB_WORKSPACE/SEAM/NEIGHBORMULCH/tests:$GITHUB_WORKSPACE/WORKER_RETURNS/SOROK-P6-ONE-LIVING-HOUSE-R1"
           status=0
