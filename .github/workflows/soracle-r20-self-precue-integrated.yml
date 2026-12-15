@@ -1132,6 +1132,69 @@ jobs:
           python -O -m unittest test_inference_recurrent_work_care.WorkCareEconomy -v || status=$?
           test "$status" = 0
 
+      - uses: actions/checkout@v4
+        if: ${{ !cancelled() }}
+        with:
+          ref: c7317132ba1a5aaf60ec95d731ff297ccd9901e7
+          path: ie-job148-owner
+          persist-credentials: false
+      - name: Exact JOB148 actual symbolic participation (C R39)
+        if: ${{ !cancelled() }}
+        working-directory: ie-job148-owner/SEAM/ORACLE/UM_SOROK_ORGANISM_R3
+        run: |
+          set -e
+          test "$(git rev-parse HEAD)" = "c7317132ba1a5aaf60ec95d731ff297ccd9901e7"
+          test "$(git hash-object modern_generation_port_r28.py)" = "d6fda6ff3a63f07bf1fecae203b9240203eebc8f"
+          test "$(git hash-object um_sorok_organism/inference_handoffs.py)" = "830109b61fc094b2e2d49dbdba073936aab90a0a"
+          test "$(git hash-object tests/test_inference_symbolic_participation.py)" = "f4d6c443a8d080e21f43582c03940bc8b575bd32"
+          export PYTHONPATH="$PWD:$PWD/tests:$GITHUB_WORKSPACE/ie-job148-owner/SEAM/NEIGHBORMULCH:$GITHUB_WORKSPACE/ie-job148-owner/SEAM/NEIGHBORMULCH/tests:$GITHUB_WORKSPACE/ie-job148-owner/WORKER_RETURNS/SOROK-P6-ONE-LIVING-HOUSE-R1:$GITHUB_WORKSPACE/ie-job148-owner/WORKER_RETURNS/SOROK-DEVELOPMENTAL-RECURSION-ENGINE-R1"
+          status=0
+          python -m unittest test_inference_symbolic_participation.SymbolicParticipationHandoff -v || status=$?
+          python -O -m unittest test_inference_symbolic_participation.SymbolicParticipationHandoff -v || status=$?
+          test "$status" = 0
+
+      - uses: actions/checkout@v4
+        if: ${{ !cancelled() }}
+        with:
+          ref: cee652cd6267ddedccd4285dd1f7e14053014138
+          path: ie-job149-owner
+          persist-credentials: false
+      - name: Exact JOB149 actual work-care typed semantic projection and wire
+        if: ${{ !cancelled() }}
+        working-directory: ie-job149-owner/SEAM/ORACLE/UM_SOROK_ORGANISM_R3
+        run: |
+          set -e
+          test "$(git rev-parse HEAD)" = "cee652cd6267ddedccd4285dd1f7e14053014138"
+          test "$(git hash-object um_sorok_organism/semantics.py)" = "06899adcab64df22eff50317b5ffa65f977a7e50"
+          test "$(git hash-object tests/test_inference_workcare_semantic_wire.py)" = "5db3e8789d0f7e242e6889cc7dc29d978e8ec796"
+          export PYTHONPATH="$PWD:$PWD/tests:$GITHUB_WORKSPACE/ie-job149-owner/SEAM/NEIGHBORMULCH:$GITHUB_WORKSPACE/ie-job149-owner/SEAM/NEIGHBORMULCH/tests:$GITHUB_WORKSPACE/ie-job149-owner/WORKER_RETURNS/SOROK-P6-ONE-LIVING-HOUSE-R1:$GITHUB_WORKSPACE/ie-job149-owner/WORKER_RETURNS/SOROK-DEVELOPMENTAL-RECURSION-ENGINE-R1"
+          status=0
+          python -m unittest test_inference_workcare_semantic_wire.WorkCareSemanticWire -v || status=$?
+          python -O -m unittest test_inference_workcare_semantic_wire.WorkCareSemanticWire -v || status=$?
+          test "$status" = 0
+
+      - uses: actions/checkout@v4
+        if: ${{ !cancelled() }}
+        with:
+          ref: f0f9b194889c10a253a8a1bf16ac1259a4aa271c
+          path: ie-job150-owner
+          persist-credentials: false
+      - name: Exact JOB150 actual particular care, own practice, later attention
+        if: ${{ !cancelled() }}
+        working-directory: ie-job150-owner/SEAM/ORACLE/UM_SOROK_ORGANISM_R3
+        run: |
+          set -e
+          test "$(git rev-parse HEAD)" = "f0f9b194889c10a253a8a1bf16ac1259a4aa271c"
+          test "$(git hash-object modern_generation_port_r28.py)" = "9f6a91b0eebb3e10c425463574297d38336f468a"
+          test "$(git hash-object um_sorok_organism/inference_handoffs.py)" = "e4b73c6a0875e0d34a7eff8bb4bc07b9b262f429"
+          test "$(git hash-object tests/test_m1_particular_received_care_affect.py)" = "fc9f373aa406292eae502f00f2925213693e6679"
+          test "$(git hash-object tests/test_inference_care_exploration.py)" = "bb7c3fc28fb3bdfa0387a860a9e90f19f24b0e19"
+          export PYTHONPATH="$PWD:$PWD/tests:$GITHUB_WORKSPACE/ie-job150-owner/SEAM/NEIGHBORMULCH:$GITHUB_WORKSPACE/ie-job150-owner/SEAM/NEIGHBORMULCH/tests:$GITHUB_WORKSPACE/ie-job150-owner/WORKER_RETURNS/SOROK-P6-ONE-LIVING-HOUSE-R1:$GITHUB_WORKSPACE/ie-job150-owner/WORKER_RETURNS/SOROK-DEVELOPMENTAL-RECURSION-ENGINE-R1"
+          status=0
+          python -m unittest test_inference_care_exploration.CareExplorationHandoff -v || status=$?
+          python -O -m unittest test_inference_care_exploration.CareExplorationHandoff -v || status=$?
+          test "$status" = 0
+
   h16-r23:
     if: github.ref_name == 'agent/inference-economy-h16-r23-convergence-20261205-r1'
     runs-on: ubuntu-latest
