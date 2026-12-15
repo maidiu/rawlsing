@@ -438,3 +438,84 @@ def restorations(before,after,baseline,demands,*,payers,filings,admitted,
     minimal = None if untested else tuple(
         a for a in yes if not any(b.premises<a.premises for b in yes))
     return Restorations(minimal,tuple(yes),tuple(no),tuple(held),untested,total-len(warrants))
+
+
+@dataclass(frozen=True)
+class PayerNotice:
+    account: str
+    audience: str
+    at: int
+    source: str
+    via: tuple = ()
+
+
+@dataclass(frozen=True)
+class FundingAlternatives:
+    """Matched regimes differing only in sponsorship and the supporting source."""
+    warrants: tuple
+    circulars: tuple
+    correspondence: str
+
+
+@dataclass(frozen=True)
+class JointFunding:
+    inquiry: DatedInquiry
+    alternatives: FundingAlternatives
+    # Each inquiry row identifies the warrant index and original scenario.
+    origins: tuple
+    admitted: frozenset
+    given: tuple
+
+
+def common_funding(before,after,alternatives,*,admitted,given=()):
+    """Keep every rival agreement feasible under one set of office instructions.
+
+    A warranted bulletin reveals only the named payer on that account and
+    only upon delivery. A case identifier is never sent to a decision maker.
+    """
+    from mastra.horizon import Notice
+
+    admitted,given = frozenset(admitted),tuple(given)
+    if (type(alternatives) is not FundingAlternatives or alternatives not in admitted
+            or not alternatives.correspondence or not alternatives.warrants):
+        raise Held("unbound funding alternatives")
+    warrants = alternatives.warrants
+    if any(type(w) is not Succession for w in warrants):
+        raise Held("unmatched funding agreements")
+    common = warrants[0]
+    changed = set()
+    mappings = []
+    for w in warrants:
+        links = dict(w.accounts)
+        if (w.practices!=common.practices or w.transfers!=common.transfers
+                or links.keys()!=dict(common.accounts).keys() or links in mappings):
+            raise Held("unmatched funding agreements")
+        changed.update(k for k,v in w.accounts if v!=dict(common.accounts)[k])
+        mappings.append(links)
+    cut = before.records[0].through
+    for key in changed:
+        if any(not any(a.at>cut and a.uses.get(key,0) for a in f.rules.values())
+               for f in after.fields):
+            raise Held("changed account outside successor expenditure")
+    revisions = tuple(revise(before,after,w,admitted=admitted,given=given) for w in warrants)
+    template = revisions[0].inquiry
+    origins = tuple((i,j) for i,r in enumerate(revisions) for j in range(len(r.inquiry.fields)))
+    notices = [replace(n,contents=n.contents*len(warrants)) for n in template.notices]
+    desks = {v for k,v in template.offices if template.fields[0].rules[k].at>cut}
+    for c in alternatives.circulars:
+        if (type(c) is not PayerNotice or not c.source or c.account not in changed
+                or c.audience not in desks or type(c.at) is not int or c.at<=cut
+                or any(k not in template.fields[0].rules or not cut<template.fields[0].rules[k].at<c.at
+                       for k in c.via)):
+            raise Held("unbound payer notice")
+        tokens = tuple(mappings[i][c.account] for i,j in origins)
+        if not all(type(v) is str and v for v in tokens):
+            raise Held("no named payer for notice")
+        notices.append(Notice(c.at,c.audience,c.source,tokens,c.via))
+    fields = tuple(revisions[i].inquiry.fields[j] for i,j in origins)
+    records = tuple(revisions[i].inquiry.records[j] for i,j in origins)
+    private = tuple(p for r in revisions for p in r.given)
+    evidence = frozenset((*records,*private))
+    inquiry = DatedInquiry(fields,template.offices,tuple(notices),
+                           _digest(asdict(alternatives)),records,after.budget)
+    return JointFunding(inquiry,alternatives,origins,evidence,private)

@@ -200,3 +200,41 @@ def test_sparse_independent_treasuries():
     assert win.premises==set(alternatives) and win.warrant==full
     partial = restorations(old,new,base,roles,budget=1,**args)
     assert partial.untested==1 and partial.minimal is None
+
+
+def test_rival_funding_requires_local_news():
+    from mastra.succession import common_funding,FundingAlternatives,PayerNotice
+    a = stage(Field("ward","past",1,{"dues":1,"fees":1},[
+        A("rented",1,("reader",),"lease",uses={"fees":1})]),1,"club",
+        facts=(("rented",True),))
+    b = stage(Field("ward","present",2,{"east":0,"west":0},[
+        A("post",3,("press",),"printing",veto=("publisher",)),
+        A("east",4,("teacher",),"first room",uses={"east":1},veto=("east owner",)),
+        A("west",4,("teacher",),"second room",uses={"west":1},veto=("west owner",))]),2,"school")
+    b = replace(b,offices=(("post","press"),("east","school"),("west","school")))
+    agreements = tuple(Succession(identity(a),identity(b),(),(("east",x),("west",y)),
+                        (),"possible contract "+x) for x,y in (("dues","fees"),("fees","dues")))
+    evidence = (*a.records,*b.records,*agreements)
+    role = {"class":[("east",),("west",)]}
+    for w in agreements:
+        assert assess(revise(a,b,w,admitted=evidence),role).security.guaranteed_same==1
+
+    def linked(*messages):
+        variants = FundingAlternatives(agreements,messages,"same school and decisions")
+        return common_funding(a,b,variants,admitted=(*evidence,variants))
+    bulletin = PayerNotice("east","school",4,"sponsor list",("post",))
+    for combined in (linked(),linked(replace(bulletin,at=5)),linked(replace(bulletin,audience="press"))):
+        result = assess(combined,role)
+        assert result.security.retrospective==(1,1) and result.security.guaranteed_same==0
+    joint = linked(bulletin)
+    answer = assess(joint,role)
+    assert answer.security.guaranteed_same==1
+    assert set(answer.security.cuts)=={frozenset([v]) for v in ("publisher","east owner","west owner")}
+    assert assess(joint,role,("publisher",)).security.guaranteed_same==0
+    assert joint.origins==((0,0),(1,0))
+    rules = {r.key:r for r in answer.instructions[0]}
+    assert rules["post"].decide({})
+    assert rules["east"].decide({0:"dues"}) and not rules["east"].decide({0:"fees"})
+    assert rules["west"].decide({0:"fees"}) and not rules["west"].decide({0:"dues"})
+    with pytest.raises(Held,match="unbound funding"):
+        common_funding(a,b,replace(joint.alternatives,circulars=()),admitted=(*evidence,joint.alternatives))
