@@ -1,0 +1,88 @@
+"""Actual adult expression can originate an optional new cultural encounter."""
+from copy import deepcopy
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+from um_sorok_organism.runtime import ConstitutiveRuntime
+from um_sorok_organism.types import adult,newborn,blank_world
+from um_sorok_organism.semantics import CallbackLLMProvider,ValidatingSemanticService
+from um_sorok_organism.constitution import actor_access,materialize,compose
+from um_sorok_organism.material_objects import adult_object_speech_alternatives,actual_adult_object_speech_standing
+
+
+class AdultObjectSpeech(unittest.TestCase):
+    def test_actual_object_reference_is_elected_and_other_may_or_may_not_acquire(self):
+        for arm in ('speak_acquire','speak_decline','silent'):
+            with self.subTest(arm=arm),TemporaryDirectory() as d:
+                state={'stage':'ordinary','obj':None};packets=[]
+                def choose(task,p):
+                    if task=='actor_attempt':
+                        aid=p['actor']['id']
+                        if aid=='maker' and state['stage']=='speak':
+                            rows=[q for q in p.get('practical_options',[]) if q.get('grounds_status')=='OWN_LIVED_OBJECT_MEETS_PRESENT_OTHER'
+                                and q['world_request']['addressed_party_ref']=='listener']
+                            packets.append(deepcopy(rows))
+                            if arm!='silent' and rows:
+                                return {'task':task,'practical_option_id':rows[0]['option_id'],'speech_intent':'Share a remark about the particular thing.'}
+                        if aid=='listener' and state['stage']=='inspect':
+                            rows=[q for q in p.get('practical_options',[]) if q.get('grounds_status')=='UNTESTED_PERSONALLY_HEARD_PUBLIC_OBJECT_REFERENCE']
+                            if rows:return {'task':task,'practical_option_id':rows[0]['option_id']}
+                            rows=[q for q in p.get('practical_options',[]) if q.get('operation')=='INSPECT' and q.get('world_request',{}).get('material_object_ref')==state['obj']]
+                            if rows:return {'task':task,'practical_option_id':rows[0]['option_id']}
+                        return {'task':task,'action':'WAIT'}
+                    if task=='expression':
+                        if p.get('expression_phase')=='LEXICAL_REALIZATION_BEFORE_EXPERIENCE':
+                            self.assertEqual(p.get('selected_present_material_object_ref'),state['obj'])
+                            return {'task':task,'speech':'Look at the shape of this piece.'}
+                        return {'task':task,'surface':'Ordinary life.'}
+                    if task=='development':
+                        rows=p.get('possible_cultural_reference_acquisitions',[])
+                        # Find the existing candidate by its typed operation, not an invented record.
+                        if arm=='speak_acquire':
+                            for k,v in p.items():
+                                if isinstance(v,list):
+                                    rows=[q for q in v if isinstance(q,dict) and q.get('kind')=='ACQUIRE_SITUATED_CULTURAL_REFERENCE']
+                                    if rows:return {'task':task,'candidates':rows[:1]}
+                        return {'task':task,'candidates':[]}
+                    raise AssertionError(task)
+                svc=ValidatingSemanticService(CallbackLLMProvider(choose));db=str(Path(d)/'life')
+                r=ConstitutiveRuntime(db,semantic=svc)
+                try:
+                    w=blank_world();maker=adult('maker','Maker');listener=newborn('listener','Listener')
+                    listener['body'].update(sensor=.8,motor=.4)
+                    r.ledger.initialize(w,[maker,listener])
+                    self.assertEqual(r.step('maker',requested_action='MAKE_OBJECT')['status'],'PERFORMED')
+                    w=r.ledger.world()[1];obj=state['obj']=next(iter(w['material_objects']))
+                    self.assertEqual(r.step('maker',requested_action='INSPECT',object_ref=obj)['status'],'PERFORMED')
+                    w=r.ledger.world()[1];a=r.ledger.actor('maker')[1]
+                    rows=adult_object_speech_alternatives(materialize(a,w),actor_access(a,w))
+                    self.assertEqual(len(rows),1);row=rows[0]
+                    self.assertTrue(actual_adult_object_speech_standing(w,a,row['adult_material_reference_basis'],row['option_id']))
+                    for key in ('object_encounters','evidence_paths','participation_history'):
+                        bad=deepcopy(a);bad[key]=[]
+                        self.assertFalse(adult_object_speech_alternatives(materialize(bad,w),actor_access(bad,w)))
+                    bad=deepcopy(w);bad['public_history']=[]
+                    self.assertFalse(actual_adult_object_speech_standing(bad,a,row['adult_material_reference_basis'],row['option_id']))
+                    state['stage']='speak'
+                    if arm!='silent':
+                        before=(r.ledger.world(),r.ledger.actors())
+                        with self.assertRaisesRegex(ValueError,'LEXICAL_ACT_CANNOT_BE_EXTERNALLY_REBOUND'):
+                            r.step('maker',object_ref=obj)
+                        self.assertEqual((r.ledger.world(),r.ledger.actors()),before)
+                    x=r.step('maker')
+                    self.assertEqual((x['attempt'],x['status']),('WAIT' if arm=='silent' else 'SPEAK','PERFORMED'))
+                    self.assertTrue(packets[-1]);b=r.ledger.actor('listener')[1]
+                    self.assertEqual(len(b['cultural_demonstrations']),0 if arm=='silent' else 1)
+                    self.assertFalse(b['cultural_reference_practices'])
+                    state['stage']='inspect';x=r.step('listener')
+                    self.assertEqual((x['attempt'],x['status']),('INSPECT','PERFORMED'))
+                    b=r.ledger.actor('listener')[1];self.assertEqual(len(b['cultural_reference_practices']),int(arm=='speak_acquire'))
+                    self.assertEqual(b['body']['language'],0.)
+                    self.assertEqual(r.ledger.world()[1]['material_objects'][obj]['owner'],'maker')
+                    self.assertTrue(r.verify()['valid']);snap=(r.ledger.world()[1],r.ledger.actors())
+                finally:r.close()
+                r=ConstitutiveRuntime(db,semantic=svc)
+                try:self.assertEqual((r.ledger.world()[1],r.ledger.actors()),snap);self.assertTrue(r.verify()['valid'])
+                finally:r.close()
+
+if __name__=='__main__':unittest.main()

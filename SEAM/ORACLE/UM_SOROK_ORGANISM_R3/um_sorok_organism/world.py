@@ -1582,8 +1582,16 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
             if (attempt.intention!='ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE'
                     or type(address) is not dict or address.get('recipient')!=other
                     or address.get('presence_cue_ref')!=expected or not present
-                    or type(attempt.practical_selection.get('prospective_speech_intent')) is not str
-                    or attempt.object_ref is not None):
+                    or type(attempt.practical_selection.get('prospective_speech_intent')) is not str):
+                raise ValueError('VOLUNTARY_ADDRESS_NO_LONGER_QUALIFIED')
+            material_basis=address.get('material_reference_basis')
+            if material_basis is not None:
+                from .material_objects import actual_adult_object_speech_standing
+                if (type(material_basis) is not dict or material_basis.get('object')!=attempt.object_ref
+                        or material_basis.get('recipient')!=other
+                        or not actual_adult_object_speech_standing(world,actor,material_basis,address.get('option_ref'))):
+                    raise ValueError('VOLUNTARY_OBJECT_ADDRESS_NO_LONGER_QUALIFIED')
+            elif attempt.object_ref is not None:
                 raise ValueError('VOLUNTARY_ADDRESS_NO_LONGER_QUALIFIED')
         if attempt.object_ref is None:
             output='SPEECH_PERFORMED'

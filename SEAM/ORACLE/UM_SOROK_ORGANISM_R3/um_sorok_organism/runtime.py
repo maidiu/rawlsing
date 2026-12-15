@@ -1611,6 +1611,10 @@ class ConstitutiveRuntime:
                 practical['selected_speech_address']={'recipient':bound_target,
                     'presence_cue_ref':selected_alternative['speech_address_presence_ref'],
                     'option_ref':selected_alternative['option_id']}
+                if selected_alternative.get('adult_material_reference_basis') is not None:
+                    if selected_refs or bound_object is None:
+                        raise ValueError('OBJECT_SPEECH_REQUIRES_EXACT_OWN_MATERIAL_COURSE')
+                    practical['selected_speech_address']['material_reference_basis']=copy(selected_alternative['adult_material_reference_basis'])
             if selected_alternative and selected_alternative.get('grounds_status')=='HISTORICALLY_SITUATED_OBJECT_INVITATION':
                 if (action!='SING' or requesting_actor is not None or trial_choice is not None
                         or proposed.get('practical_option_id')!=selected_alternative['option_id']
@@ -2019,6 +2023,9 @@ class ConstitutiveRuntime:
                 **({'addressed_party_ref':principal.target,
                     'address_is_not_privacy_or_recipient_assent':True}
                    if principal.practical_selection.get('selected_speech_address') else {}),
+                **({'selected_present_material_object_ref':principal.object_ref,
+                    'material_reference_not_ownership_or_recipient_comprehension':True}
+                   if principal.practical_selection.get('selected_speech_address',{}).get('material_reference_basis') else {}),
                 'expression_phase':'LEXICAL_REALIZATION_BEFORE_EXPERIENCE',
                 'restriction':'ONLY_SPOKEN_WORDS_NO_NEW_ACTS_OR_WORLD_FACTS; CLAIMS_NOT_TRUTH'})
             from .world import attach_actual_utterance

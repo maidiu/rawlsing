@@ -485,6 +485,95 @@ def repair_artifact(world,actor_id,location,object_ref,*,actor_state=None):
             'grade':GRADE}
 
 
+def adult_object_expression_sources(owner,clock):
+    """An adult's own actual material encounter, not title or a teaching motive.
+
+    This bounded reader reuses the native object encounter, personal path and
+    participation owners. Its clock is the present settled world cut.
+    """
+    aid=owner['id'] if isinstance(owner,dict) else owner.actor
+    role=owner.get('role') if isinstance(owner,dict) else owner.role
+    def rows(k):return owner.get(k,[]) if isinstance(owner,dict) else getattr(owner,k,[])
+    if role!='adult':return []
+    operations={'INSPECT','MAKE_OBJECT','REPAIR','CARRY_ARTIFACT'}
+    out=[];seen=set()
+    for q in reversed(rows('object_encounters')[-128:]):
+        obj=q.get('material_object_ref');ev=q.get('event_ref');ex=q.get('experience_ref');cue=q.get('perceived_cue_ref')
+        op=q.get('personally_attempted_operation')
+        if (q.get('actor')!=aid or type(obj) is not str or obj in seen
+                or any(type(x) is not str for x in (ev,ex,cue)) or op not in operations
+                or q.get('source_kind')!='performed_'+op.lower()
+                or q.get('id')!=stable_id('object_experience',{'actor':aid,'event':ev,'cue':cue,'object':obj})):
+            continue
+        if sum(x.get('id')==q['id'] for x in rows('object_encounters'))!=1:continue
+        paths=[x for x in rows('evidence_paths') if x.get('event')==ev and x.get('experience_ref')==ex]
+        ps=[x for x in rows('participation_history') if x.get('actor')==aid and x.get('event_ref')==ev
+            and x.get('experience_ref')==ex and x.get('own_attempted_operation')==op and x.get('own_status')=='PERFORMED']
+        if len(paths)!=1 or len(ps)!=1 or cue not in paths[0].get('received_cue_refs',[]) or cue not in ps[0].get('received_cue_refs',[]):continue
+        p=ps[0];t=p.get('experienced_clock')
+        if (type(t) is not int or not 0<t<=clock or p.get('id')!=stable_id('participation',
+                {'actor':aid,'event':ev,'experience':ex,'operation':op})):continue
+        seen.add(obj);out.append({'object_ref':obj,'encounter_ref':q['id'],'event_ref':ev,
+            'experience_ref':ex,'cue_ref':cue,'operation':op,'clock':t})
+    return out
+
+
+def adult_object_speech_alternatives(constitution,access):
+    """A present object and person may solicit optional ordinary adult speech.
+
+    No private Other state, lexical competence increment, ownership, conscious
+    motive, educational role, project, or obligation is created by this read.
+    """
+    if constitution.actor!=access.actor or not eligible(constitution.body,'SPEAK')[0]:return []
+    aid=constitution.actor;now=access.world_clock
+    if constitution.clock!=now:return []
+    objects={q.get('material_object_ref'):q['id'] for q in access.cues
+        if q.get('kind')=='material_object_present' and q.get('clock')==now
+        and q.get('location')==access.location and type(q.get('material_object_ref')) is str}
+    peers={q.get('source_actor'):q['id'] for q in access.cues
+        if q.get('kind')=='coactor_present' and q.get('clock')==now and q.get('location')==access.location
+        and type(q.get('source_actor')) is str and q['source_actor']!=aid}
+    out=[]
+    for source in adult_object_expression_sources(constitution,now):
+        obj=source['object_ref']
+        if obj not in objects:continue
+        for other,presence in sorted(peers.items()):
+            basis={'actor':aid,'clock':now,'location':access.location,'object':obj,'recipient':other,
+                'object_presence':objects[obj],'recipient_presence':presence,'source':source}
+            out.append({'option_id':stable_id('adult_material_reference_speech',basis),'actor':aid,
+                'as_of_clock':now,'operation':'SPEAK','project_id':None,
+                'grounds_status':'OWN_LIVED_OBJECT_MEETS_PRESENT_OTHER',
+                'binding_status':'EXACT_CURRENT_VOLUNTARY_SPEECH_ADDRESS',
+                'world_request':{'operation':'SPEAK','addressed_party_ref':other,'material_object_ref':obj},
+                'speech_address_presence_ref':presence,'adult_material_reference_basis':basis,
+                'anticipated_difference':None,'beneficiary_as_apprehended':None,
+                'not_teaching_motive_or_recipient_reception':True,'source_grade':GRADE})
+            if len(out)>=8:return out
+    return out
+
+
+def actual_adult_object_speech_standing(world,actor,basis,option_ref):
+    """World-side requalification of the exact actor-owned selection."""
+    if type(basis) is not dict or basis.get('actor')!=actor['id'] or basis.get('clock')!=world['clock']:return False
+    aid=actor['id'];now=world['clock'];obj=basis.get('object');other=basis.get('recipient');loc=world['positions'].get(aid)
+    if (type(obj) is not str or type(other) is not str or aid==other
+            or loc!=basis.get('location') or world['positions'].get(other)!=loc
+            or basis.get('object_presence')!='material_object_visible:'+obj+':'+str(now)
+            or basis.get('recipient_presence')!='presence:'+other+':'+str(now)
+            or option_ref!=stable_id('adult_material_reference_speech',basis)
+            or not ordinary_actor_visual_access(world,actor,loc)
+            or not any(x.get('id')==obj for x in material_objects_present(world,loc))):return False
+    source=basis.get('source')
+    if source not in adult_object_expression_sources(actor,now) or source.get('object_ref')!=obj:return False
+    signs=[q for q in world.get('cues',[]) if q.get('id')==source['cue_ref'] and q.get('source_actor')==aid
+        and q.get('kind')=='performed_'+source['operation'].lower() and q.get('clock')==source['clock']
+        and q.get('material_object_ref')==obj]
+    events=[e for e in world.get('public_history',[]) if e.get('primary_occurrence_cue_ref')==source['cue_ref']
+        and e.get('actor')==aid and e.get('clock')==source['clock'] and e.get('action')==source['operation']
+        and e.get('status')=='PERFORMED']
+    return len(signs)==len(events)==1
+
+
 def object_bound_alternatives(constitution,access,action):
     """A perceived object is a material prospective target, not a learned end."""
     if action not in ('INSPECT','REPAIR'):

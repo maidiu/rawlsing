@@ -25,7 +25,7 @@ from .material_succession import OPERATIONS as TITLE_OPERATIONS, projected_title
 from .material_afterlife import RECYCLE, projected_recovery_opportunities, recovery_alternatives
 from .material_objects import ARTIFACT_LOAN_ACTIONS
 from .material_objects import (
-    material_objects_present, can_make, object_bound_alternatives,
+    material_objects_present, can_make, object_bound_alternatives, adult_object_speech_alternatives,
     material_opportunity_from_history, ordinary_surface, ordinary_surface_tags,
     ordinary_actor_visual_access, ordinary_object_options, ordinary_object_state, ORDINARY_OBJECT_ACTIONS,
     ordinary_arrangement, ordinary_arrangement_tags)
@@ -1164,6 +1164,12 @@ def compose(constitution,access,limit=50):
         if a=='REST' and constitution.body['rest']<.45:q['score']+=1.0
         if a=='EAT' and constitution.body['nutrition']<.5:q['score']+=1.0
         if a=='SIGNAL' and constitution.body['comfort']<.4:q['score']+=.6
+    # A grown person's own material life can solicit a first optional object reference.
+    # Enter before inhibition, never reinstate a suppressed SPEAK afterwards.
+    if adult_object_speech_alternatives(constitution,access):
+        actions.setdefault('SPEAK',{'action':'SPEAK','score':.04,
+            'basis':['OWN_LIVED_OBJECT_MEETS_PRESENT_OTHER'],
+            'opportunity':'OPTIONAL_ORDINARY_OBJECT_EXPRESSION_NOT_TEACHING'})
     # An inhibited form can still have an indirect, historically admitted
     # effect on another form or action. Never reinstate its direct capabilities.
     currents+=relational['currents']
@@ -1216,6 +1222,8 @@ def compose(constitution,access,limit=50):
             constitution,attention['focus_access'],option['action'])
         option['practical_alternatives']+=cultural_object_alternatives(
             constitution,attention['focus_access'],option)
+        if option['action']=='SPEAK':
+            option['practical_alternatives']+=adult_object_speech_alternatives(constitution,attention['focus_access'])
         option['practical_alternatives']+=addressed_signal_alternatives(
             constitution,attention['focus_access'],option,active_forms=active)
         option['practical_alternatives']+=project_repeat_feeding(
