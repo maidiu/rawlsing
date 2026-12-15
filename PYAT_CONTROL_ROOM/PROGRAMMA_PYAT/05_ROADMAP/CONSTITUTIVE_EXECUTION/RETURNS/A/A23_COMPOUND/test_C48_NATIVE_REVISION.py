@@ -15,10 +15,10 @@ from mastra.participation import Correspondence, Participation, PracticeAnalogy
 from C35_TARGET_FAMILY import bind_native, capture
 from C41_PRACTICE_CHANGE import (Arm, AxisMap, Premise, Pattern, DiscoverySpec,
     OriginSpec, Identity, Menu, prepare_learned, read_learned, ParticipantOffer,
-    IndependentAnswer, revise_learned)
+    IndependentAnswer, revise_learned, Continuation, project_learned_courses)
 
 
-def test_native_retained_answer_revision(tmp_path):
+def native_context(tmp_path,*,with_courses=False):
     left,l,le=source(tmp_path/'l','ALIGNED')
     right,r,re=source(tmp_path/'r','OPPOSED')
     sources=(left,right); local={'left':left,'right':right}; refs=(l,r)
@@ -42,7 +42,12 @@ def test_native_retained_answer_revision(tmp_path):
         current=[kw['resolver']()]; resolvers.append(current)
         f,receipt=bind_native(local,p,**dict(kw,resolver=lambda c=current:c[0]))
         assert receipt.operation_kind=='ESTIMAND_COMPOSITION'
-        field=Field('C48-site',str(tick),tick,{},(Activity('work',tick,('p',),'test material practice'),))
+        activities=(Activity('work',tick,('p',),'test material practice'),)
+        if with_courses and tick==2:
+            activities+= (Activity('train',3,('p','firm'),'independently supplied training opportunity',uses={'hour':1},veto=('firm',)),
+                          Activity('care',3,('p',),'independently supplied care opportunity',uses={'hour':1}))
+        field=Field('C48-site',str(tick),3 if with_courses and tick==2 else tick,
+                    {'hour':1} if with_courses and tick==2 else {},activities)
         record=Record(field.scope,tick,(('work',True),),'independent generated work record')
         model=Correspondence(b,field.scope,tuple((k,f.refs[k],f.meanings[k]) for k in (('left','A') if tick==1 else ('A',))),
             (Participation('work','p',match(left=1,A=states[1]) if tick==1 else match(A=states[1]),
@@ -82,6 +87,11 @@ def test_native_retained_answer_revision(tmp_path):
                                'test:independent-positive','test-only exact record')
     negative=replace(positive,values=(states[0],),receipt='test:independent-negative')
     admitted.extend((probe,positive,negative))
+    return sources, families, fields, prep, menu, admitted, probe, positive, negative, (le,re), resolvers
+
+
+def test_native_retained_answer_revision(tmp_path):
+    sources,families,fields,prep,menu,admitted,probe,positive,negative,(le,re),resolvers=native_context(tmp_path)
     before,latest=read_learned(sources,families,fields,prep,menu,admitted=admitted,offers=(probe,))
     assert len(latest)==4 and {w.identity for w in before.alternatives}=={'SAME','DISTINCT'}
     assert before.packages==((probe,),)
@@ -101,3 +111,37 @@ def test_native_retained_answer_revision(tmp_path):
     resolvers[1][0]=SourceRelationResolver(relations=(),authority_registry=AuthorityRegistry(()))
     with pytest.raises((Held,SourceRelationAuthorizationError,SourceRelationIntegrityError)):
         revise_learned(sources,families,fields,prep,menu,admitted=admitted,new_answers=(negative,))
+
+
+def test_native_retained_answer_to_future_courses(tmp_path):
+    from time import perf_counter
+    t=perf_counter()
+    sources,families,fields,prep,menu,admitted,probe,positive,negative,(le,re),resolvers=native_context(tmp_path,with_courses=True)
+    q=menu.premise;later=q.arms[1];f=families[1];states=tuple(canonical_json(str(v)) for v in (0,1))
+    def course(activity,value,withdrawn=()):
+        model=replace(later.model,axes=(('B',f.refs['B'],f.meanings['B']),),
+                      links=(Participation(activity,'p',match(B=states[value]),'independently admitted prospective profile'),))
+        return Continuation(q,model,(activity,),withdrawn,'explicit test-only fixed profile across cut','independently admitted future activity')
+    train=course('train',0);care=course('care',1);blocked=replace(train,withdrawn=('firm',))
+    # Joint demand is impossible by material capacity alone. Same B profile
+    # across both demanded activities avoids an artificial profile conflict.
+    bothmodel=replace(train.model,links=(*train.model.links,Participation('care','p',match(B=states[0]),'independent joint route profile')))
+    both=replace(train,model=bothmodel,demand=('train','care'))
+    admitted=(*admitted,train,care,blocked,both,train.model,care.model,bothmodel)
+    before=project_learned_courses(sources,families,fields,prep,menu,(train,care,both),admitted=admitted)
+    assert {a.identity for a in before.historical.alternatives}=={'SAME','DISTINCT'}
+    assert tuple(c.state for c in before.courses)==('POSSIBLE_FOR_SOME_EXPLANATORY_SIGNATURES','POSSIBLE_FOR_SOME_EXPLANATORY_SIGNATURES','NO_COMPATIBLE_CONTINUATION')
+    assert {a.identity for a in before.courses[0].research.alternatives}=={'DISTINCT'}
+    assert {a.identity for a in before.courses[1].research.alternatives}=={'SAME'}
+    revised=project_learned_courses(sources,families,fields,prep,menu,(train,care,blocked),admitted=admitted,answers=(negative,))
+    assert revised.historical.disposition=='RULE_CHANGE_REQUIRED_WITHIN_ADMITTED_MENU'
+    assert revised.historical.answers==(negative,) and revised.historical.menu==before.historical.menu==menu
+    assert tuple(c.state for c in revised.courses)==('POSSIBLE_FOR_EACH_EXPLANATORY_SIGNATURE','NO_COMPATIBLE_CONTINUATION','NO_COMPATIBLE_CONTINUATION')
+    for c in (before.courses[0],before.courses[1],revised.courses[0]):
+        for alt in c.research.alternatives:
+            w=alt.comparison
+            assert w.arms[1][1].occurred=={'work'}
+            assert c.course.demand[0] in w.continuation.route.activities
+            assert dict(w.continuation.assignment)['p']==w.arms[1][2]['p']
+    assert all(s.calls==0 for s in sources) and all(not e['path'].exists() for e in (le,re))
+    print('C50 actual retained history-to-course',tuple(c.state for c in before.courses),tuple(c.state for c in revised.courses),'new calls',sum(s.calls for s in sources),'seconds',round(perf_counter()-t,3),flush=True)

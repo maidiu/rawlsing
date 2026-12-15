@@ -265,7 +265,7 @@
   },
   "peer_blobs": {
     "comparative": {
-      "C41_PRACTICE_CHANGE.py": "1f75df667287193e07c5ab187ea5d3bc394bc26d",
+      "C41_PRACTICE_CHANGE.py": "60b524a50b833e509cf17f08c3082970ddd627c2",
       "test_C41_PRACTICE_CHANGE.py": "4e52e652e0aaebb4f42dffc6980417107e451041",
       "test_C42_RIVAL_CHANGE.py": "99c47922f6adb98eb7147fe87130c27e5d4a62c0",
       "test_B40_linear_comparison.py": "83572b79bc39f99f3821974dbaeaa782313d4955",
@@ -281,13 +281,16 @@
       "B08_ECONOMY_FIXTURE.py": "73f8877e160dd05d0df592370de9338f07ce0d37",
       "test_actual_learned_comparison.py": "d2f583711c741a15ea5af885685d37e5bc715fc0",
       "test_C47_INDEPENDENT_REVISION.py": "74b42d6fe68efaa7f5cdd388d4287414ac3f1274",
-      "test_C48_NATIVE_REVISION.py": "3a9de871a387f10f1a0759933ee82e18e529fa3e",
+      "test_C48_NATIVE_REVISION.py": "1227e312bc7eb03bf6d3df3050505f3ee144e6db",
       "test_C49_COURSE_CONTINUATION.py": "2623e5e78432e3df17c3b82a9bfbf8da78b4c1a9",
       "test_C50_REFINEMENT_CONVERGENCE.py": "7663d01a9b7b7b444bef8c0895dea4fb89b963b3",
-      "test_C51_HISTORICAL_COVERAGE.py": "1f30d48c5e281969234d7282d6dc200ab25def0b"
+      "test_C51_HISTORICAL_COVERAGE.py": "1f30d48c5e281969234d7282d6dc200ab25def0b",
+      "test_C52_CONTEXT_PROJECTION.py": "1e21be22c8efe4fa9535a39e5de8d86a70f96c60",
+      "test_C53_CHOICE_COVERAGE.py": "782b79eba285da6707f467093f0c4948b4d11eed",
+      "test_C54_CHOICE_INFORMATION.py": "b883bf9f35d2402990bcd060478499b49175528e"
     },
     "world": {
-      "independent_world_context.py": "68f840ca4d9c815c0ff2eebb92d4e77e7790d2db",
+      "independent_world_context.py": "5213d1df0862917e07860e09387615bfcdcba360",
       "test_independent_world_context.py": "fc5d82db4cf2118c7e423a62635d784b4cf7a9eb",
       "nonparent_structural_split.patch": "84696e09c1de0652d318f1ddded6e21464cf6d6b",
       "rawlsing_next/sourcefree_world/world.py": "06a74caebda69f7d1baa8719a99138ef57d9c07b",
@@ -295,7 +298,13 @@
       "rawlsing_next/m2_v555_atomic_route.py": "deef8a60613635a10faf7d89cd8cdf0c3b8a0710",
       "rawlsing_next/m3_v556_higher_order_structural.py": "9a4b26b214686364a43d108dabf0d57dac0ed3b2",
       "rawlsing_next/m4_v557_v558_publication_repository.py": "8ec5c8e1c1a3cb7e998bb6cf0972ac87f396e360",
-      "rawlsing_next/m5_runtime_rsc_peer_prior.py": "18735bdb31a220aed032aa722574d685e2bdddf5"
+      "rawlsing_next/m5_runtime_rsc_peer_prior.py": "18735bdb31a220aed032aa722574d685e2bdddf5",
+      "C41_PRACTICE_CHANGE.py": "60b524a50b833e509cf17f08c3082970ddd627c2",
+      "test_C51_HISTORICAL_COVERAGE.py": "1f30d48c5e281969234d7282d6dc200ab25def0b",
+      "test_C41_PRACTICE_CHANGE.py": "4e52e652e0aaebb4f42dffc6980417107e451041",
+      "test_C42_RIVAL_CHANGE.py": "99c47922f6adb98eb7147fe87130c27e5d4a62c0",
+      "test_C49_COURSE_CONTINUATION.py": "2623e5e78432e3df17c3b82a9bfbf8da78b4c1a9",
+      "test_C52_NATIVE_CONTEXT.py": "d404585ce876e31f35434f706b07e9b4816a9e16"
     },
     "reentry": {
       "study_reentry.py": "bc3e261e428929a9c96ad3643da1191c0feab1bd",
@@ -321,10 +330,14 @@
       "test_C48_NATIVE_REVISION.py",
       "test_C49_COURSE_CONTINUATION.py",
       "test_C50_REFINEMENT_CONVERGENCE.py",
-      "test_C51_HISTORICAL_COVERAGE.py"
+      "test_C51_HISTORICAL_COVERAGE.py",
+      "test_C52_CONTEXT_PROJECTION.py",
+      "test_C53_CHOICE_COVERAGE.py",
+      "test_C54_CHOICE_INFORMATION.py"
     ],
     "world": [
-      "test_independent_world_context.py"
+      "test_independent_world_context.py",
+      "test_C52_NATIVE_CONTEXT.py"
     ],
     "reentry": [
       "test_study_reentry.py",

@@ -14,7 +14,7 @@ from rawlsing_next.sourcefree_world.nonparent import structural_options
 
 def read_independent_context(s, finding, entries, *, catalog, snapshot,
                              expected_snapshot_hash, budget_tokens=5,
-                             packet_budget=128):
+                             packet_budget=128, course_context=None):
     if type(catalog) is not SelectedWorldCatalog or type(snapshot) is not SelectedSnapshot:
         raise Held('exact incumbent test-only selected world required')
     if snapshot.snapshot_hash != expected_snapshot_hash:
@@ -36,7 +36,11 @@ def read_independent_context(s, finding, entries, *, catalog, snapshot,
         reads[key] = canonicalize(value)
         return value
     routes = structural_options(read, budget_tokens=budget_tokens)
-    # Revalidate the same retained finding after independent structural reads.
+    modeled = None
+    if course_context is not None:
+        from C41_PRACTICE_CHANGE import read_modeled_course_context
+        modeled = read_modeled_course_context(course_context)
+    # Revalidate the same retained finding after both independent reads.
     # Do not replay C6 again, obtain a new source, or read the world's own
     # empirical slot. World source identity does not authorize C6 use.
     from mastra import recipient as r
@@ -56,6 +60,7 @@ def read_independent_context(s, finding, entries, *, catalog, snapshot,
         'structural':{'snapshot_hash':snapshot.snapshot_hash,'budget_tokens':budget_tokens,
                       'routes':routes,'reads':reads},
         'empirical_proposals':proposals,
+        **({'modeled_course_inquiry':modeled} if modeled is not None else {}),
         'crosswalk':None,'combined_route_eligibility':None,'route_probability':None,
         'world_or_actor_issuer':None,'actor_state_transition':None,
         'operative_N9':False,'operative_N10W':False,

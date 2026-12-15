@@ -15,7 +15,7 @@ if args.court=='economy' and not args.economy:p.error('--court economy requires 
 here=Path(__file__).resolve().parent
 root=subprocess.check_output(['git','rev-parse','--show-toplevel'],cwd=here,text=True).strip()
 pins=json.loads((here/'source_pins.json').read_text())
-if args.peer_case and (not args.peer_court or len(set(args.peer_case))!=len(args.peer_case) or not set(args.peer_case)<=set(pins['peer_batches'][args.peer_court])):
+if args.peer_case and (not args.peer_court or len(set(args.peer_case))!=len(args.peer_case) or not {case.split('::',1)[0] for case in args.peer_case}<=set(pins['peer_batches'][args.peer_court])):
     p.error('--peer-case requires distinct exact members of the selected --peer-court')
 def checked(b,h):
     assert sha1(b'blob '+str(len(b)).encode()+b'\0'+b).hexdigest()==h,h
