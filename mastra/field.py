@@ -4,6 +4,7 @@ All results are conditional on the supplied opportunity set. A course is a
 conjunction of dated activities. There is no propensity or encounter model.
 """
 from collections import Counter
+from copy import copy
 from dataclasses import asdict, dataclass, field, replace
 from hashlib import sha256
 from json import dumps
@@ -30,6 +31,23 @@ class Activity:
     admitted: bool | None = True
     admission_known_at: int = 0
     excludes: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
+class Record:
+    """Evidence about particular decisions through an inclusive activity tick."""
+    scope: tuple
+    through: int
+    decisions: tuple[tuple[str, bool], ...]
+    source: str
+
+
+@dataclass(frozen=True)
+class Prefix:
+    record: Record
+    # A compatible completion, not an assertion of unobserved events.
+    occurred: frozenset
+    remaining: tuple
 
 
 @dataclass(frozen=True)
@@ -94,7 +112,9 @@ class Field:
         if not self.rules:
             raise ValueError("no supplied scope")
         self.rules = MappingProxyType(self.rules)
-        self.committed = frozenset(committed)
+        self.initial = MappingProxyType(dict(stocks))
+        self.prefix = None
+        self.obligations = self.committed = frozenset(committed)
         if not self.committed <= self.rules.keys():
             raise ValueError("unbound commitment")
         inputs = [stocks] + [v for a in self.rules.values()
@@ -139,6 +159,58 @@ class Field:
         if result == z.unknown:
             raise Held(self.solver.reason_unknown())
         return result == z.sat
+
+    def prefixes(self, record, *, admitted, budget):
+        """All distinct pasts consistent with a record and the material rules.
+
+        Keep the entire constraint system for cross-cut exclusions, delayed
+        yields, old role prerequisites and future obligations. Only project
+        the enumeration, never the constraints of the continuation.
+        """
+        if (self.unknown or self.prefix is not None or type(record) is not Record
+                or record.scope!=self.scope or type(record.through) is not int
+                or not record.source or record not in admitted):
+            raise Held("unbound history record or unresolved field")
+        if type(budget) is not int or budget<1:
+            raise Held("incomplete history expansion")
+        past = {k:x for k,x in self.choices.items() if self.rules[k].at<=record.through}
+        known = dict(record.decisions)
+        if (len(known)!=len(record.decisions) or not known.keys()<=past.keys()
+                or any(type(v) is not bool for v in known.values())):
+            raise Held("duplicate, undated or invalid decision evidence")
+        solver = z.Solver()
+        solver.set(timeout=10000)
+        solver.add(*self.solver.assertions(), *(past[k]==v for k,v in known.items()))
+        rows = []
+        while True:
+            result = solver.check()
+            if result==z.unsat:
+                break
+            if result==z.unknown or len(rows)>=budget:
+                raise Held("incomplete history expansion")
+            model = solver.model()
+            row = tuple(z.is_true(model.eval(x,model_completion=True)) for x in past.values())
+            rows.append(row)
+            solver.add(z.Or(*(x!=v for x,v in zip(past.values(),row))))
+        if not rows:
+            raise Held("record incompatible with material history")
+        worlds = []
+        for row in sorted(rows):
+            f = copy(self)
+            occurred = frozenset(k for k,v in zip(past,row) if v)
+            balance = Counter(self.initial)
+            for k in occurred:
+                balance.subtract(self.rules[k].uses)
+                balance.update(self.rules[k].yields)
+            f.prefix = Prefix(record,occurred,tuple(sorted(balance.items())))
+            body = [asdict(record),sorted(occurred)]
+            f.scope = (*self.scope[:3],sha256(dumps(body,sort_keys=True).encode()).hexdigest())
+            f.committed = self.obligations | occurred
+            f.solver = z.Solver()
+            f.solver.set(timeout=10000)
+            f.solver.add(*self.solver.assertions(), *(x==v for x,v in zip(past.values(),row)))
+            worlds.append(f)
+        return tuple(worlds)
 
     def options(self, demand, *, withdrawn=(), forbidden=(), budget=128, cut_budget=2048):
         """All minimal enabling histories, including alternative providers.

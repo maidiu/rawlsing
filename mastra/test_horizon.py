@@ -94,3 +94,79 @@ def test_repertoire_circulation_under_unequal_news(tmp_path):
             assert other["security"].guaranteed_count==0
         else:
             assert "security" not in row
+
+
+def test_resume_from_publication():
+    from dataclasses import replace
+    from mastra.field import Record
+    original = district()
+    scopes,offices,news,match = original.scope
+    def records(printed):
+        return tuple(Record(s,0,(("print",printed),),"generated press log") for s in scopes)
+    def resume(rows,notices=news,**kw):
+        return Horizon.resume(original.fields,dict(offices),notices,correspondence=match,
+                              records=rows,admitted=kw.pop("admitted",rows),**kw)
+
+    late = resume(tuple(replace(r,through=1) for r in records(True)))
+    assert late.assess(TARGET).retrospective==(0,1,0,1)
+    assert late.assess(TARGET).guaranteed_same==0
+    published = resume(records(True))
+    assert original.assess(TARGET,withdrawn=("publisher",)).guaranteed_same==0
+    secured = published.assess(TARGET,withdrawn=("publisher",))
+    assert secured.guaranteed_same==1 and secured.cuts==()
+    assert all("print" in dict(b) for b in secured.strategies[0].branches)
+    assert all(dict(f.prefix.remaining)["paper"]==0 for f in published.fields)
+    assert published.fields[0].options(("work",),withdrawn=("publisher",)).cuts==()
+    silent = resume(records(False))
+    assert silent.assess(TARGET).retrospective==(1,1)
+    assert silent.assess(TARGET).guaranteed_same==0
+    assert silent.fields[0].options(("print",)).state=="BLOCKED_IN_MODEL"
+    assert resume(records(True),()).assess(TARGET).guaranteed_same==0
+    assert resume(records(True),[replace(news[0],audience="editor")]).assess(TARGET).guaranteed_same==0
+    with pytest.raises(Held,match="unbound"):
+        resume(records(False),admitted=records(True))
+    with pytest.raises(Held,match="unbound"):
+        resume(records(True)[::-1])
+    a,b = records(True)
+    with pytest.raises(Held,match="decision evidence"):
+        resume((replace(a,decisions=(("forum",True),)),b))
+    with pytest.raises(Held,match="decision evidence"):
+        resume((replace(a,decisions=a.decisions*2),b))
+    with pytest.raises(Held,match="unmatched"):
+        resume((replace(a,through=1),b))
+
+
+def test_partial_past_is_uncertainty_not_a_choice():
+    from mastra.field import Record
+    # The two uses deplete the same stock. A future obligation forces exactly
+    # one. They exclude different successors even with identical balances.
+    rules = [
+        A("left",1,("bureau",),"log",uses={"coin":1},yields={"token":1},
+          veto=("old",),excludes=("west",)),
+        A("right",1,("bureau",),"log",uses={"coin":1},yields={"token":1},
+          veto=("old",),excludes=("east",)),
+        A("due",2,("court",),"liability",uses={"token":1}),
+        A("east",2,("school",),"class",veto=("first",)),
+        A("west",2,("school",),"class",veto=("second",)),
+        A("buy",2,("school",),"market",uses={"coin":1})]
+    f = Field("ward","term",4,{"coin":1,"token":0},rules,committed=("due",))
+    offices = {k:("bureau" if a.at==1 else "school") for k,a in f.rules.items() if k!="due"}
+    role = {"reader":[("east",),("west",),("buy",)]}
+    receipt = Notice(2,"school","dated receipt",("filed",),("left",))
+    def run(decisions=(),news=(),budget=2):
+        r = Record(f.scope,1,decisions,"incomplete ledger")
+        return Horizon.resume((f,),offices,news,correspondence="same school",
+                              records=(r,),admitted=(r,),budget=budget)
+    assert Horizon([f],offices,(),correspondence="same school").assess(role).guaranteed_same==1
+    h = run()
+    assert {a.prefix.occurred for a in h.fields}=={frozenset(["left"]),frozenset(["right"])}
+    assert all(dict(a.prefix.remaining)=={"coin":0,"token":1} for a in h.fields)
+    assert all(a.capacity({"buyer":[("buy",)]})==(0,0) for a in h.fields)
+    assert h.assess(role).retrospective==(1,1) and h.assess(role).guaranteed_same==0
+    public = run(news=(receipt,)).assess(role,withdrawn=("old",))
+    assert public.guaranteed_same==1 and set(public.cuts)=={frozenset(["first"]),frozenset(["second"])}
+    assert run((("left",False),)).assess(role).cuts==({"second"},)
+    with pytest.raises(Held,match="incompatible"):
+        run((("left",False),("right",False)))
+    with pytest.raises(Held,match="incomplete"):
+        run(budget=1)

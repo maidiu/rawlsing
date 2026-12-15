@@ -3,7 +3,7 @@
 The alternatives, decision jurisdictions and means of learning are supplied
 premises. Solve for possibility across them, without probabilities or actors.
 """
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from itertools import combinations
 import z3 as z
 from mastra.families import Held
@@ -53,17 +53,44 @@ class Horizon:
     coordinate before uncertainty resolves, then act on local notices only.
     Each Field encodes resolved material constraints, NOT local knowledge.
     """
+    @classmethod
+    def resume(cls, fields, offices, notices, *, correspondence, records, admitted,
+               budget=128):
+        """Continue every supplied scenario from independently admitted evidence.
+
+        Notices index the original scenarios. Missing past decisions expand
+        uncertainty without creating office knowledge. Delivery via an earlier
+        action follows its value in each completion. No source row is dropped.
+        """
+        fields,records,notices = tuple(fields),tuple(records),tuple(notices)
+        admitted = frozenset(admitted)
+        if (not fields or len(fields)!=len(records) or type(budget) is not int
+                or any(len(n.contents)!=len(fields) for n in notices)):
+            raise Held("unmatched evidence or notice rows")
+        expanded,origins = [],[]
+        for i,(f,record) in enumerate(zip(fields,records)):
+            branches = f.prefixes(record,admitted=admitted,budget=budget-len(expanded))
+            expanded.extend(branches)
+            origins.extend([i]*len(branches))
+        news = tuple(replace(n,contents=tuple(n.contents[i] for i in origins)) for n in notices)
+        return cls(expanded,offices,news,correspondence=correspondence)
+
     def __init__(self, fields, offices, notices, *, correspondence):
         fields,notices = tuple(fields),tuple(notices)
         if not fields or not correspondence:
             raise Held("explicit historical alternatives and correspondence required")
         first = fields[0]
         keys = first.rules.keys()
-        free = keys-first.committed
-        if set(offices)!=free or not all(offices.values()):
+        # Keep the original jurisdiction for old notices. Past choices are
+        # evidence, outside the prospective policy and its withdrawal cuts.
+        through = first.prefix.record.through if first.prefix else None
+        jurisdiction = keys-first.obligations
+        free = {k for k in jurisdiction if through is None or first.rules[k].at>through}
+        if set(offices)!=jurisdiction or not all(offices.values()):
             raise Held("decision jurisdiction required")
         for f in fields:
-            if (f.unknown or f.committed!=first.committed or f.rules.keys()!=keys
+            if (f.unknown or f.obligations!=first.obligations or f.rules.keys()!=keys
+                    or (f.prefix.record.through if f.prefix else None)!=through
                     or any(f.rules[k].at!=first.rules[k].at for k in keys)):
                 raise Held("unmatched choices, commitments or unresolved history")
         for n in notices:
