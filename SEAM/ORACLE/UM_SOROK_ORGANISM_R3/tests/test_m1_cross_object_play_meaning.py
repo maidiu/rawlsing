@@ -177,7 +177,7 @@ class CrossObjectPlayMeaning(unittest.TestCase):
                 third=deepcopy(second);third['id']='third';third['ordinary_handling']['source_ref']='third-physical'
                 third['ordinary_handling']['faces']=[{'hue':'blue','contour':'round','pattern':'plain'}, {'hue':'red','contour':'round','pattern':'spotted'}]
                 w['material_objects']['third']=third
-                charter=deepcopy(p);charter.update(id='third-play',source_ref='third-independent-charter',activity_object_ref='third',start=84,end=90,series_occurrences=1,public_notice_ref='third-poster')
+                charter=deepcopy(p);charter.update(id='third-play',source_ref='third-independent-charter',activity_object_ref='third',start=84,end=90,series_occurrences=2,public_notice_ref='third-poster')
                 charter['required_material_context']['object_ref']='third'
                 w['ordinary_occasion_charters']['third-play']=charter
                 w['public_notices'].append({'id':'third-poster','location':'home','public':True,'effective_from':75,'effective_until':83,'public_text':'Try the round object.','public_terms':['independent third play'],'ordinary_occasion_terms':occasion_terms(charter)})
