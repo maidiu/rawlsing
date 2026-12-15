@@ -101,7 +101,7 @@ def rational(v):
     return F(v.as_long()) if z.is_int_value(v) else F(v.numerator_as_long(), v.denominator_as_long())
 
 
-def _system(domains, basis, bounds, questions, cell_budget, *, point=None):
+def _system(domains, basis, bounds, questions, cell_budget, *, point=None, reserved=()):
     """Compile local tables once for a specified set of projections."""
     domains = {k: tuple(v) for k, v in domains.items()}
     if not domains or any(not v or len(set(v)) != len(v) for v in domains.values()):
@@ -148,6 +148,14 @@ def _system(domains, basis, bounds, questions, cell_budget, *, point=None):
         tables[bag] = t = {c: make(f"b{i}_{j}") for j, c in
                            enumerate(product(*(domains[a] for a in bag)))}
         conditions.extend(v >= 0 for v in t.values())
+        if reserved:
+            # Reserve these full rows before gluing the residual integer
+            # tables. Shared local cells must pay the entire multiplicity.
+            if not integer:
+                raise ValueError("row reservation requires finite counts")
+            for c,v in t.items():
+                conditions.append(v>=z.Sum([z.If(z.And(*(row[a]==domains[a].index(x)
+                    for a,x in zip(bag,c))),1,0) for row in reserved]))
         if point is not None:
             # A consistent choice of one positive row per bag can occur
             # together in an extension by gluing those rows first.
@@ -542,3 +550,45 @@ def two_stage(domains,basis,bounds,questions,first,continuations,*,
     evidence = tuple((q,counts(a),tuple(map(counts,x)),tuple(map(counts,y)))
                      for q,a,x,y in pairs)
     return TwoStage(first,continuations,(counts(shared),evidence),used)
+
+
+def sparse_completion(domains,basis,bounds,*,cell_budget=65536):
+    """One compatible integer law, solely for proposing tests.
+
+    Glue positive local counts by separator, splitting only at count
+    boundaries. Never expand the common frame into individual records.
+    """
+    if not basis.frame:
+        raise Held("finite cohort required")
+    domains = {k:tuple(v) for k,v in domains.items()}
+    bounds = tuple(bounds)
+    rules,marginal,_,size,_ = _system(domains,basis,bounds,(),cell_budget)
+    solver = z.Solver()
+    solver.set(timeout=10000)
+    solver.add(*rules)
+    answer = solver.check()
+    if answer==z.unknown:
+        raise Held(solver.reason_unknown())
+    if answer==z.unsat:
+        raise Inconsistent("no common law")
+    model = solver.model()
+    order = bags(domains,[set(b.event.axes+b.given.axes) for b in bounds])
+    rows = [({},basis.frame[1])]
+    for bag in reversed(order):
+        bins = {}
+        for cell,v in marginal(bag).items():
+            n = model.eval(v).as_long()
+            if n:
+                bins.setdefault(cell[1:],[]).append((cell[0],n))
+        joined = []
+        for row,n in rows:
+            options = bins[tuple(row[a] for a in bag[1:])]
+            while n:
+                state,k = options.pop()
+                take = min(n,k)
+                joined.append(({**row,bag[0]:state},take))
+                if k>take:
+                    options.append((state,k-take))
+                n -= take
+        rows = joined
+    return tuple(rows),size

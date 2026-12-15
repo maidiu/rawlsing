@@ -289,3 +289,7 @@ participation.py joins Study.evidence, integer families, Field and fresh acquisi
 ### Shared resident projections · after 20bcdf1cf
 
 Five participation tests passed together in 17.30 s, 19.04 wall, 180322304 bytes maximum RSS. Added explicit out-of-domain profile rejection and ran test_recipient_shared_prefix with the new adverse case in 11.64 s. See README for exact fictional allocation assumptions. Reuses the actual generated source finding and R16 projection refs after removal of the carrier. Scope remains detached. Ordinary engineering can extend the finite household examples. Do not start a separate allocation research program.
+
+### FORGE · decision-directed predictive discovery
+
+After fdf6849f2, added sparse proposal, whole-boundary certification and fresh measurement through the existing Study. Focused test_predict, test_families and test_history run passed 17 in 25.47 s, 27.60 wall, 288366592 bytes maximum RSS. README records generated parity, search coverage and timing. Scope is full-case common finite incidence only. Original-source claims and adoption remain held.

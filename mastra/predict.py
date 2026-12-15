@@ -226,3 +226,150 @@ def monotone_boundary(predictors, evaluate, passes):
             raise Held(solver.reason_unknown())
         model = solver.model()
         seed = tuple(i for i,x in choose.items() if z.is_true(model.eval(x)))
+
+
+@dataclass(frozen=True)
+class FamilyBoundary:
+    sources: tuple
+    meanings: tuple
+    targets: tuple
+    predictors: tuple
+    context: tuple
+    tolerance: F
+    # Only certified extrema are exported. A conflict interrupts the proof.
+    sufficient: tuple
+    insufficient: tuple
+    conflict_axes: tuple | None
+    separation: object
+    tested: int
+    seed_cells: int
+    seed_rows: int
+
+
+def _modal_decision(table,targets,predictors,context,tolerance):
+    import z3 as z
+    groups = defaultdict(list)
+    stop = len(targets)+len(predictors)
+    for c,n in table.items():
+        if c[stop:]==tuple(v for _,v in context):
+            groups[c[len(targets):stop]].append(n)
+    def largest(values):
+        best = values[0]
+        for v in values[1:]:
+            best = z.If(best>=v,best,v)
+        return best
+    total = z.Sum([n for g in groups.values() for n in g])
+    hits = z.Sum([largest(g) for g in groups.values()])
+    return (total-hits)*tolerance.denominator<=total*tolerance.numerator
+
+
+def _pair_challenge(domains,basis,bounds,targets,context,cell_budget):
+    """Two different target configurations coexisting in one completion."""
+    import z3 as z
+    from mastra.families import _system
+    domains = {a:tuple(v) for a,v in domains.items()}
+    rows = tuple({a:z.FreshInt("profile") for a in domains} for _ in range(2))
+    rules,_,_,_,_ = _system(domains,basis,bounds,(),cell_budget,reserved=rows)
+    solver = z.Solver()
+    solver.set(timeout=10000)
+    solver.add(*rules)
+    for row in rows:
+        solver.add(*(z.And(0<=x,x<len(domains[a])) for a,x in row.items()))
+        solver.add(*(row[a]==domains[a].index(v) for a,v in context))
+    l,r = rows
+    solver.add(z.Or(*(l[a]!=r[a] for a in targets)))
+    def challenged(keys):
+        result = solver.check(*(l[a]==r[a] for a in keys))
+        if result==z.unknown:
+            raise Held(solver.reason_unknown())
+        return result==z.sat
+    return challenged
+
+
+def family_boundary(study,targets,predictors,*,offers,context=(),tolerance=F(0),
+                    budget=256,cell_budget=65536):
+    """Certify the entire modal boundary without a single wide observation.
+
+    One sparse completion proposes an antichain. If *any* other law has
+    a different boundary, monotonicity forces disagreement on a minimal
+    success or maximal failure of the proposal. Test only those scopes.
+    """
+    from math import prod
+    from mastra.families import sparse_completion,separate
+
+    targets,predictors,context = tuple(targets),tuple(predictors),tuple(context)
+    fixed = tuple(a for a,_ in context)
+    axes = targets+predictors+fixed
+    study._roles(axes)
+    if (not targets or type(tolerance) is not F or not 0<=tolerance<1
+            or type(budget) is not int or budget<1):
+        raise ValueError("targets, exact tolerance and positive budget required")
+    basis,domains,bounds = study.evidence()
+    if not set(axes)<=domains.keys() or any(v not in domains[a] for a,v in context):
+        raise Held("outside retained domains")
+    if context and not any(set(fixed)<=set(panel) for panel in study.panels):
+        raise Held("unmeasured context support")
+    menu = tuple(dict.fromkeys(map(tuple,offers)))
+    for offer in menu:
+        study._roles(offer)
+        if not offer or not set(offer)<=domains.keys():
+            raise Held("unbound predictor measurement")
+    def cost(names):
+        return prod(len(domains[a]) for a in names)
+    menu = tuple(sorted(menu,key=cost))
+    rows,size = sparse_completion(domains,basis,bounds,cell_budget=cell_budget)
+    selected = [(row,n) for row,n in rows if all(row[a]==v for a,v in context)]
+    total = sum(n for _,n in selected)
+    if not total:
+        raise Held("empty determinant extent")
+    cache = {}
+    def error(keys):
+        if keys not in cache:
+            if len(cache)>=budget:
+                raise Held("incomplete candidate boundary")
+            bins = defaultdict(Counter)
+            for row,n in selected:
+                bins[tuple(row[a] for a in keys)][tuple(row[a] for a in targets)] += n
+            cache[keys] = total-sum(max(g.values()) for g in bins.values())
+        return cache[keys]
+    good,bad,_ = monotone_boundary(predictors,error,lambda n:n<=total*tolerance)
+    def finish(yes,no,focus=None,proof=None):
+        return FamilyBoundary(tuple(dict.fromkeys(b.source for b in bounds)),
+            tuple(study.meanings[a] for a in axes),targets,predictors,context,tolerance,
+            yes,no,focus,proof,len(cache),size,len(rows))
+    challenge = None
+    for keys,loss in sorted((*good,*bad),key=lambda pair:cost(pair[0])):
+        focus = targets+keys+fixed
+        if any(set(focus)<=set(panel) for panel in study.panels):
+            continue
+        if not loss:
+            if challenge is None:
+                challenge = _pair_challenge(domains,basis,bounds,targets,context,cell_budget)
+            if not challenge(keys):
+                continue
+        def decision(t):
+            return _modal_decision(t,targets,keys,context,tolerance)
+        proof = separate(domains,basis,bounds,focus,decision,menu,cell_budget=cell_budget)
+        if proof.conflict:
+            return finish(None,None,focus,proof)
+    # Counts of errors in a seed need not be identified at a nonzero tolerance.
+    return finish(tuple(k for k,_ in good),tuple(k for k,_ in bad))
+
+
+def learn_boundary(study,targets,predictors,*,offers,jobs=0,issuer=None,**kw):
+    """Challenge a sparse proposal. Recompute after each discriminating answer."""
+    from mastra.rivals import _receive
+    if type(jobs) is not int or jobs<0:
+        raise ValueError("nonnegative measurement budget required")
+    targets,predictors,offers = tuple(targets),tuple(predictors),tuple(map(tuple,offers))
+    kw["context"] = tuple(kw.get("context",()))
+    trail = []
+    while True:
+        boundary = family_boundary(study,targets,predictors,offers=offers,**kw)
+        trail.append(boundary)
+        if not boundary.separation or not boundary.separation.selected:
+            return tuple(trail)
+        received,fresh = _receive(study,boundary.separation.selected,issuer if jobs else None)
+        if not received:
+            return tuple(trail)
+        jobs -= fresh
