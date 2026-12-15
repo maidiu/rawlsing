@@ -21,7 +21,7 @@ def _aid(owner):return _get(owner,'id',_get(owner,'actor'))
 def _one(rows):return rows[0] if len(rows)==1 else None
 
 
-def _source(owner,ep,operation):
+def _source(owner,ep,operation,*,allow_unfinished_work=False):
     aid=_aid(owner);ev=ep.get('event_ref');ex=ep.get('experience_ref');ids=ep.get('selected_project_refs')
     if (ep.get('actor')!=aid or ep.get('actor_felt_attempt')!=operation or ep.get('selection_source')!=CHOSEN
             or ep.get('selected_possible_end_trial_ref') is not None or not isinstance(ids,list) or len(ids)!=1
@@ -32,26 +32,46 @@ def _source(owner,ep,operation):
             or path.get('selected_project_refs')!=ids or not isinstance(path.get('practical_option_ref'),str)
             or ep.get('selected_practical_option_ref')!=path['practical_option_ref']):return None
     view={'id':aid,'evidence_paths':_get(owner,'evidence_paths',[]),'participation_history':_get(owner,'participation_history',[])}
-    if not performed_episode(view,ep):return None
+    unfinished=(allow_unfinished_work and operation=='WORK'
+                and ep.get('unfinished_own_activity') is True)
+    status='BLOCKED' if unfinished else 'PERFORMED'
+    if not unfinished and not performed_episode(view,ep):return None
     project=_one([p for p in _get(owner,'projects',[]) if p.get('id')==ids[0]])
     if not project or project.get('means')!=[operation]:return None
     target=ep.get('selected_addressed_party_ref')
     if target!=project.get('addressed_party_ref') or (operation=='WORK' and target is not None):return None
     action=_one([a for a in project.get('operational_history',[]) if a.get('event')==ev and a.get('project')==ids[0]
-        and a.get('operation')==operation and a.get('performed_status')=='PERFORMED'
+        and a.get('operation')==operation and a.get('performed_status')==status
         and a.get('selected_at_actor_attempt') is True and a.get('intent_attribution')=='ACTOR_POLICY_SELECTED_PROJECT_COURSE'])
     if not action:return None
     signs=ep.get('personally_perceived_sign_sources',[])
     own=_one([s for s in signs if s.get('kind')=='performed_'+operation.lower() and s.get('source_actor')==aid])
     if not own or own.get('cue_ref') not in path.get('received_cue_refs',[]) or own['cue_ref'] not in ep.get('received_sign_refs',[]):return None
     part=_one([p for p in _get(owner,'participation_history',[]) if p.get('actor')==aid and p.get('event_ref')==ev
-        and p.get('experience_ref')==ex and p.get('own_attempted_operation')==operation and p.get('own_status')=='PERFORMED'])
+        and p.get('experience_ref')==ex and p.get('own_attempted_operation')==operation and p.get('own_status')==status])
     if not part:return None
     cost=_one([b for b in part.get('bodily_differences_objective_analytic_not_actor_beliefs',[]) if b.get('feature')=='rest'])
-    if not cost or not cost['prior']>cost['after']:return None
+    if not unfinished and (not cost or not cost['prior']>cost['after']):return None
     row={'episode_ref':ep['id'],'event_ref':ev,'experience_ref':ex,'clock':ep['clock'],'location':ep['location'],
          'project_ref':ids[0],'operation':operation,'own_sign_ref':own['cue_ref'],'target':target,
          'episode_digest':digest(ep),'participation_digest':digest(part),'activity_digest':digest(action)}
+    if unfinished:
+        # A blocked attempt is not a performed power or fabricated bodily
+        # expenditure. Join the incumbent personally sensed R19 history
+        # before the independent H264 institutional reader can qualify it.
+        f=_one([f for f in _get(owner,'labor_dependency_encounters',[])
+                if f.get('actor')==aid and f.get('world_event_ref')==ev
+                and f.get('experience_ref')==ex and f.get('clock')==ep['clock']
+                and f.get('location')==ep['location'] and f.get('own_attempted_work')=='WORK'
+                and f.get('received_unfinished_sign_ref')==own['cue_ref']])
+        if (not f or f.get('id')!=stable_id('lived_unfinished_wage_activity',{
+                    'actor':aid,'event':ev,'cue':own['cue_ref']})
+                or f.get('reason_employer_or_body_or_structural')!='NOT_INFERRED'
+                or path.get('own_action')!='WORK' or action.get('operation_course')!='INTERRUPTED_ATTEMPT'
+                or action.get('objective_outcome_access')!='WORLD_AUDIT_NOT_ACTOR_KNOWLEDGE'
+                or own['cue_ref'] not in part.get('received_cue_refs',[])):return None
+        row.update(unfinished_work_ref=f['id'],unfinished_work_digest=digest(f),
+                   work_outcome='OWN_ATTEMPT_UNFINISHED')
     if operation=='CARE':
         if not isinstance(target,str) or target==aid or part.get('own_selected_addressed_party_ref')!=target:return None
         presence=_one([s for s in signs if s.get('kind')=='coactor_present' and s.get('source_actor')==target])
@@ -97,8 +117,10 @@ def _repeated_work_care_basis(owner,event_ref,experience_ref):
 
     Retain the incumbent H13 actor-local episode, project, cost, performed
     participation and particular care-recipient qualifications for each
-    occurrence. Other activities may intervene, but an unqualified or
-    differently bound WORK/CARE breaks this particular recurrent course.
+    occurrence. One independently qualified institutional denial after
+    completed work may become part of the course rather than erasing it.
+    Other activities may intervene, but an unqualified or differently
+    bound WORK/CARE breaks this particular recurrent course.
     No extrapolation from frequency, employment labels or a shared address.
     """
     eps=_get(owner,'lived_genesis_episodes',[])
@@ -119,7 +141,8 @@ def _repeated_work_care_basis(owner,event_ref,experience_ref):
     if [e.get('actor_felt_attempt') for e in relevant]!=['WORK','CARE']*3:return None
     rows=[]
     for n in range(0,6,2):
-        pair=_basis(_aid(owner),_source(owner,relevant[n],'WORK'),_source(owner,relevant[n+1],'CARE'))
+        pair=_basis(_aid(owner),_source(owner,relevant[n],'WORK',allow_unfinished_work=n>0),
+                    _source(owner,relevant[n+1],'CARE'))
         if not pair:return None
         p,q=pair['work'],pair['care']
         if (q['target']!=care['target'] or q['project_ref']!=care['project_ref']
@@ -127,6 +150,10 @@ def _repeated_work_care_basis(owner,event_ref,experience_ref):
                 or (rows and (p['project_ref']!=rows[0]['work']['project_ref']
                               or p['clock']<=rows[-1]['care']['clock']))):return None
         rows.append(pair)
+    # Keep this first changed-condition contrast bounded: two completed
+    # work occurrences and at most one personally unfinished later one.
+    # The latter never licenses WORK by itself.
+    if sum('unfinished_work_ref' in p['work'] for p in rows)>1:return None
     ids=[v[k]['episode_ref'] for v in rows for k in ('work','care')]
     events=[v[k]['event_ref'] for v in rows for k in ('work','care')]
     if len(set(ids))!=6 or len(set(events))!=6 or rows[-1]['care']!=care:return None
@@ -166,11 +193,23 @@ def _world_recurrent_work_care_receipt(world,actor,basis):
         rows=[];seen=set()
         for p in pairs:
             work,care=p['work'],p['care'];occ={}
+            unfinished='unfinished_work_ref' in work
             for k,src in (('WORK',work),('CARE',care)):
+                status='BLOCKED' if k=='WORK' and unfinished else 'PERFORMED'
                 q=_one([q for q in world['public_history'] if q.get('primary_occurrence_cue_ref')==src['own_sign_ref']])
                 if (not q or (q.get('actor'),q.get('action'),q.get('status'),q.get('clock'),q.get('target'))!=
-                        (aid,k,'PERFORMED',src['clock'],src['target'])):return None
+                        (aid,k,status,src['clock'],src['target'])):return None
                 occ[k]=q
+            if unfinished:
+                from .labor_dependency import qualified_work_obstruction
+                obstruction=qualified_work_obstruction(world,aid,work['location'],work['clock'],work['own_sign_ref'])
+                if not obstruction or occ['WORK'].get('material_claim_ref') is not None:return None
+                if obstruction['public_event_digest']!=digest(occ['WORK']):return None
+                rows.append({'work_event_ref':work['event_ref'],'care_event_ref':care['event_ref'],
+                             'work_occurrence_digest':digest(occ['WORK']),'care_occurrence_digest':digest(occ['CARE']),
+                             'obstruction_ref':obstruction['id'],'obstruction_digest':digest(obstruction),
+                             'settlement_kind':'INSTITUTIONALLY_BLOCKED'})
+                continue
             idx=occ['WORK'].get('material_claim_ref')
             claims=world['material_claims']
             if type(idx) is not int or not 1<=idx<=len(claims) or idx in seen:return None
@@ -222,7 +261,10 @@ def possible_recurrent_work_care_concerns(actor,experience,event_ref,*,world=Non
                     'prior_episode_refs':copy(b['prior_episode_refs']),
                     'courses':[{'work_episode_ref':p['work']['episode_ref'],
                                 'care_episode_ref':p['care']['episode_ref'],
-                                'work_clock':p['work']['clock'],'care_clock':p['care']['clock']}
+                                'work_clock':p['work']['clock'],'care_clock':p['care']['clock'],
+                                **({'work_outcome':'OWN_ATTEMPT_UNFINISHED',
+                                    'unfinished_work_sign_ref':p['work']['own_sign_ref']}
+                                   if 'unfinished_work_ref' in p['work'] else {})}
                                for p in b['recurrent_work_care_courses']],
                     'not_compulsory_conflict_or_resolution':True})
     return out
@@ -271,13 +313,22 @@ def _world_receipt_shape(receipt,basis):
             or receipt.get('id')!=stable_id('recurrent_work_care_world_receipt',{k:v for k,v in receipt.items() if k!='id'})):return False
     rows=receipt.get('settlements')
     if not isinstance(rows,list) or len(rows)!=3:return False
-    return all(isinstance(row,dict) and row.get('work_event_ref')==p['work']['event_ref']
-               and row.get('care_event_ref')==p['care']['event_ref']
-               and type(row.get('material_claim_ref')) is int and row['material_claim_ref']>0
-               and row.get('settlement_kind') in ('PAID','UNPAID','PARTIAL_PAYMENT')
-               and all(isinstance(row.get(k),str) and row[k] for k in
-                       ('work_occurrence_digest','care_occurrence_digest','material_claim_digest'))
-               for row,p in zip(rows,basis['recurrent_work_care_courses']))
+    common={'work_event_ref','care_event_ref','work_occurrence_digest','care_occurrence_digest','settlement_kind'}
+    for row,p in zip(rows,basis['recurrent_work_care_courses']):
+        if (not isinstance(row,dict) or row.get('work_event_ref')!=p['work']['event_ref']
+                or row.get('care_event_ref')!=p['care']['event_ref']
+                or any(not isinstance(row.get(k),str) or not row[k] for k in
+                       ('work_occurrence_digest','care_occurrence_digest'))):return False
+        if 'unfinished_work_ref' in p['work']:
+            if (set(row)!=common|{'obstruction_ref','obstruction_digest'}
+                    or row['settlement_kind']!='INSTITUTIONALLY_BLOCKED'
+                    or any(not isinstance(row.get(k),str) or not row[k] for k in
+                           ('obstruction_ref','obstruction_digest'))):return False
+        elif (set(row)!=common|{'material_claim_ref','material_claim_digest'}
+                or type(row['material_claim_ref']) is not int or row['material_claim_ref']<=0
+                or row['settlement_kind'] not in ('PAID','UNPAID','PARTIAL_PAYMENT')
+                or not isinstance(row['material_claim_digest'],str) or not row['material_claim_digest']):return False
+    return True
 
 
 def work_care_formation_standing(owner,form,formation):

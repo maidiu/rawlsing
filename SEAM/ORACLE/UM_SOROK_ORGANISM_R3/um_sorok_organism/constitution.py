@@ -1308,12 +1308,16 @@ def compose(constitution,access,limit=50):
         work_care=formation.get('work_care_basis') or {}
         if work_care.get('objective_settlements'):
             candidate_history_refs.add(work_care['objective_settlements']['id'])
+            for row in work_care['objective_settlements']['settlements']:
+                if row.get('obstruction_ref'):candidate_history_refs.add(row['obstruction_ref'])
         for pair in work_care.get('recurrent_work_care_courses',[]):
             candidate_history_refs.add(pair['id'])
             for key in ('work','care'):
                 q=pair[key]
                 candidate_history_refs.update(q[k] for k in ('episode_ref','event_ref','experience_ref','own_sign_ref','project_ref'))
             candidate_history_refs.update((pair['care']['presence_ref'],pair['care']['care_ref']))
+            if pair['work'].get('unfinished_work_ref'):
+                candidate_history_refs.add(pair['work']['unfinished_work_ref'])
         participation=formation.get('symbolic_participation_basis')
         if participation:
             candidate_history_refs.update(participation[k] for k in ('id','mediator_ref','target_ref',

@@ -106,6 +106,7 @@ class WorkCareLife(unittest.TestCase):
 
     def recurrent_arm(self,path,mode):
         state={'op':'WORK','cycle':0,'offers':[]}
+        obstructed=mode in ('blocked','blocked_decline','blocked_forge','blocked_injected')
         def policy(task,p):
             if task=='expression':return {'task':task,'surface':'Ordinary activity.'}
             if p['actor']['id']!='mother':
@@ -121,15 +122,21 @@ class WorkCareLife(unittest.TestCase):
             offers=p.get('historically_possible_recurrent_work_care_concerns',[])
             if state['op']!='CARE':return {'task':task,'candidates':[]}
             state['offers'].append(copy(offers))
-            if state['cycle']<2 or mode in ('abstain','interrupted'):
+            if state['cycle']<2 or mode in ('abstain','interrupted','blocked_injected'):
                 return {'task':task,'candidates':[]}
             q,=offers
+            if obstructed:
+                self.assertEqual([x.get('work_outcome') for x in q['courses']],
+                                 [None,'OWN_ATTEMPT_UNFINISHED',None])
+                self.assertNotIn('INSTITUTIONALLY_BLOCKED',str(q))
+                self.assertNotIn('obstruction_ref',str(q))
+                if mode=='blocked_decline':return {'task':task,'candidates':[]}
             self.assertEqual(len(q['courses']),3)
             self.assertEqual(len(set(q['prior_episode_refs'])),5)
             self.assertNotIn('participation_digest',str(q))
             prior=q['prior_episode_refs'] if mode!='cut_prior' else q['prior_episode_refs'][2:]
             return {'task':task,'candidates':[{'kind':'ADD_FORM',
-                'work_care_basis_ref':'invented' if mode=='forge' else q['id'],
+                'work_care_basis_ref':'invented' if mode in ('forge','blocked_forge') else q['id'],
                 'formation_basis':{'experience_ref':p['experience']['ref'],
                     'cue_refs':[q['care_sign_ref'],q['recipient_presence_ref']],
                     'prior_episode_refs':prior,'source_form_refs':[],
@@ -150,24 +157,33 @@ class WorkCareLife(unittest.TestCase):
             a['projects']=[{'id':'work','object':'livelihood','means':['WORK'],'status':'active'},
                           {'id':'care','object':'Nadia care','means':['CARE'],'addressed_party_ref':'nadia','status':'active'}]
             n=newborn('nadia','Nadia','workshop');n['body']['comfort']=.1
-            rt.ledger.initialize(w,[a,n])
+            peers=[adult('father','Father','workshop')] if obstructed else []
+            rt.ledger.initialize(w,[a,n,*peers])
+            if obstructed:
+                from tests.test_labor_dependency_r19 import employment_spec
+                notice=rt.register_sourcefree_work_regime(employment_spec())['terms_notice_ref']
+                for who in ('mother','father'):
+                    self.assertEqual(rt.step(who,requested_action='INSPECT',object_ref=notice)['status'],'PERFORMED')
+                    self.assertEqual(rt.step(who,requested_action='ACCEPT_WORK_TERMS')['status'],'PERFORMED')
             for j in range(3):
                 state.update(cycle=j,op='REST')
                 for _ in range(3):rt.step('mother',requested_action='REST')
                 state['op']='WORK'
-                q=rt.step('mother',requested_action='WORK') if j==1 and mode=='interrupted' else rt.step('mother')
-                self.assertEqual((q['attempt'],q['status']),('WORK','PERFORMED'))
+                if obstructed and j==1:
+                    self.assertEqual(rt.step('father',requested_action='SUSPEND_WAGE_WORK',target='mother')['status'],'PERFORMED')
+                q=rt.step('mother',requested_action='WORK') if j==1 and mode in ('interrupted','blocked_injected') else rt.step('mother')
+                self.assertEqual((q['attempt'],q['status']),('WORK','BLOCKED' if obstructed and j==1 else 'PERFORMED'))
                 state['op']='CARE'
-                if j==2 and mode in ('forge','cut_prior'):
+                if j==2 and mode in ('forge','cut_prior','blocked_forge'):
                     before=rt.ledger.world(),rt.ledger.actors(),rt.verify()['events']
                     with self.assertRaises(InvalidDevelopment):rt.step('mother')
                     self.assertEqual(before,(rt.ledger.world(),rt.ledger.actors(),rt.verify()['events']))
                     return
                 q=rt.step('mother');self.assertEqual((q['attempt'],q['status']),('CARE','PERFORMED'))
-            self.assertEqual([bool(q) for q in state['offers']],[False,False,mode!='interrupted'])
+            self.assertEqual([bool(q) for q in state['offers']],[False,False,mode not in ('interrupted','blocked_injected')])
             a=rt.ledger.actor('mother')[1]
-            self.assertEqual('recurrent-work-care' in a['forms'],mode in ('admit','unpaid'))
-            if mode in ('admit','unpaid'):
+            self.assertEqual('recurrent-work-care' in a['forms'],mode in ('admit','unpaid','blocked'))
+            if mode in ('admit','unpaid','blocked'):
                 from um_sorok_organism.historical_formation import historical_form_standing
                 f=a['forms']['recurrent-work-care'];b=f['historical_formation']['work_care_basis']
                 self.assertTrue(historical_form_standing(a,f))
@@ -178,10 +194,19 @@ class WorkCareLife(unittest.TestCase):
                 self.assertTrue(any(q.get('action')=='WORK' for q in s.antagonisms))
                 from um_sorok_organism.historical_work_care import qualified_recurrent_work_care_refs
                 self.assertIn(b['id'],qualified_recurrent_work_care_refs(world,a))
-                for settlement in b['objective_settlements']['settlements']:
-                    self.assertEqual(settlement['settlement_kind'],'UNPAID' if mode=='unpaid' else 'PAID')
-                    bad=copy(world);claim=bad['material_claims'][settlement['material_claim_ref']-1]
-                    claim['controller']='different_controller'
+                for j,settlement in enumerate(b['objective_settlements']['settlements']):
+                    expected='INSTITUTIONALLY_BLOCKED' if mode=='blocked' and j==1 else 'UNPAID' if mode=='unpaid' else 'PAID'
+                    self.assertEqual(settlement['settlement_kind'],expected)
+                    bad=copy(world)
+                    if expected=='INSTITUTIONALLY_BLOCKED':
+                        self.assertNotIn('material_claim_ref',settlement)
+                        bad['work_regimes']['workshop']['work_obstructions']=[]
+                        cut=copy(a);cut['labor_dependency_encounters']=[]
+                        self.assertFalse(historical_form_standing(cut,f))
+                        self.assertIn(settlement['obstruction_ref'],s.readset)
+                        self.assertIn(b['recurrent_work_care_courses'][j]['work']['unfinished_work_ref'],s.readset)
+                    else:
+                        bad['material_claims'][settlement['material_claim_ref']-1]['controller']='different_controller'
                     self.assertNotIn(b['id'],qualified_recurrent_work_care_refs(bad,a))
                     self.assertNotIn(f['id'],{q['id'] for q in compose(materialize(a,bad),actor_access(a,bad)).recruited})
                 for pair in b['recurrent_work_care_courses']:
@@ -196,5 +221,10 @@ class WorkCareLife(unittest.TestCase):
 
     def test_recurrent_work_care_acquisition_and_refusal(self):
         for mode in ('admit','unpaid','abstain','interrupted','forge','cut_prior'):
+            with self.subTest(mode=mode),tempfile.TemporaryDirectory() as d:
+                self.recurrent_arm(Path(d)/'life.db',mode)
+
+    def test_recurrent_work_care_with_actual_institutional_interruption(self):
+        for mode in ('blocked','blocked_decline','blocked_forge','blocked_injected'):
             with self.subTest(mode=mode),tempfile.TemporaryDirectory() as d:
                 self.recurrent_arm(Path(d)/'life.db',mode)
