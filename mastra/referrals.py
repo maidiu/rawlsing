@@ -83,6 +83,7 @@ class Revision:
     deferred: tuple = ()
     # Provisional fresh jobs, recomputed on every return.
     plan: tuple = ()
+    pilots: tuple = ()
 
 
 def _marker_status(study,r,domains):
@@ -106,7 +107,7 @@ def _marker_status(study,r,domains):
     return None
 
 
-def _test(study,field,account,evidence,offers,route_budget,package_budget=None):
+def _test(study,field,account,evidence,offers,route_budget,package_budget=None,questions=None):
     basis,domains,bs = evidence
     a = account
     if (not a.warrant or not a.name or a.scope!=field.scope or a.basis_ref!=study.basis_ref
@@ -211,8 +212,11 @@ def _test(study,field,account,evidence,offers,route_budget,package_budget=None):
         return z.If(success==0,0,z.If(low*a.tolerance.denominator>allowed,1,
                     z.If(high*a.tolerance.denominator<=allowed,2,3)))
 
-    proofs = separate_each(domains,basis,bs,focus,
-                           lambda table:map(classify,counts(table)),offers,package_budget=package_budget)
+    def labels(table):
+        return tuple(map(classify,counts(table)))
+    proofs = separate_each(domains,basis,bs,focus,labels,offers,package_budget=package_budget)
+    if questions is not None and any(p.selected!=() for p in proofs):
+        questions.append((focus,labels))
     example = counts(proofs[0].example)
     seen = [None]*len(locations)
     for panel in study.panels.values():
@@ -278,7 +282,7 @@ def _portfolio(pending, candidates, cost, jobs, remaining, *, packages=False):
 
 
 def confront(study,accounts,*,offers,issuer=None,jobs=0,route_budget=128,cover=False,
-             fresh_cells=None,package_budget=None):
+             fresh_cells=None,package_budget=None,adaptive=False):
     """Test competing field accounts. Buy the smallest individually decisive
     observation first, then reopen every implication with the new evidence.
     With cover=True prefer retained answers, then a single offered joint
@@ -288,6 +292,8 @@ def confront(study,accounts,*,offers,issuer=None,jobs=0,route_budget=128,cover=F
     With cover=True and multiple jobs, maximize decision coverage by
     containment over the remaining budget, then minimize jobs and cells.
     """
+    if adaptive and package_budget is None:
+        raise ValueError("adaptive planning needs a package budget")
     if package_budget is not None and (type(package_budget) is not int or package_budget<1):
         raise ValueError("positive package search budget required")
     accounts,offers = tuple(accounts),tuple(map(tuple,offers))
@@ -310,7 +316,8 @@ def confront(study,accounts,*,offers,issuer=None,jobs=0,route_budget=128,cover=F
                 menu.append(q)
         cost = lambda q:(prod(len(domains[x]) for x in q),len(q))
         menu.sort(key=cost)
-        tests = tuple(_test(study,field,a,evidence,menu,route_budget,package_budget) for field,a in accounts)
+        questions,pilots = [],[]
+        tests = tuple(_test(study,field,a,evidence,menu,route_budget,package_budget,questions) for field,a in accounts)
         pending = [t.proof.selected for root in tests for t in (root,*root.branches)
                    if t.conclusion=="UNRESOLVED"]
         request = None if package_budget is not None else min(pending,key=cost,default=None)
@@ -333,6 +340,21 @@ def confront(study,accounts,*,offers,issuer=None,jobs=0,route_budget=128,cover=F
                         if remaining is not None and cost(q)[0]>remaining]
             plan = _portfolio(alternatives,candidates,cost,jobs,remaining,packages=True)
             request = plan[0] if plan else None
+            if adaptive and jobs==2 and not all(
+                    any(set(bundle)<=set(plan) for bundle in choices) for choices in alternatives):
+                from mastra.families import two_stage
+                for first in dict.fromkeys(menu):
+                    if remaining is not None and cost(first)[0]>remaining:
+                        continue
+                    seconds = tuple(q for q in menu if q!=first and
+                        (remaining is None or cost(q)[0]+cost(first)[0]<=remaining))
+                    if not seconds:
+                        continue
+                    proof = two_stage(domains,evidence[0],evidence[2],questions,first,seconds)
+                    pilots.append(proof)
+                    if not proof.obstruction:
+                        request,plan = first,(first,)
+                        break
         elif package_budget is None and pending and (cover or fresh_cells is not None):
             # An offered joint settles at least the decisions whose selected
             # axes it contains. A favourable answer can settle more.
@@ -360,7 +382,7 @@ def confront(study,accounts,*,offers,issuer=None,jobs=0,route_budget=128,cover=F
                     plan = (affordable[0],) if jobs else ()
                 request = plan[0] if plan else affordable[0]
         history.append(Revision(tuple(p.receipt.ref for p in study.panels.values()),
-                                tests,request,tuple(held.items()),spent,tuple(deferred),plan))
+                                tests,request,tuple(held.items()),spent,tuple(deferred),plan,tuple(pilots)))
         if not request:
             break
         before = study.calls

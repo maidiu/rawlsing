@@ -476,3 +476,54 @@ def test_joint_margin_retained_actual_answer(tmp_path,monkeypatch):
     assert pending.request==tuple("YP")
     assert after.tests[0].conclusion=="NOT_CONTRADICTED"
     assert after.spent==0 and after.tests[0].observation is None
+
+
+@pytest.mark.parametrize("district",range(4))
+def test_adaptive_screen(tmp_path,monkeypatch,district):
+    import B08_ECONOMY_FIXTURE as fixture
+    from types import SimpleNamespace
+    from mastra.test_cycle import study
+    from time import perf_counter
+    pd = fixture.pd
+    def frame(rows,columns):
+        for i,row in enumerate(rows):
+            region,j = divmod(i,4)
+            row[2:5] = [str(int(region==k and j==0)) for k in range(3)]
+            row[5] = "0"
+            row[6] = str(int(region==district and j==0))
+        return pd.DataFrame(rows,columns=columns)
+    with monkeypatch.context() as m:
+        make = fixture._fixture
+        m.setattr(fixture,"_fixture",lambda tag:make(tag+"-screen-"+str(district)))
+        m.setattr(fixture,"pd",SimpleNamespace(DataFrame=frame))
+        e = fixture.acquire(tmp_path)
+    s = study(e)
+    s.learn("XWYZ")
+    s.learn("XWPQ")
+    s.acquired.append(issue_followup(e,targets=("A","Q"))[0])
+    s.learn("AQ")
+    def report(k):
+        return Report(k,s.refs[k],s.meanings[k],"applicant","one term","generated channel")
+    for k,label in zip("AYZP",("hired","guild","school","patron")):
+        s.meanings[k]=replace(s.meanings[k],meaning=label,edition="pilot")
+    f = Field("town","period",1,{"seal":0},[
+        *(Activity(k,0,("applicant",k),"generated offer",yields={"seal":1}) for k in "YZP"),
+        Activity("hire",1,("applicant","hall"),"generated charter",uses={"seal":1})])
+    a = Account("access",f.scope,s.basis_ref,("hire",),report("A"),
+                tuple((k,report(k)) for k in "YZP"),F(0),"generated")
+    log = []
+    def issue(q):
+        log.append(q)
+        return issue_followup(e,targets=q)[0]
+    args = dict(offers=("AY","AZ","AP","AXWQ"),issuer=issue,jobs=2,
+                fresh_cells=20,package_budget=32)
+    fixed, = confront(s,[(f,a)],**args)
+    assert fixed.request is None and not log
+    start = perf_counter()
+    path = confront(s,[(f,a)],adaptive=True,**args)
+    print("pilot",district,log,perf_counter()-start,flush=True)
+    assert log==[tuple("AXWQ")]+([("A","YZP"[district])] if district<3 else [])
+    assert path[-1].spent==(20 if district<3 else 16)
+    assert path[-1].tests[0].conclusion==("NOT_CONTRADICTED" if district<3 else "CONTRADICTED")
+    assert all(p.obstruction for p in path[0].pilots[:-1])
+    assert not path[0].pilots[-1].obstruction

@@ -471,3 +471,74 @@ def _packages(domains,basis,bounds,focus,decisions,offers,cell_budget,timeout_ms
         packages = tuple(tuple(offers[i] for i in sorted(keys)) for keys in sets)
         proofs.append(Packages(example,offers,packages,rejected,2*size,tests))
     return tuple(proofs)
+
+
+@dataclass(frozen=True)
+class TwoStage:
+    first: tuple
+    continuations: tuple
+    # One first answer for which each continuation still allows disagreement.
+    obstruction: tuple
+    cells: int
+
+
+def two_stage(domains,basis,bounds,questions,first,continuations,*,
+              cell_budget=65536,timeout_ms=10000):
+    """Can the second measurement depend on the answer to the first?
+
+    Each (focus, decisions) uses the separate_each count interface. A
+    strategy must settle the whole vector in at most one remaining job.
+    No enumeration of first answers or probability over possible responses.
+    """
+    first,continuations = tuple(first),tuple(dict.fromkeys(map(tuple,continuations)))
+    questions,bounds = tuple(questions),tuple(bounds)
+    if not basis.frame or not first or not questions or not all(continuations):
+        raise Held("finite frame and explicit measurements required")
+    solver = z.Solver()
+    solver.set(timeout=timeout_ms)
+    shared = None
+    pairs = []
+    used = 0
+    for second in continuations or ((),):
+        scopes = tuple(Event(tuple(a),frozenset()) for a in
+                       (first,second,*(f for f,_ in questions)))
+        per_copy = (cell_budget-used)//2
+        def copy():
+            nonlocal shared,used
+            rules,margin,_,size,_ = _system(domains,basis,bounds,scopes,per_copy)
+            used += size
+            solver.add(*rules)
+            initial = margin(first)
+            if shared is None:
+                shared = initial
+            else:
+                solver.add(*(v==shared[k] for k,v in initial.items()))
+            tables = tuple(margin(tuple(f)) for f,_ in questions)
+            labels = tuple(value for t,(_,fn) in zip(tables,questions) for value in fn(t))
+            return tables,labels,margin(second)
+        left = copy()
+        right = copy()
+        x,dx,a = left
+        y,dy,b = right
+        if not dx or len(dx)!=len(dy):
+            raise ValueError("fixed nonempty decision vector required")
+        solver.add(*(v==b[k] for k,v in a.items()))
+        if not pairs:
+            state = solver.check()
+            if state==z.unknown:
+                raise Held(solver.reason_unknown())
+            if state==z.unsat:
+                raise Inconsistent("no compatible first answer")
+        solver.add(z.Or(*(u!=v for u,v in zip(dx,dy))))
+        pairs.append((second,a,x,y))
+    state = solver.check()
+    if state==z.unknown:
+        raise Held(solver.reason_unknown())
+    if state==z.unsat:
+        return TwoStage(first,continuations,(),used)
+    model = solver.model()
+    def counts(t):
+        return {k:n for k,v in t.items() if (n:=model.eval(v).as_long())}
+    evidence = tuple((q,counts(a),tuple(map(counts,x)),tuple(map(counts,y)))
+                     for q,a,x,y in pairs)
+    return TwoStage(first,continuations,(counts(shared),evidence),used)

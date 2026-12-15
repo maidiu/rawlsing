@@ -108,3 +108,22 @@ def test_joint_margins():
     assert not edge and u==v and x.get((0,0,0),0)!=y.get((0,0,0),0)
     with pytest.raises(Held,match="incomplete"):
         separate_each(D,B,[],tuple(D),decisions,pairs,package_budget=1)
+
+
+def test_two_stage():
+    from mastra.families import two_stage
+    single = Basis("generated","wave","raw","one",("same",1))
+    def select(t):
+        yield sum(v for (a,b,c),v in t.items() if (b if a else c))
+    def check(first,seconds):
+        return two_stage(D,single,[],[(tuple(D),select)],first,seconds)
+    assert not check("a",("b","c")).obstruction
+    for f,opts in (("a",("b",)),("a",("c",)),("b",("a","c"))):
+        answer,conflicts = check(f,opts).obstruction
+        assert len(conflicts)==len(opts)
+        for q,common,(x,),(y,) in conflicts:
+            assert next(select(x))!=next(select(y))
+            for t in (x,y):
+                row, = t
+                assert answer=={(row["abc".index(f)],):1}
+                assert common=={(row["abc".index(q[0])],):1}
