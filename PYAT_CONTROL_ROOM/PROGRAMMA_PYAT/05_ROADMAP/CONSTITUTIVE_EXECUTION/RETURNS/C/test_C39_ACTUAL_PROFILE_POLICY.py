@@ -50,16 +50,19 @@ def policy(e,out,news):
 def test_actual_retained_profile_policy(tmp_path):
     e=fixture(tmp_path,'ALIGNED');out=e.read();s=e.s
     arms,plan,ad,demands=policy(e,out,1)
-    result=read(s,e.finding,arms,plan,demands,minimum=1,admitted=ad)
+    result=read(s,e.finding,arms,plan,demands,minimum=1,admitted=ad,robust_budget=8)
     by_ref={g.packet_ref:g for g in result.recipient}
     grades={tuple(c['candidate_state'] for c in p.material()['hypothetical_joint_configuration'])[-2:]:by_ref[p.ref].support for p,_ in out.recipient.alternatives[0].provision.entrances}
     assert grades=={('0','0'):'IMPOSSIBLE',('1','1'):'ALL_COHORTS'}
     assert all(g.material_guaranteed_roles==1 for g in result.recipient)
+    assert all(g.robust_support==('ONE_POLICY_ALL_COHORTS' if g.support=='ALL_COHORTS' else 'NO_ONE_POLICY') for g in result.recipient)
+    default=read(s,e.finding,arms,plan,demands,minimum=1,admitted=ad)
+    assert all(g.robust_support is None for g in default.recipient)
     late,lp,la,d=policy(e,out,3)
-    blocked=read(s,e.finding,late,lp,d,minimum=1,admitted=la)
-    assert all(g.material_guaranteed_roles==0 and g.support=='IMPOSSIBLE' for g in blocked.recipient)
-    withdrawn=read(s,e.finding,arms,plan,demands,minimum=1,admitted=ad,withdrawn=('firm',))
-    assert all(g.material_guaranteed_roles==0 and g.support=='IMPOSSIBLE' for g in withdrawn.recipient)
+    blocked=read(s,e.finding,late,lp,d,minimum=1,admitted=la,robust_budget=8)
+    assert all(g.material_guaranteed_roles==0 and g.support=='IMPOSSIBLE' and g.robust_support=='NO_ONE_POLICY' for g in blocked.recipient)
+    withdrawn=read(s,e.finding,arms,plan,demands,minimum=1,admitted=ad,withdrawn=('firm',),robust_budget=8)
+    assert all(g.material_guaranteed_roles==0 and g.support=='IMPOSSIBLE' and g.robust_support=='NO_ONE_POLICY' for g in withdrawn.recipient)
     assert s.calls==1 and not e.e['path'].exists()
     with pytest.raises(Held,match='unadmitted derived policy'):
         read(s,e.finding,arms,plan,demands,minimum=1,admitted=ad[:-1])
@@ -70,8 +73,8 @@ def test_actual_retained_profile_policy(tmp_path):
 def test_actual_opposed_retained_profiles_have_no_secure_course(tmp_path):
     e=fixture(tmp_path,'OPPOSED',recorded=True);out=e.read();s=e.s
     arms,plan,ad,demands=policy(e,out,1)
-    result=read(s,e.finding,arms,plan,demands,minimum=1,admitted=ad)
-    assert all(g.material_guaranteed_roles==1 and g.support=='IMPOSSIBLE' for g in result.recipient)
+    result=read(s,e.finding,arms,plan,demands,minimum=1,admitted=ad,robust_budget=8)
+    assert all(g.material_guaranteed_roles==1 and g.support=='IMPOSSIBLE' and g.robust_support=='NO_ONE_POLICY' for g in result.recipient)
     assert len(result.recipient)==2 and s.calls==1 and not e.e['path'].exists()
 
 
@@ -87,17 +90,17 @@ def test_c39_actual_retained_common_policy_is_separate_and_cold(tmp_path):
     grades={g.packet_ref:g for g in result.recipient}
     research=dict(result.research)
     for ref,g in grades.items():
-        assert g.common_policy_support==research[ref].robust.conclusion
+        assert g.robust_support==research[ref].robust.conclusion
         assert not hasattr(g,'information') and not hasattr(g,'policy')
         if g.support=='ALL_COHORTS':
-            assert g.common_policy_support=='ONE_POLICY_ALL_COHORTS'
+            assert g.robust_support=='ONE_POLICY_ALL_COHORTS'
             assert tuple(x.offers for x in research[ref].information.minimal)==((),)
         else:
             assert g.support=='IMPOSSIBLE'
-            assert g.common_policy_support=='NO_ONE_POLICY'
+            assert g.robust_support=='NO_ONE_POLICY'
             assert not research[ref].information.minimal
     plain=read(s,e.finding,arms,plan,demands,minimum=1,admitted=ad)
-    assert all(g.common_policy_support is None for g in plain.recipient)
+    assert all(g.robust_support is None for g in plain.recipient)
     assert [g.support for g in plain.recipient]==[g.support for g in result.recipient]
     ref,spec=specs[0]
     with pytest.raises(Held,match='unadmitted or unmatched'):
