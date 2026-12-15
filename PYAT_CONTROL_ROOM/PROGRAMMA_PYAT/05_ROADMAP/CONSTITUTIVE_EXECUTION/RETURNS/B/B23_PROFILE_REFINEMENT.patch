@@ -1,0 +1,264 @@
+--- a/mastra/participation.py
++++ b/mastra/participation.py
+@@ -495,113 +495,154 @@
+     min_excluded: int
+     rivals: tuple
+     trials: int
+-
+-
+-def discover_profiles(source,study,field,analogy,record,*,admitted,min_excluded,
+-                      budget=128,cell_budget=65536):
+-    """Learn rival necessary conditions, then confront independent practice.
+-
+-    Preserve every positive report. Refine profiles until their union excludes
+-    at least min_excluded negative reports. Only minimal axis sets survive.
+-    Distinguish a recorded contradiction from a gap in source support.
+-    """
+-    from mastra.predict import cells,monotone_boundary
+-    if any(type(n) is not int or n<1 for n in (min_excluded,budget,cell_budget)):
+-        raise ValueError("positive exclusion count and search limits required")
+-    a = analogy
+-    source._roles(a.panel)
+-    panel = source.panels.get(a.panel)
+-    if (not a.premise or panel is None or a.outcome not in a.panel
+-            or panel.receipt.ref!=a.receipt or source._read(a.panel)["answer"].ref!=a.receipt
+-            or tuple(source.meanings[k] for k in a.panel)!=a.readings):
+-        raise Held("changed source practice interpretation")
+-    basis,domains,_ = study.evidence()
+-    names = tuple(k for k,_,_,_ in a.alignment)
+-    dest = tuple(k for _,k,_,_ in a.alignment)
+-    study._roles(dest)
+-    if (not names or len(set(names))!=len(names) or not set(names)<=set(a.panel)-{a.outcome}
+-            or basis!=a.basis or field.scope!=a.scope or not a.participants
+-            or any(k not in field.rules or r not in field.rules[k].parties for k,r in a.participants)
+-            or any(k not in domains or study.refs[k]!=ref or study.meanings[k]!=reading
+-                   for _,k,ref,reading in a.alignment)):
+-        raise Held("unbound practice analogy")
+-    raw = cells(panel.receipt)
+-    for k,d in zip(names,dest):
+-        if {c[a.panel.index(k)] for c,n in raw}!=set(domains[d]):
+-            raise Held("different response coding")
+-    target = a.panel.index(a.outcome)
+-    source._partition(a.outcome,{c[target] for c,n in raw})
+-    yes = source.meanings[a.outcome].positive
+-    reports = sum(n for c,n in raw if c[target] in yes)
+-    if not reports:
+-        raise Held("no reported practice")
+-    cache = {}
+-    def projection(keys):
+-        index = tuple(a.panel.index(names[i]) for i in keys)
+-        positive,negative = set(),{}
+-        for c,n in raw:
+-            if not n:
+-                continue
+-            key = tuple(c[j] for j in index)
+-            if c[target] in yes:
+-                positive.add(key)
+-            else:
+-                negative[key] = negative.get(key,0)+n
+-        return positive,negative
+-
+-    def excluded(keys):
+-        if keys not in cache:
+-            if len(cache)>=budget:
+-                raise Held("incomplete practice discovery")
+-            positive,negative = projection(keys)
+-            cache[keys] = sum(n for c,n in negative.items() if c not in positive)
+-        return cache[keys]
+-
+-    good,_,_ = monotone_boundary(tuple(range(len(names))),excluded,lambda n:n>=min_excluded)
+-    rivals = []
+-    admitted = frozenset(admitted)
+-    for keys,loss in good:
+-        positive,negative = projection(keys)
+-        axes = tuple(dest[i] for i in keys)
+-        bindings = tuple(a.alignment[i][1:] for i in keys)
+-        universe = {tuple(c[a.panel.index(names[i])] for i in keys) for c,n in raw}
+-        unseen = frozenset(universe-positive-negative.keys())
+-        def test(allowed):
+-            event = Event(axes,frozenset(allowed))
+-            links = tuple(Participation(k,r,event,a.premise) for k,r in a.participants)
+-            model = Correspondence(basis,field.scope,bindings,links,a.premise)
+-            return model,challenge_links(study,field,model,record,admitted=admitted,
+-                                         budget=budget,cell_budget=cell_budget)
+-        narrow,strict = test(positive)
+-        broad,liberal = test(positive|unseen) if unseen else (narrow,strict)
+-        counts = reports,sum(negative.values())-loss,loss
+-        rivals.append(ProfileRival(tuple(names[i] for i in keys),counts,Event(axes,unseen),
+-                                   narrow,broad,strict,liberal))
+-    return PracticeDiscovery(a,record,min_excluded,tuple(rivals),len(cache))
+-
+-
+-@dataclass(frozen=True)
+-class TransferRound:
+-    discovery: PracticeDiscovery
+-    # For each rival, test strict source support and the most permissive
+-    # extension on source-unobserved profiles against every receiving law.
+-    tests: tuple
+-    request: tuple | None
+-
+-
+-def investigate_transfer(source,study,field,analogy,record,*,admitted,min_excluded,
+-                         offers,jobs=0,issuer=None,budget=128,cell_budget=65536):
+-    """Seek receiving evidence that settles the most rival endpoints."""
+-    from mastra.referrals import _portfolio
+-    from mastra.rivals import _receive
+-    if type(jobs) is not int or jobs<0:
+-        raise ValueError("nonnegative issuance limit required")
+-    offers = tuple(dict.fromkeys(map(tuple,offers)))
+-    admitted = frozenset(admitted)
+-    trail = []
+-    while True:
+-        discovery = discover_profiles(source,study,field,analogy,record,admitted=admitted,
+-            min_excluded=min_excluded,budget=budget,cell_budget=cell_budget)
++    refinements_visited: tuple = ()
++    refinement_next: tuple | None = None
++    refinement_status: str = 'NOT_REQUESTED'
++
++
++def discover_profiles(source,study,field,analogy,record,*,admitted,min_excluded,
++                      budget=128,cell_budget=65536,refinement_budget=0):
++    """Learn rival necessary conditions, then confront independent practice.
++
++    Preserve every positive report. Refine profiles until their union excludes
++    at least min_excluded negative reports. Start with minimal axis sets.
++    If all fail, an explicit bounded refinement budget can test supersets.
++    Distinguish a recorded contradiction from a gap in source support.
++    """
++    from mastra.predict import cells,monotone_boundary
++    if any(type(n) is not int or n<1 for n in (min_excluded,budget,cell_budget)):
++        raise ValueError("positive exclusion count and search limits required")
++    if type(refinement_budget) is not int or refinement_budget<0:
++        raise ValueError("nonnegative refinement budget required")
++    a = analogy
++    source._roles(a.panel)
++    panel = source.panels.get(a.panel)
++    if (not a.premise or panel is None or a.outcome not in a.panel
++            or panel.receipt.ref!=a.receipt or source._read(a.panel)["answer"].ref!=a.receipt
++            or tuple(source.meanings[k] for k in a.panel)!=a.readings):
++        raise Held("changed source practice interpretation")
++    basis,domains,_ = study.evidence()
++    names = tuple(k for k,_,_,_ in a.alignment)
++    dest = tuple(k for _,k,_,_ in a.alignment)
++    study._roles(dest)
++    if (not names or len(set(names))!=len(names) or not set(names)<=set(a.panel)-{a.outcome}
++            or basis!=a.basis or field.scope!=a.scope or not a.participants
++            or any(k not in field.rules or r not in field.rules[k].parties for k,r in a.participants)
++            or any(k not in domains or study.refs[k]!=ref or study.meanings[k]!=reading
++                   for _,k,ref,reading in a.alignment)):
++        raise Held("unbound practice analogy")
++    raw = cells(panel.receipt)
++    for k,d in zip(names,dest):
++        if {c[a.panel.index(k)] for c,n in raw}!=set(domains[d]):
++            raise Held("different response coding")
++    target = a.panel.index(a.outcome)
++    source._partition(a.outcome,{c[target] for c,n in raw})
++    yes = source.meanings[a.outcome].positive
++    reports = sum(n for c,n in raw if c[target] in yes)
++    if not reports:
++        raise Held("no reported practice")
++    cache = {}
++    def projection(keys):
++        index = tuple(a.panel.index(names[i]) for i in keys)
++        positive,negative = set(),{}
++        for c,n in raw:
++            if not n:
++                continue
++            key = tuple(c[j] for j in index)
++            if c[target] in yes:
++                positive.add(key)
++            else:
++                negative[key] = negative.get(key,0)+n
++        return positive,negative
++
++    def excluded(keys):
++        if keys not in cache:
++            if len(cache)>=budget:
++                raise Held("incomplete practice discovery")
++            positive,negative = projection(keys)
++            cache[keys] = sum(n for c,n in negative.items() if c not in positive)
++        return cache[keys]
++
++    good,_,_ = monotone_boundary(tuple(range(len(names))),excluded,lambda n:n>=min_excluded)
++    rivals = []
++    admitted = frozenset(admitted)
++    def build(keys):
++        positive,negative = projection(keys)
++        loss = sum(n for c,n in negative.items() if c not in positive)
++        if loss<min_excluded:
++            raise Held("nonmonotone source exclusion")
++        axes = tuple(dest[i] for i in keys)
++        bindings = tuple(a.alignment[i][1:] for i in keys)
++        universe = {tuple(c[a.panel.index(names[i])] for i in keys) for c,n in raw}
++        unseen = frozenset(universe-positive-negative.keys())
++        def test(allowed):
++            event = Event(axes,frozenset(allowed))
++            links = tuple(Participation(k,r,event,a.premise) for k,r in a.participants)
++            model = Correspondence(basis,field.scope,bindings,links,a.premise)
++            return model,challenge_links(study,field,model,record,admitted=admitted,
++                                         budget=budget,cell_budget=cell_budget)
++        narrow,strict = test(positive)
++        broad,liberal = test(positive|unseen) if unseen else (narrow,strict)
++        counts = reports,sum(negative.values())-loss,loss
++        return ProfileRival(tuple(names[i] for i in keys),counts,Event(axes,unseen),
++                            narrow,broad,strict,liberal)
++    for keys,_ in good:
++        rivals.append(build(keys))
++    visited = []
++    frontier = []
++    # Strict support is antitone under refinement. The permissive extension
++    # is not: a finer unseen cell may project onto a coarse negative-only
++    # cell. A failed coarse rival therefore cannot prune all finer rivals.
++    status = "NOT_REQUESTED"
++    if refinement_budget:
++        status = "NOT_TRIGGERED"
++        if rivals and all(r.conclusion=="CONTRADICTED" for r in rivals):
++            from heapq import heappush,heappop
++            seen = {keys for keys,_ in good}
++            def extend(keys):
++                for i in range(len(names)):
++                    if i not in keys:
++                        child = tuple(sorted((*keys,i)))
++                        if child not in seen:
++                            seen.add(child)
++                            heappush(frontier,(len(child),child))
++            for keys,_ in good:
++                extend(keys)
++            while frontier and len(visited)<refinement_budget:
++                _,keys = heappop(frontier)
++                rivals.append(build(keys))
++                visited.append(tuple(names[i] for i in keys))
++                extend(keys)
++            status = "PARTIAL" if frontier else "EXHAUSTED"
++    next_keys = tuple(names[i] for i in frontier[0][1]) if frontier else None
++    return PracticeDiscovery(a,record,min_excluded,tuple(rivals),len(cache),
++                             tuple(visited),next_keys,status)
++
++
++@dataclass(frozen=True)
++class TransferRound:
++    discovery: PracticeDiscovery
++    # For each rival, test strict source support and the most permissive
++    # extension on source-unobserved profiles against every receiving law.
++    tests: tuple
++    request: tuple | None
++
++
++def investigate_transfer(source,study,field,analogy,record,*,admitted,min_excluded,
++                         offers,jobs=0,issuer=None,budget=128,cell_budget=65536,
++                         refinement_budget=0):
++    """Seek receiving evidence that settles the most rival endpoints."""
++    from mastra.referrals import _portfolio
++    from mastra.rivals import _receive
++    if type(jobs) is not int or jobs<0:
++        raise ValueError("nonnegative issuance limit required")
++    offers = tuple(dict.fromkeys(map(tuple,offers)))
++    admitted = frozenset(admitted)
++    trail = []
++    while True:
++        discovery = discover_profiles(source,study,field,analogy,record,admitted=admitted,
++            min_excluded=min_excluded,budget=budget,cell_budget=cell_budget,
++            refinement_budget=refinement_budget)
+         tests,pending = [],[]
+         for rival in discovery.rivals:
+             def test(model):
