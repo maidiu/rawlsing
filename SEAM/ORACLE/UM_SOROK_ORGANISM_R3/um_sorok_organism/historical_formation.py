@@ -2029,7 +2029,7 @@ def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_agg
     symbolic_participation=None
     if 'symbolic_participation_basis_ref' in basis:
         from .slow_recurrence import (possible_symbolic_participations,symbolic_participation_sources,
-                                      symbolic_participation_prior_refs)
+                                      symbolic_participation_prior_refs,symbolic_participation_scope)
         issued=_unique([q for q in issued_symbolic_participations if q.get('id')==basis['symbolic_participation_basis_ref']])
         if issued and issued.get('cross_setting_arrival'):
             # Exact world-issued arrival is an independently qualified
@@ -2372,7 +2372,8 @@ def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_agg
     if symbolic_participation is not None:
         require(private is None and symbolic is None and not links and not activity_refs and not new_undertaking
                 and form.get('kind')=='TENSION' and bool(form.get('tendencies'))
-                and scope=={'locations':[symbolic_participation['location']]}
+                and scope==symbolic_participation_scope(symbolic_participation)
+                and (not symbolic_participation.get('receiving_care') or form.get('enables')==[])
                 and effects=={symbolic_participation['receiving_operation']}
                 and triggers<=set().union(*(terms(c) for c in selected))
                 and all({t.casefold() for t in tnd.get('cue_terms',[])}<=set().union(*(terms(c) for c in selected))

@@ -10,7 +10,7 @@ from um_sorok_organism.constitution import materialize,actor_access,compose
 from um_sorok_organism.slow_recurrence import situated_recurrence_context
 
 class RepeatedConfiguration(unittest.TestCase):
-    def arm(self,polarity,form_mode=None,symbolic_mode=None,participation_mode=None,cross_mode=None,recursive_mode=None,competition=False):
+    def arm(self,polarity,form_mode=None,symbolic_mode=None,participation_mode=None,cross_mode=None,recursive_mode=None,competition=False,care_mode=None):
         packets=[];counts=[];mediation=[];history=[];formation_offers=[]
         recognition_offers=[]
         phase={'speech':False,'words':'Quiet need not be something you earn.'}
@@ -54,7 +54,13 @@ class RepeatedConfiguration(unittest.TestCase):
                 if phase.get('participation')=='second_probe':
                     return {'task':task,'action':'REST' if any('symbolic-rest' in o.get('basis',[])
                             for o in p['options'] if o['action']=='REST') else 'WAIT'}
-                if phase.get('participation')=='receive':return {'task':task,'action':'EAT'}
+                if phase.get('participation')=='receive':
+                    if care_mode:
+                        o,=[q for q in p['practical_options'] if q['operation']=='CARE'
+                            and q.get('project_id')=='particular-care'
+                            and q['world_request'].get('addressed_party_ref')=='nadia']
+                        return {'task':task,'practical_option_id':o['option_id']}
+                    return {'task':task,'action':'EAT'}
                 if phase.get('participation')=='probe':
                     return {'task':task,'action':'EAT' if any('symbolic-meal' in o.get('basis',[])
                             for o in p['options'] if o['action']=='EAT') else 'WAIT'}
@@ -130,7 +136,7 @@ class RepeatedConfiguration(unittest.TestCase):
                 self.assertEqual(len(offers),1)
                 q=offers[0]
                 self.assertEqual((q['mediator_ref'],q['target_ref'],q['source_operation'],q['receiving_operation']),
-                                 ('articulation','recurrent-tension','REST','EAT'))
+                                 ('articulation','recurrent-tension','REST','CARE' if care_mode else 'EAT'))
                 if competition:self.assertEqual(q['edge']['competing_relation'],'COMPETES')
                 else:self.assertNotIn('competing_relation',q['edge'])
                 prior=[q['source_episode_ref']]
@@ -142,6 +148,19 @@ class RepeatedConfiguration(unittest.TestCase):
                     self.assertEqual(arrival['location'],'hall')
                     prior.append(arrival['arrival_receipt']['episode_ref'])
                 else:self.assertNotIn('cross_setting_arrival',q)
+                if care_mode:
+                    self.assertEqual(q['receiving_care']['target'],'nadia')
+                    self.assertEqual(q['receiving_care']['project_ref'],'particular-care')
+                    self.assertIn(q['receiving_care']['presence_ref'],q['current_sign_refs'])
+                    if participation_mode=='decline':return {'task':task,'candidates':[]}
+                    return {'task':task,'candidates':[{'kind':'ADD_FORM',
+                        'form':{'id':'symbolic-care','kind':'TENSION','content':'Care for Nadia and my own quiet need not be enemies.',
+                            'cues':['nadia'],'scope':{'locations':['home'],'counterpart':'nadia' if care_mode!='forge_counterpart' else 'b'},
+                            'enables':[],'tendencies':[{'action':'CARE','polarity':'APPROACH'}]},
+                        'formation_basis':{'experience_ref':e['ref'],'cue_refs':q['current_sign_refs'],
+                            'prior_episode_refs':prior,'source_form_refs':[q['mediator_ref'],q['target_ref']],
+                            'retain_named_prior_episode_witnesses':True,'retain_current_receipt_witness':True,
+                            'symbolic_participation_basis_ref':'invented' if participation_mode=='forge' else q['id']}}]}
                 if participation_mode=='decline':return {'task':task,'candidates':[]}
                 return {'task':task,'candidates':[{'kind':'ADD_FORM',
                     'form':{'id':'symbolic-meal','kind':'TENSION',
@@ -200,6 +219,10 @@ class RepeatedConfiguration(unittest.TestCase):
                         'cues':[],'always_recruitable':True,'scope':{'locations':['home']},
                         'access':'tacit','lifecycle':'ACTIVE','strength':.5}
                     peers=[b]
+                if care_mode:
+                    from um_sorok_organism.types import newborn
+                    a['projects']=[{'id':'particular-care','object':'Attend to Nadia','means':['CARE'],'addressed_party_ref':'nadia','status':'active'}]
+                    n=newborn('nadia','Nadia');n['body']['comfort']=.1;peers.append(n)
                 w=blank_world()
                 if recursive_mode:w['holdings']={'a':{'food':20}}
                 if cross_mode:
@@ -348,14 +371,31 @@ class RepeatedConfiguration(unittest.TestCase):
                                 self.assertEqual((x['attempt'],x['status']),('MOVE','PERFORMED'))
                                 self.assertEqual(r.ledger.world()[1]['positions']['a'],'hall')
                             phase['participation']='receive'
-                            if participation_mode in ('forge','forge_means') or cross_mode=='omit_arrival':
+                            if participation_mode in ('forge','forge_means') or cross_mode=='omit_arrival' or care_mode=='forge_counterpart':
                                 from um_sorok_organism.development import InvalidDevelopment
                                 before=r.ledger.actor('a');world=r.ledger.world()
                                 with self.assertRaises(InvalidDevelopment):r.step('a')
                                 self.assertEqual(r.ledger.actor('a'),before);self.assertEqual(r.ledger.world(),world)
                                 return
-                            q=r.step('a');self.assertEqual((q['attempt'],q['status']),('EAT','PERFORMED'))
+                            q=r.step('a');self.assertEqual((q['attempt'],q['status']),('CARE' if care_mode else 'EAT','PERFORMED'))
                             a=r.ledger.actor('a')[1];world=r.ledger.world()[1]
+                            if care_mode:
+                                from um_sorok_organism.historical_formation import world_qualified_formation_view
+                                self.assertEqual('symbolic-care' in a['forms'],participation_mode=='admit')
+                                self.assertEqual(world['public_history'][-1]['target'],'nadia')
+                                if participation_mode=='admit':
+                                    z=a['forms']['symbolic-care'];zb=z['historical_formation']['symbolic_participation_basis']
+                                    self.assertTrue(historical_form_standing(world_qualified_formation_view(world,a),z))
+                                    self.assertIn('symbolic-care',{q['id'] for q in compose(materialize(a,world),actor_access(a,world)).recruited})
+                                    cut=deepcopy(world);cut['positions']['nadia']='hall'
+                                    self.assertNotIn('symbolic-care',{q['id'] for q in compose(materialize(a,cut),actor_access(a,cut)).recruited})
+                                    cut=deepcopy(a);cut['care_contribution_episodes']=[]
+                                    self.assertFalse(historical_form_standing(cut,z))
+                                    cut=deepcopy(world)
+                                    next(q for q in cut['public_history'] if q.get('primary_occurrence_cue_ref')==zb['receiving_care']['own_sign_ref'])['target']='b'
+                                    self.assertFalse(historical_form_standing(world_qualified_formation_view(cut,a),z))
+                                    self.assertTrue(historical_form_standing(a,a['forms']['articulation']))
+                                self.assertTrue(r.verify()['valid']);return
                             formed=participation_mode=='admit' and cross_mode!='injected'
                             self.assertEqual('symbolic-meal' in a['forms'],formed)
                             if formed:
@@ -455,6 +495,12 @@ class RepeatedConfiguration(unittest.TestCase):
                             ('admit','injected'),('admit','omit_arrival'),('forge','elected')):
             with self.subTest(mode=mode,travel=travel):
                 self.arm('APPROACH','admit',symbolic_mode='admit',participation_mode=mode,cross_mode=travel)
+
+    def test_symbolic_participation_in_independently_selected_particular_costly_care(self):
+        for mode,care in (('admit','particular'),('decline','particular'),('omit','particular'),
+                          ('forge','particular'),('admit','forge_counterpart')):
+            with self.subTest(mode=mode,care=care):
+                self.arm('APPROACH','admit',symbolic_mode='admit',participation_mode=mode,care_mode=care)
 
     def test_actual_competing_symbolic_powers_can_participate_without_resolution(self):
         for mode in ('admit','decline','omit','forge'):
