@@ -1443,16 +1443,31 @@ def portable_exercised_symbolic_affect_sources(owner,ep):
     Reuse the affect source reader, immutable revision prefix and existing
     receiving episode. No transfer of the source operation's practical power.
     """
-    if ep.get('actor_felt_attempt')!='REST':return []
+    operation=ep.get('actor_felt_attempt')
+    if operation not in ('REST','FEED'):return []
     aid=owner.get('id') if isinstance(owner,dict) else owner.actor
     current=_lived_receipt(owner,ep['event_ref'],ep['experience_ref'])
     if not current:return []
     p,_=current
     sign=_one([q for q in p.get('lived_affect_signs_analytic_only',[])
-        if q.get('kind')=='performed_rest' and q.get('source_actor')==aid
+        if q.get('kind')=='performed_'+operation.lower() and q.get('source_actor')==aid
         and q.get('ref') in p.get('received_cue_refs',[])
         and q.get('ref') in ep.get('received_sign_refs',[])])
     if not sign:return []
+    target=ep.get('selected_addressed_party_ref');feed=None
+    if operation=='FEED':
+        feed=_one([q for q in _history(owner,'performed_feeding_events')
+            if q.get('event_ref')==ep['event_ref'] and q.get('giver')==aid and q.get('recipient')==target
+            and q.get('clock')==ep['clock'] and q.get('site')==ep['location']
+            and q.get('received_action_sign_ref')==sign['ref']
+            and q.get('original_action_was_actor_selected') is True
+            and q.get('actual_action_selection_source')=='ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE'
+            and q.get('own_somatic_enactment_qualified') is True
+            and q.get('id')==stable_id('experienced_material_feeding',{'actor':aid,'event':ep['event_ref'],'receipt':q.get('world_feeding_ref')})])
+        if (not feed or not isinstance(target,str) or target==aid
+                or not any(q.get('source_actor')==target and q.get('kind')=='coactor_present'
+                           for q in p.get('lived_affect_signs_analytic_only',[]))):return []
+    elif target is not None:return []
     out=[]
     locations=sorted({f['basis']['location'] for x in _history(owner,'expectations')
         for f in x.get('affective_organizations',[]) if f.get('basis',{}).get('singing_course_context')
@@ -1472,7 +1487,9 @@ def portable_exercised_symbolic_affect_sources(owner,ep):
                 'cross_setting_exercised_symbolic_affect':{
                     'source_id':row['id'],'origin_articulation':b['personally_received_course_articulation'],
                     **_origin_exposure(b),'revision_ref':rev['id'],
-                    'receiving_location':ep['location'],'receiving_operation':'REST',
+                    'receiving_location':ep['location'],'receiving_operation':operation,
+                    **({'receiving_counterpart':target,'actual_feeding_receipt_ref':feed['id'],
+                        'actual_feeding_receipt_digest':digest(feed)} if feed else {}),
                     'receiving_episode_ref':ep['id'],'receiving_event_ref':ep['event_ref'],
                     'receiving_sign_ref':sign['ref'],'receiving_path_digest':digest(p),
                     'not_transferred_skill_or_current_belief':True}}
@@ -1511,7 +1528,8 @@ def exercised_affect_uses_standing(owner, formation):
             or ep.get('actor_felt_attempt')==use.get('operation') or not formation.get('received_signs')
             or not {r.get('ref') for r in formation['received_signs']}<=set(ep.get('received_sign_refs',[]))):return False
     if portable is not None:
-        return (portable.get('receiving_sign_ref') in {q.get('ref') for q in formation['received_signs']}
+        return (formation.get('qualified_operations')==[portable.get('receiving_operation')]
+                and portable.get('receiving_sign_ref') in {q.get('ref') for q in formation['received_signs']}
                 and use in portable_exercised_symbolic_affect_sources(owner,ep))
     return use in exercised_affect_source_rows(owner,use.get('location'),use.get('as_of_clock'),[use.get('episode_ref')])
 
