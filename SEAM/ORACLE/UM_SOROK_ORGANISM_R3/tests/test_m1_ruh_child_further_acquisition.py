@@ -34,7 +34,7 @@ class ChildFurtherAcquisition(unittest.TestCase):
                     o,q=rows[0]
                     return {'task':task,'practical_option_id':o['option_id'],
                             'historical_form_exercise_ref':q['id']}
-                return {'task':task,'action':'PRACTICE' if stage=='practice' else 'SING' if stage=='aggregate_receive' else 'REST'}
+                return {'task':task,'action':'PRACTICE' if stage=='practice' else 'SING' if stage=='aggregate_receive' else 'SIGNAL' if stage=='signal' else 'REST'}
             if task!='development':raise AssertionError(task)
             e=p['experience']
             if e.get('status')!='PERFORMED':return {'task':task,'candidates':[]}
@@ -107,6 +107,25 @@ class ChildFurtherAcquisition(unittest.TestCase):
             w['holdings']={'mother':{'food':30}}
             n=newborn('nadia','Nadia');m=adult('mother','Mother')
             r.ledger.initialize(w,[n,m])
+            if mode.startswith('aggregate_'):
+                # The existing native exploratory-vocal owner requires
+                # actual earlier signal plus supported ordinary signaling.
+                # No forced SING and no artificial form granting its means.
+                state['stage']='signal'
+                self.assertEqual(r.step('nadia')['status'],'PERFORMED')
+                a=r.ledger.actor('nadia')[1]
+                anchor=next(e for e in a['power_exercises'] if e['operation']=='SIGNAL'
+                            and e.get('actor_selected_preproject_exercise'))
+                start=r.ledger.world()[1]['clock']
+                sr=r.register_historical_routine_source({'kind':'QUALIFIED_ROUTINE_PRACTICE',
+                    'actor':'nadia','location':'home','start_clock':start,'end_clock':start+100,
+                    'max_hours_per_active_day':1,'description':'bounded ordinary signal participation',
+                    'operation':'SIGNAL','preproject_exercise_ref':anchor['id']})['source_ref']
+                period=r.background(100,[{'kind':'QUALIFIED_ROUTINE_PRACTICE','actor':'nadia',
+                    'location':'home','source_ref':sr,'hours_per_active_day':1,
+                    'provisional_exposure_fraction':1.,'operation':'SIGNAL',
+                    'mode':'SOLO_COMPONENT_PRACTICE','preproject_exercise_ref':anchor['id']}])['period']
+                self.assertTrue(period['qualified_aggregate_practice_refs'])
             for j in range(14):
                 if j%3==0:
                     state['stage']='feed'
@@ -168,6 +187,14 @@ class ChildFurtherAcquisition(unittest.TestCase):
                     prior_episodes=deepcopy(n['lived_genesis_episodes'])
                     period=r.background(days,[proc] if mode!='aggregate_unsupported' else [])['period']
                     self.assertEqual(r.ledger.actor('nadia')[1]['lived_genesis_episodes'],prior_episodes)
+                    # The period is not itself an act of feeding or rest.
+                    # Restore actual modeled material conditions by actual
+                    # native acts before requesting a new independent choice.
+                    state['stage']='feed'
+                    for _ in range(2):
+                        self.assertEqual(r.step('mother',requested_action='REST')['status'],'PERFORMED')
+                        self.assertEqual(r.step('mother',requested_action='FEED',target='nadia')['status'],'PERFORMED')
+                    state['stage']='rest';self.assertEqual(r.step('nadia')['status'],'PERFORMED')
                     state['stage']='aggregate_receive'
                     self.assertEqual(r.step('nadia')['status'],'PERFORMED')
                     n=r.ledger.actor('nadia')[1];world=r.ledger.world()[1]
@@ -178,6 +205,13 @@ class ChildFurtherAcquisition(unittest.TestCase):
                         self.assertEqual(b2['anchor_formed_source_ref'],fid)
                         self.assertIn(b2['practice_ref'],period['qualified_aggregate_practice_refs'])
                         self.assertTrue(historical_form_standing(materialize(n,world),g))
+                        self.assertIn(b2['id'],materialize(n,world).qualified_aggregate_formed_anchor_refs)
+                        cut=deepcopy(world)
+                        anchor_sign=b2['anchor_formed_exercise']['received_sign_refs'][0]
+                        cut['public_history']=[q for q in cut['public_history'] if q.get('primary_occurrence_cue_ref')!=anchor_sign]
+                        self.assertNotIn(b2['id'],materialize(n,cut).qualified_aggregate_formed_anchor_refs)
+                        self.assertFalse(historical_form_standing(materialize(n,cut),g))
+                        self.assertTrue(historical_form_standing(materialize(n,cut),f))
                         cut=deepcopy(world);cut['historical_periods']=[]
                         self.assertFalse(historical_form_standing(materialize(n,cut),g))
                         self.assertTrue(historical_form_standing(materialize(n,cut),f))

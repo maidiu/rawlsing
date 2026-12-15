@@ -488,6 +488,7 @@ def world_qualified_formation_view(world,actor):
     from .historical_routine_reorganization import statement_method_world_view
     return {**statement_method_world_view(world,actor),
           'qualified_aggregate_practice_world_refs':aggregate_practice_world_refs(world,actor),
+          'qualified_aggregate_formed_anchor_refs':aggregate_formed_anchor_world_refs(world,actor),
           'qualified_vocal_livelihood_source_refs':qualified_vocal_livelihood_source_refs(world,actor),
           'qualified_recurrent_work_care_refs':qualified_recurrent_work_care_refs(world,actor),
           'qualified_household_cargo_course_refs':qualified_household_cargo_course_refs(world,actor),
@@ -1481,12 +1482,32 @@ def aggregate_practice_world_refs(world,actor):
     return sorted(ref for ref in refs if settled_aggregate_practice_witness(world,actor,ref) is not None)
 
 
+def aggregate_formed_anchor_world_refs(world,actor):
+    """Qualify the particular selected anchor independently of the dose.
+
+    An ordinary aggregate form and an enriched form can share a valid
+    practice receipt; loss of the latter's selected objective occurrence
+    must not invalidate the former. Source-form ancestry is additionally
+    checked by the native formation standing reader.
+    """
+    out=set()
+    for f in actor.get('forms',{}).values():
+        basis=(f.get('historical_formation') or {}).get('aggregate_practice_basis') or {}
+        if not basis.get('anchor_formed_source_ref'):continue
+        use=basis.get('anchor_formed_exercise')
+        if isinstance(use,dict) and qualified_exercised_occurrence(world,actor,use) is not None:
+            out.add(basis['id'])
+    return sorted(out)
+
+
 def aggregate_practice_formation_standing(owner,formation):
     basis=formation.get('aggregate_practice_basis')
     if basis is None:return True
     world_refs=_get(owner,'qualified_aggregate_practice_world_refs')
     if world_refs is not None and basis.get('practice_ref') not in world_refs:return False
     if basis.get('anchor_formed_source_ref'):
+        anchor_refs=_get(owner,'qualified_aggregate_formed_anchor_refs')
+        if anchor_refs is not None and basis.get('id') not in anchor_refs:return False
         fid=basis['anchor_formed_source_ref']
         if (formation.get('source_form_refs')!=[fid] or formation.get('exercised_form_source_refs')!=[fid]
                 or formation.get('exercised_formation_uses')!=[basis.get('anchor_formed_exercise')]

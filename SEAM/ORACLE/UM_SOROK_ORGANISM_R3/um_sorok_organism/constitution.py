@@ -55,7 +55,7 @@ from .labor_dependency import (
 
 def materialize(actor,world):
     from .ordinary_course_formation import projected_ordinary_course_ends
-    from .historical_formation import aggregate_practice_world_refs
+    from .historical_formation import aggregate_practice_world_refs,aggregate_formed_anchor_world_refs
     from .ordinary_life import projected_regulation_orientations
     from .historical_vocal_livelihood import qualified_vocal_livelihood_source_refs
     from .preproject_agency import project_received_course_expectations
@@ -65,6 +65,7 @@ def materialize(actor,world):
     application_refs=statement_view['qualified_statement_method_application_refs']
     course_refs=statement_view['qualified_statement_method_course_refs']
     world_refs=aggregate_practice_world_refs(world,actor)
+    aggregate_anchor_refs=aggregate_formed_anchor_world_refs(world,actor)
     vocal_refs=qualified_vocal_livelihood_source_refs(world,actor)
     from .historical_work_care import qualified_recurrent_work_care_refs
     recurrent_care_refs=qualified_recurrent_work_care_refs(world,actor)
@@ -74,6 +75,7 @@ def materialize(actor,world):
     from .household_reproduction import qualified_household_cargo_course_refs
     household_refs=qualified_household_cargo_course_refs(world,actor)
     projected={**actor,'qualified_aggregate_practice_world_refs':world_refs,
+              'qualified_aggregate_formed_anchor_refs':aggregate_anchor_refs,
                'qualified_household_cargo_course_refs':household_refs,
                'qualified_vocal_livelihood_source_refs':vocal_refs,
                'qualified_recurrent_work_care_refs':recurrent_care_refs,
@@ -101,6 +103,7 @@ def materialize(actor,world):
         practice_exposures=copy(actor.get('practice_exposures',[])),
         fictional_practice_period_refs=copy(actor.get('fictional_practice_period_refs',[])),
         qualified_aggregate_practice_world_refs=world_refs,
+        qualified_aggregate_formed_anchor_refs=aggregate_anchor_refs,
         qualified_household_cargo_course_refs=household_refs,
         qualified_vocal_livelihood_source_refs=vocal_refs,
         qualified_recurrent_work_care_refs=recurrent_care_refs,
