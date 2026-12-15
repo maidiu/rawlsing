@@ -133,6 +133,51 @@ def cross_setting_course_relation(source,arrival,location,clock):
         and arrival.get('location')==location and source['end_clock']<arrival['clock']<clock)
 
 
+def _participated_vocal_response_receipt(owner,path,sign):
+    """An actual addressed act and its personally received independent reply.
+
+    Separate from passive received-event memory: own performance is not
+    the Other's performance, and participation does not establish a motive.
+    """
+    aid=_aid(owner);event=path.get('event');ex=path.get('experience_ref')
+    other=sign.get('source_actor');ref=sign.get('ref');op=path.get('own_action')
+    if ((op,sign.get('kind')) not in (('SIGNAL','performed_speak'),('SING','performed_sing'))
+            or not all(isinstance(x,str) and x for x in (aid,event,ex,other,ref)) or other==aid
+            or 'independent_coactor_contribution' not in sign.get('tags',[])
+            or path.get('purpose_status')!='ACTOR_POLICY_NO_ATTESTED_PROJECT_PURPOSE'
+            or path.get('selected_project_refs')!=[] or not path.get('practical_option_ref')
+            or ref not in path.get('received_cue_refs',[])):return None
+    paths=[q for q in _get(owner,'evidence_paths',[]) if q.get('event')==event]
+    if len(paths)!=1 or paths[0]!=path:return None
+    signs=[q for q in path.get('lived_affect_signs_analytic_only',[]) if q.get('ref')==ref]
+    if signs!=[sign]:return None
+    eps=[q for q in _get(owner,'lived_genesis_episodes',[]) if q.get('event_ref')==event]
+    ps=[q for q in _get(owner,'participation_history',[]) if q.get('event_ref')==event]
+    if len(eps)!=1 or len(ps)!=1:return None
+    ep,part=eps[0],ps[0];clock=ep.get('clock');site=ep.get('location')
+    if (type(clock) is not int or not isinstance(site,str)
+            or ep.get('id')!=stable_id('personally_lived_genesis_episode',{'actor':aid,'event':event,'experience':ex})
+            or ep.get('actor')!=aid or ep.get('experience_ref')!=ex or ep.get('actor_felt_attempt')!=op
+            or ep.get('selection_source')!='ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE'
+            or ep.get('unfinished_own_activity') or ep.get('selected_project_refs')!=[]
+            or ep.get('selected_practical_option_ref')!=path['practical_option_ref']
+            or ep.get('selected_addressed_party_ref')!=other
+            or ref not in ep.get('received_sign_refs',[])
+            or {'cue_ref':ref,'kind':sign['kind'],'source_actor':other} not in ep.get('personally_perceived_sign_sources',[])
+            or part.get('id')!=stable_id('participation',{'actor':aid,'event':event,'experience':ex,'operation':op})
+            or part.get('actor')!=aid or part.get('experience_ref')!=ex or part.get('experienced_clock')!=clock
+            or part.get('own_attempted_operation')!=op or part.get('own_status')!='PERFORMED'
+            or part.get('own_selected_addressed_party_ref')!=other
+            or part.get('reciprocated_partner_actor_visible')!=other or part.get('joint_participation_perceived') is not True
+            or ref not in part.get('received_cue_refs',[])):return None
+    return {'actor':aid,'event_ref':event,'experience_ref':ex,'clock':clock,'location':site,
+            'sign_ref':ref,'source_actor':other,'sign_kind':sign['kind'],'path_digest':digest(path),
+            'participated_vocal_response':{'own_operation':op,'own_episode_ref':ep['id'],
+                'own_episode_digest':digest(ep),'own_participation_ref':part['id'],'own_participation_digest':digest(part),
+                'selected_addressed_party_ref':other,'not_assured_future_response':True},
+            'remembered_meaning_not_other_intention_or_world_truth':True}
+
+
 def _other_activity_receipt(owner,path,sign,*,qualify_material_act=False):
     """Personally received performance, never the Other's private history."""
     from .reflective_regulation import _received_event_memory_witness
@@ -141,10 +186,12 @@ def _other_activity_receipt(owner,path,sign,*,qualify_material_act=False):
     if not isinstance(kind,str) or not kind.startswith('performed_'):return None
     witness=_received_event_memory_witness(owner,aid,{'origin':[path.get('event')],
         'experience':path.get('experience_ref')},ref)
+    if not witness:witness=_participated_vocal_response_receipt(owner,path,sign)
     if not witness:return None
     modes=qualified_modalities(aid,path)
     modality=[m for r,m in path.get(FIELD,{}).get('received_sign_modalities',[]) if r==ref and m in modes]
     if len(modality)!=1 or modality[0] not in ('visual','auditory','tactile'):return None
+    if 'participated_vocal_response' in witness and modality[0]!='auditory':return None
     row={'receipt':witness,'modality':modality[0],'modality_receipt_ref':path[FIELD]['id'],
          'not_other_intention_or_own_performance':True}
     from .material_objects import ORDINARY_OBJECT_ACTIONS
@@ -177,6 +224,7 @@ def _other_activity_world_witness(world,received):
     if len(cues)!=1 or len(ev)>1:return None
     c=cues[0];joint=None
     if ev:
+        if 'participated_vocal_response' in r:return None
         e=ev[0]
         if any(e.get(k)!=v for k,v in {'actor':r['source_actor'],'clock':r['clock'],'action':op,'status':'PERFORMED'}.items()):return None
     else:
@@ -186,7 +234,11 @@ def _other_activity_world_witness(world,received):
         linked=[e for e in world.get('public_history',[]) if ref in e.get('coactor_contribution_cue_refs',[])]
         if len(linked)!=1:return None
         e=linked[0];principal=e.get('actor');other=r['source_actor']
-        if (not isinstance(principal,str) or principal==other or r['actor'] in (principal,other)
+        participation=r.get('participated_vocal_response')
+        if (not isinstance(principal,str) or principal==other or r['actor']==other
+                or (participation is None and r['actor']==principal)
+                or (participation is not None and (r['actor']!=principal or participation.get('own_operation')!=e.get('action')
+                    or participation.get('selected_addressed_party_ref')!=other))
                 or e.get('target')!=other or e.get('coactor')!=other or e.get('coactor_action')!=op
                 or e.get('clock')!=r['clock'] or e.get('status')!='PERFORMED'
                 or e.get('outcome')!='JOINT_ACTIVITY_PERFORMED'
@@ -245,10 +297,15 @@ def _intervening_other_rows(world,actor,source,location,clock):
     rows=[]
     for path in reversed(actor.get('evidence_paths',[])):
         r=path.get('received_event_source_analytic_only') or {}
-        if type(r.get('clock')) is not int or not source['end_clock']<r['clock']<clock or r.get('location')!=location:continue
-        for sign in r.get('signs',[]):
+        if r:
+            if type(r.get('clock')) is not int or not source['end_clock']<r['clock']<clock or r.get('location')!=location:continue
+            signs=r.get('signs',[])
+        elif path.get('own_action') in ('SIGNAL','SING'):
+            signs=[q for q in path.get('lived_affect_signs_analytic_only',[]) if 'independent_coactor_contribution' in q.get('tags',[])]
+        else:continue
+        for sign in signs:
             receipt=_other_activity_receipt(actor,path,sign,qualify_material_act=True)
-            if receipt:
+            if receipt and source['end_clock']<receipt['receipt']['clock']<clock and receipt['receipt']['location']==location:
                 world_basis=_other_activity_world_witness(world,receipt)
                 if world_basis:rows.append({'personal_receipt':receipt,'objective_witness_analytic_only':world_basis})
             if len(rows)>=2:return rows
