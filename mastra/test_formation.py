@@ -665,7 +665,7 @@ def test_delivery_succession():
     assert rejected.premises=={fact} and rejected.prospects is None
     assert "compatible archival case" in rejected.held or "incompatible" in rejected.held
     absent = search()
-    assert not absent.sufficient and len(absent.held)==2
-    assert absent.held[-1].warrant is None and "missing exact" in absent.held[-1].held
+    assert not absent.sufficient and len(absent.held)==1
+    assert absent.unwarranted==1 and absent.untested==0
     short = search(license("guild",filing),budget=1)
     assert short.untested==3 and short.minimal is None

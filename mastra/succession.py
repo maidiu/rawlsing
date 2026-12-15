@@ -339,6 +339,7 @@ class Restorations:
     insufficient: tuple
     held: tuple
     untested: int
+    unwarranted: int
 
 
 def restorations(before,after,baseline,demands,*,payers,filings,admitted,
@@ -347,10 +348,9 @@ def restorations(before,after,baseline,demands,*,payers,filings,admitted,
 
     A filing is an ordered tuple of complete successor records extending
     the common record in place. Each tuple is an alternative evidence bundle.
-    Search all combinations of account choices and one bundle (or none).
+    Search the warranted combinations of account choices and one bundle (or none).
     Never manufacture authority for a combination from its component parts.
     """
-    from itertools import islice,product
     from math import prod
 
     if not demands or type(budget) is not int or budget<1:
@@ -390,31 +390,40 @@ def restorations(before,after,baseline,demands,*,payers,filings,admitted,
         if not added:
             raise Held("filing adds no decision")
         bundles[records] = frozenset(added)
-    # A separately supplied succession must match the entire account map,
-    # practices, transfers and both exact inquiry identities.
+    # Invert the menu. The full product may be vast, but an admissible
+    # combination must have an exact supplied warrant. Compute its position
+    # in the original ordering without walking through the missing ones.
+    total = len(bundles)*prod(map(len,groups.values()))
+    targets = {}
+    for index,records in enumerate(bundles):
+        target = replace(after,records=records)
+        targets[identity(target)] = index,target
+    digits = {account:{p.payer:i for i,p in enumerate(options) if p is not None}
+              for account,options in groups.items()}
     warrants = {}
     for w in admitted:
-        if (type(w) is Succession and w.before==baseline.before and w.source
-                and w.practices==baseline.practices and w.transfers==baseline.transfers):
-            key = (w.after,w.accounts)
-            if key not in warrants or w.source<warrants[key].source:
-                warrants[key] = w
-    warrants[baseline.after,baseline.accounts] = baseline
-    total = len(bundles)*prod(map(len,groups.values()))
+        if (type(w) is not Succession or w.before!=baseline.before or not w.source
+                or w.practices!=baseline.practices or w.transfers!=baseline.transfers
+                or w.after not in targets or tuple(k for k,_ in w.accounts)!=tuple(accounts)):
+            continue
+        changes = {k:v for k,v in w.accounts if v!=accounts[k]}
+        if any(v not in digits.get(k,{}) for k,v in changes.items()):
+            continue
+        rank = 0
+        for k,options in groups.items():
+            rank = rank*len(options)+(digits[k][changes[k]] if k in changes else 0)
+        index,target = targets[w.after]
+        rank = rank*len(bundles)+index
+        if rank not in warrants or w.source<warrants[rank][0].source:
+            warrants[rank] = w,frozenset(Sponsorship(k,v) for k,v in changes.items())
+    warrants[0] = baseline,frozenset()
     yes,no,held = [],[],[]
-    targets = {}
-    for *choices,records in islice(product(*groups.values(),bundles),budget):
-        selected = frozenset(p for p in choices if p is not None)
-        links = accounts | {p.account:p.payer for p in selected}
-        if records not in targets:
-            target = replace(after,records=records)
-            targets[records] = target,identity(target)
-        target,key = targets[records]
+    for rank in sorted(warrants)[:budget]:
+        warrant,selected = warrants[rank]
+        _,target = targets[warrant.after]
+        records = target.records
         premises = selected|bundles[records]
-        warrant = warrants.get((key,tuple(links.items())))
         try:
-            if warrant is None:
-                raise Held("missing exact succession warrant")
             change = revise(before,target,warrant,admitted=admitted,given=given)
             proof = change.inquiry.prospects(demands,given=change.given,
                 admitted=change.admitted,withdrawn=withdrawn)
@@ -423,9 +432,9 @@ def restorations(before,after,baseline,demands,*,payers,filings,admitted,
             continue
         side = yes if proof.security.guaranteed_same==len(demands) else no
         side.append(Restoration(premises,records,warrant,proof,None))
-    untested = total-len(yes)-len(no)-len(held)
+    untested = len(warrants)-len(yes)-len(no)-len(held)
     # Held packages are outside the evaluated domain. No minimality claim
     # on a truncated menu, even if an early package restored the role.
     minimal = None if untested else tuple(
         a for a in yes if not any(b.premises<a.premises for b in yes))
-    return Restorations(minimal,tuple(yes),tuple(no),tuple(held),untested)
+    return Restorations(minimal,tuple(yes),tuple(no),tuple(held),untested,total-len(warrants))

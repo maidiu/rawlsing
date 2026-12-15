@@ -173,3 +173,30 @@ def test_filing_contents_determine_minimal_support():
     # The larger packet cannot authorize its own unoffered subset.
     alone = restorations(a,b,base,{"user":[("use",)]},payers=(),filings=(full,),admitted=admitted)
     assert alone.minimal[0].records==full and len(alone.minimal[0].premises)==2
+
+
+def test_sparse_independent_treasuries():
+    from mastra.succession import Sponsorship,restorations
+    # Every office needs its own single coin. Only two full agreements
+    # are documented, at opposite ends of the candidate order.
+    n = 26
+    names = tuple(f"office-{i}" for i in range(n))
+    old = stage(Field("school","old",1,
+        {**dict.fromkeys(names,0),**{"fund-"+k:1 for k in names}},
+        [A("opened",1,("hall",),"register")]),1,"hall")
+    new = stage(Field("school","new",2,dict.fromkeys(names,1),[
+        A("teach",3,("board",),"school agreement",uses=dict.fromkeys(names,1))]),2,"board")
+    def license(prefix):
+        return Succession(identity(old),identity(new),(),tuple((k,prefix+k) for k in names),
+                          (),"generated treasury agreement")
+    base,full = license(""),license("fund-")
+    alternatives = tuple(Sponsorship(k,"fund-"+k) for k in names)
+    args = dict(payers=alternatives,filings=(),admitted=(*old.records,*new.records,base,full))
+    roles = {"teacher":[("teach",)]}
+    found = restorations(old,new,base,roles,budget=2,**args)
+    assert found.unwarranted==2**n-2 and not found.untested and not found.held
+    assert len(found.insufficient)==1 and not found.insufficient[0].premises
+    win, = found.minimal
+    assert win.premises==set(alternatives) and win.warrant==full
+    partial = restorations(old,new,base,roles,budget=1,**args)
+    assert partial.untested==1 and partial.minimal is None
