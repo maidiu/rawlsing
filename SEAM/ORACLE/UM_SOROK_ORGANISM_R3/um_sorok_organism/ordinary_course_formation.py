@@ -174,12 +174,42 @@ def _other_activity_world_witness(world,received):
     r=received['receipt'];op=r['sign_kind'][10:].upper();ref=r['sign_ref']
     ev=[e for e in world.get('public_history',[]) if e.get('primary_occurrence_cue_ref')==ref]
     cues=[c for c in world.get('cues',[]) if c.get('id')==ref]
-    if len(ev)!=1 or len(cues)!=1:return None
-    e,c=ev[0],cues[0]
-    if any(e.get(k)!=v for k,v in {'actor':r['source_actor'],'clock':r['clock'],'action':op,'status':'PERFORMED'}.items()):return None
+    if len(cues)!=1 or len(ev)>1:return None
+    c=cues[0];joint=None
+    if ev:
+        e=ev[0]
+        if any(e.get(k)!=v for k,v in {'actor':r['source_actor'],'clock':r['clock'],'action':op,'status':'PERFORMED'}.items()):return None
+    else:
+        # Independently settled responsive vocal contribution, not a second
+        # principal event or a presumed reply from mere co-presence.
+        if op not in ('SING','SPEAK') or received['modality']!='auditory':return None
+        linked=[e for e in world.get('public_history',[]) if ref in e.get('coactor_contribution_cue_refs',[])]
+        if len(linked)!=1:return None
+        e=linked[0];principal=e.get('actor');other=r['source_actor']
+        if (not isinstance(principal,str) or principal==other or r['actor'] in (principal,other)
+                or e.get('target')!=other or e.get('coactor')!=other or e.get('coactor_action')!=op
+                or e.get('clock')!=r['clock'] or e.get('status')!='PERFORMED'
+                or e.get('outcome')!='JOINT_ACTIVITY_PERFORMED'
+                or (e.get('action'),op) not in (('SIGNAL','SPEAK'),('SING','SING'),('MAKE_SPACE','SING'))
+                or e.get('coactor_contribution_cue_refs')!=[ref]
+                or 'independent_coactor_contribution' not in c.get('tags',[])):return None
+        # The relation owner records the actual shared act at the starting
+        # clock; the public outward signs are settled at clock+1.
+        ids=sorted((principal,other));field=world.get('relations',{}).get('rel:'+':'.join(ids),{})
+        if field.get('participants')!=ids:return None
+        rows=[q for q in field.get('history',[]) if q.get('clock')==r['clock']-1]
+        if len(rows)!=1:return None
+        joint=rows[0]
+        if (joint.get('activity')!=e.get('action') or joint.get('contributions')!=[
+                {'actor':principal,'act':e['action']},{'actor':other,'act':op}]
+                or joint.get('material_effects')!=[]):return None
+        primary=[q for q in world.get('cues',[]) if q.get('id')==e.get('primary_occurrence_cue_ref')]
+        if len(primary)!=1 or any(primary[0].get(k)!=v for k,v in {'source_actor':principal,
+                'clock':r['clock'],'kind':'performed_'+e['action'].lower(),'location':r['location']}.items()):return None
     if any(c.get(k)!=v for k,v in {'source_actor':r['source_actor'],'clock':r['clock'],
         'kind':r['sign_kind'],'location':r['location'],'modality':received['modality']}.items()) or c.get('private_to') not in (None,r['actor']):return None
     out={'occurrence_digest':digest(e),'not_present_availability_or_ownership':True}
+    if joint is not None:out['independent_vocal_contribution_digest']=digest(joint)
     if op=='MAKE_OBJECT':
         obj=received.get('received_object_ref')
         if not obj or e.get('worked_material_object_ref')!=obj or c.get('material_object_ref')!=obj:return None
