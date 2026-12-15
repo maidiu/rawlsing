@@ -1287,9 +1287,9 @@ def prospective_policy_check(rules):
             require(valid_course_affect_matches(rule["course_affect_matches"]),"GEN_PROSPECTIVE_AFFECT_MATCH")
         if "recipient_ref" in rule:
             require(rule["course"]=="OTHER" and rule["scope"] in ("ORDINARY_OWN","RELEASE")
-                    and rule["operation"]=="FEED" and text(rule["recipient_ref"]),"GEN_PROSPECTIVE_PARTICULAR_CARE")
+                    and rule["operation"] in ("CARE","FEED") and text(rule["recipient_ref"]),"GEN_PROSPECTIVE_PARTICULAR_CARE")
         if "received_provision" in rule:
-            require("recipient_ref" in rule and exact_keys(rule["received_provision"],("result",))
+            require("recipient_ref" in rule and rule["operation"]=="FEED" and exact_keys(rule["received_provision"],("result",))
                     and rule["received_provision"]["result"] in ("SHORTFALL","FULL_DELIVERY"),"GEN_PROSPECTIVE_PROVISION_GUARD")
         if "received_payment" in rule:
             guard=rule["received_payment"]
@@ -1355,6 +1355,11 @@ def _prospective_affects_match(packet,row,matches):
     if not isinstance(affects,list):return False
     if q.get("remunerated_period_basis") and (ctx!=q.get("singing_course_context")
             or affects!=q.get("course_affective_organizations",[])):return False
+    care=meaning.get("particular_care_context")
+    if q["operation"] in ("CARE","FEED"):
+        if (not isinstance(care,dict) or care.get("recipient_ref")!=row.get("particular_care_recipient_ref")
+                or not text(care.get("recipient_ref"),512) or care.get("operation")!=q["operation"]
+                or not text(care.get("source_practical_option_ref"),512)):return False
     used=set()
     for match in matches:
         rows=[a for a in affects if isinstance(a,dict) and
@@ -1369,6 +1374,12 @@ def _prospective_affects_match(packet,row,matches):
                 or b.get("expectation_ref")!=a.get("expectation_ref") or not text(a.get("expectation_ref"),512)
                 or (b.get("singing_course_context") is not None and b["singing_course_context"]!=ctx)):
             return False
+        if care is not None:
+            current=[c for c in situated.get("currents",[]) if c.get("kind")=="ACTIVITY_AFFECT_CURRENT"
+                     and c.get("ref")==ref and c.get("option_ref")==care["source_practical_option_ref"]]
+            if len(current)!=1 or not subset(current[0],{"project_ref":pid,"operation":q["operation"],
+                    "orientation":match["orientation"],"object_affect_ref":b.get("object_affect_ref"),
+                    "not_public_self_knowledge":True}):return False
         used.add(ref)
     return True
 

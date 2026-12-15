@@ -1831,8 +1831,8 @@ behavior. Optional received_payment only on REMUNERATED_CULTURAL is
 {relation:CURRENT|PREDECESSOR|EITHER,result:SHORTFALL|FULL_PAYMENT}; it
 matches actual personally received and historically qualified payment
 outcomes, not a projected wage or analyst's unseen accounting. For OTHER
-FEED in ORDINARY_OWN or RELEASE, optional recipient_ref matches the actual
-particular addressee of the currently offered course. Optional
+CARE or FEED in ORDINARY_OWN or RELEASE, optional recipient_ref matches the actual
+particular addressee of the currently offered course. Only FEED may use
 received_provision requires recipient_ref and {result:SHORTFALL|FULL_DELIVERY};
 it matches the same actor's personally inspected prior delivery for that
 same routine and recipient. It does not report the child's subjective
@@ -1842,7 +1842,10 @@ Optional course_affect_matches has the same distinct {ref,orientation} or
 four currently recruited own organizations on the SAME offered course's
 course_constitution; an expectation_ref must already exist at issuance.
 Do not substitute an unpaid valuation for a paid one, predict a future
-affect ID, or use an affect belonging to another project, site or actor. A prior
+affect ID, or use an affect belonging to another project, site or actor.
+For particular care, an affect guard additionally requires the current
+addressed practical course's own actual recruited affective current. A
+project-level concern is not evidence of the recipient's own experience. A prior
 shortfall can be soliciting or inhibiting; choose the particular actor's
 meaning without presuming economic optimization. Each actor's policy is
 independent. Source windows, bodily limits, time, wages, actual supply,

@@ -17,7 +17,7 @@ from .semantics import HeuristicSemanticProvider
 TASK='prospective_course_election'
 
 
-def _course_constitution(actor,option,situated_option,scope):
+def _course_constitution(actor,option,situated_option,scope,particular_recipient=None):
     """Read the very same qualified undertaking and affect as a situated act.
 
     No new state, score, motive or power; distinct modes of the same physical
@@ -44,6 +44,29 @@ def _course_constitution(actor,option,situated_option,scope):
             annotate_singing_context(actor,alt,option['location'])
             for k in ('singing_course_context','course_affective_organizations','affective_course_status','prior_actor_appraisals'):
                 if k in alt:out[k]=copy(alt[k])
+    elif option['operation'] in ('CARE','FEED') and particular_recipient is not None:
+        # Care and nourishment can belong to a common undertaken concern,
+        # but the actual addressed course must be independently available.
+        alts=[a for a in o.get('practical_alternatives',[])
+              if a.get('actor')==actor['id'] and a.get('as_of_clock')==option['start_clock']
+              and a.get('project_id')==pid and a.get('operation')==option['operation']
+              and a.get('grounds_status')=='AVAILABLE_SINGLE_PROJECT_COURSE'
+              and a.get('binding_status')=='QUALIFIED_AS_PRESENT'
+              and a.get('world_request',{}).get('addressed_party_ref')==particular_recipient]
+        if len(alts)==1:
+            alt=alts[0]
+            from .expectation_afterlife import _affect_history
+            rows=[]
+            for aff in alt.get('course_affective_organizations',[]):
+                owners=[e for e in actor.get('expectations',[]) if e.get('id')==aff.get('expectation_ref')
+                        and e.get('project_id')==pid and e.get('actor')==actor['id']]
+                if (len(owners)==1 and aff.get('basis',{}).get('singing_course_context') is None
+                        and _affect_history(actor,owners[0],aff)):rows.append(copy(aff))
+            out['particular_care_context']={'recipient_ref':particular_recipient,'operation':option['operation'],
+                'source_practical_option_ref':alt['option_id'],'not_recipient_experience_or_future_delivery':True}
+            if rows:
+                out['course_affective_organizations']=rows
+                out['affective_course_status']='OPPOSED_AFFECTIVE_ORIENTATIONS' if {'APPROACH','WITHHOLD'}<={a['course_orientation'] for a in rows} else 'DIFFERENTIATED_AFFECTIVE_SIGNIFICANCE'
     return out
 
 
@@ -64,7 +87,7 @@ def prospective_course_packet(world,actor,days):
             history=received_course_history(world,actor,q['location'],q['source_ref'])
             predecessor=received_predecessor_remunerated_courses(world,actor,q) if q.get('remunerated_period_basis') else []
             particular={}
-            if q['operation']=='FEED':
+            if q['operation'] in ('CARE','FEED'):
                 # The option already qualifies against the actual own project
                 # and its recipient. Do not disclose the child's own history.
                 source=world.get('routine_source_registry',{}).get(q['source_ref'],{})
@@ -74,7 +97,7 @@ def prospective_course_packet(world,actor,days):
                     raise ValueError('PROSPECTIVE_PARTICULAR_CARE_SOURCE')
                 particular={'particular_care_recipient_ref':recipient}
             offered.append({'scope':scope,'option':copy(q),**particular,
-                            'course_constitution':_course_constitution(actor,q,o,scope),
+                            'course_constitution':_course_constitution(actor,q,o,scope,particular.get('particular_care_recipient_ref')),
                             'psychodynamic_status':o.get('psychodynamic_status','NO_RECORDED_OPPOSED_CURRENT'),
                             'opposed_currents':copy(o.get('opposed_currents',{})),
                             **({'own_received_course_history':history} if history else {}),
