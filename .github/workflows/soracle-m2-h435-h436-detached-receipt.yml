@@ -1,4 +1,4 @@
-name: M2 joined circulating cultural object
+name: M2 EXPOSURE-2 actual referential expression
 on:
   push:
     branches:
@@ -14,20 +14,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 4d59b9f74af33496e3dafa5ba0e90ac313e7c2d4
+          ref: 0eb823737ee135a0ff01e4a9fcf741a16fea1f2c
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - name: exact immutable candidate
         run: |
-          test "$(git rev-parse HEAD)" = 4d59b9f74af33496e3dafa5ba0e90ac313e7c2d4
+          test "$(git rev-parse HEAD)" = 0eb823737ee135a0ff01e4a9fcf741a16fea1f2c
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/ordinary_route_interruptions.py)" = 4b6edc61ba951428c86c98e62975b0fc861e734c
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/ordinary_mobility.py)" = 69b09ac4b63d71ee86dc133f2b629539ca1edbf8
-          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py)" = 69296b8ceb0bc96b3fa90ed1c795cc4093c20ccc
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py)" = 214a79297e71db40236a0ccb152eedccc3c15749
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h435_dynamic_carrier_route.py)" = ae15cc75205883dc7615e889d843368499e58b98
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h438_new_carrier_route.py)" = 8a127f3fd2c936f764ca83f338695e03dfa237ac
-          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/world.py)" = a2c099499cb0b1a4f91a1174a34156eb86daff0f
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/world.py)" = 8e635be5b490fb7763d9339a944eaba103ed40a5
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/constitution.py)" = c6692e83b4fc34c0c01808fa668aaf96954dc00d
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h441_public_notice_composition.py)" = 682878a5ef3f651ecb4bae23a04ba8fd4d59bfaa
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/earned_household_cash.py)" = f0578b5eb13d8bdfaf58480e3eb2c90c91fe5231
@@ -59,9 +59,9 @@ jobs:
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/release_course_election.py)" = 67ad7ba8f72584a0c23040e5f6bf0db9a31f8c77
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/prospective_course_selection.py)" = 1d747c8a9af18df93a46e9c786404e4141b743c7
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/prospective_course_statement.py)" = 050c144791cb3d53e0388e6cbe5d979f1119263f
-          test "$(git rev-parse HEAD:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/modern_generation_port_r28.py)" = "0d822b69cd18eda28e43b60cd2cbac67f84597fe"
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/modern_generation_port_r28.py)" = 39f6741785cbb16d5fb0778348beba660e4ad043
           test "$(git rev-parse HEAD:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/continuity_clock.py)" = "85b15d1fd42d400a9c9785db3b27b91f13e0e985"
-          test "$(git rev-parse HEAD:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/live_psychological_llm.py)" = "9a10172eb4a484522aad57bf146104af7480ee96"
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/live_psychological_llm.py)" = fc0c9c63e4d0e0ddf34ccf2a58d887a29051d498
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h573_aggregate_particular_care_affect.py)" = ba94b900bfe570a77cccaf3c7a04116f54ca916e
           test "$(git rev-parse HEAD:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h579_particular_care_course_meaning.py)" = "1f8698181639502d87b34bc44551e78ef773ca2d"
           test "$(git rev-parse HEAD:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/inference_handoffs.py)" = "f2b09ef726b99acf4b6d486ed21d80372b3016ed"
@@ -75,16 +75,17 @@ jobs:
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_m2_composed_material_life.py)" = 19ec9c2bab2ee9a0c09b15b93bd2183efe68c5e8
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/ordinary_occasions.py)" = d98cedad0d6b9b8198b180582df93ba3a848d42d
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_m2_open_occasion_issuance.py)" = 95a1d12d867e8794648103b8532abd4168e85034
-          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_m2_adult_object_speech.py)" = e73c73776466d982277efd12c081f95a35406a72
-          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_m2_shared_sensory_field.py)" = 41056be640c82471f215baa6fee35d6ab77acda3
-          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_m2_circulating_cultural_object.py)" = 19b12077f9e049db378b8c25fa3854ab1e8a1b2f
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_m2_adult_object_speech.py)" = 7c89036ba5ad5c1754637753f735a6ca99c84ecf
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_m2_shared_sensory_field.py)" = cf4aa35557aa3e3658b6e62e11f3456494aa3b0e
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_m2_circulating_cultural_object.py)" = 79135780e182a49d549ef79c3974d8695303675e
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_m2_material_reference_bridge.py)" = 97ac898ae49ddef5f7947a76224e05f6cbf92e7c
       - name: exact native causal tests and mobility cultural regression
         working-directory: SEAM/ORACLE/UM_SOROK_ORGANISM_R3
         env:
           PYTHONPATH: ".:tests"
         run: |
           set +e
-          tests=(tests.test_m2_circulating_cultural_object tests.test_m2_shared_sensory_field tests.test_convergence_c42_sensory_afterlife tests.test_convergence_c44_sensory_history tests.test_m2_adult_object_speech tests.test_cultural_mediation_r3 tests.test_social_vocal_development_r3 tests.test_h07_m1_artifact_activity tests.test_m2_composed_material_life tests.test_m2_open_occasion_issuance tests.test_m2_fare_cultural_life tests.test_h423_irregular_cultural_life)
+          tests=(tests.test_m2_material_reference_bridge tests.test_m2_circulating_cultural_object tests.test_m2_shared_sensory_field tests.test_convergence_c42_sensory_afterlife tests.test_convergence_c44_sensory_history tests.test_m2_adult_object_speech tests.test_cultural_mediation_r3 tests.test_social_vocal_development_r3 tests.test_h07_m1_artifact_activity tests.test_m2_composed_material_life tests.test_m2_open_occasion_issuance tests.test_m2_fare_cultural_life tests.test_h423_irregular_cultural_life)
           python -m unittest -v "${tests[@]}"
           normal=$?
           python -O -m unittest -v "${tests[@]}"
