@@ -1,6 +1,6 @@
 import unittest
 from copy import deepcopy
-from um_sorok_organism.recurrence_context import recurrent_context
+from um_sorok_organism.recurrence_context import recurrent_context, recurrence_across_perceived_company
 
 
 def row(i, config='x', *, actor='a', location='home', operation='REST', company=(), both=True):
@@ -47,6 +47,34 @@ class RecurrenceContextCourt(unittest.TestCase):
         self.assertEqual(recurrent_context(base,'a','e12',13),[])
         future=base+[row(100)]
         self.assertEqual(recurrent_context(future,'a','e12',12),recurrent_context(base,'a','e12',12))
+
+    def test_actual_company_variation_is_not_general_social_invariance(self):
+        rows=[row(1,company=('b',)),row(4,company=('b','c')),
+              row(10,company=('b',)),row(12,company=('b','c')),
+              row(15,'different',company=('b','c')),row(20,company=('b',))]
+        before=deepcopy(rows)
+        r,=recurrence_across_perceived_company(rows,'a','e20',20)
+        self.assertEqual(r['company_variation']['company_fields'],[['b'],['b','c']])
+        self.assertEqual(r['company_variation']['sampled_matching_counts'],[2,2])
+        self.assertEqual([q['clock'] for q in r['prior_support']],[1,4,10,12])
+        self.assertEqual([q['clock'] for q in r['prior_qualified_contrasts']],[15])
+        self.assertEqual(rows,before)
+        self.assertEqual(recurrence_across_perceived_company(list(reversed(rows)),'a','e20',20),[r])
+        for j in (0,1,2,3):
+            self.assertEqual(recurrence_across_perceived_company(rows[:j]+rows[j+1:],'a','e20',20),[])
+        for change in ({'location':'work'},{'operation':'WORK'},{'company':('b',)},{'both':False}):
+            bad=rows[:];bad[1]=row(4,**change)
+            self.assertEqual(recurrence_across_perceived_company(bad,'a','e20',20),[])
+        self.assertEqual(recurrence_across_perceived_company(rows+[row(4,company=('b','c'))],'a','e20',20),[])
+        self.assertEqual(recurrence_across_perceived_company(rows[:-1]+[row(20,'different',company=('b',))],'a','e20',20),[])
+
+    def test_company_variation_preserves_incomparable_receipt_coverage(self):
+        rows=[row(1,company=('b',)),row(4,company=('b','c')),
+              row(10,company=('b',)),row(12,company=('b','c')),
+              row(15,'different',company=('b','c'),both=False),row(20,company=('b',))]
+        r,=recurrence_across_perceived_company(rows,'a','e20',20)
+        self.assertEqual(r['prior_qualified_contrasts'],[])
+        self.assertEqual([q['clock'] for q in r['prior_incomparable_observations']],[15])
 
     def test_bounded_support_and_multiple_hypotheses(self):
         rows=[row(i,'x' if i%2 else 'y') for i in range(1,40)]+[row(40,'z')]

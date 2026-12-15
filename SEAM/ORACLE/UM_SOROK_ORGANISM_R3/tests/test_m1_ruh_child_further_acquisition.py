@@ -71,7 +71,12 @@ class ChildFurtherAcquisition(unittest.TestCase):
             if count==14:
                 state['offers']=deepcopy(offers)
                 if mode in ('decline','no_second_current','same_origin'):return {'task':task,'candidates':[]}
-                q,=offers
+                if mode=='company_variation':
+                    q,=[q for q in offers if q.get('company_variation')]
+                    self.assertEqual({tuple(x) for x in q['company_variation']['company_fields']},
+                                     {('mother',),('father','mother')})
+                else:
+                    q,=offers
                 self.assertEqual(q['receiving_operation'],'PRACTICE')
                 self.assertGreaterEqual(len(q['prior_episode_refs']),3)
                 return {'task':task,'candidates':[{'kind':'ADD_FORM','form':{
@@ -89,8 +94,13 @@ class ChildFurtherAcquisition(unittest.TestCase):
             w=blank_world();w['sites']['home']['food']=40
             w['holdings']={'mother':{'food':30}}
             n=newborn('nadia','Nadia');m=adult('mother','Mother')
-            r.ledger.initialize(w,[n,m])
+            people=[n,m]
+            if mode=='company_variation':people.append(adult('father','Father',location='workshop'))
+            r.ledger.initialize(w,people)
             for j in range(14):
+                if mode=='company_variation' and j in (5,10):
+                    self.assertEqual(r.step('father',requested_action='MOVE',
+                        object_ref='home' if j==5 else 'workshop')['status'],'PERFORMED')
                 if j%3==0:
                     state['stage']='feed'
                     self.assertEqual(r.step('mother',requested_action='REST')['status'],'PERFORMED')
@@ -112,16 +122,24 @@ class ChildFurtherAcquisition(unittest.TestCase):
             offered=mode not in ('no_second_current','same_origin')
             self.assertEqual(bool(state['offers']),offered)
             n=r.ledger.actor('nadia')[1];world=r.ledger.world()[1]
-            self.assertEqual(fid in n['forms'],mode=='admit')
+            self.assertEqual(fid in n['forms'],mode in ('admit','company_variation'))
             self.assertEqual(n['role'],'child')
             self.assertEqual(n['body']['language'],0.)
             self.assertFalse(n['projects'])
             self.assertFalse(n['relational_motifs'])
             self.assertTrue(world['material_feeding_events'])
-            if mode=='admit':
+            if mode in ('admit','company_variation'):
                 f=n['forms'][fid];b=f['historical_formation']['recurrent_configuration_basis']
                 self.assertTrue(historical_form_standing(n,f))
                 self.assertTrue(f['historical_formation']['retained_prior_episode_dependency'])
+                if mode=='company_variation':
+                    self.assertIn('company_variation',b)
+                    cut=deepcopy(n)
+                    variant_event=next(e['event_ref'] for e in cut['lived_genesis_episodes']
+                        if e['event_ref'] in b['prior_event_refs'] and
+                        any(q.get('source_actor')=='father' for q in e.get('personally_perceived_sign_sources',[])))
+                    next(p for p in cut['evidence_paths'] if p['event']==variant_event).pop('situated_coactivation_analytic_only')
+                    self.assertFalse(historical_form_standing(cut,f))
                 # The actual recurrent currents and their sources, not just
                 # repetition, are necessary. Existing first powers survive.
                 cut=deepcopy(n);event=b['prior_event_refs'][0]
@@ -148,7 +166,7 @@ class ChildFurtherAcquisition(unittest.TestCase):
         finally:r.close()
 
     def test_direct_recurrence_and_further_child_acquisition(self):
-        for mode in ('admit','decline','no_second_current','same_origin','forge'):
+        for mode in ('admit','decline','no_second_current','same_origin','forge','company_variation'):
             with self.subTest(mode=mode),tempfile.TemporaryDirectory() as d:
                 self.arm(Path(d)/'life.db',mode)
 
