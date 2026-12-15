@@ -207,6 +207,7 @@ class Formation:
     open_slots: tuple
     withheld: tuple
     demand: str
+    archive: tuple
 
 
 def constitute(documents, readings, *, site, edition, as_of, stocks, demand,
@@ -317,7 +318,7 @@ def constitute(documents, readings, *, site, edition, as_of, stocks, demand,
                               requires=needs,yields={token:1},uses=dict(a.spend),
                               veto=a.veto,admission_known_at=as_of))
     f = Field(site,edition,as_of,initial,rules,committed=committed)
-    return Formation(f,tuple(dict.fromkeys(used)),tuple(gaps),tuple(withheld),demand)
+    return Formation(f,tuple(dict.fromkeys(used)),tuple(gaps),tuple(withheld),demand,tuple(sources.values()))
 
 
 @dataclass(frozen=True)
@@ -350,6 +351,9 @@ def reopen(study, discovery, fracture, formation, links, *, correspondence,
     success = links[formation.demand]
     if success.axis != fracture.outcome:
         raise Held("wrong outcome")
+    if formation.open_slots:
+        # Absence of a producer in the archive is not a prohibition.
+        return Inquiry(discovery,fracture,formation,(),())
     markers = tuple((k,r) for k,r in links.items() if k in f.rules and k!=formation.demand)
     access = f.options((formation.demand,),budget=route_budget)
     if not access.exhaustive:
@@ -362,20 +366,120 @@ def reopen(study, discovery, fracture, formation, links, *, correspondence,
                 markers,discovery.tolerance,correspondence,position=fracture.local.position)
     # Let the actual necessary clauses determine which axes are relevant.
     # The first pass can settle the question with no further measurement.
-    _,domains,_ = study.evidence()
-    prefix = tuple(k for k,_ in a.position)
-    offered = tuple(dict.fromkeys((*prefix,success.axis,*sorted({
-        m.axis for k,m in markers if m.axis in domains and
-        any(k in r.activities for r in access.routes)}))))
     trial = confront(study,[(f,a)],offers=(),route_budget=route_budget)[0]
     t = trial.tests[0]
     if t.conclusion == "NO_SUFFICIENT_OFFER":
         focus = t.focus
-        if not set(focus)<=set(offered):
-            raise Held("unbound measurement")
         revisions = confront(study,[(f,a)],offers=(focus,),issuer=issuer,jobs=jobs,
                              route_budget=route_budget)
     else:
         revisions = (trial,)
     current()
     return Inquiry(discovery,fracture,formation,alternatives,revisions)
+
+
+@dataclass(frozen=True)
+class Question:
+    site: str
+    edition: str
+    as_of: int
+    day: int
+    office: str
+    slot: str
+    issuer: str
+    standing: str
+    grounds: tuple  # alternative documentary derivations
+
+
+@dataclass(frozen=True)
+class Investigation:
+    before: Inquiry
+    questions: tuple
+    returns: tuple
+    after: Inquiry
+
+
+def _questions(before, links, site, edition, as_of):
+    """Complete an open rectangle of co-recognition at the demanded office.
+
+    A local exception selects an implication. For a slot requiring that
+    report, seek a peer accepting the same credential AND a different one
+    available to this bearer. Peer practice warrants an inquiry only.
+    """
+    f,b = before.formation,before.fracture
+    if (not before.revisions or before.alternatives or
+            before.revisions[-1].tests[0].conclusion!="CONTRADICTED"):
+        return ()
+    evidence = {r.term:(r,digest) for r,known,digest in f.archive if known}
+    acts = {a.name:a for a in evidence if isinstance(a,Practice)}
+    goal = acts[f.demand]
+    def live(t):
+        return isinstance(t,Recognition) and t.start<=goal.day<t.end
+    by_slot,peers,offers = defaultdict(list),defaultdict(list),defaultdict(list)
+    for t in evidence:
+        if live(t):
+            by_slot[t.office,t.slot].append(t)
+            peers[t.slot,t.issuer,t.standing].append(t)
+        elif isinstance(t,Practice) and t.bearer==goal.bearer and t.day<goal.day:
+            offers[t.provider,t.standing].append(t)
+    present = {(r.term.slot,r.term.issuer,r.term.standing) for r,_,_ in f.archive
+               if live(r.term) and r.term.office==goal.provider}
+    paths = defaultdict(list)
+    routes = before.revisions[-1].tests[0].access.routes
+    for slot in goal.slots:
+        for local in by_slot[goal.provider,slot]:
+            for original in offers[local.issuer,local.standing]:
+                if (original.name not in links or links[original.name].axis not in b.markers
+                        or not any(original.name in r.activities for r in routes)):
+                    continue
+                for shared in peers[slot,local.issuer,local.standing]:
+                    for alt in by_slot[shared.office,slot]:
+                        key = slot,alt.issuer,alt.standing
+                        if key in present:
+                            continue
+                        for substitute in offers[alt.issuer,alt.standing]:
+                            if substitute.name in links and links[substitute.name].axis in b.markers:
+                                continue
+                            paths[key].append(tuple(evidence[t] for t in
+                                (goal,original,local,shared,alt,substitute)))
+    return tuple(Question(site,edition,as_of,goal.day,goal.provider,*key,tuple(paths[key]))
+                 for key in sorted(paths))
+
+
+def investigate(study, discovery, fracture, *, documents, readings, admitted,
+                site, edition, as_of, stocks, links, correspondence, consult,
+                demand, committed=(), issuer=None, jobs=0, route_budget=128):
+    """Seek documentary evidence first. Only a grounded revision may issue.
+
+    consult(question) returns None or a document and proposed reading.
+    Admission is external, never inferred from the return or later fit.
+    """
+    documents,readings,admitted = list(documents),list(readings),frozenset(admitted)
+    committed = tuple(committed)
+    def examine(jobs):
+        f = constitute(documents,readings,site=site,edition=edition,as_of=as_of,
+                       stocks=stocks,demand=demand,admitted=admitted,committed=committed)
+        return reopen(study,discovery,fracture,f,links,correspondence=correspondence,
+                      issuer=issuer,jobs=jobs,route_budget=route_budget)
+    before = examine(0)
+    questions = _questions(before,links,site,edition,as_of)
+    returns = []
+    for q in questions:
+        result = consult(q)
+        if result is None:
+            continue
+        d,r = result
+        t = r.term
+        if (d.site!=site or d.published>as_of or d.ref!=r.document or
+                not isinstance(t,Recognition) or not t.start<=q.day<t.end or
+                (t.office,t.slot,t.issuer,t.standing)!=(q.office,q.slot,q.issuer,q.standing)):
+            raise Held("return does not answer the documentary question")
+        returns.append((q,d,r,(d,r) in admitted))
+        if d not in documents:
+            documents.append(d)
+        readings.append(r)
+    # A proposal alone may expose sensitivity. Do not spend a new job on it.
+    after = before
+    if returns:
+        after = examine(jobs if all(entry[-1] for entry in returns) else 0)
+    return Investigation(before,questions,tuple(returns),after)

@@ -77,7 +77,7 @@ def records():
     ]
 
 
-def archive(*,cut=5,coin=1,unknown=False,entries=None,committed=()):
+def materials(entries=None,unknown=False):
     docs,readings,accepted = [],[],[]
     for i,(source,day,text,term) in enumerate(records() if entries is None else entries):
         d = Document(f"{source}-{i}","town",day,text)
@@ -86,6 +86,11 @@ def archive(*,cut=5,coin=1,unknown=False,entries=None,committed=()):
         readings.append(r)
         if not unknown or i!=3:
             accepted.append((d,r))
+    return docs,readings,accepted
+
+
+def archive(*,cut=5,coin=1,unknown=False,entries=None,committed=()):
+    docs,readings,accepted = materials(entries,unknown)
     return constitute(docs,readings,site="town",edition="test",as_of=cut,
                       stocks={"coin":coin},demand="teach",admitted=accepted,committed=committed)
 
@@ -109,7 +114,7 @@ def test_institution_rewrites_question(tmp_path,monkeypatch,other):
                       issuer=issue,jobs=1)
     before = examine(archive(cut=3))
     assert before.formation.open_slots == (("circle","room"),)
-    assert before.revisions[-1].tests[0].conclusion=="CONTRADICTED"
+    assert not before.revisions
     assert not before.alternatives and not calls
     assert not examine(archive(coin=0)).alternatives
     after = examine(archive())
@@ -127,3 +132,43 @@ def test_institution_rewrites_question(tmp_path,monkeypatch,other):
     s.meanings["Z"]=replace(s.meanings["Z"],edition="new wording")
     with pytest.raises(Held,match="meaning"):
         examine(archive())
+
+
+def test_peer_precedent_is_only_a_question(tmp_path,monkeypatch):
+    from mastra.formation import investigate
+    e,s = town(tmp_path,monkeypatch)
+    discovery = discover_breaks(s,"XWYZ",tolerance=F(1,4))
+    b, = discovery.breaks
+    entries = records()+[
+        ("Workshop",2,"Workshop accepts college diplomas.",
+         Recognition("workshop","seal","college","diploma",2,6)),
+        ("Workshop",2,"Workshop accepts circle minutes.",
+         Recognition("workshop","seal","circle","minutes",2,6))]
+    docs,rs,accepted = materials(entries)
+    d,r = docs.pop(3),rs.pop(3)
+    asked,calls = [],[]
+    def issue(q):
+        calls.append(q)
+        return fixture.issue_followup(e,targets=q)[0]
+    def run(answer, decisions=accepted, sources=rs):
+        def consult(q):
+            asked.append(q)
+            return answer
+        return investigate(s,discovery,b,documents=docs,readings=sources,
+            admitted=decisions,site="town",edition="test",as_of=5,stocks={"coin":1},
+            links=correspondence(s),correspondence="generated term",consult=consult,
+            demand="teach",issuer=issue,jobs=1)
+    assert not run((d,r),sources=rs[:-1]).questions and not asked
+    missing = run(None)
+    q, = missing.questions
+    assert (q.office,q.slot,q.issuer,q.standing)==("hall","seal","circle","minutes")
+    assert len(q.grounds[0])==6 and missing.before is missing.after
+    with pytest.raises(Held,match="documentary question"):
+        run((replace(d,published=6),r))
+    pending = run((d,r),decisions=set(accepted)-{(d,r)})
+    assert not pending.returns[0][-1] and pending.after.alternatives[0].unresolved
+    assert not calls
+    found = run((d,r))
+    assert found.before.revisions[-1].tests[0].conclusion=="CONTRADICTED"
+    assert found.after.revisions[-1].tests[0].conclusion=="NOT_CONTRADICTED"
+    assert calls==[tuple("XWYPZ")]
