@@ -514,3 +514,35 @@ def investigate(study, discovery, fracture, *, documents, readings, admitted,
     if returns:
         after = examine(jobs if all(entry[-1] for entry in returns) else 0)
     return Investigation(before,questions,tuple(returns),after)
+
+
+def reanalyse(study, inquiry, *, budget=128, tolerance=Fraction(0)):
+    """What, if anything, determines the original outcome on the new joint?
+
+    Return the pooled and local boundaries. Positions remain available
+    predictors outside the local conditioning set. Spend per extent.
+    """
+    from mastra.predict import determinants
+    if not inquiry.revisions:
+        raise Held("no tested report implication")
+    t = inquiry.revisions[-1].tests[0]
+    d,b = inquiry.discovery,inquiry.fracture
+    if not t.observation or not t.focus:
+        raise Held("requires a measured joint")
+    if (study.positions!=d.positions or study._read(d.axes)["answer"].ref!=d.receipt or
+            tuple(study.meanings[k] for k in d.axes)!=d.readings):
+        raise Held("changed discovery grounds")
+    for _,r in t.account.markers:
+        if r.axis in t.focus and (study.refs[r.axis]!=r.target or study.meanings[r.axis]!=r.reading):
+            raise Held("changed marker")
+    panel = next((p for p in study.panels.values() if p.receipt.ref==t.observation[0]),None)
+    if panel is None or study._read(panel.axes)["answer"].ref!=t.observation[0]:
+        raise Held("changed report joint")
+    axes = panel.axes
+    study._roles(t.focus)
+    def boundary(position):
+        return determinants(panel.receipt,(axes.index(b.outcome),),
+            tuple(axes.index(k) for k in t.focus if k!=b.outcome and k not in dict(position)),
+            context=tuple((axes.index(k),v) for k,v in position),
+            tolerance=tolerance,budget=budget,numerical=study.numerical)
+    return axes,boundary(()),boundary(b.local.position)

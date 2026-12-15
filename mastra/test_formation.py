@@ -125,6 +125,16 @@ def test_institution_rewrites_question(tmp_path,monkeypatch,other):
     assert final.conclusion==("NOT_CONTRADICTED" if other else "CONTRADICTED")
     assert final.observation[1]==(2,int(not other),int(not other))
     e["path"].unlink()
+    from mastra.formation import reanalyse
+    axes,pooled,local = reanalyse(s,after)
+    assert pooled.unfinished is local.unfinished is None
+    if other:
+        assert {frozenset(axes[i] for i in indices) for indices,c in pooled.sufficient}=={frozenset("ZP")}
+        assert local.sufficient==pooled.sufficient
+    else:
+        assert not pooled.sufficient and not local.sufficient
+        assert local.insufficient==((local.predictors,1),) and local.new_counts==1
+    assert not sum(x.new_counts for x in reanalyse(s,after,budget=0)[1:])
     assert examine(archive()).revisions[-1]==after.revisions[-1]
     assert len(calls)==1
     uncertain = examine(archive(unknown=True)).revisions[-1].tests[0]

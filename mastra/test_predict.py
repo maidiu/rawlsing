@@ -21,3 +21,24 @@ def test_interleaved_parity_and_search_limit():
     # beats a misleading LOO base here. Never mistake that for replication.
     assert all(sum(c.values())==1 for c in p.best.counts.values())
     assert not list(exceptions(a,p))
+
+
+def test_modal_boundary_reuses_exact_counts():
+    from mastra.predict import determinants
+    *_, w = _ready()
+    a = w.query(S04Projection((0,1,2),{}))
+    memo = {}
+    def run(n,tol=F(0)):
+        return determinants(a,(2,),(0,1),budget=n,tolerance=tol,numerical=memo)
+    first = run(1)
+    assert first.unfinished is not None and first.new_counts==1
+    done = run(4)
+    assert done.unfinished is None and done.sufficient==(((0,1),0),)
+    assert set(done.insufficient)=={((0,),2),((1,),2)}
+    assert run(0).new_counts==0 and run(0).unfinished is None
+    relaxed = run(4,F(1,2))
+    assert relaxed.sufficient==(((),2),) and relaxed.insufficient==()
+    assert relaxed.new_counts<=1
+    joint = determinants(a,(1,2),(0,),numerical=memo)
+    assert joint.sufficient==() and joint.insufficient==(((0,),2),)
+    assert joint.new_counts==1

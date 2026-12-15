@@ -125,3 +125,97 @@ def incidence(workspace,axis,given):
             people[option] += n
             mentions[option] += k*n
     return answer,people,mentions
+
+
+@dataclass(frozen=True)
+class Boundary:
+    receipt: object
+    targets: tuple
+    context: tuple
+    predictors: tuple
+    tolerance: F
+    cases: int
+    # Each member is (predictor indices, minimum count in error).
+    sufficient: tuple
+    insufficient: tuple
+    new_counts: int
+    # None iff every subset has been classified by monotonicity.
+    unfinished: tuple | None
+
+
+def determinants(answer, targets, predictors, *, context=(), tolerance=F(0),
+                 budget=128, numerical=None):
+    """Find both frontiers of modal prediction on a fixed measured extent.
+
+    Whole output configurations are the classes. 'sufficient' means only
+    that the empirical minimum misclassification fraction meets tolerance.
+    This is neither probabilistic sufficiency nor a validation estimate.
+    """
+    import z3 as z
+    all_rows = cells(answer)
+    width = len(all_rows[0][0])
+    targets,predictors,context = tuple(targets),tuple(predictors),tuple(context)
+    indices = targets+predictors+tuple(i for i,v in context)
+    if (not targets or any(type(i) is not int or not 0<=i<width for i in indices)
+            or len(set(indices))!=len(indices) or type(tolerance) is not F
+            or not 0<=tolerance<1 or type(budget) is not int or budget<0):
+        raise ValueError("disjoint roles, exact tolerance and finite budget required")
+    rows = [(r,tuple(r[i] for i in targets),n) for r,n in all_rows
+            if n and all(r[i]==v for i,v in context)]
+    total = sum(n for r,y,n in rows)
+    if not total:
+        raise Held("empty determinant extent")
+    cache = numerical if numerical is not None else {}
+    used = 0
+    def error(keys):
+        nonlocal used
+        name = ("modal",answer.ref,targets,context,keys)
+        if name not in cache:
+            if used>=budget:
+                return None
+            bins = defaultdict(Counter)
+            for row,y,n in rows:
+                bins[tuple(row[i] for i in keys)][y] += n
+            cache[name] = total-sum(max(c.values()) for c in bins.values())
+            used += 1
+        return cache[name]
+
+    # SAT ranges over predictor sets, never respondents or probabilities.
+    # Start with the top. A failure there disposes of the entire lattice.
+    choose = {i:z.Bool(f"take_{i}") for i in predictors}
+    solver = z.Solver()
+    solver.set(timeout=10000)
+    good,bad = [],[]
+    def finish(todo):
+        return Boundary(answer.ref,targets,context,predictors,tolerance,total,
+                        tuple(good),tuple(bad),used,todo)
+    limit = total*tolerance
+    seed = predictors
+    while True:
+        keys = seed
+        cost = error(keys)
+        if cost is None:
+            return finish(seed)
+        ok = cost<=limit
+        for i in predictors:
+            if (i in keys)!=ok:
+                continue
+            trial = tuple(j for j in predictors if (j in keys) != (j==i))
+            e = error(trial)
+            if e is None:
+                return finish(seed)
+            if (e<=limit)==ok:
+                keys,cost = trial,e
+        if ok:
+            good.append((keys,cost))
+            solver.add(z.Or(*(z.Not(choose[i]) for i in keys)))
+        else:
+            bad.append((keys,cost))
+            solver.add(z.Or(*(choose[i] for i in predictors if i not in keys)))
+        state = solver.check()
+        if state==z.unsat:
+            return finish(None)
+        if state==z.unknown:
+            raise Held(solver.reason_unknown())
+        model = solver.model()
+        seed = tuple(i for i,x in choose.items() if z.is_true(model.eval(x)))
