@@ -91,6 +91,22 @@ class CompoundProduction(unittest.TestCase):
                          'historical_refunctioning_basis_ref':q['historical_refunctioning_basis_ref'] if mode!='reciprocal_reorient_refunction_forge' else 'invented',
                          'object':'Preserve a place for returning when making cannot be completed.',
                          'motive':'Rest can sustain a relation to making without continuing it now.'}]
+                    if mode=='reciprocal_reorient_refunction_carrier':
+                        from modern_generation_port_r28 import ConditionalPolicy,policy_check
+                        from um_sorok_organism.inference_handoffs import development_offer_contract
+                        self.assertIn('PROJECT_REFUNCTIONING',development_offer_contract(p)['historically_possible_project_refunctionings'])
+                        meaning={k:cs[0][k] for k in ('object','motive')}
+                        rule={'offer':'historically_possible_project_refunctionings','construct':'PROJECT_REFUNCTIONING',
+                              'match':{'project_id':'new-work'},'augment':meaning}
+                        choice={'formation':{'base':'NONE','rules':[rule]}}
+                        policy_check(choice);compiled=ConditionalPolicy({'worker':choice})
+                        self.assertEqual(compiled.propose('development',p)['candidates'],cs)
+                        self.assertEqual(compiled.routes['typed_project_refunctioning'],1)
+                        stale=deepcopy(p);stale['experience']['ref']='stale';self.assertEqual(compiled.propose('development',stale)['candidates'],[])
+                        ambiguous=deepcopy(p);ambiguous['historically_possible_project_refunctionings']*=2;self.assertEqual(compiled.propose('development',ambiguous)['candidates'],[])
+                        bad=deepcopy(choice);bad['formation']['rules'][0]['augment']['means']=['MAKE_OBJECT']
+                        with self.assertRaises(ValueError):policy_check(bad)
+                        cs=compiled.propose('development',p)['candidates']
             if aid=='worker' and phase=='reorient_care':
                 rows=[q for q in p.get('historically_exercised_formation_sources',[]) if q['source_form_ref']=='return-after-making']
                 self.assertEqual(len(rows),int(mode!='reciprocal_reorient_omit'))
@@ -225,7 +241,7 @@ class CompoundProduction(unittest.TestCase):
                 z=r.step('worker');self.assertEqual((z['attempt'],z['status']),('REST','PERFORMED'))
                 if refunction:
                     a=r.ledger.actor('worker')[1];w=r.ledger.world()[1];p=next(q for q in a['projects'] if q['id']=='new-work')
-                    selected=mode=='reciprocal_reorient_refunction';self.assertEqual('historical_refunctioning' in p,selected)
+                    selected=mode in ('reciprocal_reorient_refunction','reciprocal_reorient_refunction_carrier');self.assertEqual('historical_refunctioning' in p,selected)
                     self.assertEqual(p['means'],['REST'] if selected else ['MAKE_OBJECT'])
                     self.assertTrue(any(q['operation']=='MAKE_OBJECT' and q['performed_status']=='BLOCKED' for q in p['operational_history']))
                     if selected:
@@ -332,5 +348,5 @@ class CompoundProduction(unittest.TestCase):
             with self.subTest(mode=mode),TemporaryDirectory() as d:self.arm(Path(d)/'life',mode)
 
     def test_obstruction_formed_exercise_refunctions_same_historical_project(self):
-        for mode in ('reciprocal_reorient_refunction','reciprocal_reorient_refunction_decline','reciprocal_reorient_refunction_omit','reciprocal_reorient_refunction_forge'):
+        for mode in ('reciprocal_reorient_refunction','reciprocal_reorient_refunction_decline','reciprocal_reorient_refunction_omit','reciprocal_reorient_refunction_forge','reciprocal_reorient_refunction_carrier'):
             with self.subTest(mode=mode),TemporaryDirectory() as d:self.arm(Path(d)/'life',mode)

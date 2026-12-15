@@ -1668,6 +1668,7 @@ EXERCISED_POWER_SOURCE_FIELDS={
 }
 
 TYPED_FORMATION_OFFERS = {
+    "PROJECT_REFUNCTIONING": ("historically_possible_project_refunctionings",),
     **{kind:(fields[0],) for kind,fields in EXERCISED_POWER_SOURCE_FIELDS.items()},
     "CARE_ORIENTATION": ("historically_possible_co_regulation","historically_possible_plural_care"),
     "CARE_REVISION": ("historically_possible_co_regulation_revision",),
@@ -2618,7 +2619,9 @@ def care_candidate(kind,q,packet):
 
 
 def rich_meaning_check(kind,v):
-    if kind in CARE_CONSTRUCTS:require(v=={},"GEN_CARE_SOURCE_ONLY")
+    if kind=="PROJECT_REFUNCTIONING":
+        require(exact_keys(v,("object","motive")) and text(v["object"],512) and text(v["motive"],512),"GEN_PROJECT_REFUNCTIONING_MEANING")
+    elif kind in CARE_CONSTRUCTS:require(v=={},"GEN_CARE_SOURCE_ONLY")
     elif kind in ORDINARY_HISTORICAL_CONSTRUCTS:ordinary_historical_meaning_check(kind,v)
     elif kind in _LIVED_RELATIONAL_CONSTRUCTS:lived_relational_meaning_check(kind,v)
     elif kind in EXERCISED_POWER_SOURCE_FIELDS:exercised_power_meaning_check(kind,v)
@@ -2717,6 +2720,21 @@ def rich_meaning_check(kind,v):
                     "GEN_ROUTINE_REVISION_DOSE")
 
 def rich_candidate(kind,q,v,packet=None):
+    if kind=="PROJECT_REFUNCTIONING":
+        rich_meaning_check(kind,v)
+        if type(packet) is not dict or type(q) is not dict:return None
+        e=packet.get("experience",{});actor=packet.get("actor",{}).get("id")
+        if (q.get("kind")!="REORGANIZE_PROJECT" or q.get("actor")!=actor or e.get("actor")!=actor
+                or q.get("receiving_experience_ref")!=e.get("ref") or e.get("status")!="PERFORMED"
+                or e.get("participated") is not True or q.get("location")!=e.get("location")
+                or q.get("performed_local_new_operation")!=e.get("own_action")
+                or q.get("performed_local_new_operation")==q.get("previous_operation")
+                or q.get("previous_object")==v["object"] or q.get("not_new_permission_or_compulsory_change") is not True
+                or not all(text(q.get(k),512) for k in ("project_id","historical_refunctioning_basis_ref","source_form_ref"))):return None
+        if [x for x in packet.get("historically_possible_project_refunctionings",[])
+                if x.get("historical_refunctioning_basis_ref")==q["historical_refunctioning_basis_ref"]]!=[q]:return None
+        return {"kind":"REORGANIZE_PROJECT","project_id":q["project_id"],
+            "historical_refunctioning_basis_ref":q["historical_refunctioning_basis_ref"],**detached(v)}
     if kind in CARE_CONSTRUCTS:return care_candidate(kind,q,packet)
     if kind in ORDINARY_HISTORICAL_CONSTRUCTS:return ordinary_historical_candidate(kind,q,v,packet)
     if kind in _LIVED_RELATIONAL_CONSTRUCTS:return lived_relational_candidate(kind,q,v,packet)

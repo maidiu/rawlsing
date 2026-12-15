@@ -447,6 +447,7 @@ def possible_historical_project_refunctionings(world,actor,experience,event_ref)
             b=_refunctioning_source(world,actor,p,f,event_ref,experience['ref'])
             if not b or p.get('means')!=[b['blocked_operation']] or p.get('object')!=b['old_object'] or p.get('motive')!=b['old_motive']:continue
             out.append({'kind':'REORGANIZE_PROJECT','project_id':p['id'],'historical_refunctioning_basis_ref':b['id'],
+                'actor':actor['id'],'receiving_experience_ref':experience['ref'],
                 'source_form_ref':f['id'],'previous_object':p['object'],'previous_operation':b['blocked_operation'],
                 'performed_local_new_operation':b['operation'],'location':b['location'],
                 'not_new_permission_or_compulsory_change':True})
