@@ -349,6 +349,31 @@ def _work_obstruction_occurrence(world,actor,site,clock,sign_ref):
     return e,c
 
 
+def _historical_financed_suspension(world,regime,worker,suspension):
+    """One actual sanctioned worker, authorized delegate and settled service.
+
+    Shared by the obstruction and later relief history readers. A current
+    suspension dictionary is not itself evidence of the historical act.
+    """
+    s=suspension;clock=s['clock'];delegate=s['delegate'];provider=regime['enforcement_service_ref']
+    ref=regime['id'];controller=regime['controller']
+    if (type(clock) is not int or s.get('worker')!=worker
+            or s['id']!=stable_id('work_suspension',{'worker':worker,'regime':ref,'clock':clock})
+            or s['start_clock']!=clock or s['through_clock']!=clock+SUSPENSION_TICKS-1
+            or delegate==worker or delegate not in regime['authorized_delegates']
+            or s['controller']!=controller):return False
+    events=[e for e in world.get('public_history',[]) if e.get('clock')==clock
+        and e.get('actor')==delegate and e.get('action')==SUSPEND and e.get('target')==worker
+        and e.get('status')=='PERFORMED' and e.get('institutional_policy_ref')==s['id']]
+    claims=[q for q in world.get('material_claims',[]) if q.get('clock')==clock
+        and q.get('kind')=='FINANCED_EMPLOYER_LABOR_SANCTION' and q.get('source_ref')==ref
+        and q.get('payer')==controller and q.get('recipient')==provider
+        and q.get('amount')==SERVICE_COST and q.get('actor_selection_source')==s['actor_selection_source']]
+    return (len(events)==len(claims)==1 and s['service_payment_ref']==stable_id(
+        'sourcefree_labor_account_transfer',{'payer':controller,'receiver':provider,'clock':clock,
+        'amount':SERVICE_COST,'kind':'FINANCED_EMPLOYER_LABOR_SANCTION'}))
+
+
 def _qualified_work_obstruction_opening(world,regime,o):
     """Historical issuer and actual authorization ancestry, not current contract.
     
@@ -387,24 +412,7 @@ def _qualified_work_obstruction_opening(world,regime,o):
         and type(s.get('start_clock')) is int and type(s.get('through_clock')) is int
         and s['start_clock']<=at<=s['through_clock']]
     if o['active_suspensions']!=active:return False
-    for s in active:
-        clock=s['clock'];delegate=s['delegate'];provider=regime['enforcement_service_ref']
-        if (s['id']!=stable_id('work_suspension',{'worker':actor,'regime':ref,'clock':clock})
-                or s['start_clock']!=clock or s['through_clock']!=clock+SUSPENSION_TICKS-1
-                or delegate==actor or delegate not in regime['authorized_delegates']
-                or s['controller']!=regime['controller']):return False
-        events=[e for e in public if e.get('clock')==clock and e.get('actor')==delegate
-            and e.get('action')==SUSPEND and e.get('target')==actor
-            and e.get('status')=='PERFORMED' and e.get('institutional_policy_ref')==s['id']]
-        if len(events)!=1:return False
-        claims=[q for q in world.get('material_claims',[]) if q.get('clock')==clock
-            and q.get('kind')=='FINANCED_EMPLOYER_LABOR_SANCTION' and q.get('source_ref')==ref
-            and q.get('payer')==regime['controller'] and q.get('recipient')==provider
-            and q.get('amount')==SERVICE_COST and q.get('actor_selection_source')==s['actor_selection_source']]
-        if len(claims)!=1 or s['service_payment_ref']!=stable_id('sourcefree_labor_account_transfer',{
-            'payer':regime['controller'],'receiver':provider,'clock':clock,'amount':SERVICE_COST,
-            'kind':'FINANCED_EMPLOYER_LABOR_SANCTION'}):return False
-    return True
+    return all(_historical_financed_suspension(world,regime,actor,s) for s in active)
 
 
 def retain_work_obstruction(world,opening,summary,sign):
@@ -846,6 +854,54 @@ def draw_worker_relief(world,actors,who,site,intention):
             "relief_ref":receipt}
 
 
+def _historical_relief_pool_prefix(world,regime,through_clock):
+    """Read actual pool transfers up to the named draw, starting at zero.
+
+    The pool is an independently constituted finite material resource. Its
+    past capacity cannot be inferred from today's balance or a subsequent
+    donation. Reuse the paid-wage owner at each contribution's own cut,
+    including its supported aggregate wage provenance. No earmarked donor.
+    """
+    from decimal import Decimal
+    pool=regime['relief_pool_ref'];ref=regime['id'];site=regime['site']
+    if pool!=stable_id('independent_worker_relief_pool',{'regime':ref}):return None
+    rows=[]
+    for q in world.get('material_claims',[]):
+        if pool not in (q.get('payer'),q.get('recipient')):continue
+        clock=q.get('clock')
+        if type(clock) is not int or clock<1:return None
+        if clock<=through_clock:rows.append(q)
+    rows.sort(key=lambda q:q['clock'])
+    if len({q['clock'] for q in rows})!=len(rows):return None
+    balance=Decimal(0);refs=[]
+    for q in rows:
+        clock=q['clock'];kind=q.get('kind');payer=q.get('payer');recipient=q.get('recipient')
+        if q.get('source_ref')!=ref or q.get('amount')!=RELIEF_UNIT:return None
+        if kind=='ACTUAL_WAGE_FUNDED_RELIEF' and recipient==pool and payer in regime['eligible_workers']:
+            who=payer;operation=CONTRIBUTE;outcome='WORKER_RELIEF_POOL_MATERIALLY_FUNDED'
+            # Native wage claims are timestamped at their own settled
+            # period/beat. Contributions are timestamped at the next tick.
+            # Do not let a later wage or a later transfer fund this one.
+            cut={**world,'clock':clock-1,'material_claims':[x for x in world['material_claims']
+                 if type(x.get('clock')) is int and x['clock']<clock]}
+            if _uncommitted_paid_wage(cut,regime,who,site)<RELIEF_UNIT:return None
+            change=Decimal(str(RELIEF_UNIT))
+        elif kind=='TEMPORARY_WORKER_RELIEF_DRAW' and payer==pool and recipient in regime['eligible_workers']:
+            who=recipient;operation=DRAW;outcome='REAL_WAGE_RELIEF_TRANSFERRED'
+            change=-Decimal(str(RELIEF_UNIT))
+        else:return None
+        tx=stable_id('sourcefree_labor_account_transfer',{'payer':payer,'receiver':recipient,'clock':clock,
+                     'amount':RELIEF_UNIT,'kind':kind})
+        events=[e for e in world.get('public_history',[]) if e.get('clock')==clock
+            and e.get('actor')==who and e.get('action')==operation and e.get('status')=='PERFORMED'
+            and e.get('outcome')==outcome and e.get('institutional_policy_ref')==tx]
+        if len(events)!=1:return None
+        balance+=change
+        if balance<0:return None
+        refs.append(tx)
+    return refs
+
+
 def qualified_elected_relief_transfer(world,worker,site,clock,sign_ref):
     """Historical material settlement of a selected relief draw.
 
@@ -854,8 +910,15 @@ def qualified_elected_relief_transfer(world,worker,site,clock,sign_ref):
     the owner of qualification of an earlier unfinished wage occurrence.
     """
     try:
-        if type(clock) is not int or clock<1:return None
-        regime=world['work_regimes'][site];pool=regime['relief_pool_ref']
+        if (type(clock) is not int or not 1<=clock<=world['clock']
+                or not isinstance(sign_ref,str) or not sign_ref):return None
+        regime=_regime(world,site)
+        if regime is None or worker not in regime['eligible_workers']:return None
+        pool=regime['relief_pool_ref']
+        active=[s for s in regime['suspensions'] if s.get('worker')==worker
+                and type(s.get('start_clock')) is int and type(s.get('through_clock')) is int
+                and s['start_clock']<=clock-1<=s['through_clock']]
+        if not active or not all(_historical_financed_suspension(world,regime,worker,s) for s in active):return None
         events=[e for e in world['public_history'] if e.get('primary_occurrence_cue_ref')==sign_ref]
         claims=[q for q in world['material_claims'] if q.get('kind')=='TEMPORARY_WORKER_RELIEF_DRAW'
                 and q.get('recipient')==worker and q.get('clock')==clock]
@@ -867,10 +930,13 @@ def qualified_elected_relief_transfer(world,worker,site,clock,sign_ref):
                 !=(worker,DRAW,'PERFORMED',clock,'REAL_WAGE_RELIEF_TRANSFERRED')
                 or event.get('institutional_policy_ref')!=ref or claim.get('payer')!=pool
                 or claim.get('source_ref')!=regime['id'] or claim.get('amount')!=RELIEF_UNIT
-                or claim.get('actor_selection_source')!='ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE'
-                or not any(x.get('worker')==worker and x['start_clock']<=clock-1<=x['through_clock']
-                           for x in regime['suspensions'])):return None
-        return {'transfer_ref':ref,'occurrence_digest':digest(event),'claim_digest':digest(claim)}
+                or claim.get('actor_selection_source')!='ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE'):return None
+        prefix=_historical_relief_pool_prefix(world,regime,clock)
+        if not prefix or prefix[-1]!=ref:return None
+        return {'transfer_ref':ref,'occurrence_digest':digest(event),'claim_digest':digest(claim),
+                'financed_suspension_refs':[s['id'] for s in active],
+                'historically_settled_pool_prefix_refs':prefix,
+                'not_current_entitlement_or_earmarked_donor':True}
     except (KeyError,TypeError,ValueError,AttributeError):return None
 
 

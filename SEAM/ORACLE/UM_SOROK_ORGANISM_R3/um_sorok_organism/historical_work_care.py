@@ -237,7 +237,7 @@ def _world_relief_source(world,aid,basis,settlements):
     transfer and the earlier H264 suspension. It does not earmark fungible
     money to a particular donor or assert consent, knowledge or wage loss.
     """
-    from .labor_dependency import RELIEF_UNIT, qualified_work_obstruction
+    from .labor_dependency import RELIEF_UNIT, qualified_work_obstruction, qualified_elected_relief_transfer
     src=basis['relief_source']
     pair=_one([p for p in basis['recurrent_work_care_courses']
                if p['work'].get('unfinished_work_ref')==src['unfinished_work_ref']])
@@ -265,7 +265,8 @@ def _world_relief_source(world,aid,basis,settlements):
     if (not claim or claim.get('payer')!=pool or claim.get('source_ref')!=regime['id']
             or claim.get('amount')!=RELIEF_UNIT or claim.get('actor_selection_source')!=CHOSEN
             or event.get('institutional_policy_ref')!=ref
-            or not any(r.get('obstruction_ref')==obs['id'] for r in settlements)):return None
+            or not any(r.get('obstruction_ref')==obs['id'] for r in settlements)
+            or not qualified_elected_relief_transfer(world,aid,site,clock,src['own_sign_ref'])):return None
     return {'transfer_ref':ref,'relief_event_ref':src['event_ref'],'obstruction_ref':obs['id'],
             'event_digest':digest(event),'cue_digest':digest(cue),'transfer_digest':digest(claim),
             'not_guaranteed_future_relief_or_earmarked_donor':True}
