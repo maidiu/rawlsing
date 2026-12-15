@@ -24,12 +24,14 @@ class FutureOverlay:
     through: int
     changes: tuple[FutureChange, ...]
     warrant: str
+    origin: str | None = None  # live selected-world derivative, not a free modeled premise
 
 
-def validate_overlay(field, record, overlay, admitted):
+def validate_overlay(field, record, overlay, admitted, *, world_qualified=False):
     if (type(overlay) is not FutureOverlay or overlay not in admitted
             or overlay.scope != field.scope or record.scope != field.scope
             or type(overlay.through) is not int or overlay.through != record.through
+            or (overlay.origin is not None and not world_qualified)
             or not overlay.warrant or type(overlay.changes) is not tuple
             or not overlay.changes or field.prefix is not None):
         raise Held('unadmitted prospective material overlay')
