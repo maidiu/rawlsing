@@ -550,6 +550,12 @@ def possible_recurrent_routines(actor,experience,event_ref):
                   and not (current['operation'] in ('PRACTICE','SING','JOIN','MAKE_SPACE')
                            and type(row.get('location')) is str
                            and row['location']!=current['location'])
+                  # Distinct solo practice projects are distinct acquired purposes.
+                  # Admission does not elect either course or widen the shared time slot.
+                  and not (current['operation']=='PRACTICE'
+                           and row.get('project_ref')!=current['project_ref']
+                           and not any(x.get(k) for x in (row,current)
+                                       for k in ('coactivity_partner','coactivity_group','recipient')))
                   and not (row.get('project_ref')!=current['project_ref']
                            and current.get('coactivity_partner') and row.get('coactivity_partner')
                            and row['coactivity_partner']!=current['coactivity_partner'])
