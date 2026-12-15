@@ -1263,8 +1263,69 @@ def historical_destination_fallback_view(packet,*,destinations=True,procurement=
     return result
 
 
+def prospective_policy_check(rules):
+    """Bounded conditional selectors, not schedules or pre-issued election IDs."""
+    require(type(rules) is list and len(rules)<=8,"GEN_PROSPECTIVE_RULES")
+    for rule in rules:
+        require(exact_keys(rule,("scope","operation","course"),("source_ref","project_ref","location","received_payment"))
+                and rule["scope"] in ("RELEASE","ORDINARY_COMPANY","ORDINARY_OWN")
+                and text(rule["operation"],80) and rule["course"] in ("REMUNERATED_CULTURAL","OTHER")
+                and all(text(rule[k]) for k in ("source_ref","project_ref","location") if k in rule),
+                "GEN_PROSPECTIVE_RULE")
+        if rule["course"]=="REMUNERATED_CULTURAL":
+            require(rule["scope"]=="ORDINARY_OWN" and rule["operation"]=="SING","GEN_PROSPECTIVE_PAID_SCOPE")
+        if "received_payment" in rule:
+            guard=rule["received_payment"]
+            require(rule["course"]=="REMUNERATED_CULTURAL"
+                    and exact_keys(guard,("relation","result"))
+                    and guard["relation"] in ("CURRENT","PREDECESSOR","EITHER")
+                    and guard["result"] in ("SHORTFALL","FULL_PAYMENT"),"GEN_PROSPECTIVE_PAYMENT_GUARD")
+
+
+def _received_payment_matches(row,guard):
+    receipts=[]
+    if guard["relation"] in ("CURRENT","EITHER"):
+        receipts.extend(row.get("own_received_course_history",[]))
+    if guard["relation"] in ("PREDECESSOR","EITHER"):
+        receipts.extend(x["received_predecessor_course"] for x in row.get("own_received_related_remunerated_history",[]))
+    for receipt in receipts:
+        course=receipt.get("course",{})
+        delivery=course.get("own_material_delivery",{})
+        due=delivery.get("wage_due");paid=delivery.get("actual_paid_model");arrears=delivery.get("wage_arrears")
+        if course.get("status")!="ELECTED_AND_ALLOCATED" or course.get("operation")!="SING":
+            continue
+        # The packet is already actor-local and source-qualified by the native owner.
+        # Refuse partial or incoherent quantities, never infer payment from work.
+        if (any(type(x) not in (int,float) or not isfinite(x) or x<0 for x in (due,paid,arrears))
+                or due<=0 or abs(due-paid-arrears)>1e-8):
+            continue
+        if (guard["result"]=="SHORTFALL" and arrears>0) or (guard["result"]=="FULL_PAYMENT" and arrears==0):
+            return True
+    return False
+
+
+def bind_prospective_policy(rules,packet):
+    prospective_policy_check(rules)
+    selected=[]
+    for rule in rules:
+        matches=[]
+        for row in packet.get("options",[]):
+            q=row["option"]
+            if row["scope"]!=rule["scope"] or q["actor"]!=packet["actor"]["id"] or q["operation"]!=rule["operation"]:
+                continue
+            paid=bool(q.get("remunerated_period_basis"))
+            if paid!=(rule["course"]=="REMUNERATED_CULTURAL"):continue
+            if any(q.get(k)!=rule[k] for k in ("source_ref","project_ref","location") if k in rule):continue
+            if "received_payment" in rule and not _received_payment_matches(row,rule["received_payment"]):continue
+            matches.append(q["option_id"])
+        # Ambiguity is non-election, not an implicit priority decision.
+        if len(matches)==1 and matches[0] not in selected:selected.append(matches[0])
+    return selected
+
+
 def policy_check(policy):
-    require(exact_keys(policy,(),("actions","formation","expression","private_rehearsal","private_comparison","nondeclarative_representation")),"GEN_POLICY_SHAPE")
+    require(exact_keys(policy,(),("actions","formation","expression","private_rehearsal","private_comparison","nondeclarative_representation","prospective_courses")),"GEN_POLICY_SHAPE")
+    if "prospective_courses" in policy:prospective_policy_check(policy["prospective_courses"])
     if "nondeclarative_representation" in policy:
         require(not ({"private_rehearsal","private_comparison"}&set(policy)),"GEN_PRIVATE_SELECTION_CONFLICT")
         nondeclarative_policy_check(policy["nondeclarative_representation"])
@@ -2783,6 +2844,10 @@ class ConditionalPolicy:
         else:self.unattributed_task_counts[task]+=1
         policy=self.policies.get(actor,{})
         retro=self.rehearsal if self.rehearsal and self.rehearsal["actor"]==actor else None
+        if task=="prospective_course_election":
+            selected=bind_prospective_policy(policy.get("prospective_courses",[]),packet)
+            self.routes["checkpoint_prospective_selected" if selected else "checkpoint_prospective_abstained"]+=1
+            return {"task":task,"selected_option_ids":selected}
         if task=="family_pathway_selection":
             require(self.family_choice is not None,"GEN_UNPLANNED_FAMILY_SELECTION")
             chosen=self.family_choice["pathway_id"]
@@ -3338,6 +3403,10 @@ class ModernDevelopmentOwner:
         if p.interval is not None:
             require(exact_keys(p.interval,("mode","span")) and p.interval["mode"]=="ACTUAL" and
                     type(p.interval["span"]) is int and 1<=p.interval["span"]<=3650,"GEN_INTERVAL")
+        electing=[a for a,policy in c["policies"].items() if "prospective_courses" in policy]
+        if electing:
+            require(len(electing)<=16 and p.operation=="CONTINUE_ACTOR_LIFE" and p.interval is not None
+                    and (self.qualified_interval_cuts or p.interval["span"]<=30),"GEN_PROSPECTIVE_INTERVAL")
         if "period_ref" in c:
             require(p.interval is not None and c["period_ref"] in self.period_catalog,"GEN_PERIOD_REF")
         if "next_analytic_reads" in c:
@@ -3410,7 +3479,7 @@ class ModernDevelopmentOwner:
             return {"kind":kind,"status":"NOT_REALIZED_CONDITIONS_UNMET"}
         return {"kind":kind,"status":"CHILD_BORN","native":self.rt.realize_family_birth()}
 
-    def advance_interval(self,span,processes,*,birth_surface=False,principal=None):
+    def advance_interval(self,span,processes,*,birth_surface=False,principal=None,electing_actor_ids=()):
         """Reuse the joined owner's source windows and discontinuity reader.
 
         No independent calendar or invented event. Passive boundaries are
@@ -3418,8 +3487,9 @@ class ModernDevelopmentOwner:
         is held rather than silently erased by a speculative time budget.
         A planned birth is settled by the existing family operation.
         """
+        election_kw={"electing_actor_ids":list(electing_actor_ids)} if electing_actor_ids else {}
         if not self.qualified_interval_cuts:
-            out=self.rt.background(span,processes=processes)
+            out=self.rt.background(span,processes=processes,**election_kw)
             return [out],[latest_native_event(self.rt)]
         from um_sorok_organism.continuity_clock import (
             qualify_mixed_history_schedule,qualified_recurrent_interval,next_discontinuity,MAX_HORIZON)
@@ -3430,7 +3500,7 @@ class ModernDevelopmentOwner:
         receipts=[];events=[]
         while world["clock"]<target:
             clock=world["clock"]
-            end,active=qualified_recurrent_interval(world,schedule,clock,min(target,clock+MAX_HORIZON))
+            end,active=qualified_recurrent_interval(world,schedule,clock,min(target,clock+(min(30,MAX_HORIZON) if electing_actor_ids else MAX_HORIZON)))
             boundary=next_discontinuity(world,self.rt.ledger.actors(),end-clock)
             if boundary:
                 kind=boundary["kind"];at=boundary["at"]
@@ -3441,7 +3511,7 @@ class ModernDevelopmentOwner:
                             "GEN_DUE_OCCASION_REQUIRES_EXPLICIT_SURFACE")
                 end=at
             require(end>clock,"GEN_ZERO_INTERVAL")
-            out=self.rt.background(end-clock,processes=active)
+            out=self.rt.background(end-clock,processes=active,**election_kw)
             evt=latest_native_event(self.rt)
             require(evt["id"]==out["receipt"] and evt["clock"]==end,"GEN_NATIVE_INTERVAL_RECEIPT")
             receipts.append(out);events.append(evt);world=self.rt.ledger.world(self.rt.world_id)[1]
@@ -3495,15 +3565,17 @@ class ModernDevelopmentOwner:
             self.db.commit()
             interval=None;interval_events=[]
             c=p.circumstances
-            if span:
-                intervals,interval_events=self.advance_interval(span,detached(self.period_catalog.get(c.get("period_ref"),[])),
-                    birth_surface=p.operation=="REALIZE_FAMILY_BIRTH",principal=p.participants[0])
-                interval=intervals[0] if len(intervals)==1 else {"segments":intervals}
-                require(interval_events[-1]["clock"]==expected.clock+span,"GEN_INTERVAL_RECEIPT_CLOCK")
             policy=ConditionalPolicy(c["policies"],c.get("rehearsal"),c.get("family"))
             old=self.rt.semantic
             step_event=None;out=None;family_result=None
+            electing=sorted(a for a,v in c["policies"].items() if "prospective_courses" in v)
             try:
+                if electing:self.rt.semantic=ValidatingSemanticService(policy)
+                if span:
+                    intervals,interval_events=self.advance_interval(span,detached(self.period_catalog.get(c.get("period_ref"),[])),
+                        birth_surface=p.operation=="REALIZE_FAMILY_BIRTH",principal=p.participants[0],electing_actor_ids=electing)
+                    interval=intervals[0] if len(intervals)==1 else {"segments":intervals}
+                    require(interval_events[-1]["clock"]==expected.clock+span,"GEN_INTERVAL_RECEIPT_CLOCK")
                 self.rt.semantic=ValidatingSemanticService(policy)
                 if p.operation=="CONTINUE_ACTOR_LIFE":
                     out=self.rt.step(p.participants[0]) # no injected action, target or coactor
