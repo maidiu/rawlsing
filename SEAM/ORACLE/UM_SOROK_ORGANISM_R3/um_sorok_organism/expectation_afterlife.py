@@ -1701,14 +1701,27 @@ def _lived_affect_basis(owner,receipt,kind,sign=None,comparison=None,parent=None
             source=exercised_preproject_recovery_source(a,e['event_ref'],e['experience_ref'],sign)
             if not source:return None
             b['preproject_recovery_exercise']=source
-    elif kind=='RECEIVED_PARTICULAR_CARE':
+    elif kind in ('RECEIVED_PARTICULAR_CARE','RECONSTITUTED_PARTICULAR_CARE'):
         from .historical_received_care_affect import received_care_affect_source
-        if comparison is not None or parent is not None or household_course is not None:return None
+        if comparison is not None or household_course is not None:return None
+        if (kind=='RECEIVED_PARTICULAR_CARE')!=(parent is None):return None
         source=received_care_affect_source(a,p,e,sign)
         if not source:return None
         b['received_care_affect_source']=source
         b['received_care_affect_scope']={'giver_ref':source['giver_ref'],'location':source['location']}
         b['cue_terms']=['coactor_present',source['giver_ref']]
+        if kind=='RECONSTITUTED_PARTICULAR_CARE':
+            # A new bodily encounter, not remote activation or recognition
+            # inferred from a move, can make an earlier valuation an object.
+            f=a.get('forms',{}).get(parent);old=(f or {}).get('lived_affect',{}).get('basis',{})
+            scope=old.get('received_care_affect_scope')
+            if (old.get('source_kind') not in ('RECEIVED_PARTICULAR_CARE','RECONSTITUTED_PARTICULAR_CARE')
+                    or not scope or scope.get('giver_ref')!=source['giver_ref']
+                    or scope.get('location')==source['location'] or old.get('clock',e['clock'])>=e['clock']):return None
+            b['cross_setting_care_reconstitution']={'prior_scope':copy(scope),
+                'prior_care_source_digest':digest(old['received_care_affect_source']),
+                'new_care_source_digest':digest(source),
+                'not_remote_recruitment_identity_recognition_or_new_care_right':True}
     elif kind=='ADDRESSED_SELF_ENCOUNTER':
         from .historical_private_self import addressed_self_affect_source
         if comparison is not None or parent is not None or household_course is not None:return None
@@ -1791,8 +1804,10 @@ def _lived_affect_basis(owner,receipt,kind,sign=None,comparison=None,parent=None
         b['object_affect_constitution']=_lived_affect_object(a,f)
         care=old.get('received_care_affect_scope')
         if care is not None:
-            if (care.get('location')!=e['location'] or not any(q.get('kind')=='coactor_present' and q.get('source_actor')==care.get('giver_ref') for q in p.get('lived_affect_signs_analytic_only',[]))):return None
-            b['received_care_affect_scope']=copy(care)
+            if kind!='RECONSTITUTED_PARTICULAR_CARE':
+                if (care.get('location')!=e['location'] or not any(q.get('kind')=='coactor_present' and q.get('source_actor')==care.get('giver_ref') for q in p.get('lived_affect_signs_analytic_only',[]))):return None
+                b['received_care_affect_scope']=copy(care)
+            elif care.get('giver_ref')!=b['received_care_affect_scope']['giver_ref']:return None
         social=old.get('addressed_self_affect_scope')
         if social is not None:
             # The distinct remembered-address route has actual selected
@@ -1914,6 +1929,11 @@ def possible_lived_affects(actor,experience,event_ref,selected=None,private_comp
         for c in experience.get('perceived_cues',[]):
             if c.get('kind') in ('performed_care','performed_feed'):
                 append(_lived_affect_basis(actor,receipt,'RECEIVED_PARTICULAR_CARE',sign=c.get('id')))
+                # New actual received care is the typed bridge, not prior
+                # recruitment at a location where the old form is dormant.
+                for old in reversed(list(actor['forms'].values())[-16:]):
+                    if old.get('lived_affect') and lived_affect_standing(actor,old):
+                        append(_lived_affect_basis(actor,receipt,'RECONSTITUTED_PARTICULAR_CARE',sign=c.get('id'),parent=old['id']))
     # Own private articulation entering actual social life can become a
     # new affective concern without requiring a revision of the self.
     if experience.get('own_action') is None and experience.get('status')=='OBSERVED':
