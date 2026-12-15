@@ -483,6 +483,8 @@ def exercised_power_instructions(task,packet,*,indexed=False):
 _CONCERN_AUGMENT_GRAMMAR={
     "WORK_CARE_CONCERN":
         "WORK and CARE; at least one tendency, no undertaking.",
+    "RECURRENT_WORK_CARE_CONCERN":
+        "WORK and CARE; at least one tendency, no undertaking. Three actual ordered courses with the same work, care and recipient; retain all five earlier episodes and the fresh care receipt. No automatic resolution.",
     "CROSS_SETTING_CONCERN":
         "SING; no undertaking, no shared group motive.",
     "RECOVERY_CONCERN":
