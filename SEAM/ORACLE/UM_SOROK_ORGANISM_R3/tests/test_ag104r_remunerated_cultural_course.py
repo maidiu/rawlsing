@@ -995,7 +995,7 @@ class RemuneratedCulturalCourse(unittest.TestCase):
                     after=r.ledger.world()[1]
                     if prospective_affect=='checkpoint':self.assertEqual(after['public_history'][:len(ww['public_history'])],ww['public_history'])
                     else:self.assertEqual(after['public_history'],ww['public_history'])
-                    wages=after['wage_labor_periods'][len(ww['wage_labor_periods']):]
+                    wages=after.get('wage_labor_periods',[])[len(ww.get('wage_labor_periods',[])):]
                     self.assertEqual(len(wages),int(mode=='affect_shortfall_approach'))
                     if wages:
                         self.assertEqual(wages[0]['source_ref'],ref)
