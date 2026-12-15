@@ -189,3 +189,9 @@ Next Medium after allowance recovery · compare adaptive individual and shared m
 ### Measurement costs · 7c1a086
 
 Two generated comparisons passed in 19.56 s. Publisher-only seconds sampled for adaptive vs shared were 0.348 vs 0.384 and 0.700 vs 0.399. Cell counts 4 vs 32 and 20 vs 32. A single 16-cell job also sufficed on both. Zero fresh budget reused the smaller retained answer and left uncovered shifted branches unresolved. A missing sufficient offer stayed separate. A deliberately wrong risk set consumed 8 cells without admission and left a valid 4-cell fallback in a 12-cell run (focused test passed in 4.04 s). All scope limits in README apply. Next improve joint planning under several job and cell constraints, retaining fresh re-evaluation after each return.
+
+### CURRENT · multi-job measurement planning · Medium
+
+Verified code 10c66d96d0b70895878c40edacc70cd0b8f26f1c. See README final two sections. Under 2 jobs and 24 cells, choosing ABCD immediately covers four and can reach five. ABE plus CDF covers six in 16 cells. Exact optimization matched brute force under six further budgets. This is a containment guarantee only. At 2062a0e the full run stopped after 30 passes because the new spend field made a 32-cell result differ from its zero-cost replay. The fix excludes only spend from evidence equality and asserts both charges. At 10c66d9 all 52 tests in test_formation through test_succession passed in 88.37 s, 89.19 wall, 356147200 bytes maximum RSS. The other eight test files are a separate batch.
+
+Next Medium after recovery · address jointly informative margins missed by containment alone using families.separate_each and retained full-case constraints. Preserve counterexamples when two individually insufficient margins together still leave a higher-order contrast open. Compare actual material costs. Generated scope only, no native or independent qualification. R2 remains open.
