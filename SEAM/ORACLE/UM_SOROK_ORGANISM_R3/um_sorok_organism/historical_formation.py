@@ -92,6 +92,12 @@ def freeze_formation_courses(actor,situated):
                      'not_policy_reason_or_self_knowledge':True}
                 meaning=_formed_course_semantic_witness(f)
                 if meaning is not None:row['semantic_substance_at_choice']=meaning
+                from .activity import project_refunctioning_at_choice
+                project=_unique([p for p in actor.get('projects',[]) if p.get('id')==pid])
+                if project is None:continue
+                revision=project_refunctioning_at_choice(project,fid,option['action'],situated['clock'])
+                if revision is False:continue
+                if revision is not None:row['project_refunctioning_at_choice']=revision
                 if row not in rows:rows.append(row)
     return rows
 
@@ -159,12 +165,18 @@ def exercised_formation_source_rows(owner,form,location,before_clock,episode_ref
                 and digest(l)==w.get('link_digest')])
             p=_unique([p for p in projects if p.get('id')==pid])
             if not link or not p or not performed_episode(view,ep):continue
+            from .activity import project_refunctioning_at_choice
+            revision=project_refunctioning_at_choice(p,fid,op,w['at_choice_clock'])
+            if revision is False or w.get('project_refunctioning_at_choice')!=revision:continue
+            qualified=_get(owner,'qualified_project_refunctioning_refs')
+            if revision is not None and qualified is not None and revision['basis_ref'] not in qualified:continue
             own=_unique([a for a in p.get('operational_history',[]) if a.get('event')==ev
                 and a.get('project')==pid and a.get('operation')==op and a.get('performed_status')=='PERFORMED'
                 and a.get('selected_at_actor_attempt') is True and a.get('intent_attribution')==purpose])
             felt=_unique([a for a in p.get('lived_attempt_history',[]) if a.get('event')==ev
                 and a.get('project')==pid and a.get('attempted_operation')==op and a.get('felt')=='SOMATIC_ATTEMPT_ONLY'])
             if not own or not felt:continue
+            if revision is not None and (own.get('practical_object')!=revision['object'] or own.get('motive_hypothesis')!=revision['motive']):continue
             received=sorted(set(felt.get('accessible_cue_refs',[])) & set(path.get('received_cue_refs',[]))
                             & set(ep.get('received_sign_refs',[])))
             if not received:continue
@@ -178,6 +190,7 @@ def exercised_formation_source_rows(owner,form,location,before_clock,episode_ref
                 meaning=w['semantic_substance_at_choice']
                 if not _valid_formed_course_semantic_witness(meaning):continue
                 b['semantic_substance_at_choice']=copy(meaning)
+            if revision is not None:b['project_refunctioning_at_choice']=copy(revision)
             rows.append((ep['clock'],{'id':stable_id('exercised_formation_source',b),**b}))
     return [r for _,r in sorted(rows,key=lambda x:(x[0],x[1]['id']),reverse=True)]
 
@@ -736,6 +749,8 @@ def _exercise_received_features(owner,use):
 def _project_acquisition_mediation(row,via):
     if via is not None:
         row['mediating_exercise_ref']=via.get('id')
+        if isinstance(via.get('project_refunctioning_at_choice'),dict):
+            row['refunctioned_undertaking_at_mediation']=copy(via['project_refunctioning_at_choice'])
         meaning=via.get('semantic_substance_at_choice')
         if _valid_formed_course_semantic_witness(meaning):
             row['semantic_substance_at_mediation']={'content':meaning['content'][:512],
@@ -762,6 +777,14 @@ def _exercised_apprehension_ancestry_offer(owner,form):
         if not isinstance(fid,str) or fid in seen:continue
         seen.add(fid)
         b=node.get('historical_formation') or {}
+        for use in b.get('exercised_formation_uses',[]):
+            if not isinstance(use.get('project_refunctioning_at_choice'),dict):continue
+            if len(out)>=4:truncated=True;break
+            out.append(_project_acquisition_mediation({'acquired_form_ref':fid,
+                'source_kind':'ACTUALLY_EXERCISED_REFUNCTIONED_UNDERTAKING',
+                'source_episode_ref':use['episode_ref'],'exercise_use_ref':use['id'],
+                'location':use['location'],'refunctioned_undertaking_at_exercise':copy(use['project_refunctioning_at_choice']),
+                'exercised_ancestry_depth':depth},via))
         source=b.get('exercised_cultural_inquiry_use')
         if (isinstance(source,dict)
                 and b.get('exercised_cultural_inquiry_source_ref')==source.get('id')
@@ -901,6 +924,7 @@ def _exercise_ingredient_offer(owner,form,use):
             'acquisition_source_form_refs':copy(b.get('source_form_refs',[])),
             'acquisition_exercised_use_refs':[q['id'] for q in b.get('exercised_formation_uses',[])],
             'exercised_project_ref':use.get('project_ref'),
+            **({'refunctioned_undertaking_at_exercise':copy(use['project_refunctioning_at_choice'])} if 'project_refunctioning_at_choice' in use else {}),
             'exercise_received_signs':received,
             'exercise_anchor_sign_refs':copy(use['received_sign_refs']),
             **({'acquisition_apprehension_ancestry':apprehension} if apprehension is not None else {}),
@@ -941,6 +965,8 @@ def _exercise_ingredient_signature(use,ingredient):
                           'tags':sorted({t.casefold() for t in s.get('tags',[]) if isinstance(t,str)})})
                   for s in ingredient['exercise_received_signs']})
     meaning=ingredient.get('semantic_substance_at_exercise')
+    revision=ingredient.get('refunctioned_undertaking_at_exercise')
+    if revision is not None:meaning={'form_meaning':meaning,'refunctioned_undertaking':revision}
     return (use.get('project_ref'),use.get('operation'),tuple(signs),
             digest(meaning) if meaning is not None else None)
 
@@ -1011,7 +1037,7 @@ def possible_exercised_formation_sources(actor,experience,event_ref):
                             f['historical_formation'].get('activity_refs'))
         seen={}
         for q in rows:
-            if not legacy_project and q.get('use_kind')!='EXPLICIT_PROJECT_FREE_FORM_EXERCISE':continue
+            if not legacy_project and q.get('use_kind')!='EXPLICIT_PROJECT_FREE_FORM_EXERCISE' and not q.get('project_refunctioning_at_choice'):continue
             loc=q['location'];key=(loc,q.get('use_kind'))
             ingredient=_exercise_ingredient_offer(actor,f,q)
             sig=_exercise_ingredient_signature(q,ingredient)
@@ -1062,6 +1088,8 @@ def world_qualified_formation_view(world,actor):
           'co_regulation_orientations':projected_regulation_orientations(world,actor)}
     from .slow_recurrence import qualified_symbolic_participation_world_refs
     view['qualified_symbolic_participation_world_refs']=qualified_symbolic_participation_world_refs(world,view)
+    from .activity import qualified_project_refunctioning_refs
+    view['qualified_project_refunctioning_refs']=qualified_project_refunctioning_refs(world,actor,view=view)
     return view
 
 

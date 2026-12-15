@@ -32,7 +32,7 @@ class CompoundProduction(unittest.TestCase):
                     if mode not in ('reciprocal_reorient_omit','reciprocal_reorient_refunction_omit'):out['historical_form_exercise_ref']=q['id']
                     return out
                 elif aid=='worker':
-                    op,pid={'care_origin':('CARE','care'),'care_use':('CARE','care'),'work_origin':('MAKE_OBJECT','work'),'work_use':('MAKE_OBJECT','work'),'receive':('MAKE_OBJECT','work'),'produce':('MAKE_OBJECT','new-work'),'blocked_produce':('MAKE_OBJECT','new-work'),'return':('REST',None),'refunction_later':('REST','new-work'),'reorient_care':('CARE','care'),'reorient_later':('CARE','care'),'material_reconstitute':('CARE','care'),'material_further_exercise':('CARE','care')}.get(phase,('WAIT',None))
+                    op,pid={'care_origin':('CARE','care'),'care_use':('CARE','care'),'work_origin':('MAKE_OBJECT','work'),'work_use':('MAKE_OBJECT','work'),'receive':('MAKE_OBJECT','work'),'produce':('MAKE_OBJECT','new-work'),'blocked_produce':('MAKE_OBJECT','new-work'),'return':('REST',None),'refunction_later':('REST','new-work'),'refunction_descendant':('ORIENT',None),'reorient_care':('CARE','care'),'reorient_later':('CARE','care'),'material_reconstitute':('CARE','care'),'material_further_exercise':('CARE','care')}.get(phase,('WAIT',None))
                     if phase=='refunction_later' and not any('FORM_LINK:return-after-making' in q.get('recruitment_basis',[]) for o in p['options'] for q in o.get('project_courses',[]) if q['project_id']==pid):return {'task':task,'action':'WAIT'}
                     if phase=='material_further_exercise' and not any('FORM_LINK:care-in-altered-world' in q.get('recruitment_basis',[]) for o in p['options'] for q in o.get('project_courses',[]) if q['project_id']==pid):return {'task':task,'action':'WAIT'}
                     if phase in ('reorient_later','material_reconstitute') and not any('FORM_LINK:care-after-obstruction' in q.get('recruitment_basis',[]) for o in p['options'] for q in o.get('project_courses',[]) if q['project_id']==pid):return {'task':task,'action':'WAIT'}
@@ -107,6 +107,15 @@ class CompoundProduction(unittest.TestCase):
                         bad=deepcopy(choice);bad['formation']['rules'][0]['augment']['means']=['MAKE_OBJECT']
                         with self.assertRaises(ValueError):policy_check(bad)
                         cs=compiled.propose('development',p)['candidates']
+            if aid=='worker' and phase=='refunction_descendant':
+                rows=[q for q in p.get('historically_exercised_formation_sources',[]) if q['source_form_ref']=='return-after-making' and q.get('historical_ingredient',{}).get('refunctioned_undertaking_at_exercise')]
+                self.assertEqual(len(rows),1);q=rows[0];revision=q['historical_ingredient']['refunctioned_undertaking_at_exercise']
+                self.assertEqual(revision['project_ref'],'new-work');self.assertEqual(revision['previous_operation'],'MAKE_OBJECT');self.assertEqual(revision['operation'],'REST')
+                self.assertEqual(revision['previous_object'],'further usable things');self.assertNotEqual(revision['object'],revision['previous_object'])
+                self.assertNotIn('occurrence_digest',str(revision));s['revision_at_exercise']=revision
+                sign=next(x for x in e['perceived_cues'] if x['kind']=='performed_orient' and x.get('source_actor')==aid)
+                v={'form':{'id':'refunctioned-attention','kind':'PRACTICE','content':'A changed undertaking can organize attention to what is still possible.','cues':['performed_orient'],'enables':['ORIENT'],'scope':{'locations':['workshop']}},'receiving_signs':[{'id':sign['id']}],'additional_ingredient_matches':[]}
+                exercised_power_meaning_check('EXERCISED_FORM_CONTINUATION',v);c=exercised_power_candidate('EXERCISED_FORM_CONTINUATION',q,v,p);self.assertIsNotNone(c);cs=[c]
             if aid=='worker' and phase=='reorient_care':
                 rows=[q for q in p.get('historically_exercised_formation_sources',[]) if q['source_form_ref']=='return-after-making']
                 self.assertEqual(len(rows),int(mode!='reciprocal_reorient_omit'))
@@ -241,7 +250,7 @@ class CompoundProduction(unittest.TestCase):
                 z=r.step('worker');self.assertEqual((z['attempt'],z['status']),('REST','PERFORMED'))
                 if refunction:
                     a=r.ledger.actor('worker')[1];w=r.ledger.world()[1];p=next(q for q in a['projects'] if q['id']=='new-work')
-                    selected=mode in ('reciprocal_reorient_refunction','reciprocal_reorient_refunction_carrier');self.assertEqual('historical_refunctioning' in p,selected)
+                    selected=mode in ('reciprocal_reorient_refunction','reciprocal_reorient_refunction_carrier','reciprocal_reorient_refunction_recursive');self.assertEqual('historical_refunctioning' in p,selected)
                     self.assertEqual(p['means'],['REST'] if selected else ['MAKE_OBJECT'])
                     self.assertTrue(any(q['operation']=='MAKE_OBJECT' and q['performed_status']=='BLOCKED' for q in p['operational_history']))
                     if selected:
@@ -259,7 +268,20 @@ class CompoundProduction(unittest.TestCase):
                         cut=deepcopy(a);q=next(q for q in cut['projects'] if q['id']=='new-work');q.pop('historical_refunctioning');self.assertNotIn('new-work',[q['id'] for q in eligible_activities(materialize(cut,w),['compound','return-after-making'],actor_access(cut,w))])
                     r.close();r=reopen();s['phase']='refunction_later';z=r.step('worker');self.assertEqual((z['attempt'],z['status']),('REST' if selected else 'WAIT','PERFORMED'))
                     a=r.ledger.actor('worker')[1];p=next(q for q in a['projects'] if q['id']=='new-work')
-                    self.assertEqual(sum(q['operation']=='REST' for q in p['operational_history']),int(selected));self.assertTrue(r.verify()['valid']);return
+                    self.assertEqual(sum(q['operation']=='REST' for q in p['operational_history']),int(selected));self.assertTrue(r.verify()['valid'])
+                    if mode=='reciprocal_reorient_refunction_recursive':
+                        r.close();r=reopen();s['phase']='refunction_descendant';z=r.step('worker');self.assertEqual((z['attempt'],z['status']),('ORIENT','PERFORMED'))
+                        a=r.ledger.actor('worker')[1];w=r.ledger.world()[1];f=a['forms']['refunctioned-attention'];self.assertTrue(historical_form_standing(world_qualified_formation_view(w,a),f))
+                        u=f['historical_formation']['exercised_formation_uses'][0];self.assertEqual(u['project_refunctioning_at_choice'],s['revision_at_exercise'])
+                        from um_sorok_organism.historical_formation import _exercised_apprehension_ancestry_offer
+                        rows=_exercised_apprehension_ancestry_offer(a,f)['sources'];self.assertEqual(next(q for q in rows if q['source_kind']=='ACTUALLY_EXERCISED_REFUNCTIONED_UNDERTAKING')['refunctioned_undertaking_at_exercise'],s['revision_at_exercise'])
+                        cut=deepcopy(a);p=next(q for q in cut['projects'] if q['id']=='new-work');p['history']=[h for h in p['history'] if 'historical_refunctioning' not in h]
+                        self.assertFalse(historical_form_standing(cut,f));self.assertTrue(historical_form_standing(cut,cut['forms']['return-after-making']))
+                        cut=deepcopy(w);p=next(q for q in a['projects'] if q['id']=='new-work');ref=p['historical_refunctioning']['basis']['receiving_occurrence']['own_sign_ref']
+                        cut['public_history']=[q for q in cut['public_history'] if q.get('primary_occurrence_cue_ref')!=ref]
+                        self.assertFalse(historical_form_standing(world_qualified_formation_view(cut,a),f));self.assertTrue(historical_form_standing(world_qualified_formation_view(cut,a),a['forms']['return-after-making']))
+                        self.assertTrue(r.verify()['valid'])
+                    return
                 # The worker's original workshop project remains; movement is not inferred from the new form.
                 s['phase']='quiet';self.assertEqual(r.step('worker',requested_action='MOVE',object_ref='home')['status'],'PERFORMED')
                 s['phase']='reorient_care';z=r.step('worker');self.assertEqual((z['attempt'],z['status']),('CARE','PERFORMED'))
@@ -350,3 +372,6 @@ class CompoundProduction(unittest.TestCase):
     def test_obstruction_formed_exercise_refunctions_same_historical_project(self):
         for mode in ('reciprocal_reorient_refunction','reciprocal_reorient_refunction_decline','reciprocal_reorient_refunction_omit','reciprocal_reorient_refunction_forge','reciprocal_reorient_refunction_carrier'):
             with self.subTest(mode=mode),TemporaryDirectory() as d:self.arm(Path(d)/'life',mode)
+
+    def test_refunctioned_project_exercise_becomes_further_formation(self):
+        with TemporaryDirectory() as d:self.arm(Path(d)/'life','reciprocal_reorient_refunction_recursive')

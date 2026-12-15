@@ -96,6 +96,7 @@ def materialize(actor,world):
     from .slow_recurrence import qualified_symbolic_participation_world_refs
     symbolic_world_refs=qualified_symbolic_participation_world_refs(world,projected)
     projected['qualified_symbolic_participation_world_refs']=symbolic_world_refs
+    projected['qualified_project_refunctioning_refs']=qualified_project_refunctioning_refs(world,actor,view=projected)
     world_rels=[copy(v) for v in world['relations'].values() if actor['id'] in v.get('participants',[])]
     return Constitution(actor=actor['id'],clock=world['clock'],body=copy(actor['body']),
         role=actor['role'],age_days=actor['age_days'],
@@ -117,7 +118,7 @@ def materialize(actor,world):
         fictional_practice_period_refs=copy(actor.get('fictional_practice_period_refs',[])),
         qualified_aggregate_practice_world_refs=world_refs,
         qualified_exact_composition_world_refs=exact_composition_refs,
-        qualified_project_refunctioning_refs=qualified_project_refunctioning_refs(world,actor),
+        qualified_project_refunctioning_refs=projected['qualified_project_refunctioning_refs'],
         qualified_collective_interruption_refs=interruption_refs,
         qualified_material_course_refs=material_course_refs,
         qualified_household_cargo_course_refs=household_refs,

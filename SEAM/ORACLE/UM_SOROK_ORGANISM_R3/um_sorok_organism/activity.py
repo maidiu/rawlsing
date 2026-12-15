@@ -389,7 +389,7 @@ def possible_ordinary_context_transfers(actor,experience,event_ref,*,world=None)
     return out[:3]
 
 
-def _refunctioning_source(world,actor,project,form,event,experience_ref):
+def _refunctioning_source(world,actor,project,form,event,experience_ref,*,view=None):
     """A prior undertaking's actual obstruction and later elected local means.
 
     Bounded to the ordinary, unaddressed historical undertaking owner. Typed
@@ -411,7 +411,7 @@ def _refunctioning_source(world,actor,project,form,event,experience_ref):
                  'newly_composed_means','exercised_affect_source_ref','exercised_coregulation_source_ref','exercised_cultural_inquiry_source_ref'))
             or not any(q.get('project_ref')==project['id'] and q.get('source_form_ref')==old['id']
                        for q in h.get('exercised_formation_uses',[]))):return None
-    view=world_qualified_formation_view(world,actor)
+    if view is None:view=world_qualified_formation_view(world,actor)
     if not historical_form_standing(view,form) or not historical_form_standing(view,old):return None
     ep=[q for q in actor.get('lived_genesis_episodes',[]) if q.get('event_ref')==event and q.get('experience_ref')==experience_ref]
     if len(ep)!=1 or type(ep[0].get('clock')) is not int:return None
@@ -478,24 +478,78 @@ def admit_historical_project_refunctioning(world,actor,experience,event_ref,cand
     return receipt
 
 
-def qualified_project_refunctioning_refs(world,actor):
-    out=[]
+def _retained_project_refunctionings(project):
+    """Existing project history, not its current mutable purpose."""
+    return [h['historical_refunctioning'] for h in project.get('history',[])
+            if isinstance(h.get('historical_refunctioning'),dict)]
+
+
+def _refunctioning_receipt_local(project,receipt):
+    if not isinstance(receipt,dict) or set(receipt)!={'id','basis','previous','revised','grade'} or receipt.get('grade')!=GRADE:return False
+    b=receipt.get('basis');previous=receipt.get('previous');revised=receipt.get('revised')
+    if (not isinstance(b,dict) or b.get('project_ref')!=project.get('id') or not isinstance(b.get('receiving_use'),dict)
+            or any(type(b.get(k)) is not str or not b[k] for k in ('id','actor','project_ref','source_form_ref','old_form_ref',
+                'blocked_operation','old_object','operation','location','receiving_event_ref','receiving_experience_ref'))
+            or not (b.get('old_motive') is None or isinstance(b.get('old_motive'),str))
+            or b['blocked_operation']==b['operation']
+            or type(b['receiving_use'].get('as_of_clock')) is not int or b.get('id')!=stable_id('historical_project_refunctioning',{k:v for k,v in b.items() if k!='id'})
+            or receipt['id']!=stable_id('project_refunctioning_receipt',{k:v for k,v in receipt.items() if k!='id'})
+            or previous!={'object':b.get('old_object'),'motive':b.get('old_motive'),'means':[b.get('blocked_operation')],'status':'active'}
+            or not isinstance(revised,dict) or set(revised)!={'object','motive','means','status'}
+            or revised.get('means')!=[b.get('operation')] or revised.get('status')!='active'
+            or any(type(revised.get(k)) is not str or not revised[k].strip() or len(revised[k])>512 for k in ('object','motive'))
+            or revised['object']==previous['object']):return False
+    return len([h for h in project.get('history',[]) if h.get('event')==b.get('receiving_event_ref')
+                and h.get('experience_ref')==b.get('receiving_experience_ref') and h.get('actor')==b.get('actor')
+                and h.get('historical_refunctioning')==receipt])==1
+
+
+def project_refunctioning_at_choice(project,form_ref,operation,clock):
+    """As-of historical meaning of a selected project course.
+
+    None is genuinely pre-revision, False is malformed or mismatched.
+    Do not use today's mutable purpose to reinterpret an earlier operation.
+    """
+    if type(clock) is not int:return False
+    revisions=_retained_project_refunctionings(project)
+    if any(not _refunctioning_receipt_local(project,r) for r in revisions):return False
+    rows=[r for r in revisions if r['basis']['receiving_use']['as_of_clock']<=clock+1]
+    # as_of_clock = receiving episode clock + 1; a future selected action
+    # has choice clock >= the already settled receiving episode clock.
+    if not rows:return None
+    last=max(r['basis']['receiving_use']['as_of_clock'] for r in rows)
+    rows=[r for r in rows if r['basis']['receiving_use']['as_of_clock']==last]
+    if len(rows)!=1:return False
+    r=rows[0];b=r['basis']
+    if b.get('source_form_ref')!=form_ref or b.get('operation')!=operation:return False
+    return {'receipt_ref':r['id'],'basis_ref':b['id'],'project_ref':project['id'],
+        'source_form_ref':form_ref,'previous_object':r['previous']['object'],
+        'previous_motive':r['previous']['motive'],'previous_operation':b['blocked_operation'],
+        'object':r['revised']['object'],'motive':r['revised']['motive'],'operation':operation,
+        'not_a_conscious_reason_or_new_permission':True}
+
+
+def qualified_project_refunctioning_refs(world,actor,*,view=None):
+    # The common view supplies exact composition standing first, then
+    # builds these historical receipts in temporal order. Avoid recursive
+    # reconstruction of the whole view from a later project exercise.
+    if view is None:
+        from .historical_formation import world_qualified_formation_view
+        return world_qualified_formation_view(world,actor)['qualified_project_refunctioning_refs']
+    out=[];rows=[]
     for p in actor.get('projects',[]):
-        r=p.get('historical_refunctioning')
-        if not isinstance(r,dict):continue
-        if r.get('id')!=stable_id('project_refunctioning_receipt',{k:v for k,v in r.items() if k!='id'}):continue
-        b=r.get('basis') or {};f=actor.get('forms',{}).get(b.get('source_form_ref'))
-        if len([h for h in p.get('history',[]) if h.get('event')==b.get('receiving_event_ref') and h.get('experience_ref')==b.get('receiving_experience_ref') and h.get('actor')==actor['id'] and h.get('historical_refunctioning')==r])!=1:continue
-        if not f or _refunctioning_source(world,actor,p,f,b.get('receiving_event_ref'),b.get('receiving_experience_ref'))!=b:continue
-        previous=r.get('previous');revised=r.get('revised')
-        if (not isinstance(previous,dict) or previous!={'object':b['old_object'],'motive':b['old_motive'],'means':[b['blocked_operation']],'status':'active'}
-                or not isinstance(revised,dict) or revised.get('means')!=[b['operation']] or revised.get('status')!='active'
-                or set(revised)!={'object','motive','means','status'} or any(p.get(k)!=v for k,v in revised.items())):continue
+        for receipt in _retained_project_refunctionings(p):
+            if _refunctioning_receipt_local(p,receipt):rows.append((p,receipt))
+    rows.sort(key=lambda q:(q[1]['basis']['receiving_use']['as_of_clock'],q[1]['id']))
+    for p,r in rows:
+        b=r['basis'];f=actor.get('forms',{}).get(b.get('source_form_ref'))
+        if not f or _refunctioning_source(world,actor,p,f,b.get('receiving_event_ref'),b.get('receiving_experience_ref'),
+                view={**view,'qualified_project_refunctioning_refs':out})!=b:continue
         if len([l for l in actor.get('activity_links',[]) if l.get('source')==f['id'] and l.get('target')==p['id']
                 and l.get('relation')=='RECRUITS_ACTIVITY' and l.get('contexts')==[b['location']]
                 and l.get('origin')==[b['receiving_event_ref']] and l.get('evidence')==f['historical_formation']])!=1:continue
         out.append(b['id'])
-    return out
+    return sorted(set(out))
 
 
 def eligible_activities(constitution, recruited_form_ids, encounter):
@@ -592,8 +646,9 @@ def eligible_activities(constitution, recruited_form_ids, encounter):
             and cross_setting_link_available(constitution,encounter,link)
             and work_care_link_available(constitution,encounter,link)]
         if 'historical_refunctioning' in p or any('historical_refunctioning' in h for h in p.get('history',[])):
-            b=(p.get('historical_refunctioning') or {}).get('basis',{})
-            if (b.get('id') not in (getattr(constitution,'qualified_project_refunctioning_refs',None) or [])
+            receipt=p.get('historical_refunctioning') or {};b=receipt.get('basis',{})
+            if (not _refunctioning_receipt_local(p,receipt) or any(p.get(k)!=v for k,v in receipt['revised'].items())
+                    or b.get('id') not in (getattr(constitution,'qualified_project_refunctioning_refs',None) or [])
                     or b.get('location')!=encounter.location):continue
             recruiting=[l for l in recruiting if l.get('source')==b.get('source_form_ref')]
             if not recruiting:continue
