@@ -1476,6 +1476,57 @@ def _care_lifecycle_source(actor,motif,event,experience_ref,previous):
             'clock':rows[0]['clock']}
 
 
+def _care_scope_at_event(actor,form,event):
+    """Historical target scope at a unique actual event, not current access.
+
+    Read the existing prior_scopes history. No same-event candidate order is
+    invented; old unanchored modeled scope generalization cannot certify a
+    reconstructed cut. No scope is written back into the living form.
+    """
+    paths=actor.get('evidence_paths',[])
+    positions={}
+    for i,p in enumerate(paths):
+        if isinstance(p.get('event'),str):positions.setdefault(p['event'],[]).append(i)
+    cut=positions.get(event,[])
+    current=form.get('scope');history=form.get('prior_scopes',[])
+    if len(cut)!=1 or not isinstance(history,list) or (current is not None and not isinstance(current,dict)):
+        return False,None
+    changes=form.get('changes',[])
+    if not isinstance(changes,list):return False,None
+    previous=-1;first_after=None;has_after=False
+    if history and any(isinstance(c,dict) and c.get('type')=='AGGREGATE_MODELED_SCOPE_GENERALIZATION' for c in changes):
+        return False,None
+    for index,row in enumerate(history):
+        if not isinstance(row,dict) or not isinstance(row.get('scope'),dict):return False,None
+        ranks=positions.get(row.get('event'),[])
+        if len(ranks)!=1 or ranks[0]<=previous:return False,None
+        previous=ranks[0];p=paths[previous]
+        evidence=[c for c in changes if isinstance(c,dict) and c.get('event')==row['event']
+                  and c.get('actor')==actor.get('id') and c.get('experience_ref')==p.get('experience_ref')]
+        if not evidence:return False,None
+        if 'scope_present' in row or 'new_scope' in row or 'experience_ref' in row:
+            if (type(row.get('scope_present')) is not bool or not isinstance(row.get('new_scope'),dict)
+                    or row.get('experience_ref')!=p.get('experience_ref')
+                    or not row['scope_present'] and row['scope']!={}):return False,None
+            following=history[index+1] if index+1<len(history) else None
+            if following is not None and not isinstance(following,dict):return False,None
+            after=following.get('scope') if following is not None else current
+            if row['new_scope']!=after:return False,None
+        # The old writer conserved event, but not order within the event.
+        if previous==cut[0]:return False,None
+        if previous>cut[0] and not has_after:
+            first_after=row['scope'] if row.get('scope_present',True) else None
+            has_after=True
+    return True,copy(first_after if has_after else current)
+
+
+def _care_target_constitution_basis(actor,form,event):
+    ok,scope=_care_scope_at_event(actor,form,event)
+    if not ok:return None
+    basis={k:copy(form.get(k)) for k in ('id','actor','kind','origin','evidence','enables','content')}
+    return {**basis,'scope':scope}
+
+
 def _relocated_care_lifecycle_source(actor,motif,event,experience_ref,previous):
     """The transferred recipient's own local material course can occasion
     optional dormancy or renewed significance. Never restore old authority.
@@ -1484,7 +1535,9 @@ def _relocated_care_lifecycle_source(actor,motif,event,experience_ref,previous):
     if len(motif.get('locations',[]))!=1 or len(motif.get('effects',[]))!=1:return None
     site=motif['locations'][0];effect=motif['effects'][0]
     if effect.get('mediated_action')!='FEED' or motif.get('witnessed_source_actor_ref') is not None:return None
-    target=actor.get('forms',{}).get(effect.get('target'),{});scope=target.get('scope',{})
+    target=actor.get('forms',{}).get(effect.get('target'),{})
+    ok,scope=_care_scope_at_event(actor,target,event)
+    if not ok or not isinstance(scope,dict):return None
     recipient=scope.get('counterpart')
     if scope.get('locations')!=[site] or type(recipient) is not str:return None
     if previous=='ACTIVE':
@@ -1544,7 +1597,8 @@ def _prior_feeding_form_basis(actor, motif, target, before_event):
            and 'attempt_not_completed' in p.get('received_cue_tags',[])]
     if len(later)!=1 or len(prior)!=1 or prior[0][0]>=later[0]:return None
     # Only bind constitution fields, not later legitimate changes of strength.
-    form_basis={k:copy(f.get(k)) for k in ('id','actor','kind','origin','evidence','enables','content','scope')}
+    form_basis=_care_target_constitution_basis(actor,f,before_event)
+    if form_basis is None:return None
     return {'form_ref':target,'form_digest':digest(form_basis),'attempt_event':prior[0][1]['event'],
             'attempt_path_digest':digest(prior[0][1])}
 
@@ -1590,8 +1644,9 @@ def _cross_context_feed_basis(actor,raw,effective,event,ex,last,prior_digest,tar
     earlier=[r for r in actor.get('performed_feeding_events',[]) if r.get('id')==old['source_ref']]
     if len(earlier)!=1 or earlier[0].get('recipient')==recipient:return None
     f=actor.get('forms',{}).get(target,{})
-    if (f.get('actor')!=actor['id'] or f.get('kind') not in ('PRACTICE','RELATIONAL_INVESTMENT')
-            or f.get('enables')!=['FEED'] or f.get('scope')!={'locations':[site],'counterpart':recipient}
+    ok,scope=_care_scope_at_event(actor,f,event)
+    if (not ok or f.get('actor')!=actor['id'] or f.get('kind') not in ('PRACTICE','RELATIONAL_INVESTMENT')
+            or f.get('enables')!=['FEED'] or scope!={'locations':[site],'counterpart':recipient}
             or not historical_form_standing(actor,f) or len(f.get('origin',[]))!=1):return None
     first=_held_feeding_source(actor,f['origin'][0],f.get('evidence',{}).get('experience_ref'))
     if first is None:return None
@@ -1603,7 +1658,8 @@ def _cross_context_feed_basis(actor,raw,effective,event,ex,last,prior_digest,tar
     try:validate_motif({**effective,'source_forms':new_forms,'effects':[new_effect],
                         'locations':[site],'witnessed_source_actor_ref':None},actor['forms'])
     except InvalidRelationalMotif:return None
-    form_basis={k:copy(f.get(k)) for k in ('id','actor','kind','origin','evidence','enables','content','scope')}
+    form_basis=_care_target_constitution_basis(actor,f,event)
+    if form_basis is None:return None
     return {'source':{'source_kind':'TWO_OWN_SELECTED_LOCAL_HELD_FEEDS','clock':later['clock'],
                        'earlier_home_source':old,'first_local_source':first,'later_local_source':now},
             'prior_event':last,'prior_digest':prior_digest,'previous_effect':copy(effective['effects'][0]),

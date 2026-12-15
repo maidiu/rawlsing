@@ -608,7 +608,8 @@ def _admit_in_place(actor,experience,event_ref,candidates,*,issued_relation_revi
             if not isinstance(new_scope,dict):raise InvalidDevelopment('BAD_SCOPE')
             validate_tendencies({'scope':new_scope})
             form=actor['forms'][ident]
-            form.setdefault('prior_scopes',[]).append({'scope':copy(form.get('scope',{})),'event':event_ref})
+            form.setdefault('prior_scopes',[]).append({'scope':copy(form.get('scope',{})),'event':event_ref,
+                'scope_present':'scope' in form,'new_scope':copy(new_scope),'experience_ref':experience['ref']})
             form['scope']=copy(new_scope)
             form.setdefault('changes',[]).append(evidence)
             report.append({'kind':op,'form':ident,'status':'ADMITTED_SOURCEFREE_FICTIONAL'})
