@@ -1,0 +1,109 @@
+"""Narrow test-only C API bridge to installed libz3. Not a production binding."""
+import ctypes as C
+from ctypes.util import find_library
+
+lib = C.CDLL(find_library('z3'))
+P=C.c_void_p; U=C.c_uint; I=C.c_int; B=C.c_bool; S=C.c_char_p
+
+def bind(name, restype, *argtypes):
+    f=getattr(lib,'Z3_'+name); f.restype=restype; f.argtypes=argtypes; return f
+
+mk_config=bind('mk_config',P); del_config=bind('del_config',None,P)
+mk_context=bind('mk_context',P,P); cfg=mk_config(); ctx=mk_context(cfg); del_config(cfg)
+mk_bool_sort=bind('mk_bool_sort',P,P); mk_int_sort=bind('mk_int_sort',P,P)
+bs=mk_bool_sort(ctx); ins=mk_int_sort(ctx)
+mk_symbol=bind('mk_string_symbol',P,P,S); mk_const=bind('mk_const',P,P,P,P)
+mk_true=bind('mk_true',P,P); mk_false=bind('mk_false',P,P)
+mk_int=bind('mk_int64',P,P,C.c_int64,P)
+mk_not=bind('mk_not',P,P,P); mk_and=bind('mk_and',P,P,U,C.POINTER(P)); mk_or=bind('mk_or',P,P,U,C.POINTER(P))
+mk_add=bind('mk_add',P,P,U,C.POINTER(P)); mk_sub=bind('mk_sub',P,P,U,C.POINTER(P)); mk_ite=bind('mk_ite',P,P,P,P,P)
+mk_eq=bind('mk_eq',P,P,P,P); mk_ge=bind('mk_ge',P,P,P,P); mk_implies=bind('mk_implies',P,P,P,P)
+get_bool=bind('get_bool_value',I,P,P); get_int=bind('get_numeral_int64',B,P,P,C.POINTER(C.c_int64))
+mk_solver=bind('mk_solver',P,P); inc_solver=bind('solver_inc_ref',None,P,P); dec_solver=bind('solver_dec_ref',None,P,P)
+solver_assert=bind('solver_assert',None,P,P,P); push=bind('solver_push',None,P,P); pop=bind('solver_pop',None,P,P,U)
+check=bind('solver_check_assumptions',I,P,P,U,C.POINTER(P)); get_model=bind('solver_get_model',P,P,P)
+model_inc=bind('model_inc_ref',None,P,P); model_dec=bind('model_dec_ref',None,P,P); model_eval=bind('model_eval',B,P,P,P,B,C.POINTER(P))
+reason=bind('solver_get_reason_unknown',S,P,P); mk_params=bind('mk_params',P,P); params_inc=bind('params_inc_ref',None,P,P); params_dec=bind('params_dec_ref',None,P,P)
+params_uint=bind('params_set_uint',None,P,P,P,U); solver_params=bind('solver_set_params',None,P,P,P)
+version=bind('get_full_version',S)
+
+def arr(values): return (P*len(values))(*(to_expr(x).ptr for x in values))
+
+class Expr:
+    def __init__(self,ptr):
+        if not ptr: raise RuntimeError('null Z3 AST')
+        self.ptr=ptr
+    __hash__=object.__hash__
+    def __bool__(self): raise TypeError('symbolic Boolean')
+    def __eq__(self,other): return Expr(mk_eq(ctx,self.ptr,to_expr(other).ptr))
+    def __ne__(self,other): return Not(self==other)
+    def __ge__(self,other): return Expr(mk_ge(ctx,self.ptr,to_expr(other).ptr))
+    def __le__(self,other): return to_expr(other)>=self
+    def __add__(self,other): return Expr(mk_add(ctx,2,arr([self,other])))
+    def __radd__(self,other): return self+other
+    def __sub__(self,other): return Expr(mk_sub(ctx,2,arr([self,other])))
+    def __rsub__(self,other): return Expr(mk_sub(ctx,2,arr([other,self])))
+    def as_long(self):
+        n=C.c_int64();
+        if not get_int(ctx,self.ptr,C.byref(n)): raise ValueError('not int')
+        return n.value
+
+def to_expr(x):
+    if isinstance(x,Expr): return x
+    if type(x) is bool: return Expr((mk_true if x else mk_false)(ctx))
+    if type(x) is int: return Expr(mk_int(ctx,x,ins))
+    raise TypeError(type(x))
+
+def Bool(name): return Expr(mk_const(ctx,mk_symbol(ctx,name.encode()),bs))
+def Not(x): return Expr(mk_not(ctx,to_expr(x).ptr))
+def _unpack(xs): return tuple(xs[0]) if len(xs)==1 and isinstance(xs[0],(list,tuple)) else xs
+def And(*xs):
+    xs=_unpack(xs); return Expr(mk_and(ctx,len(xs),arr(xs)))
+def Or(*xs):
+    xs=_unpack(xs); return Expr(mk_or(ctx,len(xs),arr(xs)))
+def If(x,y,z): return Expr(mk_ite(ctx,to_expr(x).ptr,to_expr(y).ptr,to_expr(z).ptr))
+def Implies(x,y): return Expr(mk_implies(ctx,to_expr(x).ptr,to_expr(y).ptr))
+def AtLeast(*args): return to_expr(sum(If(x,1,0) for x in args[:-1]))>=args[-1]
+def is_true(x): return get_bool(ctx,to_expr(x).ptr)==1
+sat,unsat,unknown=1,-1,0
+
+class Model:
+    def __init__(self,ptr): self.ptr=ptr; model_inc(ctx,ptr)
+    def __del__(self): model_dec(ctx,self.ptr)
+    def eval(self,x,model_completion=False):
+        value=P()
+        if not model_eval(ctx,self.ptr,to_expr(x).ptr,model_completion,C.byref(value)): raise RuntimeError('model_eval failed')
+        return Expr(value.value)
+
+class Solver:
+    def __init__(self):
+        self.ptr=mk_solver(ctx); inc_solver(ctx,self.ptr); self._assert=[]; self._stack=[]
+    def __del__(self): dec_solver(ctx,self.ptr)
+    def set(self,timeout):
+        p=mk_params(ctx); params_inc(ctx,p); params_uint(ctx,p,mk_symbol(ctx,b'timeout'),timeout); solver_params(ctx,self.ptr,p); params_dec(ctx,p)
+    def add(self,*xs):
+        for x in _unpack(xs):
+            x=to_expr(x); solver_assert(ctx,self.ptr,x.ptr); self._assert.append(x)
+    def assertions(self): return tuple(self._assert)
+    def push(self): push(ctx,self.ptr); self._stack.append(len(self._assert))
+    def pop(self): pop(ctx,self.ptr,1); self._assert=self._assert[:self._stack.pop()]
+    def check(self,*xs):
+        xs=_unpack(xs); return check(ctx,self.ptr,len(xs),arr(xs))
+    def model(self): return Model(get_model(ctx,self.ptr))
+    def reason_unknown(self): return reason(ctx,self.ptr).decode()
+
+# Finite integer-law subset used by actual MASTRA participation.reach.
+mk_fresh=bind('mk_fresh_const',P,P,S,P); mk_mul=bind('mk_mul',P,P,U,C.POINTER(P)); mk_gt=bind('mk_gt',P,P,P,P)
+mk_real_sort=bind('mk_real_sort',P,P); rs=mk_real_sort(ctx)
+def FreshBool(name): return Expr(mk_fresh(ctx,name.encode(),bs))
+def FreshInt(name): return Expr(mk_fresh(ctx,name.encode(),ins))
+def FreshReal(name): return Expr(mk_fresh(ctx,name.encode(),rs))
+def IntVal(n): return to_expr(n)
+def Real(name): return Expr(mk_const(ctx,mk_symbol(ctx,name.encode()),rs))
+def Sum(*xs):
+    xs=_unpack(xs)
+    return Expr(mk_add(ctx,len(xs),arr(xs))) if xs else IntVal(0)
+Expr.__mul__=lambda self,other: Expr(mk_mul(ctx,2,arr([self,other])))
+Expr.__rmul__=Expr.__mul__
+Expr.__gt__=lambda self,other: Expr(mk_gt(ctx,self.ptr,to_expr(other).ptr))
+Expr.__lt__=lambda self,other: to_expr(other)>self
