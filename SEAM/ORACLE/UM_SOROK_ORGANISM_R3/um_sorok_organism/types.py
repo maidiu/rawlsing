@@ -93,6 +93,7 @@ class Constitution:
     vocal_coordination_practices: list[dict] = field(default_factory=list)
     # None is actor-only; materialize supplies the owner-side settled sources.
     qualified_aggregate_practice_world_refs: list[str] | None = None
+    qualified_aggregate_formed_anchor_refs: list[str] | None = None
     qualified_collective_interruption_refs: list[str] | None = None
     qualified_material_course_refs: list[str] | None = None
     qualified_household_cargo_course_refs: list[str] | None = None

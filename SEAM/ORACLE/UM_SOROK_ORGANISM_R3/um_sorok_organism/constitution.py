@@ -55,7 +55,7 @@ from .labor_dependency import (
 
 def materialize(actor,world):
     from .ordinary_course_formation import projected_ordinary_course_ends
-    from .historical_formation import aggregate_practice_world_refs
+    from .historical_formation import aggregate_practice_world_refs,aggregate_formed_anchor_world_refs
     from .ordinary_life import projected_regulation_orientations
     from .historical_vocal_livelihood import qualified_vocal_livelihood_source_refs
     from .preproject_agency import project_received_course_expectations
@@ -67,6 +67,7 @@ def materialize(actor,world):
     from .mediated_efficacy import projected_preproject_practice
     practice_view=projected_preproject_practice(world,actor)
     world_refs=sorted(set(aggregate_practice_world_refs(world,actor))|set(practice_view['qualified_refs']))
+    aggregate_anchor_refs=aggregate_formed_anchor_world_refs(world,actor)
     vocal_refs=qualified_vocal_livelihood_source_refs(world,actor)
     from .historical_work_care import qualified_recurrent_work_care_refs
     recurrent_care_refs=qualified_recurrent_work_care_refs(world,actor)
@@ -83,6 +84,7 @@ def materialize(actor,world):
     from .prospective_course_statement import qualified_material_course_refs
     material_course_refs=qualified_material_course_refs(world,actor)
     projected={**actor,'practice_exposures':practice_view['rows'],'qualified_aggregate_practice_world_refs':world_refs,
+               'qualified_aggregate_formed_anchor_refs':aggregate_anchor_refs,
                'qualified_collective_interruption_refs':interruption_refs,
                'qualified_material_course_refs':material_course_refs,
                'qualified_household_cargo_course_refs':household_refs,
@@ -115,6 +117,7 @@ def materialize(actor,world):
         practice_exposures=copy(practice_view['rows']),
         fictional_practice_period_refs=copy(actor.get('fictional_practice_period_refs',[])),
         qualified_aggregate_practice_world_refs=world_refs,
+        qualified_aggregate_formed_anchor_refs=aggregate_anchor_refs,
         qualified_collective_interruption_refs=interruption_refs,
         qualified_material_course_refs=material_course_refs,
         qualified_household_cargo_course_refs=household_refs,
