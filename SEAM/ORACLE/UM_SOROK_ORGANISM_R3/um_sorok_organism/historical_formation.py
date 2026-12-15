@@ -281,11 +281,19 @@ def project_free_formation_source_rows(owner,form,location,before_clock,episode_
     return [q for _,q in sorted(rows,key=lambda x:(x[0],x[1]['id']),reverse=True)]
 
 
-def _formation_use_rows(owner,form,location,clock,episode_refs=None,*,receiving_operation=None):
+def _same_operation_receiving_use(owner,form,location,clock,event,operation):
+    """An actual present election of the same acquired power, not mere repetition."""
+    if not isinstance(event,str) or type(clock) is not int or not isinstance(operation,str):return None
+    return _unique([u for u in project_free_formation_source_rows(owner,form,location,clock+1)
+        if u['event_ref']==event and u['operation']==operation])
+
+
+def _formation_use_rows(owner,form,location,clock,episode_refs=None,*,receiving_operation=None,receiving_event=None):
     project=exercised_formation_source_rows(owner,form,location,clock,episode_refs)
     if receiving_operation is None:return project
+    repeat=_same_operation_receiving_use(owner,form,location,clock,receiving_event,receiving_operation)
     return project+[q for q in project_free_formation_source_rows(owner,form,location,clock,episode_refs)
-                    if q['operation']!=receiving_operation]
+                    if q['operation']!=receiving_operation or repeat is not None]
 
 
 def qualified_exercised_occurrence(world,owner,use):
@@ -323,8 +331,8 @@ def _receiving_exercise(owner,event_ref,experience_ref):
     return _affect_receiving_episode(owner,event_ref,experience_ref)
 
 
-def _formation_ingredients(owner,form,location,clock,episode_refs=None,*,cross=False,receiving_operation=None):
-    local=_formation_use_rows(owner,form,location,clock,episode_refs,receiving_operation=receiving_operation)
+def _formation_ingredients(owner,form,location,clock,episode_refs=None,*,cross=False,receiving_operation=None,receiving_event=None):
+    local=_formation_use_rows(owner,form,location,clock,episode_refs,receiving_operation=receiving_operation,receiving_event=receiving_event)
     if not cross:return local
     # Discover other actual settings from this actor's own history, not a
     # world map, other actor's history, or the candidate's proposed scope.
@@ -377,6 +385,31 @@ def _receiving_basis(owner,formation):
         result['particular_opening_choice']={'choice':copy(choice),'prior_episode_ref':prior['id'],
             'prior_episode_digest':digest(prior),'not_current_permission_or_conscious_reason':True}
     return result
+
+
+def _project_free_receiving_basis(owner,formation,free):
+    """Conserve the earlier use and current use separately when they repeat.
+
+    The incumbent distinct-operation route is unchanged. Repeated exercise
+    supplies optional historical material, not automatic strengthening, a
+    psychological cause, or a new operation. Equal meanings remain possible.
+    """
+    fresh=_receiving_basis(owner,formation)
+    if not fresh or not free:return None
+    repeated={}
+    for u in free:
+        if u.get('operation')!=fresh['operation']:continue
+        f=_get(owner,'forms',{}).get(u.get('source_form_ref'))
+        if (not f or u.get('location')!=fresh['location']
+                or u.get('event_ref')==formation.get('event')
+                or u.get('as_of_clock')!=fresh['clock']):return None
+        current=_same_operation_receiving_use(owner,f,fresh['location'],fresh['clock'],
+            formation.get('event'),fresh['operation'])
+        if (not current or current['experience_ref']!=formation.get('experience_ref')
+                or current['episode_ref']!=fresh['episode_ref']):return None
+        repeated[u['id']]=current
+    if repeated:fresh={**fresh,'repeated_operation_receipts':repeated}
+    return fresh
 
 
 def _material_concern_uses(owner,event_ref,experience_ref,*,expected=None):
@@ -719,7 +752,8 @@ def possible_exercised_formation_sources(actor,experience,event_ref):
     for f in actor.get('forms',{}).values():
         if not f.get('historical_formation') or not source_stands(f):continue
         rows=_formation_ingredients(actor,f,experience['location'],experience['clock'],cross=receiving is not None,
-            receiving_operation=receiving.get('actor_felt_attempt') if receiving else None)
+            receiving_operation=receiving.get('actor_felt_attempt') if receiving else None,
+            receiving_event=event_ref if receiving else None)
         # Preserve the previous project offer eligibility. The new route
         # does not expose previously unoffered legacy project ancestry.
         legacy_project=bool(f['historical_formation'].get('new_undertaking_ref') or
@@ -737,6 +771,10 @@ def possible_exercised_formation_sources(actor,experience,event_ref):
                 'meaning_hypothesis':(ingredient.get('semantic_substance_at_exercise') or {}).get('content',f['content']),
                 'historical_ingredient':ingredient,
                 'optional_historical_ingredient_not_current_permission_or_self_account':True}
+            if receiving and q.get('use_kind')=='EXPLICIT_PROJECT_FREE_FORM_EXERCISE' and q['operation']==receiving['actor_felt_attempt']:
+                repeated=_same_operation_receiving_use(actor,f,loc,experience['clock'],event_ref,q['operation'])
+                if not repeated or loc!=experience['location']:continue
+                offer['repeated_operation_current_use_ref']=repeated['id']
             if loc!=experience['location']:
                 offer.update(source_location=loc,receiving_location=experience['location'],
                              requires_independently_exercised_receiving_means=True)
@@ -889,11 +927,16 @@ def exercised_formation_uses_standing(owner,formation):
             return False
     free=[u for u in uses if u.get('use_kind')=='EXPLICIT_PROJECT_FREE_FORM_EXERCISE']
     if free or 'project_free_formation_receiving_receipt' in formation:
-        fresh=_receiving_basis(owner,formation)
+        fresh=_project_free_receiving_basis(owner,formation,free)
         if (not free or not fresh or fresh!=formation.get('project_free_formation_receiving_receipt')
-                or any(u['as_of_clock']!=fresh['clock'] or u['operation']==fresh['operation'] for u in free)
+                or any(u['as_of_clock']!=fresh['clock'] for u in free)
                 or not set(formation.get('qualified_operations',[]))<={fresh['operation']}
                 or not set(formation.get('activity_refs',[]))<=set(fresh['selected_project_refs'])):return False
+        if fresh.get('repeated_operation_receipts') and (
+                formation.get('selected_exercised_formation_use_refs')!={u['source_form_ref']:u['id'] for u in uses}
+                or formation.get('retained_prior_episode_dependency') is not True
+                or formation.get('retained_current_receipt_dependency') is not True
+                or not explicit_current_formation_standing(owner,formation)):return False
     for u in uses:
         f=forms.get(u['source_form_ref'])
         reader=project_free_formation_source_rows if u.get('use_kind')=='EXPLICIT_PROJECT_FREE_FORM_EXERCISE' else exercised_formation_source_rows
@@ -2841,7 +2884,8 @@ def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_agg
             receiving_episode=_receiving_exercise(actor,event_ref,experience['ref'])
             uses=_formation_ingredients(actor,f,experience['location'],experience['clock'],prior_refs,
                 cross=receiving_episode is not None,
-                receiving_operation=receiving_episode.get('actor_felt_attempt') if receiving_episode else None)
+                receiving_operation=receiving_episode.get('actor_felt_attempt') if receiving_episode else None,
+                receiving_event=event_ref if receiving_episode else None)
             form_use=_select_formation_use(uses,exact_uses[fid] if exact_uses is not None else None)
             require(form_use is not None,'UNEXERCISED_FORMATION_SOURCE')
             formation_uses.append(form_use)
@@ -2971,7 +3015,12 @@ def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_agg
         contextual_meaning=issued_contextual_meaning(actor,experience,event_ref,candidate,form,issued_contextual_meanings)
     require((effects or directed or contextual_meaning) and effects <= operations, 'UNQUALIFIED_OPERATIVE_MEANS')
     cross_setting=any(u['location']!=experience['location'] for u in formation_uses)
-    project_free_use=any(u.get('use_kind')=='EXPLICIT_PROJECT_FREE_FORM_EXERCISE' for u in formation_uses)
+    free_uses=[u for u in formation_uses if u.get('use_kind')=='EXPLICIT_PROJECT_FREE_FORM_EXERCISE']
+    project_free_use=bool(free_uses)
+    if any(u['operation']==experience.get('own_action') for u in free_uses):
+        require(exact_uses is not None,'REPEATED_FORMATION_REQUIRES_EXACT_PRIOR_USE')
+        retain_prior=True
+        retain_current=True
     if project_free_use:
         require(symbolic is None and 'new_undertaking' not in candidate
                 and effects<={experience.get('own_action')}
@@ -3235,7 +3284,7 @@ def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_agg
         **({'symbolic_means_basis':copy(symbolic)} if symbolic is not None else {}),
         'grade':GRADE,'meaning_is_fallible_analytic_hypothesis':True}
     if project_free_use:
-        receiving=_receiving_basis(actor,receipt)
+        receiving=_project_free_receiving_basis(actor,receipt,free_uses)
         require(receiving is not None,'PROJECT_FREE_FORMATION_RECEIVING_EPISODE')
         receipt['project_free_formation_receiving_receipt']=receiving
     if cross_setting:
