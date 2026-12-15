@@ -87,89 +87,132 @@ def _basis_rows(actor, location, clock, object_ref):
                        'grade':GRADE}
 
 
-def _portable_basis_rows(actor, location, clock, object_ref):
-    """An earlier *exercised* symbolic undertaking can occasion a new one.
+def _portable_rows_from_project(actor,p,location,clock,object_ref):
+    """One edge only: retain an actually exercised particular symbolic course.
 
-    This is not automatic generalization of a skill or transfer of property.
-    The original organization remains in its original site; a distinct new
-    personally enacted investigation can qualify reconstitution elsewhere.
-    Only the original (non-transfer) basis may be recruited here. No recursive
-    manufactured ancestry or universal portability claim.
+    The caller independently qualifies the parent's ancestry. No recursion or
+    authority is supplied by this local reader.
+    """
+    basis=p.get('symbolic_means_basis')
+    if (type(basis) is not dict or basis.get('actor')!=actor['id']
+            or basis.get('object_ref')!=object_ref or basis.get('location')==location
+            or type(basis.get('formation_clock')) is not int or basis['formation_clock']>=clock
+            or p.get('material_object_ref')!=object_ref or p.get('means')!=['SPEAK']
+            or not isinstance(p.get('id'),str)
+            or not isinstance(basis.get('source_event_refs'),list)
+            or not all(isinstance(ref,str) for ref in basis['source_event_refs'])
+            or not isinstance(basis.get('formation_event_ref'),str)):return
+    form_ref=(p.get('historical_undertaking_basis') or {}).get('form_ref')
+    f=actor.get('forms',{}).get(form_ref)
+    if (not f or f.get('actor')!=actor['id']
+            or (f.get('historical_formation') or {}).get('symbolic_means_basis')!=basis
+            or f.get('origin')!=[basis['formation_event_ref']]
+            or p.get('origin')!=[basis['formation_event_ref']]
+            or not any(l.get('source')==form_ref and l.get('target')==p['id']
+                       and l.get('relation')=='RECRUITS_ACTIVITY'
+                       and l.get('origin')==[basis['formation_event_ref']]
+                       for l in actor.get('activity_links',[]))):
+        return
+    for e in actor.get('lived_genesis_episodes',[]):
+        if (e.get('actor')!=actor['id'] or e.get('location')!=basis['location']
+                or e.get('actor_felt_attempt')!='SPEAK'
+                or e.get('selection_source')!='ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE'
+                or e.get('selected_project_refs')!=[p['id']]
+                or e.get('selected_possible_end_trial_ref') is not None
+                or type(e.get('clock')) is not int
+                or not basis['formation_clock']<e['clock']<clock
+                or e.get('id')!=stable_id('personally_lived_genesis_episode',{
+                    'actor':actor['id'],'event':e.get('event_ref'),'experience':e.get('experience_ref')})
+                or not performed_episode(actor,e)):
+            continue
+        paths=[q for q in actor.get('evidence_paths',[]) if q.get('event')==e['event_ref']
+               and q.get('experience_ref')==e['experience_ref']
+               and q.get('selected_project_refs')==[p['id']]
+               and q.get('purpose_status')=='ACTOR_POLICY_SELECTED_PROJECT_COURSE'
+               and q.get('practical_option_ref')==e.get('selected_practical_option_ref')]
+        acts=[q for q in p.get('operational_history',[]) if q.get('event')==e['event_ref']
+              and q.get('project')==p['id'] and q.get('operation')=='SPEAK'
+              and q.get('performed_status')=='PERFORMED'
+              and q.get('objective_outcome')=='SPEECH_WITH_PRESENT_MATERIAL_OBJECT'
+              and q.get('selected_at_actor_attempt') is True]
+        signs=[q for q in e.get('personally_perceived_sign_sources',[])
+               if q.get('kind')=='performed_speak' and q.get('source_actor')==actor['id']
+               and q.get('cue_ref') in e.get('received_sign_refs',[])
+               and _path(actor,e['event_ref'],e['experience_ref'],q.get('cue_ref'),'SPEAK')]
+        if len(paths)==len(acts)==len(signs)==1:
+            yield {'actor':actor['id'],'location':location,'object_ref':object_ref,
+                   'operation':'SPEAK','transfer_kind':'RECONSTITUTED_CROSS_SETTING_SYMBOLIC_MEANS',
+                   'origin_location':basis['location'],'source_form_ref':form_ref,
+                   'source_project_ref':p['id'],'source_symbolic_basis_ref':basis['id'],
+                   'prior_expression_episode_ref':e['id'],
+                   'prior_expression_sign_ref':signs[0]['cue_ref'],
+                   'source_event_refs':list(dict.fromkeys(basis['source_event_refs']+
+                      [basis['formation_event_ref'],e['event_ref']])), 'grade':GRADE}
+
+
+def _portable_basis_rows(actor, location, clock, object_ref):
+    """Actual local exercise can reconstitute again, not just at the first site.
+
+    Each new site requires its own selected inspection and semantic formation.
+    Existing project/form owners remain distinct; no acquired authority moves.
     """
     for p in actor.get('projects', []):
         basis=p.get('symbolic_means_basis')
-        if (type(basis) is not dict or basis.get('transfer_kind') or basis.get('object_ref')!=object_ref
-                or basis.get('location')==location or p.get('material_object_ref')!=object_ref
-                or p.get('means')!=['SPEAK'] or not symbolic_basis_standing(actor,basis)):
+        if (type(basis) is not dict or basis.get('object_ref')!=object_ref
+                or basis.get('location')==location
+                or not isinstance(p.get('id'),str)
+                or sum(q.get('id')==p['id'] for q in actor.get('projects',[]))!=1
+                or not symbolic_basis_standing(actor,basis)):
             continue
-        form_ref=(p.get('historical_undertaking_basis') or {}).get('form_ref')
-        f=actor.get('forms',{}).get(form_ref)
-        if (not f or f.get('actor')!=actor['id']
-                or (f.get('historical_formation') or {}).get('symbolic_means_basis')!=basis
-                or f.get('origin')!=[basis['formation_event_ref']]
-                or p.get('origin')!=[basis['formation_event_ref']]
-                or not any(l.get('source')==form_ref and l.get('target')==p['id']
-                           and l.get('relation')=='RECRUITS_ACTIVITY'
-                           and l.get('origin')==[basis['formation_event_ref']]
-                           for l in actor.get('activity_links',[]))):
-            continue
-        for e in actor.get('lived_genesis_episodes',[]):
-            if (e.get('actor')!=actor['id'] or e.get('location')!=basis['location']
-                    or e.get('actor_felt_attempt')!='SPEAK'
-                    or e.get('selection_source')!='ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE'
-                    or e.get('selected_project_refs')!=[p['id']]
-                    or e.get('selected_possible_end_trial_ref') is not None
-                    or type(e.get('clock')) is not int
-                    or not basis['formation_clock']<e['clock']<clock
-                    or e.get('id')!=stable_id('personally_lived_genesis_episode',{
-                        'actor':actor['id'],'event':e.get('event_ref'),'experience':e.get('experience_ref')})
-                    or not performed_episode(actor,e)):
-                continue
-            paths=[q for q in actor.get('evidence_paths',[]) if q.get('event')==e['event_ref']
-                   and q.get('experience_ref')==e['experience_ref']
-                   and q.get('selected_project_refs')==[p['id']]
-                   and q.get('purpose_status')=='ACTOR_POLICY_SELECTED_PROJECT_COURSE'
-                   and q.get('practical_option_ref')==e.get('selected_practical_option_ref')]
-            acts=[q for q in p.get('operational_history',[]) if q.get('event')==e['event_ref']
-                  and q.get('project')==p['id'] and q.get('operation')=='SPEAK'
-                  and q.get('performed_status')=='PERFORMED'
-                  and q.get('objective_outcome')=='SPEECH_WITH_PRESENT_MATERIAL_OBJECT'
-                  and q.get('selected_at_actor_attempt') is True]
-            signs=[q for q in e.get('personally_perceived_sign_sources',[])
-                   if q.get('kind')=='performed_speak' and q.get('source_actor')==actor['id']
-                   and q.get('cue_ref') in e.get('received_sign_refs',[])
-                   and _path(actor,e['event_ref'],e['experience_ref'],q.get('cue_ref'),'SPEAK')]
-            if len(paths)==len(acts)==len(signs)==1:
-                yield {'actor':actor['id'],'location':location,'object_ref':object_ref,
-                       'operation':'SPEAK','transfer_kind':'RECONSTITUTED_CROSS_SETTING_SYMBOLIC_MEANS',
-                       'origin_location':basis['location'],'source_form_ref':form_ref,
-                       'source_project_ref':p['id'],'source_symbolic_basis_ref':basis['id'],
-                       'prior_expression_episode_ref':e['id'],
-                       'prior_expression_sign_ref':signs[0]['cue_ref'],
-                       'source_event_refs':list(dict.fromkeys(basis['source_event_refs']+
-                          [basis['formation_event_ref'],e['event_ref']])), 'grade':GRADE}
+        yield from _portable_rows_from_project(actor,p,location,clock,object_ref)
+
+
+def _symbolic_header_standing(actor,basis):
+    return (type(basis) is dict and basis.get('actor')==actor.get('id')
+            and type(basis.get('formation_clock')) is int
+            and all(type(basis.get(k)) is str and basis[k] for k in
+                ('location','object_ref','formation_event_ref','formation_experience_ref','formation_sign_ref'))
+            and basis.get('transfer_kind') in (None,'RECONSTITUTED_CROSS_SETTING_SYMBOLIC_MEANS')
+            and basis.get('id')==stable_id('symbolic_means_formation_basis',
+                                          {k:v for k,v in basis.items() if k!='id'})
+            and _path(actor,basis['formation_event_ref'],basis['formation_experience_ref'],
+                         basis['formation_sign_ref'],'INSPECT'))
 
 
 def symbolic_basis_standing(actor, basis):
-    """Exact historical source qualification, independently of present access.
+    """Exact historical ancestry, independent of present access.
 
-    Standing does NOT mean conscious recall, current recruitment, continued
-    bodily readiness, material permission, or presence of the object.
+    A chain has strictly decreasing formation clocks and reaches an original
+    acquired symbolic basis. Read only the specified parent and its actual
+    selected exercise; never infer an alternative parent or recurse through
+    all projects. The reader is not a bodily, permission or motive verdict.
     """
-    if (type(basis) is not dict or basis.get('actor')!=actor.get('id')
-            or type(basis.get('formation_clock')) is not int
-            or any(type(basis.get(k)) is not str or not basis[k] for k in
-                ('location','object_ref','formation_event_ref','formation_experience_ref','formation_sign_ref'))
-            or basis.get('transfer_kind') not in (None,'RECONSTITUTED_CROSS_SETTING_SYMBOLIC_MEANS')
-            or basis.get('id')!=stable_id('symbolic_means_formation_basis',
-                                          {k:v for k,v in basis.items() if k!='id'})
-            or not _path(actor,basis.get('formation_event_ref'),basis.get('formation_experience_ref'),
-                         basis.get('formation_sign_ref'),'INSPECT')):
-        return False
-    source_rows=(_portable_basis_rows(actor,basis['location'],basis['formation_clock'],basis['object_ref'])
-                 if basis.get('transfer_kind')=='RECONSTITUTED_CROSS_SETTING_SYMBOLIC_MEANS'
-                 else _basis_rows(actor,basis['location'],basis['formation_clock'],basis['object_ref']))
-    return any(all(basis.get(k)==v for k,v in row.items()) for row in source_rows)
+    projects={}
+    for p in actor.get('projects',[]):
+        ref=p.get('id')
+        if isinstance(ref,str):projects.setdefault(ref,[]).append(p)
+    seen=set()
+    current=basis
+    while _symbolic_header_standing(actor,current):
+        ident=current['id']
+        if ident in seen:return False
+        seen.add(ident)
+        loc,clock,obj=(current[k] for k in ('location','formation_clock','object_ref'))
+        if not current.get('transfer_kind'):
+            return any(all(current.get(k)==v for k,v in row.items())
+                       for row in _basis_rows(actor,loc,clock,obj))
+        ref=current.get('source_project_ref')
+        if not isinstance(ref,str) or len(projects.get(ref,[]))!=1:return False
+        parent_project=projects[ref][0]
+        parent=parent_project.get('symbolic_means_basis')
+        if (type(parent) is not dict or parent.get('id')!=current.get('source_symbolic_basis_ref')
+                or type(parent.get('formation_clock')) is not int or parent['formation_clock']>=clock):
+            return False
+        if not any(all(current.get(k)==v for k,v in row.items())
+                   for row in _portable_rows_from_project(actor,parent_project,loc,clock,obj)):
+            return False
+        current=parent
+    return False
 
 
 def symbolic_formation_sources(actor, experience, event_ref):
@@ -228,6 +271,6 @@ def symbolic_basis_available(constitution, access, basis):
     for name in ('evidence_paths','lived_genesis_episodes','participation_history','power_exercises',
                  'practice_exposures','vocal_turn_experiences','vocal_coordination_practices',
                  'cultural_reference_practices','cultural_demonstrations','object_encounters',
-                 'projects','forms','activity_links'):
+                 'projects','forms','activity_links','possible_ends'):
         actor[name] = getattr(constitution,name,[])
     return symbolic_basis_standing(actor,basis)
