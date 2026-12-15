@@ -1471,28 +1471,44 @@ def _compared_exercise_ingredients(owner,form,pair):
     return result
 
 
+def _attach_complete_formation_offers(packet,groups,*,raw_cap):
+    """Admit complete source rows before spending space on optional ancestry.
+
+    Group order and source order remain the incumbent priority, not a
+    psychological ranking. An omitted row conveys no negative judgment.
+    """
+    from .types import canonical
+    out=packet;accepted=[]
+    for key,offers,optional in groups:
+        if not offers or key in out:continue
+        rows=[];originals=[]
+        for offer in offers:
+            base={k:v for k,v in offer.items() if k!=optional}
+            candidate={**out,key:rows+[base]}
+            if len(canonical(candidate).encode('utf-8'))>raw_cap:continue
+            rows=rows+[base];originals.append(offer);out=candidate
+        if rows:accepted.append((key,originals,optional))
+    for key,originals,optional in accepted:
+        for i,original in enumerate(originals):
+            if optional not in original:continue
+            trial=list(out[key]);trial[i]=original;candidate={**out,key:trial}
+            if len(canonical(candidate).encode('utf-8'))<=raw_cap:out=candidate
+    return out
+
+
 def attach_compared_formed_exercises(packet,offers,*,raw_cap=128000):
     """One complete pair or none, within existing optional packet capacity."""
-    from .types import canonical
-    key='historically_possible_compared_formed_exercises'
-    if not offers or key in packet:return packet
-    rows=[];out=packet
-    for offer in offers:
-        # Prefer complete actual exercise circumstances; if the shared
-        # optional deep projection cannot fit, do not discard the pair.
-        base={k:v for k,v in offer.items() if k!='acquisition_apprehension_ancestry'}
-        candidate={**packet,key:rows+[base]}
-        if len(canonical(candidate).encode('utf-8'))>raw_cap:continue
-        rows=rows+[base];out=candidate
-    # Spend only residual room on bounded common ancestry, not in place
-    # of another complete eligible pair.
-    for i,row in enumerate(rows):
-        original=_unique([q for q in offers if q.get('basis_ref')==row.get('basis_ref')])
-        if not original or 'acquisition_apprehension_ancestry' not in original:continue
-        trial=list(rows);trial[i]=original;candidate={**packet,key:trial}
-        if len(canonical(candidate).encode('utf-8'))<=raw_cap:
-            rows=trial;out=candidate
-    return out
+    return _attach_complete_formation_offers(packet,[
+        ('historically_possible_compared_formed_exercises',offers,'acquisition_apprehension_ancestry')
+    ],raw_cap=raw_cap)
+
+
+def attach_comparison_formation_offers(packet,compared,private,*,raw_cap=128000):
+    """Both actual comparison routes share one receipt-first packet budget."""
+    return _attach_complete_formation_offers(packet,[
+        ('historically_possible_compared_formed_exercises',compared,'acquisition_apprehension_ancestry'),
+        ('historically_exercised_private_integration_sources',private,'prior_comparison_reconstitution_forms')
+    ],raw_cap=raw_cap)
 
 
 def require_issued_compared_formed_exercises(candidates,packet):

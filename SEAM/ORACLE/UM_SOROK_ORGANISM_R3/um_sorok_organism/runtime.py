@@ -2948,7 +2948,7 @@ class ConstitutiveRuntime:
                 'grade':'SOURCEFREE_DEVELOPMENTAL_HYPOTHESIS'}
             from .recurrence_context import attach_recurrence_context
             from .historical_formation import (without_apprehension_projections,attach_apprehension_projections,
-                attach_compared_formed_exercises,require_issued_compared_formed_exercises)
+                attach_comparison_formation_offers,require_issued_compared_formed_exercises)
             if formation_sources:
                 development_packet['historically_exercised_formation_sources']=without_apprehension_projections(formation_sources)
             development_packet=attach_recurrence_context(development_packet,recurrence_context)
@@ -2979,18 +2979,14 @@ class ConstitutiveRuntime:
                 enriched={**development_packet,'historically_possible_work_care_obstructions':work_care_obstruction_offers(issued_work_care_obstructions)}
                 if len(canonical(enriched).encode('utf-8'))<=128000:development_packet=enriched
                 else:issued_work_care_obstructions=[]
-            development_packet=attach_compared_formed_exercises(development_packet,compared_exercises)
             from .historical_formation import (exercised_private_integration_sources,require_issued_private_integration,
                 enrich_private_integration_comparison_sources)
             private_integration=exercised_private_integration_sources(actors[aid],objective_ref,experience['ref'])
             if private_integration:
-                from .types import canonical
-                enriched={**development_packet,'historically_exercised_private_integration_sources':private_integration}
-                if len(canonical(enriched).encode('utf-8'))<=128000:
-                    development_packet=enriched
-                    with_ancestry=enrich_private_integration_comparison_sources(world_qualified_formation_view(world,actors[aid]),private_integration)
-                    enriched={**development_packet,'historically_exercised_private_integration_sources':with_ancestry}
-                    if len(canonical(enriched).encode('utf-8'))<=128000:development_packet=enriched
+                private_integration=enrich_private_integration_comparison_sources(
+                    world_qualified_formation_view(world,actors[aid]),private_integration)
+            development_packet=attach_comparison_formation_offers(
+                development_packet,compared_exercises,private_integration)
             if formation_sources:
                 development_packet=attach_apprehension_projections(development_packet,formation_sources)
             recurrent_ids={q['id'] for q in development_packet.get('historically_possible_recurrent_work_care_concerns',[])}
