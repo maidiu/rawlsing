@@ -1209,11 +1209,17 @@ def current_historical_form_exercises(packet,actor,rows,source_form_ref):
         op=alt.get("operation");ident=alt.get("option_id")
         if (not text(op,80) or op=="WAIT" or not text(ident,512)
                 or op not in form.get("enables",[]) or op not in basis.get("qualified_operations",[])
-                or alt.get("actor")!=actor or alt.get("as_of_clock")!=clock
-                or alt.get("project_id") is not None or alt.get("binding_status")!="UNATTRIBUTED_OPERATION"
-                or alt.get("grounds_status")!="EXPLORATORY_OR_UNRESOLVED_PROJECT_END"
-                or alt.get("world_request")!={"operation":op,"addressed_party_ref":None,"material_object_ref":None}
-                or ident!=stable_id("practical_option",{"actor":actor,"clock":clock,"action":op,"project_ref":None})):continue
+                or alt.get("actor")!=actor or alt.get("as_of_clock")!=clock):continue
+        from um_sorok_organism.historical_formation import project_free_exercise_option_basis
+        binding=project_free_exercise_option_basis(alt,actor,clock,op)
+        if binding is None:continue
+        if binding:
+            cues=[q for q in situated.get("accessible_cues",[]) if type(q) is dict
+                  and q.get("id")==binding["ambient_orientation_access_ref"]
+                  and q.get("ambient_feature_ref")==binding["ambient_orientation_feature_ref"]
+                  and q.get("kind")=="ambient_feature_present"
+                  and bool(q.get("ordinary_surface_object_ref"))!=bool(q.get("material_sound_cue_ref"))]
+            if len(cues)!=1:continue
         chosen=[o for o in options if type(o) is dict and o.get("action")==op]
         if len(chosen)!=1 or source_form_ref not in chosen[0].get("basis",[]):continue
         nested=[q for o in options if type(o) is dict for q in o.get("practical_alternatives",[]) if type(q) is dict]
@@ -1225,7 +1231,7 @@ def current_historical_form_exercises(packet,actor,rows,source_form_ref):
         expected={"actor":actor,"as_of_clock":clock,"location":location,"operation":op,
                   "option_ref":ident,"source_form_ref":source_form_ref,
                   "source_form_origin":form.get("origin",[]),"formation_digest":native_digest(basis),
-                  "not_a_causal_self_explanation":True}
+                  "not_a_causal_self_explanation":True,**binding}
         expected={"id":stable_id("project_free_formation_exercise",expected),**expected}
         if matches[0]!=expected or sum(type(q) is dict and q.get("id")==expected["id"] for q in exercises)!=1:continue
         out.append((alt,matches[0]))
@@ -1563,6 +1569,7 @@ TYPED_FORMATION_OFFERS = {
     "ORDINARY_COURSE_END": ("historically_possible_ordinary_course_ends",),
     "ORDINARY_COURSE_TAKEUP": ("historically_possible_ordinary_course_takeups",),
     "AGGREGATE_PRACTICE_FORMATION": ("historically_possible_aggregate_practice_formations",),
+    "SYMBOLIC_PARTICIPATION_FORMATION": ("historically_possible_symbolic_participations",),
     "DELAYED_APPRAISAL": ("historically_possible_delayed_appraisals",),
     "COURSE_AFFECT_REVISION": ("historically_possible_course_affect_revisions",),
     "ACTIVITY_AFFECT": ("historically_possible_activity_affects",
@@ -2451,8 +2458,77 @@ def care_candidate(kind,q,packet):
     return rows[0] if len(rows)==1 else None
 
 
+def symbolic_participation_meaning_check(v):
+    """The model authors personal meaning and opposed orientations, not history."""
+    require(exact_keys(v,("form","polarities"),("cue_terms",)),"GEN_SYMBOLIC_PARTICIPATION_AUGMENT")
+    f=v["form"];p=v["polarities"];c=v.get("cue_terms")
+    require(exact_keys(f,("id","content"),("strength","access"))
+            and text(f["id"],120) and text(f["content"],1024)
+            and ("strength" not in f or type(f["strength"]) in (int,float)
+                 and isfinite(f["strength"]) and 0<=f["strength"]<=1)
+            and f.get("access","tacit") in ("tacit","articulated","controlled"),
+            "GEN_SYMBOLIC_PARTICIPATION_FORM")
+    require(type(p) is list and 1<=len(p)<=2 and all(x in ("APPROACH","WITHHOLD") for x in p)
+            and len(set(p))==len(p),"GEN_SYMBOLIC_PARTICIPATION_POLARITIES")
+    require(c is None or type(c) is list and 1<=len(c)<=12 and all(text(x,80) for x in c)
+            and len(set(x.casefold() for x in c))==len(c),"GEN_SYMBOLIC_PARTICIPATION_CUES")
+
+
+def symbolic_participation_candidate(q,v,packet):
+    """Lower only an exact fresh native participation offer.
+
+    All ancestry, current own receipt and location/counterpart scope come
+    from the incumbent owner. Do not manufacture an event, motor skill,
+    semantic assent or a causal self-explanation.
+    """
+    from um_sorok_organism.types import stable_id
+    from um_sorok_organism.slow_recurrence import symbolic_participation_prior_refs,symbolic_participation_scope
+    from um_sorok_organism.historical_formation import terms
+    symbolic_participation_meaning_check(v)
+    actor=packet.get("actor",{}).get("id");e=packet.get("experience",{});path=packet.get("evidence_path",{})
+    if type(q) is not dict or not text(actor,512) or e.get("actor")!=actor:return None
+    op=e.get("own_action");site=e.get("location");clock=e.get("clock");ex=e.get("ref")
+    sel=e.get("own_practical_selection") or {}
+    if (not text(op,80) or not text(site,512) or type(clock) is not int or not text(ex,512)
+            or e.get("status")!="PERFORMED" or e.get("participated") is not True
+            or sel.get("status")!="ACTOR_POLICY_PRACTICAL_ATTEMPT" and op!="CARE"
+            or sel.get("possible_end_trial") or q.get("actor")!=actor
+            or (q.get("receiving_operation"),q.get("location"),q.get("clock"),q.get("experience_ref"))!=(op,site,clock,ex)
+            or path.get("event")!=q.get("event_ref") or path.get("experience_ref")!=ex
+            or q.get("not_transferred_skill_assent_or_sole_cause") is not True
+            or q.get("id")!=stable_id("symbolic_participation_source",{k:x for k,x in q.items() if k!="id"})):return None
+    roster=packet.get("historically_possible_symbolic_participations",[])
+    if type(roster) is not list or [x for x in roster if type(x) is dict and x.get("id")==q["id"]]!=[q]:return None
+    refs=[q.get("mediator_ref"),q.get("target_ref")]
+    if not all(text(x,512) for x in refs) or len(set(refs))!=2 or v["form"]["id"] in refs:return None
+    forms=packet.get("actor_forms",{})
+    if type(forms) is not dict or any(type(forms.get(x)) is not dict or forms[x].get("actor",actor)!=actor for x in refs):return None
+    prior=symbolic_participation_prior_refs(q);scope=symbolic_participation_scope(q)
+    if not prior or not scope:return None
+    signs=q.get("current_sign_refs")
+    if type(signs) is not list or not signs or not all(text(x,512) for x in signs) or len(set(signs))!=len(signs):return None
+    received=path.get("received_cue_refs",[])
+    current=[]
+    for sign in signs:
+        rows=[x for x in e.get("perceived_cues",[]) if type(x) is dict and x.get("id")==sign]
+        if len(rows)!=1 or sign not in received:return None
+        current.append(rows[0])
+    primary="performed_"+op.lower()
+    if sum(x.get("kind")==primary and x.get("source_actor")==actor for x in current)!=1:return None
+    cues=[x.casefold() for x in v.get("cue_terms",[primary])]
+    if not set(cues)<=set().union(*(terms(x) for x in current)):return None
+    f={**detached(v["form"]),"kind":"TENSION","cues":cues,
+       "enables":[] if q.get("receiving_care") else [op],"scope":scope,
+       "tendencies":[{"action":op,"polarity":p} for p in v["polarities"]]}
+    return {"kind":"ADD_FORM","form":f,"formation_basis":{
+        "experience_ref":ex,"cue_refs":signs,"prior_episode_refs":prior,
+        "source_form_refs":refs,"retain_named_prior_episode_witnesses":True,
+        "retain_current_receipt_witness":True,"symbolic_participation_basis_ref":q["id"]}}
+
+
 def rich_meaning_check(kind,v):
     if kind in CARE_CONSTRUCTS:require(v=={},"GEN_CARE_SOURCE_ONLY")
+    elif kind=="SYMBOLIC_PARTICIPATION_FORMATION":symbolic_participation_meaning_check(v)
     elif kind in ORDINARY_HISTORICAL_CONSTRUCTS:ordinary_historical_meaning_check(kind,v)
     elif kind in _LIVED_RELATIONAL_CONSTRUCTS:lived_relational_meaning_check(kind,v)
     elif kind in EXERCISED_POWER_SOURCE_FIELDS:exercised_power_meaning_check(kind,v)
@@ -2552,6 +2628,7 @@ def rich_meaning_check(kind,v):
 
 def rich_candidate(kind,q,v,packet=None):
     if kind in CARE_CONSTRUCTS:return care_candidate(kind,q,packet)
+    if kind=="SYMBOLIC_PARTICIPATION_FORMATION":return symbolic_participation_candidate(q,v,packet)
     if kind in ORDINARY_HISTORICAL_CONSTRUCTS:return ordinary_historical_candidate(kind,q,v,packet)
     if kind in _LIVED_RELATIONAL_CONSTRUCTS:return lived_relational_candidate(kind,q,v,packet)
     if kind in EXERCISED_POWER_SOURCE_FIELDS:return exercised_power_candidate(kind,q,v,packet)
