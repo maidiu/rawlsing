@@ -215,3 +215,113 @@ def post_sourcefree_carrier_route(world,spec):
     _network(staged)
     world['ordinary_carrier_route_openings'] = staged['ordinary_carrier_route_openings']
     return {'status':'POSTED_SOURCEFREE','source':copy(row)}
+
+
+FARE_REVISION_POLICY = 'SOURCEFREE_CARRIER_FARE_SUCCESSION_R1'
+_FARE_REVISION_FIELDS = {'policy','source_ref','route_ref','provider',
+                         'at_world_clock','effective_clock','prior_fare_source_ref','amount'}
+
+
+def fare_revision_sources(world, network):
+    """Validate independent, prospectively dated terms without rewriting a route.
+
+    One strictly ordered succession per existing paid carrier edge. Each new
+    source must cite the previous fare source, not a caller's preferred price.
+    Future terms do not constitute knowledge, assent, payment or movement.
+    """
+    from .ordinary_mobility import _fare_terms
+    from .world import _cash_amount
+    rows = world.get('ordinary_carrier_fare_revisions', [])
+    if type(rows) is not list or (rows and network is None):
+        raise ValueError('FARE_REVISION_INVALID_HISTORY')
+    if not rows:
+        return ()
+    edges = {e['id']:e for e in effective_route_edges(world, network)}
+    openings = {r['spec']['edge']['id']:r['spec']['at_world_clock']
+                for r in opening_sources(world, network)}
+    initial = {eid:_fare_terms(world,e) for eid,e in edges.items()}
+    used = {network['source_ref'], *(q['source_ref'] for q in initial.values() if q)}
+    used.update(r['spec']['source_ref'] for r in opening_sources(world,network))
+    prior = {}
+    last_posted = -1
+    for row in rows:
+        if type(row) is not dict or type(row.get('spec')) is not dict:
+            raise ValueError('FARE_REVISION_INVALID_HISTORY')
+        s = row['spec']
+        if set(s) != _FARE_REVISION_FIELDS or s['policy'] != FARE_REVISION_POLICY:
+            raise ValueError('FARE_REVISION_INVALID_SPEC')
+        if any(type(s[k]) is not str or not s[k] for k in
+               ('source_ref','route_ref','provider','prior_fare_source_ref')):
+            raise ValueError('FARE_REVISION_INVALID_SOURCE')
+        posted, effective = s['at_world_clock'], s['effective_clock']
+        if (type(posted) is not int or type(effective) is not int
+                or not 0 <= posted <= world['clock'] or posted < last_posted
+                or effective < posted):
+            raise ValueError('FARE_REVISION_RETROACTIVE_OR_INVALID_CLOCK')
+        eid = s['route_ref']
+        edge = edges.get(eid)
+        original = initial.get(eid)
+        if (original is None or s['provider'] != original['provider']
+                or openings.get(eid,0) > posted):
+            raise ValueError('FARE_REVISION_UNQUALIFIED_CARRIER')
+        if not edge['first_clock'] <= effective <= edge['last_clock']:
+            raise ValueError('FARE_REVISION_OUTSIDE_ROUTE_TERMS')
+        old_source, old_effective = prior.get(eid,(original['source_ref'],edge['first_clock']-1))
+        if (s['source_ref'] in used or s['prior_fare_source_ref'] != old_source
+                or effective <= old_effective):
+            raise ValueError('FARE_REVISION_AMBIGUOUS_SUCCESSION')
+        amount = _cash_amount(s['amount'],'FARE_REVISION_INVALID_AMOUNT')
+        if amount <= 0:
+            raise ValueError('FARE_REVISION_NOT_POSITIVE')
+        basis = {'spec':copy(s),'spec_digest':digest(s),
+                 'base_network_digest':digest(network),'route_digest':digest(edge),
+                 'not_actor_awareness_or_consent_or_crossing_or_fare':True,'grade':GRADE}
+        if row != {**basis,'id':stable_id('ordinary_carrier_fare_revision',basis)}:
+            raise ValueError('FARE_REVISION_SOURCE_DIVERGENCE')
+        used.add(s['source_ref'])
+        prior[eid] = (s['source_ref'],effective)
+        last_posted = posted
+    return tuple(rows)
+
+
+def fare_terms_at(world, edge, departure_clock):
+    """Read the independently effective fare at the actual departure cut."""
+    from .ordinary_mobility import _fare_terms
+    terms = _fare_terms(world,edge)
+    network = world.get('ordinary_route_network')
+    for row in fare_revision_sources(world,network):
+        s = row['spec']
+        if (edge is not None and s['route_ref'] == edge['id']
+                and s['effective_clock'] <= departure_clock):
+            terms = {'source_ref':s['source_ref'],'provider':s['provider'],
+                     'amount':s['amount']}
+    return terms
+
+
+def post_sourcefree_carrier_fare_revision(world, spec):
+    """Append a provider's stipulated prospective terms; atomic on refusal."""
+    from .ordinary_mobility import _network
+    network = _network(world)
+    if network is None:
+        raise ValueError('FARE_REVISION_NETWORK_MISSING')
+    existing = fare_revision_sources(world,network)
+    if type(spec) is not dict or set(spec) != _FARE_REVISION_FIELDS:
+        raise ValueError('FARE_REVISION_INVALID_SPEC')
+    for prior in existing:
+        if prior['spec']['source_ref'] == spec['source_ref']:
+            if prior['spec'] != spec or digest(prior['spec']) != digest(spec):
+                raise ValueError('FARE_REVISION_CONFLICTING_REPLAY')
+            return {'status':'ALREADY_POSTED','source':copy(prior)}
+    if type(spec['at_world_clock']) is not int or spec['at_world_clock'] != world['clock']:
+        raise ValueError('FARE_REVISION_NOT_CURRENT_CUT')
+    edges = [e for e in effective_route_edges(world,network) if e['id'] == spec['route_ref']]
+    if len(edges) != 1:
+        raise ValueError('FARE_REVISION_UNKNOWN_ROUTE')
+    basis = {'spec':copy(spec),'spec_digest':digest(spec),
+             'base_network_digest':digest(network),'route_digest':digest(edges[0]),
+             'not_actor_awareness_or_consent_or_crossing_or_fare':True,'grade':GRADE}
+    row = {**basis,'id':stable_id('ordinary_carrier_fare_revision',basis)}
+    staged = {**world,'ordinary_carrier_fare_revisions':copy(list(existing))+[row]}
+    _network(staged)
+    world['ordinary_carrier_fare_revisions'] = staged['ordinary_carrier_fare_revisions']
+    return {'status':'POSTED_SOURCEFREE','source':copy(row)}

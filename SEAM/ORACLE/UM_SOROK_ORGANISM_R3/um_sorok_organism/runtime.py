@@ -601,6 +601,18 @@ class ConstitutiveRuntime:
                 'no_crossing_or_fare_or_actor_awareness':True,'grade':GRADE})
         return {**result,'receipt':committed['id'],'grade':GRADE}
 
+    def post_sourcefree_carrier_fare_revision(self,spec):
+        """Independent prospective fare succession; no actor event."""
+        from .ordinary_route_interruptions import post_sourcefree_carrier_fare_revision
+        v,world=self.ledger.world(self.world_id)
+        result=post_sourcefree_carrier_fare_revision(world,spec)
+        if result['status']=='ALREADY_POSTED':return result
+        committed=self.ledger.commit(self.world_id,v,world,{}, {},
+            'SOURCEFREE_PROSPECTIVE_CARRIER_FARE_REVISION',None,{
+                **result,'world_only_not_actor_experience':True,
+                'no_crossing_or_fare_or_actor_awareness':True,'grade':GRADE})
+        return {**result,'receipt':committed['id'],'grade':GRADE}
+
     def post_sourcefree_stock_result_notice(self,spec):
         """Release actual local material terms, not anyone's reception."""
         from .practical_inquiry import post_sourcefree_stock_result_notice

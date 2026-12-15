@@ -4,7 +4,8 @@ The existing world owns settlement; no autonomous movement or travel scheduler.
 """
 from .types import stable_id, digest, copy, GRADE
 from .organism import ACTIONS
-from .ordinary_route_interruptions import interruption_sources, withheld_refs, effective_route_edges
+from .ordinary_route_interruptions import (interruption_sources, withheld_refs, effective_route_edges,
+    fare_revision_sources, fare_terms_at)
 
 POLICY='SOURCEFREE_ORDINARY_ROUTE_NETWORK_R1'
 CARE_POLICY='SOURCEFREE_DEPENDENT_MOBILITY_R1'
@@ -33,7 +34,7 @@ def route_fare_plan(world,participant,edge):
     None means an objective affordability refusal. An absent price policy
     remains the incumbent no-fare route, never a fabricated subsidy.
     """
-    q=_fare_terms(world,edge)
+    q=fare_terms_at(world,edge,world['clock'])
     if q is None:return {}
     from .world import _cash_amount,_exact_material_delta
     accounts=world['accounts'];provider=q['provider'];amount=q['amount']
@@ -55,7 +56,7 @@ def _fare_claim(row):
 
 
 def _validate_fare_receipt(world,edge,row):
-    q=_fare_terms(world,edge);f=row.get('fare_settlement')
+    q=fare_terms_at(world,edge,row['clock']-1);f=row.get('fare_settlement')
     if q is None:
         if 'fare_settlement' in row:raise ValueError('MOBILITY_FARE_WITHOUT_SOURCE')
         return None
@@ -77,7 +78,7 @@ def _validate_fare_receipt(world,edge,row):
 def _network(world):
     n=world.get('ordinary_route_network')
     if n is None:
-        if (world.get('ordinary_mobility_history') or world.get('ordinary_route_interruptions') or world.get('ordinary_carrier_route_openings') or any(q.get('kind')=='TRANSPORT_FARE' for q in world.get('material_claims',[]))):
+        if (world.get('ordinary_mobility_history') or world.get('ordinary_route_interruptions') or world.get('ordinary_carrier_route_openings') or world.get('ordinary_carrier_fare_revisions') or any(q.get('kind')=='TRANSPORT_FARE' for q in world.get('material_claims',[]))):
             raise ValueError('MOBILITY_NETWORK_REMOVED')
         return None
     if (type(n) is not dict or n.get('policy')!=POLICY or not isinstance(n.get('source_ref'),str)
@@ -94,6 +95,7 @@ def _network(world):
         ids.add(e['id']);_fare_terms(world,e)
     effective_edges=effective_route_edges(world,n)
     interruptions=interruption_sources(world,n)
+    fare_revision_sources(world,n)
     seen=set();expected_fares=[]
     for r in world.get('ordinary_mobility_history',[]):
         if r.get('network_digest')!=digest(n):raise ValueError('MOBILITY_NETWORK_CHANGED')
