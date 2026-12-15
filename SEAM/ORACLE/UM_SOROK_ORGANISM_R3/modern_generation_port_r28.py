@@ -1820,7 +1820,37 @@ def material_cultural_candidate(kind,q,v,packet):
     if "undertaking" in v:c["new_undertaking"]={**detached(v["undertaking"]),"means":[op]}
     return c
 
+def material_cultural_interactivity_candidate(q,v,packet):
+    """Bind an existing native offer from actual reciprocal allocations."""
+    e=packet.get("experience",{});a=packet.get("actor",{}).get("id")
+    ev=packet.get("evidence_path",{}).get("event");sel=e.get("own_practical_selection") or {}
+    if (type(q) is not dict or q.get("course_relation_kind")!="MATERIAL_CULTURAL_USE_TIME"
+            or not text(a,512) or q.get("actor")!=a or e.get("actor")!=a
+            or not text(ev,512) or q.get("origin_event")!=ev or q.get("experience_ref")!=e.get("ref")
+            or q.get("location")!=e.get("location") or e.get("status")!="PERFORMED"
+            or e.get("participated") is not True or sel.get("actor")!=a
+            or sel.get("status")!="ACTOR_POLICY_PRACTICAL_ATTEMPT"
+            or q.get("selected_operation")!=e.get("own_action")
+            or {q.get("selected_operation"),q.get("deferred_operation")}!={"WORK","SING"}
+            or sel.get("selected_project_refs")!=[q.get("selected_project")]
+            or not text(q.get("selected_project"),512) or not text(q.get("deferred_project"),512)
+            or q["selected_project"]==q["deferred_project"]
+            or q.get("not_proof_of_foregone_outcome_or_fixed_priority") is not True):return None
+    now=q.get("current_allocation") or {};old=q.get("earlier_reverse_allocation") or {}
+    rec=now.get("receipt") or {};prior=old.get("receipt") or {}
+    if (now.get("deferral")!=sel.get("interactivity_deferral")
+            or now.get("operation")!=q["selected_operation"] or old.get("operation")!=q["deferred_operation"]
+            or rec.get("event_ref")!=ev or rec.get("experience_ref")!=e.get("ref")
+            or rec.get("clock")!=e.get("clock") or rec.get("location")!=e.get("location")
+            or type(prior.get("clock")) is not int or type(rec.get("clock")) is not int
+            or prior["clock"]>=rec["clock"] or prior.get("location")!=e.get("location")
+            or sum(type(c) is dict and c.get("id")==q.get("received_own_sign_ref")
+                   and c.get("source_actor")==a and c.get("kind")=="performed_"+e["own_action"].lower()
+                   for c in e.get("perceived_cues",[]))!=1):return None
+    return {"kind":"ACQUIRE_INTERACTIVITY_RELATION","basis":detached(q),"personal_sense":v["personal_sense"]}
+
 TYPED_FORMATION_OFFERS = {
+    "MATERIAL_CULTURAL_INTERACTIVITY": ("historically_possible_interactivity_relations",),
     **{kind:(spec[0],) for kind,spec in MATERIAL_CULTURAL_CONSTRUCTS.items()},
     **{kind:(fields[0],) for kind,fields in EXERCISED_POWER_SOURCE_FIELDS.items()},
     "DELAYED_APPRAISAL": ("historically_possible_delayed_appraisals",),
@@ -2468,6 +2498,7 @@ def rich_meaning_check(kind,v):
     elif kind in _LIVED_RELATIONAL_CONSTRUCTS:lived_relational_meaning_check(kind,v)
     elif kind in EXERCISED_POWER_SOURCE_FIELDS:exercised_power_meaning_check(kind,v)
     elif kind in MATERIAL_CULTURAL_CONSTRUCTS:material_cultural_meaning_check(kind,v)
+    elif kind=="MATERIAL_CULTURAL_INTERACTIVITY":require(exact_keys(v,("personal_sense",)) and text(v["personal_sense"],400),"GEN_MATERIAL_CULTURAL_INTERACTIVITY_MEANING")
     elif kind=="RETROSPECTIVE_REVALUATION":
         require(exact_keys(v,("interpretive_hypothesis",)) and text(v["interpretive_hypothesis"]),
                 "GEN_RETROSPECTIVE_MEANING")
@@ -3062,6 +3093,7 @@ def rich_candidate(kind,q,v,packet=None):
     if kind in _LIVED_RELATIONAL_CONSTRUCTS:return lived_relational_candidate(kind,q,v,packet)
     if kind in EXERCISED_POWER_SOURCE_FIELDS:return exercised_power_candidate(kind,q,v,packet)
     if kind in MATERIAL_CULTURAL_CONSTRUCTS:return material_cultural_candidate(kind,q,v,packet)
+    if kind=="MATERIAL_CULTURAL_INTERACTIVITY":return material_cultural_interactivity_candidate(q,v,packet)
     if kind=="RETROSPECTIVE_REVALUATION":
         # An analyst read, past memory, or imagined rehearsal is insufficient.
         # Native R61 owner must have issued the fresh candidate AFTER actual

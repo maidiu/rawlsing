@@ -1660,10 +1660,71 @@ def actor_attempt_index_instructions(packet):
         "The native runtime still adjudicates eligibility, purpose and outcome. "
         "An index does not acquire a motive, imply another actor's participation, "
         "or perform an action. Action-only and original exact-ID responses remain "
-        "valid. Explicitly choose any additional purpose or semantic content as "
+        "valid. For co-offered own WORK and SING project courses, selection={roster:practical_options,index:<chosen>,deferred_index:<other>} explicitly defers the other available course. For an issued MATERIAL_CULTURAL_USE_TIME current on that option use relation_index:<nested current index> instead of deferred_index; both exact courses must remain offered. Only one extra selector; ordinary independent choice remains valid. "
+        "Explicitly choose any additional purpose or semantic content as "
         "required by the existing instructions."+pair_rule+nondecl_rule
     )
 
+
+def _material_cultural_current_pair(packet,selected,other):
+    """Both native courses must be present in the same immutable own roster."""
+    actor=packet.get("actor",{}).get("id");access=packet.get("accessible",{})
+    situated=packet.get("situated",{});clock=access.get("world_clock")
+    flat=packet.get("practical_options",[]);nested=[q for o in packet.get("options",[])
+        if type(o) is dict for q in o.get("practical_alternatives",[]) if type(q) is dict]
+    if (not isinstance(actor,str) or not actor or packet.get("requesting_actor") is not None
+            or access.get("actor")!=actor or situated.get("actor")!=actor
+            or type(clock) is not int or situated.get("clock")!=clock
+            or type(selected) is not dict or type(other) is not dict
+            or {selected.get("operation"),other.get("operation")}!={"WORK","SING"}
+            or selected.get("project_id")==other.get("project_id")):return False
+    for row in (selected,other):
+        if (not isinstance(row.get("project_id"),str) or not row["project_id"]
+                or row.get("actor")!=actor or row.get("as_of_clock")!=clock
+                or row.get("binding_status")!="NO_ADDRESSED_PARTY"
+                or row.get("world_request")!={"operation":row["operation"],"addressed_party_ref":None,"material_object_ref":None}
+                or not isinstance(row.get("option_id"),str)
+                or any([q for q in roster if type(q) is dict and q.get("option_id")==row["option_id"]]!=[row]
+                       for roster in (flat,nested))):return False
+    return True
+
+def _lower_material_cultural_selection(packet,response):
+    s=response["selection"];which="deferred_index" if "deferred_index" in s else "relation_index"
+    if (set(s)!={"roster","index",which} or s["roster"]!="practical_options"
+            or type(s["index"]) is not int or type(s[which]) is not int
+            or set(response)-{"task","selection","action"}):raise ValueError("ACTOR_INTERACTIVITY_INDEX_SHAPE")
+    rows=packet.get("practical_options",[]);i=s["index"];j=s[which]
+    if type(rows) is not list or not 0<=i<len(rows) or type(rows[i]) is not dict:
+        raise ValueError("ACTOR_INTERACTIVITY_INDEX_UNISSUED")
+    a=rows[i]
+    if response.get("action",a.get("operation"))!=a.get("operation"):raise ValueError("ACTOR_INTERACTIVITY_INDEX_OPERATION")
+    out=copy(response);out.pop("selection")
+    if which=="deferred_index":
+        if not 0<=j<len(rows) or not _material_cultural_current_pair(packet,a,rows[j]):
+            raise ValueError("ACTOR_INTERACTIVITY_INDEX_PAIR")
+        from .activity import qualify_interactivity_deferral
+        b=rows[j];q=qualify_interactivity_deferral(rows,a,b["option_id"],packet["accessible"]["location"])
+        if q.get("course_relation_kind") is not None:raise ValueError("ACTOR_INTERACTIVITY_INDEX_PAIR")
+        out["defer_course_option_id"]=b["option_id"]
+    else:
+        currents=a.get("interactivity_currents",[])
+        if type(currents) is not list or not 0<=j<len(currents) or type(currents[j]) is not dict:
+            raise ValueError("ACTOR_INTERACTIVITY_INDEX_UNISSUED")
+        q=currents[j];ref=q.get("relation_ref")
+        if (q.get("course_relation_kind")!="MATERIAL_CULTURAL_USE_TIME" or not isinstance(ref,str) or not ref
+                or q.get("not_an_automatic_deferral") is not True):raise ValueError("ACTOR_INTERACTIVITY_INDEX_SOURCE")
+        ids=[q.get("selected_option_ref"),q.get("deferred_option_ref")]
+        if a.get("option_id") not in ids or not all(isinstance(x,str) for x in ids) or len(set(ids))!=2:
+            raise ValueError("ACTOR_INTERACTIVITY_INDEX_PAIR")
+        hits=[b for b in rows if type(b) is dict and b.get("option_id") in ids and b.get("option_id")!=a.get("option_id")]
+        if len(hits)!=1 or not _material_cultural_current_pair(packet,a,hits[0]):raise ValueError("ACTOR_INTERACTIVITY_INDEX_PAIR")
+        other=hits[0];by_id={b["option_id"]:b for b in (a,other)}
+        if (any(by_id[oid]["project_id"]!=q.get(side+"_project") for oid,side in zip(ids,("selected","deferred")))
+                or any([x for x in b.get("interactivity_currents",[]) if type(x) is dict and x.get("relation_ref")==ref]!=[q]
+                       for b in (a,other))):raise ValueError("ACTOR_INTERACTIVITY_INDEX_SOURCE")
+        out["interactivity_relation_ref"]=ref
+    out["practical_option_id"]=a["option_id"]
+    return out
 
 def expand_actor_attempt_selection(packet, response):
     """Lower one issued index to the exact old response; do not repair."""
@@ -1672,6 +1733,10 @@ def expand_actor_attempt_selection(packet, response):
     if response.get("task") != "actor_attempt":
         raise ValueError("ACTOR_INDEX_TASK")
     selection = response["selection"]
+    if {"defer_course_option_id","interactivity_relation_ref"}&set(response):
+        raise ValueError("ACTOR_INDEX_MIXED_NATIVE_SELECTION")
+    if type(selection) is dict and ({"deferred_index","relation_index"}&set(selection)):
+        return _lower_material_cultural_selection(packet,response)
     if type(selection) is dict and selection.get("roster")=="nondeclarative_representation_options":
         from modern_generation_port_r28 import select_nondeclarative_representation
         if set(response)-{"task","selection","action"} or response.get("action","WAIT")!="WAIT":
@@ -2271,6 +2336,7 @@ def development_decision_instructions(packet):
         "For VOCAL_LIVELIHOOD_FORMATION or VOCAL_REPRODUCTION_FORMATION, augment={form:{id,kind,content,access?,strength?},undertaking?:{id,object,motive,priority?}}. Only livelihood allows recruitment_mode (SITUATED_SIGN or INHABITED_LOCAL_CONTEXT). "
         "MATERIAL_CULTURAL_RECONSTITUTION augment={form:{id,kind,content,access?,strength?},relation}; it changes a relation to the existing livelihood form, not its history or means. "
         "Use exact offered own current receipt, including a qualified unfinished livelihood receipt; do not infer motive, earnings, or permission. All are optional; material sustenance and cultural activity may support or inhibit each other. "
+        "MATERIAL_CULTURAL_INTERACTIVITY uses augment={personal_sense}; only a current owner-issued MATERIAL_CULTURAL_USE_TIME basis with actual reverse allocations. No automatic acquisition or preference. "
         "For unlisted constructions, including new forms and source-bound affect memory, use the full candidate form. "
         "Preserve ordering when one new organization depends on another. "
         "Consider the same actual activity's contradictory meanings and the different senses it may acquire across settings. "
