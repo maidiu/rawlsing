@@ -496,8 +496,24 @@ def adult_object_expression_sources(owner,clock):
     def rows(k):return owner.get(k,[]) if isinstance(owner,dict) else getattr(owner,k,[])
     if role!='adult':return []
     operations={'INSPECT','MAKE_OBJECT','REPAIR','CARRY_ARTIFACT'}
+    encounters=rows('object_encounters')
+    candidates=encounters[-128:]
+    event_keys={(q.get('event_ref'),q.get('experience_ref')) for q in candidates
+        if q.get('personally_attempted_operation') in operations}
+    if not event_keys:return []
+    # Index relevant prior receipts once, rather than repeatedly scanning
+    # the person's increasing lifetime archive per visible object.
+    counts={};paths_by={};participation_by={}
+    for q in encounters:counts[q.get('id')]=counts.get(q.get('id'),0)+1
+    for p in rows('evidence_paths'):
+        key=(p.get('event'),p.get('experience_ref'))
+        if key in event_keys:paths_by.setdefault(key,[]).append(p)
+    for p in rows('participation_history'):
+        key=(p.get('event_ref'),p.get('experience_ref'))
+        if key in event_keys and p.get('actor')==aid and p.get('own_status')=='PERFORMED':
+            participation_by.setdefault(key,[]).append(p)
     out=[];seen=set()
-    for q in reversed(rows('object_encounters')[-128:]):
+    for q in reversed(candidates):
         obj=q.get('material_object_ref');ev=q.get('event_ref');ex=q.get('experience_ref');cue=q.get('perceived_cue_ref')
         op=q.get('personally_attempted_operation')
         if (q.get('actor')!=aid or type(obj) is not str or obj in seen
@@ -505,10 +521,9 @@ def adult_object_expression_sources(owner,clock):
                 or q.get('source_kind')!='performed_'+op.lower()
                 or q.get('id')!=stable_id('object_experience',{'actor':aid,'event':ev,'cue':cue,'object':obj})):
             continue
-        if sum(x.get('id')==q['id'] for x in rows('object_encounters'))!=1:continue
-        paths=[x for x in rows('evidence_paths') if x.get('event')==ev and x.get('experience_ref')==ex]
-        ps=[x for x in rows('participation_history') if x.get('actor')==aid and x.get('event_ref')==ev
-            and x.get('experience_ref')==ex and x.get('own_attempted_operation')==op and x.get('own_status')=='PERFORMED']
+        if counts.get(q['id'])!=1:continue
+        paths=paths_by.get((ev,ex),[])
+        ps=[x for x in participation_by.get((ev,ex),[]) if x.get('own_attempted_operation')==op]
         if len(paths)!=1 or len(ps)!=1 or cue not in paths[0].get('received_cue_refs',[]) or cue not in ps[0].get('received_cue_refs',[]):continue
         p=ps[0];t=p.get('experienced_clock')
         if (type(t) is not int or not 0<t<=clock or p.get('id')!=stable_id('participation',
@@ -533,6 +548,7 @@ def adult_object_speech_alternatives(constitution,access):
     peers={q.get('source_actor'):q['id'] for q in access.cues
         if q.get('kind')=='coactor_present' and q.get('clock')==now and q.get('location')==access.location
         and type(q.get('source_actor')) is str and q['source_actor']!=aid}
+    if not objects or not peers:return []
     out=[]
     for source in adult_object_expression_sources(constitution,now):
         obj=source['object_ref']

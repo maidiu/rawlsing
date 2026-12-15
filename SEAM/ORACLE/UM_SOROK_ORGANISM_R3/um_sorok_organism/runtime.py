@@ -933,6 +933,14 @@ class ConstitutiveRuntime:
             addressed_options=[alt for o in options
                 for alt in offer_addressed_lexical_alternatives(e,o,set(situated.get(
                     'attention_frame',{}).get('focally_eligible_cue_refs',[])))]
+            # Object-reference speech is an addressed lexical choice, not an
+            # implicit default of action-only SPEAK or a responding coaction.
+            for o in options:
+                if o['action']!='SPEAK':continue
+                rows=o.get('practical_alternatives',[])
+                if requesting_actor is None:
+                    addressed_options.extend(a for a in rows if a.get('adult_material_reference_basis') is not None)
+                o['practical_alternatives']=[a for a in rows if a.get('adult_material_reference_basis') is None]
             if requesting_actor is not None:addressed_options=[]
             # The solo course's differentiated significance cannot be copied
             # into ensemble, addressed or independently responding refinements.
@@ -2010,6 +2018,14 @@ class ConstitutiveRuntime:
                 selected_product=selected_private_language_for_speech(actors[actor_id],speech_source)
                 if selected_product is None:
                     raise ValueError('PRIVATE_LANGUAGE_SPEECH_SOURCE_NOT_STANDING')
+            selected_material=None
+            if principal.practical_selection.get('selected_speech_address',{}).get('material_reference_basis'):
+                matches=[q for q in speech_access.cues if q.get('kind')=='material_object_present'
+                    and q.get('material_object_ref')==principal.object_ref]
+                if len(matches)!=1:raise ValueError('LEXICAL_MATERIAL_SELECTION_SURFACE_MISSING')
+                selected_material={'material_object_ref':principal.object_ref,
+                    'visible_surface':actor_received_sign_surface(matches[0]),
+                    'not_objective_ownership_or_recipient_understanding':True}
             lexical_expression=self.semantic.proposal('expression',{
                 'actor_id':actor_id,
                 'actual':{'action':'SPEAK','status':'PERFORMED',
@@ -2017,15 +2033,13 @@ class ConstitutiveRuntime:
                 'actor_accessible':{'location':speech_access.location,
                     'perceived_cues':selected_cues,
                     'scope':'ACCESSIBLE_AT_SELECTION_NOT_ALL_RECEIVED_OR_ATTENDED',
+                    **({'selected_present_material_object':selected_material} if selected_material is not None else {}),
                     **({'selected_remembered_articulation':selected_product,
                         'remembered_articulation_not_world_fact':True} if selected_product is not None else {})},
                 'prospective_speech_intent':speech_intent,
                 **({'addressed_party_ref':principal.target,
                     'address_is_not_privacy_or_recipient_assent':True}
                    if principal.practical_selection.get('selected_speech_address') else {}),
-                **({'selected_present_material_object_ref':principal.object_ref,
-                    'material_reference_not_ownership_or_recipient_comprehension':True}
-                   if principal.practical_selection.get('selected_speech_address',{}).get('material_reference_basis') else {}),
                 'expression_phase':'LEXICAL_REALIZATION_BEFORE_EXPERIENCE',
                 'restriction':'ONLY_SPOKEN_WORDS_NO_NEW_ACTS_OR_WORLD_FACTS; CLAIMS_NOT_TRUTH'})
             from .world import attach_actual_utterance

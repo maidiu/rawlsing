@@ -20,7 +20,8 @@ class AdultObjectSpeech(unittest.TestCase):
                     if task=='actor_attempt':
                         aid=p['actor']['id']
                         if aid=='maker' and state['stage']=='speak':
-                            rows=[q for q in p.get('practical_options',[]) if q.get('grounds_status')=='OWN_LIVED_OBJECT_MEETS_PRESENT_OTHER'
+                            self.assertFalse(any(q.get('adult_material_reference_basis') for q in p.get('practical_options',[])))
+                            rows=[q for q in p.get('addressed_lexical_options',[]) if q.get('grounds_status')=='OWN_LIVED_OBJECT_MEETS_PRESENT_OTHER'
                                 and q['world_request']['addressed_party_ref']=='listener']
                             packets.append(deepcopy(rows))
                             if arm!='silent' and rows:
@@ -33,7 +34,10 @@ class AdultObjectSpeech(unittest.TestCase):
                         return {'task':task,'action':'WAIT'}
                     if task=='expression':
                         if p.get('expression_phase')=='LEXICAL_REALIZATION_BEFORE_EXPERIENCE':
-                            self.assertEqual(p.get('selected_present_material_object_ref'),state['obj'])
+                            material=p['actor_accessible']['selected_present_material_object']
+                            self.assertEqual(material['material_object_ref'],state['obj'])
+                            self.assertNotIn('source',material)
+                            self.assertEqual(material['visible_surface']['kind'],'material_object_present')
                             return {'task':task,'speech':'Look at the shape of this piece.'}
                         return {'task':task,'surface':'Ordinary life.'}
                     if task=='development':
