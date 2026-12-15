@@ -392,7 +392,7 @@ def qualified_exercised_occurrence(world,owner,use):
     occurrence=_unique([q for q in world.get('public_history',[]) if q.get('primary_occurrence_cue_ref')==sign['cue_ref']])
     if not occurrence or any(occurrence.get(k)!=v for k,v in {'actor':aid,'action':op,
                     'status':'PERFORMED','clock':ep['clock']}.items()):return None
-    if 'material_orientation_receipt' in use:
+    if op=='ORIENT':
         path=_unique([p for p in _get(owner,'evidence_paths',[]) if p.get('event')==ep['event_ref']
                       and p.get('experience_ref')==ep['experience_ref']])
         binding={k:use[k] for k in ('material_orientation_receipt','ambient_orientation_feature_ref',
@@ -586,7 +586,11 @@ def _exact_exercised_ingredient_map(basis):
 
 def _exact_exercised_ingredient_rows(owner,basis,receiving,prior_refs):
     claims=_exact_exercised_ingredient_map(basis)
-    if claims is None or not receiving:return None
+    if (claims is None or not isinstance(receiving,dict) or type(receiving.get('clock')) is not int
+            or not isinstance(receiving.get('location'),str) or not isinstance(receiving.get('actor_felt_attempt'),str)
+            or receiving.get('selected_project_refs')!=[] or receiving.get('selected_addressed_party_ref') is not None
+            or not isinstance(prior_refs,list) or any(not isinstance(x,str) for x in prior_refs)
+            or len(set(prior_refs))!=len(prior_refs)):return None
     forms=_get(owner,'forms',{})
     rows=[]
     for fid in basis['exercised_form_source_refs']:
@@ -595,7 +599,8 @@ def _exact_exercised_ingredient_rows(owner,basis,receiving,prior_refs):
         candidates=_formation_ingredients(owner,f,receiving['location'],receiving['clock'],
             prior_refs,cross=True,receiving_operation=receiving['actor_felt_attempt'],allow_material_orientation=True)
         chosen=_unique([q for q in candidates if q.get('id')==claims[fid]])
-        if chosen is None:return None
+        if (chosen is None or chosen.get('source_form_ref')!=fid
+                or chosen.get('as_of_clock')!=receiving['clock']):return None
         rows.append(chosen)
     if {q['episode_ref'] for q in rows}!=set(prior_refs):return None
     return rows
@@ -640,7 +645,8 @@ def _exact_composition_standing(owner,formation):
     if not any(k in formation for k in ('exact_exercised_form_use_refs','exact_exercised_formation_receiving_receipt')):return True
     claims=_exact_exercised_ingredient_map(formation)
     uses=formation.get('exercised_formation_uses',[])
-    if (claims is None or set(claims)!=set(formation.get('source_form_refs',[]))
+    if (claims is None or not isinstance(uses,list) or len(uses)!=len(claims)
+            or any(not isinstance(q,dict) for q in uses) or set(claims)!=set(formation.get('source_form_refs',[]))
             or {q.get('source_form_ref'):q.get('id') for q in uses}!=claims
             or {q.get('episode_ref') for q in uses}!={q.get('ref') for q in formation.get('prior_episodes',[])}
             or formation.get('retained_prior_episode_dependency') is not True
@@ -650,7 +656,7 @@ def _exact_composition_standing(owner,formation):
             or not set(formation.get('qualified_operations',[]))<={receiving['operation']}
             or any(q.get('as_of_clock')!=receiving['clock'] or q.get('event_ref')==formation.get('event') for q in uses)):return False
     qualified=_get(owner,'qualified_exercised_composition_world_refs')
-    return qualified is None or digest(formation) in qualified
+    return qualified is None or isinstance(qualified,list) and digest(formation) in qualified
 
 
 def qualified_exercised_composition_world_refs(world,actor):
@@ -673,14 +679,16 @@ def qualified_exercised_composition_world_refs(world,actor):
 def possible_exercised_formation_sources(actor,experience,event_ref,*,world=None):
     if (experience.get('actor')!=actor['id'] or experience.get('status')!='PERFORMED'
             or not experience.get('participated') or not experience.get('own_practical_selection')):return []
-    result=[];cross_result=[]
+    result=[];cross_result=[];material_result=[]
     receiving=_receiving_exercise(actor,event_ref,experience['ref'])
+    exact_possible=(world is not None and receiving is not None and receiving.get('selected_project_refs')==[]
+                    and receiving.get('selected_addressed_party_ref') is None)
     source_stands=historical_form_standing_reader(actor)
     for f in actor.get('forms',{}).values():
         if not f.get('historical_formation') or not source_stands(f):continue
         rows=_formation_ingredients(actor,f,experience['location'],experience['clock'],cross=receiving is not None,
             receiving_operation=receiving.get('actor_felt_attempt') if receiving else None,
-            allow_material_orientation=world is not None)
+            allow_material_orientation=exact_possible)
         # Preserve the previous project offer eligibility. The new route
         # does not expose previously unoffered legacy project ancestry.
         legacy_project=bool(f['historical_formation'].get('new_undertaking_ref') or
@@ -688,22 +696,28 @@ def possible_exercised_formation_sources(actor,experience,event_ref,*,world=None
         seen_locations=set()
         for q in rows:
             if not legacy_project and q.get('use_kind')!='EXPLICIT_PROJECT_FREE_FORM_EXERCISE':continue
-            occurrence=qualified_exercised_occurrence(world,actor,q) if world is not None else None
-            if 'material_orientation_receipt' in q and occurrence is None:continue
-            loc=q['location'];key=(loc,q.get('use_kind'))
+            modal='material_orientation_receipt' in q
+            loc=q['location'];key=(loc,q.get('use_kind'),modal)
             if key in seen_locations:continue
+            occurrence=qualified_exercised_occurrence(world,actor,q) if exact_possible else None
+            if modal and occurrence is None:continue
             seen_locations.add(key)
             offer={**({'actual_use_kind':q['use_kind']} if 'use_kind' in q else {}),'source_form_ref':f['id'],'prior_episode_ref':q['episode_ref'],
                 'exercised_operation':q['operation'],'meaning_hypothesis':f['content'],
                 'optional_historical_ingredient_not_current_permission_or_self_account':True,
                 **({'actual_use_ref':q['id'],'actual_use_occurrence_ref':occurrence['id']} if occurrence else {})}
-            if loc==experience['location']:result.append(offer)
-            else:cross_result.append({**offer,'source_location':loc,'receiving_location':experience['location'],
-                                      'requires_independently_exercised_receiving_means':True})
+            if loc!=experience['location']:
+                offer.update(source_location=loc,receiving_location=experience['location'],
+                    requires_independently_exercised_receiving_means=True)
+            if modal:material_result.append({**offer,'requires_exact_ingredient_binding':True})
+            elif loc==experience['location']:result.append(offer)
+            else:cross_result.append(offer)
     # Preserve local offers; at least one qualified other-setting ingredient
     # can surface even when many local forms compete for the bounded packet.
-    if cross_result:return (result[:6]+cross_result[:max(2,8-min(6,len(result)))])[:8]
-    return result[:8]
+    legacy=(result[:6]+cross_result[:max(2,8-min(6,len(result)))])[:8] if cross_result else result[:8]
+    # Existing offers retain their original capacity/order. Use spare slots
+    # for qualified feature-specific ingredients that need exact binding.
+    return (legacy+material_result)[:8]
 
 
 

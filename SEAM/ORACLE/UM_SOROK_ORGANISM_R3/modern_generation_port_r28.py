@@ -1962,7 +1962,8 @@ def bind_exact_exercised_ingredients(c,q,v,packet):
     offer roster. A missing one defeats the conjunction; no fallback to the
     primary constituent and no import of former operations or permissions.
     """
-    if "additional_ingredient_matches" not in v:return c
+    if "additional_ingredient_matches" not in v:
+        return None if q.get("requires_exact_ingredient_binding") is True else c
     actor=packet.get("actor",{}).get("id");e=packet.get("experience",{})
     roster=packet.get("historically_exercised_formation_sources",[])
     forms=packet.get("actor_forms",{})
@@ -1977,6 +1978,7 @@ def bind_exact_exercised_ingredients(c,q,v,packet):
         if len(rows)!=1:return None
         selected.append(rows[0])
     ids=[];prior=[];uses={}
+    if c["form"]["id"] in forms:return None
     for row in selected:
         fid=row.get("source_form_ref");pid=row.get("prior_episode_ref");uid=row.get("actual_use_ref")
         if (not all(text(x,512) for x in (fid,pid,uid,row.get("actual_use_occurrence_ref")))
