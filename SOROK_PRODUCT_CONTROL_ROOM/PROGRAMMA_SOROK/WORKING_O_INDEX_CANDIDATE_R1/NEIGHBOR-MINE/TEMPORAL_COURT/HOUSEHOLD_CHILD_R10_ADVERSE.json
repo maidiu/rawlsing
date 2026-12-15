@@ -1,0 +1,10 @@
+{
+  "head": "899dacf3e6a8a29ff5bfb8849719be75192fa477",
+  "run": 49475564237,
+  "jobs": [
+    152306185821,
+    152306186262
+  ],
+  "failure": "NameError true is not defined during harness class definition: JSON Boolean/null literal embedded directly in Python. No native execution or child formation claim from this run.",
+  "repair": "Decode identical canonical JSON decision rows with json.loads; no change to proposed semantics, packet digests or owner source."
+}
