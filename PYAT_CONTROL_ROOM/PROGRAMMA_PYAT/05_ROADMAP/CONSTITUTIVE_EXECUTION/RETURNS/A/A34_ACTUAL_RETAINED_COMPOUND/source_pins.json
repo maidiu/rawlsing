@@ -96,20 +96,37 @@
   "common_head": "0d1c43cd4709e509eb212b4c7bece8f3167a879d",
   "b_head": "ef4fb098e11d08a3b8932769374a39154fa0461c",
   "policy_blobs": {
-    "C31_HORIZON_PARTICIPATION.py": "86cc143e9b2da7506c7e302181669b1990ea8004",
+    "C31_HORIZON_PARTICIPATION.py": "4581b7c8411e4101e2bdba052bc51f3d28c7986d",
     "C31_HORIZON_TEST_BRIDGE.py": "96cea4594929814e56bf4d2a1e7dc72f1aef4538",
-    "C32_PARTITIONED_PARTICIPATION.py": "427e70bc6b000c9afa10744bef22a965e5b354d3",
-    "C33_BLOCK_LAW.py": "858a1e410a73da1081539721fae712f4795f97d5",
-    "C33_HORIZON_BLOCKS.py": "e5aea1db142e5cd772558092b32a4a72a9c0d680",
+    "C32_PARTITIONED_PARTICIPATION.py": "080ae603c77aca3a193f8237ba049b19f2c797ab",
+    "C33_BLOCK_LAW.py": "930ac0abd651805e70baa172d3b0cbc3a31dc112",
+    "C33_HORIZON_BLOCKS.py": "0a3f86f927b9a4a7f405cb38aca6819b44720722",
     "C35_TARGET_FAMILY.py": "fb440af6e56b1ac0b654b11b727f6c5dd12b6173",
-    "test_C31_HORIZON_PARTICIPATION.py": "50da5c15c2b332418756feedf5ee33356fad7ca7",
+    "test_C31_HORIZON_PARTICIPATION.py": "05391db90362a775ae0217e0fdbce3b564ce1d5c",
     "test_C32_PARTITIONED_PARTICIPATION.py": "4fbed67563e55b9792a16ac557bc5d250066e7dc",
     "test_C33_HORIZON_BLOCKS.py": "9bcfa15384f9f2b01c3f9fab5d40630dba534017",
     "test_C35_TARGET_FAMILY.py": "27c904fe19e11c73c133a0d4b2cd1d8dbdc09e44",
     "test_C30_JOINED_READER.py": "3c475e4f35f9030269ffb681f4e51d32ce257b3c",
     "mastra/horizon.py": "869ff9296d22eda2d5fa939532cf6562ba6b5d8d",
-    "profile_policy.py": "9e0a557d47aa19c598380247ada6bdbe76ddeb63",
-    "test_actual_profile_policy.py": "ca0f304e479b797f51230e67ac8b9d6a64ae9600"
+    "profile_policy.py": "759ab7e5b803a573c9808af9998b5d6597efaf52",
+    "test_actual_profile_policy.py": "2339cebaf292274cf47d85d3b118feb5be92b7f0",
+    "test_C37_ROBUST_POLICY.py": "48d097b823a8922a7906fcda46ab945d91e7f120",
+    "C36_PROFILE_CONDITIONS.py": "d3cfbfe27be187ed299d36c5ff1aabf98cc95a8f",
+    "test_C36_PROFILE_CONDITIONS.py": "dd3f9a32e0d7aa02495cf77daef64cd51432bb33"
   },
-  "policy_c_head": "18c377be16d08763fad7d90f3770bbb8247701c4"
+  "policy_c_head": "e157106711b4320eeff64012e768c8788487b12e",
+  "economy_blobs": {
+    "inquiry_original.py": "66203eb50e8dfd24c697702873b3d36359f955ef",
+    "mastra/inquiry.py": "ed2b53224a0515b4f959bd4149c60a80325d5c2b",
+    "test_retained_batch_economy.py": "ae7c6999752d8f41c3fbfd80c073bc9ab165c915",
+    "test_B31_actual_retained_transfer.py": "004bd624e51f21d494c5e3aea61b9ccd52c14963",
+    "mastra_transfer_reader.py": "05bf18f20e26a2ced73b1ea735950864a5585913",
+    "historical_transfer.py": "02f6e4867665035187164b76dde512179c53c0f0",
+    "mastra/referrals.py": "8226fc770186bf7c309d6af83c7c9e355d6cb354",
+    "mastra/rivals.py": "aa5be59f1f8cf488310228c6ce5e5c115ca3cb48",
+    "mastra/motifs.py": "8392ccb6d889432127c071f0a6b26439ab51fa63",
+    "mastra/test_field.py": "9198168b3ab231e1471996336edc1b925e7ad853"
+  },
+  "economy_d_head": "c8a8dbdcc2d94649afd85d1f0cca2861446f8a3c",
+  "transfer_b_head": "d09433fc7879d4d64141b8412d6db4dcbed7091f"
 }

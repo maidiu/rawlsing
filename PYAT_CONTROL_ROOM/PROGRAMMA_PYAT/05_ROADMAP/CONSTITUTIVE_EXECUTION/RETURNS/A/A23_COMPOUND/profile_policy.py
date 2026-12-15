@@ -38,6 +38,7 @@ class ProfileSecurity:
     packet_ref: object
     material_guaranteed_roles: int
     support: str
+    robust_support: str | None = None
 
 
 @dataclass(frozen=True)
@@ -48,7 +49,7 @@ class Reading:
 
 
 def prepare(study, finding, joined, premise, demands, *, admitted, packet_budget=128):
-    """Pure derivation of prospective operands; no C6 replay or policy claim.
+    """Nonissuing derivation of prospective operands; no C6 replay or policy claim.
 
     A single mandatory recipient course must be identical across all arms.
     The policy may choose different paths to that course. Different courses
@@ -108,7 +109,7 @@ def prepare(study, finding, joined, premise, demands, *, admitted, packet_budget
 
 
 def read(study,finding,joined,prepared,demands,*,minimum,admitted,offers=(),withdrawn=(),
-         packet_budget=128,history_budget=128,budget=128,cell_budget=65536):
+         packet_budget=128,history_budget=128,budget=128,cell_budget=65536,robust_budget=0):
     joined,admitted=tuple(joined),frozenset(admitted)
     if type(prepared) is not PreparedPolicies or prepared not in admitted:
         raise Held('independent derived policy admission required')
@@ -125,9 +126,10 @@ def read(study,finding,joined,prepared,demands,*,minimum,admitted,offers=(),with
     for c in current.candidates:
         result=secure(study,joined,c.policy,dict(current.demands),minimum=minimum,
                       admitted=admitted,prospective=c.models,offers=offers,withdrawn=withdrawn,
-                      history_budget=history_budget,budget=budget,cell_budget=cell_budget)
+                      history_budget=history_budget,budget=budget,cell_budget=cell_budget,robust_budget=robust_budget)
         results.append((c.packet_ref,result))
-        grades.append(ProfileSecurity(c.packet_ref,result.material.guaranteed_same,result.conclusion))
+        grades.append(ProfileSecurity(c.packet_ref,result.material.guaranteed_same,result.conclusion,
+                                      None if result.robust is None else result.robust.conclusion))
     r._resolve(study,finding)
     if before!=(study.evidence(),study.calls):
         raise Held('retained evidence changed during plural policy read')

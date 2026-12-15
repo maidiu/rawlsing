@@ -48,7 +48,7 @@ class Result:
 
 
 def secure(studies,roots,premise,demands,*,minimum,admitted,offers=(),withdrawn=(),
-           history_budget=128,budget=128,cell_budget=65536):
+           history_budget=128,budget=128,cell_budget=65536,robust_budget=0):
     import z3 as z
     from mastra.horizon import Horizon,Notice,Strategy,_instructions
     from mastra.families import Held
@@ -110,5 +110,5 @@ def secure(studies,roots,premise,demands,*,minimum,admitted,offers=(),withdrawn=
             for f,row in zip(h.fields,h.rows)))
         return PolicyWitness(counts,assignment,tuple(r for r,t in same.items() if true(t)),
                              strategy,_instructions(h,strategy))
-    result=solve(blocks,conditions,choices,offers=offers,budget=budget,cell_budget=cell_budget,on_possible=witness)
+    result=solve(blocks,conditions,choices,offers=offers,budget=budget,cell_budget=cell_budget,on_possible=witness,robust_budget=robust_budget)
     return Result(premise,h.scope,material,history,result)

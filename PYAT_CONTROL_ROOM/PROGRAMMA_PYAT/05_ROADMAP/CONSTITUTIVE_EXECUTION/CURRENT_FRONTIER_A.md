@@ -1,4 +1,4 @@
-# CURRENT FRONTIER A — R4.1 A35 actual retained profile policy
+# CURRENT FRONTIER A — R4.1 A37 robust/economy convergence
 2026-12-15 | Completion-oriented continuing construction, existing CEI common candidate lane only. Native/strategy NO_CHANGE. PRE-MAIN a75b49ea80fbcd4c50654b982efce18009090687 at last verification; full HQ/current owner receiving not claimed. All predecessors preserved.
 
 ## Latest consequential acquisitions
@@ -22,3 +22,6 @@ First compound delivery remains OPEN; execute and repair A31 in competent existi
 
 ## A36 receiving routing
 A36 exact #1446 current cut f66d102ff09d76b6a125307e775669222b363b1a; component whole blob 50f5f0237b003648bd4282b257a0dcadaec34b00; row locks include terminating LF verified by Git blob computation. Existing paired MD/JSON rev24 exact pins. S04.3/S06.4/S10.3 additive candidate evidence only; no changed native/protected files. Owner must reconcile earlier proposals and review same-scope before authorized receiving. Native/strategy NO_CHANGE. [Exact proposal](https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/A36_PAIRED_RECEIVING_PROPOSAL.json). Actual generated compound no longer held as NOT_RUN; official owner replay and protected adoption remain open. Next target original-qualified source and independently warranted material-world use, not new parallel solver.
+
+## A37 acquisition
+[Receipt](https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/20261215_A37_ROBUST_ECONOMY_CONVERGENCE.md) exact D15 batch postimage (72→31 routes, 333→169 admissions, local median 1.618→1.149s), B34 nonauthor D14 acceptance, B35 actual retained nonminimal inquiry independently rerun, C36/37 exact robust shared kernel and actual A35 retained profile read forwards optional robust_support separately. Combined 21 pass then focused 8 pass. A34 replay --policy --economy exact pins. C38 in flight not silently substituted; C35/36 I07 native guard unexecuted. Official full solver/parquet owner review, native/paired receiving and original world authority held. A36 routed #1527/#1446. Next real qualified source and world/structural receiving; robust observation search only when actual C successor arrives. No new rights.
