@@ -102,7 +102,7 @@ def register_sourcefree_period_envelope(world,actors,spec):
     key=stable_id('routine_sourcefree_envelope',{
         'world':world['id'],'actor':actor,'kind':spec['kind'],
         'location':location,'start':start,'end':end,
-        'max_hours':max_daily,'description':spec['description'],**developmental})
+        'max_hours':float(max_daily) if 'remunerated_wage_source' in developmental else max_daily,'description':spec['description'],**developmental})
     if key in world.setdefault('routine_source_registry',{}):
         raise ValueError('ROUTINE_SOURCE_DUPLICATE')
     record={

@@ -14,6 +14,7 @@ class RemuneratedCulturalCourse(unittest.TestCase):
     def arm(self,db,mode,articulation=None,portable=None,generativity=None,spoken=None):
         stage={'action':'WAIT','notice':False,'trial':False,'takeup':False,'routine':False,'choice':None,'affect_phase':None}
         offered=[];seen=[]
+        coarse_paid=mode.startswith('coarse_paid')
         wagecare=mode.startswith('wagecare_')
         reverse=mode.startswith('wagecare_reverse')
         crossaffect=mode.startswith('wagecare_affect')
@@ -195,6 +196,7 @@ class RemuneratedCulturalCourse(unittest.TestCase):
         r=ConstitutiveRuntime(str(db),semantic=svc)
         try:
             w=habitat();w['sites']['home']['controller']='music_venue';w['institutions']['music_venue']={'controls':'home','wage':.25,'claims_output':True};w['accounts']['music_venue']=.1 if arrears or mode in ('shortfall','affect_shortfall','affect_shortfall_approach') else 2.
+            if coarse_paid and mode=='coarse_paid_shortfall':w['accounts']['music_venue']=.35
             if articulation:
                 words=['cultural_course_articulation','singing','livelihood','articulation:A song may support our living without belonging wholly to its buyer.']
                 if articulation=='irrelevant':words=['singing','schedule']
@@ -253,7 +255,7 @@ class RemuneratedCulturalCourse(unittest.TestCase):
                     stage['affect_phase']=None;r.step('a',requested_action='REST');stage['affect_phase']=phase
                     self.assertEqual(r.step('a')['status'],'PERFORMED')
                 stage.update(choice=None,affect_phase=None);r.step('a',requested_action='REST')
-            r.register_sourcefree_work_regime({'grade':'EXPLICIT_SOURCEFREE_INSTITUTIONAL_SCENARIO','site':'home','controller':'music_venue','eligible_workers':['a'],'delegates':['b'],'source_ref':'fictional paid cultural contribution','remunerated_operation':'SING','contribution_policy':CONTRIBUTION_POLICY,**({'arrears_repayment_policy':'SOURCEFREE_PROPORTIONAL_ARREARS_FROM_ACTUAL_SALE_R1'} if arrears or mode=='standing_repaid' else {})})
+            r.register_sourcefree_work_regime({'grade':'EXPLICIT_SOURCEFREE_INSTITUTIONAL_SCENARIO','site':'home','controller':'music_venue','eligible_workers':['a'],'delegates':['b'],'source_ref':'fictional paid cultural contribution','remunerated_operation':'SING','contribution_policy':CONTRIBUTION_POLICY,**({'arrears_repayment_policy':'SOURCEFREE_PROPORTIONAL_ARREARS_FROM_ACTUAL_SALE_R1'} if arrears or mode in ('standing_repaid','coarse_paid_shortfall') else {})})
             notice=r.ledger.world()[1]['work_regimes']['home']['terms_notice_ref']
             self.assertEqual(r.step('a',requested_action='INSPECT',object_ref=notice)['status'],'PERFORMED')
             if mode!='decline':
@@ -332,6 +334,47 @@ class RemuneratedCulturalCourse(unittest.TestCase):
                     self.assertEqual(len(lots),1)
                     self.assertEqual(next(iter(lots.values()))['balance'],amount)
                     self.assertAlmostEqual(w3['accounts']['a'],w['accounts']['a'])
+            if coarse_paid:
+                from um_sorok_organism.labor_dependency import qualified_aggregate_remunerated_contribution,_uncommitted_paid_wage,_qualified_debts
+                from um_sorok_organism.earned_payment_review import aggregate_source
+                from um_sorok_organism.standing_earned import _payment_rows
+                stage['choice']=None;r.step('a',requested_action='REST')
+                opening=r.ledger.world()[1];start=opening['clock'];idx=len(opening['material_claims']);reg=opening['work_regimes']['home']
+                envelope={'kind':'QUALIFIED_WAGE_LABOR','actor':'a','location':'home','operation':'SING','remunerated_project_ref':pid,
+                    'prior_contribution_claim_index':idx,'start_clock':start,'end_clock':start+2,'max_hours_per_active_day':4,
+                    'description':'Bounded fictional recurring paid vocal contribution, not daily consent'}
+                before=(r.ledger.world(),r.ledger.actors(),r.ledger.events())
+                with self.assertRaisesRegex(ValueError,'REMUNERATED_PERIOD_REQUIRES_ACTUAL_PRIOR_CONTRIBUTION'):
+                    r.register_historical_routine_source({**envelope,'prior_contribution_claim_index':99999})
+                self.assertEqual((r.ledger.world(),r.ledger.actors(),r.ledger.events()),before)
+                ref=r.register_historical_routine_source(envelope)['source_ref']
+                proc={'kind':'QUALIFIED_WAGE_LABOR','actor':'a','location':'home','operation':'SING','remunerated_project_ref':pid,
+                    'prior_contribution_claim_index':idx,'source_ref':ref,'hours_per_active_day':4.,'provisional_exposure_fraction':1.}
+                before=(r.ledger.world(),r.ledger.actors(),r.ledger.events())
+                with self.assertRaisesRegex(ValueError,'REMUNERATED_PERIOD_SOURCE_SCOPE_MISMATCH'):r.background(2,[{**proc,'operation':'WORK'}])
+                self.assertEqual((r.ledger.world(),r.ledger.actors(),r.ledger.events()),before)
+                p=r.background(2,[proc])['period'];ww=r.ledger.world()[1]
+                wage=ww['wage_labor_periods'][-1];paid=.1 if mode=='coarse_paid_shortfall' else .25
+                self.assertEqual((wage['modeled_labor_hours'],wage['wage_due_sourcefree_model'],wage['actual_paid_model'],wage['wage_arrears']),(8.,.25,paid,round(.25-paid,5)))
+                self.assertEqual(wage['contribution_operation'],'SING');self.assertEqual(ww['public_history'],opening['public_history'])
+                self.assertEqual(ww['sites']['home']['stock'],opening['sites']['home']['stock']);self.assertEqual(p['supported_practice_doses'],[])
+                self.assertAlmostEqual(ww['accounts']['a']-opening['accounts']['a'],paid)
+                self.assertAlmostEqual(sum(ww['accounts'].values()),initial_cash)
+                self.assertIsNotNone(qualified_aggregate_remunerated_contribution(ww,wage,ww['clock']))
+                review=aggregate_source(ww,'a',wage,ww['clock']);self.assertEqual(review['paid'],paid)
+                self.assertAlmostEqual(_uncommitted_paid_wage(ww,reg,'a','home'),.25+paid)
+                scope={'site':'home','controller':reg['controller'],'regime_ref':reg['id']}
+                self.assertEqual([q['paid'] for q in _payment_rows(ww,'a',scope,start,ww['clock'])],[paid])
+                if mode=='coarse_paid_shortfall':self.assertEqual(len(_qualified_debts(ww,reg,ww['clock'])[0]),1)
+                for cut in ('source','prior','allocation','reserve'):
+                    bad=deepcopy(ww)
+                    if cut=='source':bad['routine_source_registry'].pop(ref)
+                    elif cut=='prior':bad['cues']=[q for q in bad['cues'] if q['id']!=source['payment_sign_ref']]
+                    elif cut=='allocation':bad['historical_time_allocations'][-1].pop('remunerated_wage_period_witnesses')
+                    else:bad['historical_time_allocations'][-1]['simultaneous_body_reserve_claims']=[]
+                    self.assertIsNone(qualified_aggregate_remunerated_contribution(bad,wage,ww['clock']))
+                    with self.assertRaises(ValueError):aggregate_source(bad,'a',wage,ww['clock'])
+                self.assertTrue(r.verify()['valid']);return
             if wagecare:
                 if crossaffect:
                     for phase in ('appraise','form'):
@@ -770,3 +813,8 @@ class RemuneratedCulturalCourse(unittest.TestCase):
         with TemporaryDirectory() as d:
             for arm in ('recursive_local','recursive_remote','recursive_unexercised'):
                 with self.subTest(arm=arm):self.arm(Path(d)/arm,'affect',spoken=arm)
+
+    def test_bounded_remunerated_cultural_period_uses_actual_acquired_course(self):
+        with TemporaryDirectory() as d:
+            for arm in ('coarse_paid_full','coarse_paid_shortfall'):
+                with self.subTest(arm=arm):self.arm(Path(d)/arm,arm)

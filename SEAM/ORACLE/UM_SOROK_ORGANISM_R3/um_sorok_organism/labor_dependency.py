@@ -616,7 +616,7 @@ def _qualified_debts(world,regime,clock):
                    source.get("grade")=="SOURCEFREE_QUALIFIED_AGGREGATE_WAGE" and
                    source.get("wage_arrears")==float(amount))
             if regime.get('remunerated_operation')=='SING' or source.get('contribution_operation') is not None:
-                valid=valid and qualified_aggregate_remunerated_contribution(world,source,as_of) is not None
+                valid=valid and qualified_aggregate_remunerated_contribution(world,source,clock) is not None
         due=_money(source.get("wage_due" if "material_claim_index" in debt else "wage_due_sourcefree_model"),"ORIGINAL_WAGE_DUE")
         paid=_money(source.get("wage" if "material_claim_index" in debt else "actual_paid_model"),"ORIGINAL_WAGE_PAID")
         if (Decimal(str(due))!=Decimal(str(paid))+amount or not valid or type(due_clock) is not int or due_clock<0
