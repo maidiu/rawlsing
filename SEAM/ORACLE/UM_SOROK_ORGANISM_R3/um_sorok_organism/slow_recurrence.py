@@ -345,6 +345,7 @@ def _symbolic_target_family(formation):
     b=formation.get('work_care_basis')
     if isinstance(b,dict) and 'recurrent_work_care_courses' in b:return 'RECURRENT_WORK_CARE'
     if isinstance(formation.get('aggregate_practice_basis'),dict):return 'AGGREGATE_PRACTICE'
+    if isinstance(formation.get('symbolic_participation_basis'),dict):return 'SYMBOLIC_PARTICIPATION'
     return None
 
 
@@ -384,6 +385,17 @@ def _other_symbolic_target(actor,formation,site,before):
         episode_digest=b.get('receiving_episode_digest')
         detail={k:copy(b.get(k)) for k in ('id','practice_ref','prior_episode_ref','source_operation','receiving_operation','anchor_formed_source_ref')}
         detail['not_recalled_microepisode_or_inferred_recurring_meaning']=True
+    elif family=='SYMBOLIC_PARTICIPATION':
+        b=formation['symbolic_participation_basis']
+        origin=(b.get('current_episode_ref'),b.get('event_ref'),b.get('experience_ref'),b.get('clock'),b.get('location'))
+        episode_digest=b.get('current_episode_digest')
+        # Preserve this generation's actual acquisition, not an invented
+        # recollection of its remote ancestors or a recursively copied packet.
+        detail={k:copy(b.get(k)) for k in ('id','mediator_ref','target_ref','source_episode_ref',
+                'source_operation','receiving_operation')}
+        if b.get('cross_setting_arrival'):
+            detail['arrival_episode_ref']=b['cross_setting_arrival']['arrival_receipt']['episode_ref']
+        detail['not_inferred_assent_causality_or_remote_ancestral_knowledge']=True
     else:return None
     ep_id,event,ex,clock,location=origin
     if (not isinstance(ep_id,str) or not isinstance(event,str) or not isinstance(ex,str)
@@ -728,7 +740,7 @@ def symbolic_participation_sources(owner,event,experience_ref,*,expected=None,ar
                 rb=target_basis.get('recurrent_configuration_basis') or {}
                 if type(rb.get('clock')) is not int or rb['clock']>=b['clock']:continue
             else:
-                if family not in ('RECURRENT_WORK_CARE','AGGREGATE_PRACTICE'):continue
+                if family not in ('RECURRENT_WORK_CARE','AGGREGATE_PRACTICE','SYMBOLIC_PARTICIPATION'):continue
                 earlier=_other_symbolic_target(actor,target_basis,source_site,b['clock'])
                 if not earlier:continue
                 # Work and care themselves retain their project/Other
@@ -782,12 +794,12 @@ def world_material_symbolic_participation_standing(world,owner,b):
     from .labor_dependency import qualified_elected_relief_transfer
     try:
         family=b.get('material_target_kind')
-        if family not in ('RECURRENT_WORK_CARE','AGGREGATE_PRACTICE') and not (
+        if family not in ('RECURRENT_WORK_CARE','AGGREGATE_PRACTICE','SYMBOLIC_PARTICIPATION') and not (
                 family is None and b.get('cross_setting_arrival')):return False
         use=b['source_use'];aid=owner['id']
         occurrence=qualified_exercised_occurrence(world,owner,use)
         if not occurrence or use['source_form_ref']!=b['target_ref']:return False
-        if b['material_target_kind']=='RECURRENT_WORK_CARE':
+        if family=='RECURRENT_WORK_CARE':
             if use['operation']!='DRAW_WAGE_RELIEF' or not qualified_elected_relief_transfer(
                 world,aid,use['location'],occurrence['occurrence_clock'],occurrence['own_sign_ref']):return False
         if occurrence['occurrence_clock']>=b['clock']:return False
