@@ -10,7 +10,7 @@ from um_sorok_organism.constitution import materialize,actor_access,compose
 from um_sorok_organism.slow_recurrence import situated_recurrence_context
 
 class RepeatedConfiguration(unittest.TestCase):
-    def arm(self,polarity,form_mode=None,symbolic_mode=None,participation_mode=None,cross_mode=None,recursive_mode=None,competition=False,care_mode=None,inhabited=None,revised=False):
+    def arm(self,polarity,form_mode=None,symbolic_mode=None,participation_mode=None,cross_mode=None,recursive_mode=None,competition=False,care_mode=None,inhabited=None,revised=False,generic_shared=False):
         packets=[];counts=[];mediation=[];history=[];formation_offers=[]
         recognition_offers=[]
         phase={'speech':False,'words':'Quiet need not be something you earn.'}
@@ -119,14 +119,14 @@ class RepeatedConfiguration(unittest.TestCase):
                 return {'task':task,'candidates':[{'kind':'ADD_FORM',
                     'form':{'id':'articulation','kind':'MEDIATOR',
                             'content':'Quiet can be mine without being a reward.',
-                            'cues':['speech'],'scope':{'locations':['home']},'enables':[],
+                            'cues':['speech'],'scope':{'locations':['home','hall'] if generic_shared else ['home']},'enables':[],
                             'access':'articulated'},
                     'source_links':[{'source_form_ref':'recurrent-tension','relation':'COMPETES' if competition else 'RECRUITS',
                                      'direction':'FROM_NEW_FORM'}],
                     'formation_basis':{'experience_ref':e['ref'],'cue_refs':[q['current_sign_ref']],
-                         'prior_episode_refs':[target['origin_episode_ref']],
+                         'prior_episode_refs':[target['origin_episode_ref']]+([phase['extra_episode_ref']] if generic_shared else []),
                          'source_form_refs':['recurrent-tension'],'retain_current_receipt_witness':True,
-                         'symbolic_recognition_basis_ref':'invented' if symbolic_mode=='forge' else q['id']}}]}
+                         **({} if generic_shared else {'symbolic_recognition_basis_ref':'invented' if symbolic_mode=='forge' else q['id']})}}]}
             if phase.get('participation') in ('travel_inspect','travel_move'):
                 return {'task':task,'candidates':[]}
             if phase.get('participation')=='revise':
@@ -236,6 +236,7 @@ class RepeatedConfiguration(unittest.TestCase):
                     a['projects']=[{'id':'particular-care','object':'Attend to Nadia','means':['CARE'],'addressed_party_ref':'nadia','status':'active'}]
                     n=newborn('nadia','Nadia');n['body']['comfort']=.1;peers.append(n)
                 w=blank_world()
+                if generic_shared:w['sites']['hall']['access']='public'
                 if recursive_mode:w['holdings']={'a':{'food':20}}
                 if cross_mode:
                     w['sites']['hall']['access']='public'
@@ -343,6 +344,14 @@ class RepeatedConfiguration(unittest.TestCase):
                     a=r.ledger.actor('a')[1]
                     self.assertEqual(a['evidence_paths'][-1]['pre_world_operative_policy_witness_analytic_only']['historical_form_exercise']['source_form_ref'],f['id'])
                 if symbolic_mode:
+                    if generic_shared:
+                        # A genuinely lived second setting qualifies the native
+                        # general formation scope; no installed portability.
+                        self.assertEqual(r.step('a',requested_action='MOVE',object_ref='hall')['status'],'PERFORMED')
+                        self.assertEqual(r.step('a',requested_action='REST')['status'],'PERFORMED')
+                        aa=r.ledger.actor('a')[1];ep=aa['lived_genesis_episodes'][-1]
+                        self.assertEqual(ep['location'],'hall');phase['extra_episode_ref']=ep['id']
+                        self.assertEqual(r.step('a',requested_action='MOVE',object_ref='home')['status'],'PERFORMED')
                     # Earlier rest signs must expire, so the old form is
                     # dormant in the reached set, not deleted or lifecycle-ended.
                     for _ in range(8):r.step('a',requested_action='WAIT')
@@ -363,18 +372,24 @@ class RepeatedConfiguration(unittest.TestCase):
                     situated=compose(materialize(a,world),actor_access(a,world))
                     self.assertEqual('recurrent-tension' in {q['id'] for q in situated.recruited},symbolic_mode=='admit' and not competition)
                     if symbolic_mode=='admit':
-                        f=a['forms']['articulation'];formation=f['historical_formation'];basis=formation['symbolic_recognition_basis']
+                        f=a['forms']['articulation'];formation=f['historical_formation']
+                        basis=formation.get('symbolic_recognition_basis',{'event_ref':formation['event'],'received_words':phase['words']})
                         self.assertTrue(historical_form_standing(a,f))
+                        if generic_shared:
+                            self.assertNotIn('symbolic_recognition_basis',formation)
+                            self.assertEqual(f['scope'],{'locations':['home','hall']})
                         cut=deepcopy(a);cut['evidence_paths']=[p for p in cut['evidence_paths'] if p['event']!=basis['event_ref']]
                         self.assertFalse(historical_form_standing(cut,f))
                         self.assertTrue(historical_form_standing(cut,cut['forms']['recurrent-tension']))
                         cut=deepcopy(a);cut['forms']['recurrent-tension']['content']='Altered meaning'
-                        self.assertFalse(historical_form_standing(cut,f))
+                        if not generic_shared:self.assertFalse(historical_form_standing(cut,f))
                         for _ in range(8):r.step('a',requested_action='WAIT')
                         phase.update(speech=True,subsequent=True,words='The weather is ordinary.')
                         self.assertEqual(r.step('b')['status'],'PERFORMED')
                         a=r.ledger.actor('a')[1];world=r.ledger.world()[1]
-                        self.assertNotIn('articulation',{q['id'] for q in compose(materialize(a,world),actor_access(a,world)).recruited})
+                        reached={q['id'] for q in compose(materialize(a,world),actor_access(a,world)).recruited}
+                        if generic_shared:self.assertIn('articulation',reached)
+                        else:self.assertNotIn('articulation',reached)
                         if competition:
                             # Supply the target's independent sensory route.
                             # This injected priming act is not the later
@@ -395,8 +410,13 @@ class RepeatedConfiguration(unittest.TestCase):
                                 self.assertEqual(r.step('a')['status'],'PERFORMED')
                                 aa=r.ledger.actor('a')[1]
                                 edge=next(l for l in aa['links'] if l['source']=='articulation' and l['target']=='recurrent-tension')
-                                self.assertEqual(edge['relation'],'SUPPORTS')
-                                phase['revision']=deepcopy(edge['relational_history'][-1])
+                                if generic_shared:
+                                    self.assertEqual(edge['relation'],'RECRUITS')
+                                    rev=edge['contextual_revaluations'][-1]
+                                    self.assertEqual((rev['location'],rev['new_relation']),('home','SUPPORTS'))
+                                else:
+                                    self.assertEqual(edge['relation'],'SUPPORTS');rev=edge['relational_history'][-1]
+                                phase['revision']=deepcopy(rev)
                                 phase.update(speech=True,participation=None)
                                 self.assertEqual(r.step('b')['status'],'PERFORMED')
                             phase.update(speech=False,participation='elect')
@@ -442,16 +462,30 @@ class RepeatedConfiguration(unittest.TestCase):
                             if formed:
                                 f=a['forms']['symbolic-meal'];b=f['historical_formation']['symbolic_participation_basis']
                                 self.assertTrue(historical_form_standing(a,f))
+                                if generic_shared:
+                                    self.assertEqual(b['historical_mediation_source']['kind'],'RECEIVED_ADDRESS_RECONSTITUTION')
+                                    self.assertEqual(b['edge']['operative_context_scope'],['home','hall'])
+                                    from um_sorok_organism.historical_formation import world_qualified_formation_view
+                                    self.assertTrue(historical_form_standing(world_qualified_formation_view(world,a),f))
+                                    cut=deepcopy(a);source=b['historical_mediation_source']
+                                    old=next(p for p in cut['evidence_paths'] if p['event']==source['event_ref'])
+                                    old['addressed_self_expression_analytic_only']=[]
+                                    self.assertFalse(historical_form_standing(cut,f))
                                 if revised:
                                     rev=phase['revision'];row=b['edge']
-                                    self.assertEqual(row['operative_revision_ref'],rev['reconstitutive_revision']['id'])
-                                    self.assertEqual(row['operative_revision_event_ref'],rev['event'])
+                                    if generic_shared:
+                                        self.assertEqual(row['operative_context_revision_ref'],rev['id'])
+                                        rev_event=rev['event_ref']
+                                        self.assertEqual(row['operative_context_revision_event_ref'],rev_event)
+                                    else:
+                                        self.assertEqual(row['operative_revision_ref'],rev['reconstitutive_revision']['id'])
+                                        rev_event=rev['event'];self.assertEqual(row['operative_revision_event_ref'],rev_event)
                                     cut=deepcopy(a)
-                                    cut['evidence_paths']=[p for p in cut['evidence_paths'] if p['event']!=rev['event']]
+                                    cut['evidence_paths']=[p for p in cut['evidence_paths'] if p['event']!=rev_event]
                                     self.assertFalse(historical_form_standing(cut,f))
                                     self.assertTrue(historical_form_standing(cut,cut['forms']['articulation']))
                                     cut=deepcopy(a);edge=next(l for l in cut['links'] if l['id']==row['edge_ref'])
-                                    edge['relational_history']=[];edge['relation']='RECRUITS'
+                                    edge['relational_history']=[];edge['relation']='RECRUITS';edge.pop('contextual_revaluations',None)
                                     self.assertFalse(historical_form_standing(cut,f))
                                 if cross_mode:
                                     from um_sorok_organism.historical_formation import world_qualified_formation_view
@@ -564,6 +598,11 @@ class RepeatedConfiguration(unittest.TestCase):
 
     def test_revalued_symbolic_relation_becomes_later_participation_ingredient(self):
         self.arm('APPROACH','admit',symbolic_mode='admit',participation_mode='admit',revised=True)
+
+    def test_generic_received_address_shared_relation_into_later_participation(self):
+        for mode in ('admit','decline','omit'):
+            with self.subTest(mode=mode):
+                self.arm('APPROACH','admit',symbolic_mode='admit',participation_mode=mode,revised=True,generic_shared=True)
 
     def test_symbolically_constituted_power_becomes_later_symbolic_ingredient(self):
         for mode in ('admit','decline','omit','forge'):

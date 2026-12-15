@@ -154,7 +154,7 @@ def world_qualified_recurrent_offers(world,actor,experience,event):
         any(k in latest for k in ('historical_pressure_context_analytic_only','situated_coactivation_analytic_only')))
     recognition_possible=(experience.get('status')=='OBSERVED' and experience.get('own_action') is None
         and any(_symbolic_target_family(f) is not None for f in forms))
-    participation_possible=performed and any('symbolic_recognition_basis' in f for f in forms)
+    participation_possible=performed and any(_symbolic_mediator_family(f) is not None for f in forms)
     if not (recurrence_possible or recognition_possible or participation_possible):return [],[],[],[]
     from .historical_formation import world_qualified_formation_view
     view=world_qualified_formation_view(world,actor)
@@ -612,6 +612,58 @@ _POSITIVE_SYMBOLIC_EDGES=frozenset(('RECRUITS','SUPPORTS','ACTIVATES','REINFORCE
 _SYMBOLIC_PARTICIPATION_EDGES=_POSITIVE_SYMBOLIC_EDGES|{'COMPETES'}
 
 
+def _symbolic_mediator_family(formation):
+    """The dedicated recognition or native reconstitution of received words.
+
+    Nomination only: the latter is a bounded historical-source route, not a
+    relaxation of dedicated recognition admission or inferred understanding.
+    """
+    if 'symbolic_recognition_basis' in formation:
+        return 'ISSUED_SYMBOLIC_RECOGNITION' if isinstance(formation['symbolic_recognition_basis'],dict) else None
+    witness=formation.get('reconstitutive_current_witness') or {}
+    signs=formation.get('received_signs',[])
+    if (witness.get('kind')=='RECEIVED_OTHER_SIGN' and len(signs)==1
+            and signs[0].get('kind')=='performed_speak'
+            and isinstance(signs[0].get('source_actor'),str)
+            and formation.get('reconstitutive_source_links')
+            and formation.get('retained_prior_episode_dependency') is True
+            and formation.get('retained_current_receipt_dependency') is True):
+        return 'RECEIVED_ADDRESS_RECONSTITUTION'
+    return None
+
+
+def _received_address_mediator_source(actor,form,before):
+    """Read an exact addressed receipt of an existing generic mediator.
+
+    Native form and relation standing are separate required readers.
+    Preserve actual lexical address, current receipt and the historical
+    formation, not an assertion of word meaning, assent or shared belief.
+    """
+    from .historical_private_self import _addressed_expression_standing
+    f=form.get('historical_formation') or {}
+    if (_symbolic_mediator_family(f)!='RECEIVED_ADDRESS_RECONSTITUTION'
+            or f.get('actor')!=actor['id'] or form.get('origin')!=[f.get('event')]
+            or form.get('kind')!='MEDIATOR' or form.get('enables')!=[] or form.get('tendencies')
+            or f.get('qualified_operations')!=[] or f.get('activity_refs') or f.get('new_undertaking_ref')):return None
+    paths=[p for p in actor.get('evidence_paths',[]) if p.get('event')==f.get('event')
+           and p.get('experience_ref')==f.get('experience_ref')]
+    if len(paths)!=1:return None
+    p=paths[0];sign=f['received_signs'][0];w=f['reconstitutive_current_witness']
+    if (w.get('path_digest')!=digest(p) or w.get('received_sign_refs')!=[sign.get('ref')]):return None
+    addresses=[q for q in p.get('addressed_self_expression_analytic_only',[])
+               if q.get('kind')=='RECEIVED_ADDRESS_FROM_OTHER'
+               and q.get('sign_ref')==sign.get('ref') and q.get('other_ref')==sign.get('source_actor')
+               and type(q.get('clock')) is int and q['clock']<before
+               and _addressed_expression_standing(actor,p,q)]
+    if len(addresses)!=1:return None
+    q=addresses[0]
+    return {'kind':'RECEIVED_ADDRESS_RECONSTITUTION','event_ref':f['event'],
+            'experience_ref':f['experience_ref'],'clock':q['clock'],'location':q['location'],
+            'address_ref':q['id'],'address_digest':digest(q),'source_actor':q['other_ref'],
+            'received_sign_ref':sign['ref'],'current_witness_digest':digest(w),
+            'not_assent_truth_or_actor_self_account':True}
+
+
 def _symbolic_edge_identity(link):
     return {k:copy(link.get(k)) for k in
             ('id','source','target','relation','contexts','origin','historically_reconstitutive_edge','evidence')}
@@ -696,7 +748,7 @@ def freeze_symbolic_course_edges(constitution,situated,location):
     from .relational_metabolism import situated_relation_links,quarantine_pairs
     active={q['id'] for q in situated['recruited']}
     forms=constitution.forms
-    if not any((forms[ref].get('historical_formation') or {}).get('symbolic_recognition_basis')
+    if not any(_symbolic_mediator_family(forms[ref].get('historical_formation') or {})
                for ref in active):return []
     links=situated_relation_links(constitution.links,location)
     partitions=quarantine_pairs(links,location)
@@ -717,11 +769,14 @@ def freeze_symbolic_course_edges(constitution,situated,location):
         if competition and not any(q.get('a')==source and q.get('b')==target
                 and q.get('reason')=='ADMITTED_COMPETITION' for q in situated.get('disagreements',[])):continue
         f=forms[source];formation=f.get('historical_formation') or {}
-        if not formation.get('symbolic_recognition_basis') or target not in formation.get('source_form_refs',[]):continue
+        family=_symbolic_mediator_family(formation)
+        if family is None or target not in formation.get('source_form_refs',[]):continue
+        if family=='RECEIVED_ADDRESS_RECONSTITUTION' and f.get('kind')!='MEDIATOR':continue
         row={'actor':constitution.actor,'choice_clock':constitution.clock,'location':location,
              'mediator_ref':source,'target_ref':target,'edge_ref':link['id'],
              'edge_digest':digest(_symbolic_edge_identity(link)),
              'mediator_meaning_digest':digest(f['content']),
+             **({'historical_mediation_kind':family} if family!='ISSUED_SYMBOLIC_RECOGNITION' else {}),
              **({'competing_relation':'COMPETES'} if competition else {}),
              **revision,
              'not_sole_cause_or_actor_self_account':True}
@@ -785,7 +840,8 @@ def _historical_symbolic_edge(actor,row,path_index):
 
 
 def _requires_material_symbolic_world(b):
-    return 'material_target_kind' in b or 'cross_setting_arrival' in b or 'receiving_care' in b
+    return ('material_target_kind' in b or 'cross_setting_arrival' in b or 'receiving_care' in b
+            or 'historical_mediation_source' in b)
 
 
 def symbolic_participation_scope(b):
@@ -916,8 +972,17 @@ def symbolic_participation_sources(owner,event,experience_ref,*,expected=None,ar
                     or row.get('choice_clock')!=receipt['pre_clock'] or row.get('location')!=source_site
                     or row.get('not_sole_cause_or_actor_self_account') is not True):continue
             ref=row.get('mediator_ref');f=forms.get(ref,{})
-            b=(f.get('historical_formation') or {}).get('symbolic_recognition_basis')
-            if (not isinstance(b,dict) or type(b.get('clock')) is not int or b['clock']>=prior['clock']
+            formation=f.get('historical_formation') or {};mediation=_symbolic_mediator_family(formation)
+            if mediation is None:continue
+            if mediation=='ISSUED_SYMBOLIC_RECOGNITION':
+                if 'historical_mediation_kind' in row:continue
+                b=formation['symbolic_recognition_basis'];mediator_source=None
+            else:
+                if row.get('historical_mediation_kind')!=mediation:continue
+                mediator_source=_received_address_mediator_source(actor,f,prior['clock'])
+                if mediator_source is None:continue
+                b=mediator_source
+            if (type(b.get('clock')) is not int or b['clock']>=prior['clock']
                     or ref==target or ref not in receipt.get('direct_form_refs',[])
                     or not coactivation_form_matches_receipt(f,ref,receipt)
                     or not coactivation_form_matches_receipt(forms[target],target,receipt)
@@ -952,6 +1017,7 @@ def symbolic_participation_sources(owner,event,experience_ref,*,expected=None,ar
                     'source_event_ref':p['event'],'source_episode_ref':prior['id'],
                     'source_operation':prior['actor_felt_attempt'],'source_use':uses[0],
                     'source_coactivation_digest':digest(receipt),'edge':copy(row),
+                    **({'historical_mediation_source':mediator_source} if mediator_source is not None else {}),
                     **({'receiving_care':copy(care),'not_new_care_project_or_recipient_assent':True} if care else {}),
                     **({'cross_setting_arrival':arrival,'source_location':source_site,
                         'not_portable_means_or_current_access':True} if arrival is not None else {}),
@@ -985,7 +1051,8 @@ def world_material_symbolic_participation_standing(world,owner,b):
     try:
         family=b.get('material_target_kind')
         if family not in ('RECURRENT_WORK_CARE','AGGREGATE_PRACTICE','SYMBOLIC_PARTICIPATION') and not (
-                family is None and (b.get('cross_setting_arrival') or b.get('receiving_care'))):return False
+                family is None and (b.get('cross_setting_arrival') or b.get('receiving_care')
+                                    or b.get('historical_mediation_source'))):return False
         use=b['source_use'];aid=owner['id']
         occurrence=qualified_exercised_occurrence(world,owner,use)
         if not occurrence or use['source_form_ref']!=b['target_ref']:return False
