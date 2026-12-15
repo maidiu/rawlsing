@@ -1932,7 +1932,9 @@ def possible_lived_affects(actor,experience,event_ref,selected=None,private_comp
                 # New actual received care is the typed bridge, not prior
                 # recruitment at a location where the old form is dormant.
                 for old in reversed(list(actor['forms'].values())[-16:]):
-                    if old.get('lived_affect') and lived_affect_standing(actor,old):
+                    if (old.get('lived_affect',{}).get('basis',{}).get('source_kind') in ('RECEIVED_PARTICULAR_CARE','RECONSTITUTED_PARTICULAR_CARE')
+                            and old['lived_affect']['basis'].get('received_care_affect_scope',{}).get('giver_ref')==c.get('source_actor')
+                            and lived_affect_standing(actor,old)):
                         append(_lived_affect_basis(actor,receipt,'RECONSTITUTED_PARTICULAR_CARE',sign=c.get('id'),parent=old['id']))
     # Own private articulation entering actual social life can become a
     # new affective concern without requiring a revision of the self.
