@@ -56,6 +56,9 @@ See [B22 exact return](RETURNS/B/20261215_B22_RETAINED_TRANSFER_ROUTING.md), [pa
 ## B38 — complete scoped incumbent regression census
 [Receipt](RETURNS/B/20261215_B38_COMPLETE_SCOPED_OWNER_CENSUS.md). 117/117 distinct incumbent test identities PASS on the same B37 detached source/candidate closure and extended native libz3 test binding, in disjoint groups; 32 remaining plus 8 cycle/field reruns completed. Not official z3py/parquet/full monolithic run or native/protected acceptance. All original owner identities now exercised. No new owner modification. 
 
+## B39 — independent actual retained policy information
+[Receipt](RETURNS/B/20261215_B39_D18_INDEPENDENT_POLICY_INFORMATION.md). Exact C39 rebased retained reader and D18 current-I07 guarded target information 4/4 pass 14.76s, actual B37/B38 owner closure and native-library test bridge; no changes to tests. ALL_COHORTS without ONE_POLICY; A marginal separates three classes, no material/history rewrite, late/withdrawn authority refuses. No original/native/protected or actor/world authority.
+
 ## Next substantive movement
 After common A and MASTRA owner receipt, continue bounded combined retained-joint/material-history/learned-rule causal investigation; use actual source-issued observation when competent and available, preserve changed reporting/selection vs changed organization of practice, actual first recipient and scientific nonidentification. Reuse B08/B14/B21 and MASTRA; don't reopen founding campaign or create a parallel portfolio/ledger. Seek native integration and economy, not routine variant expansion. Full suite and independent integration review remain owner actions. R4 common Drive/Library parity already pending; B22 individual mirrors/readbacks require custody reconciliation, no duplicate home. A receives B exact return through #1527, native proposal through #1446 existing paired progress; B cannot overwrite common/native. No original survey or MINE action.
 
