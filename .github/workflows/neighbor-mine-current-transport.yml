@@ -6,7 +6,7 @@ permissions:
   contents: read
 jobs:
   transport:
-    if: ${{ !contains(github.event.head_commit.message, '[r67-first-only]') && !contains(github.event.head_commit.message, '[r67-readback-only]') && !contains(github.event.head_commit.message, '[r68-first-only]') && !contains(github.event.head_commit.message, '[r68-publish-only]') && !contains(github.event.head_commit.message, '[r69-first-only]') && !contains(github.event.head_commit.message, '[r69-publish-only]') && !contains(github.event.head_commit.message, '[r70-first-only]') && !contains(github.event.head_commit.message, '[r70-publish-only]') && !contains(github.event.head_commit.message, '[r70-base-query-only]') && !contains(github.event.head_commit.message, '[r71-first-only]') && !contains(github.event.head_commit.message, '[r71-publish-only]') && !contains(github.event.head_commit.message, '[r72-first-only]') && !contains(github.event.head_commit.message, '[r72-publish-only]') && !contains(github.event.head_commit.message, '[r73-first-only]') && !contains(github.event.head_commit.message, '[r73-publish-only]') && !contains(github.event.head_commit.message, '[r74-first-only]') && !contains(github.event.head_commit.message, '[r74-publish-only]') && !contains(github.event.head_commit.message, '[r75-first-only]') && !contains(github.event.head_commit.message, '[r75-publish-only]') && !contains(github.event.head_commit.message, '[r76-first-only]') && !contains(github.event.head_commit.message, '[r76-publish-only]') && !contains(github.event.head_commit.message, '[r77-first-only]') && !contains(github.event.head_commit.message, '[r77-publish-only]') && !contains(github.event.head_commit.message, '[r78-first-only]') && !contains(github.event.head_commit.message, '[r78-publish-only]') && !contains(github.event.head_commit.message, '[r79-first-only]') && !contains(github.event.head_commit.message, '[r79-publish-only]') && !contains(github.event.head_commit.message, '[r80-first-only]') && !contains(github.event.head_commit.message, '[r80-publish-only]') && !contains(github.event.head_commit.message, '[r81-first-only]') && !contains(github.event.head_commit.message, '[r81-publish-only]') && !contains(github.event.head_commit.message, '[r82-first-only]') && !contains(github.event.head_commit.message, '[r82-publish-only]') && !contains(github.event.head_commit.message, '[r83-first-only]') && !contains(github.event.head_commit.message, '[r83-publish-only]') && !contains(github.event.head_commit.message, '[r84-first-only]') && !contains(github.event.head_commit.message, '[r84-publish-only]') && !contains(github.event.head_commit.message, '[r84-court-only]') && !contains(github.event.head_commit.message, '[r85-m1-native-only]') && !contains(github.event.head_commit.message, '[r85-first-only]') && !contains(github.event.head_commit.message, '[r85-publish-only]') && !contains(github.event.head_commit.message, '[r85-m1-diagnostic-only]') && !contains(github.event.head_commit.message, '[r86-m1-native-only]') && !contains(github.event.head_commit.message, '[r86-care-fixture-diagnostic-only]') && !contains(github.event.head_commit.message, '[r86-care-complete-checkout-only]') && !contains(github.event.head_commit.message, '[r86-first-only]') && !contains(github.event.head_commit.message, '[r86-publish-only]') && !contains(github.event.head_commit.message, '[r87-first-only]') && !contains(github.event.head_commit.message, '[r87-publish-only]') && !contains(github.event.head_commit.message, '[r87-reciprocal-only]') }}
+    if: ${{ !contains(github.event.head_commit.message, '[r67-first-only]') && !contains(github.event.head_commit.message, '[r67-readback-only]') && !contains(github.event.head_commit.message, '[r68-first-only]') && !contains(github.event.head_commit.message, '[r68-publish-only]') && !contains(github.event.head_commit.message, '[r69-first-only]') && !contains(github.event.head_commit.message, '[r69-publish-only]') && !contains(github.event.head_commit.message, '[r70-first-only]') && !contains(github.event.head_commit.message, '[r70-publish-only]') && !contains(github.event.head_commit.message, '[r70-base-query-only]') && !contains(github.event.head_commit.message, '[r71-first-only]') && !contains(github.event.head_commit.message, '[r71-publish-only]') && !contains(github.event.head_commit.message, '[r72-first-only]') && !contains(github.event.head_commit.message, '[r72-publish-only]') && !contains(github.event.head_commit.message, '[r73-first-only]') && !contains(github.event.head_commit.message, '[r73-publish-only]') && !contains(github.event.head_commit.message, '[r74-first-only]') && !contains(github.event.head_commit.message, '[r74-publish-only]') && !contains(github.event.head_commit.message, '[r75-first-only]') && !contains(github.event.head_commit.message, '[r75-publish-only]') && !contains(github.event.head_commit.message, '[r76-first-only]') && !contains(github.event.head_commit.message, '[r76-publish-only]') && !contains(github.event.head_commit.message, '[r77-first-only]') && !contains(github.event.head_commit.message, '[r77-publish-only]') && !contains(github.event.head_commit.message, '[r78-first-only]') && !contains(github.event.head_commit.message, '[r78-publish-only]') && !contains(github.event.head_commit.message, '[r79-first-only]') && !contains(github.event.head_commit.message, '[r79-publish-only]') && !contains(github.event.head_commit.message, '[r80-first-only]') && !contains(github.event.head_commit.message, '[r80-publish-only]') && !contains(github.event.head_commit.message, '[r81-first-only]') && !contains(github.event.head_commit.message, '[r81-publish-only]') && !contains(github.event.head_commit.message, '[r82-first-only]') && !contains(github.event.head_commit.message, '[r82-publish-only]') && !contains(github.event.head_commit.message, '[r83-first-only]') && !contains(github.event.head_commit.message, '[r83-publish-only]') && !contains(github.event.head_commit.message, '[r84-first-only]') && !contains(github.event.head_commit.message, '[r84-publish-only]') && !contains(github.event.head_commit.message, '[r84-court-only]') && !contains(github.event.head_commit.message, '[r85-m1-native-only]') && !contains(github.event.head_commit.message, '[r85-first-only]') && !contains(github.event.head_commit.message, '[r85-publish-only]') && !contains(github.event.head_commit.message, '[r85-m1-diagnostic-only]') && !contains(github.event.head_commit.message, '[r86-m1-native-only]') && !contains(github.event.head_commit.message, '[r86-care-fixture-diagnostic-only]') && !contains(github.event.head_commit.message, '[r86-care-complete-checkout-only]') && !contains(github.event.head_commit.message, '[r86-first-only]') && !contains(github.event.head_commit.message, '[r86-publish-only]') && !contains(github.event.head_commit.message, '[r87-first-only]') && !contains(github.event.head_commit.message, '[r87-publish-only]') && !contains(github.event.head_commit.message, '[r87-reciprocal-only]') && !contains(github.event.head_commit.message, '[r88-follow-only]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -2000,5 +2000,47 @@ jobs:
           if [ "${{ matrix.mode }}" = optimized ]; then mode="-O"; fi
           for source in NONE CHILD OWN_CARE; do
             R87_ADULT_SOURCE="$source" python $mode -B "$GITHUB_WORKSPACE/court/SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R87/reciprocal_diagnostic.py"
+          done
+          git diff --exit-code
+
+  r88-follow:
+    if: ${{ contains(github.event.head_commit.message, '[r88-follow-only]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [normal, optimized]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 20011085314017b997bc0ec93e328d0b5980ce02
+          path: source
+          persist-credentials: false
+          sparse-checkout: |
+            SEAM/ORACLE/UM_SOROK_ORGANISM_R3/
+            WORKER_RETURNS/SOROK-DEVELOPMENTAL-RECURSION-ENGINE-R1/
+      - uses: actions/checkout@v4
+        with:
+          path: court
+          persist-credentials: false
+          sparse-checkout: |
+            SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R88/follow_diagnostic.py
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Exact H520 continuing reciprocal care, no owner code changes
+        working-directory: source/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/
+        run: |
+          export PYTHONPATH="$PWD:$PWD/tests"
+          mode=""
+          if [ "${{ matrix.mode }}" = optimized ]; then mode="-O"; fi
+          for delay in 0 1 3; do
+            for pair in NONE:APPROACH CHILD:APPROACH CHILD:WITHHOLD OWN_CARE:APPROACH; do
+              R88_DELAY="$delay" R87_ADULT_SOURCE="${pair%:*}" R88_ORIENTATION="${pair#*:}" python $mode -B "$GITHUB_WORKSPACE/court/SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R88/follow_diagnostic.py"
+            done
           done
           git diff --exit-code
