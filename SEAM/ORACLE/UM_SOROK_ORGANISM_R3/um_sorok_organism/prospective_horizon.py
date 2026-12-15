@@ -65,6 +65,22 @@ COMMONS_CARE_FAMILY='RECEIVED_ADDRESS_COMMONS_OR_DIRECT_FEED'
 COMMONS_CARE_OP='CONTRIBUTE_FOOD_COMMONS'
 
 
+def commons_care_alternative_notice(end):
+    """Recognize the direct commons-versus-feed family even with extra options.
+
+    An enumerated horizon is not an exhaustive ontology of a person's possible
+    means. Adding or reordering a contemplated alternative cannot bypass the
+    retained performed-means requirement. Typed genesis routes keep their own
+    qualification; this classifier does not infer a care motive.
+    """
+    means=end.get('possible_means')
+    return (type(means) is list and all(type(m) is str for m in means)
+            and {COMMONS_CARE_OP,'FEED'}.issubset(means)
+            and end.get('meaning_hypothesis_not_empirical_learning_law') is True
+            and not any(k in end for k in ('genesis_family','ordinary_course_end_basis',
+                                         'material_play_end_basis','incidental_object_end_basis')))
+
+
 def commons_care_takeup_basis(owner,end,trial_ref,later_event,later_exp,later_sign):
     """Own elected commons contribution then actual observed other meal.
 
@@ -79,7 +95,7 @@ def commons_care_takeup_basis(owner,end,trial_ref,later_event,later_exp,later_si
     def unique(rows):return rows[0] if len(rows)==1 else None
     aid=get('id') if isinstance(owner,dict) else get('actor')
     if (end.get('care_alternative_family')!=COMMONS_CARE_FAMILY
-            or set(end.get('possible_means',[]))!={COMMONS_CARE_OP,'FEED'}
+            or not commons_care_alternative_notice(end)
             or not received_end_source_standing(owner,end)):return None
     paths=get('evidence_paths',[]);episodes=get('lived_genesis_episodes',[])
     origin=unique([p for p in paths if p.get('event')==end.get('origin_event') and p.get('experience_ref')==end.get('experience_ref')])

@@ -771,8 +771,8 @@ def _admit_in_place(actor,experience,event_ref,candidates,*,issued_relation_revi
                 if not material_play_end_standing(actor,end):raise InvalidDevelopment('MATERIAL_PLAY_END_NOT_STANDING')
             # New direct-notice alternative: actual commons use cannot confer
             # an untried direct feeding means. Preserve other end families.
-            from .prospective_horizon import COMMONS_CARE_FAMILY,COMMONS_CARE_OP
-            if set(possible)=={COMMONS_CARE_OP,'FEED'} and not any(k in end for k in ('genesis_family','ordinary_course_end_basis','material_play_end_basis','incidental_object_end_basis')):
+            from .prospective_horizon import COMMONS_CARE_FAMILY,commons_care_alternative_notice
+            if commons_care_alternative_notice(end):
                 end['care_alternative_family']=COMMONS_CARE_FAMILY
             actor.setdefault('possible_ends',[]).append(end)
             report.append({'kind':op,'possible_end':end_id,
