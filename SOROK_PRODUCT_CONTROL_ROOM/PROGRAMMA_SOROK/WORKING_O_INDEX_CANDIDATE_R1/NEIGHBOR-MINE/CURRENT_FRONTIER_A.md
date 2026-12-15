@@ -1,3 +1,8 @@
+# CURRENT FRONTIER A — R85 preparation and independent native M1 actual
+[R85 joint](R85_RUH/CONSTRUCTIONAL_JOINT.md) · [plan](R85_RUH/PLAN.json). PREPARED_NOT_RUN; R84 actual remains. Independent M1 normal/-O 8/9 each; five failures in one participation method before explicit REST election. H13, recurrence, recognition, adult/preverbal afterlife pass. HB71/HA83 exact source and owner component, native join not run. YOUR ACTION NONE. MY STATE CONTINUE.
+
+---
+
 # CURRENT FRONTIER A — R84 actual trial, independent consequence and culturally reconstituted power
 [R84 receipt](R84_RUH/RECEIPT.json) · [constructional joint](R84_RUH/CONSTRUCTIONAL_JOINT.md) · [independent court](R84_RUH/INDEPENDENT_COURT.md) · [actual native job](https://github.com/maidiu/rawlsing/actions/runs/49433877453/job/152165697697). 8 transformations +41 navigation, 285 bindings, 49 stale refusals/rollback-repeat, all prior rows/14 tables conserved. 1440 payloads, 49 current heads, 8 cold BUILD/IMPACT each, DB unchanged. 19965/27171/91028. R36 actual detached owner bounded commons trial/takeup, H486/H488 raw 63/64 per mode, HB70/HA80 exact source; M1 H13 untested. Independent post-freeze court confirms R81 primary repair, new secondary-context coverage displacement and HA first-path projection flagged. R82 recurrence budget separate. Carrier decad1cfe0b40f0beb8c6c1f195adac3fd77a64c; full chain not rerun. R45 selected, RŪḤ R2 unselected, active C/H196 and protected/paired/HOME/Drive receiving held. **TO YOU:** YOUR ACTION NONE. MY STATE CONTINUE.
 
