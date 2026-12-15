@@ -1,0 +1,20 @@
+{
+  "kind": "RUH_R100_FIRST_NATIVE_RECEIVING_NOT_SELECTED",
+  "common_commit": "fb2d9ea2c50ada7754d0d946ce0aa4ece7f953a5",
+  "plan_blob": "dbde211d7e36848d044fff663cae39ed0dce99b7",
+  "generator_blob": "9fb656f21be519404a381d2ee0f1565ea421e6c8",
+  "base": {
+    "archive_sha256": "12a779825e1386e1a4745cfab00c48848d9998164ba5806e63b6a32d759e0f77",
+    "manifest": "42f76e86b9782b4fa677d54291d992021a3e73bacc8de0d0bd751179328b22f2",
+    "db": "0bd425faf7975e2b2bc5ca715d05186d0cd7935b9c289b0929fd81b193fa9231",
+    "payloads": 1452
+  },
+  "runtime": {
+    "python": "3.13.5",
+    "sqlite": "3.46.1",
+    "zlib": "1.3.1"
+  },
+  "known_output": {},
+  "source_apply_r92_sha256": "6fc32e06d0fde5c9f97fdd7295f9a5c9971b2ca38a2f4b67b9839406ab6f29e4",
+  "scope": "Exact R92 authenticated base; unselected R100 first execution."
+}
