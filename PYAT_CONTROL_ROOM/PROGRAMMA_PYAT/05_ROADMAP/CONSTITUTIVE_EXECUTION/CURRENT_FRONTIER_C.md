@@ -1,4 +1,4 @@
-# CURRENT FRONTIER C — CONTINUING R4.1 / C58
+# CURRENT FRONTIER C — CONTINUING R4.1 / C59
 2026-12-15 | Principal-selected continuing C lane. [C01–54 exact predecessor frontier](https://github.com/maidiu/rawlsing/blob/8223edcfc3e0463831dab9c2c16a87d8250e9b82/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/CURRENT_FRONTIER_C.md); all earlier receipts and adverse evidence conserved.
 
 ## Actual common and independent receiving
@@ -16,11 +16,14 @@ Common A53 f68fee9ef57d5cd0a07b7e573a170eb7664762cd. A50 actual C48 native retai
 ## C58 — observed successor feedback into comparative inquiry
 [Receipt](https://github.com/maidiu/rawlsing/blob/e743c0f55cf8f75e25c2bde7148ce6f91b4d0b14/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/C/C58_RECEIPT.md) blob edd3cd65b6f68148f223a3a3daf9a56f617ed93d. Actual owner succession.revise with separately admitted observed successor, original comparison conserved under explicit modeled continuity; newly recorded practice tests prior rivals. Dated participant answer cut preserved, derived menu/answers separately admitted, old and new readings replayed, support can only contract. Actual bounded 42 passed 7.84s; new learned wrapper not separately executed; native retained/official/independent NOT_RUN. Exact kernel 26a17ac66f7db649ef0f9023c0797d665ec94f38, C57 helper ac10c839cbc681927fb3e95643414a90e4f490e2, C58 helper 8ce4777f9ccd31d0426b5242b20d75e704d3b57d, test 35ae9e113d98f045a28b7241805527cbd7f9bc24.
 
+## C59 — exact continuation equivalence economy
+[Receipt](https://github.com/maidiu/rawlsing/blob/5aae9bfa900d96ac97d631a7774c728fe22bf5d0/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/C/C59_RECEIPT.md) blob ae16e88a38edcb0e40aadd2c8035f7ce245f5734. Optional exact quotient in existing compiler, full default conserved. Exact right-prefix bits, prior future-bearer assignments, capped residual capacity, signature and observation values preserve support; exact-state representative test/counterhistory. 43 full states -> 6 classes on bounded ambiguous-left-law case, same grades; information and competing-bearer differential courts; actual 45 tests 9.00s. Kernel 305cc95b1f483fe822d77ae15a886cc1db936bb6 test 4135a3631f249ab188da17ca09e835e89cec41d1. Native retained/official/independent NOT_RUN. D21 42215b7febf7d8568adeb06fda799366b6cefb4e actual cold retained generated C55 material restriction 1 pass 23.62s; route to A/B, no duplicate replay.
+
 ## Next
 Actual C56 native M1–M5/D19 court and retained institutional continuation through existing owner/common replay; reconcile A/B and D20, then substantive economy and original-qualified reader. C58 observed succession feedback available. No duplicate solver/census or invented crosswalk.
 
 ## Custody
-C lane only expected-head checks, A sole common writer. MASTRA 6fa7bfa24012f7a991f3407c9104c99f61b32bdd, protected PRE-MAIN a75b49ea80fbcd4c50654b982efce18009090687. OATH opening and prior canonical sources preserved; full canonical/paired/native reconciliation held, C worker not HQ. #1527 common, #1446 paired evidence. A53 proposal only. C11 separate, seven baseline locks, FORGE/FF native pause, source/science/actor rights unchanged. HQ_CURRENTNESS_HOLD exact Drive/Library mirrors C23–58 plus inherited C17–20/C22; official/native/protected/paired receiving. No MINE-dependent action. Native/strategy NO_CHANGE.
+C lane only expected-head checks, A sole common writer. MASTRA 6fa7bfa24012f7a991f3407c9104c99f61b32bdd, protected PRE-MAIN a75b49ea80fbcd4c50654b982efce18009090687. OATH opening and prior canonical sources preserved; full canonical/paired/native reconciliation held, C worker not HQ. #1527 common, #1446 paired evidence. A53 proposal only. C11 separate, seven baseline locks, FORGE/FF native pause, source/science/actor rights unchanged. HQ_CURRENTNESS_HOLD exact Drive/Library mirrors C23–59 plus inherited C17–20/C22; official/native/protected/paired receiving. No MINE-dependent action. Native/strategy NO_CHANGE.
 
 TO YOU: ACTION NONE.
 MY STATE: CONTINUE.
