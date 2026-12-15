@@ -215,7 +215,12 @@ class HouseholdAdultCulturalRecurrence(unittest.TestCase):
     class CaptureComplete(RuntimeError):pass
     def bridge(self,task,p,slot):
         digest=hashlib.sha256(json.dumps(p,sort_keys=True,separators=(',',':'),ensure_ascii=True).encode()).hexdigest()
-        row=self.MODEL_DECISIONS.get(slot)
+        if getattr(self,'extended_route',False):
+            old=self.MODEL_DECISIONS.get(slot)
+            slot='extended_route_'+slot
+            row=self.MODEL_DECISIONS.get(slot)
+            if row is None and old and old['packet_sha256']==digest:row=old
+        else:row=self.MODEL_DECISIONS.get(slot)
         if row is None:
             print('MINE_ADULT_MODEL_CAPTURE',json.dumps({'slot':slot,'task':task,'digest':digest,'packet':p},sort_keys=True),flush=True)
             raise self.CaptureComplete(slot)
@@ -232,8 +237,9 @@ class HouseholdAdultCulturalRecurrence(unittest.TestCase):
         self.assertEqual(gitblob('tests/test_h429_cultural_meaning_recurrence.py'),'665df220a275c542cabd84b00a24958be0453578')
         outcomes=[]
         captures=[]
-        for acquire,exercise,conversational in ((False,False,False),(True,False,False),(True,True,False),(True,True,True)):
-            with self.subTest(acquire=acquire,exercise=exercise,conversational=conversational), TemporaryDirectory() as d:
+        for acquire,exercise,conversational,extended in ((False,False,False,False),(True,False,False,False),(True,True,False,False),(True,True,True,False),(True,True,True,True)):
+            self.extended_route=extended
+            with self.subTest(acquire=acquire,exercise=exercise,conversational=conversational,extended=extended), TemporaryDirectory() as d:
                 db=str(Path(d)/'life')
                 ctl={'phase':'feed','mother_offers':[],'child_offers':[],'options':[]}
                 def policy(task,p):
@@ -278,6 +284,11 @@ class HouseholdAdultCulturalRecurrence(unittest.TestCase):
                 r=ConstitutiveRuntime(db,semantic=svc)
                 try:
                     w,people=mobility_world()
+                    if extended:
+                        # Initial authored condition, not retroactive alteration of a used route.
+                        edge,=[e for e in w['ordinary_route_network']['edges'] if e['id']=='home-workshop']
+                        self.assertEqual(edge['last_clock'],12)
+                        edge['last_clock']=100
                     c={'id':'free-song','policy':DROP_IN_SERIES_POLICY,'source_ref':'fictional two ordinary singing occasions','site':'workshop',
                        'activity':'SING','participants':[],'places':2,'start':5,'end':8,'series_interval':5,'series_occurrences':2,
                        'eligibility_policy':OPEN_ROSTER_POLICY,'public_notice_ref':'song-notice'}
@@ -425,6 +436,10 @@ class HouseholdAdultCulturalRecurrence(unittest.TestCase):
                         self.assertTrue(lived_affect_standing(cchild,new))
                         self.assertNotIn(new['id'],active)
                         home_active=sorted(active & ({f['id'] for f in roots}|{new['id']}))
+                        from um_sorok_organism.ordinary_mobility import route_available
+                        before_trip=world()
+                        route_open=route_available(before_trip,'home','workshop','DEPENDENT')[0]
+                        self.assertEqual(route_open,extended)
                         trip=r.step('mother',requested_action='CARRY_CHILD',target='nadia',object_ref='workshop')
                         again=r.ledger.actor('nadia')[1]
                         again_active=active_ids(again)
@@ -433,10 +448,36 @@ class HouseholdAdultCulturalRecurrence(unittest.TestCase):
                         self.assertTrue(r.verify()['valid'])
                         print('MINE_R15_SITUATED_RETURN',json.dumps({'home_active':home_active,'return_attempt':trip['attempt'],
                             'return_status':trip['status'],'location':again['location'],
+                            'route_open':route_open,'before_clock':before_trip['clock'],'extended':extended,
                             'return_active':sorted(again_active & ({f['id'] for f in roots}|{new['id']})),
                             'new_standing':True},sort_keys=True),flush=True)
+                        if extended:
+                            # If route is open but body or local permission still blocks the trip,
+                            # preserve the actual adverse and recover bodily means through REST.
+                            if trip['status']=='BLOCKED':
+                                before_rest=r.ledger.actor('mother')[1]['body']['rest']
+                                rest=r.step('mother',requested_action='REST')
+                                after_rest=r.ledger.actor('mother')[1]['body']['rest']
+                                self.assertEqual(rest['status'],'PERFORMED')
+                                self.assertGreater(after_rest,before_rest)
+                                trip=r.step('mother',requested_action='CARRY_CHILD',target='nadia',object_ref='workshop')
+                                print('MINE_R16_RECOVERY',json.dumps({'before_rest':before_rest,'after_rest':after_rest,
+                                    'retry':trip['status'],'location':r.ledger.actor('nadia')[1]['location']},sort_keys=True),flush=True)
+                            self.assertEqual(trip['status'],'PERFORMED')
+                            again=r.ledger.actor('nadia')[1]
+                            current=active_ids(again)
+                            self.assertIn(new['id'],current)
+                            self.assertFalse(root_ids & current)
+                            self.assertTrue(standing(again,new))
+                            checkpoint=(r.ledger.world(),r.ledger.actors(),r.ledger.events())
+                            r.close();r=ConstitutiveRuntime(db,semantic=svc)
+                            self.assertEqual((r.ledger.world(),r.ledger.actors(),r.ledger.events()),checkpoint)
+                            self.assertEqual(active_ids(r.ledger.actor('nadia')[1]),current)
+                            print('MINE_R16_RECRUITMENT',json.dumps({'active':sorted(current & (root_ids|{new['id']})),
+                                'all_earlier_stand':all(standing(r.ledger.actor('nadia')[1],f) for f in roots),
+                                'new_stands':True,'cold_reload':True},sort_keys=True),flush=True)
                     self.assertTrue(r.verify()['valid'])
-                    row={'acquire':acquire,'exercise':exercise,'conversational':conversational,'preworld':pre,'mother_received':received['mother'],
+                    row={'acquire':acquire,'exercise':exercise,'conversational':conversational,'extended_route':extended,'preworld':pre,'mother_received':received['mother'],
                          'child_received_mother_after_own_choice':child_received_mother,'child_prior_care_recruited_at_home':sorted(active & {f['id'] for f in roots}),
                          'child_own_cultural_setting_action':None if child_act is None else {'attempt':child_act['attempt'],'status':child_act['status'],'development_proposal':ctl.get('child_development'),'admitted_own_affect':ctl.get('child_own_form')},
                          'maternal_response_after_child_signal':maternal_response,
@@ -447,9 +488,9 @@ class HouseholdAdultCulturalRecurrence(unittest.TestCase):
                     outcomes.append(row)
                     print('MINE_HOUSEHOLD_ADULT_CULTURAL_RECURRENCE',json.dumps(row,sort_keys=True),flush=True)
                 finally:r.close()
-        self.assertEqual(len({x['preworld'] for x in outcomes}),1)
+        self.assertEqual(len({x['preworld'] for x in outcomes if not x['extended_route']}),1)
         self.assertEqual([x['actual_attempt'] for x in outcomes[:3]],['WAIT','WAIT','SING'])
-        self.assertEqual(len(outcomes)+len(captures),4)
+        self.assertEqual(len(outcomes)+len(captures),5)
         if captures:print('MINE_ADULT_MODEL_CAPTURE_ONLY',json.dumps(captures),flush=True)
         else:self.assertEqual(outcomes[-1]['actual_attempt'],'SING')
 
