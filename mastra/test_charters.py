@@ -47,3 +47,35 @@ def test_joint_rulings():
         estates(grant=True,budget=2)
     with pytest.raises(Held,match="tally"):
         estates((1,),late=True)
+
+
+def test_records_and_practical_news_are_different():
+    from mastra.charters import diagnose,provision,Disclosure
+    # With no count restriction the archive permits all four assignments.
+    free = estates((0,1,2))
+    joint = diagnose(free,BOTH,width=2)
+    assert joint.outcomes==(0,1,1,2)
+    assert joint.minimal==(frozenset((0,1)),)
+    one = diagnose(free,EITHER,width=2)
+    assert set(one.minimal)=={frozenset((2,)),frozenset((0,1))}
+    # A single grant on the bundle decides reach of at least one claimant.
+    assert one.filings[2].answers(free)==(False,True,True,True)
+    assert diagnose(estates((1,)),EITHER).minimal==(frozenset(),)
+    def ask(e,at,budget=8):
+        fs = diagnose(e,EITHER).filings
+        return provision(e,EITHER,offices=dict.fromkeys(e.worlds[0].field.rules,"union"),
+            correspondence="the same joint union desk and claimants",budget=budget,
+            disclosures=tuple(Disclosure(q,at,"union","certified decisions") for q in fs))
+    # Knowledge that one path exists does not tell the desk which to fund.
+    early = ask(estates((1,),coin=1),2)
+    assert {keys for keys,s in early.sufficient}=={(0,),(1,)}
+    (empty,blind), = early.insufficient
+    assert empty==() and blind.retrospective==(1,1) and blind.guaranteed_same==0
+    for keys,secure in early.sufficient:
+        assert secure.guaranteed_same==1
+        assert set(secure.cuts)=={frozenset(("secretary",)),frozenset(("warden",))}
+    late = ask(estates((1,),coin=1),3)
+    assert late.sufficient==() and late.insufficient[0][0]==(0,1)
+    # With money to prepare both filings, learning at validation still suffices.
+    assert len(ask(estates((1,),coin=2),3).sufficient)==2
+    assert ask(estates((1,)),2,budget=1).unfinished is not None

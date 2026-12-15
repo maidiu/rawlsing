@@ -151,7 +151,6 @@ def determinants(answer, targets, predictors, *, context=(), tolerance=F(0),
     that the empirical minimum misclassification fraction meets tolerance.
     This is neither probabilistic sufficiency nor a validation estimate.
     """
-    import z3 as z
     all_rows = cells(answer)
     width = len(all_rows[0][0])
     targets,predictors,context = tuple(targets),tuple(predictors),tuple(context)
@@ -180,31 +179,39 @@ def determinants(answer, targets, predictors, *, context=(), tolerance=F(0),
             used += 1
         return cache[name]
 
-    # SAT ranges over predictor sets, never respondents or probabilities.
-    # Start with the top. A failure there disposes of the entire lattice.
+    limit = total*tolerance
+    good,bad,todo = monotone_boundary(predictors,error,lambda cost:cost<=limit)
+    return Boundary(answer.ref,targets,context,predictors,tolerance,total,good,bad,used,todo)
+
+
+def monotone_boundary(predictors, evaluate, passes):
+    """Minimal passes, maximal failures, unfinished seed on oracle limit.
+
+    Requires upward-closed success over subsets of the ordered indices.
+    None from evaluate means unknown. Never treat that as a failure.
+    """
+    import z3 as z
     choose = {i:z.Bool(f"take_{i}") for i in predictors}
     solver = z.Solver()
     solver.set(timeout=10000)
     good,bad = [],[]
     def finish(todo):
-        return Boundary(answer.ref,targets,context,predictors,tolerance,total,
-                        tuple(good),tuple(bad),used,todo)
-    limit = total*tolerance
+        return tuple(good),tuple(bad),todo
     seed = predictors
     while True:
         keys = seed
-        cost = error(keys)
+        cost = evaluate(keys)
         if cost is None:
             return finish(seed)
-        ok = cost<=limit
+        ok = passes(cost)
         for i in predictors:
             if (i in keys)!=ok:
                 continue
             trial = tuple(j for j in predictors if (j in keys) != (j==i))
-            e = error(trial)
+            e = evaluate(trial)
             if e is None:
                 return finish(seed)
-            if (e<=limit)==ok:
+            if passes(e)==ok:
                 keys,cost = trial,e
         if ok:
             good.append((keys,cost))

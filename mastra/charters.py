@@ -142,3 +142,112 @@ def reconstruct(documents, readings, *, admitted, site, edition, as_of, stocks,
         field = Field(site,edition,as_of,dict(base.initial),actions,committed=base.field.committed)
         worlds.append(replace(base,field=field))
     return Histories(tuple(bits),tuple(sorted(rows)),tuple(worlds),dockets,tallies,basis)
+
+
+@dataclass(frozen=True)
+class Filing:
+    register: object
+    items: tuple
+
+    def answers(self, family):
+        h = self.register
+        if (not any(h==d.register for d in family.dockets) or not self.items
+                or len(set(self.items))!=len(self.items)):
+            raise Held("unknown filing scope")
+        ix = []
+        for pair in self.items:
+            law = Recognition(h.office,h.slot,*pair,h.day,h.day+1,h.veto)
+            if law not in family.laws:
+                raise Held("unknown credential")
+            ix.append(family.laws.index(law))
+        return tuple(any(row[i] for i in ix) for row in family.rows)
+
+
+@dataclass(frozen=True)
+class Separation:
+    basis: str
+    scopes: tuple
+    filings: tuple
+    outcomes: tuple
+    # World pairs and the indices of all available questions separating each.
+    disagreements: tuple
+    # () means impossible with this menu. (frozenset(),) needs no evidence.
+    minimal: tuple | None
+
+
+def diagnose(family, demands, *, width=1, withdrawn=(), budget=512):
+    """Minimal sets of register lookups settling exact simultaneous capacity.
+
+    A filing asks how the named office ruled on that exact presentation.
+    A menu entry does not assert an accessible file or an actual application.
+    """
+    from itertools import combinations
+    if type(width) is not int or width<1 or type(budget) is not int or budget<1:
+        raise Held("positive filing width and search bound required")
+    withdrawn = frozenset(withdrawn)
+    outcomes = tuple(w.field.capacity(demands,withdrawn=withdrawn)[0] for w in family.worlds)
+    menu = []
+    for docket in family.dockets:
+        h = docket.register
+        items = tuple((a.issuer,a.standing) for a in family.laws
+                      if (a.office,a.slot,a.start)==(h.office,h.slot,h.day))
+        for size in range(1,min(width,len(items))+1):
+            for bundle in combinations(items,size):
+                if len(menu)>=budget:
+                    raise Held("incomplete filing search")
+                menu.append(Filing(h,bundle))
+    predictions = [q.answers(family) for q in menu]
+    pairs = tuple((i,j,frozenset(k for k,v in enumerate(predictions) if v[i]!=v[j]))
+                  for i,j in combinations(range(len(outcomes)),2) if outcomes[i]!=outcomes[j])
+    sets = minimal_hits([edge for i,j,edge in pairs],budget)
+    return Separation(family.basis,tuple(w.field.scope for w in family.worlds),
+                      tuple(menu),outcomes,pairs,sets)
+
+
+@dataclass(frozen=True)
+class Disclosure:
+    question: Filing
+    at: int
+    audience: str
+    source: str
+    via: tuple = ()
+
+
+@dataclass(frozen=True)
+class Provision:
+    disclosures: tuple
+    sufficient: tuple
+    insufficient: tuple
+    unfinished: tuple | None
+    assessed: int
+
+
+def provision(family, demands, *, offices, correspondence, disclosures,
+              withdrawn=(), budget=64):
+    """Minimal packages enabling one common policy for all requested roles.
+
+    Channels are optional, truthful and costless to make available. Required
+    deliveries can still consume means through the named via activities.
+    """
+    from mastra.predict import monotone_boundary
+    if type(budget) is not int or budget<1 or not correspondence:
+        raise Held("bounded, matched historical inquiry required")
+    disclosures = tuple(disclosures)
+    notices = tuple(Notice(d.at,d.audience,d.source,
+                    tuple("granted" if v else "denied" for v in d.question.answers(family)),d.via)
+                    for d in disclosures)
+    fields = tuple(w.field for w in family.worlds)
+    withdrawn = frozenset(withdrawn)
+    demands = {r:tuple(map(tuple,paths)) for r,paths in demands.items()}
+    cache = {}
+    def assess(keys):
+        if keys not in cache:
+            if len(cache)>=budget:
+                return None
+            h = Horizon(fields,offices,tuple(notices[i] for i in keys),
+                        correspondence=correspondence)
+            cache[keys] = h.assess(demands,withdrawn=withdrawn)
+        return cache[keys]
+    good,bad,todo = monotone_boundary(tuple(range(len(disclosures))),assess,
+                                       lambda s:s.guaranteed_same==len(demands))
+    return Provision(disclosures,good,bad,todo,len(cache))
