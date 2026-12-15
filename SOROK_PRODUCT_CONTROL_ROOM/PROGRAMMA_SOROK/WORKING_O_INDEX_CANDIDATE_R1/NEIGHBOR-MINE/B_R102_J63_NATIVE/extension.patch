@@ -1,0 +1,77 @@
+--- a/driver.py
++++ b/driver.py
+@@ -14,7 +14,8 @@
+ def require(ok,why):
+     if not ok:raise RuntimeError(why)
+ 
+-def arm(db,investment):
++def arm(db,revision):
++    investment="accept"
+     play="accept"
+     exploration="accept"
+     mode="refused"
+@@ -23,6 +24,12 @@
+         if task=='expression':return {'task':task,'surface':'Ordinary life.'}
+         who=p['actor']['id'];phase=state['phase']
+         if task=='actor_attempt':
++            if who=='nadia' and phase in ('inspect3','invested'):
++                rows=[q for q in p['practical_options'] if q['operation']==('INSPECT' if phase=='inspect3' else 'TURN_OBJECT') and q.get('occasion_notice_ref')=='notice-three']
++                require(len(rows)==1,('renewed ordinary opportunity',phase,rows));q=rows[0];result={'task':task,'practical_option_id':q['option_id']}
++                if phase=='invested' and revision!='no_exercise':
++                    choices=q.get('material_exercise_choices',[]);require(len(choices)==1,('selected actual investment',choices));result['material_exercise_investment_ref']=choices[0]['investment_ref']
++                return result
+             if who=='nadia' and phase in ('inspect1','inspect2','trial','independent'):
+                 op_name='INSPECT' if phase.startswith('inspect') else 'TURN_OBJECT'
+                 ref={'inspect1':'notice-one','inspect2':'notice-two','trial':'ordinary_drop_in:one','independent':'ordinary_drop_in:two'}[phase]
+@@ -63,6 +70,11 @@
+             for q in p.get('historically_possible_recurrent_routines',[]):
+                 if q['basis']['operation']=='BUY_FOOD':return {'task':task,'candidates':[{'kind':'ACQUIRE_RECURRENT_ROUTINE','basis':q['basis'],'window_days':30,'hours_per_active_day':1.,'provisional_exposure_fraction':1.,'food_units_per_active_day':1.}]}
+         if who!='nadia':return {'task':task,'candidates':[]}
++        if phase=='other_after':
++            rows=[v for q in p['historically_possible_material_meanings'] for v in q['historically_possible_play_reconstitutions']]
++            state['revision_offers']=deepcopy(rows);require(len(rows)==int(revision!='no_exercise'),('later particular variation',rows))
++            if revision!='accept':return {'task':task,'candidates':[]}
++            return {'task':task,'candidates':[{'kind':'INVEST_MATERIAL_OBJECT','material_object_ref':'tile','orientation':'WITHHOLD','material_play_reconstitution_basis':rows[0]}]}
+         if phase=='independent':
+             rows=[v for q in p['historically_possible_material_meanings'] for v in q['historically_possible_play_trial_investments']]
+             state['investment_offers']=deepcopy(rows)
+@@ -120,7 +132,7 @@
+         world['sites']['home']['ordinary_surfaces']=['bench'];world['material_objects']=deepcopy(initial['material_objects'])
+         from um_sorok_organism.ordinary_occasions import DROP_IN_POLICY,occasion_terms
+         world['ordinary_occasion_charters']={};world['public_notices']=[]
+-        for name in ('one','two'):
++        for name in ('one','two','three'):
+             charter={'id':name,'policy':DROP_IN_POLICY,'source_ref':'open-tile-window-'+name,'site':'home','activity':'TURN_OBJECT','activity_object_ref':'tile','participants':['nadia','mother'],'places':2,'start':1,'end':100,'public_notice_ref':'notice-'+name}
+             world['ordinary_occasion_charters'][name]=charter
+             world['public_notices'].append({'id':'notice-'+name,'location':'home','public':True,'effective_from':0,'effective_until':99,'public_text':'The tile may be turned here.','public_terms':['tile','turn'],'ordinary_occasion_terms':occasion_terms(charter)})
+@@ -201,12 +213,27 @@
+             row=found[0];b=row['material_play_investment_basis'];require(material_investment_standing(a(),row),'investment standing')
+             for source in (b['prior_trial_course'],b['later_independent_course']):
+                 cut=deepcopy(a());ev=source['encounter']['event_ref'];cut['evidence_paths']=[q for q in cut['evidence_paths'] if q['event']!=ev];require(not material_investment_standing(cut,row),'actual course cut')
++        before_revision=(digest(a()),digest(w()))
++        state['phase']='inspect3';q=r.step('nadia');require((q['attempt'],q['status'])==('INSPECT','PERFORMED'),'new opportunity personally inspected')
++        state['phase']='invested';q=r.step('nadia');require((q['attempt'],q['status'])==('TURN_OBJECT','PERFORMED'),'own actual renewed exercise')
++        state['phase']='other_after';op('mother','TURN_OBJECT',object_ref='tile')
++        rows=[q for q in a().get('material_investments',[]) if q.get('material_play_reconstitution_basis')]
++        require(len(rows)==int(revision=='accept'),'optional opposed investment')
++        require(found[0] in a()['material_investments'],'parent preserved unchanged')
++        if rows:
++            row=rows[0];require(material_investment_standing(a(),row),'descendant stands');b=row['material_play_reconstitution_basis']
++            require(b['prior_investment_ref']==found[0]['id'],'particular parent')
++            cut=deepcopy(a());cut['evidence_paths']=[q for q in cut['evidence_paths'] if q['event']!=b['actual_exercise']['encounter']['event_ref']]
++            require(not material_investment_standing(cut,row) and material_investment_standing(cut,found[0]),'selected exercise cut defeats descendant only')
++            from um_sorok_organism.material_investments import recruit_material_investments
++            currents=recruit_material_investments(materialize(a(),w()),actor_access(a(),w()))['currents']
++            require(len(currents)==1 and currents[0]['unresolved_competition'],'opposed value remains recruited')
+         require(not a()['projects'] and a()['body']['language']==0.,'no adult projection or project needed')
+         require(all(a()['forms'][k]==v for k,v in aa['forms'].items()),'earlier powers preserved')
+         require(r.verify()['valid'],'native ledger valid')
+-        print(json.dumps({'mode':investment,'before':before_investment,'investment_offers':len(state['investment_offers']),'investments':len(found),'play_offers':len(state['play_offers']),'ends':len(ends),'exploration_offers':len(state['exploration_offers']),'attention_offers':len(state['attention_offers']),'additional_practice':k,'motor':a()['body']['motor'],'actor':digest(a()),'world':digest(w())},sort_keys=True,separators=(',',':')),flush=True)
+-        return before_investment,digest(w())
++        print(json.dumps({'mode':revision,'before':before_revision,'reconstitution_offers':len(state['revision_offers']),'reconstitutions':len(rows),'investment_offers':len(state['investment_offers']),'investments':len(found),'play_offers':len(state['play_offers']),'ends':len(ends),'exploration_offers':len(state['exploration_offers']),'attention_offers':len(state['attention_offers']),'additional_practice':k,'motor':a()['body']['motor'],'actor':digest(a()),'world':digest(w())},sort_keys=True,separators=(',',':')),flush=True)
++        return before_revision,digest(w())
+     finally:r.close()
+ with TemporaryDirectory() as d:
+-    pres=[arm(Path(d)/mode,mode) for mode in ('accept','decline','no_trial')]
++    pres=[arm(Path(d)/mode,mode) for mode in ('accept','decline','no_exercise')]
+     require(len(set(pres))==1,'matched prior and final world')
