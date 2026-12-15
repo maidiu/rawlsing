@@ -207,4 +207,110 @@ class DependentCulturalContact(unittest.TestCase):
         self.assertEqual(contrast[0]['preworld'],contrast[1]['preworld'])
         self.assertEqual([x['later_attempt'] for x in contrast],['ORIENT' if contrast[0]['qualified_source'] else 'WAIT','WAIT','WAIT','WAIT'])
 
+class HouseholdAdultCulturalRecurrence(unittest.TestCase):
+    """H429's native passive-reception memory route in actual shared household life.
+    No child maturation or memory is assigned. Mother retains independent activity.
+    """
+    def test_adult_received_meaning_optional_exercise_after_care_and_transport(self):
+        from um_sorok_organism.ordinary_occasions import (DROP_IN_SERIES_POLICY,history,
+            read_personally_received_cultural_contacts)
+        from um_sorok_organism.reflective_regulation import received_event_memory_standing
+        from um_sorok_organism.constitution import actor_access
+        from um_sorok_organism.ordinary_occasions import _present_received_singing_history
+        self.assertEqual(gitblob('tests/test_h429_cultural_meaning_recurrence.py'),'665df220a275c542cabd84b00a24958be0453578')
+        outcomes=[]
+        for acquire,exercise in ((False,False),(True,False),(True,True)):
+            with self.subTest(acquire=acquire,exercise=exercise), TemporaryDirectory() as d:
+                db=str(Path(d)/'life')
+                ctl={'phase':'feed','mother_offers':[],'child_offers':[],'options':[]}
+                def policy(task,p):
+                    aid=p['actor']['id'] if 'actor' in p else None
+                    if task=='expression':return {'task':task,'surface':'Ordinary life.'}
+                    if task=='actor_attempt':
+                        if ctl['phase']=='later' and aid=='mother':
+                            opts=[q for q in p.get('practical_options',[]) if q.get('received_singing_memory_choice')]
+                            ctl['options']=deepcopy(opts)
+                            if exercise and opts:return {'task':task,'practical_option_id':opts[0]['option_id']}
+                        return {'task':task,'action':'REFUSE' if p.get('requesting_actor') else 'WAIT'}
+                    self.assertEqual(task,'development')
+                    if ctl['phase'] in ('feed','care') and aid=='nadia':
+                        bases=[q for q in p.get('historically_possible_lived_affects',[]) if q['source_kind']=='RECEIVED_PARTICULAR_CARE']
+                        if bases:return {'task':task,'candidates':[{'kind':'ACQUIRE_ACTIVITY_AFFECT','basis':bases[0],
+                           'affect_name':'actual household care '+ctl['phase'],'personal_sense':'This encounter can bear its own significance.',
+                           'course_orientation':'WITHHOLD' if ctl['phase']=='feed' else 'APPROACH'}]}
+                    if ctl['phase']=='song' and aid in ('mother','nadia'):
+                        offers=p.get('historically_possible_received_event_memories',[])
+                        ctl['mother_offers' if aid=='mother' else 'child_offers'].extend(deepcopy(offers))
+                        if aid=='mother' and acquire and offers:
+                            return {'task':task,'candidates':[{'kind':'MEMORY','received_event_memory_ref':offers[0]['received_event_memory_ref'],
+                                'content':'That song remains a distinct possibility of ordinary life.','cue_terms':['sing']}]}
+                    return {'task':task,'candidates':[]}
+                svc=ValidatingSemanticService(CallbackLLMProvider(policy))
+                r=ConstitutiveRuntime(db,semantic=svc)
+                try:
+                    w,people=mobility_world()
+                    c={'id':'free-song','policy':DROP_IN_SERIES_POLICY,'source_ref':'fictional two ordinary singing occasions','site':'workshop',
+                       'activity':'SING','participants':[],'places':2,'start':5,'end':8,'series_interval':5,'series_occurrences':2,
+                       'eligibility_policy':OPEN_ROSTER_POLICY,'public_notice_ref':'song-notice'}
+                    w['ordinary_occasion_charters']={c['id']:c}
+                    w['public_notices'].append({'id':'song-notice','location':'workshop','public':True,
+                        'effective_from':0,'effective_until':5,'public_text':'Two separate opportunities to sing.',
+                        'ordinary_occasion_terms':occasion_terms(c)})
+                    r.ledger.initialize(w,people)
+                    def world():return r.ledger.world()[1]
+                    self.assertEqual(r.step('mother',requested_action='FEED',target='nadia')['status'],'PERFORMED')
+                    ctl['phase']='care'
+                    self.assertEqual(r.step('mother',requested_action='CARE',target='nadia')['status'],'PERFORMED')
+                    ctl['phase']='quiet'
+                    self.assertEqual(r.step('mother',requested_action='REST')['status'],'PERFORMED')
+                    self.assertEqual(r.step('mother',requested_action='CARRY_CHILD',target='nadia',object_ref='workshop')['status'],'PERFORMED')
+                    self.assertEqual(r.step('mother',requested_action='INSPECT',object_ref='song-notice')['status'],'PERFORMED')
+                    self.assertEqual(world()['clock'],5)
+                    first,second=drop_in_ref('free-song',5),drop_in_ref('free-song',10)
+                    ctl['phase']='song'
+                    self.assertEqual(r.step('neighbor',requested_action='SING',object_ref=first)['status'],'PERFORMED')
+                    received={a:read_personally_received_cultural_contacts(r.ledger,a,5,6)['contacts'] for a in ('mother','nadia')}
+                    self.assertTrue(all(len(v)==1 for v in received.values()))
+                    self.assertTrue(ctl['mother_offers'])
+                    child=r.ledger.actor('nadia')[1]
+                    roots=[f for f in child['forms'].values() if f.get('lived_affect',{}).get('basis',{}).get('source_kind')=='RECEIVED_PARTICULAR_CARE']
+                    self.assertEqual(len(roots),2)
+                    m=r.ledger.actor('mother')[1]
+                    memories=[x for x in m.get('memories',[]) if x.get('received_event_memory',{}).get('sign_ref')==received['mother'][0]['received_sign_ref']]
+                    self.assertEqual(len(memories),int(acquire))
+                    for mem in memories:self.assertTrue(received_event_memory_standing(m,'mother',mem))
+                    ctl['phase']='quiet'
+                    adv=r.continue_mixed_history(10,ordinary_span=100,detail_beats=1,period_processes=[])
+                    self.assertEqual(adv['status'],'MODELED_HISTORY_CUT_REACHED')
+                    w=world();m=r.ledger.actor('mother')[1]
+                    contexts=_present_received_singing_history(w,m,actor_access(m,w),w['ordinary_occasion_charters']['free-song'],second)
+                    self.assertEqual(len(contexts),1)
+                    pre=hashlib.sha256(json.dumps(w,sort_keys=True).encode()).hexdigest()
+                    checkpoint=(r.ledger.world(),r.ledger.actors(),r.ledger.events())
+                    r.close();r=ConstitutiveRuntime(db,semantic=svc)
+                    self.assertEqual((r.ledger.world(),r.ledger.actors(),r.ledger.events()),checkpoint)
+                    ctl['phase']='later'
+                    result=r.step('mother')
+                    self.assertEqual((result['attempt'],result['status']),('SING' if exercise else 'WAIT','PERFORMED'))
+                    self.assertEqual(bool(ctl['options']),acquire)
+                    m=r.ledger.actor('mother')[1]
+                    selected=[q['selected_received_singing_course_analytic_only'] for q in m['evidence_paths'] if q.get('selected_received_singing_course_analytic_only',{}).get('received_singing_memory_choice')]
+                    self.assertEqual(bool(selected),exercise)
+                    w=world();acts=history(w)[-1]
+                    self.assertEqual(set(acts[first]),{'neighbor'})
+                    self.assertEqual(set(acts.get(second,{})),{'mother'} if exercise else set())
+                    child=r.ledger.actor('nadia')[1]
+                    for f in roots:self.assertTrue(lived_affect_standing(materialize(child,w),f))
+                    self.assertTrue(r.verify()['valid'])
+                    row={'acquire':acquire,'exercise':exercise,'preworld':pre,'mother_received':received['mother'],
+                         'nadia_received':received['nadia'],'mother_memory_offers':ctl['mother_offers'],
+                         'child_memory_offers':ctl['child_offers'],'memory_ref':memories[0]['id'] if memories else None,
+                         'actual_attempt':result['attempt'],'actual_status':result['status'],'selected':selected,
+                         'child_earlier_care_roots_standing':[f['id'] for f in roots]}
+                    outcomes.append(row)
+                    print('MINE_HOUSEHOLD_ADULT_CULTURAL_RECURRENCE',json.dumps(row,sort_keys=True),flush=True)
+                finally:r.close()
+        self.assertEqual(len({x['preworld'] for x in outcomes}),1)
+        self.assertEqual([x['actual_attempt'] for x in outcomes],['WAIT','WAIT','SING'])
+
 if __name__=='__main__':unittest.main(verbosity=2)
