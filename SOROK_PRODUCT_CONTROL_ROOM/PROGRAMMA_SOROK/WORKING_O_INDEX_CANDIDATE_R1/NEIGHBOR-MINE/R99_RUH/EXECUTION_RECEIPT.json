@@ -1,0 +1,20 @@
+{
+  "state": "ACTUAL_8_OF_8_R2",
+  "owner": "20011085314017b997bc0ec93e328d0b5980ce02",
+  "owner_test_blobs": {
+    "C10": "d44eb0a3dd6540490b14ed72c4e20fece4b7d6d6",
+    "H29": "059447567fa8c2eb480bebaef262546f289d40e7"
+  },
+  "carrier": "fe1f0437248781195c786625b2ec923a16b17ce3",
+  "run": 49456151586,
+  "jobs": [
+    152241562106,
+    152241562213
+  ],
+  "rows": [
+    "C10_CULTURAL_INSTITUTIONAL_AFTERLIFE [{'places': 2, 'admit': True, 'quorum': True, 'incumbent_conserved': True, 'before': 0.45, 'after': 0.458, 'source': True, 'later': 'PRACTICE', 'later_motor': 0.466}, {'places': 2, 'admit': False, 'quorum': True, 'incumbent_conserved': True, 'before': 0.45, 'after': 0.458, 'source': True, 'later': 'WAIT', 'later_motor': 0.458}, {'places': 1, 'admit': False, 'quorum': True, 'incumbent_conserved': True, 'before': 0.45, 'after': 0.45, 'source': False, 'later': 'WAIT', 'later_motor': 0.45}, {'places': 2, 'admit': False, 'quorum': False, 'incumbent_conserved': True, 'before': 0.45, 'after': 0.45, 'source': False, 'later': 'WAIT', 'later_motor': 0.45}]"
+  ],
+  "raw_equal": true,
+  "adverse": "R99_RUH/R1_ADVERSE.json",
+  "scope": "C10 actual personally exercised cultural inquiry, subsequent form and undertaking, independent incumbent occupies one place; two separate actual elected signatures activate finite public rule; configured collective expansion permits new place after independently elected MAKE_SPACE without displacing incumbent. Four arms: expansion/quorum/admit gives PRACTICE .45→.458 then further PRACTICE .466; abstain same first gain later WAIT; no configured expansion or no quorum gives blocked practice motor unchanged and no later acquisition. Controlled proposals; initial public-cache mismatch preserved and corrected via authored controlled access and specific admissions."
+}

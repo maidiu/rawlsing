@@ -1,0 +1,1197 @@
+{
+  "conservation": {
+    "org_object": {
+      "prior": 10552,
+      "added": 57,
+      "total": 10609,
+      "prior_minus_new": 0,
+      "exactly_authorized_head_changes": 0
+    },
+    "org_version": {
+      "prior": 13325,
+      "added": 59,
+      "total": 13384,
+      "prior_minus_new": 0,
+      "exactly_authorized_head_changes": 0
+    },
+    "org_head": {
+      "prior": 10552,
+      "added": 57,
+      "total": 10609,
+      "prior_minus_new": 2,
+      "exactly_authorized_head_changes": 2
+    },
+    "org_participant": {
+      "prior": 12729,
+      "added": 205,
+      "total": 12934,
+      "prior_minus_new": 0,
+      "exactly_authorized_head_changes": 0
+    }
+  },
+  "advanced_criterion_heads": [
+    "CIC:CO-CIC-006.01",
+    "CIC:CO-CIC-006.06"
+  ],
+  "reciprocal": {
+    "B": {
+      "counts": {
+        "B09": {
+          "original_objects": 28,
+          "exact": 4,
+          "rebased_comparisons": 13,
+          "overlap_judgments": 8,
+          "required_reused": 3,
+          "new_required": 4,
+          "new_actual": 0,
+          "new_transformations": 0,
+          "other_new": 0,
+          "pins": 33
+        },
+        "B10": {
+          "original_objects": 59,
+          "exact": 10,
+          "rebased_comparisons": 29,
+          "overlap_judgments": 8,
+          "required_reused": 11,
+          "new_required": 9,
+          "new_actual": 0,
+          "new_transformations": 1,
+          "other_new": 1,
+          "pins": 55
+        },
+        "B14": {
+          "original_objects": 9,
+          "exact": 9,
+          "rebased_comparisons": 0,
+          "overlap_judgments": 0,
+          "required_reused": 0,
+          "new_required": 0,
+          "new_actual": 2,
+          "new_transformations": 1,
+          "other_new": 0,
+          "pins": 33
+        },
+        "B15": {
+          "original_objects": 15,
+          "exact": 15,
+          "rebased_comparisons": 0,
+          "overlap_judgments": 0,
+          "required_reused": 0,
+          "new_required": 6,
+          "new_actual": 2,
+          "new_transformations": 1,
+          "other_new": 0,
+          "pins": 14
+        }
+      },
+      "mapping": [
+        [
+          "ACTUAL-REL:R87:B09:financed_exclusion",
+          "f1f5eef4c7286a554e9fb85b96e244d31c754e0c53d8eab751efa308b5542e72",
+          "JUDGMENT:RECEIVED:ACTUAL-REL:R87:B09:financed_exclusion",
+          "77558fc266c017235e2cd70257c787d8a7e57d840f3b324f4eb331b8817bcb26",
+          "ACTUAL-REL:R87:WAGE:financed_suspension"
+        ],
+        [
+          "ACTUAL-REL:R87:B09:settled_wage_to_relief",
+          "91c862d34573e46b6ef4f2a2b387cfa1b8517dc1c255b044dc7ba1857e87b1c4",
+          "JUDGMENT:RECEIVED:ACTUAL-REL:R87:B09:settled_wage_to_relief",
+          "b8c001fd97fea63178ab6208217348b018c5c35360836aec423962ea735355d0",
+          "ACTUAL-REL:R87:WAGE:funded_relief"
+        ],
+        [
+          "ACTUAL-REL:R87:B09:compressed_paid_wage",
+          "071607c38322237eb040eb8c08fe9490d052408549c1fbc2a1613bf7e4cd2e59",
+          "JUDGMENT:RECEIVED:ACTUAL-REL:R87:B09:compressed_paid_wage",
+          "6e7400086eb9ab6eafe22dc11e541f065c7c345121e7268e4e1c0371af2fd198",
+          "ACTUAL-REL:R87:WAGE:coarse_to_relief"
+        ],
+        [
+          "ACTUAL-REL:R87:B09:unfinished_work_to_relief_option",
+          "4c80e7fd7f8d5a3fd063dcc53921c143eb91d3560be33925e07ba2243b603bfe",
+          "JUDGMENT:RECEIVED:ACTUAL-REL:R87:B09:unfinished_work_to_relief_option",
+          "8091a7a15d13048a36a8b8a70da13b46e6bdd890952252f8331df0ac83b1f0cc",
+          "ACTUAL-REL:R87:WAGE:unfinished_work"
+        ],
+        [
+          "ACTUAL-REL:R87:B09:recurrent_work_formation",
+          "acabb6fa02e053de71374ce24853eaa226fddb21da6d05add516a3e3cf95776b",
+          "JUDGMENT:RECEIVED:ACTUAL-REL:R87:B09:recurrent_work_formation",
+          "cbb951857f116c863ce9b5c6b94388ac147d7cb5d02b305ed05b1279444af695",
+          "ACTUAL-REL:R87:WAGE:recurrent_work_orientation"
+        ],
+        [
+          "ACTUAL-REL:R87:B09:relief_to_reconstitution",
+          "c05876e33f0524dff37bb66dce665c2197330a6f3a6f0a3ff63d226beb1dd78c",
+          "JUDGMENT:RECEIVED:ACTUAL-REL:R87:B09:relief_to_reconstitution",
+          "5e7e4d9d0488ff812a0a7e5919c53d5498f45a59c6eae6307313068b1c48cacf",
+          "ACTUAL-REL:R87:WAGE:relief_reconstitution"
+        ],
+        [
+          "REQUIRED-REL:R87:B09:CO-B:B-CO-R026.04",
+          "12cb02223e9413531f36abd4c736e1d031be3f0e53313e0b8de8e64609766245",
+          "REQUIRED-REL:R87:VISITOR:CO-B:B-CO-R026.04",
+          "39e1342e19a8acef274b5ea124d6af3cb7db6e9549b095c97da37e97eb0df765",
+          "EXACT_NATIVE_STATEMENT_REUSE"
+        ],
+        [
+          "CORRESPONDENCE:R87:B09:CO-B:B-CO-R026.04",
+          "4f880ec2b5e695c66612f4d62eb9d570c66721f8c13ef9392a76474a64198cb7",
+          "CORRESPONDENCE:R87:B09:CO-B:B-CO-R026.04",
+          "ae21dcf1d3afa714a1fcf54c969bcf95c2f339b8dff248e8ba014605ba40e7b9",
+          "REBASED"
+        ],
+        [
+          "REQUIRED-REL:R87:B09:CO-B:B-CO-R026.05",
+          "533600b39670139674c93de2b596a888d7ad3ce064293f78ffa15d8bf4dc2db5",
+          "REQUIRED-REL:R87:VISITOR:CO-B:B-CO-R026.05",
+          "56c2957a0b4f9988af5a07f302712938bdb05f444385fec9ea7a427ba5b63e40",
+          "EXACT_NATIVE_STATEMENT_REUSE"
+        ],
+        [
+          "CORRESPONDENCE:R87:B09:CO-B:B-CO-R026.05",
+          "8560de169f8a87eb191c39871295944b0f66a813ad3ff632f1532d1d691c2a65",
+          "CORRESPONDENCE:R87:B09:CO-B:B-CO-R026.05",
+          "32c94eb9b86af5ae48e1f5e205f7be18209b0f7504f0cd42e19fba79e5bc611b",
+          "REBASED"
+        ],
+        [
+          "REQUIRED-REL:R87:B09:CO-B:B-CO-R152.02",
+          "fc01f9f8fbed692488b5422f4ebbe40a108e1e395d808858619226a8c9691a38",
+          "REQUIRED-REL:R87:B09:CO-B:B-CO-R152.02",
+          "fc01f9f8fbed692488b5422f4ebbe40a108e1e395d808858619226a8c9691a38",
+          "EXACT"
+        ],
+        [
+          "CORRESPONDENCE:R87:B09:CO-B:B-CO-R152.02",
+          "b8f7ff84e28ca1014cfa0b7064713eb7f0c8c9889fcfb38076eb3eb311222e7a",
+          "CORRESPONDENCE:R87:B09:CO-B:B-CO-R152.02",
+          "5e5b563c489badd43fe755fdcbfe108c22c66497cb580a52bbfead73c0c80bd8",
+          "REBASED"
+        ],
+        [
+          "REQUIRED-REL:R87:B09:CO-A:CO-A-R113.C03",
+          "faf3d5b945d55bcbe6bb38c60c03d71f60a499ab3a699b195359767a883c4c34",
+          "REQUIRED-REL:R87:B09:CO-A:CO-A-R113.C03",
+          "faf3d5b945d55bcbe6bb38c60c03d71f60a499ab3a699b195359767a883c4c34",
+          "EXACT"
+        ],
+        [
+          "CORRESPONDENCE:R87:B09:CO-A:CO-A-R113.C03",
+          "56f0499fb3cc7f72b568071602abf6621a111f5d7610f86bfa69c323963a7366",
+          "CORRESPONDENCE:R87:B09:CO-A:CO-A-R113.C03",
+          "78040188adf67cd39c04f6b5ee116ecef2212a4ee7bff88fd0ebc030afd3a6c1",
+          "REBASED"
+        ],
+        [
+          "REQUIRED-REL:R87:B09:NEIGHBOR-B:NB-R118.C1",
+          "39e09236c7980b9ef71b5e3e71e1abf40df5dcf7b05a757490971ca31b7afa68",
+          "REQUIRED-REL:R87:REPRO:NEIGHBOR-B:NB-R118.C1",
+          "7c4452a27acc5205300d55f10bccd10b648c5d66309cf6e0cb4db3374c9547b5",
+          "EXACT_NATIVE_STATEMENT_REUSE"
+        ],
+        [
+          "CORRESPONDENCE:R87:B09:NEIGHBOR-B:NB-R118.C1",
+          "c88f72e066b8aed942e7946db0788d9a61ab9f0f87fbce3e603bf650da049a17",
+          "CORRESPONDENCE:R87:B09:NEIGHBOR-B:NB-R118.C1",
+          "3ada7a8b516d3095d25f01a17eac6c71c46bb77c56c7660db74c22e6f1050947",
+          "REBASED"
+        ],
+        [
+          "REQUIRED-REL:R87:B09:NEIGHBOR-B:NB-R122.C3",
+          "31810643f11cb92f50c173d468112d2f48531c2f60f287ed7c13f66327c40630",
+          "REQUIRED-REL:R87:B09:NEIGHBOR-B:NB-R122.C3",
+          "31810643f11cb92f50c173d468112d2f48531c2f60f287ed7c13f66327c40630",
+          "EXACT"
+        ],
+        [
+          "CORRESPONDENCE:R87:B09:NEIGHBOR-B:NB-R122.C3",
+          "f6bdd26cce9b294bca12a049aed6885838058e6a26d0f98a26a3a97b9a55be8f",
+          "CORRESPONDENCE:R87:B09:NEIGHBOR-B:NB-R122.C3",
+          "e0b5dbebe0a7318841d8b01a5dc0f6d3a586045c3abbb7d5508d9ef5c1de3181",
+          "REBASED"
+        ],
+        [
+          "REQUIRED-REL:R87:B09:NEIGHBOR-A:NEI-A-R091.C03",
+          "ee900008454a959cd12528f47a56eb07f143e6d2329a603ec5650ae0be7e8fcb",
+          "REQUIRED-REL:R87:B09:NEIGHBOR-A:NEI-A-R091.C03",
+          "ee900008454a959cd12528f47a56eb07f143e6d2329a603ec5650ae0be7e8fcb",
+          "EXACT"
+        ],
+        [
+          "CORRESPONDENCE:R87:B09:NEIGHBOR-A:NEI-A-R091.C03",
+          "4e195a3dd71c1bb2644f29897acd03d6d34a0113d529d6a35bf55922dcceacdd",
+          "CORRESPONDENCE:R87:B09:NEIGHBOR-A:NEI-A-R091.C03",
+          "d9147ff0e8e6f706a5262bd24126d5160ce23a226c892b0fa6f0e3f7c07d7d34",
+          "REBASED"
+        ],
+        [
+          "CORRESPONDENCE:R87:B09:CO-B:B-CO-R026",
+          "4f30aa0652387dd4ff868c9e13818d245de04798f7f81716d54afcd3c08b79a7",
+          "CORRESPONDENCE:R87:B09:CO-B:B-CO-R026",
+          "115592e2cee94e2310d6ccbd8bd20d485e7a52b18f3ddf97a1677d902d3fe244",
+          "REBASED"
+        ],
+        [
+          "CORRESPONDENCE:R87:B09:CO-B:B-CO-R152",
+          "f6028952b510917f2223120611e864c6ed452918e798e6a46a91c42e3e85d10a",
+          "CORRESPONDENCE:R87:B09:CO-B:B-CO-R152",
+          "f425ff4badf02a739809cf25c6cfd72e63c8c7161a2bd9e5e5538da9432d3559",
+          "REBASED"
+        ],
+        [
+          "CORRESPONDENCE:R87:B09:CO-A:CO-A-R113",
+          "8e08893e6d4e9943215bea3c4b83fc7fb722c6fc179dc39b20485cedde71034c",
+          "CORRESPONDENCE:R87:B09:CO-A:CO-A-R113",
+          "e83d97b693eab9051615432ad615a1c075fbac89b14eaabb912318e493cc19db",
+          "REBASED"
+        ],
+        [
+          "CORRESPONDENCE:R87:B09:NEIGHBOR-B:NB-R118",
+          "0ad7fb6bc9a98cf90447fc73616103143c08ba566ac3fe15e833e9c9371e78f7",
+          "CORRESPONDENCE:R87:B09:NEIGHBOR-B:NB-R118",
+          "16b76e0ce64b2ec8e836f98974ca925e2b4033348eed2abb697008d6606a3622",
+          "REBASED"
+        ],
+        [
+          "CORRESPONDENCE:R87:B09:NEIGHBOR-B:NB-R122",
+          "fcccfdd5a1e0d8d41fb3ed3b246be4e330108f4f4da6ecc2e4b27dc505f3eaf0",
+          "CORRESPONDENCE:R87:B09:NEIGHBOR-B:NB-R122",
+          "d7beffce50221f0b912143727e18b4aec29ce7608e7764e3bb07347f806f9de2",
+          "REBASED"
+        ],
+        [
+          "CORRESPONDENCE:R87:B09:NEIGHBOR-A:NEI-A-R091",
+          "91e309d5100267d8561846e4c04f798da599a6b31ed00b5c8f2800a536b35e82",
+          "CORRESPONDENCE:R87:B09:NEIGHBOR-A:NEI-A-R091",
+          "667714b310ee1bc82d909b37fe79eaf7a708ac72169be90b925dfef23397ee7a",
+          "REBASED"
+        ],
+        [
+          "TRANSFORMATION:R87:B09:join_livelihood_circuit",
+          "24e29f664889f3f06d76a3bd84aefe98275ca84c376debb05237c6554414ff02",
+          "JUDGMENT:RECEIVED:TRANSFORMATION:R87:B09:join_livelihood_circuit",
+          "2c49ca608b3daf9690976fdb1566ce91b5490f648d518de076e554aed0d2bfa7",
+          "TRANSFORMATION:R87:WAGE:material_terms_and_household"
+        ],
+        [
+          "TRANSFORMATION:R87:B09:compression_burden",
+          "cc6c1329f0e1dc1cec31d378509be38a43ec5661fb8d23c900f331957afad9b8",
+          "JUDGMENT:RECEIVED:TRANSFORMATION:R87:B09:compression_burden",
+          "a00637806263f681a083e4878ee8770a1cca992ff6c37c6de2290a112dc8c15d",
+          "TRANSFORMATION:R87:WAGE:coarse_micro_continuity"
+        ],
+        [
+          "ACTUAL-REL:R87:B10:aggregate_wage_body_to_care",
+          "ac32693c6a606075e2cecafdd3df8de5a32263e22c564712d44a98ea87e58792",
+          "JUDGMENT:RECEIVED:ACTUAL-REL:R87:B10:aggregate_wage_body_to_care",
+          "9a0e4b195491adf487304fc9ea1aff65661acfee52c7bc33fb559c776a870ed9",
+          "ACTUAL-REL:R87:REPRO:rest_to_other_care"
+        ],
+        [
+          "ACTUAL-REL:R87:B10:qualified_care_period_to_bodily_history",
+          "cca81244b8d8d9f7677ee45cb95b865a6be3a453aefbe89fb5c6229eec991d21",
+          "JUDGMENT:RECEIVED:ACTUAL-REL:R87:B10:qualified_care_period_to_bodily_history",
+          "411d6527efc5fd15f039f4190977d164541099d2596caed81f9d166c914154d3",
+          "ACTUAL-REL:R87:REPRO:aggregate_care_receipt"
+        ],
+        [
+          "ACTUAL-REL:R87:B10:workload_plural_child_address",
+          "3beb8db4ffa71f076ecff3c999a8a97fbd9ece759ec1fcb2c4091e7509129aea",
+          "JUDGMENT:RECEIVED:ACTUAL-REL:R87:B10:workload_plural_child_address",
+          "47909cef074c2a057acd1c2c1e36c575ba7dd5218d035de75c5d1e7a907f3f43",
+          "ACTUAL-REL:R87:REPRO:workload_to_address"
+        ],
+        [
+          "ACTUAL-REL:R87:B10:enacted_provisioning_to_project_means",
+          "e3575a38f95dd421886282302207460fd5255e3ea2d713b21e177827344def71",
+          "JUDGMENT:RECEIVED:ACTUAL-REL:R87:B10:enacted_provisioning_to_project_means",
+          "fb11d1e1d87384b34006711bc392550a005593cead2ec7905380dc23cb576eea",
+          "ACTUAL-REL:R87:REPRO:provisioning_purpose"
+        ],
+        [
+          "ACTUAL-REL:R87:B10:whole_actor_time_gate",
+          "bb94175b2055a7a9b0f1549f64ec0b011995e519d904bf6be816fb82c7fd4faa",
+          "JUDGMENT:RECEIVED:ACTUAL-REL:R87:B10:whole_actor_time_gate",
+          "c637cd942dc0aee6d9272909419166a90232842be46a00236d69fc0f4a07c0ba",
+          "ACTUAL-REL:R87:REPRO:time_budget_and_joint_claims"
+        ],
+        [
+          "ACTUAL-REL:R87:B10:mixed_aggregate_cost_order_RED",
+          "7fc933dc699199414843930782d6be4d34abcf9d06399daad31fc84f2ef47ad2",
+          "JUDGMENT:RECEIVED:ACTUAL-REL:R87:B10:mixed_aggregate_cost_order_RED",
+          "18297a94c7cf01a5b768aa4ec69ee481a6b41108ffb8e5273a6e357cd0b7eb86",
+          "ACTUAL-REL:R87:REPRO:care_cost_floor_adverse"
+        ],
+        [
+          "JUDGMENT:R87:B10:coarse_to_relief_independent",
+          "90ea33d158a059e6750bc25e7524beab38cc37928901f328ecf0882b89952a8f",
+          "JUDGMENT:R87:B10:coarse_to_relief_independent",
+          "90ea33d158a059e6750bc25e7524beab38cc37928901f328ecf0882b89952a8f",
+          "EXACT"
+        ],
+        [
+          "REQUIRED-REL:R87:B10:CO-A:CO-A-R107.C01",
+          "e1e09abee3e6937c0ff5dcc932a956f99f61cddca0e8dc13169ceda235978723",
+          "REQUIRED-REL:R87:B10:CO-A:CO-A-R107.C01",
+          "e1e09abee3e6937c0ff5dcc932a956f99f61cddca0e8dc13169ceda235978723",
+          "EXACT"
+        ],
+        [
+          "CORRESPONDENCE:R87:B10:CO-A:CO-A-R107.C01",
+          "be735fb89d5d525ed8b26e25f17b537873feddc4b760fba72766265ff3f64656",
+          "CORRESPONDENCE:R87:B10:CO-A:CO-A-R107.C01",
+          "b5db9b4aef1022baf90f350fd25b2b02b1666d2961e073d132948e3f74e546a9",
+          "REBASED"
+        ],
+        [
+          "REQUIRED-REL:R87:B10:CO-A:CO-A-R107.C02",
+          "7d5a82225fe5e2f80043b6a3fc2703eeb763c78aecddcdf991bfd9ebf3680af6",
+          "REQUIRED-REL:R87:B10:CO-A:CO-A-R107.C02",
+          "7d5a82225fe5e2f80043b6a3fc2703eeb763c78aecddcdf991bfd9ebf3680af6",
+          "EXACT"
+        ],
+        [
+          "CORRESPONDENCE:R87:B10:CO-A:CO-A-R107.C02",
+          "32e8a05503fc56febd4334df4a4bf35c6ef0835f1397fc71b8323ba550a5c9ac",
+          "CORRESPONDENCE:R87:B10:CO-A:CO-A-R107.C02",
+          "7806185d2122223b8cb945e60299163677b857e032ca8854c0fa63f3a414152e",
+          "REBASED"
+        ],
+        [
+          "REQUIRED-REL:R87:B10:CO-A:CO-A-R113.C02",
+          "e25a2a0638022eb3850bbabe4c7318a7219b9cc5c094f23755bdeedd1977287b",
+          "REQUIRED-REL:R87:B10:CO-A:CO-A-R113.C02",
+          "e25a2a0638022eb3850bbabe4c7318a7219b9cc5c094f23755bdeedd1977287b",
+          "EXACT"
+        ],
+        [
+          "CORRESPONDENCE:R87:B10:CO-A:CO-A-R113.C02",
+          "6561bd9be65e87eb6de1bcaa587dd66f6469b0576503b5070060c766fb366dd5",
+          "CORRESPONDENCE:R87:B10:CO-A:CO-A-R113.C02",
+          "9076b541153b52b5277e23b2fd056f5229570e786f22822a03164231f5363d3d",
+          "REBASED"
+        ],
+        [
+          "REQUIRED-REL:R87:B10:CO-A:CO-A-R113.C05",
+          "df1bb0dfe22a95e0828279d0553f5aa1021f3c6be7dd3b904748f6160a31bd02",
+          "REQUIRED-REL:R87:B10:CO-A:CO-A-R113.C05",
+          "df1bb0dfe22a95e0828279d0553f5aa1021f3c6be7dd3b904748f6160a31bd02",
+          "EXACT"
+        ],
+        [
+          "CORRESPONDENCE:R87:B10:CO-A:CO-A-R113.C05",
+          "a7f57726c15067ab76a5e0300260110ef521543c6403889ea719afdb59dca45f",
+          "CORRESPONDENCE:R87:B10:CO-A:CO-A-R113.C05",
+          "fa26b77546e1bbd1fe5d5b0b0685ee357a829377c71ad4a7067da146b38a1186",
+          "REBASED"
+        ],
+        [
+          "REQUIRED-REL:R87:B10:CO-B:B-CO-R085.01",
+          "4dd3ec9a8c08d6519badcb3fbf88b621e9da95dcdc2ef0194491a37d535ff5da",
+          "REQUIRED-REL:R87:REPRO:CO-B:B-CO-R085.01",
+          "77277a803a6d78c93656fdecaf1e0a6ec8aa0a712c9adbabbf2654422d59471f",
+          "EXACT_NATIVE_STATEMENT_REUSE"
+        ],
+        [
+          "CORRESPONDENCE:R87:B10:CO-B:B-CO-R085.01",
+          "ffbcceaa5d1650171e1b3d41a87e07658b3920b6ccce6995a5f65bff85c46678",
+          "CORRESPONDENCE:R87:B10:CO-B:B-CO-R085.01",
+          "1aa2f8ed3e75d6bf6bf270a2fab1a6fbea6250935ed15e977b5d079616c7a752",
+          "REBASED"
+        ],
+        [
+          "REQUIRED-REL:R87:B10:CO-B:B-CO-R085.02",
+          "85bd7298e2f2899568eccb286e7501b2dc76bd1a9b0aa25ceab05b8b162f729a",
+          "REQUIRED-REL:R87:REPRO:CO-B:B-CO-R085.02",
+          "4573e801373a8fb66b7764b0cc7eb443faae49e7a8f711129c19d6717136b533",
+          "EXACT_NATIVE_STATEMENT_REUSE"
+        ],
+        [
+          "CORRESPONDENCE:R87:B10:CO-B:B-CO-R085.02",
+          "8c4da802621b9f51830e60958e428a12a281a629552d208a4798aca78ba7f46b",
+          "CORRESPONDENCE:R87:B10:CO-B:B-CO-R085.02",
+          "63b18ad5f8730820f05c913edab9dfadb57b184d8f5613d7f8672b10ccb42982",
+          "REBASED"
+        ],
+        [
+          "REQUIRED-REL:R87:B10:CO-B:B-CO-R110.02",
+          "e62807de82e6402e9136165fa2257cdbc66dd15fd53e643a66a5a290f4e9dc51",
+          "REQUIRED-REL:R87:REPRO:CO-B:B-CO-R110.02",
+          "d1fbb7f0d80b034eafeb0fd5d095af4bf7f722f52917d6beb9c790fa51b70eda",
+          "EXACT_NATIVE_STATEMENT_REUSE"
+        ],
+        [
+          "CORRESPONDENCE:R87:B10:CO-B:B-CO-R110.02",
+          "5a0840c58617cbd4244578908259becb85699c2c506e1324c0f5fed141225ad8",
+          "CORRESPONDENCE:R87:B10:CO-B:B-CO-R110.02",
+          "a835c081401b632d796ce53e0bcbc206be4c29de40d908d35c65be9973d26cbf",
+          "REBASED"
+        ],
+        [
+          "REQUIRED-REL:R87:B10:CO-B:B-CO-R150.03",
+          "72c626d399b17f533025964711f8ace1185bbd7e0a0287e31448f1d8875bb879",
+          "REQUIRED-REL:R87:B10:CO-B:B-CO-R150.03",
+          "72c626d399b17f533025964711f8ace1185bbd7e0a0287e31448f1d8875bb879",
+          "EXACT"
+        ],
+        [
+          "CORRESPONDENCE:R87:B10:CO-B:B-CO-R150.03",
+          "5a001303bcf7f7bebdda136be16409e18c893d933d110d841e18011afb0e6485",
+          "CORRESPONDENCE:R87:B10:CO-B:B-CO-R150.03",
+          "f350ebb4309719a23452e4650fd69ccab5f4b050ba7d45196feb90719e3822c4",
+          "REBASED"
+        ],
+        [
+          "REQUIRED-REL:R87:B10:CO-B:B-CO-R152.02",
+          "e06fd2e2b3469caa14d1d1d8c2fe8e6ca74f86e5b10b45da966c44ed497454b3",
+          "REQUIRED-REL:R87:B09:CO-B:B-CO-R152.02",
+          "fc01f9f8fbed692488b5422f4ebbe40a108e1e395d808858619226a8c9691a38",
+          "EXACT_NATIVE_STATEMENT_REUSE"
+        ],
+        [
+          "CORRESPONDENCE:R87:B10:CO-B:B-CO-R152.02",
+          "0b0256b32f16aabcd16ea7cd1022965476a397dabe18186b986f7ce2575c23cd",
+          "CORRESPONDENCE:R87:B10:CO-B:B-CO-R152.02",
+          "400afa4669608262781e344dd1a1f6c4e48979e6e173cfc9864b8137500fcf7f",
+          "REBASED"
+        ],
+        [
+          "REQUIRED-REL:R87:B10:CO-B:B-CO-R152.04",
+          "f1270864ec51e4114b600aa5172e614cccb6f91815081254964f788ef1c60a27",
+          "REQUIRED-REL:R87:B10:CO-B:B-CO-R152.04",
+          "f1270864ec51e4114b600aa5172e614cccb6f91815081254964f788ef1c60a27",
+          "EXACT"
+        ],
+        [
+          "CORRESPONDENCE:R87:B10:CO-B:B-CO-R152.04",
+          "f37ae8815c2056483db6481caaa09fc53cf1d4504c77b4eac6360ecc988b2956",
+          "CORRESPONDENCE:R87:B10:CO-B:B-CO-R152.04",
+          "3eb696497e01a4731230b1c57a2c2885d3b69768e5af22100f922fc8cb30d40f",
+          "REBASED"
+        ],
+        [
+          "REQUIRED-REL:R87:B10:CO-B:B-CO-R152.08",
+          "5bb35fd0af967d0eb62fbd346fa8274fc7efcf0c8f75190f49d8734f530a0722",
+          "REQUIRED-REL:R87:B10:CO-B:B-CO-R152.08",
+          "5bb35fd0af967d0eb62fbd346fa8274fc7efcf0c8f75190f49d8734f530a0722",
+          "EXACT"
+        ],
+        [
+          "CORRESPONDENCE:R87:B10:CO-B:B-CO-R152.08",
+          "8d2a68ac83a6bf5099a2327ad5a32dfa163229d5331680f5094946fb37a3948e",
+          "CORRESPONDENCE:R87:B10:CO-B:B-CO-R152.08",
+          "5c66b3a1816143e3669446a82d75d76388aa77b96a2051d999ff9d3ef1b21f08",
+          "REBASED"
+        ],
+        [
+          "REQUIRED-REL:R87:B10:CO-B:B-CO-R152.10",
+          "0dabcc4e006fba3444d57236c010510ab5ba9f245d68a60c741955f2c27a4e0a",
+          "REQUIRED-REL:R87:B10:CO-B:B-CO-R152.10",
+          "0dabcc4e006fba3444d57236c010510ab5ba9f245d68a60c741955f2c27a4e0a",
+          "EXACT"
+        ],
+        [
+          "CORRESPONDENCE:R87:B10:CO-B:B-CO-R152.10",
+          "7d5970ccc8a89093dc3765997d2b250927f694f640dd593c7175376ae02add9e",
+          "CORRESPONDENCE:R87:B10:CO-B:B-CO-R152.10",
+          "141406af7303610bc2aa6949bbc7b6e277e8da425c476b67d498e0e13eb218f4",
+          "REBASED"
+        ],
+        [
+          "REQUIRED-REL:R87:B10:NEIGHBOR-A:NEI-A-R088.C01",
+          "8d74751c83e18eb7bb6b5af10425dc15a2e5287d93904e8ce94a84bb24403fb6",
+          "REQUIRED-REL:R87:REPRO:NEIGHBOR-A:NEI-A-R088.C01",
+          "1f8406b5d749d3fb83e030ff6b0eca8465f4e70f3b6332655c3f3a8c966af5cc",
+          "EXACT_NATIVE_STATEMENT_REUSE"
+        ],
+        [
+          "CORRESPONDENCE:R87:B10:NEIGHBOR-A:NEI-A-R088.C01",
+          "5b8e83e05e4f0946dee990984d98dad7218d5145a3b0fbfe1df8bba707285bf4",
+          "CORRESPONDENCE:R87:B10:NEIGHBOR-A:NEI-A-R088.C01",
+          "343d68888a73a89ff173b00700951f23f64858714db1e77657b9a040ca01be97",
+          "REBASED"
+        ],
+        [
+          "REQUIRED-REL:R87:B10:NEIGHBOR-A:NEI-A-R088.C02",
+          "29a27bfbc719768c1cc5a0ebca4061f4984ab2f9dfdb92d3ac020b608afe74d3",
+          "REQUIRED-REL:R87:OTHER:NEIGHBOR-A:NEI-A-R088.C02",
+          "c981a75360d785009c27bed426400479b0d219da0f08de91570e73b719b3032f",
+          "EXACT_NATIVE_STATEMENT_REUSE"
+        ],
+        [
+          "CORRESPONDENCE:R87:B10:NEIGHBOR-A:NEI-A-R088.C02",
+          "0881892553317afc34b7d98ce72af74466190eaf5c2e75fe9bca74e5d39bc96e",
+          "CORRESPONDENCE:R87:B10:NEIGHBOR-A:NEI-A-R088.C02",
+          "a5a0b6dbe31207079662fe1767134219b0f7cfa8ecb1df2b6654a318282a4e95",
+          "REBASED"
+        ],
+        [
+          "REQUIRED-REL:R87:B10:NEIGHBOR-A:NEI-A-R088.C04",
+          "8abd75f8e8b3dc95f57c97acac23e7461e9f5770a926c267cb305621b514cdf1",
+          "REQUIRED-REL:R87:REPRO:NEIGHBOR-A:NEI-A-R088.C04",
+          "b848a36dd777e7c3d226540f1cc874d814dc19ba358fc29f8ba5d994066ddbb5",
+          "EXACT_NATIVE_STATEMENT_REUSE"
+        ],
+        [
+          "CORRESPONDENCE:R87:B10:NEIGHBOR-A:NEI-A-R088.C04",
+          "3f31ad196ef9e0b4eb2e579cdbc373473d0e60659a99a36309928ff6cca6017c",
+          "CORRESPONDENCE:R87:B10:NEIGHBOR-A:NEI-A-R088.C04",
+          "9b6a3c3cdc07dc955a826e6b7f73a21c1fab2abddceff5d804899aca3bd3f10e",
+          "REBASED"
+        ],
+        [
+          "REQUIRED-REL:R87:B10:NEIGHBOR-A:NEI-A-R088.C05",
+          "7056daf9671d8de83ec4cf1922f7d1b3fdd82364e71bf9365c10c9a98517beff",
+          "REQUIRED-REL:R87:REPRO:NEIGHBOR-A:NEI-A-R088.C05",
+          "5b0dd3dd4c363612db0a43ce6b565721fdc798a4043becaf7e610dafd421c426",
+          "EXACT_NATIVE_STATEMENT_REUSE"
+        ],
+        [
+          "CORRESPONDENCE:R87:B10:NEIGHBOR-A:NEI-A-R088.C05",
+          "9acfc93518fe7592b85134ac2306fbf672d58b2dbde9c9a6146dc1a5321408f2",
+          "CORRESPONDENCE:R87:B10:NEIGHBOR-A:NEI-A-R088.C05",
+          "9df9207d9d9e893090088cae44f6ffc8379f84adf28e5f5ab926aa42dfd391d8",
+          "REBASED"
+        ],
+        [
+          "REQUIRED-REL:R87:B10:NEIGHBOR-B:NB-R109.C3",
+          "1b79ca37b20be462dc32e39e59f5665cae7ebd0c5e0349d67218f37cf4679d25",
+          "REQUIRED-REL:R87:REPRO:NEIGHBOR-B:NB-R109.C3",
+          "739cd942457d68951bf51c76df1d5c7a06da7c63d68439d87e9155687e89c884",
+          "EXACT_NATIVE_STATEMENT_REUSE"
+        ],
+        [
+          "CORRESPONDENCE:R87:B10:NEIGHBOR-B:NB-R109.C3",
+          "7d3a6452db3d0c8f41c72b828f105cf0407dac4f0f76a3ee9f44409981c849b3",
+          "CORRESPONDENCE:R87:B10:NEIGHBOR-B:NB-R109.C3",
+          "eeb832d18512d4b92d60a0442faaeb140e36c6ececcb3aef77f460c2ce20385c",
+          "REBASED"
+        ],
+        [
+          "REQUIRED-REL:R87:B10:NEIGHBOR-B:NB-R118.C1",
+          "bf10512c312ea399ae138321fb7fca9161cd0859f2ed0d766b735c19e8b5d8c7",
+          "REQUIRED-REL:R87:REPRO:NEIGHBOR-B:NB-R118.C1",
+          "7c4452a27acc5205300d55f10bccd10b648c5d66309cf6e0cb4db3374c9547b5",
+          "EXACT_NATIVE_STATEMENT_REUSE"
+        ],
+        [
+          "CORRESPONDENCE:R87:B10:NEIGHBOR-B:NB-R118.C1",
+          "5fe8c97383abd919a2cf1d4f35d624b329c412963fbefb413f7c9d498461f9b4",
+          "CORRESPONDENCE:R87:B10:NEIGHBOR-B:NB-R118.C1",
+          "8cdbb7b7bed087f13afd6328657152aa3024c629a5c9426bfbb4e7521cdfdc5f",
+          "REBASED"
+        ],
+        [
+          "REQUIRED-REL:R87:B10:NEIGHBOR-B:NB-R118.C2",
+          "8f2bab69dff0a6acac4f1a10cbec7b31d919abc851a17d1b6409cfbb0a1d48b1",
+          "REQUIRED-REL:R87:B10:NEIGHBOR-B:NB-R118.C2",
+          "8f2bab69dff0a6acac4f1a10cbec7b31d919abc851a17d1b6409cfbb0a1d48b1",
+          "EXACT"
+        ],
+        [
+          "CORRESPONDENCE:R87:B10:NEIGHBOR-B:NB-R118.C2",
+          "b16bb71b3261609d056de9990965c79885057159401f20eec97520f8c8d90bec",
+          "CORRESPONDENCE:R87:B10:NEIGHBOR-B:NB-R118.C2",
+          "e295b8c8cd6a3af9335cd6a8ac001c3a899a614e4660a35b34cb151c2fd9ed1c",
+          "REBASED"
+        ],
+        [
+          "REQUIRED-REL:R87:B10:NEIGHBOR-B:NB-R118.C3",
+          "d7e0b0073d735cae328c20de3aab78d7ba02a38332e7514d0b59b3bb0b7e3d43",
+          "REQUIRED-REL:R87:REPRO:NEIGHBOR-B:NB-R118.C3",
+          "498b6d78246ce6d56a2403a7a4ed01a8be1a507695a8517368854594e31ac042",
+          "EXACT_NATIVE_STATEMENT_REUSE"
+        ],
+        [
+          "CORRESPONDENCE:R87:B10:NEIGHBOR-B:NB-R118.C3",
+          "b26cfaa5c4f5def371ca6801b773f376ecb8d943e65b4815e909a7d499955478",
+          "CORRESPONDENCE:R87:B10:NEIGHBOR-B:NB-R118.C3",
+          "1dc8bcea5169b23324ad1fc0a61dc700e582da27248c18c39af9e0b8f97ef2c1",
+          "REBASED"
+        ],
+        [
+          "CORRESPONDENCE:R87:B10:CO-A:CO-A-R107",
+          "af1ca0eee4097ee8360ca0ac618e1817a3f16480c934ff45c4e1c3f95edb1f23",
+          "CORRESPONDENCE:R87:B10:CO-A:CO-A-R107",
+          "83e953e5781632a660d79f86cc73674e00ebfce53092d4e8db0f660bb20f3463",
+          "REBASED"
+        ],
+        [
+          "CORRESPONDENCE:R87:B10:CO-A:CO-A-R113",
+          "9dc39bd7f4032c64405b4a335a8a6e75d785fb6f5c20dd46f0845440fd72ce57",
+          "CORRESPONDENCE:R87:B10:CO-A:CO-A-R113",
+          "550cc697f8a7ced94a1e1419018290480f4699baca0fbdc346992193867f6d55",
+          "REBASED"
+        ],
+        [
+          "CORRESPONDENCE:R87:B10:CO-B:B-CO-R085",
+          "5510b0096bc930e7a02f566179ae6409615c521d301ffa06af39837a5875e33e",
+          "CORRESPONDENCE:R87:B10:CO-B:B-CO-R085",
+          "06a812b32f44b47a4184e2edd059be66deaa5b9667b48b8f49c38365275dba80",
+          "REBASED"
+        ],
+        [
+          "CORRESPONDENCE:R87:B10:CO-B:B-CO-R110",
+          "bedfd4420a09ea17f571e720b5f50a77f0ef83a957c70e0bff6752e4900319f4",
+          "CORRESPONDENCE:R87:B10:CO-B:B-CO-R110",
+          "cce60030e561fa3e5adcb8576a23f8b4aae91ddb4ce95fa9668d51778821b6f7",
+          "REBASED"
+        ],
+        [
+          "CORRESPONDENCE:R87:B10:CO-B:B-CO-R150",
+          "56d6c6a1908183debcf0f35f4b2c2e4d77865ff7a7045a78687d5037776731d2",
+          "CORRESPONDENCE:R87:B10:CO-B:B-CO-R150",
+          "97b1224b5b0bb768e4c096f62735eb3107901a35c73bdee62cd46bcb43848947",
+          "REBASED"
+        ],
+        [
+          "CORRESPONDENCE:R87:B10:CO-B:B-CO-R152",
+          "828d680c95d1ef378d036ec10dfd933c248e734049cff29c4d9e9c942a7c4cce",
+          "CORRESPONDENCE:R87:B10:CO-B:B-CO-R152",
+          "598f038819bcf403ff642e7082b5a66bc8b82df3e1493de9a8d6a44994e913b0",
+          "REBASED"
+        ],
+        [
+          "CORRESPONDENCE:R87:B10:NEIGHBOR-A:NEI-A-R088",
+          "4cc8dedec5d354ebb08e2dbe4e3918343588b2dc31ddbb0e058455e435bc7e0a",
+          "CORRESPONDENCE:R87:B10:NEIGHBOR-A:NEI-A-R088",
+          "d7ee1c6bda5be5908ee59745c8b321d460b51f19e6837e32de284fac828414d2",
+          "REBASED"
+        ],
+        [
+          "CORRESPONDENCE:R87:B10:NEIGHBOR-B:NB-R109",
+          "84ac365103112cd3474e031cef41f9173c60a5ce75581c2d338c33fbed3cdf7c",
+          "CORRESPONDENCE:R87:B10:NEIGHBOR-B:NB-R109",
+          "bd19cca43b8e6332b4b6331956a2ebd9dbfeae7b1919db4792cc613f53fccafe",
+          "REBASED"
+        ],
+        [
+          "CORRESPONDENCE:R87:B10:NEIGHBOR-B:NB-R118",
+          "1c1cef4a7fadf8760ac54dc181a35b7c28c23532345e81da8ad0f73fd6b8e72b",
+          "CORRESPONDENCE:R87:B10:NEIGHBOR-B:NB-R118",
+          "01f459e4c52df44782fb7d25fba6f9d75d9ff6a915bfc62ddb8442a9ab4caadf",
+          "REBASED"
+        ],
+        [
+          "TRANSFORMATION:R87:B10:repair_mixed_cost_conservation",
+          "a6e2610e7bac914ba6e5c7a3b8334b3ee1db7b7d635c7156122c9964e99a4ade",
+          "JUDGMENT:RECEIVED:TRANSFORMATION:R87:B10:repair_mixed_cost_conservation",
+          "771fae0a0fb13aee9ff39ec596ca791a491a2c845fa00c114f6cc7e0480870ae",
+          "TRANSFORMATION:R87:REPRO:care_cost_floor_correction"
+        ],
+        [
+          "TRANSFORMATION:R87:B10:offscreen_labor_to_visitor_encounter",
+          "57db5ac60dd3e709f96b7bff578fbcebb341b4b66cfcb234c8a649b53ae64e6b",
+          "JUDGMENT:RECEIVED:TRANSFORMATION:R87:B10:offscreen_labor_to_visitor_encounter",
+          "29b15af03640e5c07ba68991be18bff3a214345b775071713f9a65da0703bdf2",
+          "TRANSFORMATION:R87:OTHER:offscreen_work_enables_later_encounter"
+        ],
+        [
+          "TRANSFORMATION:R87:B10:sustaining_work_and_released_time",
+          "ec2e9af5df61b0af9519546e2b944322c269ce580d1d7a747e43fdf2706bb21e",
+          "TRANSFORMATION:R87:B10:sustaining_work_and_released_time",
+          "de690fa677e057a9ca912bea4f19a5234a4c9af4f312c562727f7da16ab6701b",
+          "REBASED"
+        ],
+        [
+          "ACTUAL-REL:R87:B14:audible_access_not_focal_receipt",
+          "d87f540d5f55f87775e3c4bc9219d1452e45b74ec7260b93dbedce867e333ce5",
+          "ACTUAL-REL:R87:B14:audible_access_not_focal_receipt",
+          "d87f540d5f55f87775e3c4bc9219d1452e45b74ec7260b93dbedce867e333ce5",
+          "EXACT"
+        ],
+        [
+          "ACTUAL-REL:R87:B14:joined_material_and_focal_afterlife",
+          "924d12196cb154971ae901aa991194e02024315908b446111720766424eb6465",
+          "ACTUAL-REL:R87:B14:joined_material_and_focal_afterlife",
+          "924d12196cb154971ae901aa991194e02024315908b446111720766424eb6465",
+          "EXACT"
+        ],
+        [
+          "CORRESPONDENCE:R87:B14:NEIGHBOR-A:NEI-A-R024.C01",
+          "82e25241d0d2ac71360f4a4100411433e20b3893cbfe84444dcc73bf2d258d99",
+          "CORRESPONDENCE:R87:B14:NEIGHBOR-A:NEI-A-R024.C01",
+          "82e25241d0d2ac71360f4a4100411433e20b3893cbfe84444dcc73bf2d258d99",
+          "EXACT"
+        ],
+        [
+          "CORRESPONDENCE:R87:B14:CO-B:B-CO-R026.05",
+          "3f089eaa6f2beee34847bb54b9e056072e01fc7e27a469f0903f7f64a7264125",
+          "CORRESPONDENCE:R87:B14:CO-B:B-CO-R026.05",
+          "3f089eaa6f2beee34847bb54b9e056072e01fc7e27a469f0903f7f64a7264125",
+          "EXACT"
+        ],
+        [
+          "CORRESPONDENCE:R87:B14:NEIGHBOR-B:NB-R031.C2",
+          "c06d9866cd5bb9fd2a9e12dfe632b754e40e2e26cf2a714a8b9c6b57df601f4c",
+          "CORRESPONDENCE:R87:B14:NEIGHBOR-B:NB-R031.C2",
+          "c06d9866cd5bb9fd2a9e12dfe632b754e40e2e26cf2a714a8b9c6b57df601f4c",
+          "EXACT"
+        ],
+        [
+          "CORRESPONDENCE:R87:B14:NEIGHBOR-B:NB-R069.C2",
+          "01abfb18b56d956e5de699cc759b4b6ee75d1f55e885d13b76c8b9750d9ab243",
+          "CORRESPONDENCE:R87:B14:NEIGHBOR-B:NB-R069.C2",
+          "01abfb18b56d956e5de699cc759b4b6ee75d1f55e885d13b76c8b9750d9ab243",
+          "EXACT"
+        ],
+        [
+          "CORRESPONDENCE:R87:B14:CO-A:CO-A-R16.C03",
+          "40f87964374c7f9cd3c130914953a246e10bbfa2186e5ae33c0e9b429f302da6",
+          "CORRESPONDENCE:R87:B14:CO-A:CO-A-R16.C03",
+          "40f87964374c7f9cd3c130914953a246e10bbfa2186e5ae33c0e9b429f302da6",
+          "EXACT"
+        ],
+        [
+          "CORRESPONDENCE:R87:B14:NEIGHBOR-B:NB-R069.C4",
+          "6e9a8342166224ef5385e7f6d26e94374886d8bece4bea2142aa3d674ad16991",
+          "CORRESPONDENCE:R87:B14:NEIGHBOR-B:NB-R069.C4",
+          "6e9a8342166224ef5385e7f6d26e94374886d8bece4bea2142aa3d674ad16991",
+          "EXACT"
+        ],
+        [
+          "TRANSFORMATION:R87:B14:particular_other_symbolic_to_operative_material_activity",
+          "0a3852fa787fbec6b362bf8050c930e665aa0c477c43301b679a2d28ea5bfbbc",
+          "TRANSFORMATION:R87:B14:particular_other_symbolic_to_operative_material_activity",
+          "0a3852fa787fbec6b362bf8050c930e665aa0c477c43301b679a2d28ea5bfbbc",
+          "EXACT"
+        ],
+        [
+          "ACTUAL-REL:R87:B15:typed_blind_interview_positive",
+          "a06cedb8246631574bba23e8647803d2763e0256a6c7a866ef197edaad1d0431",
+          "ACTUAL-REL:R87:B15:typed_blind_interview_positive",
+          "a06cedb8246631574bba23e8647803d2763e0256a6c7a866ef197edaad1d0431",
+          "EXACT"
+        ],
+        [
+          "ACTUAL-REL:R87:B15:blind_interview_answer_leakage",
+          "aefee0c7a9ba805e3fc56a92690094a439ec3d62d21ec11fa9888ab4f40c290a",
+          "ACTUAL-REL:R87:B15:blind_interview_answer_leakage",
+          "aefee0c7a9ba805e3fc56a92690094a439ec3d62d21ec11fa9888ab4f40c290a",
+          "EXACT"
+        ],
+        [
+          "REQUIRED-REL:R87:B15:CO-A:CO-A-R105.C01",
+          "e60bac43304d36759d7d5fb1a33adeb234ac8c48fec14f264cd02cf6c22ce4ef",
+          "REQUIRED-REL:R87:B15:CO-A:CO-A-R105.C01",
+          "e60bac43304d36759d7d5fb1a33adeb234ac8c48fec14f264cd02cf6c22ce4ef",
+          "EXACT"
+        ],
+        [
+          "CORRESPONDENCE:R87:B15:CO-A:CO-A-R105.C01",
+          "4305b9bc4a8314c1ee3e8eaee4ea537ce23fdf3e9672550ea518e47ca2fd2bcb",
+          "CORRESPONDENCE:R87:B15:CO-A:CO-A-R105.C01",
+          "4305b9bc4a8314c1ee3e8eaee4ea537ce23fdf3e9672550ea518e47ca2fd2bcb",
+          "EXACT"
+        ],
+        [
+          "REQUIRED-REL:R87:B15:CO-A:CO-A-R105.C03",
+          "a2463932079307db4520046e1fdd6bee0b8005b3a1e856f3f2256e36618f1c93",
+          "REQUIRED-REL:R87:B15:CO-A:CO-A-R105.C03",
+          "a2463932079307db4520046e1fdd6bee0b8005b3a1e856f3f2256e36618f1c93",
+          "EXACT"
+        ],
+        [
+          "CORRESPONDENCE:R87:B15:CO-A:CO-A-R105.C03",
+          "f187f62ce955020fa89666a3ff1b502edf15fcf4d3e912629450dad4fd96d3fe",
+          "CORRESPONDENCE:R87:B15:CO-A:CO-A-R105.C03",
+          "f187f62ce955020fa89666a3ff1b502edf15fcf4d3e912629450dad4fd96d3fe",
+          "EXACT"
+        ],
+        [
+          "REQUIRED-REL:R87:B15:CO-B:B-CO-R146.02",
+          "3d21404ed84b3e9c9782eb7fcf5d6cff295fa1a8ffcb5234d9b6da5aa21f40ca",
+          "REQUIRED-REL:R87:B15:CO-B:B-CO-R146.02",
+          "3d21404ed84b3e9c9782eb7fcf5d6cff295fa1a8ffcb5234d9b6da5aa21f40ca",
+          "EXACT"
+        ],
+        [
+          "CORRESPONDENCE:R87:B15:CO-B:B-CO-R146.02",
+          "0cc277ceb0946e6bfa6a464458b7f6f098319e8c52051bc29120e8cc2fe15f15",
+          "CORRESPONDENCE:R87:B15:CO-B:B-CO-R146.02",
+          "0cc277ceb0946e6bfa6a464458b7f6f098319e8c52051bc29120e8cc2fe15f15",
+          "EXACT"
+        ],
+        [
+          "REQUIRED-REL:R87:B15:CO-B:B-CO-R146.12",
+          "4780255c6f5578a0fc39b9afaa648172020ff951e83e615a5e112e8a9c458f77",
+          "REQUIRED-REL:R87:B15:CO-B:B-CO-R146.12",
+          "4780255c6f5578a0fc39b9afaa648172020ff951e83e615a5e112e8a9c458f77",
+          "EXACT"
+        ],
+        [
+          "CORRESPONDENCE:R87:B15:CO-B:B-CO-R146.12",
+          "03c08b6c9395d9f9c4d4a50e7cb8e10cb104ef04b4175d24f06bcc4bda969827",
+          "CORRESPONDENCE:R87:B15:CO-B:B-CO-R146.12",
+          "03c08b6c9395d9f9c4d4a50e7cb8e10cb104ef04b4175d24f06bcc4bda969827",
+          "EXACT"
+        ],
+        [
+          "REQUIRED-REL:R87:B15:NEIGHBOR-A:NEI-A-R042.C01",
+          "fb0d6ca736d99cff9b19d9c65dc600d16981aed4ac9e1eb7c047f73ce81098d9",
+          "REQUIRED-REL:R87:B15:NEIGHBOR-A:NEI-A-R042.C01",
+          "fb0d6ca736d99cff9b19d9c65dc600d16981aed4ac9e1eb7c047f73ce81098d9",
+          "EXACT"
+        ],
+        [
+          "CORRESPONDENCE:R87:B15:NEIGHBOR-A:NEI-A-R042.C01",
+          "47d99d119086a4554132c42636ec412203ad68c445d0f28e7d40c1b2e8452015",
+          "CORRESPONDENCE:R87:B15:NEIGHBOR-A:NEI-A-R042.C01",
+          "47d99d119086a4554132c42636ec412203ad68c445d0f28e7d40c1b2e8452015",
+          "EXACT"
+        ],
+        [
+          "REQUIRED-REL:R87:B15:NEIGHBOR-B:NB-R051.C1",
+          "ec16b0758048c819437bcbf9eb1a10b9f0f87d45cd1794211a7d75f5e88a6090",
+          "REQUIRED-REL:R87:B15:NEIGHBOR-B:NB-R051.C1",
+          "ec16b0758048c819437bcbf9eb1a10b9f0f87d45cd1794211a7d75f5e88a6090",
+          "EXACT"
+        ],
+        [
+          "CORRESPONDENCE:R87:B15:NEIGHBOR-B:NB-R051.C1",
+          "70c5d5f54ee41789bb14a217fc003a4b4f845ef48fc122f6819307adcca0366b",
+          "CORRESPONDENCE:R87:B15:NEIGHBOR-B:NB-R051.C1",
+          "70c5d5f54ee41789bb14a217fc003a4b4f845ef48fc122f6819307adcca0366b",
+          "EXACT"
+        ],
+        [
+          "TRANSFORMATION:R87:B15:target_separation_and_operative_measurement",
+          "898fd67524ab04573c0e98e654623d24024fc69aff17953196bb2465e9212a5f",
+          "TRANSFORMATION:R87:B15:target_separation_and_operative_measurement",
+          "898fd67524ab04573c0e98e654623d24024fc69aff17953196bb2465e9212a5f",
+          "EXACT"
+        ]
+      ],
+      "scope": "Exact original versions and source evidence detached; canonical relation reuse, independent judgment materialization, no new independent or protected receiving."
+    },
+    "CIC": {
+      "partitions": 4,
+      "new_fields": 20,
+      "advanced_heads": [
+        [
+          "CIC:CO-CIC-007.02",
+          "f06a5327e40cff746b49ce7ad019dfdedaef17c3e32af20d6e081bd32e3ed0b7",
+          "31efe3d52301bfe414dd3b50d2f1b957f8f11924993b64253edae46d238c7be2"
+        ],
+        [
+          "CIC:CO-CIC-007.05",
+          "20ca378f64fda9c5b8018bb5c5fac182bfa92f1ddbbf5c8c011c4a80bd273822",
+          "dca02df10556ff298ae463c2b61f23a7772bcd4dcfec8ed467ebb8d0bd7c14b7"
+        ],
+        [
+          "CIC:CO-CIC-027.01",
+          "fa1acc96a9dec4aa8e1f06ee495ec03e57ad6b6d2d6f36be948bb2970c5377ca",
+          "abf26e34006b77cbb258742d0b2ca6c8706e0869a9410540598a1109de5ce4ff"
+        ],
+        [
+          "CIC:CO-CIC-027.02",
+          "a18f6447aa7e1ed032c7e4fe3217f18ff32cf5891c7663271f8483316d6c8e56",
+          "5432a8f40a63af971944681f429caeda2316b6ca88efa20253893e37fc0e5396"
+        ],
+        [
+          "CIC:CO-CIC-027.03",
+          "df54a05b317c6a2d74a3a201e99614038de266ef9de507bdf47438d2e0796bc9",
+          "b31b0bb3e54757c7e29963fd9a3c63ef01983422864620d6298cc3551d1bc6a0"
+        ],
+        [
+          "CIC:CO-CIC-027.04",
+          "a819a0293a3a7a534251c112c76acee490af1522cc11bebc2ca7156ec8bc8efb",
+          "180e70ee26b2c1503a15ab1dbf7f7d37b6ea7eca6f3a7ff4a5c0d1e7ad18484d"
+        ],
+        [
+          "CIC:CO-CIC-027.05",
+          "82b6da3363cfcf7dfe1ee1718d75409eafda0e779ce6aa9f612cbd1b5a094be4",
+          "3b473233af53ac8f737495a3cae1e6b4277bf6622fd08c56b8c3ff8ff4f32ee1"
+        ],
+        [
+          "CIC:CO-CIC-027.06",
+          "b220da8289377211a7076b45fc3e989bd09f4b38754abccac873778de1f7a262",
+          "36fe25de7170a2e2ce3840a4fed95a25483a63c8227743e4670f20e1d65723ab"
+        ],
+        [
+          "CIC:CO-CIC-027.07",
+          "96be9843db481598495f6c2979df98347aae0651bbf172975e290cf546a33ba8",
+          "123db07d45e4fa0a65981fa6eab04740b97a3bbfd8167cf637db3c04f59310f6"
+        ],
+        [
+          "CIC:NEIGHBOR-CIC-020.01",
+          "e7c2b45f9c6a7a23e2053af94f5a81a622b0a5ca13060b197fc7b4b8b6db5342",
+          "379453b6eda8c91e0c8cf8990fa84c3f322de35030f9885c43ecb8603e2d423d"
+        ],
+        [
+          "CIC:NEIGHBOR-CIC-020.02",
+          "f941200bfd8dac410f849613c1238b5250886090b96c6e8bbfc21fd3098b9b71",
+          "8f09d4b16eab2c52ab4eab5a7a0696e06f7141134709601cf243fb177dc89c7e"
+        ],
+        [
+          "CIC:NEIGHBOR-CIC-020.03",
+          "18680e1a580c451a21ddedaa06bd89ca60bc7e1298ea476d2df2f672a4ba50e9",
+          "d0e10151d082a41fcc840e493c5f042dad7c86217bf8743dca95c96eabfe3f8f"
+        ],
+        [
+          "CIC:CO-CIC-006.06",
+          "97e44b482255ad4e24fb3b82cd1d5d91a3af78dc42f5ecb8f40c5b508aadab29",
+          "91e7a8bf6ae8956caef9e4866bbf7147dc54564dc2360c1dd2bd0e9a75d039bc"
+        ]
+      ],
+      "cut": "4aad1c5192c23e1827fb43eb4f86f52b7697462f",
+      "manifest": "bdf03fac9cfeed485be6d328d68f21181aa32f4c",
+      "scope": "Four current exact partitions, including previously advanced CO007; historical criterion versions retained. Full remaining partitions/round bodies held."
+    }
+  },
+  "a22": {
+    "partitions": 1,
+    "new_fields": 3,
+    "advanced_heads": [
+      [
+        "CIC:CO-CIC-006.01",
+        "72f2b7cf12bdb95b1d98c9398ad6ea4455eecea0b09d47c7aba809880945bf79",
+        "26eb930ea199d9fcf83512583b17fc66abeedee48b22963dfbdd86e86601194e"
+      ],
+      [
+        "CIC:CO-CIC-006.06",
+        "91e7a8bf6ae8956caef9e4866bbf7147dc54564dc2360c1dd2bd0e9a75d039bc",
+        "22864913c0643bbedd6434901f9ecf103dfc66aad50cd19e79730bf2613e2398"
+      ]
+    ],
+    "cut": "5296938b939dbe064d386e12074e6757e7a7c89b",
+    "manifest": "20fea845e70271cd26070c1feaa1cf7152bac4a8",
+    "scope": "A22 CO006 exact current partition, B14 and A22 fields; prior B08/B13 and intermediate heads conserved. Other partitions held."
+  },
+  "continuity": {
+    "source_route_boundaries": 7,
+    "actual_runtime_witnesses": 0,
+    "constituent_comparisons": 16,
+    "new_required": 16,
+    "reused_required": 0,
+    "transformations": 3,
+    "scope": "SOURCE_INSPECTION_ONLY_NOT_RUN_P2_DEPENDENCIES_OUTSIDE_CUSTODY"
+  },
+  "targeted_cic_delta": {
+    "partitions": 4,
+    "criterion_revisions": 11,
+    "fields": 20,
+    "additional_round_locators": 12,
+    "scope": "Four selected exact additive partitions; 33 other changed partitions and full 12-round content import remain outside this refresh. Native CIC base remains frozen, not relabelled current.",
+    "observed_cut": "df50f8ff39ac8e75dbd041285caf9d2ed0f280d6",
+    "manifest": "5810311b19d77944aeb666d4bf76d831a23b6a4d",
+    "visitor_extension": {
+      "partitions": 3,
+      "criterion_revisions": 7,
+      "fields": 8,
+      "additional_round_locators": 3,
+      "scope": "Three additional exact live partition reconstructions, disjoint from prior four; earlier criterion histories and old native snapshot conserved. Further partitions/full round bodies held.",
+      "observed_cut": "16b2be4b6f0847a5ced7b2fab1a67d113f5b3deb",
+      "manifest": "2d2841a1346b4485d2f59f4bce8e92beb87b49e5"
+    }
+  },
+  "predecessor_manifest": "ce8bcd237453a284e4c041ed89cdf3ad1b8dc4971ffb0aa3e3bfa5e53e527de6",
+  "predecessor_db": "dc144bc57b7f9bf24c8ccd0474c941773ea2893d4de1cad72b9181394ddf36f3",
+  "inherited_source_custody_sha256": "f75c3bbf035e9bc21024cf9365eb16b82e996bcfc0adc02f09b1da7290ac1675",
+  "native_view_digests": {
+    "criterion": {
+      "count": 191,
+      "sha256": "8c0e122d546e2a254423817786f495b2fa1e8b9913dcd74b2bf97b6800db86bc"
+    },
+    "evidence": {
+      "count": 376,
+      "sha256": "cbfe8bea3014986a45f81a06300889c7b095afe20b8361ae2d1e75308fbb68a8"
+    },
+    "functional_link": {
+      "count": 742,
+      "sha256": "c5c95a751e3eb7f49271f93d252c1ee48e8fde4d872fad911a4582b7701d0dc8"
+    },
+    "ledger_pr": {
+      "count": 204,
+      "sha256": "ddd3b54137680cdfde3369cdc6b9ee4f9147e47fb1f50b4cbb933dc1af56f7f5"
+    },
+    "logical_cic": {
+      "count": 1,
+      "sha256": "05791c87de9f6e35f8262e5f5b9c8e4c8e950274a81d21c680fe73d6e681a613"
+    },
+    "obligation": {
+      "count": 58,
+      "sha256": "f4e2622a795b01e8f2c757d177c79dd0be878f598c7986049885f5f99c06ac08"
+    },
+    "original_function": {
+      "count": 144,
+      "sha256": "13735130d71288da1d3acb51f96aa5498fb24a724296736a1f6b044c2018d021"
+    },
+    "paragraph_route": {
+      "count": 719,
+      "sha256": "77098620b81236b93070d5ce1e0822a1333b7c1a7496c38c2fe509a605ce0698"
+    },
+    "r2_effective": {
+      "count": 575,
+      "sha256": "ddbb71b32680b0b2856b6ca7b091435a8aee9cfe3c9a95b975c2accce801791e"
+    },
+    "r2_record": {
+      "count": 13124,
+      "sha256": "120bb10d446bb11f3bc63563565243587b6d0ca898caa42ecfcb12748e905425"
+    },
+    "r2_source": {
+      "count": 86,
+      "sha256": "35c30cbb538548252c941bdc0a990c4bf05e76befaae148a8cbd033f0ddce276"
+    },
+    "refinement_round": {
+      "count": 36,
+      "sha256": "392f221f48e926458871d08f44c731f1b9c4229b9e266e90bf5d8d60f918c3ec"
+    },
+    "source_file": {
+      "count": 102,
+      "sha256": "ca9030a9b60cd66bb1694e5035504d4724faf10c633ce14839ec96e7adedcd13"
+    }
+  },
+  "physical_before": {
+    "page_size": 4096,
+    "page_count": 18882,
+    "freelist": 0,
+    "physical_by_table": {
+      "nm_chunk": 50225152,
+      "org_participant": 3158016,
+      "sqlite_autoindex_nm_chunk_1": 2727936,
+      "nm_payload": 2469888,
+      "org_version_nm": 2297856,
+      "r2_record_nm": 1826816,
+      "sqlite_autoindex_nm_payload_1": 1716224,
+      "sqlite_autoindex_r2_record_nm_2": 1511424,
+      "sqlite_autoindex_org_version_nm_2": 1441792,
+      "sqlite_autoindex_r2_record_nm_1": 1417216,
+      "sqlite_autoindex_org_version_nm_1": 1146880,
+      "org_head": 1126400,
+      "sqlite_autoindex_org_participant_1": 1101824,
+      "sqlite_autoindex_org_head_2": 917504,
+      "org_object": 585728,
+      "org_member": 573440,
+      "org_object_versions": 516096,
+      "sqlite_autoindex_org_object_1": 450560,
+      "sqlite_autoindex_org_head_1": 450560,
+      "r2_type": 266240,
+      "org_successor": 258048,
+      "org_relation_type": 204800,
+      "r2_native_id": 176128,
+      "r2_bank_link": 118784,
+      "meta": 86016,
+      "sqlite_autoindex_r2_bank_link_1": 81920,
+      "r2_effective_nm": 49152,
+      "r2_source_nm": 36864,
+      "sqlite_schema": 28672,
+      "sqlite_autoindex_r2_effective_nm_1": 24576,
+      "source_file_nm": 24576,
+      "paragraph_route_nm": 24576,
+      "criterion_nm": 24576,
+      "sqlite_autoindex_paragraph_route_nm_1": 20480,
+      "functional_link_nm": 20480,
+      "sqlite_autoindex_r2_source_nm_1": 16384,
+      "sqlite_autoindex_functional_link_nm_2": 16384,
+      "sqlite_autoindex_functional_link_nm_1": 16384,
+      "sqlite_autoindex_evidence_nm_1": 16384,
+      "r2_owner": 16384,
+      "paragraph_route_lane": 16384,
+      "ledger_pr_nm": 16384,
+      "functional_link_id": 16384,
+      "evidence_nm": 16384,
+      "sqlite_autoindex_source_file_nm_1": 12288,
+      "sqlite_autoindex_paragraph_route_nm_2": 12288,
+      "sqlite_autoindex_criterion_nm_1": 12288,
+      "sqlite_autoindex_original_function_nm_2": 4096,
+      "sqlite_autoindex_original_function_nm_1": 4096,
+      "sqlite_autoindex_obligation_nm_2": 4096,
+      "sqlite_autoindex_obligation_nm_1": 4096,
+      "sqlite_autoindex_meta_1": 4096,
+      "sqlite_autoindex_ledger_pr_nm_1": 4096,
+      "sqlite_autoindex_criterion_nm_2": 4096,
+      "refinement_round_nm": 4096,
+      "original_function_nm": 4096,
+      "obligation_nm": 4096,
+      "logical_cic_nm": 4096,
+      "criterion_lane": 4096
+    }
+  },
+  "physical_after": {
+    "page_size": 4096,
+    "page_count": 18931,
+    "freelist": 0,
+    "physical_by_table": {
+      "nm_chunk": 50290688,
+      "org_participant": 3219456,
+      "sqlite_autoindex_nm_chunk_1": 2727936,
+      "nm_payload": 2478080,
+      "org_version_nm": 2310144,
+      "r2_record_nm": 1826816,
+      "sqlite_autoindex_nm_payload_1": 1716224,
+      "sqlite_autoindex_r2_record_nm_2": 1511424,
+      "sqlite_autoindex_org_version_nm_2": 1445888,
+      "sqlite_autoindex_r2_record_nm_1": 1417216,
+      "sqlite_autoindex_org_version_nm_1": 1146880,
+      "org_head": 1134592,
+      "sqlite_autoindex_org_participant_1": 1110016,
+      "sqlite_autoindex_org_head_2": 917504,
+      "org_object": 589824,
+      "org_member": 585728,
+      "org_object_versions": 516096,
+      "sqlite_autoindex_org_object_1": 454656,
+      "sqlite_autoindex_org_head_1": 454656,
+      "r2_type": 266240,
+      "org_successor": 258048,
+      "org_relation_type": 212992,
+      "r2_native_id": 176128,
+      "r2_bank_link": 118784,
+      "meta": 86016,
+      "sqlite_autoindex_r2_bank_link_1": 81920,
+      "r2_effective_nm": 49152,
+      "r2_source_nm": 36864,
+      "sqlite_schema": 28672,
+      "sqlite_autoindex_r2_effective_nm_1": 24576,
+      "source_file_nm": 24576,
+      "paragraph_route_nm": 24576,
+      "criterion_nm": 24576,
+      "sqlite_autoindex_paragraph_route_nm_1": 20480,
+      "functional_link_nm": 20480,
+      "sqlite_autoindex_r2_source_nm_1": 16384,
+      "sqlite_autoindex_functional_link_nm_2": 16384,
+      "sqlite_autoindex_functional_link_nm_1": 16384,
+      "sqlite_autoindex_evidence_nm_1": 16384,
+      "r2_owner": 16384,
+      "paragraph_route_lane": 16384,
+      "ledger_pr_nm": 16384,
+      "functional_link_id": 16384,
+      "evidence_nm": 16384,
+      "sqlite_autoindex_source_file_nm_1": 12288,
+      "sqlite_autoindex_paragraph_route_nm_2": 12288,
+      "sqlite_autoindex_criterion_nm_1": 12288,
+      "sqlite_autoindex_original_function_nm_2": 4096,
+      "sqlite_autoindex_original_function_nm_1": 4096,
+      "sqlite_autoindex_obligation_nm_2": 4096,
+      "sqlite_autoindex_obligation_nm_1": 4096,
+      "sqlite_autoindex_meta_1": 4096,
+      "sqlite_autoindex_ledger_pr_nm_1": 4096,
+      "sqlite_autoindex_criterion_nm_2": 4096,
+      "refinement_round_nm": 4096,
+      "original_function_nm": 4096,
+      "obligation_nm": 4096,
+      "logical_cic_nm": 4096,
+      "criterion_lane": 4096
+    }
+  },
+  "cas_before": {
+    "payload_count": 34578,
+    "chunk_count": 56544,
+    "unique_chunk_body_bytes": 40283962
+  },
+  "cas_after": {
+    "payload_count": 34695,
+    "chunk_count": 56675,
+    "unique_chunk_body_bytes": 40339659
+  },
+  "delta_cas": {
+    "payload_count": 117,
+    "chunk_count": 131,
+    "unique_chunk_body_bytes": 55697
+  },
+  "native_sources_changed": false,
+  "growth_bytes": 200704,
+  "append_and_verification_seconds": 4.2897125709999955
+}

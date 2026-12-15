@@ -1,0 +1,63 @@
+{
+  "r53": {
+    "state": "EXECUTED_HOSTED_NATIVE_CANDIDATE_NOT_SELECTED",
+    "run": 48945285742,
+    "job": 150539532267,
+    "artifact": 16606951249,
+    "archive_sha256": "cf4d6429ce346ea69dae5c66796147f684414b2ab4eef9d073580a8a4f3636e7",
+    "archive_bytes": 206160015,
+    "manifest_sha256": "12d41bdf0fa2d15e195d1099914081c206bf6dbb24c6642b0173dc06078ac2e5",
+    "db_sha256": "1b442a9e839b927d1652297edc725c10eb505b5a05b2d92973c7019658b50601",
+    "db_bytes": 162488320,
+    "receipt_sha256": "8d374a26a51672ff37c7800345000bca70916df5b12917784e074f6948b7fcde",
+    "payloads": 1372,
+    "readback": "Exact actual artifact downloaded, safe path/set/CRC, all payload hash+size, integrity/FK checked locally. Cross-seed hosted PASS, 7 transformations 22 navigation, 29 stale/rollback/repeat, 217 participants.",
+    "drive": "HOLD connector schema requires string but returned object rejected; attempted JSON string and object both failed. No Drive publication claim."
+  },
+  "r54": {
+    "state": "EXECUTED_LOCAL_NATIVE_CANDIDATE_NOT_SELECTED",
+    "base": "12d41bdf0fa2d15e195d1099914081c206bf6dbb24c6642b0173dc06078ac2e5",
+    "archive_sha256": "1c4c04ffaea61eda218af44ada17661063cf7175f7119a6c5eb76806efda7dd5",
+    "archive_bytes": 206288177,
+    "manifest_sha256": "c24818bbb81ae0fc5d99ecd095075112b95c904e883b2099f8d5a9126c21b30a",
+    "db_sha256": "b8368aeded8567060698152c7c2f0bc9cf807f1ff632f76aeda5fc1928da0112",
+    "db_bytes": 162852864,
+    "payloads": 1374,
+    "receipt_sha256": "4475cc4c1dbe623f6ac1010a03c8f408c82289b142ecf19366c3292fe6eb45d4",
+    "apply_sha256": "f77c6ca7ef403fe2227d13930749dc5a4198c3a4d9e7d08e58111354c3d47b4a",
+    "apply_blob": "ec37e6623b6b7f9c89815ee4bcb038233197fe7d",
+    "counts": {
+      "transformations": 272,
+      "objects": 19833,
+      "versions": 25453,
+      "participants": 81614,
+      "new_versions": 35,
+      "new_participants": 206,
+      "transformation_successors": 7,
+      "navigation_successors": 28,
+      "historical_bindings_preserved": 181,
+      "direct": 3255,
+      "uncompared": 343,
+      "distribution": {
+        "joined_interconstitution": 104,
+        "bounded_local_realization": 83,
+        "partial": 85
+      }
+    },
+    "checks": "Two seeds exact DB/manifest/ORG_MANIFEST/receipt, 35 stale/refusal/rollback/repeat; 14 source tables, prior rows/meta conserved; cold BUILD/IMPACT/navigation, all 1374 payloads and CRC passed.",
+    "bank_scope": "B R2p/q/r actual downloaded and authenticated all 76 manifested files, exact normal/-O output pairs, adverse/timeout retained. Original B runs not rerun. Raw banks retained at existing authorized Drive source locations; no raw bank export.",
+    "current_c": {
+      "inspected": "76eeaa72862e2c93f6c6634b9fad5d7edd4c07d8",
+      "latest_at_read": "76eeaa72862e2c93f6c6634b9fad5d7edd4c07d8",
+      "run": 48947010837,
+      "job": 150545117259,
+      "normal": "1426 tests 30F/5E; named adult spatial/WORK/REST/project-free EAT passes, public arrival/form and historical destination selector and H38/H39/afterlife adverse. No full green or optimized result."
+    },
+    "FH2": "R10 #1442/7646965049 attributed private actual native 7 modeled hours .4375 wage; zero typed antecedent refs/exposures both adults; Mariam BUY_FOOD blocked missing objective seller. No private export or rerun.",
+    "carrier": "758a7e779bad0c5b5829666f9200e7e2b0ce798c",
+    "run": 48990127070,
+    "hosted_status": "in_progress",
+    "drive": "HOLD actual candidate Drive publication; cross-connector file reference schema failure on R53; R54 local archive and permanent Git source/replay published, hosted replay not yet confirmed. No user relay required.",
+    "strategy": "RUH 02/03/06/07/10/17 provisional route, native adoption/freeze separate. Frustration may become formative without compulsory growth, original undertaking remains, independent material access can return. No project invention or retroactive antecedent."
+  }
+}

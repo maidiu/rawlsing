@@ -1,0 +1,28 @@
+{
+  "state": "ACTUAL_BOUNDED_DERIVATIVE_18_OF_18",
+  "owner": "7418aa213b16bbf225d0948282dec437a29e8a1d",
+  "owner_test_blob": "67bdc61b1a37b7c390a12747546039b400d978c6",
+  "carrier": "4c4968674689283465ff1da5dbf9e347aca24892",
+  "run": 49454781025,
+  "jobs": [
+    152236933005,
+    152236933004
+  ],
+  "refusals_normal": [
+    "R95_PAYMENT_WORLD_REFUSED wagecare_withhold",
+    "R95_PAYMENT_WORLD_REFUSED wagecare_both",
+    "R95_PAYMENT_WORLD_REFUSED wagecare_reverse",
+    "R95_PAYMENT_WORLD_REFUSED wagecare_affect",
+    "R95_PAYMENT_WORLD_REFUSED wagecare_affect_withhold",
+    "R95_PAYMENT_WORLD_REFUSED wagecare_carewithhold"
+  ],
+  "refusals_optimized": [
+    "R95_PAYMENT_WORLD_REFUSED wagecare_withhold",
+    "R95_PAYMENT_WORLD_REFUSED wagecare_both",
+    "R95_PAYMENT_WORLD_REFUSED wagecare_reverse",
+    "R95_PAYMENT_WORLD_REFUSED wagecare_affect",
+    "R95_PAYMENT_WORLD_REFUSED wagecare_affect_withhold",
+    "R95_PAYMENT_WORLD_REFUSED wagecare_carewithhold"
+  ],
+  "scope": "Exact original R93 adverse conserved. Changed only the corrupt-world payment-sign cut expectation to explicit R19_UNQUALIFIED_REMUNERATED_WAGE_PROVENANCE refusal; actual living arms and other source cuts retained. Both nine-arm methods pass. No claim ordinary song remains offerable in an invalid whole world."
+}

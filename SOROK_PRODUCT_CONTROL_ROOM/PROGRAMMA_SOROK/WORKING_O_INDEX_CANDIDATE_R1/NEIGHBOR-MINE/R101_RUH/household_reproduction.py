@@ -1,0 +1,91 @@
+"""R101 ordinary household life: actual repeated purchases, optional routine,
+independent production, scarce stock, cross-site provisioning and child nutrition.
+Exact owner H37 fixture and wage source; no owner edits or authored receipts.
+"""
+import hashlib,json,unittest,tempfile,sys
+from pathlib import Path
+from copy import deepcopy
+from um_sorok_organism.runtime import ConstitutiveRuntime
+from um_sorok_organism.semantics import CallbackLLMProvider,ValidatingSemanticService
+from um_sorok_organism.routine_sources import acquired_routine_processes
+from test_h37_m2_food_production_household import household,wage_source
+p=Path('tests/test_h37_m2_food_production_household.py')
+b=p.read_bytes()
+if hashlib.sha1(b'blob '+str(len(b)).encode()+b'\0'+b).hexdigest()!='d5a35b553c3ae63058536c4aa660f473ec736984':raise ValueError('SOURCE_PIN')
+class ContinuingHousehold(unittest.TestCase):
+    def arm(self,db,acquire,inputs):
+        ctl={'phase':'buy'}
+        def policy(task,p):
+            if task=='expression':return {'task':task,'surface':'Ordinary life.'}
+            if task=='actor_attempt':
+                if p.get('requesting_actor'):return {'task':task,'action':'REFUSE'}
+                if p['actor']['id']!='mother':return {'task':task,'action':'WAIT'}
+                if ctl['phase']=='buy':
+                    rows=[q for q in p['practical_options'] if q.get('operation')=='BUY_FOOD' and q.get('project_id')=='shopping']
+                elif ctl['phase']=='feed':
+                    rows=[q for q in p['practical_options'] if q.get('operation')=='FEED' and q.get('project_id')=='care' and q['world_request'].get('addressed_party_ref')=='nadia']
+                    rows=sorted(rows,key=lambda q:q.get('selected_feeding_source')!='GIVER_HELD_FOOD')
+                else:rows=[]
+                if rows:return {'task':task,'practical_option_id':rows[0]['option_id']}
+                return {'task':task,'action':'WAIT'}
+            self.assertEqual(task,'development')
+            if acquire and ctl['phase']=='buy' and p['actor']['id']=='mother':
+                for q in p.get('historically_possible_recurrent_routines',[]):
+                    if q['basis']['operation']=='BUY_FOOD':
+                        return {'task':task,'candidates':[{'kind':'ACQUIRE_RECURRENT_ROUTINE','basis':q['basis'],
+                          'window_days':30,'hours_per_active_day':1.,'provisional_exposure_fraction':1.,'food_units_per_active_day':1.}]}
+            return {'task':task,'candidates':[]}
+        svc=ValidatingSemanticService(CallbackLLMProvider(policy))
+        def open_rt():return ConstitutiveRuntime(str(db),semantic=svc)
+        r=open_rt()
+        def w():return r.ledger.world()[1]
+        def held():return w().get('holdings',{}).get('mother',{}).get('food',0)
+        def nutrition():return r.ledger.actor('nadia')[1]['body']['nutrition']
+        def action(a,op,status='PERFORMED',**kw):
+            x=r.step(a,requested_action=op,**kw)
+            self.assertEqual((x['attempt'],x['status']),(op,status),x)
+        try:
+            world,people=household(inputs=inputs,initial_food=3)
+            world['accounts']['mother']=2.
+            r.ledger.initialize(world,people)
+            for _ in range(3):
+                x=r.step('mother');self.assertEqual((x['attempt'],x['status']),('BUY_FOOD','PERFORMED'))
+            self.assertEqual(held(),3);self.assertEqual(w()['sites']['workshop']['food'],0)
+            self.assertEqual(len(acquired_routine_processes(w())),int(acquire))
+            ctl['phase']='quiet'
+            action('mother','REST');action('mother','MOVE',object_ref='home')
+            ctl['phase']='feed'
+            for _ in range(3):
+                x=r.step('mother');self.assertEqual((x['attempt'],x['status']),('FEED','PERFORMED'))
+                action('mother','REST')
+            self.assertEqual(held(),0)
+            self.assertEqual(len(w()['material_feeding_events']),3)
+            ctl['phase']='quiet';action('mother','MOVE',object_ref='workshop')
+            start=w()['clock'];end=start+10
+            workers=[wage_source(r,a,start,end,4) for a in ('father','neighbor')]
+            ps=[{**p,'routine_window_application':'SITUATED_CONDITIONAL_ROUTINE'} for p in [*workers,*acquired_routine_processes(w())]]
+            self.assertEqual(w()['sites']['workshop']['food'],0)
+            r.background(2,ps)
+            self.assertEqual(held(),0);self.assertEqual(w()['sites']['workshop']['food'],inputs)
+            self.assertEqual(w()['accounts']['father'],.25);self.assertEqual(w()['accounts']['neighbor'],.25)
+            r.background(2,ps)
+            expected=2 if acquire and inputs else 0
+            self.assertEqual(held(),expected)
+            self.assertEqual(w()['sites']['workshop']['food'],inputs-expected)
+            self.assertEqual(w()['accounts']['father'],.5);self.assertEqual(w()['accounts']['neighbor'],.5)
+            action('mother','REST');action('mother','REST');action('mother','MOVE',object_ref='home')
+            pre=nutrition();stock=held();nfeed=len(w()['material_feeding_events'])
+            ctl['phase']='feed';x=r.step('mother')
+            self.assertEqual((x['attempt'],x['status']),('FEED' if expected else 'WAIT','PERFORMED'))
+            self.assertEqual(held(),stock-int(bool(expected)))
+            self.assertEqual(len(w()['material_feeding_events']),nfeed+int(bool(expected)))
+            if expected:self.assertGreater(nutrition(),pre)
+            self.assertTrue(r.verify()['valid'])
+            row={'acquired':acquire,'inputs':inputs,'later_held_before':stock,'later_held_after':held(),'attempt':x['attempt'],'nutrition_before':pre,'nutrition_after':nutrition(),'workshop_food':w()['sites']['workshop']['food'],'father_account':w()['accounts']['father'],'neighbor_account':w()['accounts']['neighbor']}
+            snap=(w(),r.ledger.actors());r.close();r=open_rt();self.assertEqual((w(),r.ledger.actors()),snap);self.assertTrue(r.verify()['valid'])
+            print('R101_HOUSEHOLD',json.dumps(row,sort_keys=True),flush=True)
+        finally:r.close()
+    def test_ordinary_household_reproduction(self):
+        for acquire,inputs in ((True,3),(False,3),(True,0),(False,0)):
+            with self.subTest(acquire=acquire,inputs=inputs),tempfile.TemporaryDirectory() as d:self.arm(Path(d)/'life',acquire,inputs)
+if __name__=='__main__':unittest.main()

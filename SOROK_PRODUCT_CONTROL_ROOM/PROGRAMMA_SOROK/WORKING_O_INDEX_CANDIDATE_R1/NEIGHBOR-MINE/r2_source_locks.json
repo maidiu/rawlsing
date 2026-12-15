@@ -1,0 +1,743 @@
+{
+  "schema": "NEIGHBOR_MINE_R2_SOURCE_LOCK_V1",
+  "cuts": {
+    "pm": "4a9b062e9da45d9ca5342232c78cf9043bd6b675",
+    "neighbor": "af5bc86dd39c7d48c4ba6e0888ee3752693e3fa2",
+    "co": "1b040e100c07d4100b87389fd03cf8542a154f65",
+    "bank": "30571b36e550894ed96644bdaa039e3ab98b61ce",
+    "common": "f1a1eaa581f612044b2351b46ebcf944929aba75",
+    "co_b_base": "573fe8577ff52e881341b28c37cf46c2b389aa96",
+    "neighbor_frozen": "f1ed9d41ea8c5d004786b8218dfeec86a9afbf82"
+  },
+  "files": [
+    {
+      "id": "CO-A:pm:SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/LATEST.json",
+      "namespace": "CO-A",
+      "cut": "pm",
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/LATEST.json",
+      "blob": "0495419d9f3a68b595f83584fc8b3388accf83f4",
+      "role": "TERMINAL_POINTER"
+    },
+    {
+      "id": "CO-A:pm:SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A01_HOME_L0001_L0168.jsonl",
+      "namespace": "CO-A",
+      "cut": "pm",
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A01_HOME_L0001_L0168.jsonl",
+      "blob": "9d00e6f63b6e867817d5758b932ff5ea65f2a625",
+      "role": "SUPERSEDED_BASE_HISTORICAL"
+    },
+    {
+      "id": "CO-A:pm:SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A02_HOME_L0169_L0364.jsonl",
+      "namespace": "CO-A",
+      "cut": "pm",
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A02_HOME_L0169_L0364.jsonl",
+      "blob": "3c11e8a3166b8e91df96aa57066b3dc9484f4861",
+      "role": "SUPERSEDED_BASE_HISTORICAL"
+    },
+    {
+      "id": "CO-A:pm:SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A03E1_HOME_L0365_L0456.jsonl",
+      "namespace": "CO-A",
+      "cut": "pm",
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A03E1_HOME_L0365_L0456.jsonl",
+      "blob": "96a76effa3da72e2406ca620a383ce73bfdb47ed",
+      "role": "BASE_PARTITION"
+    },
+    {
+      "id": "CO-A:pm:SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A03N1_NORMALIZED_A01.jsonl",
+      "namespace": "CO-A",
+      "cut": "pm",
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A03N1_NORMALIZED_A01.jsonl",
+      "blob": "d55f149dd88add6db109ec7c54b27cc5106e8777",
+      "role": "BASE_PARTITION"
+    },
+    {
+      "id": "CO-A:pm:SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A03N2_NORMALIZED_A02.jsonl",
+      "namespace": "CO-A",
+      "cut": "pm",
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A03N2_NORMALIZED_A02.jsonl",
+      "blob": "fa8622999a16b512b69e6cb4c2dfa143fa38fd21",
+      "role": "BASE_PARTITION"
+    },
+    {
+      "id": "CO-A:pm:SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A04_HOME_L0457_L0580.jsonl",
+      "namespace": "CO-A",
+      "cut": "pm",
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A04_HOME_L0457_L0580.jsonl",
+      "blob": "a9b7e1540b8f09f263446d1be907ba77fc3d5446",
+      "role": "BASE_PARTITION"
+    },
+    {
+      "id": "CO-A:pm:SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A05_HOME_L0581_L0715.jsonl",
+      "namespace": "CO-A",
+      "cut": "pm",
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A05_HOME_L0581_L0715.jsonl",
+      "blob": "075d7d32ed77d26114d7a907c47dc67fb95c20fc",
+      "role": "BASE_PARTITION"
+    },
+    {
+      "id": "CO-A:pm:SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A06_HOME_L0716_L0870.jsonl",
+      "namespace": "CO-A",
+      "cut": "pm",
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A06_HOME_L0716_L0870.jsonl",
+      "blob": "be043e4626507b4fe40e73bfb2a7c661d4b79375",
+      "role": "BASE_PARTITION"
+    },
+    {
+      "id": "CO-A:pm:SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A07R1_EXTRACTION_READBACK.json",
+      "namespace": "CO-A",
+      "cut": "pm",
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A07R1_EXTRACTION_READBACK.json",
+      "blob": "bc90664c93567ab164296dad6413ca7fdf5f62c4",
+      "role": "SUPPORTING_SOURCE_RECORD"
+    },
+    {
+      "id": "CO-A:pm:SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A07_HOME_L0871_L1068.jsonl",
+      "namespace": "CO-A",
+      "cut": "pm",
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A07_HOME_L0871_L1068.jsonl",
+      "blob": "c780b7d4c4a7e80a5921da4d3492952caedd1cc7",
+      "role": "BASE_PARTITION"
+    },
+    {
+      "id": "CO-A:pm:SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A08F_AUTHOR_FREEZE.json",
+      "namespace": "CO-A",
+      "cut": "pm",
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A08F_AUTHOR_FREEZE.json",
+      "blob": "96c13b9038b11cd06ed886b35827a8ac15c97cd5",
+      "role": "SUPPORTING_SOURCE_RECORD"
+    },
+    {
+      "id": "CO-A:pm:SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A08F_EFFECTIVE_CORRECTIONS.jsonl",
+      "namespace": "CO-A",
+      "cut": "pm",
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A08F_EFFECTIVE_CORRECTIONS.jsonl",
+      "blob": "ee33bd68e1909f4ccffa1ece7b00c249510a14dd",
+      "role": "NATIVE_EFFECTIVE_PROJECTION"
+    },
+    {
+      "id": "CO-A:pm:SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A08F_U01_DIRECT_USER_CORRECTIONS.json",
+      "namespace": "CO-A",
+      "cut": "pm",
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A08F_U01_DIRECT_USER_CORRECTIONS.json",
+      "blob": "8c6aca869c0b09d85d7f3d81cec2bf52e10936b0",
+      "role": "SUPPORTING_SOURCE_RECORD"
+    },
+    {
+      "id": "CO-A:pm:SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A08T1_TARGETED_SEMANTIC_AMENDMENTS.jsonl",
+      "namespace": "CO-A",
+      "cut": "pm",
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A08T1_TARGETED_SEMANTIC_AMENDMENTS.jsonl",
+      "blob": "8d1fb587d962a388c649cd91723fe7aa416265d6",
+      "role": "ORDERED_AMENDMENT"
+    },
+    {
+      "id": "CO-A:pm:SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A08T2_TARGETED_SEMANTIC_AMENDMENTS.jsonl",
+      "namespace": "CO-A",
+      "cut": "pm",
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A08T2_TARGETED_SEMANTIC_AMENDMENTS.jsonl",
+      "blob": "09e93de93be97784610b10180d7f1b28a95eac99",
+      "role": "ORDERED_AMENDMENT"
+    },
+    {
+      "id": "CO-A:pm:SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D1R1_AUTHOR_RESPONSE.json",
+      "namespace": "CO-A",
+      "cut": "pm",
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D1R1_AUTHOR_RESPONSE.json",
+      "blob": "51590af5086f1418b02df335960427c8b5a7a8ce",
+      "role": "SUPPORTING_SOURCE_RECORD"
+    },
+    {
+      "id": "CO-A:pm:SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D1R1_EFFECTIVE_CORRECTIONS.jsonl",
+      "namespace": "CO-A",
+      "cut": "pm",
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D1R1_EFFECTIVE_CORRECTIONS.jsonl",
+      "blob": "2e5cbc66e47cfba509ef68d5a92289cf8e6fae8b",
+      "role": "NATIVE_EFFECTIVE_PROJECTION"
+    },
+    {
+      "id": "CO-A:pm:SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D1R1_TARGETED_SEMANTIC_AMENDMENTS.jsonl",
+      "namespace": "CO-A",
+      "cut": "pm",
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D1R1_TARGETED_SEMANTIC_AMENDMENTS.jsonl",
+      "blob": "33e7d94ac87e784292fe3b8177bd4bc1e9a9b026",
+      "role": "ORDERED_AMENDMENT"
+    },
+    {
+      "id": "CO-A:pm:SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D1R2_AUTHOR_REPLAY_RECEIPT.json",
+      "namespace": "CO-A",
+      "cut": "pm",
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D1R2_AUTHOR_REPLAY_RECEIPT.json",
+      "blob": "8db83f9f4d509f1928befdab7424616dad379ad6",
+      "role": "SUPPORTING_SOURCE_RECORD"
+    },
+    {
+      "id": "CO-A:pm:SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D1R2_PROVISIONAL_CORRESPONDENCE.jsonl",
+      "namespace": "CO-A",
+      "cut": "pm",
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D1R2_PROVISIONAL_CORRESPONDENCE.jsonl",
+      "blob": "516c010ac5d273b2c025d78c3a03082fee9755db",
+      "role": "SUPPORTING_SOURCE_RECORD"
+    },
+    {
+      "id": "CO-A:pm:SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D1_DUEL_CHECKPOINT.json",
+      "namespace": "CO-A",
+      "cut": "pm",
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D1_DUEL_CHECKPOINT.json",
+      "blob": "534fad593e086650eb0bf9502201f0cd711614f0",
+      "role": "SUPPORTING_SOURCE_RECORD"
+    },
+    {
+      "id": "CO-A:pm:SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D1_REVIEW_FINDINGS.jsonl",
+      "namespace": "CO-A",
+      "cut": "pm",
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D1_REVIEW_FINDINGS.jsonl",
+      "blob": "4019df3ca9a5f0e2b4e3a6e8f26d90ad017060f3",
+      "role": "SUPPORTING_SOURCE_RECORD"
+    },
+    {
+      "id": "CO-A:pm:SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D2R1_AUTHOR_RESPONSES.jsonl",
+      "namespace": "CO-A",
+      "cut": "pm",
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D2R1_AUTHOR_RESPONSES.jsonl",
+      "blob": "e5e9174a50c5a5d57f15e0d8a9804ad21e874bdb",
+      "role": "SUPPORTING_SOURCE_RECORD"
+    },
+    {
+      "id": "CO-A:pm:SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D2R1_EFFECTIVE_CORRECTIONS.jsonl",
+      "namespace": "CO-A",
+      "cut": "pm",
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D2R1_EFFECTIVE_CORRECTIONS.jsonl",
+      "blob": "f474b8d8b05602e268915bf7e1593ceada3037ef",
+      "role": "NATIVE_EFFECTIVE_PROJECTION"
+    },
+    {
+      "id": "CO-A:pm:SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D2R1_TARGETED_SEMANTIC_AMENDMENTS.jsonl",
+      "namespace": "CO-A",
+      "cut": "pm",
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D2R1_TARGETED_SEMANTIC_AMENDMENTS.jsonl",
+      "blob": "5cef18dc459f3b866819ccc34afeffd20240f9d2",
+      "role": "ORDERED_AMENDMENT"
+    },
+    {
+      "id": "CO-A:pm:SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D2R2_PROVISIONAL_CORRESPONDENCE.jsonl",
+      "namespace": "CO-A",
+      "cut": "pm",
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D2R2_PROVISIONAL_CORRESPONDENCE.jsonl",
+      "blob": "3f3bea0fb5933667d93619fff1361b954653b6c7",
+      "role": "SUPPORTING_SOURCE_RECORD"
+    },
+    {
+      "id": "CO-A:pm:SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D2R2_REPLAY_RECEIPT.json",
+      "namespace": "CO-A",
+      "cut": "pm",
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D2R2_REPLAY_RECEIPT.json",
+      "blob": "60c1e809a15f4bb75c2f97750491ed909dd691b0",
+      "role": "SUPPORTING_SOURCE_RECORD"
+    },
+    {
+      "id": "CO-A:pm:SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D2_CHECKPOINT.json",
+      "namespace": "CO-A",
+      "cut": "pm",
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D2_CHECKPOINT.json",
+      "blob": "6b752b2747942a09a03d648ccd07d145017b4cd6",
+      "role": "SUPPORTING_SOURCE_RECORD"
+    },
+    {
+      "id": "CO-A:pm:SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D2_REVIEW_FINDINGS.jsonl",
+      "namespace": "CO-A",
+      "cut": "pm",
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D2_REVIEW_FINDINGS.jsonl",
+      "blob": "4e0b3f415267848fa81ca3a211bdd17adad3ad31",
+      "role": "SUPPORTING_SOURCE_RECORD"
+    },
+    {
+      "id": "CO-A:pm:SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D3R1_AUTHOR_RESPONSES.jsonl",
+      "namespace": "CO-A",
+      "cut": "pm",
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D3R1_AUTHOR_RESPONSES.jsonl",
+      "blob": "7b8c9ea9f2afae8375d8ec055dac9f11a438e760",
+      "role": "SUPPORTING_SOURCE_RECORD"
+    },
+    {
+      "id": "CO-A:pm:SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D3R1_TARGETED_OPERATIVE_AMENDMENTS.jsonl",
+      "namespace": "CO-A",
+      "cut": "pm",
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D3R1_TARGETED_OPERATIVE_AMENDMENTS.jsonl",
+      "blob": "5009850e889e66dfd073762caceee062a49dad68",
+      "role": "ORDERED_AMENDMENT"
+    },
+    {
+      "id": "CO-A:pm:SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D3R2_PROVISIONAL_CORRESPONDENCE.jsonl",
+      "namespace": "CO-A",
+      "cut": "pm",
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D3R2_PROVISIONAL_CORRESPONDENCE.jsonl",
+      "blob": "2663ca0256e96cf223718374f6d0af1799a1ef6e",
+      "role": "SUPPORTING_SOURCE_RECORD"
+    },
+    {
+      "id": "CO-A:pm:SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D3R2_REPLAY_RECEIPT.json",
+      "namespace": "CO-A",
+      "cut": "pm",
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D3R2_REPLAY_RECEIPT.json",
+      "blob": "068d6ff458fe6091b4b4edef3c47720c462f1684",
+      "role": "SUPPORTING_SOURCE_RECORD"
+    },
+    {
+      "id": "CO-A:pm:SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D3R3_LATE_B_RECEIVING_AND_REPAIRS.jsonl",
+      "namespace": "CO-A",
+      "cut": "pm",
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D3R3_LATE_B_RECEIVING_AND_REPAIRS.jsonl",
+      "blob": "c36387e79ad76e3cac74f3cdae753cfd767b347a",
+      "role": "ORDERED_AMENDMENT"
+    },
+    {
+      "id": "CO-A:pm:SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D3R3_U02_DIRECT_USER_AUTHORITY_CHALLENGE.json",
+      "namespace": "CO-A",
+      "cut": "pm",
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D3R3_U02_DIRECT_USER_AUTHORITY_CHALLENGE.json",
+      "blob": "0be96f510c8019f01915853bc98f5131b95613df",
+      "role": "SUPPORTING_SOURCE_RECORD"
+    },
+    {
+      "id": "CO-A:pm:SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D3_B_CORRECTION_VERDICTS.jsonl",
+      "namespace": "CO-A",
+      "cut": "pm",
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D3_B_CORRECTION_VERDICTS.jsonl",
+      "blob": "d4db661f7acd1cb28713c7b30b1c154cb49576fc",
+      "role": "SUPPORTING_SOURCE_RECORD"
+    },
+    {
+      "id": "CO-A:pm:SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D3_CHECKPOINT.json",
+      "namespace": "CO-A",
+      "cut": "pm",
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D3_CHECKPOINT.json",
+      "blob": "fe907aa936397b1020e70e0c79602464a4c137fa",
+      "role": "SUPPORTING_SOURCE_RECORD"
+    },
+    {
+      "id": "CO-A:pm:SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D3_REVIEW_FINDINGS.jsonl",
+      "namespace": "CO-A",
+      "cut": "pm",
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D3_REVIEW_FINDINGS.jsonl",
+      "blob": "ea953a0888028ecdd9c9f8a1da328a1b8cb25442",
+      "role": "SUPPORTING_SOURCE_RECORD"
+    },
+    {
+      "id": "CO-A:pm:SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D4A_EARLY_HOME_REPAIRS.jsonl",
+      "namespace": "CO-A",
+      "cut": "pm",
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D4A_EARLY_HOME_REPAIRS.jsonl",
+      "blob": "930d22ae46303a8ef855232bad740ddb29cb3551",
+      "role": "ORDERED_AMENDMENT"
+    },
+    {
+      "id": "CO-A:pm:SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D4B_LATER_HOME_REPAIRS.jsonl",
+      "namespace": "CO-A",
+      "cut": "pm",
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D4B_LATER_HOME_REPAIRS.jsonl",
+      "blob": "94034eaa6cd4ae71709eb699875ef67cd2ba70ca",
+      "role": "ORDERED_AMENDMENT"
+    },
+    {
+      "id": "CO-A:pm:SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D4_HOME_REVIEW_CROSSWALK.jsonl",
+      "namespace": "CO-A",
+      "cut": "pm",
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D4_HOME_REVIEW_CROSSWALK.jsonl",
+      "blob": "19a751a318cc845800cebac876afc44bc448d6e2",
+      "role": "SUPPORTING_SOURCE_RECORD"
+    },
+    {
+      "id": "CO-A:pm:SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D5A_ORIGINAL_PROPOSITION_REPAIRS.jsonl",
+      "namespace": "CO-A",
+      "cut": "pm",
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D5A_ORIGINAL_PROPOSITION_REPAIRS.jsonl",
+      "blob": "891d188dd1c5aec161203d9cf2211c1a5f63cc96",
+      "role": "ORDERED_AMENDMENT"
+    },
+    {
+      "id": "CO-A:pm:SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D5B_LATER_PROPOSITIONS_AND_SOURCE_REPAIRS.jsonl",
+      "namespace": "CO-A",
+      "cut": "pm",
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D5B_LATER_PROPOSITIONS_AND_SOURCE_REPAIRS.jsonl",
+      "blob": "307de7fdc0500b923bbc0f2b9cf0ff3cb92c3b0e",
+      "role": "ORDERED_AMENDMENT"
+    },
+    {
+      "id": "CO-A:pm:SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D7R1_CROSSWALK_CONSERVATION_REPAIRS.jsonl",
+      "namespace": "CO-A",
+      "cut": "pm",
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D7R1_CROSSWALK_CONSERVATION_REPAIRS.jsonl",
+      "blob": "1178531c4d73efadd35109b467696ffc19d25fd1",
+      "role": "ORDERED_AMENDMENT"
+    },
+    {
+      "id": "CO-A:pm:SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D9R1_FINAL_A_SOURCE_CLASSIFICATIONS.jsonl",
+      "namespace": "CO-A",
+      "cut": "pm",
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D9R1_FINAL_A_SOURCE_CLASSIFICATIONS.jsonl",
+      "blob": "5d34991f71439b0b70367326b09b5a94b575ec23",
+      "role": "ORDERED_AMENDMENT"
+    },
+    {
+      "id": "CO-B:pm:SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/DUEL/LATEST.json",
+      "namespace": "CO-B",
+      "cut": "pm",
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/DUEL/LATEST.json",
+      "blob": "f2a4ba96a9493788a4e8b3c3b004c3b1288a9d9e",
+      "role": "TERMINAL_POINTER"
+    },
+    {
+      "id": "CO-B:co_b_base:SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/LATEST.json",
+      "namespace": "CO-B",
+      "cut": "co_b_base",
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/LATEST.json",
+      "blob": "0a19329a78c8ba1b311979ec26e02d05d2f4edf0",
+      "role": "BASE_POINTER"
+    },
+    {
+      "id": "CO-B:co_b_base:SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/normalized-01-04.json",
+      "namespace": "CO-B",
+      "cut": "co_b_base",
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/normalized-01-04.json",
+      "blob": "518734d2e4421b9bb55778988cf19cc04ced71f1",
+      "role": "BASE_PARTITION"
+    },
+    {
+      "id": "CO-B:co_b_base:SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/tranche-05.json",
+      "namespace": "CO-B",
+      "cut": "co_b_base",
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/tranche-05.json",
+      "blob": "4f40f0eb67efd12acb4c9c3b93f618e2a1f0d4fb",
+      "role": "BASE_PARTITION"
+    },
+    {
+      "id": "CO-B:co_b_base:SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/tranche-06.json",
+      "namespace": "CO-B",
+      "cut": "co_b_base",
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/tranche-06.json",
+      "blob": "753e366c06db4405da6e5c491c4bd233f00d0dbe",
+      "role": "BASE_PARTITION"
+    },
+    {
+      "id": "CO-B:co_b_base:SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/tranche-07.json",
+      "namespace": "CO-B",
+      "cut": "co_b_base",
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/tranche-07.json",
+      "blob": "5670916cb2e847f1c06887c07680418dde818f26",
+      "role": "BASE_PARTITION"
+    },
+    {
+      "id": "CO-B:co_b_base:SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/tranche-08-09.json",
+      "namespace": "CO-B",
+      "cut": "co_b_base",
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/tranche-08-09.json",
+      "blob": "0bfcd50be09c64f8f135d678495bc35577faa7dd",
+      "role": "BASE_PARTITION"
+    },
+    {
+      "id": "CO-B:co_b_base:SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/tranche-10-12.json",
+      "namespace": "CO-B",
+      "cut": "co_b_base",
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/tranche-10-12.json",
+      "blob": "a861be7dd4c1cb8343d60dcdd0bdcfce4ff1fbec",
+      "role": "BASE_PARTITION"
+    },
+    {
+      "id": "CO-B:pm:SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/DUEL/D02_R1_B_OPERATIVE_AMENDMENTS.jsonl",
+      "namespace": "CO-B",
+      "cut": "pm",
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/DUEL/D02_R1_B_OPERATIVE_AMENDMENTS.jsonl",
+      "blob": "96b2e2961f908214f972302f3cceca91e688e205",
+      "role": "ORDERED_AMENDMENT"
+    },
+    {
+      "id": "CO-B:pm:SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/DUEL/D03_R1_B_OPERATIVE_AMENDMENTS.jsonl",
+      "namespace": "CO-B",
+      "cut": "pm",
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/DUEL/D03_R1_B_OPERATIVE_AMENDMENTS.jsonl",
+      "blob": "b565a1164abe77c3e3dd69c47da4af51d2dd42cc",
+      "role": "ORDERED_AMENDMENT"
+    },
+    {
+      "id": "CO-B:pm:SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/DUEL/D04_R1_B_HOME_CORRECTIVE_AMENDMENTS.jsonl",
+      "namespace": "CO-B",
+      "cut": "pm",
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/DUEL/D04_R1_B_HOME_CORRECTIVE_AMENDMENTS.jsonl",
+      "blob": "ccbd16d4f9c9ca8603833489fd5c797e5785ecce",
+      "role": "ORDERED_AMENDMENT"
+    },
+    {
+      "id": "CO-B:pm:SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/DUEL/D05_R1_B_ORIGINAL_HOMESPEC_SOURCE_CORRECTIONS.jsonl",
+      "namespace": "CO-B",
+      "cut": "pm",
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/DUEL/D05_R1_B_ORIGINAL_HOMESPEC_SOURCE_CORRECTIONS.jsonl",
+      "blob": "c1e9868b3ff2dbdf211f7c7edbb230e9bfba8bae",
+      "role": "ORDERED_AMENDMENT"
+    },
+    {
+      "id": "CO-B:pm:SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/DUEL/D06_R1_B_TARGETED_SCOPE_AND_CROSSWALK_REPAIRS.jsonl",
+      "namespace": "CO-B",
+      "cut": "pm",
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/DUEL/D06_R1_B_TARGETED_SCOPE_AND_CROSSWALK_REPAIRS.jsonl",
+      "blob": "bd2e2cdfee1725b98f8aebe0214e03638cca28f6",
+      "role": "ORDERED_AMENDMENT"
+    },
+    {
+      "id": "CO-B:pm:SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/DUEL/D06_R2_B_RECIPROCAL_RESIDUAL_REPAIRS.jsonl",
+      "namespace": "CO-B",
+      "cut": "pm",
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/DUEL/D06_R2_B_RECIPROCAL_RESIDUAL_REPAIRS.jsonl",
+      "blob": "f37403792ceff12489e4c855efb34722452ce416",
+      "role": "ORDERED_AMENDMENT"
+    },
+    {
+      "id": "CO-B:pm:SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/DUEL/D07_R1_B_FINAL_A09D9_RECEIVING_AMENDMENTS.jsonl",
+      "namespace": "CO-B",
+      "cut": "pm",
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/DUEL/D07_R1_B_FINAL_A09D9_RECEIVING_AMENDMENTS.jsonl",
+      "blob": "01154ee3d10feabb7caefb5e7e05e8f725090494",
+      "role": "ORDERED_AMENDMENT"
+    },
+    {
+      "id": "NEIGHBOR-A:neighbor:SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/HOMESPEC_A/SUCCESSION/LATEST.json",
+      "namespace": "NEIGHBOR-A",
+      "cut": "neighbor",
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/HOMESPEC_A/SUCCESSION/LATEST.json",
+      "blob": "6d667084cd05b4dc1e1001adb830feb8061ae1a5",
+      "role": "TERMINAL_POINTER"
+    },
+    {
+      "id": "NEIGHBOR-A:neighbor:SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/HOMESPEC_A/HOMESPEC_A.json",
+      "namespace": "NEIGHBOR-A",
+      "cut": "neighbor",
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/HOMESPEC_A/HOMESPEC_A.json",
+      "blob": "829c68da07c382ed1f24b28d686e17040e772982",
+      "role": "TERMINAL_ROOT"
+    },
+    {
+      "id": "NEIGHBOR-A:neighbor:SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/HOMESPEC_A/HOMESPEC_A_SOURCE_FOUNDATION.jsonl",
+      "namespace": "NEIGHBOR-A",
+      "cut": "neighbor",
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/HOMESPEC_A/HOMESPEC_A_SOURCE_FOUNDATION.jsonl",
+      "blob": "469f5f1a33fc004b60edf62b1cddbc082ff58a3a",
+      "role": "HISTORICAL_SOURCE_FOUNDATION"
+    },
+    {
+      "id": "NEIGHBOR-A:neighbor:SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/HOMESPEC_A/A_DUEL_01.jsonl",
+      "namespace": "NEIGHBOR-A",
+      "cut": "neighbor",
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/HOMESPEC_A/A_DUEL_01.jsonl",
+      "blob": "a546a18c3d1ecffd627c96a9e13ba6769853d191",
+      "role": "ORDERED_AMENDMENT"
+    },
+    {
+      "id": "NEIGHBOR-A:neighbor:SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/HOMESPEC_A/A_DUEL_02.jsonl",
+      "namespace": "NEIGHBOR-A",
+      "cut": "neighbor",
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/HOMESPEC_A/A_DUEL_02.jsonl",
+      "blob": "a8c7825744d62dbe1f803211d7d36350c6151603",
+      "role": "ORDERED_AMENDMENT"
+    },
+    {
+      "id": "NEIGHBOR-B:pm:SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/HOMESPEC/NEIGHBOR-B/SUCCESSION/LATEST.json",
+      "namespace": "NEIGHBOR-B",
+      "cut": "pm",
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/HOMESPEC/NEIGHBOR-B/SUCCESSION/LATEST.json",
+      "blob": "2cace464d28bf63c9ca2dc2026c69e1deb25be0c",
+      "role": "TERMINAL_POINTER"
+    },
+    {
+      "id": "NEIGHBOR-B:pm:SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/HOMESPEC/NEIGHBOR-B/HOMESPEC_B.jsonl",
+      "namespace": "NEIGHBOR-B",
+      "cut": "pm",
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/HOMESPEC/NEIGHBOR-B/HOMESPEC_B.jsonl",
+      "blob": "4c8a8c94d741a5c54edad865235846658ea10b42",
+      "role": "TERMINAL_ROOT"
+    },
+    {
+      "id": "NEIGHBOR-B:pm:SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/HOMESPEC/NEIGHBOR-B/B_TRANCHE_01.jsonl",
+      "namespace": "NEIGHBOR-B",
+      "cut": "pm",
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/HOMESPEC/NEIGHBOR-B/B_TRANCHE_01.jsonl",
+      "blob": "bf23532f05864774b5c642899b575abfb4de80ff",
+      "role": "BASE_PARTITION"
+    },
+    {
+      "id": "NEIGHBOR-B:pm:SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/HOMESPEC/NEIGHBOR-B/B_TRANCHE_02.jsonl",
+      "namespace": "NEIGHBOR-B",
+      "cut": "pm",
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/HOMESPEC/NEIGHBOR-B/B_TRANCHE_02.jsonl",
+      "blob": "2ca15a26f1b5bac6f88630bbff62331a9f330904",
+      "role": "BASE_PARTITION"
+    },
+    {
+      "id": "NEIGHBOR-B:pm:SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/HOMESPEC/NEIGHBOR-B/B_TRANCHE_03.jsonl",
+      "namespace": "NEIGHBOR-B",
+      "cut": "pm",
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/HOMESPEC/NEIGHBOR-B/B_TRANCHE_03.jsonl",
+      "blob": "3695fcd542be2316e9cbfd9d1681f4dceae18c1f",
+      "role": "BASE_PARTITION"
+    },
+    {
+      "id": "NEIGHBOR-B:pm:SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/HOMESPEC/NEIGHBOR-B/B_TRANCHE_04.jsonl",
+      "namespace": "NEIGHBOR-B",
+      "cut": "pm",
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/HOMESPEC/NEIGHBOR-B/B_TRANCHE_04.jsonl",
+      "blob": "9dfe94d42e98b4d779e1440974eb3867702ba1ba",
+      "role": "BASE_PARTITION"
+    },
+    {
+      "id": "NEIGHBOR-B:pm:SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/HOMESPEC/NEIGHBOR-B/B_TRANCHE_05.jsonl",
+      "namespace": "NEIGHBOR-B",
+      "cut": "pm",
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/HOMESPEC/NEIGHBOR-B/B_TRANCHE_05.jsonl",
+      "blob": "1320d01ac0d1282a6b992b2122ca0cf84cea9a9b",
+      "role": "BASE_PARTITION"
+    },
+    {
+      "id": "NEIGHBOR-B:pm:SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/HOMESPEC/NEIGHBOR-B/B_TRANCHE_06.jsonl",
+      "namespace": "NEIGHBOR-B",
+      "cut": "pm",
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/HOMESPEC/NEIGHBOR-B/B_TRANCHE_06.jsonl",
+      "blob": "06b332895d9f3143ac1dc5e0fb51c62e14f8a828",
+      "role": "BASE_PARTITION"
+    },
+    {
+      "id": "NEIGHBOR-B:pm:SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/HOMESPEC/NEIGHBOR-B/B_DUEL_01.jsonl",
+      "namespace": "NEIGHBOR-B",
+      "cut": "pm",
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/HOMESPEC/NEIGHBOR-B/B_DUEL_01.jsonl",
+      "blob": "5478bbe4fd322b9b70723255da6f76e1de442356",
+      "role": "ORDERED_AMENDMENT"
+    },
+    {
+      "id": "NEIGHBOR-B:pm:SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/HOMESPEC/NEIGHBOR-B/B_DUEL_02.jsonl",
+      "namespace": "NEIGHBOR-B",
+      "cut": "pm",
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/HOMESPEC/NEIGHBOR-B/B_DUEL_02.jsonl",
+      "blob": "b4fb0422d0a309f307ba1725768ed5197da7d703",
+      "role": "ORDERED_AMENDMENT"
+    },
+    {
+      "id": "NEIGHBOR-B:pm:SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/HOMESPEC/NEIGHBOR-B/B_DUEL_03.jsonl",
+      "namespace": "NEIGHBOR-B",
+      "cut": "pm",
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/HOMESPEC/NEIGHBOR-B/B_DUEL_03.jsonl",
+      "blob": "68956ffca24e0f589d45075b8f6539d8a407fded",
+      "role": "ORDERED_AMENDMENT"
+    },
+    {
+      "id": "CO-HOME:co:SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md",
+      "namespace": "CO-HOME",
+      "cut": "co",
+      "path": "SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md",
+      "blob": "c5ef750c75c79f0bc3a0a664084c93aabd4d36ca",
+      "role": "HOME_BODY"
+    },
+    {
+      "id": "NEIGHBOR-HOME:neighbor:SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md",
+      "namespace": "NEIGHBOR-HOME",
+      "cut": "neighbor",
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md",
+      "blob": "951fae9c22dc39dd526a635b047dc33e5aaa57bf",
+      "role": "HOME_BODY"
+    },
+    {
+      "id": "NEIGHBOR-HOME:neighbor_frozen:SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md",
+      "namespace": "NEIGHBOR-HOME",
+      "cut": "neighbor_frozen",
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md",
+      "blob": "951fae9c22dc39dd526a635b047dc33e5aaa57bf",
+      "role": "HOMESPEC_FROZEN_HOME_BODY"
+    },
+    {
+      "id": "SOROKUDA:bank:SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/SOROKUDA_BANK/IDEAS.jsonl",
+      "namespace": "SOROKUDA",
+      "cut": "bank",
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/SOROKUDA_BANK/IDEAS.jsonl",
+      "blob": "80b95f671c69edae2cecd33f0ed3a265810b67ff",
+      "role": "BANK_RECORDS"
+    },
+    {
+      "id": "SOROKUDA:bank:SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/SOROKUDA_BANK/FUNCTIONS.jsonl",
+      "namespace": "SOROKUDA",
+      "cut": "bank",
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/SOROKUDA_BANK/FUNCTIONS.jsonl",
+      "blob": "41404a748de478ba12f0c7e7e3781ab374f7fbf9",
+      "role": "BANK_RECORDS"
+    },
+    {
+      "id": "SOROKUDA:bank:SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/SOROKUDA_BANK/CODE_AND_EVIDENCE.jsonl",
+      "namespace": "SOROKUDA",
+      "cut": "bank",
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/SOROKUDA_BANK/CODE_AND_EVIDENCE.jsonl",
+      "blob": "321571a02e70b68c1baa06447961d9610f5e2226",
+      "role": "BANK_RECORDS"
+    },
+    {
+      "id": "SOROKUDA:bank:SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/SOROKUDA_BANK/SOURCE_LOCK.json",
+      "namespace": "SOROKUDA",
+      "cut": "bank",
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/SOROKUDA_BANK/SOURCE_LOCK.json",
+      "blob": "6f849081f3d1fc7811f2d4aeea78f803cf9801e0",
+      "role": "BANK_SOURCE_LOCK"
+    },
+    {
+      "id": "SOROKUDA:bank:SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/SOROKUDA_BANK/DOCUMENT_LOCATOR_252.jsonl",
+      "namespace": "SOROKUDA",
+      "cut": "bank",
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/SOROKUDA_BANK/DOCUMENT_LOCATOR_252.jsonl",
+      "blob": "042bcea7668dd629355cf71b85b42622fa20eeb4",
+      "role": "BANK_LOCATORS"
+    },
+    {
+      "id": "G4-HELPER:common:SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/replay_co_b.mjs",
+      "namespace": "G4-HELPER",
+      "cut": "common",
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/replay_co_b.mjs",
+      "blob": "b2500e7b8d9bf1042d40ace0234256916cdb843c",
+      "role": "INHERITED_REPLAY_TOOL"
+    }
+  ],
+  "ordered_amendments": {
+    "CO-A": [
+      "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A08T1_TARGETED_SEMANTIC_AMENDMENTS.jsonl",
+      "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A08T2_TARGETED_SEMANTIC_AMENDMENTS.jsonl",
+      "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A08F_EFFECTIVE_CORRECTIONS.jsonl",
+      "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D1R1_TARGETED_SEMANTIC_AMENDMENTS.jsonl",
+      "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D2R1_TARGETED_SEMANTIC_AMENDMENTS.jsonl",
+      "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D3R1_TARGETED_OPERATIVE_AMENDMENTS.jsonl",
+      "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D3R3_LATE_B_RECEIVING_AND_REPAIRS.jsonl",
+      "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D4A_EARLY_HOME_REPAIRS.jsonl",
+      "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D4B_LATER_HOME_REPAIRS.jsonl",
+      "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D5A_ORIGINAL_PROPOSITION_REPAIRS.jsonl",
+      "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D5B_LATER_PROPOSITIONS_AND_SOURCE_REPAIRS.jsonl",
+      "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D7R1_CROSSWALK_CONSERVATION_REPAIRS.jsonl",
+      "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D9R1_FINAL_A_SOURCE_CLASSIFICATIONS.jsonl"
+    ],
+    "CO-B": [
+      "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/DUEL/D02_R1_B_OPERATIVE_AMENDMENTS.jsonl",
+      "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/DUEL/D03_R1_B_OPERATIVE_AMENDMENTS.jsonl",
+      "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/DUEL/D04_R1_B_HOME_CORRECTIVE_AMENDMENTS.jsonl",
+      "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/DUEL/D05_R1_B_ORIGINAL_HOMESPEC_SOURCE_CORRECTIONS.jsonl",
+      "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/DUEL/D06_R1_B_TARGETED_SCOPE_AND_CROSSWALK_REPAIRS.jsonl",
+      "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/DUEL/D06_R2_B_RECIPROCAL_RESIDUAL_REPAIRS.jsonl",
+      "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/DUEL/D07_R1_B_FINAL_A09D9_RECEIVING_AMENDMENTS.jsonl"
+    ],
+    "NEIGHBOR-A": [
+      "SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/HOMESPEC_A/A_DUEL_01.jsonl",
+      "SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/HOMESPEC_A/A_DUEL_02.jsonl"
+    ],
+    "NEIGHBOR-B": [
+      "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/HOMESPEC/NEIGHBOR-B/B_DUEL_01.jsonl",
+      "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/HOMESPEC/NEIGHBOR-B/B_DUEL_02.jsonl",
+      "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/HOMESPEC/NEIGHBOR-B/B_DUEL_03.jsonl"
+    ]
+  },
+  "co_b_base_correction": {
+    "recorded": "0a19329a78c8ba1b311979ec26e02d5d2f4edf0",
+    "verified": "0a19329a78c8ba1b311979ec26e02d05d2f4edf0",
+    "scope": "Existing A10 replay receipt; not mutation of source pointer"
+  },
+  "scope": "Raw selected terminal machine files and native ordered amendment sources; not full effective replay or organism implementation accounting"
+}

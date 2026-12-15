@@ -1,0 +1,79 @@
+{
+  "round": "NAHAG_R2_R21_ORDINARY_LIFE_AND_CROSS_SETTING_20261207",
+  "base_common_head": "82c636c0efc77215e859c67b19da4c22c17d0cbd",
+  "predecessor_manifest": "348c36371845a2edd1697254d62c89d5497f5aaa8ba2a1ab97fda10d800c65a1",
+  "archive_sha256": "dbdefb760cff183e8713ea1e127822c7ae8b80fd479c323873a42dac8eee0a9b",
+  "native": {
+    "transformation_revisions": 21,
+    "original_b21_exact_participants": 10,
+    "contexts": 4,
+    "new_organization_objects": 38,
+    "edge_versions_reconciled": 11,
+    "held_edges": 12,
+    "proposal_transactions": 49,
+    "new_version_count": 70,
+    "new_participant_pins": 622,
+    "negative_refusals": 70,
+    "queries": 5,
+    "integrity": "OK_FK0",
+    "all_prior_versions_participants_cas_14_source_tables_conserved": true,
+    "identities": 272,
+    "distribution": {
+      "joined": 104,
+      "local": 83,
+      "partial": 85
+    },
+    "direct": 3255,
+    "uncompared": 343
+  },
+  "execution": {
+    "bg21": {
+      "source": "https://github.com/maidiu/rawlsing/pull/1452#issuecomment-7504572054",
+      "archive": "d3c551dc365fae9cbf2d816f16fc5241f18f0b5ba42ccc859e4e280a3cc632bd",
+      "source_pins": 258,
+      "patch_before_after": 5,
+      "baseline_red_reproduced": true,
+      "histories_per_mode": 7,
+      "identical_original_output_sha256": "4907167f8f334ea6b4a5b4c61ce298dad0fd2ec9213803f4fa48b113f68332cb"
+    },
+    "m1": {
+      "source": "https://github.com/maidiu/rawlsing/issues/1457#issuecomment-7504455782",
+      "commit": "87b360aa923d15a681a719e6422a551482404791",
+      "archive": "8884ffff0f30e0c6279c1ecb9b0db630f4765b7ca1ad44d633f4fab68ae208a9",
+      "focused_methods_per_mode": 4,
+      "initial_import_failure_retained": true
+    },
+    "h52": {
+      "source": "https://github.com/maidiu/rawlsing/issues/1458#issuecomment-7504519663",
+      "owner": "f2d532cf2ae9d4f105e27a69ffacf3c7118adf6d",
+      "scope": "Source inspected; attributed owner 43+43 and detached 2+2 methods; not A executed or current joint proof."
+    },
+    "h43": {
+      "source": "https://github.com/maidiu/rawlsing/pull/1452#issuecomment-7504490779",
+      "scope": "Exact unchanged clock at H52 inspected; B isolated synthetic branch probe, not actual organism execution."
+    },
+    "ag34": {
+      "source": "https://github.com/maidiu/rawlsing/issues/1461#issuecomment-7504410898",
+      "scope": "Source-inspected proposed compositional synthesis only."
+    },
+    "ie": {
+      "source": "https://github.com/maidiu/rawlsing/pull/1452#issuecomment-7504530544",
+      "head": "a4a60c818db574386c91072a906867975f99f646",
+      "scope": "Attributed H48 aggregate matched-arm evidence; exact integrated R52 unverified."
+    },
+    "c29": {
+      "source": "https://github.com/maidiu/rawlsing/pull/1442#issuecomment-7504524187",
+      "head": "c0a08ea74a8b3fb7fb364a2df1cdaf2160ccde93",
+      "run": 47977356180,
+      "failed_job": 147177926576,
+      "scope": "Actual focused normal three failures: WAIT instead of SING; no cause or correction claimed."
+    }
+  },
+  "publication": {
+    "replay": "Two byte-identical corrected local reconstructions, initial edge ancestry refusal and nondeterministic serialization retained.",
+    "drive": "Size and SHA256 metadata match; no full remote byte readback.",
+    "carrier": "ecf497f8d591477738ab5a63ec7d3838337fff17",
+    "hosted": "UNVERIFIED"
+  },
+  "limits": "No current H52 project-free combined proof, C29 success, integrated R52, empirical or protected qualification, independent common acceptance or adequacy promotion. All prior obligations and holds retained. HQ_CURRENTNESS_HOLD full paired PROGRAMMA/authority currentness."
+}

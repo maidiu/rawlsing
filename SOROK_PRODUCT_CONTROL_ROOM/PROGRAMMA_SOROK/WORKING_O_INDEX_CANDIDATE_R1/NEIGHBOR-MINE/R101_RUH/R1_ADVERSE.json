@@ -1,0 +1,10 @@
+{
+  "state": "R1_POSITIVE_FEED_PASSED_NEGATIVE_EXPECTATION_FAILED",
+  "run": 49456783671,
+  "jobs": [
+    152243697475,
+    152243697613
+  ],
+  "positive": "Both modes actual feed nutrition .6208→.7288 and held food 2→1",
+  "negative": "All other three arms select FEED but actual world blocks, not WAIT. Do not erase attempted activity because food unavailable. R2 exact expectation FEED/BLOCKED and no material consumption or nutrition increase."
+}

@@ -1,0 +1,92 @@
+{
+  "cut": "9928a747bbedd0b9af9ac1b5c52a24b396b4aaac",
+  "locked_sources": 85,
+  "results": {
+    "transport": {
+      "exact_aliases": {
+        "options": "situated.candidate_actions",
+        "accessible.cues": "situated.accessible_cues"
+      },
+      "structured_fields": {
+        "practical_options": "FROM_ORDERED_OPTIONS"
+      },
+      "full_bytes": 3982,
+      "alias_wire_packet_bytes": 2414,
+      "structured_wire_packet_bytes": 3213,
+      "wrong_alias": "INVALID_SAME_CALL_ALIAS_PATH",
+      "different_values_not_folded": true,
+      "input_unchanged": true,
+      "scope": "Direct compiler/inverse, not provider tokenization or semantic equivalence."
+    },
+    "profile": {
+      "groups": {
+        "current_experience": {
+          "fields": 1,
+          "canonical_field_bytes": 770
+        },
+        "operative_projection": {
+          "fields": 1,
+          "canonical_field_bytes": 1602
+        },
+        "retained_organization": {
+          "fields": 0,
+          "canonical_field_bytes": 0
+        },
+        "historical_witnesses": {
+          "fields": 0,
+          "canonical_field_bytes": 0
+        },
+        "qualified_offer_fields": {
+          "fields": 0,
+          "canonical_field_bytes": 0
+        },
+        "practical_offer_fields": {
+          "fields": 3,
+          "canonical_field_bytes": 1604
+        },
+        "unclassified": {
+          "fields": 0,
+          "canonical_field_bytes": 0
+        }
+      },
+      "json_framing_bytes": 6,
+      "development_offer_shape": null
+    },
+    "consent_guard": "REMOTE_ACTOR_PSYCHOLOGICAL_DISCLOSURE_NEEDS_EXPLICIT_OPT_IN",
+    "tape": {
+      "wrong_actor": "LAB_TAPE_CONTEXT_MISMATCH",
+      "exact_replay": true,
+      "input_snapshot_unchanged": true,
+      "scope": "Local test capture; not runtime continuation equivalence or actual live model."
+    },
+    "budget": {
+      "snapshot": {
+        "attempts": 2,
+        "wire_bytes": 38,
+        "reserved_nanos": 70,
+        "reported_usage_rate_estimate_nanos": 12,
+        "stopped": true,
+        "pending": false,
+        "billing_guarantee": false
+      },
+      "usage_rejection": "LAB_USAGE_UNKNOWN_OR_ABOVE_DECLARED_CEILING",
+      "retry_refused": "LAB_LIVE_STOPPED",
+      "journal_events": [
+        "RESERVED_BEFORE_SEND",
+        "USAGE_REPORTED",
+        "RESERVED_BEFORE_SEND",
+        "USAGE_REJECTED",
+        "UNCERTAIN_SPEND_STOP"
+      ],
+      "scope": "Fictional declared budget state machine only, no HTTP or billing."
+    },
+    "ledger": {
+      "uncommitted_edit_refused": "UNCOMMITTED_ACTOR_STATE",
+      "events_and_world_unchanged": true,
+      "restore_valid": true,
+      "subsequent_wait": "PERFORMED",
+      "cold_chain_valid": true,
+      "scope": "Actual local owner runtime sourcefree requested WAIT; no proof arbitrary historical forgery impossible, protected/source authority or branch common-root compatibility."
+    }
+  }
+}

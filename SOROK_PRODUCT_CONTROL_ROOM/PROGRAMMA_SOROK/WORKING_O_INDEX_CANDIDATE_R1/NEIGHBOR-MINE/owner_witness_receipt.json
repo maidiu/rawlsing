@@ -1,0 +1,990 @@
+{
+  "cut": "9928a747bbedd0b9af9ac1b5c52a24b396b4aaac",
+  "tree": "04b9f71ad8ce38f17456c6c8b18382ecf4c47883",
+  "locked_sources": 85,
+  "raw_job": 141044881532,
+  "raw_job_checkout": "2026-11-28T16:40:56.5821473Z 9928a747bbedd0b9af9ac1b5c52a24b396b4aaac",
+  "raw_job_test_invocation": "python -c native owner path check; unittest -v test_modern_generation_port_r28 test_joined_generation_r33 test_live_turn_r38 test_rich_formation_r44 test_continuing_life_r52; python -O -m unittest -q same modules",
+  "raw_job_totals": {
+    "normal": {
+      "tests": 51,
+      "seconds": 216.407,
+      "status": "OK"
+    },
+    "optimized": {
+      "tests": 51,
+      "seconds": 218.014,
+      "status": "OK"
+    }
+  },
+  "scope": "Exact source snippets and raw remote job read. No new local P2 execution, no full live model or scientific acceptance. Source test blobs are repository locators not locally hydrated test bytes. Exact observed outcomes from source assertions and raw log output distinguished from local rerun.",
+  "source_pins": {
+    "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/modern_generation_port_r28.py": "f74b64371d03671d458154969deb12d0405899e0",
+    "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/historical_self_organization.py": "6be4834b6c004806a55ddf7818f51edbb14bfa3d",
+    "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py": "6e758b098bd2902d49f780fae37ab64a51c8313f",
+    "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/live_turn_port_r38.py": "e0c2501a66a5f7f3c3436a1ea5c0035c47df26e8",
+    "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/activity.py": "fe195de47fb3e766aaf1fb3698f330b2dca592bc",
+    "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/development.py": "58d1f944a4c788af3c8ac2e733f517f13127936c",
+    "SEAM/NEIGHBORMULCH/neighbor_runtime.py": "cf9063ca7ab501f1ccb9adf38063f873e201ed89",
+    "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/continuing_life_r52.py": "1c868a9b11a4f9fdd752d1209e950933aef71b2d",
+    "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/co_regulation_history.py": "602fbffb793f36f6039333603e1db01d3771d8ca",
+    "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/continuity_clock.py": "178431e89d493381a43165777dba37e60c8aaea0"
+  },
+  "routes": [
+    {
+      "id": "retrospective_to_meal",
+      "test_path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/test_modern_generation_port_r28.py",
+      "test_blob": "cd77bb79045f45bea50bc328b619a5387df82ece",
+      "test": "ModernGenerationCourt.test_retrospective_model_meaning_changes_actual_next_activity",
+      "test_lines": [
+        145,
+        231
+      ],
+      "finding": "Actual five-event bootstrap and three-event cold ordinary checkpoint: prior performed repair/REST, qualifying current private rehearsal and retrospective revision through native admission, then EAT versus WAIT and actual food decrement only in admitted arm. Hypothesis retained as interpretive, excluded from world truth. Two lawful histories, no compulsory revision.",
+      "residual": "No capable live model, arbitrary hypothesis-to-cause or general psychological completeness. Controlled policy supplies significance; compare independently generated meaning and actual admission without target leakage.",
+      "inherited_relations": [
+        "ACTUAL-REL:R87:CONTINUITY:ordered_checkpoint",
+        "ACTUAL-REL:R87:CONTINUITY:interval_to_native_beat"
+      ],
+      "participants": [
+        [
+          "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/modern_generation_port_r28.py",
+          "CheckpointProvider.bind",
+          "bind_prior_receipt"
+        ],
+        [
+          "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/modern_generation_port_r28.py",
+          "ConditionalPolicy.propose",
+          "current_rehearsal_and_formation_candidate"
+        ],
+        [
+          "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/modern_generation_port_r28.py",
+          "ModernDevelopmentOwner.realize",
+          "native_dispatch"
+        ],
+        [
+          "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/historical_self_organization.py",
+          "possible_retrospective_orientation_revisions",
+          "qualified_offer"
+        ],
+        [
+          "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/historical_self_organization.py",
+          "revise_orientation",
+          "admission"
+        ],
+        [
+          "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/historical_self_organization.py",
+          "pre_cue_pressures",
+          "retained_orientation_reader"
+        ],
+        [
+          "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py",
+          "ConstitutiveRuntime.step",
+          "actual_meal_or_wait"
+        ]
+      ],
+      "observations": [
+        {
+          "admit": true,
+          "checkpoints": 3,
+          "events": 8,
+          "later_attempt": "EAT",
+          "local_semantic_tasks": 24,
+          "ordinary_calls": 1,
+          "requests_bytes": 129985,
+          "revision_count": 1,
+          "food_delta": -1
+        },
+        {
+          "admit": false,
+          "checkpoints": 3,
+          "events": 8,
+          "later_attempt": "WAIT",
+          "local_semantic_tasks": 24,
+          "ordinary_calls": 1,
+          "requests_bytes": 126047,
+          "revision_count": 0,
+          "food_delta": 0
+        }
+      ],
+      "evidence_grade": "NAMED_REMOTE_EXECUTION_AT_EXACT_R87_SOURCEFREE_CONTROLLED_TRANSPORT_NOT_NEW_RUN"
+    },
+    {
+      "id": "addressed_lexical_live_afterlife",
+      "test_path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/test_live_turn_r38.py",
+      "test_blob": "a8924f3860a3ddf764e4f376e9a733b8bfb60299",
+      "test": "OneResponseLiveCourt.test_actual_live_lexical_revaluation_cold_selection_and_no_user_replay",
+      "test_lines": [
+        60,
+        109
+      ],
+      "finding": "Listener initially WORK; same words actually SPEAK to listener versus visitor, different typed VOLUNTARILY_ADDRESSED_TO_SELF offer and optional native lexical project revaluation. Cold current-project-course selection REST vs WORK, three actual transport receipts, no duplicate advance. Finite visitor surface excludes private material.",
+      "residual": "Different addressee and qualified receipt, not evidence of real human comprehension or truth. No broad compelled uptake; model callback and priority values controlled.",
+      "inherited_relations": [
+        "ACTUAL-REL:R87:CONTINUITY:one_live_turn_owner",
+        "ACTUAL-REL:R87:performed_lexical_occurrence",
+        "ACTUAL-REL:R87:directional_actor_sign"
+      ],
+      "participants": [
+        [
+          "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/live_turn_port_r38.py",
+          "OneTurnPolicy.propose",
+          "actual_conditional_semantic_policy"
+        ],
+        [
+          "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/modern_generation_port_r28.py",
+          "ConditionalPolicy.propose",
+          "project_course_reader_and_typed_candidate"
+        ],
+        [
+          "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/activity.py",
+          "possible_lexical_project_revaluations",
+          "actual_personal_offer"
+        ],
+        [
+          "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/development.py",
+          "_admit_in_place",
+          "native_project_revision"
+        ],
+        [
+          "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py",
+          "ConstitutiveRuntime.step",
+          "actual_cold_world_action"
+        ],
+        [
+          "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/live_turn_port_r38.py",
+          "LiveTurnSession.after_user_contribution",
+          "no_duplicate_occasion"
+        ],
+        [
+          "SEAM/NEIGHBORMULCH/neighbor_runtime.py",
+          "NeighborEncounter.private_surface",
+          "scoped_visitor_presentation"
+        ]
+      ],
+      "observations": [
+        {
+          "target": "listener",
+          "later": "REST",
+          "local_tasks": 12,
+          "transport_calls": 3,
+          "wire_bytes": 180148
+        },
+        {
+          "target": "visitor",
+          "later": "WORK",
+          "local_tasks": 12,
+          "transport_calls": 3,
+          "wire_bytes": 180124
+        }
+      ],
+      "evidence_grade": "NAMED_REMOTE_EXECUTION_AT_EXACT_R87_SOURCEFREE_CONTROLLED_TRANSPORT_NOT_NEW_RUN"
+    },
+    {
+      "id": "checkpoint_genealogy_choice",
+      "test_path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/test_modern_generation_port_r28.py",
+      "test_blob": "cd77bb79045f45bea50bc328b619a5387df82ece",
+      "test": "ModernGenerationCourt.test_historical_existing_adults_to_birth_and_continuing_child",
+      "test_lines": [
+        257,
+        311
+      ],
+      "finding": "Two separately constructed existing antecedent adults, actual prior PLEDGE_CARE and retained father memory; selected pathway yields BOUND, conditional conception and actual newborn; abstention leaves two adults and later conception/birth nonrealization. Cold continuation retains father memory, child age 3 only in admitted arm. Birth surface does not invent accessible actor receipts.",
+      "residual": "Existing father provided in sourcefree fixture; no proof of required maternal-first historical construction and conditional paternal prior biography/actual whole-survey fidelity. Do not conflate constructor order with lived chronology.",
+      "inherited_relations": [
+        "ACTUAL-REL:R87:CONTINUITY:family_conditionality",
+        "ACTUAL-REL:R87:OTHER:existing_parent_continuity"
+      ],
+      "participants": [
+        [
+          "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py",
+          "ConstitutiveRuntime.initialize_antecedent_adult",
+          "separate_adult_construction"
+        ],
+        [
+          "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py",
+          "ConstitutiveRuntime.register_family_pathways",
+          "source_qualified_path"
+        ],
+        [
+          "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/modern_generation_port_r28.py",
+          "ConditionalPolicy.propose",
+          "conditional_family_selection"
+        ],
+        [
+          "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/modern_generation_port_r28.py",
+          "ModernDevelopmentOwner.family_transition",
+          "native_family_dispatch"
+        ],
+        [
+          "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py",
+          "ConstitutiveRuntime.select_family_intersection",
+          "actual_path_binding"
+        ],
+        [
+          "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py",
+          "ConstitutiveRuntime.admit_family_conception",
+          "conditional_conception"
+        ],
+        [
+          "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py",
+          "ConstitutiveRuntime.realize_family_birth",
+          "actual_child_creation"
+        ],
+        [
+          "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/modern_generation_port_r28.py",
+          "ModernGeneration.advance",
+          "cold_continuation"
+        ]
+      ],
+      "observations": [
+        {
+          "choose": true,
+          "actor_roster": [
+            "father",
+            "mother",
+            "nadia"
+          ],
+          "checkpoints": 3,
+          "initial_adult_constructors": 2,
+          "native_family_stages": [
+            "BOUND",
+            "CONDITIONAL_CONCEPTION_ADMITTED",
+            "CHILD_BORN"
+          ],
+          "ordinary_calls": 1,
+          "surfaces": 7
+        },
+        {
+          "choose": false,
+          "actor_roster": [
+            "father",
+            "mother"
+          ],
+          "checkpoints": 3,
+          "initial_adult_constructors": 2,
+          "native_family_stages": [
+            "ABSTAINED",
+            "NOT_REALIZED_NO_MATCHING_BOUND_PATH",
+            "NOT_REALIZED_NO_MATCHING_BOUND_PATH"
+          ],
+          "ordinary_calls": 1,
+          "surfaces": 7
+        }
+      ],
+      "evidence_grade": "NAMED_REMOTE_EXECUTION_AT_EXACT_R87_SOURCEFREE_CONTROLLED_TRANSPORT_NOT_NEW_RUN"
+    },
+    {
+      "id": "actual_history_live_resume",
+      "test_path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/test_continuing_life_r52.py",
+      "test_blob": "261e374534f2e6aac7b6a953e681272a099bc7f3",
+      "test": "ContinuingLifeCourt.test_cold_actual_family_history_live_resume",
+      "test_lines": [
+        22,
+        86
+      ],
+      "finding": "Actual three historical checkpoints yield Nadia age 100 days; terminal handoff to LIVE; modeled visitor MOVE/three actual actor beats across cold reopening, no repeated exposure; refuse resume while visitor present, actual LEAVE, new historical epoch and child age 170. Exact event prefix conserved; constructors remain mother/father only, native chain valid.",
+      "residual": "Test uses sourcefree child-age fixture with a visitor; therefore does NOT establish real-human adult-only encounter boundary or human access to formative history. No production account, real visitor consent, capable live provider or whole-lifetime continuity.",
+      "inherited_relations": [
+        "ACTUAL-REL:R87:CONTINUITY:generation_live_ancestry",
+        "ACTUAL-REL:R87:OTHER:absent_owner_continuity"
+      ],
+      "participants": [
+        [
+          "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/continuing_life_r52.py",
+          "ContinuingLife.historical_checkpoint",
+          "historical_owner"
+        ],
+        [
+          "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/continuing_life_r52.py",
+          "ContinuingLife.finish_history",
+          "terminal_handoff"
+        ],
+        [
+          "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/continuing_life_r52.py",
+          "ContinuingLife.contribute",
+          "actual_user_contribution"
+        ],
+        [
+          "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/continuing_life_r52.py",
+          "ContinuingLife.present_until",
+          "bounded_present"
+        ],
+        [
+          "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/continuing_life_r52.py",
+          "ContinuingLife.resume_history",
+          "same_native_ancestry"
+        ],
+        [
+          "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/continuing_life_r52.py",
+          "ContinuingLife.private_surface",
+          "scoped_public_reader"
+        ],
+        [
+          "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/modern_generation_port_r28.py",
+          "link_actual_live_interval",
+          "same_root_link"
+        ],
+        [
+          "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/modern_generation_port_r28.py",
+          "validate_actual_live_link",
+          "exact_tail_check"
+        ],
+        [
+          "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/continuing_life_r52.py",
+          "ContinuingLife.generation",
+          "next_epoch"
+        ],
+        [
+          "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py",
+          "ConstitutiveRuntime.verify",
+          "native_chain_verification"
+        ]
+      ],
+      "observations": [
+        {
+          "age_days": 170,
+          "epochs": 2,
+          "historical_calls": 6,
+          "live_calls": 3,
+          "native_events": 37,
+          "operations": 12
+        }
+      ],
+      "evidence_grade": "NAMED_REMOTE_EXECUTION_AT_EXACT_R87_SOURCEFREE_CONTROLLED_TRANSPORT_NOT_NEW_RUN"
+    },
+    {
+      "id": "live_independent_refusal",
+      "test_path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/test_live_turn_r38.py",
+      "test_blob": "a8924f3860a3ddf764e4f376e9a733b8bfb60299",
+      "test": "OneResponseLiveCourt.test_actual_developmental_care_and_independent_refusal_in_one_response",
+      "test_lines": [
+        185,
+        239
+      ],
+      "finding": "Actual care from two actors not yet orientation, child own ORIENT twice acquires separate caregiver relations. Later 100 days and received relief qualify child SIGNAL; independent caregiver policy chooses REFUSE, native result PARTIAL, two actor_attempt tasks within one transport response. No guaranteed fulfillment or substituted Other.",
+      "residual": "Controlled policies, no real human mind or universal ranked regulation law; bodily care-cost conservation adverse remains open.",
+      "inherited_relations": [
+        "ACTUAL-REL:R87:CONTINUITY:one_live_turn_owner",
+        "ACTUAL-REL:R87:REPRO:plural_personal_care"
+      ],
+      "participants": [
+        [
+          "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/live_turn_port_r38.py",
+          "LiveTurnSession.owner_actor_beat",
+          "actual_native_turn"
+        ],
+        [
+          "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/live_turn_port_r38.py",
+          "OneTurnPolicy.peer_tips",
+          "independent_qualified_peer"
+        ],
+        [
+          "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/live_turn_port_r38.py",
+          "OneTurnPolicy.propose",
+          "actor_specific_policies"
+        ],
+        [
+          "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/co_regulation_history.py",
+          "possible_acquired_regulation",
+          "personal_relief_offer"
+        ],
+        [
+          "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/co_regulation_history.py",
+          "admit_co_regulation",
+          "separate_orientation"
+        ],
+        [
+          "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/co_regulation_history.py",
+          "addressed_signal_alternatives",
+          "later_address"
+        ],
+        [
+          "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py",
+          "ConstitutiveRuntime._independent_coactor_plan",
+          "independent_response"
+        ],
+        [
+          "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py",
+          "ConstitutiveRuntime.step",
+          "settled_partial_event"
+        ]
+      ],
+      "observations": [
+        {
+          "actual_coactor_attempt": "REFUSE",
+          "actual_status": "PARTIAL",
+          "calls": 7,
+          "child_attempt": "SIGNAL",
+          "local_attempt_tasks": 2
+        }
+      ],
+      "evidence_grade": "NAMED_REMOTE_EXECUTION_AT_EXACT_R87_SOURCEFREE_CONTROLLED_TRANSPORT_NOT_NEW_RUN"
+    },
+    {
+      "id": "counteroffer_actual_assent",
+      "test_path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/test_continuing_life_r52.py",
+      "test_blob": "261e374534f2e6aac7b6a953e681272a099bc7f3",
+      "test": "ActorCounterofferEpochCourt.test_counteroffer_requires_actual_user_assent_and_actual_later_meeting",
+      "test_lines": [
+        2097,
+        2220
+      ],
+      "finding": "Actual actor counteroffer creates separate pending meeting identity while original due remains 18; new due 21, prior body rest reduced. Wrong original reference refused without world mutation; outsider cannot read. Only fresh actual visitor ACCEPT_COUNTER_MEETING changes accepted commitment, actor unchanged; replay idempotent. Independent actual WORK at clock 17 and wage .25 in both arms; after actual check-in only accepted arm has performed meeting, other expires without user acceptance.",
+      "residual": "Bounded concrete return of control through pending counteroffer, not generic utterance interruption or broad underspecified task compression. No inference that real human understands, consents, enjoys or is obliged; no general causal grace/backdating.",
+      "inherited_relations": [
+        "ACTUAL-REL:R87:ROUTINE:meeting_independent_assent",
+        "ACTUAL-REL:R87:ROUTINE:meeting_work_competition",
+        "ACTUAL-REL:R87:CONTINUITY:generation_live_ancestry"
+      ],
+      "participants": [
+        [
+          "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/continuing_life_r52.py",
+          "ContinuingLife.contribute",
+          "actual_human_act"
+        ],
+        [
+          "SEAM/NEIGHBORMULCH/neighbor_runtime.py",
+          "NeighborEncounter.contribute",
+          "request_identity_and_user_settlement"
+        ],
+        [
+          "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/continuity_clock.py",
+          "meeting_options",
+          "qualified_actor_counteroffer"
+        ],
+        [
+          "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/continuity_clock.py",
+          "qualified_meeting_receipt",
+          "actor_receipt"
+        ],
+        [
+          "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/continuity_clock.py",
+          "perform_meeting_action",
+          "actual_counteroffer"
+        ],
+        [
+          "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/continuity_clock.py",
+          "qualify_counter_acceptance",
+          "fresh_user_assent_guard"
+        ],
+        [
+          "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/continuity_clock.py",
+          "record_counter_acceptance",
+          "separate_world_commitment"
+        ],
+        [
+          "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/continuity_clock.py",
+          "settle_meeting_deadlines",
+          "unaccepted_expiry"
+        ],
+        [
+          "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/continuity_clock.py",
+          "qualify_meeting_checkin",
+          "actual_checkin"
+        ],
+        [
+          "SEAM/NEIGHBORMULCH/neighbor_runtime.py",
+          "NeighborEncounter.own_meetings",
+          "owner_scoped_read"
+        ],
+        [
+          "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/continuing_life_r52.py",
+          "ContinuingLife.resume_history",
+          "independent_absent_work"
+        ]
+      ],
+      "observations": [
+        {
+          "accept": true,
+          "final_clock": 20,
+          "historical_calls": 4,
+          "live_calls": 2,
+          "work_clock": 17,
+          "wage": 0.25,
+          "status": "MEETING_PERFORMED"
+        },
+        {
+          "accept": false,
+          "final_clock": 21,
+          "historical_calls": 4,
+          "live_calls": 1,
+          "work_clock": 17,
+          "wage": 0.25,
+          "status": "ELAPSED_WITHOUT_USER_ACCEPTANCE"
+        }
+      ],
+      "evidence_grade": "NAMED_REMOTE_EXECUTION_AT_EXACT_R87_SOURCEFREE_CONTROLLED_TRANSPORT_NOT_NEW_RUN"
+    },
+    {
+      "id": "present_bounded_no_replay",
+      "test_path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/test_live_turn_r38.py",
+      "test_blob": "a8924f3860a3ddf764e4f376e9a733b8bfb60299",
+      "test": "OneResponseLiveCourt.test_present_polycentric_owner_four_beats_cold_resume_and_no_replayed_exposure",
+      "test_lines": [
+        146,
+        184
+      ],
+      "finding": "Actual authored occasion supports two actual independently selected actor beats then bounded hold; cold reopening completes two further beats to target with speaker/listener separately, no replayed surfaces or calls on repeat. Actual exposure count matches four committed events, not fictional visitor waiting or human comprehension.",
+      "residual": "Fixed mock WAIT policies and modeled temporal target do not establish human-controlled meaningful interruption, independent novel motives or actual multi-person simultaneous attention.",
+      "inherited_relations": [
+        "ACTUAL-REL:R87:CONTINUITY:one_live_turn_owner"
+      ],
+      "participants": [
+        [
+          "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/live_turn_port_r38.py",
+          "LiveTurnSession.bind_neighbor",
+          "bind_actual_owner"
+        ],
+        [
+          "SEAM/NEIGHBORMULCH/neighbor_runtime.py",
+          "NeighborEncounter.continue_present_life_until",
+          "bounded_present_progress"
+        ],
+        [
+          "SEAM/NEIGHBORMULCH/neighbor_runtime.py",
+          "NeighborEncounter.independent_actor_beat",
+          "native_independent_beat"
+        ],
+        [
+          "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/live_turn_port_r38.py",
+          "LiveTurnSession._run",
+          "one_event_receipt"
+        ],
+        [
+          "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/live_turn_port_r38.py",
+          "LiveAttemptCustody.reserve",
+          "before_provider_attempt"
+        ],
+        [
+          "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/live_turn_port_r38.py",
+          "LiveAttemptCustody.receipts",
+          "readback_no_duplicate"
+        ]
+      ],
+      "observations": [
+        {
+          "actor_roster": [
+            "listener",
+            "speaker"
+          ],
+          "beats": 4,
+          "per_mode_actual_exposures": 4,
+          "transport_calls": 4
+        }
+      ],
+      "evidence_grade": "NAMED_REMOTE_EXECUTION_AT_EXACT_R87_SOURCEFREE_CONTROLLED_TRANSPORT_NOT_NEW_RUN"
+    },
+    {
+      "id": "foreign_live_policy_hold",
+      "test_path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/test_live_turn_r38.py",
+      "test_blob": "a8924f3860a3ddf764e4f376e9a733b8bfb60299",
+      "test": "OneResponseLiveCourt.test_actual_authored_occasion_and_foreign_policy_hold_no_retry",
+      "test_lines": [
+        110,
+        145
+      ],
+      "finding": "Invalid foreign visitor policy refused without native ledger transition; one transport attempt remains HELD_OWNER_OR_PROVIDER, cold retry refused. Valid arm commits one independent actor event, private content excluded, same occasion repeated produces no second transport or native event.",
+      "residual": "Exact fixture failure discipline, not arbitrary provider outage restoration or generalized recovery authority.",
+      "inherited_relations": [
+        "ACTUAL-REL:R87:CONTINUITY:one_live_turn_owner",
+        "ACTUAL-REL:R87:CONTINUITY:operator_ambiguity_hold"
+      ],
+      "participants": [
+        [
+          "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/live_turn_port_r38.py",
+          "LiveTurnSession.after_user_contribution",
+          "occasion_identity"
+        ],
+        [
+          "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/live_turn_port_r38.py",
+          "LiveTurnSession._run",
+          "native_commit_or_hold"
+        ],
+        [
+          "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/live_turn_port_r38.py",
+          "OneTurnPolicy.propose",
+          "foreign_actor_policy_gate"
+        ],
+        [
+          "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/live_turn_port_r38.py",
+          "LiveAttemptCustody.reserve",
+          "attempt_reservation"
+        ],
+        [
+          "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/live_turn_port_r38.py",
+          "LiveAttemptCustody.update",
+          "held_disposition"
+        ],
+        [
+          "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/live_turn_port_r38.py",
+          "LiveAttemptCustody.receipts",
+          "cold_disposition_reader"
+        ]
+      ],
+      "observations": [
+        {
+          "valid_policy": true,
+          "transport_calls": 1,
+          "new_native_events": 1,
+          "retry": "ALREADY_ADVANCED_AFTER_USER_OCCASION"
+        },
+        {
+          "valid_policy": false,
+          "transport_calls": 1,
+          "new_native_events": 0,
+          "retry": "LIVE_PREVIOUS_ATTEMPT_REQUIRES_DISPOSITION"
+        }
+      ],
+      "evidence_grade": "NAMED_REMOTE_EXECUTION_AT_EXACT_R87_SOURCEFREE_CONTROLLED_TRANSPORT_NOT_NEW_RUN"
+    },
+    {
+      "id": "operator_ambiguous_no_retry",
+      "test_path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/test_continuing_life_r52.py",
+      "test_blob": "261e374534f2e6aac7b6a953e681272a099bc7f3",
+      "test": "ContinuingLifeCourt.test_failed_checkpoint_and_unreconciled_native_write_do_not_replay",
+      "test_lines": [
+        87,
+        117
+      ],
+      "finding": "Unreconciled external native transition holds historical owner before provider call; explicit ambiguous provider OSError leaves native events unchanged but one attempt recorded HELD. Cold reopening refuses another checkpoint without reconciliation; no free retry.",
+      "residual": "Not full external billing, repair/reconciliation policy or arbitrary branch ancestry proof.",
+      "inherited_relations": [
+        "ACTUAL-REL:R87:CONTINUITY:operator_ambiguity_hold"
+      ],
+      "participants": [
+        [
+          "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/continuing_life_r52.py",
+          "ContinuingLife.ready",
+          "native_anchor_gate"
+        ],
+        [
+          "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/continuing_life_r52.py",
+          "ContinuingLife.reserve",
+          "operation_custody"
+        ],
+        [
+          "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/continuing_life_r52.py",
+          "ContinuingLife.execute",
+          "ambiguity_classification"
+        ],
+        [
+          "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/continuing_life_r52.py",
+          "ContinuingLife.historical_checkpoint",
+          "guarded_owner_entry"
+        ],
+        [
+          "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/continuing_life_r52.py",
+          "ContinuingLife.status",
+          "cold_hold"
+        ],
+        [
+          "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/modern_generation_port_r28.py",
+          "CheckpointProvider.call",
+          "actual_provider_attempt"
+        ]
+      ],
+      "observations": [
+        {
+          "unreconciled_provider_calls": 0,
+          "ambiguous_provider_calls": 1,
+          "native_events_changed": false,
+          "retry": "LIFE_AMBIGUOUS_OPERATION"
+        }
+      ],
+      "evidence_grade": "NAMED_REMOTE_EXECUTION_AT_EXACT_R87_SOURCEFREE_CONTROLLED_TRANSPORT_NOT_NEW_RUN"
+    }
+  ],
+  "comparisons": [
+    {
+      "leaf": "CO-A:CO-A-R127.C02",
+      "expected_version": "5db95b4df8dab3b48108443164edf1a031a6ed5cf6a2ddd360fd3b65ae62dc30",
+      "statement": "Retrospective meaning may be rejected, narrowed, actor-specific or held",
+      "route": "retrospective_to_meal",
+      "grade": "PARTIAL",
+      "remaining": "Actual admission/nonadmission contrast; not every narrowing or holding operation."
+    },
+    {
+      "leaf": "CO-A:CO-A-R127.C04",
+      "expected_version": "84dd29ecb593fdd29ae6827bee8d230c7607e49341e4f98abf9e8ec49865b386",
+      "statement": "Do not enforce hypothetical response from unadmitted interpretation",
+      "route": "retrospective_to_meal",
+      "grade": "PARTIAL",
+      "remaining": "Admitted arm actual EAT, declined WAIT; controlled policy, not general non-compulsion."
+    },
+    {
+      "leaf": "CO-B:B-CO-R162.02",
+      "expected_version": "832b88c1b744a796695af485a16b78e19e5871d6cc12cf24c22d1a5dd4d23286",
+      "statement": "Allow refused, narrowed, actor-specific or held meaning",
+      "route": "retrospective_to_meal",
+      "grade": "PARTIAL",
+      "remaining": "Optional actor-specific revision vs none; no full refusal/narrowing law."
+    },
+    {
+      "leaf": "CO-B:B-CO-R162.03",
+      "expected_version": "6ca27b9e374e969db8853134f7f2e2cd20ac9b99e201858f3a66b4a37a869e9d",
+      "statement": "Actual realization uses admitted organization and independently changed world, nonperformance/timing/null",
+      "route": "retrospective_to_meal",
+      "grade": "PARTIAL",
+      "remaining": "Actual food consequence after admission and lawful WAIT; not whole situated course."
+    },
+    {
+      "leaf": "CO-B:B-CO-R162.04",
+      "expected_version": "edc31829dd707cc0ca2f8fc42df875e9b363fc69f2f91dadded09f53beeeb0f1",
+      "statement": "Do not force prospective hypothesized response if prior candidate unadmitted",
+      "route": "retrospective_to_meal",
+      "grade": "PARTIAL",
+      "remaining": "No unadmitted meal in matched test; wider future action alternatives held."
+    },
+    {
+      "leaf": "CO-A:CO-A-R110.C02",
+      "expected_version": "fa0493b8a5ec841c97d02ca20e9b76fb6369854519a5cd3f4e8636ef9b141e5b",
+      "statement": "Psychic life not confined to semantic sampling boundaries",
+      "route": "actual_history_live_resume",
+      "grade": "PARTIAL",
+      "remaining": "Actual owner life across multiple checkpoints and live interval; no continuous unobserved psychic validity inferred."
+    },
+    {
+      "leaf": "CO-A:CO-A-R110.C03",
+      "expected_version": "dadf5ba9efb9df67ba7b70190651cf9db89de14e316b8408fff336130e1dd26e",
+      "statement": "Interval may refunction existing powers without new formation",
+      "route": "retrospective_to_meal",
+      "grade": "UNASSESSED",
+      "remaining": "Fixture optional revision, does not isolate interval-only refunctioning without formation."
+    },
+    {
+      "leaf": "CO-A:CO-A-R106.C01",
+      "expected_version": "791f2767960810b1d10d017315d60e2a972a5b3e4136871cecb082d514b881d1",
+      "statement": "Constructor order differs from lived chronology",
+      "route": "checkpoint_genealogy_choice",
+      "grade": "PARTIAL",
+      "remaining": "Two antecedent adults then conditional family pathway; required mother-first constructive chronology not established."
+    },
+    {
+      "leaf": "CO-A:CO-A-R106.C03",
+      "expected_version": "5bd288cd10d2e815deebc570fa3e1a839dc4bca68f92b13e9565b8e23913c5e4",
+      "statement": "Father already exists chronologically and both histories constrain encounter, prior children, commitments and conception",
+      "route": "checkpoint_genealogy_choice",
+      "grade": "PARTIAL",
+      "remaining": "Prior father lives and memory retained; no full prior children/commitments or conditional paternal generation."
+    },
+    {
+      "leaf": "CO-A:CO-A-R106.C04",
+      "expected_version": "ce38fbf06f8e74e82907ffafc1ff8367435d25a6cbb7c51de194b7808b35d92e",
+      "statement": "Reject impossible/contradictory pairing rather than tidy household",
+      "route": "checkpoint_genealogy_choice",
+      "grade": "PARTIAL",
+      "remaining": "Abstention yields no path, no child; impossible pairing not fully varied."
+    },
+    {
+      "leaf": "CO-A:CO-A-R106.C05",
+      "expected_version": "7a4f59cc95dff9f7485a0eb6951a90e06f82f340c111955dc0f520294fbd1b2b",
+      "statement": "Joint pre-birth years are actual continuing activities with separate histories, not average household",
+      "route": "checkpoint_genealogy_choice",
+      "grade": "PARTIAL",
+      "remaining": "Actual earlier pledge and separate father memory; no joint prebirth years."
+    },
+    {
+      "leaf": "CO-A:CO-A-R106.C06",
+      "expected_version": "7c3dbb03a56b4dc0e1e0a876837f97c791dc1bc02267978484d444dc9c44c686",
+      "statement": "Parents separately developed before actual encounter",
+      "route": "checkpoint_genealogy_choice",
+      "grade": "UNASSESSED",
+      "remaining": "Both adults exist; separately lived preencounter histories not generated from actual independent trajectory here."
+    },
+    {
+      "leaf": "CO-A:CO-A-R106.C07",
+      "expected_version": "469f556af44c99a8fb33c17bb09be5584ce24438eebe3c1d77aa3c71dbac9149",
+      "statement": "Parent encounter and marriage require feasible shared history through actual resources, attraction/conflict, time, family and institutional opportunities",
+      "route": "checkpoint_genealogy_choice",
+      "grade": "UNASSESSED",
+      "remaining": "Declared fictional qualified route, no full attraction/conflict/kin/institutionally contingent encounter."
+    },
+    {
+      "leaf": "CO-A:CO-A-R106.C08",
+      "expected_version": "f7c47b654fe2562d9ccad0777ef6a3fee7429106b1a47e791506d0bf81883e1e",
+      "statement": "Parents possess separate models and continue outside child",
+      "route": "checkpoint_genealogy_choice",
+      "grade": "PARTIAL",
+      "remaining": "Retained independent father memory and no-child trajectory; separate models and life beyond child not fully tested."
+    },
+    {
+      "leaf": "CO-B:B-CO-R147.01",
+      "expected_version": "dfe6ec8eb2d3348456af73fdf6288d96a241db19db57f9a59378b46639ae3ddc",
+      "statement": "Mandatory mother-first constructive generation for intended Rawlsing entrance, distinct from lived chronology; father already exists historically.",
+      "route": "checkpoint_genealogy_choice",
+      "grade": "UNASSESSED",
+      "remaining": "Existing father and conditional birth not mother-first constructive back-generation."
+    },
+    {
+      "leaf": "CO-B:B-CO-R147.07",
+      "expected_version": "9c30f2c2a61c986b207db7597411ad976eeba5c48114434940fdf4643cd693ab",
+      "statement": "Household reproduction actual work, care, negotiation and institutional constraint",
+      "route": "checkpoint_genealogy_choice",
+      "grade": "UNASSESSED",
+      "remaining": "Actual pledge is not all household work/care/negotiation/institution."
+    },
+    {
+      "leaf": "CO-B:B-CO-R147.08",
+      "expected_version": "2da60e042169581cd53824a257a1f0436c83a34b909f4f5575a096802cb58e90",
+      "statement": "Actual encounter made possible by resources, attraction/conflict, time, kin and institutions, not compatible profiles",
+      "route": "checkpoint_genealogy_choice",
+      "grade": "UNASSESSED",
+      "remaining": "Registered route not full situated relational encounter genesis."
+    },
+    {
+      "leaf": "NEIGHBOR-A:NEI-A-R042.C05",
+      "expected_version": "b55ab0887efb70b5490507e10ed7b7c447a3239fe2a3f52e2d126798ec9ca299",
+      "statement": "Adult and child evidence, resolution and time ordering differ before convergence into the same continuing material-relational psychology; neither entrance is a fully readable personality.",
+      "route": "actual_history_live_resume",
+      "grade": "PARTIAL",
+      "remaining": "Historical child and actual modeled live visitor same continuing owner; distinct entrance evidentiary warrant not full."
+    },
+    {
+      "leaf": "NEIGHBOR-B:NB-R052.C4",
+      "expected_version": "3f3906a1711b68d9093657206038d0ddf8dbdeaf13c987900fcc60b2233cc306",
+      "statement": "Adult and child entrance require different historical evidence and resolution while remaining the same continuing kind of psychology.",
+      "route": "actual_history_live_resume",
+      "grade": "PARTIAL",
+      "remaining": "Cold historical/live identity demonstrated, different adult/child evidence and source authority not complete."
+    },
+    {
+      "leaf": "NEIGHBOR-B:NB-R052.C6",
+      "expected_version": "184cc2383e8675a8b2cd5fd7e57b8f15ddb33c8e5a7843943c4293e65ab5eb32",
+      "statement": "The actual human user never encounters Nadia as a child; the generated childhood history and continuing human-facing adult life are distinct historical domains.",
+      "route": "actual_history_live_resume",
+      "grade": "UNASSESSED",
+      "remaining": "Actual sourcefree fixture permits modeled visitor when child 100 days; cannot infer product adult-only human boundary. Need actual product gate and authority, not remove fixture."
+    },
+    {
+      "leaf": "NEIGHBOR-B:NB-R052.C7",
+      "expected_version": "0eeca463095ecc52233c755e47aa6d560e8deb6a669e01406e8898663d3f5035",
+      "statement": "Childhood history can remain causally operative in adult encounters and become partially known through actual qualified evidence, testimony or present activity, without direct human entry into the formative domain.",
+      "route": "actual_history_live_resume",
+      "grade": "UNASSESSED",
+      "remaining": "Prefix conservation not qualified adult testimony or formative-history access."
+    },
+    {
+      "leaf": "NEIGHBOR-B:NB-R036.C5",
+      "expected_version": "718ecc2047339c511c0399ca195ac4f821cdf3980139bd2d0f2006c25b70f010",
+      "statement": "When real materially consequential alternatives have not been selected, return control to the human before committing an outcome.",
+      "route": "counteroffer_actual_assent",
+      "grade": "PARTIAL",
+      "remaining": "Concrete actual pending alternative waits for fresh user assent; generic practical consequential choices held."
+    },
+    {
+      "leaf": "CO-A:CO-A-R133.C04",
+      "expected_version": "1e61b9382076dd220b2b23baa806057785f3799c2842441d5e7ff6c336454a44",
+      "statement": "Return control at salient forks without drama quota",
+      "route": "counteroffer_actual_assent",
+      "grade": "PARTIAL",
+      "remaining": "Concrete meeting choice returned; general salient conversational/practical fork held."
+    },
+    {
+      "leaf": "CO-B:B-CO-R169.03",
+      "expected_version": "b135c99ad7870fb5d484bdfc47e67351cfe1706ca21cfea57590a2c9f3ac286c",
+      "statement": "Return control at consequential forks, no drama quota",
+      "route": "counteroffer_actual_assent",
+      "grade": "PARTIAL",
+      "remaining": "Concrete meeting counteroffer, not general no drama quota."
+    },
+    {
+      "leaf": "NEIGHBOR-B:NB-R107.C1",
+      "expected_version": "bd7078ca44490ecd9e761ae9be75d8ebe3717b9e43962953a8ff23237b65b80d",
+      "statement": "A human may decline or counteroffer before an appointment binds.",
+      "route": "counteroffer_actual_assent",
+      "grade": "PARTIAL",
+      "remaining": "Human acceptance vs no assent distinguished; human counteroffer/decline interface not fully established here."
+    },
+    {
+      "leaf": "NEIGHBOR-B:NB-R039.C5",
+      "expected_version": "76ef5f383373214b63cfdd90ed69d6c3b7e0fe0554aedd46e43c2c070fbe54ef",
+      "statement": "Return human control at a meaningful conversational fork rather than fabricate complete speech and guaranteed satisfying response.",
+      "route": "present_bounded_no_replay",
+      "grade": "UNASSESSED",
+      "remaining": "Bounded present progression is not meaningful conversational floor handback."
+    },
+    {
+      "leaf": "NEIGHBOR-A:NEI-A-R031.C03",
+      "expected_version": "964a891d91c36b59c108675c0642b040515820d32220f4db13f1f5e1a5548be9",
+      "statement": "Only actually uttered portion before interruption becomes public event eligible for actor receipt; unspoken remainder is not heard or remembered.",
+      "route": "addressed_lexical_live_afterlife",
+      "grade": "UNASSESSED",
+      "remaining": "Actual same spoken words not test of unspoken remainder after interruption."
+    },
+    {
+      "leaf": "CO-A:CO-A-R126.C04",
+      "expected_version": "3a725c3d4bc58aad1b9de6fbdee216d1558fc72ac197210963bc803819be3637",
+      "statement": "Reconstitution cannot edit past, grant retrospective knowledge to earlier actor, or erase earlier affect and competing interpretations",
+      "route": "retrospective_to_meal",
+      "grade": "PARTIAL",
+      "remaining": "World excludes interpretation and cold native chain valid; general no retroactive access/affect erasure not fully contrasted."
+    },
+    {
+      "leaf": "CO-A:CO-A-R146.C04",
+      "expected_version": "aeffb6fe8d0e5dc8bcd0cf9f15657fb8bc5be687defdfb83523d13d8fae9415a",
+      "statement": "Same act may have divergent histories/afterlives, changed history may be inoperative until relevant opportunity",
+      "route": "addressed_lexical_live_afterlife",
+      "grade": "PARTIAL",
+      "remaining": "Same words, different addressed and later actual action; deferred relevance and broader histories not complete."
+    },
+    {
+      "leaf": "CO-B:B-CO-R106.02",
+      "expected_version": "98eb3b752dbd7860e0c00a1eb90f4f52d9e18a7cfc3a0ecb1600f4a68fcae587",
+      "statement": "Require each node claimed as acquired organization to have actually arisen through actor-specific lived history; sampled category or analyst reading is insufficient.",
+      "route": "live_independent_refusal",
+      "grade": "PARTIAL",
+      "remaining": "Actor-specific care followed by actual own orientation; not each acquired organization generally."
+    }
+  ],
+  "residuals": [
+    {
+      "id": "parent_entrance_historical_authority",
+      "leaves": [
+        "CO-A:CO-A-R106.C01",
+        "CO-A:CO-A-R106.C03",
+        "CO-A:CO-A-R106.C04",
+        "CO-A:CO-A-R106.C05",
+        "CO-A:CO-A-R106.C06",
+        "CO-A:CO-A-R106.C07",
+        "CO-A:CO-A-R106.C08",
+        "CO-B:B-CO-R147.01",
+        "CO-B:B-CO-R147.07",
+        "CO-B:B-CO-R147.08"
+      ],
+      "remaining": "Existing conditional birth owner positive; acquire and assess actual mother-first abduction, separately lived father history, consequential independent prior obligations and qualified target separation. B15 RED preserved; actual PYAT authority held."
+    },
+    {
+      "id": "adult_only_user_and_control_return",
+      "leaves": [
+        "CO-A:CO-A-R110.C02",
+        "NEIGHBOR-A:NEI-A-R042.C05",
+        "NEIGHBOR-B:NB-R052.C4",
+        "NEIGHBOR-B:NB-R052.C6",
+        "NEIGHBOR-B:NB-R052.C7",
+        "NEIGHBOR-B:NB-R036.C5",
+        "CO-A:CO-A-R133.C04",
+        "CO-B:B-CO-R169.03",
+        "NEIGHBOR-B:NB-R107.C1",
+        "NEIGHBOR-B:NB-R039.C5"
+      ],
+      "remaining": "Retain concrete fresh assent and exact bounded historical continuity. Establish product adult-only gate separately from child-age sourcefree fixture, actual interruption/floor and broad consequential choices return human control without fictional consent."
+    },
+    {
+      "id": "capable_semantic_construction_afterlife",
+      "leaves": [
+        "CO-A:CO-A-R127.C02",
+        "CO-A:CO-A-R127.C04",
+        "CO-B:B-CO-R162.02",
+        "CO-B:B-CO-R162.03",
+        "CO-B:B-CO-R162.04",
+        "CO-A:CO-A-R110.C03",
+        "NEIGHBOR-A:NEI-A-R031.C03",
+        "CO-A:CO-A-R126.C04",
+        "CO-A:CO-A-R146.C04",
+        "CO-B:B-CO-R106.02"
+      ],
+      "remaining": "Reuse qualified actual owner dispatch and optional admission/independent refusal; demonstrate capable source-authorized model construction, selected nonformation, truthful actor/public distinction, actual later material consequences beyond controlled policies. Do not relabel byte fidelity as semantic adequacy."
+    }
+  ]
+}

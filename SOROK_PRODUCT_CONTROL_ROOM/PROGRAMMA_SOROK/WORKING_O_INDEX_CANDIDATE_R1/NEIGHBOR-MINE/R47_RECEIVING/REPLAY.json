@@ -1,0 +1,67 @@
+{
+  "kind": "NAHAG_R47_NATIVE_CANDIDATE_RECEIVING_REPLAY",
+  "predecessor": {
+    "manifest": "4cdb4aa9aa915f53454cbfb053067cb0c0671a4ea8b15083bf309ec9053a3b61",
+    "archive": "acc66a5046db3ec3fec91e17138664431b56d71b54af68334188552b2d386108",
+    "carrier_commit": "2eb66d7e7750af1348573cffeb463a0bd4176f1a",
+    "replay_verified_run": 48915333626
+  },
+  "inputs": [
+    {
+      "name": "apply_r47.py",
+      "blob": "5feb74c26c42b0c507650df35d647693af4ca9d2",
+      "bytes": 16281,
+      "sha256": "91732f3bca66926e78f81c4a74a96e7fbb06b49fff799f7bd9a80b09a3208372"
+    },
+    {
+      "name": "NAHAG_R47_receipt.json",
+      "blob": "56ead71aadb3df06d4426d606af58d74e52385e3",
+      "bytes": 29684,
+      "sha256": "4703a903552ee41eb66125998a93b1631e9d0adfd42360a9a5a8dfaf85ec107c"
+    },
+    {
+      "name": "MINE_B_R2C_PLURAL_CARE_EXECUTED.zip",
+      "blob": "46c735c901330456ae6c8726755ebb3c14a9f798",
+      "bytes": 13941,
+      "sha256": "00cb478d813ace7d68da13403aa1bca6dc70f9e4eed259ea2d81728d0c2dbd59"
+    },
+    {
+      "name": "MINE_B_R2D_E_LATER_STATEMENT_EXECUTED.zip",
+      "blob": "f9651d9a4fa67de2328b2923eed6489e21b7dced",
+      "bytes": 22382,
+      "sha256": "0c3198cd0bcb8a95a6066c0446e57e01aeca6552e7210f828b9aa83684641cb0"
+    },
+    {
+      "name": "MINE_B_R2F_HB185A_HA2_JOIN_EXECUTED.zip",
+      "blob": "f698d9434437bf6d8828bfe18fa8c6cd682feec0",
+      "bytes": 32207,
+      "sha256": "6301570b52f7e582f6bd25de62ef3f5001b75df56902d779eaaf96e6fb713335"
+    },
+    {
+      "name": "MINE_B_R2G_HB189_WIDER_JOIN_EXECUTED.zip",
+      "blob": "0d5a22443216a67c65de184801c277dad21516dc",
+      "bytes": 16829,
+      "sha256": "7c5abf2606df39718742b2e2907090b05cc2dcf961b72c346f65b84fd2a71515"
+    },
+    {
+      "name": "MINE_B_R2H_OWN_LIVED_RECEIPT_EXECUTED.zip",
+      "blob": "f4ed7105243e27e1e870ba6f50010ae4b7a3fb93",
+      "bytes": 7297,
+      "sha256": "cade5faf5b77dafe57300abaf6972479b48a6c62263de504c3f512ec9b6449a1"
+    }
+  ],
+  "runtime": {
+    "python": "3.13.5",
+    "sqlite": "3.46.1",
+    "zlib": "1.3.1"
+  },
+  "output": {
+    "archive_sha256": "8e21adbd43bde9f7251d36b522c8c07cea52adbff922f3e1903553e4d8d59d0e",
+    "archive_bytes": 204997566,
+    "manifest_sha256": "f52cf340b72ebd4a01261c1ad778bfe41b8d3a5cb099abe4107ce6d9696f3cc1",
+    "db_sha256": "8ef9c94cb41116f90a8e92dd22f1cb713c223d43972db938cc098b3540313b7a",
+    "db_bytes": 159903744,
+    "payloads": 1352
+  },
+  "scope": "Actual local native candidate transaction, not selected. B's detached executed source banks authenticated, not full A independent rerun except prior R2c. Native grade, historical rows, and protected authority conserved."
+}

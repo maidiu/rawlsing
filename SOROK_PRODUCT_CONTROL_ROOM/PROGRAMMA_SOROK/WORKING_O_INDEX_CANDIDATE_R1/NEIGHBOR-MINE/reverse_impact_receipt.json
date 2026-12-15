@@ -1,0 +1,42 @@
+{
+  "db": "54530cfe18def4a0f503556eae8ee781ac659bf08fd39e6727e83ae5866569e2",
+  "test_file": "test_neighbor_mine_reverse_impact.py",
+  "test_result": "2 unittest methods PASS (fixture and actual cold CLI/DB controls)",
+  "test_log": "..\n----------------------------------------------------------------------\nRan 2 tests in 4.877s\n\nOK\n",
+  "exact_query_counts": {
+    "REL:R87:G4_B31_RECOVERY:trust": {
+      "actual_context": 0,
+      "correspondence": 10,
+      "transformations": 3,
+      "shared_relationships": 2,
+      "interfront_dependencies": 4,
+      "held": 0
+    },
+    "ACTUAL-REL:R87:RELATIONAL_POWERS:trust": {
+      "actual_context": 0,
+      "correspondence": 7,
+      "transformations": 1,
+      "shared_relationships": 3,
+      "interfront_dependencies": 4,
+      "held": 0
+    },
+    "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/constitution.py::_positive_reachability": {
+      "actual_context": 5,
+      "correspondence": 70,
+      "transformations": 5,
+      "shared_relationships": 3,
+      "interfront_dependencies": 3,
+      "held": 0
+    },
+    "TRANSFORMATION:R87:RELATIONAL_POWERS:trust": {
+      "actual_context": 0,
+      "correspondence": 0,
+      "transformations": 1,
+      "shared_relationships": 3,
+      "interfront_dependencies": 4,
+      "held": 0
+    }
+  },
+  "scope": "native read-only explicit paths, no causal inference; no organism or independent acceptance",
+  "limitations": "group-scoped deferred_mulch retained; separate constructional_reverse_impact; version-divergent routes held; bounded explicit context traversal, not exhaustive causal dependence; original registry authentication unchanged; raw path is ACTUAL:<path>[::symbol] identity."
+}

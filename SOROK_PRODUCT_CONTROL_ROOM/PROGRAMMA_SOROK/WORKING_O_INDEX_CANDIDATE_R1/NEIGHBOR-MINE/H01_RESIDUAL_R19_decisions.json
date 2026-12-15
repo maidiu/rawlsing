@@ -1,0 +1,185 @@
+{
+  "sources": {
+    "MI": {
+      "file": "R19_HISTORICAL_RECEIVING.zip",
+      "sha256": "93fb241b18ecb0a0c1a6e089513e281bbcbb5dc0c4173c14a832e9449c0e2040",
+      "manifest": "MANIFEST.json",
+      "count": 1
+    }
+  },
+  "contexts": {
+    "WORLD": {
+      "id": "REL:R87:CONSTRUCTION:H01_R19:WORLD",
+      "title": "Historical demand to durable admission and actual S46 consumption",
+      "actual": "Original protected receiving #907 tested cut cb998b7d: 93 MI tests pass, 2 independent repair tests pass, 63 inherited P4/P5/P6 and MII/MIII consumer tests pass; all four jobs green. Current protected cut exact 969 owner/consumer files unchanged. Owner, admission, provider, runtime and activity persisted exact target, job/packet, root/branch, chronological parent and readset. Actual S46 work held without depth, resumed once after compatible admission, wrong place/root and incompatible values refused; recovery and source severance tests run in historical suite. Independent source-time/invalidation tests verified. No fresh local full closure; R17 missing dependency remains adverse. No claim H01 current route calls MI.",
+      "basis": [
+        "REL:R87:CONSTRUCTION:H01_R17:HISTORY",
+        "REL:R87:CONSTRUCTION:H01_R16:INSTITUTION",
+        "TRANSFORMATION:R87:EXTERNAL_HISTORY:outbox",
+        "TRANSFORMATION:R87:EXTERNAL_HISTORY:activity"
+      ],
+      "source_keys": [
+        "MI"
+      ],
+      "mulch_group": {
+        "distinct_powers": [
+          "durable demand and outbox",
+          "typed qualified admission",
+          "exact source requalification",
+          "independent actual activity",
+          "cold recovery",
+          "scope isolation"
+        ],
+        "existing_owners": "HistoricalWorld, runtime.run_once, activity.produce_activity_requirement/dispatch_activity_requirement/advance_independent_activity, P4/S46; current H01 material owner and CO/NEIGHBOR",
+        "minimum_next_construction": "Bind current actual material need and unresolved slot to existing MI owner, exact same-world source and clock; consume through ordinary current material settlement with absent/incompatible/restore/crash contrast, not a direct special test-only consumer.",
+        "scope": "Historical hosted execution recovered at exact tested source, byte-identical 969-path owner/consumer scope in current protected PRE-MAIN. H01 integration remains separate."
+      }
+    },
+    "BOUNDARY": {
+      "id": "REL:R87:CONSTRUCTION:H01_R19:BOUNDARY",
+      "title": "Independent world condition, personal access and human-facing controls",
+      "actual": "Exact historical MI composite includes joined gaze differential: bench/mug corrected attention yields identical actual world/event/interval/store head and distinct presented detail. P5/P6 actual inspection admits only physical projection, unavailable target refused. Inherited test_mii suite executed in 63-pass consumer court: user derivative label does not alter actor packet/action, adaptive learning explicit, stop/export/reset/correction and explicit user target override; profile controls leave world ledger unchanged. P6 CLI not a deployed commercial product; no engagement, rewards, payments, retention or product success evidence.",
+      "basis": [
+        "REL:R87:CONSTRUCTION:H01_R17:LIVE",
+        "REL:R87:CONSTRUCTION:H01_R16:EXPRESSION",
+        "TRANSFORMATION:R87:B22_SPEAKABILITY:independent_selection_not_optimization"
+      ],
+      "source_keys": [
+        "MI"
+      ],
+      "mulch_group": {
+        "distinct_powers": [
+          "objective historical fact",
+          "actual inspection",
+          "actor-local knowledge",
+          "viewer derivative",
+          "explicit human control",
+          "noncommodification policy"
+        ],
+        "existing_owners": "P5/P6 situated experience, MII profile and control, actual historical world owner; current product and governance owners",
+        "minimum_next_construction": "Recruit user/actor separation and explicit controls in current guarded live-turn entrypoint; verify actual shell incentives, no achievement/collectible/revenue dependency/retention feedback; explicit human choice/exit and measurement independent of emotional change.",
+        "scope": "Historical hosted execution recovered at exact tested source, byte-identical 969-path owner/consumer scope in current protected PRE-MAIN. H01 integration remains separate."
+      }
+    }
+  },
+  "decisions": [
+    [
+      "EXTERNAL_HISTORY:outbox",
+      "partial",
+      [
+        "WORLD"
+      ],
+      "Original MI durable owner and actual hosted sourcefree court recovered; prior source-static uncertainty narrowed. Real surface/outbox same checkpoint, worker wakes after foreground commit, separate model candidate before owner admission, source-time/root/branch/readset guards, bounded idle/causal work and restored source replay qualified by original 93-test suite and independent repair. Exact five source blobs in current protected scope; R17 full owner imports still failed locally.",
+      "Do not reimplement historical outbox. Connect current H01 actual world identity, unresolved slot authority, causal demand and existing durable owner using exact compatible parent and readset. Keep typed H0 versus experimental H1 versus H2/H3 and model guess distinct; no automatic actor knowledge. Test on modern owner with actual wake, restart, requalification, stale/foreign and no-work alternatives. No root/all-fork authority or live provider claim."
+    ],
+    [
+      "EXTERNAL_HISTORY:activity",
+      "partial",
+      [
+        "WORLD",
+        "BOUNDARY"
+      ],
+      "Recovered original actual historical P4/S46 ordinary dispatch court at exact sourcefree tested cut: missing compatible depth HELD; worker admission resumes work once; incompatible value, wrong place/root, failed proposal, forged requirement and ambiguous interval held; exact source restoration/recovery and branch isolation; no inspection needed. Joined reader/gaze and inherited consumer suite pass at old exact cut.",
+      "Reuse existing activity requirement producer, dispatch, consumption and recovery rather than a second engine. Bind modern selected material operation to exact current actor/place/resource/clock/parent, current world owner and admitted historical condition. Settle actual material effect and separate personal receipt/reconstitution. Test same input with unavailable, incompatible, restored, repeated and wrong-root conditions and crash/no duplicate; extend beyond fixture A/serviceability. Do not turn held external fact into psychic incapacity."
+    ],
+    [
+      "B22_SPEAKABILITY:product_noncommodification",
+      "partial",
+      [
+        "BOUNDARY"
+      ],
+      "Bounded prototype user-control component only: P6 actual explicit MII controls, stop learning prevents new hypothesis, reset/correction/export and explicit target, no world-history changes from controls; user derivative label does not enter actor packet or change actual movement. Original inherited 63-test consumer court included exact test_mii.py. This supports separation of adaptive presentation from actual fictional action; no commercial product or incentive assessment.",
+      "Product-level obligations remain: inspect actual proposed/deployed shell, reward/achievement/content route, billing/monetized collectible, engagement/retention optimization, coerced return, dependency for revenue, and emotional change not success metric. Verify independent explicit user controls/exit and no human-to-actor optimization channel through current product owner. Keep lawful fictional unpleasantness separate from platform noncoercion; ordinary chore may matter more than romance. No monetization, policy or deployment clearance inferred from CLI."
+    ],
+    [
+      "HISTORICAL_WORLD_DEEPENING:completion",
+      "partial",
+      [
+        "WORLD"
+      ],
+      "Historical MI actual owner outbox and ordinary P4/S46 consumption executed at source-identical protected historical scope, not merely pure admission.",
+      "Remaining constructive join is modern H01 actual demand to the existing MI typed material admission and ordinary current settlement. Preserve source-conditioned lawful alternatives, H0/H1 vs H2/H3, no user-authored past; qualify source/root/cross-fork compatibility rather than duplicate owner. Exact historical result does not prove H01."
+    ],
+    [
+      "HISTORICAL_WORLD_DEEPENING:prior",
+      "partial",
+      [
+        "WORLD"
+      ],
+      "Original MI actual branch-local surface, typed historical depth, source closure and cold qualification with parent-time negatives executed; current protected historical code unchanged.",
+      "Shared precontact root/all-fork compatibility and authorized public historical admission still distinct; no root authority from local successful admission. Join prior history to actual current world and later ordinary independent life, as-of and branch compatibility."
+    ],
+    [
+      "HISTORICAL_WORLD_DEEPENING:root",
+      "partial",
+      [
+        "WORLD"
+      ],
+      "Original historical owner suite exercised fork-held parent history and inflight job, sealed root not replaced by fork-private history, distinct branch activity and root refusal.",
+      "Preserve lawful current shared ancestor and divergent actual branches; explicit root admission and all-fork compatibility still held. Never widen branch-local H1 evidence into common public historical truth."
+    ],
+    [
+      "HISTORICAL_WORLD_DEEPENING:knowledge",
+      "partial",
+      [
+        "WORLD",
+        "BOUNDARY"
+      ],
+      "Original MI joined P5/P6 readers admit actual physical inspection projection only; private gaze changes detail, not actual world/activity. Historical testimony cannot create world particulars.",
+      "Connect existing historical fact to modern actor-local actual sensory/testimony event, optional fallible acquisition and later activity without privileged world/analyst truth or retroactive receipt. No truth from speech, no compulsory display."
+    ],
+    [
+      "EXTERNAL_WORLD_FIRST_CONSUMER:qualified_world_to_actual_activity",
+      "partial",
+      [
+        "WORLD"
+      ],
+      "Original historical ordinary S46 first consumer demonstrably exists at exact prior sourcefree cut, with actual no-inspection use and held/restored contrasts. Current H01 sourcefree institutional/material settlement remains separate.",
+      "Qualify actual selected external PYAT/H0/H1 prior-world root and first current H01 consumer: exact as-of source, actual actor material opportunity, ordinary settlement, distinct receipt and psychological change. Original-source authority remains held; do not replace current owner with fixture."
+    ],
+    [
+      "B23:mii_priority_selection_boundary",
+      "partial",
+      [
+        "BOUNDARY"
+      ],
+      "Exact original historical consumer suite executes adaptive control and explicit target override; independent gaze changes only displayed detail in joined history activity court.",
+      "Full historical exposure ancestry remains unresolved: distinguish independent prior evidence from repeated mediated offered/rendered exposure; later disconfirmation and correction, no inferred real preference. Join current runtime actual selection without replacing independent activity."
+    ],
+    [
+      "SENSORY_DEEPENING:exposure",
+      "partial",
+      [
+        "BOUNDARY"
+      ],
+      "Original MII consumer tests exercise neutral recognition, explicit user learning/stop/reset and offered vs independent target weighting; actual user profile does not enter actor packet or move.",
+      "Prior exposure-ancestry defect remains: absence from immediate prior_offered does not prove independence from earlier exposure. Actual historical attribution, lawful repeated exposure, correction and no human psyche inference. Preserve R39/H50 actual lexical scope."
+    ],
+    [
+      "PROVIDER_COMPLEX:entrypoint",
+      "partial",
+      [
+        "BOUNDARY",
+        "WORLD"
+      ],
+      "Historical P4/P5/P6 actual owner/consumer path tested; user derivative and actor action distinct, explicit controls no world history mutation. R17 modern LiveTurnSession controlled transport witness retained separate.",
+      "Current guarded provider port to qualified actual product shell, explicit user consent/exit and independent actor selection, real authorized provider and retention controls still open. No paid endpoint, clinical/human authority, or batch/live joint semantic adequacy claim."
+    ]
+  ],
+  "proposal_docs": {},
+  "existing_contexts": {},
+  "expected_heads": {
+    "EXTERNAL_HISTORY:outbox": "2445a2267084e090c2bd4550e9dbc5bea0e9397ca3d6b3eb5dc01b88464d4fb0",
+    "EXTERNAL_HISTORY:activity": "c128d0a7ab23f9b0558354b69051b837aef44872ba48ceebad1309548b359bed",
+    "B22_SPEAKABILITY:product_noncommodification": "86492e033817abc798e24a8cff7d5815728ad38571bd62384e743990d77d470c",
+    "HISTORICAL_WORLD_DEEPENING:completion": "922847ebd19e039d8ee6f449cea0e1aedb02f3f323f02744d8f0315d4a12443d",
+    "HISTORICAL_WORLD_DEEPENING:prior": "7b1dee2b234dfea4af5b78e0d495d75c8cf7300a28b78081b415f8736193f9ea",
+    "HISTORICAL_WORLD_DEEPENING:root": "1156860c459f779ead8bcc4fcc8e545954d74b45ced5ddb04b1f7add84676784",
+    "HISTORICAL_WORLD_DEEPENING:knowledge": "9c320411bb4ccda21bded2af81a2c4787c2df0668c251782eccf33598f1a4a98",
+    "EXTERNAL_WORLD_FIRST_CONSUMER:qualified_world_to_actual_activity": "d579f84874670856d3fcc75fd587e4b8a3f059ed7a65aa618f359814a3370081",
+    "B23:mii_priority_selection_boundary": "bef1b6684430206f20b7a9149cecf61d57c6a1aab4101f071b279f9ad8a1871e",
+    "SENSORY_DEEPENING:exposure": "8e402df84569f1c5f51c8f640f2672751c602429208e2d9d7a18b6e7eeb33f86",
+    "PROVIDER_COMPLEX:entrypoint": "340db3bf7261b8b2c8670268ae7af727d1850ebc155abd372d8b57f2f15ee3aa"
+  },
+  "scope": "R19 source-qualified retrospective receiving of actual historical hosted evidence at tested cb998b7d, exact 969-path match to protected a75b49ea. 11 actual version revisions, three previously unreconciled now partial at bounded scope (product prototype control only). No fresh owner execution, modern H01 join, commercial product policy, independent MINE-B acceptance or new protected receiving. Original R17 local import failures and all predecessor residuals conserved."
+}

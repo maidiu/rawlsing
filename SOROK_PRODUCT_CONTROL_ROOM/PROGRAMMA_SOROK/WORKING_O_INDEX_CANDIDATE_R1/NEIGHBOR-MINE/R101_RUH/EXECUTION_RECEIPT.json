@@ -1,0 +1,72 @@
+{
+  "state": "ACTUAL_8_OF_8_R2",
+  "owner": "20011085314017b997bc0ec93e328d0b5980ce02",
+  "owner_test_blob": "d5a35b553c3ae63058536c4aa660f473ec736984",
+  "carrier": "3ee2af5de5fa34e75a013d91c07e5ba9e423c765",
+  "run": 49456950240,
+  "jobs": [
+    152244244511,
+    152244244707
+  ],
+  "raw_equal": true,
+  "rows": [
+    {
+      "acquired": true,
+      "attempt": "FEED",
+      "father_account": 0.5,
+      "inputs": 3,
+      "later_held_after": 1,
+      "later_held_before": 2,
+      "neighbor_account": 0.5,
+      "nutrition_after": 0.7288,
+      "nutrition_before": 0.6208,
+      "outcome": null,
+      "status": "PERFORMED",
+      "workshop_food": 1
+    },
+    {
+      "acquired": false,
+      "attempt": "FEED",
+      "father_account": 0.5,
+      "inputs": 3,
+      "later_held_after": 0,
+      "later_held_before": 0,
+      "neighbor_account": 0.5,
+      "nutrition_after": 0.6208,
+      "nutrition_before": 0.6208,
+      "outcome": null,
+      "status": "BLOCKED",
+      "workshop_food": 3
+    },
+    {
+      "acquired": true,
+      "attempt": "FEED",
+      "father_account": 0.5,
+      "inputs": 0,
+      "later_held_after": 0,
+      "later_held_before": 0,
+      "neighbor_account": 0.5,
+      "nutrition_after": 0.6208,
+      "nutrition_before": 0.6208,
+      "outcome": null,
+      "status": "BLOCKED",
+      "workshop_food": 0
+    },
+    {
+      "acquired": false,
+      "attempt": "FEED",
+      "father_account": 0.5,
+      "inputs": 0,
+      "later_held_after": 0,
+      "later_held_before": 0,
+      "neighbor_account": 0.5,
+      "nutrition_after": 0.6208,
+      "nutrition_before": 0.6208,
+      "outcome": null,
+      "status": "BLOCKED",
+      "workshop_food": 0
+    }
+  ],
+  "adverse": "R101_RUH/R1_ADVERSE.json",
+  "scope": "Three prior actually selected purchases, optional acquired recurrent shopping routine, actual three feeds use all holdings, relocation. Two subsequent compressed intervals: independent qualified father and neighbor wage labor settles food output if material inputs exist; purchase cannot consume same-period output, subsequent routine buys 2 only if acquired and inputs 3. Actual independently selected later feeding at home performs only in joint condition, consumes one held unit and changes nutrition; all other arms still select FEED but world blocks, no consumption or nutrition gain. Both wage accounts .5 independently of physical output. All arms reload and verify. Explicit callbacks, authored qualified labor sources/rates, no live LLM or actual full historical adult backfill."
+}

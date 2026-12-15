@@ -1,0 +1,17 @@
+# Historical-world R87 and B27 cumulative working candidate
+
+All 612 parent first-pass dispositions retained; no whole-assessment completion, fresh organism run, protected receiving, authority or engineering. B27 original independent archive exactly reconstructed (105 objects, 413 bindings, 156 pins). 87 source-qualified leaf comparisons, nine boundary relations and nine residuals, including durable authored symbolic content beyond generic artifact/SING; differentiated perceptual accommodation; temporal epistemic access; ordinary positive companionship. Preserve independent grades and overlap with sensory tranche; not all new unique leaves. Original external source reads remain in B27 custody.
+
+Direct coherent historical-world assessment: 58 previously unlinked leaf comparisons, 9 bounded minimum, 43 partial, 4 scoped missing stages, 2 uncertain; six source-only boundaries/residuals. The prior-world material owner, prospective life, historic deferred materialization, root/branch constraint, access and knowledge, representational actor grain and public-event application are not interchangeable. Historical Mechanism I `rawlsing_next/sorok_history/owner.py` actually contains branch-local target identity, typed unresolved dimensions, durable outbox, exact parent and readset guards, qualified H0 physical and bounded experimental H1 admission and explicit world-side read authority. `activity.py` and historical P4 call site actually implement a qualified S46 repair dispatch/consumption path. Preserve old D1–D10 receipt scopes, including scoped independent D6 closure and D4/D8 holds; no fresh run or full historical adoption claim. The explicitly missing root admission/all-fork compatibility authority and held actor/user knowledge are not bugs to bypass. Current R87 actual owner continues independently and commits material activity, but no joined historical MI demand and depth consumer was located in inspected current routes. Current contingent notice admits a sign, explicitly not actual public event material consequence. Recruit existing actual world/period owners for the distinct real local event route. Do not equate one ledger with shared root compatibility or use a visitor question to author past causes.
+
+Read-only ordinary queries require only this portable candidate and externally authenticated manifest pin:
+
+`python -B neighbor_mine.py build . NEIGHBOR-B:NB-R022.C3 --organization --actual --org-limit 10 --max-chars 200000 --expected-package-manifest-sha256 <external pin>`
+
+`python -B neighbor_mine.py build . NEIGHBOR-A:NEI-A-R023.C02 --organization --actual --org-limit 10 --max-chars 200000 --expected-package-manifest-sha256 <external pin>`
+
+`python -B neighbor_mine.py impact . ACTUAL-REL:R87:HISTORICAL_WORLD_DEEPENING:completion --organization --actual --org-limit 10 --max-chars 200000 --expected-package-manifest-sha256 <external pin>`
+
+`python -B neighbor_mine.py build . CO-B:B-CO-R095.06 --organization --actual --org-limit 10 --max-chars 200000 --expected-package-manifest-sha256 <external pin>`
+
+Detached source and independent original B archives required for full derivation, not ordinary queries. B13 path is intake/NEIGHBOR_MINE_B13_EVIDENCE.zip in the working runtime. Five earlier local REDs and B08 qualification unchanged; G4 literal convergence, complete constituent and actual source universe, independent combined receiving and authority remain held.

@@ -1,0 +1,43 @@
+{
+  "kind": "NAHAG_R49_NATIVE_CANDIDATE_RECEIVING_REPLAY",
+  "predecessor": {
+    "manifest": "9c65d15f1cdebfa7f3bfcdfdf70c6b9ee6ab12171f398fb703ec069704408385",
+    "archive": "9e821e0a31cc66feac9b8283d77c55bb4b2ace1c5f4676fde46de91113695e2a",
+    "carrier_commit": "28dd9feb66599df57a2d10887201c4a5b4267fc9",
+    "replay_pending_run": 48919640212
+  },
+  "inputs": [
+    {
+      "name": "apply_r49.py",
+      "blob": "1abd75d39444b4f086eae40c0ece430cb5328a52",
+      "bytes": 18147,
+      "sha256": "ea632d6f1f0bc30b311d683625c4a24e81ee4d9d58b96270ac8570c5121dd1e4"
+    },
+    {
+      "name": "NAHAG_R49_receipt.json",
+      "blob": "a2a852b6e2557e61af21362a78027693c4144051",
+      "bytes": 89766,
+      "sha256": "7999eabdda99bf2d3e582a995751842694d2eb2f105f5f03e12080ffa0184369"
+    },
+    {
+      "name": "MINE_B_R2J_REVISED_AFFECT_GENERATIVITY_EXECUTED.zip",
+      "blob": "ec826fa319c80d8ef8df9fc9f964905814c110f8",
+      "bytes": 32377,
+      "sha256": "c7d062bc205d0b450dba4cb771863a2032d91ccb3dd021bd99d22269c9bba16f"
+    }
+  ],
+  "runtime": {
+    "python": "3.13.5",
+    "sqlite": "3.46.1",
+    "zlib": "1.3.1"
+  },
+  "output": {
+    "archive_sha256": "2fcb6599931230cabdd1a37ef4089f3acd4096e44c6175863ea9cf772a285c9d",
+    "archive_bytes": 205270494,
+    "manifest_sha256": "a80069922a89f3a26feb42920d2956290379258df80ec414127b04c6c8febcb4",
+    "db_sha256": "1a4f15776cf57e6cd5b9d7dc445cc3f9c0fd7343c2c3d189dccf8dc1a4bd4d41",
+    "db_bytes": 160448512,
+    "payloads": 1359
+  },
+  "scope": "Executed local native candidate. B R2j exact archive and mode outputs authenticated, M2 named actual normal test source/log inspected, not independent organism rerun or selected/protected adoption."
+}

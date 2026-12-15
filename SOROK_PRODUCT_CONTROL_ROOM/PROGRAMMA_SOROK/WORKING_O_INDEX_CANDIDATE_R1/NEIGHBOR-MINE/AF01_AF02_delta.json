@@ -1,0 +1,903 @@
+{
+  "receipt": {
+    "base_manifest": "250254803a3a943111c7cb82541c5059aa03b1ef8338b9ea4c7ecf215b1f7031",
+    "base_db": "a3fe8a3b9693da486ee6af3ec72e945a1714a820d676b176acf64dd701c609b6",
+    "records": [
+      {
+        "id": "REL:R87:HARMONIZER_A:AF01:reproductive_release_new_purpose",
+        "version": "591a6e4596a22ce500bf2380380a27aa072de460f1a7bcb0c995827023460ed4",
+        "native_preview_version": "80ea5d5b19f2405bbacbdfd75a3e7de444fd35d3b436a2e34b8d172dca9ce395",
+        "participants": 21,
+        "transforms": 7,
+        "correspondence": "CORRESPONDENCE:R87:OTHER:NEIGHBOR-A:NEI-A-R088.C05",
+        "reverse_actual": "ACTUAL-REL:R87:GENERATIVE:distinct_later_takeup",
+        "navigation": "PASS"
+      },
+      {
+        "id": "REL:R87:HARMONIZER_A:AF02:historically_acquired_self_regulatory_method",
+        "version": "b2cb16b53f2bd52f51d199bedee6e13584f26ce8960ac105b72a6a62d1fdc077",
+        "native_preview_version": "bc52f79c96af89ff1923c2f59112e5b12c94230cb2566d1a998f6f00a5ce7ed9",
+        "participants": 24,
+        "transforms": 7,
+        "correspondence": "CORRESPONDENCE:R87:REFLECTIVE_CONTINUATION:CO-A:CO-A-R81.C02",
+        "reverse_actual": "ACTUAL-REL:R87:ROUTINE:prospective_routine_revision",
+        "navigation": "PASS"
+      }
+    ],
+    "cross_context_reverse": "AF01_TO_AF02_PASS",
+    "native_preview_apply_idempotence_rollback": 2,
+    "negative_controls_refused": 6,
+    "direct_before_after": [
+      3255,
+      3255
+    ],
+    "transforms_before_after": [
+      272,
+      272
+    ],
+    "context_memberships": "555 unchanged",
+    "source_tables_conserved": true,
+    "conservation": {
+      "org_object": {
+        "before": 18500,
+        "after": 18502,
+        "loss": 0
+      },
+      "org_version": {
+        "before": 21460,
+        "after": 21462,
+        "loss": 0
+      },
+      "org_head": {
+        "before": 18500,
+        "after": 18502,
+        "loss": 0
+      },
+      "org_participant": {
+        "before": 48493,
+        "after": 48538,
+        "loss": 0
+      }
+    },
+    "integrity": "OK_FK0",
+    "scope": "User-directed concurrent intelligence receiving; MULCHINEERs first, do not interrupt A-F01 or make MINE a precondition. A-F02 at natural hinge; not engineering, whole course proof, or assessment gate. A-F03 and HARMONIZER-B H04 separate returns not included."
+  },
+  "proposals": [
+    {
+      "proposal": {
+        "identity": "PROPOSAL:MINE_A:HARMONIZER_A:AF01:reproductive_release_new_purpose",
+        "kind": "relation",
+        "relation_type": "proposed_shared_construction_relationship",
+        "grade": "PROVISIONAL_ORGANIZATION_PROPOSAL",
+        "expected_version": null,
+        "base_manifest_sha256": "250254803a3a943111c7cb82541c5059aa03b1ef8338b9ea4c7ecf215b1f7031",
+        "basis_versions": [
+          "3f407afea3a3acb573d9de34fb9c2c8855eef67219014694b9dd9ecb7ca82c5b",
+          "616b8fbc3fa063a3be56cedc31ad86f2d7f4ae0b7c6729093129b08da35cbeab",
+          "4e6e04ac22cd87d3e779ecfa0e8e4c19d279b35c078589d9ee5c32c0d811c6ab",
+          "05f292616467161eeb421c131b51ecc56bc97d35067ceaa2ddbfe0564c1889b8",
+          "36d317de20164c6e40e39a13f856ba2437dc3ceb4c6e25aa3bc338516e4261f0",
+          "822b150d41d61bb793971490ffdb155050b30be217a4aa309ed138f389534ed9",
+          "65db72431d23072fe905fbc176cb0b54e2136b8adbac65d25cbd656152ec675c",
+          "b7b819d2ae7a9c612764320d469673a62a969923be9c2add3c56a387bef1f860",
+          "6d482c3524f0002822794391af517336bc2f421fae35f900a37b4d770587d7e3",
+          "ec0c72eda7248b8530dc1e69057a0736583bef6865bea582cb7e597b612416e4",
+          "414c139d689e6fd5627e1e6acf9b338366c94de9a5c14e1978d33cf7dfd107ca",
+          "e60c6fb67d658446325a0602d51c4a1f8a1427f8cd3ca65a1d5d1626d3477705",
+          "f25c0818cb376df5e6b78d0e34195c3f43983049ffbd87e5882fed606bacba83",
+          "4b11ffb467e10f32aeb3529fe5a216e138e62a37a4c42343801c3639e6f6bf3a",
+          "eedbb53bda113f89c0c93b181f96970740ccdd4b1f0bd8a39db52ddce883337e",
+          "a3570a416ea34f6531cc69e32f454ce78d2e96d1a9e9f363d2435d216401426d",
+          "81da161dc189a6c093613248b476572de8a052d5d5636f686fbfdad01ef5da89",
+          "4950f20dc792904496db4455bb5e84be17e1fd877f84321df8ea27cc849e4f03",
+          "484e76a5aeb2c590f30e240c53f3d6705e8ed8e73ff1494703034f6b0e448b6f",
+          "031f43245fae83bc87abacbdc65659dd7a40e1943dcd2e9c8c62a86d0acf9abe",
+          "8d6f37fc1e2884619144deb6aa44afc29adb055835d97549a779094ceff66aff"
+        ],
+        "ancestor_versions": [
+          "3f407afea3a3acb573d9de34fb9c2c8855eef67219014694b9dd9ecb7ca82c5b",
+          "616b8fbc3fa063a3be56cedc31ad86f2d7f4ae0b7c6729093129b08da35cbeab"
+        ],
+        "existing_receiving_record": "NEIGHBOR-A:NEI-A-R088.C05",
+        "expected_receiving_version": "a3570a416ea34f6531cc69e32f454ce78d2e96d1a9e9f363d2435d216401426d",
+        "participants": [
+          {
+            "id": "REL:R87:REMONT:MINE_B:reproductive_conditions_personal_joint_development",
+            "expected_version": "3f407afea3a3acb573d9de34fb9c2c8855eef67219014694b9dd9ecb7ca82c5b",
+            "role": "prior_shared_construction_relationship"
+          },
+          {
+            "id": "REL:R87:REMONT:MINE_B:historical_pressure_attention_self",
+            "expected_version": "616b8fbc3fa063a3be56cedc31ad86f2d7f4ae0b7c6729093129b08da35cbeab",
+            "role": "prior_shared_construction_relationship"
+          },
+          {
+            "id": "ACTUAL-REL:R87:GENERATIVE:distinct_later_takeup",
+            "expected_version": "4e6e04ac22cd87d3e779ecfa0e8e4c19d279b35c078589d9ee5c32c0d811c6ab",
+            "role": "common_writer_adjacent_actual_context"
+          },
+          {
+            "id": "ACTUAL-REL:R87:B17:dependency_loss_new_end",
+            "expected_version": "05f292616467161eeb421c131b51ecc56bc97d35067ceaa2ddbfe0564c1889b8",
+            "role": "common_writer_adjacent_actual_context"
+          },
+          {
+            "id": "ACTUAL-REL:R87:B26:actual_rest_not_reserve",
+            "expected_version": "36d317de20164c6e40e39a13f856ba2437dc3ceb4c6e25aa3bc338516e4261f0",
+            "role": "common_writer_adjacent_actual_context"
+          },
+          {
+            "id": "ACTUAL-REL:R87:ROUTINE:competing_acquired_time_claims",
+            "expected_version": "822b150d41d61bb793971490ffdb155050b30be217a4aa309ed138f389534ed9",
+            "role": "common_writer_adjacent_actual_context"
+          },
+          {
+            "id": "ACTUAL-REL:R87:B18:joined_child_development_material_reproductive_contrast",
+            "expected_version": "65db72431d23072fe905fbc176cb0b54e2136b8adbac65d25cbd656152ec675c",
+            "role": "common_writer_adjacent_actual_context"
+          },
+          {
+            "id": "TRANSFORMATION:R87:OTHER:cross_grain_reproductive_cost",
+            "expected_version": "b7b819d2ae7a9c612764320d469673a62a969923be9c2add3c56a387bef1f860",
+            "role": "existing_transformation_exact_member"
+          },
+          {
+            "id": "TRANSFORMATION:R87:B17:dependency",
+            "expected_version": "6d482c3524f0002822794391af517336bc2f421fae35f900a37b4d770587d7e3",
+            "role": "existing_transformation_exact_member"
+          },
+          {
+            "id": "TRANSFORMATION:R87:MINE_B26:actual_rest_not_reserve",
+            "expected_version": "ec0c72eda7248b8530dc1e69057a0736583bef6865bea582cb7e597b612416e4",
+            "role": "existing_transformation_exact_member"
+          },
+          {
+            "id": "TRANSFORMATION:R87:RELATIONAL_POWERS:method",
+            "expected_version": "414c139d689e6fd5627e1e6acf9b338366c94de9a5c14e1978d33cf7dfd107ca",
+            "role": "existing_transformation_exact_member"
+          },
+          {
+            "id": "TRANSFORMATION:R87:GENERATIVE:generative_method_and_contested_future",
+            "expected_version": "e60c6fb67d658446325a0602d51c4a1f8a1427f8cd3ca65a1d5d1626d3477705",
+            "role": "existing_transformation_exact_member"
+          },
+          {
+            "id": "TRANSFORMATION:R87:ROUTINE:competing_time_cost_conservation",
+            "expected_version": "f25c0818cb376df5e6b78d0e34195c3f43983049ffbd87e5882fed606bacba83",
+            "role": "existing_transformation_exact_member"
+          },
+          {
+            "id": "TRANSFORMATION:R87:B06:operative_qualitative_possible_end",
+            "expected_version": "4b11ffb467e10f32aeb3529fe5a216e138e62a37a4c42343801c3639e6f6bf3a",
+            "role": "existing_transformation_exact_member"
+          },
+          {
+            "id": "CORRESPONDENCE:R87:OTHER:NEIGHBOR-A:NEI-A-R088.C05",
+            "expected_version": "eedbb53bda113f89c0c93b181f96970740ccdd4b1f0bd8a39db52ddce883337e",
+            "role": "correspondence_basis"
+          },
+          {
+            "id": "NEIGHBOR-A:NEI-A-R088.C05",
+            "expected_version": "a3570a416ea34f6531cc69e32f454ce78d2e96d1a9e9f363d2435d216401426d",
+            "role": "specified_native_constituent_scope"
+          },
+          {
+            "id": "REL:R87:B74:front_consolidation:2",
+            "expected_version": "81da161dc189a6c093613248b476572de8a052d5d5636f686fbfdad01ef5da89",
+            "role": "related_existing_front_not_compulsory_prerequisite"
+          },
+          {
+            "id": "REL:R87:B74:front_consolidation:5",
+            "expected_version": "4950f20dc792904496db4455bb5e84be17e1fd877f84321df8ea27cc849e4f03",
+            "role": "related_existing_front_not_compulsory_prerequisite"
+          },
+          {
+            "id": "REL:R87:B74:front_consolidation:8",
+            "expected_version": "484e76a5aeb2c590f30e240c53f3d6705e8ed8e73ff1494703034f6b0e448b6f",
+            "role": "related_existing_front_not_compulsory_prerequisite"
+          },
+          {
+            "id": "REL:R87:B74:front_consolidation:15",
+            "expected_version": "031f43245fae83bc87abacbdc65659dd7a40e1943dcd2e9c8c62a86d0acf9abe",
+            "role": "related_existing_front_not_compulsory_prerequisite"
+          },
+          {
+            "id": "REL:R87:B74:front_consolidation:16",
+            "expected_version": "8d6f37fc1e2884619144deb6aa44afc29adb055835d97549a779094ceff66aff",
+            "role": "related_existing_front_not_compulsory_prerequisite"
+          }
+        ],
+        "payload": {
+          "title": "A-F01 — conditions reproduced by care become conditions of an independently new life",
+          "distinction": "Released supplementary effort/reserve is not new allocated time; personal release is not inferred from EAT or aggregate receipt; actual future availability, independently selected new course, later distinct uptake and consequences are not interchangeable. Preserve standing and contradictory care, nonformation and failed/blocked courses.",
+          "actual_capital": "H11 actual own meals lower supplemental effort while nominal mother time remains unchanged; H10 actual recovery and H12/H13 practice, H14 independent prospective routine and work consequences; inherited R54 focal release, R55 actual distinct trial/takeup, R59 means of care, R61 retrospective reconstitution, R64 contradictory care. Existing inherited witnesses retain exact scopes.",
+          "source_pins": [
+            {
+              "cut": "4c942058e8900a25c690bce8cc39e32d98cbfae4",
+              "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h11_m2_reproductive_dependency.py",
+              "blob": "af2efd469dc29aaf5a9c6f555ff9cb88d1a8f1d7",
+              "grade": "MINE_A_EXACT_SOURCE_BLOB_INSPECTED_NOT_EXECUTED"
+            },
+            {
+              "cut": "f8c009d48fedf4aca9aad82acd9cf445f3dff930",
+              "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/historical_work_care.py",
+              "blob": "892dd4d08414f5646f9f8163d90418f493ef3606",
+              "grade": "MINE_A_EXACT_SOURCE_BLOB_INSPECTED_NOT_EXECUTED"
+            },
+            {
+              "cut": "22d115a6c1014d8ae8242494a274d80fe614c2b2",
+              "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/historical_social_reproduction.py",
+              "blob": "46dd708ec30f0b3ed9cf8aa2573c3bf61031e34a",
+              "grade": "MINE_A_EXACT_SOURCE_BLOB_INSPECTED_NOT_EXECUTED"
+            }
+          ],
+          "later_builder_evidence": {
+            "source": "https://github.com/maidiu/rawlsing/issues/1461#issuecomment-7441971611",
+            "cut": "543f7f3b97c8d3c359bef17aa82093477fb44f34",
+            "grade": "ATTRIBUTED_AUTHOR_RETURN_NOT_RERUN",
+            "scope": "M1 H14 actual separately selected inspection/trial, later repair uptake and cold-reopened project-selected REPAIR changes stock/condition; author reports 111 distinct normal methods and optimized split 54+57. M2 H14 actual changed paid-hour availability/competing claims exercised separately, no unified new-direction/time-allocation witness. No generalized new-end formation or independent receiving."
+          },
+          "construction": "Continue existing A-F01: independently qualify subsequent period/actual occasion, actor-local historical availability, new particular end, actual trial and later distinct uptake. Preserve other independently acting people. Let later actual new course change reproduction or introduce contradiction; no automatic allocation, care optimization or forced motive. Reuse native owners, no new action or planner.",
+          "contrast": "Same outward EAT own vs supplied food; relief with inaccessible witness; same relief with different history/abstention; open vs closed actual occasion; trial versus distinct uptake and later material changes. These are construction intelligence, not a new required exhaustive test court.",
+          "owners": "M1 actor-local historical new ends; M2 independent material/institutional conditions and actual consequences; existing productive work first."
+        }
+      },
+      "preview_version": "80ea5d5b19f2405bbacbdfd75a3e7de444fd35d3b436a2e34b8d172dca9ce395"
+    },
+    {
+      "proposal": {
+        "identity": "PROPOSAL:MINE_A:HARMONIZER_A:AF02:historically_acquired_self_regulatory_method",
+        "kind": "relation",
+        "relation_type": "proposed_shared_construction_relationship",
+        "grade": "PROVISIONAL_ORGANIZATION_PROPOSAL",
+        "expected_version": null,
+        "base_manifest_sha256": "250254803a3a943111c7cb82541c5059aa03b1ef8338b9ea4c7ecf215b1f7031",
+        "basis_versions": [
+          "591a6e4596a22ce500bf2380380a27aa072de460f1a7bcb0c995827023460ed4",
+          "eda3a9a14ec2c7128008ad6770ab7e1d38197c894cb6cadc1ca062a57eda5882",
+          "616b8fbc3fa063a3be56cedc31ad86f2d7f4ae0b7c6729093129b08da35cbeab",
+          "3f407afea3a3acb573d9de34fb9c2c8855eef67219014694b9dd9ecb7ca82c5b",
+          "5e4637b134e5872c55bb8b21a310328b95ad791d91e61fb6c2594678e36f352a",
+          "9f6cd1199ab4420dcec59e4dfc3afe67cc6f9e5a07955b08734e334559b3eb86",
+          "4e6e04ac22cd87d3e779ecfa0e8e4c19d279b35c078589d9ee5c32c0d811c6ab",
+          "7aee3cd565b851ab3ec4e1fdac099d7cd098cb2b0bbc82bf5c08bb318d021372",
+          "9558544f79139655cbce718c3aa742bb858c25877dccddff44e197f51f59e2a7",
+          "822b150d41d61bb793971490ffdb155050b30be217a4aa309ed138f389534ed9",
+          "414c139d689e6fd5627e1e6acf9b338366c94de9a5c14e1978d33cf7dfd107ca",
+          "e60c6fb67d658446325a0602d51c4a1f8a1427f8cd3ca65a1d5d1626d3477705",
+          "4ab867936d8597dde006b028908e939f3590a5cf524aa99aa0a2b6a6965f7f43",
+          "12d0176d8dee1f5a5878142a5ae18add1d60cff97851c0b5d063f21aefcafba9",
+          "b6f2e7da0c15aa5bf2fd5e53491dc0f894955dd088602b58dc8b47e0abcebb70",
+          "b8f3ababf3871f9f3cac5194f56413186ff05f7d17ea873b6a5f1d6fc0fc790f",
+          "f25c0818cb376df5e6b78d0e34195c3f43983049ffbd87e5882fed606bacba83",
+          "55c0daed095e6b8b9bef77a7cc433067334883a6f04507a2560edbbfe02b6a6e",
+          "eedbb53bda113f89c0c93b181f96970740ccdd4b1f0bd8a39db52ddce883337e",
+          "036e311bd983cd98a213a2b6e9124ef46193e4652fb14609d30ceb5c79c672f2",
+          "484e76a5aeb2c590f30e240c53f3d6705e8ed8e73ff1494703034f6b0e448b6f",
+          "5e6de5eca8183dcd91a1d6d53580192f2e5ca622b0a59759ce8accfc37143001",
+          "031f43245fae83bc87abacbdc65659dd7a40e1943dcd2e9c8c62a86d0acf9abe",
+          "8d6f37fc1e2884619144deb6aa44afc29adb055835d97549a779094ceff66aff"
+        ],
+        "ancestor_versions": [
+          "591a6e4596a22ce500bf2380380a27aa072de460f1a7bcb0c995827023460ed4",
+          "eda3a9a14ec2c7128008ad6770ab7e1d38197c894cb6cadc1ca062a57eda5882",
+          "616b8fbc3fa063a3be56cedc31ad86f2d7f4ae0b7c6729093129b08da35cbeab",
+          "3f407afea3a3acb573d9de34fb9c2c8855eef67219014694b9dd9ecb7ca82c5b"
+        ],
+        "existing_receiving_record": "CO-A:CO-A-R81.C02",
+        "expected_receiving_version": "036e311bd983cd98a213a2b6e9124ef46193e4652fb14609d30ceb5c79c672f2",
+        "participants": [
+          {
+            "id": "REL:R87:HARMONIZER_A:AF01:reproductive_release_new_purpose",
+            "expected_version": "591a6e4596a22ce500bf2380380a27aa072de460f1a7bcb0c995827023460ed4",
+            "role": "prior_shared_construction_relationship"
+          },
+          {
+            "id": "REL:R87:REFLECTIVE_CONTINUATION:private_and_regulatory",
+            "expected_version": "eda3a9a14ec2c7128008ad6770ab7e1d38197c894cb6cadc1ca062a57eda5882",
+            "role": "prior_shared_construction_relationship"
+          },
+          {
+            "id": "REL:R87:REMONT:MINE_B:historical_pressure_attention_self",
+            "expected_version": "616b8fbc3fa063a3be56cedc31ad86f2d7f4ae0b7c6729093129b08da35cbeab",
+            "role": "prior_shared_construction_relationship"
+          },
+          {
+            "id": "REL:R87:REMONT:MINE_B:reproductive_conditions_personal_joint_development",
+            "expected_version": "3f407afea3a3acb573d9de34fb9c2c8855eef67219014694b9dd9ecb7ca82c5b",
+            "role": "prior_shared_construction_relationship"
+          },
+          {
+            "id": "ACTUAL-REL:R87:ROUTINE:prospective_routine_revision",
+            "expected_version": "5e4637b134e5872c55bb8b21a310328b95ad791d91e61fb6c2594678e36f352a",
+            "role": "common_writer_adjacent_actual_context"
+          },
+          {
+            "id": "ACTUAL-REL:R87:REFLECTIVE_CONTINUATION:private_and_regulatory",
+            "expected_version": "9f6cd1199ab4420dcec59e4dfc3afe67cc6f9e5a07955b08734e334559b3eb86",
+            "role": "common_writer_adjacent_actual_context"
+          },
+          {
+            "id": "ACTUAL-REL:R87:GENERATIVE:distinct_later_takeup",
+            "expected_version": "4e6e04ac22cd87d3e779ecfa0e8e4c19d279b35c078589d9ee5c32c0d811c6ab",
+            "role": "common_writer_adjacent_actual_context"
+          },
+          {
+            "id": "ACTUAL-REL:R87:B19:operative_self_account",
+            "expected_version": "7aee3cd565b851ab3ec4e1fdac099d7cd098cb2b0bbc82bf5c08bb318d021372",
+            "role": "common_writer_adjacent_actual_context"
+          },
+          {
+            "id": "ACTUAL-REL:R87:B17:historical_orientation_reopen",
+            "expected_version": "9558544f79139655cbce718c3aa742bb858c25877dccddff44e197f51f59e2a7",
+            "role": "common_writer_adjacent_actual_context"
+          },
+          {
+            "id": "ACTUAL-REL:R87:ROUTINE:competing_acquired_time_claims",
+            "expected_version": "822b150d41d61bb793971490ffdb155050b30be217a4aa309ed138f389534ed9",
+            "role": "common_writer_adjacent_actual_context"
+          },
+          {
+            "id": "TRANSFORMATION:R87:RELATIONAL_POWERS:method",
+            "expected_version": "414c139d689e6fd5627e1e6acf9b338366c94de9a5c14e1978d33cf7dfd107ca",
+            "role": "existing_transformation_exact_member"
+          },
+          {
+            "id": "TRANSFORMATION:R87:GENERATIVE:generative_method_and_contested_future",
+            "expected_version": "e60c6fb67d658446325a0602d51c4a1f8a1427f8cd3ca65a1d5d1626d3477705",
+            "role": "existing_transformation_exact_member"
+          },
+          {
+            "id": "TRANSFORMATION:R87:GENERATIVE:private_operation_and_later_actual_behavior",
+            "expected_version": "4ab867936d8597dde006b028908e939f3590a5cf524aa99aa0a2b6a6965f7f43",
+            "role": "existing_transformation_exact_member"
+          },
+          {
+            "id": "TRANSFORMATION:R87:MINE_B40:self_regulation_and_situated_disclosure",
+            "expected_version": "12d0176d8dee1f5a5878142a5ae18add1d60cff97851c0b5d063f21aefcafba9",
+            "role": "existing_transformation_exact_member"
+          },
+          {
+            "id": "TRANSFORMATION:R87:B19:self",
+            "expected_version": "b6f2e7da0c15aa5bf2fd5e53491dc0f894955dd088602b58dc8b47e0abcebb70",
+            "role": "existing_transformation_exact_member"
+          },
+          {
+            "id": "TRANSFORMATION:R87:HISTORICAL_CONSTITUTION:genesis",
+            "expected_version": "b8f3ababf3871f9f3cac5194f56413186ff05f7d17ea873b6a5f1d6fc0fc790f",
+            "role": "existing_transformation_exact_member"
+          },
+          {
+            "id": "TRANSFORMATION:R87:ROUTINE:competing_time_cost_conservation",
+            "expected_version": "f25c0818cb376df5e6b78d0e34195c3f43983049ffbd87e5882fed606bacba83",
+            "role": "existing_transformation_exact_member"
+          },
+          {
+            "id": "CORRESPONDENCE:R87:REFLECTIVE_CONTINUATION:CO-A:CO-A-R81.C02",
+            "expected_version": "55c0daed095e6b8b9bef77a7cc433067334883a6f04507a2560edbbfe02b6a6e",
+            "role": "correspondence_basis"
+          },
+          {
+            "id": "CORRESPONDENCE:R87:OTHER:NEIGHBOR-A:NEI-A-R088.C05",
+            "expected_version": "eedbb53bda113f89c0c93b181f96970740ccdd4b1f0bd8a39db52ddce883337e",
+            "role": "correspondence_basis"
+          },
+          {
+            "id": "CO-A:CO-A-R81.C02",
+            "expected_version": "036e311bd983cd98a213a2b6e9124ef46193e4652fb14609d30ceb5c79c672f2",
+            "role": "specified_native_constituent_scope"
+          },
+          {
+            "id": "REL:R87:B74:front_consolidation:8",
+            "expected_version": "484e76a5aeb2c590f30e240c53f3d6705e8ed8e73ff1494703034f6b0e448b6f",
+            "role": "related_existing_front_not_compulsory_prerequisite"
+          },
+          {
+            "id": "REL:R87:B74:front_consolidation:12",
+            "expected_version": "5e6de5eca8183dcd91a1d6d53580192f2e5ca622b0a59759ce8accfc37143001",
+            "role": "related_existing_front_not_compulsory_prerequisite"
+          },
+          {
+            "id": "REL:R87:B74:front_consolidation:15",
+            "expected_version": "031f43245fae83bc87abacbdc65659dd7a40e1943dcd2e9c8c62a86d0acf9abe",
+            "role": "related_existing_front_not_compulsory_prerequisite"
+          },
+          {
+            "id": "REL:R87:B74:front_consolidation:16",
+            "expected_version": "8d6f37fc1e2884619144deb6aa44afc29adb055835d97549a779094ceff66aff",
+            "role": "related_existing_front_not_compulsory_prerequisite"
+          }
+        ],
+        "payload": {
+          "title": "A-F02 — historically acquired ways of reorganizing one’s own activity",
+          "distinction": "An admitted schedule revision, independently settled later act/period, personal receipt, acquired way of reconsidering and later actual exercise are distinct. A successful revision or articulated explanation is not acquisition. A-F01 new ends can themselves become objects of self-reorganization; this is not compulsory dependency or gate.",
+          "actual_capital": "H13 historically qualified work-care concern; H14 prospective routine revision and paid-hour conditions; H08 qualified memory reaccess, R8 reflective regulation, R61 retrospective reconstitution and existing private rehearsal/possible-end trial/takeup. Existing REVISE_RECURRENT_ROUTINE offers and world registration stay separate; no PAUSE bodily action or extra compulsory LLM call.",
+          "source_pins": [
+            {
+              "cut": "f8c009d48fedf4aca9aad82acd9cf445f3dff930",
+              "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/historical_work_care.py",
+              "blob": "892dd4d08414f5646f9f8163d90418f493ef3606",
+              "grade": "MINE_A_EXACT_SOURCE_BLOB_INSPECTED_NOT_EXECUTED"
+            },
+            {
+              "cut": "f8c009d48fedf4aca9aad82acd9cf445f3dff930",
+              "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/reflective_regulation.py",
+              "blob": "9a5f3fab5258520109501a3c09ec4685981e7ecb",
+              "grade": "MINE_A_EXACT_SOURCE_BLOB_INSPECTED_NOT_EXECUTED"
+            },
+            {
+              "cut": "22d115a6c1014d8ae8242494a274d80fe614c2b2",
+              "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/routine_sources.py",
+              "blob": "7424f68b45d0987e76cd883ee404bd833abf3dde",
+              "grade": "MINE_A_EXACT_SOURCE_BLOB_INSPECTED_NOT_EXECUTED"
+            },
+            {
+              "cut": "22d115a6c1014d8ae8242494a274d80fe614c2b2",
+              "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/historical_social_reproduction.py",
+              "blob": "46dd708ec30f0b3ed9cf8aa2573c3bf61031e34a",
+              "grade": "MINE_A_EXACT_SOURCE_BLOB_INSPECTED_NOT_EXECUTED"
+            }
+          ],
+          "attributed_execution": {
+            "source": "https://github.com/maidiu/rawlsing/pull/1442#issuecomment-7441864600",
+            "grade": "HARMONIZER_A_REPORTED_DISPOSABLE_SOURCE_OVERLAY_EXECUTION_NOT_RERUN",
+            "scope": "Five selected existing H13/H14/H08 methods normal and optimized, 132 H13 files and four H14 replacements authenticated; no compound method-acquisition life course demonstrated."
+          },
+          "construction": "At natural hinge after current independent new-end work, own actually exercised revision plus personally lived subsequent consequence may optionally ground actor-owned regulatory method. Later different routine/current lawful offer: method changes recruitment/selection without granting eligibility, reusing current native development owner, qualified receipt and independent allocation. Allow lawful abstention, denial, failed revision, tacit regulation, changing method, inaccessible past without automatic loss of standing power. No analyst modeled days as memories. Preserve prior projects, new ends, separate actual world and Other history.",
+          "contrast": "Same current lawful offer/material conditions, different earlier own revision+receipt versus equal schedule change without personal uptake; revision without effect, effect without receipt, formation abstention, source severance, lawful later denial, different actual routine/setting and cold later use. Later success alone cannot prove self-regulatory acquisition.",
+          "owners": "M1 acquisition and subsequent exercise of historical self-regulatory method; M2 independently changing conditions and settlement that make exercise consequential. MINE receives concurrently, never commencement authority."
+        }
+      },
+      "preview_version": "bc52f79c96af89ff1923c2f59112e5b12c94230cb2566d1a998f6f00a5ce7ed9"
+    }
+  ],
+  "exact_append_rows": {
+    "org_object": [
+      [
+        "REL:R87:HARMONIZER_A:AF01:reproductive_release_new_purpose",
+        "relation"
+      ],
+      [
+        "REL:R87:HARMONIZER_A:AF02:historically_acquired_self_regulatory_method",
+        "relation"
+      ]
+    ],
+    "org_version": [
+      [
+        "591a6e4596a22ce500bf2380380a27aa072de460f1a7bcb0c995827023460ed4",
+        "REL:R87:HARMONIZER_A:AF01:reproductive_release_new_purpose",
+        null,
+        "proposed_shared_construction_relationship",
+        "SOURCE_QUALIFIED_CONSTRUCTION_CONTEXT_RECEIVED_NOT_PROTECTED",
+        "{\"title\":\"A-F01 — conditions reproduced by care become conditions of an independently new life\",\"distinction\":\"Released supplementary effort/reserve is not new allocated time; personal release is not inferred from EAT or aggregate receipt; actual future availability, independently selected new course, later distinct uptake and consequences are not interchangeable. Preserve standing and contradictory care, nonformation and failed/blocked courses.\",\"actual_capital\":\"H11 actual own meals lower supplemental effort while nominal mother time remains unchanged; H10 actual recovery and H12/H13 practice, H14 independent prospective routine and work consequences; inherited R54 focal release, R55 actual distinct trial/takeup, R59 means of care, R61 retrospective reconstitution, R64 contradictory care. Existing inherited witnesses retain exact scopes.\",\"source_pins\":[{\"cut\":\"4c942058e8900a25c690bce8cc39e32d98cbfae4\",\"path\":\"SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h11_m2_reproductive_dependency.py\",\"blob\":\"af2efd469dc29aaf5a9c6f555ff9cb88d1a8f1d7\",\"grade\":\"MINE_A_EXACT_SOURCE_BLOB_INSPECTED_NOT_EXECUTED\"},{\"cut\":\"f8c009d48fedf4aca9aad82acd9cf445f3dff930\",\"path\":\"SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/historical_work_care.py\",\"blob\":\"892dd4d08414f5646f9f8163d90418f493ef3606\",\"grade\":\"MINE_A_EXACT_SOURCE_BLOB_INSPECTED_NOT_EXECUTED\"},{\"cut\":\"22d115a6c1014d8ae8242494a274d80fe614c2b2\",\"path\":\"SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/historical_social_reproduction.py\",\"blob\":\"46dd708ec30f0b3ed9cf8aa2573c3bf61031e34a\",\"grade\":\"MINE_A_EXACT_SOURCE_BLOB_INSPECTED_NOT_EXECUTED\"}],\"later_builder_evidence\":{\"source\":\"https://github.com/maidiu/rawlsing/issues/1461#issuecomment-7441971611\",\"cut\":\"543f7f3b97c8d3c359bef17aa82093477fb44f34\",\"grade\":\"ATTRIBUTED_AUTHOR_RETURN_NOT_RERUN\",\"scope\":\"M1 H14 actual separately selected inspection/trial, later repair uptake and cold-reopened project-selected REPAIR changes stock/condition; author reports 111 distinct normal methods and optimized split 54+57. M2 H14 actual changed paid-hour availability/competing claims exercised separately, no unified new-direction/time-allocation witness. No generalized new-end formation or independent receiving.\"},\"construction\":\"Continue existing A-F01: independently qualify subsequent period/actual occasion, actor-local historical availability, new particular end, actual trial and later distinct uptake. Preserve other independently acting people. Let later actual new course change reproduction or introduce contradiction; no automatic allocation, care optimization or forced motive. Reuse native owners, no new action or planner.\",\"contrast\":\"Same outward EAT own vs supplied food; relief with inaccessible witness; same relief with different history/abstention; open vs closed actual occasion; trial versus distinct uptake and later material changes. These are construction intelligence, not a new required exhaustive test court.\",\"owners\":\"M1 actor-local historical new ends; M2 independent material/institutional conditions and actual consequences; existing productive work first.\",\"exact_pins\":[{\"id\":\"REL:R87:REMONT:MINE_B:reproductive_conditions_personal_joint_development\",\"expected_version\":\"3f407afea3a3acb573d9de34fb9c2c8855eef67219014694b9dd9ecb7ca82c5b\",\"role\":\"prior_shared_construction_relationship\"},{\"id\":\"REL:R87:REMONT:MINE_B:historical_pressure_attention_self\",\"expected_version\":\"616b8fbc3fa063a3be56cedc31ad86f2d7f4ae0b7c6729093129b08da35cbeab\",\"role\":\"prior_shared_construction_relationship\"},{\"id\":\"ACTUAL-REL:R87:GENERATIVE:distinct_later_takeup\",\"expected_version\":\"4e6e04ac22cd87d3e779ecfa0e8e4c19d279b35c078589d9ee5c32c0d811c6ab\",\"role\":\"common_writer_adjacent_actual_context\"},{\"id\":\"ACTUAL-REL:R87:B17:dependency_loss_new_end\",\"expected_version\":\"05f292616467161eeb421c131b51ecc56bc97d35067ceaa2ddbfe0564c1889b8\",\"role\":\"common_writer_adjacent_actual_context\"},{\"id\":\"ACTUAL-REL:R87:B26:actual_rest_not_reserve\",\"expected_version\":\"36d317de20164c6e40e39a13f856ba2437dc3ceb4c6e25aa3bc338516e4261f0\",\"role\":\"common_writer_adjacent_actual_context\"},{\"id\":\"ACTUAL-REL:R87:ROUTINE:competing_acquired_time_claims\",\"expected_version\":\"822b150d41d61bb793971490ffdb155050b30be217a4aa309ed138f389534ed9\",\"role\":\"common_writer_adjacent_actual_context\"},{\"id\":\"ACTUAL-REL:R87:B18:joined_child_development_material_reproductive_contrast\",\"expected_version\":\"65db72431d23072fe905fbc176cb0b54e2136b8adbac65d25cbd656152ec675c\",\"role\":\"common_writer_adjacent_actual_context\"},{\"id\":\"TRANSFORMATION:R87:OTHER:cross_grain_reproductive_cost\",\"expected_version\":\"b7b819d2ae7a9c612764320d469673a62a969923be9c2add3c56a387bef1f860\",\"role\":\"existing_transformation_exact_member\"},{\"id\":\"TRANSFORMATION:R87:B17:dependency\",\"expected_version\":\"6d482c3524f0002822794391af517336bc2f421fae35f900a37b4d770587d7e3\",\"role\":\"existing_transformation_exact_member\"},{\"id\":\"TRANSFORMATION:R87:MINE_B26:actual_rest_not_reserve\",\"expected_version\":\"ec0c72eda7248b8530dc1e69057a0736583bef6865bea582cb7e597b612416e4\",\"role\":\"existing_transformation_exact_member\"},{\"id\":\"TRANSFORMATION:R87:RELATIONAL_POWERS:method\",\"expected_version\":\"414c139d689e6fd5627e1e6acf9b338366c94de9a5c14e1978d33cf7dfd107ca\",\"role\":\"existing_transformation_exact_member\"},{\"id\":\"TRANSFORMATION:R87:GENERATIVE:generative_method_and_contested_future\",\"expected_version\":\"e60c6fb67d658446325a0602d51c4a1f8a1427f8cd3ca65a1d5d1626d3477705\",\"role\":\"existing_transformation_exact_member\"},{\"id\":\"TRANSFORMATION:R87:ROUTINE:competing_time_cost_conservation\",\"expected_version\":\"f25c0818cb376df5e6b78d0e34195c3f43983049ffbd87e5882fed606bacba83\",\"role\":\"existing_transformation_exact_member\"},{\"id\":\"TRANSFORMATION:R87:B06:operative_qualitative_possible_end\",\"expected_version\":\"4b11ffb467e10f32aeb3529fe5a216e138e62a37a4c42343801c3639e6f6bf3a\",\"role\":\"existing_transformation_exact_member\"},{\"id\":\"CORRESPONDENCE:R87:OTHER:NEIGHBOR-A:NEI-A-R088.C05\",\"expected_version\":\"eedbb53bda113f89c0c93b181f96970740ccdd4b1f0bd8a39db52ddce883337e\",\"role\":\"correspondence_basis\"},{\"id\":\"NEIGHBOR-A:NEI-A-R088.C05\",\"expected_version\":\"a3570a416ea34f6531cc69e32f454ce78d2e96d1a9e9f363d2435d216401426d\",\"role\":\"specified_native_constituent_scope\"},{\"id\":\"REL:R87:B74:front_consolidation:2\",\"expected_version\":\"81da161dc189a6c093613248b476572de8a052d5d5636f686fbfdad01ef5da89\",\"role\":\"related_existing_front_not_compulsory_prerequisite\"},{\"id\":\"REL:R87:B74:front_consolidation:5\",\"expected_version\":\"4950f20dc792904496db4455bb5e84be17e1fd877f84321df8ea27cc849e4f03\",\"role\":\"related_existing_front_not_compulsory_prerequisite\"},{\"id\":\"REL:R87:B74:front_consolidation:8\",\"expected_version\":\"484e76a5aeb2c590f30e240c53f3d6705e8ed8e73ff1494703034f6b0e448b6f\",\"role\":\"related_existing_front_not_compulsory_prerequisite\"},{\"id\":\"REL:R87:B74:front_consolidation:15\",\"expected_version\":\"031f43245fae83bc87abacbdc65659dd7a40e1943dcd2e9c8c62a86d0acf9abe\",\"role\":\"related_existing_front_not_compulsory_prerequisite\"},{\"id\":\"REL:R87:B74:front_consolidation:16\",\"expected_version\":\"8d6f37fc1e2884619144deb6aa44afc29adb055835d97549a779094ceff66aff\",\"role\":\"related_existing_front_not_compulsory_prerequisite\"}],\"scope\":\"Common contextual receiving of attributed forward constructive synthesis, not new direct comparison or runtime execution, engineering authorization, dependency or protected acceptance.\"}",
+        "[{\"source_return\":\"https://github.com/maidiu/rawlsing/pull/1442#issuecomment-7441540795\",\"common_handoff\":\"https://github.com/maidiu/rawlsing/pull/1452#issuecomment-7441551922\",\"source_common_cut\":\"0a5358899db6a82428c95248bb25e7d3517eaf61\",\"source_intelligence_sha256\":\"99e00f222ff4e748b379682384ab24d0a6748335546eda265e11ed950a9c475b\",\"native_preview_version\":\"80ea5d5b19f2405bbacbdfd75a3e7de444fd35d3b436a2e34b8d172dca9ce395\",\"base_manifest\":\"250254803a3a943111c7cb82541c5059aa03b1ef8338b9ea4c7ecf215b1f7031\"}]"
+      ],
+      [
+        "b2cb16b53f2bd52f51d199bedee6e13584f26ce8960ac105b72a6a62d1fdc077",
+        "REL:R87:HARMONIZER_A:AF02:historically_acquired_self_regulatory_method",
+        null,
+        "proposed_shared_construction_relationship",
+        "SOURCE_QUALIFIED_CONSTRUCTION_CONTEXT_RECEIVED_NOT_PROTECTED",
+        "{\"title\":\"A-F02 — historically acquired ways of reorganizing one’s own activity\",\"distinction\":\"An admitted schedule revision, independently settled later act/period, personal receipt, acquired way of reconsidering and later actual exercise are distinct. A successful revision or articulated explanation is not acquisition. A-F01 new ends can themselves become objects of self-reorganization; this is not compulsory dependency or gate.\",\"actual_capital\":\"H13 historically qualified work-care concern; H14 prospective routine revision and paid-hour conditions; H08 qualified memory reaccess, R8 reflective regulation, R61 retrospective reconstitution and existing private rehearsal/possible-end trial/takeup. Existing REVISE_RECURRENT_ROUTINE offers and world registration stay separate; no PAUSE bodily action or extra compulsory LLM call.\",\"source_pins\":[{\"cut\":\"f8c009d48fedf4aca9aad82acd9cf445f3dff930\",\"path\":\"SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/historical_work_care.py\",\"blob\":\"892dd4d08414f5646f9f8163d90418f493ef3606\",\"grade\":\"MINE_A_EXACT_SOURCE_BLOB_INSPECTED_NOT_EXECUTED\"},{\"cut\":\"f8c009d48fedf4aca9aad82acd9cf445f3dff930\",\"path\":\"SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/reflective_regulation.py\",\"blob\":\"9a5f3fab5258520109501a3c09ec4685981e7ecb\",\"grade\":\"MINE_A_EXACT_SOURCE_BLOB_INSPECTED_NOT_EXECUTED\"},{\"cut\":\"22d115a6c1014d8ae8242494a274d80fe614c2b2\",\"path\":\"SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/routine_sources.py\",\"blob\":\"7424f68b45d0987e76cd883ee404bd833abf3dde\",\"grade\":\"MINE_A_EXACT_SOURCE_BLOB_INSPECTED_NOT_EXECUTED\"},{\"cut\":\"22d115a6c1014d8ae8242494a274d80fe614c2b2\",\"path\":\"SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/historical_social_reproduction.py\",\"blob\":\"46dd708ec30f0b3ed9cf8aa2573c3bf61031e34a\",\"grade\":\"MINE_A_EXACT_SOURCE_BLOB_INSPECTED_NOT_EXECUTED\"}],\"attributed_execution\":{\"source\":\"https://github.com/maidiu/rawlsing/pull/1442#issuecomment-7441864600\",\"grade\":\"HARMONIZER_A_REPORTED_DISPOSABLE_SOURCE_OVERLAY_EXECUTION_NOT_RERUN\",\"scope\":\"Five selected existing H13/H14/H08 methods normal and optimized, 132 H13 files and four H14 replacements authenticated; no compound method-acquisition life course demonstrated.\"},\"construction\":\"At natural hinge after current independent new-end work, own actually exercised revision plus personally lived subsequent consequence may optionally ground actor-owned regulatory method. Later different routine/current lawful offer: method changes recruitment/selection without granting eligibility, reusing current native development owner, qualified receipt and independent allocation. Allow lawful abstention, denial, failed revision, tacit regulation, changing method, inaccessible past without automatic loss of standing power. No analyst modeled days as memories. Preserve prior projects, new ends, separate actual world and Other history.\",\"contrast\":\"Same current lawful offer/material conditions, different earlier own revision+receipt versus equal schedule change without personal uptake; revision without effect, effect without receipt, formation abstention, source severance, lawful later denial, different actual routine/setting and cold later use. Later success alone cannot prove self-regulatory acquisition.\",\"owners\":\"M1 acquisition and subsequent exercise of historical self-regulatory method; M2 independently changing conditions and settlement that make exercise consequential. MINE receives concurrently, never commencement authority.\",\"exact_pins\":[{\"id\":\"REL:R87:HARMONIZER_A:AF01:reproductive_release_new_purpose\",\"expected_version\":\"591a6e4596a22ce500bf2380380a27aa072de460f1a7bcb0c995827023460ed4\",\"role\":\"prior_shared_construction_relationship\"},{\"id\":\"REL:R87:REFLECTIVE_CONTINUATION:private_and_regulatory\",\"expected_version\":\"eda3a9a14ec2c7128008ad6770ab7e1d38197c894cb6cadc1ca062a57eda5882\",\"role\":\"prior_shared_construction_relationship\"},{\"id\":\"REL:R87:REMONT:MINE_B:historical_pressure_attention_self\",\"expected_version\":\"616b8fbc3fa063a3be56cedc31ad86f2d7f4ae0b7c6729093129b08da35cbeab\",\"role\":\"prior_shared_construction_relationship\"},{\"id\":\"REL:R87:REMONT:MINE_B:reproductive_conditions_personal_joint_development\",\"expected_version\":\"3f407afea3a3acb573d9de34fb9c2c8855eef67219014694b9dd9ecb7ca82c5b\",\"role\":\"prior_shared_construction_relationship\"},{\"id\":\"ACTUAL-REL:R87:ROUTINE:prospective_routine_revision\",\"expected_version\":\"5e4637b134e5872c55bb8b21a310328b95ad791d91e61fb6c2594678e36f352a\",\"role\":\"common_writer_adjacent_actual_context\"},{\"id\":\"ACTUAL-REL:R87:REFLECTIVE_CONTINUATION:private_and_regulatory\",\"expected_version\":\"9f6cd1199ab4420dcec59e4dfc3afe67cc6f9e5a07955b08734e334559b3eb86\",\"role\":\"common_writer_adjacent_actual_context\"},{\"id\":\"ACTUAL-REL:R87:GENERATIVE:distinct_later_takeup\",\"expected_version\":\"4e6e04ac22cd87d3e779ecfa0e8e4c19d279b35c078589d9ee5c32c0d811c6ab\",\"role\":\"common_writer_adjacent_actual_context\"},{\"id\":\"ACTUAL-REL:R87:B19:operative_self_account\",\"expected_version\":\"7aee3cd565b851ab3ec4e1fdac099d7cd098cb2b0bbc82bf5c08bb318d021372\",\"role\":\"common_writer_adjacent_actual_context\"},{\"id\":\"ACTUAL-REL:R87:B17:historical_orientation_reopen\",\"expected_version\":\"9558544f79139655cbce718c3aa742bb858c25877dccddff44e197f51f59e2a7\",\"role\":\"common_writer_adjacent_actual_context\"},{\"id\":\"ACTUAL-REL:R87:ROUTINE:competing_acquired_time_claims\",\"expected_version\":\"822b150d41d61bb793971490ffdb155050b30be217a4aa309ed138f389534ed9\",\"role\":\"common_writer_adjacent_actual_context\"},{\"id\":\"TRANSFORMATION:R87:RELATIONAL_POWERS:method\",\"expected_version\":\"414c139d689e6fd5627e1e6acf9b338366c94de9a5c14e1978d33cf7dfd107ca\",\"role\":\"existing_transformation_exact_member\"},{\"id\":\"TRANSFORMATION:R87:GENERATIVE:generative_method_and_contested_future\",\"expected_version\":\"e60c6fb67d658446325a0602d51c4a1f8a1427f8cd3ca65a1d5d1626d3477705\",\"role\":\"existing_transformation_exact_member\"},{\"id\":\"TRANSFORMATION:R87:GENERATIVE:private_operation_and_later_actual_behavior\",\"expected_version\":\"4ab867936d8597dde006b028908e939f3590a5cf524aa99aa0a2b6a6965f7f43\",\"role\":\"existing_transformation_exact_member\"},{\"id\":\"TRANSFORMATION:R87:MINE_B40:self_regulation_and_situated_disclosure\",\"expected_version\":\"12d0176d8dee1f5a5878142a5ae18add1d60cff97851c0b5d063f21aefcafba9\",\"role\":\"existing_transformation_exact_member\"},{\"id\":\"TRANSFORMATION:R87:B19:self\",\"expected_version\":\"b6f2e7da0c15aa5bf2fd5e53491dc0f894955dd088602b58dc8b47e0abcebb70\",\"role\":\"existing_transformation_exact_member\"},{\"id\":\"TRANSFORMATION:R87:HISTORICAL_CONSTITUTION:genesis\",\"expected_version\":\"b8f3ababf3871f9f3cac5194f56413186ff05f7d17ea873b6a5f1d6fc0fc790f\",\"role\":\"existing_transformation_exact_member\"},{\"id\":\"TRANSFORMATION:R87:ROUTINE:competing_time_cost_conservation\",\"expected_version\":\"f25c0818cb376df5e6b78d0e34195c3f43983049ffbd87e5882fed606bacba83\",\"role\":\"existing_transformation_exact_member\"},{\"id\":\"CORRESPONDENCE:R87:REFLECTIVE_CONTINUATION:CO-A:CO-A-R81.C02\",\"expected_version\":\"55c0daed095e6b8b9bef77a7cc433067334883a6f04507a2560edbbfe02b6a6e\",\"role\":\"correspondence_basis\"},{\"id\":\"CORRESPONDENCE:R87:OTHER:NEIGHBOR-A:NEI-A-R088.C05\",\"expected_version\":\"eedbb53bda113f89c0c93b181f96970740ccdd4b1f0bd8a39db52ddce883337e\",\"role\":\"correspondence_basis\"},{\"id\":\"CO-A:CO-A-R81.C02\",\"expected_version\":\"036e311bd983cd98a213a2b6e9124ef46193e4652fb14609d30ceb5c79c672f2\",\"role\":\"specified_native_constituent_scope\"},{\"id\":\"REL:R87:B74:front_consolidation:8\",\"expected_version\":\"484e76a5aeb2c590f30e240c53f3d6705e8ed8e73ff1494703034f6b0e448b6f\",\"role\":\"related_existing_front_not_compulsory_prerequisite\"},{\"id\":\"REL:R87:B74:front_consolidation:12\",\"expected_version\":\"5e6de5eca8183dcd91a1d6d53580192f2e5ca622b0a59759ce8accfc37143001\",\"role\":\"related_existing_front_not_compulsory_prerequisite\"},{\"id\":\"REL:R87:B74:front_consolidation:15\",\"expected_version\":\"031f43245fae83bc87abacbdc65659dd7a40e1943dcd2e9c8c62a86d0acf9abe\",\"role\":\"related_existing_front_not_compulsory_prerequisite\"},{\"id\":\"REL:R87:B74:front_consolidation:16\",\"expected_version\":\"8d6f37fc1e2884619144deb6aa44afc29adb055835d97549a779094ceff66aff\",\"role\":\"related_existing_front_not_compulsory_prerequisite\"}],\"scope\":\"Common contextual receiving of attributed forward constructive synthesis, not new direct comparison or runtime execution, engineering authorization, dependency or protected acceptance.\"}",
+        "[{\"source_return\":\"https://github.com/maidiu/rawlsing/pull/1442#issuecomment-7441864600\",\"common_handoff\":\"https://github.com/maidiu/rawlsing/pull/1452#issuecomment-7441872384\",\"source_common_cut\":\"0a5358899db6a82428c95248bb25e7d3517eaf61\",\"source_intelligence_sha256\":\"99e00f222ff4e748b379682384ab24d0a6748335546eda265e11ed950a9c475b\",\"native_preview_version\":\"bc52f79c96af89ff1923c2f59112e5b12c94230cb2566d1a998f6f00a5ce7ed9\",\"base_manifest\":\"250254803a3a943111c7cb82541c5059aa03b1ef8338b9ea4c7ecf215b1f7031\"}]"
+      ]
+    ],
+    "org_head": [
+      [
+        "REL:R87:HARMONIZER_A:AF01:reproductive_release_new_purpose",
+        "591a6e4596a22ce500bf2380380a27aa072de460f1a7bcb0c995827023460ed4"
+      ],
+      [
+        "REL:R87:HARMONIZER_A:AF02:historically_acquired_self_regulatory_method",
+        "b2cb16b53f2bd52f51d199bedee6e13584f26ce8960ac105b72a6a62d1fdc077"
+      ]
+    ],
+    "org_participant": [
+      [
+        "591a6e4596a22ce500bf2380380a27aa072de460f1a7bcb0c995827023460ed4",
+        0,
+        "REL:R87:REMONT:MINE_B:reproductive_conditions_personal_joint_development",
+        "3f407afea3a3acb573d9de34fb9c2c8855eef67219014694b9dd9ecb7ca82c5b",
+        "REL:R87:REMONT:MINE_B:reproductive_conditions_personal_joint_development",
+        "prior_shared_construction_relationship",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "591a6e4596a22ce500bf2380380a27aa072de460f1a7bcb0c995827023460ed4",
+        1,
+        "REL:R87:REMONT:MINE_B:historical_pressure_attention_self",
+        "616b8fbc3fa063a3be56cedc31ad86f2d7f4ae0b7c6729093129b08da35cbeab",
+        "REL:R87:REMONT:MINE_B:historical_pressure_attention_self",
+        "prior_shared_construction_relationship",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "591a6e4596a22ce500bf2380380a27aa072de460f1a7bcb0c995827023460ed4",
+        2,
+        "ACTUAL-REL:R87:GENERATIVE:distinct_later_takeup",
+        "4e6e04ac22cd87d3e779ecfa0e8e4c19d279b35c078589d9ee5c32c0d811c6ab",
+        "ACTUAL-REL:R87:GENERATIVE:distinct_later_takeup",
+        "common_writer_adjacent_actual_context",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "591a6e4596a22ce500bf2380380a27aa072de460f1a7bcb0c995827023460ed4",
+        3,
+        "ACTUAL-REL:R87:B17:dependency_loss_new_end",
+        "05f292616467161eeb421c131b51ecc56bc97d35067ceaa2ddbfe0564c1889b8",
+        "ACTUAL-REL:R87:B17:dependency_loss_new_end",
+        "common_writer_adjacent_actual_context",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "591a6e4596a22ce500bf2380380a27aa072de460f1a7bcb0c995827023460ed4",
+        4,
+        "ACTUAL-REL:R87:B26:actual_rest_not_reserve",
+        "36d317de20164c6e40e39a13f856ba2437dc3ceb4c6e25aa3bc338516e4261f0",
+        "ACTUAL-REL:R87:B26:actual_rest_not_reserve",
+        "common_writer_adjacent_actual_context",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "591a6e4596a22ce500bf2380380a27aa072de460f1a7bcb0c995827023460ed4",
+        5,
+        "ACTUAL-REL:R87:ROUTINE:competing_acquired_time_claims",
+        "822b150d41d61bb793971490ffdb155050b30be217a4aa309ed138f389534ed9",
+        "ACTUAL-REL:R87:ROUTINE:competing_acquired_time_claims",
+        "common_writer_adjacent_actual_context",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "591a6e4596a22ce500bf2380380a27aa072de460f1a7bcb0c995827023460ed4",
+        6,
+        "ACTUAL-REL:R87:B18:joined_child_development_material_reproductive_contrast",
+        "65db72431d23072fe905fbc176cb0b54e2136b8adbac65d25cbd656152ec675c",
+        "ACTUAL-REL:R87:B18:joined_child_development_material_reproductive_contrast",
+        "common_writer_adjacent_actual_context",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "591a6e4596a22ce500bf2380380a27aa072de460f1a7bcb0c995827023460ed4",
+        7,
+        "TRANSFORMATION:R87:OTHER:cross_grain_reproductive_cost",
+        "b7b819d2ae7a9c612764320d469673a62a969923be9c2add3c56a387bef1f860",
+        "TRANSFORMATION:R87:OTHER:cross_grain_reproductive_cost",
+        "existing_transformation_exact_member",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "591a6e4596a22ce500bf2380380a27aa072de460f1a7bcb0c995827023460ed4",
+        8,
+        "TRANSFORMATION:R87:B17:dependency",
+        "6d482c3524f0002822794391af517336bc2f421fae35f900a37b4d770587d7e3",
+        "TRANSFORMATION:R87:B17:dependency",
+        "existing_transformation_exact_member",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "591a6e4596a22ce500bf2380380a27aa072de460f1a7bcb0c995827023460ed4",
+        9,
+        "TRANSFORMATION:R87:MINE_B26:actual_rest_not_reserve",
+        "ec0c72eda7248b8530dc1e69057a0736583bef6865bea582cb7e597b612416e4",
+        "TRANSFORMATION:R87:MINE_B26:actual_rest_not_reserve",
+        "existing_transformation_exact_member",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "591a6e4596a22ce500bf2380380a27aa072de460f1a7bcb0c995827023460ed4",
+        10,
+        "TRANSFORMATION:R87:RELATIONAL_POWERS:method",
+        "414c139d689e6fd5627e1e6acf9b338366c94de9a5c14e1978d33cf7dfd107ca",
+        "TRANSFORMATION:R87:RELATIONAL_POWERS:method",
+        "existing_transformation_exact_member",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "591a6e4596a22ce500bf2380380a27aa072de460f1a7bcb0c995827023460ed4",
+        11,
+        "TRANSFORMATION:R87:GENERATIVE:generative_method_and_contested_future",
+        "e60c6fb67d658446325a0602d51c4a1f8a1427f8cd3ca65a1d5d1626d3477705",
+        "TRANSFORMATION:R87:GENERATIVE:generative_method_and_contested_future",
+        "existing_transformation_exact_member",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "591a6e4596a22ce500bf2380380a27aa072de460f1a7bcb0c995827023460ed4",
+        12,
+        "TRANSFORMATION:R87:ROUTINE:competing_time_cost_conservation",
+        "f25c0818cb376df5e6b78d0e34195c3f43983049ffbd87e5882fed606bacba83",
+        "TRANSFORMATION:R87:ROUTINE:competing_time_cost_conservation",
+        "existing_transformation_exact_member",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "591a6e4596a22ce500bf2380380a27aa072de460f1a7bcb0c995827023460ed4",
+        13,
+        "TRANSFORMATION:R87:B06:operative_qualitative_possible_end",
+        "4b11ffb467e10f32aeb3529fe5a216e138e62a37a4c42343801c3639e6f6bf3a",
+        "TRANSFORMATION:R87:B06:operative_qualitative_possible_end",
+        "existing_transformation_exact_member",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "591a6e4596a22ce500bf2380380a27aa072de460f1a7bcb0c995827023460ed4",
+        14,
+        "CORRESPONDENCE:R87:OTHER:NEIGHBOR-A:NEI-A-R088.C05",
+        "eedbb53bda113f89c0c93b181f96970740ccdd4b1f0bd8a39db52ddce883337e",
+        "CORRESPONDENCE:R87:OTHER:NEIGHBOR-A:NEI-A-R088.C05",
+        "correspondence_basis",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "591a6e4596a22ce500bf2380380a27aa072de460f1a7bcb0c995827023460ed4",
+        15,
+        "NEIGHBOR-A:NEI-A-R088.C05",
+        "a3570a416ea34f6531cc69e32f454ce78d2e96d1a9e9f363d2435d216401426d",
+        "NEIGHBOR-A:NEI-A-R088.C05",
+        "specified_native_constituent_scope",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "591a6e4596a22ce500bf2380380a27aa072de460f1a7bcb0c995827023460ed4",
+        16,
+        "REL:R87:B74:front_consolidation:2",
+        "81da161dc189a6c093613248b476572de8a052d5d5636f686fbfdad01ef5da89",
+        "REL:R87:B74:front_consolidation:2",
+        "related_existing_front_not_compulsory_prerequisite",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "591a6e4596a22ce500bf2380380a27aa072de460f1a7bcb0c995827023460ed4",
+        17,
+        "REL:R87:B74:front_consolidation:5",
+        "4950f20dc792904496db4455bb5e84be17e1fd877f84321df8ea27cc849e4f03",
+        "REL:R87:B74:front_consolidation:5",
+        "related_existing_front_not_compulsory_prerequisite",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "591a6e4596a22ce500bf2380380a27aa072de460f1a7bcb0c995827023460ed4",
+        18,
+        "REL:R87:B74:front_consolidation:8",
+        "484e76a5aeb2c590f30e240c53f3d6705e8ed8e73ff1494703034f6b0e448b6f",
+        "REL:R87:B74:front_consolidation:8",
+        "related_existing_front_not_compulsory_prerequisite",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "591a6e4596a22ce500bf2380380a27aa072de460f1a7bcb0c995827023460ed4",
+        19,
+        "REL:R87:B74:front_consolidation:15",
+        "031f43245fae83bc87abacbdc65659dd7a40e1943dcd2e9c8c62a86d0acf9abe",
+        "REL:R87:B74:front_consolidation:15",
+        "related_existing_front_not_compulsory_prerequisite",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "591a6e4596a22ce500bf2380380a27aa072de460f1a7bcb0c995827023460ed4",
+        20,
+        "REL:R87:B74:front_consolidation:16",
+        "8d6f37fc1e2884619144deb6aa44afc29adb055835d97549a779094ceff66aff",
+        "REL:R87:B74:front_consolidation:16",
+        "related_existing_front_not_compulsory_prerequisite",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "b2cb16b53f2bd52f51d199bedee6e13584f26ce8960ac105b72a6a62d1fdc077",
+        0,
+        "REL:R87:HARMONIZER_A:AF01:reproductive_release_new_purpose",
+        "591a6e4596a22ce500bf2380380a27aa072de460f1a7bcb0c995827023460ed4",
+        "REL:R87:HARMONIZER_A:AF01:reproductive_release_new_purpose",
+        "prior_shared_construction_relationship",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "b2cb16b53f2bd52f51d199bedee6e13584f26ce8960ac105b72a6a62d1fdc077",
+        1,
+        "REL:R87:REFLECTIVE_CONTINUATION:private_and_regulatory",
+        "eda3a9a14ec2c7128008ad6770ab7e1d38197c894cb6cadc1ca062a57eda5882",
+        "REL:R87:REFLECTIVE_CONTINUATION:private_and_regulatory",
+        "prior_shared_construction_relationship",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "b2cb16b53f2bd52f51d199bedee6e13584f26ce8960ac105b72a6a62d1fdc077",
+        2,
+        "REL:R87:REMONT:MINE_B:historical_pressure_attention_self",
+        "616b8fbc3fa063a3be56cedc31ad86f2d7f4ae0b7c6729093129b08da35cbeab",
+        "REL:R87:REMONT:MINE_B:historical_pressure_attention_self",
+        "prior_shared_construction_relationship",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "b2cb16b53f2bd52f51d199bedee6e13584f26ce8960ac105b72a6a62d1fdc077",
+        3,
+        "REL:R87:REMONT:MINE_B:reproductive_conditions_personal_joint_development",
+        "3f407afea3a3acb573d9de34fb9c2c8855eef67219014694b9dd9ecb7ca82c5b",
+        "REL:R87:REMONT:MINE_B:reproductive_conditions_personal_joint_development",
+        "prior_shared_construction_relationship",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "b2cb16b53f2bd52f51d199bedee6e13584f26ce8960ac105b72a6a62d1fdc077",
+        4,
+        "ACTUAL-REL:R87:ROUTINE:prospective_routine_revision",
+        "5e4637b134e5872c55bb8b21a310328b95ad791d91e61fb6c2594678e36f352a",
+        "ACTUAL-REL:R87:ROUTINE:prospective_routine_revision",
+        "common_writer_adjacent_actual_context",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "b2cb16b53f2bd52f51d199bedee6e13584f26ce8960ac105b72a6a62d1fdc077",
+        5,
+        "ACTUAL-REL:R87:REFLECTIVE_CONTINUATION:private_and_regulatory",
+        "9f6cd1199ab4420dcec59e4dfc3afe67cc6f9e5a07955b08734e334559b3eb86",
+        "ACTUAL-REL:R87:REFLECTIVE_CONTINUATION:private_and_regulatory",
+        "common_writer_adjacent_actual_context",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "b2cb16b53f2bd52f51d199bedee6e13584f26ce8960ac105b72a6a62d1fdc077",
+        6,
+        "ACTUAL-REL:R87:GENERATIVE:distinct_later_takeup",
+        "4e6e04ac22cd87d3e779ecfa0e8e4c19d279b35c078589d9ee5c32c0d811c6ab",
+        "ACTUAL-REL:R87:GENERATIVE:distinct_later_takeup",
+        "common_writer_adjacent_actual_context",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "b2cb16b53f2bd52f51d199bedee6e13584f26ce8960ac105b72a6a62d1fdc077",
+        7,
+        "ACTUAL-REL:R87:B19:operative_self_account",
+        "7aee3cd565b851ab3ec4e1fdac099d7cd098cb2b0bbc82bf5c08bb318d021372",
+        "ACTUAL-REL:R87:B19:operative_self_account",
+        "common_writer_adjacent_actual_context",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "b2cb16b53f2bd52f51d199bedee6e13584f26ce8960ac105b72a6a62d1fdc077",
+        8,
+        "ACTUAL-REL:R87:B17:historical_orientation_reopen",
+        "9558544f79139655cbce718c3aa742bb858c25877dccddff44e197f51f59e2a7",
+        "ACTUAL-REL:R87:B17:historical_orientation_reopen",
+        "common_writer_adjacent_actual_context",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "b2cb16b53f2bd52f51d199bedee6e13584f26ce8960ac105b72a6a62d1fdc077",
+        9,
+        "ACTUAL-REL:R87:ROUTINE:competing_acquired_time_claims",
+        "822b150d41d61bb793971490ffdb155050b30be217a4aa309ed138f389534ed9",
+        "ACTUAL-REL:R87:ROUTINE:competing_acquired_time_claims",
+        "common_writer_adjacent_actual_context",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "b2cb16b53f2bd52f51d199bedee6e13584f26ce8960ac105b72a6a62d1fdc077",
+        10,
+        "TRANSFORMATION:R87:RELATIONAL_POWERS:method",
+        "414c139d689e6fd5627e1e6acf9b338366c94de9a5c14e1978d33cf7dfd107ca",
+        "TRANSFORMATION:R87:RELATIONAL_POWERS:method",
+        "existing_transformation_exact_member",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "b2cb16b53f2bd52f51d199bedee6e13584f26ce8960ac105b72a6a62d1fdc077",
+        11,
+        "TRANSFORMATION:R87:GENERATIVE:generative_method_and_contested_future",
+        "e60c6fb67d658446325a0602d51c4a1f8a1427f8cd3ca65a1d5d1626d3477705",
+        "TRANSFORMATION:R87:GENERATIVE:generative_method_and_contested_future",
+        "existing_transformation_exact_member",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "b2cb16b53f2bd52f51d199bedee6e13584f26ce8960ac105b72a6a62d1fdc077",
+        12,
+        "TRANSFORMATION:R87:GENERATIVE:private_operation_and_later_actual_behavior",
+        "4ab867936d8597dde006b028908e939f3590a5cf524aa99aa0a2b6a6965f7f43",
+        "TRANSFORMATION:R87:GENERATIVE:private_operation_and_later_actual_behavior",
+        "existing_transformation_exact_member",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "b2cb16b53f2bd52f51d199bedee6e13584f26ce8960ac105b72a6a62d1fdc077",
+        13,
+        "TRANSFORMATION:R87:MINE_B40:self_regulation_and_situated_disclosure",
+        "12d0176d8dee1f5a5878142a5ae18add1d60cff97851c0b5d063f21aefcafba9",
+        "TRANSFORMATION:R87:MINE_B40:self_regulation_and_situated_disclosure",
+        "existing_transformation_exact_member",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "b2cb16b53f2bd52f51d199bedee6e13584f26ce8960ac105b72a6a62d1fdc077",
+        14,
+        "TRANSFORMATION:R87:B19:self",
+        "b6f2e7da0c15aa5bf2fd5e53491dc0f894955dd088602b58dc8b47e0abcebb70",
+        "TRANSFORMATION:R87:B19:self",
+        "existing_transformation_exact_member",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "b2cb16b53f2bd52f51d199bedee6e13584f26ce8960ac105b72a6a62d1fdc077",
+        15,
+        "TRANSFORMATION:R87:HISTORICAL_CONSTITUTION:genesis",
+        "b8f3ababf3871f9f3cac5194f56413186ff05f7d17ea873b6a5f1d6fc0fc790f",
+        "TRANSFORMATION:R87:HISTORICAL_CONSTITUTION:genesis",
+        "existing_transformation_exact_member",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "b2cb16b53f2bd52f51d199bedee6e13584f26ce8960ac105b72a6a62d1fdc077",
+        16,
+        "TRANSFORMATION:R87:ROUTINE:competing_time_cost_conservation",
+        "f25c0818cb376df5e6b78d0e34195c3f43983049ffbd87e5882fed606bacba83",
+        "TRANSFORMATION:R87:ROUTINE:competing_time_cost_conservation",
+        "existing_transformation_exact_member",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "b2cb16b53f2bd52f51d199bedee6e13584f26ce8960ac105b72a6a62d1fdc077",
+        17,
+        "CORRESPONDENCE:R87:REFLECTIVE_CONTINUATION:CO-A:CO-A-R81.C02",
+        "55c0daed095e6b8b9bef77a7cc433067334883a6f04507a2560edbbfe02b6a6e",
+        "CORRESPONDENCE:R87:REFLECTIVE_CONTINUATION:CO-A:CO-A-R81.C02",
+        "correspondence_basis",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "b2cb16b53f2bd52f51d199bedee6e13584f26ce8960ac105b72a6a62d1fdc077",
+        18,
+        "CORRESPONDENCE:R87:OTHER:NEIGHBOR-A:NEI-A-R088.C05",
+        "eedbb53bda113f89c0c93b181f96970740ccdd4b1f0bd8a39db52ddce883337e",
+        "CORRESPONDENCE:R87:OTHER:NEIGHBOR-A:NEI-A-R088.C05",
+        "correspondence_basis",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "b2cb16b53f2bd52f51d199bedee6e13584f26ce8960ac105b72a6a62d1fdc077",
+        19,
+        "CO-A:CO-A-R81.C02",
+        "036e311bd983cd98a213a2b6e9124ef46193e4652fb14609d30ceb5c79c672f2",
+        "CO-A:CO-A-R81.C02",
+        "specified_native_constituent_scope",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "b2cb16b53f2bd52f51d199bedee6e13584f26ce8960ac105b72a6a62d1fdc077",
+        20,
+        "REL:R87:B74:front_consolidation:8",
+        "484e76a5aeb2c590f30e240c53f3d6705e8ed8e73ff1494703034f6b0e448b6f",
+        "REL:R87:B74:front_consolidation:8",
+        "related_existing_front_not_compulsory_prerequisite",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "b2cb16b53f2bd52f51d199bedee6e13584f26ce8960ac105b72a6a62d1fdc077",
+        21,
+        "REL:R87:B74:front_consolidation:12",
+        "5e6de5eca8183dcd91a1d6d53580192f2e5ca622b0a59759ce8accfc37143001",
+        "REL:R87:B74:front_consolidation:12",
+        "related_existing_front_not_compulsory_prerequisite",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "b2cb16b53f2bd52f51d199bedee6e13584f26ce8960ac105b72a6a62d1fdc077",
+        22,
+        "REL:R87:B74:front_consolidation:15",
+        "031f43245fae83bc87abacbdc65659dd7a40e1943dcd2e9c8c62a86d0acf9abe",
+        "REL:R87:B74:front_consolidation:15",
+        "related_existing_front_not_compulsory_prerequisite",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "b2cb16b53f2bd52f51d199bedee6e13584f26ce8960ac105b72a6a62d1fdc077",
+        23,
+        "REL:R87:B74:front_consolidation:16",
+        "8d6f37fc1e2884619144deb6aa44afc29adb055835d97549a779094ceff66aff",
+        "REL:R87:B74:front_consolidation:16",
+        "related_existing_front_not_compulsory_prerequisite",
+        "EXACT_PROJECTED_VERSION"
+      ]
+    ]
+  }
+}

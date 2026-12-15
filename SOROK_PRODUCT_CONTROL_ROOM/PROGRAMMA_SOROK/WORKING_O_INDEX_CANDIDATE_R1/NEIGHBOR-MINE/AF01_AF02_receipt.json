@@ -1,0 +1,63 @@
+{
+  "base_manifest": "250254803a3a943111c7cb82541c5059aa03b1ef8338b9ea4c7ecf215b1f7031",
+  "base_db": "a3fe8a3b9693da486ee6af3ec72e945a1714a820d676b176acf64dd701c609b6",
+  "records": [
+    {
+      "id": "REL:R87:HARMONIZER_A:AF01:reproductive_release_new_purpose",
+      "version": "591a6e4596a22ce500bf2380380a27aa072de460f1a7bcb0c995827023460ed4",
+      "native_preview_version": "80ea5d5b19f2405bbacbdfd75a3e7de444fd35d3b436a2e34b8d172dca9ce395",
+      "participants": 21,
+      "transforms": 7,
+      "correspondence": "CORRESPONDENCE:R87:OTHER:NEIGHBOR-A:NEI-A-R088.C05",
+      "reverse_actual": "ACTUAL-REL:R87:GENERATIVE:distinct_later_takeup",
+      "navigation": "PASS"
+    },
+    {
+      "id": "REL:R87:HARMONIZER_A:AF02:historically_acquired_self_regulatory_method",
+      "version": "b2cb16b53f2bd52f51d199bedee6e13584f26ce8960ac105b72a6a62d1fdc077",
+      "native_preview_version": "bc52f79c96af89ff1923c2f59112e5b12c94230cb2566d1a998f6f00a5ce7ed9",
+      "participants": 24,
+      "transforms": 7,
+      "correspondence": "CORRESPONDENCE:R87:REFLECTIVE_CONTINUATION:CO-A:CO-A-R81.C02",
+      "reverse_actual": "ACTUAL-REL:R87:ROUTINE:prospective_routine_revision",
+      "navigation": "PASS"
+    }
+  ],
+  "cross_context_reverse": "AF01_TO_AF02_PASS",
+  "native_preview_apply_idempotence_rollback": 2,
+  "negative_controls_refused": 6,
+  "direct_before_after": [
+    3255,
+    3255
+  ],
+  "transforms_before_after": [
+    272,
+    272
+  ],
+  "context_memberships": "555 unchanged",
+  "source_tables_conserved": true,
+  "conservation": {
+    "org_object": {
+      "before": 18500,
+      "after": 18502,
+      "loss": 0
+    },
+    "org_version": {
+      "before": 21460,
+      "after": 21462,
+      "loss": 0
+    },
+    "org_head": {
+      "before": 18500,
+      "after": 18502,
+      "loss": 0
+    },
+    "org_participant": {
+      "before": 48493,
+      "after": 48538,
+      "loss": 0
+    }
+  },
+  "integrity": "OK_FK0",
+  "scope": "User-directed concurrent intelligence receiving; MULCHINEERs first, do not interrupt A-F01 or make MINE a precondition. A-F02 at natural hinge; not engineering, whole course proof, or assessment gate. A-F03 and HARMONIZER-B H04 separate returns not included."
+}

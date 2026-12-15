@@ -1,0 +1,50 @@
+{
+  "schema": "NAHAG_R64_NATIVE_RECEIVING_SUMMARY_V1",
+  "state": "LOCALLY_EXECUTED_SEED31_PASS__HOSTED_PENDING",
+  "base": {
+    "manifest": "c4dd58433a7e93093791b661c67a5948b0667023a8d3434d55662fe3afb2c72e",
+    "db": "7cb2053f5ff1897ce6e1091fd277f2e42427e93a4e340322c2d76b2faa40a113",
+    "authentication": "R61 exact artifact 16644977911 all 1391 payloads, integrity/FK; R62 and R63 reconstructed at seed31 from exact committed plans and generators; all three expected manifest/DB/receipt hashes match each prior seed17 publication."
+  },
+  "output": {
+    "archive_sha256": "5503c92bae016d57915f2a2b05df39746657044eb64e00a110f8bffa8ab09d6b",
+    "archive_bytes": 208099444,
+    "manifest": "d03f2987416518cecd661b5b2d699dfd3c6aba174c48c2535c20696771468239",
+    "db": "251f5672b79102cc2861dab429d575a4d10b70e5b9eccd21f9969b92bb32146b",
+    "receipt": "6ee64f8dadc1f29798c11928f5e2eaeb7e3a7955d1cff55da83f5f82a2611f38",
+    "payloads": 1397,
+    "apply_sha256": "ea989365ab1f91a569a4f16271a91833e0faa4298356fd18248e57c521e47ac7"
+  },
+  "source": {
+    "plan_blob": "7199825baed7bc56c9132d807e913a915ac06928",
+    "generator_blob": "a732310da9d2e5cd34b7720dfb59d3d0a4cf6b21"
+  },
+  "counts": {
+    "transformations_revised": 7,
+    "navigation_revised": 35,
+    "ruh_membership_rebounds": 7,
+    "versions": 25996,
+    "participants": 84469,
+    "objects": 19937,
+    "new_versions": 42,
+    "new_participants": 243,
+    "historical_bindings_conserved": 245,
+    "source_tables": 14,
+    "stale_refusals": 42,
+    "rollback_repeat": 42,
+    "direct": 3255,
+    "uncompared": 343,
+    "distribution": {
+      "joined_interconstitution": 104,
+      "bounded_local_realization": 83,
+      "partial": 85
+    },
+    "grade_promotions": 0
+  },
+  "scope": "Actual seed31 native documentary transaction and cold build/impact/navigation; all 1397 payload hashes, archive CRC and exact members checked. Earlier source-transfer transcription rejected by hash and corrected; direct container DNS unavailable. R2v extracted court only; HB/IE attributed/native held. R45 selected; no protected or organism-code mutation.",
+  "carrier": {
+    "commit": "d0088d737dec298d9a31f505c0d04ac8ac4e606e",
+    "run": 49041913284,
+    "scope": "First execution carrier already committed; hosted readback not yet asserted."
+  }
+}

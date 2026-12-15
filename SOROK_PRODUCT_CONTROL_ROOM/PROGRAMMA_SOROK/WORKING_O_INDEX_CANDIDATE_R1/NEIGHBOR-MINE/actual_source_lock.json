@@ -1,0 +1,575 @@
+{
+  "schema": "NEIGHBOR_MINE_ACTUAL_SOURCE_LOCK_V1",
+  "cut": "9928a747bbedd0b9af9ac1b5c52a24b396b4aaac",
+  "tree": "04b9f71ad8ce38f17456c6c8b18382ecf4c47883",
+  "owner_receipt": {
+    "pm_cut": "4a9b062e9da45d9ca5342232c78cf9043bd6b675",
+    "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CURRENT_ROUND.md",
+    "blob": "def2926a0968adca9d9243cba4d27c8b34959ca8",
+    "pr": 1442,
+    "grade": "CONTEMPORARY_COMMON_R87_SOURCEFREE_CANDIDATE_OPEN_UNMERGED"
+  },
+  "scope": "All Python files in the CO runtime package and immediate non-test Python execution surfaces at CO root, and immediate NEIGHBOR root Python execution surfaces. Lab, demo and campaign files included but not presumed product reachable. Seven named test source files and pyproject as supporting evidence. Other repo paths, protected and other candidate runtime surfaces, other tests, native provider/data and non-Python resources not accounted by this cut. No PYAT seam adjudication.",
+  "files": [
+    {
+      "path": "SEAM/NEIGHBORMULCH/constitutive_life_campaign.py",
+      "blob": "45707d3aeba8077d302abb6b1a083cc1614a0f83",
+      "bytes": 40691,
+      "role": "IMPLEMENTATION_PYTHON"
+    },
+    {
+      "path": "SEAM/NEIGHBORMULCH/neighbor_runtime.py",
+      "blob": "cf9063ca7ab501f1ccb9adf38063f873e201ed89",
+      "bytes": 128999,
+      "role": "IMPLEMENTATION_PYTHON"
+    },
+    {
+      "path": "SEAM/NEIGHBORMULCH/tests/test_neighbor_expressive_reentry_r35.py",
+      "blob": "f45fa64c4a2780ceb8ef09a54e72a281b0c57ea5",
+      "bytes": 17558,
+      "role": "ENTRYPOINT_OR_TEST_EVIDENCE"
+    },
+    {
+      "path": "SEAM/NEIGHBORMULCH/tests/test_neighbor_lexical_occurrence_r39.py",
+      "blob": "d5f818248dbd82d10a5e87b35c1028b0e322261e",
+      "bytes": 8125,
+      "role": "ENTRYPOINT_OR_TEST_EVIDENCE"
+    },
+    {
+      "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/continuing_life_r52.py",
+      "blob": "1c868a9b11a4f9fdd752d1209e950933aef71b2d",
+      "bytes": 12804,
+      "role": "IMPLEMENTATION_PYTHON"
+    },
+    {
+      "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/inference_lab_checkpoint_r22.py",
+      "blob": "01ecaf56baf0b37f84045430489add4613d47184",
+      "bytes": 11293,
+      "role": "IMPLEMENTATION_PYTHON"
+    },
+    {
+      "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/inference_lab_cli.py",
+      "blob": "fa0a9b993998d8cd4b0e872e1a48b980f2e7d924",
+      "bytes": 11476,
+      "role": "IMPLEMENTATION_PYTHON"
+    },
+    {
+      "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/inference_lab_lexical_transport_r27.py",
+      "blob": "f89d8fc3e7258b8779922c6695801292f610c272",
+      "bytes": 5770,
+      "role": "IMPLEMENTATION_PYTHON"
+    },
+    {
+      "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/inference_lab_lifecycle_r21.py",
+      "blob": "fd739a84e988b42868b77b1a8da7a37b6eef79fc",
+      "bytes": 5907,
+      "role": "IMPLEMENTATION_PYTHON"
+    },
+    {
+      "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/inference_lab_owner_intake_r25.py",
+      "blob": "9c10d19b811d983b80a99eda95b31bbb46e4d19c",
+      "bytes": 16757,
+      "role": "IMPLEMENTATION_PYTHON"
+    },
+    {
+      "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/inference_lab_r34.py",
+      "blob": "5c0051ed0830475a955fecee923ebc607e75826c",
+      "bytes": 3612,
+      "role": "IMPLEMENTATION_PYTHON"
+    },
+    {
+      "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/inference_lab_rfa_attempts_r24.py",
+      "blob": "922c61b2325625e0376b7d5dc1051429dab5552a",
+      "bytes": 6113,
+      "role": "IMPLEMENTATION_PYTHON"
+    },
+    {
+      "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/inference_lab_surface_r23.py",
+      "blob": "f0e69d9259bc1d3b0d4c9e82269beb208e05f917",
+      "bytes": 11649,
+      "role": "IMPLEMENTATION_PYTHON"
+    },
+    {
+      "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/live_turn_port_r38.py",
+      "blob": "e0c2501a66a5f7f3c3436a1ea5c0035c47df26e8",
+      "bytes": 13632,
+      "role": "IMPLEMENTATION_PYTHON"
+    },
+    {
+      "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/modern_generation_port_r28.py",
+      "blob": "f74b64371d03671d458154969deb12d0405899e0",
+      "bytes": 75416,
+      "role": "IMPLEMENTATION_PYTHON"
+    },
+    {
+      "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/pyproject.toml",
+      "blob": "0a6860bb76b7ba442c6d6282f01e4e3a51f723f1",
+      "bytes": 370,
+      "role": "ENTRYPOINT_OR_TEST_EVIDENCE"
+    },
+    {
+      "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_expressive_self_reconstitution_r57.py",
+      "blob": "a702b9003dc40e9823dca5609802bd3807c84a46",
+      "bytes": 8753,
+      "role": "ENTRYPOINT_OR_TEST_EVIDENCE"
+    },
+    {
+      "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/__init__.py",
+      "blob": "9c0839b13ae609f5ad6b03f6e146885228b3334e",
+      "bytes": 158,
+      "role": "IMPLEMENTATION_PYTHON"
+    },
+    {
+      "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/__main__.py",
+      "blob": "130bc6375628dffcf81fd338a297adae47ac205c",
+      "bytes": 29,
+      "role": "IMPLEMENTATION_PYTHON"
+    },
+    {
+      "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/activity.py",
+      "blob": "fe195de47fb3e766aaf1fb3698f330b2dca592bc",
+      "bytes": 68341,
+      "role": "IMPLEMENTATION_PYTHON"
+    },
+    {
+      "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/adapters.py",
+      "blob": "ecc9364d9c766f2bf4972d2ddaa4e05c6fc76864",
+      "bytes": 3078,
+      "role": "IMPLEMENTATION_PYTHON"
+    },
+    {
+      "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/attention_field.py",
+      "blob": "45530ccd743d51dfdc93c6b53f8cdaed9f4e15cb",
+      "bytes": 32903,
+      "role": "IMPLEMENTATION_PYTHON"
+    },
+    {
+      "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/blind_parent_probes.py",
+      "blob": "c29fde5087adf9e61c90f6197affb7ed57d7f9a3",
+      "bytes": 5931,
+      "role": "IMPLEMENTATION_PYTHON"
+    },
+    {
+      "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/care_commitment_genesis.py",
+      "blob": "8521369748edcd45ad2606ce1278cc38d04021f2",
+      "bytes": 24925,
+      "role": "IMPLEMENTATION_PYTHON"
+    },
+    {
+      "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/caregiving_practice.py",
+      "blob": "c3e7a53984042e1c8449135f103c40f783cd851b",
+      "bytes": 6084,
+      "role": "IMPLEMENTATION_PYTHON"
+    },
+    {
+      "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/cli.py",
+      "blob": "cd99a8c93ec8462c8260d7fccfe25d90d93888c8",
+      "bytes": 4728,
+      "role": "IMPLEMENTATION_PYTHON"
+    },
+    {
+      "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/co_regulation_history.py",
+      "blob": "602fbffb793f36f6039333603e1db01d3771d8ca",
+      "bytes": 25590,
+      "role": "IMPLEMENTATION_PYTHON"
+    },
+    {
+      "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/constitution.py",
+      "blob": "a335159ecccaf5991a4ea0c14e8049ba8b5c83bd",
+      "bytes": 49145,
+      "role": "IMPLEMENTATION_PYTHON"
+    },
+    {
+      "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/continuity_clock.py",
+      "blob": "178431e89d493381a43165777dba37e60c8aaea0",
+      "bytes": 45559,
+      "role": "IMPLEMENTATION_PYTHON"
+    },
+    {
+      "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/cultural_mediation.py",
+      "blob": "cacc105604670ef0c773777b8cb6bf9f7ac2e24e",
+      "bytes": 21086,
+      "role": "IMPLEMENTATION_PYTHON"
+    },
+    {
+      "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/development.py",
+      "blob": "58d1f944a4c788af3c8ac2e733f517f13127936c",
+      "bytes": 74199,
+      "role": "IMPLEMENTATION_PYTHON"
+    },
+    {
+      "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/distributed_power.py",
+      "blob": "5a9d311297ef0fc884781290fe60e8ad4781378e",
+      "bytes": 15234,
+      "role": "IMPLEMENTATION_PYTHON"
+    },
+    {
+      "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/expectation_afterlife.py",
+      "blob": "1505ad88b16005e51c7db42a1b810cda90499745",
+      "bytes": 33322,
+      "role": "IMPLEMENTATION_PYTHON"
+    },
+    {
+      "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/food_access_struggle.py",
+      "blob": "e802e62d560b9deeb1e1ab8cd519f5987ba9c640",
+      "bytes": 16690,
+      "role": "IMPLEMENTATION_PYTHON"
+    },
+    {
+      "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/food_power_reproduction.py",
+      "blob": "77f6cacdaeb8db0527f2b2ee6087636b69c97b35",
+      "bytes": 28275,
+      "role": "IMPLEMENTATION_PYTHON"
+    },
+    {
+      "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/functional_correspondence.py",
+      "blob": "64fb3b639ab83839b25a2cea1a1aa907d68374e6",
+      "bytes": 22154,
+      "role": "IMPLEMENTATION_PYTHON"
+    },
+    {
+      "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/historical_parent_bridge.py",
+      "blob": "019118ecef911c7a636996ce551659790a4f6a36",
+      "bytes": 15114,
+      "role": "IMPLEMENTATION_PYTHON"
+    },
+    {
+      "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/historical_self_organization.py",
+      "blob": "6be4834b6c004806a55ddf7818f51edbb14bfa3d",
+      "bytes": 50236,
+      "role": "IMPLEMENTATION_PYTHON"
+    },
+    {
+      "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/historical_social_reproduction.py",
+      "blob": "211c6fdf252555f8aef42d3937a0b0e79b6eec34",
+      "bytes": 36127,
+      "role": "IMPLEMENTATION_PYTHON"
+    },
+    {
+      "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/inference_lab.py",
+      "blob": "4c695beecd8ec7784609ddd07ddaf7306c4df6e9",
+      "bytes": 54958,
+      "role": "IMPLEMENTATION_PYTHON"
+    },
+    {
+      "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/inference_lab_admission.py",
+      "blob": "661a9fa6ed2372263af802960614a28651fcd84b",
+      "bytes": 9507,
+      "role": "IMPLEMENTATION_PYTHON"
+    },
+    {
+      "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/inference_lab_campaign.py",
+      "blob": "7f7de854c2edd7c7b05861333e60d82dbea2dbcc",
+      "bytes": 13278,
+      "role": "IMPLEMENTATION_PYTHON"
+    },
+    {
+      "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/initiative.py",
+      "blob": "df3716f884debd9fd9ac9a5f9d46f517902e0a3a",
+      "bytes": 6167,
+      "role": "IMPLEMENTATION_PYTHON"
+    },
+    {
+      "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/institutional_procedure_learning.py",
+      "blob": "374561fe2a4ad68715b0e5ef1b97dc4c16afa153",
+      "bytes": 18917,
+      "role": "IMPLEMENTATION_PYTHON"
+    },
+    {
+      "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/institutional_reproduction.py",
+      "blob": "8eace697fc4da2abe4f5e32cec5fad8f4bfed125",
+      "bytes": 4912,
+      "role": "IMPLEMENTATION_PYTHON"
+    },
+    {
+      "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/joined_longitudinal_demo.py",
+      "blob": "d8e3557b3d30fd40b73cf6b0731c2276a1fce85f",
+      "bytes": 7711,
+      "role": "IMPLEMENTATION_PYTHON"
+    },
+    {
+      "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/joint_practice_genesis.py",
+      "blob": "6f10234bf8d9f77dbecf7992a40486b6aa12993e",
+      "bytes": 4810,
+      "role": "IMPLEMENTATION_PYTHON"
+    },
+    {
+      "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/labor_dependency.py",
+      "blob": "e386fa774d451a12a781b9b3eba7b6db6dacb714",
+      "bytes": 18739,
+      "role": "IMPLEMENTATION_PYTHON"
+    },
+    {
+      "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/live_psychological_llm.py",
+      "blob": "d3704f291f71c9ebedcc65ac7c2e75608ee07d33",
+      "bytes": 79350,
+      "role": "IMPLEMENTATION_PYTHON"
+    },
+    {
+      "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/lived_genesis.py",
+      "blob": "bd84337eba75ae8442d014e0542210f38030487d",
+      "bytes": 4451,
+      "role": "IMPLEMENTATION_PYTHON"
+    },
+    {
+      "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/livelihood_history.py",
+      "blob": "d89676a450d81abce69663df8f709cb64c09df7b",
+      "bytes": 13086,
+      "role": "IMPLEMENTATION_PYTHON"
+    },
+    {
+      "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/material_conjunction.py",
+      "blob": "d1f5dcae48b4906859c7508c14a4f8bf3f6fe5fd",
+      "bytes": 11797,
+      "role": "IMPLEMENTATION_PYTHON"
+    },
+    {
+      "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/material_dependency_history.py",
+      "blob": "0c6677f456b0423842206db747d3f9f55eded7b1",
+      "bytes": 3641,
+      "role": "IMPLEMENTATION_PYTHON"
+    },
+    {
+      "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/material_investments.py",
+      "blob": "c658cdd894ea861c866fdb34545ab43290715aa2",
+      "bytes": 9456,
+      "role": "IMPLEMENTATION_PYTHON"
+    },
+    {
+      "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/material_objects.py",
+      "blob": "3b0f2fd54d1624e98ee603ec234839c22d5917c7",
+      "bytes": 10339,
+      "role": "IMPLEMENTATION_PYTHON"
+    },
+    {
+      "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/material_provisioning.py",
+      "blob": "5e94d05ce6d9a130f8fe67421b2ac5ca25f67b8b",
+      "bytes": 33296,
+      "role": "IMPLEMENTATION_PYTHON"
+    },
+    {
+      "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/mediated_efficacy.py",
+      "blob": "f6fd30278525b93e5940566eb7f46230b9fc2aed",
+      "bytes": 20275,
+      "role": "IMPLEMENTATION_PYTHON"
+    },
+    {
+      "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/model_provider.py",
+      "blob": "4e6454d42a0e8e5314ec33c43f04a7f6fc7e58ab",
+      "bytes": 5259,
+      "role": "IMPLEMENTATION_PYTHON"
+    },
+    {
+      "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/operative_witness.py",
+      "blob": "c03a122c18208dad3f25f3d96ac508e424dd430b",
+      "bytes": 5906,
+      "role": "IMPLEMENTATION_PYTHON"
+    },
+    {
+      "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/ordinary_life.py",
+      "blob": "efce03b78d509cdcbeb1f86dc7f339e5d7d0fa53",
+      "bytes": 5881,
+      "role": "IMPLEMENTATION_PYTHON"
+    },
+    {
+      "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/organism.py",
+      "blob": "cab109f2899f2818116779e58653feb9cfcad938",
+      "bytes": 6743,
+      "role": "IMPLEMENTATION_PYTHON"
+    },
+    {
+      "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/parents.py",
+      "blob": "3a4827e09586023c79affd17c4d51e7afa27ce3c",
+      "bytes": 8051,
+      "role": "IMPLEMENTATION_PYTHON"
+    },
+    {
+      "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/plans.py",
+      "blob": "f472e75b8458e00297aa86b8594666ef1faefc01",
+      "bytes": 4175,
+      "role": "IMPLEMENTATION_PYTHON"
+    },
+    {
+      "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/plural_care_paths.py",
+      "blob": "65605a6a1f46eb6bb209257d3ced7085ad585cc5",
+      "bytes": 16382,
+      "role": "IMPLEMENTATION_PYTHON"
+    },
+    {
+      "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/practical_difference.py",
+      "blob": "fbaa3b3a9d83256a4760d6829ad0052df1226af8",
+      "bytes": 23174,
+      "role": "IMPLEMENTATION_PYTHON"
+    },
+    {
+      "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/practical_inquiry.py",
+      "blob": "5834dd5536d4bd7bfd7de4784c5fbcad0042c51c",
+      "bytes": 6987,
+      "role": "IMPLEMENTATION_PYTHON"
+    },
+    {
+      "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/practical_powers.py",
+      "blob": "59ce3d535ae3ac99ca1147fc2dbe143962ead5e5",
+      "bytes": 18229,
+      "role": "IMPLEMENTATION_PYTHON"
+    },
+    {
+      "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/preproject_agency.py",
+      "blob": "87dd9107aed6d5f02e95c17b4d0c71fadfd2f23e",
+      "bytes": 14539,
+      "role": "IMPLEMENTATION_PYTHON"
+    },
+    {
+      "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/prospective_horizon.py",
+      "blob": "2e216e3b19e051e64c89c26eef00cfc5c7479c84",
+      "bytes": 20864,
+      "role": "IMPLEMENTATION_PYTHON"
+    },
+    {
+      "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/psychic_genesis.py",
+      "blob": "8ff71f0d0e265a73396322b70bf1f56541cb5ff3",
+      "bytes": 40712,
+      "role": "IMPLEMENTATION_PYTHON"
+    },
+    {
+      "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/psychodynamics.py",
+      "blob": "4de0a0c88e0501bc8969ef96ba0f4d0c0c1c31c0",
+      "bytes": 6956,
+      "role": "IMPLEMENTATION_PYTHON"
+    },
+    {
+      "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/reflective_regulation.py",
+      "blob": "3b4cd8991d9fe5648ab96d4bcce2114f96647aa4",
+      "bytes": 25574,
+      "role": "IMPLEMENTATION_PYTHON"
+    },
+    {
+      "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/relational_metabolism.py",
+      "blob": "6b27594fb665ec045e9901809d971377d01f0327",
+      "bytes": 32941,
+      "role": "IMPLEMENTATION_PYTHON"
+    },
+    {
+      "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/routine_sources.py",
+      "blob": "0e525490a23ac5f0f9da1a488c42ac91b61575f1",
+      "bytes": 48276,
+      "role": "IMPLEMENTATION_PYTHON"
+    },
+    {
+      "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py",
+      "blob": "6e758b098bd2902d49f780fae37ab64a51c8313f",
+      "bytes": 123708,
+      "role": "IMPLEMENTATION_PYTHON"
+    },
+    {
+      "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/semantics.py",
+      "blob": "3dd67a27b1cc02df68808f32318a9ace7c583fb5",
+      "bytes": 27018,
+      "role": "IMPLEMENTATION_PYTHON"
+    },
+    {
+      "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/social_vocal_development.py",
+      "blob": "083d1b0b8945138bf8da7bd01ef77c482d78f0ee",
+      "bytes": 18107,
+      "role": "IMPLEMENTATION_PYTHON"
+    },
+    {
+      "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/storage.py",
+      "blob": "1edb71a9a01e39ebe8a2017aba78ad63a31510dc",
+      "bytes": 38706,
+      "role": "IMPLEMENTATION_PYTHON"
+    },
+    {
+      "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/types.py",
+      "blob": "ebe7dbfc9ed0e15daeb56ec288d4c856df8fba56",
+      "bytes": 9266,
+      "role": "IMPLEMENTATION_PYTHON"
+    },
+    {
+      "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/unintended_goods.py",
+      "blob": "27152d6a264240a6f7e6d7fe3508cc8d448a222d",
+      "bytes": 12341,
+      "role": "IMPLEMENTATION_PYTHON"
+    },
+    {
+      "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/world.py",
+      "blob": "f4f209d79758c8429ebb3535f60b022a19a74721",
+      "bytes": 81042,
+      "role": "IMPLEMENTATION_PYTHON"
+    },
+    {
+      "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_early_ordinary_practice_r66.py",
+      "blob": "c5d8bc49f9531067c54b4ba3d7ba3fdaa16e3f6d",
+      "bytes": 80691,
+      "role": "ENTRYPOINT_OR_TEST_EVIDENCE"
+    },
+    {
+      "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_reproduced_food_power_r18.py",
+      "blob": "46e3f2fbe24208f5fdd0d963e5fb59c9c5432a5a",
+      "bytes": 25706,
+      "role": "ENTRYPOINT_OR_TEST_EVIDENCE"
+    },
+    {
+      "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_tco_r24_institutional_relation_contrast.py",
+      "blob": "e4b29430fa21812647c9b8815f391258b50748a7",
+      "bytes": 14802,
+      "role": "ENTRYPOINT_OR_TEST_EVIDENCE"
+    },
+    {
+      "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_contradictory_life_campaign_r65.py",
+      "blob": "558f028405ecb3cc4611c1d08d5a56e027cc6705",
+      "bytes": 21143,
+      "role": "ENTRYPOINT_OR_TEST_EVIDENCE"
+    }
+  ],
+  "review": {
+    "cut": "d7303263fd13ad54db5b8b00f35f32dadce22083",
+    "path": "SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/B05_EXPRESSIVE_RECEPTION_CONSTRUCTION_MULCH.md",
+    "blob": "baa329a36982da4b2997b13534a8ca8e7a9e455f",
+    "grade": "INDEPENDENT_PROPOSED_CORRESPONDENCE_NOT_COMPETENT_HOME_RECEIVING"
+  },
+  "execution": [
+    {
+      "job": 141044881443,
+      "lane": "CO",
+      "checkout": "9928a747bbedd0b9af9ac1b5c52a24b396b4aaac",
+      "observed": "Raw exact HEAD readback; R57 named test_same_performed_expression_different_psychological_afterlife and test_foreign_self_receipt_rolls_back both ok twice; 773 tests each normal/optimized. No live LLM proof."
+    },
+    {
+      "job": 141044881539,
+      "lane": "NEIGHBOR",
+      "checkout": "9928a747bbedd0b9af9ac1b5c52a24b396b4aaac",
+      "observed": "Raw exact HEAD readback; R35 named 4 and R39 named 3 tests ok in normal named runs, optimized suites invoked, 773 each full normal/optimized; actual finite sourcefree test evidence, no visitor human comprehension proof."
+    },
+    {
+      "job": 141044881443,
+      "lane": "CO",
+      "checkout": "9928a747bbedd0b9af9ac1b5c52a24b396b4aaac",
+      "observed": "Exact checkout in raw logs; named R66 matched_life_and_partitioned_dose, injected_or_unlived_exercise_cannot_license_ordinary_dose, ordinary_acquired_power_can_become_own_end_and_later_project, acquired_ordinary_concern_transfers_only_after_actual_local_exploration_and_admission all ok multiple times. Sourcefree controlled callback, not autonomous real-provider or scientific proof."
+    },
+    {
+      "job": 141044881443,
+      "lane": "CO",
+      "checkout": "9928a747bbedd0b9af9ac1b5c52a24b396b4aaac",
+      "observed": "R18 legal gate expiry, compressed boundary, collective reform/residual sanction, live two-actor transfer, later commons option and R24 same blockage/different afterlife each ok twice. R18 counterstock arm uses externally requested action and inserted food. Sourcefree."
+    },
+    {
+      "job": 141044881443,
+      "lane": "CO",
+      "checkout": "9928a747bbedd0b9af9ac1b5c52a24b396b4aaac",
+      "observed": "R65 longitudinal contradiction/commons/reopening, same power retained care or abstention, forged power rollback, absent actor no power reception, material power dependent on received feeding each ok twice. Controlled callback, explicit fixtures; actual later CARE/WAIT and independent selected commons contribution/feeding, feeding controller enables sanction and third-person blocked feeding."
+    }
+  ],
+  "review_b06": {
+    "cut": "3d9369a197f72ee7337599dd293df75ef26c7e03",
+    "path": "SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/B06_PREPROJECT_ORDINARY_LIFE_CORRESPONDENCE.md",
+    "blob": "8c46145ea7f03f12f29ec03f5c9766ed732f40b3",
+    "grade": "INDEPENDENT_PROPOSED_CORRESPONDENCE_NOT_COMPETENT_HOME_RECEIVING"
+  },
+  "review_b07": {
+    "cut": "1ab354d085428dac374721b323beeaaf03f3a5e5",
+    "path": "SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/B07_INSTITUTIONAL_POWER_CORRESPONDENCE.md",
+    "blob": "6a024be466f9931897e4d34aa9aa513bb6253920",
+    "grade": "INDEPENDENT_PROPOSED_CORRESPONDENCE_NOT_COMPETENT_HOME_RECEIVING"
+  }
+}

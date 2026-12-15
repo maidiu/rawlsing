@@ -1,0 +1,231 @@
+{
+  "authenticated_query_manifest": "e15fa21e7310062aa036a4afa068d5680ead61fbbdd8737afa67e9ff8803451c",
+  "results": [
+    {
+      "command": [
+        "build",
+        ".",
+        "REL:R87:HARMONIZER_A:AG03:independent_inquiry_and_cross_family_contribution",
+        "--organization",
+        "--actual",
+        "--shared-context",
+        "--org-limit",
+        "2",
+        "--expected-package-manifest-sha256",
+        "e15fa21e7310062aa036a4afa068d5680ead61fbbdd8737afa67e9ff8803451c",
+        "--max-chars",
+        "500000"
+      ],
+      "kind": "build",
+      "focus": "REL:R87:HARMONIZER_A:AG03:independent_inquiry_and_cross_family_contribution",
+      "sha256": "496a961b868e4a53fb73412cb253b1da8580f40ec032e52c4edd7a11161dc943",
+      "bytes": 25354,
+      "status": "PASS",
+      "object_version": "689d5bf86d57a561e4bb8509c9f7955db3b4cc1e0faf9f22dc78f583bc1dccec"
+    },
+    {
+      "command": [
+        "build",
+        ".",
+        "REL:R87:H22:M2:R87:PARTICULAR_BORROWED_REPAIR_MEANS",
+        "--organization",
+        "--actual",
+        "--shared-context",
+        "--org-limit",
+        "2",
+        "--expected-package-manifest-sha256",
+        "e15fa21e7310062aa036a4afa068d5680ead61fbbdd8737afa67e9ff8803451c",
+        "--max-chars",
+        "500000"
+      ],
+      "kind": "build",
+      "focus": "REL:R87:H22:M2:R87:PARTICULAR_BORROWED_REPAIR_MEANS",
+      "sha256": "3db74fde46004dd12ea2426d91fb4579445c66cdfbdd73b2499e12a4f9e13207",
+      "bytes": 63477,
+      "status": "PASS",
+      "object_version": "d536495ebd8669837120a4bf4e58add7d7ed114944ce8ca2f610d1a207bb20e4"
+    },
+    {
+      "command": [
+        "build",
+        ".",
+        "REL:R87:CONSTRUCTION:H22_M1_AG05:particular_other_reference_reconstitution",
+        "--organization",
+        "--actual",
+        "--shared-context",
+        "--org-limit",
+        "2",
+        "--expected-package-manifest-sha256",
+        "e15fa21e7310062aa036a4afa068d5680ead61fbbdd8737afa67e9ff8803451c",
+        "--max-chars",
+        "500000"
+      ],
+      "kind": "build",
+      "focus": "REL:R87:CONSTRUCTION:H22_M1_AG05:particular_other_reference_reconstitution",
+      "sha256": "9d3e59b3e83d46be5281e912f6881d1afb4ece401effdd5e0c4a73c3040b5257",
+      "bytes": 28846,
+      "status": "PASS",
+      "object_version": "3ce9fda28c0cd8fea0d11c02ba92f3dad720202dd44a926e64990536c290ebeb"
+    },
+    {
+      "command": [
+        "build",
+        ".",
+        "REL:R87:H23:M2:R87:HISTORICALLY_DIFFERENTIATED_REPAIR_EFFICACY",
+        "--organization",
+        "--actual",
+        "--shared-context",
+        "--org-limit",
+        "2",
+        "--expected-package-manifest-sha256",
+        "e15fa21e7310062aa036a4afa068d5680ead61fbbdd8737afa67e9ff8803451c",
+        "--max-chars",
+        "500000"
+      ],
+      "kind": "build",
+      "focus": "REL:R87:H23:M2:R87:HISTORICALLY_DIFFERENTIATED_REPAIR_EFFICACY",
+      "sha256": "2abd6a86672467a2f8dec6ead338d5c0a39fcace181f4d0a05c2f1854bfd5f59",
+      "bytes": 63457,
+      "status": "PASS",
+      "object_version": "d94b2f8691522e79088296d035a7d335d9fedfbca38bcf99741d234b218d21e4"
+    },
+    {
+      "command": [
+        "build",
+        ".",
+        "REL:R87:CONSTRUCTION:H23_M1:recurrent_relational_reconstitution",
+        "--organization",
+        "--actual",
+        "--shared-context",
+        "--org-limit",
+        "2",
+        "--expected-package-manifest-sha256",
+        "e15fa21e7310062aa036a4afa068d5680ead61fbbdd8737afa67e9ff8803451c",
+        "--max-chars",
+        "500000"
+      ],
+      "kind": "build",
+      "focus": "REL:R87:CONSTRUCTION:H23_M1:recurrent_relational_reconstitution",
+      "sha256": "9f41fea74aec8aacfffb24cd0d447cbb04ff1c8b9a4d713844f2806f80ea939d",
+      "bytes": 30408,
+      "status": "PASS",
+      "object_version": "3a24de55c0cba3247e503bbdd0568111e9ef8947c1f11080f7c394c6e75a91ba"
+    },
+    {
+      "command": [
+        "build",
+        ".",
+        "REL:R87:H24:M2:R87:DIFFERENTIATED_PRODUCTION_AND_OTHER_OPPORTUNITY",
+        "--organization",
+        "--actual",
+        "--shared-context",
+        "--org-limit",
+        "2",
+        "--expected-package-manifest-sha256",
+        "e15fa21e7310062aa036a4afa068d5680ead61fbbdd8737afa67e9ff8803451c",
+        "--max-chars",
+        "500000"
+      ],
+      "kind": "build",
+      "focus": "REL:R87:H24:M2:R87:DIFFERENTIATED_PRODUCTION_AND_OTHER_OPPORTUNITY",
+      "sha256": "561af51d044d4907936d8aa0efb14c5b0cadf9d0534b58b30bb558fdcfc7d123",
+      "bytes": 63592,
+      "status": "PASS",
+      "object_version": "e4583a95f6c4171fd33b6aada20c37686b885a6e97f057d93b79d4c3e91da0a1"
+    },
+    {
+      "command": [
+        "build",
+        ".",
+        "REL:R87:MINE_B:BG06:care_authority_differentiated_relational_reconstitution",
+        "--organization",
+        "--actual",
+        "--shared-context",
+        "--org-limit",
+        "2",
+        "--expected-package-manifest-sha256",
+        "e15fa21e7310062aa036a4afa068d5680ead61fbbdd8737afa67e9ff8803451c",
+        "--max-chars",
+        "500000"
+      ],
+      "kind": "build",
+      "focus": "REL:R87:MINE_B:BG06:care_authority_differentiated_relational_reconstitution",
+      "sha256": "21fb82548b344aaa9f04de481ac4f8f1ffb70b11f6226db20b9fc59436e75019",
+      "bytes": 31107,
+      "status": "PASS",
+      "object_version": "addaa006017374280af37432f2cf9c152958ae9cfcdb449b410d50d93ba60b1f"
+    },
+    {
+      "command": [
+        "build",
+        ".",
+        "REL:R87:HARMONIZER_B:H14:private_purpose_situated_requalification",
+        "--organization",
+        "--actual",
+        "--shared-context",
+        "--org-limit",
+        "2",
+        "--expected-package-manifest-sha256",
+        "e15fa21e7310062aa036a4afa068d5680ead61fbbdd8737afa67e9ff8803451c",
+        "--max-chars",
+        "500000"
+      ],
+      "kind": "build",
+      "focus": "REL:R87:HARMONIZER_B:H14:private_purpose_situated_requalification",
+      "sha256": "66c1e62aef33a587cca4659a614f36265bf062fc4f2e46eeffa6068ecbd6b53e",
+      "bytes": 38500,
+      "status": "PASS",
+      "object_version": "780259f596d902488e0c68ef42de13b379590bc62eeba68db4ebd0a28968a75b"
+    },
+    {
+      "command": [
+        "frontier",
+        ".",
+        "--org-focus",
+        "REL:R87:HARMONIZER_B:H14:private_purpose_situated_requalification",
+        "--limit",
+        "1",
+        "--organization",
+        "--actual",
+        "--shared-context",
+        "--org-limit",
+        "2",
+        "--expected-package-manifest-sha256",
+        "e15fa21e7310062aa036a4afa068d5680ead61fbbdd8737afa67e9ff8803451c",
+        "--max-chars",
+        "500000"
+      ],
+      "kind": "frontier",
+      "focus": "REL:R87:HARMONIZER_B:H14:private_purpose_situated_requalification",
+      "sha256": "e04b310f33ed3ddfe5a4a322c745a4a15026fdaf7c29da1a243f33a199c8b727",
+      "bytes": 3507,
+      "status": "PASS",
+      "object_version": null
+    },
+    {
+      "command": [
+        "impact",
+        ".",
+        "REL:R87:CONSTRUCTION:H23_M1:recurrent_relational_reconstitution",
+        "--limit",
+        "1",
+        "--organization",
+        "--actual",
+        "--shared-context",
+        "--org-limit",
+        "2",
+        "--expected-package-manifest-sha256",
+        "e15fa21e7310062aa036a4afa068d5680ead61fbbdd8737afa67e9ff8803451c",
+        "--max-chars",
+        "500000"
+      ],
+      "kind": "impact",
+      "focus": "REL:R87:CONSTRUCTION:H23_M1:recurrent_relational_reconstitution",
+      "sha256": "86d385e3d1e19b0dd361951918027d527abd7f72d6cb692323437ea1b17b4d4a",
+      "bytes": 80072,
+      "status": "PASS",
+      "object_version": null
+    }
+  ],
+  "scope": "Cold native candidate queries; no new organism execution"
+}

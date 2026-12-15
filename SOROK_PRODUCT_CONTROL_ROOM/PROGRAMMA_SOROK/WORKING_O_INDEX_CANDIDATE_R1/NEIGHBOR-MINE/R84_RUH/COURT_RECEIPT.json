@@ -1,0 +1,122 @@
+{
+  "meta": {
+    "state": "ACTUAL_EXACT_EXTRACTED_COMPONENT_NORMAL_AND_OPTIMIZED",
+    "run": 49434014861,
+    "job": 152166184408,
+    "carrier": "e1f70e16313684cae65d6051d991fb3bba707c56",
+    "script_blob": "768889de52a42cd8409510e54916b0a615e0b3e1",
+    "stdout_sha256": "670f33d8d60f93e46caa73d576b439cd02e5b05ac549736f0626ada139676b53",
+    "script_sha256": "1e99f2f89b16ad5b5d96de723be67476140632001bfaae36fdcdca1d9814f100",
+    "sources": {
+      "HA80": "0f87e6a1778ceb98f15c8cd134b9076fc630f0e8",
+      "HB70": "d84ebf4dca8a9af0270375ab04967bbb05ec1a37"
+    },
+    "scope": "Exact whole source Git blobs verified, AST extracts run on controlled qualified ports. R81 first-group correction confirmed; secondary contextual coverage displacement; HA alternate route explicitly flagged but first route only. No native loss claim; post-freeze."
+  },
+  "actual": {
+    "HA": {
+      "left_first": {
+        "additional_ancestry_not_projected": false,
+        "alternate_exercised_routes_not_projected": true,
+        "not_actor_memory_or_complete_ancestry": true,
+        "sources": [
+          {
+            "acquired_form_ref": "root",
+            "cultural_exercise_ref": "inquiry:root",
+            "earlier_object_ref": "chair",
+            "earlier_received_description": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "earlier_received_description_excerpt": true,
+            "exercised_ancestry_depth": 2,
+            "exercised_received_description": "different object",
+            "location": null,
+            "mediating_exercise_ref": "left_use",
+            "object_ref": "song",
+            "reference_ref": null,
+            "semantic_substance_at_mediation": {
+              "content": "company as shared rest",
+              "kind": "MEDIATOR",
+              "not_a_conscious_self_account": true
+            },
+            "source_episode_ref": "ep:root",
+            "source_kind": "ACTUALLY_EXERCISED_CROSS_OBJECT_ATTENTION",
+            "speaker_ref": null
+          }
+        ]
+      },
+      "right_first": {
+        "additional_ancestry_not_projected": false,
+        "alternate_exercised_routes_not_projected": true,
+        "not_actor_memory_or_complete_ancestry": true,
+        "sources": [
+          {
+            "acquired_form_ref": "root",
+            "cultural_exercise_ref": "inquiry:root",
+            "earlier_object_ref": "chair",
+            "earlier_received_description": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "earlier_received_description_excerpt": true,
+            "exercised_ancestry_depth": 2,
+            "exercised_received_description": "different object",
+            "location": null,
+            "mediating_exercise_ref": "right_use",
+            "object_ref": "song",
+            "reference_ref": null,
+            "semantic_substance_at_mediation": {
+              "content": "solitary rest",
+              "kind": "MEDIATOR",
+              "not_a_conscious_self_account": true
+            },
+            "source_episode_ref": "ep:root",
+            "source_kind": "ACTUALLY_EXERCISED_CROSS_OBJECT_ATTENTION",
+            "speaker_ref": null
+          }
+        ]
+      }
+    },
+    "HB": {
+      "R81_fixed": [
+        "recorded",
+        "threat",
+        "expression"
+      ],
+      "cross_preserved": [
+        "recorded",
+        "local0",
+        "local1",
+        "local2",
+        "local3",
+        "cross",
+        "threat",
+        "expression"
+      ],
+      "equivalent_recorded": [
+        "recorded",
+        "threat",
+        "expression"
+      ],
+      "legacy_first": [
+        "recorded",
+        "threat",
+        "expression"
+      ],
+      "secondary_context_coverage_uses_two_slots": [
+        "recorded",
+        "threat_unknown",
+        "threat"
+      ],
+      "secondary_context_equivalent_control": [
+        "recorded",
+        "threat_equivalent",
+        "expression"
+      ],
+      "uncertainty_retained_when_room": [
+        "recorded",
+        "legacy"
+      ]
+    },
+    "scope": "exact extracted HB70 and HA80 functions, controlled qualified inputs, no native life",
+    "sources": {
+      "HA80": "0f87e6a1778ceb98f15c8cd134b9076fc630f0e8",
+      "HB70": "d84ebf4dca8a9af0270375ab04967bbb05ec1a37"
+    }
+  }
+}

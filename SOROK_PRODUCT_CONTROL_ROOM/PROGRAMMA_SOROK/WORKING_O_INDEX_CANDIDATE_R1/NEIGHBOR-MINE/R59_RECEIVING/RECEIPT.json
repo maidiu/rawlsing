@@ -1,0 +1,82 @@
+{
+  "schema": "NAHAG_R59_EXACT_NATIVE_RECEIVING_SUMMARY_V1",
+  "state": "LOCALLY_EXECUTED_TWICE_IDENTICAL_CANDIDATE",
+  "base": {
+    "source_revision": "RUH_NATIVE_R1",
+    "manifest": "60dcc0490cdd8e76263319ef814d508e4d4283124c120c22a691cf875f96c501",
+    "db": "3c6e3f233d52f2e15b2028dd3ca5ed7b6a3d4493d14e97facbe027bf8071e22d"
+  },
+  "output": {
+    "archive_sha256": "cb9fccd0e086ad71c124f3c0bf51a024b96859facbccd04792036d87d40b1781",
+    "archive_bytes": 207248816,
+    "manifest": "c36196d5c682a58ff514c9455ce1c72188a0fc460083887f93cc2f713105ddc8",
+    "db": "ec12126a17fc194fc2cef8553b108fef1bac2c00fae8bcb4d4fef2a851b11bc6",
+    "receipt": "119f07f6f2e35cbf9936a266b1ad6111aab324cdaa90fc61840818e61d2fba88",
+    "payloads": 1387,
+    "apply_sha256": "aadb2bc9aab8ff0c144d7ce1e39e589a6ecb086595236be749389b3a5b874086"
+  },
+  "counts": {
+    "transformations_revised": 12,
+    "navigation_revised": 28,
+    "ruh_membership_rebounds": 4,
+    "versions": 25760,
+    "participants": 83153,
+    "objects": 19937,
+    "new_versions": 40,
+    "new_participants": 317,
+    "historical_bindings_conserved": 271,
+    "source_tables": 14,
+    "stale_refusals": 40,
+    "rollback_repeat": 40,
+    "direct": 3255,
+    "uncompared": 343,
+    "distribution": {
+      "joined_interconstitution": 104,
+      "bounded_local_realization": 83,
+      "partial": 85
+    },
+    "grade_promotions": 0
+  },
+  "evidence": {
+    "R2S": {
+      "source_comment": 7658522722,
+      "scope": "Authenticated 33 manifested bank members, four equal mode pairs; original B runs not rerun; prior WAIT adverse retained, no raw bank publication."
+    },
+    "H355": {
+      "run": 49019235271,
+      "job": 150776621173,
+      "scope": "Restored H325/H329/H351 named tests PASS; separate five-arm cross-setting SING eligibility errors retained."
+    },
+    "H360": {
+      "run": 49019942222,
+      "job": 150778896420,
+      "scope": "51/54 per mode; actual stock meaning, ordered issuer and arrival/receipt pass; three R23 source guard errors."
+    },
+    "H362": {
+      "run": 49020247529,
+      "job": 150779899432,
+      "scope": "4/4 per mode after exact H361 source tuple, not full suite."
+    }
+  },
+  "ruh": {
+    "source_revision": "RUH_NATIVE_R1",
+    "affected_movements": [
+      "RUH-13",
+      "RUH-15",
+      "RUH-19",
+      "RUH-24"
+    ],
+    "prior_pins_retained": true,
+    "strategic_hypothesis_edges": "NO_CHANGE",
+    "later_28_proposals": "HELD"
+  },
+  "carrier": {
+    "commit": "23e9c75d6989b8ff4227be6cbc24d73624835207",
+    "run": 49034789190,
+    "state": "QUEUED_AT_INSPECTION",
+    "R1_run": 49033584790,
+    "source_plan_blob": "8dd5a7a8a051a41db3e3d4148eee84e411c118b7",
+    "scope": "Exact generated-source hash guard and all payload/archive guards; no hosted success claimed."
+  },
+  "scope": "Candidate only; R45 selected unchanged. Protected pair and all grade/authority boundaries unchanged. Two local complete runs with hash seeds 17/31, byte-identical payloads; authenticated CRC, integrity/FK, cold BUILD/IMPACT, exact current navigation. Initial R59 plan preparation syntax typo corrected before apply; R1 preflight caught changed pycache and exact bytes restored before successful builds. Duplicate Drive transport hold remains."
+}

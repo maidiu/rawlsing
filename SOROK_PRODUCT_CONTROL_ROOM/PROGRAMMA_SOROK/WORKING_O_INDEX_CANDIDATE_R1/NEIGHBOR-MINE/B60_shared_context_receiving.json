@@ -1,0 +1,128 @@
+{
+  "predecessor": "9092586c95d065edc78c144daed772db7d07354f",
+  "actual_cut": "9928a747bbedd0b9af9ac1b5c52a24b396b4aaac",
+  "candidate": {
+    "file_id": "file_00000000f754821297b02af59f0ca071",
+    "library_file_id": "libfile_f865a9393684819185ca80e15afaa2f8",
+    "path": "/Rawlsing/NEIGHBOR-MINE/WORKER-RETURNS/A/NEIGHBOR_MINE_R87_B60_SHARED_CONTEXT_20261204.zip",
+    "bytes": 32702908,
+    "sha256": "5366fb2ac10977ddd26d7d2bc540ca10d7347e34713e4ff36f10bf499888546c",
+    "manifest_sha256": "c6d6a5690d1af9049a0652b3bb03f5e1500c74147b0c3d0e07b851a5c6c57ac8",
+    "db_sha256": "845d4a9d2c59d6cbcd3b383f73a19e3a7350d94613b3fd825975743b4e2bcc58",
+    "db_bytes": 116596736,
+    "payloads": 490,
+    "readback": "BYTE_IDENTICAL_LIBRARY_READBACK; FINAL_MANIFEST_COLD_BUILD_PASS"
+  },
+  "direct": {
+    "before": 2982,
+    "after": 2982,
+    "denominator": 3598
+  },
+  "conservation": {
+    "transformations": 272,
+    "objects": [
+      17626,
+      17632
+    ],
+    "versions": [
+      20586,
+      20592
+    ],
+    "bindings": [
+      43674,
+      43696
+    ],
+    "lost": 0,
+    "physical_source_tables": "unchanged",
+    "integrity": "OK_FK0"
+  },
+  "B60": {
+    "cut": "02bca67290c981c7cdd1c4b09077f71cc030cc6d",
+    "archive_sha256": "500e495188bcbc79f6e556bcdc8d488a198daf66909cd65c4f7c612592e34135",
+    "patch_sha256": "305688a7a134fabc7fafc51928182ff6678e6e970f0e8616e587e7af7b45323e",
+    "independent_receipt_sha256": "879b4138ba5a2a6b5a436479d09f3305cec6b98a1f4d15a852baa2e9f1f8370c",
+    "scope": "Exact proposed apparatus patch adopted without fuzz; current cold BUILD and actual disposable synthetic version held/rollback tests executed. No transitive inference or new direct comparison.",
+    "files": {
+      "neighbor_mine_actual.py": "503ccf3bdc52820784bec78b7c50237d5566e025",
+      "neighbor_mine_shared_context.py": "b3337565db14cd955933f42a3f0329091f26afe5"
+    }
+  },
+  "G4": {
+    "A69": {
+      "cut": "11e4123ec3d649253999328cc265efcfd1ffc0dd",
+      "blob": "454fd6e5657aed9cc9d725877c5389c18e43bba0",
+      "scope": "B55 independent narrow pin receipt preserved, not repeated; M24 persistence versus material rupture versus practical ultimacy related to five existing transformations; original V3 source and equivalence held."
+    },
+    "B56": {
+      "cut": "f13e690920d89fdd2f4ab55613e4c112a4cf9151",
+      "blob": "0eaa55601f428ac1476cec81d2b3f87b8f3e41f7",
+      "scope": "Independent three cross-front example proposals banked additively with exact original example and current member-front pins; no membership amendment or semantic owner decision claimed.",
+      "examples": [
+        {
+          "example_front": 9,
+          "transform": "MINE_B29:joint_coordination_history_and_retrieval",
+          "member_fronts": [
+            3,
+            4,
+            5,
+            8
+          ]
+        },
+        {
+          "example_front": 14,
+          "transform": "MINE_B28:actual_family_not_inferred_relationship",
+          "member_fronts": [
+            1
+          ]
+        },
+        {
+          "example_front": 14,
+          "transform": "MINE_B28:formative_adult_history_not_summary",
+          "member_fronts": [
+            6
+          ]
+        }
+      ]
+    }
+  },
+  "navigation": {
+    "constituents": 3598,
+    "with_exact_shared_context": 264,
+    "exact_route_incidences": 935,
+    "distinct_transformations": 86,
+    "without_direct_transform_binding_route": 166,
+    "qualification": "No direct grade changes; 166 means no direct transformation binding or direct correspondence-basis transformation under stated SQL predicate, not absence of all other adjacent witness routes.",
+    "cold_builds": [
+      {
+        "id": "CO-A:CO-A-R119.C02",
+        "before_direct": 0,
+        "shared": 3,
+        "sha256": "839de35fac3c1426553ea4481154d8623c366bc3cf277ca6a44129fd4282d116"
+      },
+      {
+        "id": "REL:R87:B59_BUILDER:world_and_psyche_dual_admission",
+        "shared": 5,
+        "sha256": "1b35f4516f6dd37f892dbcb278fa0bf9e1917b28c34a126f444382f10b2a8ebf"
+      },
+      {
+        "id": "REL:R87:G4_A69_PERSISTENCE_RUPTURE_ULTIMACY",
+        "shared": 5,
+        "sha256": "3af488d02d3325f0332779f4ff7de74841357e3869f327588e56c583e200a454"
+      }
+    ],
+    "stale_version": "Two exact routes remain, one held; byte-exact rollback; no automatic rebind",
+    "legacy_view": "Equality on current graph excluding single additive field; global/unrelated and direct shared relationship controls; bounded pagination."
+  },
+  "receipts": {
+    "native": "a65cbfc8ef9c9e8f222a590fa886d1806fcce601c2fa8426820a2b9b84553d84",
+    "query": "f195670aceab842929728feda07775e38dac2e876165dfbec0f68ad84ddfd16a",
+    "apply_script": "8e0001d31390ac09823339a3c20831526bb013b8a2208e870d0019132ea82d06",
+    "verify_script": "d016f64179f93e5a0133090e877351cae6da13f008fad63b69c43276f82567da"
+  },
+  "qualifications": [
+    "Only native apparatus code modified. B60 independent proposal tests inherited, current native read and disposable synthetic successor newly executed. No organism execution or protected adoption.",
+    "One exploratory probe passed a string rather than Path to conn, corrected before valid results.",
+    "A69 and B56 selected source scopes only. A69 original M24 exact V3 body and criterion equivalence remain held; no new scientific or authority grade. Three example classifications await competent G4-A decision; exact memberships unchanged.",
+    "Full detached derivation and combined independent receiving unperformed. HQ_CURRENTNESS_HOLD retained."
+  ]
+}

@@ -1,0 +1,2160 @@
+{
+  "receipt": {
+    "base_manifest": "c1e2e9c34df212fd3ffca96a704f6db7f50231730245a11ecfbae6896f3b7095",
+    "base_db": "6248b6f089c9ddccc9b4f5d96bfe69e20acca49e23bade589c930e9af677f4b9",
+    "records": [
+      {
+        "id": "REL:R87:HARMONIZER_A:AG07:reconstitution_of_indirect_efficacy",
+        "version": "05b49488cc3b47969853a81d717f0ed4fec191fdecb9a828c577ded102640f28",
+        "preview_version": "d204ebb0f945628054332b3dfed52bd778fe76b709207c09668a52941c1e2d9f",
+        "participants": 12,
+        "transforms": 3,
+        "correspondence": "CORRESPONDENCE:R87:MINE_B41_CONSTITUENT:CO-A:CO-A-R82.C03",
+        "reverse_actual": "ACTUAL-REL:R87:B41:indirect_efficacy_and_source_qualification_executed",
+        "navigation": "PASS"
+      },
+      {
+        "id": "REL:R87:CONSTRUCTION:H24_M1:recurrent_relational_material_reconstitution",
+        "version": "0bd108edde10f68788a99850643cea1c39a3cc9268a08a158d5b88ff39579f91",
+        "preview_version": "bf58ee6c2dbb1412786d4ce1e27fdb081ab98185abbda87c844a8cc09c158192",
+        "participants": 19,
+        "transforms": 5,
+        "correspondence": "CORRESPONDENCE:R87:MINE_B37_CONSTITUENT:CO-A:CO-A-R91.C07",
+        "reverse_actual": "ACTUAL-REL:R87:B37:care_authority_and_opposed_particular_relations",
+        "navigation": "PASS"
+      },
+      {
+        "id": "REL:R87:MINE_B:BG07:plural_purpose_higher_order_affect_and_independent_consequence",
+        "version": "e6443f49f3eace148dda9c6c741b740278bef761004a4a243ea15cadebffc2a8",
+        "preview_version": "2e9669907ac89ff63082a7abdde948e2d3f74d54311ed9372d1a021cb42b16ae",
+        "participants": 21,
+        "transforms": 3,
+        "correspondence": "CORRESPONDENCE:R87:B18:CO-A:CO-A-R39.C02.04",
+        "reverse_actual": "ACTUAL-REL:R87:B18:contextual_higher_order_affect",
+        "navigation": "PASS"
+      },
+      {
+        "id": "REL:R87:HARMONIZER_A:AG08:adult_reconstitution_child_development",
+        "version": "323ef88c7415a67b4c38c070f5a6a0340f3f57920d9869f4b9f76403858380f6",
+        "preview_version": "6630f1cd2bd39cbbcfc9d6762011879d51d9881d05051e69db7213e86e6cb7a5",
+        "participants": 22,
+        "transforms": 5,
+        "correspondence": "CORRESPONDENCE:R87:MINE_B37_CONSTITUENT:CO-A:CO-A-R91.C07",
+        "reverse_actual": "ACTUAL-REL:R87:B37:care_authority_and_opposed_particular_relations",
+        "navigation": "PASS"
+      },
+      {
+        "id": "REL:R87:HARMONIZER_B:H11:epistemic_standing_and_revision",
+        "version": "3e4e9648c245bb989df1a1f2d0a81f61b24e237223d4f4fd53bd776cf3cc65ea",
+        "preview_version": "9e46d164b28aba9cb9c716277fef3ca5bb1468f972b82efe797685e42904ccfb",
+        "participants": 39,
+        "transforms": 2,
+        "correspondence": "CORRESPONDENCE:R87:B66_EARLY_LIFE:CO-B:B-CO-R149.03",
+        "reverse_actual": "ACTUAL-REL:R87:B43:recursive_fallible_expectation_and_material_revision",
+        "navigation": "PASS"
+      }
+    ],
+    "original_proposals": {
+      "BG07": {
+        "original_base": "c1e2e9c34df212fd3ffca96a704f6db7f50231730245a11ecfbae6896f3b7095",
+        "version": "3bb6a8e9f384322b3bb2f81f6a924edaa8978b5bc68ef0bfcb79d079b3c8cff5",
+        "participants": 16,
+        "original_exact_preview_reproduced": true,
+        "all_current_pins": true
+      },
+      "H11": {
+        "original_base": "89a689759fde4d460ef475b547bd3047857f0d715f0eccdec52ecc7eb5d3e306",
+        "version": "e7df54702ed7ebef757109b9c05443a99160b8ba50fe4cede22e45ffd87df658",
+        "participants": 31,
+        "original_exact_preview_reproduced": true,
+        "all_current_pins": true
+      },
+      "X24": {
+        "exact_BG06_build_version": "addaa006017374280af37432f2cf9c152958ae9cfcdb449b410d50d93ba60b1f",
+        "exact_bindings": 14
+      }
+    },
+    "cross_context_reverse": [
+      [
+        "REL:R87:MINE_B:BG05:inhibited_relational_mediation_and_developmental_afterlife",
+        "REL:R87:HARMONIZER_A:AG07:reconstitution_of_indirect_efficacy"
+      ],
+      [
+        "REL:R87:HARMONIZER_A:AG07:reconstitution_of_indirect_efficacy",
+        "REL:R87:CONSTRUCTION:H24_M1:recurrent_relational_material_reconstitution"
+      ],
+      [
+        "REL:R87:MINE_B:BG06:care_authority_differentiated_relational_reconstitution",
+        "REL:R87:CONSTRUCTION:H24_M1:recurrent_relational_material_reconstitution"
+      ],
+      [
+        "REL:R87:CONSTRUCTION:H24_M1:recurrent_relational_material_reconstitution",
+        "REL:R87:MINE_B:BG07:plural_purpose_higher_order_affect_and_independent_consequence"
+      ],
+      [
+        "REL:R87:MINE_B:BG07:plural_purpose_higher_order_affect_and_independent_consequence",
+        "REL:R87:HARMONIZER_A:AG08:adult_reconstitution_child_development"
+      ],
+      [
+        "REL:R87:CONSTRUCTION:H24_M1:recurrent_relational_material_reconstitution",
+        "REL:R87:HARMONIZER_A:AG08:adult_reconstitution_child_development"
+      ],
+      [
+        "REL:R87:CONSTRUCTION:H20_M1:exercised_historical_formation_and_source_standing",
+        "REL:R87:HARMONIZER_B:H11:epistemic_standing_and_revision"
+      ]
+    ],
+    "native_preview_apply_idempotence_rollback": 7,
+    "negative_controls_refused": 21,
+    "direct_before_after": [
+      3255,
+      3255
+    ],
+    "transforms_before_after": [
+      272,
+      272
+    ],
+    "context_memberships": "555 unchanged",
+    "source_tables_conserved": true,
+    "conservation": {
+      "org_object": {
+        "before": 18534,
+        "after": 18539,
+        "loss": 0
+      },
+      "org_version": {
+        "before": 21494,
+        "after": 21499,
+        "loss": 0
+      },
+      "org_head": {
+        "before": 18534,
+        "after": 18539,
+        "loss": 0
+      },
+      "org_participant": {
+        "before": 49405,
+        "after": 49518,
+        "loss": 0
+      }
+    },
+    "integrity": "OK_FK0",
+    "scope": "Source-qualified native common contextual intake, preserve independent executed returns versus author candidate and technical CI grades; no new organism test, direct comparison, protected adoption or engineering authority."
+  },
+  "proposals": [
+    {
+      "proposal": {
+        "identity": "PROPOSAL:MINE_A:HARMONIZER_A:AG07:reconstitution_of_indirect_efficacy",
+        "kind": "relation",
+        "relation_type": "proposed_shared_construction_relationship",
+        "grade": "PROVISIONAL_ORGANIZATION_PROPOSAL",
+        "expected_version": null,
+        "base_manifest_sha256": "c1e2e9c34df212fd3ffca96a704f6db7f50231730245a11ecfbae6896f3b7095",
+        "basis_versions": [
+          "a687cbf556c8270edbf8eb118a471499a14386213d46e3fac584ece8f1953d8a",
+          "83bdb76fe43ddea88c0b2babd5fdb596c736840bb58db1288248a2711d8d9a47",
+          "3a24de55c0cba3247e503bbdd0568111e9ef8947c1f11080f7c394c6e75a91ba",
+          "a7255fa19afa10a976f4677a7192dae5917da711fde891e95cec36770a1fb8e1",
+          "ebbb2080ad4a324cd045c4f5d3b5e70222e5ba56210a97523ac93068ca1468ef",
+          "53f089243ec5fd4d43eeb947319c7cbdbf85c45423b7f435a60fbb42ac673e29",
+          "ae39bb7078d39aed3a9444298a1dc72e90aae7a20bf5f6bf7bbc18f719be83b8",
+          "5b533cca0ffe499df6dfc3fd761c516e70494d81130357a030571e76312bfb26",
+          "aa5a4556808fc7e9ae56e4eadd68f86bb4f186b042af6801963103a70c39c87d",
+          "2f00802b48dd30af07107e199ee16ebdd7abd0737c71c8575c08e3b7b94f068b",
+          "910189fcadf6b5fa1b223053a70b0653f54bd7c3cb89aee3f9975381ea5d58e2",
+          "387609bfd46e7b66980395f91ade73f13a0838efebf3bdac74fd9ce53fd8f366"
+        ],
+        "ancestor_versions": [
+          "a687cbf556c8270edbf8eb118a471499a14386213d46e3fac584ece8f1953d8a",
+          "83bdb76fe43ddea88c0b2babd5fdb596c736840bb58db1288248a2711d8d9a47",
+          "3a24de55c0cba3247e503bbdd0568111e9ef8947c1f11080f7c394c6e75a91ba"
+        ],
+        "existing_receiving_record": "CO-A:CO-A-R82.C03",
+        "expected_receiving_version": "387609bfd46e7b66980395f91ade73f13a0838efebf3bdac74fd9ce53fd8f366",
+        "participants": [
+          {
+            "id": "REL:R87:MINE_B:BG05:inhibited_relational_mediation_and_developmental_afterlife",
+            "expected_version": "a687cbf556c8270edbf8eb118a471499a14386213d46e3fac584ece8f1953d8a",
+            "role": "prior_shared_construction_relationship"
+          },
+          {
+            "id": "REL:R87:CONSTRUCTION:H21_M1:changed_encounter_and_opposed_currents",
+            "expected_version": "83bdb76fe43ddea88c0b2babd5fdb596c736840bb58db1288248a2711d8d9a47",
+            "role": "prior_shared_construction_relationship"
+          },
+          {
+            "id": "REL:R87:CONSTRUCTION:H23_M1:recurrent_relational_reconstitution",
+            "expected_version": "3a24de55c0cba3247e503bbdd0568111e9ef8947c1f11080f7c394c6e75a91ba",
+            "role": "prior_shared_construction_relationship"
+          },
+          {
+            "id": "CORRESPONDENCE:R87:MINE_B41_CONSTITUENT:CO-A:CO-A-R82.C03",
+            "expected_version": "a7255fa19afa10a976f4677a7192dae5917da711fde891e95cec36770a1fb8e1",
+            "role": "correspondence_basis"
+          },
+          {
+            "id": "CORRESPONDENCE:R87:B66_EARLY_LIFE:CO-B:B-CO-R149.03",
+            "expected_version": "ebbb2080ad4a324cd045c4f5d3b5e70222e5ba56210a97523ac93068ca1468ef",
+            "role": "correspondence_basis"
+          },
+          {
+            "id": "ACTUAL-REL:R87:B41:indirect_efficacy_and_source_qualification_executed",
+            "expected_version": "53f089243ec5fd4d43eeb947319c7cbdbf85c45423b7f435a60fbb42ac673e29",
+            "role": "common_writer_adjacent_actual_context"
+          },
+          {
+            "id": "ACTUAL-REL:R87:B41:temporal_retention_refunction_and_opposed_courses",
+            "expected_version": "ae39bb7078d39aed3a9444298a1dc72e90aae7a20bf5f6bf7bbc18f719be83b8",
+            "role": "common_writer_adjacent_actual_context"
+          },
+          {
+            "id": "ACTUAL-REL:R87:B17:inhibited_form_indirect_activity",
+            "expected_version": "5b533cca0ffe499df6dfc3fd761c516e70494d81130357a030571e76312bfb26",
+            "role": "common_writer_adjacent_actual_context"
+          },
+          {
+            "id": "TRANSFORMATION:R87:MINE_B41:indirect_efficacy_and_source_qualification",
+            "expected_version": "aa5a4556808fc7e9ae56e4eadd68f86bb4f186b042af6801963103a70c39c87d",
+            "role": "existing_transformation_exact_member"
+          },
+          {
+            "id": "TRANSFORMATION:R87:MINE_B41:temporal_retention_refunction_and_opposed_courses",
+            "expected_version": "2f00802b48dd30af07107e199ee16ebdd7abd0737c71c8575c08e3b7b94f068b",
+            "role": "existing_transformation_exact_member"
+          },
+          {
+            "id": "TRANSFORMATION:R87:B17:orientation",
+            "expected_version": "910189fcadf6b5fa1b223053a70b0653f54bd7c3cb89aee3f9975381ea5d58e2",
+            "role": "existing_transformation_exact_member"
+          },
+          {
+            "id": "CO-A:CO-A-R82.C03",
+            "expected_version": "387609bfd46e7b66980395f91ade73f13a0838efebf3bdac74fd9ce53fd8f366",
+            "role": "specified_native_constituent_scope"
+          }
+        ],
+        "payload": {
+          "title": "A-G07: historical reconstitution of indirect efficacy without deleting the earlier source",
+          "actual_executed_return": "H22/H23 disposable 155-file composition, not committed join. Matched actual received paternal repair, identical child body/world, optional REORGANIZE_RELATIONAL_MOTIF makes particular WITHHOLD configuration DORMANT; earlier form remains inhibited and historically standing, original forms retained. Cold INSPECT and optional further form versus WAIT/no formation with ACTIVE motif. Forged unreceived witness atomically refuses. Original father INSPECT PARTIAL adverse preserved. Controlled normal/-O matched rows; 3 original normal methods attributed.",
+          "constructional_boundary": "Distinguish source validity, historical standing, direct recruitment, mediated reach, configuration status, actually received occasion, optional revision and subsequent actual action. Current generic motif port checks actual received witness, not demonstrated exact lived warrant for this particular change; status and witness co-vary. No compulsory dormancy, source reactivation, global executive, clinical unconscious or live-model proof. Preserve B-G05 independent witness."
+        }
+      },
+      "preview_version": "d204ebb0f945628054332b3dfed52bd778fe76b709207c09668a52941c1e2d9f"
+    },
+    {
+      "proposal": {
+        "identity": "PROPOSAL:MINE_A:CONSTRUCTION:H24_M1:recurrent_relational_material_reconstitution",
+        "kind": "relation",
+        "relation_type": "proposed_shared_construction_relationship",
+        "grade": "PROVISIONAL_ORGANIZATION_PROPOSAL",
+        "expected_version": null,
+        "base_manifest_sha256": "c1e2e9c34df212fd3ffca96a704f6db7f50231730245a11ecfbae6896f3b7095",
+        "basis_versions": [
+          "3a24de55c0cba3247e503bbdd0568111e9ef8947c1f11080f7c394c6e75a91ba",
+          "e4583a95f6c4171fd33b6aada20c37686b885a6e97f057d93b79d4c3e91da0a1",
+          "addaa006017374280af37432f2cf9c152958ae9cfcdb449b410d50d93ba60b1f",
+          "05b49488cc3b47969853a81d717f0ed4fec191fdecb9a828c577ded102640f28",
+          "3f407afea3a3acb573d9de34fb9c2c8855eef67219014694b9dd9ecb7ca82c5b",
+          "b27fd7cf3740991f5012d0c8542ada9bc0dd983568f66cfe02303fd3ebc9e94b",
+          "ebbb2080ad4a324cd045c4f5d3b5e70222e5ba56210a97523ac93068ca1468ef",
+          "bb0dbfb4a551bc2097f6e0733dd415c3f41780d84d229d884610eb0669c4ae1e",
+          "b060ae129dccc0193229db3589033dfcc4a88e4abcf713a6eec75213b88ba100",
+          "1a80efb7af67a3d6b27dbbb4e77485b117effc5ab5fbd777de4c68b850048787",
+          "aee4abb02bfdf3d67e158016462c1e26996ffa6492cbf0d2400c80bc9a5da2b3",
+          "8c8853707995f21392d11c3ae77aaaab88cccbc2b778ff1f62a84d11f42edce4",
+          "65db72431d23072fe905fbc176cb0b54e2136b8adbac65d25cbd656152ec675c",
+          "a01896b333e409818c644f608e104195884a1ff315981f0fa11e328ff211dcc0",
+          "aa5a4556808fc7e9ae56e4eadd68f86bb4f186b042af6801963103a70c39c87d",
+          "c3cbc13451fac0148edb36265163fd7c2ef460380ca7996770f2419547c4a223",
+          "ef0422ed43b8e5bfdafdf13e594875fb77f9b943365ad8cf958d24c48015ade4",
+          "4fb5dae69d4e27216989b867444560f98198eae26920b71032e766b5a0a7c23b",
+          "06435b31f87c64c749c028734a1838c940a1d131c736cb9fa58cbe904c077914"
+        ],
+        "ancestor_versions": [
+          "3a24de55c0cba3247e503bbdd0568111e9ef8947c1f11080f7c394c6e75a91ba",
+          "e4583a95f6c4171fd33b6aada20c37686b885a6e97f057d93b79d4c3e91da0a1",
+          "addaa006017374280af37432f2cf9c152958ae9cfcdb449b410d50d93ba60b1f",
+          "05b49488cc3b47969853a81d717f0ed4fec191fdecb9a828c577ded102640f28",
+          "3f407afea3a3acb573d9de34fb9c2c8855eef67219014694b9dd9ecb7ca82c5b"
+        ],
+        "existing_receiving_record": "CO-A:CO-A-R91.C07",
+        "expected_receiving_version": "06435b31f87c64c749c028734a1838c940a1d131c736cb9fa58cbe904c077914",
+        "participants": [
+          {
+            "id": "REL:R87:CONSTRUCTION:H23_M1:recurrent_relational_reconstitution",
+            "expected_version": "3a24de55c0cba3247e503bbdd0568111e9ef8947c1f11080f7c394c6e75a91ba",
+            "role": "prior_shared_construction_relationship"
+          },
+          {
+            "id": "REL:R87:H24:M2:R87:DIFFERENTIATED_PRODUCTION_AND_OTHER_OPPORTUNITY",
+            "expected_version": "e4583a95f6c4171fd33b6aada20c37686b885a6e97f057d93b79d4c3e91da0a1",
+            "role": "prior_shared_construction_relationship"
+          },
+          {
+            "id": "REL:R87:MINE_B:BG06:care_authority_differentiated_relational_reconstitution",
+            "expected_version": "addaa006017374280af37432f2cf9c152958ae9cfcdb449b410d50d93ba60b1f",
+            "role": "prior_shared_construction_relationship"
+          },
+          {
+            "id": "REL:R87:HARMONIZER_A:AG07:reconstitution_of_indirect_efficacy",
+            "expected_version": "05b49488cc3b47969853a81d717f0ed4fec191fdecb9a828c577ded102640f28",
+            "role": "prior_shared_construction_relationship"
+          },
+          {
+            "id": "REL:R87:REMONT:MINE_B:reproductive_conditions_personal_joint_development",
+            "expected_version": "3f407afea3a3acb573d9de34fb9c2c8855eef67219014694b9dd9ecb7ca82c5b",
+            "role": "prior_shared_construction_relationship"
+          },
+          {
+            "id": "CORRESPONDENCE:R87:MINE_B37_CONSTITUENT:CO-A:CO-A-R91.C07",
+            "expected_version": "b27fd7cf3740991f5012d0c8542ada9bc0dd983568f66cfe02303fd3ebc9e94b",
+            "role": "correspondence_basis"
+          },
+          {
+            "id": "CORRESPONDENCE:R87:B66_EARLY_LIFE:CO-B:B-CO-R149.03",
+            "expected_version": "ebbb2080ad4a324cd045c4f5d3b5e70222e5ba56210a97523ac93068ca1468ef",
+            "role": "correspondence_basis"
+          },
+          {
+            "id": "CORRESPONDENCE:R87:ACTUAL_COURSES:CO-B:B-CO-R164.11",
+            "expected_version": "bb0dbfb4a551bc2097f6e0733dd415c3f41780d84d229d884610eb0669c4ae1e",
+            "role": "correspondence_basis"
+          },
+          {
+            "id": "ACTUAL-REL:R87:B37:care_authority_and_opposed_particular_relations",
+            "expected_version": "b060ae129dccc0193229db3589033dfcc4a88e4abcf713a6eec75213b88ba100",
+            "role": "common_writer_adjacent_actual_context"
+          },
+          {
+            "id": "ACTUAL-REL:R87:B66_EARLY_LIFE:ordinary_plural_development",
+            "expected_version": "1a80efb7af67a3d6b27dbbb4e77485b117effc5ab5fbd777de4c68b850048787",
+            "role": "common_writer_adjacent_actual_context"
+          },
+          {
+            "id": "ACTUAL-REL:R87:B07:received_power_to_revised_care_and_reentry",
+            "expected_version": "aee4abb02bfdf3d67e158016462c1e26996ffa6492cbf0d2400c80bc9a5da2b3",
+            "role": "common_writer_adjacent_actual_context"
+          },
+          {
+            "id": "ACTUAL-REL:R87:REPRO:provisioning_purpose",
+            "expected_version": "8c8853707995f21392d11c3ae77aaaab88cccbc2b778ff1f62a84d11f42edce4",
+            "role": "common_writer_adjacent_actual_context"
+          },
+          {
+            "id": "ACTUAL-REL:R87:B18:joined_child_development_material_reproductive_contrast",
+            "expected_version": "65db72431d23072fe905fbc176cb0b54e2136b8adbac65d25cbd656152ec675c",
+            "role": "common_writer_adjacent_actual_context"
+          },
+          {
+            "id": "TRANSFORMATION:R87:MINE_B37:care_authority_and_opposed_particular_relations",
+            "expected_version": "a01896b333e409818c644f608e104195884a1ff315981f0fa11e328ff211dcc0",
+            "role": "existing_transformation_exact_member"
+          },
+          {
+            "id": "TRANSFORMATION:R87:MINE_B41:indirect_efficacy_and_source_qualification",
+            "expected_version": "aa5a4556808fc7e9ae56e4eadd68f86bb4f186b042af6801963103a70c39c87d",
+            "role": "existing_transformation_exact_member"
+          },
+          {
+            "id": "TRANSFORMATION:R87:B07:join_legitimacy_to_objective_reproduction",
+            "expected_version": "c3cbc13451fac0148edb36265163fd7c2ef460380ca7996770f2419547c4a223",
+            "role": "existing_transformation_exact_member"
+          },
+          {
+            "id": "TRANSFORMATION:R87:REPRO:joined_contradictory_reproduction",
+            "expected_version": "ef0422ed43b8e5bfdafdf13e594875fb77f9b943365ad8cf958d24c48015ade4",
+            "role": "existing_transformation_exact_member"
+          },
+          {
+            "id": "TRANSFORMATION:R87:REPRO:plural_care_and_other_independence",
+            "expected_version": "4fb5dae69d4e27216989b867444560f98198eae26920b71032e766b5a0a7c23b",
+            "role": "existing_transformation_exact_member"
+          },
+          {
+            "id": "CO-A:CO-A-R91.C07",
+            "expected_version": "06435b31f87c64c749c028734a1838c940a1d131c736cb9fa58cbe904c077914",
+            "role": "specified_native_constituent_scope"
+          }
+        ],
+        "payload": {
+          "title": "H24 M1 actual joined recurrent relational-material reconstitution and bounded BG06 repair",
+          "actual_author": "5688d4d0f494346cce89b102d7f873114e91bff9 actual H23 M1/H24 M2 parents. 159 archived identities checked, six changed live pins matched, 27 focused tests each normal/-O author logs read. Actual selected costly care, blocked feeding, purchase, received independent sanction; partition versus abstention changes selected CARE versus CONTRIBUTE_FOOD_COMMONS, later private-held food versus commons FEED, new commons means only after actual contribution and feed. Fresh second sanction permits optional subsequent RECRUITS or retained partition, no forced reconciliation.",
+          "repair": "Original BG06 detached read-side adverse reproduced on predecessor; H24 materialization requalifies exact care, blocked-feed, witnessed-power and claimed predecessor local revision. Latest-source severance restores prior qualified projection; prior-source severance denies dependent revision, independent CARE and fresh direct frustration preserved. Author matched corrected BG06 rows each mode, removed hook RED three subtests; no independent successor execution by MINE-A or blanket technical acceptance. No generic/local same-event ordering qualification or live-ledger corruption established.",
+          "remaining": "Historical care and institutional alternatives have distinct material and psychological causality. Reuse relation/constitution/material owners; no spare resource inference, generalized care motive, live/empirical proof or automatic acquisition. Wider author regression interrupted; hosted run separate."
+        }
+      },
+      "preview_version": "bf58ee6c2dbb1412786d4ce1e27fdb081ab98185abbda87c844a8cc09c158192"
+    },
+    {
+      "proposal": {
+        "identity": "PROPOSAL:MINE_A:MINE_B:BG07:plural_purpose_higher_order_affect_and_independent_consequence",
+        "kind": "relation",
+        "relation_type": "proposed_shared_construction_relationship",
+        "grade": "PROVISIONAL_ORGANIZATION_PROPOSAL",
+        "expected_version": null,
+        "base_manifest_sha256": "c1e2e9c34df212fd3ffca96a704f6db7f50231730245a11ecfbae6896f3b7095",
+        "basis_versions": [
+          "71180f01eb21ceaad41f040ee1acd984e23e602e63d35b2b65f55330db39e3f5",
+          "3c1bb8c632783bb97ec43a4389b58da00b394ec41217dfcc7d750bcd3e7a03be",
+          "a687cbf556c8270edbf8eb118a471499a14386213d46e3fac584ece8f1953d8a",
+          "406644cf02c00cdec3dd001dc2224a13ea4d831d1c5a1fb37c19281033611c4e",
+          "8d7edbf6c4f0cf115ad1cc56b7e46e08c5ba2b1bd7536e4a959b68583b0e8564",
+          "dacad7d600a750d944c88722b7c0106752117e78992dad025a386b147f092924",
+          "062df28f61e7257c466e187c7120d20d89e3b6a927c66d6a056fb576d85e86b3",
+          "1197fe084e9363b0131d2f55d72c455405a1d22afc238db1b38f212bf5600cbc",
+          "3cf27d9e65e647790afc99e6613772b50cbeaf989de934ba9a2bff45df70e8ec",
+          "809981339e12d168d64380a9fd18ea96188b2f760a6c64e81f238d1dc23bc968",
+          "7607282b10a02784ebaa31d1d227044fb5aebd4c812a2f047d741f9f4fb34ade",
+          "5a4e73123bfb550049c8a66561fd4eebce0a382877db72a74a785c56acbf3be4",
+          "a20b0ad51095480b938aca6f21f3212e66cf92fba7eb08be6f4939d8944263d2",
+          "53d312d9f4a0f72c02b603b89090e17d9ab23f4702171dec881a3419bbfa6ece",
+          "e10142cec0c56fb4ffafb680dd174b0b4a8ac15f79369483289a0d6c12ce4d57",
+          "6523f5998b05df82141d9cdacb065658801ec00e27ee79a7d2243ff82100dd97",
+          "addaa006017374280af37432f2cf9c152958ae9cfcdb449b410d50d93ba60b1f",
+          "3a24de55c0cba3247e503bbdd0568111e9ef8947c1f11080f7c394c6e75a91ba",
+          "0bd108edde10f68788a99850643cea1c39a3cc9268a08a158d5b88ff39579f91",
+          "05b49488cc3b47969853a81d717f0ed4fec191fdecb9a828c577ded102640f28",
+          "a7255fa19afa10a976f4677a7192dae5917da711fde891e95cec36770a1fb8e1"
+        ],
+        "ancestor_versions": [
+          "71180f01eb21ceaad41f040ee1acd984e23e602e63d35b2b65f55330db39e3f5",
+          "3c1bb8c632783bb97ec43a4389b58da00b394ec41217dfcc7d750bcd3e7a03be",
+          "a687cbf556c8270edbf8eb118a471499a14386213d46e3fac584ece8f1953d8a",
+          "addaa006017374280af37432f2cf9c152958ae9cfcdb449b410d50d93ba60b1f",
+          "3a24de55c0cba3247e503bbdd0568111e9ef8947c1f11080f7c394c6e75a91ba",
+          "0bd108edde10f68788a99850643cea1c39a3cc9268a08a158d5b88ff39579f91",
+          "05b49488cc3b47969853a81d717f0ed4fec191fdecb9a828c577ded102640f28"
+        ],
+        "existing_receiving_record": "CO-A:CO-A-R39.C03",
+        "expected_receiving_version": "6523f5998b05df82141d9cdacb065658801ec00e27ee79a7d2243ff82100dd97",
+        "participants": [
+          {
+            "id": "REL:R87:B72:affective_object_and_course",
+            "expected_version": "71180f01eb21ceaad41f040ee1acd984e23e602e63d35b2b65f55330db39e3f5",
+            "role": "prior_shared_construction_relationship"
+          },
+          {
+            "id": "REL:R87:PLURAL_SIGNIFICANCE:necessity_and_purpose",
+            "expected_version": "3c1bb8c632783bb97ec43a4389b58da00b394ec41217dfcc7d750bcd3e7a03be",
+            "role": "prior_shared_construction_relationship"
+          },
+          {
+            "id": "REL:R87:MINE_B:BG05:inhibited_relational_mediation_and_developmental_afterlife",
+            "expected_version": "a687cbf556c8270edbf8eb118a471499a14386213d46e3fac584ece8f1953d8a",
+            "role": "prior_shared_construction_relationship"
+          },
+          {
+            "id": "TRANSFORMATION:R87:B18:affect",
+            "expected_version": "406644cf02c00cdec3dd001dc2224a13ea4d831d1c5a1fb37c19281033611c4e",
+            "role": "existing_transformation_exact_member"
+          },
+          {
+            "id": "TRANSFORMATION:R87:B18:interactivity",
+            "expected_version": "8d7edbf6c4f0cf115ad1cc56b7e46e08c5ba2b1bd7536e4a959b68583b0e8564",
+            "role": "existing_transformation_exact_member"
+          },
+          {
+            "id": "TRANSFORMATION:R87:MINE_B35:distinct_valuation_and_opposed_affective_courses",
+            "expected_version": "dacad7d600a750d944c88722b7c0106752117e78992dad025a386b147f092924",
+            "role": "existing_transformation_exact_member"
+          },
+          {
+            "id": "ACTUAL-REL:R87:B18:contextual_higher_order_affect",
+            "expected_version": "062df28f61e7257c466e187c7120d20d89e3b6a927c66d6a056fb576d85e86b3",
+            "role": "common_writer_adjacent_actual_context"
+          },
+          {
+            "id": "ACTUAL-REL:R87:B72:affective_object_and_course",
+            "expected_version": "1197fe084e9363b0131d2f55d72c455405a1d22afc238db1b38f212bf5600cbc",
+            "role": "common_writer_adjacent_actual_context"
+          },
+          {
+            "id": "ACTUAL-REL:R87:PLURAL_SIGNIFICANCE:necessity_and_purpose",
+            "expected_version": "3cf27d9e65e647790afc99e6613772b50cbeaf989de934ba9a2bff45df70e8ec",
+            "role": "common_writer_adjacent_actual_context"
+          },
+          {
+            "id": "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/expectation_afterlife.py::possible_activity_affects",
+            "expected_version": "809981339e12d168d64380a9fd18ea96188b2f760a6c64e81f238d1dc23bc968",
+            "role": "original_body_level_actual_reference"
+          },
+          {
+            "id": "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/expectation_afterlife.py::admit_activity_affect",
+            "expected_version": "7607282b10a02784ebaa31d1d227044fb5aebd4c812a2f047d741f9f4fb34ade",
+            "role": "original_body_level_actual_reference"
+          },
+          {
+            "id": "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/expectation_afterlife.py::annotate_activity_affects",
+            "expected_version": "5a4e73123bfb550049c8a66561fd4eebce0a382877db72a74a785c56acbf3be4",
+            "role": "original_body_level_actual_reference"
+          },
+          {
+            "id": "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/practical_difference.py::start_selected_expectations",
+            "expected_version": "a20b0ad51095480b938aca6f21f3212e66cf92fba7eb08be6f4939d8944263d2",
+            "role": "original_body_level_actual_reference"
+          },
+          {
+            "id": "CORRESPONDENCE:R87:B18:CO-A:CO-A-R39.C02.04",
+            "expected_version": "53d312d9f4a0f72c02b603b89090e17d9ab23f4702171dec881a3419bbfa6ece",
+            "role": "correspondence_basis"
+          },
+          {
+            "id": "CORRESPONDENCE:R87:B18:CO-A:CO-A-R39.C03",
+            "expected_version": "e10142cec0c56fb4ffafb680dd174b0b4a8ac15f79369483289a0d6c12ce4d57",
+            "role": "correspondence_basis"
+          },
+          {
+            "id": "CO-A:CO-A-R39.C03",
+            "expected_version": "6523f5998b05df82141d9cdacb065658801ec00e27ee79a7d2243ff82100dd97",
+            "role": "specified_native_constituent_scope"
+          },
+          {
+            "id": "REL:R87:MINE_B:BG06:care_authority_differentiated_relational_reconstitution",
+            "expected_version": "addaa006017374280af37432f2cf9c152958ae9cfcdb449b410d50d93ba60b1f",
+            "role": "prior_shared_construction_relationship"
+          },
+          {
+            "id": "REL:R87:CONSTRUCTION:H23_M1:recurrent_relational_reconstitution",
+            "expected_version": "3a24de55c0cba3247e503bbdd0568111e9ef8947c1f11080f7c394c6e75a91ba",
+            "role": "prior_shared_construction_relationship"
+          },
+          {
+            "id": "REL:R87:CONSTRUCTION:H24_M1:recurrent_relational_material_reconstitution",
+            "expected_version": "0bd108edde10f68788a99850643cea1c39a3cc9268a08a158d5b88ff39579f91",
+            "role": "prior_shared_construction_relationship"
+          },
+          {
+            "id": "REL:R87:HARMONIZER_A:AG07:reconstitution_of_indirect_efficacy",
+            "expected_version": "05b49488cc3b47969853a81d717f0ed4fec191fdecb9a828c577ded102640f28",
+            "role": "prior_shared_construction_relationship"
+          },
+          {
+            "id": "CORRESPONDENCE:R87:MINE_B41_CONSTITUENT:CO-A:CO-A-R82.C03",
+            "expected_version": "a7255fa19afa10a976f4677a7192dae5917da711fde891e95cec36770a1fb8e1",
+            "role": "correspondence_basis"
+          }
+        ],
+        "payload": {
+          "title": "B-G07 — actual plural purpose, higher-order affect and independent material consequence",
+          "original_independent_proposal": {
+            "title": "B-G07 — actual plural purpose, higher-order affect and independent material consequence",
+            "finding": "Exact H23 two actual scenario families: shared REST serving duty and recovery vs same two performed REST acts separately selected, and shared addressed CARE serving nourishment and closeness vs separate selected CARE acts. Two personally appraised expectations with opposed interpretations of received WAIT signs. A first-order affect attached to one project becomes a possible higher-order object for a second project only with their exact shared selected origin. Optional WITHHOLD vs NO_DIRECT_TENDENCY vs abstention; unchanged parent affect. After cold reopen, shared WITHHOLD yields actual SPEAK rather than ORIENT in REST scenario, actual FEED rather than CARE in material scenario; material preworld and child body digests match across supported arms including separate-origin null. Same native choice reader. Food 1->0 and child modeled nutrition .756->.864 for FEED, CARE food 1 unchanged and nutrition .756->.744. Another actor with its own food project actually selects EAT, consumes last unit, temporarily displaces matching WAIT cue; next WAIT restores affect recruitment. Same higher-order affect identities retained, FEED selected but independently blocked with food zero and child nutrition .756 unchanged. Both forged cross-affect nominations atomically refused. 11 arms each normal/-O, all result rows equal. Separate original H23 recurrent relational test normal independently passed.",
+            "distinction": "A genuinely plural selected act and two coincident or separately performed acts are not psychologically equivalent. Preserve independently appraised purposes, particular affect about another affect, no-direct-tendency and abstention, local cue dependence, parent affect, selected action, material settlement and independent Other. WAIT tags are personally received but not independent causal verification of appraised ends. Neither a new affect nor an affective orientation grants material permission or proves a human feeling.",
+            "construction": "Reuse practical_difference.start_selected_expectations, expectation_afterlife.possible_activity_affects/admit_activity_affect/annotate_activity_affects and native policy/settlement. Build richer historically qualified relation-of-activities genesis from actual distinct consequences, including lawful separate-purpose history and actual received failed courses, without inferring links from identical operations or requiring plural selection universally. Existing shared-origin predicate already has bounded operative positive evidence; scope extension to independently constituted sequential courses, other cues and longer histories remains constructive, not a defect from absence alone. Preserve indirect efficacy and independently grounded activity, not universal affect ranking or compulsory synthesis.",
+            "qualification": "Exact joined H23 157 archived Python source identities, seven live blob pins; fictional initial projects and authored semantic callbacks; one requested CARE in shared material-history match, no autonomous live LLM or empirical/human developmental claim. Preceding unsuccessful fixture runs retained (unbound care, unissued Other EAT, unexpected loss of cue); corrected only probe/setup, no owner modification. Common predecessor 706 and successor 828 payloads authenticated, DB unchanged, no direct credit/new transformation.",
+            "source_cuts": [
+              {
+                "cut": "e9fb0f5c0c1d6c1161d5669b85ed982434dd3a3d",
+                "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h23_m1_recurrent_relational_reconstitution.py",
+                "blob": "6848b91bc475c5c383e3cdfcb43bb0ce84342bb1",
+                "sha256": "18af7f02ab3dbee3dbdb025f16c37e9ee509ea95307e9201f66d3d7bf59fd069"
+              },
+              {
+                "cut": "e9fb0f5c0c1d6c1161d5669b85ed982434dd3a3d",
+                "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/activity.py",
+                "blob": "7992668927103ea2285cff577e250d747b732f22",
+                "sha256": "c3f54788b0abc5ad4c63a2969af91d758fc03bb3318c93d4b8511eae1a5a926e"
+              },
+              {
+                "cut": "e9fb0f5c0c1d6c1161d5669b85ed982434dd3a3d",
+                "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/constitution.py",
+                "blob": "d82e4f8cc2d7a6ad6888bd918c72bbdecc66d3c9",
+                "sha256": "1b9ea0253186ec3db12896f8bcdc39834c5fc46fbf4e57ae5c7840ff60b71e4b"
+              },
+              {
+                "cut": "e9fb0f5c0c1d6c1161d5669b85ed982434dd3a3d",
+                "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/development.py",
+                "blob": "55feb930ae871e0b5198b1a81558312dd474d30d",
+                "sha256": "1fe5f3bca45ffe2f82ff772df0643138751858d2dcc53f7fe96a4c911f80d82e"
+              },
+              {
+                "cut": "e9fb0f5c0c1d6c1161d5669b85ed982434dd3a3d",
+                "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/expectation_afterlife.py",
+                "blob": "1505ad88b16005e51c7db42a1b810cda90499745",
+                "sha256": "5723caedb28c308baff94fc3803f392e17a73a48e8ab4701f5be3ccde90eb3ca"
+              },
+              {
+                "cut": "e9fb0f5c0c1d6c1161d5669b85ed982434dd3a3d",
+                "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/practical_difference.py",
+                "blob": "c81445cabdcfa176a60df09f00eed4dda67e6906",
+                "sha256": "b867d8d1fb7ff26fbbb5b7bf7893c1de5c4e1f96065dab6578fa7127a7e242f2"
+              },
+              {
+                "cut": "e9fb0f5c0c1d6c1161d5669b85ed982434dd3a3d",
+                "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py",
+                "blob": "06d09cd06f938b0f87a47ced45dc155c590e98d8",
+                "sha256": "643bee695e6fe8c8873e60b16606a000d7b72d0dd1597f804607a1e96416512b"
+              }
+            ],
+            "evidence": {
+              "probe.py": "2cbb95a2b210f48b45fc43fef53eb7fe2e59c5a1b3ed8a6b0b39b0e1946e61e0",
+              "probe_material.py": "edcc4883efe1582d3b7903e53c43c98a938ffd330f137ae8cb18b5d054bdb3ce",
+              "probe_normal.log": "2a6150ea0a04290e436c400cfbe7e7dc03bf80785ce66a76b5eca3c65f7b6018",
+              "probe_opt.log": "c9da09c8c1f01851550b8fe74aaf18e1887f4dbc84a1fa439bbc46ae4be9e363",
+              "probe_material_normal.log": "42f8197f1d974aa84f1dad763b9cf6f1181c1ee023bf1f118359e599aca4c216",
+              "probe_material_opt.log": "f3a9c32ea22c7850ee430d2bf349b04cafa5b877414f1978fc98865653e3c5e1",
+              "probe_rows.json": "937d6959aa30b955714f0a7a776272f5d78955555df733260c2919bd5197df57",
+              "probe_material_rows.json": "6ea5434de7ebe0d820d8554617316a400d8945d59c0f4f19cc6a2df21132f447",
+              "h23_independent.log": "64572db91646283708a4982445de773ed843170d12813b06b55ddb02bfe97f1d",
+              "SOURCE_LOCK.json": "554af086701f65f19d85362f7fc53218956c075cf2ea1f97122c42afdd9bc5cd"
+            }
+          },
+          "actual_scope": "Exact H23 independent sourcefree 11 arms each mode, two scenario families, matched rows. Shared selected REST serving duty/recovery qualifies optional cross-project affect about first-order duty affect; separately selected identical RESTs do not. WITHHOLD changes cold SPEAK versus ORIENT, parent affect intact. Shared addressed CARE versus separate CARE; matched whole pre-later world and child body, formed WITHHOLD selects FEED with food 1->0 and modeled .756->.864, comparison CARE with food unchanged and .756->.744. Independent Other consumes last food, displaces matching WAIT cue, interrupts recruitment; fresh WAIT restores exact affect IDs, FEED blocked and child nutrition .756 unchanged. Forged object refusal atomic, initial fixture/adverse cue attempts retained.",
+          "constructional_boundary": "Plural personally selected purpose is not incidental operational overlap; richer actual differentiated activities/consequences may warrant different relational affect histories, do not universalize shared-origin predicate. Local cue reach and independent material rights distinguish affective mediation from action fulfillment. Authored initial projects/callbacks, one requested CARE and received WAIT signs, no objective motive/fulfillment or live LLM causal proof."
+        }
+      },
+      "preview_version": "2e9669907ac89ff63082a7abdde948e2d3f74d54311ed9372d1a021cb42b16ae"
+    },
+    {
+      "proposal": {
+        "identity": "PROPOSAL:MINE_A:HARMONIZER_A:AG08:adult_reconstitution_child_development",
+        "kind": "relation",
+        "relation_type": "proposed_shared_construction_relationship",
+        "grade": "PROVISIONAL_ORGANIZATION_PROPOSAL",
+        "expected_version": null,
+        "base_manifest_sha256": "c1e2e9c34df212fd3ffca96a704f6db7f50231730245a11ecfbae6896f3b7095",
+        "basis_versions": [
+          "addaa006017374280af37432f2cf9c152958ae9cfcdb449b410d50d93ba60b1f",
+          "3a24de55c0cba3247e503bbdd0568111e9ef8947c1f11080f7c394c6e75a91ba",
+          "0bd108edde10f68788a99850643cea1c39a3cc9268a08a158d5b88ff39579f91",
+          "e6443f49f3eace148dda9c6c741b740278bef761004a4a243ea15cadebffc2a8",
+          "05b49488cc3b47969853a81d717f0ed4fec191fdecb9a828c577ded102640f28",
+          "e4583a95f6c4171fd33b6aada20c37686b885a6e97f057d93b79d4c3e91da0a1",
+          "3f407afea3a3acb573d9de34fb9c2c8855eef67219014694b9dd9ecb7ca82c5b",
+          "b27fd7cf3740991f5012d0c8542ada9bc0dd983568f66cfe02303fd3ebc9e94b",
+          "ebbb2080ad4a324cd045c4f5d3b5e70222e5ba56210a97523ac93068ca1468ef",
+          "bb0dbfb4a551bc2097f6e0733dd415c3f41780d84d229d884610eb0669c4ae1e",
+          "b060ae129dccc0193229db3589033dfcc4a88e4abcf713a6eec75213b88ba100",
+          "1a80efb7af67a3d6b27dbbb4e77485b117effc5ab5fbd777de4c68b850048787",
+          "65db72431d23072fe905fbc176cb0b54e2136b8adbac65d25cbd656152ec675c",
+          "981256407ff8adf5077cb2b74c1d729acdb73c7eee2f8cc225d9c5fcea312b4d",
+          "f09455f0854cb6765bd00dbfb2cb80b332e2e2107ae8e7b832668512b0ae0e65",
+          "c03d56f8b10697f5d2f08b1d40e57a166aaeec6d48a04f3e41106dfd1024e02d",
+          "a01896b333e409818c644f608e104195884a1ff315981f0fa11e328ff211dcc0",
+          "268f1d950efc5f972042c62ec7afcf6e8e9cefa196c8dce50b06d9fdddcdaedc",
+          "4fb5dae69d4e27216989b867444560f98198eae26920b71032e766b5a0a7c23b",
+          "ef0422ed43b8e5bfdafdf13e594875fb77f9b943365ad8cf958d24c48015ade4",
+          "8d7edbf6c4f0cf115ad1cc56b7e46e08c5ba2b1bd7536e4a959b68583b0e8564",
+          "312d8ffb85431b6003a5ff6fe84d39fcdb5154706c12435975a4a73b48d51be6"
+        ],
+        "ancestor_versions": [
+          "addaa006017374280af37432f2cf9c152958ae9cfcdb449b410d50d93ba60b1f",
+          "3a24de55c0cba3247e503bbdd0568111e9ef8947c1f11080f7c394c6e75a91ba",
+          "0bd108edde10f68788a99850643cea1c39a3cc9268a08a158d5b88ff39579f91",
+          "e6443f49f3eace148dda9c6c741b740278bef761004a4a243ea15cadebffc2a8",
+          "05b49488cc3b47969853a81d717f0ed4fec191fdecb9a828c577ded102640f28",
+          "e4583a95f6c4171fd33b6aada20c37686b885a6e97f057d93b79d4c3e91da0a1",
+          "3f407afea3a3acb573d9de34fb9c2c8855eef67219014694b9dd9ecb7ca82c5b"
+        ],
+        "existing_receiving_record": "CO-B:B-CO-R149.03",
+        "expected_receiving_version": "312d8ffb85431b6003a5ff6fe84d39fcdb5154706c12435975a4a73b48d51be6",
+        "participants": [
+          {
+            "id": "REL:R87:MINE_B:BG06:care_authority_differentiated_relational_reconstitution",
+            "expected_version": "addaa006017374280af37432f2cf9c152958ae9cfcdb449b410d50d93ba60b1f",
+            "role": "prior_shared_construction_relationship"
+          },
+          {
+            "id": "REL:R87:CONSTRUCTION:H23_M1:recurrent_relational_reconstitution",
+            "expected_version": "3a24de55c0cba3247e503bbdd0568111e9ef8947c1f11080f7c394c6e75a91ba",
+            "role": "prior_shared_construction_relationship"
+          },
+          {
+            "id": "REL:R87:CONSTRUCTION:H24_M1:recurrent_relational_material_reconstitution",
+            "expected_version": "0bd108edde10f68788a99850643cea1c39a3cc9268a08a158d5b88ff39579f91",
+            "role": "prior_shared_construction_relationship"
+          },
+          {
+            "id": "REL:R87:MINE_B:BG07:plural_purpose_higher_order_affect_and_independent_consequence",
+            "expected_version": "e6443f49f3eace148dda9c6c741b740278bef761004a4a243ea15cadebffc2a8",
+            "role": "prior_shared_construction_relationship"
+          },
+          {
+            "id": "REL:R87:HARMONIZER_A:AG07:reconstitution_of_indirect_efficacy",
+            "expected_version": "05b49488cc3b47969853a81d717f0ed4fec191fdecb9a828c577ded102640f28",
+            "role": "prior_shared_construction_relationship"
+          },
+          {
+            "id": "REL:R87:H24:M2:R87:DIFFERENTIATED_PRODUCTION_AND_OTHER_OPPORTUNITY",
+            "expected_version": "e4583a95f6c4171fd33b6aada20c37686b885a6e97f057d93b79d4c3e91da0a1",
+            "role": "prior_shared_construction_relationship"
+          },
+          {
+            "id": "REL:R87:REMONT:MINE_B:reproductive_conditions_personal_joint_development",
+            "expected_version": "3f407afea3a3acb573d9de34fb9c2c8855eef67219014694b9dd9ecb7ca82c5b",
+            "role": "prior_shared_construction_relationship"
+          },
+          {
+            "id": "CORRESPONDENCE:R87:MINE_B37_CONSTITUENT:CO-A:CO-A-R91.C07",
+            "expected_version": "b27fd7cf3740991f5012d0c8542ada9bc0dd983568f66cfe02303fd3ebc9e94b",
+            "role": "correspondence_basis"
+          },
+          {
+            "id": "CORRESPONDENCE:R87:B66_EARLY_LIFE:CO-B:B-CO-R149.03",
+            "expected_version": "ebbb2080ad4a324cd045c4f5d3b5e70222e5ba56210a97523ac93068ca1468ef",
+            "role": "correspondence_basis"
+          },
+          {
+            "id": "CORRESPONDENCE:R87:ACTUAL_COURSES:CO-B:B-CO-R164.11",
+            "expected_version": "bb0dbfb4a551bc2097f6e0733dd415c3f41780d84d229d884610eb0669c4ae1e",
+            "role": "correspondence_basis"
+          },
+          {
+            "id": "ACTUAL-REL:R87:B37:care_authority_and_opposed_particular_relations",
+            "expected_version": "b060ae129dccc0193229db3589033dfcc4a88e4abcf713a6eec75213b88ba100",
+            "role": "common_writer_adjacent_actual_context"
+          },
+          {
+            "id": "ACTUAL-REL:R87:B66_EARLY_LIFE:ordinary_plural_development",
+            "expected_version": "1a80efb7af67a3d6b27dbbb4e77485b117effc5ab5fbd777de4c68b850048787",
+            "role": "common_writer_adjacent_actual_context"
+          },
+          {
+            "id": "ACTUAL-REL:R87:B18:joined_child_development_material_reproductive_contrast",
+            "expected_version": "65db72431d23072fe905fbc176cb0b54e2136b8adbac65d25cbd656152ec675c",
+            "role": "common_writer_adjacent_actual_context"
+          },
+          {
+            "id": "ACTUAL-REL:R87:REPRO:plural_personal_care",
+            "expected_version": "981256407ff8adf5077cb2b74c1d729acdb73c7eee2f8cc225d9c5fcea312b4d",
+            "role": "common_writer_adjacent_actual_context"
+          },
+          {
+            "id": "ACTUAL-REL:R87:REPRO:independent_reply",
+            "expected_version": "f09455f0854cb6765bd00dbfb2cb80b332e2e2107ae8e7b832668512b0ae0e65",
+            "role": "common_writer_adjacent_actual_context"
+          },
+          {
+            "id": "ACTUAL-REL:R87:B07:feeding_materially_reproduces_power",
+            "expected_version": "c03d56f8b10697f5d2f08b1d40e57a166aaeec6d48a04f3e41106dfd1024e02d",
+            "role": "common_writer_adjacent_actual_context"
+          },
+          {
+            "id": "TRANSFORMATION:R87:MINE_B37:care_authority_and_opposed_particular_relations",
+            "expected_version": "a01896b333e409818c644f608e104195884a1ff315981f0fa11e328ff211dcc0",
+            "role": "existing_transformation_exact_member"
+          },
+          {
+            "id": "TRANSFORMATION:R87:REPRO:material_child_receipt",
+            "expected_version": "268f1d950efc5f972042c62ec7afcf6e8e9cefa196c8dce50b06d9fdddcdaedc",
+            "role": "existing_transformation_exact_member"
+          },
+          {
+            "id": "TRANSFORMATION:R87:REPRO:plural_care_and_other_independence",
+            "expected_version": "4fb5dae69d4e27216989b867444560f98198eae26920b71032e766b5a0a7c23b",
+            "role": "existing_transformation_exact_member"
+          },
+          {
+            "id": "TRANSFORMATION:R87:REPRO:joined_contradictory_reproduction",
+            "expected_version": "ef0422ed43b8e5bfdafdf13e594875fb77f9b943365ad8cf958d24c48015ade4",
+            "role": "existing_transformation_exact_member"
+          },
+          {
+            "id": "TRANSFORMATION:R87:B18:interactivity",
+            "expected_version": "8d7edbf6c4f0cf115ad1cc56b7e46e08c5ba2b1bd7536e4a959b68583b0e8564",
+            "role": "existing_transformation_exact_member"
+          },
+          {
+            "id": "CO-B:B-CO-R149.03",
+            "expected_version": "312d8ffb85431b6003a5ff6fe84d39fcdb5154706c12435975a4a73b48d51be6",
+            "role": "specified_native_constituent_scope"
+          }
+        ],
+        "payload": {
+          "title": "A-G08: one person’s psychic reconstitution becomes another person’s actual developmental condition",
+          "actual_executed_return": "H23/H24 158-file disposable overlay, five compound histories normal/-O equal. R65 Giver/Controller/newborn fixture, same predecision world and child body. Retained particular CARE consumes decision opportunity, controller comfort .984->.996, child .400 unchanged, commons 1. Particular care suspension enables same policy actual FEED, commons 1->0, child .400->.508 and own lived receipt. Optional child orientation followed by cold SIGNAL PARTIAL with independent REFUSE versus WAIT after abstention despite identical receipt and nutrition. Partition alone does not suspend care; both changes with child abstention conserve material receipt. Four existing normal methods, optimized existing interrupted.",
+          "constructional_boundary": "An adult’s historically changing organization conditions another life through actual independently settled activity, not psychic transfer. Newborn R65 fixture distinct from continuing R66 ontogenesis. Preserve actual resources, prior care, independent response, optional acquisition, contradiction and no assumed moral payoff. H24 author source qualification repair is later separate; A-G08 itself does not repair BG06."
+        }
+      },
+      "preview_version": "6630f1cd2bd39cbbcfc9d6762011879d51d9881d05051e69db7213e86e6cb7a5"
+    },
+    {
+      "proposal": {
+        "identity": "PROPOSAL:MINE_A:HARMONIZER_B:H11:epistemic_standing_and_revision",
+        "kind": "relation",
+        "relation_type": "proposed_shared_construction_relationship",
+        "grade": "PROVISIONAL_ORGANIZATION_PROPOSAL",
+        "expected_version": null,
+        "base_manifest_sha256": "c1e2e9c34df212fd3ffca96a704f6db7f50231730245a11ecfbae6896f3b7095",
+        "basis_versions": [
+          "a442ca48f1f6ddd4f01a677f7745ede1309c15a46ca5c145eb0e0cd246906998",
+          "a3c8f579b0970d77fa306ccdfd839013af56fdd58d5e2ea6968085e6acd232dc",
+          "0ca073101997ed420558ab4b7186f956cfc3902f8ad52471fdf51599cf1d88a6",
+          "fb26c2762f628121626cee4c983eed0a3889958fe07d975ae9107c92e4c39bc7",
+          "79665e75613c309bbc770a88074e54c2339f08d2c8522d561b1bb8ac4d10b23c",
+          "b562c344cc7c4cf949eab763413f4986e4aab13907ef5390566995e69176efd0",
+          "35e3be73537fce5fd31fa092eb318c40507ff78097bdaef1b499ac12662223da",
+          "11b43b532af89cb09ed4d96303a63d0072b49091e3cc136e86e6f2c0b8b29c76",
+          "16f188657818b8e87f5be035f81ddc09ef4d9d690ea674ad05b0fa66ea4f5285",
+          "66f9f41f27e9d41ce4ac0fd5e65ce7b1dedce87e967a8635aa820707fe88ee58",
+          "22710ad18f83bc4ba0af87f4b4de41c35627d4a7d8316f738dbfadefb2e6637c",
+          "549eb467316fcc7d399745be980f4745157dd06f6aa527fec5e4b7dc2b63db08",
+          "784ac5552cdee4a8941b273096e2eea872a2ba55608906df022e9d5c2d116321",
+          "85252200f5def98b8c5fcc0af6745d373e8fdcf6c5a266001ae67ea4a2fd5fe2",
+          "91983c544475ec717e119b921185b8e12a6f0e4fc57e64dfdd97844a8ecb677b",
+          "397a0668a0d6b068647a8f59df7b27ffae3da9ac11672e8d9a0b16f1f1ea5115",
+          "02cddacff993036fc669bf3acabdfb1eb09b5a16d0563160bb4fd6db483aac4d",
+          "73409e865fb20db1c61ee208e66013a4e22872404ecc7104cf0854ef332d21e7",
+          "26dec48f3efeafa7f9da8624932413c48059b9cc5de1d190cdbeaa27521587a7",
+          "ecd09a69317babaa3060e82cb710f16f56213969a380df4f1fdd60827a1cf5d0",
+          "4fbc1e712caf8568afe7b572f1947912eaa9ce427e6e69feefcff907a8927f88",
+          "93535ca8148db0d46d45bb0962f510a7b5bd2b236c007ac7a0a6c5c168e01c0e",
+          "e980cd9e711ffaf00059f8803d1c4818daff2c7fe2a0f1c8f4fba35a1613188b",
+          "916f521095d0ebe6eda7f52853e2719bb16f370d2a750d85fc949d2d9dd2b9af",
+          "c38ddf553d80dde7db2aedac5a0b199176d8d91453db794b5365b888e0ff9670",
+          "c4622072ac695ea03996fd32c0b1888ae019620028d3c97c16fd54c20631003c",
+          "fc932e226d80b86f493371a6dd4f35dd5520cea343115a3cc3f8aec6be190d17",
+          "0ae3a87198d06fc7ceeaef6700f3559a15b7dbe97b35bead52c8ed881791a31a",
+          "7c15c881aab3a2ecff688fdcf48f168676d0db4fd99c1914c4ee29b1544a772c",
+          "abf615cf7bc02d4e33b7546666c6a2ef4713190c25b4798dc3f2f0bc91733e83",
+          "312d8ffb85431b6003a5ff6fe84d39fcdb5154706c12435975a4a73b48d51be6",
+          "ebbb2080ad4a324cd045c4f5d3b5e70222e5ba56210a97523ac93068ca1468ef",
+          "f2d6db53b51cb08f2f2aeb5c22cc34f4a978fe5d134630d49aa8844661524bd9",
+          "19a5995f7ffb91f9eaf60fab94ccb7f3a83a8df3759e41e0fdf571fdeafa81ab",
+          "13483124d0925a12a9c8b8ec1dc7d4743227c7cc920b1ec0cd73e1a32491710b",
+          "3ea6e653d0924dfa2053ad44bc2a365be29311b2bbeef23068b54edb60de2cff",
+          "05b49488cc3b47969853a81d717f0ed4fec191fdecb9a828c577ded102640f28",
+          "d75fa9baea5bd0631b9a0d40bd80f4e0821698598ad64b8d5c7feb14b5c0ea7d",
+          "c5bb876c7b87202982ba5f518136fff1a69090ad96693d8f36ce15678779d7f1"
+        ],
+        "ancestor_versions": [
+          "f2d6db53b51cb08f2f2aeb5c22cc34f4a978fe5d134630d49aa8844661524bd9",
+          "19a5995f7ffb91f9eaf60fab94ccb7f3a83a8df3759e41e0fdf571fdeafa81ab",
+          "13483124d0925a12a9c8b8ec1dc7d4743227c7cc920b1ec0cd73e1a32491710b",
+          "3ea6e653d0924dfa2053ad44bc2a365be29311b2bbeef23068b54edb60de2cff",
+          "05b49488cc3b47969853a81d717f0ed4fec191fdecb9a828c577ded102640f28"
+        ],
+        "existing_receiving_record": "CO-B:B-CO-R149.03",
+        "expected_receiving_version": "312d8ffb85431b6003a5ff6fe84d39fcdb5154706c12435975a4a73b48d51be6",
+        "participants": [
+          {
+            "id": "ACTUAL-REL:R87:B43:recursive_fallible_expectation_and_material_revision",
+            "expected_version": "a442ca48f1f6ddd4f01a677f7745ede1309c15a46ca5c145eb0e0cd246906998",
+            "role": "common_writer_adjacent_actual_context"
+          },
+          {
+            "id": "ACTUAL-REL:R87:B16:frustration_to_inquiry",
+            "expected_version": "a3c8f579b0970d77fa306ccdfd839013af56fdd58d5e2ea6968085e6acd232dc",
+            "role": "common_writer_adjacent_actual_context"
+          },
+          {
+            "id": "ACTUAL-REL:R87:B13:cross_object_end_refunctioning",
+            "expected_version": "0ca073101997ed420558ab4b7186f956cfc3902f8ad52471fdf51599cf1d88a6",
+            "role": "common_writer_adjacent_actual_context"
+          },
+          {
+            "id": "ACTUAL-REL:R87:B61_EXPECTATION_CONTINUITY:expired_public_notice",
+            "expected_version": "fb26c2762f628121626cee4c983eed0a3889958fe07d975ae9107c92e4c39bc7",
+            "role": "common_writer_adjacent_actual_context"
+          },
+          {
+            "id": "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/cultural_mediation.py::qualified_exercised_cultural_sources",
+            "expected_version": "79665e75613c309bbc770a88074e54c2339f08d2c8522d561b1bb8ac4d10b23c",
+            "role": "original_body_level_actual_reference"
+          },
+          {
+            "id": "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/unintended_goods.py::possible_cross_object_significance",
+            "expected_version": "b562c344cc7c4cf949eab763413f4986e4aab13907ef5390566995e69176efd0",
+            "role": "original_body_level_actual_reference"
+          },
+          {
+            "id": "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py::ConstitutiveRuntime.step",
+            "expected_version": "35e3be73537fce5fd31fa092eb318c40507ff78097bdaef1b499ac12662223da",
+            "role": "original_body_level_actual_reference"
+          },
+          {
+            "id": "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/development.py::_admit_in_place",
+            "expected_version": "11b43b532af89cb09ed4d96303a63d0072b49091e3cc136e86e6f2c0b8b29c76",
+            "role": "original_body_level_actual_reference"
+          },
+          {
+            "id": "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/world.py::_resolve_untrusted_core",
+            "expected_version": "16f188657818b8e87f5be035f81ddc09ef4d9d690ea674ad05b0fa66ea4f5285",
+            "role": "original_body_level_actual_reference"
+          },
+          {
+            "id": "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/practical_inquiry.py::offer_actor_inquiry",
+            "expected_version": "66f9f41f27e9d41ce4ac0fd5e65ce7b1dedce87e967a8635aa820707fe88ee58",
+            "role": "original_body_level_actual_reference"
+          },
+          {
+            "id": "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/practical_inquiry.py::choose_grounded_public_inquiry",
+            "expected_version": "22710ad18f83bc4ba0af87f4b4de41c35627d4a7d8316f738dbfadefb2e6637c",
+            "role": "original_body_level_actual_reference"
+          },
+          {
+            "id": "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/practical_inquiry.py::retain_personal_notice_exposure",
+            "expected_version": "549eb467316fcc7d399745be980f4745157dd06f6aa527fec5e4b7dc2b63db08",
+            "role": "original_body_level_actual_reference"
+          },
+          {
+            "id": "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/institutional_procedure_learning.py::possible_notice_expectations",
+            "expected_version": "784ac5552cdee4a8941b273096e2eea872a2ba55608906df022e9d5c2d116321",
+            "role": "original_body_level_actual_reference"
+          },
+          {
+            "id": "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/institutional_procedure_learning.py::admit_notice_expectation",
+            "expected_version": "85252200f5def98b8c5fcc0af6745d373e8fdcf6c5a266001ae67ea4a2fd5fe2",
+            "role": "original_body_level_actual_reference"
+          },
+          {
+            "id": "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/institutional_procedure_learning.py::annotate_notice_expectations",
+            "expected_version": "91983c544475ec717e119b921185b8e12a6f0e4fc57e64dfdd97844a8ecb677b",
+            "role": "original_body_level_actual_reference"
+          },
+          {
+            "id": "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/institutional_procedure_learning.py::possible_notice_revisions",
+            "expected_version": "397a0668a0d6b068647a8f59df7b27ffae3da9ac11672e8d9a0b16f1f1ea5115",
+            "role": "original_body_level_actual_reference"
+          },
+          {
+            "id": "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/institutional_procedure_learning.py::admit_notice_revision",
+            "expected_version": "02cddacff993036fc669bf3acabdfb1eb09b5a16d0563160bb4fd6db483aac4d",
+            "role": "original_body_level_actual_reference"
+          },
+          {
+            "id": "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/development.py::admit",
+            "expected_version": "73409e865fb20db1c61ee208e66013a4e22872404ecc7104cf0854ef332d21e7",
+            "role": "original_body_level_actual_reference"
+          },
+          {
+            "id": "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/world.py::resolve",
+            "expected_version": "26dec48f3efeafa7f9da8624932413c48059b9cc5de1d190cdbeaa27521587a7",
+            "role": "original_body_level_actual_reference"
+          },
+          {
+            "id": "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/practical_inquiry.py::notices_present",
+            "expected_version": "ecd09a69317babaa3060e82cb710f16f56213969a380df4f1fdd60827a1cf5d0",
+            "role": "original_body_level_actual_reference"
+          },
+          {
+            "id": "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/ordinary_life.py::passage",
+            "expected_version": "4fbc1e712caf8568afe7b572f1947912eaa9ce427e6e69feefcff907a8927f88",
+            "role": "original_body_level_actual_reference"
+          },
+          {
+            "id": "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py::ConstitutiveRuntime.background",
+            "expected_version": "93535ca8148db0d46d45bb0962f510a7b5bd2b236c007ac7a0a6c5c168e01c0e",
+            "role": "original_body_level_actual_reference"
+          },
+          {
+            "id": "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/cultural_mediation.py::possible_reference_revision",
+            "expected_version": "e980cd9e711ffaf00059f8803d1c4818daff2c7fe2a0f1c8f4fba35a1613188b",
+            "role": "original_body_level_actual_reference"
+          },
+          {
+            "id": "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/cultural_mediation.py::admit_reference_revision",
+            "expected_version": "916f521095d0ebe6eda7f52853e2719bb16f370d2a750d85fc949d2d9dd2b9af",
+            "role": "original_body_level_actual_reference"
+          },
+          {
+            "id": "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/functional_correspondence.py::possible_functional_revisions",
+            "expected_version": "c38ddf553d80dde7db2aedac5a0b199176d8d91453db794b5365b888e0ff9670",
+            "role": "original_body_level_actual_reference"
+          },
+          {
+            "id": "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/functional_correspondence.py::admit_functional_revision",
+            "expected_version": "c4622072ac695ea03996fd32c0b1888ae019620028d3c97c16fd54c20631003c",
+            "role": "original_body_level_actual_reference"
+          },
+          {
+            "id": "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/expectation_afterlife.py::source_qualified_appraisal_candidates",
+            "expected_version": "fc932e226d80b86f493371a6dd4f35dd5520cea343115a3cc3f8aec6be190d17",
+            "role": "original_body_level_actual_reference"
+          },
+          {
+            "id": "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/expectation_afterlife.py::annotate_practical_expectations",
+            "expected_version": "0ae3a87198d06fc7ceeaef6700f3559a15b7dbe97b35bead52c8ed881791a31a",
+            "role": "original_body_level_actual_reference"
+          },
+          {
+            "id": "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/constitution.py::actor_access",
+            "expected_version": "7c15c881aab3a2ecff688fdcf48f168676d0db4fd99c1914c4ee29b1544a772c",
+            "role": "original_body_level_actual_reference"
+          },
+          {
+            "id": "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/constitution.py::compose",
+            "expected_version": "abf615cf7bc02d4e33b7546666c6a2ef4713190c25b4798dc3f2f0bc91733e83",
+            "role": "original_body_level_actual_reference"
+          },
+          {
+            "id": "CO-B:B-CO-R149.03",
+            "expected_version": "312d8ffb85431b6003a5ff6fe84d39fcdb5154706c12435975a4a73b48d51be6",
+            "role": "specified_native_constituent_scope"
+          },
+          {
+            "id": "CORRESPONDENCE:R87:B66_EARLY_LIFE:CO-B:B-CO-R149.03",
+            "expected_version": "ebbb2080ad4a324cd045c4f5d3b5e70222e5ba56210a97523ac93068ca1468ef",
+            "role": "correspondence_basis"
+          },
+          {
+            "id": "REL:R87:HARMONIZER_B:H10:child_epistemic_continuation",
+            "expected_version": "f2d6db53b51cb08f2f2aeb5c22cc34f4a978fe5d134630d49aa8844661524bd9",
+            "role": "prior_shared_construction_relationship"
+          },
+          {
+            "id": "REL:R87:HARMONIZER_B:H13:imagined_object_and_independent_means",
+            "expected_version": "19a5995f7ffb91f9eaf60fab94ccb7f3a83a8df3759e41e0fdf571fdeafa81ab",
+            "role": "prior_shared_construction_relationship"
+          },
+          {
+            "id": "REL:R87:CONSTRUCTION:H20_M1:exercised_historical_formation_and_source_standing",
+            "expected_version": "13483124d0925a12a9c8b8ec1dc7d4743227c7cc920b1ec0cd73e1a32491710b",
+            "role": "prior_shared_construction_relationship"
+          },
+          {
+            "id": "REL:R87:CONSTRUCTION:H19_M1:cross_setting_cross_family_generative_development",
+            "expected_version": "3ea6e653d0924dfa2053ad44bc2a365be29311b2bbeef23068b54edb60de2cff",
+            "role": "prior_shared_construction_relationship"
+          },
+          {
+            "id": "REL:R87:HARMONIZER_A:AG07:reconstitution_of_indirect_efficacy",
+            "expected_version": "05b49488cc3b47969853a81d717f0ed4fec191fdecb9a828c577ded102640f28",
+            "role": "prior_shared_construction_relationship"
+          },
+          {
+            "id": "TRANSFORMATION:R87:MINE_B43:recursive_fallible_expectation_and_material_revision",
+            "expected_version": "d75fa9baea5bd0631b9a0d40bd80f4e0821698598ad64b8d5c7feb14b5c0ea7d",
+            "role": "existing_transformation_exact_member"
+          },
+          {
+            "id": "TRANSFORMATION:R87:MINE_B43:cold_acquired_inquiry_selected_exposure",
+            "expected_version": "c5bb876c7b87202982ba5f518136fff1a69090ad96693d8f36ce15678779d7f1",
+            "role": "existing_transformation_exact_member"
+          }
+        ],
+        "payload": {
+          "title": "Practical frustration and historically standing epistemic organization",
+          "original_independent_proposal": {
+            "title": "Practical frustration and historically standing epistemic organization",
+            "scope": "Bounded H18 continuing-life two-arm actual interruption/return, separate inherited R57 execution and proposed fallible further-acquisition conjunction",
+            "actual_cut": "75a32500824512fa8f05f5031706abc68d1b4238",
+            "companion_document_sha256": "ed32700360f35d0ece10af8864961c975d983c06eb9e9296b922cdfc9acca05d",
+            "execution_receipt_sha256": "97b07d1f8cc27c022df552eb49374cf0a1546b9262dd4f4ad9c4eec802139b15",
+            "determinations": [
+              "Actual project inquiry survives producer absence and own temporary material inapplicability. Externally requested absent-object partial cannot warrant actor-owned cultural correction; later cold project exercise returns.",
+              "Distinguish failed operation, actual independent consequence, personally received sign, fallible appraisal, revision of exact operative relation, and further use. B16/B43/B61 earlier source-qualified capital and H10 route remain distinct.",
+              "Construct matched actual further inquiry across changed independent conditions, optional qualified local contrast or revision and later exercise, preserve lawful no-change and false interpretation; no new universal engine or compulsory acquisition."
+            ],
+            "remaining_scope": "No new epistemic belief correction or method demonstrated, controlled callbacks, no live provider, H09/BG01 and C01/L01 scope separate, HQ_CURRENTNESS_HOLD."
+          },
+          "actual_scope": "Earlier H18 exact bounded R66 inquiry life. Artifact home, child home/workshop actual project INSPECT option 1/0; actual INSPECT versus WAIT; requested same-object attempt PERFORMED/PARTIAL. Neither gave cultural revision/delayed appraisal offer. Return home and cold actual selected INSPECT both. Original inquiry standing/project/means/takeup conserved; legitimate appended receipts invalidate initial whole-record equality assertion, corrected test only. Normal/-O matched, R57 separate two tests each mode.",
+          "successor_context": "H20 actual comparative inquiry and H22 particular reference revision provide related but distinct later author capital. H11 establishes standing through temporary frustration, not actual correction or generalized epistemic learning. Reuse B16/B43/B61 and B13: actual received contrary relation, optional qualified fallible appraisal, exact method revision and later exercise distinct from mere blocked action; no universal correction gate or right inference."
+        }
+      },
+      "preview_version": "9e46d164b28aba9cb9c716277fef3ca5bb1468f972b82efe797685e42904ccfb"
+    }
+  ],
+  "exact_append_rows": {
+    "org_object": [
+      [
+        "REL:R87:HARMONIZER_A:AG07:reconstitution_of_indirect_efficacy",
+        "relation"
+      ],
+      [
+        "REL:R87:CONSTRUCTION:H24_M1:recurrent_relational_material_reconstitution",
+        "relation"
+      ],
+      [
+        "REL:R87:MINE_B:BG07:plural_purpose_higher_order_affect_and_independent_consequence",
+        "relation"
+      ],
+      [
+        "REL:R87:HARMONIZER_A:AG08:adult_reconstitution_child_development",
+        "relation"
+      ],
+      [
+        "REL:R87:HARMONIZER_B:H11:epistemic_standing_and_revision",
+        "relation"
+      ]
+    ],
+    "org_version": [
+      [
+        "05b49488cc3b47969853a81d717f0ed4fec191fdecb9a828c577ded102640f28",
+        "REL:R87:HARMONIZER_A:AG07:reconstitution_of_indirect_efficacy",
+        null,
+        "proposed_shared_construction_relationship",
+        "SOURCE_QUALIFIED_CONSTRUCTION_CONTEXT_RECEIVED_NOT_PROTECTED",
+        "{\"title\":\"A-G07: historical reconstitution of indirect efficacy without deleting the earlier source\",\"actual_executed_return\":\"H22/H23 disposable 155-file composition, not committed join. Matched actual received paternal repair, identical child body/world, optional REORGANIZE_RELATIONAL_MOTIF makes particular WITHHOLD configuration DORMANT; earlier form remains inhibited and historically standing, original forms retained. Cold INSPECT and optional further form versus WAIT/no formation with ACTIVE motif. Forged unreceived witness atomically refuses. Original father INSPECT PARTIAL adverse preserved. Controlled normal/-O matched rows; 3 original normal methods attributed.\",\"constructional_boundary\":\"Distinguish source validity, historical standing, direct recruitment, mediated reach, configuration status, actually received occasion, optional revision and subsequent actual action. Current generic motif port checks actual received witness, not demonstrated exact lived warrant for this particular change; status and witness co-vary. No compulsory dormancy, source reactivation, global executive, clinical unconscious or live-model proof. Preserve B-G05 independent witness.\",\"exact_pins\":[{\"id\":\"REL:R87:MINE_B:BG05:inhibited_relational_mediation_and_developmental_afterlife\",\"expected_version\":\"a687cbf556c8270edbf8eb118a471499a14386213d46e3fac584ece8f1953d8a\",\"role\":\"prior_shared_construction_relationship\"},{\"id\":\"REL:R87:CONSTRUCTION:H21_M1:changed_encounter_and_opposed_currents\",\"expected_version\":\"83bdb76fe43ddea88c0b2babd5fdb596c736840bb58db1288248a2711d8d9a47\",\"role\":\"prior_shared_construction_relationship\"},{\"id\":\"REL:R87:CONSTRUCTION:H23_M1:recurrent_relational_reconstitution\",\"expected_version\":\"3a24de55c0cba3247e503bbdd0568111e9ef8947c1f11080f7c394c6e75a91ba\",\"role\":\"prior_shared_construction_relationship\"},{\"id\":\"CORRESPONDENCE:R87:MINE_B41_CONSTITUENT:CO-A:CO-A-R82.C03\",\"expected_version\":\"a7255fa19afa10a976f4677a7192dae5917da711fde891e95cec36770a1fb8e1\",\"role\":\"correspondence_basis\"},{\"id\":\"CORRESPONDENCE:R87:B66_EARLY_LIFE:CO-B:B-CO-R149.03\",\"expected_version\":\"ebbb2080ad4a324cd045c4f5d3b5e70222e5ba56210a97523ac93068ca1468ef\",\"role\":\"correspondence_basis\"},{\"id\":\"ACTUAL-REL:R87:B41:indirect_efficacy_and_source_qualification_executed\",\"expected_version\":\"53f089243ec5fd4d43eeb947319c7cbdbf85c45423b7f435a60fbb42ac673e29\",\"role\":\"common_writer_adjacent_actual_context\"},{\"id\":\"ACTUAL-REL:R87:B41:temporal_retention_refunction_and_opposed_courses\",\"expected_version\":\"ae39bb7078d39aed3a9444298a1dc72e90aae7a20bf5f6bf7bbc18f719be83b8\",\"role\":\"common_writer_adjacent_actual_context\"},{\"id\":\"ACTUAL-REL:R87:B17:inhibited_form_indirect_activity\",\"expected_version\":\"5b533cca0ffe499df6dfc3fd761c516e70494d81130357a030571e76312bfb26\",\"role\":\"common_writer_adjacent_actual_context\"},{\"id\":\"TRANSFORMATION:R87:MINE_B41:indirect_efficacy_and_source_qualification\",\"expected_version\":\"aa5a4556808fc7e9ae56e4eadd68f86bb4f186b042af6801963103a70c39c87d\",\"role\":\"existing_transformation_exact_member\"},{\"id\":\"TRANSFORMATION:R87:MINE_B41:temporal_retention_refunction_and_opposed_courses\",\"expected_version\":\"2f00802b48dd30af07107e199ee16ebdd7abd0737c71c8575c08e3b7b94f068b\",\"role\":\"existing_transformation_exact_member\"},{\"id\":\"TRANSFORMATION:R87:B17:orientation\",\"expected_version\":\"910189fcadf6b5fa1b223053a70b0653f54bd7c3cb89aee3f9975381ea5d58e2\",\"role\":\"existing_transformation_exact_member\"},{\"id\":\"CO-A:CO-A-R82.C03\",\"expected_version\":\"387609bfd46e7b66980395f91ade73f13a0838efebf3bdac74fd9ce53fd8f366\",\"role\":\"specified_native_constituent_scope\"}],\"scope\":\"Native common contextual receiving of distinct attributed candidate returns/forward proposal; not R87 integration, direct comparison, dependency, independent receiving, protected acceptance or engineering authority.\"}",
+        "[{\"source\":\"AG07\",\"archive_sha256\":\"d9ee4dce51084825576184f8dd678577ccdeb585940a735f7a05edbe3a9f39f0\",\"file_id\":\"file_000000000df882129338c6e50cb002e5\",\"comment_url\":\"https://github.com/maidiu/rawlsing/pull/1452#issuecomment-7448668950\",\"archive_members\":13,\"verified_payloads\":12,\"native_preview_version\":\"d204ebb0f945628054332b3dfed52bd778fe76b709207c09668a52941c1e2d9f\",\"base_manifest\":\"c1e2e9c34df212fd3ffca96a704f6db7f50231730245a11ecfbae6896f3b7095\"}]"
+      ],
+      [
+        "0bd108edde10f68788a99850643cea1c39a3cc9268a08a158d5b88ff39579f91",
+        "REL:R87:CONSTRUCTION:H24_M1:recurrent_relational_material_reconstitution",
+        null,
+        "proposed_shared_construction_relationship",
+        "SOURCE_QUALIFIED_CONSTRUCTION_CONTEXT_RECEIVED_NOT_PROTECTED",
+        "{\"title\":\"H24 M1 actual joined recurrent relational-material reconstitution and bounded BG06 repair\",\"actual_author\":\"5688d4d0f494346cce89b102d7f873114e91bff9 actual H23 M1/H24 M2 parents. 159 archived identities checked, six changed live pins matched, 27 focused tests each normal/-O author logs read. Actual selected costly care, blocked feeding, purchase, received independent sanction; partition versus abstention changes selected CARE versus CONTRIBUTE_FOOD_COMMONS, later private-held food versus commons FEED, new commons means only after actual contribution and feed. Fresh second sanction permits optional subsequent RECRUITS or retained partition, no forced reconciliation.\",\"repair\":\"Original BG06 detached read-side adverse reproduced on predecessor; H24 materialization requalifies exact care, blocked-feed, witnessed-power and claimed predecessor local revision. Latest-source severance restores prior qualified projection; prior-source severance denies dependent revision, independent CARE and fresh direct frustration preserved. Author matched corrected BG06 rows each mode, removed hook RED three subtests; no independent successor execution by MINE-A or blanket technical acceptance. No generic/local same-event ordering qualification or live-ledger corruption established.\",\"remaining\":\"Historical care and institutional alternatives have distinct material and psychological causality. Reuse relation/constitution/material owners; no spare resource inference, generalized care motive, live/empirical proof or automatic acquisition. Wider author regression interrupted; hosted run separate.\",\"exact_pins\":[{\"id\":\"REL:R87:CONSTRUCTION:H23_M1:recurrent_relational_reconstitution\",\"expected_version\":\"3a24de55c0cba3247e503bbdd0568111e9ef8947c1f11080f7c394c6e75a91ba\",\"role\":\"prior_shared_construction_relationship\"},{\"id\":\"REL:R87:H24:M2:R87:DIFFERENTIATED_PRODUCTION_AND_OTHER_OPPORTUNITY\",\"expected_version\":\"e4583a95f6c4171fd33b6aada20c37686b885a6e97f057d93b79d4c3e91da0a1\",\"role\":\"prior_shared_construction_relationship\"},{\"id\":\"REL:R87:MINE_B:BG06:care_authority_differentiated_relational_reconstitution\",\"expected_version\":\"addaa006017374280af37432f2cf9c152958ae9cfcdb449b410d50d93ba60b1f\",\"role\":\"prior_shared_construction_relationship\"},{\"id\":\"REL:R87:HARMONIZER_A:AG07:reconstitution_of_indirect_efficacy\",\"expected_version\":\"05b49488cc3b47969853a81d717f0ed4fec191fdecb9a828c577ded102640f28\",\"role\":\"prior_shared_construction_relationship\"},{\"id\":\"REL:R87:REMONT:MINE_B:reproductive_conditions_personal_joint_development\",\"expected_version\":\"3f407afea3a3acb573d9de34fb9c2c8855eef67219014694b9dd9ecb7ca82c5b\",\"role\":\"prior_shared_construction_relationship\"},{\"id\":\"CORRESPONDENCE:R87:MINE_B37_CONSTITUENT:CO-A:CO-A-R91.C07\",\"expected_version\":\"b27fd7cf3740991f5012d0c8542ada9bc0dd983568f66cfe02303fd3ebc9e94b\",\"role\":\"correspondence_basis\"},{\"id\":\"CORRESPONDENCE:R87:B66_EARLY_LIFE:CO-B:B-CO-R149.03\",\"expected_version\":\"ebbb2080ad4a324cd045c4f5d3b5e70222e5ba56210a97523ac93068ca1468ef\",\"role\":\"correspondence_basis\"},{\"id\":\"CORRESPONDENCE:R87:ACTUAL_COURSES:CO-B:B-CO-R164.11\",\"expected_version\":\"bb0dbfb4a551bc2097f6e0733dd415c3f41780d84d229d884610eb0669c4ae1e\",\"role\":\"correspondence_basis\"},{\"id\":\"ACTUAL-REL:R87:B37:care_authority_and_opposed_particular_relations\",\"expected_version\":\"b060ae129dccc0193229db3589033dfcc4a88e4abcf713a6eec75213b88ba100\",\"role\":\"common_writer_adjacent_actual_context\"},{\"id\":\"ACTUAL-REL:R87:B66_EARLY_LIFE:ordinary_plural_development\",\"expected_version\":\"1a80efb7af67a3d6b27dbbb4e77485b117effc5ab5fbd777de4c68b850048787\",\"role\":\"common_writer_adjacent_actual_context\"},{\"id\":\"ACTUAL-REL:R87:B07:received_power_to_revised_care_and_reentry\",\"expected_version\":\"aee4abb02bfdf3d67e158016462c1e26996ffa6492cbf0d2400c80bc9a5da2b3\",\"role\":\"common_writer_adjacent_actual_context\"},{\"id\":\"ACTUAL-REL:R87:REPRO:provisioning_purpose\",\"expected_version\":\"8c8853707995f21392d11c3ae77aaaab88cccbc2b778ff1f62a84d11f42edce4\",\"role\":\"common_writer_adjacent_actual_context\"},{\"id\":\"ACTUAL-REL:R87:B18:joined_child_development_material_reproductive_contrast\",\"expected_version\":\"65db72431d23072fe905fbc176cb0b54e2136b8adbac65d25cbd656152ec675c\",\"role\":\"common_writer_adjacent_actual_context\"},{\"id\":\"TRANSFORMATION:R87:MINE_B37:care_authority_and_opposed_particular_relations\",\"expected_version\":\"a01896b333e409818c644f608e104195884a1ff315981f0fa11e328ff211dcc0\",\"role\":\"existing_transformation_exact_member\"},{\"id\":\"TRANSFORMATION:R87:MINE_B41:indirect_efficacy_and_source_qualification\",\"expected_version\":\"aa5a4556808fc7e9ae56e4eadd68f86bb4f186b042af6801963103a70c39c87d\",\"role\":\"existing_transformation_exact_member\"},{\"id\":\"TRANSFORMATION:R87:B07:join_legitimacy_to_objective_reproduction\",\"expected_version\":\"c3cbc13451fac0148edb36265163fd7c2ef460380ca7996770f2419547c4a223\",\"role\":\"existing_transformation_exact_member\"},{\"id\":\"TRANSFORMATION:R87:REPRO:joined_contradictory_reproduction\",\"expected_version\":\"ef0422ed43b8e5bfdafdf13e594875fb77f9b943365ad8cf958d24c48015ade4\",\"role\":\"existing_transformation_exact_member\"},{\"id\":\"TRANSFORMATION:R87:REPRO:plural_care_and_other_independence\",\"expected_version\":\"4fb5dae69d4e27216989b867444560f98198eae26920b71032e766b5a0a7c23b\",\"role\":\"existing_transformation_exact_member\"},{\"id\":\"CO-A:CO-A-R91.C07\",\"expected_version\":\"06435b31f87c64c749c028734a1838c940a1d131c736cb9fa58cbe904c077914\",\"role\":\"specified_native_constituent_scope\"}],\"scope\":\"Native common contextual receiving of distinct attributed candidate returns/forward proposal; not R87 integration, direct comparison, dependency, independent receiving, protected acceptance or engineering authority.\"}",
+        "[{\"source\":\"X24\",\"archive_sha256\":\"a297bb0dfda721bb8b7140464a950657f35401750167c48bea4fd518dfa90c79\",\"file_id\":\"file_0000000052ac8212877841c9d2e7b02d\",\"comment_url\":\"https://github.com/maidiu/rawlsing/pull/1452#issuecomment-7449471145\",\"archive_members\":178,\"head\":\"5688d4d0f494346cce89b102d7f873114e91bff9\",\"parents\":[\"e9fb0f5c0c1d6c1161d5669b85ed982434dd3a3d\",\"815842014fec1ec81456285b8dfd405af1929649\"],\"verified_source_subset\":159,\"verified_changed_blobs\":6,\"verified_live_blob_pins\":{\"SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h24_m1_relational_material_reconstitution.py\":\"ac7179d2900804277f2bc2adfd57607016448501\",\"SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h24_m2_production_alternatives.py\":\"81797e99dd7165fa55350765d4a3707965e60fbc\",\"SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/constitution.py\":\"cb7a08ad1899782e99bcf65cb8aa411345e059a8\",\"SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/material_conjunction.py\":\"7c6493c25757b6ab3d5f800dda345ff8f864abc7\",\"SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/material_objects.py\":\"2a65e628ef82d5f263773cf6ccd9b5f599d92c8c\",\"SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/relational_metabolism.py\":\"fd32694d33bf0f559c4da54aafb9b6c77bbd97a2\"},\"author_logs\":\"27 distinct focused tests each mode, inspected only\",\"original_bg06_author_successor_rows_equal\":true,\"native_preview_version\":\"bf58ee6c2dbb1412786d4ce1e27fdb081ab98185abbda87c844a8cc09c158192\",\"base_manifest\":\"c1e2e9c34df212fd3ffca96a704f6db7f50231730245a11ecfbae6896f3b7095\"}]"
+      ],
+      [
+        "e6443f49f3eace148dda9c6c741b740278bef761004a4a243ea15cadebffc2a8",
+        "REL:R87:MINE_B:BG07:plural_purpose_higher_order_affect_and_independent_consequence",
+        null,
+        "proposed_shared_construction_relationship",
+        "SOURCE_QUALIFIED_CONSTRUCTION_CONTEXT_RECEIVED_NOT_PROTECTED",
+        "{\"title\":\"B-G07 — actual plural purpose, higher-order affect and independent material consequence\",\"original_independent_proposal\":{\"title\":\"B-G07 — actual plural purpose, higher-order affect and independent material consequence\",\"finding\":\"Exact H23 two actual scenario families: shared REST serving duty and recovery vs same two performed REST acts separately selected, and shared addressed CARE serving nourishment and closeness vs separate selected CARE acts. Two personally appraised expectations with opposed interpretations of received WAIT signs. A first-order affect attached to one project becomes a possible higher-order object for a second project only with their exact shared selected origin. Optional WITHHOLD vs NO_DIRECT_TENDENCY vs abstention; unchanged parent affect. After cold reopen, shared WITHHOLD yields actual SPEAK rather than ORIENT in REST scenario, actual FEED rather than CARE in material scenario; material preworld and child body digests match across supported arms including separate-origin null. Same native choice reader. Food 1->0 and child modeled nutrition .756->.864 for FEED, CARE food 1 unchanged and nutrition .756->.744. Another actor with its own food project actually selects EAT, consumes last unit, temporarily displaces matching WAIT cue; next WAIT restores affect recruitment. Same higher-order affect identities retained, FEED selected but independently blocked with food zero and child nutrition .756 unchanged. Both forged cross-affect nominations atomically refused. 11 arms each normal/-O, all result rows equal. Separate original H23 recurrent relational test normal independently passed.\",\"distinction\":\"A genuinely plural selected act and two coincident or separately performed acts are not psychologically equivalent. Preserve independently appraised purposes, particular affect about another affect, no-direct-tendency and abstention, local cue dependence, parent affect, selected action, material settlement and independent Other. WAIT tags are personally received but not independent causal verification of appraised ends. Neither a new affect nor an affective orientation grants material permission or proves a human feeling.\",\"construction\":\"Reuse practical_difference.start_selected_expectations, expectation_afterlife.possible_activity_affects/admit_activity_affect/annotate_activity_affects and native policy/settlement. Build richer historically qualified relation-of-activities genesis from actual distinct consequences, including lawful separate-purpose history and actual received failed courses, without inferring links from identical operations or requiring plural selection universally. Existing shared-origin predicate already has bounded operative positive evidence; scope extension to independently constituted sequential courses, other cues and longer histories remains constructive, not a defect from absence alone. Preserve indirect efficacy and independently grounded activity, not universal affect ranking or compulsory synthesis.\",\"qualification\":\"Exact joined H23 157 archived Python source identities, seven live blob pins; fictional initial projects and authored semantic callbacks; one requested CARE in shared material-history match, no autonomous live LLM or empirical/human developmental claim. Preceding unsuccessful fixture runs retained (unbound care, unissued Other EAT, unexpected loss of cue); corrected only probe/setup, no owner modification. Common predecessor 706 and successor 828 payloads authenticated, DB unchanged, no direct credit/new transformation.\",\"source_cuts\":[{\"cut\":\"e9fb0f5c0c1d6c1161d5669b85ed982434dd3a3d\",\"path\":\"SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h23_m1_recurrent_relational_reconstitution.py\",\"blob\":\"6848b91bc475c5c383e3cdfcb43bb0ce84342bb1\",\"sha256\":\"18af7f02ab3dbee3dbdb025f16c37e9ee509ea95307e9201f66d3d7bf59fd069\"},{\"cut\":\"e9fb0f5c0c1d6c1161d5669b85ed982434dd3a3d\",\"path\":\"SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/activity.py\",\"blob\":\"7992668927103ea2285cff577e250d747b732f22\",\"sha256\":\"c3f54788b0abc5ad4c63a2969af91d758fc03bb3318c93d4b8511eae1a5a926e\"},{\"cut\":\"e9fb0f5c0c1d6c1161d5669b85ed982434dd3a3d\",\"path\":\"SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/constitution.py\",\"blob\":\"d82e4f8cc2d7a6ad6888bd918c72bbdecc66d3c9\",\"sha256\":\"1b9ea0253186ec3db12896f8bcdc39834c5fc46fbf4e57ae5c7840ff60b71e4b\"},{\"cut\":\"e9fb0f5c0c1d6c1161d5669b85ed982434dd3a3d\",\"path\":\"SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/development.py\",\"blob\":\"55feb930ae871e0b5198b1a81558312dd474d30d\",\"sha256\":\"1fe5f3bca45ffe2f82ff772df0643138751858d2dcc53f7fe96a4c911f80d82e\"},{\"cut\":\"e9fb0f5c0c1d6c1161d5669b85ed982434dd3a3d\",\"path\":\"SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/expectation_afterlife.py\",\"blob\":\"1505ad88b16005e51c7db42a1b810cda90499745\",\"sha256\":\"5723caedb28c308baff94fc3803f392e17a73a48e8ab4701f5be3ccde90eb3ca\"},{\"cut\":\"e9fb0f5c0c1d6c1161d5669b85ed982434dd3a3d\",\"path\":\"SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/practical_difference.py\",\"blob\":\"c81445cabdcfa176a60df09f00eed4dda67e6906\",\"sha256\":\"b867d8d1fb7ff26fbbb5b7bf7893c1de5c4e1f96065dab6578fa7127a7e242f2\"},{\"cut\":\"e9fb0f5c0c1d6c1161d5669b85ed982434dd3a3d\",\"path\":\"SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py\",\"blob\":\"06d09cd06f938b0f87a47ced45dc155c590e98d8\",\"sha256\":\"643bee695e6fe8c8873e60b16606a000d7b72d0dd1597f804607a1e96416512b\"}],\"evidence\":{\"probe.py\":\"2cbb95a2b210f48b45fc43fef53eb7fe2e59c5a1b3ed8a6b0b39b0e1946e61e0\",\"probe_material.py\":\"edcc4883efe1582d3b7903e53c43c98a938ffd330f137ae8cb18b5d054bdb3ce\",\"probe_normal.log\":\"2a6150ea0a04290e436c400cfbe7e7dc03bf80785ce66a76b5eca3c65f7b6018\",\"probe_opt.log\":\"c9da09c8c1f01851550b8fe74aaf18e1887f4dbc84a1fa439bbc46ae4be9e363\",\"probe_material_normal.log\":\"42f8197f1d974aa84f1dad763b9cf6f1181c1ee023bf1f118359e599aca4c216\",\"probe_material_opt.log\":\"f3a9c32ea22c7850ee430d2bf349b04cafa5b877414f1978fc98865653e3c5e1\",\"probe_rows.json\":\"937d6959aa30b955714f0a7a776272f5d78955555df733260c2919bd5197df57\",\"probe_material_rows.json\":\"6ea5434de7ebe0d820d8554617316a400d8945d59c0f4f19cc6a2df21132f447\",\"h23_independent.log\":\"64572db91646283708a4982445de773ed843170d12813b06b55ddb02bfe97f1d\",\"SOURCE_LOCK.json\":\"554af086701f65f19d85362f7fc53218956c075cf2ea1f97122c42afdd9bc5cd\"}},\"actual_scope\":\"Exact H23 independent sourcefree 11 arms each mode, two scenario families, matched rows. Shared selected REST serving duty/recovery qualifies optional cross-project affect about first-order duty affect; separately selected identical RESTs do not. WITHHOLD changes cold SPEAK versus ORIENT, parent affect intact. Shared addressed CARE versus separate CARE; matched whole pre-later world and child body, formed WITHHOLD selects FEED with food 1->0 and modeled .756->.864, comparison CARE with food unchanged and .756->.744. Independent Other consumes last food, displaces matching WAIT cue, interrupts recruitment; fresh WAIT restores exact affect IDs, FEED blocked and child nutrition .756 unchanged. Forged object refusal atomic, initial fixture/adverse cue attempts retained.\",\"constructional_boundary\":\"Plural personally selected purpose is not incidental operational overlap; richer actual differentiated activities/consequences may warrant different relational affect histories, do not universalize shared-origin predicate. Local cue reach and independent material rights distinguish affective mediation from action fulfillment. Authored initial projects/callbacks, one requested CARE and received WAIT signs, no objective motive/fulfillment or live LLM causal proof.\",\"exact_pins\":[{\"id\":\"REL:R87:B72:affective_object_and_course\",\"expected_version\":\"71180f01eb21ceaad41f040ee1acd984e23e602e63d35b2b65f55330db39e3f5\",\"role\":\"prior_shared_construction_relationship\"},{\"id\":\"REL:R87:PLURAL_SIGNIFICANCE:necessity_and_purpose\",\"expected_version\":\"3c1bb8c632783bb97ec43a4389b58da00b394ec41217dfcc7d750bcd3e7a03be\",\"role\":\"prior_shared_construction_relationship\"},{\"id\":\"REL:R87:MINE_B:BG05:inhibited_relational_mediation_and_developmental_afterlife\",\"expected_version\":\"a687cbf556c8270edbf8eb118a471499a14386213d46e3fac584ece8f1953d8a\",\"role\":\"prior_shared_construction_relationship\"},{\"id\":\"TRANSFORMATION:R87:B18:affect\",\"expected_version\":\"406644cf02c00cdec3dd001dc2224a13ea4d831d1c5a1fb37c19281033611c4e\",\"role\":\"existing_transformation_exact_member\"},{\"id\":\"TRANSFORMATION:R87:B18:interactivity\",\"expected_version\":\"8d7edbf6c4f0cf115ad1cc56b7e46e08c5ba2b1bd7536e4a959b68583b0e8564\",\"role\":\"existing_transformation_exact_member\"},{\"id\":\"TRANSFORMATION:R87:MINE_B35:distinct_valuation_and_opposed_affective_courses\",\"expected_version\":\"dacad7d600a750d944c88722b7c0106752117e78992dad025a386b147f092924\",\"role\":\"existing_transformation_exact_member\"},{\"id\":\"ACTUAL-REL:R87:B18:contextual_higher_order_affect\",\"expected_version\":\"062df28f61e7257c466e187c7120d20d89e3b6a927c66d6a056fb576d85e86b3\",\"role\":\"common_writer_adjacent_actual_context\"},{\"id\":\"ACTUAL-REL:R87:B72:affective_object_and_course\",\"expected_version\":\"1197fe084e9363b0131d2f55d72c455405a1d22afc238db1b38f212bf5600cbc\",\"role\":\"common_writer_adjacent_actual_context\"},{\"id\":\"ACTUAL-REL:R87:PLURAL_SIGNIFICANCE:necessity_and_purpose\",\"expected_version\":\"3cf27d9e65e647790afc99e6613772b50cbeaf989de934ba9a2bff45df70e8ec\",\"role\":\"common_writer_adjacent_actual_context\"},{\"id\":\"ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/expectation_afterlife.py::possible_activity_affects\",\"expected_version\":\"809981339e12d168d64380a9fd18ea96188b2f760a6c64e81f238d1dc23bc968\",\"role\":\"original_body_level_actual_reference\"},{\"id\":\"ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/expectation_afterlife.py::admit_activity_affect\",\"expected_version\":\"7607282b10a02784ebaa31d1d227044fb5aebd4c812a2f047d741f9f4fb34ade\",\"role\":\"original_body_level_actual_reference\"},{\"id\":\"ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/expectation_afterlife.py::annotate_activity_affects\",\"expected_version\":\"5a4e73123bfb550049c8a66561fd4eebce0a382877db72a74a785c56acbf3be4\",\"role\":\"original_body_level_actual_reference\"},{\"id\":\"ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/practical_difference.py::start_selected_expectations\",\"expected_version\":\"a20b0ad51095480b938aca6f21f3212e66cf92fba7eb08be6f4939d8944263d2\",\"role\":\"original_body_level_actual_reference\"},{\"id\":\"CORRESPONDENCE:R87:B18:CO-A:CO-A-R39.C02.04\",\"expected_version\":\"53d312d9f4a0f72c02b603b89090e17d9ab23f4702171dec881a3419bbfa6ece\",\"role\":\"correspondence_basis\"},{\"id\":\"CORRESPONDENCE:R87:B18:CO-A:CO-A-R39.C03\",\"expected_version\":\"e10142cec0c56fb4ffafb680dd174b0b4a8ac15f79369483289a0d6c12ce4d57\",\"role\":\"correspondence_basis\"},{\"id\":\"CO-A:CO-A-R39.C03\",\"expected_version\":\"6523f5998b05df82141d9cdacb065658801ec00e27ee79a7d2243ff82100dd97\",\"role\":\"specified_native_constituent_scope\"},{\"id\":\"REL:R87:MINE_B:BG06:care_authority_differentiated_relational_reconstitution\",\"expected_version\":\"addaa006017374280af37432f2cf9c152958ae9cfcdb449b410d50d93ba60b1f\",\"role\":\"prior_shared_construction_relationship\"},{\"id\":\"REL:R87:CONSTRUCTION:H23_M1:recurrent_relational_reconstitution\",\"expected_version\":\"3a24de55c0cba3247e503bbdd0568111e9ef8947c1f11080f7c394c6e75a91ba\",\"role\":\"prior_shared_construction_relationship\"},{\"id\":\"REL:R87:CONSTRUCTION:H24_M1:recurrent_relational_material_reconstitution\",\"expected_version\":\"0bd108edde10f68788a99850643cea1c39a3cc9268a08a158d5b88ff39579f91\",\"role\":\"prior_shared_construction_relationship\"},{\"id\":\"REL:R87:HARMONIZER_A:AG07:reconstitution_of_indirect_efficacy\",\"expected_version\":\"05b49488cc3b47969853a81d717f0ed4fec191fdecb9a828c577ded102640f28\",\"role\":\"prior_shared_construction_relationship\"},{\"id\":\"CORRESPONDENCE:R87:MINE_B41_CONSTITUENT:CO-A:CO-A-R82.C03\",\"expected_version\":\"a7255fa19afa10a976f4677a7192dae5917da711fde891e95cec36770a1fb8e1\",\"role\":\"correspondence_basis\"}],\"scope\":\"Native common contextual receiving of distinct attributed candidate returns/forward proposal; not R87 integration, direct comparison, dependency, independent receiving, protected acceptance or engineering authority.\"}",
+        "[{\"source\":\"BG07\",\"archive_sha256\":\"500981f966a671e2aa53f8763207c5279663aff92c66bd97e966b2357f8b4523\",\"file_id\":\"file_00000000c42c8212bb62df93832b8bf0\",\"comment_url\":\"https://github.com/maidiu/rawlsing/pull/1452#issuecomment-7449425563\",\"archive_members\":27,\"verified_payloads\":26,\"native_preview_version\":\"2e9669907ac89ff63082a7abdde948e2d3f74d54311ed9372d1a021cb42b16ae\",\"base_manifest\":\"c1e2e9c34df212fd3ffca96a704f6db7f50231730245a11ecfbae6896f3b7095\"}]"
+      ],
+      [
+        "323ef88c7415a67b4c38c070f5a6a0340f3f57920d9869f4b9f76403858380f6",
+        "REL:R87:HARMONIZER_A:AG08:adult_reconstitution_child_development",
+        null,
+        "proposed_shared_construction_relationship",
+        "SOURCE_QUALIFIED_CONSTRUCTION_CONTEXT_RECEIVED_NOT_PROTECTED",
+        "{\"title\":\"A-G08: one person’s psychic reconstitution becomes another person’s actual developmental condition\",\"actual_executed_return\":\"H23/H24 158-file disposable overlay, five compound histories normal/-O equal. R65 Giver/Controller/newborn fixture, same predecision world and child body. Retained particular CARE consumes decision opportunity, controller comfort .984->.996, child .400 unchanged, commons 1. Particular care suspension enables same policy actual FEED, commons 1->0, child .400->.508 and own lived receipt. Optional child orientation followed by cold SIGNAL PARTIAL with independent REFUSE versus WAIT after abstention despite identical receipt and nutrition. Partition alone does not suspend care; both changes with child abstention conserve material receipt. Four existing normal methods, optimized existing interrupted.\",\"constructional_boundary\":\"An adult’s historically changing organization conditions another life through actual independently settled activity, not psychic transfer. Newborn R65 fixture distinct from continuing R66 ontogenesis. Preserve actual resources, prior care, independent response, optional acquisition, contradiction and no assumed moral payoff. H24 author source qualification repair is later separate; A-G08 itself does not repair BG06.\",\"exact_pins\":[{\"id\":\"REL:R87:MINE_B:BG06:care_authority_differentiated_relational_reconstitution\",\"expected_version\":\"addaa006017374280af37432f2cf9c152958ae9cfcdb449b410d50d93ba60b1f\",\"role\":\"prior_shared_construction_relationship\"},{\"id\":\"REL:R87:CONSTRUCTION:H23_M1:recurrent_relational_reconstitution\",\"expected_version\":\"3a24de55c0cba3247e503bbdd0568111e9ef8947c1f11080f7c394c6e75a91ba\",\"role\":\"prior_shared_construction_relationship\"},{\"id\":\"REL:R87:CONSTRUCTION:H24_M1:recurrent_relational_material_reconstitution\",\"expected_version\":\"0bd108edde10f68788a99850643cea1c39a3cc9268a08a158d5b88ff39579f91\",\"role\":\"prior_shared_construction_relationship\"},{\"id\":\"REL:R87:MINE_B:BG07:plural_purpose_higher_order_affect_and_independent_consequence\",\"expected_version\":\"e6443f49f3eace148dda9c6c741b740278bef761004a4a243ea15cadebffc2a8\",\"role\":\"prior_shared_construction_relationship\"},{\"id\":\"REL:R87:HARMONIZER_A:AG07:reconstitution_of_indirect_efficacy\",\"expected_version\":\"05b49488cc3b47969853a81d717f0ed4fec191fdecb9a828c577ded102640f28\",\"role\":\"prior_shared_construction_relationship\"},{\"id\":\"REL:R87:H24:M2:R87:DIFFERENTIATED_PRODUCTION_AND_OTHER_OPPORTUNITY\",\"expected_version\":\"e4583a95f6c4171fd33b6aada20c37686b885a6e97f057d93b79d4c3e91da0a1\",\"role\":\"prior_shared_construction_relationship\"},{\"id\":\"REL:R87:REMONT:MINE_B:reproductive_conditions_personal_joint_development\",\"expected_version\":\"3f407afea3a3acb573d9de34fb9c2c8855eef67219014694b9dd9ecb7ca82c5b\",\"role\":\"prior_shared_construction_relationship\"},{\"id\":\"CORRESPONDENCE:R87:MINE_B37_CONSTITUENT:CO-A:CO-A-R91.C07\",\"expected_version\":\"b27fd7cf3740991f5012d0c8542ada9bc0dd983568f66cfe02303fd3ebc9e94b\",\"role\":\"correspondence_basis\"},{\"id\":\"CORRESPONDENCE:R87:B66_EARLY_LIFE:CO-B:B-CO-R149.03\",\"expected_version\":\"ebbb2080ad4a324cd045c4f5d3b5e70222e5ba56210a97523ac93068ca1468ef\",\"role\":\"correspondence_basis\"},{\"id\":\"CORRESPONDENCE:R87:ACTUAL_COURSES:CO-B:B-CO-R164.11\",\"expected_version\":\"bb0dbfb4a551bc2097f6e0733dd415c3f41780d84d229d884610eb0669c4ae1e\",\"role\":\"correspondence_basis\"},{\"id\":\"ACTUAL-REL:R87:B37:care_authority_and_opposed_particular_relations\",\"expected_version\":\"b060ae129dccc0193229db3589033dfcc4a88e4abcf713a6eec75213b88ba100\",\"role\":\"common_writer_adjacent_actual_context\"},{\"id\":\"ACTUAL-REL:R87:B66_EARLY_LIFE:ordinary_plural_development\",\"expected_version\":\"1a80efb7af67a3d6b27dbbb4e77485b117effc5ab5fbd777de4c68b850048787\",\"role\":\"common_writer_adjacent_actual_context\"},{\"id\":\"ACTUAL-REL:R87:B18:joined_child_development_material_reproductive_contrast\",\"expected_version\":\"65db72431d23072fe905fbc176cb0b54e2136b8adbac65d25cbd656152ec675c\",\"role\":\"common_writer_adjacent_actual_context\"},{\"id\":\"ACTUAL-REL:R87:REPRO:plural_personal_care\",\"expected_version\":\"981256407ff8adf5077cb2b74c1d729acdb73c7eee2f8cc225d9c5fcea312b4d\",\"role\":\"common_writer_adjacent_actual_context\"},{\"id\":\"ACTUAL-REL:R87:REPRO:independent_reply\",\"expected_version\":\"f09455f0854cb6765bd00dbfb2cb80b332e2e2107ae8e7b832668512b0ae0e65\",\"role\":\"common_writer_adjacent_actual_context\"},{\"id\":\"ACTUAL-REL:R87:B07:feeding_materially_reproduces_power\",\"expected_version\":\"c03d56f8b10697f5d2f08b1d40e57a166aaeec6d48a04f3e41106dfd1024e02d\",\"role\":\"common_writer_adjacent_actual_context\"},{\"id\":\"TRANSFORMATION:R87:MINE_B37:care_authority_and_opposed_particular_relations\",\"expected_version\":\"a01896b333e409818c644f608e104195884a1ff315981f0fa11e328ff211dcc0\",\"role\":\"existing_transformation_exact_member\"},{\"id\":\"TRANSFORMATION:R87:REPRO:material_child_receipt\",\"expected_version\":\"268f1d950efc5f972042c62ec7afcf6e8e9cefa196c8dce50b06d9fdddcdaedc\",\"role\":\"existing_transformation_exact_member\"},{\"id\":\"TRANSFORMATION:R87:REPRO:plural_care_and_other_independence\",\"expected_version\":\"4fb5dae69d4e27216989b867444560f98198eae26920b71032e766b5a0a7c23b\",\"role\":\"existing_transformation_exact_member\"},{\"id\":\"TRANSFORMATION:R87:REPRO:joined_contradictory_reproduction\",\"expected_version\":\"ef0422ed43b8e5bfdafdf13e594875fb77f9b943365ad8cf958d24c48015ade4\",\"role\":\"existing_transformation_exact_member\"},{\"id\":\"TRANSFORMATION:R87:B18:interactivity\",\"expected_version\":\"8d7edbf6c4f0cf115ad1cc56b7e46e08c5ba2b1bd7536e4a959b68583b0e8564\",\"role\":\"existing_transformation_exact_member\"},{\"id\":\"CO-B:B-CO-R149.03\",\"expected_version\":\"312d8ffb85431b6003a5ff6fe84d39fcdb5154706c12435975a4a73b48d51be6\",\"role\":\"specified_native_constituent_scope\"}],\"scope\":\"Native common contextual receiving of distinct attributed candidate returns/forward proposal; not R87 integration, direct comparison, dependency, independent receiving, protected acceptance or engineering authority.\"}",
+        "[{\"source\":\"AG08\",\"archive_sha256\":\"10e4ebec4af0fca8f576a714987267b65cbe824bb7f573fcf8cf72c263b159c2\",\"file_id\":\"file_000000000168821295cd056fb58706f8\",\"comment_url\":\"https://github.com/maidiu/rawlsing/pull/1452#issuecomment-7449422197\",\"archive_members\":14,\"verified_payloads\":13,\"native_preview_version\":\"6630f1cd2bd39cbbcfc9d6762011879d51d9881d05051e69db7213e86e6cb7a5\",\"base_manifest\":\"c1e2e9c34df212fd3ffca96a704f6db7f50231730245a11ecfbae6896f3b7095\"}]"
+      ],
+      [
+        "3e4e9648c245bb989df1a1f2d0a81f61b24e237223d4f4fd53bd776cf3cc65ea",
+        "REL:R87:HARMONIZER_B:H11:epistemic_standing_and_revision",
+        null,
+        "proposed_shared_construction_relationship",
+        "SOURCE_QUALIFIED_CONSTRUCTION_CONTEXT_RECEIVED_NOT_PROTECTED",
+        "{\"title\":\"Practical frustration and historically standing epistemic organization\",\"original_independent_proposal\":{\"title\":\"Practical frustration and historically standing epistemic organization\",\"scope\":\"Bounded H18 continuing-life two-arm actual interruption/return, separate inherited R57 execution and proposed fallible further-acquisition conjunction\",\"actual_cut\":\"75a32500824512fa8f05f5031706abc68d1b4238\",\"companion_document_sha256\":\"ed32700360f35d0ece10af8864961c975d983c06eb9e9296b922cdfc9acca05d\",\"execution_receipt_sha256\":\"97b07d1f8cc27c022df552eb49374cf0a1546b9262dd4f4ad9c4eec802139b15\",\"determinations\":[\"Actual project inquiry survives producer absence and own temporary material inapplicability. Externally requested absent-object partial cannot warrant actor-owned cultural correction; later cold project exercise returns.\",\"Distinguish failed operation, actual independent consequence, personally received sign, fallible appraisal, revision of exact operative relation, and further use. B16/B43/B61 earlier source-qualified capital and H10 route remain distinct.\",\"Construct matched actual further inquiry across changed independent conditions, optional qualified local contrast or revision and later exercise, preserve lawful no-change and false interpretation; no new universal engine or compulsory acquisition.\"],\"remaining_scope\":\"No new epistemic belief correction or method demonstrated, controlled callbacks, no live provider, H09/BG01 and C01/L01 scope separate, HQ_CURRENTNESS_HOLD.\"},\"actual_scope\":\"Earlier H18 exact bounded R66 inquiry life. Artifact home, child home/workshop actual project INSPECT option 1/0; actual INSPECT versus WAIT; requested same-object attempt PERFORMED/PARTIAL. Neither gave cultural revision/delayed appraisal offer. Return home and cold actual selected INSPECT both. Original inquiry standing/project/means/takeup conserved; legitimate appended receipts invalidate initial whole-record equality assertion, corrected test only. Normal/-O matched, R57 separate two tests each mode.\",\"successor_context\":\"H20 actual comparative inquiry and H22 particular reference revision provide related but distinct later author capital. H11 establishes standing through temporary frustration, not actual correction or generalized epistemic learning. Reuse B16/B43/B61 and B13: actual received contrary relation, optional qualified fallible appraisal, exact method revision and later exercise distinct from mere blocked action; no universal correction gate or right inference.\",\"exact_pins\":[{\"id\":\"ACTUAL-REL:R87:B43:recursive_fallible_expectation_and_material_revision\",\"expected_version\":\"a442ca48f1f6ddd4f01a677f7745ede1309c15a46ca5c145eb0e0cd246906998\",\"role\":\"common_writer_adjacent_actual_context\"},{\"id\":\"ACTUAL-REL:R87:B16:frustration_to_inquiry\",\"expected_version\":\"a3c8f579b0970d77fa306ccdfd839013af56fdd58d5e2ea6968085e6acd232dc\",\"role\":\"common_writer_adjacent_actual_context\"},{\"id\":\"ACTUAL-REL:R87:B13:cross_object_end_refunctioning\",\"expected_version\":\"0ca073101997ed420558ab4b7186f956cfc3902f8ad52471fdf51599cf1d88a6\",\"role\":\"common_writer_adjacent_actual_context\"},{\"id\":\"ACTUAL-REL:R87:B61_EXPECTATION_CONTINUITY:expired_public_notice\",\"expected_version\":\"fb26c2762f628121626cee4c983eed0a3889958fe07d975ae9107c92e4c39bc7\",\"role\":\"common_writer_adjacent_actual_context\"},{\"id\":\"ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/cultural_mediation.py::qualified_exercised_cultural_sources\",\"expected_version\":\"79665e75613c309bbc770a88074e54c2339f08d2c8522d561b1bb8ac4d10b23c\",\"role\":\"original_body_level_actual_reference\"},{\"id\":\"ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/unintended_goods.py::possible_cross_object_significance\",\"expected_version\":\"b562c344cc7c4cf949eab763413f4986e4aab13907ef5390566995e69176efd0\",\"role\":\"original_body_level_actual_reference\"},{\"id\":\"ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py::ConstitutiveRuntime.step\",\"expected_version\":\"35e3be73537fce5fd31fa092eb318c40507ff78097bdaef1b499ac12662223da\",\"role\":\"original_body_level_actual_reference\"},{\"id\":\"ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/development.py::_admit_in_place\",\"expected_version\":\"11b43b532af89cb09ed4d96303a63d0072b49091e3cc136e86e6f2c0b8b29c76\",\"role\":\"original_body_level_actual_reference\"},{\"id\":\"ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/world.py::_resolve_untrusted_core\",\"expected_version\":\"16f188657818b8e87f5be035f81ddc09ef4d9d690ea674ad05b0fa66ea4f5285\",\"role\":\"original_body_level_actual_reference\"},{\"id\":\"ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/practical_inquiry.py::offer_actor_inquiry\",\"expected_version\":\"66f9f41f27e9d41ce4ac0fd5e65ce7b1dedce87e967a8635aa820707fe88ee58\",\"role\":\"original_body_level_actual_reference\"},{\"id\":\"ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/practical_inquiry.py::choose_grounded_public_inquiry\",\"expected_version\":\"22710ad18f83bc4ba0af87f4b4de41c35627d4a7d8316f738dbfadefb2e6637c\",\"role\":\"original_body_level_actual_reference\"},{\"id\":\"ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/practical_inquiry.py::retain_personal_notice_exposure\",\"expected_version\":\"549eb467316fcc7d399745be980f4745157dd06f6aa527fec5e4b7dc2b63db08\",\"role\":\"original_body_level_actual_reference\"},{\"id\":\"ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/institutional_procedure_learning.py::possible_notice_expectations\",\"expected_version\":\"784ac5552cdee4a8941b273096e2eea872a2ba55608906df022e9d5c2d116321\",\"role\":\"original_body_level_actual_reference\"},{\"id\":\"ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/institutional_procedure_learning.py::admit_notice_expectation\",\"expected_version\":\"85252200f5def98b8c5fcc0af6745d373e8fdcf6c5a266001ae67ea4a2fd5fe2\",\"role\":\"original_body_level_actual_reference\"},{\"id\":\"ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/institutional_procedure_learning.py::annotate_notice_expectations\",\"expected_version\":\"91983c544475ec717e119b921185b8e12a6f0e4fc57e64dfdd97844a8ecb677b\",\"role\":\"original_body_level_actual_reference\"},{\"id\":\"ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/institutional_procedure_learning.py::possible_notice_revisions\",\"expected_version\":\"397a0668a0d6b068647a8f59df7b27ffae3da9ac11672e8d9a0b16f1f1ea5115\",\"role\":\"original_body_level_actual_reference\"},{\"id\":\"ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/institutional_procedure_learning.py::admit_notice_revision\",\"expected_version\":\"02cddacff993036fc669bf3acabdfb1eb09b5a16d0563160bb4fd6db483aac4d\",\"role\":\"original_body_level_actual_reference\"},{\"id\":\"ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/development.py::admit\",\"expected_version\":\"73409e865fb20db1c61ee208e66013a4e22872404ecc7104cf0854ef332d21e7\",\"role\":\"original_body_level_actual_reference\"},{\"id\":\"ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/world.py::resolve\",\"expected_version\":\"26dec48f3efeafa7f9da8624932413c48059b9cc5de1d190cdbeaa27521587a7\",\"role\":\"original_body_level_actual_reference\"},{\"id\":\"ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/practical_inquiry.py::notices_present\",\"expected_version\":\"ecd09a69317babaa3060e82cb710f16f56213969a380df4f1fdd60827a1cf5d0\",\"role\":\"original_body_level_actual_reference\"},{\"id\":\"ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/ordinary_life.py::passage\",\"expected_version\":\"4fbc1e712caf8568afe7b572f1947912eaa9ce427e6e69feefcff907a8927f88\",\"role\":\"original_body_level_actual_reference\"},{\"id\":\"ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py::ConstitutiveRuntime.background\",\"expected_version\":\"93535ca8148db0d46d45bb0962f510a7b5bd2b236c007ac7a0a6c5c168e01c0e\",\"role\":\"original_body_level_actual_reference\"},{\"id\":\"ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/cultural_mediation.py::possible_reference_revision\",\"expected_version\":\"e980cd9e711ffaf00059f8803d1c4818daff2c7fe2a0f1c8f4fba35a1613188b\",\"role\":\"original_body_level_actual_reference\"},{\"id\":\"ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/cultural_mediation.py::admit_reference_revision\",\"expected_version\":\"916f521095d0ebe6eda7f52853e2719bb16f370d2a750d85fc949d2d9dd2b9af\",\"role\":\"original_body_level_actual_reference\"},{\"id\":\"ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/functional_correspondence.py::possible_functional_revisions\",\"expected_version\":\"c38ddf553d80dde7db2aedac5a0b199176d8d91453db794b5365b888e0ff9670\",\"role\":\"original_body_level_actual_reference\"},{\"id\":\"ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/functional_correspondence.py::admit_functional_revision\",\"expected_version\":\"c4622072ac695ea03996fd32c0b1888ae019620028d3c97c16fd54c20631003c\",\"role\":\"original_body_level_actual_reference\"},{\"id\":\"ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/expectation_afterlife.py::source_qualified_appraisal_candidates\",\"expected_version\":\"fc932e226d80b86f493371a6dd4f35dd5520cea343115a3cc3f8aec6be190d17\",\"role\":\"original_body_level_actual_reference\"},{\"id\":\"ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/expectation_afterlife.py::annotate_practical_expectations\",\"expected_version\":\"0ae3a87198d06fc7ceeaef6700f3559a15b7dbe97b35bead52c8ed881791a31a\",\"role\":\"original_body_level_actual_reference\"},{\"id\":\"ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/constitution.py::actor_access\",\"expected_version\":\"7c15c881aab3a2ecff688fdcf48f168676d0db4fd99c1914c4ee29b1544a772c\",\"role\":\"original_body_level_actual_reference\"},{\"id\":\"ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/constitution.py::compose\",\"expected_version\":\"abf615cf7bc02d4e33b7546666c6a2ef4713190c25b4798dc3f2f0bc91733e83\",\"role\":\"original_body_level_actual_reference\"},{\"id\":\"CO-B:B-CO-R149.03\",\"expected_version\":\"312d8ffb85431b6003a5ff6fe84d39fcdb5154706c12435975a4a73b48d51be6\",\"role\":\"specified_native_constituent_scope\"},{\"id\":\"CORRESPONDENCE:R87:B66_EARLY_LIFE:CO-B:B-CO-R149.03\",\"expected_version\":\"ebbb2080ad4a324cd045c4f5d3b5e70222e5ba56210a97523ac93068ca1468ef\",\"role\":\"correspondence_basis\"},{\"id\":\"REL:R87:HARMONIZER_B:H10:child_epistemic_continuation\",\"expected_version\":\"f2d6db53b51cb08f2f2aeb5c22cc34f4a978fe5d134630d49aa8844661524bd9\",\"role\":\"prior_shared_construction_relationship\"},{\"id\":\"REL:R87:HARMONIZER_B:H13:imagined_object_and_independent_means\",\"expected_version\":\"19a5995f7ffb91f9eaf60fab94ccb7f3a83a8df3759e41e0fdf571fdeafa81ab\",\"role\":\"prior_shared_construction_relationship\"},{\"id\":\"REL:R87:CONSTRUCTION:H20_M1:exercised_historical_formation_and_source_standing\",\"expected_version\":\"13483124d0925a12a9c8b8ec1dc7d4743227c7cc920b1ec0cd73e1a32491710b\",\"role\":\"prior_shared_construction_relationship\"},{\"id\":\"REL:R87:CONSTRUCTION:H19_M1:cross_setting_cross_family_generative_development\",\"expected_version\":\"3ea6e653d0924dfa2053ad44bc2a365be29311b2bbeef23068b54edb60de2cff\",\"role\":\"prior_shared_construction_relationship\"},{\"id\":\"REL:R87:HARMONIZER_A:AG07:reconstitution_of_indirect_efficacy\",\"expected_version\":\"05b49488cc3b47969853a81d717f0ed4fec191fdecb9a828c577ded102640f28\",\"role\":\"prior_shared_construction_relationship\"},{\"id\":\"TRANSFORMATION:R87:MINE_B43:recursive_fallible_expectation_and_material_revision\",\"expected_version\":\"d75fa9baea5bd0631b9a0d40bd80f4e0821698598ad64b8d5c7feb14b5c0ea7d\",\"role\":\"existing_transformation_exact_member\"},{\"id\":\"TRANSFORMATION:R87:MINE_B43:cold_acquired_inquiry_selected_exposure\",\"expected_version\":\"c5bb876c7b87202982ba5f518136fff1a69090ad96693d8f36ce15678779d7f1\",\"role\":\"existing_transformation_exact_member\"}],\"scope\":\"Native common contextual receiving of distinct attributed candidate returns/forward proposal; not R87 integration, direct comparison, dependency, independent receiving, protected acceptance or engineering authority.\"}",
+        "[{\"source\":\"H11\",\"archive_sha256\":\"31408a1ca6edc3a6e5312e3a45afea6ca3f642edc57dac1a27c6f2cb3e68233e\",\"file_id\":\"file_0000000060d882129d570c79311b47ac\",\"comment_url\":\"https://github.com/maidiu/rawlsing/pull/1452#issuecomment-7444577380\",\"archive_members\":22,\"verified_payloads\":21,\"native_preview_version\":\"9e46d164b28aba9cb9c716277fef3ca5bb1468f972b82efe797685e42904ccfb\",\"base_manifest\":\"c1e2e9c34df212fd3ffca96a704f6db7f50231730245a11ecfbae6896f3b7095\"}]"
+      ]
+    ],
+    "org_head": [
+      [
+        "REL:R87:HARMONIZER_A:AG07:reconstitution_of_indirect_efficacy",
+        "05b49488cc3b47969853a81d717f0ed4fec191fdecb9a828c577ded102640f28"
+      ],
+      [
+        "REL:R87:CONSTRUCTION:H24_M1:recurrent_relational_material_reconstitution",
+        "0bd108edde10f68788a99850643cea1c39a3cc9268a08a158d5b88ff39579f91"
+      ],
+      [
+        "REL:R87:MINE_B:BG07:plural_purpose_higher_order_affect_and_independent_consequence",
+        "e6443f49f3eace148dda9c6c741b740278bef761004a4a243ea15cadebffc2a8"
+      ],
+      [
+        "REL:R87:HARMONIZER_A:AG08:adult_reconstitution_child_development",
+        "323ef88c7415a67b4c38c070f5a6a0340f3f57920d9869f4b9f76403858380f6"
+      ],
+      [
+        "REL:R87:HARMONIZER_B:H11:epistemic_standing_and_revision",
+        "3e4e9648c245bb989df1a1f2d0a81f61b24e237223d4f4fd53bd776cf3cc65ea"
+      ]
+    ],
+    "org_participant": [
+      [
+        "05b49488cc3b47969853a81d717f0ed4fec191fdecb9a828c577ded102640f28",
+        0,
+        "REL:R87:MINE_B:BG05:inhibited_relational_mediation_and_developmental_afterlife",
+        "a687cbf556c8270edbf8eb118a471499a14386213d46e3fac584ece8f1953d8a",
+        "REL:R87:MINE_B:BG05:inhibited_relational_mediation_and_developmental_afterlife",
+        "prior_shared_construction_relationship",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "05b49488cc3b47969853a81d717f0ed4fec191fdecb9a828c577ded102640f28",
+        1,
+        "REL:R87:CONSTRUCTION:H21_M1:changed_encounter_and_opposed_currents",
+        "83bdb76fe43ddea88c0b2babd5fdb596c736840bb58db1288248a2711d8d9a47",
+        "REL:R87:CONSTRUCTION:H21_M1:changed_encounter_and_opposed_currents",
+        "prior_shared_construction_relationship",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "05b49488cc3b47969853a81d717f0ed4fec191fdecb9a828c577ded102640f28",
+        2,
+        "REL:R87:CONSTRUCTION:H23_M1:recurrent_relational_reconstitution",
+        "3a24de55c0cba3247e503bbdd0568111e9ef8947c1f11080f7c394c6e75a91ba",
+        "REL:R87:CONSTRUCTION:H23_M1:recurrent_relational_reconstitution",
+        "prior_shared_construction_relationship",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "05b49488cc3b47969853a81d717f0ed4fec191fdecb9a828c577ded102640f28",
+        3,
+        "CORRESPONDENCE:R87:MINE_B41_CONSTITUENT:CO-A:CO-A-R82.C03",
+        "a7255fa19afa10a976f4677a7192dae5917da711fde891e95cec36770a1fb8e1",
+        "CORRESPONDENCE:R87:MINE_B41_CONSTITUENT:CO-A:CO-A-R82.C03",
+        "correspondence_basis",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "05b49488cc3b47969853a81d717f0ed4fec191fdecb9a828c577ded102640f28",
+        4,
+        "CORRESPONDENCE:R87:B66_EARLY_LIFE:CO-B:B-CO-R149.03",
+        "ebbb2080ad4a324cd045c4f5d3b5e70222e5ba56210a97523ac93068ca1468ef",
+        "CORRESPONDENCE:R87:B66_EARLY_LIFE:CO-B:B-CO-R149.03",
+        "correspondence_basis",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "05b49488cc3b47969853a81d717f0ed4fec191fdecb9a828c577ded102640f28",
+        5,
+        "ACTUAL-REL:R87:B41:indirect_efficacy_and_source_qualification_executed",
+        "53f089243ec5fd4d43eeb947319c7cbdbf85c45423b7f435a60fbb42ac673e29",
+        "ACTUAL-REL:R87:B41:indirect_efficacy_and_source_qualification_executed",
+        "common_writer_adjacent_actual_context",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "05b49488cc3b47969853a81d717f0ed4fec191fdecb9a828c577ded102640f28",
+        6,
+        "ACTUAL-REL:R87:B41:temporal_retention_refunction_and_opposed_courses",
+        "ae39bb7078d39aed3a9444298a1dc72e90aae7a20bf5f6bf7bbc18f719be83b8",
+        "ACTUAL-REL:R87:B41:temporal_retention_refunction_and_opposed_courses",
+        "common_writer_adjacent_actual_context",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "05b49488cc3b47969853a81d717f0ed4fec191fdecb9a828c577ded102640f28",
+        7,
+        "ACTUAL-REL:R87:B17:inhibited_form_indirect_activity",
+        "5b533cca0ffe499df6dfc3fd761c516e70494d81130357a030571e76312bfb26",
+        "ACTUAL-REL:R87:B17:inhibited_form_indirect_activity",
+        "common_writer_adjacent_actual_context",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "05b49488cc3b47969853a81d717f0ed4fec191fdecb9a828c577ded102640f28",
+        8,
+        "TRANSFORMATION:R87:MINE_B41:indirect_efficacy_and_source_qualification",
+        "aa5a4556808fc7e9ae56e4eadd68f86bb4f186b042af6801963103a70c39c87d",
+        "TRANSFORMATION:R87:MINE_B41:indirect_efficacy_and_source_qualification",
+        "existing_transformation_exact_member",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "05b49488cc3b47969853a81d717f0ed4fec191fdecb9a828c577ded102640f28",
+        9,
+        "TRANSFORMATION:R87:MINE_B41:temporal_retention_refunction_and_opposed_courses",
+        "2f00802b48dd30af07107e199ee16ebdd7abd0737c71c8575c08e3b7b94f068b",
+        "TRANSFORMATION:R87:MINE_B41:temporal_retention_refunction_and_opposed_courses",
+        "existing_transformation_exact_member",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "05b49488cc3b47969853a81d717f0ed4fec191fdecb9a828c577ded102640f28",
+        10,
+        "TRANSFORMATION:R87:B17:orientation",
+        "910189fcadf6b5fa1b223053a70b0653f54bd7c3cb89aee3f9975381ea5d58e2",
+        "TRANSFORMATION:R87:B17:orientation",
+        "existing_transformation_exact_member",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "05b49488cc3b47969853a81d717f0ed4fec191fdecb9a828c577ded102640f28",
+        11,
+        "CO-A:CO-A-R82.C03",
+        "387609bfd46e7b66980395f91ade73f13a0838efebf3bdac74fd9ce53fd8f366",
+        "CO-A:CO-A-R82.C03",
+        "specified_native_constituent_scope",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "0bd108edde10f68788a99850643cea1c39a3cc9268a08a158d5b88ff39579f91",
+        0,
+        "REL:R87:CONSTRUCTION:H23_M1:recurrent_relational_reconstitution",
+        "3a24de55c0cba3247e503bbdd0568111e9ef8947c1f11080f7c394c6e75a91ba",
+        "REL:R87:CONSTRUCTION:H23_M1:recurrent_relational_reconstitution",
+        "prior_shared_construction_relationship",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "0bd108edde10f68788a99850643cea1c39a3cc9268a08a158d5b88ff39579f91",
+        1,
+        "REL:R87:H24:M2:R87:DIFFERENTIATED_PRODUCTION_AND_OTHER_OPPORTUNITY",
+        "e4583a95f6c4171fd33b6aada20c37686b885a6e97f057d93b79d4c3e91da0a1",
+        "REL:R87:H24:M2:R87:DIFFERENTIATED_PRODUCTION_AND_OTHER_OPPORTUNITY",
+        "prior_shared_construction_relationship",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "0bd108edde10f68788a99850643cea1c39a3cc9268a08a158d5b88ff39579f91",
+        2,
+        "REL:R87:MINE_B:BG06:care_authority_differentiated_relational_reconstitution",
+        "addaa006017374280af37432f2cf9c152958ae9cfcdb449b410d50d93ba60b1f",
+        "REL:R87:MINE_B:BG06:care_authority_differentiated_relational_reconstitution",
+        "prior_shared_construction_relationship",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "0bd108edde10f68788a99850643cea1c39a3cc9268a08a158d5b88ff39579f91",
+        3,
+        "REL:R87:HARMONIZER_A:AG07:reconstitution_of_indirect_efficacy",
+        "05b49488cc3b47969853a81d717f0ed4fec191fdecb9a828c577ded102640f28",
+        "REL:R87:HARMONIZER_A:AG07:reconstitution_of_indirect_efficacy",
+        "prior_shared_construction_relationship",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "0bd108edde10f68788a99850643cea1c39a3cc9268a08a158d5b88ff39579f91",
+        4,
+        "REL:R87:REMONT:MINE_B:reproductive_conditions_personal_joint_development",
+        "3f407afea3a3acb573d9de34fb9c2c8855eef67219014694b9dd9ecb7ca82c5b",
+        "REL:R87:REMONT:MINE_B:reproductive_conditions_personal_joint_development",
+        "prior_shared_construction_relationship",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "0bd108edde10f68788a99850643cea1c39a3cc9268a08a158d5b88ff39579f91",
+        5,
+        "CORRESPONDENCE:R87:MINE_B37_CONSTITUENT:CO-A:CO-A-R91.C07",
+        "b27fd7cf3740991f5012d0c8542ada9bc0dd983568f66cfe02303fd3ebc9e94b",
+        "CORRESPONDENCE:R87:MINE_B37_CONSTITUENT:CO-A:CO-A-R91.C07",
+        "correspondence_basis",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "0bd108edde10f68788a99850643cea1c39a3cc9268a08a158d5b88ff39579f91",
+        6,
+        "CORRESPONDENCE:R87:B66_EARLY_LIFE:CO-B:B-CO-R149.03",
+        "ebbb2080ad4a324cd045c4f5d3b5e70222e5ba56210a97523ac93068ca1468ef",
+        "CORRESPONDENCE:R87:B66_EARLY_LIFE:CO-B:B-CO-R149.03",
+        "correspondence_basis",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "0bd108edde10f68788a99850643cea1c39a3cc9268a08a158d5b88ff39579f91",
+        7,
+        "CORRESPONDENCE:R87:ACTUAL_COURSES:CO-B:B-CO-R164.11",
+        "bb0dbfb4a551bc2097f6e0733dd415c3f41780d84d229d884610eb0669c4ae1e",
+        "CORRESPONDENCE:R87:ACTUAL_COURSES:CO-B:B-CO-R164.11",
+        "correspondence_basis",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "0bd108edde10f68788a99850643cea1c39a3cc9268a08a158d5b88ff39579f91",
+        8,
+        "ACTUAL-REL:R87:B37:care_authority_and_opposed_particular_relations",
+        "b060ae129dccc0193229db3589033dfcc4a88e4abcf713a6eec75213b88ba100",
+        "ACTUAL-REL:R87:B37:care_authority_and_opposed_particular_relations",
+        "common_writer_adjacent_actual_context",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "0bd108edde10f68788a99850643cea1c39a3cc9268a08a158d5b88ff39579f91",
+        9,
+        "ACTUAL-REL:R87:B66_EARLY_LIFE:ordinary_plural_development",
+        "1a80efb7af67a3d6b27dbbb4e77485b117effc5ab5fbd777de4c68b850048787",
+        "ACTUAL-REL:R87:B66_EARLY_LIFE:ordinary_plural_development",
+        "common_writer_adjacent_actual_context",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "0bd108edde10f68788a99850643cea1c39a3cc9268a08a158d5b88ff39579f91",
+        10,
+        "ACTUAL-REL:R87:B07:received_power_to_revised_care_and_reentry",
+        "aee4abb02bfdf3d67e158016462c1e26996ffa6492cbf0d2400c80bc9a5da2b3",
+        "ACTUAL-REL:R87:B07:received_power_to_revised_care_and_reentry",
+        "common_writer_adjacent_actual_context",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "0bd108edde10f68788a99850643cea1c39a3cc9268a08a158d5b88ff39579f91",
+        11,
+        "ACTUAL-REL:R87:REPRO:provisioning_purpose",
+        "8c8853707995f21392d11c3ae77aaaab88cccbc2b778ff1f62a84d11f42edce4",
+        "ACTUAL-REL:R87:REPRO:provisioning_purpose",
+        "common_writer_adjacent_actual_context",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "0bd108edde10f68788a99850643cea1c39a3cc9268a08a158d5b88ff39579f91",
+        12,
+        "ACTUAL-REL:R87:B18:joined_child_development_material_reproductive_contrast",
+        "65db72431d23072fe905fbc176cb0b54e2136b8adbac65d25cbd656152ec675c",
+        "ACTUAL-REL:R87:B18:joined_child_development_material_reproductive_contrast",
+        "common_writer_adjacent_actual_context",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "0bd108edde10f68788a99850643cea1c39a3cc9268a08a158d5b88ff39579f91",
+        13,
+        "TRANSFORMATION:R87:MINE_B37:care_authority_and_opposed_particular_relations",
+        "a01896b333e409818c644f608e104195884a1ff315981f0fa11e328ff211dcc0",
+        "TRANSFORMATION:R87:MINE_B37:care_authority_and_opposed_particular_relations",
+        "existing_transformation_exact_member",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "0bd108edde10f68788a99850643cea1c39a3cc9268a08a158d5b88ff39579f91",
+        14,
+        "TRANSFORMATION:R87:MINE_B41:indirect_efficacy_and_source_qualification",
+        "aa5a4556808fc7e9ae56e4eadd68f86bb4f186b042af6801963103a70c39c87d",
+        "TRANSFORMATION:R87:MINE_B41:indirect_efficacy_and_source_qualification",
+        "existing_transformation_exact_member",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "0bd108edde10f68788a99850643cea1c39a3cc9268a08a158d5b88ff39579f91",
+        15,
+        "TRANSFORMATION:R87:B07:join_legitimacy_to_objective_reproduction",
+        "c3cbc13451fac0148edb36265163fd7c2ef460380ca7996770f2419547c4a223",
+        "TRANSFORMATION:R87:B07:join_legitimacy_to_objective_reproduction",
+        "existing_transformation_exact_member",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "0bd108edde10f68788a99850643cea1c39a3cc9268a08a158d5b88ff39579f91",
+        16,
+        "TRANSFORMATION:R87:REPRO:joined_contradictory_reproduction",
+        "ef0422ed43b8e5bfdafdf13e594875fb77f9b943365ad8cf958d24c48015ade4",
+        "TRANSFORMATION:R87:REPRO:joined_contradictory_reproduction",
+        "existing_transformation_exact_member",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "0bd108edde10f68788a99850643cea1c39a3cc9268a08a158d5b88ff39579f91",
+        17,
+        "TRANSFORMATION:R87:REPRO:plural_care_and_other_independence",
+        "4fb5dae69d4e27216989b867444560f98198eae26920b71032e766b5a0a7c23b",
+        "TRANSFORMATION:R87:REPRO:plural_care_and_other_independence",
+        "existing_transformation_exact_member",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "0bd108edde10f68788a99850643cea1c39a3cc9268a08a158d5b88ff39579f91",
+        18,
+        "CO-A:CO-A-R91.C07",
+        "06435b31f87c64c749c028734a1838c940a1d131c736cb9fa58cbe904c077914",
+        "CO-A:CO-A-R91.C07",
+        "specified_native_constituent_scope",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "e6443f49f3eace148dda9c6c741b740278bef761004a4a243ea15cadebffc2a8",
+        0,
+        "REL:R87:B72:affective_object_and_course",
+        "71180f01eb21ceaad41f040ee1acd984e23e602e63d35b2b65f55330db39e3f5",
+        "REL:R87:B72:affective_object_and_course",
+        "prior_shared_construction_relationship",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "e6443f49f3eace148dda9c6c741b740278bef761004a4a243ea15cadebffc2a8",
+        1,
+        "REL:R87:PLURAL_SIGNIFICANCE:necessity_and_purpose",
+        "3c1bb8c632783bb97ec43a4389b58da00b394ec41217dfcc7d750bcd3e7a03be",
+        "REL:R87:PLURAL_SIGNIFICANCE:necessity_and_purpose",
+        "prior_shared_construction_relationship",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "e6443f49f3eace148dda9c6c741b740278bef761004a4a243ea15cadebffc2a8",
+        2,
+        "REL:R87:MINE_B:BG05:inhibited_relational_mediation_and_developmental_afterlife",
+        "a687cbf556c8270edbf8eb118a471499a14386213d46e3fac584ece8f1953d8a",
+        "REL:R87:MINE_B:BG05:inhibited_relational_mediation_and_developmental_afterlife",
+        "prior_shared_construction_relationship",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "e6443f49f3eace148dda9c6c741b740278bef761004a4a243ea15cadebffc2a8",
+        3,
+        "TRANSFORMATION:R87:B18:affect",
+        "406644cf02c00cdec3dd001dc2224a13ea4d831d1c5a1fb37c19281033611c4e",
+        "TRANSFORMATION:R87:B18:affect",
+        "existing_transformation_exact_member",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "e6443f49f3eace148dda9c6c741b740278bef761004a4a243ea15cadebffc2a8",
+        4,
+        "TRANSFORMATION:R87:B18:interactivity",
+        "8d7edbf6c4f0cf115ad1cc56b7e46e08c5ba2b1bd7536e4a959b68583b0e8564",
+        "TRANSFORMATION:R87:B18:interactivity",
+        "existing_transformation_exact_member",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "e6443f49f3eace148dda9c6c741b740278bef761004a4a243ea15cadebffc2a8",
+        5,
+        "TRANSFORMATION:R87:MINE_B35:distinct_valuation_and_opposed_affective_courses",
+        "dacad7d600a750d944c88722b7c0106752117e78992dad025a386b147f092924",
+        "TRANSFORMATION:R87:MINE_B35:distinct_valuation_and_opposed_affective_courses",
+        "existing_transformation_exact_member",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "e6443f49f3eace148dda9c6c741b740278bef761004a4a243ea15cadebffc2a8",
+        6,
+        "ACTUAL-REL:R87:B18:contextual_higher_order_affect",
+        "062df28f61e7257c466e187c7120d20d89e3b6a927c66d6a056fb576d85e86b3",
+        "ACTUAL-REL:R87:B18:contextual_higher_order_affect",
+        "common_writer_adjacent_actual_context",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "e6443f49f3eace148dda9c6c741b740278bef761004a4a243ea15cadebffc2a8",
+        7,
+        "ACTUAL-REL:R87:B72:affective_object_and_course",
+        "1197fe084e9363b0131d2f55d72c455405a1d22afc238db1b38f212bf5600cbc",
+        "ACTUAL-REL:R87:B72:affective_object_and_course",
+        "common_writer_adjacent_actual_context",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "e6443f49f3eace148dda9c6c741b740278bef761004a4a243ea15cadebffc2a8",
+        8,
+        "ACTUAL-REL:R87:PLURAL_SIGNIFICANCE:necessity_and_purpose",
+        "3cf27d9e65e647790afc99e6613772b50cbeaf989de934ba9a2bff45df70e8ec",
+        "ACTUAL-REL:R87:PLURAL_SIGNIFICANCE:necessity_and_purpose",
+        "common_writer_adjacent_actual_context",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "e6443f49f3eace148dda9c6c741b740278bef761004a4a243ea15cadebffc2a8",
+        9,
+        "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/expectation_afterlife.py::possible_activity_affects",
+        "809981339e12d168d64380a9fd18ea96188b2f760a6c64e81f238d1dc23bc968",
+        "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/expectation_afterlife.py::possible_activity_affects",
+        "original_body_level_actual_reference",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "e6443f49f3eace148dda9c6c741b740278bef761004a4a243ea15cadebffc2a8",
+        10,
+        "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/expectation_afterlife.py::admit_activity_affect",
+        "7607282b10a02784ebaa31d1d227044fb5aebd4c812a2f047d741f9f4fb34ade",
+        "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/expectation_afterlife.py::admit_activity_affect",
+        "original_body_level_actual_reference",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "e6443f49f3eace148dda9c6c741b740278bef761004a4a243ea15cadebffc2a8",
+        11,
+        "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/expectation_afterlife.py::annotate_activity_affects",
+        "5a4e73123bfb550049c8a66561fd4eebce0a382877db72a74a785c56acbf3be4",
+        "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/expectation_afterlife.py::annotate_activity_affects",
+        "original_body_level_actual_reference",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "e6443f49f3eace148dda9c6c741b740278bef761004a4a243ea15cadebffc2a8",
+        12,
+        "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/practical_difference.py::start_selected_expectations",
+        "a20b0ad51095480b938aca6f21f3212e66cf92fba7eb08be6f4939d8944263d2",
+        "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/practical_difference.py::start_selected_expectations",
+        "original_body_level_actual_reference",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "e6443f49f3eace148dda9c6c741b740278bef761004a4a243ea15cadebffc2a8",
+        13,
+        "CORRESPONDENCE:R87:B18:CO-A:CO-A-R39.C02.04",
+        "53d312d9f4a0f72c02b603b89090e17d9ab23f4702171dec881a3419bbfa6ece",
+        "CORRESPONDENCE:R87:B18:CO-A:CO-A-R39.C02.04",
+        "correspondence_basis",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "e6443f49f3eace148dda9c6c741b740278bef761004a4a243ea15cadebffc2a8",
+        14,
+        "CORRESPONDENCE:R87:B18:CO-A:CO-A-R39.C03",
+        "e10142cec0c56fb4ffafb680dd174b0b4a8ac15f79369483289a0d6c12ce4d57",
+        "CORRESPONDENCE:R87:B18:CO-A:CO-A-R39.C03",
+        "correspondence_basis",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "e6443f49f3eace148dda9c6c741b740278bef761004a4a243ea15cadebffc2a8",
+        15,
+        "CO-A:CO-A-R39.C03",
+        "6523f5998b05df82141d9cdacb065658801ec00e27ee79a7d2243ff82100dd97",
+        "CO-A:CO-A-R39.C03",
+        "specified_native_constituent_scope",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "e6443f49f3eace148dda9c6c741b740278bef761004a4a243ea15cadebffc2a8",
+        16,
+        "REL:R87:MINE_B:BG06:care_authority_differentiated_relational_reconstitution",
+        "addaa006017374280af37432f2cf9c152958ae9cfcdb449b410d50d93ba60b1f",
+        "REL:R87:MINE_B:BG06:care_authority_differentiated_relational_reconstitution",
+        "prior_shared_construction_relationship",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "e6443f49f3eace148dda9c6c741b740278bef761004a4a243ea15cadebffc2a8",
+        17,
+        "REL:R87:CONSTRUCTION:H23_M1:recurrent_relational_reconstitution",
+        "3a24de55c0cba3247e503bbdd0568111e9ef8947c1f11080f7c394c6e75a91ba",
+        "REL:R87:CONSTRUCTION:H23_M1:recurrent_relational_reconstitution",
+        "prior_shared_construction_relationship",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "e6443f49f3eace148dda9c6c741b740278bef761004a4a243ea15cadebffc2a8",
+        18,
+        "REL:R87:CONSTRUCTION:H24_M1:recurrent_relational_material_reconstitution",
+        "0bd108edde10f68788a99850643cea1c39a3cc9268a08a158d5b88ff39579f91",
+        "REL:R87:CONSTRUCTION:H24_M1:recurrent_relational_material_reconstitution",
+        "prior_shared_construction_relationship",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "e6443f49f3eace148dda9c6c741b740278bef761004a4a243ea15cadebffc2a8",
+        19,
+        "REL:R87:HARMONIZER_A:AG07:reconstitution_of_indirect_efficacy",
+        "05b49488cc3b47969853a81d717f0ed4fec191fdecb9a828c577ded102640f28",
+        "REL:R87:HARMONIZER_A:AG07:reconstitution_of_indirect_efficacy",
+        "prior_shared_construction_relationship",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "e6443f49f3eace148dda9c6c741b740278bef761004a4a243ea15cadebffc2a8",
+        20,
+        "CORRESPONDENCE:R87:MINE_B41_CONSTITUENT:CO-A:CO-A-R82.C03",
+        "a7255fa19afa10a976f4677a7192dae5917da711fde891e95cec36770a1fb8e1",
+        "CORRESPONDENCE:R87:MINE_B41_CONSTITUENT:CO-A:CO-A-R82.C03",
+        "correspondence_basis",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "323ef88c7415a67b4c38c070f5a6a0340f3f57920d9869f4b9f76403858380f6",
+        0,
+        "REL:R87:MINE_B:BG06:care_authority_differentiated_relational_reconstitution",
+        "addaa006017374280af37432f2cf9c152958ae9cfcdb449b410d50d93ba60b1f",
+        "REL:R87:MINE_B:BG06:care_authority_differentiated_relational_reconstitution",
+        "prior_shared_construction_relationship",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "323ef88c7415a67b4c38c070f5a6a0340f3f57920d9869f4b9f76403858380f6",
+        1,
+        "REL:R87:CONSTRUCTION:H23_M1:recurrent_relational_reconstitution",
+        "3a24de55c0cba3247e503bbdd0568111e9ef8947c1f11080f7c394c6e75a91ba",
+        "REL:R87:CONSTRUCTION:H23_M1:recurrent_relational_reconstitution",
+        "prior_shared_construction_relationship",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "323ef88c7415a67b4c38c070f5a6a0340f3f57920d9869f4b9f76403858380f6",
+        2,
+        "REL:R87:CONSTRUCTION:H24_M1:recurrent_relational_material_reconstitution",
+        "0bd108edde10f68788a99850643cea1c39a3cc9268a08a158d5b88ff39579f91",
+        "REL:R87:CONSTRUCTION:H24_M1:recurrent_relational_material_reconstitution",
+        "prior_shared_construction_relationship",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "323ef88c7415a67b4c38c070f5a6a0340f3f57920d9869f4b9f76403858380f6",
+        3,
+        "REL:R87:MINE_B:BG07:plural_purpose_higher_order_affect_and_independent_consequence",
+        "e6443f49f3eace148dda9c6c741b740278bef761004a4a243ea15cadebffc2a8",
+        "REL:R87:MINE_B:BG07:plural_purpose_higher_order_affect_and_independent_consequence",
+        "prior_shared_construction_relationship",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "323ef88c7415a67b4c38c070f5a6a0340f3f57920d9869f4b9f76403858380f6",
+        4,
+        "REL:R87:HARMONIZER_A:AG07:reconstitution_of_indirect_efficacy",
+        "05b49488cc3b47969853a81d717f0ed4fec191fdecb9a828c577ded102640f28",
+        "REL:R87:HARMONIZER_A:AG07:reconstitution_of_indirect_efficacy",
+        "prior_shared_construction_relationship",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "323ef88c7415a67b4c38c070f5a6a0340f3f57920d9869f4b9f76403858380f6",
+        5,
+        "REL:R87:H24:M2:R87:DIFFERENTIATED_PRODUCTION_AND_OTHER_OPPORTUNITY",
+        "e4583a95f6c4171fd33b6aada20c37686b885a6e97f057d93b79d4c3e91da0a1",
+        "REL:R87:H24:M2:R87:DIFFERENTIATED_PRODUCTION_AND_OTHER_OPPORTUNITY",
+        "prior_shared_construction_relationship",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "323ef88c7415a67b4c38c070f5a6a0340f3f57920d9869f4b9f76403858380f6",
+        6,
+        "REL:R87:REMONT:MINE_B:reproductive_conditions_personal_joint_development",
+        "3f407afea3a3acb573d9de34fb9c2c8855eef67219014694b9dd9ecb7ca82c5b",
+        "REL:R87:REMONT:MINE_B:reproductive_conditions_personal_joint_development",
+        "prior_shared_construction_relationship",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "323ef88c7415a67b4c38c070f5a6a0340f3f57920d9869f4b9f76403858380f6",
+        7,
+        "CORRESPONDENCE:R87:MINE_B37_CONSTITUENT:CO-A:CO-A-R91.C07",
+        "b27fd7cf3740991f5012d0c8542ada9bc0dd983568f66cfe02303fd3ebc9e94b",
+        "CORRESPONDENCE:R87:MINE_B37_CONSTITUENT:CO-A:CO-A-R91.C07",
+        "correspondence_basis",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "323ef88c7415a67b4c38c070f5a6a0340f3f57920d9869f4b9f76403858380f6",
+        8,
+        "CORRESPONDENCE:R87:B66_EARLY_LIFE:CO-B:B-CO-R149.03",
+        "ebbb2080ad4a324cd045c4f5d3b5e70222e5ba56210a97523ac93068ca1468ef",
+        "CORRESPONDENCE:R87:B66_EARLY_LIFE:CO-B:B-CO-R149.03",
+        "correspondence_basis",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "323ef88c7415a67b4c38c070f5a6a0340f3f57920d9869f4b9f76403858380f6",
+        9,
+        "CORRESPONDENCE:R87:ACTUAL_COURSES:CO-B:B-CO-R164.11",
+        "bb0dbfb4a551bc2097f6e0733dd415c3f41780d84d229d884610eb0669c4ae1e",
+        "CORRESPONDENCE:R87:ACTUAL_COURSES:CO-B:B-CO-R164.11",
+        "correspondence_basis",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "323ef88c7415a67b4c38c070f5a6a0340f3f57920d9869f4b9f76403858380f6",
+        10,
+        "ACTUAL-REL:R87:B37:care_authority_and_opposed_particular_relations",
+        "b060ae129dccc0193229db3589033dfcc4a88e4abcf713a6eec75213b88ba100",
+        "ACTUAL-REL:R87:B37:care_authority_and_opposed_particular_relations",
+        "common_writer_adjacent_actual_context",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "323ef88c7415a67b4c38c070f5a6a0340f3f57920d9869f4b9f76403858380f6",
+        11,
+        "ACTUAL-REL:R87:B66_EARLY_LIFE:ordinary_plural_development",
+        "1a80efb7af67a3d6b27dbbb4e77485b117effc5ab5fbd777de4c68b850048787",
+        "ACTUAL-REL:R87:B66_EARLY_LIFE:ordinary_plural_development",
+        "common_writer_adjacent_actual_context",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "323ef88c7415a67b4c38c070f5a6a0340f3f57920d9869f4b9f76403858380f6",
+        12,
+        "ACTUAL-REL:R87:B18:joined_child_development_material_reproductive_contrast",
+        "65db72431d23072fe905fbc176cb0b54e2136b8adbac65d25cbd656152ec675c",
+        "ACTUAL-REL:R87:B18:joined_child_development_material_reproductive_contrast",
+        "common_writer_adjacent_actual_context",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "323ef88c7415a67b4c38c070f5a6a0340f3f57920d9869f4b9f76403858380f6",
+        13,
+        "ACTUAL-REL:R87:REPRO:plural_personal_care",
+        "981256407ff8adf5077cb2b74c1d729acdb73c7eee2f8cc225d9c5fcea312b4d",
+        "ACTUAL-REL:R87:REPRO:plural_personal_care",
+        "common_writer_adjacent_actual_context",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "323ef88c7415a67b4c38c070f5a6a0340f3f57920d9869f4b9f76403858380f6",
+        14,
+        "ACTUAL-REL:R87:REPRO:independent_reply",
+        "f09455f0854cb6765bd00dbfb2cb80b332e2e2107ae8e7b832668512b0ae0e65",
+        "ACTUAL-REL:R87:REPRO:independent_reply",
+        "common_writer_adjacent_actual_context",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "323ef88c7415a67b4c38c070f5a6a0340f3f57920d9869f4b9f76403858380f6",
+        15,
+        "ACTUAL-REL:R87:B07:feeding_materially_reproduces_power",
+        "c03d56f8b10697f5d2f08b1d40e57a166aaeec6d48a04f3e41106dfd1024e02d",
+        "ACTUAL-REL:R87:B07:feeding_materially_reproduces_power",
+        "common_writer_adjacent_actual_context",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "323ef88c7415a67b4c38c070f5a6a0340f3f57920d9869f4b9f76403858380f6",
+        16,
+        "TRANSFORMATION:R87:MINE_B37:care_authority_and_opposed_particular_relations",
+        "a01896b333e409818c644f608e104195884a1ff315981f0fa11e328ff211dcc0",
+        "TRANSFORMATION:R87:MINE_B37:care_authority_and_opposed_particular_relations",
+        "existing_transformation_exact_member",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "323ef88c7415a67b4c38c070f5a6a0340f3f57920d9869f4b9f76403858380f6",
+        17,
+        "TRANSFORMATION:R87:REPRO:material_child_receipt",
+        "268f1d950efc5f972042c62ec7afcf6e8e9cefa196c8dce50b06d9fdddcdaedc",
+        "TRANSFORMATION:R87:REPRO:material_child_receipt",
+        "existing_transformation_exact_member",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "323ef88c7415a67b4c38c070f5a6a0340f3f57920d9869f4b9f76403858380f6",
+        18,
+        "TRANSFORMATION:R87:REPRO:plural_care_and_other_independence",
+        "4fb5dae69d4e27216989b867444560f98198eae26920b71032e766b5a0a7c23b",
+        "TRANSFORMATION:R87:REPRO:plural_care_and_other_independence",
+        "existing_transformation_exact_member",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "323ef88c7415a67b4c38c070f5a6a0340f3f57920d9869f4b9f76403858380f6",
+        19,
+        "TRANSFORMATION:R87:REPRO:joined_contradictory_reproduction",
+        "ef0422ed43b8e5bfdafdf13e594875fb77f9b943365ad8cf958d24c48015ade4",
+        "TRANSFORMATION:R87:REPRO:joined_contradictory_reproduction",
+        "existing_transformation_exact_member",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "323ef88c7415a67b4c38c070f5a6a0340f3f57920d9869f4b9f76403858380f6",
+        20,
+        "TRANSFORMATION:R87:B18:interactivity",
+        "8d7edbf6c4f0cf115ad1cc56b7e46e08c5ba2b1bd7536e4a959b68583b0e8564",
+        "TRANSFORMATION:R87:B18:interactivity",
+        "existing_transformation_exact_member",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "323ef88c7415a67b4c38c070f5a6a0340f3f57920d9869f4b9f76403858380f6",
+        21,
+        "CO-B:B-CO-R149.03",
+        "312d8ffb85431b6003a5ff6fe84d39fcdb5154706c12435975a4a73b48d51be6",
+        "CO-B:B-CO-R149.03",
+        "specified_native_constituent_scope",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "3e4e9648c245bb989df1a1f2d0a81f61b24e237223d4f4fd53bd776cf3cc65ea",
+        0,
+        "ACTUAL-REL:R87:B43:recursive_fallible_expectation_and_material_revision",
+        "a442ca48f1f6ddd4f01a677f7745ede1309c15a46ca5c145eb0e0cd246906998",
+        "ACTUAL-REL:R87:B43:recursive_fallible_expectation_and_material_revision",
+        "common_writer_adjacent_actual_context",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "3e4e9648c245bb989df1a1f2d0a81f61b24e237223d4f4fd53bd776cf3cc65ea",
+        1,
+        "ACTUAL-REL:R87:B16:frustration_to_inquiry",
+        "a3c8f579b0970d77fa306ccdfd839013af56fdd58d5e2ea6968085e6acd232dc",
+        "ACTUAL-REL:R87:B16:frustration_to_inquiry",
+        "common_writer_adjacent_actual_context",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "3e4e9648c245bb989df1a1f2d0a81f61b24e237223d4f4fd53bd776cf3cc65ea",
+        2,
+        "ACTUAL-REL:R87:B13:cross_object_end_refunctioning",
+        "0ca073101997ed420558ab4b7186f956cfc3902f8ad52471fdf51599cf1d88a6",
+        "ACTUAL-REL:R87:B13:cross_object_end_refunctioning",
+        "common_writer_adjacent_actual_context",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "3e4e9648c245bb989df1a1f2d0a81f61b24e237223d4f4fd53bd776cf3cc65ea",
+        3,
+        "ACTUAL-REL:R87:B61_EXPECTATION_CONTINUITY:expired_public_notice",
+        "fb26c2762f628121626cee4c983eed0a3889958fe07d975ae9107c92e4c39bc7",
+        "ACTUAL-REL:R87:B61_EXPECTATION_CONTINUITY:expired_public_notice",
+        "common_writer_adjacent_actual_context",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "3e4e9648c245bb989df1a1f2d0a81f61b24e237223d4f4fd53bd776cf3cc65ea",
+        4,
+        "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/cultural_mediation.py::qualified_exercised_cultural_sources",
+        "79665e75613c309bbc770a88074e54c2339f08d2c8522d561b1bb8ac4d10b23c",
+        "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/cultural_mediation.py::qualified_exercised_cultural_sources",
+        "original_body_level_actual_reference",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "3e4e9648c245bb989df1a1f2d0a81f61b24e237223d4f4fd53bd776cf3cc65ea",
+        5,
+        "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/unintended_goods.py::possible_cross_object_significance",
+        "b562c344cc7c4cf949eab763413f4986e4aab13907ef5390566995e69176efd0",
+        "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/unintended_goods.py::possible_cross_object_significance",
+        "original_body_level_actual_reference",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "3e4e9648c245bb989df1a1f2d0a81f61b24e237223d4f4fd53bd776cf3cc65ea",
+        6,
+        "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py::ConstitutiveRuntime.step",
+        "35e3be73537fce5fd31fa092eb318c40507ff78097bdaef1b499ac12662223da",
+        "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py::ConstitutiveRuntime.step",
+        "original_body_level_actual_reference",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "3e4e9648c245bb989df1a1f2d0a81f61b24e237223d4f4fd53bd776cf3cc65ea",
+        7,
+        "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/development.py::_admit_in_place",
+        "11b43b532af89cb09ed4d96303a63d0072b49091e3cc136e86e6f2c0b8b29c76",
+        "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/development.py::_admit_in_place",
+        "original_body_level_actual_reference",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "3e4e9648c245bb989df1a1f2d0a81f61b24e237223d4f4fd53bd776cf3cc65ea",
+        8,
+        "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/world.py::_resolve_untrusted_core",
+        "16f188657818b8e87f5be035f81ddc09ef4d9d690ea674ad05b0fa66ea4f5285",
+        "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/world.py::_resolve_untrusted_core",
+        "original_body_level_actual_reference",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "3e4e9648c245bb989df1a1f2d0a81f61b24e237223d4f4fd53bd776cf3cc65ea",
+        9,
+        "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/practical_inquiry.py::offer_actor_inquiry",
+        "66f9f41f27e9d41ce4ac0fd5e65ce7b1dedce87e967a8635aa820707fe88ee58",
+        "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/practical_inquiry.py::offer_actor_inquiry",
+        "original_body_level_actual_reference",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "3e4e9648c245bb989df1a1f2d0a81f61b24e237223d4f4fd53bd776cf3cc65ea",
+        10,
+        "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/practical_inquiry.py::choose_grounded_public_inquiry",
+        "22710ad18f83bc4ba0af87f4b4de41c35627d4a7d8316f738dbfadefb2e6637c",
+        "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/practical_inquiry.py::choose_grounded_public_inquiry",
+        "original_body_level_actual_reference",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "3e4e9648c245bb989df1a1f2d0a81f61b24e237223d4f4fd53bd776cf3cc65ea",
+        11,
+        "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/practical_inquiry.py::retain_personal_notice_exposure",
+        "549eb467316fcc7d399745be980f4745157dd06f6aa527fec5e4b7dc2b63db08",
+        "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/practical_inquiry.py::retain_personal_notice_exposure",
+        "original_body_level_actual_reference",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "3e4e9648c245bb989df1a1f2d0a81f61b24e237223d4f4fd53bd776cf3cc65ea",
+        12,
+        "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/institutional_procedure_learning.py::possible_notice_expectations",
+        "784ac5552cdee4a8941b273096e2eea872a2ba55608906df022e9d5c2d116321",
+        "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/institutional_procedure_learning.py::possible_notice_expectations",
+        "original_body_level_actual_reference",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "3e4e9648c245bb989df1a1f2d0a81f61b24e237223d4f4fd53bd776cf3cc65ea",
+        13,
+        "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/institutional_procedure_learning.py::admit_notice_expectation",
+        "85252200f5def98b8c5fcc0af6745d373e8fdcf6c5a266001ae67ea4a2fd5fe2",
+        "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/institutional_procedure_learning.py::admit_notice_expectation",
+        "original_body_level_actual_reference",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "3e4e9648c245bb989df1a1f2d0a81f61b24e237223d4f4fd53bd776cf3cc65ea",
+        14,
+        "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/institutional_procedure_learning.py::annotate_notice_expectations",
+        "91983c544475ec717e119b921185b8e12a6f0e4fc57e64dfdd97844a8ecb677b",
+        "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/institutional_procedure_learning.py::annotate_notice_expectations",
+        "original_body_level_actual_reference",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "3e4e9648c245bb989df1a1f2d0a81f61b24e237223d4f4fd53bd776cf3cc65ea",
+        15,
+        "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/institutional_procedure_learning.py::possible_notice_revisions",
+        "397a0668a0d6b068647a8f59df7b27ffae3da9ac11672e8d9a0b16f1f1ea5115",
+        "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/institutional_procedure_learning.py::possible_notice_revisions",
+        "original_body_level_actual_reference",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "3e4e9648c245bb989df1a1f2d0a81f61b24e237223d4f4fd53bd776cf3cc65ea",
+        16,
+        "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/institutional_procedure_learning.py::admit_notice_revision",
+        "02cddacff993036fc669bf3acabdfb1eb09b5a16d0563160bb4fd6db483aac4d",
+        "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/institutional_procedure_learning.py::admit_notice_revision",
+        "original_body_level_actual_reference",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "3e4e9648c245bb989df1a1f2d0a81f61b24e237223d4f4fd53bd776cf3cc65ea",
+        17,
+        "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/development.py::admit",
+        "73409e865fb20db1c61ee208e66013a4e22872404ecc7104cf0854ef332d21e7",
+        "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/development.py::admit",
+        "original_body_level_actual_reference",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "3e4e9648c245bb989df1a1f2d0a81f61b24e237223d4f4fd53bd776cf3cc65ea",
+        18,
+        "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/world.py::resolve",
+        "26dec48f3efeafa7f9da8624932413c48059b9cc5de1d190cdbeaa27521587a7",
+        "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/world.py::resolve",
+        "original_body_level_actual_reference",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "3e4e9648c245bb989df1a1f2d0a81f61b24e237223d4f4fd53bd776cf3cc65ea",
+        19,
+        "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/practical_inquiry.py::notices_present",
+        "ecd09a69317babaa3060e82cb710f16f56213969a380df4f1fdd60827a1cf5d0",
+        "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/practical_inquiry.py::notices_present",
+        "original_body_level_actual_reference",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "3e4e9648c245bb989df1a1f2d0a81f61b24e237223d4f4fd53bd776cf3cc65ea",
+        20,
+        "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/ordinary_life.py::passage",
+        "4fbc1e712caf8568afe7b572f1947912eaa9ce427e6e69feefcff907a8927f88",
+        "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/ordinary_life.py::passage",
+        "original_body_level_actual_reference",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "3e4e9648c245bb989df1a1f2d0a81f61b24e237223d4f4fd53bd776cf3cc65ea",
+        21,
+        "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py::ConstitutiveRuntime.background",
+        "93535ca8148db0d46d45bb0962f510a7b5bd2b236c007ac7a0a6c5c168e01c0e",
+        "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py::ConstitutiveRuntime.background",
+        "original_body_level_actual_reference",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "3e4e9648c245bb989df1a1f2d0a81f61b24e237223d4f4fd53bd776cf3cc65ea",
+        22,
+        "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/cultural_mediation.py::possible_reference_revision",
+        "e980cd9e711ffaf00059f8803d1c4818daff2c7fe2a0f1c8f4fba35a1613188b",
+        "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/cultural_mediation.py::possible_reference_revision",
+        "original_body_level_actual_reference",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "3e4e9648c245bb989df1a1f2d0a81f61b24e237223d4f4fd53bd776cf3cc65ea",
+        23,
+        "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/cultural_mediation.py::admit_reference_revision",
+        "916f521095d0ebe6eda7f52853e2719bb16f370d2a750d85fc949d2d9dd2b9af",
+        "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/cultural_mediation.py::admit_reference_revision",
+        "original_body_level_actual_reference",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "3e4e9648c245bb989df1a1f2d0a81f61b24e237223d4f4fd53bd776cf3cc65ea",
+        24,
+        "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/functional_correspondence.py::possible_functional_revisions",
+        "c38ddf553d80dde7db2aedac5a0b199176d8d91453db794b5365b888e0ff9670",
+        "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/functional_correspondence.py::possible_functional_revisions",
+        "original_body_level_actual_reference",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "3e4e9648c245bb989df1a1f2d0a81f61b24e237223d4f4fd53bd776cf3cc65ea",
+        25,
+        "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/functional_correspondence.py::admit_functional_revision",
+        "c4622072ac695ea03996fd32c0b1888ae019620028d3c97c16fd54c20631003c",
+        "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/functional_correspondence.py::admit_functional_revision",
+        "original_body_level_actual_reference",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "3e4e9648c245bb989df1a1f2d0a81f61b24e237223d4f4fd53bd776cf3cc65ea",
+        26,
+        "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/expectation_afterlife.py::source_qualified_appraisal_candidates",
+        "fc932e226d80b86f493371a6dd4f35dd5520cea343115a3cc3f8aec6be190d17",
+        "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/expectation_afterlife.py::source_qualified_appraisal_candidates",
+        "original_body_level_actual_reference",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "3e4e9648c245bb989df1a1f2d0a81f61b24e237223d4f4fd53bd776cf3cc65ea",
+        27,
+        "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/expectation_afterlife.py::annotate_practical_expectations",
+        "0ae3a87198d06fc7ceeaef6700f3559a15b7dbe97b35bead52c8ed881791a31a",
+        "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/expectation_afterlife.py::annotate_practical_expectations",
+        "original_body_level_actual_reference",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "3e4e9648c245bb989df1a1f2d0a81f61b24e237223d4f4fd53bd776cf3cc65ea",
+        28,
+        "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/constitution.py::actor_access",
+        "7c15c881aab3a2ecff688fdcf48f168676d0db4fd99c1914c4ee29b1544a772c",
+        "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/constitution.py::actor_access",
+        "original_body_level_actual_reference",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "3e4e9648c245bb989df1a1f2d0a81f61b24e237223d4f4fd53bd776cf3cc65ea",
+        29,
+        "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/constitution.py::compose",
+        "abf615cf7bc02d4e33b7546666c6a2ef4713190c25b4798dc3f2f0bc91733e83",
+        "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/constitution.py::compose",
+        "original_body_level_actual_reference",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "3e4e9648c245bb989df1a1f2d0a81f61b24e237223d4f4fd53bd776cf3cc65ea",
+        30,
+        "CO-B:B-CO-R149.03",
+        "312d8ffb85431b6003a5ff6fe84d39fcdb5154706c12435975a4a73b48d51be6",
+        "CO-B:B-CO-R149.03",
+        "specified_native_constituent_scope",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "3e4e9648c245bb989df1a1f2d0a81f61b24e237223d4f4fd53bd776cf3cc65ea",
+        31,
+        "CORRESPONDENCE:R87:B66_EARLY_LIFE:CO-B:B-CO-R149.03",
+        "ebbb2080ad4a324cd045c4f5d3b5e70222e5ba56210a97523ac93068ca1468ef",
+        "CORRESPONDENCE:R87:B66_EARLY_LIFE:CO-B:B-CO-R149.03",
+        "correspondence_basis",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "3e4e9648c245bb989df1a1f2d0a81f61b24e237223d4f4fd53bd776cf3cc65ea",
+        32,
+        "REL:R87:HARMONIZER_B:H10:child_epistemic_continuation",
+        "f2d6db53b51cb08f2f2aeb5c22cc34f4a978fe5d134630d49aa8844661524bd9",
+        "REL:R87:HARMONIZER_B:H10:child_epistemic_continuation",
+        "prior_shared_construction_relationship",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "3e4e9648c245bb989df1a1f2d0a81f61b24e237223d4f4fd53bd776cf3cc65ea",
+        33,
+        "REL:R87:HARMONIZER_B:H13:imagined_object_and_independent_means",
+        "19a5995f7ffb91f9eaf60fab94ccb7f3a83a8df3759e41e0fdf571fdeafa81ab",
+        "REL:R87:HARMONIZER_B:H13:imagined_object_and_independent_means",
+        "prior_shared_construction_relationship",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "3e4e9648c245bb989df1a1f2d0a81f61b24e237223d4f4fd53bd776cf3cc65ea",
+        34,
+        "REL:R87:CONSTRUCTION:H20_M1:exercised_historical_formation_and_source_standing",
+        "13483124d0925a12a9c8b8ec1dc7d4743227c7cc920b1ec0cd73e1a32491710b",
+        "REL:R87:CONSTRUCTION:H20_M1:exercised_historical_formation_and_source_standing",
+        "prior_shared_construction_relationship",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "3e4e9648c245bb989df1a1f2d0a81f61b24e237223d4f4fd53bd776cf3cc65ea",
+        35,
+        "REL:R87:CONSTRUCTION:H19_M1:cross_setting_cross_family_generative_development",
+        "3ea6e653d0924dfa2053ad44bc2a365be29311b2bbeef23068b54edb60de2cff",
+        "REL:R87:CONSTRUCTION:H19_M1:cross_setting_cross_family_generative_development",
+        "prior_shared_construction_relationship",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "3e4e9648c245bb989df1a1f2d0a81f61b24e237223d4f4fd53bd776cf3cc65ea",
+        36,
+        "REL:R87:HARMONIZER_A:AG07:reconstitution_of_indirect_efficacy",
+        "05b49488cc3b47969853a81d717f0ed4fec191fdecb9a828c577ded102640f28",
+        "REL:R87:HARMONIZER_A:AG07:reconstitution_of_indirect_efficacy",
+        "prior_shared_construction_relationship",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "3e4e9648c245bb989df1a1f2d0a81f61b24e237223d4f4fd53bd776cf3cc65ea",
+        37,
+        "TRANSFORMATION:R87:MINE_B43:recursive_fallible_expectation_and_material_revision",
+        "d75fa9baea5bd0631b9a0d40bd80f4e0821698598ad64b8d5c7feb14b5c0ea7d",
+        "TRANSFORMATION:R87:MINE_B43:recursive_fallible_expectation_and_material_revision",
+        "existing_transformation_exact_member",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "3e4e9648c245bb989df1a1f2d0a81f61b24e237223d4f4fd53bd776cf3cc65ea",
+        38,
+        "TRANSFORMATION:R87:MINE_B43:cold_acquired_inquiry_selected_exposure",
+        "c5bb876c7b87202982ba5f518136fff1a69090ad96693d8f36ce15678779d7f1",
+        "TRANSFORMATION:R87:MINE_B43:cold_acquired_inquiry_selected_exposure",
+        "existing_transformation_exact_member",
+        "EXACT_PROJECTED_VERSION"
+      ]
+    ]
+  }
+}

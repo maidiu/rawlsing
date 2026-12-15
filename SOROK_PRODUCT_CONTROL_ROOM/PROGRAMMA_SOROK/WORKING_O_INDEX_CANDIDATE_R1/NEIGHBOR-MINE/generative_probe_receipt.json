@@ -1,0 +1,381 @@
+{
+  "cut": "9928a747bbedd0b9af9ac1b5c52a24b396b4aaac",
+  "tree": "04b9f71ad8ce38f17456c6c8b18382ecf4c47883",
+  "source_files_verified": 85,
+  "arms": [
+    {
+      "mode": "acquired",
+      "trace": [
+        {
+          "prior_cultural_references": 1,
+          "cross_object_offers": 1,
+          "ends": 1,
+          "projects": 0,
+          "memory_count": 0,
+          "old_object": "material_artifact_41d1e145be7ea9b8",
+          "new_object": "material_artifact_3dd3dcb042175cc4"
+        },
+        {
+          "trial_offers": 1
+        },
+        {
+          "trial_attempt": "INSPECT",
+          "trial_status": "PERFORMED",
+          "trial_history_count": 1,
+          "projects": 0
+        },
+        {
+          "later_attempt": "INSPECT",
+          "later_status": "PERFORMED",
+          "projects": 1
+        },
+        {
+          "project_attempt": "INSPECT",
+          "project_status": "PERFORMED"
+        }
+      ],
+      "valid": true
+    },
+    {
+      "mode": "no_acquisition",
+      "trace": [
+        {
+          "prior_cultural_references": 0,
+          "cross_object_offers": 0,
+          "ends": 0,
+          "projects": 0,
+          "memory_count": 0,
+          "old_object": "material_artifact_41d1e145be7ea9b8",
+          "new_object": "material_artifact_3dd3dcb042175cc4"
+        },
+        {
+          "trial_offers": 0
+        },
+        {
+          "trial_attempt": "WAIT",
+          "trial_status": "PERFORMED",
+          "trial_history_count": 0,
+          "projects": 0
+        },
+        {
+          "later_attempt": "INSPECT",
+          "later_status": "PERFORMED",
+          "projects": 0
+        },
+        {
+          "project_attempt": "WAIT",
+          "project_status": "PERFORMED"
+        }
+      ],
+      "valid": true
+    },
+    {
+      "mode": "no_nomination",
+      "trace": [
+        {
+          "prior_cultural_references": 1,
+          "cross_object_offers": 1,
+          "ends": 0,
+          "projects": 0,
+          "memory_count": 0,
+          "old_object": "material_artifact_41d1e145be7ea9b8",
+          "new_object": "material_artifact_3dd3dcb042175cc4"
+        },
+        {
+          "trial_offers": 0
+        },
+        {
+          "trial_attempt": "WAIT",
+          "trial_status": "PERFORMED",
+          "trial_history_count": 0,
+          "projects": 0
+        },
+        {
+          "later_attempt": "INSPECT",
+          "later_status": "PERFORMED",
+          "projects": 0
+        },
+        {
+          "project_attempt": "WAIT",
+          "project_status": "PERFORMED"
+        }
+      ],
+      "valid": true
+    },
+    {
+      "mode": "untried",
+      "trace": [
+        {
+          "prior_cultural_references": 1,
+          "cross_object_offers": 1,
+          "ends": 1,
+          "projects": 0,
+          "memory_count": 0,
+          "old_object": "material_artifact_41d1e145be7ea9b8",
+          "new_object": "material_artifact_3dd3dcb042175cc4"
+        },
+        {
+          "trial_offers": 1
+        },
+        {
+          "trial_attempt": "WAIT",
+          "trial_status": "PERFORMED",
+          "trial_history_count": 0,
+          "projects": 0
+        },
+        {
+          "later_attempt": "INSPECT",
+          "later_status": "PERFORMED",
+          "projects": 0
+        },
+        {
+          "project_attempt": "WAIT",
+          "project_status": "PERFORMED"
+        }
+      ],
+      "valid": true
+    },
+    {
+      "mode": "forged",
+      "refused": "INCIDENTAL_END_SOURCE_NOT_QUALIFIED",
+      "unchanged_actor": true,
+      "valid": true
+    }
+  ],
+  "inquiry": {
+    "no_history": 0,
+    "blocked_history": {
+      "offered": [
+        {
+          "action": "INSPECT",
+          "score": 0.17,
+          "basis": [
+            "HISTORICALLY_FRUSTRATED_ATTEMPT",
+            "exp:old"
+          ],
+          "source_grounds_status": "HISTORICALLY_FRUSTRATED_EVIDENCE_SEEKING",
+          "candidate_notice_refs": [
+            "notice:n"
+          ],
+          "opportunity": "ACTOR_HISTORICAL_EVIDENCE_SEEKING",
+          "no_conscious_curiosity_motive_inferred": true,
+          "relevant_notice_relation": "UNRESOLVED_MAY_BE_UNRELATED",
+          "public_only_not_privileged_world_CAUSE": true,
+          "grade": "SOURCEFREE_RESEARCH_PROVISIONAL"
+        }
+      ],
+      "readset": [
+        "event:old"
+      ],
+      "candidate_notices": [
+        "notice:n"
+      ],
+      "grade": "SOURCEFREE_RESEARCH_PROVISIONAL"
+    },
+    "wrong_place": 0,
+    "already_received": 0,
+    "receipt": {
+      "id": "encountered_public_notice_d9445fba4c500e7d",
+      "public_notice_ref": "notice:n",
+      "inspected_at_clock": 4,
+      "event_ref": "event:inspect",
+      "experience_ref": "exp:inspect",
+      "received_cue_ref": "sign:n",
+      "public_words_available": [
+        "posted words"
+      ],
+      "actor_comprehension": "NOT_ESTABLISHED",
+      "actor_accepted_interpretation": "NOT_ESTABLISHED",
+      "actual_hidden_rule_caused_prior_block": "NOT_ESTABLISHED",
+      "grade": "SOURCEFREE_RESEARCH_PROVISIONAL"
+    },
+    "idempotent": true,
+    "scope": "direct function typed fixture; not runtime execution of inquiry"
+  },
+  "incidental": {
+    "strict": [
+      {
+        "incidental_object_end_basis": {
+          "id": "incidental_object_end_62285983f67feea2",
+          "original_project_ref": "p",
+          "origin_event_ref": "ev",
+          "source_cue_ref": "s",
+          "world_material_object_ref": "o",
+          "original_expected_difference": {
+            "sign_tags": [
+              "expected surface"
+            ]
+          }
+        },
+        "source_cue_ref": "s",
+        "world_material_object_ref": "o",
+        "historical_action": "MAKE_OBJECT",
+        "origin_event_ref": "ev",
+        "original_practical_object": {
+          "sign_tags": [
+            "expected surface"
+          ]
+        },
+        "candidate_future_activities": [
+          "INSPECT",
+          "REPAIR",
+          "ORIENT"
+        ],
+        "actor_knows_object_identity": "NOT_INFERRED",
+        "actor_conscious_valuation": "NOT_INFERRED",
+        "meaning_alternatives": [
+          "EXPLORE_FURTHER",
+          "AVOID_OR_WITHHOLD",
+          "NO_NEW_END",
+          "NEITHER_CONSCIOUS_NOR_STABLE_YET"
+        ],
+        "novel_consequence_qualified_by_lived_sign": true,
+        "not_original_motive": true,
+        "source_grade": "SOURCEFREE_RESEARCH_PROVISIONAL"
+      }
+    ],
+    "overlap": [],
+    "unreceived": [],
+    "unselected_expectation": [
+      {
+        "source_cue_ref": "s",
+        "world_material_object_ref": "o",
+        "historical_action": "MAKE_OBJECT",
+        "origin_event_ref": "ev",
+        "original_practical_object": null,
+        "candidate_future_activities": [
+          "INSPECT",
+          "REPAIR",
+          "ORIENT"
+        ],
+        "actor_knows_object_identity": "NOT_INFERRED",
+        "actor_conscious_valuation": "NOT_INFERRED",
+        "meaning_alternatives": [
+          "EXPLORE_FURTHER",
+          "AVOID_OR_WITHHOLD",
+          "NO_NEW_END",
+          "NEITHER_CONSCIOUS_NOR_STABLE_YET"
+        ],
+        "novel_consequence_qualified_by_lived_sign": true,
+        "not_original_motive": true,
+        "source_grade": "SOURCEFREE_RESEARCH_PROVISIONAL"
+      }
+    ],
+    "ambiguous_fallback_refuses": true,
+    "scope": "direct function typed fixture; does not establish actual unforeseen world consequence"
+  },
+  "private": {
+    "private_option": {
+      "actor": "a",
+      "as_of_clock": 4,
+      "location": "home",
+      "memory_ref": "m",
+      "memory_event_ref": "ev:old",
+      "memory_experience_ref": "exp:old",
+      "historical_received_cue_refs": [
+        "cue:old"
+      ],
+      "affect_ref": null,
+      "possible_means": [
+        "REST",
+        "ORIENT"
+      ],
+      "rehearsal_id": "private_rehearsal_option_076eea7c91f964a7",
+      "remembered_content_hypothesis": "remember an earlier tiring effort",
+      "affective_object": null,
+      "not_current_perception_or_accurate_memory_proof": true,
+      "carrier_operation": "WAIT",
+      "grade": "SOURCEFREE_RESEARCH_PROVISIONAL"
+    },
+    "private_receipt": {
+      "id": "private_rehearsal_14e097d1e53e501a",
+      "actor": "a",
+      "event_ref": "ev:private",
+      "experience_ref": "exp:private",
+      "clock": 5,
+      "location": "home",
+      "memory_ref": "m",
+      "memory_event_ref": "ev:old",
+      "historical_received_cue_refs": [
+        "cue:old"
+      ],
+      "affect_ref": null,
+      "imagined_content": "try resting before another effort",
+      "possible_means": [
+        "REST",
+        "ORIENT"
+      ],
+      "private_activity_not_new_world_event": true,
+      "reconstructed_not_verified_recollection": true,
+      "no_new_perception_skill_or_permission": true,
+      "grade": "SOURCEFREE_RESEARCH_PROVISIONAL"
+    },
+    "possible_end": {
+      "id": "private_possible_end_bff7b606f498dd6f",
+      "possible_object": "try resting first",
+      "possible_means": [
+        "REST"
+      ],
+      "cue_terms": [],
+      "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE",
+      "origin_event": "ev:private",
+      "experience_ref": "exp:private",
+      "origin_clock": 5,
+      "eliciting_actor_action": null,
+      "genesis_family": "ACTUAL_PRIVATE_REHEARSAL",
+      "private_rehearsal_ref": "private_rehearsal_14e097d1e53e501a",
+      "private_memory_ref": "m",
+      "private_affect_ref": null,
+      "private_location": "home",
+      "historical_received_cue_refs": [
+        "cue:old"
+      ],
+      "actor_perceived_cue_ref": null,
+      "not_a_new_received_world_sign": true,
+      "meaning_hypothesis_not_empirical_learning_law": true,
+      "grade": "SOURCEFREE_RESEARCH_PROVISIONAL"
+    },
+    "future_trial": {
+      "trial_id": "end_trial_0d571d404e23f761",
+      "actor": "a",
+      "as_of_clock": 6,
+      "possible_end_ref": "private_possible_end_bff7b606f498dd6f",
+      "operation": "REST",
+      "origin_event": "ev:private",
+      "origin_experience_ref": "exp:private",
+      "eliciting_actor_action": null,
+      "hypothesized_difference": "try resting first",
+      "matching_present_terms": [],
+      "functional_bridge_ref": null,
+      "historical_analogy_is_provisional": false,
+      "conditional_means_revision_ref": null,
+      "same_object_world_continuity_not_actor_concept": false,
+      "source_material_object_ref": null,
+      "source_qualified_addressee_ref": null,
+      "addressee_present_but_consent_independent": false,
+      "present_particular_responder_continuity": false,
+      "other_possible_means": [],
+      "previous_trials": 0,
+      "actual_prior_trial_history_refs": [],
+      "prior_mean_attempted": false,
+      "recognized_open_means_contrast": false,
+      "means_contrast_grade": "HISTORICALLY_DIFFERENTIATED_ATTEMPT_NOT_RESULT_COMPARISON",
+      "is_means_substitution": false,
+      "actor_project_ref": null,
+      "not_acquired_durable_motive": true,
+      "not_conscious_intention": true,
+      "not_a_world_affordance_grant": true,
+      "not_a_prediction_of_objective_success": true,
+      "grade": "SOURCEFREE_RESEARCH_PROVISIONAL",
+      "private_rehearsal_ref": "private_rehearsal_14e097d1e53e501a",
+      "not_current_world_sign_or_recollected_fact": true
+    },
+    "low_capacity_refused": true,
+    "ambiguous_origin_refused": true,
+    "wrong_location_refused": true,
+    "bare_wait_no_private_receipt": true,
+    "foreign_source_refused": true,
+    "wrong_location_trial_refused": true,
+    "scope": "direct source-function fixture, not runtime private-act or history-generation witness"
+  }
+}

@@ -1,0 +1,136 @@
+{
+  "round": "NAHAG_R40_C78_AG_CARE_PLAY",
+  "base_head": "58fe1430f94b98292b14fd23592b79b7b4edc85c",
+  "base_manifest": "0d08f3317c578a18ee5a4d04ec2714e6da48a9274f91617916b3076e8a42c27c",
+  "counts": {
+    "unique_affected": 17,
+    "transform_versions": 17,
+    "edge_reconciliations": 76,
+    "contexts": 5,
+    "historical_HB_author_comparisons": 0,
+    "objects": 19815,
+    "versions": 24872,
+    "participants": 77448,
+    "new_objects": 5,
+    "new_versions": 98,
+    "new_participants": 593,
+    "transformations": 272,
+    "distribution": {
+      "joined_interconstitution": 104,
+      "bounded_local_realization": 83,
+      "partial": 85
+    },
+    "direct": 3255,
+    "uncompared": 343
+  },
+  "conservation": {
+    "prior_versions": 24774,
+    "prior_participants": 76855,
+    "source_tables": 14,
+    "active_shared_work": "all preserved",
+    "divergent_composition_edges": 0,
+    "grade_changes": 0,
+    "whole_closures": 0,
+    "stale_or_wrong_base_refusals": 98,
+    "idempotent_repeats": 98,
+    "exact_rollback": "PASS"
+  },
+  "sources": {
+    "preview": {
+      "url": "https://drive.google.com/file/d/13ehRzd5OEBaR7lLxidRaopRsLzkqPUga/view",
+      "bytes": 2607325,
+      "sha256": "7b0ae8178751cd20696993c1424f5895eb7649af737370f4a4e7204f5755e3e0",
+      "manifest_sha256": "7ad33750b6aa1897a61b88ebab0bf91fb745adccf328d93141d3bc71e82bf274",
+      "payloads": 20,
+      "delta_sha256": "820d1ba2d1bba22c54224e31011f297d76b230949bfb3bfafc899a85c944586d",
+      "receipt_sha256": "b1a8e1e31e192632ab19a727821eee50cd43f835ceba37f18b8391291e1117ff"
+    },
+    "materialization_receipts": {
+      "url": "https://drive.google.com/file/d/11HygMHhJeJe_HHzQ8nqC-f8JBr1bMsof/view",
+      "sha256": "c5175f18731ba9261e0d2df930ef40aa12540177fed8bbf58ea975fd784a20b3",
+      "bytes": 119915
+    },
+    "source_comments": [
+      7559017069,
+      7561369582,
+      7561545057,
+      7561600227
+    ]
+  },
+  "A_execution": {
+    "focus": "C78 259/259 exact Git source paths, three AG exact changed base/result sets 29+10+4; 123 selected methods each mode PASS on combined detached stack (45+53+25). Earlier overlapping author returns not additively counted.",
+    "native": "Two complete exact builds, every member hash verified; initial differing inherited tracked pycache writes rejected and fresh -B builds match byte-for-byte. No manifest relaxation.",
+    "cold_reads": {
+      "BUILD": "2642d533e777dc3d2b226e8e30603724a4dec834501edccd6d32d84b590760c5",
+      "FRONTIER": "8e26d5f7bd93d5dff24ca7ba4eda76f0611f09db3ea8c9f4df235c9e970079c5",
+      "IMPACT": "2beccc0bdd91309ea87452e392fd6ef91b85d9b7cbde70f04467087c82b9f118",
+      "database_unchanged": true
+    }
+  },
+  "publication": {
+    "file_id": null,
+    "path": null,
+    "bytes": 195102310,
+    "sha256": "e9de5ba50b0ce87778a38835df11a93acf65d041d9a0bcecd69b5475d5dbfcbd",
+    "manifest_sha256": "f9c879b92a0bc1505f2ed1adaf12651cb7f21a6d4d41206cc2595946381a9fae",
+    "db_sha256": "1754276f626c05605253a859b679fec4e3ffb5270028c9b34897ec84db78c10d",
+    "db_bytes": 156811264,
+    "payloads": 1326,
+    "readback": "TWO_EXACT_NATIVE_COMMITS__BYTE_IDENTICAL_ARCHIVES__ALL_MEMBER_HASHES__COLD_BUILD_FRONTIER_IMPACT_PASS__DRIVE_HASHES_MATCH",
+    "google_drive": {
+      "folder_url": "https://drive.google.com/drive/folders/1UpCaOiHoNdLOJE-S5ycRXg8po8yG6Tsu",
+      "file_url": null,
+      "parts": [
+        {
+          "id": "1yJflvA9ly1ImB_Jr_iOPr6tKJX1AB0Oc",
+          "url": "https://drive.google.com/file/d/1yJflvA9ly1ImB_Jr_iOPr6tKJX1AB0Oc/view",
+          "bytes": 55000000,
+          "sha256": "d815a9c02fc7459073e77fb90b9b2bd0d890a52bef149e1c2c3e92fce358d247"
+        },
+        {
+          "id": "1wbWdLFT5J33q_yc_6jBwQCSdZSnIjfpE",
+          "url": "https://drive.google.com/file/d/1wbWdLFT5J33q_yc_6jBwQCSdZSnIjfpE/view",
+          "bytes": 55000000,
+          "sha256": "22095c4ba0d7d25d4d32a5398b21be5d9a74cd5aca56f29dfbe71e6d12f8b7bf"
+        },
+        {
+          "id": "1eTTZPyHt9twNOK4hC8D7nqBEQMcigXXw",
+          "url": "https://drive.google.com/file/d/1eTTZPyHt9twNOK4hC8D7nqBEQMcigXXw/view",
+          "bytes": 55000000,
+          "sha256": "07880a591dd79535b55708d4123df158e31e5d79f92d039c1356d43cfd494b2b"
+        },
+        {
+          "id": "1E6BsYdmxOPcr-UUX1IJA5qhe_qK6SM5L",
+          "url": "https://drive.google.com/file/d/1E6BsYdmxOPcr-UUX1IJA5qhe_qK6SM5L/view",
+          "bytes": 30102310,
+          "sha256": "3afd4fc0fb34ce0530f1d138eebf74ebbd8718670769dc93c7d990b3b9dfef7c"
+        }
+      ],
+      "assembly": "Concatenate part000 through part003 in order; verify whole SHA256."
+    },
+    "github_transport": {
+      "carrier_branch": "archive/neighbor-mine-portable",
+      "carrier_commit": "2e473c267b9874a26c4a789fcac6debc3b30129c",
+      "index_path": "SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R40/REPLAY.json",
+      "index_blob": "10179dacda5359ecb5667559374fb8e0c61f0aa7",
+      "package_sha256": "e9de5ba50b0ce87778a38835df11a93acf65d041d9a0bcecd69b5475d5dbfcbd",
+      "source_archive_sha256": "e1e94b864e623a7be5a62b220f7b5fe228bf38fcce4589f2eb318d7352a98a58",
+      "predecessor_commit": "c4a828a27a837b16565bc958c449775720e18de1",
+      "hosted_grade": "R39_HOSTED_EXACT_PASS__R40_FULL_CHAIN_PENDING"
+    },
+    "transport_kind": "MULTIPART_DRIVE_OR_GITHUB_RECONSTRUCTION"
+  },
+  "prior_hosted_R39": {
+    "run_id": 48381146412,
+    "job_id": 148579163357,
+    "artifact_id": 16324374027,
+    "carrier_head": "c4a828a27a837b16565bc958c449775720e18de1",
+    "package_sha256": "71a26ddddde614eac62ee1e9a61e90c1389e1a7379f8c1ce4d0f4222664c9177",
+    "steps": 40,
+    "grade": "EXECUTED_HOSTED_EXACT_SELECTED_CHAIN"
+  },
+  "limits": [
+    "Exact C78 historical cut and detached AG compatible chain. No current owner adoption, R23 on changed stack, general semantic or empirical/live-provider or full suite qualification.",
+    "B statement origin/first consumer and later owner/M2/IE/HB returns remain outstanding. Whole person, independent/protected receiving and broader task/authority reconciliation held."
+  ]
+}

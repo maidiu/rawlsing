@@ -1,0 +1,169 @@
+{
+  "base_commit": "f259128137e6fb382e2dc3e35f36739918c4ead4",
+  "base_manifest": "69fca06388be64e9fc6539653f4f2ea0509e615771fcdae1c1aa9b1e2dc6c804",
+  "base_db": "30b9632151186f758aef7d970093607c011382eceeda797db17eb98399ae2017",
+  "sources": {
+    "H15_M1": {
+      "archive": "H15_M1_joined_recursive_method_return.zip",
+      "archive_sha256": "9ba3579f5d6efce25fac5a7ae7e32ddf92274aa829964ea55a4dbc6c920315f7",
+      "file_id": "file_00000000d9288212bbf372f2cd7b9f66",
+      "handoff": "https://github.com/maidiu/rawlsing/pull/1452#issuecomment-7442325487",
+      "members": 166,
+      "selected_log_receipts": {
+        "m1-normal.log": {
+          "tests": 56,
+          "sha256": "c69c9b6e3c2094d510697c84799381d798eec0076234939248cdcdc53a399492",
+          "grade": "ATTRIBUTED_ARCHIVED_EXECUTION_NOT_FRESH_MINE_RUN"
+        },
+        "m1-opt.log": {
+          "tests": 56,
+          "sha256": "14d3305ba5bdaa4dc144ee4b7d99ca34ee9414e2e64081360f14ed741868210f",
+          "grade": "ATTRIBUTED_ARCHIVED_EXECUTION_NOT_FRESH_MINE_RUN"
+        },
+        "m2-normal.log": {
+          "tests": 62,
+          "sha256": "6d12c4c202f0a9dc87a50335517c816d18643e20cf3ea4e6c413eb9e4ea27ffa",
+          "grade": "ATTRIBUTED_ARCHIVED_EXECUTION_NOT_FRESH_MINE_RUN"
+        },
+        "m2-opt.log": {
+          "tests": 62,
+          "sha256": "42b962cfbfd30254c709513fafbb4b4120ca6c6180f806e532bf194fdcb865ce",
+          "grade": "ATTRIBUTED_ARCHIVED_EXECUTION_NOT_FRESH_MINE_RUN"
+        },
+        "original-adverse.log": {
+          "tests": 1,
+          "sha256": "3b82758e3cf80fddb074603d8fdf47c6993ae7e08ae307711b336cbd0bd3e27d",
+          "grade": "ATTRIBUTED_ARCHIVED_EXECUTION_NOT_FRESH_MINE_RUN"
+        },
+        "targeted-normal.log": {
+          "tests": 24,
+          "sha256": "39f1737ab505d67462ae52e6a3e3c685258e95746fd4efe295c63c98bd39b9fb",
+          "grade": "ATTRIBUTED_ARCHIVED_EXECUTION_NOT_FRESH_MINE_RUN"
+        },
+        "targeted-optimized.log": {
+          "tests": 24,
+          "sha256": "16b73e3a1efb84d122bc2b0ccccea02268ff4f16dad974a39f5dbb3dcfad63b7",
+          "grade": "ATTRIBUTED_ARCHIVED_EXECUTION_NOT_FRESH_MINE_RUN"
+        }
+      },
+      "exact_originals": {
+        "H15_M1_ORIGINAL_RECEIVE_PROPOSAL.json": "2833f6a47699fe68b30efb12318cd1c985ffa2172cdca7f8171c9ce67311e04d"
+      },
+      "archived_source_git_blob_matches": 139
+    },
+    "H16_M2": {
+      "archive": "H16_M2_return.zip",
+      "archive_sha256": "318b420bad676de6e66bbb52b2fc6e4be26af253126cd0fabe90d0df40a4758c",
+      "file_id": "file_00000000846c8212849116690633ff58",
+      "handoff": "https://github.com/maidiu/rawlsing/pull/1452#issuecomment-7442187676",
+      "members": 16,
+      "selected_log_receipts": {
+        "h16-m2-normal.log": {
+          "tests": 65,
+          "sha256": "dc29134584995e94a8c14b9454f7cbf0fb2b17d63a4a3d97b9e5d11d0c5be2ec",
+          "grade": "ATTRIBUTED_ARCHIVED_EXECUTION_NOT_FRESH_MINE_RUN"
+        },
+        "h16-m2-opt.log": {
+          "tests": 65,
+          "sha256": "ce90087eadbd346cf30170a1ea6c28c7494028cc6d1cfff0a933096434ac2dcc",
+          "grade": "ATTRIBUTED_ARCHIVED_EXECUTION_NOT_FRESH_MINE_RUN"
+        },
+        "h16-new.log": {
+          "tests": 3,
+          "sha256": "9b7da260058d94b73524e4378c3fab6c4b2c20c5c9f95229eb998f0f47ed84ae",
+          "grade": "ATTRIBUTED_ARCHIVED_EXECUTION_NOT_FRESH_MINE_RUN"
+        },
+        "h16-normal.log": {
+          "tests": 17,
+          "sha256": "6c4b350839475c04315fcff48e435bed82509f7566479b38a7e9d2cdd7061be9",
+          "grade": "ATTRIBUTED_ARCHIVED_EXECUTION_NOT_FRESH_MINE_RUN"
+        },
+        "h16-opt.log": {
+          "tests": 17,
+          "sha256": "4b76772a37bfcade0d220001e618f9fc2b38c213b0fd9aeb2b3db2f3d2ccc36b",
+          "grade": "ATTRIBUTED_ARCHIVED_EXECUTION_NOT_FRESH_MINE_RUN"
+        }
+      },
+      "exact_originals": {
+        "H16_M2_ORIGINAL_RECEIVE_PREVIEW.json": "afa732c5ddf7775c40a54a68135339234fc171e383d768e2b268366cf73a04bc",
+        "H16_M2_ORIGINAL_RECEIVE_PROPOSAL.json": "bad415c25168e1afa329c9e1a9aadf5809a5f3f8a14fdb9ae539cb5f0f64a6a1"
+      },
+      "archived_source_git_blob_and_sha256_matches": 2,
+      "published_preview_sha256": "afa732c5ddf7775c40a54a68135339234fc171e383d768e2b268366cf73a04bc",
+      "native_preview_version": "c749cfcd6e8b0065e38e19eca526fef11b93795d39b4db9d0e1edd37bf9fa22a"
+    },
+    "H17_M2": {
+      "archive": "H17_M2_return.zip",
+      "archive_sha256": "a631d276474696baf87f316107b1ce1d314f359a94a0f309ba3adc7a0835b94a",
+      "file_id": "file_00000000002c8212a66eefaf1a64085d",
+      "handoff": "https://github.com/maidiu/rawlsing/pull/1452#issuecomment-7442352112",
+      "members": 18,
+      "selected_log_receipts": {
+        "h17-first.log": {
+          "tests": 3,
+          "sha256": "35d073a7c1854f13f6e184363d8f8ff4b8d8d784c90d9665950b14b5003ebf63",
+          "grade": "ATTRIBUTED_ARCHIVED_EXECUTION_NOT_FRESH_MINE_RUN"
+        },
+        "h17-m2-normal.log": {
+          "tests": 68,
+          "sha256": "d911087f8ff2070993ad390bc18c8db05441705dd4efbe27070f7b1ade123299",
+          "grade": "ATTRIBUTED_ARCHIVED_EXECUTION_NOT_FRESH_MINE_RUN"
+        },
+        "h17-m2-opt.log": {
+          "tests": 68,
+          "sha256": "17af460be955a5db19e8d1a9a2c532c38e554ede753f6d159032f5f4ab19c462",
+          "grade": "ATTRIBUTED_ARCHIVED_EXECUTION_NOT_FRESH_MINE_RUN"
+        },
+        "h17-targeted-normal.log": {
+          "tests": 22,
+          "sha256": "23be66c266e8bb17ab8e4dfb8aa2564351b402774e1d6388457f6c39aa597352",
+          "grade": "ATTRIBUTED_ARCHIVED_EXECUTION_NOT_FRESH_MINE_RUN"
+        },
+        "h17-targeted-opt.log": {
+          "tests": 22,
+          "sha256": "fe0e50887741dc6e512989b9bc67d9f9d4c4b43a9cc85dad71aa7c492554f2d4",
+          "grade": "ATTRIBUTED_ARCHIVED_EXECUTION_NOT_FRESH_MINE_RUN"
+        }
+      },
+      "exact_originals": {
+        "H17_M2_ORIGINAL_RECEIVE_PREVIEW.json": "d6bee262efd64bc2b5117b741c5becd14bb3bf38afae5fcaa899ee1e5fb29c9d",
+        "H17_M2_ORIGINAL_RECEIVE_PROPOSAL.json": "a8c113fdd7b4846c3e0de6748507c4b6c29436b823ebebfc42f98cc9ff306fff"
+      },
+      "archived_source_git_blob_and_sha256_matches": 3
+    },
+    "AF03": {
+      "archive": "HARMONIZER_A_AF03_20261205.zip",
+      "archive_sha256": "cc9841d82f299c4831e82c8f26ad531553da72e67ecc81d1253e94f4e515a843",
+      "file_id": "file_000000006bd08212b174c09e420a01cf",
+      "handoff": "https://github.com/maidiu/rawlsing/pull/1452#issuecomment-7442131746",
+      "members": 15,
+      "selected_log_receipts": {
+        "normal.log": {
+          "tests": 9,
+          "sha256": "66e25b998ec289de05fbcc0a34525c583520fba4c0513c244da18678bc4d17e9",
+          "grade": "ATTRIBUTED_ARCHIVED_EXECUTION_NOT_FRESH_MINE_RUN"
+        },
+        "optimized.log": {
+          "tests": 9,
+          "sha256": "66e25b998ec289de05fbcc0a34525c583520fba4c0513c244da18678bc4d17e9",
+          "grade": "ATTRIBUTED_ARCHIVED_EXECUTION_NOT_FRESH_MINE_RUN"
+        }
+      },
+      "evidence_manifest_matches": 14,
+      "exploration_receipts_byte_identical": true
+    },
+    "B_H06": {
+      "archive": "HARMONIZER_B_H06_20261205.zip",
+      "archive_sha256": "3e67ed6780403a8d2ebe7e9b453c79ac1b622b7d9901a64efeebac38e3099c16",
+      "file_id": "file_0000000007b08212b024cb426ccdad60",
+      "handoff": "https://github.com/maidiu/rawlsing/pull/1452#issuecomment-7442253714",
+      "members": 10,
+      "selected_log_receipts": {},
+      "exact_originals": {
+        "B_H06_ORIGINAL_H06_RECEIVE_PREVIEW.json": "d3fc3f399143583eeea00170e683e8a9228e97d0ecad073de7969ae06edbe629",
+        "B_H06_ORIGINAL_H06_RECEIVE_PROPOSAL.json": "2ccf33f37aaf752375e745fbda162be40f7b12b652f0e7067ec73ac90bb0bed4"
+      }
+    }
+  },
+  "scope": "Concurrent candidate-return contextual receiving, source pins and author evidence only; no actual R87 integration or independent execution. Shared routine owner divergence remains routed; no new gate or engineering change. H04/H05 and A-F04 separately eligible."
+}

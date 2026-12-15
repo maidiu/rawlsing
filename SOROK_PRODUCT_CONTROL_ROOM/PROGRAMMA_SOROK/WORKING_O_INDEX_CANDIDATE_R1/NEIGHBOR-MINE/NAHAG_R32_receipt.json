@@ -1,0 +1,73 @@
+{
+  "round": "NAHAG_R2_R32_PLURAL_NONDECLARATIVE_CULTURAL_CONTINUITY_20261208",
+  "base_head": "5f5e0260f9620aeac4fd796f1025c06c395c9b4c",
+  "counts": {
+    "transformation_revisions": 14,
+    "context_records": 5,
+    "new_org_objects": 40,
+    "org_proposal_transactions": 87,
+    "exact_new_participants": 450,
+    "negative_refusals": 101,
+    "total_new_versions": 101,
+    "edge_revisions": 47,
+    "held_edges": 0,
+    "queries": 5,
+    "distribution": {
+      "bounded_local_realization": 83,
+      "joined_interconstitution": 104,
+      "partial": 85
+    },
+    "direct": 3255,
+    "uncompared": 343
+  },
+  "local_execution": {
+    "nondeclarative_reader_contrasts": 20,
+    "captured_packet_projections": 62,
+    "matching_output_jsons": 4,
+    "complete_history_rerun": false
+  },
+  "sources": {
+    "C08": "https://github.com/maidiu/rawlsing/pull/1442#issuecomment-7507027494",
+    "LGE": "https://github.com/maidiu/rawlsing/issues/1457#issuecomment-7507181074"
+  },
+  "qualification": "C08 exact read-only trace and packet reexecutions by A; 236 original payloads and 245 source locks authenticated. Other C08 actual histories and LGE08–13 executed owner results attributed. LGE ten exact remote source pins and both 22-test logs checked. Raw packet ceiling and post-takeup project ancestry guard remain; no owner mutation or grade promotion.",
+  "native_package": {
+    "file_id": null,
+    "path": null,
+    "bytes": 108082353,
+    "sha256": "96d1ade1f664b0fab293737d5286756125133f5e392f4dcaefe48ed97e27c205",
+    "manifest_sha256": "7c8a7bb79b75c3d1c360109ce52f01ceba06783fac5cb6258fadbea00d4108d1",
+    "db_sha256": "ef51ae91fb8c87223564d42ca78c3d4eb8ff34a31b96f24f6ed6ad529baffdb6",
+    "db_bytes": 144273408,
+    "payloads": 1265,
+    "readback": "TWO_BYTE_IDENTICAL_LOCAL_REPLAYS__MULTIPART_DRIVE_METADATA_SIZE_SHA256_MATCH",
+    "google_drive": {
+      "folder_url": "https://drive.google.com/drive/folders/1UpCaOiHoNdLOJE-S5ycRXg8po8yG6Tsu",
+      "file_url": null,
+      "parts": [
+        {
+          "url": "https://drive.google.com/file/d/181Lq_19NLRwlK2En8PKUZDrJstDSDFxT/view",
+          "bytes": 55000000,
+          "sha256": "fe74d20549613843a7b3b011b2350fb12c6703b5961ba996551c3789cff2edb8"
+        },
+        {
+          "url": "https://drive.google.com/file/d/1l4rXXCH-0fc27FhCT101CdJOAYpMFTeC/view",
+          "bytes": 53082353,
+          "sha256": "b8fc2fed4ae7e7d7f92dc18be9d2f440f8fcf427fde204da02c936cbd1ec1df0"
+        }
+      ],
+      "assembly": "Concatenate part00 then part01 byte-for-byte, verify whole archive SHA256 before extraction."
+    },
+    "github_transport": {
+      "carrier_branch": "archive/neighbor-mine-portable",
+      "carrier_commit": "9ad2b7f2c86a2a8cfc853dbb1f7369621dbd8106",
+      "index_path": "SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R32/REPLAY.json",
+      "index_blob": "7f3b0283ac8b5f9274e98ef77b46c327f5ce0f61",
+      "package_sha256": "96d1ade1f664b0fab293737d5286756125133f5e392f4dcaefe48ed97e27c205",
+      "source_archive_sha256": "9f146aea41b65943078cccecf61d4c5affb707cdf24d74e1cd35febd75e6f269",
+      "predecessor_commit": "2c8c50154a1113e53722ee6bec19214d84a400ab",
+      "hosted_grade": "TWO_EXACT_LOCAL_REPLAYS__HOSTED_OTHER_ACCOUNT_UNVERIFIED"
+    },
+    "transport_kind": "MULTIPART_DRIVE_OR_GITHUB_RECONSTRUCTION"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "R55": {
+    "run": 48992720580,
+    "job": 150690738930,
+    "artifact": 16624558432,
+    "status": "EXACT_HOSTED_REPLAY_PASS",
+    "archive_sha256": "725b71952253bf6a42baf10715dc64a3732c06f4a8331cfb6fb9620e2659151a",
+    "manifest_sha256": "b26946cf34ab94bc9d3fcd26659d4149eca4085df381f8b724a0b87a549c1536",
+    "db_sha256": "d9dc09a008fe5bac1e850427abc1f0199d7818f5ffef861e5de3e09992c66f3b",
+    "receipt_sha256": "652526c24a704db7a751eb264debcf4018530b0afdd42b9321741ec72bd28f3d",
+    "payloads": 1376
+  },
+  "bootstrap": {
+    "commit": "e1e4138151bd4585a778ef51979a6bb47e371b0d",
+    "blob": "b4470f7c1a2acd794457dd34e7949b2dc1b309a8",
+    "parsed_ordered_hint_arrays": "9/9 exact match to transcribed court, 23 memberships; separate connector parse; does not make court self-contained source parsing",
+    "scope": "No adoption, freeze or grade."
+  },
+  "R56_observed": [
+    {
+      "id": 150693295817,
+      "status": "in_progress",
+      "conclusion": null
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "schema": "RUH_NATIVE_SOURCE_RECEIVE_R1",
+  "state": "G4_FROZEN_SOURCE_RECEIVED_BY_SOLE_MINE_A_WRITER",
+  "bootstrap": {
+    "commit": "e1e4138151bd4585a778ef51979a6bb47e371b0d",
+    "blob": "b4470f7c1a2acd794457dd34e7949b2dc1b309a8",
+    "path": "SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/FLEET_EVERGREENS/RUH_ROADMAP.json",
+    "freeze": "https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7659385225"
+  },
+  "source": {
+    "revision": "RUH_NATIVE_R1",
+    "active_locator": "RUH_NATIVE/RUH_NATIVE_SOURCE.tsv",
+    "plan_blob": "b07af8f9856059fd1ecf01b2eb9ee3c25ff5467d",
+    "scope": "Single editable native strategy source, with exact immutable bootstrap supplying full original movement/edge meanings, owner/role/condition/hold semantics. Native records identify exact source selectors and current transformation pins. Source ownership transferred, native organization evidence remains provisional. No second mutable roadmap."
+  },
+  "base": {
+    "manifest": "b1f02c0374d11c30d2595322ef7eba701edbbb3e895f0e17b5cec76817e61664",
+    "db": "932beb74870cabc287334f792afa3457ab38332e45337ce4d8e0f6e642c1d970",
+    "artifact": 16636162579,
+    "run": 49018903824,
+    "job": 150775537922,
+    "readback": "Exact R58 archive, 1382 payloads hash/size and CRC, safe paths, DB integrity/FK, exact receipt authenticated locally."
+  },
+  "output": {
+    "archive_sha256": "5c8f4cf66defde04f8852713a773705988dc1d314af482ec64337d26a1422c74",
+    "archive_bytes": 207081241,
+    "manifest_sha256": "60dcc0490cdd8e76263319ef814d508e4d4283124c120c22a691cf875f96c501",
+    "db_sha256": "3c6e3f233d52f2e15b2028dd3ca5ed7b6a3d4493d14e97facbe027bf8071e22d",
+    "receipt_sha256": "de109addce4ca7f19fa3480aac25ac10da9e0fd706c784e07f71d3c820e65de5",
+    "payloads": 1385,
+    "apply_sha256": "39449e575eafea143d84748123fb207994ba1dc6b685d08da3dfa4b56df9c0e2",
+    "apply_blob": "51623e9ccd7dee2649a983be7dda144f2dcac6fa",
+    "apply_gzip_blob": "d8db9a57f737f8520a0f5180d72d98ba1ea46a2c",
+    "apply_gzip_sha256": "3b9dc91081dd38b63307e165ea0d0ba2f2e9343486c33f147749f38a39d45931"
+  },
+  "counts": {
+    "movements": 24,
+    "strategic_relations": 31,
+    "original_memberships": 49,
+    "unique_historical_anchors": 31,
+    "new_objects": 104,
+    "new_versions": 104,
+    "new_participants": 209,
+    "objects": 19937,
+    "versions": 25720,
+    "participants": 82836,
+    "transformations": 272,
+    "source_tables": 14,
+    "grade_promotions": 0,
+    "hard_dependencies": 0
+  },
+  "execution": "Two hash seeds identical DB/manifest/receipt; all preexisting heads, versions, participants, CAS, source tables, metadata preserved; 104 rollback/idempotent repeat, 208 stale/wrong-base refusals; 24 forward and 49 reverse membership queries, 31 exact edge reads, authenticated FRONTIER and IMPACT and wrong-manifest refusal; DB unchanged on reads. Original 31 predecessor pins in ancestry, 49 historical and current participant bindings separate. Reused native prepare_delta/apply_disposable_delta, no schema change.",
+  "selection": "R45 remains selected; R58 and R1 candidate only. No protected or functional grade change.",
+  "holds": {
+    "later_memberships": "18 R56 and 10 R58 proposed memberships preserved in R58_RECEIVING/RUH_ROUTE_PROJECTION/RECEIPT.json, not received in R1. RUH01/02/23 have zero original native anchors; this is scoped route hold, not capability absence.",
+    "independent": "B review and actual independent builder use/feedback held; not a new source custody approval gate.",
+    "transport": "Exact local execution, permanent carrier publication to follow; hosted verification and duplicate Drive publication not claimed.",
+    "protected": "HQ_CURRENTNESS_HOLD, protected pair unchanged."
+  },
+  "pending_proposals": "Existing #1452/#1461 return lanes and R58 projection receipt; FACSEAMILE #1454/7660426403 and G4 #1452/7659445972 awaiting scope-specific receiving. No second task ledger."
+}

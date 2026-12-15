@@ -1,0 +1,95 @@
+{
+  "build_h15.json": {
+    "bytes": 61882,
+    "sha256": "46de7316f1e568545f0a6219c002a915fb363a1b8af4b2aebedfbf1d61861095",
+    "top_level_keys": [
+      "scope",
+      "focus",
+      "object",
+      "relationships",
+      "groups",
+      "ancestry",
+      "participants",
+      "participant_bindings",
+      "actual_correspondence"
+    ],
+    "execution": "PASS_NATIVE_QUERY"
+  },
+  "build_h16.json": {
+    "bytes": 44039,
+    "sha256": "f267dcb00d4f9f3c3843229a797c867471b0a661290dfbe23185a9be59945663",
+    "top_level_keys": [
+      "scope",
+      "focus",
+      "object",
+      "relationships",
+      "groups",
+      "ancestry",
+      "participants",
+      "participant_bindings",
+      "actual_correspondence"
+    ],
+    "execution": "PASS_NATIVE_QUERY"
+  },
+  "build_h17.json": {
+    "bytes": 58996,
+    "sha256": "56b1411a9a3e5a361731354a6701a46cf68262903d3a9727d7f2b5d6e527f199",
+    "top_level_keys": [
+      "scope",
+      "focus",
+      "object",
+      "relationships",
+      "groups",
+      "ancestry",
+      "participants",
+      "participant_bindings",
+      "actual_correspondence"
+    ],
+    "execution": "PASS_NATIVE_QUERY"
+  },
+  "build_h06.json": {
+    "bytes": 84614,
+    "sha256": "07de2eb5e9c3f1ec1e77a4b577ab49f81e60e4acc22490354bfa1f31fbccc9f4",
+    "top_level_keys": [
+      "scope",
+      "focus",
+      "object",
+      "relationships",
+      "groups",
+      "ancestry",
+      "participants",
+      "participant_bindings",
+      "actual_correspondence"
+    ],
+    "execution": "PASS_NATIVE_QUERY"
+  },
+  "impact_h15.json": {
+    "bytes": 84908,
+    "sha256": "4c26b4068c25ca43853618b5c44ac6f7be8a3edc14030a33f4f4902b6b3f9cbc",
+    "top_level_keys": [
+      "scope",
+      "focus",
+      "deferred_mulch",
+      "constructional_reverse_impact",
+      "actual_correspondence"
+    ],
+    "execution": "PASS_NATIVE_QUERY"
+  },
+  "frontier_h17.json": {
+    "bytes": 4467,
+    "sha256": "c5c6556086bd039bca96c4f6ccd84f8265e65c0d0fff5df8ddefd14852ec49a4",
+    "top_level_keys": [
+      "source_commit",
+      "native_snapshot",
+      "scope",
+      "independent_review",
+      "protected_receiving",
+      "freshness",
+      "rows",
+      "order",
+      "organization",
+      "actual_correspondence"
+    ],
+    "execution": "PASS_NATIVE_QUERY"
+  }
+}

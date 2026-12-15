@@ -1,0 +1,67 @@
+{
+  "schema": "RUH_R56_DISPOSABLE_ROUTE_RECEIVING_V1",
+  "bootstrap_commit": "e1e4138151bd4585a778ef51979a6bb47e371b0d",
+  "bootstrap_blob": "b4470f7c1a2acd794457dd34e7949b2dc1b309a8",
+  "native_manifest": "4e023a704907478b0a68c5e53ec73d234911c415f91ee63b00de23bd4542fae9",
+  "native_db": "0a13d72fb456e6940e6687e56e8883910d0a5038988a7d09ef6710d512208f17",
+  "source_sha256": "a1f5ae048e6e4beb65f2d736c2b636e09c8d1e1a126de3c2698661f18e2d1823",
+  "receipt_sha256": "7455b40c74449eb067d708e1e38069625d268bcc39dac37808f157ff8608f759",
+  "actual": {
+    "normal_and_optimized_identical": true,
+    "unique_routes_passed": 32,
+    "held": 0,
+    "bootstrap_memberships": 23,
+    "additional_proposed_memberships": 18,
+    "exact_source_routes": 32,
+    "native_build_and_impact": 32,
+    "disposable_append_idempotence_wrong_base_stale_pin_conflict_forward_reverse": 32,
+    "rollback_exact_database": true,
+    "grade_promotions": 0
+  },
+  "limitations": [
+    "Source hints transcribed from inspected bootstrap, not independently parsed by court.",
+    "Native IMPACT covers pre-existing constructional dependencies only.",
+    "Disposable proposal navigation only; no persisted native edge, adopted roadmap, selection, causal dependency or grade."
+  ],
+  "supplement": {
+    "RUH-01": [
+      "CONTINUITY:ordered_historical_checkpoint",
+      "ECONOMY:semantic_necessity_not_wire_economy"
+    ],
+    "RUH-02": [
+      "CONTINUITY:mother_first_target_and_world",
+      "OWNER_WITNESS:parent_entrance_historical_authority",
+      "WAGE:coarse_micro_continuity"
+    ],
+    "RUH-03": [
+      "WAGE:coarse_micro_continuity",
+      "B06:project_free_ordinary_source",
+      "REPRO:material_child_receipt"
+    ],
+    "RUH-04": [
+      "B17:notice",
+      "B18:material_object"
+    ],
+    "RUH-05": [
+      "B19:self",
+      "WAGE:historical_meaning_and_dependency"
+    ],
+    "RUH-06": [
+      "WAGE:historical_meaning_and_dependency",
+      "B18:material_life"
+    ],
+    "RUH-07": [
+      "MINE_B41:temporal_retention_refunction_and_opposed_courses",
+      "MINE_B29:ordinary_intervals_distinct_processes"
+    ],
+    "RUH-10": [
+      "MINE_B35:distinct_valuation_and_opposed_affective_courses"
+    ],
+    "RUH-17": [
+      "MINE_B35:distinct_valuation_and_opposed_affective_courses"
+    ]
+  },
+  "next": "G4 competent freeze/adoption remains separate; A continues native receiving and eligible route discrimination.",
+  "court_gzip_blob": "f411d7971ac14a5e385da4c84ec0ce70b01441ae",
+  "reproduction": "Decompress route_court.py.gz; verify source sha256; run python -B route_court.py EXTRACTED_R56 EMPTY_OUTPUT_DIRECTORY; compare receipt SHA256. Repeat optimized -O using independent exact extraction."
+}

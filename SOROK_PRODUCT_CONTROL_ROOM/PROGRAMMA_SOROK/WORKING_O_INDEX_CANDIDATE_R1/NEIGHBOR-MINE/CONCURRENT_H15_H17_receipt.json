@@ -1,0 +1,118 @@
+{
+  "base_manifest": "69fca06388be64e9fc6539653f4f2ea0509e615771fcdae1c1aa9b1e2dc6c804",
+  "base_db": "30b9632151186f758aef7d970093607c011382eceeda797db17eb98399ae2017",
+  "records": [
+    {
+      "id": "REL:R87:CONSTRUCTION:H15_M1:recursive_method_and_productive_source",
+      "version": "8837a09f0881241ce40a041efdc6599f7cf33fb401cdbf58df2df8a7a293c868",
+      "preview_version": "26c02a14ea1920ee7ef1eb0ab6e1cf75339c7c13bbcb9f57486327d900461710",
+      "participants": 34,
+      "transforms": 6,
+      "correspondence": "CORRESPONDENCE:R87:REFLECTIVE_CONTINUATION:CO-B:B-CO-R060.10",
+      "reverse_actual": "ACTUAL-REL:R87:ROUTINE:prospective_routine_revision",
+      "navigation": "PASS"
+    },
+    {
+      "id": "REL:R87:CONSTRUCTION:H16_M2:material_application_and_reestablishment",
+      "version": "9f3b5b46ec0cbf73a7381670c48bd4212d24cdf4a3090ecd60d19c2b1307ac63",
+      "preview_version": "aba6396bf0e358d74fe751fd01f230ae4c1f9fda74029c1920d1dd7d50cd5679",
+      "participants": 21,
+      "transforms": 2,
+      "correspondence": "CORRESPONDENCE:R87:REFLECTIVE_CONTINUATION:CO-B:B-CO-R060.10",
+      "reverse_actual": "ACTUAL-REL:R87:REFLECTIVE_CONTINUATION:private_and_regulatory",
+      "navigation": "PASS"
+    },
+    {
+      "id": "REL:R87:CONSTRUCTION:H17_M2_AF03:productive_reciprocity",
+      "version": "4d2b736432040e480e6ed56e80473a7bb1a2cc78b00db12bc86498f4f6d2bffe",
+      "preview_version": "f595f28795fead2a85e14dbecc56958c2b8e14c37f40cad5da469f8649eb8a54",
+      "participants": 32,
+      "transforms": 3,
+      "correspondence": "CORRESPONDENCE:R87:ACTUAL_COURSES:CO-B:B-CO-R164.11",
+      "reverse_actual": "ACTUAL-REL:R87:B47:transpersonal_artifact_history",
+      "navigation": "PASS"
+    },
+    {
+      "id": "REL:R87:HARMONIZER_B:H06:produced_conditions_outlive_producer",
+      "version": "a87d8330fac82ca99563f45c17b8da71a9030a6dd3bd0370fab634277c5d2f4c",
+      "preview_version": "ed24fd2b9d57a8df9a037b056e5a5b6294231376dd2203722990186eedd218e4",
+      "participants": 52,
+      "transforms": 3,
+      "correspondence": "CORRESPONDENCE:R87:MINE_B47_CONSTITUENT:CO-B:B-CO-R088.02",
+      "reverse_actual": "ACTUAL-REL:R87:VISITOR:unseen_material_enabling_to_technique",
+      "navigation": "PASS"
+    }
+  ],
+  "original_proposals": {
+    "H15_inherited_M2": {
+      "original_base": "250254803a3a943111c7cb82541c5059aa03b1ef8338b9ea4c7ecf215b1f7031",
+      "version": "d9977ae8ff476e8a33bbda9b3927c913810c05f37abc7bd4b2d9ff232f4e0f97",
+      "participants": 21,
+      "original_exact_preview_reproduced": false,
+      "all_current_pins": true
+    },
+    "H16_M2": {
+      "original_base": "250254803a3a943111c7cb82541c5059aa03b1ef8338b9ea4c7ecf215b1f7031",
+      "version": "c749cfcd6e8b0065e38e19eca526fef11b93795d39b4db9d0e1edd37bf9fa22a",
+      "participants": 18,
+      "original_exact_preview_reproduced": true,
+      "all_current_pins": true
+    },
+    "H17_M2": {
+      "original_base": "69fca06388be64e9fc6539653f4f2ea0509e615771fcdae1c1aa9b1e2dc6c804",
+      "version": "03fac585d2a75e28772e16d71094f92cbd9bb37533beeef818cefefb7116b274",
+      "participants": 26,
+      "original_exact_preview_reproduced": true,
+      "all_current_pins": true
+    },
+    "B_H06": {
+      "original_base": "250254803a3a943111c7cb82541c5059aa03b1ef8338b9ea4c7ecf215b1f7031",
+      "version": "e4f19c83b81b294b919ba891fd6abb11417dc11f5943780532c576c8fe4854a5",
+      "participants": 46,
+      "original_exact_preview_reproduced": true,
+      "all_current_pins": true
+    },
+    "H15_M1": {
+      "original_context_bindings_exact": 68,
+      "contexts": 3,
+      "inherited_preview": "separate above; M1 wrapper is not a native preview"
+    }
+  },
+  "cross_context_reverse": "AF02\u2192H15; H15\u2192H16; H17\u2192B_H06 PASS",
+  "native_preview_apply_idempotence_rollback": 8,
+  "negative_controls_refused": 24,
+  "direct_before_after": [
+    3255,
+    3255
+  ],
+  "transforms_before_after": [
+    272,
+    272
+  ],
+  "context_memberships": "555 unchanged",
+  "source_tables_conserved": true,
+  "conservation": {
+    "org_object": {
+      "before": 18502,
+      "after": 18506,
+      "loss": 0
+    },
+    "org_version": {
+      "before": 21462,
+      "after": 21466,
+      "loss": 0
+    },
+    "org_head": {
+      "before": 18502,
+      "after": 18506,
+      "loss": 0
+    },
+    "org_participant": {
+      "before": 48538,
+      "after": 48677,
+      "loss": 0
+    }
+  },
+  "integrity": "OK_FK0",
+  "scope": "Concurrent candidate-return contextual receiving, source pins and author evidence only; no actual R87 integration or independent execution. Shared routine owner divergence remains routed; no new gate or engineering change. H04/H05 and A-F04 separately eligible."
+}

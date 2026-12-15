@@ -1,0 +1,74 @@
+{
+  "schema": "NAHAG_R63_NATIVE_RECEIVING_SUMMARY_V1",
+  "state": "LOCALLY_EXECUTED_SEED17_PASS__HOSTED_PENDING",
+  "base": {
+    "manifest": "3fca8538bc17941be109dc1ba93fdbac736975bf6d0421751790156e8005ef90",
+    "db": "323fa18c95bc3b82de67c09094e2cf88bb926587dc35edd98115ce7404e76b3c",
+    "archive_sha256": "bc69d2ac8739c7a64914e116d995ce31d74cdff407f50fcaf2d3b9b7fd099f6c",
+    "authentication": "A verified exact R62 archive all 1393 member hashes and local tree, integrity OK, FK zero"
+  },
+  "output": {
+    "archive_sha256": "14a71c339fdc2dba7a3010d51521c0e88f5bb790689d639d93e808fc0028d795",
+    "archive_bytes": 207948710,
+    "manifest": "c4dd58433a7e93093791b661c67a5948b0667023a8d3434d55662fe3afb2c72e",
+    "db": "7cb2053f5ff1897ce6e1091fd277f2e42427e93a4e340322c2d76b2faa40a113",
+    "receipt": "4e5397da659251e45282f9884e507b34db895b29fb8eb206214547c5d8cd86b5",
+    "payloads": 1395,
+    "apply_sha256": "8d262b54c073f17517c62185bee0b5778833fd7847e4f0c77b2d703250e087c6"
+  },
+  "source": {
+    "plan_blob": "8cf6b3e52fd693d6d7426340b464bc1d9768e620",
+    "plan_sha256": "4d6c7fb7226c041b68adb21babb19f33ba3a5b5a498ae29e3f5e954c4fdb6c90",
+    "generator_blob": "48ce49a4aa515d41862a16d59f96425c9c9bdd2a",
+    "generator_sha256": "aa4a34a0ca34f53adad1d79bf91ae9293997e15f4d6e3497d1c6b0fd11e75909"
+  },
+  "counts": {
+    "transformations_revised": 7,
+    "navigation_revised": 28,
+    "ruh_membership_rebounds": 3,
+    "versions": 25954,
+    "participants": 84226,
+    "objects": 19937,
+    "new_versions": 35,
+    "new_participants": 171,
+    "historical_bindings_conserved": 201,
+    "source_tables": 14,
+    "stale_refusals": 35,
+    "rollback_repeat": 35,
+    "direct": 3255,
+    "uncompared": 343,
+    "distribution": {
+      "joined_interconstitution": 104,
+      "bounded_local_realization": 83,
+      "partial": 85
+    },
+    "grade_promotions": 0
+  },
+  "decisions": {
+    "B17:preproject": "a0779a6b13aa9ecb482e66e87c5d3ecdb60da49e2b39e2acb282915b124a79ec",
+    "B06:project_free_ordinary_source": "2e5f8e1d74800d006a23f16d2eac49c387f108207db598c8e3f1a02e5b0927ad",
+    "MINE_B26:nutrition_and_actual_food": "6ca5310b4cfe14ff40ad9d7f295fb2aa65804811b3ee72b9dea7316460ad6c40",
+    "B17:notice": "a0d41fa5d080d031d951810c888f0810a74f13a8921b68c8109ce651d248d094",
+    "MINE_B30:expression_occurrence_binding": "ecd11223e61ac2b7d73dfe6102305c90b5ecea3fb821e58a62b44946eed42ad9",
+    "MINE_B35:ordinary_noninstrumental_activity_and_open_ends": "944561baf693d62ab2303a580d245a1d40d6d40fd73540417366c998474e0535",
+    "B19:self": "31db3dbe2131ebaba9c89a129210f099106cd2233d17f742d5f5ce66ec238f1d"
+  },
+  "ruh": {
+    "source_revision": "RUH_NATIVE_R1",
+    "affected_movements": [
+      "RUH-08",
+      "RUH-10",
+      "RUH-17"
+    ],
+    "prior_pins_retained": true,
+    "strategic_hypothesis_edges": "NO_CHANGE",
+    "later_28_proposals": "HELD"
+  },
+  "scope": "Actual seed17 complete native transaction and cold checks, archive CRC/exact all members. No second local run. H407 raw executed adverse; current C 76670279 received H410 and HA XLV sources, H411/current tests pending. HB39 design checked against current source, C5 not executed/adopted. Prior CO normal 1452 tests one failing subtest at separate 7598789 cut. No grade/selection/protected mutation. R45 selected.",
+  "carrier": {
+    "commit": "9dde43366f45668269a4acbc69eeace8e1230a0b",
+    "run": 49041196051,
+    "state": "queued",
+    "scope": "Exact output replay committed; hosted readback pending, no selection."
+  }
+}

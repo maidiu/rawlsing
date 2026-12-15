@@ -1,0 +1,84 @@
+{
+  "evidence": {
+    "head": "6e4500845fbf8caa97f2f3775039670a65b10073",
+    "run": 49059989064,
+    "jobs": [
+      150909040065,
+      150909040108
+    ],
+    "methods": 22,
+    "scope": "Actual named methods report ok both modes in existing full CO logs, which remain red 1505/18 failures+8 errors. Exact later detached 13377466 preserves named test blobs per compare, but these methods not rerun there by A. Not independent execution, scientific law, full developmental or collective realization.",
+    "test_blobs": {
+      "joint": "71f35ed9875bd8717dc24611a0563f4a84c01ab6",
+      "collective": "2f1923642804bb8109bddd6e3bfd0d554af08425",
+      "development": "806c177e75295ddf7415223d3d214e7b9864a03c",
+      "collective_capacity": "059447567fa8c2eb480bebaef262546f289d40e7",
+      "collective_child": "7aba521a25b3b1dfa95c054490e30409fdfd9f77",
+      "nadia": "e219d89924b26aba108d4e3ac9a50fb1795889c9",
+      "vocal": "5fb319b11fd6a07282c5db92cef618339cc914bb"
+    },
+    "owners": {
+      "collective": "cab1c0d5b99ba3549f8d1e483c12b4a59ed08bc8",
+      "vocal": "c99c8c9ab03b29ca5a4cd248f26cd4858a852de9",
+      "joint": "6f10234bf8d9f77dbecf7992a40486b6aa12993e",
+      "lived_genesis": "078a3307c3da05b0ad150a7f96a7f08b6225492e",
+      "development": "973e065a6c7432ff07202fd1b2c9ed33f3a5ebab"
+    }
+  },
+  "raw": [
+    {
+      "job": 150909040065,
+      "lines": [
+        "2026-12-13T03:46:33.7087641Z test_absent_other_cannot_be_summoned_by_past_practice (test_conditional_joint_practice_p015.SourceQualifiedJointPractice.test_absent_other_cannot_be_summoned_by_past_practice) ... ok",
+        "2026-12-13T03:46:33.7094063Z test_acquired_practice_discriminates_one_of_two_actual_others (test_conditional_joint_practice_p015.SourceQualifiedJointPractice.test_acquired_practice_discriminates_one_of_two_actual_others) ... ok",
+        "2026-12-13T03:46:33.7097810Z test_forged_partner_or_first_episode_fails_atomically (test_conditional_joint_practice_p015.SourceQualifiedJointPractice.test_forged_partner_or_first_episode_fails_atomically) ... ok",
+        "2026-12-13T03:46:33.7100265Z test_repetition_alone_does_not_produce_new_joint_competence (test_conditional_joint_practice_p015.SourceQualifiedJointPractice.test_repetition_alone_does_not_produce_new_joint_competence) ... ok",
+        "2026-12-13T03:46:33.7102959Z test_unfinished_then_independent_joint_event_acquires_conditional_practice (test_conditional_joint_practice_p015.SourceQualifiedJointPractice.test_unfinished_then_independent_joint_event_acquires_conditional_practice) ... ok",
+        "2026-12-13T03:52:55.8241962Z test_historical_collective_investment_reproduces_later_quorum (test_h09_m1_collective_formation.CollectiveFormation.test_historical_collective_investment_reproduces_later_quorum) ... ok",
+        "2026-12-13T03:52:56.3562207Z test_own_contribution_and_personal_reception_required (test_h09_m1_collective_formation.CollectiveFormation.test_own_contribution_and_personal_reception_required) ... ok",
+        "2026-12-13T03:54:23.5287572Z test_child_acquired_method_becomes_means_of_further_acquisition (test_h18_m1_developmental_reconstitution.DevelopmentalReconstitution.test_child_acquired_method_becomes_means_of_further_acquisition) ... ok",
+        "2026-12-13T03:54:37.7348441Z test_child_reuses_acquired_meaning_without_reproducing_explanation (test_h18_m1_developmental_reconstitution.DevelopmentalReconstitution.test_child_reuses_acquired_meaning_without_reproducing_explanation) ... ok",
+        "2026-12-13T03:59:35.8986958Z test_acquired_collective_purpose_reconstitutes_anothers_opportunity (test_h29_m2_collective_practice_capacity.CollectivePracticeCapacity.test_acquired_collective_purpose_reconstitutes_anothers_opportunity) ... ok",
+        "2026-12-13T03:59:37.7522490Z test_collective_change_without_displacing_incumbent (test_h29_m2_collective_practice_capacity.CollectivePracticeCapacity.test_collective_change_without_displacing_incumbent) ... ok",
+        "2026-12-13T04:00:16.9177970Z test_continuing_child_collective_purpose (test_h30_m1_collective_development.CollectiveDevelopment.test_continuing_child_collective_purpose) ... ok",
+        "2026-12-13T04:22:07.4726083Z test_compressed_maturation_and_later_autonomous_beats_preserve_sources (test_nadia_longitudinal_backlog_r2.LongitudinalBecoming.test_compressed_maturation_and_later_autonomous_beats_preserve_sources) ... ok",
+        "2026-12-13T04:22:07.5861496Z test_same_later_care_different_prior_life_creates_different_psyche (test_nadia_longitudinal_backlog_r2.LongitudinalBecoming.test_same_later_care_different_prior_life_creates_different_psyche) ... ok",
+        "2026-12-13T04:23:41.6626324Z test_bodily_readiness_and_distinct_social_exchanges_create_small_skill (test_social_vocal_development_r3.ActualSocialVocalDevelopment.test_bodily_readiness_and_distinct_social_exchanges_create_small_skill) ... ok",
+        "2026-12-13T04:23:41.6634743Z test_model_cannot_forge_skill_or_coactor_source_atomically (test_social_vocal_development_r3.ActualSocialVocalDevelopment.test_model_cannot_forge_skill_or_coactor_source_atomically) ... ok",
+        "2026-12-13T04:23:41.6637602Z test_no_demonstration_or_no_independent_reply_no_acquired_capacity (test_social_vocal_development_r3.ActualSocialVocalDevelopment.test_no_demonstration_or_no_independent_reply_no_acquired_capacity) ... ok",
+        "2026-12-13T04:23:41.6641096Z test_old_turn_cannot_be_reused_to_farm_capacity_each_day (test_social_vocal_development_r3.ActualSocialVocalDevelopment.test_old_turn_cannot_be_reused_to_farm_capacity_each_day) ... ok",
+        "2026-12-13T04:23:41.6643701Z test_same_day_repetition_is_not_maturation (test_social_vocal_development_r3.ActualSocialVocalDevelopment.test_same_day_repetition_is_not_maturation) ... ok",
+        "2026-12-13T04:23:41.6657557Z test_several_spaced_social_periods_cross_speak_capacity_only_after_maturation (test_social_vocal_development_r3.ActualSocialVocalDevelopment.test_several_spaced_social_periods_cross_speak_capacity_only_after_maturation) ... ok",
+        "2026-12-13T04:23:41.6664571Z test_world_independently_planned_speech_response_is_a_real_coactivity (test_social_vocal_development_r3.ActualSocialVocalDevelopment.test_world_independently_planned_speech_response_is_a_real_coactivity) ... ok",
+        "2026-12-13T04:23:41.7599557Z test_actual_world_speaker_different_from_child_self_and_independent_reply (test_social_vocal_development_r3.JoinedIndependentAdultSpeechAndInfantVocalHistory.test_actual_world_speaker_different_from_child_self_and_independent_reply) ... ok"
+      ]
+    },
+    {
+      "job": 150909040108,
+      "lines": [
+        "2026-12-13T03:46:36.1231913Z test_absent_other_cannot_be_summoned_by_past_practice (test_conditional_joint_practice_p015.SourceQualifiedJointPractice.test_absent_other_cannot_be_summoned_by_past_practice) ... ok",
+        "2026-12-13T03:46:36.1238358Z test_acquired_practice_discriminates_one_of_two_actual_others (test_conditional_joint_practice_p015.SourceQualifiedJointPractice.test_acquired_practice_discriminates_one_of_two_actual_others) ... ok",
+        "2026-12-13T03:46:36.1241914Z test_forged_partner_or_first_episode_fails_atomically (test_conditional_joint_practice_p015.SourceQualifiedJointPractice.test_forged_partner_or_first_episode_fails_atomically) ... ok",
+        "2026-12-13T03:46:36.1244373Z test_repetition_alone_does_not_produce_new_joint_competence (test_conditional_joint_practice_p015.SourceQualifiedJointPractice.test_repetition_alone_does_not_produce_new_joint_competence) ... ok",
+        "2026-12-13T03:46:36.1247297Z test_unfinished_then_independent_joint_event_acquires_conditional_practice (test_conditional_joint_practice_p015.SourceQualifiedJointPractice.test_unfinished_then_independent_joint_event_acquires_conditional_practice) ... ok",
+        "2026-12-13T03:52:57.4816402Z test_historical_collective_investment_reproduces_later_quorum (test_h09_m1_collective_formation.CollectiveFormation.test_historical_collective_investment_reproduces_later_quorum) ... ok",
+        "2026-12-13T03:52:58.0054356Z test_own_contribution_and_personal_reception_required (test_h09_m1_collective_formation.CollectiveFormation.test_own_contribution_and_personal_reception_required) ... ok",
+        "2026-12-13T03:54:24.1843593Z test_child_acquired_method_becomes_means_of_further_acquisition (test_h18_m1_developmental_reconstitution.DevelopmentalReconstitution.test_child_acquired_method_becomes_means_of_further_acquisition) ... ok",
+        "2026-12-13T03:54:38.3406070Z test_child_reuses_acquired_meaning_without_reproducing_explanation (test_h18_m1_developmental_reconstitution.DevelopmentalReconstitution.test_child_reuses_acquired_meaning_without_reproducing_explanation) ... ok",
+        "2026-12-13T03:59:35.7737566Z test_acquired_collective_purpose_reconstitutes_anothers_opportunity (test_h29_m2_collective_practice_capacity.CollectivePracticeCapacity.test_acquired_collective_purpose_reconstitutes_anothers_opportunity) ... ok",
+        "2026-12-13T03:59:37.5224079Z test_collective_change_without_displacing_incumbent (test_h29_m2_collective_practice_capacity.CollectivePracticeCapacity.test_collective_change_without_displacing_incumbent) ... ok",
+        "2026-12-13T04:00:16.7608823Z test_continuing_child_collective_purpose (test_h30_m1_collective_development.CollectiveDevelopment.test_continuing_child_collective_purpose) ... ok",
+        "2026-12-13T04:21:36.4409824Z test_compressed_maturation_and_later_autonomous_beats_preserve_sources (test_nadia_longitudinal_backlog_r2.LongitudinalBecoming.test_compressed_maturation_and_later_autonomous_beats_preserve_sources) ... ok",
+        "2026-12-13T04:21:36.5526480Z test_same_later_care_different_prior_life_creates_different_psyche (test_nadia_longitudinal_backlog_r2.LongitudinalBecoming.test_same_later_care_different_prior_life_creates_different_psyche) ... ok",
+        "2026-12-13T04:23:06.9903687Z test_bodily_readiness_and_distinct_social_exchanges_create_small_skill (test_social_vocal_development_r3.ActualSocialVocalDevelopment.test_bodily_readiness_and_distinct_social_exchanges_create_small_skill) ... ok",
+        "2026-12-13T04:23:06.9911882Z test_model_cannot_forge_skill_or_coactor_source_atomically (test_social_vocal_development_r3.ActualSocialVocalDevelopment.test_model_cannot_forge_skill_or_coactor_source_atomically) ... ok",
+        "2026-12-13T04:23:06.9914609Z test_no_demonstration_or_no_independent_reply_no_acquired_capacity (test_social_vocal_development_r3.ActualSocialVocalDevelopment.test_no_demonstration_or_no_independent_reply_no_acquired_capacity) ... ok",
+        "2026-12-13T04:23:06.9917942Z test_old_turn_cannot_be_reused_to_farm_capacity_each_day (test_social_vocal_development_r3.ActualSocialVocalDevelopment.test_old_turn_cannot_be_reused_to_farm_capacity_each_day) ... ok",
+        "2026-12-13T04:23:06.9920604Z test_same_day_repetition_is_not_maturation (test_social_vocal_development_r3.ActualSocialVocalDevelopment.test_same_day_repetition_is_not_maturation) ... ok",
+        "2026-12-13T04:23:06.9933711Z test_several_spaced_social_periods_cross_speak_capacity_only_after_maturation (test_social_vocal_development_r3.ActualSocialVocalDevelopment.test_several_spaced_social_periods_cross_speak_capacity_only_after_maturation) ... ok",
+        "2026-12-13T04:23:06.9939526Z test_world_independently_planned_speech_response_is_a_real_coactivity (test_social_vocal_development_r3.ActualSocialVocalDevelopment.test_world_independently_planned_speech_response_is_a_real_coactivity) ... ok",
+        "2026-12-13T04:23:07.1187268Z test_actual_world_speaker_different_from_child_self_and_independent_reply (test_social_vocal_development_r3.JoinedIndependentAdultSpeechAndInfantVocalHistory.test_actual_world_speaker_different_from_child_self_and_independent_reply) ... ok"
+      ]
+    }
+  ]
+}

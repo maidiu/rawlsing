@@ -1,0 +1,117 @@
+{
+  "predecessor": "829cc36f22ab4fe8f7645481583cfa7fac9d4be2",
+  "actual_cut": "9928a747bbedd0b9af9ac1b5c52a24b396b4aaac",
+  "queried_pr_heads": {
+    "G4_A": "d7baedb22ac3d08dd460cc3cd722e68199ebe64e",
+    "G4_B": "f2d9287b08e20285c1d7e4ae5cf54bfd0dc431ad",
+    "actual": "9928a747bbedd0b9af9ac1b5c52a24b396b4aaac"
+  },
+  "candidate": {
+    "file_id": "file_00000000cdac8212acac5f5372b9bc71",
+    "library_file_id": "libfile_9efc369806848191a46be937d09ef729",
+    "path": "/Rawlsing/NEIGHBOR-MINE/WORKER-RETURNS/A/NEIGHBOR_MINE_R87_B74_WHOLE_ACTUAL_ESTATE_20261204.zip",
+    "bytes": 34077336,
+    "sha256": "f8822ea8370f1d057722f0f840fa9c0be92a13a9a1c40b8cabb6ce498c3a56a3",
+    "manifest_sha256": "47649144a60413fc7f01e3b2fb5f718e57591dde67bff560668747759f783bf4",
+    "db_sha256": "8c55c0add7b36a254f596b4508eed2e9f04de00f85d3c8581a9ae12018f41f98",
+    "db_bytes": 119791616,
+    "payloads": 567,
+    "readback": "BYTE_IDENTICAL_LIBRARY_RELIST_MATERIALIZE_CMP_AND_SHA256"
+  },
+  "direct": {
+    "before": 3176,
+    "after": 3213,
+    "denominator": 3598,
+    "new_distinct": 37,
+    "overlaps": 7,
+    "qualification": "Direct comparisons, not completed powers; no direct credit from synthesis."
+  },
+  "conservation": {
+    "objects": [
+      18141,
+      18283
+    ],
+    "versions": [
+      21101,
+      21243
+    ],
+    "bindings": [
+      45598,
+      46479
+    ],
+    "transformations": 272,
+    "front_memberships": 555,
+    "loss": 0,
+    "physical_source_tables": "unchanged",
+    "integrity": "OK_FK0"
+  },
+  "G4_B66": {
+    "cut": "826684edfd99e39b0d8503990b9c109d4aa96065",
+    "blob": "03f632cb896bcb29d03513df9af217255e2d6060",
+    "path": "CIC_PARTITIONS/refinement_rounds/CIC-G4-B-ADVERSARIAL-20261204-B66.json",
+    "original_judgments": 44,
+    "new_direct": 37,
+    "overlap": 7,
+    "full_scope_pins": 19,
+    "distinct_transform_pins": 13,
+    "original_routes": 92,
+    "transcription_crosscheck_utf16_fnv64": "892f1b7bfb4983c6",
+    "qualification": "Exact selected individual dispositions and investigator questions checked against fetched original, not complete source-document reproduction or independent acceptance."
+  },
+  "G4_A76": {
+    "cut": "d7baedb22ac3d08dd460cc3cd722e68199ebe64e",
+    "blob": "dda922ab0cbc2290a571113afb509d81f089c107",
+    "selected_transform_pins": 15,
+    "relationships": [
+      "REL:R87:B74:G4_A76:entrance",
+      "REL:R87:B74:G4_A76:formation"
+    ],
+    "qualification": "Selected source-qualified receiving only; not full A76 receipt or new acceptance."
+  },
+  "whole_consolidation": {
+    "fronts": 17,
+    "undertakings": 4,
+    "relationships": 24,
+    "whole": "REL:R87:B74:whole_actual_estate_consolidation",
+    "qualification": "Original A62 front context and A67 undertakings retained, selected exact actual/transform anchors; no new taxonomy, transformation or direct credit.",
+    "readable": {
+      "file_id": "file_0000000066ec82129a67912ea2512d39",
+      "library_file_id": "libfile_441966b1046081919cc4a9c5cb4537ef",
+      "path": "/Rawlsing/NEIGHBOR-MINE/WORKER-RETURNS/A/B74_WHOLE_ACTUAL_ESTATE_CURRENT_USE.md",
+      "bytes": 22742,
+      "sha256": "f1e0cb959ab5d50492d26c0ddd7b312b0674a6578d31843eec21106e584e0de0",
+      "readback": "BYTE_IDENTICAL"
+    },
+    "builder_determination": "Reuse existing material world, continuity, body, actor-local formation, situated activity, expression and history machinery. Remaining operative extensions and indeterminate questions differentiated per front; no restart."
+  },
+  "residual": {
+    "direct_uncompared": 385,
+    "parent_requirements": 208,
+    "within_actual_unassessed_full_scope": 372,
+    "outside_that_membership": 13,
+    "aggregate": 7,
+    "explicit_unresolved": 1,
+    "identity_version_sha256": "e8997e42412c88f53652997f3938dcd896892163be096c4f65b53306ee01e5fe",
+    "qualification": "Not missing function count; source-grain reconciliation needed for outside-membership identities; no numeric closure condition."
+  },
+  "navigation": {
+    "full_context_impact_pagination_pages": 44,
+    "fronts": 17,
+    "transformations": 272,
+    "memberships": 555,
+    "builds": 7,
+    "impact": 1,
+    "all_24_consolidation_and_44_B66_routes_nonempty": true,
+    "db_byte_preserved": true,
+    "queried_manifest": "6a9c69374d26af1f954d9b76457b39e40373d58cfd0fdf55c85721534268c09e"
+  },
+  "receipts": {
+    "B66": "140b4c1bcaeff27cb031628c322e6cab799281d588d1ad57abc5cd01f1082465",
+    "consolidation": "c5337dce1e05e712f1ecccf7c7505e60565db84f6f4c16b3feb6868568f9a0b0",
+    "query": "ea89dd2ccda752fa4bfa0c7f79b68abf5eb3001278307816ec6f3efbdb0fde71",
+    "apply_B66": "5ed5c8f44f73e0c2d4f4e688ef0102ed7cd942552210bd560d8c2e262c363ee8",
+    "apply_consolidation": "8315a1f3a3acd77b6d6dc483037d48ee214cdc9ba4c1a5a995c42d885f8d637d",
+    "verify": "5fba9ef8e9f469e24f65aedc2c216b923f899dc22843be02bca20d11433b2af5"
+  },
+  "scope": "No fresh organism execution, no owner or apparatus code edit, no independent B74 review, no protected adoption or HQ authority. Prior adverse findings and HQ_CURRENTNESS_HOLD preserved."
+}

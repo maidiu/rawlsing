@@ -1,0 +1,453 @@
+{
+  "receipt": {
+    "base_manifest": "816b69f0d3304994549fc4c52c56c9f5e101c3d0024270510435c3e4b83f2ebd",
+    "base_db": "223ff0782d6adcf03f4f7e6afbcf614b14be2325690632d42deac2c686765b22",
+    "source_handoff": "https://github.com/maidiu/rawlsing/pull/1452#issuecomment-7440633684",
+    "original_sha256": "1fe6235d812138b57170af0e911e44d5b054ba4214ff7521960344e0b8736e17",
+    "records": [
+      {
+        "id": "REL:R87:REMONT:MINE_B:historical_pressure_attention_self",
+        "version": "616b8fbc3fa063a3be56cedc31ad86f2d7f4ae0b7c6729093129b08da35cbeab",
+        "original_preview": "cbc39dcf1beb297f8db98a902b985b584564a9ee5ebeb84273ae3d91d95ee84b",
+        "participants": 21,
+        "transforms": 4,
+        "correspondence": "CORRESPONDENCE:R87:SENSORY_DEEPENING:CO-A:CO-A-R53.C02.03",
+        "reverse_actual": "ACTUAL-REL:R87:HISTORICAL_CONSTITUTION:genesis",
+        "navigation": "PASS"
+      },
+      {
+        "id": "REL:R87:REMONT:MINE_B:reproductive_conditions_personal_joint_development",
+        "version": "3f407afea3a3acb573d9de34fb9c2c8855eef67219014694b9dd9ecb7ca82c5b",
+        "original_preview": "64e226c81ca2d20071c20c90e2e796fc50719192c9da6060d6e0140322f1a33e",
+        "participants": 17,
+        "transforms": 4,
+        "correspondence": "CORRESPONDENCE:R87:OTHER:NEIGHBOR-A:NEI-A-R088.C05",
+        "reverse_actual": "ACTUAL-REL:R87:B18:joined_child_development_material_reproductive_contrast",
+        "navigation": "PASS"
+      }
+    ],
+    "native_preview_version_matches": 2,
+    "disposable_append_idempotence_rollback": 2,
+    "negative_controls_refused": 6,
+    "direct_before_after": [
+      3255,
+      3255
+    ],
+    "transforms_before_after": [
+      272,
+      272
+    ],
+    "context_memberships": "555 unchanged",
+    "source_tables_conserved": true,
+    "conservation": {
+      "org_object": {
+        "before": 18498,
+        "after": 18500,
+        "loss": 0
+      },
+      "org_version": {
+        "before": 21458,
+        "after": 21460,
+        "loss": 0
+      },
+      "org_head": {
+        "before": 18498,
+        "after": 18500,
+        "loss": 0
+      },
+      "org_participant": {
+        "before": 48455,
+        "after": 48493,
+        "loss": 0
+      }
+    },
+    "integrity": "OK_FK0",
+    "scope": "Independent proposals only. No common writes or grade change. Disposable projected navigation only."
+  },
+  "exact_append_rows": {
+    "org_object": [
+      [
+        "REL:R87:REMONT:MINE_B:historical_pressure_attention_self",
+        "relation"
+      ],
+      [
+        "REL:R87:REMONT:MINE_B:reproductive_conditions_personal_joint_development",
+        "relation"
+      ]
+    ],
+    "org_version": [
+      [
+        "616b8fbc3fa063a3be56cedc31ad86f2d7f4ae0b7c6729093129b08da35cbeab",
+        "REL:R87:REMONT:MINE_B:historical_pressure_attention_self",
+        null,
+        "proposed_shared_construction_relationship",
+        "SOURCE_QUALIFIED_CONSTRUCTION_CONTEXT_RECEIVED_NOT_PROTECTED",
+        "{\"historical_ids\":[\"SR-P022\",\"SR-P019\",\"SR-P009\"],\"distinction\":\"P022 historical cue-gated deficit and P019 historical inert self-model remain true at original cut, not a contemporary absence verdict. Existing incumbent pre_cue_pressures precedes token matching but follows objective actor_access; REPEATED_LIVED_BODY_COURSE requires exact current co-presence set/site and eligible bodily operation. enact_currents consumes history against available actions; attention consumes historical modality bias later. Existing B19 operative self and B17 reopen are bounded historical witness capital. Not generalized pressure, new motive, perception, or accurate self-knowledge.\",\"remaining\":\"Join presemantic historical pressure, access, differentiated perception/focus, optional semantic formation and actual later practical selection without treating focus as the total iceberg or accessible cues as automatically received. Separate current co-presence condition from prior personal significance, actor-local pressure from independent Other fact, and operative self-claim from causal truth. Preserve B32 transport/focal reception adverse.\",\"contrast\":\"Matched body/site/actual available signs: vary acquired historical orientation (including opposed or inhibited self-organization) and source severance; then vary novel cue vs no cue, co-presence mismatch, competing irrelevant transport while holding focal address fixed. Measure current readset, form recruitment, focal nomination, actual receipt and later act/null separately. Do not force old cue or project, new motive, consciousness, or safety.\",\"source_cut\":\"9928a747bbedd0b9af9ac1b5c52a24b396b4aaac\",\"source_blobs\":{\"historical_self_organization.py\":\"6be4834b6c004806a55ddf7818f51edbb14bfa3d\",\"constitution.py\":\"a335159ecccaf5991a4ea0c14e8049ba8b5c83bd\",\"attention_field.py\":\"45530ccd743d51dfdc93c6b53f8cdaed9f4e15cb\"},\"qualification\":\"Independent source inspection and existing graph witness readback, no fresh organism execution or changed grade.\",\"independent_original_proposal\":\"PROPOSAL:MINE_B:REMONT_R87:historical_pressure_attention_self\",\"independent_original_preview_version\":\"cbc39dcf1beb297f8db98a902b985b584564a9ee5ebeb84273ae3d91d95ee84b\",\"exact_pins\":[{\"id\":\"REL:R87:REMONT:motive_recruitment_end_genesis\",\"version\":\"085b5ac9753a2cfa00006310ec51d6b49e7e98e9f04845221cabc76077e6829b\",\"role\":\"prior_shared_construction_relationship\"},{\"id\":\"REL:R87:REMONT:opacity_reflexive_reconstitution\",\"version\":\"9fba02c71b45baf01237e6f0d6b7e3dcd21708d1c97a9be1980a9e7ec96e7820\",\"role\":\"prior_shared_construction_relationship\"},{\"id\":\"REL:R87:REMONT:embodied_enduring_material_significance\",\"version\":\"6173177f0f3d512fb1aedcc33362fc8c3c04cfd68ac8b7ff032253774db4ed62\",\"role\":\"prior_shared_construction_relationship\"},{\"id\":\"TRANSFORMATION:R87:HISTORICAL_CONSTITUTION:genesis\",\"version\":\"b8f3ababf3871f9f3cac5194f56413186ff05f7d17ea873b6a5f1d6fc0fc790f\",\"role\":\"existing_transformation_exact_member\"},{\"id\":\"TRANSFORMATION:R87:B19:self\",\"version\":\"b6f2e7da0c15aa5bf2fd5e53491dc0f894955dd088602b58dc8b47e0abcebb70\",\"role\":\"existing_transformation_exact_member\"},{\"id\":\"TRANSFORMATION:R87:SENSORY_DEEPENING:attention\",\"version\":\"aa220c3dff99117bb9407e7c80ddab2ecd96aec3374873f729a44b8cd99b1789\",\"role\":\"existing_transformation_exact_member\"},{\"id\":\"TRANSFORMATION:R87:MINE_B32:correspondence_transport_and_attention\",\"version\":\"28d51ac7d884a7aa75d1d969449945cc4e08ed6ec2c76820f86fd8372d73ca7a\",\"role\":\"existing_transformation_exact_member\"},{\"id\":\"ACTUAL-REL:R87:HISTORICAL_CONSTITUTION:genesis\",\"version\":\"7ed6525d6d2868bd3ecfe29f3f713c0ecd604ec0a496e4d0a3272bccdfeb4b62\",\"role\":\"common_writer_adjacent_actual_context\"},{\"id\":\"ACTUAL-REL:R87:B19:operative_self_account\",\"version\":\"7aee3cd565b851ab3ec4e1fdac099d7cd098cb2b0bbc82bf5c08bb318d021372\",\"role\":\"common_writer_adjacent_actual_context\"},{\"id\":\"ACTUAL-REL:R87:B17:historical_orientation_reopen\",\"version\":\"9558544f79139655cbce718c3aa742bb858c25877dccddff44e197f51f59e2a7\",\"role\":\"common_writer_adjacent_actual_context\"},{\"id\":\"ACTUAL-REL:R87:B32:correspondence_transport_and_attention\",\"version\":\"6fdd93ceb2f296e5b71e7403791344153d0a3ad10eac1dea5994642fce9fcd5b\",\"role\":\"common_writer_adjacent_actual_context\"},{\"id\":\"ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/historical_self_organization.py::pre_cue_pressures\",\"version\":\"7f065ccda244693aed69f3d73f7292f4ba7e4fc2fbe63dce7d153119a7e9d7d7\",\"role\":\"common_writer_adjacent_actual_context\"},{\"id\":\"ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/constitution.py::compose\",\"version\":\"abf615cf7bc02d4e33b7546666c6a2ef4713190c25b4798dc3f2f0bc91733e83\",\"role\":\"common_writer_adjacent_actual_context\"},{\"id\":\"ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/attention_field.py::situate_attention\",\"version\":\"7bbf6001ef9c44901f195931fe4c10aa16d4e8be906684de75cd44470f1addff\",\"role\":\"common_writer_adjacent_actual_context\"},{\"id\":\"ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/psychodynamics.py::enact_currents\",\"version\":\"d24c9c668c6cd147c889901b7b2cca58ce20ccdba18a2afcd8e802663f66e76d\",\"role\":\"common_writer_adjacent_actual_context\"},{\"id\":\"CORRESPONDENCE:R87:SENSORY_DEEPENING:CO-A:CO-A-R53.C02.03\",\"version\":\"8f383d36e69ba8d5958df7f0c18c6909da10ed946fd7260692f646c1c6d22c50\",\"role\":\"correspondence_basis\"},{\"id\":\"CO-A:CO-A-R53.C02.03\",\"version\":\"e9dc2a8c2ae73c58bf3b5e79d2dab9dec1dd7fae8892224c1502789f946644c6\",\"role\":\"specified_native_constituent_scope\"},{\"id\":\"REL:R87:B74:front_consolidation:8\",\"version\":\"484e76a5aeb2c590f30e240c53f3d6705e8ed8e73ff1494703034f6b0e448b6f\",\"role\":\"related_existing_front_not_compulsory_prerequisite\"},{\"id\":\"REL:R87:B74:front_consolidation:12\",\"version\":\"5e6de5eca8183dcd91a1d6d53580192f2e5ca622b0a59759ce8accfc37143001\",\"role\":\"related_existing_front_not_compulsory_prerequisite\"},{\"id\":\"REL:R87:B74:front_consolidation:15\",\"version\":\"031f43245fae83bc87abacbdc65659dd7a40e1943dcd2e9c8c62a86d0acf9abe\",\"role\":\"related_existing_front_not_compulsory_prerequisite\"},{\"id\":\"REL:R87:B74:front_consolidation:16\",\"version\":\"8d6f37fc1e2884619144deb6aa44afc29adb055835d97549a779094ceff66aff\",\"role\":\"related_existing_front_not_compulsory_prerequisite\"}],\"scope\":\"Common contextual receiving of independent judgment; no new runtime, direct comparison, repair closure or authority.\"}",
+        "[{\"url\":\"https://github.com/maidiu/rawlsing/pull/1452#issuecomment-7440633684\",\"original_artifact_sha256\":\"1fe6235d812138b57170af0e911e44d5b054ba4214ff7521960344e0b8736e17\",\"original_proposal\":\"PROPOSAL:MINE_B:REMONT_R87:historical_pressure_attention_self\",\"original_preview_version\":\"cbc39dcf1beb297f8db98a902b985b584564a9ee5ebeb84273ae3d91d95ee84b\",\"base_manifest\":\"816b69f0d3304994549fc4c52c56c9f5e101c3d0024270510435c3e4b83f2ebd\",\"original_common_cut\":\"3a680da0e7bfc3f4b8d93c7b2fa470127ea428db\"}]"
+      ],
+      [
+        "3f407afea3a3acb573d9de34fb9c2c8855eef67219014694b9dd9ecb7ca82c5b",
+        "REL:R87:REMONT:MINE_B:reproductive_conditions_personal_joint_development",
+        null,
+        "proposed_shared_construction_relationship",
+        "SOURCE_QUALIFIED_CONSTRUCTION_CONTEXT_RECEIVED_NOT_PROTECTED",
+        "{\"historical_ids\":[\"SR-P005\",\"SR-P006\",\"SR-P015\",\"SR-P016\"],\"distinction\":\"H11 M1 witnessed outward EAT, prior personally exercised addressed care, and optional relation-local undertaking are distinct from H11 M2 objective burden relief. H12 M2 plural independently anchored groups settle supported hours from distinct bearers, not joint skill, consent, affection or actor knowledge of all reserves. Existing B18 and recurrent practice supply joined development/period capital.\",\"remaining\":\"Preserve independently borne time, actual rest and group-specific material contribution as conditions of future joint and actor-local development; actual interruption can change practical powers without automatic psychological interpretation. Later different meanings may arise from similar public acts under unequal hidden material conditions.\",\"contrast\":\"Same nominal hours and same visible EAT: vary true self-provision vs supplied food, one group interruption vs both standing, witness presence vs absence, and optional personal uptake vs abstention. Cold-reopen then attempt same and changed group practice; test group-specific actual power, own dose and independent Other choice, plus separate later actor-local reconstitution. No resource transfer across unqualified groups, no hidden stock leakage, no arithmetic-to-attachment or compulsory motive.\",\"candidate_sources\":{\"M1\":\"90343b561c0796ca2b24a105bffa715685e89d3d\",\"M2\":\"c175d6a0547b0b2003f07769c9dc38d8555a7063\",\"historical_witnessed_autonomy.py\":\"e43a3c679b9c7bb8d4daed0e68cd1f519d656e38\",\"test_h11_m1_witnessed_autonomy.py\":\"40b6966753663e2a7df96c50836c748d913369f2\",\"historical_social_reproduction.py\":\"4ad7fea96b4304cb38155074fa1af3964a2c4281\",\"routine_sources.py\":\"617cf93992067e5f146fc3a1fccb0050f8c19c61\",\"test_h12_m2_distributed_practice.py\":\"4639caa7c2746e9f7bf6d5155b67676016bef4df\"},\"qualification\":\"Incumbent native graph pins are not successor code pins. Candidate source/test inspection only, not joined execution or owner receiving.\",\"independent_original_proposal\":\"PROPOSAL:MINE_B:REMONT_R87:reproductive_conditions_personal_joint_development\",\"independent_original_preview_version\":\"64e226c81ca2d20071c20c90e2e796fc50719192c9da6060d6e0140322f1a33e\",\"exact_pins\":[{\"id\":\"REL:R87:REMONT:material_institutional_reproduction\",\"version\":\"87a7356aca9afa0a07f6684b514cf6064d7ccd88cf1ad3bfac711f4729e647d6\",\"role\":\"prior_shared_construction_relationship\"},{\"id\":\"REL:R87:REMONT:independent_relational_development\",\"version\":\"0434852c43c66d11854192047e5fddf8e829383028d30198f44efe89adf70a34\",\"role\":\"prior_shared_construction_relationship\"},{\"id\":\"TRANSFORMATION:R87:OTHER:cross_grain_reproductive_cost\",\"version\":\"b7b819d2ae7a9c612764320d469673a62a969923be9c2add3c56a387bef1f860\",\"role\":\"existing_transformation_exact_member\"},{\"id\":\"TRANSFORMATION:R87:B17:dependency\",\"version\":\"6d482c3524f0002822794391af517336bc2f421fae35f900a37b4d770587d7e3\",\"role\":\"existing_transformation_exact_member\"},{\"id\":\"TRANSFORMATION:R87:RELATIONAL_POWERS:method\",\"version\":\"414c139d689e6fd5627e1e6acf9b338366c94de9a5c14e1978d33cf7dfd107ca\",\"role\":\"existing_transformation_exact_member\"},{\"id\":\"TRANSFORMATION:R87:MINE_B26:actual_rest_not_reserve\",\"version\":\"ec0c72eda7248b8530dc1e69057a0736583bef6865bea582cb7e597b612416e4\",\"role\":\"existing_transformation_exact_member\"},{\"id\":\"ACTUAL-REL:R87:B18:joined_child_development_material_reproductive_contrast\",\"version\":\"65db72431d23072fe905fbc176cb0b54e2136b8adbac65d25cbd656152ec675c\",\"role\":\"common_writer_adjacent_actual_context\"},{\"id\":\"ACTUAL-REL:R87:ROUTINE:recurrent_child_practice\",\"version\":\"30336f0238f200aa196bf32e8e541ecf7833a32d4f60220d5714d2356cbcf2b3\",\"role\":\"common_writer_adjacent_actual_context\"},{\"id\":\"ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/historical_social_reproduction.py::apply_period_allocation\",\"version\":\"f1a055ede601b1223d1e772bc6df3caaa5cbbae9854597c8dfd421d5201fc5dc\",\"role\":\"common_writer_adjacent_actual_context\"},{\"id\":\"ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/routine_sources.py::conserve_routine_period\",\"version\":\"a0c6ab2d7c4b46fdbf8d1559cfadb8d80bbad8e89a9c2038d6aea3c732b8bb63\",\"role\":\"common_writer_adjacent_actual_context\"},{\"id\":\"CORRESPONDENCE:R87:OTHER:NEIGHBOR-A:NEI-A-R088.C05\",\"version\":\"eedbb53bda113f89c0c93b181f96970740ccdd4b1f0bd8a39db52ddce883337e\",\"role\":\"correspondence_basis\"},{\"id\":\"NEIGHBOR-A:NEI-A-R088.C05\",\"version\":\"a3570a416ea34f6531cc69e32f454ce78d2e96d1a9e9f363d2435d216401426d\",\"role\":\"specified_native_constituent_scope\"},{\"id\":\"REL:R87:B74:front_consolidation:2\",\"version\":\"81da161dc189a6c093613248b476572de8a052d5d5636f686fbfdad01ef5da89\",\"role\":\"related_existing_front_not_compulsory_prerequisite\"},{\"id\":\"REL:R87:B74:front_consolidation:3\",\"version\":\"f9ee0106d57778e6ff1c41eb77ce73e70d447b0f7f1466276705a6915ee4bdbf\",\"role\":\"related_existing_front_not_compulsory_prerequisite\"},{\"id\":\"REL:R87:B74:front_consolidation:5\",\"version\":\"4950f20dc792904496db4455bb5e84be17e1fd877f84321df8ea27cc849e4f03\",\"role\":\"related_existing_front_not_compulsory_prerequisite\"},{\"id\":\"REL:R87:B74:front_consolidation:9\",\"version\":\"79bc6ee09713a55a326385247d7cb476ffa2e179f8e24ccc69887cd4ba3dd27b\",\"role\":\"related_existing_front_not_compulsory_prerequisite\"},{\"id\":\"REL:R87:B74:front_consolidation:15\",\"version\":\"031f43245fae83bc87abacbdc65659dd7a40e1943dcd2e9c8c62a86d0acf9abe\",\"role\":\"related_existing_front_not_compulsory_prerequisite\"}],\"scope\":\"Common contextual receiving of independent judgment; no new runtime, direct comparison, repair closure or authority.\"}",
+        "[{\"url\":\"https://github.com/maidiu/rawlsing/pull/1452#issuecomment-7440633684\",\"original_artifact_sha256\":\"1fe6235d812138b57170af0e911e44d5b054ba4214ff7521960344e0b8736e17\",\"original_proposal\":\"PROPOSAL:MINE_B:REMONT_R87:reproductive_conditions_personal_joint_development\",\"original_preview_version\":\"64e226c81ca2d20071c20c90e2e796fc50719192c9da6060d6e0140322f1a33e\",\"base_manifest\":\"816b69f0d3304994549fc4c52c56c9f5e101c3d0024270510435c3e4b83f2ebd\",\"original_common_cut\":\"3a680da0e7bfc3f4b8d93c7b2fa470127ea428db\"}]"
+      ]
+    ],
+    "org_head": [
+      [
+        "REL:R87:REMONT:MINE_B:historical_pressure_attention_self",
+        "616b8fbc3fa063a3be56cedc31ad86f2d7f4ae0b7c6729093129b08da35cbeab"
+      ],
+      [
+        "REL:R87:REMONT:MINE_B:reproductive_conditions_personal_joint_development",
+        "3f407afea3a3acb573d9de34fb9c2c8855eef67219014694b9dd9ecb7ca82c5b"
+      ]
+    ],
+    "org_participant": [
+      [
+        "616b8fbc3fa063a3be56cedc31ad86f2d7f4ae0b7c6729093129b08da35cbeab",
+        0,
+        "REL:R87:REMONT:motive_recruitment_end_genesis",
+        "085b5ac9753a2cfa00006310ec51d6b49e7e98e9f04845221cabc76077e6829b",
+        "REL:R87:REMONT:motive_recruitment_end_genesis",
+        "prior_shared_construction_relationship",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "616b8fbc3fa063a3be56cedc31ad86f2d7f4ae0b7c6729093129b08da35cbeab",
+        1,
+        "REL:R87:REMONT:opacity_reflexive_reconstitution",
+        "9fba02c71b45baf01237e6f0d6b7e3dcd21708d1c97a9be1980a9e7ec96e7820",
+        "REL:R87:REMONT:opacity_reflexive_reconstitution",
+        "prior_shared_construction_relationship",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "616b8fbc3fa063a3be56cedc31ad86f2d7f4ae0b7c6729093129b08da35cbeab",
+        2,
+        "REL:R87:REMONT:embodied_enduring_material_significance",
+        "6173177f0f3d512fb1aedcc33362fc8c3c04cfd68ac8b7ff032253774db4ed62",
+        "REL:R87:REMONT:embodied_enduring_material_significance",
+        "prior_shared_construction_relationship",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "616b8fbc3fa063a3be56cedc31ad86f2d7f4ae0b7c6729093129b08da35cbeab",
+        3,
+        "TRANSFORMATION:R87:HISTORICAL_CONSTITUTION:genesis",
+        "b8f3ababf3871f9f3cac5194f56413186ff05f7d17ea873b6a5f1d6fc0fc790f",
+        "TRANSFORMATION:R87:HISTORICAL_CONSTITUTION:genesis",
+        "existing_transformation_exact_member",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "616b8fbc3fa063a3be56cedc31ad86f2d7f4ae0b7c6729093129b08da35cbeab",
+        4,
+        "TRANSFORMATION:R87:B19:self",
+        "b6f2e7da0c15aa5bf2fd5e53491dc0f894955dd088602b58dc8b47e0abcebb70",
+        "TRANSFORMATION:R87:B19:self",
+        "existing_transformation_exact_member",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "616b8fbc3fa063a3be56cedc31ad86f2d7f4ae0b7c6729093129b08da35cbeab",
+        5,
+        "TRANSFORMATION:R87:SENSORY_DEEPENING:attention",
+        "aa220c3dff99117bb9407e7c80ddab2ecd96aec3374873f729a44b8cd99b1789",
+        "TRANSFORMATION:R87:SENSORY_DEEPENING:attention",
+        "existing_transformation_exact_member",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "616b8fbc3fa063a3be56cedc31ad86f2d7f4ae0b7c6729093129b08da35cbeab",
+        6,
+        "TRANSFORMATION:R87:MINE_B32:correspondence_transport_and_attention",
+        "28d51ac7d884a7aa75d1d969449945cc4e08ed6ec2c76820f86fd8372d73ca7a",
+        "TRANSFORMATION:R87:MINE_B32:correspondence_transport_and_attention",
+        "existing_transformation_exact_member",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "616b8fbc3fa063a3be56cedc31ad86f2d7f4ae0b7c6729093129b08da35cbeab",
+        7,
+        "ACTUAL-REL:R87:HISTORICAL_CONSTITUTION:genesis",
+        "7ed6525d6d2868bd3ecfe29f3f713c0ecd604ec0a496e4d0a3272bccdfeb4b62",
+        "ACTUAL-REL:R87:HISTORICAL_CONSTITUTION:genesis",
+        "common_writer_adjacent_actual_context",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "616b8fbc3fa063a3be56cedc31ad86f2d7f4ae0b7c6729093129b08da35cbeab",
+        8,
+        "ACTUAL-REL:R87:B19:operative_self_account",
+        "7aee3cd565b851ab3ec4e1fdac099d7cd098cb2b0bbc82bf5c08bb318d021372",
+        "ACTUAL-REL:R87:B19:operative_self_account",
+        "common_writer_adjacent_actual_context",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "616b8fbc3fa063a3be56cedc31ad86f2d7f4ae0b7c6729093129b08da35cbeab",
+        9,
+        "ACTUAL-REL:R87:B17:historical_orientation_reopen",
+        "9558544f79139655cbce718c3aa742bb858c25877dccddff44e197f51f59e2a7",
+        "ACTUAL-REL:R87:B17:historical_orientation_reopen",
+        "common_writer_adjacent_actual_context",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "616b8fbc3fa063a3be56cedc31ad86f2d7f4ae0b7c6729093129b08da35cbeab",
+        10,
+        "ACTUAL-REL:R87:B32:correspondence_transport_and_attention",
+        "6fdd93ceb2f296e5b71e7403791344153d0a3ad10eac1dea5994642fce9fcd5b",
+        "ACTUAL-REL:R87:B32:correspondence_transport_and_attention",
+        "common_writer_adjacent_actual_context",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "616b8fbc3fa063a3be56cedc31ad86f2d7f4ae0b7c6729093129b08da35cbeab",
+        11,
+        "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/historical_self_organization.py::pre_cue_pressures",
+        "7f065ccda244693aed69f3d73f7292f4ba7e4fc2fbe63dce7d153119a7e9d7d7",
+        "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/historical_self_organization.py::pre_cue_pressures",
+        "common_writer_adjacent_actual_context",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "616b8fbc3fa063a3be56cedc31ad86f2d7f4ae0b7c6729093129b08da35cbeab",
+        12,
+        "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/constitution.py::compose",
+        "abf615cf7bc02d4e33b7546666c6a2ef4713190c25b4798dc3f2f0bc91733e83",
+        "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/constitution.py::compose",
+        "common_writer_adjacent_actual_context",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "616b8fbc3fa063a3be56cedc31ad86f2d7f4ae0b7c6729093129b08da35cbeab",
+        13,
+        "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/attention_field.py::situate_attention",
+        "7bbf6001ef9c44901f195931fe4c10aa16d4e8be906684de75cd44470f1addff",
+        "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/attention_field.py::situate_attention",
+        "common_writer_adjacent_actual_context",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "616b8fbc3fa063a3be56cedc31ad86f2d7f4ae0b7c6729093129b08da35cbeab",
+        14,
+        "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/psychodynamics.py::enact_currents",
+        "d24c9c668c6cd147c889901b7b2cca58ce20ccdba18a2afcd8e802663f66e76d",
+        "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/psychodynamics.py::enact_currents",
+        "common_writer_adjacent_actual_context",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "616b8fbc3fa063a3be56cedc31ad86f2d7f4ae0b7c6729093129b08da35cbeab",
+        15,
+        "CORRESPONDENCE:R87:SENSORY_DEEPENING:CO-A:CO-A-R53.C02.03",
+        "8f383d36e69ba8d5958df7f0c18c6909da10ed946fd7260692f646c1c6d22c50",
+        "CORRESPONDENCE:R87:SENSORY_DEEPENING:CO-A:CO-A-R53.C02.03",
+        "correspondence_basis",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "616b8fbc3fa063a3be56cedc31ad86f2d7f4ae0b7c6729093129b08da35cbeab",
+        16,
+        "CO-A:CO-A-R53.C02.03",
+        "e9dc2a8c2ae73c58bf3b5e79d2dab9dec1dd7fae8892224c1502789f946644c6",
+        "CO-A:CO-A-R53.C02.03",
+        "specified_native_constituent_scope",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "616b8fbc3fa063a3be56cedc31ad86f2d7f4ae0b7c6729093129b08da35cbeab",
+        17,
+        "REL:R87:B74:front_consolidation:8",
+        "484e76a5aeb2c590f30e240c53f3d6705e8ed8e73ff1494703034f6b0e448b6f",
+        "REL:R87:B74:front_consolidation:8",
+        "related_existing_front_not_compulsory_prerequisite",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "616b8fbc3fa063a3be56cedc31ad86f2d7f4ae0b7c6729093129b08da35cbeab",
+        18,
+        "REL:R87:B74:front_consolidation:12",
+        "5e6de5eca8183dcd91a1d6d53580192f2e5ca622b0a59759ce8accfc37143001",
+        "REL:R87:B74:front_consolidation:12",
+        "related_existing_front_not_compulsory_prerequisite",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "616b8fbc3fa063a3be56cedc31ad86f2d7f4ae0b7c6729093129b08da35cbeab",
+        19,
+        "REL:R87:B74:front_consolidation:15",
+        "031f43245fae83bc87abacbdc65659dd7a40e1943dcd2e9c8c62a86d0acf9abe",
+        "REL:R87:B74:front_consolidation:15",
+        "related_existing_front_not_compulsory_prerequisite",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "616b8fbc3fa063a3be56cedc31ad86f2d7f4ae0b7c6729093129b08da35cbeab",
+        20,
+        "REL:R87:B74:front_consolidation:16",
+        "8d6f37fc1e2884619144deb6aa44afc29adb055835d97549a779094ceff66aff",
+        "REL:R87:B74:front_consolidation:16",
+        "related_existing_front_not_compulsory_prerequisite",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "3f407afea3a3acb573d9de34fb9c2c8855eef67219014694b9dd9ecb7ca82c5b",
+        0,
+        "REL:R87:REMONT:material_institutional_reproduction",
+        "87a7356aca9afa0a07f6684b514cf6064d7ccd88cf1ad3bfac711f4729e647d6",
+        "REL:R87:REMONT:material_institutional_reproduction",
+        "prior_shared_construction_relationship",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "3f407afea3a3acb573d9de34fb9c2c8855eef67219014694b9dd9ecb7ca82c5b",
+        1,
+        "REL:R87:REMONT:independent_relational_development",
+        "0434852c43c66d11854192047e5fddf8e829383028d30198f44efe89adf70a34",
+        "REL:R87:REMONT:independent_relational_development",
+        "prior_shared_construction_relationship",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "3f407afea3a3acb573d9de34fb9c2c8855eef67219014694b9dd9ecb7ca82c5b",
+        2,
+        "TRANSFORMATION:R87:OTHER:cross_grain_reproductive_cost",
+        "b7b819d2ae7a9c612764320d469673a62a969923be9c2add3c56a387bef1f860",
+        "TRANSFORMATION:R87:OTHER:cross_grain_reproductive_cost",
+        "existing_transformation_exact_member",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "3f407afea3a3acb573d9de34fb9c2c8855eef67219014694b9dd9ecb7ca82c5b",
+        3,
+        "TRANSFORMATION:R87:B17:dependency",
+        "6d482c3524f0002822794391af517336bc2f421fae35f900a37b4d770587d7e3",
+        "TRANSFORMATION:R87:B17:dependency",
+        "existing_transformation_exact_member",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "3f407afea3a3acb573d9de34fb9c2c8855eef67219014694b9dd9ecb7ca82c5b",
+        4,
+        "TRANSFORMATION:R87:RELATIONAL_POWERS:method",
+        "414c139d689e6fd5627e1e6acf9b338366c94de9a5c14e1978d33cf7dfd107ca",
+        "TRANSFORMATION:R87:RELATIONAL_POWERS:method",
+        "existing_transformation_exact_member",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "3f407afea3a3acb573d9de34fb9c2c8855eef67219014694b9dd9ecb7ca82c5b",
+        5,
+        "TRANSFORMATION:R87:MINE_B26:actual_rest_not_reserve",
+        "ec0c72eda7248b8530dc1e69057a0736583bef6865bea582cb7e597b612416e4",
+        "TRANSFORMATION:R87:MINE_B26:actual_rest_not_reserve",
+        "existing_transformation_exact_member",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "3f407afea3a3acb573d9de34fb9c2c8855eef67219014694b9dd9ecb7ca82c5b",
+        6,
+        "ACTUAL-REL:R87:B18:joined_child_development_material_reproductive_contrast",
+        "65db72431d23072fe905fbc176cb0b54e2136b8adbac65d25cbd656152ec675c",
+        "ACTUAL-REL:R87:B18:joined_child_development_material_reproductive_contrast",
+        "common_writer_adjacent_actual_context",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "3f407afea3a3acb573d9de34fb9c2c8855eef67219014694b9dd9ecb7ca82c5b",
+        7,
+        "ACTUAL-REL:R87:ROUTINE:recurrent_child_practice",
+        "30336f0238f200aa196bf32e8e541ecf7833a32d4f60220d5714d2356cbcf2b3",
+        "ACTUAL-REL:R87:ROUTINE:recurrent_child_practice",
+        "common_writer_adjacent_actual_context",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "3f407afea3a3acb573d9de34fb9c2c8855eef67219014694b9dd9ecb7ca82c5b",
+        8,
+        "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/historical_social_reproduction.py::apply_period_allocation",
+        "f1a055ede601b1223d1e772bc6df3caaa5cbbae9854597c8dfd421d5201fc5dc",
+        "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/historical_social_reproduction.py::apply_period_allocation",
+        "common_writer_adjacent_actual_context",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "3f407afea3a3acb573d9de34fb9c2c8855eef67219014694b9dd9ecb7ca82c5b",
+        9,
+        "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/routine_sources.py::conserve_routine_period",
+        "a0c6ab2d7c4b46fdbf8d1559cfadb8d80bbad8e89a9c2038d6aea3c732b8bb63",
+        "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/routine_sources.py::conserve_routine_period",
+        "common_writer_adjacent_actual_context",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "3f407afea3a3acb573d9de34fb9c2c8855eef67219014694b9dd9ecb7ca82c5b",
+        10,
+        "CORRESPONDENCE:R87:OTHER:NEIGHBOR-A:NEI-A-R088.C05",
+        "eedbb53bda113f89c0c93b181f96970740ccdd4b1f0bd8a39db52ddce883337e",
+        "CORRESPONDENCE:R87:OTHER:NEIGHBOR-A:NEI-A-R088.C05",
+        "correspondence_basis",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "3f407afea3a3acb573d9de34fb9c2c8855eef67219014694b9dd9ecb7ca82c5b",
+        11,
+        "NEIGHBOR-A:NEI-A-R088.C05",
+        "a3570a416ea34f6531cc69e32f454ce78d2e96d1a9e9f363d2435d216401426d",
+        "NEIGHBOR-A:NEI-A-R088.C05",
+        "specified_native_constituent_scope",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "3f407afea3a3acb573d9de34fb9c2c8855eef67219014694b9dd9ecb7ca82c5b",
+        12,
+        "REL:R87:B74:front_consolidation:2",
+        "81da161dc189a6c093613248b476572de8a052d5d5636f686fbfdad01ef5da89",
+        "REL:R87:B74:front_consolidation:2",
+        "related_existing_front_not_compulsory_prerequisite",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "3f407afea3a3acb573d9de34fb9c2c8855eef67219014694b9dd9ecb7ca82c5b",
+        13,
+        "REL:R87:B74:front_consolidation:3",
+        "f9ee0106d57778e6ff1c41eb77ce73e70d447b0f7f1466276705a6915ee4bdbf",
+        "REL:R87:B74:front_consolidation:3",
+        "related_existing_front_not_compulsory_prerequisite",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "3f407afea3a3acb573d9de34fb9c2c8855eef67219014694b9dd9ecb7ca82c5b",
+        14,
+        "REL:R87:B74:front_consolidation:5",
+        "4950f20dc792904496db4455bb5e84be17e1fd877f84321df8ea27cc849e4f03",
+        "REL:R87:B74:front_consolidation:5",
+        "related_existing_front_not_compulsory_prerequisite",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "3f407afea3a3acb573d9de34fb9c2c8855eef67219014694b9dd9ecb7ca82c5b",
+        15,
+        "REL:R87:B74:front_consolidation:9",
+        "79bc6ee09713a55a326385247d7cb476ffa2e179f8e24ccc69887cd4ba3dd27b",
+        "REL:R87:B74:front_consolidation:9",
+        "related_existing_front_not_compulsory_prerequisite",
+        "EXACT_PROJECTED_VERSION"
+      ],
+      [
+        "3f407afea3a3acb573d9de34fb9c2c8855eef67219014694b9dd9ecb7ca82c5b",
+        16,
+        "REL:R87:B74:front_consolidation:15",
+        "031f43245fae83bc87abacbdc65659dd7a40e1943dcd2e9c8c62a86d0acf9abe",
+        "REL:R87:B74:front_consolidation:15",
+        "related_existing_front_not_compulsory_prerequisite",
+        "EXACT_PROJECTED_VERSION"
+      ]
+    ]
+  }
+}

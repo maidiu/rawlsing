@@ -1,0 +1,267 @@
+{
+  "state": "INDEPENDENT_NATIVE_CONTROLLED_CALLBACK_MATCHED_8_ARMS_PASS",
+  "source": "20011085314017b997bc0ec93e328d0b5980ce02",
+  "owner_test_blob": "b994f170383a513a00821eed4067e0c22929b7d6",
+  "prior_owner_test_blob": "38b9970d790dee725d974be92288c0d9ed7b38b1",
+  "driver_blob": "ed46cffbb3594289d79558c3a4df777e44ab4da5",
+  "carrier": "9d74ec19b21d5417fe147f7298953e2361ced1e2",
+  "run": 49445026826,
+  "jobs": [
+    152203848916,
+    152203849447
+  ],
+  "rows": [
+    {
+      "after": {
+        "body": {
+          "arousal": 0.32497,
+          "comfort": 0.656,
+          "illness": 0,
+          "language": 0,
+          "language_ceiling": 0.10181,
+          "motor": 0.17148,
+          "nutrition": 0.2256,
+          "pain": 0,
+          "regulation": 0.28066,
+          "rest": 0.6429,
+          "sensor": 0.40099
+        },
+        "care_count": 3,
+        "world_digest": "5986a2b03d7c7adc49032eedaaa4919408cad098a714a0db579c7ff78e9dc2fb"
+      },
+      "attempt": "WAIT",
+      "before": {
+        "body": {
+          "arousal": 0.32497,
+          "comfort": 0.656,
+          "illness": 0,
+          "language": 0,
+          "language_ceiling": 0.10181,
+          "motor": 0.17148,
+          "nutrition": 0.2256,
+          "pain": 0,
+          "regulation": 0.28066,
+          "rest": 0.6429,
+          "sensor": 0.40099
+        },
+        "care_count": 3,
+        "world_digest": "36818c8f6f2cdd99d375dfae0e3770166c88e6c91993e882d2712e635bb0e379"
+      },
+      "later_choice": {
+        "care_options": 1,
+        "new": [],
+        "prior": false
+      },
+      "old_recruited_after_delay": [],
+      "prior_arm": "NONE",
+      "prior_offer": {
+        "care_sign_ref": "cue_957146973cabf5f0",
+        "id": "historical_work_care_concern_8d93b4f4b3e4f27c",
+        "location": "workshop",
+        "not_compulsory_conflict_or_resolution": true,
+        "project_refs": [
+          "work",
+          "care"
+        ],
+        "recipient_presence_ref": "presence:nadia:4",
+        "recipient_ref": "nadia",
+        "work_episode_ref": "personally_lived_genesis_episode_cd75cfc8384ad077"
+      },
+      "prior_recruited_after_delay": false,
+      "source": "NONE",
+      "status": "PERFORMED"
+    },
+    {
+      "after": {
+        "body": {
+          "arousal": 0.32497,
+          "comfort": 0.656,
+          "illness": 0,
+          "language": 0,
+          "language_ceiling": 0.10181,
+          "motor": 0.17148,
+          "nutrition": 0.2256,
+          "pain": 0,
+          "regulation": 0.28066,
+          "rest": 0.6429,
+          "sensor": 0.40099
+        },
+        "care_count": 3,
+        "world_digest": "5986a2b03d7c7adc49032eedaaa4919408cad098a714a0db579c7ff78e9dc2fb"
+      },
+      "attempt": "WAIT",
+      "before": {
+        "body": {
+          "arousal": 0.32497,
+          "comfort": 0.656,
+          "illness": 0,
+          "language": 0,
+          "language_ceiling": 0.10181,
+          "motor": 0.17148,
+          "nutrition": 0.2256,
+          "pain": 0,
+          "regulation": 0.28066,
+          "rest": 0.6429,
+          "sensor": 0.40099
+        },
+        "care_count": 3,
+        "world_digest": "36818c8f6f2cdd99d375dfae0e3770166c88e6c91993e882d2712e635bb0e379"
+      },
+      "later_choice": {
+        "care_options": 1,
+        "new": [
+          [
+            "lived_form_affect_6b64ca8f7f7871a5",
+            "APPROACH"
+          ]
+        ],
+        "prior": false
+      },
+      "old_recruited_after_delay": [],
+      "prior_arm": "NONE",
+      "prior_offer": {
+        "care_sign_ref": "cue_957146973cabf5f0",
+        "id": "historical_work_care_concern_8d93b4f4b3e4f27c",
+        "location": "workshop",
+        "not_compulsory_conflict_or_resolution": true,
+        "project_refs": [
+          "work",
+          "care"
+        ],
+        "recipient_presence_ref": "presence:nadia:4",
+        "recipient_ref": "nadia",
+        "work_episode_ref": "personally_lived_genesis_episode_cd75cfc8384ad077"
+      },
+      "prior_recruited_after_delay": false,
+      "source": "CHILD",
+      "status": "PERFORMED"
+    },
+    {
+      "after": {
+        "body": {
+          "arousal": 0.32497,
+          "comfort": 0.656,
+          "illness": 0,
+          "language": 0,
+          "language_ceiling": 0.10181,
+          "motor": 0.17148,
+          "nutrition": 0.2256,
+          "pain": 0,
+          "regulation": 0.28066,
+          "rest": 0.6429,
+          "sensor": 0.40099
+        },
+        "care_count": 3,
+        "world_digest": "5986a2b03d7c7adc49032eedaaa4919408cad098a714a0db579c7ff78e9dc2fb"
+      },
+      "attempt": "WAIT",
+      "before": {
+        "body": {
+          "arousal": 0.32497,
+          "comfort": 0.656,
+          "illness": 0,
+          "language": 0,
+          "language_ceiling": 0.10181,
+          "motor": 0.17148,
+          "nutrition": 0.2256,
+          "pain": 0,
+          "regulation": 0.28066,
+          "rest": 0.6429,
+          "sensor": 0.40099
+        },
+        "care_count": 3,
+        "world_digest": "36818c8f6f2cdd99d375dfae0e3770166c88e6c91993e882d2712e635bb0e379"
+      },
+      "later_choice": {
+        "care_options": 1,
+        "new": [],
+        "prior": true
+      },
+      "old_recruited_after_delay": [],
+      "prior_arm": "FORMED",
+      "prior_offer": {
+        "care_sign_ref": "cue_957146973cabf5f0",
+        "id": "historical_work_care_concern_8d93b4f4b3e4f27c",
+        "location": "workshop",
+        "not_compulsory_conflict_or_resolution": true,
+        "project_refs": [
+          "work",
+          "care"
+        ],
+        "recipient_presence_ref": "presence:nadia:4",
+        "recipient_ref": "nadia",
+        "work_episode_ref": "personally_lived_genesis_episode_cd75cfc8384ad077"
+      },
+      "prior_recruited_after_delay": true,
+      "source": "NONE",
+      "status": "PERFORMED"
+    },
+    {
+      "after": {
+        "body": {
+          "arousal": 0.33547,
+          "comfort": 0.832,
+          "illness": 0,
+          "language": 0,
+          "language_ceiling": 0.10181,
+          "motor": 0.17148,
+          "nutrition": 0.2136,
+          "pain": 0,
+          "regulation": 0.28066,
+          "rest": 0.6369,
+          "sensor": 0.40099
+        },
+        "care_count": 4,
+        "world_digest": "d1670df984973f5853796448c9130f4a6a27581ba7504c2aa73f7105acee0f2e"
+      },
+      "attempt": "CARE",
+      "before": {
+        "body": {
+          "arousal": 0.32497,
+          "comfort": 0.656,
+          "illness": 0,
+          "language": 0,
+          "language_ceiling": 0.10181,
+          "motor": 0.17148,
+          "nutrition": 0.2256,
+          "pain": 0,
+          "regulation": 0.28066,
+          "rest": 0.6429,
+          "sensor": 0.40099
+        },
+        "care_count": 3,
+        "world_digest": "36818c8f6f2cdd99d375dfae0e3770166c88e6c91993e882d2712e635bb0e379"
+      },
+      "later_choice": {
+        "care_options": 1,
+        "new": [
+          [
+            "lived_form_affect_519a855c19f7fcbe",
+            "APPROACH"
+          ]
+        ],
+        "prior": true
+      },
+      "old_recruited_after_delay": [],
+      "prior_arm": "FORMED",
+      "prior_offer": {
+        "care_sign_ref": "cue_957146973cabf5f0",
+        "id": "historical_work_care_concern_8d93b4f4b3e4f27c",
+        "location": "workshop",
+        "not_compulsory_conflict_or_resolution": true,
+        "project_refs": [
+          "work",
+          "care"
+        ],
+        "recipient_presence_ref": "presence:nadia:4",
+        "recipient_ref": "nadia",
+        "work_episode_ref": "personally_lived_genesis_episode_cd75cfc8384ad077"
+      },
+      "prior_recruited_after_delay": true,
+      "source": "CHILD",
+      "status": "PERFORMED"
+    }
+  ],
+  "normal_optimized_equal": true,
+  "scope": "Actual H520/H13 sourcewise native test derivative. Optional adult work-care form and optional generic child-derived adult affect crossed. All worlds matched before later adult decision; prior work-care recruits after delay, new affect dormant until actual fresh independently unfinished child call; one controlled policy uses both current forms to elect own named CARE, other three WAIT. Actual child care count +1/comfort .656→.832 only joined arm; no subsequent child formation selected. No new owner implementation, no autonomous inference, no adult PYAT backfill. Post-freeze R88 evidence."
+}

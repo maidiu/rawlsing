@@ -1,0 +1,182 @@
+{
+  "base_manifest": "33a6e624aee6566aecf38a00ccd20ad5093f9b6be081f15c5cd42d51298bb923",
+  "base_db": "cef0a9502a5aa4f8cc56a71cff6356d66ec5e4b90dca1d81acd56db87a88d90d",
+  "common_source_cut": "17ee6e24803f265736b4deed90ffa731f35945fb",
+  "source_handoff": "https://github.com/maidiu/rawlsing/pull/1452#issuecomment-7440278929",
+  "ledger_sources": [
+    {
+      "cut": "9928a747bbedd0b9af9ac1b5c52a24b396b4aaac",
+      "path": "REMONT/SOROK/OPEN_DEFECTS.json",
+      "blob": "bb152cc626268bc96608d62a83a6656289ba9c0a"
+    },
+    {
+      "cut": "85e7166aeee3af25e59ebbb3b48115a498bcdc4a",
+      "path": "REMONT/SOROK/OPEN_DEFECTS.json",
+      "blob": "2f2944d6b7601a4354062fa8364cc7bc3dfe8d70"
+    }
+  ],
+  "records": [
+    {
+      "id": "REL:R87:REMONT:motive_recruitment_end_genesis",
+      "version": "085b5ac9753a2cfa00006310ec51d6b49e7e98e9f04845221cabc76077e6829b",
+      "identities": [
+        "SR-P004",
+        "SR-P011",
+        "SR-P012",
+        "SR-P022",
+        "SR-P023"
+      ],
+      "participants": 41,
+      "existing_transforms": 8,
+      "preview_version": "1965af47b6619ad5f6bb3908a2668c3925ff545314aff0552839ec270a156f0e",
+      "native_shared_transforms": 8,
+      "builder_correspondence": "CORRESPONDENCE:R87:B16:NEIGHBOR-A:NEI-A-R044.C02",
+      "reverse_actual": "ACTUAL-REL:R87:B16:conflict_to_activity",
+      "reverse_actual_route_verified": true
+    },
+    {
+      "id": "REL:R87:REMONT:adult_semantic_formation",
+      "version": "812b4858026d991cb3d496e9d644fb60323c5d3fde3e2e303f513185708a39d4",
+      "identities": [
+        "SR-P013",
+        "SR-P014"
+      ],
+      "participants": 18,
+      "existing_transforms": 5,
+      "preview_version": "6ab1ddbeff48b20e6123d9f00d3f9e69c30a6e37ebc60d80d8ea6a778641b42c",
+      "native_shared_transforms": 5,
+      "builder_correspondence": "CORRESPONDENCE:R87:MINE_B28_CONSTITUENT:CO-B:B-CO-R146.01",
+      "reverse_actual": "ACTUAL-REL:R87:B28:formative_adult_history_not_summary",
+      "reverse_actual_route_verified": true
+    },
+    {
+      "id": "REL:R87:REMONT:independent_relational_development",
+      "version": "0434852c43c66d11854192047e5fddf8e829383028d30198f44efe89adf70a34",
+      "identities": [
+        "SR-P006",
+        "SR-P015"
+      ],
+      "participants": 23,
+      "existing_transforms": 5,
+      "preview_version": "f47b4d1eff25d44420014902dc82c58e3a50ec97925c04d0a1cd197c169f8fb6",
+      "native_shared_transforms": 5,
+      "builder_correspondence": "CORRESPONDENCE:R87:REPRO:CO-A:CO-A-R59",
+      "reverse_actual": "ACTUAL-REL:R87:REPRO:plural_personal_care",
+      "reverse_actual_route_verified": true
+    },
+    {
+      "id": "REL:R87:REMONT:material_institutional_reproduction",
+      "version": "87a7356aca9afa0a07f6684b514cf6064d7ccd88cf1ad3bfac711f4729e647d6",
+      "identities": [
+        "SR-P005",
+        "SR-P016"
+      ],
+      "participants": 29,
+      "existing_transforms": 7,
+      "preview_version": "dd27d12f4abb95a28c07848a2f1c66553d1a5e2c1821ad780ba9787ec90855e1",
+      "native_shared_transforms": 7,
+      "builder_correspondence": "CORRESPONDENCE:R87:MINE_B28_CONSTITUENT:CO-A:CO-A-R90.C04",
+      "reverse_actual": "ACTUAL-REL:R87:B28:institutions_as_historically_reproduced_power",
+      "reverse_actual_route_verified": true
+    },
+    {
+      "id": "REL:R87:REMONT:embodied_enduring_material_significance",
+      "version": "6173177f0f3d512fb1aedcc33362fc8c3c04cfd68ac8b7ff032253774db4ed62",
+      "identities": [
+        "SR-P009",
+        "SR-P017"
+      ],
+      "participants": 24,
+      "existing_transforms": 5,
+      "preview_version": "74e577d7e79f51de4167813812520aa1a09f44f97b119621628a5cb02c20f3e3",
+      "native_shared_transforms": 5,
+      "builder_correspondence": "CORRESPONDENCE:R87:REPRO:CO-A:CO-A-R10",
+      "reverse_actual": "ACTUAL-REL:R87:REPRO:actual_exercise_maturation",
+      "reverse_actual_route_verified": true
+    },
+    {
+      "id": "REL:R87:REMONT:opacity_reflexive_reconstitution",
+      "version": "9fba02c71b45baf01237e6f0d6b7e3dcd21708d1c97a9be1980a9e7ec96e7820",
+      "identities": [
+        "SR-P018",
+        "SR-P019"
+      ],
+      "participants": 23,
+      "existing_transforms": 5,
+      "preview_version": "661b57c338c7a5cc2faecce9d0fbe0b2083277670cada8afaa7972bd1122d7bb",
+      "native_shared_transforms": 5,
+      "builder_correspondence": "CORRESPONDENCE:R87:MINE_B37_CONSTITUENT:CO-A:CO-A-R66.C01",
+      "reverse_actual": "ACTUAL-REL:R87:B37:historical_reorganization_and_scope_of_release",
+      "reverse_actual_route_verified": true
+    }
+  ],
+  "source_proposal_receipts": [
+    {
+      "id": "P004",
+      "archive_sha256": "7eb492eb9873a474e069515b3c28fca1d5d08f8468bc8baab24ce9057746dd8d",
+      "proposal_sha256": "253d47535cdfcdb8c7920c703889d4db7aa618b8a6b2acf1b48d48b2f5ef68ed",
+      "identity": "PROPOSAL:REMONT:SR-P004:COURSE_ATTRIBUTION_AND_MOTIVE_AFTERLIFE",
+      "preview_version": "e7603a585291d9e219c4649f2fc15d4c7db24fc76bc5e962f1c252dee28c37eb",
+      "participants": 17,
+      "exact_preview_match": true,
+      "disposable_append_idempotence_rollback": "PASS",
+      "qualification": "Original preview exercised; not separately installed or grade-promoted."
+    },
+    {
+      "id": "H11",
+      "archive_sha256": "a8392ee9af4c8c6b06fd73e0523476d7dbacef8047425f2113f322967b571e75",
+      "proposal_sha256": "32bb7ec882376882633d14df337f86ed88f4f62fdc739465b72cd4e502a44bae",
+      "identity": "PROPOSAL:H11:M2:R87:ACQUIRED_SELF_PROVISION_RECONFIGURES_DEPENDENCY",
+      "preview_version": "5f10a352150f377ddc75f8fb1e147af8eed6d8de03e2646c79fe7de2fe4454ac",
+      "participants": 41,
+      "exact_preview_match": true,
+      "disposable_append_idempotence_rollback": "PASS",
+      "qualification": "Original preview exercised; not separately installed or grade-promoted."
+    },
+    {
+      "id": "P023",
+      "published_comment": "https://github.com/maidiu/rawlsing/pull/1452#issuecomment-7439851052",
+      "original_preview_version": "bf86fcecb73aa825cc74ca48c50a83c5f61585267e5c142ced83f51a5292e369",
+      "participants": 15,
+      "exact_current_pins": true,
+      "original_body_unavailable": true
+    }
+  ],
+  "official_preview_arms": 6,
+  "disposable_apply_idempotence_rollback": 6,
+  "negative_controls_refused": 18,
+  "direct_before_after": [
+    3255,
+    3255
+  ],
+  "transforms_before_after": [
+    272,
+    272
+  ],
+  "context_memberships": "555 unchanged: no old rows lost or modified, no new membership-kind record",
+  "source_tables_conserved": true,
+  "conservation": {
+    "org_object": {
+      "before": 18492,
+      "after": 18498,
+      "loss": 0
+    },
+    "org_version": {
+      "before": 21452,
+      "after": 21458,
+      "loss": 0
+    },
+    "org_head": {
+      "before": 18492,
+      "after": 18498,
+      "loss": 0
+    },
+    "org_participant": {
+      "before": 48297,
+      "after": 48455,
+      "loss": 0
+    }
+  },
+  "integrity": "OK_FK0",
+  "scope": "Common contextual receiving only: no new transformation, direct correspondence, organism test, independent acceptance, changed defect grade, protected adoption or engineering dispatch. All historical negatives, authority and independent owner boundaries conserved. H-series candidate evidence is not R87 integration."
+}

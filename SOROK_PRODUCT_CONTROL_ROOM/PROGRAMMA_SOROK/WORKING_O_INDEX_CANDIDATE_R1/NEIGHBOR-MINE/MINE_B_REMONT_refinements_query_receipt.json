@@ -1,0 +1,23 @@
+{
+  "base_manifest_before_tool_patch": "4ea4e64fd4a7d49c7b4ccd8c035815e15ebcf6492faec017e2385d2bb828150c",
+  "db_sha256_unchanged_after_queries": "a3fe8a3b9693da486ee6af3ec72e945a1714a820d676b176acf64dd701c609b6",
+  "queries": {
+    "BUILD1.json": {
+      "exit": 0,
+      "sha256": "954538ce58705df723f06e86113c6977ef8d059223f818ebc68beea49959d595"
+    },
+    "BUILD2.json": {
+      "exit": 0,
+      "sha256": "df4b600530d2cf32ae2545a1e66576488c11b60e93204f1515733729504ee7c0"
+    },
+    "FRONTIER.json": {
+      "exit": 0,
+      "sha256": "8a30f2926e4183e847a56f69bcf4a4279b455e15d00c7ae96fb92f872ce4fd51"
+    },
+    "IMPACT.json": {
+      "exit": 0,
+      "sha256": "fbba9d5523772f4aec9f2d37cc6b8640d8bb407548b41091fc124ce60e585d43"
+    }
+  },
+  "note": "Cold CLI executed before packaging-only code change; identical graph DB. Exact internal correspondence and reverse-IMPACT checks for both records also executed."
+}

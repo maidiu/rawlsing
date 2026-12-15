@@ -1,0 +1,46 @@
+{
+  "round": "NAHAG_R2_BG20_NATIVE_CANDIDATE",
+  "base_common_head": "4c291f1b2f532a769e343a7ffbbde8d09ebdb436",
+  "prompt_amendment_commit": "5a9e51a1adb181e5fb184d1efe54ecc650d04f8f",
+  "source_graph": {
+    "drive": "https://drive.google.com/file/d/1_H187krDRJMq7Ae68rKNNFi2obEUvhE_/view",
+    "sha256": "f090133beb6371af74a84df4e4ccdf98ab35fbd7f4960604b58eb756c737224b",
+    "native_pins": 162,
+    "h48_source_definitions": 47,
+    "original_edges": 282
+  },
+  "native_append": {
+    "groups": 29,
+    "relations": 82,
+    "memberships": 262,
+    "objects": 373,
+    "exact_participant_pins": 640,
+    "existing_r20_context_memberships": 11,
+    "design_routes": 4,
+    "append_idempotence_rollback": 373,
+    "negative_refusals": 23,
+    "queries": 5,
+    "stale_edge_held": "PROPOSAL:NAHAG:R2:EDGE:b50ccfa0affb4c9bd3651acc766bff6cd5c0af4dafa827f4bbdb9c6d99ba94f5"
+  },
+  "revision": {
+    "id": "TRANSFORMATION:R87:ROUTINE:acquisition_beyond_seeded_projects",
+    "before": "4c68954c8d50856ddebf7f3c4c79f411e1bd440ccdf04194b23a035f6e6f2716",
+    "after": "ce8c3f17c3de91d0a5a9c71ea66460b12bc6ac0952f1d385b86d5c69b9f51bda",
+    "grade_and_adequacy_unchanged": true,
+    "independent_source": "https://github.com/maidiu/rawlsing/pull/1459#issuecomment-7490340806",
+    "source_sha256": "925d3ea9a0581b4f4c07244e57cf64fd3397829cac102324d5a0ed7440c78e6d",
+    "scope": "Historical R3 controlled ranking discriminator; retain existing residual, reuse narrow ranker rather than arbitrary first-match; actual independent formation and recurring activity not proven."
+  },
+  "conservation": {
+    "identities": 272,
+    "joined": 104,
+    "bounded_local": 83,
+    "partial": 85,
+    "direct": 3255,
+    "not_direct": 343,
+    "source_tables": 14,
+    "all_prior_versions_participants_cas_retained": true,
+    "integrity": "OK_FK0"
+  },
+  "qualification": "Native proposal organization, one bounded evidence-qualified judgment refinement. BG20 independent R14 starting cut and R15-R18 transitions only; no independent R19/R20 or NAHAG successor acceptance, no new whole-organism execution, no protected receiving. Existing holds conserved. HQ_CURRENTNESS_HOLD: full task/lease/owner/paired reconciliation absent. Hosted and other-account replay unverified."
+}

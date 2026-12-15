@@ -1,0 +1,97 @@
+{
+  "schema": "NAHAG_R61_NATIVE_RECEIVING_SUMMARY_V1",
+  "state": "LOCALLY_EXECUTED_SEED17_PASS__SECOND_OUTPUT_TUPLE_IDENTICAL_COLD_CHECK_TIMEOUT",
+  "base": {
+    "manifest": "4cfc2ce18ceb892810756845ba6c9be4ff39cea56fa1793d7954a7a498fbeabe",
+    "db": "a3ae4f5c15041af5ecbd7c46503959766c47ee7826667ef97e519cc6ba6823fc",
+    "archive_sha256": "e1d8fc4c125cba85e6c7efe105f5af06975d6a77f2ee992a3d04b63e19fcdff4"
+  },
+  "output": {
+    "manifest": "a9318ab48301dbaddec0d4838db98c172b418066ec54aaeca30e4e270abb82e9",
+    "db": "239e4f38e41e1569ad3e70ae831d20f6924f5100a044ba46017c50d110b3aad7",
+    "receipt": "10874f083b0e62cd24d7c39ce7fdd724b3bc18399f364c9a7e3a315bad6bc0ef",
+    "payloads": 1391,
+    "apply_sha256": "214477e77fb13c86377a09d4f408523f59b8e08b3172e4fbc0ab21f744dbd47c",
+    "archive_sha256": "ae041b63233e97420eeef5a9d1fa196b73f4923bf5e105f54e80f95614a39b76",
+    "archive_bytes": 207627055
+  },
+  "source": {
+    "plan_blob": "d5bbba7dfe1f54264f879720a708e4b6e09351d8",
+    "plan_sha256": "17ff1d1427516f163161bc941bb50791f74a261a144e6d907b59a0b20ad37f24",
+    "generator_blob": "e802121f71b54099408e717d29e338752b60de96",
+    "generator_sha256": "c9c91ea37febf9ee331535119f3692a8899780ebca893e67926b8bbf4f9cd49a"
+  },
+  "counts": {
+    "transformations_revised": 9,
+    "navigation_revised": 45,
+    "ruh_membership_rebounds": 13,
+    "versions": 25875,
+    "participants": 83770,
+    "objects": 19937,
+    "new_versions": 54,
+    "new_participants": 357,
+    "historical_bindings_conserved": 349,
+    "source_tables": 14,
+    "stale_refusals": 54,
+    "rollback_repeat": 54,
+    "direct": 3255,
+    "uncompared": 343,
+    "distribution": {
+      "joined_interconstitution": 104,
+      "bounded_local_realization": 83,
+      "partial": 85
+    },
+    "grade_promotions": 0
+  },
+  "decisions": {
+    "B20:motif": "7d8abc3ac7e1d4635c2491a8e7299b6602ec0dc71b5d66f34ef3c5911de60fc3",
+    "MINE_B24:relation_object_higher_order": "ed606922635a467162cf6413543cd482f730863d96d6de00d7d82128f08f8000",
+    "MINE_B41:contextual_partition_and_higher_order_relations": "8525368aae5f793c9235d5df81d23d050020b285b3ab187d44d778e279b0f549",
+    "MINE_B41:temporal_retention_refunction_and_opposed_courses": "32b05184e5fc5471c6259bfe93a614be8fa4c4fe5634cdcbf65bd73aacf058c4",
+    "MINE_B40:historical_manner_and_plural_causes": "933c7483ab05b559639481c63948f8002d63e0ffe1a631f47de23097e6a46c35",
+    "MINE_B35:ordinary_noninstrumental_activity_and_open_ends": "7653a22d5ca90da2174dc33839d854cb99f243613bdf68779025a2fd982b8718",
+    "MINE_B29:ordinary_intervals_distinct_processes": "97e2bd75fb2798a774e94bccc20ee891e1b3c916e72c62be5e98462531e03a5c",
+    "MINE_B31:collective_procedure_and_actor_independence": "f3598b87a1763a61d4ccc7f001f61b1321a4fb71f9abd1fa701d2bc55c3659a3",
+    "MINE_B36:particular_other_models_and_retrospective_understanding": "1eb24e19cba001fe97b9c47f8c46e58d7f4834a1a520bcf5a291fd7a91276926"
+  },
+  "ruh": {
+    "source_revision": "RUH_NATIVE_R1",
+    "affected_movements": [
+      "RUH-03",
+      "RUH-05",
+      "RUH-08",
+      "RUH-09",
+      "RUH-10",
+      "RUH-12",
+      "RUH-13",
+      "RUH-15",
+      "RUH-16",
+      "RUH-17",
+      "RUH-22"
+    ],
+    "prior_pins_retained": true,
+    "strategic_hypothesis_edges": "NO_CHANGE",
+    "later_28_proposals": "HELD"
+  },
+  "scope": "Seed17 complete local native transaction and cold queries. Seed31 timed out after exact DB/manifest/receipt output, do not claim second cold pass; archive not yet emitted. R2u 41 source payloads and six paired digests authenticated, 14 regression log executions inspected; detached native not independently rerun. HB source-read and extracted evidence distinguished. No current C/HB joined execution or grade/selection/authority change. R45 selected. C5/MUST-018 slow consumer remains HOLD, R2u Stage R only. Existing author custody; raw B bank remains authorized Drive only. Separate local packaging completed, CRC and exact member set verified; prior seed31 timeout unchanged. Duplicate Drive publication held.",
+  "carrier": {
+    "commit": "21acba06bb510ca2b08a10b899e457aa7c02c55a",
+    "run": 49038920732,
+    "state": "QUEUED_AT_INSPECTION",
+    "scope": "Permanent exact local known-output replay; R60 carrier strengthened with expected output guard; no hosted success claim."
+  },
+  "hosted_readback": {
+    "state": "HOSTED_EXACT_REPLAY_PASS_AND_ARTIFACT_AUTHENTICATED",
+    "carrier": "21acba06bb510ca2b08a10b899e457aa7c02c55a",
+    "run": 49038920732,
+    "job": 150840373276,
+    "artifact": 16644977911,
+    "archive_sha256": "ae041b63233e97420eeef5a9d1fa196b73f4923bf5e105f54e80f95614a39b76",
+    "archive_bytes": 207627055,
+    "manifest": "a9318ab48301dbaddec0d4838db98c172b418066ec54aaeca30e4e270abb82e9",
+    "db": "239e4f38e41e1569ad3e70ae831d20f6924f5100a044ba46017c50d110b3aad7",
+    "receipt": "10874f083b0e62cd24d7c39ce7fdd724b3bc18399f364c9a7e3a315bad6bc0ef",
+    "payloads": 1391,
+    "verification": "Raw R61_EXACT_REPLAY_PASS log and actual downloaded archive; full member set, CRC, all payload sizes and hashes, DB integrity and FK checks passed. Hosted different-seed full replay resolves prior second-local-cold-check timeout; previous timeout remains historical. R45 selection unchanged."
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "kind": "NAHAG_R51_NATIVE_CANDIDATE_RECEIVING_REPLAY",
+  "predecessor": {
+    "manifest": "9bba2968f3eac314fc2dedba306605cf02a03f6b0eda78b98f0002c40b0af5fa",
+    "archive": "c79c2e83422cdd692fa8dd73c312a7296841e9215d586191389495d3ae50d177",
+    "carrier_commit": "f85151babfd57b34980c14115b14769cd9db7f61",
+    "replay_verified_run": 48926619398
+  },
+  "inputs": [
+    {
+      "name": "apply_r51.py",
+      "bytes": 27024,
+      "sha256": "7499b54670666aae8cb3d160b292ecfad69a77a3effdbfa75325fb089f918cd0",
+      "blob": "79bddd26a7bfd5f4967436870cfe826ef682c67c"
+    },
+    {
+      "name": "NAHAG_R51_receipt.json",
+      "bytes": 146248,
+      "sha256": "764f0086d8f3acaa66876b2a0b3d946c780ffc33d1602fed6e101dd9586d5dc1",
+      "blob": "b4dbcc8d18da860bee5380c196620b3ae00ee63a"
+    },
+    {
+      "name": "MINE_B_R2K_RECIPROCAL_VALUATION_EXECUTED.zip",
+      "bytes": 47796,
+      "sha256": "c5b7f99c985ed7b5015117795274020fad4583cfd8d0219ffa0532066bdb94f5",
+      "blob": "19f9db3d7446610aba4ee5344aa887c8f7bc8318"
+    },
+    {
+      "name": "MINE_B_R2L_RECIPROCAL_GENERATIVITY_EXECUTED.zip",
+      "bytes": 20701,
+      "sha256": "7a8eadff3796f24c6e5b43b1b14c598c29addd2772331c246e9c1a32473c5234",
+      "blob": "41847106235986615dd46b29fd3b34f460029351"
+    },
+    {
+      "name": "MINE_B_R2M_HISTORICAL_ECONOMY_EXECUTED.zip",
+      "bytes": 33109,
+      "sha256": "8b1b8faf27928f7935b23f5c2c3d89e37a563a4a8b0197dc6cf765f8362a95ed",
+      "blob": "bb0b400e288117c0bcf5d5f47021b61555ecc325"
+    }
+  ],
+  "runtime": {
+    "python": "3.13.5",
+    "sqlite": "3.46.1",
+    "zlib": "1.3.1"
+  },
+  "output": {
+    "archive_sha256": "761357d5e29906d27356a988ee3a31b8593607653cf0bcdf19456f6822ed9fd7",
+    "archive_bytes": 205703479,
+    "manifest_sha256": "9fe34a0db6ef3ef09245c0a42a107dcf7fbce5a317b94fccd8d79354b536849a",
+    "db_sha256": "a8a4e10341af69ac276e8ec6049de958c3f05b621cd31c2d9a7dfdd688990cb2",
+    "db_bytes": 161398784,
+    "payloads": 1366
+  },
+  "scope": "Exact native receiving candidate; B detached archives authenticated, M1 attributed exact detached execution/source inspected, HA/HB extracted source-only. No current join or grade promotion."
+}

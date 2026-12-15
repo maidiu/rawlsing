@@ -1,0 +1,35 @@
+{
+  "state": "HOSTED_NATIVE_EXECUTED_AND_RAW_ARTIFACT_AUTHENTICATED",
+  "run": 49049653808,
+  "job": 150875375971,
+  "artifact": 16649388814,
+  "archive_sha256": "690f894f1886120288cf6c30b72d2345cf2c0bfb60f070bbd6bd131cddf088a5",
+  "archive_bytes": 208343617,
+  "manifest": "5b374af730dcd557e03c1a420470623ad140b9b8741cae74180f6d0ed56bc74f",
+  "db": "a8b4b5a8e95acd2eac0af36db0e83bbcfc4e05165d7b818215247f5db9058187",
+  "receipt": "0a2511e09aa64c161e7cd43a93edcb0d3e3673f061edd58fc1865d3e81f49218",
+  "apply_sha256": "7af43b49a413cb0edafc326baab60c00f90bafd2dd2327b8f184efae51669639",
+  "payloads": 1402,
+  "counts": {
+    "transformations": 8,
+    "navigation": 32,
+    "versions": 26071,
+    "participants": 84768,
+    "objects": 19965,
+    "historical_bindings": 234,
+    "source_tables": 14,
+    "ruh_rebounds": 7,
+    "grade_promotions": 0
+  },
+  "decisions": {
+    "B17:preproject": "19f9cdaff6bb6d33373736d242cddf814aeb8e19c8c415231c6bebe3075e7c1c",
+    "MINE_B26:nutrition_and_actual_food": "4ee92fa4e3a8ec18d463ff56147cb310053a7e3afcd6bee2b86d4841be41c283",
+    "B16:institutional_inquiry": "485cd93ac1d0f3ba1c3b5c68412e7fd5eb6677f4f405affb8829634459bd2e54",
+    "B17:notice": "eebe72909d484e4e4122b386afd44025b62d0c4dc93eba4924122d47aa228a00",
+    "MINE_B30:generic_semantic_admission": "eb788f014be6bab26a6a3df593ee827dee66c0b90c7cecb8b1bd92feb17cd56b",
+    "B18:affect": "5d41b3cb712df77c539da94a47475ee2db1304d974e5c13445f50333a89b6c82",
+    "B18:private": "98e54cd9b59e5270ad519b8093dee4dd481a3af49d7924794fe68800ad254758",
+    "B19:self": "707ed61414930eee12f208e0e124b05fe8784c4aa2e0c0ebc7c1ee2f83aa550f"
+  },
+  "scope": "Raw hosted R65 PASS, outer/inner archive CRC, all 1402 manifest members independently hash/size authenticated and DB integrity/FK0. R2 exact replay raw log also PASS, no separate R2 artifact download. No grade or selected change."
+}

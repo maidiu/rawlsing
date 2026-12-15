@@ -1,0 +1,116 @@
+{
+  "round": "NAHAG_R2_R34_OPERATIVE_RESIDUAL_REDUCTION_20261208",
+  "base_head": "618aa173f5583c670d82aa2873193f52fd2fe76a",
+  "base_manifest": "04ca14e9376be53193ce2991cdcd18694a6d76c095b9f5692b671bf616a34f04",
+  "counts": {
+    "transformation_revisions": 20,
+    "context_records": 4,
+    "new_org_objects": 39,
+    "edge_reconciliations": 75,
+    "exact_new_participants": 635,
+    "org_proposal_transactions": 114,
+    "negative_refusals": 134,
+    "total_new_versions": 134,
+    "queries": 4,
+    "divergent_pins": 0,
+    "direct": 3255,
+    "uncompared": 343,
+    "distribution": {
+      "joined_interconstitution": 104,
+      "bounded_local_realization": 83,
+      "partial": 85
+    },
+    "whole_transformations_closed": 0
+  },
+  "conservation": {
+    "prior_versions": 23854,
+    "prior_participants": 70093,
+    "source_tables": 14,
+    "all_prior_versions_participants_cas_conserved": true,
+    "integrity": "OK_FK0"
+  },
+  "sources": [
+    {
+      "id": "C11",
+      "url": "https://github.com/maidiu/rawlsing/pull/1452#issuecomment-7509987933",
+      "payloads": 7,
+      "sha256": "7c6f06f6ca82ea683cb93959fa2142fdd9c48fe4efcf5386381a3a71095cf7ca"
+    },
+    {
+      "id": "C12",
+      "url": "https://github.com/maidiu/rawlsing/pull/1452#issuecomment-7521711256",
+      "payloads": 66,
+      "sha256": "243ad938916056719c342fa03764bfeb46534f171af6221a0908efe6fd74ddcb"
+    },
+    {
+      "id": "AG89",
+      "url": "https://github.com/maidiu/rawlsing/pull/1452#issuecomment-7521509942",
+      "payloads": 411,
+      "sha256": "ac03f8ece3cf020a522b36ba8ee33ac45e148048e93a452bcee1c65d689d6aeb"
+    },
+    {
+      "id": "AG91",
+      "url": "https://github.com/maidiu/rawlsing/pull/1452#issuecomment-7521781004",
+      "payloads": 465,
+      "sha256": "a637c6d54522cf923952743876ec04a61e8e803c0ee631dc038d04acaaaf575b"
+    },
+    {
+      "id": "HB83",
+      "url": "https://github.com/maidiu/rawlsing/pull/1452#issuecomment-7510042043",
+      "payloads": 8,
+      "sha256": "6b0f693f617e1d9ac7b7b0fe842358a23a0fe3ceb3d4ef17e80172ea8eedd99b"
+    },
+    {
+      "id": "HB120",
+      "url": "https://github.com/maidiu/rawlsing/pull/1452#issuecomment-7521675587",
+      "payloads": 397,
+      "sha256": "c07044a4ee6c204575e5a0fffc0cc41c482561f0ffdb31f5f7db3fc1dde4c9e8"
+    }
+  ],
+  "A_execution": {
+    "organism_reruns": 0,
+    "paired_archived_output_matches": 15,
+    "native_normal_and_optimized_replays": "BYTE_IDENTICAL"
+  },
+  "operative_work": {
+    "named_bounded_retirement_references": 21,
+    "not_distinct_completed_functions": true,
+    "shared_HB_work_ids": 18,
+    "principle": "Exact prior payloads and every unadjudicated constraint retained; bounded detached election, feedback, cross-period material and saturated historical source machinery need not be rebuilt. Same-operation positive determination remains open."
+  },
+  "publication": {
+    "archive_sha256": "ffce7e8bae67b7d8f4055738ef07ac39827acd373f09a9d15a205e7475a64f30",
+    "manifest_sha256": "94a7464121b7dfb7baa9a8c69eb3bce003d3ad93a0ea0446cfed3659093fd8da",
+    "db_sha256": "2a837d97cd1ec1f6b711f07455ac0cbc26da3b613209b69d8bda23a8779f2fa2",
+    "bytes": 139289463,
+    "payloads": 1293,
+    "parts": [
+      {
+        "url": "https://drive.google.com/file/d/1LcGCJYsvAD4tQpew2s5H0pkgOycgIkKO/view",
+        "id": "1LcGCJYsvAD4tQpew2s5H0pkgOycgIkKO",
+        "bytes": 55000000,
+        "sha256": "fe528887345392196ce2afdb389d99d02b4d4450d01e4fe04951fa0064ab7681"
+      },
+      {
+        "url": "https://drive.google.com/file/d/1WJ5wZMcizf5W_wol_nRfjNJzleOSVfak/view",
+        "id": "1WJ5wZMcizf5W_wol_nRfjNJzleOSVfak",
+        "bytes": 55000000,
+        "sha256": "8919cd54d88a8c75b7345dc8a2a5561912a2bed75ed7c12ec3e9334f4f4902bf"
+      },
+      {
+        "url": "https://drive.google.com/file/d/1IDt_4ZqhBWA9cc8YhPzH_gOoKXJ_D_1W/view",
+        "id": "1IDt_4ZqhBWA9cc8YhPzH_gOoKXJ_D_1W",
+        "bytes": 29289463,
+        "sha256": "f6731fe5e48c5cd91024930ffcafa3a4f289d8d33cfcbe5a4fe8bce4b26076c0"
+      }
+    ],
+    "carrier": "5585eef05ee56e8e0d47c768e85314ebf54c55f1",
+    "index_path": "SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R34/REPLAY.json",
+    "index_blob": "b924f3925a25331f3ee25ec37eacab31688b6890",
+    "replay_input_sha256": "79f133da22d5f77cbeae9db4ca8cef3063149ca6193eecbc1a392b1eaa894835",
+    "replay_input_drive": "https://drive.google.com/file/d/1ki7ldoEe_ARdm4Z8Vnmj1-tvPwdeOFKe/view",
+    "readback": "TWO_BYTE_IDENTICAL_NORMAL_OPTIMIZED_LOCAL_REPLAYS__MULTIPART_DRIVE_METADATA_SIZE_SHA256_MATCH",
+    "hosted": "UNVERIFIED"
+  },
+  "limits": "No A fresh organism run; author execution attributed. No owner/protected acceptance, grade promotion, empirical/live qualification, full current convergence or hosted replay claim. Fleet steering direct Drive URL unavailable; exact user GitHub differentiated role retrieved. HQ_CURRENTNESS_HOLD."
+}
