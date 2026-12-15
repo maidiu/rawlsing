@@ -934,7 +934,50 @@ def ordinary_object_state(world,obj):
     return prior
 
 
+def ordinary_object_state_at(world,obj,clock):
+    """Replay one already committed ordinary state at an earlier clock.
+
+    Used only to requalify an exact historical material opening receipt.
+    The complete object history remains validated by ordinary_object_state;
+    no parallel cache or alternate history is introduced.
+    """
+    if type(clock) is not int or not -1<=clock<=world['clock']:
+        raise ValueError('INVALID_ORDINARY_OBJECT_HISTORY_CLOCK')
+    if ordinary_object_state(world,obj) is None:return None
+    c=_ordinary_contract(world,obj)
+    start=obj.get('created_clock',-1) if 'ordinary_product_origin' in obj else -1
+    if clock<start:return None
+    state=_ordinary_initial(c)
+    for row in obj.get('ordinary_handling_history',[]):
+        if row['clock']>clock:break
+        state=copy(row['after'])
+    return state
+
+
 ORDINARY_STATE_CONSTRAINTS=frozenset(('location','surface','face','marked','mark_form'))
+
+
+def ordinary_object_state_matches(state,clause):
+    """Pure predicate over one already replayed ordinary object state.
+
+    This is the same local state comparison used for current action-site
+    feasibility and for conserving an exact historical opening snapshot.
+    It does not identify who changed the object or infer any actor's knowledge.
+    """
+    if (type(state) is not dict or type(clause) is not dict
+            or not all(k in state for k in ('location','surface','face'))):return False
+    if 'location' in clause and state['location']!=clause['location']:return False
+    if 'surface' in clause and state['surface']!=clause['surface']:return False
+    if 'face' in clause and state['face']!=clause['face']:return False
+    marks=state.get('marks')
+    if marks is None:mark_list=[]
+    elif (type(marks) is not list or type(state.get('face')) is not int
+            or not 0<=state['face']<len(marks) or any(type(x) is not list for x in marks)):
+        return False
+    else:mark_list=marks[state['face']]
+    if 'marked' in clause and bool(mark_list)!=clause['marked']:return False
+    if 'mark_form' in clause and clause['mark_form'] not in mark_list:return False
+    return True
 
 
 def ordinary_object_state_clause_valid(world,clause):
@@ -987,16 +1030,7 @@ def ordinary_object_state_condition(world,location,clause):
     state=ordinary_object_state(world,obj)
     if state is None:return ('UNKNOWN','NO_QUALIFIED_ORDINARY_OBJECT')
     if state['location']!=location:return ('NOT_MET','REQUIRED_ORDINARY_OBJECT_ELSEWHERE')
-    if 'location' in clause and state['location']!=clause['location']:
-        return ('NOT_MET','ORDINARY_OBJECT_STATE_MISMATCH')
-    if 'surface' in clause and state['surface']!=clause['surface']:
-        return ('NOT_MET','ORDINARY_OBJECT_STATE_MISMATCH')
-    if 'face' in clause and state['face']!=clause['face']:
-        return ('NOT_MET','ORDINARY_OBJECT_STATE_MISMATCH')
-    marks=state['marks'][state['face']] if 'marks' in state else []
-    if 'marked' in clause and bool(marks)!=clause['marked']:
-        return ('NOT_MET','ORDINARY_OBJECT_STATE_MISMATCH')
-    if 'mark_form' in clause and clause['mark_form'] not in marks:
+    if not ordinary_object_state_matches(state,clause):
         return ('NOT_MET','ORDINARY_OBJECT_STATE_MISMATCH')
     return ('MET','ACTUAL_ORDINARY_OBJECT_STATE')
 
