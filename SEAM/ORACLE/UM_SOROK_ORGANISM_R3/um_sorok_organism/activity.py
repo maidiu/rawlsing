@@ -365,7 +365,9 @@ def ordinary_vocal_context_probe(c,access):
     return None
 
 
-def possible_ordinary_context_transfers(actor,experience,event_ref):
+def possible_ordinary_context_transfers(actor,experience,event_ref,*,world=None):
+    from .social_vocal_development import _vocal_practice_view
+    actor=_vocal_practice_view(actor,world)
     from .psychic_genesis import _own_vocal_episode
     own=_own_vocal_episode(actor,experience,event_ref)
     if own is None:return []

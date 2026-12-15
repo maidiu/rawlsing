@@ -143,6 +143,11 @@ class RemuneratedCulturalCourse(unittest.TestCase):
                 if stage.get('wagecare') or stage.get('reverse_formation'):
                     if reverse and not stage.get('reverse_formation'):return {'task':task,'candidates':[]}
                     rows=p.get('historically_possible_work_care_concerns',[]);stage['wagecare_offers']=deepcopy(rows)
+                    for offer in rows:
+                        self.assertTrue(offer['id'].startswith('world_backed_remunerated_work_care_'))
+                        self.assertNotIn('objective_remunerated_acquisition',offer)
+                        self.assertNotIn('local_source_ref',offer)
+                        self.assertNotIn('claim_digest',offer)
                     if mode in ('wagecare_decline','wagecare_unpaid','wagecare_reverse_decline'):return {'task':task,'candidates':[]}
                     q,=rows;self.assertEqual(q['remunerated_singing_course']['kind'],'REMUNERATED_SINGING')
                     tendencies=[{'action':'SING','polarity':'WITHHOLD'},{'action':'CARE','polarity':'APPROACH'}]
@@ -594,6 +599,42 @@ class RemuneratedCulturalCourse(unittest.TestCase):
                     extra=deepcopy(aa);extra['projects'].append({'id':'other-care','object':'Other actual concern','means':['CARE'],'addressed_party_ref':'c','status':'active'})
                     ww=r.ledger.world()[1]
                     if not carewithhold:self.assertIn('wage-care',{f['id'] for f in compose(materialize(extra,ww),actor_access(extra,ww)).recruited})
+                    from um_sorok_organism.historical_work_care import qualified_recurrent_work_care_refs
+                    from um_sorok_organism.historical_formation import historical_form_standing,world_qualified_formation_view
+                    f=aa['forms']['wage-care'];receipt=b['objective_remunerated_acquisition'];source=receipt['contribution']
+                    self.assertEqual(source['amounts'],{k:b['work']['received_payment_amounts'][k] for k in ('paid','due','unpaid')})
+                    self.assertIn(b['id'],qualified_recurrent_work_care_refs(ww,aa))
+                    self.assertTrue(historical_form_standing(world_qualified_formation_view(ww,aa),f))
+                    self.assertTrue(historical_form_standing(aa,f))
+                    saved=(deepcopy(aa),deepcopy(ww))
+                    for fault in ('payment','allocation','contract','care'):
+                        bad=deepcopy(ww)
+                        if fault=='payment':bad['cues']=[q for q in bad['cues'] if q['id']!=source['payment_sign_ref']]
+                        elif fault=='allocation':bad['historical_time_allocations']=[q for q in bad['historical_time_allocations'] if q['id']!=source['allocation_ref']]
+                        elif fault=='contract':bad['public_history']=[q for q in bad['public_history'] if q.get('institutional_policy_ref')!=source['contract_ref']]
+                        else:bad['public_history']=[q for q in bad['public_history'] if q.get('primary_occurrence_cue_ref')!=b['care']['own_sign_ref']]
+                        self.assertEqual(bad['accounts'],ww['accounts'])
+                        self.assertEqual(bad['material_claims'],ww['material_claims'])
+                        refs=qualified_recurrent_work_care_refs(bad,aa)
+                        self.assertNotIn(b['id'],refs,fault)
+                        self.assertTrue(work_care_standing(aa,b),fault)
+                        self.assertFalse(work_care_standing({**aa,'qualified_recurrent_work_care_refs':refs},b),fault)
+                        if fault=='payment':
+                            # The invalid copied world cannot be used to prove
+                            # ordinary activity independence. MINE R95 found
+                            # the native world owner refuses this wage claim.
+                            try:altered=compose(materialize(extra,bad),actor_access(extra,bad))
+                            except ValueError as exc:
+                                self.assertEqual(str(exc),'R19_UNQUALIFIED_REMUNERATED_WAGE_PROVENANCE')
+                            else:
+                                self.assertNotIn('wage-care',{q['id'] for q in altered.recruited})
+                                original=compose(materialize(extra,ww),actor_access(extra,ww))
+                                def ordinary(s):
+                                    return [(q.get('project_id'),q.get('grounds_status')) for o in s.candidate_actions if o.get('action')=='SING'
+                                            for q in o.get('practical_alternatives',[]) if q.get('grounds_status')=='AVAILABLE_SINGLE_PROJECT_COURSE']
+                                self.assertEqual(ordinary(altered),ordinary(original))
+                    self.assertEqual((aa,ww),saved)
+                    self.assertIn(b['id'],qualified_recurrent_work_care_refs(ww,aa))
                 if mode in ('wagecare_withhold','wagecare_both'):
                     from um_sorok_organism.prospective_course_selection import prospective_course_packet
                     from um_sorok_organism.release_course_election import resolve_ordinary_own_course_election

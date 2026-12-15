@@ -105,7 +105,7 @@ def validate_activity_priority(value):
     return value
 
 
-def admit(actor,experience,event_ref,candidates,*,issued_trial=None,issued_relation_revisions=(),issued_lived_affects=(),issued_course_affect_revisions=(),issued_related_self=(),issued_received_courses=(),issued_affective_motifs=(),issued_aggregate_practice_sources=(),issued_ordinary_course_end_bases=(),issued_ordinary_course_takeups=(),issued_co_regulation=(),issued_plural_care=(),issued_reopened_care=(),issued_co_regulation_revision=(),issued_exercised_coregulation_sources=(),issued_vocal_livelihood_sources=(),issued_vocal_reproduction_sources=(),issued_material_cultural_interactivity=(),issued_material_cultural_reconstitutions=(),issued_statement_methods=(),issued_statement_method_applications=(),issued_statement_method_uses=(),issued_contextual_meanings=(),issued_recurrent_formations=(),issued_symbolic_recognitions=(),issued_symbolic_participations=(),issued_recurrent_work_care=(),issued_work_care_obstructions=(),issued_care_explorations=(),vocal_world=None):
+def admit(actor,experience,event_ref,candidates,*,issued_trial=None,issued_relation_revisions=(),issued_lived_affects=(),issued_course_affect_revisions=(),issued_related_self=(),issued_received_courses=(),issued_affective_motifs=(),issued_aggregate_practice_sources=(),issued_ordinary_course_end_bases=(),issued_ordinary_course_takeups=(),issued_co_regulation=(),issued_plural_care=(),issued_reopened_care=(),issued_co_regulation_revision=(),issued_exercised_coregulation_sources=(),issued_vocal_livelihood_sources=(),issued_vocal_reproduction_sources=(),issued_material_cultural_interactivity=(),issued_material_cultural_reconstitutions=(),issued_statement_methods=(),issued_statement_method_applications=(),issued_statement_method_uses=(),issued_contextual_meanings=(),issued_recurrent_formations=(),issued_symbolic_recognitions=(),issued_symbolic_participations=(),issued_recurrent_work_care=(),issued_remunerated_work_care=None,issued_work_care_obstructions=(),issued_care_explorations=(),vocal_world=None):
     """Atomic actor-owned admission; an issued trial cannot become its own motive.
 
     Preserve R3's one actual trial recorder and R13/R18's separate issuer
@@ -223,7 +223,7 @@ def admit(actor,experience,event_ref,candidates,*,issued_trial=None,issued_relat
             candidates=[{'kind':'RECORD_POSSIBLE_END_TRIAL',
                          'trial':copy(issued_trial)}]+candidates
     candidate_actor=copy(actor)
-    result=_admit_in_place(candidate_actor,experience,event_ref,candidates,issued_relation_revisions=issued_relation_revisions,issued_lived_affects=issued_lived_affects,issued_course_affect_revisions=issued_course_affect_revisions,issued_related_self=issued_related_self,issued_received_courses=issued_received_courses,issued_affective_motifs=issued_affective_motifs,issued_aggregate_practice_sources=issued_aggregate_practice_sources,issued_ordinary_course_end_bases=issued_ordinary_course_end_bases,issued_ordinary_course_takeups=issued_ordinary_course_takeups,issued_exercised_coregulation_sources=issued_exercised_coregulation_sources,issued_vocal_livelihood_sources=issued_vocal_livelihood_sources,issued_vocal_reproduction_sources=issued_vocal_reproduction_sources,issued_material_cultural_interactivity=issued_material_cultural_interactivity,issued_material_cultural_reconstitutions=issued_material_cultural_reconstitutions,issued_statement_methods=issued_statement_methods,issued_statement_method_applications=issued_statement_method_applications,issued_statement_method_uses=issued_statement_method_uses,issued_contextual_meanings=issued_contextual_meanings,**({'issued_recurrent_formations':issued_recurrent_formations} if issued_recurrent_formations else {}),**({'issued_symbolic_recognitions':issued_symbolic_recognitions} if issued_symbolic_recognitions else {}),**({'issued_symbolic_participations':issued_symbolic_participations} if issued_symbolic_participations else {}),**({'issued_recurrent_work_care':issued_recurrent_work_care} if issued_recurrent_work_care else {}),**({'issued_work_care_obstructions':issued_work_care_obstructions} if issued_work_care_obstructions else {}),**({'issued_care_explorations':issued_care_explorations} if issued_care_explorations else {}))
+    result=_admit_in_place(candidate_actor,experience,event_ref,candidates,**({'vocal_world':vocal_world} if vocal_world is not None else {}),**({'issued_remunerated_work_care':issued_remunerated_work_care} if issued_remunerated_work_care is not None else {}),issued_relation_revisions=issued_relation_revisions,issued_lived_affects=issued_lived_affects,issued_course_affect_revisions=issued_course_affect_revisions,issued_related_self=issued_related_self,issued_received_courses=issued_received_courses,issued_affective_motifs=issued_affective_motifs,issued_aggregate_practice_sources=issued_aggregate_practice_sources,issued_ordinary_course_end_bases=issued_ordinary_course_end_bases,issued_ordinary_course_takeups=issued_ordinary_course_takeups,issued_exercised_coregulation_sources=issued_exercised_coregulation_sources,issued_vocal_livelihood_sources=issued_vocal_livelihood_sources,issued_vocal_reproduction_sources=issued_vocal_reproduction_sources,issued_material_cultural_interactivity=issued_material_cultural_interactivity,issued_material_cultural_reconstitutions=issued_material_cultural_reconstitutions,issued_statement_methods=issued_statement_methods,issued_statement_method_applications=issued_statement_method_applications,issued_statement_method_uses=issued_statement_method_uses,issued_contextual_meanings=issued_contextual_meanings,**({'issued_recurrent_formations':issued_recurrent_formations} if issued_recurrent_formations else {}),**({'issued_symbolic_recognitions':issued_symbolic_recognitions} if issued_symbolic_recognitions else {}),**({'issued_symbolic_participations':issued_symbolic_participations} if issued_symbolic_participations else {}),**({'issued_recurrent_work_care':issued_recurrent_work_care} if issued_recurrent_work_care else {}),**({'issued_work_care_obstructions':issued_work_care_obstructions} if issued_work_care_obstructions else {}),**({'issued_care_explorations':issued_care_explorations} if issued_care_explorations else {}))
     actor.clear()
     actor.update(candidate_actor)
     return result
@@ -276,7 +276,7 @@ def possible_practice_memory_access_decrease(actor,experience,event_ref):
     return candidates
 
 
-def _admit_in_place(actor,experience,event_ref,candidates,*,issued_relation_revisions=(),issued_lived_affects=(),issued_course_affect_revisions=(),issued_related_self=(),issued_received_courses=(),issued_affective_motifs=(),issued_aggregate_practice_sources=(),issued_ordinary_course_end_bases=(),issued_ordinary_course_takeups=(),issued_exercised_coregulation_sources=(),issued_vocal_livelihood_sources=(),issued_vocal_reproduction_sources=(),issued_material_cultural_interactivity=(),issued_material_cultural_reconstitutions=(),issued_statement_methods=(),issued_statement_method_applications=(),issued_statement_method_uses=(),issued_contextual_meanings=(),issued_recurrent_formations=(),issued_symbolic_recognitions=(),issued_symbolic_participations=(),issued_recurrent_work_care=(),issued_work_care_obstructions=(),issued_care_explorations=()):
+def _admit_in_place(actor,experience,event_ref,candidates,*,issued_relation_revisions=(),issued_lived_affects=(),issued_course_affect_revisions=(),issued_related_self=(),issued_received_courses=(),issued_affective_motifs=(),issued_aggregate_practice_sources=(),issued_ordinary_course_end_bases=(),issued_ordinary_course_takeups=(),issued_exercised_coregulation_sources=(),issued_vocal_livelihood_sources=(),issued_vocal_reproduction_sources=(),issued_material_cultural_interactivity=(),issued_material_cultural_reconstitutions=(),issued_statement_methods=(),issued_statement_method_applications=(),issued_statement_method_uses=(),issued_contextual_meanings=(),issued_recurrent_formations=(),issued_symbolic_recognitions=(),issued_symbolic_participations=(),issued_recurrent_work_care=(),issued_remunerated_work_care=None,issued_work_care_obstructions=(),issued_care_explorations=(),vocal_world=None):
     """Mutates only the stage copy; caller commits atomically with world.
 
     A proposal is admissible only after an event actually occurred to which the
@@ -352,7 +352,7 @@ def _admit_in_place(actor,experience,event_ref,candidates,*,issued_relation_revi
                     except ValueError as exc:raise InvalidDevelopment(str(exc)) from exc
                 if 'work_care_basis_ref' in c:
                     from .historical_work_care import qualify_work_care
-                    try:formation['work_care_basis']=qualify_work_care(actor,experience,event_ref,c,form,formation,**({'issued_recurrent_work_care':issued_recurrent_work_care} if issued_recurrent_work_care else {}))
+                    try:formation['work_care_basis']=qualify_work_care(actor,experience,event_ref,c,form,formation,**({'issued_recurrent_work_care':issued_recurrent_work_care} if issued_recurrent_work_care else {}),**({'issued_remunerated_work_care':issued_remunerated_work_care} if issued_remunerated_work_care is not None else {}))
                     except ValueError as exc:raise InvalidDevelopment(str(exc)) from exc
                 if 'work_care_obstruction_basis_ref' in c:
                     from .historical_work_care import qualify_work_care_obstruction
@@ -608,7 +608,8 @@ def _admit_in_place(actor,experience,event_ref,candidates,*,issued_relation_revi
             if not isinstance(new_scope,dict):raise InvalidDevelopment('BAD_SCOPE')
             validate_tendencies({'scope':new_scope})
             form=actor['forms'][ident]
-            form.setdefault('prior_scopes',[]).append({'scope':copy(form.get('scope',{})),'event':event_ref})
+            form.setdefault('prior_scopes',[]).append({'scope':copy(form.get('scope',{})),'event':event_ref,
+                'scope_present':'scope' in form,'new_scope':copy(new_scope),'experience_ref':experience['ref']})
             form['scope']=copy(new_scope)
             form.setdefault('changes',[]).append(evidence)
             report.append({'kind':op,'form':ident,'status':'ADMITTED_SOURCEFREE_FICTIONAL'})
@@ -672,7 +673,7 @@ def _admit_in_place(actor,experience,event_ref,candidates,*,issued_relation_revi
         elif op=='ACQUIRE_GENETIC_POSSIBLE_END':
             try:
                 report.append(admit_contrast_end(
-                    actor,experience,event_ref,c))
+                    actor,experience,event_ref,c,world=vocal_world))
             except ValueError as error:
                 raise InvalidDevelopment(str(error)) from error
         elif op=='ACQUIRE_EXPRESSIVE_PRACTICE':
@@ -838,7 +839,7 @@ def _admit_in_place(actor,experience,event_ref,candidates,*,issued_relation_revi
             # A real trial is recorded even when no LLM wishes to declare an
             # acquired motive. The developmental owner retains its afterlife.
             try:
-                report.append(record_possible_end_trial(actor,experience,event_ref,c))
+                report.append(record_possible_end_trial(actor,experience,event_ref,c,world=vocal_world))
             except ValueError as error:
                 raise InvalidDevelopment(str(error)) from error
         elif op=='TAKE_UP_POSSIBLE_END':
@@ -938,7 +939,7 @@ def _admit_in_place(actor,experience,event_ref,candidates,*,issued_relation_revi
                 raise InvalidDevelopment('DEPENDENCY_TAKEUP_WRONG_END_FAMILY')
             productive_takeup=None
             if end.get('genesis_family')==PRODUCTIVE_VOCAL_FAMILY:
-                matches=[p for p in possible_productive_vocal_takeups(actor,experience,event_ref)
+                matches=[p for p in possible_productive_vocal_takeups(actor,experience,event_ref,world=vocal_world)
                          if p['possible_end_ref']==ref
                          and p['productive_vocal_takeup_basis']==c.get('productive_vocal_takeup_basis')
                          and p['later_perceived_cue_ref']==c.get('later_perceived_cue_ref')
@@ -1176,7 +1177,7 @@ def _admit_in_place(actor,experience,event_ref,candidates,*,issued_relation_revi
                     'prior_priority':project.get('priority',.4),'new_priority':priority,
                     'fallible_semantic_hypothesis_not_actor_self_report':True}
             elif 'ordinary_vocal_context_transfer' in c:
-                if c not in possible_ordinary_context_transfers(actor,experience,event_ref):
+                if c not in possible_ordinary_context_transfers(actor,experience,event_ref,world=vocal_world):
                     raise InvalidDevelopment('ORDINARY_VOCAL_CONTEXT_TRANSFER_UNQUALIFIED')
                 project.setdefault('ordinary_vocal_context_transfers',[]).append(
                     copy(c['ordinary_vocal_context_transfer']))

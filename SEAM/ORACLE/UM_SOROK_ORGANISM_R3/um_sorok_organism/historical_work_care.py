@@ -229,12 +229,93 @@ def issue_world_recurrent_work_care(world,actor,experience,event_ref):
     return out
 
 
+def _remunerated_work_care_world_receipt(world,actor,basis,*,history=None):
+    """Rejoin own received paid cultural course to its actual acquisition.
+
+    No duplicated wage ledger or current contract grant. The receipt is
+    analytic-only; the existing actor-local course remains the meaning source.
+    """
+    if history is None:
+        from .labor_dependency import historical_remunerated_contribution as history
+    try:
+        aid=_aid(actor);w,c=basis['work'],basis['care']
+        if basis['actor']!=aid or w['operation']!='SING' or c['operation']!='CARE':return None
+        ctx=w['singing_course_context'];received=w['received_payment_amounts']
+        if ctx.get('kind')!='REMUNERATED_SINGING' or not isinstance(received.get('received_sign_ref'),str):return None
+        events=[]
+        for src in (w,c):
+            ev=_one([q for q in world['public_history'] if q.get('primary_occurrence_cue_ref')==src['own_sign_ref']])
+            if (not ev or (ev.get('actor'),ev.get('action'),ev.get('status'),ev.get('clock'),ev.get('target'))!=
+                    (aid,src['operation'],'PERFORMED',src['clock'],src['target'])):return None
+            events.append(ev)
+        work,care=events;index=work.get('material_claim_ref');claims=world['material_claims']
+        if type(index) is not int or not 1<=index<=len(claims):return None
+        claim=claims[index-1];selected=claim.get('actual_acquired_contribution_basis') or {}
+        if (selected.get('regime_ref')!=ctx.get('regime_ref') or selected.get('project_ref')!=w['project_ref']
+                or work.get('own_contribution_payment_cue_ref')!=received['received_sign_ref']):return None
+        source=history(world,aid,index,actor)
+        if (not isinstance(source,dict) or source.get('worker')!=aid or source.get('claim_index')!=index
+                or source.get('clock')!=w['clock'] or source.get('site')!=w['location']
+                or source.get('payment_sign_ref')!=received['received_sign_ref']
+                or source.get('work_sign_ref')!=w['own_sign_ref']
+                or source.get('amounts')!={k:received[k] for k in ('paid','due','unpaid')}):return None
+        fields={'actor':aid,'local_source_ref':basis['id'],'contribution':copy(source),
+                'care_occurrence_digest':digest(care),'not_actor_causal_knowledge_or_current_contract':True}
+        return {'id':stable_id('remunerated_work_care_world_receipt',fields),**fields}
+    except (KeyError,TypeError,ValueError,ArithmeticError):return None
+
+
+def _remunerated_world_basis(local,receipt):
+    if not isinstance(receipt,dict) or receipt.get('local_source_ref')!=local.get('id'):return None
+    return {**copy(local),'id':stable_id('world_backed_remunerated_work_care',{
+                'local_source_ref':local['id'],'receipt_ref':receipt['id']}),
+            'local_source_ref':local['id'],'objective_remunerated_acquisition':copy(receipt)}
+
+
+def _remunerated_local_basis(basis):
+    return {**{k:v for k,v in basis.items() if k not in ('id','local_source_ref','objective_remunerated_acquisition')},
+            'id':basis.get('local_source_ref')}
+
+
+def _remunerated_receipt_shape(basis,local):
+    receipt=basis.get('objective_remunerated_acquisition')
+    if (not isinstance(receipt,dict) or set(receipt)!={'id','actor','local_source_ref','contribution','care_occurrence_digest','not_actor_causal_knowledge_or_current_contract'}
+            or receipt.get('actor')!=local.get('actor') or receipt.get('local_source_ref')!=local.get('id')
+            or receipt.get('not_actor_causal_knowledge_or_current_contract') is not True
+            or receipt.get('id')!=stable_id('remunerated_work_care_world_receipt',{k:v for k,v in receipt.items() if k!='id'})):return False
+    s=receipt.get('contribution');w=local.get('work',{});r=w.get('received_payment_amounts') or {}
+    return (isinstance(s,dict) and type(s.get('claim_index')) is int and s['claim_index']>0
+            and s.get('worker')==local.get('actor') and s.get('clock')==w.get('clock')
+            and s.get('site')==w.get('location') and s.get('work_sign_ref')==w.get('own_sign_ref')
+            and s.get('payment_sign_ref')==r.get('received_sign_ref')
+            and s.get('amounts')=={k:r.get(k) for k in ('paid','due','unpaid')}
+            and all(isinstance(s.get(k),str) and s[k] for k in ('claim_digest','practice_ref','dose_ref','period_ref','allocation_ref','contract_ref'))
+            and isinstance(receipt.get('care_occurrence_digest'),str) and bool(receipt['care_occurrence_digest'])
+            and _remunerated_world_basis(local,receipt)==basis)
+
+
+def issue_world_remunerated_work_care(world,actor,experience,event_ref):
+    """Issue only complete actor-local and independently settled sources."""
+    out=[]
+    for b in _possible(actor,experience,event_ref):
+        if b['work']['operation']!='SING':continue
+        receipt=_remunerated_work_care_world_receipt(world,actor,b)
+        joined=_remunerated_world_basis(b,receipt)
+        if joined and _remunerated_receipt_shape(joined,b):out.append(joined)
+    return out
+
+
 def qualified_recurrent_work_care_refs(world,actor):
     out=set()
     for f in actor.get('forms',{}).values():
         h=f.get('historical_formation') or {};b=h.get('work_care_basis') or {}
         if 'recurrent_work_care_courses' in b:
             if (work_care_standing(actor,b) and _world_recurrent_work_care_receipt(world,actor,b)==b.get('objective_settlements')):
+                out.add(b['id'])
+        elif 'objective_remunerated_acquisition' in b:
+            local=_remunerated_local_basis(b)
+            if (work_care_standing(actor,b) and
+                    _remunerated_work_care_world_receipt(world,actor,local)==b['objective_remunerated_acquisition']):
                 out.add(b['id'])
         elif (b:=h.get('work_care_obstruction_basis')) is not None:
             if (_obstruction_local_standing(actor,b) and _world_work_care_obstruction(world,actor,b)==b.get('objective_work_obstruction')):
@@ -269,8 +350,11 @@ def possible_recurrent_work_care_concerns(actor,experience,event_ref,*,world=Non
     return out
 
 
-def possible_work_care_concerns(actor,experience,event_ref):
+def possible_work_care_concerns(actor,experience,event_ref,*,world=None):
     # Only personal source handles, never body deltas or institution accounts.
+    bases=_possible(actor,experience,event_ref)
+    if world is not None:
+        bases=[b for b in bases if b['work']['operation']!='SING']+issue_world_remunerated_work_care(world,actor,experience,event_ref)
     return [{'id':b['id'],'work_episode_ref':b['work']['episode_ref'],'care_sign_ref':b['care']['own_sign_ref'],
         'recipient_presence_ref':b['care']['presence_ref'],'recipient_ref':b['care']['target'],
         'location':b['care']['location'],'project_refs':[b['work']['project_ref'],b['care']['project_ref']],
@@ -278,11 +362,19 @@ def possible_work_care_concerns(actor,experience,event_ref):
         **({'sequence':b['sequence'],'prior_care_episode_ref':b['care']['episode_ref'],
              'current_work_sign_ref':b['work']['own_sign_ref'],
              'current_recipient_presence_ref':next(q['id'] for q in experience['perceived_cues'] if q.get('kind')=='coactor_present' and q.get('source_actor')==b['care']['target'])} if b.get('sequence') else {}),
-        'not_compulsory_conflict_or_resolution':True} for b in _possible(actor,experience,event_ref)]
+        'not_compulsory_conflict_or_resolution':True} for b in bases]
 
 
-def qualify_work_care(actor,experience,event_ref,candidate,form,formation,*,issued_recurrent_work_care=()):
-    b=_one([b for b in _possible(actor,experience,event_ref)+_recurrent_possible(actor,experience,event_ref)
+def qualify_work_care(actor,experience,event_ref,candidate,form,formation,*,issued_recurrent_work_care=(),issued_remunerated_work_care=None):
+    ordinary=_possible(actor,experience,event_ref)
+    if issued_remunerated_work_care is not None:
+        # Native issuance cannot be downgraded to an actor-only historical
+        # source. Direct legacy callers retain their qualified old contract.
+        paid=[b for b in issued_remunerated_work_care if isinstance(b,dict)
+              and (local:=_remunerated_local_basis(b)) in ordinary
+              and local['work']['operation']=='SING' and _remunerated_receipt_shape(b,local)]
+        ordinary=[b for b in ordinary if b['work']['operation']!='SING']+paid
+    b=_one([b for b in ordinary+_recurrent_possible(actor,experience,event_ref)
             if b['id']==candidate.get('work_care_basis_ref')])
     if not b:raise ValueError('WORK_CARE_UNQUALIFIED_SOURCE')
     w,c=b['work'],b['care'];effects={t.get('action') for t in form.get('tendencies',[])}
@@ -372,7 +464,13 @@ def work_care_standing(owner,basis):
         fresh=_source(owner,ep,op) if ep else None
         if not fresh or fresh!=r:return False
         rows.append(fresh)
-    return _basis(_aid(owner),*rows)==basis
+    local=_basis(_aid(owner),*rows)
+    if 'objective_remunerated_acquisition' in basis or 'local_source_ref' in basis:
+        world_refs=_get(owner,'qualified_recurrent_work_care_refs')
+        return (local is not None and work_op=='SING' and _remunerated_local_basis(basis)==local
+                and _remunerated_receipt_shape(basis,local)
+                and (world_refs is None or basis['id'] in world_refs))
+    return local==basis
 
 
 def work_care_available(owner,access,basis):

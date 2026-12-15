@@ -499,7 +499,7 @@ def select_bounded_exploratory_trial(options):
     }
 
 
-def record_possible_end_trial(actor, experience, event_ref, proposal):
+def record_possible_end_trial(actor, experience, event_ref, proposal,*,world=None):
     """Admit an actually attempted trial into the *existing* possible end.
 
     Development invokes this within its atomic actor-state candidate transaction.
@@ -533,7 +533,8 @@ def record_possible_end_trial(actor, experience, event_ref, proposal):
         raise ValueError('POSSIBLE_END_TRIAL_MATERIAL_PLAY_ORIGIN_MISMATCH')
     if end.get('productive_vocal_basis',{}).get('source_route')=='ORDINARY_RESPONSIVE_COORDINATION_THEN_OWN_EXERCISE':
         from .psychic_genesis import ordinary_productive_vocal_end_standing
-        if not ordinary_productive_vocal_end_standing(actor,end,experience.get('clock',-1)):
+        from .social_vocal_development import _vocal_practice_view
+        if not ordinary_productive_vocal_end_standing(_vocal_practice_view(actor,world),end,experience.get('clock',-1)):
             raise ValueError('ORDINARY_VOCAL_END_TRIAL_UNQUALIFIED_HISTORY')
     course=end.get('ordinary_course_end_basis')
     if course is not None and (trial.get('ordinary_course_basis_ref')!=course['id'] or course['location']!=experience.get('location') or course['operation']!=trial['operation'] or course['origin_clock']>=experience.get('clock',-1) or (experience.get('own_practical_selection') or {}).get('possible_end_trial')!=trial):raise ValueError('ORDINARY_COURSE_TRIAL_UNQUALIFIED')
