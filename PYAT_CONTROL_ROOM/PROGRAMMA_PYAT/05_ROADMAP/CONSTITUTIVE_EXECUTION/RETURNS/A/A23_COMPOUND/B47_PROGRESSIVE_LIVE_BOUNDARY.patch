@@ -1,0 +1,130 @@
+--- a/rawlsing_next/pre553_universal_world_binding.py
++++ b/rawlsing_next/pre553_universal_world_binding.py
+@@ -1277,9 +1277,15 @@
+     class StructuralService:
+         def __init__(self):
+             self.value_reads = []
++            self._slots = {}
++
++        def read_slot(self, snapshot, key):
++            if key not in self._slots:
++                self._slots[key] = context.catalog.read(snapshot, key)
++            return self._slots[key]
+ 
+         def structural(self, snapshot, key, consumer):
+-            value = context.catalog.read(snapshot, key)
++            value = self.read_slot(snapshot, key)
+             self.value_reads.append({
+                 "consumer": consumer, "key": key, "state": value["state"],
+                 "value": value.get("value"), "snapshot_ref": snapshot.snapshot_hash,
+@@ -1287,7 +1293,7 @@
+             return value
+ 
+         def possibilities(self, snapshot, *, target="Y", conditions=(), consumer="GENERIC"):
+-            empirical = context.catalog.read(snapshot, "empirical")
++            empirical = self.read_slot(snapshot, "empirical")
+             state = empirical.get("state")
+             self.value_reads.append({
+                 "consumer": consumer, "key": "empirical", "state": state,
+@@ -1315,7 +1321,14 @@
+     class ProgressiveP41Service(P41Service):
+         def _world_block(self, snapshot):
+             block = super()._world_block(snapshot)
+-            block["empirical"] = canonicalize(snapshot.material.get("empirical", {}))
++            # Preserve the selected historical snapshot, but present only the
++            # values authorized at the current read frontier.
++            for key, rule in block["rules"].items():
++                slot = self.readthrough.read_slot(snapshot, key)
++                if slot.get("state") != "SUPPORTED_TEST_ONLY":
++                    block["rules"][key] = {**dict.fromkeys(rule),
++                                           "state": slot.get("state")}
++            block["empirical"] = canonicalize(self.readthrough.read_slot(snapshot, "empirical"))
+             block["world_snapshot_hash"] = snapshot.snapshot_hash
+             return block
+ 
+@@ -1344,8 +1357,27 @@
+                                     len(context.prefixes))
+     if request.purpose != context.purpose:
+         return _progressive_refusal("PROGRESSIVE_PURPOSE_MISMATCH", context.target_ref)
++    from rawlsing_next.pre553_world_conditioned_progressive_service import (
++        WorldConditionedPrefix, WorldConditionedProgressiveError,
++        consume_world_conditioned_prefixes, selected_world_read_guard,
++    )
++    snapshot = context.snapshots.get(request.snapshot_key)
++    if snapshot is None:
++        return _progressive_refusal("PROGRESSIVE_WORLD_SNAPSHOT_UNKNOWN",
++                                    context.target_ref, len(context.prefixes))
+     try:
++        authority_before = selected_world_read_guard(context.catalog, snapshot)
++
++        def check_authority():
++            if (context.snapshots.get(request.snapshot_key) is not snapshot
++                    or selected_world_read_guard(context.catalog, snapshot) != authority_before):
++                raise WorldBindingError("WORLD_AUTHORITY_CHANGED_DURING_PREFIX_READ")
++
+         receipt = _progressive_world_receipt(context, request)
++        check_authority()
++        if receipt.get("content_hash") != semantic_hash(
++                {key: value for key, value in receipt.items() if key != "content_hash"}):
++            raise WorldBindingError("PROGRESSIVE_RECEIPT_CONTENT_CHANGED")
+     except WorldBindingError as exc:
+         return _progressive_refusal(exc.code, context.target_ref, len(context.prefixes))
+     except Exception as exc:
+@@ -1367,21 +1399,24 @@
+                         extension.composition_result.complete_cell_geometry)}
+         for index, extension in enumerate(context.extensions)
+     )
+-    from rawlsing_next.pre553_world_conditioned_progressive_service import (
+-        WorldConditionedPrefix, consume_world_conditioned_prefixes,
+-    )
+-    snapshot = context.snapshots[request.snapshot_key]
+-    native_results = consume_world_conditioned_prefixes(
+-        snapshot=snapshot, catalog=context.catalog,
+-        prefixes=tuple(
+-            WorldConditionedPrefix(
+-                prefix.prefix_id, context.target_ref.object_id,
+-                tuple((ref.object_id, value) for ref, value in prefix.conditions),
+-                step,
+-            )
+-            for prefix, step in zip(context.prefixes, steps)
+-        ),
+-    )
++    try:
++        native_results = consume_world_conditioned_prefixes(
++            snapshot=snapshot, catalog=context.catalog,
++            prefixes=tuple(
++                WorldConditionedPrefix(
++                    prefix.prefix_id, context.target_ref.object_id,
++                    tuple((ref.object_id, value) for ref, value in prefix.conditions),
++                    step,
++                )
++                for prefix, step in zip(context.prefixes, steps)
++            ),
++        )
++        check_authority()
++    except (WorldBindingError, WorldConditionedProgressiveError) as exc:
++        return _progressive_refusal(str(exc), context.target_ref, len(context.prefixes))
++    except Exception as exc:
++        return _progressive_refusal("PROGRESSIVE_CONSUMER_REFUSED:" + type(exc).__name__,
++                                    context.target_ref, len(context.prefixes))
+     native_productive = all(
+         result.native_material.get("state") == "OPTIONS_AND_SOURCE_SUPPORT_PRODUCED"
+         for result in native_results
+@@ -1409,7 +1444,7 @@
+         "conditions": _progressive_condition_material(context.conditions),
+         "purpose": context.purpose,
+         "snapshot_key": request.snapshot_key,
+-        "world_snapshot_hash": context.snapshots[request.snapshot_key].snapshot_hash,
++        "world_snapshot_hash": snapshot.snapshot_hash,
+         "world_routes": structural.get("routes"),
+         "n9_world": receipt.get("n9_world"),
+         "n10e_steps": steps,
+@@ -1427,7 +1462,7 @@
+                      else "ACTUAL_N9_N10E_N10W"),
+         target_ref=context.target_ref,
+         prefix_count=len(context.prefixes),
+-        world_snapshot_hash=context.snapshots[request.snapshot_key].snapshot_hash,
++        world_snapshot_hash=snapshot.snapshot_hash,
+         world_routes=structural.get("routes"),
+         n9_world=receipt.get("n9_world"),
+         n10e_steps=tuple(steps),
