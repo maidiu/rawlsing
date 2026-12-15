@@ -934,11 +934,11 @@ def possible_routine_revisions(actor,experience,event_ref,*,local_replay=False,w
             # actual counterpart; an own attempt is a present lived choice.
             if not own_witness and (not directed or directed['counterpart_ref']!=row.get('recipient')):
                 continue
-            statement_basis=None
+            statement_bases=[None]
             if statement_inquiry:
-                from .prospective_course_statement import statement_revision_basis
-                statement_basis=statement_revision_basis(actor,experience,event_ref,row['id'])
-                if statement_basis is None:continue
+                from .prospective_course_statement import statement_revision_variants
+                statement_bases=statement_revision_variants(actor,experience,event_ref,row['id'])
+                if not statement_bases:continue
             basis={'actor':aid,'routine_ref':row['id'],'project_ref':project['id'],
                    'operation':row['operation'],'location':site,'event_ref':event_ref,
                    'experience_ref':experience['ref'],'clock':clock,
@@ -949,25 +949,28 @@ def possible_routine_revisions(actor,experience,event_ref,*,local_replay=False,w
                                     'selected_project_refs':copy(selected.get('selected_project_refs',[])),
                                     'option_ref':selected.get('option_id')} if own_witness else None),
                    'received_directed_act':copy(directed) if directed else None}
-            if statement_basis is not None:
-                basis.pop('recent_modeled_own_course_analytic_only',None)
-                basis['own_course_statement_basis']=statement_basis
-            # Re-establish a paused commitment at a new bounded dose
-            # without a fictional intermediate full-dose commitment.
-            modes=['RETIRE','RESUME','RESIZE'] if dose['state']=='PAUSED' else ['PAUSE','RETIRE','RESIZE']
-            from .historical_routine_reorganization import available_methods
-            current_statement_qualified=False
-            if statement_basis is not None and world is not None:
-                from .prospective_course_statement import statement_revision_standing
-                try:
-                    current_statement_qualified=statement_revision_standing(world,actor,{'basis':basis,'event_ref':event_ref,'clock':clock})
-                except (KeyError,ValueError,TypeError):pass
-            methods=available_methods(actor,basis,local_replay=local_replay,current_statement_qualified=current_statement_qualified)
-            out.append({'kind':'REVISE_RECURRENT_ROUTINE','basis':basis,'allowed_modes':modes,
-                        **({'historically_available_regulatory_methods':methods} if methods else {}),
-                        'original_ceiling':effective_routine_dose({k:v for k,v in row.items() if k!='revisions'}),
-                        'through_clock':row['through_clock'],
-                        'not_conscious_self_report_or_proof_of_future_action':True})
+            original_basis=basis
+            for statement_basis in statement_bases:
+                basis=copy(original_basis)
+                if statement_basis is not None:
+                    basis.pop('recent_modeled_own_course_analytic_only',None)
+                    basis['own_course_statement_basis']=statement_basis
+                # Re-establish a paused commitment at a new bounded dose
+                # without a fictional intermediate full-dose commitment.
+                modes=['RETIRE','RESUME','RESIZE'] if dose['state']=='PAUSED' else ['PAUSE','RETIRE','RESIZE']
+                from .historical_routine_reorganization import available_methods
+                current_statement_qualified=False
+                if statement_basis is not None and world is not None:
+                    from .prospective_course_statement import statement_revision_standing
+                    try:
+                        current_statement_qualified=statement_revision_standing(world,actor,{'basis':basis,'event_ref':event_ref,'clock':clock})
+                    except (KeyError,ValueError,TypeError):pass
+                methods=available_methods(actor,basis,local_replay=local_replay,current_statement_qualified=current_statement_qualified)
+                out.append({'kind':'REVISE_RECURRENT_ROUTINE','basis':basis,'allowed_modes':modes,
+                            **({'historically_available_regulatory_methods':methods} if methods else {}),
+                            'original_ceiling':effective_routine_dose({k:v for k,v in row.items() if k!='revisions'}),
+                            'through_clock':row['through_clock'],
+                            'not_conscious_self_report_or_proof_of_future_action':True})
     return out[:16]
 
 
