@@ -1299,13 +1299,14 @@ class DeliveryQuestion:
     step: object
     audience: str
     by: int
+    independent_of: frozenset
 
 
 def missing_news(study,inquiry,record,*,common,admitted,offices,correspondence,
-                 readings,budget=128,package_budget=128):
+                 readings,withdrawn=(),budget=128,package_budget=128):
     """Which dated receipts along the alternative could restore a guarantee?
 
-    Search hypothetical observability under full cooperation. Neither
+    Search hypothetical observability after specified withdrawals. Neither
     propose permissions nor export a policy based on hypothetical channels.
     """
     from mastra.horizon import Notice
@@ -1315,7 +1316,8 @@ def missing_news(study,inquiry,record,*,common,admitted,offices,correspondence,
     formation = inquiry.formation
     f = formation.field
     archive = distribution(formation,readings,admitted=admitted)
-    known = tuple(n for n,*_ in archive.channels)
+    withdrawn = frozenset(withdrawn)
+    known = tuple(n for n,v,*_ in archive.channels if not withdrawn.intersection(v))
     steps = dict(formation.transmissions)
     questions = {}
     for prefix,options in h.continuations:
@@ -1337,13 +1339,13 @@ def missing_news(study,inquiry,record,*,common,admitted,offices,correspondence,
                     office = offices[key]
                     if any(n.via==(src,) and n.audience==office and n.at<=at for n in known):
                         continue
-                    q = DeliveryQuestion(f.scope,src,steps[src],office,at)
+                    q = DeliveryQuestion(f.scope,src,steps[src],office,at,withdrawn)
                     if q not in questions:
                         if len(questions)>=package_budget:
                             raise Held("incomplete delivery menu")
                         questions[q] = Notice(at,office,"hypothetical receipt",("file",),(src,))
     def compose(chosen):
-        return known+tuple(questions[q] for q in chosen),()
+        return known+tuple(questions[q] for q in chosen),withdrawn
     good,bad,todo = _policies(f,formation.demand,tuple(questions),compose,record,common,
                               admitted,offices,correspondence,budget,package_budget)
     if todo is not None:
@@ -1360,7 +1362,7 @@ class CorrespondenceSearch:
 
 
 def seek_circulars(study,inquiry,record,*,common,admitted,offices,correspondence,
-                   readings,consult,lookups,budget=128,package_budget=128):
+                   readings,consult,lookups,withdrawn=(),budget=128,package_budget=128):
     """Ask shared questions first and re-solve after each admitted return.
 
     The callback returns one (document, reading) pair or None. The
@@ -1369,12 +1371,13 @@ def seek_circulars(study,inquiry,record,*,common,admitted,offices,correspondence
     if type(lookups) is not int or lookups<0:
         raise ValueError("nonnegative lookup budget required")
     admitted = frozenset(admitted)
+    withdrawn = frozenset(withdrawn)
     papers = list(readings)
     rounds,answers,asked = [],[],set()
     def reopen():
         result = missing_news(study,inquiry,record,common=common,admitted=admitted,
             offices=offices,correspondence=correspondence,readings=papers,
-            budget=budget,package_budget=package_budget)
+            withdrawn=withdrawn,budget=budget,package_budget=package_budget)
         rounds.append(result)
         return result[0]
     packages = reopen()
@@ -1398,6 +1401,9 @@ def seek_circulars(study,inquiry,record,*,common,admitted,offices,correspondence
         if not any(n.via==(q.event,) and n.audience==q.audience and n.at<=q.by
                    for n,*_ in archive.channels):
             raise Held("return does not answer the delivery question")
+        if withdrawn.intersection(pair[1].term.veto):
+            answers.append((q,pair,"DEPENDENT"))
+            continue
         answers.append((q,pair,"ADMITTED"))
         papers.append(pair)
         packages = reopen()

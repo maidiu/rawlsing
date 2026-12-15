@@ -512,6 +512,18 @@ def test_discovered_measurement(tmp_path,monkeypatch,other):
             assert acquired.returns[0][0].by==9 and acquired.remaining==((),)
             assert acquired.readings==(papers[0],papers[3])
             assert [len(qs) for qs,_ in acquired.rounds]==[2,2,1]
+            def challenge(who):
+                def consult(q):
+                    assert q.independent_of=={who}
+                    return papers[2] if q.event==key else papers[3]
+                return seek_circulars(s,result.after,roll,common=public,withdrawn=(who,),
+                    admitted={roll,public,*papers[:4]},offices=offices,readings=acquired.readings,
+                    correspondence="generated desks",consult=consult,lookups=2)
+            bypass = challenge("messenger")
+            assert bypass.remaining==((),) and bypass.readings[-1]==papers[2]
+            assert {q.event for qs in bypass.rounds[0][0] for q in qs}=={"circle",key}
+            fixed = challenge("registrar")
+            assert not fixed.remaining and not fixed.returns
             incomplete = find(papers[1:4],answer)
             assert incomplete.returns[0][2]=="WITHHELD"
             assert incomplete.readings==(papers[3],)
