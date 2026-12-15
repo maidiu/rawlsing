@@ -511,6 +511,16 @@ def exercised_material_concern_standing(owner,formation):
             or use.get('prior_episode_ref') not in {q.get('ref') for q in formation.get('prior_episodes',[])}
             or formation.get('qualified_operations')!=[use.get('receiving_operation')]
             or not {q.get('ref') for q in formation.get('received_signs',[])}&set(use.get('current_sign_refs',[]))):return False
+    if formation.get('source_form_refs'):
+        uses=formation.get('exercised_formation_uses',[])
+        if (not isinstance(uses,list) or not all(isinstance(u,dict) for u in uses)
+                or set(formation['source_form_refs'])!=set(formation.get('exercised_form_source_refs',[]))
+                or len(uses)!=len(formation['source_form_refs'])
+                or formation.get('selected_exercised_formation_use_refs')!={u.get('source_form_ref'):u.get('id') for u in uses}
+                or formation.get('retained_prior_episode_dependency') is not True
+                or formation.get('retained_current_receipt_dependency') is not True):return False
+        episodes=[use.get('prior_episode_ref'),*[u.get('episode_ref') for u in uses]]
+        if any(not isinstance(e,str) for e in episodes) or len(set(episodes))!=len(episodes):return False
     return len(_material_concern_uses(owner,formation.get('event'),formation.get('experience_ref'),expected=use))==1
 
 
@@ -3121,8 +3131,15 @@ def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_agg
         require(changed is not None,'UNQUALIFIED_CHANGED_ENCOUNTER')
     material_concern=None
     if 'exercised_material_concern_ref' in basis:
-        require(set(basis)<=required|{'exercised_material_concern_ref','retain_named_prior_episode_witnesses','retain_current_receipt_witness'},
+        require(set(basis)<=required|{'exercised_material_concern_ref','retain_named_prior_episode_witnesses','retain_current_receipt_witness','exercised_form_source_refs','exercised_formation_use_refs'},
                 'MATERIAL_CONCERN_MIXED_SPECIAL_BASIS')
+        # An actual material concern and independently exercised acquired
+        # forms may constitute one new organization. Mere citation of a
+        # prior form is insufficient: each ingredient has its exact use.
+        if source_refs:
+            require(set(source_refs)==set(exercised_refs) and exact_uses is not None
+                    and len(formation_uses)==len(source_refs), 'MATERIAL_CONCERN_REQUIRES_EXACT_FORM_EXERCISES')
+            retain_prior=retain_current=True
         offered=_unique([q for q in possible_exercised_material_concern_sources(actor,experience,event_ref)
             if q['id']==basis['exercised_material_concern_ref'] and q['prior_episode_ref'] in prior_refs
             and set(q['current_sign_refs'])&set(cue_refs)])
@@ -3130,11 +3147,14 @@ def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_agg
         material_concern=_unique([q for q in _material_concern_uses(actor,event_ref,experience['ref'])
             if q['id']==offered['id']])
         require(material_concern is not None,'UNQUALIFIED_EXERCISED_MATERIAL_CONCERN')
+        if source_refs:
+            ingredient_episodes=[material_concern['prior_episode_ref'],*[u['episode_ref'] for u in formation_uses]]
+            require(len(set(ingredient_episodes))==len(ingredient_episodes), 'MATERIAL_CONCERN_DISTINCT_INGREDIENT_EXERCISES')
         require(effects=={material_concern['receiving_operation']} and scope=={'locations':[experience['location']]}
                 and triggers<=set().union(*(terms(c) for c in selected))
                 and all({t.casefold() for t in tnd.get('cue_terms',[])}<=set().union(*(terms(c) for c in selected))
                         for tnd in form.get('tendencies',[]))
-                and private is None and symbolic is None and not source_refs and not links and not activity_refs
+                and private is None and symbolic is None and not links and not activity_refs
                 and not candidate.get('new_undertaking'),'MATERIAL_CONCERN_RECEIVING_MEANS')
     affect_use=None
     if 'exercised_affect_source_ref' in basis:

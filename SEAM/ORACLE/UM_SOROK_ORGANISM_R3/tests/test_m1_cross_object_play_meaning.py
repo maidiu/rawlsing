@@ -20,6 +20,7 @@ class CrossObjectPlayMeaning(unittest.TestCase):
         mediate=mode.startswith('reflect_mediate')
         recursive=mode.startswith('reflect_mediate_recursive')
         selected=recursive and mode!='reflect_mediate_recursive_unselected'
+        joint=mode.startswith('reflect_mediate_recursive_joint')
         s={'stage':'read','offers':[],'options':[],'cross':[],'affect':[],'expressions':0}
         def policy(task,p):
             stage=s['stage']
@@ -30,6 +31,14 @@ class CrossObjectPlayMeaning(unittest.TestCase):
                     return {'task':task,'private_self_language':'I can be drawn to one surface and recoil from another.'}
                 return {'task':task,'surface':'Ordinary life.'}
             if task=='actor_attempt':
+                if stage=='joint_origin':return {'task':task,'action':'ORIENT'}
+                if stage=='joint_exercise':
+                    choices=[(o,q) for o in p['practical_options'] for q in o.get('historical_form_exercise_choices',[])
+                             if q['source_form_ref']=='independent-attention' and o['operation']=='ORIENT']
+                    self.assertEqual(len(choices),1);o,q=choices[0]
+                    result={'task':task,'practical_option_id':o['option_id']}
+                    if mode!='reflect_mediate_recursive_joint_unexercised':result['historical_form_exercise_ref']=q['id']
+                    return result
                 if stage=='recursive_rest':return {'task':task,'action':'REST'}
                 if stage=='recursive_rest_probe':
                     return {'task':task,'action':'REST' if any('new-affect-rest' in o.get('basis',[]) for o in p['options'] if o['action']=='REST') else 'WAIT'}
@@ -89,17 +98,31 @@ class CrossObjectPlayMeaning(unittest.TestCase):
                         'augment':{'orientation':'SUSTAIN','affect_play_meaning':'Even the uneasy surface has become worth exploring.'}}]})['candidates'][0]
                     if mode=='reflect_mediate_forge':c['material_affect_play_basis']['affect_ref']='invented'
                     return {'task':task,'candidates':[c]}
+                if stage=='joint_origin':
+                    e=p['experience'];sign=next(c for c in e['perceived_cues'] if c['kind']=='performed_orient' and c.get('source_actor')=='a')
+                    return {'task':task,'candidates':[{'kind':'ADD_FORM','form':{'id':'independent-attention','kind':'PRACTICE',
+                        'content':'Attending to what is here without needing to do anything to it.', 'access':'tacit',
+                        'cues':[sign['kind']],'enables':['ORIENT'],'scope':{'locations':[e['location']]}},
+                        'formation_basis':{'experience_ref':e['ref'],'cue_refs':[sign['id']],'prior_episode_refs':[],'source_form_refs':[]}}]}
                 if stage=='recursive_rest':
                     rows=[b for b in p.get('historically_exercised_material_concern_sources',[]) if b['source_investment_ref']==s['affect_parent']]
                     self.assertEqual(len(rows),int(selected))
                     if not rows or mode=='reflect_mediate_recursive_decline':return {'task':task,'candidates':[]}
                     b=rows[0];self.assertEqual(b['receiving_operation'],'REST')
                     self.assertEqual(b['prior_affect_play_meaning'],'Even the uneasy surface has become worth exploring.')
+                    extra={};prior=[b['prior_episode_ref']];sources=[]
+                    if joint:
+                        forms=[q for q in p.get('historically_exercised_formation_sources',[]) if q['source_form_ref']=='independent-attention']
+                        self.assertEqual(len(forms),int(mode!='reflect_mediate_recursive_joint_unexercised'))
+                        if not forms or mode=='reflect_mediate_recursive_joint_decline':return {'task':task,'candidates':[]}
+                        q=forms[0];prior.append(q['prior_episode_ref']);sources=[q['source_form_ref']]
+                        extra={'exercised_form_source_refs':sources,'exercised_formation_use_refs':[q['historical_ingredient']['exercise_use_ref']],
+                            'retain_named_prior_episode_witnesses':True,'retain_current_receipt_witness':True}
                     return {'task':task,'candidates':[{'kind':'ADD_FORM',
                         'form':{'id':'new-affect-rest','kind':'PRACTICE','content':'A pause may leave room for the difficult object to be noticed again.',
                             'cues':['performed_rest'],'enables':['REST'],'scope':{'locations':['home']}},
                         'formation_basis':{'experience_ref':p['experience']['ref'],'cue_refs':[b['current_sign_refs'][0]],
-                            'prior_episode_refs':[b['prior_episode_ref']],'source_form_refs':[],'exercised_material_concern_ref':b['id']}}]}
+                            'prior_episode_refs':prior,'source_form_refs':sources,'exercised_material_concern_ref':b['id'],**extra}}]}
                 if stage in ('recursive_other','receive_third'):
                     family='historically_possible_play_reconstitutions' if stage=='recursive_other' else 'historically_possible_cross_object_play_meanings'
                     key='material_play_reconstitution_basis' if stage=='recursive_other' else 'cross_object_play_basis'
@@ -339,14 +362,26 @@ class CrossObjectPlayMeaning(unittest.TestCase):
                             self.assertTrue(material_investment_standing(cut,parent))
                             self.assertFalse(material_investment_standing(cut,child))
                         self.assertFalse(r.ledger.actor('b')[1]['material_investments'])
+                        if joint:
+                            for stage in ('joint_origin','joint_exercise'):
+                                s['stage']=stage;z=r.step('a');self.assertEqual((z['attempt'],z['status']),('ORIENT','PERFORMED'))
                         s['stage']='recursive_rest';self.assertEqual(r.step('a')['status'],'PERFORMED')
-                        a=r.ledger.actor('a')[1];formed_rest=selected and mode!='reflect_mediate_recursive_decline'
+                        a=r.ledger.actor('a')[1];formed_rest=selected and mode not in ('reflect_mediate_recursive_decline','reflect_mediate_recursive_joint_unexercised','reflect_mediate_recursive_joint_decline')
                         self.assertEqual('new-affect-rest' in a['forms'],formed_rest)
                         if formed_rest:
                             form=a['forms']['new-affect-rest'];basis=form['historical_formation']['exercised_material_concern_use']
                             self.assertEqual(basis['source_investment_ref'],parent['id'])
                             self.assertEqual(basis['prior_affect_play_meaning'],parent['affect_play_meaning'])
                             self.assertTrue(historical_form_standing(a,form))
+                            if joint:
+                                h=form['historical_formation'];u=h['exercised_formation_uses'][0]
+                                self.assertNotEqual(u['episode_ref'],basis['prior_episode_ref'])
+                                self.assertEqual(h['source_form_refs'],['independent-attention'])
+                                cut=deepcopy(a);p=next(p for p in cut['evidence_paths'] if p['event']==u['event_ref'])
+                                p['pre_world_operative_policy_witness_analytic_only'].pop('historical_form_exercise')
+                                self.assertFalse(historical_form_standing(cut,cut['forms']['new-affect-rest']))
+                                self.assertTrue(historical_form_standing(cut,cut['forms']['independent-attention']))
+                                self.assertTrue(material_investment_standing(cut,parent))
                             cut=deepcopy(a);cut['forms'].pop(parent['material_affect_play_basis']['affect_ref'])
                             self.assertFalse(historical_form_standing(cut,form))
                             cut=deepcopy(a)
@@ -371,4 +406,8 @@ class CrossObjectPlayMeaning(unittest.TestCase):
 
     def test_affect_derived_concern_becomes_constituent_of_two_distinct_further_formations(self):
         for mode in ('reflect_mediate_recursive','reflect_mediate_recursive_unselected','reflect_mediate_recursive_decline'):
+            with self.subTest(mode=mode),TemporaryDirectory() as d:self.arm(Path(d)/'life',mode)
+
+    def test_independently_exercised_material_and_attentional_ingredients_constitute_one_new_practice(self):
+        for mode in ('reflect_mediate_recursive_joint','reflect_mediate_recursive_joint_unexercised','reflect_mediate_recursive_joint_decline'):
             with self.subTest(mode=mode),TemporaryDirectory() as d:self.arm(Path(d)/'life',mode)
