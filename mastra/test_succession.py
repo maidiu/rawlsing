@@ -1,0 +1,113 @@
+from dataclasses import replace
+
+import pytest
+
+from mastra.field import Activity as A, Field, Record
+from mastra.horizon import DatedInquiry, Horizon, Notice, Held
+from mastra.succession import Succession, Transfer, identity, revise
+
+
+def stage(f,cut,office,news=(),facts=(),budget=8):
+    record = Record(f.scope,cut,facts,"generated ledger "+f.scope[1])
+    return DatedInquiry((f,),tuple((k,office) for k in f.rules if k not in f.obligations),
+                        news,"generated coverage", (record,),budget)
+
+
+def joint(a,b,acts,accounts,transfers=(),given=()):
+    change = Succession(identity(a),identity(b),acts,accounts,transfers,"generated reform")
+    return revise(a,b,change,admitted=(*a.records,*b.records,change,*given),given=given)
+
+
+def assess(result,role,withdrawn=()):
+    return result.inquiry.prospects(role,given=result.given,admitted=result.admitted,
+                                    withdrawn=withdrawn)
+
+
+def test_hall_succession():
+    receipt = Notice(1,"union","posted receipt",("paid",),("0",))
+    # Move the contributions to tick 0 so the receipt is observable at 1.
+    club = Field("hall","winter",2,{"coin":0},[
+        A(str(i),0,("member",),"dues",yields={"coin":1}) for i in range(26)]+[
+        A("rent",3,("union",),"lease",uses={"coin":1},veto=("owner",))])
+    old = stage(club,1,"union",(receipt,),budget=3)
+    stub = Record(club.scope,1,(("0",True),),"private receipt")
+    move = Transfer(0,"committee",2,"signed file transfer")
+    def successor(office="committee"):
+        # Template stock cannot pay for a successor activity.
+        return stage(Field("hall","spring",3,{"fund":900},[
+            A("lease",3,("club",),"new charter",uses={"fund":1},veto=("board",))]),
+            2,office,budget=3)
+    new = successor()
+    role = {"class":[("lease",)]}
+    def run(b=new,transfers=(move,),acts=(("rent","lease"),)):
+        return joint(old,b,acts,(("fund","coin"),),transfers,(stub,))
+    shifted = run()
+    result = assess(shifted,role)
+    assert result.security.guaranteed_same==1 and result.security.cuts==({"board"},)
+    assert len(result.witnesses)==3 and len(result.security.cases)==1
+    assert set(dict(w.remaining)["coin"] for w in result.witnesses)<={*range(27)}
+    assert assess(shifted,role,("owner",)).security.guaranteed_same==1
+    assert assess(shifted,role,("board",)).security.guaranteed_same==0
+    (rule,), = result.instructions
+    assert rule.office=="committee" and rule.decide({0:"paid"}) and not rule.decide({0:None})
+    for rev in (run(transfers=()),run(successor("union"),()),run(transfers=(replace(move,at=4),))):
+        blind = assess(rev,role).security
+        assert blind.guaranteed_same==0 and set(blind.retrospective)=={1}
+    with pytest.raises(Held,match="ambiguous"):
+        run(acts=())
+    with pytest.raises(Held,match="transfer"):
+        run(transfers=(replace(move,audience="other"),))
+    with pytest.raises(Held,match="fresh"):
+        joint(old,new,(("rent",None),),(("fund",None),))
+    with pytest.raises(Held,match="unwarranted"):
+        revise(old,new,replace(shifted.warrant,source="rumour"),
+               admitted=(*old.records,*new.records,shifted.warrant))
+    with pytest.raises(Held,match="unwarranted"):
+        revise(old,successor("union"),shifted.warrant,
+               admitted=(*old.records,*new.records,shifted.warrant))
+
+
+def test_obligations_and_conflicts():
+    a = stage(Field("ward","v1",1,{"cash":2},[
+        A("spent",1,("hall",),"book",uses={"cash":1}),
+        A("due",4,("hall",),"invoice",uses={"cash":1}),
+        A("pass",4,("hall",),"bylaw",excludes=("spent",))],committed=("due",)),
+        1,"desk",facts=(("spent",True),))
+    def later(due=1,committed=("pay",)):
+        return stage(Field("ward","v2",2,{"fund":5},[
+            A("pay",4,("club",),"invoice",uses={"fund":due}),
+            A("issue",4,("club",),"bylaw"),
+            A("extra",4,("club",),"new offer",uses={"fund":1})],committed=committed),2,"club")
+    def build(b,continuation):
+        return joint(a,b,(("due","pay"),("pass",continuation)),(("fund","cash"),))
+    same = build(later(),"issue")
+    replacement = build(later(),None)
+    # A renaming retains the disqualification. A separately warranted new
+    # entitlement after abolition can admit the very same person.
+    role = {"reader":[("issue",)]}
+    assert assess(same,role).security.guaranteed_same==0
+    assert assess(replacement,role).security.guaranteed_same==1
+    assert assess(replacement,{"extra":[("extra",)]}).security.guaranteed_same==0
+    for b in (later(2),later(committed=())):
+        with pytest.raises(Held,match="obligation"):
+            build(b,"issue")
+
+
+def test_reform_cannot_select_the_past():
+    old = stage(Field("port","a",1,{"coin":0},[
+        A("collect",1,("council",),"dues",yields={"coin":1}),
+        A("levy",3,("council",),"tax",uses={"coin":1})]),1,"council")
+    new = stage(Field("port","b",2,{"coin":1},[
+        A("mandatory",3,("board",),"tax",uses={"coin":1})],committed=("mandatory",)),2,"board")
+    with pytest.raises(Held,match="lost compatible past"):
+        joint(old,new,(("levy","mandatory"),),(("coin","coin"),))
+    # An obligation had required earlier collection. A new donor would
+    # allow an impossible earlier omission to pass as history.
+    a = stage(Field("port","a",1,{"coin":0},[
+        A("collect",1,("council",),"dues",yields={"coin":1}),
+        A("levy",4,("council",),"tax",uses={"coin":1})],committed=("levy",)),1,"council")
+    b = stage(Field("port","b",2,{"coin":0},[
+        A("donate",3,("patron",),"subsidy",yields={"coin":1}),
+        A("mandatory",4,("board",),"tax",uses={"coin":1})],committed=("mandatory",)),2,"board")
+    with pytest.raises(Held,match="invented compatible past"):
+        joint(a,b,(("levy","mandatory"),),(("coin","coin"),))

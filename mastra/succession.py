@@ -1,0 +1,211 @@
+"""Join a warranted successor regime to a dated, still uncertain past.
+
+Work on original scenario rows, never on role-specific representatives.
+The successor supplies rules after the boundary. Its prior simulation
+and opening balances are not a second history of the same people.
+"""
+from dataclasses import asdict, dataclass, replace
+from hashlib import sha256
+from json import dumps
+
+import z3 as z
+
+from mastra.families import Held
+from mastra.field import Field, Record
+from mastra.horizon import DatedInquiry, Horizon
+
+
+def _digest(body):
+    return sha256(dumps(body,sort_keys=True).encode()).hexdigest()
+
+
+def identity(inquiry):
+    return _digest([tuple(f.scope for f in inquiry.fields),inquiry.offices,
+                    [asdict(n) for n in inquiry.notices],inquiry.correspondence,
+                    [asdict(r) for r in inquiry.records]])
+
+
+@dataclass(frozen=True)
+class Transfer:
+    channel: int
+    audience: str
+    at: int
+    source: str
+    via: tuple = ()
+
+
+@dataclass(frozen=True)
+class Succession:
+    before: str
+    after: str
+    # Explicit disposition of each old prospective act. None means retired.
+    practices: tuple
+    # Each successor resource names its old account or a fresh zero account.
+    accounts: tuple
+    transfers: tuple
+    source: str
+
+
+@dataclass(frozen=True)
+class Revision:
+    inquiry: DatedInquiry
+    warrant: Succession
+    # Only derived evidence, scoped to this revision.
+    admitted: frozenset
+    given: tuple
+
+
+def _mapping(pairs,domain,targets):
+    links = dict(pairs)
+    live = [k for k in links.values() if k is not None]
+    if (len(links)!=len(pairs) or links.keys()!=domain or len(set(live))!=len(live)
+            or not set(live)<=targets):
+        raise Held("incomplete or ambiguous succession")
+    return links
+
+
+def _compatible(old, joined, record):
+    """Check equality of the two domains of extendible pasts.
+
+    A later observation may restrict those pasts. Installing a new suffix
+    alone may not. Local Field variable names are reused across editions.
+    """
+    past = {k:z.FreshBool("past") for k,a in old.rules.items() if a.at<=record.through}
+
+    def domain(f):
+        later = {k:z.FreshBool("future") for k in f.rules if k not in past}
+        rename = [(f.choices[k],x) for k,x in (past|later).items()]
+        body = z.And(*(z.substitute(t,*rename) for t in f.solver.assertions()))
+        return z.Exists(list(later.values()),body) if later else body
+
+    a,b = domain(old),domain(joined)
+    solver = z.Solver()
+    solver.set(timeout=10000)
+    solver.add(*(past[k]==v for k,v in record.decisions))
+    for label,difference in (("lost",z.And(a,z.Not(b))),("invented",z.And(b,z.Not(a)))):
+        state = solver.check(difference)
+        if state==z.unknown:
+            raise Held(solver.reason_unknown())
+        if state==z.sat:
+            m = solver.model()
+            taken = tuple(k for k,x in past.items() if z.is_true(m.eval(x,model_completion=True)))
+            raise Held(f"{label} compatible past {taken}")
+
+
+def _activity(a, conflicts, rename):
+    return replace(a,excludes=tuple(sorted(conflicts)),burdens=dict(a.burdens),
+                   **{attr:{rename[k]:v for k,v in getattr(a,attr).items()}
+                      for attr in ("uses","requires","yields")})
+
+
+def _splice(old,new,record,change,stamp):
+    cut = record.through
+    past = {k for k,a in old.rules.items() if a.at<=cut}
+    future = {k for k,a in new.rules.items() if a.at>cut}
+    if (past & future or new.scope[2]<old.scope[2] or new.obligations-future
+            or any((k in future)!=(j in future) for k,a in new.rules.items() for j in a.excludes)):
+        raise Held("unmatched successor dates, commitments or conflicts")
+    acts = _mapping(change.practices,old.rules.keys()-past,future)
+    needed = {r for k in future for d in (new.rules[k].uses,new.rules[k].requires,
+                                         new.rules[k].yields) for r in d}
+    accounts = _mapping(change.accounts,needed,old.initial.keys())
+    initial = dict(old.initial)
+    for r,prior in accounts.items():
+        if prior is None:
+            if r in initial or new.initial[r]:
+                raise Held("fresh account requires distinct name and zero initial stock")
+            initial[r] = 0
+            accounts[r] = r
+    # The direction of an exclusion in the input need not follow time.
+    bans = {k:set() for k in past}
+    for k,a in old.rules.items():
+        for j in a.excludes:
+            if k in past and j in past:
+                bans[k].add(j)
+            elif (k in past)!=(j in past):
+                left,right = (k,j) if k in past else (j,k)
+                if acts[right] is not None:
+                    bans[left].add(acts[right])
+    keep = {k:k for k in old.initial}
+    rules = [_activity(a,bans[k],keep) for k,a in old.rules.items() if k in past]
+    suffix = {k:_activity(a,a.excludes,accounts) for k,a in new.rules.items() if k in future}
+    for k in old.obligations-past:
+        target = acts[k]
+        if target not in new.obligations or any(
+                getattr(old.rules[k],name)!=getattr(suffix[target],name)
+                for name in ("at","uses","requires","yields","burdens")):
+            raise Held("outstanding obligation changed")
+    try:
+        result = Field(new.scope[0],new.scope[1],new.scope[2],initial,[*rules,*suffix.values()],
+                       committed=(old.obligations & past)|new.obligations)
+    except ValueError as e:
+        raise Held("inconsistent successor history") from e
+    result.scope = (*result.scope[:3],_digest([stamp,old.scope,new.scope,result.scope]))
+    _compatible(old,result,record)
+    return result
+
+
+def _check(q,admitted):
+    if not q.fields or len(q.fields)!=len(q.records) or not q.correspondence:
+        raise Held("unmatched scenario records")
+    first = q.fields[0]
+    offices = dict(q.offices)
+    if offices.keys()!=first.rules.keys()-first.obligations or not all(offices.values()):
+        raise Held("unmatched jurisdiction")
+    cut = q.records[0].through
+    for f,r in zip(q.fields,q.records):
+        if (f.prefix or f.unknown or f.rules.keys()!=first.rules.keys()
+                or f.obligations!=first.obligations
+                or any(f.rules[k].at!=first.rules[k].at for k in first.rules)
+                or type(r) is not Record or r.scope!=f.scope or r.through!=cut):
+            raise Held("unmatched original histories")
+    Horizon._check_archive({f.scope:f for f in q.fields},cut,q.records,admitted)
+    for n in q.notices:
+        if (not n.source or n.audience not in offices.values() or len(n.contents)!=len(q.fields)
+                or not all(type(c) is str and c for c in n.contents)
+                or any(k not in first.rules or first.rules[k].at>=n.at for k in n.via)):
+            raise Held("unbound historical notice")
+    return cut
+
+
+def revise(before,after,change,*,admitted,given=()):
+    """One ordered successor per scenario. Both cuts use activity ticks.
+
+    New common records report only intervening decisions. Old private
+    alternatives stay private and are re-expressed on the joined fields.
+    """
+    admitted,given = frozenset(admitted),tuple(given)
+    if (type(change) is not Succession or not change.source or change not in admitted
+            or change.before!=identity(before) or change.after!=identity(after)
+            or len(before.fields)!=len(after.fields)):
+        raise Held("unwarranted succession")
+    cut,end = _check(before,admitted),_check(after,admitted)
+    if end<=cut or any(f.rules[k].at<=cut for f,r in zip(after.fields,after.records)
+                       for k,v in r.decisions):
+        raise Held("successor must report only later decisions")
+    Horizon._check_archive({f.scope:f for f in before.fields},cut,given,admitted)
+    stamp = _digest(asdict(change))
+    old,new = before.fields[0],after.fields[0]
+    offices = tuple((k,v) for k,v in before.offices if old.rules[k].at<=cut)
+    later = tuple((k,v) for k,v in after.offices if new.rules[k].at>cut)
+    news = list(after.notices)
+    if any(n.at<=cut or any(new.rules[k].at<=cut for k in n.via) for n in news):
+        raise Held("historical delivery needs explicit transfer")
+    for t in change.transfers:
+        if (type(t) is not Transfer or type(t.channel) is not int
+                or not 0<=t.channel<len(before.notices) or not t.source
+                or t.audience not in dict(later).values() or type(t.at) is not int or t.at<=cut
+                or any(k not in new.rules or not cut<new.rules[k].at<t.at for k in t.via)):
+            raise Held("unbound notice transfer")
+        n = before.notices[t.channel]
+        if n.at>cut:
+            raise Held("cannot inherit undelivered future news")
+        news.append(replace(n,at=t.at,audience=t.audience,source=t.source,via=n.via+t.via))
+    fields,records,private = [],[],[]
+    for a,b,r,s in zip(before.fields,after.fields,before.records,after.records):
+        joined = _splice(a,b,r,change,stamp)
+        fields.append(joined)
+        records.append(Record(joined.scope,end,r.decisions+s.decisions,stamp))
+        private.extend(replace(p,scope=joined.scope,through=end) for p in given if p.scope==a.scope)
+    q = DatedInquiry(tuple(fields),offices+later,tuple(news),stamp,tuple(records),after.budget)
+    return Revision(q,change,frozenset([*records,*private]),tuple(private))
