@@ -826,3 +826,83 @@ def project_learned_courses(sources,studies,fields,prepared,menu,courses,*,admit
     admitted,answers=tuple(admitted),tuple(answers)
     return _courses(lambda course:_read_learned(sources,studies,fields,prepared,menu,admitted=admitted,
         answers=answers,course=course,**limits)[0],courses)
+
+
+@dataclass(frozen=True)
+class CourseContextScope:
+    """Independently admitted nonissuing projection of one comparative inquiry.
+
+    Course keys identify entries only within this inquiry. They are NOT
+    structural-route keys, actor IDs, or crosswalks to empirical proposals.
+    """
+    name: str
+    menu: Menu
+    courses: tuple[tuple[str, Continuation], ...]
+    answers: tuple[IndependentAnswer, ...] = ()
+    prepared: PreparedRivals | None = None
+
+
+@dataclass(frozen=True)
+class CourseContextInput:
+    scope: CourseContextScope
+    studies: tuple
+    fields: tuple
+    admitted: tuple
+    sources: tuple = ()
+
+
+def read_modeled_course_context(context):
+    """Live compact recipient view; never consume a cached CourseReading.
+
+    Only per-signature course and coverage states leave the research reader.
+    No cell counts, bearer assignments, answer contents, or selected witness
+    escape this projection. Signature IDs are local to this exact reading.
+    """
+    if type(context) is not CourseContextInput:
+        raise Held('exact modeled course context required')
+    scope=context.scope; admitted=context.admitted
+    if (type(scope) is not CourseContextScope or scope not in admitted
+            or not isinstance(scope.name,str) or not scope.name
+            or type(scope.courses) is not tuple or not scope.courses
+            or any(type(row) is not tuple or len(row)!=2 or not isinstance(row[0],str)
+                   or not row[0] or type(row[1]) is not Continuation for row in scope.courses)
+            or len({k for k,_ in scope.courses})!=len(scope.courses)):
+        raise Held('unadmitted modeled course context scope')
+    courses=tuple(c for _,c in scope.courses)
+    if scope.prepared is None:
+        if context.sources: raise Held('learned sources require exact prepared inquiry')
+        result=project_courses(context.studies,context.fields,scope.menu,courses,
+                               admitted=admitted,answers=scope.answers)
+    else:
+        result=project_learned_courses(context.sources,context.studies,context.fields,
+                                       scope.prepared,scope.menu,courses,
+                                       admitted=admitted,answers=scope.answers)
+    keys=tuple(sorted({(w.pair,w.identity,w.comparison.pattern)
+                       for w in result.historical.alternatives},key=repr))
+    ids={k:i for i,k in enumerate(keys)}
+    rows=[]
+    for (name,course),row in zip(scope.courses,result.courses):
+        if row.course!=course or set(row.supported)|set(row.unsupported)!=set(keys):
+            raise Held('modeled course projection changed inquiry scope')
+        coverage=row.research.coverage if row.research is not None else None
+        cover={r.signature:r.state for r in coverage.signatures} if coverage is not None else {}
+        grades=[]
+        for k in keys:
+            possible=k in row.supported
+            # Exact existential impossibility also rules out every past;
+            # a positive witness alone never certifies universal coverage.
+            state=cover.get(k,('EXISTENTIAL_ONLY' if possible else 'NO_PAST_SUPPORTS_CONTINUATION'))
+            grades.append({'signature':ids[k],'possible':possible,'historical_coverage':state})
+        rows.append({'course_key':name,'state':row.state,'signatures':grades})
+    return {'grade':'MODELED_COURSE_RESEARCH_CONTEXT_ONLY',
+            'inquiry':scope.name,'signature_identity_scope':'THIS_INQUIRY_ONLY',
+            'historical_disposition':result.historical.disposition,
+            'signatures':[{'signature':ids[k],'identity':k[1],
+                           'change_pattern':{a:getattr(k[2],a) for a in (
+                               'composition_changed','practice_changed','practice_unmatched',
+                               'reporting_changed','reporting_unmatched')}} for k in keys],
+            'courses':rows,'course_quantifier':'EXISTS_COMPATIBLE_CONTINUATION_PER_SIGNATURE',
+            'coverage_quantifier':'FORALL_COMPATIBLE_PROJECTED_PASTS_EXISTS_CONTINUATION',
+            'common_policy':None,'crosswalk':None,'combined_route_eligibility':None,
+            'route_probability':None,'actor_state_transition':None,
+            'operative_N9':False,'operative_N10W':False}
