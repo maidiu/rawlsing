@@ -109,5 +109,17 @@ def test_reform_cannot_select_the_past():
     b = stage(Field("port","b",2,{"coin":0},[
         A("donate",3,("patron",),"subsidy",yields={"coin":1}),
         A("mandatory",4,("board",),"tax",uses={"coin":1})],committed=("mandatory",)),2,"board")
-    with pytest.raises(Held,match="invented compatible past"):
-        joint(a,b,(("levy","mandatory"),),(("coin","coin"),))
+    inherited = joint(a,b,(("levy","mandatory"),),(("coin","coin"),))
+    assert inherited.excluded==((),)
+    assert inherited.inquiry.fields[0].options(("donate",),forbidden=("collect",)).state=="BLOCKED_IN_MODEL"
+    secured = assess(inherited,{"dues":[("collect","mandatory")]})
+    assert secured.security.guaranteed_same==1 and secured.witnesses[0].occurred=={"collect"}
+    # Another successor inherits the restriction, not a particular donor policy.
+    c = stage(Field("port","c",3,{"coin":0},[
+        A("gift",3,("charity",),"gift",yields={"coin":1}),
+        A("remit",4,("board",),"tax",uses={"coin":1})],committed=("remit",)),3,"board")
+    third = joint(inherited.inquiry,c,(("mandatory","remit"),("donate","gift")),(("coin","coin"),))
+    later = assess(third,{"dues":[("collect","remit")]})
+    assert later.security.guaranteed_same==1
+    assert {w.prefix.occurred for w in third.inquiry.fields[0].prefixes(
+        third.inquiry.records[0],admitted=third.admitted,budget=2)}=={frozenset(["collect"]),frozenset(["collect","gift"])}

@@ -53,6 +53,9 @@ class Revision:
     # Only derived evidence, scoped to this revision.
     admitted: frozenset
     given: tuple
+    # For each scenario, one spurious past excluded by inherited constraints,
+    # or None when the successor rules alone introduce none.
+    excluded: tuple
 
 
 def _mapping(pairs,domain,targets):
@@ -82,14 +85,28 @@ def _compatible(old, joined, record):
     solver = z.Solver()
     solver.set(timeout=10000)
     solver.add(*(past[k]==v for k,v in record.decisions))
-    for label,difference in (("lost",z.And(a,z.Not(b))),("invented",z.And(b,z.Not(a)))):
-        state = solver.check(difference)
+    def possible(condition):
+        state = solver.check(condition)
         if state==z.unknown:
             raise Held(solver.reason_unknown())
-        if state==z.sat:
-            m = solver.model()
-            taken = tuple(k for k,x in past.items() if z.is_true(m.eval(x,model_completion=True)))
-            raise Held(f"{label} compatible past {taken}")
+        if state==z.unsat:
+            return None
+        m = solver.model()
+        return tuple(k for k,x in past.items() if z.is_true(m.eval(x,model_completion=True)))
+
+    if possible(a) is None:
+        raise Held("incompatible predecessor record")
+    lost = possible(z.And(a,z.Not(b)))
+    if lost is not None:
+        raise Held(f"lost compatible past {lost}")
+    extra = possible(z.And(b,z.Not(a)))
+    joined.solver.add(*(joined.choices[k]==v for k,v in record.decisions))
+    if extra is not None:
+        # The old future is only existential evidence of admissibility.
+        # Keep its effect on the past, never its proposed future decisions.
+        rename = [(x,joined.choices[k]) for k,x in past.items()]
+        joined.solver.add(z.substitute(a,*rename))
+    return extra
 
 
 def _activity(a, conflicts, rename):
@@ -141,12 +158,12 @@ def _splice(old,new,record,change,stamp):
     except ValueError as e:
         raise Held("inconsistent successor history") from e
     result.scope = (*result.scope[:3],_digest([stamp,old.scope,new.scope,result.scope]))
-    _compatible(old,result,record)
-    return result
+    return result,_compatible(old,result,record)
 
 
 def _check(q,admitted):
-    if not q.fields or len(q.fields)!=len(q.records) or not q.correspondence:
+    if (not q.fields or len(q.fields)!=len(q.records) or not q.correspondence
+            or any(type(r) is not Record for r in q.records)):
         raise Held("unmatched scenario records")
     first = q.fields[0]
     offices = dict(q.offices)
@@ -201,11 +218,12 @@ def revise(before,after,change,*,admitted,given=()):
         if n.at>cut:
             raise Held("cannot inherit undelivered future news")
         news.append(replace(n,at=t.at,audience=t.audience,source=t.source,via=n.via+t.via))
-    fields,records,private = [],[],[]
+    fields,records,private,excluded = [],[],[],[]
     for a,b,r,s in zip(before.fields,after.fields,before.records,after.records):
-        joined = _splice(a,b,r,change,stamp)
+        joined,extra = _splice(a,b,r,change,stamp)
+        excluded.append(extra)
         fields.append(joined)
         records.append(Record(joined.scope,end,r.decisions+s.decisions,stamp))
         private.extend(replace(p,scope=joined.scope,through=end) for p in given if p.scope==a.scope)
     q = DatedInquiry(tuple(fields),offices+later,tuple(news),stamp,tuple(records),after.budget)
-    return Revision(q,change,frozenset([*records,*private]),tuple(private))
+    return Revision(q,change,frozenset([*records,*private]),tuple(private),tuple(excluded))
