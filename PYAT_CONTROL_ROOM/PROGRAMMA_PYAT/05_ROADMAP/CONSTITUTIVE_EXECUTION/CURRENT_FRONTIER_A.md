@@ -1,4 +1,4 @@
-# CURRENT FRONTIER A — R4.1 A41 D17 and owner bootstrap
+# CURRENT FRONTIER A — R4.1 A42 full incumbent owner suite
 2026-12-15 | Completion-oriented continuing construction, existing CEI common candidate lane only. Native/strategy NO_CHANGE. PRE-MAIN a75b49ea80fbcd4c50654b982efce18009090687 at last verification; full HQ/current owner receiving not claimed. All predecessors preserved.
 
 ## Latest consequential acquisitions
@@ -37,3 +37,6 @@ A36 exact #1446 current cut f66d102ff09d76b6a125307e775669222b363b1a; component 
 
 ## A41 acquisition
 [Receipt](https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/20261215_A41_D17_OWNER_BOOTSTRAP_RECEIVING.md). D17 actual distinct-source YP target contradiction independently executed after supplier adaptation, plus exact owner-required context bootstrap (B36) and all six terminal cycle/two field tests: nine pass. D17 now common policy replay. Next full owner suite with complete prescribed bootstrap, preserve official binding and original/source/native boundaries.
+
+## A42 acquisition
+[Receipt](https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/20261215_A42_FULL_OWNER_SUITE.md). Complete 117/117 original owner tests in nine disjoint batches, exact A30/D15 detached overlays and check.py required temporal/context bootstrap. Actual native libz3 via test-only extended C API bridge, not official Python Z3. Full owner dependency closure now manifest and --owner-batch; fresh object execution of new runner remains open. Prior missing fixtures, unsupported alternate binding, referral timeout preserved. Native/protected/original and paired receiving remain held. Next actual fresh reconstruction and owner route, then source/structural consumer; no more duplicate owner test inventory.
