@@ -554,6 +554,9 @@ class RemuneratedCulturalCourse(unittest.TestCase):
                     self.assertEqual(use['receiving_counterpart'],'nadia')
                     bad=deepcopy(aa);bad['performed_feeding_events']=[q for q in bad['performed_feeding_events'] if q['id']!=use['actual_feeding_receipt_ref']]
                     self.assertFalse(historical_form_standing(bad,form))
+                # Allow actual ordinary bodily metabolism, rather than forcing
+                # a nutrition increase beyond the saturated ceiling.
+                r.background(2)
                 stage['generation_later']=True;before=r.ledger.actor('nadia')[1]['body']['nutrition'];x=r.step('a')
                 self.assertEqual((x['attempt'],x['status']),('FEED' if formed else 'WAIT','PERFORMED'))
                 if formed:self.assertGreater(r.ledger.actor('nadia')[1]['body']['nutrition'],before)
