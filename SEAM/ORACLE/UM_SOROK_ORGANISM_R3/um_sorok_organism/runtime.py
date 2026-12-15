@@ -2707,10 +2707,9 @@ class ConstitutiveRuntime:
                 'historically_possible_public_destination_arrivals':arrival_formations,
                 'historically_possible_stock_input_changes':stock_input_changes,
                 'historically_possible_stock_circulation_results':stock_result_formations})
-            from .slow_recurrence import situated_recurrence_context,recurrent_formation_sources
-            recurrence_context=situated_recurrence_context(actors[aid],experience,objective_ref)
-            recurrent_formations=recurrent_formation_sources(actors[aid],objective_ref,experience['ref'],
-                                                               hypotheses=recurrence_context) if recurrence_context else []
+            from .slow_recurrence import world_qualified_recurrent_offers
+            recurrence_context,recurrent_formations,recognition,symbolic_participations=world_qualified_recurrent_offers(
+                world,actors[aid],experience,objective_ref)
             from .historical_formation import possible_compared_formed_exercises,world_qualified_formation_view
             compared_exercises=[]
             if private_rehearsal and private_rehearsal.get('comparison_sources'):
@@ -2980,12 +2979,9 @@ class ConstitutiveRuntime:
                 enriched={**development_packet,'historically_possible_recurrent_formations':recurrent_formations}
                 if len(canonical(enriched).encode('utf-8'))<=128000:development_packet=enriched
             issued_recurrent_formations=development_packet.get('historically_possible_recurrent_formations',[])
-            from .slow_recurrence import possible_symbolic_recognitions,attach_exact_symbolic_offers
-            recognition=possible_symbolic_recognitions(actors[aid],experience,objective_ref)
+            from .slow_recurrence import attach_exact_symbolic_offers
             development_packet=attach_exact_symbolic_offers(development_packet,'historically_possible_symbolic_recognitions',recognition)
             issued_symbolic_recognitions=development_packet.get('historically_possible_symbolic_recognitions',[])
-            from .slow_recurrence import possible_symbolic_participations
-            symbolic_participations=possible_symbolic_participations(actors[aid],experience,objective_ref)
             development_packet=attach_exact_symbolic_offers(development_packet,'historically_possible_symbolic_participations',symbolic_participations)
             issued_symbolic_participations=development_packet.get('historically_possible_symbolic_participations',[])
             issued_work_care_obstructions=issue_world_work_care_obstructions(world,actors[aid],experience,objective_ref)

@@ -491,7 +491,7 @@ class WorkCareLife(unittest.TestCase):
             a=rt.ledger.actor('mother')[1]
             self.assertEqual('recurrent-work-care' in a['forms'],mode in ('admit','unpaid','blocked','relief','relief_ordinary'))
             if mode in ('admit','unpaid','blocked','relief','relief_ordinary'):
-                from um_sorok_organism.historical_formation import historical_form_standing
+                from um_sorok_organism.historical_formation import historical_form_standing,world_qualified_formation_view
                 f=a['forms']['recurrent-work-care'];b=f['historical_formation']['work_care_basis']
                 self.assertTrue(historical_form_standing(a,f))
                 rt.close();rt=ConstitutiveRuntime(str(path),semantic=svc)
@@ -501,6 +501,7 @@ class WorkCareLife(unittest.TestCase):
                 self.assertTrue(any(q.get('action')=='WORK' for q in s.antagonisms))
                 from um_sorok_organism.historical_work_care import qualified_recurrent_work_care_refs
                 self.assertIn(b['id'],qualified_recurrent_work_care_refs(world,a))
+                self.assertTrue(historical_form_standing(world_qualified_formation_view(world,a),f))
                 for j,settlement in enumerate(b['objective_settlements']['settlements']):
                     expected='INSTITUTIONALLY_BLOCKED' if obstructed and j==1 else 'UNPAID' if mode=='unpaid' else 'PAID'
                     self.assertEqual(settlement['settlement_kind'],expected)
@@ -515,6 +516,10 @@ class WorkCareLife(unittest.TestCase):
                     else:
                         bad['material_claims'][settlement['material_claim_ref']-1]['controller']='different_controller'
                     self.assertNotIn(b['id'],qualified_recurrent_work_care_refs(bad,a))
+                    # The same local native history remains, but may not
+                    # constitute another historical meaning via a severed world.
+                    self.assertTrue(historical_form_standing(a,f))
+                    self.assertFalse(historical_form_standing(world_qualified_formation_view(bad,a),f))
                     self.assertNotIn(f['id'],{q['id'] for q in compose(materialize(a,bad),actor_access(a,bad)).recruited})
                 if mode=='relief_ordinary':
                     self.assertNotIn('relief_source',b)
