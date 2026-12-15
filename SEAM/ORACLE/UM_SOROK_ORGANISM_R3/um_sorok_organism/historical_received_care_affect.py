@@ -53,7 +53,12 @@ def received_care_affect_source(owner,path,ep,sign):
             'not_cause_love_consent_or_future_availability':True}
 
 def care_affect_available(form,access):
-    scope=(form.get('lived_affect') or {}).get('basis',{}).get('received_care_affect_scope')
+    basis=(form.get('lived_affect') or {}).get('basis',{})
+    scope=basis.get('received_care_affect_scope')
+    own=basis.get('own_care_response_scope')
+    if own is not None:
+        if type(own) is not dict or own.get('location')!=access.location or not any(
+                q.get('kind')=='coactor_present' and q.get('source_actor')==own.get('recipient_ref') for q in access.cues):return False
     if scope is None:return True
     return (type(scope) is dict and scope.get('location')==access.location
             and any(q.get('kind')=='coactor_present' and q.get('source_actor')==scope.get('giver_ref')
@@ -487,3 +492,53 @@ def plural_care_configuration_solicited(form,access):
     if not b:return False
     present={q.get('source_actor') for q in access.cues if q.get('kind')=='coactor_present'}
     return access.location==b['location'] and {q['giver_ref'] for q in b['roots']}<=present
+
+
+def own_particular_care_response_source(owner,path,ep,sign):
+    """A caregiver's own elected, costly response to a personally heard call.
+
+    No access to the caller's affect, no inference of obligation or consent.
+    The existing costly-care and participation owners independently qualify
+    the own contribution. A bare sign or coincident care is insufficient.
+    """
+    a=_view(owner);aid=a['id'];ev=ep.get('event_ref');ex=ep.get('experience_ref');clock=ep.get('clock')
+    if (a.get('role')!='adult' or ep.get('actor')!=aid or type(clock) is not int
+            or ep.get('actor_felt_attempt')!='CARE' or path.get('own_action')!='CARE'
+            or path.get('event')!=ev or path.get('experience_ref')!=ex
+            or ep.get('selection_source')!='ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE'
+            or not ep.get('selected_practical_option_ref')
+            or path.get('practical_option_ref')!=ep['selected_practical_option_ref']):return None
+    part=_one([q for q in a.get('participation_history',[]) if q.get('actor')==aid
+        and q.get('event_ref')==ev and q.get('experience_ref')==ex and q.get('experienced_clock')==clock
+        and q.get('own_attempted_operation')=='CARE' and q.get('own_status')=='PERFORMED'
+        and q.get('joint_participation_perceived') is True])
+    if not part or part.get('id')!=stable_id('participation',{'actor':aid,'event':ev,'experience':ex,'operation':'CARE'}):return None
+    other=part.get('reciprocated_partner_actor_visible')
+    if type(other) is not str or not other or other==aid:return None
+    rows=[q for q in a.get('care_contribution_episodes',[]) if q.get('actor')==aid
+        and q.get('recipient_ref')==other and q.get('operation')=='CARE' and q.get('event_ref')==ev
+        and q.get('experience_ref')==ex and q.get('clock')==clock and q.get('location')==ep.get('location')
+        and q.get('selection_source')==ep['selection_source'] and q.get('actually_received_attempt_sign') is True
+        and q.get('world_performed_success_analyst_only') is True
+        and type(q.get('bodily_cost_rest_delta')) in (int,float) and 0<q['bodily_cost_rest_delta']<=1
+        and q.get('id')==stable_id('costly_personally_offered_care',{'actor':aid,'target':other,'event':ev,'operation':'CARE'})]
+    care=_one(rows)
+    if not care:return None
+    rest=_one([q for q in part.get('bodily_differences_objective_analytic_not_actor_beliefs',[])
+        if q.get('feature')=='rest' and q.get('source')=='ACTUAL_ACTOR_BODY_DELTA'
+        and type(q.get('prior')) in (float,int) and type(q.get('after')) in (float,int)
+        and 0<=q['after']<q['prior']<=1])
+    if not rest or round(rest['prior']-rest['after'],5)!=care['bodily_cost_rest_delta']:return None
+    own=_one([q for q in path.get('lived_affect_signs_analytic_only',[]) if q.get('kind')=='performed_care'
+        and q.get('source_actor')==aid and 'independent_coactor_contribution' in q.get('tags',[])])
+    call=_one([q for q in path.get('lived_affect_signs_analytic_only',[]) if q.get('ref')==sign
+        and q.get('kind')=='performed_signal' and q.get('source_actor')==other
+        and 'joint_activity_performed' in q.get('tags',[])])
+    if not own or not call:return None
+    for q in (own,call):
+        ref=q['ref']
+        if not all(ref in refs for refs in (path.get('received_cue_refs',[]),ep.get('received_sign_refs',[]),part.get('received_cue_refs',[]))):return None
+        if {'cue_ref':ref,'kind':q['kind'],'source_actor':q['source_actor']} not in ep.get('personally_perceived_sign_sources',[]):return None
+    return {'recipient_ref':other,'location':ep['location'],'call_sign_ref':sign,'own_care_sign_ref':own['ref'],
+        'care_contribution_ref':care['id'],'care_contribution_digest':digest(care),'participation_ref':part['id'],
+        'participation_digest':digest(part),'not_love_obligation_or_other_private_state':True}

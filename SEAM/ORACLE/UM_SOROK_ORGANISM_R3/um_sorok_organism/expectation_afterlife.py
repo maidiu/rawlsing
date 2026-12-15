@@ -1993,6 +1993,14 @@ def _lived_affect_basis(owner,receipt,kind,sign=None,comparison=None,parent=None
         b['particular_call_nonresponse_source' if kind=='PARTICULAR_CALL_NONRESPONSE_AFFECT' else 'particular_call_relief_source']=source
         b['received_care_affect_scope']=copy(prior)
         b['cue_terms']=['coactor_present',prior['giver_ref']]
+    elif kind=='OWN_PARTICULAR_CARE_RESPONSE':
+        if parent is not None or comparison is not None or household_course is not None:return None
+        from .historical_received_care_affect import own_particular_care_response_source
+        source=own_particular_care_response_source(a,p,e,sign)
+        if not source:return None
+        b['own_care_response_source']=source
+        b['own_care_response_scope']={'recipient_ref':source['recipient_ref'],'location':source['location']}
+        b['cue_terms']=['coactor_present',source['recipient_ref']]
     elif kind=='ADDRESSED_SELF_ENCOUNTER':
         from .historical_private_self import addressed_self_affect_source
         if comparison is not None or parent is not None or household_course is not None:return None
@@ -2106,6 +2114,11 @@ def _lived_affect_basis(owner,receipt,kind,sign=None,comparison=None,parent=None
             # generic sign cannot silently turn it into a different group.
             if kind not in ('OWN_PARTICULAR_ENSEMBLE','PRIVATE_COMPARISON','NONDECLARATIVE_REPRESENTATION'):return None
             b['ensemble_affect_scope']=copy(ensemble)
+        own_care=old.get('own_care_response_scope')
+        if own_care is not None:
+            # Further generic valuation cannot silently lose particularity.
+            if own_care.get('location')!=e['location'] or not any(q.get('kind')=='coactor_present' and q.get('source_actor')==own_care.get('recipient_ref') for q in p.get('lived_affect_signs_analytic_only',[])):return None
+            b['own_care_response_scope']=copy(own_care)
         care=old.get('received_care_affect_scope')
         if care is not None:
             if kind!='RECONSTITUTED_PARTICULAR_CARE':
@@ -2173,6 +2186,8 @@ def _lived_affect_scope(b):
                 **({} if particular.get('mode')==_PORTABLE_COMPARISON_MODE
                     else {'counterpart':particular['other_ref']})}
     source=b.get('self_affect_scope')
+    own=b.get('own_care_response_scope')
+    if isinstance(own,dict):return {'locations':[own['location']],'counterpart':own['recipient_ref']}
     care=b.get('received_care_affect_scope')
     if isinstance(care,dict):return {'locations':[care.get('location')],'counterpart':care.get('giver_ref')}
     social=b.get('addressed_self_affect_scope')
@@ -2354,6 +2369,10 @@ def possible_lived_affects(actor,experience,event_ref,selected=None,private_comp
                             and old['lived_affect']['basis'].get('received_care_affect_scope',{}).get('giver_ref')==c.get('source_actor')
                             and lived_affect_standing(actor,old)):
                         append(_lived_affect_basis(actor,receipt,'RECONSTITUTED_PARTICULAR_CARE',sign=c.get('id'),parent=old['id']))
+    if experience.get('own_action')=='CARE' and experience.get('status')=='PERFORMED':
+        for c in experience.get('perceived_cues',[]):
+            if c.get('kind')=='performed_signal':
+                append(_lived_affect_basis(actor,receipt,'OWN_PARTICULAR_CARE_RESPONSE',sign=c.get('id')))
     if experience.get('own_action')=='SIGNAL' and experience.get('status') in ('PARTIAL','PERFORMED'):
         kind='PARTICULAR_CALL_NONRESPONSE_AFFECT' if experience['status']=='PARTIAL' else 'PARTICULAR_CALL_RECEIVED_RELIEF_AFFECT'
         for parent in reversed(parents[-8:]):

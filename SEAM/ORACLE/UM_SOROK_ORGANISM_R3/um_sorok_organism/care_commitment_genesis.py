@@ -148,7 +148,7 @@ def admit_care_commitment(actor,experience,event_ref,proposal):
             "grade":GRADE}
 
 
-def practiced_care_alternatives(constitution,access,option):
+def practiced_care_alternatives(constitution,access,option,*,active_forms=None):
     if constitution.actor!=access.actor or option.get("action") not in ACTS:
         return []
     if not eligible(constitution.body,option["action"])[0]:
@@ -180,6 +180,24 @@ def practiced_care_alternatives(constitution,access,option):
             "not_automatic_love_or_recipient_assent":True,
             "future_sufficient_bodily_material_resources":"WORLD_MUST_CHECK",
             "grade":GRADE})
+    # A distinct affective route may qualify an exact recipient of an
+    # already-available CARE operation. Keep prior practiced care and
+    # unbound options; never turn a valuation into physical permission.
+    if option['action']=='CARE':
+        groups={}
+        from .types import digest
+        for f in (active_forms or {}).values():
+            aff=f.get('lived_affect') or {};scope=aff.get('basis',{}).get('own_care_response_scope')
+            if not scope or scope.get('location')!=access.location or scope.get('recipient_ref') not in present:continue
+            groups.setdefault(scope['recipient_ref'],[]).append({'form_ref':f['id'],'orientation':aff['course_orientation'],
+                'affect_digest':digest(aff),'origin_event_ref':aff['basis']['current_event_ref']})
+        for target,rows in sorted(groups.items()):
+            rows.sort(key=lambda q:q['form_ref'])
+            results.append({'option_id':stable_id('particular_care_affect_option',{'actor':constitution.actor,'clock':constitution.clock,'target':target}),
+                'actor':constitution.actor,'as_of_clock':constitution.clock,'operation':'CARE','project_id':None,
+                'grounds_status':'PARTICULAR_CARE_RESPONSE_AFFECT_COURSE','world_request':{'operation':'CARE','addressed_party_ref':target,'material_object_ref':None},
+                'binding_status':'OTHER_PRESENT_WORLD_STILL_QUALIFIES_CARE','particular_care_response_currents_analytic_only':rows,
+                'not_automatic_love_or_recipient_assent':True,'grade':GRADE})
     return results
 
 
