@@ -448,6 +448,23 @@ class WorkCareLife(unittest.TestCase):
                     self.assertIn(b['id'],qualified_recurrent_work_care_refs(ww,aa))
                     self.assertGreater(state['semantic_form_views'],0)
                     self.assertIn('objective_settlements',aa['forms']['recurrent-work-care']['historical_formation']['work_care_basis'])
+                    if state['elect_relief']:
+                        from um_sorok_organism.labor_dependency import qualified_elected_relief_transfer
+                        event=ww['public_history'][-1]
+                        clock=event['clock'];sign=event['primary_occurrence_cue_ref']
+                        settled=qualified_elected_relief_transfer(ww,'mother','workshop',clock,sign)
+                        self.assertIsNotNone(settled)
+                        self.assertTrue(settled['financed_suspension_refs'])
+                        self.assertEqual(len(settled['historically_settled_pool_prefix_refs']),4)
+                        # Cutting the later independent service payment or
+                        # funding must withhold this later exercise without
+                        # erasing the earlier original relief constitution.
+                        for kind in ('FINANCED_EMPLOYER_LABOR_SANCTION','ACTUAL_WAGE_FUNDED_RELIEF'):
+                            bad=copy(ww)
+                            bad['material_claims']=[q for q in bad['material_claims']
+                                if not(q.get('kind')==kind and q['clock']>src['clock'])]
+                            self.assertIn(b['id'],qualified_recurrent_work_care_refs(bad,aa))
+                            self.assertIsNone(qualified_elected_relief_transfer(bad,'mother','workshop',clock,sign))
                     if participation_mode:
                         from um_sorok_organism.slow_recurrence import qualified_material_symbolic_participation_refs
                         latest=aa['evidence_paths'][-1]
