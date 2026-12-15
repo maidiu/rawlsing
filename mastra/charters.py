@@ -145,6 +145,11 @@ def reconstruct(documents, readings, *, admitted, site, edition, as_of, stocks,
     solver,bits,base,edges,dockets,tallies,basis = _compile(
         documents,readings,admitted=admitted,site=site,edition=edition,as_of=as_of,
         stocks=stocks,demands=demands,dockets=dockets,tallies=tallies,committed=committed,budget=budget)
+    return _histories(solver,bits,base,edges,dockets,tallies,basis,project_for,budget)
+
+
+def _histories(solver,bits,base,edges,dockets,tallies,basis,project_for,budget):
+    site,edition,as_of,_ = base.field.scope
     # One witness per distinct action environment and answer vector.
     projection = tuple(bits.values())
     if project_for is not None:
@@ -297,6 +302,41 @@ def provision(family, demands, *, offices, correspondence, disclosures,
     good,bad,todo = monotone_boundary(tuple(range(len(disclosures))),assess,
                                        lambda s:s.guaranteed_same==len(demands))
     return Provision(disclosures,good,bad,todo,len(cache))
+
+
+@dataclass(frozen=True)
+class FilingSearch:
+    family: Histories
+    filings: tuple
+    excluded: tuple
+    result: Provision
+
+
+def search_disclosures(documents, readings, *, roles, offices, correspondence,
+                       channels, admitted_channels, width=1, withdrawn=(),
+                       search_budget=64, **scope):
+    """Find sufficient notice packages under separately supplied channel warrants.
+
+    Each warrant covers an exact Disclosure in this inquiry. Keep candidate
+    order for the package indices. Excluded filings have no offered channel.
+    """
+    budget = scope.get("budget",128)
+    compiled = _compile(documents,readings,**scope)
+    _,bits,_,_,dockets,_,_ = compiled
+    # Share symbolic's full menu. Even constant capacity can require news.
+    menu = _filings(dockets,tuple(bits),width,budget)
+    channels = tuple(channels)
+    admitted_channels = frozenset(admitted_channels)
+    for channel in channels:
+        if (type(channel) is not Disclosure or channel.question not in menu
+                or type(channel.at) is not int or not channel.source
+                or channel not in admitted_channels):
+            raise Held("unwarranted disclosure channel")
+    questions = tuple(dict.fromkeys(d.question for d in channels))
+    family = _histories(*compiled,questions,budget)
+    result = provision(family,roles,offices=offices,correspondence=correspondence,
+                       disclosures=channels,withdrawn=withdrawn,budget=search_budget)
+    return FilingSearch(family,menu,tuple(q for q in menu if q not in questions),result)
 
 
 @dataclass(frozen=True)

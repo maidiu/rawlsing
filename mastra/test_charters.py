@@ -263,3 +263,51 @@ def test_projected_policies_preserve_information():
     assert {keys:same for keys,same,count,cuts in positive}=={():0,(0,):1}
     with pytest.raises(Held,match="projection"):
         compare(compressed,file)
+
+
+def test_warranted_disclosure_search():
+    from functools import partial
+    from mastra.charters import Disclosure, provision, search_disclosures, symbolic
+
+    args = dict(totals=(1,), coin=1)
+    full = estates(**args)
+    proof = estates(**args, method=partial(symbolic, roles=EITHER))
+    assert proof.minimal == (frozenset(),)
+    early = Disclosure(proof.filings[0], 2, "desk", "certified register")
+    late = replace(early, at=3)
+    options = dict(offices=dict.fromkeys(full.worlds[0].field.rules, "desk"),
+                   correspondence="one continuing desk")
+
+    def search(channels, warrants, case=args, **extra):
+        method = partial(search_disclosures, roles=EITHER, channels=channels,
+                         admitted_channels=warrants, **options, **extra)
+        return estates(**case, method=method)
+
+    def outcomes(p):
+        return {keys: (s.guaranteed_same, s.guaranteed_count, s.cuts)
+                for keys, s in p.sufficient + p.insufficient}
+
+    for lost in ((), ("warden",)):
+        found = search((late, early), (early, late), withdrawn=lost)
+        oracle = provision(full, EITHER, disclosures=(late, early), withdrawn=lost, **options)
+        assert outcomes(found.result) == outcomes(oracle)
+        assert found.filings == proof.filings and found.excluded == proof.filings[1:]
+        assert found.family.projected == (early.question,)
+    assert outcomes(search((), ()).result)[()][0] == 0
+    assert search((late, early), (late, early), search_budget=1).result.unfinished is not None
+    for changed in (late, replace(early, audience="other"), replace(early, via=("copy",)),
+                    replace(early, source="rumour"), replace(early, question=proof.filings[1])):
+        with pytest.raises(Held, match="unwarranted"):
+            search((changed,), (early,))
+
+    # At least one filing succeeds, even with 24 unrelated laws free.
+    wide = dict(totals=tuple(range(1, 27)), grant=True, coin=1, extra=24, budget=32)
+    with pytest.raises(Held, match="decision jurisdiction"):
+        search((late, early), (late, early), wide)
+    # Transmission keys include the register evidence. Bind the desk anew.
+    wide_proof = estates(**wide, method=partial(symbolic, roles=EITHER))
+    options["offices"] = dict.fromkeys(wide_proof.formation.field.rules, "desk")
+    answer = search((late, early), (late, early), wide)
+    assert answer.filings == wide_proof.filings
+    assert len(answer.family.rows) == 3 and len(answer.excluded) == 25
+    assert {keys: v[0] for keys, v in outcomes(answer.result).items()} == {(0,): 0, (1,): 1}
