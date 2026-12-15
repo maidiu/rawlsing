@@ -28,7 +28,7 @@ class ParticularCare(unittest.TestCase):
             aid=p.get('actor',{}).get('id');stage=state['stage']
             if task=='actor_attempt':
                 if aid=='b':
-                    if stage=='address':
+                    if stage in ('address','revise'):
                         q,=[q for q in p['addressed_lexical_options'] if q['world_request'].get('addressed_party_ref')=='a' and q.get('project_id') is None]
                         return {'task':task,'practical_option_id':q['option_id'],'speech_intent':'Speak to A.'}
                     return {'task':task,'action':'WAIT'}
@@ -55,7 +55,7 @@ class ParticularCare(unittest.TestCase):
             if stage=='address' and e.get('status')=='OBSERVED' and not state.get('renewed_address'):
                 q,t=next((q,t) for q in p['historically_possible_symbolic_recognitions'] for t in q['targets'] if t['form_ref']=='recurrence')
                 cs=[{'kind':'ADD_FORM','form':{'id':'meaning','kind':'MEDIATOR','content':'Space for movement need not be mine alone.','cues':['speech'],'scope':{'locations':['home']},'enables':[],'access':'articulated'},'source_links':[{'source_form_ref':'recurrence','relation':'RECRUITS','direction':'FROM_NEW_FORM'}],'formation_basis':{'experience_ref':e['ref'],'cue_refs':[q['current_sign_ref']],'prior_episode_refs':[t['origin_episode_ref']],'source_form_refs':['recurrence'],'retain_current_receipt_witness':True,'symbolic_recognition_basis_ref':q['id']}}]
-            if stage=='revise' and e.get('own_action')=='REST':
+            if stage=='revise' and e.get('status')=='OBSERVED':
                 q,=[q for q in p.get('historically_possible_reconstitutive_relation_revisions',[]) if q['basis']['source_form_ref']=='meaning' and q['basis']['target_form_ref']=='recurrence']
                 self.assertIn('SUPPORTS',q['allowed_relations'])
                 cs=[{'kind':'REVALUE_RELATION','relation_id':q['basis']['relation_ref'],'new_relation':'SUPPORTS','reconstitution_basis_ref':q['basis_ref']}]
@@ -93,7 +93,7 @@ class ParticularCare(unittest.TestCase):
                     a=r.ledger.actor('a')[1];self.assertEqual(a['evidence_paths'][-1]['pre_world_operative_policy_witness_analytic_only']['historical_form_exercise']['source_form_ref'],f['id'])
                 state['stage']='address';self.assertEqual(r.step('b')['status'],'PERFORMED')
                 if revised:
-                    state['stage']='revise';self.assertEqual(r.step('a')['status'],'PERFORMED')
+                    state['stage']='revise';self.assertEqual(r.step('b')['status'],'PERFORMED')
                     a=r.ledger.actor('a')[1];edge=next(l for l in a['links'] if l['source']=='meaning' and l['target']=='recurrence')
                     self.assertEqual(edge['relation'],'SUPPORTS');state['revision']=deepcopy(edge['relational_history'][-1])
                     state.update(stage='address',renewed_address=True);self.assertEqual(r.step('b')['status'],'PERFORMED')
