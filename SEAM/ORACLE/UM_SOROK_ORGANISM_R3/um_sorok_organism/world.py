@@ -1251,6 +1251,7 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
     elif attempt.action in ARTIFACT_LOAN_ACTIONS:
         artifact_custody=settle_artifact_custody(world,actors,attempt,loc)
         status=artifact_custody['status'];output=artifact_custody['outcome']
+        mobility_ref=artifact_custody.get('mobility_ref')
     elif attempt.action=='MAKE_OBJECT':
         worked_material_object=produce_artifact(world,aid,loc,attempt.object_ref)
         status=worked_material_object['status']

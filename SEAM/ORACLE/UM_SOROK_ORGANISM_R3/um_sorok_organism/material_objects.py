@@ -1494,9 +1494,13 @@ def settle_artifact_custody(world,actors,attempt,location):
         elif op=='CARRY_ARTIFACT':
             if target==location or target not in contractual['destinations'] or ((now>deadline or return_only) and target!=origin):
                 return denied('ARTIFACT_DESTINATION_NOT_AUTHORIZED')
-            from .ordinary_mobility import route_available,route_fare_plan
+            from .ordinary_mobility import route_available,route_fare_plan,departure_release
+            from .residential_tenure import residence_entry_allowed
+            if not residence_entry_allowed(world,aid,target):return denied('INSTITUTIONAL_ACCESS_DENIED')
             route_open,edge=route_available(world,location,target,'OBJECT')
             if not route_open:return denied('OBJECTIVE_ROUTE_UNAVAILABLE')
+            release=departure_release(world,actors,aid,target)
+            if release is None:return denied('DEPENDENT_ACTUAL_CARE_HANDOFF_UNAVAILABLE')
             if route_fare_plan(world,aid,edge) is None:return denied('MOBILITY_FARE_UNAFFORDABLE')
             if evaluate_material_conjunction(world,aid,location,'MOVE')['decision'] in ('BLOCKED','UNRESOLVED'):
                 return denied('ARTIFACT_CARRIER_CANNOT_MOVE')
@@ -1513,14 +1517,15 @@ def settle_artifact_custody(world,actors,attempt,location):
     if succession:row['policy_history_digest']=_loan_policy_source(world,obj)
     row['id']=_custody_id(world,obj,row)
     obj.setdefault('custody_history',[]).append(row)
+    mobility_ref=None
     if op=='ACCEPT_ARTIFACT_LOAN':obj['possessor']=borrower
     elif op=='CARRY_ARTIFACT':
-        from .ordinary_mobility import route_available,record_crossing
-        edge=route_available(world,location,dest,'OBJECT')[1]
-        if edge is not None:record_crossing(world,aid,location,dest,'OBJECT',edge)
+        from .ordinary_mobility import record_crossing
+        if edge is not None:mobility_ref=record_crossing(world,aid,location,dest,'OBJECT',edge,care_release=release)
         obj['location']=dest;world['positions'][aid]=dest;actors[aid]['location']=dest
     elif op=='RETURN_ARTIFACT_LOAN':obj['possessor']=obj['owner']
     world.setdefault('material_claims',[]).append({'kind':'ARTIFACT_CUSTODY','clock':now,
         'object_ref':ref,'actual_owner':obj['owner'],'custody':copy(row),
         'title_transferred':False,'grade':GRADE})
-    return {'status':'PERFORMED','outcome':op+'_PERFORMED','object_ref':ref,'custody_ref':row['id']}
+    return {'status':'PERFORMED','outcome':op+'_PERFORMED','object_ref':ref,'custody_ref':row['id'],
+            **({'mobility_ref':mobility_ref} if mobility_ref is not None else {})}
