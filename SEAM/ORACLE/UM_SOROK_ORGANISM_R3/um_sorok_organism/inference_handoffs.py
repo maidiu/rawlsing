@@ -506,6 +506,40 @@ _DEPENDENCY_AUGMENT_GRAMMAR={
     "CHANGED_FORMED_ENCOUNTER":
         'augment {form:{id,kind,content,strength?,tendencies?},relation:"REVALUES" or "CONTRADICTS"}. Actual changed personally received appearance in the same course, not proof of a false belief or causal explanation.' + " Optional method_matches is an ordered list of 1–4 nonempty selectors {method_ref?,meaning_hypothesis?}, each matching one distinct actually exercised local regulatory method in the fresh historically_exercised_regulatory_method_sources roster. All named methods are required for this particular candidate; no silent independent fallback or imported means. Omit for an independent formation. Do not combine with method_match.",
 }
+# Shared prospective syntax of the existing typed compiler. No offered
+# occurrence or target index is forecast here. Native receipt remains final.
+_PROSPECTIVE_RECONSTITUTIVE_BRIEFS={
+    "RECURRENT_WORK_CARE_CONCERN":
+        "augment={form:{id,kind,content,strength?,tendencies}}. Three actual ordered own work-care courses, same recipient, all earlier episodes retained; WORK/CARE APPROACH and WITHHOLD may coexist. No undertaking.",
+    "WORK_CARE_OBSTRUCTION":
+        "augment={form:{id,content,strength?},relation}. Actual unfinished own elected WORK and the particular standing earlier concern; no new means, predicted employer decision or lost income.",
+    "RECONSTITUTIVE_RELATION_REVISION":
+        "augment={new_relation}; for reopening match basis.situated_relation_witness.kind=REOPENED_WORK_CARE_COURSE. Actual renewed own WORK, independent material receipt; permission alone is insufficient. Preserve earlier concern and obstruction.",
+    "RECURRENT_CONFIGURATION_FORMATION":
+        "augment={form:{id,content,cues,tendencies,access?,strength?}}. Actual mediated recurrence and fresh own performed REST/SING. Current received cues and actual operation only; no automatic preference.",
+    "SYMBOLIC_PARTICIPATION":
+        "augment={form:{id,content,cues,tendencies,strength?,access?}}. Earlier actually elected power with original co-recruited articulation, fresh independently performed different operation. Current received signs and operation only; no transferred motor means or compulsory assent.",
+    "CARE_EXPLORATION":
+        "augment={form:{id,content,tendencies,strength?}}. Own actually elected performed PRACTICE, two earlier particular care episodes, the acquired affect and present giver. Tacit local meaning; PRACTICE APPROACH or WITHHOLD, no new cue terms or adult autobiography.",
+    "VOCAL_LIVELIHOOD_FORMATION":
+        "augment={form:{id,kind,content,access?,strength?},undertaking?:{id,object,motive,priority?},recruitment_mode?}. Own earlier vocal activity and actual work receipt. Mode SITUATED_SIGN or INHABITED_LOCAL_CONTEXT; no inferred pay.",
+    "VOCAL_REPRODUCTION_FORMATION":
+        "augment={form:{id,kind,content,access?,strength?},undertaking?:{id,object,motive,priority?}}. Own actually received work, purchase, meal and renewed song; no predicted nourishment or means.",
+    "MATERIAL_CULTURAL_RECONSTITUTION":
+        "augment={form:{id,kind,content,access?,strength?},relation}. Actual own performed or qualified unfinished receiving course and earlier livelihood power. Change relation, not history or means.",
+    "MATERIAL_CULTURAL_INTERACTIVITY":
+        "augment={personal_sense}. Owner-issued MATERIAL_CULTURAL_USE_TIME with actual reverse allocations; no fixed priority or presumed foregone outcome.",
+}
+def prospective_reconstitutive_instructions():
+    from modern_generation_port_r28 import TYPED_FORMATION_OFFERS
+    rows=[kind+" on "+field+": "+brief for kind,brief in _PROSPECTIVE_RECONSTITUTIVE_BRIEFS.items()
+          for field in TYPED_FORMATION_OFFERS.get(kind,())]
+    if not rows:return ""
+    return ("\nCONDITIONAL HISTORICAL RECONSTITUTION — use formation.rules {offer,construct,match?,augment}. "
+            "Each rule requires a unique fresh actually issued owner offer; match only independently justified attributes, not future IDs or positions. "
+            "Earlier absence, multiple offers, independent obstruction, missing receipt or lawful decline remain possible. "
+            "Choose novel particular meaning and relation; a constructor is not a command to form. "+" ".join(rows))
+
 def scoped_development_contracts(packet):
     """Render already-supported supplemental grammar for actual opportunities.
 
@@ -813,6 +847,8 @@ def prompt(profile, task, packet, incumbent):
     if task=="live_conditional_turn" or task=="developmental_checkpoint" and packet.get("mode")!="TERMINAL":
         incumbent+=("\nSYMBOLIC RECOGNITION: optional formation.rules {offer:historically_possible_symbolic_recognitions,construct:SYMBOLIC_RECOGNITION,match?,augment:{form:{id,content,strength?},targets:[{form_ref,origin_episode_ref,relation}]}}. "
             "Future policies name an exact already constituted own recurrent power and its actual origin episode, never a predicted target index or occurrence ID. Only a fresh actual addressed-word offer can supply that target and current meaning. Absent or ambiguous source remains unmet; no assent, new means or automatic formation.")
+    if task=="live_conditional_turn" or task=="developmental_checkpoint" and packet.get("mode")!="TERMINAL":
+        incumbent+=prospective_reconstitutive_instructions()
     parent_abi=parent_response_abi(profile,task,packet)
     if parent_abi:incumbent+=parent_decision_instructions(parent_abi,packet)
     scoped_contracts=development_scaffold and profile.development_offer_scoped_contracts
