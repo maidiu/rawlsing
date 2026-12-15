@@ -104,7 +104,7 @@ class WorkCareLife(unittest.TestCase):
     def test_forged_basis_atomic(self):
         with tempfile.TemporaryDirectory() as d:self.arm(Path(d)/'life.db','forged')
 
-    def recurrent_arm(self,path,mode,direction_mode=None):
+    def recurrent_arm(self,path,mode,direction_mode=None,symbolic_mode=None):
         state={'op':'WORK','cycle':0,'offers':[],'direction_offers':0,'trials':0,'takeups':0,
                'elect_relief':False,'object':None,'semantic_form_views':0}
         relief_mode=mode in ('relief','relief_decline','relief_injected','relief_empty','relief_ordinary','relief_forge')
@@ -124,9 +124,38 @@ class WorkCareLife(unittest.TestCase):
                 elif isinstance(x,list):
                     for v in x:check(v)
             check(p)
-            if task=='expression':return {'task':task,'surface':'Ordinary activity.'}
+            if task=='expression':
+                if symbolic_mode and p.get('expression_phase')=='LEXICAL_REALIZATION_BEFORE_EXPERIENCE':
+                    return {'task':task,'speech':'Care is not simply something a wage earns.'}
+                return {'task':task,'surface':'Ordinary activity.'}
             if p['actor']['id']!='mother':
+                if symbolic_mode and p['actor']['id']=='father' and state['op']=='SYMBOLIC_ADDRESS' and task=='actor_attempt':
+                    if symbolic_mode=='unaddressed':
+                        return {'task':task,'action':'SPEAK','speech_intent':'Say a thought aloud.'}
+                    q,=[o for o in p.get('addressed_lexical_options',[])
+                         if o['world_request'].get('addressed_party_ref')=='mother' and o.get('project_id') is None]
+                    return {'task':task,'practical_option_id':q['option_id'],'speech_intent':'Speak to Mother.'}
                 return {'task':task,'action':'WAIT'} if task=='actor_attempt' else {'task':task,'candidates':[]}
+            if task=='development' and state['op']=='SYMBOLIC_ADDRESS':
+                e=p['experience'];offers=p.get('historically_possible_symbolic_recognitions',[])
+                if symbolic_mode=='unaddressed':
+                    self.assertFalse(offers);return {'task':task,'candidates':[]}
+                q,=offers
+                source,=[x for x in q['targets'] if x['form_ref']=='recurrent-work-care']
+                self.assertEqual(source['target_formation_kind'],'RECURRENT_WORK_CARE')
+                self.assertEqual(len(source['historical_constituents']['particular_courses']),3)
+                self.assertNotIn('objective_settlements',str(source))
+                self.assertNotIn('recurrent_configuration',source)
+                if symbolic_mode=='decline':return {'task':task,'candidates':[]}
+                return {'task':task,'candidates':[{'kind':'ADD_FORM','form':{
+                    'id':'particular-work-care-articulation','kind':'MEDIATOR','access':'articulated',
+                    'content':'My experience of provision and care need not collapse into the wage.',
+                    'cues':['speech'],'scope':{'locations':['workshop']},'enables':[]},
+                    'source_links':[{'source_form_ref':'recurrent-work-care','relation':'RECRUITS','direction':'FROM_NEW_FORM'}],
+                    'formation_basis':{'experience_ref':e['ref'],'cue_refs':[q['current_sign_ref']],
+                        'prior_episode_refs':[source['origin_episode_ref']],
+                        'source_form_refs':['recurrent-work-care'],'retain_current_receipt_witness':True,
+                        'symbolic_recognition_basis_ref':'invented' if symbolic_mode=='forge' else q['id']}}]}
             if task=='actor_attempt':
                 op=state['op'];pid={'WORK':'work','CARE':'care'}.get(op)
                 if op=='DRAW_WAGE_RELIEF':
@@ -247,7 +276,19 @@ class WorkCareLife(unittest.TestCase):
                 w['holdings']={'mother':{'food':30},'father':{'food':20},'nadia':{'food':20}}
                 a['projects'].append({'id':'repair_training','object':'ordinary maintenance',
                                        'means':['REPAIR'],'status':'active'})
+            if symbolic_mode:
+                father=peers[0]
+                father['forms']['ordinary-speech']={'id':'ordinary-speech','actor':'father','kind':'PRACTICE',
+                    'content':'Fictional incumbent speaking practice','enables':['SPEAK'],
+                    'origin':['sourcefree-fictional-adult-fixture'],'cues':[],'always_recruitable':True,
+                    'scope':{'locations':['workshop']},'access':'tacit','lifecycle':'ACTIVE','strength':.5}
             rt.ledger.initialize(w,[a,n,*peers])
+            if symbolic_mode:
+                rt.register_sourcefree_recursive_encounter_paths({'grade':'SOURCEFREE_TEST_ONLY',
+                    'source_ref':'fictional-work-care-articulation','paths':[
+                    {'observer':x,'source_actor':y,'location':'workshop','from_clock':0,'through_clock':250,
+                     'hearing':True,'sound_path':'audible','visual':True,'light':'lit',
+                     'sightline':'unobstructed','facing':'source'} for x,y in [('mother','father'),('father','mother')]]})
             if direction_mode and direction_mode!='no_facility':
                 src=rt.register_historical_routine_source({'kind':'QUALIFIED_ROUTINE_PRACTICE',
                     'actor':'mother','location':'workshop','start_clock':0,'end_clock':7,
@@ -330,6 +371,27 @@ class WorkCareLife(unittest.TestCase):
                     self.assertTrue(historical_form_standing(a,f))
                     self.assertFalse(historical_form_standing(world_qualified_formation_view(bad,a),f))
                     self.assertNotIn(f['id'],{q['id'] for q in compose(materialize(a,bad),actor_access(a,bad)).recruited})
+                if symbolic_mode:
+                    state['op']='SYMBOLIC_ADDRESS'
+                    before=rt.ledger.world(),rt.ledger.actors(),rt.verify()['events']
+                    if symbolic_mode=='forge':
+                        with self.assertRaises(InvalidDevelopment):rt.step('father')
+                        self.assertEqual(before,(rt.ledger.world(),rt.ledger.actors(),rt.verify()['events']));return
+                    self.assertEqual(rt.step('father')['status'],'PERFORMED')
+                    a=rt.ledger.actor('mother')[1];world=rt.ledger.world()[1]
+                    fid='particular-work-care-articulation'
+                    self.assertEqual(fid in a['forms'],symbolic_mode=='admit')
+                    if symbolic_mode=='admit':
+                        g=a['forms'][fid]
+                        self.assertTrue(historical_form_standing(world_qualified_formation_view(world,a),g))
+                        self.assertIn(fid,{q['id'] for q in compose(materialize(a,world),actor_access(a,world)).recruited})
+                        bad=copy(world)
+                        bad['material_claims']=[q for q in bad['material_claims']
+                            if not(q.get('kind')=='TEMPORARY_WORKER_RELIEF_DRAW' and q.get('recipient')=='mother')]
+                        self.assertTrue(historical_form_standing(a,g))
+                        self.assertFalse(historical_form_standing(world_qualified_formation_view(bad,a),g))
+                        self.assertNotIn(fid,{q['id'] for q in compose(materialize(a,bad),actor_access(a,bad)).recruited})
+                    self.assertTrue(rt.verify()['valid']);return
                 if mode=='relief_ordinary':
                     self.assertNotIn('relief_source',b)
                     self.assertNotIn('DRAW_WAGE_RELIEF',f['enables'])
@@ -447,3 +509,8 @@ class WorkCareLife(unittest.TestCase):
         for mode in ('admit','decline','no_election','no_facility','no_trial','no_takeup','forge'):
             with self.subTest(mode=mode),tempfile.TemporaryDirectory() as d:
                 self.recurrent_arm(Path(d)/'life.db','relief',direction_mode=mode)
+
+    def test_symbolic_acquisition_from_particular_work_care_history(self):
+        for mode in ('admit','decline','unaddressed','forge'):
+            with self.subTest(mode=mode),tempfile.TemporaryDirectory() as d:
+                self.recurrent_arm(Path(d)/'life.db','relief',symbolic_mode=mode)

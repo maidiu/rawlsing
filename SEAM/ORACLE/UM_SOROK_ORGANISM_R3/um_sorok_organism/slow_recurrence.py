@@ -153,7 +153,7 @@ def world_qualified_recurrent_offers(world,actor,experience,event):
     recurrence_possible=(performed and latest.get('event')==event and
         any(k in latest for k in ('historical_pressure_context_analytic_only','situated_coactivation_analytic_only')))
     recognition_possible=(experience.get('status')=='OBSERVED' and experience.get('own_action') is None
-        and any('recurrent_configuration_basis' in f for f in forms))
+        and any(_symbolic_target_family(f) is not None for f in forms))
     participation_possible=performed and any('symbolic_recognition_basis' in f for f in forms)
     if not (recurrence_possible or recognition_possible or participation_possible):return [],[],[],[]
     from .historical_formation import world_qualified_formation_view
@@ -330,6 +330,54 @@ def recurrent_formation_standing(owner,formation,form=None):
     return claim in recurrent_formation_sources(owner,formation.get('event'),formation.get('experience_ref'))
 
 
+def _symbolic_target_family(formation):
+    if isinstance(formation.get('recurrent_configuration_basis'),dict):return 'RECURRENT_CONFIGURATION'
+    b=formation.get('work_care_basis')
+    if isinstance(b,dict) and 'recurrent_work_care_courses' in b:return 'RECURRENT_WORK_CARE'
+    if isinstance(formation.get('aggregate_practice_basis'),dict):return 'AGGREGATE_PRACTICE'
+    return None
+
+
+def _other_symbolic_target(actor,formation,site,before):
+    """Retain particular local historical constituents, not a generic label.
+
+    Source standing is checked separately by the incumbent form reader.
+    Objective work settlements, pool administration and unrendered episodes
+    must not become the actor's purported symbolic knowledge.
+    """
+    family=_symbolic_target_family(formation)
+    if family=='RECURRENT_WORK_CARE':
+        b=formation['work_care_basis'];care=b.get('care') or {}
+        origin=(care.get('episode_ref'),care.get('event_ref'),care.get('experience_ref'),care.get('clock'),care.get('location'))
+        courses=[]
+        for pair in b['recurrent_work_care_courses']:
+            courses.append({k:{n:copy(pair[k].get(n)) for n in ('episode_ref','event_ref','clock','operation','target','work_outcome')}
+                            for k in ('work','care')})
+        relief=b.get('relief_source')
+        detail={'historical_basis_ref':b['id'],'particular_courses':courses,
+                **({'personally_received_alternative':{k:copy(relief.get(k)) for k in ('episode_ref','event_ref','clock','operation','unfinished_work_ref')}}
+                   if relief else {}),
+                'not_inferred_pay_or_objective_institutional_knowledge':True}
+    elif family=='AGGREGATE_PRACTICE':
+        b=formation['aggregate_practice_basis']
+        origin=(b.get('receiving_episode_ref'),b.get('event_ref'),b.get('experience_ref'),b.get('clock'),b.get('location'))
+        # Aggregate bases retain actual receiving identity; use the native
+        # receiving clock where the historical offer calls it as_of_clock.
+        if origin[3] is None:origin=(*origin[:3],b.get('as_of_clock'),origin[4])
+        detail={k:copy(b.get(k)) for k in ('id','practice_ref','prior_episode_ref','source_operation','receiving_operation','anchor_formed_source_ref')}
+        detail['not_recalled_microepisode_or_inferred_recurring_meaning']=True
+    else:return None
+    ep_id,event,ex,clock,location=origin
+    if (not isinstance(ep_id,str) or not isinstance(event,str) or not isinstance(ex,str)
+            or type(clock) is not int or clock>=before or location!=site
+            or formation.get('event')!=event or formation.get('experience_ref')!=ex):return None
+    eps=[e for e in actor.get('lived_genesis_episodes',[]) if e.get('actor')==actor['id']
+         and e.get('id')==ep_id and e.get('event_ref')==event and e.get('experience_ref')==ex
+         and e.get('clock')==clock and e.get('location')==site]
+    if len(eps)!=1:return None
+    return eps[0],{'target_formation_kind':family,'historical_constituents':detail}
+
+
 def symbolic_recognition_sources(owner,event,experience_ref,words,sign_ref,*,limit=4,only_targets=None):
     """Actual addressed words and earlier acquired recurrent organizations.
 
@@ -361,6 +409,19 @@ def symbolic_recognition_sources(owner,event,experience_ref,words,sign_ref,*,lim
     for ref,f in sorted(actor.get('forms',{}).items()):
         if only_targets is not None and ref not in only_targets:continue
         formation=f.get('historical_formation') or {}
+        family=_symbolic_target_family(formation)
+        if family is None or f.get('id')!=ref or (only_targets is None and f.get('lifecycle','ACTIVE')=='ENDED'):continue
+        if family!='RECURRENT_CONFIGURATION':
+            qualified=_other_symbolic_target(actor,formation,site,clock)
+            if not qualified:continue
+            ep,detail=qualified
+            if f.get('origin')!=[ep['event_ref']] or not stands(f):continue
+            semantic={k:copy(f.get(k)) for k in ('kind','content','object','cues','enables','tendencies')}
+            targets.append({'form_ref':ref,'form_meaning_digest':digest(semantic),
+                'personal_meaning':semantic,'formation_digest':digest(formation),
+                'origin_episode_ref':ep['id'],'origin_event_ref':ep['event_ref'],
+                'origin_clock':ep['clock'],**detail})
+            continue
         b=formation.get('recurrent_configuration_basis')
         if (not isinstance(b,dict) or b.get('location')!=site or type(b.get('clock')) is not int
                 or b['clock']>=clock or f.get('id')!=ref
