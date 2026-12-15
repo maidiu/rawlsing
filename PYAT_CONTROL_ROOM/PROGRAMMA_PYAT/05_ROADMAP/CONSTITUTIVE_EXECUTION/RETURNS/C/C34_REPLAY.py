@@ -1,4 +1,4 @@
-"""One hash-bound C26–36 replay, plus the existing A31 native overlay route.
+"""One hash-bound C26–37 replay, plus the existing A31 native overlay route.
 
 Default: exact git objects, bounded owner excerpts + test-only libz3 bridge.
 --local-dir: same bounded replay from separately materialized exact bytes.
@@ -21,22 +21,23 @@ C_SUPPORT={
     'C29_HYPOTHESIS_IDENTITY.py':'85cf30d2b2fc87644516d19f36b806f44f289d98',
     'C30_JOINED_READER.py':'5d619cb49fe59eb2b9b70b4b7b4924a7bf9ef31f',
     'test_C30_JOINED_READER.py':'3c475e4f35f9030269ffb681f4e51d32ce257b3c',
-    'C31_HORIZON_PARTICIPATION.py':'86cc143e9b2da7506c7e302181669b1990ea8004',
-    'test_C31_HORIZON_PARTICIPATION.py':'50da5c15c2b332418756feedf5ee33356fad7ca7',
-    'C32_PARTITIONED_PARTICIPATION.py':'427e70bc6b000c9afa10744bef22a965e5b354d3',
+    'C31_HORIZON_PARTICIPATION.py':'4581b7c8411e4101e2bdba052bc51f3d28c7986d',
+    'test_C31_HORIZON_PARTICIPATION.py':'05391db90362a775ae0217e0fdbce3b564ce1d5c',
+    'C32_PARTITIONED_PARTICIPATION.py':'080ae603c77aca3a193f8237ba049b19f2c797ab',
     'test_C32_PARTITIONED_PARTICIPATION.py':'4fbed67563e55b9792a16ac557bc5d250066e7dc',
-    'C33_BLOCK_LAW.py':'858a1e410a73da1081539721fae712f4795f97d5',
-    'C33_HORIZON_BLOCKS.py':'e5aea1db142e5cd772558092b32a4a72a9c0d680',
+    'C33_BLOCK_LAW.py':'930ac0abd651805e70baa172d3b0cbc3a31dc112',
+    'C33_HORIZON_BLOCKS.py':'0a3f86f927b9a4a7f405cb38aca6819b44720722',
     'test_C33_HORIZON_BLOCKS.py':'9bcfa15384f9f2b01c3f9fab5d40630dba534017',
     'C35_TARGET_FAMILY.py':'fb440af6e56b1ac0b654b11b727f6c5dd12b6173',
     'test_C35_TARGET_FAMILY.py':'27c904fe19e11c73c133a0d4b2cd1d8dbdc09e44',
     'C36_PROFILE_CONDITIONS.py':'d3cfbfe27be187ed299d36c5ff1aabf98cc95a8f',
     'test_C36_PROFILE_CONDITIONS.py':'dd3f9a32e0d7aa02495cf77daef64cd51432bb33',
+    'test_C37_ROBUST_POLICY.py':'48d097b823a8922a7906fcda46ab945d91e7f120',
 }
 TESTS=['C26_INTERPENETRATION.py','C27_JOINED_HISTORY.py','C29_HYPOTHESIS_IDENTITY.py',
        'test_C30_JOINED_READER.py','test_C31_HORIZON_PARTICIPATION.py',
        'test_C32_PARTITIONED_PARTICIPATION.py','test_C33_HORIZON_BLOCKS.py',
-       'test_C35_TARGET_FAMILY.py','test_C36_PROFILE_CONDITIONS.py']
+       'test_C35_TARGET_FAMILY.py','test_C36_PROFILE_CONDITIONS.py','test_C37_ROBUST_POLICY.py']
 EXCERPTS={
     'mastra/field.py':'1a213a8e7d26eb60669dfeab2e152aea051a1ac8',
     'mastra/families.py':'6564ff8f6a6912bd768e9c0110028f24c7b1fb18',
