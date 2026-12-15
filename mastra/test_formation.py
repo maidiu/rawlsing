@@ -487,6 +487,16 @@ def test_discovered_measurement(tmp_path,monkeypatch,other):
             (_,failure), = failures
             assert not failure.security.withdrawn and not failure.security.guaranteed_same
             assert set(failure.security.retrospective)=={1}
+            from mastra.formation import missing_news
+            def seek(evidence):
+                packages,_ = missing_news(s,result.after,roll,common=public,
+                    admitted={roll,public,*evidence},offices=offices,
+                    correspondence="generated desks",readings=papers)
+                return {frozenset((q.event,q.audience,q.by) for q in qs) for qs in packages}
+            early = ("circle","registrar",9)
+            assert seek([])=={frozenset((early,(event,"hall",10))) for event in ("circle",key)}
+            assert seek(papers[1:-1])=={frozenset([early])}
+            assert seek(papers[:-1])=={frozenset()}
             public_gap = replace(public,decisions=(("course",False),))
             split,yes,no,unfinished = circulation(s,result.after,gap,common=public_gap,
                 admitted={gap,public_gap},offices=offices,correspondence="generated desks",

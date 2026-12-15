@@ -1167,8 +1167,6 @@ def circulation(study,inquiry,record,*,common,admitted,offices,correspondence,
     With an explicit Notice -> veto holders map, search cooperation
     instead of notices. Complements of maximal failures are minimal cuts.
     """
-    from mastra.horizon import Horizon
-    from mastra.predict import monotone_boundary
     admitted = frozenset(admitted)
     channels = tuple(channels)
     if len(set(channels))!=len(channels) or not set(channels)<=set(admitted_channels):
@@ -1191,17 +1189,24 @@ def circulation(study,inquiry,record,*,common,admitted,offices,correspondence,
         if any(type(v) is not str or not v for v in holders):
             raise Held("unbound channel controller")
         menu = tuple(sorted(holders))
+    def compose(keep):
+        if carriers is None:
+            return keep,()
+        return tuple(n for n in channels if control[n]<=set(keep)),holders.difference(keep)
+    return (condition,*_policies(f,demand,menu,compose,record,common,admitted,offices,
+                                 correspondence,budget,package_budget))
+
+
+def _policies(f,demand,menu,compose,record,common,admitted,offices,
+              correspondence,budget,package_budget):
+    from mastra.horizon import Horizon
+    from mastra.predict import monotone_boundary
     cache = {}
     def trial(indices):
         if indices not in cache:
             if len(cache)>=package_budget:
                 return None
-            keep = tuple(menu[i] for i in indices)
-            if carriers is None:
-                news,withdrawn = keep,()
-            else:
-                news = tuple(n for n in channels if control[n]<=set(keep))
-                withdrawn = holders.difference(keep)
+            news,withdrawn = compose(tuple(menu[i] for i in indices))
             cache[indices] = Horizon.prospects((f,),offices,news,
                 {demand:((demand,),)},correspondence=correspondence,records=(common,),
                 admitted=admitted,given=(record,),budget=budget,withdrawn=withdrawn)
@@ -1210,7 +1215,7 @@ def circulation(study,inquiry,record,*,common,admitted,offices,correspondence,
                                       lambda x:x.security.guaranteed_same==1)
     def named(rows):
         return tuple((tuple(menu[i] for i in indices),result) for indices,result in rows)
-    return condition,named(good),named(bad),todo
+    return named(good),named(bad),todo
 
 
 @dataclass(frozen=True)
@@ -1285,3 +1290,62 @@ def documented_circulation(study,inquiry,record,*,common,admitted,offices,corres
     return archive,circulation(study,inquiry,record,common=common,admitted=admitted,
         offices=offices,correspondence=correspondence,channels=channels,
         admitted_channels=channels,carriers=carriers,budget=budget,package_budget=package_budget)
+
+
+@dataclass(frozen=True)
+class DeliveryQuestion:
+    scope: tuple
+    event: str
+    step: object
+    audience: str
+    by: int
+
+
+def missing_news(study,inquiry,record,*,common,admitted,offices,correspondence,
+                 readings,budget=128,package_budget=128):
+    """Which dated receipts along the alternative could restore a guarantee?
+
+    Search hypothetical observability under full cooperation. Neither
+    propose permissions nor export a policy based on hypothetical channels.
+    """
+    from mastra.horizon import Notice
+    admitted = frozenset(admitted)
+    h = passage(study,inquiry,record,common=common,admitted=admitted,budget=budget,
+                package_budget=package_budget)
+    formation = inquiry.formation
+    f = formation.field
+    archive = distribution(formation,readings,admitted=admitted)
+    known = tuple(n for n,*_ in archive.channels)
+    steps = dict(formation.transmissions)
+    questions = {}
+    for prefix,options in h.continuations:
+        for route in options.routes:
+            # An issue can be communicated directly or via each subsequent
+            # validation and practice on the same enabling history.
+            ancestors = {h.practice:{h.practice}}
+            for key,step in formation.transmissions:
+                if key in route.activities and type(step) is tuple:
+                    prior,_,_,target = step
+                    if prior in ancestors:
+                        ancestors[key] = ancestors[prior] | {key}
+                        ancestors.setdefault(target,{target}).update(ancestors[key])
+            for key,sources in ancestors.items():
+                at = f.rules[key].at
+                if at<=record.through or key in f.obligations:
+                    continue
+                for src in sorted(sources-{key}):
+                    office = offices[key]
+                    if any(n.via==(src,) and n.audience==office and n.at<=at for n in known):
+                        continue
+                    q = DeliveryQuestion(f.scope,src,steps[src],office,at)
+                    if q not in questions:
+                        if len(questions)>=package_budget:
+                            raise Held("incomplete delivery menu")
+                        questions[q] = Notice(at,office,"hypothetical receipt",("file",),(src,))
+    def compose(chosen):
+        return known+tuple(questions[q] for q in chosen),()
+    good,bad,todo = _policies(f,formation.demand,tuple(questions),compose,record,common,
+                              admitted,offices,correspondence,budget,package_budget)
+    if todo is not None:
+        raise Held("incomplete delivery search")
+    return tuple(qs for qs,_ in good),tuple(qs for qs,_ in bad)
