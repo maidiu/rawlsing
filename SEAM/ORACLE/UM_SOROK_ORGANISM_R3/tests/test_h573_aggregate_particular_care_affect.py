@@ -17,8 +17,10 @@ from um_sorok_organism.constitution import materialize,actor_access,compose
 
 class AggregateParticularCareAffect(unittest.TestCase):
     def test_qualified_care_and_qualified_provision_into_distinct_optional_affect(self):
-        for mode in ('care_accept','feed_accept','feed_decline','feed_forged','feed_unnamed_prior','care_unfinished','feed_unfinished','feed_unfinished_decline','feed_unfinished_forged','feed_unfinished_unnamed_prior'):
+        for mode in ('care_accept','feed_accept','feed_decline','feed_forged','feed_unnamed_prior','care_unfinished','feed_unfinished','feed_unfinished_decline','feed_unfinished_forged','feed_unfinished_unnamed_prior','feed_elected','feed_elected_abstain','feed_elected_unfinished'):
             with self.subTest(mode=mode),TemporaryDirectory() as d:
+                elected='elected' in mode
+                abstained=mode.endswith('abstain')
                 unfinished='unfinished' in mode
                 unnamed=mode.endswith('unnamed_prior')
                 forged=mode.endswith('forged')
@@ -27,7 +29,18 @@ class AggregateParticularCareAffect(unittest.TestCase):
                 def policy(task,p):
                     aid=p['actor']['id'] if task!='expression' else None
                     if task=='expression':return {'task':task,'surface':'Ordinary life.'}
+                    if task=='prospective_course_election':
+                        self.assertTrue(elected)
+                        self.assertEqual(aid,'mother')
+                        rows=[q for q in p['options'] if q['scope']=='ORDINARY_OWN' and q['option']['operation']=='FEED']
+                        q,=rows;self.assertEqual(q['particular_care_recipient_ref'],'nadia')
+                        stage['elected_option']=deepcopy(q['option'])
+                        return {'task':task,'selected_option_ids':[] if abstained else [q['option']['option_id']]}
                     if task=='actor_attempt':
+                        if elected and aid=='mother' and stage['phase'] in ('origin','training'):
+                            q,=[q for q in p['practical_options'] if q['operation']=='FEED' and q.get('project_id')=='care:mother'
+                                and q['world_request']['addressed_party_ref']=='nadia' and q.get('selected_feeding_source')=='GIVER_HELD_FOOD']
+                            return {'task':task,'practical_option_id':q['option_id']}
                         if stage['phase']=='call' and aid=='mother' and p.get('requesting_actor')=='nadia':
                             return {'task':task,'action':'WAIT' if unfinished else 'CARE'}
                         if stage['phase']=='call' and aid=='nadia':
@@ -37,6 +50,10 @@ class AggregateParticularCareAffect(unittest.TestCase):
                             return {'task':task,'practical_option_id':rows[0]['option_id']}
                         return {'task':task,'action':'WAIT'}
                     if task!='development':raise AssertionError(task)
+                    if elected and aid=='mother' and stage['phase'] in ('origin','training'):
+                        rows=[q for q in p.get('historically_possible_recurrent_routines',[]) if q['basis']['operation']=='FEED']
+                        return {'task':task,'candidates':[{'kind':'ACQUIRE_RECURRENT_ROUTINE','basis':q['basis'],'window_days':30,
+                            'hours_per_active_day':1.,'provisional_exposure_fraction':1.,'food_units_per_active_day':1.} for q in rows]}
                     if aid!='nadia':return {'task':task,'candidates':[]}
                     if stage['phase']=='acquire':
                         if unnamed:
@@ -59,26 +76,62 @@ class AggregateParticularCareAffect(unittest.TestCase):
                 try:
                     w,a=family();w['positions'].clear();w['sites']['home']['ordinary_lived_course']=LIVED_COURSE_POLICY
                     a['nadia']['body']['comfort']=.12;a['nadia']['body']['nutrition']=.15
+                    if elected:
+                        a['mother']['projects'][0]['addressed_party_ref']='nadia'
+                        w['holdings']={'mother':{'food':8.}}
                     r.ledger.initialize(w,list(a.values()))
                     feeding=mode.startswith('feed')
-                    self.assertEqual(r.step('mother',requested_action='FEED' if feeding else 'CARE',target='nadia')['status'],'PERFORMED')
+                    first=r.step('mother') if elected else r.step('mother',requested_action='FEED' if feeding else 'CARE',target='nadia')
+                    self.assertEqual(first['status'],'PERFORMED')
                     n=r.ledger.actor('nadia')[1];root,=[f for f in n['forms'].values() if f.get('lived_affect')]
-                    stage['phase']='period';start=r.ledger.world()[1]['clock'];kind='QUALIFIED_MATERIAL_FEEDING' if feeding else 'QUALIFIED_REPRODUCTIVE_CARE'
-                    src=r.register_historical_routine_source({'kind':kind,'actor':'mother','location':'home','start_clock':start,'end_clock':start+4,
-                        'max_hours_per_active_day':2,'description':'particular actual care fixture'})
-                    process={'kind':kind,'actor':'mother','recipient':'nadia','location':'home','source_ref':src['source_ref'],
-                        'hours_per_active_day':2.,'provisional_exposure_fraction':1.}
-                    if feeding:process.update(supply_origin='SHARED_SITE_FOOD',food_units_per_active_day=.5)
-                    before=r.ledger.world()[1]
-                    r.background(4,[process])
-                    after=r.ledger.world()[1];n=r.ledger.actor('nadia')[1]
-                    self.assertEqual(after['public_history'],before['public_history'])
-                    self.assertFalse(n['co_regulation_orientations']);self.assertEqual(len(n['experienced_care_events']),1)
+                    if elected:
+                        stage['phase']='training'
+                        for _ in range(2):self.assertEqual(r.step('mother')['status'],'PERFORMED')
+                        m=r.ledger.actor('mother')[1]
+                        routine,=[q for p in m['projects'] for q in p.get('recurrent_routines',[]) if q['operation']=='FEED']
+                        before=r.ledger.world()[1];n0=r.ledger.actor('nadia')[1]
+                        stage['phase']='period'
+                        result=r.background(4,[],electing_actor_ids=['mother'])
+                        after=r.ledger.world()[1];n=r.ledger.actor('nadia')[1]
+                        self.assertEqual(after['public_history'],before['public_history'])
+                        self.assertEqual(n['experienced_care_events'],n0['experienced_care_events'])
+                        self.assertFalse(n['co_regulation_orientations'])
+                        self.assertEqual(stage['elected_option']['source_ref'],routine['id'])
+                        settlement,=result['prospective_course_material_settlements']
+                        row,=[q for q in settlement['outcomes'] if q['source_ref']==routine['id']]
+                        self.assertEqual(row['status'],'NOT_ELECTED' if abstained else 'ELECTED_AND_ALLOCATED')
+                        if abstained:
+                            self.assertFalse(n['undergone_care_periods'])
+                            self.assertFalse(after.get('material_provisioning_periods',[]))
+                            self.assertEqual(after['holdings'],before['holdings'])
+                            stage['phase']='acquire';self.assertEqual(r.step('nadia',requested_action='ORIENT')['status'],'PERFORMED')
+                            o,=r.ledger.actor('nadia')[1]['co_regulation_orientations']
+                            self.assertEqual(o['source_care_period_refs'],[])
+                            self.assertTrue(o['source_lived_care_event_refs'])
+                            self.assertTrue(r.verify()['valid']);continue
+                        row,=after['material_provisioning_periods']
+                        self.assertEqual((row['giver'],row['recipient'],row['source_ref']),('mother','nadia',routine['id']))
+                        self.assertEqual(row['consumed_food_units'],4.)
+                        self.assertEqual(after['holdings']['mother']['food'],1.)
+                    else:
+                        stage['phase']='period';start=r.ledger.world()[1]['clock'];kind='QUALIFIED_MATERIAL_FEEDING' if feeding else 'QUALIFIED_REPRODUCTIVE_CARE'
+                        src=r.register_historical_routine_source({'kind':kind,'actor':'mother','location':'home','start_clock':start,'end_clock':start+4,
+                            'max_hours_per_active_day':2,'description':'particular actual care fixture'})
+                        process={'kind':kind,'actor':'mother','recipient':'nadia','location':'home','source_ref':src['source_ref'],
+                            'hours_per_active_day':2.,'provisional_exposure_fraction':1.}
+                        if feeding:process.update(supply_origin='SHARED_SITE_FOOD',food_units_per_active_day=.5)
+                        before=r.ledger.world()[1]
+                        r.background(4,[process])
+                        after=r.ledger.world()[1];n=r.ledger.actor('nadia')[1]
+                        self.assertEqual(after['public_history'],before['public_history'])
+                        self.assertFalse(n['co_regulation_orientations']);self.assertEqual(len(n['experienced_care_events']),1)
                     exposure,=n['undergone_care_periods'];self.assertEqual(exposure['historical_exposure_kind'],'MODELED_BODILY_PROVISIONING' if feeding else 'MODELED_BODILY_CO_REGULATION')
                     stage['phase']='acquire';self.assertEqual(r.step('nadia',requested_action='ORIENT')['status'],'PERFORMED')
                     n=r.ledger.actor('nadia')[1];o,=n['co_regulation_orientations']
                     self.assertEqual(o['source_care_period_refs'],[exposure['id']])
-                    self.assertEqual(len(o['source_lived_care_event_refs']),int(not unnamed))
+                    if elected:
+                        self.assertEqual(set(o['source_lived_care_event_refs']),{q['id'] for q in n['experienced_care_events']})
+                    else:self.assertEqual(len(o['source_lived_care_event_refs']),int(not unnamed))
                     stage['phase']='call'
                     if forged:
                         snap=(r.ledger.world(),r.ledger.actors(),r.ledger.events())
