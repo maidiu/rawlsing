@@ -1,0 +1,260 @@
+{
+  "head": "cd9b05746eb4b69ebf18aacf21e5211af0e82dd3",
+  "run": 49474832855,
+  "source": "fe85be24869c0207165124a3239aa5b5f66df824",
+  "owner_tests": {
+    "H429": "665df220a275c542cabd84b00a24958be0453578",
+    "H39": "d4734db0be8b0929336a376a1eaeb4d68eed4334"
+  },
+  "jobs": [
+    {
+      "id": 152303759562,
+      "name": "household-culture (optimized)",
+      "conclusion": "success"
+    },
+    {
+      "id": 152303759955,
+      "name": "household-culture (normal)",
+      "conclusion": "success"
+    }
+  ],
+  "equal_mode_rows": true,
+  "rows": [
+    {
+      "acquire": false,
+      "actual_attempt": "WAIT",
+      "actual_status": "PERFORMED",
+      "child_earlier_care_roots_standing": [
+        "lived_form_affect_c9b519fbc87d0b8c",
+        "lived_form_affect_f6cf0a8c80b0a89f"
+      ],
+      "child_memory_offers": [],
+      "exercise": false,
+      "memory_ref": null,
+      "mother_memory_offers": [
+        {
+          "content_requires_actor_local_semantic_proposal": true,
+          "kind": "MEMORY",
+          "received_event_memory_ref": "cue_12d55d791fd12f33"
+        }
+      ],
+      "mother_received": [
+        {
+          "actor": "mother",
+          "clock": 6,
+          "grade": "SOURCEFREE_RESEARCH_PROVISIONAL",
+          "id": "personally_received_cultural_contact_a061ab668456b3ca",
+          "not_shared_intention_affiliation_or_relation_formation": true,
+          "objective_source_analyst_only": {
+            "program_ref": "free-song",
+            "settled_occasion_ref": "ordinary_occasion_5d94ff48b1c44ec1",
+            "window_ref": "ordinary-drop-in:free-song@5"
+          },
+          "other_as_received": "neighbor",
+          "own_detailed_receipt_ref": "own_detailed_course_receipt_67905cc203b01faf",
+          "own_experience_ref": "experience_8ebc149e754ca40e",
+          "prior_own_lived_participation_refs": [],
+          "received_modality": "auditory",
+          "received_sign_ref": "cue_12d55d791fd12f33"
+        }
+      ],
+      "nadia_received": [
+        {
+          "actor": "nadia",
+          "clock": 6,
+          "grade": "SOURCEFREE_RESEARCH_PROVISIONAL",
+          "id": "personally_received_cultural_contact_2688869aab0069f4",
+          "not_shared_intention_affiliation_or_relation_formation": true,
+          "objective_source_analyst_only": {
+            "program_ref": "free-song",
+            "settled_occasion_ref": "ordinary_occasion_5d94ff48b1c44ec1",
+            "window_ref": "ordinary-drop-in:free-song@5"
+          },
+          "other_as_received": "neighbor",
+          "own_detailed_receipt_ref": "own_detailed_course_receipt_2c2dd23a70602efb",
+          "own_experience_ref": "experience_9eda36409cd119a1",
+          "prior_own_lived_participation_refs": [],
+          "received_modality": "auditory",
+          "received_sign_ref": "cue_12d55d791fd12f33"
+        }
+      ],
+      "preworld": "a06ee8a426407fa8f2c68ae617bdd5e1563a503f4ec06caa45ab02c2173cd3e8",
+      "selected": []
+    },
+    {
+      "acquire": true,
+      "actual_attempt": "WAIT",
+      "actual_status": "PERFORMED",
+      "child_earlier_care_roots_standing": [
+        "lived_form_affect_c9b519fbc87d0b8c",
+        "lived_form_affect_f6cf0a8c80b0a89f"
+      ],
+      "child_memory_offers": [],
+      "exercise": false,
+      "memory_ref": "memory_d717642f108feaeb",
+      "mother_memory_offers": [
+        {
+          "content_requires_actor_local_semantic_proposal": true,
+          "kind": "MEMORY",
+          "received_event_memory_ref": "cue_12d55d791fd12f33"
+        }
+      ],
+      "mother_received": [
+        {
+          "actor": "mother",
+          "clock": 6,
+          "grade": "SOURCEFREE_RESEARCH_PROVISIONAL",
+          "id": "personally_received_cultural_contact_cc7d7a5749503f73",
+          "not_shared_intention_affiliation_or_relation_formation": true,
+          "objective_source_analyst_only": {
+            "program_ref": "free-song",
+            "settled_occasion_ref": "ordinary_occasion_5d94ff48b1c44ec1",
+            "window_ref": "ordinary-drop-in:free-song@5"
+          },
+          "other_as_received": "neighbor",
+          "own_detailed_receipt_ref": "own_detailed_course_receipt_dac9f0facd5af964",
+          "own_experience_ref": "experience_8ebc149e754ca40e",
+          "prior_own_lived_participation_refs": [],
+          "received_modality": "auditory",
+          "received_sign_ref": "cue_12d55d791fd12f33"
+        }
+      ],
+      "nadia_received": [
+        {
+          "actor": "nadia",
+          "clock": 6,
+          "grade": "SOURCEFREE_RESEARCH_PROVISIONAL",
+          "id": "personally_received_cultural_contact_ebca653ad1b7ad4a",
+          "not_shared_intention_affiliation_or_relation_formation": true,
+          "objective_source_analyst_only": {
+            "program_ref": "free-song",
+            "settled_occasion_ref": "ordinary_occasion_5d94ff48b1c44ec1",
+            "window_ref": "ordinary-drop-in:free-song@5"
+          },
+          "other_as_received": "neighbor",
+          "own_detailed_receipt_ref": "own_detailed_course_receipt_9595d42fbb8be177",
+          "own_experience_ref": "experience_9eda36409cd119a1",
+          "prior_own_lived_participation_refs": [],
+          "received_modality": "auditory",
+          "received_sign_ref": "cue_12d55d791fd12f33"
+        }
+      ],
+      "preworld": "a06ee8a426407fa8f2c68ae617bdd5e1563a503f4ec06caa45ab02c2173cd3e8",
+      "selected": []
+    },
+    {
+      "acquire": true,
+      "actual_attempt": "SING",
+      "actual_status": "PERFORMED",
+      "child_earlier_care_roots_standing": [
+        "lived_form_affect_c9b519fbc87d0b8c",
+        "lived_form_affect_f6cf0a8c80b0a89f"
+      ],
+      "child_memory_offers": [],
+      "exercise": true,
+      "memory_ref": "memory_d717642f108feaeb",
+      "mother_memory_offers": [
+        {
+          "content_requires_actor_local_semantic_proposal": true,
+          "kind": "MEMORY",
+          "received_event_memory_ref": "cue_12d55d791fd12f33"
+        }
+      ],
+      "mother_received": [
+        {
+          "actor": "mother",
+          "clock": 6,
+          "grade": "SOURCEFREE_RESEARCH_PROVISIONAL",
+          "id": "personally_received_cultural_contact_cc7d7a5749503f73",
+          "not_shared_intention_affiliation_or_relation_formation": true,
+          "objective_source_analyst_only": {
+            "program_ref": "free-song",
+            "settled_occasion_ref": "ordinary_occasion_5d94ff48b1c44ec1",
+            "window_ref": "ordinary-drop-in:free-song@5"
+          },
+          "other_as_received": "neighbor",
+          "own_detailed_receipt_ref": "own_detailed_course_receipt_dac9f0facd5af964",
+          "own_experience_ref": "experience_8ebc149e754ca40e",
+          "prior_own_lived_participation_refs": [],
+          "received_modality": "auditory",
+          "received_sign_ref": "cue_12d55d791fd12f33"
+        }
+      ],
+      "nadia_received": [
+        {
+          "actor": "nadia",
+          "clock": 6,
+          "grade": "SOURCEFREE_RESEARCH_PROVISIONAL",
+          "id": "personally_received_cultural_contact_ebca653ad1b7ad4a",
+          "not_shared_intention_affiliation_or_relation_formation": true,
+          "objective_source_analyst_only": {
+            "program_ref": "free-song",
+            "settled_occasion_ref": "ordinary_occasion_5d94ff48b1c44ec1",
+            "window_ref": "ordinary-drop-in:free-song@5"
+          },
+          "other_as_received": "neighbor",
+          "own_detailed_receipt_ref": "own_detailed_course_receipt_9595d42fbb8be177",
+          "own_experience_ref": "experience_9eda36409cd119a1",
+          "prior_own_lived_participation_refs": [],
+          "received_modality": "auditory",
+          "received_sign_ref": "cue_12d55d791fd12f33"
+        }
+      ],
+      "preworld": "a06ee8a426407fa8f2c68ae617bdd5e1563a503f4ec06caa45ab02c2173cd3e8",
+      "selected": [
+        {
+          "binding_status": "PERSONAL_SOURCE_NOT_ASSENT_OR_SUCCESS",
+          "grounds_status": "ACTOR_LOCAL_PREPROJECT_ORDINARY_OCCASION",
+          "occasion_basis": "OWN_INSPECTED_PUBLIC_TERMS",
+          "occasion_notice_ref": "song-notice",
+          "occasion_predecessor_ref": null,
+          "occasion_ref": "ordinary-drop-in:free-song@10",
+          "occasion_terms": {
+            "activity": "SING",
+            "attendance_policy": "INDEPENDENT_DROP_IN",
+            "eligibility_policy": "ACTUAL_WORLD_ENTRANTS_NOT_PRENAMED",
+            "end": 13,
+            "places": 2,
+            "series_first_end": 8,
+            "series_first_start": 5,
+            "series_interval": 5,
+            "series_occurrences": 2,
+            "start": 10
+          },
+          "option_id": "received_singing_memory_course_c55aaa3a5b7c3710",
+          "personally_received_singing_contexts": [
+            {
+              "heard_at_clock": 6,
+              "heard_at_site": "workshop",
+              "not_present_recall_interest_or_other_willingness": true,
+              "other_as_received": "neighbor",
+              "own_experience_ref": "experience_8ebc149e754ca40e",
+              "own_received_event_ref": "objective_1f5cba1a5841e6b8",
+              "own_sensory_receipt_ref": "received_sensory_modalities_6d4b85338349a4c4",
+              "present_coactor_cue_ref": "presence:neighbor:10",
+              "received_sign_ref": "cue_12d55d791fd12f33"
+            }
+          ],
+          "project_id": null,
+          "received_singing_memory_choice": {
+            "memory_content_as_constructed": "That song remains a distinct possibility of ordinary life.",
+            "memory_ref": "memory_d717642f108feaeb",
+            "not_fact_about_other_or_required_orientation": true,
+            "source": {
+              "heard_at_clock": 6,
+              "heard_at_site": "workshop",
+              "not_present_recall_interest_or_other_willingness": true,
+              "other_as_received": "neighbor",
+              "own_experience_ref": "experience_8ebc149e754ca40e",
+              "own_received_event_ref": "objective_1f5cba1a5841e6b8",
+              "own_sensory_receipt_ref": "received_sensory_modalities_6d4b85338349a4c4",
+              "present_coactor_cue_ref": "presence:neighbor:10",
+              "received_sign_ref": "cue_12d55d791fd12f33"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "disposition": "6 new positive/decline/unused adult recurrence arms; 8 prior diagnostic arms rerun. Actual household and cultural world cut identical across adult memory/exercise alternatives. Actual child separately received neighbor, no memory offer issued; earlier opposing care forms stand. Controlled semantic and actor policy only; no independently authorized live inference."
+}
