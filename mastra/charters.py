@@ -310,15 +310,57 @@ class FilingSearch:
     filings: tuple
     excluded: tuple
     result: Provision
+    # Answers held common for the guarantee proof only, never archival facts.
+    common: tuple = ()
+
+
+def _common_witnesses(compiled, questions, budget):
+    solver,bits,_,edges,_,_,_ = compiled
+    active = set(edges.values())
+    varying, surplus = [], []
+    for q in questions:
+        h = q.register
+        uses = {Recognition(h.office,h.slot,*item,h.day,h.day+1,h.veto) in active
+                for item in q.items}
+        if len(uses)!=1:
+            return None  # A mixed bundle can hide an active answer.
+        (varying if True in uses else surplus).append(q)
+    if not surplus:
+        return None
+
+    solver.push()
+    try:
+        family = _histories(*compiled,tuple(varying),budget)
+    finally:
+        solver.pop()
+    # Seek one assignment of the other laws compatible with every action
+    # environment. Each copy shares those variables and fixes only active bits.
+    joint = z.Solver()
+    joint.set(timeout=10000)
+    for row in family.rows:
+        fixed = [(bits[k],z.BoolVal(v)) for k,v in zip(bits,row) if k in active]
+        joint.add(*(z.substitute(t,*fixed) for t in solver.assertions()))
+    if joint.check()!=z.sat:
+        return None
+    model = joint.model()
+    shared = {k:z.is_true(model.eval(x,model_completion=True))
+              for k,x in bits.items() if k not in active}
+    rows = tuple(tuple(shared.get(k,v) for k,v in zip(bits,row)) for row in family.rows)
+    # Actions and their sources depend only on the unchanged active bits.
+    witnesses = replace(family,rows=rows,projected=questions)
+    common = tuple((q,q.answers(witnesses)[0]) for q in surplus)
+    return witnesses,common
 
 
 def search_disclosures(documents, readings, *, roles, offices, correspondence,
                        channels, admitted_channels, width=1, withdrawn=(),
-                       search_budget=64, **scope):
+                       search_budget=64, factor=False, **scope):
     """Find sufficient notice packages under separately supplied channel warrants.
 
     Each warrant covers an exact Disclosure in this inquiry. Keep candidate
     order for the package indices. Excluded filings have no offered channel.
+    factor=True tries common witnesses for guarantees. Their policy branches
+    extend by action environment, ignoring common content but retaining delivery.
     """
     budget = scope.get("budget",128)
     compiled = _compile(documents,readings,**scope)
@@ -333,10 +375,14 @@ def search_disclosures(documents, readings, *, roles, offices, correspondence,
                 or channel not in admitted_channels):
             raise Held("unwarranted disclosure channel")
     questions = tuple(dict.fromkeys(d.question for d in channels))
-    family = _histories(*compiled,questions,budget)
+    reduced = _common_witnesses(compiled,questions,budget) if factor else None
+    family,common = reduced or (_histories(*compiled,questions,budget),())
     result = provision(family,roles,offices=offices,correspondence=correspondence,
                        disclosures=channels,withdrawn=withdrawn,budget=search_budget)
-    return FilingSearch(family,menu,tuple(q for q in menu if q not in questions),result)
+    if common:
+        fixed = dict(common)
+        family = replace(family,projected=tuple(q for q in questions if q not in fixed))
+    return FilingSearch(family,menu,tuple(q for q in menu if q not in questions),result,common)
 
 
 @dataclass(frozen=True)

@@ -311,3 +311,45 @@ def test_warranted_disclosure_search():
     assert answer.filings == wide_proof.filings
     assert len(answer.family.rows) == 3 and len(answer.excluded) == 25
     assert {keys: v[0] for keys, v in outcomes(answer.result).items()} == {(0,): 0, (1,): 1}
+
+
+def test_shared_answers_for_guarantees_only():
+    from functools import partial
+    from mastra.charters import Disclosure, search_disclosures, symbolic
+
+    def compare(extra, totals, budget, exact=False):
+        case = dict(totals=totals, grant=True, coin=1, extra=extra, budget=budget)
+        proof = estates(**case, method=partial(symbolic, roles=EITHER))
+        channels = tuple(Disclosure(q,2,"desk","roll") for q in proof.filings)
+        if extra==1:
+            channels = (*channels[:-1],replace(channels[-1],via=("copy",)))
+        search = partial(search_disclosures, roles=EITHER, channels=channels,
+                         admitted_channels=channels, correspondence="one continuing desk",
+                         offices=dict.fromkeys(proof.formation.field.rules,"desk"))
+        def run(factor):
+            return estates(**case,method=partial(search,factor=factor))
+        def boundary(result):
+            assert result.unfinished is None
+            return tuple({keys:(s.guaranteed_count,s.guaranteed_same,s.cuts)
+                          for keys,s in side} for side in (result.sufficient,result.insufficient))
+        reduced = run(True)
+        if exact:
+            assert boundary(reduced.result)==boundary(run(False).result)
+        else:
+            with pytest.raises(Held,match="incomplete charter"):
+                run(False)
+        return reduced
+
+    small = compare(1,(1,2,3),8,True)
+    assert small.result.insufficient[0][1].scope[2][0].via==("copy",)
+    assert len(small.common)==1 and len(small.family.rows)==3
+    with pytest.raises(Held,match="projection"):
+        small.common[0][0].answers(small.family)
+    # Exactly two grants ties the third credential to the first two.
+    tied = compare(1,(2,),8,True)
+    assert not tied.common and tied.family.projected==tied.filings
+    wide = compare(24,tuple(range(1,27)),32)
+    assert len(wide.common)==24 and len(wide.family.rows)==3 and not wide.excluded
+    assert wide.result.unfinished is None
+    assert {keys for keys,s in wide.result.sufficient}=={(0,),(1,)}
+    assert [keys for keys,s in wide.result.insufficient]==[tuple(range(2,26))]
