@@ -81,11 +81,15 @@ def recurrent_context(rows, actor, current_event, clock, *, min_span=8):
     local = sorted([r for r in valid if (r['location'], r['operation'], r['perceived_company']) == scope],
                    key=lambda r: r['clock'])
     prior = [r for r in local if r['clock'] < clock]
+    # A qualified row is immutable during this comparison. Derive its
+    # exact configuration and canonical key once, not once per rival group.
+    configurations={r['event_ref']:configuration(r) for r in local}
+    keys={ref:_key(value) for ref,value in configurations.items()}
     groups = defaultdict(list)
     for row in prior:
-        groups[_key(configuration(row))].append(row)
-    current_configuration = configuration(current)
-    current_key = _key(current_configuration)
+        groups[keys[row['event_ref']]].append(row)
+    current_configuration = configurations[current_event]
+    current_key = keys[current_event]
     current_families = tuple(s['family'] for s in current_configuration)
     candidates = [(k, group) for k, group in groups.items() if len(group) >= 3
                   and group[-1]['clock'] - group[0]['clock'] >= min_span]
@@ -100,10 +104,10 @@ def recurrent_context(rows, actor, current_event, clock, *, min_span=8):
         # Differences in which receipt families are observable cannot stand
         # for changes in the underlying psychic configuration. Retain the
         # actual observations, but separate them from comparable contrasts.
-        recurring = configuration(group[0])
+        recurring = configurations[group[0]['event_ref']]
         families = tuple(s['family'] for s in recurring)
-        comparable = lambda r: comparison_status(recurring, configuration(r)) is None
-        contrast = [r for r in prior if comparable(r) and _key(configuration(r)) != key][-2:]
+        comparable = lambda r: comparison_status(recurring, configurations[r['event_ref']]) is None
+        contrast = [r for r in prior if comparable(r) and keys[r['event_ref']] != key][-2:]
         incomparable = [r for r in prior if not comparable(r)][-2:]
         status = comparison_status(recurring, current_configuration)
         comparable_current = status is None

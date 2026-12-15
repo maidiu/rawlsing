@@ -8,6 +8,7 @@ personal interpretation or establish an empirical developmental law.
 from .types import copy, GRADE, stable_id, digest
 from .practical_difference import validate_expected_difference
 from math import isfinite
+from contextvars import ContextVar
 from .historical_symbolic_means import performed_episode, qualify_symbolic_means
 from .relational_metabolism import RELATIONS, link_ref
 
@@ -2526,27 +2527,55 @@ def _explicit_form_ancestry_standing(owner, form, local, verified, excluded=froz
     return True
 
 
+# Synchronous, immutable historical read only. A specialized owner may ask
+# the same historical question through another route. Reuse its completed
+# exact ancestor instead of recursively proving the whole iceberg again.
+_standing_read_scope=ContextVar('_standing_read_scope',default=None)
+
+
+def _standing_read(owner,form,verified,excluded=frozenset()):
+    scope=_standing_read_scope.get();token=None
+    if scope is None:
+        scope={};token=_standing_read_scope.set(scope)
+    try:
+        # Object identity, not actor identity or digest, is the boundary:
+        # independent counterfactual views must qualify independently.
+        state=scope.setdefault(id(owner),(owner,verified,set()))
+        if state[0] is not owner:raise RuntimeError('STANDING_READ_OWNER_IDENTITY')
+        forms=_get(owner,'forms',{})
+        fid=form.get('id') if isinstance(form,dict) else None
+        canonical=isinstance(fid,str) and forms.get(fid) is form
+        # Excluded ancestor checks and copied roots must never borrow the
+        # canonical completed set merely because they have the same id.
+        cache=state[1] if canonical and not excluded else set()
+        active=state[2]
+        def local(current,node):
+            key=id(node)
+            if key in active:return False
+            active.add(key)
+            try:return _local_historical_form_standing(current,node)
+            finally:active.remove(key)
+        result=_explicit_form_ancestry_standing(owner,form,local,cache,excluded)
+        return result
+    finally:
+        if token is not None:_standing_read_scope.reset(token)
+
+
 def historical_form_standing_reader(owner):
     """One immutable composition/offer read; do not retain across mutations."""
-    forms=_get(owner,'forms',{})
     verified=set()
     def read(form):
-        fid=form.get('id') if isinstance(form,dict) else None
-        # An independent copied/counterfactual root must never borrow a
-        # canonical snapshot's earlier verdict merely by matching an ID.
-        cache=verified if isinstance(fid,str) and forms.get(fid) is form else set()
-        return _explicit_form_ancestry_standing(owner,form,_local_historical_form_standing,cache)
+        return _standing_read(owner,form,verified)
     return read
 
 
 def historical_form_standing(owner, form, seen=frozenset()):
     """Exact historical source standing, not present recruitment.
 
-    Explicit source_form_refs ancestry is traversed without Python call
-    depth growth or repeated evaluation of completed shared ancestors.
-    Specialized owner readers retain their exact validation and scope.
+    Explicit ancestry remains iterative; nested owner reads share only
+    completed proofs in a single immutable read. No persisted verdicts.
     """
-    return _explicit_form_ancestry_standing(owner,form,_local_historical_form_standing,set(),seen)
+    return _standing_read(owner,form,set(),seen)
 
 
 def _local_historical_form_standing(owner, form):

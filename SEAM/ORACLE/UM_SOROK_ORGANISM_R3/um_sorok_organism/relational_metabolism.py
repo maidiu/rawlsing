@@ -352,6 +352,22 @@ def _coactivation_receipt(actor, path):
     return row
 
 
+def _coactivation_receipts_for_ref(actor,ref):
+    """Select by stored identity before hashing; still qualify every match.
+
+    No index or verdict survives this read. Unrelated receipt payloads need
+    not be serialized just to establish that their IDs are different.
+    """
+    if not isinstance(ref,str):return []
+    rows=[]
+    for p in actor.get('evidence_paths',[]):
+        raw=p.get('situated_coactivation_analytic_only')
+        if isinstance(raw,dict) and raw.get('id')==ref:
+            r=_coactivation_receipt(actor,p)
+            if r:rows.append(r)
+    return rows
+
+
 def _coactivation_basis(actor, first, current):
     if (first['event_ref']==current['event_ref'] or first['receipt_clock']>current['pre_clock']
             or first['location']!=current['location']):return None
@@ -604,13 +620,12 @@ def project_coactivation_motif(actor,motif):
     base=copy(motif);base['effects']=[copy(motif.get('coactivation_initial_effect',motif['effects'][0]))]
     if not _coactivation_motif_standing(actor,base):return None
     effect=base['effects'][0];prior=None;accepted=[]
-    first=next((r for p in actor.get('evidence_paths',[]) if (r:=_coactivation_receipt(actor,p))
-                and r['id']==motif['coactivation_origin']['current_receipt_ref']),None)
+    first=next(iter(_coactivation_receipts_for_ref(actor,motif['coactivation_origin']['current_receipt_ref'])),None)
     if not first:return None
     clock=first['receipt_clock']
     for rev in motif.get('coactivation_effect_revisions',[]):
         b=rev.get('basis',{});new=rev.get('new_effect',{})
-        rs=[r for p in actor.get('evidence_paths',[]) if (r:=_coactivation_receipt(actor,p)) and r['id']==b.get('receipt_ref')]
+        rs=_coactivation_receipts_for_ref(actor,b.get('receipt_ref'))
         if (len(rs)!=1 or rs[0]['pre_clock']<clock or rs[0]['receipt_clock']<=clock
                 or b!=_coactivation_revision_basis(actor,motif,rs[0],prior,effect)
                 or new==effect or {k:v for k,v in new.items() if k not in ('relation','polarity')}!={k:v for k,v in effect.items() if k not in ('relation','polarity')}
@@ -636,8 +651,7 @@ def coactivation_mediation_at_receipt(actor,receipt,motif_ref):
     if len(matches)!=1:return None
     m=matches[0];origin=m.get('coactivation_origin')
     if not isinstance(origin,dict):return None
-    origins=[q for p in actor.get('evidence_paths',[]) if (q:=_coactivation_receipt(actor,p))
-             and q['id']==origin.get('current_receipt_ref')]
+    origins=_coactivation_receipts_for_ref(actor,origin.get('current_receipt_ref'))
     if (len(origins)!=1 or origins[0]['receipt_clock']>clock
             or origins[0]['location']!=receipt.get('location')):return None
     # Preserve valid-prefix semantics; don't ask future revisions to qualify
