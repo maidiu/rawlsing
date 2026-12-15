@@ -224,6 +224,13 @@ def test_projected_past_and_future_security():
         assert seen.security.cuts==({"owner"},)
         assert len(seen.security.cases)==1 and seen.origins==(0,0,0)
         assert "0" in seen.witnesses[seen.security.cases[0]].occurred
+        (decision,), = seen.instructions
+        assert decision.key=="rent" and decision.office=="union" and decision.at==2
+        assert decision.decide({0:"paid"}) and not decision.decide({0:None})
+        with pytest.raises(Held,match="unreachable"):
+            decision.decide({0:"private stub"})
+        with pytest.raises(Held,match="incomplete"):
+            decision.decide({})
 
 
 def test_projection_preserves_spending_before_thresholds_and_cross_cut_conflicts():
@@ -244,3 +251,29 @@ def test_projection_preserves_spending_before_thresholds_and_cross_cut_conflicts
     assert full.guaranteed_count==reduced.security.guaranteed_count==0
     with pytest.raises(Held,match="incomplete history"):
         Horizon.prospects(**args,demands=role,budget=5)
+
+
+def test_local_program_replays_endogenous_news():
+    from dataclasses import replace
+    from mastra.field import Record
+    from mastra.horizon import _certify
+    # Printing is a future choice here, so the second office's transcript
+    # must be replayed from the first office's actual instruction.
+    original = district()
+    scopes,offices,news,match = original.scope
+    records = tuple(Record(s,-1,(),"before printing") for s in scopes)
+    result = Horizon.prospects(original.fields,dict(offices),news,TARGET,correspondence=match,
+                               records=records,admitted=records)
+    program, = result.instructions
+    rules = {r.key:r for r in program}
+    assert rules["print"].office=="editor" and rules["print"].decide({})
+    for side in ("east","west"):
+        assert rules[side].decide({0:side})
+        assert not rules[side].decide({0:"west" if side=="east" else "east"})
+    strategy, = result.security.strategies
+    leaked = tuple(replace(r,channels=(0,)) if r.key=="print" else r for r in program)
+    with pytest.raises(Held,match="unmatched local"):
+        _certify(original.fields,records,news,result.security,strategy,leaked)
+    broken = tuple(replace(r,table=(((),False),)) if r.key=="print" else r for r in program)
+    with pytest.raises(Held,match="local implementation fails"):
+        _certify(original.fields,records,news,result.security,strategy,broken)

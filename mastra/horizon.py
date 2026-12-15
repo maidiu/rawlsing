@@ -50,11 +50,109 @@ class Security:
 
 
 @dataclass(frozen=True)
+class Instruction:
+    office: str
+    at: int
+    key: str
+    channels: tuple
+    table: tuple
+
+    def decide(self, messages):
+        """Local notice indices mapped to tokens, with None for known absence."""
+        if set(messages)!=set(self.channels):
+            raise Held("incomplete or extraneous local transcript")
+        tokens = tuple(messages[i] for i in self.channels)
+        for transcript,action in self.table:
+            if transcript==tokens:
+                return action
+        raise Held("unreachable local transcript")
+
+
+def _instructions(horizon, strategy):
+    _,offices,news,_ = horizon.scope
+    past = horizon.fields[0].prefix.record.through
+    branches = tuple(dict(b) for b in strategy.branches)
+    rules = []
+    for key,office in offices:
+        at = horizon.fields[0].rules[key].at
+        if at<=past:
+            continue
+        channels = tuple(i for i,n in enumerate(news) if n.audience==office and n.at<=at)
+        table = {}
+        for j,branch in enumerate(branches):
+            tokens = tuple(news[i].contents[j] if all(k in branch for k in news[i].via)
+                           else None for i in channels)
+            if table.setdefault(tokens,key in branch)!=(key in branch):
+                raise Held("inconsistent local decisions")
+        rules.append(Instruction(office,at,key,channels,tuple(table.items())))
+    return tuple(sorted(rules,key=lambda rule:(rule.at,rule.key)))
+
+
+def _certify(fields, records, news, security, strategy, rules):
+    """Seek a defeating past in the original unprojected material theory."""
+    offices = dict(security.scope[1])
+    future = {k for k in offices if fields[0].rules[k].at>records[0].through}
+    if len(rules)!=len(future) or {r.key for r in rules}!=future:
+        raise Held("incomplete future jurisdiction")
+    for rule in rules:
+        channels = tuple(j for j,n in enumerate(news)
+                         if n.audience==rule.office and n.at<=rule.at)
+        if (rule.office!=offices[rule.key] or rule.at!=fields[0].rules[rule.key].at
+                or rule.channels!=channels or len(dict(rule.table))!=len(rule.table)):
+            raise Held("unmatched local instruction")
+    for i,(f,record) in enumerate(zip(fields,records,strict=True)):
+        solver = z.Solver()
+        solver.set(timeout=10000)
+        # The old future variables witness that the prefix has SOME feasible
+        # completion. Test the actual policy by simultaneous substitution.
+        material = f.solver.assertions()
+        solver.add(*material,*(f.choices[k]==v for k,v in record.decisions))
+        x = {k:v for k,v in f.choices.items() if f.rules[k].at<=record.through}
+        x.update({k:z.BoolVal(True) for k in f.obligations if k not in x})
+        valid = []
+        for rule in rules:
+            hits,take = [],[]
+            for tokens,action in rule.table:
+                tests = []
+                for j,value in zip(rule.channels,tokens,strict=True):
+                    n = news[j]
+                    delivered = z.And(*(x[k] for k in n.via))
+                    tests.append(z.Not(delivered) if value is None else
+                                 z.And(delivered,n.contents[i]==value))
+                hit = z.And(*tests)
+                hits.append(hit)
+                if action:
+                    take.append(hit)
+            valid.append(z.Or(*hits))
+            x[rule.key] = z.Or(*take)
+            if not set(f.rules[rule.key].veto)<=strategy.controllers-security.withdrawn:
+                valid.append(z.Not(x[rule.key]))
+        rename = [(v,x[k]) for k,v in f.choices.items()]
+        valid.extend(z.substitute(t,*rename) for t in material)
+        scored = z.Or(*(z.And(*(x[k]==v for k,v in r.decisions))
+                        for r in security.given if r.scope==f.scope)) if security.given else True
+        for _,paths in security.demands:
+            hit = z.Or(*(z.And(*(x[k] for k in path)) for path in paths))
+            valid.append(z.Implies(scored,hit))
+        solver.add(z.Not(z.And(*valid)))
+        state = solver.check()
+        if state==z.unknown:
+            raise Held(solver.reason_unknown())
+        if state==z.sat:
+            model = solver.model()
+            past = tuple(k for k,v in f.choices.items()
+                         if f.rules[k].at<=record.through and z.is_true(model.eval(v,model_completion=True)))
+            raise Held(f"local implementation fails in scenario {i} after {past}")
+
+
+@dataclass(frozen=True)
 class Prospects:
     """One witness per relevant past state. No assertion of multiplicities."""
     origins: tuple
     witnesses: tuple
     security: Security
+    # One certified set of office instructions per successful strategy.
+    instructions: tuple
 
 
 class Horizon:
@@ -81,6 +179,7 @@ class Horizon:
                   admitted, given=(), withdrawn=(), budget=128, strategy_budget=64,
                   cut_budget=2048):
         """Assess one fixed question without enumerating redundant pasts."""
+        fields,records = tuple(fields),tuple(records)
         notices,given,admitted = tuple(notices),tuple(given),frozenset(admitted)
         demands = {r:tuple(map(tuple,paths)) for r,paths in demands.items()}
         retain = {k for paths in demands.values() for path in paths for k in path}
@@ -89,7 +188,12 @@ class Horizon:
         h,origins = cls._expand(fields,offices,notices,correspondence,records,admitted,budget,retain)
         security = h.assess(demands,given=given,admitted=admitted,withdrawn=withdrawn,
                             budget=strategy_budget,cut_budget=cut_budget)
-        return Prospects(origins,tuple(f.prefix for f in h.fields),security)
+        instructions = []
+        for strategy in security.strategies:
+            rules = _instructions(h,strategy)
+            _certify(fields,records,notices,security,strategy,rules)
+            instructions.append(rules)
+        return Prospects(origins,tuple(f.prefix for f in h.fields),security,tuple(instructions))
 
     @classmethod
     def _expand(cls,fields,offices,notices,correspondence,records,admitted,budget,retain):
