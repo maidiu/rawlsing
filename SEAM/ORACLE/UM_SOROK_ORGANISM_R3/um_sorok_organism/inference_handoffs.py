@@ -509,6 +509,8 @@ _DEPENDENCY_AUGMENT_GRAMMAR={
 # Shared prospective syntax of the existing typed compiler. No offered
 # occurrence or target index is forecast here. Native receipt remains final.
 _PROSPECTIVE_RECONSTITUTIVE_BRIEFS={
+    "COSTLY_CARE_PRACTICE_REVISION":
+        "augment={interpretive_hypothesis}. Match exact already issued own practice_ref and revision_mode if known; the fresh owner offer must arise from actual received imposition, witnessed power, or independently renewed costly care. Do not presume safety, consent, motive, forgiveness or erasure of prior care.",
     "RECURRENT_WORK_CARE_CONCERN":
         "augment={form:{id,kind,content,strength?,tendencies}}. Three actual ordered own work-care courses, same recipient, all earlier episodes retained; WORK/CARE APPROACH and WITHHOLD may coexist. No undertaking.",
     "WORK_CARE_OBSTRUCTION":
@@ -2367,7 +2369,6 @@ _EXACT_DEVELOPMENT_OFFERS=(
     "historically_possible_care_practices",
     "historically_possible_ordinary_context_transfers",
     "historically_possible_source_product_takeups",
-    "historically_possible_care_practice_revisions",
     "historically_possible_relief_reconstitution",
     "historically_possible_received_course_anticipations",
     "historically_possible_provisioning_reorganizations",
@@ -2431,6 +2432,7 @@ def development_decision_instructions(packet):
         +("CARE_EXPLORATION augment={form:{id,content,tendencies,strength?}}: own actually performed elected PRACTICE with this present giver, two earlier particular care episodes, the existing affect, tacit local meaning only. Tendencies name PRACTICE APPROACH or WITHHOLD without new cue terms. No attachment diagnosis, new means, or compulsory development. " if "historically_possible_care_explorations" in vocabulary else "")
         +("PLURAL_CARE_CONFIGURATION augment={form:{id,content,strength?},relations:[{form_ref,relation}, {form_ref,relation}]}: both distinct actual issued exploratory roots and their separately received care; exact two current root names, relation independently chosen for each, order of relations immaterial. Own later elected PRACTICE and actual both giver presences. No new means, adult comparison, caregiver equivalence or mandatory integration. " if "historically_possible_plural_care_configurations" in vocabulary else "")
         +("COSTLY PARTICULAR CARE: select the complete actual historically_possible_care_practices candidate with EXACT and empty augment, or decline. Distinct independently elected costly care of this actual recipient; no love, future assent, new project or necessary repetition. " if "historically_possible_care_practices" in vocabulary else "")
+        +("COSTLY_CARE_PRACTICE_REVISION augment={interpretive_hypothesis}; select the actual issued revision mode and source. Suspension, maintained contradiction or reopening only if independently offered. No assumed love, safety, motive or erasure of history. " if "historically_possible_care_practice_revisions" in vocabulary else "")
         +"For unlisted constructions, including new forms and source-bound affect memory, use the full candidate form. "
         "Preserve ordering when one new organization depends on another. "
         "Consider the same actual activity's contradictory meanings and the different senses it may acquire across settings. "

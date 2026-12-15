@@ -2115,6 +2115,7 @@ TYPED_FORMATION_OFFERS = {
     "COACTIVATION_REVISION": ("historically_possible_coactivation_revisions",),
     "CARE_ORIENTATION": ("historically_possible_co_regulation","historically_possible_plural_care"),
     "CARE_REVISION": ("historically_possible_co_regulation_revision",),
+    "COSTLY_CARE_PRACTICE_REVISION": ("historically_possible_care_practice_revisions",),
     "CARE_REOPENING": ("historically_possible_reopened_care",),
     "ORDINARY_COURSE_END": ("historically_possible_ordinary_course_ends",),
     "ORDINARY_COURSE_TAKEUP": ("historically_possible_ordinary_course_takeups",),
@@ -2936,8 +2937,72 @@ def plural_care_configuration_candidate(q,v,packet):
                             for ref in q["source_form_refs"]]}
 
 
+def care_practice_revision_candidate(q,v,packet):
+    """Exact native care revision and independent optional meaning, not a new admission."""
+    if type(packet) is not dict or type(q) is not dict:return None
+    a=packet.get("actor",{}).get("id");e=packet.get("experience",{})
+    path=packet.get("evidence_path",{});event=path.get("event");basis=q.get("basis")
+    mode=q.get("revision_mode");ref=q.get("practice_ref")
+    if (set(q)!={"kind","practice_ref","revision_mode","basis"} or
+            q.get("kind")!="REVISE_COSTLY_CARE_PRACTICE" or not text(ref,512) or
+            type(basis) is not dict or not text(a,512) or e.get("actor")!=a or
+            basis.get("actor")!=a or not text(basis.get("recipient_ref"),512) or
+            basis["recipient_ref"]==a or basis.get("location")!=e.get("location") or
+            not text(event,512) or path.get("experience_ref")!=e.get("ref") or
+            type(e.get("clock")) is not int or
+            sum(x==q for x in packet.get("historically_possible_care_practice_revisions",[]))!=1):
+        return None
+    def distinct_pair(xs):
+        return type(xs) is list and len(xs)==2 and all(text(x,512) for x in xs) and xs[0]!=xs[1]
+    family=basis.get("formation_source")
+    if family=="WITNESSED_POWER_OF_CARE_RECIPIENT":
+        sign=basis.get("received_power_sign",{})
+        cue=sign.get("received_cue_ref")
+        op=sign.get("operation")
+        if (mode not in ("KEEP_CONTRADICTORY_RECRUITMENT","SUSPEND_PARTICULAR_RECRUITMENT") or
+                basis.get("practice_ref")!=ref or basis.get("clock")!=e["clock"] or
+                basis.get("power_event_ref")!=event or basis.get("power_experience_ref")!=e.get("ref") or
+                not distinct_pair(basis.get("earlier_contribution_refs")) or
+                not distinct_pair(basis.get("earlier_care_event_refs")) or
+                basis.get("care_not_proof_of_assent_causation_or_other_motive") is not True or
+                sign.get("source_actor_ref")!=basis["recipient_ref"] or
+                op not in ("IMPOSE","SANCTION_PANTRY_ACCESS") or not text(cue,512) or
+                cue not in path.get("received_cue_refs",[]) or
+                sum(c.get("id")==cue and c.get("kind")=="performed_"+op.lower()
+                    and c.get("source_actor")==basis["recipient_ref"] and c.get("clock")==e["clock"]
+                    and c.get("location")==e["location"] for c in e.get("perceived_cues",[])
+                    if type(c) is dict)!=1):
+            return None
+    elif family=="RENEWED_ACTUAL_CARE_COURSES":
+        if (mode!="REOPEN_PARTICULAR_RECRUITMENT" or basis.get("practice_ref")!=ref or
+                basis.get("clock")!=e["clock"] or e.get("status")!="PERFORMED" or
+                e.get("own_action") not in ("CARE","FEED") or
+                not text(basis.get("suspension_event_ref"),512) or
+                not distinct_pair(basis.get("renewed_contribution_refs")) or
+                not distinct_pair(basis.get("renewed_event_refs")) or
+                basis["renewed_event_refs"][-1]!=event or
+                basis.get("not_proof_of_safety_reconciliation_or_love") is not True):
+            return None
+    elif family is None:
+        from um_sorok_organism.attention_field import personally_received_directed_act
+        received=personally_received_directed_act(e)
+        if (mode!="SUSPEND_PARTICULAR_RECRUITMENT" or not received or
+                received.get("operation")!="IMPOSE" or received.get("counterpart_ref")!=basis["recipient_ref"] or
+                basis.get("imposition_event_ref")!=event or basis.get("imposition_experience_ref")!=e.get("ref") or
+                basis.get("received_directed_act")!=received or path.get("directed_encounter")!=received or
+                received.get("cue_ref") not in path.get("received_cue_refs",[]) or
+                not distinct_pair(basis.get("earlier_contribution_refs")) or
+                basis.get("not_care_as_consent_or_proof_of_motive") is not True):
+            return None
+    else:return None
+    return {**detached(q),**detached(v)}
+
+
 def rich_meaning_check(kind,v):
     if kind in CARE_CONSTRUCTS:require(v=={},"GEN_CARE_SOURCE_ONLY")
+    elif kind=="COSTLY_CARE_PRACTICE_REVISION":
+        require(exact_keys(v,("interpretive_hypothesis",)) and text(v["interpretive_hypothesis"],512),
+                "GEN_COSTLY_CARE_REVISION_MEANING")
     elif kind=="CARE_EXPLORATION":care_exploration_meaning_check(v)
     elif kind=="PLURAL_CARE_CONFIGURATION":plural_care_configuration_meaning_check(v)
     elif kind in _LIVED_RELATIONAL_CONSTRUCTS:lived_relational_meaning_check(kind,v)
@@ -3538,6 +3603,7 @@ def rich_candidate(kind,q,v,packet=None):
     if kind in CARE_CONSTRUCTS:return care_candidate(kind,q,packet)
     if kind in ("AGGREGATE_PRACTICE_FORMATION","COENACTMENT_FORMATION"):
         return receiving_formation_candidate(kind,q,v,packet)
+    if kind=="COSTLY_CARE_PRACTICE_REVISION":return care_practice_revision_candidate(q,v,packet)
     if kind=="CARE_EXPLORATION":return care_exploration_candidate(q,v,packet)
     if kind=="PLURAL_CARE_CONFIGURATION":return plural_care_configuration_candidate(q,v,packet)
     if kind in _LIVED_RELATIONAL_CONSTRUCTS:return lived_relational_candidate(kind,q,v,packet)
