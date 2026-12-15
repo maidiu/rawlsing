@@ -89,6 +89,7 @@ class Continuation:
     route_budget: int = 128
     coverage_budget: int = 0  # zero preserves existential-only reader
     material: FutureOverlay | WorldMaterialInput | PreparedSuccession | None = None
+    coverage_quotient: bool = False
 
 
 @dataclass(frozen=True)
@@ -115,6 +116,7 @@ class ContinuationChoice:
     route_budget: int = 128
     coverage_budget: int = 0
     information: ChoiceInformation | None = None
+    coverage_quotient: bool = False
 
 
 def _course_members(course):
@@ -125,7 +127,9 @@ def _validate_continuation(course,premise,admitted):
     if (type(course) not in (Continuation,ContinuationChoice) or course not in admitted
             or course.premise!=premise or not course.warrant
             or type(course.route_budget) is not int or course.route_budget<1
-            or type(course.coverage_budget) is not int or course.coverage_budget<0):
+            or type(course.coverage_budget) is not int or course.coverage_budget<0
+            or type(course.coverage_quotient) is not bool
+            or (course.coverage_quotient and not course.coverage_budget)):
         raise Held('unadmitted prospective continuation')
     if type(course) is ContinuationChoice:
         if (type(course.courses) is not tuple or len(course.courses)<2
@@ -286,6 +290,7 @@ class CourseCoverage:
     states_checked: int
     quantifier: str = 'FORALL_COMPATIBLE_PROJECTED_PASTS_EXISTS_CONTINUATION'
     information: ChoiceInformationResult | None = None
+    enumeration: str = 'EXACT_PAST_PROJECTIONS'
 
 
 @dataclass(frozen=True)
@@ -712,6 +717,29 @@ def _compare(studies,fields,premise,*,admitted,offers,history_budget,
         if info is not None:
             for key,_ in course.courses:
                 members[key]=z.Or(*(v for v,(_,_,which) in zip(local[1][2],local[1][3]) if which==key))
+        # Exact equivalence quotient for the continuation, not a coarser
+        # empirical law. Retain the right material prefix, assignments of
+        # every previously active future bearer, and residual cell capacity
+        # capped at the number of distinct future bearers. A route can use
+        # no more new slots than this number; existing bearers retain their
+        # full cell. Other past occupants affect only residual capacity.
+        # Left-arm variables constrain the historical signature, not the
+        # continuation; include that signature and any observation class.
+        quotient=None
+        if course.coverage_quotient:
+            future_bearers={l.bearer for _,member in _course_members(course) for l in member.model.links}
+            _,table,_,_,placed,active,state=hist[1]
+            cap=len(future_bearers)
+            quotient=[z.If(t,1,0) for t in indicators(hf,hs)]
+            quotient.extend(v for k,v in state.items() if k[0]=='activity'
+                            or (k[0]=='bearer' and k[1] in future_bearers))
+            for c,v in table.items():
+                free=v-z.Sum([z.If(z.And(row[c],active[r]),1,0) for r,row in placed.items()])
+                quotient.append(z.If(free<cap,free,cap))
+            if info is not None:
+                for o in info.offers:
+                    quotient.extend(z.If(v,1,0) if type(o) is MaterialOffer else v
+                                    for v in hmargins[o].values())
         while _check(historical)==z.sat:
             if checked>=course.coverage_budget:
                 raise Held('incomplete historical continuation coverage')
@@ -739,10 +767,15 @@ def _compare(studies,fields,premise,*,admitted,offers,history_budget,
                     continue
             else:
                 rows.setdefault(signature,SignatureCoverage(signature,'EVERY_PAST_SUPPORTS_CONTINUATION'))
-            historical.add(z.Or(*(hp[k]!=n for k,n in state)))
+            if quotient is None:
+                historical.add(z.Or(*(hp[k]!=n for k,n in state)))
+            else:
+                historical.add(z.Or(*(v!=m.eval(v,model_completion=True) for v in quotient)))
         if not possible<=rows.keys(): raise Held('continuation coverage lost supported signature')
         coverage=CourseCoverage(tuple(rows[k] for k in sorted(rows,key=repr)),checked,
-                                information=_choice_information(info,info_rows) if info is not None else None)
+                                information=_choice_information(info,info_rows) if info is not None else None,
+                                enumeration='EXACT_CONTINUATION_EQUIVALENCE_CLASSES' if course.coverage_quotient
+                                else 'EXACT_PAST_PROJECTIONS')
     if any(capture(s)!=a.snapshot for s,a in zip(studies,premise.arms)):
         raise Held('changed comparative evidence during inquiry')
     for f,r,material,frontier in world_checks: check_world_material(f,r,material,admitted,frontier)
