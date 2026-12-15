@@ -3310,6 +3310,16 @@ class ModernDevelopmentOwner:
                 identity={"current_state":now.state_hash,"native_ledger_cut":value["ledger_cut"],
                           "reader":kind,"world_id":self.rt.world_id,
                           "maximum_segments":read["maximum_segments"]}
+            elif kind=="ACTOR_PROSPECTIVE_COURSES":
+                require(exact_keys(read,("kind","actor","days")) and type(read["days"]) is int
+                        and 1<=read["days"]<=30,"GEN_PROSPECTIVE_READ_BOUNDS")
+                from um_sorok_organism.prospective_course_selection import prospective_course_packet
+                world=self.rt.ledger.world(self.rt.world_id)[1]
+                value=prospective_course_packet(world,people[aid],read["days"])
+                require(value.get("actor",{}).get("id")==aid and value.get("clock")==now.clock
+                        and value.get("days")==read["days"],"GEN_PROSPECTIVE_READ_DIVERGENCE")
+                identity={"current_state":now.state_hash,"reader":kind,"world_id":self.rt.world_id,
+                          "not_an_election_or_future_option_authority":True}
             elif kind=="ACTUAL_EXPERIENCE":
                 require(exact_keys(read,("kind","actor","objective_ref")) and text(read["objective_ref"]),
                         "GEN_ANALYTIC_READ_SOURCE")
@@ -3378,6 +3388,14 @@ class ModernDevelopmentOwner:
                          "conditional_family_sources_analyst_only":family,
                          "family_stage_analyst_only":world.get("family_genesis",{}).get("stage"),
                          "actor_contexts":result,"period_refs":sorted(self.period_catalog),
+                         "prospective_course_policy_contract":{
+                             "actor_policy_field":"prospective_courses","maximum_rules":8,"read_kind":"ACTOR_PROSPECTIVE_COURSES",
+                             "read_days_bounds":[1,30],"scopes":["RELEASE","ORDINARY_COMPANY","ORDINARY_OWN"],
+                             "course_classes":["REMUNERATED_CULTURAL","OTHER"],
+                             "required_selector_fields":["scope","operation","course"],
+                             "optional_selector_fields":["source_ref","project_ref","location","received_payment"],
+                             "received_payment":{"relations":["CURRENT","PREDECESSOR","EITHER"],"results":["SHORTFALL","FULL_PAYMENT"]},
+                             "empty_rules_mean_abstention":True,"not_preissued_future_option_ids":True},
                          "qualified_routine_windows":{key:[{
                             "source_ref":p["source_ref"],
                             "kind":p["kind"],"actor":p["actor"],
@@ -3407,6 +3425,11 @@ class ModernDevelopmentOwner:
         if electing:
             require(len(electing)<=16 and p.operation=="CONTINUE_ACTOR_LIFE" and p.interval is not None
                     and (self.qualified_interval_cuts or p.interval["span"]<=30),"GEN_PROSPECTIVE_INTERVAL")
+            from um_sorok_organism.routine_sources import LIVED_CLASS
+            registry=self.rt.ledger.world(self.rt.world_id)[1].get("routine_source_registry",{})
+            require(not any(q.get("actor") in electing and registry.get(q.get("source_ref"),{}).get("evidence_class")==LIVED_CLASS
+                            for q in self.period_catalog.get(c.get("period_ref"),[])),
+                    "GEN_EXPLICIT_ACQUIRED_ELECTION_DOMAIN")
         if "period_ref" in c:
             require(p.interval is not None and c["period_ref"] in self.period_catalog,"GEN_PERIOD_REF")
         if "next_analytic_reads" in c:
@@ -3500,7 +3523,7 @@ class ModernDevelopmentOwner:
         receipts=[];events=[]
         while world["clock"]<target:
             clock=world["clock"]
-            end,active=qualified_recurrent_interval(world,schedule,clock,min(target,clock+(min(30,MAX_HORIZON) if electing_actor_ids else MAX_HORIZON)))
+            end,active=qualified_recurrent_interval(world,schedule,clock,min(target,clock+(min(30,MAX_HORIZON) if electing_actor_ids else MAX_HORIZON)),electing_actor_ids=electing_actor_ids)
             boundary=next_discontinuity(world,self.rt.ledger.actors(),end-clock)
             if boundary:
                 kind=boundary["kind"];at=boundary["at"]

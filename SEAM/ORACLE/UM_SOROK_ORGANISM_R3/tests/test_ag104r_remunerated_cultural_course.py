@@ -491,12 +491,12 @@ class RemuneratedCulturalCourse(unittest.TestCase):
                     rows=own_course_rows(ww,'a','home',ww['clock']);rr,=[q for q in rows if q['source_ref']==ref]
                     self.assertEqual(rr['own_material_delivery'],{'wage_due_sourcefree_model':.25,'actual_paid_model':.1,'wage_arrears':.15})
                     if period_continuation:
-                        if period_continuation not in ('unseen','checkpoint_unseen'):
+                        if period_continuation not in ('unseen','checkpoint_unseen','checkpoint_qualified_unseen'):
                             self.assertEqual(r.step('a',requested_action='INSPECT',object_ref=nref)['status'],'PERFORMED')
                         else:self.assertEqual(r.step('a',requested_action='REST')['status'],'PERFORMED')
                         opening=r.ledger.world()[1];aa=r.ledger.actor('a')[1];now=opening['clock']
                         self.assertGreaterEqual(now,opening['routine_source_registry'][ref]['through_clock'])
-                        self.assertEqual(bool(received_course_history(opening,aa,'home',ref)),period_continuation not in ('unseen','checkpoint_unseen'))
+                        self.assertEqual(bool(received_course_history(opening,aa,'home',ref)),period_continuation not in ('unseen','checkpoint_unseen','checkpoint_qualified_unseen'))
                         nextref=r.register_historical_routine_source({**envelope,'start_clock':now,'end_clock':now+2,
                             'description':'Independently registered successor paid cultural window'})['source_ref']
                         from um_sorok_organism.prospective_course_statement import received_predecessor_remunerated_courses
@@ -505,7 +505,7 @@ class RemuneratedCulturalCourse(unittest.TestCase):
                         opt,=remunerated_period_options(opening,aa,2)
                         self.assertEqual(opt['source_ref'],nextref)
                         related=received_predecessor_remunerated_courses(opening,aa,opt)
-                        self.assertEqual(len(related),int(period_continuation not in ('unseen','checkpoint_unseen')))
+                        self.assertEqual(len(related),int(period_continuation not in ('unseen','checkpoint_unseen','checkpoint_qualified_unseen')))
                         self.assertEqual(received_predecessor_remunerated_courses(opening,r.ledger.actor('b')[1],opt),[])
                         self.assertEqual(received_predecessor_remunerated_courses(opening,aa,{**opt,'source_ref':ref}),[])
                         if related:
@@ -520,17 +520,29 @@ class RemuneratedCulturalCourse(unittest.TestCase):
                             rule={'scope':'ORDINARY_OWN','operation':'SING','course':'REMUNERATED_CULTURAL',
                                   'source_ref':nextref,'received_payment':{'relation':'PREDECESSOR','result':'SHORTFALL'}}
                             own={'actions':[{'action':'WAIT'}],'prospective_courses':[rule]}
-                            owner=ModernDevelopmentOwner(r,'a',str(Path(db).with_suffix('.checkpoint')),sourcefree_attested=True)
+                            qualified_cut=period_continuation.startswith('checkpoint_qualified_')
+                            owner=ModernDevelopmentOwner(r,'a',str(Path(db).with_suffix('.checkpoint')),sourcefree_attested=True,
+                                qualified_interval_cuts=qualified_cut)
                             try:
                                 before=owner.snapshot()
+                                read={'kind':'ACTOR_PROSPECTIVE_COURSES','actor':'a','days':2}
+                                context=owner.context([read])
+                                inspected,=context['selected_exact_analytic_reads']
+                                from um_sorok_organism.prospective_course_selection import prospective_course_packet
+                                self.assertEqual(inspected['value'],prospective_course_packet(opening,aa,2))
+                                self.assertEqual(inspected['source']['current_state'],before.state_hash)
+                                self.assertEqual(owner.snapshot(),before)
+                                with self.assertRaises(RecursionRefusal):owner.resolve_analytic_reads([{**read,'days':31}])
                                 with self.assertRaises(RecursionRefusal):policy_check({'prospective_courses':[{**rule,'option_id':'forged'}]})
                                 proposal=EventProposal('continued-paid-window',before.clock+3,'CONTINUE_ACTOR_LIFE',
                                     (owner.source_ref,),('a',),{'policies':{'a':own}}, {'mode':'ACTUAL','span':2})
                                 result=owner.realize('continued-paid-window',proposal,before)
                                 self.assertEqual(result.status,'REALIZED')
-                                self.assertEqual(result.consequences['local_semantic_tasks']['prospective_course_election'],1)
+                                successor=result.objective['interval']
+                                segments=successor.get('segments',[successor])
+                                self.assertEqual(result.consequences['local_semantic_tasks']['prospective_course_election'],len(segments))
                                 self.assertEqual(result.consequences['conditional_routes'][
-                                    'checkpoint_prospective_selected' if period_continuation=='checkpoint_paid' else 'checkpoint_prospective_abstained'],1)
+                                    'checkpoint_prospective_selected' if period_continuation in ('checkpoint_paid','checkpoint_qualified_paid') else 'checkpoint_prospective_abstained'],len(segments))
                                 self.assertEqual(result.objective['attempt'],'WAIT')
                                 self.assertEqual(owner.realize('continued-paid-window',proposal,before),result)
                                 successor=result.objective['interval']
@@ -540,17 +552,19 @@ class RemuneratedCulturalCourse(unittest.TestCase):
                         self.assertEqual(ww2['accounts'],opening['accounts'])
                         if checkpoint:self.assertEqual(ww2['public_history'][:len(opening['public_history'])],opening['public_history'])
                         else:self.assertEqual(ww2['public_history'],opening['public_history'])
-                        p=successor['period'];settled,=successor['prospective_course_material_settlements']
-                        statuses={q['source_ref']:q['status'] for q in settled['outcomes']}
-                        selected_paid=period_continuation in ('continue_paid','checkpoint_paid')
-                        self.assertEqual(statuses[nextref],'ELECTED_AND_ALLOCATED' if selected_paid else 'NOT_ELECTED')
-                        self.assertEqual(len(ww2['wage_labor_periods'])-len(opening['wage_labor_periods']),int(selected_paid))
+                        segments=successor.get('segments',[successor])
+                        selected_paid=period_continuation in ('continue_paid','checkpoint_paid','checkpoint_qualified_paid')
+                        for segment in segments:
+                            p=segment['period'];settled,=segment['prospective_course_material_settlements']
+                            statuses={q['source_ref']:q['status'] for q in settled['outcomes']}
+                            self.assertEqual(statuses[nextref],'ELECTED_AND_ALLOCATED' if selected_paid else 'NOT_ELECTED')
+                            if selected_paid or checkpoint:self.assertEqual(p['supported_practice_doses'],[])
+                            else:self.assertEqual(p['supported_practice_doses'][0]['supported_hours'],2.)
+                        wages=ww2['wage_labor_periods'][len(opening['wage_labor_periods']):]
+                        self.assertEqual(len(wages),len(segments) if selected_paid else 0)
                         if selected_paid:
-                            wage=ww2['wage_labor_periods'][-1]
-                            self.assertEqual((wage['source_ref'],wage['actual_paid_model'],wage['wage_arrears']),(nextref,0.,.25))
-                            self.assertEqual(p['supported_practice_doses'],[])
-                        elif checkpoint:self.assertEqual(p['supported_practice_doses'],[])
-                        else:self.assertEqual(p['supported_practice_doses'][0]['supported_hours'],2.)
+                            self.assertTrue(all(w['source_ref']==nextref and w['actual_paid_model']==0. for w in wages))
+                            self.assertAlmostEqual(sum(w['wage_arrears'] for w in wages),.25)
                         self.assertTrue(r.verify()['valid']);return
                     if period_revision:
                         stage['period_review']=True
@@ -1092,6 +1106,6 @@ class RemuneratedCulturalCourse(unittest.TestCase):
 
     def test_checkpoint_actor_local_period_election_uses_received_predecessor(self):
         with TemporaryDirectory() as d:
-            for arm in ('checkpoint_paid','checkpoint_unseen'):
+            for arm in ('checkpoint_paid','checkpoint_unseen','checkpoint_qualified_paid','checkpoint_qualified_unseen'):
                 with self.subTest(arm=arm):
                     self.arm(Path(d)/arm,'coarse_paid_elected_shortfall',period_continuation=arm)
