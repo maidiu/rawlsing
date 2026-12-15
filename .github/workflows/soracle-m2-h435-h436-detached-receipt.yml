@@ -1,4 +1,4 @@
-name: M2 COMPOSED-1 elected artifact and independently changing livelihood
+name: M2 COMPOSED-1 R2 lived destination and material consequences
 on:
   push:
     branches:
@@ -14,14 +14,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 95b5c644091167969d274ef4f8672383c1b04edd
+          ref: f148a70e724166a53209b80080338df68e9e9af0
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - name: exact immutable candidate
         run: |
-          test "$(git rev-parse HEAD)" = 95b5c644091167969d274ef4f8672383c1b04edd
+          test "$(git rev-parse HEAD)" = f148a70e724166a53209b80080338df68e9e9af0
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/ordinary_route_interruptions.py)" = 4b6edc61ba951428c86c98e62975b0fc861e734c
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/ordinary_mobility.py)" = 69b09ac4b63d71ee86dc133f2b629539ca1edbf8
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py)" = 5bc75ed08106ab2d72ceab67508878712bfe3b50
@@ -72,7 +72,7 @@ jobs:
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_m2_artifact_departure.py)" = b5a52564a187bbb5ce0d7efdea6444461947bcb3
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/institutional_lifecycle.py)" = 1917099d9d600de3630968a81bd7f7d380ecca46
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_m2_lifecycle_succession.py)" = 39bd037675a0df12864e6cbf3c1c52ac2c82083f
-          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_m2_composed_material_life.py)" = 19ee7d5e9e8d83d5cfa908aabc5e97cb2dd57b4f
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_m2_composed_material_life.py)" = 19ec9c2bab2ee9a0c09b15b93bd2183efe68c5e8
       - name: exact native causal tests and mobility cultural regression
         working-directory: SEAM/ORACLE/UM_SOROK_ORGANISM_R3
         env:
