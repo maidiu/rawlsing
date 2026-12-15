@@ -5,7 +5,7 @@ Default: native C API test bridge. --official-z3: installed Python z3 binding.
 import argparse, json, subprocess, sys, tempfile, shutil
 from hashlib import sha1
 from pathlib import Path
-p=argparse.ArgumentParser();p.add_argument('--official-z3',action='store_true');p.add_argument('--policy',action='store_true');p.add_argument('--economy',action='store_true');p.add_argument('--court',choices=('compound','policy','economy'));p.add_argument('--owner-batch',choices=('a','b','c','d','formation1','formation2','referrals1','referrals2','referrals3'));p.add_argument('--peer-court',choices=('comparative','world'));args=p.parse_args()
+p=argparse.ArgumentParser();p.add_argument('--official-z3',action='store_true');p.add_argument('--policy',action='store_true');p.add_argument('--economy',action='store_true');p.add_argument('--court',choices=('compound','policy','economy'));p.add_argument('--owner-batch',choices=('a','b','c','d','formation1','formation2','referrals1','referrals2','referrals3'));p.add_argument('--peer-court',choices=('comparative','world','reentry'));args=p.parse_args()
 if args.peer_court and args.owner_batch:p.error('--peer-court and --owner-batch are mutually exclusive')
 if args.owner_batch or args.peer_court:
     if args.court:p.error('--owner-batch/--peer-court and --court are mutually exclusive')

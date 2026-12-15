@@ -296,6 +296,11 @@
       "rawlsing_next/m3_v556_higher_order_structural.py": "9a4b26b214686364a43d108dabf0d57dac0ed3b2",
       "rawlsing_next/m4_v557_v558_publication_repository.py": "8ec5c8e1c1a3cb7e998bb6cf0972ac87f396e360",
       "rawlsing_next/m5_runtime_rsc_peer_prior.py": "18735bdb31a220aed032aa722574d685e2bdddf5"
+    },
+    "reentry": {
+      "study_reentry.py": "bc3e261e428929a9c96ad3643da1191c0feab1bd",
+      "test_study_reentry.py": "f2bd7f667795f41737286d47ede2c1c5f36aeb6c",
+      "test_semantic_reentry.py": "30ecc85c76feececf9347157144ee8ddef235abc"
     }
   },
   "peer_batches": {
@@ -320,6 +325,10 @@
     ],
     "world": [
       "test_independent_world_context.py"
+    ],
+    "reentry": [
+      "test_study_reentry.py",
+      "test_semantic_reentry.py"
     ]
   },
   "nonparent_postimage": "46f313cc1b4e603d74c8b81539e700e69cb5d135"
