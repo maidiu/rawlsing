@@ -629,13 +629,69 @@ def _symbolic_revision_identity(history):
             'operative_revision_prefix_digest':digest(history)}
 
 
+def _symbolic_context_revision_identity(link, location):
+    """Identity of the received local prefix of a shared historical relation.
+
+    The common genesis remains common; a revision at a different place is
+    neither a constituent of this witness nor a veto over this place.
+    Mixed general/legacy-care revision histories remain outside this route.
+    """
+    scope=link.get('contexts',[])
+    if (not isinstance(scope,list) or len(scope)<2 or len(set(scope))!=len(scope)
+            or location not in scope or link.get('relational_history')):return None
+    local=[q for q in link.get('contextual_revaluations',[]) if q.get('location')==location]
+    if any(q.get('basis',{}).get('shared_origin_contexts')!=scope for q in local):return None
+    return {'operative_context_scope':copy(scope),
+            'operative_context_revision_prefix_digest':digest(local),
+            **({'operative_context_revision_ref':local[-1]['id'],
+                'operative_context_revision_event_ref':local[-1]['event_ref']} if local else {})}
+
+
+def _historical_shared_symbolic_edge(actor, link, row, order, path_index):
+    """Replay the existing native local revision court at the source cut."""
+    from .historical_formation import shared_reconstitutive_revision_standing
+    from .relational_metabolism import situated_relation_links
+    site=row.get('location');origin=link['origin'][0]
+    scope=link.get('contexts',[])
+    if (not isinstance(scope,list) or len(scope)<2 or site not in scope
+            or len(set(scope))!=len(scope) or link.get('relational_history')):return False
+    initial=copy(link);initial.pop('contextual_revaluations',None)
+    from .historical_formation import reconstitutive_link_standing
+    if not reconstitutive_link_standing(actor,initial):return False
+    accepted=[];predecessor=None;previous=initial['relation'];seen=set()
+    for rev in link.get('contextual_revaluations',[]):
+        ev=rev.get('event_ref');rank=order.get(ev)
+        # An unknown chronology in this local history is not evidence that
+        # the change was made after the source activity.
+        if rev.get('location')==site and rank is None:return False
+        if rank is None or rank>=path_index:continue
+        if ev in seen:
+            if rev.get('location')==site:return False
+            continue
+        seen.add(ev)
+        if rev.get('location')!=site:continue
+        if (rank<=order[origin] or not shared_reconstitutive_revision_standing(
+                actor,initial,rev,previous,predecessor,order)):return False
+        accepted.append(copy(rev));previous=rev['new_relation'];predecessor=rev
+    projected={**initial,'contextual_revaluations':accepted}
+    identity=_symbolic_context_revision_identity(projected,site)
+    keys=('operative_context_scope','operative_context_revision_prefix_digest',
+          'operative_context_revision_ref','operative_context_revision_event_ref')
+    if identity is None or {k:row[k] for k in keys if k in row}!=identity:return False
+    projected=situated_relation_links([projected],site)[0]
+    return (projected.get('relation') in _SYMBOLIC_PARTICIPATION_EDGES
+            and (row.get('competing_relation')=='COMPETES' if projected['relation']=='COMPETES'
+                 else 'competing_relation' not in row)
+            and digest(_symbolic_edge_identity(projected))==row.get('edge_digest'))
+
+
 def freeze_symbolic_course_edges(constitution,situated,location):
     """Compact pre-world witness using the existing qualified graph.
 
     Positive routes and actual co-recruited competition qualify, including
-    a native qualified single-setting revision prefix. Competition does not
-    recruit the target: both powers must actually reach the situated field.
-    Contextual revaluations, quarantined and vetoed routes remain excluded.
+    native qualified single-setting or shared local revision prefix. Competition
+    does not recruit the target: both powers must actually reach the situated
+    field. Quarantined and vetoed routes remain excluded.
     """
     from .relational_metabolism import situated_relation_links,quarantine_pairs
     active={q['id'] for q in situated['recruited']}
@@ -649,10 +705,13 @@ def freeze_symbolic_course_edges(constitution,situated,location):
         source,target=link.get('source'),link.get('target')
         if (source not in active or target not in active or (source,target) in partitions
                 or link.get('relation') not in _SYMBOLIC_PARTICIPATION_EDGES
-                or link.get('contexts')!=[location]
-                or link.get('historically_reconstitutive_edge') is not True
-                or link.get('contextual_revaluations')):continue
-        revision=_symbolic_revision_identity(link.get('relational_history',[]))
+                or location not in link.get('contexts',[])
+                or link.get('historically_reconstitutive_edge') is not True):continue
+        if link.get('contexts')==[location]:
+            if link.get('contextual_revaluations'):continue
+            revision=_symbolic_revision_identity(link.get('relational_history',[]))
+        else:
+            revision=_symbolic_context_revision_identity(link,location)
         if revision is None:continue
         competition=link['relation']=='COMPETES'
         if competition and not any(q.get('a')==source and q.get('b')==target
@@ -689,6 +748,12 @@ def _historical_symbolic_edge(actor,row,path_index):
         order[ev]=n
     if (link.get('source')!=row.get('mediator_ref') or link.get('target')!=row.get('target_ref')
             or len(link.get('origin',[]))!=1 or order.get(link['origin'][0],path_index)>=path_index):return False
+    if 'operative_context_scope' in row:
+        if any(k in row for k in ('operative_revision_ref','operative_revision_event_ref',
+                                  'operative_revision_prefix_digest')):return False
+        return _historical_shared_symbolic_edge(actor,link,row,order,path_index)
+    if any(k in row for k in ('operative_context_revision_prefix_digest',
+                              'operative_context_revision_ref','operative_context_revision_event_ref')):return False
     hist=link.get('relational_history',[])
     local=link.get('contextual_revaluations',[])
     if any(order.get(q.get('event_ref'),-1)<path_index for q in local):return False
