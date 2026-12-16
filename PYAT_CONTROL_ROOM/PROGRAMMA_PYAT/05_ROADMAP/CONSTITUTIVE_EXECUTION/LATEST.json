@@ -57,7 +57,7 @@
       "candidate": "https://github.com/maidiu/rawlsing/tree/efda92d51c4c147b8a1292cc2fa9f7edd1c1da68/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/A34_ACTUAL_RETAINED_COMPOUND/candidate"
     },
     "a_succession": {
-      "state": "A99_SUCCESSION_BANKED__PREDECESSOR_RELEASE_ON_SESSION_CESSATION__SUCCESSOR_ACCESSION_PENDING",
+      "state": "A100_SUCCESSOR_ACCESSIONED__LOCAL_HOST_CAPABILITIES_WITNESSED__ACTIVE_CONSTRUCTION_AND_RECEIVING",
       "handoff": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/A99_OPENCODE_PERMANENT_SUCCESSION.md",
       "branch": "agent/pyat-cei-common-20261213-r1",
       "predecessor": "8cfffff6451f2a57b765183978be939e31cfa2ab",
@@ -67,8 +67,15 @@
         "C": "749fe7b28a7e39a4a6648b1ade35bba3ca80d751",
         "D": "0af077f1deb3737daadd68c4443f10ee1f44818a"
       },
+      "live_peer_cuts_at_accession": {
+        "B": "68155239a7737ae38a0be8c971d49b71620db8cb",
+        "C": "437a5614b59cde05b9450529614facc24dd875c4",
+        "D": "57371970ec0c21309e7d9524b702c53cabc74247"
+      },
       "launch": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/NEW_CHAT_PROMPTS.md",
-      "successor_host_verified": false
+      "successor_host_verified": true,
+      "successor_local_execution_scope": "VERSION_AND_IMPORT_PROBES_WITNESSED__A98_FULL_RUNTIME_NOT_YET_RUN",
+      "mirror": "HELD__NO_VERIFIED_AUTHENTICATED_DRIVE_OR_LIBRARY_WRITE_ROUTE_IN_THIS_OPENCODE_SESSION"
     }
   }
 }

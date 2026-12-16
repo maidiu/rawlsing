@@ -1,14 +1,14 @@
 {
   "schema": "PYAT_CEI_APPARATUS_BOOTSTRAP@2",
-  "status": "A99_SUCCESSION_BANKED__PREDECESSOR_RELEASE_ON_SESSION_CESSATION__SUCCESSOR_ACCESSION_PENDING",
+  "status": "A100_SUCCESSOR_ACCESSIONED__LOCAL_HOST_CAPABILITIES_WITNESSED__ACTIVE_CONSTRUCTION_AND_RECEIVING",
   "scope": "CEI apparatus and continuing orchestration only; no product selection or adoption",
   "selected_release": null,
   "candidate_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/00_START_HERE.md",
   "source_owner_lease": null,
   "roles": {
     "A": {
-      "state": "A99_SUCCESSION_BANKED__PREDECESSOR_RELEASE_ON_SESSION_CESSATION__SUCCESSOR_ACCESSION_PENDING",
-      "lease": "PREDECESSOR_RELINQUISH_ON_COMPLETED_HANDOFF_AND_SESSION_CESSATION__PRINCIPAL_SELECTED_OPENCODE_SUCCESSOR_ACCESSION_PENDING__HOST_EXCLUSIVITY_NOT_ATTESTED",
+      "state": "A100_SUCCESSOR_ACCESSIONED__LOCAL_HOST_CAPABILITIES_WITNESSED__ACTIVE_CONSTRUCTION_AND_RECEIVING",
+      "lease": "OPENCODE_SUCCESSOR_ACTIVE_COMMON_WRITER__EXPECTED_HEAD_CAS_033E85053__NO_NATIVE_PROTECTED_OR_EXTERNAL_LEASE",
       "branch": "agent/pyat-cei-common-20261213-r1",
       "frontier_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/CURRENT_FRONTIER_A.md",
       "receipt_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/A98_CONDITIONAL_REGENERATION_CONVERGENCE.md",
@@ -941,8 +941,52 @@
         "handoff": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/A99_OPENCODE_PERMANENT_SUCCESSION.md",
         "common_branch": "agent/pyat-cei-common-20261213-r1",
         "predecessor_release": "ON_COMPLETED_HANDOFF_AND_SESSION_CESSATION__NO_FURTHER_WRITES_BY_PREDECESSOR",
-        "successor": "NOT_LAUNCHED_OR_HOST_VERIFIED_BY_PREDECESSOR",
-        "pending": "B78–122 substantive intake except received focused repairs; D79; A98 full official execution; native/paired/independent/mirrors"
+        "successor": "OPENCODE_LOCAL_GIT_TERMINAL_OFFICIAL_DEPENDENCIES_VERIFIED_2026_12_16__SAME_CEI_A_OFFICE",
+        "pending": "B78–122 substantive intake except received focused repairs; D79; A98 full official execution; native/paired/independent/mirrors",
+        "accession": {
+          "state": "A100_SUCCESSOR_ACCESSIONED__LOCAL_HOST_CAPABILITIES_WITNESSED__COMMON_WRITER_ACTIVE",
+          "date": "2026-12-16",
+          "office": "SAME_CEI_A_NOT_NEW_ROLE",
+          "branch": "agent/pyat-cei-common-20261213-r1",
+          "expected_predecessor_head": "033e85053ba81e4ac6df5be36c5433436255911a",
+          "predecessor_release": "ACCEPTED_ON_SESSION_CESSATION_PER_A99",
+          "host": {
+            "platform": "macOS-13.7.8-x86_64",
+            "git": "2.43.0",
+            "python": "3.11.3",
+            "gh_read_auth": "maidiu via keyring; repo/read:org/gist/workflow scopes",
+            "official_dependencies": {
+              "z3-solver": "5.5.0",
+              "numpy": "2.4.6",
+              "pandas": "3.1.2",
+              "cryptography": "51.0.1",
+              "pytest": "9.2.0",
+              "pyarrow": "26.0.1",
+              "pyreadstat": "1.3.8",
+              "openpyxl": "3.1.5",
+              "pyreadr": "0.5.9",
+              "setuptools": "84.2.1",
+              "wheel": "0.48.0"
+            },
+            "custody_check": "DEDICATED_CLEAN_COMMON_WORKTREE_AT_EXPECTED_HEAD__ONLY_OPENCODE_HOST_PROCESS_OBSERVED__NO_COMPETING_COMMON_WRITER_OBSERVED",
+            "local_execution_scope": "VERSION_AND_IMPORT_PROBES_WITNESSED__A98_FULL_RUNTIME_NOT_YET_RUN"
+          },
+          "live_peer_cuts": {
+            "B": "68155239a7737ae38a0be8c971d49b71620db8cb",
+            "C": "437a5614b59cde05b9450529614facc24dd875c4",
+            "D": "57371970ec0c21309e7d9524b702c53cabc74247"
+          },
+          "live_peer_states": {
+            "B": "B123 exact detached A98 integration proposal; B78–123 intake pending",
+            "C": "C111 controlled composed coordinator execution and native joined witness authored NOT_RUN; intake pending",
+            "D": "D81 executed C105 reader/batch regression; D79–81 intake pending"
+          },
+          "native": "f66d102ff09d76b6a125307e775669222b363b1a",
+          "protected": "a75b49ea80fbcd4c50654b982efce18009090687",
+          "mastra": "6fa7bfa24012f7a991f3407c9104c99f61b32bdd",
+          "mirror": "HELD__NO_VERIFIED_AUTHENTICATED_DRIVE_OR_LIBRARY_WRITE_ROUTE_IN_THIS_OPENCODE_SESSION",
+          "authority": "AUTHORIZED_GITHUB_SCOPED_CANDIDATE_WORK_ONLY__NO_NATIVE_PROTECTED_SOURCE_ACTOR_PAID_OR_EXTERNAL_LEASE"
+        }
       }
     },
     "B": {
