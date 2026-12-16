@@ -1,0 +1,2 @@
+# D51 — exact common A68 actual receiving
+A68 code 26a11964b064d89ab4d430e834b4ff38dc19d229, 260/322 exact manifest files present and match; alternate z3.py inherited test bridge. First combined invocation timed out (partial dot log retained); split main suite 36 passed 1 controlled-excerpt skip in 25.05s, contextual @3 reentry 1 passed 10.23s. No official install, complete package or untested module claim; includes C81 reciprocal differential, C82 historical, C83R actual continuation, D43 actual generated cohort closure. No runtime mutation.
