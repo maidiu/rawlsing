@@ -118,8 +118,8 @@ def _transitions(left,right):
     require(len({t.successor for t in out})==len(out),'duplicate successor episode')
     return tuple(out),tuple(k for k in keys if k!=parent_id)
 
-def read(left_study,right_study,left_finding,right_finding,plan,*,admitted,entrances,registry,
-         profile_plans=(),profile_limits=None):
+def _read(left_study,right_study,left_finding,right_finding,plan,*,admitted,entrances,registry,
+          profile_plans=(),profile_limits=None,_local_profiles=None):
     """Cold exact source-local F7, actual C124 at both historical cuts.
     
     Registry supplies candidate F7 authority only; this does not issue
@@ -177,8 +177,18 @@ def read(left_study,right_study,left_finding,right_finding,plan,*,admitted,entra
                         and q.snapshot==p.snapshot and q.source_axes==p.axes
                         for q,p in zip(profile_plans,phases)),
                 'unbound source-local temporal staffing plan')
-        profiles=tuple(profile_read(s,f,q,admitted=admitted,entrances=entrances,**(profile_limits or {}))
-                       for s,f,q in zip(studies,findings,profile_plans))
+        if _local_profiles is None:
+            profiles=tuple(profile_read(s,f,q,admitted=admitted,entrances=entrances,**(profile_limits or {}))
+                           for s,f,q in zip(studies,findings,profile_plans))
+        else:
+            # Private same-operation reuse by C136 only. These are live
+            # C129 outputs obtained by its actual read, never sealed claims.
+            from C129_FORWARD_PROFILE_STAFFING import Reading as ProfileReading
+            require(type(_local_profiles) is tuple and len(_local_profiles)==2
+                    and all(type(x) is ProfileReading and x.plan==q and x.base.demand==q.demand
+                            for x,q in zip(_local_profiles,profile_plans)),
+                    'changed same-operation local staffing')
+            profiles=_local_profiles
         left,right=tuple(x.base for x in profiles)
     else:
         left,right=tuple(formation_read(s,f,p.demand,admitted=admitted,entrances=entrances)
@@ -201,3 +211,11 @@ def read(left_study,right_study,left_finding,right_finding,plan,*,admitted,entra
                 and all(movement[k] is None for k in ('individual_transition','intermediate_history','causal_attribution')),
                 'unqualified individual temporal movement')
     return Reading(plan,temporal,left,right,transitions,other,state,movement,profile_readings=profiles)
+
+
+def read(left_study,right_study,left_finding,right_finding,plan,*,admitted,entrances,registry,
+         profile_plans=(),profile_limits=None):
+    """Public temporal reader always acquires its own live local results."""
+    return _read(left_study,right_study,left_finding,right_finding,plan,admitted=admitted,
+                entrances=entrances,registry=registry,profile_plans=profile_plans,
+                profile_limits=profile_limits)

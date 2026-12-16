@@ -107,8 +107,7 @@ def _join(base,rule,*,budget):
     return Reading(base,rule,tuple(out),tuple(missing),visited,
                    'COMPLETE_BOUNDED_HYPOTHETICAL_PROFILE_PATHS')
 
-def read(left_study,right_study,left_finding,right_finding,rule,*,admitted,entrances,registry,
-         pair_budget=65536,profile_limits=None):
+def _validate_rule(rule,admitted,pair_budget):
     from C133_TEMPORAL_FORMATION_RECIPIENT import Plan
     from C129_FORWARD_PROFILE_STAFFING import Plan as ProfilePlan
     require(type(rule) is TransitionRule and rule in admitted and rule.warrant and rule.bearer
@@ -127,6 +126,12 @@ def read(left_study,right_study,left_finding,right_finding,rule,*,admitted,entra
                         and all(v in d for v,d in zip(cell,ds))
                         for cell,ds in zip(pair,domains)) for pair in rule.allowed)
                 and len(set(rule.allowed))==len(rule.allowed),'unbound explicit profile transition relation')
+    return plans
+
+
+def read(left_study,right_study,left_finding,right_finding,rule,*,admitted,entrances,registry,
+         pair_budget=65536,profile_limits=None):
+    plans=_validate_rule(rule,admitted,pair_budget)
     base=temporal_read(left_study,right_study,left_finding,right_finding,rule.temporal_plan,
                 admitted=admitted,entrances=entrances,registry=registry,profile_plans=plans,
                 profile_limits=profile_limits)
