@@ -1,17 +1,17 @@
 {
   "schema": "PYAT_CEI_APPARATUS_BOOTSTRAP@2",
-  "status": "A78_EXACT_CANDIDATE_ACTUAL_UPSTREAM_Z3_141_PASS_PHYSICAL_DEPENDENCY_HELD",
+  "status": "A79_MASTRA_FIELD_RECEIPT_REPLAY_CAUSALLY_REPAIRED_ACTUAL_INSTALL",
   "scope": "CEI apparatus and continuing orchestration only; no product selection or adoption",
   "selected_release": null,
   "candidate_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/00_START_HERE.md",
   "source_owner_lease": null,
   "roles": {
     "A": {
-      "state": "A78_EXACT_CANDIDATE_ACTUAL_UPSTREAM_Z3_141_PASS_PHYSICAL_DEPENDENCY_HELD",
+      "state": "A79_MASTRA_FIELD_RECEIPT_REPLAY_CAUSALLY_REPAIRED_ACTUAL_INSTALL",
       "lease": "PRINCIPAL_LAUNCH__EXPECTED_HEAD_REPOSITORY_CAS__NO_EXTERNAL_HOST_EXCLUSIVITY_OR_NATIVE_LEASE",
       "branch": "agent/pyat-cei-common-20261213-r1",
       "frontier_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/CURRENT_FRONTIER_A.md",
-      "receipt_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/A78_ACTUAL_UPSTREAM_SOLVER_RUNTIME_RECEIPT.md",
+      "receipt_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/A79_MASTRA_CANONICAL_ROUTE_RECEIPT.md",
       "founding_head": "c411065827017942f167153e5536101a5ce0c260",
       "code_commit": "057a1299013f756baf77e7bf19ae332590715553",
       "pre_R4_state": {
@@ -21,7 +21,7 @@
       "evergreen": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/ROLES/A_EVERGREEN.md",
       "first_movement": "Start from A21/B21/C21/C22 and all 46 founding returns, not another accession campaign. Resolve actual live MASTRA (seed 6fa7bfa24012f7a991f3407c9104c99f61b32bdd), compare code to pre-MASTRA G4 and incumbent owners. In the first useful increment integrate at least one coherent acquired power into the existing CEI resource (INTENT/STATE/BUILD/FRONTIER/IMPACT/RECEIVE); determine exact native G4/paired-progress delta, current consumer, and what has changed from scientific discovery to integration. Receive B/C/D's independent work promptly. Prefer an actual executable joined construction over an inventory; coordinate disjoint owner patches and assemble a coherent detached candidate, with exact dependency pins and no loss of existing operation. First focus: shared empirical-law/participation/material-world correspondence, subject to stronger live evidence. Do not wait for exhaustive MASTRA assessment. Own common branch and common resource; native code incorporation only under incumbent scope and independent receiving.",
       "pre_R4_receipt_locator": "https://github.com/maidiu/rawlsing/blob/dfde8bf291b0fffc15484104ba1cee83a8b338f5/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/20261214_A21_FINAL_CONSTRUCTIONAL_INTERROGATION_FOR_ASTRA.md",
-      "current_increment_code": "bc362926bfffecba13b37ca0ccc1008dc3b0779e",
+      "current_increment_code": "399dd3128521041869bc6d1a4ad99287f4836757",
       "first_compound_delivery": "ACTUAL_GENERATED_RETAINED_COMPOUND__A49_50_51_52_SCOPED_EXECUTION__OFFICIAL_NATIVE_OPEN",
       "receiving_proposals": [
         "A22_S04_3_PROPOSAL.json",
@@ -49,7 +49,8 @@
         "A75_PAIRED_RECEIVING_PROPOSAL.json",
         "A76_PAIRED_RECEIVING_PROPOSAL.json",
         "A77_PAIRED_RECEIVING_PROPOSAL.json",
-        "A78_PAIRED_RECEIVING_PROPOSAL.json"
+        "A78_PAIRED_RECEIVING_PROPOSAL.json",
+        "A79_PAIRED_RECEIVING_PROPOSAL.json"
       ],
       "prior_increment": "3f884699fee2f743271699927abacf36ab2fa4fc",
       "owner_patch": {
@@ -82,15 +83,15 @@
         }
       },
       "effective_candidate": {
-        "commit": "bc362926bfffecba13b37ca0ccc1008dc3b0779e",
-        "tree": "33e49e7f8d98c34477da5344856b9e1b8c4773f0",
-        "locator": "https://github.com/maidiu/rawlsing/tree/bc362926bfffecba13b37ca0ccc1008dc3b0779e/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/A34_ACTUAL_RETAINED_COMPOUND/candidate",
+        "commit": "399dd3128521041869bc6d1a4ad99287f4836757",
+        "tree": "1b627ffdc8f322d86984bf366b117682dd6a1667",
+        "locator": "https://github.com/maidiu/rawlsing/tree/399dd3128521041869bc6d1a4ad99287f4836757/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/A34_ACTUAL_RETAINED_COMPOUND/candidate",
         "pinned_files": 400,
         "tree_files": 402,
         "readback": "ALL_PINNED_BLOBS_MATCH__TWO_METADATA_FILES",
-        "execution": "ACTUAL_141_TARGETED_PASS_USING_UNMODIFIED_UPSTREAM_Z3_4_13_3_AND_SYSTEM_LIBZ3; FULL_COLLECTION_953_PLUS_3_MISSING_PYREADSTAT",
-        "package": "3b319a3029ac31ce909a2feb7694ff6884776000",
-        "package_install": "ACTUAL_OFFLINE_NO_DEPS_WHEEL_242_VERIFIED_AND_UPSTREAM_Z3_RUNTIME_IMPORT_SMOKE",
+        "execution": "ACTUAL_5_DISTINCT_REPAIRED_TESTS_3_HASH_SEEDS; BROADER_A78_141_PASS_PRIOR_CUT",
+        "package": "6d50a7a145706069f581261456b952a10dc2c607",
+        "package_install": "ACTUAL_OFFLINE_NO_DEPS_0_0_79_WHEEL_242_VERIFIED",
         "native_receiving": "NOT_ESTABLISHED",
         "scoped_execution": {
           "receipt": "https://github.com/maidiu/rawlsing/blob/797f604016a3609b7b13ffae5a07b6137761e7d3/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/20261215_A60_ACTUAL_RESTORED_CONTRAST_AND_MATERIAL_SUFFIX.md",
@@ -246,6 +247,26 @@
         },
         "official_runtime": "PARTIAL_UPSTREAM_BINDING_NOT_OFFICIAL_WHEEL_FULL_PHYSICAL_HELD",
         "receipt": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/A78_ACTUAL_UPSTREAM_SOLVER_RUNTIME_RECEIPT.md"
+      },
+      "a79_receiving": {
+        "code": "399dd3128521041869bc6d1a4ad99287f4836757",
+        "manifest": "be86ca99fa22ca174c008ae891a01ad6090a248a",
+        "tree": "1b627ffdc8f322d86984bf366b117682dd6a1667",
+        "pins": 400,
+        "installed_python": 242,
+        "wheel_sha256": "a149018706693bee6a279fdc28317310e223faf3c57363f6f45eac08a4ea4896",
+        "tests": {
+          "preimage_pass": 1,
+          "preimage_fail": 1,
+          "postimage_distinct": 5,
+          "seeds": [
+            0,
+            1,
+            7
+          ]
+        },
+        "official_runtime": "PARTIAL_UPSTREAM_BINDING_PHYSICAL_HELD",
+        "receipt": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/A79_MASTRA_CANONICAL_ROUTE_RECEIPT.md"
       }
     },
     "B": {
