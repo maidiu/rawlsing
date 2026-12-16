@@ -433,8 +433,8 @@ class Study:
                     for proof in result["proof"]:
                         if proof.selected:
                             selected.append(tuple(proof.selected))
-            if (pins()!=before or self.meanings!=meanings
-                    or self.evidence()!=evidence):
+            if (self.evidence()!=evidence or pins()!=before
+                    or self.meanings!=meanings):
                 raise Held("changed grounds before contextual acquisition")
             requests = tuple(dict.fromkeys(selected))
             request = next((q for q in offers if q in requests),None)
@@ -459,11 +459,11 @@ class Study:
                 break
             jobs -= fresh
             row["new_issuances"] = fresh
+            self.evidence()
             after = pins()
             if (request not in after or self.meanings != meanings
                     or any(after.get(k)!=v for k,v in before.items())):
                 raise Held("contextual acquisition changed prior pinned grounds")
-            self.evidence()
             row["state"] = "RECEIVED"
         return tuple(trail)
 

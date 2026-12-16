@@ -704,8 +704,18 @@
       "test_B54_BLOCK_PREDICTION.py": "2a08923e0ac8c4a691dfaee3cc2f4eaf37b10350"
     },
     "inquiry_preimage": "eb8ca893e36290f15f03a5e68c1fd81cde7a14f0",
-    "inquiry_postimage": "c622832f972e002443f99397dea33cdfaff6047d",
+    "inquiry_postimage": "da32998efce6011c6eb865d6e8cda59a470d7d63",
     "new_court": "5028fa98cb71e02c06dce39b3954396f16b25b49",
-    "scope": "B52–54 exact source receive; Study owner gains bounded continuing contextual inquiry using incumbent _receive and exact externally offered scopes; native/generated combined court NOT_RUN"
+    "scope": "B52–54 exact source receive; Study owner gains bounded continuing contextual inquiry using incumbent _receive and exact externally offered scopes; native/generated combined court NOT_RUN",
+    "inquiry_initial_postimage": "c622832f972e002443f99397dea33cdfaff6047d",
+    "controlled_method": {
+      "before_fragment": "3ba153047134c93cd0070e15da374fe89c449d23",
+      "after_fragment": "405ceb12e1eb46288a5e1b14482efc00f6179039",
+      "receive_fragment": "a6989c5c8d35decef64e78ef7c2aae77e83dc4e1",
+      "red": 3,
+      "preimage_pass": 3,
+      "postimage_pass": 6,
+      "scope": "actual exact method and existing _receive under controlled ports, not actual native Study/solver"
+    }
   }
 }
