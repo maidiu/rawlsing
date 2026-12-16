@@ -63,7 +63,7 @@ def _directions(a,b):
     return tuple(out)
 
 
-def joint(left,right,axes,contexts,exposure,outcome,domains,exposed,positive,scopes,rivals,*,left_n,right_n,
+def _validate(left,right,axes,contexts,exposure,outcome,domains,exposed,positive,scopes,rivals,*,left_n,right_n,
           signature_cap=4096,allocation_cap=10000,state_cap=10000,pair_cap=100000,scope_cap=64,rival_cap=256):
     axes,contexts,scopes,rivals=map(tuple,(axes,contexts,scopes,rivals)); roles=contexts+(exposure,outcome)
     if (len(set(axes))!=len(axes) or len(set(roles))!=len(roles) or not set(roles)<=set(axes) or set(domains)!=set(roles)
@@ -85,7 +85,15 @@ def joint(left,right,axes,contexts,exposure,outcome,domains,exposed,positive,sco
             or len({i for i,s in r.requirements})!=len(r.requirements) or any(type(i) is not int or not 0<=i<len(scopes) or s not in SIGNS for i,s in r.requirements)):
             raise ValueError('distinct explicit rival claims required')
         names.add(r.name)
-    frames=(_counts(left,axes,roles,d,left_n),_counts(right,axes,roles,d,right_n)); prepared=[]; meta=[]
+    frames=(_counts(left,axes,roles,d,left_n),_counts(right,axes,roles,d,right_n))
+    return roles,d,exposed,positive,scopes,rivals,frames
+
+
+def joint(left,right,axes,contexts,exposure,outcome,domains,exposed,positive,scopes,rivals,*,left_n,right_n,
+          signature_cap=4096,allocation_cap=10000,state_cap=10000,pair_cap=100000,scope_cap=64,rival_cap=256):
+    roles,d,exposed,positive,scopes,rivals,frames=_validate(left,right,axes,contexts,exposure,outcome,domains,exposed,positive,scopes,rivals,
+        left_n=left_n,right_n=right_n,signature_cap=signature_cap,allocation_cap=allocation_cap,state_cap=state_cap,pair_cap=pair_cap,scope_cap=scope_cap,rival_cap=rival_cap)
+    prepared=[]; meta=[]
     for f in frames:
         a,m=_prepare(f,roles,d,exposure,outcome,exposed,positive,scopes,signature_cap,allocation_cap,state_cap); prepared.append(a); meta.append(m)
     if any(a is None for a in prepared): return dict(status='HELD',reason='FRAME_CAP',census=tuple(meta))

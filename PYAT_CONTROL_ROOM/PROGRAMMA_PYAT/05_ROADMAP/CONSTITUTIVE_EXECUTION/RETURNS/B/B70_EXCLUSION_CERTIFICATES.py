@@ -3,10 +3,10 @@
 A verifier checks a cover of the original integer box, sound inequality
 contractions and contradiction leaves; no trust in a search heuristic.
 """
-from B69_CONCLUSION_FEASIBILITY import Problem,_compile
 
 
 def _setup(p,claims,cap):
+    from B69_CONCLUSION_FEASIBILITY import Problem,_compile
     if type(p) is not Problem: raise ValueError('prepared problem required')
     k=sum(len(ss) for ss,_ in p.groups)
     if k*(2*len(p.groups)+5*len(claims))>cap: return None
@@ -21,7 +21,22 @@ def prove(p,claims,*,step_cap=10000,work_cap=1000000):
     if any(type(v) is not int or v<1 for v in (step_cap,work_cap)): raise ValueError('positive certificate caps required')
     claims=tuple(claims); setup=_setup(p,claims,work_cap)
     if setup is None: return dict(status='HELD',reason='COMPILE_CAP')
-    bounds,cs,groups=setup; k=len(bounds); stack=[((0,)*k,bounds)]; tape=[]; work=0
+    return prove_box(*setup,step_cap=step_cap,work_cap=work_cap)
+
+
+def _validate_box(bounds,cs,groups,step_cap,work_cap):
+    if any(type(v) is not int or v<1 for v in (step_cap,work_cap)): raise ValueError('positive certificate caps required')
+    if type(bounds) is not tuple or any(type(n) is not int or n<0 for n in bounds): raise ValueError('nonnegative integer box required')
+    k=len(bounds)
+    if type(cs) is not tuple or any(type(c) is not tuple or len(c)!=k or any(type(v) is not int for v in c) or type(b) is not int for c,b in cs): raise ValueError('exact integer inequalities required')
+    if type(groups) is not tuple or any(type(idx) is not tuple or len(set(idx))!=len(idx) or any(type(i) is not int or not 0<=i<k for i in idx) or type(n) is not int or n<0 for idx,n in groups): raise ValueError('invalid candidate grouping')
+    return max(1,k)*len(cs)<=work_cap
+
+
+def prove_box(bounds,cs,groups=(),*,step_cap=10000,work_cap=1000000):
+    """Exact bounded integer box, inequalities c*x >= b; groups are search hints only."""
+    if not _validate_box(bounds,cs,groups,step_cap,work_cap): return dict(status='HELD',reason='COMPILE_CAP')
+    k=len(bounds); stack=[((0,)*k,bounds)]; tape=[]; work=0
     def emit(x):
         tape.append(x)
         return len(tape)<=step_cap
@@ -60,7 +75,7 @@ def prove(p,claims,*,step_cap=10000,work_cap=1000000):
                 take=max(0,min(left,hi[i]-x[i])); x[i]+=take; left-=take
         work+=max(1,k)*len(cs)
         if work>work_cap: return dict(status='HELD',reason='WORK_CAP')
-        if all(sum(a*v for a,v in zip(c,x))>=b for c,b in cs):
+        if all(l<=v<=u for l,v,u in zip(lo,x,hi)) and all(sum(a*v for a,v in zip(c,x))>=b for c,b in cs):
             return dict(status='FEASIBLE',witness=tuple(x),work=work)
         widths=[u-l for l,u in zip(lo,hi)]
         if not any(widths):
@@ -79,7 +94,13 @@ def verify(p,claims,certificate,*,step_cap=10000,work_cap=1000000):
     if any(type(v) is not int or v<1 for v in (step_cap,work_cap)): raise ValueError('positive verification caps required')
     claims=tuple(claims); setup=_setup(p,claims,work_cap)
     if setup is None: return False
-    bounds,cs,_=setup; k=len(bounds); pending=[((0,)*k,bounds)]; active=None; work=0
+    return verify_box(setup[0],setup[1],certificate,step_cap=step_cap,work_cap=work_cap)
+
+
+def verify_box(bounds,cs,certificate,*,step_cap=10000,work_cap=1000000):
+    """Check only finite box-cover proof rules, independent of the compiler/search."""
+    if not _validate_box(bounds,cs,(),step_cap,work_cap): return False
+    k=len(bounds); pending=[((0,)*k,bounds)]; active=None; work=0
     for step,op in enumerate(certificate):
         if step>=step_cap or not op or not isinstance(op,tuple): return False
         if active is None:
