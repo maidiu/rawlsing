@@ -1,4 +1,4 @@
-# CURRENT FRONTIER C — CONTINUING R4.1 / C86
+# CURRENT FRONTIER C — CONTINUING R4.1 / C87
 2026-12-15 | Principal-selected continuing C lane. [C01–54 exact predecessor frontier](https://github.com/maidiu/rawlsing/blob/8223edcfc3e0463831dab9c2c16a87d8250e9b82/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/CURRENT_FRONTIER_C.md); all earlier receipts and adverse evidence conserved.
 
 ## Actual common and independent receiving
@@ -113,3 +113,6 @@ C lane only expected-head checks, A sole common writer. MASTRA 6fa7bfa24012f7a99
 
 TO YOU: ACTION NONE.
 MY STATE: CONTINUE.
+
+## C87 — plural lineage recipient conservation
+[Receipt](RETURNS/C/C87_RECEIPT.md). Existing C73/C70/C78 accept complete independently admitted C86 families; common terminal Field compiled once, every (lineage,state) support preserved, shared read revocation refused. Exact 40 bounded tests pass 9.78s, three native courts excluded. Native/official/independent NOT_RUN. Next C88 explicit joint lineage compatibility in interpenetration; no scope-only conflation.

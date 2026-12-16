@@ -3,7 +3,7 @@ Knowledge is a separately warranted local notice, not the modeler's law.
 """
 from dataclasses import dataclass
 from C67_MATERIAL_DISCOVERY import DiscoveryHold, _nat
-from C73_RELATIONAL_POSITIONS import TerminalIntent, Claim, fields
+from C73_RELATIONAL_POSITIONS import TerminalIntent, LineageTerminalIntent, Claim, fields
 from C74_INTERPENETRATION import JoinIntent, compose
 
 
@@ -60,7 +60,7 @@ class Reading:
 
 def _prepare(root,admitted,limits):
     if root not in admitted:raise DiscoveryHold('unadmitted horizon root')
-    if type(root) is TerminalIntent:
+    if type(root) in (TerminalIntent,LineageTerminalIntent):
         rows=tuple((c.field,(c.recipes,c.rules,h)) for c,h in fields(root,admitted=admitted,**limits))
     elif type(root) is JoinIntent:
         j=compose(root,admitted=admitted,**limits)
