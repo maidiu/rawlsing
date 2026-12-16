@@ -110,7 +110,9 @@ def prepare(study,inquiry,*,admitted,batches=(),join_limits=None,budget=4096):
         scopes.add(f.scope);requirements.update({(f.scope,k):v for k,v in req.items()})
     groups,visited=_project(requirements,before,after,budget)
     if groups is None:return Prepared(inquiry,batches,tuple(revisions),(),visited,budget,'UNSEARCHED_JOINED_ROLE_RELATION')
-    relations=tuple(Relation(inquiry,'C107:'+str(j),(),grants,tuple(((),row) for row in rows),digest((root,batches)),
+    from C67_MATERIAL_DISCOVERY import _LocalDigest
+    local_digest=_LocalDigest();source=(root,batches)
+    relations=tuple(Relation(inquiry,'C107:'+str(j),(),grants,tuple(((),row) for row in rows),local_digest(source),
         'derived component-qualified dated role conjunction; external admission required') for j,(grants,rows) in enumerate(groups))
     fresh,newpairs=_prepare(study,i,admitted,limits)
     if fresh!=actual or tuple((x.field.scope,x.origins) for x,_ in newpairs)!=tuple((x.field.scope,x.origins) for x,_ in pairs):

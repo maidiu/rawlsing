@@ -59,7 +59,7 @@ class ModelProposer:
         self.max_output_bytes=max_output_bytes;self.max_output_tokens=max_output_tokens
         self.timeout_s=timeout_s;self.reasoning_effort=reasoning_effort
         self.attempts=0;self.last_receipt=None
-        self._endpoint_hash=None
+        self._endpoint_hash=None;self._active=False
 
     @classmethod
     def from_endpoint(cls,config,*,provider,series,authorize,receipt_sink,max_calls):
@@ -89,24 +89,37 @@ class ModelProposer:
             timeout_s=self.timeout_s,reasoning_effort=self.reasoning_effort,
             attempt=self.attempts+1)
 
-    def _grant(self,descriptor):
-        ref=self.authorize(dict(descriptor))
+    @staticmethod
+    def _grant(descriptor,authorize):
+        ref=authorize(dict(descriptor))
         if type(ref) is not str or not ref.strip() or len(ref)>512:
             raise ProposalHeld('no exact host authorization for semantic model request')
         return ref
 
-    def _bank(self,row):
+    def _bank(self,row,sink):
         # Do not expose prompt text, response text, credentials or exception messages.
-        self.receipt_sink(json.loads(_canonical(row)))
+        sink(json.loads(_canonical(row)))
         self.last_receipt=json.loads(_canonical(row))
 
-    async def _invoke(self,request):
-        value=self.transport(request)
+    @staticmethod
+    async def _invoke(request,transport,timeout_s):
+        # The async wait is bounded cooperatively; a synchronous injected
+        # callback or a transport's running thread is not forcibly cancellable.
+        value=transport(request)
         if inspect.isawaitable(value):
-            return await asyncio.wait_for(value,timeout=self.timeout_s)
+            return await asyncio.wait_for(value,timeout=timeout_s)
         return value
 
     def __call__(self,prompt):
+        if self._active:
+            raise ProposalHeld('semantic model callback is already active')
+        self._active=True
+        try:
+            return self._call(prompt)
+        finally:
+            self._active=False
+
+    def _call(self,prompt):
         self.last_receipt=None
         if (type(prompt) is not str or
                 len((SYSTEM+'\nPacket:\n'+prompt).encode('utf-8'))>self.max_prompt_bytes):
@@ -117,28 +130,62 @@ class ModelProposer:
         except RuntimeError:pass
         else:raise ProposalHeld('synchronous Study callback requires non-running event loop')
         descriptor=self._descriptor(prompt)
-        request_hash=_hash(_canonical(descriptor));grant=self._grant(descriptor)
-        base=dict(descriptor=descriptor,request_sha256=request_hash,decision_ref=grant,
-            mode='EXPLICIT_ENDPOINT' if self._endpoint_hash else 'INJECTED_TRANSPORT',
-            empirical_authority=False,world_write=False)
-        # A pre-dispatch sink failure cannot lead to an invocation.
-        self._bank(dict(base,status='AUTHORIZED_INTENT_NOT_DISPATCH_PROOF'))
-        self.attempts+=1
+        transport,authorize,sink=self.transport,self.authorize,self.receipt_sink
+        cap=self.max_calls;attempt=self.attempts
+        request_hash=_hash(_canonical(descriptor))
+        # Freeze all dispatch fields before either caller-supplied callback.
         request=dict(request_id='pyat-semantic-'+request_hash,
-            prompt=SYSTEM+'\nPacket:\n'+prompt,model=self.model,
-            max_output_tokens=self.max_output_tokens,max_output_chars=self.max_output_bytes,
-            timeout_s=self.timeout_s,reasoning_effort=self.reasoning_effort,stream=False)
+            prompt=SYSTEM+'\nPacket:\n'+prompt,model=descriptor['model'],
+            max_output_tokens=descriptor['max_output_tokens'],max_output_chars=descriptor['max_output_bytes'],
+            timeout_s=descriptor['timeout_s'],reasoning_effort=descriptor['reasoning_effort'],stream=False)
+        def endpoint_state():
+            # Incumbent adapter uses its own endpoint/model fields. Never bank
+            # its credential or a credential fingerprint in a receipt.
+            return (transport.endpoint,transport.model,transport.timeout_s,transport._api_key) if descriptor['endpoint_sha256'] else None
+        endpoint=endpoint_state()
+        if endpoint and (_hash(endpoint[0])!=descriptor['endpoint_sha256'] or endpoint[1]!=descriptor['model']):
+            raise ProposalHeld('endpoint configuration does not match descriptor')
+        def unchanged(expected):
+            try:
+                return (self.transport is transport and self.authorize is authorize
+                    and self.receipt_sink is sink and self.max_calls==cap and self.attempts==expected
+                    and _canonical(self._descriptor(prompt))==_canonical(dict(descriptor,attempt=expected+1))
+                    and endpoint_state()==endpoint)
+            except Exception:
+                return False
+        grant=self._grant(descriptor,authorize)
+        base=dict(descriptor=descriptor,request_sha256=request_hash,decision_ref=grant,
+            mode='EXPLICIT_ENDPOINT' if descriptor['endpoint_sha256'] else 'INJECTED_TRANSPORT',
+            empirical_authority=False,world_write=False)
+        def refuse_before(reason):
+            self._bank(dict(base,status='AUTHORIZED_INTENT_NOT_DISPATCHED',reason=reason,
+                external_usage='NOT_DISPATCHED_BY_WRAPPER',response_sha256=None),sink)
+            raise ProposalHeld(reason)
+        if not unchanged(attempt):
+            refuse_before('PREDISPATCH_REQUEST_CHANGED')
+        # A pre-dispatch sink failure cannot lead to an invocation.
+        self._bank(dict(base,status='AUTHORIZED_INTENT_NOT_DISPATCH_PROOF'),sink)
+        if not unchanged(attempt):
+            refuse_before('PREDISPATCH_REQUEST_CHANGED')
+        try:current=self._grant(descriptor,authorize)
+        except Exception:refuse_before('PREDISPATCH_AUTHORIZATION_RECHECK_FAILED')
+        if current!=grant:refuse_before('PREDISPATCH_AUTHORIZATION_CHANGED')
+        if not unchanged(attempt):refuse_before('PREDISPATCH_REQUEST_CHANGED')
+        # This is a boundary recheck, not an atomic host authorization/dispatch
+        # transaction. Concurrent revocation and arbitrary callback side effects
+        # remain outside the wrapper's guarantee.
+        self.attempts+=1
         try:
-            raw=asyncio.run(self._invoke(request))
+            raw=asyncio.run(self._invoke(request,transport,descriptor['timeout_s']))
         except BaseException as exc:
             self._bank(dict(base,status='TRANSPORT_ATTEMPT_UNSETTLED',
-                error_type=type(exc).__name__,external_usage='UNKNOWN',response_sha256=None))
+                error_type=type(exc).__name__,external_usage='UNKNOWN',response_sha256=None),sink)
             raise
         # The exact incumbent EndpointModelTransport returns this normalized shape.
         # Injected transports must do the same; no live claim from their self-label.
         if type(raw) is not dict or type(raw.get('text')) is not str:
             self._bank(dict(base,status='RETURNED_RESPONSE_REFUSED',reason='INVALID_TRANSPORT_SHAPE',
-                external_usage='UNKNOWN',response_sha256=None))
+                external_usage='UNKNOWN',response_sha256=None),sink)
             raise ProposalHeld('model transport returned no text')
         answer=raw['text'];actual=raw.get('model');usage=raw.get('usage')
         if type(actual) is not str:actual=None
@@ -150,17 +197,19 @@ class ModelProposer:
         result=dict(base,response_sha256=_hash(answer),reported_model=actual,reported_usage=tokens,
                     external_usage='TRANSPORT_REPORTED' if tokens else 'UNKNOWN')
         reason=None
-        if len(answer.encode('utf-8'))>self.max_output_bytes:reason='OUTPUT_BYTE_CAP'
-        elif tokens.get('completion_tokens',0)>self.max_output_tokens:reason='OUTPUT_TOKEN_CAP'
+        if len(answer.encode('utf-8'))>descriptor['max_output_bytes']:reason='OUTPUT_BYTE_CAP'
+        elif tokens.get('completion_tokens',0)>descriptor['max_output_tokens']:reason='OUTPUT_TOKEN_CAP'
+        elif not unchanged(attempt+1):reason='REQUEST_CONFIGURATION_CHANGED'
         else:
-            try:current=self._grant(descriptor)
+            try:current=self._grant(descriptor,authorize)
             except Exception:reason='AUTHORIZATION_RECHECK_FAILED'
             else:
                 if current!=grant:reason='AUTHORIZATION_CHANGED'
+                elif not unchanged(attempt+1):reason='REQUEST_CONFIGURATION_CHANGED'
         if reason:
-            self._bank(dict(result,status='RETURNED_RESPONSE_REFUSED',reason=reason))
+            self._bank(dict(result,status='RETURNED_RESPONSE_REFUSED',reason=reason),sink)
             raise ProposalHeld(reason)
-        self._bank(dict(result,status='CANDIDATE_TEXT_RETURNED_NOT_EMPIRICAL_WARRANT'))
+        self._bank(dict(result,status='CANDIDATE_TEXT_RETURNED_NOT_EMPIRICAL_WARRANT'),sink)
         return answer
 
 

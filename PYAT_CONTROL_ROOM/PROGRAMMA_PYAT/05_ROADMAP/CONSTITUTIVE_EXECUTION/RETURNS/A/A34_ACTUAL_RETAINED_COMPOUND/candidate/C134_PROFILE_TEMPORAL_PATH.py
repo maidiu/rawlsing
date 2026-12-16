@@ -32,6 +32,7 @@ class Witness:
     historical_qualification: str
     grade: str='PAIRED_LOCAL_EXISTENTIAL_SUPPORT__HYPOTHETICAL_SAME_BEARER'
     individual_transition_probability: None=None
+    chronology: str='UNRESOLVED_TIME_GEOMETRY'
 
 @dataclass(frozen=True)
 class Reading:
@@ -45,6 +46,11 @@ class Reading:
     individual_transition: None=None
     trajectory_probability: None=None
     actor_state_transition: None=None
+
+    @property
+    def chronology(self):
+        return getattr(self.base,'chronology','UNRESOLVED_TIME_GEOMETRY')
+
 
 def _ordinary_cell(value):
     return type(value) is tuple and all(type(v) is str for v in value)
@@ -107,6 +113,10 @@ def _join(base,rule,*,budget):
     require(type(budget) is int and budget>0 and len(base.profile_readings)==2,
             'bounded paired historical staffing required')
     left,right=base.profile_readings
+    date_grade=getattr(base,'chronology','UNRESOLVED_TIME_GEOMETRY')
+    if date_grade=='CONTRADICTED_DATED_FORWARD_SUCCESSION':
+        return Reading(base,rule,(),tuple((t.predecessor,t.successor,date_grade) for t in base.transitions),
+                       0,date_grade)
     if base.state!='COMPLETE_CONDITIONAL_TEMPORAL_MATERIAL_READ' or any(
         x.state!='COMPLETE_BOUNDED_FORWARD_PROFILE_STAFFING' for x in (left,right)):
         return Reading(base,rule,(),(),0,'HELD_INCOMPLETE_LOCAL_STAFFING')
@@ -156,7 +166,8 @@ def _join(base,rule,*,budget):
                     qualified=(any(w.qualified_without_unresolved_history for w in lw)
                                and any(w.qualified_without_unresolved_history for w in rw))
                     out.append(Witness(lr,rr,lp,rp,t,tuple(lw),tuple(rw),
-                        'BOTH_LOCAL_PATHS_QUALIFIED' if qualified else 'CONDITIONAL_HISTORY_UNRESOLVED'))
+                        'BOTH_LOCAL_PATHS_QUALIFIED' if qualified else 'CONDITIONAL_HISTORY_UNRESOLVED',
+                        chronology=date_grade))
                     joined=True
                 charge=len(b)-consumed
                 if charge>budget-visited:return Reading(base,rule,(),(),budget,'HELD_PAIRED_PROFILE_BUDGET')

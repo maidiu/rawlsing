@@ -96,7 +96,7 @@ def test_actual_reopened_science_and_independent_material_challenge(tmp_path):
     with pytest.raises(ProposalHeld):
         originate(s,parent,field,denied,history=history)
     assert len(material_calls)==1
-    decisions=iter(("granted","changed"));refusal=[]
+    decisions=iter(("granted","granted","changed"));refusal=[]
     revoked=model(lambda d:next(decisions),refusal,"B135-revoked")
     with pytest.raises(ProposalHeld):
         originate(s,parent,field,revoked,history=history)

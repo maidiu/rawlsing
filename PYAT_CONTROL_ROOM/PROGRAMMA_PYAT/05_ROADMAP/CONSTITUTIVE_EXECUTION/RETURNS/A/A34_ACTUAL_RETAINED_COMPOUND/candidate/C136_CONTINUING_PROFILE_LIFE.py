@@ -21,6 +21,12 @@ class Path:
     transitions: tuple
     grade: str
     probability: None=None
+    chronology: tuple=()  # exact adjacent date grades; distinct from local staffing
+
+    @property
+    def dated_progression(self):
+        return (len(self.chronology)==len(self.transitions)>0
+                and all(x=='QUALIFIED_FORWARD_DATE_ORDER' for x in self.chronology))
 
 @dataclass(frozen=True)
 class Reading:
@@ -141,6 +147,8 @@ def _chain(plan,pairs,*,join_budget,path_budget):
     require(type(pairs) is tuple and len(pairs)==len(plan.rules)>=2
             and all(type(n) is int and n>0 for n in (join_budget,path_budget)),
             'bounded multi-period continuation required')
+    if any(p.state=='CONTRADICTED_DATED_FORWARD_SUCCESSION' for p in pairs):
+        return Reading(plan,pairs,(),(),0,'CONTRADICTED_DATED_LIFE_PATH')
     if any(p.state!='COMPLETE_BOUNDED_HYPOTHETICAL_PROFILE_PATHS' for p in pairs):
         return Reading(plan,pairs,(),(),0,'HELD_INCOMPLETE_ADJACENT_PATHS')
     active=[];stopped=[];visited=0
@@ -148,7 +156,8 @@ def _chain(plan,pairs,*,join_budget,path_budget):
         require(w.earlier_staffing and w.later_staffing,'empty local pairing witness')
         if len(active)>=path_budget:return Reading(plan,pairs,(),(),visited,'HELD_PATH_BUDGET')
         local=(w.earlier_staffing,w.later_staffing)
-        active.append(Path((_node(w,True),_node(w,False)),local,(w.material,),_grade(local)))
+        active.append(Path((_node(w,True),_node(w,False)),local,(w.material,),_grade(local),
+                           chronology=(getattr(w,'chronology','UNRESOLVED_TIME_GEOMETRY'),)))
     for i,pair in enumerate(pairs[1:],1):
         index={}
         for w in pair.witnesses:
@@ -183,7 +192,8 @@ def _chain(plan,pairs,*,join_budget,path_budget):
                 visited+=charge;consumed=j+1
                 w=options[j]
                 local=(*path.staffings[:-1],common,w.later_staffing)
-                q=Path((*path.nodes,_node(w,False)),local,(*path.transitions,w.material),_grade(local))
+                q=Path((*path.nodes,_node(w,False)),local,(*path.transitions,w.material),_grade(local),
+                       chronology=(*path.chronology,getattr(w,'chronology','UNRESOLVED_TIME_GEOMETRY')))
                 if len(updated)>=path_budget:return Reading(plan,pairs,(),(),visited,'HELD_PATH_BUDGET')
                 updated.append(q);continued=True
             charge=len(options)-consumed

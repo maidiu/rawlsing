@@ -58,12 +58,21 @@ def prepare(study,s,*,admitted,history_limits=None,lineage_limits=None,link_budg
             or not _nat(s.minimum) or not 1<=s.minimum<=len(s.courses.claims)):
         raise DiscoveryHold('unadmitted situated scientific correspondence')
     p=s.courses;root=p.search.root
-    verify_courses(p,root,p.claims,admitted=admitted,history_limits=history_limits,lineage_limits=lineage_limits)
-    if p.absent:raise DiscoveryHold('absent bounded courses remain in C73; scientific demands cannot silently omit them')
     from C74_INTERPENETRATION import JoinIntent
+    verified_inventory=None
+    if type(root) is JoinIntent and type(admitted) is tuple:
+        from C94_SITUATED_REPRODUCTION import _verify_joined_inventory
+        verified_inventory=_verify_joined_inventory(p,root,p.claims,admitted=admitted,
+                            history_limits=history_limits,lineage_limits=lineage_limits)
+    else:
+        verify_courses(p,root,p.claims,admitted=admitted,history_limits=history_limits,lineage_limits=lineage_limits)
+    if p.absent:raise DiscoveryHold('absent bounded courses remain in C73; scientific demands cannot silently omit them')
     if type(root) is JoinIntent:
-        from C99_INTERINSTITUTIONAL_REPRODUCTION import role_inventory
-        templates,inventory=role_inventory(root,admitted=admitted,history_limits=history_limits,lineage_limits=lineage_limits)
+        if verified_inventory is None:
+            from C99_INTERINSTITUTIONAL_REPRODUCTION import role_inventory
+            templates,inventory=role_inventory(root,admitted=admitted,history_limits=history_limits,lineage_limits=lineage_limits)
+        else:
+            templates,inventory=verified_inventory
     else:
         local=basis(root);templates={(None,t.key):t for t in local.search.templates}
         inventory=tuple((None,a.template,a.tick,a.roles,o.key) for a,o in local.assignments)

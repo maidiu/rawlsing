@@ -86,15 +86,18 @@ def _callback(studies, proposer, value):
 
 
 def compare(study, panel, history, requests, *, roles, proposer=None,
-            validation=None, max_targets=8):
+            validation=None, max_targets=8, continue_on_validation=False):
     """Reopen active hypotheses, observe transport, optionally revise and test.
 
     Validation observations are never passed to the proposer. Its explicitly
     supplied correspondence and the actual read are still revalidated. This
     is phase separation within this call, not a claim of independent samples,
     sealed operator knowledge or a preregistered social-scientific experiment.
+    With explicit continue_on_validation, return the comparison plus a new
+    target-local inquiry root, after fresh target validation; default unchanged.
     """
-    if (type(requests) is not tuple or not requests or type(max_targets) is not int
+    if (type(continue_on_validation) is not bool or (continue_on_validation and validation is None)
+            or type(requests) is not tuple or not requests or type(max_targets) is not int
             or not 1<=len(requests)<=max_targets<=32
             or (proposer is None)!=(validation is None)):
         raise ValueError("bounded comparison targets; separate revision/validation pair")
@@ -122,6 +125,7 @@ def compare(study, panel, history, requests, *, roles, proposer=None,
         if type(q) is not Request or type(q.study) is not Study or q.study.basis_ref in seen:
             raise Held("distinct declared retained bases across comparison and validation")
         seen.add(q.study.basis_ref)
+    calls=tuple(s.calls for s in (study,*(q.study for q in all_requests))) if continue_on_validation else ()
     for q in requests:
         read,table,m=_read_request(study,initial[0],q,roles,d)
         readings.append((q,read,table,m))
@@ -168,4 +172,14 @@ def compare(study, panel, history, requests, *, roles, proposer=None,
     result=dict(parent=history[-1]["id"],source_cut=cut["cut"],source_pin=freeze(initial[0]),
         roles=list(roles),source=source,prior_rivals=rivals,comparisons=comparisons,
         revision=response,grade="QUALIFIED_RETAINED_COMPARATIVE_SCIENCE_NOT_CAUSAL_AUTHORITY")
-    return dict(result,id=digest(result))
+    result=dict(result,id=digest(result))
+    if not continue_on_validation:
+        return result
+    from B140_CONTEXTUAL_CONTINUATION import _seed_local
+    local_history=_seed_local(validation,roles,d,result,readings[-1][1])
+    if (study._scientific_panel(panel)!=initial or read_cut(study)["cut"]!=cut["cut"]
+            or any(q.study._scientific_panel(q.panel)!=r for q,r,_,_ in readings)
+            or tuple(s.calls for s in (study,*(q.study for q in all_requests)))!=calls):
+        raise Held("changed comparative grounds during target-local continuation")
+    return dict(comparison=result,history=local_history,
+        grade="DISTINCT_TARGET_LOCAL_INQUIRY_ROOT_NOT_FOREIGN_SOURCE_ADMISSION")

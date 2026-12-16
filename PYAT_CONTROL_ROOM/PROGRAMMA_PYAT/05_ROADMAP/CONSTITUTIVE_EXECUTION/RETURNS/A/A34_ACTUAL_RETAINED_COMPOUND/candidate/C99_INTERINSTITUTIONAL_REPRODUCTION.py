@@ -64,6 +64,11 @@ def role_inventory(root,*,admitted,history_limits=None,lineage_limits=None):
 
 
 def prepare(s,*,admitted,history_limits=None,lineage_limits=None,node_budget=100000,course_budget=4096):
+    return _prepare_inventory(s,admitted=admitted,history_limits=history_limits,lineage_limits=lineage_limits,
+                              node_budget=node_budget,course_budget=course_budget)[0]
+
+
+def _prepare_inventory(s,*,admitted,history_limits=None,lineage_limits=None,node_budget=100000,course_budget=4096):
     if (type(s) is not Search or s not in admitted or not s.warrant or not s.needs or type(s.root) is not JoinIntent
             or not all(_nat(n) and n for n in (node_budget,course_budget))
             or any(x not in admitted for x in source_dependencies(s))):
@@ -91,7 +96,7 @@ def prepare(s,*,admitted,history_limits=None,lineage_limits=None,node_budget=100
     rows=[];absent=[];visited=total=0;token=digest(s)
     def finish(state):
         return Prepared(s,tuple(rows) if state!='UNSEARCHED' else (),tuple(absent) if state!='UNSEARCHED' else (),
-                        visited,node_budget,course_budget,state)
+                        visited,node_budget,course_budget,state),(templates,inventory)
     for n,stage_menus in zip(s.needs,menus):
         paths,visited,total,held=_course_paths(stage_menus,n.continuity,visited,total,node_budget,course_budget)
         if held:return finish('UNSEARCHED')

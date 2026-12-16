@@ -10,7 +10,7 @@ import z3
 from mastra.families import Held, separate_each
 from mastra.custody import LocalState
 from B134_SEMANTIC_ACQUISITION import acquire_one
-import B136_SEMANTIC_SOLICITATION as solicitation
+import B138_SEMANTIC_SOLICITATION as solicitation
 import B130_RIVAL_GEOMETRY as geometry
 import B132_RESEARCH_PORTFOLIO as portfolio
 from B133_SEMANTIC_MODEL_PROPOSER import receipt_for
@@ -235,6 +235,28 @@ def _retested_signal(cut, rivals, assessment):
     return signal
 
 
+def _bank_record(cut,*,parent,authorized_offers,evaluation_options,research,reopened,
+                 held_reopenings,chosen,origins,solicitation_record,compiled,model_receipt,
+                 active,active_signals,reassessment,assessment,operational_revision,
+                 contextual_transfer=None):
+    """Same immutable inquiry record for ordinary and context-transferred roots."""
+    body=dict(parent=parent,cut=cut["cut"],basis=digest(cut["basis"]),
+        offered_scopes=authorized_offers,evaluation_options=evaluation_options,
+        research_portfolio={k:v for k,v in research.items() if k!="selected"},
+        reopened_investigations=reopened,held_reopenings=held_reopenings,
+        inquiry_selection=chosen,
+        meanings=cut["meanings"],source_pins=freeze(cut["pins"]),
+        source_pin_ids=[digest(p) for p in cut["pins"]],
+        origin=origins,solicitation=solicitation_record,proposal=compiled,model_receipt=model_receipt,
+        active=active,active_signals=active_signals,
+        retrospective=reassessment,assessment=assessment,
+        operational_revision=operational_revision,
+        grade="SEMANTIC_CONJECTURE_PLUS_SOURCE_QUALIFIED_EMPIRICAL_TEST")
+    if contextual_transfer is not None:body["contextual_transfer"]=contextual_transfer
+    body=_plain(body)
+    return dict(body,id=digest(body))
+
+
 def step(study, proposer, *, history=(), scan_budget=24, max_signals=12,
          authorized_offers=(), cell_budget=8192, timeout_ms=2000,
          bridge_budget=8, pair_budget=8, higher_budget=8, max_joint_order=4,
@@ -263,8 +285,11 @@ def step(study, proposer, *, history=(), scan_budget=24, max_signals=12,
         reassessment=None
     current=dict(panels=[dict(id=digest(p),axes=list(p[0])) for p in cut["pins"]],
                  offers=authorized_offers,evaluation_options=evaluation_options)
+    retest_context=digest((evaluation_options,authorized_offers))
+    preferred=solicitation.preferred_families(history,cut,min(cell_budget,4096),retest_context)
+    blocked=solicitation.blocked_families(history,cut,min(cell_budget,4096),retest_context)
     research=portfolio.planning(history,current,exclude=portfolio.family(old) if old else None,
-                                budget=reopen_budget,summary_cap=portfolio_cap)
+                                budget=reopen_budget,summary_cap=portfolio_cap,preferred=preferred,blocked=blocked)
     reopened=[];held_reopenings=[];retested=[]
     if reassessment is not None:
         retested.append(_retested_signal(cut,old,reassessment))
@@ -284,15 +309,15 @@ def step(study, proposer, *, history=(), scan_budget=24, max_signals=12,
     cursors=previous["origin"]["cursors"] if previous else None
     # Drain already discovered opportunities before expanding the cursor frontier.
     # A zero-budget scan retains exact cursor identity and does not lose unvisited work.
-    _,pending,_,_=solicitation.recover(history)
-    deferred=any(solicitation.kind(x['signal'])=='DISCOVERY' for x in pending)
+    deferred=solicitation.ready_discovery(history,cut,min(cell_budget,4096))
     origins=originate(study,budget=0 if deferred else scan_budget,
                       max_cells=min(cell_budget,4096),cursors=cursors,
                       bridge_budget=0 if deferred else bridge_budget,
                       higher_budget=0 if deferred else higher_budget,
                       max_joint_order=max_joint_order,face_cap=face_cap)
     signals,solicitation_record=solicitation.choose(study,cut,history,origins["signals"],
-        retested,limit=max_signals,max_cells=min(cell_budget,4096),scan_deferred=deferred)
+        retested,limit=max_signals,max_cells=min(cell_budget,4096),scan_deferred=deferred,
+        retest_context=retest_context,failed_families=tuple(r['family'] for r in held_reopenings))
     payload=dict(task="Originate or revise genuinely different relational accounts. "
         "These are measured descriptions, not causal or population warrants. "
         "UNOBSERVED_BRIDGE margins are separately observed, never a joint or a correlation. "
@@ -341,20 +366,26 @@ def step(study, proposer, *, history=(), scan_budget=24, max_signals=12,
     if read_cut(study)["cut"]!=cut["cut"]:
         raise Held("changed final inquiry grounds")
     chosen=portfolio.selection(assessment,reopened)
-    body=_plain(dict(parent=parent,cut=cut["cut"],basis=digest(cut["basis"]),
-        offered_scopes=authorized_offers,evaluation_options=evaluation_options,
-        research_portfolio={k:v for k,v in research.items() if k!="selected"},
-        reopened_investigations=reopened,held_reopenings=held_reopenings,
-        inquiry_selection=chosen,
-        meanings=cut["meanings"],source_pins=freeze(cut["pins"]),
-        source_pin_ids=[digest(p) for p in cut["pins"]],
-        origin=origins,solicitation=solicitation_record,proposal=compiled,model_receipt=model_receipt,
-        active=active,active_signals=active_signals,
-        retrospective=reassessment,assessment=assessment,
+    return _bank_record(cut,parent=parent,authorized_offers=authorized_offers,
+        evaluation_options=evaluation_options,research=research,reopened=reopened,
+        held_reopenings=held_reopenings,chosen=chosen,origins=origins,
+        solicitation_record=solicitation_record,compiled=compiled,model_receipt=model_receipt,
+        active=active,active_signals=active_signals,reassessment=reassessment,assessment=assessment,
         operational_revision=sorted(r["operational_signature"] for r in old)
-            !=sorted(r["operational_signature"] for r in active),
-        grade="SEMANTIC_CONJECTURE_PLUS_SOURCE_QUALIFIED_EMPIRICAL_TEST"))
-    return dict(body,id=digest(body))
+            !=sorted(r["operational_signature"] for r in active))
+
+
+def _enabled_scan(record,options):
+    """Unsearched disabled scopes remain unsearched, not executable work."""
+    origin=record["origin"]
+    if options.get("scan_budget",24) and any(v[2] for v in origin["coverage"]):
+        return True
+    if options.get("bridge_budget",8) and origin["bridge_coverage"]["remaining"]:
+        return True
+    if options.get("higher_budget",8) and (record["solicitation"]["scan_deferred"]
+            or any(v["remaining"] for v in origin["higher_coverage"])):
+        return True
+    return False
 
 
 def pursue(study, proposer, *, rounds, history=(), authorized_offers=(),
@@ -379,16 +410,30 @@ def pursue(study, proposer, *, rounds, history=(), authorized_offers=(),
             _guarded_callback(study,checkpoint,encode(record))
         choice=record["inquiry_selection"]
         request=choice["request"]
-        if i+1==rounds:
-            break
         if request is None:
+            # A waiting solicitation must not busy-loop on deliberately disabled
+            # scans, even though their unsearched scope remains in the record.
+            if (record["solicitation"]["waiting_remaining"]
+                    and not record["solicitation"]["ready_remaining"]
+                    and not record["operational_revision"]
+                    and not _enabled_scan(record,options)
+                    and not (options.get("reopen_budget",2) and record["research_portfolio"]["remaining"])):
+                stop="SOLICITATION_WAITING_FOR_CHANGED_GROUNDS"
+                break
             if (not record["operational_revision"] and not record["origin"]["remaining"]
                     and not record["research_portfolio"]["remaining"]
-                    and not record["solicitation"]["remaining"]
+                    and not record["solicitation"]["ready_remaining"]
                     and not record["solicitation"]["scan_deferred"]):
-                stop="NO_NEW_DISCRIMINANT_OR_REVISION_IN_BOUNDED_SEARCH"
+                if record["solicitation"]["waiting_remaining"]:
+                    stop="SOLICITATION_WAITING_FOR_CHANGED_GROUNDS"
+                elif i+1<rounds:
+                    stop="NO_NEW_DISCRIMINANT_OR_REVISION_IN_BOUNDED_SEARCH"
+                break
+            if i+1==rounds:
                 break
             continue  # permit semantic revision without new evidence
+        if i+1==rounds:
+            break
         request=tuple(request)
         if request not in offers:
             raise Held("scientific nomination is not acquisition authority")

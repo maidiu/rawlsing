@@ -68,6 +68,7 @@ def test_temporal_refusal_preserves_material_change_and_local_entrances(tmp_path
     refused=run(fail=('instrument_release_and_route',))
     assert refused.state=='COMPLETE_CONDITIONAL_TEMPORAL_MATERIAL_READ'
     assert refused.temporal['state']=='NONCOMPARABLE__NO_MOVEMENT' and refused.empirical_movement is None
+    assert refused.chronology=='QUALIFIED_FORWARD_DATE_ORDER'
     assert refused.transitions and refused.other_left_episodes
     assert {t.prior_material for t in refused.transitions}=={'FEASIBLE'}
     assert {t.successor_material for t in refused.transitions}=={'CONTINGENT','BLOCKED_IN_MODEL'}
@@ -109,9 +110,28 @@ def test_temporal_refusal_preserves_material_change_and_local_entrances(tmp_path
     assert paths.state=='COMPLETE_BOUNDED_HYPOTHETICAL_PROFILE_PATHS' and paths.witnesses
     assert paths.base.temporal['movement'] is None and paths.individual_transition is None
     assert paths.trajectory_probability is None
+    assert paths.chronology=='QUALIFIED_FORWARD_DATE_ORDER'
+    assert all(w.chronology==paths.chronology for w in paths.witnesses)
     assert all(w.material.successor_material=='CONTINGENT' and
                w.historical_qualification=='CONDITIONAL_HISTORY_UNRESOLVED' for w in paths.witnesses)
     assert any(v[-1]=='NO_LATER_PROFILE_STAFFING' for v in paths.unmatched)
+    # Same independent material edits and local profile premises, positively
+    # reversed source extents. This is a date contradiction, not an instrument
+    # comparability refusal or absence of the independent local possibilities.
+    reverse_scope,reverse_times=a.scope((0,1,2,3),2,reverse=True)
+    left_reversed=replace(lp,time=reverse_scope['left_time'])
+    right_reversed=replace(rp,time=reverse_scope['right_time'])
+    _,reverse_profile,reverse_registry=a.qualify(*ws,reverse_scope,reverse_times,
+                                                fail=('instrument_release_and_route',))
+    revplan=replace(plan,left=left_reversed,right=right_reversed,temporal_profile=reverse_profile)
+    revrule=replace(rule,temporal_plan=revplan)
+    reversed_path=path_read(l,rgt,lf,rf,revrule,
+        admitted=(*full,left_reversed,right_reversed,reverse_profile,revplan,revrule),
+        entrances=entries,registry=reverse_registry)
+    assert reversed_path.state==reversed_path.chronology=='CONTRADICTED_DATED_FORWARD_SUCCESSION'
+    assert not reversed_path.witnesses and reversed_path.base.temporal['movement'] is None
+    assert {x.successor:x for x in reversed_path.base.transitions}=={x.successor:x for x in paths.base.transitions}
+    assert reversed_path.base.profile_readings==paths.base.profile_readings
     assert l.calls==rgt.calls==0
     old=le['resolver'].record
     try:

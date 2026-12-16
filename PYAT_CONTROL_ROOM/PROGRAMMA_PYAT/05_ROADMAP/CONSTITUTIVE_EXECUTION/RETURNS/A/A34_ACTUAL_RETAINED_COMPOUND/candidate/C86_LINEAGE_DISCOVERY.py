@@ -121,6 +121,8 @@ def prepare(search,*,admitted,group_budget=100000,node_budget=100000,family_budg
             or any(a.tick>=b.tick for a,b in zip(epochs,epochs[1:]))
             or any(x not in admitted for x in source_dependencies(search))):
         raise DiscoveryHold('unadmitted or mismatched historical source')
+    from C67_MATERIAL_DISCOVERY import _LocalDigest
+    local_digest=_LocalDigest()
     visited_groups=visited_nodes=0
     def finish(state,rows=()):return Prepared(search,tuple(rows),visited_groups,visited_nodes,state)
     def charge_group():
@@ -193,7 +195,7 @@ def prepare(search,*,admitted,group_budget=100000,node_budget=100000,family_budg
             _,opts=min(live,key=lambda x:(len(x[1]),x[0]))
             for n in opts:visit(remaining^groups[n][0],(*selected,n))
         visit(full,())
-        token=digest(a)+':'+k
+        token=local_digest(a)+':'+k
         return tuple(tuple(Lineage(l,r,'bounded candidate '+token) for l,r in row) for row in rows)
     try:
         sequences=[]
@@ -203,7 +205,7 @@ def prepare(search,*,admitted,group_budget=100000,node_budget=100000,family_budg
             count=1
             for v in families:count*=len(v)
             if count>family_budget:raise _Bound()
-            sequences.append(tuple(Continuity(a.before,a.after,*row,'bounded adjacent candidate '+digest(a)) for row in product(*families)))
+            sequences.append(tuple(Continuity(a.before,a.after,*row,'bounded adjacent candidate '+local_digest(a)) for row in product(*families)))
         count=1
         for v in sequences:count*=len(v)
         if count>family_budget:raise _Bound()

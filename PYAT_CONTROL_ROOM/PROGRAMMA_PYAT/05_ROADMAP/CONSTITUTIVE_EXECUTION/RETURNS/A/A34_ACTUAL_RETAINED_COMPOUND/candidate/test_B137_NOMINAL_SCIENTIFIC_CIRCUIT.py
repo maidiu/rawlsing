@@ -135,9 +135,9 @@ def test_actual_nominal_missing_joint_and_contextual_revision(tmp_path):
         # Recognition-conditioned rival consequences, frozen before separate
         # validation read. The unrecognized stratum is not assumed invariant.
         return rivals(c,(1,))
-    out=compare(s,ROLES,tuple(q['history']),(train,),roles=ROLES,
-        proposer=adapter(revise,rev_receipts,'nominal-revision'),validation=valid)
-    rev=out['revision']
+    continued=compare(s,ROLES,tuple(q['history']),(train,),roles=ROLES,
+        proposer=adapter(revise,rev_receipts,'nominal-revision'),validation=valid,continue_on_validation=True)
+    out=continued['comparison'];rev=out['revision']
     assert rev['changed_operation'] and len(revision_prompts)==1
     assert [r['status'] for r in rev['revision_frames'][0]['rivals']]==[
         'PREDICTION_CONTRADICTED','PREDICTION_SURVIVES']
@@ -145,6 +145,42 @@ def test_actual_nominal_missing_joint_and_contextual_revision(tmp_path):
         'PREDICTION_CONTRADICTED','PREDICTION_SURVIVES']
     assert all(r['claims'][0]['denominator']==18 for r in rev['validation']['rivals'])
     assert rev['validation']['observed_n']==36 and rev['model_receipt']['status']=='CANDIDATE_TEXT_RETURNED_NOT_EMPIRICAL_WARRANT'
+    # B140: the revised accounts become operative LOCAL conjectures, not a
+    # report copied into a foreign Study. Continue on the distinct validation
+    # basis with its exact nonidentity state vocabulary.
+    from B125_SEMANTIC_ORIGINATION import read_cut,digest
+    from B126_SEMANTIC_CONTINUATION import step
+    root,=continued['history']
+    assert root['parent'] is None and root['cut']==read_cut(v)['cut']
+    assert root['basis']==digest(read_cut(v)['basis']) and root['basis']!=b['basis']
+    assert root['contextual_transfer']['comparison']==out['id']
+    assert root['contextual_transfer']['source_history']==b['id']
+    assert root['model_receipt'] is None and root['contextual_transfer']['source_model_receipt']==rev['model_receipt']
+    assert [r['status'] for r in root['assessment']['rivals']]==['PREDICTION_CONTRADICTED','PREDICTION_SURVIVES']
+    assert root['active'][0]['id']!=rev['proposal']['rivals'][0]['id']
+    assert all(r['claims'][0]['given']['cells']==[[canonical_json(TARGET['W'][1])]] for r in root['active'])
+    local_prompts=[];local_bank=[]
+    def local_revise(x):
+        local_prompts.append(x);g=x['configurations'][0]
+        assert g['kind']=='RETESTED_RIVAL_FAMILY'
+        assert x['previous_rivals']==root['active']
+        assert set(x['roles']['P']['states'])=={canonical_json(z) for z in TARGET['P']}
+        rs=[]
+        for name,account,formula in (
+            ('unrecognized alternative organization','A different unrecognized property-use organization',lambda i,j:(i+j+1)%3),
+            ('unrecognized countervailing organization','Countervailing organization also in the unrecognized stratum',lambda i,j:(i-j)%3)):
+            cells=[[canonical_json(TARGET['X'][i]),canonical_json(TARGET['Y'][j]),
+                    canonical_json(TARGET['P'][formula(i,j)])] for i,j in product(range(3),repeat=2)]
+            rs.append(dict(name=name,account=account,grounds=[g['id']],unmeasured=['institutional mechanism not observed'],
+                claims=[dict(event=dict(axes=['X','Y','P'],cells=cells),
+                    given=dict(axes=['W'],cells=[[canonical_json(TARGET['W'][0])]]),lo='1',hi='1',min_n=1)]))
+        return dict(rivals=rs,reason='Explore locally observed alternative recognition context')
+    local=step(v,adapter(local_revise,local_bank,'target-local-revision'),history=(root,),
+        scan_budget=0,bridge_budget=0,higher_budget=0,max_signals=1)
+    assert len(local_prompts)==1 and local['parent']==root['id'] and local['operational_revision']
+    assert [r['status'] for r in local['assessment']['rivals']]==['PREDICTION_SURVIVES','PREDICTION_CONTRADICTED']
+    assert all(r['claims'][0]['denominator']==18 for r in local['assessment']['rivals'])
+    assert local['model_receipt']==local_bank[-1]
     unconditioned=compare(s,ROLES,tuple(q['history']),(valid,),roles=ROLES)
     assert [r['status'] for r in unconditioned['comparisons'][0]['target']['rivals']]==[
         'PREDICTION_CONTRADICTED','PREDICTION_CONTRADICTED']
