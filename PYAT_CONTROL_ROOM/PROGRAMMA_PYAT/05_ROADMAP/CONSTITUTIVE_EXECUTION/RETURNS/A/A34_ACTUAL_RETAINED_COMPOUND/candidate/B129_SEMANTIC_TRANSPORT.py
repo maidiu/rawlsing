@@ -133,6 +133,14 @@ def compare(study, panel, history, requests, *, roles, proposer=None,
             initial[0],read[0],q.correspondence,roles)
         v["id"]=digest(v)
         comparisons.append(v)
+    from B144_CONCEPTUAL_ABSTRACTION import prior_definitions,CONTRACT
+    from B145_CONCEPTUAL_TRANSPORT import aligned_diagnostics
+    prior_concepts=prior_definitions(history,rivals)
+    def diagnostics(definitions,frames):
+        return dict(source=aligned_diagnostics(definitions,d,roles,base,initial[0]),
+            targets=[dict(target_pin=digest(read[0]),diagnostics=aligned_diagnostics(definitions,d,roles,table,read[0]))
+                for _,read,table,_ in frames])
+    conceptual_comparisons=diagnostics(prior_concepts,readings) if prior_concepts else None
     response=None
     if proposer is not None:
         payload=dict(task="Revise relational or conceptual explanations in response "
@@ -144,11 +152,15 @@ def compare(study, panel, history, requests, *, roles, proposer=None,
             roles={a:dict(meaning=study.meanings[a].meaning,
                 states=list(d[a]),edition=study.meanings[a].edition) for a in roles},
             prior_rivals=rivals,configurations=comparisons,
+            conceptual_construction_contract=CONTRACT,
             output_contract={"reason":"revision rationale","rivals":[
                 {"name":"name","account":"mechanism conjecture",
                  "grounds":["comparison id"],"unmeasured":["missing mechanism"],
                  "claims":[{"event":{"axes":["role"],"cells":[["state"]]},
                    "given":{"axes":[],"cells":[[]]},"lo":"1/2","hi":"1","min_n":1}]}]})
+        if conceptual_comparisons is not None:
+            payload["prior_conceptual_definitions"]=prior_concepts
+            payload["prior_conceptual_comparisons"]=conceptual_comparisons
         raw=_callback((study,*(q.study for q in all_requests)),proposer,payload)
         from B133_SEMANTIC_MODEL_PROPOSER import receipt_for
         model_receipt=receipt_for(proposer,encode(payload),raw)
@@ -166,12 +178,15 @@ def compare(study, panel, history, requests, *, roles, proposer=None,
             validation=_assess(vt,revised["rivals"],roles,vn),
             validation_pin=freeze(vr[0]),validation_correspondence=freeze(validation.correspondence),
             grade="REVISION_FROZEN_BEFORE_VALIDATION_READ_NOT_INDEPENDENT_SAMPLING")
+        if revised.get("concepts"):
+            response["conceptual_comparisons"]=diagnostics(revised["concepts"],readings)
     if (study._scientific_panel(panel)!=initial or read_cut(study)["cut"]!=cut["cut"]
             or any(q.study._scientific_panel(q.panel)!=r for q,r,_,_ in readings)):
         raise Held("changed cross-context scientific grounds")
     result=dict(parent=history[-1]["id"],source_cut=cut["cut"],source_pin=freeze(initial[0]),
         roles=list(roles),source=source,prior_rivals=rivals,comparisons=comparisons,
         revision=response,grade="QUALIFIED_RETAINED_COMPARATIVE_SCIENCE_NOT_CAUSAL_AUTHORITY")
+    if conceptual_comparisons is not None:result['conceptual_comparisons']=conceptual_comparisons
     result=dict(result,id=digest(result))
     if not continue_on_validation:
         return result

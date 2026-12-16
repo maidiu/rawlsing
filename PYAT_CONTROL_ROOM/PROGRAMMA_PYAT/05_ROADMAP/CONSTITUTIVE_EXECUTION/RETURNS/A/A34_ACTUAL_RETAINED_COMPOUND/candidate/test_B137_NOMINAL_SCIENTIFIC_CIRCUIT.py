@@ -116,7 +116,7 @@ def test_actual_nominal_missing_joint_and_contextual_revision(tmp_path):
     assert b['assessment']['observed_n']==36 and calls==[ROLES] and s.calls==1
     assert q['remaining_jobs']==0 and a['model_receipt']['status']=='CANDIDATE_TEXT_RETURNED_NOT_EMPIRICAL_WARRANT'
     # Distinct retained bases and explicit non-identity state correspondences.
-    et,t=fixture(tmp_path/'training','training',TARGET,'training',True)
+    et,t=fixture(tmp_path/'training','training',TARGET,'training',False)
     ev,v=fixture(tmp_path/'validation','validation',TARGET,'validation',True)
     left=s._scientific_panel(ROLES)[0]
     def request(st):
@@ -124,6 +124,35 @@ def test_actual_nominal_missing_joint_and_contextual_revision(tmp_path):
         spec=tuple((a,a,tuple((canonical_json(z),canonical_json(y))
                     for z,y in zip(TARGET[a],SOURCE[a]))) for a in ROLES)
         return Request(st,ROLES,Correspondence(left,right,spec,'generated local nominal correspondence premise'))
+    # B141: transport into the incomplete training Study before its full
+    # joint exists. The local compatible-law engine nominates the acquisition;
+    # source counts are kept only as explicitly foreign provenance.
+    from B141_PARTIAL_CONTEXT_TRANSFER import begin,target_pin
+    spec=tuple((a,a,tuple((canonical_json(z),canonical_json(y))
+                for z,y in zip(TARGET[a],SOURCE[a]))) for a in ROLES)
+    partial=Correspondence(left,target_pin(t),spec,'generated local nominal correspondence premise')
+    local_root=begin(s,ROLES,tuple(q['history']),t,partial,roles=ROLES,
+        authorized_offers=(ROLES,),timeout_ms=20000)
+    assert local_root['assessment']['grade']=='COMPATIBLE_FINITE_LAW_NOT_OBSERVATION'
+    assert 'observed_n' not in local_root['assessment']
+    assert local_root['assessment']['request']==list(ROLES)
+    assert local_root['contextual_transfer']['source_assessment']['observed_n']==36
+    assert t.calls==0 and s.calls==1
+    local_acquisitions=[]
+    def issue_training(axes):
+        local_acquisitions.append(axes);assert axes==ROLES
+        return issue_followup(et,targets=axes)[0]
+    def keep_transported(raw):
+        assert json.loads(raw)['previous_rivals']==local_root['active']
+        return json.dumps(dict(rivals=[],reason='Retest transported rival accounts locally'))
+    tested=pursue(t,keep_transported,history=(local_root,),rounds=2,scan_budget=0,
+        bridge_budget=0,higher_budget=0,max_signals=1,authorized_offers=(ROLES,),
+        issuer=issue_training,jobs=1,timeout_ms=20000)
+    assert local_acquisitions==[ROLES] and t.calls==1 and tested['remaining_jobs']==0
+    assert tested['history'][-1]['assessment']['grade']=='OBSERVED_FULL_CASE_DESCRIPTIVE_ONLY'
+    assert [r['status'] for r in tested['history'][-1]['assessment']['rivals']]==[
+        'PREDICTION_CONTRADICTED','PREDICTION_SURVIVES']
+    assert tested['history'][-1]['assessment']['observed_n']==36
     train,valid=request(t),request(v)
     revision_prompts=[];rev_receipts=[]
     def revise(x):
@@ -184,7 +213,7 @@ def test_actual_nominal_missing_joint_and_contextual_revision(tmp_path):
     unconditioned=compare(s,ROLES,tuple(q['history']),(valid,),roles=ROLES)
     assert [r['status'] for r in unconditioned['comparisons'][0]['target']['rivals']]==[
         'PREDICTION_CONTRADICTED','PREDICTION_CONTRADICTED']
-    assert t.calls==v.calls==0 and s.calls==1
+    assert t.calls==1 and v.calls==0 and s.calls==1
     corrupt=replace(train,correspondence=replace(train.correspondence,
         roles=tuple((a,b,p[:-1]) if a=='P' else (a,b,p)
                     for a,b,p in train.correspondence.roles)))

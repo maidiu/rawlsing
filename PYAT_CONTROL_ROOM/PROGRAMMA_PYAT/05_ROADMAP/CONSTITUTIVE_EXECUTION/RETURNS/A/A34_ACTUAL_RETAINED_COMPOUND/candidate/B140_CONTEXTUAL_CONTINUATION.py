@@ -7,11 +7,13 @@ from mastra.families import Held
 from B125_SEMANTIC_ORIGINATION import compile_rivals,digest,encode,freeze,_event
 
 
-def translate(proposal,source_roles,source_domains,local_domains,correspondence,ground,validation):
+def translate(proposal,source_roles,source_domains,local_domains,correspondence,ground,validation,*,source_concept_domains=None):
     """Invert the already explicit B85 correspondence; never infer equivalence.
 
     Recompile the exact transported events in the local grammar, and preserve
     validation counts by claim identity rather than incidental sort position.
+    With no validation, return no measured expectation: compatible-law inquiry
+    must establish its own local status.
     """
     from B85_RETAINED_CONTEXT_TRANSFER import Correspondence
     roles=tuple(source_roles)
@@ -36,19 +38,26 @@ def translate(proposal,source_roles,source_domains,local_domains,correspondence,
         except KeyError as exc:
             raise Held('unmapped frozen transport claim') from exc
         return _event(raw,local_domains,empty=empty)
-    rivals=proposal['rivals'];measured=validation['rivals']
-    if [r['id'] for r in rivals]!=[r['id'] for r in measured]:
+    rivals=proposal['rivals']
+    measured=validation['rivals'] if validation is not None else [None]*len(rivals)
+    if validation is not None and [r['id'] for r in rivals]!=[r['id'] for r in measured]:
         raise Held('changed separate validation rival identities')
     raw=[];expected=[]
     for r,m in zip(rivals,measured):
         claims=[dict(c,event=event(c['event']),given=event(c['given'],empty=True)) for c in r['claims']]
-        if len(claims)!=len(m['claims']):raise Held('changed separate validation claim coverage')
+        if m is not None and len(claims)!=len(m['claims']):raise Held('changed separate validation claim coverage')
         raw.append(dict(name=r['name'],account=r['account'],grounds=[ground['id']],
                         claims=claims,unmeasured=r['unmeasured']))
-        expected.append(dict(status=m['status'],claims={encode(c):{k:v[k] for k in
-            ('status','denominator','numerator')} for c,v in zip(claims,m['claims'])}))
+        if m is not None:
+            expected.append(dict(status=m['status'],claims={encode(c):{k:v[k] for k in
+                ('status','denominator','numerator')} for c,v in zip(claims,m['claims'])}))
     compiled=compile_rivals(dict(reason=proposal['reason'],rivals=raw),local_domains,[ground])
-    return compiled,expected
+    if proposal.get('concepts') or proposal.get('concept_uses'):
+        from B145_CONCEPTUAL_TRANSPORT import rebind
+        compiled=rebind(proposal,raw,compiled,
+            source_domains if source_concept_domains is None else source_concept_domains,
+            local_domains,axes,states,ground)
+    return compiled,expected if validation is not None else None
 
 
 def check_assessment(compiled,expected,actual,observed_n):
@@ -93,6 +102,9 @@ def _seed_local(validation,roles,domains,comparison,validated_read):
         grade='HISTORICAL_FOREIGN_CONJECTURE_PROVENANCE_NOT_LOCAL_OBSERVATION')
     ground['id']=digest((cut['cut'],ground))
     compiled,expected=translate(response['proposal'],roles,domains,cut['domains'],x,ground,response['validation'])
+    if compiled.get('concepts'):
+        from B144_CONCEPTUAL_ABSTRACTION import diagnose
+        compiled['conceptual_diagnostics']=diagnose(target,cut,compiled['concepts'])
     active=compiled['rivals'];assessment=adjudicate(target,active)
     check_assessment(compiled,expected,assessment,response['validation']['observed_n'])
     # Use the same bank builder and empty scanner cursors, not a second runtime.

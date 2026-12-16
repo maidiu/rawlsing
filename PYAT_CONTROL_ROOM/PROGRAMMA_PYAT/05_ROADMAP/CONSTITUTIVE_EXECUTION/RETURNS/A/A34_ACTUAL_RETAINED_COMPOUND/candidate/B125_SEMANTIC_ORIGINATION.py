@@ -280,6 +280,9 @@ def compile_rivals(packet, domains, signals, *, cap=8, claim_cap=24):
     Free semantic accounts may posit unmeasured relations but cannot assert
     those relations as observed or silently bind new survey meanings.
     """
+    if type(packet) is dict and 'concepts' in packet:
+        from B144_CONCEPTUAL_ABSTRACTION import compile_concepts
+        return compile_concepts(packet,domains,signals,compile_rivals,cap=cap,claim_cap=claim_cap)
     _object(packet, ("rivals", "reason"))
     reason = _text(packet["reason"], 2000)
     raw = packet["rivals"]

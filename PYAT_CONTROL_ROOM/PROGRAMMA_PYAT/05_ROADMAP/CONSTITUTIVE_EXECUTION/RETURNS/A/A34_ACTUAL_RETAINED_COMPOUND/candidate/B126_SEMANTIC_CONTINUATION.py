@@ -13,6 +13,7 @@ from B134_SEMANTIC_ACQUISITION import acquire_one
 import B138_SEMANTIC_SOLICITATION as solicitation
 import B130_RIVAL_GEOMETRY as geometry
 import B132_RESEARCH_PORTFOLIO as portfolio
+import B144_CONCEPTUAL_ABSTRACTION as concepts
 from B133_SEMANTIC_MODEL_PROPOSER import receipt_for
 from B125_SEMANTIC_ORIGINATION import (
     read_cut, originate, compile_rivals, decode_proposal, digest, freeze, encode)
@@ -292,7 +293,8 @@ def step(study, proposer, *, history=(), scan_budget=24, max_signals=12,
                                 budget=reopen_budget,summary_cap=portfolio_cap,preferred=preferred,blocked=blocked)
     reopened=[];held_reopenings=[];retested=[]
     if reassessment is not None:
-        retested.append(_retested_signal(cut,old,reassessment))
+        retested.append(concepts.annotate(_retested_signal(cut,old,reassessment),
+            study,cut,history,old,max_cells=min(cell_budget,4096)))
     for selected in research["selected"]:
         origin=selected["origin"]
         try:
@@ -305,7 +307,8 @@ def step(study, proposer, *, history=(), scan_budget=24, max_signals=12,
             continue
         reopened.append(dict(family=selected["family"],origin_record_id=origin["id"],
                              reason=selected["reason"],assessment=exact))
-        retested.append(_retested_signal(cut,prior,exact))
+        retested.append(concepts.annotate(_retested_signal(cut,prior,exact),
+            study,cut,history,prior,max_cells=min(cell_budget,4096)))
     cursors=previous["origin"]["cursors"] if previous else None
     # Drain already discovered opportunities before expanding the cursor frontier.
     # A zero-budget scan retains exact cursor identity and does not lose unvisited work.
@@ -329,6 +332,7 @@ def step(study, proposer, *, history=(), scan_budget=24, max_signals=12,
              edition=study.meanings[a].edition,ancestry=freeze(study.meanings[a].ancestry),
              states=list(cut["domains"][a])) for a in cut["domains"]},
         configurations=signals,previous_rivals=old,
+        conceptual_construction_contract=concepts.CONTRACT,
         historical_research=research["summary"],
         reopened_investigations=[dict(family=r["family"],origin_record_id=r["origin_record_id"],
             reason=r["reason"],assessment={k:v for k,v in r["assessment"].items()
@@ -353,6 +357,9 @@ def step(study, proposer, *, history=(), scan_budget=24, max_signals=12,
         proposed=_guarded_callback(study,proposer,prompt)
         model_receipt=receipt_for(proposer,prompt,proposed)
         compiled=compile_rivals(decode_proposal(proposed),cut["domains"],signals)
+    if compiled.get("concepts"):
+        compiled["conceptual_diagnostics"]=concepts.diagnose(study,cut,compiled["concepts"],
+            max_cells=min(cell_budget,4096))
     if read_cut(study)["cut"]!=cut["cut"]:
         raise Held("model callback invalidated retained empirical grounds")
     active=compiled["rivals"] or old
@@ -365,7 +372,8 @@ def step(study, proposer, *, history=(), scan_budget=24, max_signals=12,
         assessment=reassessment or adjudicate(study,[])
     if read_cut(study)["cut"]!=cut["cut"]:
         raise Held("changed final inquiry grounds")
-    chosen=portfolio.selection(assessment,reopened)
+    retro=portfolio.retrospective_row(previous,reassessment,cut["cut"])
+    chosen=portfolio.selection(assessment,reopened,retrospective=retro)
     return _bank_record(cut,parent=parent,authorized_offers=authorized_offers,
         evaluation_options=evaluation_options,research=research,reopened=reopened,
         held_reopenings=held_reopenings,chosen=chosen,origins=origins,
@@ -439,7 +447,7 @@ def pursue(study, proposer, *, rounds, history=(), authorized_offers=(),
             raise Held("scientific nomination is not acquisition authority")
         before=read_cut(study)
         action,jobs,acquisition_stop=acquire_one(study,request,issuer,jobs,before,parent=record["id"])
-        if choice["kind"]=="REOPENED":
+        if choice["kind"] in ("REOPENED","RETROSPECTIVE"):
             action["investigation"]=choice["family"]
         actions.append(action)
         if acquisition_stop is not None:

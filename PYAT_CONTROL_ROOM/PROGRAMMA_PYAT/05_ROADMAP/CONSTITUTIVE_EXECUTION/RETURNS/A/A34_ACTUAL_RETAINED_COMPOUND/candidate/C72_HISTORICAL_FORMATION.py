@@ -96,10 +96,11 @@ def _vocabulary(e):
                 controllers={a for g in e.gates for a in g.premise.actors})
 
 
-def _lineages(groups, old, new, admitted, kind):
+def _lineages(groups, old, new, admitted, kind, *, contains=None):
+    if contains is None:contains=lambda x:x in admitted
     left=set();right=set();mapping={};changes=[]
     for g in groups:
-        if (type(g) is not Lineage or g not in admitted or not g.warrant
+        if (type(g) is not Lineage or not contains(g) or not g.warrant
                 or not (g.before or g.after) or len(set(g.before))!=len(g.before)
                 or len(set(g.after))!=len(g.after) or not set(g.before)<=old or not set(g.after)<=new
                 or left.intersection(g.before) or right.intersection(g.after)):
@@ -111,13 +112,14 @@ def _lineages(groups, old, new, admitted, kind):
     return mapping,changes
 
 
-def _continuity(c, old, new, admitted):
-    if (type(c) is not Continuity or c not in admitted or not c.warrant
+def _continuity(c, old, new, admitted, *, contains=None):
+    if contains is None:contains=lambda x:x in admitted
+    if (type(c) is not Continuity or not contains(c) or not c.warrant
             or (c.before,c.after)!=(old.tick,new.tick)):
         raise DiscoveryHold('unadmitted or mismatched historical continuity')
     ov,nv=_vocabulary(old),_vocabulary(new);maps={};changes=[]
     for kind in ov:
-        maps[kind],delta=_lineages(getattr(c,kind),ov[kind],nv[kind],admitted,kind)
+        maps[kind],delta=_lineages(getattr(c,kind),ov[kind],nv[kind],admitted,kind,contains=contains)
         changes.extend(delta)
     old_r={r.key:r for r in old.material.resources};new_r={r.key:r for r in new.material.resources}
     for a,b in maps['resources'].items():
@@ -207,9 +209,11 @@ def _history_family(intents,*,admitted,history_limits,reader):
                        for k,v in history_limits.items())))):
         return tuple(reader(h,admitted=admitted,**(history_limits or {})) for h in intents)
     from C69_CONTROL_CONSTITUTION import _gate_replayer
+    from C67_MATERIAL_DISCOVERY import _admission_contains
     material_reader=_material_replayer();gate_reader=_gate_replayer()
+    contains=_admission_contains(admitted)
     return tuple(_discover_history(h,admitted=admitted,material_reader=material_reader,
-                                  gate_reader=gate_reader,**(history_limits or {})) for h in intents)
+                                  gate_reader=gate_reader,contains=contains,**(history_limits or {})) for h in intents)
 
 
 def discover_history(intent, *, admitted, material_limits=None, gate_limits=None,
@@ -220,21 +224,22 @@ def discover_history(intent, *, admitted, material_limits=None, gate_limits=None
 
 
 def _discover_history(intent, *, admitted, material_limits=None, gate_limits=None,
-                     state_budget=4096, edge_budget=1000000,material_reader,gate_reader):
-    if (type(intent) is not HistoryIntent or intent not in admitted or not intent.site
+                     state_budget=4096, edge_budget=1000000,material_reader,gate_reader,contains=None):
+    if contains is None:contains=lambda x:x in admitted
+    if (type(intent) is not HistoryIntent or not contains(intent) or not intent.site
             or not intent.epochs or not intent.correspondence or not intent.product_warrant
             or not _nat(intent.max_changes) or not _nat(state_budget) or not state_budget
             or not _nat(edge_budget) or not edge_budget):
         raise DiscoveryHold('unadmitted historical formation or invalid bounds')
     epochs=intent.epochs
-    if any(type(e) is not Epoch or e not in admitted or not e.warrant or type(e.tick) is not int for e in epochs):
+    if any(type(e) is not Epoch or not contains(e) or not e.warrant or type(e.tick) is not int for e in epochs):
         raise DiscoveryHold('unadmitted historical epoch')
     if any(a.tick>=b.tick for a,b in zip(epochs,epochs[1:])):
         raise DiscoveryHold('historical observations not strictly dated')
     identity=_identity(epochs[0]); shapes=(); transports=()
     if intent.continuities:
         if len(intent.continuities)!=len(epochs)-1:raise DiscoveryHold('incomplete adjacent historical continuities')
-        changes=tuple(_continuity(c,a,b,admitted) for c,a,b in zip(intent.continuities,epochs,epochs[1:]))
+        changes=tuple(_continuity(c,a,b,admitted,contains=contains) for c,a,b in zip(intent.continuities,epochs,epochs[1:]))
         transports=tuple(m for m,_ in changes);shapes=tuple(x for _,x in changes)
     seen_l=set();seen_g=set(); discoveries=[];states=[];used=0
     for e in epochs:
@@ -246,7 +251,7 @@ def _discover_history(intent, *, admitted, material_limits=None, gate_limits=Non
         seen_l.update(r.key for r in e.ledgers)
         m=material_reader(p,e.ledgers,admitted=admitted,**(material_limits or {})); gs=[]
         for g in e.gates:
-            if (type(g) is not GateEvidence or g not in admitted or g.premise.site!=intent.site
+            if (type(g) is not GateEvidence or not contains(g) or g.premise.site!=intent.site
                     or g.premise.regime!=p.regime or e.tick>g.premise.as_of
                     or any(d.tick!=e.tick or d.key in seen_g for d in g.decisions)):
                 raise DiscoveryHold('unadmitted or reused dated authorization evidence')

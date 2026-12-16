@@ -36,7 +36,7 @@ def lineage_dependencies(t):
     return (t,f,p,*source_dependencies(p.search),*candidate_dependencies(p),*f.formations)
 
 
-def _terminal_from_family(h,replayed,admitted,history_limits):
+def _terminal_from_family(h,replayed,admitted,history_limits,*,prequalified=False):
     """Project only a same-operation, exact replay of ordinary native history."""
     from C72_HISTORICAL_FORMATION import Formation
     def plain(limits,keys):
@@ -51,7 +51,8 @@ def _terminal_from_family(h,replayed,admitted,history_limits):
             for k,v in history_limits.items()))))
     if eligible:
         from C67_MATERIAL_DISCOVERY import _immutable_digest_value, _DigestFallback
-        try:_immutable_digest_value(h)
+        try:
+            if not prequalified:_immutable_digest_value(h)
         except (_DigestFallback,RecursionError):pass
         else:
             # The caller has just independently reconstructed the exact
@@ -70,9 +71,10 @@ def fields(intent, *, admitted, history_limits=None, constitution_limits=None, l
     if type(intent) not in (TerminalIntent,LineageTerminalIntent) or intent not in admitted or not intent.warrant:
         raise DiscoveryHold('unadmitted historically conditioned constitution')
     c=intent.constitution
+    replayed=None
     if intent.derivation is not None:
-        from C93_SITUATED_OPPORTUNITIES import verify
-        verify(intent,admitted=admitted,history_limits=history_limits,lineage_limits=lineage_limits)
+        from C93_SITUATED_OPPORTUNITIES import _verify_with_family
+        replayed=_verify_with_family(intent,admitted=admitted,history_limits=history_limits,lineage_limits=lineage_limits)
     plural=type(intent) is LineageTerminalIntent
     if plural:
         from C86_LINEAGE_DISCOVERY import Family, receive, identity
@@ -80,13 +82,15 @@ def fields(intent, *, admitted, history_limits=None, constitution_limits=None, l
         if (type(f) is not Family or f.state!='COMPATIBLE_LINEAGE_HISTORIES'
                 or any(not contains(x) for x in lineage_dependencies(intent))):
             raise DiscoveryHold('incomplete or changed historical lineage family')
-        replayed=receive(f.prepared,admitted=admitted,lineage_limits=lineage_limits,
-                         history_limits=history_limits)
+        prequalified=replayed is not None
+        if replayed is None:
+            replayed=receive(f.prepared,admitted=admitted,lineage_limits=lineage_limits,
+                             history_limits=history_limits)
         if replayed!=f:
             raise DiscoveryHold('incomplete or changed historical lineage family')
         if (type(f.formations) is tuple and type(replayed) is Family
                 and type(replayed.formations) is tuple and len(f.formations)==len(replayed.formations)):
-            origins=tuple((identity(h.intent),h,_terminal_from_family(h,new,admitted,history_limits))
+            origins=tuple((identity(h.intent),h,_terminal_from_family(h,new,admitted,history_limits,prequalified=prequalified))
                           for h,new in zip(f.formations,replayed.formations)
                           if h.state=='COMPATIBLE_BOUNDED_FORMATIONS')
         else:

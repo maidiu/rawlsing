@@ -14,11 +14,26 @@ def family(rivals):
     return sha256(json.dumps(keys,separators=(',',':')).encode()).hexdigest()
 
 
+def retrospective_row(previous, assessment, cut):
+    """Bind a fresh reassessment to its exact predecessor, not a new origin."""
+    if assessment is None:
+        return None
+    if (not previous or not previous['active'] or assessment.get('cut')!=cut
+            or [r['id'] for r in previous['active']]!=[r['id'] for r in assessment['rivals']]):
+        raise ValueError('unbound retrospective investigation')
+    return dict(family=family(previous['active']),origin_record_id=previous['id'],
+                assessment=assessment)
+
+
 def index(history):
     """Conserve every active family; archived assessments reference prior origin."""
     records={};families={}
     for position,record in enumerate(history):
-        for replay in record.get('reopened_investigations',()):
+        replays=list(record.get('reopened_investigations',()))
+        retro=retrospective_row(records.get(record.get('parent')),record.get('retrospective'),record['cut'])
+        if retro is not None:
+            replays.append(retro)
+        for replay in replays:
             origin=records.get(replay['origin_record_id'])
             if origin is None or family(origin['active'])!=replay['family']:
                 raise ValueError('unbound archived investigation origin')
@@ -64,7 +79,12 @@ def planning(history,current,*,exclude=None,budget=2,summary_cap=8,preferred=(),
         a=row['assessment'];last=row['last'];origin=row['origin']
         focus=tuple(a.get('focus',()))
         statuses=tuple(r['status'] for r in a.get('rivals',()))
-        unresolved='UNRESOLVED_COMPATIBLE_LAWS' in statuses
+        unresolved=('UNRESOLVED_COMPATIBLE_LAWS' in statuses or any(
+            c['status']=='UNRESOLVED_COMPATIBLE_LAWS' for r in a.get('rivals',())
+            for c in r.get('claims',())))
+        request=tuple(a.get('request') or ())
+        unserved=bool(request and request in offers and set(request)<=set(focus)
+                      and not any(set(request)<=set(p) for p in scopes))
         prior_offers=set(map(tuple,last.get('offered_scopes',())))
         new_offer=any(q not in prior_offers and set(q)<=set(focus)
             and not any(set(q)<=set(p) for p in scopes) for q in offers)
@@ -72,7 +92,8 @@ def planning(history,current,*,exclude=None,budget=2,summary_cap=8,preferred=(),
         new_panel=any(pin not in last.get('source_pin_ids',()) and reach.intersection(p)
                       for pin,p in panels)
         changed_options=last.get('evaluation_options')!=current['evaluation_options']
-        reason=('NEW_AUTHORIZED_DISCRIMINANT_SCOPE' if new_offer else
+        reason=('RETAINED_UNFULFILLED_DISCRIMINANT' if unserved else
+                'NEW_AUTHORIZED_DISCRIMINANT_SCOPE' if new_offer else
                 'NEW_CONNECTED_RETAINED_EVIDENCE' if new_panel else
                 'CHANGED_EXACT_WORK_LIMITS' if changed_options else None)
         if f in blocked:
@@ -80,15 +101,15 @@ def planning(history,current,*,exclude=None,budget=2,summary_cap=8,preferred=(),
         elif f in priority and budget:
             reason='DEFERRED_SEMANTIC_SOLICITATION'
             pending.append((-1,priority[f],f,origin,reason))
-        elif unresolved and reason:
-            pending.append((0 if new_offer else 1 if new_panel else 2,
+        elif (unresolved or unserved) and reason:
+            pending.append((0 if unserved or new_offer else 1 if new_panel else 2,
                             -row['position'],f,origin,reason))
         summary.append(dict(family=f,origin_record_id=origin['id'],focus=list(focus),
             rivals=[dict(name=r['name'],account=r['account'][:500],status=status)
                     for r,status in zip(origin['active'],statuses)],
             prior_grade=a.get('grade'),last_cut=last['cut'],
             disposition='SOLICITATION_WAITING_FOR_CHANGED_GROUNDS' if f in blocked else
-                'REOPEN_ELIGIBLE' if (unresolved and reason) or (f in priority and budget) else
+                'REOPEN_ELIGIBLE' if ((unresolved or unserved) and reason) or (f in priority and budget) else
                 'UNRESOLVED_WAITING_FOR_NEW_GROUNDS' if unresolved else
                 'HISTORICAL_DISPOSITION_RETAINED',
             prior_equivalence=any(r.get('novel_discriminant_needed')
@@ -102,10 +123,13 @@ def planning(history,current,*,exclude=None,budget=2,summary_cap=8,preferred=(),
                 summary_remaining=max(0,len(summary)-summary_cap))
 
 
-def selection(active, reopened):
-    """First use the live active discriminator; otherwise fresh archive work."""
+def selection(active, reopened, *, retrospective=None):
+    """First use live active work, then fresh prior or archived discrimination."""
     if active.get('request'):
         return dict(kind='ACTIVE',request=active['request'])
+    if retrospective is not None and retrospective['assessment'].get('request'):
+        return dict(kind='RETROSPECTIVE',family=retrospective['family'],
+                    request=retrospective['assessment']['request'])
     for row in reopened:
         if row['assessment'].get('request'):
             return dict(kind='REOPENED',family=row['family'],
