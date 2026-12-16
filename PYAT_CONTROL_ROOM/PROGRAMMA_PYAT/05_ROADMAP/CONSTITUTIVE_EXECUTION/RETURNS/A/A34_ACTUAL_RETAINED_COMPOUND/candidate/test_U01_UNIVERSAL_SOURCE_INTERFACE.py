@@ -189,7 +189,8 @@ def test_downstream_material_discovery_consumes_retained_evidence_directly():
 
 
 def test_core_interface_has_no_source_specific_vocabulary():
-    text = Path(__file__).with_name('UNIVERSAL_EVIDENCE_INTERFACE.py').read_text().lower()
+    import importlib.util
+    text = Path(importlib.util.find_spec('UNIVERSAL_EVIDENCE_INTERFACE').origin).read_text().lower()
     for token in ('survey', 'respondent', 'questionnaire', 'barometer', 'world values',
                   'arab', 'i03', 's04', 'country', 'wave'):
         assert token not in text
