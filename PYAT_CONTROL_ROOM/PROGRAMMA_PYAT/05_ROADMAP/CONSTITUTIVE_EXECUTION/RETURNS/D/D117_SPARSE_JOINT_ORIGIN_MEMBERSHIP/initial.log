@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/tmp/d117/test_D117.py", line 217, in <module>
+    if __name__=='__main__':court()
+                            ~~~~~^^
+  File "/tmp/d117/test_D117.py", line 192, in court
+    compare(fixture(64,3,scopes,seed,mode=mode,shared=shared),expected='COMPLETE_BOUNDED_INTERPENETRATION',index=scopes==1);n+=1
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/d117/test_D117.py", line 182, in compare
+    if index is not None:assert b[3]==index,(index,b[3])
+                                ^^^^^^^^^^^
+AssertionError: (False, True)

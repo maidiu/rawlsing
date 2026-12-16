@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/tmp/d117/test_D117.py", line 217, in <module>
+    if __name__=='__main__':court()
+                            ~~~~~^^
+  File "/tmp/d117/test_D117.py", line 195, in court
+    compare(alter(fixture(64,3,1),kind),expected=expected);n+=1
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/d117/test_D117.py", line 181, in compare
+    if expected is not None:assert (b[0][0] if type(b[0]) is tuple else b[0].state)==expected
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
