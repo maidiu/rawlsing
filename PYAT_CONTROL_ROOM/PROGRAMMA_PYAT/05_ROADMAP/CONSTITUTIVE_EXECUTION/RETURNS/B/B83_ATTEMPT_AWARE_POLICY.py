@@ -77,34 +77,31 @@ def successor(frames,scoped,options,answer,roles):
     return tuple({k:n for k,n in f.items() if n} for f in ds)
 
 
-def policy(left,right,axes,context,exposure,outcome,domains,exposed,positive,*,left_n,right_n,field_costs,sizes,max_order,
-           minimum_fraction=F(1),metric='standardized_change',goal='DECISION',depth=2,cost_cap=None,
-           offer_budget=16,node_cap=256,answer_cap=2000,outcome_cap=256,assessment_options=None):
-    if (metric not in METRICS or goal not in ('DECISION','DEFINED') or type(depth) is not int or not 0<=depth<=4
-        or any(type(v) is not int or v<1 for v in (offer_budget,node_cap,answer_cap,outcome_cap))
-        or (cost_cap is not None and (type(cost_cap) is not F or cost_cap<0))): raise ValueError('explicit finite policy limits required')
-    roles,d,sizes,exposed,positive=_grammar(axes,context,exposure,outcome,domains,exposed,positive,field_costs,sizes,max_order,minimum_fraction)
-    original=(_counts(left,axes,roles,d,left_n),_counts(right,axes,roles,d,right_n)); frames=tuple({(r,()):n for r,n in f.items()} for f in original)
+def _search(frames,roles,d,field_costs,sizes,max_order,minimum_fraction,depth,cost_cap,
+            offer_budget,node_cap,answer_cap,outcome_cap,assessment,decision):
+    """Shared attempt-conserving search; scientific assessment is an explicit
+    caller-owned numerical function. No issuer or authority is introduced.
+    decision -> (label, settled, goal_met, computational_hold, failure_status).
+    """
     nodes=used=0; cache={}
     def evaluate(fs):
         projected=project(fs); key=tuple(frozenset(f.items()) for f in projected)
         if key not in cache:
-            cache[key]=assess(projected[0].items(),projected[1].items(),roles,context,exposure,outcome,d,exposed,positive,
-                left_n=left_n,right_n=right_n,**(assessment_options or {}))
+            cache[key]=assessment(projected)
         return projected,cache[key]
     def held(reason,**base): return dict(base,status='HELD',reason=reason,guaranteed=False,exhaustive=False)
     def visit(fs,left,cash):
         nonlocal nodes,used
         if nodes>=node_cap: return held('NODE_CAP')
-        nodes+=1; proj,q=evaluate(fs); label=classify(q,metric); base=dict(classification=label,assessment=q,attempt_groups=tuple(tuple(f.items()) for f in fs))
-        if label not in ('HELD','UNRESOLVED'):
-            ok=goal=='DECISION' or label!='UNDEFINED'
-            return dict(base,status='STOP' if ok else 'SETTLED_UNDEFINED',guaranteed=ok,exhaustive=True,best_cost=F() if ok else None,worst_cost=F() if ok else None)
+        nodes+=1; proj,q=evaluate(fs); label,settled,ok,computational_hold,failure=decision(q)
+        base=dict(classification=label,assessment=q,attempt_groups=tuple(tuple(f.items()) for f in fs))
+        if settled:
+            return dict(base,status='STOP' if ok else failure,guaranteed=ok,exhaustive=True,best_cost=F() if ok else None,worst_cost=F() if ok else None)
         if not left or cash==0:
-            if label=='HELD': return held('CLASSIFICATION_UNRESOLVED',**base)
+            if computational_hold: return held('CLASSIFICATION_UNRESOLVED',**base)
             return dict(base,status='HORIZON' if not left else 'COST_CAP',guaranteed=False,exhaustive=True)
         offers,blocked,census=originate(fs,roles,field_costs,sizes,max_order,offer_budget,minimum_fraction,cash)
-        trials=[]; holds=list(blocked); exhaustive=label!='HELD' and not any(u for _,_,u in census); proven=[]
+        trials=[]; holds=list(blocked); exhaustive=not computational_hold and not any(u for _,_,u in census); proven=[]
         for s in offers:
             o=s.offer; opts=_options(o,proj,roles,d,outcome_cap)
             if opts is None: holds.append((s,'OUTCOME_CAP')); exhaustive=False; continue
@@ -123,5 +120,24 @@ def policy(left,right,axes,context,exposure,outcome,domains,exposed,positive,*,l
             guaranteed=choice is not None,exhaustive=exhaustive,selected=choice,trials=tuple(trials),held=tuple(holds),census=census,
             best_cost=None if choice is None else choice['best_cost'],worst_cost=None if choice is None else choice['worst_cost'])
     root=visit(frames,depth,cost_cap)
-    return dict(root=root,nodes=nodes,answer_trials=used,distinct_assessments=len(cache),metric=metric,goal=goal,
-        minimum_fraction=minimum_fraction,grade='ATTEMPT_CONSERVING_MODELED_ADAPTIVE_INQUIRY_NOT_ACTUAL_ACQUISITION')
+    return dict(root=root,nodes=nodes,answer_trials=used,distinct_assessments=len(cache))
+
+
+def policy(left,right,axes,context,exposure,outcome,domains,exposed,positive,*,left_n,right_n,field_costs,sizes,max_order,
+           minimum_fraction=F(1),metric='standardized_change',goal='DECISION',depth=2,cost_cap=None,
+           offer_budget=16,node_cap=256,answer_cap=2000,outcome_cap=256,assessment_options=None):
+    if (metric not in METRICS or goal not in ('DECISION','DEFINED') or type(depth) is not int or not 0<=depth<=4
+        or any(type(v) is not int or v<1 for v in (offer_budget,node_cap,answer_cap,outcome_cap))
+        or (cost_cap is not None and (type(cost_cap) is not F or cost_cap<0))): raise ValueError('explicit finite policy limits required')
+    roles,d,sizes,exposed,positive=_grammar(axes,context,exposure,outcome,domains,exposed,positive,field_costs,sizes,max_order,minimum_fraction)
+    original=(_counts(left,axes,roles,d,left_n),_counts(right,axes,roles,d,right_n)); frames=tuple({(r,()):n for r,n in f.items()} for f in original)
+    def assessment(projected):
+        return assess(projected[0].items(),projected[1].items(),roles,context,exposure,outcome,d,exposed,positive,
+            left_n=left_n,right_n=right_n,**(assessment_options or {}))
+    def decision(q):
+        label=classify(q,metric)
+        return label,label not in ('HELD','UNRESOLVED'),goal=='DECISION' or label!='UNDEFINED',label=='HELD','SETTLED_UNDEFINED'
+    result=_search(frames,roles,d,field_costs,sizes,max_order,minimum_fraction,depth,cost_cap,
+                   offer_budget,node_cap,answer_cap,outcome_cap,assessment,decision)
+    return dict(result,metric=metric,goal=goal,minimum_fraction=minimum_fraction,
+        grade='ATTEMPT_CONSERVING_MODELED_ADAPTIVE_INQUIRY_NOT_ACTUAL_ACQUISITION')
