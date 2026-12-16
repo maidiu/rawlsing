@@ -32,6 +32,9 @@ def test_actual_frozen_science_constructs_two_independent_material_continuations
         issuer=lambda q:issue_followup(e,targets=q)[0],jobs=1,scan_budget=48,bridge_budget=64,
         higher_budget=0,max_signals=32,timeout_ms=10000)
     frozen=out['history'];assert len(frozen)==2 and s.calls==1
+    if tuple('XWYP') not in s.panels:
+        s.acquired.append(issue_followup(e,targets=tuple('XWYP'))[0])
+        s.learn('XWYP')
     # Independently acquire one additional exact joint on the same basis
     # before removing the carrier; the old Study is not changed.
     extra=issue_followup(e,targets=tuple('XWZQ'))[0]
