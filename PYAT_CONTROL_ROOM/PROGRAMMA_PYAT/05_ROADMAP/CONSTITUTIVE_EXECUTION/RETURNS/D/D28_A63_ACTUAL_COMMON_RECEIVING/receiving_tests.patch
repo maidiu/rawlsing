@@ -1,0 +1,25 @@
+--- a/test_d25_c62_retained_compact.py
++++ b/test_d25_c62_retained_compact.py
+@@ -83,9 +83,9 @@
+     wrong=replace(scope,answers=())
+     with pytest.raises(Held,match='omitted or changed predecessor evidence'):
+         read_modeled_course_context(replace(ctx,scope=wrong,admitted=(*ad,wrong)))
+-    # Exact C62 imports project_courses inside its itinerary operation.
++    # C64 binds project_courses in the itinerary owner module.
+     # Revocation occurs after that actual future computation, before return.
+-    import C41_PRACTICE_CHANGE as owner
++    import C58_OBSERVED_SUCCESSION as owner
+     project=owner.project_courses; completed=[]
+     def revoke_after_projection(*args,**kwargs):
+         projected=project(*args,**kwargs);completed.append(projected)
+--- a/test_A58_retained_itinerary_courses.py
++++ b/test_A58_retained_itinerary_courses.py
+@@ -84,7 +84,7 @@
+         project_itinerary_courses(studies,fields,chain,(wrong,),admitted=(*ad,wrong),answers=p2.answers,sources=sources,learned=learned)
+     # Revoke only after the actual final course computation. The complete
+     # invocation must still check original learned evidence before returning.
+-    import C41_PRACTICE_CHANGE as owner
++    import C58_OBSERVED_SUCCESSION as owner
+     project=owner.project_courses; completed=[]
+     def revoke_after_projection(*args,**kwargs):
+         projected=project(*args,**kwargs);completed.append(projected)
