@@ -1,13 +1,13 @@
 {
   "schema": "PYAT_CEI_APPARATUS_BOOTSTRAP@2",
-  "status": "A100_ACTIVE_CONSTRUCTION__79_TARGETED_118_MASTRA_PASS__FULL_SUITE_AND_NATIVE_RECEIVING_PENDING",
+  "status": "A101_C111_D79_D81_RECEIVED_AND_EXECUTED__FULL_COLLECTED_SUITE_B123_AND_NATIVE_RECEIVING_PENDING",
   "scope": "CEI apparatus and continuing orchestration only; no product selection or adoption",
   "selected_release": null,
   "candidate_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/00_START_HERE.md",
   "source_owner_lease": null,
   "roles": {
     "A": {
-      "state": "A100_ACTIVE_CONSTRUCTION__79_TARGETED_118_MASTRA_PASS__FULL_SUITE_AND_NATIVE_RECEIVING_PENDING",
+      "state": "A101_C111_D79_D81_RECEIVED_AND_EXECUTED__FULL_COLLECTED_SUITE_B123_AND_NATIVE_RECEIVING_PENDING",
       "lease": "OPENCODE_SUCCESSOR_ACTIVE_COMMON_WRITER__EXPECTED_HEAD_CAS_033E85053__NO_NATIVE_PROTECTED_OR_EXTERNAL_LEASE",
       "branch": "agent/pyat-cei-common-20261213-r1",
       "frontier_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/CURRENT_FRONTIER_A.md",
@@ -1000,7 +1000,33 @@
             "a97_direct": "8 passed in 8.72s",
             "compile": "456/456 pinned files verified and compiled"
           },
-          "remaining": "full collected source suite, official isolated install/neutral court, native union execution, B123/C111/D79-D81 intake, independent review and G4 receiving NOT_RUN or pending"
+          "remaining": "full collected source suite, official isolated install/neutral court, native union execution, B123/C111/D79-D81 intake, independent review and G4 receiving NOT_RUN or pending",
+          "a100_official_install": {
+            "wheel_sha256": "f32a6fd05c4655a86946f6ac6b0a127e36d421e5fd544d3e1430ab042688b269",
+            "installed_python_files": 266,
+            "neutral_court": "174 passed in 231.16s",
+            "returncode": 0
+          }
+        },
+        "a101_peer_integration": {
+          "state": "C111_D79_D81_RECEIVED__44_C103_C111_PASS__D79_D80_D81_HARNESSES_PASS__A101_INSTALL_NOT_RUN",
+          "receipt": "RETURNS/A/A101_C111_D79_D81_RECEIVING_AND_EXECUTION.md",
+          "candidate_version": "0.0.100",
+          "pinned_files": 457,
+          "source_changes": {
+            "C105_CORRELATED_ACCESS.py": "4d27ad28c65bdfb5526e36d5aa42508f96a1718b -> 40818dfe62c002de52a07200d65a8e3f2520fc81 (D80)",
+            "C110_JOINT_REGENERATION.py": "bd00f22dafd6d2ce8e0bfa15b739bb33cdad6449 -> 449271c8d7c642c0a0676f9d9dd14a28167c7f45 (D79)",
+            "test_C107_JOINED_ACCESS.py": "0da2ce4c63f33cafca36330348ff3c4b77e33de8 (C111)",
+            "test_C111_COORDINATOR_INTEGRATION.py": "f30975fef284795ca670c08df17d3b318f55ca02 (C111)"
+          },
+          "executed": {
+            "C111_tests_at_A100": "9 passed in 216.83s",
+            "C103_C111_integrated": "44 passed in 298.65s",
+            "D79_harness": "378 comparisons; 16 malformed refused; median 0.210556 -> 0.059798s",
+            "D80_harness": "6480 comparisons; 360 oracles; median 0.703044 -> 0.113337s",
+            "D81_harness": "384 reader-to-batch comparisons; 384 oracles; 1152 budget comparisons; 8 malformed refused"
+          },
+          "remaining": "full collected suite and fresh official install at A101, B123 86-change reconstruction/intake, native consumer/union, independent review, G4 receiving NOT_RUN or pending"
         }
       }
     },

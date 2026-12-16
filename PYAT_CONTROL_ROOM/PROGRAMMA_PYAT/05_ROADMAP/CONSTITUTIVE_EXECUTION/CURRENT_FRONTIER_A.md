@@ -33,3 +33,9 @@ Post-repair actual execution in the official-dependency Python 3.11.3 environmen
 Full collected source suite, official isolated wheel install/neutral courts, and native union execution remain NOT_RUN. B123/C111/D79–D81 intake remains pending. No native/protected/source/actor/paid/C11/FORGE-FF grant; mirrors HELD.
 
 Next: run full source suite and official installed courts; reconstruct/integrate B123 (537 pins/82 adds/4 replaces) and receive C111/D79–D81; then advance real native consumer and C110 whole-owner path. TO YOU: ACTION NONE. MY STATE: CONTINUE.
+
+## A101 C111 and D79–D81 reception, peer harness execution and A100 installed court
+
+A100 official isolated installation completed with wheel sha256 `f32a6fd05c4655a86946f6ac6b0a127e36d421e5fd544d3e1430ab042688b269`, 266 installed Python files verified, neutral installed court **174 passed in 231.16s**, rc 0. Received C111 tests (extended `test_C107_JOINED_ACCESS.py` blob `0da2…`, `test_C111_COORDINATOR_INTEGRATION.py` blob `f309…`): at A100 source they passed 9/9 in 216.83s. Received exact D80 C105 postimage `40818…` and D79 C110 postimage `4492…` after confirming preimages; exact peer D79/D80/D81 harnesses executed on this host (D79 378 comparisons +16 refusals, median 0.210556→0.059798s; D80 6480 comparisons +360 oracles, median 0.703044→0.113337s; D81 384 reader-batch comparisons +384 oracles +1152 budget comparisons +8 refusals). Integrated C103–C111 controls: **44 passed in 298.65s**.
+
+Candidate version `0.0.100`, 457/457 pinned files compile. [Receipt](RETURNS/A/A101_C111_D79_D81_RECEIVING_AND_EXECUTION.md). Full collected suite and fresh official install at A101 remain NOT_RUN; B123 reconstruction/intake (86 changes: 82 adds/4 replacements, including B70 kernel and merged metadata/runner/manifest preserving A100) is next. No native/protected/source/actor/paid/C11/FORGE-FF grant; mirrors HELD. TO YOU: ACTION NONE. MY STATE: CONTINUE.

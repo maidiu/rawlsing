@@ -93,26 +93,40 @@ def _projected_cubes(before, after, mapping, *, allow_law_contraction=False):
     renaming = {(s, k): (mapping[s][0], k) for s, k in u if (s, k) not in resolved}
     if set(renaming.values()) != v: raise JointHold('changed unresolved grant vocabulary')
     a = tuple(_law(l) for l in old.laws); b = tuple(_law(l) for l in new.laws)
-    if len(set(a)) != len(a) or len(set(b)) != len(b): raise JointHold('aliased projected law')
-    if (not set(b) <= set(a) or (not allow_law_contraction and set(a) != set(b))):
+    # Intern exact semantic law keys once, preserving separate old/new order.
+    a_index = {key: j for j, key in enumerate(a)}
+    b_keys = set(b)
+    if len(a_index) != len(a) or len(b_keys) != len(b): raise JointHold('aliased projected law')
+    if (not b_keys <= a_index.keys() or (not allow_law_contraction and a_index.keys() != b_keys)):
         raise JointHold('changed empirical law family during access revision')
-    def cubes(result, keys, variables):
+    successor_ids = tuple(a_index[key] for key in b)
+    allowed = set(successor_ids)
+    # Old and successor coordinates share the exact same bit for each
+    # conserved scoped grant identity. No dependence on incoming row order.
+    flags = {k: 1 << j for j, k in enumerate(u)}
+    successor_flags = {target: flags[k] for k, target in renaming.items()}
+    residual_mask = sum(successor_flags.values())
+    settled_mask = sum(flags[k] for k in resolved)
+    settled_true = sum(flags[k] for k, value in resolved.items() if value)
+    def cubes(result, keys, variables, bits):
         rows = set()
         for j, items in result.cubes:
             d = dict(items)
             if (type(j) is not int or not 0 <= j < len(keys) or len(d) != len(items)
                     or d.keys() != variables or any(type(x) is not bool for x in d.values())):
                 raise JointHold('incomplete or invalid role-derived grant world')
-            rows.add((keys[j], frozenset(d.items())))
+            mask = sum(bits[k] for k, value in d.items() if value)
+            rows.add((keys[j], mask))
         return rows
-    original = cubes(before, a, u); actual = cubes(after, b, v)
+    original = cubes(before, range(len(a)), u, flags)
+    actual = cubes(after, successor_ids, v, successor_flags)
     expected = set()
-    for law, items in original:
-        d = dict(items)
-        if any(d[k] is not value for k, value in resolved.items()):
+    for law, mask in original:
+        # Validate all original worlds, even laws removed by new evidence.
+        if mask & settled_mask != settled_true:
             raise JointHold('batch-conditioned grant world contradicts received access')
-        if law in b:
-            expected.add((law, frozenset((renaming[k], d[k]) for k in renaming)))
+        if law in allowed:
+            expected.add((law, mask & residual_mask))
     if actual != expected: raise JointHold('lost or invented receipt-conditioned role world')
     return len(original), len(expected), len(actual)
 
