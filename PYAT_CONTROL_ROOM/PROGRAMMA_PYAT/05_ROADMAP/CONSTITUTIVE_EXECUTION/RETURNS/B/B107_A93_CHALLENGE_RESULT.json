@@ -1,0 +1,44 @@
+{
+  "cut": "983c283f3a2f37ff8a35ba208463c2b97f53366f",
+  "exact_fragments": true,
+  "mode": "controlled source seams, no retained runtime",
+  "acquisition": {
+    "selection_original": {
+      "accepted": 6,
+      "refused": 0,
+      "issuer_calls": 3
+    },
+    "selection_patch": {
+      "accepted": 0,
+      "refused": 6,
+      "issuer_calls": 0
+    },
+    "selection_patch_valid_controls": 3,
+    "issuer_score_mutation": {
+      "receipt": "RETAINED_CONSEQUENCE_EVIDENCE",
+      "proposals_before": [
+        [
+          "X",
+          "Y",
+          "P"
+        ]
+      ],
+      "proposals_after": [],
+      "forged_gain": "999"
+    },
+    "refused_dirty_local_state": {
+      "ref": "changed",
+      "fresh_panel": true,
+      "products": 1,
+      "calls": 1
+    },
+    "issuer_exception_dirty_state": true
+  },
+  "csv": {
+    "pandas": "2.2.3",
+    "positive": "large integer, literal NA, blanks, multiline, nonkey NA conserved",
+    "ragged_nul_refusals": 3,
+    "shifted_parser_payload_accepted": true,
+    "grade": "CONTROLLED_PARSER_DIVERGENCE_NOT_OBSERVED_PANDAS_BUG"
+  }
+}
