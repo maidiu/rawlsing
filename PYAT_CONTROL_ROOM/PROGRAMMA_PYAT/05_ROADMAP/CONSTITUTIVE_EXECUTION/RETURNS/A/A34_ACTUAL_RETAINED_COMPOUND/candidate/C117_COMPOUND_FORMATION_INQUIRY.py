@@ -139,6 +139,17 @@ def evaluate_material(episode,field,observations):
     unknown=tuple(i for i,v in enumerate(values) if v is None)
     return ('CONTRADICTED' if bad else 'UNRESOLVED' if unknown else 'COMPATIBLE',values,bad,unknown)
 
+def validate_material_observations(parent_id,observations,admitted):
+    observations=tuple(observations)
+    require(len(observations)<=128 and len(set(observations))==len(observations),'bounded distinct material observations')
+    for o in observations:
+        require(type(o) is MaterialObservation and o in admitted and o.parent_id==parent_id
+                and o.kind in ('closing_stock','lifetime_burden','occurrence','relation_exercised','need_attained')
+                and type(o.key) is str and o.key and integer(o.lo) and integer(o.hi) and o.lo<=o.hi
+                and o.source and o.correspondence and (o.kind not in ('occurrence','relation_exercised','need_attained') or o.hi<=1),
+                'unadmitted or invalid independent material observation')
+    return observations
+
 def screen(study,parent,field,joint,proposals,*,admitted,observations=(),
            schedule_budget=4096,authorized_offers=(),cell_budget=8192,timeout_ms=2000,
            access_plans=None,role_budget=4096,access_case_budget=4096,recipe_plans=None,history=None):
@@ -156,14 +167,7 @@ def screen(study,parent,field,joint,proposals,*,admitted,observations=(),
         require(type(accepted) is Proposal and accepted in admitted and accepted.warrant
                 and accepted.parent_id==candidate.parent_id and accepted.packet==candidate.packet,
                 'changed material proposal at admission')
-    observations=tuple(observations)
-    require(len(observations)<=128 and len(set(observations))==len(observations),'bounded distinct material observations')
-    for o in observations:
-        require(type(o) is MaterialObservation and o in admitted and o.parent_id==joint.parent_id
-                and o.kind in ('closing_stock','lifetime_burden','occurrence','relation_exercised','need_attained')
-                and type(o.key) is str and o.key and integer(o.lo) and integer(o.hi) and o.lo<=o.hi
-                and o.source and o.correspondence and (o.kind not in ('occurrence','relation_exercised','need_attained') or o.hi<=1),
-                'unadmitted or invalid independent material observation')
+    observations=validate_material_observations(joint.parent_id,observations,admitted)
     empirical=decode(joint.empirical_packet)
     origin=decode(joint.discovery)
     require(integer(joint.scan_budget) and 1<=joint.scan_budget<=256 and integer(joint.max_signals)

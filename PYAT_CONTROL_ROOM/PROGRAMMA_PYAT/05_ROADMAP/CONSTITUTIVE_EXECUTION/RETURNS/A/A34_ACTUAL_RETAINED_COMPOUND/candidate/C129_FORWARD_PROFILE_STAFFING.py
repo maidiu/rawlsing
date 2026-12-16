@@ -7,7 +7,7 @@ uncertainty, role law, burden and need succession are not conditioned away.
 from dataclasses import dataclass
 from C115_BECOMING_FORMATIONS import require,episode_id
 from C128_PROFILE_COURSE_RECIPIENT import _staffer
-from C124_FORWARD_RECIPIENT import _read,recipe_path_qualified
+from C124_FORWARD_RECIPIENT import _read,recipe_path_qualified,material_path_clear
 
 @dataclass(frozen=True)
 class Binding:
@@ -36,6 +36,7 @@ class Witness:
     recipe_state: str
     lifetime_burdens: tuple
     qualified_without_unresolved_history: bool
+    material_history: tuple=()
 
 @dataclass(frozen=True)
 class Profile:
@@ -62,7 +63,7 @@ class Reading:
     route_probability: None=None
     actor_state_transition: None=None
 
-def _qualify(episodes,tables,staff,profile,demand,recipe,*,budget):
+def _qualify(episodes,tables,staff,profile,demand,recipe,*,budget,material_paths=None):
     """All finite profile laws and exact schedules on this conditional field.
     Lower is necessary availability within the field/role law, not necessary
     occurrence. A second lower bound additionally requires resolved history.
@@ -80,10 +81,13 @@ def _qualify(episodes,tables,staff,profile,demand,recipe,*,budget):
             if not staff(table,e.schedule,profile):continue
             hi=True;lo|=not e.unresolved
             resolved=not (e.unresolved or e.prior_unresolved or e.access_contingent)
-            warranted=resolved and recipe=='MAPPED_RECIPE_COMPATIBLE'
+            eid=episode_id(e)
+            path=() if material_paths is None else material_paths[eid]
+            warranted=(resolved and recipe=='MAPPED_RECIPE_COMPATIBLE'
+                       and (material_paths is None or material_path_clear(path)))
             q|=warranted
-            out.append(Witness(episode_id(e),table,e.schedule,e.unresolved,e.prior_unresolved,
-                               e.access_contingent,recipe,e.lifetime_burdens,warranted))
+            out.append(Witness(eid,table,e.schedule,e.unresolved,e.prior_unresolved,
+                               e.access_contingent,recipe,e.lifetime_burdens,warranted,path))
         known&=lo;possible|=hi;qualified&=q
     return known,possible,qualified,tuple(out),visited
 
@@ -134,6 +138,10 @@ def read(study,finding,plan,*,admitted,entrances,table_budget=4096,cell_budget=6
             if c.scope not in bmap:
                 held.append((c.scope,'NO_INDEPENDENT_SCOPE_PROFILE_CORRESPONDENCE'));continue
             binding=bmap[c.scope];links=binding.links
+            paths=dict(c.material_histories)
+            require(len(paths)==len(c.material_histories)==len(es)
+                    and set(paths)=={episode_id(e) for e in es},
+                    'incomplete cumulative material observation path')
             effective_recipe=(c.recipe_state if recipe_path_qualified(c.recipe_history) or c.recipe_state!='MAPPED_RECIPE_COMPATIBLE'
                               else 'UNQUALIFIED_EARLIER_GROSS_RECIPE')
             focus=tuple(a.name for a in before.axes if any(a.name in l.profile.axes for l in links))
@@ -153,7 +161,8 @@ def read(study,finding,plan,*,admitted,entrances,table_budget=4096,cell_budget=6
                     require(len(profile)==len(profile_axes) and m['world_or_actor_issuer'] is None,
                             'unbound forward entrance profile')
                     if used>=witness_budget:raise Held('total forward profile search budget')
-                    lo,hi,q,ws,n=_qualify(es,tables,staff,profile,plan.demand,effective_recipe,budget=witness_budget-used)
+                    lo,hi,q,ws,n=_qualify(es,tables,staff,profile,plan.demand,effective_recipe,
+                                         budget=witness_budget-used,material_paths=paths)
                     used+=n
                     require(not hi or c.material.state!='BLOCKED_IN_MODEL',
                             'profile staffing contradicted physical field')

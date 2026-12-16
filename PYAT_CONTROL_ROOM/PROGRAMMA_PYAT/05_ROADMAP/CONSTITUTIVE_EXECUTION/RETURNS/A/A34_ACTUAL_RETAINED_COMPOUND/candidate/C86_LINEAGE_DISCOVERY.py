@@ -111,6 +111,8 @@ def identity(h):
 
 
 def prepare(search,*,admitted,group_budget=100000,node_budget=100000,family_budget=4096):
+    from C67_MATERIAL_DISCOVERY import _admission_contains
+    contains=_admission_contains(admitted)
     if (type(search) is not Search or search not in admitted or not all((search.site,search.correspondence,
             search.product_warrant,search.warrant)) or len(search.epochs)<2
             or len(search.adjacent)!=len(search.epochs)-1 or not _nat(search.max_changes)
@@ -119,7 +121,7 @@ def prepare(search,*,admitted,group_budget=100000,node_budget=100000,family_budg
     epochs=search.epochs
     if (any(type(e) is not Epoch or e.material.site!=search.site or type(e.tick) is not int or not e.warrant for e in epochs)
             or any(a.tick>=b.tick for a,b in zip(epochs,epochs[1:]))
-            or any(x not in admitted for x in source_dependencies(search))):
+            or any(not contains(x) for x in source_dependencies(search))):
         raise DiscoveryHold('unadmitted or mismatched historical source')
     from C67_MATERIAL_DISCOVERY import _LocalDigest
     local_digest=_LocalDigest()
@@ -216,11 +218,14 @@ def prepare(search,*,admitted,group_budget=100000,node_budget=100000,family_budg
 
 
 def receive(p,*,admitted,lineage_limits=None,history_limits=None):
+    from C67_MATERIAL_DISCOVERY import _admission_contains
+    contains=_admission_contains(admitted)
     if (type(p) is not Prepared or p not in admitted or p.state=='UNSEARCHED_LINEAGE'
             or prepare(p.search,admitted=admitted,**(lineage_limits or {}))!=p
-            or any(x not in admitted for x in candidate_dependencies(p))):
+            or any(not contains(x) for x in candidate_dependencies(p))):
         raise DiscoveryHold('incomplete or unadmitted derived lineage family')
-    rows=tuple(discover_history(h,admitted=admitted,**(history_limits or {})) for h in p.candidates)
+    from C72_HISTORICAL_FORMATION import _history_family
+    rows=_history_family(p.candidates,admitted=admitted,history_limits=history_limits,reader=discover_history)
     state=('UNSEARCHED_FORMATIONS' if any(r.state=='UNSEARCHED' for r in rows) else
            'COMPATIBLE_LINEAGE_HISTORIES' if any(r.state=='COMPATIBLE_BOUNDED_FORMATIONS' for r in rows) else
            'NO_COMPATIBLE_LINEAGE_HISTORIES')

@@ -22,6 +22,9 @@ from rawlsing_next.pre553_source_relations import (
 )
 
 _MODULE_PATH = pathlib.Path(__file__).with_name("temporal_method_candidate.py")
+if not _MODULE_PATH.is_file():
+    import temporal_method_candidate as _installed_temporal
+    _MODULE_PATH = pathlib.Path(_installed_temporal.__file__).resolve()
 _SPEC = importlib.util.spec_from_file_location(
     "pyat_f7_p07_temporal_method_candidate", _MODULE_PATH)
 assert _SPEC is not None and _SPEC.loader is not None

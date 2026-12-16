@@ -108,7 +108,8 @@ class _MiddleIndex:
             # have lawful hash/equality or immutable descendants.
             todo=[row.episode,row.table,row.schedule,row.current_unresolved,
                   row.earlier_unresolved,row.access_contingent,row.recipe_state,
-                  row.lifetime_burdens,row.qualified_without_unresolved_history]
+                  row.lifetime_burdens,row.qualified_without_unresolved_history,
+                  getattr(row,'material_history',())]
             while todo:
                 if not self.budget[0]:return None
                 self.budget[0]-=1

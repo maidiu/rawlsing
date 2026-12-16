@@ -11,12 +11,15 @@ from C95_SITUATED_ACCESS_REVISION import Answer
 from C123_FORMATION_RECIPES import ResourceMap,PracticeMap,Plan as Recipe
 from C124_FORWARD_RECIPIENT import Stage,History,Demand,Entrance,read,replay
 
-def material():
+def material(*,resolved=False):
     from test_C99_INTERINSTITUTIONAL_REPRODUCTION import fixture
     from C94_SITUATED_REPRODUCTION import prepare,receive,dependencies
-    q,ad=fixture(None);prep=prepare(q,admitted=ad);ad=(*ad,*dependencies(prep))
+    q,ad=fixture(True if resolved else None);prep=prepare(q,admitted=ad);ad=(*ad,*dependencies(prep))
     root=receive(prep,admitted=ad,withdrawals=((),),warrant='controlled root');ad=(*ad,root)
-    parent,field=next((e,f) for e,f in roots(root,admitted=ad) if 'common-work:other' in e.unresolved)
+    pairs=roots(root,admitted=ad)
+    parent,field=next((e,f) for e,f in pairs
+                      if ((not e.unresolved and 'work-care' in e.attained) if resolved
+                          else 'common-work:other' in e.unresolved))
     ad=(*ad,parent)
     resource=Resource('credit','unit','household')
     ds=tuple(RecipeDomain(k,resource.key,(0,1),(0,1),'controlled range') for k in ('labor','care'))

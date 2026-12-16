@@ -167,8 +167,60 @@ def prior_identity(formation, k, kind, identity, available=()):
     return (gate,),actors
 
 
+def _material_replayer():
+    """Completed local law search reuse; validate every original request."""
+    from C67_MATERIAL_DISCOVERY import Discovery, _validate, _immutable_digest_value, _DigestFallback
+    cache={}
+    def replay(p,evidence,*,admitted,budget=100000,alternative_budget=4096):
+        key=(id(p),id(evidence),budget,alternative_budget) if (
+            type(evidence) is tuple and type(budget) is int and type(alternative_budget) is int) else None
+        old=cache.get(key) if key is not None else None
+        if old is not None and old[0] is p and old[1] is evidence:
+            rows=tuple(evidence)
+            _validate(p,rows,admitted)
+            if not _nat(budget) or not budget or not _nat(alternative_budget) or not alternative_budget:
+                raise DiscoveryHold('positive finite search budgets required')
+            return Discovery(p,rows,*old[2])
+        fresh=discover(p,evidence,admitted=admitted,budget=budget,alternative_budget=alternative_budget)
+        if key is not None and len(cache)<4096 and fresh.state!='UNSEARCHED':
+            # Only exact immutable source-native records can be pinned by
+            # identity. No source or admission is inferred from a cache hit.
+            try:_immutable_digest_value((p,evidence))
+            except (_DigestFallback,RecursionError):pass
+            else:cache[key]=(p,evidence,(fresh.alternatives,fresh.state,fresh.visited))
+        return fresh
+    return replay
+
+
+def _history_family(intents,*,admitted,history_limits,reader):
+    """One family's independently replayed histories; no cross-call state."""
+    def plain_limits(limits,keys):
+        return (limits is None or (type(limits) is dict and all(
+            type(k) is str and k in keys and type(v) is int for k,v in limits.items())))
+    # Preserve foreign/mutable admission behavior and nonstandard readers.
+    if (type(admitted) is not tuple or reader is not discover_history or len(intents)<2
+            or (history_limits is not None and (type(history_limits) is not dict
+                or any(type(k) is not str or k not in ('material_limits','gate_limits','state_budget','edge_budget')
+                       or (not plain_limits(v,('budget','alternative_budget') if k=='material_limits'
+                                                else ('node_budget','alternative_budget','actor_budget'))
+                           if k in ('material_limits','gate_limits') else type(v) is not int)
+                       for k,v in history_limits.items())))):
+        return tuple(reader(h,admitted=admitted,**(history_limits or {})) for h in intents)
+    from C69_CONTROL_CONSTITUTION import _gate_replayer
+    material_reader=_material_replayer();gate_reader=_gate_replayer()
+    return tuple(_discover_history(h,admitted=admitted,material_reader=material_reader,
+                                  gate_reader=gate_reader,**(history_limits or {})) for h in intents)
+
+
 def discover_history(intent, *, admitted, material_limits=None, gate_limits=None,
                      state_budget=4096, edge_budget=1000000):
+    return _discover_history(intent,admitted=admitted,material_limits=material_limits,
+                    gate_limits=gate_limits,state_budget=state_budget,edge_budget=edge_budget,
+                    material_reader=discover,gate_reader=discover_gate)
+
+
+def _discover_history(intent, *, admitted, material_limits=None, gate_limits=None,
+                     state_budget=4096, edge_budget=1000000,material_reader,gate_reader):
     if (type(intent) is not HistoryIntent or intent not in admitted or not intent.site
             or not intent.epochs or not intent.correspondence or not intent.product_warrant
             or not _nat(intent.max_changes) or not _nat(state_budget) or not state_budget
@@ -192,14 +244,14 @@ def discover_history(intent, *, admitted, material_limits=None, gate_limits=None
                 or len({g.premise.gate for g in e.gates})!=len(e.gates)):
             raise DiscoveryHold('changed historical identity, date or reused ledger')
         seen_l.update(r.key for r in e.ledgers)
-        m=discover(p,e.ledgers,admitted=admitted,**(material_limits or {})); gs=[]
+        m=material_reader(p,e.ledgers,admitted=admitted,**(material_limits or {})); gs=[]
         for g in e.gates:
             if (type(g) is not GateEvidence or g not in admitted or g.premise.site!=intent.site
                     or g.premise.regime!=p.regime or e.tick>g.premise.as_of
                     or any(d.tick!=e.tick or d.key in seen_g for d in g.decisions)):
                 raise DiscoveryHold('unadmitted or reused dated authorization evidence')
             seen_g.update(d.key for d in g.decisions)
-            gs.append(discover_gate(g.premise,g.decisions,admitted=admitted,**(gate_limits or {})))
+            gs.append(gate_reader(g.premise,g.decisions,admitted=admitted,**(gate_limits or {})))
         discoveries.append((m,tuple(gs)))
     def result(status,layers=(),edges=(),minimum=None,count=None):
         return Formation(intent,tuple(discoveries),tuple(states),layers,edges,minimum,count,status,identity_changes=shapes)

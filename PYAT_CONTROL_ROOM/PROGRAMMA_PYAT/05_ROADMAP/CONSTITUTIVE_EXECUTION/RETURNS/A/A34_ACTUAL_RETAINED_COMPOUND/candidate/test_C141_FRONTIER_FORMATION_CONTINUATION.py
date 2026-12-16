@@ -32,6 +32,9 @@ def test_actual_frozen_science_constructs_two_independent_material_continuations
         issuer=lambda q:issue_followup(e,targets=q)[0],jobs=1,scan_budget=48,bridge_budget=64,
         higher_budget=0,max_signals=32,timeout_ms=10000)
     frozen=out['history'];assert len(frozen)==2 and s.calls==1
+    if tuple('XWYP') not in s.panels:
+        s.acquired.append(issue_followup(e,targets=tuple('XWYP'))[0])
+        s.learn('XWYP')
     e['path'].unlink()
     layers,ad=branches();history=layers[0][0]
     by_parent={h.stages[-1].parent_id:h.stages[-1] for h in layers[1]}
@@ -78,3 +81,78 @@ def test_actual_frozen_science_constructs_two_independent_material_continuations
     assert result.selected is next_result.selected is result.issued is next_result.issued is None
     assert all(p.warrant=='' for x in (j,row.joint) for _,_,p in x.rivals)
     assert s.calls==1 and capture(s)==snapshot
+    # Actual independently admitted material-screen-to-C6 recipient. One
+    # branch uses the same source; another independently acquired later
+    # source cut uses its own exact local query and profile correspondence.
+    from C143_SCREENED_FORMATION_RECIPIENT import Request,read as screened_read
+    from C117_COMPOUND_FORMATION_INQUIRY import MaterialObservation
+    from C124_FORWARD_RECIPIENT import Demand,Entrance
+    from C129_FORWARD_PROFILE_STAFFING import Plan as LocalPlan,Binding
+    from mastra.participation import Participation
+    from mastra.families import Event
+    from rawlsing_next.pre553_c6_seam_contextual_entrances import ENTRY_PARENT,ENTRY_NADIA
+    from test_C124_FORWARD_RECIPIENT import source
+    later_path=tmp_path/'recipient-wave';later_path.mkdir()
+    later_e=acquire(later_path,'ALIGNED',edition_suffix='-C144')
+    later=study(later_e);later.learn('XWYZ');later.learn('XWPQ')
+    later.acquired.append(issue_followup(later_e,targets=tuple('XWYP'))[0])
+    later.learn('XWYP');later_e['path'].unlink()
+    entrances=tuple(Entrance(k,'C144-modeled-slot',0) for k in (ENTRY_PARENT,ENTRY_NADIA))
+    all_ad=(*ad,j,row.joint,*entrances)
+    def bind(origin,conjecture,stage,candidate,destination):
+        nonlocal all_ad
+        obs=MaterialObservation(stage.parent_id,'closing_stock','voucher',1,1,
+             'independent controlled closing-stock challenge','same modeled stock/unit/cut')
+        stage=replace(stage,observations=(obs,))
+        candidate=replace(candidate,stages=(*candidate.stages[:-1],stage))
+        all_ad=(*all_ad,obs,stage,candidate)
+        finding,qref,sl=source(destination,'XWYP')
+        demand=Demand(candidate,'worker',qref,finding.receipt.ref,sl,('0','0'),('labor','care'),
+                      'independent local worker correspondence',warrant='conditional course')
+        snap=capture(destination);axes=tuple((k,destination.refs[k],destination.meanings[k]) for k in finding.question.axes)
+        domain=next(a for a in snap.axes if a.name=='Y')
+        event=Event(('Y',),frozenset((v,) for v in domain.states))
+        links=tuple(Participation(k,b,event,'independent modeled local role/profile premise')
+                    for k,b in (('labor','worker'),('care','worker'),('care','household:child')))
+        _,pairs=replay(candidate,admitted=all_ad)
+        bindings=tuple(Binding(sc,links,'independent role/profile correspondence')
+                       for sc in dict.fromkeys(f.scope for _,f in pairs))
+        local=LocalPlan(demand,snap,'work-care','worker',axes,bindings,'controlled local profile hypothesis')
+        req=Request(origin,conjecture,stage,local,(obs,),(),'independent successor recipient correspondence')
+        all_ad=(*all_ad,demand,snap,*links,*bindings,local,req)
+        return finding,req
+    first_f,first_req=bind(plan,j,by_parent[ids[0]],result.candidate_history,s)
+    second_f,second_req=bind(next_plan,row.joint,by_parent[ids[1]],next_result.candidate_history,later)
+    denied=tuple(v for v in all_ad if v!=first_req.recipient.demand.history)
+    with pytest.raises(DiscoveryHold):
+        screened_read(s,s,first_f,first_req,admitted=denied,entrances=entrances)
+    a=screened_read(s,s,first_f,first_req,admitted=all_ad,entrances=entrances)
+    b=screened_read(s,later,second_f,second_req,admitted=all_ad,entrances=entrances)
+    assert a.state==b.state=='COMPLETE_BOUNDED_SCREENED_PROFILE_READ'
+    assert a.screened.empirical==b.screened.empirical
+    assert a.local.plan.snapshot==snapshot and b.local.plan.snapshot==capture(later)
+    assert a.local.plan.snapshot.basis!=b.local.plan.snapshot.basis
+    assert {v.episode for v in a.episodes}=={episode_id(e) for e in a.screened.episodes}
+    assert {v.episode for v in b.episodes}=={episode_id(e) for e in b.screened.episodes}
+    # A concrete full-course poor-stock episode contradicts the independent
+    # closing-stock observation, but its actual C6 support is not erased.
+    assert any(v.empirical_status=='PREDICTION_CONTRADICTED'
+               and v.independent_material_evaluation[0]=='CONTRADICTED'
+               and v.state=='PROFILE_SUPPORT_IN_BOUNDED_MODEL' for v in a.episodes)
+    assert any(v.independent_material_evaluation[0]=='COMPATIBLE'
+               and v.state=='PROFILE_SUPPORT_IN_BOUNDED_MODEL' for v in b.episodes)
+    assert all(a.local.profiles[i].witnesses[k].episode==v.episode
+               for v in a.episodes for i,ks in v.profile_witnesses for k in ks)
+    assert all(b.local.profiles[i].witnesses[k].episode==v.episode
+               for v in b.episodes for i,ks in v.profile_witnesses for k in ks)
+    assert len(material_calls)==2 and s.calls==1 and later.calls==0
+    # Revocation of the origin cut must not be hidden by an independent
+    # still-live recipient Study.
+    from mastra.families import Held
+    from rawlsing_next.pre553_issued_workload import WorkloadAdmissionError
+    resolver=e['resolver'];old=resolver.record
+    try:
+        resolver.record=replace(old,currentness='REVOKED')
+        with pytest.raises((DiscoveryHold,Held,WorkloadAdmissionError)):
+            screened_read(s,later,second_f,second_req,admitted=all_ad,entrances=entrances)
+    finally:resolver.record=old

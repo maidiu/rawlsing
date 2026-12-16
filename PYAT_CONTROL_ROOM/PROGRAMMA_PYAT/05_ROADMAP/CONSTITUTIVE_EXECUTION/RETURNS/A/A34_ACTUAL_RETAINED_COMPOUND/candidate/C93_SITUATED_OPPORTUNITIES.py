@@ -214,9 +214,11 @@ def _role_rows(roles, menus, distinct, constraints, visited, node_budget):
 
 
 def prepare(s,*,admitted,history_limits=None,lineage_limits=None,node_budget=100000,opportunity_budget=4096,collision_budget=1000000):
+    from C67_MATERIAL_DISCOVERY import _admission_contains
+    contains=_admission_contains(admitted)
     if (type(s) is not Search or s not in admitted or not s.edition or not s.warrant or not s.templates or not s.windows
             or not all(_nat(n) and n for n in (node_budget,opportunity_budget,collision_budget))
-            or any(x not in admitted for x in _source_dependencies(s))):
+            or any(not contains(x) for x in _source_dependencies(s))):
         raise DiscoveryHold('unadmitted situated opportunity search or invalid limits')
     m,gs=_terminal(s,admitted,history_limits,lineage_limits);p=m.premise
     if len(dict(s.stocks))!=len(s.stocks) or set(dict(s.stocks))!={r.key for r in p.resources} or not all(_nat(v) for _,v in s.stocks):
@@ -270,7 +272,9 @@ def prepare(s,*,admitted,history_limits=None,lineage_limits=None,node_budget=100
     if (len({c.key for c in s.collisions})!=len(s.collisions) or any(type(c) is not Collision or not c.key or not c.warrant
             or not c.roles or len(set(c.roles))!=len(c.roles) or any(t not in templates or r not in templates[t].roles for t,r in c.roles)
             for c in s.collisions)):raise DiscoveryHold('unbound role collision relation')
-    rows=[];visited=checks=0;token=digest(s)
+    from C67_MATERIAL_DISCOVERY import _LocalDigest
+    local_digest=_LocalDigest()
+    rows=[];visited=checks=0;token=local_digest(s)
     def finish(state,schedule=None,constitution=None):
         return Prepared(s,tuple(rows) if state=='COMPLETE_BOUNDED_SITUATED_OPPORTUNITIES' else (),schedule,constitution,visited,checks,
                         node_budget,opportunity_budget,collision_budget,state)
@@ -282,12 +286,12 @@ def prepare(s,*,admitted,history_limits=None,lineage_limits=None,node_budget=100
             if chosen is None:break
             roles=dict(zip(t.roles,(a.bearer for a in chosen)))
             if len(rows)>=opportunity_budget:return finish('UNSEARCHED')
-            assignment=Assignment(t.key,w.tick,tuple(roles.items()));key='@C93:'+digest(assignment)
+            assignment=Assignment(t.key,w.tick,tuple(roles.items()));key='@C93:'+local_digest(assignment)
             admitted_state=False if any(a.available is False for a in chosen) else None if any(a.available is None for a in chosen) else True
             burdens={}
             for r,v in t.burdens:burdens[roles[r]]=burdens.get(roles[r],0)+v
             o=Opportunity(key,t.practice,w.tick,tuple(dict.fromkeys(roles.values())),tuple(dict.fromkeys(roles[r] for r in t.veto_roles)),
-                          token+':'+digest(assignment),admitted_state,(),t.requires,tuple(sorted(burdens.items())))
+                          token+':'+local_digest(assignment),admitted_state,(),t.requires,tuple(sorted(burdens.items())))
             rows.append((assignment,o))
     if not rows:return finish('NO_BOUNDED_SITUATED_OPPORTUNITIES')
     # Keep the original attempted-pair budget and exact sorted exclusions.
@@ -334,19 +338,21 @@ def prepare(s,*,admitted,history_limits=None,lineage_limits=None,node_budget=100
             # Gate/channel identity follows the unchanged practice, date and
             # assignment, not the mutable access evidence receipt. Complete
             # current source remains bound in the opportunity and schedule.
-            anchor=':'.join((p.site,p.regime,s.edition,digest(t),digest(w),digest(a)))
+            anchor=':'.join((p.site,p.regime,s.edition,local_digest(t),local_digest(w),local_digest(a)))
             b=GateBinding(gates[t.gate],o.key,w.grant_tick,t.office,'derived independently warranted situated gate: '+anchor)
             bindings.append(b);filings.append(FilingMenu(b,t.filings,'derived complete modeled filing menu: '+anchor))
     if not bindings:return finish('NO_BOUNDED_GATED_CONSTITUTION')
     schedule=Schedule(p,s.edition,s.stocks,tuple(o for _,o in rows),'derived situated schedule: '+token)
     constitution=Constitution(m,schedule,tuple(bindings),'derived bounded situated constitution: '+token,tuple(filings))
-    if any(x not in admitted for x in _source_dependencies(s)):raise DiscoveryHold('situated source admission changed')
+    if any(not contains(x) for x in _source_dependencies(s)):raise DiscoveryHold('situated source admission changed')
     return finish('COMPLETE_BOUNDED_SITUATED_OPPORTUNITIES',schedule,constitution)
 
 
 def receive(p,*,admitted,warrant,history_limits=None,lineage_limits=None):
+    from C67_MATERIAL_DISCOVERY import _admission_contains
+    contains=_admission_contains(admitted)
     if (type(p) is not Prepared or p.state!='COMPLETE_BOUNDED_SITUATED_OPPORTUNITIES' or not warrant
-            or any(x not in admitted for x in dependencies(p)) or prepare(p.search,admitted=admitted,
+            or any(not contains(x) for x in dependencies(p)) or prepare(p.search,admitted=admitted,
                 history_limits=history_limits,lineage_limits=lineage_limits,node_budget=p.node_budget,
                 opportunity_budget=p.opportunity_budget,collision_budget=p.collision_budget)!=p):
         raise DiscoveryHold('unadmitted or changed situated opportunity derivation')
