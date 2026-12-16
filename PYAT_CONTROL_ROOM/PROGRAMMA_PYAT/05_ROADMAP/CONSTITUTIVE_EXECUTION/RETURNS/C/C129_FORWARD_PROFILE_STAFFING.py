@@ -7,7 +7,7 @@ uncertainty, role law, burden and need succession are not conditioned away.
 from dataclasses import dataclass
 from C115_BECOMING_FORMATIONS import require,episode_id
 from C128_PROFILE_COURSE_RECIPIENT import _staffer
-from C124_FORWARD_RECIPIENT import _read
+from C124_FORWARD_RECIPIENT import _read,recipe_path_qualified
 
 @dataclass(frozen=True)
 class Binding:
@@ -49,6 +49,7 @@ class Profile:
     witnesses: tuple[Witness,...]
     grade: str='CONDITIONAL_PREFIX_AND_ROLE_LAW__HYPOTHETICAL_PROFILE_AVAILABILITY'
     probability: None=None
+    recipe_history: tuple=()
 
 @dataclass(frozen=True)
 class Reading:
@@ -127,6 +128,8 @@ def read(study,finding,plan,*,admitted,entrances,table_budget=4096,cell_budget=6
             if c.scope not in bmap:
                 held.append((c.scope,'NO_INDEPENDENT_SCOPE_PROFILE_CORRESPONDENCE'));continue
             binding=bmap[c.scope];links=binding.links
+            effective_recipe=(c.recipe_state if recipe_path_qualified(c.recipe_history) or c.recipe_state!='MAPPED_RECIPE_COMPATIBLE'
+                              else 'UNQUALIFIED_EARLIER_GROSS_RECIPE')
             focus=tuple(a.name for a in before.axes if any(a.name in l.profile.axes for l in links))
             require(focus and {k for l in links for k in l.profile.axes}==set(focus)
                     and all(l.activity in f.rules and l.bearer in f.rules[l.activity].parties for l in links)
@@ -144,12 +147,12 @@ def read(study,finding,plan,*,admitted,entrances,table_budget=4096,cell_budget=6
                     require(len(profile)==len(profile_axes) and m['world_or_actor_issuer'] is None,
                             'unbound forward entrance profile')
                     if used>=witness_budget:raise Held('total forward profile search budget')
-                    lo,hi,q,ws,n=_qualify(es,tables,staff,profile,plan.demand,c.recipe_state,budget=witness_budget-used)
+                    lo,hi,q,ws,n=_qualify(es,tables,staff,profile,plan.demand,effective_recipe,budget=witness_budget-used)
                     used+=n
                     require(not hi or c.material.state!='BLOCKED_IN_MODEL',
                             'profile staffing contradicted physical field')
                     rows.append(Profile(c.scope,packet.ref,profile,lo,hi,q,
-                        'NECESSARY' if lo else 'POSSIBLE' if hi else 'IMPOSSIBLE',ws))
+                        'NECESSARY' if lo else 'POSSIBLE' if hi else 'IMPOSSIBLE',ws,recipe_history=c.recipe_history))
     except Held:
         return Reading(base,plan,(),tuple(held),'HELD_INCOMPLETE_FORWARD_PROFILE_STAFFING')
     r._resolve(study,finding)

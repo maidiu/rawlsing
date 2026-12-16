@@ -92,6 +92,32 @@ def replay(history,*,admitted):
             return Family(history,'NO_APPLICABLE_OR_FEASIBLE_SUCCESSOR',tuple(levels),tuple(recipes),tuple(visited)),()
     return Family(history,'COMPLETE_BOUNDED_FORWARD_HISTORY',tuple(levels),tuple(recipes),tuple(visited)),pairs
 
+def recipe_history(family,final_pid):
+    """Exact source challenge on each traversed conditional stage, not siblings."""
+    stages=family.history.stages
+    require(len(family.recipe_readings)==len(stages) and len(family.levels)==len(stages)+1,
+            'incomplete historical recipe path')
+    out=[]
+    for i,(stage,readings) in enumerate(zip(stages,family.recipe_readings)):
+        require(len(readings)==len(stage.proposals),'incomplete stage gross recipe readings')
+        if i+1<len(stages):
+            matches=tuple(e for e in family.levels[i+1] if episode_id(e)==stages[i+1].parent_id)
+            require(len(matches)==1 and matches[0].assumption_ids,'ambiguous earlier conditional prefix')
+            pid=matches[0].assumption_ids[-1]
+        else:
+            pid=final_pid
+        matches=tuple((p,v) for p,v in zip(stage.proposals,readings) if key(p.packet)==pid)
+        require(len(matches)==1,'unbound historical recipe proposal')
+        _,v=matches[0]
+        state=v.state if v is not None else 'NO_INDEPENDENT_GROSS_RECIPE_CHALLENGE'
+        out.append((i,stage.parent_id,pid,state))
+    return tuple(out)
+
+
+def recipe_path_qualified(path):
+    return bool(path) and all(x[3]=='MAPPED_RECIPE_COMPATIBLE' for x in path)
+
+
 @dataclass(frozen=True)
 class Case:
     scope: tuple
@@ -106,6 +132,7 @@ class Case:
     usable_without_unresolved_history: bool
     recipe_state: str
     grade: str='CONDITIONAL_FORMATION_AND_RETAINED_SOURCE__NOT_WORLD'
+    recipe_history: tuple = ()
 
 @dataclass(frozen=True)
 class Reading:
@@ -191,10 +218,12 @@ def _read(study,finding,demand,*,admitted,entrances):
         state=recipe.state if recipe is not None else 'NO_INDEPENDENT_GROSS_RECIPE_CHALLENGE'
         # Recipe contradictions/unknown do not erase the raw material or
         # source read; they do prevent claiming independently qualified use.
-        qualified=state=='MAPPED_RECIPE_COMPATIBLE'
+        path=recipe_history(family,pid)
+        require(path[-1][3]==state,'changed terminal recipe challenge')
+        qualified=recipe_path_qualified(path)
         rows.append(Case(scope,pid,es,a['material'],a['source'],a['empirical_state'],
              a['source_full_case_law'],tuple((x,vs[i]) for x,vs in zip(entrances,provisions)),
-             uncertain,bool(a['usable_in_model'] and not uncertain and qualified),state))
+             uncertain,bool(a['usable_in_model'] and not uncertain and qualified),state,recipe_history=path))
     r._resolve(study,finding)
     require(study.calls==calls and demand in admitted and all(x in admitted for x in entrances),
             'source or recipient admission changed')
