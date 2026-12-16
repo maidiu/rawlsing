@@ -4,7 +4,7 @@ Distinct offices are not distinct physical worlds. Reuse actual Field solver.
 from dataclasses import dataclass
 from itertools import product
 from C67_MATERIAL_DISCOVERY import DiscoveryHold, _nat
-from C73_RELATIONAL_POSITIONS import TerminalIntent, fields
+from C73_RELATIONAL_POSITIONS import TerminalIntent, LineageTerminalIntent, fields
 
 
 @dataclass(frozen=True)
@@ -19,7 +19,7 @@ class IdentityMap:
 
 @dataclass(frozen=True)
 class Component:
-    terminal: TerminalIntent
+    terminal: TerminalIntent | LineageTerminalIntent
     identities: IdentityMap
 
 
@@ -31,6 +31,25 @@ class SharedAuthority:
 
 
 @dataclass(frozen=True)
+class OriginChoice:
+    scope: tuple
+    lineage: tuple | None  # None denotes the single-history root
+    terminal_state: object
+
+
+@dataclass(frozen=True)
+class JointOrigin:
+    choices: tuple[OriginChoice, ...]  # in exact component order
+
+
+@dataclass(frozen=True)
+class HistoricalCompatibility:
+    rows: tuple[JointOrigin, ...]
+    warrant: str  # exhaustive modeled joint terminal support, not synchronized actual paths
+    derivation: object | None = None  # exact C89 independently admitted inverse discovery
+
+
+@dataclass(frozen=True)
 class JoinIntent:
     site: str
     edition: str
@@ -39,6 +58,7 @@ class JoinIntent:
     compatibility: tuple[tuple[tuple, ...], ...] | None
     warrant: str  # explicit exhaustive compatibility or bounded product premise
     conjunctions: tuple[SharedAuthority, ...] = ()
+    historical_compatibility: HistoricalCompatibility | None = None
 
 
 @dataclass(frozen=True)
@@ -123,21 +143,41 @@ def _conjoin(rows, as_of):
                    admission_known_at=max(a.admission_known_at for a in rows))
 
 
-def compose(intent, *, admitted, history_limits=None, constitution_limits=None, budget=4096):
+def origin_domains(components,choices):
+    domains=[]
+    for component,m in zip(components,choices):
+        points=[]
+        for scope,(_,hist) in m.items():
+            if type(component.terminal) is LineageTerminalIntent:
+                points.extend(OriginChoice(scope,o.lineage,s) for o in hist for s in o.terminal_states)
+            else:points.extend(OriginChoice(scope,None,s) for s in hist)
+        if len(set(points))!=len(points):raise DiscoveryHold('aliased local historical origin')
+        domains.append(tuple(points))
+    return tuple(domains)
+
+
+def compose(intent, *, admitted, history_limits=None, constitution_limits=None, budget=4096,
+            lineage_limits=None, historical_budget=65536):
     from dataclasses import replace
     from mastra.field import Field
     if (type(intent) is not JoinIntent or intent not in admitted or not intent.site or not intent.edition
             or type(intent.as_of) is not int or not intent.warrant or len(intent.components)<2
-            or not _nat(budget) or not budget):
+            or not _nat(budget) or not budget or not _nat(historical_budget) or not historical_budget):
         raise DiscoveryHold('unadmitted cross-field composition')
-    choices=[];names=set()
+    choices=[];names=set();plural=any(type(c.terminal) is LineageTerminalIntent for c in intent.components)
+    relation=intent.historical_compatibility
+    if plural and relation is None:raise DiscoveryHold('explicit joint historical compatibility required for plural lineage fields')
+    if relation is not None and (type(relation) is not HistoricalCompatibility or relation not in admitted or not relation.warrant):
+        raise DiscoveryHold('unadmitted joint historical compatibility')
+    if lineage_limits is not None and not plural:raise DiscoveryHold('lineage limits require plural lineage fields')
     for c in intent.components:
         if (type(c) is not Component or c not in admitted or type(c.identities) is not IdentityMap
                 or c.identities not in admitted or not c.identities.warrant or not c.identities.component
                 or c.identities.component in names):
             raise DiscoveryHold('unadmitted or duplicate component identity')
         names.add(c.identities.component)
-        rows=fields(c.terminal,admitted=admitted,history_limits=history_limits,constitution_limits=constitution_limits)
+        rows=fields(c.terminal,admitted=admitted,history_limits=history_limits,constitution_limits=constitution_limits,
+                    lineage_limits=lineage_limits if type(c.terminal) is LineageTerminalIntent else None)
         if any(x.field.scope[2]!=intent.as_of or x.field.prefix is not None for x,_ in rows):
             raise DiscoveryHold('incompatible field clocks or actual past prefix')
         choices.append({x.field.scope:(x,h) for x,h in rows})
@@ -154,17 +194,36 @@ def compose(intent, *, admitted, history_limits=None, constitution_limits=None, 
                 if q.activity in dict(c.identities.activities).values()}
         if actual!=set(q.components):
             raise DiscoveryHold('incomplete shared authority conjunction')
-    if intent.compatibility is None:
+    allowed=intent.compatibility
+    if allowed is not None and (len(set(allowed))!=len(allowed) or any(len(row)!=len(choices)
+            or any(k not in m for k,m in zip(row,choices)) for row in allowed)):
+        raise DiscoveryHold('unbound cross-field compatibility relation')
+    joint_support={}
+    if relation is not None:
+        if len(relation.rows)>historical_budget:return Joined(intent,(),'UNSEARCHED')
+        domains=origin_domains(intent.components,choices)
+        if relation.derivation is not None:
+            from C89_JOINT_HISTORY_DISCOVERY import verify
+            verify(relation,intent.components,domains,admitted=admitted)
+        if len(set(relation.rows))!=len(relation.rows) or any(type(row) is not JointOrigin
+                or len(row.choices)!=len(choices) or any(type(q) is not OriginChoice or q not in points
+                for q,points in zip(row.choices,domains)) for row in relation.rows):
+            raise DiscoveryHold('unbound or duplicate joint historical origin')
+        for row in relation.rows:
+            scopes=tuple(q.scope for q in row.choices)
+            joint_support.setdefault(scopes,[]).append(row)
+        if allowed is not None and set(allowed)!=set(joint_support):
+            raise DiscoveryHold('physical compatibility differs from explicit joint historical projection')
+        if len(joint_support)>budget:return Joined(intent,(),'UNSEARCHED')
+        combinations=iter(joint_support)
+    elif allowed is None:
         n=1
         for m in choices:n*=len(m)
         if n>budget:return Joined(intent,(),'UNSEARCHED')
         combinations=product(*(tuple(m) for m in choices))
     else:
-        if (len(set(intent.compatibility))!=len(intent.compatibility) or any(len(row)!=len(choices)
-                or any(k not in m for k,m in zip(row,choices)) for row in intent.compatibility)):
-            raise DiscoveryHold('unbound cross-field compatibility relation')
-        if len(intent.compatibility)>budget:return Joined(intent,(),'UNSEARCHED')
-        combinations=iter(intent.compatibility)
+        if len(allowed)>budget:return Joined(intent,(),'UNSEARCHED')
+        combinations=iter(allowed)
     # Each component choice is already admitted and constructed in this
     # invocation. Normalize lazily once per component/local field identity;
     # never share solver state or cache across requests. Keep original failure
@@ -204,5 +263,7 @@ def compose(intent, *, admitted, history_limits=None, constitution_limits=None, 
         joined=Field(intent.site,intent.edition,intent.as_of,stock,
             tuple(replace(a,source='|'.join(sorted(set(sources[k])))) for k,a in sorted(acts.items())),
             committed=tuple(sorted(committed)))
-        out.append(JoinedCase(joined,tuple(origins),tuple(combination)))
+        out.append(JoinedCase(joined,tuple(joint_support[combination]) if relation is not None else tuple(origins),tuple(combination)))
+    if relation is not None and relation not in admitted:
+        raise DiscoveryHold('joint historical compatibility admission changed during composition')
     return Joined(intent,tuple(out),'COMPLETE_BOUNDED_INTERPENETRATION' if out else 'NO_COMPATIBLE_JOINT_CONSTITUTION')

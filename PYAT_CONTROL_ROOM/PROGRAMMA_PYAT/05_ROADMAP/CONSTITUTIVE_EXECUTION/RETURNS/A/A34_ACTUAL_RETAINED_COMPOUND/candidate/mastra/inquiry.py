@@ -420,7 +420,10 @@ class Study:
                tuple(self.meanings[a] for a in panel), self.basis_ref)
         if pin[:3] != (p.receipt.ref, p.product_root, p.components):
             raise Held("changed retained scientific panel")
-        return pin, tuple(cells(answer))
+        rows = tuple(cells(answer))
+        if sum(n for _, n in rows) != answer.material()["raw_selected_full_case_n"]:
+            raise Held("scientific panel count mismatch")
+        return pin, rows
 
     def discover_minority_hypotheses(self, panel, targets, features, blocks, domains, **options):
         from B65_MINORITY_HYPOTHESES import search
@@ -432,10 +435,13 @@ class Study:
         return dict(source_pin=pin, assessment=assessment)
 
     def compare_frozen_minority(self, panel, frame, targets, features, blocks, domains, *,
-                                target_study, target_panel, target_frame, mapping, **options):
+                                target_study, target_panel, target_frame, mapping,
+                                conclusions=None, feasibility_limits=None, **options):
         """Freeze training before reading a separately declared retained target.
-        Distinct retained bases and explicit mapping do not prove independent sampling
-        or semantic equivalence. Missing-response ingress is not licensed here.
+        Frame identities are exact retained answer hashes. Optional joint
+        feasibility concerns complete observed target cases only, never an
+        invented missing-response population. Neither distinct receipt nor
+        explicit mapping proves independent sampling or semantic equivalence.
         """
         from B66_FROZEN_TRANSFER import freeze, evaluate
         if (type(target_study) is not Study or target_study is self
@@ -443,14 +449,27 @@ class Study:
             raise Held("distinct retained basis required for frozen comparison")
         panel, target_panel = tuple(panel), tuple(target_panel)
         source_pin, source_rows = self._scientific_panel(panel)
+        if frame != source_pin[0].content_hash:
+            raise Held("source frame does not identify retained answer")
         frozen, training = freeze(frame, source_rows, panel, targets, features, blocks, domains, **options)
         target_pin, target_rows = target_study._scientific_panel(target_panel)
+        if target_frame != target_pin[0].content_hash:
+            raise Held("target frame does not identify retained answer")
         assessment = evaluate(frozen, target_frame, target_rows, target_panel, mapping)
+        feasibility = None
+        if conclusions is not None:
+            from B69_CONCLUSION_FEASIBILITY import prepare, query
+            # _scientific_panel already checked full source-eligible support.
+            problem, _ = prepare(frozen, target_frame, target_rows, target_panel, mapping,
+                                 eligible_n=sum(n for _, n in target_rows))
+            feasibility = query(problem, tuple(conclusions), **(feasibility_limits or {}))
+        elif feasibility_limits is not None:
+            raise ValueError("feasibility limits require conclusion claims")
         if (self._scientific_panel(panel) != (source_pin, source_rows)
                 or target_study._scientific_panel(target_panel) != (target_pin, target_rows)):
             raise Held("changed frozen comparison evidence")
         return dict(source_pin=source_pin, target_pin=target_pin, frozen=frozen,
-                    training=training, assessment=assessment,
+                    training=training, assessment=assessment, feasibility=feasibility,
                     grade="RETAINED_BASES_NOT_INDEPENDENT_SAMPLING_OR_SEMANTIC_AUTHORITY")
 
     def pursue_context(self, *, budget, max_order, rounds, focus=None,

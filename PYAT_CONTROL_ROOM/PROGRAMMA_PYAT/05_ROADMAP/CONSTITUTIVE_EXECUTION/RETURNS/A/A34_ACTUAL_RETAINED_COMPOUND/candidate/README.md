@@ -55,3 +55,6 @@ C85–87 exact successor historical lineage/recipient/horizon; C73 reconciles D3
 
 ## A72 install and court replay closure
 `python run_candidate.py` verifies all pinned bytes and compiles Python. `python run_candidate.py --official-install --court` creates isolated official environment, installs exact source, smoke imports from installed distribution, executes source courts. No alternate z3 bridge in official path. Nine exact baseline files under court_baselines (test only), D37 fixture and conftest; no extra runtime owner. This entrypoint and whole install have not yet been executed.
+
+## A73 joint history and exact retained scientific transfer
+C88–89 joint lineage/state compatibility and derived finite cross-field evidence; no marginal Cartesian inference or full interior synchronization. D53 actual prior-cut transfer court; Study now binds training and target frames to exact retained answer hashes, optional complete-target B69 feasibility. Authored wrapper test and combined runtime NOT_RUN. No source authority or missing-response inference.

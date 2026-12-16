@@ -1125,5 +1125,66 @@
       "grade": "EXACT_RUNNER_CONTROLLED_LOCAL_FILES_ONLY",
       "actual_output": "...... [100%]\\n6 passed in 0.05s"
     }
+  },
+  "a73_receiving": {
+    "C": "218f2db57b6f78391f89245dd9a9dec9c7d6ac2d",
+    "D": "3b6f70169d90557520c1ca05713227a19efe47b8",
+    "changes": [
+      {
+        "path": "C74_INTERPENETRATION.py",
+        "preimage": "264f4f9efdf6b3d828c8627ce06b701d4dbba02f",
+        "postimage": "e736726ea2fdfae2833ae0bc28cc146ff9bad995",
+        "source": "218f2db57b6f78391f89245dd9a9dec9c7d6ac2d"
+      },
+      {
+        "path": "C70_CONSTITUTIVE_RECIPIENT.py",
+        "preimage": "03d97270f39cfa8d604192aca20a0230adc1d63f",
+        "postimage": "34b7c2c8c6560c199ebe186d98cf43ac17ad0d64",
+        "source": "218f2db57b6f78391f89245dd9a9dec9c7d6ac2d"
+      },
+      {
+        "path": "test_C88_JOINT_LINEAGE.py",
+        "preimage": null,
+        "postimage": "cebb22f394a90877e07256249398f3d3107adf75",
+        "source": "218f2db57b6f78391f89245dd9a9dec9c7d6ac2d"
+      },
+      {
+        "path": "C89_JOINT_HISTORY_DISCOVERY.py",
+        "preimage": null,
+        "postimage": "e612a568ad6c2437deeca9395a162ca85c56d7bb",
+        "source": "218f2db57b6f78391f89245dd9a9dec9c7d6ac2d"
+      },
+      {
+        "path": "test_C89_JOINT_HISTORY_DISCOVERY.py",
+        "preimage": null,
+        "postimage": "2c555bb598b9d147e915c32b97024b65b7720d61",
+        "source": "218f2db57b6f78391f89245dd9a9dec9c7d6ac2d"
+      },
+      {
+        "path": "test_D53_ACTUAL_FROZEN_TRANSFER.py",
+        "preimage": null,
+        "postimage": "174a5378229f46213e8c3e45fb0e8a1ca8569526",
+        "source": "3b6f70169d90557520c1ca05713227a19efe47b8"
+      },
+      {
+        "path": "mastra/inquiry.py",
+        "preimage": "0a97f358135bab02c564f81835b3d876fc5412cc",
+        "postimage": "d60d4db9784c4db6cfcae8d512cb2a0101523a28",
+        "source": "A73_STUDY_FRAME_BOUND_FEASIBILITY"
+      },
+      {
+        "path": "test_A73_RETAINED_FROZEN_STUDY.py",
+        "preimage": null,
+        "postimage": "e7a13a28546d43109484749df0eb65cda06483b1",
+        "source": "A73"
+      },
+      {
+        "path": "pyproject.toml",
+        "preimage": "33526036bebbe65ee9557f2d6f4f7d0a438ff09b",
+        "postimage": "a31b6dd27dce9a732f24d7c49ba14428787e251f",
+        "source": "A73"
+      }
+    ],
+    "scope": "C88–89 exact successor source; D53 court; exact retained frame check and complete target B69 feasibility in same Study, authored unexecuted; D51–53 prior-cut actual"
   }
 }
