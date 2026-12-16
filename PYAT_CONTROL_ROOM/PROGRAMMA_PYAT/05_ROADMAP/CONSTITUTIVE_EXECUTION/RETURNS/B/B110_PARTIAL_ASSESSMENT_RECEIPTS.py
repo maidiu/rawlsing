@@ -56,6 +56,15 @@ def _extract(q,prepared):
     return PartialAssessmentReceipt(digest,labels,tuple(cover),witnesses)
 
 
+def valid_witness(p,r,w,positive,*,work_cap=1000000):
+    """Shared exact arithmetic witness check, independent of discovery."""
+    _admit(p,r.claims)
+    if type(w) is not tuple or len(w)!=len(p.bounds) or any(type(x) is not int or not 0<=x<=b for x,b in zip(w,p.bounds)):return False
+    if max(1,len(p.bounds))*sum(len(v.weights) for v in r.claims)>work_cap:return False
+    vals=_values(p,r.claims,w)
+    return all(_satisfied(v,x) for v,x in zip(r.claims,vals))==positive
+
+
 def _verify(c,prepared):
     g,rs,data,roles,n,prep,proof,alloc,digest=prepared
     if type(c) is not PartialAssessmentReceipt or c.digest!=digest or type(c.labels) is not tuple or type(c.cover) is not tuple or type(c.witnesses) is not tuple:return None
@@ -80,11 +89,8 @@ def _verify(c,prepared):
     # compilation/inspection work just as B98 does, and verify integer bounds.
     def witness(r,item,positive):
         if type(item) is not tuple or len(item)!=2:return False
-        i,w=item;p=problem(i);_admit(p,r.claims)
-        if type(w) is not tuple or len(w)!=len(p.bounds) or any(type(x) is not int or not 0<=x<=b for x,b in zip(w,p.bounds)):return False
-        if max(1,len(p.bounds))*sum(len(v.weights) for v in r.claims)>proof.get('work_cap',1000000):return False
-        vals=_values(p,r.claims,w)
-        return all(_satisfied(v,x) for v,x in zip(r.claims,vals))==positive
+        i,w=item
+        return valid_witness(problem(i),r,w,positive,work_cap=proof.get('work_cap',1000000))
     for r,w in zip(contingent,c.witnesses):
         if type(w) is not tuple or len(w)!=3 or w[0]!=r.name or not witness(r,w[1],True) or not witness(r,w[2],False):return None
     return c.labels
