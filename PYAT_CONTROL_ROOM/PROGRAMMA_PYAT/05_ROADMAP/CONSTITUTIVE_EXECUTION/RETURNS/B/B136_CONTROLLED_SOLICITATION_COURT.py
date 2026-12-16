@@ -88,3 +88,37 @@ def test_bound_before_presentation():
     o=Owner();a=cut(o)
     with pytest.raises(Held,match='backlog'):
         q.choose(o,a,[],[signal(i) for i in range(q.CAP+1)],[],limit=1,max_cells=128)
+
+def test_proper_faces_and_nominal_changed_cut():
+    from B125_SEMANTIC_ORIGINATION import _nominal_signal
+    o=Owner()
+    o.panels[('X','P')]=[(('a','u'),2),(('c','v'),2)]
+    o.panels[('Y','P')]=[(('b','u'),2),(('d','v'),2)]
+    a=cut(o);b=cut(o,'b')
+    faces=[]
+    for p,rows in o.panels.items():
+        if len(p)==2:
+            faces.append(dict(axes=list(p),panel=list(p),receipt=digest(('pin',p)),
+                              cells=[[list(r),n] for r,n in rows]))
+    s=dict(kind='UNOBSERVED_HIGHER_ORDER_JOINT',scope=['X','Y','P'],observed_faces=faces)
+    s=dict(s,id=digest(('a',s)))
+    live,why=q.refresh(o,b,q.item(s,'a'),max_cells=128)
+    assert why is None and live['id']!=s['id'] and live['observed_faces']==faces
+    o.panels[('Y','P')]=[(('b','u'),1),(('d','v'),3)]
+    with pytest.raises(Held,match='proper-face'):
+        q.refresh(o,b,q.item(s,'a'),max_cells=128)
+    # Same incumbent fracture projection function is reused, not a second
+    # approximation of its semantics. Changed result with same receipt held.
+    from fractions import Fraction
+    rev=SimpleNamespace(fractures=[],profiles=[],cases=4,unresolved_pairs=[],
+                        complete_states=['a','c'],excess_brier=Fraction(0))
+    result=dict(revision=rev,receipt='r',product_root='root',components=[],meanings='m')
+    scope=('X',('Y',),())
+    a['domains']=b['domains']={'X':('a','c'),'Y':('b','d')}
+    sig=_nominal_signal(result,('X','Y'),scope,a)
+    o.discover_concept_fractures=lambda *args,**kwargs:result
+    live,why=q.refresh(o,b,q.item(sig,'a'),max_cells=128)
+    assert why is None and live==_nominal_signal(result,('X','Y'),scope,b)
+    rev.excess_brier=Fraction(1,2)
+    with pytest.raises(Held,match='nominal description'):
+        q.refresh(o,b,q.item(sig,'a'),max_cells=128)

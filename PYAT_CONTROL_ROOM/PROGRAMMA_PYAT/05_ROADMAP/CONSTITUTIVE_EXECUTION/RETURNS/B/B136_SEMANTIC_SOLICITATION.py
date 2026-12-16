@@ -36,7 +36,7 @@ def recover(history):
             seen.update(x['key'] for x in p['presented'])
             seen.update(x['prior_key'] for x in p['presented'])
             seen.update(x['key'] for x in p['dispositions'])
-            pending=p['pending'];turn=p['next_kind']
+            pending=list(p['pending']);turn=p['next_kind']
     queue=[];queued=set()
     for x in pending:
         if x['key'] not in seen and x['key'] not in queued:
@@ -84,11 +84,12 @@ def refresh(study,cut,x,*,max_cells,max_comparisons=4096):
         domains={a:cut['domains'][a] for a in (concept,*targets,*ctx)}
         result=study.discover_concept_fractures(panel,concept,targets,ctx,domains,
             (domains[concept],),max_cells=max_cells,max_comparisons=max_comparisons)
-        if digest((result['receipt'],result['product_root'],result['components'],
-                   result['meanings']))!=s['receipt']:
-            raise Held('deferred nominal owner warrant changed')
-        # Exact unchanged immutable owner/meaning and deterministic operator:
-        # the earlier descriptive result is conserved, now under a live cut.
+        from B125_SEMANTIC_ORIGINATION import _nominal_signal
+        live=_nominal_signal(result,panel,(concept,targets,ctx),cut)
+        if encode({k:v for k,v in live.items() if k!='id'})!=encode(
+                {k:v for k,v in s.items() if k!='id'}):
+            raise Held('deferred nominal description or warrant changed')
+        return live,None
     body={k:v for k,v in s.items() if k!='id'}
     return dict(body,id=digest((cut['cut'],body))),None
 
