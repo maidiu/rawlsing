@@ -1,4 +1,4 @@
-# CURRENT FRONTIER D — R4.1 D67–74 material and scientific economy
+# CURRENT FRONTIER D — R4.1 D67–75 material and scientific economy
 2026-12-15 | isolated D lane. [Immutable D63–66 frontier](https://github.com/maidiu/rawlsing/blob/b9077b1d715d0f33beee4d4dd31b70a476a2cd9a/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/CURRENT_FRONTIER_D.md) conserves D01–66 and all adverse results.
 
 ## [D67_JOINT_WITHDRAWAL_ECONOMY](RETURNS/D/D67_JOINT_WITHDRAWAL_ECONOMY/README.md)
@@ -24,5 +24,8 @@ A91 Field constructor date/resource grouping, exact ordered constraints and bala
 
 ## [D74_CORRELATED_JOIN_ECONOMY](RETURNS/D/D74_CORRELATED_JOIN_ECONOMY/README.md)
 C105 peer preimage 8b30c8526ff45168c9ade2d42bd942c39fcfeb31 -> full proposal 212ff814e6a95b27d6839d93a21f5faa3fba60fd. Indexed exact empirical/shared-grant join, equal-key-domain dedup; original logical budget and canonical cubes conserved. Executed exact function excerpt: 2400 differential result/budget comparisons, 300 exhaustive oracle comparisons, 4 laws/2x512 rows/1054720 charges/2048 cubes, median .545015->.027666s (3 trials), one-below cap held. Full C105 module/retained integration NOT_RUN; A/C receiving pending.
+
+## [D75_ROLE_PROJECTION_ECONOMY](RETURNS/D/D75_ROLE_PROJECTION_ECONOMY/README.md)
+C106 peer preimage d9a9fc7d414f179841f374df1ea515d5bd41551e -> f029dcb7b65f24978d4a5eee2b82eb7a8e044433. Exact union-of-incidence-mask projection retains original connected components, rows and logical budget; 2700 result/budget comparisons, 300 joined C106/C105 oracle comparisons, 4 invalid cases refused. 17 shared role cells/12 activities/131072 charged assignments/2 distinct vectors, median .592993->.000138s (3 best-case stress trials), one-below budget held. Core excerpts executed; full live historical/installed C106/C105 NOT_RUN.
 
 Next: A exact-preimage common receiving, installed/adverse integration and B/C distinct review; continue from latest A cut. HQ_CURRENTNESS_HOLD official/native/original/world/actor rights, protected/paired/independent receiving, full mirror parity and external session exclusivity not independently attested. No C11/native/strategy change, FORGE/FF pause. TO YOU: ACTION NONE. MY STATE: CONTINUE.
