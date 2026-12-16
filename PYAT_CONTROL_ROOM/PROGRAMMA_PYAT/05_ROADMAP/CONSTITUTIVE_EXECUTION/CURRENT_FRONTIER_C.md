@@ -1,4 +1,4 @@
-# CURRENT FRONTIER C — CONTINUING R4.1 / C81
+# CURRENT FRONTIER C — CONTINUING R4.1 / C82
 2026-12-15 | Principal-selected continuing C lane. [C01–54 exact predecessor frontier](https://github.com/maidiu/rawlsing/blob/8223edcfc3e0463831dab9c2c16a87d8250e9b82/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/CURRENT_FRONTIER_C.md); all earlier receipts and adverse evidence conserved.
 
 ## Actual common and independent receiving
@@ -87,11 +87,14 @@ Exact 0aa38a60452a0da852ec8df6bc347d084d1fda59 / 46224e528b866f65f1e3d274728e562
 ## C81 — reciprocal economy convergence
 D34–37 received in existing C67/C69/C72/C74, including C76/C77 adaptation; exact C80-preimage differential 320 ledger +28 history equalities, 16 joined cases 32→8 normalizations, stable filing provenance and revocation. 27 local bounded passes 4.93s; native C70 excluded. Receipt `RETURNS/C/C81_RECEIPT.md`.
 
+## C82 — historical constitutions in retained recipient
+Existing C70 postimage be887e56a2cc5a3709d7aa7873c6962ec167c46b, controlled court f8af9e888caa46408bc44b455411e1dc55c813f8, native court 58a6adfec91f0cf20635b32b00b231e08bb202d6 NOT_RUN. Actual Field/refine_many, two joined/four terminal cases, local origins retained, historical revocation held. 28 bounded passes 6.79s. Receipt `RETURNS/C/C82_RECEIPT.md`.
+
 ## Next
-Extend incumbent retained C70 receiver to historically joined fields and scientific/local-information consequences; actual retained owner receiving; actual native retained C70 court through A/B; A61 incorporates C63–66 at source grade; continue actual common owner receiving; C56 native M1–M5/D19, latest retained itinerary, original-qualified source/material linkage only with incumbent authority. C65–66 native-file parser and linkage identity route repaired on generated inputs; actual RDS and package install held. Do not duplicate replay or invent crosswalk.
+Connect historical recipient to joint scientific/local-information consequences without conflating empirical support and operative knowledge; actual retained owner receiving; actual native retained C70 court through A/B; A61 incorporates C63–66 at source grade; continue actual common owner receiving; C56 native M1–M5/D19, latest retained itinerary, original-qualified source/material linkage only with incumbent authority. C65–66 native-file parser and linkage identity route repaired on generated inputs; actual RDS and package install held. Do not duplicate replay or invent crosswalk.
 
 ## Custody
-C lane only expected-head checks, A sole common writer. MASTRA 6fa7bfa24012f7a991f3407c9104c99f61b32bdd, protected PRE-MAIN a75b49ea80fbcd4c50654b982efce18009090687. OATH opening and prior canonical sources preserved; full canonical/paired/native reconciliation held, C worker not HQ. #1527 common, #1446 paired evidence. A53 proposal only. C11 separate, seven baseline locks, FORGE/FF native pause, source/science/actor rights unchanged. HQ_CURRENTNESS_HOLD exact Drive/Library mirrors C23–81 plus inherited C17–20/C22; official/native/protected/paired receiving. No MINE-dependent action. Native/strategy NO_CHANGE.
+C lane only expected-head checks, A sole common writer. MASTRA 6fa7bfa24012f7a991f3407c9104c99f61b32bdd, protected PRE-MAIN a75b49ea80fbcd4c50654b982efce18009090687. OATH opening and prior canonical sources preserved; full canonical/paired/native reconciliation held, C worker not HQ. #1527 common, #1446 paired evidence. A53 proposal only. C11 separate, seven baseline locks, FORGE/FF native pause, source/science/actor rights unchanged. HQ_CURRENTNESS_HOLD exact Drive/Library mirrors C23–82 plus inherited C17–20/C22; official/native/protected/paired receiving. No MINE-dependent action. Native/strategy NO_CHANGE.
 
 TO YOU: ACTION NONE.
 MY STATE: CONTINUE.
