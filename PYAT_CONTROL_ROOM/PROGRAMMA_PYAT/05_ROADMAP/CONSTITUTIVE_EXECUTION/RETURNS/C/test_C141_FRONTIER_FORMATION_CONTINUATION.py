@@ -39,7 +39,9 @@ def test_actual_frozen_science_constructs_two_independent_material_continuations
     # before removing the carrier; the old Study is not changed.
     extra=issue_followup(e,targets=tuple('XWZQ'))[0]
     revised=study(e);revised.learn('XWYZ');revised.learn('XWPQ')
-    revised.acquired.extend(s.acquired);revised.learn('XWYP')
+    revised.acquired.extend(s.acquired)
+    for panel in s.panels:
+        if panel not in revised.panels:revised.learn(''.join(panel))
     revised.acquired.append(extra);revised.learn('XWZQ')
     e['path'].unlink()
     layers,ad=branches();history=layers[0][0]
