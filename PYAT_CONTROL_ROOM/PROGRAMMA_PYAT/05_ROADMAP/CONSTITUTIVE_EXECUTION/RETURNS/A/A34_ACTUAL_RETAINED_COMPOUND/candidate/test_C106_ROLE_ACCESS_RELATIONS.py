@@ -1,8 +1,20 @@
+from dataclasses import dataclass
 from itertools import product
 from random import Random
 import pytest
 from C106_ROLE_ACCESS_RELATIONS import AccessHold,_project
 from C105_CORRELATED_ACCESS import _join,_signature
+from C67_MATERIAL_DISCOVERY import digest
+
+
+def test_role_relation_provenance_digest_covers_root_and_optional_batch():
+    @dataclass(frozen=True)
+    class Item:
+        value: int
+    assert digest((Item(1),None))==digest((Item(1),None))
+    assert digest((Item(1),None))!=digest((Item(1),Item(2)))
+    assert digest((Item(1),None))!=digest((Item(2),None))
+    assert digest((Item(1),Item(2)))!=digest((Item(2),Item(1)))
 
 
 def test_shared_role_receipt_projects_correlated_activity_grants_across_cases():

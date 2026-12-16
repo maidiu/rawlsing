@@ -1,7 +1,7 @@
 """Backward discovery of bounded material reproduction recipes, not a new Field solver.
 All hypotheses are conditional; ledger observations must be independently admitted.
 """
-from dataclasses import dataclass, asdict
+from dataclasses import dataclass, asdict, is_dataclass
 from hashlib import sha256
 from itertools import product
 from json import dumps
@@ -11,8 +11,18 @@ class DiscoveryHold(ValueError):
     pass
 
 
+def _digest_value(x):
+    if is_dataclass(x) and not isinstance(x, type):
+        return {k: _digest_value(v) for k, v in asdict(x).items()}
+    if isinstance(x, (tuple, list)):
+        return [_digest_value(v) for v in x]
+    if isinstance(x, dict):
+        return {k: _digest_value(v) for k, v in x.items()}
+    return x
+
+
 def digest(x):
-    return sha256(dumps(asdict(x), sort_keys=True, separators=(',', ':')).encode()).hexdigest()
+    return sha256(dumps(_digest_value(x), sort_keys=True, separators=(',', ':')).encode()).hexdigest()
 
 
 def _nat(x):

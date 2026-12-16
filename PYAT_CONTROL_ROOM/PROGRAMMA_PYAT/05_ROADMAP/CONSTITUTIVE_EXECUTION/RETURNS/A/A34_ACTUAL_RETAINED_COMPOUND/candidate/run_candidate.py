@@ -41,6 +41,7 @@ INSTALLED_COURTS = (
     "test_continuing_reentry.py",
     "test_A81_RETAINED_POLICY.py",
     "test_A85_COMPLETE_RIVAL_OWNER.py",
+    "test_A97_LOCAL_SCIENTIFIC_CUSTODY.py",
     "test_B76_RETAINED_RIVAL_RECEPTION.py",
     "test_B77_ADAPTIVE_EXHAUSTION.py",
     "test_D43_ACTUAL_COHORT_CONTINUATION.py",

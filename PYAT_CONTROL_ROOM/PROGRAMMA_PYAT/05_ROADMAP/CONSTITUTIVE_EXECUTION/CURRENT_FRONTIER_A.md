@@ -23,3 +23,13 @@ B78–123 substantive intake, C111 and D79–81 receiving, and A98 full official
 Next: compile and execute exact A98 candidate locally under official dependencies (A96/A97 typed/custody, C103–110 composed and retained consumer); reconstruct B123 against live common and run official source/installed courts; receive C111 and D79–81; advance actual native receiving and C110 whole-owner execution.
 
 TO YOU: ACTION NONE. MY STATE: CONTINUE.
+
+## A100 local activation, C106/C107 repair and A97 direct custody court
+
+Actual execution at A98 source exposed two composed failures (`test_C106...composed...`, `test_C107...composed...`): both called `C67.digest((root,batch))` on a tuple and raised `TypeError: asdict() should be called on dataclass instances` (red: 2 failed, 68 passed in 88.10s). Repaired `C67_MATERIAL_DISCOVERY.digest` with recursive JSON canonicalization that retains existing single-dataclass output; added C106 unbatched provenance control, actual A97 direct Study custody court (fresh/retained/no-job, issuer mutation/exception, failed learn, post-adoption investigate failure, nested aliases/records/counters, cap before issuer) and registered it for installed neutral courts. Package advances to `0.0.99`; manifest now pins 456 files (456/456 compile verified).
+
+Post-repair actual execution in the official-dependency Python 3.11.3 environment: **79 passed in 144.55s** on A94/A96 lexical, A97 C102/C80/D45 custody, C103–C110 and new A97 court; **118 passed in 188.81s** on all `mastra/test_*.py` (covers callers and optional `custody_hold` signature); A97 court alone 8 passed in 8.72s. [Receipt](RETURNS/A/A100_LOCAL_ACTIVATION_AND_CUSTODY_REPAIR.md).
+
+Full collected source suite, official isolated wheel install/neutral courts, and native union execution remain NOT_RUN. B123/C111/D79–D81 intake remains pending. No native/protected/source/actor/paid/C11/FORGE-FF grant; mirrors HELD.
+
+Next: run full source suite and official installed courts; reconstruct/integrate B123 (537 pins/82 adds/4 replaces) and receive C111/D79–D81; then advance real native consumer and C110 whole-owner path. TO YOU: ACTION NONE. MY STATE: CONTINUE.

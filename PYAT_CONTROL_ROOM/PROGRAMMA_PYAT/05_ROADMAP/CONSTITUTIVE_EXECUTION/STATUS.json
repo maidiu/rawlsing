@@ -1,13 +1,13 @@
 {
   "schema": "PYAT_CEI_APPARATUS_BOOTSTRAP@2",
-  "status": "A100_SUCCESSOR_ACCESSIONED__LOCAL_HOST_CAPABILITIES_WITNESSED__ACTIVE_CONSTRUCTION_AND_RECEIVING",
+  "status": "A100_ACTIVE_CONSTRUCTION__79_TARGETED_118_MASTRA_PASS__FULL_SUITE_AND_NATIVE_RECEIVING_PENDING",
   "scope": "CEI apparatus and continuing orchestration only; no product selection or adoption",
   "selected_release": null,
   "candidate_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/00_START_HERE.md",
   "source_owner_lease": null,
   "roles": {
     "A": {
-      "state": "A100_SUCCESSOR_ACCESSIONED__LOCAL_HOST_CAPABILITIES_WITNESSED__ACTIVE_CONSTRUCTION_AND_RECEIVING",
+      "state": "A100_ACTIVE_CONSTRUCTION__79_TARGETED_118_MASTRA_PASS__FULL_SUITE_AND_NATIVE_RECEIVING_PENDING",
       "lease": "OPENCODE_SUCCESSOR_ACTIVE_COMMON_WRITER__EXPECTED_HEAD_CAS_033E85053__NO_NATIVE_PROTECTED_OR_EXTERNAL_LEASE",
       "branch": "agent/pyat-cei-common-20261213-r1",
       "frontier_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/CURRENT_FRONTIER_A.md",
@@ -986,6 +986,21 @@
           "mastra": "6fa7bfa24012f7a991f3407c9104c99f61b32bdd",
           "mirror": "HELD__NO_VERIFIED_AUTHENTICATED_DRIVE_OR_LIBRARY_WRITE_ROUTE_IN_THIS_OPENCODE_SESSION",
           "authority": "AUTHORIZED_GITHUB_SCOPED_CANDIDATE_WORK_ONLY__NO_NATIVE_PROTECTED_SOURCE_ACTOR_PAID_OR_EXTERNAL_LEASE"
+        },
+        "a100_activation": {
+          "state": "A100_LOCAL_ACTIVATION_AND_CUSTODY_REPAIR__79_TARGETED_PASS__118_MASTRA_PASS__FULL_SUITE_AND_OFFICIAL_INSTALL_NOT_RUN",
+          "receipt": "RETURNS/A/A100_LOCAL_ACTIVATION_AND_CUSTODY_REPAIR.md",
+          "candidate_version": "0.0.99",
+          "pinned_files": 456,
+          "actual_red": "2 failed, 68 passed in 88.10s: C106/C107 composed paths called C67 digest((root,batch)) on non-dataclass tuple",
+          "repair": "C67 recursive digest canonicalization preserves single-dataclass JSON; C106 unbatched provenance test added; A97 direct custody court added",
+          "actual_green": {
+            "targeted": "79 passed in 144.55s (A94/A96 lexical, A97 custody, C102/C80/D45, C103-C110)",
+            "mastra": "118 passed in 188.81s (all mastra/test_*.py)",
+            "a97_direct": "8 passed in 8.72s",
+            "compile": "456/456 pinned files verified and compiled"
+          },
+          "remaining": "full collected source suite, official isolated install/neutral court, native union execution, B123/C111/D79-D81 intake, independent review and G4 receiving NOT_RUN or pending"
         }
       }
     },
