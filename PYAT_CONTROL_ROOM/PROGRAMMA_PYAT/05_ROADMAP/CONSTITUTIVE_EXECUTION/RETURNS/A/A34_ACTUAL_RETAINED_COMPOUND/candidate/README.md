@@ -1,4 +1,4 @@
-# PYAT common effective candidate — A65
+# PYAT common effective candidate — A66
 
 One directly checkoutable detached source tree, not a separate product. Read CEI_EFFECTIVE_SOURCE.json for exact file identities and ../source_pins.json for reproduction. A57 seven postimages matched the incumbent expected Git hashes; A58 reconciled C62+D24 to one itinerary/course reader. A59 restores the existing history-to-recipient and retained-event query route omitted by A58's selected replay union, plus inherited directional contrast and material suffix equivalence.
 
@@ -9,6 +9,8 @@ A63 incorporates D27's exact call-local I07 source-scope batch optimization into
 A64 receives exact B52–54 discovery, margin inquiry, and held-context prediction through the existing Study. A64 adds bounded continuing inquiry using the existing retained reader and independently supplied issuer; no authority is inferred. Peer numerical courts reported; actual retained owner integration NOT_RUN.
 
 A65 receives the single C67–70 learned material/control constitution-to-retained recipient route, including held-world parent/Nadia provision, and B55 descriptive concept refinement through Study. The C author reports 12 bounded passes at its exact cut (controlled empirical ports); the B author reports 5 numerical passes. The actual retained C70 and common Study courts remain NOT_RUN.
+
+A66 extends existing Study itinerary to contextual discovery, refusals, independent retained acquisition and interpretation revision. Previously issued products enter only at the original acquisition boundary, not as an issuer. Exact decision/bounds replay rather than arbitrary SMT witness identity; old @1/@2 preserved, @3 contextual itinerary. Twelve actual controlled-port method/record tests passed; full retained @3 replay and install NOT_RUN.
 
 ## Candidate installation and generated courts
 
@@ -22,6 +24,7 @@ python -m pytest -q test_C63_ITINERARY_CONVERGENCE.py test_C64_REPLAYED_PROSPECT
 python -m pytest -q test_D27_I07_SCOPE_ECONOMY.py
 python -m pytest -q test_B52_RELATION_DISCOVERY.py test_B53_MARGIN_INQUIRY.py test_B54_BLOCK_PREDICTION.py test_A64_CONTEXT_INQUIRY.py
 python -m pytest -q test_C67_MATERIAL_DISCOVERY.py test_C68_CONSTITUTIVE_INQUIRY.py test_C69_CONTROL_CONSTITUTION.py test_C70_CONSTITUTIVE_RECIPIENT.py test_C70_NATIVE_RETAINED_CONSTITUTION.py test_B55_CONCEPT_FRACTURES.py
+python -m pytest -q test_A66_CONTEXT_REENTRY.py
 ```
 
 The packaging metadata is provisional and has not been built or installed; dependency resolution, Python version range and complete runtime import closure have not been independently qualified. Existing tests use generated inputs only unless the competent owner expressly authorizes otherwise. The optional physical and priority dependencies do not grant any original-data permission. No alternate z3.py is injected; explicit test-only bridges remain source artifacts, not the default binding. No new source, science, world/actor issuer, product selection, production or protected receiving. Combined runtime NOT_RUN.

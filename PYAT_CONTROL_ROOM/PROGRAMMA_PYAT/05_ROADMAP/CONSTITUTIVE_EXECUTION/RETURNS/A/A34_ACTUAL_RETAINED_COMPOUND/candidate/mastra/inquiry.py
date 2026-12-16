@@ -378,7 +378,8 @@ class Study:
 
     def pursue_context(self, *, budget, max_order, rounds, focus=None,
                        authorized_offers=(), issuer=None, jobs=0,
-                       offer_budget=32, cell_budget=65536, timeout_ms=10000):
+                       offer_budget=32, cell_budget=65536, timeout_ms=10000,
+                       _replay_products=None):
         """Continue missing-joint inquiry in this same retained Study.
 
         Each round originates questions from current panel memberships and
@@ -390,11 +391,15 @@ class Study:
         """
         from mastra.rivals import _receive
         if (type(rounds) is not int or rounds < 1
-                or type(jobs) is not int or jobs < 0 or (jobs and issuer is None)
+                or type(jobs) is not int or jobs < 0
+                or (jobs and issuer is None and _replay_products is None)
                 or type(budget) is not int or budget < 0
                 or type(offer_budget) is not int or offer_budget < 1
                 or type(timeout_ms) is not int or timeout_ms < 1):
             raise ValueError("finite inquiry and issuance budgets required")
+        if _replay_products is not None and (issuer is not None or type(_replay_products) is not tuple):
+            raise Held('context replay permits only independently reopened retained products')
+        replay = list(_replay_products or ())
         offers = tuple(map(tuple, authorized_offers))
         if len(set(offers)) != len(offers) or not all(offers):
             raise ValueError("explicit distinct nonempty offers required")
@@ -458,7 +463,23 @@ class Study:
                 break
             if request in before:
                 raise Held("contextual request did not refine existing evidence")
-            received,fresh = _receive(self,request,issuer if jobs else None)
+            if _replay_products is None:
+                received,fresh = _receive(self,request,issuer if jobs else None)
+            else:
+                received,fresh = _receive(self,request,None)
+                if not received and jobs and replay:
+                    # A previously issued retained product becomes visible at
+                    # the original acquisition boundary, never before it.
+                    product = replay.pop(0)
+                    self.acquired.append(product)
+                    try:
+                        received,_ = _receive(self,request,None)
+                        if not received:
+                            raise Held('reopened context product did not answer exact request')
+                    except BaseException:
+                        self.acquired.pop()
+                        raise
+                    fresh = 1  # historical attachment, no live call increment
             if not received:
                 row["state"] = "NO_ISSUER_OR_BUDGET"
                 break
@@ -470,6 +491,8 @@ class Study:
                     or any(after.get(k)!=v for k,v in before.items())):
                 raise Held("contextual acquisition changed prior pinned grounds")
             row["state"] = "RECEIVED"
+        if replay:
+            raise Held('unconsumed historical context products')
         return tuple(trail)
 
 

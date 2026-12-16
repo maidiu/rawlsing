@@ -35,7 +35,7 @@ def _header(s):
 
 
 def start(s):
-    if s.panels or s.findings or s.acquired or s.calls or _interpretation_history(s):
+    if s.panels or s.findings or s.acquired or s.calls or _interpretation_history(s) or _context_history(s):
         raise Held('record itinerary at actual initial Study boundary')
     return _header(s)
 
@@ -218,9 +218,101 @@ def _final(s,*,versioned=False):
     return _material(material)
 
 
+def _context_history(s):
+    return getattr(s, '_reentry_context_history', ())
+
+
+def _context_signature(trail):
+    """Conserve measured grounds, exact decisions and all bounded refusals.
+
+    Arbitrary SMT witness tables are not historical observations. Recompute
+    separation at replay and compare exact decisions, rejected offers,
+    conflict existence and bounds, not a particular satisfying model.
+    """
+    result=[]
+    for row in trail:
+        nominations=[]
+        for n in row['nominations']:
+            if n['state']=='HELD_SCOPE':
+                nominations.append(n)
+            else:
+                nominations.append(dict(focus=n['focus'],state=n['state'],
+                    problem=asdict(n['problem']),
+                    limits=tuple(None if x is None else tuple(v.value for v in x)
+                                 for x in n['limits']),
+                    grounds=n['grounds'],meanings=tuple(asdict(m) for m in n['meanings']),
+                    basis=asdict(n['basis']),proposal=n['proposal']))
+        proofs=[]
+        for focus,p in row['proofs']:
+            proofs.append((focus,dict(focus=p['focus'],offers=p['offers'],
+                unsearched=p['unsearched'],undefined=p['undefined'],grade=p['grade'],
+                decisions=tuple(dict(selected=x.selected,conflict=bool(x.conflict),
+                    rejected=tuple(v[0] for v in x.rejected),cells=x.cells)
+                    for x in p['proof']))))
+        result.append(dict(grounds=tuple((axes,ref,root,semantic_hash(components))
+                        for axes,(ref,root,components) in row['grounds']),
+                    nominations=nominations,coverage=row['coverage'],proofs=proofs,
+                    held=row['held'],requests=row['requests'],request=row['request'],
+                    state=row['state'],observed=row['observed'],
+                    historical_attachments=row['new_issuances']))
+    return _material(result)
+
+
+def _context_step(s, options, *, issuer=None, replay_products=None):
+    before=tuple(_root(p) for p in s.acquired); calls=s.calls
+    trail=s.pursue_context(**options,issuer=issuer,_replay_products=replay_products)
+    after=tuple(_root(p) for p in s.acquired)
+    n=sum(row['new_issuances'] for row in trail)
+    if (after[:len(before)]!=before or len(after)-len(before)!=n
+            or len(set(after))!=len(after)
+            or s.calls-calls!=(n if replay_products is None else 0)):
+        raise Held('changed context acquisition history')
+    step=_material(dict(op='context',options=options,
+                        products=after[len(before):],result=_context_signature(trail)))
+    s._reentry_context_history=(*_context_history(s),canonical_json(step))
+    return trail,step
+
+
+def context_step(s, *, budget, max_order, rounds, focus=None, authorized_offers=(),
+                 issuer=None, jobs=0, offer_budget=32, cell_budget=65536,
+                 timeout_ms=10000):
+    """Record actual continuing inquiry in the same owner itinerary."""
+    if type(rounds) is not int or type(jobs) is not int or not 0<=jobs<=rounds:
+        raise ValueError('finite recorded contextual rounds and jobs required')
+    options=_material(dict(budget=budget,max_order=max_order,rounds=rounds,
+        focus=None if focus is None else tuple(focus),authorized_offers=tuple(map(tuple,authorized_offers)),jobs=jobs,
+        offer_budget=offer_budget,cell_budget=cell_budget,timeout_ms=timeout_ms))
+    return _context_step(s,options,issuer=issuer)
+
+
+def _context_cost(step, *, round_budget, scan_budget, offer_budget, cell_budget, timeout_ms):
+    o=step['options']
+    if (type(o) is not dict or set(o)!={'budget','max_order','rounds','focus',
+            'authorized_offers','jobs','offer_budget','cell_budget','timeout_ms'}
+            or any(type(o[k]) is not int for k in ('budget','max_order','rounds',
+                    'jobs','offer_budget','cell_budget','timeout_ms'))
+            or not 1<=o['rounds']<=round_budget or not 0<=o['budget']<=scan_budget
+            or not 1<=o['max_order']<=o['cell_budget'].bit_length()
+            or not 0<=o['jobs']<=o['rounds'] or not 1<=o['offer_budget']<=offer_budget
+            or not 4<=o['cell_budget']<=cell_budget or not 1<=o['timeout_ms']<=timeout_ms
+            or (o['focus'] is not None and (type(o['focus']) is not list or len(o['focus'])<3
+                or any(type(v) is not str or not v for v in o['focus'])))
+            or type(o['authorized_offers']) is not list
+            or any(type(q) is not list or not q or any(type(v) is not str or not v for v in q)
+                   for q in o['authorized_offers'])
+            or type(step['products']) is not list or len(step['products'])>o['jobs']
+            or any(type(v) is not str or not v for v in step['products'])
+            or type(step['result']) is not list or not 0<len(step['result'])<=o['rounds']):
+        raise Held('context replay budget or operation exceeded')
+    return o['rounds'],o['rounds']*o['budget']
+
+
 def recipe(s,initial,steps):
     """Record exactly the operations observed by the caller, not infer a past."""
     steps=tuple(steps);now=_header(s);versioned=any(x.get('op')=='interpret' for x in steps)
+    contextual=any(x.get('op')=='context' for x in steps)
+    if tuple(canonical_json(x) for x in steps if x.get('op')=='context')!=_context_history(s):
+        raise Held('changed live contextual inquiry chronology')
     # A resumed Study is a continuation, not a new origin. Preserve the
     # receiver-accepted historical itinerary and separate the live owner
     # counter (zero on replay) from cumulative historical issuance calls.
@@ -237,7 +329,7 @@ def recipe(s,initial,steps):
             raise Held('changed Study origin during interpretation revision')
         _edition_chain(initial['interpretation'],steps,now['interpretation'])
     elif now!=initial:raise Held('stable interpretation edition required')
-    return canonical_json(dict(kind='STUDY_REENTRY@2' if versioned else 'STUDY_REENTRY@1',initial=initial,steps=steps,
+    return canonical_json(dict(kind='STUDY_REENTRY@3' if contextual else 'STUDY_REENTRY@2' if versioned else 'STUDY_REENTRY@1',initial=initial,steps=steps,
         final=_final(s,versioned=versioned),historical_calls=historical_calls))
 
 
@@ -254,7 +346,7 @@ def _checked_receipt(raw,pin,*,label):
     except (TypeError,ValueError) as exc:
         raise Held(label) from exc
     if (type(m) is not dict or set(m)!={'kind','initial','steps','final','historical_calls'}
-            or m['kind'] not in ('STUDY_REENTRY@1','STUDY_REENTRY@2') or canonical_json(m)!=raw
+            or m['kind'] not in ('STUDY_REENTRY@1','STUDY_REENTRY@2','STUDY_REENTRY@3') or canonical_json(m)!=raw
             or semantic_hash(m)!=pin or type(m['historical_calls']) is not int
             or m['historical_calls']<0 or type(m['steps']) is not list or not m['steps']):
         raise Held(label)
@@ -262,7 +354,7 @@ def _checked_receipt(raw,pin,*,label):
 
 
 def _verify_predecessor_state(s,prior):
-    versioned=prior['kind']=='STUDY_REENTRY@2'
+    versioned=any(x.get('op')=='interpret' for x in prior['steps'])
     header=dict(prior['initial'])
     if versioned:header['interpretation']=prior['final']['interpretation']
     if _header(s)!=header or _final(s,versioned=versioned)!=prior['final']:
@@ -280,7 +372,9 @@ class Resumed:
 
 def resume(cold,basis_ref,refs,meanings,positions,*,products,receipt,expected_hash,
            step_budget=128,forecast_budget=128,revisions=None,admitted_revisions=(),
-           predecessor_receipt=None,predecessor_hash=None):
+           predecessor_receipt=None,predecessor_hash=None,
+           context_round_budget=128,context_scan_budget=65536,context_offer_budget=128,
+           context_cell_budget=65536,context_timeout_ms=10000):
     """Use independently opened products and caller-held exact replay pin.
 
     No resolver, path, authority or source bytes are taken from the recipe.
@@ -297,14 +391,24 @@ def resume(cold,basis_ref,refs,meanings,positions,*,products,receipt,expected_ha
         _preserve_predecessor(prior,m['initial'],m['steps'])
         if m['historical_calls']<prior['historical_calls']:
             raise Held('historical acquisition count decreased')
-    versioned=m['kind']=='STUDY_REENTRY@2'
-    revisions=dict(revisions or {})
     steps=m['steps']
+    contextual=m['kind']=='STUDY_REENTRY@3'
+    versioned=any(type(x) is dict and x.get('op')=='interpret' for x in steps)
+    if ((m['kind']=='STUDY_REENTRY@1' and versioned)
+            or (m['kind']=='STUDY_REENTRY@2' and not versioned)
+            or contextual!=any(type(x) is dict and x.get('op')=='context' for x in steps)):
+        raise Held('changed Study itinerary operation version')
+    revisions=dict(revisions or {})
+    if any(type(v) is not int or v<1 for v in (context_round_budget,context_scan_budget,
+            context_offer_budget,context_cell_budget,context_timeout_ms)):
+        raise ValueError('explicit positive contextual replay limits required')
     if type(steps) is not list or not 0<len(steps)<=step_budget:
         raise Held('incomplete Study replay budget')
     keys={'learn':{'op','budget','panel'},'attach':{'op','root'},
           'inquire':{'op','question','require_observed','result'}}
     if versioned:keys['interpret']={'op','revision'}
+    if contextual:keys['context']={'op','options','products','result'}
+    remaining_rounds,remaining_scan=context_round_budget,context_scan_budget
     for x in steps:
         if type(x) is not dict or x.get('op') not in keys or set(x)!=keys[x['op']]:
             raise Held('unsupported replay operation')
@@ -312,6 +416,12 @@ def resume(cold,basis_ref,refs,meanings,positions,*,products,receipt,expected_ha
             raise Held('forecast replay budget exceeded')
         if x['op']=='inquire' and (type(x['require_observed']) is not bool or forecast_budget<32):
             raise Held('inquiry replay budget exceeded')
+        if x['op']=='context':
+            rounds,scan=_context_cost(x,round_budget=remaining_rounds,
+                scan_budget=remaining_scan,offer_budget=context_offer_budget,
+                cell_budget=context_cell_budget,timeout_ms=context_timeout_ms)
+            remaining_rounds-=rounds;remaining_scan-=scan
+            if remaining_scan<0:raise Held('context replay scan budget exceeded')
     transitions=tuple(x['revision'] for x in steps if x['op']=='interpret')
     if versioned:
         if not transitions or type(m['final']) is not dict or 'interpretation' not in m['final']:
@@ -325,7 +435,10 @@ def resume(cold,basis_ref,refs,meanings,positions,*,products,receipt,expected_ha
                     or _material(asdict(rev))!=r):
                 raise Held('independent interpretation revision admission required')
     elif revisions:raise Held('stable itinerary cannot supply future interpretations')
-    roots=tuple(x['root'] for x in steps if x['op']=='attach')
+    roots=tuple(root for x in steps for root in ((x['root'],) if x['op']=='attach'
+                else tuple(x['products']) if x['op']=='context' else ()))
+    if sum(len(x['products']) for x in steps if x['op']=='context')>m['historical_calls']:
+        raise Held('historical contextual acquisition count decreased')
     if len(set(roots))!=len(roots) or set(products)!=set(roots):
         raise Held('exact externally available product roots required')
     s=Study(cold,basis_ref,refs,meanings,positions)
@@ -345,6 +458,14 @@ def resume(cold,basis_ref,refs,meanings,positions,*,products,receipt,expected_ha
         elif x['op']=='learn':
             got=s.learn(tuple(x['panel']['axes']),budget=x['budget'])
             if _panel(got)!=x['panel']:raise Held('learned panel replay changed')
+        elif x['op']=='context':
+            retained=tuple(products[root] for root in x['products'])
+            for root,p in zip(x['products'],retained):
+                if _root(p)!=root or p._host!=cold._host or p._purpose!=cold._purpose:
+                    raise Held('changed retained context product or use')
+            trail,actual=_context_step(s,x['options'],replay_products=retained)
+            if actual!=x:raise Held('context inquiry outcome replay changed')
+            outcomes.append(trail)
         else:
             old=x['question']; axes=tuple(old['axes']); grounds=tuple(map(exact_ref,old['grounds']))
             q=s._question(axes[-2:],grounds,F(*old['criterion']))
