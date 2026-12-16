@@ -1,0 +1,39 @@
+--- a/C73_RELATIONAL_POSITIONS.py
++++ b/C73_RELATIONAL_POSITIONS.py
+@@ -27,10 +27,34 @@
+     if family.state!='COMPLETE_BOUNDED_PRODUCT_HYPOTHESIS':
+         raise DiscoveryHold('incomplete terminal constitution')
+     names={b.opportunity:b.discovery.premise.gate for b in c.gates}
++    # Both operands were rebuilt by their incumbent owners above. Index only
++    # exact canonical immutable recipe/gate material. Historical states that
++    # differ in a gate outside this schedule still remain distinct values in
++    # the matching bucket; no coalescing of historical support.
++    from C67_MATERIAL_DISCOVERY import Recipe
++    from C69_CONTROL_CONSTITUTION import GateRule
++    from C72_HISTORICAL_FORMATION import State
++    def canonical_recipes(rows):
++        return type(rows) is tuple and all(type(r) is Recipe and type(r.practice) is str
++            and type(r.resource) is str and type(r.uses) is int and type(r.yields) is int for r in rows)
++    def canonical_rules(rows):
++        return type(rows) is tuple and all(type(k) is str and type(v) is GateRule
++            and type(v.coalitions) is tuple and all(type(a) is tuple and
++            all(type(x) is str for x in a) for a in v.coalitions) for k,v in rows)
++    indexed=all(type(s) is State and canonical_recipes(s.recipes) and canonical_rules(s.rules)
++        and set(names.values())<=dict(s.rules).keys() for s in possible)
++    indexed=indexed and all(canonical_recipes(x.recipes) and canonical_rules(x.rules)
++        and tuple(k for k,_ in x.rules)==tuple(names) for x in family.cases)
++    if indexed:
++        by_law={}
++        for s in possible:
++            rules=dict(s.rules); key=(s.recipes,tuple((k,rules[g]) for k,g in names.items()))
++            by_law.setdefault(key,[]).append(s)
+     out=[]; covered=set()
+     for case in family.cases:
+-        matches=tuple(s for s in possible if s.recipes==case.recipes and all(
+-            dict(s.rules)[names[k]]==v for k,v in case.rules))
++        matches=(tuple(by_law.get((case.recipes,case.rules),())) if indexed else
++            tuple(s for s in possible if s.recipes==case.recipes and all(
++                dict(s.rules)[names[k]]==v for k,v in case.rules)))
+         if matches:out.append((case,matches));covered.update(matches)
+     if covered!=set(possible):raise DiscoveryHold('lost terminal historical alternative')
+     return tuple(out)
