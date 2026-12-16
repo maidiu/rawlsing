@@ -1,0 +1,70 @@
+{
+  "schema": "A114_NATIVE_UNION_VERIFICATION@1",
+  "candidate_code": "0881a0fa73f31fbdf252dc45bf0eebd23145941d",
+  "candidate_tree": "42c937e4989b17b3658bd53463eff987f6c19c73",
+  "manifest_blob": "570c9f2874536291a8b071ed807646fa5c4638e0",
+  "native_base": "f66d102ff09d76b6a125307e775669222b363b1a",
+  "prospective_tree": "84a3f21e447013720e57b940ff839b04db68c5c2",
+  "overlay_tree": "8e0184d7988c05292994b4527c18bc000740df07",
+  "counts": {
+    "PROPOSE_ADD_REQUIRES_OWNER_REVIEW": 546,
+    "PROPOSE_REPLACE_REQUIRES_OWNER_REVIEW": 30,
+    "KEEP_IDENTICAL": 46
+  },
+  "payload": {
+    "python": 649,
+    "package_data": 27,
+    "detached_python": 338,
+    "preserved_native_python": 311,
+    "total": 676
+  },
+  "binding": {
+    "native_conflicts": 7,
+    "union_conflicts": 8,
+    "new_graft_conflicts": 1,
+    "re_evaluated_not_repinned": true
+  },
+  "native_metadata_override_blob": "60952d42d92832fcd09dcb992b7013e0d9c30b7b",
+  "wheel": {
+    "wheel": "rawlsing_pyat_cei_candidate-0.0.113-py3-none-any.whl",
+    "wheel_bytes": 3393461,
+    "wheel_sha256": "b20b656a4f4b09d5992ad92ab3a96ec980bf3c4aa2c6e8d593da7ac9787e8662",
+    "wheel_entries": 680,
+    "python": 649,
+    "package_data": 27,
+    "dist_info": 4,
+    "command": "python -m pip wheel --no-deps --no-build-isolation -w /private/tmp/native_union_a114b_wheel /private/tmp/native_union_a114b",
+    "native_source": "git archive 84a3f21e447013720e57b940ff839b04db68c5c2"
+  },
+  "source_execution": {
+    "candidate_commit": "3d15f4d4edfe9a8263cbb84fb920cd19f416a9db",
+    "candidate_tree": "055dd1dd82520e902b26fcc5bcabb25f7f09b7c1",
+    "manifest_blob": "b180bfea17d99ae5f29bfb7f8c98805911d6bb8d",
+    "pins": 622,
+    "passed": 1472,
+    "skipped": 2,
+    "failed": 0,
+    "error": 0,
+    "unique_nodes": 1474,
+    "wall_seconds": 1080.157,
+    "batch_count": 12,
+    "scope": "full source suite ran at production commit 3d15f4d; final 0881a0 changes only test_U01 path lookup for installed layout; production UNIVERSAL_EVIDENCE_INTERFACE unchanged",
+    "skips": [
+      "B133 incumbent endpoint transport detached",
+      "known C83 authentic-excerpt skip"
+    ]
+  },
+  "universal_execution": {
+    "source_test": "U01 test file 8 passed at final 0881a0; 8 passed 0.29s",
+    "installed_test": "U01 test 8 passed 0.42s against final union wheel 0.0.113",
+    "installed_imports": [
+      "UNIVERSAL_EVIDENCE_INTERFACE",
+      "C67_MATERIAL_DISCOVERY",
+      "mastra.field",
+      "C117_COMPOUND_FORMATION_INQUIRY",
+      "B145_CONCEPTUAL_TRANSPORT"
+    ],
+    "scope": "generated heterogeneous archival/institutional/material/oral evidence; no original-source right claim"
+  },
+  "scope": "DETACHED_SOURCE_AND_SCRATCH_UNION_ONLY__NO_NATIVE_REF_WRITE__NO_ORIGINAL_SOURCE_OR_ACTOR_RIGHT"
+}
