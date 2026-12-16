@@ -360,6 +360,19 @@ def step(study, proposer, *, history=(), scan_budget=24, max_signals=12,
     return dict(body,id=digest(body))
 
 
+def _enabled_scan(record,options):
+    """Unsearched disabled scopes remain unsearched, not executable work."""
+    origin=record["origin"]
+    if options.get("scan_budget",24) and any(v[2] for v in origin["coverage"]):
+        return True
+    if options.get("bridge_budget",8) and origin["bridge_coverage"]["remaining"]:
+        return True
+    if options.get("higher_budget",8) and (record["solicitation"]["scan_deferred"]
+            or any(v["remaining"] for v in origin["higher_coverage"])):
+        return True
+    return False
+
+
 def pursue(study, proposer, *, rounds, history=(), authorized_offers=(),
            issuer=None, jobs=0, checkpoint=None, **options):
     """Bounded continuing inquiry on the same Study; no new evidence owner.
@@ -383,6 +396,15 @@ def pursue(study, proposer, *, rounds, history=(), authorized_offers=(),
         choice=record["inquiry_selection"]
         request=choice["request"]
         if request is None:
+            # A waiting solicitation must not busy-loop on deliberately disabled
+            # scans, even though their unsearched scope remains in the record.
+            if (record["solicitation"]["waiting_remaining"]
+                    and not record["solicitation"]["ready_remaining"]
+                    and not record["operational_revision"]
+                    and not _enabled_scan(record,options)
+                    and not (options.get("reopen_budget",2) and record["research_portfolio"]["remaining"])):
+                stop="SOLICITATION_WAITING_FOR_CHANGED_GROUNDS"
+                break
             if (not record["operational_revision"] and not record["origin"]["remaining"]
                     and not record["research_portfolio"]["remaining"]
                     and not record["solicitation"]["ready_remaining"]
