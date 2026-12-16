@@ -36,16 +36,19 @@ class ScopedAssociation:
 
 def _relation(joint,empirical,proposals,accepted,admitted):
     from B142_FORMATION_ASSOCIATIONS import Association,compile_relation
-    require(type(accepted) is tuple and all(type(x) is ScopedAssociation and x.joint==joint
-                and type(x.association) is Association for x in accepted),
+    require(type(joint) is JointProposal and type(admitted) is tuple and type(accepted) is tuple
+            and all(type(x) is ScopedAssociation and type(x.joint) is JointProposal
+                    and x.joint==joint and type(x.association) is Association for x in accepted),
             'unbound compound association scope')
     # Only exact independently admitted scoped edges become admitted to
     # B's generic relation compiler. Missing scope admission is explicit
     # unadmitted, not deletion of the material or other edges.
+    live=tuple(x for x in admitted if type(x) is ScopedAssociation and type(x.joint) is JointProposal
+                and x.joint==joint and type(x.association) is Association)
     return compile_relation(tuple(r['id'] for r in empirical['rivals']),
                             tuple(key(p.packet) for p in proposals),joint.associations,
                             tuple(x.association for x in accepted),
-                            admitted=tuple(x.association for x in accepted if x in admitted))
+                            admitted=tuple(x.association for x in accepted if x in live))
 
 
 def _prompt(cut,parent,field,discovery,signals,frozen,assessment,_material_context,normalized=False):

@@ -168,6 +168,64 @@ def test_actual_frozen_science_constructs_two_independent_material_continuations
     assert all(b.local.profiles[i].witnesses[k].episode==v.episode
                for v in b.episodes for i,ks in v.profile_witnesses for k in ks)
     assert len(material_calls)==2 and s.calls==1 and later.calls==0
+    # Normalized scientific/formation incidence: two explanations can
+    # refer to one independently possible material formation, with one
+    # explanation also linked to a second physical edit. Use the richer
+    # predecessor so both distinct later courses have staffed witnesses.
+    from C117_COMPOUND_FORMATION_INQUIRY import ScopedAssociation
+    from C115_BECOMING_FORMATIONS import key
+    normal_plan=replace(next_plan,normalized=True)
+    normal_calls=[];normal_bank=[]
+    def normal_transport(q):
+        x=json.loads(q['prompt'].split('\nPacket:\n',1)[1])
+        assert x['material']['parent']==ids[1] and 'associations' in x['output_contract']
+        rs=[r['id'] for r in x['empirical']['frozen_rivals']]
+        normal_calls.append(tuple(rs))
+        return dict(text=json.dumps(dict(formations=[
+            dict(name=n,edit=decode(p.packet)) for n,p in zip(('F1','F2'),by_parent[ids[1]].proposals)],
+            associations=[dict(rival_id=rs[i],formation_name=n,rationale='independent modeled explanation '+str(i)+' '+n)
+                          for i,n in ((0,'F1'),(1,'F1'),(0,'F2'))])),
+                    model='generated-test-transport',usage=None)
+    normal_model=ModelProposer(normal_transport,model='fixture',provider='test',series='C153-normal',
+        authorize=lambda d:'generated-only-material-decision',receipt_sink=normal_bank.append,max_calls=1)
+    n_ad=(*all_ad,normal_plan)
+    n=originate(s,normal_plan,normal_model,admitted=n_ad)
+    nj=next(x.joint for x in n.opportunities if x.parent==ids[1])
+    assert nj.normalized and not nj.rivals and len(nj.formations)==2 and len(nj.associations)==3
+    assert tuple(p.packet for _,p in nj.formations)==tuple(p.packet for p in second_req.stage.proposals)
+    assert all(not x.warrant for x in nj.associations)
+    assert all(not p.warrant for _,p in nj.formations)
+    grants=tuple(ScopedAssociation(nj,replace(x,warrant='independently admitted scoped account'))
+                 for x in nj.associations)
+    nr=replace(second_req,origin=normal_plan,joint=nj,accepted_associations=grants)
+    n_ad=(*n_ad,nj,nr,*grants)
+    out=screened_read(s,later,second_f,nr,admitted=n_ad,entrances=entrances)
+    f1,f2=(key(p.packet) for _,p in nj.formations)
+    r1,r2=normal_calls[0]
+    assert len(out.screened.formations)==2 and len(out.screened.accounts)==3
+    assert out.screened.relation.unsearched==((r2,f2),) and not out.screened.relation.unadmitted
+    assert out.screened.empirical==b.screened.empirical
+    assert out.screened.episodes==b.screened.episodes
+    assert len(out.episodes)==len(b.episodes)
+    def physical(x):
+        return tuple((v.episode,v.scope,v.proposal_id,v.independent_material_status,
+                      v.independent_material_evaluation,v.recipe_state,v.profile_witnesses,v.material_history)
+                     for v in x.episodes)
+    assert physical(out)==physical(b)
+    assert all(v.rival_id is v.empirical_status is v.compound_status is None for v in out.episodes)
+    assert any(v.proposal_id==f1 and v.profile_witnesses and len(v.accounts)==2 for v in out.episodes)
+    assert any(v.proposal_id==f2 and v.profile_witnesses and len(v.accounts)==1 for v in out.episodes)
+    assert all(tuple(x[0].rival_id for x in v.accounts)==(r1,r2) for v in out.episodes if v.proposal_id==f1)
+    assert all(v.unsearched_rivals==(r2,) for v in out.episodes if v.proposal_id==f2)
+    # Revoking one scoped account leaves material alternatives, all local
+    # profile evidence and the other accounts unchanged.
+    revoked_ad=tuple(x for x in n_ad if x!=grants[0])
+    revoked=screened_read(s,later,second_f,nr,admitted=revoked_ad,entrances=entrances)
+    assert physical(revoked)==physical(out)
+    assert len(revoked.screened.accounts)==2 and revoked.screened.relation.unadmitted==((r1,f1),)
+    assert all(v.unadmitted_rivals==(r1,) for v in revoked.episodes if v.proposal_id==f1)
+    assert normal_model.attempts==1 and len(normal_calls)==1
+    assert out.selected is out.probability is out.actor_state_transition is None
     # Same earlier material episode, Study, science and proposal menu,
     # independently challenged parent context. The new callback must see
     # the contradiction and can change future material edits only.

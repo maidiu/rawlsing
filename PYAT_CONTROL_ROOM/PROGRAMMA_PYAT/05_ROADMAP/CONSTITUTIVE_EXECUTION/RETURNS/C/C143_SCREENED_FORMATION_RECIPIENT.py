@@ -81,11 +81,14 @@ def _account_index(screened):
         require(not getattr(screened,'formations',()) and not getattr(screened,'accounts',()),
                 'mixed compound recipient grammar')
         return screened.rivals,{}
-    require(not screened.rivals,'mixed normalized and legacy recipient reports')
+    from B142_FORMATION_ASSOCIATIONS import Relation
+    from C117_COMPOUND_FORMATION_INQUIRY import compound_status
+    require(type(relation) is Relation and not screened.rivals,'mixed normalized and legacy recipient reports')
     forms=screened.formations
     by_id={f['material_id']:f for f in forms}
     science={r['id']:r for r in screened.empirical['rivals']}
-    require(len(by_id)==len(forms) and len(science)==len(screened.empirical['rivals']),
+    require(len(by_id)==len(forms) and len(science)==len(screened.empirical['rivals'])
+            and tuple(by_id)==relation.material_ids and tuple(science)==relation.rival_ids,
             'duplicate normalized compound report identity')
     expected={(r,m) for r in science for m in by_id}
     offered=tuple((e.rival_id,e.material_id) for e in relation.edges)
@@ -98,7 +101,8 @@ def _account_index(screened):
     for edge,account in zip(relation.edges,screened.accounts):
         rid,mid=edge.rival_id,edge.material_id
         require(account['association']==edge and account['empirical_id']==rid and account['material_id']==mid
-                and account['empirical']==science[rid],
+                and account['empirical']==science[rid]
+                and account['joint']==compound_status(science[rid]['status'],by_id[mid]['material'],by_id[mid]['recipe']),
                 'changed actual account-to-formation reference')
         rows[mid][0].append((edge,science[rid]['status'],account['joint']))
     for rid,mid in unsearched:rows[mid][1].append(rid)
