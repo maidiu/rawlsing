@@ -46,6 +46,7 @@ class JointOrigin:
 class HistoricalCompatibility:
     rows: tuple[JointOrigin, ...]
     warrant: str  # exhaustive modeled joint terminal support, not synchronized actual paths
+    derivation: object | None = None  # exact C89 independently admitted inverse discovery
 
 
 @dataclass(frozen=True)
@@ -142,6 +143,19 @@ def _conjoin(rows, as_of):
                    admission_known_at=max(a.admission_known_at for a in rows))
 
 
+def origin_domains(components,choices):
+    domains=[]
+    for component,m in zip(components,choices):
+        points=[]
+        for scope,(_,hist) in m.items():
+            if type(component.terminal) is LineageTerminalIntent:
+                points.extend(OriginChoice(scope,o.lineage,s) for o in hist for s in o.terminal_states)
+            else:points.extend(OriginChoice(scope,None,s) for s in hist)
+        if len(set(points))!=len(points):raise DiscoveryHold('aliased local historical origin')
+        domains.append(tuple(points))
+    return tuple(domains)
+
+
 def compose(intent, *, admitted, history_limits=None, constitution_limits=None, budget=4096,
             lineage_limits=None, historical_budget=65536):
     from dataclasses import replace
@@ -187,14 +201,10 @@ def compose(intent, *, admitted, history_limits=None, constitution_limits=None, 
     joint_support={}
     if relation is not None:
         if len(relation.rows)>historical_budget:return Joined(intent,(),'UNSEARCHED')
-        domains=[]
-        for component,m in zip(intent.components,choices):
-            points=set()
-            for scope,(_,hist) in m.items():
-                if type(component.terminal) is LineageTerminalIntent:
-                    points.update(OriginChoice(scope,o.lineage,s) for o in hist for s in o.terminal_states)
-                else:points.update(OriginChoice(scope,None,s) for s in hist)
-            domains.append(points)
+        domains=origin_domains(intent.components,choices)
+        if relation.derivation is not None:
+            from C89_JOINT_HISTORY_DISCOVERY import verify
+            verify(relation,intent.components,domains,admitted=admitted)
         if len(set(relation.rows))!=len(relation.rows) or any(type(row) is not JointOrigin
                 or len(row.choices)!=len(choices) or any(type(q) is not OriginChoice or q not in points
                 for q,points in zip(row.choices,domains)) for row in relation.rows):

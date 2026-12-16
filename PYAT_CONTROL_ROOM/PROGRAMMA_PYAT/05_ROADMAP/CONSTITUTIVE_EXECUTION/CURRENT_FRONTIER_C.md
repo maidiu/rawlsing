@@ -1,4 +1,4 @@
-# CURRENT FRONTIER C — CONTINUING R4.1 / C88
+# CURRENT FRONTIER C — CONTINUING R4.1 / C89
 2026-12-15 | Principal-selected continuing C lane. [C01–54 exact predecessor frontier](https://github.com/maidiu/rawlsing/blob/8223edcfc3e0463831dab9c2c16a87d8250e9b82/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/CURRENT_FRONTIER_C.md); all earlier receipts and adverse evidence conserved.
 
 ## Actual common and independent receiving
@@ -119,3 +119,6 @@ MY STATE: CONTINUE.
 
 ## C88 — explicit joint lineage compatibility
 [Receipt](RETURNS/C/C88_RECEIPT.md). Exact C74 joint origin relation on scope/lineage/state, not marginal product; shared Field compiled once with correlated historical origins; C70 dependency retained. 41 combined bounded tests pass 10.83s, three native courts excluded. Native/official/independent NOT_RUN. Next C89 inverse joint historical compatibility discovery with evidence and exact finite support.
+
+## C89 — inverse joint terminal compatibility
+[Receipt](RETURNS/C/C89_RECEIPT.md). Exact bounded natural join of independently admitted dated co-lineage/gross reproduction/authorization features; C74 live replay and C70 live dependencies; 44 actual combined bounded passes 10.97s. Three native courts excluded; official/native/independent NOT_RUN. Next C90 interior joint trajectory support; terminal agreement alone is insufficient.
