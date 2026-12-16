@@ -74,7 +74,7 @@ def _read_native_csv(path):
             raise ValueError("native CSV NUL")
         keys = tuple(k for k in _CSV_LINK_KEYS if k in header)
         positions = tuple(header.index(k) for k in keys)
-        lexical = []
+        lexical_rows = []
         count = 0
         for row in reader:
             if not row:
@@ -83,9 +83,25 @@ def _read_native_csv(path):
                 raise ValueError("native CSV row width")
             if any("\x00" in v for v in row):
                 raise ValueError("native CSV NUL")
-            lexical.append(tuple(row[i] for i in positions))
+            lexical_rows.append(tuple(row))
             count += 1
-    frame = pd.read_csv(path, converters={k: str for k in keys}, index_col=False)
+    # Independently parse every raw record with a no-NA pandas reader. This
+    # must agree cell-for-cell with the streaming lexical rows before keys may
+    # be converted; a shifted/misaligned parser result is refused rather than
+    # repaired by overwriting its linkage columns.
+    lexical_frame = pd.read_csv(
+        path, dtype=str, keep_default_na=False, na_filter=False,
+        index_col=False, encoding="utf-8-sig",
+    )
+    if (list(lexical_frame.columns) != header or len(lexical_frame) != count
+            or not lexical_frame.index.equals(pd.RangeIndex(count))):
+        raise ValueError("native CSV record identity differs from parser")
+    parsed_rows = tuple(tuple(str(value) for value in row)
+                        for row in lexical_frame.itertuples(index=False, name=None))
+    if parsed_rows != tuple(lexical_rows):
+        raise ValueError("native CSV record identity differs from parser")
+    frame = pd.read_csv(path, converters={k: str for k in keys}, index_col=False,
+                        encoding="utf-8-sig")
     if list(frame.columns) != header or len(frame) != count or not frame.index.equals(pd.RangeIndex(count)):
         raise ValueError("native CSV record identity differs from parser")
     if keys:
@@ -93,7 +109,8 @@ def _read_native_csv(path):
         # Pandas 3 applies default NA inference inside converters, turning
         # the literal token NA into missing and empty cells into NaN; exact
         # source tokens must not be lost before _linkage_token conversion.
-        expected = tuple(tuple(_linkage_token(token) for token in row) for row in lexical)
+        expected = tuple(tuple(_linkage_token(row[i]) for i in positions)
+                         for row in lexical_rows)
         for index, key in enumerate(keys):
             # Explicit object storage prevents nullable integers being coerced
             # to binary64 even after exact conversion from their source tokens.

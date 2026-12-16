@@ -34,10 +34,11 @@ def test_exact_manifest_bytes_are_parsed_despite_path_replacement(tmp_path,monke
     monkeypatch.setattr(pd,'read_csv',substitute)
     pack=NativePack(tmp_path);first=pack.select('EPR',{'gwid':1},year=2002)
     assert first['rows'][0]['values']['status']=='before'
-    assert first['sha256']==rows[0]['sha256'] and len(calls)==1
+    assert first['sha256']==rows[0]['sha256'] and calls and set(calls)=={calls[0]}
     assert calls[0]!=path and not calls[0].exists()
+    count=len(calls)
     # Existing verified snapshot is reusable at the earlier pinned release.
-    assert pack.select('EPR',{'gwid':1},year=2002)==first and len(calls)==1
+    assert pack.select('EPR',{'gwid':1},year=2002)==first and len(calls)==count
     # A new snapshot cannot claim the changed bytes under the old manifest.
     with pytest.raises(ValueError,match='source file differs from manifest'):
         NativePack(tmp_path).select('EPR',{'gwid':1},year=2002)

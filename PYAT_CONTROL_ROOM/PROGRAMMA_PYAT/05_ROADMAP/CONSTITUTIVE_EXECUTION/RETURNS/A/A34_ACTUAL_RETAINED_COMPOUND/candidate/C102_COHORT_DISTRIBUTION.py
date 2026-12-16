@@ -207,7 +207,8 @@ def _same_inquiry(current, expected):
             and current.unresolved_pair == expected.unresolved_pair
             and current.checks == expected.checks
             and current.state == expected.state
-            and current.selected is None and current.probability is None)
+            and current.selected is None and current.probability is None
+            and expected.selected is None and expected.probability is None)
 
 
 def receive_offer(study, request, expected, offer, *, admitted, issuer=None,

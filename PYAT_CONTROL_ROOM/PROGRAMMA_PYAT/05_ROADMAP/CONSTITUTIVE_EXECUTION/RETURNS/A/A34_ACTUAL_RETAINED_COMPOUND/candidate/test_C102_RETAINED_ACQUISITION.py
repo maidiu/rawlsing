@@ -8,7 +8,9 @@ from rawlsing_next.pre553_issued_workload import WorkloadAdmissionError
 from C35_TARGET_FAMILY import capture
 from C67_MATERIAL_DISCOVERY import DiscoveryHold
 from C75_PARTICIPATION_BRIDGE import prepare as bridge_prepare, read as bridge_read
-from C80_COMMON_COHORT_CONTRAST import Query, Comparison, AcquisitionOffer
+from C80_COMMON_COHORT_CONTRAST import (Query, Comparison, AcquisitionOffer,
+    AcquisitionOffer as C80AcquisitionOffer, read as c80_read,
+    receive_offer as c80_receive_offer)
 from C94_SITUATED_REPRODUCTION import (
     prepare as courses, receive as course_receive, dependencies as course_dependencies,
 )
@@ -96,7 +98,15 @@ def test_actual_c102_discriminant_acquires_revises_and_reenters(tmp_path):
     forged = replace(before, laws=before.laws[:-1])
     with pytest.raises(DiscoveryHold, match='changed cohort distribution inquiry'):
         receive_offer(owner, request, forged, offer,
-                      admitted=(*bound, forged), issuer=issuer, jobs=1)
+                      admitted=(*bound, forged), issuer=forbidden, jobs=1)
+    for forged in (replace(before, selected='forged'),
+                   replace(before, probability='0.5'),
+                   replace(before, selected='forged', probability='0.5')):
+        with pytest.raises(DiscoveryHold, match='changed cohort distribution inquiry'):
+            receive_offer(owner, request, forged, offer,
+                          admitted=(*admitted, forged, offer),
+                          issuer=forbidden, jobs=1)
+    assert not calls and owner.calls == 0
     revoked = tuple(x for x in bound if x is not conditions[0])
     with pytest.raises(DiscoveryHold):
         receive_offer(owner, request, before, offer,
@@ -154,3 +164,68 @@ def test_actual_c102_retained_offer_without_fresh_issue(tmp_path):
     assert receipt.fresh == 0 and owner.calls == 0
     after, _, _, _ = problem(owner)
     assert len(before.laws) == 9 and len(after.laws) == 1 and after.packages == ((),)
+
+
+def test_actual_c102_issuer_partial_failure_and_mutation_custody(tmp_path):
+    economy, owner = retained_study(tmp_path)
+    before, request, admitted, _ = problem(owner)
+    offer = AcquisitionOffer(('Y', 'P'), tuple('XWYP'),
+                             'adversarial generated custody issuer')
+    bound = (*admitted, before, offer)
+    snapshot = capture(owner)
+    products = tuple(owner.acquired)
+    panels = dict(owner.panels)
+
+    def failing(axes):
+        raise RuntimeError('issuer failed before returning evidence')
+
+    with pytest.raises(RuntimeError, match='issuer failed'):
+        receive_offer(owner, request, before, offer, admitted=bound,
+                      issuer=failing, jobs=1)
+    assert owner.calls == 0 and capture(owner) == snapshot
+    assert owner.acquired == list(products) and owner.panels == panels
+
+    def mutating(axes):
+        owner.meanings['Y'] = replace(owner.meanings['Y'], edition='mutated-during-c102')
+        return fixture.issue_followup(economy, targets=axes)[0]
+
+    with pytest.raises(DiscoveryHold, match='changed Study custody during cohort acquisition'):
+        receive_offer(owner, request, before, offer, admitted=bound,
+                      issuer=mutating, jobs=1)
+    # External issuance is not claimed rolled back; custodial receipt is refused.
+    assert owner.calls == 1 and len(owner.acquired) == len(products) + 1
+    assert owner.meanings['Y'].edition == 'mutated-during-c102'
+
+
+def test_actual_c80_custody_partial_failure_and_issuer_mutation(tmp_path):
+    from test_D43_ACTUAL_COHORT_CONTINUATION import native_problem
+
+    economy, owner = retained_study(tmp_path)
+    comparison, admitted = native_problem(owner)
+    before = c80_read(owner, comparison, admitted=admitted)
+    assert before.state == 'COMPLETE_BOUNDED_COMMON_COHORT_SUPPORT'
+    offer = C80AcquisitionOffer(('Y', 'P'), tuple('XWYP'),
+                                'c80 partial failure and mutation adversary')
+    bound = (*admitted, before, offer)
+    snapshot = capture(owner)
+    products = tuple(owner.acquired)
+    panels = dict(owner.panels)
+
+    def failing(axes):
+        raise RuntimeError('c80 issuer failed before evidence')
+
+    with pytest.raises(RuntimeError, match='c80 issuer failed'):
+        c80_receive_offer(owner, comparison, before, offer, admitted=bound,
+                          issuer=failing, jobs=1)
+    assert owner.calls == 0 and capture(owner) == snapshot
+    assert owner.acquired == list(products) and owner.panels == panels
+
+    def mutating(axes):
+        owner.meanings['Y'] = replace(owner.meanings['Y'], edition='mutated-during-c80')
+        return fixture.issue_followup(economy, targets=axes)[0]
+
+    with pytest.raises(DiscoveryHold, match='changed Study custody during consequence acquisition'):
+        c80_receive_offer(owner, comparison, before, offer, admitted=bound,
+                          issuer=mutating, jobs=1)
+    assert owner.calls == 1 and len(owner.acquired) == len(products) + 1
+    assert owner.meanings['Y'].edition == 'mutated-during-c80'
