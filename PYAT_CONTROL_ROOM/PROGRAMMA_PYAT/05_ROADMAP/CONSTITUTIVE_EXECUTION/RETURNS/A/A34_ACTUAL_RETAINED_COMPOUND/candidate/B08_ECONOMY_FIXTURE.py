@@ -28,7 +28,7 @@ class Resolver:
         if ref!=self.record.decision_ref or self.record.scope!='TEST_ONLY_SOURCEFREE': raise ValueError('outside generated fixture')
         return self.record
 
-def acquire(tmp_path, mode=False, *, edition_suffix=""):
+def acquire(tmp_path, mode=False, *, edition_suffix="", generated_rows=None):
     missing=mode=='MISSING'; tag='B08-ECONOMY-GENERATED-'+('OPPOSED' if mode=='OPPOSED' else 'MISSING' if missing else 'ALIGNED')+edition_suffix; fx=_fixture(tag); p=fx['projection']; names=('X','W','Y','Z','P','Q','A','B')
     # Same parity construction as inherited R16; distinct risk set S for third joint.
     vals=[]
@@ -39,9 +39,19 @@ def acquire(tmp_path, mode=False, *, edition_suffix=""):
         # count unchanged. Y and P now disagree for every respondent.
         for row in vals: row[4:6]=[str(1-int(v)) for v in row[4:6]]
     if missing: vals[0][4]=None  # known eligible missing property value
+    if generated_rows is not None:
+        # Test-only physical fixture with explicitly generated complete rows.
+        # Preserve all incumbent issuer, carrier, I03, S04 and read guards.
+        if (mode or type(generated_rows) is not tuple or not generated_rows
+                or len(generated_rows)>2048
+                or any(type(r) is not tuple or len(r)!=len(names)
+                       or any(type(v) is not int or v not in (0,1) for v in r)
+                       for r in generated_rows)):
+            raise ValueError("bounded generated binary physical rows required")
+        vals=[list(map(str,r))+['A'] for r in generated_rows]
     qs=tuple(replace(p.questions[0],native_question_ref=_ref('QUESTION_NATIVE','B05-'+q)) for q in names)
     refs={q:b.native_question_ref for q,b in zip(names,qs)}
-    people=tuple(replace(p.respondents[0],respondent_key=f'R{i}',source_native_respondent_key_ref_or_typed_absence=_ref('SOURCE_RESPONDENT',f'{tag}-R{i}')) for i in range(16))
+    people=tuple(replace(p.respondents[0],respondent_key=f'R{i}',source_native_respondent_key_ref_or_typed_absence=_ref('SOURCE_RESPONDENT',f'{tag}-R{i}')) for i in range(len(vals)))
     risks={s:_ref('RISK_SET',tag+'-'+s) for s in ('R','S')}
     route=[]
     for s in risks:
@@ -55,7 +65,7 @@ def acquire(tmp_path, mode=False, *, edition_suffix=""):
         rules.append(ResponseSlotRule(PhysicalSlot(i,q),b,tuple(ResponseValueRule(physical_value_binding_key(v,PhysicalMissingState.OBSERVED_STORAGE_VALUE),'SUBSTANTIVE_RESPONSE',(occ,),v,fx['projection'].response_slots[0].values[0].transform_authority_ref) for v in ('0','1'))+(ResponseValueRule(physical_value_binding_key(None,PhysicalMissingState.SYSTEM_MISSING),'MISSING',(occ,)),)))
     pp=replace(p,respondents=people,row_bindings=tuple(RowRespondentBinding(i+1,r.ref) for i,r in enumerate(people)),questions=qs,response_slots=tuple(rules),routing=tuple(route),coordinate_slots=(replace(p.coordinate_slots[0],slot=PhysicalSlot(9,'G')),),weight_slots=())
     var=tuple(PhysicalVariable(i,n,None,n,{},(),{}, {}) for i,n in enumerate((*names,'G'),1))
-    inc=replace(fx['incidence'],row_count=16,variables=var,_frame=pd.DataFrame(vals,columns=(*names,'G')),file_metadata={'contract_schema':PHYSICAL_METADATA_CONTRACT,'raw_layout_declarations':{},'normalized_geometry':{},'display_metadata':{},'decoder_identity':{'fixture':tag}})
+    inc=replace(fx['incidence'],row_count=len(vals),variables=var,_frame=pd.DataFrame(vals,columns=(*names,'G')),file_metadata={'contract_schema':PHYSICAL_METADATA_CONTRACT,'raw_layout_declarations':{},'normalized_geometry':{},'display_metadata':{},'decoder_identity':{'fixture':tag}})
     src={**fx,'qrefs':refs,'respondents':{r.respondent_key:r for r in people},'risk_refs':risks};qa=_query_authority(tag);predicate=_branch_predicate(src,qa,tag=tag)
     specs=[_query(src,qa,predicate,targets,risk=s,tag=tag+str(i)) for i,(targets,s) in enumerate([(('X','W','Y','Z'),'R'),(('X','W','P','Q'),'R'),(('X','W','A','B'),'S')])]
     cat=RuntimeObjectCatalog((*fx['authorities'],qa),(predicate,),tuple(specs),())

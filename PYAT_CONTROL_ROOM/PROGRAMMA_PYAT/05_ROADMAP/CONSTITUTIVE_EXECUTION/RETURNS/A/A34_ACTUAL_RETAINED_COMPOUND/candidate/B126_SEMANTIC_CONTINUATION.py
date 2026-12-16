@@ -186,6 +186,11 @@ def _reopen(study, previous, cut):
     if previous["basis"]!=digest(cut["basis"]) or any(
         cut["meanings"].get(a)!=pin for a,pin in previous["meanings"].items()):
         raise Held("historical study meaning or basis changed; explicit transfer required")
+    live={digest(p) for p in cut["pins"]}
+    if "source_pin_ids" not in previous:
+        raise Held("legacy inquiry checkpoint requires explicit migration")
+    if not set(previous["source_pin_ids"])<=live:
+        raise Held("historical retained scientific pin no longer present")
     raw=[{k:r[k] for k in ("name","account","grounds","claims","unmeasured")}
          for r in previous["active"]]
     signals=previous["active_signals"]
@@ -197,7 +202,8 @@ def _reopen(study, previous, cut):
 
 
 def step(study, proposer, *, history=(), scan_budget=24, max_signals=12,
-         authorized_offers=(), cell_budget=8192, timeout_ms=2000):
+         authorized_offers=(), cell_budget=8192, timeout_ms=2000,
+         bridge_budget=8):
     """One origin→abduction→falsification→revision step. Caller banks record.
 
     The explicitly supplied semantic callback receives JSON, not Study or
@@ -217,16 +223,20 @@ def step(study, proposer, *, history=(), scan_budget=24, max_signals=12,
                                cell_budget=cell_budget,timeout_ms=timeout_ms)
     else:
         reassessment=None
-    origins=originate(study,budget=scan_budget,max_cells=min(cell_budget,4096))
+    cursors=previous["origin"]["cursors"] if previous else None
+    origins=originate(study,budget=scan_budget,max_cells=min(cell_budget,4096),
+                      cursors=cursors,bridge_budget=bridge_budget)
     signals=origins["signals"][:max_signals]
     payload=dict(task="Originate or revise genuinely different relational accounts. "
         "These are measured descriptions, not causal or population warrants. "
+        "UNOBSERVED_BRIDGE margins are separately observed, never a joint or a correlation. "
         "Use exact response strings; preserve unmeasured mechanisms as conjectures. "
         "Propose at least two operationally different rivals or explicitly none.",
         roles={a:dict(meaning=study.meanings[a].meaning,
              edition=study.meanings[a].edition,ancestry=freeze(study.meanings[a].ancestry),
              states=list(cut["domains"][a])) for a in cut["domains"]},
         configurations=signals,previous_rivals=old,
+        historical_evidence_grade="PREVIOUS_PROPOSALS_RETESTED_NOT_AUTHENTICATED_PAST_OBSERVATIONS",
         previous_dispositions=None if reassessment is None else reassessment["rivals"],
         output_contract={"reason":"why these investigations matter or none",
           "rivals":[{"name":"short name","account":"relational mechanism conjecture",
@@ -251,6 +261,7 @@ def step(study, proposer, *, history=(), scan_budget=24, max_signals=12,
         raise Held("changed final inquiry grounds")
     body=_plain(dict(parent=parent,cut=cut["cut"],basis=digest(cut["basis"]),
         meanings=cut["meanings"],source_pins=freeze(cut["pins"]),
+        source_pin_ids=[digest(p) for p in cut["pins"]],
         origin=origins,proposal=compiled,active=active,active_signals=active_signals,
         retrospective=reassessment,assessment=assessment,
         operational_revision=sorted(r["operational_signature"] for r in old)
@@ -284,7 +295,7 @@ def pursue(study, proposer, *, rounds, history=(), authorized_offers=(),
         if i+1==rounds:
             break
         if request is None:
-            if not record["operational_revision"]:
+            if not record["operational_revision"] and not record["origin"]["remaining"]:
                 stop="NO_NEW_DISCRIMINANT_OR_REVISION_IN_BOUNDED_SEARCH"
                 break
             continue  # permit semantic revision without new evidence

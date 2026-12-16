@@ -34,8 +34,10 @@ def test_actual_study_semantic_science_method_and_revocation(tmp_path):
         return json.dumps(packet(signal, x["roles"][axis]["states"]))
 
     result = s.pursue_semantic_science(proposer, rounds=3, scan_budget=8)
-    assert len(result["history"]) == 2
-    assert result["stop"] == "NO_NEW_DISCRIMINANT_OR_REVISION_IN_BOUNDED_SEARCH"
+    assert len(result["history"]) == 3
+    assert result["stop"] == "ROUND_LIMIT"
+    assert sum(row["origin"]["attempted"] for row in result["history"]) == 24
+    assert all(row["origin"]["remaining"] > 0 for row in result["history"])
     assert prompts[1]["previous_dispositions"]
     assert all(a["grade"] == "OBSERVED_FULL_CASE_DESCRIPTIVE_ONLY" and a["observed_n"] == 16
                and a["request"] is None for row in result["history"]

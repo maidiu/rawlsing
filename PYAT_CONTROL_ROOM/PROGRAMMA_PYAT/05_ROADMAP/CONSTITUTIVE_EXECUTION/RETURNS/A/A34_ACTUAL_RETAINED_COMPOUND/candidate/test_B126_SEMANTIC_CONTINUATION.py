@@ -46,8 +46,10 @@ def test_real_retained_semantic_cycle_and_resistance(tmp_path):
         axis=signal["scope"][0]
         return json.dumps(packet(signal,axis,x["roles"][axis]["states"]))
     result=pursue(s,proposer,rounds=3,scan_budget=8)
-    assert len(result["history"])==2
-    assert result["stop"]=="NO_NEW_DISCRIMINANT_OR_REVISION_IN_BOUNDED_SEARCH"
+    assert len(result["history"])==3
+    assert result["stop"]=="ROUND_LIMIT"
+    assert sum(r["origin"]["attempted"] for r in result["history"])==24
+    assert all(r["origin"]["remaining"]>0 for r in result["history"])
     assert prompts[1]["previous_dispositions"]
     for row in result["history"]:
         a=row["assessment"]

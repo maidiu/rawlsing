@@ -7,7 +7,7 @@ The semantic compiler accepts hypotheses, not evidence.
 from dataclasses import fields, is_dataclass
 from fractions import Fraction as F
 from hashlib import sha256
-from itertools import combinations
+from itertools import combinations, islice
 from math import comb
 import json
 
@@ -65,25 +65,40 @@ def _scopes(panel, target_order, context_order):
 
 
 def originate(study, *, budget=24, max_targets=2, max_context=1,
-              max_cells=4096, max_comparisons=4096):
+              max_cells=4096, max_comparisons=4096, cursors=None,
+              bridge_budget=8):
     """Interleave target/context orders and retained panels; count every attempt.
 
     Single-block grouping is an exploratory stress test, not a declaration
     that all response states constitute one sociological concept.
     """
     if (any(type(x) is not int or x < 0 for x in
-            (budget, max_targets, max_context, max_cells, max_comparisons))
+            (budget, max_targets, max_context, max_cells, max_comparisons, bridge_budget))
             or not 1 <= max_targets <= 3 or max_context > 2
             or max_cells < 1):
         raise ValueError("bounded nominal discovery required")
     before = read_cut(study)
-    streams, total = {}, {}
-    for panel, *_ in before["pins"]:
+    prior=dict(cursors or {})
+    if any(type(k) is not str or type(v) is not int or v<0
+           for k,v in prior.items()):
+        raise ValueError("invalid bounded discovery cursors")
+    streams, total, start, keys = {}, {}, {}, {}
+    for pin in before["pins"]:
+        panel=pin[0]
+        # Measurement and interpretation identity, not the changing whole cut.
         for t in range(1, min(max_targets, len(panel)-1)+1):
             for c in range(min(max_context, len(panel)-t-1)+1):
                 key = panel, t, c
-                streams[key] = iter(_scopes(panel, t, c))
+                identity=digest(("nominal-profile-v2",pin,
+                    tuple(before["meanings"][a] for a in panel),t,c,
+                    max_cells,max_comparisons))
                 total[key] = len(panel)*comb(len(panel)-1,t)*comb(len(panel)-1-t,c)
+                offset=prior.get(identity,0)
+                if offset>total[key]:
+                    raise Held("scientific cursor exceeds search space")
+                keys[key],start[key]=identity,offset
+                if offset<total[key]:
+                    streams[key] = islice(_scopes(panel,t,c),offset,None)
     visited = dict.fromkeys(total, 0)
     signals, held = [], []
     while streams and sum(visited.values()) < budget:
@@ -136,14 +151,67 @@ def originate(study, *, budget=24, max_targets=2, max_context=1,
                 signals.append(evidence)
             if sum(visited.values()) == budget:
                 break
+    # Originate unobserved bridges without pretending the marginals are joints.
+    # Pairwise front is a bounded starting grammar, not full higher-order coverage.
+    bridge, bridge_info = _bridges(study,before,prior,bridge_budget)
+    signals.extend(bridge)
+    next_cursors={**prior,**{keys[k]:start[k]+visited[k] for k in total},
+                  bridge_info["identity"]:bridge_info["offset"]}
     if read_cut(study)["cut"] != before["cut"]:
         raise Held("discovery grounds changed")
-    signals.sort(key=lambda s: (bool(s["examples"]), bool(s["rare"]),
+    signals.sort(key=lambda s: (s.get("kind")=="UNOBSERVED_BRIDGE",
+        bool(s["examples"]), bool(s["rare"]),
         max((F(e["joint_tv"]) for e in s["examples"]), default=F()),
         s["cases"]), reverse=True)
     return dict(cut=before["cut"], signals=signals, held=held,
-                coverage=[(k,visited[k],n-visited[k]) for k,n in total.items()],
-                attempted=sum(visited.values()))
+                coverage=[(k,visited[k],n-start[k]-visited[k]) for k,n in total.items()],
+                attempted=sum(visited.values()),cursors=next_cursors,
+                bridge_coverage=bridge_info,
+                remaining=sum(n-start[k]-visited[k] for k,n in total.items())
+                    +bridge_info["remaining"])
+
+
+def _bridges(study, cut, prior, budget):
+    """Nominal cross-panel missing joint questions, no marginal multiplication."""
+    from collections import defaultdict
+    axes=tuple(a for a in study.refs if a in cut["domains"])
+    panels=tuple(p[0] for p in cut["pins"])
+    identity=digest(("nominal-bridge-v1",cut["pins"],cut["meanings"]))
+    size=comb(len(axes),2)
+    offset=prior.get(identity,0)
+    if offset>size:
+        raise Held("bridge cursor exceeds measured pair space")
+    rows_cache={}
+    signals=[]
+    attempted=0
+    def margin(axis):
+        panel=next(p for p in panels if axis in p)
+        if panel not in rows_cache:
+            rows_cache[panel]=study._scientific_panel(panel)
+        pin,rows=rows_cache[panel]
+        counts=defaultdict(int)
+        i=panel.index(axis)
+        for row,n in rows:
+            counts[row[i]]+=n
+        return dict(axis=axis,states=sorted(counts.items()),
+                    panel=list(panel),receipt=digest(pin))
+    for pair in islice(combinations(axes,2),offset,offset+budget):
+        attempted+=1
+        if any(set(pair)<=set(p) for p in panels):
+            continue
+        left,right=map(margin,pair)
+        if len(cut["domains"][pair[0]])<2 or len(cut["domains"][pair[1]])<2:
+            continue
+        e=dict(kind="UNOBSERVED_BRIDGE",panel=[],scope=list(pair),
+            concept=pair[0],targets=[pair[1]],contexts=[],
+            cases=cut["basis"].frame[1],examples=[],rare=[],
+            observed_margins=[left,right],
+            common_contexts=sorted(set(left["panel"]) & set(right["panel"])),
+            grade="TWO_RETAINED_MARGINS_JOINT_NOT_OBSERVED_OR_IDENTIFIED")
+        e["id"]=digest((cut["cut"],e))
+        signals.append(e)
+    return signals,dict(identity=identity,attempted=attempted,
+        offset=offset+attempted,remaining=size-offset-attempted)
 
 
 def _object(x, keys):
