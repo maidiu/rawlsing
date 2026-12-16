@@ -1,4 +1,4 @@
-# PYAT common effective candidate — A67
+# PYAT common effective candidate — A68
 
 One directly checkoutable detached source tree, not a separate product. Read CEI_EFFECTIVE_SOURCE.json for exact file identities and ../source_pins.json for reproduction. A57 seven postimages matched the incumbent expected Git hashes; A58 reconciled C62+D24 to one itinerary/course reader. A59 restores the existing history-to-recipient and retained-event query route omitted by A58's selected replay union, plus inherited directional contrast and material suffix equivalence.
 
@@ -37,3 +37,9 @@ rm -f "$old"
 ```
 
 The packaging metadata is provisional and has not been built or installed; dependency resolution, Python version range and complete runtime import closure have not been independently qualified. Existing tests use generated inputs only unless the competent owner expressly authorizes otherwise. The optional physical and priority dependencies do not grant any original-data permission. No alternate z3.py is injected; explicit test-only bridges remain source artifacts, not the default binding. No new source, science, world/actor issuer, product selection, production or protected receiving. Combined runtime NOT_RUN.
+
+## A68 — historical recipient, common-cohort consequence and continuation
+
+C75–84/C83R exact successor source and courts from 92644b5383eb19a8c1a218a055e92908d0978de0. C81 incorporates D34–37 in the incumbent C67/C69/C72/C74 owners; no parallel implementations. D31 actual @3 reentry 4 passes; D33 7 + 20 separately; D38 actual 196 at A67 plus its five patches; D44 actual C82 historical recipient and C81 differential 30/30 at its own exact pins. D43 actual acquired common-cohort consequences 2/2 on its exact cut; its test is now present, D32/D39/D42 separately pending exact patch convergence. All peer results are historical scoped execution, not A68 execution.
+
+Run C75–84 and D43 in the isolated candidate; C81 differential requires exact C80 preimages in C81_BASELINE_DIR, not another installed owner. C83 native retained continuation was NOT_RUN by C. Official dependency install, entire candidate and native selection NOT_RUN. C83 test-only rational bridge is not an alternate installed solver.

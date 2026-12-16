@@ -136,11 +136,30 @@ class GateBinding:
 
 
 @dataclass(frozen=True)
+class Filing:
+    key: str
+    coalition: tuple[str, ...]
+    warrant: str  # actual modeled access to this exact successful-grant channel
+    uses: tuple[tuple[str,int], ...] = ()
+    requires: tuple[tuple[str,int], ...] = ()
+    burdens: tuple[tuple[str,int], ...] = ()
+    excludes: tuple[str, ...] = ()  # other filing keys within the same menu
+
+
+@dataclass(frozen=True)
+class FilingMenu:
+    binding: GateBinding
+    filings: tuple[Filing, ...]
+    warrant: str  # complete prospective channel census, not the law itself
+
+
+@dataclass(frozen=True)
 class Constitution:
     material: Discovery
     schedule: Schedule
     gates: tuple[GateBinding, ...]
     warrant: str  # explicit product compatibility hypothesis, not independence proved
+    filings: tuple[FilingMenu, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -179,6 +198,23 @@ def compose(c, *, admitted, family_budget=4096, material_limits=None, gate_limit
                 or b.discovery!=discover_gate(b.discovery.premise,b.discovery.decisions,admitted=admitted,**gl)
                 or b.discovery.state=='UNSEARCHED'):
             raise DiscoveryHold('unadmitted, changed, nonprospective or incomplete gate binding')
+    menus={m.binding:m for m in c.filings}
+    if c.filings and (len(menus)!=len(c.filings) or set(menus)!=set(c.gates)):
+        raise DiscoveryHold('stable channel census must cover every gate exactly')
+    for m in c.filings:
+        if type(m) is not FilingMenu or m not in admitted or not m.warrant:
+            raise DiscoveryHold('unadmitted filing menu')
+        keys={f.key for f in m.filings}
+        if len(keys)!=len(m.filings):raise DiscoveryHold('duplicate filing identity')
+        for f in m.filings:
+            if (type(f) is not Filing or f not in admitted or not f.key or not f.warrant
+                    or len(set(f.coalition))!=len(f.coalition)
+                    or not set(f.coalition)<=set(m.binding.discovery.premise.actors)
+                    or any(len(dict(v))!=len(v) or any(not k or not _nat(n) for k,n in v)
+                           for v in (f.uses,f.requires,f.burdens))
+                    or not (set(dict(f.uses))|set(dict(f.requires)))<=set(dict(c.schedule.stocks))
+                    or len(set(f.excludes))!=len(f.excludes) or not set(f.excludes)<=keys or f.key in f.excludes):
+                raise DiscoveryHold('unadmitted or invalid filing channel')
     # The same admitted gate regime is one law throughout the field, not
     # a fresh random choice for each opportunity. Differently qualified
     # discoveries of that same law must first be reconciled.
@@ -196,7 +232,10 @@ def compose(c, *, admitted, family_budget=4096, material_limits=None, gate_limit
     count=len(materials)
     for d in unique: count*=len(d.alternatives)
     if count>family_budget: return ControlledFamily(c,(),'UNSEARCHED')
-    rows=[]
+    # Call-local exact provenance reuse, including independently admitted
+    # stable filing menus. All live checks above still run every invocation;
+    # every material case receives an independent incumbent Field solver.
+    rows=[]; binding_hashes={}; rule_hashes={}; menu_hashes={}; filing_hashes={}
     for recipes,base in materials:
         for selected in product(*(d.alternatives for d in unique)):
             chosen=dict(zip(unique,selected))
@@ -205,16 +244,35 @@ def compose(c, *, admitted, family_budget=4096, material_limits=None, gate_limit
                   ('uses','yields','requires','burdens')}) for k,a in base.rules.items()}
             for b,rule in zip(c.gates,rules):
                 key=b.opportunity; a=acts[key]
-                tag='@C69:'+digest(b)+':'+digest(rule); token=tag+':standing'
+                menu=menus.get(b)
+                if key not in binding_hashes:binding_hashes[key]=digest(b)
+                if rule not in rule_hashes:rule_hashes[rule]=digest(rule)
+                tag='@C69:'+binding_hashes[key]+(':'+rule_hashes[rule] if menu is None else ':stable')
+                token=tag+':standing'
                 if token in stocks: raise DiscoveryHold('reserved generated standing collision')
                 stocks[token]=0
-                for i,coalition in enumerate(rule.coalitions):
-                    grant=tag+':grant:'+str(i)
-                    if grant in acts: raise DiscoveryHold('reserved grant identity collision')
-                    parties=tuple(dict.fromkeys((b.office,*coalition)))
-                    acts[grant]=Activity(grant,b.grant_tick,parties,tag,yields={token:1},veto=coalition)
+                if menu is None:
+                    for i,coalition in enumerate(rule.coalitions):
+                        grant=tag+':grant:'+str(i)
+                        if grant in acts: raise DiscoveryHold('reserved grant identity collision')
+                        parties=tuple(dict.fromkeys((b.office,*coalition)))
+                        acts[grant]=Activity(grant,b.grant_tick,parties,tag,yields={token:1},veto=coalition)
+                    provenance=tag
+                else:
+                    if key not in menu_hashes:menu_hashes[key]=digest(menu)
+                    provenance=tag+':'+menu_hashes[key]+':'+rule_hashes[rule]
+                    for filing in menu.filings:
+                        grant=tag+':filing:'+filing.key
+                        if grant in acts: raise DiscoveryHold('reserved filing identity collision')
+                        parties=tuple(dict.fromkeys((b.office,*filing.coalition)))
+                        if filing not in filing_hashes:filing_hashes[filing]=digest(filing)
+                        acts[grant]=Activity(grant,b.grant_tick,parties,provenance+':'+filing_hashes[filing],
+                            uses=dict(filing.uses),requires=dict(filing.requires),yields={token:1},
+                            burdens=dict(filing.burdens),veto=filing.coalition,
+                            admitted=rule.permits(filing.coalition),admission_known_at=p.as_of,
+                            excludes=tuple(tag+':filing:'+k for k in filing.excludes))
                 req=dict(a.requires); req[token]=1
-                acts[key]=replace(a,source=a.source+':'+tag,requires=req)
+                acts[key]=replace(a,source=a.source+':'+provenance,requires=req)
             f=Field(*base.scope[:3],stocks,tuple(acts.values()),committed=base.obligations)
             rows.append(ControlledCase(recipes,tuple((b.opportunity,r) for b,r in zip(c.gates,rules)),f))
     return ControlledFamily(c,tuple(rows),'COMPLETE_BOUNDED_PRODUCT_HYPOTHESIS')

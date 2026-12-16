@@ -5,11 +5,13 @@ No empirical-to-material link is inferred, no world or person is issued.
 from dataclasses import dataclass
 from C67_MATERIAL_DISCOVERY import DiscoveryHold
 from C69_CONTROL_CONSTITUTION import Constitution, compose
+from C73_RELATIONAL_POSITIONS import TerminalIntent, fields
+from C74_INTERPENETRATION import JoinIntent, compose as join_fields
 
 
 @dataclass(frozen=True)
 class RecipientIntent:
-    constitution: Constitution
+    constitution: Constitution | TerminalIntent | JoinIntent
     role: str
     source_query: object
     source_receipt: object
@@ -30,6 +32,7 @@ class Prepared:
     positions: tuple
     meanings: tuple
     grade: str = 'MODELED_CONSTITUTION__EXTERNAL_ADMISSION_REQUIRED'
+    origins: tuple = ()  # per-alternative historical support; never flatten joint local laws
 
 
 @dataclass(frozen=True)
@@ -54,6 +57,7 @@ class RecipientCase:
     material: object
     usable_in_model: bool
     provision: object | None
+    origins: tuple = ()
 
 
 @dataclass(frozen=True)
@@ -66,10 +70,54 @@ class Reading:
     actor_state_transition: None = None
 
 
+def _constitution_dependencies(c):
+    m=c.material; p=m.premise; s=c.schedule
+    return (c,m,p,*p.resources,*p.domains,*m.evidence,s,*s.opportunities,
+            *(x for b in c.gates for x in (b,b.discovery,b.discovery.premise,*b.discovery.decisions)),
+            *(x for m in c.filings for x in (m,*m.filings)))
+
+
+def _terminal_dependencies(t):
+    f=t.formation;h=f.intent
+    return (t,f,h,*_constitution_dependencies(t.constitution),
+            *(x for e in h.epochs for x in (e,e.material,*e.material.resources,*e.material.domains,*e.ledgers,
+                *(v for g in e.gates for v in (g,g.premise,*g.decisions)))))
+
+
 def _dependencies(intent):
-    c=intent.constitution; m=c.material; p=m.premise; s=c.schedule
-    return (intent,c,m,p,*p.resources,*p.domains,*m.evidence,s,*s.opportunities,
-            *(x for b in c.gates for x in (b,b.discovery,b.discovery.premise,*b.discovery.decisions)))
+    root=intent.constitution
+    if type(root) is Constitution:return (intent,*_constitution_dependencies(root))
+    if type(root) is TerminalIntent:return (intent,*_terminal_dependencies(root))
+    if type(root) is JoinIntent:
+        return (intent,root,*root.conjunctions,*(x for c in root.components
+                for x in (c,c.identities,*_terminal_dependencies(c.terminal))))
+    raise DiscoveryHold('unknown recipient constitutive root')
+
+
+def _root_fields(root,admitted,limits):
+    # Use existing historical and interpenetration owners. Joined origins are
+    # kept as scope-indexed local histories, not a synthetic flat recipe law.
+    def controllers(c):
+        return ({v for b in c.gates for v in b.discovery.premise.actors}|
+                {v for o in c.schedule.opportunities for v in o.veto})
+    if type(root) is Constitution:
+        f=compose(root,admitted=admitted,**limits)
+        if f.state!='COMPLETE_BOUNDED_PRODUCT_HYPOTHESIS':
+            raise DiscoveryHold('no complete compatible material-control family')
+        return tuple((c.field,c.recipes,c.rules,()) for c in f.cases),controllers(root)
+    if type(root) is TerminalIntent:
+        return tuple((c.field,c.recipes,c.rules,((c.field.scope,h),))
+                     for c,h in fields(root,admitted=admitted,**limits)),controllers(root.constitution)
+    if type(root) is JoinIntent:
+        f=join_fields(root,admitted=admitted,**limits)
+        if f.state!='COMPLETE_BOUNDED_INTERPENETRATION':
+            raise DiscoveryHold('no complete compatible interpenetrating family')
+        control=set()
+        for c in root.components:
+            mapping=dict(c.identities.parties)
+            control.update(mapping[v] for v in controllers(c.terminal.constitution))
+        return tuple((c.field,(),(),c.origins) for c in f.cases),control
+    raise DiscoveryHold('unknown recipient constitutive root')
 
 
 def _prepare(study, finding, intent, admitted, limits):
@@ -90,27 +138,24 @@ def _prepare(study, finding, intent, admitted, limits):
             or len(intent.prefix)>len(axes)-len(study.positions)):
         raise DiscoveryHold('changed retained source or position scope')
     meanings=tuple((k,study.refs[k],study.meanings[k]) for k in axes)
-    f=compose(intent.constitution,admitted=admitted,**limits)
-    if f.state!='COMPLETE_BOUNDED_PRODUCT_HYPOTHESIS':
-        raise DiscoveryHold('no complete compatible material-control family')
-    controls={v for b in intent.constitution.gates for v in b.discovery.premise.actors}
-    controls|={v for o in intent.constitution.schedule.opportunities for v in o.veto}
+    family,controls=_root_fields(intent.constitution,admitted,limits)
+    if not family or len({field.scope for field,_,_,_ in family})!=len(family):
+        raise DiscoveryHold('empty or aliased recipient constitution')
     if not set(intent.withdrawn)<=controls:
         raise DiscoveryHold('unbound independent controller')
-    rows=[]; cases=[]
-    for c in f.cases:
-        field=c.field
+    rows=[]; cases=[]; origins=[]
+    for field,recipes,rules,history in family:
         if (not set(intent.activities)<=field.rules.keys()
                 or not any(intent.role in field.rules[k].parties for k in intent.activities)):
             raise DiscoveryHold('unbound modeled role, demand or independent controller')
         request=r.Situated(intent.role,field.scope,q.ref,intent.crosswalk,intent.position,intent.activities)
-        rows.append((c.recipes,c.rules,field.scope,request));cases.append((field,request))
+        rows.append((recipes,rules,field.scope,request));cases.append((field,request));origins.append(history)
     r._resolve(study,finding)
     if (calls!=study.calls or positions!=tuple(study.positions)
             or meanings!=tuple((k,study.refs[k],study.meanings[k]) for k in axes)
             or any(x not in admitted for x in _dependencies(intent))):
         raise DiscoveryHold('retained source or interpretation changed during constitution preparation')
-    return Prepared(intent,tuple(rows),axes,positions,meanings),tuple(cases)
+    return Prepared(intent,tuple(rows),axes,positions,meanings,origins=tuple(origins) if any(origins) else ()),tuple(cases)
 
 
 def prepare(study,finding,intent,*,admitted,**limits):
@@ -162,6 +207,7 @@ def read(study,finding,prepared,*,admitted,c6=None,**limits):
             or any(x not in admitted for x in _dependencies(p))
             or prepared.meanings!=tuple((k,study.refs[k],study.meanings[k]) for k in prepared.axes)):
         raise DiscoveryHold('source or admission changed during recipient reading')
+    histories=prepared.origins or ((),)*len(cases)
     return Reading(prepared,tuple(RecipientCase(recipes,rules,scope,a['empirical_state'],a['source'],
-        a['source_full_case_law'],a['material'],a['usable_in_model'],v)
-        for (recipes,rules,scope,_),a,v in zip(prepared.alternatives,answers,provisions)))
+        a['source_full_case_law'],a['material'],a['usable_in_model'],v,h)
+        for (recipes,rules,scope,_),a,v,h in zip(prepared.alternatives,answers,provisions,histories)))

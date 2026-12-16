@@ -143,54 +143,73 @@ def discover(p, evidence, *, admitted, budget=100000, alternative_budget=4096):
         raise DiscoveryHold('positive finite search budgets required')
     keys = tuple(sorted(ds, key=lambda k: ((ds[k].uses[1]-ds[k].uses[0]+1)*
                                          (ds[k].yields[1]-ds[k].yields[0]+1), k)))
-    # Sparse incidence: each account observes only its own resource.
-    weights = [dict(r.occurrences) for r in rows]
-    positions = [{k: n for k, n in w.items() if n} for w in weights]
+    # Sparse exact ledger incidence, with reversible interval contributions.
+    # At a compatible prefix, assigning one coefficient pair can change only
+    # the rows that actually observe that practice and resource. Unaffected
+    # rows retain their previous exact relaxation. No authority or result
+    # survives this one independently validated discovery invocation.
+    incidence = {key: [] for key in keys}
+    totals = []
+    for j, row in enumerate(rows):
+        total = [0, 0, 0, 0]
+        for k, n in row.occurrences:
+            if not n:
+                continue
+            key = (k, row.resource)
+            dom = ds[key]
+            values = (n*dom.uses[0], n*dom.uses[1], n*dom.yields[0], n*dom.yields[1])
+            for a, v in enumerate(values):
+                total[a] += v
+            incidence[key].append((j, n, values))
+        totals.append(tuple(total))
     assigned, out = {}, []
     visited = 0
     truncated = False
+    ordered = tuple(sorted(keys))
 
-    def compatible():
-        for row, w in zip(rows, positions):
-            u0 = u1 = y0 = y1 = 0
-            for k, n in w.items():
-                key = (k, row.resource)
-                if key in assigned:
-                    u, y = assigned[key]
-                    a = b = u; c = d = y
-                else:
-                    dom = ds[key]; a, b = dom.uses; c, d = dom.yields
-                u0 += n*a; u1 += n*b; y0 += n*c; y1 += n*d
-            if not _possible(row, u0, u1, y0, y1):
-                return False
-        return True
-
-    def visit(i):
+    def visit(i, compatible):
         nonlocal visited, truncated
         if visited >= budget:
             truncated = True
             return
         visited += 1
-        if not compatible():
+        if not compatible:
             return
         if i == len(keys):
             if len(out) >= alternative_budget:
                 truncated = True
                 return
-            out.append(tuple(Recipe(*k, *assigned[k]) for k in sorted(keys)))
+            out.append(tuple(Recipe(*k, *assigned[k]) for k in ordered))
             return
         key = keys[i]; dom = ds[key]
+        affected = tuple((j, n, base, totals[j]) for j, n, base in incidence[key])
         for u in range(dom.uses[0], dom.uses[1]+1):
             for y in range(dom.yields[0], dom.yields[1]+1):
                 assigned[key] = (u, y)
-                visit(i+1)
+                if visited >= budget:
+                    truncated = True
+                    break
+                # Compute each child's relaxed interval from the parent's
+                # exact total. Restore after recursion, including cutoffs.
+                # A failed row needs no further changed-row tests.
+                ok = True
+                for j, n, base, old in affected:
+                    a,b,c,d = old
+                    t = (a-base[0]+n*u,b-base[1]+n*u,c-base[2]+n*y,d-base[3]+n*y)
+                    totals[j] = t
+                    if not _possible(rows[j], *t):
+                        ok = False
+                        break
+                visit(i+1, ok)
+                for j, _, _, old in affected:
+                    totals[j] = old
                 if truncated:
                     break
             if truncated:
                 break
         del assigned[key]
 
-    visit(0)
+    visit(0, all(_possible(row, *total) for row, total in zip(rows, totals)))
     state = ('UNSEARCHED' if truncated else 'INCONSISTENT_WITHIN_BOUNDS' if not out
              else 'IDENTIFIED_WITHIN_BOUNDS' if len(out) == 1 else 'PLURAL_WITHIN_BOUNDS')
     return Discovery(p, rows, tuple(out), state, visited)
@@ -264,12 +283,20 @@ def field_family(result, schedule, *, admitted, budget=100000, alternative_budge
                 or not set(dict(o.requires)) <= set(dict(schedule.stocks))
                 or not all(_nat(v) for _, v in (*o.requires, *o.burdens))):
             raise DiscoveryHold('unadmitted or invalid opportunity')
-    out = []
+    # Source provenance depends on the exact admitted discovery and schedule,
+    # not on which compatible recipe is being compiled. Compute it once per
+    # opportunity, lazily in the same first-alternative order. No cross-call
+    # authorization/result cache and no reused Field solver.
+    out = []; source_prefix = None; sources = {}
     for recipes in result.alternatives:
         activities = []
         for o in schedule.opportunities:
             rules = [r for r in recipes if r.practice == o.practice]
-            source = digest(result) + ':' + digest(schedule) + ':' + digest(o)
+            if o.key not in sources:
+                if source_prefix is None:
+                    source_prefix = digest(result) + ':' + digest(schedule) + ':'
+                sources[o.key] = source_prefix + digest(o)
+            source = sources[o.key]
             activities.append(Activity(o.key, o.tick, o.parties, source,
                 uses={r.resource:r.uses for r in rules if r.uses},
                 yields={r.resource:r.yields for r in rules if r.yields},

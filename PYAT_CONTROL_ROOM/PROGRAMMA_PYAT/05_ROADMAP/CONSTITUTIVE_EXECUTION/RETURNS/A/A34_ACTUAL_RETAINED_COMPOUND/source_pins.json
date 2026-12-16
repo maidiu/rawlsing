@@ -789,5 +789,125 @@
       "test_D29_FROZEN_SEMANTIC_ECONOMY.py": "04f2279398fea56e5d5bbaf2859be8a3bffe6f70"
     },
     "scope": "C71–74 exact source, D28 test-only red correction, D29 semantic owner exact postimage; own-cut execution not transferred"
+  },
+  "a68_receiving": {
+    "prior": "5875c5b7454deaaebb412c011913b7edad68bdcd",
+    "c_head": "92644b5383eb19a8c1a218a055e92908d0978de0",
+    "d_head": "c53129debf9a094bea348f73ea270caa1d357add",
+    "delta": {
+      "C67_MATERIAL_DISCOVERY.py": {
+        "before": "2a2749db8ceccc2c6f1f6d1db2c94169958d0a41",
+        "after": "b085da689b488b4b5fa4f26c68391cd9b260e230"
+      },
+      "C69_CONTROL_CONSTITUTION.py": {
+        "before": "759d88fb7345f4d74bdca7db5a14b0f10f63ebc0",
+        "after": "ddbdb176ee8a9d2e4b9be195f4433a398c19d665"
+      },
+      "C70_CONSTITUTIVE_RECIPIENT.py": {
+        "before": "973ef2d0aa57793d08fa7cfb52950bcf6f8cec18",
+        "after": "be887e56a2cc5a3709d7aa7873c6962ec167c46b"
+      },
+      "C72_HISTORICAL_FORMATION.py": {
+        "before": "fd93aad850ce85d6aacacc57e26f20c97b043883",
+        "after": "ef4a8ea28c17c18e593f80acbc9481b7892694f3"
+      },
+      "C74_INTERPENETRATION.py": {
+        "before": "342a1615eb4c815c8e6e1a653538c927efdc734d",
+        "after": "264f4f9efdf6b3d828c8627ce06b701d4dbba02f"
+      },
+      "C75_PARTICIPATION_BRIDGE.py": {
+        "before": null,
+        "after": "0601aa582d2fb39b82d192b1a9e1c293a80d7f1d"
+      },
+      "C78_CONSTITUTIVE_HORIZON.py": {
+        "before": null,
+        "after": "fda1ddf7fc824fcd67160582200bd8cd9075d9c3"
+      },
+      "C79_COMMUNICATION_INQUIRY.py": {
+        "before": null,
+        "after": "38b9bd6aa1f63e8a639c69766a3be78c090b79ca"
+      },
+      "C80_COMMON_COHORT_CONTRAST.py": {
+        "before": null,
+        "after": "0aa38a60452a0da852ec8df6bc347d084d1fda59"
+      },
+      "C83_HISTORICAL_INQUIRY.py": {
+        "before": null,
+        "after": "e359a063b8ab9ad40a4280172ad3e2ba0d8cf058"
+      },
+      "C83_RATIONAL_TEST_BRIDGE.py": {
+        "before": null,
+        "after": "050ca6c7370e21d2df247ce753f929ef7496ae3b"
+      },
+      "C83_RETAINED_CONTINUATION.py": {
+        "before": null,
+        "after": "19bf49bee6da28e6a6ee51076d6f85381b3ca408"
+      },
+      "C84_HISTORICAL_REVISION.py": {
+        "before": null,
+        "after": "8cbb413afe343b5aaf01f5161a6500ccd63028f6"
+      },
+      "test_C75_PARTICIPATION_BRIDGE.py": {
+        "before": null,
+        "after": "f8901dd2e6b5791b66d52c1087cd2a934ea0084e"
+      },
+      "test_C76_SHARED_AUTHORITY.py": {
+        "before": null,
+        "after": "c1cf09d00ec57dc149acced04f6d8f2dae593a0a"
+      },
+      "test_C77_STABLE_FILINGS.py": {
+        "before": null,
+        "after": "ccb85ff2d4ac8eb397be45e19cee290e48c434e4"
+      },
+      "test_C78_CONSTITUTIVE_HORIZON.py": {
+        "before": null,
+        "after": "c0e660bf08edd15d9f4a9d4fb937a9895cd4dbc9"
+      },
+      "test_C79_COMMUNICATION_INQUIRY.py": {
+        "before": null,
+        "after": "406be70d7525f403392f7dbe310fd8254279d6f2"
+      },
+      "test_C80_COMMON_COHORT_CONTRAST.py": {
+        "before": null,
+        "after": "46224e528b866f65f1e3d274728e562c16bca403"
+      },
+      "test_C81_RECIPROCAL_ECONOMY.py": {
+        "before": null,
+        "after": "d750ead48c021700e210cd2c65c94306da26802d"
+      },
+      "test_C82_HISTORICAL_RECIPIENT.py": {
+        "before": null,
+        "after": "f8af9e888caa46408bc44b455411e1dc55c813f8"
+      },
+      "test_C82_NATIVE_HISTORICAL_RECIPIENT.py": {
+        "before": null,
+        "after": "58a6adfec91f0cf20635b32b00b231e08bb202d6"
+      },
+      "test_C83_HISTORICAL_INQUIRY.py": {
+        "before": null,
+        "after": "bdbf6bd7bf84060c7e36d7cd2662b58ff29fa1ac"
+      },
+      "test_C83_NATIVE_RETAINED_CONTINUATION.py": {
+        "before": null,
+        "after": "313f2d9ecd1be3b2499666904f98feb8d2748a5d"
+      },
+      "test_C83_RETAINED_CONTINUATION.py": {
+        "before": null,
+        "after": "42301256611d3974b1b90976926279d91c23ea5b"
+      },
+      "test_C84_HISTORICAL_REVISION.py": {
+        "before": null,
+        "after": "5186610ecaa767dc181db76ef52908e032219137"
+      },
+      "test_D43_ACTUAL_COHORT_CONTINUATION.py": {
+        "before": null,
+        "after": "70f8c54e9a004c82808784e6d0fb1811efe95cf7"
+      },
+      "pyproject.toml": {
+        "before": "c400dea392e94bc1abc2edd52f4ddb940bde4c5c",
+        "after": "a92a1764340d4efcb57af78199be58ed729dd428"
+      }
+    },
+    "scope": "Exact C75–84/C83R successor owners; D43 court; C81 receives D34–37; D32/D39/D42 separate exact patches pending; full A68 NOT_RUN"
   }
 }
