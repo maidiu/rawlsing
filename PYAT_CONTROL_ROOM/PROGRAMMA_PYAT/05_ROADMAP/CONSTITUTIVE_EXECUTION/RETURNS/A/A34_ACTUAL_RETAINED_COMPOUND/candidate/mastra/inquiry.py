@@ -260,6 +260,12 @@ class Study:
         return result
 
     def investigate(self, q, *, issuer=None, require_observed=False):
+        """Guard local acquisition and all post-adoption scientific checks."""
+        from mastra.custody import local_transaction
+        with local_transaction(self):
+            return self._investigate(q, issuer=issuer, require_observed=require_observed)
+
+    def _investigate(self, q, *, issuer=None, require_observed=False):
         """A missing projection can nominate a new independently issued job.
 
         No passing a query ref or a prediction as evidence. Even the new
@@ -275,14 +281,10 @@ class Study:
                 return bound
             if issuer is None:
                 return bound
-            fresh = issuer(q.axes)
-            self.calls += 1
+            from mastra.custody import guarded_issuer
+            fresh = guarded_issuer(self,q.axes,issuer,held=Held)
             self.acquired.append(fresh)
-            try:
-                r = self._read(q.axes)
-            except Exception:
-                self.acquired.pop()
-                raise
+            r = self._read(q.axes)
         panel = self.learn(q.axes)
         # The general router may have selected an identical observation
         # from a different delivery. Diagnostics belong to the learned

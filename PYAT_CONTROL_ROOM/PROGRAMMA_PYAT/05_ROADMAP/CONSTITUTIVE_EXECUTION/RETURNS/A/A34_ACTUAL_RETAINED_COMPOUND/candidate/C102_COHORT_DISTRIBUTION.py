@@ -253,28 +253,30 @@ def receive_offer(study, request, expected, offer, *, admitted, issuer=None,
     panels = dict(study.panels)
     calls, products, cold = study.calls, tuple(study.acquired), study.cold
     admission_before = tuple(admitted)
-    received, fresh = _receive(study, offer.request, issuer if jobs else None)
-    if (study.cold is not cold or study.basis_ref != basis_ref
-            or study.refs != refs or study.meanings != meanings
-            or study.positions != positions
-            or any(study.panels.get(k) != p for k, p in panels.items())
-            or study.calls != calls + fresh
-            or len(study.acquired) != len(products) + fresh
-            or any(p is not q for p, q in zip(products, study.acquired))):
-        raise DiscoveryHold('changed Study custody during cohort acquisition')
-    after = capture(study)
-    if (tuple(admitted) != admission_before
-            or after.basis != prior.basis or after.axes != prior.axes
-            or after.bounds[:len(prior.bounds)] != prior.bounds):
-        raise DiscoveryHold('changed admitted evidence during cohort acquisition')
-    if not received:
-        if fresh or after != prior or study.panels != panels:
-            raise DiscoveryHold('unexpected unreceived cohort evidence')
-        return AcquisitionReceipt(expected, offer, 'NO_ISSUER_OR_BUDGET',
-                                  prior, None, None, 0)
-    panel = study.panels.get(offer.request)
-    if (panel is None or set(study.panels) != set(panels) | {offer.request}
-            or after == prior or fresh > jobs):
-        raise DiscoveryHold('incomplete cohort distribution acquisition')
-    return AcquisitionReceipt(expected, offer, 'RETAINED_CONSEQUENCE_EVIDENCE',
-                              after, panel.receipt.ref, panel.product_root, fresh)
+    from mastra.custody import local_transaction
+    with local_transaction(study):
+        received,fresh=_receive(study,offer.request,issuer if jobs else None,custody_hold=DiscoveryHold)
+        if (study.cold is not cold or study.basis_ref != basis_ref
+                or study.refs != refs or study.meanings != meanings
+                or study.positions != positions
+                or any(study.panels.get(k) != p for k, p in panels.items())
+                or study.calls != calls + fresh
+                or len(study.acquired) != len(products) + fresh
+                or any(p is not q for p, q in zip(products, study.acquired))):
+            raise DiscoveryHold('changed Study custody during cohort acquisition')
+        after = capture(study)
+        if (tuple(admitted) != admission_before
+                or after.basis != prior.basis or after.axes != prior.axes
+                or after.bounds[:len(prior.bounds)] != prior.bounds):
+            raise DiscoveryHold('changed admitted evidence during cohort acquisition')
+        if not received:
+            if fresh or after != prior or study.panels != panels:
+                raise DiscoveryHold('unexpected unreceived cohort evidence')
+            return AcquisitionReceipt(expected, offer, 'NO_ISSUER_OR_BUDGET',
+                                      prior, None, None, 0)
+        panel = study.panels.get(offer.request)
+        if (panel is None or set(study.panels) != set(panels) | {offer.request}
+                or after == prior or fresh > jobs):
+            raise DiscoveryHold('incomplete cohort distribution acquisition')
+        return AcquisitionReceipt(expected, offer, 'RETAINED_CONSEQUENCE_EVIDENCE',
+                                  after, panel.receipt.ref, panel.product_root, fresh)

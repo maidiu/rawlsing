@@ -69,4 +69,6 @@ def test_changed_meaning_during_source_job_refused(tmp_path):
         return product
     with pytest.raises(DiscoveryHold,match='changed Study custody'):
         receive_offer(s,comparison,r,offer,admitted=(*ad,r,offer),issuer=issuer,jobs=1)
-    assert s.calls==1 # external issuance is not erased or claimed rolled back
+    assert s.calls==1 # returned external invocation remains charged
+    assert not s.acquired and offer.request not in s.panels
+    assert s.meanings['Y'].edition != 'changed-during-issuance'

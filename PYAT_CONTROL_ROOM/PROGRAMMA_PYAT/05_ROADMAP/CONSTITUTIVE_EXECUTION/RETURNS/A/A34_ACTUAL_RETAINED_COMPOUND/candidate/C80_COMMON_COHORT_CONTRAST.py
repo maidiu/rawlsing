@@ -253,27 +253,29 @@ def receive_offer(study, comparison, expected, offer, *, admitted, issuer=None,
     refs,meanings,positions,basis_ref=dict(study.refs),dict(study.meanings),study.positions,study.basis_ref
     panels=dict(study.panels);calls=study.calls;products=tuple(study.acquired);cold=study.cold
     admission_before=tuple(admitted)
-    received,fresh=_receive(study,offer.request,issuer if jobs else None)
-    # This check is not transaction rollback of external source issuance.
-    # Refuse a changed owner, scope, meanings or prior retained panel pins.
-    if (study.cold is not cold or study.basis_ref!=basis_ref or study.refs!=refs
-            or study.meanings!=meanings or study.positions!=positions
-            or any(study.panels.get(k)!=p for k,p in panels.items())
-            or study.calls!=calls+fresh or len(study.acquired)!=len(products)+fresh
-            or any(p is not q for p,q in zip(products,study.acquired))):
-        raise DiscoveryHold('changed Study custody during consequence acquisition')
-    after=capture(study)
-    if (tuple(admitted)!=admission_before
-            or after.basis!=prior.basis or after.axes!=prior.axes
-            or after.bounds[:len(prior.bounds)]!=prior.bounds):
-        raise DiscoveryHold('changed admitted evidence during consequence acquisition')
-    if not received:
-        if fresh or after!=prior or study.panels!=panels:
-            raise DiscoveryHold('unexpected unreceived consequence evidence')
-        return AcquisitionReceipt(expected,offer,'NO_ISSUER_OR_BUDGET',prior,None,None,0)
-    panel=study.panels.get(offer.request)
-    if (panel is None or set(study.panels)!=set(panels)|{offer.request}
-            or after==prior or fresh>jobs):
-        raise DiscoveryHold('incomplete consequence acquisition')
-    return AcquisitionReceipt(expected,offer,'RETAINED_CONSEQUENCE_EVIDENCE',after,
-                              panel.receipt.ref,panel.product_root,fresh)
+    from mastra.custody import local_transaction
+    with local_transaction(study):
+        received,fresh=_receive(study,offer.request,issuer if jobs else None,custody_hold=DiscoveryHold)
+        # This check is not transaction rollback of external source issuance.
+        # Refuse a changed owner, scope, meanings or prior retained panel pins.
+        if (study.cold is not cold or study.basis_ref!=basis_ref or study.refs!=refs
+                or study.meanings!=meanings or study.positions!=positions
+                or any(study.panels.get(k)!=p for k,p in panels.items())
+                or study.calls!=calls+fresh or len(study.acquired)!=len(products)+fresh
+                or any(p is not q for p,q in zip(products,study.acquired))):
+            raise DiscoveryHold('changed Study custody during consequence acquisition')
+        after=capture(study)
+        if (tuple(admitted)!=admission_before
+                or after.basis!=prior.basis or after.axes!=prior.axes
+                or after.bounds[:len(prior.bounds)]!=prior.bounds):
+            raise DiscoveryHold('changed admitted evidence during consequence acquisition')
+        if not received:
+            if fresh or after!=prior or study.panels!=panels:
+                raise DiscoveryHold('unexpected unreceived consequence evidence')
+            return AcquisitionReceipt(expected,offer,'NO_ISSUER_OR_BUDGET',prior,None,None,0)
+        panel=study.panels.get(offer.request)
+        if (panel is None or set(study.panels)!=set(panels)|{offer.request}
+                or after==prior or fresh>jobs):
+            raise DiscoveryHold('incomplete consequence acquisition')
+        return AcquisitionReceipt(expected,offer,'RETAINED_CONSEQUENCE_EVIDENCE',after,
+                                  panel.receipt.ref,panel.product_root,fresh)

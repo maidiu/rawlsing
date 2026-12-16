@@ -177,6 +177,7 @@ def test_actual_c102_issuer_partial_failure_and_mutation_custody(tmp_path):
     panels = dict(owner.panels)
 
     def failing(axes):
+        owner.meanings['Y'] = replace(owner.meanings['Y'], edition='mutated-before-failure')
         raise RuntimeError('issuer failed before returning evidence')
 
     with pytest.raises(RuntimeError, match='issuer failed'):
@@ -189,12 +190,13 @@ def test_actual_c102_issuer_partial_failure_and_mutation_custody(tmp_path):
         owner.meanings['Y'] = replace(owner.meanings['Y'], edition='mutated-during-c102')
         return fixture.issue_followup(economy, targets=axes)[0]
 
-    with pytest.raises(DiscoveryHold, match='changed Study custody during cohort acquisition'):
+    with pytest.raises(DiscoveryHold, match='changed Study custody'):
         receive_offer(owner, request, before, offer, admitted=bound,
                       issuer=mutating, jobs=1)
-    # External issuance is not claimed rolled back; custodial receipt is refused.
-    assert owner.calls == 1 and len(owner.acquired) == len(products) + 1
-    assert owner.meanings['Y'].edition == 'mutated-during-c102'
+    # Returned external invocation remains charged; local state is restored.
+    assert owner.calls == 1 and tuple(owner.acquired) == products
+    assert capture(owner) == snapshot and owner.panels == panels
+    assert owner.meanings['Y'].edition != 'mutated-during-c102'
 
 
 def test_actual_c80_custody_partial_failure_and_issuer_mutation(tmp_path):
@@ -212,6 +214,7 @@ def test_actual_c80_custody_partial_failure_and_issuer_mutation(tmp_path):
     panels = dict(owner.panels)
 
     def failing(axes):
+        owner.meanings['Y'] = replace(owner.meanings['Y'], edition='mutated-before-failure')
         raise RuntimeError('c80 issuer failed before evidence')
 
     with pytest.raises(RuntimeError, match='c80 issuer failed'):
@@ -224,8 +227,9 @@ def test_actual_c80_custody_partial_failure_and_issuer_mutation(tmp_path):
         owner.meanings['Y'] = replace(owner.meanings['Y'], edition='mutated-during-c80')
         return fixture.issue_followup(economy, targets=axes)[0]
 
-    with pytest.raises(DiscoveryHold, match='changed Study custody during consequence acquisition'):
+    with pytest.raises(DiscoveryHold, match='changed Study custody'):
         c80_receive_offer(owner, comparison, before, offer, admitted=bound,
                           issuer=mutating, jobs=1)
-    assert owner.calls == 1 and len(owner.acquired) == len(products) + 1
-    assert owner.meanings['Y'].edition == 'mutated-during-c80'
+    assert owner.calls == 1 and tuple(owner.acquired) == products
+    assert capture(owner) == snapshot and owner.panels == panels
+    assert owner.meanings['Y'].edition != 'mutated-during-c80'
