@@ -1,0 +1,63 @@
+{
+  "conflicts": [
+    {
+      "binding_expected_blob": "f808dfcd2008cc71e9203de3cadf1abe14223974",
+      "native_base_also_mismatched": true,
+      "native_base_blob": "9808a6b72c716e26ebce5cbd76ef5ef6f3b5c920",
+      "path": "rawlsing_next/_pre553_query_eval.py",
+      "union_blob": "37a61bdaade6a75c345e3c65a16f7e14755272b9"
+    },
+    {
+      "binding_expected_blob": "8590bacf464b2c61f319f581820a3af76ed1e60c",
+      "native_base_also_mismatched": true,
+      "native_base_blob": "1b255db7eb944c8816bd57a12ea319933217aa07",
+      "path": "rawlsing_next/_pre553_query_predicate.py",
+      "union_blob": "f10484fd01d5cd61f50decbb97622f62b42361f6"
+    },
+    {
+      "binding_expected_blob": "1bb84723b2f9c33eedae87736564d36cc9504ff0",
+      "native_base_also_mismatched": true,
+      "native_base_blob": "b655d8b8c73f7721dceb1996baf1b37388dffa60",
+      "path": "rawlsing_next/ee_p2x_darwin_stage_backend.py",
+      "union_blob": "b655d8b8c73f7721dceb1996baf1b37388dffa60"
+    },
+    {
+      "binding_expected_blob": "37eeccb91477c5f4f76a91bf491624d4398ad384",
+      "native_base_also_mismatched": true,
+      "native_base_blob": "9b67df148528fbc35813cac473c27a28485d1f91",
+      "path": "rawlsing_next/fiabc_final_oracle_freeze_producers.py",
+      "union_blob": "9b67df148528fbc35813cac473c27a28485d1f91"
+    },
+    {
+      "binding_expected_blob": "905f24d114419dbdd93879ad2bee5b59dd2f23af",
+      "native_base_also_mismatched": true,
+      "native_base_blob": "1b82b6df993bf14afa5e78782d988cba6e76b668",
+      "path": "rawlsing_next/pre553_discovery_exact.py",
+      "union_blob": "9727614ac3e898b5e74950ba4f7e85059384e2d3"
+    },
+    {
+      "binding_expected_blob": "ca65a7fd4d52f0c44447434559b1d09412e7aa39",
+      "native_base_also_mismatched": false,
+      "native_base_blob": "ca65a7fd4d52f0c44447434559b1d09412e7aa39",
+      "path": "rawlsing_next/pre553_empirical_authority.py",
+      "union_blob": "ef595ec0713e08cb01edb8b2f90132c8723b42a9"
+    },
+    {
+      "binding_expected_blob": "03facecf70890bfd13b80418620d274cbcd69d02",
+      "native_base_also_mismatched": true,
+      "native_base_blob": "b72b469e6646b88e4e2ed4dbbf0f3c209557fd69",
+      "path": "rawlsing_next/pre553_empirical_query.py",
+      "union_blob": "ca6bac37c2e9d40376f907a74cf849d3a3092fa6"
+    },
+    {
+      "binding_expected_blob": "d2a074a41fb556a1cd5928a5fe1421ef3672a4e5",
+      "native_base_also_mismatched": true,
+      "native_base_blob": "4b89c4598f324834de064c1200c63698a20e3c5c",
+      "path": "rawlsing_next/pre553_physical_decoder.py",
+      "union_blob": "ebebe14b496d17a7d6cd1f1d2b58e6fefa9b1545"
+    }
+  ],
+  "failing_test": "rawlsing_next/tests/test_fiabc_w3_i04_runtime_packaging_rebind.py::RuntimePackagingRebindTests::test_lits_authority_overlay_v2_pins_integrated_normalized_sourcebacked_scope",
+  "note": "Failure reproduces on pristine native base f66d102 (8 binding pins mismatch native base and union); not introduced by overlay. Owner must reconcile binding pins or reject replacements.",
+  "total_components": 18
+}

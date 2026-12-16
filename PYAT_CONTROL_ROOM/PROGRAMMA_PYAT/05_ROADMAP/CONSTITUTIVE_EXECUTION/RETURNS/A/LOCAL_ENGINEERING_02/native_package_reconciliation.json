@@ -1,0 +1,39 @@
+{
+  "baseline_failure": "load_governing_profile() FileNotFoundError: rawlsing_next/fiabc_succession_governing_profile.json absent from installed wheel",
+  "baseline_pyproject": {
+    "bytes": 3106,
+    "git_blob": "8fa4337e4febfbda5c0a2fb526360582bc7add41",
+    "sha256": "975dd1e5098607411187908bdeb39cfcc640d16271778191555b0284a3a85f62"
+  },
+  "baseline_wheel": {
+    "dist_info": 4,
+    "package_data": 0,
+    "path": "/private/tmp/native_union_le02_wheel/rawlsing_pyat_cei_candidate-0.0.93-py3-none-any.whl",
+    "python": 568,
+    "sha256": "43c436e0a276c0c59866c1015c3d510a74b570c9fa754bd19a9cd7a6def6150b"
+  },
+  "candidate_code": "54e4965c5",
+  "exact_added_section": "[tool.setuptools.package-data]\nrawlsing_next = [\n  \"fiabc_succession_governing_profile.json\",\n  \"fiabc_succession_manifest_schema.json\",\n  \"runtime/ee_p2x/*.json\",\n  \"tests/*.proof.json\",\n  \"tests/fixtures/*.json\",\n  \"tests/historical/*.txt\",\n]\n",
+  "metadata_decisions_for_g4_owner": [
+    "retain or replace candidate project name/version/description/extras (currently rawlsing-pyat-cei-candidate 0.0.93)",
+    "confirm explicit package-data inclusion of 27 native non-Python package files (baseline wheel omitted all)",
+    "confirm no console entrypoints; run_candidate remains installed py-module verifier; native root tests/tools/WORKER_RETURNS are source-checkout test surfaces not wheel payload",
+    "preserve all 311 additional native Python modules and 27 package data files; do not delete or overwrite incumbent outside accepted rows"
+  ],
+  "native_base": "f66d102ff09d76b6a125307e775669222b363b1a",
+  "proposed_pyproject": {
+    "bytes": 3352,
+    "git_blob": "68bfef5b64822d0af0287c5be1b3bad016665c35",
+    "sha256": "7e18ccd2e91cb7f345cfd2fdc694d94d3864e857a0e002237cd094df318ba9cb"
+  },
+  "reconciled_pass": "load_governing_profile() PASS; installed native preflight test 9 passed + 28 subtests, lifecycle test 13 passed + 2 subtests",
+  "reconciled_wheel": {
+    "dist_info": 4,
+    "package_data": 27,
+    "path": "/private/tmp/native_union_wheel_reconciled/rawlsing_pyat_cei_candidate-0.0.93-py3-none-any.whl",
+    "python": 568,
+    "sha256": "46b93f798bc24829f9f3920aeb8c3c21f1fccd8e436bed72c4c343f89cff732d"
+  },
+  "schema": "PYAT_NATIVE_PACKAGE_METADATA_RECONCILIATION_PROPOSAL@1",
+  "scope": "SCRATCH_PROPOSAL_ONLY__G4_OWNER_RECEIVING_REQUIRED"
+}
