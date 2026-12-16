@@ -1,0 +1,5 @@
+    def compare_semantic_rivals(self, panel, history, requests, **options):
+        """Reopen semantic rivals across explicit retained correspondences."""
+        from B129_SEMANTIC_TRANSPORT import compare
+        return compare(self, panel, history, requests, **options)
+
