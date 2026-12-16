@@ -46,3 +46,15 @@ def test_history_access_reproduction_unknown_and_commitment():
         fixed.options(["meeting"],forbidden=["shift"])
     with pytest.raises(ValueError):
         town(clinic=False,committed=["shift","other_shift"])
+
+
+def test_route_receipt_order_is_not_solver_enumeration_order():
+    t = town(clinic=None)
+    o = t.options(["shift"])
+    assert o.exhaustive and len(o.routes) == 2
+    assert not o.routes[0].unresolved and o.routes[1].unresolved
+    assert t._result(tuple(reversed(o.routes)), True, 2048) == o
+    assert t.options(["shift"]) == o
+    partial = t._result(tuple(reversed(o.routes)), False, 2048)
+    assert partial.routes == o.routes
+    assert not partial.exhaustive and partial.cuts is None

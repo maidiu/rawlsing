@@ -302,7 +302,12 @@ class Field:
         state = ("FEASIBLE" if known else "UNSEARCHED" if not complete else
                  "CONTINGENT" if routes else "BLOCKED_IN_MODEL")
         cuts = minimal_hits([r.vetoes for r in routes], cut_budget) if complete and known else None
-        return Options(state, tuple(routes), complete, cuts, self.scope)
+        # The solver's enumeration order is not historical evidence. Keep
+        # guaranteed routes first, with a canonical order inside each class.
+        # An incomplete result remains incomplete: do not infer omitted routes.
+        ordered = tuple(sorted(routes, key=lambda r: (bool(r.unresolved),
+                                                       tuple(sorted(r.activities)))))
+        return Options(state, ordered, complete, cuts, self.scope)
 
     def capacity(self, demands, *, withdrawn=()):
         """Simultaneous reach of position-specific demands, ignoring prevalence.

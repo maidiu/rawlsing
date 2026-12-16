@@ -1377,5 +1377,24 @@
       "grade": "ACTUAL_LOCAL_BOUNDED_NO_OFFICIAL_SOLVER"
     },
     "scope": "Exact C92–95 prospective and historical revision, preserve D39 and rebase D62 onto C95; D61 actual retained test carried but NOT_RUN in A77"
+  },
+  "a79_receiving": {
+    "cause": "actual mastra/test_formation.py::test_institution_rewrites_question[False] fails replay equality at A77/A78 because Options.routes order flips across same exhaustive set",
+    "changes": {
+      "mastra/field.py": {
+        "from": "1a213a8e7d26eb60669dfeab2e152aea051a1ac8",
+        "to": "b3d3f17d756155b5a646d196c1fd9c240e47ee42"
+      },
+      "mastra/test_field.py": {
+        "from": "9198168b3ab231e1471996336edc1b925e7ad853",
+        "to": "5330f0986f0958c4103783eee384cff863c17ecb"
+      },
+      "pyproject.toml": {
+        "from": "3b319a3029ac31ce909a2feb7694ff6884776000",
+        "to": "6d50a7a145706069f581261456b952a10dc2c607"
+      }
+    },
+    "repair": "Canonical order within guaranteed and contingent classes at Field._result; keep state, cuts, completeness and selected partial-set semantics unchanged; no replacement authority",
+    "tests": "5 passed 9 deselected each PYTHONHASHSEED=0,1,7 with exact upstream Z3 4.13.3 binding; 15 invocations, 5 distinct tests"
   }
 }
