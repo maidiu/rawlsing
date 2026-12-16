@@ -1,0 +1,5 @@
+Actual first run against c6_initial.py a4a073433bf537c53e584950c8708cf0e704ba57 and unchanged C70/C98 postimages, test_D90.py 9f27b771f090df857176e3d75e91fc2dbdb863df:
+FAILED test_D90.py::test_family_parity - NameError: name 'build' is not defined
+FAILED test_D90.py::test_adverse_and_fallback - NameError: name 'build' is not defined
+2 failed in 0.29s
+First fault c6_post.py:150, stale build.envelope/build.external_pin in world-prefix call after extraction of envelope/pin. Corrected those two operands, no test changes. Full original stdout local Git blob hash f746049e1d830152704059331503e49429a27255; this is a concise failure receipt, not the full stdout. Initial executable candidate retained for reproduction.
