@@ -13,6 +13,8 @@ class JointProposal:
     empirical_packet: str
     discovery: str
     rivals: tuple  # (name, exact B rival id, material Proposal)
+    scan_budget: int = 24
+    max_signals: int = 12
     grade: str = 'MODELED_COMPOUND_CONJECTURES__NOT_RECEIPTS'
 
 def originate(study,parent,field,proposer,*,scan_budget=24,max_signals=12):
@@ -21,7 +23,7 @@ def originate(study,parent,field,proposer,*,scan_budget=24,max_signals=12):
     """
     from B125_SEMANTIC_ORIGINATION import read_cut, originate as scan, compile_rivals, encode
     from B126_SEMANTIC_CONTINUATION import _guarded_callback
-    require(integer(max_signals) and 1<=max_signals<=32,'bounded signal context')
+    require(integer(max_signals) and 1<=max_signals<=32 and integer(scan_budget) and 1<=scan_budget<=256,'bounded signal context')
     cut=read_cut(study)
     discovery=scan(study,budget=scan_budget)
     signals=discovery['signals'][:max_signals]
@@ -39,7 +41,8 @@ def originate(study,parent,field,proposer,*,scan_budget=24,max_signals=12):
                      formations='[{name,edit}] where edit is C116 account/carry/retire/additions/new_resources/claims/trigger/relations/lineage',
                      note='New resource starts at zero; all future access remains unresolved. '
                           'Triggers: occurred/missing/stock_min/lifetime_burden_min/repetitions. '
-                          'Lineage rows: before/after/account.'))
+                          'Lineage rows: before/after/account. Claims map need identity to bearer/alternatives; '
+                          'preserve every prior need and bearer, with empty alternatives for no provision.'))
     raw=_guarded_callback(study,proposer,encode(payload))
     packet=decode(raw);exact(packet,'empirical formations')
     compiled=compile_rivals(packet['empirical'],cut['domains'],signals)
@@ -67,12 +70,12 @@ def originate(study,parent,field,proposer,*,scan_budget=24,max_signals=12):
         signatures.add(sig)
         rivals.append((rival['name'],rival['id'],Proposal(episode_id(parent),canonical(e),'')))
     require(read_cut(study)['cut']==cut['cut'],'changed empirical source during joint origination')
-    return JointProposal(episode_id(parent),cut['cut'],canonical(compiled),canonical(discovery),tuple(rivals))
+    return JointProposal(episode_id(parent),cut['cut'],canonical(compiled),canonical(discovery),tuple(rivals),scan_budget,max_signals)
 
 @dataclass(frozen=True)
 class MaterialObservation:
     parent_id: str
-    kind: str  # closing_stock, lifetime_burden, occurrence, relation_exercised
+    kind: str  # closing_stock, lifetime_burden, occurrence, relation_exercised, need_attained
     key: str
     lo: int
     hi: int
@@ -90,6 +93,8 @@ def _value(episode,field,observation):
         return dict(episode.lifetime_burdens).get(k,0)
     if observation.kind=='occurrence':
         return int(k in episode.schedule) if k in field.rules else None
+    if observation.kind=='need_attained':
+        return int(k in episode.attained) if any(c[0]==k for c in episode.claims) else None
     if observation.kind=='relation_exercised':
         r=next((r for r in episode.relations if r[0]==k),None)
         if r is None:return None
@@ -107,7 +112,7 @@ def screen(study,parent,field,joint,proposals,*,admitted,observations=(),
     """Read both courts on the same named rival without converting one into the other.
     Returns all material alternatives, including contradicted/held ones.
     """
-    from B125_SEMANTIC_ORIGINATION import read_cut,compile_rivals
+    from B125_SEMANTIC_ORIGINATION import read_cut,compile_rivals,originate as scan
     from B126_SEMANTIC_CONTINUATION import adjudicate
     require(type(joint) is JointProposal and joint in admitted and joint.parent_id==episode_id(parent),
             'unadmitted compound model')
@@ -122,18 +127,21 @@ def screen(study,parent,field,joint,proposals,*,admitted,observations=(),
     require(len(observations)<=128 and len(set(observations))==len(observations),'bounded distinct material observations')
     for o in observations:
         require(type(o) is MaterialObservation and o in admitted and o.parent_id==joint.parent_id
-                and o.kind in ('closing_stock','lifetime_burden','occurrence','relation_exercised')
+                and o.kind in ('closing_stock','lifetime_burden','occurrence','relation_exercised','need_attained')
                 and type(o.key) is str and o.key and integer(o.lo) and integer(o.hi) and o.lo<=o.hi
-                and o.source and o.correspondence and (o.kind not in ('occurrence','relation_exercised') or o.hi<=1),
+                and o.source and o.correspondence and (o.kind not in ('occurrence','relation_exercised','need_attained') or o.hi<=1),
                 'unadmitted or invalid independent material observation')
     empirical=decode(joint.empirical_packet)
     origin=decode(joint.discovery)
+    require(integer(joint.scan_budget) and 1<=joint.scan_budget<=256 and integer(joint.max_signals)
+            and 1<=joint.max_signals<=32,'invalid original scan bounds')
+    require(canonical(scan(study,budget=joint.scan_budget))==joint.discovery,'forged or changed discovery evidence')
     require(origin['cut']==cut['cut'] and {r['id'] for r in empirical['rivals']}=={i for _,i,_ in joint.rivals},
             'stale empirical rivals or origins')
     # Recompile the original claims, not trusting caller-supplied rival hashes.
     reconstructed={'reason':empirical['reason'],'rivals':[
         {k:v for k,v in r.items() if k not in ('id','operational_signature')} for r in empirical['rivals']]}
-    require(compile_rivals(reconstructed,cut['domains'],origin['signals'])==empirical,
+    require(compile_rivals(reconstructed,cut['domains'],origin['signals'][:joint.max_signals])==empirical,
             'changed compiled scientific proposal')
     a=adjudicate(study,empirical['rivals'],authorized_offers=authorized_offers,
                  cell_budget=cell_budget,timeout_ms=timeout_ms)
@@ -146,6 +154,7 @@ def screen(study,parent,field,joint,proposals,*,admitted,observations=(),
                         for e,f in material.episodes if e.assumption_ids[-1]==pid)
         labels={v[0] for _,v in witnesses}
         status=('UNSEARCHED' if material.state!='COMPLETE_BOUNDED_MODELED_SUCCESSORS'
+                else 'TRIGGER_NOT_SATISFIED' if (pid,'TRIGGER_NOT_SATISFIED') in material.held
                 else 'NO_FEASIBLE_SUCCESSOR_IN_BOUNDED_MODEL' if not witnesses
                 else 'COMPATIBLE_WITNESS' if 'COMPATIBLE' in labels and observations
                 else 'NO_INDEPENDENT_MATERIAL_CHALLENGE' if not observations

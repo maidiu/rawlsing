@@ -50,6 +50,7 @@ class Episode:
     lineage: tuple = ()
     prior_unresolved: tuple = ()
     lifetime_burdens: tuple = ()
+    claims: tuple = ()  # (need identity, bearer identity, acceptable activity courses)
 
 @dataclass(frozen=True)
 class Proposal:
@@ -74,18 +75,19 @@ def _episode(field, chosen, origins, history, assumptions, claims, relations=(),
         if k not in field.committed:
             controllers.update(a.veto)
     require(all(v >= 0 for v in balances.values()), 'owner returned negative closing stock')
-    attained = tuple(sorted(k for k, paths in claims.items() if any(set(path) <= set(chosen) for path in paths)))
+    bound=tuple(sorted((k,b,tuple(tuple(p) for p in paths)) for k,(b,paths) in claims.items()))
+    attained = tuple(k for k,b,paths in bound if any(set(path) <= set(chosen) for path in paths))
     unresolved=tuple(sorted(set(chosen) & field.unknown))
-    step=(field.scope,chosen,unresolved,tuple(sorted(burden.items())),tuple(sorted(balances.items())),relations,lineage)
+    step=(field.scope,chosen,unresolved,tuple(sorted(burden.items())),tuple(sorted(balances.items())),relations,lineage,bound,attained)
     full=history+(step,)
     lifetime=Counter()
     for h in full:lifetime.update(dict(h[3]))
     prior=tuple((h[0],k) for h in full[:-1] for k in h[2])
     return Episode(field.scope, origins, chosen, unresolved, attained, step[3],step[4],
-                   tuple(sorted(controllers)),full,assumptions,relations,lineage,prior,tuple(sorted(lifetime.items())))
+                   tuple(sorted(controllers)),full,assumptions,relations,lineage,prior,tuple(sorted(lifetime.items())),bound)
 
 def _claims(intent):
-    return {c.key: c.alternatives for c in intent.claims}
+    return {c.key: (c.bearer,c.alternatives) for c in intent.claims}
 
 def roots(intent, *, admitted, **limits):
     """Use C101R exhaustive schedules, never reselect a historical world."""
@@ -115,7 +117,7 @@ def view(parent, field):
     """Plain model input; activity/resource identities and material consequences."""
     require(parent.scope == field.scope, 'changed parent field')
     return dict(parent=episode_id(parent), scope=field.scope, stock=dict(parent.stock),
-                attained=parent.attained, unresolved=parent.unresolved,
+                attained=parent.attained, claims=parent.claims, unresolved=parent.unresolved,
                 burdens=dict(parent.burdens), controllers=parent.controllers,
                 prior_schedules=parent.history, relations=parent.relations,
                 prior_unresolved=parent.prior_unresolved,lifetime_burdens=dict(parent.lifetime_burdens),
@@ -154,8 +156,8 @@ def compile_field(parent, field, proposal, *, admitted):
             and field._sat(*(v==(k in parent.schedule) for k,v in field.choices.items())),
             'parent schedule not feasible at owner')
     check=_episode(field,parent.schedule,parent.origins,parent.history[:-1],parent.assumption_ids,
-                   {},parent.relations,parent.lineage)
-    require(replace(check,attained=parent.attained)==parent,'forged parent material or historical projection')
+                   {k:(b,p) for k,b,p in parent.claims},parent.relations,parent.lineage)
+    require(check==parent,'forged parent material or historical projection')
     p=decode(proposal.packet)
     exact(p,'account carry retire additions new_resources claims trigger relations lineage')
     require(type(p['account']) is str and p['account'].strip() and len(p['account'])<=3000,
@@ -209,10 +211,21 @@ def compile_field(parent, field, proposal, *, admitted):
     names={a.key for a in activities}
     require(activities and len(names)==len(activities) and all(set(a.excludes)<=names for a in activities),
             'empty, duplicate or unbound successor menu')
-    claims=p['claims']
-    require(type(claims) is dict and claims and all(type(k) is str and k and type(paths) is list
-            and all(strings(path) and path and set(path)<=names for path in paths)
-            for k,paths in claims.items()), 'unbound reproductive claim')
+    raw_claims=p['claims']
+    require(type(raw_claims) is dict and raw_claims and len(raw_claims)<=64,'bounded reproductive claims')
+    claims={}; prior_claims={k:b for k,b,_ in parent.claims}
+    by_name={a.key:a for a in activities}
+    for k,c in raw_claims.items():
+        exact(c,'bearer alternatives')
+        b,paths=c['bearer'],c['alternatives']
+        require(type(k) is str and k and type(b) is str and b in actors|set(prior_claims.values())
+                and (k not in prior_claims or b==prior_claims[k])
+                and type(paths) is list and len(paths)<=64
+                and all(strings(path) and path and set(path)<=names and
+                        any(b in by_name[a].parties for a in path) for path in paths),
+                'unbound reproductive need, bearer or acceptable course')
+        claims[k]=(b,tuple(tuple(p) for p in paths))
+    require(set(prior_claims)<=set(claims),'unaccounted continuing need; preserve empty alternatives for no provision')
     # Relations are not class labels: their effect is anchored in the specific
     # activities, controllers, resource flows or participation channels they name.
     relations=[]
@@ -279,6 +292,28 @@ def exposure(episode,field,*,withdrawn=(),route_budget=128):
              gross=tuple((r,uses[r],yields[r]) for r in resources),
              options=options,unresolved=tuple(k for k in chosen if k in episode.unresolved)))
     return tuple(result)
+
+def need_positions(episode,field,*,withdrawn=(),route_budget=128):
+    """Differentiated need attainment, dependency and joint feasible provision.
+
+    Empty courses are unprovided modeled needs, never absent persons. Options
+    retain whole-course competition and access uncertainty; no probabilities.
+    """
+    require(type(episode) is Episode and episode.scope==field.scope,'changed need scope')
+    require(integer(route_budget) and route_budget>0,'positive route budget')
+    rows=[];groups={}
+    for k,b,paths in episode.claims:
+        groups.setdefault(b,{})[k]=paths
+        options=tuple(field.options(p,withdrawn=withdrawn,budget=route_budget) for p in paths)
+        rows.append(dict(need=k,bearer=b,attained_in_episode=k in episode.attained,
+                         courses=paths,options=options,unprovided=not paths))
+    def capacity(d):
+        live={k:p for k,p in d.items() if p}
+        return field.capacity(live,withdrawn=withdrawn) if live else (0,0)
+    all_needs={k:p for k,b,p in episode.claims}
+    return dict(needs=tuple(rows),by_bearer=tuple((b,capacity(d),len(d)) for b,d in sorted(groups.items())),
+                joint_capacity=capacity(all_needs),total_needs=len(all_needs),
+                selected=None,probability=None,grade='MODELED_RELATIONAL_PROVISION')
 
 @dataclass(frozen=True)
 class Advance:

@@ -3,7 +3,7 @@ import json
 from dataclasses import replace
 import pytest
 from C67_MATERIAL_DISCOVERY import DiscoveryHold
-from C115_BECOMING_FORMATIONS import roots,view,propose,advance,compile_field,compile_lineage,exposure
+from C115_BECOMING_FORMATIONS import roots,view,propose,advance,compile_field,compile_lineage,exposure,need_positions
 
 def test_retained_joint_distribution_generates_materially_distinct_successors():
     from test_C99_INTERINSTITUTIONAL_REPRODUCTION import fixture
@@ -22,7 +22,7 @@ def test_retained_joint_distribution_generates_materially_distinct_successors():
                                yields={'shared-learning':1},requires={},burdens={actor:1},excludes=[]),
                           dict(key='practice',offset=1,parties=[actor],veto=[],uses={'shared-learning':1},
                                yields={},requires={},burdens={actor:1},excludes=[])],
-               claims={'learning':[['practice']]},
+               claims={**{k:dict(bearer=b,alternatives=[]) for k,b,_ in parent.claims},'learning':dict(bearer=actor,alternatives=[['practice']])},
                relations=[dict(key='association',kind='symbolic',bearers=[actor],controllers=[],
                                activities=['meeting','practice'],resources=['shared-learning'])])
         if kind=='nonformation':
@@ -53,9 +53,13 @@ def test_retained_joint_distribution_generates_materially_distinct_successors():
     e,f=next((e,f) for e,f in result.episodes if e.attained==('learning',))
     assert dict(e.lifetime_burdens)[actor]>=2
     assert exposure(e,f)[0]['whole_relation_exercised']
+    n=need_positions(e,f)
+    assert n['total_needs']==len(parent.claims)+1 and n['joint_capacity']==(0,1)
+    assert any(x['need']=='absent' and x['unprovided'] for x in n['needs'])
+    assert any(x['need']=='learning' and x['bearer']==actor and x['attained_in_episode'] for x in n['needs'])
     def successor(dissolve):
         return dict(account='dissolution' if dissolve else 'reproduction',carry=['meeting','practice'],
-                    retire=[],new_resources=[],additions=[],claims={'learning':[['practice']]},
+                    retire=[],new_resources=[],additions=[],claims={**{k:dict(bearer=b,alternatives=[]) for k,b,_ in parent.claims},'learning':dict(bearer=actor,alternatives=[['practice']])},
                     trigger=dict(occurred=['practice'],missing=[],stock_min={},lifetime_burden_min={actor:2},repetitions={'practice':1}),
                     relations=[] if dissolve else [dict(key='association',kind='symbolic',bearers=[actor],
                         controllers=[],activities=['meeting','practice'],resources=['shared-learning'])],
@@ -74,3 +78,16 @@ def test_explicit_lineage_rejects_silent_loss_and_overlap():
     with pytest.raises(DiscoveryHold):compile_lineage(before,after,[dict(before=['a'],after=['c'],account='partial')])
     with pytest.raises(DiscoveryHold):compile_lineage(before,after,[dict(before=['a'],after=['c'],account='one'),dict(before=['a','b'],after=['d'],account='overlap')])
     assert compile_lineage(before,after,[dict(before=['a','b'],after=['c','d'],account='reorganization')])[0][2]=='REORGANIZATION'
+
+
+def test_competing_work_and_household_care_are_not_independent_capacity():
+    from test_C99_INTERINSTITUTIONAL_REPRODUCTION import fixture
+    from C94_SITUATED_REPRODUCTION import prepare,receive,dependencies
+    q,ad=fixture();p=prepare(q,admitted=ad);ad=(*ad,*dependencies(p))
+    i=receive(p,admitted=ad,withdrawals=((),),warrant='modeled distribution');ad=(*ad,i)
+    e,f=roots(i,admitted=ad)[0]
+    n=need_positions(e,f)
+    assert n['joint_capacity']==(2,2) and n['total_needs']==4
+    assert need_positions(e,f,withdrawn=('company',))['joint_capacity']==(0,0)
+    assert sum(x[1][1] for x in n['by_bearer'])>n['joint_capacity'][1]
+    assert next(x for x in n['needs'] if x['need']=='absent')['unprovided']

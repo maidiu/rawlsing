@@ -23,7 +23,7 @@ def test_joint_abduction_actual_retained_science_and_material(tmp_path):
             edit=dict(account=r['account'],carry=[],retire=list(field.rules),
                 additions=[dict(key='provide',offset=0,parties=[actor],veto=[],uses={},
                                 yields={'new-stock':n},requires={},burdens={actor:1},excludes=[])],
-                new_resources=['new-stock'],claims={'provision':[['provide']]},
+                new_resources=['new-stock'],claims={**{k:dict(bearer=b,alternatives=[]) for k,b,_ in parent.claims},'provision':dict(bearer=actor,alternatives=[['provide']])},
                 trigger=dict(occurred=[],missing=[],stock_min={},lifetime_burden_min={},repetitions={}),
                 relations=[dict(key='provision',kind='provision',bearers=[actor],controllers=[],
                                 activities=['provide'],resources=['new-stock'])],
@@ -46,3 +46,5 @@ def test_joint_abduction_actual_retained_science_and_material(tmp_path):
     e,f=result['material'].episodes[0]
     missing=replace(ob,key='not-modeled')
     assert evaluate_material(e,f,(missing,))[0]=='UNRESOLVED'
+    forged=replace(j,discovery=j.discovery.replace('OBSERVED_DESCRIPTIVE_SEARCH_NOT_CAUSAL','FORGED'))
+    with pytest.raises(DiscoveryHold):screen(study,parent,field,forged,ps,admitted=(*ad,forged,*ps,ob),observations=(ob,))
