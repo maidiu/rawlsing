@@ -1,0 +1,66 @@
+--- a/C58_OBSERVED_SUCCESSION.py
++++ b/C58_OBSERVED_SUCCESSION.py
+@@ -8,7 +8,7 @@
+ from mastra.families import Held
+ from C57_SUCCESSOR_COURSE import _revision
+ from C41_PRACTICE_CHANGE import (Menu, ParticipantOffer, IndependentAnswer,
+-    compare_rivals, read_learned)
++    compare_rivals, read_learned, project_courses)
+ 
+ 
+ @dataclass(frozen=True)
+@@ -169,7 +169,14 @@
+     grade: str = 'HYPOTHETICAL_REPLAYED_INSTITUTIONAL_ITINERARY_NOT_CAUSAL_IDENTIFICATION'
+ 
+ 
+-def _itinerary(studies,fields,itinerary,admitted,read_origin,limits):
++@dataclass(frozen=True)
++class ItineraryCourseReading:
++    history: ItineraryReading
++    projection: object
++    grade: str = 'REPLAYED_MODELED_ITINERARY_COURSES_NO_NATIVE_ISSUANCE'
++
++
++def _itinerary(studies,fields,itinerary,admitted,read_origin,limits,*,courses=None):
+     if (type(itinerary) is not HistoricalItinerary or itinerary not in admitted
+             or not itinerary.warrant or not itinerary.steps
+             or any(type(p) is not PreparedHistoricalRevision or p not in admitted for p in itinerary.steps)):
+@@ -196,8 +203,20 @@
+         if not new<=old: raise Held('historical successor expanded predecessor scientific support')
+         results.append(HistoricalRevision(before,after,p,tuple(sorted(old-new,key=repr)),tuple(sorted(new,key=repr))))
+         prior,past=p,after
++    # Consume only the actual owner-rebuilt final Field, not a saved
++    # intermediary or a newly admitted root. Reuse its exact menu/answers.
++    projection=None
++    if courses is not None:
++        projection=project_courses(studies,(fields[0],field),prior.menu,courses,
++            admitted=admitted,answers=prior.answers,**limits)
++        if (projection.historical.menu!=prior.menu
++                or projection.historical.answers!=prior.answers
++                or keys(projection.historical)!=keys(past)):
++            raise Held('post-itinerary continuation changed historical support')
++    # The origin check deliberately follows the final course computation.
+     if keys(read_origin(itinerary.steps[0]))!=keys(first): raise Held('changed itinerary originating support')
+-    return ItineraryReading(tuple(results),inquiry)
++    history=ItineraryReading(tuple(results),inquiry)
++    return history if courses is None else ItineraryCourseReading(history,projection)
+ 
+ 
+ def read_historical_itinerary(studies,fields,itinerary,*,admitted,**limits):
+@@ -210,3 +229,16 @@
+     sources,studies,fields,admitted=tuple(sources),tuple(studies),tuple(fields),frozenset(admitted)
+     return _itinerary(studies,fields,itinerary,admitted,lambda p:read_learned(sources,studies,fields,learned,p.original,
+         admitted=admitted,answers=p.original_answers,**limits)[0],limits)
++
++
++def read_learned_itinerary_courses(sources,studies,fields,learned,itinerary,courses,*,admitted,**limits):
++    """Read separately admitted courses at the actual reconstructed final cut.
++
++    Historical and future support remain separate; learned origins are checked
++    across the complete invocation. No new admission or modeled outcome occurs.
++    """
++    sources,studies,fields,admitted=tuple(sources),tuple(studies),tuple(fields),frozenset(admitted)
++    courses=tuple(courses)
++    if not courses: raise Held('post-itinerary courses required')
++    return _itinerary(studies,fields,itinerary,admitted,lambda p:read_learned(sources,studies,fields,learned,p.original,
++        admitted=admitted,answers=p.original_answers,**limits)[0],limits,courses=courses)
