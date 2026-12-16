@@ -1,0 +1,52 @@
+[
+  {
+    "operation": "all paired patterns",
+    "version": "old",
+    "seconds": [
+      2.0687680869996257,
+      2.2971926240002176,
+      2.3075037909998173
+    ],
+    "median": 2.2971926240002176,
+    "patterns": 8128,
+    "witnesses": 4096,
+    "distinct_vectors": 16
+  },
+  {
+    "operation": "all paired patterns",
+    "version": "new",
+    "seconds": [
+      0.010659497000233387,
+      0.01635221000015008,
+      0.013101673000164737
+    ],
+    "median": 0.013101673000164737,
+    "patterns": 8128,
+    "witnesses": 4096,
+    "distinct_vectors": 16
+  },
+  {
+    "operation": "same-outcome pair scan",
+    "version": "old",
+    "seconds": [
+      1.4913333899999088,
+      1.2668958059998658,
+      1.2233164689996556
+    ],
+    "median": 1.2668958059998658,
+    "pairs": 0,
+    "witnesses": 4096
+  },
+  {
+    "operation": "same-outcome pair scan",
+    "version": "new",
+    "seconds": [
+      0.0013966050000817631,
+      0.0012319329998717876,
+      0.0012892139998257335
+    ],
+    "median": 0.0012892139998257335,
+    "pairs": 0,
+    "witnesses": 4096
+  }
+]

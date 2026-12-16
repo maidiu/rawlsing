@@ -1,0 +1,358 @@
+--- a/C67_MATERIAL_DISCOVERY.py
++++ b/C67_MATERIAL_DISCOVERY.py
+@@ -143,54 +143,73 @@
+         raise DiscoveryHold('positive finite search budgets required')
+     keys = tuple(sorted(ds, key=lambda k: ((ds[k].uses[1]-ds[k].uses[0]+1)*
+                                          (ds[k].yields[1]-ds[k].yields[0]+1), k)))
+-    # Sparse incidence: each account observes only its own resource.
+-    weights = [dict(r.occurrences) for r in rows]
+-    positions = [{k: n for k, n in w.items() if n} for w in weights]
++    # Sparse exact ledger incidence, with reversible interval contributions.
++    # At a compatible prefix, assigning one coefficient pair can change only
++    # the rows that actually observe that practice and resource. Unaffected
++    # rows retain their previous exact relaxation. No authority or result
++    # survives this one independently validated discovery invocation.
++    incidence = {key: [] for key in keys}
++    totals = []
++    for j, row in enumerate(rows):
++        total = [0, 0, 0, 0]
++        for k, n in row.occurrences:
++            if not n:
++                continue
++            key = (k, row.resource)
++            dom = ds[key]
++            values = (n*dom.uses[0], n*dom.uses[1], n*dom.yields[0], n*dom.yields[1])
++            for a, v in enumerate(values):
++                total[a] += v
++            incidence[key].append((j, n, values))
++        totals.append(tuple(total))
+     assigned, out = {}, []
+     visited = 0
+     truncated = False
+-
+-    def compatible():
+-        for row, w in zip(rows, positions):
+-            u0 = u1 = y0 = y1 = 0
+-            for k, n in w.items():
+-                key = (k, row.resource)
+-                if key in assigned:
+-                    u, y = assigned[key]
+-                    a = b = u; c = d = y
+-                else:
+-                    dom = ds[key]; a, b = dom.uses; c, d = dom.yields
+-                u0 += n*a; u1 += n*b; y0 += n*c; y1 += n*d
+-            if not _possible(row, u0, u1, y0, y1):
+-                return False
+-        return True
+-
+-    def visit(i):
++    ordered = tuple(sorted(keys))
++
++    def visit(i, compatible):
+         nonlocal visited, truncated
+         if visited >= budget:
+             truncated = True
+             return
+         visited += 1
+-        if not compatible():
++        if not compatible:
+             return
+         if i == len(keys):
+             if len(out) >= alternative_budget:
+                 truncated = True
+                 return
+-            out.append(tuple(Recipe(*k, *assigned[k]) for k in sorted(keys)))
++            out.append(tuple(Recipe(*k, *assigned[k]) for k in ordered))
+             return
+         key = keys[i]; dom = ds[key]
++        affected = tuple((j, n, base, totals[j]) for j, n, base in incidence[key])
+         for u in range(dom.uses[0], dom.uses[1]+1):
+             for y in range(dom.yields[0], dom.yields[1]+1):
+                 assigned[key] = (u, y)
+-                visit(i+1)
++                if visited >= budget:
++                    truncated = True
++                    break
++                # Compute each child's relaxed interval from the parent's
++                # exact total. Restore after recursion, including cutoffs.
++                # A failed row needs no further changed-row tests.
++                ok = True
++                for j, n, base, old in affected:
++                    a,b,c,d = old
++                    t = (a-base[0]+n*u,b-base[1]+n*u,c-base[2]+n*y,d-base[3]+n*y)
++                    totals[j] = t
++                    if not _possible(rows[j], *t):
++                        ok = False
++                        break
++                visit(i+1, ok)
++                for j, _, _, old in affected:
++                    totals[j] = old
+                 if truncated:
+                     break
+             if truncated:
+                 break
+         del assigned[key]
+ 
+-    visit(0)
++    visit(0, all(_possible(row, *total) for row, total in zip(rows, totals)))
+     state = ('UNSEARCHED' if truncated else 'INCONSISTENT_WITHIN_BOUNDS' if not out
+              else 'IDENTIFIED_WITHIN_BOUNDS' if len(out) == 1 else 'PLURAL_WITHIN_BOUNDS')
+     return Discovery(p, rows, tuple(out), state, visited)
+@@ -264,12 +283,20 @@
+                 or not set(dict(o.requires)) <= set(dict(schedule.stocks))
+                 or not all(_nat(v) for _, v in (*o.requires, *o.burdens))):
+             raise DiscoveryHold('unadmitted or invalid opportunity')
+-    out = []
++    # Source provenance depends on the exact admitted discovery and schedule,
++    # not on which compatible recipe is being compiled. Compute it once per
++    # opportunity, lazily in the same first-alternative order. No cross-call
++    # authorization/result cache and no reused Field solver.
++    out = []; source_prefix = None; sources = {}
+     for recipes in result.alternatives:
+         activities = []
+         for o in schedule.opportunities:
+             rules = [r for r in recipes if r.practice == o.practice]
+-            source = digest(result) + ':' + digest(schedule) + ':' + digest(o)
++            if o.key not in sources:
++                if source_prefix is None:
++                    source_prefix = digest(result) + ':' + digest(schedule) + ':'
++                sources[o.key] = source_prefix + digest(o)
++            source = sources[o.key]
+             activities.append(Activity(o.key, o.tick, o.parties, source,
+                 uses={r.resource:r.uses for r in rules if r.uses},
+                 yields={r.resource:r.yields for r in rules if r.yields},
+--- a/C69_CONTROL_CONSTITUTION.py
++++ b/C69_CONTROL_CONSTITUTION.py
+@@ -232,7 +232,10 @@
+     count=len(materials)
+     for d in unique: count*=len(d.alternatives)
+     if count>family_budget: return ControlledFamily(c,(),'UNSEARCHED')
+-    rows=[]
++    # Reuse exact immutable provenance only inside this admitted invocation.
++    # Stable filing channels keep the C77 action identity independent of the
++    # selected learned law, while their source still binds that law.
++    rows=[]; binding_hashes={}; rule_hashes={}; menu_hashes={}; filing_hashes={}
+     for recipes,base in materials:
+         for selected in product(*(d.alternatives for d in unique)):
+             chosen=dict(zip(unique,selected))
+@@ -242,7 +245,12 @@
+             for b,rule in zip(c.gates,rules):
+                 key=b.opportunity; a=acts[key]
+                 menu=menus.get(b)
+-                tag='@C69:'+digest(b)+(':'+digest(rule) if menu is None else ':stable')
++                if key not in binding_hashes:binding_hashes[key]=digest(b)
++                if menu is None:
++                    if rule not in rule_hashes:rule_hashes[rule]=digest(rule)
++                    tag='@C69:'+binding_hashes[key]+':'+rule_hashes[rule]
++                else:
++                    tag='@C69:'+binding_hashes[key]+':stable'
+                 token=tag+':standing'
+                 if token in stocks: raise DiscoveryHold('reserved generated standing collision')
+                 stocks[token]=0
+@@ -254,12 +262,16 @@
+                         acts[grant]=Activity(grant,b.grant_tick,parties,tag,yields={token:1},veto=coalition)
+                     provenance=tag
+                 else:
+-                    provenance=tag+':'+digest(menu)+':'+digest(rule)
++                    if key not in menu_hashes:menu_hashes[key]=digest(menu)
++                    if rule not in rule_hashes:rule_hashes[rule]=digest(rule)
++                    provenance=tag+':'+menu_hashes[key]+':'+rule_hashes[rule]
+                     for filing in menu.filings:
+                         grant=tag+':filing:'+filing.key
+                         if grant in acts: raise DiscoveryHold('reserved filing identity collision')
+                         parties=tuple(dict.fromkeys((b.office,*filing.coalition)))
+-                        acts[grant]=Activity(grant,b.grant_tick,parties,provenance+':'+digest(filing),
++                        fk=(key,filing.key)
++                        if fk not in filing_hashes:filing_hashes[fk]=digest(filing)
++                        acts[grant]=Activity(grant,b.grant_tick,parties,provenance+':'+filing_hashes[fk],
+                             uses=dict(filing.uses),requires=dict(filing.requires),yields={token:1},
+                             burdens=dict(filing.burdens),veto=filing.coalition,
+                             admitted=rule.permits(filing.coalition),admission_known_at=p.as_of,
+--- a/C72_HISTORICAL_FORMATION.py
++++ b/C72_HISTORICAL_FORMATION.py
+@@ -104,18 +104,44 @@
+         if used>state_budget:return result('UNSEARCHED')
+         states.append(tuple(State(r,tuple((g.premise.gate,v) for g,v in zip(gs,rr)))
+                             for r,rr in product(m.alternatives,product(*(g.alternatives for g in gs)))))
+-    # DP with exact change count; equal complete states mean no change in the
+-    # modeled relation, not proof no historical change occurred.
+-    layers=[tuple((i,0) for i in range(len(states[0])))];edges=[]; work=0
++    # DP with exact change count. Index only incumbent exact state material:
++    # no inferred equivalence and no path selection. The public edge budget
++    # still charges every pair the old loop would have attempted, even when
++    # we avoid actually comparing incompatible saturated transitions.
++    layers=[tuple((i,0) for i in range(len(states[0])))];edges=[];work=0
++    def canonical_state(s):
++        from C67_MATERIAL_DISCOVERY import Recipe
++        from C69_CONTROL_CONSTITUTION import GateRule
++        return (type(s) is State and type(s.recipes) is tuple and type(s.rules) is tuple
++                and all(type(r) is Recipe and type(r.practice) is str and type(r.resource) is str
++                        and type(r.uses) is int and type(r.yields) is int for r in s.recipes)
++                and all(type(g) is str and type(v) is GateRule and type(v.coalitions) is tuple
++                        and all(type(c) is tuple and all(type(a) is str for a in c)
++                                for c in v.coalitions) for g,v in s.rules))
++    indexed=all(canonical_state(s) for row in states for s in row)
+     for k in range(1,len(states)):
+-        es=[]; next_nodes=set()
++        es=[]; next_nodes=set(); current=states[k-1]; following=states[k]
++        if indexed:
++            equal={}
++            for j,s in enumerate(following):equal.setdefault(s,[]).append(j)
++            # Resolve equality once per distinct prior state index, not per
++            # (state, cumulative-change-count, next-state) transition.
++            matches={i:tuple(equal.get(current[i],())) for i in {i for i,_ in layers[-1]}}
+         for i,c in layers[-1]:
+-            for j,s in enumerate(states[k]):
+-                work+=1
+-                if work>edge_budget:return result('UNSEARCHED')
+-                nc=c+int(states[k-1][i]!=s)
+-                if nc<=intent.max_changes:
+-                    node=(j,nc);next_nodes.add(node);es.append(((i,c),node))
++            work+=len(following)
++            if work>edge_budget:return result('UNSEARCHED')
++            if indexed:
++                same=matches[i]
++                if c==intent.max_changes:
++                    destinations=((j,c) for j in same)
++                else:
++                    same_set=set(same)
++                    destinations=((j,c if j in same_set else c+1) for j in range(len(following)))
++            else:
++                destinations=((j,c+int(current[i]!=s)) for j,s in enumerate(following))
++            for node in destinations:
++                if node[1]<=intent.max_changes:
++                    next_nodes.add(node);es.append(((i,c),node))
+         if not next_nodes:return result('NO_HISTORY_WITHIN_CHANGE_BOUND')
+         layers.append(tuple(sorted(next_nodes)));edges.append(tuple(es))
+     # Backward prune dead prefixes. Each remaining path is compatible;
+--- a/C73_RELATIONAL_POSITIONS.py
++++ b/C73_RELATIONAL_POSITIONS.py
+@@ -27,10 +27,34 @@
+     if family.state!='COMPLETE_BOUNDED_PRODUCT_HYPOTHESIS':
+         raise DiscoveryHold('incomplete terminal constitution')
+     names={b.opportunity:b.discovery.premise.gate for b in c.gates}
++    # Both operands were rebuilt by their incumbent owners above. Index only
++    # exact canonical immutable recipe/gate material. Historical states that
++    # differ in a gate outside this schedule still remain distinct values in
++    # the matching bucket; no coalescing of historical support.
++    from C67_MATERIAL_DISCOVERY import Recipe
++    from C69_CONTROL_CONSTITUTION import GateRule
++    from C72_HISTORICAL_FORMATION import State
++    def canonical_recipes(rows):
++        return type(rows) is tuple and all(type(r) is Recipe and type(r.practice) is str
++            and type(r.resource) is str and type(r.uses) is int and type(r.yields) is int for r in rows)
++    def canonical_rules(rows):
++        return type(rows) is tuple and all(type(k) is str and type(v) is GateRule
++            and type(v.coalitions) is tuple and all(type(a) is tuple and
++            all(type(x) is str for x in a) for a in v.coalitions) for k,v in rows)
++    indexed=all(type(s) is State and canonical_recipes(s.recipes) and canonical_rules(s.rules)
++        and set(names.values())<=dict(s.rules).keys() for s in possible)
++    indexed=indexed and all(canonical_recipes(x.recipes) and canonical_rules(x.rules)
++        and tuple(k for k,_ in x.rules)==tuple(names) for x in family.cases)
++    if indexed:
++        by_law={}
++        for s in possible:
++            rules=dict(s.rules); key=(s.recipes,tuple((k,rules[g]) for k,g in names.items()))
++            by_law.setdefault(key,[]).append(s)
+     out=[]; covered=set()
+     for case in family.cases:
+-        matches=tuple(s for s in possible if s.recipes==case.recipes and all(
+-            dict(s.rules)[names[k]]==v for k,v in case.rules))
++        matches=(tuple(by_law.get((case.recipes,case.rules),())) if indexed else
++            tuple(s for s in possible if s.recipes==case.recipes and all(
++                dict(s.rules)[names[k]]==v for k,v in case.rules)))
+         if matches:out.append((case,matches));covered.update(matches)
+     if covered!=set(possible):raise DiscoveryHold('lost terminal historical alternative')
+     return tuple(out)
+--- a/C74_INTERPENETRATION.py
++++ b/C74_INTERPENETRATION.py
+@@ -165,21 +165,28 @@
+             raise DiscoveryHold('unbound cross-field compatibility relation')
+         if len(intent.compatibility)>budget:return Joined(intent,(),'UNSEARCHED')
+         combinations=iter(intent.compatibility)
++    # Lazily normalize only choices actually visited, per component and per
++    # invocation; shared authority reconciliation below still executes anew
++    # for every compatible combination.
++    normalized=[{} for _ in choices]
+     out=[]
+     for combination in combinations:
+         stock={};units={};acts={};origins=[];sources={};committed=set();shared={}
+-        for k,m,c in zip(combination,choices,intent.components):
++        for k,m,c,cache in zip(combination,choices,intent.components,normalized):
+             case,hist=m[k];f=case.field;origins.append((k,hist))
+-            st,us,rows,required=_normalized(f,c)
++            if k not in cache:
++                st,us,rows,required=_normalized(f,c)
++                cache[k]=(st,us,tuple((a,replace(a,source='')) for a in rows),required)
++            st,us,rows,required=cache[k]
+             for key,value in st.items():
+                 if key in stock and (stock[key]!=value or units[key]!=us[key]):
+                     raise DiscoveryHold('contradictory shared physical opening or unit')
+                 stock[key]=value;units[key]=us[key]
+-            for a in rows:
++            for a,bare in rows:
+                 # A shared concrete act occurs once, only with independently
+                 # admitted identity and exact operational agreement. Otherwise
+                 # an explicit constitutive reconciliation is necessary.
+-                key=a.key; bare=replace(a,source='')
++                key=a.key
+                 if key in conjunctions:
+                     shared.setdefault(key,[]).append(bare)
+                 else:
+--- a/rawlsing_next/pre553_issued_workload.py
++++ b/rawlsing_next/pre553_issued_workload.py
+@@ -632,6 +632,13 @@
+         # large routing arrays are hashed in a stream, never held as JSON.
+         if 256+24*len(routing)>max_bytes:
+             return None
++        # Capture before hashing, then check the same structural preimage
++        # after hashing. Reserve at least half the budget for routing pins.
++        # If the fast routing representation cannot be retained, discard the
++        # structural witness and use the incumbent streaming path.
++        nonrouting = None
++        if 128*len(routing)+256<=max_bytes//2 and max_bytes//2>=1536:
++            nonrouting = _NonRoutingEnvelopePin.capture(workload,min(max_bytes//2-512,8*1024*1024))
+         digest=hashlib.sha256()
+         pieces=_routing_envelope_parts(workload)
+         for part in pieces:
+@@ -680,6 +687,7 @@
+                     fast=None
+                     ref_pins=None
+                     fast_bytes=0
++                    nonrouting=None
+         digest.update(b"]")
+         after=digest.copy()
+         for part in pieces:
+@@ -689,10 +697,21 @@
+         if digest.hexdigest()!=expected_hash:
+             return None
+         held=tuple(mappings)
++        retained=sys.getsizeof(held)+sys.getsizeof(after)+128+fast_bytes
++        # The nonrouting structural witness already serves packed routing.
++        # Reuse it for ordinary canonical tuples only if the exact fast
++        # routing witness and the remaining capture budget both permit it.
++        # Never trade either live authority resolution or full preimage
++        # validation for object identity alone.
++        if fast is None or (nonrouting is not None and retained+nonrouting.retained_bytes>max_bytes):
++            nonrouting=None
++        if nonrouting is not None and not nonrouting.matches():
++            return None
+         return cls(workload,routing,held,pins.digest(),prefix,after,encoded_bytes,
+-                   sys.getsizeof(held)+sys.getsizeof(after)+128+fast_bytes,
++                   retained+(nonrouting.retained_bytes if nonrouting else 0),
+                    tuple(fast) if fast is not None else None,
+-                   tuple(ref_pins.values()) if ref_pins is not None else None)
++                   tuple(ref_pins.values()) if ref_pins is not None else None,
++                   nonrouting_pin=nonrouting,complete_digest=expected_hash if nonrouting else None)
+ 
+     def digest(self):
+         workload=self.workload
+@@ -716,6 +735,8 @@
+             for row in self.fast_ref_pins:
+                 if not _fast_ref_matches(row):
+                     return None
++            if self.nonrouting_pin is not None:
++                return self.complete_digest if self.nonrouting_pin.matches() else None
+         else:
+             pins=hashlib.sha256()
+             for obj,mapping in zip(self.routing,self.mappings):
