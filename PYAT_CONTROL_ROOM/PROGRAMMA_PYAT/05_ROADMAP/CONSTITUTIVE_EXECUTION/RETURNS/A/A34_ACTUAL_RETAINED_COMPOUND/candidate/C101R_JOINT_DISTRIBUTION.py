@@ -63,26 +63,42 @@ def read(intent,*,admitted,schedule_budget=4096,history_limits=None,lineage_limi
     for f,_,_,origins in cases:
         if any(type(c) is not Claim or any(not set(path)<=f.rules.keys() or not any(c.bearer in f.rules[k].parties for k in path)
                    for path in c.alternatives) for c in claims):raise DiscoveryHold('unbound distribution claim')
+        # The empty-withdrawal outcomes are an exhaustive partition of the
+        # feasible schedules. Each group's controllers are the union of vetoes
+        # on chosen, uncommitted rules; withdrawal therefore retains or rejects
+        # the entire group. Reuse only within this field and this live call.
+        unrestricted=None
         for w in intent.withdrawals:
-            revoked={k for k,a in f.rules.items() if k not in f.committed and set(w)&set(a.veto)}
-            solver=z.Solver();solver.set(timeout=10000);solver.add(*f.solver.assertions(),*(z.Not(f.choices[k]) for k in revoked))
-            groups={}
-            while True:
-                status=solver.check()
-                if status==z.unsat:break
-                if status!=z.sat:return finish('UNSEARCHED_OWNER_HOLD')
-                if visited>=schedule_budget:return finish('UNSEARCHED_SCHEDULE_BUDGET')
-                visited+=1;m=solver.model();chosen=frozenset(k for k,x in f.choices.items() if z.is_true(m.eval(x,model_completion=True)))
-                solver.add(z.Or(*(x!=(k in chosen) for k,x in f.choices.items())))
-                attained=tuple(c.key for c in claims if any(set(path)<=chosen for path in c.alternatives))
-                uses=Counter();yields=Counter();burdens=Counter();veto=set()
-                for k in chosen:
-                    a=f.rules[k];uses.update(a.uses);yields.update(a.yields);burdens.update(a.burdens)
-                    if k not in f.committed:veto.update(a.veto)
-                gross=tuple((k,uses[k],yields[k]) for k in sorted(uses.keys()|yields.keys()))
-                key=(attained,gross,tuple(sorted(burdens.items())),tuple(sorted(veto)),tuple(sorted(chosen&f.unknown)))
-                groups.setdefault(key,[]).append(tuple(sorted(chosen)))
-            outcomes=tuple(Outcome(*k,tuple(sorted(v))) for k,v in sorted(groups.items()))
+            if unrestricted is not None:
+                withdrawn=set(w)
+                outcomes=tuple(o for o in unrestricted if withdrawn.isdisjoint(o.controllers))
+                charge=sum(len(o.schedules) for o in outcomes)
+                if charge>schedule_budget-visited:
+                    visited=schedule_budget
+                    return finish('UNSEARCHED_SCHEDULE_BUDGET')
+                visited+=charge
+            else:
+                revoked={k for k,a in f.rules.items() if k not in f.committed and set(w)&set(a.veto)}
+                solver=z.Solver();solver.set(timeout=10000);solver.add(*f.solver.assertions(),*(z.Not(f.choices[k]) for k in revoked))
+                groups={}
+                while True:
+                    status=solver.check()
+                    if status==z.unsat:break
+                    if status!=z.sat:return finish('UNSEARCHED_OWNER_HOLD')
+                    if visited>=schedule_budget:return finish('UNSEARCHED_SCHEDULE_BUDGET')
+                    visited+=1;m=solver.model();chosen=frozenset(k for k,x in f.choices.items() if z.is_true(m.eval(x,model_completion=True)))
+                    solver.add(z.Or(*(x!=(k in chosen) for k,x in f.choices.items())))
+                    attained=tuple(c.key for c in claims if any(set(path)<=chosen for path in c.alternatives))
+                    uses=Counter();yields=Counter();burdens=Counter();veto=set()
+                    for k in chosen:
+                        a=f.rules[k];uses.update(a.uses);yields.update(a.yields);burdens.update(a.burdens)
+                        if k not in f.committed:veto.update(a.veto)
+                    gross=tuple((k,uses[k],yields[k]) for k in sorted(uses.keys()|yields.keys()))
+                    key=(attained,gross,tuple(sorted(burdens.items())),tuple(sorted(veto)),tuple(sorted(chosen&f.unknown)))
+                    groups.setdefault(key,[]).append(tuple(sorted(chosen)))
+                outcomes=tuple(Outcome(*k,tuple(sorted(v))) for k,v in sorted(groups.items()))
+                if not w:
+                    unrestricted=outcomes
             cap=(max((len(o.attained) for o in outcomes if not o.unresolved),default=None),
                  max((len(o.attained) for o in outcomes),default=None))
             ds={c.key:c.alternatives for c in claims if c.alternatives}
