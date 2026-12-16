@@ -1,14 +1,28 @@
 """Exact C11 indexing and empirical predicate evaluation for PRE553 I03."""
 from collections.abc import Iterator
+from array import array
+from bisect import bisect_left,bisect_right
+from dataclasses import dataclass
 
 from rawlsing_next._pre553_c11_execution_view import _CompactPublicObjects, _RespondentEvents
+from rawlsing_next._pre553_verified_semantic_range import CertifiedRespondentEvents
+from rawlsing_next._pre553_external_i02_certificate import _DiskSelectedRespondent
 from rawlsing_next._pre553_query_common import *
 from rawlsing_next.pre553_runtime_authority import Pre553RuntimeAuthoritySet
 
 _SELECTOR_CONTRACT_VERSION = 1
 
+
+class UnresolvedConditionMember(EmpiricalQueryResolutionError):
+    """A real source cell has unknown interpretation in THIS condition.
+
+    This is not authority denial, routing absence, an empty support set,
+    or a negative Boolean match. Only this class may be transformed into
+    a typed partial I03 result; other query failures remain refusals.
+    """
+
 def _question_matches(event: RespondentEvent | RoutingEligibilityFact, target: ExactRef) -> bool:
-    if isinstance(event, RoutingEligibilityFact):
+    if isinstance(event,(RoutingEligibilityFact,_RoutingRead)):
         return _ref_field(event, "question_or_target_ref") == target
     native = _ref_field(event, "native_question_ref")
     canonical = _ref_field(event, "canonical_question_ref_if_authorized", allow_none=True)
@@ -38,7 +52,11 @@ def _select_respondent_events(
     semantics, including complete respondent universes and zero domains.
     """
     events = index.events_by_respondent[respondent_key]
-    if isinstance(events, _RespondentEvents):
+    # S2-C's versioned saved-read session is explicitly recognized, rather
+    # than accepting an arbitrary duck-typed selector as a native I03 issuer.
+    from rawlsing_next.pre553_direct_estate_i03 import DirectSelectedRespondent
+    if isinstance(events, (_RespondentEvents, CertifiedRespondentEvents,
+                           _DiskSelectedRespondent, DirectSelectedRespondent)):
         yield from events.select(
             target, native_only=native_only, include_component=include_component, states=states,
         )
@@ -60,9 +78,91 @@ def _coordinate_matches(coordinate: EmpiricalCoordinateFact, ref: ExactRef) -> b
     return ref == native or (canonical is not None and ref == canonical)
 
 
+@dataclass(frozen=True,slots=True)
+class _CountryRoutingLookup:
+    """Packed target/risk postings over existing sealed routing tuples.
+
+    Complete tuples remain available for predicates and evidence. The
+    existing evaluator independently checks selected facts and authorities.
+    """
+    dimensions: Mapping
+    rows: Mapping
+    postings: Mapping
+    by_target: Mapping
+
+    @classmethod
+    def build(cls,rows):
+        from rawlsing_next.pre553_source_backed_c11_facade import _PackedRoutingRows
+        import json
+        dimensions={}
+        postings={}
+        decoded={}
+        for respondent,facts in rows.items():
+            pairs=[]
+            if type(facts) is _PackedRoutingRows:
+                def keys():
+                    for i in range(len(facts)):
+                        raw=facts.dimension_bytes(i)
+                        key=decoded.get(raw)
+                        if key is None:
+                            key=tuple(exact_ref(json.loads(v)).key for v in raw)
+                            if len(decoded)<16384:
+                                decoded[raw]=key
+                        yield key
+            else:
+                def keys():
+                    for fact in facts:
+                        yield (_ref_field(fact,"question_or_target_ref").key,
+                               _ref_field(fact,"risk_set_ref").key)
+            for i,key in enumerate(keys()):
+                code=dimensions.setdefault(key,len(dimensions))
+                pairs.append((code,i))
+            pairs.sort()
+            tag="I" if len(facts)<2**32 and len(dimensions)<2**32 else "Q"
+            codes=array(tag,(a for a,b in pairs))
+            offsets=array(tag,(b for a,b in pairs))
+            postings[respondent]=(memoryview(codes.tobytes()).cast(tag),
+                                  memoryview(offsets.tobytes()).cast(tag))
+        by_target={}
+        for (target,_),code in dimensions.items():
+            by_target.setdefault(target,[]).append(code)
+        return cls(MappingProxyType(dimensions),rows,MappingProxyType(postings),
+                   MappingProxyType({k:tuple(v) for k,v in by_target.items()}))
+
+    def _positions(self,respondent,code):
+        codes,offsets=self.postings[respondent]
+        lo,hi=bisect_left(codes,code),bisect_right(codes,code)
+        return (offsets[i] for i in range(lo,hi))
+
+    def __call__(self,*,respondent,target,risk_set):
+        # Existing complete-fact locator ABI retained.
+        facts=self.rows[respondent]
+        code=self.dimensions.get((target,risk_set))
+        return () if code is None else tuple(facts[i] for i in self._positions(respondent,code))
+
+    def _selected(self,respondent,positions):
+        from rawlsing_next.pre553_source_backed_c11_facade import _PackedRoutingRows
+        facts=self.rows[respondent]
+        read=facts._selector if type(facts) is _PackedRoutingRows else facts.__getitem__
+        return tuple(read(i) for i in positions)
+
+    def select(self,*,respondent,target,risk_set):
+        code=self.dimensions.get((target,risk_set))
+        return () if code is None else self._selected(respondent,self._positions(respondent,code))
+
+    def select_target(self,*,respondent,target):
+        # Routing predicate semantics require every matching risk-set fact,
+        # in original canonical order, not only the query's selected risk.
+        positions=sorted(i for code in self.by_target.get(target,())
+                         for i in self._positions(respondent,code))
+        return self._selected(respondent,positions)
+
+
 def _build_release_index(release: C11LogicalRelease, universe_ref: ExactRef) -> _ReleaseIndex:
     public = release.public_objects
-    universes = [o for o in release._public_non_events if isinstance(o, EmpiricalUniverse) and o.ref == universe_ref]
+    packed=isinstance(public,_CompactPublicObjects) and public.routing is not None
+    other=public.nonrouting if packed else release._public_non_events
+    universes = [o for o in other if isinstance(o, EmpiricalUniverse) and o.ref == universe_ref]
     if len(universes) != 1:
         raise EmpiricalQueryResolutionError("exact universe must resolve once inside sealed C11 release")
     universe = universes[0]
@@ -78,7 +178,7 @@ def _build_release_index(release: C11LogicalRelease, universe_ref: ExactRef) -> 
     routing: dict[str, list[RoutingEligibilityFact]] = {key: [] for key in respondents}
     weights: dict[str, list[WeightMeasureFact]] = {key: [] for key in respondents}
     relations: list[SourceUniverseRelation] = []
-    for obj in release._public_non_events:
+    for obj in other:
         if isinstance(obj, SourceUniverseRelation):
             if universe_ref.as_dict() in tuple(obj.source_universe_refs):
                 relations.append(obj)
@@ -106,6 +206,13 @@ def _build_release_index(release: C11LogicalRelease, universe_ref: ExactRef) -> 
             for key, objects in rows.items()
         })
 
+    routing_rows=(MappingProxyType(public.routing.scoped_rows(universe_ref,respondents))
+                  if packed else freeze_rows(routing))
+    lookup=None
+    if isinstance(public,_CompactPublicObjects):
+        from rawlsing_next.pre553_country_numeric_carrier import _CountryEventBodies
+        if type(public.lane.bodies) is _CountryEventBodies:
+            lookup=_CountryRoutingLookup.build(routing_rows)
     return _ReleaseIndex(
         release=release,
         universe=universe,
@@ -117,7 +224,8 @@ def _build_release_index(release: C11LogicalRelease, universe_ref: ExactRef) -> 
             if isinstance(public, _CompactPublicObjects) else freeze_rows(events)
         ),
         coordinates_by_respondent=freeze_rows(coords),
-        routing_by_respondent=freeze_rows(routing),
+        routing_by_respondent=routing_rows,
+        routing_lookup=lookup,
         weights_by_respondent=freeze_rows(weights),
         source_relations=tuple(sorted(relations, key=lambda r: r.ref.key)),
     )
@@ -164,6 +272,49 @@ def _leaf_exact_values(
         values = [node["exact_value"]]
     values = _require_sequence(values, "predicate exact_values")
     return tuple(canonicalize(v) for v in values)
+
+
+
+def _refuse_unresolved_value_leaf(event: Any, node: Mapping[str, Any]) -> None:
+    """Refuse all non-substantive values at substantive equality predicates.
+
+    Exact typed-state diagnostics retain their historical meaning, including
+    an explicitly named INVALID_UNRESOLVED; a substantive EQ/IN matcher never
+    treats MISSING/DK/REFUSAL/IAP/NOT_ASKED as a real negative or a positive
+    source-native value. NOT of such an unanswerable leaf stays unknown.
+    Repeated-event callers scan ALL events and may still return known TRUE.
+    """
+    state = str(event.typed_state)
+    leaf_type = node.get("leaf_type")
+    diagnostic = (
+        leaf_type == "TYPED_RESPONSE_STATE"
+        or (leaf_type == "SURVEY_RESPONSE_EVENT"
+            and node.get("operator") == "STATE_EQ")
+    )
+    if state == "INVALID_UNRESOLVED":
+        if ((leaf_type == "TYPED_RESPONSE_STATE"
+             and node.get("typed_state") == "INVALID_UNRESOLVED")
+            or (leaf_type == "SURVEY_RESPONSE_EVENT"
+                and node.get("operator") == "STATE_EQ"
+                and node.get("typed_state") == "INVALID_UNRESOLVED")):
+            return
+        raise UnresolvedConditionMember(
+            "UNRESOLVED_CONDITION_MEMBER: condition may not coerce INVALID_UNRESOLVED to Boolean"
+        )
+    if (leaf_type == "SURVEY_RESPONSE_EVENT"
+            and node.get("operator") in {"EQ", "IN"}
+            and state != "SUBSTANTIVE_RESPONSE"):
+        raise UnresolvedConditionMember(
+            "UNRESOLVED_CONDITION_MEMBER: source-typed non-substantive response has no value truth"
+        )
+    # Public native-value dialect is always a substantive response value;
+    # the separately authorized TYPED_RESPONSE_STATE/STATE_EQ grammars are
+    # the only way to ask about diagnostic response classes.
+    if (node.get("operation") is not None and leaf_type == "SURVEY_RESPONSE_EVENT"
+            and state != "SUBSTANTIVE_RESPONSE"):
+        raise UnresolvedConditionMember(
+            "UNRESOLVED_CONDITION_MEMBER: governed native value lacks substantive response"
+        )
 
 
 def _leaf_match(
@@ -255,20 +406,34 @@ def _leaf_match(
             runtime_release_ref=index.release.release_ref,
         )
         result = False
+        unresolved = False
         for event in _select_respondent_events(index, respondent_key, question_ref, native_only=True):
             used.append(event)
             used_auth.extend(_validate_public_object_authorities(event, registry))
+            try:
+                _refuse_unresolved_value_leaf(event, node)
+            except UnresolvedConditionMember:
+                unresolved = True
+                continue
             if event.typed_state != "SUBSTANTIVE_RESPONSE":
                 continue
-            result = result or runtime_authorities.match_exact_event_representation(
-                frozen_scope_ref=scope_ref,
-                runtime_release_ref=index.release.release_ref,
-                question_ref=question_ref,
-                response_value_ref=response_ref,
-                source_native_value=native_value,
-                event_raw_response_value=event.raw_response_value,
+            result = (
+                runtime_authorities.match_exact_event_representation(
+                    frozen_scope_ref=scope_ref,
+                    runtime_release_ref=index.release.release_ref,
+                    question_ref=question_ref,
+                    response_value_ref=response_ref,
+                    source_native_value=native_value,
+                    event_raw_response_value=event.raw_response_value,
+                ) or result
             )
-        return result
+        if result:
+            return True
+        if unresolved:
+            raise UnresolvedConditionMember(
+                "UNRESOLVED_CONDITION_MEMBER: no definite positive governed event"
+            )
+        return False
 
     if leaf_type == "SURVEY_RESPONSE_EVENT":
         question_ref = _exact(node.get("question_semantic_ref"), "question_semantic_ref")
@@ -286,16 +451,28 @@ def _leaf_match(
             raise EmpiricalQueryResolutionError("response predicate operator must be EQ/IN/STATE_EQ")
         values = _leaf_exact_values(node, exact_ref_field="response_value_or_state_ref") if operator != "STATE_EQ" else ()
         result = False
+        unresolved = False
         for event in _select_respondent_events(index, respondent_key, question_ref):
             if response_auth not in event.authority_snapshot_refs or topo_auth not in event.authority_snapshot_refs:
                 raise Pre553AuthorityError("predicate response/topology authority does not bind matched C11 event")
             used.append(event)
             used_auth.extend(_validate_public_object_authorities(event, registry))
+            try:
+                _refuse_unresolved_value_leaf(event, node)
+            except UnresolvedConditionMember:
+                unresolved = True
+                continue
             if operator == "STATE_EQ":
-                result = result or event.typed_state == node.get("typed_state")
+                result = (event.typed_state == node.get("typed_state")) or result
             else:
-                result = result or canonicalize(_semantic_value(event)) in values
-        return result
+                result = (canonicalize(_semantic_value(event)) in values) or result
+        if result:
+            return True
+        if unresolved:
+            raise UnresolvedConditionMember(
+                "UNRESOLVED_CONDITION_MEMBER: no definite positive response event"
+            )
+        return False
 
     if leaf_type == "ROUTING_APPLICABILITY_STATE":
         question_ref = _exact(node.get("question_semantic_ref"), "question_semantic_ref")
@@ -307,7 +484,10 @@ def _leaf_match(
         if desired is None:
             raise EmpiricalQueryResolutionError("routing predicate requires exact routing_state")
         result = False
-        for fact in index.routing_by_respondent[respondent_key]:
+        routing=(index.routing_lookup.select_target(respondent=respondent_key,target=question_ref.key)
+                 if type(index.routing_lookup) is _CountryRoutingLookup
+                 else index.routing_by_respondent[respondent_key])
+        for fact in routing:
             if not _question_matches(fact, question_ref):
                 continue
             if routing_auth not in fact.authority_snapshot_refs:
@@ -328,13 +508,25 @@ def _leaf_match(
         if desired is None:
             raise EmpiricalQueryResolutionError("typed response predicate requires typed_state")
         result = False
+        unresolved = False
         for event in _select_respondent_events(index, respondent_key, question_ref):
             if state_auth not in event.authority_snapshot_refs:
                 raise Pre553AuthorityError("typed-state authority does not bind matched C11 event")
             used.append(event)
             used_auth.extend(_validate_public_object_authorities(event, registry))
-            result = result or event.typed_state == desired
-        return result
+            try:
+                _refuse_unresolved_value_leaf(event, node)
+            except UnresolvedConditionMember:
+                unresolved = True
+                continue
+            result = (event.typed_state == desired) or result
+        if result:
+            return True
+        if unresolved:
+            raise UnresolvedConditionMember(
+                "UNRESOLVED_CONDITION_MEMBER: typed-state question unresolved"
+            )
+        return False
 
     if leaf_type == "DERIVED_BRANCH_COHORT":
         branch_id = node.get("branch_definition_id")
@@ -437,16 +629,35 @@ def _eval_predicate(
         )
     if op in {"AND", "OR"}:
         children = _require_sequence(node.get("children"), f"{op} children")
-        values = [
-            _eval_predicate(
-                _require_mapping(child, f"{op} child"), respondent=respondent,
-                index=index, registry=registry, used=used, used_auth=used_auth,
-                derived_branch_memberships=derived_branch_memberships,
-            )
-            for child in children
-        ]
-        return all(values) if op == "AND" else any(values)
+        known_values: list[bool] = []
+        unresolved_members: list[EmpiricalQueryResolutionError] = []
+        # Evaluate EVERY child so exact authority/used-source receipts remain
+        # complete. UNKNOWN is not False and cannot be negated into True.
+        # But AND(False, UNKNOWN) and OR(True, UNKNOWN) are already
+        # determinately False and True, respectively: do not suppress an
+        # unaffected question merely because another branch has no mapping.
+        # Never swallow any other source/authority/integrity exception.
+        for child in children:
+            try:
+                known_values.append(_eval_predicate(
+                    _require_mapping(child, f"{op} child"),
+                    respondent=respondent, index=index, registry=registry,
+                    used=used, used_auth=used_auth,
+                    derived_branch_memberships=derived_branch_memberships,
+                ))
+            except UnresolvedConditionMember as exc:
+                unresolved_members.append(exc)
+        if op == "AND" and False in known_values:
+            return False
+        if op == "OR" and True in known_values:
+            return True
+        if unresolved_members:
+            raise UnresolvedConditionMember(
+                "UNRESOLVED_CONDITION_MEMBER: no conclusive "
+                f"{op} membership with source-typed unresolved values"
+            ) from unresolved_members[0]
+        return all(known_values) if op == "AND" else any(known_values)
     raise EmpiricalQueryResolutionError("predicate op must be AND/OR/NOT/LEAF")
 
 
-__all__ = ["_build_release_index", "_eval_predicate", "_question_matches", "_validate_public_object_authorities"]
+__all__ = ["_build_release_index", "_eval_predicate", "_question_matches", "_validate_public_object_authorities", "UnresolvedConditionMember"]

@@ -86,6 +86,7 @@ def _build_source(
     risk_namespace: str | None = None,
     topology_by_question=None,
     nonmember_routing_state: str = "NOT_ELIGIBLE",
+    event_states=None,
 ):
     source_auth = _auth(
         f"source-{tag}",
@@ -195,8 +196,11 @@ def _build_source(
         respondent = respondent_by_id[row["id"]]
         for q, value in sorted(row.get("responses", {}).items()):
             topology_kind = (topology_by_question or {}).get(q, "SCALAR_SINGULAR")
+            event_state = (event_states or {}).get(
+                (row["id"], q), "SUBSTANTIVE_RESPONSE"
+            )
             events.append(RespondentEvent(
-                typed_state="SUBSTANTIVE_RESPONSE",
+                typed_state=event_state,
                 authority_snapshot_refs=(source_auth.authority_ref,),
                 dependency_refs=(),
                 producer_replay_locator_or_reference_root=_ref("REPLAY_ROOT", f"event-{tag}-{row['id']}-{q}"),
@@ -212,7 +216,7 @@ def _build_source(
                 value_transform_authority_ref=None,
                 response_topology_ref=_ref("TOPOLOGY", f"{question_namespace}-{q}-{topology_kind}"),
                 multiplicity_order_rank_fields={"kind": topology_kind, "index": 0},
-                response_state="SUBSTANTIVE_RESPONSE",
+                response_state=event_state,
             ))
         for coord, value in sorted(row.get("coords", {}).items()):
             coordinates.append(EmpiricalCoordinateFact(
@@ -449,6 +453,7 @@ def _query(
     tag="q",
     diagnostic_kind=None,
     target_authority_refs=None,
+    asked_eligible_raw: bool = False,
 ):
     if universe_refs is None:
         universe_refs = (source["universe"].ref,)
@@ -458,14 +463,21 @@ def _query(
         {
             "target_ref": source["qrefs"][target],
             "topology": "SCALAR_SINGULAR",
-            "domain": ["0", "1"],
-            "target_domain_replay_ref": _ref("TARGET_DOMAIN", f"{target}-01"),
+            "domain": list(source.get("target_domains",{}).get(target,("0","1"))),
+            "target_domain_replay_ref": _ref("TARGET_DOMAIN", f"{target}-"+",".join(source.get("target_domains",{}).get(target,("0","1")))) if target in source.get("target_domains",{}) else _ref("TARGET_DOMAIN", f"{target}-01"),
             "topology_authority_refs": list(target_authority_refs),
             "response_semantic_authority_refs": list(target_authority_refs),
             "included_states": ["SUBSTANTIVE_RESPONSE"],
         }
         for target in targets
     ]
+    if asked_eligible_raw:
+        from rawlsing_next.pre553_asked_eligible_raw_distribution import (
+            include_asked_eligible_states,
+        )
+        components = [
+            include_asked_eligible_states(component) for component in components
+        ]
     grain = {
         "source_scope_mode": source_mode,
         "measure_kind": measure,
@@ -475,6 +487,14 @@ def _query(
     }
     if measure == "GOVERNED_WEIGHTED":
         grain["weight_basis_id"] = "W"
+    if asked_eligible_raw:
+        from rawlsing_next.pre553_asked_eligible_raw_distribution import (
+            POLICY, PROFILE_FIELD,
+        )
+        grain[PROFILE_FIELD] = POLICY
+        grain["response_state_semantics_ref"] = _ref(
+            "RESPONSE_STATE_SEMANTICS", "ASKED_ELIGIBLE_RAW_DISTRIBUTION_V1"
+        )
     if diagnostic_kind is not None:
         grain["diagnostic_kind"] = diagnostic_kind
     return EmpiricalQuerySpec(
@@ -1403,3 +1423,38 @@ def test_astra002_shared_i03_preserves_nonpositive_authority_as_nonpositive(auth
     _assert_no_supported(result)
     assert result.facts[0].p02_failure_state == "MISSING_REQUIRED_AUTHORITY"
 
+
+
+def test_rolling_group_scope_revisits_recent_exact_joint_and_eviction():
+    from rawlsing_next.pre553_empirical_query import I03GroupedExecutionScope
+    source=_build_source("rolling-groups",[
+        {"id":"R"+str(i),"responses":{"X":i%2,"Y":(i//2)%2,
+                                       "Z":(i%2)^((i//2)%2)}}
+        for i in range(12)])
+    qa=_query_authority("rolling-groups")
+    pred=_branch_predicate(source,qa)
+    empty=_branch_predicate(source,qa,members=(),tag="empty-rolling")
+    specs=[(pred,_query(source,qa,pred,targets,tag="rolling-"+str(i)))
+           for i,targets in enumerate((("X",),("Y",),("X","Y","Z")))]
+    specs.append((empty,_query(source,qa,empty,("X",),tag="empty")))
+    registry=_registry(source,qa)
+    def run(i,scope):
+        p,q=specs[i]
+        return execute_empirical_query(repository=source["repo"],query=q,predicate=p,
+            authority_registry=registry,release_refs=(source["release_ref"],),group_scope=scope)
+    expected=[run(i,None) for i in range(len(specs))]
+    with I03GroupedExecutionScope(max_groups=2,rolling_groups=True) as scope:
+        for i in (0,1,2,2,1,3,2):
+            assert run(i,scope)==expected[i]
+            assert scope.receipt()["open_groups"]<=2
+        receipt=scope.receipt()
+        assert receipt["core_hits"]==2
+        assert receipt["core_evictions"]==3
+        assert receipt["early_capacity_fallbacks"]==0
+    assert scope.receipt()["open_groups"]==0
+    # A zero denominator is not a free cached core: it contains exact risk
+    # and provenance evidence, which must count against rolling retention.
+    with I03GroupedExecutionScope(max_cached_members=1,rolling_groups=True) as scope:
+        assert run(3,scope)==expected[3]
+        assert scope.receipt()["open_groups"]==0
+        assert scope.receipt()["capacity_fallbacks"]==1

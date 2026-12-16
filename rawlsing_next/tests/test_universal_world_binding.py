@@ -219,19 +219,63 @@ J42_PACKET = ("WORKER_RETURNS/PYAT-R42-J42-COMPLETE-E41-W41-P41-"
 J42_ROWS_HASH = "4320b3a505478c274fc756ce0e025e36685e0742e940072aae80ce11286e4c02"
 
 
+def _j42_git_source():
+    """Resolve the exact historical fixture from a real checkout or Git dir.
+
+    A temporary official-install copy has no .git history, so the reproducible
+    entrypoint passes PYAT_R42_GIT_REPO pointing at the authenticated checkout
+    that contains the pinned commit. The fixture itself is never copied into
+    the candidate source tree and no invented substitute is used.
+    """
+    candidates = [os.environ.get("PYAT_R42_GIT_REPO"), str(REPO_ROOT)]
+    for candidate in candidates:
+        if not candidate:
+            continue
+        probe = subprocess.run(
+            ["git", "-C", str(candidate), "rev-parse", "--show-toplevel"],
+            capture_output=True, text=True, timeout=60,
+        )
+        if probe.returncode != 0 or not probe.stdout.strip():
+            continue
+        repo = Path(probe.stdout.strip())
+        present = subprocess.run(
+            ["git", "-C", str(repo), "cat-file", "-e", J42_COMMIT + "^{commit}"],
+            capture_output=True, text=True, timeout=60,
+        )
+        if present.returncode != 0:
+            continue
+        git_dir = subprocess.run(
+            ["git", "-C", str(repo), "rev-parse", "--absolute-git-dir"],
+            capture_output=True, text=True, timeout=60, check=True,
+        ).stdout.strip()
+        return repo, Path(git_dir)
+    raise AssertionError(
+        "J42 historical fixture unavailable: set PYAT_R42_GIT_REPO to a "
+        "checkout containing commit " + J42_COMMIT)
+
+
 def _run_j42_build():
-    base = Path(tempfile.mkdtemp(prefix=".r06-j42-", dir=REPO_ROOT))
+    base = Path(tempfile.mkdtemp(prefix="r06-j42-"))
     try:
+        repo, git_dir = _j42_git_source()
         archive = base / "packet.tar"
         subprocess.run(
-            ["git", "archive", J42_COMMIT, J42_PACKET, "-o", str(archive)],
-            cwd=str(REPO_ROOT), check=True, capture_output=True, timeout=180,
+            ["git", "-C", str(repo), "archive", J42_COMMIT, J42_PACKET,
+             "-o", str(archive)],
+            check=True, capture_output=True, timeout=180,
         )
+        # The accepted E41 bootstrap locates a repository-like root by two
+        # sibling directories. Stage the exact historical packet under such
+        # a root without changing any fixture byte or importing candidate
+        # source from an installed neutral court.
+        (base / "WORKER_RETURNS").mkdir()
+        (base / "rawlsing_next").mkdir()
         with tarfile.open(archive) as handle:
             handle.extractall(base)
         packet = base / J42_PACKET
         env = dict(os.environ, PYTHONHASHSEED="0", PYTHONDONTWRITEBYTECODE="1")
         env["PYTHONPATH"] = str(REPO_ROOT) + os.pathsep + env.get("PYTHONPATH", "")
+        env["GIT_DIR"] = str(git_dir)
         proc = subprocess.run(
             [sys.executable, str(packet / "runtime/j42_build.py"),
              "--outdir", str(base / "out")],
@@ -1073,10 +1117,11 @@ def _same_source_connected(p41_runtime: str, source_path=None):
             checkpoint.material(), expected_checkpoint_ref=checkpoint.checkpoint_hash,
         )
         resumed = resume_joined_workloads(
-            workloads=(issued,),
+            workloads=(issued,), resolver=TestOnlyDecisionResolver(record),
             source_factory=lambda _ref: bundle.physical_stream,
             host=HOST, purpose=PURPOSE, checkpoint=restored,
             expected_checkpoint_ref=checkpoint.checkpoint_hash,
+            allow_test_only=True,
         )
         final = resumed.resumed_results[0]
         full = execute_issued_workload(
@@ -1111,9 +1156,11 @@ def _same_source_connected(p41_runtime: str, source_path=None):
         try:
             resume_joined_workloads(
                 workloads=(revoked_issued,),
+                resolver=TestOnlyDecisionResolver(revoked),
                 source_factory=lambda _ref: bundle.physical_stream,
                 host=HOST, purpose=PURPOSE, checkpoint=checkpoint,
                 expected_checkpoint_ref=checkpoint.checkpoint_hash,
+                allow_test_only=True,
             )
         except Exception as error:
             revoked_code = type(error).__name__

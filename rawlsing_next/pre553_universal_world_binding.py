@@ -957,6 +957,7 @@ class _ProgressiveWorldContext:
     snapshots: Mapping[str, Any]
     structural_revision: bool
     invalid_reason: str | None = None
+    evidence_pins: tuple[Any, ...] = ()
 
 
 _PROGRESSIVE_CONTEXTS: dict[str, _ProgressiveWorldContext] = {}
@@ -1114,6 +1115,50 @@ def _progressive_world_identity(prefixes, world_empirical):
     return identity
 
 
+def _progressive_evidence_pins(prefixes):
+    """Pin the exact host admission, not just its equal-valued observation.
+
+    Reuse R08 envelope/object verification without rerunning source queries or
+    the possibility evaluator. The verifier reference stays process-local.
+    """
+    from rawlsing_next.pre553_universal_evidence_binding import (
+        EvidenceConsumerReader, _objects_match_envelope,
+    )
+    pins = []
+    for prefix in prefixes:
+        reader = prefix.evidence_reader
+        if reader is None:
+            pins.append(None)
+            continue
+        try:
+            if type(reader) is not EvidenceConsumerReader:
+                raise ValueError("reader type")
+            result = reader.result
+            verifier = reader.verifier
+            envelope = result.execution_envelope
+            if (verifier is None or envelope is None
+                    or not verifier.verify_envelope(envelope, result.envelope_signature)
+                    or not _objects_match_envelope(result.evidence_object,
+                        result.consumer_query_object, result.model_rule_object, envelope)):
+                raise ValueError("signed binding")
+            pins.append((reader, verifier, reader.request.key, result.result_identity_hash))
+        except (ValueError, TypeError, KeyError, AttributeError) as exc:
+            raise WorldBindingError("R08_CONFIGURED_ADMISSION_CHANGED") from exc
+    return tuple(pins)
+
+
+def _require_progressive_evidence_pins(prefixes, expected):
+    actual = _progressive_evidence_pins(prefixes)
+    if len(actual) != len(expected):
+        raise WorldBindingError("R08_CONFIGURED_ADMISSION_CHANGED")
+    for a, b in zip(actual, expected):
+        if a is None and b is None:
+            continue
+        if (a is None or b is None or a[0] is not b[0]
+                or a[1] is not b[1] or a[2:] != b[2:]):
+            raise WorldBindingError("R08_CONFIGURED_ADMISSION_CHANGED")
+
+
 def configure_progressive_world_context(
     *,
     target_ref: ExactRef,
@@ -1126,6 +1171,7 @@ def configure_progressive_world_context(
 ) -> str:
     if not prefixes or len(prefixes) != len(conditions):
         raise WorldBindingError("PROGRESSIVE_PREFIX_COUNT_MISMATCH")
+    evidence_pins = _progressive_evidence_pins(prefixes)
     extensions = []
     for index, prefix in enumerate(prefixes):
         if prefix.target_ref != target_ref:
@@ -1141,6 +1187,7 @@ def configure_progressive_world_context(
         if extension.consumer_result_or_null.result_state != "EXACT_SUPPORTED":
             raise WorldBindingError("PROGRESSIVE_PRODUCER_NOT_EXACT_SUPPORTED")
         extensions.append(extension)
+    _require_progressive_evidence_pins(prefixes, evidence_pins)
     identity_problem = _progressive_world_identity(prefixes, world_empirical)
     if identity_problem is None:
         handle = "r107ctx-" + hashlib.sha256(os.urandom(32)).hexdigest()
@@ -1165,6 +1212,7 @@ def configure_progressive_world_context(
         target_ref=target_ref, conditions=conditions, purpose=purpose,
         prefixes=prefixes, extensions=tuple(extensions), catalog=catalog,
         snapshots=snapshots, structural_revision=structural_revision,
+        evidence_pins=evidence_pins,
     )
     handle = "r107ctx-" + hashlib.sha256(os.urandom(32)).hexdigest()
     _PROGRESSIVE_CONTEXTS[handle] = context
@@ -1277,9 +1325,15 @@ def _progressive_world_receipt(context: _ProgressiveWorldContext, request: Progr
     class StructuralService:
         def __init__(self):
             self.value_reads = []
+            self._slots = {}
+
+        def read_slot(self, snapshot, key):
+            if key not in self._slots:
+                self._slots[key] = context.catalog.read(snapshot, key)
+            return self._slots[key]
 
         def structural(self, snapshot, key, consumer):
-            value = context.catalog.read(snapshot, key)
+            value = self.read_slot(snapshot, key)
             self.value_reads.append({
                 "consumer": consumer, "key": key, "state": value["state"],
                 "value": value.get("value"), "snapshot_ref": snapshot.snapshot_hash,
@@ -1287,7 +1341,7 @@ def _progressive_world_receipt(context: _ProgressiveWorldContext, request: Progr
             return value
 
         def possibilities(self, snapshot, *, target="Y", conditions=(), consumer="GENERIC"):
-            empirical = context.catalog.read(snapshot, "empirical")
+            empirical = self.read_slot(snapshot, "empirical")
             state = empirical.get("state")
             self.value_reads.append({
                 "consumer": consumer, "key": "empirical", "state": state,
@@ -1315,7 +1369,14 @@ def _progressive_world_receipt(context: _ProgressiveWorldContext, request: Progr
     class ProgressiveP41Service(P41Service):
         def _world_block(self, snapshot):
             block = super()._world_block(snapshot)
-            block["empirical"] = canonicalize(snapshot.material.get("empirical", {}))
+            # Preserve the selected historical snapshot, but present only the
+            # values authorized at the current read frontier.
+            for key, rule in block["rules"].items():
+                slot = self.readthrough.read_slot(snapshot, key)
+                if slot.get("state") != "SUPPORTED_TEST_ONLY":
+                    block["rules"][key] = {**dict.fromkeys(rule),
+                                           "state": slot.get("state")}
+            block["empirical"] = canonicalize(self.readthrough.read_slot(snapshot, "empirical"))
             block["world_snapshot_hash"] = snapshot.snapshot_hash
             return block
 
@@ -1344,8 +1405,29 @@ def progressive_world_view(request: ProgressiveWorldRequest) -> ProgressiveWorld
                                     len(context.prefixes))
     if request.purpose != context.purpose:
         return _progressive_refusal("PROGRESSIVE_PURPOSE_MISMATCH", context.target_ref)
+    from rawlsing_next.pre553_world_conditioned_progressive_service import (
+        WorldConditionedPrefix, WorldConditionedProgressiveError,
+        consume_world_conditioned_prefixes, selected_world_read_guard,
+    )
+    snapshot = context.snapshots.get(request.snapshot_key)
+    if snapshot is None:
+        return _progressive_refusal("PROGRESSIVE_WORLD_SNAPSHOT_UNKNOWN",
+                                    context.target_ref, len(context.prefixes))
     try:
+        authority_before = selected_world_read_guard(context.catalog, snapshot)
+        _require_progressive_evidence_pins(context.prefixes, context.evidence_pins)
+
+        def check_authority():
+            if (context.snapshots.get(request.snapshot_key) is not snapshot
+                    or selected_world_read_guard(context.catalog, snapshot) != authority_before):
+                raise WorldBindingError("WORLD_AUTHORITY_CHANGED_DURING_PREFIX_READ")
+            _require_progressive_evidence_pins(context.prefixes, context.evidence_pins)
+
         receipt = _progressive_world_receipt(context, request)
+        check_authority()
+        if receipt.get("content_hash") != semantic_hash(
+                {key: value for key, value in receipt.items() if key != "content_hash"}):
+            raise WorldBindingError("PROGRESSIVE_RECEIPT_CONTENT_CHANGED")
     except WorldBindingError as exc:
         return _progressive_refusal(exc.code, context.target_ref, len(context.prefixes))
     except Exception as exc:
@@ -1367,21 +1449,24 @@ def progressive_world_view(request: ProgressiveWorldRequest) -> ProgressiveWorld
                         extension.composition_result.complete_cell_geometry)}
         for index, extension in enumerate(context.extensions)
     )
-    from rawlsing_next.pre553_world_conditioned_progressive_service import (
-        WorldConditionedPrefix, consume_world_conditioned_prefixes,
-    )
-    snapshot = context.snapshots[request.snapshot_key]
-    native_results = consume_world_conditioned_prefixes(
-        snapshot=snapshot, catalog=context.catalog,
-        prefixes=tuple(
-            WorldConditionedPrefix(
-                prefix.prefix_id, context.target_ref.object_id,
-                tuple((ref.object_id, value) for ref, value in prefix.conditions),
-                step,
-            )
-            for prefix, step in zip(context.prefixes, steps)
-        ),
-    )
+    try:
+        native_results = consume_world_conditioned_prefixes(
+            snapshot=snapshot, catalog=context.catalog,
+            prefixes=tuple(
+                WorldConditionedPrefix(
+                    prefix.prefix_id, context.target_ref.object_id,
+                    tuple((ref.object_id, value) for ref, value in prefix.conditions),
+                    step,
+                )
+                for prefix, step in zip(context.prefixes, steps)
+            ),
+        )
+        check_authority()
+    except (WorldBindingError, WorldConditionedProgressiveError) as exc:
+        return _progressive_refusal(str(exc), context.target_ref, len(context.prefixes))
+    except Exception as exc:
+        return _progressive_refusal("PROGRESSIVE_CONSUMER_REFUSED:" + type(exc).__name__,
+                                    context.target_ref, len(context.prefixes))
     native_productive = all(
         result.native_material.get("state") == "OPTIONS_AND_SOURCE_SUPPORT_PRODUCED"
         for result in native_results
@@ -1409,7 +1494,7 @@ def progressive_world_view(request: ProgressiveWorldRequest) -> ProgressiveWorld
         "conditions": _progressive_condition_material(context.conditions),
         "purpose": context.purpose,
         "snapshot_key": request.snapshot_key,
-        "world_snapshot_hash": context.snapshots[request.snapshot_key].snapshot_hash,
+        "world_snapshot_hash": snapshot.snapshot_hash,
         "world_routes": structural.get("routes"),
         "n9_world": receipt.get("n9_world"),
         "n10e_steps": steps,
@@ -1427,7 +1512,7 @@ def progressive_world_view(request: ProgressiveWorldRequest) -> ProgressiveWorld
                      else "ACTUAL_N9_N10E_N10W"),
         target_ref=context.target_ref,
         prefix_count=len(context.prefixes),
-        world_snapshot_hash=context.snapshots[request.snapshot_key].snapshot_hash,
+        world_snapshot_hash=snapshot.snapshot_hash,
         world_routes=structural.get("routes"),
         n9_world=receipt.get("n9_world"),
         n10e_steps=tuple(steps),

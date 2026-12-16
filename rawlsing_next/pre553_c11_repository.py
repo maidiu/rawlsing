@@ -75,6 +75,15 @@ class C11Repository:
         self._by_ref: dict[str, C11LogicalRelease] = {}
         self._by_release_id: dict[str, str] = {}
         self._objects: dict[str, CanonicalSemanticObject | C11InternalRecord | _EventLocator] = {}
+        # Object-scoped currentness: country-backed non-events and internal
+        # records must not escape by resolving a ref without its release.
+        # Event locators already perform their own checked body retrieval.
+        self._country_object_guards: dict[str, tuple[Any, ...]] = {}
+        # Country event identity tables are packed and sorted. Keep only the
+        # lane per sealed release, not a string key, locator and guard tuple
+        # for each event. Exact shared-owner checks remain conjunctive.
+        self._country_event_lanes: tuple[Any, ...] = ()
+        self._country_routing_lanes: tuple[Any, ...] = ()
         # Derived I03 topology only, scoped to this exact append-only repository.
         self._i03_release_indices: dict[tuple[ExactRef, ExactRef], _ReleaseIndex] = {}
         self._i03_index_lock = Lock()
@@ -102,14 +111,48 @@ class C11Repository:
         release = self._by_ref.get(ref.key)
         if release is None:
             raise KeyError("exact C11 release unavailable; no fallback permitted")
+        # A country-backed compact lane is a live, receipt-bound reader, not
+        # an independently reusable detached in-memory release.
+        if isinstance(release.public_objects,_CompactPublicObjects):
+            from rawlsing_next.pre553_country_numeric_carrier import _CountryEventBodies
+            bodies=release.public_objects.lane.bodies
+            if type(bodies) is _CountryEventBodies:
+                bodies.check_current()
         return release
 
     def resolve_object_exact(self, ref: ExactRef) -> CanonicalSemanticObject | C11InternalRecord:
         if not isinstance(ref, ExactRef):
             raise KeyError("exact object ref required")
         obj = self._objects.get(ref.key)
-        if obj is None:
+        matches=[]
+        for lane in self._country_event_lanes:
+            index=lane.bodies.find_event(ref)
+            if index is not None:
+                lane.bodies.check_live()
+                matches.append((lane,index))
+        route_matches=[]
+        for routing,guard in self._country_routing_lanes:
+            index=routing.find(ref)
+            if index is not None:
+                guard.check_live()
+                route_matches.append((routing,index,guard))
+        if obj is None and not matches and not route_matches:
             raise KeyError("exact C11 object unavailable; no fallback permitted")
+        for guard in self._country_object_guards.get(ref.key, ()):
+            guard.check_live()
+        if route_matches:
+            routing,index,guard=route_matches[-1]
+            fact=routing[index]
+            if fact.ref!=ref:
+                raise C11AtomicityError("packed routing identity mismatch")
+            guard.check_live()
+            return fact
+        if matches:
+            lane,index=matches[-1]
+            event=lane.materialize(index)
+            if event.ref!=ref:
+                raise C11AtomicityError("packed event identity mismatch")
+            return event
         return obj.materialize() if isinstance(obj, _EventLocator) else obj
 
     def _commit_validated(self, release: C11LogicalRelease) -> None:
@@ -125,16 +168,35 @@ class C11Repository:
 
         # Stage all exact object identities before mutating repository state.
         staged = dict(self._objects)
+        staged_guards = dict(self._country_object_guards)
         public = release.public_objects
-        entries = public.exact_entries() if isinstance(public, _CompactPublicObjects) else public
+        country_guard = None
+        if isinstance(public, _CompactPublicObjects):
+            from rawlsing_next.pre553_country_numeric_carrier import _CountryEventBodies
+            if type(public.lane.bodies) is _CountryEventBodies:
+                country_guard = public.lane.bodies
+        entries = ((public.nonrouting if public.routing is not None else public.non_events)
+                   if country_guard is not None else
+                   public.exact_entries() if isinstance(public,_CompactPublicObjects) else public)
         for obj in chain(entries, release.internal_records, (release.replay_manifest,)):
             obj_ref = obj.ref
             prior = staged.get(obj_ref.key)
             if prior is not None and prior.ref.content_hash != obj_ref.content_hash:
                 raise C11AtomicityError("exact object ref collision has conflicting content")
             staged[obj_ref.key] = obj
+            if country_guard is not None:
+                # Shared exact objects may belong to more than one country
+                # release. Conservatively respect *every* live country owner.
+                guards = staged_guards.get(obj_ref.key, ())
+                if not any(g is country_guard for g in guards):
+                    staged_guards[obj_ref.key] = (*guards, country_guard)
 
         self._objects = staged
+        self._country_object_guards = staged_guards
+        if country_guard is not None:
+            self._country_event_lanes=(*self._country_event_lanes,public.lane)
+            if public.routing is not None:
+                self._country_routing_lanes=(*self._country_routing_lanes,(public.routing,country_guard))
         self._by_ref[ref.key] = release
         self._by_release_id[release.release_id] = release.semantic_release_hash
 

@@ -16,6 +16,8 @@ import re
 from typing import Any, Callable, Iterable, Mapping
 
 from rawlsing_next.pre553_c11_repository import C11Repository
+from rawlsing_next.pre553_saved_c11_admission import SavedC11Admission
+from rawlsing_next.pre553_prepared_saved_i03 import PreparedSavedC11Admission
 from rawlsing_next.pre553_empirical_objects import ExactRef, semantic_hash
 
 
@@ -394,13 +396,22 @@ class BatchExecutionRunner:
         self,
         *,
         manifest: BatchManifest,
-        repository: C11Repository,
+        repository: C11Repository | SavedC11Admission,
         prior_receipts: Iterable[UnitExecutionReceipt] = (),
+        saved_mode: bool = False,
     ) -> None:
         if not isinstance(manifest, BatchManifest):
             raise BatchIntegrityError("manifest must be immutable BatchManifest")
-        if not isinstance(repository, C11Repository):
-            raise BatchIntegrityError("repository must be accepted I02 C11Repository")
+        if (
+            not isinstance(repository, C11Repository)
+            and not (
+                saved_mode is True
+                and type(repository) in (SavedC11Admission, PreparedSavedC11Admission)
+            )
+        ):
+            raise BatchIntegrityError(
+                "repository must be accepted I02 C11Repository or exact SavedC11Admission or exact PreparedSavedC11Admission"
+            )
         self.manifest = manifest
         self.repository = repository
         self._units_by_key = MappingProxyType({unit.unit_ref.key: unit for unit in manifest.units})
@@ -538,12 +549,15 @@ class BatchExecutionRunner:
         *,
         executors: Mapping[str, ExecutorBinding],
         max_units: int | None = None,
+        after_attempt: Callable[[UnitExecutionReceipt], None] | None = None,
     ) -> tuple[UnitExecutionReceipt, ...]:
         """Run pending exact units in deterministic order.
 
         `max_units` is an operational throttle only. Stopping early leaves
         explicit pending coverage and can never become FULL_MANIFEST_COVERAGE.
         """
+        if after_attempt is not None and not callable(after_attempt):
+            raise BatchIntegrityError("after_attempt must be callable")
         if not isinstance(executors, Mapping):
             raise BatchIntegrityError("executors must be a mapping by exact job kind")
         bindings: dict[str, ExecutorBinding] = {}
@@ -582,6 +596,8 @@ class BatchExecutionRunner:
                 )
                 self.record_receipt(receipt)
                 created.append(receipt)
+                if after_attempt is not None:
+                    after_attempt(receipt)
                 continue
 
             try:
@@ -619,6 +635,11 @@ class BatchExecutionRunner:
                 )
             self.record_receipt(receipt)
             created.append(receipt)
+            # The observer sees an already-recorded attempt. Its failure is a
+            # custody failure, not a failed native operation. Never catch it
+            # inside the executor exception conversion or retry this unit.
+            if after_attempt is not None:
+                after_attempt(receipt)
 
         return tuple(created)
 

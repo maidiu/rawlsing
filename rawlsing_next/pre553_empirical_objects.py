@@ -184,7 +184,18 @@ def canonicalize(value: Any) -> Any:
     Binary floats (including NaN/Infinity) are forbidden. Exact numerics may be
     represented as integers, Decimal, Fraction, or exact strings.
     """
-    if value is None or isinstance(value, (str, bool, int)):
+    # Fast paths for the common already-materialized JSON containers. Keep
+    # key order, recursive validation and the existing canonical byte contract.
+    typ = type(value)
+    if value is None or typ in (str, bool, int):
+        return value
+    if typ is dict or typ is MappingProxyType:
+        if any(not isinstance(k, str) for k in value):
+            raise Pre553IntegrityError("semantic mapping keys must be strings")
+        return {k: canonicalize(value[k]) for k in sorted(value)}
+    if typ is list or typ is tuple or typ is _FrozenSemanticList:
+        return [canonicalize(v) for v in value]
+    if isinstance(value, (str, bool, int)):
         return value
     if isinstance(value, float):
         raise Pre553IntegrityError("float/NaN/Infinity forbidden in semantic identity")
@@ -250,7 +261,14 @@ class _FrozenSemanticList(tuple):
 
 def _freeze_semantic_descendants(value: Any) -> Any:
     """Recursively freeze already-canonical semantic descendants without byte drift."""
-    if isinstance(value, Mapping):
+    typ = type(value)
+    if value is None or typ in (str, bool, int):
+        return value
+    if typ is list:
+        return _FrozenSemanticList(_freeze_semantic_descendants(item) for item in value)
+    if typ is tuple or typ is _FrozenSemanticList:
+        return tuple(_freeze_semantic_descendants(item) for item in value)
+    if typ is dict or typ is MappingProxyType or isinstance(value, Mapping):
         # The backing dict is created here and never exported. MappingProxyType
         # therefore cannot be bypassed through dict.__setitem__ on the public value.
         return MappingProxyType(
@@ -265,7 +283,14 @@ def _freeze_semantic_descendants(value: Any) -> Any:
 
 def _detach_semantic_descendants(value: Any) -> Any:
     """Return a detached ordinary export preserving the pre-repair public shape."""
-    if isinstance(value, Mapping):
+    typ = type(value)
+    if value is None or typ in (str, bool, int):
+        return value
+    if typ is tuple:
+        return tuple(_detach_semantic_descendants(item) for item in value)
+    if typ is list or typ is _FrozenSemanticList:
+        return [_detach_semantic_descendants(item) for item in value]
+    if typ is dict or typ is MappingProxyType or isinstance(value, Mapping):
         return {key: _detach_semantic_descendants(value[key]) for key in value}
     if isinstance(value, _FrozenSemanticList):
         return [_detach_semantic_descendants(item) for item in value]
@@ -408,6 +433,12 @@ class CanonicalSemanticObject:
         if family_name != "AuthoritySnapshot" and not auth_refs:
             raise Pre553IntegrityError(f"{family_name} requires exact authority_snapshot_refs for closure")
 
+        # RespondentEvent is the dense I02 family. Its fields have no
+        # SET_LIKE_FIELDS; normalize into ordinary canonical JSON material
+        # once, hash that material, then freeze it for the public object.
+        # The independent ingress verifier still hashes the detached object.
+        # Other families and subclasses retain the incumbent generic path.
+        dense_event = type(self) is RespondentEvent and not self.SET_LIKE_FIELDS
         normalized: dict[str, Any] = {}
         for key, value in semantic_fields.items():
             if key in {"family", "schema_id", "schema_version", "object_id", "content_hash"}:
@@ -417,7 +448,8 @@ class CanonicalSemanticObject:
                     raise Pre553IntegrityError(f"{key} must be a set-like iterable")
                 normalized[key] = _freeze_semantic_descendants(canonical_set(value))
             else:
-                normalized[key] = _freeze_semantic_descendants(canonicalize(value))
+                material = canonicalize(value)
+                normalized[key] = material if dense_event else _freeze_semantic_descendants(material)
 
         replay_root = _replay_root(producer_replay_locator_or_reference_root)
         projection = {
@@ -429,7 +461,15 @@ class CanonicalSemanticObject:
             "producer_replay_locator_or_reference_root": canonicalize(replay_root),
             "semantic_fields": normalized,
         }
-        digest = semantic_hash(projection)
+        if dense_event:
+            # Every descendant above has already passed canonicalize:
+            # schema/state text, canonical ref sets, canonical replay and
+            # normalized semantic fields. Match canonical_json's exact
+            # encoder flags without traversing/freezing/thawing again.
+            digest = hashlib.sha256(json.dumps(projection, sort_keys=True,
+                separators=(",", ":"), ensure_ascii=False, allow_nan=False).encode("utf-8")).hexdigest()
+        else:
+            digest = semantic_hash(projection)
         expected_id = f"{URN_PREFIX}:{family_name}:sha256:{digest}"
         if object_id is not None and object_id != expected_id:
             raise Pre553IntegrityError("object_id does not match deterministic semantic identity")
@@ -444,6 +484,9 @@ class CanonicalSemanticObject:
         object.__setattr__(self, "authority_snapshot_refs", auth_refs)
         object.__setattr__(self, "dependency_refs", deps)
         object.__setattr__(self, "producer_replay_locator_or_reference_root", replay_root)
+        if dense_event:
+            normalized = {key: _freeze_semantic_descendants(value)
+                          for key, value in normalized.items()}
         object.__setattr__(self, "_semantic_fields", MappingProxyType(normalized))
         object.__setattr__(self, "_frozen", True)
         self._validate_family()

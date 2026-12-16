@@ -5,6 +5,7 @@ generated-position mapping, actor/V3/V2 state, rendering, legacy fallback or cut
 """
 from __future__ import annotations
 
+from dataclasses import replace
 from typing import Any, Iterable, Mapping
 
 from rawlsing_next._pre553_query_common import (
@@ -36,6 +37,8 @@ from rawlsing_next._pre553_query_common import (
 from rawlsing_next.pre553_empirical_authority import require_positive_authority
 from rawlsing_next._pre553_query_eval import (
     _build_fact,
+    _ConditionMemo,
+    _CountryConstituentMemo,
     _build_negative_fact,
     _evaluate_index_group,
     _evaluate_index_group_core,
@@ -79,6 +82,7 @@ _I03_INDEX_ATTESTED_FIELDS = (
     "coordinates_by_respondent", "routing_by_respondent",
     "weights_by_respondent", "source_relations", "runtime_authorities",
     "runtime_repository", "runtime_predicate_grammar_authority_ref",
+    "routing_lookup", "native_verified_physical_respondent_order",
 )
 _I03_INDEX_MISSING = object()
 
@@ -128,6 +132,54 @@ def _release_index_for(
             repository._i03_index_attestations[key] = _i03_index_attestation(rebuilt)
             index = rebuilt
         return index
+
+
+def install_sourcefree_i02_certified_i03_range(
+    repository: C11Repository,
+    *,
+    release_ref: ExactRef,
+    universe_ref: ExactRef,
+    witness: Any,
+    independently_held_root: str,
+) -> None:
+    """Opt in ONE exact I02-sealed sourcefree release to verified I03 selection.
+
+    This owner method does not accept caller-created postings, issue a source
+    permission, mint an I02 seal, certify source-native science, or install a
+    durable saved view. It uses the complete *existing* I02 release as its
+    separate provenance oracle. Publication into the ordinary I03 derived
+    cache occurs only after all original-source and exact-keyspace checks
+    succeed. The normal execute_empirical_query path then reads the same
+    attested index; callers cannot substitute a Protocol or index object.
+    """
+    if type(repository) is not C11Repository:
+        raise EmpiricalQueryResolutionError(
+            "S2-A sourcefree installation requires the native exact C11Repository"
+        )
+    release = _resolve_release_exact(repository, release_ref)
+    from rawlsing_next._pre553_verified_semantic_range import certified_i03_events
+
+    selected = certified_i03_events(
+        release, universe_ref, witness=witness,
+        independently_held_root=independently_held_root,
+    )
+    native = _build_release_index(release, universe_ref)
+    if set(selected) != set(native.respondents):
+        raise EmpiricalQueryResolutionError(
+            "sourcefree certified selector respondent domain differs from I02"
+        )
+    index = replace(native, events_by_respondent=selected)
+    attestation = _i03_index_attestation(index)
+    key = (release.release_ref, universe_ref)
+    # No code path can observe a half-installed cache pair. A failed
+    # certification leaves the previously accepted native index untouched.
+    with repository._i03_index_lock:
+        if repository.resolve_release_exact(release_ref) is not release:
+            raise EmpiricalQueryResolutionError(
+                "exact sourcefree release changed during index installation"
+            )
+        repository._i03_release_indices[key] = index
+        repository._i03_index_attestations[key] = attestation
 
 
 def _resolve_release_indices(
@@ -461,7 +513,18 @@ class I03GroupedExecutionScope:
         *,
         max_groups: int = 64,
         max_cached_members: int = 500_000,
+        max_condition_bytes: int = 16*1024*1024,
+        rolling_groups: bool = False,
+        max_constituent_bytes: int = 0,
     ) -> None:
+        if type(max_constituent_bytes) is not int or max_constituent_bytes<0:
+            raise ValueError("max_constituent_bytes must be a nonnegative integer")
+        self._max_constituent_bytes=max_constituent_bytes
+        self._constituent_bytes=0
+        self._constituent_memos={}
+        if type(rolling_groups) is not bool:
+            raise ValueError("explicit boolean rolling group selection required")
+        self._rolling_groups=rolling_groups
         if not isinstance(max_groups, int) or isinstance(max_groups, bool) or max_groups < 1:
             raise ValueError("max_groups must be a positive integer")
         if (
@@ -470,6 +533,11 @@ class I03GroupedExecutionScope:
             or max_cached_members < 1
         ):
             raise ValueError("max_cached_members must be a positive integer")
+        if type(max_condition_bytes) is not int or max_condition_bytes<0:
+            raise ValueError("max_condition_bytes must be a nonnegative integer")
+        self._max_condition_bytes=max_condition_bytes
+        self._condition_bytes=0
+        self._condition_memos={}
         self._max_groups = max_groups
         self._max_cached_members = max_cached_members
         self._cache: dict[tuple, Any] = {}
@@ -480,6 +548,7 @@ class I03GroupedExecutionScope:
             "core_build_attempts": 0,
             "core_builds": 0,
             "core_hits": 0,
+            "core_evictions": 0,
             "fingerprint_failures": 0,
             "capacity_fallbacks": 0,
             "early_capacity_fallbacks": 0,
@@ -496,6 +565,10 @@ class I03GroupedExecutionScope:
 
     def close(self) -> None:
         self._cache.clear()
+        self._condition_memos.clear()
+        self._condition_bytes=0
+        self._constituent_memos.clear()
+        self._constituent_bytes=0
         self._index_identities.clear()
         self._registry_identities.clear()
         self._closed = True
@@ -507,6 +580,27 @@ class I03GroupedExecutionScope:
             "open_groups": len(self._cache),
             "max_groups": self._max_groups,
             "max_cached_members": self._max_cached_members,
+            "rolling_groups":self._rolling_groups,
+            "retained_core_units":sum(self._retention_units(x) for x in self._cache.values()),
+            "constituent_cache_bytes_estimate":self._constituent_bytes,
+            "constituent_legacy_bytes_same_retained_rows":sum(m.legacy_bytes for m in self._constituent_memos.values()),
+            "constituent_retained_rows":sum(m.retained_rows for m in self._constituent_memos.values()),
+            "constituent_planes":sum(len(m.planes) for m in self._constituent_memos.values()),
+            "constituent_shared_respondents":sum(len(m.respondent_keys) for m in self._constituent_memos.values()),
+            "constituent_shared_authority_sets":sum(len(m.authority_sets) for m in self._constituent_memos.values()),
+            "constituent_compact_identities":sum(m.compact_identities for m in self._constituent_memos.values()),
+            "constituent_explicit_identities":sum(m.explicit_identities for m in self._constituent_memos.values()),
+            "constituent_cache_hits":{k:sum(m.hits[k] for m in self._constituent_memos.values())
+                                      for k in ("routing","target")},
+            "constituent_cache_misses":{k:sum(m.misses[k] for m in self._constituent_memos.values())
+                                        for k in ("routing","target")},
+            "constituent_cache_refusals":sum(m.refusals for m in self._constituent_memos.values()),
+            "constituent_operation_local_authority_reads":sum(m.operation_authority_local_reads for m in self._constituent_memos.values()),
+            "constituent_operation_fallback_authority_reads":sum(m.operation_authority_fallback_reads for m in self._constituent_memos.values()),
+            "condition_cache_bytes_estimate":self._condition_bytes,
+            "condition_cache_hits":sum(m.hits for m in self._condition_memos.values()),
+            "condition_cache_misses":sum(m.misses for m in self._condition_memos.values()),
+            "condition_capacity_fallbacks":sum(m.capacity_fallbacks for m in self._condition_memos.values()),
             **self._stats,
         }
 
@@ -537,6 +631,10 @@ class I03GroupedExecutionScope:
         if entry is not None and entry[0] is registry:
             return entry[1]
         identity = _registry_fingerprint(registry)
+        # Catalog may create one validated registry per operation. Do not
+        # retain every registry for a long distinct-query workload.
+        if len(self._registry_identities)>=8:
+            self._registry_identities.pop(next(iter(self._registry_identities)))
         self._registry_identities[id(registry)] = (registry, identity)
         return identity
 
@@ -576,6 +674,65 @@ class I03GroupedExecutionScope:
             self._registry_identity(registry),
             "MEASURE_INDEPENDENT_CORE",
         )
+
+    def _condition_memo_for(self,index,registry,predicate):
+        if self._closed or not self._max_condition_bytes:
+            return None
+        if (index.runtime_authorities is not None or index.runtime_repository is not None
+                or index.runtime_predicate_grammar_authority_ref is not None):
+            return None
+        from rawlsing_next.pre553_runtime_context import current_runtime_binding
+        if current_runtime_binding() is not None:
+            return None
+        key=(self._index_identity(index),self._registry_identity(registry),_predicate_identity(predicate))
+        memo=self._condition_memos.get(key)
+        if memo is not None:
+            return memo if memo.compatible(index,registry,predicate) else None
+        # Cap the number of condition plans as well as retained row evidence.
+        if len(self._condition_memos)>=self._max_groups:
+            return None
+        def budget(cost):
+            if self._condition_bytes+cost>self._max_condition_bytes:
+                return False
+            self._condition_bytes+=cost
+            return True
+        memo=_ConditionMemo(index,registry,predicate,budget)
+        self._condition_memos[key]=memo
+        return memo
+
+    def _constituent_memo_for(self,index,registry):
+        from rawlsing_next._pre553_query_predicate import _CountryRoutingLookup
+        from rawlsing_next.pre553_runtime_context import current_runtime_binding
+        if (self._closed or not self._max_constituent_bytes
+                or current_runtime_binding() is not None
+                or type(index.routing_lookup) is not _CountryRoutingLookup
+                or index.runtime_authorities is not None
+                or index.runtime_repository is not None
+                or index.runtime_predicate_grammar_authority_ref is not None):
+            return None
+        key=(self._index_identity(index),self._registry_identity(registry))
+        memo=self._constituent_memos.get(key)
+        if memo is not None:
+            return memo if memo.compatible(index,registry) else None
+        if len(self._constituent_memos)>=self._max_groups:return None
+        def budget(cost):
+            if self._constituent_bytes+cost>self._max_constituent_bytes:return False
+            self._constituent_bytes+=cost
+            return True
+        memo=_CountryConstituentMemo(index,registry,budget)
+        self._constituent_memos[key]=memo
+        return memo
+
+    def _retention_units(self,core):
+        # A zero-denominator core can still retain a full risk set and
+        # provenance. Continuing use is bounded by total retained entries,
+        # not just successful denominator members. Not a byte/RSS guarantee.
+        if not self._rolling_groups:
+            return len(core.denominator_members)
+        return (len(core.denominator_members)+len(core.risk_members)
+                +len(core.used_objects)+len(core.used_authority_refs)
+                +len(core.cell_by_respondent)+len(core.raw_cells)+len(core.cell_material)
+                +len(core.unresolved_condition_member_refs))
 
     def _miss_capacity_exhausted(self, cached_members: int) -> bool:
         """Return True only when no new core can fit the current bounds.
@@ -626,6 +783,11 @@ class I03GroupedExecutionScope:
                 self._stats["fingerprint_failures"] += 1
                 return None
             self._stats["core_hits"] += 1
+            if self._rolling_groups:
+                # Dict insertion order is the bounded recency queue. No
+                # change to cache identity or per-hit proof.
+                self._cache.pop(key)
+                self._cache[key]=entry
             try:
                 evaluation = _materialize_grouped_evaluation(
                     entry, plan=plan, profile=profile, registry=registry,
@@ -640,9 +802,9 @@ class I03GroupedExecutionScope:
             ] += 1
             return evaluation
         cached_members = sum(
-            len(existing.denominator_members) for existing in self._cache.values()
+            self._retention_units(existing) for existing in self._cache.values()
         )
-        if self._miss_capacity_exhausted(cached_members):
+        if not self._rolling_groups and self._miss_capacity_exhausted(cached_members):
             self._stats["capacity_fallbacks"] += 1
             self._stats["early_capacity_fallbacks"] += 1
             return None
@@ -655,18 +817,31 @@ class I03GroupedExecutionScope:
                 plan=plan,
                 profile=profile,
                 registry=registry,
+                condition_memo=self._condition_memo_for(index,registry,predicate),
+                constituent_memo=self._constituent_memo_for(index,registry),
             )
         except Exception:
             self._stats["fallbacks"] += 1
             return None
+        size=self._retention_units(core)
+        if self._rolling_groups and size<=self._max_cached_members:
+            while self._cache and (len(self._cache)>=self._max_groups
+                   or cached_members+size>self._max_cached_members):
+                evicted=self._cache.pop(next(iter(self._cache)))
+                cached_members-=self._retention_units(evicted)
+                self._stats["core_evictions"]+=1
         if (
             len(self._cache) >= self._max_groups
-            or cached_members + len(core.denominator_members) > self._max_cached_members
+            or cached_members + size > self._max_cached_members
         ):
             self._stats["capacity_fallbacks"] += 1
-            return None
-        self._cache[key] = core
-        self._stats["core_builds"] += 1
+            # Capacity limits govern retention, not truth. The complete
+            # exact measure-independent core has already been evaluated.
+            # Materialize it once rather than re-running the respondent
+            # scan solely because we cannot retain its derivative graph.
+        else:
+            self._cache[key] = core
+            self._stats["core_builds"] += 1
         try:
             evaluation = _materialize_grouped_evaluation(
                 core, plan=plan, profile=profile, registry=registry,
@@ -696,8 +871,16 @@ def execute_empirical_query(
     Identity/hash tampering raises and cannot be laundered into a semantic state.
     Lawful but nonpositive runtime outcomes are returned as typed EmpiricalFacts.
     """
-    if not isinstance(repository, C11Repository):
-        raise EmpiricalQueryExecutionError("repository must be accepted I02 C11Repository")
+    # This is the ORIGINAL I03 semantics owner. A strictly verified S2-C
+    # sourcefree saved-read session may supply the same _ReleaseIndex inputs;
+    # it is not passed off as a validated v1 C11Repository or a science issuer.
+    from rawlsing_next.pre553_direct_estate_i03 import DirectEstateI03Session
+    if not isinstance(repository, C11Repository) and type(repository) is not DirectEstateI03Session:
+        raise EmpiricalQueryExecutionError(
+            "repository must be accepted I02 C11Repository or exact verified S2-C I03 session"
+        )
+    if type(repository) is DirectEstateI03Session and group_scope is not None:
+        raise EmpiricalQueryExecutionError("grouped native I03 cache not yet qualified for cold sourcefree estate")
     if not isinstance(query, EmpiricalQuerySpec):
         raise EmpiricalQueryExecutionError("query must be EmpiricalQuerySpec@1.0.0")
     if not isinstance(predicate, EmpiricalPredicate):
@@ -751,7 +934,11 @@ def execute_empirical_query(
         )
 
     try:
-        resolved = _resolve_release_indices(repository, query=query, release_refs=supplied_releases)
+        resolved = (
+            _resolve_release_indices(repository, query=query, release_refs=supplied_releases)
+            if isinstance(repository, C11Repository)
+            else repository.indices_for(query=query, release_refs=supplied_releases)
+        )
     except EmpiricalQueryResolutionError as exc:
         p01, p02 = _failure_code(exc)
         return _negative_result(
@@ -883,6 +1070,7 @@ def replay_empirical_query(
 
 __all__ = [
     "I03GroupedExecutionScope",
+    "install_sourcefree_i02_certified_i03_range",
     "execute_empirical_query",
     "replay_empirical_query",
     "QueryExecutionResult",

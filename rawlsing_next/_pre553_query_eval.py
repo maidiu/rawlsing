@@ -1,9 +1,12 @@
 """Exact denominator, target, measure and EmpiricalFact construction for PRE553 I03."""
 from dataclasses import replace
+import sys
 
+from rawlsing_next.pre553_empirical_objects import URN_PREFIX
 from rawlsing_next._pre553_query_common import *
 from rawlsing_next._pre553_query_predicate import (
     _compile_derived_branch_memberships,
+    _CountryRoutingLookup, UnresolvedConditionMember,
     _eval_predicate,
     _question_matches,
     _select_respondent_events,
@@ -28,6 +31,26 @@ class _UsedObjectAccumulator(list[CanonicalSemanticObject | C11InternalRecord | 
     def extend(self, objects: Iterable[CanonicalSemanticObject | C11InternalRecord | _EventRead]) -> None:
         for obj in objects:
             self.append(obj)
+
+    def extend_packed_constituents(self,kind,identities):
+        # Only a previously proved canonical 32-byte ID can use this
+        # path. Explicit/noncanonical refs retain the validating constructor.
+        for packed in identities:
+            if type(packed) is bytes and len(packed)==32:
+                identity=_constituent_identity_unpack(kind,packed)
+                key="|".join(identity)
+                if key not in self._seen_keys:
+                    self._seen_keys.add(key)
+                    super().append(_ConstituentEvidenceRef(identity))
+            else:
+                self.append(_ConstituentEvidenceRef(_constituent_identity_unpack(kind,packed)))
+
+    def canonical_objects(self):
+        # Re-read actual references at the final proof boundary; do NOT
+        # treat the earlier dedup keys as an attestation of unchanged data.
+        # Preserve the incumbent last-wins final dictionary and key ordering.
+        by_key={obj.ref.key:obj for obj in self}
+        return tuple(by_key[key] for key in sorted(by_key))
 
 
 class _UsedAuthorityAccumulator(list[AuthorityRef]):
@@ -58,8 +81,15 @@ def _routing_fact_for(
     used: list[CanonicalSemanticObject | C11InternalRecord | _EventRead],
     used_auth: list[AuthorityRef],
 ) -> RoutingEligibilityFact:
+    if index.routing_lookup is not None:
+        lookup=index.routing_lookup
+        select=lookup.select if type(lookup) is _CountryRoutingLookup else lookup
+        routing_rows=select(respondent=respondent.ref.key,target=target_ref.key,
+                            risk_set=risk_set_ref.key)
+    else:
+        routing_rows = index.routing_by_respondent[respondent.ref.key]
     matches = [
-        fact for fact in index.routing_by_respondent[respondent.ref.key]
+        fact for fact in routing_rows
         if _question_matches(fact, target_ref)
         and _ref_field(fact, "risk_set_ref") == risk_set_ref
     ]
@@ -191,6 +221,13 @@ def _target_component_value(
             )
         used.append(event)
         used_auth.extend(_validate_public_object_authorities(event, registry))
+
+    # PF-025: an absent response is not an observed empty multiselect,
+    # sequence or repeated answer. All target topologies must retain the
+    # same unresolved semantics unless a source owner explicitly issues
+    # evidence of an administered-empty selection.
+    if not events:
+        return False, None
 
     topology = component.topology
     if topology == "SCALAR_SINGULAR":
@@ -334,6 +371,7 @@ class _GroupCore:
     cell_by_respondent: Mapping[str, str]
     used_objects: tuple[Any, ...]
     used_authority_refs: tuple[AuthorityRef, ...]
+    unresolved_condition_member_refs: tuple[ExactRef, ...]
     fingerprint: str
 
 
@@ -346,6 +384,9 @@ def _group_core_fingerprint(core: _GroupCore) -> str:
         "detail": core.detail,
         "risk_members": [ref.key for ref in core.risk_members],
         "denominator_members": [ref.key for ref in core.denominator_members],
+        "unresolved_condition_member_refs": [
+            ref.key for ref in core.unresolved_condition_member_refs
+        ],
         "raw_denominator": core.raw_denominator,
         "raw_resolved_target_support": core.raw_resolved_target_support,
         "raw_cells": sorted(core.raw_cells.items()),
@@ -356,6 +397,20 @@ def _group_core_fingerprint(core: _GroupCore) -> str:
         "used_objects": [obj.ref.key for obj in core.used_objects],
         "used_authority_refs": [ref.key for ref in core.used_authority_refs],
     })
+
+
+def _query_respondents(index: _ReleaseIndex) -> Iterable[RespondentIdentity]:
+    """Choose authenticated-native physical traversal, or legacy canonical order.
+
+    This changes only *which respondent is visited next*, not the meaning of
+    source/risk/target/authority resolution, weighted arithmetic, or canonical
+    result/replay ordering. The native opt-in is set after its full physical
+    event-body/locator checks, using the saved RespondentIdentity insertion
+    order. All non-direct indices retain existing canonical ref-key sorting.
+    """
+    if index.native_verified_physical_respondent_order:
+        return index.respondents.values()
+    return sorted(index.respondents.values(), key=lambda respondent: respondent.ref.key)
 
 
 def _respondent_root(index: _ReleaseIndex) -> str:
@@ -401,6 +456,324 @@ def _registry_fingerprint(registry: AuthorityRegistry) -> str:
     ])
 
 
+class _PredicateAuthorityRecorder:
+    """Record all authority resolutions, including empty/false leaf matches."""
+    __slots__=("registry","refs")
+    def __init__(self,registry):
+        self.registry=registry
+        self.refs={}
+    def resolve_exact(self,ref):
+        resolution=self.registry.resolve_exact(ref)
+        self.refs[resolution.ref.key]=resolution.ref
+        return resolution
+
+
+class _ConditionMemo:
+    """Execution-local, lazy respondent membership and exact evidence reuse.
+
+    Never evaluate ineligible respondents speculatively. Target routing/risk
+    and measures remain independently evaluated on every target. UNKNOWN is
+    preserved, and all evaluated Boolean child evidence is retained. Bound
+    only derivative memory; when full, the exact evaluator continues.
+    """
+    __slots__=("index","registry","registry_map","predicate_identity","ast","entries","compiled",
+               "budget","bytes","hits","misses","capacity_fallbacks")
+    def __init__(self,index,registry,predicate,budget):
+        self.index,self.registry=index,registry
+        self.predicate_identity=_predicate_identity(predicate)
+        self.ast=predicate.predicate_ast
+        self.registry_map=registry._by_key
+        self.entries={}
+        self.compiled=_compile_derived_branch_memberships(self.ast)
+        self.budget=budget
+        self.bytes=0
+        self.hits=self.misses=self.capacity_fallbacks=0
+
+    def compatible(self,index,registry,predicate):
+        # RuntimeObjectCatalog constructs an independently validated registry
+        # per operation; equal exact refs alone are insufficient for this
+        # memo. Require the same immutable snapshot objects at every key.
+        return (index is self.index
+                and _predicate_identity(predicate)==self.predicate_identity
+                and len(registry._by_key)==len(self.registry_map)
+                and all(registry._by_key.get(k) is v for k,v in self.registry_map.items()))
+
+    def evaluate(self,respondent,registry,used,used_auth):
+        key=respondent.ref.key
+        entry=self.entries.get(key)
+        if entry is not None:
+            member,objects,authorities,checked=entry
+            # Explicit leaf authorities may not appear in provenance for
+            # empty matches. Revalidate them too, not only used authorities.
+            for ref in checked:
+                if registry.resolve_exact(ref).snapshot.typed_state!="ALLOW":
+                    raise Pre553AuthorityError("condition memo authority is no longer positive")
+            used.extend(objects)
+            used_auth.extend(authorities)
+            self.hits+=1
+            if member is None:
+                raise UnresolvedConditionMember("cached exact unresolved condition member")
+            return member
+        self.misses+=1
+        own=_UsedObjectAccumulator()
+        auth=_UsedAuthorityAccumulator()
+        recorder=_PredicateAuthorityRecorder(registry)
+        try:
+            member=_eval_predicate(self.ast,
+                respondent=respondent,index=self.index,registry=recorder,
+                used=own,used_auth=auth,derived_branch_memberships=self.compiled)
+        except UnresolvedConditionMember:
+            member=None
+        objects,authorities,checked=tuple(own),tuple(auth),tuple(recorder.refs.values())
+        entry=(member,objects,authorities,checked)
+        # Approximate retained incremental Python containers, conservatively
+        # including dict overhead/key string; existing immutable objects shared.
+        cost=128+sys.getsizeof(key)+sum(sys.getsizeof(x) for x in (entry,objects,authorities,checked))
+        if self.budget(cost):
+            self.entries[key]=entry
+            self.bytes+=cost
+        else:
+            self.capacity_fallbacks+=1
+        used.extend(objects)
+        used_auth.extend(authorities)
+        if member is None:
+            raise UnresolvedConditionMember("exact unresolved condition member")
+        return member
+
+
+@dataclass(frozen=True,slots=True)
+class _ConstituentEvidenceRef:
+    """Private provenance-only view; never a public fact or selector."""
+    identity: tuple[str,str,str]
+
+    @property
+    def ref(self):
+        return ExactRef(*self.identity)
+
+
+# Reuse the existing exact canonical public-ID spelling. A digest alone
+# represents an identity ONLY after proving kind, full ID and hash agree.
+# Foreign/noncanonical identity triples remain explicit; no suffix inference.
+def _constituent_identity_pack(kind,identity):
+    family=RoutingEligibilityFact.FAMILY if kind=="routing" else RespondentEvent.FAMILY
+    if (type(identity) is tuple and len(identity)==3
+            and all(type(v) is str for v in identity)
+            and identity[0]==family
+            # Public reference kinds carry the schema version; their object
+            # IDs do not (CanonicalSemanticObject / _PackedClosureRefs).
+            and identity[1]==f"{URN_PREFIX}:{family.split('@',1)[0]}:sha256:{identity[2]}"):
+        try:
+            digest=bytes.fromhex(identity[2])
+        except ValueError:
+            pass
+        else:
+            if len(digest)==32 and digest.hex()==identity[2]:
+                return digest
+    return identity
+
+
+def _constituent_identity_unpack(kind,value):
+    if type(value) is not bytes:
+        return value
+    family=RoutingEligibilityFact.FAMILY if kind=="routing" else RespondentEvent.FAMILY
+    h=value.hex()
+    return family,f"{URN_PREFIX}:{family.split('@',1)[0]}:sha256:{h}",h
+
+
+def _constituent_extent(value):
+    # Conservative incremental charge for exact primitive tuple material.
+    # Shared planes/roster/authority sets are charged once on insertion.
+    return sys.getsizeof(value)+(sum(_constituent_extent(v) for v in value)
+                                 if type(value) is tuple else 0)
+
+
+class _ConstituentOperationAuthorityReads:
+    """Query-local exact reference material, never a cached authority verdict.
+
+    The incumbent exact registry lookup is repeated on every use. For
+    locally packaged snapshots the lookup can be performed at its own
+    actual grain, without recreating AuthorityRef and AuthorityResolution
+    objects for every respondent. Unusual registries and missing keys use
+    the original resolver, including its runtime fallback semantics.
+    """
+    def __init__(self,registry):
+        self.registry=registry
+        self.registry_map=registry._by_key
+        self.sets={}
+        self.bytes=0
+        self.local_reads=0
+        self.fallback_reads=0
+
+    def read(self,authorities,kind,registry):
+        if (registry is not self.registry or type(registry) is not AuthorityRegistry
+                or set(vars(registry))!={"_by_key"}
+                or registry._by_key is not self.registry_map
+                or type(self.registry_map) is not MappingProxyType):
+            return None
+        material=self.sets.get(authorities)
+        if material is None:
+            refs=tuple(AuthorityRef(*a) for a in authorities)
+            material=tuple((ref.key,ref) for ref in refs)
+            # Pure reference material, retained only within this I03 core.
+            # Never cache a snapshot, state, or permission decision.
+            size=256+sum(256+len(key)+sum(len(v) for v in a)
+                         for (key,_),a in zip(material,authorities))
+            if len(self.sets)<1024 and self.bytes+size<=1024*1024:
+                self.sets[authorities]=material
+                self.bytes+=size
+        routing_authority=False
+        refs=[]
+        for key,ref in material:
+            snapshot=registry._by_key.get(key)
+            if snapshot is None:
+                snapshot=registry.resolve_exact(ref).snapshot
+                self.fallback_reads+=1
+            else:
+                self.local_reads+=1
+            # Always inspect the actual currently returned state/kind.
+            if snapshot.typed_state!="ALLOW":
+                raise Pre553AuthorityError("constituent authority is no longer positive")
+            routing_authority |= snapshot.authority_kind=="ROUTING_RISK_SET"
+            refs.append(ref)
+        if kind=="routing" and not routing_authority:
+            raise Pre553AuthorityError("constituent lacks routing authority")
+        if registry._by_key is not self.registry_map:
+            raise Pre553AuthorityError("constituent authority registry changed during local lookup")
+        return tuple(refs)
+
+
+class _CountryConstituentMemo:
+    """Bounded lazy exact constituent reuse, owned by one live country scope.
+
+    Only I02-certified private selector reads can be retained. Cache neither
+    whole answers nor permissions. Each query still applies its own risk
+    intersection, condition, target order, measures and native proof. Missing
+    values are unresolved, not negative; never evaluate later components
+    speculatively after the incumbent short circuit.
+    """
+    def __init__(self,index,registry,budget):
+        self.index=index
+        self.registry_map=registry._by_key
+        self.budget=budget
+        self.bytes=0
+        self.planes={}
+        self.respondent_keys={}
+        self.authority_sets={}
+        self.retained_rows=0
+        self.legacy_bytes=0
+        self.compact_identities=0
+        self.explicit_identities=0
+        self.hits={"routing":0,"target":0}
+        self.misses={"routing":0,"target":0}
+        self.refusals=0
+        self.operation_authority_local_reads=0
+        self.operation_authority_fallback_reads=0
+
+    def compatible(self,index,registry):
+        return (index is self.index and len(registry._by_key)==len(self.registry_map)
+                and all(registry._by_key.get(k) is v for k,v in self.registry_map.items()))
+
+    def evaluate(self,kind,key,respondent,registry,used,used_auth,compute,*,operation_reads=None):
+        # Plan identities are compiled once per core, not per respondent.
+        # Exact respondent keys are part of every retained observation.
+        respondent_key=respondent.ref.key
+        plane_key=(kind,key)
+        plane=self.planes.get(plane_key)
+        entry=None if plane is None else plane.get(respondent_key)
+        if entry is not None:
+            value,identities,authorities=entry
+            refs=None
+            if operation_reads is not None:
+                before=(operation_reads.local_reads,operation_reads.fallback_reads)
+                refs=operation_reads.read(authorities,kind,registry)
+                self.operation_authority_local_reads+=operation_reads.local_reads-before[0]
+                self.operation_authority_fallback_reads+=operation_reads.fallback_reads-before[1]
+            if refs is None:
+                refs=tuple(AuthorityRef(*a) for a in authorities)
+                # Unusual or changed registry: incumbent full resolution.
+                routing_authority=False
+                for ref in refs:
+                    snapshot=registry.resolve_exact(ref).snapshot
+                    if snapshot.typed_state!="ALLOW":
+                        raise Pre553AuthorityError("constituent authority is no longer positive")
+                    routing_authority |= snapshot.authority_kind=="ROUTING_RISK_SET"
+                if kind=="routing" and not routing_authority:
+                    raise Pre553AuthorityError("constituent lacks routing authority")
+            # Preserve detached provenance views. No mutable wrapper is
+            # shared with the constituent memo, nor across I03 operations.
+            if type(used) is _UsedObjectAccumulator:
+                used.extend_packed_constituents(kind,identities)
+            else:
+                used.extend(_ConstituentEvidenceRef(_constituent_identity_unpack(kind,i))
+                            for i in identities)
+            used_auth.extend(refs)
+            self.hits[kind]+=1
+            return value
+        self.misses[kind]+=1
+        own=_UsedObjectAccumulator()
+        auth=_UsedAuthorityAccumulator()
+        value=compute(own,auth)
+        used.extend(own);used_auth.extend(auth)
+        # Do not retain generic public objects, unusual target topologies
+        # or arbitrary mutable values. Exact private selector fields are
+        # backed by the sealed immutable country lanes. References export
+        # detached objects; authority triples here are detached primitives.
+        expected=_RoutingRead if kind=="routing" else _EventRead
+        scalar=(type(value) is str if kind=="routing" else
+                type(value) is tuple and len(value)==2
+                and type(value[0]) is bool
+                and type(value[1]) in (str,int,bool,float,type(None)))
+        if not scalar or not all(type(o) is expected for o in own):
+            self.refusals+=1
+            return value
+        identities=tuple(o._ref_identity for o in own)
+        authorities=tuple((a.authority_id,a.authority_version,a.authority_content_hash) for a in auth)
+        # Retain only detached scalar values and exact evidence identities,
+        # not selected event/routing objects. Both consumers of used_objects
+        # (native proof and grouped-core fingerprint) use exact refs only.
+        legacy=(512+sys.getsizeof((kind,key,respondent_key))+sys.getsizeof(respondent_key)
+              +sum(128+sum(sys.getsizeof(x) for x in row) for row in (*identities,*authorities))
+              +sys.getsizeof(value)+(sys.getsizeof(value[1]) if kind=="target" else 0))
+        packed=tuple(_constituent_identity_pack(kind,i) for i in identities)
+        shared_respondent=self.respondent_keys.get(respondent_key)
+        shared_authorities=self.authority_sets.get(authorities)
+        # Charge dictionary entries, row tuple, complete scalar and all
+        # explicit/digest evidence. The intern tables share detached immutable
+        # primitive values, not mutable selector wrappers or permission.
+        cost=256+_constituent_extent(value)+_constituent_extent(packed)
+        if plane is None:
+            cost+=512+_constituent_extent(plane_key)
+        if shared_respondent is None:
+            cost+=128+sys.getsizeof(respondent_key)
+        if shared_authorities is None:
+            cost+=128+_constituent_extent(authorities)
+        # All inserts are contingent on one successful budget reservation.
+        # Refused rows cannot leave orphaned intern tables or a partial row.
+        if self.budget(cost):
+            if plane is None:
+                plane=self.planes[plane_key]={}
+            if shared_respondent is None:
+                shared_respondent=self.respondent_keys[respondent_key]=respondent_key
+            if shared_authorities is None:
+                shared_authorities=self.authority_sets[authorities]=authorities
+            plane[shared_respondent]=(value,packed,shared_authorities)
+            self.bytes+=cost
+            self.legacy_bytes+=legacy
+            self.retained_rows+=1
+            self.compact_identities+=sum(type(i) is bytes for i in packed)
+            self.explicit_identities+=sum(type(i) is not bytes for i in packed)
+        else:self.refusals+=1
+        return value
+
+
+def _condition_for(predicate,respondent,index,registry,used,used_auth,compiled,memo=None):
+    if memo is not None:
+        return memo.evaluate(respondent,registry,used,used_auth)
+    return _eval_predicate(predicate.predicate_ast,respondent=respondent,index=index,
+                           registry=registry,used=used,used_auth=used_auth,
+                           derived_branch_memberships=compiled)
+
+
 def _evaluate_index_group_core(
     index: _ReleaseIndex,
     *,
@@ -409,6 +782,8 @@ def _evaluate_index_group_core(
     plan: _TargetPlan,
     profile: _ExecutionProfile,
     registry: AuthorityRegistry,
+    condition_memo: _ConditionMemo | None = None,
+    constituent_memo: _CountryConstituentMemo | None = None,
 ) -> _GroupCore:
     """Compute the exact measure-independent I03 core for one release index."""
     try:
@@ -439,26 +814,30 @@ def _evaluate_index_group_core(
     risk_members: list[ExactRef] = []
     denominator_members: list[ExactRef] = []
     raw_resolved = 0
+    unresolved_condition_members: list[ExactRef] = []
     inapplicable_count = 0
     component_positive = [False] * plan.arity
-    derived_branch_memberships = _compile_derived_branch_memberships(predicate.predicate_ast)
+    derived_branch_memberships = (condition_memo.compiled if condition_memo is not None
+                                  else _compile_derived_branch_memberships(predicate.predicate_ast))
 
+    component_keys=_target_plan_identity(plan)[2] if constituent_memo is not None else ()
+    operation_reads=(_ConstituentOperationAuthorityReads(registry) if constituent_memo is not None else None)
+    route_keys=tuple((c.target_ref.key,risk_set_ref.key) for c in plan.components)
     used.extend([index.universe, index.release.replay_manifest])
     used_auth.extend(_validate_public_object_authorities(index.universe, registry))
-    for respondent in sorted(index.respondents.values(), key=lambda item: item.ref.key):
+    for respondent in _query_respondents(index):
         per_target_states: list[str] = []
         for i, component in enumerate(plan.components):
-            fact = _routing_fact_for(
-                respondent,
-                index,
-                target_ref=component.target_ref,
-                risk_set_ref=risk_set_ref,
-                registry=registry,
-                used=used,
-                used_auth=used_auth,
-            )
-            per_target_states.append(str(fact.routing_state))
-            if fact.routing_state in ELIGIBLE_ROUTING_STATES:
+            if constituent_memo is None:
+                state=str(_routing_fact_for(respondent,index,target_ref=component.target_ref,
+                    risk_set_ref=risk_set_ref,registry=registry,used=used,used_auth=used_auth).routing_state)
+            else:
+                state=constituent_memo.evaluate("routing",route_keys[i],respondent,registry,used,used_auth,
+                    lambda o,a:str(_routing_fact_for(respondent,index,target_ref=component.target_ref,
+                        risk_set_ref=risk_set_ref,registry=registry,used=o,used_auth=a).routing_state),
+                    operation_reads=operation_reads)
+            per_target_states.append(state)
+            if state in ELIGIBLE_ROUTING_STATES:
                 component_positive[i] = True
         member, explicitly_inapplicable = _risk_membership(
             per_target_states,
@@ -469,28 +848,32 @@ def _evaluate_index_group_core(
         if not member:
             continue
         risk_members.append(respondent.ref)
-        condition = _eval_predicate(
-            predicate.predicate_ast,
-            respondent=respondent,
-            index=index,
-            registry=registry,
-            used=used,
-            used_auth=used_auth,
-            derived_branch_memberships=derived_branch_memberships,
-        )
+        try:
+            condition = _condition_for(predicate,respondent,index,registry,
+                used,used_auth,derived_branch_memberships,condition_memo)
+        except UnresolvedConditionMember:
+            # Unknown condition is neither false nor a denominator member.
+            # Retain its eligible respondent and exact source evidence.
+            unresolved_condition_members.append(respondent.ref)
+            continue
         if not condition:
             continue
         denominator_members.append(respondent.ref)
         if not plan.full_domain:
             continue
-        resolved, cell = _target_configuration(
-            respondent,
-            index,
-            plan=plan,
-            registry=registry,
-            used=used,
-            used_auth=used_auth,
-        )
+        if constituent_memo is None:
+            resolved,cell=_target_configuration(respondent,index,plan=plan,registry=registry,
+                                                used=used,used_auth=used_auth)
+        else:
+            values=[]
+            resolved=True
+            for i,component in enumerate(plan.components):
+                resolved,value=constituent_memo.evaluate("target",component_keys[i],respondent,registry,
+                    used,used_auth,lambda o,a:_target_component_value(respondent,index,component,registry,o,a),
+                    operation_reads=operation_reads)
+                if not resolved:break
+                values.append(value)
+            cell=canonicalize(values[0] if plan.arity==1 else values) if resolved else None
         if not resolved:
             continue
         key = canonical_json(cell)
@@ -506,7 +889,17 @@ def _evaluate_index_group_core(
     denominator_refs = _canonical_refs(denominator_members)
     raw_denominator = len(denominator_refs)
 
-    if not risk_refs:
+    if unresolved_condition_members:
+        # Positive/zero counts are only from proven condition-true members.
+        # Unknown members may alter numerator, denominator or weights:
+        # no complete scientific distribution can be admitted downstream.
+        state = "UNRESOLVED"
+        detail = (
+            "source-typed condition membership unresolved for "
+            f"{len(unresolved_condition_members)} eligible respondent(s); "
+            "raw denominator/counts cover known-true members only"
+        )
+    elif not risk_refs:
         if profile.risk_set_type == "COMMON_ELIGIBLE_RISK_SET" and all(component_positive):
             state = "ZERO_OVERLAP"
             detail = "each target has eligible respondents but exact common risk-set overlap is zero"
@@ -541,8 +934,9 @@ def _evaluate_index_group_core(
         raw_cells=MappingProxyType(dict(sorted(raw_cells.items()))),
         cell_material=MappingProxyType(dict(sorted(cell_material.items()))),
         cell_by_respondent=MappingProxyType(dict(sorted(cell_by_respondent.items()))),
-        used_objects=tuple(sorted({obj.ref.key: obj for obj in used}.values(), key=lambda obj: obj.ref.key)),
+        used_objects=used.canonical_objects(),
         used_authority_refs=_canonical_authorities(used_auth),
+        unresolved_condition_member_refs=_canonical_refs(unresolved_condition_members),
         fingerprint="",
     )
     object.__setattr__(core, "fingerprint", _group_core_fingerprint(core))
@@ -584,6 +978,7 @@ def _materialize_grouped_evaluation(
             weighted_cells=None,
             used_objects=core.used_objects,
             used_authority_refs=core.used_authority_refs,
+            unresolved_condition_member_refs=core.unresolved_condition_member_refs,
         )
     if profile.measure_kind != "GOVERNED_WEIGHTED":
         raise EmpiricalQueryExecutionError("unsupported measure kind in grouped materialization")
@@ -618,8 +1013,9 @@ def _materialize_grouped_evaluation(
         cell_material=core.cell_material,
         weighted_denominator=weighted_denominator,
         weighted_cells=MappingProxyType(dict(sorted(weighted_cells.items()))),
-        used_objects=tuple(sorted({obj.ref.key: obj for obj in used}.values(), key=lambda obj: obj.ref.key)),
+        used_objects=used.canonical_objects(),
         used_authority_refs=_canonical_authorities(used_auth),
+        unresolved_condition_member_refs=core.unresolved_condition_member_refs,
     )
 
 
@@ -657,6 +1053,7 @@ def _evaluate_index_group(
     risk_members: list[ExactRef] = []
     denominator_members: list[ExactRef] = []
     raw_resolved = 0
+    unresolved_condition_members: list[ExactRef] = []
     weighted_denominator = Fraction(0, 1) if weighted_cells is not None else None
     weighted_resolved = Fraction(0, 1) if weighted_cells is not None else None
     inapplicable_count = 0
@@ -681,6 +1078,13 @@ def _evaluate_index_group(
         )
 
     for index in sorted(indices, key=lambda item: item.universe.ref.key):
+        # Capacity exhaustion of the full target core need not discard the
+        # smaller cross-target membership cache. No composite/runtime opt-in.
+        condition_memo = (
+            group_scope._condition_memo_for(index,registry,predicate)
+            if group_scope is not None and len(indices)==1 and runtime_binding is None
+               and hasattr(group_scope,"_condition_memo_for") else None
+        )
         used.extend([index.universe, index.release.replay_manifest])
         used_auth.extend(_validate_public_object_authorities(index.universe, registry))
         exact_risk_set_contract = None
@@ -694,7 +1098,7 @@ def _evaluate_index_group(
                     target_refs=tuple(component.target_ref for component in plan.components),
                 )
             )
-        for respondent in sorted(index.respondents.values(), key=lambda item: item.ref.key):
+        for respondent in _query_respondents(index):
             per_target_states: list[str] = []
             for i, component in enumerate(plan.components):
                 fact = _routing_fact_for(
@@ -730,15 +1134,12 @@ def _evaluate_index_group(
             if not member:
                 continue
             risk_members.append(respondent.ref)
-            condition = _eval_predicate(
-                predicate.predicate_ast,
-                respondent=respondent,
-                index=index,
-                registry=registry,
-                used=used,
-                used_auth=used_auth,
-                derived_branch_memberships=derived_branch_memberships,
-            )
+            try:
+                condition = _condition_for(predicate,respondent,index,registry,
+                    used,used_auth,derived_branch_memberships,condition_memo)
+            except UnresolvedConditionMember:
+                unresolved_condition_members.append(respondent.ref)
+                continue
             if not condition:
                 continue
             denominator_members.append(respondent.ref)
@@ -779,7 +1180,17 @@ def _evaluate_index_group(
     denominator_refs = _canonical_refs(denominator_members)
     raw_denominator = len(denominator_refs)
 
-    if not risk_refs:
+    if unresolved_condition_members:
+        # Positive/zero counts are only from proven condition-true members.
+        # Unknown members may alter numerator, denominator or weights:
+        # no complete scientific distribution can be admitted downstream.
+        state = "UNRESOLVED"
+        detail = (
+            "source-typed condition membership unresolved for "
+            f"{len(unresolved_condition_members)} eligible respondent(s); "
+            "raw denominator/counts cover known-true members only"
+        )
+    elif not risk_refs:
         if profile.risk_set_type == "COMMON_ELIGIBLE_RISK_SET" and all(component_positive):
             state = "ZERO_OVERLAP"
             detail = "each target has eligible respondents but exact common risk-set overlap is zero"
@@ -814,8 +1225,9 @@ def _evaluate_index_group(
         weighted_denominator=weighted_denominator,
         weighted_cells=(MappingProxyType(dict(sorted(weighted_cells.items())))
                         if weighted_cells is not None else None),
-        used_objects=tuple(sorted({obj.ref.key: obj for obj in used}.values(), key=lambda obj: obj.ref.key)),
+        used_objects=used.canonical_objects(),
         used_authority_refs=_canonical_authorities(used_auth),
+        unresolved_condition_member_refs=_canonical_refs(unresolved_condition_members),
     )
 
 
@@ -868,6 +1280,10 @@ def _make_execution_replay_ref(
         "denominator_member_refs": [ref.as_dict() for ref in evaluation.denominator_members],
         "complete_cells": list(_cell_projection(evaluation)),
     }
+    if evaluation.unresolved_condition_member_refs:
+        material["unresolved_condition_member_refs"] = [
+            ref.as_dict() for ref in evaluation.unresolved_condition_member_refs
+        ]
     digest = semantic_hash(material)
     return ExactRef(
         "PRE553_I03_QUERY_REPLAY",
@@ -952,6 +1368,16 @@ def _build_fact(
             "joint_order_semantics": plan.joint_order_semantics,
             "target_domain_identity": plan.domain_identity,
             "complete_cell_semantic_projection": list(_cell_projection(evaluation)),
+            **({
+                "condition_membership_uncertainty": {
+                    "state": "UNRESOLVED_CONDITION_MEMBERSHIP",
+                    "member_refs": [
+                        ref.as_dict() for ref in evaluation.unresolved_condition_member_refs
+                    ],
+                    "known_true_denominator": evaluation.raw_denominator,
+                    "eligible_risk_n": len(evaluation.risk_members),
+                }
+            } if evaluation.unresolved_condition_member_refs else {}),
         },
         condition_predicate_ref=condition_ref,
         risk_set_ref=risk_ref,

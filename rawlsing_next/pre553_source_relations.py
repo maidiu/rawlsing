@@ -22,6 +22,7 @@ from rawlsing_next.pre553_empirical_authority import (
     AuthorityRegistry,
     Pre553AuthorityError,
     require_positive_authority,
+    require_positive_authority_for_sources,
     validate_authority_snapshot,
 )
 from rawlsing_next.pre553_empirical_objects import (
@@ -356,16 +357,15 @@ def make_source_universe_relation(
         expected_kind = RELATION_AUTHORITY_KIND[relation_kind]
         if expected_kind is None:
             raise Pre553SemanticCollapseError(f"{relation_kind} cannot authorize positive semantics")
-        for source in sources:
-            require_positive_authority(
-                snapshot,
-                authority_kind=expected_kind,
-                operation=op,
-                object_family="SourceUniverseRelation",
-                source_universe_ref=source.as_dict(),
-                target_use_ref=use,
-                predicate_or_risk_set_ref=canonicalize(operation_scope),
-            )
+        require_positive_authority_for_sources(
+            snapshot,
+            authority_kind=expected_kind,
+            operation=op,
+            object_family="SourceUniverseRelation",
+            source_universe_refs=(source.as_dict() for source in sources),
+            target_use_ref=use,
+            predicate_or_risk_set_ref=canonicalize(operation_scope),
+        )
     replay_identity = _relation_replay_identity(
         relation_kind=relation_kind,
         source_universe_refs=sources,
@@ -593,16 +593,15 @@ class SourceRelationResolver:
             )
         sources = _canonical_refs(relation.source_universe_refs, "relation.source_universe_refs")
         try:
-            for source in sources:
-                require_positive_authority(
-                    snapshot,
-                    authority_kind=expected_kind,
-                    operation=operation,
-                    object_family="SourceUniverseRelation",
-                    source_universe_ref=source.as_dict(),
-                    target_use_ref=relation.target_use,
-                    predicate_or_risk_set_ref=relation.operation_scope,
-                )
+            require_positive_authority_for_sources(
+                snapshot,
+                authority_kind=expected_kind,
+                operation=operation,
+                object_family="SourceUniverseRelation",
+                source_universe_refs=(source.as_dict() for source in sources),
+                target_use_ref=relation.target_use,
+                predicate_or_risk_set_ref=relation.operation_scope,
+            )
         except Pre553AuthorityError as exc:
             raise SourceRelationAuthorizationError("UNKNOWN_AUTHORITY", str(exc)) from exc
         return authority, operation

@@ -19,11 +19,13 @@ from rawlsing_next.pre553_empirical_objects import (
     ExactRef,
     Pre553IntegrityError,
     authority_ref,
+    canonical_json,
     canonicalize,
     exact_ref,
     semantic_hash,
 )
 from rawlsing_next.pre553_empirical_query import execute_empirical_query
+from rawlsing_next._pre553_query_common import _fraction_from_exact
 from rawlsing_next.pre553_discovery_exact import ExactBoundedDiscoveryResult
 from rawlsing_next.pre553_recursive_handoff import RecursiveBranchHandoff
 from rawlsing_next.source_backed_positioned_subject_possibility import (
@@ -187,6 +189,43 @@ def _actual_leaves(predicate: EmpiricalPredicate) -> list[Mapping[str, Any]]:
 
     collect(ast)
     return leaves
+
+
+def _entailed_value_leaves(predicate: EmpiricalPredicate) -> list[Mapping[str, Any]]:
+    """Return positive exact EQ leaves required by the native Boolean AST.
+
+    An OR does not entail its individual alternatives, and a NOT does not
+    entail the leaf it negates. Preserve exact common leaves across OR arms,
+    and all required leaves across AND. This is a conservative implication
+    check for C1's existing positive-value witness contract, not a predicate
+    evaluator, grammar issuer, or restriction on native I03/I05 discovery.
+    """
+    def required(node):
+        op = node.get("op")
+        if op == "LEAF":
+            if (node.get("leaf_type") in VALUE_BEARING_LEAF_TYPES
+                    and node.get("operator") == "EQ" and "exact_value" in node):
+                return {canonical_json(node): node}
+            return {}
+        children = node.get("children", ())
+        if op == "AND":
+            result = {}
+            for child in children:
+                result.update(required(child))
+            return result
+        if op == "OR" and children:
+            result = required(children[0])
+            for child in children[1:]:
+                other = required(child)
+                result = {key: leaf for key, leaf in result.items() if key in other}
+            return result
+        # A syntactic double negation conserves the original implication.
+        if op == "NOT" and len(children) == 1 and children[0].get("op") == "NOT":
+            inner = children[0].get("children", ())
+            if len(inner) == 1:
+                return required(inner[0])
+        return {}
+    return list(required(canonicalize(predicate.predicate_ast)).values())
 
 
 class ConditionValueBindingWitness:
@@ -486,7 +525,7 @@ def _verify_witness(
 ) -> str:
     """Verify witness for multiple conditioners (new format) or single conditioner (legacy format)."""
     witness.verify_identity()
-    actual_leaves = _actual_leaves(predicate)
+    actual_leaves = _entailed_value_leaves(predicate)
     identity = canonicalize(witness.identity_material)
 
     # Detect legacy vs new format by identity material keys
@@ -520,6 +559,9 @@ def _verify_witness(
                 f"witness identity field set mismatch: missing={missing!r}; extra={extra!r}"
             )
 
+        if len(bindings) != 1 or len(actual_leaves) != 1:
+            raise ConditionValueRelationMismatch(
+                "legacy exact-value witness requires one entailed value-bearing condition")
         fingerprint = _binding_fingerprint(bindings[0])
         expected_fields = {
             "consumer_query_ref": consumer_query.ref.as_dict(),
@@ -658,24 +700,34 @@ def _verify_witness(
 
         for i, binding in enumerate(bindings):
             frozen_leaf = canonicalize(witness.producer_predicate_leaf_projections[i])
-            frozen_ref = frozen_leaf.get("coordinate_semantic_ref") if (
-                frozen_leaf.get("leaf_type") == "EMPIRICAL_POSITION_COORDINATE"
-            ) else frozen_leaf.get("question_semantic_ref")
-            match_found = False
-            for actual_leaf in actual_leaves:
-                if (frozen_ref == _leaf_semantic_ref(actual_leaf) and
-                    frozen_leaf.get("exact_value") == actual_leaf.get("exact_value")):
-                    match_found = True
-                    for key in ("leaf_type", "operator", "exact_value"):
-                        if frozen_leaf.get(key) != actual_leaf.get(key):
-                            raise ConditionValueRelationMismatch(f"conditioner {i}: actual producer leaf mismatch: {key}")
-                    if _leaf_semantic_ref(frozen_leaf) != _leaf_semantic_ref(actual_leaf):
-                        raise ConditionValueRelationMismatch(
-                            f"conditioner {i}: actual producer leaf semantic ref mismatch"
-                        )
-                    break
-            if not match_found:
-                raise ConditionValueRelationMismatch(f"conditioner {i}: no matching producer leaf found")
+            frozen_ref = _leaf_semantic_ref(frozen_leaf)
+            subject = canonicalize(witness.subject_condition_preimage_materials[i])
+            if frozen_ref != subject.get("empirical_semantic_ref"):
+                raise ConditionValueRelationMismatch(
+                    f"conditioner {i}: producer/subject semantic ref mismatch")
+            if frozen_leaf.get("exact_value") != subject.get("exact_value"):
+                raise ConditionValueRelationMismatch(
+                    f"conditioner {i}: producer/subject exact value mismatch")
+            matching_leaves = [
+                actual_leaf for actual_leaf in actual_leaves
+                if frozen_ref == _leaf_semantic_ref(actual_leaf)
+                and all(frozen_leaf.get(key) == actual_leaf.get(key)
+                        for key in ("leaf_type", "operator", "exact_value"))
+            ]
+            if not matching_leaves:
+                raise ConditionValueRelationMismatch(
+                    f"conditioner {i}: no matching producer leaf entailed by predicate")
+            # Native coordinates can be explicitly time-qualified. A
+            # consistently readdressed witness cannot substitute a different
+            # subject time for the actual time in the producer AST.
+            subject_time = canonicalize(binding.effective_time_or_interval)
+            if (frozen_leaf.get("leaf_type") == "EMPIRICAL_POSITION_COORDINATE"
+                    and subject_time is not None
+                    and all(leaf.get("effective_or_reference_time") is not None
+                            and canonicalize(leaf["effective_or_reference_time"]) != subject_time
+                            for leaf in matching_leaves)):
+                raise ConditionValueRelationMismatch(
+                    f"conditioner {i}: explicit producer/subject coordinate time mismatch")
 
             # Pairing-ground-truth semantics must be checked on the SUCCESSFUL
             # path. These four comparisons were previously indented under the
@@ -704,7 +756,7 @@ def _validate_joint_grain(
 ) -> None:
     """Validate joint/multi-component target configuration."""
     universes = _refs(empirical_query.empirical_universe_refs, "empirical_universe_refs")
-    targets = _refs(empirical_query.target_refs, "target_refs")
+    targets = tuple(_exact(ref, "target_refs") for ref in empirical_query.target_refs)
     if len(universes) != 1:
         raise AnalyticalCompositionError("C1 joint path requires SINGLE_UNIVERSE producer scope")
     if universes[0] != consumer_query.source_universe_ref:
@@ -855,7 +907,7 @@ def _validate_direct_grain(
     release_refs: tuple[ExactRef, ...],
 ) -> None:
     universes = _refs(empirical_query.empirical_universe_refs, "empirical_universe_refs")
-    targets = _refs(empirical_query.target_refs, "target_refs")
+    targets = tuple(_exact(ref, "target_refs") for ref in empirical_query.target_refs)
     if len(universes) != 1:
         raise AnalyticalCompositionError("C1-01 requires SINGLE_UNIVERSE producer scope")
     if universes[0] != consumer_query.source_universe_ref:
@@ -871,6 +923,57 @@ def _validate_direct_grain(
         raise AnalyticalCompositionError("TARGET_TOPOLOGY_OR_DOMAIN_MISMATCH")
 
 
+def _condition_scope_qualification(predicate, witness, consumer_query):
+    """Conservative reverse implication for the already-verified positive witness.
+
+    Entailment producer -> subject does not establish subject -> producer.
+    Keep a narrower or unproved stratum as usable *producer* evidence, not
+    an estimate for every subject matching the listed conditions. Do not
+    invent domain exhaustiveness, complement semantics or branch membership.
+    """
+    def condition_key(leaf, effective_time):
+        return canonical_json({
+            "leaf_type": leaf.get("leaf_type"),
+            "semantic_ref": _leaf_semantic_ref(leaf),
+            "operator": leaf.get("operator"),
+            "exact_value": leaf.get("exact_value"),
+            "effective_time_or_interval": effective_time,
+        })
+    required = {condition_key(leaf, binding.effective_time_or_interval)
+                for leaf, binding in zip(witness.producer_predicate_leaf_projections,
+                                         consumer_query.conditioner_bindings)}
+    def implied(node):
+        op = node.get("op")
+        children = node.get("children", ())
+        if op == "LEAF":
+            return (node.get("leaf_type") in VALUE_BEARING_LEAF_TYPES
+                    and node.get("operator") == "EQ" and "exact_value" in node
+                    and condition_key(node, node.get("effective_or_reference_time")) in required)
+        if op == "AND":
+            return bool(children) and all(implied(child) for child in children)
+        if op == "OR":
+            return any(implied(child) for child in children)
+        if op == "NOT" and len(children) == 1 and children[0].get("op") == "NOT":
+            inner = children[0].get("children", ())
+            return len(inner) == 1 and implied(inner[0])
+        return False
+    ast = canonicalize(predicate.predicate_ast)
+    if implied(ast):
+        return None  # conserve simple equivalent-condition receipt identities
+    return {
+        "state": "ADDITIONAL_OR_UNPROVED_RESTRICTIONS",
+        "producer_predicate_ref": predicate.ref.as_dict(),
+        "producer_predicate_ast": ast,
+        "subject_conditioners": [
+            {"binding_id": b.binding_id,
+             "semantic_ref": b.empirical_coordinate_ref.as_dict(),
+             "effective_time_or_interval": canonicalize(b.effective_time_or_interval)}
+            for b in consumer_query.conditioner_bindings],
+        "full_subject_condition_equivalence_established": False,
+        "interpretation": "EXACT_PRODUCER_STRATUM_ONLY__NO_GENERALIZATION_TO_ALL_SUBJECT_MATCHES",
+    }
+
+
 def _supported_geometry(
     *,
     fact: EmpiricalFact,
@@ -884,9 +987,26 @@ def _supported_geometry(
     if denominator <= 0:
         raise AnalyticalCompositionError("SUPPORTED fact must retain positive denominator")
 
+    measure_kind = fact.measure_kind
+    weighted = measure_kind == "GOVERNED_WEIGHTED"
+    weighted_den = (_fraction_from_exact(fact.weighted_denominator_support_if_authorized,
+                                        "C1 weighted denominator") if weighted else None)
+    if weighted and weighted_den < 0:
+        raise AnalyticalCompositionError("negative weighted denominator")
+    weighted_sum = Fraction(0)
     cells = []
     for cell in canonicalize(fact.target_topology)["complete_cell_semantic_projection"]:
         raw = cell["raw_numerator_support"]
+        weight_count = cell.get("weighted_numerator_support_if_authorized")
+        weighted_probability = None
+        if weighted:
+            exact_weight = _fraction_from_exact(weight_count, "C1 weighted cell")
+            if exact_weight < 0:
+                raise AnalyticalCompositionError("negative weighted cell")
+            weighted_sum += exact_weight
+            if weighted_den:
+                probability = exact_weight / weighted_den
+                weighted_probability = {"$exact_fraction": [probability.numerator, probability.denominator]}
         cells.append(
             {
                 "cell": cell["cell"],
@@ -896,12 +1016,13 @@ def _supported_geometry(
                     "weighted_numerator_support_if_authorized"
                 ),
                 "raw_probability_exact_fraction": _exact_fraction(raw, denominator),
-                "weighted_probability_exact_fraction_if_authorized": None,
+                "weighted_probability_exact_fraction_if_authorized": weighted_probability,
             }
         )
+    if weighted and weighted_sum != weighted_den:
+        raise AnalyticalCompositionError("weighted cells do not conserve producer denominator")
 
     topology = canonicalize(empirical_query.target_arity_and_topology)
-    measure_kind = fact.measure_kind
     weight_basis = empirical_query.requested_output_grain.get("weight_basis_id")
 
     if is_joint:
@@ -910,7 +1031,7 @@ def _supported_geometry(
         for component in topology["components"]:
             components.append(component)
         target_info = {
-            "target_refs": [t.as_dict() for t in _refs(empirical_query.target_refs, "target_refs")],
+            "target_refs": [t.as_dict() for t in tuple(_exact(ref, "target_refs") for ref in empirical_query.target_refs)],
             "arity": topology["arity"],
             "joint_order_semantics": topology["joint_order_semantics"],
             "components": components,
@@ -927,7 +1048,7 @@ def _supported_geometry(
             "target_domain_identity": fact.target_domain_identity,
         }
 
-    return {
+    geometry = {
         "schema": SLICE_GEOMETRY_SCHEMA,
         "source_fact_ref": fact.ref.as_dict(),
         "producer_query_ref": empirical_query.ref.as_dict(),
@@ -957,6 +1078,14 @@ def _supported_geometry(
         },
         "cells": cells,
     }
+    if weighted:
+        geometry["measure"]["weighted_probability_state"] = (
+            "EXACT_GOVERNED_WEIGHTED_DESCRIPTIVE" if weighted_den
+            else "ZERO_WEIGHT_DENOMINATOR_UNDEFINED")
+    qualification = _condition_scope_qualification(predicate, witness, consumer_query)
+    if qualification is not None:
+        geometry["condition_scope"] = qualification
+    return geometry
 
 
 def _build_evidence(
@@ -1091,6 +1220,8 @@ def compose_positioned_subject_possibility(
     if recursive_handoff is not None:
         producer_route = PRODUCER_ROUTE_RECURSIVE
         _validate_recursive_consumption(recursive_handoff, consumer_query, predicate, empirical_query)
+        _validate_direct_grain(empirical_query=empirical_query,
+                               consumer_query=consumer_query, release_refs=release_refs)
         producer_result = execute_empirical_query(
             repository=repository,
             query=empirical_query,
@@ -1113,6 +1244,15 @@ def compose_positioned_subject_possibility(
             consumer_query=consumer_query,
             receipt_ref=discovery_receipt_ref,
         )
+        # I05 selects the actual producer query, not the caller's target
+        # label. All C1 routes use the direct owner's existing ordered first
+        # target convention; preserve the entire native joint topology.
+        _validate_direct_grain(empirical_query=empirical_query,
+                               consumer_query=consumer_query, release_refs=release_refs)
+        if release_refs != _refs(
+                next(r.source_release_refs for r in discovery_result.receipts
+                     if r.ref == discovery_receipt_ref), "discovery source releases"):
+            raise AnalyticalCompositionError("SOURCE_RELEASE_MISMATCH")
         discovery_receipt_refs = (discovery_receipt_ref,)
         recursive_handoff_refs = ()
         recursive_lineage_refs = ()
@@ -1206,7 +1346,7 @@ def compose_positioned_subject_possibility(
     auth_items = list(fact.authority_snapshot_refs)
     auth_items.extend(condition_binding_witness.pairing_authority_refs)
     authorities = _auths(auth_items, "authority_refs")
-    ordered_targets = _refs(empirical_query.target_refs, "target_refs")
+    ordered_targets = tuple(_exact(ref, "target_refs") for ref in empirical_query.target_refs)
     measure_kind = getattr(
         fact, "measure_kind", empirical_query.requested_output_grain.get("measure_kind")
     )

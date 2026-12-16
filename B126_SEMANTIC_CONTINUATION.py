@@ -1,0 +1,328 @@
+"""B126: continuing semantically originated inquiry through incumbent Study.
+
+The model proposes accounts and finite falsifiers; only owner evidence and
+the existing compatible-law solver determine empirical dispositions.
+"""
+from collections import defaultdict
+from fractions import Fraction as F
+import json
+import z3
+from mastra.families import Held, separate_each
+from mastra.custody import LocalState, local_transaction
+from B125_SEMANTIC_ORIGINATION import (
+    read_cut, originate, compile_rivals, decode_proposal, digest, freeze, encode)
+
+
+def _selector(event, focus):
+    ix = tuple(focus.index(a) for a in event["axes"])
+    allowed = frozenset(map(tuple,event["cells"]))
+    return lambda row: tuple(row[i] for i in ix) in allowed
+
+
+def _prepare(rivals, focus):
+    compiled, groups = [], []
+    for rival in rivals:
+        group = []
+        for claim in rival["claims"]:
+            group.append(len(compiled))
+            compiled.append((_selector(claim["event"],focus),
+                             _selector(claim["given"],focus),
+                             F(claim["lo"]),F(claim["hi"]),claim["min_n"]))
+        groups.append(tuple(group))
+    return tuple(compiled), tuple(groups)
+
+
+def _counts(table, prepared):
+    return tuple((sum(n for row,n in table.items() if g(row)),
+                  sum(n for row,n in table.items() if g(row) and e(row)))
+                 for e,g,_,_,_ in prepared)
+
+
+def _concrete(table, prepared, groups):
+    counts = _counts(table,prepared)
+    individual = tuple(0 if n < minimum else
+                       2 if lo*n <= k <= hi*n else 1
+                       for (n,k),(_,_,lo,hi,minimum) in zip(counts,prepared))
+    joint = tuple(1 if any(individual[i]==1 for i in g) else
+                  2 if all(individual[i]==2 for i in g) else 0 for g in groups)
+    return individual, joint, counts
+
+
+def _symbolic(table, prepared, groups):
+    counts = _counts(table,prepared)
+    individual = tuple(z3.If(n<minimum,0,z3.If(
+        z3.And(k*lo.denominator>=n*lo.numerator,
+               k*hi.denominator<=n*hi.numerator),2,1))
+        for (n,k),(_,_,lo,hi,minimum) in zip(counts,prepared))
+    joint = tuple(z3.If(z3.Or(*(individual[i]==1 for i in g)),1,
+                       z3.If(z3.And(*(individual[i]==2 for i in g)),2,0))
+                  for g in groups)
+    # Joint discriminator must identify every individual and rival decision,
+    # not merely each rival's cheapest separate request.
+    vector = (*individual,*joint)
+    code = sum(v*3**i for i,v in enumerate(vector))
+    return (*vector,code)
+
+
+_LABELS = {0:"INSUFFICIENT_SUPPORT",1:"PREDICTION_CONTRADICTED",
+           2:"PREDICTION_SURVIVES"}
+
+
+def adjudicate(study, rivals, *, authorized_offers=(), cell_budget=8192,
+               timeout_ms=2000, max_focus=10, offer_cap=12):
+    """Test predictions against one actual retained joint or all compatible laws.
+
+    Rival survival is not causal identification, representativeness, material
+    access, or truth of its narrative. Counts from feasible solver examples
+    never enter the observed evidence field.
+    """
+    cut = read_cut(study)
+    if not rivals:
+        return dict(cut=cut["cut"],grade="NO_PROPOSAL",rivals=[],request=None)
+    if (any(type(v) is not int or v<1 for v in
+            (cell_budget,timeout_ms,max_focus,offer_cap)) or max_focus>16):
+        raise ValueError("bounded adjudication required")
+    focus = tuple(a for a in study.refs if any(
+        a in c["event"]["axes"]+c["given"]["axes"] for r in rivals
+        for c in r["claims"]))
+    if len(focus)>max_focus:
+        raise Held("semantic focus budget exceeded")
+    study._roles(focus)
+    prepared, groups = _prepare(rivals,focus)
+    offers = tuple(map(tuple,authorized_offers))
+    if len(offers)>offer_cap or len(set(offers))!=len(offers):
+        raise ValueError("distinct bounded authorized offers required")
+    for q in offers:
+        if not q:
+            raise ValueError("empty offered scope")
+        study._roles(q)
+    def result(status, indices, *, actual_counts=None):
+        return [dict(id=r["id"],status=status[len(prepared)+j],
+            claims=[dict(status=status[i],**(
+                {} if actual_counts is None else
+                dict(denominator=actual_counts[i][0],numerator=actual_counts[i][1])))
+                for i in g]) for j,(r,g) in enumerate(zip(rivals,indices))]
+
+    panel = next((p for p in study.panels if set(focus)<=set(p)),None)
+    if panel is not None:
+        pin, rows = study._scientific_panel(panel)
+        ix = tuple(panel.index(a) for a in focus)
+        table = defaultdict(int)
+        for row,n in rows:
+            table[tuple(row[i] for i in ix)] += n
+        individual, joint, counts = _concrete(table,prepared,groups)
+        status = tuple(_LABELS[v] for v in (*individual,*joint))
+        output = dict(cut=cut["cut"],grade="OBSERVED_FULL_CASE_DESCRIPTIVE_ONLY",
+            focus=list(focus),observed_pin=freeze(pin),observed_n=sum(table.values()),
+            rivals=result(status,groups,actual_counts=counts),request=None)
+    else:
+        # Offers outside the measured focus are not silently used as evidence.
+        # Include a full-focus scientific nomination even without authorization.
+        eligible = [q for q in offers if set(q)<=set(focus)
+                    and not any(set(q)<=set(p) for p in study.panels)]
+        excluded = [list(q) for q in offers if q not in eligible]
+        search = tuple(dict.fromkeys((*eligible,focus)))
+        proofs = separate_each(cut["domains"],cut["basis"],cut["bounds"],focus,
+            lambda table: _symbolic(table,prepared,groups),search,
+            cell_budget=cell_budget,timeout_ms=timeout_ms)
+        if len(proofs)!=len(prepared)+len(groups)+1:
+            raise Held("incomplete scientific decisions")
+        labels=[]
+        for i,proof in enumerate(proofs[:-1]):
+            if proof.selected == ():
+                if proof.conflict:
+                    raise Held("invariant decision has conflicting witness")
+                individual,joint,_ = _concrete(proof.example,prepared,groups)
+                labels.append(_LABELS[(*individual,*joint)[i]])
+            else:
+                labels.append("UNRESOLVED_COMPATIBLE_LAWS")
+        whole=proofs[-1]
+        selected=next((q for q in (whole.selected,
+                  *(p.selected for p in proofs[:-1])) if q and q in eligible),None)
+        output=dict(cut=cut["cut"],grade="COMPATIBLE_FINITE_LAW_NOT_OBSERVATION",
+            focus=list(focus),rivals=result(labels,groups),
+            proof=freeze(proofs),nomination=None if whole.selected is None
+                else list(whole.selected),excluded_offers=excluded,
+            request=None if selected is None else list(selected))
+    if read_cut(study)["cut"]!=cut["cut"]:
+        raise Held("scientific evidence changed during adjudication")
+    return output
+
+
+def _guarded_callback(study, callback, value):
+    """Local graph custody, not a sandbox for arbitrary Python or external spend."""
+    snapshot=LocalState(study)
+    try:
+        answer=callback(value)
+        if not snapshot.unchanged():
+            raise Held("semantic callback mutated incumbent Study custody")
+        return answer
+    except BaseException:
+        snapshot.restore()
+        raise
+
+
+def _plain(x):
+    return json.loads(encode(x))
+
+
+def _validate_history(history):
+    parent=None
+    for record in history:
+        if type(record) is not dict:
+            raise ValueError("invalid inquiry history")
+        if record.get("parent")!=parent:
+            raise Held("broken inquiry lineage")
+        body={k:v for k,v in record.items() if k!="id"}
+        if record.get("id")!=digest(body):
+            raise Held("changed inquiry record")
+        parent=record["id"]
+    return parent
+
+
+def _reopen(study, previous, cut):
+    if previous is None:
+        return [],[]
+    if previous["basis"]!=digest(cut["basis"]) or any(
+        cut["meanings"].get(a)!=pin for a,pin in previous["meanings"].items()):
+        raise Held("historical study meaning or basis changed; explicit transfer required")
+    live={digest(p) for p in cut["pins"]}
+    if "source_pin_ids" not in previous:
+        raise Held("legacy inquiry checkpoint requires explicit migration")
+    if not set(previous["source_pin_ids"])<=live:
+        raise Held("historical retained scientific pin no longer present")
+    raw=[{k:r[k] for k in ("name","account","grounds","claims","unmeasured")}
+         for r in previous["active"]]
+    signals=previous["active_signals"]
+    reopened=compile_rivals(dict(rivals=raw,reason="Reopen historical rivals"),
+        cut["domains"],signals)["rivals"]
+    if reopened!=previous["active"]:
+        raise Held("historical rival binding changed")
+    return reopened,signals
+
+
+def step(study, proposer, *, history=(), scan_budget=24, max_signals=12,
+         authorized_offers=(), cell_budget=8192, timeout_ms=2000,
+         bridge_budget=8):
+    """One origin→abduction→falsification→revision step. Caller banks record.
+
+    The explicitly supplied semantic callback receives JSON, not Study or
+    an issuer. It may be an LLM, a human, or a deterministic test double.
+    No provider invocation, spending or private-data egress is implied.
+    """
+    if type(max_signals) is not int or not 1<=max_signals<=32:
+        raise ValueError("bounded semantic context")
+    if len(history)>128:
+        raise Held("history window requires explicit continuation compaction")
+    parent=_validate_history(history)
+    cut=read_cut(study)
+    previous=history[-1] if history else None
+    old,old_signals=_reopen(study,previous,cut)
+    if old:
+        reassessment=adjudicate(study,old,authorized_offers=authorized_offers,
+                               cell_budget=cell_budget,timeout_ms=timeout_ms)
+    else:
+        reassessment=None
+    cursors=previous["origin"]["cursors"] if previous else None
+    origins=originate(study,budget=scan_budget,max_cells=min(cell_budget,4096),
+                      cursors=cursors,bridge_budget=bridge_budget)
+    signals=origins["signals"][:max_signals]
+    payload=dict(task="Originate or revise genuinely different relational accounts. "
+        "These are measured descriptions, not causal or population warrants. "
+        "UNOBSERVED_BRIDGE margins are separately observed, never a joint or a correlation. "
+        "Use exact response strings; preserve unmeasured mechanisms as conjectures. "
+        "Propose at least two operationally different rivals or explicitly none.",
+        roles={a:dict(meaning=study.meanings[a].meaning,
+             edition=study.meanings[a].edition,ancestry=freeze(study.meanings[a].ancestry),
+             states=list(cut["domains"][a])) for a in cut["domains"]},
+        configurations=signals,previous_rivals=old,
+        historical_evidence_grade="PREVIOUS_PROPOSALS_RETESTED_NOT_AUTHENTICATED_PAST_OBSERVATIONS",
+        previous_dispositions=None if reassessment is None else reassessment["rivals"],
+        output_contract={"reason":"why these investigations matter or none",
+          "rivals":[{"name":"short name","account":"relational mechanism conjecture",
+            "grounds":["configuration id"],"unmeasured":["unobserved mechanism"],
+            "claims":[{"event":{"axes":["role"],"cells":[["exact state"]]},
+              "given":{"axes":[],"cells":[[]]},"lo":"1/2","hi":"1","min_n":1}]}]})
+    if not signals:
+        compiled=dict(rivals=[],reason="No qualifying configuration in bounded scan")
+    else:
+        proposed=_guarded_callback(study,proposer,encode(payload))
+        compiled=compile_rivals(decode_proposal(proposed),cut["domains"],signals)
+    if read_cut(study)["cut"]!=cut["cut"]:
+        raise Held("model callback invalidated retained empirical grounds")
+    active=compiled["rivals"] or old
+    active_signals=signals if compiled["rivals"] else old_signals
+    if compiled["rivals"]:
+        assessment=adjudicate(study,active,authorized_offers=authorized_offers,
+                             cell_budget=cell_budget,timeout_ms=timeout_ms)
+    else:
+        assessment=reassessment or adjudicate(study,[])
+    if read_cut(study)["cut"]!=cut["cut"]:
+        raise Held("changed final inquiry grounds")
+    body=_plain(dict(parent=parent,cut=cut["cut"],basis=digest(cut["basis"]),
+        meanings=cut["meanings"],source_pins=freeze(cut["pins"]),
+        source_pin_ids=[digest(p) for p in cut["pins"]],
+        origin=origins,proposal=compiled,active=active,active_signals=active_signals,
+        retrospective=reassessment,assessment=assessment,
+        operational_revision=sorted(r["operational_signature"] for r in old)
+            !=sorted(r["operational_signature"] for r in active),
+        grade="SEMANTIC_CONJECTURE_PLUS_SOURCE_QUALIFIED_EMPIRICAL_TEST"))
+    return dict(body,id=digest(body))
+
+
+def pursue(study, proposer, *, rounds, history=(), authorized_offers=(),
+           issuer=None, jobs=0, checkpoint=None, **options):
+    """Bounded continuing inquiry on the same Study; no new evidence owner.
+
+    Bank each record before asking the incumbent retained-first receiver for
+    a selected exact authorized scope. No acquisition after the last round.
+    Returned invocation accounting and rollback remain with incumbent custody.
+    """
+    from mastra.rivals import _receive
+    if (type(rounds) is not int or not 1<=rounds<=8 or type(jobs) is not int
+            or jobs<0 or (jobs and issuer is None)):
+        raise ValueError("explicit finite inquiry and acquisition budget")
+    offers=tuple(map(tuple,authorized_offers))
+    history=list(history)
+    actions=[]
+    stop="ROUND_LIMIT"
+    for i in range(rounds):
+        record=step(study,proposer,history=history,authorized_offers=offers,**options)
+        history.append(record)
+        if checkpoint is not None:
+            _guarded_callback(study,checkpoint,encode(record))
+        request=record["assessment"]["request"]
+        if i+1==rounds:
+            break
+        if request is None:
+            if not record["operational_revision"] and not record["origin"]["remaining"]:
+                stop="NO_NEW_DISCRIMINANT_OR_REVISION_IN_BOUNDED_SEARCH"
+                break
+            continue  # permit semantic revision without new evidence
+        request=tuple(request)
+        if request not in offers:
+            raise Held("scientific nomination is not acquisition authority")
+        before=read_cut(study)
+        try:
+            with local_transaction(study):
+                received,fresh=_receive(study,request,issuer if jobs else None)
+                if received:
+                    after=read_cut(study)
+                    if (after["basis"]!=before["basis"] or
+                        any(after["meanings"].get(a)!=m for a,m in before["meanings"].items())
+                        or any(p not in after["pins"] for p in before["pins"])
+                        or request not in study.panels):
+                        raise Held("acquisition did not conserve prior scientific grounds")
+        except Held as e:
+            actions.append(dict(parent=record["id"],scope=list(request),
+                                state="HELD",reason=str(e)))
+            stop="ACQUISITION_HELD"
+            break
+        actions.append(dict(parent=record["id"],scope=list(request),
+                            state="RECEIVED" if received else "NO_RETAINED_OR_ISSUER",
+                            new_issuances=fresh))
+        jobs-=fresh
+        if not received:
+            stop="NO_ELIGIBLE_ACQUISITION"
+            break
+    return dict(history=history,actions=actions,stop=stop,remaining_jobs=jobs)

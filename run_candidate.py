@@ -1,0 +1,345 @@
+"""Verify exact candidate source, compile, or run official isolated install/courts.
+
+No alternate solver or source issuer. No protected writes. Installation is explicit.
+"""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import venv
+
+ROOT = Path(__file__).resolve().parent
+J42_COMMIT = "f53cb0d2bce52640268c844c398bbd8007d28edc"
+INSTALLED_COURTS = (
+    "test_B100_QUANTITATIVE_INQUIRY.py",
+    "test_B101_QUANTITATIVE_PROOF_REPLAY.py",
+    "test_B102_PROOF_WIRE.py",
+    "test_B103_RETAINED_QUANTITATIVE_PROOFS.py",
+    "test_B104_CALIBRATION_PROVENANCE.py",
+    "test_B105_PARTIAL_QUANTITATIVE_LAWS.py",
+    "test_B106_PARTIAL_QUANTITATIVE_POLICY.py",
+    "test_B110_PARTIAL_ASSESSMENT_RECEIPTS.py",
+    "test_B111_DIRECT_ALLOCATION_WITNESSES.py",
+    "test_B112_QUANTITATIVE_SCOPE_QUOTIENT.py",
+    "test_B113_SCOPE_QUOTIENT_POLICY.py",
+    "test_B114_CONSERVATIVE_QUANTITATIVE_BOUNDS.py",
+    "test_B115_HYBRID_QUANTITATIVE_COURT.py",
+    "test_B117_HYBRID_ASSESSMENT_RECEIPTS.py",
+    "test_B118_CERTIFIED_POLICY_CONTINUATION.py",
+    "test_B119_CONSERVED_REPLANNING.py",
+    "test_B120_RETAINED_HYBRID_RECEPTION.py",
+    "test_B121_RETROSPECTIVE_INQUIRY.py",
+    "test_B122_CONTINUING_INQUIRY_CHAIN.py",
+    "test_B78_COMPOSITION_TRANSFER.py",
+    "test_B79_RELATIONAL_TRANSFER.py",
+    "test_B80_COMPOSITION_DISCOVERY.py",
+    "test_B81_PARTIAL_CONTEXT_TRANSFER.py",
+    "test_B82_CONTEXT_INQUIRY.py",
+    "test_B83_ATTEMPT_AWARE_POLICY.py",
+    "test_B84_ATTEMPT_POLICY_REPLAY.py",
+    "test_B85_RETAINED_CONTEXT_TRANSFER.py",
+    "test_B86_FROZEN_CONTEXT_LAWS.py",
+    "test_B87_CONTEXT_REFINEMENT.py",
+    "test_B88_JOINT_CONTEXT_CONCLUSIONS.py",
+    "test_B89_REFINEMENT_RIVALS.py",
+    "test_B90_REFINEMENT_INQUIRY.py",
+    "test_B91_REFINEMENT_POLICY_REPLAY.py",
+    "test_B92_FIXED_DENOMINATOR_FEASIBILITY.py",
+    "test_B93_REFINEMENT_ASSESSMENT.py",
+    "test_B94_RETAINED_REFINEMENT_CYCLE.py",
+    "test_B95_PROOF_BEARING_POLICY_REPLAY.py",
+    "test_B96_FIXED_ASSESSMENT_RECEIPTS.py",
+    "test_B97_RETAINED_PROOF_RECEPTION.py",
+    "test_B98_QUANTITATIVE_RIVALS.py",
+    "test_B99_FROZEN_QUANTITATIVE_BANDS.py",
+    "test_B70_EXCLUSION_CERTIFICATES.py",
+    "test_B124_ACTUAL_STUDY_ENTRYPOINTS.py",
+    "test_B124_ACTUAL_METHODS_PRODUCT.py",
+    "test_B125_SEMANTIC_ORIGINATION.py",
+    "test_B126_SEMANTIC_CONTINUATION.py",
+    "test_C112_CONDITIONAL_ENTRY.py",
+    "test_C113_CONDITIONAL_READ_INTEGRATION.py",
+    "test_C114_CORRELATED_READ_INTEGRATION.py",
+    "test_B126_SEMANTIC_STUDY_METHOD.py",
+    "test_B127_POSITIVE_RETAINED_SCIENCE.py",
+    "test_B128_SEMANTIC_BRIDGE.py",
+    "test_C103_CONDITIONAL_COHORT.py",
+    "test_C104_JOINT_INQUIRY.py",
+    "test_C105_CORRELATED_ACCESS.py",
+    "test_C106_ROLE_ACCESS_RELATIONS.py",
+    "test_C107_JOINED_ACCESS.py",
+    "test_C108_RECONSTRUCTION.py",
+    "test_C109_EMPIRICAL_REGENERATION.py",
+    "test_C110_JOINT_REGENERATION.py",
+    "test_C110_ACTUAL_RETAINED_COURT.py",
+    "test_C102_COHORT_DISTRIBUTION.py",
+    "test_C102_RETAINED_ACQUISITION.py",
+    "test_C101R_JOINT_DISTRIBUTION.py",
+    "test_C100_INTERINSTITUTIONAL_PARTICIPATION.py",
+    "test_C99_INTERINSTITUTIONAL_REPRODUCTION.py",
+    "test_C94_SITUATED_REPRODUCTION.py",
+    "test_C65_NATIVE_PRIORITY_BYTES.py",
+    "test_C66_NATIVE_IDENTITY.py",
+    "test_A62_NATIVE_LINKAGE.py",
+    "test_D27_I07_SCOPE_ECONOMY.py",
+    "test_A93_PHYSICAL_RDS_PARQUET.py",
+    "test_A94_LEXICAL_ALIGNMENT_ADVERSARIES.py",
+    "test_actual_retained_compound.py",
+    "test_actual_history_recipient.py",
+    "test_actual_shared_read.py",
+    "test_continuing_reentry.py",
+    "test_A81_RETAINED_POLICY.py",
+    "test_A85_COMPLETE_RIVAL_OWNER.py",
+    "test_A97_LOCAL_SCIENTIFIC_CUSTODY.py",
+    "test_B76_RETAINED_RIVAL_RECEPTION.py",
+    "test_B77_ADAPTIVE_EXHAUSTION.py",
+    "test_D43_ACTUAL_COHORT_CONTINUATION.py",
+    "test_D45_CONSEQUENCE_ACQUISITION.py",
+    "test_C82_NATIVE_HISTORICAL_RECIPIENT.py",
+    "test_C83_NATIVE_RETAINED_CONTINUATION.py",
+    "test_C98_NATIVE_SITUATED_RETAINED_FAMILY.py",
+    "test_D61_ACTUAL_SITUATED_RECIPIENT.py",
+    "test_D66_ACTUAL_ACCESS_REVISION_RECIPIENT.py",
+    "test_A72_CANDIDATE_INSTALL_ENTRY.py",
+    "test_A75_INSTALLED_DISTRIBUTION.py",
+    "rawlsing_next/tests/test_world_conditioned_progressive_service.py",
+    "rawlsing_next/tests/test_pre553_asked_eligible_raw_distribution.py",
+    "rawlsing_next/tests/test_universal_source_projection.py",
+)
+
+def blob(data):
+    return hashlib.sha1(b"blob " + str(len(data)).encode() + b"\0" + data).hexdigest()
+
+def verify(root=ROOT):
+    root = Path(root).resolve()
+    manifest = json.loads((root / "CEI_EFFECTIVE_SOURCE.json").read_text())
+    files = manifest["files"]
+    if not files:
+        raise ValueError("empty candidate")
+    for name, expected in sorted(files.items()):
+        relative = Path(name)
+        path = root / relative
+        if relative.is_absolute() or ".." in relative.parts or path.is_symlink() or not path.resolve().is_relative_to(root):
+            raise ValueError("unsafe candidate path: " + name)
+        data = path.read_bytes()
+        if blob(data) != expected:
+            raise ValueError("candidate blob mismatch: " + name)
+        if path.suffix == ".py":
+            compile(data, name, "exec")
+    # Untracked Python or package metadata can alter source test or build semantics.
+    unexpected = [str(p.relative_to(root)) for p in root.rglob("*")
+                  if p.is_file() and (p.suffix == ".py" or p.name in ("pyproject.toml", "setup.cfg", "setup.py"))
+                  and str(p.relative_to(root)) not in files]
+    if unexpected:
+        raise ValueError("unpinned source: " + repr(sorted(unexpected)))
+    return len(files)
+
+def verify_distribution(root, distribution):
+    """Check every installed Python source against the exact candidate inventory.
+
+    The package discovery shape is deliberately explicit. A change to packaging
+    must be reconciled here rather than silently weakening the inventory.
+    """
+    import tomllib
+    root = Path(root).resolve()
+    config = tomllib.loads((root / "pyproject.toml").read_text())
+    settings = config["tool"]["setuptools"]
+    discovery = settings["packages"]["find"]
+    if discovery != {"where": ["."], "include": ["mastra*", "rawlsing_next*"], "namespaces": True}:
+        raise ValueError("unsupported package discovery shape")
+    if distribution.version != config["project"]["version"]:
+        raise ValueError("installed version mismatch")
+    files = json.loads((root / "CEI_EFFECTIVE_SOURCE.json").read_text())["files"]
+    expected = {name + ".py" for name in settings["py-modules"]}
+    expected.update(name for name in files if name.endswith(".py") and
+                    name.startswith(("mastra/", "rawlsing_next/")))
+    if not expected or expected - files.keys():
+        raise ValueError("package source absent from manifest")
+    # Distribution.files may omit RECORD entries whose paths do not exist.
+    # Read the installed wheel's recorded inventory without that filtering.
+    import csv
+    import io
+    from pathlib import PurePosixPath
+    record = distribution.read_text("RECORD")
+    if record is None:
+        raise ValueError("installed distribution has no RECORD inventory")
+    rows = list(csv.reader(io.StringIO(record)))
+    if any(len(row) != 3 for row in rows):
+        raise ValueError("malformed installed RECORD")
+    installed = [row[0] for row in rows if PurePosixPath(row[0]).suffix == ".py"]
+    if len(installed) != len(set(installed)) or set(installed) != expected:
+        raise ValueError("installed Python inventory mismatch: missing=" +
+                         repr(sorted(expected - set(installed))) + " extra=" +
+                         repr(sorted(set(installed) - expected)))
+    install_root = Path(distribution.locate_file("")).resolve()
+    for name in sorted(expected):
+        path = Path(distribution.locate_file(name))
+        if path.is_symlink() or not path.resolve().is_relative_to(install_root):
+            raise ValueError("unsafe installed path: " + name)
+        if blob(path.read_bytes()) != files[name]:
+            raise ValueError("installed source mismatch: " + name)
+    return len(expected)
+
+def run(cmd, cwd, env):
+    print("+", " ".join(map(str, cmd)), flush=True)
+    subprocess.run(list(map(str, cmd)), cwd=cwd, env=env, check=True)
+
+def clean_env():
+    env = dict(os.environ)
+    for name in ("PYTHONPATH", "PYTHONHOME", "C81_BASELINE_DIR", "D29_PREIMAGE",
+                 "A77_C95_BASELINE", "PYTEST_ADDOPTS", "PYTEST_PLUGINS"):
+        env.pop(name, None)
+    env["PYTHONNOUSERSITE"] = "1"
+    return env
+
+def git_fixture_repo(root):
+    """Repository containing the exact historical J42 commit, if available."""
+    for candidate in (os.environ.get("PYAT_R42_GIT_REPO"), str(root), str(ROOT)):
+        if not candidate:
+            continue
+        try:
+            top = subprocess.run(
+                ["git", "-C", candidate, "rev-parse", "--show-toplevel"],
+                capture_output=True, text=True, check=True, timeout=60,
+            ).stdout.strip()
+            if not top:
+                continue
+            present = subprocess.run(
+                ["git", "-C", top, "cat-file", "-e", J42_COMMIT + "^{commit}"],
+                capture_output=True, text=True, timeout=60,
+            )
+            if present.returncode == 0:
+                return top
+        except (OSError, subprocess.SubprocessError):
+            continue
+    return None
+
+def stage_installed_courts(root, neutral):
+    """Copy only exact test/fixture files; production imports resolve installed."""
+    manifest = json.loads((root / "CEI_EFFECTIVE_SOURCE.json").read_text())["files"]
+    copied = []
+    for name in manifest:
+        relative = Path(name)
+        allowed = (
+            name in ("conftest.py", "pytest.ini")
+            or (len(relative.parts) == 1 and name.startswith("test_") and name.endswith(".py"))
+            or name.startswith("court_baselines/")
+            or name.startswith("rawlsing_next/tests/")
+        )
+        if not allowed:
+            continue
+        destination = neutral / name
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        destination.write_bytes((root / name).read_bytes())
+        copied.append(name)
+    if "conftest.py" not in copied or "pytest.ini" not in copied:
+        raise ValueError("installed court fixtures missing")
+    # No production Python module may exist in the neutral staging directory.
+    installed_sources = set(manifest)
+    for path in neutral.rglob("*.py"):
+        relative = path.relative_to(neutral).as_posix()
+        if relative in installed_sources and not (
+            (path.name.startswith("test_") and path.parent == neutral)
+            or relative.startswith("rawlsing_next/tests/")
+            or relative.startswith("court_baselines/")
+            or relative == "conftest.py"
+        ):
+            raise ValueError("production source leaked into neutral court: " + relative)
+    return copied
+
+def installed_courts(root, python, temp, env):
+    neutral = temp / "neutral"
+    neutral.mkdir()
+    copied = stage_installed_courts(Path(root), neutral)
+    print("Neutral installed court staged test/fixture files:", len(copied), flush=True)
+    driver = (
+        "import importlib.metadata as md, pathlib, sys, pytest\n"
+        "root = pathlib.Path.cwd().resolve()\n"
+        "rc = pytest.main(['-q', '-rs', '-p', 'no:cacheprovider', *sys.argv[1:]])\n"
+        "dist = md.distribution('rawlsing-pyat-cei-candidate')\n"
+        "install_root = pathlib.Path(dist.locate_file('')).resolve()\n"
+        "required = ('C102_COHORT_DISTRIBUTION', 'C101R_JOINT_DISTRIBUTION',\n"
+        "            'mastra.inquiry', 'mastra.field', 'mastra.participation',\n"
+        "            'native_priority_readers', 'run_candidate',\n"
+        "            'B122_CONTINUING_INQUIRY_CHAIN', 'B120_RETAINED_HYBRID_RECEPTION',\n"
+        "            'B121_RETROSPECTIVE_INQUIRY', 'B102_PROOF_WIRE',\n"
+        "            'rawlsing_next.pre553_empirical_objects',\n"
+        "            'rawlsing_next.sourcefree_world.nonparent')\n"
+        "for name in required:\n"
+        "    mod = sys.modules.get(name)\n"
+        "    assert mod is not None, 'required installed module not loaded: ' + name\n"
+        "    path = pathlib.Path(mod.__file__).resolve()\n"
+        "    assert install_root in path.parents, (name, str(path), str(install_root))\n"
+        "    print('INSTALLED', name, path)\n"
+        "for name, mod in list(sys.modules.items()):\n"
+        "    value = getattr(mod, '__file__', None)\n"
+        "    if not value:\n"
+        "        continue\n"
+        "    path = pathlib.Path(value).resolve()\n"
+        "    if root in path.parents:\n"
+        "        rel = path.relative_to(root).as_posix()\n"
+        "        assert (rel == 'conftest.py' or rel.startswith('court_baselines/')\n"
+        "                or rel.startswith('rawlsing_next/tests/')\n"
+        "                or (rel.startswith('test_') and '/' not in rel)), (\n"
+        "                    'candidate source import from neutral: ' + name + ' -> ' + rel)\n"
+        "print('NEUTRAL_INSTALLED_COURT_RC', rc)\n"
+        "raise SystemExit(rc)\n"
+    )
+    run([python, "-c", driver, *INSTALLED_COURTS], neutral, env)
+
+def official(root, run_courts, neutral_courts=False):
+    with tempfile.TemporaryDirectory(prefix="pyat-cei-") as temp:
+        temp = Path(temp)
+        # Build a fresh copy of exactly pinned bytes so setuptools cannot use a stale build tree.
+        import shutil
+        source = temp / "source"
+        source.mkdir()
+        manifest = json.loads((root / "CEI_EFFECTIVE_SOURCE.json").read_text())
+        for name in [*manifest["files"], "CEI_EFFECTIVE_SOURCE.json", "README.md"]:
+            dst = source / name
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(root / name, dst)
+        verify(source)
+        venv.EnvBuilder(with_pip=True).create(temp / "venv")
+        python = temp / "venv" / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+        env = clean_env()
+        fixture_repo = git_fixture_repo(root)
+        if fixture_repo:
+            env["PYAT_R42_GIT_REPO"] = fixture_repo
+        run([python, "-m", "pip", "install", str(source) + "[court,physical,priority]"], temp, env)
+        inventory = ("import runpy,sys,importlib.metadata as m; from pathlib import Path; "
+                     "p=Path(sys.argv[1]); ns=runpy.run_path(str(p/'run_candidate.py')); "
+                     "print('Exact installed Python files:', ns['verify_distribution'](p, "
+                     "m.distribution('rawlsing-pyat-cei-candidate')))")
+        run([python, "-I", "-c", inventory, source], temp, env)
+        # Fresh working directory; these imports must resolve from the installed candidate.
+        smoke = ("import mastra.inquiry, mastra.field, native_priority_readers, "
+                 "C70_CONSTITUTIVE_RECIPIENT, C80_COMMON_COHORT_CONTRAST, C86_LINEAGE_DISCOVERY, "
+                 "C101R_JOINT_DISTRIBUTION, "
+                 "C102_COHORT_DISTRIBUTION, B69_CONCLUSION_FEASIBILITY, run_candidate, "
+                 "z3, numpy, pandas, cryptography, pyarrow, pyreadstat, openpyxl, pyreadr, pytest; "
+                 "print(z3.get_version_string(), pyarrow.__version__)")
+        run([python, "-I", "-c", smoke], temp, env)
+        if run_courts:
+            run([python, "-m", "pytest", "-q", "-rs"], source, env)
+        if neutral_courts:
+            installed_courts(root, python, temp, env)
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--official-install", action="store_true", help="install with official Python dependencies in an isolated temporary environment")
+    parser.add_argument("--court", action="store_true", help="run source courts after official isolated installation")
+    parser.add_argument("--installed-court", action="store_true", help="run installed neutral test/fixture courts after official isolated installation")
+    args = parser.parse_args()
+    if (args.court or args.installed_court) and not args.official_install:
+        parser.error("--court and --installed-court require --official-install")
+    print("Exact pinned files verified and Python syntax compiled:", verify())
+    if args.official_install:
+        official(ROOT, args.court, args.installed_court)
+
+if __name__ == "__main__":
+    main()
