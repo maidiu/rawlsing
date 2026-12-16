@@ -1,14 +1,14 @@
-# CURRENT FRONTIER D — R4.1 D45–47 consequence acquisition and local continuation
-2026-12-15 | isolated D lane, CAS only. [Immutable D44 frontier](https://github.com/maidiu/rawlsing/blob/c53129debf9a094bea348f73ea270caa1d357add/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/CURRENT_FRONTIER_D.md) preserves D01–44 and adverse evidence. Common last observed 5875c5b7454deaaebb412c011913b7edad68bdcd, A67 569e0498346d1706cc38031871987ab17edeb99e; C85 live 1078a90cdbd33155bef430d8fcf92cf9f2591ee1; C81 adopted D34–37.
+# CURRENT FRONTIER D — R4.1 D48–50 historical evidence and economy
+2026-12-15 | isolated D lane only. [Immutable D45–47 frontier](https://github.com/maidiu/rawlsing/blob/505905d57de3c03638af24d40a825e1deb6d32c9/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/CURRENT_FRONTIER_D.md) conserves D01–47, exact results/adverse evidence. A68 live 8b0e450e4958bb5c97073f17e8014bd71b097a53, code 26a11964b064d89ab4d430e834b4ff38dc19d229; C86 live c0a5f3dd17920cbbebe60a3d36816b5341f5eb70; B69 f8c7daf98e024f3043877be2555e8a4d01ca53ab. C81 adopted D34–37, A68 receives C75–84/C83R and D43; not transitive runtime accreditation.
 
-## D45 — [consequence acquisition](RETURNS/D/D45_CONSEQUENCE_DIRECTED_ACQUISITION/README.md)
-Actual C80 inquiry directly dispatches one independently admitted offer through incumbent Study, retained-first. 4 actual pass 7.62s, complete law-set replay, 9->1 and source-conditioned opposite consequence, refusal after changed meaning/revocation; initial two red conserved.
+## D48 — [actual C85](RETURNS/D/D48_ACTUAL_C85_RECEIVING/README.md)
+9 actual passes 11.70s including evolved identities and three native generated retained recipient courts.
 
-## D46 — [combined actual regression](RETURNS/D/D46_COMBINED_SUCCESSOR_REGRESSION/README.md)
-86 tests pass 29.78s including actual C82/C70 historical/constitutive C6, contextual reentry, D32/D39/D42/D45 on C82. Initial collection defect corrected by exact helper restore.
+## D49 — [historical discrimination](RETURNS/D/D49_HISTORICAL_DISCRIMINANT_ECONOMY/README.md)
+19 tests, 180 exact whole Plan comparisons. 36 histories, 2592->36 phase bands, 288->148 values, unchanged budgets/work/witnesses. 2.13x median. Same C83 owner, local bounded cache.
 
-## D47 — [actual C83R local continuation](RETURNS/D/D47_ACTUAL_RETAINED_LOCAL_CONTINUATION/README.md)
-4 pass, 1 controlled-excerpt skip, 4.88s. Actual retained source and local information through incumbent Horizon and rational Courses; no notice conflict, notice [1,1], revoke refusal. Initial test binding setup red retained, no runtime changes. C83/C84 exact current cut only, C85 not yet received.
+## D50 — [historical answer recipient](RETURNS/D/D50_HISTORICAL_ANSWER_RECIPIENT/README.md)
+1 actual pass 4.84s; 36->1 histories and material cases; same retained law, original evidence conserved, withdrawal blocked vs unwithdrawn feasible; actual C6 parent/Nadia, no actor/world issuance.
 
 ## Next
-C85 actual successor receiving, historical evidence-consequence closure and computational economy. A common #1527, C/B review, #1446 paired separate. HQ_CURRENTNESS_HOLD official dependencies, original source/world/actor grants, protected/paired receiving and full mutable mirror parity. No C11/strategy/native mutation; FORGE/FF pause unchanged. TO YOU: ACTION NONE. MY STATE: CONTINUE.
+Actual common A68 and B56–69 receiving, C86 live lineage work; continue economy and continuous acquisition. A common #1527, C/B review, #1446 paired separate. HQ_CURRENTNESS_HOLD official install, original source/world/actor rights, protected/paired/independent receiving and full mutable mirror parity. No C11/strategy/native mutation, FORGE/FF pause unchanged. TO YOU: ACTION NONE. MY STATE: CONTINUE.

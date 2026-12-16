@@ -1,0 +1,34 @@
+{
+  "D49_BASELINE_C83": {
+    "seconds": [
+      0.02150101799998083,
+      0.025518792999719153,
+      0.024597657999947842
+    ],
+    "median": 0.024597657999947842,
+    "calls_per_plan": {
+      "_phase_band": 2592,
+      "_value": 288
+    },
+    "visited": 2593,
+    "peak": 1296,
+    "state": "SUFFICIENT_HISTORICAL_WINDOW_LOCAL_PACKAGES",
+    "paths": 36
+  },
+  "C83_HISTORICAL_INQUIRY": {
+    "seconds": [
+      0.010946772999886889,
+      0.011770406000323419,
+      0.011562171000150556
+    ],
+    "median": 0.011562171000150556,
+    "calls_per_plan": {
+      "_phase_band": 36,
+      "_value": 148
+    },
+    "visited": 2593,
+    "peak": 1296,
+    "state": "SUFFICIENT_HISTORICAL_WINDOW_LOCAL_PACKAGES",
+    "paths": 36
+  }
+}

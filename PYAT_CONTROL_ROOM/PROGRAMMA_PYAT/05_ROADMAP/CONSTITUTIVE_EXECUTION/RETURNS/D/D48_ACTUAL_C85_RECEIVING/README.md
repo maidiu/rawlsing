@@ -1,0 +1,2 @@
+# D48 — actual C85 evolving-identity receiving
+Exact C85 cut 1078a90cdbd33155bef430d8fcf92cf9f2591ee1, A67+C82+C83R plus 5 exact source/test successors. Nine actual tests passed 11.70s, including C85 evolving identity, historical revision/inquiry and three previously actual generated retained recipients (C70/C82/C83R). Alternate libz3 bridge, no original source/world/actor/official package rights.
