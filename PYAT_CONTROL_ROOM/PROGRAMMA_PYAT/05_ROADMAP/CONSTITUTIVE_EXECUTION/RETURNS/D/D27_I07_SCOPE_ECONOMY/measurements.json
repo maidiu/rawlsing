@@ -1,0 +1,129 @@
+{
+  "environment": {
+    "python": "3.13.5 (main, Jul 15 2026, 20:25:40) [GCC 14.2.0]",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "pytest": "actual local command",
+    "scope": "sourcefree generated 35/128 authority scopes x 12 questions, actual I01/I07, no z3/parquet or original data"
+  },
+  "baseline": [
+    {
+      "scope_width": 35,
+      "relation_sources": 2,
+      "calls": 100,
+      "seconds": [
+        0.8926985740000077,
+        0.9069205740000257,
+        0.8958393049999813
+      ],
+      "median": 0.8958393049999813,
+      "decision_replay": "cb160e86dd047bb008077307ddd804f9b80414972c339eb44e5ed8b2cde1a9c6",
+      "relation_hash": "02ba1aeee96e82ed43c1c7e698f8c94ebb6d57b38a1b378a7820db8da7a7d8f9",
+      "authority_hash": "68abfb11e1d5af28e8f477bef42fd008cdd4008b2dd9a3348e919de6ef39a920"
+    },
+    {
+      "scope_width": 35,
+      "relation_sources": 8,
+      "calls": 100,
+      "seconds": [
+        3.3738670910000224,
+        3.383011529999976,
+        3.481350500000019
+      ],
+      "median": 3.383011529999976,
+      "decision_replay": "68195695699895132246074a4b67483ca6024f573447bc339cf09d0e8fbd6659",
+      "relation_hash": "3705b4ca407cc47edb5e662fecdccd45bf7ed1655c5bbcdf027bcac24bdee599",
+      "authority_hash": "68abfb11e1d5af28e8f477bef42fd008cdd4008b2dd9a3348e919de6ef39a920"
+    },
+    {
+      "scope_width": 35,
+      "relation_sources": 32,
+      "calls": 20,
+      "seconds": [
+        2.861403746999997,
+        2.764696890000039,
+        2.701192507999963
+      ],
+      "median": 2.764696890000039,
+      "decision_replay": "f4571899cca5d2b2e2b014b0a70b9aed28ffdb667744cd259de01004bee3d3a6",
+      "relation_hash": "effaa5f3a16b6a136f13b1c6ca2472d0d08adfef7eab8d01b538452e226c1e44",
+      "authority_hash": "68abfb11e1d5af28e8f477bef42fd008cdd4008b2dd9a3348e919de6ef39a920"
+    },
+    {
+      "scope_width": 128,
+      "relation_sources": 2,
+      "calls": 40,
+      "seconds": [
+        1.2393366449999803,
+        1.223999331000016,
+        1.2064793569999779
+      ],
+      "median": 1.223999331000016,
+      "decision_replay": "cb160e86dd047bb008077307ddd804f9b80414972c339eb44e5ed8b2cde1a9c6",
+      "relation_hash": "02ba1aeee96e82ed43c1c7e698f8c94ebb6d57b38a1b378a7820db8da7a7d8f9",
+      "authority_hash": "f1bcc97bf0a1649a8854124feb1d072da3e653407f44a9f6b9f3203283d87b83"
+    }
+  ],
+  "candidate": [
+    {
+      "scope_width": 35,
+      "relation_sources": 2,
+      "calls": 100,
+      "seconds": [
+        0.4771450049999544,
+        0.49122430699998176,
+        0.47098050099998545
+      ],
+      "median": 0.4771450049999544,
+      "decision_replay": "cb160e86dd047bb008077307ddd804f9b80414972c339eb44e5ed8b2cde1a9c6",
+      "relation_hash": "02ba1aeee96e82ed43c1c7e698f8c94ebb6d57b38a1b378a7820db8da7a7d8f9",
+      "authority_hash": "68abfb11e1d5af28e8f477bef42fd008cdd4008b2dd9a3348e919de6ef39a920"
+    },
+    {
+      "scope_width": 35,
+      "relation_sources": 8,
+      "calls": 100,
+      "seconds": [
+        0.4910335229999987,
+        0.4873841900000002,
+        0.5016814399999703
+      ],
+      "median": 0.4910335229999987,
+      "decision_replay": "68195695699895132246074a4b67483ca6024f573447bc339cf09d0e8fbd6659",
+      "relation_hash": "3705b4ca407cc47edb5e662fecdccd45bf7ed1655c5bbcdf027bcac24bdee599",
+      "authority_hash": "68abfb11e1d5af28e8f477bef42fd008cdd4008b2dd9a3348e919de6ef39a920"
+    },
+    {
+      "scope_width": 35,
+      "relation_sources": 32,
+      "calls": 20,
+      "seconds": [
+        0.16606930599999714,
+        0.11238643499996215,
+        0.11236655499999415
+      ],
+      "median": 0.11238643499996215,
+      "decision_replay": "f4571899cca5d2b2e2b014b0a70b9aed28ffdb667744cd259de01004bee3d3a6",
+      "relation_hash": "effaa5f3a16b6a136f13b1c6ca2472d0d08adfef7eab8d01b538452e226c1e44",
+      "authority_hash": "68abfb11e1d5af28e8f477bef42fd008cdd4008b2dd9a3348e919de6ef39a920"
+    },
+    {
+      "scope_width": 128,
+      "relation_sources": 2,
+      "calls": 40,
+      "seconds": [
+        0.588162853999961,
+        0.6363179290000289,
+        0.6298396180000054
+      ],
+      "median": 0.6298396180000054,
+      "decision_replay": "cb160e86dd047bb008077307ddd804f9b80414972c339eb44e5ed8b2cde1a9c6",
+      "relation_hash": "02ba1aeee96e82ed43c1c7e698f8c94ebb6d57b38a1b378a7820db8da7a7d8f9",
+      "authority_hash": "f1bcc97bf0a1649a8854124feb1d072da3e653407f44a9f6b9f3203283d87b83"
+    }
+  ],
+  "predicate_scope_material_serializations_per_eight_source_call": {
+    "before": 288,
+    "after": 36
+  },
+  "identity_parity": true
+}

@@ -1,0 +1,85 @@
+..F                                                                      [100%]
+=================================== FAILURES ===================================
+_____________________ test_scope_material_work_eliminated ______________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f755e049a70>
+
+    def test_scope_material_work_eliminated(monkeypatch):
+        snap,rel,rr,q,mk=fixture(35,8)
+        key=a._material_key; calls=[]
+        def count(value):
+            if isinstance(value, (dict, MappingProxyType)) and 'questions' in value: calls.append(value)
+            return key(value)
+        monkeypatch.setattr(a,'_material_key',count)
+        assert rr.require(**q).authorized
+        # 35 authorized predicate scopes and the needle, once rather than 8 times.
+>       assert len(calls)==36
+E       AssertionError: assert 288 == 36
+E        +  where 288 = len([{'instrument': 'generated-3', 'questions': [{'code': [0, 1, 2, 3], 'eligible': ['ASKED', 'APPLICABLE'], 'id': 'Q0'}, ... 'APPLICABLE'], 'id': 'Q11'})], 'waves': [2010, 2015, 2020], 'window': mappingproxy({'from': 2010, 'to': 2020})}), ...])
+
+/mnt/data/D27_I07_SCOPE_ECONOMY/court.py:163: AssertionError
+=========================== short test summary info ============================
+FAILED ../../mnt/data/D27_I07_SCOPE_ECONOMY/court.py::test_scope_material_work_eliminated - AssertionError: assert 288 == 36
+ +  where 288 = len([{'instrument': 'generated-3', 'questions': [{'code': [0, 1, 2, 3], 'eligible': ['ASKED', 'APPLICABLE'], 'id': 'Q0'}, ... 'APPLICABLE'], 'id': 'Q11'})], 'waves': [2010, 2015, 2020], 'window': mappingproxy({'from': 2010, 'to': 2020})}), ...])
+1 failed, 2 passed, 5 deselected in 0.39s
+ 
+........                                                                 [100%]
+8 passed in 1.01s
+[
+  {
+    "scope_width": 35,
+    "relation_sources": 2,
+    "calls": 100,
+    "seconds": [
+      0.5072018690000277,
+      0.5130181920000041,
+      0.4939373820000128
+    ],
+    "median": 0.5072018690000277,
+    "decision_replay": "cb160e86dd047bb008077307ddd804f9b80414972c339eb44e5ed8b2cde1a9c6",
+    "relation_hash": "02ba1aeee96e82ed43c1c7e698f8c94ebb6d57b38a1b378a7820db8da7a7d8f9",
+    "authority_hash": "68abfb11e1d5af28e8f477bef42fd008cdd4008b2dd9a3348e919de6ef39a920"
+  },
+  {
+    "scope_width": 35,
+    "relation_sources": 8,
+    "calls": 100,
+    "seconds": [
+      0.5087143499999911,
+      0.5178205419999813,
+      0.5145311950000178
+    ],
+    "median": 0.5145311950000178,
+    "decision_replay": "68195695699895132246074a4b67483ca6024f573447bc339cf09d0e8fbd6659",
+    "relation_hash": "3705b4ca407cc47edb5e662fecdccd45bf7ed1655c5bbcdf027bcac24bdee599",
+    "authority_hash": "68abfb11e1d5af28e8f477bef42fd008cdd4008b2dd9a3348e919de6ef39a920"
+  },
+  {
+    "scope_width": 35,
+    "relation_sources": 32,
+    "calls": 20,
+    "seconds": [
+      0.14313352600004237,
+      0.11592119399995227,
+      0.1222445890000472
+    ],
+    "median": 0.1222445890000472,
+    "decision_replay": "f4571899cca5d2b2e2b014b0a70b9aed28ffdb667744cd259de01004bee3d3a6",
+    "relation_hash": "effaa5f3a16b6a136f13b1c6ca2472d0d08adfef7eab8d01b538452e226c1e44",
+    "authority_hash": "68abfb11e1d5af28e8f477bef42fd008cdd4008b2dd9a3348e919de6ef39a920"
+  },
+  {
+    "scope_width": 128,
+    "relation_sources": 2,
+    "calls": 40,
+    "seconds": [
+      0.6203069679999089,
+      0.6113191470000174,
+      0.6155637609999758
+    ],
+    "median": 0.6155637609999758,
+    "decision_replay": "cb160e86dd047bb008077307ddd804f9b80414972c339eb44e5ed8b2cde1a9c6",
+    "relation_hash": "02ba1aeee96e82ed43c1c7e698f8c94ebb6d57b38a1b378a7820db8da7a7d8f9",
+    "authority_hash": "f1bcc97bf0a1649a8854124feb1d072da3e653407f44a9f6b9f3203283d87b83"
+  }
+]

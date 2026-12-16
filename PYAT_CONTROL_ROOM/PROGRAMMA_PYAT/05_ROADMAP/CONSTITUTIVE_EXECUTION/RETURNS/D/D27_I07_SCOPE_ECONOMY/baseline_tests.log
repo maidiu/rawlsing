@@ -1,0 +1,24 @@
+..F                                                                      [100%]
+=================================== FAILURES ===================================
+_____________________ test_scope_material_work_eliminated ______________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f7b58b11a70>
+
+    def test_scope_material_work_eliminated(monkeypatch):
+        snap,rel,rr,q,mk=fixture(35,8)
+        key=a._material_key; calls=[]
+        def count(value):
+            if isinstance(value, (dict, MappingProxyType)) and 'questions' in value: calls.append(value)
+            return key(value)
+        monkeypatch.setattr(a,'_material_key',count)
+        assert rr.require(**q).authorized
+        # 35 authorized predicate scopes and the needle, once rather than 8 times.
+>       assert len(calls)==36
+E       AssertionError: assert 288 == 36
+E        +  where 288 = len([{'instrument': 'generated-3', 'questions': [{'code': [0, 1, 2, 3], 'eligible': ['ASKED', 'APPLICABLE'], 'id': 'Q0'}, ... 'APPLICABLE'], 'id': 'Q11'})], 'waves': [2010, 2015, 2020], 'window': mappingproxy({'from': 2010, 'to': 2020})}), ...])
+
+mnt/data/cei_d27_work/court.py:163: AssertionError
+=========================== short test summary info ============================
+FAILED mnt/data/cei_d27_work/court.py::test_scope_material_work_eliminated - AssertionError: assert 288 == 36
+ +  where 288 = len([{'instrument': 'generated-3', 'questions': [{'code': [0, 1, 2, 3], 'eligible': ['ASKED', 'APPLICABLE'], 'id': 'Q0'}, ... 'APPLICABLE'], 'id': 'Q11'})], 'waves': [2010, 2015, 2020], 'window': mappingproxy({'from': 2010, 'to': 2020})}), ...])
+1 failed, 2 passed, 5 deselected in 0.35s
