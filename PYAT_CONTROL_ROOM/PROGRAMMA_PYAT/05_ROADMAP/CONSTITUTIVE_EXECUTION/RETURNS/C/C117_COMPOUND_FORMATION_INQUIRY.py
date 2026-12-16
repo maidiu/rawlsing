@@ -23,6 +23,31 @@ class JointProposal:
     formations: tuple = ()     # (independent formation name, unadmitted Proposal)
     associations: tuple = ()   # independent proposed Association rows, never admission
 
+@dataclass(frozen=True)
+class ScopedAssociation:
+    """Independent acceptance of one proposed edge in this exact local joint.
+
+    The generic B incidence helper is intentionally scope-free; the owner
+    binds admission to the full parent/cut/material context/model proposal.
+    """
+    joint: JointProposal
+    association: object
+
+
+def _relation(joint,empirical,proposals,accepted,admitted):
+    from B142_FORMATION_ASSOCIATIONS import Association,compile_relation
+    require(type(accepted) is tuple and all(type(x) is ScopedAssociation and x.joint==joint
+                and type(x.association) is Association for x in accepted),
+            'unbound compound association scope')
+    # Only exact independently admitted scoped edges become admitted to
+    # B's generic relation compiler. Missing scope admission is explicit
+    # unadmitted, not deletion of the material or other edges.
+    return compile_relation(tuple(r['id'] for r in empirical['rivals']),
+                            tuple(key(p.packet) for p in proposals),joint.associations,
+                            tuple(x.association for x in accepted),
+                            admitted=tuple(x.association for x in accepted if x in admitted))
+
+
 def _prompt(cut,parent,field,discovery,signals,frozen,assessment,_material_context,normalized=False):
     """One exact model request construction for origination and reception."""
     from B125_SEMANTIC_ORIGINATION import encode
@@ -281,11 +306,8 @@ def screen(study,parent,field,joint,proposals,*,admitted,observations=(),
         signals=origin['signals'][:joint.max_signals]
     require(origin['cut']==cut['cut'],'stale empirical origins')
     if joint.normalized:
-        from B142_FORMATION_ASSOCIATIONS import compile_relation
         accepted_associations=() if accepted_associations is None else accepted_associations
-        relation=compile_relation(tuple(r['id'] for r in empirical['rivals']),
-                                  tuple(key(p.packet) for p in proposals),joint.associations,
-                                  accepted_associations,admitted=admitted)
+        relation=_relation(joint,empirical,proposals,accepted_associations,admitted)
     else:
         require(accepted_associations is None and
                 [(r['name'],r['id']) for r in empirical['rivals']]==[(n,i) for n,i,_ in joint.rivals],
@@ -349,6 +371,9 @@ def screen(study,parent,field,joint,proposals,*,admitted,observations=(),
                                accounts=_account_reports(relation,formations,scientific))
     require(read_cut(study)['cut']==cut['cut'] and joint in admitted and all(o in admitted for o in observations),
             'source or material receipt revoked')
+    if relation is not None:
+        require(_relation(joint,empirical,proposals,accepted_associations,admitted)==relation,
+                'changed scoped compound association admission')
     if origin.get('kind')=='FROZEN_CONTINUING_RESEARCH':
         require(reopen(study,history,expected_cut=cut['cut'])==(origin,empirical),'scientific lineage changed during compound challenge')
     return dict(cut=cut['cut'],empirical=a,material=material,observations=observations,rivals=tuple(report),

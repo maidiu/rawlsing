@@ -19,22 +19,26 @@ class Request:
     observations: tuple
     authorized_offers: tuple
     warrant: str  # independent relation of material successor to local claimant/source
+    accepted_associations: tuple | None=None
 
 @dataclass(frozen=True)
 class EpisodeSupport:
     episode: str
     scope: tuple
     proposal_id: str
-    rival_id: str
-    empirical_status: str
+    rival_id: str | None  # legacy one-to-one adapter only
+    empirical_status: str | None
     independent_material_status: str
     independent_material_evaluation: tuple
-    compound_status: str
+    compound_status: str | None
     recipe_state: str
     profile_witnesses: tuple  # (index in exact local profiles, witness indices)
     state: str
     selected: None=None
     material_history: tuple=()
+    accounts: tuple=()  # (exact admitted edge, empirical status, compound status)
+    unsearched_rivals: tuple=()
+    unadmitted_rivals: tuple=()
 
 @dataclass(frozen=True)
 class Reading:
@@ -58,12 +62,49 @@ def _validate(request,admitted):
             and request.stage.parent_id==request.joint.parent_id
             and request.joint.parent_id in request.origin.requests
             and type(request.observations) is tuple and request.observations==request.stage.observations
-            and type(request.authorized_offers) is tuple,
+            and type(request.authorized_offers) is tuple
+            and (request.accepted_associations is None or type(request.accepted_associations) is tuple),
             'unadmitted compound-to-recipient request')
     expected=replace(request.origin.history,stages=(*request.origin.history.stages,request.stage))
     require(request.recipient.demand.history==expected and expected in admitted,
             'candidate history requires separate exact admission before recipient use')
     return expected
+
+def _account_index(screened):
+    """Validate recipient incidence without duplicating physical rows.
+
+    Legacy bijective reports remain as before. Normalized rows reference
+    exactly one physical report and one actual B scientific disposition.
+    """
+    relation=getattr(screened,'relation',None)
+    if relation is None:
+        require(not getattr(screened,'formations',()) and not getattr(screened,'accounts',()),
+                'mixed compound recipient grammar')
+        return screened.rivals,{}
+    require(not screened.rivals,'mixed normalized and legacy recipient reports')
+    forms=screened.formations
+    by_id={f['material_id']:f for f in forms}
+    science={r['id']:r for r in screened.empirical['rivals']}
+    require(len(by_id)==len(forms) and len(science)==len(screened.empirical['rivals']),
+            'duplicate normalized compound report identity')
+    expected={(r,m) for r in science for m in by_id}
+    offered=tuple((e.rival_id,e.material_id) for e in relation.edges)
+    unsearched=tuple(relation.unsearched);unadmitted=tuple(relation.unadmitted)
+    census=offered+unsearched+unadmitted
+    require(len(set(census))==len(census) and set(census)==expected
+            and len(screened.accounts)==len(relation.edges),
+            'changed normalized association census')
+    rows={m:([],[],[]) for m in by_id}
+    for edge,account in zip(relation.edges,screened.accounts):
+        rid,mid=edge.rival_id,edge.material_id
+        require(account['association']==edge and account['empirical_id']==rid and account['material_id']==mid
+                and account['empirical']==science[rid],
+                'changed actual account-to-formation reference')
+        rows[mid][0].append((edge,science[rid]['status'],account['joint']))
+    for rid,mid in unsearched:rows[mid][1].append(rid)
+    for rid,mid in unadmitted:rows[mid][2].append(rid)
+    return forms,{m:tuple(tuple(x) for x in v) for m,v in rows.items()}
+
 
 def _associate(request,screened,local):
     """Exact same-operation episode/rival/recipient join; no inferred selection.
@@ -87,8 +128,10 @@ def _associate(request,screened,local):
     new={episode_id(e):e for e in local.base.family.levels[-1]}
     require(len(old)==len(screened.episodes)==len(new)==len(local.base.family.levels[-1])
             and old==new,'screened material episode family changed at recipient')
+    physical,account_index=_account_index(screened)
+    normalized=getattr(screened,'relation',None) is not None
     rivals={}
-    for rival in screened.rivals:
+    for rival in physical:
         for eid,evaluation in rival['witnesses']:
             require(eid in old and eid not in rivals and old[eid].assumption_ids[-1]==rival['material_id']
                     and type(evaluation) is tuple and len(evaluation)==4,
@@ -135,10 +178,14 @@ def _associate(request,screened,local):
                if local.state=='COMPLETE_BOUNDED_FORWARD_PROFILE_STAFFING' and e.scope in profile_scopes
                else 'UNSEARCHED_OR_HELD_PROFILE_SUPPORT')
         recipe=rival['recipe']
-        out.append(EpisodeSupport(eid,e.scope,rival['material_id'],rival['empirical_id'],
-            rival['empirical']['status'],rival['material'],evaluation,rival['joint'],
+        mid=rival['material_id']
+        accounts,unsearched,unadmitted=account_index.get(mid,((),(),()))
+        out.append(EpisodeSupport(eid,e.scope,mid,None if normalized else rival['empirical_id'],
+            None if normalized else rival['empirical']['status'],rival['material'],evaluation,
+            None if normalized else rival['joint'],
             recipe.state if recipe is not None else 'NO_INDEPENDENT_GROSS_RECIPE_CHALLENGE',
-            witnesses,state,material_history=paths[eid]))
+            witnesses,state,material_history=paths[eid],accounts=accounts,
+            unsearched_rivals=unsearched,unadmitted_rivals=unadmitted))
     return Reading(request,screened,local,tuple(out),
                    'COMPLETE_BOUNDED_SCREENED_PROFILE_READ'
                    if local.state=='COMPLETE_BOUNDED_FORWARD_PROFILE_STAFFING'
@@ -171,7 +218,7 @@ def _prepare(origin_study,recipient_study,finding,request,admitted):
     live()
     result=screen_owner(origin_study,request.origin,request.joint,request.stage,
                         admitted=admitted,observations=request.observations,
-                        authorized_offers=request.authorized_offers)
+                        authorized_offers=request.authorized_offers,accepted_associations=request.accepted_associations)
     require(result.candidate_history in (None,expected),'screened candidate changed admitted history')
     live()
     return result,live
