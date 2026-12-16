@@ -146,3 +146,6 @@ MY STATE: CONTINUE.
 
 ## C97 — situated scientific participation
 [Receipt](RETURNS/C/C97_RECEIPT.md). C93/C94 role inventory and derived needs + independent exact source profile prerequisites -> actual C75 finite-cohort/Field and C80 common-law contrast, same bearer across successive acts; 64 bounded combined passes 15.18s. Three native tests excluded; official/native/independent NOT_RUN. A76 package build but missing official dependencies. Next full derived course alternatives through retained recipient.
+
+## C96R — bounded collective course discovery (parallel increment received after C97)
+[Receipt](RETURNS/C/C96R_RECEIPT.md). Actual C93 inventory -> distinct participant quorums and cross-stage continuity -> C96 conditional filings; actual Field judges time, material cost and controller constraints. 64 bounded passes without C97, 66 combined with exact C97 source, 15.96s; three native courts excluded. Exact live derivation and revocation. Official/native/independent NOT_RUN.

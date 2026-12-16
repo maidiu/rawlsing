@@ -21,6 +21,7 @@ class Plan:
     root: TerminalIntent | LineageTerminalIntent
     reforms: tuple[Reform, ...]
     warrant: str
+    derivation: object | None = None
 
 
 @dataclass(frozen=True)
@@ -83,7 +84,11 @@ def apply(c,stocks,acts,*,admitted):
 
 def source_dependencies(p):
     from C93_SITUATED_OPPORTUNITIES import dependencies
-    return (p,p.root,*dependencies(p.root.derivation),*(x for q in p.reforms for x in (q,q.filing)))
+    derived=()
+    if p.derivation is not None:
+        from C96R_COLLECTIVE_FORMATION import dependencies as collective_dependencies
+        derived=collective_dependencies(p.derivation)
+    return (p,p.root,*dependencies(p.root.derivation),*derived,*(x for q in p.reforms for x in (q,q.filing)))
 
 
 def dependencies(p):return (p,p.constitution,*source_dependencies(p.plan))
@@ -96,6 +101,9 @@ def prepare(p,*,admitted,history_limits=None,lineage_limits=None):
             or any(x not in admitted for x in source_dependencies(p))):
         raise DiscoveryHold('unadmitted or nonbase conditional reform plan')
     verify(p.root,admitted=admitted,history_limits=history_limits,lineage_limits=lineage_limits)
+    if p.derivation is not None:
+        from C96R_COLLECTIVE_FORMATION import verify_plan
+        verify_plan(p,admitted=admitted,history_limits=history_limits,lineage_limits=lineage_limits)
     c=replace(p.root.constitution,reforms=p.reforms,warrant='derived conditional reform constitution:'+digest(p))
     validate(c,admitted=admitted)
     return Prepared(p,c)
