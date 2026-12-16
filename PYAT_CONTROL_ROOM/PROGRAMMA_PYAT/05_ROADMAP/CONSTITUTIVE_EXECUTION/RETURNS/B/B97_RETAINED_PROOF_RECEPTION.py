@@ -70,8 +70,8 @@ def replay_counts(receipt,grammar,names,left,right,axes,*,proof_options=None):
     return verify(p,receipt.assessment,**opts)
 
 
-def receive(source,panel,source_pin,request,grammar,*,receipt=None,proof_options=None):
-    """Generate or replay through the same incumbent retained reader."""
+def read_pair(source,panel,source_pin,request,grammar):
+    """Shared incumbent reader and exact typed projection; no new evidence owner."""
     from mastra.inquiry import Study
     from mastra.families import Held
     if type(source) is not Study or type(request) is not Request or type(request.study) is not Study:
@@ -84,6 +84,18 @@ def receive(source,panel,source_pin,request,grammar,*,receipt=None,proof_options
     parent=grammar.parent; roles=grammar.contexts+(parent.exposure,parent.outcome); d=dict(grammar.domains)
     a,n=align(l[1],panel,roles,d); b,m=align(r[1],tp,roles,d,x)
     names=(l[0][0].content_hash,r[0][0].content_hash)
+    return panel,tp,l,r,x,roles,a,b,names,(n,m)
+
+
+def recheck_pair(source,request,panel,tp,l,r):
+    from mastra.families import Held
+    if source._scientific_panel(panel)!=l or request.study._scientific_panel(tp)!=r: raise Held('changed retained proof evidence')
+
+
+def receive(source,panel,source_pin,request,grammar,*,receipt=None,proof_options=None):
+    """Generate or replay through the same incumbent retained reader."""
+    from mastra.families import Held
+    panel,tp,l,r,x,roles,a,b,names,(n,m)=read_pair(source,panel,source_pin,request,grammar)
     if receipt is None:
         result=certify_counts(grammar,names,a,b,roles,proof_options=proof_options)
         if result['status']=='VERIFIED': result=dict(result,receipt=RetainedReceipt(l[0],r[0],panel,tp,x,result['receipt']))
@@ -93,5 +105,5 @@ def receive(source,panel,source_pin,request,grammar,*,receipt=None,proof_options
         labels=replay_counts(receipt.validation,grammar,names,a,b,roles,proof_options=proof_options)
         if labels is None: raise Held('retained scientific proof not verified')
         result=dict(status='VERIFIED',observed_n=(n,m),labels=labels,receipt=receipt)
-    if source._scientific_panel(panel)!=l or request.study._scientific_panel(tp)!=r: raise Held('changed retained proof evidence')
+    recheck_pair(source,request,panel,tp,l,r)
     return dict(result,grade='INCUMBENT_RETAINED_PROOF_REPLAY_NOT_TOTAL_ELIGIBILITY_OR_TRAINING_AUTHORITY')
