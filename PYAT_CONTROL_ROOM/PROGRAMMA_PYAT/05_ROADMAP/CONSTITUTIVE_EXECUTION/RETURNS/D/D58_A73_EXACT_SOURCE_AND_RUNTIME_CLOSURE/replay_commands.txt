@@ -1,0 +1,4 @@
+python run_candidate.py
+python -m pip wheel --no-index --no-build-isolation --no-deps --wheel-dir <out> .
+# external alternate solver bridge only, not official z3py:
+PYTHONPATH=<external-z3-bridge> python -c 'import C31_HORIZON_TEST_BRIDGE as h;h.install();import C83_RATIONAL_TEST_BRIDGE as r;r.install();import pytest;raise SystemExit(pytest.main(["-q","test_C88_JOINT_LINEAGE.py","test_C89_JOINT_HISTORY_DISCOVERY.py","test_A73_RETAINED_FROZEN_STUDY.py","test_A72_CANDIDATE_INSTALL_ENTRY.py","test_D53_ACTUAL_FROZEN_TRANSFER.py"]))'
