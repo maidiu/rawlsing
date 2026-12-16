@@ -118,9 +118,10 @@ def read(old_study,new_study,plan,finding,bound,*,admitted,entrance=None,c6=(),
             and all(a in admitted and b in admitted for a,b in step.carried)
             and all(a in admitted and b in admitted for a,b in emp.carried),
             'changed carried receipt admission')
-    by_mid={a:b for a,b in emp.carried}
-    require(set(by_mid)=={b for a,b in step.carried}
-            and set(by_mid.values())==set(result.receipts),
+    # The actual transports preserve receipt order; equality works for
+    # nested admitted objects without imposing a new hashability requirement.
+    require(tuple(a for a,b in emp.carried)==tuple(b for a,b in step.carried)
+            and tuple(b for a,b in emp.carried)==result.receipts,
             'lost or substituted original receipt in empirical successor')
     dist=result.inquiry.base.base
     search=bound.prepared.search;position=dist.position;intent=dist.comparison.prepared.intent
