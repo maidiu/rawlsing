@@ -5,12 +5,12 @@ A paired-path antichain keeps only the strongest unresolved measurement
 obligations at a common pair of graph nodes. Joint ledger phases are one
 window's correlated observation; no cross-window independence is assumed.
 """
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import lru_cache
 from itertools import combinations, product
 from C67_MATERIAL_DISCOVERY import DiscoveryHold, _nat
 from C68_CONSTITUTIVE_INQUIRY import Access, _phase_band, _disjoint
-from C72_HISTORICAL_FORMATION import Formation, discover_history
+from C72_HISTORICAL_FORMATION import Formation, discover_history, prior_identity
 
 
 @dataclass(frozen=True)
@@ -73,6 +73,11 @@ def _value(state, q):
     return getattr(recipe,q.kind)
 
 
+def _before_shift(f,k,q):
+    identity,available=prior_identity(f,k,q.kind,q.identity,q.available)
+    return replace(q,identity=identity,available=available)
+
+
 def _minimal(masks):
     out=[]
     for m in sorted(set(masks),key=lambda x:(x.bit_count(),x)):
@@ -108,7 +113,8 @@ def plan(inquiry, *, admitted, history_limits=None, pair_budget=500000,
                     or not set(q.available)<=set(gates[q.identity[0]].actors)):
                 raise DiscoveryHold('unbound authorization relation')
         else:raise DiscoveryHold('unknown relation kind')
-        by_edge.setdefault(k,[]).append(q)
+        prior=_before_shift(f,k,q)
+        by_edge.setdefault(k,[]).append((q,prior))
     for a in inquiry.phases:
         if (type(a) is not Access or a not in admitted or not a.warrant or a.ledger.tick not in ix
                 or a.ledger not in epochs[ix[a.ledger.tick]].ledgers or a.ledger.opening is None
@@ -154,12 +160,12 @@ def plan(inquiry, *, admitted, history_limits=None, pair_budget=500000,
         return w
     @lru_cache(maxsize=32768)
     def edge_grade(k,i,j):
-        return tuple(_sign(_value(f.states[k][j],q)-_value(f.states[k-1][i],q)) for q in by_edge.get(k,()))
+        return tuple(_sign(_value(f.states[k][j],q)-_value(f.states[k-1][i],prior)) for q,prior in by_edge.get(k,()))
     # Every edge of C72's backward-pruned graph lies on a complete path.
     dirs={q.key:set() for q in inquiry.shifts}
     for k,edges in enumerate(f.edges,1):
         for (i,_),(j,_) in edges:
-            for q,d in zip(by_edge.get(k,()),edge_grade(k,i,j)):dirs[q.key].add(d)
+            for (q,_),d in zip(by_edge.get(k,()),edge_grade(k,i,j)):dirs[q.key].add(d)
     directions=tuple((q.key,tuple(sorted(dirs[q.key]))) for q in inquiry.shifts)
     visited=peak=0
     def unpack(mask):return tuple(offers[i] for i in range(len(offers)) if mask&(1<<i))

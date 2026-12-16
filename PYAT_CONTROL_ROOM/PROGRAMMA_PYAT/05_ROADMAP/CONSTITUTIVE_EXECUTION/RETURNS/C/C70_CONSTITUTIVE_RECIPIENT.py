@@ -80,6 +80,7 @@ def _constitution_dependencies(c):
 def _terminal_dependencies(t):
     f=t.formation;h=f.intent
     return (t,f,h,*_constitution_dependencies(t.constitution),
+            *(x for c in h.continuities for x in (c,*(g for kind in ('resources','accounts','practices','gates','controllers') for g in getattr(c,kind)))),
             *(x for e in h.epochs for x in (e,e.material,*e.material.resources,*e.material.domains,*e.ledgers,
                 *(v for g in e.gates for v in (g,g.premise,*g.decisions)))))
 

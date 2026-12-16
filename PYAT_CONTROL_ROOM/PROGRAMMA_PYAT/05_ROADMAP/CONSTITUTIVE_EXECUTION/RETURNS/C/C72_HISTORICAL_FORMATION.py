@@ -2,7 +2,7 @@
 Exact layered graph, not a claimed actual chronology or fitted change-point score.
 Independent cross-date identity and product hypothesis required.
 """
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from itertools import product
 from C67_MATERIAL_DISCOVERY import DiscoveryHold, discover, _nat
 from C69_CONTROL_CONSTITUTION import discover_gate
@@ -24,12 +24,40 @@ class Epoch:
 
 
 @dataclass(frozen=True)
+class Lineage:
+    before: tuple[str, ...]
+    after: tuple[str, ...]
+    warrant: str  # independent relation-identity/formation correspondence
+
+
+@dataclass(frozen=True)
+class Continuity:
+    before: int
+    after: int
+    resources: tuple[Lineage, ...]
+    accounts: tuple[Lineage, ...]
+    practices: tuple[Lineage, ...]
+    gates: tuple[Lineage, ...]
+    controllers: tuple[Lineage, ...]
+    warrant: str
+
+
+@dataclass(frozen=True)
+class TransitionShape:
+    before: int
+    after: int
+    changes: tuple  # admitted lineage and changed association witnesses
+    # These are modeled structural changes, not observed event dates.
+
+
+@dataclass(frozen=True)
 class HistoryIntent:
     site: str
     epochs: tuple[Epoch, ...]
     max_changes: int
     correspondence: str  # stable account/unit/practice/controller identities across dates
     product_warrant: str  # bounded independent material/control conjunction, not causal proof
+    continuities: tuple[Continuity, ...] = ()  # explicit evolving identities; legacy fixed identity otherwise
 
 
 @dataclass(frozen=True)
@@ -49,6 +77,7 @@ class Formation:
     path_count: int | None
     state: str
     grade: str = 'BOUNDED_COMPATIBLE_HISTORIES__NOT_ACTUAL_DETERMINATION'
+    identity_changes: tuple[TransitionShape, ...] = ()
 
 
 def _identity(e):
@@ -57,6 +86,85 @@ def _identity(e):
     domains=tuple(sorted((d.practice,d.resource,d.uses,d.yields) for d in p.domains))
     gates=tuple((g.premise.gate,g.premise.actors) for g in e.gates)
     return resources,domains,gates
+
+
+def _vocabulary(e):
+    return dict(resources={r.key for r in e.material.resources},
+                accounts={r.account for r in e.material.resources},
+                practices={d.practice for d in e.material.domains},
+                gates={g.premise.gate for g in e.gates},
+                controllers={a for g in e.gates for a in g.premise.actors})
+
+
+def _lineages(groups, old, new, admitted, kind):
+    left=set();right=set();mapping={};changes=[]
+    for g in groups:
+        if (type(g) is not Lineage or g not in admitted or not g.warrant
+                or not (g.before or g.after) or len(set(g.before))!=len(g.before)
+                or len(set(g.after))!=len(g.after) or not set(g.before)<=old or not set(g.after)<=new
+                or left.intersection(g.before) or right.intersection(g.after)):
+            raise DiscoveryHold('unadmitted, overlapping or unbound '+kind+' lineage')
+        left.update(g.before);right.update(g.after)
+        if len(g.before)==len(g.after)==1:mapping[g.before[0]]=g.after[0]
+        else:changes.append((kind,g.before,g.after))
+    if left!=old or right!=new:raise DiscoveryHold('incomplete '+kind+' lineage; no inferred retirement or birth')
+    return mapping,changes
+
+
+def _continuity(c, old, new, admitted):
+    if (type(c) is not Continuity or c not in admitted or not c.warrant
+            or (c.before,c.after)!=(old.tick,new.tick)):
+        raise DiscoveryHold('unadmitted or mismatched historical continuity')
+    ov,nv=_vocabulary(old),_vocabulary(new);maps={};changes=[]
+    for kind in ov:
+        maps[kind],delta=_lineages(getattr(c,kind),ov[kind],nv[kind],admitted,kind)
+        changes.extend(delta)
+    old_r={r.key:r for r in old.material.resources};new_r={r.key:r for r in new.material.resources}
+    for a,b in maps['resources'].items():
+        if old_r[a].unit!=new_r[b].unit:raise DiscoveryHold('continuing material resource changed unit without conversion')
+        oa,na=old_r[a].account,new_r[b].account
+        if maps['accounts'].get(oa)!=na:changes.append(('resource-account-association',(a,oa),(b,na)))
+    og={g.premise.gate:g.premise for g in old.gates};ng={g.premise.gate:g.premise for g in new.gates}
+    for a,b in maps['gates'].items():
+        if {maps['controllers'].get(x) for x in og[a].actors}!=set(ng[b].actors):
+            changes.append(('gate-controller-roster',(a,*og[a].actors),(b,*ng[b].actors)))
+    return maps,TransitionShape(old.tick,new.tick,tuple(changes))
+
+
+def _transport(state, maps, new):
+    """Exact rename only for bijective, shape-conserving correspondence.
+    No transfer of stock, entitlement, actual bearer or historical decision.
+    """
+    from C69_CONTROL_CONSTITUTION import GateRule
+    recipes=tuple(sorted((replace(r,practice=maps['practices'][r.practice],resource=maps['resources'][r.resource])
+                          for r in state.recipes),key=lambda r:(r.practice,r.resource)))
+    by={maps['gates'][k]:v for k,v in state.rules};rules=[]
+    for g in new.gates:
+        p=g.premise;rule=by[p.gate];order={a:i for i,a in enumerate(p.actors)}
+        coalitions=tuple(sorted((tuple(sorted((maps['controllers'][a] for a in c),key=order.get))
+                                 for c in rule.coalitions),key=lambda c:sum(1<<order[a] for a in c)))
+        rules.append((p.gate,GateRule(coalitions)))
+    return State(recipes,tuple(rules))
+
+
+def prior_identity(formation, k, kind, identity, available=()):
+    """Resolve a comparable preceding relation from the admitted one-to-one
+    lineage. A new/split/merged relation is not an old coefficient of zero.
+    Call only after exact formation replay by the owning reader.
+    """
+    if not formation.intent.continuities:return identity,available
+    c=formation.intent.continuities[k-1]
+    def prior(groups,key):
+        g=next((g for g in groups if key in g.after),None)
+        if g is None or len(g.before)!=1 or len(g.after)!=1:
+            raise DiscoveryHold('no comparable predecessor for emerged, split or merged relation')
+        return g.before[0]
+    if kind in ('uses','yields'):
+        return (prior(c.practices,identity[0]),prior(c.resources,identity[1])),()
+    gate=prior(c.gates,identity[0]);actors=tuple(prior(c.controllers,a) for a in available)
+    old=next(g.premise for g in formation.intent.epochs[k-1].gates if g.premise.gate==gate)
+    if not set(actors)<=set(old.actors):raise DiscoveryHold('no comparable preceding authorization availability')
+    return (gate,),actors
 
 
 def discover_history(intent, *, admitted, material_limits=None, gate_limits=None,
@@ -71,10 +179,15 @@ def discover_history(intent, *, admitted, material_limits=None, gate_limits=None
         raise DiscoveryHold('unadmitted historical epoch')
     if any(a.tick>=b.tick for a,b in zip(epochs,epochs[1:])):
         raise DiscoveryHold('historical observations not strictly dated')
-    identity=_identity(epochs[0]); seen_l=set();seen_g=set(); discoveries=[];states=[];used=0
+    identity=_identity(epochs[0]); shapes=(); transports=()
+    if intent.continuities:
+        if len(intent.continuities)!=len(epochs)-1:raise DiscoveryHold('incomplete adjacent historical continuities')
+        changes=tuple(_continuity(c,a,b,admitted) for c,a,b in zip(intent.continuities,epochs,epochs[1:]))
+        transports=tuple(m for m,_ in changes);shapes=tuple(x for _,x in changes)
+    seen_l=set();seen_g=set(); discoveries=[];states=[];used=0
     for e in epochs:
         p=e.material
-        if (p.site!=intent.site or e.tick>p.as_of or _identity(e)!=identity
+        if (p.site!=intent.site or e.tick>p.as_of or (not intent.continuities and _identity(e)!=identity)
                 or any(row.tick!=e.tick or row.key in seen_l for row in e.ledgers)
                 or len({g.premise.gate for g in e.gates})!=len(e.gates)):
             raise DiscoveryHold('changed historical identity, date or reused ledger')
@@ -89,7 +202,7 @@ def discover_history(intent, *, admitted, material_limits=None, gate_limits=None
             gs.append(discover_gate(g.premise,g.decisions,admitted=admitted,**(gate_limits or {})))
         discoveries.append((m,tuple(gs)))
     def result(status,layers=(),edges=(),minimum=None,count=None):
-        return Formation(intent,tuple(discoveries),tuple(states),layers,edges,minimum,count,status)
+        return Formation(intent,tuple(discoveries),tuple(states),layers,edges,minimum,count,status,identity_changes=shapes)
     # A local independently witnessed contradiction defeats this hypothesis
     # class even if another date's search was exhausted.
     if any(m.state.startswith('INCONSISTENT') or any(g.state.startswith('INCONSISTENT') for g in gs)
@@ -121,7 +234,13 @@ def discover_history(intent, *, admitted, material_limits=None, gate_limits=None
     indexed=all(canonical_state(s) for row in states for s in row)
     for k in range(1,len(states)):
         es=[]; next_nodes=set(); current=states[k-1]; following=states[k]
-        if indexed:
+        # A birth/death/split/merge/changed association is a modeled
+        # structural transition. Pure renaming compares transported exact
+        # laws; it is not itself a change in the relation.
+        shape_change=bool(shapes and shapes[k-1].changes)
+        if transports and not shape_change:
+            current=tuple(_transport(s,transports[k-1],epochs[k]) for s in current)
+        if indexed and not shape_change:
             equal={}
             for j,s in enumerate(following):equal.setdefault(s,[]).append(j)
             # Resolve equality once per distinct prior state index, not per
@@ -130,7 +249,9 @@ def discover_history(intent, *, admitted, material_limits=None, gate_limits=None
         for i,c in layers[-1]:
             work+=len(following)
             if work>edge_budget:return result('UNSEARCHED')
-            if indexed:
+            if shape_change:
+                destinations=((j,c+1) for j in range(len(following)))
+            elif indexed:
                 same=matches[i]
                 if c==intent.max_changes:
                     destinations=((j,c) for j in same)

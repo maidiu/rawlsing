@@ -10,7 +10,7 @@ from C67_MATERIAL_DISCOVERY import DiscoveryHold, digest, _nat
 from C69_CONTROL_CONSTITUTION import Decision
 from C71_CONSTITUTIVE_REVISION import PhaseAnswer, JointAnswerIdentity
 from C72_HISTORICAL_FORMATION import discover_history
-from C83_HISTORICAL_INQUIRY import Plan, FilingAccess, plan, _sign, _value
+from C83_HISTORICAL_INQUIRY import Plan, FilingAccess, plan, _sign, _value, _before_shift
 
 
 @dataclass(frozen=True)
@@ -122,7 +122,8 @@ def _directions(f,shifts):
     out=[]
     for q in shifts:
         k=dates[q.after]
-        v={_sign(_value(f.states[k][j],q)-_value(f.states[k-1][i],q))
+        prior=_before_shift(f,k,q)
+        v={_sign(_value(f.states[k][j],q)-_value(f.states[k-1][i],prior))
            for (i,_),(j,_) in f.edges[k-1]}
         out.append((q.key,tuple(sorted(v))))
     return tuple(out)
