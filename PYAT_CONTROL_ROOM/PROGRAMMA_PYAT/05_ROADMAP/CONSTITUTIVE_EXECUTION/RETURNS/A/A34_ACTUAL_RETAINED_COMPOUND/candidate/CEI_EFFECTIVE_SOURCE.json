@@ -1,6 +1,6 @@
 {
   "scope": "DETACHED_GENERATED_ONLY_CANDIDATE__RUNTIME_NOT_RUN",
-  "source_manifest_blob": "06b0143ee2521382d0b937a81fad054c645f7895",
+  "source_manifest_blob": "d1d77fc2568b2907c3f5626eeb838936db227fc0",
   "sources": {
     "B50": "ba73863fa872cef454a5cab542665c93b1b5de05",
     "C58": "756b5fe1d0e2089c7cb280988701c459b6ba36ac",
@@ -8,7 +8,8 @@
     "A55": "4a6f1dcfb65a6bccd692f353f2144888ea2a118c",
     "C62": "16aee6ec762e6597506905677f113270e02eaafd",
     "D24": "e6c31d8714e1fc61ac648adfddc4cc7db86faae7",
-    "A57": "5d40bc63b02828252edd46cdc4209101a2f02bf4"
+    "A57": "5d40bc63b02828252edd46cdc4209101a2f02bf4",
+    "A58": "411750bce682e3915409aea37a9bec5fa425ca22"
   },
   "files": {
     "B08_ECONOMY_FIXTURE.py": "73f8877e160dd05d0df592370de9338f07ce0d37",
@@ -267,6 +268,14 @@
     "test_C62_ITINERARY_COURSE.py": "addcee768e99e1cce666fef5c276697e85cbcf37",
     "test_d22_retained_successor.py": "b351a61ce3f3cac5c10a4956ee0880b7805ee206",
     "test_d23_retained_quotient.py": "f768876cbc4282c8d87337bb4d3068a2056d1371",
-    "test_A58_retained_itinerary_courses.py": "b7d941bae86c6929c7b2112ce5ab326666b1145b"
+    "test_A58_retained_itinerary_courses.py": "b7d941bae86c6929c7b2112ce5ab326666b1145b",
+    "history_recipient.py": "858d715301fb91682ba0b81fe8b054e0fd81d82d",
+    "event_batch.py": "e6ecaf195405ee3154e0469af223880415987c21",
+    "contrast_profile.py": "7103e4e3e23d57f537e3049ae709ab4609592b80",
+    "prospective_quotient.py": "887f804aac67ec71d0be27f0436e719b5f6bc457",
+    "test_actual_history_recipient.py": "4a1527d73e9e288504870a64bf2d7dcd6d0f1b22",
+    "test_actual_shared_read.py": "e2f925e1e5b7345eb89cd04c483af9d518073ad8",
+    "test_refine_many.py": "e4f6bd2828719d9524efdc054d14622f58708ddc",
+    "pyproject.toml": "de1927637d4a9bba1fcb1547255d49d7701d56e9"
   }
 }

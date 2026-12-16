@@ -91,7 +91,15 @@
     "refine_many.py": "f49bd60b4b90b717ac41113f6de2219c72dff087",
     "relational_context.py": "12d318b6eea82482b871e65a14aab24d4a3e21cc",
     "test_compound_profile_recipient.py": "e698be2ad6123d8c80a6b38b59f8c90302cff640",
-    "test_joined_entrance.py": "276f9434a5599d0481d9bb574ae1e35a24840a3e"
+    "test_joined_entrance.py": "276f9434a5599d0481d9bb574ae1e35a24840a3e",
+    "history_recipient.py": "858d715301fb91682ba0b81fe8b054e0fd81d82d",
+    "event_batch.py": "e6ecaf195405ee3154e0469af223880415987c21",
+    "contrast_profile.py": "7103e4e3e23d57f537e3049ae709ab4609592b80",
+    "prospective_quotient.py": "887f804aac67ec71d0be27f0436e719b5f6bc457",
+    "test_actual_history_recipient.py": "4a1527d73e9e288504870a64bf2d7dcd6d0f1b22",
+    "test_actual_shared_read.py": "e2f925e1e5b7345eb89cd04c483af9d518073ad8",
+    "test_refine_many.py": "e4f6bd2828719d9524efdc054d14622f58708ddc",
+    "pyproject.toml": "de1927637d4a9bba1fcb1547255d49d7701d56e9"
   },
   "common_head": "0d1c43cd4709e509eb212b4c7bece8f3167a879d",
   "b_head": "ef4fb098e11d08a3b8932769374a39154fa0461c",
@@ -508,7 +516,12 @@
       "test_C62_ITINERARY_COURSE.py",
       "test_d22_retained_successor.py",
       "test_d23_retained_quotient.py",
-      "test_A58_retained_itinerary_courses.py"
+      "test_A58_retained_itinerary_courses.py",
+      "test_actual_history_recipient.py",
+      "test_actual_shared_read.py",
+      "test_refine_many.py",
+      "contrast_profile.py",
+      "prospective_quotient.py"
     ],
     "world": [
       "test_independent_world_context.py",
@@ -543,7 +556,8 @@
     "A55": "4a6f1dcfb65a6bccd692f353f2144888ea2a118c",
     "C62": "16aee6ec762e6597506905677f113270e02eaafd",
     "D24": "e6c31d8714e1fc61ac648adfddc4cc7db86faae7",
-    "A57": "5d40bc63b02828252edd46cdc4209101a2f02bf4"
+    "A57": "5d40bc63b02828252edd46cdc4209101a2f02bf4",
+    "A58": "411750bce682e3915409aea37a9bec5fa425ca22"
   },
   "unified_peer_supersessions": {
     "B08_ECONOMY_FIXTURE.py": [
@@ -566,5 +580,20 @@
     "original_D24_test": "124ff87630b868554b902a085ec71f5db08054e6",
     "adapted_D24_test": "b7d941bae86c6929c7b2112ce5ab326666b1145b",
     "scope": "one C62 receiver, D24 exact historical equality when no additional independently admitted answers, D24 real retained court adapted, fresh execution NOT_RUN"
+  },
+  "a59_closure": {
+    "source_cut": "411750bce682e3915409aea37a9bec5fa425ca22",
+    "prior_manifest": "06b0143ee2521382d0b937a81fad054c645f7895",
+    "restored": {
+      "history_recipient.py": "858d715301fb91682ba0b81fe8b054e0fd81d82d",
+      "event_batch.py": "e6ecaf195405ee3154e0469af223880415987c21",
+      "contrast_profile.py": "7103e4e3e23d57f537e3049ae709ab4609592b80",
+      "prospective_quotient.py": "887f804aac67ec71d0be27f0436e719b5f6bc457",
+      "test_actual_history_recipient.py": "4a1527d73e9e288504870a64bf2d7dcd6d0f1b22",
+      "test_actual_shared_read.py": "e2f925e1e5b7345eb89cd04c483af9d518073ad8",
+      "test_refine_many.py": "e4f6bd2828719d9524efdc054d14622f58708ddc"
+    },
+    "packaging": "de1927637d4a9bba1fcb1547255d49d7701d56e9",
+    "scope": "Restores existing omitted historical reader, retained event query, common-support contrast and material suffix quotient; old source-static mocked test not reintroduced as executable evidence; packaging unbuilt"
   }
 }
