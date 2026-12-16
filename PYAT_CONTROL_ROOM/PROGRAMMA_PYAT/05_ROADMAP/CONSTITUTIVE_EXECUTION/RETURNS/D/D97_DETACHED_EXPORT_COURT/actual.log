@@ -1,0 +1,3 @@
+3000 nested shape/value comparisons; six explicit shape/fallback cases; 500 complete export/JSON/hash and mutation-isolation comparisons
+12000 complete record export operations, 3 trials median 0.383186 -> 0.167442s
+12000 complete record export_hash operations, 3 trials median 0.487993 -> 0.502123s
