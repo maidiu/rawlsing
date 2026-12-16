@@ -145,6 +145,9 @@ def test_actual_nominal_missing_joint_and_contextual_revision(tmp_path):
         'PREDICTION_CONTRADICTED','PREDICTION_SURVIVES']
     assert all(r['claims'][0]['denominator']==18 for r in rev['validation']['rivals'])
     assert rev['validation']['observed_n']==36 and rev['model_receipt']['status']=='CANDIDATE_TEXT_RETURNED_NOT_EMPIRICAL_WARRANT'
+    unconditioned=compare(s,ROLES,tuple(q['history']),(valid,),roles=ROLES)
+    assert [r['status'] for r in unconditioned['comparisons'][0]['target']['rivals']]==[
+        'PREDICTION_CONTRADICTED','PREDICTION_CONTRADICTED']
     assert t.calls==v.calls==0 and s.calls==1
     corrupt=replace(train,correspondence=replace(train.correspondence,
         roles=tuple((a,b,p[:-1]) if a=='P' else (a,b,p)
