@@ -128,3 +128,20 @@ def test_composed_joined_access_revision_preserves_historical_support():
     assert 'household:care:other:elder' in final.field.unknown
     assert tuple(tuple((q.lineage,q.terminal_state) for q in row.choices) for row in final.origins)==tuple(tuple((q.lineage,q.terminal_state) for q in row.choices) for row in case.origins)
     with pytest.raises(AccessHold):recompose(study,prepared,regenerated,candidate,admitted=tuple(x for x in ad if x!=relation),warrant=warrant)
+    # C108 replays existing owners with explicit staged admission, never
+    # automatically adds derived objects to the supplied admission inventory.
+    from C108_RECONSTRUCTION import Plan,advance
+    from C67_MATERIAL_DISCOVERY import DiscoveryHold
+    plan=Plan(prepared,regenerated,candidate,warrant);ad=(*ad,plan)
+    with pytest.raises(AccessHold):advance(study,plan,admitted=tuple(x for x in ad if x!=plan))
+    stages=[]
+    for _ in range(10):
+        step=advance(study,plan,admitted=ad)
+        if not step.pending:break
+        assert step.state not in stages and all(x not in ad for x in step.pending)
+        stages.append(step.state);ad=(*ad,*step.pending)
+    assert step.state in ('COMPLETE_BOUNDED_CORRELATED_INQUIRY','COMPLETE_NO_SUFFICIENT_CORRELATED_OFFER')
+    assert step.inquiry.base.base.position.terminal==candidate
+    assert step.audit and step.audit[1]<step.audit[0] and step.audit[4]<=step.audit[3]
+    assert step.result.selected is None and step.result.probability is None
+    with pytest.raises((AccessHold,DiscoveryHold)):advance(study,plan,admitted=tuple(x for x in ad if x!=answer))
