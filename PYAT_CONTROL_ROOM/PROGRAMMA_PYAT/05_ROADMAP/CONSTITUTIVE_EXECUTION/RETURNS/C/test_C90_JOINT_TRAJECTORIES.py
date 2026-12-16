@@ -11,8 +11,8 @@ from C90_JOINT_TRAJECTORIES import Cut,Feature,Evidence,Search,prepare,receive
 from test_C72_HISTORICAL_FORMATION import fixture as history
 
 
-def fixture():
-    h,ad=history();f=discover_history(h,admitted=ad);m,g=f.discoveries[-1];p=m.premise;ad=(*ad,f,m,*g)
+def fixture(changes=2,coupled=True):
+    h,ad=history();h=replace(h,max_changes=changes);ad=(*ad,h);f=discover_history(h,admitted=ad);m,g=f.discoveries[-1];p=m.premise;ad=(*ad,f,m,*g)
     comps=[]
     for n in ('A','B'):
         a=Opportunity('care-7','care',7,('worker',n),(),'modeled local care')
@@ -28,7 +28,7 @@ def fixture():
     p=terminal_prepare(s,admitted=ad);ad=(*ad,p)
     cuts=tuple(Cut((k,k),'independently admitted local epoch alignment') for k in (1,2,3))
     fs=tuple(Feature(n,'gross-use',('care','care-hours'),'explicit gross comparison') for n in ('A','B'))
-    e=Evidence('middle',1,fs,((0,0),(1,1),(2,2)),'independent dated relation','middle production agreement')
+    e=Evidence('middle',1,fs,((0,0),(1,1),(2,2)) if coupled else tuple(product(range(3),repeat=2)),'independent dated relation','middle production support')
     t=Search(p,cuts,(e,),'bounded aligned trajectory conjunction')
     return t,(*ad,*cuts,*fs,e,t),f
 
