@@ -1,4 +1,4 @@
-# CURRENT FRONTIER C — CONTINUING R4.1 / C77
+# CURRENT FRONTIER C — CONTINUING R4.1 / C78
 2026-12-15 | Principal-selected continuing C lane. [C01–54 exact predecessor frontier](https://github.com/maidiu/rawlsing/blob/8223edcfc3e0463831dab9c2c16a87d8250e9b82/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/CURRENT_FRONTIER_C.md); all earlier receipts and adverse evidence conserved.
 
 ## Actual common and independent receiving
@@ -75,11 +75,14 @@ C74 exact postimage 15b6c5e4dd81d4d7e8474904efbf5de93885f6d0 / test c1cf09d00ec5
 ## C77 — stable grant channel identity across learned laws
 C69 existing postimage 5e95e592912826d272d58762dc25f2eafbab30e1, C74 37a87da42389f682493a866c62605d8edccbc227, C70 7ba1040678ac1b3404830298a298e234f3220565, court ccb85ff2d4ac8eb397be45e19cee290e48c434e4. Independently warranted complete channel menu and stable action universe, conditional authorization not invented opportunities. AND without joint filing blocked, explicit joint channel restores physical possibility, OR alternative withdrawal response. 19 combined bounded passes 2.93s. Receipt `RETURNS/C/C77_RECEIPT.md`.
 
+## C78 — actual local policy under learned institutional uncertainty
+Exact 58998964de045a181dc1435a5af3690bb8a65667 / c0e660bf08edd15d9f4a9d4fb937a9895cd4dbc9. Stable learned scenario/action identities, independent records/jurisdiction/notice, actual Horizon.prospects and certified local instructions. Perfectly known (1,1), no news guarantee 0, timely correct-office news 1, late/wrong audience 0; conditional synthetic compatibility. 20 combined bounded passes 4.10s, exact owner Horizon excerpt and existing C31 bridge. Receipt `RETURNS/C/C78_RECEIPT.md`.
+
 ## Next
-Actual Horizon under uneven information using stable grant channels; paired same-cohort contrast and historical consequence inquiry; actual native retained C70 court through A/B; A61 incorporates C63–66 at source grade; continue actual common owner receiving; C56 native M1–M5/D19, latest retained itinerary, original-qualified source/material linkage only with incumbent authority. C65–66 native-file parser and linkage identity route repaired on generated inputs; actual RDS and package install held. Do not duplicate replay or invent crosswalk.
+Evidence-directed communication and paired same-cohort consequence contrast, then actual historical/retained owner receiving; actual native retained C70 court through A/B; A61 incorporates C63–66 at source grade; continue actual common owner receiving; C56 native M1–M5/D19, latest retained itinerary, original-qualified source/material linkage only with incumbent authority. C65–66 native-file parser and linkage identity route repaired on generated inputs; actual RDS and package install held. Do not duplicate replay or invent crosswalk.
 
 ## Custody
-C lane only expected-head checks, A sole common writer. MASTRA 6fa7bfa24012f7a991f3407c9104c99f61b32bdd, protected PRE-MAIN a75b49ea80fbcd4c50654b982efce18009090687. OATH opening and prior canonical sources preserved; full canonical/paired/native reconciliation held, C worker not HQ. #1527 common, #1446 paired evidence. A53 proposal only. C11 separate, seven baseline locks, FORGE/FF native pause, source/science/actor rights unchanged. HQ_CURRENTNESS_HOLD exact Drive/Library mirrors C23–77 plus inherited C17–20/C22; official/native/protected/paired receiving. No MINE-dependent action. Native/strategy NO_CHANGE.
+C lane only expected-head checks, A sole common writer. MASTRA 6fa7bfa24012f7a991f3407c9104c99f61b32bdd, protected PRE-MAIN a75b49ea80fbcd4c50654b982efce18009090687. OATH opening and prior canonical sources preserved; full canonical/paired/native reconciliation held, C worker not HQ. #1527 common, #1446 paired evidence. A53 proposal only. C11 separate, seven baseline locks, FORGE/FF native pause, source/science/actor rights unchanged. HQ_CURRENTNESS_HOLD exact Drive/Library mirrors C23–78 plus inherited C17–20/C22; official/native/protected/paired receiving. No MINE-dependent action. Native/strategy NO_CHANGE.
 
 TO YOU: ACTION NONE.
 MY STATE: CONTINUE.
