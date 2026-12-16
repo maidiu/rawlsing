@@ -113,7 +113,7 @@ def evaluate_material(episode,field,observations):
 
 def screen(study,parent,field,joint,proposals,*,admitted,observations=(),
            schedule_budget=4096,authorized_offers=(),cell_budget=8192,timeout_ms=2000,
-           access_plans=None,role_budget=4096,access_case_budget=4096):
+           access_plans=None,role_budget=4096,access_case_budget=4096,recipe_plans=None):
     """Read both courts on the same named rival without converting one into the other.
     Returns all material alternatives, including contradicted/held ones.
     """
@@ -156,9 +156,15 @@ def screen(study,parent,field,joint,proposals,*,admitted,observations=(),
         from C121_FORMATION_ACCESS import advance as access_advance
         material=access_advance(parent,field,proposals,admitted=admitted,access_plans=access_plans,
             schedule_budget=schedule_budget,role_budget=role_budget,case_budget=access_case_budget)
+    if recipe_plans is None:
+        recipes=(None,)*len(proposals)
+    else:
+        from C123_FORMATION_RECIPES import read as recipe_read
+        require(type(recipe_plans) is tuple and len(recipe_plans)==len(proposals),'incomplete gross recipe challenge')
+        recipes=tuple(recipe_read(parent,field,p,plan,admitted=admitted) for p,plan in zip(proposals,recipe_plans))
     report=[]
     scientific={r['id']:r for r in a['rivals']}
-    for (name,rid,_),p in zip(joint.rivals,proposals):
+    for (name,rid,_),p,recipe in zip(joint.rivals,proposals,recipes):
         pid=key(p.packet)
         witnesses=tuple((episode_id(e),evaluate_material(e,f,observations))
                         for e,f in material.episodes if e.assumption_ids[-1]==pid)
@@ -175,9 +181,10 @@ def screen(study,parent,field,joint,proposals,*,admitted,observations=(),
         # possible institution or a scientific causal determination.
         joint_status=('COMPOUND_ACCOUNT_CONTRADICTED' if empirical_status=='PREDICTION_CONTRADICTED'
                       or status in ('MATERIAL_PREDICTION_CONTRADICTED','NO_FEASIBLE_SUCCESSOR_IN_BOUNDED_MODEL')
+                      or (recipe is not None and recipe.state=='MAPPED_RECIPE_CONTRADICTED')
                       else 'COMPOUND_ACCOUNT_NOT_ESTABLISHED')
         report.append(dict(name=name,empirical_id=rid,material_id=pid,empirical=scientific[rid],
-                           material=status,joint=joint_status,witnesses=witnesses))
+                           material=status,recipe=recipe,joint=joint_status,witnesses=witnesses))
     require(read_cut(study)['cut']==cut['cut'] and joint in admitted and all(o in admitted for o in observations),
             'source or material receipt revoked')
     return dict(cut=cut['cut'],empirical=a,material=material,observations=observations,rivals=tuple(report),
