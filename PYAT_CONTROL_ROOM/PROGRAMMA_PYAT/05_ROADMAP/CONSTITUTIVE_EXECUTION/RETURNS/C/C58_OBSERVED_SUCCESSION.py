@@ -35,21 +35,8 @@ def prepare_observed(field,record,before,after,change,*,admitted):
 def _resolve_revision(field,record,material,admitted,predecessor=None):
     if type(material) is not ObservedSuccession or material not in admitted:
         raise Held('independent observed succession admission required')
-    if predecessor is None:
-        r=_revision(field,record,material.before,material.after,material.change,admitted,observed=True)
-    else:
-        # Later itinerary steps must use the actual owner-rebuilt preceding
-        # inquiry, never the captured Field object from preparation. Its
-        # semantic identity and exact admitted record must match the warrant.
-        from mastra.succession import identity, revise
-        if (material.before not in admitted or material.after not in admitted
-                or predecessor.fields!=(field,) or predecessor.records!=(record,)
-                or identity(predecessor)!=identity(material.before)
-                or predecessor.budget!=material.before.budget
-                or len(material.after.fields)!=1 or len(material.after.records)!=1
-                or not material.after.records[0].decisions):
-            raise Held('changed observed succession predecessor')
-        r=revise(predecessor,material.after,material.change,admitted=admitted)
+    r=_revision(field,record,material.before,material.after,material.change,admitted,
+                observed=True,replayed=predecessor)
     if _material(material.before,material.after,material.change,r)!=material:
         raise Held('changed independently observed succession')
     return r
@@ -235,6 +222,7 @@ def project_itinerary_courses(studies,fields,itinerary,courses,*,admitted,answer
     from mastra.succession import identity
     from C41_PRACTICE_CHANGE import Continuation, ContinuationChoice, _course_members
     from C56_WORLD_MATERIAL import WorldMaterialInput, resolve_world_material, check_world_material
+    from C57_SUCCESSOR_COURSE import PreparedSuccession, resolve_successor
     studies,fields,admitted,courses,sources=(tuple(studies),tuple(fields),frozenset(admitted),
                                            tuple(courses),tuple(sources))
     if not courses or any(type(c) not in (Continuation,ContinuationChoice) for c in courses):
@@ -268,8 +256,12 @@ def project_itinerary_courses(studies,fields,itinerary,courses,*,admitted,answer
                                    if type(member.material) is WorldMaterialInput):
         _,frontier=resolve_world_material(field,record,material,admitted)
         checks.append((material,frontier))
+    successions=tuple(dict.fromkeys(member.material for c in courses for _,member in _course_members(c)
+                                    if type(member.material) is PreparedSuccession))
+    for material in successions:
+        resolve_successor(field,record,material,admitted,replayed=before.current)
     result=project_courses(studies,(fields[0],field),last.menu,courses,
-                           admitted=admitted,answers=answers,**limits)
+                           admitted=admitted,answers=answers,_replayed_predecessor=before.current,**limits)
     if (result.historical.menu!=last.menu or result.historical.answers!=answers
             or keys(result.historical)!=keys(exact)):
         raise Held('post-itinerary continuation changed historical support')
@@ -279,6 +271,8 @@ def project_itinerary_courses(studies,fields,itinerary,courses,*,admitted,answer
         raise Held('changed institutional itinerary during course inquiry')
     if keys(expected(after.current.fields[0],after.steps[-1].after))!=keys(exact):
         raise Held('changed final answer support during course inquiry')
+    for material in successions:
+        resolve_successor(after.current.fields[0],record,material,admitted,replayed=after.current)
     for material,frontier in checks:
         check_world_material(after.current.fields[0],record,material,admitted,frontier)
     return ItineraryCourseReading(before,result)
