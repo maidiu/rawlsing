@@ -5,13 +5,13 @@ No empirical-to-material link is inferred, no world or person is issued.
 from dataclasses import dataclass
 from C67_MATERIAL_DISCOVERY import DiscoveryHold
 from C69_CONTROL_CONSTITUTION import Constitution, compose
-from C73_RELATIONAL_POSITIONS import TerminalIntent, fields
+from C73_RELATIONAL_POSITIONS import TerminalIntent, LineageTerminalIntent, lineage_dependencies, fields
 from C74_INTERPENETRATION import JoinIntent, compose as join_fields
 
 
 @dataclass(frozen=True)
 class RecipientIntent:
-    constitution: Constitution | TerminalIntent | JoinIntent
+    constitution: Constitution | TerminalIntent | LineageTerminalIntent | JoinIntent
     role: str
     source_query: object
     source_receipt: object
@@ -78,8 +78,10 @@ def _constitution_dependencies(c):
 
 
 def _terminal_dependencies(t):
+    if type(t) is LineageTerminalIntent:return (*lineage_dependencies(t),*_constitution_dependencies(t.constitution))
     f=t.formation;h=f.intent
     return (t,f,h,*_constitution_dependencies(t.constitution),
+            *(x for c in h.continuities for x in (c,*(g for kind in ('resources','accounts','practices','gates','controllers') for g in getattr(c,kind)))),
             *(x for e in h.epochs for x in (e,e.material,*e.material.resources,*e.material.domains,*e.ledgers,
                 *(v for g in e.gates for v in (g,g.premise,*g.decisions)))))
 
@@ -87,7 +89,7 @@ def _terminal_dependencies(t):
 def _dependencies(intent):
     root=intent.constitution
     if type(root) is Constitution:return (intent,*_constitution_dependencies(root))
-    if type(root) is TerminalIntent:return (intent,*_terminal_dependencies(root))
+    if type(root) in (TerminalIntent,LineageTerminalIntent):return (intent,*_terminal_dependencies(root))
     if type(root) is JoinIntent:
         return (intent,root,*root.conjunctions,*(x for c in root.components
                 for x in (c,c.identities,*_terminal_dependencies(c.terminal))))
@@ -105,7 +107,7 @@ def _root_fields(root,admitted,limits):
         if f.state!='COMPLETE_BOUNDED_PRODUCT_HYPOTHESIS':
             raise DiscoveryHold('no complete compatible material-control family')
         return tuple((c.field,c.recipes,c.rules,()) for c in f.cases),controllers(root)
-    if type(root) is TerminalIntent:
+    if type(root) in (TerminalIntent,LineageTerminalIntent):
         return tuple((c.field,c.recipes,c.rules,((c.field.scope,h),))
                      for c,h in fields(root,admitted=admitted,**limits)),controllers(root.constitution)
     if type(root) is JoinIntent:

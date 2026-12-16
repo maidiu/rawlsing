@@ -979,5 +979,123 @@
         "test_blob": "bc5e6399e3a8d840653eb89bb48b375256943547"
       }
     ]
+  },
+  "a71_receiving": {
+    "B": "f8c7daf98e024f3043877be2555e8a4d01ca53ab",
+    "C": "b935f1852b4d3612ea05c9515bd7838e331148ec",
+    "D": "cbd6107c4fe029b475da002ea1c7ce36d63207c8",
+    "changes": [
+      {
+        "path": "C72_HISTORICAL_FORMATION.py",
+        "preimage": "ef4a8ea28c17c18e593f80acbc9481b7892694f3",
+        "postimage": "488646febcd69bb3a068f7074e4146f05af35147",
+        "source": "b935f1852b4d3612ea05c9515bd7838e331148ec"
+      },
+      {
+        "path": "C84_HISTORICAL_REVISION.py",
+        "preimage": "8cbb413afe343b5aaf01f5161a6500ccd63028f6",
+        "postimage": "fe36a91d4ae9bc065a54458a74e89a12021b1a95",
+        "source": "b935f1852b4d3612ea05c9515bd7838e331148ec"
+      },
+      {
+        "path": "C70_CONSTITUTIVE_RECIPIENT.py",
+        "preimage": "be887e56a2cc5a3709d7aa7873c6962ec167c46b",
+        "postimage": "03d97270f39cfa8d604192aca20a0230adc1d63f",
+        "source": "b935f1852b4d3612ea05c9515bd7838e331148ec"
+      },
+      {
+        "path": "C78_CONSTITUTIVE_HORIZON.py",
+        "preimage": "fda1ddf7fc824fcd67160582200bd8cd9075d9c3",
+        "postimage": "ad4d1869c765775a9f4231d8cb5219c6932a1a96",
+        "source": "b935f1852b4d3612ea05c9515bd7838e331148ec"
+      },
+      {
+        "path": "C86_LINEAGE_DISCOVERY.py",
+        "preimage": null,
+        "postimage": "bfed48813bdc55c2d4b1a7ed0af327a05415d1dd",
+        "source": "b935f1852b4d3612ea05c9515bd7838e331148ec"
+      },
+      {
+        "path": "test_C85_EVOLVING_IDENTITIES.py",
+        "preimage": null,
+        "postimage": "941a651eaaeef6d6400a1b2e729a19002248c6fe",
+        "source": "b935f1852b4d3612ea05c9515bd7838e331148ec"
+      },
+      {
+        "path": "test_C86_LINEAGE_DISCOVERY.py",
+        "preimage": null,
+        "postimage": "cca7b4f0b6c6d9b935430279c2d2712499fff9d7",
+        "source": "b935f1852b4d3612ea05c9515bd7838e331148ec"
+      },
+      {
+        "path": "test_C87_LINEAGE_RECIPIENT.py",
+        "preimage": null,
+        "postimage": "94348f07a20e9c16dba583462ba82df22e8d3d89",
+        "source": "b935f1852b4d3612ea05c9515bd7838e331148ec"
+      },
+      {
+        "path": "C83_HISTORICAL_INQUIRY.py",
+        "preimage": "e359a063b8ab9ad40a4280172ad3e2ba0d8cf058",
+        "postimage": "187e53f0c86000b1d1cdb19d4239fc2f36bd5eec",
+        "source": "cbd6107c4fe029b475da002ea1c7ce36d63207c8"
+      },
+      {
+        "path": "C80_COMMON_COHORT_CONTRAST.py",
+        "preimage": "bda1e027abf45ce3393c86d286a9d96b13cea35c",
+        "postimage": "06ef6b95d2726b9bc2a96e34366b921b9211475a",
+        "source": "cbd6107c4fe029b475da002ea1c7ce36d63207c8"
+      },
+      {
+        "path": "B69_CONCLUSION_FEASIBILITY.py",
+        "preimage": null,
+        "postimage": "f5309c23e953dba7c5bec2562e0780696db7d98a",
+        "source": "f8c7daf98e024f3043877be2555e8a4d01ca53ab"
+      },
+      {
+        "path": "test_B69_CONCLUSION_FEASIBILITY.py",
+        "preimage": null,
+        "postimage": "4d6d8f2799bdd986e2ee727561296be8e427d3e3",
+        "source": "f8c7daf98e024f3043877be2555e8a4d01ca53ab"
+      },
+      {
+        "path": "test_D45_CONSEQUENCE_ACQUISITION.py",
+        "preimage": null,
+        "postimage": "0e760464139d3509d528015c6c5bff468492d9df",
+        "source": "cbd6107c4fe029b475da002ea1c7ce36d63207c8"
+      },
+      {
+        "path": "test_D49_HISTORICAL_DISCRIMINANT_ECONOMY.py",
+        "preimage": null,
+        "postimage": "e8bbaf2334c554ebcc7384ef60134ba21e7a0f9e",
+        "source": "cbd6107c4fe029b475da002ea1c7ce36d63207c8"
+      },
+      {
+        "path": "test_D50_HISTORICAL_ANSWER_RECIPIENT.py",
+        "preimage": null,
+        "postimage": "679ef9f45e3e2521a5b37d0f29b78b7e32dcbdd9",
+        "source": "cbd6107c4fe029b475da002ea1c7ce36d63207c8"
+      },
+      {
+        "path": "C73_RELATIONAL_POSITIONS.py",
+        "preimage": "8c11529422dce575ff93715d5aa34bfb76d244a7",
+        "postimage": "5b88a209494ecfa5eb28a43b7ee53d4d65d23128",
+        "source": "A71_RECONCILED_C87_D39"
+      },
+      {
+        "path": "pyproject.toml",
+        "preimage": "2645f18cd9580b00fbb0c737edfceb6f2dd5d935",
+        "postimage": "a12cad8d81d6c703ac266506eefa508e15016039",
+        "source": "A71"
+      }
+    ],
+    "C73_reconciliation": {
+      "C87": "1a5f2d850b1c87320a033395d0c1cc0cedaff25f",
+      "D39": "8c11529422dce575ff93715d5aa34bfb76d244a7",
+      "postimage": "5b88a209494ecfa5eb28a43b7ee53d4d65d23128",
+      "grade": "AUTHORED_UNEXECUTED_RECONCILIATION",
+      "preservation": "per-lineage index; exact state order and coverage, scan fallback"
+    },
+    "D49_preimage": "6fc99f9049926bbcf3ea32fa975feda31dc26aba",
+    "scope": "C85–87+B69+D45/D49/D50 source; no test transfer"
   }
 }

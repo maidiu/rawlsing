@@ -186,3 +186,94 @@ def read(study,comparison,*,admitted,join_limits=None,table_budget=4096,
     if packages is None:return finish('UNSEARCHED_INQUIRY_BUDGET',tuple(contrasts))
     return finish('COMPLETE_BOUNDED_COMMON_COHORT_SUPPORT',tuple(contrasts),
                   tuple(tuple(i.offers[k] for k in sorted(s)) for s in packages))
+
+
+@dataclass(frozen=True)
+class AcquisitionOffer:
+    """Independently admitted single member of a discriminating package.
+
+    The source request is explicit and ordered; the package is not an issuer.
+    Extra conditioning axes require the supplied independent offer warrant.
+    """
+    focus: tuple[str, ...]
+    request: tuple[str, ...]
+    warrant: str
+
+
+@dataclass(frozen=True)
+class AcquisitionReceipt:
+    prior: Reading
+    offer: AcquisitionOffer
+    state: str
+    snapshot: object
+    panel_ref: object | None
+    product_root: object | None
+    fresh: int
+    grade: str = 'RETAINED_ACQUISITION__NEW_COMPARISON_REQUIRES_ADMISSION'
+
+
+def receive_offer(study, comparison, expected, offer, *, admitted, issuer=None,
+                  jobs=0, **limits):
+    """One consequence-directed acquisition through the incumbent Study.
+
+    Recompute the complete prior inquiry before dispatch. Retained evidence
+    is preferred. Neither a discriminant nor this adapter grants source
+    issuance or automatically admits a revised material/scientific model.
+    """
+    from mastra.inquiry import Study
+    from mastra.rivals import _receive
+    from C35_TARGET_FAMILY import capture
+    if (type(study) is not Study or type(expected) is not Reading
+            or type(comparison) is not Comparison or expected.comparison!=comparison
+            or expected not in admitted or type(offer) is not AcquisitionOffer
+            or offer not in admitted or not offer.warrant
+            or type(jobs) is not int or jobs not in (0,1)
+            or (issuer is not None and not callable(issuer))
+            or expected.state!='COMPLETE_BOUNDED_COMMON_COHORT_SUPPORT'
+            or not expected.packages or not offer.focus
+            or not any(offer.focus in p for p in expected.packages)
+            or type(offer.request) is not tuple or type(offer.focus) is not tuple
+            or not set(offer.focus)<=set(offer.request)):
+        raise DiscoveryHold('unadmitted or invalid consequence acquisition offer')
+    study._roles(offer.request)
+    if offer.request in study.panels:
+        raise DiscoveryHold('consequence acquisition already retained')
+    from dataclasses import replace
+    current=read(study,comparison,admitted=admitted,**limits)
+    # A complete bounded law set is independent of the solver's enumeration
+    # order. Preserve the actual witness tuples; compare the entire set, not
+    # merely the selected package or marginal outcome statuses.
+    if (replace(current,witnesses=())!=replace(expected,witnesses=())
+            or len(current.witnesses)!=len(expected.witnesses)
+            or frozenset(current.witnesses)!=frozenset(expected.witnesses)):
+        raise DiscoveryHold('changed consequence inquiry')
+    prior=capture(study)
+    if prior!=comparison.prepared.intent.snapshot:
+        raise DiscoveryHold('changed consequence evidence')
+    refs,meanings,positions,basis_ref=dict(study.refs),dict(study.meanings),study.positions,study.basis_ref
+    panels=dict(study.panels);calls=study.calls;products=tuple(study.acquired);cold=study.cold
+    admission_before=tuple(admitted)
+    received,fresh=_receive(study,offer.request,issuer if jobs else None)
+    # This check is not transaction rollback of external source issuance.
+    # Refuse a changed owner, scope, meanings or prior retained panel pins.
+    if (study.cold is not cold or study.basis_ref!=basis_ref or study.refs!=refs
+            or study.meanings!=meanings or study.positions!=positions
+            or any(study.panels.get(k)!=p for k,p in panels.items())
+            or study.calls!=calls+fresh or len(study.acquired)!=len(products)+fresh
+            or any(p is not q for p,q in zip(products,study.acquired))):
+        raise DiscoveryHold('changed Study custody during consequence acquisition')
+    after=capture(study)
+    if (tuple(admitted)!=admission_before
+            or after.basis!=prior.basis or after.axes!=prior.axes
+            or after.bounds[:len(prior.bounds)]!=prior.bounds):
+        raise DiscoveryHold('changed admitted evidence during consequence acquisition')
+    if not received:
+        if fresh or after!=prior or study.panels!=panels:
+            raise DiscoveryHold('unexpected unreceived consequence evidence')
+        return AcquisitionReceipt(expected,offer,'NO_ISSUER_OR_BUDGET',prior,None,None,0)
+    panel=study.panels.get(offer.request)
+    if (panel is None or set(study.panels)!=set(panels)|{offer.request}
+            or after==prior or fresh>jobs):
+        raise DiscoveryHold('incomplete consequence acquisition')
+    return AcquisitionReceipt(expected,offer,'RETAINED_CONSEQUENCE_EVIDENCE',after,
+                              panel.receipt.ref,panel.product_root,fresh)

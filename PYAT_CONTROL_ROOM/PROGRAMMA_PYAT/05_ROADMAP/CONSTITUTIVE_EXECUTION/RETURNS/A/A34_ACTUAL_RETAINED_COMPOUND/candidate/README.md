@@ -49,3 +49,6 @@ B56–68 exact numerical modules and courts, with incumbent Study entrypoints fo
 
 ## A70 exact economy convergence
 D32 tuple envelope, D39 terminal law index and D42 common-cohort contrast tail exact postimages, same owners. D courts included. Prior reported scoped speedups not a whole-machine benchmark. Combined execution and official install NOT_RUN.
+
+## A71 evolving institutional identities
+C85–87 exact successor historical lineage/recipient/horizon; C73 reconciles D39 exact law index per lineage with C87 support conservation, authored unexecuted. D45 incumbent consequence-directed acquisition and D49 historical discriminant economy postimages, D50 test, B69 bounded conclusion feasibility. No new issuer or selection. Combined suite and official install remain unexecuted; differential baseline fixtures require closure.
