@@ -1,0 +1,386 @@
+................F..frozen Mapping/Sequence dispatch 56 -> 56
+F
+=================================== FAILURES ===================================
+____________________ test_frozen_and_detached_shape[custom] ____________________
+
+prior = <module 'd29_exact_preimage' from '/mnt/data/cei_d28_a63/rawlsing_next/pre553_empirical_objects.py'>
+kind = 'custom'
+
+    @pytest.mark.parametrize('kind',['ordinary','proxy','frozen','marked','custom','null'])
+    def test_frozen_and_detached_shape(prior,kind):
+        def shapes(m):
+            x=specimen(m,kind); frozen=m._freeze_semantic_descendants(x)
+            return structure(frozen),structure(m._detach_semantic_descendants(frozen)),structure(m._detach_semantic_descendants(x))
+>       assert shapes(prior)==shapes(current)
+E       assert (('proxy', [(..., [(...)]))])) == (('proxy', [(..., [(...)]))]))
+E         
+E         At index 0 diff: ('proxy', [('d', ('proxy', [('a', ('int', '1'))])), ('l', ('marker', [('PlainEnum', "<PlainEnum.TUPLE: ('é', 2)>")])), ('s', ('MySequence', '<court.MySequence object at 0x7f990c4af110>')), ('t', ('tuple', [('int', '3')]))]) != ('proxy', [('d', ('proxy', [('a', ('int', '1'))])), ('l', ('marker', [('PlainEnum', "<PlainEnum.TUPLE: ('é', 2)>")])), ('s', ('MySequence', '<court.MySequence object at 0x7f990c6e29e0>')), ('t', ('tuple', [('int', '3')]))])
+E         
+E         Full diff:
+E           (
+E               (
+E                   'proxy',
+E                   [
+E                       (
+E                           'd',
+E                           (
+E                               'proxy',
+E                               [
+E                                   (
+E                                       'a',
+E                                       (
+E                                           'int',
+E                                           '1',
+E                                       ),
+E                                   ),
+E                               ],
+E                           ),
+E                       ),
+E                       (
+E                           'l',
+E                           (
+E                               'marker',
+E                               [
+E                                   (
+E                                       'PlainEnum',
+E                                       "<PlainEnum.TUPLE: ('é', 2)>",
+E                                   ),
+E                               ],
+E                           ),
+E                       ),
+E                       (
+E                           's',
+E                           (
+E                               'MySequence',
+E         -                     '<court.MySequence object at 0x7f990c6e29e0>',
+E         ?                                                          ^^^^^
+E         +                     '<court.MySequence object at 0x7f990c4af110>',
+E         ?                                                          ^^^^^
+E                           ),
+E                       ),
+E                       (
+E                           't',
+E                           (
+E                               'tuple',
+E                               [
+E                                   (
+E                                       'int',
+E                                       '3',
+E                                   ),
+E                               ],
+E                           ),
+E                       ),
+E                   ],
+E               ),
+E               (
+E                   'dict',
+E                   [
+E                       (
+E                           'd',
+E                           (
+E                               'dict',
+E                               [
+E                                   (
+E                                       'a',
+E                                       (
+E                                           'int',
+E                                           '1',
+E                                       ),
+E                                   ),
+E                               ],
+E                           ),
+E                       ),
+E                       (
+E                           'l',
+E                           (
+E                               'list',
+E                               [
+E                                   (
+E                                       'PlainEnum',
+E                                       "<PlainEnum.TUPLE: ('é', 2)>",
+E                                   ),
+E                               ],
+E                           ),
+E                       ),
+E                       (
+E                           's',
+E                           (
+E                               'list',
+E                               [
+E                                   (
+E                                       'Fraction',
+E                                       'Fraction(2, 9)',
+E                                   ),
+E                               ],
+E                           ),
+E                       ),
+E                       (
+E                           't',
+E                           (
+E                               'tuple',
+E                               [
+E                                   (
+E                                       'int',
+E                                       '3',
+E                                   ),
+E                               ],
+E                           ),
+E                       ),
+E                   ],
+E               ),
+E               (
+E                   'dict',
+E                   [
+E                       (
+E                           'd',
+E                           (
+E                               'dict',
+E                               [
+E                                   (
+E                                       'a',
+E                                       (
+E                                           'int',
+E                                           '1',
+E                                       ),
+E                                   ),
+E                               ],
+E                           ),
+E                       ),
+E                       (
+E                           'l',
+E                           (
+E                               'list',
+E                               [
+E                                   (
+E                                       'PlainEnum',
+E                                       "<PlainEnum.TUPLE: ('é', 2)>",
+E                                   ),
+E                               ],
+E                           ),
+E                       ),
+E                       (
+E                           't',
+E                           (
+E                               'tuple',
+E                               [
+E                                   (
+E                                       'int',
+E                                       '3',
+E                                   ),
+E                               ],
+E                           ),
+E                       ),
+E                       (
+E                           's',
+E                           (
+E                               'list',
+E                               [
+E                                   (
+E                                       'Fraction',
+E                                       'Fraction(2, 9)',
+E                                   ),
+E                               ],
+E                           ),
+E                       ),
+E                   ],
+E               ),
+E           )
+
+../D29_FROZEN_SEMANTIC_ECONOMY/court.py:76: AssertionError
+__________________________ test_frozen_dispatch_work ___________________________
+
+prior = <module 'd29_exact_preimage' from '/mnt/data/cei_d28_a63/rawlsing_next/pre553_empirical_objects.py'>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f990c3c1810>
+
+    def test_frozen_dispatch_work(prior,monkeypatch):
+        def count(m):
+            data=specimen(m,'frozen'); calls=[]
+            def track(v,t):
+                if t in (m.Mapping,m.Sequence): calls.append(t)
+                return isinstance(v,t)
+            with monkeypatch.context() as patch:
+                patch.setattr(m,'isinstance',track,raising=False)
+                m.canonical_json(data); m._detach_semantic_descendants(data); m._freeze_semantic_descendants(m.canonicalize(data))
+            return len(calls)
+        old,new=count(prior),count(current)
+        print('frozen Mapping/Sequence dispatch',old,'->',new)
+>       assert old>0 and new==0
+E       assert (56 > 0 and 56 == 0)
+
+../D29_FROZEN_SEMANTIC_ECONOMY/court.py:108: AssertionError
+=========================== short test summary info ============================
+FAILED ../D29_FROZEN_SEMANTIC_ECONOMY/court.py::test_frozen_and_detached_shape[custom] - assert (('proxy', [(..., [(...)]))])) == (('proxy', [(..., [(...)]))]))
+  
+  At index 0 diff: ('proxy', [('d', ('proxy', [('a', ('int', '1'))])), ('l', ('marker', [('PlainEnum', "<PlainEnum.TUPLE: ('é', 2)>")])), ('s', ('MySequence', '<court.MySequence object at 0x7f990c4af110>')), ('t', ('tuple', [('int', '3')]))]) != ('proxy', [('d', ('proxy', [('a', ('int', '1'))])), ('l', ('marker', [('PlainEnum', "<PlainEnum.TUPLE: ('é', 2)>")])), ('s', ('MySequence', '<court.MySequence object at 0x7f990c6e29e0>')), ('t', ('tuple', [('int', '3')]))])
+  
+  Full diff:
+    (
+        (
+            'proxy',
+            [
+                (
+                    'd',
+                    (
+                        'proxy',
+                        [
+                            (
+                                'a',
+                                (
+                                    'int',
+                                    '1',
+                                ),
+                            ),
+                        ],
+                    ),
+                ),
+                (
+                    'l',
+                    (
+                        'marker',
+                        [
+                            (
+                                'PlainEnum',
+                                "<PlainEnum.TUPLE: ('é', 2)>",
+                            ),
+                        ],
+                    ),
+                ),
+                (
+                    's',
+                    (
+                        'MySequence',
+  -                     '<court.MySequence object at 0x7f990c6e29e0>',
+  ?                                                          ^^^^^
+  +                     '<court.MySequence object at 0x7f990c4af110>',
+  ?                                                          ^^^^^
+                    ),
+                ),
+                (
+                    't',
+                    (
+                        'tuple',
+                        [
+                            (
+                                'int',
+                                '3',
+                            ),
+                        ],
+                    ),
+                ),
+            ],
+        ),
+        (
+            'dict',
+            [
+                (
+                    'd',
+                    (
+                        'dict',
+                        [
+                            (
+                                'a',
+                                (
+                                    'int',
+                                    '1',
+                                ),
+                            ),
+                        ],
+                    ),
+                ),
+                (
+                    'l',
+                    (
+                        'list',
+                        [
+                            (
+                                'PlainEnum',
+                                "<PlainEnum.TUPLE: ('é', 2)>",
+                            ),
+                        ],
+                    ),
+                ),
+                (
+                    's',
+                    (
+                        'list',
+                        [
+                            (
+                                'Fraction',
+                                'Fraction(2, 9)',
+                            ),
+                        ],
+                    ),
+                ),
+                (
+                    't',
+                    (
+                        'tuple',
+                        [
+                            (
+                                'int',
+                                '3',
+                            ),
+                        ],
+                    ),
+                ),
+            ],
+        ),
+        (
+            'dict',
+            [
+                (
+                    'd',
+                    (
+                        'dict',
+                        [
+                            (
+                                'a',
+                                (
+                                    'int',
+                                    '1',
+                                ),
+                            ),
+                        ],
+                    ),
+                ),
+                (
+                    'l',
+                    (
+                        'list',
+                        [
+                            (
+                                'PlainEnum',
+                                "<PlainEnum.TUPLE: ('é', 2)>",
+                            ),
+                        ],
+                    ),
+                ),
+                (
+                    't',
+                    (
+                        'tuple',
+                        [
+                            (
+                                'int',
+                                '3',
+                            ),
+                        ],
+                    ),
+                ),
+                (
+                    's',
+                    (
+                        'list',
+                        [
+                            (
+                                'Fraction',
+                                'Fraction(2, 9)',
+                            ),
+                        ],
+                    ),
+                ),
+            ],
+        ),
+    )
+FAILED ../D29_FROZEN_SEMANTIC_ECONOMY/court.py::test_frozen_dispatch_work - assert (56 > 0 and 56 == 0)
+2 failed, 18 passed in 0.59s

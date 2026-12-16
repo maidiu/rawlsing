@@ -1,0 +1,89 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.5, pytest-9.0.2, pluggy-1.6.0 -- /opt/pyvenv/bin/python
+cachedir: .pytest_cache
+metadata: {'Python': '3.13.5', 'Platform': 'Linux-6.18.64-x86_64-with-glibc2.41', 'Packages': {'pytest': '9.0.2', 'pluggy': '1.6.0'}, 'Plugins': {'anyio': '4.13.0', 'ddtrace': '4.4.0', 'Faker': '40.1.2', 'asyncio': '1.3.0', 'cov': '7.0.0', 'json-report': '1.5.0', 'metadata': '3.1.1'}, 'PLATFORM': 'linux/amd64', 'CI': 'true'}
+rootdir: /mnt/data/cei_d29_candidate
+configfile: pyproject.toml
+plugins: anyio-4.13.0, ddtrace-4.4.0, Faker-40.1.2, asyncio-1.3.0, cov-7.0.0, json-report-1.5.0, metadata-3.1.1
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 20 items
+
+test_d25_c62_retained_compact.py::test_c62_actual_retained_compact_itinerary_courses D25 C62 compact RULE_CHANGE_REQUIRED_WITHIN_ADMITTED_MENU ['POSSIBLE_FOR_EACH_EXPLANATORY_SIGNATURE', 'NO_COMPATIBLE_CONTINUATION'] seconds 35.745
+PASSED
+test_A58_retained_itinerary_courses.py::test_actual_retained_itinerary_then_courses D24 ['SAME_RULE_COMPATIBLE', 'RULE_CHANGE_REQUIRED_WITHIN_ADMITTED_MENU'] ['POSSIBLE_FOR_EACH_EXPLANATORY_SIGNATURE', 'NO_COMPATIBLE_CONTINUATION'] retained account {'hour': 1} seconds 37.101
+PASSED
+test_C64_REPLAYED_PROSPECTIVE_SUCCESSION.py::test_replay_can_consume_prospective_successor_without_old_solver PASSED
+test_C64_REPLAYED_PROSPECTIVE_SUCCESSION.py::test_prospective_owner_change_during_outer_read_refuses PASSED
+test_C56_NATIVE_WORLD_MATERIAL.py::test_actual_selected_values_condition_modeled_course_not_native_world SOURCE ALIGNED country acquisition 1.071 inquiry 1.018 retained bytes 72303
+PASSED
+test_C60_NATIVE_OBSERVED_SUCCESSION.py::test_native_retained_origins_observed_successor_feedback PASSED
+test_d23_retained_quotient.py::test_retained_exact_quotient QUOTIENT False 8 4.992 [('SAME', 'EVERY_PAST_SUPPORTS_CONTINUATION'), ('SAME', 'EVERY_PAST_SUPPORTS_CONTINUATION'), ('DISTINCT', 'EVERY_PAST_SUPPORTS_CONTINUATION'), ('DISTINCT', 'EVERY_PAST_SUPPORTS_CONTINUATION')]
+QUOTIENT True 4 4.65 [('SAME', 'EVERY_PAST_SUPPORTS_CONTINUATION'), ('SAME', 'EVERY_PAST_SUPPORTS_CONTINUATION'), ('DISTINCT', 'EVERY_PAST_SUPPORTS_CONTINUATION'), ('DISTINCT', 'EVERY_PAST_SUPPORTS_CONTINUATION')]
+QUOTIENT True 4 4.82 [('SAME', 'EVERY_PAST_SUPPORTS_CONTINUATION'), ('SAME', 'EVERY_PAST_SUPPORTS_CONTINUATION'), ('DISTINCT', 'EVERY_PAST_SUPPORTS_CONTINUATION'), ('DISTINCT', 'EVERY_PAST_SUPPORTS_CONTINUATION')]
+PASSED
+test_continuing_reentry.py::test_continued_acquisition_after_cold_resume CONTINUING STUDY 10620 -> 22410 bytes; historical acquisitions 1 -> 2 ; new cold calls 0 ; findings [Fraction(0, 1), Fraction(1, 2), Fraction(1, 1), Fraction(0, 1)]
+PASSED
+test_actual_shared_read.py::test_actual_shared_read_parity[ALIGNED] actual histories 2 refine 2 -> 1 wall_s 0.42821448399990913 0.2936127159998705
+actual histories 2 refine 2 -> 1 wall_s 0.39459074699993835 0.27308405100006894
+actual histories 2 refine 2 -> 1 wall_s 0.3629639910000151 0.29304610500003037
+PASSED
+test_actual_shared_read.py::test_actual_shared_read_parity[OPPOSED] actual histories 2 refine 2 -> 1 wall_s 0.37894061299994064 0.2701055700001689
+actual histories 2 refine 2 -> 1 wall_s 0.3887481930000831 0.29045652299987523
+actual histories 2 refine 2 -> 1 wall_s 0.3671186399999442 0.2782673619999514
+PASSED
+test_actual_history_recipient.py::test_history_recipient_actual[ALIGNED] PASSED
+test_actual_history_recipient.py::test_history_recipient_actual[OPPOSED] PASSED
+test_D27_I07_SCOPE_ECONOMY.py::test_actual_resolver_identity_and_refusals PASSED
+test_D27_I07_SCOPE_ECONOMY.py::test_material_integrity PASSED
+test_D27_I07_SCOPE_ECONOMY.py::test_batch_matches_single_owner[1] PASSED
+test_D27_I07_SCOPE_ECONOMY.py::test_batch_matches_single_owner[2] PASSED
+test_D27_I07_SCOPE_ECONOMY.py::test_batch_matches_single_owner[8] PASSED
+test_D27_I07_SCOPE_ECONOMY.py::test_batch_matches_single_owner[32] PASSED
+test_D27_I07_SCOPE_ECONOMY.py::test_scope_shapes_and_no_cross_request_index PASSED
+test_D27_I07_SCOPE_ECONOMY.py::test_scope_material_work_eliminated PASSED
+
+============================= slowest 20 durations =============================
+37.11s call     test_A58_retained_itinerary_courses.py::test_actual_retained_itinerary_then_courses
+35.75s call     test_d25_c62_retained_compact.py::test_c62_actual_retained_compact_itinerary_courses
+24.46s call     test_d23_retained_quotient.py::test_retained_exact_quotient
+12.83s call     test_continuing_reentry.py::test_continued_acquisition_after_cold_resume
+11.66s call     test_C60_NATIVE_OBSERVED_SUCCESSION.py::test_native_retained_origins_observed_successor_feedback
+5.72s call     test_C56_NATIVE_WORLD_MATERIAL.py::test_actual_selected_values_condition_modeled_course_not_native_world
+4.17s call     test_actual_shared_read.py::test_actual_shared_read_parity[ALIGNED]
+4.07s call     test_actual_shared_read.py::test_actual_shared_read_parity[OPPOSED]
+3.34s call     test_actual_history_recipient.py::test_history_recipient_actual[ALIGNED]
+3.29s call     test_actual_history_recipient.py::test_history_recipient_actual[OPPOSED]
+1.95s call     test_C64_REPLAYED_PROSPECTIVE_SUCCESSION.py::test_replay_can_consume_prospective_successor_without_old_solver
+1.24s call     test_C64_REPLAYED_PROSPECTIVE_SUCCESSION.py::test_prospective_owner_change_during_outer_read_refuses
+0.23s call     test_D27_I07_SCOPE_ECONOMY.py::test_batch_matches_single_owner[32]
+0.09s call     test_D27_I07_SCOPE_ECONOMY.py::test_batch_matches_single_owner[8]
+0.07s call     test_D27_I07_SCOPE_ECONOMY.py::test_scope_shapes_and_no_cross_request_index
+0.03s call     test_D27_I07_SCOPE_ECONOMY.py::test_batch_matches_single_owner[2]
+0.03s call     test_D27_I07_SCOPE_ECONOMY.py::test_batch_matches_single_owner[1]
+0.03s setup    test_d25_c62_retained_compact.py::test_c62_actual_retained_compact_itinerary_courses
+0.03s call     test_D27_I07_SCOPE_ECONOMY.py::test_actual_resolver_identity_and_refusals
+0.01s call     test_D27_I07_SCOPE_ECONOMY.py::test_scope_material_work_eliminated
+======================== 20 passed in 147.73s (0:02:27) ========================
+	Command being timed: "timeout 420 python -c import C31_HORIZON_TEST_BRIDGE as b;b.install();import pytest;raise SystemExit(pytest.main(["-vv","-s","--durations=20","test_d25_c62_retained_compact.py","test_A58_retained_itinerary_courses.py","test_C64_REPLAYED_PROSPECTIVE_SUCCESSION.py","test_C56_NATIVE_WORLD_MATERIAL.py","test_C60_NATIVE_OBSERVED_SUCCESSION.py","test_d23_retained_quotient.py","test_continuing_reentry.py","test_actual_shared_read.py","test_actual_history_recipient.py","test_D27_I07_SCOPE_ECONOMY.py"]))"
+	User time (seconds): 147.63
+	System time (seconds): 2.82
+	Percent of CPU this job got: 100%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 2:30.35
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 314792
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 90539
+	Voluntary context switches: 43911
+	Involuntary context switches: 2676
+	Swaps: 0
+	File system inputs: 5384
+	File system outputs: 19224
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

@@ -1,0 +1,50 @@
+...................frozen Mapping/Sequence dispatch 56 -> 56
+F
+=================================== FAILURES ===================================
+__________________________ test_frozen_dispatch_work ___________________________
+
+prior = <module 'd29_exact_preimage' from '/mnt/data/cei_d28_a63/rawlsing_next/pre553_empirical_objects.py'>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f10e64f29e0>
+
+    def test_frozen_dispatch_work(prior,monkeypatch):
+        def count(m):
+            data=specimen(m,'frozen'); calls=[]
+            def track(v,t):
+                if t in (m.Mapping,m.Sequence): calls.append(t)
+                return isinstance(v,t)
+            with monkeypatch.context() as patch:
+                patch.setattr(m,'isinstance',track,raising=False)
+                m.canonical_json(data); m._detach_semantic_descendants(data); m._freeze_semantic_descendants(m.canonicalize(data))
+            return len(calls)
+        old,new=count(prior),count(current)
+        print('frozen Mapping/Sequence dispatch',old,'->',new)
+        # The IntEnum subclass deliberately stays on generic dispatch.
+>       assert (old,new)==(56,3)
+E       assert (56, 56) == (56, 3)
+E         
+E         At index 1 diff: 56 != 3
+E         
+E         Full diff:
+E           (
+E               56,
+E         -     3,
+E         ?     ^
+E         +     56,
+E         ?     ^^
+E           )
+
+../D29_FROZEN_SEMANTIC_ECONOMY/court.py:110: AssertionError
+=========================== short test summary info ============================
+FAILED ../D29_FROZEN_SEMANTIC_ECONOMY/court.py::test_frozen_dispatch_work - assert (56, 56) == (56, 3)
+  
+  At index 1 diff: 56 != 3
+  
+  Full diff:
+    (
+        56,
+  -     3,
+  ?     ^
+  +     56,
+  ?     ^^
+    )
+1 failed, 19 passed in 0.24s
