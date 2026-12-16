@@ -7,11 +7,11 @@
   "source_owner_lease": null,
   "roles": {
     "A": {
-      "state": "A89_NATIVE_REPLACEMENT_LINEAGE_28_UNCHANGED_PREIMAGES",
+      "state": "A90_ACTUAL_INSTALLED_OWNER_RUNTIME_10_PASS__633_SOURCE_PASS",
       "lease": "PRINCIPAL_LAUNCH__EXPECTED_HEAD_REPOSITORY_CAS__NO_EXTERNAL_HOST_EXCLUSIVITY_OR_NATIVE_LEASE",
       "branch": "agent/pyat-cei-common-20261213-r1",
       "frontier_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/CURRENT_FRONTIER_A.md",
-      "receipt_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/A89_NATIVE_REPLACEMENT_LINEAGE_RECEIPT.md",
+      "receipt_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/A90_INSTALLED_OWNER_RUNTIME_RECEIPT.md",
       "founding_head": "c411065827017942f167153e5536101a5ce0c260",
       "code_commit": "057a1299013f756baf77e7bf19ae332590715553",
       "pre_R4_state": {
@@ -58,7 +58,8 @@
         "A84_PAIRED_RECEIVING_PROPOSAL.json",
         "A85_PAIRED_RECEIVING_PROPOSAL.json",
         "A86_PAIRED_RECEIVING_PROPOSAL.json",
-        "A88_PAIRED_RECEIVING_PROPOSAL.json"
+        "A88_PAIRED_RECEIVING_PROPOSAL.json",
+        "A90_PAIRED_RECEIVING_PROPOSAL.json"
       ],
       "prior_increment": "97d7d8ca845199caf798ace9f3a2b1fab2b5d5a9",
       "owner_patch": {
@@ -97,9 +98,9 @@
         "pinned_files": 432,
         "tree_files": 434,
         "readback": "ALL_PINNED_BLOBS_MATCH__TWO_METADATA_FILES",
-        "execution": "A88_CURRENT_A85_596_PASS_1_SKIP_1_DEPENDENCY_FAIL",
+        "execution": "A90_633_DISJOINT_SOURCE_PASS_1_SKIP_1_DEPENDENCY_FAIL__10_INSTALLED_RUNTIME_PASS",
         "package": "f2b92b3fd145e39bfa4908e3fbf4da82ede0b109",
-        "package_install": "A86_ACTUAL_OFFLINE_0_0_85_INSTALL_255_EXACT_PYTHON",
+        "package_install": "A90_OFFLINE_0_0_85_INSTALL_255_EXACT_PYTHON__10_ACTUAL_INSTALLED_RUNTIME_TESTS",
         "native_receiving": "NOT_ESTABLISHED",
         "scoped_execution": {
           "receipt": "https://github.com/maidiu/rawlsing/blob/797f604016a3609b7b13ffae5a07b6137761e7d3/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/20261215_A60_ACTUAL_RESTORED_CONTRAST_AND_MATERIAL_SUFFIX.md",
@@ -518,6 +519,37 @@
         "base": "69f918287537736ee8d825e11102f2ab8c590b8a",
         "all28": true,
         "scope": "NO_CONCURRENT_NATIVE_BYTE_CHANGE_IN_28_REPLACEMENT_PATHS__NOT_FUNCTIONAL_PARITY_OR_AUTHORITY"
+      },
+      "a90_receiving": {
+        "code": "b2db6b52dfec030167c7b01fc20ed0d071b52258",
+        "manifest": "3ed879a6417cf17ca3bf62a0dc0a752605dfc301",
+        "wheel_sha256": "4a1336876431038770cf5d73c2b91a209ede4400ab9d4bf90126eab5be9204a3",
+        "installed_version": "0.0.85",
+        "tests": [
+          "test_A85_COMPLETE_RIVAL_OWNER.py",
+          "test_B76_RETAINED_RIVAL_RECEPTION.py",
+          "test_B77_ADAPTIVE_EXHAUSTION.py",
+          "test_C100_INTERINSTITUTIONAL_PARTICIPATION.py",
+          "test_C101R_JOINT_DISTRIBUTION.py"
+        ],
+        "actual_pass": 10,
+        "seconds": 11.05,
+        "returncode": 0,
+        "external_exact_tests_and_fixtures": 20,
+        "verified_runtime_imports": [
+          "mastra.inquiry",
+          "mastra.field",
+          "B76_RETAINED_RIVAL_RECEPTION",
+          "C101R_JOINT_DISTRIBUTION",
+          "rawlsing_next.pre553_issued_workload"
+        ],
+        "candidate_source_imports": 0,
+        "earlier_source_regression_extra": {
+          "completed_early_C": 37,
+          "prior_596_plus_37": 633,
+          "other_runs": "MASTRA first group reported 14 pass but timeout during teardown; C46–49 reported 11 pass but timeout during teardown; mixed MASTRA and C46–55 timed out, not counted."
+        },
+        "scope": "INSTALLED_EXACT_A85_GENERATED_RUNTIME__NO_ORIGINAL_OR_NATIVE_GRANT"
       }
     },
     "B": {
