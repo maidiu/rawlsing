@@ -39,3 +39,6 @@ Predecessor 749fe7b28a7e39a4a6648b1ade35bba3ca80d751. Actual C105/C108/C109/C110
 
 ## C112 — actual conditional reader first-fault repair
 Predecessor 437a5614b59cde05b9450529614facc24dd875c4. C103 set/keys AttributeError reproduced on exact full source and corrected to claim dictionary. Nine entry tests PASS 0.08s after six prepatch failures; controlled bridge/material boundaries, no solver execution. Exact receipt RETURNS/C/C112_RECEIPT.md; C111 native witness remains NOT_RUN. NEXT: A installed full runtime receive and execute native C107/C110 witness, repair next actual fault. Existing mirror/native holds conserved.
+
+## C113 — actual conditional/material reader solver composition
+Predecessor 82d8cafb06e8dbdc399f05abaa2d6efcd9bc5493. Execute actual repaired C103 + exact C101R + incumbent staffing/finite-law/Field function excerpts using alternate libz3 on controlled C75/C94/C70 boundaries. 11 local PASS 0.30s (2 new + 9 C112); 5 material schedule witnesses, 2 common laws, 10 staffing checks, grant/denial, withdrawal and 4 budget holds. No new production layer; native joined C107/C110 witness NOT_RUN. NEXT: A installed runtime exact patch/test receiving and full native witness. Drive C returns only 20 early files; canonical Library path not found, mirror hold explicit. See RETURNS/C/C113_RECEIPT.md.
