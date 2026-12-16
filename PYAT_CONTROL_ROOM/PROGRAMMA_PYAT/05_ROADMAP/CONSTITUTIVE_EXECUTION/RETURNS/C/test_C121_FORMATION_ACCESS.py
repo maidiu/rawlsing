@@ -45,3 +45,25 @@ def test_evidence_resolves_roles_without_new_activity_or_material_mutation():
     r=prepare(e,f,p,q,admitted=(e,p,q,*bindings,denied,answers[1],new_e,evidence[1]))
     assert len(r.cases)==1 and all(not v for _,v in r.cases[0][0])
     assert not r.cases[0][1]._sat(r.cases[0][1].choices['care'])
+
+
+def test_hypothetical_denial_conserved_even_with_empty_schedule():
+    from C115_BECOMING_FORMATIONS import decode,view
+    e,f,p,plan,bindings,cells=setup()
+    edit=decode(p.packet);edit['account']='alternative without provision'
+    edit['claims']['shared-care']['alternatives']=[]
+    q=Proposal(episode_id(e),canonical(edit),'controlled model')
+    other,_,_,_=compile_field(e,f,q,admitted=(e,q))
+    other_plan=replace(plan,proposal_id=key(q.packet),scope=other.scope)
+    r=advance(e,f,(p,q),admitted=(e,p,q,plan,other_plan,*bindings),access_plans=(plan,other_plan))
+    assert r.state=='COMPLETE_BOUNDED_MODELED_SUCCESSORS'
+    denied=[(x,g) for x,g in r.episodes if all(not v for _,v in x.access_trace[1])]
+    assert denied and all(not x.schedule and not x.unresolved and x.access_contingent for x,_ in denied)
+    assert all(view(x,g)['access_contingent'] for x,g in denied)
+    # The negative role-law assumption remains material even after another
+    # ordinary episode with no newly chosen activity.
+    x,g=denied[0]
+    from C115_BECOMING_FORMATIONS import _episode
+    next_x=_episode(g,(),x.origins,x.history,x.assumption_ids,
+         {k:(b,p) for k,b,p in x.claims},x.relations,x.lineage,x.roster)
+    assert next_x.access_contingent and next_x.history[-2][11]==x.access_trace

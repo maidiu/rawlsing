@@ -1,4 +1,4 @@
-# CURRENT FRONTIER C — C121
+# CURRENT FRONTIER C — C122
 All C01–C114 histories, adverse evidence and receipts preserved in [exact predecessor frontier](https://github.com/maidiu/rawlsing/blob/54dcc4d5dd710fa8660d7e24cdc2fc3d007590fd/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/CURRENT_FRONTIER_C.md). C114 12 local controlled passes, native joined witness NOT_RUN by C; A103 actual retained C110 execution and A106 affected 46 tests reported in common A106 at d79d4f6b7c0f297547253f592a30ea6a65420242. Do not restart C110. C112–114 distinct later local changes remain for A receiving.
 C115: principal-directed forward formation abduction; new module + actual-owner test, see RETURNS/C/C115_RECEIPT.md. COMMITTED_UNTESTED; no claims of executed Python, model invocation, independence or native rights. Reuses C101R/C70/Field, B126 and recipient refine. Explicit modeled material continuity, conditioned alternative edits, possible new channels with unresolved access, operative relation identities, bounded successor schedule paths. NEXT: A execute integrated C115; C advance relational lineage, differentiated reproduction and historical inquiry rather than protocol expansion. Prior protected/native/strategy/MINE NO_CHANGE. HQ_CURRENTNESS_HOLD cross-surface parity, actual independent and paired receiving; see receipt. A sole common receiver #1527, native G4/#1446.
 
@@ -16,3 +16,6 @@ C120: modeled bearer/need lifecycle with exact earlier material triggers, roster
 
 
 C121: forward formation role-access family through actual C106 projection and C95 Answer, explicit scoped admitted correspondence, preserves hypothetical positive uncertainty and exact role-law history. C117 optional joined empirical/material screening; C120 historical need-ID guard. COMMITTED_UNTESTED. A receive final C121 postimages together with C120 and retained C119 tests. See RETURNS/C/C121_RECEIPT.md.
+
+
+C122: preserve exact role-law provenance and contingency including hypothetical denial with no selected activities; successor context and recipient now retain this uncertainty. C120 exact blob de850647… independently copied locally, controlled 13/13 PASS 0.06s (adapter only, not incumbent integrated runtime). C122 integrated source COMMITTED_UNTESTED. See RETURNS/C/C122_RECEIPT.md and C122_LOCAL_COURT. A receive C122 final source/test postimages.

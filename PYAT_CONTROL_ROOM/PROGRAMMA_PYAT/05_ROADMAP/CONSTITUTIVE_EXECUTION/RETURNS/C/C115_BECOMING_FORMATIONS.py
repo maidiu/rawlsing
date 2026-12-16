@@ -53,6 +53,8 @@ class Episode:
     claims: tuple = ()  # (need identity, bearer identity, acceptable activity courses)
     roster: tuple = ()  # bounded modeled bearer identities, including inactive bearers
     lifecycle: tuple = ()
+    access_trace: tuple = ()  # scoped law and grade, not actual event evidence
+    access_contingent: bool = False
 
 @dataclass(frozen=True)
 class Proposal:
@@ -65,7 +67,7 @@ def episode_id(e):
     from B125_SEMANTIC_ORIGINATION import digest
     return digest(e)
 
-def _episode(field, chosen, origins, history, assumptions, claims, relations=(), lineage=(), roster=None, lifecycle=()):
+def _episode(field, chosen, origins, history, assumptions, claims, relations=(), lineage=(), roster=None, lifecycle=(), access_trace=()):
     chosen = tuple(sorted(chosen))
     balances = Counter(field.initial)
     burden, controllers = Counter(), set()
@@ -83,13 +85,14 @@ def _episode(field, chosen, origins, history, assumptions, claims, relations=(),
     if roster is None:
         roster={v for a in field.rules.values() for v in (*a.parties,*a.veto,*a.burdens)}|{b for k,b,p in bound}
     roster=tuple(sorted(roster))
-    step=(field.scope,chosen,unresolved,tuple(sorted(burden.items())),tuple(sorted(balances.items())),relations,lineage,bound,attained,roster,lifecycle)
+    step=(field.scope,chosen,unresolved,tuple(sorted(burden.items())),tuple(sorted(balances.items())),relations,lineage,bound,attained,roster,lifecycle,access_trace)
     full=history+(step,)
     lifetime=Counter()
     for h in full:lifetime.update(dict(h[3]))
     prior=tuple((h[0],k) for h in full[:-1] for k in h[2])
+    contingent=any(status.startswith('HYPOTHETICAL_') for h in full if h[11] for _,status in h[11][3])
     return Episode(field.scope, origins, chosen, unresolved, attained, step[3],step[4],
-                   tuple(sorted(controllers)),full,assumptions,relations,lineage,prior,tuple(sorted(lifetime.items())),bound,roster,lifecycle)
+                   tuple(sorted(controllers)),full,assumptions,relations,lineage,prior,tuple(sorted(lifetime.items())),bound,roster,lifecycle,access_trace,contingent)
 
 def _claims(intent):
     return {c.key: (c.bearer,c.alternatives) for c in intent.claims}
@@ -124,8 +127,9 @@ def view(parent, field, *, contradiction_budget=64):
     return dict(parent=episode_id(parent), scope=field.scope, stock=dict(parent.stock),
                 attained=parent.attained, claims=parent.claims, unresolved=parent.unresolved,
                 roster=parent.roster, lifecycle=[dict(kind=x.kind,identity=x.identity,triggers=x.triggers,account=x.account) for x in parent.lifecycle],
+                access_trace=parent.access_trace,access_contingent=parent.access_contingent,
                 burdens=dict(parent.burdens), controllers=parent.controllers,
-                prior_schedules=[(*h[:10],tuple((x.kind,x.identity,x.triggers,x.account) for x in h[10])) for h in parent.history], relations=parent.relations,
+                prior_schedules=[(*h[:10],tuple((x.kind,x.identity,x.triggers,x.account) for x in h[10]),h[11]) for h in parent.history], relations=parent.relations,
                 prior_unresolved=parent.prior_unresolved,lifetime_burdens=dict(parent.lifetime_burdens),
                 contradictions=contradictions(parent,field,budget=contradiction_budget),
                 activities=[dict(key=a.key, at=a.at, parties=a.parties, veto=a.veto,
@@ -163,7 +167,7 @@ def compile_field(parent, field, proposal, *, admitted):
             and field._sat(*(v==(k in parent.schedule) for k,v in field.choices.items())),
             'parent schedule not feasible at owner')
     check=_episode(field,parent.schedule,parent.origins,parent.history[:-1],parent.assumption_ids,
-                   {k:(b,p) for k,b,p in parent.claims},parent.relations,parent.lineage,parent.roster,parent.lifecycle)
+                   {k:(b,p) for k,b,p in parent.claims},parent.relations,parent.lineage,parent.roster,parent.lifecycle,parent.access_trace)
     require(check==parent,'forged parent material or historical projection')
     p=decode(proposal.packet)
     exact(p,'account carry retire additions new_resources claims trigger relations lineage'+(' lifecycle' if 'lifecycle' in p else ''))
@@ -460,7 +464,7 @@ def recipient(study,finding,episode,field,request,*,proposal,admitted,slice_ref,
             and episode.scope==field.scope==request.history_scope,
             'unadmitted or stale recipient correspondence')
     r=refine(study,finding,field,request,slice_ref=slice_ref,prefix=prefix,withdrawn=withdrawn)
-    contingent=bool(episode.prior_unresolved or episode.unresolved)
+    contingent=bool(episode.prior_unresolved or episode.unresolved or episode.access_contingent)
     return dict(reading=r, history=episode.history, modeled_assumptions=episode.assumption_ids,
                 historical_access_contingent=contingent,
                 usable_without_unresolved_history=False if contingent else r["usable_in_model"],

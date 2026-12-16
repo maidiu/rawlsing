@@ -91,13 +91,18 @@ def prepare(parent,field,proposal,plan,*,admitted,role_budget=4096,case_budget=4
         acts=[]
         law=tuple(sorted(grants.items()))
         receipt=digest((plan,law))
+        grades=tuple((k,'RECEIPT_SUPPORTED' if known[k] else
+                      'RECEIPT_DENIED' if any(after[c] is False for c in requirements[k]) else
+                      'HYPOTHETICAL_GRANTED' if grants[k] else 'HYPOTHETICAL_DENIED')
+                     for k in sorted(requirements))
+        trace=(base.scope,law,receipt,grades,tuple(sorted(digest(e) for e in plan.evidence)))
         for k,a in base.rules.items():
             v=False if not grants[k] else True if known[k] else None
             acts.append(replace(a,admitted=v,admission_known_at=base.scope[2],
                 source=a.source+':modeled-role-law:'+receipt,
                 **{n:dict(getattr(a,n)) for n in ('uses','yields','requires','burdens')}))
         f=Field(base.scope[0],base.scope[1]+':roles:'+receipt,base.scope[2],dict(base.initial),tuple(acts))
-        cases.append((law,f,claims,relations,lineage,receipt))
+        cases.append((law,f,claims,relations,lineage,receipt,trace))
     require(plan in admitted and all(b in admitted for b in plan.bindings)
             and all(e in admitted and e.answer in admitted for e in plan.evidence)
             and proposal in admitted and parent in admitted,'access admission revoked')
@@ -122,7 +127,7 @@ def advance(parent,field,proposals,*,admitted,access_plans,schedule_budget=4096,
         if family.state!='COMPLETE_BOUNDED_ROLE_ACCESS_FAMILY':
             return Advance(family.state,(),visited,tuple(held))
         life,roster,_,_,_,_,_=lifecycle(parent,field,decode(p.packet))
-        for law,f,claims,relations,lineage,receipt in family.cases:
+        for law,f,claims,relations,lineage,receipt,trace in family.cases:
             solver=z.Solver();solver.set(timeout=10000);solver.add(*f.solver.assertions())
             while True:
                 status=solver.check()
@@ -133,7 +138,7 @@ def advance(parent,field,proposals,*,admitted,access_plans,schedule_budget=4096,
                 chosen=tuple(sorted(k for k,v in f.choices.items() if z.is_true(m.eval(v,model_completion=True))))
                 solver.add(z.Or(*(v!=(k in chosen) for k,v in f.choices.items())))
                 e=_episode(f,chosen,parent.origins,parent.history,
-                    parent.assumption_ids+(receipt,key(p.packet)),claims,relations,lineage,roster,life)
+                    parent.assumption_ids+(receipt,key(p.packet)),claims,relations,lineage,roster,life,trace)
                 episodes.append((e,f))
     require(parent in admitted and all(p in admitted for p in proposals)
             and all(plan in admitted and all(b in admitted for b in plan.bindings)
