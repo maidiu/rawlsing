@@ -1,0 +1,36 @@
+--- a/C74_INTERPENETRATION.py
++++ b/C74_INTERPENETRATION.py
+@@ -116,21 +116,29 @@
+             raise DiscoveryHold('unbound cross-field compatibility relation')
+         if len(intent.compatibility)>budget:return Joined(intent,(),'UNSEARCHED')
+         combinations=iter(intent.compatibility)
++    # Each component choice is already admitted and constructed in this
++    # invocation. Normalize lazily once per component/local field identity;
++    # never share solver state or cache across requests. Keep original failure
++    # order for compatibility subsets and unvisited combinations.
++    normalized=[{} for _ in choices]
+     out=[]
+     for combination in combinations:
+         stock={};units={};acts={};origins=[];sources={};committed=set()
+-        for k,m,c in zip(combination,choices,intent.components):
++        for k,m,c,cache in zip(combination,choices,intent.components,normalized):
+             case,hist=m[k];f=case.field;origins.append((k,hist))
+-            st,us,rows,required=_normalized(f,c)
++            if k not in cache:
++                st,us,rows,required=_normalized(f,c)
++                cache[k]=(st,us,tuple((a,replace(a,source='')) for a in rows),required)
++            st,us,rows,required=cache[k]
+             for key,value in st.items():
+                 if key in stock and (stock[key]!=value or units[key]!=us[key]):
+                     raise DiscoveryHold('contradictory shared physical opening or unit')
+                 stock[key]=value;units[key]=us[key]
+-            for a in rows:
++            for a,bare in rows:
+                 # A shared concrete act occurs once, only with independently
+                 # admitted identity and exact operational agreement. Otherwise
+                 # an explicit constitutive reconciliation is necessary.
+-                key=a.key; bare=replace(a,source='')
++                key=a.key
+                 if key in acts and acts[key]!=bare:
+                     raise DiscoveryHold('conflicting shared activity definition')
+                 acts[key]=bare;sources.setdefault(key,[]).append(a.source)

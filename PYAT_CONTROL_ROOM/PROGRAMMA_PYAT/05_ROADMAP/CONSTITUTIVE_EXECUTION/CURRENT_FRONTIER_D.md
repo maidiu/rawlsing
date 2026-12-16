@@ -1,8 +1,11 @@
-# CURRENT FRONTIER D — R4.1 D35 historical transition economy
-2026-12-15 | D isolated lane only. [Immutable D32–34 frontier](https://github.com/maidiu/rawlsing/blob/e6c2e9c75aebba9ad9d044f64568dfb2b1eef9c8/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/CURRENT_FRONTIER_D.md) preserves D01–34 exact results, custody and adverse evidence. Last observed A common 5875c5b7454deaaebb412c011913b7edad68bdcd, A67 code 569e0498346d1706cc38031871987ab17edeb99e; C72 preimage confirmed. PRE-MAIN unchanged last verified.
+# CURRENT FRONTIER D — R4.1 D36–37 repeated construction economy
+2026-12-15 | isolated D lane. [Immutable D35 frontier](https://github.com/maidiu/rawlsing/blob/c7bd7c66b2e8f5019c02809799623c150a97a000/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/CURRENT_FRONTIER_D.md) preserves D01–35, exact receipts, adverse evidence and custody. Live common last verified 5875c5b7454deaaebb412c011913b7edad68bdcd, A67 code 569e0498346d1706cc38031871987ab17edeb99e; PRE-MAIN a75b49ea80fbcd4c50654b982efce18009090687 unchanged.
 
-## D35 — [historical transition economy](RETURNS/D/D35_HISTORICAL_TRANSITION_ECONOMY/README.md)
-Existing C72 owner fd93aad850ce85d6aacacc57e26f20c97b043883->ef4a8ea28c17c18e593f80acbc9481b7892694f3. 33 actual passes, exact output and attempted-pair budget preserved; 324-state x6 epoch history 7.15x median, all 324 complete histories retained. Initial invalid fixture failure preserved. No native or authority mutation.
+## D36 — [join normalization](RETURNS/D/D36_JOIN_NORMALIZATION_ECONOMY/README.md)
+C74 existing owner invocation-local normalized component reuse; 4 actual passes, 64 joined fields 128->16 normalizations, warmed alternating median ~1.04x, original all origins and independent solvers.
+
+## D37 — [constitution provenance](RETURNS/D/D37_CONSTITUTION_PROVENANCE_ECONOMY/README.md)
+C67 field_family/C69 compose existing owners; 13 actual passes, 324 constitutions x8 activities 4536->18 digest calls, 1.51x ordered median, same whole field identities. D34 C67 search patch disjoint and retained.
 
 ## Next
-Continue C74 repeated normalized component construction and combined actual A67+ receiving; no duplicate C owner. #1527 common receiving, B independent and C review, #1446 paired owner separate. HQ_CURRENTNESS_HOLD original source/world/actor grants, official package install, protected/paired receiving and exact mutable Drive/Library parity. No strategy change; C11 separate, FORGE/FF pause unchanged. No MINE-dependent action. TO YOU: ACTION NONE. MY STATE: CONTINUE.
+Joint candidate with D32/D34/D35/D36/D37 exact application and broader actual integrated evidence, no transitive accreditation. A common receiver #1527, C and B review, paired #1446 separate. HQ_CURRENTNESS_HOLD official dependencies, original source/world/actor rights, independent and protected/paired receiving and exact mutable Drive/Library parity. C11 and FORGE/FF unchanged, no strategy mutation or MINE-dependent action. TO YOU: ACTION NONE. MY STATE: CONTINUE.

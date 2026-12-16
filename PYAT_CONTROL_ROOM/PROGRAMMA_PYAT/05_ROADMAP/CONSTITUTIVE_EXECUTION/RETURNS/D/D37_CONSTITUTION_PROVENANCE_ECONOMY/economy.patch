@@ -1,0 +1,50 @@
+--- a/C67_MATERIAL_DISCOVERY.py
++++ b/C67_MATERIAL_DISCOVERY.py
+@@ -264,12 +264,20 @@
+                 or not set(dict(o.requires)) <= set(dict(schedule.stocks))
+                 or not all(_nat(v) for _, v in (*o.requires, *o.burdens))):
+             raise DiscoveryHold('unadmitted or invalid opportunity')
+-    out = []
++    # Source provenance depends on the exact admitted discovery and schedule,
++    # not on which compatible recipe is being compiled. Compute it once per
++    # opportunity, lazily in the same first-alternative order. No cross-call
++    # authorization/result cache and no reused Field solver.
++    out = []; source_prefix = None; sources = {}
+     for recipes in result.alternatives:
+         activities = []
+         for o in schedule.opportunities:
+             rules = [r for r in recipes if r.practice == o.practice]
+-            source = digest(result) + ':' + digest(schedule) + ':' + digest(o)
++            if o.key not in sources:
++                if source_prefix is None:
++                    source_prefix = digest(result) + ':' + digest(schedule) + ':'
++                sources[o.key] = source_prefix + digest(o)
++            source = sources[o.key]
+             activities.append(Activity(o.key, o.tick, o.parties, source,
+                 uses={r.resource:r.uses for r in rules if r.uses},
+                 yields={r.resource:r.yields for r in rules if r.yields},
+--- a/C69_CONTROL_CONSTITUTION.py
++++ b/C69_CONTROL_CONSTITUTION.py
+@@ -196,7 +196,10 @@
+     count=len(materials)
+     for d in unique: count*=len(d.alternatives)
+     if count>family_budget: return ControlledFamily(c,(),'UNSEARCHED')
+-    rows=[]
++    # The admission checks and material Field construction above still run
++    # for every invocation. Only exact provenance material is shared between
++    # alternatives; generated standing/grant identities remain unchanged.
++    rows=[]; binding_hashes={}; rule_hashes={}
+     for recipes,base in materials:
+         for selected in product(*(d.alternatives for d in unique)):
+             chosen=dict(zip(unique,selected))
+@@ -205,7 +208,9 @@
+                   ('uses','yields','requires','burdens')}) for k,a in base.rules.items()}
+             for b,rule in zip(c.gates,rules):
+                 key=b.opportunity; a=acts[key]
+-                tag='@C69:'+digest(b)+':'+digest(rule); token=tag+':standing'
++                if key not in binding_hashes:binding_hashes[key]=digest(b)
++                if rule not in rule_hashes:rule_hashes[rule]=digest(rule)
++                tag='@C69:'+binding_hashes[key]+':'+rule_hashes[rule]; token=tag+':standing' 
+                 if token in stocks: raise DiscoveryHold('reserved generated standing collision')
+                 stocks[token]=0
+                 for i,coalition in enumerate(rule.coalitions):
