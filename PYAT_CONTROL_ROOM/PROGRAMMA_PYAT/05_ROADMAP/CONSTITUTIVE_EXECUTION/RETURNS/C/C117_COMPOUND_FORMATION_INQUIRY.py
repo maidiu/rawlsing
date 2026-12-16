@@ -24,6 +24,7 @@ class JointProposal:
     associations: tuple = ()   # independent proposed Association rows, never admission
     conceptual: bool = False   # fresh optional B144 grammar
     conceptual_context: str = ''  # exact current local definition/diagnostic, not material warrant
+    model_response: str = ''  # exact bounded concept-bearing response, never a grant
 
 @dataclass(frozen=True)
 class ScopedAssociation:
@@ -112,12 +113,17 @@ def _prompt(cut,parent,field,discovery,signals,frozen,assessment,_material_conte
     return encode(payload),material_context
 
 
-def _verify_context_receipt(joint,prompt):
+def _verify_context_receipt(joint,prompt,*,allow_unattributed=False):
     """Check the prompt identity, not an assertion of authenticated model use."""
     from hashlib import sha256
     from B125_SEMANTIC_ORIGINATION import encode
     receipt=decode(joint.model_receipt)
     require(type(receipt) is dict,'invalid historical material model receipt')
+    if allow_unattributed and receipt.get('status')=='CALLBACK_RESPONSE_UNATTRIBUTED':
+        require(receipt.get('packet_sha256')==sha256(prompt.encode('utf-8')).hexdigest()
+                and receipt.get('empirical_authority') is False and receipt.get('world_write') is False,
+                'model receipt does not bind exact historical material prompt')
+        return
     descriptor=receipt.get('descriptor')
     require(type(descriptor) is dict
             and receipt.get('status')=='CANDIDATE_TEXT_RETURNED_NOT_EMPIRICAL_WARRANT'
@@ -126,6 +132,31 @@ def _verify_context_receipt(joint,prompt):
             and descriptor.get('packet_sha256')==sha256(prompt.encode('utf-8')).hexdigest()
             and receipt.get('request_sha256')==sha256(encode(descriptor).encode('utf-8')).hexdigest(),
             'model receipt does not bind exact historical material prompt')
+
+
+def _verify_concept_response(joint,parent,empirical,domains,signals,*,frozen):
+    """Replay the original concept-bearing callback response, not a new one.
+
+    Independent material/association admission still follows the existing
+    courts. A matching content hash is not authenticated model identity,
+    source permission, causal proof or material authority.
+    """
+    from hashlib import sha256
+    from B125_SEMANTIC_ORIGINATION import compile_rivals,decode_proposal
+    receipt=decode(joint.model_receipt)
+    raw=joint.model_response
+    require(type(raw) is str and raw and len(raw.encode('utf-8'))<=1000000
+            and type(receipt) is dict
+            and receipt.get('response_sha256')==sha256(raw.encode('utf-8')).hexdigest(),
+            'model receipt does not bind exact concept-bearing response')
+    packet=decode_proposal(raw,byte_cap=1000000)
+    exact(packet,('formations' if frozen else 'empirical formations')+
+                 (' associations' if joint.normalized else ''))
+    compiled=empirical if frozen else compile_rivals(packet['empirical'],domains,signals)
+    require(compiled==empirical,'changed concept-bearing scientific response')
+    rows=_compile_formations(parent,packet,compiled,normalized=joint.normalized,frozen=frozen)
+    require(rows==(joint.rivals,joint.formations,joint.associations),
+            'changed concept-bearing material response')
 
 
 def originate(study,parent,field,proposer,*,scan_budget=24,max_signals=12,bridge_budget=8,
@@ -240,9 +271,12 @@ def _originate(study,parent,field,proposer,*,scan_budget=24,max_signals=12,bridg
     rivals,formations,associations=_compile_formations(parent,packet,compiled,normalized=normalized,frozen=frozen is not None)
     require(read_cut(study)['cut']==cut['cut'],'changed empirical source during joint origination')
     joint=JointProposal(episode_id(parent),cut['cut'],canonical(compiled),canonical(discovery),tuple(rivals),scan_budget,max_signals,bridge_budget=bridge_budget,model_receipt=canonical(model_receipt),material_context=material_context,normalized=normalized,formations=formations,associations=associations,
-                        conceptual=conceptual,conceptual_context=encode(concept_context) if concept_context is not None else '')
-    if material_context or (frozen is not None and concept_context is not None and model_receipt is not None):
-        _verify_context_receipt(joint,prompt)
+                        conceptual=conceptual,conceptual_context=encode(concept_context) if concept_context is not None else '',
+                        model_response=raw if conceptual or concept_context is not None else '')
+    if material_context or joint.model_response:
+        _verify_context_receipt(joint,prompt,allow_unattributed=not bool(material_context))
+    if joint.model_response:
+        _verify_concept_response(joint,parent,compiled,cut['domains'],signals,frozen=frozen is not None)
     return joint
 
 @dataclass(frozen=True)
@@ -352,18 +386,23 @@ def screen(study,parent,field,joint,proposals,*,admitted,observations=(),
             'changed local conceptual definition or diagnostic context')
     a=adjudicate(study,empirical['rivals'],authorized_offers=authorized_offers,
                  cell_budget=cell_budget,timeout_ms=timeout_ms)
-    if _material_context is not None or (history is not None and concept_context is not None
-            and joint.model_receipt and decode(joint.model_receipt) is not None):
+    response_required=joint.conceptual or concept_context is not None
+    require(type(joint.model_response) is str and bool(joint.model_response)==response_required,
+            'missing or unexpected concept-bearing response')
+    if _material_context is not None or response_required:
         # C141 uses frozen science and exactly the original no-offer
         # assessment in its prompt. Later offers do not rewrite it.
-        require(origin.get('kind')=='FROZEN_CONTINUING_RESEARCH',
+        require(_material_context is None or frozen_origin,
                 'historical material context requires frozen scientific rivals')
         assessment=(a if not authorized_offers else adjudicate(study,empirical['rivals'],
-                    cell_budget=cell_budget,timeout_ms=timeout_ms))
-        prompt,context=_prompt(cut,parent,field,origin,signals,empirical,assessment,_material_context,
-                               joint.normalized,joint.conceptual,concept_context)
+                    cell_budget=cell_budget,timeout_ms=timeout_ms)) if frozen_origin else None
+        prompt,context=_prompt(cut,parent,field,origin,signals,empirical if frozen_origin else None,
+                               assessment,_material_context,joint.normalized,joint.conceptual,
+                               concept_context if frozen_origin else None)
         require(context==joint.material_context,'changed historical material prompt context')
-        _verify_context_receipt(joint,prompt)
+        _verify_context_receipt(joint,prompt,allow_unattributed=_material_context is None)
+    if response_required:
+        _verify_concept_response(joint,parent,empirical,cut['domains'],signals,frozen=frozen_origin)
     if access_plans is None:
         material=advance(parent,field,proposals,admitted=admitted,schedule_budget=schedule_budget)
     else:
