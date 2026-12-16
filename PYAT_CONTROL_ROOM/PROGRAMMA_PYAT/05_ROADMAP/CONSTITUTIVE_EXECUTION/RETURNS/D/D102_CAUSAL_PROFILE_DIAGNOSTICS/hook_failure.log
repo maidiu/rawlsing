@@ -1,0 +1,27 @@
+Traceback (most recent call last):
+  File "/tmp/d102/profile_causal.py", line 193, in <module>
+    if __name__=='__main__':sys.exit(main())
+                                     ~~~~^^
+  File "/tmp/d102/profile_causal.py", line 177, in main
+    if len(sys.argv)>1 and sys.argv[1]=='--trace-worker':return trace_worker(Path(sys.argv[2]),Path(sys.argv[3]),sys.argv[4:])
+                                                                ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/d102/profile_causal.py", line 135, in trace_worker
+    try:return int(pytest.main(['-q','-p','no:cacheprovider',*tests],plugins=[c]))
+                   ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/pyvenv/lib/python3.13/site-packages/_pytest/config/__init__.py", line 193, in main
+    config = _prepareconfig(new_args, plugins)
+  File "/opt/pyvenv/lib/python3.13/site-packages/_pytest/config/__init__.py", line 360, in _prepareconfig
+    pluginmanager.register(plugin)
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^
+  File "/opt/pyvenv/lib/python3.13/site-packages/_pytest/config/__init__.py", line 522, in register
+    plugin_name = super().register(plugin, name)
+  File "/opt/pyvenv/lib/python3.13/site-packages/pluggy/_manager.py", line 168, in register
+    self._verify_hook(hook, hookimpl)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/opt/pyvenv/lib/python3.13/site-packages/pluggy/_manager.py", line 343, in _verify_hook
+    raise PluginValidationError(
+    ...<5 lines>...
+    )
+pluggy._manager.PluginValidationError: Plugin '140089090327952' for hook 'pytest_runtest_logreport'
+hookimpl definition: pytest_runtest_logreport(r)
+Argument(s) {'r'} are declared in the hookimpl but can not be found in the hookspec

@@ -1,0 +1,28 @@
+test_overflow_and_original_error (__main__.Tests.test_overflow_and_original_error) ... ok
+test_pin_and_failure (__main__.Tests.test_pin_and_failure) ... FAIL
+test_real_graph (__main__.Tests.test_real_graph) ... ok
+test_real_subprocess_trace (__main__.Tests.test_real_subprocess_trace) ... FAIL
+test_timeout (__main__.Tests.test_timeout) ... ok
+
+======================================================================
+FAIL: test_pin_and_failure (__main__.Tests.test_pin_and_failure)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/d102/test_D102.py", line 71, in test_pin_and_failure
+    self.assertTrue(any(x['outcome']=='failed' for x in json.loads((out/'phases.json').read_text())))
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_real_subprocess_trace (__main__.Tests.test_real_subprocess_trace)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/d102/test_D102.py", line 47, in test_real_subprocess_trace
+    out=base/'result';self.assertEqual(c.trace_run(root,sha,'fixture',out,[],['test_fixture.py::test_publish'],30),0)
+                      ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0
+
+----------------------------------------------------------------------
+Ran 5 tests in 4.498s
+
+FAILED (failures=2)
