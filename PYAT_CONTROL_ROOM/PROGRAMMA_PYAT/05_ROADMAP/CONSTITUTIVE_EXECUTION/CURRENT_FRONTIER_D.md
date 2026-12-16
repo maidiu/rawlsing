@@ -1,4 +1,4 @@
-# CURRENT FRONTIER D — R4.1 D67–77 material and scientific economy
+# CURRENT FRONTIER D — R4.1 D67–78 material and scientific economy
 2026-12-15 | isolated D lane. [Immutable D63–66 frontier](https://github.com/maidiu/rawlsing/blob/b9077b1d715d0f33beee4d4dd31b70a476a2cd9a/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/CURRENT_FRONTIER_D.md) conserves D01–66 and all adverse results.
 
 ## [D67_JOINT_WITHDRAWAL_ECONOMY](RETURNS/D/D67_JOINT_WITHDRAWAL_ECONOMY/README.md)
@@ -33,5 +33,8 @@ D74 C105 exact preimage 212ff814e6a95b27d6839d93a21f5faa3fba60fd -> 4d27ad28c65b
 
 ## [D77_RECONSTRUCTION_AUDIT_ECONOMY](RETURNS/D/D77_RECONSTRUCTION_AUDIT_ECONOMY/README.md)
 C108 exact preimage 8034f16b01818e6bf4c2b10151b2769e3052e48b -> bbc0f32158f4acee7cf5872f2255154e3fab86dc. Exact outcome-local schedule indexing in _audit; original contraction, support and physical consequence checks retained. 240 differential/oracle cases, seven malformed cases rejected, empty group parity. 1800 schedules/12 laws/43200 memberships, 3 trials median 1.501508->.018227s. Actual excerpt execution; full staged historical reconstruction/installed consumer NOT_RUN. A/C receiving pending.
+
+## [D78_ADDITIVE_EVIDENCE_ECONOMY](RETURNS/D/D78_ADDITIVE_EVIDENCE_ECONOMY/README.md)
+C109 preimage 42633dedb6b8d52ddf63e769e146044bf826c4b6 -> a9a52eedb4344cbdb0b7cd957cb3c594795239e0. Exact ordered evidence multiset (unhashable fallback), D77-style schedule indices, per-law cube normalization. Executed exact excerpts and A95 Bound declarations: 500 evidence, 300 material-law, 300 cube comparisons; nine invalid cases held. Three trials each: 6000 reversed bounds 6.245184->.021299s; 1800 schedules/12->6 laws .808882->.009635s; 6144 grant cubes/12 512-cell laws .629594->.014534s. Full staged/installed C109 NOT_RUN. A95 native union proposal separate, C109 peer observed; A/C receiving pending.
 
 Next: A exact-preimage common receiving, installed/adverse integration and B/C distinct review; continue from latest A cut. HQ_CURRENTNESS_HOLD official/native/original/world/actor rights, protected/paired/independent receiving, full mirror parity and external session exclusivity not independently attested. No C11/native/strategy change, FORGE/FF pause. TO YOU: ACTION NONE. MY STATE: CONTINUE.
