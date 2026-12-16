@@ -4,4 +4,6 @@ A98 receives C103–110 and D68–78: conditional material/cohort support, discr
 
 [Receipt](RETURNS/A/A98_CONDITIONAL_REGENERATION_CONVERGENCE.md) · [Native overlay](RETURNS/A/A98_NATIVE_UNION_OVERLAY_PROPOSAL.json) · [Paired proposal](RETURNS/A/A98_PAIRED_RECEIVING_PROPOSAL.json).
 
-Next: regenerate exact successor lock; execute integrated official local runtime (especially C103–110 staged owner path and custody), receive B78–120, G4 owner decision. Mirror parity held.
+Exact successor lock: 604/604 payload Git blobs match the prospective union tree; [lock](RETURNS/A/A98_NATIVE_UNION_SOURCE_LOCK.json). No successor wheel execution.
+
+Next: execute integrated official local runtime (especially C103–110 staged owner path and custody), receive B78–120, G4 owner decision. Mirror parity held.

@@ -3662,7 +3662,7 @@
     "exact_section": "[tool.setuptools.package-data]\nrawlsing_next = [\n  \"fiabc_succession_governing_profile.json\",\n  \"fiabc_succession_manifest_schema.json\",\n  \"runtime/ee_p2x/*.json\",\n  \"tests/*.proof.json\",\n  \"tests/fixtures/*.json\",\n  \"tests/historical/*.txt\",\n]\n",
     "scope": "OWNER_DECISION_REQUIRED__DO_NOT_CHANGE_DETACHED_PACKAGE"
   },
-  "union_source_lock": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/A97_NATIVE_UNION_SOURCE_LOCK.json",
+  "union_source_lock": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/A98_NATIVE_UNION_SOURCE_LOCK.json",
   "union_payload_counts": {
     "python": 577,
     "package_data": 27,
@@ -3840,8 +3840,8 @@
     "test_C109_EMPIRICAL_REGENERATION.py",
     "test_C110_JOINT_REGENERATION.py"
   ],
-  "remaining": "Owner decision and regenerated successor lock; execute actual full joined runtime. No source rights.",
-  "union_source_lock_status": "A97_HISTORICAL_ONLY__REGENERATE_0_0_98_LOCK",
+  "remaining": "Owner decision and actual successor wheel build/install/courts against A98 exact lock; no source rights.",
+  "union_source_lock_status": "604/604_PAYLOAD_GIT_BLOBS_MATCH_PROSPECTIVE_TREE__SUCCESSOR_WHEEL_NOT_RUN",
   "prior_tested_union_tree": "40bff6aca4725fc51280820763e8509e76ee4f7c",
   "successor_union_verifier": "https://github.com/maidiu/rawlsing/blob/e4b35914cbcb240fcc13f3f7e7dccb331406665b/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/A96_NATIVE_UNION_VERIFIER/union_verify.py",
   "changed_payload_from_A95": [
@@ -3881,7 +3881,7 @@
       "after": "a497296520214456354a8fd568e8c7ed4b5eb6b1"
     }
   ],
-  "verified_union_payload_git_blobs": null,
+  "verified_union_payload_git_blobs": 604,
   "changed_payload_from_A97": [
     {
       "path": "B67_PARTIAL_TRANSFER.py",
