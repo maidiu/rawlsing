@@ -6,12 +6,14 @@ from fractions import Fraction as F
 from collections import Counter
 from itertools import product
 from types import ModuleType, SimpleNamespace as N
+import hashlib
 import sys
 import pytest
 from mastra.field import Field,Activity,Record
 from mastra.families import Basis,Bound,Event,match,Held
 from mastra.participation import Correspondence,Participation
 from mastra import recipient as r
+from rawlsing_next.pre553_empirical_objects import ExactRef
 from exposure import Exposure
 from C26_INTERPENETRATION import Binding,Conjunction
 from C30_JOINED_READER import assemble
@@ -25,7 +27,9 @@ class Packet:
 
 
 def fixture(monkeypatch, aligned=True,recorded=False):
-    axes=tuple('XWAB'); ref=tuple('xwab'); counts=Counter()
+    axes=tuple('XWAB')
+    ref=tuple(ExactRef('TEST_TARGET',k,hashlib.sha256(k.encode()).hexdigest()) for k in 'xwab')
+    counts=Counter()
     for a in ('0','1'):
         b=a if aligned else str(1-int(a))
         counts[('0','0',a,b)]=2
@@ -43,7 +47,8 @@ def fixture(monkeypatch, aligned=True,recorded=False):
                 if all(row[ref.index(k)]==v for k,v in given.items()):
                     c[tuple(row[ref.index(k)] for k in out)]+=n
             total=sum(c.values())
-            return Packet((tuple(out),tuple(sorted(given.items()))),dict(state='OBSERVED_FULL_CASE_SUPPORT' if total else 'NO_OBSERVED_PREFIX',raw_selected_full_case_n=total,complete_output_cells=[dict(output_states=list(v),raw_count=n) for v,n in c.items()]))
+            ordered=tuple(sorted(given.items(),key=lambda item:item[0].key))
+            return Packet((tuple(out),ordered),dict(state='OBSERVED_FULL_CASE_SUPPORT' if total else 'NO_OBSERVED_PREFIX',raw_selected_full_case_n=total,complete_output_cells=[dict(output_states=list(v),raw_count=n) for v,n in c.items()]))
         def read_s04(self,q,conditioner_index):return N(first_consumer=N(execution='generated',knowledge=N(ref='k')))
     class Study:
         basis=Basis('generated','period','raw','same members',('four',4))
@@ -64,7 +69,7 @@ def fixture(monkeypatch, aligned=True,recorded=False):
     def path(**kw):calls['path']+=1;return tuple(kw['starting_conditions'].values())
     def c6(**kw):
         calls['assembly']+=1;v=kw['path'];n=dict(rows)[v]
-        return Packet((kw['entrance'],v),dict(entrance=kw['entrance'],scenario_slot_not_actor_id=kw['slot'].strip(),min_disclosure_cell_n=kw['min_disclosure_cell_n'],conditioned_raw_n_if_disclosable=n,source_states_conditioning=[dict(axis=i,exact_state=x) for i,x in enumerate(v)],whole_case_state='SOURCEFREE_CELL_PROPOSAL_ONLY__NO_PERSON',hypothetical_joint_configuration=[dict(source_dimension=i,target_ref=k,candidate_state=x) for i,(k,x) in enumerate(zip(ref,v))],original_selected_cell_n_if_disclosable=n,original_data_usable=False,world_or_actor_issuer=None,actor_state_transition=None))
+        return Packet((kw['entrance'],v),dict(entrance=kw['entrance'],scenario_slot_not_actor_id=kw['slot'].strip(),min_disclosure_cell_n=kw['min_disclosure_cell_n'],conditioned_raw_n_if_disclosable=n,source_states_conditioning=[dict(axis=i,exact_state=x) for i,x in enumerate(v)],whole_case_state='SOURCEFREE_CELL_PROPOSAL_ONLY__NO_PERSON',hypothetical_joint_configuration=[dict(source_dimension=i,target_ref=k.as_dict(),candidate_state=x) for i,(k,x) in enumerate(zip(ref,v))],original_selected_cell_n_if_disclosable=n,original_data_usable=False,world_or_actor_issuer=None,actor_state_transition=None))
     monkeypatch.setattr(r,'run_v3_sourcefree_context_path',path,raising=False)
     monkeypatch.setattr(r,'assemble_c6_contextual_entrance',c6,raising=False)
     seam=ModuleType('rawlsing_next.pre553_c6_seam_contextual_entrances');seam.ENTRY_PARENT='parent';seam.ENTRY_NADIA='nadia';seam.HELD_WORLD_STATE='held';seam.as_nonissuing_world_conditioned_prefix=lambda **kw:N(step={'state':'held','cells':[]})
@@ -95,7 +100,7 @@ def fixture(monkeypatch, aligned=True,recorded=False):
     binding=ProfileBinding(r.Situated('p',joined.field.scope,'q','explicit generated source link',('0','0'),('apply',)),'apply','independently admitted prospective same-bearer premise')
     admitted=(joined.history.record,*joined.history.exposures,joined.correspondence,binding)
     def read(**kw):
-        return read_profile(s,finding,Prepared(joined),kw.pop('binding',binding),{'application':(('apply',),)},minimum=1,admitted=kw.pop('admitted',admitted),slice_ref=(('a','b'),(('w','0'),('x','0'))),entrance=kw.pop('entrance','parent'),slot='test',seed=0,interventions=((),('provider',)),**kw)
+        return read_profile(s,finding,Prepared(joined),kw.pop('binding',binding),{'application':(('apply',),)},minimum=1,admitted=kw.pop('admitted',admitted),slice_ref=(ref[2:],((ref[1],'0'),(ref[0],'0'))),entrance=kw.pop('entrance','parent'),slot='test',seed=0,interventions=((),('provider',)),**kw)
     return N(s=s,joined=joined,read=read,admitted=admitted,binding=binding,calls=calls)
 
 

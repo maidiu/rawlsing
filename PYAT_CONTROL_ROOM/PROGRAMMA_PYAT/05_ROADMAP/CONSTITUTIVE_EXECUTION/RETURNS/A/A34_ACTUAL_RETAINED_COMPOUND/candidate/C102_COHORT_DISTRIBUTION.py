@@ -192,3 +192,88 @@ def read(study, request, *, admitted, join_limits=None, schedule_budget=4096,
             raise DiscoveryHold('exact distribution contradicts common cohort threshold owner')
     state, packages, unresolved = _inquiry(laws, i.offers, pair_budget, package_budget, minimal_hits)
     return finish(state, laws, packages, unresolved)
+
+
+def _same_inquiry(current, expected):
+    """Compare one complete bounded inquiry independent of witness order."""
+    from collections import Counter
+    return (type(current) is Reading and type(expected) is Reading
+            and current.request == expected.request
+            and current.material == expected.material
+            and current.labels == expected.labels
+            and len(current.laws) == len(expected.laws)
+            and Counter(current.laws) == Counter(expected.laws)
+            and current.packages == expected.packages
+            and current.unresolved_pair == expected.unresolved_pair
+            and current.checks == expected.checks
+            and current.state == expected.state
+            and current.selected is None and current.probability is None)
+
+
+def receive_offer(study, request, expected, offer, *, admitted, issuer=None,
+                  jobs=0, **limits):
+    """Acquire one admitted material-outcome discriminant through Study.
+
+    Mirrors the C80 custody pattern: replay the complete prior inquiry before
+    dispatch, bind the exact admitted offer and source, prefer retained
+    evidence, and verify the owner after-state. No source issuer is created;
+    no revised comparison is automatically admitted.
+    """
+    from C67_MATERIAL_DISCOVERY import DiscoveryHold
+    from C80_COMMON_COHORT_CONTRAST import AcquisitionOffer, AcquisitionReceipt
+    from mastra.inquiry import Study
+    from mastra.rivals import _receive
+    from C35_TARGET_FAMILY import capture
+    if (type(study) is not Study or type(request) is not Request
+            or type(expected) is not Reading or expected.request != request
+            or type(offer) is not AcquisitionOffer
+            or request not in admitted or expected not in admitted
+            or offer not in admitted or not offer.warrant
+            or type(jobs) is not int or jobs not in (0, 1)
+            or (issuer is not None and not callable(issuer))
+            or expected.state != 'COMPLETE_BOUNDED_COHORT_DISTRIBUTION'
+            or not expected.packages or not expected.laws
+            or not offer.focus or type(offer.focus) is not tuple
+            or type(offer.request) is not tuple
+            or not any(offer.focus in package for package in expected.packages)
+            or not set(offer.focus) <= set(offer.request)):
+        raise DiscoveryHold('unadmitted or invalid cohort distribution acquisition offer')
+    study._roles(offer.request)
+    if offer.request in study.panels:
+        raise DiscoveryHold('cohort distribution acquisition already retained')
+    current = read(study, request, admitted=admitted, **limits)
+    if not _same_inquiry(current, expected):
+        raise DiscoveryHold('changed cohort distribution inquiry')
+    prior = capture(study)
+    if prior != request.comparison.prepared.intent.snapshot:
+        raise DiscoveryHold('changed cohort distribution evidence')
+    refs, meanings = dict(study.refs), dict(study.meanings)
+    positions, basis_ref = study.positions, study.basis_ref
+    panels = dict(study.panels)
+    calls, products, cold = study.calls, tuple(study.acquired), study.cold
+    admission_before = tuple(admitted)
+    received, fresh = _receive(study, offer.request, issuer if jobs else None)
+    if (study.cold is not cold or study.basis_ref != basis_ref
+            or study.refs != refs or study.meanings != meanings
+            or study.positions != positions
+            or any(study.panels.get(k) != p for k, p in panels.items())
+            or study.calls != calls + fresh
+            or len(study.acquired) != len(products) + fresh
+            or any(p is not q for p, q in zip(products, study.acquired))):
+        raise DiscoveryHold('changed Study custody during cohort acquisition')
+    after = capture(study)
+    if (tuple(admitted) != admission_before
+            or after.basis != prior.basis or after.axes != prior.axes
+            or after.bounds[:len(prior.bounds)] != prior.bounds):
+        raise DiscoveryHold('changed admitted evidence during cohort acquisition')
+    if not received:
+        if fresh or after != prior or study.panels != panels:
+            raise DiscoveryHold('unexpected unreceived cohort evidence')
+        return AcquisitionReceipt(expected, offer, 'NO_ISSUER_OR_BUDGET',
+                                  prior, None, None, 0)
+    panel = study.panels.get(offer.request)
+    if (panel is None or set(study.panels) != set(panels) | {offer.request}
+            or after == prior or fresh > jobs):
+        raise DiscoveryHold('incomplete cohort distribution acquisition')
+    return AcquisitionReceipt(expected, offer, 'RETAINED_CONSEQUENCE_EVIDENCE',
+                              after, panel.receipt.ref, panel.product_root, fresh)

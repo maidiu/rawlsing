@@ -73,6 +73,8 @@ def _read_native_csv(path):
         if any("\x00" in k for k in header):
             raise ValueError("native CSV NUL")
         keys = tuple(k for k in _CSV_LINK_KEYS if k in header)
+        positions = tuple(header.index(k) for k in keys)
+        lexical = []
         count = 0
         for row in reader:
             if not row:
@@ -81,24 +83,26 @@ def _read_native_csv(path):
                 raise ValueError("native CSV row width")
             if any("\x00" in v for v in row):
                 raise ValueError("native CSV NUL")
+            lexical.append(tuple(row[i] for i in positions))
             count += 1
     frame = pd.read_csv(path, converters={k: str for k in keys}, index_col=False)
     if list(frame.columns) != header or len(frame) != count or not frame.index.equals(pd.RangeIndex(count)):
         raise ValueError("native CSV record identity differs from parser")
-    positions = tuple((k, header.index(k)) for k in keys)
-    if positions:
-        with path.open(newline="", encoding="utf-8-sig") as handle:
-            reader = csv.reader(handle, strict=True)
-            next(reader)
-            expected = (tuple(row[i] for _, i in positions) for row in reader if row)
-            actual = frame[list(keys)].itertuples(index=False, name=None)
-            if any(a != b for a, b in zip(expected, actual, strict=True)):
-                raise ValueError("native CSV linkage differs from parser")
-    for key in keys:
-        # Explicit object storage prevents nullable integers being coerced
-        # to binary64 even after exact conversion from their source tokens.
-        frame[key] = pd.Series((_linkage_token(v) for v in frame[key]),
-                               index=frame.index, dtype=object)
+    if keys:
+        # Parse linkage tokens directly from the validated lexical rows.
+        # Pandas 3 applies default NA inference inside converters, turning
+        # the literal token NA into missing and empty cells into NaN; exact
+        # source tokens must not be lost before _linkage_token conversion.
+        expected = tuple(tuple(_linkage_token(token) for token in row) for row in lexical)
+        for index, key in enumerate(keys):
+            # Explicit object storage prevents nullable integers being coerced
+            # to binary64 even after exact conversion from their source tokens.
+            frame[key] = pd.Series((row[index] for row in expected),
+                                   index=frame.index, dtype=object)
+        actual = tuple(tuple(v for v in row)
+                       for row in frame[list(keys)].itertuples(index=False, name=None))
+        if actual != expected:
+            raise ValueError("native CSV linkage differs from parser")
     return frame
 
 

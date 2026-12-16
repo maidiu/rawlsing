@@ -20,9 +20,14 @@ def inputs(query='query',receipt='receipt',sl='slice'):
 def controlled(monkeypatch):
     import mastra
     from mastra.families import Held
+    import importlib.util
     path=Path(__file__).parent/'_owner'/'refine_many.py'
     if not path.exists():path=Path(__file__).with_name('refine_many.py')
-    if not path.exists():pytest.skip('incumbent shared reader source unavailable')
+    if not path.exists():
+        spec=importlib.util.find_spec('refine_many')
+        if spec is None or spec.origin is None:
+            pytest.skip('incumbent shared reader source unavailable')
+        path=Path(spec.origin)
     calls=[];study=SimpleNamespace(calls=0,positions=('G','L'),refs={k:k for k in 'GLAB'},meanings={k:k for k in 'GLAB'},revoked=False)
     finding=SimpleNamespace(question=SimpleNamespace(axes=tuple('GLAB')),receipt=SimpleNamespace(ref='receipt'))
     r=ModuleType('mastra.recipient');r.Situated=Situated;r.Held=Held

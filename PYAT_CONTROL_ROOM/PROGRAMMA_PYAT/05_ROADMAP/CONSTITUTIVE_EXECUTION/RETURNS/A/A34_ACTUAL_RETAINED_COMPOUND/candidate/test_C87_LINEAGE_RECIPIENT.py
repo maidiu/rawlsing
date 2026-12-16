@@ -22,9 +22,14 @@ def test_lineage_family_retained_boundary(tmp_path,monkeypatch):
     from mastra.families import Held
     # Exact incumbent shared-reader source, no replacement Field. The
     # source resolution and one empirical refine are controlled fixtures.
+    import importlib.util
     paths=(Path(__file__).with_name('refine_many.py'),Path(__file__).parent/'_owner'/'refine_many.py')
     path=next((x for x in paths if x.exists()),None)
-    if path is None: pytest.skip('incumbent shared reader source unavailable')
+    if path is None:
+        spec=importlib.util.find_spec('refine_many')
+        if spec is None or spec.origin is None:
+            pytest.skip('incumbent shared reader source unavailable')
+        path=Path(spec.origin)
     calls=[]
     study=SimpleNamespace(calls=0,positions=('G','L'),refs={k:k for k in 'GLAB'},meanings={k:k for k in 'GLAB'},revoked=False)
     finding=SimpleNamespace(question=SimpleNamespace(axes=tuple('GLAB')),receipt=SimpleNamespace(ref='receipt'))
