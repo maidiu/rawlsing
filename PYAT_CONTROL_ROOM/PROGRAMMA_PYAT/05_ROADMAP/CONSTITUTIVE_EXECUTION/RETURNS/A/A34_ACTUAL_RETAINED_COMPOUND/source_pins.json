@@ -1114,6 +1114,16 @@
     },
     "conftest": "4bf0868929b6f4d35827a6ab91a17d9bf92c6f3f",
     "runner": "2dd13864bef66f085a1aa3b0fb35412b9892a34d",
-    "scope": "test-only baseline closure; official runner uses actual candidate and official bindings; no alternate z3 in production; NOT_RUN"
+    "scope": "test-only baseline closure; official runner uses actual candidate and official bindings; no alternate z3 in production; NOT_RUN",
+    "controlled_execution": {
+      "runner": "2dd13864bef66f085a1aa3b0fb35412b9892a34d",
+      "test": "5c26cb05008c71670cb6e930684693edf6982175",
+      "command": "pytest -q test_runner.py",
+      "passed": 6,
+      "failed": 0,
+      "seconds": 0.05,
+      "grade": "EXACT_RUNNER_CONTROLLED_LOCAL_FILES_ONLY",
+      "actual_output": "...... [100%]\\n6 passed in 0.05s"
+    }
   }
 }
