@@ -70,3 +70,5 @@ C92–95 joint history receipt, situated opportunity, multistage reproductive co
 
 ## A79
 Actual MASTRA institutional replay equality failure in A78 broad replay repaired in incumbent Field._result: canonical guaranteed-first route order, without asserting unsearched routes. Five distinct exact tests pass for each of three hash seeds; prior adverse replay retained. Version 0.0.79.
+
+A81: B70–75 exact numerical modules and courts; incumbent Study training-only freeze, target frame and eligible-count validation, modeled policy certificate and verification, before/after exact live evidence. 24 actual passes 2.92s at exact affected sources. Complete-case route only; no partial-response issuance or native authority. Package 0.0.81, combined install not yet executed.

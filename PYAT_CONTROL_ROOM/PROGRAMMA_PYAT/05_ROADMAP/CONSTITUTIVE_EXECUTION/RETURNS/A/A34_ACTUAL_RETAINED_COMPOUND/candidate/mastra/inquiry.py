@@ -497,6 +497,63 @@ class Study:
             raise Held("changed frozen comparison evidence")
         return tuple(results)
 
+    def plan_frozen_scientific_inquiry(self, panel, frame, targets, features, blocks, domains, *,
+                                      target_study, target_panel, target_frame, mapping,
+                                      discovery_options, inquiry_options, rival_options=None,
+                                      certificate_limits=None):
+        """Training-only discovery, exact retained target inquiry and proof replay.
+
+        This uses the B70–75 numerical owners. Retained panels here are fully
+        observed; partial-response acquisition still requires an independently
+        qualified ingress. A certificate establishes the modeled decision, not
+        original source or measurement authority, or scientific causal truth.
+        """
+        from B66_FROZEN_TRANSFER import freeze
+        from B74_DISCOVERY_TO_INQUIRY import rivals
+        from B73_ADAPTIVE_JOINT_POLICY import policy
+        from B75_POLICY_CERTIFICATES import certify, verify
+        if (type(target_study) is not Study or target_study is self
+                or target_study.basis_ref == self.basis_ref):
+            raise Held("distinct retained basis required for frozen comparison")
+        panel, target_panel = tuple(panel), tuple(target_panel)
+        source_pin, source_rows = self._scientific_panel(panel)
+        if frame != source_pin[0].content_hash:
+            raise Held("source frame does not identify retained answer")
+        frozen, discovery = freeze(frame, source_rows, panel, targets, features,
+                                   blocks, domains, **discovery_options)
+        nominations = rivals(frozen, **(rival_options or {}))
+        target_pin, target_rows = target_study._scientific_panel(target_panel)
+        if target_frame != target_pin[0].content_hash:
+            raise Held("target frame does not identify retained answer")
+        plan = certificate = None
+        if nominations["status"] == "GENERATED":
+            options = dict(inquiry_options)
+            # The caller cannot replace the observed eligible denominator.
+            if "eligible_n" in options:
+                raise ValueError("eligible count belongs to retained owner")
+            options["eligible_n"] = sum(n for _, n in target_rows)
+            args = (frozen, target_frame, target_rows, target_panel, mapping,
+                    nominations["rivals"])
+            plan = policy(*args, **options)
+            if plan["root"]["guaranteed"]:
+                proof_options = {k: options[k] for k in
+                                 ("eligible_n", "field_costs", "sizes", "max_order")}
+                proof_options.update(depth=plan["depth"], goal=plan["goal"],
+                                     cost_cap=options.get("cost_cap"))
+                if certificate_limits is not None:
+                    proof_options["limits"] = certificate_limits
+                certificate = certify(plan, *args, **proof_options)
+                if (certificate["status"] == "CERTIFIED"
+                        and not verify(certificate, *args, **proof_options)):
+                    raise Held("frozen scientific policy proof did not replay")
+        if (self._scientific_panel(panel) != (source_pin, source_rows)
+                or target_study._scientific_panel(target_panel) != (target_pin, target_rows)):
+            raise Held("changed frozen comparison evidence")
+        return dict(source_pin=source_pin, target_pin=target_pin, frozen=frozen,
+                    discovery=discovery, rivals=nominations, inquiry=plan,
+                    certificate=certificate,
+                    grade="RETAINED_COMPLETE_CASE_MODELED_INQUIRY_NOT_ISSUANCE")
+
     def pursue_context(self, *, budget, max_order, rounds, focus=None,
                        authorized_offers=(), issuer=None, jobs=0,
                        offer_budget=32, cell_budget=65536, timeout_ms=10000,

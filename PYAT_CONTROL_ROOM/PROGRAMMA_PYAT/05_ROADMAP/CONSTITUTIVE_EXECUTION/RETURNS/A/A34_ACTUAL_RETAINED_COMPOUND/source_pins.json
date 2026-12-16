@@ -1396,5 +1396,77 @@
     },
     "repair": "Canonical order within guaranteed and contingent classes at Field._result; keep state, cuts, completeness and selected partial-set semantics unchanged; no replacement authority",
     "tests": "5 passed 9 deselected each PYTHONHASHSEED=0,1,7 with exact upstream Z3 4.13.3 binding; 15 invocations, 5 distinct tests"
+  },
+  "a81_receiving": {
+    "B": "a0e86eb70a1caf3c5dacd703662e18f35e48f3f2",
+    "changes": {
+      "B70_EXCLUSION_CERTIFICATES.py": {
+        "from": null,
+        "to": "d5b2f80966963f65ea24ddabdb2f070a0feb4141"
+      },
+      "B71_JOINT_INQUIRY.py": {
+        "from": null,
+        "to": "d95504cfb3a44d23af882559de9fb088b5ce18d8"
+      },
+      "B72_MEASUREMENT_ORIGINATION.py": {
+        "from": null,
+        "to": "a838ead1694ebd83f18482f54da0361009cc510f"
+      },
+      "B73_ADAPTIVE_JOINT_POLICY.py": {
+        "from": null,
+        "to": "8971f46b99f85eab8db6ec87e752cea960c76711"
+      },
+      "B74_DISCOVERY_TO_INQUIRY.py": {
+        "from": null,
+        "to": "3915822ce40a4c2d759e14cbbc792bd6e18ca2a4"
+      },
+      "B75_POLICY_CERTIFICATES.py": {
+        "from": null,
+        "to": "a6933a5cf95368a0426e6900e77cf60ad408dc73"
+      },
+      "test_B70_EXCLUSION_CERTIFICATES.py": {
+        "from": null,
+        "to": "c77f1b979446a47583f9b820735e879490c779bb"
+      },
+      "test_B71_JOINT_INQUIRY.py": {
+        "from": null,
+        "to": "d241600f8df50e13a28566a27ce0569cfe148444"
+      },
+      "test_B72_MEASUREMENT_ORIGINATION.py": {
+        "from": null,
+        "to": "9a41deb63cd6b83ff7d6d7702836f8e3b1997a61"
+      },
+      "test_B73_ADAPTIVE_JOINT_POLICY.py": {
+        "from": null,
+        "to": "af10bacb530ad235fd3709cfb7a83158fe524fc7"
+      },
+      "test_B74_DISCOVERY_TO_INQUIRY.py": {
+        "from": null,
+        "to": "635a7a98a2ac3d37a4fcf3e2db88b8dbfb8c80ba"
+      },
+      "test_B75_POLICY_CERTIFICATES.py": {
+        "from": null,
+        "to": "d6082618e8bc0d15bc44ef10005ba9cebae05b29"
+      },
+      "mastra/inquiry.py": {
+        "from": "de11ee0a9183b2ac7bad22a3dd46f6110fed5c2c",
+        "to": "d2209e66dbc85f7bc3cdd34e29b73e4619664176"
+      },
+      "test_A81_RETAINED_POLICY.py": {
+        "from": null,
+        "to": "8f9ccce2a412ef94a1fec401f84c09767e7913d4"
+      },
+      "pyproject.toml": {
+        "from": "6d50a7a145706069f581261456b952a10dc2c607",
+        "to": "5fd6bca00702fcb002dffa07b67c9c2c95c42484"
+      }
+    },
+    "actual": {
+      "command": "PYTHONPATH=/tmp/cei_a75/z3up/src/api/python python -m pytest -q test_B7[0-5]*py test_A81_RETAINED_POLICY.py --tb=short",
+      "passed": 24,
+      "seconds": 2.92,
+      "scope": "exact new B70–75 + actual retained complete-case Study, upstream solver; combined full suite not run"
+    },
+    "limitations": "Partial-response acquisition remains separately qualified; no issuance, source or semantic authority."
   }
 }
