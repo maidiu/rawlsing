@@ -56,6 +56,8 @@ def relation_dependencies(relation):
     if type(p) is Prepared:return (relation,*dependencies(p))
     from C90_JOINT_TRAJECTORIES import Prepared as Trajectories, dependencies as trajectory_dependencies
     if type(p) is Trajectories:return (relation,*trajectory_dependencies(p))
+    from C92_JOINT_HISTORY_REVISION import Revision, dependencies as revision_dependencies
+    if type(p) is Revision:return (relation,*revision_dependencies(p))
     raise DiscoveryHold('invalid joint compatibility derivation')
 
 
@@ -160,8 +162,10 @@ def receive(p,*,admitted,warrant,history_limits=None,constitution_limits=None,li
 def verify(relation,components,domains,*,admitted):
     p=relation.derivation
     if type(p) is not Prepared:
-        from C90_JOINT_TRAJECTORIES import verify as verify_trajectories
-        return verify_trajectories(relation,components,domains,admitted=admitted)
+        from C90_JOINT_TRAJECTORIES import Prepared as Trajectories, verify as verify_trajectories
+        if type(p) is Trajectories:return verify_trajectories(relation,components,domains,admitted=admitted)
+        from C92_JOINT_HISTORY_REVISION import verify as verify_revision
+        return verify_revision(relation,components,domains,admitted=admitted)
     if (type(p) is not Prepared or p.state!='COMPLETE_BOUNDED_JOINT_SUPPORT' or p.search.components!=components
             or p.domains!=domains or p.rows!=relation.rows or any(x not in admitted for x in dependencies(p))
             or _search(p.search,domains,admitted=admitted,node_budget=p.node_budget,row_budget=p.row_budget)!=p):
