@@ -1,0 +1,88 @@
+"""Generated-only retained S04 -> reciprocal discovery -> dated comparison.
+
+The two source products are reused as calibration of two separately modeled
+historical alternatives; they are not observations of successive real dates.
+Only the hypothetical practice correspondence changes. No respondent join,
+production authority, or observed historical practice is asserted.
+"""
+from dataclasses import replace
+import pytest
+from test_D17_native_target_family import source, premise, relation_bundle
+from rawlsing_next.pre553_empirical_objects import canonical_json
+from rawlsing_next.pre553_source_relations import (
+    SourceRelationResolver, SourceRelationAuthorizationError, SourceRelationIntegrityError)
+from rawlsing_next.pre553_empirical_authority import AuthorityRegistry
+from mastra.families import Held, match
+from mastra.field import Field, Activity, Record
+from mastra.participation import Correspondence, Participation, PracticeAnalogy
+from C35_TARGET_FAMILY import bind_native, capture
+from C41_PRACTICE_CHANGE import (Arm, AxisMap, Premise, Pattern, DiscoverySpec,
+    OriginSpec, Identity, Menu, prepare_learned, read_learned)
+
+
+def test_native_retained_reciprocal_transfer(tmp_path):
+    left,l,le=source(tmp_path/'l','ALIGNED')
+    right,r,re=source(tmp_path/'r','OPPOSED')
+    sources=(left,right); local={'left':left,'right':right}; refs=(l,r)
+    assert l!=r and all(not e['path'].exists() for e in (le,re))
+    assert all(s.calls==0 for s in sources)
+    code=tuple((canonical_json(str(v)),v) for v in (0,1))
+    states=tuple(x for x,_ in code)
+    base=premise(local,32)
+    arms=[]; fields=[]; families=[]; rows=[]; admitted=[]; resolvers=[]
+    for tick in (1,2):
+        # Distinct hypothetical target frames, identical actual calibration.
+        # Keep canonical source codes for owner's exact discovery alignment.
+        b=replace(base.basis,time=f'modeled date {tick}',frame=(f'C45-target-{tick}',32))
+        axes=tuple(replace(a,states=states) if a.name in ('A','B') else a for a in base.axes)
+        ss=tuple(replace(s,maps=tuple(replace(m,values=tuple((x,x) for x in states))
+                                        for m in s.maps),clock=replace(s.clock,target_time=b.time))
+                 for s in base.sources)
+        p=replace(base,basis=b,axes=axes,sources=ss,
+                  warrant=f'explicit hypothetical calibration at date {tick}; no observed historical cohort')
+        kw,_,_=relation_bundle(p,refs)
+        current=[kw['resolver']()]; resolvers.append(current)
+        f,receipt=bind_native(local,p,**dict(kw,resolver=lambda c=current:c[0]))
+        assert receipt.operation_kind=='ESTIMAND_COMPOSITION'
+        field=Field('C45-site',str(tick),tick,{},(Activity('work',tick,('p',),'test material practice'),))
+        record=Record(field.scope,tick,(('work',True),),'independent generated work record')
+        model=Correspondence(b,field.scope,tuple((k,f.refs[k],f.meanings[k]) for k in ('left','A')),
+            (Participation('work','p',match(left=int(tick==1),A=states[1]),
+                           'independent test-only practice-position correspondence'),),
+            'hypothetical roster, not source respondent assignment')
+        mapping=(AxisMap('left',((0,0),(1,1)),'hypothetical position coding'),
+                 AxisMap('A',code,'modeled practice code'),AxisMap('B',code,'modeled report code'))
+        arms.append(Arm(capture(f),record,model,tick,mapping,'independent modeled date'))
+        fields.append(field); families.append(f); admitted.extend((p,record,model))
+        row=[]
+        for i,s in enumerate(sources):
+            panel=('Y','P')
+            a=PracticeAnalogy(panel,s.panels[panel].receipt.ref,tuple(s.meanings[k] for k in panel),
+                'Y',(('P','B',f.refs['B'],f.meanings['B']),),b,field.scope,
+                (('work','p'),),'explicit test-only transfer of observed response rule')
+            spec=DiscoverySpec(a,1); x=OriginSpec(i,spec)
+            row.append(x); admitted.extend((a,spec,x))
+        rows.append(tuple(row))
+    q=Premise(tuple(arms),'separately modeled historical alternatives under same retained calibration')
+    admitted.append(q)
+    prep,ds=prepare_learned(sources,families,fields,q,tuple(rows),admitted=admitted)
+    assert len(ds)==4 and tuple(map(len,prep.candidates))==(2,2)
+    for row in prep.candidates:
+        assert tuple(c.model.links[0].profile.cells for c in row)==(
+            frozenset({(states[1],)}),frozenset({(states[0],)}))
+    identities=tuple(Identity(a.name,b.name,'SAME' if i==j else 'DISTINCT',
+                       'test-only independently admitted identity of transferred hypotheses')
+                     for i,a in enumerate(prep.candidates[0]) for j,b in enumerate(prep.candidates[1]))
+    menu=Menu(q,prep.candidates,identities,'reciprocal test against independently modeled practice roster')
+    admitted.extend((prep,menu,*identities))
+    admitted.extend(c for row in prep.candidates for c in row)
+    admitted.extend(c.model for row in prep.candidates for c in row)
+    result,latest=read_learned(sources,families,fields,prep,menu,admitted=admitted)
+    assert result.disposition=='RULE_CHANGE_REQUIRED_WITHIN_ADMITTED_MENU'
+    assert len(result.alternatives)==1 and len(latest)==4
+    assert result.alternatives[0].pair==(prep.candidates[0][0].name,prep.candidates[1][1].name)
+    assert result.alternatives[0].comparison.pattern==Pattern(False,False,False,False,False)
+    assert all(s.calls==0 for s in sources) and all(not e['path'].exists() for e in (le,re))
+    resolvers[1][0]=SourceRelationResolver(relations=(),authority_registry=AuthorityRegistry(()))
+    with pytest.raises((Held,SourceRelationAuthorizationError,SourceRelationIntegrityError)):
+        read_learned(sources,families,fields,prep,menu,admitted=admitted)
