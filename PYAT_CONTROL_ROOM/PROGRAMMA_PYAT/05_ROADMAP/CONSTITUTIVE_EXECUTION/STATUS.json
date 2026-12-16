@@ -1,13 +1,13 @@
 {
   "schema": "PYAT_CEI_APPARATUS_BOOTSTRAP@2",
-  "status": "A102_B123_41_RUNTIME_41_TESTS_INTEGRATED__162_B_COURTS_PASS__FULL_SUITE_INSTALL_AND_NATIVE_RECEIVING_PENDING",
+  "status": "A103_ACTUAL_RETAINED_C110_COURT_PASS__A102_INSTALLED_336_PASS__A103_INSTALL_NATIVE_J42_RERUN_PENDING",
   "scope": "CEI apparatus and continuing orchestration only; no product selection or adoption",
   "selected_release": null,
   "candidate_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/00_START_HERE.md",
   "source_owner_lease": null,
   "roles": {
     "A": {
-      "state": "A102_B123_41_RUNTIME_41_TESTS_INTEGRATED__162_B_COURTS_PASS__FULL_SUITE_INSTALL_AND_NATIVE_RECEIVING_PENDING",
+      "state": "A103_ACTUAL_RETAINED_C110_COURT_PASS__A102_INSTALLED_336_PASS__A103_INSTALL_NATIVE_J42_RERUN_PENDING",
       "lease": "OPENCODE_SUCCESSOR_ACTIVE_COMMON_WRITER__EXPECTED_HEAD_CAS_033E85053__NO_NATIVE_PROTECTED_OR_EXTERNAL_LEASE",
       "branch": "agent/pyat-cei-common-20261213-r1",
       "frontier_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/CURRENT_FRONTIER_A.md",
@@ -1041,7 +1041,27 @@
             "compile": "539/539 pinned files verified and compiled",
             "B_courts": "162 passed in 38.35s (41 new B123 modules + test_B70)"
           },
-          "remaining": "fresh official installed A102 courts, full combined suite at A102, native union/consumer, independent nonauthor review, G4/paired receiving NOT_RUN or pending"
+          "remaining": "fresh official installed A102 courts, full combined suite at A102, native union/consumer, independent nonauthor review, G4/paired receiving NOT_RUN or pending",
+          "a102_official_install": {
+            "wheel_sha256": "96ab4f334460c3edbc2f13263b27d8511ee2ae719b16d6f79aa26be9797af122",
+            "wheel_bytes": 1649857,
+            "installed_python_files": 307,
+            "neutral_court": "336 passed in 453.67s",
+            "returncode": 0
+          }
+        },
+        "a103_actual_retained_c110": {
+          "state": "ACTUAL_RETAINED_I03_S04_C110_STAGED_COURT_PASS__A103_INSTALL_AND_FULL_SUITE_PENDING",
+          "receipt": "RETURNS/A/A103_ACTUAL_RETAINED_C110_COURT_AND_A102_INSTALL.md",
+          "candidate_version": "0.0.102",
+          "pinned_files": 540,
+          "test_blob": "d56345ad3866e4c59ee950e2196b2541267e9a2c",
+          "executed": {
+            "retained_C110": "1 passed in 229.46s",
+            "A102_installed_neutral": "336 passed in 453.67s rc0"
+          },
+          "levels": "C103 9 laws; C104 complete 9-law joint inquiry; C107 36 cubes package (emp2,acc1,acc2); C108 audit (73,45,9,649,397); actual retained XWYP follow-up delta 16 bounds; C110 audit ((73,45,9,649,397),(36,36,36),(45,9,1,397,45),(36,4,4)); conflicting receipt refused and answer revocation refused",
+          "remaining": "A103 fresh install/source combined run, raw_world J42 env rerun at A101, native union/consumer, independent nonauthor review, G4/paired receiving pending"
         }
       }
     },
