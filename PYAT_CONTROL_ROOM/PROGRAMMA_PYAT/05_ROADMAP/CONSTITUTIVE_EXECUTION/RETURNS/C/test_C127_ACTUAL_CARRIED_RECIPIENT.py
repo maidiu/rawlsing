@@ -101,8 +101,10 @@ def complete(old,new,plan,ad):
         ad=(*ad,*step.pending)
     pytest.fail('unresolved actual C110 stage budget')
 
-def test_actual_carried_receipt_changes_same_qualified_course_not_source(tmp_path):
-    from B08_ECONOMY_FIXTURE import issue_followup
+def test_actual_carried_receipt_changes_same_qualified_course_not_source(tmp_path,monkeypatch):
+    from B08_ECONOMY_FIXTURE import issue_followup,Resolver
+    from rawlsing_next.pre553_saved_durable_delivery import open_country_product
+    from rawlsing_next.pre553_issued_workload import WorkloadAdmissionError
     from mastra.test_cycle import study as make_study
     from C98_SITUATED_RETAINED_FAMILY import (Search as Retained,prepare as retained_prepare,
         dependencies as retained_dependencies,bind,bound_dependencies,Entrance,entrances)
@@ -110,7 +112,15 @@ def test_actual_carried_receipt_changes_same_qualified_course_not_source(tmp_pat
     economy,old=retained_study(tmp_path)
     access,ad,inquiry,answer=problem(old)
     fresh=issue_followup(economy,targets=tuple('XWYP'))[0]
-    new=make_study(economy);new.learn('XWYZ');new.learn('XWPQ');new.acquired.append(fresh);new.learn('XWYP')
+    # Independent resolver custody on each live retained Study, same exact source.
+    old_resolver=old.cold._resolver;old_record=old_resolver.record
+    independent=Resolver(old_record);cold=old.cold
+    newcold=open_country_product(cold._closure.root_path,expected_root=cold._question_root(),
+        expected_release_ref=cold._closure.release_identities[0].release_ref,country_receipt=economy['receipt'],
+        workload=cold._workload,resolver=independent,host=cold._host,purpose=cold._purpose)
+    new=make_study(dict(economy,cold=newcold));new.learn('XWYZ');new.learn('XWPQ');new.acquired.append(fresh);new.learn('XWYP')
+    assert old.cold._resolver is not new.cold._resolver
+    economy['path'].unlink()
     snapshot=capture(new);ad=(*ad,snapshot)
     # Two opposed, separately admitted modeled receipt sets. The first is
     # discharged by the exact C95 answer; the second remains unresolved in
@@ -162,7 +172,7 @@ def test_actual_carried_receipt_changes_same_qualified_course_not_source(tmp_pat
                         assert world.step['state']==HELD_WORLD_STATE and not world.step['cells']
             by_entrance[entrance]=out
             if value and entrance==ENTRY_PARENT:
-                first_bound=(plan,b,bound,e,specs,carried);first_finding=finding
+                first_bound=(plan,b,bound,e,specs,carried,profile_spec);first_finding=finding
         outputs[value]=by_entrance
     # Identical constitution, finding and raw source law; only the separately
     # received residual grant constraints change. No profile renormalization.
@@ -172,11 +182,42 @@ def test_actual_carried_receipt_changes_same_qualified_course_not_source(tmp_pat
             for path,w,row in out.retained.results)
     for entrance in (ENTRY_PARENT,ENTRY_NADIA):
         assert raw_signature(outputs[True][entrance])==raw_signature(outputs[False][entrance])
-    plan,b,bound,e,specs,carried=first_bound
+    plan,b,bound,e,specs,carried,profile_spec=first_bound
     with pytest.raises((JointHold,DiscoveryHold)):
         read(old,new,plan,first_finding,b,admitted=tuple(x for x in bound if x!=carried),
              entrance=e,c6=specs,**LIMITS)
     wrong=replace(settled,value=True);conflict=replace(plan,receipts=(wrong,carried))
     out=advance(old,new,conflict,admitted=(*bound,wrong,conflict),**LIMITS)
     assert out.state=='INCONSISTENT_ACCESS_RECEIPT' and out.empirical_step is None
-    assert old.calls==new.calls==0
+    # Old-only revocation after C110 completes but before the C126 result:
+    # the current new retained finding and C98 read remain valid.
+    import C98_SITUATED_RETAINED_FAMILY as retained_owner
+    original_read=retained_owner.read;seen=[]
+    def revoke_after_c98(*args,**kwargs):
+        got=original_read(*args,**kwargs);seen.append('actual C98 read')
+        old_resolver.record=replace(old_record,currentness='REVOKED')
+        return got
+    try:
+        with monkeypatch.context() as m:
+            m.setattr(retained_owner,'read',revoke_after_c98)
+            with pytest.raises((Held,JointHold,DiscoveryHold,WorkloadAdmissionError)):
+                read(old,new,plan,first_finding,b,admitted=bound,entrance=e,c6=specs,**LIMITS)
+        assert seen==['actual C98 read']
+    finally:old_resolver.record=old_record
+    # Second fault occurs AFTER successful C126 and actual profile solve,
+    # so its old-source closure cannot rely on C126's completed guard.
+    import C128_PROFILE_COURSE_RECIPIENT as profile_owner
+    original_project=profile_owner._project;seen=[]
+    def revoke_after_profile(*args,**kwargs):
+        got=original_project(*args,**kwargs);seen.append('actual profile projection')
+        old_resolver.record=replace(old_record,currentness='REVOKED')
+        return got
+    try:
+        with monkeypatch.context() as m:
+            m.setattr(profile_owner,'_project',revoke_after_profile)
+            with pytest.raises((Held,JointHold,DiscoveryHold,WorkloadAdmissionError)):
+                profile_owner.read(old,new,plan,first_finding,b,profile_spec,
+                    admitted=(*bound,profile_spec),entrance=e,c6=specs,**LIMITS)
+        assert seen
+    finally:old_resolver.record=old_record
+    assert capture(new)==snapshot and old.calls==new.calls==0

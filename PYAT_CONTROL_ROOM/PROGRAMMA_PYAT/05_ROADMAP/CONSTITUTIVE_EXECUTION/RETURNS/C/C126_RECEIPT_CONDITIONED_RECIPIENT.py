@@ -95,6 +95,32 @@ class Reading:
     probability: None=None
     actor_state_transition: None=None
 
+def live_sources(old_study,new_study,plan,admitted,calls):
+    """Revalidate BOTH historical sources after every recipient operation.
+
+    Same-operation C110's own closing check precedes C98/C6 and profile
+    refinement. It is not a lease for subsequent work.
+    """
+    from C35_TARGET_FAMILY import capture,Snapshot
+    from C110_JOINT_REGENERATION import Plan
+    from C108_RECONSTRUCTION import Plan as AccessPlan
+    from C106_ROLE_ACCESS_RELATIONS import Prepared as Local
+    from C107_JOINED_ACCESS import Prepared as Joined
+    require(type(plan) is Plan and type(plan.access) is AccessPlan
+            and type(plan.access.access) in (Local,Joined)
+            and type(plan.snapshot) is Snapshot,'unbound original joint source plan')
+    source=plan.access.access
+    inquiry=source.inquiry
+    original=inquiry.base.base.comparison.prepared.intent.snapshot
+    require(type(original) is Snapshot and all(x in admitted for x in
+            (plan,plan.access,source,inquiry,original,plan.snapshot,*plan.receipts))
+            and (old_study.calls,new_study.calls)==calls,
+            'changed original source or receipt admission')
+    require(capture(old_study)==original and capture(new_study)==plan.snapshot
+            and (old_study.calls,new_study.calls)==calls,
+            'changed live historical or successor source')
+
+
 def read(old_study,new_study,plan,finding,bound,*,admitted,entrance=None,c6=(),
          witness_budget=65536,join_limits=None,conditional_limits=None,relation_budget=4096,**budgets):
     """Read actual current C110 conditioned support beside actual C98/C6.
@@ -106,9 +132,12 @@ def read(old_study,new_study,plan,finding,bound,*,admitted,entrance=None,c6=(),
             and type(bound) is Bound and bound in admitted,
             'unadmitted receipt-conditioned recipient')
     old_calls,new_calls=old_study.calls,new_study.calls
+    calls=(old_calls,new_calls)
+    live_sources(old_study,new_study,plan,admitted,calls)
     step=advance(old_study,new_study,plan,admitted=admitted,join_limits=join_limits,
                  conditional_limits=conditional_limits,relation_budget=relation_budget,**budgets)
     if step.state not in COMPLETE or step.pending or step.empirical_step is None:
+        live_sources(old_study,new_study,plan,admitted,calls)
         return Reading(step,None,(),step.state)
     # Original carried evidence must survive both transformations, not just
     # be a present object on a newly fabricated recipient request.
@@ -144,5 +173,6 @@ def read(old_study,new_study,plan,finding,bound,*,admitted,entrance=None,c6=(),
     require((old_study.calls,new_study.calls)==(old_calls,new_calls)
             and all(a in admitted for a in plan.receipts) and bound in admitted,
             'source acquisition or original receipt changed during recipient')
+    live_sources(old_study,new_study,plan,admitted,calls)
     state='HELD_COURSE_PROJECTION' if any(p.lower is None for p in rows) else 'COMPLETE_BOUNDED_RECEIPT_CONDITIONED_COURSES'
     return Reading(step,retained,tuple(rows),state)

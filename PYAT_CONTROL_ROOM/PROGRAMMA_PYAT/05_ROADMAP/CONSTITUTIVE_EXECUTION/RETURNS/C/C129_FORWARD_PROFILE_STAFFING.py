@@ -99,11 +99,17 @@ def read(study,finding,plan,*,admitted,entrances,table_budget=4096,cell_budget=6
             and all(type(n) is int and n>0 for n in (table_budget,cell_budget,witness_budget)),
             'unadmitted forward profile plan')
     before=plan.snapshot;calls=study.calls
+    def live():
+        r._resolve(study,finding)
+        require(capture(study)==before and study.calls==calls and plan in admitted
+                and all(b in admitted and all(l in admitted for l in b.links) for b in plan.bindings),
+                'changed live source or profile admission')
     axes=tuple((k,study.refs[k],study.meanings[k]) for k in finding.question.axes)
     require(axes==plan.source_axes,'changed C6 profile meaning')
     r._resolve(study,finding)
     base,pairs=_read(study,finding,plan.demand,admitted=admitted,entrances=entrances)
     if base.state!='COMPLETE_BOUNDED_FORWARD_RECIPIENT':
+        live()
         return Reading(base,plan,(),(),base.state)
     groups={}
     for e,f in pairs:
@@ -154,10 +160,8 @@ def read(study,finding,plan,*,admitted,entrances,table_budget=4096,cell_budget=6
                     rows.append(Profile(c.scope,packet.ref,profile,lo,hi,q,
                         'NECESSARY' if lo else 'POSSIBLE' if hi else 'IMPOSSIBLE',ws,recipe_history=c.recipe_history))
     except Held:
+        live()
         return Reading(base,plan,(),tuple(held),'HELD_INCOMPLETE_FORWARD_PROFILE_STAFFING')
-    r._resolve(study,finding)
-    require(capture(study)==before and study.calls==calls and plan in admitted
-            and all(b in admitted and all(l in admitted for l in b.links) for b in plan.bindings),
-            'changed live source or profile admission')
+    live()
     return Reading(base,plan,tuple(rows),tuple(held),
         'COMPLETE_BOUNDED_FORWARD_PROFILE_STAFFING' if rows and not held else 'PARTIAL_FORWARD_PROFILE_STAFFING')

@@ -6,7 +6,7 @@ only under independently admitted correspondence to the same finite cohort.
 """
 from dataclasses import dataclass
 from C67_MATERIAL_DISCOVERY import DiscoveryHold
-from C126_RECEIPT_CONDITIONED_RECIPIENT import read as receipt_read,require
+from C126_RECEIPT_CONDITIONED_RECIPIENT import read as receipt_read,require,live_sources
 
 @dataclass(frozen=True)
 class Correspondence:
@@ -154,13 +154,16 @@ def read(old_study,new_study,plan,finding,bound,correspondence,*,admitted,entran
             and correspondence.source_receipt==finding.receipt.ref
             and all(type(n) is int and n>0 for n in (table_budget,profile_budget,cell_budget)),
             'unadmitted profile/course correspondence')
-    before=capture(new_study);calls=(old_study.calls,new_study.calls)
+    calls=(old_study.calls,new_study.calls)
+    live_sources(old_study,new_study,plan,admitted,calls)
+    before=plan.snapshot
     actual_axes=tuple((k,new_study.refs[k],new_study.meanings[k]) for k in finding.question.axes)
     require(actual_axes==correspondence.axes,'changed profile source interpretation')
     r._resolve(new_study,finding)
     base=receipt_read(old_study,new_study,plan,finding,bound,admitted=admitted,
                       entrance=entrance,c6=c6,join_limits=join_limits,**limits)
     if base.state!='COMPLETE_BOUNDED_RECEIPT_CONDITIONED_COURSES':
+        live_sources(old_study,new_study,plan,admitted,calls)
         return Reading(base,correspondence,(),base.state)
     result=base.step.empirical_step.result
     dist=result.inquiry.base.base
@@ -199,9 +202,12 @@ def read(old_study,new_study,plan,finding,bound,correspondence,*,admitted,entran
                     rows.append(ProfileSupport(c.field_scope,course,w,packet.ref,claim.bearer,profile,
                         lo,hi,'NECESSARY' if lo else 'POSSIBLE' if hi else 'IMPOSSIBLE',ws,n))
     except Held:
+        live_sources(old_study,new_study,plan,admitted,calls)
+        r._resolve(new_study,finding)
         return Reading(base,correspondence,(),'HELD_INCOMPLETE_PROFILE_STAFFING')
     r._resolve(new_study,finding)
-    require(capture(new_study)==before and (old_study.calls,new_study.calls)==calls
+    live_sources(old_study,new_study,plan,admitted,calls)
+    require((old_study.calls,new_study.calls)==calls
             and correspondence in admitted and all(q in admitted for q in plan.receipts),
             'source or original receipt changed during profile qualification')
     return Reading(base,correspondence,tuple(rows),'COMPLETE_BOUNDED_PROFILE_STAFFING' if rows else 'HELD_NO_DISCLOSABLE_PROFILE')
