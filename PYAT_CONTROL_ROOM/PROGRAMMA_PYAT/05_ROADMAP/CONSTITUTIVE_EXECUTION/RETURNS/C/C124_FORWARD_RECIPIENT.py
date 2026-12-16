@@ -118,7 +118,7 @@ class Reading:
     route_probability: None=None
     actor_state_transition: None=None
 
-def read(study,finding,demand,*,admitted,entrances):
+def _read(study,finding,demand,*,admitted,entrances):
     """Actual source read and same-operation C6 assembly, with complete path sidecar.
 
     Material availability describes the final prospective Field, not an event
@@ -142,7 +142,7 @@ def read(study,finding,demand,*,admitted,entrances):
     require(query.ref==demand.source_query,'stale retained source query')
     family,pairs=replay(demand.history,admitted=admitted)
     if family.state!='COMPLETE_BOUNDED_FORWARD_HISTORY':
-        return Reading(demand,family,(),(),family.state)
+        return Reading(demand,family,(),(),family.state),()
     # One owner Field read per scope; never collapse the distinct histories.
     groups={}
     for e,f in pairs:
@@ -198,4 +198,10 @@ def read(study,finding,demand,*,admitted,entrances):
     r._resolve(study,finding)
     require(study.calls==calls and demand in admitted and all(x in admitted for x in entrances),
             'source or recipient admission changed')
-    return Reading(demand,family,tuple(rows),tuple(unavailable),'COMPLETE_BOUNDED_FORWARD_RECIPIENT')
+    return Reading(demand,family,tuple(rows),tuple(unavailable),'COMPLETE_BOUNDED_FORWARD_RECIPIENT'),pairs
+
+
+def read(study,finding,demand,*,admitted,entrances):
+    """Public detached result; exact owner Fields remain same-operation only."""
+    result,_=_read(study,finding,demand,admitted=admitted,entrances=entrances)
+    return result

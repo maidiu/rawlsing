@@ -94,7 +94,30 @@ def test_forward_formation_actual_retained_c6_and_independent_acquisition(tmp_pa
         dem=Demand(hist,'worker',qref,finding.receipt.ref,sl,('0','0'),('labor','care'),
                    'controlled independent worker-source crosswalk',warrant='modeled demand')
         bound=(*ad,dem,*entries)
-        out=read(study,finding,dem,admitted=bound,entrances=entries)
+        # Bind exact new formation roles independently of survey opinions.
+        # This controlled court supplies neutral full-domain profiles; the
+        # actual C6 candidate is constrained through the same-bearer solver.
+        from C129_FORWARD_PROFILE_STAFFING import Binding,Plan,read as profile_read
+        from mastra.participation import Participation
+        from mastra.families import Event
+        snap=capture(study);axis=next(a for a in snap.axes if a.name=='Y')
+        all_y=Event(('Y',),frozenset((v,) for v in axis.states))
+        links=tuple(Participation(k,b,all_y,'controlled independent role/profile premise')
+                    for k,b in (('labor','worker'),('care','worker'),('care','household:child')))
+        bindings=tuple(Binding(scope,links,'controlled forward claimant correspondence')
+                       for scope in dict.fromkeys(f.scope for _,f in pairs))
+        plan=Plan(dem,snap,'work-care','worker',
+                  tuple((k,study.refs[k],study.meanings[k]) for k in finding.question.axes),
+                  bindings,'controlled finite source/profile premise')
+        profile=profile_read(study,finding,plan,admitted=(*bound,snap,*links,*bindings,plan),entrances=entries)
+        assert profile.state=='COMPLETE_BOUNDED_FORWARD_PROFILE_STAFFING' and not profile.held
+        out=profile.base
+        states={c.scope:c.material.state for c in out.cases}
+        assert any(p.upper for p in profile.profiles if states[p.scope]=='FEASIBLE')
+        assert all(not p.upper for p in profile.profiles if states[p.scope]=='BLOCKED_IN_MODEL')
+        assert all(not p.qualified_lower for p in profile.profiles)
+        assert all(w.earlier_unresolved and not w.qualified_without_unresolved_history
+                   for p in profile.profiles for w in p.witnesses)
         assert out.state=='COMPLETE_BOUNDED_FORWARD_RECIPIENT' and len(out.cases)==2
         assert {c.material.state for c in out.cases}=={'FEASIBLE','BLOCKED_IN_MODEL'}
         assert len({(c.empirical_source,c.source_law) for c in out.cases})==1

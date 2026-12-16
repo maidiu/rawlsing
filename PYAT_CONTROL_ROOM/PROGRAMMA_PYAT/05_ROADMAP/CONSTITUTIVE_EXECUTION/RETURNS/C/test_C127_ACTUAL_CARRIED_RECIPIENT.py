@@ -140,7 +140,16 @@ def test_actual_carried_receipt_changes_same_qualified_course_not_source(tmp_pat
         for entrance in (ENTRY_PARENT,ENTRY_NADIA):
             e=Entrance(entrance,'C127-carried-elder',0);bound=(*full,e)
             specs=entrances(b,e,admitted=bound);bound=(*bound,*specs)
-            out=read(old,new,plan,finding,b,admitted=bound,entrance=e,c6=specs,**LIMITS)
+            from C128_PROFILE_COURSE_RECIPIENT import Correspondence,read as profile_read
+            profile_spec=Correspondence(b,'elder','work:elder',finding.receipt.ref,
+                    tuple((k,new.refs[k],new.meanings[k]) for k in finding.question.axes),
+                    'controlled hypothetical claimant profile, not respondent identity')
+            profile=profile_read(old,new,plan,finding,b,profile_spec,
+                    admitted=(*bound,profile_spec),entrance=e,c6=specs,**LIMITS)
+            assert profile.state=='COMPLETE_BOUNDED_PROFILE_STAFFING'
+            relevant=[x for x in profile.profiles if not x.withdrawn and 'work:care:other:elder' in x.course]
+            assert relevant and (any(x.upper for x in relevant) is value)
+            out=profile.receipt_conditioned
             assert out.state=='COMPLETE_BOUNDED_RECEIPT_CONDITIONED_COURSES'
             assert out.profile_conditioned_support is None and out.selected is out.probability is None
             target=[x for x in out.support if not x.withdrawn and 'work:care:other:elder' in x.course]
