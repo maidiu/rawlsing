@@ -120,11 +120,8 @@ def calibrate(g,names,left,right,axes,block,block_domain,grid,*,left_n,right_n,c
     return dict(status='FROZEN' if frozen else 'NO_STABLE_BAND',frozen=frozen,held=tuple(held),census=tuple((i+1,seen[i],totals[i]-seen[i]) for i in range(2)),work=work)
 
 
-def evaluate(frozen,names,left,right,axes,*,left_n,right_n,prepare_options=None,proof_options=None):
+def rivals(frozen):
     if type(frozen) is not FrozenBands or not frozen.bands or any(type(b) is not Band for b in frozen.bands): raise ValueError('frozen quantitative bands required')
-    g=frozen.grammar; names=_check(g,names,frozen.calibration_frames); caps=_caps(prepare_options)
-    p,meta=_problem(g,left,right,axes,(left_n,right_n),caps)
-    if p is None: return dict(status='HELD',reason=meta['reason'],frozen=frozen)
     rivals=[]
     for i,b in enumerate(frozen.bands):
         lo,hi=b.interval.low,b.interval.high
@@ -132,5 +129,13 @@ def evaluate(frozen,names,left,right,axes,*,left_n,right_n,prepare_options=None,
         rivals.extend((Rival(f'band{i}:inside',(Claim(b.weights,'GE',lo),Claim(b.weights,'LE',hi))),
                        Rival(f'band{i}:below',(Claim(b.weights,'LT',lo),)),Rival(f'band{i}:above',(Claim(b.weights,'GT',hi),)),
                        Rival(f'band{i}:undefined',(Claim(b.weights,'UNDEFINED'),))))
-    result=classify(p,tuple(rivals),**dict(proof_options or {}))
+    return tuple(rivals)
+
+
+def evaluate(frozen,names,left,right,axes,*,left_n,right_n,prepare_options=None,proof_options=None):
+    if type(frozen) is not FrozenBands or not frozen.bands or any(type(b) is not Band for b in frozen.bands): raise ValueError('frozen quantitative bands required')
+    g=frozen.grammar; names=_check(g,names,frozen.calibration_frames); caps=_caps(prepare_options)
+    p,meta=_problem(g,left,right,axes,(left_n,right_n),caps)
+    if p is None: return dict(status='HELD',reason=meta['reason'],frozen=frozen)
+    result=classify(p,rivals(frozen),**dict(proof_options or {}))
     return dict(status=result['status'],assessment=result,frozen=frozen,frames=names,grade='FROZEN_QUANTITATIVE_BANDS_NOT_CAUSAL_OR_EXTERNAL_SAMPLING_AUTHORITY')
