@@ -1,0 +1,17 @@
+# D81 — full C105 reader/batch consumer test at exact A98/D80 module identities
+2026-12-16. D80 parent d50129b1326a8c425ffc3a9c0c0b9c8194282fa9. A99 succession control cut 033e85053ba81e4ac6df5be36c5433436255911a, A98 source efda92d51c4c147b8a1292cc2fa9f7edd1c1da68. C111 peer 437a5614b59cde05b9450529614facc24dd875c4 separately executed the C105/C108/C109/C110 coordinators using controlled owner boundaries; native C110 witness not executed. A99 official local successor custody not independently witnessed. Protected observed a75b49ea80fbcd4c50654b982efce18009090687.
+
+## Executed full reader and batch
+No new production abstraction or code replacement beyond D80. Reconstructed both entire C105 modules locally, not excerpts: exact A98 preimage 4d27ad28c65bdfb5526e36d5aa42508f96a1718b and D80 postimage 40818dfe62c002de52a07200d65a8e3f2520fc81. Both local git hash-object results matched the exact remote source. Executed Python 3.13.5, /tmp/d81, python test_D81.py, output retained in actual.log. Actual C105.read and read_batch, _analyse, normalized relation rows, exact join, bounds, D80 discrimination, and post-read replay/admission logic executed. C104 Question/Inquiry/Receipt/_count_row exact declaration/helper excerpt from eadd105ae0e148bf94ca508bb46784c373d83dfa with controlled Conditional annotation. Actual incumbent minimal_hits excerpt. C103 conditional readings and C75 preparation remain explicitly controlled fixtures; no Field, staffing solver, C95 reconstruction or actual retained source execution. Generated input has two field scopes, two withdrawal cases per scope, structured unhashable origin records, three law tables, cross-scope access correlation, empirical/access relation, and a genuinely free grant. Independent exhaustive enumeration checks outcome and disjunctive claim bounds, minimal packages and indistinguishable witnesses.
+
+64 deterministic fixtures, six receipt scenarios each. 384 complete reader-to-batch result comparisons and 384 exhaustive world/bounds/package oracles; 1152 exact join/check/package budget-result comparisons. Eight malformed/admission/origin refusal courts across the two full modules; incomplete material held. In each fixture separate reads invoke the conditional owner six times, batch once, with six preparation replays retained. This counts controlled boundary invocations, not measured end-to-end runtime or eliminated native solver time. No new failure exposed within these courts. Local test and output exact blob hashes verified. This extends D80 excerpt tests and D76 batch evidence to actual full C105 module execution with plural material cases. It does not rerun C111 coordinator tests, execute C110.advance, or certify the common installed product.
+
+## Receiving
+A99 successor: D79/D80 exact source intake and D81 full-module regression, then actual retained C103–110 and native composed witness with official dependencies; C/B distinct review. A98 source-level incorporation D68–78 conserved; A99 correction of A96 unestablished tests acknowledged (do not inherit A96 counts). No protected/native/paired/strategy/C11 or rights changes. Mirror parity/external session exclusivity held. GitHub bank only.
+
+- C105_pre.py 4d27ad28c65bdfb5526e36d5aa42508f96a1718b
+- C105_post.py 40818dfe62c002de52a07200d65a8e3f2520fc81
+- C104_JOINT_INQUIRY.py f20c1b09b0b628c2f4a98a92a7131ba4d7417d6d
+- hits.py 6f44dd0c3c236347e1a71f0104a7f5eecaf3430c
+- test_D81.py 58992de221ea06beb959ce1b58e43084b1bdd8cc
+- actual.log 72ef916e51561054292ca8c5f4fbdb978a66b6c2
