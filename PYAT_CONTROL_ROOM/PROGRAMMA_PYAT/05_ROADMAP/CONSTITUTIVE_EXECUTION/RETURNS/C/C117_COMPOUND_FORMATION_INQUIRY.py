@@ -18,9 +18,16 @@ class JointProposal:
     grade: str = 'MODELED_COMPOUND_CONJECTURES__NOT_RECEIPTS'
     bridge_budget: int = 8
     model_receipt: str = ''  # canonical callback receipt; never scientific authority
+    material_context: str = ''  # exact same-operation replay context, not occurrence
 
 def originate(study,parent,field,proposer,*,scan_budget=24,max_signals=12,bridge_budget=8,
               history=None,cell_budget=8192,timeout_ms=2000):
+    return _originate(study,parent,field,proposer,scan_budget=scan_budget,max_signals=max_signals,
+                      bridge_budget=bridge_budget,history=history,cell_budget=cell_budget,timeout_ms=timeout_ms)
+
+
+def _originate(study,parent,field,proposer,*,scan_budget=24,max_signals=12,bridge_budget=8,
+               history=None,cell_budget=8192,timeout_ms=2000,_material_context=None):
     """One guarded callback receives real retained empirical configurations AND
     the material/relational history. The two channels remain distinct.
     """
@@ -63,6 +70,16 @@ def originate(study,parent,field,proposer,*,scan_budget=24,max_signals=12,bridge
         payload['empirical']['current_challenge']={k:v for k,v in assessment.items() if k not in ('proof','pair_proof')}
         payload['empirical']['history_record']=discovery['record_id']
         del payload['contract']['empirical']
+    material_context=''
+    if _material_context is not None:
+        # Private same-operation C141 argument, generated from actual C124
+        # replay, never a caller's purported new material receipt.
+        require(type(_material_context) is dict and _material_context.get('parent')==episode_id(parent)
+                and _material_context.get('grade')=='INDEPENDENT_CHALLENGES_ON_MODELED_PATH__NOT_OCCURRENCE',
+                'unbound historical material challenge context')
+        material_context=encode(_material_context)
+        payload['material']['historical_challenges']=_material_context
+        payload['task']+=' Retain earlier independent material challenge provenance. A contradiction or unresolved correspondence challenges the modeled path, not observed occurrence. Propose distinct future organizations responsive to those limits; do not rewrite or erase earlier challenges.'
     payload['output_contract']=payload['contract']
     prompt=encode(payload)
     raw=_guarded_callback(study,proposer,prompt)
@@ -102,7 +119,7 @@ def originate(study,parent,field,proposer,*,scan_budget=24,max_signals=12,bridge
         signatures.add(sig)
         rivals.append((rival['name'],rival['id'],Proposal(episode_id(parent),canonical(e),'')))
     require(read_cut(study)['cut']==cut['cut'],'changed empirical source during joint origination')
-    return JointProposal(episode_id(parent),cut['cut'],canonical(compiled),canonical(discovery),tuple(rivals),scan_budget,max_signals,bridge_budget=bridge_budget,model_receipt=canonical(model_receipt))
+    return JointProposal(episode_id(parent),cut['cut'],canonical(compiled),canonical(discovery),tuple(rivals),scan_budget,max_signals,bridge_budget=bridge_budget,model_receipt=canonical(model_receipt),material_context=material_context)
 
 @dataclass(frozen=True)
 class MaterialObservation:
@@ -152,14 +169,17 @@ def validate_material_observations(parent_id,observations,admitted):
 
 def screen(study,parent,field,joint,proposals,*,admitted,observations=(),
            schedule_budget=4096,authorized_offers=(),cell_budget=8192,timeout_ms=2000,
-           access_plans=None,role_budget=4096,access_case_budget=4096,recipe_plans=None,history=None):
+           access_plans=None,role_budget=4096,access_case_budget=4096,recipe_plans=None,history=None,
+           _material_context=None):
     """Read both courts on the same named rival without converting one into the other.
     Returns all material alternatives, including contradicted/held ones.
     """
-    from B125_SEMANTIC_ORIGINATION import read_cut,compile_rivals,originate as scan
+    from B125_SEMANTIC_ORIGINATION import read_cut,compile_rivals,originate as scan,encode
     from B126_SEMANTIC_CONTINUATION import adjudicate
     require(type(joint) is JointProposal and joint in admitted and joint.parent_id==episode_id(parent),
             'unadmitted compound model')
+    require(joint.material_context==('' if _material_context is None else encode(_material_context)),
+            'changed historical material challenge context')
     cut=read_cut(study)
     require(cut['cut']==joint.empirical_cut,'new empirical cut requires explicit re-origination/re-admission')
     require(type(proposals) is tuple and len(proposals)==len(joint.rivals),'incomplete model admission')

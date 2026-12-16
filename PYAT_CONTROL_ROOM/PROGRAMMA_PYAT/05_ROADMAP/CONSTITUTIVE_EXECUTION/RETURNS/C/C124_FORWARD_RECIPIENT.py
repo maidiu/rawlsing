@@ -175,6 +175,29 @@ def material_path_clear(path):
     return bool(path) and all(x[4] in ('COMPATIBLE','NO_INDEPENDENT_MATERIAL_CHALLENGE') for x in path)
 
 
+def formation_contexts(family):
+    """Model-facing context derived only from actual C124 replay.
+
+    Shared earlier prefix, exact terminal episode, separate source-recipe
+    challenge and independent observed-material challenge. Preserve all
+    values/provenance; do not invent a material observation from a recipe
+    or from the scientific model. No model selection or event authority.
+    """
+    paths=material_histories(family)
+    episodes={episode_id(e):e for e in family.levels[-1]}
+    require(len(episodes)==len(paths) and set(episodes)=={eid for eid,_ in paths},
+            'changed material frontier episode census')
+    recipes={}
+    for eid,path in paths:
+        pid=episodes[eid].assumption_ids[-1]
+        if pid not in recipes:recipes[pid]=recipe_history(family,pid)
+        # The receipt preserves independent observation source/interval,
+        # modeled value and disposition; recipe path is its distinct court.
+        yield eid,dict(parent=eid,material_history=path,recipe_history=recipes[pid],
+                       material_path_clear=material_path_clear(path),
+                       grade='INDEPENDENT_CHALLENGES_ON_MODELED_PATH__NOT_OCCURRENCE')
+
+
 @dataclass(frozen=True)
 class Case:
     scope: tuple

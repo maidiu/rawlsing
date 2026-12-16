@@ -7,7 +7,7 @@ source acquisition, material receipt, world admission or actor permission.
 from dataclasses import dataclass,replace
 import json
 from C115_BECOMING_FORMATIONS import require,episode_id,decode
-from C124_FORWARD_RECIPIENT import History,Stage,replay
+from C124_FORWARD_RECIPIENT import History,Stage,replay,formation_contexts
 
 @dataclass(frozen=True)
 class Plan:
@@ -144,7 +144,7 @@ def _solicit(plan,parents,originate,proposer,live):
 
 def originate(study,plan,proposer,*,admitted):
     from B133_SEMANTIC_MODEL_PROPOSER import ModelProposer
-    from C117_COMPOUND_FORMATION_INQUIRY import originate as owner
+    from C117_COMPOUND_FORMATION_INQUIRY import _originate as owner
     require(type(proposer) is ModelProposer,'exact receipted incumbent model callback required')
     family,parents,history,frozen,calls,cut=_context(study,plan,admitted)
     def live():
@@ -154,9 +154,11 @@ def originate(study,plan,proposer,*,admitted):
     live()
     if family.state!='COMPLETE_BOUNDED_FORWARD_HISTORY':
         return Reading(plan,(),frozen[0]['record_id'],0,0,family.state)
+    contexts=dict(formation_contexts(family))
     def one(parent,field):
         return owner(study,parent,field,proposer,history=history,
-                     cell_budget=plan.cell_budget,timeout_ms=plan.timeout_ms)
+                     cell_budget=plan.cell_budget,timeout_ms=plan.timeout_ms,
+                     _material_context=contexts[episode_id(parent)])
     rows,visited,attempts=_solicit(plan,parents,one,proposer,live)
     live()
     return Reading(plan,rows,frozen[0]['record_id'],visited,attempts,
@@ -187,7 +189,8 @@ def screen(study,plan,joint,stage,*,admitted,observations=None,authorized_offers
                  schedule_budget=plan.history.schedule_budget,role_budget=plan.history.role_budget,
                  access_case_budget=plan.history.case_budget,access_plans=stage.access_plans,
                  recipe_plans=stage.recipe_plans,history=history,cell_budget=plan.cell_budget,
-                 timeout_ms=plan.timeout_ms)
+                 timeout_ms=plan.timeout_ms,
+                 _material_context=dict(formation_contexts(family))[stage.parent_id])
     material=report['material'];episodes=tuple(e for e,f in material.episodes)
     require(report['scientific_history_record']==frozen[0]['record_id']
             and report['selected'] is report['actual_history'] is None,

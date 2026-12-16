@@ -42,13 +42,21 @@ def test_actual_frozen_science_constructs_two_independent_material_continuations
         x=json.loads(q['prompt'].split('\nPacket:\n',1)[1]);pid=x['material']['parent']
         assert x['empirical']['frozen_rivals']==frozen[-1]['active']
         assert x['empirical']['history_record']==frozen[-1]['id']
+        context=x['material']['historical_challenges']
+        assert context['parent']==pid
         material_calls.append(pid)
-        return dict(text=json.dumps(dict(formations=[
-            dict(name=r['name'],edit=decode(p.packet)) for r,p in
-            zip(x['empirical']['frozen_rivals'],by_parent[pid].proposals)])),
+        formations=[dict(name=r['name'],edit=decode(p.packet)) for r,p in
+                    zip(x['empirical']['frozen_rivals'],by_parent[pid].proposals)]
+        # A generated transport changes a prospective physical edit when
+        # the actual earlier challenge is adverse, not the past itself.
+        if not context['material_path_clear']:
+            edit=formations[0]['edit']
+            labor=next(a for a in edit['additions'] if a['key']=='labor')
+            labor['yields']['voucher']=labor['yields'].get('voucher',0)+1
+        return dict(text=json.dumps(dict(formations=formations)),
             model='generated-test-transport',usage=None)
     model=ModelProposer(material_transport,model='fixture',provider='test',series='C141-material',
-        authorize=lambda d:'generated-only-material-decision',receipt_sink=material_bank.append,max_calls=2)
+        authorize=lambda d:'generated-only-material-decision',receipt_sink=material_bank.append,max_calls=3)
     snapshot=capture(s)
     plan=Plan(history,snapshot,encode(frozen),ids,'independent material continuation inquiry',attempt_budget=1,
               timeout_ms=10000)
@@ -143,6 +151,31 @@ def test_actual_frozen_science_constructs_two_independent_material_continuations
     assert all(b.local.profiles[i].witnesses[k].episode==v.episode
                for v in b.episodes for i,ks in v.profile_witnesses for k in ks)
     assert len(material_calls)==2 and s.calls==1 and later.calls==0
+    # Same earlier material episode, Study, science and proposal menu,
+    # independently challenged parent context. The new callback must see
+    # the contradiction and can change future material edits only.
+    old_stage=history.stages[0]
+    contrary=MaterialObservation(old_stage.parent_id,'closing_stock','voucher',1,1,
+             'controlled contrary earlier observation','same material unit/cut')
+    challenged_stage=replace(old_stage,observations=(contrary,))
+    challenged_history=replace(history,stages=(challenged_stage,))
+    challenged_plan=replace(plan,history=challenged_history,requests=(ids[0],))
+    challenged_ad=(*all_ad,contrary,challenged_stage,challenged_history,challenged_plan)
+    assert replay(challenged_history,admitted=challenged_ad)[0].levels==replay(history,admitted=all_ad)[0].levels
+    challenged=originate(s,challenged_plan,model,admitted=challenged_ad)
+    new_joint=next(v.joint for v in challenged.opportunities if v.parent==ids[0])
+    assert material_calls==[*ids,ids[0]] and new_joint is not None
+    assert new_joint.parent_id==j.parent_id and new_joint.empirical_packet==j.empirical_packet
+    assert new_joint.rivals[0][2].packet!=j.rivals[0][2].packet
+    assert not json.loads(new_joint.material_context)['material_path_clear']
+    assert json.loads(new_joint.material_context)['material_history'][-1][4]=='CONTRADICTED'
+    assert json.loads(j.material_context)['material_history'][-1][4]=='NO_INDEPENDENT_MATERIAL_CHALLENGE'
+    assert json.loads(new_joint.model_receipt)['packet_sha256']!=json.loads(j.model_receipt)['packet_sha256']
+    with pytest.raises(DiscoveryHold,match='historical material challenge context'):
+        screen(s,challenged_plan,j,by_parent[ids[0]],admitted=challenged_ad)
+    with pytest.raises(DiscoveryHold,match='changed material proposal'):
+        screen(s,challenged_plan,new_joint,by_parent[ids[0]],admitted=(*challenged_ad,new_joint))
+    assert all(not p.warrant for _,_,p in new_joint.rivals) and s.calls==1
     # Revocation of the origin cut must not be hidden by an independent
     # still-live recipient Study.
     from mastra.families import Held
