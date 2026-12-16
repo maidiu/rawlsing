@@ -1,0 +1,11 @@
+500 actual C89 prepare/search differential cases; exact outputs, visited nodes, caps, value/replay calls and foreign effects
+Traceback (most recent call last):
+  File "/tmp/d118/test_D118.py", line 192, in <module>
+    if __name__=='__main__':court();bench();isolated()
+                            ~~~~~^^
+  File "/tmp/d118/test_D118.py", line 164, in court
+    fx=three_fixture(n);out,counts,_=compare(fx,pipeline=True);p,rel,j=out
+  File "/tmp/d118/test_D118.py", line 84, in three_fixture
+    new=d.Field('school','local',1,local.initial,tuple(replace(a,source='school') for a in local.rules.values()));new.scope=('school',*local.scope[1:]);rows.append((N(field=new),hist))
+                                   ^^^^^^^^^^^^^
+AttributeError: 'types.SimpleNamespace' object has no attribute 'initial'

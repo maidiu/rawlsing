@@ -1,0 +1,4 @@
+499 actual C89 prepare/search differential cases; exact outputs, visited nodes, caps, value/replay calls and foreign effects
+6 actual C89 prepare/receive/verify plus C74 compose differential cases; exact received rows and all physical cases
+32 origins each, 256 rows, 1057 logical visits per search, 16 physical cases; balanced 4 full C89/C74 pipeline trials 0.136897 0.00779 raw [[0.15072424600020895, 0.12630037700000685, 0.13091187300005913, 0.14288152200015247], [0.008057240000198362, 0.006601518000024953, 0.007703184000092733, 0.007877737999933743]]
+80 origins each, 960 rows, 6481 logical visits per search, 16 physical cases; balanced 4 full C89/C74 pipeline trials 3.067618 0.026371 raw [[3.112363576000007, 3.1837445470000603, 3.0209357740000087, 3.0228733419999116], [0.0259860569999546, 0.03910892700014301, 0.025498685000002297, 0.026755246999982774]]
