@@ -22,7 +22,7 @@ from C126_RECEIPT_CONDITIONED_RECIPIENT import read,COMPLETE
 from test_C99_INTERINSTITUTIONAL_REPRODUCTION import fixture
 from test_C110_ACTUAL_RETAINED_COURT import _retained_finding
 from test_C102_RETAINED_ACQUISITION import retained_study
-from mastra.families import match,Held
+from mastra.families import match,Held,Event
 
 LIMITS=dict(check_budget=2000000,package_budget=4096,join_budget=4096)
 
@@ -38,6 +38,13 @@ def problem(owner):
         match(**{k:axes[k].states[-1]}),((k,axes[k].ref,axes[k].reading),),
         'controlled institutional role correspondence',component)
         for k,t,tick,component in (('Y','labor',6,'work'),('P','assist',7,'household')))
+    # C97 and C75 require an independently bound claimant on EVERY
+    # alternative. The elder is the beneficiary, not a worker. This
+    # full-domain requirement is deliberately neutral about elder repertoire.
+    conditions+= (Condition('elder-profile','assist','beneficiary',7,7,('work:elder',),
+        Event(('P',),frozenset((v,) for v in axes['P'].states)),
+        (('P',axes['P'].ref,axes['P'].reading),),
+        'controlled elder claimant participation, no measured role inference','work'),)
     search=Search(p,snapshot,conditions,1,(('Y',),('P',),('Y','P')),((),('company',)),'controlled frame')
     ad=(*ad,snapshot,*conditions,search);prepared=prepare(owner,search,admitted=ad)
     ad=(*ad,*dependencies(prepared));intent=receive(owner,prepared,admitted=ad,warrant='controlled source correspondence')
