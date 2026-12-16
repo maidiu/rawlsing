@@ -1,4 +1,4 @@
-# CURRENT FRONTIER C — CONTINUING R4.1 / C96
+# CURRENT FRONTIER C — CONTINUING R4.1 / C97
 2026-12-15 | Principal-selected continuing C lane. [C01–54 exact predecessor frontier](https://github.com/maidiu/rawlsing/blob/8223edcfc3e0463831dab9c2c16a87d8250e9b82/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/CURRENT_FRONTIER_C.md); all earlier receipts and adverse evidence conserved.
 
 ## Actual common and independent receiving
@@ -143,3 +143,6 @@ MY STATE: CONTINUE.
 
 ## C96 — collective-practice conditional reform
 [Receipt](RETURNS/C/C96_RECEIPT.md). Actual C69/C74 compiler, prior material practice conjunction -> conditional later institutional standing/filing; old gate retained; shared act pays physical cost once and produces distinct local institutional standing. 62 combined bounded passes 14.19s, three native courts excluded. Native/official/independent NOT_RUN. Next exact scientific-to-situated recipient integration.
+
+## C97 — situated scientific participation
+[Receipt](RETURNS/C/C97_RECEIPT.md). C93/C94 role inventory and derived needs + independent exact source profile prerequisites -> actual C75 finite-cohort/Field and C80 common-law contrast, same bearer across successive acts; 64 bounded combined passes 15.18s. Three native tests excluded; official/native/independent NOT_RUN. A76 package build but missing official dependencies. Next full derived course alternatives through retained recipient.

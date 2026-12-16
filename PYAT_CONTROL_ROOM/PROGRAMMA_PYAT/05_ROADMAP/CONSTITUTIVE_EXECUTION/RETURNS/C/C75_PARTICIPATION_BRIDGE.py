@@ -17,6 +17,7 @@ class ParticipationIntent:
     offers: tuple[tuple[str, ...], ...]
     withdrawals: tuple[tuple[str, ...], ...]
     warrant: str
+    derivation: object | None = None
 
 
 @dataclass(frozen=True)
@@ -47,6 +48,13 @@ class Reading:
     probability: None = None
 
 
+@dataclass(frozen=True)
+class _TerminalCase:
+    field: object
+    identity: tuple
+    origins: tuple
+
+
 def _prepare(study, intent, admitted, join_limits):
     from mastra.participation import Correspondence, Participation
     from C73_RELATIONAL_POSITIONS import Claim
@@ -57,6 +65,10 @@ def _prepare(study, intent, admitted, join_limits):
             or len({frozenset(w) for w in intent.withdrawals})!=len(intent.withdrawals)
             or len(set(intent.offers))!=len(intent.offers)):
         raise DiscoveryHold('unadmitted or changed participation inquiry')
+    if intent.derivation is not None:
+        from C97_SITUATED_PARTICIPATION import verify
+        verify(study,intent,admitted=admitted,history_limits=join_limits.get("history_limits"),
+               lineage_limits=join_limits.get("lineage_limits"))
     if any(type(l) is not Participation or l not in admitted or not l.source for l in intent.links):
         raise DiscoveryHold('unadmitted modeled participation link')
     if (len({c.key for c in intent.claims})!=len(intent.claims) or
@@ -70,20 +82,29 @@ def _prepare(study, intent, admitted, join_limits):
         raise DiscoveryHold('unbound scientific axes')
     for offer in intent.offers:
         study._roles(offer)
-    family=compose(intent.joined,admitted=admitted,**join_limits)
-    if family.state!='COMPLETE_BOUNDED_INTERPENETRATION':
-        raise DiscoveryHold('incomplete interpenetrating field family')
-    controls={v for c in family.cases for a in c.field.rules.values() for v in a.veto}
-    # A controller may be absent from all surviving winning coalitions but
-    # still explicitly within the independently mapped institutional vocabulary.
-    for component in intent.joined.components:
-        mapping=dict(component.identities.parties)
-        for b in component.terminal.constitution.gates:
-            controls.update(mapping[v] for v in b.discovery.premise.actors)
+    from C73_RELATIONAL_POSITIONS import TerminalIntent, LineageTerminalIntent
+    from C74_INTERPENETRATION import JoinIntent
+    if type(intent.joined) is JoinIntent:
+        family=compose(intent.joined,admitted=admitted,**join_limits)
+        if family.state!='COMPLETE_BOUNDED_INTERPENETRATION':
+            raise DiscoveryHold('incomplete interpenetrating field family')
+        cases=family.cases
+        controls={v for c in cases for a in c.field.rules.values() for v in a.veto}
+        # A controller may be absent from all surviving winning coalitions but
+        # still explicitly within the independently mapped institutional vocabulary.
+        for component in intent.joined.components:
+            mapping=dict(component.identities.parties)
+            for b in component.terminal.constitution.gates:
+                controls.update(mapping[v] for v in b.discovery.premise.actors)
+    elif type(intent.joined) in (TerminalIntent,LineageTerminalIntent):
+        from C70_CONSTITUTIVE_RECIPIENT import _root_fields
+        rows,controls=_root_fields(intent.joined,admitted,join_limits)
+        cases=tuple(_TerminalCase(f,(f.scope,),h) for f,_,_,h in rows)
+    else:raise DiscoveryHold('unbound participation material root')
     if any(len(set(w))!=len(w) or not set(w)<=controls for w in intent.withdrawals):
         raise DiscoveryHold('unbound controller withdrawal')
     rows=[];pairs=[]
-    for c in family.cases:
+    for c in cases:
         f=c.field
         if (any(l.activity not in f.rules or l.bearer not in f.rules[l.activity].parties for l in intent.links)
                 or any(not set(p)<=f.rules.keys() for claim in intent.claims for p in claim.alternatives)):
@@ -93,6 +114,10 @@ def _prepare(study, intent, admitted, join_limits):
         rows.append((c.identity,c.origins,model));pairs.append((c,model))
     if capture(study)!=intent.snapshot:
         raise DiscoveryHold('scientific evidence changed during preparation')
+    if intent.derivation is not None:
+        from C97_SITUATED_PARTICIPATION import dependencies
+        if any(x not in admitted for x in dependencies(intent.derivation)):
+            raise DiscoveryHold('situated participation admission changed during preparation')
     return Prepared(intent,tuple(rows)),tuple(pairs)
 
 
