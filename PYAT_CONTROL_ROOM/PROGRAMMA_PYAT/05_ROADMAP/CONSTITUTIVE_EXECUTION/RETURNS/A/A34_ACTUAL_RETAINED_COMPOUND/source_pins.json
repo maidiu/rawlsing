@@ -1468,5 +1468,113 @@
       "scope": "exact new B70–75 + actual retained complete-case Study, upstream solver; combined full suite not run"
     },
     "limitations": "Partial-response acquisition remains separately qualified; no issuance, source or semantic authority."
+  },
+  "a82_receiving": {
+    "C": "4ab406eb65c50b6aa8c7d1376fb9e3517adff568",
+    "D": "b9077b1d715d0f33beee4d4dd31b70a476a2cd9a",
+    "changes": {
+      "C69_CONTROL_CONSTITUTION.py": {
+        "from": "ddbdb176ee8a9d2e4b9be195f4433a398c19d665",
+        "to": "ba0ed3a9cfc14413da05674eb32de9c3a1e1d345"
+      },
+      "C70_CONSTITUTIVE_RECIPIENT.py": {
+        "from": "a512dcf954893a5c29ce1fa3206fd329426a53b8",
+        "to": "e9a324677ba771397f1f019104140ea23ec99c6b"
+      },
+      "C74_INTERPENETRATION.py": {
+        "from": "7bfdfdc2afd897f29c5d10f6994e77e1e81d01c3",
+        "to": "8bfb19360225e63e64827790f165d55e83499137"
+      },
+      "C75_PARTICIPATION_BRIDGE.py": {
+        "from": "0601aa582d2fb39b82d192b1a9e1c293a80d7f1d",
+        "to": "93aacbb41a5fe90e8deb0ac53fa1bc780d90d646"
+      },
+      "C94_SITUATED_REPRODUCTION.py": {
+        "from": "475a51208d762d3d0eb6b3b5fc1f37d248458147",
+        "to": "fbc34f62f16ab4badfad58e7a7eff5f704b5076d"
+      },
+      "C95_SITUATED_ACCESS_REVISION.py": {
+        "from": "364118472c5c850f49ec4143f72d5c25847bb1a7",
+        "to": "95dddcde134d0ab277e0004d4e11cbdf310a9aeb"
+      },
+      "C96R_COLLECTIVE_FORMATION.py": {
+        "from": null,
+        "to": "327816bdd750f8def792deab3a69be13a900bede"
+      },
+      "C96_CONDITIONAL_REFORM.py": {
+        "from": null,
+        "to": "97063e2bd18fc1cd7a4b118e95c2ba86934c7f75"
+      },
+      "C97_SITUATED_PARTICIPATION.py": {
+        "from": null,
+        "to": "f8a45435acf1423016709ced47073bb9b1a84c77"
+      },
+      "C98_SITUATED_RETAINED_FAMILY.py": {
+        "from": null,
+        "to": "ddd6c23f99982980d156b49c0cb53e5831045c50"
+      },
+      "C99_INTERINSTITUTIONAL_REPRODUCTION.py": {
+        "from": null,
+        "to": "f7c53f12d3fa0d4de11525acd0b36095fa6792fc"
+      },
+      "test_C96R_COLLECTIVE_FORMATION.py": {
+        "from": null,
+        "to": "c4d45c36b32994862e3904c254e5052662ec69a5"
+      },
+      "test_C96_CONDITIONAL_REFORM.py": {
+        "from": null,
+        "to": "7cd75314f2733a4693bcfbff4b2060fc65a05a37"
+      },
+      "test_C97_SITUATED_PARTICIPATION.py": {
+        "from": null,
+        "to": "43f81f3afe0146216f78e6a21cd52c9b6e4697b9"
+      },
+      "test_C98_NATIVE_SITUATED_RETAINED_FAMILY.py": {
+        "from": null,
+        "to": "13aee00c1bf2a6f025514f56714cb488ab30a6fa"
+      },
+      "test_C98_SITUATED_RETAINED_FAMILY.py": {
+        "from": null,
+        "to": "86879be136adfcabc2e538a2f9dc73da11b8a65e"
+      },
+      "test_C99_INTERINSTITUTIONAL_REPRODUCTION.py": {
+        "from": null,
+        "to": "0cac93a84891aae9ef6b718251c033c33579f6ad"
+      },
+      "C73_RELATIONAL_POSITIONS.py": {
+        "from": "751ebb2ca6c0ced67599654b632562a55fa45642",
+        "to": "9cfa5401dae499991183c25ed2abd40d352591be"
+      },
+      "C93_SITUATED_OPPORTUNITIES.py": {
+        "from": "96013e30712cbf60215683c797d6eb40eabbdef6",
+        "to": "f2b85f1c2efcfd8c8d64cd03c4a5d016c79481d3"
+      },
+      "test_D66_ACTUAL_ACCESS_REVISION_RECIPIENT.py": {
+        "from": null,
+        "to": "ab5caebcccff1e7540d257f1a2f1ab07702b938a"
+      },
+      "pyproject.toml": {
+        "from": "5fd6bca00702fcb002dffa07b67c9c2c95c42484",
+        "to": "2ffa91bc54a97d06a8501e71506cf5e49b4afd83"
+      }
+    },
+    "C73": {
+      "C99_preimage": "69e78aec671f1164bf89238f018677789e9616f1",
+      "D39_preserved_from": "751ebb2ca6c0ced67599654b632562a55fa45642",
+      "postimage": "9cfa5401dae499991183c25ed2abd40d352591be"
+    },
+    "C93": {
+      "C99_preimage": "da188bffdfdb9920ac6bead11b24f10296a6e675",
+      "D65_patch": "33312a1057d6dcded22f4c017c0b7a8f89ab4835",
+      "postimage": "f2b85f1c2efcfd8c8d64cd03c4a5d016c79481d3"
+    },
+    "D65_court": "Existing A77 exact C95 baseline collision differential is functionally equivalent to D65; no duplicate baseline or court imported; D65 independent receipt retained",
+    "actual": {
+      "command": "PYTHONPATH=/tmp/cei_a75/z3up/src/api/python python -m pytest -q test_C96*.py test_C97*.py test_C98*.py test_C99*.py test_D66_ACTUAL_ACCESS_REVISION_RECIPIENT.py test_A77_C95_COLLISION_ECONOMY.py --tb=short",
+      "passed": 20,
+      "seconds": 12.28,
+      "scope": "C96–99 including actual native generated retained C98, D66 both entrances and existing A77 differential"
+    },
+    "limits": "No native world or actor issuance. Physical dependency/full suite/independent/paired/protected receiving held"
   }
 }

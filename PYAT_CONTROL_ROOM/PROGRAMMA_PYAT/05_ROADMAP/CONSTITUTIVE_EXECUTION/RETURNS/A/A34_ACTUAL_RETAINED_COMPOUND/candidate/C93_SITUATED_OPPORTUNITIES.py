@@ -121,6 +121,8 @@ def dependencies(p):
     if type(p) is not Prepared:
         from C95_SITUATED_ACCESS_REVISION import Revision, dependencies as revision_dependencies
         if type(p) is Revision:return revision_dependencies(p)
+        from C96_CONDITIONAL_REFORM import Prepared as Reform, dependencies as reform_dependencies
+        if type(p) is Reform:return reform_dependencies(p)
         raise DiscoveryHold('unknown situated derivation')
     c=p.constitution
     return (p,*_source_dependencies(p.search),*((p.schedule,c,*c.gates,*c.filings,
@@ -132,6 +134,8 @@ def basis(root):
     if type(p) is Prepared:return p
     from C95_SITUATED_ACCESS_REVISION import Revision
     if type(p) is Revision:return p.after
+    from C96_CONDITIONAL_REFORM import Prepared as Reform
+    if type(p) is Reform:return basis(p.plan.root)
     raise DiscoveryHold('unknown situated opportunity basis')
 
 
@@ -296,6 +300,8 @@ def receive(p,*,admitted,warrant,history_limits=None,lineage_limits=None):
 def verify(root,*,admitted,history_limits=None,lineage_limits=None):
     p=root.derivation
     if type(p) is not Prepared:
+        from C96_CONDITIONAL_REFORM import Prepared as Reform, verify as verify_reform
+        if type(p) is Reform:return verify_reform(root,admitted=admitted,history_limits=history_limits,lineage_limits=lineage_limits)
         from C95_SITUATED_ACCESS_REVISION import verify as verify_revision
         return verify_revision(root,admitted=admitted,history_limits=history_limits,lineage_limits=lineage_limits)
     if (receive(p,admitted=admitted,warrant=root.warrant,

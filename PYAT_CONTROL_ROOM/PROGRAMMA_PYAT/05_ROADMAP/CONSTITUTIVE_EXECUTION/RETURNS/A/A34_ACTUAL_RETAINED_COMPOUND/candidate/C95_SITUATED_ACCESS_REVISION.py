@@ -62,6 +62,7 @@ def prepare(b,*,admitted,history_limits=None,lineage_limits=None):
             or any(x not in admitted for x in source_dependencies(b))):
         raise DiscoveryHold('unadmitted situated access answer batch')
     verify_root(b.root,admitted=admitted,history_limits=history_limits,lineage_limits=lineage_limits)
+    if b.root.constitution.reforms:raise DiscoveryHold('revise access before independently re-admitting conditional reforms')
     old=basis(b.root).search
     cells={(m.template,m.tick,m.role,a.bearer):a for m in old.menus for a in m.candidates}
     seen=set();updates={};unresolved=[];contradictions=[];changed=[]

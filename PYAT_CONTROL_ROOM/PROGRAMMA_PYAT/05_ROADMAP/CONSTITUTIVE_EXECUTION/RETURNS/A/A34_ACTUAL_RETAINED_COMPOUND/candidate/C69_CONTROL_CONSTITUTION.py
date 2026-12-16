@@ -160,6 +160,7 @@ class Constitution:
     gates: tuple[GateBinding, ...]
     warrant: str  # explicit product compatibility hypothesis, not independence proved
     filings: tuple[FilingMenu, ...] = ()
+    reforms: tuple = ()  # independently warranted conditional prospective institutional effects
 
 
 @dataclass(frozen=True)
@@ -215,6 +216,9 @@ def compose(c, *, admitted, family_budget=4096, material_limits=None, gate_limit
                     or not (set(dict(f.uses))|set(dict(f.requires)))<=set(dict(c.schedule.stocks))
                     or len(set(f.excludes))!=len(f.excludes) or not set(f.excludes)<=keys or f.key in f.excludes):
                 raise DiscoveryHold('unadmitted or invalid filing channel')
+    if c.reforms:
+        from C96_CONDITIONAL_REFORM import validate
+        validate(c,admitted=admitted)
     # The same admitted gate regime is one law throughout the field, not
     # a fresh random choice for each opportunity. Differently qualified
     # discoveries of that same law must first be reconciled.
@@ -273,6 +277,9 @@ def compose(c, *, admitted, family_budget=4096, material_limits=None, gate_limit
                             excludes=tuple(tag+':filing:'+k for k in filing.excludes))
                 req=dict(a.requires); req[token]=1
                 acts[key]=replace(a,source=a.source+':'+provenance,requires=req)
+            if c.reforms:
+                from C96_CONDITIONAL_REFORM import apply
+                apply(c,stocks,acts,admitted=admitted)
             f=Field(*base.scope[:3],stocks,tuple(acts.values()),committed=base.obligations)
             rows.append(ControlledCase(recipes,tuple((b.opportunity,r) for b,r in zip(c.gates,rules)),f))
     return ControlledFamily(c,tuple(rows),'COMPLETE_BOUNDED_PRODUCT_HYPOTHESIS')

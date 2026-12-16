@@ -44,7 +44,7 @@ class Search:
 
 @dataclass(frozen=True)
 class Prepared:
-    search: Search
+    search: object
     claims: tuple[Claim, ...]
     absent: tuple[str, ...]
     visited: int
@@ -55,6 +55,10 @@ class Prepared:
 
 
 def source_dependencies(s):
+    if type(s) is not Search:
+        from C99_INTERINSTITUTIONAL_REPRODUCTION import Search as JoinedSearch, source_dependencies as joined_dependencies
+        if type(s) is JoinedSearch:return joined_dependencies(s)
+        raise DiscoveryHold('unbound situated reproductive search')
     return (s,s.root,*opportunity_dependencies(s.root.derivation),*s.needs,
             *(x for n in s.needs for x in (*n.stages,*n.continuity)))
 
@@ -64,7 +68,11 @@ def dependencies(p):
 
 
 def prepare(s,*,admitted,history_limits=None,lineage_limits=None,node_budget=100000,course_budget=4096):
-    if (type(s) is not Search or s not in admitted or not s.warrant or not s.needs
+    if type(s) is not Search:
+        from C99_INTERINSTITUTIONAL_REPRODUCTION import Search as JoinedSearch, prepare as joined_prepare
+        if type(s) is JoinedSearch:return joined_prepare(s,admitted=admitted,history_limits=history_limits,lineage_limits=lineage_limits,node_budget=node_budget,course_budget=course_budget)
+        raise DiscoveryHold('unbound situated reproductive search')
+    if (s not in admitted or not s.warrant or not s.needs
             or type(s.root) not in (TerminalIntent,LineageTerminalIntent)
             or not all(_nat(n) and n for n in (node_budget,course_budget))
             or any(x not in admitted for x in source_dependencies(s))):

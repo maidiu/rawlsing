@@ -74,7 +74,7 @@ def _constitution_dependencies(c):
     m=c.material; p=m.premise; s=c.schedule
     return (c,m,p,*p.resources,*p.domains,*m.evidence,s,*s.opportunities,
             *(x for b in c.gates for x in (b,b.discovery,b.discovery.premise,*b.discovery.decisions)),
-            *(x for m in c.filings for x in (m,*m.filings)))
+            *(x for m in c.filings for x in (m,*m.filings)),*(x for q in c.reforms for x in (q,q.filing)))
 
 
 def _terminal_dependencies(t):

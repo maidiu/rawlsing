@@ -123,7 +123,7 @@ class Claim:
 
 @dataclass(frozen=True)
 class PositionIntent:
-    terminal: TerminalIntent | LineageTerminalIntent
+    terminal: object  # terminal or independently composed C74 joined root
     claims: tuple[Claim, ...]
     withdrawals: tuple[tuple[str, ...], ...]
     warrant: str
@@ -225,9 +225,12 @@ def read(intent, *, admitted, history_limits=None, constitution_limits=None,
                 or (not c.alternatives and intent.derivation is None) or len({frozenset(a) for a in c.alternatives})!=len(c.alternatives)
                 or any(not a or len(set(a))!=len(a) for a in c.alternatives)):
             raise DiscoveryHold('unadmitted or invalid reproductive claim')
-    cases=fields(intent.terminal,admitted=admitted,history_limits=history_limits,constitution_limits=constitution_limits,lineage_limits=lineage_limits)
-    c0=intent.terminal.constitution
-    controls={v for b in c0.gates for v in b.discovery.premise.actors}|{v for o in c0.schedule.opportunities for v in o.veto}
+    from C70_CONSTITUTIVE_RECIPIENT import _root_fields
+    from C74_INTERPENETRATION import JoinIntent
+    if type(intent.terminal) not in (TerminalIntent,LineageTerminalIntent,JoinIntent):
+        raise DiscoveryHold('unbound reproductive constitution')
+    limits={k:v for k,v in (('history_limits',history_limits),('constitution_limits',constitution_limits),('lineage_limits',lineage_limits)) if v is not None}
+    cases,controls=_root_fields(intent.terminal,admitted,limits)
     if any(len(set(w))!=len(w) or not set(w)<=controls for w in intent.withdrawals):
         raise DiscoveryHold('unbound controller withdrawal')
     if len(claims)>subset_budget.bit_length() or len(cases)*len(intent.withdrawals)*((1<<len(claims))-1)>subset_budget:
@@ -241,8 +244,8 @@ def read(intent, *, admitted, history_limits=None, constitution_limits=None,
         # any probe activity or need is realized.
         probe=f.capacity({"@C94:consistency":((next(iter(f.rules)),),)},withdrawn=w)
         return tuple(0 if v is not None else None for v in probe)
-    for case,hist in cases:
-        f=case.field
+    for f,recipes,rules,hist in cases:
+        if type(intent.terminal) is not JoinIntent:hist=hist[0][1]
         for c in claims:
             if any(not set(a)<=f.rules.keys() or not any(c.bearer in f.rules[k].parties for k in a) for a in c.alternatives):
                 raise DiscoveryHold('unbound bearer or activity')
@@ -265,7 +268,7 @@ def read(intent, *, admitted, history_limits=None, constitution_limits=None,
             unknown |= any(p.state in ('UNSEARCHED','CONTINGENT') or (p.state=='FEASIBLE' and p.cuts is None) for p in ps)
             menus.append(CoalitionRead(w,cap,_maximal(guaranteed),_maximal(possible),_minimal(blocked),
                                       tuple(sorted(k for k in ds if frozenset((k,)) in blocked)),ps))
-        rows.append(Case(case.recipes,case.rules,f.scope,hist,tuple(menus)))
+        rows.append(Case(recipes,rules,f.scope,hist,tuple(menus)))
     if intent.derivation is not None:
         from C94_SITUATED_REPRODUCTION import dependencies
         if any(x not in admitted for x in dependencies(intent.derivation)):
