@@ -1,4 +1,4 @@
-# CURRENT FRONTIER C — CONTINUING R4.1 / C64
+# CURRENT FRONTIER C — CONTINUING R4.1 / C65
 2026-12-15 | Principal-selected continuing C lane. [C01–54 exact predecessor frontier](https://github.com/maidiu/rawlsing/blob/8223edcfc3e0463831dab9c2c16a87d8250e9b82/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/CURRENT_FRONTIER_C.md); all earlier receipts and adverse evidence conserved.
 
 ## Actual common and independent receiving
@@ -36,11 +36,14 @@ Live A56 2def4a312a49356c0c4dd33341a49d15bd238865 commits convergence through C5
 ## C64 — actual replayed predecessor into prospective succession
 [Receipt](https://github.com/maidiu/rawlsing/blob/bc14023976ea96849446640f564cc20dcd87e8aa/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/C/C64_RECEIPT.md) blob a40ab813ff1f92f4647e885adbced9ea99030161. Same owner revise on rebuilt exact predecessor, captured warrant retained, no standalone scope substitution, new prospective regime and inherited account/record conserved. Before/after owner revalidation refuses substituted rule. Actual 53 bounded tests 17.28s; C57 helper 776c0d5d7e322ce431f73c7795710c7c1a951a8e kernel e4cb61aef2bb2b8ef464184f640ef5b9898eb5d4 C58 helper 6dc7e931b5d731b96019114960432a56f4720c84 test be04ce82510898ac1a29519045f05e7def5a7873. Native retained/official/independent C64 NOT_RUN.
 
+## C65 — actual native retrospective reader integrity
+[Receipt](https://github.com/maidiu/rawlsing/blob/474bc0f3d05d44d67b096f8b7bd8a941b8d5c2ac/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/C/C65_RECEIPT.md) blob bf404fc76ed1ff642cb63290829f06ac0467752a. Exact incumbent 97168f879adaea2cffa35ca89ff6eed92ec70a37 -> candidate d5faf3325583d83c39fcd922c791e5652ac11f83, actual native-format test 56059627d16a24c9a9bbb8896e1e1323395c4e01: original 5 fail/1 pass, candidate 6/6. Exact private manifest-byte capture, immutable retained snapshots to callers, parsed integer scalar preservation, duplicate refusal; actual generated CSV/Stata/Excel context, RDS controlled decoder only. Optional priority dependencies patch c93556d4b0ef875330c0ed503fe7ba784bc95f08 against A59 pyproject. Actual A59 package checkout DNS failed, official bindings absent; partial direct import-path scan not full closure. No original file access, native currentness, causal or source/world grant. A receives existing reader replacement and test. A59 5c2fca7063ab633a386649ddecb3e1d6d494143e directly checkoutable candidate restored history dependencies; D26 abceed12eb970d04f28daf04f7470e8553264e6d actual retained C62 compact court pass 37.52s, exact earlier code not C63–64.
+
 ## Next
-Prospective succession after replayed observed itinerary now integrated. Actual C56 native M1–M5/D19 and D24 on current successor common execution, A/B receiving; next substantial scientific/material decision problem using inherited owner machinery, not duplicate solver/census or invented crosswalk.
+Converge actual common candidate and C63–65 owner receiving; C56 native M1–M5/D19, latest retained itinerary, original-qualified source/material linkage only with incumbent authority. C65 native-file parser route repaired on generated inputs; actual RDS and package install held. Do not duplicate replay or invent crosswalk.
 
 ## Custody
-C lane only expected-head checks, A sole common writer. MASTRA 6fa7bfa24012f7a991f3407c9104c99f61b32bdd, protected PRE-MAIN a75b49ea80fbcd4c50654b982efce18009090687. OATH opening and prior canonical sources preserved; full canonical/paired/native reconciliation held, C worker not HQ. #1527 common, #1446 paired evidence. A53 proposal only. C11 separate, seven baseline locks, FORGE/FF native pause, source/science/actor rights unchanged. HQ_CURRENTNESS_HOLD exact Drive/Library mirrors C23–64 plus inherited C17–20/C22; official/native/protected/paired receiving. No MINE-dependent action. Native/strategy NO_CHANGE.
+C lane only expected-head checks, A sole common writer. MASTRA 6fa7bfa24012f7a991f3407c9104c99f61b32bdd, protected PRE-MAIN a75b49ea80fbcd4c50654b982efce18009090687. OATH opening and prior canonical sources preserved; full canonical/paired/native reconciliation held, C worker not HQ. #1527 common, #1446 paired evidence. A53 proposal only. C11 separate, seven baseline locks, FORGE/FF native pause, source/science/actor rights unchanged. HQ_CURRENTNESS_HOLD exact Drive/Library mirrors C23–65 plus inherited C17–20/C22; official/native/protected/paired receiving. No MINE-dependent action. Native/strategy NO_CHANGE.
 
 TO YOU: ACTION NONE.
 MY STATE: CONTINUE.
