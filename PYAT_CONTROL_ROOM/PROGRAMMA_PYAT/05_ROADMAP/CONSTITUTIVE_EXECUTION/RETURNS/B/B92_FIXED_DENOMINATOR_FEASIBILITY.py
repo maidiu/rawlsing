@@ -9,6 +9,7 @@ for B88; no substitution of marginal endpoints or population/source authority.
 from dataclasses import dataclass
 from fractions import Fraction as F
 from math import lcm,gcd
+from json import dumps
 from B88_JOINT_CONTEXT_CONCLUSIONS import _validate,SIGNS
 from B70_EXCLUSION_CERTIFICATES import prove_box,verify_box
 
@@ -33,7 +34,8 @@ def prepare(left,right,axes,contexts,exposure,outcome,domains,exposed,positive,s
         left_n=left_n,right_n=right_n,scope_cap=scope_cap,rival_cap=rival_cap)
     xi,yi=roles.index(exposure),roles.index(outcome)
     if any(any(v is None for i,v in enumerate(row) if i!=yi) for f in frames for row in f): return None,dict(reason='NONOUTCOME_UNKNOWN')
-    cells=tuple((side,row,n) for side,f in enumerate(frames) for row,n in f.items() if row[yi] is None)
+    cells=tuple(sorted(((side,row,n) for side,f in enumerate(frames) for row,n in f.items() if row[yi] is None),
+                       key=lambda v:(v[0],dumps(v[1],ensure_ascii=False,separators=(',',':')))))
     if len(cells)>variable_cap: return None,dict(reason='VARIABLE_CAP',variables=len(cells))
     if len(scopes)*(sum(map(len,frames))+len(cells))>compile_cap: return None,dict(reason='COMPILE_CAP',variables=len(cells))
     terms=[]; denoms=[]
