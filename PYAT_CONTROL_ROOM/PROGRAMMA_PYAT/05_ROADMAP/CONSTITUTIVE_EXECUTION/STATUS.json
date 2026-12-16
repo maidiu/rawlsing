@@ -1,17 +1,17 @@
 {
   "schema": "PYAT_CEI_APPARATUS_BOOTSTRAP@2",
-  "status": "R4_1_A59_RESTORED_HISTORY_CONTRAST_AND_PACKAGE_CANDIDATE__COMMITTED_UNTESTED__NATIVE_OPEN",
+  "status": "R4_1_A60_SCOPED_ACTUAL_RESTORED_CONTRAST_AND_SUFFIX__COMBINED_NATIVE_OPEN",
   "scope": "CEI apparatus and continuing orchestration only; no product selection or adoption",
   "selected_release": null,
   "candidate_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/00_START_HERE.md",
   "source_owner_lease": null,
   "roles": {
     "A": {
-      "state": "A59_RESTORED_EFFECTIVE_SOURCE_CLOSURE__PACKAGE_UNBUILT",
+      "state": "A60_ACTUAL_FIVE_RESTORED_COURTS__PACKAGE_AND_COMBINED_OPEN",
       "lease": "PRINCIPAL_LAUNCH__EXPECTED_HEAD_REPOSITORY_CAS__NO_EXTERNAL_HOST_EXCLUSIVITY_OR_NATIVE_LEASE",
       "branch": "agent/pyat-cei-common-20261213-r1",
       "frontier_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/CURRENT_FRONTIER_A.md",
-      "receipt_locator": "https://github.com/maidiu/rawlsing/blob/ffaafefb735c775a994089c487644a6321e89297/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/20261215_A59_RESTORED_HISTORY_AND_CONTRAST_CLOSURE.md",
+      "receipt_locator": "https://github.com/maidiu/rawlsing/blob/797f604016a3609b7b13ffae5a07b6137761e7d3/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/20261215_A60_ACTUAL_RESTORED_CONTRAST_AND_MATERIAL_SUFFIX.md",
       "founding_head": "c411065827017942f167153e5536101a5ce0c260",
       "code_commit": "057a1299013f756baf77e7bf19ae332590715553",
       "pre_R4_state": {
@@ -30,7 +30,8 @@
         "A45_PAIRED_RECEIVING_PROPOSAL.json",
         "A53_PAIRED_RECEIVING_PROPOSAL.json",
         "A58_PAIRED_RECEIVING_PROPOSAL.json",
-        "A59_PAIRED_RECEIVING_PROPOSAL.json"
+        "A59_PAIRED_RECEIVING_PROPOSAL.json",
+        "A60_PAIRED_RECEIVING_PROPOSAL.json"
       ],
       "prior_increment": "00a23d97491e941355f3fb80261840d0cf14c701",
       "owner_patch": {
@@ -69,10 +70,16 @@
         "pinned_files": 265,
         "tree_files": 267,
         "readback": "ALL_265_PINNED_BLOBS_MATCH__TWO_METADATA_FILES",
-        "execution": "NOT_RUN",
+        "execution": "A60_5_EXACT_SCOPED_TESTS_PASS_ALTERNATE_LIBZ3__COMBINED_NOT_RUN",
         "package": "de1927637d4a9bba1fcb1547255d49d7701d56e9",
         "package_install": "NOT_RUN",
-        "native_receiving": "NOT_ESTABLISHED"
+        "native_receiving": "NOT_ESTABLISHED",
+        "scoped_execution": {
+          "receipt": "https://github.com/maidiu/rawlsing/blob/797f604016a3609b7b13ffae5a07b6137761e7d3/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/20261215_A60_ACTUAL_RESTORED_CONTRAST_AND_MATERIAL_SUFFIX.md",
+          "passed": 5,
+          "failed": 0,
+          "binding": "alternate native libz3; no official binding or install"
+        }
       }
     },
     "B": {
@@ -1200,7 +1207,7 @@
       "code": "HQ_CURRENTNESS_HOLD",
       "scope": "A59 actual runtime/package installation, complete import closure and independent review; Drive/Library exact parity",
       "owner": "A/B and incumbent G4",
-      "action": "Run focused actual historical reader, contrast/suffix and retained integrated courts on exact candidate; build/install isolated package; reconcile source/native rights; mirror individual files"
+      "action": "A60 exact contrast/suffix five pass; run actual history/shared-read/refine-many and retained combined official environment, independent review and original mirror parity."
     }
   ],
   "no_product_task_selection": true,
