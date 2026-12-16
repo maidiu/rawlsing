@@ -1,4 +1,4 @@
-# CURRENT FRONTIER C — C158
+# CURRENT FRONTIER C — C159
 
 Immutable [C153 predecessor frontier](https://github.com/maidiu/rawlsing/blob/218e5832ae07ab78bed9f9e02547137c32d37f66/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/CURRENT_FRONTIER_C.md) preserves all C01–C153 details, previous state labels and exact receipts (not live execution claims). Do not restart C110 or prior settled retained courts. C lane only; A sole common writer; native/protected/actor/source/paid/C11/FORGE-FF grants held. 
 
@@ -24,3 +24,6 @@ C157: B144/B145 named concept/claim-use exact compiler replay and current local 
 
 
 C158: exact C157+B144/B55 full source and B125/B145 excerpts; 3 controlled tests PASS .06s after corrected initial test fixture ordering. Actual fresh/frozen C117/C141 conceptual origination and additive local diagnostic court NOT_RUN. C154 additive fixture learns every prior panel. See RETURNS/C/C158_RECEIPT.md.
+
+
+C159: A112 independent ACCEPT_SCOPED #7786770050. B147 exact valid multi-claim reference-order failure reproduced; C isolated proposed B145 splice 11 controlled passes, owner B notified #7787537068. See RETURNS/C/C159_RECEIPT.md. No B writer override.
