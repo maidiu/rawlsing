@@ -79,6 +79,8 @@ def _prompt(cut,parent,field,discovery,signals,frozen,assessment,_material_conte
     require(type(normalized) is bool,'explicit compound grammar required')
     if normalized:
         payload['task']+=' Scientific explanations and material formations vary independently. Several explanations may refer to one formation, and one explanation may refer to several formations. Propose each physically distinct formation once. Offer only defensible conjectural associations; unoffered combinations remain unsearched, not disproved.'
+        if frozen is None:
+            payload['contract']['empirical']='B125 reason/rivals packet; independently compiled scientific explanations'
         payload['contract']['formations']='[{name,edit}] with independently unique formation names and operationally distinct C116 edits; 2 to 8 rows'
         payload['contract']['associations']=(
             '[{rival_id,formation_name,rationale}] using exact frozen scientific rival IDs'
@@ -170,7 +172,9 @@ def _compile_formations(parent,packet,compiled,*,normalized,frozen):
     edges=[]
     for row in raw:
         exact(row,('rival_id' if frozen else 'rival_name')+' formation_name rationale')
-        rid=row['rival_id'] if frozen else by_name.get(row['rival_name'])
+        raw_rival=row['rival_id' if frozen else 'rival_name']
+        require(type(raw_rival) is str,'unbound proposed scientific rival identity')
+        rid=raw_rival if frozen else by_name.get(raw_rival)
         name=row['formation_name']
         require(type(rid) is str and rid in ids and type(name) is str and name in by_formation
                 and type(row['rationale']) is str and row['rationale'].strip()
