@@ -94,6 +94,7 @@ def _normalized(f, component):
     parties|={v for b in c.gates for v in (*b.discovery.premise.actors,b.office)}
     burdens={v for a in c.schedule.opportunities for v,_ in a.burdens}
     burdens.update(v for m in c.filings for f in m.filings for v,_ in f.burdens)
+    burdens.update(v for q in c.reforms for v,_ in q.filing.burdens)
     rm=_map(m.resources,resources,'resource');am=_map(m.activities,activities,'activity')
     pm=_map(m.parties,parties,'party');bm=_map(m.burdens,burdens,'burden')
     # Bind gross resource units for common accounts, never add duplicated stocks.
@@ -124,7 +125,7 @@ def _conjoin(rows, as_of):
     from dataclasses import replace
     first=rows[0]
     def physical(a):
-        return (a.key,a.at,a.parties,a.uses,a.yields,a.burdens,
+        return (a.key,a.at,a.parties,a.uses,{k:v for k,v in a.yields.items() if not k.startswith('@C74:')},a.burdens,
                 {k:v for k,v in a.requires.items() if not k.startswith('@C74:')})
     if any(physical(a)!=physical(first) for a in rows):
         raise DiscoveryHold('conjunctive authorities disagree on shared physical act')
@@ -136,7 +137,12 @@ def _conjoin(rows, as_of):
             if k in requires and requires[k]!=n:
                 raise DiscoveryHold('conflicting requirement on shared account')
             requires[k]=n
-    return replace(first,source='',requires=requires,
+    yields=dict(first.yields)
+    for a in rows:
+        for k,v in a.yields.items():
+            if k in yields and yields[k]!=v:raise DiscoveryHold('conflicting output on shared account')
+            yields[k]=v
+    return replace(first,source='',requires=requires,yields=yields,
                    veto=tuple(sorted({v for a in rows for v in a.veto})),
                    excludes=tuple(sorted({v for a in rows for v in a.excludes})),
                    admitted=all(a.admitted for a in rows),
