@@ -49,11 +49,7 @@ class GateDiscovery:
     visited: int
 
 
-def discover_gate(p, decisions, *, admitted, node_budget=100000, alternative_budget=4096, actor_budget=12):
-    """Complete bounded monotone policy family by closure-propagating search.
-    Unlike singleton credential recognition, a pair can be jointly sufficient
-    without either member being sufficient. No inference from a failed action.
-    """
+def _gate_inputs(p, decisions, admitted, node_budget, alternative_budget, actor_budget):
     if (type(p) is not GatePremise or p not in admitted or not all((p.site,p.regime,p.gate,p.warrant))
             or type(p.as_of) is not int or not p.actors or not all(p.actors)
             or len(set(p.actors)) != len(p.actors)
@@ -67,6 +63,16 @@ def discover_gate(p, decisions, *, admitted, node_budget=100000, alternative_bud
                 or type(d.authorized) is not bool or not d.receipt or not d.coverage):
             raise DiscoveryHold('unadmitted or incomplete authorization record')
         seen.add(d.key)
+    return ds
+
+
+def discover_gate(p, decisions, *, admitted, node_budget=100000, alternative_budget=4096, actor_budget=12):
+    """Complete bounded monotone policy family by closure-propagating search.
+    Unlike singleton credential recognition, a pair can be jointly sufficient
+    without either member being sufficient. No inference from a failed action.
+    """
+    ds = _gate_inputs(p, decisions, admitted, node_budget, alternative_budget, actor_budget)
+    a = p.actors
     def names(m): return tuple(v for i,v in enumerate(a) if m & (1<<i))
     def mask(c): return sum(1<<a.index(v) for v in c)
     pos = {mask(d.available) for d in ds if d.authorized}
@@ -177,6 +183,33 @@ class ControlledFamily:
     state: str
 
 
+def _gate_replayer():
+    """Reuse exact pure search results within one composition, never admissions."""
+    cache={}
+    def premise_key(p):
+        if (type(p) is GatePremise and type(p.as_of) is int and type(p.actors) is tuple
+                and all(type(v) is str for v in (*p.actors,p.site,p.regime,p.gate,p.warrant))):
+            return (p.site,p.regime,p.gate,p.as_of,p.actors,p.warrant)
+    def replay(p, decisions, *, admitted, node_budget=100000, alternative_budget=4096, actor_budget=12):
+        limits=dict(node_budget=node_budget,alternative_budget=alternative_budget,actor_budget=actor_budget)
+        pk=premise_key(p);key=None
+        if (pk is not None and type(decisions) is tuple and all(type(n) is int and n>0 for n in limits.values())
+                and all(type(d) is Decision and premise_key(d.premise)==pk and type(d.tick) is int
+                    and type(d.authorized) is bool and type(d.available) is tuple
+                    and all(type(v) is str for v in (*d.available,d.key,d.receipt,d.coverage)) for d in decisions)):
+            key=(pk,tuple((d.key,d.tick,d.available,d.authorized,d.receipt,d.coverage) for d in decisions),
+                 node_budget,alternative_budget,actor_budget)
+            if key in cache:
+                ds=_gate_inputs(p,decisions,admitted,node_budget,alternative_budget,actor_budget)
+                # Never return the earlier premise or decision objects.
+                return GateDiscovery(p,ds,*cache[key])
+        fresh=discover_gate(p,decisions,admitted=admitted,**limits)
+        if key is not None and fresh.state!='UNSEARCHED' and len(cache)<4096:
+            cache[key]=(fresh.alternatives,fresh.forced_yes,fresh.forced_no,fresh.state,fresh.visited)
+        return fresh
+    return replay
+
+
 def compose(c, *, admitted, family_budget=4096, material_limits=None, gate_limits=None):
     """One actual material world per compatible recipe/gate combination.
     Material activities are not duplicated for rival permission channels.
@@ -190,13 +223,14 @@ def compose(c, *, admitted, family_budget=4096, material_limits=None, gate_limit
     p=c.material.premise; ops={o.key:o for o in c.schedule.opportunities}
     if len({b.opportunity for b in c.gates})!=len(c.gates):
         raise DiscoveryHold('multiple uncomposed gates on same opportunity')
+    replay_gate=_gate_replayer()
     for b in c.gates:
         if (type(b) is not GateBinding or b not in admitted or b.discovery not in admitted
                 or not b.office or not b.warrant or b.opportunity not in ops
                 or type(b.grant_tick) is not int or not p.as_of<b.grant_tick<ops[b.opportunity].tick
                 or (b.discovery.premise.site,b.discovery.premise.regime)!=(p.site,p.regime)
                 or b.discovery.premise.as_of>p.as_of
-                or b.discovery!=discover_gate(b.discovery.premise,b.discovery.decisions,admitted=admitted,**gl)
+                or b.discovery!=replay_gate(b.discovery.premise,b.discovery.decisions,admitted=admitted,**gl)
                 or b.discovery.state=='UNSEARCHED'):
             raise DiscoveryHold('unadmitted, changed, nonprospective or incomplete gate binding')
     menus={m.binding:m for m in c.filings}

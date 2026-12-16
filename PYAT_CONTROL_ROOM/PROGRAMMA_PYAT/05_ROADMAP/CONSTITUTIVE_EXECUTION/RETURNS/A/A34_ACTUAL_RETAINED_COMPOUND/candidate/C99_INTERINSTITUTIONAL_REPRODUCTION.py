@@ -10,7 +10,7 @@ from C74_INTERPENETRATION import JoinIntent
 from C70_CONSTITUTIVE_RECIPIENT import _root_fields,_terminal_dependencies
 from C89_JOINT_HISTORY_DISCOVERY import relation_dependencies
 from C93_SITUATED_OPPORTUNITIES import basis
-from C94_SITUATED_REPRODUCTION import Continuity,Prepared
+from C94_SITUATED_REPRODUCTION import Continuity,Prepared,_course_paths
 
 
 @dataclass(frozen=True)
@@ -93,17 +93,8 @@ def prepare(s,*,admitted,history_limits=None,lineage_limits=None,node_budget=100
         return Prepared(s,tuple(rows) if state!='UNSEARCHED' else (),tuple(absent) if state!='UNSEARCHED' else (),
                         visited,node_budget,course_budget,state)
     for n,stage_menus in zip(s.needs,menus):
-        paths=[];seen=set()
-        for chosen in product(*stage_menus):
-            if visited>=node_budget:return finish('UNSEARCHED')
-            visited+=1
-            if any(a[0]>=b[0] for a,b in zip(chosen,chosen[1:])):continue
-            if any((dict(chosen[c.earlier][1])[c.earlier_role]==dict(chosen[c.later][1])[c.later_role])!=c.same
-                   for c in n.continuity):continue
-            path=tuple(a[2] for a in chosen)
-            if path in seen:continue
-            if total>=course_budget:return finish('UNSEARCHED')
-            seen.add(path);paths.append(path);total+=1
+        paths,visited,total,held=_course_paths(stage_menus,n.continuity,visited,total,node_budget,course_budget)
+        if held:return finish('UNSEARCHED')
         if not paths:absent.append(n.key)
         rows.append(Claim(n.key,n.bearer,tuple(paths),'derived independent interinstitutional course:'+token+':'+digest(n)))
     if any(x not in admitted for x in source_dependencies(s)):raise DiscoveryHold('interinstitutional need admission changed')

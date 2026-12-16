@@ -157,6 +157,62 @@ def _terminal(s,admitted,history_limits,lineage_limits):
     return fs[0].discoveries[-1]
 
 
+def _role_rows(roles, menus, distinct, constraints, visited, node_budget):
+    """Yield qualified role assignments in product order with exact leaf charges.
+
+    Prefix projections are derived from each explicit allowed relation, not
+    from an assumed joint relation. Full rows still satisfy every constraint.
+    A final sentinel returns the incumbent logical count and cutoff state.
+    """
+    if any(not menu for menu in menus):
+        yield None,visited,False;return
+    canonical=(all(type(r) is str for r in roles) and
+               all(type(a.bearer) is str for menu in menus for a in menu) and
+               all(type(v) is str for c in constraints for row in c.allowed for v in row))
+    # Preserve the equality-only incumbent path for noncanonical inputs.
+    if not canonical or not roles:
+        for chosen in product(*menus):
+            if visited>=node_budget:
+                yield None,visited,True;return
+            visited+=1;values=dict(zip(roles,(a.bearer for a in chosen)))
+            if any(values[a]==values[b] for a,b in distinct) or any(tuple(values[r] for r in c.roles) not in c.allowed for c in constraints):continue
+            yield chosen,visited,False
+        yield None,visited,False;return
+    n=len(roles);positions={r:i for i,r in enumerate(roles)}
+    conflicts=[[] for _ in roles];relations=[[] for _ in roles]
+    for a,b in distinct:
+        i,j=sorted((positions[a],positions[b]));conflicts[j].append(i)
+    for c in constraints:
+        order=sorted((positions[r],j) for j,r in enumerate(c.roles))
+        for k,(depth,_) in enumerate(order,1):
+            indices=tuple(i for i,_ in order[:k])
+            projection={tuple(row[j] for _,j in order[:k]) for row in c.allowed}
+            relations[depth].append((indices,projection))
+    suffix=[1]*(n+1)
+    for i in range(n-1,-1,-1):suffix[i]=min(node_budget+1,len(menus[i])*suffix[i+1])
+    cursor=[0]*n;chosen=[None]*n;values=[None]*n;depth=0
+    while depth>=0:
+        if cursor[depth]>=len(menus[depth]):
+            cursor[depth]=0;depth-=1
+            if depth>=0:cursor[depth]+=1
+            continue
+        if visited>=node_budget:
+            yield None,visited,True;return
+        a=menus[depth][cursor[depth]];chosen[depth]=a;values[depth]=a.bearer
+        if (any(values[i]==a.bearer for i in conflicts[depth]) or
+                any(tuple(values[i] for i in ix) not in allowed for ix,allowed in relations[depth])):
+            block=suffix[depth+1]
+            if block>node_budget-visited:
+                yield None,node_budget,True;return
+            visited+=block;cursor[depth]+=1;continue
+        if depth+1<n:
+            depth+=1;continue
+        visited+=1
+        yield tuple(chosen),visited,False
+        cursor[depth]+=1
+    yield None,visited,False
+
+
 def prepare(s,*,admitted,history_limits=None,lineage_limits=None,node_budget=100000,opportunity_budget=4096,collision_budget=1000000):
     if (type(s) is not Search or s not in admitted or not s.edition or not s.warrant or not s.templates or not s.windows
             or not all(_nat(n) and n for n in (node_budget,opportunity_budget,collision_budget))
@@ -220,10 +276,11 @@ def prepare(s,*,admitted,history_limits=None,lineage_limits=None,node_budget=100
                         node_budget,opportunity_budget,collision_budget,state)
     for w in s.windows:
         t=templates[w.template];k=(w.template,w.tick)
-        for chosen in product(*(menus[(*k,r)].candidates for r in t.roles)):
-            if visited>=node_budget:return finish('UNSEARCHED')
-            visited+=1;roles=dict(zip(t.roles,(a.bearer for a in chosen)))
-            if any(roles[a]==roles[b] for a,b in t.distinct) or any(tuple(roles[r] for r in c.roles) not in c.allowed for c in constraints[k]):continue
+        role_menus=tuple(menus[(*k,r)].candidates for r in t.roles)
+        for chosen,visited,held in _role_rows(t.roles,role_menus,t.distinct,constraints[k],visited,node_budget):
+            if held:return finish('UNSEARCHED')
+            if chosen is None:break
+            roles=dict(zip(t.roles,(a.bearer for a in chosen)))
             if len(rows)>=opportunity_budget:return finish('UNSEARCHED')
             assignment=Assignment(t.key,w.tick,tuple(roles.items()));key='@C93:'+digest(assignment)
             admitted_state=False if any(a.available is False for a in chosen) else None if any(a.available is None for a in chosen) else True
