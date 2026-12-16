@@ -189,11 +189,11 @@ def canonicalize(value: Any) -> Any:
     typ = type(value)
     if value is None or typ in (str, bool, int):
         return value
-    if typ is dict:
+    if typ is dict or typ is MappingProxyType:
         if any(not isinstance(k, str) for k in value):
             raise Pre553IntegrityError("semantic mapping keys must be strings")
         return {k: canonicalize(value[k]) for k in sorted(value)}
-    if typ is list or typ is tuple:
+    if typ is list or typ is tuple or typ is _FrozenSemanticList:
         return [canonicalize(v) for v in value]
     if isinstance(value, (str, bool, int)):
         return value
@@ -261,7 +261,14 @@ class _FrozenSemanticList(tuple):
 
 def _freeze_semantic_descendants(value: Any) -> Any:
     """Recursively freeze already-canonical semantic descendants without byte drift."""
-    if isinstance(value, Mapping):
+    typ = type(value)
+    if value is None or typ in (str, bool, int):
+        return value
+    if typ is list:
+        return _FrozenSemanticList(_freeze_semantic_descendants(item) for item in value)
+    if typ is tuple or typ is _FrozenSemanticList:
+        return tuple(_freeze_semantic_descendants(item) for item in value)
+    if typ is dict or typ is MappingProxyType or isinstance(value, Mapping):
         # The backing dict is created here and never exported. MappingProxyType
         # therefore cannot be bypassed through dict.__setitem__ on the public value.
         return MappingProxyType(
@@ -281,9 +288,9 @@ def _detach_semantic_descendants(value: Any) -> Any:
         return value
     if typ is tuple:
         return tuple(_detach_semantic_descendants(item) for item in value)
-    if typ is list:
+    if typ is list or typ is _FrozenSemanticList:
         return [_detach_semantic_descendants(item) for item in value]
-    if isinstance(value, Mapping):
+    if typ is dict or typ is MappingProxyType or isinstance(value, Mapping):
         return {key: _detach_semantic_descendants(value[key]) for key in value}
     if isinstance(value, _FrozenSemanticList):
         return [_detach_semantic_descendants(item) for item in value]

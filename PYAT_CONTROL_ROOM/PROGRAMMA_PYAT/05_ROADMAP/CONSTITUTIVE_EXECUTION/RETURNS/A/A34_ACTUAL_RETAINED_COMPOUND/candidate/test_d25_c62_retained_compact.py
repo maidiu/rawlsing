@@ -83,9 +83,9 @@ def test_c62_actual_retained_compact_itinerary_courses(tmp_path,monkeypatch):
     wrong=replace(scope,answers=())
     with pytest.raises(Held,match='omitted or changed predecessor evidence'):
         read_modeled_course_context(replace(ctx,scope=wrong,admitted=(*ad,wrong)))
-    # Exact C62 imports project_courses inside its itinerary operation.
+    # C64 binds project_courses in the itinerary owner module.
     # Revocation occurs after that actual future computation, before return.
-    import C41_PRACTICE_CHANGE as owner
+    import C58_OBSERVED_SUCCESSION as owner
     project=owner.project_courses; completed=[]
     def revoke_after_projection(*args,**kwargs):
         projected=project(*args,**kwargs);completed.append(projected)

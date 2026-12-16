@@ -84,7 +84,7 @@ def test_actual_retained_itinerary_then_courses(tmp_path,monkeypatch):
         project_itinerary_courses(studies,fields,chain,(wrong,),admitted=(*ad,wrong),answers=p2.answers,sources=sources,learned=learned)
     # Revoke only after the actual final course computation. The complete
     # invocation must still check original learned evidence before returning.
-    import C41_PRACTICE_CHANGE as owner
+    import C58_OBSERVED_SUCCESSION as owner
     project=owner.project_courses; completed=[]
     def revoke_after_projection(*args,**kwargs):
         projected=project(*args,**kwargs);completed.append(projected)

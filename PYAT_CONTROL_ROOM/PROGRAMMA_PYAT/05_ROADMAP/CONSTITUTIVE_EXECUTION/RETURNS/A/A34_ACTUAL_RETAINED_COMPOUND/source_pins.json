@@ -753,5 +753,41 @@
     "controlled_passes": 12,
     "actual_native_join": "NOT_RUN",
     "native_court": "a3db0ab5aae5494e2abd8dfeca0aab52c9a7cddd"
+  },
+  "a67_receiving": {
+    "sources": {
+      "C74": "62ab4b94453e473c85f188c1391e84e1feb45be6",
+      "D29": "034351718706d6202dcf111022e4e891b21dc2f1"
+    },
+    "replaces": {
+      "rawlsing_next/pre553_empirical_objects.py": {
+        "before": "87a030bf075d1ebd250d916021df4e1ed0557053",
+        "after": "b43d229d9e631bdbe98e9d5d311a8d84959c0c15"
+      },
+      "test_A58_retained_itinerary_courses.py": {
+        "before": "b7d941bae86c6929c7b2112ce5ab326666b1145b",
+        "after": "08a73b827417b2e4dd1603bf74931dfc58ce75af"
+      },
+      "test_d25_c62_retained_compact.py": {
+        "before": "481fa90610a1d9a283a58df45457dcc6048baa6b",
+        "after": "d3c9b8912e610fec96ef2e1202a7e0c18b5094f2"
+      },
+      "pyproject.toml": {
+        "before": "1d8355bc5ce3f72541c6ad1e2c0f1daa74feb54f",
+        "after": "c400dea392e94bc1abc2edd52f4ddb940bde4c5c"
+      }
+    },
+    "additions": {
+      "C71_CONSTITUTIVE_REVISION.py": "65616dbb05521630d59a96b574570a140acf003f",
+      "C72_HISTORICAL_FORMATION.py": "fd93aad850ce85d6aacacc57e26f20c97b043883",
+      "C73_RELATIONAL_POSITIONS.py": "2c628105fb523d3096f64bcd7eb1585c4a042488",
+      "C74_INTERPENETRATION.py": "342a1615eb4c815c8e6e1a653538c927efdc734d",
+      "test_C71_CONSTITUTIVE_REVISION.py": "3ddc9e7abf236bb68372832b88b4e3d2f4e3fa9a",
+      "test_C72_HISTORICAL_FORMATION.py": "e9182e90c8cb3a59b57d76cfafcd6b335dedbf13",
+      "test_C73_RELATIONAL_POSITIONS.py": "7ace7d7b6b9a86cb21918002e53d56d2ada92e5a",
+      "test_C74_INTERPENETRATION.py": "23351a28242c68aec13710fa6f6c7fc5878171b0",
+      "test_D29_FROZEN_SEMANTIC_ECONOMY.py": "04f2279398fea56e5d5bbaf2859be8a3bffe6f70"
+    },
+    "scope": "C71–74 exact source, D28 test-only red correction, D29 semantic owner exact postimage; own-cut execution not transferred"
   }
 }
