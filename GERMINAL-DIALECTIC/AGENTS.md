@@ -25,3 +25,9 @@
 - Do not perform root HQ OATH / REMONT / PROGRAMMA compliance rituals inside `GERMINAL-DIALECTIC`.
 - Shared branch `research/germinal-dialectic` is common documentary custody; write experimental files and research code only on your own working branch (`research/germinal-dialectic-astra` or `research/germinal-dialectic-neon`).
 - Never edit protected branches (`main`, `PRE-MAIN`, native owners), overwrite another writer's work, modify settled histories, or launch paid provider calls.
+
+## 5. Construction Standing Rule (Human Owner, 2026-12-16)
+- **The code must exist and do the things the owner has said it needs to do.** Working code is not discarded because it is impure against the most dialectical idea we can imagine.
+- Existing functionality is replaced only by an alternative that is **executable, preserves the same functions, and does more or survives more held-out attacks**. A theory critique alone is a reason to name the distortion, not to delete the code.
+- Compare builds by running held-out attacks in the `astra_r1/attack.py` form: frozen inputs, published hashes, `python3` == `python3 -O`, zero LLM calls. The build that does more and survives more becomes the base.
+- Start with `HANDOFF.md` for the current state and next task.
