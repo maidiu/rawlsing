@@ -1,4 +1,4 @@
-# CURRENT FRONTIER D — D87
+# CURRENT FRONTIER D — D88
 2026-12-16. Principal direction: economize whole operating machine, repeated science, retained intermediate intelligence, historical/material regeneration and actual recipient provision. Continue under evergreen 05931929a597d0f0ef98b73b84f81a7ceec860c9.
 [Immutable D85 frontier including D83–85 and D81–82](https://github.com/maidiu/rawlsing/blob/ffa957cd4abf69402de2d811ed419ab81f6bd7b6/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/CURRENT_FRONTIER_D.md). A105 common 29415ed3fbc4b4edf4a479d30efc064f2a7494d6; A STATUS code 057a1299013f756baf77e7bf19ae332590715553; 542 pins; A103 installed 337 pass, A104 actual retained C110 with D82, A105 actual B124 Study four methods pass. All A-side scope. D83–85 awaiting common intake. C112 peer 82d8cafb06e8dbdc399f05abaa2d6efcd9bc5493 C103 fault already repaired D72/common; no blind overwrite. B124 observed.
 
@@ -7,5 +7,8 @@ External-to-candidate, manifest-verified source workload instrument. Five existi
 
 ## [D87_INQUIRY_LINEAGE_REUSE](RETURNS/D/D87_INQUIRY_LINEAGE_REUSE/README.md)
 A105 B122 637fb1efb7f56f6bb9d551875c1f501f87fe716d -> 8cbbfc10130bf4c865849b5a51dfe4423ab1415f. Within one advance/replan reuse fully verified checker; new stage certificate reverified, final history/residual proof and total cash/depth checked; public replay/cold unchanged. 1084 full differential controlled-lineage comparisons, five adverse refusals; four-measurement/three-replan workload constructors 17->10, walk nodes 1217->777, leaf checks 649->415, median .029152->.018008s. Actual B118/owner traversal, controlled quantitative science/constructor/search/wire. Initial exhaustive harness timeout retained. Actual official B122/retained/installed NOT_RUN. A exact intake and D86 continuation profile requested.
+
+## [D88_RECIPIENT_FAMILY_PREPARATION](RETURNS/D/D88_RECIPIENT_FAMILY_PREPARATION/README.md)
+Live common 5d1f888cc7046dd3a6c9fa248faf52ea8a3c39fb. C70 e9a324677ba771397f1f019104140ea23ec99c6b -> 285c907664023abe404d7d21b4505ef7c0fe4eed; C98 ddd6c23f99982980d156b49c0cb53e5831045c50 -> e4cd9ea96f7e438b602229dad8735dfa4397b24d. Same-root identity reuse only in single preparation; fresh field per actual material read. 48 exact controlled family comparisons; seven adverse controls; 24 intents 96->27 root calls, 24->24 material reads, 216->219 resolves. 2 pass. Initial test error retained. C6 assembly unchanged; actual retained/installed NOT_RUN. A exact intake + actual recipient court. C114 peer 54dcc4d5dd710fa8660d7e24cdc2fc3d007590fd.
 
 Next: A actual workload profile; continue eligible reusable construction, compare source/receiver directly. HQ_CURRENTNESS_HOLD mirrors/external session exclusivity, native/protected/paired/independent receiving, original/world/actor/issuer rights. No C11/FORGE-FF/strategy change. TO YOU: ACTION NONE. MY STATE: CONTINUE.
