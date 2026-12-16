@@ -25,7 +25,7 @@ def _limits(options):
 
 
 def _mode(value):
-    if type(value) is not str or value not in ('RAW','QUOTIENT'):raise ValueError('exact conditioning completion mode required')
+    if type(value) is not str or value not in ('RAW','QUOTIENT','HYBRID'):raise ValueError('exact conditioning completion mode required')
     return value
 
 
@@ -47,6 +47,9 @@ def policy(frozen,names,left,right,axes,*,left_n,right_n,field_costs,sizes,max_o
     p=g.parent; axes=tuple(axes); roles,d,sizes,exposed,positive=_grammar(axes,g.contexts,p.exposure,p.outcome,dict(g.domains),p.exposed,p.positive,field_costs,sizes,max_order,minimum_fraction)
     n=(left_n,right_n); data=(_counts(left,axes,roles,d,left_n),_counts(right,axes,roles,d,right_n)); frames=tuple({(r,()):c for r,c in f.items()} for f in data)
     def assess(projected):
+        if mode=='HYBRID':
+            from B115_HYBRID_QUANTITATIVE_COURT import assess
+            return assess(g,rs,projected,roles,n,prep,proof,alloc,frozen,names)
         if mode=='RAW':return assess_projected(g,rs,projected,roles,n,prep,proof,**alloc)
         from B112_QUANTITATIVE_SCOPE_QUOTIENT import GRADE
         pairs,meta=_completion_cover(g,projected,roles,n,alloc,mode)
@@ -67,6 +70,14 @@ class CoverChecker(QuantitativeChecker):
         if self.mode!='RAW':self.digest=sha256(('B113:'+self.mode+':'+self.digest).encode()).hexdigest()
 
     def walk(self,frames,proof,left,cash):
+        if self.mode=='HYBRID' and type(proof) is tuple and proof and proof[0]=='HYBRID_QUANT_LEAF':
+            from B83_ATTEMPT_AWARE_POLICY import project
+            from B115_HYBRID_QUANTITATIVE_COURT import verify_leaf
+            self.nodes+=1
+            if self.nodes>self.node_cap:raise Hold('NODE_CAP')
+            if not verify_leaf(self.g,self.rivals,project(frames),self.roles,self.n,self.prep,self.proof_options,self.alloc,proof):raise ValueError('hybrid leaf not verified')
+            return F(),F()
+        if self.mode=='HYBRID' and type(proof) is tuple and proof and proof[0]=='PARTIAL_QUANT_LEAF':raise ValueError('wrong hybrid proof mode')
         if type(proof) is tuple and proof and proof[0]=='PARTIAL_QUANT_LEAF':
             self.nodes+=1
             if self.nodes>self.node_cap: raise Hold('NODE_CAP')
@@ -99,6 +110,9 @@ def _extract(node,left,c):
     if not node['guaranteed']: raise ValueError('no selected guarantee')
     if node['status']=='STOP':
         a=node['assessment']; cover=[]
+        if c.mode=='HYBRID':
+            if a.get('leaf') is None:raise ValueError('hybrid leaf missing')
+            return a['leaf']
         if a.get('status')!='ASSESSED' or a['unvisited'] or a['visited']!=a['pairs']: raise ValueError('complete conditioning cover required')
         for v in a['local']:
             p,m=_problem(c.g,*v['frames'],c.roles,c.n,c.prep)
