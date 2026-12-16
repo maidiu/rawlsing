@@ -1,0 +1,18 @@
+416 logical schedule checks per workload, 3 parity trials; solver instances 7 -> 1, physical checks 423 -> 199; median 0.177276 -> 0.071673s
+896 all-schedule oracle comparisons including revoked/invalid schedules; committed/unknown/cell/scope/withdrawal adverse checks
+C103 exact inherited full-reader AttributeError reproduced; baseline comparison uses only minimal set-membership correction
+Traceback (most recent call last):
+  File "/tmp/d72/test_D72.py", line 126, in <module>
+    if __name__=='__main__':staffing_court();reader_court()
+                                             ~~~~~~~~~~~~^^
+  File "/tmp/d72/test_D72.py", line 120, in reader_court
+    a,va=run(mm[0],mm[1],cap);b,vb=run(mm[2],mm[3],cap);assert a==b
+         ~~~^^^^^^^^^^^^^^^^^
+  File "/tmp/d72/test_D72.py", line 113, in run
+    out=(m103 or m102).read(study,req,admitted=ad,check_budget=cap)
+  File "/tmp/d72/C103_corrected_baseline.py", line 136, in read
+    f=case.field;view,correspondence=_conditional_field(f,model)
+                                     ~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/tmp/d72/C103_corrected_baseline.py", line 34, in _conditional_field
+    from mastra.field import Field
+ImportError: cannot import name 'Field' from 'mastra.field' (unknown location)

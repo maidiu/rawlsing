@@ -1,0 +1,5 @@
+416 logical schedule checks per workload, 3 parity trials; solver instances 7 -> 1, physical checks 423 -> 199; median 0.182300 -> 0.066254s
+896 all-schedule oracle comparisons including revoked/invalid schedules; committed/unknown/cell/scope/withdrawal adverse checks
+C103 exact inherited full-reader AttributeError reproduced; baseline comparison uses only minimal set-membership correction
+C103 material view checks 24 -> 12, full-reader logical checks 48 unchanged
+actual C102 and C103 full read, generated upstream controlled boundaries: six budget/result comparisons, revocation refused

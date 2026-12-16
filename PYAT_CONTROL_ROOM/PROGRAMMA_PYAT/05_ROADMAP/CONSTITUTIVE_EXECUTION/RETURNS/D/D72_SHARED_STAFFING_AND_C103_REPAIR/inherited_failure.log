@@ -1,0 +1,19 @@
+Traceback (most recent call last):
+  File "<stdin>", line 2, in <module>
+  File "/tmp/d72/test_D72.py", line 115, in reader_court
+    a,va=run(mm[0],mm[1],cap);b,vb=run(mm[2],mm[3],cap);assert a==b
+         ~~~^^^^^^^^^^^^^^^^^
+  File "/tmp/d72/test_D72.py", line 111, in run
+    out=(m103 or m102).read(study,req,admitted=ad,check_budget=cap)
+  File "/tmp/d72/C103_preimage.py", line 105, in read
+    or any(type(q) is not Query or q not in admitted or not q.key or not q.warrant or not q.claims
+       ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+           or len(set(q.claims))!=len(q.claims) or not set(q.claims)<=claims.keys() or not _nat(q.minimum)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+           or not 1<=q.minimum<=len(q.claims) or q.withdrawn not in i.withdrawals for q in c.queries)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/d72/C103_preimage.py", line 106, in <genexpr>
+    or len(set(q.claims))!=len(q.claims) or not set(q.claims)<=claims.keys() or not _nat(q.minimum)
+                                                               ^^^^^^^^^^^
+AttributeError: 'set' object has no attribute 'keys'
+exit=1

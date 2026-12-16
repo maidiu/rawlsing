@@ -1,4 +1,4 @@
-# CURRENT FRONTIER D — R4.1 D67–71 material and scientific economy
+# CURRENT FRONTIER D — R4.1 D67–72 material and scientific economy
 2026-12-15 | isolated D lane. [Immutable D63–66 frontier](https://github.com/maidiu/rawlsing/blob/b9077b1d715d0f33beee4d4dd31b70a476a2cd9a/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/CURRENT_FRONTIER_D.md) conserves D01–66 and all adverse results.
 
 ## [D67_JOINT_WITHDRAWAL_ECONOMY](RETURNS/D/D67_JOINT_WITHDRAWAL_ECONOMY/README.md)
@@ -15,5 +15,8 @@ A91 C102 exact preimage 62ec26984792f1d95dd38c33039ca35c484515a2 -> 37d276ce9d4a
 
 ## [D71_CONDITIONAL_CONTRACTION_ECONOMY](RETURNS/D/D71_CONDITIONAL_CONTRACTION_ECONOMY/README.md)
 C103/C104 peer cut d32c10113f8af0c6a078de32b07869f39045389d; shared incumbent conditional-law validation and aggregate bounds used in actual C104 receipt contraction. 500 aggregate differential courts; 512 laws/576 outcomes/144 thresholds median 1.360524->.025274s, 3 trials. Robust threshold via alternative outcomes conserved; 5 invalid law/access cases refused. Actual C104 pre/post each 32 question subsets match exhaustive oracle through native libz3 C adapter, receipt/cap/adverse cases passed; generated conditional reading, not full retained installed execution. A common convergence pending, C scientific work/A92 separate.
+
+## [D72_SHARED_STAFFING_AND_C103_REPAIR](RETURNS/D/D72_SHARED_STAFFING_AND_C103_REPAIR/README.md)
+Actual inherited C103.read AttributeError (set claims used with .keys()) reproduced and minimally repaired; original failure and subsequent fixture-seam failure preserved. Sequential D70/D71 C102/C103 shared assignment family per exact field, no owner holds cached; exact bounded count/schedule reuse across withdrawals, C103 view validation reused only for exact verified schedule; logical budget conserved. 416 logical checks per trial, 7->1 solvers, 423->199 physical checks, median .182300->.066254s, 3 trials; 896 exhaustive schedule/assignment oracle comparisons, 6 actual-reader controlled-boundary budget/result comparisons; C103 view checks 24->12 and logical 48 unchanged. C103 known-field read, generated producer seams, incumbent excerpts/native C adapter; actual unknown-field construction and full installed composite NOT_RUN. Minimal repair separable from economy; A/C receiving required.
 
 Next: A exact-preimage common receiving, installed/adverse integration and B/C distinct review; continue from latest A cut. HQ_CURRENTNESS_HOLD official/native/original/world/actor rights, protected/paired/independent receiving, full mirror parity and external session exclusivity not independently attested. No C11/native/strategy change, FORGE/FF pause. TO YOU: ACTION NONE. MY STATE: CONTINUE.
