@@ -118,9 +118,21 @@ def _source_dependencies(s):
 
 
 def dependencies(p):
+    if type(p) is not Prepared:
+        from C95_SITUATED_ACCESS_REVISION import Revision, dependencies as revision_dependencies
+        if type(p) is Revision:return revision_dependencies(p)
+        raise DiscoveryHold('unknown situated derivation')
     c=p.constitution
     return (p,*_source_dependencies(p.search),*((p.schedule,c,*c.gates,*c.filings,
             *(b.discovery for b in c.gates),c.material,*(o for _,o in p.assignments)) if c is not None else ()))
+
+
+def basis(root):
+    p=root.derivation
+    if type(p) is Prepared:return p
+    from C95_SITUATED_ACCESS_REVISION import Revision
+    if type(p) is Revision:return p.after
+    raise DiscoveryHold('unknown situated opportunity basis')
 
 
 def _terminal(s,admitted,history_limits,lineage_limits):
@@ -231,8 +243,12 @@ def prepare(s,*,admitted,history_limits=None,lineage_limits=None,node_budget=100
     for a,o in rows:
         t=templates[a.template];w=windows[(a.template,a.tick)]
         if t.gate is not None:
-            b=GateBinding(gates[t.gate],o.key,w.grant_tick,t.office,'derived independently warranted situated gate: '+token)
-            bindings.append(b);filings.append(FilingMenu(b,t.filings,'derived complete modeled filing menu: '+token))
+            # Gate/channel identity follows the unchanged practice, date and
+            # assignment, not the mutable access evidence receipt. Complete
+            # current source remains bound in the opportunity and schedule.
+            anchor=':'.join((p.site,p.regime,s.edition,digest(t),digest(w),digest(a)))
+            b=GateBinding(gates[t.gate],o.key,w.grant_tick,t.office,'derived independently warranted situated gate: '+anchor)
+            bindings.append(b);filings.append(FilingMenu(b,t.filings,'derived complete modeled filing menu: '+anchor))
     if not bindings:return finish('NO_BOUNDED_GATED_CONSTITUTION')
     schedule=Schedule(p,s.edition,s.stocks,tuple(o for _,o in rows),'derived situated schedule: '+token)
     constitution=Constitution(m,schedule,tuple(bindings),'derived bounded situated constitution: '+token,tuple(filings))
@@ -252,6 +268,9 @@ def receive(p,*,admitted,warrant,history_limits=None,lineage_limits=None):
 
 def verify(root,*,admitted,history_limits=None,lineage_limits=None):
     p=root.derivation
-    if (type(p) is not Prepared or receive(p,admitted=admitted,warrant=root.warrant,
+    if type(p) is not Prepared:
+        from C95_SITUATED_ACCESS_REVISION import verify as verify_revision
+        return verify_revision(root,admitted=admitted,history_limits=history_limits,lineage_limits=lineage_limits)
+    if (receive(p,admitted=admitted,warrant=root.warrant,
                 history_limits=history_limits,lineage_limits=lineage_limits)!=root):
         raise DiscoveryHold('changed situated terminal root')

@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from itertools import product
 from C67_MATERIAL_DISCOVERY import DiscoveryHold, _nat, digest
 from C73_RELATIONAL_POSITIONS import Claim, PositionIntent, TerminalIntent, LineageTerminalIntent
-from C93_SITUATED_OPPORTUNITIES import Prepared as Opportunities, dependencies as opportunity_dependencies, verify as verify_opportunities
+from C93_SITUATED_OPPORTUNITIES import dependencies as opportunity_dependencies, verify as verify_opportunities, basis
 
 
 @dataclass(frozen=True)
@@ -65,12 +65,12 @@ def dependencies(p):
 
 def prepare(s,*,admitted,history_limits=None,lineage_limits=None,node_budget=100000,course_budget=4096):
     if (type(s) is not Search or s not in admitted or not s.warrant or not s.needs
-            or type(s.root) not in (TerminalIntent,LineageTerminalIntent) or type(s.root.derivation) is not Opportunities
+            or type(s.root) not in (TerminalIntent,LineageTerminalIntent)
             or not all(_nat(n) and n for n in (node_budget,course_budget))
             or any(x not in admitted for x in source_dependencies(s))):
         raise DiscoveryHold('unadmitted situated reproductive search')
     verify_opportunities(s.root,admitted=admitted,history_limits=history_limits,lineage_limits=lineage_limits)
-    p=s.root.derivation;templates={t.key:t for t in p.search.templates}
+    p=basis(s.root);templates={t.key:t for t in p.search.templates}
     if len({n.key for n in s.needs})!=len(s.needs):raise DiscoveryHold('duplicate situated need')
     menus=[]
     for n in s.needs:
