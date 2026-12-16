@@ -1,0 +1,1044 @@
+{
+  "external_imports": [
+    "B08_ECONOMY_FIXTURE",
+    "B58_ROBUST_INQUIRY",
+    "B69_CONCLUSION_FEASIBILITY",
+    "mastra.families",
+    "mastra.inquiry",
+    "mastra.test_cycle",
+    "pytest",
+    "rawlsing_next.pre553_issued_workload",
+    "test_D55_ACTUAL_STUDY_TRANSFER"
+  ],
+  "files": [
+    {
+      "blob": "91a0461cfc7ebd9d645401cb68ff07a390b1fa50",
+      "imports": [
+        "B82_CONTEXT_INQUIRY",
+        "B83_ATTEMPT_AWARE_POLICY",
+        "B84_ATTEMPT_POLICY_REPLAY",
+        "B91_REFINEMENT_POLICY_REPLAY",
+        "B98_QUANTITATIVE_RIVALS",
+        "B99_FROZEN_QUANTITATIVE_BANDS"
+      ],
+      "path": "B100_QUANTITATIVE_INQUIRY.py",
+      "sha256": "2281f0c19decf08584ab6e072e6603fafcd915fc985ab858b8741336a7ccd69d"
+    },
+    {
+      "blob": "b126cd40b5b01b9ecd74a10961f27fe279742f47",
+      "imports": [
+        "B100_QUANTITATIVE_INQUIRY",
+        "B84_ATTEMPT_POLICY_REPLAY",
+        "B91_REFINEMENT_POLICY_REPLAY",
+        "B98_QUANTITATIVE_RIVALS",
+        "B99_FROZEN_QUANTITATIVE_BANDS"
+      ],
+      "path": "B101_QUANTITATIVE_PROOF_REPLAY.py",
+      "sha256": "d4b4f53b80c39f22fa3b32a851120c693a434e5987ee0dd062a428cde9ed8818"
+    },
+    {
+      "blob": "54afaeb109b6ac5e8c6670f9f1b6762f9c73ed6e",
+      "imports": [
+        "B101_QUANTITATIVE_PROOF_REPLAY",
+        "B110_PARTIAL_ASSESSMENT_RECEIPTS",
+        "B111_DIRECT_ALLOCATION_WITNESSES",
+        "B117_HYBRID_ASSESSMENT_RECEIPTS",
+        "B122_INQUIRY_CHAIN_TYPES",
+        "B82_CONTEXT_INQUIRY",
+        "B83_ATTEMPT_AWARE_POLICY",
+        "B84_ATTEMPT_POLICY_REPLAY",
+        "B95_PROOF_BEARING_POLICY_REPLAY",
+        "B96_FIXED_ASSESSMENT_RECEIPTS",
+        "B98_QUANTITATIVE_RIVALS"
+      ],
+      "path": "B102_PROOF_WIRE.py",
+      "sha256": "fc06570002ac0f0800d6f57f16b2a0e022d830609fe19706d4533228f5769559"
+    },
+    {
+      "blob": "bc8c4b0e9ae712a0c3bbabda799e81771a91941a",
+      "imports": [
+        "B100_QUANTITATIVE_INQUIRY",
+        "B101_QUANTITATIVE_PROOF_REPLAY",
+        "B102_PROOF_WIRE",
+        "B85_RETAINED_CONTEXT_TRANSFER",
+        "B91_REFINEMENT_POLICY_REPLAY",
+        "B97_RETAINED_PROOF_RECEPTION",
+        "B98_QUANTITATIVE_RIVALS",
+        "B99_FROZEN_QUANTITATIVE_BANDS",
+        "mastra.families"
+      ],
+      "path": "B103_RETAINED_QUANTITATIVE_PROOFS.py",
+      "sha256": "2b19b77be5763ddc081ea1d4c3a62d76d1da9c2d6d62d01b884cafb820a2c733"
+    },
+    {
+      "blob": "b9a167aea16fa29d2bbb1a18955ac7500c07a708",
+      "imports": [
+        "B103_RETAINED_QUANTITATIVE_PROOFS",
+        "B85_RETAINED_CONTEXT_TRANSFER",
+        "B94_RETAINED_REFINEMENT_CYCLE",
+        "B97_RETAINED_PROOF_RECEPTION",
+        "B99_FROZEN_QUANTITATIVE_BANDS",
+        "mastra.families",
+        "mastra.inquiry"
+      ],
+      "path": "B104_CALIBRATION_PROVENANCE.py",
+      "sha256": "f416ac38f6f49d400ef32ffb9303a42be97fc0da9aa99dcd8eac43dd6e5f0fcb"
+    },
+    {
+      "blob": "0535d8493e6c0eebdc31f473aa2d8360c7e9e4cd",
+      "imports": [
+        "B100_QUANTITATIVE_INQUIRY",
+        "B81_PARTIAL_CONTEXT_TRANSFER",
+        "B82_CONTEXT_INQUIRY",
+        "B98_QUANTITATIVE_RIVALS",
+        "B99_FROZEN_QUANTITATIVE_BANDS"
+      ],
+      "path": "B105_PARTIAL_QUANTITATIVE_LAWS.py",
+      "sha256": "27af806fcf5e10f4ca018cb8f14ab0b0d650fd621b7dd2b8406e3d6d30ddd5ab"
+    },
+    {
+      "blob": "980e2d63d5ebf703f0f39baf83507c1a432f15d5",
+      "imports": [
+        "B100_QUANTITATIVE_INQUIRY",
+        "B101_QUANTITATIVE_PROOF_REPLAY",
+        "B105_PARTIAL_QUANTITATIVE_LAWS",
+        "B112_QUANTITATIVE_SCOPE_QUOTIENT",
+        "B115_HYBRID_QUANTITATIVE_COURT",
+        "B82_CONTEXT_INQUIRY",
+        "B83_ATTEMPT_AWARE_POLICY",
+        "B84_ATTEMPT_POLICY_REPLAY",
+        "B91_REFINEMENT_POLICY_REPLAY",
+        "B99_FROZEN_QUANTITATIVE_BANDS"
+      ],
+      "path": "B106_PARTIAL_QUANTITATIVE_POLICY.py",
+      "sha256": "7a52f2eb599850a02d26254357bf5edd8ac04d83eb16ab54da4f3c27f39d6785"
+    },
+    {
+      "blob": "a1a7d282009dc1f0021a034e1e15f008f57961b6",
+      "imports": [
+        "B100_QUANTITATIVE_INQUIRY",
+        "B101_QUANTITATIVE_PROOF_REPLAY",
+        "B105_PARTIAL_QUANTITATIVE_LAWS",
+        "B106_PARTIAL_QUANTITATIVE_POLICY",
+        "B82_CONTEXT_INQUIRY",
+        "B91_REFINEMENT_POLICY_REPLAY",
+        "B98_QUANTITATIVE_RIVALS",
+        "B99_FROZEN_QUANTITATIVE_BANDS"
+      ],
+      "path": "B110_PARTIAL_ASSESSMENT_RECEIPTS.py",
+      "sha256": "dddae04d346e50903835260949c99fc6a87bb1270de026c0fb5f999e4e20fa63"
+    },
+    {
+      "blob": "312ef49d715ab502f74998118ce1a70803ae8922",
+      "imports": [
+        "B105_PARTIAL_QUANTITATIVE_LAWS",
+        "B110_PARTIAL_ASSESSMENT_RECEIPTS",
+        "B91_REFINEMENT_POLICY_REPLAY",
+        "B98_QUANTITATIVE_RIVALS",
+        "B99_FROZEN_QUANTITATIVE_BANDS"
+      ],
+      "path": "B111_DIRECT_ALLOCATION_WITNESSES.py",
+      "sha256": "8f40397c9f1e9b8758c57c4c87a100e6659c2a5ed6f4f4616aa22693a7538b66"
+    },
+    {
+      "blob": "8a8822f6a5f3d93dd06046aeb8ac48a8f0ae0681",
+      "imports": [
+        "B105_PARTIAL_QUANTITATIVE_LAWS",
+        "B110_PARTIAL_ASSESSMENT_RECEIPTS",
+        "B81_PARTIAL_CONTEXT_TRANSFER",
+        "B88_JOINT_CONTEXT_CONCLUSIONS",
+        "B91_REFINEMENT_POLICY_REPLAY",
+        "B99_FROZEN_QUANTITATIVE_BANDS"
+      ],
+      "path": "B112_QUANTITATIVE_SCOPE_QUOTIENT.py",
+      "sha256": "9d97095e4953a44ed3c2ae8826f3e0a4a64b5dc0176aa6b9a001e60a87036582"
+    },
+    {
+      "blob": "3fa2e8eb73576542ef374e416f7104cdfc82768b",
+      "imports": [
+        "B110_PARTIAL_ASSESSMENT_RECEIPTS",
+        "B88_JOINT_CONTEXT_CONCLUSIONS",
+        "B92_FIXED_DENOMINATOR_FEASIBILITY",
+        "B98_QUANTITATIVE_RIVALS"
+      ],
+      "path": "B114_CONSERVATIVE_QUANTITATIVE_BOUNDS.py",
+      "sha256": "8e70a29143094ce36403e54bc2df0165ff1743abf60d4d4721c70b249cb96fa2"
+    },
+    {
+      "blob": "f1c96ed3c0cbfdb768ec3b8d44acb5a28cc4c5a8",
+      "imports": [
+        "B105_PARTIAL_QUANTITATIVE_LAWS",
+        "B110_PARTIAL_ASSESSMENT_RECEIPTS",
+        "B111_DIRECT_ALLOCATION_WITNESSES",
+        "B112_QUANTITATIVE_SCOPE_QUOTIENT",
+        "B114_CONSERVATIVE_QUANTITATIVE_BOUNDS",
+        "B91_REFINEMENT_POLICY_REPLAY",
+        "B99_FROZEN_QUANTITATIVE_BANDS"
+      ],
+      "path": "B115_HYBRID_QUANTITATIVE_COURT.py",
+      "sha256": "7a07e3a9a58382b04c8f3ccfba7bcb06a386c046500dc249d04ab69df0517d29"
+    },
+    {
+      "blob": "165d4476699fa045c6474a62431edf3eef8069d2",
+      "imports": [
+        "B110_PARTIAL_ASSESSMENT_RECEIPTS",
+        "B111_DIRECT_ALLOCATION_WITNESSES",
+        "B112_QUANTITATIVE_SCOPE_QUOTIENT",
+        "B115_HYBRID_QUANTITATIVE_COURT",
+        "B99_FROZEN_QUANTITATIVE_BANDS"
+      ],
+      "path": "B117_HYBRID_ASSESSMENT_RECEIPTS.py",
+      "sha256": "8272834db27ecede757b15c4dd944bc6b2ca22d915f0a4fe01f851a9b6758697"
+    },
+    {
+      "blob": "c2de60966df7fb58d79941eb6e6154456d1bec94",
+      "imports": [
+        "B106_PARTIAL_QUANTITATIVE_POLICY",
+        "B83_ATTEMPT_AWARE_POLICY",
+        "B84_ATTEMPT_POLICY_REPLAY",
+        "B91_REFINEMENT_POLICY_REPLAY"
+      ],
+      "path": "B118_CERTIFIED_POLICY_CONTINUATION.py",
+      "sha256": "a06a40e65411c158e218a8a94888c1584fcca63b0090c94e26295240bf3c4f46"
+    },
+    {
+      "blob": "6e199303370e22401822389135b25087cde1a78d",
+      "imports": [
+        "B102_PROOF_WIRE",
+        "B106_PARTIAL_QUANTITATIVE_POLICY",
+        "B115_HYBRID_QUANTITATIVE_COURT",
+        "B118_CERTIFIED_POLICY_CONTINUATION",
+        "B83_ATTEMPT_AWARE_POLICY",
+        "B84_ATTEMPT_POLICY_REPLAY",
+        "B91_REFINEMENT_POLICY_REPLAY"
+      ],
+      "path": "B119_CONSERVED_REPLANNING.py",
+      "sha256": "39abd624d02b14801602bf2b7c9ff94c390d6db39e5a80942d672048810cdadc"
+    },
+    {
+      "blob": "730ba19d169fd7c6bbd93cadcadd76fb3842487e",
+      "imports": [
+        "B102_PROOF_WIRE",
+        "B117_HYBRID_ASSESSMENT_RECEIPTS",
+        "B97_RETAINED_PROOF_RECEPTION",
+        "B99_FROZEN_QUANTITATIVE_BANDS",
+        "mastra.families"
+      ],
+      "path": "B120_RETAINED_HYBRID_RECEPTION.py",
+      "sha256": "ff07c3daf384be9c484b7e73a0d235fd1abb54736012b817b8c8d80e0edde768"
+    },
+    {
+      "blob": "9cb956c81365ac55860cde657b504ba355af2e6f",
+      "imports": [
+        "B100_QUANTITATIVE_INQUIRY",
+        "B105_PARTIAL_QUANTITATIVE_LAWS",
+        "B106_PARTIAL_QUANTITATIVE_POLICY",
+        "B118_CERTIFIED_POLICY_CONTINUATION",
+        "B82_CONTEXT_INQUIRY",
+        "B97_RETAINED_PROOF_RECEPTION",
+        "B98_QUANTITATIVE_RIVALS",
+        "B99_FROZEN_QUANTITATIVE_BANDS"
+      ],
+      "path": "B121_RETROSPECTIVE_INQUIRY.py",
+      "sha256": "e498ffbf7b25be82185056a430845aa5c978b84816906af331178ef17ab2ff49"
+    },
+    {
+      "blob": "637fb1efb7f56f6bb9d551875c1f501f87fe716d",
+      "imports": [
+        "B106_PARTIAL_QUANTITATIVE_POLICY",
+        "B118_CERTIFIED_POLICY_CONTINUATION",
+        "B119_CONSERVED_REPLANNING",
+        "B122_INQUIRY_CHAIN_TYPES",
+        "B84_ATTEMPT_POLICY_REPLAY"
+      ],
+      "path": "B122_CONTINUING_INQUIRY_CHAIN.py",
+      "sha256": "12a74768ed90b472df5cde55bf0bba38efa01a6a91eaed0b8b2b74f87aff53ae"
+    },
+    {
+      "blob": "fd9e2872f9c8b8cbbc728baa54b517ac1045e2cc",
+      "imports": [
+        "B84_ATTEMPT_POLICY_REPLAY"
+      ],
+      "path": "B122_INQUIRY_CHAIN_TYPES.py",
+      "sha256": "71ca0961124c98906bf66d0aa89840a1b44fe91b307397d0411d67c5bd7d4ebc"
+    },
+    {
+      "blob": "3c79304baab66a45c97a87bab518654257791ecd",
+      "imports": [
+        "B69_CONCLUSION_FEASIBILITY"
+      ],
+      "path": "B70_EXCLUSION_CERTIFICATES.py",
+      "sha256": "5d276200f212c9b748583fd8a3a87f581bf863ab0de18324204f4d662e60e904"
+    },
+    {
+      "blob": "931825165e91aae1e4719dd25a64d2cd1876011e",
+      "imports": [
+        "mastra.families",
+        "mastra.inquiry"
+      ],
+      "path": "B78_COMPOSITION_TRANSFER.py",
+      "sha256": "35f442e5d7b8296ce094ea86f502dcecb8500158262cc1df4a7ba56e15ce2961"
+    },
+    {
+      "blob": "db4d5fde2426e8bfb1f4fdde9084e17b7f3cc384",
+      "imports": [
+        "B78_COMPOSITION_TRANSFER"
+      ],
+      "path": "B79_RELATIONAL_TRANSFER.py",
+      "sha256": "b28cef37b600c17be277655301a92b82106b5a61c24660e018c86cf4708268af"
+    },
+    {
+      "blob": "a3449677fef497d2894c7a12e6d9184fa7e8d1b1",
+      "imports": [
+        "B79_RELATIONAL_TRANSFER"
+      ],
+      "path": "B80_COMPOSITION_DISCOVERY.py",
+      "sha256": "aa6ee651abd2e958e01dfedc2ac50e28b08689082eab693e309cffa0c43ba83f"
+    },
+    {
+      "blob": "ba9209c3aadc976e3a2ec1ad3c8f8dde384e8b32",
+      "imports": [
+        "B58_ROBUST_INQUIRY",
+        "B78_COMPOSITION_TRANSFER",
+        "B79_RELATIONAL_TRANSFER",
+        "B80_COMPOSITION_DISCOVERY"
+      ],
+      "path": "B81_PARTIAL_CONTEXT_TRANSFER.py",
+      "sha256": "82e839425a691e91ad4806b2c12222ac48939dae46c99f7e00edce84851fd031"
+    },
+    {
+      "blob": "8accd7a9a35329edb7a42f283617ff544f64e4e1",
+      "imports": [
+        "B58_ROBUST_INQUIRY",
+        "B81_PARTIAL_CONTEXT_TRANSFER"
+      ],
+      "path": "B82_CONTEXT_INQUIRY.py",
+      "sha256": "40274badc3be6ca0507488a2c15b80fdea7ca34f1336e5791029ebce5a232933"
+    },
+    {
+      "blob": "37f97ae2afb2402db68d32c43bee196d02b7f626",
+      "imports": [
+        "B81_PARTIAL_CONTEXT_TRANSFER",
+        "B82_CONTEXT_INQUIRY"
+      ],
+      "path": "B83_ATTEMPT_AWARE_POLICY.py",
+      "sha256": "1a473eb629f38d451ea00b44467547ebc740b187956b7da84b85d3ec0517748a"
+    },
+    {
+      "blob": "fee98879ad21f4c447007c4ff6f8daf7809239f5",
+      "imports": [
+        "B81_PARTIAL_CONTEXT_TRANSFER",
+        "B82_CONTEXT_INQUIRY",
+        "B83_ATTEMPT_AWARE_POLICY"
+      ],
+      "path": "B84_ATTEMPT_POLICY_REPLAY.py",
+      "sha256": "48a81db44bca7c502cd772f5545824d672fec42678cae6b9a20aff54639613bb"
+    },
+    {
+      "blob": "ca22950b1de349151c3d87e74ac00849055b4676",
+      "imports": [
+        "B79_RELATIONAL_TRANSFER",
+        "B80_COMPOSITION_DISCOVERY",
+        "mastra.families",
+        "mastra.inquiry"
+      ],
+      "path": "B85_RETAINED_CONTEXT_TRANSFER.py",
+      "sha256": "60fd09e60bb95dad5101040d46b136bce68bf4587f20882e74521591cea0dd49"
+    },
+    {
+      "blob": "bfc9390ff4a2e898e174fe55c8413aad890d68e7",
+      "imports": [
+        "B78_COMPOSITION_TRANSFER",
+        "B79_RELATIONAL_TRANSFER",
+        "B80_COMPOSITION_DISCOVERY",
+        "B82_CONTEXT_INQUIRY"
+      ],
+      "path": "B86_FROZEN_CONTEXT_LAWS.py",
+      "sha256": "4b430239de274b3159322b33b2ba6febf85cb2ce27c296531639c314527928bc"
+    },
+    {
+      "blob": "2573e495e0e4fad7849948b3f50a6a9257f3a883",
+      "imports": [
+        "B79_RELATIONAL_TRANSFER",
+        "B80_COMPOSITION_DISCOVERY",
+        "B82_CONTEXT_INQUIRY",
+        "B86_FROZEN_CONTEXT_LAWS"
+      ],
+      "path": "B87_CONTEXT_REFINEMENT.py",
+      "sha256": "091b43abbc52208b1cde9e76f3173e6b0c1362ecd7d1e72f3d163b094786a4c4"
+    },
+    {
+      "blob": "5f7a4c21c5ee5c0291519ce641ab8decf81e6a93",
+      "imports": [
+        "B81_PARTIAL_CONTEXT_TRANSFER",
+        "B82_CONTEXT_INQUIRY"
+      ],
+      "path": "B88_JOINT_CONTEXT_CONCLUSIONS.py",
+      "sha256": "08b3c0e18c578f738ef2482fd6f94085ccad8c5c1c9e481fa6a5f642bb1c57f2"
+    },
+    {
+      "blob": "7569980c0baccd0daf9de7cd80becedd35d97da2",
+      "imports": [
+        "B86_FROZEN_CONTEXT_LAWS",
+        "B87_CONTEXT_REFINEMENT",
+        "B88_JOINT_CONTEXT_CONCLUSIONS"
+      ],
+      "path": "B89_REFINEMENT_RIVALS.py",
+      "sha256": "8527837b75479df3d6a890a4f782b8892ae6451397dbcbb2a6001ecafc77aabd"
+    },
+    {
+      "blob": "e2c3dca5ca0da49c794dc7ce046a537afbb54f06",
+      "imports": [
+        "B82_CONTEXT_INQUIRY",
+        "B83_ATTEMPT_AWARE_POLICY",
+        "B86_FROZEN_CONTEXT_LAWS",
+        "B89_REFINEMENT_RIVALS",
+        "B93_REFINEMENT_ASSESSMENT"
+      ],
+      "path": "B90_REFINEMENT_INQUIRY.py",
+      "sha256": "15f22b7a9c9ac34e15ebca1fd737525ac0629c7c27f5caa8d87e071a2088d99f"
+    },
+    {
+      "blob": "c6a4786795f5118fa002e0a27a474fcf3cf2685a",
+      "imports": [
+        "B84_ATTEMPT_POLICY_REPLAY",
+        "B86_FROZEN_CONTEXT_LAWS",
+        "B89_REFINEMENT_RIVALS",
+        "B93_REFINEMENT_ASSESSMENT"
+      ],
+      "path": "B91_REFINEMENT_POLICY_REPLAY.py",
+      "sha256": "38fcbcd66177fea8f900a589764dd799020b2eb839cb3021a7be6e33e00c3e46"
+    },
+    {
+      "blob": "ce4cbd14053ae75605d608e3d674e5327fe48ce9",
+      "imports": [
+        "B70_EXCLUSION_CERTIFICATES",
+        "B88_JOINT_CONTEXT_CONCLUSIONS"
+      ],
+      "path": "B92_FIXED_DENOMINATOR_FEASIBILITY.py",
+      "sha256": "c35faf3b5d23ea0cf5d0997b19cc761237b6d900b4695873cce58ccf1cb1f5fc"
+    },
+    {
+      "blob": "13b5685e0e9a05452bc632c1a41f3f33d28a65d3",
+      "imports": [
+        "B88_JOINT_CONTEXT_CONCLUSIONS",
+        "B92_FIXED_DENOMINATOR_FEASIBILITY"
+      ],
+      "path": "B93_REFINEMENT_ASSESSMENT.py",
+      "sha256": "a064e3d9dd8e9f3bbc5cf8b38d085638109eb8312e02b3807f4ffaf46f177f2a"
+    },
+    {
+      "blob": "72a0efdee540966faaab4a795da69329cfba0f85",
+      "imports": [
+        "B85_RETAINED_CONTEXT_TRANSFER",
+        "B86_FROZEN_CONTEXT_LAWS",
+        "B87_CONTEXT_REFINEMENT",
+        "B89_REFINEMENT_RIVALS",
+        "B93_REFINEMENT_ASSESSMENT",
+        "mastra.families",
+        "mastra.inquiry"
+      ],
+      "path": "B94_RETAINED_REFINEMENT_CYCLE.py",
+      "sha256": "3ac19ff522ea1b9a9aa108732be8119093f12d9b0f3964fac75b2e8df686db7f"
+    },
+    {
+      "blob": "7af53b06c17b50627f675b40618ff99eb9b55797",
+      "imports": [
+        "B84_ATTEMPT_POLICY_REPLAY",
+        "B88_JOINT_CONTEXT_CONCLUSIONS",
+        "B91_REFINEMENT_POLICY_REPLAY",
+        "B92_FIXED_DENOMINATOR_FEASIBILITY"
+      ],
+      "path": "B95_PROOF_BEARING_POLICY_REPLAY.py",
+      "sha256": "d9b128d27f884f2784d173a59a69d17dcfbc6f23f4739bfdac074e397548d859"
+    },
+    {
+      "blob": "f1cd59064af680858ada1c1f94f627a4b175b7f2",
+      "imports": [
+        "B88_JOINT_CONTEXT_CONCLUSIONS",
+        "B91_REFINEMENT_POLICY_REPLAY",
+        "B92_FIXED_DENOMINATOR_FEASIBILITY",
+        "B95_PROOF_BEARING_POLICY_REPLAY"
+      ],
+      "path": "B96_FIXED_ASSESSMENT_RECEIPTS.py",
+      "sha256": "2659d7c8d7cf4b71597c6cd9bea062f43c6c495d018618521d68c85c1f409ea5"
+    },
+    {
+      "blob": "9dfa2fa33ee95ef7bb07a2621eff9a324c704efa",
+      "imports": [
+        "B85_RETAINED_CONTEXT_TRANSFER",
+        "B86_FROZEN_CONTEXT_LAWS",
+        "B89_REFINEMENT_RIVALS",
+        "B91_REFINEMENT_POLICY_REPLAY",
+        "B92_FIXED_DENOMINATOR_FEASIBILITY",
+        "B93_REFINEMENT_ASSESSMENT",
+        "B96_FIXED_ASSESSMENT_RECEIPTS",
+        "mastra.families",
+        "mastra.inquiry"
+      ],
+      "path": "B97_RETAINED_PROOF_RECEPTION.py",
+      "sha256": "562ec79e3de937a2849775ce7f9eebd6d1154aeb4a9d031ad4f154eac878d4c1"
+    },
+    {
+      "blob": "1deb904ab7bf4ab428b1dfce5923384d67462c0e",
+      "imports": [
+        "B70_EXCLUSION_CERTIFICATES",
+        "B92_FIXED_DENOMINATOR_FEASIBILITY"
+      ],
+      "path": "B98_QUANTITATIVE_RIVALS.py",
+      "sha256": "5971d5dadc0def93d26feff38f96240db0f461d5958ea9e5baa2a2d3cc226c77"
+    },
+    {
+      "blob": "b7f0ee4274e8096c87fb84ecdb9b218a6c3fe216",
+      "imports": [
+        "B78_COMPOSITION_TRANSFER",
+        "B82_CONTEXT_INQUIRY",
+        "B86_FROZEN_CONTEXT_LAWS",
+        "B89_REFINEMENT_RIVALS",
+        "B91_REFINEMENT_POLICY_REPLAY",
+        "B92_FIXED_DENOMINATOR_FEASIBILITY",
+        "B98_QUANTITATIVE_RIVALS"
+      ],
+      "path": "B99_FROZEN_QUANTITATIVE_BANDS.py",
+      "sha256": "99ba4c0b94e7d173b89599ad6cf819043b07c6c9d7d171afa253e1bb2bdcf734"
+    },
+    {
+      "blob": "aaa5870fc9b26bf66c55ac11c78f0d353fb5f21c",
+      "imports": [
+        "B100_QUANTITATIVE_INQUIRY",
+        "B83_ATTEMPT_AWARE_POLICY",
+        "pytest",
+        "test_B99_FROZEN_QUANTITATIVE_BANDS"
+      ],
+      "path": "test_B100_QUANTITATIVE_INQUIRY.py",
+      "sha256": "8a207fff7bb0b30afef371cae4fbc99753d058d2aa45305b0e4c15f620861c5e"
+    },
+    {
+      "blob": "ca242ad304b975f5889b0354ad854fbd3ac7a0ec",
+      "imports": [
+        "B100_QUANTITATIVE_INQUIRY",
+        "B101_QUANTITATIVE_PROOF_REPLAY",
+        "B83_ATTEMPT_AWARE_POLICY",
+        "B98_QUANTITATIVE_RIVALS",
+        "pytest",
+        "test_B100_QUANTITATIVE_INQUIRY",
+        "test_B88_JOINT_CONTEXT_CONCLUSIONS",
+        "test_B92_FIXED_DENOMINATOR_FEASIBILITY"
+      ],
+      "path": "test_B101_QUANTITATIVE_PROOF_REPLAY.py",
+      "sha256": "49288c765b2dbf17e90e7a5b373d9e926e3e8d2840a175ecd6504abf5b0431b2"
+    },
+    {
+      "blob": "408cf810d848a72f8fd2230cee9c8d4f0e66e9fa",
+      "imports": [
+        "B100_QUANTITATIVE_INQUIRY",
+        "B101_QUANTITATIVE_PROOF_REPLAY",
+        "B102_PROOF_WIRE",
+        "B92_FIXED_DENOMINATOR_FEASIBILITY",
+        "B96_FIXED_ASSESSMENT_RECEIPTS",
+        "B98_QUANTITATIVE_RIVALS",
+        "pytest",
+        "test_B100_QUANTITATIVE_INQUIRY",
+        "test_B88_JOINT_CONTEXT_CONCLUSIONS",
+        "test_B92_FIXED_DENOMINATOR_FEASIBILITY"
+      ],
+      "path": "test_B102_PROOF_WIRE.py",
+      "sha256": "0e74bb69ee9a51e51d6db6df6941d5e0e0287894f65abc09851d5002bdc1ba63"
+    },
+    {
+      "blob": "91fddccd1c42ef8b1126067dbebca2f64f2edfc7",
+      "imports": [
+        "B102_PROOF_WIRE",
+        "B103_RETAINED_QUANTITATIVE_PROOFS",
+        "B78_COMPOSITION_TRANSFER",
+        "B85_RETAINED_CONTEXT_TRANSFER",
+        "B86_FROZEN_CONTEXT_LAWS",
+        "B89_REFINEMENT_RIVALS",
+        "B98_QUANTITATIVE_RIVALS",
+        "B99_FROZEN_QUANTITATIVE_BANDS",
+        "mastra.families",
+        "pytest",
+        "rawlsing_next.pre553_issued_workload",
+        "test_B99_FROZEN_QUANTITATIVE_BANDS",
+        "test_D55_ACTUAL_STUDY_TRANSFER"
+      ],
+      "path": "test_B103_RETAINED_QUANTITATIVE_PROOFS.py",
+      "sha256": "64862e3994b10288e1d6e2190e72429f1c2732ca89cbe921f519255fbff1f535"
+    },
+    {
+      "blob": "a806244c0c586fd54e603f4ecd278882d3649afa",
+      "imports": [
+        "B08_ECONOMY_FIXTURE",
+        "B103_RETAINED_QUANTITATIVE_PROOFS",
+        "B104_CALIBRATION_PROVENANCE",
+        "B78_COMPOSITION_TRANSFER",
+        "B85_RETAINED_CONTEXT_TRANSFER",
+        "B86_FROZEN_CONTEXT_LAWS",
+        "B89_REFINEMENT_RIVALS",
+        "B94_RETAINED_REFINEMENT_CYCLE",
+        "B98_QUANTITATIVE_RIVALS",
+        "mastra.families",
+        "mastra.test_cycle",
+        "pytest",
+        "rawlsing_next.pre553_issued_workload",
+        "test_B99_FROZEN_QUANTITATIVE_BANDS"
+      ],
+      "path": "test_B104_CALIBRATION_PROVENANCE.py",
+      "sha256": "62ed548c4de2c7f50a5c2effc98d2684fcbd869f43e3affddfcc46349319ee83"
+    },
+    {
+      "blob": "e62226b214cf410c3cf171edd143a4acb6f346a8",
+      "imports": [
+        "B105_PARTIAL_QUANTITATIVE_LAWS",
+        "B78_COMPOSITION_TRANSFER",
+        "B98_QUANTITATIVE_RIVALS",
+        "B99_FROZEN_QUANTITATIVE_BANDS",
+        "test_B99_FROZEN_QUANTITATIVE_BANDS"
+      ],
+      "path": "test_B105_PARTIAL_QUANTITATIVE_LAWS.py",
+      "sha256": "993cb476395b13716074bb9b6bf1b2b4cd1bd598d3ee6e5be01d5f951d9db21c"
+    },
+    {
+      "blob": "66fe4884abab728eb25098fbc9c0cc14e8710f49",
+      "imports": [
+        "B100_QUANTITATIVE_INQUIRY",
+        "B102_PROOF_WIRE",
+        "B105_PARTIAL_QUANTITATIVE_LAWS",
+        "B106_PARTIAL_QUANTITATIVE_POLICY",
+        "B78_COMPOSITION_TRANSFER",
+        "B98_QUANTITATIVE_RIVALS",
+        "B99_FROZEN_QUANTITATIVE_BANDS",
+        "pytest",
+        "test_B105_PARTIAL_QUANTITATIVE_LAWS"
+      ],
+      "path": "test_B106_PARTIAL_QUANTITATIVE_POLICY.py",
+      "sha256": "c2c1da54504631c73c263bcd9c5f8322842a199d8f3494c55e835cb3fcb9db39"
+    },
+    {
+      "blob": "782f5f442c964860b8b274674332b6d22a48befe",
+      "imports": [
+        "B102_PROOF_WIRE",
+        "B105_PARTIAL_QUANTITATIVE_LAWS",
+        "B110_PARTIAL_ASSESSMENT_RECEIPTS",
+        "B78_COMPOSITION_TRANSFER",
+        "B98_QUANTITATIVE_RIVALS",
+        "B99_FROZEN_QUANTITATIVE_BANDS",
+        "test_B105_PARTIAL_QUANTITATIVE_LAWS"
+      ],
+      "path": "test_B110_PARTIAL_ASSESSMENT_RECEIPTS.py",
+      "sha256": "b95c9d07d851817d193ca4c5253d49acef889c6e9227daa6a4e9b58162fad05a"
+    },
+    {
+      "blob": "0054e39003eec1fdcc85b1877b60e28ff65ab98e",
+      "imports": [
+        "B102_PROOF_WIRE",
+        "B105_PARTIAL_QUANTITATIVE_LAWS",
+        "B111_DIRECT_ALLOCATION_WITNESSES",
+        "B98_QUANTITATIVE_RIVALS",
+        "pytest",
+        "test_B110_PARTIAL_ASSESSMENT_RECEIPTS"
+      ],
+      "path": "test_B111_DIRECT_ALLOCATION_WITNESSES.py",
+      "sha256": "25ac85aa7f1f66b74ca2c5a2ffda7d532975c6bb542b79811e981fbd7783270e"
+    },
+    {
+      "blob": "adbe49219bc174dc6f80e7301f0616fc70eeb000",
+      "imports": [
+        "B102_PROOF_WIRE",
+        "B105_PARTIAL_QUANTITATIVE_LAWS",
+        "B110_PARTIAL_ASSESSMENT_RECEIPTS",
+        "B112_QUANTITATIVE_SCOPE_QUOTIENT",
+        "B78_COMPOSITION_TRANSFER",
+        "B86_FROZEN_CONTEXT_LAWS",
+        "B87_CONTEXT_REFINEMENT",
+        "B89_REFINEMENT_RIVALS",
+        "B98_QUANTITATIVE_RIVALS",
+        "B99_FROZEN_QUANTITATIVE_BANDS",
+        "test_B105_PARTIAL_QUANTITATIVE_LAWS"
+      ],
+      "path": "test_B112_QUANTITATIVE_SCOPE_QUOTIENT.py",
+      "sha256": "d8cde92ad895fe4bc1d3258a03e7526fbed60edfa91c66d899931d144c520613"
+    },
+    {
+      "blob": "004b8f4e832a55f71cdc70f6a1e7316b06eb29c5",
+      "imports": [
+        "B102_PROOF_WIRE",
+        "B105_PARTIAL_QUANTITATIVE_LAWS",
+        "B106_PARTIAL_QUANTITATIVE_POLICY",
+        "B78_COMPOSITION_TRANSFER",
+        "B98_QUANTITATIVE_RIVALS",
+        "B99_FROZEN_QUANTITATIVE_BANDS",
+        "pytest",
+        "test_B112_QUANTITATIVE_SCOPE_QUOTIENT"
+      ],
+      "path": "test_B113_SCOPE_QUOTIENT_POLICY.py",
+      "sha256": "b0a522b75b7a1582300c84b2f20bb063aaab77e4d50b074c9fc085194e2d191b"
+    },
+    {
+      "blob": "1acb33612e74ed86ba4cdb4ebb43118da3f955ef",
+      "imports": [
+        "B105_PARTIAL_QUANTITATIVE_LAWS",
+        "B114_CONSERVATIVE_QUANTITATIVE_BOUNDS",
+        "B78_COMPOSITION_TRANSFER",
+        "B99_FROZEN_QUANTITATIVE_BANDS",
+        "test_B105_PARTIAL_QUANTITATIVE_LAWS"
+      ],
+      "path": "test_B114_CONSERVATIVE_QUANTITATIVE_BOUNDS.py",
+      "sha256": "1b8b6f1336a3d74ff904f5cb8ab102a6597ff95f8d212650d4562ff6583962f6"
+    },
+    {
+      "blob": "e234e264e08b2804fcde10f4d16268e957e0b6ba",
+      "imports": [
+        "B102_PROOF_WIRE",
+        "B106_PARTIAL_QUANTITATIVE_POLICY",
+        "B115_HYBRID_QUANTITATIVE_COURT",
+        "B78_COMPOSITION_TRANSFER",
+        "B98_QUANTITATIVE_RIVALS",
+        "B99_FROZEN_QUANTITATIVE_BANDS",
+        "test_B105_PARTIAL_QUANTITATIVE_LAWS",
+        "test_B106_PARTIAL_QUANTITATIVE_POLICY"
+      ],
+      "path": "test_B115_HYBRID_QUANTITATIVE_COURT.py",
+      "sha256": "c98ecb56ce4e09082eaf75c7064bbb5b941f41420a2d92c4d838df7ae476de4f"
+    },
+    {
+      "blob": "e8390f31c0871b59c96836c9baefdc0cae5f2fca",
+      "imports": [
+        "B102_PROOF_WIRE",
+        "B117_HYBRID_ASSESSMENT_RECEIPTS",
+        "B98_QUANTITATIVE_RIVALS",
+        "test_B106_PARTIAL_QUANTITATIVE_POLICY",
+        "test_B115_HYBRID_QUANTITATIVE_COURT"
+      ],
+      "path": "test_B117_HYBRID_ASSESSMENT_RECEIPTS.py",
+      "sha256": "6c6013c695861bec41afd27f5128ab5db4fb5b487ce395ec15a0dd3255ccd651"
+    },
+    {
+      "blob": "55f027d987f92554284352cbede8e2095ba0cc36",
+      "imports": [
+        "B102_PROOF_WIRE",
+        "B106_PARTIAL_QUANTITATIVE_POLICY",
+        "B118_CERTIFIED_POLICY_CONTINUATION",
+        "pytest",
+        "test_B100_QUANTITATIVE_INQUIRY",
+        "test_B106_PARTIAL_QUANTITATIVE_POLICY",
+        "test_B115_HYBRID_QUANTITATIVE_COURT"
+      ],
+      "path": "test_B118_CERTIFIED_POLICY_CONTINUATION.py",
+      "sha256": "5d8fcb8a3bd392dc20b8e5764cddcc29355e686c92329a3cba3cfe23cf33516a"
+    },
+    {
+      "blob": "88a5bb460a0fef79b0a2324c3ddb169e27b6c3e3",
+      "imports": [
+        "B102_PROOF_WIRE",
+        "B106_PARTIAL_QUANTITATIVE_POLICY",
+        "B119_CONSERVED_REPLANNING",
+        "pytest",
+        "test_B100_QUANTITATIVE_INQUIRY"
+      ],
+      "path": "test_B119_CONSERVED_REPLANNING.py",
+      "sha256": "b17097a4e1e71354c0bab21a9df5f552eacd38ab7875e742d4d82e81b4bd2c42"
+    },
+    {
+      "blob": "32efa20bb2886890ae05fed127d89856eeb4054f",
+      "imports": [
+        "B106_PARTIAL_QUANTITATIVE_POLICY",
+        "B120_RETAINED_HYBRID_RECEPTION",
+        "B78_COMPOSITION_TRANSFER",
+        "B85_RETAINED_CONTEXT_TRANSFER",
+        "B86_FROZEN_CONTEXT_LAWS",
+        "B89_REFINEMENT_RIVALS",
+        "B99_FROZEN_QUANTITATIVE_BANDS",
+        "mastra.families",
+        "pytest",
+        "rawlsing_next.pre553_issued_workload",
+        "test_B106_PARTIAL_QUANTITATIVE_POLICY",
+        "test_B99_FROZEN_QUANTITATIVE_BANDS",
+        "test_D55_ACTUAL_STUDY_TRANSFER"
+      ],
+      "path": "test_B120_RETAINED_HYBRID_RECEPTION.py",
+      "sha256": "a362c8ae541bebc6349e6c47a1d1541cde2462de38e92197ba93e30eaf4ce9b2"
+    },
+    {
+      "blob": "b8ff8379c73a42d633f437e9082243eb7f25175f",
+      "imports": [
+        "B121_RETROSPECTIVE_INQUIRY",
+        "B78_COMPOSITION_TRANSFER",
+        "B85_RETAINED_CONTEXT_TRANSFER",
+        "B86_FROZEN_CONTEXT_LAWS",
+        "B89_REFINEMENT_RIVALS",
+        "B99_FROZEN_QUANTITATIVE_BANDS",
+        "mastra.families",
+        "pytest",
+        "rawlsing_next.pre553_issued_workload",
+        "test_B115_HYBRID_QUANTITATIVE_COURT",
+        "test_B99_FROZEN_QUANTITATIVE_BANDS",
+        "test_D55_ACTUAL_STUDY_TRANSFER"
+      ],
+      "path": "test_B121_RETROSPECTIVE_INQUIRY.py",
+      "sha256": "3f645001a8fdcb0763c0dff1b8df146ffe9cb145b0bf8135e780ea42788b495a"
+    },
+    {
+      "blob": "e44f6fd1e7a2992e14679455210b7339775500a0",
+      "imports": [
+        "B102_PROOF_WIRE",
+        "B106_PARTIAL_QUANTITATIVE_POLICY",
+        "B122_CONTINUING_INQUIRY_CHAIN",
+        "pytest",
+        "test_B99_FROZEN_QUANTITATIVE_BANDS"
+      ],
+      "path": "test_B122_CONTINUING_INQUIRY_CHAIN.py",
+      "sha256": "dd9986061e5127d1a09b1a69559c96cfd4da936eedd017974d2aaf4ed716e0df"
+    },
+    {
+      "blob": "48842ff5350ac3a61b08c1504d99125c2b8363bd",
+      "imports": [
+        "B78_COMPOSITION_TRANSFER",
+        "pytest"
+      ],
+      "path": "test_B78_COMPOSITION_TRANSFER.py",
+      "sha256": "59d60029f7d10d0904d0298d4a6756fc8a88294c4af698e481ec51e55ab2bb1f"
+    },
+    {
+      "blob": "16943111208f96e4c99a992266bc073783e5ef86",
+      "imports": [
+        "B78_COMPOSITION_TRANSFER",
+        "B79_RELATIONAL_TRANSFER"
+      ],
+      "path": "test_B79_RELATIONAL_TRANSFER.py",
+      "sha256": "f68aae9b371a3903017c2616b5e5e3cd56cfb1ac3892991ef7c02701771b866d"
+    },
+    {
+      "blob": "d5fd618edfd966fbed1805d71524b9c3d4f26d79",
+      "imports": [
+        "B80_COMPOSITION_DISCOVERY"
+      ],
+      "path": "test_B80_COMPOSITION_DISCOVERY.py",
+      "sha256": "f178034664fbcda23773740350ff8d0ee9ba75af95eb2d0a81648cac4d406d8a"
+    },
+    {
+      "blob": "4a5fd6b8d1fc780b534d05818f9474713c3e5f0f",
+      "imports": [
+        "B78_COMPOSITION_TRANSFER",
+        "B79_RELATIONAL_TRANSFER",
+        "B81_PARTIAL_CONTEXT_TRANSFER"
+      ],
+      "path": "test_B81_PARTIAL_CONTEXT_TRANSFER.py",
+      "sha256": "1ada4dc8247424428438a63f92b7b7513fd42b809f71a8ce08b0ca38ee56fdf8"
+    },
+    {
+      "blob": "59f8a317b3e21cc5732780b2f49c6549daca533a",
+      "imports": [
+        "B82_CONTEXT_INQUIRY",
+        "pytest"
+      ],
+      "path": "test_B82_CONTEXT_INQUIRY.py",
+      "sha256": "cbbe82d269832b85c85bc5a59a3e9d7ce9b1b9b93207f5b999b2745de9286340"
+    },
+    {
+      "blob": "49f73aff3283ebc7972be27360ab9da2b78cbec1",
+      "imports": [
+        "B82_CONTEXT_INQUIRY",
+        "B83_ATTEMPT_AWARE_POLICY",
+        "pytest"
+      ],
+      "path": "test_B83_ATTEMPT_AWARE_POLICY.py",
+      "sha256": "c143dddc9f2b93fb702d9a53abf749d02dd0e7be75b0fd52a51455d653258b86"
+    },
+    {
+      "blob": "6773999c07a9bc2c18977de86c9890939ed1aeb7",
+      "imports": [
+        "B83_ATTEMPT_AWARE_POLICY",
+        "B84_ATTEMPT_POLICY_REPLAY",
+        "pytest"
+      ],
+      "path": "test_B84_ATTEMPT_POLICY_REPLAY.py",
+      "sha256": "3aa3545bca9084ecec85e6b97a8ddf4ba55e5b688f5b576d35a3d4248a5772cf"
+    },
+    {
+      "blob": "4136b3f93b31d6fe1169b4e5bcd86cb87d60cdf3",
+      "imports": [
+        "B79_RELATIONAL_TRANSFER",
+        "B85_RETAINED_CONTEXT_TRANSFER",
+        "mastra.families",
+        "pytest",
+        "rawlsing_next.pre553_issued_workload",
+        "test_D55_ACTUAL_STUDY_TRANSFER"
+      ],
+      "path": "test_B85_RETAINED_CONTEXT_TRANSFER.py",
+      "sha256": "29ebf85f5b384d538917ae79d3a89ae3390b3c6a23720b8de9083871ee521b83"
+    },
+    {
+      "blob": "0ec7a8e1a40eab263804a465f856c89958154bf0",
+      "imports": [
+        "B86_FROZEN_CONTEXT_LAWS",
+        "pytest",
+        "test_B80_COMPOSITION_DISCOVERY"
+      ],
+      "path": "test_B86_FROZEN_CONTEXT_LAWS.py",
+      "sha256": "f60c1485128735f433794ecb7eaac51affb72cb4224c26b5340dad2683ab8d21"
+    },
+    {
+      "blob": "16035a70967d831fbfc83d912b7d3209b0747322",
+      "imports": [
+        "B87_CONTEXT_REFINEMENT",
+        "pytest",
+        "test_B86_FROZEN_CONTEXT_LAWS"
+      ],
+      "path": "test_B87_CONTEXT_REFINEMENT.py",
+      "sha256": "ad372aef96d9b663c1eee4b31f204e283aaeb368726e46695280070c84ab58d8"
+    },
+    {
+      "blob": "41c8debfd43e38332f6e8f7896fc3594fd345fc6",
+      "imports": [
+        "B79_RELATIONAL_TRANSFER",
+        "B86_FROZEN_CONTEXT_LAWS",
+        "B88_JOINT_CONTEXT_CONCLUSIONS"
+      ],
+      "path": "test_B88_JOINT_CONTEXT_CONCLUSIONS.py",
+      "sha256": "f842257159002cffd61b869ac7c42eb85311139c5a7099bb7d8328e54bb2a8e4"
+    },
+    {
+      "blob": "dacd6095130c769c6d56cfc3a68e7f8269bcd0ab",
+      "imports": [
+        "B89_REFINEMENT_RIVALS",
+        "pytest",
+        "test_B87_CONTEXT_REFINEMENT"
+      ],
+      "path": "test_B89_REFINEMENT_RIVALS.py",
+      "sha256": "c0357e6e9cd6db138b5a54e8b11109f29761e763fe796dfaffc3811177fd42bb"
+    },
+    {
+      "blob": "3d9e5bc8f3bddb95e89a9602adc798b1f7947110",
+      "imports": [
+        "B78_COMPOSITION_TRANSFER",
+        "B86_FROZEN_CONTEXT_LAWS",
+        "B89_REFINEMENT_RIVALS",
+        "B90_REFINEMENT_INQUIRY",
+        "test_B89_REFINEMENT_RIVALS"
+      ],
+      "path": "test_B90_REFINEMENT_INQUIRY.py",
+      "sha256": "dd142c2b317f9d85ce29a2990c6421f0421ff3d96831b56e78d6bde59e4f53d4"
+    },
+    {
+      "blob": "cb376c898404a538835f53d58c8187d61c597b75",
+      "imports": [
+        "B78_COMPOSITION_TRANSFER",
+        "B83_ATTEMPT_AWARE_POLICY",
+        "B86_FROZEN_CONTEXT_LAWS",
+        "B89_REFINEMENT_RIVALS",
+        "B90_REFINEMENT_INQUIRY",
+        "B91_REFINEMENT_POLICY_REPLAY",
+        "pytest",
+        "test_B89_REFINEMENT_RIVALS"
+      ],
+      "path": "test_B91_REFINEMENT_POLICY_REPLAY.py",
+      "sha256": "deecf6debe5dec49cabf52b0474a45dc0eb38d5fa25a5b210f4ecf2d6fb9e528"
+    },
+    {
+      "blob": "4c4fec660a68aceac9fbe5091cc317391ecb4224",
+      "imports": [
+        "B70_EXCLUSION_CERTIFICATES",
+        "B88_JOINT_CONTEXT_CONCLUSIONS",
+        "B92_FIXED_DENOMINATOR_FEASIBILITY",
+        "test_B88_JOINT_CONTEXT_CONCLUSIONS"
+      ],
+      "path": "test_B92_FIXED_DENOMINATOR_FEASIBILITY.py",
+      "sha256": "742823f480fdb7d1d3fa87657d81bdc5d6148fe06e24f60699ca3aaf6aa2cbd8"
+    },
+    {
+      "blob": "f10faacf735943e9fba6b0f85200ed13b5b8f6ee",
+      "imports": [
+        "B90_REFINEMENT_INQUIRY",
+        "B91_REFINEMENT_POLICY_REPLAY",
+        "pytest",
+        "test_B89_REFINEMENT_RIVALS",
+        "test_B91_REFINEMENT_POLICY_REPLAY"
+      ],
+      "path": "test_B93_REFINEMENT_ASSESSMENT.py",
+      "sha256": "dada5771c133a6b6944d8136706a9830851083c55e134c226a0cdd2e2bcbb3b9"
+    },
+    {
+      "blob": "2c32d65953fd820c70f976321cd821e5a4f00ceb",
+      "imports": [
+        "B08_ECONOMY_FIXTURE",
+        "B85_RETAINED_CONTEXT_TRANSFER",
+        "B94_RETAINED_REFINEMENT_CYCLE",
+        "mastra.families",
+        "mastra.test_cycle",
+        "pytest",
+        "rawlsing_next.pre553_issued_workload",
+        "test_B80_COMPOSITION_DISCOVERY",
+        "test_B87_CONTEXT_REFINEMENT"
+      ],
+      "path": "test_B94_RETAINED_REFINEMENT_CYCLE.py",
+      "sha256": "5e6ebeecaa1308bec28d0ec6bb3c72b85ad35d11c272a873b3b926c1e9e28110"
+    },
+    {
+      "blob": "51fb8ce08ae5ffd4598aa8bfa1c07036e3f108eb",
+      "imports": [
+        "B90_REFINEMENT_INQUIRY",
+        "B92_FIXED_DENOMINATOR_FEASIBILITY",
+        "B93_REFINEMENT_ASSESSMENT",
+        "B95_PROOF_BEARING_POLICY_REPLAY",
+        "pytest",
+        "test_B91_REFINEMENT_POLICY_REPLAY"
+      ],
+      "path": "test_B95_PROOF_BEARING_POLICY_REPLAY.py",
+      "sha256": "618e9ba47ae54229580c1c8dd8cc2f0d5102ae4237251475a9d1be41dacc2a08"
+    },
+    {
+      "blob": "f457948074c78576e6ad487b8275e08a730370ad",
+      "imports": [
+        "B92_FIXED_DENOMINATOR_FEASIBILITY",
+        "B96_FIXED_ASSESSMENT_RECEIPTS",
+        "pytest",
+        "test_B88_JOINT_CONTEXT_CONCLUSIONS",
+        "test_B92_FIXED_DENOMINATOR_FEASIBILITY"
+      ],
+      "path": "test_B96_FIXED_ASSESSMENT_RECEIPTS.py",
+      "sha256": "c3139298eeda95df2f1b4b2abf1f04604cc841dc5d4c5fbad3a3e02702b1de3c"
+    },
+    {
+      "blob": "c87710644fb686d5c60570bd9ebb1266f0b58480",
+      "imports": [
+        "B78_COMPOSITION_TRANSFER",
+        "B85_RETAINED_CONTEXT_TRANSFER",
+        "B86_FROZEN_CONTEXT_LAWS",
+        "B89_REFINEMENT_RIVALS",
+        "B92_FIXED_DENOMINATOR_FEASIBILITY",
+        "B97_RETAINED_PROOF_RECEPTION",
+        "mastra.families",
+        "pytest",
+        "rawlsing_next.pre553_issued_workload",
+        "test_B89_REFINEMENT_RIVALS",
+        "test_D55_ACTUAL_STUDY_TRANSFER"
+      ],
+      "path": "test_B97_RETAINED_PROOF_RECEPTION.py",
+      "sha256": "747e2af4b5adff3d69b83895663ebc0a67b5ba24290eb3c296e0016e98ad3370"
+    },
+    {
+      "blob": "2c544e2f57541945619f4c74773b2687c14e234f",
+      "imports": [
+        "B98_QUANTITATIVE_RIVALS",
+        "test_B88_JOINT_CONTEXT_CONCLUSIONS",
+        "test_B92_FIXED_DENOMINATOR_FEASIBILITY"
+      ],
+      "path": "test_B98_QUANTITATIVE_RIVALS.py",
+      "sha256": "96fc9ba9239e80a302d5f855114f0ec374fd747a9dfdaf58543024943146ccca"
+    },
+    {
+      "blob": "1b92343ce7bbc2f44ce6ebf5406d639ee3a076f1",
+      "imports": [
+        "B78_COMPOSITION_TRANSFER",
+        "B86_FROZEN_CONTEXT_LAWS",
+        "B89_REFINEMENT_RIVALS",
+        "B99_FROZEN_QUANTITATIVE_BANDS",
+        "pytest"
+      ],
+      "path": "test_B99_FROZEN_QUANTITATIVE_BANDS.py",
+      "sha256": "0f4b15370680aad2318924d809620962a9819e0d1768ca99f472341a677dba31"
+    }
+  ],
+  "python": "3.13.5"
+}
