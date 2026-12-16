@@ -1,4 +1,4 @@
-# CURRENT FRONTIER C — CONTINUING R4.1 / C66
+# CURRENT FRONTIER C — CONTINUING R4.1 / C67
 2026-12-15 | Principal-selected continuing C lane. [C01–54 exact predecessor frontier](https://github.com/maidiu/rawlsing/blob/8223edcfc3e0463831dab9c2c16a87d8250e9b82/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/CURRENT_FRONTIER_C.md); all earlier receipts and adverse evidence conserved.
 
 ## Actual common and independent receiving
@@ -42,11 +42,14 @@ Live A56 2def4a312a49356c0c4dd33341a49d15bd238865 commits convergence through C5
 ## C66 — native CSV linkage identity before scalar inference
 [Receipt](https://github.com/maidiu/rawlsing/blob/bb006107dbd492e90bfb3e0b483a86b0b2540067/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/C/C66_RECEIPT.md) blob 03cfe996abf8cb05cdd90fb10b1db98dae84a56e. C65 successor d5faf3325583d83c39fcd922c791e5652ac11f83 -> 9468d3ba72468db7d4b6d401e1a51ed0855f25e3. Exact test 29a82998ba83067219ec74023f6f3159e0e029ed; original C65 three adverse failures, final C65+C66 9/9 actual generated reader tests 0.22s. Raw duplicate header refusal; preserve canonical integer and distinct literal linkage codes, blank unresolved, no inferred normalization. Conservative parser decision requires source-specific semantic qualification; other non-key parser behavior unchanged. No original source access. A receives this final replacement, both courts and C65 optional dependency patch; no second reader.
 
+## C67 — backward material reproduction discovery
+[Code and test](https://github.com/maidiu/rawlsing/commit/503fed9fad2fbc2541a9319718966f933a38fdd1); exact blobs 2a2749db8ceccc2c6f1f6d1db2c94169958d0a41 / d1741d0c129c8adb14ecf0e8590fd43bf6e35ea4. Discover bounded gross material coefficients from independently admitted dated phase ledgers, retain rival structures, support contraction and all-rivals defeat. Compile to actual owner Field (not executed). Exact local author court 5 pass/1 skip 0.13s, generated only; incumbent Field test skipped (missing z3py), native/official/independent NOT_RUN. A61 common C63–66 actual source convergence, not combined runtime. Receipt `RETURNS/C/C67_RECEIPT.md`.
+
 ## Next
-Converge actual common candidate and C63–66 owner receiving; C56 native M1–M5/D19, latest retained itinerary, original-qualified source/material linkage only with incumbent authority. C65–66 native-file parser and linkage identity route repaired on generated inputs; actual RDS and package install held. Do not duplicate replay or invent crosswalk.
+Advance backward material discovery to discriminating inquiry and existing retained reader; A61 incorporates C63–66 at source grade; continue actual common owner receiving; C56 native M1–M5/D19, latest retained itinerary, original-qualified source/material linkage only with incumbent authority. C65–66 native-file parser and linkage identity route repaired on generated inputs; actual RDS and package install held. Do not duplicate replay or invent crosswalk.
 
 ## Custody
-C lane only expected-head checks, A sole common writer. MASTRA 6fa7bfa24012f7a991f3407c9104c99f61b32bdd, protected PRE-MAIN a75b49ea80fbcd4c50654b982efce18009090687. OATH opening and prior canonical sources preserved; full canonical/paired/native reconciliation held, C worker not HQ. #1527 common, #1446 paired evidence. A53 proposal only. C11 separate, seven baseline locks, FORGE/FF native pause, source/science/actor rights unchanged. HQ_CURRENTNESS_HOLD exact Drive/Library mirrors C23–66 plus inherited C17–20/C22; official/native/protected/paired receiving. No MINE-dependent action. Native/strategy NO_CHANGE.
+C lane only expected-head checks, A sole common writer. MASTRA 6fa7bfa24012f7a991f3407c9104c99f61b32bdd, protected PRE-MAIN a75b49ea80fbcd4c50654b982efce18009090687. OATH opening and prior canonical sources preserved; full canonical/paired/native reconciliation held, C worker not HQ. #1527 common, #1446 paired evidence. A53 proposal only. C11 separate, seven baseline locks, FORGE/FF native pause, source/science/actor rights unchanged. HQ_CURRENTNESS_HOLD exact Drive/Library mirrors C23–67 plus inherited C17–20/C22; official/native/protected/paired receiving. No MINE-dependent action. Native/strategy NO_CHANGE.
 
 TO YOU: ACTION NONE.
 MY STATE: CONTINUE.
