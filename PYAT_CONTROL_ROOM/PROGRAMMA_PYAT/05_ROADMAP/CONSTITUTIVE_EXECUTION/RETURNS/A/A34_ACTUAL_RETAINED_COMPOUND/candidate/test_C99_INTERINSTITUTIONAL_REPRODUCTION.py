@@ -12,8 +12,8 @@ from test_C93_SITUATED_OPPORTUNITIES import fixture as root_fixture
 from test_C98_SITUATED_RETAINED_FAMILY import controlled
 
 
-def fixture():
-    s,ad=root_fixture(True);components=[];points=[];acts=set()
+def fixture(other_available=True):
+    s,ad=root_fixture(other_available);components=[];points=[];acts=set()
     for name in ('work','household'):
         local=replace(s,edition=name);ad=(*ad,local);p=opportunities(local,admitted=ad);ad=(*ad,*root_dependencies(p))
         root=root_receive(p,admitted=ad,warrant='independent local constitution');ad=(*ad,root)

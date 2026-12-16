@@ -119,8 +119,8 @@ def _normalized(f, component):
 
 def _conjoin(rows, as_of):
     """One physical act, conjunctive institutional restrictions. Preserve all
-    distinct internal standing requirements, vetoes and exclusions. A changed
-    physical recipe or unresolved direct permission needs a different premise.
+    distinct internal standing requirements, vetoes and exclusions. Unresolved
+    direct admission remains conditional; a known denial blocks the act.
     """
     from dataclasses import replace
     first=rows[0]
@@ -129,8 +129,8 @@ def _conjoin(rows, as_of):
                 {k:v for k,v in a.requires.items() if not k.startswith('@C74:')})
     if any(physical(a)!=physical(first) for a in rows):
         raise DiscoveryHold('conjunctive authorities disagree on shared physical act')
-    if any(a.admitted is None or a.admission_known_at>as_of for a in rows):
-        raise DiscoveryHold('unresolved direct admission in shared authority conjunction')
+    from C107_JOINED_ACCESS import direct_admission
+    admitted,known_at=direct_admission(rows,as_of)
     requires={}
     for a in rows:
         for k,n in a.requires.items():
@@ -145,8 +145,7 @@ def _conjoin(rows, as_of):
     return replace(first,source='',requires=requires,yields=yields,
                    veto=tuple(sorted({v for a in rows for v in a.veto})),
                    excludes=tuple(sorted({v for a in rows for v in a.excludes})),
-                   admitted=all(a.admitted for a in rows),
-                   admission_known_at=max(a.admission_known_at for a in rows))
+                   admitted=admitted,admission_known_at=known_at)
 
 
 def origin_domains(components,choices):
@@ -258,6 +257,8 @@ def compose(intent, *, admitted, history_limits=None, constitution_limits=None, 
                 else:
                     if key in acts and acts[key]!=bare:
                         raise DiscoveryHold('conflicting shared activity definition')
+                    if key in acts and (a.admitted is None or a.admission_known_at>intent.as_of):
+                        raise DiscoveryHold('unresolved shared permission requires explicit conjunction')
                     acts[key]=bare
                 sources.setdefault(key,[]).append(a.source)
             committed.update(required)

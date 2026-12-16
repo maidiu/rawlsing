@@ -54,8 +54,8 @@ def _compile(p,claims):
     bounds=tuple(n for ss,n in p.groups for _ in ss); constraints=[]; group_ranges=[]
     j=0
     for ss,n in p.groups:
-        idx=tuple(range(j,j+len(ss))); j+=len(ss); group_ranges.append((idx,n))
-        c=tuple(int(i in idx) for i in range(len(bounds))); constraints.extend(((c,n),(tuple(-x for x in c),-n)))
+        start=j; idx=tuple(range(j,j+len(ss))); j+=len(ss); group_ranges.append((idx,n))
+        c=(0,)*start+(1,)*len(ss)+(0,)*(len(bounds)-j); constraints.extend(((c,n),(tuple(-x for x in c),-n)))
     seen=set()
     def add(c,b): constraints.append((tuple(c),b))
     def zero(c): add(c,0); add((-v for v in c),0)
@@ -95,19 +95,22 @@ def query(p,claims,*,node_cap=10000,work_cap=1000000,variable_cap=4096):
         return dict(status='HELD',reason='COMPILE_WORK_CAP',nodes=0,work=0)
     bounds,cs,groups=_compile(p,claims); k=len(bounds); stack=[((0,)*k,bounds)]; nodes=work=pruned=0
     def result(status,**extra): return dict(status=status,nodes=nodes,work=work,pruned=pruned,claims=claims,**extra)
-    def valid(x): return all(sum(a*v for a,v in zip(c,x))>=b for c,b in cs)
+    # Preserve the dense certificate ABI and logical work accounting; skip
+    # arithmetic on zero coefficients during this query's propagation/replay.
+    sparse=tuple((tuple((i,a) for i,a in enumerate(c) if a),b) for c,b in cs)
+    def valid(x): return all(sum(a*x[i] for i,a in c)>=b for c,b in sparse)
     while stack:
         if nodes>=node_cap: return result('HELD',reason='NODE_CAP')
         lo,hi=map(list,stack.pop()); nodes+=1; impossible=False
         # Bounded propagation passes; incompletely tightened boxes still split.
         for _ in range(8):
             changed=False
-            for c,b in cs:
+            for c,b in sparse:
                 work+=max(1,k)
                 if work>work_cap: return result('HELD',reason='WORK_CAP')
-                M=sum(a*(u if a>0 else l) for a,l,u in zip(c,lo,hi))
+                M=sum(a*(hi[i] if a>0 else lo[i]) for i,a in c)
                 if M<b: impossible=True; break
-                for i,a in enumerate(c):
+                for i,a in c:
                     if a>0:
                         v=-((M-a*hi[i]-b)//a)
                         if v>lo[i]: lo[i]=v; changed=True

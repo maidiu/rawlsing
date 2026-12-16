@@ -66,6 +66,14 @@ def assess(frozen,frame,rows,axes,mapping,*,eligible_n):
         # Singleton domains make an unknown state logically determined.
         return None if any(values[a] is None and len(source[a])>1 for a,_ in conjunction) else 1
     counts=[dict.fromkeys(KEYS,0) for _ in frozen.hypotheses]; total=0
+    # Compress only the validated, mapped role projection, never the input
+    # row identity or count validation. Bounded and local to this assessment.
+    pending={}
+    def flush():
+        for pattern,n in pending.items():
+            values=dict(zip(dest,pattern))
+            for h,d in zip(frozen.hypotheses,counts): d[truth(h.condition,values),truth(h.event,values)]+=n
+        pending.clear()
     for row,n in rows:
         if len(row)!=len(axes) or type(n) is not int or n<0: raise ValueError('invalid eligible count')
         if not n: continue
@@ -77,7 +85,10 @@ def assess(frozen,frame,rows,axes,mapping,*,eligible_n):
             if v not in trans[a]: raise ValueError('unmapped positive target state')
             values[a]=trans[a][v]
         total+=n
-        for h,d in zip(frozen.hypotheses,counts): d[truth(h.condition,values),truth(h.event,values)]+=n
+        pattern=tuple(values[a] for a in dest)
+        if len(pending)>=4096 and pattern not in pending: flush()
+        pending[pattern]=pending.get(pattern,0)+n
+    flush()
     if total!=eligible_n: raise ValueError('eligible denominator not conserved')
     out=[]
     for h,d in zip(frozen.hypotheses,counts):

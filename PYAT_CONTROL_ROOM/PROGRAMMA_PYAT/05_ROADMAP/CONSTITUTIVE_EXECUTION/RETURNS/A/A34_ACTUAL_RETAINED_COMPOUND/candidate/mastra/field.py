@@ -141,14 +141,23 @@ class Field:
                 add(z.Not(z.And(x[k], x[j])))
         balances = dict(stocks)
         self._updates = []
-        for t in sorted({a.at for a in self.rules.values()}):
-            now = [a for a in self.rules.values() if a.at == t]
+        dated = {}
+        for a in self.rules.values():
+            dated.setdefault(a.at, []).append(a)
+        for t in sorted(dated):
+            now = dated[t]
             for a in now:
                 for r, amount in a.requires.items():
                     add(z.Implies(x[a.key], balances[r] >= amount))
+            spending, gaining = {}, {}
+            for a in now:
+                for r, amount in a.uses.items():
+                    spending.setdefault(r, []).append((a.key, amount))
+                for r, amount in a.yields.items():
+                    gaining.setdefault(r, []).append((a.key, amount))
             for r in set(chain.from_iterable([*a.uses, *a.yields] for a in now)):
-                spend = sum(z.If(x[a.key], a.uses[r], 0) for a in now if r in a.uses)
-                gain = sum(z.If(x[a.key], a.yields[r], 0) for a in now if r in a.yields)
+                spend = sum(z.If(x[k], amount, 0) for k, amount in spending.get(r, ()))
+                gain = sum(z.If(x[k], amount, 0) for k, amount in gaining.get(r, ()))
                 if not isinstance(spend, int):
                     add(balances[r] >= spend)
                 balances[r] = balances[r] - spend + gain

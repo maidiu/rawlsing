@@ -2,7 +2,6 @@
 No respondent join, frequency, selection, or realization is inferred.
 """
 from dataclasses import dataclass
-from itertools import combinations
 
 
 @dataclass(frozen=True)
@@ -39,11 +38,13 @@ class Reading:
 
 def _inquiry(laws, offers, pair_budget, package_budget, minimal_hits):
     """Distinguish outcome availability, not which schedule will be chosen."""
+    from C80_COMMON_COHORT_CONTRAST import _different_outcome_pairs
+    # Intern availability vectors once. The C80 traversal preserves the
+    # original lexicographic pair order, skipping equal-vector runs.
+    ids = {}; vectors = tuple(ids.setdefault(law.outcomes, len(ids)) for law in laws)
     edges = set(); tested = 0
-    for a, b in combinations(range(len(laws)), 2):
+    for a, b in _different_outcome_pairs(vectors):
         x, y = laws[a], laws[b]
-        if x.outcomes == y.outcomes:
-            continue
         if tested >= pair_budget:
             return 'UNSEARCHED_INQUIRY_BUDGET', None, None
         tested += 1
@@ -57,8 +58,38 @@ def _inquiry(laws, offers, pair_budget, package_budget, minimal_hits):
     return 'COMPLETE_BOUNDED_COHORT_DISTRIBUTION', tuple(tuple(offers[k] for k in sorted(s)) for s in packages), None
 
 
-def _staffing(study, field, model, basis, domains, focus, cells, withdrawn, cell_budget):
-    """Compile the incumbent assignment owner, without drawing a profile."""
+
+def _threshold_masks(labels, outcomes, cohort_labels, queries):
+    """Exact threshold qualification on the material label positions."""
+    grouped = {}
+    for j, ((scope, withdrawn, _), outcome) in enumerate(zip(labels, outcomes)):
+        grouped.setdefault((scope, withdrawn), []).append((j, frozenset(outcome.attained)))
+    masks = []
+    for scope, key in cohort_labels:
+        q = queries[key]; claims = frozenset(q.claims); mask = 0
+        for j, attained in grouped.get((scope, q.withdrawn), ()):
+            if len(claims & attained) >= q.minimum:
+                mask |= 1 << j
+        masks.append(mask)
+    return tuple(masks)
+
+
+def _threshold_answers(masks, schedules):
+    supported = 0
+    for j, kept in enumerate(schedules):
+        if kept:
+            supported |= 1 << j
+    return tuple(bool(supported & mask) for mask in masks)
+
+
+def _staffing_family(study, field, model, basis, domains, focus, cells, withdrawals, cell_budget):
+    """Compile one incumbent assignment system per exact field/model.
+
+    Each withdrawal still has a material consistency check. With every
+    activity bit fixed, a withdrawal is redundant when no banned activity
+    is selected. Reuse only exact completed support answers within this
+    family and a single count vector; never cache an owner hold.
+    """
     import z3 as z
     from mastra.families import Held
     from mastra.participation import _bind, _slots, _assignment, _check
@@ -67,24 +98,49 @@ def _staffing(study, field, model, basis, domains, focus, cells, withdrawn, cell
     slots = _slots(field, model, focus, cells)
     if len(slots) * len(cells) > cell_budget:
         raise Held('distribution assignment budget')
-    material = list(field.solver.assertions())
-    material.extend(z.Not(field.choices[k]) for k, a in field.rules.items()
-                    if k not in field.committed and set(withdrawn) & set(a.veto))
+    solver = z.Solver(); solver.set(timeout=10000); solver.add(*field.solver.assertions())
+    restrictions = {}
+    for withdrawn in withdrawals:
+        revoked = frozenset(k for k, a in field.rules.items()
+                            if k not in field.committed and set(withdrawn) & set(a.veto))
+        denied = tuple(z.Not(field.choices[k]) for k in field.rules if k in revoked)
+        if _check(solver, *denied) != z.sat:
+            raise Held('inconsistent material withdrawal')
+        restrictions[withdrawn] = (revoked, denied)
     guarded = {r: [(k, c, True) for k, c in links] for r, links in slots.items()}
-    solver = z.Solver(); solver.set(timeout=10000); solver.add(*material)
-    if _check(solver) != z.sat:
-        raise Held('inconsistent material withdrawal')
     assignment = []
     _, usage = _assignment(assignment, field.choices, guarded, cells)
     solver.add(*assignment)
+    cache = {}; prior = None
 
-    def supports(counts, schedule):
-        chosen = frozenset(schedule)
-        if counts.keys() != cells.keys() or not chosen <= field.choices.keys():
-            raise Held('unbound schedule or profile cells')
-        return _check(solver, *(field.choices[k] == (k in chosen) for k in field.choices),
-                      *(usage[c] <= n for c, n in counts.items())) == z.sat
-    return supports
+    def for_withdrawal(revoked, denied):
+        def supports(counts, schedule):
+            nonlocal prior
+            chosen = frozenset(schedule)
+            if counts.keys() != cells.keys() or not chosen <= field.choices.keys():
+                raise Held('unbound schedule or profile cells')
+            signature = tuple(counts[c] for c in cells)
+            reusable = chosen.isdisjoint(revoked) and all(type(n) is int and n >= 0 for n in signature)
+            if reusable:
+                if signature != prior:
+                    cache.clear(); prior = signature
+                if chosen in cache:
+                    return cache[chosen]
+            result = _check(solver, *denied, *(field.choices[k] == (k in chosen) for k in field.choices),
+                            *(usage[c] <= n for c, n in counts.items())) == z.sat
+            if reusable:
+                if len(cache) >= 4096:cache.clear()
+                cache[chosen] = result
+            return result
+        return supports
+    return {w: for_withdrawal(*restriction) for w, restriction in restrictions.items()}
+
+
+def _staffing(study, field, model, basis, domains, focus, cells, withdrawn, cell_budget):
+    """Existing single-withdrawal entrance to the shared assignment owner."""
+    withdrawn = tuple(withdrawn)
+    return _staffing_family(study, field, model, basis, domains, focus, cells,
+                            (withdrawn,), cell_budget)[withdrawn]
 
 
 def read(study, request, *, admitted, join_limits=None, schedule_budget=4096,
@@ -156,13 +212,18 @@ def read(study, request, *, admitted, join_limits=None, schedule_budget=4096,
     cells = dict(cohort.witnesses[0].focus_counts)
     cache = {}; laws = []
     try:
-        compiled = []
+        withdrawals_by_scope = {}
         for case in material.cases:
-            x, model = index[case.scope]
-            compiled.append(_staffing(study, x.field, model, s.basis, domains, focus, cells, case.withdrawn, cell_budget))
+            withdrawals_by_scope.setdefault(case.scope, []).append(case.withdrawn)
+        families = {}
+        for scope, withdrawals in withdrawals_by_scope.items():
+            x, model = index[scope]
+            families[scope] = _staffing_family(study, x.field, model, s.basis, domains, focus,
+                                               cells, withdrawals, cell_budget)
+        compiled = tuple(families[case.scope][case.withdrawn] for case in material.cases)
         for row in cohort.witnesses:
             if row.focus_counts not in cache:
-                supported = []
+                supported = []; counts = dict(row.focus_counts)
                 for case, supports in zip(material.cases, compiled):
                     for outcome in case.outcomes:
                         kept = []
@@ -170,7 +231,7 @@ def read(study, request, *, admitted, join_limits=None, schedule_budget=4096,
                             if checks >= check_budget:
                                 return finish('UNSEARCHED_STAFFING_BUDGET')
                             checks += 1
-                            if supports(dict(row.focus_counts), schedule):
+                            if supports(counts, schedule):
                                 kept.append(schedule)
                         supported.append(tuple(kept))
                 cache[row.focus_counts] = tuple(supported)
@@ -181,14 +242,9 @@ def read(study, request, *, admitted, join_limits=None, schedule_budget=4096,
     # exact schedules under the *same* compatible focus law and withdrawal.
     outcomes = tuple(o for case in material.cases for o in case.outcomes)
     queries = {q.key: q for q in c.queries}
+    masks = _threshold_masks(labels, outcomes, cohort.labels, queries)
     for row, law in zip(cohort.witnesses, laws):
-        expected = []
-        for scope, key in cohort.labels:
-            q = queries[key]
-            expected.append(any(bool(kept) and len(set(q.claims) & set(outcome.attained)) >= q.minimum
-                for (sc, w, _), kept, outcome in zip(labels, law.schedules, outcomes)
-                if sc == scope and w == q.withdrawn))
-        if tuple(expected) != row.outcomes:
+        if _threshold_answers(masks, law.schedules) != row.outcomes:
             raise DiscoveryHold('exact distribution contradicts common cohort threshold owner')
     state, packages, unresolved = _inquiry(laws, i.offers, pair_budget, package_budget, minimal_hits)
     return finish(state, laws, packages, unresolved)

@@ -15,6 +15,14 @@ import venv
 ROOT = Path(__file__).resolve().parent
 J42_COMMIT = "f53cb0d2bce52640268c844c398bbd8007d28edc"
 INSTALLED_COURTS = (
+    "test_C103_CONDITIONAL_COHORT.py",
+    "test_C104_JOINT_INQUIRY.py",
+    "test_C105_CORRELATED_ACCESS.py",
+    "test_C106_ROLE_ACCESS_RELATIONS.py",
+    "test_C107_JOINED_ACCESS.py",
+    "test_C108_RECONSTRUCTION.py",
+    "test_C109_EMPIRICAL_REGENERATION.py",
+    "test_C110_JOINT_REGENERATION.py",
     "test_C102_COHORT_DISTRIBUTION.py",
     "test_C102_RETAINED_ACQUISITION.py",
     "test_C101R_JOINT_DISTRIBUTION.py",
