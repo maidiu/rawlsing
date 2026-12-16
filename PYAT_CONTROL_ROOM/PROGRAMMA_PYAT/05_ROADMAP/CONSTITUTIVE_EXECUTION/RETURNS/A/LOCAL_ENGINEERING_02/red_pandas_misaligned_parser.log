@@ -1,0 +1,9 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___________ test_misaligned_parser_rows_are_refused_not_overwritten ____________
+test_A94_LEXICAL_ALIGNMENT_ADVERSARIES.py:79: in test_misaligned_parser_rows_are_refused_not_overwritten
+    with pytest.raises(ValueError, match='native CSV (record identity|linkage) differs from parser'):
+E   Failed: DID NOT RAISE ValueError
+=========================== short test summary info ============================
+FAILED test_A94_LEXICAL_ALIGNMENT_ADVERSARIES.py::test_misaligned_parser_rows_are_refused_not_overwritten
+1 failed in 0.89s

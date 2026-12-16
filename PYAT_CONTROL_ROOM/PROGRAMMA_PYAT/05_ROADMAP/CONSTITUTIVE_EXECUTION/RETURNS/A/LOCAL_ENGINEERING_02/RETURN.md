@@ -42,7 +42,9 @@ independent review is claimed.
    integer, BOM, CRLF, duplicate header, NUL and misaligned parser rows. C65 captured-path
    byte protection is retained with its call-count invariant generalized for the
    independent lexical read (both reads use the same verified captured operand).
-3. Targeted red/green and regression: 19 passed across A94 lexical, C102 retained/C102,
+3. Targeted red/green and regression: red logs retained (`red_c102_forged_prior.log` shows
+   forged selected/probability reaching forbidden issuer; `red_pandas_misaligned_parser.log`
+   shows shifted parser DID NOT RAISE), green 19 passed across A94 lexical, C102 retained/C102,
    C65/C66/A62/D27/D45. C83 owner-excerpt unavailable skip retained, not fabricated.
 
 ## Increment 2 — full native checkout, union inventory and scratch convergence
