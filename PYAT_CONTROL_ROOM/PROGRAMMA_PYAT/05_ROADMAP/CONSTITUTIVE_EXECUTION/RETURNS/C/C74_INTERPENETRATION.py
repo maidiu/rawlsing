@@ -73,6 +73,7 @@ def _normalized(f, component):
     parties={v for a in c.schedule.opportunities for v in (*a.parties,*a.veto)}
     parties|={v for b in c.gates for v in (*b.discovery.premise.actors,b.office)}
     burdens={v for a in c.schedule.opportunities for v,_ in a.burdens}
+    burdens.update(v for m in c.filings for f in m.filings for v,_ in f.burdens)
     rm=_map(m.resources,resources,'resource');am=_map(m.activities,activities,'activity')
     pm=_map(m.parties,parties,'party');bm=_map(m.burdens,burdens,'burden')
     # Bind gross resource units for common accounts, never add duplicated stocks.

@@ -69,7 +69,8 @@ class Reading:
 def _dependencies(intent):
     c=intent.constitution; m=c.material; p=m.premise; s=c.schedule
     return (intent,c,m,p,*p.resources,*p.domains,*m.evidence,s,*s.opportunities,
-            *(x for b in c.gates for x in (b,b.discovery,b.discovery.premise,*b.discovery.decisions)))
+            *(x for b in c.gates for x in (b,b.discovery,b.discovery.premise,*b.discovery.decisions)),
+            *(x for m in c.filings for x in (m,*m.filings)))
 
 
 def _prepare(study, finding, intent, admitted, limits):
