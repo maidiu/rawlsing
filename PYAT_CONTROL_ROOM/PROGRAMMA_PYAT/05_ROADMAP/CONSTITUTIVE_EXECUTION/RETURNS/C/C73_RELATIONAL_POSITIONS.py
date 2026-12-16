@@ -103,6 +103,7 @@ class PositionIntent:
     claims: tuple[Claim, ...]
     withdrawals: tuple[tuple[str, ...], ...]
     warrant: str
+    derivation: object | None = None
 
 
 @dataclass(frozen=True)
@@ -191,10 +192,13 @@ def read(intent, *, admitted, history_limits=None, constitution_limits=None,
             or not all(_nat(n) and n for n in (subset_budget,route_budget,cut_budget))):
         raise DiscoveryHold('unadmitted position inquiry or invalid bounds')
     claims=intent.claims
+    if intent.derivation is not None:
+        from C94_SITUATED_REPRODUCTION import verify
+        verify(intent.derivation,intent.terminal,claims,admitted=admitted,history_limits=history_limits,lineage_limits=lineage_limits)
     if len({c.key for c in claims})!=len(claims):raise DiscoveryHold('duplicate claim identity')
     for c in claims:
         if (type(c) is not Claim or c not in admitted or not c.key or not c.bearer or not c.warrant
-                or not c.alternatives or len({frozenset(a) for a in c.alternatives})!=len(c.alternatives)
+                or (not c.alternatives and intent.derivation is None) or len({frozenset(a) for a in c.alternatives})!=len(c.alternatives)
                 or any(not a or len(set(a))!=len(a) for a in c.alternatives)):
             raise DiscoveryHold('unadmitted or invalid reproductive claim')
     cases=fields(intent.terminal,admitted=admitted,history_limits=history_limits,constitution_limits=constitution_limits,lineage_limits=lineage_limits)
@@ -205,6 +209,14 @@ def read(intent, *, admitted, history_limits=None, constitution_limits=None,
     if len(claims)>subset_budget.bit_length() or len(cases)*len(intent.withdrawals)*((1<<len(claims))-1)>subset_budget:
         return Reading(intent,(),'UNSEARCHED')
     rows=[];unknown=False
+    def capacity(f,ds,w):
+        live={k:paths for k,paths in ds.items() if paths}
+        if live:return f.capacity(live,withdrawn=w)
+        # All claims have no derived bounded course. The incumbent still checks
+        # whether the withdrawn constitution is consistent, without claiming
+        # any probe activity or need is realized.
+        probe=f.capacity({"@C94:consistency":((next(iter(f.rules)),),)},withdrawn=w)
+        return tuple(0 if v is not None else None for v in probe)
     for case,hist in cases:
         f=case.field
         for c in claims:
@@ -219,15 +231,19 @@ def read(intent, *, admitted, history_limits=None, constitution_limits=None,
                 for keys in combinations(ds,n):
                     s=frozenset(keys)
                     if any(b<=s for b in blocked):continue
-                    lo,hi=f.capacity({k:ds[k] for k in keys},withdrawn=w)
+                    lo,hi=capacity(f,{k:ds[k] for k in keys},w)
                     unknown |= (lo==n)!=(hi==n)
                     if lo==n:guaranteed.add(s)
                     if hi==n:possible.add(s)
                     else:blocked.add(s)
-            cap=f.capacity(ds,withdrawn=w)
+            cap=capacity(f,ds,w)
             ps=tuple(_position(f,c,w,route_budget,cut_budget) for c in claims)
             unknown |= any(p.state in ('UNSEARCHED','CONTINGENT') or (p.state=='FEASIBLE' and p.cuts is None) for p in ps)
             menus.append(CoalitionRead(w,cap,_maximal(guaranteed),_maximal(possible),_minimal(blocked),
                                       tuple(sorted(k for k in ds if frozenset((k,)) in blocked)),ps))
         rows.append(Case(case.recipes,case.rules,f.scope,hist,tuple(menus)))
+    if intent.derivation is not None:
+        from C94_SITUATED_REPRODUCTION import dependencies
+        if any(x not in admitted for x in dependencies(intent.derivation)):
+            raise DiscoveryHold('situated need admission changed during position read')
     return Reading(intent,tuple(rows),'PARTIAL_RELATIONAL_SUPPORT' if unknown else 'COMPLETE_BOUNDED_RELATIONAL_SUPPORT')

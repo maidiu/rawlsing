@@ -47,6 +47,7 @@ class Inquiry:
     claims: tuple[Claim, ...]
     withdrawals: tuple[tuple[str, ...], ...]
     warrant: str
+    claim_derivation: object | None = None
 
 
 @dataclass(frozen=True)
@@ -114,6 +115,11 @@ def _inputs(inquiry,admitted,root_limits):
             raise DiscoveryHold('unadmitted or mismatched local notice')
         seen.add(n.key);tokens=dict(n.contents)
         news.append(Notice(n.at,n.audience,n.key+':'+n.warrant,tuple(tokens[s] for s in scopes),n.via))
+    if inquiry.claim_derivation is not None:
+        from C94_SITUATED_REPRODUCTION import verify
+        limits=root_limits or {}
+        verify(inquiry.claim_derivation,p.root,inquiry.claims,admitted=admitted,
+               history_limits=limits.get("history_limits"),lineage_limits=limits.get("lineage_limits"))
     demands={c.key:c.alternatives for c in inquiry.claims}
     if (len(demands)!=len(inquiry.claims) or any(type(c) is not Claim or c not in admitted or not c.key
             or not c.bearer or not c.warrant or not c.alternatives or any(not path or not set(path)<=keys
@@ -128,6 +134,10 @@ def _inputs(inquiry,admitted,root_limits):
 
 def _still_admitted(inquiry,admitted,root_limits):
     p=inquiry.prepared
+    if inquiry.claim_derivation is not None:
+        from C94_SITUATED_REPRODUCTION import dependencies
+        if any(x not in admitted for x in dependencies(inquiry.claim_derivation)):
+            raise DiscoveryHold("situated need admission changed during horizon read")
     if (inquiry not in admitted or p not in admitted or any(x not in admitted for x in
             (*inquiry.records,*inquiry.offices,*inquiry.notices,*inquiry.claims))
             or _prepare(p.root,admitted,root_limits or {})[0]!=p):

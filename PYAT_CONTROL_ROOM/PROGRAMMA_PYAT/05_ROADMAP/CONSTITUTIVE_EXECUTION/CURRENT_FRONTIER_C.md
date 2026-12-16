@@ -1,4 +1,4 @@
-# CURRENT FRONTIER C — CONTINUING R4.1 / C93
+# CURRENT FRONTIER C — CONTINUING R4.1 / C94
 2026-12-15 | Principal-selected continuing C lane. [C01–54 exact predecessor frontier](https://github.com/maidiu/rawlsing/blob/8223edcfc3e0463831dab9c2c16a87d8250e9b82/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/CURRENT_FRONTIER_C.md); all earlier receipts and adverse evidence conserved.
 
 ## Actual common and independent receiving
@@ -134,3 +134,6 @@ MY STATE: CONTINUE.
 
 ## C93 — situated prospective practice discovery
 [Receipt](RETURNS/C/C93_RECEIPT.md). Complete independently warranted bounded role/window/compatibility inventory -> derived actual C69 constitution and C73/C70 replay; unknown access remains contingent and Horizon correctly holds. 53 bounded combined passes 11.63s, three native courts excluded. Official/native/independent NOT_RUN. Next situated reproductive claims.
+
+## C94 — situated multi-stage reproductive courses
+[Receipt](RETURNS/C/C94_RECEIPT.md). Bounded independently warranted claimant-role stages and cross-practice bearer continuity -> C93 opportunities -> C73 capacity/conflicts, explicit absent needs; actual C78 nonempty claims. 57 combined bounded passes 13.03s, three native courts excluded. Native/official/independent NOT_RUN. Next situated evidence revision and collective coordination.
