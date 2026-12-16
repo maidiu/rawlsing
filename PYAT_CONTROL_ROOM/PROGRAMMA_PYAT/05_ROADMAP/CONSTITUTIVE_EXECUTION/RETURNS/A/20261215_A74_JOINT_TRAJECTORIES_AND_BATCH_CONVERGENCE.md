@@ -1,0 +1,12 @@
+# A74 — Joint historical trajectories and receipt-bound scientific batch
+
+A74 incorporates exact C90–91 joint interior trajectory/archival inquiry, with joint-node/edge constraints and whole compatible paths; rebase D56 finite frozen target batch onto A73 exact frame and per-target complete-case feasibility checks (one training freeze; no authority cache). D54 actual 61 passes on 299/361 A71 pins, D55 two actual retained lineage/Study passes, D56 four actual passes with scoped 1.36x median two-target economy at earlier exact cuts. C91 author 49 bounded passes. A74 combined and authored rebase test NOT_RUN. 387/387 pins verified; package 0.0.74; no native/protected/source/sampling/semantic authority or release selection.
+
+## Exact cut
+- Predecessor bank ecbc45193a4d8bb0ba48301bca3e0b9e7ea70d36; code 3f884699fee2f743271699927abacf36ab2fa4fc; tree a5522ab104d5003437eb261c24ed6cf4408dfc63; manifest a95abac6a5934e551ee9050e5ce0ee9106ae5a16.
+- C90–91 exact source including C74 7bfdfdc2afd897f29c5d10f6994e77e1e81d01c3; C89 0c9078581ef7003262892a46de8f48c522cfc9e2; C90 ef34d41ec3c636c8b8e4c8439a7bc6b0e9594049; C91 6d9ebd0109f0422fa5ac25cd3bead57de8343d7c.
+- D56 earlier exact postimage a71c626f483ca18012454926af8c5c869f8ced7d, not blindly installed over A73. Rebased owner de11ee0a9183b2ac7bad22a3dd46f6110fed5c2c. Four-tuple ordinary batch requests conserved, six-tuples add target-specific conclusions and limits; single operation delegates. Training copied per result, no shared mutable training descendants; final source and target reads revalidate. A74 new test 2d6ea697d836b7b41ba699481fc014f7bec17bb4 NOT_RUN; exact D55/D56 courts also received.
+- 387/387 manifest pins match recursive tree, only manifest/README additional, no truncation. Prior D56 economy 2→1 freezes, 4→2 source reads, 58.67→43.06ms scoped median; do not attribute measurement to A74.
+
+## Boundary and continuation
+A72 routed to #1527 comment 7756786382 and #1446 comment 7756786964; acceptance not observed. Existing paired proposal remains additive, not adoption. Drive folder verified accessible, raw update requires connector file_uri not returned by GitHub source; canonical Library folder returned not found. Mirror parity held; no release promotion. Official dependencies/whole candidate execution and native original source/science/world/actor rights remain held. C11 separate, FORGE/FF native pause. Next actual common runtime and native receiving through competent existing owners, not further isolated elaboration for its own sake.
