@@ -46,6 +46,14 @@ _CSV_LINK_KEYS = ("gwid", "gwgroupid", "tekid")
 _CANONICAL_INTEGER = re.compile(r"(?:0|-?[1-9][0-9]*)\Z")
 
 
+def _linkage_token(token):
+    if token == "":
+        return None
+    if _CANONICAL_INTEGER.fullmatch(token):
+        return int(token)
+    return token
+
+
 def _read_native_csv(path):
     """Keep the lexical identity of R6 linkage keys before pandas inference.
 
@@ -54,22 +62,42 @@ def _read_native_csv(path):
     a shared identity. No normalization or numeric equivalence of text codes
     is inferred. Non-key columns retain the incumbent parser behavior.
     """
+    # Validate record shape before pandas can silently infer a row index,
+    # shift columns, pad short records or truncate NUL-containing fields.
+    # A second streaming pass verifies lexical linkage, not source semantics.
     with path.open(newline="", encoding="utf-8-sig") as handle:
-        header = next(csv.reader(handle), None)
-    if not header or len(set(header)) != len(header):
-        raise ValueError("ambiguous native CSV header")
-    keys = tuple(k for k in _CSV_LINK_KEYS if k in header)
-    frame = pd.read_csv(path, converters={k: str for k in keys})
+        reader = csv.reader(handle, strict=True)
+        header = next(reader, None)
+        if not header or len(set(header)) != len(header) or any(not k for k in header):
+            raise ValueError("ambiguous native CSV header")
+        if any("\x00" in k for k in header):
+            raise ValueError("native CSV NUL")
+        keys = tuple(k for k in _CSV_LINK_KEYS if k in header)
+        count = 0
+        for row in reader:
+            if not row:
+                continue
+            if len(row) != len(header):
+                raise ValueError("native CSV row width")
+            if any("\x00" in v for v in row):
+                raise ValueError("native CSV NUL")
+            count += 1
+    frame = pd.read_csv(path, converters={k: str for k in keys}, index_col=False)
+    if list(frame.columns) != header or len(frame) != count or not frame.index.equals(pd.RangeIndex(count)):
+        raise ValueError("native CSV record identity differs from parser")
+    positions = tuple((k, header.index(k)) for k in keys)
+    if positions:
+        with path.open(newline="", encoding="utf-8-sig") as handle:
+            reader = csv.reader(handle, strict=True)
+            next(reader)
+            expected = (tuple(row[i] for _, i in positions) for row in reader if row)
+            actual = frame[list(keys)].itertuples(index=False, name=None)
+            if any(a != b for a, b in zip(expected, actual, strict=True)):
+                raise ValueError("native CSV linkage differs from parser")
     for key in keys:
-        def identity(token):
-            if token == "":
-                return None
-            if _CANONICAL_INTEGER.fullmatch(token):
-                return int(token)
-            return token
         # Explicit object storage prevents nullable integers being coerced
         # to binary64 even after exact conversion from their source tokens.
-        frame[key] = pd.Series((identity(v) for v in frame[key]),
+        frame[key] = pd.Series((_linkage_token(v) for v in frame[key]),
                                index=frame.index, dtype=object)
     return frame
 
@@ -160,6 +188,11 @@ class NativePack:
         for k, v in keys.items():
             if not pd.api.types.is_scalar(v) or pd.isna(v):
                 raise ValueError("explicit nonnull scalar key required")
+            if Path(rel).suffix == ".csv" and k in _CSV_LINK_KEYS:
+                # bool and float compare equal to Python ints; accepting them
+                # would defeat the exact lexical identity preserved at ingest.
+                if type(v) not in (int, str) or v == "":
+                    raise ValueError("explicit exact CSV linkage key required")
             mask &= d[k].eq(v).fillna(False)
         if year is not None:
             if source != "EPR" or type(year) is not int:
@@ -232,7 +265,7 @@ if __name__ == "__main__":
     import argparse
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("pack")
-    p.add_argument("--gwid", type=int, required=True)
+    p.add_argument("--gwid", type=_linkage_token, required=True)
     p.add_argument("--epr-year", type=int, required=True)
     p.add_argument("--economy", required=True)
     p.add_argument("--wbl-year", type=int, required=True)

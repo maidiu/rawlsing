@@ -656,5 +656,22 @@
       }
     },
     "scope": "Exact C63–64 unified successor supersedes A58 local helper; C65–66 one existing native-priority reader; D25 exact test with D26 actual prior C62 receipt; no transferred runtime grade at changed source."
+  },
+  "a62_receiving": {
+    "replaces": {
+      "native_priority_readers.py": {
+        "before": "9468d3ba72468db7d4b6d401e1a51ed0855f25e3",
+        "after": "1da7d8f9d92f05b4a53ce16d1710686e222d7cd1"
+      },
+      "test_A62_NATIVE_LINKAGE.py": {
+        "before": null,
+        "after": "07d77199b5f5a73f094339f0523f0e93f9279458"
+      },
+      "pyproject.toml": {
+        "before": "b7d3b81b67ed7094483d2ae1e342a1ffe2c46335",
+        "after": "37e9f725ff4746e19fe90cf41f8b69ea0c113740"
+      }
+    },
+    "scope": "ACTUAL_4_RED_1_PASS_PREIMAGE__14_PASS_C65_C66_A62_GENERATED_NATIVE_READER__FULL_INSTALL_AND_COMMON_RUNTIME_NOT_RUN"
   }
 }
