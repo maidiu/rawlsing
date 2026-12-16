@@ -1,17 +1,17 @@
 {
   "schema": "PYAT_CEI_APPARATUS_BOOTSTRAP@2",
-  "status": "A112_C143_C147_D106_D110_RECEIVED__FULL_1380_PASS_2_SKIP__UNION_671_PAYLOAD__40_INSTALLED_SELECTED_WITH_F7_INSTALLED_ASSERT__C141_FIXTURE_REPAIRED",
+  "status": "A113_B141_B145_C148_C154_D111_D114_D115_RECEIVED__FULL_1464_PASS_2_SKIP__UNION_675_PAYLOAD__99_INSTALLED_SELECTED_PASS",
   "scope": "CEI apparatus and continuing orchestration only; no product selection or adoption",
   "selected_release": null,
   "candidate_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/00_START_HERE.md",
   "source_owner_lease": null,
   "roles": {
     "A": {
-      "state": "A112_C143_C147_D106_D110_RECEIVED__FULL_1380_PASS_2_SKIP__UNION_671_PAYLOAD__40_INSTALLED_SELECTED_WITH_F7_INSTALLED_ASSERT__C141_FIXTURE_REPAIRED",
+      "state": "A113_B141_B145_C148_C154_D111_D114_D115_RECEIVED__FULL_1464_PASS_2_SKIP__UNION_675_PAYLOAD__99_INSTALLED_SELECTED_PASS",
       "lease": "OPENCODE_SUCCESSOR_ACTIVE_SOLE_COMMON_WRITER__EXPECTED_HEAD_CAS__NO_NATIVE_PROTECTED_SOURCE_ACTOR_OR_EXTERNAL_LEASE",
       "branch": "agent/pyat-cei-common-20261213-r1",
       "frontier_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/CURRENT_FRONTIER_A.md",
-      "receipt_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/A112_NATIVE_UNION_AND_MATERIAL_QUALIFICATION.md",
+      "receipt_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/A113_NATIVE_UNION_AND_CONCEPTUAL_CONTINUATION.md",
       "founding_head": "c411065827017942f167153e5536101a5ce0c260",
       "code_commit": "057a1299013f756baf77e7bf19ae332590715553",
       "pre_R4_state": {
@@ -21,7 +21,7 @@
       "evergreen": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/ROLES/A_EVERGREEN.md",
       "first_movement": "Start from A21/B21/C21/C22 and all 46 founding returns, not another accession campaign. Resolve actual live MASTRA (seed 6fa7bfa24012f7a991f3407c9104c99f61b32bdd), compare code to pre-MASTRA G4 and incumbent owners. In the first useful increment integrate at least one coherent acquired power into the existing CEI resource (INTENT/STATE/BUILD/FRONTIER/IMPACT/RECEIVE); determine exact native G4/paired-progress delta, current consumer, and what has changed from scientific discovery to integration. Receive B/C/D's independent work promptly. Prefer an actual executable joined construction over an inventory; coordinate disjoint owner patches and assemble a coherent detached candidate, with exact dependency pins and no loss of existing operation. First focus: shared empirical-law/participation/material-world correspondence, subject to stronger live evidence. Do not wait for exhaustive MASTRA assessment. Own common branch and common resource; native code incorporation only under incumbent scope and independent receiving.",
       "pre_R4_receipt_locator": "https://github.com/maidiu/rawlsing/blob/dfde8bf291b0fffc15484104ba1cee83a8b338f5/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/20261214_A21_FINAL_CONSTRUCTIONAL_INTERROGATION_FOR_ASTRA.md",
-      "current_increment_code": "3000e780fbe8639df7e69b4126821f9e34c28776",
+      "current_increment_code": "1d5c103a33ce16a2c7a1273458d5bbbf38d0fdb6",
       "first_compound_delivery": "ACTUAL_GENERATED_RETAINED_COMPOUND__A49_50_51_52_SCOPED_EXECUTION__OFFICIAL_NATIVE_OPEN",
       "receiving_proposals": [
         "A22_S04_3_PROPOSAL.json",
@@ -1367,6 +1367,21 @@
           "C141 test fixture missing XWYP acquisition/learn repaired; C notified"
         ],
         "warnings": "A112 all-113 installed and D86 all-workload re-profile not rerun; D108-D110 local harness not assembled, actual modules exercised by full suite"
+      },
+      "a113_native_current": {
+        "code_commit": "1d5c103a33ce16a2c7a1273458d5bbbf38d0fdb6",
+        "version": "0.0.112",
+        "pins": 620,
+        "candidate_tree": "5e8bca4aa42bf08cf626aaef0c351e658b7f5cf4",
+        "manifest_blob": "5022fb0c38fbbf42a08e626b372ae183fde98fa7",
+        "overlay": "RETURNS/A/A113_NATIVE_UNION_OVERLAY_PROPOSAL.json",
+        "source_lock": "RETURNS/A/A113_NATIVE_UNION_SOURCE_LOCK.json",
+        "paired_proposal": "RETURNS/A/A113_PAIRED_RECEIVING_PROPOSAL.json",
+        "prospective_tree": "ea7234f10a5b2c088d81a47f1b546736ca24a565",
+        "full_source": "1464 passed, 2 skipped, 0 failed/error, 1466 unique nodes, 1066.263s",
+        "installed_selected": "99 passed selected new/affected installed courts; 48 native/28 subtests; 24 imports; F7 installed path/sha verified",
+        "repair": "C141 fixture: original Study XWYP acquisition/learn plus revised YP panel conservation so C148 additive reassessment works; C notified",
+        "warnings": "A113 all-113 installed and D86 re-profile not rerun; D111/D114/D115 local harnesses not independently run; actual modules exercised full suite"
       }
     },
     "B": {
