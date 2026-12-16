@@ -1,4 +1,4 @@
-# CEI-B CURRENT FRONTIER — B134
+# CEI-B CURRENT FRONTIER — B135
 
 B117–122 hybrid mixed receipts, certified continuation/replan, retained hybrid reception, retrospective inquiry and portable lineage banked; B122 fdd8f5c0204a352b57e4fdd4a9a470710e547d19. B123 68155239a7737ae38a0be8c971d49b71620db8cb (82 additions/4 replacements); B124 29dc5aa29c1ffee3d432f45caf581b7d981e942a four Study methods. A105 29415ed3fbc4b4edf4a479d30efc064f2a7494d6 actually incorporated both and reports four retained generated product method tests 4 passed (18.81s), A103 installed 337 passes historical scope, A105 fresh install/full native pending. A-Browser independent source review at #1527 comment 7774524062: scoped construction, receiving packet revise; not whole-machine accreditation. C112 different peer-lane defect already addressed differently at common A105; preserve stronger common body, receive regression (A-Browser comment 7774663656), not duplicate repair.
 
@@ -21,3 +21,5 @@ B133: explicit receipted semantic model transport callback, reuse native SOROK E
 TO YOU: ACTION NONE. MY STATE: CONTINUE.
 
 B134: recipient dispatch #1527/7777937465 read; B133–A108 cuts still distinct; D93 successor face reuse routed separately. Corrects returned-but-refused acquisition budget loss in B126 pursue; same owner _receive/LocalState transaction, reserves one job for entered/unreturned external effect, preserves old success action shape. 13 controlled helper cases executed; actual generated Study adverse regressions authored NOT_RUN, A required. No durable external ledger or hard process crash/restart claim. Pending B129–134 intake, compound authorized test transport + material challenge next. Mirror updates pending same paths; no new rights or common writes.
+
+B135: exact C123/C124 C117 c6797027… optional continuing history path reopens and freshly tests frozen scientific rivals, material-only callback, exact name/ID and lineage recheck, B133 callback receipt. C owns acceptance; local helper 14 controlled checks PASS, actual joined Study/Field/transport/authorization tests NOT_RUN. D87 actual A108 source matches D postimage; same-call bounded value reuse SUPPORTED source-only, D93 face reuse SUPPORTED source-only; no independent owner runtime claim. Next nominal three-state owner fixture, transport and separate validation; C124 recipient untouched. Mirrors held.
