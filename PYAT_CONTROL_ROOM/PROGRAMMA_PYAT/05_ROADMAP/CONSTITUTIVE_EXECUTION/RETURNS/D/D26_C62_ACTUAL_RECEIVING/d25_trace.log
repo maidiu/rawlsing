@@ -1,0 +1,115 @@
+Timeout (0:00:07)!
+Thread 0x00007f2da5e956c0 (most recent call first):
+  <no Python frame>
+
+Thread 0x00007f2dc5d7a780 (most recent call first):
+  File "/mnt/data/cei_d_continuing/rawlsing_next/pre553_empirical_objects.py", line 220 in canonicalize
+  File "/mnt/data/cei_d_continuing/rawlsing_next/pre553_empirical_objects.py", line 195 in canonicalize
+  File "/mnt/data/cei_d_continuing/rawlsing_next/pre553_empirical_objects.py", line 195 in canonicalize
+  File "/mnt/data/cei_d_continuing/rawlsing_next/pre553_empirical_objects.py", line 197 in canonicalize
+  File "/mnt/data/cei_d_continuing/rawlsing_next/pre553_empirical_objects.py", line 195 in canonicalize
+  File "/mnt/data/cei_d_continuing/rawlsing_next/pre553_empirical_objects.py", line 195 in canonicalize
+  File "/mnt/data/cei_d_continuing/rawlsing_next/pre553_empirical_objects.py", line 197 in canonicalize
+  File "/mnt/data/cei_d_continuing/rawlsing_next/pre553_empirical_objects.py", line 195 in canonicalize
+  File "/mnt/data/cei_d_continuing/rawlsing_next/pre553_source_relations.py", line 660 in result
+  File "/mnt/data/cei_d_continuing/rawlsing_next/pre553_source_relations.py", line 689 in decide
+  File "/mnt/data/cei_d_continuing/rawlsing_next/pre553_source_relations.py", line 702 in require
+  File "/mnt/data/cei_d_continuing/rawlsing_next/pre553_source_relations.py", line 813 in guard_estimand_composition
+  File "/mnt/data/cei_d_continuing/C35_TARGET_FAMILY.py", line 197 in current
+  File "/mnt/data/cei_d_continuing/C35_TARGET_FAMILY.py", line 201 in _check_source_authority
+  File "/mnt/data/cei_d_continuing/C35_TARGET_FAMILY.py", line 110 in evidence
+  File "/mnt/data/cei_d_continuing/C35_TARGET_FAMILY.py", line 37 in capture
+  File "/mnt/data/cei_d_continuing/C41_PRACTICE_CHANGE.py", line 441 in _compare
+  File "/mnt/data/cei_d_continuing/C41_PRACTICE_CHANGE.py", line 368 in compare_rivals
+  File "/mnt/data/cei_d_continuing/C58_OBSERVED_SUCCESSION.py", line 194 in _itinerary
+  File "/mnt/data/cei_d_continuing/C58_OBSERVED_SUCCESSION.py", line 211 in read_learned_historical_itinerary
+  File "/mnt/data/cei_d_continuing/test_d25_c62_retained_compact.py", line 48 in test_c62_actual_retained_compact_itinerary_courses
+  File "/opt/pyvenv/lib/python3.13/site-packages/_pytest/python.py", line 166 in pytest_pyfunc_call
+  File "/opt/pyvenv/lib/python3.13/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/pyvenv/lib/python3.13/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/pyvenv/lib/python3.13/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/pyvenv/lib/python3.13/site-packages/_pytest/python.py", line 1720 in runtest
+  File "/opt/pyvenv/lib/python3.13/site-packages/_pytest/runner.py", line 179 in pytest_runtest_call
+  File "/opt/pyvenv/lib/python3.13/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/pyvenv/lib/python3.13/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/pyvenv/lib/python3.13/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/pyvenv/lib/python3.13/site-packages/_pytest/runner.py", line 245 in <lambda>
+  File "/opt/pyvenv/lib/python3.13/site-packages/_pytest/runner.py", line 353 in from_call
+  File "/opt/pyvenv/lib/python3.13/site-packages/_pytest/runner.py", line 244 in call_and_report
+  File "/opt/pyvenv/lib/python3.13/site-packages/_pytest/runner.py", line 137 in runtestprotocol
+  File "/opt/pyvenv/lib/python3.13/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/pyvenv/lib/python3.13/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/pyvenv/lib/python3.13/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/pyvenv/lib/python3.13/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/pyvenv/lib/python3.13/site-packages/_pytest/main.py", line 396 in pytest_runtestloop
+  File "/opt/pyvenv/lib/python3.13/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/pyvenv/lib/python3.13/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/pyvenv/lib/python3.13/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/pyvenv/lib/python3.13/site-packages/_pytest/main.py", line 372 in _main
+  File "/opt/pyvenv/lib/python3.13/site-packages/_pytest/main.py", line 318 in wrap_session
+  File "/opt/pyvenv/lib/python3.13/site-packages/_pytest/main.py", line 365 in pytest_cmdline_main
+  File "/opt/pyvenv/lib/python3.13/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/pyvenv/lib/python3.13/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/pyvenv/lib/python3.13/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/pyvenv/lib/python3.13/site-packages/_pytest/config/__init__.py", line 199 in main
+  File "<string>", line 1 in <module>
+Timeout (0:00:07)!
+Thread 0x00007f2da5e956c0 (most recent call first):
+  <no Python frame>
+
+Thread 0x00007f2dc5d7a780 (most recent call first):
+  File "/usr/lib/python3.13/json/encoder.py", line 225 in iterencode
+  File "/usr/lib/python3.13/json/encoder.py", line 200 in encode
+  File "/usr/lib/python3.13/json/__init__.py", line 238 in dumps
+  File "/mnt/data/cei_d_continuing/rawlsing_next/pre553_issued_workload.py", line 83 in canonical
+  File "/mnt/data/cei_d_continuing/rawlsing_next/pre553_issued_workload.py", line 241 in _envelope
+  File "/mnt/data/cei_d_continuing/rawlsing_next/pre553_issued_workload.py", line 296 in _routing_envelope_parts
+  File "/mnt/data/cei_d_continuing/rawlsing_next/pre553_issued_workload.py", line 730 in digest
+  File "/mnt/data/cei_d_continuing/rawlsing_next/pre553_issued_workload.py", line 822 in _admit
+  File "/mnt/data/cei_d_continuing/rawlsing_next/pre553_issued_workload.py", line 917 in check
+  File "/mnt/data/cei_d_continuing/rawlsing_next/pre553_saved_durable_delivery.py", line 50 in _record
+  File "/mnt/data/cei_d_continuing/rawlsing_next/pre553_saved_durable_delivery.py", line 386 in _live
+  File "/mnt/data/cei_d_continuing/rawlsing_next/pre553_saved_durable_delivery.py", line 393 in read_s04
+  File "/mnt/data/cei_d_continuing/mastra/inquiry.py", line 224 in evidence
+  File "/mnt/data/cei_d_continuing/C35_TARGET_FAMILY.py", line 37 in capture
+  File "/mnt/data/cei_d_continuing/C35_TARGET_FAMILY.py", line 131 in evidence
+  File "/mnt/data/cei_d_continuing/C35_TARGET_FAMILY.py", line 37 in capture
+  File "/mnt/data/cei_d_continuing/C41_PRACTICE_CHANGE.py", line 441 in _compare
+  File "/mnt/data/cei_d_continuing/C41_PRACTICE_CHANGE.py", line 917 in _read_learned
+  File "/mnt/data/cei_d_continuing/C41_PRACTICE_CHANGE.py", line 898 in read_learned
+  File "/mnt/data/cei_d_continuing/C58_OBSERVED_SUCCESSION.py", line 211 in <lambda>
+  File "/mnt/data/cei_d_continuing/C58_OBSERVED_SUCCESSION.py", line 199 in _itinerary
+  File "/mnt/data/cei_d_continuing/C58_OBSERVED_SUCCESSION.py", line 211 in read_learned_historical_itinerary
+  File "/mnt/data/cei_d_continuing/C58_OBSERVED_SUCCESSION.py", line 233 in <lambda>
+  File "/mnt/data/cei_d_continuing/C58_OBSERVED_SUCCESSION.py", line 235 in project_itinerary_courses
+  File "/mnt/data/cei_d_continuing/C41_PRACTICE_CHANGE.py", line 1091 in read_modeled_course_context
+  File "/mnt/data/cei_d_continuing/test_d25_c62_retained_compact.py", line 73 in test_c62_actual_retained_compact_itinerary_courses
+  File "/opt/pyvenv/lib/python3.13/site-packages/_pytest/python.py", line 166 in pytest_pyfunc_call
+  File "/opt/pyvenv/lib/python3.13/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/pyvenv/lib/python3.13/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/pyvenv/lib/python3.13/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/pyvenv/lib/python3.13/site-packages/_pytest/python.py", line 1720 in runtest
+  File "/opt/pyvenv/lib/python3.13/site-packages/_pytest/runner.py", line 179 in pytest_runtest_call
+  File "/opt/pyvenv/lib/python3.13/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/pyvenv/lib/python3.13/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/pyvenv/lib/python3.13/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/pyvenv/lib/python3.13/site-packages/_pytest/runner.py", line 245 in <lambda>
+  File "/opt/pyvenv/lib/python3.13/site-packages/_pytest/runner.py", line 353 in from_call
+  File "/opt/pyvenv/lib/python3.13/site-packages/_pytest/runner.py", line 244 in call_and_report
+  File "/opt/pyvenv/lib/python3.13/site-packages/_pytest/runner.py", line 137 in runtestprotocol
+  File "/opt/pyvenv/lib/python3.13/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/pyvenv/lib/python3.13/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/pyvenv/lib/python3.13/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/pyvenv/lib/python3.13/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/pyvenv/lib/python3.13/site-packages/_pytest/main.py", line 396 in pytest_runtestloop
+  File "/opt/pyvenv/lib/python3.13/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/pyvenv/lib/python3.13/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/pyvenv/lib/python3.13/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/pyvenv/lib/python3.13/site-packages/_pytest/main.py", line 372 in _main
+  File "/opt/pyvenv/lib/python3.13/site-packages/_pytest/main.py", line 318 in wrap_session
+  File "/opt/pyvenv/lib/python3.13/site-packages/_pytest/main.py", line 365 in pytest_cmdline_main
+  File "/opt/pyvenv/lib/python3.13/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/pyvenv/lib/python3.13/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/pyvenv/lib/python3.13/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/pyvenv/lib/python3.13/site-packages/_pytest/config/__init__.py", line 199 in main
+  File "<string>", line 1 in <module>
