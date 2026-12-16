@@ -1,4 +1,4 @@
-# CURRENT FRONTIER C — C119
+# CURRENT FRONTIER C — C120
 All C01–C114 histories, adverse evidence and receipts preserved in [exact predecessor frontier](https://github.com/maidiu/rawlsing/blob/54dcc4d5dd710fa8660d7e24cdc2fc3d007590fd/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/CURRENT_FRONTIER_C.md). C114 12 local controlled passes, native joined witness NOT_RUN by C; A103 actual retained C110 execution and A106 affected 46 tests reported in common A106 at d79d4f6b7c0f297547253f592a30ea6a65420242. Do not restart C110. C112–114 distinct later local changes remain for A receiving.
 C115: principal-directed forward formation abduction; new module + actual-owner test, see RETURNS/C/C115_RECEIPT.md. COMMITTED_UNTESTED; no claims of executed Python, model invocation, independence or native rights. Reuses C101R/C70/Field, B126 and recipient refine. Explicit modeled material continuity, conditioned alternative edits, possible new channels with unresolved access, operative relation identities, bounded successor schedule paths. NEXT: A execute integrated C115; C advance relational lineage, differentiated reproduction and historical inquiry rather than protocol expansion. Prior protected/native/strategy/MINE NO_CHANGE. HQ_CURRENTNESS_HOLD cross-surface parity, actual independent and paired receiving; see receipt. A sole common receiver #1527, native G4/#1446.
 
@@ -10,3 +10,6 @@ C118: bearer-specific reproductive claims/continuity; joint competing provision 
 
 
 C119: owner-derived bounded material contradiction and controller withdrawal inquiry feeds semantic formation context; need attainment and exercised relations become explicit successor triggers. COMMITTED_UNTESTED. A107 now reports C112–114 received/executed (common 8ab62310…); C118 earlier routing #1527 comment 7776234113/#1446 comment 7776235177 superseded only as postimage offer by C119. See RETURNS/C/C119_RECEIPT.md.
+
+
+C120: modeled bearer/need lifecycle with exact earlier material triggers, roster conservation, collective formation, departure and boundary retirement; no entrant veto, old packet compatibility. New C120 module/test + C115/C117 amendments. COMMITTED_UNTESTED; A receive C120 postimages with C119 tests. See RETURNS/C/C120_RECEIPT.md.

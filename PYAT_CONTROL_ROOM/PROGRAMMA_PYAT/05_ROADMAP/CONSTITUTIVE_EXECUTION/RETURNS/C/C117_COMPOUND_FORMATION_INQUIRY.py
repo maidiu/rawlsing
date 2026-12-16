@@ -42,7 +42,9 @@ def originate(study,parent,field,proposer,*,scan_budget=24,max_signals=12):
                      note='New resource starts at zero; all future access remains unresolved. '
                           'Triggers: occurred/missing/stock_min/lifetime_burden_min/repetitions/needs_met/needs_unmet/relations_exercised. '
                           'Lineage rows: before/after/account. Claims map need identity to bearer/alternatives; '
-                          'preserve every prior need and bearer, with empty alternatives for no provision.'))
+                          'preserve every prior need and bearer, with empty alternatives for no provision. '
+                          'Optional lifecycle rows: kind/identity/triggers/account; kinds entry, departure, collective_formation, need_emergence, need_retirement. '
+                          'Explicit lifecycle accounts for every new or retired need; no new entrant veto.'))
     raw=_guarded_callback(study,proposer,encode(payload))
     packet=decode(raw);exact(packet,'empirical formations')
     compiled=compile_rivals(packet['empirical'],cut['domains'],signals)
@@ -58,13 +60,15 @@ def originate(study,parent,field,proposer,*,scan_budget=24,max_signals=12):
     rivals=[]
     for rival in compiled['rivals']:
         e=edits[rival['name']]
-        exact(e,'account carry retire additions new_resources claims trigger relations lineage')
+        exact(e,'account carry retire additions new_resources claims trigger relations lineage'+(' lifecycle' if 'lifecycle' in e else ''))
         operational={k:v for k,v in e.items() if k!='account'}
         operational['lineage']=[{k:v for k,v in x.items() if k!='account'} for x in e['lineage']]
         # Ignore description-only variants and top-level list ordering. Physical
         # activity offsets/roles and lineage membership remain operative.
         for k in ('carry','retire','additions','new_resources','relations','lineage'):
             operational[k]=sorted(operational[k],key=canonical)
+        if 'lifecycle' in operational:
+            operational['lifecycle']=sorted(({k:v for k,v in x.items() if k!='account'} for x in operational['lifecycle']),key=canonical)
         sig=key(operational)
         require(sig not in signatures,'semantic relabeling without distinct material edit')
         signatures.add(sig)

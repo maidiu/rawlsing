@@ -51,6 +51,8 @@ class Episode:
     prior_unresolved: tuple = ()
     lifetime_burdens: tuple = ()
     claims: tuple = ()  # (need identity, bearer identity, acceptable activity courses)
+    roster: tuple = ()  # bounded modeled bearer identities, including inactive bearers
+    lifecycle: tuple = ()
 
 @dataclass(frozen=True)
 class Proposal:
@@ -63,7 +65,7 @@ def episode_id(e):
     from B125_SEMANTIC_ORIGINATION import digest
     return digest(e)
 
-def _episode(field, chosen, origins, history, assumptions, claims, relations=(), lineage=()):
+def _episode(field, chosen, origins, history, assumptions, claims, relations=(), lineage=(), roster=None, lifecycle=()):
     chosen = tuple(sorted(chosen))
     balances = Counter(field.initial)
     burden, controllers = Counter(), set()
@@ -78,13 +80,16 @@ def _episode(field, chosen, origins, history, assumptions, claims, relations=(),
     bound=tuple(sorted((k,b,tuple(tuple(p) for p in paths)) for k,(b,paths) in claims.items()))
     attained = tuple(k for k,b,paths in bound if any(set(path) <= set(chosen) for path in paths))
     unresolved=tuple(sorted(set(chosen) & field.unknown))
-    step=(field.scope,chosen,unresolved,tuple(sorted(burden.items())),tuple(sorted(balances.items())),relations,lineage,bound,attained)
+    if roster is None:
+        roster={v for a in field.rules.values() for v in (*a.parties,*a.veto,*a.burdens)}|{b for k,b,p in bound}
+    roster=tuple(sorted(roster))
+    step=(field.scope,chosen,unresolved,tuple(sorted(burden.items())),tuple(sorted(balances.items())),relations,lineage,bound,attained,roster,lifecycle)
     full=history+(step,)
     lifetime=Counter()
     for h in full:lifetime.update(dict(h[3]))
     prior=tuple((h[0],k) for h in full[:-1] for k in h[2])
     return Episode(field.scope, origins, chosen, unresolved, attained, step[3],step[4],
-                   tuple(sorted(controllers)),full,assumptions,relations,lineage,prior,tuple(sorted(lifetime.items())),bound)
+                   tuple(sorted(controllers)),full,assumptions,relations,lineage,prior,tuple(sorted(lifetime.items())),bound,roster,lifecycle)
 
 def _claims(intent):
     return {c.key: (c.bearer,c.alternatives) for c in intent.claims}
@@ -118,8 +123,9 @@ def view(parent, field, *, contradiction_budget=64):
     require(parent.scope == field.scope, 'changed parent field')
     return dict(parent=episode_id(parent), scope=field.scope, stock=dict(parent.stock),
                 attained=parent.attained, claims=parent.claims, unresolved=parent.unresolved,
+                roster=parent.roster, lifecycle=[dict(kind=x.kind,identity=x.identity,triggers=x.triggers,account=x.account) for x in parent.lifecycle],
                 burdens=dict(parent.burdens), controllers=parent.controllers,
-                prior_schedules=parent.history, relations=parent.relations,
+                prior_schedules=[(*h[:10],tuple((x.kind,x.identity,x.triggers,x.account) for x in h[10])) for h in parent.history], relations=parent.relations,
                 prior_unresolved=parent.prior_unresolved,lifetime_burdens=dict(parent.lifetime_burdens),
                 contradictions=contradictions(parent,field,budget=contradiction_budget),
                 activities=[dict(key=a.key, at=a.at, parties=a.parties, veto=a.veto,
@@ -157,10 +163,10 @@ def compile_field(parent, field, proposal, *, admitted):
             and field._sat(*(v==(k in parent.schedule) for k,v in field.choices.items())),
             'parent schedule not feasible at owner')
     check=_episode(field,parent.schedule,parent.origins,parent.history[:-1],parent.assumption_ids,
-                   {k:(b,p) for k,b,p in parent.claims},parent.relations,parent.lineage)
+                   {k:(b,p) for k,b,p in parent.claims},parent.relations,parent.lineage,parent.roster,parent.lifecycle)
     require(check==parent,'forged parent material or historical projection')
     p=decode(proposal.packet)
-    exact(p,'account carry retire additions new_resources claims trigger relations lineage')
+    exact(p,'account carry retire additions new_resources claims trigger relations lineage'+(' lifecycle' if 'lifecycle' in p else ''))
     require(type(p['account']) is str and p['account'].strip() and len(p['account'])<=3000,
             'bounded explanatory account required')
     old=set(field.rules)
@@ -179,6 +185,9 @@ def compile_field(parent, field, proposal, *, admitted):
             and strings(t['relations_exercised']) and set(t['relations_exercised'])<=rel_ids,
             'unbound or contradictory reproductive trigger')
     exercised={r[0] for r in parent.relations if set(r[4])<=set(parent.schedule)}
+    from C120_FORMATION_LIFECYCLE import lifecycle,verify_needs
+    life,roster,entrants,departures,emerged,retired,applies=lifecycle(parent,field,p)
+    if not applies:return None, {}, (), ()
     stock=dict(parent.stock)
     floors=amounts(t['stock_min'],stock)
     burdens=dict(parent.lifetime_burdens)
@@ -196,13 +205,14 @@ def compile_field(parent, field, proposal, *, admitted):
         return None, {}, (), ()
     require(strings(p['new_resources']) and not set(p['new_resources'])&set(stock), 'new resource identity collision')
     stock.update({r:0 for r in p['new_resources']})
-    actors={v for a in field.rules.values() for v in (*a.parties,*a.veto,*a.burdens)}
+    actors=roster
     start=max(a.at for a in field.rules.values())+1
     first=min(a.at for a in field.rules.values())
     activities=[]
     for k in carry:
         a=field.rules[k]
         require(set(a.excludes)<=set(carry), 'continuing exclusion needs explicit revision')
+        require(not departures.intersection((*a.parties,*a.veto,*a.burdens)), 'departed bearer in continuing activity')
         activities.append(replace(a,at=start+a.at-first,
             admitted=None, # prior permission is not a grant for a new historical episode
             admission_known_at=start, source='modeled continuation:'+proposal.parent_id,
@@ -212,7 +222,7 @@ def compile_field(parent, field, proposal, *, admitted):
         exact(a,'key offset parties veto uses yields requires burdens excludes')
         require(type(a['key']) is str and a['key'] and integer(a['offset']) and a['offset']<=1000
                 and strings(a['parties']) and a['parties'] and strings(a['veto'])
-                and set(a['parties']+a['veto'])<=actors and strings(a['excludes']),
+                and set(a['parties']+a['veto'])<=actors and not set(a['veto'])&entrants and strings(a['excludes']),
                 'unbound new activity, bearer or controller')
         # No proposal can confer access: new channels are unresolved even when materially possible.
         activities.append(Activity(a['key'],start+a['offset'],tuple(a['parties']),
@@ -230,14 +240,17 @@ def compile_field(parent, field, proposal, *, admitted):
     for k,c in raw_claims.items():
         exact(c,'bearer alternatives')
         b,paths=c['bearer'],c['alternatives']
-        require(type(k) is str and k and type(b) is str and b in actors|set(prior_claims.values())
+        require(type(k) is str and k and type(b) is str and b in actors
                 and (k not in prior_claims or b==prior_claims[k])
                 and type(paths) is list and len(paths)<=64
                 and all(strings(path) and path and set(path)<=names and
                         any(b in by_name[a].parties for a in path) for path in paths),
                 'unbound reproductive need, bearer or acceptable course')
         claims[k]=(b,tuple(tuple(p) for p in paths))
-    require(set(prior_claims)<=set(claims),'unaccounted continuing need; preserve empty alternatives for no provision')
+    if 'lifecycle' in p:
+        verify_needs(parent,claims,emerged,retired,departures)
+    else:
+        require(set(prior_claims)<=set(claims),'unaccounted continuing need; preserve empty alternatives for no provision')
     # Relations are not class labels: their effect is anchored in the specific
     # activities, controllers, resource flows or participation channels they name.
     relations=[]
@@ -426,8 +439,10 @@ def advance(parent, field, proposals, *, admitted, schedule_budget=4096):
                 return Advance('UNSEARCHED_OWNER_HOLD',(),visited,tuple(held))
             if feasible:
                 chosen=tuple(k for k,b in zip(keys,bits) if b)
+                from C120_FORMATION_LIFECYCLE import lifecycle
+                life,roster,_,_,_,_,_=lifecycle(parent,field,decode(p.packet))
                 e=_episode(f,chosen,parent.origins,parent.history,parent.assumption_ids+(key(p.packet),),
-                           claims,relations,lineage)
+                           claims,relations,lineage,roster,life)
                 result.append((e,f))
     require(parent in admitted and all(p in admitted for p in proposals),'proposal admission revoked')
     return Advance('COMPLETE_BOUNDED_MODELED_SUCCESSORS',tuple(result),visited,tuple(held))
