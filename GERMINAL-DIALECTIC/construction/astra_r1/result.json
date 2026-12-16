@@ -1,0 +1,533 @@
+{
+  "closing": {
+    "alert": {
+      "alerted": true,
+      "anticipate": true,
+      "inhibit": true,
+      "slot": "412"
+    },
+    "broke": {
+      "claims": 1,
+      "clock_extension": 0,
+      "free": 35,
+      "next_unpaid": 36,
+      "operative_minutes": 120,
+      "pledged": 0,
+      "signers": [
+        "C"
+      ]
+    },
+    "cancelled": {
+      "claims": 1,
+      "clock_extension": 0,
+      "free": 0,
+      "next_unpaid": 36,
+      "operative_minutes": 120,
+      "pledged": 36,
+      "signers": [
+        "C"
+      ]
+    },
+    "encounter": {
+      "attend": [
+        "A",
+        "B",
+        "C",
+        "R"
+      ],
+      "objection": true,
+      "result": {
+        "claims": 0,
+        "clock_extension": 120,
+        "free": 0,
+        "next_unpaid": 0,
+        "operative_minutes": 120,
+        "pledged": 36,
+        "signers": [
+          "C"
+        ]
+      }
+    },
+    "exclusion": {
+      "attend": [
+        "B",
+        "C",
+        "R"
+      ],
+      "objection": false,
+      "result": {
+        "claims": 0,
+        "clock_extension": 0,
+        "free": 36,
+        "next_unpaid": 36,
+        "operative_minutes": 0,
+        "pledged": 0,
+        "signers": [
+          "C"
+        ]
+      }
+    },
+    "release": [
+      "relay",
+      null,
+      "log",
+      null
+    ],
+    "removed": {
+      "A": {
+        "claims": 0,
+        "clock_extension": 0,
+        "free": 36,
+        "next_unpaid": 36,
+        "operative_minutes": 0,
+        "pledged": 0,
+        "signers": [
+          "C"
+        ]
+      },
+      "B": {
+        "claims": 0,
+        "clock_extension": 0,
+        "free": 36,
+        "next_unpaid": 36,
+        "operative_minutes": 0,
+        "pledged": 0,
+        "signers": [
+          "C"
+        ]
+      },
+      "C": {
+        "claims": 1,
+        "clock_extension": 0,
+        "free": 36,
+        "next_unpaid": 36,
+        "operative_minutes": 120,
+        "pledged": 0,
+        "signers": []
+      }
+    },
+    "solo": [
+      "log",
+      null,
+      null,
+      null,
+      null
+    ],
+    "veto": {
+      "claims": 1,
+      "clock_extension": 0,
+      "free": 36,
+      "next_unpaid": 36,
+      "operative_minutes": 120,
+      "pledged": 0,
+      "signers": []
+    }
+  },
+  "crisis": [
+    {
+      "ballots": {
+        "I": "submit",
+        "II": "destroy",
+        "III": "submit"
+      },
+      "pivotal": {
+        "conflicts": {
+          "destroy": {
+            "sacrifice": [
+              "record"
+            ],
+            "sustain": [
+              "relay"
+            ]
+          },
+          "submit": {
+            "sacrifice": [
+              "relay"
+            ],
+            "sustain": [
+              "record"
+            ]
+          }
+        },
+        "forecast": {
+          "destroy": false,
+          "submit": true
+        },
+        "selected": "submit",
+        "unresolved": [
+          "submit"
+        ]
+      },
+      "world": {
+        "accepted": [],
+        "breaches": [
+          "Rosa",
+          "Tariq"
+        ],
+        "claims": [
+          "Salma"
+        ],
+        "employer_paid": {},
+        "employer_savings": 54,
+        "fired": [
+          "Rosa",
+          "Tariq"
+        ],
+        "fund": 15,
+        "loss": [
+          "relay"
+        ],
+        "minutes": {
+          "Salma": 180
+        },
+        "mutual_paid": {},
+        "status": "filed",
+        "subjects": [
+          "Rosa",
+          "Tariq"
+        ]
+      }
+    },
+    {
+      "ballots": {
+        "I": "submit",
+        "II": "destroy",
+        "III": "destroy"
+      },
+      "pivotal": {
+        "conflicts": {
+          "destroy": {
+            "sacrifice": [
+              "record"
+            ],
+            "sustain": [
+              "relay"
+            ]
+          },
+          "submit": {
+            "sacrifice": [
+              "relay"
+            ],
+            "sustain": [
+              "record"
+            ]
+          }
+        },
+        "forecast": {
+          "destroy": true,
+          "submit": false
+        },
+        "selected": "destroy",
+        "unresolved": [
+          "destroy"
+        ]
+      },
+      "world": {
+        "accepted": [],
+        "breaches": [],
+        "claims": [],
+        "employer_paid": {},
+        "employer_savings": 54,
+        "fired": [],
+        "fund": 10,
+        "loss": [
+          "record"
+        ],
+        "minutes": {
+          "Salma": 180
+        },
+        "mutual_paid": {
+          "Salma": 5
+        },
+        "status": "destroyed",
+        "subjects": [
+          "Rosa",
+          "Tariq"
+        ]
+      }
+    },
+    {
+      "ballots": {
+        "I": "submit",
+        "II": "destroy",
+        "III": null
+      },
+      "pivotal": {
+        "conflicts": {
+          "destroy": {
+            "sacrifice": [
+              "record"
+            ],
+            "sustain": [
+              "relay"
+            ]
+          },
+          "submit": {
+            "sacrifice": [
+              "relay"
+            ],
+            "sustain": [
+              "record"
+            ]
+          }
+        },
+        "forecast": {
+          "destroy": null,
+          "submit": null
+        },
+        "selected": null,
+        "unresolved": [
+          "submit",
+          "destroy"
+        ]
+      },
+      "world": {
+        "accepted": [],
+        "breaches": [
+          "Rosa",
+          "Tariq"
+        ],
+        "claims": [],
+        "employer_paid": {},
+        "employer_savings": 54,
+        "fired": [
+          "Rosa",
+          "Tariq"
+        ],
+        "fund": 15,
+        "loss": [
+          "record",
+          "relay"
+        ],
+        "minutes": {
+          "Salma": 180
+        },
+        "mutual_paid": {},
+        "status": "seized",
+        "subjects": [
+          "Rosa",
+          "Tariq"
+        ]
+      }
+    }
+  ],
+  "music": {
+    "absent": [
+      "release_room",
+      "book_soloist",
+      null,
+      null
+    ],
+    "after_refusal_unrelated_forecast": [
+      false,
+      null
+    ],
+    "both_required": {
+      "forecast": {
+        "fill": false,
+        "leave": false
+      },
+      "selected": null,
+      "unresolved": []
+    },
+    "independent_end_after_old_activity_lapses": false,
+    "rehearsal": [
+      "leave",
+      "fill",
+      null,
+      null
+    ]
+  },
+  "preserved": true,
+  "redesign": {
+    "after": {
+      "dollars": 36,
+      "exposed": [],
+      "fields": [
+        "day",
+        "end",
+        "out",
+        "w1",
+        "w2",
+        "worker"
+      ],
+      "proposals": {
+        "I": [
+          "day",
+          "end",
+          "out",
+          "w1",
+          "w2",
+          "worker"
+        ],
+        "II": [
+          "day",
+          "end",
+          "out",
+          "w1",
+          "w2",
+          "worker"
+        ],
+        "III": [
+          "cover",
+          "day",
+          "end",
+          "out",
+          "w1",
+          "w2",
+          "worker",
+          "zone"
+        ]
+      }
+    },
+    "before": {
+      "dollars": 36,
+      "exposed": [
+        "Tariq"
+      ],
+      "fields": [
+        "cover",
+        "day",
+        "end",
+        "out",
+        "w1",
+        "w2",
+        "worker",
+        "zone"
+      ],
+      "proposals": {
+        "I": [
+          "cover",
+          "day",
+          "end",
+          "out",
+          "w1",
+          "w2",
+          "worker",
+          "zone"
+        ],
+        "II": [
+          "cover",
+          "day",
+          "end",
+          "out",
+          "w1",
+          "w2",
+          "worker",
+          "zone"
+        ],
+        "III": [
+          "cover",
+          "day",
+          "end",
+          "out",
+          "w1",
+          "w2",
+          "worker",
+          "zone"
+        ]
+      }
+    },
+    "hidden_join": {
+      "dollars": 36,
+      "exposed": [
+        "Tariq"
+      ],
+      "fields": [
+        "day",
+        "end",
+        "out",
+        "w1",
+        "w2",
+        "worker"
+      ],
+      "proposals": {
+        "I": [
+          "day",
+          "end",
+          "out",
+          "w1",
+          "w2",
+          "worker"
+        ],
+        "II": [
+          "day",
+          "end",
+          "out",
+          "w1",
+          "w2",
+          "worker"
+        ],
+        "III": [
+          "cover",
+          "day",
+          "end",
+          "out",
+          "w1",
+          "w2",
+          "worker",
+          "zone"
+        ]
+      }
+    },
+    "informed_no_safe_release": true,
+    "known_join": {
+      "dollars": 0,
+      "exposed": [],
+      "fields": [],
+      "proposals": {
+        "I": [],
+        "II": [],
+        "III": [
+          "cover",
+          "day",
+          "end",
+          "out",
+          "w1",
+          "w2",
+          "worker",
+          "zone"
+        ]
+      }
+    },
+    "linked_two_days": [
+      "Tariq"
+    ],
+    "rehearsal_sufficed": true
+  },
+  "source": "3b7b25c28e98fa030f70e221445cf5c1974a7d907e6d8d9c87ab4ffdca4c08d3",
+  "timing": {
+    "common_excitation": 0.0,
+    "frozen_reads": [
+      [
+        8.0,
+        8.0
+      ],
+      [
+        5.64424,
+        6.82212
+      ]
+    ],
+    "heard": [
+      5.4167008,
+      6.7367928
+    ],
+    "masked": [
+      8.0,
+      8.0
+    ],
+    "replay": [
+      0.0,
+      0.29248261392749475
+    ],
+    "responsive": [
+      0.9982668977469671,
+      0.0
+    ],
+    "trained_g": 0.29447000305339016,
+    "untrained_first_turn": [
+      7.584,
+      7.844
+    ]
+  }
+}

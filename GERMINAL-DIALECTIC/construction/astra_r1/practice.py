@@ -77,9 +77,12 @@ def revise(signal, cards, reachable, signers, cash, boss_honors, veto, roster):
     clock_extension = difference if pledged and boss_honors else 0
     scheduled, actual = roster
     unpaid = max(0, actual - scheduled - clock_extension)*18//60
+    # After the following handover, A and B together can document a
+    # continuing shortfall even if C cannot bind the guarantee.
+    filed = bool(unpaid and visible and difference)
     return dict(operative_minutes=difference, pledged=pledged,
                 free=cash-pledged, clock_extension=clock_extension,
-                next_unpaid=unpaid, signers=sorted(available), claims=0)
+                next_unpaid=unpaid, signers=sorted(available), claims=int(filed))
 
 
 def turns():
