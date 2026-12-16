@@ -1,4 +1,4 @@
-# CURRENT FRONTIER C — CONTINUING R4.1 / C67
+# CURRENT FRONTIER C — CONTINUING R4.1 / C68
 2026-12-15 | Principal-selected continuing C lane. [C01–54 exact predecessor frontier](https://github.com/maidiu/rawlsing/blob/8223edcfc3e0463831dab9c2c16a87d8250e9b82/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/CURRENT_FRONTIER_C.md); all earlier receipts and adverse evidence conserved.
 
 ## Actual common and independent receiving
@@ -45,11 +45,14 @@ Live A56 2def4a312a49356c0c4dd33341a49d15bd238865 commits convergence through C5
 ## C67 — backward material reproduction discovery
 [Code and test](https://github.com/maidiu/rawlsing/commit/503fed9fad2fbc2541a9319718966f933a38fdd1); exact blobs 2a2749db8ceccc2c6f1f6d1db2c94169958d0a41 / d1741d0c129c8adb14ecf0e8590fd43bf6e35ea4. Discover bounded gross material coefficients from independently admitted dated phase ledgers, retain rival structures, support contraction and all-rivals defeat. Compile to actual owner Field (not executed). Exact local author court 5 pass/1 skip 0.13s, generated only; incumbent Field test skipped (missing z3py), native/official/independent NOT_RUN. A61 common C63–66 actual source convergence, not combined runtime. Receipt `RETURNS/C/C67_RECEIPT.md`.
 
+## C68 — learned material consequence discrimination
+C68 code 162a568bab81d7c803730ab547d0c593dac710d8/test 303e6eaebbca8d58a4d825322ec1ef1069f0f940. Actual owner Field options across C67 rivals, controller withdrawals and cuts; derive minimal joint phase measurement packages that distinguish consequential alternatives. C67 previously skipped Field court now 6/6 actual alternate libz3 passes; combined C67–68 8/8 0.50s; exact Field/bridge and narrow Held excerpt. No native/official/retained/independent proof. Receipt `RETURNS/C/C68_RECEIPT.md`.
+ 
 ## Next
-Advance backward material discovery to discriminating inquiry and existing retained reader; A61 incorporates C63–66 at source grade; continue actual common owner receiving; C56 native M1–M5/D19, latest retained itinerary, original-qualified source/material linkage only with incumbent authority. C65–66 native-file parser and linkage identity route repaired on generated inputs; actual RDS and package install held. Do not duplicate replay or invent crosswalk.
+Advance from C68 to discovering authorization/control relations themselves and actual retained recipient integration; A61 incorporates C63–66 at source grade; continue actual common owner receiving; C56 native M1–M5/D19, latest retained itinerary, original-qualified source/material linkage only with incumbent authority. C65–66 native-file parser and linkage identity route repaired on generated inputs; actual RDS and package install held. Do not duplicate replay or invent crosswalk.
 
 ## Custody
-C lane only expected-head checks, A sole common writer. MASTRA 6fa7bfa24012f7a991f3407c9104c99f61b32bdd, protected PRE-MAIN a75b49ea80fbcd4c50654b982efce18009090687. OATH opening and prior canonical sources preserved; full canonical/paired/native reconciliation held, C worker not HQ. #1527 common, #1446 paired evidence. A53 proposal only. C11 separate, seven baseline locks, FORGE/FF native pause, source/science/actor rights unchanged. HQ_CURRENTNESS_HOLD exact Drive/Library mirrors C23–67 plus inherited C17–20/C22; official/native/protected/paired receiving. No MINE-dependent action. Native/strategy NO_CHANGE.
+C lane only expected-head checks, A sole common writer. MASTRA 6fa7bfa24012f7a991f3407c9104c99f61b32bdd, protected PRE-MAIN a75b49ea80fbcd4c50654b982efce18009090687. OATH opening and prior canonical sources preserved; full canonical/paired/native reconciliation held, C worker not HQ. #1527 common, #1446 paired evidence. A53 proposal only. C11 separate, seven baseline locks, FORGE/FF native pause, source/science/actor rights unchanged. HQ_CURRENTNESS_HOLD exact Drive/Library mirrors C23–68 plus inherited C17–20/C22; official/native/protected/paired receiving. No MINE-dependent action. Native/strategy NO_CHANGE.
 
 TO YOU: ACTION NONE.
 MY STATE: CONTINUE.
