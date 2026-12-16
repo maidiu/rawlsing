@@ -3,7 +3,7 @@ import json
 from dataclasses import replace
 import pytest
 from C67_MATERIAL_DISCOVERY import DiscoveryHold
-from C115_BECOMING_FORMATIONS import roots,view,propose,advance,compile_field
+from C115_BECOMING_FORMATIONS import roots,view,propose,advance,compile_field,compile_lineage,exposure
 
 def test_retained_joint_distribution_generates_materially_distinct_successors():
     from test_C99_INTERINSTITUTIONAL_REPRODUCTION import fixture
@@ -16,7 +16,8 @@ def test_retained_joint_distribution_generates_materially_distinct_successors():
     old=list(field.rules); actor=next(iter(field.rules.values())).parties[0]
     def packet(kind):
         a=dict(account=kind,carry=[],retire=old,new_resources=['shared-learning'],
-               trigger=dict(occurred=[],missing=[],stock_min={}),
+               trigger=dict(occurred=[],missing=[],stock_min={},lifetime_burden_min={},repetitions={}),
+               lineage=[dict(before=[],after=['association'],account='emergence hypothesis')],
                additions=[dict(key='meeting',offset=0,parties=[actor],veto=[],uses={},
                                yields={'shared-learning':1},requires={},burdens={actor:1},excludes=[]),
                           dict(key='practice',offset=1,parties=[actor],veto=[],uses={'shared-learning':1},
@@ -31,6 +32,7 @@ def test_retained_joint_distribution_generates_materially_distinct_successors():
     proposed=propose(parent,field,lambda v: json.dumps([packet('formation'),packet('nonformation')]))
     assert all(not p.warrant for p in proposed)
     with pytest.raises(DiscoveryHold): advance(parent,field,proposed,admitted=ad)
+    ad=(*ad,parent)
     ps=tuple(replace(p,warrant='independent controlled modeled premise') for p in proposed)
     result=advance(parent,field,ps,admitted=(*ad,*ps))
     assert result.state=='COMPLETE_BOUNDED_MODELED_SUCCESSORS'
@@ -45,3 +47,30 @@ def test_retained_joint_distribution_generates_materially_distinct_successors():
     assert advance(parent,field,ps,admitted=(*ad,*ps),schedule_budget=1).episodes==()
     with pytest.raises(DiscoveryHold):compile_field(parent,field,replace(a,parent_id='wrong'),admitted=(*ad,*ps))
     assert view(parent,field)['stock']==dict(parent.stock)
+
+    # Second material generation: prior uncertainty and cumulative time do
+    # not vanish when a symbolic association reorganizes/dissolves.
+    e,f=next((e,f) for e,f in result.episodes if e.attained==('learning',))
+    assert dict(e.lifetime_burdens)[actor]>=2
+    assert exposure(e,f)[0]['whole_relation_exercised']
+    def successor(dissolve):
+        return dict(account='dissolution' if dissolve else 'reproduction',carry=['meeting','practice'],
+                    retire=[],new_resources=[],additions=[],claims={'learning':[['practice']]},
+                    trigger=dict(occurred=['practice'],missing=[],stock_min={},lifetime_burden_min={actor:2},repetitions={'practice':1}),
+                    relations=[] if dissolve else [dict(key='association',kind='symbolic',bearers=[actor],
+                        controllers=[],activities=['meeting','practice'],resources=['shared-learning'])],
+                    lineage=[dict(before=['association'],after=[] if dissolve else ['association'],account='modeled lineage')])
+    ps2=tuple(replace(p,warrant='independent modeled second generation') for p in
+              propose(e,f,lambda v:json.dumps([successor(True),successor(False)])))
+    rr=advance(e,f,ps2,admitted=(*ad,e,*ps2))
+    assert rr.state=='COMPLETE_BOUNDED_MODELED_SUCCESSORS'
+    assert all(x.prior_unresolved and x.history[:2]==e.history for x,_ in rr.episodes)
+    assert {x.lineage[0][2] for x,_ in rr.episodes}=={'CONTINUITY','DISSOLUTION'}
+    assert all(dict(x.lifetime_burdens)[actor]>=2 for x,_ in rr.episodes)
+    with pytest.raises(DiscoveryHold):compile_field(replace(e,stock=(('shared-learning',999),)),f,ps2[0],admitted=(*ad,e,*ps2))
+
+def test_explicit_lineage_rejects_silent_loss_and_overlap():
+    before=(('a',),('b',));after=(('c',),('d',))
+    with pytest.raises(DiscoveryHold):compile_lineage(before,after,[dict(before=['a'],after=['c'],account='partial')])
+    with pytest.raises(DiscoveryHold):compile_lineage(before,after,[dict(before=['a'],after=['c'],account='one'),dict(before=['a','b'],after=['d'],account='overlap')])
+    assert compile_lineage(before,after,[dict(before=['a','b'],after=['c','d'],account='reorganization')])[0][2]=='REORGANIZATION'

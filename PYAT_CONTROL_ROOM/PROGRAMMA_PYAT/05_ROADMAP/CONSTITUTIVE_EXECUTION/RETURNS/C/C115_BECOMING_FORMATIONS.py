@@ -47,6 +47,9 @@ class Episode:
     history: tuple
     assumption_ids: tuple
     relations: tuple = ()
+    lineage: tuple = ()
+    prior_unresolved: tuple = ()
+    lifetime_burdens: tuple = ()
 
 @dataclass(frozen=True)
 class Proposal:
@@ -59,7 +62,7 @@ def episode_id(e):
     from B125_SEMANTIC_ORIGINATION import digest
     return digest(e)
 
-def _episode(field, chosen, origins, history, assumptions, claims, relations=()):
+def _episode(field, chosen, origins, history, assumptions, claims, relations=(), lineage=()):
     chosen = tuple(sorted(chosen))
     balances = Counter(field.initial)
     burden, controllers = Counter(), set()
@@ -72,9 +75,14 @@ def _episode(field, chosen, origins, history, assumptions, claims, relations=())
             controllers.update(a.veto)
     require(all(v >= 0 for v in balances.values()), 'owner returned negative closing stock')
     attained = tuple(sorted(k for k, paths in claims.items() if any(set(path) <= set(chosen) for path in paths)))
-    return Episode(field.scope, origins, chosen, tuple(sorted(set(chosen) & field.unknown)),
-                   attained, tuple(sorted(burden.items())), tuple(sorted(balances.items())),
-                   tuple(sorted(controllers)), history + ((field.scope, chosen),), assumptions, relations)
+    unresolved=tuple(sorted(set(chosen) & field.unknown))
+    step=(field.scope,chosen,unresolved,tuple(sorted(burden.items())),tuple(sorted(balances.items())),relations,lineage)
+    full=history+(step,)
+    lifetime=Counter()
+    for h in full:lifetime.update(dict(h[3]))
+    prior=tuple((h[0],k) for h in full[:-1] for k in h[2])
+    return Episode(field.scope, origins, chosen, unresolved, attained, step[3],step[4],
+                   tuple(sorted(controllers)),full,assumptions,relations,lineage,prior,tuple(sorted(lifetime.items())))
 
 def _claims(intent):
     return {c.key: c.alternatives for c in intent.claims}
@@ -110,6 +118,7 @@ def view(parent, field):
                 attained=parent.attained, unresolved=parent.unresolved,
                 burdens=dict(parent.burdens), controllers=parent.controllers,
                 prior_schedules=parent.history, relations=parent.relations,
+                prior_unresolved=parent.prior_unresolved,lifetime_burdens=dict(parent.lifetime_burdens),
                 activities=[dict(key=a.key, at=a.at, parties=a.parties, veto=a.veto,
                                  uses=dict(a.uses), yields=dict(a.yields), requires=dict(a.requires),
                                  burdens=dict(a.burdens), admitted=a.admitted,
@@ -138,25 +147,39 @@ def compile_field(parent, field, proposal, *, admitted):
     New resources start at modeled zero; only activity output may fund them.
     """
     from mastra.field import Activity, Field
-    require(type(proposal) is Proposal and proposal in admitted and proposal.warrant
-            and proposal.parent_id==episode_id(parent) and parent.scope==field.scope,
-            'unadmitted or stale formation proposal')
+    require(type(parent) is Episode and parent in admitted and type(proposal) is Proposal
+            and proposal in admitted and proposal.warrant and proposal.parent_id==episode_id(parent)
+            and parent.scope==field.scope and parent.history, 'unadmitted or stale formation proposal')
+    require(set(parent.schedule)<=set(field.rules) and len(set(parent.schedule))==len(parent.schedule)
+            and field._sat(*(v==(k in parent.schedule) for k,v in field.choices.items())),
+            'parent schedule not feasible at owner')
+    check=_episode(field,parent.schedule,parent.origins,parent.history[:-1],parent.assumption_ids,
+                   {},parent.relations,parent.lineage)
+    require(replace(check,attained=parent.attained)==parent,'forged parent material or historical projection')
     p=decode(proposal.packet)
-    exact(p,'account carry retire additions new_resources claims trigger relations')
+    exact(p,'account carry retire additions new_resources claims trigger relations lineage')
     require(type(p['account']) is str and p['account'].strip() and len(p['account'])<=3000,
             'bounded explanatory account required')
     old=set(field.rules)
     carry,retire=p['carry'],p['retire']
     require(strings(carry) and strings(retire) and not set(carry)&set(retire)
             and set(carry)|set(retire)==old, 'incomplete activity continuity or retirement')
-    t=p['trigger'];exact(t,'occurred missing stock_min')
+    t=p['trigger'];exact(t,'occurred missing stock_min lifetime_burden_min repetitions')
     require(strings(t['occurred']) and strings(t['missing']) and
             not set(t['occurred'])&set(t['missing']) and set(t['occurred']+t['missing'])<=old,
             'unbound trigger')
     stock=dict(parent.stock)
     floors=amounts(t['stock_min'],stock)
-    if not set(t['occurred'])<=set(parent.schedule) or set(t['missing'])&set(parent.schedule) or any(stock[k]<v for k,v in floors.items()):
-        return None, {}, ()
+    burdens=dict(parent.lifetime_burdens)
+    actors={v for a in field.rules.values() for v in (*a.parties,*a.veto,*a.burdens)}
+    burden_floor=amounts(t['lifetime_burden_min'],actors|set(burdens))
+    repetitions=amounts(t['repetitions'],{k for h in parent.history for k in h[1]}|old)
+    counts=Counter(k for h in parent.history for k in h[1])
+    if (not set(t['occurred'])<=set(parent.schedule) or set(t['missing'])&set(parent.schedule)
+            or any(stock[k]<v for k,v in floors.items())
+            or any(burdens.get(k,0)<v for k,v in burden_floor.items())
+            or any(counts[k]<v for k,v in repetitions.items())):
+        return None, {}, (), ()
     require(strings(p['new_resources']) and not set(p['new_resources'])&set(stock), 'new resource identity collision')
     stock.update({r:0 for r in p['new_resources']})
     actors={v for a in field.rules.values() for v in (*a.parties,*a.veto,*a.burdens)}
@@ -167,7 +190,7 @@ def compile_field(parent, field, proposal, *, admitted):
         a=field.rules[k]
         require(set(a.excludes)<=set(carry), 'continuing exclusion needs explicit revision')
         activities.append(replace(a,at=start+a.at-first,
-            admitted=None if k in field.unknown else a.admitted,
+            admitted=None, # prior permission is not a grant for a new historical episode
             admission_known_at=start, source='modeled continuation:'+proposal.parent_id,
             **{n:dict(getattr(a,n)) for n in ('uses','yields','requires','burdens')}))
     require(type(p['additions']) is list and len(p['additions'])<=32,'bounded additions')
@@ -210,13 +233,52 @@ def compile_field(parent, field, proposal, *, admitted):
         relations.append((rel['key'],rel['kind'],tuple(rel['bearers']),tuple(rel['controllers']),
                           tuple(rel['activities']),tuple(rel['resources'])))
     require(len({r[0] for r in relations})==len(relations),'duplicate relation identity')
-    if parent.relations:
-        # Absence is not silent relational retirement: a successor must still
-        # account for every prior relation, even if by an explicitly empty route.
-        require({r[0] for r in parent.relations}<={r[0] for r in relations},
-                'relation retirement/rupture needs a separate lineage decision')
+    lineage=compile_lineage(parent.relations,relations,p['lineage'])
     edition='modeled:'+key((proposal.parent_id,p))
-    return Field(field.scope[0],edition,start,stock,tuple(activities)),claims,tuple(relations)
+    return Field(field.scope[0],edition,start,stock,tuple(activities)),claims,tuple(relations),lineage
+
+def compile_lineage(before,after,rows):
+    """Exhaustive relation identity accounting; proposed changes are not actual history."""
+    old,new={r[0] for r in before},{r[0] for r in after}
+    seen_old,seen_new=set(),set()
+    out=[]
+    require(type(rows) is list and len(rows)<=64,'bounded explicit relation lineage')
+    for row in rows:
+        exact(row,'before after account')
+        a,b=row['before'],row['after']
+        require(strings(a) and strings(b) and (a or b) and set(a)<=old and set(b)<=new
+                and not set(a)&seen_old and not set(b)&seen_new
+                and type(row['account']) is str and row['account'].strip() and len(row['account'])<=1000,
+                'unbound or overlapping relation lineage')
+        seen_old.update(a);seen_new.update(b)
+        shape=('EMERGENCE' if not a else 'DISSOLUTION' if not b else
+               'SPLIT' if len(a)==1 and len(b)>1 else 'FUSION' if len(a)>1 and len(b)==1 else
+               'CONTINUITY' if len(a)==len(b)==1 and a==b else 'REORGANIZATION')
+        out.append((tuple(a),tuple(b),shape,row['account']))
+    require(seen_old==old and seen_new==new,'unaccounted relation identity')
+    return tuple(out)
+
+def exposure(episode,field,*,withdrawn=(),route_budget=128):
+    """Read structural and actually exercised relations separately.
+    Exact incumbent options describe whole conjunctive activity channels;
+    aggregate exposure does not constitute an empirical class assignment.
+    """
+    require(type(episode) is Episode and episode.scope==field.scope,'changed relation scope')
+    result=[]
+    for k,kind,bearers,controllers,activities,resources in episode.relations:
+        options=field.options(activities,withdrawn=withdrawn,budget=route_budget)
+        chosen=tuple(a for a in activities if a in episode.schedule)
+        uses,yields=Counter(),Counter()
+        actual_veto=set()
+        for a in chosen:
+            rule=field.rules[a];uses.update(rule.uses);yields.update(rule.yields)
+            actual_veto.update(rule.veto)
+        result.append(dict(relation=k,kind=kind,bearers=bearers,
+             standing_controllers=controllers,exercised_controllers=tuple(sorted(actual_veto)),
+             exercised_activities=chosen,whole_relation_exercised=set(chosen)==set(activities),
+             gross=tuple((r,uses[r],yields[r]) for r in resources),
+             options=options,unresolved=tuple(k for k in chosen if k in episode.unresolved)))
+    return tuple(result)
 
 @dataclass(frozen=True)
 class Advance:
@@ -236,7 +298,7 @@ def advance(parent, field, proposals, *, admitted, schedule_budget=4096):
             'plural distinct modeled alternatives required')
     result,held,visited=[],[],0
     for p in proposals:
-        f,claims,relations=compile_field(parent,field,p,admitted=admitted)
+        f,claims,relations,lineage=compile_field(parent,field,p,admitted=admitted)
         if f is None:
             held.append((key(p.packet),'TRIGGER_NOT_SATISFIED'));continue
         keys=tuple(f.rules)
@@ -252,9 +314,9 @@ def advance(parent, field, proposals, *, admitted, schedule_budget=4096):
             if feasible:
                 chosen=tuple(k for k,b in zip(keys,bits) if b)
                 e=_episode(f,chosen,parent.origins,parent.history,parent.assumption_ids+(key(p.packet),),
-                           claims,relations)
+                           claims,relations,lineage)
                 result.append((e,f))
-    require(all(p in admitted for p in proposals),'proposal admission revoked')
+    require(parent in admitted and all(p in admitted for p in proposals),'proposal admission revoked')
     return Advance('COMPLETE_BOUNDED_MODELED_SUCCESSORS',tuple(result),visited,tuple(held))
 
 def recipient(study,finding,episode,field,request,*,proposal,admitted,slice_ref,prefix=(),withdrawn=()):
@@ -262,14 +324,17 @@ def recipient(study,finding,episode,field,request,*,proposal,admitted,slice_ref,
     Do not export a contingent historical prefix as an established usable world.
     """
     from mastra.recipient import Situated, refine
-    require(type(request) is Situated and request in admitted and proposal in admitted
-            and proposal.warrant and key(proposal.packet) in episode.assumption_ids
+    require(type(episode) is Episode and episode in admitted and type(request) is Situated
+            and request in admitted and proposal in admitted and proposal.warrant
+            and episode.assumption_ids and key(proposal.packet)==episode.assumption_ids[-1]
             and episode.scope==field.scope==request.history_scope,
             'unadmitted or stale recipient correspondence')
     r=refine(study,finding,field,request,slice_ref=slice_ref,prefix=prefix,withdrawn=withdrawn)
+    contingent=bool(episode.prior_unresolved or episode.unresolved)
     return dict(reading=r, history=episode.history, modeled_assumptions=episode.assumption_ids,
+                historical_access_contingent=contingent,
+                usable_without_unresolved_history=False if contingent else r["usable_in_model"],
                 grade='MODELED_ALTERNATIVE_ONLY', selected=None, probability=None,
-                # Do not treat a proposed constitution as a source-issued or realized world.
                 realized_world=None)
 
 def challenge(study, compiled_scientific_rivals, **limits):
