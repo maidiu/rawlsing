@@ -1,17 +1,17 @@
 {
   "schema": "PYAT_CEI_APPARATUS_BOOTSTRAP@2",
-  "status": "A82_COLLECTIVE_REFORM_AND_INTERINSTITUTIONAL_REPRODUCTION_ACTUAL_20_PASS",
+  "status": "A83_ACTUAL_A82_WHEEL_INSTALL_213_SCOPED_PASS",
   "scope": "CEI apparatus and continuing orchestration only; no product selection or adoption",
   "selected_release": null,
   "candidate_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/00_START_HERE.md",
   "source_owner_lease": null,
   "roles": {
     "A": {
-      "state": "A82_COLLECTIVE_REFORM_AND_INTERINSTITUTIONAL_REPRODUCTION_ACTUAL_20_PASS",
+      "state": "A83_ACTUAL_A82_WHEEL_INSTALL_213_SCOPED_PASS",
       "lease": "PRINCIPAL_LAUNCH__EXPECTED_HEAD_REPOSITORY_CAS__NO_EXTERNAL_HOST_EXCLUSIVITY_OR_NATIVE_LEASE",
       "branch": "agent/pyat-cei-common-20261213-r1",
       "frontier_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/CURRENT_FRONTIER_A.md",
-      "receipt_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/A82_COLLECTIVE_REFORM_INTERINSTITUTIONAL_REPRODUCTION.md",
+      "receipt_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/A83_ACTUAL_INTEGRATED_SCIENCE_MATERIAL_INSTALL.md",
       "founding_head": "c411065827017942f167153e5536101a5ce0c260",
       "code_commit": "057a1299013f756baf77e7bf19ae332590715553",
       "pre_R4_state": {
@@ -53,7 +53,8 @@
         "A79_PAIRED_RECEIVING_PROPOSAL.json",
         "A80_PAIRED_RECEIVING_PROPOSAL.json",
         "A81_PAIRED_RECEIVING_PROPOSAL.json",
-        "A82_PAIRED_RECEIVING_PROPOSAL.json"
+        "A82_PAIRED_RECEIVING_PROPOSAL.json",
+        "A83_PAIRED_RECEIVING_PROPOSAL.json"
       ],
       "prior_increment": "b70a081adba899711683dd0ead5ffa58abce046c",
       "owner_patch": {
@@ -92,9 +93,9 @@
         "pinned_files": 425,
         "tree_files": 427,
         "readback": "ALL_PINNED_BLOBS_MATCH__TWO_METADATA_FILES",
-        "execution": "A82_ACTUAL_20_PASS__A81_24_PASS_PRIOR_CUT__FULL_COMBINED_NOT_RUN",
+        "execution": "A83_ACTUAL_A82_213_PASS_1_SKIP__FULL_SUITE_NOT_RUN",
         "package": "2ffa91bc54a97d06a8501e71506cf5e49b4afd83",
-        "package_install": "A82_NOT_RUN__A79_OFFLINE_PRIOR_CUT",
+        "package_install": "ACTUAL_OFFLINE_NO_DEPS_0_0_82_WHEEL_253_VERIFIED",
         "native_receiving": "NOT_ESTABLISHED",
         "scoped_execution": {
           "receipt": "https://github.com/maidiu/rawlsing/blob/797f604016a3609b7b13ffae5a07b6137761e7d3/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/20261215_A60_ACTUAL_RESTORED_CONTRAST_AND_MATERIAL_SUFFIX.md",
@@ -299,6 +300,30 @@
         "seconds": 12.28,
         "C73": "9cfa5401dae499991183c25ed2abd40d352591be",
         "C93": "f2b85f1c2efcfd8c8d64cd03c4a5d016c79481d3"
+      },
+      "a83_receiving": {
+        "code": "97d7d8ca845199caf798ace9f3a2b1fab2b5d5a9",
+        "manifest": "97ef2503aa6b90823a147ea3ed2b10a5a2a955c3",
+        "pins": 425,
+        "installed_python": 253,
+        "wheel_sha256": "34331df2150a17be57a45a295349e2fe4d807f9cd7ca76569084b4543b0a117c",
+        "wheel_bytes": 1499860,
+        "tests": {
+          "science": {
+            "pass": 130,
+            "seconds": 13.82
+          },
+          "constitution": {
+            "pass": 34,
+            "skip": 1,
+            "seconds": 9.31
+          },
+          "history": {
+            "pass": 49,
+            "seconds": 17.74
+          }
+        },
+        "official_runtime": "UPSTREAM_BINDING_ACTUAL_SCOPED__PHYSICAL_DEPENDENCIES_HELD"
       }
     },
     "B": {
