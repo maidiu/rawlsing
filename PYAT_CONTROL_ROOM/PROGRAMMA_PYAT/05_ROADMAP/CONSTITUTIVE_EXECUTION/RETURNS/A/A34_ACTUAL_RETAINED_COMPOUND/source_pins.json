@@ -1282,5 +1282,100 @@
       "final": "13 passed in 0.05s"
     },
     "scope": "Controlled real metadata and filesystem; not a built candidate wheel, full suite or official dependency install"
+  },
+  "a77_receiving": {
+    "C": "26f79420716e5858f59380ecac0d0d37591f1253",
+    "D": "62ea2f1d7342b7ae91788c38aa9500d66c7c0005",
+    "changes": {
+      "C73_RELATIONAL_POSITIONS.py": {
+        "from": "5b88a209494ecfa5eb28a43b7ee53d4d65d23128",
+        "to": "751ebb2ca6c0ced67599654b632562a55fa45642"
+      },
+      "C93_SITUATED_OPPORTUNITIES.py": {
+        "from": null,
+        "to": "96013e30712cbf60215683c797d6eb40eabbdef6"
+      },
+      "test_A77_C95_COLLISION_ECONOMY.py": {
+        "from": null,
+        "to": "be8fa3a1993b0e6aa8420ebcc7bce1c7f9d943bf"
+      },
+      "conftest.py": {
+        "from": "ff88717df89f480e6dbd7b3347779f81d6474d3c",
+        "to": "f749bab01544184578d0861057c02d532c8528c3"
+      },
+      "pyproject.toml": {
+        "from": "c156154277c886e254c1b6b0b60277eade442ee5",
+        "to": "3b319a3029ac31ce909a2feb7694ff6884776000"
+      },
+      "C70_CONSTITUTIVE_RECIPIENT.py": {
+        "from": "34b7c2c8c6560c199ebe186d98cf43ac17ad0d64",
+        "to": "a512dcf954893a5c29ce1fa3206fd329426a53b8"
+      },
+      "C78_CONSTITUTIVE_HORIZON.py": {
+        "from": "ad4d1869c765775a9f4231d8cb5219c6932a1a96",
+        "to": "d51a54180667741aecdf8494637d19429cacc212"
+      },
+      "C89_JOINT_HISTORY_DISCOVERY.py": {
+        "from": "0c9078581ef7003262892a46de8f48c522cfc9e2",
+        "to": "a6cf8c6735414b6af58f336cd7096dd66687e1a8"
+      },
+      "C91_JOINT_HISTORY_INQUIRY.py": {
+        "from": "6d9ebd0109f0422fa5ac25cd3bead57de8343d7c",
+        "to": "2e69890368acb70c96fcd1f97387b03918074f23"
+      },
+      "C92_JOINT_HISTORY_REVISION.py": {
+        "from": null,
+        "to": "317ea9b0ad1aaa0017dffefa3071a6edfa8b9346"
+      },
+      "C94_SITUATED_REPRODUCTION.py": {
+        "from": null,
+        "to": "475a51208d762d3d0eb6b3b5fc1f37d248458147"
+      },
+      "C95_SITUATED_ACCESS_REVISION.py": {
+        "from": null,
+        "to": "364118472c5c850f49ec4143f72d5c25847bb1a7"
+      },
+      "test_C92_JOINT_HISTORY_REVISION.py": {
+        "from": null,
+        "to": "0426830abcf587182dde1534d6121789ad29c7f4"
+      },
+      "test_C93_SITUATED_OPPORTUNITIES.py": {
+        "from": null,
+        "to": "50e10f7427853fd4013fd06fa82868a0ecd4820a"
+      },
+      "test_C94_SITUATED_REPRODUCTION.py": {
+        "from": null,
+        "to": "4f9e606b2765135d031a42b8c5a913af3105ea06"
+      },
+      "test_C95_SITUATED_ACCESS_REVISION.py": {
+        "from": null,
+        "to": "15d41e5b010db0c2c789651784cb641bc2236709"
+      },
+      "test_D61_ACTUAL_SITUATED_RECIPIENT.py": {
+        "from": null,
+        "to": "b62ff052b4632a4a78925837daf73070ba1e8961"
+      },
+      "court_baselines/A77_C95_BASELINE_C93.py": {
+        "from": null,
+        "to": "6f0421beff9046858a8e74e0a98b549e759295b3"
+      }
+    },
+    "reconciliations": {
+      "C73": {
+        "peer": "90c5ab1d7b95d984141a3e4f4b832266a22b23e3",
+        "D39_preserving": "751ebb2ca6c0ced67599654b632562a55fa45642"
+      },
+      "C93": {
+        "C95": "6f0421beff9046858a8e74e0a98b549e759295b3",
+        "D62_patch": "d0da0746c6b26c95973b75f1d7eface043c9ae3c",
+        "postimage": "96013e30712cbf60215683c797d6eb40eabbdef6",
+        "baseline": "6f0421beff9046858a8e74e0a98b549e759295b3"
+      }
+    },
+    "execution": {
+      "selected": "9 passed, 7 failed at missing z3; 6 A77 C95 collision differential passes 0.94s, 800 assignments 319600 charged pairs, medians 0.08804129 and 0.055835246 seconds",
+      "grade": "ACTUAL_LOCAL_BOUNDED_NO_OFFICIAL_SOLVER"
+    },
+    "scope": "Exact C92–95 prospective and historical revision, preserve D39 and rebase D62 onto C95; D61 actual retained test carried but NOT_RUN in A77"
   }
 }

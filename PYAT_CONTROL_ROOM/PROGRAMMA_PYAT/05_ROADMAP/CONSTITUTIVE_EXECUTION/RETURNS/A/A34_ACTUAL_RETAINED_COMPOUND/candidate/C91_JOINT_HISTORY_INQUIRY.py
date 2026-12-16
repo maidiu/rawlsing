@@ -74,6 +74,17 @@ def plan(q,*,admitted,history_limits=None,constitution_limits=None,lineage_limit
     if prepare(p.search,admitted=admitted,history_limits=history_limits,constitution_limits=constitution_limits,
                lineage_limits=lineage_limits,node_budget=p.node_budget,edge_budget=p.edge_budget)!=p:
         raise DiscoveryHold('changed joint trajectories')
+    return _plan(q,admitted=admitted,pair_budget=pair_budget,frontier_budget=frontier_budget,package_budget=package_budget)
+
+
+def _plan(q,*,admitted,pair_budget,frontier_budget,package_budget):
+    # Private exact graph boundary: caller must rederive C90 from live domains.
+    if (type(q) is not Inquiry or q not in admitted or not q.warrant or not q.targets
+            or type(q.trajectories) is not Prepared or q.trajectories.state!='COMPLETE_BOUNDED_JOINT_TRAJECTORIES'
+            or not all(_nat(n) and n for n in (pair_budget,frontier_budget,package_budget))
+            or any(x not in admitted for x in inquiry_dependencies(q))):
+        raise DiscoveryHold('unadmitted joint historical inquiry')
+    p=q.trajectories
     cs=p.search.terminal.search.components;ix={c.identities.component:i for i,c in enumerate(cs)};n=len(p.search.cuts)
     if len({t.key for t in q.targets})!=len(q.targets) or len({o.key for o in q.offers})!=len(q.offers):
         raise DiscoveryHold('duplicate joint inquiry keys')

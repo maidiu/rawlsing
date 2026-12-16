@@ -6,6 +6,7 @@ import sys
 
 _ROOT = Path(__file__).resolve().parent
 _BASELINES = {
+    "court_baselines/A77_C95_BASELINE_C93.py": "6f0421beff9046858a8e74e0a98b549e759295b3",
     "court_baselines/D29_PREIMAGE.py": "87a030bf075d1ebd250d916021df4e1ed0557053",
     "court_baselines/D37_BASELINE_C67.py": "2a2749db8ceccc2c6f1f6d1db2c94169958d0a41",
     "court_baselines/D37_BASELINE_C69.py": "759d88fb7345f4d74bdca7db5a14b0f10f63ebc0",
@@ -27,3 +28,5 @@ sys.path.append(str(_ROOT / "court_baselines"))
 os.environ.setdefault("C81_BASELINE_DIR", str(_ROOT / "court_baselines" / "c81"))
 
 os.environ.setdefault("D29_PREIMAGE", str(_ROOT / "court_baselines" / "D29_PREIMAGE.py"))
+
+os.environ.setdefault("A77_C95_BASELINE", str(_ROOT / "court_baselines" / "A77_C95_BASELINE_C93.py"))

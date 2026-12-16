@@ -78,9 +78,13 @@ def _constitution_dependencies(c):
 
 
 def _terminal_dependencies(t):
-    if type(t) is LineageTerminalIntent:return (*lineage_dependencies(t),*_constitution_dependencies(t.constitution))
+    derived=()
+    if t.derivation is not None:
+        from C93_SITUATED_OPPORTUNITIES import dependencies
+        derived=dependencies(t.derivation)
+    if type(t) is LineageTerminalIntent:return (*lineage_dependencies(t),*_constitution_dependencies(t.constitution),*derived)
     f=t.formation;h=f.intent
-    return (t,f,h,*_constitution_dependencies(t.constitution),
+    return (t,f,h,*derived,*_constitution_dependencies(t.constitution),
             *(x for c in h.continuities for x in (c,*(g for kind in ('resources','accounts','practices','gates','controllers') for g in getattr(c,kind)))),
             *(x for e in h.epochs for x in (e,e.material,*e.material.resources,*e.material.domains,*e.ledgers,
                 *(v for g in e.gates for v in (g,g.premise,*g.decisions)))))
