@@ -234,7 +234,7 @@ def compile_field(parent, field, proposal, *, admitted):
     require(activities and len(names)==len(activities) and all(set(a.excludes)<=names for a in activities),
             'empty, duplicate or unbound successor menu')
     raw_claims=p['claims']
-    require(type(raw_claims) is dict and raw_claims and len(raw_claims)<=64,'bounded reproductive claims')
+    require(type(raw_claims) is dict and (raw_claims or 'lifecycle' in p) and len(raw_claims)<=64,'bounded reproductive claims')
     claims={}; prior_claims={k:b for k,b,_ in parent.claims}
     by_name={a.key:a for a in activities}
     for k,c in raw_claims.items():
@@ -247,6 +247,8 @@ def compile_field(parent, field, proposal, *, admitted):
                         any(b in by_name[a].parties for a in path) for path in paths),
                 'unbound reproductive need, bearer or acceptable course')
         claims[k]=(b,tuple(tuple(p) for p in paths))
+    past_needs={k for h in parent.history for k,b,p in h[7]}
+    require(not (set(claims)-set(prior_claims))&past_needs,'retired need identity cannot silently recur')
     if 'lifecycle' in p:
         verify_needs(parent,claims,emerged,retired,departures)
     else:

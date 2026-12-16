@@ -112,7 +112,8 @@ def evaluate_material(episode,field,observations):
     return ('CONTRADICTED' if bad else 'UNRESOLVED' if unknown else 'COMPATIBLE',values,bad,unknown)
 
 def screen(study,parent,field,joint,proposals,*,admitted,observations=(),
-           schedule_budget=4096,authorized_offers=(),cell_budget=8192,timeout_ms=2000):
+           schedule_budget=4096,authorized_offers=(),cell_budget=8192,timeout_ms=2000,
+           access_plans=None,role_budget=4096,access_case_budget=4096):
     """Read both courts on the same named rival without converting one into the other.
     Returns all material alternatives, including contradicted/held ones.
     """
@@ -149,7 +150,12 @@ def screen(study,parent,field,joint,proposals,*,admitted,observations=(),
             'changed compiled scientific proposal')
     a=adjudicate(study,empirical['rivals'],authorized_offers=authorized_offers,
                  cell_budget=cell_budget,timeout_ms=timeout_ms)
-    material=advance(parent,field,proposals,admitted=admitted,schedule_budget=schedule_budget)
+    if access_plans is None:
+        material=advance(parent,field,proposals,admitted=admitted,schedule_budget=schedule_budget)
+    else:
+        from C121_FORMATION_ACCESS import advance as access_advance
+        material=access_advance(parent,field,proposals,admitted=admitted,access_plans=access_plans,
+            schedule_budget=schedule_budget,role_budget=role_budget,case_budget=access_case_budget)
     report=[]
     scientific={r['id']:r for r in a['rivals']}
     for (name,rid,_),p in zip(joint.rivals,proposals):
