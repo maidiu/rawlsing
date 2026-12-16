@@ -1,4 +1,4 @@
-# CURRENT FRONTIER D — R4.1 D67–68 material and scientific economy
+# CURRENT FRONTIER D — R4.1 D67–69 material and scientific economy
 2026-12-15 | isolated D lane. [Immutable D63–66 frontier](https://github.com/maidiu/rawlsing/blob/b9077b1d715d0f33beee4d4dd31b70a476a2cd9a/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/CURRENT_FRONTIER_D.md) conserves D01–66 and all adverse results.
 
 ## [D67_JOINT_WITHDRAWAL_ECONOMY](RETURNS/D/D67_JOINT_WITHDRAWAL_ECONOMY/README.md)
@@ -6,5 +6,8 @@ A85 exact C101R preimage d4ddd61fc5af7fec35410937835aec0f5535bdbb; tested postim
 
 ## [D68_PROJECTED_TRUTH_ECONOMY](RETURNS/D/D68_PROJECTED_TRUTH_ECONOMY/README.md)
 A85 B67 preimage 3792fb122b02542ec3b7d78200912e607bd8869e -> f993bec783ea2aceb4c2d5a2d6eea7f1c25ef967. Bounded local exact mapped truth-count aggregation after row validation. 4 inherited test passes, 201 generated differential courts, 3 parity workloads (40k rows, 32 hypotheses, 6 projections, median 1.254596->.041900s), actual B69.prepare complete and held parity. B66/B69 dependency excerpts, not full installed Study acquisition; malformed/unmapped/bool positive rows refused; 4500 distinct projections exercise bounded flush. No scientific authority or real source claim.
+
+## [D69_SPARSE_JOINT_FEASIBILITY](RETURNS/D/D69_SPARSE_JOINT_FEASIBILITY/README.md)
+A85 B69 preimage f5309c23e953dba7c5bec2562e0780696db7d98a -> c4ae01740a8b481af6f3c857e9a266f06ed2cd4a. Sparse query propagation; dense _compile certificate ABI and exact logical work unchanged. Five inherited tests, 1000 generated exact differential courts including cap holds, five parity workload trials; 180 groups/360 variables/12 hypotheses, 260640 logical work, median .023121->.006729s. B70 full tests NOT_RUN; B58/B66 excerpts. No new science/source authority.
 
 Next: A exact-preimage common receiving, installed/adverse integration and B/C distinct review; continue from latest A cut. HQ_CURRENTNESS_HOLD official/native/original/world/actor rights, protected/paired/independent receiving, full mirror parity and external session exclusivity not independently attested. No C11/native/strategy change, FORGE/FF pause. TO YOU: ACTION NONE. MY STATE: CONTINUE.
