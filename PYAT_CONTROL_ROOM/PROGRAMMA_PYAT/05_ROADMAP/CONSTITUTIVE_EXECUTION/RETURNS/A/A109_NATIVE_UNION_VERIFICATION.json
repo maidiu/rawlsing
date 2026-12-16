@@ -1,0 +1,153 @@
+{
+  "schema": "A109_NATIVE_UNION_VERIFICATION@1",
+  "candidate_code": "b2b7b4f212bfca658e4363a2a2262db891ff89d0",
+  "candidate_tree": "41f48318196ede355f55b8dc315e2e38dcff8372",
+  "manifest_blob": "bd17c6249b07148cc9a8225c8f46beb40126f340",
+  "native_base": "f66d102ff09d76b6a125307e775669222b363b1a",
+  "prospective_tree": "b577616e8afcbd17f22df69b6399cdf1dde9a4fe",
+  "overlay_tree": "2705d95ef6f29a53d428ce6f0d8e8297ebdb3714",
+  "counts": {
+    "PROPOSE_ADD_REQUIRES_OWNER_REVIEW": 511,
+    "PROPOSE_REPLACE_REQUIRES_OWNER_REVIEW": 30,
+    "KEEP_IDENTICAL": 46
+  },
+  "payload": {
+    "python": 636,
+    "package_data": 27,
+    "detached_python": 325,
+    "preserved_native_python": 311,
+    "total": 663
+  },
+  "binding": {
+    "native_conflicts": 7,
+    "union_conflicts": 8,
+    "new_graft_conflicts": 1,
+    "re_evaluated_not_repinned": true
+  },
+  "native_metadata_override_blob": "7b2b96d64c791312c9b3ad67ae48e9e06a8bb211",
+  "wheel": {
+    "wheel": "rawlsing_pyat_cei_candidate-0.0.108-py3-none-any.whl",
+    "wheel_bytes": 3333039,
+    "wheel_sha256": "315756ea5c71fac0f05c1ba3d3331395a3b4e30ec0c52a07583d860b5ac46b7e",
+    "wheel_entries": 667,
+    "python": 636,
+    "package_data": 27,
+    "dist_info": 4,
+    "command": "python -m pip wheel --no-deps --no-build-isolation -w /private/tmp/native_union_a109_wheel /private/tmp/native_union_a109",
+    "native_source": "git archive b577616e8afcbd17f22df69b6399cdf1dde9a4fe"
+  },
+  "source_execution": {
+    "candidate_commit": "b2b7b4f212bfca658e4363a2a2262db891ff89d0",
+    "candidate_tree": "41f48318196ede355f55b8dc315e2e38dcff8372",
+    "manifest_blob": "bd17c6249b07148cc9a8225c8f46beb40126f340",
+    "pins": 587,
+    "passed": 1337,
+    "skipped": 2,
+    "failed": 0,
+    "error": 0,
+    "unique_nodes": 1339,
+    "wall_seconds": 1024.922,
+    "batch_count": 12,
+    "skips": [
+      "B133 incumbent endpoint transport skipped in detached candidate (missing native rawlsing_next.sorok_history.provider)",
+      "known exact bounded C83 owner source excerpts not materialized"
+    ],
+    "scope": "detached collected source candidate only"
+  },
+  "union_execution": {
+    "installed_neutral_candidate": {
+      "passed": 398,
+      "skipped": 0,
+      "failed": 0,
+      "error": 0,
+      "unique_nodes": 398,
+      "wall_seconds": 882.856,
+      "batch_count": 6,
+      "note": "all 113 registered INSTALLED_COURTS in neutral staging; production imports resolved from union site-packages; B133 endpoint test now executes; C127 actual retained carried-receipt court 1 passed 881.50s; C110 actual retained court 1 passed 340.15s"
+    },
+    "installed_native_selected": {
+      "passed": 48,
+      "subtests_passed": 28,
+      "failed": 0,
+      "rc": 0,
+      "files": [
+        "test_fiabc_succession_preflight.py",
+        "test_pre553_learned_product_lifecycle.py"
+      ]
+    },
+    "source_native_selected": {
+      "passed": 55,
+      "subtests_passed": 28,
+      "failed": 1,
+      "known_failure": "preexisting native binding pin conflict rawlsing_next/_pre553_query_eval.py expected f808dfcd... vs union 37a61bda...; no repin",
+      "rc": 1
+    },
+    "installed_import_check": {
+      "modules": 24,
+      "version": "0.0.108",
+      "rc": 0
+    },
+    "union_verify": "positive 636 Python+27 data=663 payload and wheel 667 entries PASS; negative missing file/record/extra/changed refused; restored positive PASS"
+  },
+  "d_local_economy": {
+    "d94": "rc0; 3000 nested material x3 exact results; 300 canonical sets; 12000 records median canonical_json .568530->.440621s, semantic_hash .572778->.476418s (local controlled excerpt test)",
+    "d93": "rc0; 1800 scan/cursor comparisons, 341 nominated signals, owner reads/projection scans (45,255)->(45,45), median .066714->.025539s (local controlled)",
+    "d95_advance": "rc0; 960 advance/budget comparisons, actual libz3 16384 charged leaves/6 schedules checks 16384->68, median .765562->.005730s",
+    "d95_contradictions": "rc0; 1080 reports, actual libz3 512 logical/68 rows capacity calls/solver checks 512/2394->49/274, median .400770->.044935s"
+  },
+  "d86_remaining": {
+    "receipt": "RETURNS/A/A109_D86_REMAINING/receipt.json",
+    "pins": 587,
+    "manifest_blob": "bd17c6249b07148cc9a8225c8f46beb40126f340",
+    "workloads": {
+      "joint_revision": {
+        "plain_s": 274.025,
+        "profile_s": 806.075,
+        "rc": 0,
+        "tests": [
+          "test_C110_ACTUAL_RETAINED_COURT.py"
+        ]
+      },
+      "continuation": {
+        "plain_s": 13.223,
+        "profile_s": 24.251,
+        "rc": 0,
+        "tests": [
+          "test_continuing_reentry.py",
+          "test_B122_CONTINUING_INQUIRY_CHAIN.py"
+        ]
+      },
+      "recipient": {
+        "plain_s": 11.387,
+        "profile_s": 26.759,
+        "rc": 0,
+        "tests": [
+          "test_actual_history_recipient.py",
+          "test_D66_ACTUAL_ACCESS_REVISION_RECIPIENT.py"
+        ]
+      },
+      "compound": {
+        "plain_s": 19.305,
+        "profile_s": 46.69,
+        "rc": 0,
+        "tests": [
+          "test_actual_retained_compound.py",
+          "test_actual_shared_read.py"
+        ]
+      }
+    }
+  },
+  "d102_callers": {
+    "candidate_a108": "10a317dd8d29b8e4b5231c485f9a3fa9d2e8743c",
+    "manifest_blob": "4f24de3c665ce48e34f10d19e05dca5de87033af",
+    "profile": "A108_D86_PROFILE/science-1-profile.pstats",
+    "posix_mkdir": {
+      "calls": 198,
+      "self_s": 4.07450984,
+      "cumulative_s": 4.075785127
+    },
+    "direct_higher_level": "128/198 calls from pre553_durable_empirical_closure.publish_empirical_closure (cumulative 4.069940746s); B08 acquire 16 calls; test B124 10 calls; D55 6 calls; pytest tmpdir 9 calls; pathlib nested remainder. No outcome/EEXIST breakdown: D102 trace mode NOT_RUN.",
+    "artifact": "RETURNS/A/A109_EXECUTION/d102_callers.json"
+  },
+  "scope": "DETACHED_SOURCE_AND_SCRATCH_UNION_ONLY__NO_NATIVE_REF_WRITE__NO_ORIGINAL_SOURCE_OR_ACTOR_RIGHT"
+}

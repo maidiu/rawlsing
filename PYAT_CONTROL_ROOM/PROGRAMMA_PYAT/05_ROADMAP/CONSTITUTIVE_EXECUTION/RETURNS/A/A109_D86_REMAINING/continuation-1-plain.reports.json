@@ -1,0 +1,74 @@
+[
+  {
+    "nodeid": "test_continuing_reentry.py::test_continued_acquisition_after_cold_resume",
+    "phase": "setup",
+    "outcome": "passed",
+    "duration_s": 0.006926580994331744
+  },
+  {
+    "nodeid": "test_continuing_reentry.py::test_continued_acquisition_after_cold_resume",
+    "phase": "call",
+    "outcome": "passed",
+    "duration_s": 8.607099032997212
+  },
+  {
+    "nodeid": "test_continuing_reentry.py::test_continued_acquisition_after_cold_resume",
+    "phase": "teardown",
+    "outcome": "passed",
+    "duration_s": 0.0001654559964663349
+  },
+  {
+    "nodeid": "test_B122_CONTINUING_INQUIRY_CHAIN.py::test_two_replans_three_measurements_conserve_chain_and_wire",
+    "phase": "setup",
+    "outcome": "passed",
+    "duration_s": 0.00012572400009958073
+  },
+  {
+    "nodeid": "test_B122_CONTINUING_INQUIRY_CHAIN.py::test_two_replans_three_measurements_conserve_chain_and_wire",
+    "phase": "call",
+    "outcome": "passed",
+    "duration_s": 0.1311915600017528
+  },
+  {
+    "nodeid": "test_B122_CONTINUING_INQUIRY_CHAIN.py::test_two_replans_three_measurements_conserve_chain_and_wire",
+    "phase": "teardown",
+    "outcome": "passed",
+    "duration_s": 0.0001038330010487698
+  },
+  {
+    "nodeid": "test_B122_CONTINUING_INQUIRY_CHAIN.py::test_breach_and_tampered_lineage_refused",
+    "phase": "setup",
+    "outcome": "passed",
+    "duration_s": 8.591100049670786e-05
+  },
+  {
+    "nodeid": "test_B122_CONTINUING_INQUIRY_CHAIN.py::test_breach_and_tampered_lineage_refused",
+    "phase": "call",
+    "outcome": "passed",
+    "duration_s": 0.039500105995102786
+  },
+  {
+    "nodeid": "test_B122_CONTINUING_INQUIRY_CHAIN.py::test_breach_and_tampered_lineage_refused",
+    "phase": "teardown",
+    "outcome": "passed",
+    "duration_s": 8.242200419772416e-05
+  },
+  {
+    "nodeid": "test_B122_CONTINUING_INQUIRY_CHAIN.py::test_new_stage_cannot_reuse_old_proof_or_reorder_history",
+    "phase": "setup",
+    "outcome": "passed",
+    "duration_s": 7.086300320224836e-05
+  },
+  {
+    "nodeid": "test_B122_CONTINUING_INQUIRY_CHAIN.py::test_new_stage_cannot_reuse_old_proof_or_reorder_history",
+    "phase": "call",
+    "outcome": "passed",
+    "duration_s": 0.046288742996694054
+  },
+  {
+    "nodeid": "test_B122_CONTINUING_INQUIRY_CHAIN.py::test_new_stage_cannot_reuse_old_proof_or_reorder_history",
+    "phase": "teardown",
+    "outcome": "passed",
+    "duration_s": 0.00012549999519251287
+  }
+]

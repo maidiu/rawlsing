@@ -1,0 +1,1861 @@
+{
+  "schema": "A109_UNION_INSTALLED_CANDIDATE_COURTS@1",
+  "candidate_commit": "b2b7b4f212bfca658e4363a2a2262db891ff89d0",
+  "version": "0.0.108",
+  "wheel_sha256": "315756ea5c71fac0f05c1ba3d3331395a3b4e30ec0c52a07583d860b5ac46b7e",
+  "wall_seconds": 882.856,
+  "batch_count": 6,
+  "total_files": 113,
+  "totals": {
+    "passed": 398,
+    "skipped": 0,
+    "failed": 0,
+    "error": 0
+  },
+  "unique_nodes": 398,
+  "batches": [
+    {
+      "name": "installed_batch_00",
+      "files": 29,
+      "elapsed_seconds": 119.484,
+      "returncode": 0,
+      "counts": {
+        "passed": 114,
+        "skipped": 0,
+        "failed": 0,
+        "error": 0
+      },
+      "command": [
+        "/private/tmp/native_union_a109_env/bin/python",
+        "-I",
+        "-B",
+        "/var/folders/78/60jhm3cd26vfr4mp4kvwk2840000gn/T/opencode/a109_installed_driver.py",
+        "/private/tmp/a109_installed_suite_clean/batch_00.xml",
+        "test_B100_QUANTITATIVE_INQUIRY.py",
+        "test_B104_CALIBRATION_PROVENANCE.py",
+        "test_B111_DIRECT_ALLOCATION_WITNESSES.py",
+        "test_B115_HYBRID_QUANTITATIVE_COURT.py",
+        "test_B120_RETAINED_HYBRID_RECEPTION.py",
+        "test_B79_RELATIONAL_TRANSFER.py",
+        "test_B83_ATTEMPT_AWARE_POLICY.py",
+        "test_B87_CONTEXT_REFINEMENT.py",
+        "test_B91_REFINEMENT_POLICY_REPLAY.py",
+        "test_B95_PROOF_BEARING_POLICY_REPLAY.py",
+        "test_B99_FROZEN_QUANTITATIVE_BANDS.py",
+        "test_B125_SEMANTIC_ORIGINATION.py",
+        "test_C114_CORRELATED_READ_INTEGRATION.py",
+        "test_B129_SEMANTIC_TRANSPORT.py",
+        "test_B133_SEMANTIC_MODEL_PROPOSER.py",
+        "test_C117_COMPOUND_FORMATION_INQUIRY.py",
+        "test_C124_FORWARD_RECIPIENT.py",
+        "test_C128_PROFILE_COURSE_RECIPIENT.py",
+        "test_C104_JOINT_INQUIRY.py",
+        "test_C108_RECONSTRUCTION.py",
+        "test_C102_COHORT_DISTRIBUTION.py",
+        "test_C99_INTERINSTITUTIONAL_REPRODUCTION.py",
+        "test_A62_NATIVE_LINKAGE.py",
+        "test_actual_retained_compound.py",
+        "test_A81_RETAINED_POLICY.py",
+        "test_B77_ADAPTIVE_EXHAUSTION.py",
+        "test_C83_NATIVE_RETAINED_CONTINUATION.py",
+        "test_A72_CANDIDATE_INSTALL_ENTRY.py",
+        "rawlsing_next/tests/test_universal_source_projection.py"
+      ],
+      "log": "/private/tmp/a109_installed_suite_clean/batch_00.log",
+      "xml": "/private/tmp/a109_installed_suite_clean/batch_00.xml",
+      "cases": [
+        {
+          "node": "test_B100_QUANTITATIVE_INQUIRY.test_single_unknown_discriminates_local_and_difference_bands",
+          "status": "passed"
+        },
+        {
+          "node": "test_B100_QUANTITATIVE_INQUIRY.test_nonresponse_and_spent_rights",
+          "status": "passed"
+        },
+        {
+          "node": "test_B100_QUANTITATIVE_INQUIRY.test_quantitative_receipt_changes_and_caps",
+          "status": "passed"
+        },
+        {
+          "node": "test_B100_QUANTITATIVE_INQUIRY.test_nonoutcome_unknown_is_not_implicit_completion",
+          "status": "passed"
+        },
+        {
+          "node": "test_B104_CALIBRATION_PROVENANCE.test_calibration_reconstruction_and_validation_replay",
+          "status": "passed"
+        },
+        {
+          "node": "test_B104_CALIBRATION_PROVENANCE.test_calibration_evidence_and_nomination_cannot_be_forged",
+          "status": "passed"
+        },
+        {
+          "node": "test_B104_CALIBRATION_PROVENANCE.test_validation_does_not_supply_calibration_blocks_or_rescue_nomination",
+          "status": "passed"
+        },
+        {
+          "node": "test_B104_CALIBRATION_PROVENANCE.test_exact_actual_retained_calibration_provenance",
+          "status": "passed"
+        },
+        {
+          "node": "test_B111_DIRECT_ALLOCATION_WITNESSES.test_trillion_unresolved_context_direct_contingency_without_enumeration",
+          "status": "passed"
+        },
+        {
+          "node": "test_B111_DIRECT_ALLOCATION_WITNESSES.test_exact_cell_conservation_split_and_observation_preservation",
+          "status": "passed"
+        },
+        {
+          "node": "test_B111_DIRECT_ALLOCATION_WITNESSES.test_cap_and_premise_changes_hold_not_exclusion",
+          "status": "passed"
+        },
+        {
+          "node": "test_B115_HYBRID_QUANTITATIVE_COURT.test_relevant_trillion_zero_cost_without_any_allocation_or_solver",
+          "status": "passed"
+        },
+        {
+          "node": "test_B115_HYBRID_QUANTITATIVE_COURT.test_mixed_exact_and_analytic_leaf_and_adaptive_measurement",
+          "status": "passed"
+        },
+        {
+          "node": "test_B115_HYBRID_QUANTITATIVE_COURT.test_constructive_contingency_survives_exact_cover_cap",
+          "status": "passed"
+        },
+        {
+          "node": "test_B120_RETAINED_HYBRID_RECEPTION.test_partial_policy_preserves_proved_labels_without_guarantee",
+          "status": "passed"
+        },
+        {
+          "node": "test_B120_RETAINED_HYBRID_RECEPTION.test_controlled_retained_reader_replay_and_revalidation",
+          "status": "passed"
+        },
+        {
+          "node": "test_B120_RETAINED_HYBRID_RECEPTION.test_exact_actual_retained_hybrid_reception",
+          "status": "passed"
+        },
+        {
+          "node": "test_B79_RELATIONAL_TRANSFER.test_sign_reversal_from_contextual_composition_alone",
+          "status": "passed"
+        },
+        {
+          "node": "test_B79_RELATIONAL_TRANSFER.test_actual_within_context_shift",
+          "status": "passed"
+        },
+        {
+          "node": "test_B79_RELATIONAL_TRANSFER.test_absent_context_arm_not_zero_or_dropped",
+          "status": "passed"
+        },
+        {
+          "node": "test_B79_RELATIONAL_TRANSFER.test_exact_partial_outcome_bounds_match_exhaustive_completions",
+          "status": "passed"
+        },
+        {
+          "node": "test_B79_RELATIONAL_TRANSFER.test_bidirectional_partial_role_is_not_dropped",
+          "status": "passed"
+        },
+        {
+          "node": "test_B83_ATTEMPT_AWARE_POLICY.test_early_stopping_under_success_premise",
+          "status": "passed"
+        },
+        {
+          "node": "test_B83_ATTEMPT_AWARE_POLICY.test_nonresponse_consumes_rights_not_cases",
+          "status": "passed"
+        },
+        {
+          "node": "test_B83_ATTEMPT_AWARE_POLICY.test_failed_group_can_measure_other_field_not_retry",
+          "status": "passed"
+        },
+        {
+          "node": "test_B83_ATTEMPT_AWARE_POLICY.test_attempt_budget_and_undefined_goal",
+          "status": "passed"
+        },
+        {
+          "node": "test_B83_ATTEMPT_AWARE_POLICY.test_classification_cap_at_horizon_not_exhaustive",
+          "status": "passed"
+        },
+        {
+          "node": "test_B87_CONTEXT_REFINEMENT.test_refinement_distinguishes_valid_coarse_law_from_uniform_extension",
+          "status": "passed"
+        },
+        {
+          "node": "test_B87_CONTEXT_REFINEMENT.test_separate_validation_and_adverse_preserve_refinement",
+          "status": "passed"
+        },
+        {
+          "node": "test_B87_CONTEXT_REFINEMENT.test_scope_budget_and_work_hold",
+          "status": "passed"
+        },
+        {
+          "node": "test_B87_CONTEXT_REFINEMENT.test_missing_subcontext_is_not_observed_zero",
+          "status": "passed"
+        },
+        {
+          "node": "test_B91_REFINEMENT_POLICY_REPLAY.test_independent_selected_replay",
+          "status": "passed"
+        },
+        {
+          "node": "test_B91_REFINEMENT_POLICY_REPLAY.test_tampering_and_caps",
+          "status": "passed"
+        },
+        {
+          "node": "test_B91_REFINEMENT_POLICY_REPLAY.test_frozen_identity_and_frames_bound",
+          "status": "passed"
+        },
+        {
+          "node": "test_B91_REFINEMENT_POLICY_REPLAY.test_refined_multiple_necessary_and_partial",
+          "status": "passed"
+        },
+        {
+          "node": "test_B95_PROOF_BEARING_POLICY_REPLAY.test_entire_fixed_policy_replays_without_feasibility_search",
+          "status": "passed"
+        },
+        {
+          "node": "test_B95_PROOF_BEARING_POLICY_REPLAY.test_trillion_fixed_proof_rejects_missing_exclusion_and_forged_witness",
+          "status": "passed"
+        },
+        {
+          "node": "test_B95_PROOF_BEARING_POLICY_REPLAY.test_auto_fallback_qualified_and_distinguished",
+          "status": "passed"
+        },
+        {
+          "node": "test_B95_PROOF_BEARING_POLICY_REPLAY.test_policy_and_proof_caps_and_attempt_coverage_preserved",
+          "status": "passed"
+        },
+        {
+          "node": "test_B99_FROZEN_QUANTITATIVE_BANDS.test_magnitude_and_relative_context_band_freezes_and_adverse_validation",
+          "status": "passed"
+        },
+        {
+          "node": "test_B99_FROZEN_QUANTITATIVE_BANDS.test_unstable_internal_calibration_does_not_nominate",
+          "status": "passed"
+        },
+        {
+          "node": "test_B99_FROZEN_QUANTITATIVE_BANDS.test_missing_support_and_limits",
+          "status": "passed"
+        },
+        {
+          "node": "test_B99_FROZEN_QUANTITATIVE_BANDS.test_row_order_and_reuse_refusal",
+          "status": "passed"
+        },
+        {
+          "node": "test_B125_SEMANTIC_ORIGINATION.test_compiler_nominal_nonbinary_and_refusals",
+          "status": "passed"
+        },
+        {
+          "node": "test_B125_SEMANTIC_ORIGINATION.test_real_nominal_origination",
+          "status": "passed"
+        },
+        {
+          "node": "test_C114_CORRELATED_READ_INTEGRATION.test_empirical_institutional_relation_and_receipt_replay",
+          "status": "passed"
+        },
+        {
+          "node": "test_B129_SEMANTIC_TRANSPORT.test_actual_semantic_transport_revision_and_separate_validation",
+          "status": "passed"
+        },
+        {
+          "node": "test_B133_SEMANTIC_MODEL_PROPOSER.test_actual_retained_study_model_receipt_and_denial",
+          "status": "passed"
+        },
+        {
+          "node": "test_B133_SEMANTIC_MODEL_PROPOSER.test_incumbent_endpoint_transport_without_network",
+          "status": "passed"
+        },
+        {
+          "node": "test_C117_COMPOUND_FORMATION_INQUIRY.test_joint_abduction_actual_retained_science_and_material",
+          "status": "passed"
+        },
+        {
+          "node": "test_C124_FORWARD_RECIPIENT.test_forward_formation_actual_retained_c6_and_independent_acquisition",
+          "status": "passed"
+        },
+        {
+          "node": "test_C128_PROFILE_COURSE_RECIPIENT.test_profile_support_is_not_aggregate_or_profile_frequency",
+          "status": "passed"
+        },
+        {
+          "node": "test_C128_PROFILE_COURSE_RECIPIENT.test_actual_owner_same_bearer_full_case_assignment",
+          "status": "passed"
+        },
+        {
+          "node": "test_C104_JOINT_INQUIRY.test_symbolic_inquiry_matches_exhaustive_joint_world_oracle",
+          "status": "passed"
+        },
+        {
+          "node": "test_C104_JOINT_INQUIRY.test_admitted_receipt_contraction_without_access_issuance",
+          "status": "passed"
+        },
+        {
+          "node": "test_C104_JOINT_INQUIRY.test_sufficient_observations_can_be_alternative_packages",
+          "status": "passed"
+        },
+        {
+          "node": "test_C104_JOINT_INQUIRY.test_composed_joint_inquiry_replays_live_situated_correspondence",
+          "status": "passed"
+        },
+        {
+          "node": "test_C108_RECONSTRUCTION.test_only_direct_access_and_source_can_change",
+          "status": "passed"
+        },
+        {
+          "node": "test_C108_RECONSTRUCTION.test_exact_material_and_scientific_contraction_independent_of_law_order",
+          "status": "passed"
+        },
+        {
+          "node": "test_C108_RECONSTRUCTION.test_resolved_grant_merges_outcome_groups_without_losing_schedule_identity",
+          "status": "passed"
+        },
+        {
+          "node": "test_C102_COHORT_DISTRIBUTION.test_inquiry_retains_joint_information_and_counterexample",
+          "status": "passed"
+        },
+        {
+          "node": "test_C102_COHORT_DISTRIBUTION.test_staffing_exact_schedules_same_bearer_and_distinct_slots",
+          "status": "passed"
+        },
+        {
+          "node": "test_C102_COHORT_DISTRIBUTION.test_native_composed_distribution_replays_c100_and_c101r",
+          "status": "passed"
+        },
+        {
+          "node": "test_C99_INTERINSTITUTIONAL_REPRODUCTION.test_cross_field_claims_use_common_bearer_shared_act_and_one_resource",
+          "status": "passed"
+        },
+        {
+          "node": "test_C99_INTERINSTITUTIONAL_REPRODUCTION.test_joined_retained_course_family_and_crosswalk_revocation",
+          "status": "passed"
+        },
+        {
+          "node": "test_A62_NATIVE_LINKAGE.test_caller_cannot_alias_an_integer_linkage_with_bool_or_float[True]",
+          "status": "passed"
+        },
+        {
+          "node": "test_A62_NATIVE_LINKAGE.test_caller_cannot_alias_an_integer_linkage_with_bool_or_float[1.0]",
+          "status": "passed"
+        },
+        {
+          "node": "test_A62_NATIVE_LINKAGE.test_ragged_csv_cannot_assign_unpublished_row_index_or_shift_keys",
+          "status": "passed"
+        },
+        {
+          "node": "test_A62_NATIVE_LINKAGE.test_nul_cannot_truncate_linkage_to_an_existing_id",
+          "status": "passed"
+        },
+        {
+          "node": "test_A62_NATIVE_LINKAGE.test_quoted_multiline_fields_and_blank_lines_preserve_row_identity",
+          "status": "passed"
+        },
+        {
+          "node": "test_actual_retained_compound.test_actual_retained_alignment",
+          "status": "passed"
+        },
+        {
+          "node": "test_actual_retained_compound.test_actual_retained_counterevidence",
+          "status": "passed"
+        },
+        {
+          "node": "test_actual_retained_compound.test_actual_guards",
+          "status": "passed"
+        },
+        {
+          "node": "test_A81_RETAINED_POLICY.test_retained_training_rivals_and_certified_decisions",
+          "status": "passed"
+        },
+        {
+          "node": "test_B77_ADAPTIVE_EXHAUSTION.test_terminal_solver_hold_is_not_exhaustive",
+          "status": "passed"
+        },
+        {
+          "node": "test_B77_ADAPTIVE_EXHAUSTION.test_proved_children_do_not_erase_unknown_cheaper_stop",
+          "status": "passed"
+        },
+        {
+          "node": "test_C83_NATIVE_RETAINED_CONTINUATION.test_native_retained_matched_historical_continuation",
+          "status": "passed"
+        },
+        {
+          "node": "test_A72_CANDIDATE_INSTALL_ENTRY.test_verified",
+          "status": "passed"
+        },
+        {
+          "node": "test_A72_CANDIDATE_INSTALL_ENTRY.test_modified",
+          "status": "passed"
+        },
+        {
+          "node": "test_A72_CANDIDATE_INSTALL_ENTRY.test_syntax",
+          "status": "passed"
+        },
+        {
+          "node": "test_A72_CANDIDATE_INSTALL_ENTRY.test_unpinned",
+          "status": "passed"
+        },
+        {
+          "node": "test_A72_CANDIDATE_INSTALL_ENTRY.test_symlink",
+          "status": "passed"
+        },
+        {
+          "node": "test_A72_CANDIDATE_INSTALL_ENTRY.test_traversal",
+          "status": "passed"
+        },
+        {
+          "node": "rawlsing_next.tests.test_universal_source_projection.test_s3_exact_respondent_occasion_value_tuples_and_repeated_consumer",
+          "status": "passed"
+        },
+        {
+          "node": "rawlsing_next.tests.test_universal_source_projection.test_s3_varied_respondent_and_occasion_counts",
+          "status": "passed"
+        },
+        {
+          "node": "rawlsing_next.tests.test_universal_source_projection.test_s3_row_permutation_conserves_tuples_with_matching_mapping",
+          "status": "passed"
+        },
+        {
+          "node": "rawlsing_next.tests.test_universal_source_projection.test_s3_missingness_preserves_state_and_does_not_invent_support",
+          "status": "passed"
+        },
+        {
+          "node": "rawlsing_next.tests.test_universal_source_projection.test_s3_equal_values_at_different_occasions_are_distinct",
+          "status": "passed"
+        },
+        {
+          "node": "rawlsing_next.tests.test_universal_source_projection.test_s3_different_column_labels_do_not_change_tuples",
+          "status": "passed"
+        },
+        {
+          "node": "rawlsing_next.tests.test_universal_source_projection.test_s1_rectangular_scalar_remains_supported",
+          "status": "passed"
+        },
+        {
+          "node": "rawlsing_next.tests.test_universal_source_projection.test_s2_separate_units_are_refused_not_pooled",
+          "status": "passed"
+        },
+        {
+          "node": "rawlsing_next.tests.test_universal_source_projection.test_mr_rank_and_form_topology_fields_are_preserved",
+          "status": "passed"
+        },
+        {
+          "node": "rawlsing_next.tests.test_universal_source_projection.test_unadministered_rule_is_held_not_projected",
+          "status": "passed"
+        },
+        {
+          "node": "rawlsing_next.tests.test_universal_source_projection.test_wrong_duplicate_and_ambiguous_maps_refuse_before_c11",
+          "status": "passed"
+        },
+        {
+          "node": "rawlsing_next.tests.test_universal_source_projection.test_mutation_flips_same_repeated_assertion_and_fresh_process_restores",
+          "status": "passed"
+        },
+        {
+          "node": "rawlsing_next.tests.test_universal_source_projection.test_scalar_form_across_multiple_occasions_is_refused_not_collapsed",
+          "status": "passed"
+        },
+        {
+          "node": "rawlsing_next.tests.test_universal_source_projection.test_duplicate_and_unmapped_occurrence_maps_fail_closed",
+          "status": "passed"
+        },
+        {
+          "node": "rawlsing_next.tests.test_universal_source_projection.test_duplicate_respondent_key_mapping_fails_closed",
+          "status": "passed"
+        },
+        {
+          "node": "rawlsing_next.tests.test_universal_source_projection.test_r02v_prospective_domain_exact_tuples_permuted_and_alternative_labels",
+          "status": "passed"
+        },
+        {
+          "node": "rawlsing_next.tests.test_universal_source_projection.test_r02v_prospective_domain_catches_omission_remap_and_value_fault",
+          "status": "passed"
+        },
+        {
+          "node": "rawlsing_next.tests.test_universal_source_projection.test_r02v_missingness_is_typed_and_resolvable",
+          "status": "passed"
+        },
+        {
+          "node": "rawlsing_next.tests.test_universal_source_projection.test_r02v_envelope_preserves_raw_declaration_and_binds_occurrence",
+          "status": "passed"
+        },
+        {
+          "node": "rawlsing_next.tests.test_universal_source_projection.test_r02v_s1_scalar_and_s2_separate_unit_positives",
+          "status": "passed"
+        },
+        {
+          "node": "rawlsing_next.tests.test_universal_source_projection.test_r02v_incomplete_order_fields_do_not_fabricate_support",
+          "status": "passed"
+        },
+        {
+          "node": "rawlsing_next.tests.test_universal_source_projection.test_r02v_normalized_duplicate_respondent_key_is_refused",
+          "status": "passed"
+        },
+        {
+          "node": "rawlsing_next.tests.test_universal_source_projection.test_r02v_ambiguous_normalized_source_key_is_refused",
+          "status": "passed"
+        },
+        {
+          "node": "rawlsing_next.tests.test_universal_source_projection.test_r02v_mr_rank_admin_are_consumed_at_their_topology",
+          "status": "passed"
+        },
+        {
+          "node": "rawlsing_next.tests.test_universal_source_projection.test_r02v_normalized_collisions_refuse_before_c11",
+          "status": "passed"
+        },
+        {
+          "node": "rawlsing_next.tests.test_universal_source_projection.test_r02v_normalized_near_positive_controls",
+          "status": "passed"
+        },
+        {
+          "node": "rawlsing_next.tests.test_universal_source_projection.test_r2v_r2_original_collision_mappings_refuse_before_c11",
+          "status": "passed"
+        },
+        {
+          "node": "rawlsing_next.tests.test_universal_source_projection.test_r2v_r2_normalized_admission_uniqueness_matrix",
+          "status": "passed"
+        },
+        {
+          "node": "rawlsing_next.tests.test_universal_source_projection.test_r2v_r2_mixed_numeric_string_identities_conserve_tuples_and_domain",
+          "status": "passed"
+        },
+        {
+          "node": "rawlsing_next.tests.test_universal_source_projection.test_r2v_r2_source_domain_faults_same_assertion_and_fresh_restore",
+          "status": "passed"
+        },
+        {
+          "node": "rawlsing_next.tests.test_universal_source_projection.test_r2v_r2_scalar_and_separate_unit_positives_retained",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "installed_batch_01",
+      "files": 28,
+      "elapsed_seconds": 165.095,
+      "returncode": 0,
+      "counts": {
+        "passed": 92,
+        "skipped": 0,
+        "failed": 0,
+        "error": 0
+      },
+      "command": [
+        "/private/tmp/native_union_a109_env/bin/python",
+        "-I",
+        "-B",
+        "/var/folders/78/60jhm3cd26vfr4mp4kvwk2840000gn/T/opencode/a109_installed_driver.py",
+        "/private/tmp/a109_installed_suite_clean/batch_01.xml",
+        "test_B101_QUANTITATIVE_PROOF_REPLAY.py",
+        "test_B105_PARTIAL_QUANTITATIVE_LAWS.py",
+        "test_B112_QUANTITATIVE_SCOPE_QUOTIENT.py",
+        "test_B117_HYBRID_ASSESSMENT_RECEIPTS.py",
+        "test_B121_RETROSPECTIVE_INQUIRY.py",
+        "test_B80_COMPOSITION_DISCOVERY.py",
+        "test_B84_ATTEMPT_POLICY_REPLAY.py",
+        "test_B88_JOINT_CONTEXT_CONCLUSIONS.py",
+        "test_B92_FIXED_DENOMINATOR_FEASIBILITY.py",
+        "test_B96_FIXED_ASSESSMENT_RECEIPTS.py",
+        "test_B70_EXCLUSION_CERTIFICATES.py",
+        "test_B126_SEMANTIC_CONTINUATION.py",
+        "test_B126_SEMANTIC_STUDY_METHOD.py",
+        "test_B130_RIVAL_GEOMETRY.py",
+        "test_B134_SEMANTIC_ACQUISITION.py",
+        "test_C120_FORMATION_LIFECYCLE.py",
+        "test_C125_COMPOUND_REASSESSMENT.py",
+        "test_C129_FORWARD_PROFILE_STAFFING.py",
+        "test_C105_CORRELATED_ACCESS.py",
+        "test_C109_EMPIRICAL_REGENERATION.py",
+        "test_C102_RETAINED_ACQUISITION.py",
+        "test_C94_SITUATED_REPRODUCTION.py",
+        "test_D27_I07_SCOPE_ECONOMY.py",
+        "test_actual_history_recipient.py",
+        "test_A85_COMPLETE_RIVAL_OWNER.py",
+        "test_D43_ACTUAL_COHORT_CONTINUATION.py",
+        "test_C98_NATIVE_SITUATED_RETAINED_FAMILY.py",
+        "test_A75_INSTALLED_DISTRIBUTION.py"
+      ],
+      "log": "/private/tmp/a109_installed_suite_clean/batch_01.log",
+      "xml": "/private/tmp/a109_installed_suite_clean/batch_01.xml",
+      "cases": [
+        {
+          "node": "test_B101_QUANTITATIVE_PROOF_REPLAY.test_quantitative_contingent_and_settled_receipts",
+          "status": "passed"
+        },
+        {
+          "node": "test_B101_QUANTITATIVE_PROOF_REPLAY.test_selected_policy_without_search_or_feasibility",
+          "status": "passed"
+        },
+        {
+          "node": "test_B101_QUANTITATIVE_PROOF_REPLAY.test_policy_receipt_tampering",
+          "status": "passed"
+        },
+        {
+          "node": "test_B105_PARTIAL_QUANTITATIVE_LAWS.test_partial_context_and_exposure_matches_direct_complete_rows",
+          "status": "passed"
+        },
+        {
+          "node": "test_B105_PARTIAL_QUANTITATIVE_LAWS.test_undefined_and_defined_assignments_are_not_merged",
+          "status": "passed"
+        },
+        {
+          "node": "test_B105_PARTIAL_QUANTITATIVE_LAWS.test_large_outcome_unknown_stays_analytic_and_large_context_holds",
+          "status": "passed"
+        },
+        {
+          "node": "test_B105_PARTIAL_QUANTITATIVE_LAWS.test_caps_do_not_certify_unvisited_exclusions",
+          "status": "passed"
+        },
+        {
+          "node": "test_B112_QUANTITATIVE_SCOPE_QUOTIENT.test_trillion_irrelevant_context_exact_universal_proof",
+          "status": "passed"
+        },
+        {
+          "node": "test_B112_QUANTITATIVE_SCOPE_QUOTIENT.test_quotient_labels_equal_raw_with_relevant_context_and_outcome_unknowns",
+          "status": "passed"
+        },
+        {
+          "node": "test_B112_QUANTITATIVE_SCOPE_QUOTIENT.test_scope_relevant_unknown_keeps_caps_and_identity",
+          "status": "passed"
+        },
+        {
+          "node": "test_B117_HYBRID_ASSESSMENT_RECEIPTS.test_analytic_only_and_evidence_identity",
+          "status": "passed"
+        },
+        {
+          "node": "test_B117_HYBRID_ASSESSMENT_RECEIPTS.test_mixed_contingency_and_universal_replay",
+          "status": "passed"
+        },
+        {
+          "node": "test_B117_HYBRID_ASSESSMENT_RECEIPTS.test_direct_witness_and_held_are_not_exclusion",
+          "status": "passed"
+        },
+        {
+          "node": "test_B121_RETROSPECTIVE_INQUIRY.test_retrospective_support_and_adverse_reveal_conserved",
+          "status": "passed"
+        },
+        {
+          "node": "test_B121_RETROSPECTIVE_INQUIRY.test_failed_simulated_response_spends_right_without_changing_truth",
+          "status": "passed"
+        },
+        {
+          "node": "test_B121_RETROSPECTIVE_INQUIRY.test_large_count_zero_cost_and_invalid_withholding",
+          "status": "passed"
+        },
+        {
+          "node": "test_B121_RETROSPECTIVE_INQUIRY.test_exact_actual_retained_retrospective_inquiry",
+          "status": "passed"
+        },
+        {
+          "node": "test_B80_COMPOSITION_DISCOVERY.test_joint_context_explains_reversal_without_unary_signal",
+          "status": "passed"
+        },
+        {
+          "node": "test_B80_COMPOSITION_DISCOVERY.test_adverse_held_block_does_not_change_training_nomination",
+          "status": "passed"
+        },
+        {
+          "node": "test_B80_COMPOSITION_DISCOVERY.test_missing_context_not_complete_case_selection",
+          "status": "passed"
+        },
+        {
+          "node": "test_B80_COMPOSITION_DISCOVERY.test_interleaved_scope_cap_and_work_hold",
+          "status": "passed"
+        },
+        {
+          "node": "test_B80_COMPOSITION_DISCOVERY.test_unseen_held_support_explicit",
+          "status": "passed"
+        },
+        {
+          "node": "test_B84_ATTEMPT_POLICY_REPLAY.test_replay_without_search_or_original_successor",
+          "status": "passed"
+        },
+        {
+          "node": "test_B84_ATTEMPT_POLICY_REPLAY.test_answer_cover_cost_and_attempt_rights_tampering",
+          "status": "passed"
+        },
+        {
+          "node": "test_B84_ATTEMPT_POLICY_REPLAY.test_digest_binds_eligible_frame_and_success_premise",
+          "status": "passed"
+        },
+        {
+          "node": "test_B84_ATTEMPT_POLICY_REPLAY.test_nonresponse_cannot_certify_unproved_policy",
+          "status": "passed"
+        },
+        {
+          "node": "test_B84_ATTEMPT_POLICY_REPLAY.test_undefined_decision_not_defined_certificate",
+          "status": "passed"
+        },
+        {
+          "node": "test_B88_JOINT_CONTEXT_CONCLUSIONS.test_individually_possible_jointly_impossible_local_changes",
+          "status": "passed"
+        },
+        {
+          "node": "test_B88_JOINT_CONTEXT_CONCLUSIONS.test_matches_explicit_completions_for_context_and_outcome_unknowns",
+          "status": "passed"
+        },
+        {
+          "node": "test_B88_JOINT_CONTEXT_CONCLUSIONS.test_undefined_is_attainable_not_zero",
+          "status": "passed"
+        },
+        {
+          "node": "test_B88_JOINT_CONTEXT_CONCLUSIONS.test_large_complete_counts_no_expansion_and_caps_hold",
+          "status": "passed"
+        },
+        {
+          "node": "test_B92_FIXED_DENOMINATOR_FEASIBILITY.test_exact_sign_vectors_against_enumeration",
+          "status": "passed"
+        },
+        {
+          "node": "test_B92_FIXED_DENOMINATOR_FEASIBILITY.test_trillion_counts_with_one_shared_unknown_cell",
+          "status": "passed"
+        },
+        {
+          "node": "test_B92_FIXED_DENOMINATOR_FEASIBILITY.test_undefined_and_holds_are_distinct",
+          "status": "passed"
+        },
+        {
+          "node": "test_B92_FIXED_DENOMINATOR_FEASIBILITY.test_certificate_and_witness_forgery",
+          "status": "passed"
+        },
+        {
+          "node": "test_B92_FIXED_DENOMINATOR_FEASIBILITY.test_generic_box_replay_on_small_integer_grid",
+          "status": "passed"
+        },
+        {
+          "node": "test_B96_FIXED_ASSESSMENT_RECEIPTS.test_stable_variable_identity_under_row_permutation_and_splitting",
+          "status": "passed"
+        },
+        {
+          "node": "test_B96_FIXED_ASSESSMENT_RECEIPTS.test_contingent_and_impossible_receipts_replay_without_search",
+          "status": "passed"
+        },
+        {
+          "node": "test_B96_FIXED_ASSESSMENT_RECEIPTS.test_contingent_needs_opposing_witness_and_exact_problem",
+          "status": "passed"
+        },
+        {
+          "node": "test_B96_FIXED_ASSESSMENT_RECEIPTS.test_necessary_and_held_distinct",
+          "status": "passed"
+        },
+        {
+          "node": "test_B70_EXCLUSION_CERTIFICATES.test_trillion_exact_certificate_and_mutations",
+          "status": "passed"
+        },
+        {
+          "node": "test_B70_EXCLUSION_CERTIFICATES.test_all_small_conclusions",
+          "status": "passed"
+        },
+        {
+          "node": "test_B70_EXCLUSION_CERTIFICATES.test_caps_and_invalid_certificate",
+          "status": "passed"
+        },
+        {
+          "node": "test_B126_SEMANTIC_CONTINUATION.test_symbolic_matches_nominal_concrete_all_counts",
+          "status": "passed"
+        },
+        {
+          "node": "test_B126_SEMANTIC_CONTINUATION.test_real_retained_semantic_cycle_and_resistance",
+          "status": "passed"
+        },
+        {
+          "node": "test_B126_SEMANTIC_CONTINUATION.test_model_cannot_mutate_study",
+          "status": "passed"
+        },
+        {
+          "node": "test_B126_SEMANTIC_STUDY_METHOD.test_actual_study_semantic_science_method_and_revocation",
+          "status": "passed"
+        },
+        {
+          "node": "test_B130_RIVAL_GEOMETRY.test_geometry_exclusive_overlap_equivalence_support",
+          "status": "passed"
+        },
+        {
+          "node": "test_B130_RIVAL_GEOMETRY.test_actual_retained_rival_geometry_and_discriminating_observation",
+          "status": "passed"
+        },
+        {
+          "node": "test_B134_SEMANTIC_ACQUISITION.test_acquisition_failure_conserves_budget_and_prior_evidence[returned_refused]",
+          "status": "passed"
+        },
+        {
+          "node": "test_B134_SEMANTIC_ACQUISITION.test_acquisition_failure_conserves_budget_and_prior_evidence[unreturned]",
+          "status": "passed"
+        },
+        {
+          "node": "test_C120_FORMATION_LIFECYCLE.test_collective_emergence_and_departure_are_operative_and_conserved",
+          "status": "passed"
+        },
+        {
+          "node": "test_C120_FORMATION_LIFECYCLE.test_lifecycle_refuses_unaccounted_need_and_new_controller",
+          "status": "passed"
+        },
+        {
+          "node": "test_C120_FORMATION_LIFECYCLE.test_formation_trigger_is_not_enacted_by_assertion",
+          "status": "passed"
+        },
+        {
+          "node": "test_C125_COMPOUND_REASSESSMENT.test_actual_same_material_conjectures_additive_empirical_reassessment",
+          "status": "passed"
+        },
+        {
+          "node": "test_C129_FORWARD_PROFILE_STAFFING.test_history_qualification_not_erased_by_current_profile_support",
+          "status": "passed"
+        },
+        {
+          "node": "test_C105_CORRELATED_ACCESS.test_correlated_grants_guarantee_disjunction_not_individual_outcomes",
+          "status": "passed"
+        },
+        {
+          "node": "test_C105_CORRELATED_ACCESS.test_empirical_access_correlation_and_exact_join",
+          "status": "passed"
+        },
+        {
+          "node": "test_C105_CORRELATED_ACCESS.test_factored_discrimination_matches_exhaustive_oracle",
+          "status": "passed"
+        },
+        {
+          "node": "test_C109_EMPIRICAL_REGENERATION.test_additive_evidence_preserves_multiplicity_frame_and_meaning",
+          "status": "passed"
+        },
+        {
+          "node": "test_C109_EMPIRICAL_REGENERATION.test_every_nonempty_empirical_law_subset_conserves_exact_support",
+          "status": "passed"
+        },
+        {
+          "node": "test_C109_EMPIRICAL_REGENERATION.test_receipt_conditioned_cubes_contract_exactly_not_by_law_index",
+          "status": "passed"
+        },
+        {
+          "node": "test_C109_EMPIRICAL_REGENERATION.test_composed_additive_empirical_revision_and_receipt_readmission",
+          "status": "passed"
+        },
+        {
+          "node": "test_C102_RETAINED_ACQUISITION.test_actual_c102_discriminant_acquires_revises_and_reenters",
+          "status": "passed"
+        },
+        {
+          "node": "test_C102_RETAINED_ACQUISITION.test_actual_c102_retained_offer_without_fresh_issue",
+          "status": "passed"
+        },
+        {
+          "node": "test_C102_RETAINED_ACQUISITION.test_actual_c102_issuer_partial_failure_and_mutation_custody",
+          "status": "passed"
+        },
+        {
+          "node": "test_C102_RETAINED_ACQUISITION.test_actual_c80_custody_partial_failure_and_issuer_mutation",
+          "status": "passed"
+        },
+        {
+          "node": "test_C94_SITUATED_REPRODUCTION.test_reproductive_course_and_conflict_derivation",
+          "status": "passed"
+        },
+        {
+          "node": "test_C94_SITUATED_REPRODUCTION.test_absent_course_not_silently_discarded_or_authorized",
+          "status": "passed"
+        },
+        {
+          "node": "test_C94_SITUATED_REPRODUCTION.test_actual_horizon_receives_derived_nonempty_claims",
+          "status": "passed"
+        },
+        {
+          "node": "test_C94_SITUATED_REPRODUCTION.test_repeated_care_provider_continuity_changes_the_course_inventory",
+          "status": "passed"
+        },
+        {
+          "node": "test_D27_I07_SCOPE_ECONOMY.test_actual_resolver_identity_and_refusals",
+          "status": "passed"
+        },
+        {
+          "node": "test_D27_I07_SCOPE_ECONOMY.test_material_integrity",
+          "status": "passed"
+        },
+        {
+          "node": "test_D27_I07_SCOPE_ECONOMY.test_batch_matches_single_owner[1]",
+          "status": "passed"
+        },
+        {
+          "node": "test_D27_I07_SCOPE_ECONOMY.test_batch_matches_single_owner[2]",
+          "status": "passed"
+        },
+        {
+          "node": "test_D27_I07_SCOPE_ECONOMY.test_batch_matches_single_owner[8]",
+          "status": "passed"
+        },
+        {
+          "node": "test_D27_I07_SCOPE_ECONOMY.test_batch_matches_single_owner[32]",
+          "status": "passed"
+        },
+        {
+          "node": "test_D27_I07_SCOPE_ECONOMY.test_scope_shapes_and_no_cross_request_index",
+          "status": "passed"
+        },
+        {
+          "node": "test_D27_I07_SCOPE_ECONOMY.test_scope_material_work_eliminated",
+          "status": "passed"
+        },
+        {
+          "node": "test_actual_history_recipient.test_history_recipient_actual[ALIGNED]",
+          "status": "passed"
+        },
+        {
+          "node": "test_actual_history_recipient.test_history_recipient_actual[OPPOSED]",
+          "status": "passed"
+        },
+        {
+          "node": "test_A85_COMPLETE_RIVAL_OWNER.test_complete_rival_owner_and_receipt",
+          "status": "passed"
+        },
+        {
+          "node": "test_D43_ACTUAL_COHORT_CONTINUATION.test_actual_cold_cohort_acquisition_consequence[ALIGNED-expected0]",
+          "status": "passed"
+        },
+        {
+          "node": "test_D43_ACTUAL_COHORT_CONTINUATION.test_actual_cold_cohort_acquisition_consequence[OPPOSED-expected1]",
+          "status": "passed"
+        },
+        {
+          "node": "test_C98_NATIVE_SITUATED_RETAINED_FAMILY.test_actual_retained_situated_family",
+          "status": "passed"
+        },
+        {
+          "node": "test_A75_INSTALLED_DISTRIBUTION.test_exact_inventory",
+          "status": "passed"
+        },
+        {
+          "node": "test_A75_INSTALLED_DISTRIBUTION.test_changed_installed_source",
+          "status": "passed"
+        },
+        {
+          "node": "test_A75_INSTALLED_DISTRIBUTION.test_wrong_inventory[entry.py,,\\n]",
+          "status": "passed"
+        },
+        {
+          "node": "test_A75_INSTALLED_DISTRIBUTION.test_wrong_inventory[entry.py,,\\nmastra/core.py,,\\nrawlsing_next/native.py,,\\nz3.py,,\\n]",
+          "status": "passed"
+        },
+        {
+          "node": "test_A75_INSTALLED_DISTRIBUTION.test_wrong_inventory[entry.py,,\\nentry.py,,\\nmastra/core.py,,\\nrawlsing_next/native.py,,\\n]",
+          "status": "passed"
+        },
+        {
+          "node": "test_A75_INSTALLED_DISTRIBUTION.test_wrong_version",
+          "status": "passed"
+        },
+        {
+          "node": "test_A75_INSTALLED_DISTRIBUTION.test_no_historical_baseline_in_installed_inventory",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "installed_batch_02",
+      "files": 28,
+      "elapsed_seconds": 327.329,
+      "returncode": 0,
+      "counts": {
+        "passed": 94,
+        "skipped": 0,
+        "failed": 0,
+        "error": 0
+      },
+      "command": [
+        "/private/tmp/native_union_a109_env/bin/python",
+        "-I",
+        "-B",
+        "/var/folders/78/60jhm3cd26vfr4mp4kvwk2840000gn/T/opencode/a109_installed_driver.py",
+        "/private/tmp/a109_installed_suite_clean/batch_02.xml",
+        "test_B102_PROOF_WIRE.py",
+        "test_B106_PARTIAL_QUANTITATIVE_POLICY.py",
+        "test_B113_SCOPE_QUOTIENT_POLICY.py",
+        "test_B118_CERTIFIED_POLICY_CONTINUATION.py",
+        "test_B122_CONTINUING_INQUIRY_CHAIN.py",
+        "test_B81_PARTIAL_CONTEXT_TRANSFER.py",
+        "test_B85_RETAINED_CONTEXT_TRANSFER.py",
+        "test_B89_REFINEMENT_RIVALS.py",
+        "test_B93_REFINEMENT_ASSESSMENT.py",
+        "test_B97_RETAINED_PROOF_RECEPTION.py",
+        "test_B124_ACTUAL_STUDY_ENTRYPOINTS.py",
+        "test_C112_CONDITIONAL_ENTRY.py",
+        "test_B127_POSITIVE_RETAINED_SCIENCE.py",
+        "test_B131_HIGHER_ORDER_DISCOVERY.py",
+        "test_B135_FROZEN_MATERIAL_INQUIRY.py",
+        "test_C121_FORMATION_ACCESS.py",
+        "test_C126_RECEIPT_CONDITIONED_RECIPIENT.py",
+        "test_C130_RECIPE_HISTORY.py",
+        "test_C106_ROLE_ACCESS_RELATIONS.py",
+        "test_C110_JOINT_REGENERATION.py",
+        "test_C101R_JOINT_DISTRIBUTION.py",
+        "test_C65_NATIVE_PRIORITY_BYTES.py",
+        "test_A93_PHYSICAL_RDS_PARQUET.py",
+        "test_actual_shared_read.py",
+        "test_A97_LOCAL_SCIENTIFIC_CUSTODY.py",
+        "test_D45_CONSEQUENCE_ACQUISITION.py",
+        "test_D61_ACTUAL_SITUATED_RECIPIENT.py",
+        "rawlsing_next/tests/test_world_conditioned_progressive_service.py"
+      ],
+      "log": "/private/tmp/a109_installed_suite_clean/batch_02.log",
+      "xml": "/private/tmp/a109_installed_suite_clean/batch_02.xml",
+      "cases": [
+        {
+          "node": "test_B102_PROOF_WIRE.test_roundtrip_policy_cross_process",
+          "status": "passed"
+        },
+        {
+          "node": "test_B102_PROOF_WIRE.test_sign_and_quantitative_receipt_roundtrip",
+          "status": "passed"
+        },
+        {
+          "node": "test_B102_PROOF_WIRE.test_wire_refuses_unknown_records_noncanonical_and_inexact",
+          "status": "passed"
+        },
+        {
+          "node": "test_B102_PROOF_WIRE.test_wire_caps",
+          "status": "passed"
+        },
+        {
+          "node": "test_B106_PARTIAL_QUANTITATIVE_POLICY.test_robust_zero_cost_stop_with_unresolved_context_and_exposure",
+          "status": "passed"
+        },
+        {
+          "node": "test_B106_PARTIAL_QUANTITATIVE_POLICY.test_context_measurement_resolves_defined_and_undefined",
+          "status": "passed"
+        },
+        {
+          "node": "test_B106_PARTIAL_QUANTITATIVE_POLICY.test_global_query_cap_and_forged_proof_hold",
+          "status": "passed"
+        },
+        {
+          "node": "test_B113_SCOPE_QUOTIENT_POLICY.test_quotient_policy_proves_zero_cost_with_trillion_irrelevant_cases",
+          "status": "passed"
+        },
+        {
+          "node": "test_B113_SCOPE_QUOTIENT_POLICY.test_policy_measures_relevant_context_not_irrelevant_field",
+          "status": "passed"
+        },
+        {
+          "node": "test_B113_SCOPE_QUOTIENT_POLICY.test_quotient_relevant_allocation_hold_and_mode_binding",
+          "status": "passed"
+        },
+        {
+          "node": "test_B118_CERTIFIED_POLICY_CONTINUATION.test_answer_continuation_matches_each_certified_leaf",
+          "status": "passed"
+        },
+        {
+          "node": "test_B118_CERTIFIED_POLICY_CONTINUATION.test_failed_response_conserved_without_guarantee",
+          "status": "passed"
+        },
+        {
+          "node": "test_B118_CERTIFIED_POLICY_CONTINUATION.test_zero_cost_leaf_and_forged_certificate",
+          "status": "passed"
+        },
+        {
+          "node": "test_B118_CERTIFIED_POLICY_CONTINUATION.test_multistep_answer_history_and_early_stop",
+          "status": "passed"
+        },
+        {
+          "node": "test_B122_CONTINUING_INQUIRY_CHAIN.test_two_replans_three_measurements_conserve_chain_and_wire",
+          "status": "passed"
+        },
+        {
+          "node": "test_B122_CONTINUING_INQUIRY_CHAIN.test_breach_and_tampered_lineage_refused",
+          "status": "passed"
+        },
+        {
+          "node": "test_B122_CONTINUING_INQUIRY_CHAIN.test_new_stage_cannot_reuse_old_proof_or_reorder_history",
+          "status": "passed"
+        },
+        {
+          "node": "test_B81_PARTIAL_CONTEXT_TRANSFER.test_unknown_context_and_exposure_exact_joint_allocations",
+          "status": "passed"
+        },
+        {
+          "node": "test_B81_PARTIAL_CONTEXT_TRANSFER.test_possible_undefined_is_not_excluded",
+          "status": "passed"
+        },
+        {
+          "node": "test_B81_PARTIAL_CONTEXT_TRANSFER.test_analytic_outcome_unknowns_do_not_expand_trillion_cases",
+          "status": "passed"
+        },
+        {
+          "node": "test_B81_PARTIAL_CONTEXT_TRANSFER.test_large_unknown_context_cap_is_hold",
+          "status": "passed"
+        },
+        {
+          "node": "test_B81_PARTIAL_CONTEXT_TRANSFER.test_robust_composition_result_when_membership_complete",
+          "status": "passed"
+        },
+        {
+          "node": "test_B85_RETAINED_CONTEXT_TRANSFER.test_bijective_alignment_preserves_counts_and_relational_contrast",
+          "status": "passed"
+        },
+        {
+          "node": "test_B85_RETAINED_CONTEXT_TRANSFER.test_no_silent_alias_unmapped_or_partial_case",
+          "status": "passed"
+        },
+        {
+          "node": "test_B85_RETAINED_CONTEXT_TRANSFER.test_exact_actual_retained_contextual_batch",
+          "status": "passed"
+        },
+        {
+          "node": "test_B89_REFINEMENT_RIVALS.test_whole_law_rivals_and_valid_parent_coexist",
+          "status": "passed"
+        },
+        {
+          "node": "test_B89_REFINEMENT_RIVALS.test_unknown_counts_joint_not_posthoc_reselection",
+          "status": "passed"
+        },
+        {
+          "node": "test_B89_REFINEMENT_RIVALS.test_caps_alias_and_atomic_whole_law",
+          "status": "passed"
+        },
+        {
+          "node": "test_B89_REFINEMENT_RIVALS.test_changed_grammar_and_training_pair_refused",
+          "status": "passed"
+        },
+        {
+          "node": "test_B93_REFINEMENT_ASSESSMENT.test_trillion_unresolved_outcomes_robust_stop_and_replay",
+          "status": "passed"
+        },
+        {
+          "node": "test_B93_REFINEMENT_ASSESSMENT.test_auto_fallback_only_for_unknown_nonoutcome_roles",
+          "status": "passed"
+        },
+        {
+          "node": "test_B93_REFINEMENT_ASSESSMENT.test_fixed_adaptive_and_checker_preserve_joint_refinement_labels",
+          "status": "passed"
+        },
+        {
+          "node": "test_B93_REFINEMENT_ASSESSMENT.test_method_and_cap_premises_bound_even_if_verdict_matches",
+          "status": "passed"
+        },
+        {
+          "node": "test_B97_RETAINED_PROOF_RECEPTION.test_complete_refinement_proof_replay_without_search",
+          "status": "passed"
+        },
+        {
+          "node": "test_B97_RETAINED_PROOF_RECEPTION.test_changed_evidence_even_when_compiled_problem_matches",
+          "status": "passed"
+        },
+        {
+          "node": "test_B97_RETAINED_PROOF_RECEPTION.test_adverse_and_limits_and_declared_training_reuse",
+          "status": "passed"
+        },
+        {
+          "node": "test_B97_RETAINED_PROOF_RECEPTION.test_exact_actual_retained_proof_reception",
+          "status": "passed"
+        },
+        {
+          "node": "test_B124_ACTUAL_STUDY_ENTRYPOINTS.test_actual_study_owner_exposes_b124_entrypoints",
+          "status": "passed"
+        },
+        {
+          "node": "test_C112_CONDITIONAL_ENTRY.test_valid_claim_reaches_owner_and_preserves_material_hold",
+          "status": "passed"
+        },
+        {
+          "node": "test_C112_CONDITIONAL_ENTRY.test_invalid_claim_or_query_refused_before_owner[change0]",
+          "status": "passed"
+        },
+        {
+          "node": "test_C112_CONDITIONAL_ENTRY.test_invalid_claim_or_query_refused_before_owner[change1]",
+          "status": "passed"
+        },
+        {
+          "node": "test_C112_CONDITIONAL_ENTRY.test_invalid_claim_or_query_refused_before_owner[change2]",
+          "status": "passed"
+        },
+        {
+          "node": "test_C112_CONDITIONAL_ENTRY.test_invalid_claim_or_query_refused_before_owner[change3]",
+          "status": "passed"
+        },
+        {
+          "node": "test_C112_CONDITIONAL_ENTRY.test_invalid_claim_or_query_refused_before_owner[change4]",
+          "status": "passed"
+        },
+        {
+          "node": "test_C112_CONDITIONAL_ENTRY.test_invalid_claim_or_query_refused_before_owner[change5]",
+          "status": "passed"
+        },
+        {
+          "node": "test_C112_CONDITIONAL_ENTRY.test_invalid_claim_or_query_refused_before_owner[change6]",
+          "status": "passed"
+        },
+        {
+          "node": "test_C112_CONDITIONAL_ENTRY.test_revoked_query_refused_before_owner",
+          "status": "passed"
+        },
+        {
+          "node": "test_B127_POSITIVE_RETAINED_SCIENCE.test_forced_positive_retained_refinement_and_adverse_validation",
+          "status": "passed"
+        },
+        {
+          "node": "test_B127_POSITIVE_RETAINED_SCIENCE.test_forced_verified_calibration_and_nonempty_retrospective",
+          "status": "passed"
+        },
+        {
+          "node": "test_B131_HIGHER_ORDER_DISCOVERY.test_actual_retained_parity_faces_autonomous_discovery",
+          "status": "passed"
+        },
+        {
+          "node": "test_B135_FROZEN_MATERIAL_INQUIRY.test_actual_reopened_science_and_independent_material_challenge",
+          "status": "passed"
+        },
+        {
+          "node": "test_C121_FORMATION_ACCESS.test_shared_role_laws_never_split_grants_and_unknown_remains",
+          "status": "passed"
+        },
+        {
+          "node": "test_C121_FORMATION_ACCESS.test_evidence_resolves_roles_without_new_activity_or_material_mutation",
+          "status": "passed"
+        },
+        {
+          "node": "test_C121_FORMATION_ACCESS.test_hypothetical_denial_conserved_even_with_empty_schedule",
+          "status": "passed"
+        },
+        {
+          "node": "test_C126_RECEIPT_CONDITIONED_RECIPIENT.test_same_claim_different_staffed_course_and_carried_denial",
+          "status": "passed"
+        },
+        {
+          "node": "test_C126_RECEIPT_CONDITIONED_RECIPIENT.test_exhaustive_partial_cube_oracle",
+          "status": "passed"
+        },
+        {
+          "node": "test_C126_RECEIPT_CONDITIONED_RECIPIENT.test_forged_scope_staffed_schedule_and_unknown_refused",
+          "status": "passed"
+        },
+        {
+          "node": "test_C130_RECIPE_HISTORY.test_earlier_contradiction_and_unsearched_not_erased_by_later_compatible",
+          "status": "passed"
+        },
+        {
+          "node": "test_C106_ROLE_ACCESS_RELATIONS.test_role_relation_provenance_digest_covers_root_and_optional_batch",
+          "status": "passed"
+        },
+        {
+          "node": "test_C106_ROLE_ACCESS_RELATIONS.test_shared_role_receipt_projects_correlated_activity_grants_across_cases",
+          "status": "passed"
+        },
+        {
+          "node": "test_C106_ROLE_ACCESS_RELATIONS.test_conjunctive_denial_does_not_identify_denied_role",
+          "status": "passed"
+        },
+        {
+          "node": "test_C106_ROLE_ACCESS_RELATIONS.test_factored_role_projection_matches_independent_full_cell_oracle",
+          "status": "passed"
+        },
+        {
+          "node": "test_C106_ROLE_ACCESS_RELATIONS.test_composed_c95_revision_rebuilds_actual_situated_root",
+          "status": "passed"
+        },
+        {
+          "node": "test_C110_JOINT_REGENERATION.test_transport_conserves_every_receipt_or_explicitly_discharges_it",
+          "status": "passed"
+        },
+        {
+          "node": "test_C110_JOINT_REGENERATION.test_projection_preserves_shared_scope_grants_and_semantic_law_identity",
+          "status": "passed"
+        },
+        {
+          "node": "test_C110_JOINT_REGENERATION.test_exact_projection_oracle_over_all_law_subsets_and_resolutions",
+          "status": "passed"
+        },
+        {
+          "node": "test_C101R_JOINT_DISTRIBUTION.test_joint_distribution_preserves_competition_shared_cost_and_bearer_burdens",
+          "status": "passed"
+        },
+        {
+          "node": "test_C101R_JOINT_DISTRIBUTION.test_unknown_access_retained_as_contingent_not_known_or_zero",
+          "status": "passed"
+        },
+        {
+          "node": "test_C65_NATIVE_PRIORITY_BYTES.test_exact_manifest_bytes_are_parsed_despite_path_replacement",
+          "status": "passed"
+        },
+        {
+          "node": "test_C65_NATIVE_PRIORITY_BYTES.test_retained_frame_and_native_integer_identity_are_not_mutable_or_rounded",
+          "status": "passed"
+        },
+        {
+          "node": "test_C65_NATIVE_PRIORITY_BYTES.test_mutating_returned_frame_cannot_rewrite_pinned_evidence",
+          "status": "passed"
+        },
+        {
+          "node": "test_C65_NATIVE_PRIORITY_BYTES.test_generated_actual_csv_stata_excel_context_preserves_independent_scopes",
+          "status": "passed"
+        },
+        {
+          "node": "test_C65_NATIVE_PRIORITY_BYTES.test_duplicate_manifest_and_projection_are_not_silently_collapsed",
+          "status": "passed"
+        },
+        {
+          "node": "test_C65_NATIVE_PRIORITY_BYTES.test_rds_verified_temporary_operand_and_cleanup_controlled_decoder",
+          "status": "passed"
+        },
+        {
+          "node": "test_A93_PHYSICAL_RDS_PARQUET.test_actual_generated_rds_cold_read_through_native_pack",
+          "status": "passed"
+        },
+        {
+          "node": "test_A93_PHYSICAL_RDS_PARQUET.test_actual_parquet_direct_estate_cold_read_and_live_authority",
+          "status": "passed"
+        },
+        {
+          "node": "test_actual_shared_read.test_actual_shared_read_parity[ALIGNED]",
+          "status": "passed"
+        },
+        {
+          "node": "test_actual_shared_read.test_actual_shared_read_parity[OPPOSED]",
+          "status": "passed"
+        },
+        {
+          "node": "test_A97_LOCAL_SCIENTIFIC_CUSTODY.test_actual_receive_fresh_retained_and_no_job",
+          "status": "passed"
+        },
+        {
+          "node": "test_A97_LOCAL_SCIENTIFIC_CUSTODY.test_actual_receive_issuer_mutation_restores_local_state_not_external",
+          "status": "passed"
+        },
+        {
+          "node": "test_A97_LOCAL_SCIENTIFIC_CUSTODY.test_actual_receive_issuer_exception_restores_local_and_uncharged_unknown",
+          "status": "passed"
+        },
+        {
+          "node": "test_A97_LOCAL_SCIENTIFIC_CUSTODY.test_actual_receive_failed_learn_restores_and_charges_returned_call",
+          "status": "passed"
+        },
+        {
+          "node": "test_A97_LOCAL_SCIENTIFIC_CUSTODY.test_local_state_restores_nested_aliases_records_and_counters",
+          "status": "passed"
+        },
+        {
+          "node": "test_A97_LOCAL_SCIENTIFIC_CUSTODY.test_local_state_cap_refuses_before_issuer_and_keeps_economy",
+          "status": "passed"
+        },
+        {
+          "node": "test_A97_LOCAL_SCIENTIFIC_CUSTODY.test_actual_study_investigate_postadoption_failure_restores_local_custody",
+          "status": "passed"
+        },
+        {
+          "node": "test_A97_LOCAL_SCIENTIFIC_CUSTODY.test_actual_study_investigate_fresh_retained_and_no_job",
+          "status": "passed"
+        },
+        {
+          "node": "test_D45_CONSEQUENCE_ACQUISITION.test_explicit_consequence_acquisition[ALIGNED-expected0]",
+          "status": "passed"
+        },
+        {
+          "node": "test_D45_CONSEQUENCE_ACQUISITION.test_explicit_consequence_acquisition[OPPOSED-expected1]",
+          "status": "passed"
+        },
+        {
+          "node": "test_D45_CONSEQUENCE_ACQUISITION.test_retained_offer_without_fresh_issue",
+          "status": "passed"
+        },
+        {
+          "node": "test_D45_CONSEQUENCE_ACQUISITION.test_changed_meaning_during_source_job_refused",
+          "status": "passed"
+        },
+        {
+          "node": "test_D61_ACTUAL_SITUATED_RECIPIENT.test_actual_situated_opportunities_reach_both_entrances",
+          "status": "passed"
+        },
+        {
+          "node": "rawlsing_next.tests.test_world_conditioned_progressive_service.test_native_nonparent_consumer_runs_per_prefix_with_both_inputs",
+          "status": "passed"
+        },
+        {
+          "node": "rawlsing_next.tests.test_world_conditioned_progressive_service.test_world_rule_and_prefix_values_change_same_native_assertion",
+          "status": "passed"
+        },
+        {
+          "node": "rawlsing_next.tests.test_world_conditioned_progressive_service.test_revoked_empirical_and_world_dependencies_are_nonproductive_and_restore",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "installed_batch_03",
+      "files": 1,
+      "elapsed_seconds": 882.835,
+      "returncode": 0,
+      "counts": {
+        "passed": 1,
+        "skipped": 0,
+        "failed": 0,
+        "error": 0
+      },
+      "command": [
+        "/private/tmp/native_union_a109_env/bin/python",
+        "-I",
+        "-B",
+        "/var/folders/78/60jhm3cd26vfr4mp4kvwk2840000gn/T/opencode/a109_installed_driver.py",
+        "/private/tmp/a109_installed_suite_clean/batch_03.xml",
+        "test_C127_ACTUAL_CARRIED_RECIPIENT.py"
+      ],
+      "log": "/private/tmp/a109_installed_suite_clean/batch_03.log",
+      "xml": "/private/tmp/a109_installed_suite_clean/batch_03.xml",
+      "cases": [
+        {
+          "node": "test_C127_ACTUAL_CARRIED_RECIPIENT.test_actual_carried_receipt_changes_same_qualified_course_not_source",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "installed_batch_04",
+      "files": 1,
+      "elapsed_seconds": 882.837,
+      "returncode": 0,
+      "counts": {
+        "passed": 1,
+        "skipped": 0,
+        "failed": 0,
+        "error": 0
+      },
+      "command": [
+        "/private/tmp/native_union_a109_env/bin/python",
+        "-I",
+        "-B",
+        "/var/folders/78/60jhm3cd26vfr4mp4kvwk2840000gn/T/opencode/a109_installed_driver.py",
+        "/private/tmp/a109_installed_suite_clean/batch_04.xml",
+        "test_C110_ACTUAL_RETAINED_COURT.py"
+      ],
+      "log": "/private/tmp/a109_installed_suite_clean/batch_04.log",
+      "xml": "/private/tmp/a109_installed_suite_clean/batch_04.xml",
+      "cases": [
+        {
+          "node": "test_C110_ACTUAL_RETAINED_COURT.test_actual_retained_c110_stages_material_access_and_additive_empirical_revision",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "installed_batch_05",
+      "files": 26,
+      "elapsed_seconds": 882.837,
+      "returncode": 0,
+      "counts": {
+        "passed": 96,
+        "skipped": 0,
+        "failed": 0,
+        "error": 0
+      },
+      "command": [
+        "/private/tmp/native_union_a109_env/bin/python",
+        "-I",
+        "-B",
+        "/var/folders/78/60jhm3cd26vfr4mp4kvwk2840000gn/T/opencode/a109_installed_driver.py",
+        "/private/tmp/a109_installed_suite_clean/batch_05.xml",
+        "rawlsing_next/tests/test_pre553_asked_eligible_raw_distribution.py",
+        "test_A94_LEXICAL_ALIGNMENT_ADVERSARIES.py",
+        "test_B103_RETAINED_QUANTITATIVE_PROOFS.py",
+        "test_B110_PARTIAL_ASSESSMENT_RECEIPTS.py",
+        "test_B114_CONSERVATIVE_QUANTITATIVE_BOUNDS.py",
+        "test_B119_CONSERVED_REPLANNING.py",
+        "test_B124_ACTUAL_METHODS_PRODUCT.py",
+        "test_B128_SEMANTIC_BRIDGE.py",
+        "test_B132_RESEARCH_PORTFOLIO.py",
+        "test_B76_RETAINED_RIVAL_RECEPTION.py",
+        "test_B78_COMPOSITION_TRANSFER.py",
+        "test_B82_CONTEXT_INQUIRY.py",
+        "test_B86_FROZEN_CONTEXT_LAWS.py",
+        "test_B90_REFINEMENT_INQUIRY.py",
+        "test_B94_RETAINED_REFINEMENT_CYCLE.py",
+        "test_B98_QUANTITATIVE_RIVALS.py",
+        "test_C100_INTERINSTITUTIONAL_PARTICIPATION.py",
+        "test_C103_CONDITIONAL_COHORT.py",
+        "test_C107_JOINED_ACCESS.py",
+        "test_C113_CONDITIONAL_READ_INTEGRATION.py",
+        "test_C115_BECOMING_FORMATIONS.py",
+        "test_C123_FORMATION_RECIPES.py",
+        "test_C66_NATIVE_IDENTITY.py",
+        "test_C82_NATIVE_HISTORICAL_RECIPIENT.py",
+        "test_D66_ACTUAL_ACCESS_REVISION_RECIPIENT.py",
+        "test_continuing_reentry.py"
+      ],
+      "log": "/private/tmp/a109_installed_suite_clean/batch_05.log",
+      "xml": "/private/tmp/a109_installed_suite_clean/batch_05.xml",
+      "cases": [
+        {
+          "node": "rawlsing_next.tests.test_pre553_asked_eligible_raw_distribution.test_native_i03_counts_all_asked_including_nonanswers_not_never_asked",
+          "status": "passed"
+        },
+        {
+          "node": "rawlsing_next.tests.test_pre553_asked_eligible_raw_distribution.test_asked_but_no_emitted_response_event_remains_held_and_in_denominator",
+          "status": "passed"
+        },
+        {
+          "node": "rawlsing_next.tests.test_pre553_asked_eligible_raw_distribution.test_unknown_routing_does_not_mean_asked_and_does_not_mean_not_asked",
+          "status": "passed"
+        },
+        {
+          "node": "rawlsing_next.tests.test_pre553_asked_eligible_raw_distribution.test_source_code_98_is_not_magically_recoded_as_dk_without_issuer_evidence",
+          "status": "passed"
+        },
+        {
+          "node": "rawlsing_next.tests.test_pre553_asked_eligible_raw_distribution.test_policy_marker_cannot_smuggle_substantive_only_response_domain",
+          "status": "passed"
+        },
+        {
+          "node": "rawlsing_next.tests.test_pre553_asked_eligible_raw_distribution.test_multi_target_native_i03_uses_same_asked_risk_for_a_typed_nonanswer",
+          "status": "passed"
+        },
+        {
+          "node": "rawlsing_next.tests.test_pre553_asked_eligible_raw_distribution.test_helper_rejects_unqualified_non_scalar_and_substantive_collision",
+          "status": "passed"
+        },
+        {
+          "node": "rawlsing_next.tests.test_pre553_asked_eligible_raw_distribution.test_native_source_rule_requires_explicit_codebook_typed_nonanswer_mapping",
+          "status": "passed"
+        },
+        {
+          "node": "rawlsing_next.tests.test_pre553_asked_eligible_raw_distribution.test_all_nonanswer_source_can_have_zero_substantive_domain",
+          "status": "passed"
+        },
+        {
+          "node": "test_A94_LEXICAL_ALIGNMENT_ADVERSARIES.test_multiline_quoted_blank_na_and_huge_integer_conserve_exact_identity",
+          "status": "passed"
+        },
+        {
+          "node": "test_A94_LEXICAL_ALIGNMENT_ADVERSARIES.test_ragged_shifted_and_ambiguous_records_refused[gwid,gwgroupid,tekid\\n1,10\\n-native CSV row width]",
+          "status": "passed"
+        },
+        {
+          "node": "test_A94_LEXICAL_ALIGNMENT_ADVERSARIES.test_ragged_shifted_and_ambiguous_records_refused[gwid,gwgroupid,tekid\\n1,10,5,extra\\n-native CSV row width]",
+          "status": "passed"
+        },
+        {
+          "node": "test_A94_LEXICAL_ALIGNMENT_ADVERSARIES.test_ragged_shifted_and_ambiguous_records_refused[gwid,gwgroupid,tekid\\n1,10,5\\n1,10\\n-native CSV row width]",
+          "status": "passed"
+        },
+        {
+          "node": "test_A94_LEXICAL_ALIGNMENT_ADVERSARIES.test_ragged_shifted_and_ambiguous_records_refused[gwid,gwgroupid,tekid\\n1,10,5\\n   \\n1,10,6\\n-native CSV row width]",
+          "status": "passed"
+        },
+        {
+          "node": "test_A94_LEXICAL_ALIGNMENT_ADVERSARIES.test_ragged_shifted_and_ambiguous_records_refused[gwid,gwgroupid,tekid\\n1,10,5\\x00x\\n-native CSV NUL]",
+          "status": "passed"
+        },
+        {
+          "node": "test_A94_LEXICAL_ALIGNMENT_ADVERSARIES.test_ragged_shifted_and_ambiguous_records_refused[gwid,gwgroupid,gwgroupid\\n1,10,20\\n-ambiguous native CSV header]",
+          "status": "passed"
+        },
+        {
+          "node": "test_A94_LEXICAL_ALIGNMENT_ADVERSARIES.test_bom_and_quoted_crlf_are_conserved_without_row_shift",
+          "status": "passed"
+        },
+        {
+          "node": "test_A94_LEXICAL_ALIGNMENT_ADVERSARIES.test_misaligned_parser_rows_are_refused_not_overwritten[both]",
+          "status": "passed"
+        },
+        {
+          "node": "test_A94_LEXICAL_ALIGNMENT_ADVERSARIES.test_misaligned_parser_rows_are_refused_not_overwritten[lexical]",
+          "status": "passed"
+        },
+        {
+          "node": "test_A94_LEXICAL_ALIGNMENT_ADVERSARIES.test_misaligned_parser_rows_are_refused_not_overwritten[typed]",
+          "status": "passed"
+        },
+        {
+          "node": "test_A94_LEXICAL_ALIGNMENT_ADVERSARIES.test_ordinal_name_collision_and_empty_input",
+          "status": "passed"
+        },
+        {
+          "node": "test_B103_RETAINED_QUANTITATIVE_PROOFS.test_wire_reception_and_adverse_pair_no_feasibility_search",
+          "status": "passed"
+        },
+        {
+          "node": "test_B103_RETAINED_QUANTITATIVE_PROOFS.test_changed_frozen_grammar_frame_wire_and_limits",
+          "status": "passed"
+        },
+        {
+          "node": "test_B103_RETAINED_QUANTITATIVE_PROOFS.test_exact_actual_retained_quantitative_proofs",
+          "status": "passed"
+        },
+        {
+          "node": "test_B110_PARTIAL_ASSESSMENT_RECEIPTS.test_mixed_receipt_contingency_and_universal_exclusions",
+          "status": "passed"
+        },
+        {
+          "node": "test_B110_PARTIAL_ASSESSMENT_RECEIPTS.test_receipt_binds_rows_and_premises_and_order_invariant",
+          "status": "passed"
+        },
+        {
+          "node": "test_B110_PARTIAL_ASSESSMENT_RECEIPTS.test_partial_receipt_does_not_convert_holds_into_exclusions",
+          "status": "passed"
+        },
+        {
+          "node": "test_B114_CONSERVATIVE_QUANTITATIVE_BOUNDS.test_relevant_trillion_context_without_enumeration",
+          "status": "passed"
+        },
+        {
+          "node": "test_B114_CONSERVATIVE_QUANTITATIVE_BOUNDS.test_every_definite_claim_agrees_with_exact_small_completions",
+          "status": "passed"
+        },
+        {
+          "node": "test_B114_CONSERVATIVE_QUANTITATIVE_BOUNDS.test_undefined_not_zero_or_contingency",
+          "status": "passed"
+        },
+        {
+          "node": "test_B119_CONSERVED_REPLANNING.test_replan_after_answer_then_continue_with_same_budget",
+          "status": "passed"
+        },
+        {
+          "node": "test_B119_CONSERVED_REPLANNING.test_breach_cannot_retry_spent_cases_or_renew_cost",
+          "status": "passed"
+        },
+        {
+          "node": "test_B119_CONSERVED_REPLANNING.test_replan_proof_tampering_and_terminal_refusal",
+          "status": "passed"
+        },
+        {
+          "node": "test_B124_ACTUAL_METHODS_PRODUCT.test_b124_actual_retained_refinement_cycle",
+          "status": "passed"
+        },
+        {
+          "node": "test_B124_ACTUAL_METHODS_PRODUCT.test_b124_actual_retained_calibration_provenance",
+          "status": "passed"
+        },
+        {
+          "node": "test_B124_ACTUAL_METHODS_PRODUCT.test_b124_actual_retained_hybrid_reception",
+          "status": "passed"
+        },
+        {
+          "node": "test_B124_ACTUAL_METHODS_PRODUCT.test_b124_actual_retained_retrospective_inquiry",
+          "status": "passed"
+        },
+        {
+          "node": "test_B128_SEMANTIC_BRIDGE.test_actual_discriminating_bridge_and_revised_account[True]",
+          "status": "passed"
+        },
+        {
+          "node": "test_B128_SEMANTIC_BRIDGE.test_actual_discriminating_bridge_and_revised_account[False]",
+          "status": "passed"
+        },
+        {
+          "node": "test_B128_SEMANTIC_BRIDGE.test_scan_progress_and_bridge_nomination",
+          "status": "passed"
+        },
+        {
+          "node": "test_B132_RESEARCH_PORTFOLIO.test_archive_reopens_after_new_authorized_scope_and_retests_after_acquisition",
+          "status": "passed"
+        },
+        {
+          "node": "test_B76_RETAINED_RIVAL_RECEPTION.test_complete_economy_and_adverse",
+          "status": "passed"
+        },
+        {
+          "node": "test_B76_RETAINED_RIVAL_RECEPTION.test_partial_hold_and_denominator",
+          "status": "passed"
+        },
+        {
+          "node": "test_B76_RETAINED_RIVAL_RECEPTION.test_actual_retained_batch",
+          "status": "passed"
+        },
+        {
+          "node": "test_B78_COMPOSITION_TRANSFER.test_pure_composition_reversal_of_pooled_prevalence",
+          "status": "passed"
+        },
+        {
+          "node": "test_B78_COMPOSITION_TRANSFER.test_pure_within_context_change",
+          "status": "passed"
+        },
+        {
+          "node": "test_B78_COMPOSITION_TRANSFER.test_no_overlap_does_not_fabricate_standardized_result",
+          "status": "passed"
+        },
+        {
+          "node": "test_B78_COMPOSITION_TRANSFER.test_unknown_outcomes_exact_component_bounds_and_incompatible_endpoints",
+          "status": "passed"
+        },
+        {
+          "node": "test_B78_COMPOSITION_TRANSFER.test_refusals_and_large_counts",
+          "status": "passed"
+        },
+        {
+          "node": "test_B82_CONTEXT_INQUIRY.test_success_guarantee_not_unconditional_response",
+          "status": "passed"
+        },
+        {
+          "node": "test_B82_CONTEXT_INQUIRY.test_deciding_undefined_distinct_from_guaranteed_defined",
+          "status": "passed"
+        },
+        {
+          "node": "test_B82_CONTEXT_INQUIRY.test_count_answer_floor_and_conservation",
+          "status": "passed"
+        },
+        {
+          "node": "test_B82_CONTEXT_INQUIRY.test_joint_unknown_fields_and_caps",
+          "status": "passed"
+        },
+        {
+          "node": "test_B82_CONTEXT_INQUIRY.test_known_state_stops_and_cost_cap",
+          "status": "passed"
+        },
+        {
+          "node": "test_B86_FROZEN_CONTEXT_LAWS.test_frozen_higher_order_law_and_adverse_later_pair",
+          "status": "passed"
+        },
+        {
+          "node": "test_B86_FROZEN_CONTEXT_LAWS.test_unstable_training_does_not_freeze",
+          "status": "passed"
+        },
+        {
+          "node": "test_B86_FROZEN_CONTEXT_LAWS.test_digest_and_no_train_frame_reuse",
+          "status": "passed"
+        },
+        {
+          "node": "test_B86_FROZEN_CONTEXT_LAWS.test_unknown_outcome_is_unresolved_and_absent_support_held",
+          "status": "passed"
+        },
+        {
+          "node": "test_B86_FROZEN_CONTEXT_LAWS.test_missing_conditioning_not_imputed",
+          "status": "passed"
+        },
+        {
+          "node": "test_B90_REFINEMENT_INQUIRY.test_shared_adaptive_majority_and_nonresponse",
+          "status": "passed"
+        },
+        {
+          "node": "test_B90_REFINEMENT_INQUIRY.test_refined_law_complete_case_necessities_not_unique",
+          "status": "passed"
+        },
+        {
+          "node": "test_B90_REFINEMENT_INQUIRY.test_shared_partial_rival_measurement",
+          "status": "passed"
+        },
+        {
+          "node": "test_B90_REFINEMENT_INQUIRY.test_solver_cap_not_exhaustive_at_horizon",
+          "status": "passed"
+        },
+        {
+          "node": "test_B94_RETAINED_REFINEMENT_CYCLE.test_complete_cycle_keeps_training_and_revision_fixed_under_adverse_validation",
+          "status": "passed"
+        },
+        {
+          "node": "test_B94_RETAINED_REFINEMENT_CYCLE.test_no_nomination_never_promotes_validation_to_training",
+          "status": "passed"
+        },
+        {
+          "node": "test_B94_RETAINED_REFINEMENT_CYCLE.test_reuse_partial_and_denominator_rejected",
+          "status": "passed"
+        },
+        {
+          "node": "test_B94_RETAINED_REFINEMENT_CYCLE.test_exact_actual_retained_refinement_cycle",
+          "status": "passed"
+        },
+        {
+          "node": "test_B98_QUANTITATIVE_RIVALS.test_joint_magnitude_rivals_vs_explicit_completions",
+          "status": "passed"
+        },
+        {
+          "node": "test_B98_QUANTITATIVE_RIVALS.test_sign_not_magnitude_and_same_completion",
+          "status": "passed"
+        },
+        {
+          "node": "test_B98_QUANTITATIVE_RIVALS.test_exact_boundary_trillion_and_undefined",
+          "status": "passed"
+        },
+        {
+          "node": "test_B98_QUANTITATIVE_RIVALS.test_band_and_caps",
+          "status": "passed"
+        },
+        {
+          "node": "test_C100_INTERINSTITUTIONAL_PARTICIPATION.test_interinstitutional_same_bearer_and_shared_act_conditions",
+          "status": "passed"
+        },
+        {
+          "node": "test_C100_INTERINSTITUTIONAL_PARTICIPATION.test_exact_component_role_and_source_required",
+          "status": "passed"
+        },
+        {
+          "node": "test_C103_CONDITIONAL_COHORT.test_actual_field_and_projected_laws_preserve_conditional_support",
+          "status": "passed"
+        },
+        {
+          "node": "test_C103_CONDITIONAL_COHORT.test_factored_partial_access_does_not_issue_or_merge_grants",
+          "status": "passed"
+        },
+        {
+          "node": "test_C103_CONDITIONAL_COHORT.test_composed_situated_unknown_access_and_resolved_replay",
+          "status": "passed"
+        },
+        {
+          "node": "test_C107_JOINED_ACCESS.test_three_valued_conjunction_includes_future_known_decisions",
+          "status": "passed"
+        },
+        {
+          "node": "test_C107_JOINED_ACCESS.test_distinct_institutional_permissions_on_one_physical_activity",
+          "status": "passed"
+        },
+        {
+          "node": "test_C107_JOINED_ACCESS.test_scope_transport_requires_exact_bijection_not_row_order",
+          "status": "passed"
+        },
+        {
+          "node": "test_C107_JOINED_ACCESS.test_joined_projection_against_exhaustive_component_cell_oracle",
+          "status": "passed"
+        },
+        {
+          "node": "test_C107_JOINED_ACCESS.test_incumbent_conjunction_preserves_physical_cost_and_distinct_standing",
+          "status": "passed"
+        },
+        {
+          "node": "test_C107_JOINED_ACCESS.test_composed_joined_access_revision_preserves_historical_support",
+          "status": "passed"
+        },
+        {
+          "node": "test_C113_CONDITIONAL_READ_INTEGRATION.test_actual_joint_distribution_and_conditional_staffing",
+          "status": "passed"
+        },
+        {
+          "node": "test_C113_CONDITIONAL_READ_INTEGRATION.test_actual_composed_reader_budget_refusals",
+          "status": "passed"
+        },
+        {
+          "node": "test_C115_BECOMING_FORMATIONS.test_retained_joint_distribution_generates_materially_distinct_successors",
+          "status": "passed"
+        },
+        {
+          "node": "test_C115_BECOMING_FORMATIONS.test_explicit_lineage_rejects_silent_loss_and_overlap",
+          "status": "passed"
+        },
+        {
+          "node": "test_C115_BECOMING_FORMATIONS.test_competing_work_and_household_care_are_not_independent_capacity",
+          "status": "passed"
+        },
+        {
+          "node": "test_C123_FORMATION_RECIPES.test_joint_recipe_not_coefficient_mix_and_unmapped_remains_unknown",
+          "status": "passed"
+        },
+        {
+          "node": "test_C123_FORMATION_RECIPES.test_revision_and_no_fabrication_or_unit_substitution",
+          "status": "passed"
+        },
+        {
+          "node": "test_C123_FORMATION_RECIPES.test_incomplete_discovery_never_disproves_a_recipe",
+          "status": "passed"
+        },
+        {
+          "node": "test_C66_NATIVE_IDENTITY.test_nullable_integer_identifier_is_not_rounded_or_matched_to_neighbor",
+          "status": "passed"
+        },
+        {
+          "node": "test_C66_NATIVE_IDENTITY.test_lexical_codes_are_not_merged_by_implicit_numeric_or_na_inference",
+          "status": "passed"
+        },
+        {
+          "node": "test_C66_NATIVE_IDENTITY.test_duplicate_original_csv_header_not_hidden_by_pandas_mangling",
+          "status": "passed"
+        },
+        {
+          "node": "test_C82_NATIVE_HISTORICAL_RECIPIENT.test_actual_retained_historical_join",
+          "status": "passed"
+        },
+        {
+          "node": "test_D66_ACTUAL_ACCESS_REVISION_RECIPIENT.test_actual_retained_access_revision_preserves_law_and_identity",
+          "status": "passed"
+        },
+        {
+          "node": "test_continuing_reentry.test_continued_acquisition_after_cold_resume",
+          "status": "passed"
+        }
+      ]
+    }
+  ]
+}

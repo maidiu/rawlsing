@@ -1,0 +1,5027 @@
+{
+  "scope": "A109_PROSPECTIVE_NATIVE_UNION_PROPOSAL__NO_NATIVE_REF_WRITE",
+  "native_base_commit": "f66d102ff09d76b6a125307e775669222b363b1a",
+  "native_base_tree": "13cea6c874995aa1ef93a72adfb478531b7ca97c",
+  "protected_observed": "a75b49ea80fbcd4c50654b982efce18009090687",
+  "candidate": "b2b7b4f212bfca658e4363a2a2262db891ff89d0",
+  "manifest": "bd17c6249b07148cc9a8225c8f46beb40126f340",
+  "candidate_overlay_tree": "2705d95ef6f29a53d428ce6f0d8e8297ebdb3714",
+  "prospective_tree": "b577616e8afcbd17f22df69b6399cdf1dde9a4fe",
+  "counts": {
+    "PROPOSE_ADD_REQUIRES_OWNER_REVIEW": 511,
+    "PROPOSE_REPLACE_REQUIRES_OWNER_REVIEW": 30,
+    "KEEP_IDENTICAL": 46
+  },
+  "rows": [
+    {
+      "path": "A20_TEMPORAL_JOINT_COURT.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "d9b0c73056d516c9f40242eedba4a14376484b17",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "B08_ECONOMY_COURT.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "a235629013cd18ec9f4a3a283e0bf7f70d3c5b13",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "B08_ECONOMY_FIXTURE.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "eb54c200759556f5a40bfb6742ff603970ccbee8",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "B100_QUANTITATIVE_INQUIRY.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "91a0461cfc7ebd9d645401cb68ff07a390b1fa50",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "B101_QUANTITATIVE_PROOF_REPLAY.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "b126cd40b5b01b9ecd74a10961f27fe279742f47",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "B102_PROOF_WIRE.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "54afaeb109b6ac5e8c6670f9f1b6762f9c73ed6e",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "B103_RETAINED_QUANTITATIVE_PROOFS.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "bc8c4b0e9ae712a0c3bbabda799e81771a91941a",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "B104_CALIBRATION_PROVENANCE.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "b9a167aea16fa29d2bbb1a18955ac7500c07a708",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "B105_PARTIAL_QUANTITATIVE_LAWS.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "0535d8493e6c0eebdc31f473aa2d8360c7e9e4cd",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "B106_PARTIAL_QUANTITATIVE_POLICY.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "980e2d63d5ebf703f0f39baf83507c1a432f15d5",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "B10_SELECTED_ROUTING_COURT.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "feaf48996aed1cec87fec821db66f605b727932e",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "B110_PARTIAL_ASSESSMENT_RECEIPTS.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "a1a7d282009dc1f0021a034e1e15f008f57961b6",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "B111_DIRECT_ALLOCATION_WITNESSES.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "312ef49d715ab502f74998118ce1a70803ae8922",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "B112_QUANTITATIVE_SCOPE_QUOTIENT.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "8a8822f6a5f3d93dd06046aeb8ac48a8f0ae0681",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "B114_CONSERVATIVE_QUANTITATIVE_BOUNDS.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "3fa2e8eb73576542ef374e416f7104cdfc82768b",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "B115_HYBRID_QUANTITATIVE_COURT.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "f1c96ed3c0cbfdb768ec3b8d44acb5a28cc4c5a8",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "B117_HYBRID_ASSESSMENT_RECEIPTS.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "165d4476699fa045c6474a62431edf3eef8069d2",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "B118_CERTIFIED_POLICY_CONTINUATION.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "c2de60966df7fb58d79941eb6e6154456d1bec94",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "B119_CONSERVED_REPLANNING.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "6e199303370e22401822389135b25087cde1a78d",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "B11_EVENT_CONSTRAINT_COURT.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "c902784d28cbe03e51fa01297d4bd5dbb33cc2a5",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "B120_RETAINED_HYBRID_RECEPTION.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "730ba19d169fd7c6bbd93cadcadd76fb3842487e",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "B121_RETROSPECTIVE_INQUIRY.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "9cb956c81365ac55860cde657b504ba355af2e6f",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "B122_CONTINUING_INQUIRY_CHAIN.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "8cbbfc10130bf4c865849b5a51dfe4423ab1415f",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "B122_INQUIRY_CHAIN_TYPES.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "fd9e2872f9c8b8cbbc728baa54b517ac1045e2cc",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "B125_SEMANTIC_ORIGINATION.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "1b8d46864665d00f686145e23c4308cd62f22431",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "B126_SEMANTIC_CONTINUATION.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "af5ad517c58a88c559202f72b3fd91adeead1602",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "B129_SEMANTIC_TRANSPORT.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "ca8bfdf0b97b99a32149a6d17e9e2dfa8bdd91ca",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "B130_RIVAL_GEOMETRY.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "d28f650d2072ebbb4dee11f2f7430dadce399db2",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "B131_HIGHER_ORDER_DISCOVERY.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "d6e5b2b90c769578ef542d296d5624d773724530",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "B132_RESEARCH_PORTFOLIO.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "fa603bbeff36eded1e212d37722394973815c1bd",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "B133_SEMANTIC_MODEL_PROPOSER.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "e546e7b0ba1071e815ca4667d4ecbe0699d6b80f",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "B134_SEMANTIC_ACQUISITION.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "933c59cd4bdd2175e1bcbc7ce3e42da48af08529",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "B135_FROZEN_RESEARCH.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "d63372071d57e8ccb8aa5def42083ef575c61d27",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "B14_DECISION_INQUIRY_COURT.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "d503035d744fd914b83ce5bfbf481ca9644eafb8",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "B21_PRE_ASTRA_DISCRIMINANTS.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "c6fa0cbda4f39609f55846aea60486290d6211ae",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "B52_RELATION_DISCOVERY.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "5fd44a9b98e7268f5b369434b994594d77ad8dc1",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "B53_MARGIN_INQUIRY.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "cf02f21682bd1a80c2da99d84351eee975c24776",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "B54_BLOCK_PREDICTION.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "07f8a01f1c3f598042b5742943e6c17194e85a0c",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "B55_CONCEPT_FRACTURES.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "f81cf15ea9877d2b7abdccd7061f25c7894c060b",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "B56_CONCEPT_VALIDATION.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "ed4ecda3ca27aaaf0ca0bd65f18072b601f11596",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "B57_PARTIAL_RESPONSE.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "d3d18adf325040694067badb6574d24984476f6f",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "B58_ROBUST_INQUIRY.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "810879fa017890f8aab01f0c82685d4bb964ce7b",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "B59_ADAPTIVE_INQUIRY.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "cc10bfa2075fbd8b8f6d676f4d6843f86a38772c",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "B60_JOINT_PREDICTION.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "a558a797f0a869a68b0380360e16aa670da473ae",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "B61_PARTITION_RIVALS.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "d6e60103b0b7aa0c5be13905c30c3ce7f0234e73",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "B62_CONTEXTUAL_PARTITIONS.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "0572d7f05dbd0205956e532607741921e678b725",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "B63_OVERLAPPING_RIVALS.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "c818100d8ef23af1d2a591684dca13113b79627f",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "B64_SCOPE_DISCOVERY.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "35082872b249007c6363557dd03ef241a2a58650",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "B65_MINORITY_HYPOTHESES.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "55e58923bf42dfab0cbb2bdd9506266f2a9508dd",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "B66_FROZEN_TRANSFER.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "e3ddcbd9acd7e75d115effeb2c28bdb68ba39709",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "B67_PARTIAL_TRANSFER.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "f993bec783ea2aceb4c2d5a2d6eea7f1c25ef967",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "B68_JOINT_FALSIFICATION.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "c47d06d664a609824fbadf11a009b37f9c3144e4",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "B69_CONCLUSION_FEASIBILITY.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "c4ae01740a8b481af6f3c857e9a266f06ed2cd4a",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "B70_EXCLUSION_CERTIFICATES.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "3c79304baab66a45c97a87bab518654257791ecd",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "B71_JOINT_INQUIRY.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "d95504cfb3a44d23af882559de9fb088b5ce18d8",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "B72_MEASUREMENT_ORIGINATION.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "a838ead1694ebd83f18482f54da0361009cc510f",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "B73_ADAPTIVE_JOINT_POLICY.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "09963c57c5e18f82345005efd41a5b79be1a8484",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "B74_DISCOVERY_TO_INQUIRY.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "3915822ce40a4c2d759e14cbbc792bd6e18ca2a4",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "B75_POLICY_CERTIFICATES.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "a6933a5cf95368a0426e6900e77cf60ad408dc73",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "B76_RETAINED_RIVAL_RECEPTION.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "3ba8847d7e848f6c713a286bb9384ee6e62f01b8",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "B78_COMPOSITION_TRANSFER.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "931825165e91aae1e4719dd25a64d2cd1876011e",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "B79_RELATIONAL_TRANSFER.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "db4d5fde2426e8bfb1f4fdde9084e17b7f3cc384",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "B80_COMPOSITION_DISCOVERY.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "a3449677fef497d2894c7a12e6d9184fa7e8d1b1",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "B81_PARTIAL_CONTEXT_TRANSFER.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "ba9209c3aadc976e3a2ec1ad3c8f8dde384e8b32",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "B82_CONTEXT_INQUIRY.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "8accd7a9a35329edb7a42f283617ff544f64e4e1",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "B83_ATTEMPT_AWARE_POLICY.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "37f97ae2afb2402db68d32c43bee196d02b7f626",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "B84_ATTEMPT_POLICY_REPLAY.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "fee98879ad21f4c447007c4ff6f8daf7809239f5",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "B85_RETAINED_CONTEXT_TRANSFER.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "ca22950b1de349151c3d87e74ac00849055b4676",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "B86_FROZEN_CONTEXT_LAWS.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "bfc9390ff4a2e898e174fe55c8413aad890d68e7",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "B87_CONTEXT_REFINEMENT.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "2573e495e0e4fad7849948b3f50a6a9257f3a883",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "B88_JOINT_CONTEXT_CONCLUSIONS.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "5f7a4c21c5ee5c0291519ce641ab8decf81e6a93",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "B89_REFINEMENT_RIVALS.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "7569980c0baccd0daf9de7cd80becedd35d97da2",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "B90_REFINEMENT_INQUIRY.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "e2c3dca5ca0da49c794dc7ce046a537afbb54f06",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "B91_REFINEMENT_POLICY_REPLAY.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "c6a4786795f5118fa002e0a27a474fcf3cf2685a",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "B92_FIXED_DENOMINATOR_FEASIBILITY.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "ce4cbd14053ae75605d608e3d674e5327fe48ce9",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "B93_REFINEMENT_ASSESSMENT.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "13b5685e0e9a05452bc632c1a41f3f33d28a65d3",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "B94_RETAINED_REFINEMENT_CYCLE.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "72a0efdee540966faaab4a795da69329cfba0f85",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "B95_PROOF_BEARING_POLICY_REPLAY.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "7af53b06c17b50627f675b40618ff99eb9b55797",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "B96_FIXED_ASSESSMENT_RECEIPTS.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "f1cd59064af680858ada1c1f94f627a4b175b7f2",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "B97_RETAINED_PROOF_RECEPTION.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "9dfa2fa33ee95ef7bb07a2621eff9a324c704efa",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "B98_QUANTITATIVE_RIVALS.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "1deb904ab7bf4ab428b1dfce5923384d67462c0e",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "B99_FROZEN_QUANTITATIVE_BANDS.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "b7f0ee4274e8096c87fb84ecdb9b218a6c3fe216",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "C101R_JOINT_DISTRIBUTION.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "cb53c16399a6dc0b37533cc61e59c4b6cebfe21d",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "C102_COHORT_DISTRIBUTION.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "d1624b6018d9733bb3716bb4bc8b793fd71f404f",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "C103_CONDITIONAL_COHORT.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "396219073f4168f952dac6d4db27fae8c2bec531",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "C104_JOINT_INQUIRY.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "eadd105ae0e148bf94ca508bb46784c373d83dfa",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "C105_CORRELATED_ACCESS.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "191564d861f6a51d1392aca4c73306fdbdd7b5a9",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "C106_ROLE_ACCESS_RELATIONS.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "f029dcb7b65f24978d4a5eee2b82eb7a8e044433",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "C107_JOINED_ACCESS.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "1c694f3cfa0909df413f8bc6986d435e49c4a492",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "C108_RECONSTRUCTION.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "bbc0f32158f4acee7cf5872f2255154e3fab86dc",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "C109_EMPIRICAL_REGENERATION.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "a9a52eedb4344cbdb0b7cd957cb3c594795239e0",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "C110_JOINT_REGENERATION.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "449271c8d7c642c0a0676f9d9dd14a28167c7f45",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "C115_BECOMING_FORMATIONS.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "83b8584edc3e6f3bf9a5bf725034c29211c4ccba",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "C117_COMPOUND_FORMATION_INQUIRY.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "f45f1a692f686d2a6d9928ab4b573d2ee6ca2630",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "C120_FORMATION_LIFECYCLE.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "de850647d612a07788950c48813fbfe7babe1395",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "C121_FORMATION_ACCESS.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "a944d3ac3d8d264a81b7ae06d961471195b209cf",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "C123_FORMATION_RECIPES.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "f8db1a4e5e2dd10d82fce8ad5526c836494e4cea",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "C124_FORWARD_RECIPIENT.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "eb531dc427adb44fff49736c077baeb7582587e7",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "C126_RECEIPT_CONDITIONED_RECIPIENT.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "586d648f8add26ab97ae2bd0dfdd5e8a28d70939",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "C128_PROFILE_COURSE_RECIPIENT.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "f36efa4041570c689cca7cfbc37c4a5f2c144b60",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "C129_FORWARD_PROFILE_STAFFING.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "fe7e0a57faf9d8981fd1eea1a8c47fc868c7d8ae",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "C26_INTERPENETRATION.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "e43cec82fc9bb589537dbaad40e1a685ca823875",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "C27_JOINED_HISTORY.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "0caeb318bc73dd00d8f796b6f5cc993204068e68",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "C28_JOINED_PARTICIPATION.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "b5fb44a842937b19629a5421da3249e2b4192b21",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "C29_HYPOTHESIS_IDENTITY.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "85cf30d2b2fc87644516d19f36b806f44f289d98",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "C30_JOINED_READER.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "2f9c8229db912b2569138488ec90242aa43d42c0",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "C31_HORIZON_PARTICIPATION.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "610697a9a4e7045084e7a45f0dc7e9d58464e451",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "C31_HORIZON_TEST_BRIDGE.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "96cea4594929814e56bf4d2a1e7dc72f1aef4538",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "C32_PARTITIONED_PARTICIPATION.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "080ae603c77aca3a193f8237ba049b19f2c797ab",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "C33_BLOCK_LAW.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "525a8aeda76f415a8ef757cfbe042cd31b616b1b",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "C33_HORIZON_BLOCKS.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "781fa4395df6260145dd8c550c2ab610751b10db",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "C35_TARGET_FAMILY.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "eeb58f47292783a895bbbd2b3410e94c3531b0f4",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "C36_PROFILE_CONDITIONS.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "d3cfbfe27be187ed299d36c5ff1aabf98cc95a8f",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "C41_PRACTICE_CHANGE.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "e4cb61aef2bb2b8ef464184f640ef5b9898eb5d4",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "C55_MATERIAL_OVERLAY.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "dcd1b6a7afa60ef540d8f0a1faec76709552fb6c",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "C56_WORLD_MATERIAL.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "0409e0475586bbbf4d77cff12578c5f35ca96312",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "C57_SUCCESSOR_COURSE.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "776c0d5d7e322ce431f73c7795710c7c1a951a8e",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "C58_OBSERVED_SUCCESSION.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "6dc7e931b5d731b96019114960432a56f4720c84",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "C67_MATERIAL_DISCOVERY.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "92e80dfeb0b5991ecafcef470e66621d3bd7b5d5",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "C68_CONSTITUTIVE_INQUIRY.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "162a568bab81d7c803730ab547d0c593dac710d8",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "C69_CONTROL_CONSTITUTION.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "6b043fc28fec1cd557d22ac130dec82fb6fed1b3",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "C70_CONSTITUTIVE_RECIPIENT.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "285c907664023abe404d7d21b4505ef7c0fe4eed",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "C71_CONSTITUTIVE_REVISION.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "65616dbb05521630d59a96b574570a140acf003f",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "C72_HISTORICAL_FORMATION.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "488646febcd69bb3a068f7074e4146f05af35147",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "C73_RELATIONAL_POSITIONS.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "9cfa5401dae499991183c25ed2abd40d352591be",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "C74_INTERPENETRATION.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "eb9ac444e1b054c443c0b83f284173a13f8df6ad",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "C75_PARTICIPATION_BRIDGE.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "93aacbb41a5fe90e8deb0ac53fa1bc780d90d646",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "C78_CONSTITUTIVE_HORIZON.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "d51a54180667741aecdf8494637d19429cacc212",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "C79_COMMUNICATION_INQUIRY.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "38b9bd6aa1f63e8a639c69766a3be78c090b79ca",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "C80_COMMON_COHORT_CONTRAST.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "37fd3ebe5d78f9c9435f06f915b9a4b94833cb31",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "C83_HISTORICAL_INQUIRY.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "187e53f0c86000b1d1cdb19d4239fc2f36bd5eec",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "C83_RATIONAL_TEST_BRIDGE.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "050ca6c7370e21d2df247ce753f929ef7496ae3b",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "C83_RETAINED_CONTINUATION.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "19bf49bee6da28e6a6ee51076d6f85381b3ca408",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "C84_HISTORICAL_REVISION.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "fe36a91d4ae9bc065a54458a74e89a12021b1a95",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "C86_LINEAGE_DISCOVERY.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "bfed48813bdc55c2d4b1a7ed0af327a05415d1dd",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "C89_JOINT_HISTORY_DISCOVERY.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "a6cf8c6735414b6af58f336cd7096dd66687e1a8",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "C90_JOINT_TRAJECTORIES.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "ef34d41ec3c636c8b8e4c8439a7bc6b0e9594049",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "C91_JOINT_HISTORY_INQUIRY.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "2e69890368acb70c96fcd1f97387b03918074f23",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "C92_JOINT_HISTORY_REVISION.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "317ea9b0ad1aaa0017dffefa3071a6edfa8b9346",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "C93_SITUATED_OPPORTUNITIES.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "b37db0ffc935857c5d8f67bfbb1311b21c198386",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "C94_SITUATED_REPRODUCTION.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "5c065b12417d2f68d444d547e603a90be046976d",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "C95_SITUATED_ACCESS_REVISION.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "95dddcde134d0ab277e0004d4e11cbdf310a9aeb",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "C96R_COLLECTIVE_FORMATION.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "327816bdd750f8def792deab3a69be13a900bede",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "C96_CONDITIONAL_REFORM.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "97063e2bd18fc1cd7a4b118e95c2ba86934c7f75",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "C97_SITUATED_PARTICIPATION.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "9680962ec353c6f118371c25756397ce41ab0941",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "C98_SITUATED_RETAINED_FAMILY.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "e4cd9ea96f7e438b602229dad8735dfa4397b24d",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "C99_INTERINSTITUTIONAL_REPRODUCTION.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "8b25b7d440094681a4ee6e913c07c2730a1e68fb",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "authored_world_handoff.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "d827e5ec711cdeb496791b0bae7b8be707355480",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "c6_provision_replay.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "a86af5864c2864d25c802c09375f2e75508b75b9",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "c6_provisions.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "45f78e9407aa9214f8b1a5b2e681978612cfa2a9",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "compound_profile_recipient.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "c0166b551fbffa262e008bab9cde51fc80cc6138",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "conftest.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "f749bab01544184578d0861057c02d532c8528c3",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "contrast_profile.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "7103e4e3e23d57f537e3049ae709ab4609592b80",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "court_baselines/A77_C95_BASELINE_C93.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "6f0421beff9046858a8e74e0a98b549e759295b3",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "court_baselines/D29_PREIMAGE.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "87a030bf075d1ebd250d916021df4e1ed0557053",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "court_baselines/D37_BASELINE_C67.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "2a2749db8ceccc2c6f1f6d1db2c94169958d0a41",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "court_baselines/D37_BASELINE_C69.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "759d88fb7345f4d74bdca7db5a14b0f10f63ebc0",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "court_baselines/D39_BASELINE_C73.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "2c628105fb523d3096f64bcd7eb1585c4a042488",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "court_baselines/D42_BASELINE_C80.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "0aa38a60452a0da852ec8df6bc347d084d1fda59",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "court_baselines/D49_BASELINE_C83.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "6fc99f9049926bbcf3ea32fa975feda31dc26aba",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "court_baselines/c81/C67_MATERIAL_DISCOVERY.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "2a2749db8ceccc2c6f1f6d1db2c94169958d0a41",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "court_baselines/c81/C69_CONTROL_CONSTITUTION.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "5e95e592912826d272d58762dc25f2eafbab30e1",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "court_baselines/c81/C72_HISTORICAL_FORMATION.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "fd93aad850ce85d6aacacc57e26f20c97b043883",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "court_baselines/c81/C74_INTERPENETRATION.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "37a87da42389f682493a866c62605d8edccbc227",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "event_batch.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "e6ecaf195405ee3154e0469af223880415987c21",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "exposure.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "6fc4f275eeca94f46c053c06f82d72778b27d87c",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "historical_transfer.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "02f6e4867665035187164b76dde512179c53c0f0",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "history_recipient.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "858d715301fb91682ba0b81fe8b054e0fd81d82d",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "independent_world_context.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "418a0e0e65c0bfe0cfc5c80facf3a0e0eb268c7f",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "inquiry_original.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "66203eb50e8dfd24c697702873b3d36359f955ef",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "joined_entrance.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "7d2c7d59f289a6371fd0a53007cdc06d235ee3a8",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "mastra/__init__.py",
+      "expected_native": null,
+      "mastra_reference": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "after": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "mastra/adjudication.py",
+      "expected_native": null,
+      "mastra_reference": "89d80f47177a6deac742faf8f234854cb07244d0",
+      "after": "89d80f47177a6deac742faf8f234854cb07244d0",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "mastra/charters.py",
+      "expected_native": null,
+      "mastra_reference": "13884c3aca669219387172fd4a725267410400a0",
+      "after": "13884c3aca669219387172fd4a725267410400a0",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "mastra/check.py",
+      "expected_native": null,
+      "mastra_reference": "bfc29d445c5f400dcde79b164a381e552422f334",
+      "after": "bfc29d445c5f400dcde79b164a381e552422f334",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "mastra/continuation.py",
+      "expected_native": null,
+      "mastra_reference": "65bab2c53538ad25ec6abdcf114897ea3f4a9277",
+      "after": "65bab2c53538ad25ec6abdcf114897ea3f4a9277",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "mastra/custody.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "a497296520214456354a8fd568e8c7ed4b5eb6b1",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "mastra/direct.py",
+      "expected_native": null,
+      "mastra_reference": "db4806688d0be8a75003cbdf2da404e8d6f0c391",
+      "after": "db4806688d0be8a75003cbdf2da404e8d6f0c391",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "mastra/families.py",
+      "expected_native": null,
+      "mastra_reference": "95b351e88815fedfa3ff86cdfe4591ed52927c32",
+      "after": "95b351e88815fedfa3ff86cdfe4591ed52927c32",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "mastra/field.py",
+      "expected_native": null,
+      "mastra_reference": "1a213a8e7d26eb60669dfeab2e152aea051a1ac8",
+      "after": "b0e6685092e96a0ac1f5f029ef7f30f8d051a9d2",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "mastra/formation.py",
+      "expected_native": null,
+      "mastra_reference": "c05e45a93a46558bdce2948d3c554dc943e09901",
+      "after": "c05e45a93a46558bdce2948d3c554dc943e09901",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "mastra/history.py",
+      "expected_native": null,
+      "mastra_reference": "4822368f1fb98b6eefa483d93b97c312676d29af",
+      "after": "4822368f1fb98b6eefa483d93b97c312676d29af",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "mastra/horizon.py",
+      "expected_native": null,
+      "mastra_reference": "869ff9296d22eda2d5fa939532cf6562ba6b5d8d",
+      "after": "869ff9296d22eda2d5fa939532cf6562ba6b5d8d",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "mastra/inquiry.py",
+      "expected_native": null,
+      "mastra_reference": "66203eb50e8dfd24c697702873b3d36359f955ef",
+      "after": "100bc6ca0a59a3cdd4379f7cdc74211077863113",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "mastra/motifs.py",
+      "expected_native": null,
+      "mastra_reference": "8392ccb6d889432127c071f0a6b26439ab51fa63",
+      "after": "8392ccb6d889432127c071f0a6b26439ab51fa63",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "mastra/participation.py",
+      "expected_native": null,
+      "mastra_reference": "4e5012bfebdec745de650ffc80022f3cdafb25a7",
+      "after": "1ff99ccb62b2b2922579bf7ff7482fd52ed8ff4d",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "mastra/plans.py",
+      "expected_native": null,
+      "mastra_reference": "9a5bc1e41b7654f363b6e916fcfe6beed468af03",
+      "after": "9a5bc1e41b7654f363b6e916fcfe6beed468af03",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "mastra/predict.py",
+      "expected_native": null,
+      "mastra_reference": "f7489407f9b752f86db6671df0eec46d91e221bc",
+      "after": "f7489407f9b752f86db6671df0eec46d91e221bc",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "mastra/recipient.py",
+      "expected_native": null,
+      "mastra_reference": "12c2750498640c2b5dada43977c4594f64d716b1",
+      "after": "d5a7a8df4680fc8c9d62b94e3b0c08c3c0d63a45",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "mastra/referrals.py",
+      "expected_native": null,
+      "mastra_reference": "8226fc770186bf7c309d6af83c7c9e355d6cb354",
+      "after": "8226fc770186bf7c309d6af83c7c9e355d6cb354",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "mastra/rivals.py",
+      "expected_native": null,
+      "mastra_reference": "aa5be59f1f8cf488310228c6ce5e5c115ca3cb48",
+      "after": "565f505115dd3539d39f76c1306f2b23c1fa342b",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "mastra/succession.py",
+      "expected_native": null,
+      "mastra_reference": "844753822a4ba60667c34b0e9ec504b1a6d8de05",
+      "after": "844753822a4ba60667c34b0e9ec504b1a6d8de05",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "mastra/test_adjudication.py",
+      "expected_native": null,
+      "mastra_reference": "2be5893d73b1ceebd4aec74b75c2e2d43b36a741",
+      "after": "2be5893d73b1ceebd4aec74b75c2e2d43b36a741",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "mastra/test_charters.py",
+      "expected_native": null,
+      "mastra_reference": "5818dd70d665ec4d8361f97e999c689878155e56",
+      "after": "5818dd70d665ec4d8361f97e999c689878155e56",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "mastra/test_continuation.py",
+      "expected_native": null,
+      "mastra_reference": "46edbdb9822f7b91cf9aa832241f08a87dd2b4bd",
+      "after": "46edbdb9822f7b91cf9aa832241f08a87dd2b4bd",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "mastra/test_cycle.py",
+      "expected_native": null,
+      "mastra_reference": "f9eb7b19142771cc97b2e2bfb9d8adc7aa02f12a",
+      "after": "f9eb7b19142771cc97b2e2bfb9d8adc7aa02f12a",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "mastra/test_direct.py",
+      "expected_native": null,
+      "mastra_reference": "14bd5a7e51d45d19090b8724240e05b6880a7b61",
+      "after": "14bd5a7e51d45d19090b8724240e05b6880a7b61",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "mastra/test_extension.py",
+      "expected_native": null,
+      "mastra_reference": "fb1a4218cb690cb09045c77ebf6b0a71fd65af5c",
+      "after": "fb1a4218cb690cb09045c77ebf6b0a71fd65af5c",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "mastra/test_families.py",
+      "expected_native": null,
+      "mastra_reference": "3a59d24ad28971c84d51894f6bf3d58e3dcebdc6",
+      "after": "3a59d24ad28971c84d51894f6bf3d58e3dcebdc6",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "mastra/test_field.py",
+      "expected_native": null,
+      "mastra_reference": "9198168b3ab231e1471996336edc1b925e7ad853",
+      "after": "5330f0986f0958c4103783eee384cff863c17ecb",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "mastra/test_formation.py",
+      "expected_native": null,
+      "mastra_reference": "b5d5a9ea512a46a9ef0dad64432f9a9aed8917d8",
+      "after": "b5d5a9ea512a46a9ef0dad64432f9a9aed8917d8",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "mastra/test_history.py",
+      "expected_native": null,
+      "mastra_reference": "acc70b4152a55567baf9b6913c37a53ab6a70e14",
+      "after": "acc70b4152a55567baf9b6913c37a53ab6a70e14",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "mastra/test_horizon.py",
+      "expected_native": null,
+      "mastra_reference": "fbedbd5b79e3a951e5dae9099ad61efe8e68e440",
+      "after": "fbedbd5b79e3a951e5dae9099ad61efe8e68e440",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "mastra/test_motifs.py",
+      "expected_native": null,
+      "mastra_reference": "27b1ea2b9ec7000e75c7c010cbd7b0e6fb1a1878",
+      "after": "27b1ea2b9ec7000e75c7c010cbd7b0e6fb1a1878",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "mastra/test_participation.py",
+      "expected_native": null,
+      "mastra_reference": "4f141279a3183888e75d1d4a27210c9d0482b446",
+      "after": "4f141279a3183888e75d1d4a27210c9d0482b446",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "mastra/test_patterns.py",
+      "expected_native": null,
+      "mastra_reference": "eee1f789a9e04bd4f5b16afe50847a5b303cb985",
+      "after": "eee1f789a9e04bd4f5b16afe50847a5b303cb985",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "mastra/test_plans.py",
+      "expected_native": null,
+      "mastra_reference": "39dedbdf70d61f0af648ceacd4205e8145008ab6",
+      "after": "39dedbdf70d61f0af648ceacd4205e8145008ab6",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "mastra/test_predict.py",
+      "expected_native": null,
+      "mastra_reference": "f6d5a76ab859172d8b9d5ca9c38ad2b0177fde94",
+      "after": "f6d5a76ab859172d8b9d5ca9c38ad2b0177fde94",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "mastra/test_referrals.py",
+      "expected_native": null,
+      "mastra_reference": "f12c925cd1eb97ef65922608a53b6ef3187cf1ab",
+      "after": "f12c925cd1eb97ef65922608a53b6ef3187cf1ab",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "mastra/test_rivals.py",
+      "expected_native": null,
+      "mastra_reference": "964f7888703489706908f6030553c23a35e139c0",
+      "after": "964f7888703489706908f6030553c23a35e139c0",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "mastra/test_succession.py",
+      "expected_native": null,
+      "mastra_reference": "84e33a6e079b03399a160264a6ae276507c37219",
+      "after": "84e33a6e079b03399a160264a6ae276507c37219",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "mastra_transfer_reader.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "05bf18f20e26a2ced73b1ea735950864a5585913",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "native_priority_readers.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "7aa7e928dc090fb1c33a41aadd68d513b6316676",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "profile_policy.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "dcfb6b65f36ece4eaa16cd48f27f9527022208ae",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "prospective_quotient.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "887f804aac67ec71d0be27f0436e719b5f6bc457",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "pyproject.toml",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "40c2ebb70ea318b1eda1803813456bf9ecc63c6d",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "PACKAGING"
+    },
+    {
+      "path": "pytest.ini",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "53e1ad8db150317344f5c5937464d45abfdd3d90",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "TEST_OR_TEST_CONFIGURATION"
+    },
+    {
+      "path": "rawlsing_next/_pre553_c11_execution_view.py",
+      "expected_native": "de5613301eb54aefaccb002e3c8dc4c657885479",
+      "mastra_reference": "b6f41cb76cc70af21e196115d95796b401cdafc4",
+      "after": "b6f41cb76cc70af21e196115d95796b401cdafc4",
+      "operation": "PROPOSE_REPLACE_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "rawlsing_next/_pre553_country_preparation.py",
+      "expected_native": null,
+      "mastra_reference": "99650d83322696b9d6f2fb4212d4ce5b175485de",
+      "after": "99650d83322696b9d6f2fb4212d4ce5b175485de",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "rawlsing_next/_pre553_direct_i02_sourcefree.py",
+      "expected_native": null,
+      "mastra_reference": "451727511af7f727b082c518aae2f4a3dbe2ba3a",
+      "after": "451727511af7f727b082c518aae2f4a3dbe2ba3a",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "rawlsing_next/_pre553_external_i02_certificate.py",
+      "expected_native": null,
+      "mastra_reference": "2af16c6d9097333570a3417519995bd8dc7fcaa0",
+      "after": "2af16c6d9097333570a3417519995bd8dc7fcaa0",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "rawlsing_next/_pre553_query_common.py",
+      "expected_native": "40b1a9c974332db64d10b95d87682fd04be95063",
+      "mastra_reference": "cdc78e67abb6cf4491afe6b9d8a3bf3679db6845",
+      "after": "cdc78e67abb6cf4491afe6b9d8a3bf3679db6845",
+      "operation": "PROPOSE_REPLACE_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "rawlsing_next/_pre553_query_eval.py",
+      "expected_native": "9808a6b72c716e26ebce5cbd76ef5ef6f3b5c920",
+      "mastra_reference": "37a61bdaade6a75c345e3c65a16f7e14755272b9",
+      "after": "37a61bdaade6a75c345e3c65a16f7e14755272b9",
+      "operation": "PROPOSE_REPLACE_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "rawlsing_next/_pre553_query_predicate.py",
+      "expected_native": "1b255db7eb944c8816bd57a12ea319933217aa07",
+      "mastra_reference": "f10484fd01d5cd61f50decbb97622f62b42361f6",
+      "after": "f10484fd01d5cd61f50decbb97622f62b42361f6",
+      "operation": "PROPOSE_REPLACE_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "rawlsing_next/_pre553_verified_semantic_range.py",
+      "expected_native": null,
+      "mastra_reference": "bd3b2bcc9cb244942d0257ede87c4a64a020af8b",
+      "after": "bd3b2bcc9cb244942d0257ede87c4a64a020af8b",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "rawlsing_next/field_forge_conditional_support.py",
+      "expected_native": "a70decb20747d84cbcbe27d1280babc6de88ef33",
+      "mastra_reference": "a70decb20747d84cbcbe27d1280babc6de88ef33",
+      "after": "a70decb20747d84cbcbe27d1280babc6de88ef33",
+      "operation": "KEEP_IDENTICAL",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "rawlsing_next/field_forge_generic_empirical_ingress.py",
+      "expected_native": null,
+      "mastra_reference": "fef4c6ec13e0c764db0b542c86272bcfd616c485",
+      "after": "fef4c6ec13e0c764db0b542c86272bcfd616c485",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "rawlsing_next/field_forge_i05_role_ingress.py",
+      "expected_native": null,
+      "mastra_reference": "ac30ca02a90b85a42afe1162dcdcc3007389aa33",
+      "after": "ac30ca02a90b85a42afe1162dcdcc3007389aa33",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "rawlsing_next/field_forge_observed_research.py",
+      "expected_native": null,
+      "mastra_reference": "8d2d0673c51e93f603e3cdf0fb9d3e6914eabb8d",
+      "after": "8d2d0673c51e93f603e3cdf0fb9d3e6914eabb8d",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "rawlsing_next/m1_temporal_v554_admission_dedup.py",
+      "expected_native": "e8bd6376720a2de132b384e7771d71d8d39cf261",
+      "mastra_reference": "e8bd6376720a2de132b384e7771d71d8d39cf261",
+      "after": "e8bd6376720a2de132b384e7771d71d8d39cf261",
+      "operation": "KEEP_IDENTICAL",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "rawlsing_next/m2_v555_atomic_route.py",
+      "expected_native": "deef8a60613635a10faf7d89cd8cdf0c3b8a0710",
+      "mastra_reference": "deef8a60613635a10faf7d89cd8cdf0c3b8a0710",
+      "after": "deef8a60613635a10faf7d89cd8cdf0c3b8a0710",
+      "operation": "KEEP_IDENTICAL",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "rawlsing_next/m3_v556_higher_order_structural.py",
+      "expected_native": "9a4b26b214686364a43d108dabf0d57dac0ed3b2",
+      "mastra_reference": "9a4b26b214686364a43d108dabf0d57dac0ed3b2",
+      "after": "9a4b26b214686364a43d108dabf0d57dac0ed3b2",
+      "operation": "KEEP_IDENTICAL",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "rawlsing_next/m4_v557_v558_publication_repository.py",
+      "expected_native": "8ec5c8e1c1a3cb7e998bb6cf0972ac87f396e360",
+      "mastra_reference": "8ec5c8e1c1a3cb7e998bb6cf0972ac87f396e360",
+      "after": "8ec5c8e1c1a3cb7e998bb6cf0972ac87f396e360",
+      "operation": "KEEP_IDENTICAL",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "rawlsing_next/m5_runtime_rsc_peer_prior.py",
+      "expected_native": "18735bdb31a220aed032aa722574d685e2bdddf5",
+      "mastra_reference": "18735bdb31a220aed032aa722574d685e2bdddf5",
+      "after": "18735bdb31a220aed032aa722574d685e2bdddf5",
+      "operation": "KEEP_IDENTICAL",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "rawlsing_next/pre553_analytical_composition.py",
+      "expected_native": "8d5d9dddbb5283b58a39b83a1d6f94d691a633f1",
+      "mastra_reference": "2ba19979db9d346135e8c3c209b4f31ae79f1461",
+      "after": "2ba19979db9d346135e8c3c209b4f31ae79f1461",
+      "operation": "PROPOSE_REPLACE_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "rawlsing_next/pre553_asked_eligible_raw_distribution.py",
+      "expected_native": null,
+      "mastra_reference": "2c9ab29aa3b7446132af87d3c4a3fe31a3ece757",
+      "after": "2c9ab29aa3b7446132af87d3c4a3fe31a3ece757",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "rawlsing_next/pre553_batch_runner.py",
+      "expected_native": "2d291600b9a10c56d9c6f6de7f7d619f6c52e829",
+      "mastra_reference": "e72d892525112b2e4f040792c3cc474ea1447985",
+      "after": "e72d892525112b2e4f040792c3cc474ea1447985",
+      "operation": "PROPOSE_REPLACE_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "rawlsing_next/pre553_c11_ingest.py",
+      "expected_native": "37cd35fa2e3420a3eea272a2902e96ab9ba38aba",
+      "mastra_reference": "fcc4fc2a540d5592d8801afc85fca44e7f8e89d6",
+      "after": "fcc4fc2a540d5592d8801afc85fca44e7f8e89d6",
+      "operation": "PROPOSE_REPLACE_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "rawlsing_next/pre553_c11_integrity.py",
+      "expected_native": "7c59aa13a2b7c8e3ab0dc90a1400df645b0b4bbd",
+      "mastra_reference": "cfc244282afa628108d41b1f54c3c76ee98adb22",
+      "after": "cfc244282afa628108d41b1f54c3c76ee98adb22",
+      "operation": "PROPOSE_REPLACE_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "rawlsing_next/pre553_c11_repository.py",
+      "expected_native": "c0cd4e835ceb8fe6c6025ebeb89e32223427f955",
+      "mastra_reference": "10e16948793f7bdb6718311485ed49dd1900d7b4",
+      "after": "10e16948793f7bdb6718311485ed49dd1900d7b4",
+      "operation": "PROPOSE_REPLACE_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "rawlsing_next/pre553_c6_seam_contextual_entrances.py",
+      "expected_native": null,
+      "mastra_reference": "3ea6ce38165ce5fd20d7c706ba1eb1e4a06f4415",
+      "after": "3ea6ce38165ce5fd20d7c706ba1eb1e4a06f4415",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "rawlsing_next/pre553_carrier_execution.py",
+      "expected_native": "ee9b3af02bfca9238eb72ea45d94073d47769a07",
+      "mastra_reference": "ad1164f21f5f7422a03a19b1b856636edb89cb03",
+      "after": "ad1164f21f5f7422a03a19b1b856636edb89cb03",
+      "operation": "PROPOSE_REPLACE_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "rawlsing_next/pre553_country_numeric_carrier.py",
+      "expected_native": null,
+      "mastra_reference": "9293aec33100b981a448f519a5b4ced10a32fe2a",
+      "after": "9293aec33100b981a448f519a5b4ced10a32fe2a",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "rawlsing_next/pre553_direct_estate_i03.py",
+      "expected_native": null,
+      "mastra_reference": "9fd39efb858be48c6883e0238266a4991ac6de49",
+      "after": "9fd39efb858be48c6883e0238266a4991ac6de49",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "rawlsing_next/pre553_discovery_adaptive.py",
+      "expected_native": "58e32770381fa8d901701d6a2c676f28261aa3e3",
+      "mastra_reference": "58e32770381fa8d901701d6a2c676f28261aa3e3",
+      "after": "58e32770381fa8d901701d6a2c676f28261aa3e3",
+      "operation": "KEEP_IDENTICAL",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "rawlsing_next/pre553_discovery_exact.py",
+      "expected_native": "1b82b6df993bf14afa5e78782d988cba6e76b668",
+      "mastra_reference": "9727614ac3e898b5e74950ba4f7e85059384e2d3",
+      "after": "9727614ac3e898b5e74950ba4f7e85059384e2d3",
+      "operation": "PROPOSE_REPLACE_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "rawlsing_next/pre553_distinct_cold_i03_batch.py",
+      "expected_native": null,
+      "mastra_reference": "d9ce764deb47f32ae4ec30b8da0184c600a5eac8",
+      "after": "d9ce764deb47f32ae4ec30b8da0184c600a5eac8",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "rawlsing_next/pre553_distinct_cold_s04_batch.py",
+      "expected_native": null,
+      "mastra_reference": "5eb250313dad214c7a625e678b181ce95c928699",
+      "after": "5eb250313dad214c7a625e678b181ce95c928699",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "rawlsing_next/pre553_durable_empirical_closure.py",
+      "expected_native": null,
+      "mastra_reference": "968e85ea4a640d9230f3b5cd1ae5e814caec5fa3",
+      "after": "968e85ea4a640d9230f3b5cd1ae5e814caec5fa3",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "rawlsing_next/pre553_durable_empirical_fragments.py",
+      "expected_native": null,
+      "mastra_reference": "b29ef20ba71ecb193ba39bbb5df33718ed3792c8",
+      "after": "b29ef20ba71ecb193ba39bbb5df33718ed3792c8",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "rawlsing_next/pre553_durable_learned_lifecycle.py",
+      "expected_native": null,
+      "mastra_reference": "3d4e8f5b04688c56b7dd13a7e60512c6cb7611d1",
+      "after": "3d4e8f5b04688c56b7dd13a7e60512c6cb7611d1",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "rawlsing_next/pre553_empirical_authority.py",
+      "expected_native": "ca65a7fd4d52f0c44447434559b1d09412e7aa39",
+      "mastra_reference": "ca65a7fd4d52f0c44447434559b1d09412e7aa39",
+      "after": "ef595ec0713e08cb01edb8b2f90132c8723b42a9",
+      "operation": "PROPOSE_REPLACE_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "rawlsing_next/pre553_empirical_objects.py",
+      "expected_native": "a61365b994e5c3c50de0f598fcf40e90abf757b6",
+      "mastra_reference": "87a030bf075d1ebd250d916021df4e1ed0557053",
+      "after": "f795150984fb2454cc62914ea25463b26deb4536",
+      "operation": "PROPOSE_REPLACE_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "rawlsing_next/pre553_empirical_possibility_provider.py",
+      "expected_native": "23167aa25291fb148b1e3cf210ac33fe7769b783",
+      "mastra_reference": "23167aa25291fb148b1e3cf210ac33fe7769b783",
+      "after": "23167aa25291fb148b1e3cf210ac33fe7769b783",
+      "operation": "KEEP_IDENTICAL",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "rawlsing_next/pre553_empirical_query.py",
+      "expected_native": "b72b469e6646b88e4e2ed4dbbf0f3c209557fd69",
+      "mastra_reference": "ca6bac37c2e9d40376f907a74cf849d3a3092fa6",
+      "after": "ca6bac37c2e9d40376f907a74cf849d3a3092fa6",
+      "operation": "PROPOSE_REPLACE_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "rawlsing_next/pre553_evidence_world_consumer.py",
+      "expected_native": "75ff3b9a73b1533c5fa6619e36577b69a4c65aed",
+      "mastra_reference": "75ff3b9a73b1533c5fa6619e36577b69a4c65aed",
+      "after": "75ff3b9a73b1533c5fa6619e36577b69a4c65aed",
+      "operation": "KEEP_IDENTICAL",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "rawlsing_next/pre553_ff_prev3_possibility_navigation.py",
+      "expected_native": null,
+      "mastra_reference": "f5d042258008d9830bd9df28c601f2837ac65792",
+      "after": "f5d042258008d9830bd9df28c601f2837ac65792",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "rawlsing_next/pre553_interpretation_qualification.py",
+      "expected_native": null,
+      "mastra_reference": "35bad900bca082e49e69485ebc101fcef805f3d6",
+      "after": "35bad900bca082e49e69485ebc101fcef805f3d6",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "rawlsing_next/pre553_issued_workload.py",
+      "expected_native": "28174766f61a15f7296f575d615462d6410cfcb6",
+      "mastra_reference": "08a1540c260010e77c3b3b33ca8c175b7b2c8bea",
+      "after": "f592ebe3442d08c530cf67733e85fd819077f4c9",
+      "operation": "PROPOSE_REPLACE_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "rawlsing_next/pre553_learned_empirical_adjudication.py",
+      "expected_native": "761db5924639eacf1c7c8b78a209326c1c51e2c5",
+      "mastra_reference": "761db5924639eacf1c7c8b78a209326c1c51e2c5",
+      "after": "761db5924639eacf1c7c8b78a209326c1c51e2c5",
+      "operation": "KEEP_IDENTICAL",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "rawlsing_next/pre553_learned_product_lifecycle.py",
+      "expected_native": "dadf2362f3195c28ebaf97655e28cdba72c04fb3",
+      "mastra_reference": "dadf2362f3195c28ebaf97655e28cdba72c04fb3",
+      "after": "dadf2362f3195c28ebaf97655e28cdba72c04fb3",
+      "operation": "KEEP_IDENTICAL",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "rawlsing_next/pre553_learned_product_release.py",
+      "expected_native": "1cb7692399aad8fb272c8c9ce956719527829007",
+      "mastra_reference": "6cfb0c9d9de878333f32608ab7ce9d4f8f7266b3",
+      "after": "6cfb0c9d9de878333f32608ab7ce9d4f8f7266b3",
+      "operation": "PROPOSE_REPLACE_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "rawlsing_next/pre553_learned_world_composition.py",
+      "expected_native": "adbcc3316920c708580097dfe9f5aef4c9ca82fb",
+      "mastra_reference": "adbcc3316920c708580097dfe9f5aef4c9ca82fb",
+      "after": "adbcc3316920c708580097dfe9f5aef4c9ca82fb",
+      "operation": "KEEP_IDENTICAL",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "rawlsing_next/pre553_native_workload_binding.py",
+      "expected_native": "dac73e484f8619088f5c6701b2b6991c07540f3b",
+      "mastra_reference": "56919f78327ac4480de186004bb8f3c579db7659",
+      "after": "56919f78327ac4480de186004bb8f3c579db7659",
+      "operation": "PROPOSE_REPLACE_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "rawlsing_next/pre553_parquet_carrier.py",
+      "expected_native": "9dad6713a3aae66717d4ab046e802a72c9b2aa90",
+      "mastra_reference": "9dad6713a3aae66717d4ab046e802a72c9b2aa90",
+      "after": "9dad6713a3aae66717d4ab046e802a72c9b2aa90",
+      "operation": "KEEP_IDENTICAL",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "rawlsing_next/pre553_physical_c11_bridge.py",
+      "expected_native": "3e3497a6eb730524be33bb3d453f6cc63565052c",
+      "mastra_reference": "3e3497a6eb730524be33bb3d453f6cc63565052c",
+      "after": "3e3497a6eb730524be33bb3d453f6cc63565052c",
+      "operation": "KEEP_IDENTICAL",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "rawlsing_next/pre553_physical_decoder.py",
+      "expected_native": "4b89c4598f324834de064c1200c63698a20e3c5c",
+      "mastra_reference": "ebebe14b496d17a7d6cd1f1d2b58e6fefa9b1545",
+      "after": "ebebe14b496d17a7d6cd1f1d2b58e6fefa9b1545",
+      "operation": "PROPOSE_REPLACE_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "rawlsing_next/pre553_prepared_saved_i03.py",
+      "expected_native": null,
+      "mastra_reference": "77c7468ff2ec86b286bbc55161ab404e18fc3c19",
+      "after": "77c7468ff2ec86b286bbc55161ab404e18fc3c19",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "rawlsing_next/pre553_r5_codec.py",
+      "expected_native": "f5f64d9b8b6c9af1d1b755f86b44fe43a8e741b7",
+      "mastra_reference": "f5f64d9b8b6c9af1d1b755f86b44fe43a8e741b7",
+      "after": "f5f64d9b8b6c9af1d1b755f86b44fe43a8e741b7",
+      "operation": "KEEP_IDENTICAL",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "rawlsing_next/pre553_recursive_handoff.py",
+      "expected_native": "868f43bf9869af5501fd67c3de7a2703ba4cb1b4",
+      "mastra_reference": "868f43bf9869af5501fd67c3de7a2703ba4cb1b4",
+      "after": "868f43bf9869af5501fd67c3de7a2703ba4cb1b4",
+      "operation": "KEEP_IDENTICAL",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "rawlsing_next/pre553_route_b_production.py",
+      "expected_native": "5b28d6c0c4f9bc032088cf660834ad574b8c8446",
+      "mastra_reference": "5b28d6c0c4f9bc032088cf660834ad574b8c8446",
+      "after": "5b28d6c0c4f9bc032088cf660834ad574b8c8446",
+      "operation": "KEEP_IDENTICAL",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "rawlsing_next/pre553_runtime_authority.py",
+      "expected_native": "896c7094124a4aaea23eec550178e4bf8e73ac68",
+      "mastra_reference": "896c7094124a4aaea23eec550178e4bf8e73ac68",
+      "after": "896c7094124a4aaea23eec550178e4bf8e73ac68",
+      "operation": "KEEP_IDENTICAL",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "rawlsing_next/pre553_runtime_composition.py",
+      "expected_native": "3753c183ddb25b1b0eb0ce84db1868f39f50d3fa",
+      "mastra_reference": "3753c183ddb25b1b0eb0ce84db1868f39f50d3fa",
+      "after": "3753c183ddb25b1b0eb0ce84db1868f39f50d3fa",
+      "operation": "KEEP_IDENTICAL",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "rawlsing_next/pre553_runtime_context.py",
+      "expected_native": "4fc50793871e176f164442c04ef2501eba9d5dfa",
+      "mastra_reference": "4fc50793871e176f164442c04ef2501eba9d5dfa",
+      "after": "4fc50793871e176f164442c04ef2501eba9d5dfa",
+      "operation": "KEEP_IDENTICAL",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "rawlsing_next/pre553_s04_cold_custody.py",
+      "expected_native": null,
+      "mastra_reference": "07cc583987a227e99135e95652589b162368bfe7",
+      "after": "07cc583987a227e99135e95652589b162368bfe7",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "rawlsing_next/pre553_s04_dhikr_comparative.py",
+      "expected_native": null,
+      "mastra_reference": "4db55a5d82fbea630a0a8e9eeed29dcd84ca9748",
+      "after": "4db55a5d82fbea630a0a8e9eeed29dcd84ca9748",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "rawlsing_next/pre553_s04_dynamic_research.py",
+      "expected_native": null,
+      "mastra_reference": "608dfc61683a753957a29f151102ebd7c0ae1242",
+      "after": "608dfc61683a753957a29f151102ebd7c0ae1242",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "rawlsing_next/pre553_s04_ff01_consumer.py",
+      "expected_native": null,
+      "mastra_reference": "527eecbd3d5c0e980fe63b95229565441c310ce8",
+      "after": "527eecbd3d5c0e980fe63b95229565441c310ce8",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "rawlsing_next/pre553_s04_field_forge_v3_bridge.py",
+      "expected_native": null,
+      "mastra_reference": "c09141af8a89daf1979b662d6d40384cfbc3a8ef",
+      "after": "c09141af8a89daf1979b662d6d40384cfbc3a8ef",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "rawlsing_next/pre553_s04_first_consumer.py",
+      "expected_native": null,
+      "mastra_reference": "1364521fdf9cf789ea107d2afd9199bd8c38929d",
+      "after": "1364521fdf9cf789ea107d2afd9199bd8c38929d",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "rawlsing_next/pre553_s04_general_joint_algebra.py",
+      "expected_native": null,
+      "mastra_reference": "fd45ff372783b7d4f787be1fb9aaed05563579c3",
+      "after": "fd45ff372783b7d4f787be1fb9aaed05563579c3",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "rawlsing_next/pre553_s04_i05_reception.py",
+      "expected_native": null,
+      "mastra_reference": "069f320782498fa4513e2a565954daa540d188d6",
+      "after": "069f320782498fa4513e2a565954daa540d188d6",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "rawlsing_next/pre553_s04_observed_research.py",
+      "expected_native": null,
+      "mastra_reference": "dbec5d6f94ce627ee7fc327b6c1b7e0c6b536282",
+      "after": "dbec5d6f94ce627ee7fc327b6c1b7e0c6b536282",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "rawlsing_next/pre553_s04_partially_identified_repertoire.py",
+      "expected_native": null,
+      "mastra_reference": "58f493b46e5bd62beb29c94ec901bcea0010b7cd",
+      "after": "58f493b46e5bd62beb29c94ec901bcea0010b7cd",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "rawlsing_next/pre553_s04_research_batch.py",
+      "expected_native": null,
+      "mastra_reference": "6a0d2f5911f8d2939c95140c9c1b8ee6f1d6953c",
+      "after": "6a0d2f5911f8d2939c95140c9c1b8ee6f1d6953c",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "rawlsing_next/pre553_s04_uncertain_repertoire.py",
+      "expected_native": null,
+      "mastra_reference": "73f1e7cec2e208597d5cdacd68541904ea90df0e",
+      "after": "73f1e7cec2e208597d5cdacd68541904ea90df0e",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "rawlsing_next/pre553_s2e_exact_conservation.py",
+      "expected_native": null,
+      "mastra_reference": "b3fd84f6a3cc69aaa4f704d69f935ac67add8706",
+      "after": "b3fd84f6a3cc69aaa4f704d69f935ac67add8706",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "rawlsing_next/pre553_saved_c11_admission.py",
+      "expected_native": null,
+      "mastra_reference": "22749addc1fca5f0b90e12728847c390aafa7a84",
+      "after": "22749addc1fca5f0b90e12728847c390aafa7a84",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "rawlsing_next/pre553_saved_durable_delivery.py",
+      "expected_native": null,
+      "mastra_reference": "79b16534f40eec435c0b6b76ea2097f1a39e0755",
+      "after": "79b16534f40eec435c0b6b76ea2097f1a39e0755",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "rawlsing_next/pre553_source_backed_c11_facade.py",
+      "expected_native": "7c967b8227a2843971c7cd9f61f3deaa423af866",
+      "mastra_reference": "f5d22ea6d4efb0f5ef53e38c0924b7002ecae988",
+      "after": "f5d22ea6d4efb0f5ef53e38c0924b7002ecae988",
+      "operation": "PROPOSE_REPLACE_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "rawlsing_next/pre553_source_direct_parquet_estate.py",
+      "expected_native": null,
+      "mastra_reference": "e8622ac6bf59c4d1ec052e21410e63aab7dd9aa1",
+      "after": "e8622ac6bf59c4d1ec052e21410e63aab7dd9aa1",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "rawlsing_next/pre553_source_native_preimage_adapter.py",
+      "expected_native": "dd0d6960368bbac84f1711c0e496017056c343b7",
+      "mastra_reference": "452c9080e62d7322f7af3f13897b8572d97e47eb",
+      "after": "452c9080e62d7322f7af3f13897b8572d97e47eb",
+      "operation": "PROPOSE_REPLACE_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "rawlsing_next/pre553_source_relations.py",
+      "expected_native": "5b67e3f98a5faf95a6c82700af2346fef6e306a5",
+      "mastra_reference": "5b67e3f98a5faf95a6c82700af2346fef6e306a5",
+      "after": "b92314048629d254f1be5b4f6818a5c2363bef68",
+      "operation": "PROPOSE_REPLACE_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "rawlsing_next/pre553_universal_empirical_extension.py",
+      "expected_native": "37279fa82001d5853dadf4906efc904e8dc3b9bc",
+      "mastra_reference": "37279fa82001d5853dadf4906efc904e8dc3b9bc",
+      "after": "37279fa82001d5853dadf4906efc904e8dc3b9bc",
+      "operation": "KEEP_IDENTICAL",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "rawlsing_next/pre553_universal_evidence_binding.py",
+      "expected_native": "36f41c1d211ff44b77e6469ed544254ab5d148e4",
+      "mastra_reference": "36f41c1d211ff44b77e6469ed544254ab5d148e4",
+      "after": "36f41c1d211ff44b77e6469ed544254ab5d148e4",
+      "operation": "KEEP_IDENTICAL",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "rawlsing_next/pre553_universal_workload.py",
+      "expected_native": "8e7fe00a3ed008361d9f3c501e7782b2de3a636e",
+      "mastra_reference": "8e7fe00a3ed008361d9f3c501e7782b2de3a636e",
+      "after": "8e7fe00a3ed008361d9f3c501e7782b2de3a636e",
+      "operation": "KEEP_IDENTICAL",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "rawlsing_next/pre553_universal_world_binding.py",
+      "expected_native": "fdda8b2f887bd1fb7703bc5fb8ce1fefc52ca09d",
+      "mastra_reference": "fdda8b2f887bd1fb7703bc5fb8ce1fefc52ca09d",
+      "after": "d6f6f2e936437bbca9446b74431e0910f5195511",
+      "operation": "PROPOSE_REPLACE_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "rawlsing_next/pre553_world_conditioned_progressive_service.py",
+      "expected_native": "809a60c1cbfeb90af625c308a29bea46e3bfee9e",
+      "mastra_reference": "809a60c1cbfeb90af625c308a29bea46e3bfee9e",
+      "after": "fde42a48145a68a9287f134cae556acb06248fe4",
+      "operation": "PROPOSE_REPLACE_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "rawlsing_next/source_backed_positioned_subject_possibility.py",
+      "expected_native": "62e5eced47b64512f47b004e3e13a6ef3fe21de7",
+      "mastra_reference": "878fd14791c2c1e9553d79455fae0ebcd58edbeb",
+      "after": "878fd14791c2c1e9553d79455fae0ebcd58edbeb",
+      "operation": "PROPOSE_REPLACE_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "rawlsing_next/sourcefree_world/__init__.py",
+      "expected_native": "1297f6b974c9819493f054ec23e2e1cb5dcfabf9",
+      "mastra_reference": "1297f6b974c9819493f054ec23e2e1cb5dcfabf9",
+      "after": "1297f6b974c9819493f054ec23e2e1cb5dcfabf9",
+      "operation": "KEEP_IDENTICAL",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "rawlsing_next/sourcefree_world/nonparent.py",
+      "expected_native": "2181b832d3c4376d4b9428e13f4354f273be8f32",
+      "mastra_reference": "2181b832d3c4376d4b9428e13f4354f273be8f32",
+      "after": "6e9a8aa6de66d704688dd231ad34162eba20d8f5",
+      "operation": "PROPOSE_REPLACE_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "rawlsing_next/sourcefree_world/p41_service.py",
+      "expected_native": "7c13c013f44aa58a80eb72de88550c03ffea572d",
+      "mastra_reference": "7c13c013f44aa58a80eb72de88550c03ffea572d",
+      "after": "7c13c013f44aa58a80eb72de88550c03ffea572d",
+      "operation": "KEEP_IDENTICAL",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "rawlsing_next/sourcefree_world/world.py",
+      "expected_native": "06a74caebda69f7d1baa8719a99138ef57d9c07b",
+      "mastra_reference": "06a74caebda69f7d1baa8719a99138ef57d9c07b",
+      "after": "06a74caebda69f7d1baa8719a99138ef57d9c07b",
+      "operation": "KEEP_IDENTICAL",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "rawlsing_next/tests/c1_at08_at13_fixture.py",
+      "expected_native": "0393cc8c17a313b7944b2a5287d0406d6cbe3849",
+      "mastra_reference": "0393cc8c17a313b7944b2a5287d0406d6cbe3849",
+      "after": "0393cc8c17a313b7944b2a5287d0406d6cbe3849",
+      "operation": "KEEP_IDENTICAL",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "rawlsing_next/tests/c1_at08_at13_fresh_process_runner.py",
+      "expected_native": "39ddca69e171143e2a539d5494bc2c94de6f9762",
+      "mastra_reference": "39ddca69e171143e2a539d5494bc2c94de6f9762",
+      "after": "39ddca69e171143e2a539d5494bc2c94de6f9762",
+      "operation": "KEEP_IDENTICAL",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "rawlsing_next/tests/l01_evidence_world_fixture.py",
+      "expected_native": "b3282321176d6c58a86a9492e74c1d59cc6c04bf",
+      "mastra_reference": "b3282321176d6c58a86a9492e74c1d59cc6c04bf",
+      "after": "b3282321176d6c58a86a9492e74c1d59cc6c04bf",
+      "operation": "KEEP_IDENTICAL",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "rawlsing_next/tests/pre553_query_frontier_fixtures.py",
+      "expected_native": "597b0189029d98535ecd3ee16d738cf43124d98e",
+      "mastra_reference": "597b0189029d98535ecd3ee16d738cf43124d98e",
+      "after": "597b0189029d98535ecd3ee16d738cf43124d98e",
+      "operation": "KEEP_IDENTICAL",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "rawlsing_next/tests/test_l01_evidence_world_consumer.py",
+      "expected_native": "df6496597d96e82e285a88f395e7b8c8b550e715",
+      "mastra_reference": "df6496597d96e82e285a88f395e7b8c8b550e715",
+      "after": "df6496597d96e82e285a88f395e7b8c8b550e715",
+      "operation": "KEEP_IDENTICAL",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "rawlsing_next/tests/test_l01_reviewed_progressive_world.py",
+      "expected_native": "1dcf17c2a80c7ef2ef597a5b32c54f481c59418c",
+      "mastra_reference": "1dcf17c2a80c7ef2ef597a5b32c54f481c59418c",
+      "after": "1dcf17c2a80c7ef2ef597a5b32c54f481c59418c",
+      "operation": "KEEP_IDENTICAL",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "rawlsing_next/tests/test_pre553_analytical_composition_higher_order.py",
+      "expected_native": "c8a83d3deffa6f0a10309e15143d7dcc953a8abe",
+      "mastra_reference": "7e1cf033baad52fc2d8b103ed8726b23df82fd95",
+      "after": "7e1cf033baad52fc2d8b103ed8726b23df82fd95",
+      "operation": "PROPOSE_REPLACE_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "rawlsing_next/tests/test_pre553_asked_eligible_raw_distribution.py",
+      "expected_native": null,
+      "mastra_reference": "8138c3f37846e5732ab0ba48cc561d3bf9b56fc5",
+      "after": "8138c3f37846e5732ab0ba48cc561d3bf9b56fc5",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "rawlsing_next/tests/test_pre553_discovery_adaptive.py",
+      "expected_native": "fb7d00ad0ee2690dede339dd029476b64158824b",
+      "mastra_reference": "fb7d00ad0ee2690dede339dd029476b64158824b",
+      "after": "fb7d00ad0ee2690dede339dd029476b64158824b",
+      "operation": "KEEP_IDENTICAL",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "rawlsing_next/tests/test_pre553_discovery_exact.py",
+      "expected_native": "b53039aeb95e012993c5233a7575c1dad5a14929",
+      "mastra_reference": "b53039aeb95e012993c5233a7575c1dad5a14929",
+      "after": "b53039aeb95e012993c5233a7575c1dad5a14929",
+      "operation": "KEEP_IDENTICAL",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "rawlsing_next/tests/test_pre553_empirical_query.py",
+      "expected_native": "7ec781ae3b0cd0f65087635e891f16855edd4b14",
+      "mastra_reference": "11fffaaff13ee3fde6e9d0e537814d0cc1f1fd07",
+      "after": "11fffaaff13ee3fde6e9d0e537814d0cc1f1fd07",
+      "operation": "PROPOSE_REPLACE_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "rawlsing_next/tests/test_pre553_learned_empirical_adjudication.py",
+      "expected_native": "74c31a6af5509b15ebdbd9de941c31fa85566ed8",
+      "mastra_reference": "74c31a6af5509b15ebdbd9de941c31fa85566ed8",
+      "after": "74c31a6af5509b15ebdbd9de941c31fa85566ed8",
+      "operation": "KEEP_IDENTICAL",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "rawlsing_next/tests/test_pre553_learned_world_composition.py",
+      "expected_native": "3eb357382a8eda4e322cbdca28bbb6d44b75528a",
+      "mastra_reference": "3eb357382a8eda4e322cbdca28bbb6d44b75528a",
+      "after": "3eb357382a8eda4e322cbdca28bbb6d44b75528a",
+      "operation": "KEEP_IDENTICAL",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "rawlsing_next/tests/test_pre553_route_b_production.py",
+      "expected_native": "d244eaaa48f878f83d77a305b54e6dcde37244c5",
+      "mastra_reference": "d244eaaa48f878f83d77a305b54e6dcde37244c5",
+      "after": "d244eaaa48f878f83d77a305b54e6dcde37244c5",
+      "operation": "KEEP_IDENTICAL",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "rawlsing_next/tests/test_pre553_s04_general_joint_algebra.py",
+      "expected_native": null,
+      "mastra_reference": "e7b984c183834e749b46463943e10b35325e22f4",
+      "after": "e7b984c183834e749b46463943e10b35325e22f4",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "rawlsing_next/tests/test_pre553_s04_observed_research.py",
+      "expected_native": null,
+      "mastra_reference": "175bc3cf9bdf4917c87ad9a95ca3fa0c1801c37d",
+      "after": "175bc3cf9bdf4917c87ad9a95ca3fa0c1801c37d",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "rawlsing_next/tests/test_pre553_source_backed_c11_facade.py",
+      "expected_native": "daf9368a0c3ff277da0b46c4f27e4686c1de8b12",
+      "mastra_reference": "daf9368a0c3ff277da0b46c4f27e4686c1de8b12",
+      "after": "daf9368a0c3ff277da0b46c4f27e4686c1de8b12",
+      "operation": "KEEP_IDENTICAL",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "rawlsing_next/tests/test_pre553_source_relations.py",
+      "expected_native": "2487ed757c0254e7227cf43664abc6ae08f1dfb3",
+      "mastra_reference": "2487ed757c0254e7227cf43664abc6ae08f1dfb3",
+      "after": "2487ed757c0254e7227cf43664abc6ae08f1dfb3",
+      "operation": "KEEP_IDENTICAL",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "rawlsing_next/tests/test_preff_c5_continuing_contextual_prev3.py",
+      "expected_native": null,
+      "mastra_reference": "4c6079ca35c26181c34e08e03c640a7bac53398d",
+      "after": "4c6079ca35c26181c34e08e03c640a7bac53398d",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "rawlsing_next/tests/test_preff_c6_seam_contextual_entrances.py",
+      "expected_native": null,
+      "mastra_reference": "b3e1d5988e589f4d4ba6cfc1d2850b1e67712d3e",
+      "after": "58f46d68ee61c8a4ee19f126e433eb62f497cb62",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "rawlsing_next/tests/test_pyat1009_ff01_i05_role_ingress.py",
+      "expected_native": null,
+      "mastra_reference": "d350ff76e8bd24fb126c0238921ea596fa90494b",
+      "after": "d350ff76e8bd24fb126c0238921ea596fa90494b",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "rawlsing_next/tests/test_universal_grammar.py",
+      "expected_native": "098aa99aaeb60c5c9f472e8369bb8a42a5597c85",
+      "mastra_reference": "098aa99aaeb60c5c9f472e8369bb8a42a5597c85",
+      "after": "098aa99aaeb60c5c9f472e8369bb8a42a5597c85",
+      "operation": "KEEP_IDENTICAL",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "rawlsing_next/tests/test_universal_learned_consumer.py",
+      "expected_native": "b0114a82c8852faffc52686c69585a50ee89ba9f",
+      "mastra_reference": "b0114a82c8852faffc52686c69585a50ee89ba9f",
+      "after": "b0114a82c8852faffc52686c69585a50ee89ba9f",
+      "operation": "KEEP_IDENTICAL",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "rawlsing_next/tests/test_universal_source_projection.py",
+      "expected_native": "ff9aea0fb8137925539c001f238d3a5098e95d24",
+      "mastra_reference": "be48c7d2dfa0cbdccda40e11c94b317d5860ad59",
+      "after": "be48c7d2dfa0cbdccda40e11c94b317d5860ad59",
+      "operation": "PROPOSE_REPLACE_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "rawlsing_next/tests/test_universal_workload.py",
+      "expected_native": "33c34a3bf4d14fa59a4f7a1f7f83a3c148a241f7",
+      "mastra_reference": "33c34a3bf4d14fa59a4f7a1f7f83a3c148a241f7",
+      "after": "33c34a3bf4d14fa59a4f7a1f7f83a3c148a241f7",
+      "operation": "KEEP_IDENTICAL",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "rawlsing_next/tests/test_universal_workload_custody.py",
+      "expected_native": "074f5373ed28693aa75af44e28c8dff4c8bd46a0",
+      "mastra_reference": "074f5373ed28693aa75af44e28c8dff4c8bd46a0",
+      "after": "a7ef4e4bfb650943f2cd706473ac9fe1b05da164",
+      "operation": "PROPOSE_REPLACE_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "rawlsing_next/tests/test_universal_world_binding.py",
+      "expected_native": "de921044f19a7ad31d4c5b49a390b6153f590933",
+      "mastra_reference": "de921044f19a7ad31d4c5b49a390b6153f590933",
+      "after": "87ef8e68473304fdc342b7889a34c0dbcf46a873",
+      "operation": "PROPOSE_REPLACE_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "rawlsing_next/tests/test_world_conditioned_progressive_service.py",
+      "expected_native": "671bab78cc767560b456828d3c60dcd4221573b3",
+      "mastra_reference": "671bab78cc767560b456828d3c60dcd4221573b3",
+      "after": "671bab78cc767560b456828d3c60dcd4221573b3",
+      "operation": "KEEP_IDENTICAL",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "rawlsing_next/universal_grammar/enumerate.py",
+      "expected_native": "fd9203a0b272f98771c24070d01a9e5287c9b099",
+      "mastra_reference": "fd9203a0b272f98771c24070d01a9e5287c9b099",
+      "after": "fd9203a0b272f98771c24070d01a9e5287c9b099",
+      "operation": "KEEP_IDENTICAL",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "rawlsing_next/universal_grammar/native_map.py",
+      "expected_native": "3db04a006802276f131442f299009b1402cb42c9",
+      "mastra_reference": "3db04a006802276f131442f299009b1402cb42c9",
+      "after": "3db04a006802276f131442f299009b1402cb42c9",
+      "operation": "KEEP_IDENTICAL",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "rawlsing_next/universal_grammar/types.py",
+      "expected_native": "e7b196efe5b1f86134c27a80bfdd8f472be76e5d",
+      "mastra_reference": "e7b196efe5b1f86134c27a80bfdd8f472be76e5d",
+      "after": "e7b196efe5b1f86134c27a80bfdd8f472be76e5d",
+      "operation": "KEEP_IDENTICAL",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "refine_many.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "f49bd60b4b90b717ac41113f6de2219c72dff087",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "relational_context.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "5e80eb7c53a59fa311937543aaf4ee17023a6421",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "run_candidate.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "c2e9aab7444c9612f911a0df9a548358ca7bcff6",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "study_reentry.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "d2097626d4c597f361853be39d026a59314d7f0a",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "temporal_method_candidate.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "cba9d06e3d0021bc953fd7951848b902f7da8683",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT"
+    },
+    {
+      "path": "test_A38_native_target_family.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "e82a96d5085f497e1428132a076e382cb2c929e9",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_A44_actual_reciprocal.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "2712964d796c4f44443aadec84cd50b8a0ad853e",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_A58_retained_itinerary_courses.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "08a73b827417b2e4dd1603bf74931dfc58ce75af",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_A62_NATIVE_LINKAGE.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "07d77199b5f5a73f094339f0523f0e93f9279458",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_A64_CONTEXT_INQUIRY.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "5028fa98cb71e02c06dce39b3954396f16b25b49",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_A66_CONTEXT_REENTRY.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "a3db0ab5aae5494e2abd8dfeca0aab52c9a7cddd",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_A69_SCIENTIFIC_STUDY.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "0682dfa8a55eb9599a5e4acfeb2ec4b1986db824",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_A72_CANDIDATE_INSTALL_ENTRY.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "5c26cb05008c71670cb6e930684693edf6982175",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_A73_RETAINED_FROZEN_STUDY.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "e7a13a28546d43109484749df0eb65cda06483b1",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_A74_BATCH_FRAME_FEASIBILITY.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "2d6ea697d836b7b41ba699481fc014f7bec17bb4",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_A75_INSTALLED_DISTRIBUTION.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "8a0267ebc1a357355c28648867006cf7f272926f",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_A77_C95_COLLISION_ECONOMY.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "be8fa3a1993b0e6aa8420ebcc7bce1c7f9d943bf",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_A81_RETAINED_POLICY.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "8f9ccce2a412ef94a1fec401f84c09767e7913d4",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_A85_COMPLETE_RIVAL_OWNER.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "e0da1fce6ccad602f132964faa5712a45ea6ddfe",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_A93_PHYSICAL_RDS_PARQUET.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "37a351130671c9fa73d2eeef680625802e9bb16f",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "TEST_OR_TEST_CONFIGURATION"
+    },
+    {
+      "path": "test_A94_LEXICAL_ALIGNMENT_ADVERSARIES.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "490c2f251df48b48607288b5475fce9a100f291d",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "TEST_OR_TEST_CONFIGURATION"
+    },
+    {
+      "path": "test_A97_LOCAL_SCIENTIFIC_CUSTODY.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "baa61f27b30b6e42c3c3cfbfdc7776831841e269",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "TEST_OR_TEST_CONFIGURATION"
+    },
+    {
+      "path": "test_B100_QUANTITATIVE_INQUIRY.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "aaa5870fc9b26bf66c55ac11c78f0d353fb5f21c",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "TEST_OR_TEST_CONFIGURATION"
+    },
+    {
+      "path": "test_B101_QUANTITATIVE_PROOF_REPLAY.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "ca242ad304b975f5889b0354ad854fbd3ac7a0ec",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "TEST_OR_TEST_CONFIGURATION"
+    },
+    {
+      "path": "test_B102_PROOF_WIRE.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "408cf810d848a72f8fd2230cee9c8d4f0e66e9fa",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "TEST_OR_TEST_CONFIGURATION"
+    },
+    {
+      "path": "test_B103_RETAINED_QUANTITATIVE_PROOFS.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "91fddccd1c42ef8b1126067dbebca2f64f2edfc7",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "TEST_OR_TEST_CONFIGURATION"
+    },
+    {
+      "path": "test_B104_CALIBRATION_PROVENANCE.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "a806244c0c586fd54e603f4ecd278882d3649afa",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "TEST_OR_TEST_CONFIGURATION"
+    },
+    {
+      "path": "test_B105_PARTIAL_QUANTITATIVE_LAWS.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "e62226b214cf410c3cf171edd143a4acb6f346a8",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "TEST_OR_TEST_CONFIGURATION"
+    },
+    {
+      "path": "test_B106_PARTIAL_QUANTITATIVE_POLICY.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "66fe4884abab728eb25098fbc9c0cc14e8710f49",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "TEST_OR_TEST_CONFIGURATION"
+    },
+    {
+      "path": "test_B110_PARTIAL_ASSESSMENT_RECEIPTS.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "782f5f442c964860b8b274674332b6d22a48befe",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "TEST_OR_TEST_CONFIGURATION"
+    },
+    {
+      "path": "test_B111_DIRECT_ALLOCATION_WITNESSES.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "0054e39003eec1fdcc85b1877b60e28ff65ab98e",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "TEST_OR_TEST_CONFIGURATION"
+    },
+    {
+      "path": "test_B112_QUANTITATIVE_SCOPE_QUOTIENT.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "adbe49219bc174dc6f80e7301f0616fc70eeb000",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "TEST_OR_TEST_CONFIGURATION"
+    },
+    {
+      "path": "test_B113_SCOPE_QUOTIENT_POLICY.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "004b8f4e832a55f71cdc70f6a1e7316b06eb29c5",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "TEST_OR_TEST_CONFIGURATION"
+    },
+    {
+      "path": "test_B114_CONSERVATIVE_QUANTITATIVE_BOUNDS.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "1acb33612e74ed86ba4cdb4ebb43118da3f955ef",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "TEST_OR_TEST_CONFIGURATION"
+    },
+    {
+      "path": "test_B115_HYBRID_QUANTITATIVE_COURT.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "e234e264e08b2804fcde10f4d16268e957e0b6ba",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "TEST_OR_TEST_CONFIGURATION"
+    },
+    {
+      "path": "test_B117_HYBRID_ASSESSMENT_RECEIPTS.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "e8390f31c0871b59c96836c9baefdc0cae5f2fca",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "TEST_OR_TEST_CONFIGURATION"
+    },
+    {
+      "path": "test_B118_CERTIFIED_POLICY_CONTINUATION.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "55f027d987f92554284352cbede8e2095ba0cc36",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "TEST_OR_TEST_CONFIGURATION"
+    },
+    {
+      "path": "test_B119_CONSERVED_REPLANNING.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "88a5bb460a0fef79b0a2324c3ddb169e27b6c3e3",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "TEST_OR_TEST_CONFIGURATION"
+    },
+    {
+      "path": "test_B120_RETAINED_HYBRID_RECEPTION.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "32efa20bb2886890ae05fed127d89856eeb4054f",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "TEST_OR_TEST_CONFIGURATION"
+    },
+    {
+      "path": "test_B121_RETROSPECTIVE_INQUIRY.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "b8ff8379c73a42d633f437e9082243eb7f25175f",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "TEST_OR_TEST_CONFIGURATION"
+    },
+    {
+      "path": "test_B122_CONTINUING_INQUIRY_CHAIN.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "e44f6fd1e7a2992e14679455210b7339775500a0",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "TEST_OR_TEST_CONFIGURATION"
+    },
+    {
+      "path": "test_B124_ACTUAL_METHODS_PRODUCT.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "237ceb4c6c5fdb57cfb78342813b1d8e70d7c05d",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "TEST_OR_TEST_CONFIGURATION"
+    },
+    {
+      "path": "test_B124_ACTUAL_STUDY_ENTRYPOINTS.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "8a3ad2e3c3f54bcfb97cc10dd72d852fc077838d",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "TEST_OR_TEST_CONFIGURATION"
+    },
+    {
+      "path": "test_B125_SEMANTIC_ORIGINATION.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "5526cb00175294a1946904e27a6caeded33fb4c3",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "TEST_OR_TEST_CONFIGURATION"
+    },
+    {
+      "path": "test_B126_SEMANTIC_CONTINUATION.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "81f807c82e58dfb36496b48747cf7b6aef6df35c",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "TEST_OR_TEST_CONFIGURATION"
+    },
+    {
+      "path": "test_B126_SEMANTIC_STUDY_METHOD.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "1bfba7013a6099491b103098ec1cd3e8d0508407",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "TEST_OR_TEST_CONFIGURATION"
+    },
+    {
+      "path": "test_B127_POSITIVE_RETAINED_SCIENCE.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "a910481d2c87e1fd43d5d48663f97c05c28b3ffc",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "TEST_OR_TEST_CONFIGURATION"
+    },
+    {
+      "path": "test_B128_SEMANTIC_BRIDGE.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "b3234ad825d7cb8e86e2ef9d522086cc8e57d4c6",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "TEST_OR_TEST_CONFIGURATION"
+    },
+    {
+      "path": "test_B129_SEMANTIC_TRANSPORT.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "1f4a8898dc1dfdbbcf58b625b2c90cd1aa8da9ba",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "TEST_OR_TEST_CONFIGURATION"
+    },
+    {
+      "path": "test_B130_RIVAL_GEOMETRY.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "117a99af6cfd651497067ec494aa3180e4096fc8",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "TEST_OR_TEST_CONFIGURATION"
+    },
+    {
+      "path": "test_B131_HIGHER_ORDER_DISCOVERY.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "3166433f29f0cc0401192442d54cbc7ba281f0ca",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "TEST_OR_TEST_CONFIGURATION"
+    },
+    {
+      "path": "test_B132_RESEARCH_PORTFOLIO.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "0bf16f561df2fcc3af8e75d0c817abd71c8bca91",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "TEST_OR_TEST_CONFIGURATION"
+    },
+    {
+      "path": "test_B133_SEMANTIC_MODEL_PROPOSER.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "08c3bb43fe052dea10834f3c463e3dbb192dc046",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "TEST_OR_TEST_CONFIGURATION"
+    },
+    {
+      "path": "test_B134_SEMANTIC_ACQUISITION.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "70048fba1947c1fb75d4f8809c66ae444e47574a",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "TEST_OR_TEST_CONFIGURATION"
+    },
+    {
+      "path": "test_B135_FROZEN_MATERIAL_INQUIRY.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "f7a173b504ac13838ad4d5bd709f62f7bc7d8e16",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "TEST_OR_TEST_CONFIGURATION"
+    },
+    {
+      "path": "test_B31_actual_retained_transfer.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "004bd624e51f21d494c5e3aea61b9ccd52c14963",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_B40_linear_comparison.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "83572b79bc39f99f3821974dbaeaa782313d4955",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_B41_actual_learned_candidates.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "3d01d7e85fd2aeb5bdf735d1758d2e6578c1459c",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_B42_retained_owner_pin.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "cd57910338dfd744ec0350eb2bf68e94a0b944a6",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_B45_refinement_frontier.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "19f5ac15175ff0769d315b7e2171d06c2e40567f",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_B46_live_world_prefix.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "4933913acee3f7656eb98ebc0a020da1922567d5",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_B47_progressive_boundary.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "3603f5b8ef6719acae3c601ef50cc8b55e4712bd",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_B48_signed_frontier.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "bc2beeeb5b8cb2c97f2c21a5a9b09e1a3a148440",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_B52_RELATION_DISCOVERY.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "a380b61605a6935bb96acddb1c872d976a219005",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_B53_MARGIN_INQUIRY.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "a7a7d91a10b0724c5b9d12fc92c262cce5166681",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_B54_BLOCK_PREDICTION.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "2a08923e0ac8c4a691dfaee3cc2f4eaf37b10350",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_B55_CONCEPT_FRACTURES.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "626ca37f4e7af6c506c1a1930282c244694ae4a4",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_B56_CONCEPT_VALIDATION.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "65260e0535346796ae5176b019132f85d372f13d",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_B57_PARTIAL_RESPONSE.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "295a56f37bb4b79984b8b7d89f48cc8fbb74f11c",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_B58_ROBUST_INQUIRY.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "7c53933d27d76003c3feb2184998f5f3ccac4d22",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_B59_ADAPTIVE_INQUIRY.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "f09645c01394e6d0fb2fe3961baecace307ca952",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_B60_JOINT_PREDICTION.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "1c74df92d7df28ee62b820ae62a86d32f89d2236",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_B61_PARTITION_RIVALS.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "f0a575c1b3a5c09382077e336010d6ff6e1a1479",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_B62_CONTEXTUAL_PARTITIONS.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "6096810f7126aa430db7206d42741e3427c4f312",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_B63_OVERLAPPING_RIVALS.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "5919e2bb1da847f983b230a326ec2c75b2689d2a",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_B64_SCOPE_DISCOVERY.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "62f51e44f5e2a5a467463d9fd2d1ffc937b629fc",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_B65_MINORITY_HYPOTHESES.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "2efbbeea7134414ccd656a930ef7703aca3e2b5e",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_B66_FROZEN_TRANSFER.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "2abe836b2ed33c8acdfd3817e2792b1387bbcbec",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_B67_PARTIAL_TRANSFER.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "dbadddd76e393857c49fb742f0db26caf723983b",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_B68_JOINT_FALSIFICATION.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "b06accc7a0c55d0998888fa2f89dbc2e7d5f3a9b",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_B69_CONCLUSION_FEASIBILITY.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "4d6d8f2799bdd986e2ee727561296be8e427d3e3",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_B70_EXCLUSION_CERTIFICATES.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "c77f1b979446a47583f9b820735e879490c779bb",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_B71_JOINT_INQUIRY.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "d241600f8df50e13a28566a27ce0569cfe148444",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_B72_MEASUREMENT_ORIGINATION.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "9a41deb63cd6b83ff7d6d7702836f8e3b1997a61",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_B73_ADAPTIVE_JOINT_POLICY.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "af10bacb530ad235fd3709cfb7a83158fe524fc7",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_B74_DISCOVERY_TO_INQUIRY.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "635a7a98a2ac3d37a4fcf3e2db88b8dbfb8c80ba",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_B75_POLICY_CERTIFICATES.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "d6082618e8bc0d15bc44ef10005ba9cebae05b29",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_B76_RETAINED_RIVAL_RECEPTION.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "8e2a6428b7e4170d0396208d8b1f2a083c396ae6",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_B77_ADAPTIVE_EXHAUSTION.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "e9a45902c1475a0ff4b7584f800c61360615b1dd",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_B78_COMPOSITION_TRANSFER.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "48842ff5350ac3a61b08c1504d99125c2b8363bd",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "TEST_OR_TEST_CONFIGURATION"
+    },
+    {
+      "path": "test_B79_RELATIONAL_TRANSFER.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "16943111208f96e4c99a992266bc073783e5ef86",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "TEST_OR_TEST_CONFIGURATION"
+    },
+    {
+      "path": "test_B80_COMPOSITION_DISCOVERY.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "d5fd618edfd966fbed1805d71524b9c3d4f26d79",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "TEST_OR_TEST_CONFIGURATION"
+    },
+    {
+      "path": "test_B81_PARTIAL_CONTEXT_TRANSFER.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "4a5fd6b8d1fc780b534d05818f9474713c3e5f0f",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "TEST_OR_TEST_CONFIGURATION"
+    },
+    {
+      "path": "test_B82_CONTEXT_INQUIRY.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "59f8a317b3e21cc5732780b2f49c6549daca533a",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "TEST_OR_TEST_CONFIGURATION"
+    },
+    {
+      "path": "test_B83_ATTEMPT_AWARE_POLICY.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "49f73aff3283ebc7972be27360ab9da2b78cbec1",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "TEST_OR_TEST_CONFIGURATION"
+    },
+    {
+      "path": "test_B84_ATTEMPT_POLICY_REPLAY.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "6773999c07a9bc2c18977de86c9890939ed1aeb7",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "TEST_OR_TEST_CONFIGURATION"
+    },
+    {
+      "path": "test_B85_RETAINED_CONTEXT_TRANSFER.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "4136b3f93b31d6fe1169b4e5bcd86cb87d60cdf3",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "TEST_OR_TEST_CONFIGURATION"
+    },
+    {
+      "path": "test_B86_FROZEN_CONTEXT_LAWS.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "0ec7a8e1a40eab263804a465f856c89958154bf0",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "TEST_OR_TEST_CONFIGURATION"
+    },
+    {
+      "path": "test_B87_CONTEXT_REFINEMENT.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "16035a70967d831fbfc83d912b7d3209b0747322",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "TEST_OR_TEST_CONFIGURATION"
+    },
+    {
+      "path": "test_B88_JOINT_CONTEXT_CONCLUSIONS.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "41c8debfd43e38332f6e8f7896fc3594fd345fc6",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "TEST_OR_TEST_CONFIGURATION"
+    },
+    {
+      "path": "test_B89_REFINEMENT_RIVALS.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "dacd6095130c769c6d56cfc3a68e7f8269bcd0ab",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "TEST_OR_TEST_CONFIGURATION"
+    },
+    {
+      "path": "test_B90_REFINEMENT_INQUIRY.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "3d9e5bc8f3bddb95e89a9602adc798b1f7947110",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "TEST_OR_TEST_CONFIGURATION"
+    },
+    {
+      "path": "test_B91_REFINEMENT_POLICY_REPLAY.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "cb376c898404a538835f53d58c8187d61c597b75",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "TEST_OR_TEST_CONFIGURATION"
+    },
+    {
+      "path": "test_B92_FIXED_DENOMINATOR_FEASIBILITY.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "4c4fec660a68aceac9fbe5091cc317391ecb4224",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "TEST_OR_TEST_CONFIGURATION"
+    },
+    {
+      "path": "test_B93_REFINEMENT_ASSESSMENT.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "f10faacf735943e9fba6b0f85200ed13b5b8f6ee",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "TEST_OR_TEST_CONFIGURATION"
+    },
+    {
+      "path": "test_B94_RETAINED_REFINEMENT_CYCLE.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "2c32d65953fd820c70f976321cd821e5a4f00ceb",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "TEST_OR_TEST_CONFIGURATION"
+    },
+    {
+      "path": "test_B95_PROOF_BEARING_POLICY_REPLAY.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "51fb8ce08ae5ffd4598aa8bfa1c07036e3f108eb",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "TEST_OR_TEST_CONFIGURATION"
+    },
+    {
+      "path": "test_B96_FIXED_ASSESSMENT_RECEIPTS.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "f457948074c78576e6ad487b8275e08a730370ad",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "TEST_OR_TEST_CONFIGURATION"
+    },
+    {
+      "path": "test_B97_RETAINED_PROOF_RECEPTION.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "c87710644fb686d5c60570bd9ebb1266f0b58480",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "TEST_OR_TEST_CONFIGURATION"
+    },
+    {
+      "path": "test_B98_QUANTITATIVE_RIVALS.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "2c544e2f57541945619f4c74773b2687c14e234f",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "TEST_OR_TEST_CONFIGURATION"
+    },
+    {
+      "path": "test_B99_FROZEN_QUANTITATIVE_BANDS.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "1b92343ce7bbc2f44ce6ebf5406d639ee3a076f1",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "TEST_OR_TEST_CONFIGURATION"
+    },
+    {
+      "path": "test_C100_INTERINSTITUTIONAL_PARTICIPATION.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "b1aafa6e39c785c843e91785042e7bb25483271e",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_C101R_JOINT_DISTRIBUTION.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "bb73c858fea63d83de85ccbbf591e0c9f050eb3b",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_C102_COHORT_DISTRIBUTION.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "5a86c81964a3b55c0610cb77446033269e06e208",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_C102_RETAINED_ACQUISITION.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "0e028409493d8f0f08c9ebfed5201e88403f5f87",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "TEST_OR_TEST_CONFIGURATION"
+    },
+    {
+      "path": "test_C103_CONDITIONAL_COHORT.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "2406b4ffaef4683f8cd4c6db120816beea0eabb4",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "TEST_OR_TEST_CONFIGURATION"
+    },
+    {
+      "path": "test_C104_JOINT_INQUIRY.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "25fb2e8b6250ea7f932d9d461a4be261e1e9fb8f",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "TEST_OR_TEST_CONFIGURATION"
+    },
+    {
+      "path": "test_C105_CORRELATED_ACCESS.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "657220f912ea7320b22fecb796494e49dfc15b72",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "TEST_OR_TEST_CONFIGURATION"
+    },
+    {
+      "path": "test_C106_ROLE_ACCESS_RELATIONS.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "74e6114c6bc02c8b9de8bc1df7e0142cb046077f",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "TEST_OR_TEST_CONFIGURATION"
+    },
+    {
+      "path": "test_C107_JOINED_ACCESS.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "0da2ce4c63f33cafca36330348ff3c4b77e33de8",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "TEST_OR_TEST_CONFIGURATION"
+    },
+    {
+      "path": "test_C108_RECONSTRUCTION.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "1b55c044f03d3ed078c8d9ae109d3524389fc82a",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "TEST_OR_TEST_CONFIGURATION"
+    },
+    {
+      "path": "test_C109_EMPIRICAL_REGENERATION.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "4a0d30f9ca42737591ff3c9af84b60c8fa5b38e4",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "TEST_OR_TEST_CONFIGURATION"
+    },
+    {
+      "path": "test_C110_ACTUAL_RETAINED_COURT.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "921e30d435e42306ee1f3d9ca6d41da27a17e2be",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "TEST_OR_TEST_CONFIGURATION"
+    },
+    {
+      "path": "test_C110_JOINT_REGENERATION.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "bb47550c1f898f93ffee86945fb7345307c06c8d",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "TEST_OR_TEST_CONFIGURATION"
+    },
+    {
+      "path": "test_C111_COORDINATOR_INTEGRATION.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "f30975fef284795ca670c08df17d3b318f55ca02",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "TEST_OR_TEST_CONFIGURATION"
+    },
+    {
+      "path": "test_C112_CONDITIONAL_ENTRY.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "1e9d0441fefc020edcd9e045477001f9f259d186",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "TEST_OR_TEST_CONFIGURATION"
+    },
+    {
+      "path": "test_C113_CONDITIONAL_READ_INTEGRATION.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "caac0daeac06c54ccb304e3d6044713efe8ca043",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "TEST_OR_TEST_CONFIGURATION"
+    },
+    {
+      "path": "test_C114_CORRELATED_READ_INTEGRATION.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "b00d1c73626bba8c8e5fdb97f0e35002c6d8eea6",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "TEST_OR_TEST_CONFIGURATION"
+    },
+    {
+      "path": "test_C115_BECOMING_FORMATIONS.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "69ad717cf4ef3cd69b142a0f14d9f5730b366a4c",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "TEST_OR_TEST_CONFIGURATION"
+    },
+    {
+      "path": "test_C117_COMPOUND_FORMATION_INQUIRY.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "83b3731361564bb6ecc49859601e56a3ec1cc203",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "TEST_OR_TEST_CONFIGURATION"
+    },
+    {
+      "path": "test_C120_FORMATION_LIFECYCLE.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "11776d0a2a6514d0a5c24d0bff4bfaf37b6e32f1",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "TEST_OR_TEST_CONFIGURATION"
+    },
+    {
+      "path": "test_C121_FORMATION_ACCESS.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "bfc6094f7f3baee76a6fd5c74369f8fbd9f82b9e",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "TEST_OR_TEST_CONFIGURATION"
+    },
+    {
+      "path": "test_C123_FORMATION_RECIPES.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "68b3a78f6cd18bf26aadc1af957d9d98b8de84ff",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "TEST_OR_TEST_CONFIGURATION"
+    },
+    {
+      "path": "test_C124_FORWARD_RECIPIENT.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "b8c63aefc232fa7cdd4a78debef9129c60275528",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "TEST_OR_TEST_CONFIGURATION"
+    },
+    {
+      "path": "test_C125_COMPOUND_REASSESSMENT.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "8986fe829f619868d69f2a2266371a2bf6f9d1e2",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "TEST_OR_TEST_CONFIGURATION"
+    },
+    {
+      "path": "test_C126_RECEIPT_CONDITIONED_RECIPIENT.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "1356bab25c2679143a3f226c04801ff679c28e52",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "TEST_OR_TEST_CONFIGURATION"
+    },
+    {
+      "path": "test_C127_ACTUAL_CARRIED_RECIPIENT.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "c553fb326d2643d138116518f2d4a46635cda049",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "TEST_OR_TEST_CONFIGURATION"
+    },
+    {
+      "path": "test_C128_PROFILE_COURSE_RECIPIENT.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "d279dcb54bac5b8fa3658b3898d1a83ac0a907d5",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "TEST_OR_TEST_CONFIGURATION"
+    },
+    {
+      "path": "test_C129_FORWARD_PROFILE_STAFFING.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "069a2761b8cd2cd76911bac57585098935cd29c7",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "TEST_OR_TEST_CONFIGURATION"
+    },
+    {
+      "path": "test_C130_RECIPE_HISTORY.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "e172d811b79ce293e00825a6a5801e7c99882943",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "TEST_OR_TEST_CONFIGURATION"
+    },
+    {
+      "path": "test_C30_JOINED_READER.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "3c475e4f35f9030269ffb681f4e51d32ce257b3c",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_C31_HORIZON_PARTICIPATION.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "05391db90362a775ae0217e0fdbce3b564ce1d5c",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_C32_PARTITIONED_PARTICIPATION.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "4fbed67563e55b9792a16ac557bc5d250066e7dc",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_C33_HORIZON_BLOCKS.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "9bcfa15384f9f2b01c3f9fab5d40630dba534017",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_C35_TARGET_FAMILY.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "27c904fe19e11c73c133a0d4b2cd1d8dbdc09e44",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_C36_PROFILE_CONDITIONS.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "dd3f9a32e0d7aa02495cf77daef64cd51432bb33",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_C37_ROBUST_POLICY.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "48d097b823a8922a7906fcda46ab945d91e7f120",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_C38_POLICY_INFORMATION.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "4f8b6289b8070badde2b2661ba45a14bdd3507c2",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_C40_NATIVE_TARGET_GUARD.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "69d23ff46395e87aed9f234ded022709558bd796",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_C41_PRACTICE_CHANGE.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "4e52e652e0aaebb4f42dffc6980417107e451041",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_C42_RIVAL_CHANGE.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "99c47922f6adb98eb7147fe87130c27e5d4a62c0",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_C43_LEARNED_REENTRY.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "9009c88eb2fc29a70d81bb05564d3fd7d1bb4fa3",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_C44_RECIPROCAL_TRANSFER.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "fda483ea32637c93d4a467a2738dc29b0b2120fb",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_C45_NATIVE_RECIPROCAL.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "0576ef1b244002e7f7a18b6839b36df71c0dbe1f",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_C46_INDEPENDENT_RECORD_OFFERS.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "5dbe14f009988cee631b575140c0f428b48ae310",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_C47_INDEPENDENT_REVISION.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "74b42d6fe68efaa7f5cdd388d4287414ac3f1274",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_C48_NATIVE_REVISION.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "2d0a833934f19efcd846f3301c85a29a81de663a",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_C49_COURSE_CONTINUATION.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "2623e5e78432e3df17c3b82a9bfbf8da78b4c1a9",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_C50_REFINEMENT_CONVERGENCE.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "7663d01a9b7b7b444bef8c0895dea4fb89b963b3",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_C51_HISTORICAL_COVERAGE.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "1f30d48c5e281969234d7282d6dc200ab25def0b",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_C52_CONTEXT_PROJECTION.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "1e21be22c8efe4fa9535a39e5de8d86a70f96c60",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_C52_NATIVE_CONTEXT.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "d404585ce876e31f35434f706b07e9b4816a9e16",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_C53_CHOICE_COVERAGE.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "782b79eba285da6707f467093f0c4948b4d11eed",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_C54_CHOICE_INFORMATION.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "b883bf9f35d2402990bcd060478499b49175528e",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_C55_MATERIAL_OVERLAY.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "4cae9690bf3b80751d0f9586414f5691b4744ee6",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_C56_NATIVE_WORLD_MATERIAL.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "4dd8c650179c7a9fb3d596dfca3760372fb71dfb",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_C56_WORLD_MATERIAL.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "8d7c58c4b27290eb793ab2d586b0e9a99c5bc629",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_C57_SUCCESSOR_COURSE.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "d7711693be78de8daa8c4d71cda6b056846f8ec8",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_C58_OBSERVED_SUCCESSION.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "35ae9e113d98f045a28b7241805527cbd7f9bc24",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_C59_COVERAGE_ECONOMY.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "4135a3631f249ab188da17ca09e835e89cec41d1",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_C60_LEARNED_SUCCESSOR.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "2cb7afbd002397f8c3f3bd1d88f17aca112eeaf4",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_C60_NATIVE_OBSERVED_SUCCESSION.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "334757eda35d099f51abc6be48a63dcb32664ef5",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_C61_HISTORICAL_ITINERARY.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "9d0c4830a4a01577784902458feef2e847d68db0",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_C62_ITINERARY_COURSE.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "addcee768e99e1cce666fef5c276697e85cbcf37",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_C63_ITINERARY_CONVERGENCE.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "8a5df09ae44dfdf31fd37e7b5989baa75907c55e",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_C64_REPLAYED_PROSPECTIVE_SUCCESSION.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "be04ce82510898ac1a29519045f05e7def5a7873",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_C65_NATIVE_PRIORITY_BYTES.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "3a6d62d02de6bf775e8c087656d5efc1840d8b66",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_C66_NATIVE_IDENTITY.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "29a82998ba83067219ec74023f6f3159e0e029ed",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_C67_MATERIAL_DISCOVERY.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "d1741d0c129c8adb14ecf0e8590fd43bf6e35ea4",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_C68_CONSTITUTIVE_INQUIRY.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "303e6eaebbca8d58a4d825322ec1ef1069f0f940",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_C69_CONTROL_CONSTITUTION.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "f35071a1faa7cbfce2f7032f511dd0cadf34dbb9",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_C70_CONSTITUTIVE_RECIPIENT.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "692a39747bfc14fe7145a2654501e4efdaa6556e",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_C70_NATIVE_RETAINED_CONSTITUTION.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "67c64334b5ce9ff3f6ddfd9201c67851bc321187",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_C71_CONSTITUTIVE_REVISION.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "3ddc9e7abf236bb68372832b88b4e3d2f4e3fa9a",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_C72_HISTORICAL_FORMATION.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "e9182e90c8cb3a59b57d76cfafcd6b335dedbf13",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_C73_RELATIONAL_POSITIONS.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "7ace7d7b6b9a86cb21918002e53d56d2ada92e5a",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_C74_INTERPENETRATION.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "23351a28242c68aec13710fa6f6c7fc5878171b0",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_C75_PARTICIPATION_BRIDGE.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "f8901dd2e6b5791b66d52c1087cd2a934ea0084e",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_C76_SHARED_AUTHORITY.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "c1cf09d00ec57dc149acced04f6d8f2dae593a0a",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_C77_STABLE_FILINGS.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "ccb85ff2d4ac8eb397be45e19cee290e48c434e4",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_C78_CONSTITUTIVE_HORIZON.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "c0e660bf08edd15d9f4a9d4fb937a9895cd4dbc9",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_C79_COMMUNICATION_INQUIRY.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "406be70d7525f403392f7dbe310fd8254279d6f2",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_C80_COMMON_COHORT_CONTRAST.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "46224e528b866f65f1e3d274728e562c16bca403",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_C81_RECIPROCAL_ECONOMY.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "d750ead48c021700e210cd2c65c94306da26802d",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_C82_HISTORICAL_RECIPIENT.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "074c416c66dcaf0f8e8d2dda024fe269f3a7bdb5",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_C82_NATIVE_HISTORICAL_RECIPIENT.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "58a6adfec91f0cf20635b32b00b231e08bb202d6",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_C83_HISTORICAL_INQUIRY.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "bdbf6bd7bf84060c7e36d7cd2662b58ff29fa1ac",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_C83_NATIVE_RETAINED_CONTINUATION.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "313f2d9ecd1be3b2499666904f98feb8d2748a5d",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_C83_RETAINED_CONTINUATION.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "42301256611d3974b1b90976926279d91c23ea5b",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_C84_HISTORICAL_REVISION.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "5186610ecaa767dc181db76ef52908e032219137",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_C85_EVOLVING_IDENTITIES.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "941a651eaaeef6d6400a1b2e729a19002248c6fe",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_C86_LINEAGE_DISCOVERY.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "cca7b4f0b6c6d9b935430279c2d2712499fff9d7",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_C87_LINEAGE_RECIPIENT.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "19a82f4b3006002f519170096960ee34b4b2f287",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_C88_JOINT_LINEAGE.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "cebb22f394a90877e07256249398f3d3107adf75",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_C89_JOINT_HISTORY_DISCOVERY.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "2c555bb598b9d147e915c32b97024b65b7720d61",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_C90_JOINT_TRAJECTORIES.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "78e7f2bb39c8a0522c0817c2c0fe9524607d3a54",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_C91_JOINT_HISTORY_INQUIRY.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "e8ad2f39fe03c728a680307ebbba03aacef4382f",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_C92_JOINT_HISTORY_REVISION.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "0426830abcf587182dde1534d6121789ad29c7f4",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_C93_SITUATED_OPPORTUNITIES.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "50e10f7427853fd4013fd06fa82868a0ecd4820a",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_C94_SITUATED_REPRODUCTION.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "4f9e606b2765135d031a42b8c5a913af3105ea06",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_C95_SITUATED_ACCESS_REVISION.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "15d41e5b010db0c2c789651784cb641bc2236709",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_C96R_COLLECTIVE_FORMATION.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "c4d45c36b32994862e3904c254e5052662ec69a5",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_C96_CONDITIONAL_REFORM.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "7cd75314f2733a4693bcfbff4b2060fc65a05a37",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_C97_SITUATED_PARTICIPATION.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "43f81f3afe0146216f78e6a21cd52c9b6e4697b9",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_C98_NATIVE_SITUATED_RETAINED_FAMILY.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "13aee00c1bf2a6f025514f56714cb488ab30a6fa",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_C98_SITUATED_RETAINED_FAMILY.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "5604969190cca9692bae87f93ca72b0fbcdabac3",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_C99_INTERINSTITUTIONAL_REPRODUCTION.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "1953dd3cecdb9b2c1211dd99b34df093e9ac75e2",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_D17_native_target_family.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "a98416eec72d929fdb1324a3da0eedc2864f0167",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_D27_I07_SCOPE_ECONOMY.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "749a1c57359bbdfbad84e3372050f4f99af1bd42",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_D29_FROZEN_SEMANTIC_ECONOMY.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "04f2279398fea56e5d5bbaf2859be8a3bffe6f70",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_D32_TUPLE_ENVELOPE.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "2fb51ff308cbb5c767f76bfa045fafc84fee978e",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_D37_PROVENANCE_ECONOMY.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "2b38f80d5a19dac15a3350c759e4151e75e00c75",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_D39_TERMINAL_INDEX.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "9a73954d96b50771957ec011edcc1ea98a5d82d8",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_D42_COMMON_COHORT_ECONOMY.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "bc5e6399e3a8d840653eb89bb48b375256943547",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_D43_ACTUAL_COHORT_CONTINUATION.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "70f8c54e9a004c82808784e6d0fb1811efe95cf7",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_D45_CONSEQUENCE_ACQUISITION.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "1194e58dfb0a1a7d4a2f69a905ed364f44be3f1c",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_D49_HISTORICAL_DISCRIMINANT_ECONOMY.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "e8bbaf2334c554ebcc7384ef60134ba21e7a0f9e",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_D50_HISTORICAL_ANSWER_RECIPIENT.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "679ef9f45e3e2521a5b37d0f29b78b7e32dcbdd9",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_D53_ACTUAL_FROZEN_TRANSFER.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "174a5378229f46213e8c3e45fb0e8a1ca8569526",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_D55_ACTUAL_LINEAGE_RECIPIENT.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "b4469bfacefe2b66f9c0023804a2eece8e99ce24",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_D55_ACTUAL_STUDY_TRANSFER.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "039bb94ca429760e6f777406b8e8c64b5f167d17",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_D56_FROZEN_BATCH.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "c289e86ec2a4c6cc61b57b67c854a15b392e0c08",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_D61_ACTUAL_SITUATED_RECIPIENT.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "b62ff052b4632a4a78925837daf73070ba1e8961",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_D66_ACTUAL_ACCESS_REVISION_RECIPIENT.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "ab5caebcccff1e7540d257f1a2f1ab07702b938a",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_actual_history_recipient.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "4a1527d73e9e288504870a64bf2d7dcd6d0f1b22",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_actual_learned_comparison.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "d2f583711c741a15ea5af885685d37e5bc715fc0",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_actual_profile_policy.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "8afb1e63038ac60e9d1f189146533d2d1ad7a731",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_actual_retained_compound.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "90ab9d352eb9189668d88c3a457b29f457c36d8a",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_actual_shared_read.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "e2f925e1e5b7345eb89cd04c483af9d518073ad8",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_compound_profile_recipient.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "b183c1ccb97e43023f84614e62352cea93154566",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_continuing_reentry.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "15ebbf65667d59c1848d0ea08e4da39f54abb119",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_d21_retained_future.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "b2e7fa323bbf8bb76440fcf6e3811223ba075e00",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_d22_retained_successor.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "b351a61ce3f3cac5c10a4956ee0880b7805ee206",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_d23_retained_quotient.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "f768876cbc4282c8d87337bb4d3068a2056d1371",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_d25_c62_retained_compact.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "d3c9b8912e610fec96ef2e1202a7e0c18b5094f2",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_guarded_target_information.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "fece5a09fd72d9666c031b30a057265ac25c18b4",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_independent_world_context.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "fc5d82db4cf2118c7e423a62635d784b4cf7a9eb",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_joined_entrance.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "276f9434a5599d0481d9bb574ae1e35a24840a3e",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_refine_many.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "e4f6bd2828719d9524efdc054d14622f58708ddc",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_retained_batch_economy.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "ae7c6999752d8f41c3fbfd80c073bc9ab165c915",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_semantic_reentry.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "0be1e6f45e8f84c9eac14005ad984d0336b6ed2f",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_study_reentry.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "f2bd7f667795f41737286d47ede2c1c5f36aeb6c",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    },
+    {
+      "path": "test_temporal_method_candidate.py",
+      "expected_native": null,
+      "mastra_reference": null,
+      "after": "dbcd2c626560776b70902c3f542b92bb997f2083",
+      "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE"
+    }
+  ],
+  "native_metadata_override": {
+    "path": "pyproject.toml",
+    "detached_candidate_blob": "40c2ebb70ea318b1eda1803813456bf9ecc63c6d",
+    "native_expected_blob": null,
+    "proposed_native_union_blob": "7b2b96d64c791312c9b3ad67ae48e9e06a8bb211",
+    "exact_section": "[tool.setuptools.package-data]\nrawlsing_next = [\n  \"fiabc_succession_governing_profile.json\",\n  \"fiabc_succession_manifest_schema.json\",\n  \"runtime/ee_p2x/*.json\",\n  \"tests/*.proof.json\",\n  \"tests/fixtures/*.json\",\n  \"tests/historical/*.txt\",\n]\n",
+    "scope": "OWNER_DECISION_REQUIRED__DO_NOT_CHANGE_DETACHED_PACKAGE"
+  },
+  "union_source_lock": "RETURNS/A/A109_NATIVE_UNION_SOURCE_LOCK.json",
+  "union_payload_counts": {
+    "python": 636,
+    "package_data": 27,
+    "detached_python": 325,
+    "preserved_native_python": 311
+  },
+  "binding": {
+    "path": "rawlsing_next/runtime/ee_p2x/03_LITS_RUNTIME_AUTHORITY_OVERLAY_BINDING.json",
+    "blob": "e9117e7757ceb81e32c133730632c8d20c5cb24e",
+    "rows": [
+      {
+        "path": "rawlsing_next/_pre553_query_eval.py",
+        "expected": "f808dfcd2008cc71e9203de3cadf1abe14223974",
+        "native": "9808a6b72c716e26ebce5cbd76ef5ef6f3b5c920",
+        "union": "37a61bdaade6a75c345e3c65a16f7e14755272b9",
+        "disposition": "PREEXISTING_NATIVE_PIN_CONFLICT"
+      },
+      {
+        "path": "rawlsing_next/_pre553_query_predicate.py",
+        "expected": "8590bacf464b2c61f319f581820a3af76ed1e60c",
+        "native": "1b255db7eb944c8816bd57a12ea319933217aa07",
+        "union": "f10484fd01d5cd61f50decbb97622f62b42361f6",
+        "disposition": "PREEXISTING_NATIVE_PIN_CONFLICT"
+      },
+      {
+        "path": "rawlsing_next/ee_p2x_darwin_stage_backend.py",
+        "expected": "1bb84723b2f9c33eedae87736564d36cc9504ff0",
+        "native": "b655d8b8c73f7721dceb1996baf1b37388dffa60",
+        "union": "b655d8b8c73f7721dceb1996baf1b37388dffa60",
+        "disposition": "PREEXISTING_NATIVE_PIN_CONFLICT"
+      },
+      {
+        "path": "rawlsing_next/fiabc_final_oracle_freeze_producers.py",
+        "expected": "37eeccb91477c5f4f76a91bf491624d4398ad384",
+        "native": "9b67df148528fbc35813cac473c27a28485d1f91",
+        "union": "9b67df148528fbc35813cac473c27a28485d1f91",
+        "disposition": "PREEXISTING_NATIVE_PIN_CONFLICT"
+      },
+      {
+        "path": "rawlsing_next/fiabc_lits_astra_substantive_parity.py",
+        "expected": "9bfd01f224015c2e40ae7ee7d1a0c04e269c731a",
+        "native": "9bfd01f224015c2e40ae7ee7d1a0c04e269c731a",
+        "union": "9bfd01f224015c2e40ae7ee7d1a0c04e269c731a",
+        "disposition": "MATCH"
+      },
+      {
+        "path": "rawlsing_next/fiabc_lits_cross_schema_candidate_identity.py",
+        "expected": "e45d4cc918fb731982025cdbb6b1cd36ea203509",
+        "native": "e45d4cc918fb731982025cdbb6b1cd36ea203509",
+        "union": "e45d4cc918fb731982025cdbb6b1cd36ea203509",
+        "disposition": "MATCH"
+      },
+      {
+        "path": "rawlsing_next/fiabc_lits_i_d03_risk_set_authority.py",
+        "expected": "65e87a45339a2c29443c7c619d2687dbd5b90056",
+        "native": "65e87a45339a2c29443c7c619d2687dbd5b90056",
+        "union": "65e87a45339a2c29443c7c619d2687dbd5b90056",
+        "disposition": "MATCH"
+      },
+      {
+        "path": "rawlsing_next/fiabc_lits_i_f02_event_representation_authority.py",
+        "expected": "0ee29ee14f21ec48c431e215ef5c6ca08dfad869",
+        "native": "0ee29ee14f21ec48c431e215ef5c6ca08dfad869",
+        "union": "0ee29ee14f21ec48c431e215ef5c6ca08dfad869",
+        "disposition": "MATCH"
+      },
+      {
+        "path": "rawlsing_next/fiabc_lits_i_i03_operation_authority.py",
+        "expected": "7887434179eac86e0bf76e4192cbe01425293b0e",
+        "native": "7887434179eac86e0bf76e4192cbe01425293b0e",
+        "union": "7887434179eac86e0bf76e4192cbe01425293b0e",
+        "disposition": "MATCH"
+      },
+      {
+        "path": "rawlsing_next/fiabc_lits_i_representation_authority.py",
+        "expected": "94a833a7d8946bf3bd43296d9fe1e2239a3aa4b9",
+        "native": "94a833a7d8946bf3bd43296d9fe1e2239a3aa4b9",
+        "union": "94a833a7d8946bf3bd43296d9fe1e2239a3aa4b9",
+        "disposition": "MATCH"
+      },
+      {
+        "path": "rawlsing_next/fiabc_live_terminal_control.py",
+        "expected": "95739544dceea60298a6e90a87a9062b4fed6df1",
+        "native": "95739544dceea60298a6e90a87a9062b4fed6df1",
+        "union": "95739544dceea60298a6e90a87a9062b4fed6df1",
+        "disposition": "MATCH"
+      },
+      {
+        "path": "rawlsing_next/pre553_discovery_exact.py",
+        "expected": "905f24d114419dbdd93879ad2bee5b59dd2f23af",
+        "native": "1b82b6df993bf14afa5e78782d988cba6e76b668",
+        "union": "9727614ac3e898b5e74950ba4f7e85059384e2d3",
+        "disposition": "PREEXISTING_NATIVE_PIN_CONFLICT"
+      },
+      {
+        "path": "rawlsing_next/pre553_empirical_authority.py",
+        "expected": "ca65a7fd4d52f0c44447434559b1d09412e7aa39",
+        "native": "ca65a7fd4d52f0c44447434559b1d09412e7aa39",
+        "union": "ef595ec0713e08cb01edb8b2f90132c8723b42a9",
+        "disposition": "NEW_GRAFT_PIN_CONFLICT"
+      },
+      {
+        "path": "rawlsing_next/pre553_empirical_query.py",
+        "expected": "03facecf70890bfd13b80418620d274cbcd69d02",
+        "native": "b72b469e6646b88e4e2ed4dbbf0f3c209557fd69",
+        "union": "ca6bac37c2e9d40376f907a74cf849d3a3092fa6",
+        "disposition": "PREEXISTING_NATIVE_PIN_CONFLICT"
+      },
+      {
+        "path": "rawlsing_next/pre553_independent_parity_oracle.py",
+        "expected": "5a3aec636cc0326f1dfdf5d792938b186883ddec",
+        "native": "5a3aec636cc0326f1dfdf5d792938b186883ddec",
+        "union": "5a3aec636cc0326f1dfdf5d792938b186883ddec",
+        "disposition": "MATCH"
+      },
+      {
+        "path": "rawlsing_next/pre553_physical_decoder.py",
+        "expected": "d2a074a41fb556a1cd5928a5fe1421ef3672a4e5",
+        "native": "4b89c4598f324834de064c1200c63698a20e3c5c",
+        "union": "ebebe14b496d17a7d6cd1f1d2b58e6fefa9b1545",
+        "disposition": "PREEXISTING_NATIVE_PIN_CONFLICT"
+      },
+      {
+        "path": "rawlsing_next/pre553_runtime_authority.py",
+        "expected": "896c7094124a4aaea23eec550178e4bf8e73ac68",
+        "native": "896c7094124a4aaea23eec550178e4bf8e73ac68",
+        "union": "896c7094124a4aaea23eec550178e4bf8e73ac68",
+        "disposition": "MATCH"
+      },
+      {
+        "path": "rawlsing_next/runtime/ee_p2x/01_LITS_CURRENT_RUNTIME_MATERIALIZER.py",
+        "expected": "4f493748d8d9569352c624215d9f767367fa10e8",
+        "native": "4f493748d8d9569352c624215d9f767367fa10e8",
+        "union": "4f493748d8d9569352c624215d9f767367fa10e8",
+        "disposition": "MATCH"
+      }
+    ],
+    "native_conflicts": 7,
+    "union_conflicts": 8,
+    "new_graft_conflicts": [
+      {
+        "path": "rawlsing_next/pre553_empirical_authority.py",
+        "expected": "ca65a7fd4d52f0c44447434559b1d09412e7aa39",
+        "native": "ca65a7fd4d52f0c44447434559b1d09412e7aa39",
+        "union": "ef595ec0713e08cb01edb8b2f90132c8723b42a9",
+        "disposition": "NEW_GRAFT_PIN_CONFLICT"
+      }
+    ],
+    "disposition": "NO_REPIN__INCUMBENT_AUTHORITY_OWNER_MUST_ADJUDICATE_SOURCE_SEMANTICS_AND_SUCCESSOR_RELEASE"
+  },
+  "prior_prospective_tree": "1de6b1349194933b8344f39de1c2237d1aa9e5fa",
+  "prior_tested_union_tree": "40bff6aca4725fc51280820763e8509e76ee4f7c",
+  "delta_paths": [
+    "B08_ECONOMY_FIXTURE.py",
+    "B100_QUANTITATIVE_INQUIRY.py",
+    "B101_QUANTITATIVE_PROOF_REPLAY.py",
+    "B102_PROOF_WIRE.py",
+    "B103_RETAINED_QUANTITATIVE_PROOFS.py",
+    "B104_CALIBRATION_PROVENANCE.py",
+    "B105_PARTIAL_QUANTITATIVE_LAWS.py",
+    "B106_PARTIAL_QUANTITATIVE_POLICY.py",
+    "B110_PARTIAL_ASSESSMENT_RECEIPTS.py",
+    "B111_DIRECT_ALLOCATION_WITNESSES.py",
+    "B112_QUANTITATIVE_SCOPE_QUOTIENT.py",
+    "B114_CONSERVATIVE_QUANTITATIVE_BOUNDS.py",
+    "B115_HYBRID_QUANTITATIVE_COURT.py",
+    "B117_HYBRID_ASSESSMENT_RECEIPTS.py",
+    "B118_CERTIFIED_POLICY_CONTINUATION.py",
+    "B119_CONSERVED_REPLANNING.py",
+    "B120_RETAINED_HYBRID_RECEPTION.py",
+    "B121_RETROSPECTIVE_INQUIRY.py",
+    "B122_CONTINUING_INQUIRY_CHAIN.py",
+    "B122_INQUIRY_CHAIN_TYPES.py",
+    "B125_SEMANTIC_ORIGINATION.py",
+    "B126_SEMANTIC_CONTINUATION.py",
+    "B129_SEMANTIC_TRANSPORT.py",
+    "B130_RIVAL_GEOMETRY.py",
+    "B131_HIGHER_ORDER_DISCOVERY.py",
+    "B132_RESEARCH_PORTFOLIO.py",
+    "B133_SEMANTIC_MODEL_PROPOSER.py",
+    "B134_SEMANTIC_ACQUISITION.py",
+    "B135_FROZEN_RESEARCH.py",
+    "B70_EXCLUSION_CERTIFICATES.py",
+    "B78_COMPOSITION_TRANSFER.py",
+    "B79_RELATIONAL_TRANSFER.py",
+    "B80_COMPOSITION_DISCOVERY.py",
+    "B81_PARTIAL_CONTEXT_TRANSFER.py",
+    "B82_CONTEXT_INQUIRY.py",
+    "B83_ATTEMPT_AWARE_POLICY.py",
+    "B84_ATTEMPT_POLICY_REPLAY.py",
+    "B85_RETAINED_CONTEXT_TRANSFER.py",
+    "B86_FROZEN_CONTEXT_LAWS.py",
+    "B87_CONTEXT_REFINEMENT.py",
+    "B88_JOINT_CONTEXT_CONCLUSIONS.py",
+    "B89_REFINEMENT_RIVALS.py",
+    "B90_REFINEMENT_INQUIRY.py",
+    "B91_REFINEMENT_POLICY_REPLAY.py",
+    "B92_FIXED_DENOMINATOR_FEASIBILITY.py",
+    "B93_REFINEMENT_ASSESSMENT.py",
+    "B94_RETAINED_REFINEMENT_CYCLE.py",
+    "B95_PROOF_BEARING_POLICY_REPLAY.py",
+    "B96_FIXED_ASSESSMENT_RECEIPTS.py",
+    "B97_RETAINED_PROOF_RECEPTION.py",
+    "B98_QUANTITATIVE_RIVALS.py",
+    "B99_FROZEN_QUANTITATIVE_BANDS.py",
+    "C105_CORRELATED_ACCESS.py",
+    "C110_JOINT_REGENERATION.py",
+    "C115_BECOMING_FORMATIONS.py",
+    "C117_COMPOUND_FORMATION_INQUIRY.py",
+    "C120_FORMATION_LIFECYCLE.py",
+    "C121_FORMATION_ACCESS.py",
+    "C123_FORMATION_RECIPES.py",
+    "C124_FORWARD_RECIPIENT.py",
+    "C126_RECEIPT_CONDITIONED_RECIPIENT.py",
+    "C128_PROFILE_COURSE_RECIPIENT.py",
+    "C129_FORWARD_PROFILE_STAFFING.py",
+    "C67_MATERIAL_DISCOVERY.py",
+    "C69_CONTROL_CONSTITUTION.py",
+    "C70_CONSTITUTIVE_RECIPIENT.py",
+    "C93_SITUATED_OPPORTUNITIES.py",
+    "C94_SITUATED_REPRODUCTION.py",
+    "C98_SITUATED_RETAINED_FAMILY.py",
+    "C99_INTERINSTITUTIONAL_REPRODUCTION.py",
+    "mastra/inquiry.py",
+    "pyproject.toml",
+    "rawlsing_next/pre553_empirical_objects.py",
+    "run_candidate.py",
+    "test_A97_LOCAL_SCIENTIFIC_CUSTODY.py",
+    "test_B100_QUANTITATIVE_INQUIRY.py",
+    "test_B101_QUANTITATIVE_PROOF_REPLAY.py",
+    "test_B102_PROOF_WIRE.py",
+    "test_B103_RETAINED_QUANTITATIVE_PROOFS.py",
+    "test_B104_CALIBRATION_PROVENANCE.py",
+    "test_B105_PARTIAL_QUANTITATIVE_LAWS.py",
+    "test_B106_PARTIAL_QUANTITATIVE_POLICY.py",
+    "test_B110_PARTIAL_ASSESSMENT_RECEIPTS.py",
+    "test_B111_DIRECT_ALLOCATION_WITNESSES.py",
+    "test_B112_QUANTITATIVE_SCOPE_QUOTIENT.py",
+    "test_B113_SCOPE_QUOTIENT_POLICY.py",
+    "test_B114_CONSERVATIVE_QUANTITATIVE_BOUNDS.py",
+    "test_B115_HYBRID_QUANTITATIVE_COURT.py",
+    "test_B117_HYBRID_ASSESSMENT_RECEIPTS.py",
+    "test_B118_CERTIFIED_POLICY_CONTINUATION.py",
+    "test_B119_CONSERVED_REPLANNING.py",
+    "test_B120_RETAINED_HYBRID_RECEPTION.py",
+    "test_B121_RETROSPECTIVE_INQUIRY.py",
+    "test_B122_CONTINUING_INQUIRY_CHAIN.py",
+    "test_B124_ACTUAL_METHODS_PRODUCT.py",
+    "test_B124_ACTUAL_STUDY_ENTRYPOINTS.py",
+    "test_B125_SEMANTIC_ORIGINATION.py",
+    "test_B126_SEMANTIC_CONTINUATION.py",
+    "test_B126_SEMANTIC_STUDY_METHOD.py",
+    "test_B127_POSITIVE_RETAINED_SCIENCE.py",
+    "test_B128_SEMANTIC_BRIDGE.py",
+    "test_B129_SEMANTIC_TRANSPORT.py",
+    "test_B130_RIVAL_GEOMETRY.py",
+    "test_B131_HIGHER_ORDER_DISCOVERY.py",
+    "test_B132_RESEARCH_PORTFOLIO.py",
+    "test_B133_SEMANTIC_MODEL_PROPOSER.py",
+    "test_B134_SEMANTIC_ACQUISITION.py",
+    "test_B135_FROZEN_MATERIAL_INQUIRY.py",
+    "test_B78_COMPOSITION_TRANSFER.py",
+    "test_B79_RELATIONAL_TRANSFER.py",
+    "test_B80_COMPOSITION_DISCOVERY.py",
+    "test_B81_PARTIAL_CONTEXT_TRANSFER.py",
+    "test_B82_CONTEXT_INQUIRY.py",
+    "test_B83_ATTEMPT_AWARE_POLICY.py",
+    "test_B84_ATTEMPT_POLICY_REPLAY.py",
+    "test_B85_RETAINED_CONTEXT_TRANSFER.py",
+    "test_B86_FROZEN_CONTEXT_LAWS.py",
+    "test_B87_CONTEXT_REFINEMENT.py",
+    "test_B88_JOINT_CONTEXT_CONCLUSIONS.py",
+    "test_B89_REFINEMENT_RIVALS.py",
+    "test_B90_REFINEMENT_INQUIRY.py",
+    "test_B91_REFINEMENT_POLICY_REPLAY.py",
+    "test_B92_FIXED_DENOMINATOR_FEASIBILITY.py",
+    "test_B93_REFINEMENT_ASSESSMENT.py",
+    "test_B94_RETAINED_REFINEMENT_CYCLE.py",
+    "test_B95_PROOF_BEARING_POLICY_REPLAY.py",
+    "test_B96_FIXED_ASSESSMENT_RECEIPTS.py",
+    "test_B97_RETAINED_PROOF_RECEPTION.py",
+    "test_B98_QUANTITATIVE_RIVALS.py",
+    "test_B99_FROZEN_QUANTITATIVE_BANDS.py",
+    "test_C106_ROLE_ACCESS_RELATIONS.py",
+    "test_C107_JOINED_ACCESS.py",
+    "test_C110_ACTUAL_RETAINED_COURT.py",
+    "test_C111_COORDINATOR_INTEGRATION.py",
+    "test_C112_CONDITIONAL_ENTRY.py",
+    "test_C113_CONDITIONAL_READ_INTEGRATION.py",
+    "test_C114_CORRELATED_READ_INTEGRATION.py",
+    "test_C115_BECOMING_FORMATIONS.py",
+    "test_C117_COMPOUND_FORMATION_INQUIRY.py",
+    "test_C120_FORMATION_LIFECYCLE.py",
+    "test_C121_FORMATION_ACCESS.py",
+    "test_C123_FORMATION_RECIPES.py",
+    "test_C124_FORWARD_RECIPIENT.py",
+    "test_C125_COMPOUND_REASSESSMENT.py",
+    "test_C126_RECEIPT_CONDITIONED_RECIPIENT.py",
+    "test_C127_ACTUAL_CARRIED_RECIPIENT.py",
+    "test_C128_PROFILE_COURSE_RECIPIENT.py",
+    "test_C129_FORWARD_PROFILE_STAFFING.py",
+    "test_C130_RECIPE_HISTORY.py"
+  ],
+  "remaining": "G4 incumbent owner decision and native ref/paired receiving; source legal authority and original-source/actor/world rights remain held.",
+  "union_source_lock_status": "PAYLOAD_GIT_BLOBS_MATCH_PROSPECTIVE_TREE__WHEEL_AND_CONSUMERS_PENDING"
+}

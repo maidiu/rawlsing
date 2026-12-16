@@ -1,0 +1,74 @@
+[
+  {
+    "nodeid": "test_continuing_reentry.py::test_continued_acquisition_after_cold_resume",
+    "phase": "setup",
+    "outcome": "passed",
+    "duration_s": 0.004859356995439157
+  },
+  {
+    "nodeid": "test_continuing_reentry.py::test_continued_acquisition_after_cold_resume",
+    "phase": "call",
+    "outcome": "passed",
+    "duration_s": 20.227239559004374
+  },
+  {
+    "nodeid": "test_continuing_reentry.py::test_continued_acquisition_after_cold_resume",
+    "phase": "teardown",
+    "outcome": "passed",
+    "duration_s": 0.0002988090054714121
+  },
+  {
+    "nodeid": "test_B122_CONTINUING_INQUIRY_CHAIN.py::test_two_replans_three_measurements_conserve_chain_and_wire",
+    "phase": "setup",
+    "outcome": "passed",
+    "duration_s": 0.00021097100398037583
+  },
+  {
+    "nodeid": "test_B122_CONTINUING_INQUIRY_CHAIN.py::test_two_replans_three_measurements_conserve_chain_and_wire",
+    "phase": "call",
+    "outcome": "passed",
+    "duration_s": 0.49989115300559206
+  },
+  {
+    "nodeid": "test_B122_CONTINUING_INQUIRY_CHAIN.py::test_two_replans_three_measurements_conserve_chain_and_wire",
+    "phase": "teardown",
+    "outcome": "passed",
+    "duration_s": 0.00025252500199712813
+  },
+  {
+    "nodeid": "test_B122_CONTINUING_INQUIRY_CHAIN.py::test_breach_and_tampered_lineage_refused",
+    "phase": "setup",
+    "outcome": "passed",
+    "duration_s": 0.00024285800463985652
+  },
+  {
+    "nodeid": "test_B122_CONTINUING_INQUIRY_CHAIN.py::test_breach_and_tampered_lineage_refused",
+    "phase": "call",
+    "outcome": "passed",
+    "duration_s": 0.15751091099809855
+  },
+  {
+    "nodeid": "test_B122_CONTINUING_INQUIRY_CHAIN.py::test_breach_and_tampered_lineage_refused",
+    "phase": "teardown",
+    "outcome": "passed",
+    "duration_s": 0.00023585000599268824
+  },
+  {
+    "nodeid": "test_B122_CONTINUING_INQUIRY_CHAIN.py::test_new_stage_cannot_reuse_old_proof_or_reorder_history",
+    "phase": "setup",
+    "outcome": "passed",
+    "duration_s": 0.00021765700512332842
+  },
+  {
+    "nodeid": "test_B122_CONTINUING_INQUIRY_CHAIN.py::test_new_stage_cannot_reuse_old_proof_or_reorder_history",
+    "phase": "call",
+    "outcome": "passed",
+    "duration_s": 0.18481272899953183
+  },
+  {
+    "nodeid": "test_B122_CONTINUING_INQUIRY_CHAIN.py::test_new_stage_cannot_reuse_old_proof_or_reorder_history",
+    "phase": "teardown",
+    "outcome": "passed",
+    "duration_s": 0.0002823920003720559
+  }
+]
