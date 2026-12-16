@@ -232,7 +232,10 @@ def compose(c, *, admitted, family_budget=4096, material_limits=None, gate_limit
     count=len(materials)
     for d in unique: count*=len(d.alternatives)
     if count>family_budget: return ControlledFamily(c,(),'UNSEARCHED')
-    rows=[]
+    # Call-local exact provenance reuse, including independently admitted
+    # stable filing menus. All live checks above still run every invocation;
+    # every material case receives an independent incumbent Field solver.
+    rows=[]; binding_hashes={}; rule_hashes={}; menu_hashes={}; filing_hashes={}
     for recipes,base in materials:
         for selected in product(*(d.alternatives for d in unique)):
             chosen=dict(zip(unique,selected))
@@ -242,7 +245,9 @@ def compose(c, *, admitted, family_budget=4096, material_limits=None, gate_limit
             for b,rule in zip(c.gates,rules):
                 key=b.opportunity; a=acts[key]
                 menu=menus.get(b)
-                tag='@C69:'+digest(b)+(':'+digest(rule) if menu is None else ':stable')
+                if key not in binding_hashes:binding_hashes[key]=digest(b)
+                if rule not in rule_hashes:rule_hashes[rule]=digest(rule)
+                tag='@C69:'+binding_hashes[key]+(':'+rule_hashes[rule] if menu is None else ':stable')
                 token=tag+':standing'
                 if token in stocks: raise DiscoveryHold('reserved generated standing collision')
                 stocks[token]=0
@@ -254,12 +259,14 @@ def compose(c, *, admitted, family_budget=4096, material_limits=None, gate_limit
                         acts[grant]=Activity(grant,b.grant_tick,parties,tag,yields={token:1},veto=coalition)
                     provenance=tag
                 else:
-                    provenance=tag+':'+digest(menu)+':'+digest(rule)
+                    if key not in menu_hashes:menu_hashes[key]=digest(menu)
+                    provenance=tag+':'+menu_hashes[key]+':'+rule_hashes[rule]
                     for filing in menu.filings:
                         grant=tag+':filing:'+filing.key
                         if grant in acts: raise DiscoveryHold('reserved filing identity collision')
                         parties=tuple(dict.fromkeys((b.office,*filing.coalition)))
-                        acts[grant]=Activity(grant,b.grant_tick,parties,provenance+':'+digest(filing),
+                        if filing not in filing_hashes:filing_hashes[filing]=digest(filing)
+                        acts[grant]=Activity(grant,b.grant_tick,parties,provenance+':'+filing_hashes[filing],
                             uses=dict(filing.uses),requires=dict(filing.requires),yields={token:1},
                             burdens=dict(filing.burdens),veto=filing.coalition,
                             admitted=rule.permits(filing.coalition),admission_known_at=p.as_of,

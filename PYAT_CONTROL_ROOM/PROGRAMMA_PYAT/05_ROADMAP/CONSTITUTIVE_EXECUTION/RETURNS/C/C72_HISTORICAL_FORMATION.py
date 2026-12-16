@@ -104,18 +104,44 @@ def discover_history(intent, *, admitted, material_limits=None, gate_limits=None
         if used>state_budget:return result('UNSEARCHED')
         states.append(tuple(State(r,tuple((g.premise.gate,v) for g,v in zip(gs,rr)))
                             for r,rr in product(m.alternatives,product(*(g.alternatives for g in gs)))))
-    # DP with exact change count; equal complete states mean no change in the
-    # modeled relation, not proof no historical change occurred.
-    layers=[tuple((i,0) for i in range(len(states[0])))];edges=[]; work=0
+    # DP with exact change count. Index only incumbent exact state material:
+    # no inferred equivalence and no path selection. The public edge budget
+    # still charges every pair the old loop would have attempted, even when
+    # we avoid actually comparing incompatible saturated transitions.
+    layers=[tuple((i,0) for i in range(len(states[0])))];edges=[];work=0
+    def canonical_state(s):
+        from C67_MATERIAL_DISCOVERY import Recipe
+        from C69_CONTROL_CONSTITUTION import GateRule
+        return (type(s) is State and type(s.recipes) is tuple and type(s.rules) is tuple
+                and all(type(r) is Recipe and type(r.practice) is str and type(r.resource) is str
+                        and type(r.uses) is int and type(r.yields) is int for r in s.recipes)
+                and all(type(g) is str and type(v) is GateRule and type(v.coalitions) is tuple
+                        and all(type(c) is tuple and all(type(a) is str for a in c)
+                                for c in v.coalitions) for g,v in s.rules))
+    indexed=all(canonical_state(s) for row in states for s in row)
     for k in range(1,len(states)):
-        es=[]; next_nodes=set()
+        es=[]; next_nodes=set(); current=states[k-1]; following=states[k]
+        if indexed:
+            equal={}
+            for j,s in enumerate(following):equal.setdefault(s,[]).append(j)
+            # Resolve equality once per distinct prior state index, not per
+            # (state, cumulative-change-count, next-state) transition.
+            matches={i:tuple(equal.get(current[i],())) for i in {i for i,_ in layers[-1]}}
         for i,c in layers[-1]:
-            for j,s in enumerate(states[k]):
-                work+=1
-                if work>edge_budget:return result('UNSEARCHED')
-                nc=c+int(states[k-1][i]!=s)
-                if nc<=intent.max_changes:
-                    node=(j,nc);next_nodes.add(node);es.append(((i,c),node))
+            work+=len(following)
+            if work>edge_budget:return result('UNSEARCHED')
+            if indexed:
+                same=matches[i]
+                if c==intent.max_changes:
+                    destinations=((j,c) for j in same)
+                else:
+                    same_set=set(same)
+                    destinations=((j,c if j in same_set else c+1) for j in range(len(following)))
+            else:
+                destinations=((j,c+int(current[i]!=s)) for j,s in enumerate(following))
+            for node in destinations:
+                if node[1]<=intent.max_changes:
+                    next_nodes.add(node);es.append(((i,c),node))
         if not next_nodes:return result('NO_HISTORY_WITHIN_CHANGE_BOUND')
         layers.append(tuple(sorted(next_nodes)));edges.append(tuple(es))
     # Backward prune dead prefixes. Each remaining path is compatible;
